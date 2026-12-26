@@ -4,6 +4,19 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 (Claude Code im Terminal). Regeln stehen in [AGENTS.md](./AGENTS.md), dieser Text sagt nur, wo wir stehen.
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
+
+## 26.12.2026, 14:30 · Website im Farbsystem der App (lokal, nicht gepusht)
+- Neue zentrale Datei `src/app/styles/web-neu.css` (letzte in globals.css): Grund #f7f7f7, weiße Karten, Rand #e4e4e4, innen #f3f3f3/#f5f5f5, Text #141414. Muster (`mu-*`) hell, nirgends mehr dunkle Kästen im hellen Modus außer App-Symbol und Foto-Bändern.
+- Überschriften waren durch `font-variation-settings: "wght" 620` festgenagelt (15 Stellen), jetzt `normal`, Gewicht 500; kleine Texte 500.
+- Frühere Farb-Ersetzung hatte `flex: 1 1 0` zu `flex: 46 69 97` gemacht (5 Stellen, u. a. Nello-Bühne). Behoben. Bei Farb-Ersetzungen nie nackte Zahlentripel ersetzen.
+- Hilfe: `src/lib/docs-mehr.ts` baut alle 23 Artikel aus (Bild, Kurzfassung, Abschnitte, Fragen), Aufbau wie Blog (`bga`), Karten `DocsKarten`. Nello-Kollektion mit echter Nello-Figur.
+- `SiteIcon`: Verlauf und Korn wie `Unikat`, keine Kachel. Name `nello` zeigt die Figur.
+- Kontakt: `/kontakt` öffnet nur noch `Anfrage` (bildschirmfüllend, weiß, fließend, 5 Schritte). Jeder Link auf /kontakt öffnet das Fenster. `KontaktFormular` und `StandorteKarte` sind ohne Verwendung.
+- Startseite und KI: Rauch (`public/media/rauch-1/2.webp`). Gebäudereinigung: nur Überschrift, Foto randlos.
+- Anmeldung am Rechner: Formular links, Foto rechts. Web-App am Rechner: Leiste weiß, Plus 38 px in der Ecke, Nello-Kugel weg (Nello über Plus oder ⌘J).
+- App-Bilder: nativ aus dem Lauf 1a0b10a8 (Zweig website-bilder), Rechner-Bilder und drei Filme neu.
+- Im Simulator schließt sich die App bei `-bild live` (Startbildschirm im Bild), in beiden Läufen. Noch zu prüfen.
+
 ## Warum lokal
 
 In der Cloud-Sitzung ging dreierlei nicht: Xcode ließ sich nur anklicken (kein `xcodebuild`, kein Simulator),

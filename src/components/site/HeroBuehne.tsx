@@ -19,15 +19,15 @@ import Iphone from "./Iphone";
 const B = "/media/buehne/";
 const TABS = [
   { k: "schicht", video: true },
-  { k: "plan", img: `${B}plan.webp?v=3` },
-  { k: "team", img: `${B}team.webp?v=3` },
-  { k: "objekte", img: `${B}objekte.webp?v=3` },
+  { k: "plan", img: `${B}plan.webp?v=4` },
+  { k: "team", img: `${B}team.webp?v=4` },
+  { k: "objekte", img: `${B}objekte.webp?v=4` },
 ]as const;
 // Handy-Ansicht je Reiter (Stefan, 22.12.2026): am iPhone zeigt die Bühne die App am Handy, per Umschalter beides.
 // Sprecher zum ersten Film (Stefan, 22.12.2026): Ton auf Wunsch, dazu kleine Untertitel ohne Kasten.
 const UT: [number, number, string][] = [[0, 2.6, "site.hb.ut1"], [2.7, 4.95, "site.hb.ut2"], [5, 7.55, "site.hb.ut3"], [7.6, 10.6, "site.hb.ut4"]];
 const H = "/media/handy/";
-const HANDY = [`${H}heute.webp?v=3`, `${H}plan.webp?v=3`, `${H}team.webp?v=3`, `${H}objekte.webp?v=3`];
+const HANDY = [`${H}heute.webp?v=4`, `${H}plan.webp?v=4`, `${H}team.webp?v=4`, `${H}objekte.webp?v=4`];
 
 export default function HeroBuehne() {
   const { t } = useT();

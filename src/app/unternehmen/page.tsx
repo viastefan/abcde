@@ -185,7 +185,7 @@ export default function UnternehmenPage() {
               {FAKTEN.map(([k, v]) => (
                 <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
               ))}
-              <div><dt>Kontakt</dt><dd><Link href="/kontakt">Zur Kontaktseite</Link></dd></div>
+              <div><dt>Kontakt</dt><dd><Link href="/kontakt">Schreib uns</Link></dd></div>
             </dl>
           </section>
 

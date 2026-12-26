@@ -6,6 +6,7 @@ import { BRAND } from "@/lib/brand";
 import { SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
 import { ALL_DOC_PAGES, DOC_GROUPS, pageSearchText } from "@/lib/docs";
+import DocsKarten from "@/components/site/DocsKarten";
 import DocsAsk from "@/components/site/DocsAsk";
 import DocsSearch, { DocsSearchField } from "@/components/site/DocsSearch";
 
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 const ICO: Record<string, string> = {
-  start: "home", aven: "chat", umzug: "dokumente", alltag: "aufgaben", planung: "kalender",
+  start: "home", aven: "nello", umzug: "dokumente", alltag: "aufgaben", planung: "kalender",
   marktplatz: "objekte", betrieb: "team", technik: "schluessel", hilfe: "glocke",
 };
 
@@ -34,7 +35,7 @@ export default function DocsPage() {
       <main className="dn-home">
         <SeitenLd pfad="/docs" name="Docs & Hilfe" />
         <h1 className="dn-h1">
-          Wie können wir <span>helfen?</span>
+          Wie können wir helfen?
         </h1>
         <p className="dn-n">{ALL_DOC_PAGES.length} Artikel in {DOC_GROUPS.length} Kollektionen</p>
         <DocsSearchField className="dn-search" label="Nach Artikeln suchen" />
@@ -44,15 +45,19 @@ export default function DocsPage() {
           {DOC_GROUPS.map((g) => (
             <Link key={g.id} href={`/docs/kollektion/${g.id}`} className="dn-col">
               <span className="dn-col-ic">
-                <SiteIcon name={ICO[g.id] ?? "home"} size={44} />
+                <SiteIcon name={ICO[g.id] ?? "home"} size={40} />
               </span>
               <span className="dn-col-tx">
                 <span className="dn-col-t">{g.title}</span>
                 <span className="dn-col-b">{g.blurb}</span>
+                <span className="dn-col-n">{g.pages.length === 1 ? "1 Artikel" : `${g.pages.length} Artikel`}</span>
               </span>
             </Link>
           ))}
         </div>
+
+        <h2 className="dn-sec">Oft gelesen</h2>
+        <DocsKarten seiten={["erste-schritte", "schicht-starten", "plaene-mit-aven"].map((s) => ALL_DOC_PAGES.find((p) => p.slug === s)!).filter(Boolean)} />
 
         <DocsAsk />
       </main>

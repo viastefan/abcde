@@ -45,12 +45,12 @@ export default function AvenHoeren({ gross = false, kopf = false, onLauf }: { gr
 
   const Kugel = (
     <button type="button" className={`ah-kugel ${an ? "is-an" : ""}`} aria-pressed={an} aria-label={t(an ? "site.ah.aus" : "site.ah.an")} onClick={klick}>
-      <span className="ah-iris"><Iris state={an ? "generating" : "idle"} size={gross ? 148 : kopf ? 132 : 112} tone="blau" auftakt /></span>
-      <span className="ah-zeichen" aria-hidden>
+      <span className="ah-iris"><Iris state={an ? "generating" : "idle"} size={gross ? 148 : kopf ? 230 : 112} tone="blau" auftakt /></span>
+      {!kopf && <span className="ah-zeichen" aria-hidden>
         {an
           ? <svg width="16" height="16" viewBox="0 0 14 14" fill="currentColor"><rect x="2.5" y="2" width="3.2" height="10" rx="1" /><rect x="8.3" y="2" width="3.2" height="10" rx="1" /></svg>
           : <svg width="16" height="16" viewBox="0 0 14 14" fill="currentColor"><path d="M4 2.2v9.6a.6.6 0 0 0 .92.5l7.3-4.8a.6.6 0 0 0 0-1L4.92 1.7A.6.6 0 0 0 4 2.2z" /></svg>}
-      </span>
+      </span>}
     </button>
   );
   /* eslint-disable-next-line jsx-a11y/media-has-caption */

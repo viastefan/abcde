@@ -4,6 +4,8 @@
  * navigation links, Weiter/Zurück unten. Kurze, ehrliche Texte —
  * nur, was die App wirklich kann.
  */
+import { DOCS_MEHR } from "./docs-mehr";
+
 export interface DocBlock {
   heading?: string;
   text?: string;
@@ -16,6 +18,11 @@ export interface DocPage {
   blocks: DocBlock[];
   /** Letzte inhaltliche Änderung (ISO). Ohne Angabe gilt DOCS_UPDATED. */
   updated?: string;
+  /** Aus docs-mehr.ts: Bild, Kurzfassung und Fragen. */
+  bild?: string;
+  bildText?: string;
+  kurz?: string[];
+  fragen?: { q: string; a: string }[];
 }
 export interface DocGroup {
   id: string;
@@ -25,7 +32,7 @@ export interface DocGroup {
   pages: DocPage[];
 }
 
-export const DOCS_UPDATED = "2026-12-16";
+export const DOCS_UPDATED = "2026-12-26";
 
 export const DOC_GROUPS: DocGroup[] = [
   {
@@ -61,24 +68,24 @@ export const DOC_GROUPS: DocGroup[] = [
           {
             heading: "Auf der Website",
             list: [
-              "Oben im Kopf auf „Code“ tippen und den Code eintragen, z. B. K7P2QX.",
+              "Oben im Kopf auf „Code“ klicken und den Code eintragen, z. B. K7P2QX.",
               "Mit dem Pfeil weiter: Du landest beim Anmelden. Neu bei Stundello? Dann legst du dort dein Konto an.",
               "Nach dem Anmelden steht die Code-Eingabe schon bereit, der Code ist eingetragen.",
-              "„Beitreten“ tippen. Ab jetzt siehst du deine Schichten und Aufgaben in diesem Betrieb.",
+              "„Beitreten“ klicken. Ab jetzt siehst du deine Schichten und Aufgaben in diesem Betrieb.",
             ],
           },
           {
             heading: "In der App",
             list: [
               "Wer schon ein Konto hat: Nach dem Anmelden „Als Mitarbeiter“ wählen und den Code eingeben.",
-              "Hast du einen Einladungs-Link per E-Mail bekommen, genügt ein Tipp darauf. Ein Code ist dann nicht nötig.",
+              "Hast du einen Einladungs-Link per E-Mail bekommen, genügt ein Klick darauf. Ein Code ist dann nicht nötig.",
             ],
           },
           {
             heading: "Einladung per E-Mail",
             list: [
               "In der Einladung steht ein 6-stelliger Code, nur für dich.",
-              "Auf „Einladung annehmen“ tippen, deinen Namen und den Code eingeben.",
+              "Auf „Einladung annehmen“ klicken, deinen Namen und den Code eingeben.",
               "Dein Konto ist damit angelegt und du bist im Team. Ein Passwort brauchst du nicht.",
               "Hast du schon ein Konto, schicken wir dir danach einen kurzen Anmelde-Code. Der Code aus der Einladung gilt so lange wie der Link.",
             ],
@@ -92,11 +99,11 @@ export const DOC_GROUPS: DocGroup[] = [
       {
         slug: "schicht-starten",
         title: "Schicht starten & beenden",
-        intro: "Ein Tipp startet die Schicht, ein Tipp beendet sie. Alles andere läuft im Hintergrund.",
+        intro: "Ein Klick startet die Schicht, ein Klick beendet sie. Alles andere läuft im Hintergrund.",
         blocks: [
           {
             list: [
-              "Auf der Startseite „Start“ tippen — Ort oder Kunde vorher kurz eintragen.",
+              "Auf der Startseite „Schicht starten“ klicken — Ort oder Kunde vorher kurz eintragen.",
               "Der Standort wird nur am Start erfasst (und nur, wenn du es erlaubst).",
               "Während der Schicht: Pause und Fahrzeit direkt an der Uhr.",
               "„Schicht beenden“ — danach ein kurzer Abschluss: Wie war es? Fertig.",
@@ -267,12 +274,12 @@ export const DOC_GROUPS: DocGroup[] = [
       {
         slug: "verfuegbarkeiten",
         title: "Verfügbarkeiten & Pensum",
-        intro: "Jede Person pflegt selbst, wann sie kann — im Kalender per Antippen, dazu das eigene Pensum.",
+        intro: "Jede Person pflegt selbst, wann sie kann — im Kalender per Klick, dazu das eigene Pensum.",
         blocks: [
           {
             list: [
               "Wochenregel: Für jeden Wochentag Zeitfenster setzen oder den Tag sperren.",
-              "Kalender: Einzelne Tage antippen, an denen es nicht geht — nochmal antippen gibt den Tag wieder frei.",
+              "Kalender: Einzelne Tage anklicken, an denen es nicht geht. Ein zweiter Klick gibt den Tag wieder frei.",
               "Pensum: Wie viele Einsätze im Monat passen, z. B. 15. Die Planung rechnet damit.",
               "Ausnahmen mit eigener Zeit (z. B. nur vormittags) gehen über das Formular darunter.",
             ],
@@ -290,7 +297,7 @@ export const DOC_GROUPS: DocGroup[] = [
               "Sie mischt die Verfügbarkeiten aller Mitarbeiter und prüft Abwesenheiten, Ruhezeiten, Wochenstunden und das Pensum.",
               "„Plan automatisch erstellen“ bucht jeden Einsatz direkt bei der Person, die am besten passt — die Person bekommt eine Nachricht in der App.",
               "Wer lieber prüft: „Nur Vorschläge erstellen“ zeigt die Einteilung erst zur Bestätigung.",
-              "Im Team- und Free-Plan zeigt die Auto-Einteilung eine Upgrade-Fläche statt der Funktion.",
+              "In Plus und Free zeigt die Auto-Einteilung eine Upgrade-Fläche statt der Funktion.",
             ],
           },
         ],
@@ -366,7 +373,7 @@ export const DOC_GROUPS: DocGroup[] = [
           {
             list: [
               "„Team heute“ zeigt, wer gerade da ist — gezählt wird je Zeitpunkt: Nur laufende Schichten sind „da“.",
-              "Die Kopfzeile wechselt per Tipp das Projekt — dann gelten alle Zahlen und Listen nur für dieses Projekt.",
+              "Die Kopfzeile wechselt per Klick das Projekt — dann gelten alle Zahlen und Listen nur für dieses Projekt.",
               "Mit Auto-Switch wechselt die Anzeige automatisch ins Projekt, sobald dort ein Einsatz beginnt.",
               "Auftraggeber sehen auf Einladung Kontrollen und Abnahmen ihrer Objekte — keine internen Daten.",
             ],
@@ -380,7 +387,7 @@ export const DOC_GROUPS: DocGroup[] = [
         blocks: [
           {
             list: [
-              "„Tagesbericht anhören“ liest den Tag vor — der Text läuft live mit, die Iris bewegt sich dazu.",
+              "„Tagesbericht anhören“ liest den Tag vor — der Text läuft live mit, Nello bewegt sich dazu.",
               "Berichte fassen Schichten, Rundgänge und Momente je Objekt und Tag zusammen.",
               "Versand direkt aus der App an den Auftraggeber oder ins eigene Postfach.",
             ],
@@ -443,12 +450,12 @@ export const DOC_GROUPS: DocGroup[] = [
       {
         slug: "preise",
         title: "Preise & Pläne",
-        intro: "Free, Team und Ultra — die Auto-Einteilung ist Teil von Ultra.",
+        intro: "Free, Plus und Ultra. Die Auto-Einteilung ist Teil von Ultra.",
         blocks: [
           {
             list: [
               "Free: Zeiterfassung, Aufgaben, Rundgänge, Stundenzettel und Chat — kostenlos.",
-              "Team: Dazu Verfügbarkeiten, Konnektoren & MCP und die Kunden-Rolle.",
+              "Plus: Dazu Nello, Verfügbarkeiten, Konnektoren & MCP und die Kunden-Rolle.",
               "Ultra: Dazu die Auto-Einteilung, automatischer Ausfall-Ersatz und Auto-Switch.",
               "Die aktuellen Preise stehen im Preise-Pop-up der App (Seitenleiste) und auf der Preise-Seite. Solange ein Preis nicht feststeht, steht das ehrlich dort — abgebucht wird nichts.",
             ],
@@ -518,7 +525,10 @@ export const DOC_GROUPS: DocGroup[] = [
 ];
 
 export const ALL_DOC_PAGES: (DocPage & { group: DocGroup })[] = DOC_GROUPS.flatMap(
-  (group) => group.pages.map((p) => ({ ...p, group })),
+  (group) => group.pages.map((p) => {
+    const m = DOCS_MEHR[p.slug];
+    return m ? { ...p, bild: m.bild, bildText: m.bildText, kurz: m.kurz, fragen: m.fragen, blocks: [...p.blocks.map((b, i) => (i === 0 && !b.heading ? { ...b, heading: "So geht es" } : b)), ...m.blocks], group } : { ...p, group };
+  }),
 );
 
 export function docPageBySlug(slug: string) {
@@ -527,7 +537,7 @@ export function docPageBySlug(slug: string) {
 
 /** Lesezeit in Minuten (rund 180 Wörter je Minute, mindestens 1). */
 export function readMinutes(p: DocPage): number {
-  const text = [p.intro, ...p.blocks.flatMap((b) => [b.heading || "", b.text || "", ...(b.list || [])])].join(" ");
+  const text = [p.intro, ...p.blocks.flatMap((b) => [b.heading || "", b.text || "", ...(b.list || [])]), ...(p.fragen || []).flatMap((f) => [f.q, f.a])].join(" ");
   return Math.max(1, Math.round(text.split(/\s+/).filter(Boolean).length / 180));
 }
 
@@ -545,10 +555,14 @@ export function pageMarkdown(p: DocPage, groupTitle: string): string {
     if (b.text) out.push(b.text);
     if (b.list) out.push(...b.list.map((i) => `- ${i}`));
   }
+  if (p.fragen?.length) {
+    out.push("", "## Häufige Fragen");
+    for (const f of p.fragen) out.push("", `### ${f.q}`, "", f.a);
+  }
   return out.join("\n");
 }
 
 /** Suchtext einer Seite (klein geschrieben, ohne Sonderzeichen-Unterschiede). */
 export function pageSearchText(p: DocPage): string {
-  return [p.title, p.intro, ...p.blocks.flatMap((b) => [b.heading || "", b.text || "", ...(b.list || [])])].join(" ").toLowerCase();
+  return [p.title, p.intro, ...p.blocks.flatMap((b) => [b.heading || "", b.text || "", ...(b.list || [])]), ...(p.fragen || []).flatMap((f) => [f.q, f.a])].join(" ").toLowerCase();
 }

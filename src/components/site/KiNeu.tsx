@@ -54,6 +54,7 @@ export function KiKopf() {
   const worte = satz.split(" ");
   return (
     <section className="kx kx-kopf kx-kopf-neu">
+      <span className="hero-rauch" aria-hidden><i /><i /></span>
       <AvenHoeren kopf onLauf={lauf} />
       <h1 className={`kx-hallo${spricht ? " is-spricht" : ""}`}>
         <span className={`kx-hallo-w${weg && !spricht ? " is-weg" : ""}`} key={spricht ? hoer.z : i} aria-live="polite">

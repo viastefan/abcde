@@ -108,7 +108,10 @@ export async function SiteFooter() {
      <div className="site-foot-card">
       <div className="site-foot-grid grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)] lg:gap-20">
         <div className="site-foot-brand">
-          <span className="site-foot-mark inline-flex items-center gap-2.5"><Logo size={30} /></span>
+          <div className="site-foot-top">
+            <span className="site-foot-mark inline-flex items-center gap-2.5"><Logo size={30} /></span>
+            <Bewertungen className="foot-ig" insta />
+          </div>
           <p className="mt-6 max-w-[400px] text-[17px] leading-[1.5]">
             {t("site.footer.text")}
           </p>
@@ -132,20 +135,19 @@ export async function SiteFooter() {
           ))}
         </div>
       </div>
+      <p className="site-foot-fine">{t("site.footer.fine")}</p>
       <div className="site-foot-bottom mt-16 flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
+        <span className="site-foot-copy">© {new Date().getFullYear()} {BRAND.name}</span>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <SiteLangSwitch />
           <SiteThemeSwitch />
         </div>
         <div className="site-foot-legal flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px] font-medium text-faint">
-          <span>© {new Date().getFullYear()} {BRAND.name}</span>
           <Link href="/impressum" className="transition-colors hover:text-ink">{t("site.footer.imprint")}</Link>
           <Link href="/datenschutz" className="transition-colors hover:text-ink">{t("site.footer.privacy")}</Link>
           <ConsentOpenButton className="transition-colors hover:text-ink" />
         </div>
       </div>
-      <p className="site-foot-fine">{t("site.footer.fine")}</p>
-      <Bewertungen className="foot-rev foot-rev-klein" insta />
      </div>
     </footer>
     </>

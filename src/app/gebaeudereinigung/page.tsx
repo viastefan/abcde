@@ -101,11 +101,6 @@ export default async function GebaeudereinigungPage() {
         <section className="gr-hero site-keep">
           <div className="gr-hero-t">
             <h1>{t("site.gr.h1")}</h1>
-            <p>{t("site.gr.lead")}</p>
-            <div className="gr-cta">
-              <Link href="/register?von=gebaeudereinigung" className="is-main">{t("site.nav.register")}</Link>
-              <Link href="/wechsel">{t("site.gr.switchLink").replace(" →", "")}</Link>
-            </div>
           </div>
           <div className="gr-stage">
             {/* eslint-disable-next-line @next/next/no-img-element */}

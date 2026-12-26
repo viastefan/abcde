@@ -6,11 +6,12 @@ import { BRAND } from "@/lib/brand";
 import { SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
 import { ALL_DOC_PAGES, DOC_GROUPS, pageSearchText } from "@/lib/docs";
+import DocsKarten from "@/components/site/DocsKarten";
 import DocsAsk from "@/components/site/DocsAsk";
 import DocsSearch from "@/components/site/DocsSearch";
 
 const ICO: Record<string, string> = {
-  start: "home", aven: "chat", umzug: "dokumente", alltag: "aufgaben", planung: "kalender",
+  start: "home", aven: "nello", umzug: "dokumente", alltag: "aufgaben", planung: "kalender",
   marktplatz: "objekte", betrieb: "team", technik: "schluessel", hilfe: "glocke",
 };
 
@@ -55,32 +56,16 @@ export default async function DocsKollektionPage({
       <SiteHeader />
       <main className="dn-koll">
         <nav aria-label="Brotkrumen" className="dh-crumb">
-          <Link href="/docs">Alle Kollektionen</Link>
+          <Link href="/docs">Hilfe</Link>
           <span aria-hidden>›</span>
           <span aria-current="page">{group.title}</span>
         </nav>
-
-        <div className="dn-koll-head">
-          <span className="dn-koll-ic">
-            <SiteIcon name={ICO[group.id] ?? "home"} size={52} />
-          </span>
-          <div className="dn-koll-tx">
-            <h1 className="dn-koll-h1">{group.title}</h1>
-            <p className="dn-koll-sub">{group.blurb}</p>
-          </div>
-        </div>
-
-        <div className="dn-rows">
-          {group.pages.map((p) => (
-            <Link key={p.slug} href={`/docs/${p.slug}`} className="dn-row">
-              <span className="dn-row-tx">
-                <span className="dn-row-t">{p.title}</span>
-                <span className="dn-row-b">{p.intro}</span>
-              </span>
-              <svg className="dn-row-ch" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 6l6 6-6 6" /></svg>
-            </Link>
-          ))}
-        </div>
+        <header className="dn-kopf2">
+          <SiteIcon name={ICO[group.id] ?? "home"} size={56} />
+          <h1>{group.title}</h1>
+          <p>{group.blurb}</p>
+        </header>
+        <DocsKarten seiten={ALL_DOC_PAGES.filter((p) => p.group.id === group.id)} />
 
         <DocsAsk />
       </main>

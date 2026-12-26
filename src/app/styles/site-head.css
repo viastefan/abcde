@@ -1725,7 +1725,7 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
 @media (max-width: 639px) { .site-scope main .hero-stage .hero-ap-h1 { font-size: clamp(22px, 6vw, 26px) !important; max-width: none !important; } }
 
 /* H1 wie bei PayPal: sehr dick, eng */
-.site-scope main .hero-stage .hero-ap-h1, .site-scope main .hero-stage .hero-ap-h1 .hl { font-weight: 800 !important; letter-spacing: -.05em !important; -webkit-text-stroke: .6px currentColor; font-variation-settings: "wght" 800; }
+.site-scope main .hero-stage .hero-ap-h1, .site-scope main .hero-stage .hero-ap-h1 .hl { font-weight: 800 !important; letter-spacing: -.05em !important; -webkit-text-stroke: .6px currentColor; font-variation-settings: normal; }
 .site-scope main .hero-stage .hero-ap-h1 { line-height: 1.04 !important; }
 
 /* Ecken minimal (4–6 px), Hero schrumpft nur minimal, mehr Luft oben am Desktop */
@@ -2025,9 +2025,9 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
 /* Ueberschriften noch fetter, wie in der App (Stefan 16.12.2026) */
 .site-scope main :is(h1, h2),
 .site-scope main .welt-h, .site-scope main .vr-h {
-  font-weight: 800 !important; font-variation-settings: "wght" 800; letter-spacing: -.05em !important; -webkit-text-stroke: .5px currentColor;
+  font-weight: 800 !important; font-variation-settings: normal; letter-spacing: -.05em !important; -webkit-text-stroke: .5px currentColor;
 }
-.site-scope main h3 { font-weight: 780 !important; font-variation-settings: "wght" 780; letter-spacing: -.04em !important; -webkit-text-stroke: .35px currentColor; }
+.site-scope main h3 { font-weight: 780 !important; font-variation-settings: normal; letter-spacing: -.04em !important; -webkit-text-stroke: .35px currentColor; }
 
 /* ===== Menue (Handy + Tablet) neu: gross, fett, wie die App (Stefan 16.12.2026) ===== */
 .site-scope .site-bar { position: relative; z-index: 45; }
@@ -2035,7 +2035,7 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
 .site-scope .site-menu input { font-size: 17px !important; font-weight: 600 !important; }
 .site-scope .site-menu > div:first-child { height: 52px; padding: 0 18px !important; }
 .site-scope .site-menu .sm-nav { margin-top: 10px !important; }
-.site-scope .site-menu .sm-nav a, .site-scope .site-menu nav a { font-size: 32px !important; line-height: 1.08 !important; font-weight: 800 !important; font-variation-settings: "wght" 800; letter-spacing: -.05em !important; -webkit-text-stroke: .5px currentColor; padding: 12px 6px !important; border-radius: 14px; }
+.site-scope .site-menu .sm-nav a, .site-scope .site-menu nav a { font-size: 32px !important; line-height: 1.08 !important; font-weight: 800 !important; font-variation-settings: normal; letter-spacing: -.05em !important; -webkit-text-stroke: .5px currentColor; padding: 12px 6px !important; border-radius: 14px; }
 .site-scope .site-menu .sm-acts { display: grid !important; grid-template-columns: 1fr; gap: 10px !important; margin-top: 18px !important; }
 .site-scope .site-menu .sm-acts a { display: flex !important; align-items: center; justify-content: center; height: 56px !important; padding: 0 22px !important; border-radius: 999px; font-size: 18px !important; font-weight: 750 !important; letter-spacing: -.02em; }
 .site-scope .site-menu .sm-acts a:last-child { background: var(--color-fill, #f3f3f4); color: var(--color-ink); }
@@ -4030,7 +4030,7 @@ html .site-scope.site-scope.site-scope .site-head .site-brand .iris-cv { filter:
 
 /* Hero-h1 mobil gleich dick und fett wie die h2 (20:51) */
 @media (max-width: 860px) {
-  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main h1.hero-h1, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main h1.hero-h1 * { font-weight: 800 !important; -webkit-text-stroke: .9px currentColor !important; letter-spacing: -.022em !important; font-variation-settings: "wght" 800 !important; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main h1.hero-h1, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main h1.hero-h1 * { font-weight: 800 !important; -webkit-text-stroke: .9px currentColor !important; letter-spacing: -.022em !important; font-variation-settings: normal !important; }
   html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main h1.hero-h1 .hbd, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main h1.hero-h1 .hbd * { -webkit-text-stroke: 0 !important; letter-spacing: normal !important; }
 }
 
@@ -4809,7 +4809,7 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-sco
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-card .sg-ti { display: block; width: 62px; height: 62px; margin-bottom: 12px; filter: drop-shadow(0 14px 16px rgba(13, 26, 55, .26)); }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-card .sg-ti img { display: block; width: 100%; height: 100%; object-fit: contain; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-card .sg-vis { height: 348px; margin: 0 !important; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; }
-html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-card .sg-geo { flex: 46 69 97; min-height: 0; aspect-ratio: auto; border-radius: 20px; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-card .sg-geo { flex: 1 1 0; min-height: 0; aspect-ratio: auto; border-radius: 20px; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-card .sg-c { background: #fff !important; border-radius: 20px; box-shadow: 0 16px 30px -20px rgba(11, 22, 48, .34) !important; }
 html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-card { background-color: rgba(255,255,255,.085) !important; background-image: radial-gradient(120% 52% at 0% 0%, rgba(46, 69, 97, .10), transparent 64%); }
 html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .sg .sg-card .sg-c { background: rgba(255,255,255,.075) !important; box-shadow: none !important; }
@@ -4838,7 +4838,7 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-sco
 /* ===== 23:14 Admin-Szene: die zwei Karten in einem gemeinsamen Container, jede mit eigener kleiner Pause oben rechts ===== */
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl .bz-stage-admin .bz-scene-app { justify-content: flex-start; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl .bz-stage-admin .bz-duo { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 8px; border-radius: 30px; background: color-mix(in srgb, var(--color-ink) 5%, transparent); box-sizing: border-box; }
-html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl .bz-stage-admin .bz-duo .bz-el.bz-live { position: relative; flex: 46 69 97; width: 100% !important; max-height: 270px; border-radius: 22px; background: #fff !important; box-shadow: 0 14px 26px -20px rgba(11, 22, 48, .34) !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl .bz-stage-admin .bz-duo .bz-el.bz-live { position: relative; flex: 1 1 0; width: 100% !important; max-height: 270px; border-radius: 22px; background: #fff !important; box-shadow: 0 14px 26px -20px rgba(11, 22, 48, .34) !important; }
 html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl .bz-stage-admin .bz-duo { background: rgba(255,255,255,.085); }
 html.dark .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl .bz-stage-admin .bz-duo .bz-el.bz-live { background: rgba(255,255,255,.075) !important; box-shadow: none !important; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .fsl .bz-stage-admin .bz-duo .bz-pp { position: absolute !important; right: 10px !important; top: 10px !important; z-index: 8; width: 24px; height: 24px; opacity: .6; background: color-mix(in srgb, var(--color-ink) 9%, transparent) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; color: var(--color-ink); box-shadow: none !important; transition: opacity .2s ease, background-color .2s ease; }
@@ -6262,17 +6262,17 @@ html.dark:not(#_):not(#__) .site-scope main .un-kreise img { box-shadow: 0 0 0 3
 /* ===== 18.12. 22:40 Ursache gefunden, warum die Überschriften gleich aussahen: ältere Regeln setzen die Stärke über
    font-variation-settings ("wght" 800) und einen Kontur-Strich (-webkit-text-stroke). Beides überstimmt font-weight.
    Jetzt hier mit zurückgesetzt. ===== */
-html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope :is(main, footer) :is(h1, h2), html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope :is(main, footer) :is(h1, h2) :is(span, b, strong, em, i), html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main h1.hero-h1, html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main h1.hero-h1 .hl { font-weight: 600 !important; font-variation-settings: "wght" 600 !important; -webkit-text-stroke: 0 !important; }
-html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope :is(main, footer) h3, html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope :is(main, footer) h3 :is(span, b, strong, em) { font-weight: 580 !important; font-variation-settings: "wght" 580 !important; -webkit-text-stroke: 0 !important; }
-html:not(#_):not(#__):not(#___):not(#____) .site-scope main :is(.hero-sub, .hero-with, p:has(> .hero-aven)), html:not(#_):not(#__):not(#___):not(#____) .site-scope main p:has(> .hero-aven) * { font-weight: 560 !important; font-variation-settings: "wght" 560 !important; -webkit-text-stroke: 0 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope :is(main, footer) :is(h1, h2), html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope :is(main, footer) :is(h1, h2) :is(span, b, strong, em, i), html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main h1.hero-h1, html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main h1.hero-h1 .hl { font-weight: 600 !important; font-variation-settings: normal !important; -webkit-text-stroke: 0 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope :is(main, footer) h3, html:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope :is(main, footer) h3 :is(span, b, strong, em) { font-weight: 580 !important; font-variation-settings: normal !important; -webkit-text-stroke: 0 !important; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope main :is(.hero-sub, .hero-with, p:has(> .hero-aven)), html:not(#_):not(#__):not(#___):not(#____) .site-scope main p:has(> .hero-aven) * { font-weight: 560 !important; font-variation-settings: normal !important; -webkit-text-stroke: 0 !important; }
 /* Info-Banner: Schrift etwas größer. */
 html:not(#_):not(#__):not(#___) .site-scope .site-bar, html:not(#_):not(#__):not(#___) .site-scope .site-bar :is(a, span, p) { font-size: 14.5px !important; }
 @media (max-width: 760px) { html:not(#_):not(#__):not(#___) .site-scope .site-bar, html:not(#_):not(#__):not(#___) .site-scope .site-bar :is(a, span, p) { font-size: 14px !important; } }
 
 /* ===== 19.12. Eine Schriftstärke für alle Überschriften (H1–H3, auch "Für Admins", "Alles protokolliert"): 620, keine Kontur.
    Großer Fließtext (welt-big, bz-big, hero-sub): einheitlich 700 ohne Kontur. ===== */
-html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope :is(main, footer) :is(h1, h2, h3), html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope :is(main, footer) :is(h1, h2, h3) :is(span, b, strong, em, i), html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main h1.hero-h1, html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main h1.hero-h1 .hl { font-weight: 620 !important; font-variation-settings: "wght" 620 !important; -webkit-text-stroke: 0 !important; }
-html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main :is(p.welt-big, p.bz-big), html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main :is(p.welt-big, p.bz-big) * { font-weight: 700 !important; font-variation-settings: "wght" 700 !important; -webkit-text-stroke: 0 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope :is(main, footer) :is(h1, h2, h3), html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope :is(main, footer) :is(h1, h2, h3) :is(span, b, strong, em, i), html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main h1.hero-h1, html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main h1.hero-h1 .hl { font-weight: 620 !important; font-variation-settings: normal !important; -webkit-text-stroke: 0 !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main :is(p.welt-big, p.bz-big), html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main :is(p.welt-big, p.bz-big) * { font-weight: 700 !important; font-variation-settings: normal !important; -webkit-text-stroke: 0 !important; }
 
 /* ===== 19.12. Durchgang Einheitlichkeit ===== */
 /* 1) Gleicher Seitenrand am Handy auf allen Unterseiten (vorher 15 und 19 gemischt). */
@@ -6313,7 +6313,7 @@ html.dark .site-scope .bx-neu { background: #fff; color: #0a132a; }
 html.dark .site-scope .bx-text { color: #5e7b99; }
 html.dark .site-scope .bx-mehr { color: #5d7a98; }
 /* Beitrag: Anriss unter dem Titel als ruhiger Vorspann statt in Titelgröße. */
-html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main .bl h1 > span { display: block !important; margin-top: 14px !important; font-size: clamp(18px, 1.6vw, 21px) !important; line-height: 1.5 !important; font-weight: 500 !important; font-variation-settings: "wght" 500 !important; letter-spacing: 0 !important; max-width: 60ch; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main .bl h1 > span { display: block !important; margin-top: 14px !important; font-size: clamp(18px, 1.6vw, 21px) !important; line-height: 1.5 !important; font-weight: 500 !important; font-variation-settings: normal !important; letter-spacing: 0 !important; max-width: 60ch; }
 .site-scope main .bl h1 { max-width: 22ch; }
 .site-scope main .bl h1 > span { max-width: 60ch; }
 
@@ -6387,7 +6387,7 @@ html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____) .site-scope main .pt
   html:not(#_):not(#__):not(#___) .site-scope header.site-head .site-menu .sm-nav a {
     display: flex !important; align-items: center; justify-content: space-between; gap: 12px;
     font-size: clamp(25px, 6.9vw, 38px) !important; line-height: 1.12 !important;
-    font-weight: 640 !important; font-variation-settings: "wght" 640 !important; -webkit-text-stroke: 0 !important;
+    font-weight: 640 !important; font-variation-settings: normal !important; -webkit-text-stroke: 0 !important;
     letter-spacing: -.03em !important; padding: 14px 6px !important; border-radius: 6px !important;
     -webkit-tap-highlight-color: transparent;
   }
@@ -6446,7 +6446,7 @@ html:not(#_):not(#__) .site-scope main .mp-side.is-frei { background: radial-gra
 html:not(#_):not(#__) .site-scope main .mp-side.is-firma { background: radial-gradient(120% 90% at 100% 0%, rgba(46, 69, 97, .38), transparent 62%), #0a132a; }
 html.dark:not(#_):not(#__) .site-scope main .mp-side.is-firma { background: radial-gradient(120% 90% at 100% 0%, rgba(46, 69, 97, .3), transparent 62%), #070f1f; }
 html:not(#_):not(#__) .site-scope main .mp-side::after { content: ""; position: absolute; z-index: -1; right: -60px; bottom: -70px; width: 240px; height: 240px; border-radius: 50%; box-shadow: 0 0 0 38px rgba(255, 255, 255, .035), 0 0 0 78px rgba(255, 255, 255, .025); pointer-events: none; }
-html:not(#_):not(#__) .site-scope main .mp-side h2 { max-width: 15ch; font-size: clamp(28px, 7.4vw, 40px) !important; font-weight: 700 !important; line-height: 1.06 !important; letter-spacing: -.035em !important; text-wrap: balance; color: #fff; -webkit-text-stroke: 0 !important; font-variation-settings: "wght" 700 !important; }
+html:not(#_):not(#__) .site-scope main .mp-side h2 { max-width: 15ch; font-size: clamp(28px, 7.4vw, 40px) !important; font-weight: 700 !important; line-height: 1.06 !important; letter-spacing: -.035em !important; text-wrap: balance; color: #fff; -webkit-text-stroke: 0 !important; font-variation-settings: normal !important; }
 html:not(#_):not(#__) .site-scope main .mp-side ol { counter-reset: mps; margin: 26px 0 28px; gap: 0; list-style: none; padding: 0; }
 html:not(#_):not(#__) .site-scope main .mp-side li { counter-increment: mps; display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 6px; padding: 16px 0; border-top: 1px solid rgba(255, 255, 255, .16); font-size: 15.5px; font-weight: 500; line-height: 1.45; color: rgba(255, 255, 255, .76); }
 html:not(#_):not(#__) .site-scope main .mp-side li::before { content: "0" counter(mps); grid-row: 1 / span 2; grid-column: 1; padding-top: 3px; font-size: 13px; font-weight: 700; letter-spacing: .02em; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, .5); }
@@ -6897,7 +6897,7 @@ html.dark .site-scope .av2-gross { background: linear-gradient(180deg, rgba(255,
 .site-scope .av2-kis .av2-ki:nth-child(2) { margin-top: -30px; } .site-scope .av2-kis .av2-ki:nth-child(2)::after { height: 76px; }
 .site-scope .av2-fenster { display: flex; align-items: flex-end; justify-content: center; width: 100%; max-width: 980px; }
 .site-scope .av2-f { background: #fff; color: #03060e; border: 1px solid #f9f5ed; border-bottom: 0; padding: 22px; display: flex; flex-direction: column; gap: 10px; }
-.site-scope .av2-plan { flex: 46 69 97; height: 300px; border-radius: 14px 0 0 0; border-right: 0; }
+.site-scope .av2-plan { flex: 1 1 0; height: 300px; border-radius: 14px 0 0 0; border-right: 0; }
 .site-scope .av2-plan > b, .site-scope .av2-ck b { font-size: 15px; font-weight: 600; }
 .site-scope .av2-zeile { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 10px; background: #f7f8fa; }
 .site-scope .av2-zeile time { font-size: 13px; font-weight: 600; color: #70788e; font-variant-numeric: tabular-nums; }
@@ -6909,7 +6909,7 @@ html.dark .site-scope .av2-gross { background: linear-gradient(180deg, rgba(255,
 .site-scope .av2-ok { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #2e4561; } .site-scope .av2-ok i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .site-scope .av2-denkt { margin: auto 0 0; display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 500; color: #9298a8; }
 .site-scope .av2-denkt i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: bt-p 1.2s ease-in-out infinite; } .site-scope .av2-denkt i:nth-child(2) { animation-delay: .15s; } .site-scope .av2-denkt i:nth-child(3) { animation-delay: .3s; margin-right: 8px; }
-.site-scope .av2-zettel { flex: 46 69 97; height: 300px; border-radius: 0 14px 0 0; border: 0; color: #fff;  justify-content: center; align-items: center; text-align: center; gap: 6px; }
+.site-scope .av2-zettel { flex: 1 1 0; height: 300px; border-radius: 0 14px 0 0; border: 0; color: #fff;  justify-content: center; align-items: center; text-align: center; gap: 6px; }
 .site-scope .av2-zettel small { font-size: 14px; opacity: .75; font-weight: 500; } .site-scope .av2-zettel b { font-size: 34px; line-height: 40px; font-weight: 550; letter-spacing: -.02em; } .site-scope .av2-zettel span { font-size: 13px; opacity: .8; max-width: 14em; }
 .site-scope .av2-drei { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--sx-line); border-radius: 0 0 12px 12px; overflow: hidden; }
 .site-scope .av2-sp { padding: 40px 40px 0; display: flex; flex-direction: column; min-height: 400px; background: linear-gradient(180deg, var(--sx-card) 35%, var(--sx-box) 100%); }
@@ -6962,7 +6962,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
 @media (max-width: 860px) {
   html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main :is(.bt-h, .nz-h, .av2-h), html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main .bn h2 { font-size: 30px !important; line-height: 34px !important; }
   html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) .site-scope main .nz-tx h3 { font-size: 22px !important; line-height: 28px !important; }
-  .site-scope .hbn-tabs button { padding: 15px 14px 14px; flex: 46 69 97; } .site-scope .hbn-tabs button:first-child { border-left: 0; } .site-scope .hbn-tabs button:last-child { border-right: 0; }
+  .site-scope .hbn-tabs button { padding: 15px 14px 14px; flex: 1 1 0; } .site-scope .hbn-tabs button:first-child { border-left: 0; } .site-scope .hbn-tabs button:last-child { border-right: 0; }
   .site-scope .hbn-stage { margin-top: 14px; }
   .site-scope .bt, .site-scope .nz { padding-top: 72px; } .site-scope .av2 { padding-top: 80px; }
   .site-scope .bt-foto, .site-scope .bt-prot, .site-scope .bt-karte, .site-scope .bt-lohn, .site-scope .bt-um, .site-scope .bt-preis { grid-column: span 12; }
@@ -7047,8 +7047,8 @@ html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-sco
    Zeilenhöhe 1.45, Laufweite -.012em — statt T1-Größe, 700 und Tinte. Nur dieser Absatz in
    diesen zwei Karten; Überschriften, Karten, Umschalter und alles andere bleiben gleich.
    Die ID-Spezifität übernimmt das Muster der 700er-Regel vom 19.12., damit sie überstimmt wird. ===== */
-html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .fsl p.bz-big { font-size: var(--ty-t2) !important; font-weight: 620 !important; font-variation-settings: "wght" 620 !important; line-height: 1.45 !important; letter-spacing: -.012em !important; color: var(--color-soft) !important; }
-html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .fsl p.bz-big * { font-weight: 620 !important; font-variation-settings: "wght" 620 !important; color: inherit !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .fsl p.bz-big { font-size: var(--ty-t2) !important; font-weight: 620 !important; font-variation-settings: normal !important; line-height: 1.45 !important; letter-spacing: -.012em !important; color: var(--color-soft) !important; }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) .site-scope main .fsl p.bz-big * { font-weight: 620 !important; font-variation-settings: normal !important; color: inherit !important; }
 
 /* ===== 20.12.2026 Unternehmen Abschluss-CTA (Stefan): „Lern uns kennen. Oder fang
    einfach an." wie überall mittig statt linksbündig. Nur diese Sektion: Headline
@@ -7297,7 +7297,7 @@ html:not(#_):not(#__):not(#___) .site-scope .nav-mg-karte small { white-space: n
 html:not(#_):not(#__):not(#___):not(#____) .site-scope .nav-dd-p.nav-mg { grid-template-columns: 300px 300px 300px !important; width: 900px !important; box-sizing: border-box; }
 html:not(#_):not(#__):not(#___):not(#____) .site-scope .nav-mg a { translate: none !important; animation: none !important; padding-left: 12px !important; text-indent: 0 !important; }
 html:not(#_):not(#__):not(#___):not(#____) .site-scope .nav-mg-karte { padding-left: 22px !important; min-width: 0; overflow: hidden; }
-html:not(#_):not(#__):not(#___):not(#____) .site-scope .nav-mg a { white-space: normal !important; } .site-scope .nav-mg-sp a > span { flex: 46 69 97; }
+html:not(#_):not(#__):not(#___):not(#____) .site-scope .nav-mg a { white-space: normal !important; } .site-scope .nav-mg-sp a > span { flex: 1 1 0; }
 
 /* 22.12. 00:42 Stefan: „Menschen“ in einem Kasten, Hero ohne runde Fotos, KI-Seite nach Rollen, Vergleich bisher/Stundello, Fuß bündig. */
 .site-scope .hbd-fotos { display: none !important; }
