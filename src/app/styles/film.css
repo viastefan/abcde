@@ -451,6 +451,9 @@ html:not(#_):not(#__):not(#___):not(#____) {
   & .nr { display: grid; gap: 12px; margin-top: 24px; max-width: 560px; }
   & .nr-quick, & .nr-fx { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   & :is(.nr-quick, .nr-fx) button { height: 38px; padding: 0 15px; border-radius: 99px; font-size: 15px; font-weight: 550; background: var(--color-fill); color: var(--color-ink); transition: background-color .2s, color .2s; }
+  & .nr-fx { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -22px; padding-inline: 22px; }
+  & .nr-fx::-webkit-scrollbar { display: none; }
+  & .nr-fx > * { flex: none; }
   & .nr-fx span { font-size: 15px; font-weight: 500; color: var(--color-soft); margin-right: 4px; }
   & .nr-fx button[aria-pressed="true"] { background: var(--haupt, #4b9bf0); color: #fff; }
   & .nr-field { display: flex; align-items: flex-end; gap: 6px; padding: 6px; border-radius: 28px; background: var(--color-fill); }
@@ -473,3 +476,17 @@ html:not(#_):not(#__):not(#___):not(#____) {
 @keyframes fx-sanft { 0% { opacity: 0; filter: blur(9px); transform: scale(.82); } }
 @keyframes fx-rain { to { transform: translate3d(24px, 106vh, 0) rotate(720deg) rotateX(900deg); opacity: .4; } }
 @media (prefers-reduced-motion: reduce) { [data-fx], .nr-sent { animation: none !important; } .fx-rain { display: none; } }
+
+/* Posteingang: Zeichen frei ohne Kachel, Titel und Text brechen auf zwei Zeilen statt abgeschnitten zu werden (Stefan, 26.12.2026, 22:55 und 23:03). */
+.sb-page .nb-row .nb-ic { background: none !important; box-shadow: none !important; width: 34px; height: 34px; }
+.sb-page .nb-row .nb-ic img { width: 26px; height: 26px; }
+.sb-page .nb-row { align-items: flex-start; }
+.sb-page .nb-row .nb-top { align-items: baseline; }
+.sb-page .nb-row .nb-top b, .sb-page .nb-row .nb-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow: hidden; text-overflow: clip; }
+.sb-page .nb-row .nb-dot, .sb-page .nb-row .nb-count { align-self: center; }
+
+/* Vier Handgriffe zu einer Nachricht als eine ruhige Reihe: Zeichen, darunter ein Wort (26.12.2026, 23:26: „so clean wie möglich"). */
+.nb-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; max-width: 420px; }
+.nb-acts button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 64px; border-radius: 18px; background: none; border: 0; box-shadow: none; color: var(--color-ink); font-size: 14px; font-weight: 500; transition: background-color .2s; }
+.nb-acts button:hover { background: var(--color-fill); }
+.nb-acts svg { width: 22px; height: 22px; color: var(--color-ink); }
