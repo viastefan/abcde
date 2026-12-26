@@ -89,18 +89,20 @@ struct GlowingMark: View {
                 TimelineView(.animation) { tl in
                     Canvas { ctx, size in
                         let t = tl.date.timeIntervalSinceReferenceDate
-                        let w = size.width, h = size.height
+                        let w = Double(size.width), h = Double(size.height)
                         let blobs: [(UInt32, Double, Double, Double, Double, Double, Double)] = [
                             (0x1252A5, dark ? 0.0 : 0.60, 0.30, 0.72, 0.62, 1.5, 0.0),
                             (0x84C8FF, 0.85, 0.66, 0.30, 0.58, 1.9, 2.1),
                             (dark ? 0xFFFFFF : 0xF7F0E6, 0.90, 0.50, 0.50, 0.40, 2.4, 4.0),
                         ]
                         for b in blobs {
-                            let c = CGPoint(x: w * (b.2 + 0.34 * sin(t * b.5 + b.6)), y: h * (b.3 + 0.30 * cos(t * b.5 * 0.8 + b.6)))
-                            let r = max(w, h) * b.4
+                            let cx: Double = w * (b.2 + 0.34 * sin(t * b.5 + b.6))
+                            let cy: Double = h * (b.3 + 0.30 * cos(t * b.5 * 0.8 + b.6))
+                            let c = CGPoint(x: cx, y: cy)
+                            let r: Double = max(w, h) * b.4
                             let g = Gradient(stops: [.init(color: Color(hex: b.0).opacity(b.1), location: 0), .init(color: Color(hex: b.0).opacity(0), location: 1)])
                             ctx.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)),
-                                     with: .radialGradient(g, center: c, startRadius: 0, endRadius: r))
+                                     with: .radialGradient(g, center: c, startRadius: 0, endRadius: CGFloat(r)))
                         }
                     }
                 }
