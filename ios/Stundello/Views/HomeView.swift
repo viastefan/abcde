@@ -85,6 +85,8 @@ struct HomeView: View {
                     .padding(.bottom, -16)
 
                     if isLead { FirstStepsCard() }
+                    // Möchte die eigene KI etwas eintragen, wartet es gleich hier.
+                    if state.lens != .client { KiWishes(onlyWaiting: true).padding(.vertical, -8) }
 
                     VStack(alignment: .leading, spacing: 0) {
                         if state.lens != .client {

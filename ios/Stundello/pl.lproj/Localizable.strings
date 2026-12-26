@@ -2123,3 +2123,13 @@
 "Deine Antwort" = "Twoja odpowiedź";
 "Läuft seit %@ Uhr" = "Trwa od %@";
 "zum Abnehmen" = "do odbioru";
+"%@ möchte eintragen" = "%@ chce wpisać";
+"Verwerfen" = "Odrzuć";
+"Eingetragen." = "Wpisano.";
+"Was deine KI einträgt" = "Co wpisuje twoja AI";
+"Sofort" = "Od razu";
+"Erst freigeben" = "Najpierw zatwierdź";
+"Die Leitung hat für alle „Erst freigeben“ eingestellt." = "Kierownictwo ustawiło „najpierw zatwierdź” dla wszystkich.";
+"Jeder Eintrag wartet hier auf dich. Vorher ändert sich nichts." = "Każdy wpis czeka tu na ciebie. Wcześniej nic się nie zmienia.";
+"Einträge gelten sofort. Du siehst jeden im Protokoll." = "Wpisy obowiązują od razu. Każdy widać w protokole.";
+"Für alle im Betrieb erst freigeben" = "Najpierw zatwierdź dla całej firmy";

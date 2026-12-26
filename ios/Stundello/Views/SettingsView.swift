@@ -340,6 +340,13 @@ struct SettingsView: View {
                             RowLabel(symbol: "building.2.fill", title: T("Objekte"), showsChevron: true)
                                 .padding(.horizontal, 12)
                         }
+                        // Auch Mitarbeitende tragen über ihre eigene KI ein: mit ihren Rechten, nur für sich (26.12.2026, 10:13).
+                        NavigationLink {
+                            ConnectorsNativeView()
+                        } label: {
+                            RowLabel(symbol: "powerplug.fill", title: T("KI verbinden"), showsChevron: true)
+                                .padding(.horizontal, 12)
+                        }
                     }
                 }
                 .buttonStyle(PressStyle())

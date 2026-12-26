@@ -147,9 +147,9 @@ private val Inter = FontFamily(
 )
 
 private fun calm(w: FontWeight): Int = when (w) {
-    FontWeight.ExtraBold -> 710
-    FontWeight.Bold -> 640
-    FontWeight.SemiBold -> 570
+    FontWeight.ExtraBold -> 630
+    FontWeight.Bold -> 590
+    FontWeight.SemiBold -> 550
     else -> 480
 }
 

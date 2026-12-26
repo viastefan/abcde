@@ -11,7 +11,7 @@ import { NextResponse } from "next/server";
 import { SCHIFTA_EXTERNAL_MASTER_PROMPT, EXTERNAL_MASTER_PROMPT_VERSION } from "@/lib/ai/external-master-prompt";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
-import { companyOfUser } from "@/lib/company";
+import { companyOfUser, leadsCompany } from "@/lib/company";
 import {
   byokStatus,
   createApiToken,
@@ -37,7 +37,9 @@ export async function GET(req: Request) {
   const ctx = await context();
   if ("error" in ctx) return ctx.error;
   const { me, company } = ctx;
-  const tokens = company ? await listApiTokens(company.id) : [];
+  // Mitarbeitende sehen und beenden nur ihre eigenen Zugänge, die Leitung alle der Firma (26.12.2026).
+  const lead = Boolean(company && leadsCompany(me, company));
+  const tokens = company ? (await listApiTokens(company.id)).filter((t) => lead || t.userEmail.toLowerCase() === me.email.toLowerCase()) : [];
   const byok = await byokStatus(me.email);
   const aiKey = await resolveAiKey(me.email);
   const origin = appBaseUrl();
@@ -141,7 +143,7 @@ export async function POST(req: Request) {
 
   if (action === "token.revoke") {
     const id = String(body.id || "");
-    const done = await revokeApiToken(company.id, id);
+    const done = await revokeApiToken(company.id, id, leadsCompany(me, company) ? undefined : me.email);
     if (!done) return NextResponse.json({ error: "Token nicht gefunden." }, { status: 404 });
     await recordAudit({
       actorEmail: me.email,

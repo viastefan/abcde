@@ -126,11 +126,12 @@ export async function revokeTokensOf(email: string, companyId?: string): Promise
   return mine.length;
 }
 
-export async function revokeApiToken(companyId: string, id: string): Promise<boolean> {
+/** `owner`: nur den eigenen Zugang (Mitarbeitende). Die Leitung beendet jeden Zugang ihrer Firma. */
+export async function revokeApiToken(companyId: string, id: string, owner?: string): Promise<boolean> {
   if (!/^[0-9a-f]{16}$/.test(id)) return false;
   let done = false;
   await updateJson<ApiToken>(tokenPath(id), (t) => {
-    done = Boolean(t && t.companyId === companyId && !t.revokedAt);
+    done = Boolean(t && t.companyId === companyId && !t.revokedAt && (!owner || t.userEmail.toLowerCase() === owner.toLowerCase()));
     return done && t ? { ...t, revokedAt: new Date().toISOString() } : undefined;
   });
   return done;

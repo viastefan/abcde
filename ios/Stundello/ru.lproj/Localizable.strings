@@ -2123,3 +2123,13 @@
 "Deine Antwort" = "Твой ответ";
 "Läuft seit %@ Uhr" = "Идёт с %@";
 "zum Abnehmen" = "на приёмку";
+"%@ möchte eintragen" = "%@ хочет внести";
+"Verwerfen" = "Отклонить";
+"Eingetragen." = "Внесено.";
+"Was deine KI einträgt" = "Что вносит твой ИИ";
+"Sofort" = "Сразу";
+"Erst freigeben" = "Сначала одобрить";
+"Die Leitung hat für alle „Erst freigeben“ eingestellt." = "Руководство включило «сначала одобрить» для всех.";
+"Jeder Eintrag wartet hier auf dich. Vorher ändert sich nichts." = "Каждая запись ждёт тебя здесь. До этого ничего не меняется.";
+"Einträge gelten sofort. Du siehst jeden im Protokoll." = "Записи действуют сразу. Каждую видно в журнале.";
+"Für alle im Betrieb erst freigeben" = "Сначала одобрить для всех";

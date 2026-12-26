@@ -2321,3 +2321,13 @@
 "Deine Antwort" = "Your answer";
 "Läuft seit %@ Uhr" = "Running since %@";
 "zum Abnehmen" = "to approve";
+"%@ möchte eintragen" = "%@ wants to add";
+"Verwerfen" = "Discard";
+"Eingetragen." = "Added.";
+"Was deine KI einträgt" = "What your AI adds";
+"Sofort" = "Right away";
+"Erst freigeben" = "Approve first";
+"Die Leitung hat für alle „Erst freigeben“ eingestellt." = "Management has set “approve first” for everyone.";
+"Jeder Eintrag wartet hier auf dich. Vorher ändert sich nichts." = "Every entry waits here for you. Nothing changes before that.";
+"Einträge gelten sofort. Du siehst jeden im Protokoll." = "Entries apply right away. You can see each one in the log.";
+"Für alle im Betrieb erst freigeben" = "Approve first for everyone";

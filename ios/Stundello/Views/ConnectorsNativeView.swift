@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// „KI verbinden" (nur Leitung): Claude, ChatGPT, Muse & Co. greifen über den
+/// „KI verbinden" (alle, jede Person mit den eigenen Rechten): Claude, ChatGPT, Muse & Co. greifen über den
 /// MCP-Konnektor auf Stundello zu. Hier: Adresse, Zugriffs-Tokens, Master-Prompt,
 /// eigener Schlüssel und was die KI zuletzt getan hat – wie im Web.
 struct ConnectorsNativeView: View {
@@ -58,6 +58,7 @@ struct ConnectorsNativeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 intro
+                KiWishes()
                 addressCard
                 clientsCard
                 tokensCard
@@ -320,4 +321,111 @@ struct ConnectorsNativeView: View {
     private func revoke(_ id: String) async { if await post(["action": "token.revoke", "id": id]) != nil { await load() } }
     private func saveKey() async { if await post(["action": "byok.set", "key": byokKey]) != nil { byokKey = ""; await load() } }
     private func removeKey() async { if await post(["action": "byok.delete"]) != nil { await load() } }
+}
+
+/// Einträge der eigenen KI: sofort oder erst nach Freigabe (Stefan, 26.12.2026, 10:13). Wartet etwas, steht es hier zum
+/// Ansehen, Eintragen oder Verwerfen. `GET/POST api/connectors/wishes`.
+struct KiWishes: View {
+    @EnvironmentObject private var state: AppState
+    struct Wish: Decodable, Identifiable, Equatable { let id: String; let title: String; let lines: [String]?; let client: String?; let createdAt: String? }
+    private struct Answer: Decodable { var wishes: LossyList<Wish>?; var own: String?; var company: String?; var lead: Bool?; var message: String? }
+    /// Nur die wartenden Einträge, ohne die Einstellung (für „Heute").
+    var onlyWaiting = false
+    @State private var wishes: [Wish] = []
+    @State private var own = "sofort"
+    @State private var company = "sofort"
+    @State private var lead = false
+    @State private var busy: String?
+    @State private var error: String?
+    @State private var loaded = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            ForEach(wishes) { w in card(w).transition(.asymmetric(insertion: .opacity, removal: .scale(scale: 0.96).combined(with: .opacity))) }
+            if !onlyWaiting, loaded { setting }
+            if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true) }
+        }
+        .animation(.schifta, value: wishes)
+        .task(id: state.livePulse) { await load() }
+    }
+
+    private func card(_ w: Wish) -> some View {
+        Card(padding: 18) {
+            VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("%@ möchte eintragen", w.client ?? "KI")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                    Text(w.title).font(Typo.title).foregroundStyle(Palette.ink)
+                }
+                if let l = w.lines, !l.isEmpty {
+                    VStack(alignment: .leading, spacing: 4) { ForEach(l, id: \.self) { x in Text(x).font(.pt(15, .medium)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true) } }
+                }
+                HStack(spacing: 10) {
+                    key(T("Verwerfen"), main: false, w) { decide(w, "nein") }
+                    key(T("Eintragen"), main: true, w) { decide(w, "ja") }
+                }
+                .padding(.top, 2)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func key(_ t: String, main: Bool, _ w: Wish, _ go: @escaping () -> Void) -> some View {
+        Button(action: go) {
+            Group { if main, busy == w.id { ProgressView().tint(Palette.startGlyph) } else { Text(t).font(Typo.strong).lineLimit(1) } }
+                .foregroundStyle(main ? Palette.startGlyph : Palette.smallKeyGlyph)
+                .frame(maxWidth: .infinity, minHeight: 46).background(main ? AnyShapeStyle(Palette.action) : Palette.smallKey, in: Capsule())
+        }
+        .buttonStyle(PressStyle()).disabled(busy != nil)
+    }
+
+    private var setting: some View {
+        Card(padding: 18) {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(T("Was deine KI einträgt")).font(Typo.section).foregroundStyle(Palette.ink)
+                HStack(spacing: 8) {
+                    PickChip(T("Sofort"), on: own != "freigabe") { mode("sofort", nil) }
+                    PickChip(T("Erst freigeben"), on: own == "freigabe") { mode("freigabe", nil) }
+                }
+                .disabled(busy != nil || (company == "freigabe" && !lead))
+                Text(company == "freigabe" ? T("Die Leitung hat für alle „Erst freigeben“ eingestellt.")
+                     : own == "freigabe" ? T("Jeder Eintrag wartet hier auf dich. Vorher ändert sich nichts.") : T("Einträge gelten sofort. Du siehst jeden im Protokoll."))
+                    .font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                if lead {
+                    Toggle(isOn: Binding(get: { company == "freigabe" }, set: { mode($0 ? "freigabe" : "sofort", "company") })) {
+                        Text(T("Für alle im Betrieb erst freigeben")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+                    }
+                    .tint(Palette.switchOn).disabled(busy != nil)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func take(_ r: Answer) {
+        withAnimation(.schifta) { wishes = r.wishes?.items ?? []; own = r.own ?? "sofort"; company = r.company ?? "sofort"; lead = r.lead ?? false; loaded = true }
+    }
+    private func load() async { if let r: Answer = try? await state.api.get("api/connectors/wishes") { take(r) } }
+    private func decide(_ w: Wish, _ a: String) {
+        guard busy == nil else { return }
+        busy = w.id; error = nil; Haptics.firm()
+        Task {
+            defer { busy = nil }
+            do {
+                let r: Answer = try await state.api.request("POST", "api/connectors/wishes", body: ["action": a, "id": w.id])
+                take(r); Haptics.notify(.success)
+                if a == "ja" { state.notice = T("Eingetragen."); await state.refreshAll() }
+            } catch { self.error = state.handle(error); Haptics.notify(.error); await load() }
+        }
+    }
+    private func mode(_ m: String, _ scope: String?) {
+        guard busy == nil else { return }
+        busy = "mode"; error = nil
+        var b: [String: Any] = ["action": "mode", "mode": m]
+        if let scope { b["scope"] = scope }
+        let body = b
+        Task {
+            defer { busy = nil }
+            do { let r: Answer = try await state.api.request("POST", "api/connectors/wishes", body: body); take(r) } catch { self.error = state.handle(error) }
+        }
+    }
 }
