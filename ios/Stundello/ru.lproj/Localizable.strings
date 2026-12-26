@@ -2006,3 +2006,11 @@
 "Gut" = "Хорошо";
 "Verbessern" = "Улучшить";
 "Schreib, was fehlt: 3 Müllbeutel, Handschuhe" = "Напиши, чего не хватает: 3 мешка, перчатки";
+"Standort bei Schichten" = "Геопозиция на сменах";
+"Das steckt in %@" = "Что входит в %@";
+"Dienstplan mit Tausch, Absage und Freigabe" = "График с обменом, отменой и согласованием";
+"Aufgaben und Räume nach Priorität" = "Задачи и помещения по приоритету";
+"Stundenzettel und Verdienst als PDF" = "Табель и заработок в PDF";
+"Chat mit Team und Leitung" = "Чат с командой и руководством";
+"Nello plant, füllt aus und antwortet aus deinen Daten" = "Nello планирует, заполняет и отвечает по твоим данным";
+"Verbindung zu Claude, ChatGPT und anderen" = "Связь с Claude, ChatGPT и другими";
