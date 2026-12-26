@@ -134,7 +134,7 @@ struct MainTabView: View {
                     // Luft über der Leiste (Stefan, 26.12.2026): Ganz unten lag das Letzte hinter der Suchtaste und dem
                     // Glas der Leiste und ließ sich nicht antippen. Jetzt lässt sich jede Seite so weit hochschieben,
                     // dass das Letzte frei über Suche und Leiste steht. Die Luft fängt keine Tipps ab.
-                    Color.clear.frame(height: searchShown ? 44 : 12).allowsHitTesting(false)
+                    Color.clear.frame(height: searchShown ? 96 : 36).allowsHitTesting(false)
                     FlatTabBar(items: tabItems)
                 }
             }

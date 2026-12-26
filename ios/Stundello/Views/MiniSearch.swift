@@ -105,7 +105,7 @@ struct MiniSearch: View {
                         Text(T("Suchen")).font(.pt(14, .bold))
                     }
                     .foregroundStyle(Palette.ink).padding(.horizontal, 12).frame(height: 29)
-                    .background(.regularMaterial, in: Capsule())
+                    .background(Palette.lift, in: Capsule())
                     .shadow(color: .black.opacity(0.08), radius: 6, y: 2)
                 }
                 .buttonStyle(PressStyle())
