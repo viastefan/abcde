@@ -38,7 +38,7 @@ struct QuickAccessStrip: View {
                 // Nicht mehr alle auf einmal (Stefan, 25.12.2026, 18:06: „Schnellzugriffe sind zu viel"): die ersten fünf,
                 // der Rest klappt mit „Alle anzeigen" auf. Nichts ist weg.
                 let rows = entries.filter { !skip.contains($0.0) }
-                Card(padding: 12) {
+                // Ohne weißen Kasten drumherum: die Kacheln stehen frei auf dem Grund (Stefan, 26.12.2026, 07:48).
                     VStack(spacing: 0) {
                         // Kacheln in zwei Spalten statt Zeilen mit Pfeil (Stefan, 26.12.2026, 07:46: „moderner und ohne Pfeil").
                         LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
@@ -50,7 +50,7 @@ struct QuickAccessStrip: View {
                                         Spacer(minLength: 0)
                                     }
                                     .padding(.horizontal, 14).frame(minHeight: 50)
-                                    .background(Palette.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                                     .contentShape(Rectangle())
                                 }
                                 .buttonStyle(PressStyle())
@@ -64,13 +64,12 @@ struct QuickAccessStrip: View {
                                     Image(systemName: showAll ? "chevron.up" : "chevron.down").font(.system(size: 11, weight: .bold)).foregroundStyle(Palette.soft)
                                 }
                                 .padding(.horizontal, 14).frame(height: 32)
-                                .background(Palette.fill, in: Capsule())
-                                .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 12).padding(.top, 6).padding(.bottom, 8).contentShape(Rectangle())
+                                .background(Palette.surface, in: Capsule())
+                                .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8).padding(.bottom, 8).contentShape(Rectangle())
                             }
                             .buttonStyle(PressStyle())
                         }
                     }
-                }
             } else {
                 // Ruhige Kapseln statt großer Zeichen (Stefan, 23.12.2026: „die Icons sind zu groß"): kleines Zeichen,
                 // Wort daneben, grauer Grund wie „Woanders starten".
