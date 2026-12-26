@@ -11,11 +11,11 @@ import { useT } from "@/lib/i18n/client";
 export default function WechselCta({ className = "" }: { className?: string }) {
   const { t } = useT();
   return (
-    <div className={`flex flex-wrap items-center gap-x-6 gap-y-3 ${className}`}>
+    <div className={`wx-cta flex flex-wrap items-center gap-x-6 gap-y-3 ${className}`}>
       <button
         type="button"
         onClick={() => window.dispatchEvent(new CustomEvent("schifta:open-chat", { detail: { topic: "wechsel-check" } }))}
-        className="inline-flex h-12 items-center rounded-full bg-ink px-6 text-[16px] font-bold text-paper transition active:scale-95"
+        className="site-btn inline-flex h-12 items-center justify-center rounded-full bg-ink px-6 text-[16px] font-bold text-paper transition active:scale-95"
       >
         {t("site.wx.cta")}
       </button>
