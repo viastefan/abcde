@@ -279,7 +279,7 @@ private struct ProfileContent: View {
                 Button { Haptics.tap(); facing = true } label: {
                     Avatar(name: who, size: 84, email: state.me?.email, live: false)
                         .overlay(alignment: .bottomTrailing) {
-                            Image(systemName: "camera.fill").font(.mark(12, .semibold)).foregroundStyle(Color(hex: 0x1B2D45)).frame(width: 30, height: 30).background(.white, in: Circle()).offset(x: 4, y: 2)
+                            Image(systemName: "camera.fill").font(.mark(12, .semibold)).foregroundStyle(Palette.startGlyph).frame(width: 30, height: 30).background(Palette.action, in: Circle()).offset(x: 4, y: 2)
                         }
                 }
                 .buttonStyle(PressStyle()).accessibilityLabel(T("Profilfoto ändern"))
@@ -292,7 +292,7 @@ private struct ProfileContent: View {
             }
             if loaded, full < 5 {
                 VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 4) { ForEach(0..<5, id: \.self) { i in Capsule().fill(.white.opacity(i < full ? 1 : 0.24)).frame(height: 5) } }
+                    HStack(spacing: 4) { ForEach(0..<5, id: \.self) { i in Capsule().fill(i < full ? Palette.action : Palette.wellKey).frame(height: 5) } }
                     Text(T("%d von 5 Angaben fertig", full)).font(.pt(14, .medium)).opacity(0.85)
                 }
                 .transition(.opacity)
@@ -302,9 +302,9 @@ private struct ProfileContent: View {
                 if state.lens != .client, !state.isFree, !state.needsWay { key("storefront", T("Marktplatz")) { place = .card } }
             }
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(Palette.ink)
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-        .background { TileGlow().clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous)) }
+        .background { SunkGround(radius: 28) }
         .padding(.bottom, 2)
         .sheet(isPresented: $preview) {
             ScrollView { ProfileCard(name: who, reload: cardTick, industry: state.company?.company?.industry) { _ in EmptyView() }.padding(.horizontal, Metrics.pagePadding).padding(.top, 20).padding(.bottom, 32) }
@@ -315,7 +315,7 @@ private struct ProfileContent: View {
     private func key(_ symbol: String, _ title: String, _ run: @escaping () -> Void) -> some View {
         Button { Haptics.tap(); run() } label: {
             HStack(spacing: 7) { Image(systemName: symbol).font(.mark(13, .semibold)); Text(title).font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.85) }
-                .padding(.horizontal, 14).frame(height: 40).background(.white.opacity(0.2), in: Capsule())
+                .padding(.horizontal, 14).frame(height: 40).background(Palette.wellKey, in: Capsule())
         }
         .buttonStyle(PressStyle())
     }

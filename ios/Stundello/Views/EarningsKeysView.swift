@@ -116,7 +116,7 @@ struct EarningsView: View {
                             Spacer(minLength: 4)
                             Image(systemName: "chevron.right").font(.mark(12, .bold))
                         }
-                        .foregroundStyle(Color(hex: 0x12343A)).padding(.horizontal, 16).frame(minHeight: 46).background(.white.opacity(0.94), in: Capsule()).contentShape(Capsule())
+                        .foregroundStyle(Palette.startGlyph).padding(.horizontal, 16).frame(minHeight: 46).background(Palette.action, in: Capsule()).contentShape(Capsule())
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -130,7 +130,7 @@ struct EarningsView: View {
         return GeometryReader { g in
             HStack(spacing: 3) {
                 ForEach(Array(list.enumerated()), id: \.element.id) { i, r in
-                    Capsule().fill(.white.opacity(max(0.28, 1 - Double(i) * 0.2))).frame(width: max(6, (g.size.width - CGFloat(list.count - 1) * 3) * CGFloat((r.totalAmount ?? 0) / max(total, 0.01))))
+                    Capsule().fill(PageTone.money.opacity(max(0.28, 1 - Double(i) * 0.2))).frame(width: max(6, (g.size.width - CGFloat(list.count - 1) * 3) * CGFloat((r.totalAmount ?? 0) / max(total, 0.01))))
                 }
             }
         }
@@ -294,7 +294,7 @@ struct KeysView: View {
                             if items.count <= 24 {
                                 HStack(spacing: 5) {
                                     ForEach(items.sorted { ($0.holderName == nil ? 0 : 1) < ($1.holderName == nil ? 0 : 1) }) { k in
-                                        Capsule().fill(.white.opacity(k.holderName == nil ? 0.95 : 0.24)).frame(maxWidth: 18).frame(height: 6)
+                                        Capsule().fill(k.holderName == nil ? PageTone.keys : Palette.wellKey).frame(maxWidth: 18).frame(height: 6)
                                     }
                                 }
                                 .accessibilityHidden(true)

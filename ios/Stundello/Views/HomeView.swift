@@ -580,7 +580,7 @@ struct ShiftCard: View {
             if let shift {
                 clock(shift).transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .topLeading)))
             } else {
-                if let e = upcoming { nextWhen(e).padding(.top, -10).transition(.opacity) }
+                if let e = upcoming { nextWhen(e).padding(.top, -15).transition(.opacity) }
                 // Was zuerst dran ist, steht direkt bei der Schicht: Räume dieses Objekts nach Priorität.
                 if !place.isEmpty, fresh == nil, !state.isFree { RoomChips(site: place).transition(.opacity) }
                 if let fresh { SiteSetupRows(site: fresh, invitations: invitations) }
@@ -628,7 +628,7 @@ struct ShiftCard: View {
                         Text(shift.isPaused ? T("Pause") : T("Seit %@ Uhr", Fmt.time(iso: shift.startAt))).lineLimit(1).contentTransition(.opacity)
                     }
                     .font(.pt(15, .medium)).foregroundStyle(Palette.link).transition(.opacity)
-                } else {
+                } else if dayOnTop {
                     Text(dayLine).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85).transition(.opacity)
                 }
                 // Objektnamen stehen immer in einer Zeile.
@@ -658,6 +658,17 @@ struct ShiftCard: View {
         }
         .buttonStyle(PressStyle()).accessibilityLabel(label)
     }
+    /// Der Name steht zuoberst, Tag und Zeit in EINER Zeile darunter (Stefan, 26.12.2026, 20:55: „noch cleaner"). Eine eigene Zeile
+    /// darüber gibt es nur ohne geplante Zeit oder wenn dort mehr steht als der Tag.
+    private var dayOnTop: Bool { upcoming == nil || (upcoming?.timeRange ?? "").isEmpty || fresh != nil || !(progress ?? "").isEmpty }
+    private var dayWord: String {
+        guard !dayOnTop, let e = upcoming else { return "" }
+        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()).map { Fmt.dayKey($0) }
+        if e.date == Fmt.dayKey(Date()) { return T("Heute") }
+        if e.date == tomorrow { return T("Morgen") }
+        return Fmt.date(fromDayKey: e.date).map { Fmt.dayShort($0) } ?? ""
+    }
+
     /// „Heute, Sa. 26. Dez." oder der Tag der nächsten Schicht.
     private var dayLine: String {
         if fresh != nil { return T("Neu angelegt") }
@@ -805,9 +816,9 @@ struct ShiftCard: View {
     /// Auf dem Weg steht, was gerade zählt: die Dauer, vor dem Beginn der Countdown, und danach, wie lange er her ist.
     @ViewBuilder private func nextWhen(_ e: ScheduleEntry) -> some View {
         if let a = ShiftCard.minutes(e.startTime), let b = ShiftCard.minutes(e.endTime), a != b {
-            ShiftSpan(from: e.startTime ?? "", to: e.endTime ?? "", start: a, length: b > a ? b - a : b - a + 1440, today: e.date == Fmt.dayKey(Date()))
+            ShiftSpan(day: dayWord, from: e.startTime ?? "", to: e.endTime ?? "", start: a, length: b > a ? b - a : b - a + 1440, today: e.date == Fmt.dayKey(Date()))
         } else if !e.timeRange.isEmpty {
-            Text(T("%@ Uhr", e.timeRange)).font(.pt(22, .bold)).tracking(-0.4).foregroundStyle(Palette.ink).lineLimit(1)
+            Text([dayWord, T("%@ Uhr", e.timeRange)].filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(17, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
         }
     }
 
@@ -844,6 +855,8 @@ struct ShiftCard: View {
 /// Von wann bis wann, groß und ohne Kasten oder Balken (Stefan, 26.12.2026, 17:10: „Timer ohne Balken, irgendwie integriert in die oberen
 /// Zahlen"): links die geplante Zeit, rechts in derselben Zeile und Größe der laufende Countdown. Ist der Beginn vorbei, steht dort, seit wann.
 struct ShiftSpan: View {
+    /// „Heute", „Morgen" oder der Tag; leer, wenn er schon darüber steht.
+    var day = ""
     let from: String
     let to: String
     /// Beginn in Minuten seit Mitternacht.
@@ -859,11 +872,12 @@ struct ShiftSpan: View {
             let late = today && past >= 1 && past < Double(length)
             // Zeit und Dauer oder Zähler stehen zusammen links unter dem Namen, nichts mehr allein am rechten Rand
             // (Stefan, 26.12.2026, 20:16: „Wie machen wir das besser"). Der Name führt, die Zeit ist eine Stufe kleiner.
-            HStack(alignment: .firstTextBaseline, spacing: 9) {
-                Text(from + " – " + to).font(.pt(20, .semibold)).tracking(-0.4).foregroundStyle(Palette.ink).layoutPriority(1)
+            // Alles in einer Größe und einer Zeile: nur der Name darüber ist groß (Stefan, 26.12.2026, 20:55: „noch cleaner").
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text((day.isEmpty ? "" : day + ", ") + from + " – " + to).font(.pt(17, .medium)).tracking(-0.2).foregroundStyle(Palette.ink).layoutPriority(1)
                 Group {
                     if soon {
-                        (Text(T("in %@", "")).font(.pt(17, .medium)) + Text(ShiftCard.countdown(left)).font(.pt(20, .semibold)).tracking(-0.4).monospacedDigit())
+                        (Text(T("in %@", "")).font(.pt(17, .medium)) + Text(ShiftCard.countdown(left)).font(.pt(17, .semibold)).tracking(-0.2).monospacedDigit())
                             .foregroundStyle(Palette.link).contentTransition(.numericText(countsDown: true)).animation(.snappy(duration: 0.3), value: Int(left))
                     } else if today, past >= Double(length) {
                         Text(T("vorbei")).font(.pt(17, .medium)).foregroundStyle(Palette.soft)
@@ -877,7 +891,7 @@ struct ShiftSpan: View {
             }
             .lineLimit(1).minimumScaleFactor(0.75)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel([T("%@ Uhr", from + " – " + to), soon ? T("Beginnt in %@", ShiftCard.span(max(1, Int((left / 60).rounded(.up))))) : ShiftCard.span(length)].joined(separator: ", "))
+            .accessibilityLabel([day, T("%@ Uhr", from + " – " + to), soon ? T("Beginnt in %@", ShiftCard.span(max(1, Int((left / 60).rounded(.up))))) : ShiftCard.span(length)].filter { !$0.isEmpty }.joined(separator: ", "))
         }
     }
 }

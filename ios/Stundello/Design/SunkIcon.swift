@@ -85,21 +85,21 @@ struct UnevenPair: Layout {
     }
 }
 
-/// Kopf einer Seite im Markenverlauf: großes eingelassenes Zeichen rechts, links was zählt. Ersetzt die weißen Karten mit kleiner Figur.
+/// Kopf einer Seite: weiß in die Seite eingelassen, links was zählt, rechts das Zeichen in seiner Farbe geprägt (Stefan, 26.12.2026, 20:55).
 struct GlowHead<Content: View>: View {
     let icon: String
     var tone: Color? = nil
+    /// Früheres Maß der angeschnittenen Zeichen; das geprägte Zeichen ist kleiner und liegt ganz in der Karte.
     var iconSize: CGFloat = 132
     @ViewBuilder let content: Content
     var body: some View {
         content
-            .foregroundStyle(.white)
+            .foregroundStyle(Palette.ink)
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
-                DoneGlow(tone: tone)
-                    .overlay(alignment: .topTrailing) { SunkIcon(name: icon, size: iconSize, look: .onDark).offset(x: iconSize * 0.16, y: -iconSize * 0.06) }
-                    .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+                SunkGround(tone: tone)
+                    .overlay(alignment: .topTrailing) { SunkIcon(name: icon, size: iconSize * 0.54, look: .soft(tone ?? PageTone.slate)).padding(.top, 18).padding(.trailing, 20) }
             }
     }
 }

@@ -256,14 +256,14 @@ struct TodayContainer: View {
             VStack(alignment: .leading, spacing: 18) {
                 Button { Haptics.tap(); openMonth() } label: {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(T("Heute") + ", " + shortDay).font(.pt(15, .medium)).foregroundStyle(Color.white.opacity(0.8)).lineLimit(1)
+                        Text(T("Heute") + ", " + shortDay).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
                         if !list.isEmpty {
                             // Zahl und Wort sind EIN Satz auf einer Grundlinie, mit normalem Wortabstand (Stefan, 26.12.2026, 11:01).
                             // Die Zahl zählt beim Erscheinen einmal hoch (24.12.2026); mit „Bewegung reduzieren" steht sie sofort da.
                             (Text(shown >= 60 ? String(format: "%d:%02d", shown / 60, shown % 60) : "\(shown)")
-                                .font(.fixed(40, .heavy)).tracking(-1).foregroundStyle(Color.white)
+                                .font(.fixed(40, .heavy)).tracking(-1).foregroundStyle(Palette.ink)
                              + Text(verbatim: " ").font(.fixed(20, .semibold))
-                             + Text(shown >= 60 ? T("Std. gearbeitet") : T("Min. gearbeitet")).font(.fixed(20, .semibold)).foregroundStyle(Color.white.opacity(0.9)))
+                             + Text(shown >= 60 ? T("Std. gearbeitet") : T("Min. gearbeitet")).font(.fixed(20, .semibold)).foregroundStyle(Palette.soft))
                                 .lineLimit(1).minimumScaleFactor(0.8)
                                 .task(id: total) { await countUp(to: total) }
                         }
@@ -281,11 +281,11 @@ struct TodayContainer: View {
                                     Text(grp.name).font(.pt(15, .semibold)).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
                                     Text(short(grp.minutes)).font(.pt(15, .semibold)).lineLimit(1).fixedSize()
                                 }
-                                .foregroundStyle(Color.white)
+                                .foregroundStyle(Palette.ink)
                             }
                         }
                         .padding(.leading, 10).padding(.trailing, 16).padding(.vertical, 10)
-                        .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .background(Palette.wellKey, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(PressStyle()).accessibilityHint(T("Stundenzettel"))
@@ -296,9 +296,9 @@ struct TodayContainer: View {
             .background {
                 let shape = UnevenRoundedRectangle(topLeadingRadius: 38, bottomLeadingRadius: 28, bottomTrailingRadius: 28, topTrailingRadius: 38, style: .continuous)
                 // War es nur ein Objekt, trägt die Karte dessen Farbe (Stefan, 26.12.2026, 13:14), sonst die Farbe der App.
-                DoneGlow(tone: groups.count == 1 ? siteColors.color(for: groups[0].name) : nil)
+                SunkFill(tone: groups.count == 1 ? siteColors.color(for: groups[0].name) : nil, shape: shape)
                     .overlay(alignment: .topTrailing) {
-                        SunkCheck().frame(width: 150, height: 112).offset(x: 22, y: 6)
+                        SunkCheck().frame(width: 104, height: 78).padding(.trailing, 14).padding(.top, 16)
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel(T("Alles erledigt") + ", " + T("an die Leitung gemeldet"))
                     }
@@ -803,13 +803,14 @@ private struct SunkCheck: View {
     }
     var body: some View {
         let line = Line().trim(from: 0, to: drawn || still ? 1 : 0)
-        let pen = StrokeStyle(lineWidth: 22, lineCap: .round, lineJoin: .round)
+        let pen = StrokeStyle(lineWidth: 15, lineCap: .round, lineJoin: .round)
         ZStack {
-            line.stroke(Color.white.opacity(0.22), style: pen).offset(y: 1.2)
-            line.stroke(Color(hex: 0x0A132A).opacity(0.30), style: pen).offset(y: -1.2)
-            line.stroke(LinearGradient(colors: [Color(hex: 0x33578C), Color(hex: 0x7FA3CB)], startPoint: .bottomLeading, endPoint: .topTrailing), style: pen)
+            // Auf der weißen Fläche nur geprägt: unten eine helle Kante, oben ein Hauch Schatten (Stefan, 26.12.2026, 20:55).
+            line.stroke(Color(light: 0xFFFFFF, dark: 0x22304C), style: pen).offset(y: 1.2)
+            line.stroke(Color(light: 0xB4C3D8, dark: 0x050A14), style: pen).offset(y: -1)
+            line.stroke(LinearGradient(colors: [Color(light: 0xC9D6E8, dark: 0x1D2C48), Color(light: 0xDDE6F1, dark: 0x2B3E61)], startPoint: .bottomLeading, endPoint: .topTrailing), style: pen)
         }
-        .compositingGroup().opacity(0.62)
+        .compositingGroup()
         .onAppear { withAnimation(.easeOut(duration: 0.8).delay(0.25)) { drawn = true } }
     }
 }

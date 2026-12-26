@@ -236,9 +236,9 @@ struct RoomsSection: View {
                     Text(T("So funktioniert es")).font(.pt(17, .semibold))
                     Image(systemName: "chevron.right").font(.mark(12, .heavy))
                     Spacer(minLength: 0)
-                    Text(T("Ab Plus")).font(.pt(14, .semibold)).foregroundStyle(.white).padding(.horizontal, 12).frame(height: 30).background(.white.opacity(0.18), in: Capsule())
+                    Text(T("Ab Plus")).font(.pt(14, .semibold)).foregroundStyle(Palette.ink).padding(.horizontal, 12).frame(height: 30).background(Palette.wellKey, in: Capsule())
                 }
-                .foregroundStyle(.white)
+                .foregroundStyle(Palette.ink)
             }
         }
         .buttonStyle(PressStyle())
@@ -249,19 +249,19 @@ struct RoomsSection: View {
             VStack(spacing: 8) {
                 Button { Haptics.tap(); telling = true } label: {
                     HStack(spacing: 8) {
-                        if model.busy { ProgressView().tint(Color(hex: 0x2C4A6E)) } else { Image(systemName: "mic.fill").font(.mark(16, .semibold)) }
+                        if model.busy { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "mic.fill").font(.mark(16, .semibold)) }
                         Text(T("Nello erzählen")).font(.pt(17, .semibold))
                     }
-                    .foregroundStyle(Color(hex: 0x2C4A6E)).frame(maxWidth: .infinity, minHeight: 48).background(.white, in: Capsule())
+                    .foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.action, in: Capsule())
                 }
                 .buttonStyle(PressStyle()).disabled(model.busy)
                 Button { Haptics.tap(); walk = true } label: {
                     HStack(spacing: 8) { Image(systemName: "camera.viewfinder").font(.mark(16, .semibold)); Text(T("Durch das Objekt gehen")).font(.pt(17, .semibold)) }
-                        .foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 48).background(.white.opacity(0.18), in: Capsule())
+                        .foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.wellKey, in: Capsule())
                 }
                 .buttonStyle(PressStyle()).disabled(model.busy)
                 Button { Task { await model.save((model.info?.starter ?? []).map { ["name": $0] as [String: Any] }) } } label: {
-                    Text(T("Mit einem Vorschlag starten")).font(.pt(15, .semibold)).foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                    Text(T("Mit einem Vorschlag starten")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(PressStyle()).disabled(model.busy)
             }
@@ -275,19 +275,19 @@ struct RoomsSection: View {
         let names = Array((starter.count >= 4 ? starter : [T("Empfang"), T("Sanitär"), T("Büro"), T("Flur")]).prefix(4))
         return VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(.white)
-                Text(text).font(.pt(15, .medium)).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
+                Text(title).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                Text(text).font(.pt(15, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
             }
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(Array(names.enumerated()), id: \.offset) { i, n in
                     HStack(spacing: 10) {
-                        Text(RoomPriority.letter(i)).font(.fixed(15, .heavy)).foregroundStyle(i == 0 ? Color(hex: 0x2C4A6E) : .white)
-                            .frame(width: 30, height: 30).background(.white.opacity(i == 0 ? 1 : 0.2), in: Circle())
-                        Text(n).font(.pt(15, .semibold)).foregroundStyle(.white).lineLimit(1)
+                        Text(RoomPriority.letter(i)).font(.fixed(15, .heavy)).foregroundStyle(RoomPriority.glyph(i))
+                            .frame(width: 30, height: 30).background(RoomPriority.color(i), in: Circle())
+                        Text(n).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                         Spacer(minLength: 0)
                     }
                     .padding(6)
-                    .background(.white.opacity(0.22 - Double(i) * 0.045), in: Capsule())
+                    .background(Palette.ink.opacity(0.085 - Double(i) * 0.015), in: Capsule())
                     .padding(.trailing, CGFloat(i) * 34)
                 }
             }
@@ -296,7 +296,7 @@ struct RoomsSection: View {
         }
         .multilineTextAlignment(.leading)
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-        .background { DoneGlow().clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous)) }
+        .background { SunkGround(radius: 30) }
         .contentShape(Rectangle())
     }
 
@@ -864,13 +864,13 @@ struct RoomChips: View {
             HStack(spacing: 10) {
                 if let first = list.first {
                     PrioTag(index: first.index, size: 28)
-                    Text(first.name).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).contentTransition(.opacity)
+                    Text(first.name).font(.pt(17, .medium)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85).contentTransition(.opacity)
                 }
                 Spacer(minLength: 6)
                 HStack(spacing: 4) { ForEach(list.dropFirst()) { PrioTag(index: $0.index, size: 22) } }.fixedSize()
             }
-            .padding(.leading, 8).padding(.trailing, 12).frame(height: 44).frame(maxWidth: .infinity)
-            .background(Palette.fill, in: Capsule()).contentShape(Capsule())
+            // Ohne grauen Kasten: die Karte ist schon die Fläche, und der Name hat Platz (Stefan, 26.12.2026, 20:55).
+            .frame(height: 32).frame(maxWidth: .infinity).contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
         .accessibilityElement(children: .ignore).accessibilityLabel([T("Alle Räume"), list.map(\.name).joined(separator: ", ")].joined(separator: ": ")).accessibilityAddTraits(.isButton)

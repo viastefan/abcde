@@ -36,7 +36,7 @@ export async function getFestagDecisions(): Promise<{ mode: "demo" | "live"; dec
   const apiUrl = process.env.FESTAG_API_URL;
   if (apiUrl) {
     try {
-      const res = await fetch(`${apiUrl.replace(/\/$/, "")}/decisions`, { cache: "no-store" });
+      const res = await fetch(`${apiUrl.replace(/\/$/, "")}/decisions`, { cache: "no-store", signal: AbortSignal.timeout(10_000) });
       if (res.ok) {
         const data = await res.json();
         const list = Array.isArray(data?.decisions) ? data.decisions : [];

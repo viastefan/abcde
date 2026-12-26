@@ -636,19 +636,18 @@ struct AnnouncementsRow: View {
             }
             Spacer(minLength: 56)
             if data.unread > 0 {
-                Text(verbatim: "\(data.unread)").font(.fixed(15, .bold)).foregroundStyle(Color(hex: 0x8A3A14))
-                    .padding(.horizontal, 9).frame(minWidth: 28, minHeight: 28).background(.white, in: Capsule())
+                Text(verbatim: "\(data.unread)").font(.fixed(15, .bold)).foregroundStyle(Palette.startGlyph)
+                    .padding(.horizontal, 9).frame(minWidth: 28, minHeight: 28).background(Palette.action, in: Capsule())
                     .accessibilityLabel(T("%d ungelesen", data.unread))
             }
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(Palette.ink)
         .padding(18).frame(maxWidth: .infinity, minHeight: 82, alignment: .leading)
         .background {
-            DoneGlow(tone: PageTone.ideas)
+            SunkGround(tone: PageTone.ideas, radius: 26)
                 .overlay(alignment: .trailing) {
-                    Image(systemName: "megaphone.fill").font(.fixed(76, .bold)).foregroundStyle(.white.opacity(0.13)).rotationEffect(.degrees(-10)).offset(x: data.unread > 0 ? -34 : 10, y: 6)
+                    Image(systemName: "megaphone.fill").font(.fixed(40, .bold)).foregroundStyle(PageTone.ideas.opacity(0.22)).rotationEffect(.degrees(-10)).padding(.trailing, data.unread > 0 ? 58 : 20)
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)

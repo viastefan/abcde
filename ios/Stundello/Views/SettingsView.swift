@@ -145,19 +145,19 @@ struct SettingsView: View {
             // Ist kein Bild da, stehen dort die Anfangsbuchstaben.
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(state.me?.name ?? "").font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(state.me?.name ?? "").font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
                     // Der Tarif steht ruhig in derselben Zeile, ohne Marke und Zeichen (Stefan, 26.12.2026, 13:33).
-                    Text([accountLine, tarif.map { TarifTag.word($0) } ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(15, .medium)).foregroundStyle(.white.opacity(0.9)).lineLimit(1)
-                    Text(mail ?? "").font(.pt(14, .medium)).foregroundStyle(.white.opacity(0.75)).lineLimit(1).truncationMode(.middle)
-                    if state.isDemo { Text(T("Demo mit Beispiel-Daten")).font(.pt(14, .medium)).foregroundStyle(.white.opacity(0.7)).lineLimit(1) }
+                    Text([accountLine, tarif.map { TarifTag.word($0) } ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                    Text(mail ?? "").font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).truncationMode(.middle)
+                    if state.isDemo { Text(T("Demo mit Beispiel-Daten")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1) }
                     if seen {
                         HStack(spacing: 7) {
                             Image(systemName: "person.text.rectangle").font(.mark(14, .semibold))
                             Text(T("Meine Karte ansehen")).font(.pt(15, .semibold)).lineLimit(1).fixedSize()
                         }
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Palette.ink)
                         .padding(.horizontal, 14).frame(height: 38)
-                        .background(Color.white.opacity(0.2), in: Capsule())
+                        .background(Palette.wellKey, in: Capsule())
                         .padding(.top, 10)
                     }
                 }
@@ -168,7 +168,7 @@ struct SettingsView: View {
             .multilineTextAlignment(.leading)
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background { TileGlow().clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)) }
+            .background { SunkGround(radius: Metrics.cardRadius) }
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
@@ -673,15 +673,15 @@ struct MarketTeaser: View {
             Text(title ?? T("Marktplatz")).font(.pt(22, .heavy)).tracking(-0.4).lineLimit(title == nil ? 1 : 2).fixedSize(horizontal: false, vertical: true)
             Text(text ?? (lead ? T("Fehlt jemand? Aufträge an Selbstständige vergeben.") : T("Aufträge in deiner Nähe, sofort annehmen.")))
                 .font(.pt(15, .medium)).opacity(0.86).fixedSize(horizontal: false, vertical: true)
-            Text(key ?? (lead ? T("Auftrag einstellen") : T("Aufträge ansehen"))).font(.pt(15, .semibold)).foregroundStyle(Color(hex: 0x1B2D45)).lineLimit(1)
-                .padding(.horizontal, 16).frame(height: 38).background(.white.opacity(0.94), in: Capsule()).padding(.top, 12)
+            Text(key ?? (lead ? T("Auftrag einstellen") : T("Aufträge ansehen"))).font(.pt(15, .semibold)).foregroundStyle(Palette.startGlyph).lineLimit(1)
+                .padding(.horizontal, 16).frame(height: 38).background(Palette.action, in: Capsule()).padding(.top, 12)
         }
-        .foregroundStyle(.white).multilineTextAlignment(.leading)
+        .foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
         .padding(.leading, 20).padding(.vertical, 20).padding(.trailing, 152)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             ZStack(alignment: .bottomTrailing) {
-                TileGlow()
+                SunkGround(tone: PageTone.keys)
                 RadialGradient(colors: [Color(hex: 0xF3E4C4).opacity(on ? 0.42 : 0.24), Color(hex: 0xF3D9A6).opacity(0)], center: UnitPoint(x: 0.84, y: 0.5), startRadius: 0, endRadius: 170)
                 Image("figur-markt").resizable().scaledToFit().frame(width: 176).offset(x: 24, y: 18)
             }

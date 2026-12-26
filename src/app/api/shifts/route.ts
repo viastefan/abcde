@@ -599,8 +599,10 @@ export async function PATCH(req: Request) {
     // Eintrag in seinen Hinweisen. Fehler blockieren den Stopp nie.
     after(() => logShiftCheck(user, shift));
     after(async () => {
-      const dur = formatDuration(netMs(shift));
-      const where = shift.label ? ` · ${shift.label}` : "";
+      // „0 min · Büro am Stadtpark" liest sich wie ein Fehler: Komma statt Punkt, und angebrochene Minuten in Worten (26.12.2026).
+      const net = netMs(shift);
+      const dur = net < 60_000 ? "Unter 1 Minute" : formatDuration(net);
+      const where = shift.label ? `, ${shift.label}` : "";
       const { pushToUser } = await import("@/lib/push");
       await pushToUser({ userEmail: user.email, kind: "shift.done", title: "Schicht beendet", body: `${dur} gearbeitet${where}` }).catch(() => 0);
       const meRec = await findUser(user.email).catch(() => null);

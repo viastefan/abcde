@@ -107,14 +107,14 @@ struct TeamView: View {
                         .animation(.spring(response: 0.5, dampingFraction: 0.78).delay(Double(i) * 0.05), value: appeared)
                 }
                 if rest > 0 {
-                    slot(T("Weitere")) { Text("+\(rest)").font(.pt(17, .bold)).frame(width: 54, height: 54).background(.white.opacity(0.18), in: Circle()) }
+                    slot(T("Weitere")) { Text("+\(rest)").font(.pt(17, .bold)).frame(width: 54, height: 54).background(Palette.wellKey, in: Circle()) }
                 }
                 if lead {
                     Button { Haptics.tap(); showInvite = true } label: {
                         slot(T("Einladen")) {
                             Image(systemName: "plus").font(.mark(18, .semibold)).frame(width: 54, height: 54)
-                                .background { Circle().fill(.white.opacity(0.10)) }
-                                .overlay { Circle().strokeBorder(.white.opacity(0.55), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [4, 5])) }
+                                .background { Circle().fill(Palette.wellKey) }
+                                .overlay { Circle().strokeBorder(Palette.ink.opacity(0.28), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [4, 5])) }
                         }
                     }
                     .buttonStyle(PressStyle()).accessibilityLabel(T("Mitarbeiter einladen"))
@@ -124,17 +124,16 @@ struct TeamView: View {
             // Das erste Gesicht steht bündig unter der Überschrift.
             .padding(.horizontal, -5)
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(Palette.ink)
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background { TileGlow() }
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .background { SunkGround(radius: 28) }
     }
 
     private func slot<V: View>(_ name: String, @ViewBuilder _ face: () -> V) -> some View {
         VStack(spacing: 7) {
             face()
-            Text(name).font(.pt(14, .medium)).foregroundStyle(.white.opacity(0.92)).lineLimit(1).minimumScaleFactor(0.8)
+            Text(name).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
         }
         .frame(maxWidth: 66).contentShape(Rectangle())
     }

@@ -485,3 +485,10 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - Dunkel: immer Blau-Schwarz, nie neutrales Grau oder Schwarz. Grund `#03060E`, Karten `#121B2E`, angehoben `#1C2742`, Fläche `#18223A`, Blätter eine Stufe heller (`#101828`, Karten darin `#1E2940`), Schrift `#F1F3F8`, leise `#B3BACC`, Akzent hell `#9DB4CC`. Keine System-Materialien (`.regularMaterial`) für Fenster, Suchfeld oder Blätter: die werden im Dunkeln grau.
 - Logo bleibt im Markenblau `#7AC3FF`; das App-Symbol siehe oben (weiß auf Akzentfarbe). Gefüllte Karten: Verlauf Marine `#0A132A` → `#2C4A6E` → `#3F6FAE` → `#7AC3FF`.
 - Keine schwarzen Tasten, nirgends. In gefüllten blauen Flächen immer weiße Schrift. Rot nur für Löschen und Abmelden.
+
+## Weiße Kopfkarten (Stefan, 26.12.2026, 20:55)
+- Keine farbigen Verlaufs-Boxen mehr als Kopf einer Seite. Weiß, in die Seite eingelassen (iOS `SunkGround`, Web `.sunk`, Android `sunk()`),
+  Schrift in Tinte, das Zeichen in seiner Farbe geprägt. Ersetzt die Regel „Gradient-Boxen oben" vom Nachmittag.
+- Meldungskarten haben alle denselben Bau: Zeichen 44, Titel und Text je 15, das X immer oben rechts an derselben Stelle.
+- Jeder Zugriff nach außen (Speicher, Mail, Stimme, Zahlung) hat ein Zeitlimit. Beim Blob-Speicher mit eigenem `AbortController`, weil der
+  Baustein `AbortSignal.timeout()` nicht als Abbruch erkennt.

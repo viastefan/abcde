@@ -169,7 +169,7 @@ private struct LiveHero: View {
                             let size = 80 - abs(spread) * 20
                             let paused = m.active?.status == "paused"
                             Avatar(name: m.displayName, size: size, email: m.email, live: false)
-                                .background { if !paused { LiveHalo(size: size, tone: .white, delay: Double(i) * 0.5) } }
+                                .background { if !paused { LiveHalo(size: size, tone: Palette.on, delay: Double(i) * 0.5) } }
                                 .saturation(paused ? 0.15 : 1).opacity(paused ? 0.75 : 1)
                                 .offset(x: spread * reach(shown.count), y: abs(spread) * 12 + sin(t * 1.1 + Double(i) * 1.7) * 4)
                                 .zIndex(1 - abs(spread))
@@ -184,13 +184,12 @@ private struct LiveHero: View {
                 Text(headline).font(.pt(26, .heavy)).tracking(-0.7).fixedSize(horizontal: false, vertical: true).contentTransition(.numericText(value: Double(members.count)))
                 Text(Fmt.dayLong(Date())).font(.pt(15, .medium)).opacity(0.85)
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(Palette.ink)
         }
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)
         .background {
-            DoneGlow(tone: members.isEmpty ? PageTone.slate : PageTone.live)
-                .overlay(alignment: .topTrailing) { if members.isEmpty { SunkIcon(name: "team", size: 124, look: .onDark).offset(x: 20, y: -10) } }
-                .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+            SunkGround(tone: members.isEmpty ? PageTone.slate : PageTone.live, radius: 28)
+                .overlay(alignment: .trailing) { if members.isEmpty { SunkIcon(name: "team", size: 74, look: .soft(PageTone.slate)).padding(.trailing, 20) } }
         }
         .accessibilityElement(children: .ignore).accessibilityLabel(headline)
     }

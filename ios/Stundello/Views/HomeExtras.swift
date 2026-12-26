@@ -213,9 +213,10 @@ struct NewsStrip: View {
     private func stackEdge(_ more: Int) -> some View {
         Button { Haptics.tap(); showAll = true } label: {
             ZStack(alignment: .top) {
-                RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.surface.opacity(0.55)).frame(height: 50).padding(.horizontal, 30).padding(.top, 7)
+                RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.surface.opacity(0.75)).overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Palette.edge, lineWidth: 0.8) }.frame(height: 50).padding(.horizontal, 30).padding(.top, 7)
+                // Weiß mit feiner Kante wie die Karten darüber: grau auf Sand war die Kante nicht zu sehen und die Zahl schwebte.
                 RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.surface)
-                    .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.ink.opacity(0.035)) }
+                    .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Palette.edge, lineWidth: 0.8) }
                     .overlay(alignment: .bottom) { Text("+\(more)").font(.pt(14, .semibold)).foregroundStyle(Palette.soft).contentTransition(.numericText()).padding(.bottom, 4) }
                     .frame(height: 50).padding(.horizontal, 14)
             }
@@ -243,31 +244,27 @@ struct NewsStrip: View {
     }
 
     private func row(symbol: String, tint: Color, title: String, text: String?, urgent: Bool, dismiss: (() -> Void)?) -> some View {
+        // Derselbe Bau wie die Chat-Karte: Zeichen 44, eine Schriftgröße, das X immer oben rechts (Stefan, 26.12.2026, 20:56: „Gehen die X gleicher?").
         HStack(alignment: .center, spacing: 12) {
             // Getöntes Feld statt voller Farbscheibe: ruhiger, das Zeichen trägt die Farbe.
             Image(systemName: symbol)
-                .font(.mark(15, .bold)).foregroundStyle(tint)
-                .frame(width: 38, height: 38)
-                .background(tint.opacity(0.13), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            VStack(alignment: .leading, spacing: 2) {
+                .font(.mark(17, .bold)).foregroundStyle(tint)
+                .frame(width: 44, height: 44)
+                .background(tint.opacity(0.13), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            VStack(alignment: .leading, spacing: 3) {
                 Text(title).font(.pt(15, .semibold)).foregroundStyle(urgent ? tint : Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
                 if let text, !text.isEmpty {
-                    Text(text).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
+                    Text(text).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                 }
             }
             Spacer(minLength: 0)
-            if let dismiss {
-                Button(action: dismiss) {
-                    Image(systemName: "xmark").font(.mark(12, .bold)).foregroundStyle(Palette.faint)
-                        .frame(width: 30, height: 30).contentShape(Rectangle())
-                }
-            } else {
-                Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
-            }
+            if dismiss == nil { Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint) }
         }
-        .padding(.horizontal, 12).padding(.vertical, 10)
+        .padding(12).padding(.trailing, dismiss == nil ? 4 : 22)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(urgent ? tint.opacity(0.10) : Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background { if urgent { RoundedRectangle(cornerRadius: 24, style: .continuous).fill(tint.opacity(0.10)) } }
+        .cardGround(24)
+        .overlay(alignment: .topTrailing) { if let dismiss { NewsClose(action: dismiss) } }
     }
 
     private func dismiss(_ item: AppNotification) {
@@ -307,11 +304,11 @@ struct PlanNews: View {
                 Text(day.map { $0.formatted(.dateTime.weekday(.abbreviated)) } ?? "").font(.pt(14, .semibold)).opacity(0.85)
                 Text(day.map { $0.formatted(.dateTime.day()) } ?? "").font(.pt(28, .heavy)).tracking(-0.8)
             }
-            .foregroundStyle(gone ? Palette.danger : .white)
+            .foregroundStyle(gone ? Palette.danger : Palette.ink)
             .frame(width: 62, height: 66)
             .background {
                 if gone { RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.danger.opacity(0.1)) }
-                else { SiteGlow(name: plan.place).clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous)) }
+                else { SunkGround(tone: (plan.place ?? "").isEmpty ? nil : SiteIconStore.shared.color(for: plan.place ?? ""), radius: 16) }
             }
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
@@ -333,16 +330,40 @@ struct PlanNews: View {
     }
 }
 
+/// Wer schreibt und wo (Stefan, 26.12.2026, 20:55): aus „Kerstin in Demo Reinigung GmbH" wurde ein abgeschnittener Titel und als Bild „KI".
+/// Jetzt steht der Name da, dazu der Raum nur, wenn es nicht der große Firmen-Chat ist, und das echte Gesicht.
+@MainActor struct ChatTitle {
+    let who: String
+    let line: String
+    let email: String?
+    init(_ n: AppNotification, _ state: AppState) {
+        let raw = (n.title ?? "").replacingOccurrences(of: "Nachricht von ", with: ""), ref = n.ref?.email ?? ""
+        guard ref.hasPrefix("room:"), let cut = raw.range(of: " in ") else {
+            who = raw; line = raw; email = ref.hasPrefix("room:") ? nil : n.ref?.email
+            return
+        }
+        let first = String(raw[..<cut.lowerBound]), room = String(raw[cut.upperBound...])
+        let firm = state.company?.company?.name ?? ""
+        who = first
+        line = room.lowercased() == firm.lowercased() ? first : first + ", " + room
+        // Nur wenn der Vorname im Team eindeutig ist, sonst lieber die Anfangsbuchstaben als das falsche Gesicht.
+        let same = (state.company?.members?.items ?? []).filter { $0.displayName.split(separator: " ").first.map(String.init) == first }
+        email = same.count == 1 ? same[0].email : nil
+    }
+}
+
 /// Chat-Nachricht mit Gesicht, Text und kleiner Vorschau der Anhänge.
 struct ChatNews: View {
     let note: AppNotification
     let count: Int
     let close: () -> Void
     private var files: [ChatFileInfo] { note.files?.items ?? [] }
-    private var name: String { (note.title ?? "").replacingOccurrences(of: "Nachricht von ", with: "") }
+    @EnvironmentObject private var state: AppState
+    private var talk: ChatTitle { ChatTitle(note, state) }
+    private var name: String { talk.line }
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Avatar(name: name, size: 44, email: (note.ref?.email ?? "").hasPrefix("room:") ? nil : note.ref?.email)
+            Avatar(name: talk.who, size: 44, email: talk.email)
                 .overlay(alignment: .bottomTrailing) {
                     if count > 1 {
                         Text("\(count)").font(.pt(14, .heavy)).foregroundStyle(Palette.startGlyph).padding(.horizontal, 5).frame(minWidth: 20, minHeight: 20)
