@@ -429,4 +429,8 @@
     <string name="team_two">%1$s и %2$s</string>
     <string name="team_many">%1$s и ещё %2$d</string>
     <string name="team_people">%1$d человек</string>
+    <string name="count_setting">Отсчёт на экране блокировки</string>
+    <string name="count_soon">Смена скоро начнётся</string>
+    <string name="count_running">Смена идёт</string>
+    <string name="count_paused">Пауза на %1$s</string>
 </resources>

@@ -1755,7 +1755,7 @@ html.dark .site-scope.site-scope.site-scope.site-scope.site-scope main .afm .afm
 /* Karten-Grund und Kacheln (13.12.2026): hell ruhig entsättigt, im
    Darkmode umgekehrt zu einer dunklen Karte — nie eine helle Fläche
    mitten im dunklen Screen. */
-.map-ground { background-color: #fcf9f5; }
+.map-ground { background-color: #f2f2f2; }
 .map-tile { filter: grayscale(1) brightness(1.06) contrast(0.92); }
 .dark .map-ground { background-color: #03060e; }
 .dark .map-tile { filter: grayscale(1) invert(1) brightness(0.86) contrast(0.86); }

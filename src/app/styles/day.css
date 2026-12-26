@@ -497,7 +497,7 @@ html.dark { --color-danger: #ff8378; }
 .sheet-dbody .sheet-title-up * { font-size: inherit !important; line-height: inherit !important; }
 
 /* Standort-Freigabe (15.12.2026): ruhige, klare Zustände statt Grau auf Grau. */
-.lv-status { background: #fdfbf8; }
+.lv-status { background: #fafafa; }
 .lv-status.is-live { background: color-mix(in srgb, var(--color-live) 13%, #fff); }
 .dark .lv-status { background: #03060e; }
 .dark .lv-status.is-live { background: color-mix(in srgb, var(--color-live) 18%, #03060e); }
@@ -537,7 +537,7 @@ html.dark { --color-danger: #ff8378; }
 /* Jetzt vor Ort */
 .tn { margin-top: 24px; }
 .tn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; margin-top: 12px; }
-.tn article { padding: 18px; border-radius: 32px; background: #fdfbf8; }
+.tn article { padding: 18px; border-radius: 32px; background: #fafafa; }
 .dark .tn article { background: #03060e; }
 .tn header { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
 .tn header b { min-width: 0; font-size: 19px; font-weight: var(--w-770); letter-spacing: -.025em; }
@@ -545,7 +545,7 @@ html.dark { --color-danger: #ff8378; }
 .tn article > button b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16.5px; font-weight: var(--w-700); }
 .tn em { font-style: normal; font-size: 15px; font-weight: var(--w-600); color: var(--color-soft); font-variant-numeric: tabular-nums; }
 .tn-face { position: relative; flex: none; }
-.tn-face::after { content: ""; position: absolute; left: 0; bottom: 0; width: 11px; height: 11px; border-radius: 50%; background: #2f4561; box-shadow: 0 0 0 2.5px #fdfbf8; }
+.tn-face::after { content: ""; position: absolute; left: 0; bottom: 0; width: 11px; height: 11px; border-radius: 50%; background: #2f4561; box-shadow: 0 0 0 2.5px #fafafa; }
 .dark .tn-face::after { background: #405368; box-shadow: 0 0 0 2.5px #03060e; }
 @media (prefers-reduced-motion: reduce) { .pcs-added, .pcs-added i { animation: none; } }
 

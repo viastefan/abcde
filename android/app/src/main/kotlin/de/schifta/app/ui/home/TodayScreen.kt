@@ -351,6 +351,17 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
     var askStart by rememberSaveable { mutableStateOf<String?>(null) }
     var locationBlocked by remember { mutableStateOf(false) }
     val start: (String) -> Unit = { site -> askStart = site }
+    // „Schicht starten" vom Sperrbildschirm: nur ein Objekt, das es wirklich gibt, der Name kommt von außen.
+    val wanted by vm.startWanted.collectAsStateWithLifecycle()
+    LaunchedEffect(wanted, ready) {
+        val name = wanted ?: return@LaunchedEffect
+        if (!ready) return@LaunchedEffect
+        vm.startAsked()
+        if (active == null) siteNames.firstOrNull { it.equals(name, ignoreCase = true) }?.let {
+            picked = it
+            start(it)
+        }
+    }
     var stopSheet by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(active?.id) {
         if (active != null) {

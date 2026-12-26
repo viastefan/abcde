@@ -57,6 +57,9 @@ import de.schifta.app.R
 import de.schifta.app.ui.components.ProfileCard
 import de.schifta.app.ui.components.ProfileEdit
 import de.schifta.app.core.ProfileResponse
+import de.schifta.app.core.Countdown
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import de.schifta.app.ui.Intents
 import de.schifta.app.ui.MainViewModel
 import de.schifta.app.ui.UiText
@@ -109,12 +112,21 @@ fun SettingsPage(
         tick++
         onPauseOrDispose { }
     }
+    val notesOn = remember(tick) { Countdown.allowed(context) }
     val locationOn = remember(tick) { vm.location.hasPermission() }
 
     val appLocales = AppCompatDelegate.getApplicationLocales()
     val languageTag = if (appLocales.isEmpty) "" else appLocales[0]?.language.orEmpty()
     val languageName = LANGUAGES.firstOrNull { it.first == languageTag }?.second ?: stringResource(R.string.language_system)
     var theme by remember { mutableStateOf(vm.settings.theme) }
+    // Countdown auf dem Sperrbildschirm: die Erlaubnis fragt Android erst, wenn man ihn einschaltet.
+    var countdown by remember { mutableStateOf(vm.settings.countdown) }
+    var notesAsked by rememberSaveable { mutableStateOf(false) }
+    val askNotes = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        tick++
+        countdown = ok
+        vm.setCountdown(ok)
+    }
     var icons3d by remember { mutableStateOf(vm.settings.icons3d) }
     val companyInfo = vm.company.data.collectAsStateWithLifecycle().value?.company
     var locationRequired by remember(companyInfo?.locationRequired) { mutableStateOf(companyInfo?.locationRequired ?: true) }
@@ -177,6 +189,27 @@ fun SettingsPage(
                     stringResource(R.string.location_required_setting),
                     { locationRequired = !locationRequired; vm.setLocationRequired(locationRequired) },
                     value = stringResource(if (locationRequired) R.string.setting_on else R.string.setting_off),
+                )
+            }
+            if (!me.isClient) {
+                NavRow(
+                    stringResource(R.string.count_setting),
+                    {
+                        if (countdown) {
+                            countdown = false
+                            vm.setCountdown(false)
+                        } else if (Countdown.allowed(context)) {
+                            countdown = true
+                            vm.setCountdown(true)
+                        } else if (android.os.Build.VERSION.SDK_INT >= 33 && !notesAsked) {
+                            notesAsked = true
+                            askNotes.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        } else {
+                            // Android fragt nicht mehr von selbst: direkt zu den Einstellungen der App.
+                            Intents.openAppSettings(context)
+                        }
+                    },
+                    value = stringResource(if (countdown && notesOn) R.string.on else R.string.off),
                 )
             }
             NavRow(
