@@ -14,6 +14,7 @@ import { recordAudit } from "@/lib/audit";
 import { createSessionToken, findUser, saveUser, sessionCookieHeader } from "@/lib/auth";
 import { companyByInviteCode, companyMembers, findMember, companyOfOwner, companyOfUser, createCompany, joinCompany, saveCompanyProfile, adminCompanyOf, mergeCompany, markRemoved, wasRemoved } from "@/lib/company";
 import { revokeTokensOf } from "@/lib/connectors";
+import { issueInviteCode } from "@/lib/invite-code";
 import { createInvite, inviteByToken, listCompanyInvites, markInviteSent, renewInvite, revokeInvite, pendingInvitesFor, revokeOpenInvitesTo } from "@/lib/invites";
 import { mailConfigured } from "@/lib/mailqueue";
 import { sendInviteLinkMail } from "@/lib/mail";
@@ -479,12 +480,14 @@ export async function POST(req: Request) {
     // Die App erkennt den Link auf /einladung/<token> automatisch.
     const linkInvite = await createInvite(company, inviteRole, { email: user.email, name: user.name }, to, cleanText(body.site, 80));
     const appUrl = appBaseUrl();
+    // Der Code steht nur in der Mail an die eingeladene Adresse. Die Antwort an die Leitung nennt ihn nie.
     const sent = await sendInviteLinkMail({
       to,
       companyName: company.name,
       inviterName: user.name,
       url: `${appUrl}/einladung/${linkInvite.token}`,
       role: inviteRole,
+      code: await issueInviteCode(linkInvite),
     }).catch(() => false);
     await markInviteSent(linkInvite.token, sent);
     await recordAudit({
@@ -562,11 +565,14 @@ export async function POST(req: Request) {
     }
     const renewed = await renewInvite(invite);
     const appUrl = appBaseUrl();
+    // Erneut senden bringt einen neuen Code mit, der alte gilt damit nicht mehr.
     const sent = await sendInviteLinkMail({
       to: invite.invitedEmail,
       companyName: company.name,
       inviterName: user.name,
       url: `${appUrl}/einladung/${invite.token}`,
+      role: invite.role,
+      code: await issueInviteCode(renewed),
     }).catch(() => false);
     await markInviteSent(invite.token, sent);
     await recordAudit({

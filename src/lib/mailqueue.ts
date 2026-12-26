@@ -37,6 +37,8 @@ export type MailJob = {
   nextAttemptAt: string;
   createdAt: string;
   sentAt?: string;
+  /** Mail mit länger gültigem Code (Einladung): Nach dem Versand wird der Inhalt aus dem Datensatz entfernt. */
+  scrub?: boolean;
 };
 
 const jobPath = (id: string) => `tmax/mailqueue/${id}.json`;
@@ -124,7 +126,7 @@ async function attemptDelivery(job: MailJob): Promise<boolean> {
     if (!current || current.status === "sent") return current ?? undefined;
     const attempts = current.attempts + 1;
     if (result.ok) {
-      return { ...current, status: "sent", attempts, sentAt: new Date(now).toISOString(), lastError: undefined };
+      return { ...current, status: "sent", attempts, sentAt: new Date(now).toISOString(), lastError: undefined, ...(current.scrub ? { html: "" } : {}) };
     }
     if (attempts >= MAX_ATTEMPTS) {
       return { ...current, status: "failed", attempts, lastError: result.error };
@@ -151,6 +153,7 @@ export async function enqueueMail(opts: {
   subject: string;
   html: string;
   attachments?: MailAttachment[];
+  scrubAfterSend?: boolean;
 }): Promise<boolean> {
   const now = new Date().toISOString();
   const job: MailJob = {
@@ -163,6 +166,7 @@ export async function enqueueMail(opts: {
     attempts: 0,
     nextAttemptAt: now,
     createdAt: now,
+    ...(opts.scrubAfterSend ? { scrub: true } : {}),
   };
   await putJson(jobPath(job.id), job);
   return attemptDelivery(job);

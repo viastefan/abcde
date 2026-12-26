@@ -75,6 +75,15 @@ export const DOC_GROUPS: DocGroup[] = [
             ],
           },
           {
+            heading: "Einladung per E-Mail",
+            list: [
+              "In der Einladung steht ein 6-stelliger Code, nur für dich.",
+              "Auf „Einladung annehmen“ tippen, deinen Namen und den Code eingeben.",
+              "Dein Konto ist damit angelegt und du bist im Team. Ein Passwort brauchst du nicht.",
+              "Hast du schon ein Konto, schicken wir dir danach einen kurzen Anmelde-Code. Der Code aus der Einladung gilt so lange wie der Link.",
+            ],
+          },
+          {
             heading: "Code passt nicht?",
             text: "Codes gehören immer zu genau einem Betrieb. Steht „Dieser Code gehört zu keiner Firma“, frag deinen Admin nach dem aktuellen Code. Er steht in seiner App unter Team.",
           },

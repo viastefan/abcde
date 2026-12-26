@@ -143,6 +143,8 @@ export async function sendMail(opts: {
   attachments?: MailAttachment[];
   /** Anmelde-Mails (Code, Willkommen) dürfen auch aus einer Demo-Sitzung raus. */
   allowInDemo?: boolean;
+  /** Mail trägt einen länger gültigen Code: Nach dem Versand bleibt ihr Inhalt nicht in der Warteschlange liegen. */
+  scrubAfterSend?: boolean;
 }): Promise<boolean> {
   // Demo-Schutz (serverseitig): An Beispiel-Adressen (beispiel.de) wird
   // NIE eine echte Mail verschickt — der Demo-Zugang bleibt folgenlos.
@@ -234,9 +236,22 @@ export async function sendInviteLinkMail(opts: {
   greetName?: string;
   /** Rolle der Einladung (Standard: Mitarbeiter). */
   role?: "worker" | "client" | "admin";
+  /** Code der Einladung (lib/invite-code.ts): steht groß in der Mail, das Konto entsteht bei der Eingabe. */
+  code?: string | null;
 }): Promise<boolean> {
   const admin = opts.role === "admin";
+  const code = opts.code && /^\d{6}$/.test(opts.code) ? opts.code : "";
+  // Zum Ablesen in zwei Gruppen: „482 917".
+  const shown = code ? `${code.slice(0, 3)} ${code.slice(3)}` : "";
+  // Der Knopf trägt den Code hinter der Raute mit: Die Seite füllt ihn dann schon aus. Was hinter der Raute
+  // steht, schickt der Browser nicht an den Server, es landet also in keinem Protokoll.
+  const url = code ? `${opts.url}#code=${code}` : opts.url;
+  const days = admin ? 7 : 14;
+  const codeBox = code
+    ? `<p class="m-h" style="font-family:${FONT};font-size:15px;font-weight:700;color:#092b20;margin:22px 0 8px;">Dein Code</p><table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 6px;"><tr><td align="center" class="m-code" style="background:#e7f7f3;border-radius:18px;padding:18px 24px;"><span style="font-family:${FONT};font-size:38px;font-weight:800;letter-spacing:8px;color:#1a1916;">${code}</span></td></tr></table>`
+    : "";
   return sendMail({
+    scrubAfterSend: Boolean(code),
     to: opts.to,
     subject: admin ? `Admin-Einladung zu ${opts.companyName}` : `Einladung zu ${opts.companyName}`,
     html: mailLayout({
@@ -245,17 +260,25 @@ export async function sendInviteLinkMail(opts: {
         : `${opts.inviterName} lädt dich zu ${opts.companyName} ein.`,
       greetName: opts.greetName,
       preheader: `Einladung zu ${opts.companyName} auf ${BRAND.name}.`,
-      lead: admin
-        ? `Als Admin verwaltest du Objekte, Team und Zeiten mit. Tippe auf „Einladung annehmen" und melde dich mit genau dieser E-Mail-Adresse an, ein Passwort brauchst du nicht. Der Link gilt 7 Tage und nur für diese Adresse.`
-        : `Tippe auf „Einladung annehmen". Du meldest dich mit deiner E-Mail-Adresse an, ein Passwort brauchst du nicht. Der Link gilt 14 Tage.`,
+      lead: code
+        ? admin
+          ? `Als Admin verwaltest du Objekte, Team und Zeiten mit. Tippe auf „Einladung annehmen" und gib dort deinen Code ein. Damit ist dein Konto sofort angelegt, ein Passwort brauchst du nicht. Link und Code gelten ${days} Tage und nur für diese Adresse.`
+          : `Tippe auf „Einladung annehmen" und gib dort deinen Code ein. Damit ist dein Konto sofort angelegt, ein Passwort brauchst du nicht. Link und Code gelten ${days} Tage.`
+        : admin
+          ? `Als Admin verwaltest du Objekte, Team und Zeiten mit. Tippe auf „Einladung annehmen" und melde dich mit genau dieser E-Mail-Adresse an, ein Passwort brauchst du nicht. Der Link gilt 7 Tage und nur für diese Adresse.`
+          : `Tippe auf „Einladung annehmen". Du meldest dich mit deiner E-Mail-Adresse an, ein Passwort brauchst du nicht. Der Link gilt 14 Tage.`,
       securityNote: MAIL_SECURITY_NOTE,
       ctaLabel: "Einladung annehmen",
-      ctaHref: opts.url,
-      extra: mailSteps([
-        { title: "Auf „Einladung annehmen“ tippen.", mock: "Einladung annehmen →", href: opts.url },
-        { title: "Mit dieser E-Mail-Adresse anmelden. Den Code schicken wir dir.", mock: "Code: • • • • • •" },
-        { title: "Fertig. Deine Schichten und Aufgaben stehen in der App.", mock: "✓ Willkommen im Team" },
-      ]),
+      ctaHref: url,
+      extra:
+        codeBox +
+        mailSteps([
+          { title: "Auf „Einladung annehmen“ tippen.", mock: "Einladung annehmen →", href: url },
+          code
+            ? { title: "Deinen Namen und den Code eingeben. Dein Konto wird dabei gleich angelegt.", mock: `Code: ${shown}` }
+            : { title: "Mit dieser E-Mail-Adresse anmelden. Den Code schicken wir dir.", mock: "Code: • • • • • •" },
+          { title: "Fertig. Deine Schichten und Aufgaben stehen in der App.", mock: "✓ Willkommen im Team" },
+        ]),
     }),
   });
 }
