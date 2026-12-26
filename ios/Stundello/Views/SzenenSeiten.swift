@@ -1,11 +1,11 @@
 #if DEBUG
 import SwiftUI
 
-// Ganze Seiten für den Prüfstand (26.12.2026): `-szene 30` bis `57`. Alles Beispieldaten auf dem Gerät, keine Anfrage verlässt die App.
+// Ganze Seiten für den Prüfstand (26.12.2026): `-szene 30` bis `59`. Alles Beispieldaten auf dem Gerät, keine Anfrage verlässt die App.
 // Mit `-lang` steht die Seite doppelt so lang auf halber Größe da, dann passt auch das untere Ende ins Bild.
 
 enum SzenenSeiten {
-    static let nummern = 30...57
+    static let nummern = 30...59
     static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42].contains(nr) }
 
     @MainActor @ViewBuilder
@@ -36,6 +36,8 @@ enum SzenenSeiten {
         case 55: Blatt { FaceSheet().presentationDetents(Metrics.tall).schiftaSheet() }
         case 56: Blatt { AvatarStudio(make: AvatarLists.start) { _ in }.presentationDetents(Metrics.tall).schiftaSheet() }
         case 57: Abgleich()
+        case 58: NavigationStack { ApprovalsView() }
+        case 59: HStack(spacing: 6) { ForEach([VoiceCloud.Mood.listen, .think, .speak], id: \.self) { m in ZStack { VoiceCloud(size: 112, mood: m, level: 0.5); AvenIris(size: 70, mood: .speaking).environment(\.colorScheme, .dark) } } }.frame(maxWidth: .infinity, maxHeight: .infinity).background(Palette.paper)
         default: Blatt { AppearanceSheet().presentationDetents([.fraction(0.72), .large]).schiftaSheet() }
         }
     }
@@ -109,6 +111,10 @@ enum SzenenSeiten {
         case "api/wages/summary":
             return ["role": "lead", "month": String(tag(0).prefix(7)), "rows": [["email": "lena@beispiel.de", "name": "Lena Hofer", "minutes": 2520, "totalAmount": 630.0, "shiftsApproved": 14, "shiftsOpen": 2], ["email": "anna@beispiel.de", "name": "Anna Berger", "minutes": 1200, "totalAmount": 300.0, "shiftsApproved": 6, "shiftsOpen": 0],
                                                                                   ["email": "marco@beispiel.de", "name": "Marco Weiß", "minutes": 0, "shiftsApproved": 0, "shiftsOpen": 4]]] as [String: Any]
+        case "api/admin/times":
+            return ["times": [["id": "1", "userEmail": "anna@beispiel.de", "userName": "Anna Berger", "startAt": iso(-330), "endAt": iso(-120), "label": "Büro am Stadtpark", "netMinutes": 180, "breakMinutes": 30] as [String: Any],
+                              ["id": "2", "userEmail": "lena@beispiel.de", "userName": "Lena Hofer", "startAt": iso(-1700), "endAt": iso(-1490), "label": "Praxis Dr. Sommer", "netMinutes": 210] as [String: Any],
+                              ["id": "3", "userEmail": "marco@beispiel.de", "userName": "Marco Weiß", "startAt": iso(-1650), "endAt": iso(-1410), "label": "Kita Sonnenhof", "netMinutes": 240] as [String: Any]]] as [String: Any]
         case "api/timesheet":
             guard query["day"] != nil else { return ["events": []] }
             return ["day": tag(0), "lead": true, "total": 118.52, "rows": [["id": "a", "email": "anna@beispiel.de", "name": "Anna Berger", "label": "Büro am Stadtpark", "status": "done", "startAt": iso(-330), "endAt": iso(-120), "minutes": 210, "wage": 54.25] as [String: Any],

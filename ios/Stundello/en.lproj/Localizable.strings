@@ -2609,3 +2609,8 @@
 "Vorschlag %d" = "Suggestion %d";
 "Würfeln" = "Shuffle";
 "Zweite Farbe" = "Second colour";
+"Alle %d passenden freigeben" = "Approve all %d matching";
+"Alle als Liste zeigen" = "Show all as a list";
+"Als Stapel zeigen" = "Show as a stack";
+"Noch %d Schichten" = "%d shifts left";
+"Noch 1 Schicht" = "1 shift left";

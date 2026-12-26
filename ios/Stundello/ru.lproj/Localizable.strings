@@ -2411,3 +2411,8 @@
 "Vorschlag %d" = "Вариант %d";
 "Würfeln" = "Случайно";
 "Zweite Farbe" = "Второй цвет";
+"Alle %d passenden freigeben" = "Подтвердить все подходящие (%d)";
+"Alle als Liste zeigen" = "Показать всё списком";
+"Als Stapel zeigen" = "Показать стопкой";
+"Noch %d Schichten" = "Осталось смен: %d";
+"Noch 1 Schicht" = "Осталась 1 смена";
