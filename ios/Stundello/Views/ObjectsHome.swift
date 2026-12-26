@@ -112,12 +112,12 @@ struct HomeObjectsSection: View {
                                 .overlay { PlaceImage(name: site.name, imageUrl: SiteIconStore.shared.photos[site.name.lowercased()], coordinate: site.spot, address: site.addressLine).id(site.id) }
                                 .clipped()
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(site.name).font(.pt(15, .bold)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(2)
+                                Text(site.name).font(.pt(15, .bold)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8).allowsTightening(true)
                                 if let line = site.addressLine { Text(line).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(2) }
                             }
                             .multilineTextAlignment(.leading)
                             .frame(maxWidth: .infinity, minHeight: 58, alignment: .topLeading)
-                            .padding(.horizontal, 14).padding(.vertical, 12)
+                            .padding(.horizontal, 12).padding(.vertical, 12)
                         }
                         .background(Palette.surface)
                         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))

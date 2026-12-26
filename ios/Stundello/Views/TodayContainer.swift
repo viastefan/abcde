@@ -238,10 +238,11 @@ struct TodayContainer: View {
                     // Stundenzettel (Stefan, 26.12.2026, 06:58: „das hier alles besser darstellen").
                     VStack(alignment: .leading, spacing: 12) {
                         ForEach(groups) { grp in
-                            HStack(spacing: 12) {
-                                SitePhotoBadge(name: grp.name, size: 34)
-                                Text(grp.name).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
-                                Spacer(minLength: 6)
+                            // Objektnamen stehen immer in einer Zeile (Regel, Stefan, 26.12.2026, 08:02).
+                            HStack(spacing: 9) {
+                                SitePhotoBadge(name: grp.name, size: 32)
+                                Text(grp.name).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8).allowsTightening(true)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
                                 Text(short(grp.minutes)).font(.pt(15, .bold)).monospacedDigit()
                                     .foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
                                 Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.faint.opacity(0.75))
