@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -94,7 +95,7 @@ private fun CardKey(text: String, tint: Color, onClick: () -> Unit, modifier: Mo
             .background(if (filled) c.buttonBg else c.ink.copy(alpha = 0.06f))
             .clickable(enabled = enabled && !loading, role = Role.Button, onClick = onClick)
             .heightIn(min = 50.dp)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -105,7 +106,7 @@ private fun CardKey(text: String, tint: Color, onClick: () -> Unit, modifier: Mo
                 leading(fg)
                 Spacer(Modifier.width(8.dp))
             }
-            Text(text, style = MaterialTheme.typography.titleMedium, color = fg, textAlign = TextAlign.Center)
+            Text(text, style = MaterialTheme.typography.titleMedium, color = fg, textAlign = TextAlign.Center, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -368,15 +369,13 @@ fun DayDoneCard(shifts: List<Shift>, openTasks: Int, onTasks: () -> Unit, onPlac
                 .drawBehind { drawRect(Brush.radialGradient(listOf(Color(0x8C7AC3FF), Color(0x007AC3FF)), center = Offset(size.width * 0.62f, size.height * 1.15f), radius = size.width * 0.42f)) }
                 .padding(start = 18.dp, end = 14.dp, top = 14.dp, bottom = 12.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    Fmt.dayLong(Fmt.today(), appLocale()), style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f),
-                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
-                )
-                DoneCoin(Modifier.semantics { contentDescription = done })
-            }
-            if (shifts.isNotEmpty()) {
-                Row {
+            Text(
+                Fmt.dayLong(Fmt.today(), appLocale()), style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f),
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            // Der Haken sitzt unten rechts, auf Höhe der Stunden, wie auf dem iPhone.
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                if (shifts.isNotEmpty()) Row(Modifier.weight(1f)) {
                     Text(
                         if (total >= 60) String.format(java.util.Locale.ROOT, "%d:%02d", total / 60, total % 60) else "$total",
                         style = MaterialTheme.typography.displayMedium.copy(fontSize = 38.sp, lineHeight = 44.sp, fontFeatureSettings = "tnum"), color = Color.White, maxLines = 1,
@@ -388,6 +387,8 @@ fun DayDoneCard(shifts: List<Shift>, openTasks: Int, onTasks: () -> Unit, onPlac
                         style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f), maxLines = 1, modifier = Modifier.alignByBaseline(),
                     )
                 }
+                if (shifts.isEmpty()) Spacer(Modifier.weight(1f))
+                DoneCoin(Modifier.semantics { contentDescription = done })
             }
         }
         // Je Objekt eine Zeile: Bild, Name einzeilig, Dauer.
@@ -413,12 +414,15 @@ fun DayDoneCard(shifts: List<Shift>, openTasks: Int, onTasks: () -> Unit, onPlac
             Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (openTasks > 0) {
                     Row(
-                        Modifier.weight(1f).clip(CircleShape).background(c.fill).clickable(role = Role.Button, onClick = onTasks).heightIn(min = 48.dp).padding(horizontal = 12.dp),
-                        horizontalArrangement = Arrangement.Center,
+                        Modifier.weight(1f).clip(CircleShape).background(c.fill).clickable(role = Role.Button, onClick = onTasks).heightIn(min = 48.dp).padding(start = 8.dp, end = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("$openTasks", style = MaterialTheme.typography.titleMedium, color = c.accent, maxLines = 1)
-                        Spacer(Modifier.width(5.dp))
+                        // Die Zahl weiß im farbigen Kreis ganz links, wie auf dem iPhone.
+                        Box(
+                            Modifier.defaultMinSize(minWidth = 32.dp, minHeight = 32.dp).clip(CircleShape).background(c.buttonBg).padding(horizontal = 8.dp),
+                            contentAlignment = Alignment.Center,
+                        ) { Text("$openTasks", style = MaterialTheme.typography.titleSmall, color = c.buttonFg, maxLines = 1) }
+                        Spacer(Modifier.width(10.dp))
                         Text(pluralStringResource(R.plurals.open_tasks, openTasks), style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 } else {

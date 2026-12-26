@@ -433,10 +433,10 @@ private fun ProfileHero(name: String, photo: String?, role: String, email: Strin
                 Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.16f)).clickable(role = Role.Button, onClick = onCard).heightIn(min = 44.dp).padding(horizontal = 16.dp),
                 contentAlignment = Alignment.Center,
             ) { Text(stringResource(R.string.pk_mine), style = MaterialTheme.typography.titleSmall, color = Color.White, maxLines = 1) }
-            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.width(12.dp).weight(1f))
             if (plan != null) {
                 Text(
-                    plan, style = MaterialTheme.typography.labelMedium, color = Color.White, maxLines = 1,
+                    plan, style = MaterialTheme.typography.labelMedium, color = Color.White, maxLines = 1, softWrap = false,
                     modifier = Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.16f)).padding(horizontal = 12.dp, vertical = 6.dp),
                 )
             }

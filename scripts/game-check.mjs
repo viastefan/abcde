@@ -67,7 +67,7 @@ async function req(path, { method = "GET", body, cookie } = {}) {
   return { status: res.status, data, cookie: m && m[1] ? `tmax_session=${m[1]}` : null };
 }
 const admin = (await req("/api/auth/demo", { method: "POST", body: { as: "admin" } })).cookie;
-const worker = (await req("/api/auth/demo", { method: "POST", body: { as: "worker" } })).cookie;
+const worker = (await req("/api/auth/demo", { method: "POST", cookie: admin, body: { as: "worker" } })).cookie;
 check("ohne Sitzung 401", (await req("/api/game/me")).status === 401);
 check("Mitarbeiter auf Admin-Route 403", (await req("/api/game/admin", { cookie: worker })).status === 403);
 check("Mitarbeiter darf nicht korrigieren", (await req("/api/game/admin", { method: "POST", cookie: worker, body: { action: "correct", email: "x@y.de", coins: 500, reason: "Geschenk für mich" } })).status === 403);

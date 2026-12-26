@@ -20,11 +20,16 @@
  */
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
-import { entryConflicts, loadPeople, planningSettings } from "@/lib/assignment";
+import { addDays, entryConflicts, loadPeople, planningSettings } from "@/lib/assignment";
 import { platformKey, callAnthropic, TASK_TIER, textOf } from "@/lib/ai/config";
 import { SCHIFTA_MASTER_PROMPT } from "@/lib/ai/master-prompt";
 import { aiPlanFor, type AiPlan } from "@/lib/ai/plan";
-import { parseRules, type PendingAction } from "@/lib/ai/rules";
+import { dateFromText, parseRules, type PendingAction } from "@/lib/ai/rules";
+import { askIntent, SAY, smallTalk, toRuleText, type Ask } from "@/lib/ai/rule-lang";
+import { LANG_LOCALE, type Lang } from "@/lib/i18n/core";
+import { getServerLang } from "@/lib/i18n/server";
+import { tasksFor } from "@/lib/task-index";
+import { shiftsAt } from "@/lib/workdata";
 import { takeAiCall, usedToday } from "@/lib/ai/usage";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
@@ -36,7 +41,7 @@ import { recordProtocol } from "@/lib/protocol";
 import { currentUser } from "@/lib/session";
 import { deleteJson, getJson, putJson } from "@/lib/store";
 import { TARIFE } from "@/lib/tarif";
-import type { Company, StoredUser } from "@/lib/types";
+import { netMs, taskStage, weekdayOf, type Company, type StoredUser } from "@/lib/types";
 
 type AnthropicMessage = { role: "user" | "assistant"; content: unknown };
 
@@ -82,6 +87,8 @@ export async function POST(req: Request) {
       (result.ok ? done : failed).push(result.summary);
     }
     if (done.length) await logActions(me, company, done, true);
+    const lang = await getServerLang();
+    if (lang !== "de" && !failed.length) return NextResponse.json({ reply: { en: "Done.", pl: "Gotowe.", ru: "Готово." }[lang], actions: done, failed });
     return NextResponse.json({
       reply:
         [done.length ? `Erledigt: ${done.join(" · ")}` : "", failed.length ? `Nicht ausgeführt: ${failed.join(" · ")}` : ""]
@@ -246,7 +253,58 @@ function filesAsText(raw: unknown): string {
 
 /* ── Regel-Modus ─────────────────────────────────────────────────────── */
 
+/** Antwort aus dem Plan, den Aufgaben und den Zeiten, ohne Sprachmodell. */
+async function factAnswer(ctx: McpContext, ask: Ask, lang: Lang, text: string): Promise<string | null> {
+  const say = SAY[lang];
+  const today = berlinToday();
+  const myEmail = ctx.user.email.toLowerCase();
+  const dayName = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(LANG_LOCALE[lang], { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  const span = (e: { startTime?: string; endTime?: string }) => [e.startTime, e.endTime].filter(Boolean).join("–");
+
+  if (ask === "who" || ask === "next") {
+    const all = await loadPeople(ctx.company);
+    if (ask === "next") {
+      const now = new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
+      const mine = all.find((p) => p.user.email.toLowerCase() === myEmail)?.entries || [];
+      const e = mine.filter((x) => x.date > today || (x.date === today && x.startTime > now)).sort((x, y) => `${x.date}${x.startTime}`.localeCompare(`${y.date}${y.startTime}`))[0];
+      return e ? [e.date === today ? say.today : dayName(e.date), span(e), e.label || e.title].filter(Boolean).join(", ") : say.nextNone;
+    }
+    const date = dateFromText(toRuleText(text).toLowerCase(), today) || today;
+    const rows = (ctx.isAdmin ? all : all.filter((p) => p.user.email.toLowerCase() === myEmail))
+      .flatMap((p) => p.entries.filter((e) => e.date === date).map((e) => ({ p, e })))
+      .sort((a, b) => a.e.startTime.localeCompare(b.e.startTime));
+    const day = date === today ? say.today : say.on(dayName(date));
+    return rows.length ? `${day}:\n${rows.map(({ p, e }) => `${span(e)}  ${p.user.name.split(" ")[0]}, ${e.label || e.title}`).join("\n")}` : say.nobody(day);
+  }
+
+  if (ask === "hours") {
+    const month = today.slice(0, 7);
+    const berlinMonth = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date(iso)).slice(0, 7);
+    const min = Math.round((await shiftsAt(ctx.company.id, myEmail)).filter((s) => berlinMonth(s.startAt) === month).reduce((n, s) => n + netMs(s), 0) / 60_000);
+    return say.hours(`${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")} h`);
+  }
+
+  // Alle Aufgaben der Firma sieht die Leitung, alle anderen nur ihre eigenen; „was muss ich heute" meint immer die eigenen.
+  const open = (await tasksFor({ companyIds: [ctx.company.id] }))
+    .filter((t) => (ctx.isAdmin && ask !== "todo") || t.forEmail.toLowerCase() === myEmail)
+    .filter((t) => ["offen", "zurueck"].includes(taskStage(t)))
+    .sort((a, b) => `${a.date}${a.dueTime || "99"}`.localeCompare(`${b.date}${b.dueTime || "99"}`));
+  const end = addDays(today, 6 - weekdayOf(today));
+  const list = open.filter((t) => (ask === "late" ? t.date < today : ask === "todo" ? t.date <= today : ask === "week" ? t.date <= end : true));
+  if (!list.length) return ask === "late" ? say.lateNone : ask === "week" ? say.weekNone : ask === "todo" ? say.none : say.tasksNone;
+  const head = ask === "late" ? say.late(list.length) : ask === "week" ? say.week(list.length) : say.tasks(list.length);
+  const lines = list.slice(0, 8).map((t) => `• ${[t.title, t.siteName && t.siteName !== t.title ? t.siteName : "", t.date === today ? "" : dayName(t.date)].filter(Boolean).join(", ")}`);
+  return [head, ...lines, ...(list.length > 8 ? [say.more(list.length - 8)] : [])].join("\n");
+}
+
 async function rulesAnswer(ctx: McpContext, plan: AiPlan, text: string, why: string | null, last?: string) {
+  const lang = await getServerLang();
+  const base = { mode: "regeln" as const, plan: planInfo(plan) };
+  // Fragen zu den eigenen Daten, in jeder Sprache der App; dazu gehören alle Vorschläge zum Antippen.
+  const ask = askIntent(text);
+  const known = ask ? await factAnswer(ctx, ask, lang, text) : smallTalk(text, lang, ctx.user.name.split(" ")[0]);
+  if (known) return NextResponse.json({ ...base, reply: known });
+  text = toRuleText(text);
   const people = await teamOf(ctx.company);
   const prefix = why ? `${why} Ich antworte im Regel-Modus. ` : "";
   const parsed = parseRules({
@@ -258,28 +316,8 @@ async function rulesAnswer(ctx: McpContext, plan: AiPlan, text: string, why: str
     isAdmin: ctx.isAdmin,
     last,
   });
-  const base = { mode: "regeln" as const, plan: planInfo(plan) };
-  if (parsed.kind === "none") return NextResponse.json({ ...base, reply: prefix + parsed.reply });
-  if (parsed.kind === "read") {
-    if (parsed.question === "who") {
-      const all = await loadPeople(ctx.company);
-      const mine = ctx.isAdmin ? all : all.filter((p) => p.user.email.toLowerCase() === ctx.user.email.toLowerCase());
-      const rows = mine
-        .flatMap((p) => p.entries.filter((e) => e.date === parsed.date).map((e) => ({ p, e })))
-        .sort((a, b) => a.e.startTime.localeCompare(b.e.startTime));
-      const day = parsed.date === berlinToday() ? "Heute" : `Am ${parsed.date}`;
-      return NextResponse.json({
-        ...base,
-        reply:
-          prefix +
-          (rows.length
-            ? `${day}:\n${rows.map(({ p, e }) => `${e.startTime}${e.endTime ? `–${e.endTime}` : ""}  ${p.user.name.split(" ")[0]}, ${e.label || e.title}`).join("\n")}`
-            : `${day} ist niemand eingeplant.`),
-      });
-    }
-    const r = await runTool(ctx, "schifta_tasks_list", {});
-    return NextResponse.json({ ...base, reply: prefix + (r.ok ? r.summary : "Die Aufgaben ließen sich gerade nicht lesen.") });
-  }
+  if (parsed.kind === "none") return NextResponse.json({ ...base, reply: lang === "de" ? prefix + parsed.reply : SAY[lang].lost.join("\n\n") });
+  if (parsed.kind === "read") return NextResponse.json({ ...base, reply: (await factAnswer(ctx, parsed.question, lang, text)) || SAY[lang].taskFailed });
   const allowed = parsed.actions.filter((a) => plan.tools.includes(a.tool));
   if (!allowed.length) {
     return NextResponse.json({
@@ -291,7 +329,7 @@ async function rulesAnswer(ctx: McpContext, plan: AiPlan, text: string, why: str
   const stored = await storePending(ctx, allowed);
   return NextResponse.json({
     ...base,
-    reply: prefix + parsed.reply,
+    reply: lang === "de" ? prefix + parsed.reply : SAY[lang].doing,
     pendingId: stored.id,
     pending: stored.actions.map((a) => ({ label: a.label, warnings: a.warnings })),
   });
@@ -299,6 +337,11 @@ async function rulesAnswer(ctx: McpContext, plan: AiPlan, text: string, why: str
 
 /* ── Vorschläge speichern + Konflikte VOR dem Speichern ──────────────── */
 
+const TOOL_LABEL_LANG: Partial<Record<Lang, Record<string, string>>> = {
+  en: { schifta_schedule_create: "Add shift", schifta_task_create: "Create task", schifta_site_create: "Add site", schifta_chat_send: "Send message", schifta_plan_propose: "Suggest rota", schifta_note_create: "Save note" },
+  pl: { schifta_schedule_create: "Dodaj zmianę", schifta_task_create: "Utwórz zadanie", schifta_site_create: "Dodaj obiekt", schifta_chat_send: "Wyślij wiadomość", schifta_plan_propose: "Zaproponuj grafik", schifta_note_create: "Zapisz notatkę" },
+  ru: { schifta_schedule_create: "Добавить смену", schifta_task_create: "Создать задачу", schifta_site_create: "Добавить объект", schifta_chat_send: "Отправить сообщение", schifta_plan_propose: "Предложить график", schifta_note_create: "Сохранить заметку" },
+};
 const TOOL_LABEL: Record<string, string> = {
   schifta_schedule_create: "Einsatz anlegen",
   schifta_task_create: "Aufgabe anlegen",
@@ -312,6 +355,7 @@ const TOOL_LABEL: Record<string, string> = {
 
 async function storePending(ctx: McpContext, list: PendingAction[]): Promise<StoredPending> {
   const team = await teamOf(ctx.company);
+  const lang = await getServerLang();
   const nameOf = (email: unknown) => team.find((p) => p.email === String(email || "").toLowerCase())?.name;
   let people: Awaited<ReturnType<typeof loadPeople>> | null = null;
   const actions: StoredPending["actions"] = [];
@@ -322,7 +366,7 @@ async function storePending(ctx: McpContext, list: PendingAction[]): Promise<Sto
     if (who) bits.push(who);
     const de = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? `${v.slice(8, 10)}.${v.slice(5, 7)}.` : v);
     if (typeof inp.date === "string") bits.push(de(inp.date));
-    if (typeof inp.startTime === "string") bits.push(typeof inp.endTime === "string" ? `${inp.startTime}–${inp.endTime} Uhr` : `${inp.startTime} Uhr`);
+    if (typeof inp.startTime === "string") bits.push(typeof inp.endTime === "string" ? `${inp.startTime}–${inp.endTime}${lang === "de" ? " Uhr" : ""}` : `${inp.startTime}${lang === "de" ? " Uhr" : ""}`);
     if (typeof inp.from === "string" && typeof inp.to === "string") bits.push(`${de(inp.from)}–${de(inp.to)}`);
     for (const k of ["title", "name", "address", "siteName", "body", "text"]) {
       const v = inp[k];
@@ -342,7 +386,7 @@ async function storePending(ctx: McpContext, list: PendingAction[]): Promise<Sto
         for (const c of conflicts) warnings.push(c.message);
       }
     }
-    actions.push({ ...a, label: `${TOOL_LABEL[a.tool] || a.tool}: ${bits.join(", ")}`, warnings });
+    actions.push({ ...a, label: `${TOOL_LABEL_LANG[lang]?.[a.tool] || TOOL_LABEL[a.tool] || a.tool}: ${bits.join(", ")}`, warnings });
   }
   const stored: StoredPending = { id: randomUUID(), companyId: ctx.company.id, userEmail: ctx.user.email.toLowerCase(), actions, createdAt: new Date().toISOString() };
   await putJson(pendingPath(ctx.company.id, stored.id), stored);

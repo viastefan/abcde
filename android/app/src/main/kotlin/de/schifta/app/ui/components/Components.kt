@@ -50,7 +50,10 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,6 +73,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import de.schifta.app.R
 import de.schifta.app.core.ChatImages
 import de.schifta.app.core.Fmt
@@ -218,12 +222,17 @@ fun SoftCard(
 
 @Composable
 fun ScreenTitle(text: String, modifier: Modifier = Modifier) {
+    // Namen brechen nie um: lange Titel werden erst kleiner, dann gekürzt.
+    val base = MaterialTheme.typography.headlineLarge
+    var size by remember(text) { mutableStateOf(base.fontSize) }
     Text(
         text,
-        maxLines = 2,
+        maxLines = 1,
+        softWrap = false,
         overflow = TextOverflow.Ellipsis,
-        style = MaterialTheme.typography.headlineLarge,
+        style = base.copy(fontSize = size, lineHeight = base.lineHeight),
         color = Schifta.colors.ink,
+        onTextLayout = { if (it.hasVisualOverflow && size.value > 20f) size = (size.value - 1.5f).sp },
         modifier = modifier.semantics { heading() },
     )
 }

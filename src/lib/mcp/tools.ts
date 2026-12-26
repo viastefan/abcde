@@ -372,7 +372,8 @@ export const MCP_TOOLS: ToolDef[] = [
       const date = cleanDate(args.date);
       if (date) tasks = tasks.filter((t) => t.date === date);
       tasks.sort((a, b) => `${a.date}T${a.dueTime || ""}`.localeCompare(`${b.date}T${b.dueTime || ""}`));
-      const slim = tasks.slice(0, 100).map((t) => ({
+      // Sortiert von alt nach neu: bei sehr vielen zählen die jüngsten, nicht die ältesten.
+      const slim = tasks.slice(-100).map((t) => ({
         id: t.id,
         title: t.title,
         forEmail: t.forEmail,

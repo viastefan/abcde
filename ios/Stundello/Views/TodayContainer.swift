@@ -207,7 +207,7 @@ struct TodayContainer: View {
             // Flach und in einer Zeile: links die Zeit, rechts was sie sagt (Stefan, 26.12.2026, 07:57). Ohne Balken.
             // Datum und Kalender stehen mit in der Karte, die eigene Kopfzeile darüber entfällt; ein Tipp öffnet den Monat (08:07).
             Button { Haptics.tap(); state.planAsMonth = true; state.openPlan() } label: {
-            // Oben Datum und der Haken, darunter groß die Zeit (Stefan, 26.12.2026, 08:09).
+            // Oben das Datum, darunter groß die Zeit (Stefan, 26.12.2026, 08:09).
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
                     HStack(spacing: 6) {
@@ -216,9 +216,6 @@ struct TodayContainer: View {
                     }
                     .foregroundStyle(Color.white.opacity(0.85))
                     Spacer(minLength: 0)
-                    DoneCoin()
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(T("Alles erledigt") + ", " + T("an die Leitung gemeldet"))
                 }
                 if !list.isEmpty {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -234,6 +231,12 @@ struct TodayContainer: View {
             }
             .padding(.leading, 18).padding(.trailing, 14).padding(.top, 14).padding(.bottom, 10)
             .frame(maxWidth: .infinity, alignment: .leading)
+            // Der Haken sitzt unten rechts, auf Höhe der Stunden (Stefan, 26.12.2026, 09:55).
+            .overlay(alignment: .bottomTrailing) {
+                DoneCoin().padding(.trailing, 16).padding(.bottom, 18)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(T("Alles erledigt") + ", " + T("an die Leitung gemeldet"))
+            }
             .background { DoneGlow().clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous)) }
             .contentShape(Rectangle())
             }
@@ -291,19 +294,22 @@ struct TodayContainer: View {
         }
     }
 
-    /// Ausgeschrieben und mittig, die Zahl in der Farbe der App (Stefan, 26.12.2026, 08:53).
+    /// Die Zahl weiß im farbigen Kreis ganz links, dahinter ausgeschrieben, was offen ist (Stefan, 26.12.2026, 09:54).
     private func countButton(_ c: CountTile) -> some View {
         Button { Haptics.tap(); c.run() } label: {
-            HStack(spacing: 5) {
-                Text(c.title).font(.pt(17, .heavy)).monospacedDigit().foregroundStyle(Palette.send).contentTransition(.numericText())
-                Text(c.sub).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+            HStack(spacing: 10) {
+                Text(c.title).font(.pt(15, .heavy)).monospacedDigit().foregroundStyle(Palette.startGlyph).contentTransition(.numericText())
+                    .padding(.horizontal, 8).frame(minWidth: 32, minHeight: 32).background(Palette.action, in: Capsule())
+                Text(c.sub).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).minimumScaleFactor(0.92)
+                Spacer(minLength: 0)
             }
-            .lineLimit(1).padding(.horizontal, 14)
+            .lineLimit(1).padding(.leading, 8).padding(.trailing, 14)
             .frame(maxWidth: .infinity, minHeight: 48)
             .background(Palette.fill, in: Capsule())
             .contentShape(Capsule())
         }
         .buttonStyle(PressStyle())
+        .accessibilityElement(children: .combine)
     }
 
     /// Der nächste Einsatz als ruhige Kachel.

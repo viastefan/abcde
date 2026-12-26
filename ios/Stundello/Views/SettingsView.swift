@@ -750,7 +750,7 @@ struct DeleteAccountSheet: View {
     }
 }
 
-/// Der Marktplatz in „Mehr": Graublau bis Himmelblau, rechts ein warmes Licht, darüber der Umkreis als feine Ringe.
+/// Der Marktplatz in „Mehr": Graublau bis Himmelblau, rechts ein warmes Licht. Ohne Linien (Stefan, 26.12.2026, 09:55).
 struct MarketTeaser: View {
     let lead: Bool
     @Environment(\.accessibilityReduceMotion) private var still
@@ -777,10 +777,6 @@ struct MarketTeaser: View {
                     RadialGradient(colors: [Color(hex: 0xF3D9A6).opacity(0.55), Color(hex: 0xF3D9A6).opacity(0)], center: .center, startRadius: 0, endRadius: g.size.width * 0.34)
                         .frame(width: g.size.width * 0.68, height: g.size.width * 0.68)
                         .position(x: g.size.width * (on ? 0.98 : 0.8), y: g.size.height * (on ? 0.95 : 0.1))
-                    ForEach(1..<4, id: \.self) { i in
-                        Circle().strokeBorder(.white.opacity(0.13), lineWidth: 1.5).frame(width: 86 * CGFloat(i), height: 86 * CGFloat(i))
-                            .position(x: g.size.width - 57, y: g.size.height / 2)
-                    }
                 }
             }
         }
