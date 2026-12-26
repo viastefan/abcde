@@ -1,11 +1,11 @@
 #if DEBUG
 import SwiftUI
 
-// Ganze Seiten für den Prüfstand (26.12.2026): `-szene 30` bis `54`. Alles Beispieldaten auf dem Gerät, keine Anfrage verlässt die App.
+// Ganze Seiten für den Prüfstand (26.12.2026): `-szene 30` bis `57`. Alles Beispieldaten auf dem Gerät, keine Anfrage verlässt die App.
 // Mit `-lang` steht die Seite doppelt so lang auf halber Größe da, dann passt auch das untere Ende ins Bild.
 
 enum SzenenSeiten {
-    static let nummern = 30...54
+    static let nummern = 30...57
     static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42].contains(nr) }
 
     @MainActor @ViewBuilder
@@ -33,6 +33,9 @@ enum SzenenSeiten {
         case 52: Blatt { AnnounceSheet(sites: [.init(name: "Praxis Dr. Sommer", count: 2), .init(name: "Büro am Stadtpark", count: 1)], people: personen.map { .init(name: $0.0, email: $0.1) }) {}.presentationDetents(Metrics.tall).schiftaSheet() }
         case 53: Blatt { CalendarNewEntrySheet(date: Date().addingTimeInterval(62 * 86_400), members: kalender, presetSite: "Praxis Dr. Sommer") {}.presentationDetents(Metrics.tall).schiftaSheet() }
         case 54: NavigationStack { ScrollView { DayWagesCard(home: true, team: uebersicht).padding(20) }.pageBackground() }
+        case 55: Blatt { FaceSheet().presentationDetents(Metrics.tall).schiftaSheet() }
+        case 56: Blatt { AvatarStudio(make: AvatarLists.start) { _ in }.presentationDetents(Metrics.tall).schiftaSheet() }
+        case 57: Abgleich()
         default: Blatt { AppearanceSheet().presentationDetents([.fraction(0.72), .large]).schiftaSheet() }
         }
     }
@@ -50,6 +53,26 @@ enum SzenenSeiten {
         @ViewBuilder let inhalt: () -> C
         @State private var offen = false
         var body: some View { WelcomeView().sheet(isPresented: $offen) { inhalt() }.onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { offen = true } } }
+    }
+
+    /// Beispielfotos der Website und was die Erkennung daraus baut.
+    private struct Abgleich: View {
+        @State private var paare: [(UIImage, AvatarMake?)] = []
+        var body: some View {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 8) {
+                ForEach(paare.indices, id: \.self) { i in
+                    Image(uiImage: paare[i].0).resizable().scaledToFill().frame(width: 84, height: 84).clipShape(Circle())
+                    if let m = paare[i].1 { AvatarFace(make: m, size: 256).frame(width: 84, height: 84).clipShape(Circle()) } else { Text("nichts") }
+                }
+            }
+            .padding().frame(maxHeight: .infinity).background(Palette.paper)
+            .task {
+                for n in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 21, 22, 23] {
+                    guard let u = URL(string: "/kugel/p\(String(format: "%02d", n)).webp", relativeTo: AppConfig.baseURL), let (d, _) = try? await URLSession.shared.data(from: u), let img = UIImage(data: d) else { continue }
+                    paare.append((img, await AvatarFromPhoto.read(img)))
+                }
+            }
+        }
     }
 
     private struct SzenenAkte: View {

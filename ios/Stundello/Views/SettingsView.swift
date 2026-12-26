@@ -1,6 +1,5 @@
 import SwiftUI
 import UIKit
-import PhotosUI
 
 /// Mehr: Konto, weitere Bereiche, Sprache, Darstellung, Standort,
 /// Rechtliches, eigene Daten, Konto löschen, Abmelden, Version.
@@ -14,11 +13,8 @@ struct SettingsView: View {
     @EnvironmentObject private var language: L10n
     @Environment(\.openURL) private var openURL
 
-    @State private var avatarPick: PhotosPickerItem?
     @State private var showAvatarPicker = false
     @State private var showEditAccount = false
-    @State private var avatarBusy = false
-    @State private var editing: EditableImage?
     @State private var privacy: PrivacyOverview?
     @State private var exporting = false
     @State private var showLook = false
@@ -104,27 +100,13 @@ struct SettingsView: View {
             .pageTitle(T("Mehr"))
             .toolbar { MenuToolbar(); PlusToolbar(place: .more) }
             .task { await loadPrivacy() }
-            .photosPicker(isPresented: $showAvatarPicker, selection: $avatarPick, matching: .images)
+            .sheet(isPresented: $showAvatarPicker) { FaceSheet().presentationDetents(Metrics.tall).schiftaSheet() }
             .sheet(isPresented: $showEditAccount) { EditAccountSheet().presentationDetents([.medium, .large]).schiftaSheet() }
             .onChange(of: state.pickAvatarRequest) { _, on in if on { showAvatarPicker = true; state.pickAvatarRequest = false } }
             .onChange(of: state.editAccountRequest) { _, on in if on { showEditAccount = true; state.editAccountRequest = false } }
             .onAppear {
                 if state.pickAvatarRequest { showAvatarPicker = true; state.pickAvatarRequest = false }
                 if state.editAccountRequest { showEditAccount = true; state.editAccountRequest = false }
-            }
-            .onChange(of: avatarPick) { _, item in
-                guard let item else { return }
-                // Erst bearbeiten (Ausschnitt, Filter, Drehen), dann hochladen.
-                Task {
-                    if let data = try? await item.loadTransferable(type: Data.self), let img = UIImage(data: data) {
-                        editing = EditableImage(image: img.thumb(1800))
-                    } else { state.notice = T("Das Foto konnte nicht gelesen werden.") }
-                    avatarPick = nil
-                }
-            }
-            .sheet(item: $editing) { e in
-                AvatarEditorSheet(image: e.image) { out in Task { await uploadEdited(out) } }
-                    .presentationDetents(Metrics.tall).schiftaSheet()
             }
         }
         .sheet(isPresented: $showImport) {
@@ -146,45 +128,6 @@ struct SettingsView: View {
                 }
             }
             Button(T("Abbrechen"), role: .cancel) {}
-        }
-    }
-
-    // MARK: Profilfoto
-
-    private func uploadEdited(_ img: UIImage) async {
-        avatarBusy = true
-        defer { avatarBusy = false }
-        // Erst als JPEG fassen: das zugeschnittene Bild misst in Punkten nur 300, in Pixeln 1600.
-        guard let data = img.jpegData(compressionQuality: 0.92),
-              let url = PhotoEncoder.dataURL(from: data, maxSide: 1600, quality: 0.88) else {
-            state.notice = T("Das Foto konnte nicht gelesen werden.")
-            return
-        }
-        do {
-            let res: ProfileResponse = try await state.api.request("PATCH", "api/profile", body: ["avatar": url])
-            if var me = state.me { me.avatarUrl = res.me?.avatarUrl; state.me = me }
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
-            await state.refreshCompany()
-        } catch { state.notice = state.handle(error) }
-    }
-
-    private func uploadAvatar(_ item: PhotosPickerItem) async {
-        avatarBusy = true
-        defer { avatarBusy = false; avatarPick = nil }
-        guard let data = try? await item.loadTransferable(type: Data.self),
-              let url = PhotoEncoder.dataURL(from: data, maxSide: 1600, quality: 0.9) else {
-            state.notice = T("Das Foto konnte nicht gelesen werden.")
-            return
-        }
-        do {
-            let res: ProfileResponse = try await state.api.request("PATCH", "api/profile", body: ["avatar": url])
-            if var me = state.me {
-                me.avatarUrl = res.me?.avatarUrl
-                state.me = me
-            }
-            await state.refreshCompany()
-        } catch {
-            state.notice = state.handle(error)
         }
     }
 

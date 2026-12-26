@@ -1,4 +1,3 @@
-import PhotosUI
 import SwiftUI
 
 /// Dein Profil (Stefan, 15.12.2026): Ein Tipp auf dein Bild oder deinen Namen öffnet ein
@@ -162,9 +161,7 @@ private struct ProfileContent: View {
     @State private var loaded = false
     @State private var error: (Field?, String)?
     @State private var tick: Field?
-    @State private var photo: PhotosPickerItem?
-    @State private var cropping: EditableImage?
-    @State private var photoBusy = false
+    @State private var facing = false
     /// Zählt hoch, wenn Foto oder Name gespeichert sind: dann lädt die Profilkarte neu.
     @State private var cardTick = 0
     @State private var place: Place?
@@ -233,12 +230,8 @@ private struct ProfileContent: View {
             if new != nil, locked { expand() }
             if let old, old != new { save(old) }
         }
-        // Immer erst zuschneiden, dann hochladen (Stefan, 15.12.2026).
-        .onChange(of: photo) { _, p in if let p { Task { await pickUp(p) } } }
-        .sheet(item: $cropping) { e in
-            AvatarEditorSheet(image: e.image) { out in Task { await upload(out) } }
-                .presentationDetents(Metrics.tall).schiftaSheet()
-        }
+        // Foto, Avatar oder Anfangsbuchstaben (Stefan, 26.12.2026, 13:52).
+        .sheet(isPresented: $facing, onDismiss: { cardTick += 1 }) { FaceSheet().presentationDetents(Metrics.tall).schiftaSheet() }
         .task { await load() }
         .onDisappear { if let f = focus { save(f) } }
         .sheet(item: $place) { p in
@@ -282,14 +275,14 @@ private struct ProfileContent: View {
         let full = filled
         return VStack(alignment: .leading, spacing: 18) {
             HStack(spacing: 16) {
-                PhotosPicker(selection: $photo, matching: .images) {
+                // Foto, eigener Avatar oder Anfangsbuchstaben: alles in einem Blatt (26.12.2026, 13:52).
+                Button { Haptics.tap(); facing = true } label: {
                     Avatar(name: who, size: 84, email: state.me?.email, live: false)
-                        .overlay { if photoBusy { Circle().fill(.black.opacity(0.4)); ProgressView().tint(.white) } }
                         .overlay(alignment: .bottomTrailing) {
                             Image(systemName: "camera.fill").font(.mark(12, .semibold)).foregroundStyle(Color(hex: 0x1B2D45)).frame(width: 30, height: 30).background(.white, in: Circle()).offset(x: 4, y: 2)
                         }
                 }
-                .buttonStyle(PressStyle()).disabled(photoBusy).accessibilityLabel(T("Profilfoto ändern"))
+                .buttonStyle(PressStyle()).accessibilityLabel(T("Profilfoto ändern"))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(who).font(.pt(24, .heavy)).tracking(-0.6).lineLimit(1).minimumScaleFactor(0.65)
                     Text([role, state.lens == .client ? "" : state.company?.company?.mine.map { TarifTag.word($0) } ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(15, .medium)).opacity(0.88).lineLimit(1)
@@ -597,25 +590,5 @@ private struct ProfileContent: View {
                 Haptics.notify(.error)
             }
         }
-    }
-
-    private func pickUp(_ item: PhotosPickerItem) async {
-        defer { photo = nil }
-        guard let data = try? await item.loadTransferable(type: Data.self), let img = UIImage(data: data) else {
-            error = (nil, T("Das Foto konnte nicht gelesen werden."))
-            return
-        }
-        cropping = EditableImage(image: img.thumb(1800))
-    }
-    private func upload(_ img: UIImage) async {
-        photoBusy = true
-        defer { photoBusy = false }
-        guard let data = img.jpegData(compressionQuality: 0.95), let url = PhotoEncoder.dataURL(from: data, maxSide: 1600, quality: 0.9) else { return }
-        do {
-            let r: Envelope = try await state.api.request("PATCH", "api/profile", body: ["avatar": url])
-            if var me = state.me, let d = r.me { me.avatarUrl = d.avatarUrl; state.me = me }
-            await state.refreshCompany()
-            Haptics.notify(.success)
-        } catch { self.error = (nil, state.handle(error)) }
     }
 }
