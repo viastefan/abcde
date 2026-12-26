@@ -2549,3 +2549,7 @@
 "mit Foto" = "с фото";
 "Das Foto ließ sich nicht speichern." = "Не удалось сохранить фото.";
 "Geplant vor %@" = "По плану %@ назад";
+"%@ gearbeitet" = "отработано %@";
+"%d Objekte" = "Объекты: %d";
+"Arbeitet gerade" = "Сейчас работает";
+"Lohnkosten heute" = "Зарплаты за сегодня";

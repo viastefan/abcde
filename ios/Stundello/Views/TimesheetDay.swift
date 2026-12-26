@@ -292,6 +292,8 @@ struct DayWagesCard: View {
     @State private var day = Calendar.current.startOfDay(for: Date())
     @State private var data: DayRowsResponse?
     @State private var open = ""
+    /// Aufgeklappte Person auf „Heute".
+    @State private var who = ""
     @State private var busy = ""
 
     private var rows: [DayRow] {
@@ -312,19 +314,19 @@ struct DayWagesCard: View {
                 VStack(alignment: .leading, spacing: Metrics.headingGap) {
                     // Im Stundenzettel ohne eigene Überschrift, der Titel steht schon oben.
                     if home || (data?.total ?? 0) > 0 { HStack(alignment: .firstTextBaseline) {
-                        if home { Text(T("Team heute")).sectionHead() }
+                        // Die Überschrift selbst führt ins Team; wer gerade arbeitet, sieht man am grünen Schein (Stefan, 26.12.2026, 23:38).
+                        if home { NavigationLink { LiveView(embedded: true) } label: { Text(T("Team heute")).sectionHead().frame(minHeight: 44).contentShape(Rectangle()).padding(.vertical, -11) }.buttonStyle(PressStyle()) }
                         Spacer()
-                        if home { liveLink }
-                        else if let t = data?.total, t > 0 { Text(Fmt.euro(t)).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).contentTransition(.numericText(value: t)) }
+                        if !home, let t = data?.total, t > 0 { Text(Fmt.euro(t)).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).contentTransition(.numericText(value: t)) }
                     } }
                     if !home { dayRow }
                     Card(padding: 8) {
                         VStack(spacing: 0) {
-                            if home, let t = data?.total, t > 0 { sum(t) }
                             if data == nil { ProgressView().frame(maxWidth: .infinity, minHeight: 90) }
                             else if rows.isEmpty, !home { Text(T("An dem Tag hat niemand gearbeitet")).font(Typo.body).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 80) }
-                            ForEach(rows) { row($0) }
+                            if home { ForEach(people) { person($0) } } else { ForEach(rows) { row($0) } }
                             if home, !rest.isEmpty { others }
+                            if home, let t = data?.total, t > 0 { sum(t) }
                         }
                     }
                 }
@@ -336,27 +338,70 @@ struct DayWagesCard: View {
         .task(id: Fmt.dayKey(day) + live.map(\.id).sorted().joined()) { await load() }
     }
 
-    /// „1 von 4 live": der Weg zur Live-Seite.
-    private var liveLink: some View {
-        NavigationLink { LiveView(embedded: true) } label: {
-            HStack(spacing: 7) {
-                if live.isEmpty { StatusDot(color: Palette.faint, size: 8) } else { LiveDot(size: 8) }
-                Text(live.isEmpty ? T("Niemand live") : T("%d von %d live", live.count, team.count)).font(.pt(15, .semibold)).foregroundStyle(live.isEmpty ? Palette.soft : Palette.ink)
-                RowArrow()
-            }
-            .frame(minHeight: 44).contentShape(Rectangle()).padding(.vertical, -11)
+    /// Ein Mensch, eine Zeile: alle Schichten des Tages zusammen (Stefan, 26.12.2026, 23:38: „bau das logischer"). Vorher stand jemand mit
+    /// zwei Objekten doppelt da, und rechts wechselten Euro und Minuten.
+    private struct Person: Identifiable {
+        let id: String
+        var rows: [DayRow]
+        var name: String { rows.first?.name ?? "" }
+        var live: Bool { rows.contains { $0.status != "done" } }
+        var minutes: Int { rows.reduce(0) { $0 + $1.minutes + ($1.goodwill?.minutes ?? 0) } }
+        var place: String {
+            // Läuft gerade eine Schicht, zählt nur, wo die Person jetzt ist.
+            let from = live ? rows.filter { $0.status != "done" } : rows
+            var names: [String] = []
+            for l in from.compactMap(\.label) where !l.isEmpty && !names.contains(l) { names.append(l) }
+            return names.count > 1 ? T("%d Objekte", names.count) : names.first ?? ""
         }
-        .buttonStyle(PressStyle())
+    }
+    private var people: [Person] {
+        var out: [Person] = []
+        for r in rows {
+            let key = r.email.lowercased()
+            if let i = out.firstIndex(where: { $0.id == key }) { out[i].rows.append(r) } else { out.append(Person(id: key, rows: [r])) }
+        }
+        return out.filter(\.live) + out.filter { !$0.live }
     }
 
-    /// Der Tag in zwei Zahlen: was er kostet und wie lange gearbeitet wurde.
-    private func sum(_ t: Double) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(Fmt.euro(t)).font(.pt(28, .heavy)).tracking(-1).foregroundStyle(Palette.ink).contentTransition(.numericText(value: t))
-            Spacer(minLength: 8)
-            Text(Fmt.duration(ms: Double(rows.reduce(0) { $0 + $1.minutes + ($1.goodwill?.minutes ?? 0) }) * 60_000)).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+    /// Zu: wer, wo, wie lange. Offen: jede Schicht mit Uhrzeit und was sie kostet.
+    private func person(_ p: Person) -> some View {
+        let on = who == p.id
+        return VStack(alignment: .leading, spacing: 0) {
+            Button {
+                Haptics.tap()
+                withAnimation(.schifta) { who = on ? "" : p.id; open = !on && p.rows.count == 1 ? p.rows[0].id : "" }
+            } label: {
+                HStack(spacing: 13) {
+                    Avatar(name: p.name, size: 44, email: p.id).background { if p.live { LiveHalo(size: 44) } }
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(p.name).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
+                        if !p.place.isEmpty { Text(p.place).font(.pt(14, .medium)).foregroundStyle(Palette.soft).contentTransition(.opacity) }
+                    }
+                    .lineLimit(1)
+                    Spacer(minLength: 6)
+                    Text(Fmt.duration(ms: Double(p.minutes) * 60_000)).font(.pt(15, .medium)).foregroundStyle(p.live ? Palette.ink : Palette.soft).lineLimit(1).fixedSize().contentTransition(.numericText())
+                }
+                .padding(.horizontal, 12).padding(.vertical, 10).contentShape(Rectangle())
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel([p.name, p.live ? T("Arbeitet gerade") : "", p.place, Fmt.duration(ms: Double(p.minutes) * 60_000)].filter { !$0.isEmpty }.joined(separator: ", "))
+            }
+            .buttonStyle(PressStyle()).accessibilityAddTraits(.isButton)
+            if on { ForEach(p.rows) { row($0, inner: true) }.padding(.leading, 57).transition(.opacity) }
         }
-        .lineLimit(1).padding(.horizontal, 12).padding(.top, 10).padding(.bottom, 6)
+    }
+
+    /// Was der Tag kostet, beschriftet und am Schluss: erst die Menschen, dann die Rechnung.
+    private func sum(_ t: Double) -> some View {
+        HStack(alignment: .center) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(T("Lohnkosten heute")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+                Text(T("%@ gearbeitet", Fmt.duration(ms: Double(rows.reduce(0) { $0 + $1.minutes + ($1.goodwill?.minutes ?? 0) }) * 60_000))).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+            }
+            Spacer(minLength: 8)
+            Text(Fmt.euro(t)).font(.pt(20, .bold)).tracking(-0.5).foregroundStyle(Palette.ink).contentTransition(.numericText(value: t))
+        }
+        .lineLimit(1).padding(.horizontal, 12).padding(.top, 14).padding(.bottom, 10)
+        .accessibilityElement(children: .combine)
     }
 
     /// Wer heute noch nicht dabei war: Gesichter und Namen in einer Zeile.
@@ -399,27 +444,30 @@ struct DayWagesCard: View {
         }
     }
 
-    private func row(_ r: DayRow) -> some View {
-        // Vorschau auf „Heute": nur wer, wo und was es kostet (Stefan, 26.12.2026, 22:44: „weniger Inhalt"). Uhrzeit und Dauer kommen beim Antippen.
-        let short = home && open != r.id
+    private func row(_ r: DayRow, inner: Bool = false) -> some View {
         return VStack(alignment: .leading, spacing: 12) {
             Button { Haptics.tap(); withAnimation(.schifta) { open = open == r.id ? "" : r.id } } label: {
                 // Zwei klare Zeilen (Stefan, 26.12.2026, 20:18: „cleaner"): Name und Zeit, darunter das Objekt ganz ausgeschrieben; rechts Geld
                 // und Dauer. Die Tageslinie steht erst nach dem Antippen da.
                 HStack(spacing: 13) {
-                    Avatar(name: r.name, size: 44, email: r.email).background { if r.status != "done" { LiveHalo(size: 44) } }
+                    if !inner { Avatar(name: r.name, size: 44, email: r.email).background { if r.status != "done" { LiveHalo(size: 44) } } }
                     VStack(alignment: .leading, spacing: 1) {
-                        HStack(alignment: .firstTextBaseline, spacing: 7) {
-                            Text(short ? r.name : r.name.components(separatedBy: " ").first ?? r.name).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).layoutPriority(1)
-                            if !short { Text(Fmt.time(iso: r.startAt) + " – " + (r.endAt == nil ? T("jetzt") : Fmt.time(iso: r.endAt))).font(.pt(14, .medium)).foregroundStyle(r.endAt == nil ? Palette.link : Palette.soft).minimumScaleFactor(0.85) }
+                        if inner {
+                            Text((r.label ?? "").isEmpty ? T("Ohne Objekt") : r.label ?? "").font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+                            Text(Fmt.time(iso: r.startAt) + " – " + (r.endAt == nil ? T("jetzt") : Fmt.time(iso: r.endAt))).font(.pt(14, .medium)).foregroundStyle(r.endAt == nil ? Palette.link : Palette.soft).minimumScaleFactor(0.85)
+                        } else {
+                            HStack(alignment: .firstTextBaseline, spacing: 7) {
+                                Text(r.name.components(separatedBy: " ").first ?? r.name).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).layoutPriority(1)
+                                Text(Fmt.time(iso: r.startAt) + " – " + (r.endAt == nil ? T("jetzt") : Fmt.time(iso: r.endAt))).font(.pt(14, .medium)).foregroundStyle(r.endAt == nil ? Palette.link : Palette.soft).minimumScaleFactor(0.85)
+                            }
+                            if let l = r.label, !l.isEmpty { Text(l).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
                         }
-                        if let l = r.label, !l.isEmpty { Text(l).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
                     }
                     .lineLimit(1)
                     Spacer(minLength: 6)
                     VStack(alignment: .trailing, spacing: 1) {
-                        Text(r.wage.map { Fmt.euro($0) } ?? Fmt.duration(ms: Double(r.minutes) * 60_000)).font(.pt(17, .semibold)).tracking(-0.4).foregroundStyle(Palette.ink)
-                        if r.wage != nil, !short { Text(Fmt.duration(ms: Double(r.minutes + (r.goodwill?.minutes ?? 0)) * 60_000)).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
+                        Text(r.wage.map { Fmt.euro($0) } ?? Fmt.duration(ms: Double(r.minutes) * 60_000)).font(.pt(inner ? 15 : 17, .semibold)).tracking(-0.3).foregroundStyle(Palette.ink)
+                        if r.wage != nil { Text(Fmt.duration(ms: Double(r.minutes + (r.goodwill?.minutes ?? 0)) * 60_000)).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
                     }
                     .lineLimit(1).fixedSize()
                 }
@@ -435,9 +483,9 @@ struct DayWagesCard: View {
                         .buttonStyle(PressStyle()).disabled(busy == r.id).accessibilityHint(T("Nimmt das Aufrunden zurück"))
                 }
             }
-            .padding(.leading, 58) }
+            .padding(.leading, inner ? 0 : 58) }
             if open == r.id {
-                DayTrack(from: r.startAt, to: r.endAt, tint: (r.label ?? "").isEmpty ? Palette.live : SiteIconStore.shared.color(for: r.label ?? "")).padding(.leading, 57).transition(.opacity)
+                DayTrack(from: r.startAt, to: r.endAt, tint: (r.label ?? "").isEmpty ? Palette.live : SiteIconStore.shared.color(for: r.label ?? "")).padding(.leading, inner ? 0 : 57).transition(.opacity)
             }
             if open == r.id { ShiftEventsList(id: r.id, email: r.email, label: r.label).padding(.horizontal, 4).padding(.top, 4).transition(.opacity) }
         }
