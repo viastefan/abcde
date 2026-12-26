@@ -190,6 +190,7 @@
     <string name="demo_end">Demo beenden</string>
     <string name="welcome_privacy_note">Mit der Anmeldung gelten unsere Datenschutzhinweise.</string>
     <string name="privacy">Datenschutz</string>
+    <string name="legal_note">Mit der Anmeldung gelten unsere [AGB](agb). Wie wir mit deinen Daten umgehen, steht im [Datenschutz](datenschutz), wer dahintersteht, im [Impressum](impressum). Stundello ist ein Produkt von Forma SI.</string>
     <string name="imprint">Impressum</string>
     <string name="login_title">Anmelden</string>
     <string name="login_text">Gib deine E-Mail-Adresse ein. Wir schicken dir einen Code mit 6 Ziffern, ein Passwort brauchst du nicht.</string>

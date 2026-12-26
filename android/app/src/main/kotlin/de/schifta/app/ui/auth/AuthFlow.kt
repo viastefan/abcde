@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
@@ -101,7 +102,7 @@ private fun WelcomeScreen(vm: MainViewModel, onLogin: () -> Unit) {
     var stage by rememberSaveable { mutableIntStateOf(if (calm) 3 else 0) }
     LaunchedEffect(Unit) {
         while (stage < 3) {
-            delay(if (stage == 0) 650 else 380)
+            delay(if (stage == 0) 120 else 140)
             stage++
         }
     }
@@ -147,11 +148,7 @@ private fun WelcomeScreen(vm: MainViewModel, onLogin: () -> Unit) {
             ) {
                 PrimaryButton(stringResource(R.string.welcome_next), onLogin)
                 TextKey(stringResource(R.string.demo_view), { demoError = null; demoSheet = true }, color = c.ink)
-                Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    TextKey(stringResource(R.string.terms), { Intents.openUrl(context, Intents.TERMS_URL) }, color = c.soft)
-                    TextKey(stringResource(R.string.privacy), { Intents.openUrl(context, Intents.PRIVACY_URL) }, color = c.soft)
-                    TextKey(stringResource(R.string.imprint), { Intents.openUrl(context, Intents.IMPRINT_URL) }, color = c.soft)
-                }
+                LegalNote(Modifier.align(Alignment.Start).padding(top = 6.dp, bottom = 6.dp))
             }
         }
         }
@@ -325,11 +322,32 @@ private fun LoginPage(vm: MainViewModel, onClose: () -> Unit) {
             )
         }
         VSpace(20.dp)
-        TextKey(
-            stringResource(R.string.privacy),
-            { Intents.openUrl(context, Intents.PRIVACY_URL) },
-            Modifier.fillMaxWidth(),
-            color = c.soft,
-        )
+        LegalNote()
     }
+}
+
+/** Rechtliches als kleiner Absatz, linksbündig: leise geschrieben, nur die drei Verweise stehen in Tinte (Stefan, 27.12.2026). */
+@Composable
+private fun LegalNote(modifier: Modifier = Modifier) {
+    val c = Schifta.colors
+    val context = LocalContext.current
+    val raw = stringResource(R.string.legal_note)
+    val strong = androidx.compose.ui.text.TextLinkStyles(androidx.compose.ui.text.SpanStyle(color = c.ink, fontWeight = FontWeight.SemiBold))
+    val text = androidx.compose.ui.text.buildAnnotatedString {
+        var at = 0
+        Regex("\\[([^\\]]+)]\\(([a-z]+)\\)").findAll(raw).forEach { m ->
+            append(raw.substring(at, m.range.first))
+            val url = when (m.groupValues[2]) {
+                "agb" -> Intents.TERMS_URL
+                "datenschutz" -> Intents.PRIVACY_URL
+                else -> Intents.IMPRINT_URL
+            }
+            pushLink(androidx.compose.ui.text.LinkAnnotation.Clickable(m.groupValues[2], strong) { Intents.openUrl(context, url) })
+            append(m.groupValues[1])
+            pop()
+            at = m.range.last + 1
+        }
+        append(raw.substring(at))
+    }
+    Text(text, modifier = modifier.widthIn(max = 330.dp), style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp, lineHeight = 20.sp), color = c.faint)
 }

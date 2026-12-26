@@ -2779,3 +2779,4 @@
 "Stundenzettel und Unterlagen als PDF laden, ganz ohne Anmeldung." = "Load timesheets and records as PDF, without signing in.";
 "Nur für dich sichtbar" = "Only visible to you";
 "Deine Leitung muss den Live-Standort einmal freigeben. Sie hat schon Bescheid bekommen." = "Your manager has to approve live location once. They have already been notified.";
+"Mit der Anmeldung gelten unsere [AGB](agb). Wie wir mit deinen Daten umgehen, steht im [Datenschutz](datenschutz), wer dahintersteht, im [Impressum](impressum). Stundello ist ein Produkt von Forma SI." = "By signing in you accept our [terms](agb). How we handle your data is in the [privacy policy](datenschutz), who is behind it in the [legal notice](impressum). Stundello is a product of Forma SI.";

@@ -2184,7 +2184,7 @@ export const APP_PL: Dict = {
   "auth.docs": "Dokumentacja",
   "auth.docsHint": "Instrukcje do każdej funkcji, krok po kroku.",
   "auth.docsOpen": "Otwórz dokumentację",
-  "auth.legalLine": "Obowiązuje nasza polityka prywatności.",
+  "auth.legalNote": "Logując się, akceptujesz nasz [regulamin](agb). Jak traktujemy twoje dane, opisuje [polityka prywatności](datenschutz), a kto za tym stoi, [dane firmy](impressum). Stundello to produkt Forma SI.",
   "lm.welcome": "Witaj",
   "lm.email": "Adres e-mail",
   "lm.requestCode": "Poproś o kod",

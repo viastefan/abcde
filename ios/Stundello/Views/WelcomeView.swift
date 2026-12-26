@@ -41,7 +41,7 @@ struct WelcomeView: View {
                             .frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle())
                     }
                     .buttonStyle(PressStyle()).disabled(demoLoading)
-                    legal.padding(.top, 4)
+                    LegalNote().padding(.top, 10)
                 }
                 .opacity(stage >= 3 ? 1 : 0).offset(y: stage >= 3 ? 0 : 24)
             }
@@ -79,27 +79,16 @@ struct WelcomeView: View {
             .animation(calm ? nil : .spring(response: 0.7, dampingFraction: 0.86).delay(Double(i) * 0.14), value: stage >= 2)
     }
 
-    /// Eine leise Zeile, die Links darin kräftiger.
-    private var legal: some View {
-        HStack(spacing: 18) {
-            Link(T("AGB"), destination: AppConfig.termsURL).frame(minHeight: 40)
-            Link(T("Datenschutz"), destination: AppConfig.privacyURL).frame(minHeight: 40)
-            Link(T("Impressum"), destination: AppConfig.imprintURL).frame(minHeight: 40)
-        }
-        .font(Typo.small).foregroundStyle(Palette.soft)
-        .frame(maxWidth: .infinity)
-    }
-
     private func perform() async {
         guard stage == 0 else { return }
         if calm { stage = 3; return }
-        // Kurz warten, bis sich das Startbild geöffnet hat.
-        try? await Task.sleep(nanoseconds: 650_000_000)
+        // Nur einen Wimpernschlag, dann steht alles (Stefan, 27.12.2026: „zu langsam").
+        try? await Task.sleep(nanoseconds: 150_000_000)
         withAnimation(.spring(response: 0.6, dampingFraction: 0.8)) { stage = 1 }
         Haptics.tick(0.4)
-        try? await Task.sleep(nanoseconds: 320_000_000)
+        try? await Task.sleep(nanoseconds: 140_000_000)
         stage = 2
-        try? await Task.sleep(nanoseconds: 420_000_000)
+        try? await Task.sleep(nanoseconds: 160_000_000)
         withAnimation(.spring(response: 0.6, dampingFraction: 0.88)) { stage = 3 }
     }
 
@@ -114,6 +103,29 @@ struct WelcomeView: View {
             }
             demoLoading = false
         }
+    }
+}
+
+/// Rechtliches als kleiner Absatz statt als Linkreihe (Stefan, 27.12.2026, 00:38: „kleiner Mini-Text, vier Zeilen, linksbündig,
+/// seriös"): leise geschrieben, nur die drei Verweise stehen in Tinte.
+struct LegalNote: View {
+    private var text: AttributedString {
+        let raw = T("Mit der Anmeldung gelten unsere [AGB](agb). Wie wir mit deinen Daten umgehen, steht im [Datenschutz](datenschutz), wer dahintersteht, im [Impressum](impressum). Stundello ist ein Produkt von Forma SI.")
+        guard var a = try? AttributedString(markdown: raw) else { return AttributedString(raw) }
+        let goals = ["agb": AppConfig.termsURL, "datenschutz": AppConfig.privacyURL, "impressum": AppConfig.imprintURL]
+        for run in a.runs {
+            guard let l = run.link else { continue }
+            a[run.range].link = goals[l.absoluteString]
+            a[run.range].font = .pt(14, .semibold)
+        }
+        return a
+    }
+
+    var body: some View {
+        Text(text).font(.pt(14, .regular)).lineSpacing(3).foregroundStyle(Palette.faint).tint(Palette.ink)
+            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: 318, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
