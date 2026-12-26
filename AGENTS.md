@@ -518,6 +518,15 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Team heute:** eine Zeile je Person (alle Schichten zusammen), rechts immer die Arbeitszeit, am Schluss „Lohnkosten heute". Kosten je Schicht nach dem Antippen. Die Überschrift führt ins Team.
 - **Foto-Pflicht:** `needsPhoto` an der Aufgabe, geprüft in `lib/task-photo.ts` und in den Apps (`photoMissing`). Ohne Foto nimmt der Server die Abgabe nicht an (409).
 - **Antworten:** jede Benachrichtigung mit `replyTo` lässt sich beantworten (iPhone `NoteReplySheet`, Web `NoteReply`, Android `NoteReply`), auf Wunsch mit Wirkung (`wumms`, `laut`, `sanft`, `konfetti`).
-- **3D-Figuren:** ein glatter Körper, wenige Öffnungen, helles Grau, Fenster hellblau, Türen sandfarben.
+- **3D-Figuren:** Gebäude und Marktstand ausführlich (`scripts/figuren/fein.html`), Schlüssel, Chat, Kalender und Aufgaben schlicht (`szene.html`). Weiß, Hellblau, Sand, kein Podest, kein Dunkelblau.
+- **Pfeile:** keine Pfeile am Ende von Zeilen und Karten (`RowArrow` ist leer). Nur Vor und Zurück bei Monaten und Wochen sowie Auf- und Zuklappen behalten ihre Spitze.
+- **Live-Standort:** bei jedem Schichtstart gefragt (`LiveShare`), nie von selbst an, nur während der Schicht, bei offener App, nicht in der Pause und erst nach Freigabe der Leitung.
+- **Schichtende:** steht der Stundenlohn fest, zählt der Bruttoverdienst hoch. Der Haken wird weiß geprägt (`SealMark`).
+- **Team-Seite:** jeder Mensch einmal, erst wer arbeitet. Gruppen stehen nur im Chat.
+- **Neues Objekt:** `BuildHouse` setzt das passende Gebäude aus Teilen zusammen, sobald die Art erkannt ist.
+- **Objektkarten:** alle gleich hoch (156), Straße und Ort untereinander, darunter mit Luft wer da ist und was offen ist.
+- **Ultra ist himmelblau:** `TarifTag` und `SkyLight`, im Web `.is-ultra`. Kein Dunkelblau mehr.
+- **Profilkarte (`IdentityCard`) und Archiv:** Kontonummer je Konto, Abrufcode nur nach Einschalten, nie gespeichert, sondern gerechnet (`lib/archiv.ts`). `/archiv` öffnet nur das eigene
+  Konto, nie Daten des Teams. PDFs werden beim Abruf frisch gebaut. Mit dem Konto verschwindet auch der Zugang.
 - **Kopfzeile:** Bild und Plus werden über `HeadPin` an fester Stelle gehalten, damit sie beim Wechseln nicht springen.
 - **Kein Text abgeschnitten:** Titel in Listen höchstens zwei Zeilen; Objektnamen bleiben einzeilig.

@@ -5,6 +5,11 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 27.12.2026, 00:15: Live-Standort, Profilkarte mit Archiv, Team und Objekte (live, sw v492)
+- iPhone: Live-Standort mit Kamerafahrt, Verdienst am Schichtende, Team-Seite, Objektkarten, Gebäude zum Zusammenbauen, Karte zum Umdrehen.
+- Web: `/archiv`, `api/archiv`, `api/archiv/offen`, `lib/account-pdf.ts` (vorher in der Export-Route).
+- OFFEN: Profilkarte und Archiv-Taste in Web-App und Android; das drehbare Haus im Rundgang (`haus-modell`) ist noch die schlichte Fassung.
+
 ## 26.12.2026, 23:45: Weiß und Hellblau, Foto-Pflicht, Antworten (live, sw v489)
 - Neue Regeln stehen in AGENTS.md ganz unten („Weiß, Hellblau, ein Hauch Sand").
 - Fertig auf iPhone, Web und Android: Foto-Pflicht, Antworten auf Benachrichtigungen mit Wirkung, neue Kugel, Prioritäten in einer Farbe.
