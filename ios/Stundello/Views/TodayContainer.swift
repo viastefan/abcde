@@ -216,10 +216,7 @@ struct TodayContainer: View {
                     }
                     .foregroundStyle(Color.white.opacity(0.85))
                     Spacer(minLength: 0)
-                    // Nur der Haken auf Weiß, in den Farben der Karte (Stefan, 26.12.2026, 08:50). Als weiches Quadrat, nie im Kreis.
-                    DrawnCheck().frame(width: 13, height: 10)
-                    .frame(width: 30, height: 30)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    DoneCoin()
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(T("Alles erledigt") + ", " + T("an die Leitung gemeldet"))
                 }
@@ -757,6 +754,25 @@ struct DayDoneSheet: View {
 }
 
 /// Der Haken zeichnet sich einmal, ohne Kreis und ohne Wellen.
+/// Der erledigte Tag als kleine weiße Münze mit Haken (Stefan, 26.12.2026, 08:54: „rund, kleiner, animieren, 3D").
+/// Sie dreht sich beim Erscheinen einmal um sich selbst, dann zeichnet sich der Haken. Danach ist Ruhe.
+private struct DoneCoin: View {
+    @Environment(\.accessibilityReduceMotion) private var still
+    @State private var turned = false
+    var body: some View {
+        ZStack {
+            // Der Rand der Münze: ein Hauch tiefer und dunkler, dadurch hat sie Dicke.
+            Circle().fill(LinearGradient(colors: [Color(hex: 0xB9CCDF), Color(hex: 0x8FA9C4)], startPoint: .top, endPoint: .bottom)).offset(y: 1.5)
+            Circle().fill(LinearGradient(colors: [.white, Color(hex: 0xE6EEF6)], startPoint: .topLeading, endPoint: .bottomTrailing))
+            DrawnCheck().frame(width: 10, height: 7.5)
+        }
+        .frame(width: 24, height: 24)
+        .rotation3DEffect(.degrees(turned || still ? 0 : -360), axis: (x: 0.12, y: 1, z: 0), perspective: 0.55)
+        .scaleEffect(turned || still ? 1 : 0.6)
+        .onAppear { withAnimation(.spring(response: 0.95, dampingFraction: 0.72).delay(0.2)) { turned = true } }
+    }
+}
+
 private struct DrawnCheck: View {
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var drawn = false
@@ -771,7 +787,7 @@ private struct DrawnCheck: View {
     }
     var body: some View {
         let to: CGFloat = drawn || still ? 1 : 0
-        let pen = StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round)
+        let pen = StrokeStyle(lineWidth: 2.6, lineCap: .round, lineJoin: .round)
         Line().trim(from: 0, to: to)
             .stroke(LinearGradient(colors: [Color(hex: 0x2C4A6E), Color(hex: 0x5D7A98)], startPoint: .bottomLeading, endPoint: .topTrailing), style: pen)
             .onAppear { withAnimation(.easeOut(duration: 0.55).delay(0.65)) { drawn = true } }
