@@ -330,10 +330,32 @@ struct SchiftaTask: Decodable, Identifiable, Equatable {
     /// Ausdrücklich abgeschlossen und an die Leitung weitergegeben.
     var finishedAt: String?
     var finishedBy: String?
+    /// Die Leitung hat die Abgabe geöffnet.
+    var seenAt: String?
+    var seenBy: String?
+    /// Entscheidung der Leitung: abgenommen mit Sternen oder zurückgegeben mit Grund.
+    var review: TaskReview?
+
+    /// Wo die Aufgabe steht (Stefan, 26.12.2026, 08:56), gleich wie `taskStage` auf dem Server.
+    enum Stage { case open, ready, waiting, accepted, back }
+    var stage: Stage {
+        if review?.state == "abgenommen" { return .accepted }
+        if finishedAt != nil { return .waiting }
+        if review?.state == "zurueck", !isComplete { return .back }
+        return isComplete ? .ready : .open
+    }
+    /// Hier muss die Person noch etwas tun: Bereiche offen, zurückgegeben oder heute fertig, aber noch nicht abgegeben.
+    var needsWork: Bool {
+        switch stage {
+        case .open, .back: return !isComplete
+        case .ready: return date == Fmt.dayKey(Date())
+        case .waiting, .accepted: return false
+        }
+    }
 
     static func == (lhs: SchiftaTask, rhs: SchiftaTask) -> Bool {
         lhs.id == rhs.id && lhs.title == rhs.title && lhs.date == rhs.date && lhs.dueTime == rhs.dueTime
-            && lhs.completedAt == rhs.completedAt && lhs.finishedAt == rhs.finishedAt && lhs.areaList == rhs.areaList && lhs.priority == rhs.priority
+            && lhs.completedAt == rhs.completedAt && lhs.finishedAt == rhs.finishedAt && lhs.seenAt == rhs.seenAt && lhs.review == rhs.review && lhs.areaList == rhs.areaList && lhs.priority == rhs.priority
     }
 
     var isHigh: Bool { priority == "hoch" }
@@ -347,6 +369,16 @@ struct SchiftaTask: Decodable, Identifiable, Equatable {
     var doneCount: Int { areaList.filter { $0.isDone }.count }
     var totalCount: Int { areaList.count }
     var isComplete: Bool { totalCount > 0 && doneCount == totalCount }
+}
+
+struct TaskReview: Decodable, Equatable {
+    var state: String?
+    var at: String?
+    var by: String?
+    var stars: Int?
+    var text: String?
+    var points: Int?
+    var first: String { (by ?? "").split(separator: " ").first.map(String.init) ?? "" }
 }
 
 struct TasksResponse: Decodable {
@@ -624,9 +656,15 @@ struct AppNotification: Decodable, Identifiable, Equatable {
     var readAt: String?
     /// Verweis auf einen Einsatz: der Tipp öffnet ihn.
     var ref: NotificationRef?
+    /// Einsatz, um den es geht: Tag, Zeit und Objekt für die Karte auf „Heute".
+    var plan: NotificationPlan?
+    /// Anhänge einer Chat-Nachricht für die Vorschau.
+    var files: LossyList<ChatFileInfo>?
 
     var isUnread: Bool { readAt == nil }
 }
+
+struct NotificationPlan: Decodable, Equatable { var date: String; var startTime: String?; var endTime: String?; var place: String?; var title: String?; var change: String?; var count: Int? }
 
 struct NotificationRef: Decodable, Equatable { var type: String?; var id: String?; var email: String?; var mine: Bool? }
 

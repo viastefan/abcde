@@ -599,7 +599,7 @@ struct ObjectDetailView: View {
                         let until = Fmt.dayKey(Calendar.current.date(byAdding: .day, value: 7, to: Date()) ?? Date())
                         let week = mineNext.filter { $0.date <= until }
                         ForEach(Array((week.isEmpty ? Array(mineNext.prefix(1)) : week).enumerated()), id: \.offset) { i, e in
-                            myEntryRow(date: e.date, from: e.startTime, to: e.endTime)
+                            entryRow(date: e.date, from: e.startTime, to: e.endTime, who: nil)
                         }
                     }
                 }
@@ -609,125 +609,58 @@ struct ObjectDetailView: View {
         }
     }
 
-    /// Stand eines eigenen Einsatzes an diesem Objekt, aus Plan und echten Schichten.
-    private enum Stand { case running, done, now, soon(Int), past, day(Int) }
-
-    private func stand(date: String, from: String?, to: String?, at now: Date) -> Stand {
-        let cal = Calendar.current
-        guard let day = Fmt.date(fromDayKey: date) else { return .day(0) }
-        let away = cal.dateComponents([.day], from: cal.startOfDay(for: now), to: cal.startOfDay(for: day)).day ?? 0
-        func moment(_ hm: String?) -> Date? {
-            let p = (hm ?? "").split(separator: ":").compactMap { Int($0) }
-            guard p.count >= 2 else { return nil }
-            return cal.date(bySettingHour: p[0], minute: p[1], second: 0, of: day)
-        }
-        let start = moment(from)
-        var end = moment(to)
-        // Über Mitternacht: das Ende liegt am nächsten Tag.
-        if let a = start, let b = end, b <= a { end = cal.date(byAdding: .day, value: 1, to: b) }
-        let here = state.shifts.filter { ($0.label ?? "").trimmingCharacters(in: .whitespaces).lowercased() == row.name.lowercased() }
-        let open = (start ?? cal.startOfDay(for: day)) <= now && now <= (end ?? .distantFuture)
-        if away == 0 || open, here.contains(where: { $0.isActive }) { return .running }
-        // Erledigt nur, wenn die beendete Schicht wirklich in dieses Zeitfenster fällt (eine Stunde früher zählt mit).
-        if let a = start, let b = end, now >= a.addingTimeInterval(-3600),
-           here.contains(where: { sh in
-               guard sh.isDone, let x = sh.startDate, let y = sh.endDate else { return false }
-               return x < b && y > a.addingTimeInterval(-3600)
-           }) { return .done }
-        if let a = start, away == 0, now < a { return .soon(max(1, Int((a.timeIntervalSince(now) / 60).rounded(.up)))) }
-        if let b = end, now > b { return .past }
-        if start != nil, open { return .now }
-        return .day(away)
-    }
-
-    /// „2 Std." oder „1:30 Std." oder „45 Min."
-    private func span(_ minutes: Int) -> String {
-        let h = minutes / 60, m = minutes % 60
-        if h == 0 { return T("%@ Min.", "\(m)") }
-        return (m == 0 ? "\(h)" : String(format: "%d:%02d", h, m)) + " " + T("Std.")
-    }
-
-    private func planned(_ from: String?, _ to: String?) -> Int? {
-        func min(_ s: String?) -> Int? {
-            let p = (s ?? "").split(separator: ":").compactMap { Int($0) }
-            return p.count >= 2 ? p[0] * 60 + p[1] : nil
-        }
-        guard let a = min(from), let b = min(to), a != b else { return nil }
-        return b > a ? b - a : b + 1440 - a
-    }
-
-    /// Eigener Einsatz (Stefan, 26.12.2026, 08:48: „viel moderner darstellen, Logik auch einbauen"): Tag, Zeit, Dauer und
-    /// rechts der Stand von jetzt. Aktualisiert sich selbst, ein Tipp öffnet den Plan.
-    private func myEntryRow(date: String, from: String?, to: String?) -> some View {
-        TimelineView(.periodic(from: .now, by: 30)) { tl in
-            let d = Fmt.date(fromDayKey: date)
-            let st = stand(date: date, from: from, to: to, at: tl.date)
-            let mark = badge(st)
-            let today = date == Fmt.dayKey(tl.date)
-            let length = planned(from, to).map { span($0) }
-            let dayText = today ? T("Heute") : (d.map { Fmt.dayLong($0) } ?? "")
-            Button { Haptics.tap(); dismiss(); state.selectedTab = 2 } label: {
-                HStack(spacing: 14) {
-                    VStack(spacing: 0) {
-                        Text(d.map { Fmt.weekdayShort($0) } ?? "").font(.pt(13, .semibold)).foregroundStyle(mark.strong ? Color.white.opacity(0.85) : Palette.soft)
-                        Text(d.map { $0.formatted(.dateTime.day()) } ?? "").font(.pt(20, .bold)).monospacedDigit().foregroundStyle(mark.strong ? Color.white : Palette.ink)
-                    }
-                    .frame(width: 48, height: 50)
-                    .background(mark.strong ? Palette.action : Palette.fill, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text([from, to].compactMap { $0 }.joined(separator: " – ")).font(.pt(18, .semibold)).tracking(-0.2).monospacedDigit()
-                            .foregroundStyle(mark.quiet ? Palette.soft : Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
-                        Text([dayText, length].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
-                    }
-                    Spacer(minLength: 6)
-                    if !mark.text.isEmpty {
-                        HStack(spacing: 5) {
-                            if mark.check { Image(systemName: "checkmark").font(.mark(12, .bold)) }
-                            Text(mark.text).font(.pt(14, .semibold)).monospacedDigit().lineLimit(1)
-                        }
-                        .foregroundStyle(mark.strong ? Color.white : Palette.ink)
-                        .padding(.horizontal, 11).frame(height: 30)
-                        .background(mark.strong ? Palette.action : Palette.fill, in: Capsule())
-                        .fixedSize()
-                    }
-                }
-                .padding(.horizontal, 14).padding(.vertical, 10)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(PressStyle())
-            .accessibilityElement(children: .combine)
-        }
-    }
-
-    private func badge(_ s: Stand) -> (text: String, strong: Bool, quiet: Bool, check: Bool) {
-        switch s {
-        case .running: return (T("Läuft"), true, false, false)
-        case .done: return (T("Erledigt"), false, true, true)
-        case .now: return (T("Jetzt"), true, false, false)
-        case .soon(let m): return (T("in %@", span(m)), false, false, false)
-        case .past: return (T("Vorbei"), false, true, false)
-        case .day(let n):
-            if n == 1 { return (T("Morgen"), false, false, false) }
-            return (n > 1 ? T("in %d Tagen", n) : "", false, false, false)
-        }
-    }
-
+    /// Ein Einsatz: Tag als Feld, Zeit, darunter was gerade gilt („Läuft bis 09:30", „Beginnt in 40 Min.", „In 3 Tagen").
+    /// Ein Tipp öffnet den Einsatz mit allen Einzelheiten.
     private func entryRow(date: String, from: String?, to: String?, who: ObjectDetailResponse.Person?) -> some View {
         let d = Fmt.date(fromDayKey: date)
-        return HStack(spacing: 12) {
-            VStack(spacing: 0) {
-                Text(d.map { $0.formatted(.dateTime.weekday(.abbreviated)) } ?? "").font(.pt(14, .heavy)).foregroundStyle(Palette.live)
-                Text(d.map { $0.formatted(.dateTime.day()) } ?? "").font(.pt(19, .heavy)).foregroundStyle(Palette.ink)
+        let today = date == Fmt.dayKey(Date())
+        let entry = state.schedule.first { $0.date == date && ($0.startTime ?? "") == (from ?? "") && ($0.label ?? $0.title ?? "").lowercased() == row.name.lowercased() }
+        return Button { if let entry { Haptics.tap(); state.noteTarget = .shift(.entry(entry)) } } label: {
+            HStack(spacing: 14) {
+                VStack(spacing: -1) {
+                    Text(d.map { $0.formatted(.dateTime.weekday(.abbreviated)) } ?? "").font(.pt(14, .semibold)).opacity(0.85)
+                    Text(d.map { $0.formatted(.dateTime.day()) } ?? "").font(.pt(20, .heavy)).tracking(-0.4).monospacedDigit()
+                }
+                .foregroundStyle(today ? Palette.startGlyph : Palette.ink)
+                .frame(width: 52, height: 54)
+                .background(today ? Palette.action : Palette.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                VStack(alignment: .leading, spacing: 1) {
+                    Text([from, to].compactMap { $0 }.joined(separator: "–")).font(.pt(17, .semibold)).monospacedDigit().foregroundStyle(Palette.ink)
+                    Text([who?.display, moment(date, from, to)].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                if let w = who { Avatar(name: w.display, size: 34, email: w.email, url: w.avatarUrl) }
+                else if let l = length(from, to) { Text(l).font(.pt(15, .semibold)).monospacedDigit().foregroundStyle(Palette.soft) }
             }
-            .frame(width: 44, height: 46).background(Palette.live.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            VStack(alignment: .leading, spacing: 2) {
-                Text([from, to].compactMap { $0 }.joined(separator: " – ")).font(Typo.strong).monospacedDigit().foregroundStyle(Palette.ink)
-                if let w = who { Text(w.display).font(Typo.small).foregroundStyle(Palette.soft) }
-            }
-            Spacer(minLength: 0)
-            if let w = who { Avatar(name: w.display, size: 32, email: w.email, url: w.avatarUrl) }
+            .padding(.horizontal, 12).padding(.vertical, 8).contentShape(Rectangle())
         }
-        .padding(.horizontal, 14).padding(.vertical, 9)
+        .buttonStyle(PressStyle()).disabled(entry == nil)
+    }
+
+    private func minutes(_ t: String?) -> Int? {
+        guard let p = t?.split(separator: ":").compactMap({ Int($0) }), p.count == 2 else { return nil }
+        return p[0] * 60 + p[1]
+    }
+    private func length(_ from: String?, _ to: String?) -> String? {
+        guard let a = minutes(from), let b = minutes(to) else { return nil }
+        let n = b > a ? b - a : b + 1440 - a
+        return n % 60 == 0 ? "\(n / 60) " + T("Std.") : String(format: "%d:%02d", n / 60, n % 60) + " " + T("Std.")
+    }
+    private func moment(_ date: String, _ from: String?, _ to: String?) -> String {
+        guard let d = Fmt.date(fromDayKey: date) else { return "" }
+        let cal = Calendar.current
+        let n = cal.dateComponents([.day], from: cal.startOfDay(for: Date()), to: cal.startOfDay(for: d)).day ?? 0
+        if n == 1 { return T("Morgen") }
+        if n > 1 { return T("In %d Tagen", n) }
+        if n < 0 { return "" }
+        let now = cal.component(.hour, from: Date()) * 60 + cal.component(.minute, from: Date())
+        if !isAdmin, let s = state.activeShift, (s.label ?? "").lowercased() == row.name.lowercased() { return T("Deine Schicht läuft") }
+        // Heute hier schon gearbeitet und nichts läuft mehr: erledigt.
+        if !isAdmin, state.shifts.contains(where: { $0.isDone && ($0.label ?? "").lowercased() == row.name.lowercased() && ($0.startDate.map { cal.isDateInToday($0) } ?? false) }) { return T("Heute schon erledigt") }
+        guard let a = minutes(from) else { return T("Heute") }
+        if now < a { let left = a - now; return left >= 60 ? T("Beginnt in %@", String(format: "%d:%02d", left / 60, left % 60) + " " + T("Std.")) : T("Beginnt in %@", "\(left) " + T("Min.")) }
+        if let b = minutes(to), now > (b > a ? b : b + 1440) { return T("War bis %@ geplant", to ?? "") }
+        return to.map { T("Geplant bis %@", $0) } ?? T("Heute")
     }
 
     private func taskSection(_ tasks: [ObjectDetailResponse.TaskItem]) -> some View {
@@ -814,101 +747,113 @@ struct ObjectDetailView: View {
         return out.filter { r in !(r.2 ?? "").isEmpty }
     }
 
-    /// Verdienst an diesem Objekt (Stefan, 26.12.2026, 08:48): Betrag links, Zeit und Einsätze in einer Zeile darunter.
-    /// Der Monat steht nur da, wenn er etwas anderes sagt als die Gesamtzahl. Ohne Stundenlohn zählt die Arbeitszeit.
-    private func earnedCard(_ m: MineObject) -> some View {
-        let minutes = Int(((m.hours ?? 0) * 60).rounded())
-        let count = m.shifts ?? 0
-        let worked = count > 0 || minutes > 0
-        let time = minutes < 1 ? T("unter 1 Min.") : span(minutes)
-        let month = Int(((m.hoursMonth ?? 0) * 60).rounded())
-        let otherMonth = m.earnedMonth.map { abs($0 - (m.earned ?? 0)) >= 0.01 } ?? (month != minutes)
-        var parts: [String] = []
-        if let em = m.earnedMonth { parts.append(Money.eur(em)) }
-        if month > 0 || parts.isEmpty { parts.append(span(month)) }
-        let monthText = parts.joined(separator: " · ")
-        return VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(m.earned == nil ? T("Hier gearbeitet") : T("Hier verdient")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
-                Spacer(minLength: 8)
-                if let r = m.hourlyRate, m.earned != nil {
-                    Text(T("%@ pro Std.", Money.eur(r))).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1)
-                }
-            }
-            if worked {
-                Text(m.earned.map { Money.eur($0) } ?? time)
-                    .font(.pt(36, .bold)).tracking(-1).monospacedDigit().foregroundStyle(Palette.ink)
-                    .contentTransition(.numericText()).lineLimit(1).minimumScaleFactor(0.6)
-                HStack(spacing: 8) {
-                    if m.earned != nil { fact("clock", time) }
-                    fact("calendar", count == 1 ? T("1 Einsatz") : T("%d Einsätze", count))
-                    Spacer(minLength: 0)
-                }
-                if otherMonth {
-                    HStack {
-                        Text(T("Diesen Monat")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
-                        Spacer(minLength: 8)
-                        Text(monthText)
-                            .font(.pt(15, .semibold)).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1)
-                    }
-                }
-            } else {
-                Text(T("Nach deiner ersten Schicht hier steht dein Verdienst.")).font(.pt(16, .medium)).foregroundStyle(Palette.ink)
-            }
-        }
-        .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .animation(.schifta, value: m.earned)
-    }
-
-    private func fact(_ symbol: String, _ text: String) -> some View {
-        HStack(spacing: 7) {
-            Image(systemName: symbol).font(.mark(13, .semibold)).foregroundStyle(Palette.soft)
-            Text(text).font(.pt(15, .semibold)).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1)
-        }
-        .padding(.horizontal, 12).frame(height: 34).background(Palette.fill, in: Capsule())
-    }
-
     // Mitarbeiter: Verdienst, Zeiten, Arbeitgeber
+    /// Zeit in Worten; angebrochene Minuten heißen nicht „0 min".
+    private func worked(_ h: Double?) -> String {
+        let m = (h ?? 0) * 60
+        if m > 0, m < 1 { return T("unter 1 Min.") }
+        let n = Int(m.rounded())
+        return n >= 60 ? String(format: "%d:%02d", n / 60, n % 60) + " " + T("Std.") : "\(n) " + T("Min.")
+    }
+
     @ViewBuilder private var mineCards: some View {
         if let m = mine {
-            VStack(alignment: .leading, spacing: 12) {
-                earnedCard(m)
-
-                if let e = m.employer {
-                    Card(padding: 16) {
-                        HStack(spacing: 12) {
-                            // Ein Tipp öffnet die Profilkarte der Leitung (Stefan, 19.12.2026): jede Person hat ihre Karte.
-                            NavigationLink {
-                                if let mail = e.email {
-                                    PersonProfileView(member: Member(name: e.name ?? e.company, email: mail, role: "lead", memberRole: "admin", avatarUrl: e.avatarUrl, accessState: nil))
+            VStack(alignment: .leading, spacing: 10) {
+                // Verdienst an diesem Objekt (neu 26.12.2026, 09:01): Betrag groß, drei Werte frei nebeneinander, darunter der
+                // Monat, sobald er sich vom Ganzen unterscheidet. Ein Tipp öffnet den ganzen Verdienst.
+                NavigationLink { EarningsView() } label: {
+                    VStack(alignment: .leading, spacing: 18) {
+                        HStack(alignment: .top) {
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text(m.earned == nil ? T("Hier gearbeitet") : T("Hier verdient")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+                                Text(m.earned.map { Money.eur($0) } ?? worked(m.hours)).font(.pt(38, .heavy)).tracking(-1.2).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
+                                    .contentTransition(.numericText())
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.faint).padding(.top, 5)
+                        }
+                        HStack(alignment: .top, spacing: 8) {
+                            if m.earned != nil { mineFact(worked(m.hours), T("Gearbeitet")) }
+                            mineFact("\(m.shifts ?? 0)", (m.shifts ?? 0) == 1 ? T("Einsatz") : T("Einsätze"))
+                            if let r = m.hourlyRate, r > 0 { mineFact(Money.eur(r), T("pro Stunde")) }
+                        }
+                        if let em = m.earnedMonth, let all = m.earned, all - em > 0.005 {
+                            VStack(alignment: .leading, spacing: 8) {
+                                HStack {
+                                    Text(T("Davon diesen Monat")).foregroundStyle(Palette.soft)
+                                    Spacer(minLength: 8)
+                                    Text(Money.eur(em)).fontWeight(.semibold).monospacedDigit().foregroundStyle(Palette.ink)
                                 }
-                            } label: {
-                                HStack(spacing: 12) {
-                                    Avatar(name: e.name ?? e.company ?? "?", size: 46, email: e.email, url: e.avatarUrl)
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(T("Arbeitgeber")).font(.pt(14, .heavy)).foregroundStyle(Palette.faint)
-                                        Text(e.company ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                                        if let n = e.name { Text(n).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
+                                .font(.pt(15, .medium)).lineLimit(1)
+                                GeometryReader { g in
+                                    ZStack(alignment: .leading) {
+                                        Capsule().fill(Palette.fill)
+                                        Capsule().fill(Palette.action).frame(width: max(em > 0 ? 8 : 0, g.size.width * CGFloat(em / max(all, 0.01))))
                                     }
-                                    Spacer(minLength: 0)
                                 }
-                                .contentShape(Rectangle())
-                            }
-                            .buttonStyle(PressStyle()).disabled(e.email == nil)
-                            if let p = e.phone, let u = URL(string: "tel:" + p.filter { !$0.isWhitespace }) {
-                                Button { openURL(u) } label: { Image(systemName: "phone.fill").font(.mark(15, .bold)).foregroundStyle(Palette.ink).frame(width: 40, height: 40).background(Palette.fill, in: Circle()) }
-                            }
-                            if let mail = e.email, let u = URL(string: "mailto:" + mail) {
-                                Button { openURL(u) } label: { Image(systemName: "envelope.fill").font(.mark(15, .bold)).foregroundStyle(Palette.ink).frame(width: 40, height: 40).background(Palette.fill, in: Circle()) }
+                                .frame(height: 8)
                             }
                         }
                     }
+                    .padding(18).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                 }
+                .buttonStyle(PressStyle())
+
+                if let e = m.employer { employerCard(e) }
             }
         } else if !loaded {
             SkeletonCards(count: 1, height: 160)
         }
+    }
+
+    private func mineFact(_ v: String, _ l: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(v).font(.pt(17, .semibold)).monospacedDigit().foregroundStyle(Palette.ink)
+            Text(l).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+        }
+        .lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Der Mensch zuerst, wie auf „Heute": Bild, Name, Firma ganz ausgeschrieben, darunter schreiben, anrufen, mailen.
+    private func employerCard(_ e: MineObject.Employer) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            // Ein Tipp öffnet die Profilkarte der Leitung (Stefan, 19.12.2026): jede Person hat ihre Karte.
+            NavigationLink {
+                if let mail = e.email {
+                    PersonProfileView(member: Member(name: e.name ?? e.company, email: mail, role: "lead", memberRole: "admin", avatarUrl: e.avatarUrl, accessState: nil))
+                }
+            } label: {
+                HStack(spacing: 14) {
+                    Avatar(name: e.name ?? e.company ?? "?", size: 56, email: e.email, url: e.avatarUrl)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(e.name ?? e.company ?? "").font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                        Text(T("Dein Arbeitgeber")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+                        if e.name != nil, let c = e.company { Text(c).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1) }
+                    }
+                    Spacer(minLength: 0)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PressStyle()).disabled(e.email == nil)
+            HStack(spacing: 8) {
+                contact("bubble.left.fill", T("Nachricht")) { dismiss(); state.openChat() }
+                if let p = e.phone, let u = URL(string: "tel:" + p.filter { !$0.isWhitespace }) { contact("phone.fill", T("Anrufen")) { openURL(u) } }
+                if let mail = e.email, let u = URL(string: "mailto:" + mail) { contact("envelope.fill", T("E-Mail")) { openURL(u) } }
+            }
+        }
+        .padding(16).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+    }
+    private func contact(_ symbol: String, _ title: String, _ go: @escaping () -> Void) -> some View {
+        Button { Haptics.tap(); go() } label: {
+            HStack(spacing: 6) {
+                Image(systemName: symbol).font(.mark(13, .semibold))
+                Text(title).font(.pt(15, .semibold)).lineLimit(1)
+            }
+            .foregroundStyle(Palette.ink).frame(maxWidth: .infinity).frame(height: 42).background(Palette.smallKey, in: Capsule()).contentShape(Capsule())
+        }
+        .buttonStyle(PressStyle())
     }
 
     private var mapCard: some View {
@@ -921,8 +866,8 @@ struct ObjectDetailView: View {
                 .frame(height: mapBig ? 340 : 132)
                 .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
                 .overlay(alignment: .bottomTrailing) {
-                    Text(T("Google Maps")).font(.pt(13, .heavy)).foregroundStyle(.white)
-                        .padding(.horizontal, 12).padding(.vertical, 7).background(Palette.ink.opacity(0.85), in: Capsule()).padding(10)
+                    Text(T("Google Maps")).font(.pt(13, .heavy)).foregroundStyle(Palette.ink)
+                        .padding(.horizontal, 12).padding(.vertical, 7).background(Palette.surface.opacity(0.94), in: Capsule()).padding(10)
                         .allowsHitTesting(false)
                 }
                 .contentShape(RoundedRectangle(cornerRadius: 30, style: .continuous))

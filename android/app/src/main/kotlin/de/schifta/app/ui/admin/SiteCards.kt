@@ -91,7 +91,7 @@ fun SiteCard(site: JobSite, live: List<OverviewMember>, onOpen: () -> Unit, onPh
     val c = Schifta.colors
     val photo = LocalSites.current.photo(site.name)
     val change = stringResource(R.string.site_photo)
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(c.card).clickable(onClick = onOpen)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(c.card).clickable(onClick = onOpen)) {
         Box(Modifier.fillMaxWidth().aspectRatio(1.9f).background(c.fill)) {
             Picture(photo, Modifier.fillMaxSize()) { Zeichen(R.drawable.i3d_objekte, size = 120.dp) }
             if (live.isNotEmpty()) {
@@ -99,9 +99,9 @@ fun SiteCard(site: JobSite, live: List<OverviewMember>, onOpen: () -> Unit, onPh
                     Modifier.padding(14.dp).clip(CircleShape).background(Color.White).padding(horizontal = 13.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    StatusDot(Color(0xFF0E9F6E), size = 9.dp)
+                    StatusDot(Color(0xFF5D7A98), size = 9.dp)
                     Spacer(Modifier.width(7.dp))
-                    Text(stringResource(R.string.live_count, live.size), style = MaterialTheme.typography.labelMedium, color = Color(0xFF0D1742))
+                    Text(stringResource(R.string.live_count, live.size), style = MaterialTheme.typography.labelMedium, color = Color(0xFF0A132A))
                 }
             }
             Box(
@@ -120,7 +120,7 @@ fun SiteCard(site: JobSite, live: List<OverviewMember>, onOpen: () -> Unit, onPh
             SiteMark(site.name, size = 46.dp)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(site.name, style = MaterialTheme.typography.titleLarge, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(site.name, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 site.address?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 2, overflow = TextOverflow.Ellipsis) }
             }
         }
@@ -182,13 +182,13 @@ fun SitePhotoSheet(vm: MainViewModel, name: String, onDismiss: () -> Unit) {
                         camera.launch(uri)
                     }.onFailure { vm.say(UiText.Res(R.string.error_generic)) }
                 },
-                Modifier.weight(1f).heightIn(min = 60.dp),
+                Modifier.weight(1f).heightIn(min = 48.dp),
                 enabled = !busy,
             )
             QuietButton(
                 stringResource(R.string.photo_pick),
                 { runCatching { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }.onFailure { vm.say(UiText.Res(R.string.error_generic)) } },
-                Modifier.weight(1f).heightIn(min = 60.dp),
+                Modifier.weight(1f).heightIn(min = 48.dp),
                 enabled = !busy,
             )
         }

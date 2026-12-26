@@ -1116,3 +1116,23 @@ extension View {
             .presentationCornerRadius(Metrics.sheetRadius)
     }
 }
+
+// MARK: - Wischen blättert
+
+/// Waagerecht wischen blättert um einen Schritt (Stefan, 26.12.2026, 08:52: Monat wechseln). Senkrecht scrollt die Seite
+/// weiter, und das Wischen vom linken Rand bleibt für „Zurück" frei.
+struct SwipeStep: ViewModifier {
+    let step: (Int) -> Void
+    func body(content: Content) -> some View {
+        content.simultaneousGesture(DragGesture(minimumDistance: 24, coordinateSpace: .global).onEnded { v in
+            let dx = v.translation.width, dy = v.translation.height
+            guard v.startLocation.x > 28, abs(dx) > 50, abs(dx) > abs(dy) * 1.6 else { return }
+            Haptics.select()
+            step(dx < 0 ? 1 : -1)
+        })
+    }
+}
+
+extension View {
+    func swipeStep(_ step: @escaping (Int) -> Void) -> some View { modifier(SwipeStep(step: step)) }
+}

@@ -212,7 +212,8 @@ class RundgangTest {
         if (find(s(id), 2_500) == null) { device.pressBack(); Thread.sleep(700) }
         need(s(id))
         fresh()
-        device.findObjects(By.text(s(id))).maxByOrNull { runCatching { it.visibleCenter.y }.getOrDefault(0) }?.click()
+        // Die Leiste zeigt nur Zeichen, der Name steht in der Beschreibung (26.12.2026).
+        (device.findObjects(By.desc(s(id))).ifEmpty { device.findObjects(By.text(s(id))) }).maxByOrNull { runCatching { it.visibleCenter.y }.getOrDefault(0) }?.click()
         Thread.sleep(1_200)
     }
 

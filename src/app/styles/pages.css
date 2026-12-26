@@ -1003,6 +1003,39 @@ html.embed.os-android :where(*):not(code):not(pre){font-family:"InterApp",Roboto
 .td-done[data-new] i { animation: wsh-pop .6s cubic-bezier(.34,1.5,.5,1) both; }
 @media (prefers-reduced-motion: reduce) { .td-done[data-new] i { animation: none; } }
 
+/* ── Aufgabe abgeben und abnehmen (TaskHandover) ── */
+.th { margin-top: 14px; padding: 20px; border-radius: 26px; background: var(--color-surface, var(--color-paper)); }
+html.dark .th { background: #070b1b; }
+html.dark .th .th-q, html.dark .th textarea, html.dark .th .th-a button:not([aria-pressed="true"]) { background: #18223a; }
+html .th[data-bare] { padding: 0; background: none; }
+.th-t { display: block; font-size: 20px; line-height: 1.25; font-weight: var(--w-700, 700); color: var(--color-ink); }
+.th-s { display: block; font-size: 15px; line-height: 1.45; color: var(--color-soft); }
+.th-p { display: block; margin-top: 6px; font-size: 15px; font-weight: var(--w-600); color: #5d7a98; }
+.th-q { margin-top: 12px; padding: 12px 14px; border-radius: 16px; background: var(--color-fill); font-size: 15px; line-height: 1.45; color: var(--color-ink); overflow-wrap: anywhere; }
+.th-l { position: relative; display: grid; gap: 12px; margin: 16px 0 4px; padding: 0; list-style: none; }
+.th-l li { position: relative; padding-left: 26px; font-size: 15px; line-height: 1.4; color: var(--color-soft); }
+.th-l li::before { content: ""; position: absolute; left: 3px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: color-mix(in srgb, var(--color-soft) 30%, transparent); }
+.th-l li[data-on] { color: var(--color-ink); }
+.th-l li[data-on]::before { background: #5d7a98; }
+.th-l li[data-now]::before { background: #5d7a98; animation: th-now 1.8s ease-in-out infinite; }
+@keyframes th-now { 50% { opacity: .3; } }
+.th-f { margin-top: 18px; }
+.th-f > b { display: block; margin-bottom: 4px; font-size: 17px; font-weight: var(--w-600); color: var(--color-ink); }
+.th-f textarea { display: block; width: 100%; margin-top: 12px; padding: 12px 14px; border: 0; border-radius: 16px; background: var(--color-fill); font-size: 16px; line-height: 1.45; color: var(--color-ink); resize: vertical; outline: none; }
+.th-a { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.th-a button { min-height: 40px; padding: 0 14px; border-radius: 99px; background: var(--color-fill); font-size: 15px; color: var(--color-ink); }
+.th-a button[aria-pressed="true"] { background: #5d7a98; color: #fff; }
+.th-k { display: block; width: 100%; min-height: 44px; margin-top: 8px; border-radius: 99px; font-size: 15px; font-weight: var(--w-600); color: var(--color-soft); }
+.th-k:hover { background: var(--color-fill); }
+.th-stars { display: flex; gap: 4px; margin-top: 10px; }
+.th-stars button { display: grid; place-items: center; width: 46px; height: 46px; margin-left: -6px; border-radius: 14px; }
+.th-stars button + button { margin-left: 0; }
+.th-stars path { fill: color-mix(in srgb, var(--color-soft) 22%, transparent); transition: fill .15s; }
+.th-stars svg[data-on] path { fill: #e0ac4a; }
+.th .td-finish { height: 48px; font-size: 16px; color: #fff; background: #5d7a98; }
+.th[data-bare] .td-finish { margin-top: 0; }
+@media (prefers-reduced-motion: reduce) { .th-l li::before { animation: none !important; } }
+
 /* ── Anhänge im Chat ── */
 .cf-plus { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; color: var(--color-ink); background: color-mix(in srgb, var(--color-ink) 8%, transparent); transition: transform .2s cubic-bezier(.32,.72,0,1); }
 .cf-plus:active { transform: scale(.9); }

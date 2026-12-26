@@ -216,10 +216,7 @@ struct TodayContainer: View {
                     }
                     .foregroundStyle(Color.white.opacity(0.85))
                     Spacer(minLength: 0)
-                    // Nur der Haken auf Weiß, in den Farben der Karte (Stefan, 26.12.2026, 08:50). Als weiches Quadrat, nie im Kreis.
-                    DrawnCheck().frame(width: 13, height: 10)
-                    .frame(width: 30, height: 30)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    DoneCoin()
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(T("Alles erledigt") + ", " + T("an die Leitung gemeldet"))
                 }
@@ -273,10 +270,8 @@ struct TodayContainer: View {
             let counts = countTiles
             let place = placeShown && state.sites.count > 1
             if !counts.isEmpty || place {
-                HStack(spacing: 10) {
-                    // Jeder Zähler ein runder Knopf mit Zeichen und Zahl, ohne Text (Stefan, 26.12.2026, 08:51).
-                    ForEach(counts) { c in countButton(c) }
-                    Spacer(minLength: 0)
+                HStack(spacing: 8) {
+                    if let first = counts.first { countButton(first) } else { Spacer(minLength: 0) }
                     if place, let onPlace {
                         Button { Haptics.tap(); onPlace() } label: {
                             HStack(spacing: 6) {
@@ -291,23 +286,23 @@ struct TodayContainer: View {
                         .buttonStyle(PressStyle())
                     }
                 }
+                ForEach(counts.dropFirst()) { c in countButton(c) }
             }
         }
     }
 
+    /// Ausgeschrieben und mittig, die Zahl in der Farbe der App (Stefan, 26.12.2026, 08:53).
     private func countButton(_ c: CountTile) -> some View {
         Button { Haptics.tap(); c.run() } label: {
-            Image(c.icon).resizable().scaledToFit().frame(width: 28, height: 28)
-                .frame(width: 48, height: 48).background(Palette.fill, in: Circle())
-                .overlay(alignment: .topTrailing) {
-                    Text(c.title).font(.pt(14, .heavy)).monospacedDigit().foregroundStyle(Palette.startGlyph).contentTransition(.numericText())
-                        .padding(.horizontal, 6).frame(minWidth: 23, minHeight: 23).background(Palette.action, in: Capsule())
-                        .overlay(Capsule().strokeBorder(Palette.surface, lineWidth: 2).padding(-2))
-                        .offset(x: 5, y: -3)
-                }
-                .padding(.trailing, 4).contentShape(Circle())
+            HStack(spacing: 5) {
+                Text(c.title).font(.pt(17, .heavy)).monospacedDigit().foregroundStyle(Palette.send).contentTransition(.numericText())
+                Text(c.sub).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+            }
+            .lineLimit(1).padding(.horizontal, 14)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .background(Palette.fill, in: Capsule())
+            .contentShape(Capsule())
         }
-        .accessibilityElement(children: .ignore).accessibilityAddTraits(.isButton).accessibilityLabel(c.title + " " + c.sub)
         .buttonStyle(PressStyle())
     }
 
@@ -341,27 +336,36 @@ struct TodayContainer: View {
     /// Kleine Zahl-Kachel unter dem Ausblick.
     private struct CountTile: Identifiable {
         let id: String
-        let icon: String
         let title: String
         let sub: String
         let run: () -> Void
     }
 
-    private var tasksShown: Bool { allDone && state.tasks.contains { !$0.isComplete } }
+    private var tasksShown: Bool { allDone && countTiles.contains { $0.id == "aufgaben" } }
 
     private var countTiles: [CountTile] {
         var out: [CountTile] = []
-        let open = state.tasks.filter { !$0.isComplete }.count
-        if open > 0 {
-            out.append(CountTile(id: "aufgaben", icon: "i3d-aufgaben", title: "\(open)", sub: open == 1 ? T("offene Aufgabe") : T("offene Aufgaben"), run: { state.homeRoute = .tasks }))
+        // Die Zeile bleibt stehen, wenn alles abgegeben ist (Stefan, 26.12.2026, 08:57: „wo ist der Button hin"):
+        // erst offene Aufgaben, dann was auf die Abnahme wartet, zuletzt „abgenommen".
+        let open = state.tasks.filter(\.needsWork).count
+        let waiting = state.tasks.filter { $0.stage == .waiting }.count
+        let today = state.tasks.filter { $0.date == Fmt.dayKey(Date()) && $0.stage == .accepted }.count
+        if isLead, waiting > 0 {
+            out.append(CountTile(id: "aufgaben", title: "\(waiting)", sub: waiting == 1 ? T("Aufgabe zum Abnehmen") : T("Aufgaben zum Abnehmen"), run: { state.homeRoute = .tasks }))
+        } else if open == 0, waiting > 0 {
+            out.append(CountTile(id: "aufgaben", title: "\(waiting)", sub: waiting == 1 ? T("wartet auf Abnahme") : T("warten auf Abnahme"), run: { state.homeRoute = .tasks }))
+        } else if open == 0, today > 0 {
+            out.append(CountTile(id: "aufgaben", title: "\(today)", sub: today == 1 ? T("Aufgabe abgenommen") : T("Aufgaben abgenommen"), run: { state.homeRoute = .tasks }))
+        } else if open > 0 {
+            out.append(CountTile(id: "aufgaben", title: "\(open)", sub: open == 1 ? T("offene Aufgabe") : T("offene Aufgaben"), run: { state.homeRoute = .tasks }))
         }
         if state.chatUnread > 0 {
-            out.append(CountTile(id: "chat", icon: "i3d-chat", title: "\(state.chatUnread)", sub: state.chatUnread == 1 ? T("neue Nachricht") : T("neue Nachrichten"),
+            out.append(CountTile(id: "chat", title: "\(state.chatUnread)", sub: state.chatUnread == 1 ? T("neue Nachricht") : T("neue Nachrichten"),
                                  run: { state.selectedTab = state.lens == .admin ? 1 : 3 }))
         }
         if state.inboxUnread > 0 {
             let latest = (state.inboxLatest?.title ?? "").trimmingCharacters(in: .whitespaces)
-            out.append(CountTile(id: "neues", icon: "i3d-glocke", title: "\(state.inboxUnread)", sub: latest.isEmpty ? T("Neues von der Leitung") : latest, run: { state.homeRoute = .inbox }))
+            out.append(CountTile(id: "neues", title: "\(state.inboxUnread)", sub: latest.isEmpty ? T("Neues von der Leitung") : latest, run: { state.homeRoute = .inbox }))
         }
         return out
     }
@@ -760,6 +764,25 @@ struct DayDoneSheet: View {
 }
 
 /// Der Haken zeichnet sich einmal, ohne Kreis und ohne Wellen.
+/// Der erledigte Tag als kleine weiße Münze mit Haken (Stefan, 26.12.2026, 08:54: „rund, kleiner, animieren, 3D").
+/// Sie dreht sich beim Erscheinen einmal um sich selbst, dann zeichnet sich der Haken. Danach ist Ruhe.
+private struct DoneCoin: View {
+    @Environment(\.accessibilityReduceMotion) private var still
+    @State private var turned = false
+    var body: some View {
+        ZStack {
+            // Der Rand der Münze: ein Hauch tiefer und dunkler, dadurch hat sie Dicke.
+            Circle().fill(LinearGradient(colors: [Color(hex: 0xB9CCDF), Color(hex: 0x8FA9C4)], startPoint: .top, endPoint: .bottom)).offset(y: 1.5)
+            Circle().fill(LinearGradient(colors: [.white, Color(hex: 0xE6EEF6)], startPoint: .topLeading, endPoint: .bottomTrailing))
+            DrawnCheck().frame(width: 10, height: 7.5)
+        }
+        .frame(width: 24, height: 24)
+        .rotation3DEffect(.degrees(turned || still ? 0 : -360), axis: (x: 0.12, y: 1, z: 0), perspective: 0.55)
+        .scaleEffect(turned || still ? 1 : 0.6)
+        .onAppear { withAnimation(.spring(response: 0.95, dampingFraction: 0.72).delay(0.2)) { turned = true } }
+    }
+}
+
 private struct DrawnCheck: View {
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var drawn = false
@@ -774,7 +797,7 @@ private struct DrawnCheck: View {
     }
     var body: some View {
         let to: CGFloat = drawn || still ? 1 : 0
-        let pen = StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round)
+        let pen = StrokeStyle(lineWidth: 2.6, lineCap: .round, lineJoin: .round)
         Line().trim(from: 0, to: to)
             .stroke(LinearGradient(colors: [Color(hex: 0x2C4A6E), Color(hex: 0x5D7A98)], startPoint: .bottomLeading, endPoint: .topTrailing), style: pen)
             .onAppear { withAnimation(.easeOut(duration: 0.55).delay(0.65)) { drawn = true } }

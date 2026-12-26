@@ -80,6 +80,8 @@ export async function notifyUser(opts: {
   title: string;
   body: string;
   ref?: AppNotification["ref"];
+  plan?: AppNotification["plan"];
+  files?: AppNotification["files"];
   /** true = zusätzlich per Mail versuchen (nur mit Schlüssel wirksam). */
   mail?: boolean;
 }): Promise<AppNotification> {
@@ -91,6 +93,8 @@ export async function notifyUser(opts: {
     title: opts.title.slice(0, 120),
     body: opts.body.slice(0, 400),
     ...(opts.ref ? { ref: opts.ref } : {}),
+    ...(opts.plan ? { plan: opts.plan } : {}),
+    ...(opts.files?.length ? { files: opts.files.slice(0, 4) } : {}),
     createdAt: new Date().toISOString(),
   };
   await putJson(notificationPath(note.userEmail, note.id), note);

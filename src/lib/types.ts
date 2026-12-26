@@ -537,9 +537,37 @@ export type Task = {
   /** Ausdrücklich abgeschlossen und an die Leitung weitergegeben. */
   finishedAt?: string;
   finishedBy?: string;
+  /** Die Leitung hat die abgegebene Aufgabe geöffnet: „Gesehen von …". */
+  seenAt?: string;
+  seenBy?: string;
+  /** Entscheidung der Leitung zur letzten Abgabe (26.12.2026). */
+  review?: TaskReview;
   /** Gemeldete Probleme (neueste zuletzt, höchstens 20). */
   issues?: TaskIssue[];
 };
+
+/** Abnahme durch die Leitung: abgenommen (mit Sternen, die Punkte bringen) oder zurückgegeben (mit Grund). */
+export type TaskReview = {
+  state: "abgenommen" | "zurueck";
+  at: string;
+  by: string;
+  byEmail: string;
+  /** 1 bis 5, nur bei „abgenommen". */
+  stars?: number;
+  /** Rückmeldung an die Person; beim Zurückgeben Pflicht. */
+  text?: string;
+  /** Punkte, die es dafür gab. */
+  points?: number;
+};
+
+/** Wo eine Aufgabe steht: offen, fertig zum Abgeben, wartet auf Abnahme, abgenommen oder zurückgegeben. */
+export type TaskStage = "offen" | "bereit" | "wartet" | "abgenommen" | "zurueck";
+export function taskStage(task: Task): TaskStage {
+  if (task.review?.state === "abgenommen") return "abgenommen";
+  if (task.finishedAt) return "wartet";
+  if (task.review?.state === "zurueck" && !taskProgress(task).complete) return "zurueck";
+  return taskProgress(task).complete ? "bereit" : "offen";
+}
 
 /** Fortschritt einer Aufgabe: erledigte von allen Bereichen. */
 export function taskProgress(task: Task): { done: number; total: number; complete: boolean } {
@@ -1455,7 +1483,8 @@ export type NotificationKind =
   | "swap.decision" // Tausch freigegeben/abgelehnt (an beide Seiten)
   | "report" // neuer Bericht (Rundgang fertig / Session-Bericht gesendet)
   | "invite" // Einladung erhalten / neues Mitglied beigetreten
-  | "task.done" // Aufgabe abgeschlossen (an die Leitung)
+  | "task.done" // Aufgabe abgegeben, wartet auf Abnahme (an die Leitung)
+  | "task.review" // Aufgabe abgenommen oder zurückgegeben (an die Person)
   | "agreement" // Vertrag zum Unterschreiben, Änderung, fertig unterschrieben
   | "wage.change" // Vertragsänderung: Vorschlag, Zustimmung, Ablehnung
   | "wage.paid" // Lohn ist ausgezahlt (an den Mitarbeiter)
@@ -1494,6 +1523,8 @@ export type NotificationKind =
   | "incident.new" // Unfall/Verletzung gemeldet (an die Leitung, 17.12.2026)
   | "incident.status"; // Leitung hat die Unfallmeldung bearbeitet (an die Person)
 
+export type NotificationPlan = { date: string; startTime: string; endTime?: string; place?: string; title?: string; change: "neu" | "geaendert" | "gestrichen"; count?: number };
+
 export type AppNotification = {
   id: string;
   /** Empfänger (E-Mail, kleingeschrieben). */
@@ -1517,7 +1548,15 @@ export type AppNotification = {
     /** Raum mit Priorität erledigt. */
     | { type: "rooms"; id: string; email: string }
     /** Vertrag zum Lesen und Unterschreiben. */
-    | { type: "agreement"; id: string; email: string };
+    | { type: "agreement"; id: string; email: string }
+    /** Aufgabe: abgegeben, abgenommen oder zurückgegeben. */
+    | { type: "task"; id: string; email: string }
+    /** Gespräch, aus dem die Nachricht kommt. */
+    | { type: "chat"; id: string; email: string };
+  /** Der Einsatz, um den es geht: „Heute" zeigt daraus Tag, Zeit und Objekt groß an. */
+  plan?: NotificationPlan;
+  /** Anhänge der Chat-Nachricht für die kleine Vorschau. */
+  files?: ChatFile[];
   /** Archiviert (Stefan, 13.12.2026): aus dem Eingang genommen, bleibt
    *  gespeichert und jederzeit unter „Archiv" abrufbar. */
   archivedAt?: string;

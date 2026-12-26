@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Erzeugt von tools/strings.py — nicht von Hand ändern. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="welcome_claim">Смены, которые просто идут.</string>
     <string name="site_photo">Фото объекта</string>
     <string name="photo_take">Сделать фото</string>
@@ -63,7 +63,7 @@
     <string name="ready">Готово</string>
     <string name="up_next">Дальше</string>
     <string name="route">Маршрут</string>
-    <string name="start_elsewhere">Начать в другом месте</string>
+    <string name="start_elsewhere">Сменить место</string>
     <string name="start_named">Начать: %1$s</string>
     <string name="quick_access">Быстрый доступ</string>
     <string name="choose_site">Выбери объект</string>
@@ -356,4 +356,36 @@
         <item quantity="many">%d смен</item>
         <item quantity="other">%d смены</item>
     </plurals>
+    <string name="hours_worked">ч работы</string>
+    <string name="minutes_worked">мин работы</string>
+    <!-- Die Zahl steht in der App farbig direkt davor. -->
+    <plurals name="open_tasks" tools:ignore="ImpliedQuantity">
+        <item quantity="one">открытая задача</item>
+        <item quantity="few">открытые задачи</item>
+        <item quantity="many">открытых задач</item>
+        <item quantity="other">открытой задачи</item>
+    </plurals>
+    <string name="task_accepted">Принято</string>
+    <string name="task_waiting">Ждёт приёмки</string>
+    <string name="task_again">Пожалуйста, ещё раз</string>
+    <string name="task_points">+%1$d баллов</string>
+    <string name="task_sent_at">Сдано в %1$s</string>
+    <string name="task_seen_by">%1$s уже видел(а), %2$s</string>
+    <string name="task_arrived">Получено руководством</string>
+    <string name="task_how">Как получилось?</string>
+    <string name="task_feedback">Отзыв, если хочешь</string>
+    <string name="task_accept">Принять</string>
+    <string name="task_not_good">Пока не годится, вернуть</string>
+    <string name="task_take_back">Отозвать</string>
+    <string name="task_give">Сдать</string>
+    <string name="task_all_give">Отметить всё и сдать</string>
+    <string name="task_give_ask">Сдать задачу?</string>
+    <string name="task_take_ask">Отозвать сдачу?</string>
+    <string name="task_take_text">Тогда руководство пока не сможет её принять.</string>
+    <string name="task_give_lead">Все зоны будут готовы, а задача принята.</string>
+    <string name="task_give_text">Все зоны будут готовы. Руководство сразу узнает и примет задачу.</string>
+    <string name="task_missing">Чего не хватает?</string>
+    <string name="task_missing_hint">напр., ещё раз помыть пол в приёмной</string>
+    <string name="task_back">Вернуть</string>
+    <string name="task_stars">%1$d из 5 звёзд</string>
 </resources>

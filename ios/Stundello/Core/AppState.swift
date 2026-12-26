@@ -567,6 +567,23 @@ final class AppState: ObservableObject {
         }
     }
 
+    /// Eine Aufgabe ändern und den neuen Stand gleich zeigen. Liefert den Fehlertext, nil = hat geklappt.
+    private func taskCall(_ taskId: String, _ body: [String: Any]) async -> String? {
+        do {
+            let res: TaskResponse = try await api.request("PATCH", "api/tasks", body: body.merging(["id": taskId]) { a, _ in a })
+            if let t = res.task, let i = tasks.firstIndex(where: { $0.id == taskId }) { withAnimation(.schifta) { tasks[i] = t } }
+            return nil
+        } catch { return handle(error) }
+    }
+    /// Abgabe zurückholen, solange noch niemand entschieden hat.
+    func withdrawTask(_ taskId: String) async { if let e = await taskCall(taskId, ["action": "withdraw"]) { notice = e } }
+    /// Leitung hat die Abgabe geöffnet: die Person sieht „Gesehen".
+    func seenTask(_ taskId: String) async { _ = await taskCall(taskId, ["action": "seen"]) }
+    /// Abnehmen (mit Sternen) oder zurückgeben (mit Grund und den Bereichen, die noch einmal dran sind).
+    func reviewTask(_ taskId: String, ok: Bool, stars: Int, text: String, areas: [String]) async -> String? {
+        await taskCall(taskId, ["action": "review", "decision": ok ? "ok" : "back", "stars": stars, "text": text, "areaIds": areas])
+    }
+
     /// Bereich abhaken: `PATCH /api/tasks` mit `action: "toggle"`, `areaId`, `done`.
     func toggleArea(taskId: String, areaId: String) async {
         guard let ti = tasks.firstIndex(where: { $0.id == taskId }),

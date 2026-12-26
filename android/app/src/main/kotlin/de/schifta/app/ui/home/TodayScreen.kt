@@ -2,7 +2,6 @@ package de.schifta.app.ui.home
 
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -59,9 +58,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.os.ConfigurationCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -72,6 +71,8 @@ import de.schifta.app.core.ServerClock
 import de.schifta.app.core.Shift
 import de.schifta.app.ui.MainViewModel
 import de.schifta.app.ui.components.Avatar
+import de.schifta.app.ui.components.CardShape
+import de.schifta.app.ui.components.CountBadge
 import de.schifta.app.ui.components.Pill
 import de.schifta.app.ui.components.PrimaryButton
 import de.schifta.app.ui.components.QuietButton
@@ -124,21 +125,14 @@ fun HomeHeader(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Un
                         }
                     },
             ) { Avatar(name, photo = profile.me?.avatarUrl) }
-            Spacer(Modifier.width(12.dp))
-            Text(
-                profile.company?.name.orEmpty().ifBlank { Fmt.dayLong(Fmt.today(), locale) },
-                style = MaterialTheme.typography.titleMedium,
-                color = c.ink,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
+            Spacer(Modifier.weight(1f))
             Box {
-                RoundKey(Icons.Filled.Notifications, stringResource(R.string.tab_inbox), onInbox)
-                if ((inbox?.unread ?: 0) > 0) StatusDot(c.accent, Modifier.align(Alignment.TopEnd).padding(2.dp), size = 11.dp)
+                RoundKey(Icons.Filled.Notifications, stringResource(R.string.tab_inbox), onInbox, plate = false)
+                val news = inbox?.unread ?: 0
+                if (news > 0) CountBadge(news, Modifier.align(Alignment.TopEnd))
             }
         }
-        VSpace(22.dp)
+        VSpace(18.dp)
         // Ein Satz, vorn kräftig, hinten grau: „Guten Abend Petra, volles Haus, guter Tag."
         val today = Fmt.dayKey(Fmt.today())
         val open = tasks.orEmpty().count { it.date <= today && it.completedAt == null && !it.isComplete }
@@ -147,10 +141,10 @@ fun HomeHeader(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Un
         val soft = if (line != null) line.substringAfter(',', "").trim() else if (profile.me?.isClient == true || tasks == null) "" else if (open > 0) stringResource(R.string.open_count, open) else stringResource(R.string.all_done)
         Text(
             buildAnnotatedString {
-                append(strong)
-                if (soft.isNotEmpty()) withStyle(SpanStyle(color = c.soft)) { append(" $soft") }
+                append("👋 $strong")
+                if (soft.isNotEmpty()) withStyle(SpanStyle(color = c.soft)) { append("\n$soft") }
             },
-            style = MaterialTheme.typography.headlineLarge,
+            style = MaterialTheme.typography.headlineLarge.copy(fontSize = 30.sp, lineHeight = 36.sp),
             color = c.ink,
             modifier = Modifier.semantics { heading() },
         )
@@ -158,22 +152,26 @@ fun HomeHeader(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Un
     }
 }
 
-/** Schnellzugriff als Reihe ruhiger Kapseln (kleines Zeichen, Wort daneben), seitlich zu schieben, wie auf dem iPhone. */
+/** Schnellzugriff wie auf dem iPhone (26.12.2026): je zwei weiße Kacheln nebeneinander, alle gleich groß. */
 @Composable
 fun QuickAccess(areas: List<Area>, onArea: (Area) -> Unit) {
     val c = Schifta.colors
     SectionTitle(stringResource(R.string.quick_access))
-    VSpace(14.dp)
-    // Ruhige Kapseln statt großer Zeichen (Stefan, 23.12.2026): kleines Zeichen, Wort daneben, grauer Grund.
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        areas.forEach { area ->
-            Row(
-                Modifier.clip(CircleShape).background(c.fill).clickable(role = Role.Button) { onArea(area) }.heightIn(min = 46.dp).padding(start = 14.dp, end = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Image(painterResource(area.icon), contentDescription = null, modifier = Modifier.size(22.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(area.title), style = MaterialTheme.typography.labelLarge, color = c.ink, maxLines = 1)
+    VSpace(12.dp)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        areas.chunked(2).forEach { pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pair.forEach { area ->
+                    Row(
+                        Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(c.card).clickable(role = Role.Button) { onArea(area) }.heightIn(min = 50.dp).padding(horizontal = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Image(painterResource(area.icon), contentDescription = null, modifier = Modifier.size(24.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(area.title), style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }
@@ -190,26 +188,22 @@ fun TasksPeek(vm: MainViewModel, isLead: Boolean, onTasks: () -> Unit) {
     val open = tasks.orEmpty().filter { it.date <= today && it.completedAt == null && !it.isComplete }.sortedWith(compareBy({ it.date }, { it.dueTime ?: "99" }))
     if (open.isEmpty()) return
     SectionTitle(stringResource(R.string.tab_tasks))
-    VSpace(6.dp)
-    open.take(3).forEach { t ->
-        Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable(role = Role.Button, onClick = onTasks).padding(vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(Modifier.size(26.dp).border(2.5.dp, c.faint, CircleShape))
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
-                Text(t.title, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                val meta = listOfNotNull(t.siteName?.takeIf { it.isNotBlank() }, if (isLead) names[t.forEmail.lowercase()] else null)
-                if (meta.isNotEmpty()) Text(meta.joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = c.soft)
-            }
-            if (t.areas.isNotEmpty()) {
-                Text(
-                    "${t.doneCount}/${t.areas.size}",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = c.soft,
-                    modifier = Modifier.padding(start = 10.dp).clip(CircleShape).background(c.card).padding(horizontal = 12.dp, vertical = 6.dp),
-                )
+    VSpace(12.dp)
+    // Zeilen in einer weißen Karte: Bild des Objekts, Titel einzeilig, wie viel davon erledigt ist.
+    Column(Modifier.fillMaxWidth().clip(CardShape).background(c.card).padding(vertical = 6.dp)) {
+        open.take(3).forEach { t ->
+            Row(
+                Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onTasks).heightIn(min = 54.dp).padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SiteThumb(t.siteName?.takeIf { it.isNotBlank() } ?: t.title, size = 34.dp)
+                Spacer(Modifier.width(11.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(t.title, style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    val meta = listOfNotNull(t.siteName?.takeIf { it.isNotBlank() }, if (isLead) names[t.forEmail.lowercase()] else null)
+                    if (meta.isNotEmpty()) Text(meta.joinToString(", "), style = MaterialTheme.typography.bodySmall, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                if (t.areas.isNotEmpty()) Text("${t.doneCount}/${t.areas.size}", style = MaterialTheme.typography.labelMedium, color = c.soft, modifier = Modifier.padding(start = 10.dp))
             }
         }
     }
@@ -244,13 +238,18 @@ fun TodayScreen(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> U
                 .padding(horizontal = ScreenPadding)
                 .padding(top = 12.dp, bottom = 32.dp),
         ) {
-            HomeHeader(vm, profile, onSettings, onInbox, onAven)
-            VSpace(22.dp)
-            ShiftSection(vm, onSpecial = { onArea(Area.SPECIAL) }, onRooms = { onArea(Area.OBJECTS) })
-            VSpace(34.dp)
-            TasksPeek(vm, isLead = false, onTasks)
-            VSpace(34.dp)
-            QuickAccess(listOf(Area.OBJECTS, Area.EARNINGS, Area.ABSENCES, Area.MATERIALS, Area.INCIDENTS, Area.COMPLAINTS, Area.DOCUMENTS, Area.FORMS, Area.KEYS, Area.PROGRESS), onArea)
+            HomeHeader(vm, profile, onSettings, onInbox)
+            VSpace(18.dp)
+            var dayDone by rememberSaveable { mutableStateOf(false) }
+            ShiftSection(vm, onSpecial = { onArea(Area.SPECIAL) }, onRooms = { onArea(Area.OBJECTS) }, onTasks = onTasks, onDayDone = { dayDone = it })
+            AvenBar(onAven, Modifier.padding(top = 10.dp))
+            VSpace(28.dp)
+            // Ist alles erledigt, steht die Zahl der offenen Aufgaben schon in der Tageskarte.
+            if (!dayDone) {
+                TasksPeek(vm, isLead = false, onTasks)
+                VSpace(28.dp)
+            }
+            QuickAccess(listOf(Area.ABSENCES, Area.MATERIALS, Area.FORMS, Area.INCIDENTS, Area.COMPLAINTS, Area.DOCUMENTS, Area.OBJECTS, Area.EARNINGS, Area.KEYS, Area.PROGRESS), onArea)
         }
     }
 }
@@ -261,7 +260,7 @@ fun TodayScreen(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> U
  * genutzt („Meine Schicht").
  */
 @Composable
-fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: (() -> Unit)? = null, onRooms: (() -> Unit)? = null) {
+fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: (() -> Unit)? = null, onRooms: (() -> Unit)? = null, onTasks: () -> Unit = {}, onDayDone: (Boolean) -> Unit = {}) {
     val c = Schifta.colors
     val shifts by vm.shifts.data.collectAsStateWithLifecycle()
     val company by vm.company.data.collectAsStateWithLifecycle()
@@ -311,6 +310,10 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
     var pick by rememberSaveable { mutableStateOf(false) }
     // Alles für heute ist erledigt und nichts läuft mehr: dann steht die Zusammenfassung des Tages da.
     val allDone = active == null && planToday.isNotEmpty() && openToday.isEmpty() && picked == null
+    val ready = shifts != null && company != null
+    LaunchedEffect(allDone, ready) { if (ready) onDayDone(allDone) }
+    val tasks by vm.tasks.data.collectAsStateWithLifecycle()
+    val openTasks = tasks.orEmpty().count { it.date <= Fmt.dayKey(today) && it.completedAt == null && !it.isComplete }
     // Minuten bis zum Beginn des nächsten Einsatzes, nur heute und nur von 5 Minuten danach bis 12 Stunden davor.
     val startsIn = next?.takeIf { it.place.equals(chosen, ignoreCase = true) }?.let { minutesBetween(clock, it.startTime) ?: minutesBetween(it.startTime, clock)?.let { late -> -late } ?: 0 }?.takeIf { it in -5..720 }
     // Räume des gezeigten Objekts nach Priorität, für „Zuerst dran" in der Karte.
@@ -349,18 +352,15 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
     } else if (shifts == null || (active == null && company == null)) {
         SoftCard { LoadingBox() }
     } else {
-        SoftCard(padding = PaddingValues(10.dp)) {
-            Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 14.dp)) {
-                if (allDone) {
-                    // Nur das Datum, klein und ruhig: die große Zahl darunter ist die Überschrift (kein zweites „Heute").
-                    Text(Fmt.dayLong(today, appLocale()).uppercase(appLocale()), style = MaterialTheme.typography.labelLarge, color = c.soft, maxLines = 1)
-                } else {
+        SoftCard(padding = PaddingValues(9.dp)) {
+            if (!allDone) {
+                Column(Modifier.padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 12.dp)) {
                     Text(stringResource(R.string.tab_today), style = MaterialTheme.typography.headlineMedium, color = c.ink)
                     Text(Fmt.dayLong(today, appLocale()), style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1)
                 }
             }
             when {
-                allDone -> DayDoneCard(doneToday)
+                allDone -> DayDoneCard(doneToday, openTasks, onTasks, onPlace = if (siteNames.isNotEmpty()) ({ pick = true }) else null)
                 active != null -> ActiveCard(
                     shift = active,
                     busy = busy,
@@ -386,15 +386,15 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
             val rest = openToday.filter { it.id != next?.id || active != null }.filterNot { active != null && it.place.equals(active.label.orEmpty().trim(), ignoreCase = true) }
             rest.forEach { e ->
                 VSpace(10.dp)
-                PlanCard(e, onStart = if (active == null && !busy) ({ start(e.place) }) else null)
+                PlanCard(e, onStart = if (active == null && !busy) ({ start(e.place) }) else null, plate = c.fill)
             }
             // Auch wenn alles erledigt ist, muss man noch eine Schicht starten können: ohne zuletzt gewähltes Objekt
             // oder mit nur einem Objekt fehlte die Taste dann ganz (Prüfstand 23.12.2026).
-            if (active == null && ((siteNames.size > 1 && chosen != null) || (allDone && siteNames.isNotEmpty()))) {
+            if (active == null && !allDone && siteNames.size > 1 && chosen != null) {
                 // Deutlich als graue Taste wie auf dem iPhone, nicht nur als leiser Text (23.12.2026).
                 Box(Modifier.fillMaxWidth().padding(top = 10.dp), contentAlignment = Alignment.Center) {
                     Row(
-                        Modifier.clip(CircleShape).background(c.fill).clickable(role = Role.Button) { pick = true }.heightIn(min = 46.dp).padding(horizontal = 22.dp),
+                        Modifier.clip(CircleShape).background(c.fill).clickable(role = Role.Button) { pick = true }.heightIn(min = 46.dp).padding(horizontal = 20.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(stringResource(R.string.start_elsewhere), style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1)

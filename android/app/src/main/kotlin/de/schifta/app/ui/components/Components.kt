@@ -34,6 +34,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -74,10 +75,10 @@ import de.schifta.app.core.ChatImages
 import de.schifta.app.core.Fmt
 import de.schifta.app.ui.theme.Schifta
 
-val CardShape = RoundedCornerShape(28.dp)
+val CardShape = RoundedCornerShape(26.dp)
 val ScreenPadding = 20.dp
 
-/** Die eine Haupttaste eines Bildschirms: voll rund, dunkel im Hellen, hell im Dunkeln. */
+/** Die eine Haupttaste eines Bildschirms: voll rund, Graublau mit weißer Schrift, nie hoch. */
 @Composable
 fun PrimaryButton(
     text: String,
@@ -91,7 +92,7 @@ fun PrimaryButton(
     Button(
         onClick = onClick,
         enabled = enabled && !loading,
-        modifier = modifier.fillMaxWidth().heightIn(min = 60.dp),
+        modifier = modifier.fillMaxWidth().heightIn(min = 50.dp),
         shape = CircleShape,
         colors = ButtonDefaults.buttonColors(
             containerColor = if (danger) c.danger else c.buttonBg,
@@ -99,7 +100,7 @@ fun PrimaryButton(
             disabledContainerColor = c.fill,
             disabledContentColor = c.faint,
         ),
-        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 14.dp),
+        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 11.dp),
         elevation = null,
     ) {
         if (loading) {
@@ -123,7 +124,7 @@ fun QuietButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.heightIn(min = 52.dp),
+        modifier = modifier.heightIn(min = 48.dp),
         shape = CircleShape,
         colors = ButtonDefaults.buttonColors(
             containerColor = c.fill,
@@ -131,7 +132,7 @@ fun QuietButton(
             disabledContainerColor = c.fill,
             disabledContentColor = c.faint,
         ),
-        contentPadding = PaddingValues(horizontal = 22.dp, vertical = 12.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
         elevation = null,
     ) {
         if (leading != null) {
@@ -157,19 +158,19 @@ fun TextKey(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, co
     }
 }
 
-/** Runde Kopf-Taste (die eine Ausnahme, bei der ein Icon eine Fläche trägt). */
+/** Runde Taste. Im Kopf einer Seite ohne Fläche ([plate] aus), wie auf dem iPhone. */
 @Composable
-fun RoundKey(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun RoundKey(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, plate: Boolean = true) {
     val c = Schifta.colors
     Box(
         modifier = modifier
             .size(48.dp)
             .clip(CircleShape)
-            .background(c.fill)
+            .background(if (plate) c.fill else Color.Transparent)
             .clickable(role = Role.Button, onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = label, tint = c.ink, modifier = Modifier.size(22.dp))
+        Icon(icon, contentDescription = label, tint = c.ink, modifier = Modifier.size(if (icon == Icons.AutoMirrored.Filled.KeyboardArrowLeft) 30.dp else 24.dp))
     }
 }
 
@@ -205,7 +206,7 @@ fun SoftCard(
     modifier: Modifier = Modifier,
     color: Color = Schifta.colors.card,
     onClick: (() -> Unit)? = null,
-    padding: PaddingValues = PaddingValues(20.dp),
+    padding: PaddingValues = PaddingValues(18.dp),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val base = modifier.fillMaxWidth().clip(CardShape).background(color)
@@ -219,6 +220,8 @@ fun SoftCard(
 fun ScreenTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
         style = MaterialTheme.typography.headlineLarge,
         color = Schifta.colors.ink,
         modifier = modifier.semantics { heading() },
@@ -235,7 +238,7 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** Auswahl-Kapsel: gewählt = dunkle Fläche. */
+/** Auswahl-Kapsel: gewählt = Graublau. */
 @Composable
 fun Pill(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val c = Schifta.colors
@@ -244,13 +247,13 @@ fun Pill(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifie
             .clip(CircleShape)
             .background(if (selected) c.buttonBg else c.fill)
             .clickable(role = Role.RadioButton, onClick = onClick)
-            .defaultMinSize(minHeight = 48.dp)
-            .padding(horizontal = 18.dp, vertical = 12.dp),
+            .defaultMinSize(minHeight = 44.dp)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text,
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.titleSmall,
             color = if (selected) c.buttonFg else c.ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -280,15 +283,15 @@ fun NavRow(
         modifier = modifier
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onClick)
-            .defaultMinSize(minHeight = 60.dp)
-            .padding(horizontal = 20.dp, vertical = 14.dp),
+            .defaultMinSize(minHeight = 54.dp)
+            .padding(horizontal = 18.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = null, tint = titleColor, modifier = Modifier.size(24.dp))
             Spacer(Modifier.width(16.dp))
         }
-        Text(title, style = MaterialTheme.typography.bodyLarge, color = titleColor, modifier = Modifier.weight(1f))
+        Text(title, style = MaterialTheme.typography.titleSmall, color = titleColor, modifier = Modifier.weight(1f))
         if (value != null) {
             Spacer(Modifier.width(12.dp))
             Text(value, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -392,14 +395,14 @@ fun SchiftaSheet(
         containerColor = c.paper,
         contentColor = c.ink,
         tonalElevation = 0.dp,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp),
         dragHandle = {
             Box(
                 Modifier
-                    .padding(top = 12.dp, bottom = 4.dp)
-                    .size(width = 44.dp, height = 5.dp)
+                    .padding(top = 10.dp, bottom = 6.dp)
+                    .size(width = 36.dp, height = 4.dp)
                     .clip(CircleShape)
-                    .background(c.faint.copy(alpha = 0.5f)),
+                    .background(c.ink.copy(alpha = 0.18f)),
             )
         },
     ) {
@@ -420,14 +423,14 @@ fun SchiftaSheet(
                     modifier = Modifier.weight(1f).semantics { heading() },
                 )
                 Spacer(Modifier.width(12.dp))
-                RoundKey(Icons.Filled.Close, stringResource(R.string.close), onDismiss)
+                RoundKey(Icons.Filled.Close, stringResource(R.string.close), onDismiss, plate = false)
             }
             content()
         }
     }
 }
 
-/** Eigene Seite über der App: Titel links, rundes X rechts — schließt die Seite. */
+/** Eigene Seite über der App: Zurück-Pfeil und Titel links wie auf dem iPhone. */
 @Composable
 fun Page(
     title: String,
@@ -442,13 +445,10 @@ fun Page(
         Column(Modifier.fillMaxSize().windowInsetsPadding(if (onClose == null) WindowInsets.statusBars else WindowInsets.safeDrawing)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().padding(start = ScreenPadding, end = ScreenPadding, top = 16.dp, bottom = 12.dp),
+                modifier = Modifier.fillMaxWidth().padding(start = if (onClose == null) ScreenPadding else 8.dp, end = ScreenPadding, top = 10.dp, bottom = 10.dp),
             ) {
+                if (onClose != null) RoundKey(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.close), onClose, plate = false)
                 ScreenTitle(title, Modifier.weight(1f))
-                if (onClose != null) {
-                    Spacer(Modifier.width(12.dp))
-                    RoundKey(Icons.Filled.Close, stringResource(R.string.close), onClose)
-                }
             }
             val inner = Modifier.fillMaxWidth().weight(1f)
             Column(
@@ -484,4 +484,16 @@ fun StopGlyph(color: Color, modifier: Modifier = Modifier, size: Dp = 18.dp) {
 @Composable
 fun VSpace(height: Dp) {
     Spacer(Modifier.height(height))
+}
+
+/** Zahl an einem Zeichen: offene Aufgaben, ungelesene Nachrichten. */
+@Composable
+fun CountBadge(count: Int, modifier: Modifier = Modifier) {
+    val c = Schifta.colors
+    Box(
+        modifier.defaultMinSize(minWidth = 20.dp, minHeight = 20.dp).clip(CircleShape).background(c.buttonBg).padding(horizontal = 5.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(if (count > 99) "99+" else "$count", style = MaterialTheme.typography.labelMedium, color = c.buttonFg, maxLines = 1)
+    }
 }

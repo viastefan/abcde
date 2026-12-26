@@ -6,14 +6,14 @@ import { touchPulse } from "@/lib/pulse";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
 import { companyById, companyMembers, companyOfOwner, companyOfUser , adminCompanyOf } from "@/lib/company";
-import { awardCoins, awardSafe, COIN_RULES } from "@/lib/game";
+import { awardCoins, awardSafe, COIN_RULES, STAR_SHARE } from "@/lib/game";
 import { explainTask } from "@/lib/taskexplain";
 import { normalizeTask } from "@/lib/normalize";
 import { currentUser } from "@/lib/session";
 import { deleteJson, listJson, putFile, putJson, updateJson, getJson } from "@/lib/store";
 import { suggestTaskIcon, TASK_ICON_KEYS } from "@/lib/taskicons";
 import { notifyUser } from "@/lib/notify";
-import { taskProgress, type AreaNote, type AreaNoteKind, type AreaPhoto, type Task, type TaskArea, type TaskIssue } from "@/lib/types";
+import { taskProgress, type AreaNote, type AreaNoteKind, type AreaPhoto, type Task, type TaskArea, type TaskIssue, type TaskReview } from "@/lib/types";
 
 const taskPrefix = "tmax/tasks/";
 const taskPath = (id: string) => `${taskPrefix}${id}.json`;
@@ -235,6 +235,10 @@ async function patchTask(req: Request): Promise<NextResponse> {
     if (!(task.areas || []).some((a) => a.id === areaId)) {
       return NextResponse.json({ error: "Bereich nicht gefunden." }, { status: 404 });
     }
+    // Abgenommen ist abgenommen: danach ändert nur noch die Leitung etwas daran.
+    if (!isAdmin && task.review?.state === "abgenommen" && typeof body.done === "boolean") {
+      return NextResponse.json({ error: "Diese Aufgabe ist schon abgenommen." }, { status: 409 });
+    }
     // Foto zuerst speichern, dann den Datensatz ATOMAR ändern: zwei
     // gleichzeitige Häkchen (zwei Leute, zwei Bereiche) überschreiben
     // sich nicht mehr gegenseitig (Sicherheits-Prüfung, 13.12.2026).
@@ -270,10 +274,14 @@ async function patchTask(req: Request): Promise<NextResponse> {
       }
       if (body.removePhoto === true) area.photoUrl = undefined;
       next.completedAt = taskProgress(next).complete ? next.completedAt || new Date().toISOString() : undefined;
-      if (!next.completedAt) { next.finishedAt = undefined; next.finishedBy = undefined; }
+      if (!next.completedAt) {
+        next.finishedAt = undefined; next.finishedBy = undefined; next.seenAt = undefined; next.seenBy = undefined;
+        // Ein zurückgegebener Grund bleibt stehen, bis neu abgegeben wird.
+        if (next.review?.state === "abgenommen") next.review = undefined;
+      }
       return next;
     });
-    if (saved) Object.assign(task, saved);
+    if (saved) Object.assign(task, saved, { finishedAt: saved.finishedAt, finishedBy: saved.finishedBy, seenAt: saved.seenAt, review: saved.review, completedAt: saved.completedAt });
     // Bereich mit Nachweis-Foto erledigt: kleines Verdien-Ereignis und
     // ein Eintrag im Protokoll (Objekt-/Schicht-Verlauf liest es mit).
     if (body.done === true && photoUrl) {
@@ -341,6 +349,8 @@ async function patchTask(req: Request): Promise<NextResponse> {
       first = !cur.finishedAt;
       return {
         ...cur,
+        // Neu abgegeben: die alte Entscheidung gilt nicht mehr. Gibt die Leitung selbst ab, ist es damit abgenommen.
+        ...(first ? { seenAt: undefined, seenBy: undefined, review: isAdmin ? { state: "abgenommen" as const, at, by, byEmail: user.email.toLowerCase() } : undefined } : {}),
         areas: (cur.areas || []).map((a) => (a.done ? a : { ...a, done: true, doneAt: at, doneBy: by })),
         completedAt: cur.completedAt || at,
         finishedAt: cur.finishedAt || at,
@@ -364,14 +374,87 @@ async function patchTask(req: Request): Promise<NextResponse> {
             userEmail: e,
             companyId: task.companyId,
             kind: "task.done",
-            title: `${by.split(" ")[0]} hat „${task.title}“ abgeschlossen`,
-            body: [task.siteName, n === 1 ? "1 Bereich" : `${n} Bereiche`, pics ? (pics === 1 ? "1 Foto" : `${pics} Fotos`) : ""].filter(Boolean).join(", "),
+            title: isAdmin ? `${by.split(" ")[0]} hat „${task.title}“ abgeschlossen` : `${by.split(" ")[0]} hat „${task.title}“ abgegeben`,
+            body: [task.siteName, n === 1 ? "1 Bereich" : `${n} Bereiche`, pics ? (pics === 1 ? "1 Foto" : `${pics} Fotos`) : "", isAdmin ? "" : "wartet auf deine Abnahme"].filter(Boolean).join(", "),
+            ref: { type: "task", id: task.id, email: task.forEmail },
           }).catch(() => undefined);
         await recordAudit({ actorEmail: user.email, actorName: user.name, targetEmail: task.forEmail, companyId: task.companyId, action: "task.finish", summary: `Aufgabe abgeschlossen: „${task.title}“${task.siteName ? `, ${task.siteName}` : ""}` }).catch(() => undefined);
         if (isAssignee) await awardSafe({ companyId: task.companyId, userEmail: user.email, kind: "aufgabe", coins: COIN_RULES.aufgabe, reason: `Checkliste vollständig: ${task.title}`, refId: task.id }).catch(() => undefined);
       });
     }
     return NextResponse.json({ task, told });
+  }
+
+  /* Zurückholen: solange die Leitung noch nicht entschieden hat, darf die Person ihre Abgabe zurücknehmen. */
+  if (action === "withdraw") {
+    if (!isAssignee && !isAdmin) return NextResponse.json({ error: "Nicht deine Aufgabe." }, { status: 403 });
+    let late = false;
+    const saved = await updateJson<Task>(taskPath(task.id), (cur) => {
+      if (!cur?.finishedAt) return undefined;
+      if (cur.review?.state === "abgenommen") { late = true; return undefined; }
+      return { ...cur, finishedAt: undefined, finishedBy: undefined, seenAt: undefined, seenBy: undefined };
+    });
+    if (late) return NextResponse.json({ error: "Diese Aufgabe ist schon abgenommen." }, { status: 409 });
+    return NextResponse.json({ task: saved || task });
+  }
+
+  /* Gesehen: die Leitung hat die abgegebene Aufgabe geöffnet. Die Person sieht das live. */
+  if (action === "seen") {
+    if (!isAdmin) return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
+    const saved = isAssignee ? null : await updateJson<Task>(taskPath(task.id), (cur) =>
+      cur?.finishedAt && !cur.seenAt ? { ...cur, seenAt: new Date().toISOString(), seenBy: user.name || user.email } : undefined,
+    );
+    return NextResponse.json({ task: saved || task });
+  }
+
+  /* Abnahme (Stefan, 26.12.2026): die Leitung nimmt ab, mit Sternen und Rückmeldung, oder gibt mit Grund zurück.
+     Sterne bringen Punkte (lib/game.ts, Art „bewertung"), genau einmal je Aufgabe. */
+  if (action === "review") {
+    if (!isAdmin) return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
+    const ok = body.decision === "ok";
+    if (!ok && body.decision !== "back") return NextResponse.json({ error: "Bitte abnehmen oder zurückgeben." }, { status: 400 });
+    const text = cleanText(body.text, 400);
+    const n = Math.round(Number(body.stars));
+    const stars = ok && n >= 1 && n <= 5 ? n : undefined;
+    if (ok && !stars) return NextResponse.json({ error: "Bitte vergib noch Sterne." }, { status: 400 });
+    if (!ok && !text) return NextResponse.json({ error: "Bitte kurz schreiben, was noch fehlt." }, { status: 400 });
+    const again = Array.isArray(body.areaIds) ? body.areaIds.map(String) : [];
+    const by = user.name || user.email;
+    const review: TaskReview = { state: ok ? "abgenommen" : "zurueck", at: new Date().toISOString(), by, byEmail: user.email.toLowerCase(), ...(stars ? { stars } : {}), ...(text ? { text } : {}) };
+    let stop = "";
+    const saved = await updateJson<Task>(taskPath(task.id), (cur) => {
+      if (!cur) return undefined;
+      if (cur.review?.state === "abgenommen") { stop = "Diese Aufgabe ist schon abgenommen."; return undefined; }
+      if (!cur.finishedAt) { stop = "Diese Aufgabe ist noch nicht abgegeben."; return undefined; }
+      if (ok) return { ...cur, review, seenAt: cur.seenAt || review.at, seenBy: cur.seenBy || by };
+      // Zurück: nur die genannten Bereiche gehen wieder auf, ohne Angabe alle.
+      const some = (cur.areas || []).some((a) => again.includes(a.id));
+      return {
+        ...cur, review, completedAt: undefined, finishedAt: undefined, finishedBy: undefined, seenAt: undefined, seenBy: undefined,
+        areas: (cur.areas || []).map((a) => (!some || again.includes(a.id) ? { ...a, done: false, doneAt: undefined, doneBy: undefined } : a)),
+      };
+    });
+    if (stop || !saved) return NextResponse.json({ error: stop || "Aufgabe nicht gefunden." }, { status: stop ? 409 : 404 });
+    let out = saved;
+    if (ok && stars && task.forEmail !== user.email.toLowerCase()) {
+      const game = await awardSafe({
+        companyId: task.companyId, userEmail: task.forEmail, kind: "bewertung", coins: 0, share: STAR_SHARE[stars],
+        reason: `${stars} von 5 Sternen: ${task.title}`, refId: task.id, byEmail: user.email,
+      });
+      if (game?.coinsAwarded) out = (await updateJson<Task>(taskPath(task.id), (cur) => (cur?.review ? { ...cur, review: { ...cur.review, points: game.coinsAwarded } } : undefined))) || saved;
+    }
+    const pts = out.review?.points;
+    after(async () => {
+      if (task.forEmail !== user.email.toLowerCase())
+        await notifyUser({
+          userEmail: task.forEmail, companyId: task.companyId, kind: "task.review",
+          title: ok ? `„${task.title}“ ist abgenommen` : `Bitte noch einmal: „${task.title}“`,
+          body: ok ? [`${stars} von 5 Sternen`, pts ? `+${pts} Punkte` : "", text ? `„${text}“` : ""].filter(Boolean).join(", ") : text || "",
+          ref: { type: "task", id: task.id, email: task.forEmail },
+        }).catch(() => undefined);
+      await recordAudit({ actorEmail: user.email, actorName: user.name, targetEmail: task.forEmail, companyId: task.companyId, action: "task.review", summary: ok ? `Aufgabe abgenommen, ${stars} von 5 Sternen: „${task.title}“` : `Aufgabe zurückgegeben: „${task.title}“, ${(text || "").slice(0, 80)}` }).catch(() => undefined);
+    });
+    return NextResponse.json({ task: out });
   }
 
   /* Problem melden (Stefan, 13.12.2026): die ausführende Person meldet
@@ -699,7 +782,7 @@ async function patchTask(req: Request): Promise<NextResponse> {
       if (body.areas !== undefined) {
         next.areas = cleanAreas(body.areas, cur.areas) || cur.areas;
         next.completedAt = taskProgress(next).complete ? cur.completedAt || new Date().toISOString() : undefined;
-        if (!next.completedAt) { next.finishedAt = undefined; next.finishedBy = undefined; }
+        if (!next.completedAt) { next.finishedAt = undefined; next.finishedBy = undefined; next.seenAt = undefined; next.seenBy = undefined; next.review = undefined; }
       }
       return next;
     });

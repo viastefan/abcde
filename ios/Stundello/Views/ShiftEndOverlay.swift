@@ -204,8 +204,8 @@ struct TaskDoneOverlay: View {
 
     private var result: some View {
         VStack(spacing: 0) {
-            LetterRise(text: T("Aufgabe erledigt"), size: 36)
-            Text((ceremony.told ?? 0) > 0 ? T("Gespeichert und an die Leitung weitergegeben.") : T("Alles ist gespeichert."))
+            LetterRise(text: (ceremony.told ?? 0) > 0 ? T("Abgegeben") : T("Aufgabe erledigt"), size: 36)
+            Text((ceremony.told ?? 0) > 0 ? T("Bei der Leitung angekommen, sie nimmt sie jetzt ab.") : T("Alles ist gespeichert."))
                 .font(.pt(17, .semibold)).foregroundStyle(Palette.soft).multilineTextAlignment(.center)
                 .padding(.top, 6).modifier(Rise(on: shown > 0))
             HStack(spacing: 14) {

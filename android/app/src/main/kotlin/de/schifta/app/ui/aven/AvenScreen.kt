@@ -92,12 +92,12 @@ import kotlinx.coroutines.launch
 fun AvenBar(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val c = Schifta.colors
     Row(
-        modifier.fillMaxWidth().clip(CircleShape).background(c.card).clickable(role = Role.Button, onClick = onClick).heightIn(min = 60.dp).padding(start = 10.dp, end = 20.dp),
+        modifier.fillMaxWidth().clip(CircleShape).background(c.card).clickable(role = Role.Button, onClick = onClick).heightIn(min = 50.dp).padding(start = 12.dp, end = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AvenIris(42.dp)
+        AvenIris(30.dp)
         Spacer(Modifier.width(10.dp))
-        Text(stringResource(R.string.aven_ask), style = MaterialTheme.typography.titleMedium, color = c.ink)
+        Text(stringResource(R.string.aven_ask), style = MaterialTheme.typography.titleSmall, color = c.ink)
     }
 }
 

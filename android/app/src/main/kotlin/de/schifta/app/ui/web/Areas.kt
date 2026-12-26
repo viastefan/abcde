@@ -25,7 +25,7 @@ enum class Area(
     DEVICES("devices", R.string.area_devices, R.drawable.i3d_wischmop, "section=devices", "section=devices"),
     MATERIALS("materials", R.string.area_materials, R.drawable.i3d_putzmittel, "section=materials", "section=materials"),
     FORMS("forms", R.string.area_forms, R.drawable.i3d_formular, "section=forms", "section=forms"),
-    INCIDENTS("incidents", R.string.area_incidents, R.drawable.i3d_krank, "section=incidents", "section=incidents"),
+    INCIDENTS("incidents", R.string.area_incidents, R.drawable.i3d_unfall, "section=incidents", "section=incidents"),
     /** Beanstandungen: etwas ist am Objekt nicht in Ordnung; Leitung gibt es zum Nachbessern, Team meldet es der Leitung (23.12.2026). */
     COMPLAINTS("complaints", R.string.area_complaints, R.drawable.i3d_beanstandung, "section=complaints", "section=complaints"),
     /** Besonderes melden: Dreck, Schaden, Gefahr, Fund, mit Foto oder Video, an die laufende Schicht (nur über die Schichtkarte, nicht in der Übersicht). */
@@ -33,12 +33,12 @@ enum class Area(
 
     APPROVALS("approvals", R.string.area_approvals, R.drawable.i3d_uhr, "tab=admin&view=zeiten", null),
     PLANNING("planning", R.string.area_planning, R.drawable.i3d_kalender, "tab=admin&view=plan", null),
-    ABSENCES("absences", R.string.area_absences, R.drawable.i3d_krank, "section=absences", "section=absences"),
-    EARNINGS("earnings", R.string.area_earnings, R.drawable.i3d_preise, "section=earnings", "section=earnings"),
+    ABSENCES("absences", R.string.area_absences, R.drawable.i3d_sanduhr, "section=absences", "section=absences"),
+    EARNINGS("earnings", R.string.area_earnings, R.drawable.i3d_geld, "section=earnings", "section=earnings"),
     LEARN("learn", R.string.area_learn, R.drawable.i3d_wunsch, "section=learn", "section=learn"),
     PROGRESS("progress", R.string.area_progress, R.drawable.i3d_pokal, "section=fortschritt", "section=fortschritt"),
 
-    MARKET("market", R.string.area_market, R.drawable.i3d_geld, "section=market", "section=market"),
+    MARKET("market", R.string.area_market, R.drawable.i3d_markt, "section=market", "section=market"),
     CONTRACTS("contracts", R.string.area_contracts, R.drawable.i3d_vertrag, "section=contracts", null),
     INVOICES("invoices", R.string.area_invoices, R.drawable.i3d_rechnung, "section=invoices", null),
     DOCUMENTS("documents", R.string.area_documents, R.drawable.i3d_dokumente, "section=documents", "section=documents"),

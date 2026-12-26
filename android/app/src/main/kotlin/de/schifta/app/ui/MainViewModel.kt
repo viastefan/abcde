@@ -482,6 +482,24 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Abgeben, zurückholen, gesehen. */
+    fun taskAction(task: Task, action: String) = updateTask { api.taskAction(task.id, action) }
+
+    /** Abnehmen (mit Sternen) oder zurückgeben (stars = null, dann mit Grund). */
+    fun reviewTask(task: Task, stars: Int?, text: String) = updateTask { api.reviewTask(task.id, stars, text) }
+
+    private fun updateTask(call: suspend () -> Task) {
+        viewModelScope.launch {
+            try {
+                val fresh = call()
+                tasks.update { list -> list.map { if (it.id == fresh.id) fresh else it } }
+            } catch (e: ApiException) {
+                _messages.trySend(e.toUiText())
+                tasks.refresh()
+            }
+        }
+    }
+
     // ── Chat ────────────────────────────────────────────────────────────
 
     fun openThread(email: String) {

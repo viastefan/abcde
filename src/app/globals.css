@@ -4266,7 +4266,7 @@ button, a, [role="button"], input, textarea, select, label { touch-action: manip
 .tb-row{display:flex;width:100%;align-items:center;gap:12px;padding:10px 8px;margin:0 -8px;border-radius:18px;text-align:left;transition:background .18s}
 .tb-row:hover{background:rgba(0, 0, 0,.035)}
 .dark .tb-row:hover{background:rgba(255,255,255,.04)}
-.tb-row.is-done .text-\[16px\]{color:var(--color-soft);text-decoration:line-through;text-decoration-thickness:1.5px}
+.tb-row.is-done .text-\[16px\]{color:var(--color-soft)}
 .tb-check{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:999px;box-shadow:inset 0 0 0 2px var(--color-line);color:var(--color-primary)}
 .tb-check.is-on{box-shadow:none;background:var(--color-live);color:var(--on-live);animation:qt-pop .4s cubic-bezier(.32,1.4,.5,1) both}
 .tb-bar{display:block;margin-top:6px;height:4px;max-width:180px;border-radius:999px;background:var(--color-fill);overflow:hidden}

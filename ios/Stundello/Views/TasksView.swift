@@ -8,7 +8,11 @@ struct TasksView: View {
 
     private var todayKey: String { Fmt.dayKey(Date()) }
 
-    private var today: [SchiftaTask] { state.tasks.filter { $0.date == todayKey } }
+    /// Leitung: was abgegeben ist und auf die Abnahme wartet, steht ganz oben, egal von welchem Tag.
+    private var toReview: [SchiftaTask] { state.lens == .admin ? state.tasks.filter { $0.stage == .waiting } : [] }
+    private var today: [SchiftaTask] { state.tasks.filter { $0.date == todayKey && !(state.lens == .admin && $0.stage == .waiting) } }
+    /// Früher abgegeben, aber noch ohne Entscheidung: die Person sieht, dass es noch läuft.
+    private var stillWaiting: [SchiftaTask] { state.lens == .admin ? [] : state.tasks.filter { ($0.date ?? "") < todayKey && $0.stage == .waiting && ($0.date ?? "") >= Fmt.dayKey(Date().addingTimeInterval(-7 * 86400)) } }
     private var overdue: [SchiftaTask] { state.tasks.filter { ($0.date ?? "") < todayKey && !$0.isComplete } }
     private var upcoming: [SchiftaTask] { Array(state.tasks.filter { ($0.date ?? "") > todayKey }.prefix(30)) }
 
@@ -23,10 +27,13 @@ struct TasksView: View {
     private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 34) {
-                if today.isEmpty && overdue.isEmpty && upcoming.isEmpty {
+                if toReview.isEmpty && today.isEmpty && overdue.isEmpty && upcoming.isEmpty && stillWaiting.isEmpty {
                     EmptyState(symbol: "checklist", title: T("Keine Aufgaben"), text: T("Sobald dir jemand eine Aufgabe gibt, steht sie hier."))
                 }
+                group(T("Zum Abnehmen"), toReview, tone: .today)
+                progress
                 group(T("Heute"), today, tone: .today)
+                group(T("Wartet auf Abnahme"), stillWaiting, tone: .upcoming)
                 group(T("Liegen geblieben"), overdue, tone: .overdue)
                 group(T("Demnächst"), upcoming, tone: .upcoming)
             }
@@ -40,6 +47,37 @@ struct TasksView: View {
         .toolbar { if !embedded { MenuToolbar() }; if !embedded || state.lens == .admin { PlusToolbar(place: .tasks) } }
         .refreshable { await state.refreshTasks() }
         .task { await state.refreshTasks() }
+    }
+
+    /// Der Tag auf einen Blick: offen, wartet, abgenommen, mit einem Balken, der live mitläuft.
+    @ViewBuilder private var progress: some View {
+        let all = state.tasks.filter { $0.date == todayKey }
+        if all.count > 1 {
+            let ok = all.filter { $0.stage == .accepted }.count, wait = all.filter { $0.stage == .waiting }.count, open = all.count - ok - wait
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(alignment: .top, spacing: 8) { fact(open, T("Offen")); fact(wait, T("In Prüfung")); fact(ok, T("Abgenommen")) }
+                GeometryReader { g in
+                    let w = g.size.width
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Palette.fill)
+                        Capsule().fill(Palette.send.opacity(0.38)).frame(width: w * CGFloat(ok + wait) / CGFloat(all.count))
+                        Capsule().fill(Palette.action).frame(width: w * CGFloat(ok) / CGFloat(all.count))
+                    }
+                }
+                .frame(height: 8)
+            }
+            .padding(18)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .animation(.schifta, value: ok * 100 + wait)
+            .accessibilityElement(children: .combine)
+        }
+    }
+    private func fact(_ n: Int, _ t: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("\(n)").font(.pt(22, .heavy)).tracking(-0.4).monospacedDigit().foregroundStyle(n == 0 ? Palette.faint : Palette.ink).contentTransition(.numericText())
+            Text(t).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder
