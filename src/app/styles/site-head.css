@@ -9657,3 +9657,6 @@ html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#__
 html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b) .site-scope main.dn-home .dn-search, html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b) .site-scope main.dn-home .dn-col { background: rgba(255, 255, 255, .05) !important; border-color: rgba(255, 255, 255, .1) !important; box-shadow: none !important; }
 html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b) .site-scope main.dn-home .dn-col-ic { background: rgba(122, 194, 255, .16) !important; color: #cfe6ff !important; }
 html.dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b) .site-scope main.dn-home .dn-col-b { color: rgba(255, 255, 255, .62) !important; }
+
+/* 26.12.2026, 05:25: Überschriften-Stapel wieder bündig mit dem Text der Unterseiten (kein Einzug mehr); Kästen darunter unverändert */
+html:has(.site-scope):not(#_):not(#__) { --kopf-ein: 0px; }
