@@ -12,7 +12,7 @@ zusammen, was Stefan über viele Runden festgelegt hat.
   `NODE_OPTIONS=--max-old-space-size=3072 npm run build` grün, Screenshots
   (hell und dunkel, Handy 390 px und Desktop), kurzer deutscher Bericht.
 - Service-Worker-Version in `public/sw.js` (`schifta-vNNN`) je Auslieferung +1.
-- Push auf `main` geht live (www.stundello.de; das Vercel-Projekt heißt seit 22.12.2026 `stundello`, vorher `cleum`). Vorher
+- Push auf `main` geht NICHT automatisch live, siehe „Vercel“ am Ende (www.stundello.de; das Vercel-Projekt heißt seit 22.12.2026 `stundello`, vorher `cleum`). Vorher
   `git fetch origin main && git merge origin/main` — es arbeiten mehrere KIs.
 - Neue Dateien mit `git add -A` aufnehmen, sonst bricht der Deploy.
 - Nichts erfinden: keine Zahlen, Kunden, Logos, Bewertungen.
@@ -530,3 +530,10 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
   Konto, nie Daten des Teams. PDFs werden beim Abruf frisch gebaut. Mit dem Konto verschwindet auch der Zugang.
 - **Kopfzeile:** Bild und Plus werden über `HeadPin` an fester Stelle gehalten, damit sie beim Wechseln nicht springen.
 - **Kein Text abgeschnitten:** Titel in Listen höchstens zwei Zeilen; Objektnamen bleiben einzeilig.
+
+## Vercel: nichts geht automatisch live (Stefan, 27.12.2026, Kosten)
+
+- Ein Push löst **keinen** Build aus (`git.deploymentEnabled: false` in `vercel.json`). Diese Zeile nie ändern und nichts anderes einbauen, das Builds startet.
+- Weiter normal committen und auf `main` pushen, App und Web. Web-Änderungen sammeln sich dort.
+- Live nur, wenn Stefan ausdrücklich „live“ sagt: einmal `bash scripts/live.sh`. Das macht genau einen Build. Reine App-Änderungen (iOS, Android, Desktop) brauchen das nie.
+- Ältere Sätze wie „Push auf main geht live“ gelten nicht mehr.
