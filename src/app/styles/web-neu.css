@@ -253,6 +253,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   & .af-voll .af-hint { font-weight: 500 !important; color: #5f5f5f !important; opacity: 1 !important; } & .af-voll .af-chip { color: #fff !important; }
   & .af-voll .af-text { font-size: 17px !important; line-height: 27px !important; font-weight: 500 !important; color: #5f5f5f !important; opacity: 1 !important; }
   & .af-voll .af-erg.is-empf { background: rgb(255 255 255 / .78) !important; border: 1px solid #e4e4e4; box-shadow: none !important; }
+  & .af-voll .af-okring { justify-self: start !important; margin: 0 0 14px !important; display: block !important; width: 30px !important; }
   & .af-voll .af-direkt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 24px 0 0; font-size: 15px; line-height: 22px; font-weight: 500; color: #6f6f6f; }
   & .af-voll .af-direkt :is(a, button) { padding: 0; border: 0; background: none; font: inherit; color: #45607c; text-decoration: none; cursor: pointer; }
   & .af-voll .af-wir { flex: none; display: flex; align-items: center; justify-content: center; gap: 0; margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; color: #6f6f6f; }
