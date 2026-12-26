@@ -179,7 +179,7 @@ struct TimesheetExportSheet: View {
         // 4. Januar 2021 war ein Montag.
         let name = cal.date(from: DateComponents(year: 2021, month: 1, day: 3 + d)).map { Fmt.weekdayShort($0) } ?? ""
         return Button { Haptics.select(); if on { days.remove(d) } else { days.insert(d) } } label: {
-            Text(name).font(.pt(15, .heavy)).foregroundStyle(on ? Palette.startGlyph : Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+            Text(name).font(.pt(15, .heavy)).foregroundStyle(on ? Palette.startGlyph : Palette.ink).lineLimit(1).minimumScaleFactor(0.92)
                 .frame(maxWidth: .infinity, minHeight: 46).background(on ? Palette.action : Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])

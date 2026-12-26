@@ -228,7 +228,7 @@ struct PairSwitch: View {
     private func side(_ t: String, _ v: Bool) -> some View {
         let on = isRight == v
         return Button { Haptics.select(); withAnimation(.schifta) { isRight = v } } label: {
-            Text(t).font(.pt(16, .bold)).lineLimit(1).minimumScaleFactor(0.75).foregroundStyle(on ? Palette.ink : Palette.soft)
+            Text(t).font(.pt(16, .bold)).lineLimit(1).minimumScaleFactor(0.92).foregroundStyle(on ? Palette.ink : Palette.soft)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background { if on { Capsule().fill(Palette.lift).shadow(color: .black.opacity(0.06), radius: 5, y: 2) } }
                 .contentShape(Capsule())
@@ -483,7 +483,7 @@ struct MarketProfileSheet: View {
                 ForEach(0..<7, id: \.self) { d in
                     let on = days.contains(d)
                     Button { Haptics.select(); withAnimation(.schifta) { flip(&days, d) } } label: {
-                        Text(MarketSkill.day(d)).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(MarketSkill.day(d)).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92)
                             .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
                             .frame(maxWidth: .infinity, minHeight: 46).background(on ? Palette.action : Palette.fill, in: Capsule())
                     }
@@ -554,14 +554,14 @@ struct MarketProfileSheet: View {
     private func number(_ a: String, _ b: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(a).font(.pt(26, .heavy)).tracking(-1).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
-            Text(b).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+            Text(b).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.92)
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous)).environment(\.onCard, true)
     }
     private func radiusKey(_ r: Int) -> some View {
         let on = radius == r
         return Button { Haptics.select(); radius = r } label: {
-            Text("\(r) km").font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.8).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
+            Text("\(r) km").font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
                 .frame(maxWidth: .infinity, minHeight: 46).background(on ? Palette.ink : Palette.surface, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])

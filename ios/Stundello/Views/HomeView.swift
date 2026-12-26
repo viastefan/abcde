@@ -286,7 +286,7 @@ struct HomeView: View {
     private func greetingLine(_ text: String, _ color: Color, _ offset: Int) -> some View {
         ViewThatFits(in: .horizontal) {
             GlassWords(text: text, color: color, offset: offset).fixedSize()
-            Text(text).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.6)
+            Text(text).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.92)
         }
     }
 
@@ -637,7 +637,7 @@ struct ShiftCard: View {
                     // Mit geplanter Schicht steht das Wann in einer eigenen Zeile darunter (nextWhen), hier nur ohne Plan.
                     if upcoming == nil {
                         Text(targetName == nil ? T("Starte trotzdem, du wählst das Objekt.") : fresh != nil ? T("Neu angelegt") : T("Bereit"))
-                            .font(.pt(16, .semibold)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+                            .font(.pt(16, .semibold)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.92)
                     }
                 }
                 Spacer(minLength: 0)
@@ -698,7 +698,7 @@ struct ShiftCard: View {
     private func quietKey(_ symbol: String, _ title: String) -> some View {
         HStack(spacing: 8) {
             Image(systemName: symbol).font(.mark(14, .bold))
-            Text(title).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.85)
+            Text(title).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92)
         }
         .foregroundStyle(Palette.ink)
         .frame(maxWidth: .infinity, minHeight: 46)
@@ -713,7 +713,7 @@ struct ShiftCard: View {
                 if ShiftCard.soon(start, ctx.date) {
                     HStack(spacing: 8) {
                         Image(systemName: "clock").font(.mark(14, .bold))
-                        Text(left <= 0 ? T("Beginnt jetzt") : T("Beginnt in %@", ShiftCard.span(left))).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(left <= 0 ? T("Beginnt jetzt") : T("Beginnt in %@", ShiftCard.span(left))).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92)
                         Spacer(minLength: 6)
                         if let end = ShiftCard.minutes(e.endTime), end > start {
                             Text(ShiftCard.span(end - start)).font(.pt(15, .semibold)).lineLimit(1).fixedSize()

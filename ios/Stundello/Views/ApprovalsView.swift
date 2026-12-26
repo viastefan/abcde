@@ -112,7 +112,7 @@ struct ApprovalsView: View {
 
     private func pill(_ t: String, _ go: @escaping () -> Void) -> some View {
         Button(action: go) {
-            Text(t).font(.pt(15, .heavy)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+            Text(t).font(.pt(15, .heavy)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.92)
                 .padding(.horizontal, 16).frame(minHeight: 44).background(Palette.fill, in: Capsule())
         }.buttonStyle(PressStyle())
     }

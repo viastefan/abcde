@@ -217,9 +217,9 @@ struct SettingsView: View {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(state.me?.name ?? "").font(Typo.title).foregroundStyle(Palette.ink)
                                 .lineLimit(1).minimumScaleFactor(0.7)
-                            Text(accountLine).font(.pt(16, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                            Text(accountLine).font(.pt(16, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.92)
                             Text(mail ?? "").font(Typo.small).foregroundStyle(Palette.faint)
-                                .lineLimit(1).truncationMode(.middle).minimumScaleFactor(0.85)
+                                .lineLimit(1).truncationMode(.middle).minimumScaleFactor(0.92)
                         }
                         .padding(.top, 4)
                         .layoutPriority(1)
@@ -230,7 +230,7 @@ struct SettingsView: View {
                         HStack(spacing: 7) {
                             Circle().fill(Palette.link).frame(width: 6, height: 6)
                             Text(T("Demo mit Beispiel-Daten"))
-                                .font(.pt(13, .semibold)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                                .font(.pt(13, .semibold)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.92)
                             Spacer(minLength: 0)
                         }
                     }
@@ -239,7 +239,7 @@ struct SettingsView: View {
                             Image(systemName: "person.text.rectangle").font(.mark(17, .medium)).foregroundStyle(Palette.ink)
                             Text(T("So sehen dich Team und Marktplatz"))
                                 .font(.pt(16, .semibold)).foregroundStyle(Palette.ink)
-                                .lineLimit(1).minimumScaleFactor(0.8)
+                                .lineLimit(1).minimumScaleFactor(0.92)
                             Spacer(minLength: 4)
                             Image(systemName: "chevron.right").font(.mark(12, .heavy)).foregroundStyle(Palette.faint)
                         }

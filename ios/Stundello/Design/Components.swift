@@ -106,17 +106,20 @@ struct PrimaryButton: View {
     /// Gefüllt im Graublau mit weißer Schrift: nur dort, wo zwei Tasten untereinander stehen und eine führt.
     var solid: Bool = false
     let action: () -> Void
+    @Environment(\.onCard) private var onCard
+    /// Auf einer weißen Karte wäre die weiße Taste unsichtbar: dort ist sie immer gefüllt (Stefan, 26.12.2026, 08:08).
+    private var filled: Bool { solid || onCard }
 
     private var label: some View {
         HStack(spacing: 10) {
             if isLoading {
-                ProgressView().tint(solid ? Palette.startGlyph : Palette.keyGlyph)
+                ProgressView().tint(filled ? Palette.startGlyph : Palette.keyGlyph)
             }
             Text(title)
                 .font(Typo.strong)
                 .multilineTextAlignment(.center)
         }
-        .foregroundStyle(solid ? Palette.startGlyph : Palette.keyGlyph)
+        .foregroundStyle(filled ? Palette.startGlyph : Palette.keyGlyph)
         .frame(maxWidth: .infinity, minHeight: 30)
     }
 
@@ -126,16 +129,16 @@ struct PrimaryButton: View {
                 // Noch nicht bereit: ruhige graue Fläche mit lesbarer Schrift. Das Glas des Systems
                 // wurde gesperrt fast weiß, Taste und Text waren nicht zu erkennen (Stefan, 16.12.2026).
                 Text(title).font(Typo.strong).foregroundStyle(Palette.soft).multilineTextAlignment(.center)
-                    .padding(.horizontal, 24).frame(maxWidth: .infinity, minHeight: 60)
+                    .padding(.horizontal, 24).frame(maxWidth: .infinity, minHeight: 50)
                     .background(Palette.fill, in: Capsule())
                     .accessibilityElement(children: .combine).accessibilityAddTraits(.isButton).accessibilityHint(T("Noch nicht ausgefüllt"))
             } else {
                 Button(action: action) {
                     label
                         .padding(.horizontal, 24)
-                        .padding(.vertical, 12)
-                        .frame(minHeight: 60)
-                        .background { KeyFace(solid: solid) }
+                        .padding(.vertical, 9)
+                        .frame(minHeight: 50)
+                        .background { KeyFace(solid: filled) }
                         .contentShape(Capsule())
                 }
                 .buttonStyle(PressStyle())
@@ -510,7 +513,7 @@ struct RowLabel: View {
                 .multilineTextAlignment(.leading)
                 // Lange Wörter („Push-Benachrichtigungen") schrumpfen leicht, statt ein einzelnes „n" in die nächste Zeile zu schieben.
                 .lineLimit(2)
-                .minimumScaleFactor(0.82)
+                .minimumScaleFactor(0.92)
             // Der Wert steht unter dem Namen: daneben wurde er vor dem Pfeil zu „…" (Stefan, 16.12.2026).
             if let value {
                 Text(value).font(Typo.rowSmall).foregroundStyle(Palette.soft).multilineTextAlignment(.leading)
@@ -808,7 +811,7 @@ struct PageTitleText: View {
     var body: some View {
         Text(text)
             // Überall groß, auch im Fenster und neben dem Zurück-Pfeil; nur sehr lange Titel kleiner (Stefan, 16.12.2026).
-            .font(.system(size: text.count <= 15 ? (small ? 30 : 28) : (text.count <= 20 ? 25 : 21), weight: .heavy))
+            .font(.pt(text.count <= 15 ? 28 : 22, .heavy))
             .tracking(-0.8)
             .foregroundStyle(Palette.ink)
             .lineLimit(1)

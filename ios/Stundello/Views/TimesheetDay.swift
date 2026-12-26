@@ -144,7 +144,7 @@ struct ShiftEventsList: View {
                 Text(Fmt.time(start ?? until)).fixedSize()
                 Spacer(minLength: 8)
                 let rested = parts.filter(\.pause).reduce(0) { $0 + $1.minutes }
-                if rested > 0 { Text(T("%@ Pause", short(rested))).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8) }
+                if rested > 0 { Text(T("%@ Pause", short(rested))).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.92) }
                 Spacer(minLength: 8)
                 Text(finish == nil ? T("jetzt") : Fmt.time(until)).fixedSize()
             }
@@ -204,7 +204,7 @@ struct ShiftLogRow: View {
                         SitePhotoBadge(name: shift.label ?? T("Schicht"), size: 50, mark: true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(shift.label ?? T("Ohne Objekt")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                            Text((shift.startDate.map { Fmt.dayShort($0) + ", " } ?? "") + T("%@ bis %@", Fmt.time(iso: shift.startAt), Fmt.time(iso: shift.endAt))).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                            Text((shift.startDate.map { Fmt.dayShort($0) + ", " } ?? "") + T("%@ bis %@", Fmt.time(iso: shift.startAt), Fmt.time(iso: shift.endAt))).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.92)
                         }
                         Spacer(minLength: 4)
                         VStack(alignment: .trailing, spacing: 2) {
@@ -321,7 +321,7 @@ struct DayWagesCard: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(r.name.components(separatedBy: " ").first ?? r.name).font(Typo.strong).foregroundStyle(Palette.ink)
                         if let l = r.label, !l.isEmpty { Text(l).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
-                        Text(T("%@ bis %@", Fmt.time(iso: r.startAt), r.endAt == nil ? T("jetzt") : Fmt.time(iso: r.endAt))).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(T("%@ bis %@", Fmt.time(iso: r.startAt), r.endAt == nil ? T("jetzt") : Fmt.time(iso: r.endAt))).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.92)
                     }
                     Spacer(minLength: 4)
                     VStack(alignment: .trailing, spacing: 2) {

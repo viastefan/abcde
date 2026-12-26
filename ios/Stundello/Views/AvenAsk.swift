@@ -321,7 +321,7 @@ struct AvenAskSheet: View {
                 }.buttonStyle(PressStyle())
                 Button { confirm(p, ok: true) } label: {
                     Text(p.steps.contains { !$0.warnings.isEmpty } ? T("Trotzdem ausführen") : T("Ausführen"))
-                        .font(Typo.strong).lineLimit(1).minimumScaleFactor(0.75).foregroundStyle(Palette.keyGlyph)
+                        .font(Typo.strong).lineLimit(1).minimumScaleFactor(0.92).foregroundStyle(Palette.keyGlyph)
                         .frame(maxWidth: .infinity, minHeight: 50).background(Palette.key, in: Capsule())
                 }.buttonStyle(PressStyle())
             }

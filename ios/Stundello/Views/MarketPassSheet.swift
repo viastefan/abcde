@@ -129,7 +129,7 @@ struct MarketPassSheet: View {
     private func pick(_ key: String, _ title: String, _ value: Binding<String>) -> some View {
         let on = value.wrappedValue == key
         return Button { Haptics.select(); withAnimation(.soft) { value.wrappedValue = key } } label: {
-            Text(title).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.7).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
+            Text(title).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
                 .frame(maxWidth: .infinity, minHeight: 48).background(on ? Palette.action : Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])

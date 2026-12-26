@@ -320,14 +320,14 @@ struct ShiftDetailSheet: View {
                                     ObjectDetailView(row: ObjectRow(id: s.name, name: s.name, address: s.addressLine, imageUrl: SiteIconStore.shared.photos[s.name.lowercased()]))
                                 } label: {
                                     Text(T("Zum Objekt"))
-                                        .font(Typo.strong).foregroundStyle(Palette.keyGlyph).lineLimit(1).minimumScaleFactor(0.8)
+                                        .font(Typo.strong).foregroundStyle(Palette.keyGlyph).lineLimit(1).minimumScaleFactor(0.92)
                                         .frame(maxWidth: .infinity, minHeight: 50)
                                         .background(Palette.key, in: Capsule())
                                 }
                                 .buttonStyle(PressStyle())
                                 Button { route(s) } label: {
                                     Text(T("Route"))
-                                        .font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                                        .font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.92)
                                         .frame(maxWidth: .infinity, minHeight: 50)
                                         .background(Palette.fill, in: Capsule())
                                 }

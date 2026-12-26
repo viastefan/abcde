@@ -173,7 +173,7 @@ struct SiteEditorSheet: View {
             // niedrig gehalten. Vorher sandfarben auf Sand, das ging im Blatt unter.
             HStack(spacing: 8) {
                 Image(systemName: symbol).font(.mark(15, .semibold)).foregroundStyle(Palette.link)
-                Text(title).font(Typo.strong).lineLimit(1).minimumScaleFactor(0.8).foregroundStyle(Palette.ink)
+                Text(title).font(Typo.strong).lineLimit(1).minimumScaleFactor(0.92).foregroundStyle(Palette.ink)
             }
             .frame(maxWidth: .infinity, minHeight: 46)
             .background(Palette.lift, in: Capsule())
@@ -373,7 +373,7 @@ struct InviteSheet: View {
                 ForEach(roles, id: \.0) { r in
                     let on = role == r.0
                     Button { Haptics.select(); role = r.0 } label: {
-                        Text(r.1).font(.pt(16, .bold)).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(r.1).font(.pt(16, .bold)).lineLimit(1).minimumScaleFactor(0.92)
                             .foregroundStyle(on ? Palette.ink : Palette.soft)
                             .frame(maxWidth: .infinity, minHeight: 46)
                             .background { if on { Capsule().fill(Palette.lift).shadow(color: .black.opacity(0.06), radius: 5, y: 2) } }

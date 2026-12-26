@@ -2020,3 +2020,13 @@
 "Deine Nachträge" = "Ваши корректировки";
 "Wartet" = "Ожидает";
 "Arbeitszeit" = "Рабочее время";
+"Läuft seit %@" = "Идёт с %@";
+"1 Punkt" = "1 пункт";
+"Jeder Punkt wird sofort gespeichert." = "Каждый пункт сохраняется сразу.";
+"Rundgang abbrechen?" = "Прервать обход?";
+"Rundgang verwerfen" = "Удалить обход";
+"Es ist noch nichts aufgenommen." = "Пока ничего не записано.";
+"Alle Punkte und Fotos dieses Rundgangs werden gelöscht." = "Все пункты и фото этого обхода будут удалены.";
+"Beendete Rundgänge stehen danach hier als Bericht. Dann kannst du auch einen neuen starten." = "Завершённые обходы появятся здесь как отчёт. После этого можно начать новый.";
+"Später weitermachen" = "Продолжить позже";
+"Begonnen: %@" = "Начат: %@";

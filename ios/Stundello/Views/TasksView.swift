@@ -79,7 +79,7 @@ struct TaskCard: View {
         Card(padding: 18) {
             HStack(spacing: 14) {
                 Image(systemName: task.isComplete ? "checkmark.circle.fill" : "circle")
-                    .font(.system(.title2, design: .default, weight: .semibold))
+                    .font(.pt(22, .bold))
                     .foregroundStyle(task.isComplete ? Palette.live : Palette.faint)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(task.title ?? T("Aufgabe"))

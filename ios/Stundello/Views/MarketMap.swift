@@ -127,7 +127,7 @@ struct MarketMapCard: View {
     private func radius(_ r: Int) -> some View {
         let on = data.here.radiusKm == r
         return Button { Haptics.select(); onRadius(r) } label: {
-            Text("\(r) km").font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.8)
+            Text("\(r) km").font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92)
                 .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
                 .frame(maxWidth: .infinity, minHeight: 48)
                 .background(on ? Palette.ink : Palette.lift, in: Capsule())

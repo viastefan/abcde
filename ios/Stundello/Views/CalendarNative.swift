@@ -288,7 +288,7 @@ struct CalendarNativeView: View {
         let colors = dots(k, selected: isSel)
         return VStack(spacing: 4) {
             Text("\(cal.component(.day, from: d))")
-                .font(.system(size: 16, weight: isToday || isSel ? .heavy : .semibold))
+                .font(.pt(15, .semibold))
                 .foregroundStyle(isSel ? Palette.startGlyph : (isToday || holidays[k] != nil ? Palette.live : Palette.ink))
             HStack(spacing: 3) {
                 if doneOn(k) { doneMark(isSel ? Palette.startGlyph : Palette.soft) }

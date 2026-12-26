@@ -164,7 +164,7 @@ struct ShiftActionsBlock: View {
                                 }
                                 Text(a.title(planned: info?.planned ?? true)).font(.pt(16, .bold)).tracking(-0.2).foregroundStyle(Palette.ink)
                                     // Eine Zeile, alle vier Kacheln gleich (Stefan, 26.12.2026, 06:39): „Krank melden" brach um.
-                                    .lineLimit(1).minimumScaleFactor(0.8)
+                                    .lineLimit(1).minimumScaleFactor(0.92)
                                 Spacer(minLength: 0)
                             }
                             .padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: 56)

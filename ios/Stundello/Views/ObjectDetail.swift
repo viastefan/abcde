@@ -443,7 +443,7 @@ struct ObjectDetailView: View {
 
     private func tile(_ value: String, _ label: String) -> some View {
         VStack(spacing: 2) {
-            Text(value).font(.pt(19, .heavy)).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
+            Text(value).font(.pt(19, .heavy)).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.92)
             Text(label).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 13)

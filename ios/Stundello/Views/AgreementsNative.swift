@@ -181,7 +181,7 @@ struct AgreementSheet: View {
                 if s.isEmpty { Color.clear.frame(height: 12) } else {
                     let head = s.count < 80 && s.range(of: #"^(§\s*\d+|\d{1,2}\.\s+\S)"#, options: .regularExpression) != nil
                     let fresh = a.before != nil && a.status == "open" && !old.contains(s)
-                    Text(line).font(.system(.callout, weight: head ? .bold : .regular)).foregroundStyle(ink).lineSpacing(3)
+                    Text(line).font(.pt(15, head ? .bold : .regular)).foregroundStyle(ink).lineSpacing(3)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.vertical, 1).padding(.horizontal, 6)
                         .background(fresh ? Color(hex: 0x38495B).opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
@@ -276,7 +276,7 @@ struct AgreementSheet: View {
 
     private func quiet(_ t: String, red: Bool = false, _ go: @escaping () -> Void) -> some View {
         Button { Haptics.tap(); go() } label: {
-            Text(t).font(Typo.strong).foregroundStyle(red ? Palette.danger : Palette.ink).lineLimit(1).minimumScaleFactor(0.75)
+            Text(t).font(Typo.strong).foregroundStyle(red ? Palette.danger : Palette.ink).lineLimit(1).minimumScaleFactor(0.92)
                 .padding(.horizontal, 10).frame(maxWidth: .infinity, minHeight: 52).background(Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle())

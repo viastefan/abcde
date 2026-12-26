@@ -37,6 +37,8 @@ struct WalkNativeView: View {
     @State private var busy = false
     @State private var live: WalkItem?
     @State private var report: WalkItem?
+    @State private var askStop = false
+    @State private var askEnd = false
 
     private struct R: Decodable { var walks: LossyList<WalkItem>? }
     private struct One: Decodable { var walk: WalkItem }
@@ -48,6 +50,10 @@ struct WalkNativeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 start
+                if past.isEmpty, loaded {
+                    Text(T("Beendete Rundgänge stehen danach hier als Bericht. Dann kannst du auch einen neuen starten."))
+                        .font(.pt(15, .medium)).foregroundStyle(Palette.soft).multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.horizontal, 12)
+                }
                 if !past.isEmpty {
                     SectionTitle(text: T("Frühere Rundgänge"))
                     VStack(spacing: 10) {
@@ -73,6 +79,10 @@ struct WalkNativeView: View {
         .sheet(item: $report) { w in
             WalkReportSheet(walk: w).presentationDetents(Metrics.tall).schiftaSheet()
         }
+        .confirmationDialog(T("Rundgang beenden?"), isPresented: $askEnd, titleVisibility: .visible) {
+            if let r = running { Button(T("Beenden und Bericht ansehen")) { end(r) } }
+            Button(T("Weitergehen"), role: .cancel) {}
+        }
     }
 
     private var start: some View {
@@ -81,7 +91,25 @@ struct WalkNativeView: View {
                 .frame(height: 250).accessibilityHidden(true)
             if let r = running {
                 Text(r.title).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
-                PrimaryButton(title: T("Weitergehen"), isLoading: false) { live = r }
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                // Was gerade ist und wo es liegt (Stefan, 26.12.2026, 08:08): sonst weiß niemand, ob etwas verloren geht.
+                VStack(spacing: 2) {
+                    Text(T("Begonnen: %@", Fmt.stamp(iso: r.startedAt)) + ", " + (r.entries.count == 1 ? T("1 Punkt") : T("%d Punkte", r.entries.count)))
+                        .font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+                    Text(T("Jeder Punkt wird sofort gespeichert.")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+                }
+                .multilineTextAlignment(.center)
+                PrimaryButton(title: T("Weitergehen"), isLoading: busy) { live = r }
+                HStack(spacing: 8) {
+                    side(T("Abbrechen"), danger: true) { askStop = true }
+                    // Ohne Punkt gibt es noch keinen Bericht, dann bleibt nur Weitergehen oder Abbrechen.
+                    if !r.entries.isEmpty { side(T("Beenden"), danger: false) { askEnd = true } }
+                }
+                .disabled(busy)
+                .confirmationDialog(T("Rundgang abbrechen?"), isPresented: $askStop, titleVisibility: .visible) {
+                    Button(T("Rundgang verwerfen"), role: .destructive) { stop(r) }
+                    Button(T("Weitergehen"), role: .cancel) {}
+                } message: { Text(r.entries.isEmpty ? T("Es ist noch nichts aufgenommen.") : T("Alle Punkte und Fotos dieses Rundgangs werden gelöscht.")) }
             } else {
                 VStack(spacing: 4) {
                     Text(site.isEmpty ? T("Wo gehst du durch?") : site).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
@@ -111,6 +139,44 @@ struct WalkNativeView: View {
         }
         .padding(22)
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 38, style: .continuous)).environment(\.onCard, true)
+    }
+
+    private func side(_ title: String, danger: Bool, go: @escaping () -> Void) -> some View {
+        Button { Haptics.tap(); go() } label: {
+            Text(title).font(.pt(15, .semibold)).foregroundStyle(danger ? Palette.danger : Palette.ink)
+                .frame(maxWidth: .infinity).frame(height: 44)
+                .background(danger ? Palette.danger.opacity(0.1) : Palette.fill, in: Capsule()).contentShape(Capsule())
+        }
+        .buttonStyle(PressStyle())
+    }
+
+    private func stop(_ w: WalkItem) {
+        guard !busy else { return }
+        busy = true
+        Task {
+            do {
+                struct Gone: Decodable { var ok: Bool? }
+                let _: Gone = try await state.api.request("PATCH", "api/walkthroughs", body: ["id": w.id, "action": "delete"])
+                Haptics.notify(.success)
+                withAnimation(.schifta) { walks.removeAll { $0.id == w.id }; site = w.title }
+                await load()
+            } catch { state.notice = state.handle(error) }
+            busy = false
+        }
+    }
+
+    private func end(_ w: WalkItem) {
+        guard !busy else { return }
+        busy = true
+        Task {
+            do {
+                let r: One = try await state.api.request("PATCH", "api/walkthroughs", body: ["id": w.id, "action": "finish"])
+                Haptics.notify(.success)
+                await load()
+                report = r.walk
+            } catch { state.notice = state.handle(error) }
+            busy = false
+        }
     }
 
     private func row(_ w: WalkItem) -> some View {
@@ -205,7 +271,9 @@ struct WalkLiveView: View {
             CameraView { i, _ in withAnimation(.schifta) { shot = i } }.ignoresSafeArea()
         }
         .confirmationDialog(T("Rundgang beenden?"), isPresented: $ask, titleVisibility: .visible) {
-            Button(T("Beenden und Bericht ansehen")) { finish() }
+            if !walk.entries.isEmpty { Button(T("Beenden und Bericht ansehen")) { finish() } }
+            Button(T("Später weitermachen")) { dismiss() }
+            Button(T("Rundgang verwerfen"), role: .destructive) { drop() }
             Button(T("Weitergehen"), role: .cancel) {}
         }
         .interactiveDismissDisabled()
@@ -224,7 +292,7 @@ struct WalkLiveView: View {
                 }
             }
             Spacer(minLength: 0)
-            Button { if walk.entries.isEmpty { dismiss() } else { ask = true } } label: {
+            Button { ask = true } label: {
                 Text(T("Fertig")).font(Typo.strong).foregroundStyle(Palette.keyGlyph).padding(.horizontal, 20).frame(height: 44).background(Palette.key, in: Capsule())
             }
             .buttonStyle(PressStyle()).disabled(busy)
@@ -240,7 +308,7 @@ struct WalkLiveView: View {
                     Button { Haptics.select(); withAnimation(.snappy(duration: 0.25)) { grade = g } } label: {
                         HStack(spacing: 6) {
                             Image(systemName: g.symbol).font(.mark(13, .heavy))
-                            Text(g.short).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.75)
+                            Text(g.short).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92)
                         }
                         .padding(.horizontal, 8)
                         .foregroundStyle(grade == g ? .white : Color(hex: g.hex)).frame(maxWidth: .infinity, minHeight: 46)
@@ -290,6 +358,21 @@ struct WalkLiveView: View {
                 withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { walk = r.walk; note = ""; shot = nil; grade = .ok }
                 typing = false
             } catch { self.error = state.handle(error); Haptics.notify(.error) }
+            busy = false
+        }
+    }
+
+    /// Verwerfen löscht Punkte und Fotos dieses Rundgangs, danach steht die Seite wieder auf „Losgehen".
+    private func drop() {
+        guard !busy else { return }
+        busy = true
+        Task {
+            do {
+                struct Gone: Decodable { var ok: Bool? }
+                let _: Gone = try await state.api.request("PATCH", "api/walkthroughs", body: ["id": walk.id, "action": "delete"])
+                Haptics.notify(.success)
+                dismiss()
+            } catch { self.error = state.handle(error) }
             busy = false
         }
     }
@@ -354,7 +437,7 @@ struct WalkReportSheet: View {
                         let n = walk.entries.filter { $0.category == g.rawValue }.count
                         VStack(alignment: .leading, spacing: 2) {
                             Text("\(n)").font(.pt(32, .heavy)).foregroundStyle(Color(hex: g.hex))
-                            Text(g.title).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.7)
+                            Text(g.title).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.92)
                         }
                         .padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Color(hex: g.hex).opacity(0.11), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                         .accessibilityElement(children: .combine)

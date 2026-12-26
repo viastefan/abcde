@@ -63,7 +63,7 @@ struct ImportSourceGrid: View {
                 Button { pick(s) } label: {
                     HStack(spacing: 10) {
                         Image(systemName: s.symbol).font(.mark(17, .bold)).foregroundStyle(Palette.live).frame(width: 24)
-                        Text(s.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.75)
+                        Text(s.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.92)
                         Spacer(minLength: 0)
                     }
                     .padding(.horizontal, 14).frame(maxWidth: .infinity, minHeight: 58)

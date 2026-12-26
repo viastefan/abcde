@@ -67,7 +67,7 @@ struct LoginView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                             Text(cleanEmail)
                                 .font(.pt(19, .bold)).foregroundStyle(Palette.ink)
-                                .lineLimit(1).minimumScaleFactor(0.6)
+                                .lineLimit(1).minimumScaleFactor(0.92)
                         }
                     }
 

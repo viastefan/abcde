@@ -119,7 +119,7 @@ struct AbsencesView: View {
                         Button { Haptics.tap(); newKind = k } label: {
                             VStack(spacing: 10) {
                                 Image(k.image).resizable().scaledToFit().frame(width: 46, height: 46)
-                                Text(k.title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                                Text(k.title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.92)
                             }
                             .frame(maxWidth: .infinity).padding(.vertical, 18)
                             .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous)).environment(\.onCard, true)
@@ -573,7 +573,7 @@ struct NewAbsenceSheet: View {
                             // Zeichen als Schablone: im gewählten, dunklen Feld war es sonst dunkel auf dunkel und unsichtbar.
                             HStack(spacing: 6) {
                                 Image(k.image).renderingMode(.template).resizable().scaledToFit().frame(width: 20, height: 20)
-                                Text(k.title).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                                Text(k.title).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92)
                             }
                             .foregroundStyle(kind == k ? Palette.startGlyph : Palette.ink)
                             .padding(.horizontal, 8)

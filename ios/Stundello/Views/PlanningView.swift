@@ -280,7 +280,7 @@ struct PlanningView: View {
                         SitePhotoBadge(name: mv.entry.place, size: 46, mark: true)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(mv.entry.place).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                            Text(when(mv.entry.date ?? "", mv.entry.startTime ?? "", mv.entry.endTime)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+                            Text(when(mv.entry.date ?? "", mv.entry.startTime ?? "", mv.entry.endTime)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.92)
                         }
                         Spacer(minLength: 6)
                         Button { Haptics.tap(); sheet = .move(e.id, mv) } label: {
@@ -418,7 +418,7 @@ struct PlanningView: View {
                         SitePhotoBadge(name: p.siteName ?? "", size: 48, mark: true)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(p.siteName ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                            Text(when(p.date, p.startTime, p.endTime)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+                            Text(when(p.date, p.startTime, p.endTime)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.92)
                             Button { Haptics.tap(); sheet = .proposal(row.run, p) } label: {
                                 HStack(spacing: 6) {
                                     if let best { Avatar(name: best.name, size: 24, email: best.email); Text(firstName(best.name)) } else { Text(T("Niemand frei")) }

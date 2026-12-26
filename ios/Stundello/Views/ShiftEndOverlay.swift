@@ -79,7 +79,7 @@ struct ShiftEndOverlay: View {
             HStack(spacing: 14) {
                 if let p = ceremony.place, !p.isEmpty { SitePhotoBadge(name: p, size: 46) }
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(ceremony.place ?? T("Schicht")).font(.pt(18, .bold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.75)
+                    Text(ceremony.place ?? T("Schicht")).font(.pt(18, .bold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.92)
                     Text(T("gearbeitet")).font(Typo.small).foregroundStyle(Palette.soft)
                 }
                 .layoutPriority(1)
@@ -107,7 +107,7 @@ struct ShiftEndOverlay: View {
                         Text(T("Eintrag %d", s.no)).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
                         Text(grouped(s.checksum)).font(.system(size: 14, weight: .semibold, design: .monospaced)).foregroundStyle(Palette.ink)
                     }
-                    .lineLimit(1).minimumScaleFactor(0.8).padding(.top, 5)
+                    .lineLimit(1).minimumScaleFactor(0.92).padding(.top, 5)
                     .accessibilityLabel(T("Prüfsumme") + " " + s.checksum)
                 }
             }
@@ -268,7 +268,7 @@ private struct LetterRise: View {
             }
         }
         .kerning(-1.2)
-        .lineLimit(1).minimumScaleFactor(0.7)
+        .lineLimit(1).minimumScaleFactor(0.92)
         .accessibilityElement(children: .ignore).accessibilityLabel(text)
         .onAppear { on = true }
     }

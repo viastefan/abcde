@@ -662,7 +662,7 @@ struct GigCard: View {
                     VStack(alignment: .leading, spacing: 5) {
                         HStack(spacing: 8) {
                             Circle().fill(tone).frame(width: 10, height: 10)
-                            Text(gig.name).font(.pt(15, .heavy)).foregroundStyle(tone).lineLimit(1).minimumScaleFactor(0.7)
+                            Text(gig.name).font(.pt(15, .heavy)).foregroundStyle(tone).lineLimit(1).minimumScaleFactor(0.92)
                         }
                         .padding(.bottom, 4)
                         Text(MarketKind.day(gig.date)).font(.pt(22, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)

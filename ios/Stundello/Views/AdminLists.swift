@@ -378,7 +378,7 @@ private struct MaterialTrack: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Capsule().fill(i <= step ? (urgent ? Palette.danger : Palette.live) : Palette.fill).frame(height: 7)
                     Text(i == 0 && step == 0 && urgent ? T("Dringend") : name).font(.pt(15, i == step ? .heavy : .semibold))
-                        .foregroundStyle(i == step ? (urgent ? Palette.danger : Palette.ink) : Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+                        .foregroundStyle(i == step ? (urgent ? Palette.danger : Palette.ink) : Palette.soft).lineLimit(1).minimumScaleFactor(0.92)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

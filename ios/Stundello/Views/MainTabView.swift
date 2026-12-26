@@ -289,7 +289,7 @@ struct FloatingTabBar: View {
                         Text(item.title)
                             .font(.mark(13, on ? .bold : .medium))
                             .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+                            .minimumScaleFactor(0.92)
                     }
                     .foregroundStyle(on ? Palette.ink : Palette.faint)
                     .frame(maxWidth: .infinity, minHeight: 46)

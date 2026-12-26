@@ -146,7 +146,30 @@ extension Font {
         min(UIFontMetrics.default.scaledValue(for: size), size * most)
     }
     static func pt(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
-        Font(UIFont.systemFont(ofSize: grown(size, size >= 26 ? 1.3 : 1.6), weight: calm(weight)))
+        let step = even(size)
+        return Font(UIFont.systemFont(ofSize: grown(step, step >= 26 ? 1.3 : 1.6), weight: tone(step, weight)))
+    }
+    /// Eine Schriftskala für die ganze App (Stefan, 26.12.2026, 08:09: „riesiges Problem mit der Font-Vereinheitlichung").
+    /// Vorher gab es 27 Größen und 51 Mischungen. Jetzt landet jede Angabe auf einer dieser Stufen:
+    /// 14 Nebenzeile, 15 Eintrag, 17 Text und Taste, 20 Abschnitt, 22 Kartentitel, 28 Seitentitel, 34 Begrüßung. Ab 37 nur große Zahlen.
+    private static func even(_ size: CGFloat) -> CGFloat {
+        switch size {
+        case ..<14.9: return 14
+        case ..<16.9: return 15
+        case ..<18.9: return 17
+        case ..<21.9: return 20
+        case ..<25.9: return 22
+        case ..<30.9: return 28
+        case ..<36.9: return 34
+        default: return size
+        }
+    }
+    /// Nur drei Stärken: Überschriften (ab 20) kräftig, Einträge und Tasten halbfett, Fließtext ruhig.
+    private static func tone(_ size: CGFloat, _ weight: Font.Weight) -> UIFont.Weight {
+        switch weight {
+        case .ultraLight, .thin, .light, .regular, .medium: return calm(.medium)
+        default: return calm(size >= 20 ? .heavy : .semibold)
+        }
     }
     /// Feste Größe ohne Mitwachsen, aber mit denselben Stärken wie `.pt` (Stefan, 25.12.2026, 18:12: „dieses Font weight
     /// auf alle Titel in der App"): für Stellen, die vorher die nackte Systemschrift nahmen (Uhr, Kürzel im Bild, kleine Marken).

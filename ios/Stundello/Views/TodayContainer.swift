@@ -210,7 +210,7 @@ struct TodayContainer: View {
                     VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 6) {
                         Image(systemName: "calendar").font(.mark(13, .semibold))
-                        Text(shortDay).font(.pt(14, .medium)).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(shortDay).font(.pt(14, .medium)).lineLimit(1).minimumScaleFactor(0.92)
                     }
                     .foregroundStyle(Color.white.opacity(0.85))
                     HStack(alignment: .firstTextBaseline, spacing: 5) {
@@ -227,12 +227,12 @@ struct TodayContainer: View {
                 }
                 VStack(alignment: list.isEmpty ? .leading : .trailing, spacing: 3) {
                     if !list.isEmpty {
-                        Text(T("Heute gearbeitet")).font(.pt(14, .medium)).foregroundStyle(Color.white.opacity(0.85)).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(T("Heute gearbeitet")).font(.pt(14, .medium)).foregroundStyle(Color.white.opacity(0.85)).lineLimit(1).minimumScaleFactor(0.92)
                     }
                     // Weniger Text (Stefan, 25.12.2026, 17:49): ein Wort mit Haken statt eines Satzes. Dass es gemeldet ist, sagt VoiceOver weiter.
                     HStack(spacing: 6) {
                         DrawnCheck().frame(width: 11, height: 8.5)
-                        Text(T("Alles erledigt")).font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(T("Alles erledigt")).font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.92)
                     }
                     .foregroundStyle(Color.white)
                     .accessibilityElement(children: .ignore)
@@ -327,7 +327,7 @@ struct TodayContainer: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(T("Als Nächstes")).font(.pt(13, .semibold)).foregroundStyle(Palette.soft)
                     Text([day, time].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.strong).monospacedDigit().foregroundStyle(Palette.ink)
-                        .lineLimit(1).minimumScaleFactor(0.8)
+                        .lineLimit(1).minimumScaleFactor(0.92)
                     if !n.isEmpty { Text(n).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
                 }
                 .layoutPriority(1)
@@ -721,7 +721,7 @@ struct TodayContainer: View {
             .layoutPriority(1)
             Spacer(minLength: 8)
             if entries.count > 1, !allDone {
-                Text(T("%d von %d erledigt", doneCount, entries.count)).font(.pt(15, .bold)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+                Text(T("%d von %d erledigt", doneCount, entries.count)).font(.pt(15, .bold)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.92)
             }
             Button { Haptics.tap(); state.planAsMonth = true; state.openPlan() } label: {
                 Image(systemName: "calendar").font(.mark(15, .bold)).foregroundStyle(Palette.ink)

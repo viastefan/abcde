@@ -2218,3 +2218,13 @@
 "Zeit prüfen" = "Check the time";
 "Deine Nachträge" = "Your corrections";
 "Wartet" = "Waiting";
+"Läuft seit %@" = "Running since %@";
+"1 Punkt" = "1 point";
+"Jeder Punkt wird sofort gespeichert." = "Every point is saved right away.";
+"Rundgang abbrechen?" = "Cancel walkthrough?";
+"Rundgang verwerfen" = "Discard walkthrough";
+"Es ist noch nichts aufgenommen." = "Nothing has been recorded yet.";
+"Alle Punkte und Fotos dieses Rundgangs werden gelöscht." = "All points and photos of this walkthrough will be deleted.";
+"Beendete Rundgänge stehen danach hier als Bericht. Dann kannst du auch einen neuen starten." = "Finished walkthroughs appear here as a report. Then you can start a new one.";
+"Später weitermachen" = "Continue later";
+"Begonnen: %@" = "Started: %@";
