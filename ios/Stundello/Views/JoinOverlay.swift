@@ -21,8 +21,8 @@ struct JoinOverlay: View {
                     .multilineTextAlignment(.center).padding(.top, 8).padding(.horizontal, 8)
                 Spacer(minLength: 0)
                 Button { close(); if !mine { state.openChat() } } label: {
-                    Text(mine ? T("Los geht's") : T("Hallo sagen")).font(.pt(18, .heavy)).foregroundStyle(Palette.startGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 58).background(Palette.action, in: Capsule())
+                    Text(mine ? T("Los geht's") : T("Hallo sagen")).font(.pt(18, .heavy)).foregroundStyle(Palette.keyGlyph)
+                        .frame(maxWidth: .infinity, minHeight: 58).background(Palette.key, in: Capsule())
                 }.buttonStyle(PressStyle())
                 if !mine {
                     Button { close() } label: { Text(T("Später")).font(.pt(17, .bold)).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 50) }

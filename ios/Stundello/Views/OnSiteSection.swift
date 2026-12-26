@@ -251,9 +251,9 @@ private struct SaveBar: View {
             busy = true
             Task { if await save() { dismiss() }; busy = false }
         } label: {
-            Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Text(T("Speichern")) } }
-                .font(.pt(18, .heavy)).foregroundStyle(Palette.startGlyph)
-                .frame(maxWidth: .infinity, minHeight: 58).background(Palette.action, in: Capsule())
+            Group { if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(T("Speichern")) } }
+                .font(.pt(18, .heavy)).foregroundStyle(Palette.keyGlyph)
+                .frame(maxWidth: .infinity, minHeight: 58).background(Palette.key, in: Capsule())
         }
         .buttonStyle(PressStyle()).disabled(!enabled || busy).opacity(enabled ? 1 : 0.35)
         .padding(.horizontal, Metrics.pagePadding).padding(.vertical, 10).background(Palette.paper)

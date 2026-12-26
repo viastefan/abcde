@@ -166,9 +166,9 @@ struct InvitationSheet: View {
     private var actions: some View {
         VStack(spacing: 4) {
             Button(action: resend) {
-                Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Text(T("Erneut senden")) } }
-                    .font(.pt(18, .heavy)).foregroundStyle(Palette.startGlyph)
-                    .frame(maxWidth: .infinity, minHeight: 58).background(Palette.action, in: Capsule())
+                Group { if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(T("Erneut senden")) } }
+                    .font(.pt(18, .heavy)).foregroundStyle(Palette.keyGlyph)
+                    .frame(maxWidth: .infinity, minHeight: 58).background(Palette.key, in: Capsule())
             }
             .buttonStyle(PressStyle()).disabled(busy)
             HStack(spacing: 8) {

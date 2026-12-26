@@ -22,9 +22,9 @@ struct AvenConsentCard: View {
             HStack(spacing: 10) {
                 Button { allow() } label: {
                     Group {
-                        if busy { ProgressView().tint(Palette.paper) } else { Text(T("Erlauben")).font(Typo.strong).foregroundStyle(Palette.paper) }
+                        if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(T("Erlauben")).font(Typo.strong).foregroundStyle(Palette.keyGlyph) }
                     }
-                    .frame(maxWidth: .infinity, minHeight: 52).background(Palette.action, in: Capsule())
+                    .frame(maxWidth: .infinity, minHeight: 52).background(Palette.key, in: Capsule())
                 }
                 Button { Haptics.tap(); done(false) } label: {
                     Text(T("Nicht jetzt")).font(Typo.strong).foregroundStyle(Palette.soft).padding(.horizontal, 16).frame(minHeight: 52)

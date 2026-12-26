@@ -22,8 +22,8 @@ struct FirstSiteCard: View {
                         Image(systemName: "plus").font(.mark(18, .heavy))
                         Text(T("Objekt hinzufügen")).font(.pt(19, .heavy))
                     }
-                    .foregroundStyle(Palette.startGlyph)
-                    .frame(maxWidth: .infinity, minHeight: 62).background(Palette.action, in: Capsule())
+                    .foregroundStyle(Palette.keyGlyph)
+                    .frame(maxWidth: .infinity, minHeight: 62).background(Palette.key, in: Capsule())
                 }
                 .buttonStyle(PressStyle()).padding(.top, 26)
             }

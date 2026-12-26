@@ -163,7 +163,7 @@ struct CompanyNativeView: View {
 
     private func small(_ t: String, _ go: @escaping () -> Void) -> some View {
         Button(action: go) {
-            Text(t).font(.pt(15, .heavy)).foregroundStyle(Palette.startGlyph).padding(.horizontal, 18).frame(minHeight: 44).background(Palette.action, in: Capsule())
+            Text(t).font(.pt(15, .heavy)).foregroundStyle(Palette.keyGlyph).padding(.horizontal, 18).frame(minHeight: 44).background(Palette.key, in: Capsule())
         }.buttonStyle(PressStyle())
     }
 

@@ -83,8 +83,8 @@ struct EarningsView: View {
                         }
                         NavigationLink { PayrollAdminView() } label: {
                             Label(T("Löhne freigeben und auszahlen"), systemImage: "arrow.right")
-                                .font(.pt(16, .heavy)).foregroundStyle(Palette.startGlyph)
-                                .frame(maxWidth: .infinity, minHeight: 54).background(Palette.action, in: Capsule())
+                                .font(.pt(16, .heavy)).foregroundStyle(Palette.keyGlyph)
+                                .frame(maxWidth: .infinity, minHeight: 54).background(Palette.key, in: Capsule())
                         }.buttonStyle(PressStyle())
                     }
                 }
@@ -118,7 +118,7 @@ struct EarningsView: View {
         // ohne Zeichen in der Ecke. Vorher fast schwarz mit einem Preisschild.
         .background(LinearGradient(stops: [.init(color: Color(hex: 0x0A132A), location: 0),
                                            .init(color: Color(hex: 0x14306B), location: 0.55),
-                                           .init(color: Color(hex: 0x2B6CC4), location: 1)],
+                                           .init(color: Color(hex: 0x4D657E), location: 1)],
                                    startPoint: .topLeading, endPoint: .bottomTrailing),
                     in: RoundedRectangle(cornerRadius: 36, style: .continuous))
     }
@@ -138,7 +138,7 @@ struct EarningsView: View {
         var parts: [(String, Double, UInt32)] = []
         parts.append((T("Grundlohn"), r.baseAmount ?? 0, 0x0A132A))
         parts.append((T("Nacht"), r.nightAmount ?? 0, 0x5B5BD6))
-        parts.append((T("Sonntag"), r.sundayAmount ?? 0, 0x0E549F))
+        parts.append((T("Sonntag"), r.sundayAmount ?? 0, 0x38495B))
         parts.append((T("Feiertag"), r.holidayAmount ?? 0, 0x18A3A3))
         parts.append((T("Bonus"), r.bonusAmount ?? 0, 0xE9B90F))
         parts = parts.filter { (p: (String, Double, UInt32)) -> Bool in p.1 > 0 }
@@ -404,9 +404,9 @@ struct KeyAddSheet: View {
                 Stepper(value: $count, in: 1...20) { Text(T("%d Stück", count)).font(Typo.strong).foregroundStyle(Palette.ink) }
                 TextField(T("Notiz (optional)"), text: $note, axis: .vertical).lineLimit(1...3).fieldStyle()
                 Button { save() } label: {
-                    Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Text(T("Anlegen")) } }
-                        .font(.pt(19, .heavy)).foregroundStyle(Palette.startGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 58).background(site.isEmpty ? Palette.faint.opacity(0.55) : Palette.action, in: Capsule())
+                    Group { if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(T("Anlegen")) } }
+                        .font(.pt(19, .heavy)).foregroundStyle(Palette.keyGlyph)
+                        .frame(maxWidth: .infinity, minHeight: 58).background(site.isEmpty ? AnyShapeStyle(Palette.faint.opacity(0.55)) : Palette.key, in: Capsule())
                 }.buttonStyle(PressStyle()).disabled(site.isEmpty || busy)
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.bottom, 30)

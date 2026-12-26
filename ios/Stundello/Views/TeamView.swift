@@ -111,8 +111,8 @@ struct TeamView: View {
             if state.lens == .admin {
                 Button { showInvite = true } label: {
                     Text(T("Mitarbeiter einladen")).font(.pt(17, .heavy))
-                        .foregroundStyle(Palette.startGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 52).background(Palette.action, in: Capsule())
+                        .foregroundStyle(Palette.keyGlyph)
+                        .frame(maxWidth: .infinity, minHeight: 52).background(Palette.key, in: Capsule())
                 }.buttonStyle(PressStyle())
             }
         }

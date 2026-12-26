@@ -200,9 +200,9 @@ struct ConnectorsNativeView: View {
                         .padding(.horizontal, 14).padding(.vertical, 12)
                         .background(Palette.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     Button { Task { await createToken() } } label: {
-                        Text(T("Erzeugen")).font(Typo.strong).foregroundStyle(Palette.startGlyph)
+                        Text(T("Erzeugen")).font(Typo.strong).foregroundStyle(Palette.keyGlyph)
                             .padding(.horizontal, 16).padding(.vertical, 12)
-                            .background(Palette.action, in: Capsule())
+                            .background(Palette.key, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).disabled(busy)
                 }
@@ -259,9 +259,9 @@ struct ConnectorsNativeView: View {
                         .padding(.horizontal, 14).padding(.vertical, 12)
                         .background(Palette.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     Button { Task { await saveKey() } } label: {
-                        Text(T("Speichern")).font(Typo.strong).foregroundStyle(Palette.startGlyph)
+                        Text(T("Speichern")).font(Typo.strong).foregroundStyle(Palette.keyGlyph)
                             .padding(.horizontal, 18).padding(.vertical, 11)
-                            .background(Palette.action, in: Capsule())
+                            .background(Palette.key, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).disabled(busy || byokKey.count < 20)
                 }

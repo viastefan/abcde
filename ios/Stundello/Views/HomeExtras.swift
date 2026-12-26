@@ -137,9 +137,9 @@ struct NewsStrip: View {
         switch t {
         case .urgent: return Color(hex: 0xD93A2B)
         // Nur Markentöne (17.12.2026): Blau, Navy, Cyan. Rot bleibt allein dem Dringenden.
-        case .money, .plan: return Color(light: 0x0E549F, dark: 0x5187C0)
-        case .team: return Color(light: 0x064588, dark: 0x5187C0)
-        case .reward: return Color(light: 0x0E549F, dark: 0x7CB5F2)
+        case .money, .plan: return Color(light: 0x38495B, dark: 0x587490)
+        case .team: return Color(light: 0x064588, dark: 0x587490)
+        case .reward: return Color(light: 0x38495B, dark: 0x5D7A98)
         case .general: return Color(light: 0x0A132A, dark: 0xB3BACC)
         }
     }
@@ -179,7 +179,7 @@ struct NewsStrip: View {
             ForEach(visible.filter { tone($0) == .urgent }) { item in strip(item) }
             if state.chatUnread > 0 {
                 Button { state.openChat() } label: {
-                    row(symbol: "bubble.left.and.bubble.right.fill", tint: Color(light: 0x0E549F, dark: 0x5187C0),
+                    row(symbol: "bubble.left.and.bubble.right.fill", tint: Color(light: 0x38495B, dark: 0x587490),
                         title: state.chatUnread == 1 ? T("1 neue Chat-Nachricht") : T("%d neue Chat-Nachrichten", state.chatUnread),
                         text: nil, urgent: false, dismiss: nil)
                 }

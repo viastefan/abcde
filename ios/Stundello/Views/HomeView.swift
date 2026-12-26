@@ -622,14 +622,14 @@ struct ShiftCard: View {
 
             Button(action: onStart) {
                 HStack(spacing: 12) {
-                    if busy { ProgressView().tint(quiet ? Palette.startGlyph : accent) } else {
+                    if busy { ProgressView().tint(quiet ? Palette.keyGlyph : accent) } else {
                         Image(systemName: "play.fill").font(.mark(20, .bold))
                         Text(T("Schicht starten")).font(.pt(20, .heavy))
                     }
                 }
-                .foregroundStyle(quiet ? Palette.startGlyph : accent)
+                .foregroundStyle(quiet ? Palette.keyGlyph : accent)
                 .frame(maxWidth: .infinity, minHeight: 62)
-                .background(quiet ? Palette.action : Color.white, in: Capsule())
+                .background(quiet ? Palette.key : AnyShapeStyle(Color.white), in: Capsule())
                 .shadow(color: .black.opacity(quiet ? 0 : 0.18), radius: 14, y: 8)
             }
             .buttonStyle(PressStyle())
@@ -716,7 +716,8 @@ struct ShiftCard: View {
     @ViewBuilder private func nextWhen(_ e: ScheduleEntry) -> some View {
         let day: String = {
             let today = Fmt.dayKey(Date())
-            if e.date == today { return T("Heute") }
+            // Die Karte heißt schon „Heute" (Stefan, 26.12.2026, 06:26: „Was ist mit dem Heute hier? Das raus").
+            if e.date == today { return "" }
             guard let d = Fmt.date(fromDayKey: e.date) else { return "" }
             let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()).map { Fmt.dayKey($0) }
             return e.date == tomorrow ? T("Morgen") + " · " + Fmt.dayShort(d) : Fmt.dayShort(d)
@@ -836,9 +837,9 @@ struct ShiftCard: View {
                         Image(systemName: "play.fill").font(.mark(20, .bold))
                         Text(T("Weiterarbeiten")).font(.pt(20, .heavy))
                     }
-                    .foregroundStyle(Palette.startGlyph)
+                    .foregroundStyle(Palette.keyGlyph)
                     .frame(maxWidth: .infinity, minHeight: 62)
-                    .background(Palette.action, in: Capsule())
+                    .background(Palette.key, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
                 Button(action: onEnd) {
@@ -862,9 +863,9 @@ struct ShiftCard: View {
                             if busy { ProgressView().tint(Palette.startGlyph) } else { Text(T("Beenden")) }
                         }
                         .font(Typo.strong)
-                        .foregroundStyle(Palette.startGlyph)
+                        .foregroundStyle(Palette.keyGlyph)
                         .frame(maxWidth: .infinity, minHeight: 56)
-                        .background(Palette.action, in: Capsule())
+                        .background(Palette.key, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
                     .disabled(busy)
@@ -1279,7 +1280,7 @@ struct SitePickSheet: View {
                     Image(systemName: changing ? "checkmark" : "play.fill").font(.mark(16, .heavy))
                     Text(changing ? T("Dieses Objekt nehmen") : T("Schicht hier starten")).font(.pt(18, .bold))
                 }
-                .foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 58).background(Palette.action, in: Capsule())
+                .foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 58).background(Palette.key, in: Capsule())
             }
             .buttonStyle(PressStyle())
         }

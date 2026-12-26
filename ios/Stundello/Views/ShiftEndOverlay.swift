@@ -54,8 +54,8 @@ struct ShiftEndOverlay: View {
                 Spacer(minLength: 0)
                 if landed {
                     Button { close() } label: {
-                        Text(T("Feierabend")).font(.pt(18, .heavy)).foregroundStyle(Palette.startGlyph)
-                            .frame(maxWidth: .infinity, minHeight: 58).background(Palette.action, in: Capsule())
+                        Text(T("Feierabend")).font(.pt(18, .heavy)).foregroundStyle(Palette.keyGlyph)
+                            .frame(maxWidth: .infinity, minHeight: 58).background(Palette.key, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
                     .modifier(Rise(on: shown > 3))
@@ -294,7 +294,7 @@ struct SealCheck: View {
     @State private var glow = false
 
     private var gradient: LinearGradient {
-        LinearGradient(colors: [Color(hex: 0x06163A), Color(hex: 0x064588), Color(hex: 0x5187C0)], startPoint: .topLeading, endPoint: .bottomTrailing)
+        LinearGradient(colors: [Color(hex: 0x06163A), Color(hex: 0x064588), Color(hex: 0x587490)], startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 
     var body: some View {
@@ -304,7 +304,7 @@ struct SealCheck: View {
                 .trim(from: 0, to: draw)
                 .stroke(gradient, style: StrokeStyle(lineWidth: size * 0.075, lineCap: .round, lineJoin: .round))
                 .frame(width: w, height: h)
-                .shadow(color: Color(hex: 0x0E549F).opacity(glow ? 0.34 : 0), radius: size * 0.09, y: size * 0.035)
+                .shadow(color: Color(hex: 0x38495B).opacity(glow ? 0.34 : 0), radius: size * 0.09, y: size * 0.035)
                 .scaleEffect(rise ? 1 : 0.86)
                 .opacity(rise ? 1 : 0)
         }

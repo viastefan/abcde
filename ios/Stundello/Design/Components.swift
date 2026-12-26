@@ -91,10 +91,11 @@ extension View {
 /// auch innerer Schatten, Liquid Glass"): helle gewölbte Kapsel mit Lichtkante oben, leiser Kante unten und
 /// einem flachen Schatten. Im Dunkeln dieselbe Form in der hellen Kartenfarbe.
 struct KeyFace: View {
+    var solid = false
     var body: some View {
-        // 26.12.2026 (neues Markensystem der Website): die Haupttaste ist Hellblau mit weißer Schrift,
-        // flach, ohne Linie und ohne Schatten. Vorher: weiße Kapsel mit feiner Linie.
-        Capsule().fill(Palette.action)
+        // 26.12.2026, 06:26 (Stefan: „Buttons eher weiß, wie Demo ansehen"): weiße Kapsel mit ganz flachem Schatten.
+        // `solid` ist die eine gefüllte Taste im Graublau (Anmelden auf dem ersten Bildschirm).
+        Capsule().fill(solid ? AnyShapeStyle(Palette.action) : Palette.key)
     }
 }
 
@@ -102,18 +103,20 @@ struct PrimaryButton: View {
     let title: String
     var isLoading: Bool = false
     var isEnabled: Bool = true
+    /// Gefüllt im Graublau mit weißer Schrift: nur dort, wo zwei Tasten untereinander stehen und eine führt.
+    var solid: Bool = false
     let action: () -> Void
 
     private var label: some View {
         HStack(spacing: 10) {
             if isLoading {
-                ProgressView().tint(Palette.startGlyph)
+                ProgressView().tint(solid ? Palette.startGlyph : Palette.keyGlyph)
             }
             Text(title)
                 .font(Typo.strong)
                 .multilineTextAlignment(.center)
         }
-        .foregroundStyle(Palette.startGlyph)
+        .foregroundStyle(solid ? Palette.startGlyph : Palette.keyGlyph)
         .frame(maxWidth: .infinity, minHeight: 30)
     }
 
@@ -132,7 +135,7 @@ struct PrimaryButton: View {
                         .padding(.horizontal, 24)
                         .padding(.vertical, 12)
                         .frame(minHeight: 60)
-                        .background { KeyFace() }
+                        .background { KeyFace(solid: solid) }
                         .contentShape(Capsule())
                 }
                 .buttonStyle(PressStyle())
@@ -330,7 +333,7 @@ struct Avatar: View {
             if isLive {
                 let d = max(8, size * 0.22)
                 let rim = max(1.5, size * 0.045)
-                Circle().fill(Color(light: 0x2262A7, dark: 0x3B86D6)).frame(width: d, height: d)
+                Circle().fill(Color(light: 0x41556A, dark: 0x587490)).frame(width: d, height: d)
                     .padding(rim).background(onCard ? Palette.surface : Palette.paper, in: Circle())
                     .offset(x: size * 0.1464 - d / 2 - rim, y: -(size * 0.1464 - d / 2 - rim))
                     .transition(.scale.combined(with: .opacity))
@@ -768,7 +771,7 @@ struct TarifTag: View {
     let tarif: String?
     var body: some View {
         let ultra = tarif == "ultra", plus = tarif == "team"
-        let tone = ultra ? Color(light: 0x064588, dark: 0x5187C0) : plus ? Color(light: 0x2F557D, dark: 0x9AB8D9) : Palette.soft
+        let tone = ultra ? Color(light: 0x064588, dark: 0x587490) : plus ? Color(light: 0x38495B, dark: 0x5D7A98) : Palette.soft
         // „Ultra" trägt die Limette der Website: die eine helle Stelle, sonst bleibt die App ruhig (25.12.2026).
         Text(ultra ? "Ultra" : plus ? "Plus" : "Free")
             .font(.pt(14, .heavy)).foregroundStyle(ultra ? Palette.limeInk : tone)

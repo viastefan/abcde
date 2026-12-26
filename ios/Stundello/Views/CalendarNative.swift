@@ -28,7 +28,7 @@ struct CalResponse: Decodable {
 }
 
 enum PersonColor {
-    static let palette: [Color] = [Color(hex: 0x3A4A5C), Color(hex: 0x2F7DE1), Color(hex: 0x2F67A3), Color(hex: 0x8E5CE6), Color(hex: 0xD6A21E), Color(hex: 0xD6477A), Color(hex: 0x1FA7B5), Color(hex: 0x7A8B2E)]
+    static let palette: [Color] = [Color(hex: 0x3A4A5C), Color(hex: 0x58738F), Color(hex: 0x44596F), Color(hex: 0x8E5CE6), Color(hex: 0xD6A21E), Color(hex: 0xD6477A), Color(hex: 0x1FA7B5), Color(hex: 0x7A8B2E)]
     static func color(_ email: String, in members: [CalMember]) -> Color {
         let i = members.firstIndex { $0.email.lowercased() == email.lowercased() } ?? abs(email.hashValue)
         return palette[i % palette.count]

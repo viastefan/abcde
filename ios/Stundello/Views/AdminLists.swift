@@ -283,8 +283,8 @@ struct MaterialNativeView: View {
                 HStack(spacing: 9) { chip(T("Toilettenpapier")); chip(T("Seife")) }
             }
             Button { Haptics.tap(); start = Start(label: nil) } label: {
-                Text(T("Etwas anderes")).font(Typo.strong).foregroundStyle(Palette.startGlyph)
-                    .padding(.horizontal, 30).frame(minHeight: 54).background(Palette.action, in: Capsule())
+                Text(T("Etwas anderes")).font(Typo.strong).foregroundStyle(Palette.keyGlyph)
+                    .padding(.horizontal, 30).frame(minHeight: 54).background(Palette.key, in: Capsule())
             }
             .buttonStyle(PressStyle())
         }
@@ -329,8 +329,8 @@ struct MaterialNativeView: View {
             if state.lens == .admin, !done {
                 let next = o.status == "bestellt" ? "erledigt" : "bestellt"
                 Button { Haptics.tap(); setStatus(o, next) } label: {
-                    Text(next == "erledigt" ? T("Ist da") : T("Als bestellt markieren")).font(Typo.strong).foregroundStyle(Palette.startGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 54).background(Palette.action, in: Capsule())
+                    Text(next == "erledigt" ? T("Ist da") : T("Als bestellt markieren")).font(Typo.strong).foregroundStyle(Palette.keyGlyph)
+                        .frame(maxWidth: .infinity, minHeight: 54).background(Palette.key, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
             }

@@ -263,7 +263,7 @@ struct ObjectDetailView: View {
                             Image(systemName: "play.fill").font(.mark(16, .heavy))
                             Text(T("Schicht hier starten")).font(.pt(18, .bold))
                         }
-                        .foregroundStyle(Palette.paper).frame(maxWidth: .infinity, minHeight: 58).background(Palette.action, in: Capsule())
+                        .foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 58).background(Palette.key, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -463,7 +463,7 @@ struct ObjectDetailView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(Money.eur(m)).font(.pt(36, .heavy)).tracking(-0.8).monospacedDigit().foregroundStyle(m < 0 ? Palette.danger : Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
-                        if let p = e.marginPct { Text(String(format: "%.0f %%", p)).font(.pt(16, .heavy)).foregroundStyle(p >= 0 ? Color(light: 0x234D79, dark: 0x7CB5F2) : Palette.danger) }
+                        if let p = e.marginPct { Text(String(format: "%.0f %%", p)).font(.pt(16, .heavy)).foregroundStyle(p >= 0 ? Color(light: 0x324252, dark: 0x5D7A98) : Palette.danger) }
                     }
                     Text(T("Marge")).font(Typo.body).foregroundStyle(Palette.soft)
                 }

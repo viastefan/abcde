@@ -500,7 +500,7 @@ struct MarketView: View {
             Text(title).font(.pt(26, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
             Text(sub).font(Typo.body).foregroundStyle(Palette.soft)
             if let button {
-                Button(action: go) { Text(button).font(Typo.strong).foregroundStyle(Palette.startGlyph).padding(.horizontal, 24).frame(minHeight: 50).background(Palette.action, in: Capsule()) }
+                Button(action: go) { Text(button).font(Typo.strong).foregroundStyle(Palette.keyGlyph).padding(.horizontal, 24).frame(minHeight: 50).background(Palette.key, in: Capsule()) }
                     .buttonStyle(PressStyle()).padding(.top, 10)
             }
         }
@@ -541,8 +541,8 @@ struct HelperCard: View {
                     WrapRow { ForEach(tags, id: \.self) { t in Text(t).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.ink).padding(.horizontal, 12).frame(minHeight: 34).background(Palette.fill, in: Capsule()) } }
                 }
                 Button { Haptics.tap(); go() } label: {
-                    Text(asked ? T("Angefragt") : T("Anfragen")).font(.pt(17, .heavy)).foregroundStyle(asked ? Palette.ink : Palette.startGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 52).background(asked ? Palette.fill : Palette.action, in: Capsule())
+                    Text(asked ? T("Angefragt") : T("Anfragen")).font(.pt(17, .heavy)).foregroundStyle(asked ? Palette.ink : Palette.keyGlyph)
+                        .frame(maxWidth: .infinity, minHeight: 52).background(asked ? AnyShapeStyle(Palette.fill) : Palette.key, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
             }
@@ -623,7 +623,7 @@ struct GigCard: View {
             let n = all.filter { $0.status == "angefragt" }.count
             if gig.state == "offen" && n > 0 { return (n == 1 ? T("1 Anfrage") : T("%d Anfragen", n), Palette.live) }
             switch gig.state {
-            case "voll": return (T("Besetzt"), Color(hex: 0x2F639A))
+            case "voll": return (T("Besetzt"), Color(hex: 0x41556A))
             case "vorbei": return (T("Vorbei"), Palette.soft)
             case "abgesagt": return (T("Abgesagt"), Palette.soft)
             default: return (T("Offen"), gig.color)
@@ -632,7 +632,7 @@ struct GigCard: View {
         if gig.state == "abgesagt", gig.mine != nil { return (T("Abgesagt"), Palette.soft) }
         if let b = gig.mine, b.isOn {
             if gig.state == "vorbei" { return b.forLead == nil && b.status == "bestaetigt" ? (T("Jetzt bewerten"), Palette.live) : (T("Erledigt"), Palette.soft) }
-            return b.status == "bestaetigt" ? (T("Du bist dabei"), Color(hex: 0x2F639A)) : (T("Angefragt"), gig.color)
+            return b.status == "bestaetigt" ? (T("Du bist dabei"), Color(hex: 0x41556A)) : (T("Angefragt"), gig.color)
         }
         if let m = gig.match { return (T("%d %% passt", m.score), MatchRing.tint(m.score)) }
         if gig.asked == true, gig.mine == nil { return (T("Fragt dich an"), Palette.live) }

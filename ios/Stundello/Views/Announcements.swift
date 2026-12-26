@@ -86,9 +86,9 @@ struct AnnouncementsView: View {
                                 else { Image(systemName: "checkmark").font(.mark(14, .heavy)) }
                                 Text(T("Gelesen")).font(Typo.strong)
                             }
-                            .foregroundStyle(Palette.startGlyph)
+                            .foregroundStyle(Palette.keyGlyph)
                             .padding(.horizontal, 22).frame(minHeight: 46)
-                            .background(Palette.action, in: Capsule())
+                            .background(Palette.key, in: Capsule())
                         }
                         .buttonStyle(PressStyle())
                         .disabled(busy != nil)
