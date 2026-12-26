@@ -434,7 +434,7 @@
 .rg-lands b{font-weight: var(--w-600)}
 .rg-flag{position:relative;display:block;flex:none;width:54px;height:54px;border-radius:50%;box-shadow:0 8px 16px -6px rgb(0 0 0/.35),inset 0 0 0 1px rgb(0 0 0/.06);overflow:hidden}
 .rg-flag::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 24%,rgb(255 255 255/.5),transparent 46%),radial-gradient(circle at 60% 90%,rgb(0 0 0/.2),transparent 55%)}
-.rg-flag.is-DE{background:linear-gradient(#0a152c 33.3%,#d5001c 33.3% 66.6%,#516a84 66.6%)}
+.rg-flag.is-DE{background:linear-gradient(black 33.3%,#d5001c 33.3% 66.6%,gold 66.6%)}
 .rg-flag.is-AT{background:linear-gradient(#d8232f 33.3%,#fff 33.3% 66.6%,#d8232f 66.6%)}
 .rg-flag.is-CH{background:linear-gradient(#fff,#fff) center/58% 19% no-repeat,linear-gradient(#fff,#fff) center/19% 58% no-repeat,#da291c}
 .rg-l{margin-top:22px;font-size:16px;font-weight: var(--w-600)}

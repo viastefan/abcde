@@ -155,7 +155,7 @@ export default function InspectionsView({ hideTitle = false }: { hideTitle?: boo
           <header>
             <Ring value={pct} size={112}><b>{judged}</b>/{rows.length}</Ring>
             <div>
-              <h3>{site}</h3>
+              <h3 className="insp-h">{site}</h3>
               <p>{bad > 0 ? t(bad === 1 ? "ko.bad1" : "ko.badN", { n: bad }) : judged === rows.length && judged > 0 ? t("ko.allGood") : t("ko.lead")}</p>
             </div>
             {judged < rows.length && <button type="button" className="ko-all" onClick={() => { setMsg(null); setAreas(rows.map((a) => ({ ...a, ok: a.ok ?? true }))); }}>{t(judged ? "ko.restGood" : "ko.everything")}</button>}

@@ -278,3 +278,10 @@ Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie
 - Abmelden in der Web-App ist bereits überall rot (geprüft im Code). sw.js v451.
 - Offen: Glas-Logo im Web-Login, Marktplatz-Profilkarte, Funktionen-Kacheln, Gewährleistungstext (Angaben von Stefan), App-Store-Link, NEXT_PUBLIC_APP_URL.
 
+
+## 26.12.2026, 11:00 (Website und Web-App, lokal, noch nicht auf main)
+- NEU `src/app/styles/tasten.css` (letzter Import in globals.css): eine Stelle für alle Tasten, Reiter, Kapseln, Häkchen. Graublau #5d7a98 mit weißer Schrift, hell und dunkel, Website und Web-App. Neue Tasten dort eintragen, nie Marine/Schwarz.
+- Cookie-Hinweis: drei gut sichtbare Tasten. Offenes Handy-Menü: Kopfzeile gleiche Fläche wie das Menü, nichts liegt darüber.
+- Container auf Weiß: #f1f4f7 mit Rand #e1e6ec.
+- Alle App-Bilder und die drei Filme (Bühne, Büro, Reinigung) neu aus der aktuellen Web-App (Demo Petra, 26.12.). Karte in den Bildern ist gezeichnet, keine echte.
+- Deutschland-Flagge in „Wissen" wieder Schwarz-Rot-Gold. Objektnamen in Kontrolle und Schicht-Karte einzeilig. sw.js v452.

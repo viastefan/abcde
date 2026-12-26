@@ -124,7 +124,7 @@ export const COURSES: Course[] = [
     ],
   },
   {
-    id: "maschinen", title: "Böden und Maschinen", text: "Sauger, Einscheibe und Scheuersaugmaschine sicher bedienen.", icon: "geraet", tone: "#7a5af0",
+    id: "maschinen", title: "Böden und Maschinen", text: "Sauger, Einscheibe und Scheuersaugmaschine sicher bedienen.", icon: "geraet", tone: "#54708d",
     lessons: [
       { title: "Vor dem Start", points: ["Kabel und Stecker ansehen: was beschädigt ist, bleibt aus.", "Warnschild aufstellen, bevor der Boden nass wird.", "Kleine Dinge vom Boden nehmen, große umfahren."], tip: "Ist etwas kaputt, melde es in Stundello unter Geräte. Mit Foto geht die Reparatur schneller." },
       { title: "Feucht wischen", points: ["In Achten rückwärts zur Tür arbeiten.", "Bezug wechseln, sobald er Schmutz verteilt.", "Holz und Laminat nur nebelfeucht."] },
