@@ -84,3 +84,19 @@ struct AvenConsentToggle: View {
         }
     }
 }
+
+
+/// Eigene Seite in „Mehr": der Schalter für das Sprachmodell mit der Erklärung dazu.
+struct NelloModelPage: View {
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Card(padding: 8) { AvenConsentToggle() }
+            }
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 12).padding(.bottom, 40)
+        }
+        .pageBackground()
+        .navigationTitle(T("Nello und Sprachmodell"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
