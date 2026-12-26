@@ -388,4 +388,5 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   & .fo-sheet em { background: #3f6fae !important; color: #fff !important; } & .fo-sheet::before { background: #3f6fae !important; }
   @media (max-width: 640px) { & .inv-kpi li { padding: 14px 10px 14px 12px; } & .inv-kpi b { font-size: 17px; white-space: nowrap; } }
   @media (max-width: 520px) { & .dv-site { margin: 10px 2px 0 4px; font-size: 14px !important; letter-spacing: -.03em; } & .dv-site > :first-child { zoom: .72; margin-right: 6px; } & .dv { font-size: 14px; letter-spacing: -.02em; } }
+  & .dv-back { display: block; margin: 3px 4px 0; font-size: 14px; font-weight: 500; color: var(--color-danger); }
 }

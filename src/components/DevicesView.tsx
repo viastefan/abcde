@@ -107,7 +107,7 @@ export default function DevicesView() {
                       <b>{d.name}</b>
                       <span className="dv-s">{[d.brand, d.model].filter(Boolean).join(" ") || d.kind}</span>
                       {d.loan ? (
-                        <span className="dv-site is-away"><ObjectIcon name={d.loan.siteName} size={26} plain />{d.loan.siteName}, bis {day(d.loan.until)}</span>
+                        <><span className="dv-site is-away"><ObjectIcon name={d.loan.siteName} size={26} plain />{d.loan.siteName}</span><span className="dv-back">Zurück bis {day(d.loan.until)}</span></>
                       ) : d.siteName ? (
                         <span className="dv-site"><ObjectIcon name={d.siteName} size={26} plain />{d.siteName}</span>
                       ) : null}
