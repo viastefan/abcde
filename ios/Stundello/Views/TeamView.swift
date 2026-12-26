@@ -12,6 +12,7 @@ struct TeamView: View {
     /// Einladungen an Adressen, die noch kein Konto in der Firma haben (Link per Mail).
     @State private var invitations: [Invitation] = []
     @State private var appeared = false
+    @State private var groups: [ChatPerson] = []
     @AppStorage("schifta.team.mode") private var mode = 0
     private var members: [Member] { (state.company?.members?.items ?? []).filter { $0.memberRole != "client" } }
     private var myEmail: String { state.me?.email.lowercased() ?? "" }
@@ -29,6 +30,8 @@ struct TeamView: View {
 
     private func reload() async {
         await state.refreshCompany()
+        if groups.isEmpty { groups = (state.api.cached(ChatOverview.self, key: "chat")?.conversations?.items ?? []).map(\.person) }
+        if let r: ChatOverview = try? await state.api.get("api/chat", cacheKey: "chat") { withAnimation(.schifta) { groups = (r.conversations?.items ?? []).map(\.person) } }
         guard state.lens == .admin else { return }
         if let r: InvitationsResponse = try? await state.api.get("api/admin/invitations") { withAnimation(.schifta) { invitations = r.invitations?.items ?? [] } }
     }
@@ -61,6 +64,7 @@ struct TeamView: View {
                     if members.isEmpty {
                         EmptyState(symbol: "person.2", title: T("Noch niemand im Team"))
                     }
+                    rooms
                     group(T("Leitung"), leads)
                     group(T("Im Team"), active)
                     if state.lens == .admin { invited } else { group(T("Eingeladen"), pending, hint: T("Hat sich noch nicht angemeldet")) }
@@ -83,39 +87,91 @@ struct TeamView: View {
             .sheet(isPresented: $showInvite) { InviteSheet().presentationDetents(Metrics.tall).schiftaSheet() }
     }
 
-    /// Kopf: alle Gesichter übereinander, Zahl, Einladen.
+    /// Das Team auf einen Blick (neu 26.12.2026, 12:33): Gesichter ohne weißen Rand, daneben ein freier Platz mit Plus, der zum Einladen
+    /// führt. Dahinter dieselben Fliesen wie auf der eigenen Karte in „Mehr". Immer Namen statt „1 Person" (11:00).
     private var hero: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: -14) {
-                ForEach(Array(members.prefix(6).enumerated()), id: \.element.id) { i, m in
-                    Avatar(name: m.displayName, size: 52, email: m.email)
-                        .overlay(Circle().stroke(Palette.surface, lineWidth: 3))
+        let size: CGFloat = members.count > 4 ? 50 : 62, lead = state.lens == .admin
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: -10) {
+                ForEach(Array(members.prefix(5).enumerated()), id: \.element.id) { i, m in
+                    Avatar(name: m.displayName, size: size, email: m.email)
                         .zIndex(Double(10 - i))
-                        .offset(x: appeared ? 0 : -CGFloat(i) * 20)
-                        .opacity(appeared ? 1 : 0)
+                        .offset(x: appeared ? 0 : -CGFloat(i) * 20).opacity(appeared ? 1 : 0)
                         .animation(.spring(response: 0.5, dampingFraction: 0.75).delay(Double(i) * 0.06), value: appeared)
                 }
-                if members.count > 6 {
-                    Text("+\(members.count - 6)").font(.pt(15, .heavy)).foregroundStyle(Palette.ink)
-                        .frame(width: 52, height: 52).background(Palette.fill, in: Circle()).overlay(Circle().stroke(Palette.surface, lineWidth: 3))
+                if lead {
+                    Button { Haptics.tap(); showInvite = true } label: {
+                        Image(systemName: "plus").font(.mark(18, .semibold)).foregroundStyle(.white)
+                            .frame(width: size, height: size)
+                            .background { Circle().fill(.white.opacity(0.10)) }
+                            .overlay { Circle().strokeBorder(.white.opacity(0.55), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [4, 5])) }
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(PressStyle()).padding(.leading, members.isEmpty ? 0 : 18).accessibilityLabel(T("Mitarbeiter einladen"))
                 }
             }
-            VStack(alignment: .leading, spacing: 3) {
-                Text(members.count == 1 ? T("1 Person") : T("%d Personen", members.count)).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
-                // Wer gerade arbeitet, zeigt der grüne Punkt am Bild.
-                if !waiting.isEmpty { Text(T("%d eingeladen", waiting.count)).font(.pt(17, .semibold)).foregroundStyle(Palette.soft) }
-            }
-            if state.lens == .admin {
-                Button { showInvite = true } label: {
-                    Text(T("Mitarbeiter einladen")).font(.pt(17, .heavy))
-                        .foregroundStyle(Palette.keyGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
-                }.buttonStyle(PressStyle())
+            Text(names).font(.pt(25, .heavy)).tracking(-0.6).foregroundStyle(.white).lineLimit(2).fixedSize(horizontal: false, vertical: true).padding(.top, 16)
+            Text(heroLine).font(.pt(15, .medium)).foregroundStyle(.white.opacity(0.82)).fixedSize(horizontal: false, vertical: true).padding(.top, 1)
+            if lead {
+                Button { Haptics.tap(); showInvite = true } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "person.badge.plus").font(.mark(15, .semibold))
+                        Text(T("Mitarbeiter einladen")).font(.pt(15, .semibold)).lineLimit(1)
+                    }
+                    .foregroundStyle(.white).padding(.horizontal, 18).frame(height: 44)
+                    .background(.white.opacity(0.2), in: Capsule())
+                }
+                .buttonStyle(PressStyle()).padding(.top, 18)
             }
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+        .background { TileGlow().clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous)) }
+    }
+    private var heroLine: String {
+        let open = waiting.isEmpty ? "" : T("%d eingeladen", waiting.count)
+        if members.count == 1, let m = members.first { return [isLead(m) ? T("Leitung") : T("Im Team"), open].filter { !$0.isEmpty }.joined(separator: " · ") }
+        return [T("%d Leute", members.count), open].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
+    /// „Stefan, Kerstin und 3 weitere"
+    private var names: String {
+        let first = members.map { $0.displayName.components(separatedBy: " ").first ?? $0.displayName }
+        if first.count <= 3 { return first.count < 2 ? (first.first ?? T("Dein Team")) : first.dropLast().joined(separator: ", ") + " " + T("und") + " " + (first.last ?? "") }
+        return first.prefix(3).joined(separator: ", ") + " " + T("und %d weitere", first.count - 3)
+    }
+
+    /// Gruppen je Objekt mit eigenem Namen. Ein Tipp öffnet das Gespräch, dort ändert der Stift den Namen.
+    @ViewBuilder private var rooms: some View {
+        let list = groups.filter { $0.isRoom && $0.site != nil }
+        if !list.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("Gruppen")).sectionHead()
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 10) {
+                        ForEach(list) { g in
+                            NavigationLink { ChatThreadView(person: g) } label: {
+                                VStack(alignment: .leading, spacing: 14) {
+                                    HStack(alignment: .top) {
+                                        SitePhotoBadge(name: g.site ?? "", size: 44)
+                                        Spacer(minLength: 0)
+                                        HStack(spacing: -9) { ForEach((g.members ?? []).prefix(3), id: \.email) { p in Avatar(name: p.name ?? "", size: 28, email: p.email).overlay(Circle().strokeBorder(Palette.surface, lineWidth: 2)) } }
+                                    }
+                                    VStack(alignment: .leading, spacing: 1) {
+                                        Text(g.displayName).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                                        Text(g.displayName == g.site ? T("%d Personen", g.members?.count ?? 0) : (g.site ?? "")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                                    }
+                                }
+                                .padding(16).frame(width: 190, alignment: .leading)
+                                .cardGround(26)
+                            }
+                            .buttonStyle(PressStyle())
+                        }
+                    }
+                }
+                .scrollClipDisabled()
+            }
+        }
     }
 
     /// Offene Einladungen: jede eine eigene runde Box. Antippen zeigt alle Einzelheiten.
@@ -124,7 +180,7 @@ struct TeamView: View {
         if !waiting.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(T("Eingeladen")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                    Text(T("Eingeladen")).sectionHead()
                     Text("\(waiting.count)").font(.pt(18, .heavy)).foregroundStyle(Palette.faint)
                 }
                 VStack(spacing: 10) {
@@ -159,8 +215,8 @@ struct TeamView: View {
         if !list.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(title).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
-                    Text("\(list.count)").font(.pt(18, .heavy)).foregroundStyle(Palette.faint)
+                    Text(title).sectionHead()
+                    Text("\(list.count)").font(Typo.heading).monospacedDigit().foregroundStyle(Palette.faint)
                     Spacer()
                 }
                 if let hint { Text(hint).font(Typo.small).foregroundStyle(Palette.soft).padding(.top, -6) }
@@ -179,7 +235,7 @@ struct TeamView: View {
                         ForEach(list) { m in row(m) }
                     }
                     .padding(6)
-                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+                    .cardGround(26).environment(\.onCard, true)
                 }
             }
         }
@@ -204,15 +260,13 @@ struct TeamView: View {
                 else { Text(m.email).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
             }
             Spacer(minLength: 8)
-            if !me {
-                Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
-                    .accessibilityHidden(true)
-            }
+            RowArrow().accessibilityHidden(true)
         }
         .padding(.horizontal, 12).padding(.vertical, 10)
         .contentShape(Rectangle())
         if me {
-            content
+            // Die eigene Zeile führt zum eigenen Profil (Stefan, 26.12.2026, 11:01).
+            Button { Haptics.tap(); state.profileOpen = true } label: { content }.buttonStyle(PressStyle())
         } else {
             NavigationLink {
                 PersonProfileView(member: m)
@@ -365,38 +419,55 @@ struct SitesView: View {
     private func siteCard(_ item: Item) -> some View {
         let rec = records.first { $0.name.lowercased() == item.name.lowercased() }
         let r = row(for: item)
-        return HStack(spacing: 12) {
-            Button { selected = r } label: {
-                HStack(alignment: .center, spacing: 14) {
-                    PlaceImage(name: item.name, imageUrl: rec?.imageUrl ?? r.imageUrl,
-                               coordinate: state.sites.first { $0.name.lowercased() == item.name.lowercased() }.flatMap { s in s.lat.flatMap { la in s.lng.map { CLLocationCoordinate2D(latitude: la, longitude: $0) } } },
-                               size: CGSize(width: 200, height: 200), address: item.address)
-                        .frame(width: 64, height: 64).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(item.name).font(Typo.strong).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).lineLimit(2)
-                        if let address = item.address, !address.isEmpty {
-                            Text(address).font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.leading).lineLimit(2)
+        let live = r.liveNow ?? [], open = r.openTasks ?? 0, crew = r.crew ?? []
+        // Neu 26.12.2026, 12:02: großes Bild über die ganze Kartenhöhe, Name und Adresse daneben, darunter nur, was es wirklich gibt.
+        // Nullen („0 im Team, 0 offen") sagen niemandem etwas und fallen weg.
+        return Button { Haptics.tap(); selected = r } label: {
+            HStack(spacing: 16) {
+                PlaceImage(name: item.name, imageUrl: rec?.imageUrl ?? r.imageUrl,
+                           coordinate: state.sites.first { $0.name.lowercased() == item.name.lowercased() }.flatMap { s in s.lat.flatMap { la in s.lng.map { CLLocationCoordinate2D(latitude: la, longitude: $0) } } },
+                           size: CGSize(width: 240, height: 240), address: item.address)
+                    .frame(width: 104, height: 104).clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(item.name).font(Typo.section).tracking(-0.3).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                    if let address = item.address, !address.isEmpty {
+                        Text(address).font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.leading).lineLimit(2)
+                    } else if state.lens == .admin {
+                        Text(T("Adresse fehlt")).font(Typo.small).foregroundStyle(Palette.faint)
+                    }
+                    Spacer(minLength: 6)
+                    HStack(spacing: 10) {
+                        if !live.isEmpty {
+                            HStack(spacing: 6) { LiveBars(color: Palette.link, height: 11); Text(T("%d vor Ort", live.count)) }.foregroundStyle(Palette.link)
+                        } else if !crew.isEmpty {
+                            HStack(spacing: -7) {
+                                ForEach(crew.prefix(4)) { p in
+                                    Avatar(name: p.name, size: 26, email: p.email, url: p.avatarUrl).padding(1.5).background(Palette.surface, in: Circle())
+                                }
+                            }
+                        } else if state.lens == .admin {
+                            Text(T("Noch niemand eingeteilt")).foregroundStyle(Palette.faint).lineLimit(1).minimumScaleFactor(0.8)
                         }
-                        if r.team != nil || r.openTasks != nil {
-                            Text([r.team.map { "\($0) " + T("im Team") }, r.openTasks.map { "\($0) " + T("offen") }].compactMap { $0 }.joined(separator: " · "))
-                                .font(.pt(14, .semibold)).foregroundStyle(Palette.live)
+                        Spacer(minLength: 0)
+                        if open > 0 {
+                            Text("\(open)").monospacedDigit().foregroundStyle(Palette.startGlyph).padding(.horizontal, 7).frame(minWidth: 24, minHeight: 24).background(Palette.action, in: Capsule())
+                                .accessibilityLabel(open == 1 ? T("1 offene Aufgabe") : T("%@ offene Aufgaben", "\(open)"))
                         }
                     }
-                    Spacer(minLength: 0)
+                    .font(.pt(14, .semibold))
                 }
-                .contentShape(Rectangle())
+                .padding(.vertical, 6)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                RowArrow()
             }
-            .buttonStyle(PressStyle())
-            if let url = mapURL(item) {
-                Button { openURL(url) } label: {
-                    Image(systemName: "map.fill").font(.mark(15, .bold)).foregroundStyle(Palette.ink)
-                        .frame(width: 40, height: 40).background(Palette.fill, in: Circle())
-                }
-                .buttonStyle(PressStyle()).accessibilityLabel(T("In Karten öffnen"))
-            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(10).padding(.trailing, 6)
+            .cardGround(28).contentShape(Rectangle())
         }
-        .padding(14)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+        .buttonStyle(PressStyle()).environment(\.onCard, true)
+        .contextMenu {
+            if let url = mapURL(item) { Button { openURL(url) } label: { Label(T("In Karten öffnen"), systemImage: "map") } }
+        }
     }
 
     private func mapURL(_ item: Item) -> URL? {

@@ -69,7 +69,7 @@ struct PlanWhatSheet: View {
             ("bubble.left.and.bubble.right", T("Chat mit Team und Leitung")),
         ]
         if ultra {
-            r.append(("sparkles", T("Nello plant, füllt aus und antwortet aus deinen Daten")))
+            r.append(("bubble.left.and.text.bubble.right", T("Nello plant, füllt aus und antwortet aus deinen Daten")))
             r.append(("point.3.connected.trianglepath.dotted", T("Verbindung zu Claude, ChatGPT und anderen")))
         }
         return r

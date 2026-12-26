@@ -154,7 +154,7 @@ struct LearnNativeView: View {
             VStack(alignment: .leading, spacing: 12) {
                 learnIcon(r.icon, 72)
                 Text(r.title).font(Typo.strong).foregroundStyle(Palette.soft)
-                Text(r.value).font(Typo.largeTitle).foregroundStyle(Palette.ink)
+                Text(r.value).sheetTitle()
                 Text(r.text).font(Typo.body).foregroundStyle(Palette.ink)
                 if let u = URL(string: r.url) { Link(T("Quelle: %@", r.source), destination: u).font(Typo.strong).foregroundStyle(Palette.link).padding(.top, 6) }
             }.frame(maxWidth: .infinity, alignment: .leading).padding(24).padding(.top, 8)
@@ -233,20 +233,20 @@ private struct CourseRunView: View {
                     learnIcon(end ? "pokal" : course.icon, 84)
                     if let l = lesson {
                         Text(course.title).font(Typo.strong).foregroundStyle(Palette.soft)
-                        Text(l.title).font(Typo.largeTitle).foregroundStyle(Palette.ink)
+                        Text(l.title).sheetTitle()
                         ForEach(l.points, id: \.self) { p in
                             Text(p).font(.pt(18, .semibold)).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, alignment: .leading).padding(18)
-                                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                                .cardGround(26)
                         }
                         if let t = l.tip { Text(t).font(Typo.body).foregroundStyle(Palette.soft) }
                     } else if let q = question {
                         Text(T("Kurze Frage")).font(Typo.strong).foregroundStyle(Palette.soft)
-                        Text(q.q).font(Typo.largeTitle).foregroundStyle(Palette.ink)
+                        Text(q.q).sheetTitle()
                         ForEach(Array(q.options.enumerated()), id: \.offset) { i, o in option(q, i, o) }
                         if let pick { Text((pick == q.right ? T("Richtig.") : T("Nicht ganz.")) + " " + q.why).font(.pt(17, .semibold)).foregroundStyle(Palette.ink) }
                     } else {
                         Text(course.title).font(Typo.strong).foregroundStyle(Palette.soft)
-                        Text(T("Geschafft")).font(Typo.largeTitle).foregroundStyle(Palette.ink)
+                        Text(T("Geschafft")).sheetTitle()
                         Text(again ? T("Wiederholen geht jederzeit.") : T("Der Kurs steht jetzt in deinem Wissen.")).font(Typo.body).foregroundStyle(Palette.soft)
                     }
                 }

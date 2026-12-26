@@ -202,7 +202,7 @@ struct TaskDetailView: View {
                     .font(.pt(13, .heavy)).foregroundStyle(Palette.startGlyph)
                     .padding(.horizontal, 12).padding(.vertical, 6).background(Palette.live, in: Capsule())
             }
-            Text(task.title ?? T("Aufgabe")).font(Typo.largeTitle).foregroundStyle(Palette.ink)
+            Text(task.title ?? T("Aufgabe")).sheetTitle()
             if let site = task.siteName, !site.isEmpty { siteCard(site) }
             if let note = task.note, !note.isEmpty { Text(note).font(Typo.body).foregroundStyle(Palette.soft) }
         }
@@ -220,7 +220,7 @@ struct TaskDetailView: View {
             Spacer(minLength: 0)
         }
         .padding(10)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .cardGround(22)
         .contentShape(Rectangle())
         .padding(.top, 8)
         if let site {
@@ -280,7 +280,7 @@ struct TaskTimeline: View {
             }
         }
         .padding(18)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+        .cardGround(26).environment(\.onCard, true)
         .animation(.schifta, value: task)
     }
 }
@@ -338,7 +338,7 @@ struct TaskReviewPanel: View {
             }
         }
         .padding(18)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+        .cardGround(26).environment(\.onCard, true)
     }
 
     private func send() {
@@ -465,7 +465,7 @@ struct AreaDetailSheet: View {
                     VStack(alignment: .leading, spacing: 22) {
                         VStack(alignment: .leading, spacing: 6) {
                             if let site = task.siteName { Text(site).font(.pt(15, .semibold)).foregroundStyle(Palette.soft) }
-                            Text(area.label ?? T("Bereich")).font(Typo.largeTitle).foregroundStyle(Palette.ink)
+                            Text(area.label ?? T("Bereich")).sheetTitle()
                         }
 
                         if isLead {

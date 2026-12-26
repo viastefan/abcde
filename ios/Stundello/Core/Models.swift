@@ -617,6 +617,9 @@ struct ChatReply: Decodable, Equatable {
 struct AnnReader: Decodable, Equatable, Hashable {
     var name: String?
     var at: String?
+    var email: String?
+    /// Antwort auf eine Frage (Stelle in `options`).
+    var choice: Int?
 }
 
 struct AnnItem: Decodable, Identifiable, Equatable {
@@ -631,14 +634,34 @@ struct AnnItem: Decodable, Identifiable, Equatable {
     var total: Int?
     var read: [AnnReader]?
     var open: [AnnReader]?
+    var title: String?
+    var important: Bool?
+    /// Gültig bis einschließlich; `over`: vorbei.
+    var until: String?
+    var over: Bool?
+    var options: [String]?
+    var myChoice: Int?
+    /// Geplant, noch nicht gesendet (nur Leitung).
+    var publishAt: String?
+    var audience: [String]?
+    var remind: Bool?
+    var remindedAt: String?
+
+    /// Überschrift, sonst die ersten Worte.
+    var heading: String { (title?.isEmpty == false ? title : nil) ?? String((body ?? "").prefix(80)) }
 
     /// Wartet auf meine Bestätigung.
     var isNew: Bool { needsMe == true && readAt == nil }
 }
 
 struct AnnData: Decodable {
+    struct Site: Decodable, Identifiable, Equatable { var name: String; var count: Int?; var id: String { name } }
+    struct Mate: Decodable, Identifiable, Equatable { var name: String; var email: String; var id: String { email } }
     var lead: Bool?
     var items: LossyList<AnnItem>?
+    /// Wen die Leitung auswählen kann.
+    var sites: [Site]?
+    var people: [Mate]?
 
     var list: [AnnItem] { items?.items ?? [] }
     var unread: Int { list.filter(\.isNew).count }

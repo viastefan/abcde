@@ -8,7 +8,7 @@ html:not(.dark):root {
   --color-ink: #0a132a;
   --color-inkfix: #0a132a;
   --color-soft: #56627b;
-  --color-faint: #7a776c;
+  --color-faint: #7a8296;
   --color-line: #faf8f6;
   --color-divider: #fbfaf8;
   --color-fill: #fdfdfc;
@@ -16,7 +16,7 @@ html:not(.dark):root {
   --color-primary: #0a132a;
   --color-primary-soft: #fbfaf8;
   --color-primary-faint: #fdfdfc;
-  --color-secondary: #615f56;
+  --color-secondary: #56627b;
   --color-secondary-soft: #fbfaf8;
   --color-field: #fdfdfc;
   --pg-card: #fdfdfc;
@@ -55,8 +55,8 @@ html:not(.dark):root .rm-list .is-drag { background-color: #ffffff; }
 html:not(.dark):root :is(.cal2-row, .obj-card [class*="rounded"][class~="bg-fill"]):not(.is-on) { background-color: #ffffff; }
 html:not(.dark):root .rounded-panel[class*="ring-line"]:not(.site-scope *) { box-shadow: none; }
 /* Heute: Objektfarben bleiben auf dem Grau klar, weil Weiß darunter liegt. */
-html:not(.dark):root .dc-rows li { background: color-mix(in srgb, var(--obj) 9%, #ffffff); }
-html:not(.dark):root .dc-rows li.is-done { opacity: 1; background: color-mix(in srgb, var(--obj) 5%, #ffffff); }
+html:not(.dark):root .dc-rows li { background: transparent; }
+html:not(.dark):root .dc-rows li.is-done { opacity: 1; background: transparent; }
 html:not(.dark):root .mt2-shelf li button:not(.is-on) { background-color: #ffffff; }
 
 /* Seitenleiste wie die Kopfleiste bei Apple: ein Hauch heller als Grau. */
@@ -65,7 +65,7 @@ html:not(.dark):root .sel-on { background-color: #faf8f6; }
 
 /* PDF-Kacheln und Anmeldung: gleiche Flächen wie überall. */
 html:not(.dark):root .pdf button, html:not(.dark):root .pdf button:hover { background: #fdfdfc; box-shadow: none; }
-html:not(.dark) .auth-stage.au-root { --au-ground: #ffffff; --au-fill: #fdfdfc; --au-fill-2: #faf8f6; --au-soft: #615f56; --au-faint: #86898a; --au-ink: #0a132a; }
+html:not(.dark) .auth-stage.au-root { --au-ground: #ffffff; --au-fill: #fdfdfc; --au-fill-2: #faf8f6; --au-soft: #56627b; --au-faint: #86898a; --au-ink: #0a132a; }
 html:not(.dark) .auth-stage .lm-stage { background: #fdfdfc; }
 html:not(.dark):root :is(.ko-areas li:not(.is-add), .ko-note textarea, .ko-note button, .ko-follow) { background: #ffffff; }
 html:not(.dark):root .ko-areas .is-add { box-shadow: inset 0 0 0 2px #faf8f6; }

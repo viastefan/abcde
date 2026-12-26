@@ -6,7 +6,7 @@
  * auf der Website. Das Skript in layout.tsx setzt sie vor dem ersten Bild.
  */
 export const ACCENT_KEY = "schifta-accent";
-export const LINK_BLUE = "#48463f";
+export const LINK_BLUE = "#5d7a98";
 export const ACCENTS: { hex: string; key: string }[] = [
   { hex: LINK_BLUE, key: "acc.links" },
   { hex: "#ffffff", key: "acc.mono" },
@@ -34,8 +34,8 @@ function until(c: Rgb, to: Rgb, against: Rgb, need: number): string {
 
 /** Hell- und Dunkelwert zu einer gewählten Farbe. */
 export function accentTones(hex: string): { l: string; d: string } {
-  // Standard (Stefan, 16.12.2026: „weg vom Orange"): alles in Tinte, Blau nur an Links (--color-link).
-  if (hex === LINK_BLUE) return { l: "#48463f", d: "#405f85" };
+  // Standard (Stefan, 16.12.2026: „weg vom Orange"): kein Braun mehr, das Graublau der Marke (26.12.2026).
+  if (hex === LINK_BLUE) return { l: "#5d7a98", d: "#9db4cc" };
   const c = parse(hex);
   if (Math.max(...c) - Math.min(...c) < 23) return { l: "#0a132a", d: "#faf8f6" };
   return { l: until(c, [0, 0, 0], [255, 255, 255], 4.6), d: until(c, [255, 255, 255], [18, 17, 16], 6.5) };
@@ -44,7 +44,7 @@ export function accentTones(hex: string): { l: string; d: string } {
 export function getAccent(): string {
   try {
     const v = JSON.parse(window.localStorage.getItem(ACCENT_KEY) || "null") as { hex?: string } | null;
-    return v?.hex && /^#[0-9a-f]{6}$/i.test(v.hex) && v.hex.toLowerCase() !== "#c2581f" ? v.hex.toLowerCase() : LINK_BLUE;
+    return v?.hex && /^#[0-9a-f]{6}$/i.test(v.hex) && !["#c2581f", "#48463f"].includes(v.hex.toLowerCase()) ? v.hex.toLowerCase() : LINK_BLUE;
   } catch {
     return LINK_BLUE;
   }

@@ -47,12 +47,13 @@ export function buildWalkSummary(walk: Walkthrough): { summary: string; counts: 
   );
 
   const section = (cat: WalkCategory, heading: string) => {
-    const items = walk.entries.filter((e) => e.category === cat);
+    // Räume nach Priorität: ein Mangel in Raum A steht vor einem in Raum D, Punkte ohne Raum am Ende.
+    const items = walk.entries.filter((e) => e.category === cat).sort((a, b) => (a.prio ?? 9) - (b.prio ?? 9) || a.at.localeCompare(b.at));
     if (!items.length) return;
     lines.push("");
     lines.push(heading);
     for (const e of items) {
-      lines.push(`– ${e.note} (${fmtTime(e.at)} Uhr${e.photoUrl ? ", Foto liegt bei" : ""})`);
+      lines.push(`– ${e.room ? `${e.room}${e.prio !== undefined ? ` [${"ABCDEF"[e.prio]}]` : ""}: ` : ""}${e.note} (${fmtTime(e.at)} Uhr${e.photoUrl ? ", Foto liegt bei" : ""})`);
     }
   };
   section("dringend", "Dringend:");

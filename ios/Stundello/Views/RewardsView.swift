@@ -237,7 +237,7 @@ struct RewardsView: View {
                         Text(t.hint ?? "").font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(3)
                     }
                     .padding(16).frame(maxWidth: .infinity, minHeight: 128, alignment: .topLeading)
-                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .cardGround(22)
                 }
             }
         }
@@ -285,7 +285,7 @@ struct RewardsView: View {
     }
 
     private func sectionTitle(_ t: String) -> some View {
-        Text(t).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink).padding(.horizontal, 4)
+        Text(t).sectionHead().padding(.horizontal, 4)
     }
 
     private func redeem(_ r: GameReward) {
@@ -314,7 +314,7 @@ struct PointsChip: View {
     var body: some View {
         if me?.enabled != false {
             VStack(alignment: .leading, spacing: Metrics.headingGap) {
-                Text(T("Punkte")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
+                Text(T("Punkte")).sectionHead()
                 NavigationLink { RewardsView() } label: { card }.buttonStyle(PressStyle())
             }
             .task {
@@ -348,7 +348,7 @@ struct PointsChip: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .cardGround(22)
         .contentShape(Rectangle())
     }
 }

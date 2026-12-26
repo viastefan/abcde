@@ -39,11 +39,11 @@ export const MAIL_FROM = mailFrom();
 
 const APP_URL = appBaseUrl();
 /** Neues Stundello-Logo (S-Zeichen + Wortmarke) als PNG, weil Mailprogramme kein SVG zeigen (18.12.2026). */
-const MAIL_LOGO = `${APP_URL || "https://www.stundello.de"}/brand/mail-logo-stundello.png`;
-const MAIL_LOGO_DARK = `${APP_URL || "https://www.stundello.de"}/brand/mail-logo-stundello-hell.png`;
-/** Markenblau der App (18.12.2026): Knöpfe, Nummern; Tinte für Überschriften. */
-const MAIL_BLUE = "#48463f";
-const MAIL_INK = "#0a132a";
+const MAIL_LOGO = `${APP_URL || "https://www.stundello.de"}/brand/mail-logo-klar.png`;
+const MAIL_LOGO_DARK = `${APP_URL || "https://www.stundello.de"}/brand/mail-logo-klar-hell.png`;
+/** Farben wie in der App (Stefan, 26.12.2026, 11:21): neutraler Grund, weiße Karte mit Haarlinie, Graublau für Tasten, Tinte für Text. */
+const MAIL_BLUE = "#5d7a98";
+const MAIL_INK = "#141414";
 
 const FONT =
   "'Manrope', 'Helvetica Neue', Helvetica, Arial, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
@@ -83,33 +83,33 @@ export function mailLayout(opts: {
   const more = (opts.more || [])
     .map(
       (p) =>
-        `<p class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#444444;margin:14px 0 0;">${esc(p)}</p>`,
+        `<p class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#4a4a4a;margin:14px 0 0;">${esc(p)}</p>`,
     )
     .join("");
   const preheader = opts.preheader
     ? `<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;opacity:0;">${esc(opts.preheader)}</div>`
     : "";
   const leadHtml = opts.leadHtml
-    ? `<div class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#444444;margin:0;">${opts.leadHtml}</div>`
-    : `<p class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#444444;margin:0;">${esc(opts.lead || "")}</p>`;
+    ? `<div class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#4a4a4a;margin:0;">${opts.leadHtml}</div>`
+    : `<p class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#4a4a4a;margin:0;">${esc(opts.lead || "")}</p>`;
   const greeting = opts.greetName
-    ? `<p class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#444444;margin:0 0 14px;">Hallo ${esc(opts.greetName)},</p>`
+    ? `<p class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#4a4a4a;margin:0 0 14px;">Hallo ${esc(opts.greetName)},</p>`
     : "";
-  const signoff = `<p class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#444444;margin:28px 0 0;">Viele Grüße<br>${esc(opts.signoff || BRAND.name)}</p>`;
+  const signoff = `<p class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#4a4a4a;margin:28px 0 0;">Viele Grüße<br>${esc(opts.signoff || BRAND.name)}</p>`;
   const securityNote = opts.securityNote
-    ? `<p class="m-s" style="font-family:${FONT};font-size:12.5px;line-height:1.5;color:#999999;margin:28px 0 0;">${esc(opts.securityNote)}</p>`
+    ? `<p class="m-s" style="font-family:${FONT};font-size:12.5px;line-height:1.5;color:#7a7a7a;margin:28px 0 0;">${esc(opts.securityNote)}</p>`
     : "";
-  // Kopf: nur der Schriftzug (Marke ohne Zeichen, 15.12.2026).
-  return `<!doctype html><html><head><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><style>@media (prefers-color-scheme: dark){.m-bg{background:#03060e!important}.m-card{background:#091328!important}.m-h,.m-t strong{color:#fbf7f2!important}.m-t{color:#d2d0c7!important}.m-s{color:#a19d8d!important}.m-code{background:#0f1d3e!important}.m-code span{color:#fbf7f2!important}.m-step{background:#0d1a37!important}.m-light{display:none!important;max-height:0!important}.m-darkimg{display:block!important;max-height:none!important}}.m-darkimg{display:none;max-height:0}</style></head><body class="m-bg" style="margin:0;padding:0;background:#f9f4ec;">${preheader}
+  // Kopf: S und Schriftzug, dasselbe Logo wie auf der Website.
+  return `<!doctype html><html><head><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><style>@media (prefers-color-scheme: dark){.m-bg{background:#03060e!important}.m-card{background:#121b2e!important;border-color:#121b2e!important}.m-h,.m-t strong{color:#f1f3f8!important}.m-t{color:#c9cfdc!important}.m-s{color:#8a91a6!important}.m-code{background:#1c2742!important}.m-code span{color:#f1f3f8!important}.m-step{background:#18223a!important}.m-light{display:none!important;max-height:0!important}.m-darkimg{display:block!important;max-height:none!important}}.m-darkimg{display:none;max-height:0}</style></head><body class="m-bg" style="margin:0;padding:0;background:#f7f7f7;">${preheader}
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 10px;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="m-card" style="width:100%;max-width:560px;background:#ffffff;border-radius:24px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="m-card" style="width:100%;max-width:560px;background:#ffffff;border:1px solid #ebebeb;border-radius:24px;">
       <tr><td style="padding:28px 22px;word-break:break-word;overflow-wrap:anywhere;">
-        <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="font-family:${FONT};font-size:21px;font-weight:800;color:#0a132a;letter-spacing:-0.02em;"><img class="m-light" src="${MAIL_LOGO}" width="151" height="28" alt="${esc(BRAND.name)}" style="display:block;border:0;outline:none;text-decoration:none;height:28px;width:151px;"><img class="m-darkimg" src="${MAIL_LOGO_DARK}" width="151" height="28" alt="" style="border:0;outline:none;text-decoration:none;height:28px;width:151px;"></td></tr></table>
-        <h1 class="m-h" style="font-family:${FONT};font-size:26px;line-height:1.15;font-weight:800;color:#0a132a;margin:24px 0 12px;">${esc(opts.headline)}</h1>
+        <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="font-family:${FONT};font-size:21px;font-weight:800;color:#141414;letter-spacing:-0.02em;"><img class="m-light" src="${MAIL_LOGO}" width="134" height="28" alt="${esc(BRAND.name)}" style="display:block;border:0;outline:none;text-decoration:none;height:28px;width:134px;"><img class="m-darkimg" src="${MAIL_LOGO_DARK}" width="134" height="28" alt="" style="border:0;outline:none;text-decoration:none;height:28px;width:134px;"></td></tr></table>
+        <h1 class="m-h" style="font-family:${FONT};font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-0.02em;color:#141414;margin:24px 0 12px;">${esc(opts.headline)}</h1>
         ${greeting}${leadHtml}
         ${opts.extra || ""}${more}
         ${cta}${signoff}${securityNote}
-        <p class="m-s" style="font-family:${FONT};font-size:12.5px;color:#999999;margin:36px 0 0;">${esc(BRAND.name)} — ${esc(BRAND.tagline)}</p>
+        <p class="m-s" style="font-family:${FONT};font-size:12.5px;color:#7a7a7a;margin:36px 0 0;">${esc(BRAND.name)} — ${esc(BRAND.tagline)}</p>
       </td></tr>
     </table>
   </td></tr></table>
@@ -177,7 +177,7 @@ export async function sendLoginCodeMail(email: string, code: string): Promise<vo
       // Code-Design (Stefan, 16:20 Uhr): Der Code als ruhige, große
       // Ziffern-Gruppe in einer weichen Blau-Fläche — auf einen Blick
       // ablesbar und in die App übertragbar (dort 6 Ziffern-Felder).
-      extra: `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 6px;"><tr><td align="center" class="m-code" style="background:#f7f1e7;border-radius:18px;padding:18px 24px;"><span style="font-family:${FONT};font-size:38px;font-weight:800;letter-spacing:8px;color:#0a1329;">${code}</span></td></tr></table>`,
+      extra: `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 6px;"><tr><td align="center" class="m-code" style="background:#f2f2f2;border-radius:18px;padding:18px 24px;"><span style="font-family:${FONT};font-size:38px;font-weight:700;letter-spacing:8px;color:#141414;">${code}</span></td></tr></table>`,
     }),
   });
 }
@@ -215,16 +215,16 @@ export async function sendWelcomeMail(name: string, email: string): Promise<void
 function mailSteps(steps: { title: string; mock: string; href?: string }[]): string {
   const rows = steps
     .map(
-      (st, i) => `<tr><td style="padding:0 0 10px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="m-step" style="background:#fbf7f2;border-radius:16px;"><tr>
-<td width="44" valign="top" style="padding:14px 0 14px 14px;"><div style="width:28px;height:28px;border-radius:14px;background:#48463f;color:#ffffff;font-family:${FONT};font-size:14px;font-weight:800;line-height:28px;text-align:center;">${i + 1}</div></td>
-<td style="padding:14px 14px 14px 10px;font-family:${FONT};"><div class="m-h" style="font-size:15px;font-weight:700;color:#0a132a;line-height:1.35;">${esc(st.title)}</div>${st.href ? `<a href="${esc(st.href)}" style="margin-top:8px;display:inline-block;padding:10px 16px;border-radius:999px;background:#0a1329;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;">${esc(st.mock)}</a>` : `<div style="margin-top:8px;display:inline-block;padding:8px 12px;border-radius:10px;background:#ffffff;font-size:14px;font-weight:700;color:#0a1329;">${esc(st.mock)}</div>`}</td>
+      (st, i) => `<tr><td style="padding:0 0 10px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="m-step" style="background:#f7f7f7;border-radius:16px;"><tr>
+<td width="44" valign="top" style="padding:14px 0 14px 14px;"><div style="width:28px;height:28px;border-radius:14px;background:#5d7a98;color:#ffffff;font-family:${FONT};font-size:14px;font-weight:800;line-height:28px;text-align:center;">${i + 1}</div></td>
+<td style="padding:14px 14px 14px 10px;font-family:${FONT};"><div class="m-h" style="font-size:15px;font-weight:700;color:#141414;line-height:1.35;">${esc(st.title)}</div>${st.href ? `<a href="${esc(st.href)}" style="margin-top:8px;display:inline-block;padding:10px 16px;border-radius:999px;background:#5d7a98;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;">${esc(st.mock)}</a>` : `<div style="margin-top:8px;display:inline-block;padding:8px 12px;border-radius:10px;background:#ffffff;font-size:14px;font-weight:700;color:#141414;">${esc(st.mock)}</div>`}</td>
 </tr></table></td></tr>`,
     )
     .join("");
   const docs = APP_URL
-    ? `<p style="font-family:${FONT};font-size:14px;color:#5f5953;margin:6px 0 0;">Ausführlich mit Bildern: <a href="${APP_URL}/docs/mit-code-beitreten" class="m-h" style="color:#0a132a;font-weight:700;">Anleitung in den Docs</a></p>`
+    ? `<p style="font-family:${FONT};font-size:14px;color:#666666;margin:6px 0 0;">Ausführlich mit Bildern: <a href="${APP_URL}/docs/mit-code-beitreten" class="m-h" style="color:#141414;font-weight:700;">Anleitung in den Docs</a></p>`
     : "";
-  return `<p class="m-h" style="font-family:${FONT};font-size:17px;font-weight:800;color:#0a132a;margin:26px 0 12px;">So geht's</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>${docs}`;
+  return `<p class="m-h" style="font-family:${FONT};font-size:17px;font-weight:800;color:#141414;margin:26px 0 12px;">So geht's</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>${docs}`;
 }
 
 export async function sendInviteLinkMail(opts: {
@@ -248,7 +248,7 @@ export async function sendInviteLinkMail(opts: {
   const url = code ? `${opts.url}#code=${code}` : opts.url;
   const days = admin ? 7 : 14;
   const codeBox = code
-    ? `<p class="m-h" style="font-family:${FONT};font-size:15px;font-weight:700;color:#0a132a;margin:22px 0 8px;">Dein Code</p><table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 6px;"><tr><td align="center" class="m-code" style="background:#f7f1e7;border-radius:18px;padding:18px 24px;"><span style="font-family:${FONT};font-size:38px;font-weight:800;letter-spacing:8px;color:#1a1916;">${code}</span></td></tr></table>`
+    ? `<p class="m-h" style="font-family:${FONT};font-size:15px;font-weight:700;color:#141414;margin:22px 0 8px;">Dein Code</p><table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 6px;"><tr><td align="center" class="m-code" style="background:#f2f2f2;border-radius:18px;padding:18px 24px;"><span style="font-family:${FONT};font-size:38px;font-weight:700;letter-spacing:8px;color:#141414;">${code}</span></td></tr></table>`
     : "";
   return sendMail({
     scrubAfterSend: Boolean(code),

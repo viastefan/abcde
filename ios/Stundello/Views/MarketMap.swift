@@ -116,7 +116,7 @@ struct MarketMapCard: View {
                 .padding(3).background(Palette.fill, in: Capsule())
                 .padding(.horizontal, 12).padding(.bottom, 12)
         }
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+        .cardGround(30)
         .task {
             guard key == nil else { return }
             let c: Config? = try? await state.api.get("api/maps/config")

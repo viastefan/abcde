@@ -72,12 +72,12 @@ async function crewOf(company: Company, emails: string[]): Promise<Map<string, S
 /** Gruppen, in denen die Person ist. Die Leitung ist in jeder Objekt-Gruppe dabei. */
 export async function roomsFor(company: Company, me: StoredUser, emails: string[], isLead: (email: string) => boolean): Promise<ChatRoom[]> {
   const mine = me.email.toLowerCase();
-  const rooms: ChatRoom[] = [{ id: `${ROOM}team`, name: company.name, members: emails }];
+  const rooms: ChatRoom[] = [{ id: `${ROOM}team`, name: company.roomNames?.[`${ROOM}team`] || company.name, members: emails }];
   const crew = await crewOf(company, emails);
   for (const s of company.sites || []) {
     const there = crew.get(s.name.trim().toLowerCase()) || new Set<string>();
     const members = emails.filter((e) => there.has(e) || isLead(e));
-    if (members.length > 1 && members.includes(mine)) rooms.push({ id: `${ROOM}${s.id}`, name: s.name, site: s.name, members });
+    if (members.length > 1 && members.includes(mine)) rooms.push({ id: `${ROOM}${s.id}`, name: company.roomNames?.[`${ROOM}${s.id}`] || s.name, site: s.name, members });
   }
   return rooms;
 }

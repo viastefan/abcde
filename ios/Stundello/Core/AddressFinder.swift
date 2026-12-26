@@ -129,7 +129,7 @@ struct FoundPlaces: View {
                 }
             }
             .padding(.vertical, 8)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)).environment(\.onCard, true)
+            .cardGround().environment(\.onCard, true)
             .transition(.opacity)
         } else if finder.busy {
             HStack(spacing: 10) { ProgressView(); Text(T("Sucht Adressen und Firmen")).font(Typo.body).foregroundStyle(Palette.soft) }

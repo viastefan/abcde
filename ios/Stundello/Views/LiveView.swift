@@ -318,7 +318,7 @@ struct LiveMemberCard: View {
                 }
             }
             .padding(18)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)).environment(\.onCard, true)
+            .cardGround().environment(\.onCard, true)
         }
         .buttonStyle(PressStyle())
         .accessibilityElement(children: .combine)

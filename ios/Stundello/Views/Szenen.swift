@@ -30,6 +30,10 @@ enum Szenen {
         .init(id: 16, titel: "Leitung: neues Objekt", wann: "Frisch angelegt, noch ohne Schicht."),
         .init(id: 17, titel: "Leitung: noch kein Objekt", wann: "Ganz am Anfang."),
         .init(id: 18, titel: "Leitung: Aufgaben zum Abnehmen", wann: "Eigene Schicht fertig, das Team hat abgegeben."),
+        .init(id: 19, titel: "Schicht im Detail", wann: "Tipp auf die Karte einer geplanten Schicht."),
+        .init(id: 20, titel: "Nachfragen", wann: "Frage an die Leitung zu einer Schicht."),
+        .init(id: 21, titel: "Nachtragen mit Nello", wann: "Zeit vergessen, erzählen statt eintippen."),
+        .init(id: 22, titel: "Unfall mit Nello", wann: "Nello fragt nach, was noch fehlt."),
     ]
 
     /// Läuft gerade eine Szene? Dann antwortet `antwort` statt des Servers.
@@ -88,7 +92,7 @@ enum Szenen {
 
     static func fuellen(_ s: AppState, _ nr: Int) {
         aktiv = nr; wahl = nil
-        let leitung = nr >= 16
+        let leitung = (16...18).contains(nr)
         s.phase = .signedIn
         s.me = json(["name": "Lena Hofer", "email": leitung ? "leitung@beispiel.de" : "lena@beispiel.de", "role": leitung ? "lead" : "solo"])
         var orte = objekte
@@ -101,7 +105,7 @@ enum Szenen {
         let montag = spaeter(2, praxis, "06:00", "09:30")
         switch nr {
         case 2: plan = [montag]
-        case 3: plan = [heute("a", praxis, 80, 290), montag]
+        case 3, 19, 20: plan = [heute("a", praxis, 80, 290), montag]
         case 4: plan = [heute("a", praxis, 60, 180), heute("b", buero, 210, 330), heute("c", kita, 360, 420)]
         case 5: plan = [heute("a", praxis, 60, 180), heute("b", kita, 240, 330, neu: true)]
         case 6: plan = [heute("a", praxis, -95, 120)]; schichten = [laeuft(praxis, seit: 96)]
@@ -130,7 +134,7 @@ enum Szenen {
     // MARK: Antworten statt Server
 
     nonisolated static func antwort(_ nr: Int, _ method: String, _ path: String, _ query: [String: String]) -> Data? {
-        guard method == "GET" else { return nil }
+        guard method == "GET" || path == "api/ai/fill" else { return nil }
         let any: Any
         switch path {
         case "api/greeting": any = ["text": "Guten Morgen, Lena. Schön, dass du da bist."]
@@ -139,6 +143,15 @@ enum Szenen {
             any = ["sites": [["site": wo, "total": 5, "rooms": [
                 ["id": "1", "name": "Behandlungsraum 1", "index": 0, "done": false], ["id": "2", "name": "WC", "index": 1, "done": false],
                 ["id": "3", "name": "Empfang", "index": 2, "done": false], ["id": "4", "name": "Küche", "index": 3, "done": false], ["id": "5", "name": "Flur", "index": 4, "done": false]]]]]
+        case "api/schedule/detail":
+            any = ["person": ["name": "Lena Hofer", "email": "lena@beispiel.de", "me": true], "planned": true,
+                   "employer": ["id": "beispiel", "name": "Glanzwerk Landshut", "own": false, "contact": ["name": "Stefan Huber", "email": "leitung@beispiel.de"]] as [String: Any]] as [String: Any]
+        case "api/ai/fill":
+            any = nr == 22
+                ? ["fields": ["kind": "unfall", "siteName": "Praxis Dr. Sommer", "place": "Auf der nassen Treppe", "description": "Auf der nassen Treppe ausgerutscht"],
+                   "ask": ["field": "injury", "question": "Was ist verletzt?"], "left": 3] as [String: Any]
+                : ["fields": ["date": "", "startTime": "08:00", "endTime": "12:00", "siteName": "Praxis Dr. Sommer"],
+                   "ask": ["field": "reason", "question": "Warum fehlt die Zeit?", "options": [["label": "Starten vergessen", "value": "Starten vergessen"], ["label": "Akku leer", "value": "Akku leer"], ["label": "Kein Netz", "value": "Kein Netz"]]] as [String: Any], "left": 1] as [String: Any]
         case "api/sites/fresh": any = ["sites": nr == 16 ? [["name": "Hotel Lindenhof"]] : []]
         case "api/sites": any = ["sites": [["name": "Praxis Dr. Sommer", "icon": "praxis"], ["name": "Büro am Stadtpark", "icon": "buero"], ["name": "Kita Sonnenhof", "icon": "kita"]]]
         default: return nil
@@ -152,9 +165,26 @@ struct SzenenBuehne: View {
     let nr: Int
     @StateObject private var state = AppState()
     @State private var bereit = false
+    @State private var blatt = false
+    @StateObject private var info = ShiftInfoModel()
+
+    /// Die Blätter der Szenen 19 bis 22.
+    @ViewBuilder private var innen: some View {
+        let e = state.schedule.first
+        Group {
+            switch nr {
+            case 19: if let e { ShiftDetailSheet(target: .entry(e)) }
+            case 20: if let e { ShiftRequestForm(action: .frage, entry: e, planned: true, model: info).task { await info.load(e) }.presentationDetents([.medium, .large]).schiftaSheet() }
+            case 21: CorrectionSheet().presentationDetents(Metrics.tall).schiftaSheet()
+            default: IncidentReportSheet().presentationDetents(Metrics.tall).schiftaSheet()
+            }
+        }
+        .environmentObject(state).environmentObject(L10n.shared)
+    }
+
     var body: some View {
         Group {
-            if bereit { HomeView().environment(\.pageShown, true) } else { Palette.paper.ignoresSafeArea() }
+            if bereit { HomeView().environment(\.pageShown, true).sheet(isPresented: $blatt) { innen } } else { Palette.paper.ignoresSafeArea() }
         }
         .environmentObject(state)
         .environmentObject(L10n.shared)
@@ -162,7 +192,7 @@ struct SzenenBuehne: View {
         .tracking(-0.15)
         .tint(Palette.ink)
         .preferredColorScheme(Szenen.schalter("-dunkel") ? .dark : Szenen.ausStart != nil ? .light : state.theme.scheme)
-        .onAppear { Szenen.fuellen(state, nr); bereit = true }
+        .onAppear { Szenen.fuellen(state, nr); bereit = true; if nr >= 19 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { blatt = true } } }
     }
 }
 
@@ -170,23 +200,44 @@ struct SzenenBuehne: View {
 struct SzenenListe: View {
     @EnvironmentObject private var state: AppState
     @State private var offen: Szenen.Szene?
+    private struct Gruppe { let name: String; let ids: [Int]; let ton: Color }
+    private static let gruppen: [Gruppe] = [
+        Gruppe(name: "Vor der Schicht", ids: [1, 2, 3, 4, 5, 14], ton: Spark.blue),
+        Gruppe(name: "Während der Schicht", ids: [6, 7, 8, 15], ton: Spark.orange),
+        Gruppe(name: "Nach der Schicht", ids: [9, 10, 11, 12, 13], ton: Spark.teal),
+        Gruppe(name: "Als Leitung", ids: [16, 17, 18], ton: Spark.violet),
+        Gruppe(name: "Fenster", ids: [19, 20, 21, 22], ton: Spark.pink),
+    ]
+    private static let zeichen: [Int: String] = [
+        1: "calendar", 2: "calendar.badge.clock", 3: "timer", 4: "list.bullet", 5: "person.badge.plus", 6: "play.circle", 7: "pause.circle", 8: "forward.end",
+        9: "arrow.right.circle", 10: "checkmark.circle", 11: "rectangle.expand.vertical", 12: "moon", 13: "clock", 14: "mappin.and.ellipse", 15: "questionmark.circle",
+        16: "building.2", 17: "plus.circle", 18: "checklist", 19: "doc.text", 20: "bubble.left", 21: "clock.arrow.circlepath", 22: "cross.case",
+    ]
+    /// Kurze Namen für die Kacheln.
+    private static let kurz: [Int: String] = [
+        2: "Nächste an anderem Tag", 4: "Mehrere heute", 8: "Läuft, danach noch eine", 9: "Eine fertig, eine offen", 11: "Nächste geöffnet", 12: "Alles fertig, nichts offen",
+        13: "Ohne Plan gearbeitet", 14: "Anderes Objekt", 16: "Neues Objekt", 17: "Noch kein Objekt", 18: "Aufgaben abnehmen",
+    ]
     var body: some View {
         ScrollView {
-            Card(rows: true) {
-                VStack(spacing: 0) {
-                    ForEach(Szenen.alle) { s in
-                        Button { Haptics.tap(); Szenen.aktiv = s.id; offen = s } label: {
-                            HStack(spacing: 14) {
-                                Text("\(s.id)").font(.pt(15, .heavy)).monospacedDigit().foregroundStyle(Palette.soft).frame(width: 26, alignment: .leading)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(verbatim: s.titel).font(Typo.strong).foregroundStyle(Palette.ink)
-                                    Text(verbatim: s.wann).font(Typo.small).foregroundStyle(Palette.soft)
+            VStack(alignment: .leading, spacing: 10) {
+                // Was das hier ist, steht zuerst da (Stefan, 26.12.2026, 11:53: „Was ist das?").
+                Text(verbatim: "Hier siehst du „Heute“ in jeder Lage, ohne darauf zu warten: vor der Schicht, mittendrin, nach Feierabend. Alles mit Beispieldaten, nichts wird gespeichert. Diese Seite gibt es nur in deiner Testfassung, nicht im App Store.")
+                    .font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true).padding(.bottom, 6)
+                ForEach(Self.gruppen, id: \.name) { g in
+                    Text(verbatim: g.name).sectionHead().padding(.top, 14)
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 10, alignment: .top), GridItem(.flexible(), spacing: 10, alignment: .top)], spacing: 10) {
+                        ForEach(Szenen.alle.filter { g.ids.contains($0.id) }) { s in
+                            Button { Haptics.tap(); Szenen.aktiv = s.id; offen = s } label: {
+                                VStack(alignment: .leading, spacing: 0) {
+                                    Image(systemName: Self.zeichen[s.id] ?? "sun.max").font(.mark(20, .regular)).foregroundStyle(g.ton).frame(height: 24)
+                                    Spacer(minLength: 12)
+                                    Text(verbatim: Self.kurz[s.id] ?? s.titel).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(2, reservesSpace: true).multilineTextAlignment(.leading)
                                 }
-                                Spacer(minLength: 0)
+                                .padding(14).frame(maxWidth: .infinity, minHeight: 104, alignment: .leading).cardGround(22).contentShape(Rectangle())
                             }
-                            .padding(.vertical, 11).contentShape(Rectangle())
+                            .buttonStyle(PressStyle()).accessibilityHint(s.wann)
                         }
-                        .buttonStyle(PressStyle())
                     }
                 }
             }

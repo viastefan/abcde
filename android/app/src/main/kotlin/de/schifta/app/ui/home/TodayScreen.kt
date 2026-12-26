@@ -1,6 +1,7 @@
 package de.schifta.app.ui.home
 
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
@@ -305,7 +306,9 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
     // Was als Nächstes dran ist: selbst gewählt, sonst der Plan von heute, sonst das letzte Objekt.
     var picked by rememberSaveable { mutableStateOf<String?>(null) }
     val clock = Fmt.time(java.time.Instant.ofEpochMilli(ServerClock.now()).toString())
-    val next = (openToday.firstOrNull { it.endTime.isNullOrBlank() || it.endTime < it.startTime || it.endTime > clock } ?: openToday.firstOrNull()).takeIf { picked == null || picked !in siteNames }
+    // Eine andere Schicht angetippt: sie rückt in die große Karte nach oben, der Rest darunter (wie auf dem iPhone, 26.12.2026, 10:14).
+    var opened by rememberSaveable { mutableStateOf<String?>(null) }
+    val next = (openToday.firstOrNull { it.id == opened } ?: openToday.firstOrNull { it.endTime.isNullOrBlank() || it.endTime < it.startTime || it.endTime > clock } ?: openToday.firstOrNull()).takeIf { picked == null || picked !in siteNames }
     val chosen = picked?.takeIf { it in siteNames } ?: next?.place ?: vm.settings.lastLabel?.takeIf { it in siteNames } ?: siteNames.singleOrNull()
     var pick by rememberSaveable { mutableStateOf(false) }
     // Alles für heute ist erledigt und nichts läuft mehr: dann steht die Zusammenfassung des Tages da.
@@ -341,7 +344,12 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
     var locationBlocked by remember { mutableStateOf(false) }
     val start: (String) -> Unit = { site -> askStart = site }
     var stopSheet by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(active?.id) { if (active != null) picked = null }
+    LaunchedEffect(active?.id) {
+        if (active != null) {
+            picked = null
+            opened = null
+        }
+    }
 
     if (shifts == null && error != null) {
         SoftCard {
@@ -352,7 +360,7 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
     } else if (shifts == null || (active == null && company == null)) {
         SoftCard { LoadingBox() }
     } else {
-        SoftCard(padding = PaddingValues(9.dp)) {
+        SoftCard(Modifier.animateContentSize(), padding = PaddingValues(9.dp)) {
             if (!allDone) {
                 Column(Modifier.padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 12.dp)) {
                     Text(stringResource(R.string.tab_today), style = MaterialTheme.typography.headlineMedium, color = c.ink)
@@ -382,6 +390,7 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
                     // Gerade dran: Beginn erreicht, Ende noch nicht.
                     now = next != null && next.place.equals(chosen, ignoreCase = true) && next.startTime <= clock && (next.endTime.isNullOrBlank() || next.endTime < next.startTime || next.endTime > clock),
                     onPlace = if (siteNames.size > 1) ({ pick = true }) else null,
+                    onClose = if (opened != null && next?.id == opened) ({ opened = null }) else null,
                     onStart = { start(chosen) },
                 )
                 else -> PrimaryButton(stringResource(R.string.choose_site), { pick = true })
@@ -389,7 +398,15 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
             val rest = openToday.filter { it.id != next?.id || active != null }.filterNot { active != null && it.place.equals(active.label.orEmpty().trim(), ignoreCase = true) }
             rest.forEach { e ->
                 VSpace(10.dp)
-                PlanCard(e, onStart = if (active == null && !busy) ({ start(e.place) }) else null, plate = c.fill)
+                PlanCard(
+                    e,
+                    onStart = if (active == null && !busy) ({ start(e.place) }) else null,
+                    onOpen = if (active == null) ({
+                        picked = null
+                        opened = e.id
+                    }) else null,
+                    plate = c.fill,
+                )
             }
         }
     }

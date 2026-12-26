@@ -3,11 +3,8 @@ package de.schifta.app.ui.auth
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.LaunchedEffect
 import de.schifta.app.core.GoogleLogin
 import androidx.compose.runtime.remember
@@ -15,7 +12,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import de.schifta.app.ui.components.LogoLoader
@@ -54,6 +50,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
 import de.schifta.app.R
 import de.schifta.app.ui.Intents
 import de.schifta.app.ui.MainViewModel
@@ -63,11 +63,9 @@ import de.schifta.app.ui.components.PrimaryButton
 import de.schifta.app.ui.components.QuietButton
 import de.schifta.app.ui.components.SchiftaField
 import de.schifta.app.ui.components.SchiftaSheet
-import de.schifta.app.ui.components.ScreenPadding
 import de.schifta.app.ui.components.TextKey
 import de.schifta.app.ui.components.VSpace
 import de.schifta.app.ui.theme.Schifta
-import de.schifta.app.ui.theme.verlauf
 import androidx.compose.ui.graphics.luminance
 import kotlinx.coroutines.launch
 
@@ -89,7 +87,6 @@ fun AuthFlow(vm: MainViewModel) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun WelcomeScreen(vm: MainViewModel, onLogin: () -> Unit) {
     val c = Schifta.colors
@@ -99,68 +96,64 @@ private fun WelcomeScreen(vm: MainViewModel, onLogin: () -> Unit) {
     var demoBusy by rememberSaveable { mutableStateOf(false) }
     var demoError by rememberSaveable { mutableStateOf<String?>(null) }
 
-    // Wie auf dem iPhone: das S malt sich, dann kommt der Satz Wort für Wort, dann die Tasten.
+    // Ganz ruhig wie auf dem iPhone (Stefan, 26.12.2026): klein das S, darunter zwei Zeilen, unten eine Taste.
     val calm = isCalm()
     var stage by rememberSaveable { mutableIntStateOf(if (calm) 3 else 0) }
     LaunchedEffect(Unit) {
         while (stage < 3) {
-            delay(if (stage == 0) 1_150 else 650)
+            delay(if (stage == 0) 650 else 380)
             stage++
         }
     }
-    val words = stringResource(R.string.welcome_claim)
-    val title = with(LocalDensity.current) { if (fontScale > 1.3f) 34.dp.toSp() * fontScale.coerceAtMost(1.6f) else 46.dp.toSp() }
+    val hello = stringResource(R.string.welcome_hello)
+    val claim = stringResource(R.string.welcome_claim)
+    val dark = c.paper.luminance() < 0.5f
 
-    BoxWithConstraints(Modifier.fillMaxSize().verlauf(dark = c.paper.luminance() < 0.5f, veil = 0.4f).clipToBounds().windowInsetsPadding(WindowInsets.safeDrawing)) {
-        val wide = maxWidth > maxHeight
-        val mark = if (wide) maxHeight * 0.6f else minOf(maxWidth * 0.66f, (maxHeight - 345.dp) * 0.72f).coerceAtLeast(96.dp)
-        // Hinter dem S ein ruhiger Film aus Licht, der nach unten verblasst (Stefan, 19.12.2026), wie auf dem iPhone.
-        if (!wide) WelcomeFilm(Modifier.align(Alignment.TopCenter).fillMaxWidth().fillMaxHeight(0.68f), calm = calm, dark = c.paper.luminance() < 0.5f)
-        // Das S malt sich groß in einem Zug, mittig über dem Satz.
-        Box(
-            Modifier
-                .align(if (wide) Alignment.CenterEnd else Alignment.TopCenter)
-                .then(if (wide) Modifier.fillMaxWidth(0.4f).fillMaxHeight() else Modifier.fillMaxWidth().height((maxHeight - 345.dp).coerceAtLeast(120.dp))),
-            contentAlignment = Alignment.Center,
-        ) { LogoLoader(mark, once = true) }
+    Box(Modifier.fillMaxSize().background(c.paper).clipToBounds()) {
+        // Nur ein Hauch Licht in den Markenfarben hinter der ruhigen Fläche.
+        WelcomeFilm(Modifier.align(Alignment.TopCenter).fillMaxWidth().fillMaxHeight(0.68f).alpha(0.42f), calm = calm, dark = dark)
+        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+        val high = maxHeight
+        val top = if (maxWidth > high) high * 0.1f else high * 0.32f
         Column(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .fillMaxWidth(if (wide) 0.6f else 1f)
-                .heightIn(max = maxHeight)
+            Modifier
+                .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = ScreenPadding)
-                .padding(top = 24.dp, bottom = 6.dp),
+                .heightIn(min = high)
+                .padding(horizontal = 24.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(11.dp),
-                modifier = Modifier.clearAndSetSemantics { contentDescription = words; heading() },
-            ) {
-                words.split(' ').forEachIndexed { i, word ->
-                    val shown by animateFloatAsState(if (stage >= 1) 1f else 0f, spring(0.8f, 110f, 0.001f), label = "wort")
-                    val k = ((shown * 1.9f) - i * 0.22f).coerceIn(0f, 1f)
-                    Text(
-                        word,
-                        style = MaterialTheme.typography.displayMedium.copy(fontSize = title, lineHeight = title * 1.04f),
-                        color = c.ink,
-                        maxLines = 1,
-                        modifier = Modifier.graphicsLayer { alpha = k; translationY = (1 - k) * 34.dp.toPx() },
-                    )
+            Column(Modifier.padding(top = top)) {
+                LogoLoader(40.dp, once = true)
+                Column(
+                    Modifier.padding(top = 22.dp).clearAndSetSemantics { contentDescription = "$hello. $claim"; heading() },
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    listOf(hello to c.ink, claim to c.soft).forEachIndexed { i, (text, tone) ->
+                        val k by animateFloatAsState(if (stage >= 1 + i) 1f else 0f, spring(0.86f, 110f, 0.001f), label = "zeile")
+                        Text(
+                            text,
+                            style = MaterialTheme.typography.headlineMedium.copy(fontSize = 27.sp, lineHeight = 34.sp, fontWeight = FontWeight.Medium),
+                            color = tone,
+                            modifier = Modifier.graphicsLayer { alpha = k; translationY = (1 - k) * 16.dp.toPx() },
+                        )
+                    }
                 }
             }
             val keys by animateFloatAsState(if (stage >= 3) 1f else 0f, spring(0.86f, 120f, 0.001f), label = "tasten")
             Column(
-                Modifier.padding(top = 26.dp).graphicsLayer { alpha = keys; translationY = (1 - keys) * 44.dp.toPx() },
+                Modifier.fillMaxWidth().padding(top = 32.dp, bottom = 6.dp).graphicsLayer { alpha = keys; translationY = (1 - keys) * 24.dp.toPx() },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                PrimaryButton(stringResource(R.string.login_title), onLogin)
-                VSpace(12.dp)
-                QuietButton(stringResource(R.string.demo_view), { demoError = null; demoSheet = true }, Modifier.fillMaxWidth().heightIn(min = 50.dp))
+                PrimaryButton(stringResource(R.string.welcome_next), onLogin)
+                TextKey(stringResource(R.string.demo_view), { demoError = null; demoSheet = true }, color = c.ink)
                 Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    TextKey(stringResource(R.string.terms), { Intents.openUrl(context, Intents.TERMS_URL) }, color = c.soft)
                     TextKey(stringResource(R.string.privacy), { Intents.openUrl(context, Intents.PRIVACY_URL) }, color = c.soft)
                     TextKey(stringResource(R.string.imprint), { Intents.openUrl(context, Intents.IMPRINT_URL) }, color = c.soft)
                 }
             }
+        }
         }
     }
 

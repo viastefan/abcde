@@ -119,7 +119,7 @@ struct CorrectionSheet: View {
             }
             if !sent.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(T("Deine Nachträge")).font(Typo.title).foregroundStyle(Palette.ink)
+                    Text(T("Deine Nachträge")).sectionHead()
                     FormCard {
                         ForEach(sent) { c in
                             HStack(spacing: 12) {

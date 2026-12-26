@@ -28,35 +28,25 @@ struct PlanView: View {
         }
     }
 
-    @State private var mode = 0
+    @State private var mode: CalendarNativeView.Mode = .list
     @State private var chosen = false
 
-    /// Plan (Liste) und Kalender (komplette Web-Ansicht: Woche, Monat, Wünsche,
-    /// Tausch, KI-Planung …) an einem Ort – für Mitarbeit und Leitung.
+    /// Liste und Kalender (Tag, Woche, Monat) an einem Ort, für Mitarbeit und Leitung. Gewechselt wird über den Zeitraum im Kopf.
     private var content: some View {
-        SoftSwitch(second: mode == 1) { listContent } b: { CalendarNativeView() }
+        SoftSwitch(second: mode != .list) { listContent } b: { CalendarNativeView(mode: $mode) }
             .pageTitle(T("Plan"))
             .toolbar { if !embedded { MenuToolbar(); PlusToolbar(place: .plan) } }
-        // Die Liste zeigt nur die eigenen Einsätze. Die Leitung will zuerst alle sehen.
-        .onAppear { if !chosen { chosen = true; if state.lens == .admin { mode = 1 } } }
-        // Der Kalender-Knopf auf „Heute" führt direkt in den Monat (Stefan, 26.12.2026, 07:43).
-        .onChange(of: state.planAsMonth) { _, want in if want { mode = 1; state.planAsMonth = false } }
-        .task { if state.planAsMonth { mode = 1; state.planAsMonth = false } }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            Picker("", selection: $mode) {
-                Text(T("Liste")).tag(0)
-                Text(T("Kalender")).tag(1)
-            }
-            .pickerStyle(.segmented)
-            .padding(.horizontal, Metrics.pagePadding)
-            .padding(.top, 4).padding(.bottom, 10)
-            .background { HeadTabsGlass() }
-        }
+            // Die Liste zeigt nur die eigenen Einsätze. Die Leitung will zuerst alle sehen.
+            .onAppear { if !chosen { chosen = true; if state.lens == .admin { mode = .month } } }
+            // Der Kalender-Knopf auf „Heute" führt direkt in den Monat (Stefan, 26.12.2026, 07:43).
+            .onChange(of: state.planAsMonth) { _, want in if want { mode = .month; state.planAsMonth = false } }
+            .task { if state.planAsMonth { mode = .month; state.planAsMonth = false } }
     }
 
     private var listContent: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
+                PlanHead(text: T("Meine Einsätze"), mode: $mode) { EmptyView() }
                 if days.isEmpty {
                     EmptyState(symbol: "calendar", title: T("Noch nichts geplant"), text: T("Sobald du für einen Einsatz eingeteilt bist, steht er hier."))
                 }

@@ -140,7 +140,7 @@ struct TaskSiteGroups<Row: View>: View {
                 }
                 .padding(large ? 18 : 14)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: large ? 26 : 22, style: .continuous))
+                .cardGround(large ? 26 : 22)
             }
         }
     }

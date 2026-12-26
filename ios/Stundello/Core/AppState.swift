@@ -366,6 +366,9 @@ final class AppState: ObservableObject {
             let res: ScheduleResponse = try await api.get("api/schedule", cacheKey: "schedule")
             let fresh = res.entries?.items ?? []
             if fresh != schedule { schedule = fresh }
+            // Die nächsten Einsätze liegen schon bereit, wenn man sie antippt.
+            let next = nextShiftEntries
+            Task { await ShiftInfoModel.warm(next) }
         } catch {
             handle(error)
         }

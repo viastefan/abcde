@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * Stand 23.12.2026, aus dem Code abgeleitet. Kommt ein Dienst oder eine Datenart
+ * Stand 26.12.2026, aus dem Code abgeleitet. Kommt ein Dienst oder eine Datenart
  * dazu, hier UND in ios/Stundello/PrivacyInfo.xcprivacy und ios/STORE.md nachziehen.
  * Rechtlich geprüft ist der Text noch nicht.
  *
@@ -43,9 +43,11 @@ const sections: Section[] = [
       ["Chat", "Nachrichten und Anhänge, wen du blockiert hast und Meldungen mit Wortlaut, Grund und deinem Namen. Eine Meldung sieht deine Leitung. Betrifft sie die einzige Leitung, sieht sie das Stundello-Team."],
       ["Arbeit", "Zeiten, Pausen, Fahrten, Pläne, Aufgaben, Abwesenheiten und Verfügbarkeit. Je nach Firma auch Stundenlohn, Löhne, Verträge und Vertragsänderungen mit deiner Antwort."],
       ["Abwesenheit", "Bei einer Krankmeldung nur, dass und wie lange du fehlst. Trag bitte keine Diagnose ein."],
+      ["Unfall", "Meldest du einen Unfall: Zeit, Ort, Hergang, Verletzung, Versorgung, Zeugen und Fotos. Das sehen nur du und deine Leitung."],
       ["Standort", "Beim Start und Ende einer Schicht und wenn du ihn selbst teilst."],
       ["Fotos und Dateien", "Aus Rundgängen, Chat, Belegen, Objekten und Formularen, und was du Nello schickst."],
-      ["Nachrichten", "Chat im Team, Nachrichten zu Aufträgen und Hinweise der App."],
+      ["Nachrichten", "Chat im Team mit Sprachnachrichten, Nachrichten zu Aufträgen und Hinweise der App."],
+      ["Abnahme", "Wer eine Aufgabe abgegeben und wer sie abgenommen hat, mit Sternen, Rückmeldung und Punkten."],
       ["Firma", "Objekte, Kunden, Ansprechpartner, Geräte, Material, Angebote, Rechnungen und Schlüssel."],
       ["Technik", "IP-Adresse und Zeitpunkt deiner Zugriffe beim Hosting, zum Schutz vor Missbrauch und zur Fehlersuche."],
     ],
@@ -74,9 +76,10 @@ const sections: Section[] = [
     paragraphs: [
       "Nello fragt dich, bevor ein Sprachmodell genutzt wird. Erlaubst du es, gehen deine Frage, deine Anhänge und die nötigen Firmendaten über Vercel an Anthropic in den USA. Dazu gehören Namen und E-Mail-Adressen im Team, Objekte, Pläne, Aufgaben und Zeiten. Dasselbe gilt, wenn Nello Belege, Fotos oder Listen für dich liest.",
       "Ohne Erlaubnis antwortet Nello nach festen Regeln auf unserem Server. Du kannst sie in den Einstellungen unter Datenschutz jederzeit zurücknehmen. Nello ändert nichts ohne deine Bestätigung und entscheidet nicht über Menschen.",
+      "Erzählst du Nello, was in ein Formular soll, liest unser Server deinen Satz nach festen Regeln und füllt die Felder aus. Dabei ist nie ein Sprachmodell beteiligt, auch nicht bei Unfällen und Krankmeldungen. Gespeichert wird erst, was du abschickst.",
       "Sprichst du mit Nello, wandelt am iPhone Apple und im Browser dessen Anbieter deine Worte in Text um. Stundello speichert keine Aufnahme.",
       "Lässt du dir Nellos Antworten vorlesen und ist Nellos eigene Stimme eingerichtet, geht der vorgelesene Text an ElevenLabs in den USA und kommt als Ton zurück. Das sind höchstens 700 Zeichen je Antwort. Sonst spricht die Stimme deines Geräts, und nichts verlässt es.",
-      "Verbindest du eine eigene KI, zum Beispiel Claude, ChatGPT oder Gemini, sieht sie mit deinen Rechten die Daten deiner Firma. Du kannst die Verbindung jederzeit trennen.",
+      "Verbindest du eine eigene KI, zum Beispiel Claude, ChatGPT oder Gemini, sieht sie mit deinen Rechten die Daten deiner Firma. Was sie eintragen möchte, gilt sofort oder erst, wenn du es freigibst, das stellst du selbst ein. Du kannst die Verbindung jederzeit trennen.",
     ],
   },
   {
@@ -85,6 +88,7 @@ const sections: Section[] = [
       "Dein Profil auf dem Marktplatz ist freiwillig: Ort, Umkreis, Arbeiten, Erfahrung, Sprachen, Ausrüstung, freie Tage und Wunschlohn. Firmen sehen es, wenn du dich auf einen Auftrag meldest. Erlaubst du „Betriebe dürfen mich finden“, sehen sie auch beim Suchen deinen Vornamen mit Anfangsbuchstabe, Ort, Entfernung, Arbeiten, Erfahrung, Sprachen und Sterne, aber keine E-Mail, keinen Nachnamen und kein Foto. Das schaltest du im Profil jederzeit ab. Die genaue Adresse eines Auftrags siehst du erst nach der Zusage.",
       "Willst du Aufträge annehmen, fragen wir einmal Name, Geburtsdatum, Anschrift, Steuernummer, Steuer-ID, Versicherung und deine Gewerbeanmeldung ab. Das liegt verschlüsselt bei uns. Firmen sehen davon nur, dass du freigeschaltet bist, und nach einer Zusage Name und Anschrift in der Auftragsbestätigung. Verlangt das Gesetz eine Meldung an die Finanzverwaltung, geben wir die nötigen Angaben und Umsätze weiter.",
       "Zu jeder Zusage speichern wir einen Beleg: wer, was, wann, zu welchem Preis und was beide Seiten bestätigt haben.",
+      "Du kannst Aufträge und Personen melden und blockieren. Eine Meldung mit Grund, den letzten Nachrichten und deinem Namen geht an das Stundello-Team, nicht an die gemeldete Seite.",
       "Die Prozentzahl zeigt, wie gut Auftrag und Profil zusammenpassen. Sie rechnet mit Entfernung, Arbeit, Zeit, Lohn und Erfahrung. Sie sortiert nur vor, die Entscheidung trifft immer ein Mensch.",
     ],
   },
@@ -183,7 +187,7 @@ export default function DatenschutzPage() {
 
       <PageHero
         title="Datenschutz"
-        text="Was Stundello speichert, wo es liegt und wofür es genutzt wird. Stand: 23. Dezember 2026."
+        text="Was Stundello speichert, wo es liegt und wofür es genutzt wird. Stand: 26. Dezember 2026."
       />
 
       <section className="mt-10 w-full sm:mt-14">

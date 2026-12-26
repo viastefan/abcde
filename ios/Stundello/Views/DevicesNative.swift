@@ -197,7 +197,7 @@ struct DevicesNativeView: View {
             Spacer(minLength: 0)
         }
         .padding(14).frame(maxWidth: .infinity, minHeight: 216, alignment: .topLeading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+        .cardGround(30)
     }
 
     private func sub(_ d: DeviceItem) -> String {

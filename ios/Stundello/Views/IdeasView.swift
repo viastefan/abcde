@@ -34,7 +34,7 @@ struct IdeasView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text(kind == .idea ? T("Ideen und Anregungen") : T("Frag den Support")).font(Typo.largeTitle).foregroundStyle(Palette.ink)
+                Text(kind == .idea ? T("Ideen und Anregungen") : T("Frag den Support")).sheetTitle()
                 Text(kind == .idea
                      ? T("Was fehlt dir oder was wäre besser? Schreib es kurz auf, wir setzen es um und du siehst hier, wo es steht.")
                      : T("Etwas klappt nicht oder du brauchst Hilfe? Schreib uns, wir melden uns."))
@@ -68,7 +68,7 @@ struct IdeasView: View {
 
                 if !items.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(T("Deine Nachrichten")).font(Typo.section).foregroundStyle(Palette.ink).padding(.top, 8)
+                        Text(T("Deine Nachrichten")).sectionHead().padding(.top, 8)
                         ForEach(items) { w in
                             Card(padding: 16) {
                                 VStack(alignment: .leading, spacing: 6) {

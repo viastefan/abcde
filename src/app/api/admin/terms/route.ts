@@ -54,7 +54,7 @@ export async function PUT(req: Request) {
     userEmail: email,
     validFrom,
     weeklyTarget,
-    vacationDays: Math.min(60, Math.max(0, Number(body.vacationDays) || 30)),
+    vacationDays: Math.min(60, Math.max(0, Number(body.vacationDays) || 20)),
   };
   await saveTerms(terms);
   return NextResponse.json({ terms });

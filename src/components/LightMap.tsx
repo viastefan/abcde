@@ -41,7 +41,7 @@ function project(lat: number, lng: number, zoom: number) {
 /** Ruhige Objekt-Farben (Stundello-Palette, keine Verläufe). */
 // Objektfarben nur aus der Marke (14.12.2026): Tinte, Kupfer, warme Grau-
 // und Sandtöne — kein Gelb, kein Grün, kein Pink mehr.
-const SITE_COLORS = ["#0a132a", "#48463f", "#8a7f72", "#5e5850", "#7c8ca3", "#a89b8b", "#2e3f5c", "#b8a58c"];
+const SITE_COLORS = ["#0a132a", "#5d7a98", "#8a7f72", "#5e5850", "#7c8ca3", "#a89b8b", "#2e3f5c", "#b8a58c"];
 export function siteColor(name: string): string {
   let h = 0;
   for (let i = 0; i < name.length; i++) h = (Math.imul(h, 31) + name.charCodeAt(i)) | 0;

@@ -36,10 +36,10 @@ struct AreaShell<Content: View>: View {
     /// Leere Seite: mittig und ruhig, kein Satz unter der Überschrift (Stefan, 16.12.2026).
     private var empty: some View {
         VStack(spacing: 0) {
-            Zeichen(name: icon, size: 96)
-            Text(emptyTitle).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink).multilineTextAlignment(.center).padding(.top, 22)
+            Zeichen(name: icon, size: 64).opacity(0.75)
+            Text(emptyTitle).font(Typo.section).tracking(-0.3).foregroundStyle(Palette.ink).multilineTextAlignment(.center).padding(.top, 16)
             Text(emptyText).font(Typo.body).foregroundStyle(Palette.soft).multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true).frame(maxWidth: 290).padding(.top, 8)
+                .fixedSize(horizontal: false, vertical: true).frame(maxWidth: 290).padding(.top, 3)
             if let emptyMore { emptyMore.padding(.top, 26) }
         }
         .frame(maxWidth: .infinity)
@@ -225,7 +225,7 @@ struct InvoicesNativeView: View {
             Text(v).font(.pt(20, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
             Text(l).font(.pt(14, .bold)).foregroundStyle(c)
         }
-        .padding(16).frame(maxWidth: .infinity, alignment: .leading).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .padding(16).frame(maxWidth: .infinity, alignment: .leading).cardGround(26)
     }
 
     private func load() async {
@@ -265,7 +265,7 @@ struct MaterialNativeView: View {
                   icon: "i3d-putzmittel", emptyTitle: T("Alles da?"), emptyText: T("Tippe an, was fehlt."), emptyMore: AnyView(quick), onRefresh: load) {
             ForEach(items) { o in order(o) }
             VStack(spacing: 16) {
-                Text(T("Fehlt noch etwas?")).font(.pt(21, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                Text(T("Fehlt noch etwas?")).sectionHead()
                 quick
             }
             .frame(maxWidth: .infinity).padding(.top, 26)
@@ -336,7 +336,7 @@ struct MaterialNativeView: View {
             }
         }
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .cardGround(26)
         .opacity(done ? 0.7 : 1)
         .contextMenu {
             if state.lens == .admin {

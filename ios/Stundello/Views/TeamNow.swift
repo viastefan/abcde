@@ -22,7 +22,7 @@ struct TeamNowSection: View {
         let all = places
         if !all.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                Text(T("Jetzt vor Ort")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+                Text(T("Jetzt vor Ort")).sectionHead()
                 ForEach(all) { card($0) }
             }
             .transition(.opacity)
@@ -57,6 +57,6 @@ struct TeamNowSection: View {
             }
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+        .cardGround(26).environment(\.onCard, true)
     }
 }

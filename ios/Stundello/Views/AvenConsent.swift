@@ -33,7 +33,7 @@ struct AvenConsentCard: View {
             .buttonStyle(PressStyle()).disabled(busy)
         }
         .padding(22).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .cardGround(26)
     }
 
     private func allow() {

@@ -13,6 +13,7 @@ import java.io.File
 /** Wege aus der App hinaus: Browser, PDF-Anzeige, Teilen, Mail, System-Einstellungen. */
 object Intents {
     val PRIVACY_URL = BuildConfig.BASE_URL + "/datenschutz"
+    val TERMS_URL = BuildConfig.BASE_URL + "/agb"
     val IMPRINT_URL = BuildConfig.BASE_URL + "/impressum"
     val DELETE_URL = BuildConfig.BASE_URL + "/konto-loeschen"
 

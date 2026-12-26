@@ -166,12 +166,12 @@ struct LeadAlerts: View {
         .sheet(isPresented: $popup) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text(T("Das ist wieder dran")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
+                    Text(T("Das ist wieder dran")).sheetTitle()
                     ForEach(hot) { DueCard(due: $0, model: due, later: true) }
                 }
                 .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32)
             }
-            .background(Palette.paper)
+            .sheetGround()
             .presentationDetents([.medium, .fraction(0.88)]).schiftaSheet()
         }
         .onChange(of: hot.isEmpty) { _, none in if none { popup = false } }

@@ -7,6 +7,7 @@
     & aside.sticky .sb-item svg { width: 18px !important; height: 18px !important; }
     & aside.sticky .side-search { height: 34px !important; border-radius: 10px !important; font-size: 13.5px !important; padding-inline: 12px !important; }
     & aside.sticky .sb-item.sel-on { background: #ffffff !important; box-shadow: 0 0 0 1px rgb(10 19 42 / .06) !important; }
+    &.dark aside.sticky .sb-item.sel-on { background: #18223a !important; box-shadow: none !important; }
     & .dc-card .dc-go { max-width: 340px !important; }
     & .sb-page { max-width: 1080px !important; width: 100% !important; margin-inline: auto !important; }
     /* Plan: die Zeile für Nello mittig und nicht über die ganze Breite. */
@@ -20,11 +21,76 @@
   html:has(.sb-page):not(#k1):not(#k2):not(#k3) {
     & :is(aside.sticky, .sb-page) svg[stroke]:not([stroke="none"]) { stroke-width: 1.8 !important; }
     & aside.sticky .sb-item svg { width: 18px !important; height: 18px !important; }
-    & aside.sticky .sb-item { font-weight: 500 !important; }
+    & aside.sticky .sb-item { font-weight: 580 !important; letter-spacing: -.02em !important; }
     & .qk :is(svg, img) { width: 22px !important; height: 22px !important; }
-    & .qk :is(a, button) { font-size: 13.5px !important; font-weight: 500 !important; gap: 8px !important; }
-    & .sb-page :is(h1, .home-hello) { font-size: 26px !important; letter-spacing: -.02em !important; }
-    & .sb-page h2 { font-size: 20px !important; letter-spacing: -.015em !important; }
+    & .qk :is(a, button) { font-size: 14.5px !important; font-weight: 580 !important; gap: 8px !important; }
+    & .sb-page :is(h1, .home-hello) { font-size: 32px !important; line-height: 1.15 !important; letter-spacing: -.038em !important; font-weight: 640 !important; }
+    & .sb-page h2 { font-size: 22px !important; letter-spacing: -.034em !important; font-weight: 640 !important; }
     & .sb-page :is(.dc, .dc-card, .card-soft, .task-card, .obj-card) { border-radius: 18px !important; }
   }
+}
+
+/* 26.12.2026, 10:36 (Stefan: „noch zu groß, sieht noch nicht seriös aus, alle Pop-ups am Desktop kontrollieren"):
+   eine Größe für alle Fenster am Rechner: Titel 19, Text 14.5, Felder und Tasten 42 hoch, Ecken 20 außen und 12 innen. */
+@media (min-width: 1024px) {
+  html:has(.sb-page):not(#k1):not(#k2):not(#k3) {
+    /* Plus-Menü */
+    & .ph-pop { top: 84px; width: 300px; padding: 8px; border-radius: 18px; box-shadow: 0 0 0 1px rgb(10 19 42 / .06), 0 18px 44px -20px rgb(10 19 42 / .32); }
+    & .ph-shade { background: rgb(7 13 29 / .08); }
+    & .ph-field { height: 42px; gap: 8px; padding: 0 4px 0 8px; border-radius: 12px; }
+    & .ph-field input { font-size: 14.5px; font-weight: 560; letter-spacing: -.016em; }
+    & .ph-field button, & .ph-field button.ph-iris, & .ph-field.has-text button.ph-iris { width: 32px; height: 32px; }
+    & .ph-iris > * { transform: scale(.68); }
+    & .ph-grid { gap: 6px; margin-top: 6px; }
+    & .ph-tile { gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 12px; background: var(--color-fill); }
+    & .ph-tile img { width: 20px; height: 20px; }
+    & .ph-tile span { font-size: 14.5px; font-weight: 600; letter-spacing: -.02em; }
+    & .ph-tile.is-page { min-height: 44px; }
+    /* Fenster */
+    & [role="dialog"] .sheet-x { width: 32px; height: 32px; box-shadow: none; background: var(--color-fill); }
+    & [role="dialog"] .sheet-x svg { width: 14px; height: 14px; }
+    & .sheet-dbody { font-size: 14.5px; }
+    & .sheet-dbody .sheet-title-up:has(> span) { display: block; }
+    & .sheet-dbody .sheet-title-up > :is(.sheet-title-soft, .text-soft, .text-faint, .ivs-title-soft) { display: block; margin-top: 3px; font-size: 14.5px !important; font-weight: 520; line-height: 1.4 !important; letter-spacing: -.016em; }
+    & .sheet-dbody .ivs-hero { padding: 0 0 14px; }
+    & .sheet-dbody .ivm { height: 132px !important; border-radius: 12px; }
+    & .sheet-dbody .ivs-title { font-size: 19px !important; font-weight: 640; letter-spacing: -.03em; }
+    & .sheet-dbody .ivs-title-soft { font-size: 14.5px; font-weight: 520; color: var(--color-soft); }
+    & .sheet-dbody .ivs-form { margin-top: 16px; }
+    & .sheet-dbody .ivs-seg-b { height: 36px; font-size: 14px; }
+    /* Nellos Kugel steht links neben dem Plus, nicht dahinter. */
+    &.has-aven .top-aven.top-aven, & .has-aven .top-aven.top-aven { right: calc(100% + 8px); top: 50%; bottom: auto; transform: translateY(-50%); }
+    & .sheet-dbody .sheet-title-up { min-height: 32px; margin: 0 0 14px !important; padding-right: 44px; font-size: 19px !important; font-weight: 640 !important; line-height: 1.25 !important; letter-spacing: -.03em !important; }
+    & .sheet-dbody :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select) { min-height: 0; height: 42px; font-size: 14.5px !important; border-radius: 12px !important; padding-inline: 14px; }
+    & .sheet-dbody textarea { font-size: 14.5px !important; border-radius: 12px !important; }
+    & .sheet-dbody :is(.ivs-main, .qt-go, .se-go, .is-main, button[class*="h-14"], button[class*="h-[5"], button[class*="h-12"]) { height: 42px !important; min-height: 0 !important; font-size: 14.5px !important; font-weight: 620 !important; }
+    & .sheet-dbody ::placeholder { font-size: 14.5px !important; }
+    /* Profil: die Karte ist ein Kopf, kein Plakat. */
+    & .sheet-dbody .pk2 { max-width: none; aspect-ratio: auto; min-height: 270px; border-radius: 14px; }
+    & .sheet-dbody .pk2-letters { font-size: 60px; }
+    & .sheet-dbody .pk2 h2 { font-size: 21px !important; }
+    & .sheet-dbody .pk2-in { padding: 0 16px 14px; }
+    /* Suche: eine schlanke Liste */
+    & .search-row { gap: 10px; min-height: 40px; padding: 4px 10px; border-radius: 10px; }
+    & .search-row > span:first-child { width: 28px; height: 28px; }
+    & .search-row > span:first-child > img[src*="icons3d"] { width: 19px; height: 19px; }
+    & .search-row [class*="text-[16"] { font-size: 14.5px; font-weight: 600; }
+    /* Einladen: ruhige Zeile statt großer Fotowand. */
+    & .ivk { display: grid; grid-template-columns: 264px minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: 14px 24px 14px 14px; border-radius: 18px; box-shadow: 0 0 0 1px rgb(10 19 42 / .06); }
+    & .ivk .ivm { height: 124px !important; margin: 0; border-radius: 12px; }
+    & .ivk .ivm-tile { border-radius: 8px; }
+    & .ivk .ivk-title { margin: 0; font-size: 19px !important; font-weight: 640 !important; letter-spacing: -.03em !important; }
+    & .ivk .ivs-title-soft { font-size: 14.5px; font-weight: 520; color: var(--color-soft); }
+    & .ivk .ivs-main { width: auto; height: 42px !important; margin: 0; padding: 0 22px; font-size: 14.5px !important; }
+    & .ivm .ivc-face { box-shadow: 0 0 0 2px rgb(255 255 255 / .92); }
+    & .dc-none { padding: 22px 24px; border-radius: 14px; }
+    & .dc-none h3 { font-size: 19px; letter-spacing: -.03em; }
+    & .dc-none p { font-size: 14.5px; }
+    & .dc-none button { height: 42px; font-size: 14.5px; }
+    & .dc-cal { width: 40px; height: 40px; }
+    & .sb-page h2.h1-w { font-size: 32px !important; letter-spacing: -.04em !important; }
+  }
+  /* Der Streifen neben der Bildlaufleiste trägt denselben Grund. */
+  html:not(.dark):has(.sb-page):not(#k1) { background: #f9f9f7 !important; }
+  html.dark:has(.sb-page):not(#k1) { background: #03060e !important; }
 }

@@ -32,6 +32,9 @@ export async function GET(req: Request) {
   let person = me;
   let shift: Shift | null = null;
   const shiftId = q.get("shiftId") || "";
+  // Alles, was nicht aufeinander wartet, läuft gleichzeitig (Stefan, 26.12.2026: „viel zu lange Ladezeit").
+  const leadSoon = adminCompanyOf(me);
+  leadSoon.catch(() => undefined);
   if (shiftId) {
     if (!/^[\w-]{1,80}$/.test(shiftId)) return gone();
     shift = await getJson<Shift>(`tmax/shifts/${encodeURIComponent(me.email.toLowerCase())}/${shiftId}.json`);
@@ -44,7 +47,7 @@ export async function GET(req: Request) {
   }
 
   // Fremde Einsätze sieht nur die Leitung, und nur die der eigenen Firma.
-  const lead = await adminCompanyOf(me);
+  const lead = await leadSoon;
   if (foreign && (!lead || !entry || !(await belongsTo(lead.id, other, entry)) || (await employerOf(person, { companyId: lead.id }))?.id !== lead.id)) return gone();
   const company = foreign ? lead : await employerOf(me, entry || shift || {});
 
@@ -65,6 +68,8 @@ export async function GET(req: Request) {
 
   // Wer ist noch da: gleicher Ort, gleicher Tag, nur Team (keine Auftraggeber).
   const team = [...(owner ? [owner] : []), ...members.filter((m) => m.memberRole !== "client" && m.email.toLowerCase() !== company?.ownerEmail)];
+  const mineSoon = !shift && company && place ? shiftsAt(company.id, foreign ? mail : me.email) : null;
+  mineSoon?.catch(() => undefined);
   const crew = company && place
     ? (
         await Promise.all(
@@ -78,8 +83,8 @@ export async function GET(req: Request) {
       ).filter((x): x is NonNullable<typeof x> => Boolean(x))
     : [];
 
-  if (!shift && company && place) {
-    const mine = foreign ? await shiftsAt(company.id, mail) : await shiftsAt(company.id, me.email);
+  if (mineSoon) {
+    const mine = await mineSoon;
     shift = mine.find((s) => berlinDay(s.startAt) === date && same(s.label, place)) || null;
   }
 

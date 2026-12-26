@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
 import { downscale } from "@/lib/photo";
-import { colorOf, letterOf, type Room, type RoomSheet } from "@/lib/rooms-data";
+import { colorOf, glyphOf, letterOf, type Room, type RoomSheet } from "@/lib/rooms-data";
 import RoomsModel3D from "./RoomsModel3D";
 import Sheet from "./Sheet";
 
@@ -17,7 +17,7 @@ type Data = RoomSheet & { today: string; canEdit: boolean; tarif: string; starte
 type Idea = { id?: string; name: string; focus: string; photo: number };
 
 export function Prio({ i, size = 34 }: { i: number; size?: number }) {
-  return <span className="rm-p" style={{ ["--p" as string]: colorOf(i), width: size, height: size, fontSize: size * 0.5 }} aria-hidden>{letterOf(i)}</span>;
+  return <span className="rm-p" style={{ ["--p" as string]: colorOf(i), color: glyphOf(i), width: size, height: size, fontSize: size * 0.5 }} aria-hidden>{letterOf(i)}</span>;
 }
 
 export default function RoomsPanel({ site }: { site: string }) {

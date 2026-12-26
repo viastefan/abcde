@@ -41,6 +41,9 @@ struct NelloFill: View {
             if let problem { Text(problem).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true) }
         }
         .animation(.schifta, value: step)
+        #if DEBUG
+        .task { if let n = Szenen.aktiv, n == 21 || n == 22, step == .closed { try? await Task.sleep(nanoseconds: 700_000_000); send("Beispiel") } }
+        #endif
         .onDisappear { live = false }
     }
 

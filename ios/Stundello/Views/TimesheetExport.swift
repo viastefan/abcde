@@ -78,7 +78,7 @@ struct TimesheetExportSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    Text(T("Stundenzettel laden")).font(Typo.largeTitle).foregroundStyle(Palette.ink)
+                    Text(T("Stundenzettel laden")).sheetTitle()
 
                     VStack(alignment: .leading, spacing: 10) {
                         lab(T("Zeitraum"))

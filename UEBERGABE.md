@@ -278,6 +278,11 @@ Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie
 - Abmelden in der Web-App ist bereits überall rot (geprüft im Code). sw.js v451.
 - Offen: Glas-Logo im Web-Login, Marktplatz-Profilkarte, Funktionen-Kacheln, Gewährleistungstext (Angaben von Stefan), App-Store-Link, NEXT_PUBLIC_APP_URL.
 
+## 26.12.2026, 11:10 – App-Sitzung
+
+- Neu: Nello füllt Eingaben, Eintragen über die eigene KI mit oder ohne Freigabe, Heute-Karte neu, leichtere Titel, ruhiger Startbildschirm, Marktplatz melden und blockieren, Prioritätsfarben (Regeln in AGENTS.md unter „Farben hell und dunkel").
+- Google Play: Texte (`android/store/texte.md`, Längen prüfen mit `android/tools/texte-check.py`), Datenangaben (`android/STORE.md`) und Funktionsgrafik sind auf dem neuen Stand. Offen: D-U-N-S-Nummer, Vertrag, Gebühr und Unterschrift der Fassung (macht Stefan), neue Bilder aus dem API-34-Lauf mit `android/tools/store-bilder.py`.
+- Vor der Einreichung zu klären: Punkt 1 ganz oben (öffentliche Blob-Ablage) und die Rechtsgrundlage für Gesundheitsangaben auf der Datenschutzseite (Art. 9 DSGVO), die ein Mensch prüfen muss.
 
 ## 26.12.2026, 11:00 (Website und Web-App, lokal, noch nicht auf main)
 - NEU `src/app/styles/tasten.css` (letzter Import in globals.css): eine Stelle für alle Tasten, Reiter, Kapseln, Häkchen. Graublau #5d7a98 mit weißer Schrift, hell und dunkel, Website und Web-App. Neue Tasten dort eintragen, nie Marine/Schwarz.

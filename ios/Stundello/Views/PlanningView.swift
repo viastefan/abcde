@@ -258,7 +258,7 @@ struct PlanningView: View {
         return d + ", " + a + ((b ?? "").isEmpty ? "" : " " + T("bis") + " " + (b ?? ""))
     }
     private func firstName(_ n: String) -> String { n.components(separatedBy: " ").first ?? n }
-    private func title(_ t: String) -> some View { Text(t).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink) }
+    private func title(_ t: String) -> some View { Text(t).sectionHead() }
 
     // MARK: Ausfall
 
@@ -331,7 +331,7 @@ struct PlanningView: View {
                 modeRow("vorschlag", "person.2.fill", T("Ersatz vorschlagen"), T("Nello sucht sofort, du bestätigst."), "team")
                 modeRow("auto", "arrow.triangle.2.circlepath", T("Selbst umplanen"), T("Der Plan stellt sich um, alle wissen Bescheid."), "ultra")
             }
-            .padding(6).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+            .padding(6).cardGround(26).environment(\.onCard, true)
             if !m.canSet { Text(T("Das stellt die Inhaberin oder der Inhaber ein.")).font(Typo.small).foregroundStyle(Palette.soft) }
         }
     }
@@ -409,7 +409,7 @@ struct PlanningView: View {
 
     private var proposals: some View {
         VStack(alignment: .leading, spacing: Metrics.headingGap) {
-            HStack(spacing: 10) { title(T("Vorschläge")); Text("\(m.open.count)").font(.pt(28, .heavy)).foregroundStyle(Palette.faint) }
+            HStack(spacing: 10) { title(T("Vorschläge")); Text("\(m.open.count)").font(Typo.heading).monospacedDigit().foregroundStyle(Palette.faint) }
             VStack(spacing: 8) {
                 ForEach(m.open) { row in
                     let p = row.item
@@ -437,7 +437,7 @@ struct PlanningView: View {
                             .buttonStyle(PressStyle()).disabled(!m.busy.isEmpty).accessibilityLabel(T("%@ einteilen", firstName(best.name)))
                         }
                     }
-                    .padding(14).background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)).environment(\.onCard, true)
+                    .padding(14).cardGround().environment(\.onCard, true)
                     .transition(.asymmetric(insertion: .opacity, removal: .scale(scale: 0.94).combined(with: .opacity)))
                 }
             }
@@ -481,7 +481,7 @@ struct PlanningView: View {
                     }
                     .buttonStyle(PressStyle()).disabled(!m.busy.isEmpty)
                 }
-                .padding(6).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+                .padding(6).cardGround(26).environment(\.onCard, true)
             }
         }
     }
@@ -524,7 +524,7 @@ struct PlanningView: View {
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
             }
-            .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)).environment(\.onCard, true).contentShape(Rectangle())
+            .padding(16).cardGround().environment(\.onCard, true).contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
     }
@@ -582,7 +582,7 @@ private struct PeoplePick: View {
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 30)
         }
-        .background(Palette.paper)
+        .sheetGround()
     }
 }
 
@@ -632,13 +632,13 @@ private struct NeedSheet: View {
                     Stepper(value: $count, in: 1...20) { Text(count == 1 ? T("1 Person") : T("%d Personen", count)).contentTransition(.numericText()) }.frame(minHeight: 56)
                 }
                 .font(Typo.strong).foregroundStyle(Palette.ink).tint(Palette.switchOn)
-                .padding(.horizontal, 18).background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous)).environment(\.onCard, true)
+                .padding(.horizontal, 18).cardGround(30).environment(\.onCard, true)
                 if failed { Text(T("Prüfe Tage und Zeiten. Die Endzeit muss nach dem Anfang liegen.")).font(Typo.small).foregroundStyle(Palette.danger) }
                 PrimaryButton(title: T("Anlegen"), isLoading: busy, isEnabled: !site.isEmpty && !days.isEmpty) { save() }
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 30)
         }
-        .background(Palette.paper)
+        .sheetGround()
         .onAppear { if site.isEmpty { site = state.sites.first?.name ?? "" } }
     }
     private func save() {
@@ -678,13 +678,13 @@ private struct PlanRulesSheet: View {
                     }
                     .padding(.vertical, 12)
                 }
-                .tint(Palette.switchOn).padding(.horizontal, 18).background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous)).environment(\.onCard, true)
+                .tint(Palette.switchOn).padding(.horizontal, 18).cardGround(30).environment(\.onCard, true)
                 .opacity(ready ? 1 : 0.4).disabled(!ready)
                 PrimaryButton(title: T("Speichern"), isLoading: busy, isEnabled: ready) { save() }
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 30)
         }
-        .background(Palette.paper)
+        .sheetGround()
         .task {
             if let r: R = try? await state.api.get("api/admin/planning-settings") {
                 rest = r.planning?.restHours ?? 11; cap = r.planning?.weeklyCapHours ?? 48

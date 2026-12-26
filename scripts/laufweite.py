@@ -7,11 +7,11 @@ Schriftstärken wirkten die sehr engen Zeilen gequetscht, und kleine Texte stand
 Dieses Skript liest alle App-Stile und schreibt Überschreibungen nach einer Staffel, die nur von der
 Schriftgröße abhängt:
 
-    ab 26 px  -.03em      20 bis 25 px  -.025em      16 bis 19 px  -.015em
-    13.5 bis 15 px  -.01em      darunter  0
+    ab 26 px  -.04em      20 bis 25 px  -.034em      16 bis 19 px  -.024em
+    13.5 bis 15 px  -.016em      darunter  -.008em
 
 Es lockert nur (nie enger als vorher), Sperrungen und 0 bleiben, wie sie sind. Steht die Größe nicht in
-derselben Regel, gilt nur die Obergrenze -.03em. Gilt in der App-Hülle (.sb-page), auf jeder Breite.
+derselben Regel, gilt nur die Obergrenze -.034em. Gilt in der App-Hülle (.sb-page), auf jeder Breite.
 Neu erzeugen: python3 scripts/laufweite.py
 """
 import re, glob, os
@@ -62,12 +62,13 @@ FS = re.compile(r"(?<![-\w])font-size\s*:\s*((?:\d*\.)?\d+)px")
 SKIP = re.compile(r"\.site-|\.au-|\.lp-|\.blog|\.bn\b|\.kon-|\.mpn-|\.sbn-|\.s2b|\.gr-|\.ps-|\.kt-|\.fs\b|\.bga-|\.tg-|\.wis-art|\.docs-")
 
 def target(size):
-    if size is None: return -0.03
-    if size >= 26: return -0.03
-    if size >= 20: return -0.025
-    if size >= 16: return -0.015
-    if size >= 13.5: return -0.01
-    return 0.0
+    # Enger (Stefan, 26.12.2026, 10:26: „überall zu viel letter spacing").
+    if size is None: return -0.034
+    if size >= 26: return -0.04
+    if size >= 20: return -0.034
+    if size >= 16: return -0.024
+    if size >= 13.5: return -0.016
+    return -0.008
 
 def fmt(v):
     return "0" if abs(v) < 1e-9 else (("%.3f" % v).rstrip("0").rstrip(".") + "em").replace("-0.", "-.")
@@ -98,5 +99,6 @@ for (ctx, want, imp), sels in sorted(groups.items(), key=lambda kv: (kv[0][0], k
     if ctx:
         for part in re.findall(r"@(?:media|supports|layer)[^@]*", ctx): rule = part.strip() + " {\n" + rule + "\n}"
     out.append(rule)
+out.append(PFX + " body { letter-spacing: -.016em; }")
 open(OUT, "w", encoding="utf-8").write("\n".join(out) + "\n")
 print(n, "Selektoren in", len(groups), "Gruppen")

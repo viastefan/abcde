@@ -84,7 +84,7 @@ struct OnboardingView: View {
                 Text(theme.label).font(Typo.strong).foregroundStyle(Palette.ink)
             }
             .padding(10)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .cardGround(26)
             .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).stroke(selected ? Palette.live : Color.clear, lineWidth: 3))
         }
         .buttonStyle(PressStyle())

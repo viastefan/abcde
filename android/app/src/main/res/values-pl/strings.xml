@@ -2,6 +2,9 @@
 <!-- Erzeugt von tools/strings.py — nicht von Hand ändern. -->
 <resources>
     <string name="welcome_claim">Zmiany, które po prostu działają.</string>
+    <string name="welcome_hello">Witaj w Stundello</string>
+    <string name="welcome_next">Dalej</string>
+    <string name="terms">Regulamin</string>
     <string name="site_photo">Zdjęcie obiektu</string>
     <string name="photo_take">Zrób zdjęcie</string>
     <string name="photo_pick">Z galerii</string>

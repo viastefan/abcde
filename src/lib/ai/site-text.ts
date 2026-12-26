@@ -22,6 +22,29 @@ const HINTS: [RegExp, string][] = [
 const STREET = /(str(\.|aße|asse)?|weg|platz|allee|gasse|ring|damm|ufer|markt|chaussee|promenade)\s*\d+\s*[a-z]?\b/i;
 const ZIP = /\b\d{4,5}\s+\p{L}{2,}/u;
 
+/**
+ * Ab hier ist es kein Name mehr, sondern ein Hinweis fürs Team (Stefan, 26.12.2026, 12:04: „Praxis Landshut Schlüssel übergeben"
+ * stand ganz im Titel). Gesprochen fehlt das Komma, darum trennt das erste Wort, das nach Zugang, Arbeit oder Zeit klingt.
+ * Nur ganze Wörter und nie am Anfang: „Schlüsseldienst Huber" und „Hotel Garten" bleiben ein Name.
+ */
+const NOTE_WORDS = [
+  "schlüssel(?:übergabe|kasten|box|code|tresor|nummer|bund)?", "schluessel", "zugang(?:scode)?", "tür(?:code)?", "türcode", "code", "alarm(?:anlage|code)?", "klingeln?", "transponder", "chip(?:karte)?", "hausmeister", "ansprechpartner(?:in)?",
+  "achtung", "wichtig", "bitte", "vorsicht", "hinweis", "beachten", "parken", "parkplatz", "hintereingang", "nebeneingang", "seiteneingang", "hund",
+  "jede[nrs]?", "täglich", "wöchentlich", "monatlich", "montags?", "dienstags?", "mittwochs?", "donnerstags?", "freitags?", "samstags?", "sonntags?", "morgens", "abends", "nachts", "vormittags", "nachmittags", "ab \\d", "um \\d", "von \\d", "\\d+(?:x| ?mal)", "\\d{1,2}(?::\\d{2})? uhr",
+  "putzen", "reinigen", "wischen", "saugen", "fenster", "treppenhaus", "unterhaltsreinigung", "grundreinigung", "glasreinigung", "müll", "boden", "böden",
+  "keys?", "please", "access", "alarm code", "klucz(?:e|y)?", "ключ(?:и)?",
+].join("|");
+const NOTE_AT = new RegExp(`^(.{3,}?\\p{L}.*?)[\\s:–-]+((?:(?:und|mit|der|die|das|den|dem|ein|eine|einen|wir|ich|man|noch|muss|müssen|soll|sollen|braucht?|ist|sind|liegt|gibt es|hat|and|with|the)\\s+)*(?:${NOTE_WORDS})(?=[^\\p{L}\\d]|$).*)$`, "iu");
+
+const NOTE_START = new RegExp(`^(?:der |die |das )?(?:${NOTE_WORDS})(?=[^\\p{L}\\d]|$)`, "iu");
+
+/** Name und Hinweis trennen, wenn beides in einem Stück steht. */
+export function splitNote(part: string): { name: string; note: string } {
+  const m = NOTE_AT.exec(part);
+  return m ? { name: m[1].replace(/[\s,;:–-]+$/, ""), note: m[2].trim() } : { name: part, note: "" };
+}
+const capital = (t: string) => t.replace(/^(?:und|mit|and|with)\s+/i, "").replace(/^./u, (c) => c.toUpperCase());
+
 export function draftFromText(raw: string): SiteDraft {
   const text = raw
     .replace(/^\s*(bitte\s+)?(leg|lege|erstelle?|mach|neues?|füge?)\b[^\n:]{0,24}?\bobjekt\b\s*[:,]?\s*/i, "")
@@ -43,14 +66,21 @@ export function draftFromText(raw: string): SiteDraft {
     if (STREET.test(part) || ZIP.test(part)) {
       // „Praxis Sommer in der Hauptstr. 5": Name und Straße in einem Stück.
       const cut = !name && /^(.{3,60}?)\s+(?:in der|in|am|an der|auf der)\s+(.+)$/i.exec(part);
-      if (cut) { name = cut[1]; address.push(cut[2]); } else address.push(part);
-    } else if (!name) name = part;
-    else note.push(part);
+      // „… Hauptstr. 5 Schlüssel im Kasten": was nach der Adresse kommt, ist der Hinweis.
+      const line = splitNote(cut ? cut[2] : part);
+      if (cut) name = cut[1];
+      address.push(line.name);
+      if (line.note) note.push(capital(line.note));
+    } else if (!name) {
+      const s = splitNote(part);
+      name = s.name;
+      if (s.note) note.push(capital(s.note));
+    } else note.push(part);
   }
   // Nur eine Adresse genannt: dann heißt das Objekt so.
   if (!name && address[0]) name = address[0].replace(/\b\d{4,5}\s+/, "");
   // Ort ohne Postleitzahl direkt nach der Straße.
-  if (address.length === 1 && note[0] && /^\p{Lu}[\p{L} .-]{2,30}$/u.test(note[0]) && !HINTS.some(([r]) => r.test(note[0]))) address.push(note.shift()!);
+  if (address.length === 1 && note[0] && /^\p{Lu}[\p{L} .-]{2,30}$/u.test(note[0]) && !HINTS.some(([r]) => r.test(note[0])) && !NOTE_START.test(note[0])) address.push(note.shift()!);
   const services = [...new Set(HINTS.filter(([r]) => r.test(text)).map(([, id]) => id))];
   if (/praxis|arzt|klinik|zahnarzt/i.test(name)) services.push("praxis");
   return {

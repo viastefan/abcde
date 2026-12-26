@@ -51,7 +51,7 @@ struct MarketPassSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
-                Text(pass?.ok == true ? T("Deine Angaben") : T("Einmal freischalten")).font(Typo.largeTitle).foregroundStyle(Palette.ink)
+                Text(pass?.ok == true ? T("Deine Angaben") : T("Einmal freischalten")).sheetTitle()
                 Text(demo ? T("Beispieldaten. Trag hier nichts Echtes ein.") : T("Ansehen kannst du alles. Zum Annehmen brauchen wir einmal diese Angaben.")).font(Typo.body).foregroundStyle(Palette.soft)
                 person
                 business
@@ -76,14 +76,14 @@ struct MarketPassSheet: View {
         .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.pdf, .image]) { r in if case .success(let u) = r { take(u) } }
     }
 
-    private func head(_ t: String) -> some View { Text(t).font(Typo.section).foregroundStyle(Palette.ink).padding(.top, 18) }
+    private func head(_ t: String) -> some View { Text(t).sectionHead().padding(.top, 18) }
 
     @ViewBuilder private var person: some View {
         head(T("Wer du bist"))
         TextField(T("Vor- und Nachname"), text: $name).textContentType(.name).fieldStyle()
         DatePicker(T("Geburtsdatum"), selection: Binding(get: { birth }, set: { birth = $0; birthSet = true }), in: ...Date(), displayedComponents: .date)
             .font(Typo.body).foregroundStyle(birthSet ? Palette.ink : Palette.soft)
-            .padding(.horizontal, 20).frame(minHeight: 60).background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .padding(.horizontal, 20).frame(minHeight: 60).cardGround(22)
         TextField(T("Straße und Hausnummer"), text: $street).textContentType(.fullStreetAddress).fieldStyle()
         HStack(spacing: 8) {
             TextField(T("PLZ"), text: $zip).textContentType(.postalCode).keyboardType(.numberPad).fieldStyle().frame(width: 112)
@@ -109,7 +109,7 @@ struct MarketPassSheet: View {
                 Spacer(minLength: 8)
                 Image(systemName: have ? "checkmark" : "plus").font(.mark(17, .heavy)).foregroundStyle(have ? Color(hex: 0x41556A) : Palette.ink)
             }
-            .padding(.horizontal, 20).frame(minHeight: 66).background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .padding(.horizontal, 20).frame(minHeight: 66).cardGround(22)
         }
         TextField(T("Betriebshaftpflicht bei"), text: $insurer).fieldStyle()
     }
@@ -198,7 +198,7 @@ struct PassTick: View {
             Text(text).font(.pt(16, .semibold)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true).padding(.top, 2)
             Spacer(minLength: 0)
         }
-        .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .padding(16).cardGround(22)
     }
 }
 

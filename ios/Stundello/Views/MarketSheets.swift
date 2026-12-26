@@ -34,10 +34,12 @@ struct GigSheet: View {
                 if let m = gig.match, booking == nil, gig.state == "offen" { MatchWhy(match: m) }
                 if let n = gig.note, !n.isEmpty {
                     Text(n).font(Typo.body).foregroundStyle(Palette.ink).padding(16).frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+                        .cardGround(26).environment(\.onCard, true)
                 }
                 if let e = model.error { Text(e).font(Typo.strong).foregroundStyle(Palette.danger) }
                 if isLead { lead } else if let b = booking { mine(b) } else if gig.state == "offen" { take }
+                // Hier treffen sich Fremde: die andere Seite lässt sich immer melden und blockieren.
+                if !isLead { MarketSafety(gigId: gig.id, name: gig.company.name, email: nil, model: model).padding(.top, 6) }
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 30).padding(.bottom, 40)
         }
@@ -180,9 +182,10 @@ struct GigSheet: View {
                 }
             }
             if b.isOn { GigTalk(gig: gig, booking: b, isLead: true, me: me, model: model) }
+            MarketSafety(gigId: gig.id, name: b.person.name, email: b.person.email, model: model)
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+        .cardGround(26).environment(\.onCard, true)
         .opacity(b.status == "abgelehnt" ? 0.55 : 1)
     }
     private func half(_ t: String, filled: Bool, _ go: @escaping () -> Void) -> some View {
@@ -197,6 +200,57 @@ struct GigSheet: View {
             Text(sure ? really : t).font(.pt(16, .bold)).foregroundStyle(Palette.danger).multilineTextAlignment(.center).frame(maxWidth: .infinity, minHeight: 50).contentShape(Rectangle())
         }
         .buttonStyle(PressStyle()).disabled(model.busy)
+    }
+}
+
+/// Melden und blockieren im Marktplatz (26.12.2026), wie `Safety` im Web. Meldungen gehen an das Stundello-Team, nie an die
+/// gemeldete Seite. Blockieren wirkt in beide Richtungen.
+struct MarketSafety: View {
+    @EnvironmentObject private var state: AppState
+    @Environment(\.dismiss) private var dismiss
+    let gigId: String
+    let name: String
+    /// Leitung: wen es betrifft. Sonst ist es der Betrieb des Auftrags.
+    let email: String?
+    @ObservedObject var model: MarketModel
+    @State private var asking = false
+    @State private var blocking = false
+    @State private var thanks = false
+
+    var body: some View {
+        Group {
+            if thanks {
+                Text(T("Danke. Wir sehen es uns an.")).font(Typo.small).foregroundStyle(Palette.soft)
+            } else {
+                HStack(spacing: 22) {
+                    link(T("Melden")) { asking = true }
+                    link(T("Blockieren")) { blocking = true }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .confirmationDialog(T("Was stimmt nicht?"), isPresented: $asking, titleVisibility: .visible) {
+            ForEach(ChatSafety.reasons, id: \.self) { r in Button(ChatSafety.reason(r)) { send(["action": "report", "reason": r]) { withAnimation(.schifta) { thanks = true } } } }
+            Button(T("Abbrechen"), role: .cancel) {}
+        }
+        .confirmationDialog(T("%@ blockieren?", name), isPresented: $blocking, titleVisibility: .visible) {
+            Button(T("Blockieren"), role: .destructive) { send(["action": "block"]) { dismiss() } }
+            Button(T("Abbrechen"), role: .cancel) {}
+        } message: { Text(T("Ihr seht euch im Marktplatz nicht mehr und könnt euch nicht mehr schreiben.")) }
+    }
+
+    private func link(_ t: String, _ go: @escaping () -> Void) -> some View {
+        Button { Haptics.tap(); go() } label: {
+            Text(t).font(.pt(15, .semibold)).foregroundStyle(Palette.soft).frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle()).disabled(model.busy)
+    }
+    private func send(_ body: [String: Any], _ done: @escaping () -> Void) {
+        var b = body
+        b["id"] = gigId
+        if let email { b["email"] = email }
+        let out = b
+        Task { if await model.call(state, out) { Haptics.notify(.success); done() } }
     }
 }
 
@@ -322,7 +376,7 @@ struct MarketPlaceField: View {
                     Spacer(minLength: 0)
                     Text(T("Ändern")).font(Typo.strong).foregroundStyle(Palette.link)
                 }
-                .padding(.horizontal, 18).frame(minHeight: 58).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+                .padding(.horizontal, 18).frame(minHeight: 58).cardGround(26).environment(\.onCard, true)
             }
             .buttonStyle(PressStyle())
         } else {
@@ -335,7 +389,7 @@ struct MarketPlaceField: View {
                             Text([h.zip, h.state ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft)
                             Spacer(minLength: 0)
                         }
-                        .padding(.horizontal, 18).frame(minHeight: 52).background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous)).environment(\.onCard, true)
+                        .padding(.horizontal, 18).frame(minHeight: 52).cardGround(22).environment(\.onCard, true)
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -383,7 +437,7 @@ struct MarketProfileSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                Text(me?.name ?? T("Dein Profil")).font(Typo.largeTitle).foregroundStyle(Palette.ink)
+                Text(me?.name ?? T("Dein Profil")).sheetTitle()
                 if let me { numbers(me) } else { Text(T("Das sehen Betriebe, wenn du dich meldest.")).font(Typo.body).foregroundStyle(Palette.soft) }
 
                 if let c = me?.complete, c < 100 { progress(c) }
@@ -436,7 +490,7 @@ struct MarketProfileSheet: View {
                             Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                         }
                         .padding(.horizontal, 20).frame(minHeight: 62)
-                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                        .cardGround(26)
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -539,7 +593,7 @@ struct MarketProfileSheet: View {
         body["minRate"] = rate.map { "\($0)" } ?? ""
         Task { if await model.call(state, body) { dismiss(); onSaved() } }
     }
-    private func section(_ t: String) -> some View { Text(t).font(.pt(19, .heavy)).foregroundStyle(Palette.ink).padding(.top, 14) }
+    private func section(_ t: String) -> some View { Text(t).sectionHead().padding(.top, 14) }
     private func starText(_ s: Double?) -> String {
         guard let s else { return T("Neu") }
         return String(format: "%.1f ★", s).replacingOccurrences(of: ".", with: ",")
@@ -556,7 +610,7 @@ struct MarketProfileSheet: View {
             Text(a).font(.pt(26, .heavy)).tracking(-1).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
             Text(b).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.92)
         }
-        .padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+        .padding(14).frame(maxWidth: .infinity, alignment: .leading).cardGround(26).environment(\.onCard, true)
     }
     private func radiusKey(_ r: Int) -> some View {
         let on = radius == r
@@ -573,7 +627,7 @@ struct MarketProfileSheet: View {
                 Text(sub).font(Typo.small).foregroundStyle(Palette.soft)
             }
         }
-        .tint(Color(hex: 0x41556A)).padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+        .tint(Color(hex: 0x41556A)).padding(16).cardGround(26).environment(\.onCard, true)
     }
 
     @ViewBuilder private var team: some View {
@@ -595,7 +649,7 @@ struct MarketProfileSheet: View {
                         Spacer()
                         Text(t.code).font(.pt(25, .heavy)).tracking(2).foregroundStyle(Palette.ink)
                     }
-                    .padding(.horizontal, 18).frame(minHeight: 60).background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous)).environment(\.onCard, true)
+                    .padding(.horizontal, 18).frame(minHeight: 60).cardGround(30).environment(\.onCard, true)
                 }
                 .buttonStyle(PressStyle())
             }
@@ -614,7 +668,7 @@ struct MarketProfileSheet: View {
             face()
             Text(label()).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
         }
-        .padding(.vertical, 14).frame(maxWidth: .infinity).background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous)).environment(\.onCard, true)
+        .padding(.vertical, 14).frame(maxWidth: .infinity).cardGround(30).environment(\.onCard, true)
     }
     private func duo(_ hint: String, _ text: Binding<String>, _ key: String, ready: Bool, _ body: @escaping () -> [String: Any]) -> some View {
         HStack(spacing: 8) {
@@ -627,170 +681,3 @@ struct MarketProfileSheet: View {
     }
 }
 
-// MARK: - Auftrag einstellen
-
-struct MarketPostSheet: View {
-    @EnvironmentObject private var state: AppState
-    @Environment(\.dismiss) private var dismiss
-    @ObservedObject var model: MarketModel
-    /// Wer den Auftrag direkt angefragt bekommt.
-    var ask: [MarketHelper] = []
-    /// Ersatz bei Ausfall: Objekt und Zeit stehen schon fest.
-    var cover: CoverNeed? = nil
-    let onDone: () -> Void
-    @State private var site: String?
-    @State private var place: MarketPlacePick?
-    @State private var kind = "unterhalt"
-    @State private var start = MarketPostSheet.at(17)
-    @State private var end = MarketPostSheet.at(20)
-    @State private var spots = 1
-    @State private var fixed = false
-    @State private var amount = "22"
-    @State private var instant = false
-    @State private var material = true
-    @State private var note = ""
-
-    private static func at(_ h: Int) -> Date {
-        let t = Calendar.current.date(byAdding: .day, value: 1, to: Date()) ?? Date()
-        return Calendar.current.date(bySettingHour: h, minute: 0, second: 0, of: t) ?? t
-    }
-    private static func clock(_ t: String, on day: Date) -> Date {
-        let p = t.split(separator: ":").compactMap { Int($0) }
-        return Calendar.current.date(bySettingHour: p.first ?? 8, minute: p.count > 1 ? p[1] : 0, second: 0, of: day) ?? day
-    }
-    private var value: Double {
-        let plain = amount.replacingOccurrences(of: ",", with: ".")
-        return Double(plain) ?? 0
-    }
-    private var minutes: Int {
-        let c = Calendar.current
-        let a = c.component(.hour, from: start) * 60 + c.component(.minute, from: start)
-        let b = c.component(.hour, from: end) * 60 + c.component(.minute, from: end)
-        return b > a ? b - a : b - a + 1440
-    }
-    private var perHead: Double { fixed ? value : (Double(minutes) / 60 * value * 100).rounded() / 100 }
-    private var whole: Double {
-        let people = Double(spots)
-        return perHead * people
-    }
-    private var tooLow: Bool { value > 0 && perHead / (Double(minutes) / 60) < 15 }
-    private var ready: Bool { value > 0 && !tooLow && (site != nil || place != nil) }
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(T("Auftrag einstellen")).font(Typo.largeTitle).foregroundStyle(Palette.ink)
-                if !ask.isEmpty { Text(T("Fragt direkt an: %@", ask.map(\.name).joined(separator: ", "))).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true) }
-                section(T("Wo"))
-                siteRow
-                if site == nil { MarketPlaceField(place: $place) }
-                section(T("Welche Arbeit?"))
-                WrapRow { ForEach(MarketKind.all, id: \.self) { k in KindChip(title: MarketKind.name(k), color: MarketKind.color(k), on: kind == k) { kind = k } } }
-                section(T("Wann"))
-                when
-                people
-                section(T("Was zahlst du?"))
-                money
-                PairSwitch(left: T("Ich wähle aus"), right: T("Sofort vergeben"), isRight: $instant)
-                Text(instant ? T("Wer zuerst annimmt, ist fest dabei.") : T("Du siehst Profil und Sterne und sagst zu.")).font(Typo.small).foregroundStyle(Palette.soft).padding(.horizontal, 6)
-                Toggle(isOn: $material) { Text(T("Material ist vor Ort")).font(Typo.strong).foregroundStyle(Palette.ink) }
-                    .tint(Color(hex: 0x41556A)).padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
-                TextField(T("Was ist zu tun? Schlüssel, Zugang, Besonderes"), text: $note, axis: .vertical).lineLimit(1...5).fieldStyle()
-                if let e = model.error { Text(e).font(Typo.strong).foregroundStyle(Palette.danger) }
-                else if tooLow { Text(T("Mindestens 15 € je Stunde, weniger ist für Selbstständige nicht fair.")).font(Typo.strong).foregroundStyle(Palette.danger) }
-                HStack(alignment: .firstTextBaseline) {
-                    Text(spots == 1 ? T("für eine Person") : T("%d Leute, je %@", spots, MarketKind.eur(perHead))).font(Typo.body).foregroundStyle(Palette.soft)
-                    Spacer()
-                    Text(MarketKind.eur(whole)).font(.pt(36, .heavy)).tracking(-1.6).monospacedDigit().foregroundStyle(Palette.ink).contentTransition(.numericText())
-                }
-                .padding(.top, 8)
-                Text(T("Wir vergeben an ein selbstständiges Unternehmen, geben nur das Ergebnis vor und zahlen die Rechnung direkt.")).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
-                BigButton(title: T("Jetzt einstellen"), busy: model.busy, go: post).disabled(!ready)
-            }
-            .padding(.horizontal, Metrics.pagePadding).padding(.top, 28).padding(.bottom, 40)
-        }
-        .scrollDismissesKeyboard(.interactively)
-        .pageBackground()
-        .onAppear {
-            if let c = cover, let day = Fmt.date(fromDayKey: c.date) {
-                site = state.sites.first { $0.name.lowercased() == c.site.lowercased() }?.name
-                start = Self.clock(c.start, on: day); end = Self.clock(c.end, on: day)
-            }
-            if site == nil, place == nil { site = state.sites.first?.name }
-        }
-    }
-
-    private func section(_ t: String) -> some View { Text(t).font(.pt(19, .heavy)).foregroundStyle(Palette.ink).padding(.top, 14) }
-    private var siteRow: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(state.sites) { s in siteKey(s.name, on: site == s.name) { SitePhotoBadge(name: s.name, size: 38) } go: { site = s.name; place = nil } }
-                siteKey(T("Anderer Ort"), on: site == nil) {
-                    Image(systemName: "plus").font(.mark(17, .heavy)).foregroundStyle(Palette.startGlyph).frame(width: 38, height: 38).background(Palette.action, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                } go: { site = nil }
-            }
-            .padding(.horizontal, Metrics.pagePadding)
-        }
-        .padding(.horizontal, -Metrics.pagePadding)
-    }
-    private func siteKey<C: View>(_ name: String, on: Bool, @ViewBuilder _ icon: () -> C, go: @escaping () -> Void) -> some View {
-        Button { Haptics.select(); withAnimation(.schifta) { go() } } label: {
-            VStack(alignment: .leading, spacing: 12) {
-                icon()
-                Text(name).font(.pt(15, .bold)).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
-            }
-            .padding(14).frame(width: 134, height: 118, alignment: .topLeading)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous)).environment(\.onCard, true)
-            .overlay(RoundedRectangle(cornerRadius: 30, style: .continuous).strokeBorder(on ? Palette.ink : .clear, lineWidth: 2.5))
-        }
-        .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
-    }
-    private var when: some View {
-        VStack(spacing: 10) {
-            DatePicker(T("Tag"), selection: $start, in: Date()..., displayedComponents: .date)
-            HStack {
-                DatePicker(T("Von"), selection: $start, displayedComponents: .hourAndMinute)
-                DatePicker(T("Bis"), selection: $end, displayedComponents: .hourAndMinute).padding(.leading, 12)
-            }
-        }
-        .font(Typo.strong).foregroundStyle(Palette.ink).tint(Palette.switchOn)
-        .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
-    }
-    private var people: some View {
-        HStack(spacing: 8) {
-            Text(T("Wie viele Leute?")).font(Typo.strong).foregroundStyle(Palette.ink)
-            Spacer()
-            stepKey("minus", T("Weniger")) { spots = max(1, spots - 1) }
-            Text("\(spots)").font(.pt(24, .heavy)).monospacedDigit().foregroundStyle(Palette.ink).frame(minWidth: 34).contentTransition(.numericText())
-            stepKey("plus", T("Mehr")) { spots = min(20, spots + 1) }
-        }
-        .padding(.leading, 18).padding(8).background(Palette.surface, in: Capsule()).environment(\.onCard, true)
-    }
-    private func stepKey(_ s: String, _ label: String, _ go: @escaping () -> Void) -> some View {
-        Button { Haptics.select(); withAnimation(.schifta) { go() } } label: {
-            Image(systemName: s).font(.mark(17, .heavy)).foregroundStyle(Palette.ink).frame(width: 46, height: 46).background(Palette.fill, in: Circle())
-        }
-        .buttonStyle(PressStyle()).accessibilityLabel(label)
-    }
-    private var money: some View {
-        VStack(spacing: 10) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                TextField("22", text: $amount).keyboardType(.decimalPad).font(.pt(46, .heavy)).tracking(-2).foregroundStyle(Palette.ink).fixedSize()
-                Text("€").font(.pt(30, .heavy)).foregroundStyle(Palette.soft)
-                Spacer()
-            }
-            .padding(.horizontal, 8)
-            PairSwitch(left: T("Je Stunde"), right: T("Festpreis"), isRight: $fixed)
-        }
-        .padding(14).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
-    }
-
-    private func post() {
-        var body: [String: Any] = ["action": "post", "agree": true, "kind": kind, "date": Fmt.dayKey(start), "start": Fmt.time(start), "end": Fmt.time(end), "spots": spots,
-                                   "pay": ["type": fixed ? "fest" : "stunde", "amount": value] as [String: Any], "mode": instant ? "sofort" : "auswahl", "material": material, "note": note]
-        if let site { body["site"] = site } else if let p = place { body["place"] = ["zip": p.zip, "city": p.city] }
-        if !ask.isEmpty { body["ask"] = ask.map(\.key) }
-        if let cover { body["cover"] = ["event": cover.event, "move": cover.move] }
-        Task { if await model.call(state, body) { onDone(); dismiss() } }
-    }
-}

@@ -293,7 +293,7 @@ export default function ProjectCreateSheet({
   }
 
   return (
-    <Sheet open={open} onClose={onClose} label={editing ? "Projekt bearbeiten" : "Projekt anlegen"} size="lg">
+    <Sheet open={open} onClose={onClose} label={editing ? "Objekt bearbeiten" : "Objekt anlegen"} size="lg">
       <div className="pcs">
         {results ? (
           <div className="pcs-done">
@@ -336,7 +336,7 @@ export default function ProjectCreateSheet({
         ) : (
         <>
         <h3 className="pcs-h">
-          {editing ? "Projekt bearbeiten" : "Projekt anlegen"}
+          {editing ? "Objekt bearbeiten" : "Objekt anlegen"}
         </h3>
 
         <SiteLookFields name={name} value={look} savedImage={savedImage} onChange={setLook} />

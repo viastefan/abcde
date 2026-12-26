@@ -154,7 +154,7 @@ struct ProtectionView: View {
 
     private func title(_ t: String, _ sub: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(t).font(Typo.section).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+            Text(t).sectionHead()
             if let sub { Text(sub).font(Typo.body).foregroundStyle(Palette.soft) }
         }
     }
@@ -589,7 +589,7 @@ struct ProtectionLink: View {
                 Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
             }
             .padding(.horizontal, 18).frame(minHeight: 60)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .cardGround(26)
         }.buttonStyle(PressStyle())
     }
 }

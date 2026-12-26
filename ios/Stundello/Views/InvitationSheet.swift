@@ -143,12 +143,12 @@ struct InvitationSheet: View {
             }
         }
         .padding(.horizontal, 20).padding(.vertical, 8)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
+        .cardGround(26).environment(\.onCard, true)
     }
 
     private func history(_ steps: [Invitation.Step]) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(T("Verlauf")).font(.pt(20, .heavy)).foregroundStyle(Palette.ink)
+            Text(T("Verlauf")).sectionHead()
             ForEach(Array(steps.enumerated()), id: \.offset) { _, s in
                 HStack(alignment: .top, spacing: 14) {
                     Image(systemName: s.kind == "created" ? "paperplane.fill" : "arrow.clockwise").font(.mark(14, .bold)).foregroundStyle(Palette.ink)
@@ -180,7 +180,7 @@ struct InvitationSheet: View {
             .disabled(busy)
         }
         .padding(.horizontal, Metrics.pagePadding).padding(.top, 10).padding(.bottom, 8)
-        .background(Palette.paper)
+        .sheetGround()
     }
 
     private func quiet(_ t: String, _ tint: Color, _ go: @escaping () -> Void) -> some View {
