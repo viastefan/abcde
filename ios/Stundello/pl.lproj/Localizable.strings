@@ -2411,3 +2411,8 @@
 "Vorschlag %d" = "Propozycja %d";
 "Würfeln" = "Losuj";
 "Zweite Farbe" = "Drugi kolor";
+"Alle %d passenden freigeben" = "Zatwierdź wszystkie pasujące (%d)";
+"Alle als Liste zeigen" = "Pokaż wszystko jako listę";
+"Als Stapel zeigen" = "Pokaż jako stos";
+"Noch %d Schichten" = "Pozostało zmian: %d";
+"Noch 1 Schicht" = "Została 1 zmiana";
