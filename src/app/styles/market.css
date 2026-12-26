@@ -117,3 +117,14 @@
 .mk-people li>button.is-asked{background:color-mix(in srgb,var(--color-ink) 8%,transparent);color:var(--color-ink)}
 .mk-alert{margin:14px 0 4px}.mk-alert b{display:block;font-size:17px;font-weight: var(--w-720);color:var(--color-ink)}.mk-alert small{display:block;margin:2px 0 10px;font-size:14px;font-weight: var(--w-540);color:var(--color-soft)}
 .mk-foryou{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:99px;background:rgba(47,69,97,.14);color:#2e4561;font-style:normal;font-size:13px;font-weight: var(--w-700)}
+
+/* Melden und blockieren (Safety in MarketView.tsx): leise am Ende, die Auswahl als ruhige Fläche. */
+.mk-safe{display:flex;flex-direction:column;gap:8px;margin-top:18px;padding:18px;border-radius:26px;background:var(--color-fill)}
+.mk-safe b{font-size:17px;font-weight:600;letter-spacing:-.015em;color:var(--color-ink)}
+.mk-safe p{font-size:15px;font-weight:500;line-height:21px;color:var(--color-soft);margin-bottom:4px}
+.mk-safe button{border-radius:999px;padding:11px 18px;font-size:15px;font-weight:600;background:var(--color-paper);color:var(--color-ink);text-align:left}
+.mk-safe button.is-quiet{background:transparent;color:var(--color-soft)}
+.mk-safe[role=alertdialog] button:not(.is-quiet){background:rgba(179,38,30,.1);color:#b3261e;text-align:center}
+.dark .mk-safe[role=alertdialog] button:not(.is-quiet){background:rgba(255,120,110,.14);color:#ff9d94}
+.mk-safe.is-row{flex-direction:row;justify-content:center;gap:4px;padding:0;background:transparent}
+.mk-safe button:disabled{opacity:.5}

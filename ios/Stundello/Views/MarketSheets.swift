@@ -38,6 +38,8 @@ struct GigSheet: View {
                 }
                 if let e = model.error { Text(e).font(Typo.strong).foregroundStyle(Palette.danger) }
                 if isLead { lead } else if let b = booking { mine(b) } else if gig.state == "offen" { take }
+                // Hier treffen sich Fremde: die andere Seite lässt sich immer melden und blockieren.
+                if !isLead { MarketSafety(gigId: gig.id, name: gig.company.name, email: nil, model: model).padding(.top, 6) }
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 30).padding(.bottom, 40)
         }
@@ -180,6 +182,7 @@ struct GigSheet: View {
                 }
             }
             if b.isOn { GigTalk(gig: gig, booking: b, isLead: true, me: me, model: model) }
+            MarketSafety(gigId: gig.id, name: b.person.name, email: b.person.email, model: model)
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
@@ -197,6 +200,57 @@ struct GigSheet: View {
             Text(sure ? really : t).font(.pt(16, .bold)).foregroundStyle(Palette.danger).multilineTextAlignment(.center).frame(maxWidth: .infinity, minHeight: 50).contentShape(Rectangle())
         }
         .buttonStyle(PressStyle()).disabled(model.busy)
+    }
+}
+
+/// Melden und blockieren im Marktplatz (26.12.2026), wie `Safety` im Web. Meldungen gehen an das Stundello-Team, nie an die
+/// gemeldete Seite. Blockieren wirkt in beide Richtungen.
+struct MarketSafety: View {
+    @EnvironmentObject private var state: AppState
+    @Environment(\.dismiss) private var dismiss
+    let gigId: String
+    let name: String
+    /// Leitung: wen es betrifft. Sonst ist es der Betrieb des Auftrags.
+    let email: String?
+    @ObservedObject var model: MarketModel
+    @State private var asking = false
+    @State private var blocking = false
+    @State private var thanks = false
+
+    var body: some View {
+        Group {
+            if thanks {
+                Text(T("Danke. Wir sehen es uns an.")).font(Typo.small).foregroundStyle(Palette.soft)
+            } else {
+                HStack(spacing: 22) {
+                    link(T("Melden")) { asking = true }
+                    link(T("Blockieren")) { blocking = true }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .confirmationDialog(T("Was stimmt nicht?"), isPresented: $asking, titleVisibility: .visible) {
+            ForEach(ChatSafety.reasons, id: \.self) { r in Button(ChatSafety.reason(r)) { send(["action": "report", "reason": r]) { withAnimation(.schifta) { thanks = true } } } }
+            Button(T("Abbrechen"), role: .cancel) {}
+        }
+        .confirmationDialog(T("%@ blockieren?", name), isPresented: $blocking, titleVisibility: .visible) {
+            Button(T("Blockieren"), role: .destructive) { send(["action": "block"]) { dismiss() } }
+            Button(T("Abbrechen"), role: .cancel) {}
+        } message: { Text(T("Ihr seht euch im Marktplatz nicht mehr und könnt euch nicht mehr schreiben.")) }
+    }
+
+    private func link(_ t: String, _ go: @escaping () -> Void) -> some View {
+        Button { Haptics.tap(); go() } label: {
+            Text(t).font(.pt(15, .semibold)).foregroundStyle(Palette.soft).frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle()).disabled(model.busy)
+    }
+    private func send(_ body: [String: Any], _ done: @escaping () -> Void) {
+        var b = body
+        b["id"] = gigId
+        if let email { b["email"] = email }
+        let out = b
+        Task { if await model.call(state, out) { Haptics.notify(.success); done() } }
     }
 }
 
