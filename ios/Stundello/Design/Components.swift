@@ -632,9 +632,9 @@ struct EmptyState: View {
             if let form = EmptyState.forms[symbol] {
                 DotHouse(size: 100, forms: form).padding(.bottom, 16)
             } else if let image = EmptyState.images[symbol] ?? RowLabel.image3D[symbol] {
-                Zeichen(name: image, size: 64).opacity(0.75).padding(.bottom, 16)
+                SunkIcon(name: image.replacingOccurrences(of: "i3d-", with: ""), size: 124).padding(.bottom, 20)
             } else {
-                Image(systemName: symbol).font(.mark(36, .regular)).foregroundStyle(Palette.faint).padding(.bottom, 14)
+                SunkIcon(name: "sf:" + symbol, size: 96).padding(.bottom, 20)
             }
             Text(title)
                 .font(Typo.section)

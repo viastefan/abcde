@@ -279,10 +279,13 @@ export default function RoomsPanel({ site }: { site: string }) {
   );
 }
 
-/** Klein auf „Heute": die wichtigsten Räume der eigenen Objekte, bis alles fertig ist. */
+/**
+ * Klein auf „Heute": womit an welchem Objekt angefangen wird. Je Objekt eine Zeile mit seinem Namen davor, kein Verlauf, keine eigenen
+ * Karten (Stefan, 26.12.2026, 22:22: „wo weiß ich, welche Prio wohin gehört, viel kleiner"). Ein Tipp öffnet alle Räume.
+ */
 export function RoomsToday() {
   const { t } = useT();
-  const [sites, setSites] = useState<{ site: string; rooms: { id: string; name: string; focus?: string; index: number; photo?: string; done: boolean }[] }[]>([]);
+  const [sites, setSites] = useState<{ site: string; rooms: { id: string; name: string; index: number; done: boolean }[] }[]>([]);
   const [open, setOpen] = useState<string | null>(null);
   useEffect(() => {
     const load = () => void fetch("/api/rooms?today=1", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((j) => setSites(j?.sites || [])).catch(() => undefined);
@@ -291,27 +294,16 @@ export function RoomsToday() {
     window.addEventListener("schifta:live-tick", load);
     return () => { window.removeEventListener("schifta:rooms", load); window.removeEventListener("schifta:live-tick", load); };
   }, []);
-  // Ein Objekt: seine ganze Reihe. Mehrere: von jedem die ersten zwei.
-  const list = sites.flatMap((s) => s.rooms.filter((r) => !r.done).slice(0, sites.length > 1 ? 2 : 6).map((r) => ({ ...r, site: s.site }))).slice(0, 8);
+  const list = sites.map((s) => ({ ...s, rooms: s.rooms.filter((r) => !r.done) })).filter((s) => s.rooms.length).slice(0, 4);
   if (!list.length) return null;
   return (
-    <div className="rm-today" role="group" aria-label={t("rm.today")}>
-      {/* Vorschau zum Wischen (Stefan, 26.12.2026, 20:08): je Raum eine kleine Karte in der Farbe seiner Priorität, mit Hinweis und Foto. */}
-      <ul>
-        {list.map((r) => (
-          <li key={r.id}>
-            <button type="button" className="rm-card" style={{ ["--c" as string]: colorOf(r.index) }} onClick={() => setOpen(r.site)}>
-              <span className="rm-card-top">
-                <Prio i={r.index} size={34} />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {r.photo && <img src={r.photo} alt="" loading="lazy" />}
-              </span>
-              <b>{r.name}</b>
-              <small>{r.focus || r.site}</small>
-            </button>
-          </li>
-        ))}
-      </ul>
+    <div className="rm-now" role="group" aria-label={t("rm.today")}>
+      {list.map((s) => (
+        <button key={s.site} type="button" onClick={() => setOpen(s.site)}>
+          <b>{s.site}</b>
+          <span>{s.rooms.slice(0, 3).map((r) => <i key={r.id}><Prio i={r.index} size={24} />{r.name}</i>)}</span>
+        </button>
+      ))}
       <Sheet open={Boolean(open)} onClose={() => setOpen(null)} label={t("rm.title")} size="lg">{open && <><h2 className="os-t">{open}</h2><RoomsPanel site={open} /></>}</Sheet>
     </div>
   );

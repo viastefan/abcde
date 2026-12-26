@@ -49,10 +49,8 @@ import de.schifta.app.ui.components.VSpace
 import de.schifta.app.ui.home.appLocale
 import de.schifta.app.ui.theme.SunkGround
 import de.schifta.app.ui.theme.SunkMark
-import de.schifta.app.ui.theme.PageTone
 import de.schifta.app.ui.theme.Schifta
 import de.schifta.app.ui.theme.painterResource
-import de.schifta.app.ui.theme.toneTile
 import de.schifta.app.ui.web.Area
 import java.util.Locale
 
@@ -161,9 +159,9 @@ private fun NotificationRow(pack: List<AppNotification>, locale: Locale, onClick
     val unread = fresh > 0
     SoftCard(onClick = onClick, padding = PaddingValues(16.dp)) {
         Row(verticalAlignment = Alignment.Top) {
-            val (icon, tone) = face(n.kind)
-            Box(Modifier.size(44.dp).alpha(if (unread) 1f else 0.55f).toneTile(tone, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-                Icon(painterResource(icon), contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+            val icon = face(n.kind)
+            Box(Modifier.size(44.dp).alpha(if (unread) 1f else 0.55f).clip(RoundedCornerShape(14.dp)).background(c.fill), contentAlignment = Alignment.Center) {
+                Icon(painterResource(icon), contentDescription = null, tint = c.ink, modifier = Modifier.size(24.dp))
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
@@ -192,20 +190,20 @@ private fun LevelTag(level: String) {
     )
 }
 
-/** Zeichen und Farbe je Art, damit man auf einen Blick sieht, worum es geht (wie InboxView.swift). */
-private fun face(kind: String?): Pair<Int, Color> {
+/** Zeichen je Art, damit man auf einen Blick sieht, worum es geht (wie InboxView.swift). */
+private fun face(kind: String?): Int {
     val k = kind.orEmpty()
     return when {
-        k.startsWith("chat") -> R.drawable.i3d_chat to PageTone.messages
-        k == "invite" -> R.drawable.i3d_team to PageTone.live
-        k.startsWith("swap") || k.startsWith("plan") || k in setOf("assignment", "cover.assigned", "shift.request", "shift.decision") -> R.drawable.i3d_kalender to PageTone.messages
-        k.startsWith("shift") || k.startsWith("time") || k.startsWith("correction") -> R.drawable.i3d_uhr to PageTone.keys
-        k.startsWith("absence") -> R.drawable.i3d_sanduhr to PageTone.keys
-        k.startsWith("material") -> R.drawable.i3d_objekte to PageTone.live
-        k == "task.done" || k == "task.review" -> R.drawable.i3d_aufgaben to PageTone.points
-        k == "wage.paid" -> R.drawable.i3d_geld to PageTone.money
-        k.startsWith("contract") || k == "agreement" -> R.drawable.i3d_vertrag to PageTone.contracts
-        else -> R.drawable.i3d_glocke to PageTone.slate
+        k.startsWith("chat") -> R.drawable.i3d_chat
+        k == "invite" -> R.drawable.i3d_team
+        k.startsWith("swap") || k.startsWith("plan") || k in setOf("assignment", "cover.assigned", "shift.request", "shift.decision") -> R.drawable.i3d_kalender
+        k.startsWith("shift") || k.startsWith("time") || k.startsWith("correction") -> R.drawable.i3d_uhr
+        k.startsWith("absence") -> R.drawable.i3d_sanduhr
+        k.startsWith("material") -> R.drawable.i3d_objekte
+        k == "task.done" || k == "task.review" -> R.drawable.i3d_aufgaben
+        k == "wage.paid" -> R.drawable.i3d_geld
+        k.startsWith("contract") || k == "agreement" -> R.drawable.i3d_vertrag
+        else -> R.drawable.i3d_glocke
     }
 }
 
@@ -213,10 +211,9 @@ private fun face(kind: String?): Pair<Int, Color> {
 @Composable
 private fun InboxHead(unread: Int) {
     val c = Schifta.colors
-    val tone = if (unread > 0) PageTone.messages else PageTone.slate
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))) {
-        SunkGround(Modifier.matchParentSize(), tone)
-        SunkMark(R.drawable.i3d_chat, tone, Modifier.align(Alignment.CenterEnd).padding(end = 20.dp).size(56.dp))
+        SunkGround(Modifier.matchParentSize())
+        SunkMark(R.drawable.i3d_chat, 104.dp, Modifier.align(Alignment.TopEnd))
         Column(Modifier.padding(start = 20.dp, end = 84.dp, top = 20.dp, bottom = 20.dp)) {
             Text(
                 if (unread == 0) stringResource(R.string.inbox_all_read) else pluralStringResource(R.plurals.inbox_new, unread, unread),

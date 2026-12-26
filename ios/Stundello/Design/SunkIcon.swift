@@ -1,14 +1,31 @@
 import SwiftUI
 
-/// Ein großes Zeichen, in die Fläche eingelassen statt daraufgelegt (Stefan, 26.12.2026, 12:46: „Icons 3D eingebettet in den Hintergrund").
-/// Drei Lagen: unten eine helle Kante, darauf der Ton, darin ein Schatten von oben. Der Grund scheint dadurch vertieft.
-/// `sweep` lässt ein ruhiges Licht darüber wandern, für die großen Zeichen der Einrichtung. Mit „Bewegung reduzieren" steht alles.
+/// Weiß in die Fläche geprägt, wie das Logo beim Laden (Stefan, 26.12.2026, 22:23: „weiß, eingebettet, überall so, nie farbig"): unten eine
+/// helle Kante, darauf fast Weiß, darin ein weicher Schatten von oben. Für jede Form, auch für den großen Haken der Tageskarte.
+struct Pressed<Art: View>: View {
+    var depth: CGFloat = 1.6
+    @ViewBuilder let art: Art
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let dark = scheme == .dark
+        ZStack {
+            art.foregroundStyle(.white.opacity(dark ? 0.12 : 1)).offset(y: depth * 0.8)
+            art.foregroundStyle(LinearGradient(colors: [Color(light: 0xF1F1F2, dark: 0x0E1626), Color(light: 0xFCFCFC, dark: 0x1A2539)], startPoint: .top, endPoint: .bottom))
+            // Schatten nur innerhalb der Form: dunkel, wo die eigene, nach unten geschobene Form nicht hinreicht.
+            Rectangle().fill(.black.opacity(dark ? 0.55 : 0.26))
+                .overlay { art.foregroundStyle(.black).offset(x: depth * 0.35, y: depth * 1.3).blur(radius: depth * 0.95).blendMode(.destinationOut) }
+                .compositingGroup().mask { art }
+        }
+    }
+}
+
+/// Ein großes Zeichen, weiß in die Fläche geprägt (`Pressed`). Nie farbig. `sweep` lässt ein ruhiges Licht darüber wandern, für die großen
+/// Zeichen der Einrichtung. Mit „Bewegung reduzieren" steht alles.
 struct SunkIcon: View {
-    enum Look { case tone(Color), soft(Color), grey, onDark }
-    /// Name aus den großen Zeichen, z. B. „pokal" für `gross-pokal`; „logo" ist das S von Stundello.
+    /// Name aus den großen Zeichen, z. B. „pokal" für `gross-pokal`; „logo" ist das S von Stundello, „sf:tray" ein Zeichen des Systems.
     let name: String
     var size: CGFloat = 72
-    var look: Look = .grey
     var sweep = false
     /// Seiten zum Wischen: erst aufgehen, wenn die Seite dran ist.
     var active = true
@@ -17,38 +34,19 @@ struct SunkIcon: View {
     @State private var shown = false
     @State private var lit = false
 
-    private var art: some View { Image(name == "logo" ? "StundelloS" : "gross-" + name).renderingMode(.template).resizable().scaledToFit() }
-    private var depth: CGFloat { max(1, size / 60) }
-
-    private var fill: AnyShapeStyle {
-        switch look {
-        case .tone(let c): return AnyShapeStyle(LinearGradient(colors: [c.opacity(0.5), c.opacity(0.95)], startPoint: .topLeading, endPoint: .bottomTrailing))
-        // Wie in die Karte geprägt: nur ein Hauch der Farbe (Stefan, 26.12.2026, 20:17: „dezenter, mehr embedded, nicht so prominent").
-        case .soft(let c): return AnyShapeStyle(LinearGradient(colors: [c.opacity(scheme == .dark ? 0.20 : 0.13), c.opacity(scheme == .dark ? 0.36 : 0.27)], startPoint: .topLeading, endPoint: .bottomTrailing))
-        case .grey: return AnyShapeStyle(LinearGradient(colors: [Color(light: 0xD6D9DD, dark: 0x1A2438), Color(light: 0xE6E8EB, dark: 0x2A3650)], startPoint: .top, endPoint: .bottom))
-        case .onDark: return AnyShapeStyle(LinearGradient(colors: [Color(hex: 0x0A132A).opacity(0.30), Color(hex: 0x0A132A).opacity(0.10)], startPoint: .top, endPoint: .bottom))
-        }
-    }
-    private var rim: Color {
-        if case .onDark = look { return .white.opacity(0.30) }
-        return .white.opacity(scheme == .dark ? 0.13 : 1)
-    }
-    private var shade: Double {
-        switch look { case .tone: return scheme == .dark ? 0.4 : 0.22; case .soft: return scheme == .dark ? 0.34 : 0.10; case .grey: return scheme == .dark ? 0.6 : 0.2; case .onDark: return 0.3 }
+    @ViewBuilder private var art: some View {
+        if name.hasPrefix("sf:") { Image(systemName: String(name.dropFirst(3))).resizable().fontWeight(.semibold).scaledToFit() }
+        else { Image(name == "logo" ? "StundelloS" : "gross-" + name).renderingMode(.template).resizable().scaledToFit() }
     }
 
     var body: some View {
         let on = shown || still
         ZStack {
-            art.foregroundStyle(rim).offset(y: depth)
-            art.foregroundStyle(fill)
-            // Schatten nur innerhalb der Form: dunkel, wo die eigene, nach unten geschobene Form nicht hinreicht.
-            Rectangle().fill(.black.opacity(shade))
-                .overlay { art.foregroundStyle(.black).offset(x: depth * 0.4, y: depth * 1.5).blur(radius: depth * 0.8).blendMode(.destinationOut) }
-                .compositingGroup().mask { art }
+            Pressed(depth: max(1, size / 46)) { art }
             if sweep, !still {
                 GeometryReader { g in
-                    LinearGradient(colors: [.white.opacity(0), .white.opacity(scheme == .dark ? 0.28 : 0.95), .white.opacity(0)], startPoint: .leading, endPoint: .trailing)
+                    let light = scheme == .dark ? Color.white.opacity(0.28) : Color.black.opacity(0.09)
+                    LinearGradient(colors: [light.opacity(0), light, light.opacity(0)], startPoint: .leading, endPoint: .trailing)
                         .frame(width: g.size.width * 0.5, height: g.size.height * 1.8).rotationEffect(.degrees(22))
                         .position(x: g.size.width * (lit ? 1.5 : -0.5), y: g.size.height / 2)
                 }
@@ -67,6 +65,22 @@ struct SunkIcon: View {
         shown = true
         guard sweep, !still, !lit else { return }
         withAnimation(.easeInOut(duration: 2.4).delay(0.5).repeatForever(autoreverses: false)) { lit = true }
+    }
+}
+
+/// Leere Seite: das Zeichen groß und weiß geprägt, darunter Titel und Satz dicht beieinander (Stefan, 26.12.2026, 22:24).
+struct EmptyHead: View {
+    let icon: String
+    let title: String
+    var text: String? = nil
+    var body: some View {
+        VStack(spacing: 0) {
+            SunkIcon(name: icon, size: 148).padding(.bottom, 24)
+            Text(title).font(.pt(28, .bold)).tracking(-0.7).foregroundStyle(Palette.ink)
+            if let text { Text(text).font(Typo.body).foregroundStyle(Palette.soft).frame(maxWidth: 300).padding(.top, 4) }
+        }
+        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity)
     }
 }
 
@@ -132,7 +146,7 @@ struct SunkTile: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
                 .background {
                     // Weiß und ohne Farbe, das Zeichen in hellem Grau (Stefan, 26.12.2026, 22:14: „gar nicht färben").
-                    Color.clear.cutMark(66, radius: 24) { SunkIcon(name: icon, size: 66) }
+                    Color.clear.cutMark(80, radius: 24) { SunkIcon(name: icon, size: 80) }
                 }
                 .cardGround(24)
                 .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))

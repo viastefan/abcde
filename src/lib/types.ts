@@ -444,6 +444,9 @@ export function companyWorkdays(company: { workdays?: number[] } | null | undefi
 
 /* ── Aufgaben mit Bereichen ────────────────────────────────────────────── */
 
+/** Raum aus „Räume nach Priorität": index 0 ist A. */
+export type TaskRoom = { id: string; name: string; index: number };
+
 export type TaskArea = {
   id: string;
   label: string;
@@ -464,6 +467,8 @@ export type TaskArea = {
   photos?: AreaPhoto[];
   /** Notizen zu diesem Bereich, neueste zuletzt. */
   notes?: AreaNote[];
+  /** Erkannter Raum mit seiner Priorität, wird beim Lesen ergänzt (lib/task-rooms), nie gespeichert. */
+  room?: TaskRoom;
 };
 
 /** Foto an einem Bereich: wer, wann, wozu. Serverseitig gespeichert. */
@@ -538,6 +543,8 @@ export type Task = {
   note?: string;
   /** Priorität der ganzen Aufgabe (nur Leitung setzt sie). */
   priority?: "hoch" | "normal";
+  /** Wichtigster offener Raum dieser Aufgabe, beim Lesen ergänzt (lib/task-rooms), nie gespeichert. */
+  room?: TaskRoom;
   areas: TaskArea[];
   createdAt: string;
   /** Gesetzt, sobald alle Bereiche abgehakt sind. */

@@ -675,13 +675,6 @@ html.embed.os-android :where(*):not(code):not(pre){font-family:"InterApp",Roboto
 .rm-scan{display:flex;flex-direction:column;gap:16px}
 .rm-scan h2{padding-right:48px;font-size:28px;font-weight: var(--w-800);letter-spacing:-.04em}
 .rm-scan>p{margin-top:-8px;font-size:17px;font-weight: var(--w-560);line-height:1.4;color:var(--color-soft)}
-.rm-today{margin-top:14px}
-.rm-today h3{font-size:15px;font-weight: var(--w-680);color:var(--color-soft)}
-.rm-today ul{margin-top:8px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
-.rm-today ul::-webkit-scrollbar{display:none}
-.rm-today ul button{display:flex;align-items:center;gap:10px;padding:8px 18px 8px 9px;border-radius:20px;background:var(--pg-card);box-shadow:var(--pg-shadow);text-align:left;white-space:nowrap}
-.rm-today span:not(.rm-p){font-size:14px;font-weight: var(--w-560);line-height:1.25;color:var(--color-soft)}
-.rm-today b{display:block;font-size:15.5px;font-weight: var(--w-720);letter-spacing:-.02em;color:var(--color-ink)}
 /* Wieder dran */
 .du{display:flex;flex-direction:column;gap:10px;margin-top:14px}
 .du li:not(.sd-err){padding:16px;border-radius:26px;background:var(--color-fill)}

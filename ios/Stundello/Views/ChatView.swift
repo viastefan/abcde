@@ -645,7 +645,7 @@ struct AnnouncementsRow: View {
         .padding(18).frame(maxWidth: .infinity, minHeight: 82, alignment: .leading)
         .background {
             SunkGround(radius: 26).cutMark(88, radius: 26) {
-                Image(systemName: "megaphone.fill").font(.fixed(70, .bold)).foregroundStyle(Palette.ink.opacity(0.09)).frame(width: 88, height: 88)
+                Image(systemName: "megaphone.fill").font(.fixed(70, .bold)).foregroundStyle(Palette.ink.opacity(0.06)).frame(width: 88, height: 88)
             }
         }
         .contentShape(Rectangle())

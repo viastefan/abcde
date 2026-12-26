@@ -486,9 +486,15 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - Logo bleibt im Markenblau `#7AC3FF`; das App-Symbol siehe oben (weiß auf Akzentfarbe). Gefüllte Karten: Verlauf Marine `#0A132A` → `#2C4A6E` → `#3F6FAE` → `#7AC3FF`.
 - Keine schwarzen Tasten, nirgends. In gefüllten blauen Flächen immer weiße Schrift. Rot nur für Löschen und Abmelden.
 
-## Weiße Kopfkarten (Stefan, 26.12.2026, 20:55)
-- Keine farbigen Verlaufs-Boxen mehr als Kopf einer Seite. Weiß, in die Seite eingelassen (iOS `SunkGround`, Web `.sunk`, Android `sunk()`),
-  Schrift in Tinte, das Zeichen in seiner Farbe geprägt. Ersetzt die Regel „Gradient-Boxen oben" vom Nachmittag.
-- Meldungskarten haben alle denselben Bau: Zeichen 44, Titel und Text je 15, das X immer oben rechts an derselben Stelle.
-- Jeder Zugriff nach außen (Speicher, Mail, Stimme, Zahlung) hat ein Zeitlimit. Beim Blob-Speicher mit eigenem `AbortController`, weil der
-  Baustein `AbortSignal.timeout()` nicht als Abbruch erkennt.
+## Weiß, ohne Farbe (Stefan, 26.12.2026, 22:12 bis 22:30; gilt vor allem Älteren darüber)
+- **Kopfkarten schlicht weiß** mit der feinen Kante aller Karten: kein Schatten, nicht eingelassen, kein Verlauf, kein Ton (iOS/Android `SunkGround`, Web `.phero`).
+- **Zeichen nie farbig und nie auf farbiger Kachel.** Große Zeichen weiß geprägt wie das Logo beim Laden (iOS `SunkIcon`/`Pressed`, Android `SunkIcon`),
+  oben rechts größer und zu 20 % über den Rand hinaus abgeschnitten (iOS `cutMark`, Android `SunkMark`). Kleine Zeichen in Listen: Tinte auf Grau (`GlowIcon`).
+- **Leere Seiten:** Zeichen groß und weiß geprägt in der Mitte (`EmptyHead`), die Taste unten angeheftet.
+- **Plus oben rechts** ist das Menü des Systems (`Menu`, `DropdownMenu`), nie ein eigenes Feld mit Kacheln.
+- **Schichtkarte:** Bild, Name, Tag; darunter die Uhrzeit groß in einer eigenen Zeile. Ort, Kalender, Schließen im Menü.
+- **Objekte** zeigen in Liste und Seite direkt, wer gerade vor Ort ist (`HereNow`).
+- **Räume und Aufgaben gehören zusammen** (`lib/task-rooms`): der Server erkennt den Raum in Aufgabe und Bereich, sortiert danach und hakt den Raum mit ab.
+  Räume stehen immer in der Karte ihres Objekts, klein, mit `PrioTag`, ohne Verlauf.
+- **Stunden im Monat** als Punkte-Diagramm (`DotDays`): antippen ein Tag, ziehen ein Zeitraum.
+

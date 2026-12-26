@@ -1,21 +1,14 @@
 package de.schifta.app.ui.times
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.geometry.CornerRadius
 import de.schifta.app.ui.theme.SunkGround
 import androidx.compose.material3.Icon
-import androidx.compose.ui.geometry.Offset
-import de.schifta.app.ui.theme.PageTone
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.geometry.Size
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -109,14 +102,11 @@ fun TimesheetPage(vm: MainViewModel, onClose: () -> Unit) {
     }
 
     Page(stringResource(R.string.timesheet_title), onClose = onClose) {
-        // Ein Kopf, weiß eingelassen, wie auf dem iPhone (26.12.2026, 12:51): blättern, die Summe groß, jeder Tag als Balken.
+        // Ein Kopf, weiß eingelassen, wie auf dem iPhone (26.12.2026, 12:51): blättern, die Summe groß, jeder Tag als Spalte aus Punkten.
         val c = Schifta.colors
-        val quiet = c.ink.copy(alpha = 0.08f)
-        val days = from.lengthOfMonth()
         val hours = inMonth.groupBy { Fmt.localDate(it.startAt)?.dayOfMonth ?: 0 }.mapValues { (_, l) -> l.sumOf { it.netMs() } / 3_600_000f }
-        val top = (hours.values.maxOrNull() ?: 0f).coerceAtLeast(4f)
         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))) {
-            SunkGround(Modifier.matchParentSize(), PageTone.hours)
+            SunkGround(Modifier.matchParentSize())
             Column(Modifier.padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(Fmt.month(from, locale), style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 1, modifier = Modifier.weight(1f))
@@ -125,15 +115,7 @@ fun TimesheetPage(vm: MainViewModel, onClose: () -> Unit) {
                 }
                 Text(Fmt.duration(total), style = MaterialTheme.typography.displayMedium.copy(fontFeatureSettings = "tnum"), color = c.ink, maxLines = 1, modifier = Modifier.padding(top = 6.dp))
                 Text(pluralStringResource(R.plurals.shift_count, inMonth.size, inMonth.size), style = MaterialTheme.typography.bodyLarge, color = c.soft)
-                Canvas(Modifier.padding(top = 18.dp, end = 8.dp).fillMaxWidth().height(52.dp)) {
-                    val gap = 3.dp.toPx()
-                    val w = (size.width - gap * (days - 1)) / days
-                    for (d in 1..days) {
-                        val h = hours[d] ?: 0f
-                        val tall = if (h > 0f) (size.height * h / top).coerceAtLeast(8.dp.toPx()) else 5.dp.toPx()
-                        drawRoundRect(if (h > 0f) PageTone.hours else quiet, Offset((w + gap) * (d - 1), size.height - tall), Size(w, tall), CornerRadius(w / 2))
-                    }
-                }
+                DotDays(from, hours, locale, Modifier.padding(top = 18.dp, end = 8.dp))
             }
         }
         VSpace(16.dp)

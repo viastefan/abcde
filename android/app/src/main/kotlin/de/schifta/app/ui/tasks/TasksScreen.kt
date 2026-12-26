@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.schifta.app.ui.home.PrioTag
 import de.schifta.app.R
 import de.schifta.app.core.Fmt
 import de.schifta.app.core.Task
@@ -159,6 +160,7 @@ private fun TaskCard(
                     color = if (task.accepted || task.waiting || task.returned) c.accent else c.soft,
                 )
             }
+            task.room?.takeIf { !task.isComplete }?.let { Spacer(Modifier.width(8.dp)); PrioTag(it.index, name = it.name) }
             Spacer(Modifier.width(8.dp))
             Icon(
                 if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
@@ -216,6 +218,7 @@ private fun AreaRow(area: TaskArea, enabled: Boolean, onToggle: () -> Unit) {
                 Text(it, style = MaterialTheme.typography.bodyMedium, color = c.soft)
             }
         }
+        area.room?.takeIf { !area.done }?.let { Spacer(Modifier.width(10.dp)); PrioTag(it.index, 22.dp, it.name) }
     }
 }
 

@@ -295,6 +295,9 @@ struct AreaPhoto: Decodable, Identifiable, Equatable {
     var note: String?
 }
 
+/// Raum aus „Räume nach Priorität", der in einer Aufgabe oder einem Bereich steckt: index 0 ist A.
+struct TaskRoom: Decodable, Equatable { var id: String; var name: String; var index: Int }
+
 struct TaskArea: Decodable, Identifiable, Equatable {
     var id: String
     var label: String?
@@ -307,6 +310,8 @@ struct TaskArea: Decodable, Identifiable, Equatable {
     /// Anweisung der Leitung zu diesem Bereich.
     var hint: String?
     var photos: LossyList<AreaPhoto>?
+    /// Vom Server erkannter Raum mit seiner Priorität (lib/task-rooms).
+    var room: TaskRoom?
 
     var isHigh: Bool { priority == "hoch" }
     var photoList: [AreaPhoto] { photos?.items ?? [] }
@@ -325,6 +330,8 @@ struct SchiftaTask: Decodable, Identifiable, Equatable {
     var dueTime: String?
     var note: String?
     var priority: String?
+    /// Wichtigster offener Raum dieser Aufgabe. Danach sortiert der Server.
+    var room: TaskRoom?
     var areas: LossyList<TaskArea>?
     var completedAt: String?
     /// Ausdrücklich abgeschlossen und an die Leitung weitergegeben.
@@ -355,7 +362,7 @@ struct SchiftaTask: Decodable, Identifiable, Equatable {
 
     static func == (lhs: SchiftaTask, rhs: SchiftaTask) -> Bool {
         lhs.id == rhs.id && lhs.title == rhs.title && lhs.date == rhs.date && lhs.dueTime == rhs.dueTime
-            && lhs.completedAt == rhs.completedAt && lhs.finishedAt == rhs.finishedAt && lhs.seenAt == rhs.seenAt && lhs.review == rhs.review && lhs.areaList == rhs.areaList && lhs.priority == rhs.priority
+            && lhs.completedAt == rhs.completedAt && lhs.finishedAt == rhs.finishedAt && lhs.seenAt == rhs.seenAt && lhs.review == rhs.review && lhs.areaList == rhs.areaList && lhs.room == rhs.room && lhs.priority == rhs.priority
     }
 
     var isHigh: Bool { priority == "hoch" }

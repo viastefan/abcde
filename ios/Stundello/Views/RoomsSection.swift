@@ -193,6 +193,8 @@ struct RoomsSection: View {
     let site: String
     /// Im Einsatz: nur zeigen, wenn es Räume gibt. Einrichten gehört auf die Objektseite.
     var quiet = false
+    /// Als eigenes Blatt: mit Bild und Namen des Objekts darüber.
+    var named = false
     @EnvironmentObject private var state: AppState
     @StateObject private var model = RoomsModel()
     @State private var dragging: RoomItem?
@@ -204,8 +206,18 @@ struct RoomsSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.headingGap) {
+            if named {
+                HStack(spacing: 13) {
+                    SitePhotoBadge(name: site, size: 50)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(site).font(.pt(22, .bold)).tracking(-0.5).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(T("Räume nach Priorität")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+                    }
+                    Spacer(minLength: 0)
+                }
+            }
             if model.info != nil, quiet ? !model.rooms.isEmpty && model.info?.tarif != "free" : model.info?.canEdit == true || !model.rooms.isEmpty {
-                SectionTitle(text: T("Räume nach Priorität"))
+                if !named { SectionTitle(text: T("Räume nach Priorität")) }
                 if model.info?.tarif == "free" { locked } else if model.rooms.isEmpty { empty } else { plan }
                 if let e = model.error { Text(e).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
             }
@@ -304,7 +316,8 @@ struct RoomsSection: View {
         VStack(alignment: .leading, spacing: 10) {
             RoomsScene(rooms: model.rooms, done: Set(model.rooms.filter { model.isDone($0) }.map(\.id))) { id in picked = model.rooms.first { $0.id == id } }
                 .frame(maxWidth: .infinity)
-                .frame(height: 250)
+                // Kleiner (Stefan, 26.12.2026, 22:22): die Liste darunter ist das, womit man arbeitet.
+                .frame(height: 158)
                 .accessibilityHidden(true)
             if model.canEdit {
                 Button { Haptics.tap(); telling = true } label: {
@@ -544,7 +557,7 @@ struct RoomsScene: UIViewRepresentable {
         label.name = name
         let (lo, hi) = label.boundingBox
         label.pivot = SCNMatrix4MakeTranslation((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, 0)
-        label.scale = SCNVector3(0.062, 0.062, 0.062)
+        label.scale = SCNVector3(0.078, 0.078, 0.078)
         label.position = SCNVector3(x: 0, y: Float(h + 0.12), z: 0)
         let look = SCNBillboardConstraint()
         look.freeAxes = .all
@@ -854,8 +867,7 @@ struct RoomChips: View {
         }
         .task(id: "\(site)|\(state.livePulse)") { await load() }
         .sheet(isPresented: $open, onDismiss: { Task { await load() } }) {
-            ScrollView { RoomsSection(site: site).padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32) }
-                .sheetGround().presentationDetents(Metrics.tall).schiftaSheet()
+            RoomsSheet(site: site)
         }
     }
 
@@ -890,75 +902,60 @@ struct RoomChips: View {
     }
 }
 
-/// Über den Aufgaben: womit heute angefangen wird. Verschwindet, wenn alles fertig ist.
-struct RoomsTodayStrip: View {
-    private struct R: Decodable { struct Site: Decodable { var site: String; var rooms: [Item] }; var sites: [Site]? }
-    private struct Item: Decodable { var id: String; var name: String; var index: Int; var done: Bool; var focus: String?; var photo: String? }
-    private struct Pick: Identifiable { var id: String; var name: String; var site: String; var index: Int; var focus: String?; var photo: String? }
-    private struct Place: Identifiable { var id: String }
-    @EnvironmentObject private var state: AppState
-    /// Wie viele gerade dastehen, für den Abschnitt darum.
-    @Binding var count: Int
-    /// Das Objekt, das „Heute" gerade zeigt: ohne Einsatz heute stehen dessen Räume da.
-    var at: String? = nil
-    /// Dieses Objekt zeigt schon die Schicht-Karte darüber (RoomChips): hier nicht doppelt.
-    var hide: String? = nil
-    @State private var list: [Pick] = []
-    @State private var open: Place?
+/// Womit heute an welchem Objekt angefangen wird, für „Aufgaben" auf „Heute".
+@MainActor
+final class RoomsNow: ObservableObject {
+    struct Item: Decodable, Identifiable, Equatable { var id: String; var name: String; var index: Int; var done: Bool }
+    struct Site: Decodable, Identifiable, Equatable { var site: String; var rooms: [Item]; var id: String { site } }
+    private struct R: Decodable { var sites: [Site]? }
+    @Published private(set) var sites: [Site] = []
 
+    /// `at`: das Objekt, das „Heute" gerade zeigt. `hide`: dieses zeigt schon die Schicht-Karte darüber, hier nicht doppelt.
+    func load(_ api: APIClient, at: String?, hide: String?) async {
+        guard let r: R = try? await api.get("api/rooms", query: at.map { ["today": "1", "at": $0] } ?? ["today": "1"]) else { return }
+        let next = (r.sites ?? []).filter { $0.site.lowercased() != (hide ?? "").lowercased() }
+            .map { Site(site: $0.site, rooms: $0.rooms.filter { !$0.done }) }.filter { !$0.rooms.isEmpty }
+        withAnimation(.schifta) { sites = next }
+    }
+}
+
+/// Eine kleine Zeile in der Karte des Objekts: „Zuerst", dann so viele Räume, wie nebeneinander passen. Kein Verlauf, keine eigene
+/// Karte (Stefan, 26.12.2026, 22:22: „wo weiß ich, welche Prio wohin gehört, viel kleiner"). Ein Tipp öffnet alle Räume.
+struct FirstRooms: View {
+    let rooms: [RoomsNow.Item]
+    let open: () -> Void
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if !list.isEmpty {
-                // Vorschau zum Wischen (Stefan, 26.12.2026, 20:08): je Raum eine kleine Karte in der Farbe seiner Priorität, mit Hinweis und Foto.
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 10) {
-                        ForEach(list) { p in
-                            Button { Haptics.tap(); open = Place(id: p.site) } label: { preview(p) }.buttonStyle(PressStyle())
-                        }
-                    }
-                    .scrollTargetLayout()
-                }
-                .contentMargins(.horizontal, Metrics.pagePadding, for: .scrollContent)
-                .scrollTargetBehavior(.viewAligned)
-                .scrollClipDisabled()
-                .padding(.horizontal, -Metrics.pagePadding)
-            }
-        }
-        .task(id: "\(at ?? "")|\(hide ?? "")|\(state.activeShift?.id ?? "")") { await load() }
-        .sheet(item: $open, onDismiss: { Task { await load() } }) { p in
-            ScrollView { RoomsSection(site: p.id).padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32) }
-                .sheetGround().presentationDetents(Metrics.tall).schiftaSheet()
-        }
-    }
-
-    private func load() async {
-        guard let r: R = try? await state.api.get("api/rooms", query: at.map { ["today": "1", "at": $0] } ?? ["today": "1"]) else { return }
-        // Ein Objekt: seine ganze Reihe. Mehrere: von jedem die ersten zwei.
-        let places = (r.sites ?? []).filter { $0.site.lowercased() != (hide ?? "").lowercased() }
-        let each = places.count > 1 ? 2 : 6
-        let next = places.flatMap { s in s.rooms.filter { !$0.done }.prefix(each).map { Pick(id: $0.id, name: $0.name, site: s.site, index: $0.index, focus: $0.focus, photo: $0.photo) } }
-        withAnimation(.schifta) { list = Array(next.prefix(8)); count = list.count }
-    }
-
-    private func preview(_ p: Pick) -> some View {
-        let c = RoomPriority.color(p.index)
-        return VStack(alignment: .leading, spacing: 1) {
-            HStack(alignment: .top) {
-                PrioTag(index: p.index, size: 34)
+        Button { Haptics.tap(); open() } label: {
+            HStack(spacing: 10) {
+                ViewThatFits(in: .horizontal) { line(3); line(2); line(1) }
                 Spacer(minLength: 0)
-                if let u = absoluteURL(p.photo) {
-                    AsyncImage(url: u) { $0.image?.resizable().scaledToFill() }.frame(width: 34, height: 34).clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
-                }
+                RowArrow()
             }
-            Spacer(minLength: 0)
-            Text(p.name).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-            Text((p.focus ?? "").isEmpty ? p.site : p.focus ?? "").font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+            .frame(minHeight: 30).contentShape(Rectangle())
         }
-        .padding(14).frame(width: 188, height: 126, alignment: .leading)
-        .background {
-            LinearGradient(colors: [c.opacity(0.17), c.opacity(0)], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.72))
-                .background(Palette.surface).clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .buttonStyle(PressStyle())
+        .accessibilityElement(children: .ignore).accessibilityLabel(T("Zuerst dran") + ": " + rooms.map(\.name).joined(separator: ", ")).accessibilityAddTraits(.isButton)
+    }
+    private func line(_ n: Int) -> some View {
+        HStack(spacing: 14) {
+            ForEach(rooms.prefix(n)) { r in
+                HStack(spacing: 7) {
+                    PrioTag(index: r.index, size: 24)
+                    Text(r.name).font(.pt(15, .medium)).foregroundStyle(Palette.ink).lineLimit(1)
+                }
+                .fixedSize(horizontal: n > 1, vertical: false)
+            }
         }
-        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Alle Räume eines Objekts als Blatt: oben steht groß, um welches Objekt es geht.
+struct RoomsSheet: View {
+    let site: String
+    var body: some View {
+        ScrollView {
+            RoomsSection(site: site, named: true).padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32)
+        }
+        .sheetGround().presentationDetents(Metrics.tall).schiftaSheet()
     }
 }

@@ -809,12 +809,7 @@ private struct SunkCheck: View {
     var body: some View {
         let line = Line().trim(from: 0, to: drawn || still ? 1 : 0)
         let pen = StrokeStyle(lineWidth: 20, lineCap: .round, lineJoin: .round)
-        ZStack {
-            // Auf der weißen Fläche nur geprägt: unten eine helle Kante, oben ein Hauch Schatten (Stefan, 26.12.2026, 20:55).
-            line.stroke(Color(light: 0xFFFFFF, dark: 0x22304C), style: pen).offset(y: 1.2)
-            line.stroke(Color(light: 0xC3C7CD, dark: 0x050A14), style: pen).offset(y: -1)
-            line.stroke(LinearGradient(colors: [Color(light: 0xD9DCE0, dark: 0x1A2438), Color(light: 0xE7E9EC, dark: 0x2A3650)], startPoint: .bottomLeading, endPoint: .topTrailing), style: pen)
-        }
+        Pressed(depth: 2.6) { line.stroke(style: pen) }
         .compositingGroup()
         .onAppear { withAnimation(.easeOut(duration: 0.8).delay(0.25)) { drawn = true } }
     }

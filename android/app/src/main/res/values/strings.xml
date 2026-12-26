@@ -533,4 +533,13 @@
     <string name="problem_ask_said">Ich habe ein Problem: %s</string>
     <string name="problem_ask_error">Meldung: %s</string>
     <string name="shift_over">vorbei</string>
+    <plurals name="rooms_n">
+        <item quantity="one">%d Raum</item>
+        <item quantity="other">%d Räume</item>
+    </plurals>
+    <string name="prio_of">Priorität %1$s</string>
+    <string name="dots_clear">Auswahl aufheben</string>
+    <string name="dots_min">%d Minuten</string>
+    <string name="dots_hour">1 Stunde</string>
+    <string name="dots_hours">%d Stunden</string>
 </resources>

@@ -66,6 +66,14 @@ function hits(piece: string, list: DraftRoom[], open: boolean, fresh = false): H
   return out.sort((x, y) => x.at - y.at);
 }
 
+/** Welche vorhandenen Räume nennt ein kurzer Text? Für Aufgaben: „Toiletten putzen" trifft das WC, „Behandlungsräume" beide. */
+export function roomsNamed(text: string, have: { id: string; name: string }[]): { id: string; name: string; text: string }[] {
+  const list: DraftRoom[] = have.map((r) => ({ id: r.id, name: r.name, focus: "" }));
+  const out: { id: string; name: string; text: string }[] = [];
+  for (const h of hits(text, list, false)) for (const r of h.rooms) if (!out.some((x) => x.id === r.id)) out.push({ id: r.id!, name: r.name, text: text.slice(h.at, h.end) });
+  return out;
+}
+
 export function draftRooms(raw: string, have: Have[]): RoomsDraft {
   let list: DraftRoom[] = have.map((r) => ({ id: r.id, name: r.name, focus: r.focus || "" }));
   const gone: DraftRoom[] = [];

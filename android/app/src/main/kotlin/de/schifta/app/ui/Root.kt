@@ -356,23 +356,23 @@ private fun MainTabs(vm: MainViewModel, profile: ProfileResponse, demo: Boolean,
     val company by vm.company.data.collectAsStateWithLifecycle()
     val plus: @Composable (Tab) -> Unit = { place ->
         val open: (New) -> Unit = { go(Routes.new(it)) }
-        val site = PlusTile(R.drawable.i3d_objekte, stringResource(R.string.plus_site), Spark.AMBER) { open(New.SITE) }
-        val task = PlusTile(R.drawable.i3d_aufgaben, stringResource(R.string.plus_task), Spark.PINK) { open(New.TASK) }
-        val shift = PlusTile(R.drawable.i3d_kalender, stringResource(R.string.plus_shift), Spark.BLUE) { open(New.SHIFT) }
-        val invite = PlusTile(R.drawable.ic_invite, stringResource(R.string.plus_invite), Spark.TEAL) { inviting = true }
-        val away = PlusTile(R.drawable.i3d_sanduhr, stringResource(R.string.area_absences), Spark.BLUE) { onArea(Area.ABSENCES) }
-        val material = PlusTile(R.drawable.i3d_putzmittel, stringResource(R.string.area_materials), Spark.TEAL) { onArea(Area.MATERIALS) }
-        val news = PlusTile(R.drawable.i3d_chat, stringResource(R.string.ann_title), Spark.VIOLET) { go(Routes.ANNOUNCEMENTS) }
+        val site = PlusTile(R.drawable.i3d_objekte, stringResource(R.string.plus_site)) { open(New.SITE) }
+        val task = PlusTile(R.drawable.i3d_aufgaben, stringResource(R.string.plus_task)) { open(New.TASK) }
+        val shift = PlusTile(R.drawable.i3d_kalender, stringResource(R.string.plus_shift)) { open(New.SHIFT) }
+        val invite = PlusTile(R.drawable.ic_invite, stringResource(R.string.plus_invite)) { inviting = true }
+        val away = PlusTile(R.drawable.i3d_sanduhr, stringResource(R.string.area_absences)) { onArea(Area.ABSENCES) }
+        val material = PlusTile(R.drawable.i3d_putzmittel, stringResource(R.string.area_materials)) { onArea(Area.MATERIALS) }
+        val news = PlusTile(R.drawable.i3d_chat, stringResource(R.string.ann_title)) { go(Routes.ANNOUNCEMENTS) }
         val aven = { go(Routes.AVEN) }
         val empty = company?.company?.sites.isNullOrEmpty()
         if (place == Tab.SITES) {
             PlusMenu(
                 stringResource(R.string.plus_nello_site), stringResource(R.string.plus_nello_site_hint), aven,
-                if (empty) listOf(site) else listOf(site, task, PlusTile(R.drawable.i3d_kontrolle, stringResource(R.string.area_inspections), Spark.TEAL) { onArea(Area.INSPECTIONS) }),
+                if (empty) listOf(site) else listOf(site, task, PlusTile(R.drawable.i3d_kontrolle, stringResource(R.string.area_inspections)) { onArea(Area.INSPECTIONS) }),
                 stringResource(R.string.plus_from),
                 listOf(
-                    PlusTile(R.drawable.ic_import, stringResource(R.string.plus_import), Spark.BLUE) { open(New.IMPORT) },
-                    PlusTile(R.drawable.ic_link, stringResource(R.string.plus_ai), Spark.VIOLET) { go(Routes.CONNECT) },
+                    PlusTile(R.drawable.ic_import, stringResource(R.string.plus_import)) { open(New.IMPORT) },
+                    PlusTile(R.drawable.ic_link, stringResource(R.string.plus_ai)) { go(Routes.CONNECT) },
                 ),
             )
         } else {
@@ -383,7 +383,7 @@ private fun MainTabs(vm: MainViewModel, profile: ProfileResponse, demo: Boolean,
                 empty -> listOf(site, invite)
                 else -> listOf(task, shift, site, invite)
             }
-            PlusMenu(stringResource(R.string.plus_nello), stringResource(R.string.plus_nello_hint), aven, tiles)
+            PlusMenu(stringResource(R.string.plus_nello), aven, tiles)
         }
     }
     // Jeder Reiter merkt sich, wie weit man gescrollt hat.
