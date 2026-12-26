@@ -822,6 +822,8 @@ struct PageTitleText: View {
 /// Welcher Tarif gerade läuft: klein und farbig, im Profil und in den Einstellungen.
 struct TarifTag: View {
     let tarif: String?
+    /// Auf der blauen Karte: weiß auf hellem Glas statt eigener Farbe.
+    var onBlue = false
     var body: some View {
         let ultra = tarif == "ultra", plus = tarif == "team"
         let tone = ultra ? Color(light: 0x064588, dark: 0x587490) : plus ? Color(light: 0x38495B, dark: 0x5D7A98) : Palette.soft
@@ -831,10 +833,12 @@ struct TarifTag: View {
             if ultra { Image(systemName: "sparkles").font(.system(size: 11, weight: .bold)) }
             Text(ultra ? "Ultra" : plus ? "Plus" : "Free").font(.pt(14, .heavy))
         }
-            .foregroundStyle(ultra ? Color.white : tone)
+            .foregroundStyle(ultra || onBlue ? Color.white : tone)
             .padding(.horizontal, 11).padding(.vertical, 5)
             .background {
-                if ultra {
+                if onBlue {
+                    Capsule().fill(Color.white.opacity(0.2))
+                } else if ultra {
                     TimelineView(.animation(minimumInterval: 1.0 / 20)) { tl in
                         let k = 0.5 + 0.5 * sin(tl.date.timeIntervalSinceReferenceDate * 1.2)
                         Capsule().fill(LinearGradient(colors: [Color(hex: 0x7AC3FF), Color(hex: 0x5D7A98), Color(hex: 0x1252A5)],

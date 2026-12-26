@@ -787,7 +787,7 @@ private struct DrawnCheck: View {
 }
 
 /// Der Markenverlauf der Tageskarte: das Licht wandert ganz langsam, mit „Bewegung reduzieren" steht es.
-private struct DoneGlow: View {
+struct DoneGlow: View {
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var on = false
     var body: some View {

@@ -7,7 +7,8 @@ struct QuickAccessStrip: View {
     let isLead: Bool
     /// Als graue Liste wie die Zeilen darunter (Mehr-Reiter), statt als Leiste (Stefan, 23.12.2026).
     var asList = false
-    @State private var showAll = false
+    /// In „Mehr" untereinander als Zeilen, auf „Heute" als Kacheln (Stefan, 26.12.2026, 08:38).
+    var rowsBelow = false
     /// In der Liste weglassen, was dort ohnehin als eigene Zeile steht.
     var skip: Set<String> = []
     @EnvironmentObject private var state: AppState
@@ -38,6 +39,18 @@ struct QuickAccessStrip: View {
                 // Nicht mehr alle auf einmal (Stefan, 25.12.2026, 18:06: „Schnellzugriffe sind zu viel"): die ersten fünf,
                 // der Rest klappt mit „Alle anzeigen" auf. Nichts ist weg.
                 let rows = entries.filter { !skip.contains($0.0) }
+                if rowsBelow {
+                    Card(padding: 8) {
+                        VStack(spacing: 0) {
+                            ForEach(rows, id: \.0) { e in
+                                Button { Haptics.tap(); if e.0 == "nachtrag" { correcting = true } else { target = e.0 } } label: {
+                                    RowLabel(symbol: "", title: e.2, showsChevron: true, image: e.1).padding(.horizontal, 12)
+                                }
+                                .buttonStyle(PressStyle())
+                            }
+                        }
+                    }
+                } else {
                 // Ohne weißen Kasten drumherum: die Kacheln stehen frei auf dem Grund (Stefan, 26.12.2026, 07:48).
                     VStack(spacing: 0) {
                         // Kacheln in zwei Spalten statt Zeilen mit Pfeil (Stefan, 26.12.2026, 07:46: „moderner und ohne Pfeil").
@@ -59,6 +72,7 @@ struct QuickAccessStrip: View {
                         }
                         // Alle stehen sofort da, ohne „Alle anzeigen" (07:53).
                     }
+                }
             } else {
                 // Ruhige Kapseln statt großer Zeichen (Stefan, 23.12.2026: „die Icons sind zu groß"): kleines Zeichen,
                 // Wort daneben, grauer Grund wie „Woanders starten".
