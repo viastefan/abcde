@@ -567,7 +567,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 replaceShift(block())
             } catch (e: ApiException) {
                 // Läuft schon eine Schicht (doppelt getippt, anderes Gerät): einfach zeigen, nicht meckern.
-                val fresh = runCatching { api.shifts() }.getOrNull()
+                // Ohne Netz nicht noch einmal warten: gleich sagen, dass es nicht ging.
+                val fresh = if (e.isNetwork) null else runCatching { api.shifts() }.getOrNull()
                 if (fresh != null) shifts.set(fresh)
                 val settled = fresh != null && (e.status == 409 && fresh.any { it.isActive } || e.status == 400 && e.serverMessage?.startsWith("Aktion passt nicht") == true)
                 if (!settled) _problem.value = Problem(e.toUiText(), getApplication<Application>().getString(place), again)

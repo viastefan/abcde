@@ -234,7 +234,10 @@ class RundgangTest {
             device.executeShellCommand("svc data disable")
             Thread.sleep(3_000)
             look(s(R.string.pause))?.click()
-            if (find(s(R.string.problem_send), 25_000) == null) problems += "Ohne Netz kommt kein Problem-Pop-up"
+            // Manche Emulatoren bleiben trotzdem verbunden: dann hat die Pause einfach geklappt.
+            val until = System.currentTimeMillis() + 45_000
+            while (System.currentTimeMillis() < until && look(s(R.string.problem_send)) == null && look(s(R.string.resume)) == null) Thread.sleep(500)
+            if (look(s(R.string.problem_send)) == null && look(s(R.string.resume)) == null) problems += "Ohne Netz kommt kein Problem-Pop-up"
             Thread.sleep(1_200)
             photo("ma-problem")
             if (look(s(R.string.problem_send)) != null) device.pressBack()
