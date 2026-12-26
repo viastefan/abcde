@@ -291,7 +291,7 @@ private struct FormBuildSheet: View {
             }
             if fields.count < 25 {
                 Button { Haptics.tap(); withAnimation(.schifta) { fields.append(Draft()) } } label: {
-                    Text(T("Feld hinzufügen")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 52).background(Palette.fill, in: Capsule())
+                    Text(T("Feld hinzufügen")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
                 }.buttonStyle(PressStyle())
             }
         }

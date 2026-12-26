@@ -217,7 +217,7 @@ struct ChatVoiceNote: View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(Palette.ink.opacity(0.16))
-                Capsule().fill(Palette.ink).frame(width: max(0, geo.size.width * part))
+                Capsule().fill(Palette.action).frame(width: max(0, geo.size.width * part))
             }
             .frame(height: 4).frame(maxHeight: .infinity)
             .contentShape(Rectangle())
@@ -280,7 +280,7 @@ struct ChatQuote: View {
             }
             .padding(.horizontal, 12).padding(.vertical, 8)
             .fixedSize(horizontal: false, vertical: true)
-            .background(mine ? Palette.fieldSoft : Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(mine ? Palette.fieldSoft : Palette.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(PressStyle())
         .accessibilityLabel(T("Antwort an %@", quote.fromName ?? "") + ": " + (quote.text ?? ""))
@@ -310,7 +310,7 @@ struct ChatReplyBar: View {
         }
         .padding(.leading, 12).padding(.trailing, 6).padding(.vertical, 6)
         .fixedSize(horizontal: false, vertical: true)
-        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 }

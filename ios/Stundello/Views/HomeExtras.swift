@@ -234,7 +234,7 @@ struct NewsStrip: View {
         }
         .padding(.horizontal, 12).padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(urgent ? tint.opacity(0.10) : Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(urgent ? tint.opacity(0.10) : Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     private func dismiss(_ item: AppNotification) {

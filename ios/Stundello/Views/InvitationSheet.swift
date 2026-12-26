@@ -143,7 +143,7 @@ struct InvitationSheet: View {
             }
         }
         .padding(.horizontal, 20).padding(.vertical, 8)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous)).environment(\.onCard, true)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
     }
 
     private func history(_ steps: [Invitation.Step]) -> some View {
@@ -168,7 +168,7 @@ struct InvitationSheet: View {
             Button(action: resend) {
                 Group { if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(T("Erneut senden")) } }
                     .font(.pt(18, .heavy)).foregroundStyle(Palette.keyGlyph)
-                    .frame(maxWidth: .infinity, minHeight: 58).background(Palette.key, in: Capsule())
+                    .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
             }
             .buttonStyle(PressStyle()).disabled(busy)
             HStack(spacing: 8) {

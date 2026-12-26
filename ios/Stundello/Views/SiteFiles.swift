@@ -101,7 +101,7 @@ struct SiteFilesField: View {
                         else if busy { ProgressView() }
                         else { Image(systemName: SiteFiles.symbol(name)).font(.mark(17, .bold)).foregroundStyle(Palette.ink) }
                     }
-                    .frame(width: 46, height: 46).background(Palette.fill).clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+                    .frame(width: 46, height: 46).background(Palette.fill).clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     VStack(alignment: .leading, spacing: 2) {
                         Text(name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).truncationMode(.middle)
                         Text([team ? T("Fürs Team") : T("Nur Leitung"), size.map { ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file) }].compactMap { $0 }.joined(separator: " · "))

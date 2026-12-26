@@ -145,7 +145,7 @@ struct TaskDetailView: View {
                 Spacer(minLength: 0)
             }
             .padding(16)
-            .background(Color(hex: 0x41556A).opacity(0.13), in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+            .background(Color(hex: 0x41556A).opacity(0.13), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         } else {
             Button { finish(task) } label: {
                 Group {
@@ -153,7 +153,7 @@ struct TaskDetailView: View {
                         Text(task.isComplete ? T("Abschließen und weitergeben") : T("Alles abschließen, %d offen", task.totalCount - task.doneCount)).font(.pt(17, .bold))
                     }
                 }
-                .foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 50).background(Palette.key, in: Capsule())
+                .foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
             }
             .buttonStyle(PressStyle()).disabled(finishing)
         }
@@ -383,7 +383,7 @@ struct AreaDetailSheet: View {
                                     Text(isLead ? T("Bild hinzufügen (zeigt, wie es sein soll)") : T("Foto hinzufügen"))
                                 }
                                 .font(Typo.strong).foregroundStyle(Palette.ink)
-                                .frame(maxWidth: .infinity, minHeight: 52).background(Palette.fill, in: Capsule())
+                                .frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
                             }
                             .onChange(of: pick) { _, items in
                                 guard !items.isEmpty else { return }
@@ -394,7 +394,7 @@ struct AreaDetailSheet: View {
                         Button { Task { await state.toggleArea(taskId: task.id, areaId: area.id) } } label: {
                             Label(area.isDone ? T("Wieder öffnen") : T("Als erledigt markieren"), systemImage: area.isDone ? "arrow.uturn.backward" : "checkmark")
                                 .font(.pt(18, .heavy)).foregroundStyle(Palette.keyGlyph)
-                                .frame(maxWidth: .infinity, minHeight: 56).background(Palette.key, in: Capsule())
+                                .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
                         }
                         .buttonStyle(PressStyle())
                     }

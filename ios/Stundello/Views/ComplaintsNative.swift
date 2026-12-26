@@ -157,7 +157,7 @@ struct ComplaintReportSheet: View {
                             ZStack(alignment: .topTrailing) {
                                 IncidentPhoto(dataURL: p, size: 84)
                                 Button { Haptics.tap(); photos.remove(at: n) } label: {
-                                    Image(systemName: "xmark").font(.mark(11, .bold)).foregroundStyle(Palette.paper).frame(width: 24, height: 24).background(Palette.ink, in: Circle())
+                                    Image(systemName: "xmark").font(.mark(11, .bold)).foregroundStyle(Palette.startGlyph).frame(width: 24, height: 24).background(Palette.action, in: Circle())
                                 }.offset(x: 6, y: -6).accessibilityLabel(T("Foto entfernen"))
                             }.padding(.top, 8).padding(.trailing, 8)
                         }

@@ -54,7 +54,7 @@ struct AvenImportArt: View {
         let hover = sin(t * 1.6 + Double(i) * 1.7) * 3 * (1 - away)
         return Image(systemName: Self.inputs[i]).font(.mark(20, .bold)).foregroundStyle(Palette.ink)
             .frame(width: 50, height: 50)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 17, style: .continuous))
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .scaleEffect(back > 0 ? 0.8 + 0.2 * back : 1 - 0.75 * away)
             .opacity(back > 0 ? back : 1 - ease((away - 0.6) / 0.4))
             .offset(x: seat.x * (1 - away), y: seat.y * (1 - away) - sin(away * .pi) * 16 + hover)
@@ -68,7 +68,7 @@ struct AvenImportArt: View {
         let tick = ease((t - 4.2 - Double(i) * 0.3) / 0.35)
         return Image(Self.outputs[i]).resizable().scaledToFit().frame(width: 42, height: 42)
             .frame(width: 62, height: 62)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 21, style: .continuous))
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .overlay(alignment: .topTrailing) {
                 Image(systemName: "checkmark").font(.mark(10, .heavy)).foregroundStyle(Palette.startGlyph)
                     .frame(width: 22, height: 22).background(Palette.action, in: Circle()).offset(x: 6, y: -6).scaleEffect(tick)

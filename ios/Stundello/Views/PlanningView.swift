@@ -331,7 +331,7 @@ struct PlanningView: View {
                 modeRow("vorschlag", "person.2.fill", T("Ersatz vorschlagen"), T("Nello sucht sofort, du bestätigst."), "team")
                 modeRow("auto", "arrow.triangle.2.circlepath", T("Selbst umplanen"), T("Der Plan stellt sich um, alle wissen Bescheid."), "ultra")
             }
-            .padding(6).background(Palette.surface, in: RoundedRectangle(cornerRadius: 36, style: .continuous)).environment(\.onCard, true)
+            .padding(6).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
             if !m.canSet { Text(T("Das stellt die Inhaberin oder der Inhaber ein.")).font(Typo.small).foregroundStyle(Palette.soft) }
         }
     }
@@ -359,7 +359,7 @@ struct PlanningView: View {
             }
             .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
             .padding(.leading, 12).padding(.trailing, 20).padding(.vertical, 12)
-            .background(on ? Palette.ink : .clear, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+            .background(on ? Palette.action : .clear, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
         }
         .buttonStyle(PressStyle()).disabled(!m.canSet || !m.busy.isEmpty).accessibilityAddTraits(on ? .isSelected : [])
@@ -381,7 +381,7 @@ struct PlanningView: View {
                         .frame(maxWidth: .infinity).contentTransition(.opacity)
                         arrow("chevron.right", T("Woche danach")) { shift(1) }
                     }
-                    if !m.note.isEmpty { Text(m.note).font(Typo.strong).foregroundStyle(Palette.ink).multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(14).background(Palette.fill, in: RoundedRectangle(cornerRadius: 24, style: .continuous)).transition(.opacity) }
+                    if !m.note.isEmpty { Text(m.note).font(Typo.strong).foregroundStyle(Palette.ink).multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(14).background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous)).transition(.opacity) }
                     VStack(spacing: 8) {
                         PrimaryButton(title: T("Woche planen"), isLoading: m.busy == "auto") { Task { await m.plan(from: week, book: true) } }
                         Button { Haptics.tap(); Task { await m.plan(from: week, book: false) } } label: {
@@ -481,7 +481,7 @@ struct PlanningView: View {
                     }
                     .buttonStyle(PressStyle()).disabled(!m.busy.isEmpty)
                 }
-                .padding(6).background(Palette.surface, in: RoundedRectangle(cornerRadius: 36, style: .continuous)).environment(\.onCard, true)
+                .padding(6).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
             }
         }
     }
@@ -578,7 +578,7 @@ private struct PeoplePick: View {
                         .buttonStyle(PressStyle())
                     }
                 }
-                if let skip { Button { Haptics.tap(); onSkip(); dismiss() } label: { Text(skip).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 52).background(Palette.fill, in: Capsule()) }.buttonStyle(PressStyle()) }
+                if let skip { Button { Haptics.tap(); onSkip(); dismiss() } label: { Text(skip).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule()) }.buttonStyle(PressStyle()) }
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 30)
         }
@@ -621,7 +621,7 @@ private struct NeedSheet: View {
                         let on = days.contains(i)
                         Button { Haptics.select(); if on { days.remove(i) } else { days.insert(i) } } label: {
                             Text(WeekDots.names[i]).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink).frame(maxWidth: .infinity).frame(height: 48)
-                                .background(on ? Palette.action : Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                                .background(on ? Palette.action : Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                         }
                         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                     }

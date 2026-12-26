@@ -294,7 +294,7 @@ struct AbsencesView: View {
                                     Text(p.name).font(Typo.strong).foregroundStyle(Palette.ink)
                                     GeometryReader { g in
                                         HStack(spacing: 2) {
-                                            Capsule().fill(Palette.ink).frame(width: g.size.width * CGFloat((p.taken ?? 0) / all))
+                                            Capsule().fill(Palette.action).frame(width: g.size.width * CGFloat((p.taken ?? 0) / all))
                                             Capsule().fill(Palette.live).frame(width: g.size.width * CGFloat((p.planned ?? 0) / all))
                                             Spacer(minLength: 0)
                                         }
@@ -450,7 +450,7 @@ struct AbsenceDetail: View {
                     if let urlString = item.attachment?.url, let url = URL(string: urlString, relativeTo: AppConfig.baseURL)?.absoluteURL {
                         AsyncImage(url: url) { phase in
                             if let image = phase.image {
-                                image.resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                                image.resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
                             } else {
                                 ProgressView().frame(maxWidth: .infinity, minHeight: 120)
                             }
@@ -459,7 +459,7 @@ struct AbsenceDetail: View {
                     PhotosPicker(selection: $picked, matching: .images) {
                         Text(item.attachment == nil ? T("Krankmeldung als Foto hinzufügen") : T("Foto ersetzen"))
                             .font(Typo.strong).foregroundStyle(Palette.ink)
-                            .frame(maxWidth: .infinity, minHeight: 56).background(Palette.surface, in: Capsule()).environment(\.onCard, true)
+                            .frame(maxWidth: .infinity, minHeight: 48).background(Palette.surface, in: Capsule()).environment(\.onCard, true)
                     }
                     .disabled(busy)
                     if sickNow { PrimaryButton(title: T("Ich bin wieder fit"), isLoading: busy) { back() } }
@@ -578,7 +578,7 @@ struct NewAbsenceSheet: View {
                             .foregroundStyle(kind == k ? Palette.startGlyph : Palette.ink)
                             .padding(.horizontal, 8)
                             .frame(maxWidth: .infinity, minHeight: 50)
-                            .background(kind == k ? Palette.ink : Palette.surface, in: Capsule())
+                            .background(kind == k ? Palette.action : Palette.surface, in: Capsule())
                         }
                         .buttonStyle(PressStyle()).accessibilityAddTraits(kind == k ? .isSelected : [])
                     }
@@ -595,7 +595,7 @@ struct NewAbsenceSheet: View {
                 if needsNote { sickNotePicker }
                 TextField(T("Notiz (optional)"), text: $note, axis: .vertical).lineLimit(1...4)
                     .font(Typo.body).foregroundStyle(Palette.ink).padding(18)
-                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous)).environment(\.onCard, true)
+                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
                 if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
                 PrimaryButton(title: kind == .urlaub ? T("Urlaub anfragen") : kind == .krank ? T("Krank melden") : T("Senden"), isLoading: busy, isEnabled: !(from == nil || (needsNote && photoURL == nil))) { send() }
                 if kind == .krank {
@@ -621,7 +621,7 @@ struct NewAbsenceSheet: View {
                 }
                 Spacer(minLength: 0)
             }
-            .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         }
         .buttonStyle(PressStyle())
         .onChange(of: photo) { _, item in
@@ -736,7 +736,7 @@ struct RangeCalendar: View {
             Text("\(cal.component(.day, from: d))").font(.pt(17, .semibold)).monospacedDigit()
                 .foregroundStyle(isA || isB ? Palette.startGlyph : weekend ? Palette.soft : Palette.ink)
                 .frame(width: 42, height: 42)
-                .background { if isA || isB { Circle().fill(Palette.ink) } else if cal.isDateInToday(d) { Circle().strokeBorder(Palette.ink.opacity(0.25), lineWidth: 2) } }
+                .background { if isA || isB { Circle().fill(Palette.action) } else if cal.isDateInToday(d) { Circle().strokeBorder(Palette.ink.opacity(0.25), lineWidth: 2) } }
                 .overlay(alignment: .bottom) { if holiday != nil { Circle().fill(Palette.live).frame(width: 5, height: 5).padding(.bottom, 4) } }
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background {

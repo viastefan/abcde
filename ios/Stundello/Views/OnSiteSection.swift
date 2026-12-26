@@ -253,7 +253,7 @@ private struct SaveBar: View {
         } label: {
             Group { if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(T("Speichern")) } }
                 .font(.pt(18, .heavy)).foregroundStyle(Palette.keyGlyph)
-                .frame(maxWidth: .infinity, minHeight: 58).background(Palette.key, in: Capsule())
+                .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
         }
         .buttonStyle(PressStyle()).disabled(!enabled || busy).opacity(enabled ? 1 : 0.35)
         .padding(.horizontal, Metrics.pagePadding).padding(.vertical, 10).background(Palette.paper)
@@ -299,7 +299,7 @@ struct ServicePick: View {
                     }
                 }
                 .padding(plain ? 0 : 14).padding(.vertical, plain ? 5 : 0)
-                .background(plain ? Color.clear : Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                .background(plain ? Color.clear : Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             }
         }
     }
@@ -364,8 +364,8 @@ private struct SupplyPickSheet: View {
                     ForEach(["rot", "gelb", "blau", "gruen"], id: \.self) { c in
                         Button { Haptics.select(); s.cloth = s.cloth == c ? nil : c } label: {
                             ClothView(color: c, size: 36).frame(maxWidth: .infinity, minHeight: 66)
-                                .background(Palette.fill, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-                                .overlay { if s.cloth == c { RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Palette.ink, lineWidth: 2.5) } }
+                                .background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                                .overlay { if s.cloth == c { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Palette.ink, lineWidth: 2.5) } }
                         }.buttonStyle(PressStyle())
                     }
                 }

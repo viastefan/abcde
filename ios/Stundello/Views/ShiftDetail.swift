@@ -230,7 +230,7 @@ struct ShiftDetailSheet: View {
                 Button { Haptics.notify(.success); Task { await state.shiftAction("resume", shift: shift) } } label: {
                     Label(T("Pause beenden"), systemImage: "play.fill")
                         .font(.pt(19, .heavy)).foregroundStyle(Palette.keyGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 58).background(Palette.key, in: Capsule())
+                        .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
             } else {
@@ -238,13 +238,13 @@ struct ShiftDetailSheet: View {
                     Button { Haptics.firm(); Task { await state.shiftAction("pause", shift: shift) } } label: {
                         Label(T("Pause"), systemImage: "pause.fill")
                             .font(Typo.strong).foregroundStyle(Palette.ink)
-                            .frame(maxWidth: .infinity, minHeight: 54).background(Palette.ink.opacity(0.07), in: Capsule())
+                            .frame(maxWidth: .infinity, minHeight: 48).background(Palette.ink.opacity(0.07), in: Capsule())
                     }
                     .buttonStyle(PressStyle())
                     Button { Haptics.firm(); confirmEnd = true } label: {
                         Text(T("Beenden"))
                             .font(Typo.strong).foregroundStyle(Palette.keyGlyph)
-                            .frame(maxWidth: .infinity, minHeight: 54).background(Palette.key, in: Capsule())
+                            .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -280,7 +280,7 @@ struct ShiftDetailSheet: View {
                         // Dieselbe Taste wie auf „Heute": Graublau, nicht die Farbe des Objekts (Stefan, 26.12.2026, 06:39).
                         Label(T("Schicht starten"), systemImage: "play.fill")
                             .font(.pt(19, .heavy)).foregroundStyle(Palette.startGlyph)
-                            .frame(maxWidth: .infinity, minHeight: 58).background(Palette.action, in: Capsule())
+                            .frame(maxWidth: .infinity, minHeight: 48).background(Palette.action, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
                     .disabled(state.busyShift)

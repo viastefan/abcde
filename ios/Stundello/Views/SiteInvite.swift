@@ -127,7 +127,7 @@ struct SiteAddedView: View {
                                     Spacer(minLength: 8)
                                     Text(T("Link teilen")).font(Typo.strong).foregroundStyle(Palette.link)
                                 }
-                                .padding(.horizontal, 20).frame(minHeight: 60).background(Palette.surface, in: Capsule())
+                                .padding(.horizontal, 20).frame(minHeight: 48).background(Palette.surface, in: Capsule())
                             }
                         }
                     }

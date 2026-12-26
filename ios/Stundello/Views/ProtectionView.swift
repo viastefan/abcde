@@ -589,7 +589,7 @@ struct ProtectionLink: View {
                 Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
             }
             .padding(.horizontal, 18).frame(minHeight: 68)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         }.buttonStyle(PressStyle())
     }
 }

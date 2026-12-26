@@ -222,8 +222,8 @@ struct SiteIconPicker: View {
                     VStack(spacing: 5) {
                         Image(systemName: k.symbol).font(.mark(20, .bold)).foregroundStyle(.white)
                             .frame(width: 48, height: 48)
-                            .background(Color(hex: k.color), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 19, style: .continuous).stroke(on ? Palette.ink : .clear, lineWidth: 2.5).padding(-4))
+                            .background(Color(hex: k.color), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(on ? Palette.ink : .clear, lineWidth: 2.5).padding(-4))
                             .scaleEffect(on ? 1.06 : 1)
                         Text(T(k.title)).font(.pt(14, .semibold)).foregroundStyle(on ? Palette.ink : Palette.soft).lineLimit(1).minimumScaleFactor(0.92)
                     }

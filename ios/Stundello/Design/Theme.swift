@@ -88,15 +88,15 @@ enum Palette {
     /// Haupttasten als weiße Kapsel wie „Demo ansehen" auf dem ersten Bildschirm (Stefan, 26.12.2026, 06:26:
     /// „Buttons eher weiß machen"): hell weiß, nur eine hauchfeine Kante statt eines weichen Schattens (26.12.2026, 08:01), dunkel die angehobene Fläche. Die Schrift
     /// darauf ist die Schriftfarbe. Das Graublau #5D7A98 bleibt für Zeichen, Kreise, Schalter und die Senden-Taste.
-    static var key: AnyShapeStyle {
-        AnyShapeStyle(Color(light: 0xFFFFFF, dark: 0x1B2948).shadow(.drop(color: Color(light: 0x0A132A, dark: 0x000000).opacity(0.07), radius: 1.5, x: 0, y: 0.5)))
-    }
-    static var keyGlyph: Color { Color(light: 0x0A132A, dark: 0xF1F3F8) }
+    /// 26.12.2026, 08:41 (Stefan: „alles vereinheitlichen, Buttons"): eine Haupttaste in der ganzen App, gefüllt im Graublau mit
+    /// weißer Schrift. Weiß war auf weißen Karten und Blättern nicht zu sehen.
+    static var key: AnyShapeStyle { AnyShapeStyle(action) }
+    static var keyGlyph: Color { startGlyph }
     /// Keine eigene Farbe gewählt: Tasten und Kreise bleiben neutral.
     static var isPlain: Bool { plain }
     private static var plain: Bool { Accent.hexIsPlain(Accent.hex) }
     /// Schicht ohne Objekt: fast schwarz statt orange (Stefan, 16.12.2026). Objekte behalten ihre eigene Farbe.
-    static var noSite: Color { plain ? Color(light: 0x0A132A, dark: 0x16223F) : Color(hex: Accent.now.light) }
+    static var noSite: Color { plain ? Color(hex: 0x2C4A6E) : Color(hex: Accent.now.light) }
     /// „Keine Schicht geplant": hell weiß, dunkel dunkel.
     static let quietCard = Color(light: 0xFBF8F3, dark: 0x0C1731)
     /// Große Karten mit weißer Schrift.

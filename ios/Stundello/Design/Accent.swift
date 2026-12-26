@@ -119,7 +119,7 @@ struct AccentSheet: View {
                     ColorPicker(T("Eigene Farbe"), selection: $own, supportsOpacity: false).labelsHidden()
                 }
                 .padding(.horizontal, 20).frame(minHeight: 62)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                 Button {
                     Haptics.notify(.success)
                     dismiss()
@@ -128,7 +128,7 @@ struct AccentSheet: View {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { Accent.use(new); saved = Int(new) }
                 } label: {
                     Text(T("Übernehmen")).font(.pt(19, .heavy)).foregroundStyle(Palette.startGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 58).background(Accent.hexIsPlain(pick) ? Palette.ink : tones.live, in: Capsule())
+                        .frame(maxWidth: .infinity, minHeight: 48).background(Accent.hexIsPlain(pick) ? Palette.action : tones.live, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
             }
@@ -160,7 +160,7 @@ struct AccentSheet: View {
             }
         }
         .padding(22)
-        .background(Color(light: tones.tintLight, dark: tones.tintDark), in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+        .background(Color(light: tones.tintLight, dark: tones.tintDark), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         .accessibilityHidden(true)
     }
 

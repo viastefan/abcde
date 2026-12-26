@@ -1144,7 +1144,7 @@ struct PlanFace<Extra: View>: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .environment(\.onCard, true)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
@@ -1278,7 +1278,7 @@ struct SitePickSheet: View {
                     if top != nil && !rows.isEmpty { Text(T("Doch woanders?")).font(Typo.strong).foregroundStyle(Palette.ink) }
                     if state.sites.count > 6 {
                         TextField(T("Objekt suchen"), text: $query).font(Typo.body)
-                            .padding(.horizontal, 18).frame(height: 50).background(Palette.fill, in: Capsule())
+                            .padding(.horizontal, 18).frame(height: 48).background(Palette.fill, in: Capsule())
                     }
                     VStack(spacing: 2) { ForEach(rows) { h in row(h) } }
                 }
@@ -1315,14 +1315,14 @@ struct SitePickSheet: View {
                     Image(systemName: changing ? "checkmark" : "play.fill").font(.mark(16, .heavy))
                     Text(changing ? T("Dieses Objekt nehmen") : T("Schicht hier starten")).font(.pt(18, .bold))
                 }
-                .foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 58).background(Palette.key, in: Capsule())
+                .foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
             }
             .buttonStyle(PressStyle())
         }
         .padding(20)
         // Ruhige Karte (19.12.2026): helle Fläche mit Tinte, die Objektfarbe nur als Schein in der Ecke.
         .background {
-            let shape = RoundedRectangle(cornerRadius: 36, style: .continuous)
+            let shape = RoundedRectangle(cornerRadius: 26, style: .continuous)
             shape.fill(Palette.surface)
                 .overlay(RadialGradient(colors: [SiteIconStore.shared.color(for: h.site.name).opacity(0.18), .clear], center: .topTrailing, startRadius: 0, endRadius: 320).clipShape(shape))
         }

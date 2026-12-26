@@ -77,7 +77,7 @@ struct LoginView: View {
                                 Image("brand-google").resizable().frame(width: 22, height: 22)
                                 Text(T("Mit Google anmelden")).font(Typo.strong).foregroundStyle(Palette.ink)
                             }
-                            .frame(maxWidth: .infinity, minHeight: 60).background(Palette.fill, in: Capsule())
+                            .frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
                         }
                         .buttonStyle(PressStyle()).disabled(loading)
                         Text(T("oder mit E-Mail")).font(Typo.small).foregroundStyle(Palette.soft).frame(maxWidth: .infinity)

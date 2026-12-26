@@ -257,7 +257,7 @@ private struct CourseRunView: View {
             HStack(spacing: 10) {
                 if at > 0, !end {
                     Button { step(-1) } label: {
-                        Text(T("Zurück")).font(.pt(18, .heavy)).foregroundStyle(Palette.ink).padding(.horizontal, 26).frame(minHeight: 62).background(Palette.fill, in: Capsule())
+                        Text(T("Zurück")).font(.pt(18, .heavy)).foregroundStyle(Palette.ink).padding(.horizontal, 26).frame(minHeight: 48).background(Palette.fill, in: Capsule())
                     }.buttonStyle(PressStyle())
                 }
                 BigButton(title: end ? T("Fertig") : at == total - 1 ? T("Abschließen") : T("Weiter"), busy: false) { if end { dismiss() } else { step(1) } }

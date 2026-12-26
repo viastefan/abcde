@@ -263,7 +263,7 @@ struct ObjectDetailView: View {
                             Image(systemName: "play.fill").font(.mark(16, .heavy))
                             Text(T("Schicht hier starten")).font(.pt(18, .bold))
                         }
-                        .foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 58).background(Palette.key, in: Capsule())
+                        .foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -288,7 +288,7 @@ struct ObjectDetailView: View {
         }
         .pageBackground()
         .navigationTitle("")
-        .navigationBarTitleDisplayMode(.inline)
+        .headBack()
         .toolbar {
             if isAdmin {
                 HeadItem(.topBarTrailing) {
@@ -391,7 +391,7 @@ struct ObjectDetailView: View {
             }
             .padding(18)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 38, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         .overlay(alignment: .topTrailing) {
             if isAdmin {
                 Button { sheet = .edit } label: {
@@ -447,7 +447,7 @@ struct ObjectDetailView: View {
             Text(label).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 13)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous)).environment(\.onCard, true)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous)).environment(\.onCard, true)
     }
 
     // Wirtschaftlichkeit
@@ -483,7 +483,7 @@ struct ObjectDetailView: View {
             }
         }
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 34, style: .continuous)).environment(\.onCard, true)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
     }
 
     private func billingLine(_ b: String, _ a: Double) -> String {
@@ -500,7 +500,7 @@ struct ObjectDetailView: View {
             Text(l).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
         }
         .padding(.horizontal, 16).padding(.vertical, 13).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Palette.lift, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Palette.lift, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     // Auftraggeber
@@ -733,7 +733,7 @@ struct ObjectDetailView: View {
                     }
                 }
                 .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
 
                 if let e = m.employer {
                     Card(padding: 16) {
@@ -802,7 +802,7 @@ struct ObjectDetailView: View {
                         Spacer(minLength: 0)
                         Image(systemName: "arrow.up.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                     }
-                    .padding(.horizontal, 16).padding(.vertical, 13).background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous)).environment(\.onCard, true)
+                    .padding(.horizontal, 16).padding(.vertical, 13).background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous)).environment(\.onCard, true)
                 }.buttonStyle(PressStyle())
             }
         }

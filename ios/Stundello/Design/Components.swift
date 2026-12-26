@@ -126,7 +126,7 @@ struct PrimaryButton: View {
                 // Noch nicht bereit: ruhige graue Fläche mit lesbarer Schrift. Das Glas des Systems
                 // wurde gesperrt fast weiß, Taste und Text waren nicht zu erkennen (Stefan, 16.12.2026).
                 Text(title).font(Typo.strong).foregroundStyle(Palette.soft).multilineTextAlignment(.center)
-                    .padding(.horizontal, 24).frame(maxWidth: .infinity, minHeight: 50)
+                    .padding(.horizontal, 24).frame(maxWidth: .infinity, minHeight: 48)
                     .background(Palette.fill, in: Capsule())
                     .accessibilityElement(children: .combine).accessibilityAddTraits(.isButton).accessibilityHint(T("Noch nicht ausgefüllt"))
             } else {
@@ -134,7 +134,7 @@ struct PrimaryButton: View {
                     label
                         .padding(.horizontal, 24)
                         .padding(.vertical, 9)
-                        .frame(minHeight: 50)
+                        .frame(minHeight: 48)
                         .background { KeyFace(solid: filled) }
                         .contentShape(Capsule())
                 }
@@ -623,7 +623,7 @@ struct NoticeModifier: ViewModifier {
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 18)
                     .padding(.vertical, 12)
-                    .background(Palette.ink, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                    .background(Palette.action, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                     .padding(.horizontal, 20)
                     .padding(.top, 8)
                     .transition(.move(edge: .top).combined(with: .opacity))
@@ -762,23 +762,78 @@ struct SoftScrollEdges: ViewModifier {
 }
 
 
+/// Meldet, ob die Seite wirklich in einen Stapel geschoben wurde. `isPresented` allein genügt nicht: es gilt auch für
+/// die erste Seite eines Blatts, und dort gibt es kein Zurück.
+private struct PushProbe: UIViewControllerRepresentable {
+    let found: (Bool) -> Void
+    func makeUIViewController(context: Context) -> Probe { Probe(found: found) }
+    func updateUIViewController(_ probe: Probe, context: Context) { probe.found = found }
+
+    final class Probe: UIViewController {
+        var found: (Bool) -> Void
+        init(found: @escaping (Bool) -> Void) { self.found = found; super.init(nibName: nil, bundle: nil) }
+        @available(*, unavailable) required init?(coder: NSCoder) { fatalError("init(coder:)") }
+        override func loadView() { let v = UIView(); v.isUserInteractionEnabled = false; v.backgroundColor = .clear; view = v }
+        override func viewWillAppear(_ animated: Bool) { super.viewWillAppear(animated); look() }
+        override func viewDidAppear(_ animated: Bool) { super.viewDidAppear(animated); look() }
+        private func look() {
+            guard let nav = navigationController else { return }
+            var page: UIViewController = self
+            while let up = page.parent, up !== nav { page = up }
+            guard let i = nav.viewControllers.firstIndex(of: page) else { return }
+            if i > 0 {
+                // Ohne den Pfeil des Systems schaltet iOS auch das Wischen vom Rand ab. Hier bleibt es an.
+                PopSwipe.shared.nav = nav
+                nav.interactivePopGestureRecognizer?.delegate = PopSwipe.shared
+                nav.interactivePopGestureRecognizer?.isEnabled = true
+            }
+            found(i > 0)
+        }
+    }
+    private final class PopSwipe: NSObject, UIGestureRecognizerDelegate {
+        static let shared = PopSwipe()
+        weak var nav: UINavigationController?
+        func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+            guard let nav = (g.view?.next as? UINavigationController) ?? nav else { return false }
+            return nav.viewControllers.count > 1 && nav.transitionCoordinator == nil
+        }
+    }
+}
+
 /// Seitentitel im Kopf, immer an derselben Stelle (Stefan, 15.12.2026): auf den
-/// Hauptseiten links oben, auf Unterseiten klein rechts neben dem Pfeil. Nie darunter.
+/// Hauptseiten links oben, auf Unterseiten rechts neben dem Pfeil. Nie darunter.
+/// Zurück-Pfeil ohne festen Kreis (Stefan, 26.12.2026, 08:42: „nie einfärben, erst beim Scrollen"): wie alle Kopf-Tasten.
+/// Leerer Titel: nur der Pfeil, der Titel der Leiste bleibt, wie die Seite ihn setzt.
 struct PageTitleModifier: ViewModifier {
     let title: String
-    @Environment(\.isPresented) private var pushed
-    func body(content: Content) -> some View {
-        content
-            .navigationTitle("")
+    @State private var pushed = false
+    @Environment(\.dismiss) private var dismiss
+    @ViewBuilder func body(content: Content) -> some View {
+        let page = content
             .navigationBarTitleDisplayMode(.inline)
+            // Der Pfeil des Systems geht erst weg, wenn feststeht, dass der eigene da ist.
+            .navigationBarBackButtonHidden(pushed)
+            .background { PushProbe { now in if now != pushed { pushed = now } }.frame(width: 0, height: 0).accessibilityHidden(true) }
             .toolbar {
-                if #available(iOS 26.0, *) {
-                    ToolbarItem(placement: .topBarLeading) { PageTitleText(text: title, small: pushed) }
-                        .sharedBackgroundVisibility(.hidden)
-                } else {
-                    ToolbarItem(placement: .topBarLeading) { PageTitleText(text: title, small: pushed) }
+                if pushed || !title.isEmpty {
+                    if #available(iOS 26.0, *) {
+                        ToolbarItem(placement: .topBarLeading) { head }.sharedBackgroundVisibility(.hidden)
+                    } else {
+                        ToolbarItem(placement: .topBarLeading) { head }
+                    }
                 }
             }
+        if title.isEmpty { page } else { page.navigationTitle("") }
+    }
+    private var head: some View {
+        HStack(spacing: 2) {
+            if pushed {
+                Button { Haptics.tap(); dismiss() } label: { HeadIcon("chevron.left") }
+                    .buttonStyle(.plain).accessibilityLabel(T("Zurück"))
+            }
+            if !title.isEmpty { PageTitleText(text: title, small: pushed) }
+        }
+        .offset(x: pushed ? -10 : 0)
     }
 }
 
@@ -881,6 +936,8 @@ struct GlassWords: View {
 
 extension View {
     func pageTitle(_ title: String) -> some View { modifier(PageTitleModifier(title: title)) }
+    /// Unterseite mit eigenem oder ohne Titel: derselbe Zurück-Pfeil.
+    func headBack() -> some View { modifier(PageTitleModifier(title: "")) }
 }
 
 

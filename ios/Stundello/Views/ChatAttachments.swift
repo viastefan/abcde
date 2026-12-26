@@ -308,7 +308,7 @@ struct ChatDraftTray: View {
                         }
                     }
                     .background(Palette.fill)
-                    .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                     .overlay(alignment: .topTrailing) {
                         Button { withAnimation(.schifta) { files.removeAll { $0.id == f.id } } } label: {
                             Image(systemName: "xmark").font(.mark(10, .heavy)).foregroundStyle(.white)

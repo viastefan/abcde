@@ -47,7 +47,7 @@ struct AnnouncementsView: View {
         .pageBackground()
         .safeAreaInset(edge: .bottom) { if lead { composer } }
         .navigationTitle(T("Ansagen"))
-        .navigationBarTitleDisplayMode(.inline)
+        .headBack()
         .onAppear { state.hideSearch = true }
         .onDisappear { state.hideSearch = false }
         .refreshable { await load() }

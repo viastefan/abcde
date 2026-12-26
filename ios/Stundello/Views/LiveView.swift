@@ -210,8 +210,8 @@ private struct LiveHero: View {
         }
         .frame(maxWidth: .infinity).padding(.vertical, 24).padding(.horizontal, 18)
         .background {
-            RoundedRectangle(cornerRadius: 38, style: .continuous).fill(Palette.surface)
-                .overlay { RoundedRectangle(cornerRadius: 38, style: .continuous).fill(RadialGradient(colors: [Palette.live.opacity(members.isEmpty ? 0.06 : 0.2), .clear], center: .top, startRadius: 0, endRadius: 260)) }
+            RoundedRectangle(cornerRadius: 26, style: .continuous).fill(Palette.surface)
+                .overlay { RoundedRectangle(cornerRadius: 26, style: .continuous).fill(RadialGradient(colors: [Palette.live.opacity(members.isEmpty ? 0.06 : 0.2), .clear], center: .top, startRadius: 0, endRadius: 260)) }
         }
         .accessibilityElement(children: .ignore).accessibilityLabel(headline)
     }
@@ -240,7 +240,7 @@ private struct LiveMap: View {
         }
         .mapControlVisibility(.hidden)
         .frame(height: 230)
-        .clipShape(RoundedRectangle(cornerRadius: 38, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 }
 
@@ -378,7 +378,7 @@ struct PersonMapSheet: View {
                 Map(initialPosition: .region(MKCoordinateRegion(center: coord, latitudinalMeters: 700, longitudinalMeters: 700))) {
                     Marker(person.displayName, coordinate: coord)
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
             }
         }
         .padding(20)

@@ -37,7 +37,7 @@ struct SideMenu: View {
             .foregroundStyle(Palette.ink)
             .padding(.vertical, 13)
             .padding(.horizontal, 14)
-            .background(active ? Palette.surface : Color.clear, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(active ? Palette.surface : Color.clear, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())

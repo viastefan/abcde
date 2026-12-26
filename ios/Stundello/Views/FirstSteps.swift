@@ -64,7 +64,7 @@ struct QuickAccessStrip: View {
                                             .frame(maxWidth: .infinity, alignment: .leading)
                                     }
                                     .padding(.horizontal, 11).frame(minHeight: 48)
-                                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                                     .contentShape(Rectangle())
                                 }
                                 .buttonStyle(PressStyle())

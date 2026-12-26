@@ -326,7 +326,7 @@ struct ShiftMapPreview: View {
         VStack(alignment: .leading, spacing: 8) {
             map(full: false)
                 .frame(height: 170)
-                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .overlay(alignment: .topTrailing) {
                     Button { fullscreen = true } label: {
                         Image(systemName: "arrow.up.left.and.arrow.down.right")

@@ -79,12 +79,12 @@ struct EarningsView: View {
                             Text(T("Pro Person")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
                             VStack(spacing: 4) { ForEach(rows) { personRow($0) } }
                                 .padding(6)
-                                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous)).environment(\.onCard, true)
+                                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
                         }
                         NavigationLink { PayrollAdminView() } label: {
                             Label(T("Löhne freigeben und auszahlen"), systemImage: "arrow.right")
                                 .font(.pt(16, .heavy)).foregroundStyle(Palette.keyGlyph)
-                                .frame(maxWidth: .infinity, minHeight: 54).background(Palette.key, in: Capsule())
+                                .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
                         }.buttonStyle(PressStyle())
                     }
                 }
@@ -120,7 +120,7 @@ struct EarningsView: View {
                                            .init(color: Color(hex: 0x2C4A6E), location: 0.5), .init(color: Color(hex: 0x5D7A98), location: 0.82),
                                            .init(color: Color(hex: 0x7AC3FF), location: 1.15)],
                                    startPoint: .topLeading, endPoint: .bottomTrailing),
-                    in: RoundedRectangle(cornerRadius: 36, style: .continuous))
+                    in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
     private func fact(_ v: String, _ l: String) -> some View {
@@ -130,7 +130,7 @@ struct EarningsView: View {
             Text(l).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.72)).lineLimit(1).minimumScaleFactor(0.92)
         }
         .padding(12).frame(maxWidth: .infinity, minHeight: 62, alignment: .leading)
-        .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     /// Woraus sich der Betrag zusammensetzt: Balken + Zeilen.
@@ -175,7 +175,7 @@ struct EarningsView: View {
             }
         }
         .padding(20)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous)).environment(\.onCard, true)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
     }
 
     private func personRow(_ r: WageRow) -> some View {
@@ -191,7 +191,7 @@ struct EarningsView: View {
                 GeometryReader { g in
                     ZStack(alignment: .leading) {
                         Capsule().fill(Palette.fill)
-                        Capsule().fill(Palette.ink).frame(width: max(4, g.size.width * share))
+                        Capsule().fill(Palette.action).frame(width: max(4, g.size.width * share))
                     }
                 }.frame(height: 5)
                 Text(subline(r))
@@ -406,7 +406,7 @@ struct KeyAddSheet: View {
                 Button { save() } label: {
                     Group { if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(T("Anlegen")) } }
                         .font(.pt(19, .heavy)).foregroundStyle(Palette.keyGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 58).background(site.isEmpty ? AnyShapeStyle(Palette.faint.opacity(0.55)) : Palette.key, in: Capsule())
+                        .frame(maxWidth: .infinity, minHeight: 48).background(site.isEmpty ? AnyShapeStyle(Palette.faint.opacity(0.55)) : Palette.key, in: Capsule())
                 }.buttonStyle(PressStyle()).disabled(site.isEmpty || busy)
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.bottom, 30)

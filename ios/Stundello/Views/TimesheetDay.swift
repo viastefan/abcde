@@ -173,10 +173,10 @@ struct ShiftEventsList: View {
         HStack(spacing: 13) {
             if let p = absoluteURL(e.photo) {
                 AsyncImage(url: p) { $0.image?.resizable().scaledToFill() }
-                    .frame(width: 48, height: 48).background(Palette.fill).clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+                    .frame(width: 48, height: 48).background(Palette.fill).clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             } else {
                 Image(systemName: symbol(e.kind)).font(.fixed(17, .bold)).foregroundStyle(e.tone)
-                    .frame(width: 48, height: 48).background(e.tone.opacity(0.14), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+                    .frame(width: 48, height: 48).background(e.tone.opacity(0.14), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
             VStack(alignment: .leading, spacing: 1) {
                 Text(e.title).font(Typo.strong).foregroundStyle(Palette.ink)
@@ -300,7 +300,7 @@ struct DayWagesCard: View {
                                 Text(d.formatted(.dateTime.day())).font(Typo.section)
                             }
                             .foregroundStyle(on ? Palette.startGlyph : Palette.ink).frame(width: 52, height: 64)
-                            .background(on ? Palette.ink : Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                            .background(on ? Palette.action : Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                         }
                         .buttonStyle(PressStyle()).id(d).accessibilityLabel(Fmt.dayLong(d)).accessibilityAddTraits(on ? .isSelected : [])
                     }

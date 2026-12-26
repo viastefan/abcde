@@ -24,7 +24,7 @@ struct AvenConsentCard: View {
                     Group {
                         if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(T("Erlauben")).font(Typo.strong).foregroundStyle(Palette.keyGlyph) }
                     }
-                    .frame(maxWidth: .infinity, minHeight: 52).background(Palette.key, in: Capsule())
+                    .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
                 }
                 Button { Haptics.tap(); done(false) } label: {
                     Text(T("Nicht jetzt")).font(Typo.strong).foregroundStyle(Palette.soft).padding(.horizontal, 16).frame(minHeight: 52)
@@ -33,7 +33,7 @@ struct AvenConsentCard: View {
             .buttonStyle(PressStyle()).disabled(busy)
         }
         .padding(22).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
     private func allow() {
@@ -97,6 +97,6 @@ struct NelloModelPage: View {
         }
         .pageBackground()
         .navigationTitle(T("Nello und Sprachmodell"))
-        .navigationBarTitleDisplayMode(.inline)
+        .headBack()
     }
 }

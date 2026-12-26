@@ -44,7 +44,7 @@ struct TimesheetView: View {
                                 let on = Calendar.current.isDate(m, equalTo: month, toGranularity: .month)
                                 Button { Haptics.select(); withAnimation(.schifta) { month = m } } label: {
                                     Text(Fmt.month(m)).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
-                                        .padding(.horizontal, 18).frame(height: 46).background(on ? Palette.ink : Palette.surface, in: Capsule())
+                                        .padding(.horizontal, 18).frame(height: 46).background(on ? Palette.action : Palette.surface, in: Capsule())
                                 }
                                 .buttonStyle(PressStyle()).id(m).accessibilityAddTraits(on ? .isSelected : [])
                             }

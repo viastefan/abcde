@@ -211,7 +211,7 @@ struct AvenTalkBox<Lead: View>: View {
                 Button { withAnimation(.schifta) { talk.stop() }; go() } label: {
                     Group { if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(button).lineLimit(1).minimumScaleFactor(0.92) } }
                         .font(Typo.strong).foregroundStyle(empty && !busy ? Palette.soft : Palette.keyGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 50).background(empty && !busy ? AnyShapeStyle(Palette.fill) : Palette.key, in: Capsule())
+                        .frame(maxWidth: .infinity, minHeight: 48).background(empty && !busy ? AnyShapeStyle(Palette.fill) : Palette.key, in: Capsule())
                 }
                 .buttonStyle(PressStyle()).disabled(busy || empty)
             }

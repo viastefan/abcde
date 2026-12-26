@@ -138,7 +138,7 @@ struct WalkNativeView: View {
             }
         }
         .padding(22)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 38, style: .continuous)).environment(\.onCard, true)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous)).environment(\.onCard, true)
     }
 
     private func side(_ title: String, danger: Bool, go: @escaping () -> Void) -> some View {
@@ -323,11 +323,11 @@ struct WalkLiveView: View {
                     Group {
                         if let shot { Image(uiImage: shot).resizable().scaledToFill() } else { Image(systemName: "camera.fill").font(.mark(22, .bold)).foregroundStyle(Palette.ink) }
                     }
-                    .frame(width: 58, height: 58).background(Palette.fill).clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .frame(width: 58, height: 58).background(Palette.fill).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }
                 .buttonStyle(PressStyle()).accessibilityLabel(shot == nil ? T("Foto aufnehmen") : T("Foto ersetzen"))
                 TextField(T("Was siehst du?"), text: $note, axis: .vertical).lineLimit(1...4).focused($typing).font(Typo.body).foregroundStyle(Palette.ink)
-                    .padding(.horizontal, 18).padding(.vertical, 17).background(Palette.fill, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                    .padding(.horizontal, 18).padding(.vertical, 17).background(Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                 if canAdd {
                     Button { add() } label: {
                         Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "arrow.up").font(.mark(20, .heavy)).foregroundStyle(Palette.startGlyph) } }
@@ -339,7 +339,7 @@ struct WalkLiveView: View {
         }
         .animation(.snappy(duration: 0.3), value: canAdd)
         .padding(16)
-        .background { RoundedRectangle(cornerRadius: 36, style: .continuous).fill(.regularMaterial).overlay(RoundedRectangle(cornerRadius: 36, style: .continuous).fill(Palette.surface.opacity(0.75))).shadow(color: .black.opacity(0.06), radius: 5, y: 2) }
+        .background { RoundedRectangle(cornerRadius: 26, style: .continuous).fill(.regularMaterial).overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).fill(Palette.surface.opacity(0.75))).shadow(color: .black.opacity(0.06), radius: 5, y: 2) }
         .padding(.horizontal, 10).padding(.bottom, 6)
     }
 
@@ -495,6 +495,7 @@ struct HouseScene: UIViewRepresentable {
     let name: String
     let color: UIColor
     let grades: [WalkGrade]
+    @Environment(\.colorScheme) private var scheme
 
     func makeCoordinator() -> RoomsScene.Coordinator { RoomsScene.Coordinator { _ in } }
 
@@ -507,12 +508,19 @@ struct HouseScene: UIViewRepresentable {
         cam.camera = SCNCamera()
         cam.camera?.fieldOfView = 32
         cam.position = SCNVector3(x: 0, y: 3.6, z: 8.6)
-        cam.look(at: SCNVector3(x: 0, y: 0.95, z: 0))
+        cam.look(at: SCNVector3(x: 0, y: 0.82, z: 0))
         v.scene?.rootNode.addChildNode(cam)
         let sun = SCNNode()
         sun.light = SCNLight()
         sun.light?.type = .directional
         sun.light?.intensity = 900
+        // Das Haus wirft einen weichen Schatten auf das Podest, dadurch steht es sichtbar darauf.
+        sun.light?.castsShadow = true
+        sun.light?.shadowColor = UIColor.black.withAlphaComponent(0.26)
+        sun.light?.shadowRadius = 6
+        sun.light?.shadowSampleCount = 16
+        sun.light?.shadowMapSize = CGSize(width: 1024, height: 1024)
+        sun.light?.orthographicScale = 4
         sun.eulerAngles = SCNVector3(x: -0.8, y: 0.8, z: 0)
         v.scene?.rootNode.addChildNode(sun)
         let sky = SCNNode()
@@ -527,7 +535,7 @@ struct HouseScene: UIViewRepresentable {
     }
 
     func updateUIView(_ v: SCNView, context: Context) {
-        let house = "h" + name + "|"
+        let house = "h" + name + (scheme == .dark ? "d" : "l") + "|"
         let key = house + grades.map(\.rawValue).joined(separator: ",")
         let c = context.coordinator
         guard c.key != key, let root = v.scene?.rootNode else { return }
@@ -580,11 +588,10 @@ struct HouseScene: UIViewRepresentable {
         let r = SCNNode(geometry: roof)
         r.position = SCNVector3(x: 0, y: Self.H + 0.05, z: 0)
         node.addChildNode(r)
-        let ground = SCNCylinder(radius: 2.5, height: 0.05)
-        ground.materials = [material(UIColor.label.withAlphaComponent(0.07))]
-        let g = SCNNode(geometry: ground)
-        g.position = SCNVector3(x: 0, y: -0.03, z: 0)
-        node.addChildNode(g)
+        // Podest (Stefan, 26.12.2026, 08:44: „sichtbarer, 3D"): zwei runde Stufen mit weicher Kante, die untere kräftiger.
+        let night = scheme == .dark
+        node.addChildNode(step(radius: 2.12, height: 0.16, top: 0, tone: color.mixed(with: night ? .black : .white, night ? 0.42 : 0.72)))
+        node.addChildNode(step(radius: 2.45, height: 0.24, top: -0.16, tone: color.mixed(with: night ? .black : .white, night ? 0.58 : 0.46)))
         // Fenster rundum, ein paar leuchten.
         let dark = material(UIColor(hex: 0xEEF2F6)), lit = material(UIColor(hex: 0x738EA9))
         lit.emission.contents = UIColor(hex: 0x4B627A)
@@ -605,6 +612,20 @@ struct HouseScene: UIViewRepresentable {
             node.addChildNode(wall)
         }
         return node
+    }
+
+    /// Eine runde Stufe mit abgerundeter Kante; `top` ist die Höhe ihrer Oberseite.
+    private func step(radius: CGFloat, height: CGFloat, top: Float, tone: UIColor) -> SCNNode {
+        let path = UIBezierPath(ovalIn: CGRect(x: -radius, y: -radius, width: radius * 2, height: radius * 2))
+        path.flatness = 0.004
+        let disc = SCNShape(path: path, extrusionDepth: height)
+        disc.chamferRadius = 0.05
+        let side = material(tone.mixed(with: .black, 0.1))
+        disc.materials = [material(tone), side, side, material(tone.mixed(with: .white, 0.25)), side]
+        let n = SCNNode(geometry: disc)
+        n.eulerAngles.x = -Float.pi / 2
+        n.position = SCNVector3(x: 0, y: top - Float(height) / 2, z: 0)
+        return n
     }
 
     private func pin(_ i: Int, _ g: WalkGrade) -> SCNNode {

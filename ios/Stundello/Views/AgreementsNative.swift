@@ -158,7 +158,7 @@ struct AgreementSheet: View {
 
     private func hint(_ t: String, tint: Color = Palette.surface) -> some View {
         Text(t).font(Typo.body).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, alignment: .leading)
-            .padding(18).background(tint, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .padding(18).background(tint, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     private func what(_ s: AgreementItem.Step) -> String {
@@ -191,7 +191,7 @@ struct AgreementSheet: View {
             VStack(spacing: 20) { field(a, "company"); field(a, "person") }.padding(.top, 34)
         }
         .padding(.horizontal, 22).padding(.vertical, 28)
-        .background(Color(hex: 0xF7F9FD), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .background(Color(hex: 0xF7F9FD), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
     @ViewBuilder private func field(_ a: AgreementItem, _ side: String) -> some View {
@@ -206,7 +206,7 @@ struct AgreementSheet: View {
             } else if mine {
                 Button { begin() } label: {
                     Text(T("Hier unterschreiben")).font(Typo.strong).foregroundStyle(Color(hex: 0x44596F)).frame(maxWidth: .infinity, minHeight: 92)
-                        .background(Color(hex: 0x38495B).opacity(0.12), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                        .background(Color(hex: 0x38495B).opacity(0.12), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }
                 .buttonStyle(PressStyle())
             } else {
@@ -230,7 +230,7 @@ struct AgreementSheet: View {
         Text(T("Was soll anders sein?")).font(Typo.largeTitle).tracking(-0.7).foregroundStyle(Palette.ink)
         AgreementAI(text: $draft, templateId: a.templateId)
         TextField(T("Text des Vertrags"), text: $draft, axis: .vertical).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(10...400)
-            .padding(20).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .padding(20).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         TextField(T("Warum? Ein kurzer Satz dazu"), text: $why, axis: .vertical).fieldStyle()
     }
 
@@ -277,7 +277,7 @@ struct AgreementSheet: View {
     private func quiet(_ t: String, red: Bool = false, _ go: @escaping () -> Void) -> some View {
         Button { Haptics.tap(); go() } label: {
             Text(t).font(Typo.strong).foregroundStyle(red ? Palette.danger : Palette.ink).lineLimit(1).minimumScaleFactor(0.92)
-                .padding(.horizontal, 10).frame(maxWidth: .infinity, minHeight: 52).background(Palette.fill, in: Capsule())
+                .padding(.horizontal, 10).frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle())
     }
@@ -342,7 +342,7 @@ struct AgreementAI: View {
                 .buttonStyle(PressStyle()).disabled(busy || ask.trimmingCharacters(in: .whitespaces).isEmpty).opacity(ask.isEmpty ? 0.45 : 1)
             }
         }
-        .padding(18).background(Color(hex: 0x38495B).opacity(0.12), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .padding(18).background(Color(hex: 0x38495B).opacity(0.12), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
     private func go() {
@@ -392,7 +392,7 @@ struct AgreementNewSheet: View {
             TextField(T("Name des Vertrags"), text: $title).fieldStyle()
             AgreementAI(text: $text, templateId: templateId)
             TextField(T("Text des Vertrags"), text: $text, axis: .vertical).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(8...400)
-                .padding(20).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                .padding(20).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             if text.contains("____") { Text(T("Im Text sind noch Lücken. Füll sie aus, bevor du schickst.")).font(Typo.small).foregroundStyle(Palette.soft) }
         }
     }
@@ -431,7 +431,7 @@ struct SignaturePadView: View {
         Canvas { g, _ in
             for s in strokes { g.stroke(Path(Self.line(s)), with: .color(Color(hex: 0x0B1A45)), style: StrokeStyle(lineWidth: 2.8, lineCap: .round, lineJoin: .round)) }
         }
-        .background(Color(hex: 0x38495B).opacity(0.08), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Color(hex: 0x38495B).opacity(0.08), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .contentShape(Rectangle())
         .highPriorityGesture(
             DragGesture(minimumDistance: 0, coordinateSpace: .local)

@@ -752,7 +752,7 @@ struct DayDoneSheet: View {
             Spacer(minLength: 0)
             Button { dismiss() } label: {
                 Text(T("Feierabend")).font(.pt(19, .heavy)).foregroundStyle(Palette.keyGlyph)
-                    .frame(maxWidth: .infinity, minHeight: 58).background(Palette.key, in: Capsule())
+                    .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
             }.buttonStyle(PressStyle())
         }
         .padding(.horizontal, Metrics.pagePadding).padding(.bottom, 20)

@@ -31,7 +31,7 @@ let kartenSkript: Promise<void> | null = null;
 const ladeKarte = () => (kartenSkript ??= new Promise((ok) => {
   if ((window as unknown as KartenWin).SchiftaMap) return ok();
   const sk = document.createElement("script");
-  sk.src = "/market-map.js?v=2"; sk.onload = () => ok(); sk.onerror = () => { kartenSkript = null; };
+  sk.src = "/market-map.js?v=3"; sk.onload = () => ok(); sk.onerror = () => { kartenSkript = null; };
   document.head.appendChild(sk);
 }));
 

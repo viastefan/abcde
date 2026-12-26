@@ -32,8 +32,8 @@ struct RegionPage: View {
                                 Text(c.name).font(.pt(15, .bold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.92)
                             }
                             .frame(maxWidth: .infinity).padding(.vertical, 18).padding(.horizontal, 4)
-                            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-                            .overlay { if on { RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(Palette.ink, lineWidth: 2.5) } }
+                            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                            .overlay { if on { RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(Palette.ink, lineWidth: 2.5) } }
                         }
                         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                     }
@@ -47,7 +47,7 @@ struct RegionPage: View {
                                 Text(s.name).font(.pt(16, .semibold)).lineLimit(1).minimumScaleFactor(0.92)
                                     .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
                                     .frame(maxWidth: .infinity, minHeight: 46).padding(.horizontal, 10)
-                                    .background(on ? Palette.ink : Palette.surface, in: Capsule())
+                                    .background(on ? Palette.action : Palette.surface, in: Capsule())
                             }
                             .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                         }

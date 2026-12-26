@@ -304,7 +304,7 @@ private struct ProfileContent: View {
                 Text(T("Die Karte oben ist die Vorschau: so sehen dich Team und Leitung, wenn sie auf dein Profil tippen.")).font(Typo.small).foregroundStyle(Palette.soft).padding(.top, 2)
             }
             .padding(18)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         }
         .padding(.bottom, 8)
     }

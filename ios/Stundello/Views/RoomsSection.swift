@@ -254,11 +254,11 @@ struct RoomsSection: View {
                 Text(T("Lange drücken und schieben ändert die Reihenfolge.")).font(Typo.small).foregroundStyle(Palette.soft).padding(.horizontal, 4)
                 HStack(spacing: 8) {
                     TextField(T("Raum hinzufügen"), text: $adding).font(Typo.body).foregroundStyle(Palette.ink).submitLabel(.done).onSubmit(add)
-                        .padding(.horizontal, 18).frame(height: 52).background(Palette.surface, in: Capsule())
+                        .padding(.horizontal, 18).frame(height: 48).background(Palette.surface, in: Capsule())
                     // Die Taste hieß bei leerem Feld „Abend-Rundgang" und startete ihn (Stefan, 25.12.2026: „warum steht da Abend-Rundgang").
                     // Jetzt fügt sie nur noch hinzu; der Rundgang hat darunter seine eigene Zeile.
                     Button { add() } label: {
-                        Text(T("Hinzufügen")).font(.pt(15, .bold)).foregroundStyle(Palette.keyGlyph).padding(.horizontal, 18).frame(height: 52).background(Palette.key, in: Capsule())
+                        Text(T("Hinzufügen")).font(.pt(15, .bold)).foregroundStyle(Palette.keyGlyph).padding(.horizontal, 18).frame(height: 48).background(Palette.key, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).disabled(model.busy || adding.trimmingCharacters(in: .whitespaces).isEmpty)
                     .opacity(adding.trimmingCharacters(in: .whitespaces).isEmpty ? 0.45 : 1)
@@ -306,8 +306,8 @@ struct RoomsSection: View {
                 if d != nil { Image(systemName: "checkmark.circle.fill").font(.mark(25, .bold)).foregroundStyle(Color(hex: 0x2F9A5C)).accessibilityLabel(T("Erledigt")) }
             }
             .padding(.horizontal, 14).padding(.vertical, 11).frame(minHeight: 64)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-            .contentShape(.dragPreview, RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .contentShape(.dragPreview, RoundedRectangle(cornerRadius: 26, style: .continuous))
         }
         .buttonStyle(PressStyle())
     }
@@ -541,7 +541,7 @@ private struct RoomPage: View {
                     }
                     if model.canEdit {
                         TextField(T("Worauf kommt es hier an?"), text: $focusText, axis: .vertical).lineLimit(1...4).font(Typo.body).foregroundStyle(Palette.ink)
-                            .padding(18).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                            .padding(18).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                     } else if let f = r.focus, !f.isEmpty {
                         Text(f).font(Typo.section).foregroundStyle(Palette.ink)
                     }
@@ -551,13 +551,13 @@ private struct RoomPage: View {
                             VStack(alignment: .leading, spacing: 12) {
                                 Label(T("Erledigt"), systemImage: "checkmark.circle.fill").font(Typo.section).foregroundStyle(Color(hex: 0x2F9A5C))
                                 Text([d.name, T("%@ Uhr", Fmt.time(iso: d.at))].compactMap { $0 }.joined(separator: ", ")).font(Typo.body).foregroundStyle(Palette.soft)
-                                if let u = absoluteURL(d.photo) { AsyncImage(url: u) { $0.image?.resizable().scaledToFit() }.clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous)) }
-                                Button { Task { await model.act("undone", id) } } label: { Text(T("Doch nicht fertig")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 50).background(Palette.fill, in: Capsule()) }.buttonStyle(PressStyle())
+                                if let u = absoluteURL(d.photo) { AsyncImage(url: u) { $0.image?.resizable().scaledToFit() }.clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous)) }
+                                Button { Task { await model.act("undone", id) } } label: { Text(T("Doch nicht fertig")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule()) }.buttonStyle(PressStyle())
                             }
                         }
                     } else {
                         PrimaryButton(title: T("Erledigt mit Foto"), isLoading: model.busy) { camera = .done }
-                        Button { Task { if await model.act("done", id) { dismiss() } } } label: { Text(T("Erledigt")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 54).background(Palette.surface, in: Capsule()) }
+                        Button { Task { if await model.act("done", id) { dismiss() } } } label: { Text(T("Erledigt")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.surface, in: Capsule()) }
                             .buttonStyle(PressStyle()).disabled(model.busy)
                     }
                     if let e = model.error { Text(e).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
@@ -698,7 +698,7 @@ struct EveningWalk: View {
                     Text(sub).font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.leading)
                 }
             }
-            .padding(18).frame(maxWidth: .infinity, alignment: .leading).background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+            .padding(18).frame(maxWidth: .infinity, alignment: .leading).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         }
         .buttonStyle(PressStyle())
     }
@@ -715,7 +715,7 @@ struct EveningWalk: View {
                     Spacer(minLength: 0)
                     if let p = x.photo, shots.indices.contains(p) { Image(uiImage: shots[p]).resizable().scaledToFill().frame(width: 50, height: 50).clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous)) }
                 }
-                .padding(14).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                .padding(14).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             }
             PrimaryButton(title: T("Für morgen übernehmen"), isLoading: model.busy) {
                 Task {
@@ -818,7 +818,7 @@ struct RoomsTodayStrip: View {
                                         Text(p.site).font(Typo.small).foregroundStyle(Palette.soft)
                                     }
                                 }
-                                .padding(.leading, 9).padding(.trailing, 18).padding(.vertical, 8).background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                                .padding(.leading, 9).padding(.trailing, 18).padding(.vertical, 8).background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                             }
                             .buttonStyle(PressStyle())
                         }

@@ -81,7 +81,7 @@ struct ChatRulesCard: View {
             }
         }
         .padding(20)
-        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 }
 
@@ -98,7 +98,7 @@ struct ChatBlockedBar: View {
             }.buttonStyle(PressStyle())
         }
         .padding(.leading, 20).padding(8)
-        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 }
 

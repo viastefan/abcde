@@ -426,7 +426,7 @@ struct InviteSheet: View {
         Button(action: go) {
             Group { if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(t) } }
                 .font(.pt(18, .heavy)).foregroundStyle(Palette.keyGlyph)
-                .frame(maxWidth: .infinity, minHeight: 58).background(Palette.key, in: Capsule())
+                .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
         }.buttonStyle(PressStyle())
     }
     private func quiet(_ t: String, _ go: @escaping () -> Void) -> some View {
@@ -562,7 +562,7 @@ struct FloatingFaces: View {
 
     private func newcomer(_ core: CGFloat) -> some View {
         ZStack {
-            Circle().fill(Palette.ink)
+            Circle().fill(Palette.action)
             if done { Image(systemName: "checkmark").font(.mark(34, .heavy)).foregroundStyle(Palette.startGlyph).transition(.scale.combined(with: .opacity)) }
             else { Text(initials).font(.pt(32, .heavy)).foregroundStyle(Palette.startGlyph).contentTransition(.numericText()) }
         }
@@ -660,7 +660,7 @@ struct PayrollAdminView: View {
                         Button { month = m; Task { await load() } } label: {
                             Text(label(m)).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
                                 .padding(.horizontal, 16).padding(.vertical, 10)
-                                .background(on ? Palette.ink : Palette.surface, in: Capsule())
+                                .background(on ? Palette.action : Palette.surface, in: Capsule())
                         }.buttonStyle(PressStyle())
                     }
                 }
@@ -779,7 +779,7 @@ struct SiteBadgePreview: View {
     var body: some View {
         Image(systemName: kind.symbol).font(.mark(22, .bold)).foregroundStyle(.white)
             .frame(width: 54, height: 54)
-            .background(Color(hex: color == 0 ? kind.color : color), in: RoundedRectangle(cornerRadius: 17, style: .continuous))
+            .background(Color(hex: color == 0 ? kind.color : color), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .animation(.schifta, value: kind.id)
     }
 }

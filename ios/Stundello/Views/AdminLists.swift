@@ -225,7 +225,7 @@ struct InvoicesNativeView: View {
             Text(v).font(.pt(20, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
             Text(l).font(.pt(14, .bold)).foregroundStyle(c)
         }
-        .padding(16).frame(maxWidth: .infinity, alignment: .leading).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .padding(16).frame(maxWidth: .infinity, alignment: .leading).background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
     private func load() async {
@@ -284,7 +284,7 @@ struct MaterialNativeView: View {
             }
             Button { Haptics.tap(); start = Start(label: nil) } label: {
                 Text(T("Etwas anderes")).font(Typo.strong).foregroundStyle(Palette.keyGlyph)
-                    .padding(.horizontal, 30).frame(minHeight: 54).background(Palette.key, in: Capsule())
+                    .padding(.horizontal, 30).frame(minHeight: 48).background(Palette.key, in: Capsule())
             }
             .buttonStyle(PressStyle())
         }
@@ -330,13 +330,13 @@ struct MaterialNativeView: View {
                 let next = o.status == "bestellt" ? "erledigt" : "bestellt"
                 Button { Haptics.tap(); setStatus(o, next) } label: {
                     Text(next == "erledigt" ? T("Ist da") : T("Als bestellt markieren")).font(Typo.strong).foregroundStyle(Palette.keyGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 54).background(Palette.key, in: Capsule())
+                        .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
             }
         }
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         .opacity(done ? 0.7 : 1)
         .contextMenu {
             if state.lens == .admin {
@@ -620,7 +620,7 @@ struct DocumentsNativeView: View {
                     Card(padding: 16) {
                         HStack(spacing: 14) {
                             Image(systemName: SiteFiles.symbol(d.fileName ?? "")).font(.mark(20, .bold)).foregroundStyle(.white).frame(width: 46, height: 46)
-                                .background(Palette.hero, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                                .background(Palette.hero, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(d.title ?? d.fileName ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
                                 Text([d.siteName, d.sizeBytes.map { ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file) }, dateText(d.createdAt)].compactMap { $0 }.joined(separator: " · ")).font(Typo.small).foregroundStyle(Palette.soft)

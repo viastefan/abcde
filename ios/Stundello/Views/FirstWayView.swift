@@ -68,7 +68,7 @@ struct FirstWayView: View {
             if way == w { form(w) }
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
     private func form(_ w: Way) -> some View {

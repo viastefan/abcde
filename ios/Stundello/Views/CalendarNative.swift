@@ -369,7 +369,7 @@ struct CalendarNativeView: View {
                         Text(n > 0 ? "\(n)" : "·").font(.pt(14, .bold)).foregroundStyle(isSel ? Palette.startGlyph.opacity(0.9) : Palette.live)
                     }
                     .frame(maxWidth: .infinity).padding(.vertical, 10)
-                    .background(isSel ? Palette.ink : Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .background(isSel ? Palette.action : Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }
                 .buttonStyle(PressStyle())
             }
@@ -575,7 +575,7 @@ struct CalendarNewEntrySheet: View {
                 Text("\(Calendar.current.component(.day, from: d))").font(.pt(21, .heavy)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
             }
             .frame(width: 58, height: 74)
-            .background(on ? Palette.ink : Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .background(on ? Palette.action : Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }

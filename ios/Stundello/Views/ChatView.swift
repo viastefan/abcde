@@ -230,7 +230,7 @@ struct ChatThreadView: View {
         .pageBackground()
         .safeAreaInset(edge: .bottom) { foot }
         .navigationTitle(person.displayName)
-        .navigationBarTitleDisplayMode(.inline)
+        .headBack()
         .onAppear { state.hideSearch = true }
         .onDisappear {
             state.hideSearch = false
