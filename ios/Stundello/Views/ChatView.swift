@@ -448,7 +448,14 @@ struct ChatThreadView: View {
         }
         .padding(.horizontal, Metrics.pagePadding)
         .padding(.vertical, 10)
-        .background(Palette.paper)
+        // Keine volle Fläche hinter angehängten Dateien (Stefan, 26.12.2026, 06:40): der Grund verblasst nach oben,
+        // die Vorschau liegt frei über dem Chat.
+        .background {
+            LinearGradient(stops: [.init(color: Palette.paper.opacity(0), location: 0), .init(color: Palette.paper, location: 1)],
+                           startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.9))
+                .frame(height: 96).frame(maxHeight: .infinity, alignment: .bottom)
+                .ignoresSafeArea(edges: .bottom).allowsHitTesting(false)
+        }
         .animation(.schifta, value: canSend)
         .animation(.schifta, value: voice.on)
         .animation(.schifta, value: sending)

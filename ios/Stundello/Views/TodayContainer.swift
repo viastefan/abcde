@@ -525,7 +525,7 @@ struct TodayContainer: View {
                 Button { Haptics.tap(); onPlace() } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "mappin.and.ellipse").font(.mark(15, .bold))
-                        Text(state.activeShift == nil ? T("Woanders starten") : T("Objekt ändern")).font(Typo.small.weight(.bold))
+                        Text(state.activeShift == nil ? T("Ort ändern") : T("Objekt ändern")).font(Typo.small.weight(.bold))
                     }
                     .foregroundStyle(allDone ? Palette.link : Palette.ink).padding(.horizontal, allDone ? 12 : 18).frame(height: 44)
                     .background(allDone ? Color.clear : Palette.fill, in: Capsule())

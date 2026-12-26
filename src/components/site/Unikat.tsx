@@ -10,12 +10,12 @@ const FARBE: Record<UnikatName, [string, string, string]> = {
   scheiben: ["#b7b4a7", "#587390", "#c9a7dc"],
   ringe: ["#e8b58a", "#7f8fe0", "#3d56c4"],
   bogen: ["#b9c79a", "#aaa798", "#4c637c"],
-  kristall: ["#5d7a98", "#5560c8", "#607d9c"],
+  kristall: ["#5d7a98", "#5560c8", "#5e7b99"],
   kugel: ["#f1c3a0", "#5e7a99", "#2f49b8"],
-  sonne: ["#607e9d", "#e8a58e", "#7f8fe0"],
+  sonne: ["#5e7b99", "#e8a58e", "#7f8fe0"],
   stufen: ["#c7a0d8", "#6f86e6", "#2a3a8f"],
-  tropfen: ["#bebbb0", "#57718e", "#3d56c4"],
-  fenster: ["#617e9e", "#617e9e", "#5b6fd6"],
+  tropfen: ["#bebbb0", "#5c7997", "#3d56c4"],
+  fenster: ["#5e7b99", "#617e9e", "#5b6fd6"],
 };
 
 function Form({ n, f }: { n: UnikatName; f: string }) {

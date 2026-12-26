@@ -7,8 +7,8 @@
       und die Woche zeigt alle sieben Tage untereinander.
    3. Das Eingabefeld sitzt fest am unteren Bildrand, so breit wie die
       Inhalts-Spalte. */
-.cal3-ring { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.7px #56627b; flex: none; display: inline-block; }
-.dark .cal3-ring { box-shadow: inset 0 0 0 1.7px #5f7c9b; }
+.cal3-ring { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.7px #615f56; flex: none; display: inline-block; }
+.dark .cal3-ring { box-shadow: inset 0 0 0 1.7px #5d7a98; }
 .cal3-diamond { width: 6px; height: 6px; transform: rotate(45deg); border-radius: 1.5px; background: var(--color-ink); flex: none; display: inline-block; }
 .cal3-chips { display: none; }
 .cal2-cap.cal3-cap-abs,
@@ -23,7 +23,7 @@
 }
 .cal3-legend span { display: inline-flex; align-items: center; gap: 7px; }
 .cal3-lg-bar { width: 13px; height: 5px; border-radius: 99px; background: #0a132a; display: inline-block; }
-.dark .cal3-lg-bar { background: #f8f3eb; }
+.dark .cal3-lg-bar { background: #fbf8f4; }
 .cal3-lg-bar.is-team { opacity: .4; }
 .cal3-dayhead { padding-inline: 6px; font-size: 15px; font-weight: var(--w-700); color: var(--color-soft); }
 .cal3-dayhead.is-today { color: var(--color-ink); }
@@ -69,7 +69,7 @@
     --c: #636876; color: #686d7b;
     background: repeating-linear-gradient(135deg, rgba(99, 104, 118, .17) 0 6px, rgba(99, 104, 118, .08) 6px 12px);
   }
-  .dark .cal3-chip.is-abs { color: #f8f3eb; background: repeating-linear-gradient(135deg, rgba(192, 189, 178, .3) 0 6px, rgba(192, 189, 178, .16) 6px 12px); }
+  .dark .cal3-chip.is-abs { color: #fbf8f4; background: repeating-linear-gradient(135deg, rgba(192, 189, 178, .3) 0 6px, rgba(192, 189, 178, .16) 6px 12px); }
   .cal3-chip.is-insp, .dark .cal3-chip.is-insp { background: var(--color-ink); color: var(--color-paper); padding-left: 7px; }
   .cal3-chip.is-insp::before { display: none; }
   .cal3-more { display: block; height: 20px; padding-left: 10px; font-size: 14px; font-weight: var(--w-700); line-height: 20px; color: var(--color-soft); border-radius: 8px; }
@@ -113,7 +113,7 @@
   display: inline-flex; align-items: center; gap: 7px; height: 48px; padding: 0 18px 0 15px; font-size: 15px;
   background: rgba(10, 19, 41, .1); color: #0a132a;
 }
-.dark .cai-auto.cai-auto { background: rgba(248, 243, 235, .16); color: #f8f3eb; }
+.dark .cai-auto.cai-auto { background: rgba(248, 243, 235, .16); color: #fbf8f4; }
 .cai-send.cai-send { width: 48px; height: 48px; }
 .cai-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .cai-chip2 {
@@ -261,14 +261,14 @@
 .fs-m-input b { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; color: var(--color-paper); background: var(--color-primary); }
 .fs-pic-t { display: block; padding: 18px 22px 0; font-size: 18px; font-weight: var(--w-800); letter-spacing: -.01em; transition: color .2s; }
 .fs-pic-d { display: block; padding: 4px 22px 20px; font-size: 15.5px; font-weight: var(--w-560); line-height: 1.45; color: var(--color-soft); }
-.fs-prompt { position: relative; margin-top: 26px; border-radius: 20px; background: #080f21; color: #f5ede0; overflow: hidden; }
+.fs-prompt { position: relative; margin-top: 26px; border-radius: 20px; background: #080f21; color: #faf5ee; overflow: hidden; }
 .fs-prompt pre {
   max-height: 46vh; overflow: auto; padding: 20px 20px 72px; white-space: pre-wrap; word-break: break-word;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; line-height: 1.6;
 }
 .fs-copy {
   position: absolute; right: 12px; bottom: 12px; height: 42px; padding: 0 18px; border-radius: 12px;
-  font-size: 15px; font-weight: var(--w-750); color: #080f21; background: #f8f2e8; transition: transform .2s;
+  font-size: 15px; font-weight: var(--w-750); color: #080f21; background: #fbf8f2; transition: transform .2s;
 }
 .fs-copy:active { transform: scale(.96); }
 
@@ -379,12 +379,12 @@
 }
 .dark .ophoto-input { background: #070d1d; }
 .ophoto-input:focus { border-color: #0a132a; }
-.dark .ophoto-input:focus { border-color: #f8f3eb; }
+.dark .ophoto-input:focus { border-color: #fbf8f4; }
 .ophoto-go {
   height: 46px; padding: 0 16px; border-radius: 14px; font-size: 15px; font-weight: var(--w-700);
   background: #0a132a; color: #fafafa; display: grid; place-items: center; min-width: 112px;
 }
-.dark .ophoto-go { background: #f8f3eb; color: #070d1d; }
+.dark .ophoto-go { background: #fbf8f4; color: #070d1d; }
 .ophoto-go:disabled { opacity: .35; }
 .ophoto-spin {
   width: 18px; height: 18px; border-radius: 999px; border: 2.4px solid currentColor; border-right-color: transparent;
@@ -448,7 +448,7 @@
 .shift-glass.shift-glass.is-idle.is-idle {
   color: #fff;
   background:
-    radial-gradient(120% 90% at 0% 0%, rgba(91, 119, 149, .55) 0%, rgba(91, 119, 149, 0) 55%),
+    radial-gradient(120% 90% at 0% 0%, rgba(93, 122, 152, .55) 0%, rgba(93, 122, 152, 0) 55%),
     radial-gradient(90% 80% at 100% 100%, rgba(13, 26, 57, .45) 0%, rgba(13, 26, 57, 0) 60%),
     linear-gradient(155deg, #4d4b43 0%, var(--color-live) 48%, #172d61 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 0 0 .5px rgba(255, 255, 255, .18), 0 26px 50px -26px rgba(20, 39, 84, .75);
@@ -456,7 +456,7 @@
 }
 .dark .shift-glass.shift-glass.is-idle.is-idle {
   background:
-    radial-gradient(120% 90% at 0% 0%, rgba(61, 91, 127, .38) 0%, rgba(61, 91, 127, 0) 55%),
+    radial-gradient(120% 90% at 0% 0%, rgba(61, 80, 99, .38) 0%, rgba(61, 80, 99, 0) 55%),
     linear-gradient(155deg, #2d425c 0%, #152959 55%, #0f1d3e 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 26px 50px -26px rgba(0, 0, 0, .8);
 }
@@ -469,7 +469,7 @@
 .shift-glass.is-idle .lp-input::placeholder { color: rgba(10, 19, 41, .5); }
 .shift-glass.is-idle .lp-pin { color: #172d61; }
 .shift-glass.is-idle .shift-start.shift-start {
-  color: var(--color-live); background: radial-gradient(circle at 35% 30%, #fff 0%, #fbf7f2 70%, #f5ede1 100%);
+  color: var(--color-live); background: radial-gradient(circle at 35% 30%, #fff 0%, #fdfbf8 70%, #faf5ee 100%);
   box-shadow: inset 0 -2px 6px rgba(23, 45, 97, .18), 0 18px 34px -14px rgba(90, 30, 6, .65);
 }
 .shift-glass.is-idle .shift-start::before { color: rgba(255, 255, 255, .55); }
@@ -930,7 +930,7 @@ html { background: var(--color-paper); }
 
 .cal2-clash { margin-top: 2px; font-size: 13.5px; font-weight: var(--w-700); color: #b4381c; display: block; line-height: 1.25; }
 .cal2-clash::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #d4482a; margin-right: 6px; vertical-align: 1px; }
-.dark .cal2-clash { color: #5b7694; }
+.dark .cal2-clash { color: #5d7a97; }
 /* Luftbild am Standort (PlaceCover) */
 .pc{position:absolute;inset:0;overflow:hidden;background:color-mix(in srgb,var(--color-ink) 8%,transparent)}.pc iframe{position:absolute;left:-60px;top:-70px;width:calc(100% + 120px);height:calc(100% + 140px);border:0;pointer-events:none}
 .pc-pin{position:absolute;left:50%;top:50%;translate:-50% -58%;filter:drop-shadow(0 8px 14px rgb(0 0 0/.45))}.pc-pin>*{box-shadow:0 0 0 3.5px #fff}.pc-pin::after{content:"";position:absolute;left:50%;bottom:-9px;width:13px;height:13px;translate:-50% 0;rotate:45deg;border-radius:2px;background:#fff;z-index:-1}

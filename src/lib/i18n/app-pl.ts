@@ -802,7 +802,7 @@ export const APP_PL: Dict = {
   "wsh.in_arbeit": "W toku",
   "wsh.live": "Gotowe",
   "wsh.abgelehnt": "Nieplanowane",
-  "wo.else": "Zacznij gdzie indziej",
+  "wo.else": "Zmień miejsce",
   "wo.more": "Zacznij kolejną zmianę",
   "fin.all": "Zakończ wszystko, otwarte: {n}",
   "fin.give": "Zakończ i przekaż",

@@ -60,13 +60,13 @@
 .uz-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, color-mix(in srgb, var(--color-live-hi) 0%, transparent) 0%, color-mix(in srgb, var(--color-live-hi) 42%, transparent) 92%, var(--color-live-hi) 97%, color-mix(in srgb, var(--color-live-hi) 0%, transparent) 100%); transform: translateY(-101%); }
 .uz-card.is-app { --at: rotate(-7deg); --d: 0ms; left: 13%; top: 64px; width: 176px; height: 296px; padding: 20px 16px; border-radius: 30px; }
 .uz-card.is-sheet { --at: rotate(5deg); --d: 180ms; right: 3%; top: 34px; width: 212px; padding: 8px; }
-.uz-card.is-note { --at: rotate(-4deg); --d: 360ms; right: 12%; top: 266px; width: 168px; height: 168px; padding: 22px; border-radius: 8px; background: #f5ede2; font-size: 25px; line-height: 1.24; }
+.uz-card.is-note { --at: rotate(-4deg); --d: 360ms; right: 12%; top: 266px; width: 168px; height: 168px; padding: 22px; border-radius: 8px; background: #faf5ef; font-size: 25px; line-height: 1.24; }
 .uz-card.is-chat { --at: rotate(3deg); --d: 540ms; left: 4%; bottom: 46px; width: 222px; padding: 15px 18px; border-radius: 24px 24px 24px 7px; font-size: 15.5px; font-weight: var(--w-600); line-height: 1.4; }
 .uz-card b { display: block; margin-bottom: 18px; font-size: 16px; font-weight: var(--w-800); letter-spacing: -.01em; }
 .uz-bar { display: flex; align-items: center; gap: 9px; height: 48px; }
 .uz-bar i { flex: none; width: 26px; height: 26px; border-radius: 99px; background: #e9e6e1; }
 .uz-bar em { height: 24px; border-radius: 9px; background: #dcd7cf; }
-.uz-bar:nth-of-type(2n) em { background: #5f7c9b; }
+.uz-bar:nth-of-type(2n) em { background: #5d7a98; }
 .uz-cell { display: flex; justify-content: space-between; padding: 9px 13px; border-radius: 9px; font-size: 14.5px; font-weight: var(--w-650); }
 .uz-cell:nth-child(odd) { background: #f2f1ef; }
 .uz-cell em { font-style: normal; }

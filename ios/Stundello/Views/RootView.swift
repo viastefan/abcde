@@ -83,21 +83,27 @@ struct GlowingMark: View {
         if calm {
             mark
         } else {
+            // Der Verlauf lebt im Zeichen (Stefan, 26.12.2026, 06:37: „Gradient darin", wie das Lade-Logo im Web):
+            // tiefes Blau, Markenblau und Sand wandern langsam durch das S. Das Zeichen selbst bleibt das blaue S.
             mark.overlay {
                 TimelineView(.animation) { tl in
-                    GeometryReader { g in
-                        let p = (tl.date.timeIntervalSinceReferenceDate / 1.7).truncatingRemainder(dividingBy: 1)
-                        let w = g.size.width, h = g.size.height
-                        LinearGradient(stops: [
-                            .init(color: .clear, location: 0),
-                            .init(color: Color(hex: 0xC3D1DF).opacity(0.5), location: 0.36),
-                            .init(color: Color(hex: dark ? 0xFFFFFF : 0xFBF8F3).opacity(0.92), location: 0.5),
-                            .init(color: Color(hex: 0xC3D1DF).opacity(0.5), location: 0.64),
-                            .init(color: .clear, location: 1),
-                        ], startPoint: .leading, endPoint: .trailing)
-                        .frame(width: w * 1.6, height: h * 1.9)
-                        .rotationEffect(.degrees(20))
-                        .position(x: w * (-0.7 + 2.4 * p), y: h / 2)
+                    Canvas { ctx, size in
+                        let t = tl.date.timeIntervalSinceReferenceDate
+                        let w = Double(size.width), h = Double(size.height)
+                        let blobs: [(UInt32, Double, Double, Double, Double, Double, Double)] = [
+                            (0x1252A5, dark ? 0.0 : 0.60, 0.30, 0.72, 0.62, 1.5, 0.0),
+                            (0x84C8FF, 0.85, 0.66, 0.30, 0.58, 1.9, 2.1),
+                            (dark ? 0xFFFFFF : 0xF7F0E6, 0.90, 0.50, 0.50, 0.40, 2.4, 4.0),
+                        ]
+                        for b in blobs {
+                            let cx: Double = w * (b.2 + 0.34 * sin(t * b.5 + b.6))
+                            let cy: Double = h * (b.3 + 0.30 * cos(t * b.5 * 0.8 + b.6))
+                            let c = CGPoint(x: cx, y: cy)
+                            let r: Double = max(w, h) * b.4
+                            let g = Gradient(stops: [.init(color: Color(hex: b.0).opacity(b.1), location: 0), .init(color: Color(hex: b.0).opacity(0), location: 1)])
+                            ctx.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)),
+                                     with: .radialGradient(g, center: c, startRadius: 0, endRadius: CGFloat(r)))
+                        }
                     }
                 }
                 .mask { mark }

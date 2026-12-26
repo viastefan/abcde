@@ -26,7 +26,7 @@ struct WelcomeView: View {
                         if stage > 0 {
                             // Das Glas-Zeichen aus dem Ladebild, mit dem Licht, das hindurchläuft (Stefan, 26.12.2026, 06:26).
                             GlowingMark(dark: scheme == .dark, calm: calm, height: mark)
-                                .shadow(color: Color(hex: 0x263A50).opacity(scheme == .dark ? 0 : 0.16), radius: 30, y: 20)
+                                .shadow(color: Color(hex: 0x0A3FB0).opacity(scheme == .dark ? 0 : 0.16), radius: 30, y: 20)
                                 .transition(.opacity.combined(with: .scale(scale: 0.94)))
                         }
                     }

@@ -90,7 +90,7 @@ ind = [s for s in ind if s not in btn]
 sel_bg += marks
 field = [s for s in field if s != ".agr-ask textarea"]
 
-# Flächen aus light.css umdrehen: dort ist der Grund weiß und die Karten sind getönt (#fbf8f3).
+# Flächen aus light.css umdrehen: dort ist der Grund weiß und die Karten sind getönt (#fdfbf8).
 # Hier ist der Grund hellgrau, die Karten sind weiß mit feiner Linie, Flächen in einer Karte hellgrau.
 surf = ""
 for pre, body, ctx in rules(open(ROOT + "/src/app/styles/light.css").read()):
@@ -99,11 +99,11 @@ for pre, body, ctx in rules(open(ROOT + "/src/app/styles/light.css").read()):
     sels = [PFX + s.strip()[len("html:not(.dark):root"):] for s in split(pre)]
     head = ",\n".join("  " + s for s in sels)
     if "--lift: #ffffff" in b and "> *" in pre:
-        surf += head + " { --color-fill: #f5efe5; --lift: #fbf8f3; --page-field: #fbf8f3; --area-surface: #fbf8f3; }\n"
-    elif "--lift: #fbf8f3" in b and "dialog" in pre:
-        surf += head + " { --color-fill: #f5efe5; --lift: #fbf8f3; --page-field: #fbf8f3; --area-surface: #fbf8f3; }\n"
-    elif b.startswith("background") and "#fbf8f3" in b:
-        if ".sheet-surface :is" in pre: surf += head + " { background-color: #fbf8f3 !important; }\n"
+        surf += head + " { --color-fill: #faf6f1; --lift: #fdfbf8; --page-field: #fdfbf8; --area-surface: #fdfbf8; }\n"
+    elif "--lift: #fdfbf8" in b and "dialog" in pre:
+        surf += head + " { --color-fill: #faf6f1; --lift: #fdfbf8; --page-field: #fdfbf8; --area-surface: #fdfbf8; }\n"
+    elif b.startswith("background") and "#fdfbf8" in b:
+        if ".sheet-surface :is" in pre: surf += head + " { background-color: #fdfbf8 !important; }\n"
         else: surf += head + " { background-color: #ffffff !important; box-shadow: 0 0 0 1px rgb(0 0 0 / .06) !important; }\n"
 
 def block(sels, body, pfx=None):
@@ -112,7 +112,7 @@ def block(sels, body, pfx=None):
 # Neues Markensystem der Website (Stefan, 26.12.2026): Haupttasten im hellen Blau mit weißer Schrift, auf jeder
 # Breite, hell wie dunkel. Gewähltes bleibt, wie die App es zeichnet (Marine mit heller Schrift, wie die Reiter der Website).
 ALL = "html:has(.sb-page):not(#d1):not(#d2)"
-B = "background: #7ac3ff !important; background-image: none !important; color: #fff !important; box-shadow: none !important;"
+B = "background: #5d7a98 !important; background-image: none !important; color: #fff !important; box-shadow: none !important;"
 F = "box-shadow: inset 0 0 0 1.5px #0a132a !important;"
 out = '''/* ERZEUGT von scripts/desk-hell.py, nicht von Hand ändern.
    Tasten der App im neuen Blau der Website (26.12.2026), auf jeder Breite. Darunter die helle Oberfläche am Rechner
@@ -126,20 +126,20 @@ out = '''/* ERZEUGT von scripts/desk-hell.py, nicht von Hand ändern.
 %(ALL)s .agr-ask button { %(B)s }
 @media (min-width: 1024px) {
   /* Flächen: weiße Karten auf hellem, sandigem Grund, feine Linie statt Schatten. */
-  %(P)s { --pg-card: #ffffff; --pg-shadow: 0 0 0 1px rgb(0 0 0 / .07); --color-fill: #f5efe5; --color-line: #efe7da; --color-divider: #f3ecdf;
-    --color-primary-faint: #ffffff; --color-primary-soft: #f5efe5; --color-secondary-soft: #f5efe5; --color-field: #f5efe5;
+  %(P)s { --pg-card: #ffffff; --pg-shadow: 0 0 0 1px rgb(0 0 0 / .07); --color-fill: #faf6f1; --color-line: #f6f2eb; --color-divider: #f8f5ed;
+    --color-primary-faint: #ffffff; --color-primary-soft: #faf6f1; --color-secondary-soft: #faf6f1; --color-field: #faf6f1;
     --lift: #ffffff; --page-card: #ffffff; --page-field: #ffffff; --area-surface: #ffffff; }
 %(surf)s
-  %(P)s body, %(P)s .sb-page { background: #fbf8f3 !important; }
+  %(P)s body, %(P)s .sb-page { background: #fdfbf8 !important; }
   /* Weniger Schatten: eine feine Linie statt weicher Wolken. */
   %(P)s .shadow-pop, %(P)s .shadow-sm, %(P)s .shadow-md, %(P)s .shadow-lg { box-shadow: 0 0 0 1px rgb(0 0 0 / .07) !important; }
   %(P)s .dc { box-shadow: 0 0 0 1px rgb(0 0 0 / .06); }
   /* Schichtkarte: ruhige Fläche ohne Verlauf; Schilder in Sand. */
-  %(P)s .dc-card { background-image: none !important; background-color: #fbf8f3 !important; }
-  %(P)s .dc-pill { background: #f4ece0 !important; color: #0a132a !important; }
+  %(P)s .dc-card { background-image: none !important; background-color: #fdfbf8 !important; }
+  %(P)s .dc-pill { background: #f9f5ee !important; color: #0a132a !important; }
   /* Vertrag schicken: Vorlagen und Nebentasten weiß mit Linie, der KI-Kasten ruhig. */
   %(P)s .agr-tpl button, %(P)s .agr-do button:not(.is-main):not(.is-red) { height: 40px; padding: 0 15px; font-size: 15px; font-weight: 500; background: #fff !important; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .13) !important; }
-  %(P)s .agr-ask { background: #fbf8f3 !important; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); }
+  %(P)s .agr-ask { background: #fdfbf8 !important; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); }
   /* Felder: weiß mit feiner Linie statt getönter Fläche, dunkler Rand beim Schreiben (nie blau). */
 %(field)s  %(P)s :is(input, textarea, select):is(.mat-row, [class*="bg-fill"]) {
     background: #fff !important; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .14) !important;

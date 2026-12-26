@@ -12,7 +12,7 @@ export function InstagramMark({ size = 20 }: { size?: number }) {
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
       <defs>
         <linearGradient id="ig-g" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0" stopColor="#5279a9" />
+          <stop offset="0" stopColor="#516a84" />
           <stop offset=".3" stopColor="#FF7A00" />
           <stop offset=".55" stopColor="#FF0069" />
           <stop offset=".78" stopColor="#D300C5" />

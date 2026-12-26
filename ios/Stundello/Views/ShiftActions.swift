@@ -158,15 +158,16 @@ struct ShiftActionsBlock: View {
                             HStack(spacing: 10) {
                                 // Löschen der selbst eingetragenen Schicht zeigt einen Papierkorb, nicht die Sanduhr der Absage.
                                 if a == .absage, info?.planned == false {
-                                    Image(systemName: "trash").font(.mark(22, .semibold)).foregroundStyle(Palette.danger).frame(width: 36, height: 36)
+                                    Image(systemName: "trash").font(.mark(19, .semibold)).foregroundStyle(Palette.danger).frame(width: 26, height: 26)
                                 } else {
-                                    Image(a.image).resizable().scaledToFit().frame(width: 36, height: 36)
+                                    Image(a.image).resizable().scaledToFit().frame(width: 26, height: 26)
                                 }
                                 Text(a.title(planned: info?.planned ?? true)).font(.pt(16, .bold)).tracking(-0.2).foregroundStyle(Palette.ink)
-                                    .lineLimit(2).minimumScaleFactor(0.85).multilineTextAlignment(.leading)
+                                    // Eine Zeile, alle vier Kacheln gleich (Stefan, 26.12.2026, 06:39): „Krank melden" brach um.
+                                    .lineLimit(1).minimumScaleFactor(0.8)
                                 Spacer(minLength: 0)
                             }
-                            .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 68)
+                            .padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: 56)
                             .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous)).environment(\.onCard, true)
                         }
                         .buttonStyle(PressStyle())

@@ -80,7 +80,7 @@
 .dark .opt-tile-frame { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.08); }
 .opt-tile:active .opt-tile-frame { transform: scale(.96); }
 .opt-tile-frame.is-on, .dark .opt-tile-frame.is-on { box-shadow: 0 0 0 2.5px #070d1d, 0 10px 24px -14px rgba(7, 13, 29, .45); }
-.dark .opt-tile-frame.is-on { box-shadow: 0 0 0 2.5px #f8f3eb; }
+.dark .opt-tile-frame.is-on { box-shadow: 0 0 0 2.5px #fbf8f4; }
 .opt-check { animation: opt-pop .32s cubic-bezier(.32,.72,0,1) both; }
 @keyframes opt-pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .opt-check { animation: none; } }
