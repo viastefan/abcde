@@ -136,6 +136,14 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   /* Der dritte Halt der Route passt nur neben das Handy, wenn der Kasten breit genug ist. */
   @media (max-width: 1400px) { & .site-scope main .bt-halt:last-child { display: none; } }
 
+  /* ══ Rand weißer Kästen: überall nur ein Hauch (Stefan, 26.12.2026, 22:33). Felder zum Ausfüllen behalten ihren Rand. ══ */
+  &:not(.dark):not(.company) .site-scope main :is(.abl-k, article, .bt-box, .bt-tarif, .bt-datei, .fq-item, .vg-tab, .vg-z, .welt-grid, .sbn-karte, .wx-card, .wx-step, .unx-box, .unx-schritt, .hxg, .kmh, .tb, .sdt-in, .sdt-li li, .av2-frage, .pk-r, .nz-bild li, .un-mensch, .gr-proof, .mb-buehne) { border-color: #f0f0f0 !important; }
+  &:not(.dark):not(.company) .site-scope main :is(.lv-card.li, .dach-cap, .un-fakten, .uz-in, .pk) { box-shadow: 0 0 0 1px #f0f0f0 !important; }
+  &:not(.dark):not(.company) .site-scope main :is(.szt-f input, .szt-f select, .nls .nl-zeile, .fq-ask) { box-shadow: inset 0 0 0 1px #e0e0e0 !important; }
+
+  /* Pfeilspitze mit Luft, App-Symbol in der Markenfarbe */
+  & .site-scope main .welt-link > span { margin-left: 3px; } & .site-scope main .welt-logo-schifta { border-radius: 22.5% !important; } & .site-scope main :is(.av2-ki-s, .hxg-mitte) { background-color: #3f6fae !important; border-color: #3f6fae !important; } & .site-scope main .vg-s { background: #3f6fae url(/brand/stundello-s-weiss.svg) center / 44% no-repeat !important; }
+
   /* ══ Dunkel ══ */
   &.dark .site-scope main .lv-start { background: #1b2d4a; } &.dark .site-scope main .lv-start .lv-kopf h2 { color: #fff !important; } &.dark .site-scope main .lv-start .lv-kopf p { color: rgb(255 255 255 / .74) !important; } &.dark .site-scope main .lv-start .lv-card { background: #121b2e !important; }
   &.dark .site-scope main .fk-hero { background: linear-gradient(180deg, #1a2c4a 0%, #0c1629 70%, transparent 100%); } &.dark .site-scope main .fk-hero h1 { color: #fff !important; } &.dark .site-scope main .fk-hero h1 > span:last-child { color: #91b4e4; }

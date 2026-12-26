@@ -5,8 +5,8 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   /* ── Farben ── */
   &:not(.dark):not(.company) .site-scope {
     --sx-ink: #141414 !important; --sx-mut: #5f5f5f !important; --sx-soft: #8a8a8a !important;
-    --sx-box: #ffffff !important; --sx-card: #ffffff !important; --sx-line: #e4e4e4 !important; --sx-innen: #f5f5f5;
-    --color-ink: #141414 !important; --color-soft: #5f5f5f !important; --color-faint: #8a8a8a !important; --color-line: #e4e4e4 !important;
+    --sx-box: #ffffff !important; --sx-card: #ffffff !important; --sx-line: #f0f0f0 !important; --sx-innen: #f5f5f5;
+    --color-ink: #141414 !important; --color-soft: #5f5f5f !important; --color-faint: #8a8a8a !important; --color-line: #f0f0f0 !important;
     --color-paper: #f7f7f7 !important; --color-fill: #ffffff !important; --site-gray: #6f6f6f !important;
     background: #f7f7f7 !important;
   }
@@ -18,7 +18,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
 
   /* ── Karten: weiß auf Hellgrau, ein feiner Rand, überall gleich ── */
   &:not(.dark) .site-scope main :is(.bt-box, .av2-gross, .av2-sp, .sdt-in, .vg-tab, .un-karte, .un-schritt, .unx-schritt, .unx-box, .un-person, .wx-card, .wx-step, .sbn-karte, .kr-box, .kt-k, .kq4-k, .hxg, .kmh, .dn-col, .bgk a, .bgl-erst, .bga-kasten, .bga-hinweis, .bga-los, .ps-karte, .ps-r3 article, .ps-garantie, .fq-item, .gp-karte, .gr-law li, .gr-proof, .un-band li, .tb, .skt-punkt, .rounded-card, .site-keep.rounded-card, details.rounded-card, .nls-drin li, .nls-ablauf li) {
-    background-color: #ffffff !important; background-image: none !important; border: 1px solid #e4e4e4 !important; box-shadow: 0 1px 2px rgb(20 20 20 / .03) !important;
+    background-color: #ffffff !important; background-image: none !important; border: 1px solid #f0f0f0 !important; box-shadow: 0 1px 2px rgb(20 20 20 / .03) !important;
   }
   /* Bildflächen in den Karten: ein Ton dunkler, ohne Blau und ohne Sand */
   &:not(.dark) .site-scope main :is(.bt-um .bt-vis, .bt-prot > .bt-vis, .bt-lohn > .bt-vis, .bt-preis > .bt-vis, .bt-app > .bt-vis, .ps-g, .unx-bild, .un-bild, .kq4-b, .bgb.is-app, .nz-bild) { background-color: #f3f3f3 !important; }
@@ -64,7 +64,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
 
   /* ── Nello-Bühne der Startseite ── */
   & .site-scope main .av2-fenster { gap: 0; }
-  & .site-scope main .av2-f { border-color: #e4e4e4 !important; }
+  & .site-scope main .av2-f { border-color: #f0f0f0 !important; }
   &.dark .site-scope main .av2-f { border-color: rgb(255 255 255 / .1) !important; }
   & .site-scope main .av2-b { overflow-wrap: normal !important; hyphens: none; }
 
@@ -72,7 +72,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   @media (max-width: 860px) { & .site-scope main .av2-kopf { margin-bottom: 24px !important; } & .site-scope main .av2-kopf .ah { position: relative !important; bottom: 0 !important; right: 0 !important; left: -12px !important; margin-top: 6px !important; justify-content: flex-end !important; } }
 
   /* ── Vier Bereiche ── */
-  & .site-scope main .nz-bild li { border-radius: 12px !important; background: #fff !important; border: 1px solid #e4e4e4 !important; box-shadow: 0 1px 2px rgb(20 20 20 / .04) !important; color: #141414 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  & .site-scope main .nz-bild li { border-radius: 12px !important; background: #fff !important; border: 1px solid #f0f0f0 !important; box-shadow: 0 1px 2px rgb(20 20 20 / .04) !important; color: #141414 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   & .site-scope main .nz-bild li span { color: inherit !important; }
   & .site-scope main .nz-bild li svg { color: #3f6fae !important; }
   &.dark .site-scope main .nz-bild li { background: #18223a !important; border-color: rgb(255 255 255 / .08) !important; color: #fff !important; }
@@ -111,7 +111,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   &:not(.dark) .site-scope .bgb.is-app { background-image: radial-gradient(85% 90% at 12% 0%, rgb(63 111 174 / .18), transparent 70%) !important; }
   & .site-scope main :is(.mb-liste u, .abl-doc-pdf, .tb-gruppen .tb-plus, .uz-done, .lv-face:not(:has(img))) { background: #3f6fae !important; color: #fff !important; }
   &:not(.dark) .site-scope main .dtn-st.is-kern { background: linear-gradient(150deg, #4c7abf, #3f6fae) !important; }
-  &:not(.dark) .site-scope main .kon-code { background: #fff !important; border: 1px solid #e4e4e4 !important; color: #141414 !important; } &:not(.dark) .site-scope main .kon-code * { color: #141414 !important; }
+  &:not(.dark) .site-scope main .kon-code { background: #fff !important; border: 1px solid #f0f0f0 !important; color: #141414 !important; } &:not(.dark) .site-scope main .kon-code * { color: #141414 !important; }
   &:not(.dark) .site-scope .store-badge { background: #fff !important; color: #141414 !important; border: 1px solid #e4e4e4 !important; } &:not(.dark) .site-scope .store-badge :not(svg *) { color: inherit !important; }
   &:not(.dark) .site-scope main .ps-karte :is(h3, b, strong):not(.ps-cta *) { color: #141414 !important; } &:not(.dark) .site-scope main .ps-karte :is(p, small, li, span):not(.ps-cta *):not([class*="marke"]):not([class*="chip"]):not([class*="badge"]) { color: #4f4f4f !important; } & .site-scope main .ps-karte .ps-preis b { font-weight: 520 !important; }
   & .site-scope main .bga > .docs-ask { max-width: 960px; margin-left: auto !important; margin-right: auto !important; }
@@ -187,7 +187,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   & .site-scope main .dn-inhalt .dh-a { padding: 6px 10px !important; border-radius: 8px !important; }
   & .site-scope main .dn-inhalt .dh-a.is-on { background: #ececec !important; color: #141414 !important; }
   &.dark .site-scope main .dn-inhalt .dh-a.is-on { background: rgb(255 255 255 / .1) !important; color: #fff !important; }
-  & .site-scope main .dn-kurz { margin: 0 0 40px; padding: 20px 22px; border-radius: 12px; background: #fff; border: 1px solid #e4e4e4; }
+  & .site-scope main .dn-kurz { margin: 0 0 40px; padding: 20px 22px; border-radius: 12px; background: #fff; border: 1px solid #f0f0f0; }
   &.dark .site-scope main .dn-kurz, &.dark .site-scope main .dn-fragen details { background: rgb(255 255 255 / .05); border-color: rgb(255 255 255 / .1); }
   & .site-scope main .dn-kurz > b { display: block; margin-bottom: 10px; font-size: 15px; line-height: 22px; font-weight: 560; color: var(--sx-ink); }
   & .site-scope main .dn-kurz ul { list-style: none !important; margin: 0 !important; padding: 0 !important; display: grid; gap: 8px; }
@@ -195,18 +195,18 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   & .site-scope main .dn-kurz li::before { display: none !important; }
   & .site-scope main .dn-kurz li svg { flex: none; margin-top: 3px; color: #3f6fae; }
   & .site-scope main .bga-text ol.dn-schritte { list-style: none !important; margin: 0 !important; padding: 0 !important; display: grid; gap: 10px; }
-  & .site-scope main .bga-text ol.dn-schritte li { display: flex !important; gap: 14px; margin: 0 !important; padding: 14px 16px !important; border-radius: 12px; background: #fff; border: 1px solid #e4e4e4; font-size: 16px !important; line-height: 24px !important; }
+  & .site-scope main .bga-text ol.dn-schritte li { display: flex !important; gap: 14px; margin: 0 !important; padding: 14px 16px !important; border-radius: 12px; background: #fff; border: 1px solid #f0f0f0; font-size: 16px !important; line-height: 24px !important; }
   &.dark .site-scope main .bga-text ol.dn-schritte li { background: rgb(255 255 255 / .05); border-color: rgb(255 255 255 / .1); }
   & .site-scope main .bga-text ol.dn-schritte li::before { display: none !important; }
   & .site-scope main .bga-text ol.dn-schritte i { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; background: #3f6fae; color: #fff !important; font-style: normal; font-size: 13px; font-weight: 560; }
   & .site-scope main .dn-fragen { display: grid; gap: 8px; }
-  & .site-scope main .dn-fragen details { border-radius: 12px; background: #fff; border: 1px solid #e4e4e4; }
+  & .site-scope main .dn-fragen details { border-radius: 12px; background: #fff; border: 1px solid #f0f0f0; }
   & .site-scope main .dn-fragen summary { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 16px; font-size: 16px; line-height: 24px; font-weight: 540; color: var(--sx-ink); cursor: pointer; list-style: none; outline: none; }
   & .site-scope main .dn-fragen summary::-webkit-details-marker { display: none; }
   & .site-scope main .dn-fragen summary svg { flex: none; color: var(--sx-soft); transition: transform .25s ease; }
   & .site-scope main .dn-fragen details[open] summary svg { transform: rotate(180deg); }
   & .site-scope main .dn-fragen p { margin: 0 !important; padding: 0 16px 16px !important; font-size: 16px !important; line-height: 25px !important; color: var(--sx-mut) !important; }
-  & .site-scope main .docs-ask { margin-top: clamp(56px, 7vw, 84px) !important; padding: 28px !important; border-radius: 12px !important; background: #fff !important; border: 1px solid #e4e4e4 !important; display: flex !important; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; text-align: left !important; }
+  & .site-scope main .docs-ask { margin-top: clamp(56px, 7vw, 84px) !important; padding: 28px !important; border-radius: 12px !important; background: #fff !important; border: 1px solid #f0f0f0 !important; display: flex !important; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; text-align: left !important; }
   &.dark .site-scope main .docs-ask { background: rgb(255 255 255 / .05) !important; border-color: rgb(255 255 255 / .1) !important; }
   & .site-scope main .docs-ask .docs-ask-h, & .site-scope main .docs-ask .docs-ask-h .lead-soft { margin: 0 !important; max-width: none !important; font-size: 20px !important; line-height: 28px !important; font-weight: 520 !important; letter-spacing: -.015em !important; text-align: left !important; }
   & .site-scope main .docs-ask .docs-ask-h .lead-soft { display: block !important; color: var(--sx-mut) !important; font-size: 16px !important; line-height: 24px !important; font-weight: 500 !important; }
@@ -272,7 +272,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   & .af-voll .af-zweit { height: 44px !important; padding: 0 !important; font-size: 16px !important; font-weight: 500 !important; color: #5f5f5f !important; background: none !important; }
   & .af-voll .af-hint { font-weight: 500 !important; color: #5f5f5f !important; opacity: 1 !important; } & .af-voll .af-chip { color: #fff !important; }
   & .af-voll .af-text { font-size: 17px !important; line-height: 27px !important; font-weight: 500 !important; color: #5f5f5f !important; opacity: 1 !important; }
-  & .af-voll .af-erg.is-empf { background: rgb(255 255 255 / .78) !important; border: 1px solid #e4e4e4; box-shadow: none !important; }
+  & .af-voll .af-erg.is-empf { background: rgb(255 255 255 / .78) !important; border: 1px solid #f0f0f0; box-shadow: none !important; }
   & .af-voll .af-okring { justify-self: start !important; margin: 0 0 14px !important; display: block !important; width: 30px !important; }
   & .af-voll .af-direkt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 24px 0 0; font-size: 15px; line-height: 22px; font-weight: 500; color: #6f6f6f; }
   & .af-voll .af-direkt :is(a, button) { padding: 0; border: 0; background: none; font: inherit; color: #32558a; text-decoration: none; cursor: pointer; }
