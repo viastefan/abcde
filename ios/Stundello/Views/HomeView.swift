@@ -509,7 +509,7 @@ struct LiveEdge: View {
             let d = hypot(g.size.width, g.size.height)
             TimelineView(.animation(minimumInterval: 1 / 30, paused: still || paused)) { tl in
                 AngularGradient(stops: [
-                    .init(color: Color(hex: 0x9DC4E8), location: 0), .init(color: Color(hex: 0x5D7A98), location: 0.22),
+                    .init(color: Color(hex: 0x9DC4E8), location: 0), .init(color: Color(hex: 0x3F6FAE), location: 0.22),
                     .init(color: Color(hex: 0x2C4A6E), location: 0.42), .init(color: Color(hex: 0x7AA9DC), location: 0.6),
                     .init(color: Color(hex: 0xC9DDF0), location: 0.8), .init(color: Color(hex: 0x9DC4E8), location: 1),
                 ], center: .center)

@@ -21,14 +21,14 @@ private val night = Tones(
     listOf(0f to Color(0xFF03060E), 1f to Color(0xFF0A132A)),
     listOf(
         Glow(0.9f, 0.1f, 0.7f, 0.4f, Color(0xFF2C4A6E), 0.7f),
-        Glow(0.05f, 0.5f, 0.5f, 0.36f, Color(0xFF5D7A98), 0.35f),
+        Glow(0.05f, 0.5f, 0.5f, 0.36f, Color(0xFF3F6FAE), 0.35f),
     ),
 )
 
 private val day = Tones(
     listOf(0f to Color(0xFFF7F7F7), 1f to Color(0xFFF7F7F7)),
     listOf(
-        Glow(0.95f, 0.06f, 0.7f, 0.4f, Color(0xFF9DB4CC), 0.4f),
+        Glow(0.95f, 0.06f, 0.7f, 0.4f, Color(0xFF91ADD8), 0.4f),
         Glow(0f, 0.42f, 0.5f, 0.34f, Color(0xFFC9DCEF), 0.45f),
     ),
 )

@@ -161,7 +161,7 @@ struct ShiftActionsBlock: View {
             if let d = model.done {
                 Label(d, systemImage: "checkmark.circle.fill").font(Typo.strong).foregroundStyle(Palette.ink)
                     .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color(hex: 0x44596F).opacity(0.14), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                    .background(Color(hex: 0x2E4F80).opacity(0.14), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let a = info?.absence {

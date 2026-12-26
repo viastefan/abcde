@@ -11,10 +11,10 @@ struct SiteIconKind: Identifiable, Equatable {
     let title: String
 
     static let all: [SiteIconKind] = [
-        .init(id: "praxis", symbol: "cross.case.fill", color: 0x4F75A3, title: "Praxis"),
-        .init(id: "klinik", symbol: "cross.fill", color: 0x2F4561, title: "Klinik"),
-        .init(id: "buero", symbol: "building.2.fill", color: 0x5D7A98, title: "Büro"),
-        .init(id: "fitness", symbol: "dumbbell.fill", color: 0x4F76A5, title: "Fitness"),
+        .init(id: "praxis", symbol: "cross.case.fill", color: 0x3E6AAD, title: "Praxis"),
+        .init(id: "klinik", symbol: "cross.fill", color: 0x253F67, title: "Klinik"),
+        .init(id: "buero", symbol: "building.2.fill", color: 0x3F6FAE, title: "Büro"),
+        .init(id: "fitness", symbol: "dumbbell.fill", color: 0x3F6BAE, title: "Fitness"),
         .init(id: "schule", symbol: "graduationcap.fill", color: 0x5B5BD6, title: "Schule"),
         .init(id: "kita", symbol: "figure.and.child.holdinghands", color: 0xE25C9B, title: "Kita"),
         .init(id: "hotel", symbol: "bed.double.fill", color: 0x8E5CE6, title: "Hotel"),
@@ -24,10 +24,10 @@ struct SiteIconKind: Identifiable, Equatable {
         .init(id: "wohnen", symbol: "house.fill", color: 0x2FA36B, title: "Wohnen"),
         .init(id: "treppenhaus", symbol: "stairs", color: 0x6B7280, title: "Treppenhaus"),
         .init(id: "bank", symbol: "banknote.fill", color: 0x3C8D5A, title: "Bank"),
-        .init(id: "auto", symbol: "car.fill", color: 0x3A4A5C, title: "Autohaus"),
+        .init(id: "auto", symbol: "car.fill", color: 0x27426B, title: "Autohaus"),
         .init(id: "werkstatt", symbol: "wrench.and.screwdriver.fill", color: 0x4A5568, title: "Werkstatt"),
         .init(id: "kirche", symbol: "building.columns.fill", color: 0x8A7A64, title: "Öffentlich"),
-        .init(id: "sonst", symbol: "tag.fill", color: 0x3A4A5C, title: "Sonstiges"),
+        .init(id: "sonst", symbol: "tag.fill", color: 0x27426B, title: "Sonstiges"),
     ]
 
     static func by(_ id: String?) -> SiteIconKind? { all.first { $0.id == id } }
@@ -75,7 +75,7 @@ final class SiteIconStore: ObservableObject {
     @Published private(set) var ready = false
 
     /// Auswahl im Objekt-Editor: ruhige, klare Farben.
-    static let palette: [UInt32] = [0x3A4A5C, 0x2F7DE1, 0x18A3A3, 0x2FA36B, 0x8E5CE6, 0xE25C9B, 0xD69A1E, 0xE0483A, 0x5B5BD6, 0x7C8896]
+    static let palette: [UInt32] = [0x27426B, 0x2F7DE1, 0x18A3A3, 0x2FA36B, 0x8E5CE6, 0xE25C9B, 0xD69A1E, 0xE0483A, 0x5B5BD6, 0x7C8896]
 
     func kind(for name: String) -> SiteIconKind {
         SiteIconKind.by(icons[name.lowercased()]) ?? SiteIconKind.guess(name)

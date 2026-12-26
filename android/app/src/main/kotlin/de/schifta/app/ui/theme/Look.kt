@@ -56,14 +56,14 @@ enum class Spark(private val light: Color, private val dark: Color) {
     PINK(Color(0xFFCB3E8B), Color(0xFFDC7FB0)),
     VIOLET(Color(0xFF7A63D1), Color(0xFFA594E3)),
     TEAL(Color(0xFF2C8C99), Color(0xFF6BB8C2)),
-    SLATE(Color(0xFF5D7A98), Color(0xFF9DB4CC)),
+    SLATE(Color(0xFF3F6FAE), Color(0xFF91ADD8)),
     ;
 
     val color: Color
         @Composable get() = if (Schifta.colors.isDark) dark else light
 }
 
-private val Brand = listOf(Color(0xFF0A132A), Color(0xFF2C4A6E), Color(0xFF5D7A98))
+private val Brand = listOf(Color(0xFF0A132A), Color(0xFF2C4A6E), Color(0xFF3F6FAE))
 
 /**
  * Geputzte Fliesen im Markenverlauf, wie `TileGlow` auf dem iPhone: jede glänzt ein wenig anders, links laufen sie weich aus,
@@ -117,7 +117,7 @@ object PageTone {
     val contracts = Color(0xFF7A63D1)
     val ideas = Color(0xFFD9622B)
     val live = Color(0xFF2FA36B)
-    val slate = Color(0xFF5D7A98)
+    val slate = Color(0xFF3F6FAE)
 }
 
 /** „Live" ist überall dasselbe Grün (Stefan, 26.12.2026, 13:15). */
@@ -177,6 +177,6 @@ fun SunkCheck(modifier: Modifier = Modifier) {
         val d = 1.2.dp.toPx()
         translate(0f, d) { drawPath(line, Color.White.copy(alpha = 0.22f), style = stroke) }
         translate(0f, -d) { drawPath(line, Color(0xFF0A132A).copy(alpha = 0.30f), style = stroke) }
-        drawPath(line, Brush.linearGradient(listOf(Color(0xFF3E6087), Color(0xFF7FA3CB)), Offset(0f, size.height), Offset(size.width, 0f)), style = stroke)
+        drawPath(line, Brush.linearGradient(listOf(Color(0xFF33578C), Color(0xFF7FA3CB)), Offset(0f, size.height), Offset(size.width, 0f)), style = stroke)
     }
 }

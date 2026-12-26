@@ -807,7 +807,7 @@ private struct SunkCheck: View {
         ZStack {
             line.stroke(Color.white.opacity(0.22), style: pen).offset(y: 1.2)
             line.stroke(Color(hex: 0x0A132A).opacity(0.30), style: pen).offset(y: -1.2)
-            line.stroke(LinearGradient(colors: [Color(hex: 0x3E6087), Color(hex: 0x7FA3CB)], startPoint: .bottomLeading, endPoint: .topTrailing), style: pen)
+            line.stroke(LinearGradient(colors: [Color(hex: 0x33578C), Color(hex: 0x7FA3CB)], startPoint: .bottomLeading, endPoint: .topTrailing), style: pen)
         }
         .compositingGroup().opacity(0.62)
         .onAppear { withAnimation(.easeOut(duration: 0.8).delay(0.25)) { drawn = true } }

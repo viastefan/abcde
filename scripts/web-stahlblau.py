@@ -12,7 +12,7 @@ def rg(m):
     c=f(int(m[2]),int(m[4]),int(m[6]));return m[0] if not c else f'{m[1]}{c[0]}{m[3]}{c[1]}{m[5]}{c[2]}'
 n=0
 for q in pathlib.Path(sys.argv[1]).rglob('*'):
-    if q.suffix not in('.css','.tsx','.ts') or q.name in('BrandLogo.tsx','Logo.tsx','LogoMark.tsx'):continue
+    if q.suffix not in('.css','.tsx','.ts') or q.name in('BrandLogo.tsx',):continue
     t=o=q.read_text()
     t=re.sub(r'#([0-9a-fA-F]{8}|[0-9a-fA-F]{6})(?![0-9a-zA-Z_-])',hx,t)
     t=re.sub(r'(rgba?\(\s*)(\d{1,3})(\s*,\s*|\s+)(\d{1,3})(\s*,\s*|\s+)(\d{1,3})(?=[\s,/)])',rg,t)

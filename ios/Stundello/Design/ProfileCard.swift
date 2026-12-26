@@ -65,7 +65,7 @@ struct ProfileCard<Actions: View>: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            LinearGradient(colors: [Color(hex: 0x06163A), Color(hex: 0x064588), Color(hex: 0x587490)], startPoint: .topLeading, endPoint: .bottomTrailing)
+            LinearGradient(colors: [Color(hex: 0x06163A), Color(hex: 0x064588), Color(hex: 0x3C66A5)], startPoint: .topLeading, endPoint: .bottomTrailing)
             if let photo {
                 let tone = card?.tone.map { AvatarArt.color($0) }
                 if let tone { tone }
@@ -85,7 +85,7 @@ struct ProfileCard<Actions: View>: View {
             VStack(alignment: .leading, spacing: 0) {
                 if card?.working == true {
                     HStack(spacing: 7) {
-                        Circle().fill(Color(hex: 0x5D7A98)).frame(width: 8, height: 8)
+                        Circle().fill(Color(hex: 0x3F6FAE)).frame(width: 8, height: 8)
                         Text(T("Im Einsatz")).font(.pt(14, .semibold))
                     }
                     .padding(.horizontal, 11).frame(height: 28).background(.ultraThinMaterial, in: Capsule()).padding(.bottom, 10)
@@ -94,7 +94,7 @@ struct ProfileCard<Actions: View>: View {
                     Text(shown).font(.pt(27, .heavy)).tracking(-0.8).lineLimit(2).minimumScaleFactor(0.8)
                     if leads {
                         Image(systemName: "checkmark.seal.fill").font(.mark(19, .bold))
-                            .symbolRenderingMode(.palette).foregroundStyle(.white, Color(hex: 0x5B7794))
+                            .symbolRenderingMode(.palette).foregroundStyle(.white, Color(hex: 0x3D69AA))
                             .accessibilityLabel(T("Leitung"))
                     }
                 }

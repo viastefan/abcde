@@ -129,9 +129,9 @@ private struct WelcomeFilm: View {
     // Das ganz helle Blau des Hellmodus, weit ausgebreitet (Stefan, 19.12.2026, 20:49 Uhr): kein Pfirsich, kein schweres Navy.
     private static let lights: [Light] = [
         // 26.12.2026: Graublau und Sand, ruhig und hell; kein kräftiges Blau mehr.
-        Light(x: 0.14, y: 0.10, r: 0.86, dx: 0.30, dy: 0.16, period: 14, color: 0xB7C8DA, alpha: 0.46),
+        Light(x: 0.14, y: 0.10, r: 0.86, dx: 0.30, dy: 0.16, period: 14, color: 0xAFC3E2, alpha: 0.46),
         Light(x: 0.92, y: 0.22, r: 0.80, dx: -0.36, dy: 0.20, period: 17, color: 0xF1E7D6, alpha: 0.70),
-        Light(x: 0.40, y: 0.62, r: 0.74, dx: 0.28, dy: -0.22, period: 19, color: 0x9DB4CC, alpha: 0.22),
+        Light(x: 0.40, y: 0.62, r: 0.74, dx: 0.28, dy: -0.22, period: 19, color: 0x91ADD8, alpha: 0.22),
         Light(x: 0.82, y: 0.70, r: 0.70, dx: -0.30, dy: -0.16, period: 13, color: 0xE0E7EE, alpha: 0.70),
     ]
 

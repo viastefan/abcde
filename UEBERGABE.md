@@ -10,7 +10,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - `src/app/styles/film.css` ist die letzte Datei in globals.css: Kopfzeile oben ohne Linie, alle Punktraster aus, „Ein Tag mit Nello" (`KiTagBild.tsx`), Preisabschnitt.
 - `/preise`: Abschnitt „Abrechnung & App-Zugang" (`PreisZugang.tsx`, de/en/pl/ru); bis 3 (Plus) und 10 (Ultra) Mitarbeiter steht „Fester Preis". Preise selbst unverändert.
 - Rosa steht NUR noch in den zwei Bento-Kästen „Wechsel ohne Neuanfang“ (Schräglinien) und „Die App für unterwegs“ (Ringe), sonst nirgends (Stefan, 14:23). Textlinks haben nur eine Pfeilspitze (`Spitze.tsx`).
-- Akzent im Web (Website und Web-App) ist jetzt Stahlblau #3f6fae statt #5d7a98 (Stefan, 15:21). Nach jedem Zusammenführen `python3 scripts/web-stahlblau.py src` laufen lassen (stellt neu dazugekommene alte Töne um). Logo unverändert. OFFEN: iPhone, Android und App-Symbol nachziehen, Bildschirmfotos und Filme der App neu aufnehmen.
+- Akzent im Web (Website und Web-App) ist jetzt Stahlblau #3f6fae statt #5d7a98 (Stefan, 15:21). Nach jedem Zusammenführen `python3 scripts/web-stahlblau.py src` laufen lassen (stellt neu dazugekommene alte Töne um). Seit 16 Uhr auch iPhone, Android, Logo (`stundello-s-stahl.png`) und App-Symbol; für die Apps `python3 scripts/stahlblau-apps.py`.
 - OFFEN, braucht Stefans Entscheidung: Die Website sagt „Einrichtung 0 €, Garantie 899 €", der Checkout (`billing.ts`) rechnet 899 € (Plus) und 1.499 € (Ultra) als Einrichtung ab. „Nur wer im Einsatz arbeitet" zählt im Code jedes Mitglied mit Rolle Mitarbeiter. iPhone-App nennt stundello.de als Ort zum Tarifwechsel (Apple 3.1.1).
 
 ## 26.12.2026, 14:30 · Website im Farbsystem der App (lokal, nicht gepusht)

@@ -7,7 +7,7 @@ import SwiftUI
 /// Farbton einer Seite, derselbe wie auf ihrer Kachel im Schnellzugriff.
 enum PageTone {
     static let messages = Color(hex: 0x3F7EE7), money = Color(hex: 0x2C8C99), points = Color(hex: 0xCB3E8B), keys = Color(hex: 0xC58A2B)
-    static let ai = Color(hex: 0x7A63D1), ideas = Color(hex: 0xD9622B), hours = Color(hex: 0x3F7EE7), contracts = Color(hex: 0x7A63D1), live = Color(hex: 0x2FA36B), slate = Color(hex: 0x5D7A98)
+    static let ai = Color(hex: 0x7A63D1), ideas = Color(hex: 0xD9622B), hours = Color(hex: 0x3F7EE7), contracts = Color(hex: 0x7A63D1), live = Color(hex: 0x2FA36B), slate = Color(hex: 0x3F6FAE)
 }
 
 private let nightInk = Color(hex: 0x0A132A)
@@ -21,7 +21,7 @@ struct DoneGlow: View {
         let light = tone.map { $0.mix(with: .white, by: 0.42) } ?? Color(hex: 0x7AC3FF)
         ZStack {
             LinearGradient(stops: tone.map { c in [.init(color: c.mix(with: nightInk, by: 0.80), location: 0), .init(color: c.mix(with: nightInk, by: 0.42), location: 0.5), .init(color: c.mix(with: nightInk, by: 0.06), location: 1)] }
-                           ?? [.init(color: nightInk, location: 0), .init(color: Color(hex: 0x2C4A6E), location: 0.5), .init(color: Color(hex: 0x5D7A98), location: 1)],
+                           ?? [.init(color: nightInk, location: 0), .init(color: Color(hex: 0x2C4A6E), location: 0.5), .init(color: Color(hex: 0x3F6FAE), location: 1)],
                            startPoint: .topLeading, endPoint: .bottomTrailing)
             GeometryReader { g in
                 RadialGradient(colors: [light.opacity(0.5), light.opacity(0)], center: .center, startRadius: 0, endRadius: g.size.width * 0.42)

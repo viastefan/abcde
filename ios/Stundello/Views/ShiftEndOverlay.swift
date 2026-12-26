@@ -294,7 +294,7 @@ struct SealCheck: View {
     @State private var glow = false
 
     private var gradient: LinearGradient {
-        LinearGradient(colors: [Color(hex: 0x486785), Color(hex: 0x5D7A98), Color(hex: 0x9DC4E8)], startPoint: .topLeading, endPoint: .bottomTrailing)
+        LinearGradient(colors: [Color(hex: 0x355A92), Color(hex: 0x3F6FAE), Color(hex: 0x9DC4E8)], startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 
     var body: some View {
@@ -304,7 +304,7 @@ struct SealCheck: View {
                 .trim(from: 0, to: draw)
                 .stroke(gradient, style: StrokeStyle(lineWidth: size * 0.07, lineCap: .round, lineJoin: .round))
                 .frame(width: w, height: h)
-                .shadow(color: Color(hex: 0x38495B).opacity(glow ? 0.34 : 0), radius: size * 0.09, y: size * 0.035)
+                .shadow(color: Color(hex: 0x264169).opacity(glow ? 0.34 : 0), radius: size * 0.09, y: size * 0.035)
                 .scaleEffect(rise ? 1 : 0.86)
                 .opacity(rise ? 1 : 0)
         }

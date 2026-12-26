@@ -84,7 +84,7 @@ private struct StartKey: View {
                 Text(attributes.words.start).font(.system(size: 16, weight: .semibold))
             }
             .foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 42)
-            .background(Color(0x5D7A98), in: Capsule())
+            .background(Color(0x3F6FAE), in: Capsule())
         }
     }
 }
