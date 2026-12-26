@@ -42,33 +42,22 @@ struct QuickAccessStrip: View {
                     VStack(spacing: 0) {
                         // Kacheln in zwei Spalten statt Zeilen mit Pfeil (Stefan, 26.12.2026, 07:46: „moderner und ohne Pfeil").
                         LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-                            ForEach(showAll || rows.count <= 6 ? rows : Array(rows.prefix(6)), id: \.0) { e in
+                            ForEach(rows, id: \.0) { e in
                                 Button { Haptics.tap(); if e.0 == "nachtrag" { correcting = true } else { target = e.0 } } label: {
-                                    HStack(spacing: 10) {
-                                        Image(e.1).resizable().scaledToFit().frame(width: 22, height: 22)
-                                        Text(e.2).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                                    // Überall dieselbe Schriftgröße (Stefan, 26.12.2026, 07:53).
+                                    HStack(spacing: 8) {
+                                        Image(e.1).resizable().scaledToFit().frame(width: 20, height: 20)
+                                        Text(e.2).font(.pt(14, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                                         Spacer(minLength: 0)
                                     }
-                                    .padding(.horizontal, 14).frame(minHeight: 50)
+                                    .padding(.horizontal, 12).frame(minHeight: 48)
                                     .background(Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                                     .contentShape(Rectangle())
                                 }
                                 .buttonStyle(PressStyle())
                             }
                         }
-                        if rows.count > 6 {
-                            Button { Haptics.tap(); withAnimation(.schifta) { showAll.toggle() } } label: {
-                                // Mittige, ruhige Kapsel statt einer losen Textzeile (Stefan, 26.12.2026, 06:51).
-                                HStack(spacing: 6) {
-                                    Text(showAll ? T("Weniger anzeigen") : T("Alle anzeigen")).font(.pt(13, .semibold)).foregroundStyle(Palette.soft)
-                                    Image(systemName: showAll ? "chevron.up" : "chevron.down").font(.system(size: 11, weight: .bold)).foregroundStyle(Palette.soft)
-                                }
-                                .padding(.horizontal, 14).frame(height: 32)
-                                .background(Palette.surface, in: Capsule())
-                                .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8).padding(.bottom, 8).contentShape(Rectangle())
-                            }
-                            .buttonStyle(PressStyle())
-                        }
+                        // Alle stehen sofort da, ohne „Alle anzeigen" (07:53).
                     }
             } else {
                 // Ruhige Kapseln statt großer Zeichen (Stefan, 23.12.2026: „die Icons sind zu groß"): kleines Zeichen,
