@@ -633,7 +633,7 @@
     <string name="over_word">прошло</string>
     <string name="until_time">до %1$s</string>
     <string name="you_word">Вы</string>
-    <plurals name="shifts_word">
+    <plurals name="shifts_word" tools:ignore="ImpliedQuantity">
         <item quantity="one">смена</item>
         <item quantity="few">смены</item>
         <item quantity="many">смен</item>
