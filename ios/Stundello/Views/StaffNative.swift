@@ -381,7 +381,6 @@ private struct StaffFields: View {
 
     private func head(_ t: String) -> some View { Text(t).sectionHead().padding(.top, 18).padding(.leading, 4) }
     private func hint(_ t: String) -> some View { Text(t).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 6) }
-    private func saved(_ label: String, _ end: String?) -> String { end.map { label + ", " + T("Gespeichert: %@", $0) } ?? label }
     private func pick(_ key: String, _ title: String, _ value: Binding<String>) -> some View {
         let on = value.wrappedValue == key
         return Button { Haptics.select(); withAnimation(.soft) { value.wrappedValue = key } } label: {
@@ -396,10 +395,10 @@ private struct StaffFields: View {
         DatePicker(T("Geburtsdatum"), selection: Binding(get: { birth }, set: { birth = $0; form.birth = Fmt.dayKey($0) }), in: ...Date(), displayedComponents: .date)
             .font(Typo.body).foregroundStyle(form.birth.isEmpty ? Palette.soft : Palette.ink)
             .padding(.horizontal, 18).frame(minHeight: 56).background(Palette.fill, in: RoundedRectangle(cornerRadius: Metrics.fieldRadius, style: .continuous))
-        TextField(T("Straße und Hausnummer"), text: $form.street).textContentType(own ? .fullStreetAddress : nil).fieldStyle()
+        StaffField(T("Straße und Hausnummer"), text: $form.street).textContentType(own ? .fullStreetAddress : nil)
         HStack(spacing: 8) {
-            TextField(T("PLZ"), text: $form.zip).textContentType(own ? .postalCode : nil).keyboardType(.numberPad).fieldStyle().frame(width: 112)
-            TextField(T("Ort"), text: $form.city).textContentType(own ? .addressCity : nil).fieldStyle()
+            StaffField(T("PLZ"), text: $form.zip).textContentType(own ? .postalCode : nil).keyboardType(.numberPad).frame(width: 112)
+            StaffField(T("Ort"), text: $form.city).textContentType(own ? .addressCity : nil)
         }
     }
 
@@ -407,11 +406,11 @@ private struct StaffFields: View {
         head(T("Versicherung"))
         if de {
             HStack(spacing: 8) { pick("gesetzlich", T("Gesetzlich"), $form.healthKind); pick("familie", T("Familie"), $form.healthKind); pick("privat", T("Privat"), $form.healthKind) }
-            TextField(T("Name der Krankenkasse"), text: $form.healthName).autocorrectionDisabled().fieldStyle()
+            StaffField(T("Name der Krankenkasse"), text: $form.healthName).autocorrectionDisabled()
         }
         if !form.socialNone {
-            TextField(saved(de ? T("Sozialversicherungsnummer") : country == "AT" ? T("Versicherungsnummer, 10 Ziffern") : T("AHV-Nummer, 756…"), ends?.social), text: $form.social)
-                .textInputAutocapitalization(.characters).autocorrectionDisabled().fieldStyle()
+            StaffField(de ? T("Sozialversicherungsnummer") : country == "AT" ? T("Versicherungsnummer, 10 Ziffern") : T("AHV-Nummer, 756…"), text: $form.social, end: ends?.social)
+                .textInputAutocapitalization(.characters).autocorrectionDisabled()
             hint(de ? T("Sie steht auf dem Schreiben der Rentenversicherung oder auf einer alten Lohnabrechnung.") : country == "AT" ? T("Sie steht auf deiner e-card.") : T("Sie steht auf deiner Krankenversicherungskarte."))
         }
         if de, ends?.social == nil {
@@ -420,9 +419,9 @@ private struct StaffFields: View {
         }
         if de, form.socialNone {
             hint(T("Dann braucht deine Leitung diese Angaben, um dich anzumelden."))
-            TextField(T("Geburtsname, falls anders"), text: $form.birthName).autocorrectionDisabled().fieldStyle()
-            TextField(T("Geburtsort"), text: $form.birthPlace).autocorrectionDisabled().fieldStyle()
-            TextField(T("Geburtsland"), text: $form.birthCountry).autocorrectionDisabled().fieldStyle()
+            StaffField(T("Geburtsname, falls anders"), text: $form.birthName).autocorrectionDisabled()
+            StaffField(T("Geburtsort"), text: $form.birthPlace).autocorrectionDisabled()
+            StaffField(T("Geburtsland"), text: $form.birthCountry).autocorrectionDisabled()
         }
         if de {
             head(T("Noch eine andere Arbeit?"))
@@ -432,8 +431,8 @@ private struct StaffFields: View {
 
     @ViewBuilder private var account: some View {
         head(de ? T("Steuer und Konto") : T("Konto"))
-        if de { TextField(saved(T("Steuer-ID, 11 Ziffern"), ends?.taxId), text: $form.taxId).keyboardType(.numberPad).fieldStyle() }
-        TextField(saved(own ? T("IBAN für deinen Lohn") : "IBAN", ends?.iban), text: $form.iban).textInputAutocapitalization(.characters).autocorrectionDisabled().fieldStyle()
+        if de { StaffField(T("Steuer-ID, 11 Ziffern"), text: $form.taxId, end: ends?.taxId).keyboardType(.numberPad) }
+        StaffField(own ? T("IBAN für deinen Lohn") : "IBAN", text: $form.iban, end: ends?.iban).textInputAutocapitalization(.characters).autocorrectionDisabled()
     }
 
     @ViewBuilder private var idCard: some View {
@@ -445,6 +444,20 @@ private struct StaffFields: View {
             }
             .buttonStyle(PressStyle()).accessibilityAddTraits(form.idNote ? .isSelected : [])
         } else { hint(T("Den Hinweis bestätigt die Person selbst in ihrer App.")) }
+    }
+}
+
+/// Feld mit Beschriftung darüber: auch ausgefüllt steht da, was es ist. Gespeicherte Nummern erscheinen nur mit den letzten Stellen.
+private struct StaffField: View {
+    let label: String
+    @Binding var text: String
+    var end: String? = nil
+    init(_ label: String, text: Binding<String>, end: String? = nil) { self.label = label; _text = text; self.end = end }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(label).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).padding(.leading, 6).accessibilityHidden(true)
+            TextField("", text: $text, prompt: end.map { Text(T("Gespeichert: %@", $0)).foregroundStyle(Palette.soft) }).fieldStyle().accessibilityLabel(label)
+        }
     }
 }
 
@@ -465,9 +478,9 @@ private struct StaffPolicySheet: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text(T("Versicherung")).sheetTitle().padding(.bottom, 6)
                 WrapRow(spacing: 8) { ForEach(StaffSay.kinds, id: \.self) { k in PickChip(StaffSay.kind(k), on: kind == k) { kind = k } } }.padding(.bottom, 8)
-                TextField(T("Versichert bei"), text: $name).autocorrectionDisabled().fieldStyle()
-                TextField(T("Vertragsnummer oder Mitgliedsnummer"), text: $number).textInputAutocapitalization(.characters).autocorrectionDisabled().fieldStyle()
-                TextField(T("Telefon im Schadensfall"), text: $phone).keyboardType(.phonePad).fieldStyle()
+                StaffField(T("Versichert bei"), text: $name).autocorrectionDisabled()
+                StaffField(T("Vertragsnummer oder Mitgliedsnummer"), text: $number).textInputAutocapitalization(.characters).autocorrectionDisabled()
+                StaffField(T("Telefon im Schadensfall"), text: $phone).keyboardType(.phonePad)
                 VStack(spacing: 0) {
                     Toggle(T("Läuft zu einem Datum ab"), isOn: $ends.animation(.soft)).tint(Palette.calm).frame(minHeight: 56)
                     if ends { DatePicker(T("Gültig bis"), selection: $until, displayedComponents: .date).frame(minHeight: 56) }
