@@ -5,11 +5,12 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
-## 27.12.2026, 00:50, Website im neuen Hellblau: NICHT auf main, wartet auf Stefans Ja
+## 27.12.2026, 11:50, Website im neuen Hellblau: auf main, Live-Stellen von Stefan um 11:21 freigegeben
 - Stahlblau ist auf der ganzen Website durch das Hellblau der App ersetzt (`scripts/web-hellblau.py`), auch in Logo, Browser-Symbolen, Mail-Logo, Vorschaubild, App-Ansichten und Filmen. Verläufe und fünf Muster in `styles/hellblau.css`, Umschalter aus Glas.
 - Nello-Kugel im Web ist jetzt durchsichtiges Glas (`lib/orb.ts`, `Iris.tsx`). iPhone und Android müssen die Rechnung noch übernehmen.
 - Neue Dateien: `styles/hellblau.css`, `public/muster/`, `scripts/muster.py`, `scripts/logo/vorschaubild.html`.
-- Live erst mit `bash scripts/live.sh`, wenn Stefan „live" sagt (ein Build).
+- `scripts/live.sh` wartet jetzt, bis der Build fertig ist, bevor es die Automatik wieder ausschaltet (der Lauf um 00:38 wurde sonst abgebrochen).
+- iPhone: Wischen in den Nachrichten (`SwipeNote.swift`, `NoteActions.swift`) ist dabei, gebaut, aber noch nicht auf einem echten Gerät probiert.
 
 ## 27.12.2026, 03:00: Android wie iPhone (auf main; Web-Teile NOCH NICHT live)
 - Schichtkarte (`ShiftKeys.kt`, `ShiftCards.kt`), „Team heute", Team mit Chat, Objektkarten, Aufgabenkreise, „Mehr" (`MoreCards.kt`), Karte zum Umdrehen mit Archiv (`IdentityCard.kt`, QR über zxing), Verwaltung als eigene Seite, helle Profilkarte, Nachrichten nach Tagen.
@@ -23,12 +24,12 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Rechtstext beim Anmelden ist ein Absatz (`LegalNote` iPhone/Android, `RechtsText` in AuthForm.tsx). `Avatar` auf dem iPhone holt den Zustand aus `AppState.current` statt aus der Umgebung (Absturz auf der Karte beim Kameraflug).
 - Android-Icon liegt nur in xxxhdpi vor (skaliert). Rosa bleibt nur in den zwei Bento-Kästen auf `/reinigung`.
 
-## 26.12.2026, 23:25, Website: NICHT auf main, wartet auf Stefans Ja
+## 26.12.2026, 23:25, Website, Runde 2 (seit 27.12., 11:50 auf main)
 
 - Runde 2 (siehe Abschnitt 19:50) plus: Ränder weißer Kästen `#f0f0f0`, Menü mit ganz abgedunkeltem Hintergrund, altes dunkles App-Symbol überall ersetzt (Browser-Symbole, Mail, „Eigene KI? Optional."), Nellos Kugel frei über der Karte, „Ändern" im Dunkelmodus lesbar.
 - iPhone: die App-Wünsche von 22:36 bis 22:48 hat der App-Chat übernommen und live gebracht. Hier offen nur noch das Wischen in den Nachrichten (`SwipeNote.swift`, `NoteActions.swift`).
 
-## 26.12.2026, 19:50: Marktplatz-Film neu, Funktionen und Preise neu, Nachrichten wischen (NICHT auf main, wartet auf Stefans Ja)
+## 26.12.2026, 19:50: Marktplatz-Film neu, Funktionen und Preise neu, Nachrichten wischen (seit 27.12., 11:50 auf main)
 - `MarktFilm.tsx`: jede Szene bildschirmfüllend und `position: sticky`, das Schieben macht der Browser; Skript nur für Bewegung in der Szene. Kopfzeile darüber: `html[data-kopf="weiss"|"klar"]`.
 - `/funktionen`: `FunktionenShow.tsx` (Fächer, zehn klebende Bühnen, Sprungmarken) und `FunktionenIndex.tsx` (alle Gruppen, kein Inhalt gestrichen). `/preise`: `PreisSeite.tsx` mit großer Fläche und einem Feld je Person. Plus und Ultra haben je ein bewegtes Bild (`BildPlus`, `BildUltra`), Free liegt als Zeile darunter. Stile in `src/app/styles/seiten.css` (letzte Datei in globals.css).
 - Kopfzeile hat beim Scrollen den Grundton statt Weiß, ganz oben auf jeder Seite ohne Fläche (`vl-oben` jetzt auch auf Unterseiten).
