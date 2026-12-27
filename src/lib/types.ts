@@ -1542,6 +1542,8 @@ export type NotificationKind =
   | "market.decision" // Zusage, Absage, Auftrag abgesagt (an Selbstständige)
   | "market.message" // Nachricht zu einem Auftrag
   | "note.damage" // Schaden/Mangel gemeldet (an den Admin) bzw. behoben (an den Melder)
+  | "staff.data" // Lohndaten: bitte ergänzen, oder die Leitung hat etwas eingetragen (an die Person, 27.12.2026)
+  | "insurance.due" // Versicherung der Firma läuft bald ab (an die Leitung)
   | "incident.new" // Unfall/Verletzung gemeldet (an die Leitung, 17.12.2026)
   | "incident.status"; // Leitung hat die Unfallmeldung bearbeitet (an die Person)
 

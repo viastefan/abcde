@@ -1,12 +1,12 @@
 #if DEBUG
 import SwiftUI
 
-// Ganze Seiten für den Prüfstand (26.12.2026): `-szene 30` bis `72`. Alles Beispieldaten auf dem Gerät, keine Anfrage verlässt die App.
+// Ganze Seiten für den Prüfstand (26.12.2026): `-szene 30` bis `74`. Alles Beispieldaten auf dem Gerät, keine Anfrage verlässt die App.
 // Mit `-lang` steht die Seite doppelt so lang auf halber Größe da, dann passt auch das untere Ende ins Bild.
 
 enum SzenenSeiten {
-    static let nummern = 30...72
-    static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71].contains(nr) }
+    static let nummern = 30...74
+    static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71, 74].contains(nr) }
 
     @MainActor @ViewBuilder
     static func seite(_ nr: Int, _ state: AppState) -> some View {
@@ -37,6 +37,7 @@ enum SzenenSeiten {
             VStack(alignment: .leading, spacing: Metrics.headingGap) { Text(T("Heute geplant")).sectionHead(); PlannedDayCard(own: eigenerTag, team: uebersicht) }
         }.padding(20) }.pageBackground() }
         case 72: NavigationStack { MarketView() }
+        case 73, 74: NavigationStack { StaffView() }
         case 55: Blatt { FaceSheet().presentationDetents(Metrics.tall).schiftaSheet() }
         case 56: Blatt { AvatarStudio(make: AvatarLists.start) { _ in }.presentationDetents(Metrics.tall).schiftaSheet() }
         case 57: Abgleich()
@@ -140,6 +141,16 @@ enum SzenenSeiten {
 
     nonisolated static func antwort(_ path: String, _ query: [String: String]) -> Any? {
         switch path {
+        case "api/staff":
+            let leer: [String: Any] = ["birth": "1990-05-12", "street": "Altstadt 10", "zip": "84028", "city": "Landshut", "healthKind": "gesetzlich", "healthName": "AOK Bayern", "social": "", "socialNone": false,
+                                       "birthName": "", "birthPlace": "", "birthCountry": "", "other": "nein", "taxId": "", "iban": "", "idNote": false]
+            if ProcessInfo.processInfo.arguments.contains("74") {
+                return ["role": "member", "country": "DE", "me": ["form": leer, "missing": ["iban", "idNote"], "at": iso(-90), "ends": ["social": "•••• 103", "taxId": "•••• 719"]] as [String: Any]] as [String: Any]
+            }
+            return ["role": "lead", "country": "DE", "people": [["email": "lena@beispiel.de", "name": "Lena Hofer", "missing": ["healthName", "iban"], "at": iso(-900), "sofort": ["at": iso(-900), "by": "Petra"]] as [String: Any],
+                                                                 ["email": "marco@beispiel.de", "name": "Marco Weiß", "missing": ["birth", "address", "social", "taxId", "iban"]] as [String: Any],
+                                                                 ["email": "anna@beispiel.de", "name": "Anna Berger", "missing": [] as [String], "at": iso(-4000), "sofort": ["at": iso(-4000), "by": "Petra"]] as [String: Any]],
+                    "firm": ["betriebsnummer": "12345678", "policies": [["id": "1", "kind": "haftpflicht", "name": "Beispiel Versicherung", "until": tag(12)], ["id": "2", "kind": "unfall", "name": "BG BAU", "number": "12345678"]]] as [String: Any]] as [String: Any]
         case "api/profile/card":
             return ["card": ["email": "lena@beispiel.de", "name": "Lena Hofer", "role": "worker", "company": "Glanzwerk Landshut", "since": "2024-04-01", "monthMinutes": 4260, "shifts": 26, "working": true, "about": "Ich mag es, wenn es glänzt."] as [String: Any]]
         case "api/game/me":

@@ -42,6 +42,7 @@ const sections: Section[] = [
       ["Anmeldung", "Per Code an deine E-Mail-Adresse oder mit Google oder Apple. Von Google und Apple bekommen wir dabei deine E-Mail-Adresse und, wenn du ihn freigibst, deinen Namen. Dein Passwort dort sehen wir nie."],
       ["Chat", "Nachrichten und Anhänge, wen du blockiert hast und Meldungen mit Wortlaut, Grund und deinem Namen. Eine Meldung sieht deine Leitung. Betrifft sie die einzige Leitung, sieht sie das Stundello-Team."],
       ["Arbeit", "Zeiten, Pausen, Fahrten, Pläne, Aufgaben, Abwesenheiten und Verfügbarkeit. Je nach Firma auch Stundenlohn, Löhne, Verträge und Vertragsänderungen mit deiner Antwort."],
+      ["Lohndaten", "Nutzt deine Firma das: Geburtsdatum, Anschrift, Krankenkasse, Sozialversicherungsnummer, Steuer-ID, IBAN, ob du noch woanders arbeitest und deine Bestätigung zum Ausweis. Das liegt verschlüsselt. Sehen können es nur du und deine Leitung, und jedes Öffnen durch die Leitung steht im Protokoll. Deine Firma gibt es an ihr Lohnbüro. An ein Sprachmodell oder eine verbundene KI geht davon nichts. Verlässt du die Firma, löscht sie es, sobald sie es nicht mehr aufbewahren muss."],
       ["Abwesenheit", "Bei einer Krankmeldung nur, dass und wie lange du fehlst. Trag bitte keine Diagnose ein."],
       ["Unfall", "Meldest du einen Unfall: Zeit, Ort, Hergang, Verletzung, Versorgung, Zeugen und Fotos. Das sehen nur du und deine Leitung."],
       ["Standort", "Beim Start und Ende einer Schicht und wenn du ihn selbst teilst."],
@@ -187,7 +188,7 @@ export default function DatenschutzPage() {
 
       <PageHero
         title="Datenschutz"
-        text="Was Stundello speichert, wo es liegt und wofür es genutzt wird. Stand: 26. Dezember 2026."
+        text="Was Stundello speichert, wo es liegt und wofür es genutzt wird. Stand: 27. Dezember 2026."
       />
 
       <section className="mt-10 w-full sm:mt-14">

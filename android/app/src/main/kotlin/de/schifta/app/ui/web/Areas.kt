@@ -35,6 +35,8 @@ enum class Area(
     PLANNING("planning", R.string.area_planning, R.drawable.i3d_kalender, "tab=admin&view=plan", null),
     ABSENCES("absences", R.string.area_absences, R.drawable.i3d_sanduhr, "section=absences", "section=absences"),
     EARNINGS("earnings", R.string.area_earnings, R.drawable.i3d_geld, "section=earnings", "section=earnings"),
+    /** Lohndaten der Person und Versicherungen der Firma (27.12.2026). */
+    STAFF("staff", R.string.area_staff, R.drawable.i3d_vertrag, "section=staff", "section=staff"),
     LEARN("learn", R.string.area_learn, R.drawable.i3d_wunsch, "section=learn", "section=learn"),
     PROGRESS("progress", R.string.area_progress, R.drawable.i3d_pokal, "section=fortschritt", "section=fortschritt"),
 
@@ -52,7 +54,7 @@ enum class Area(
         /** Gruppen der Übersicht: Überschrift und Bereiche. */
         val groups: List<Pair<Int, List<Area>>> = listOf(
             R.string.group_work to listOf(OBJECTS, WALK, INSPECTIONS, KEYS, DEVICES, MATERIALS, FORMS, INCIDENTS, COMPLAINTS),
-            R.string.group_team to listOf(APPROVALS, PLANNING, ABSENCES, EARNINGS, LEARN, PROGRESS),
+            R.string.group_team to listOf(APPROVALS, PLANNING, ABSENCES, EARNINGS, STAFF, LEARN, PROGRESS),
             R.string.group_office to listOf(MARKET, CONTRACTS, INVOICES, DOCUMENTS, PROTOCOL, COMPANY),
         )
 
@@ -66,6 +68,7 @@ enum class Area(
                 k.startsWith("absence") || k.startsWith("vacation") || k.startsWith("sick") -> ABSENCES
                 k.startsWith("correction") -> APPROVALS
                 k.startsWith("material") -> MATERIALS
+                k == "staff.data" || k == "insurance.due" -> STAFF
                 k == "contract.deadline" -> CONTRACTS
                 k == "inspection" -> INSPECTIONS
                 k == "form.submitted" -> FORMS

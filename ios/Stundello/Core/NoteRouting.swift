@@ -3,7 +3,7 @@ import SwiftUI
 /// Wohin eine Nachricht führt (Stefan, 16.12.2026): ein Tipp bringt dich genau dorthin, wo es
 /// etwas zu tun gibt, aus den Nachrichten, von „Heute" und aus einer Push-Mitteilung.
 enum NoteTarget: Identifiable {
-    case site, siteAven, importSites, connectors, task, invite, plan, material, contracts, protection, forms, incidents, devices, inspections, documents, autopilot, objects
+    case site, siteAven, importSites, connectors, task, invite, plan, material, contracts, protection, forms, incidents, devices, inspections, documents, autopilot, objects, staff
     case shift(ShiftTarget)
     case agreement(String)
     var id: String { if case .shift(let s) = self { return "shift-\(s.id)" }; if case .agreement(let a) = self { return "agreement-\(a)" }; return "\(self)" }
@@ -33,6 +33,7 @@ extension AppState {
         else if k == "task.done" || k == "task.review" { if lens == .worker { selectedTab = 1 } else { route(.tasks) } }
         else if k.hasPrefix("material") { noteTarget = .material }
         else if k == "agreement" { noteTarget = .documents }
+        else if k == "staff.data" || k == "insurance.due" { noteTarget = .staff }
         else if k == "contract.deadline" { noteTarget = .contracts }
         else if k == "inspection" { noteTarget = .inspections }
         else if k == "form.submitted" { noteTarget = .forms }
@@ -94,6 +95,7 @@ struct NoteSheets: ViewModifier {
                 case .documents: NavigationStack { DocumentsNativeView() }
                 case .autopilot: NavigationStack { PlanningView() }
                 case .objects: NavigationStack { ObjectsWithDue() }
+                case .staff: NavigationStack { StaffView() }
                 }
             }
             .environmentObject(state)

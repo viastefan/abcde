@@ -7,7 +7,7 @@ import type { AppNotification } from "./types";
  * sonst sagt sie nichts mehr. `important` setzt die Person selbst und gilt vor der Regel; Gelesenes verliert die Marke der Regel.
  */
 export type Level = "dringend" | "wichtig";
-const ASKS = new Set(["absence.request", "swap.request", "shift.request", "correction.request", "location.request", "agreement", "wage.change", "ki.wartet", "note.damage", "device.due", "service.due", "chat.report"]);
+const ASKS = new Set(["absence.request", "swap.request", "shift.request", "correction.request", "location.request", "agreement", "wage.change", "staff.data", "insurance.due", "ki.wartet", "note.damage", "device.due", "service.due", "chat.report"]);
 
 export function levelOf(n: AppNotification, now = new Date()): Level | undefined {
   if (n.important === true) return "wichtig";

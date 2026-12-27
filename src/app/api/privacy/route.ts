@@ -1,4 +1,5 @@
 import { getPass, passPaths } from "@/lib/market-pass";
+import { ownStaff } from "@/lib/staff";
 import { NextResponse } from "next/server";
 import { dropArchiv } from "@/lib/archiv";
 import { removeIosDevice } from "@/lib/apns";
@@ -123,6 +124,7 @@ export async function POST(req: Request) {
       schedule,
       marketProfile: market,
       marketPass: await getPass(me.email),
+      staffData: await ownStaff(me),
       pushDevices: devices.map((d) => ({ type: "iPhone", createdAt: d.createdAt })),
     };
     return new NextResponse(JSON.stringify(payload, null, 2), {
