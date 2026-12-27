@@ -121,8 +121,11 @@ function aufgaben() {
 /** Marktstand für „Mehr" (Stefan, 27.12.2026, 12:09: „weißer, verfeinert, komplexer"): fast weiß, Hellblau nur als Hauch, dafür feine Teile:
  *  Lattung, Rahmen, Kedern an der Markise, Lichterkette, Schild, Regal und auf der Theke, worum es geht: Eimer, Sprühflaschen, Tücher. */
 function markt() {
-  const w = mat("#ffffff", 0.42, { clearcoat: 0.45 }), off = mat("#f6f8fb", 0.55), mist = mat("#e6f0fb", 0.5), sky = mat("#c9e1fa", 0.42, { clearcoat: 0.5 }), blue = mat("#86bdf6", 0.36, { clearcoat: 0.7 }), sand = mat("#f8eed9", 0.6);
-  const metal = mat("#eef2f7", 0.24, { clearcoat: 1, clearcoatRoughness: 0.12 }), glass = mat("#d8eafc", 0.12, { clearcoat: 1, clearcoatRoughness: 0.05 }), glow = mat("#fff0d8", 0.3, { emissive: "#ffcf8a", emissiveIntensity: night ? 0.7 : 0.3 });
+  // Dunkel ist der ganze Stand aus Graphit und sitzt ruhig in der Karte, nur die Lichterkette leuchtet (Stefan, 27.12.2026, 14:27).
+  const m2 = (hell, dunkel, rough, extra) => mat(night ? dunkel : hell, rough, extra);
+  const w = m2("#ffffff", "#3b4149", 0.42, { clearcoat: 0.45 }), off = m2("#f6f8fb", "#2d3239", 0.55), mist = m2("#e6f0fb", "#2c3a4a", 0.5), sky = m2("#c9e1fa", "#294f7c", 0.42, { clearcoat: 0.5 }), blue = m2("#86bdf6", "#4683c4", 0.36, { clearcoat: 0.7 }), sand = m2("#f8eed9", "#4b453a", 0.6), hell = m2("#ffffff", "#d5e6f8", 0.4);
+  const metal = m2("#eef2f7", "#59616c", 0.24, { clearcoat: 1, clearcoatRoughness: 0.12 }), glass = m2("#d8eafc", "#3d6288", 0.12, { clearcoat: 1, clearcoatRoughness: 0.05 }), glow = m2("#fff0d8", "#ffd9a0", 0.3, { emissive: "#ffc27a", emissiveIntensity: night ? 0.75 : 0.3 });
+  if (night) for (const x of [-1.05, 0, 1.05]) { const l = new THREE.PointLight(0xffc987, 1.15, 2.6, 1.6); l.position.set(x, 1.78, 0.62); g.add(l); }
   const cyl = (r1, r2, h, seg = 36) => new THREE.CylinderGeometry(r1, r2, h, seg), W = 3.1, D = 1.7, F = D / 2;
   // Sockel und Korpus mit Lattung
   add(rbox(W + 0.02, 0.12, D + 0.02, 0.04), mist, 0, 0.07, 0); add(rbox(W - 0.06, 0.84, D - 0.06, 0.05), w, 0, 0.53, 0);
@@ -131,7 +134,7 @@ function markt() {
   add(rbox(W + 0.03, 0.06, 0.05, 0.02), off, 0, 0.18, F + 0.005); add(rbox(W + 0.03, 0.06, 0.05, 0.02), off, 0, 0.87, F + 0.005);
   // Schild vorn in der Mitte: ein Haken im Rahmen
   add(extr(rr(0.98, 0.5, 0.16), 0.05, 0.02), w, -0.1, 0.53, F + 0.05); add(extr(rr(0.84, 0.37, 0.12), 0.02, 0.012), sky, -0.1, 0.53, F + 0.088);
-  { const c = new THREE.CatmullRomCurve3([[-0.11, 0.0], [-0.03, -0.085], [0.13, 0.09]].map(([x, y]) => new THREE.Vector3(x, y, 0)), false, "catmullrom", 0.02); add(new THREE.TubeGeometry(c, 40, 0.032, 14), w, -0.1, 0.53, F + 0.125); }
+  { const c = new THREE.CatmullRomCurve3([[-0.11, 0.0], [-0.03, -0.085], [0.13, 0.09]].map(([x, y]) => new THREE.Vector3(x, y, 0)), false, "catmullrom", 0.02); add(new THREE.TubeGeometry(c, 40, 0.032, 14), hell, -0.1, 0.53, F + 0.125); }
   // Theke: zwei Lagen mit Kante
   add(rbox(W + 0.16, 0.05, D + 0.16, 0.022), sky, 0, 0.965, 0); add(rbox(W + 0.26, 0.09, D + 0.26, 0.042), sand, 0, 1.035, 0);
   const T = 1.08;
@@ -146,7 +149,7 @@ function markt() {
   [[-1.15, 0.34, 0.3, w], [-0.76, 0.3, 0.22, sky], [-0.36, 0.34, 0.34, off], [0.86, 0.36, 0.26, w], [1.2, 0.26, 0.34, mist]].forEach(([x, bw, h, m]) => { add(rbox(bw, h, 0.28, 0.03), m, x, 1.645 + h / 2, -F + 0.24); add(rbox(bw * 0.28, h + 0.004, 0.286, 0.01), m === w ? sky : w, x, 1.645 + h / 2, -F + 0.24); });
   for (const x of [0.08, 0.34, 0.58]) { add(cyl(0.09, 0.09, 0.2, 28), glass, x, 1.75, -F + 0.24); add(cyl(0.095, 0.095, 0.04, 28), w, x, 1.87, -F + 0.24); }
   // Markise: neun Bahnen mit Kedern, vorn rund ausgeschnitten und mit feinem Saum
-  const dach = mat(night ? "#a9cdf5" : "#84b3ee", 0.6, { clearcoat: 0.1 }), n = 9, bw = (W + 0.56) / n, tilt = 0.38, L = D + 0.78;
+  const dach = m2("#84b3ee", "#275fa3", 0.6, { clearcoat: 0.1 }), n = 9, bw = (W + 0.56) / n, tilt = 0.38, L = D + 0.78;
   for (let i = 0; i < n; i++) {
     const m = i % 2 ? dach : w, x = -((n - 1) / 2) * bw + i * bw, roof = new THREE.Group(); roof.position.set(x, 2.68, 0.02); roof.rotation.x = tilt; g.add(roof);
     add(rbox(bw * 0.992, 0.07, L, 0.032), m, 0, 0, 0, roof);
@@ -188,15 +191,15 @@ function markt() {
   for (const [x, z] of [[-1.05, 0.78], [0.2, 0.74]]) { const t = add(rbox(0.24, 0.13, 0.018, 0.02), w, x, T + 0.09, z); t.rotation.x = -0.3; const l = add(rbox(0.13, 0.022, 0.01, 0.005), blue, x, T + 0.1, z + 0.012); l.rotation.x = -0.3; }
   cam.position.set(0, 2.9, 8.6); cam.fov = 31.5; cam.lookAt(0, 1.5, 0); cam.updateProjectionMatrix();
   // Heller als die übrigen Figuren: mehr Umgebungslicht, weniger harte Sonne, damit Weiß weiß bleibt.
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xeaf2fb, night ? 0.35 : 0.85)); licht = night ? 0.9 : 0.72;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xeaf2fb, night ? 0.2 : 0.85)); licht = night ? 0.8 : 0.72;
 }
 
 // ---------- Gebäude je Objektart (Stefan, 26.12.2026, 10:55: „Hotel bei Hotel, Kaufhaus bei Kaufhaus") ----------
 // Helle Wände, Blau der Marke, etwas Sand: dieselben Farben wie der Marktstand, der ihm gefällt.
 const C = night
-  ? { wall: "#ccd1d8", side: "#b6bcc5", trim: "#e6e9ed", deep: "#5f9fde", blue: "#6aa9e6", sky: "#9ccaf5", sand: "#d8c190", glass: "#7fb3e6", lit: "#ffe6ae", leaf: "#939ca7", step: "#9da4ad" }
+  ? { wall: "#363c45", side: "#2b3037", trim: "#4a525d", deep: "#1f5796", blue: "#2563ab", sky: "#3f7fc6", sand: "#574e3e", glass: "#2b4259", lit: "#f0bf78", leaf: "#2b323a", step: "#282d34" } // Graphit statt Weiß (Stefan, 27.12.2026, 14:27)
   : { wall: "#ffffff", side: "#eef1f5", trim: "#ffffff", deep: "#5fabf5", blue: "#92c9fb", sky: "#bfe0fd", sand: "#f3dfb6", glass: "#a6d2fc", lit: "#fdeecb", leaf: "#c4dffa", step: "#edf0f3" };
-const M = {}; for (const k in C) M[k] = mat(C[k], k === "glass" ? 0.14 : 0.55, k === "glass" ? { clearcoat: 1, clearcoatRoughness: 0.05 } : k === "lit" ? { emissive: "#ffd98a", emissiveIntensity: night ? 0.7 : 0.22 } : (k === "wall" || k === "trim") && !night ? { emissive: "#eef4fb", emissiveIntensity: 0.13 } : {});
+const M = {}; for (const k in C) M[k] = mat(C[k], k === "glass" ? 0.14 : 0.55, k === "glass" ? { clearcoat: 1, clearcoatRoughness: 0.05 } : k === "lit" ? { emissive: night ? "#ffb95e" : "#ffd98a", emissiveIntensity: night ? 0.5 : 0.22 } : (k === "wall" || k === "trim") && !night ? { emissive: "#eef4fb", emissiveIntensity: 0.13 } : {});
 const bush = (x, z, s) => add(new THREE.SphereGeometry(s, 32, 24), M.leaf, x, s * 0.82, z);
 const bushes = (f, w) => { bush(-w, f + 0.32, 0.2); bush(-w + 0.3, f + 0.4, 0.14); bush(w, f + 0.32, 0.18); bush(w - 0.28, f + 0.4, 0.13); };
 /** Ein Fenster mit Rahmen und Bank an der Wand `w` (Gruppe, deren +z nach außen zeigt). */
@@ -335,7 +338,7 @@ function autohaus() {
   for (let i = 0; i < 5; i++) add(rbox(0.035, 1.24, 0.07, 0.01), M.trim, -1.45 + i * 0.725, 0.72, f - 0.46); for (const x of [-1.45, 1.45]) add(new THREE.CylinderGeometry(0.04, 0.04, H, 20), M.trim, x, H / 2, f + 0.1);
   windows(W, D - 0.5, 0.8, 1, 0.6, 3, 1, 0.5, 0.6, (s) => s === 0 || s === 2);
   const c = new THREE.Group(); c.position.set(-0.1, 0.02, f + 0.42); c.rotation.y = 0.12; g.add(c); add(rbox(1.35, 0.3, 0.62, 0.12), M.deep, 0, 0.29, 0, c); add(rbox(0.78, 0.3, 0.54, 0.13), M.sky, -0.05, 0.53, 0, c); add(rbox(0.5, 0.08, 0.5, 0.03), M.deep, -0.05, 0.67, 0, c);
-  for (const x of [-0.42, 0.42]) for (const z of [-0.29, 0.29]) { const w = add(new THREE.CylinderGeometry(0.145, 0.145, 0.1, 36), mat("#8d949d", 0.7), x, 0.145, z, c); w.rotation.x = Math.PI / 2; const h = add(new THREE.CylinderGeometry(0.07, 0.07, 0.12, 24), M.trim, x, 0.145, z, c); h.rotation.x = Math.PI / 2; } add(rbox(0.04, 0.07, 0.42, 0.02), M.lit, 0.67, 0.32, 0, c);
+  for (const x of [-0.42, 0.42]) for (const z of [-0.29, 0.29]) { const w = add(new THREE.CylinderGeometry(0.145, 0.145, 0.1, 36), mat(night ? "#1d2126" : "#8d949d", 0.7), x, 0.145, z, c); w.rotation.x = Math.PI / 2; const h = add(new THREE.CylinderGeometry(0.07, 0.07, 0.12, 24), M.trim, x, 0.145, z, c); h.rotation.x = Math.PI / 2; } add(rbox(0.04, 0.07, 0.42, 0.02), M.lit, 0.67, 0.32, 0, c);
 }
 ({ haus: buero, schluessel, chat, kalender, aufgaben, markt, buero, hotel, kaufhaus, praxis, schule, kita, wohnen, halle, oeffentlich, gastro, fitness, autohaus })[what]();
 g.rotation.y = turn;

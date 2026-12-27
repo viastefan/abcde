@@ -31,6 +31,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -157,13 +161,19 @@ fun MarketTeaser(lead: Boolean, onOpen: () -> Unit) {
     val c = Schifta.colors
     Box(
         Modifier.fillMaxWidth().clip(CardShape).background(c.card).drawBehind {
-            drawRect(Brush.linearGradient(0.25f to c.buttonBg.copy(alpha = 0f), 1f to c.buttonBg.copy(alpha = 0.22f), start = Offset(0f, size.height / 2), end = Offset(size.width, 0f)))
-            drawRect(Brush.radialGradient(listOf(Color(0xFFEBD3A2).copy(alpha = 0.42f), Color(0xFFEBD3A2).copy(alpha = 0f)), center = Offset(size.width * 0.9f, size.height * 1.05f), radius = 170.dp.toPx()))
+            drawRect(Brush.linearGradient(0.25f to c.buttonBg.copy(alpha = 0f), 1f to c.buttonBg.copy(alpha = if (c.isDark) 0.11f else 0.22f), start = Offset(0f, size.height / 2), end = Offset(size.width, 0f)))
+            drawRect(Brush.radialGradient(listOf(Color(0xFFEBD3A2).copy(alpha = if (c.isDark) 0.1f else 0.42f), Color(0xFFEBD3A2).copy(alpha = 0f)), center = Offset(size.width * 0.9f, size.height * 1.05f), radius = 170.dp.toPx()))
         }.border(1.dp, c.edge, CardShape).clickable(role = Role.Button, onClick = onOpen).heightIn(min = 184.dp),
     ) {
         Image(
             de.schifta.app.ui.theme.painterResource(R.drawable.figur_markt), contentDescription = null,
-            modifier = Modifier.matchParentSize().wrapContentSize(Alignment.BottomEnd, unbounded = true).offset(x = 58.dp, y = 32.dp).size(width = 238.dp, height = 210.dp),
+            // Im Dunkeln läuft der Stand unten in die Karte aus, statt hart abzuschneiden (Stefan, 27.12.2026, 14:27: „eingebettet").
+            modifier = Modifier.matchParentSize().wrapContentSize(Alignment.BottomEnd, unbounded = true).offset(x = 58.dp, y = 32.dp).size(width = 238.dp, height = 210.dp)
+                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                .drawWithContent {
+                    drawContent()
+                    if (c.isDark) drawRect(Brush.verticalGradient(0.6f to Color.Black, 0.86f to Color.Black.copy(alpha = 0.3f)), blendMode = BlendMode.DstIn)
+                },
         )
         Column(Modifier.align(Alignment.CenterStart).padding(start = 20.dp, top = 22.dp, bottom = 22.dp, end = 180.dp)) {
             de.schifta.app.ui.home.BetaTag(Modifier.padding(bottom = 9.dp))
