@@ -9,6 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -348,7 +349,7 @@ private fun ConsentCard(vm: MainViewModel, onLater: () -> Unit) {
         Text(stringResource(R.string.aven_consent_title), style = MaterialTheme.typography.titleLarge, color = c.ink)
         VSpace(8.dp)
         Text(stringResource(R.string.aven_consent_text), style = MaterialTheme.typography.bodyMedium, color = c.soft)
-        TextKey(stringResource(R.string.aven_privacy), { Intents.openUrl(context, "https://www.stundello.de/datenschutz") }, color = c.accent)
+        TextKey(stringResource(R.string.aven_privacy), { Intents.openUrl(context, "https://www.stundello.de/datenschutz") }, Modifier.offset(x = (-16).dp), color = c.accent)
         VSpace(6.dp)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) {

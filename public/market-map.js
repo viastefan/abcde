@@ -10,7 +10,7 @@
     ".smap-over{pointer-events:none}.smap-pins{pointer-events:none}.smap-g .smap-pins{inset:auto;left:0;top:0}" +
     ".smap-pin{position:absolute;display:block;margin:0;padding:0 12px;height:36px;border:0;border-radius:99px;background:var(--c);color:#fff;font:800 15px/36px inherit;font-family:inherit;font-size:15px;font-weight:800;line-height:36px;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums;transform:translate(-50%,-50%);box-shadow:0 1px 3px rgb(0 0 0/.16);cursor:pointer;pointer-events:auto;outline:0;-webkit-tap-highlight-color:transparent;transition:scale .18s}" +
     ".smap-pin:active{scale:.93}.smap-pin.is-top{box-shadow:0 0 0 3px #fff,0 1px 4px rgb(0 0 0/.18);z-index:2}.smap-pin.is-new:before{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 3px var(--c);animation:smapPing 1.7s ease-out infinite}@keyframes smapPing{to{opacity:0;transform:scale(1.7)}}" +
-    ".smap-me{position:absolute;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#3f6fae center/cover;color:#fff;font-size:15px;font-weight:800;transform:translate(-50%,-50%);box-shadow:0 0 0 3px #fff,0 1px 4px rgb(0 0 0/.16)}" +
+    ".smap-me{position:absolute;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#4b9bf0 center/cover;color:#fff;font-size:15px;font-weight:800;transform:translate(-50%,-50%);box-shadow:0 0 0 3px #fff,0 1px 4px rgb(0 0 0/.16)}" +
     "@media (prefers-reduced-motion:reduce){.smap-pin.is-new:before{animation:none}}";
   var CALM = [{ stylers: [{ saturation: -45 }] }, { featureType: "poi", stylers: [{ visibility: "off" }] }, { featureType: "transit", stylers: [{ visibility: "off" }] }, { featureType: "road", elementType: "labels.icon", stylers: [{ visibility: "off" }] }];
   var NIGHT = [{ elementType: "geometry", stylers: [{ color: "#1d2023" }] }, { elementType: "labels.text.fill", stylers: [{ color: "#a3a8b0" }] }, { elementType: "labels.text.stroke", stylers: [{ color: "#14161a" }] }, { featureType: "road", elementType: "geometry", stylers: [{ color: "#2d3138" }] }, { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#3a3f49" }] }, { featureType: "water", elementType: "geometry", stylers: [{ color: "#12171d" }] }].concat(CALM);
@@ -56,7 +56,7 @@
       /* Punkt am echten Ort, feine Linie zum Preis. */
       layer.innerHTML = '<svg width="1" height="1" style="position:absolute;left:0;top:0;overflow:visible" aria-hidden="true">' + list.map(function (q) {
         if (Math.abs(q.x - q.ox) + Math.abs(q.y - q.oy) < 12) return "";
-        var c = /^#[0-9a-f]{6}$/i.test(q.p.color) ? q.p.color : "#3f6fae";
+        var c = /^#[0-9a-f]{6}$/i.test(q.p.color) ? q.p.color : "#4b9bf0";
         return '<line x1="' + q.ox + '" y1="' + q.oy + '" x2="' + q.x + '" y2="' + q.y + '" stroke="' + c + '" stroke-width="2.5"/><circle cx="' + q.ox + '" cy="' + q.oy + '" r="5" fill="' + c + '" stroke="#fff" stroke-width="2"/>';
       }).join("") + "</svg>";
       var m = document.createElement("span"); m.className = "smap-me"; m.style.left = me.x + "px"; m.style.top = me.y + "px";
@@ -65,7 +65,7 @@
       list.forEach(function (q) {
         var b = document.createElement("button"); b.type = "button";
         b.className = "smap-pin" + (q.p.top ? " is-top" : "") + (q.p.fresh ? " is-new" : "");
-        b.style.left = q.x + "px"; b.style.top = q.y + "px"; b.style.setProperty("--c", /^#[0-9a-f]{6}$/i.test(q.p.color) ? q.p.color : "#3f6fae");
+        b.style.left = q.x + "px"; b.style.top = q.y + "px"; b.style.setProperty("--c", /^#[0-9a-f]{6}$/i.test(q.p.color) ? q.p.color : "#4b9bf0");
         b.innerHTML = esc(q.p.label); b.setAttribute("aria-label", q.p.title || q.p.label);
         b.addEventListener("click", function (e) { e.stopPropagation(); onPick(q.p.id); });
         layer.appendChild(b);
@@ -84,7 +84,7 @@
         var f = base.firstChild; f.style.width = Math.round(w / s) + "px"; f.style.height = Math.round(h / s) + "px"; f.style.transform = "translate(-50%,-50%) scale(" + s + ")";
       }
       over.style.display = "";
-      over.innerHTML = '<defs><mask id="smapm"><rect width="100%" height="100%" fill="#fff"/><circle cx="' + w / 2 + '" cy="' + h / 2 + '" r="' + R + '" fill="#000"/></mask></defs><rect width="100%" height="100%" mask="url(#smapm)" fill="' + (d.dark ? "#0d0e10" : "#fff") + '" fill-opacity="' + (d.dark ? 0.5 : 0.42) + '"/><circle cx="' + w / 2 + '" cy="' + h / 2 + '" r="' + R + '" fill="#3f6fae" fill-opacity=".07" stroke="#3f6fae" stroke-width="2.5"/>';
+      over.innerHTML = '<defs><mask id="smapm"><rect width="100%" height="100%" fill="#fff"/><circle cx="' + w / 2 + '" cy="' + h / 2 + '" r="' + R + '" fill="#000"/></mask></defs><rect width="100%" height="100%" mask="url(#smapm)" fill="' + (d.dark ? "#0d0e10" : "#fff") + '" fill-opacity="' + (d.dark ? 0.5 : 0.42) + '"/><circle cx="' + w / 2 + '" cy="' + h / 2 + '" r="' + R + '" fill="#4b9bf0" fill-opacity=".07" stroke="#4b9bf0" stroke-width="2.5"/>';
       var c = world(d.lat, d.lng), k = Math.pow(2, z);
       draw(function (la, ln) { var p = world(la, ln); return { x: w / 2 + (p.x - c.x) * k, y: h / 2 + (p.y - c.y) * k }; }, { w: w, h: h });
     }
@@ -93,7 +93,7 @@
       if (!map || wasDark !== d.dark) {
         wasDark = d.dark; base.innerHTML = ""; over.style.display = "none"; root.classList.add("smap-g");
         map = new lib.Map(base, { center: { lat: d.lat, lng: d.lng }, zoom: 10, disableDefaultUI: true, styles: d.dark ? NIGHT : CALM, backgroundColor: d.dark ? "#1c1f22" : "#e9ebe6", gestureHandling: "cooperative", clickableIcons: false, keyboardShortcuts: false, isFractionalZoomEnabled: true });
-        ring = new lib.Circle({ map: map, fillColor: "#3f6fae", fillOpacity: 0.08, strokeColor: "#3f6fae", strokeWeight: 1.5, clickable: false });
+        ring = new lib.Circle({ map: map, fillColor: "#4b9bf0", fillOpacity: 0.08, strokeColor: "#4b9bf0", strokeWeight: 1.5, clickable: false });
         pane = new lib.OverlayView();
         pane.onAdd = function () { pane.getPanes().overlayMouseTarget.appendChild(layer); };
         pane.draw = function () { var pr = pane.getProjection(); if (pr) draw(function (la, ln) { return pr.fromLatLngToDivPixel(new lib.LatLng(la, ln)); }, null); };

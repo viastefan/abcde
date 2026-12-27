@@ -1,7 +1,7 @@
 import { after, NextResponse } from "next/server";
 import { createSessionToken, findUser, sessionCookieHeader } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
-import { claimDemoRoom, ensureDemoData, ensureDemoFree, prepareDemoRoom } from "@/lib/demo";
+import { claimDemoRoom, ensureDemoData, ensureDemoFree, healDemoCrew, prepareDemoRoom } from "@/lib/demo";
 import { demoRoomOf } from "@/lib/demo-room";
 import { clientIp, rateLimitOk } from "@/lib/ratelimit";
 import { currentUser } from "@/lib/session";
@@ -44,6 +44,7 @@ export async function POST(req: Request) {
     if (seen && (!want || firm?.id === want)) break;
     await new Promise((r) => setTimeout(r, 400));
   }
+  if (user === admin) await healDemoCrew(room).catch(() => undefined);
   if (!have) after(() => prepareDemoRoom().catch(() => undefined));
   const token = createSessionToken({ id: user.id, email: user.email, name: user.name, role: user.role, epoch: user.sessionEpoch || 0, demo: true });
   return NextResponse.json({ ok: true, demo: true, role: user.role }, { headers: { "Set-Cookie": sessionCookieHeader(token) } });

@@ -487,6 +487,18 @@ data class AdminOverview(
     val company: JsonElement? = null,
 )
 
+/** GET /api/timesheet?day=…: wer an einem Tag gearbeitet hat, wie lange und was es kostet (nur Leitung). */
+@Serializable data class DayGoodwill(val minutes: Int = 0)
+@Serializable
+data class DayRow(
+    val id: String = "", val email: String = "", val name: String = "", val label: String? = null, val status: String? = null,
+    val startAt: String = "", val endAt: String? = null, val minutes: Int = 0, val goodwill: DayGoodwill? = null, val wage: Double? = null,
+) { val all: Int get() = minutes + (goodwill?.minutes ?: 0) }
+@Serializable data class DayRows(val rows: List<DayRow> = emptyList(), val total: Double? = null)
+
+/** GET/POST /api/archiv: das eigene Archiv hinter der Profilkarte, mit Kontonummer und Code. */
+@Serializable data class ArchiveState(val number: String = "", val on: Boolean = false, val code: String? = null, val url: String? = null)
+
 // ── Hüllen ──────────────────────────────────────────────────────────────
 
 @Serializable data class ProvidersResponse(val google: Boolean = false)

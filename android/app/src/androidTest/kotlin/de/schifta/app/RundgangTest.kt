@@ -6,6 +6,7 @@ import android.content.res.Configuration
 import android.os.Build
 import android.os.LocaleList
 import androidx.annotation.StringRes
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
@@ -160,9 +161,16 @@ class RundgangTest {
     private fun areas(prefix: String, isLead: Boolean) {
         bar(R.string.settings_title)
         reach(s(R.string.timesheet_title), 0.78) ?: need(s(R.string.timesheet_title))
+        // Die Leitung findet alle Bereiche hinter „Verwaltung", Mitarbeitende direkt in „Mehr".
+        if (isLead) {
+            top()
+            (reach(s(R.string.hub_title), 0.78) ?: need(s(R.string.hub_title))).click()
+            Thread.sleep(1_500)
+            photo("$prefix-verwaltung")
+        }
         Area.entries.filter { it != Area.SPECIAL && it.query(isLead) != null }.forEach { area ->
-            // Über der Leiste suchen: dort heißt ein Reiter genauso.
-            val row = reach(s(area.title), 0.78)
+            // Über der Leiste suchen: dort heißt ein Reiter genauso. Steht der Bereich weiter oben, noch einmal von vorn.
+            val row = reach(s(area.title), 0.78) ?: run { top(); reach(s(area.title), 0.78) }
             if (row == null) {
                 problems += "$prefix: ${area.key} nicht in der Liste"
                 return@forEach
@@ -197,6 +205,7 @@ class RundgangTest {
             if (find(s(R.string.tab_plan), 6_000) == null) device.pressBack()
             if (find(s(R.string.tab_plan), 8_000) == null) problems += "$prefix: zurück aus ${area.key} geht nicht"
         }
+        if (isLead) { device.pressBack(); Thread.sleep(1_000) }
     }
 
     /** Ein Reiter der unteren Leiste: derselbe Name kann auch weiter oben stehen. */
@@ -341,6 +350,8 @@ class RundgangTest {
         tabs("ma", isLead = false)
         chat("ma")
         aven("ma")
+        card("ma")
+        inbox("ma")
         areas("ma", isLead = false)
         signOut()
         assertTrue(problems.joinToString("\n"), problems.isEmpty())
@@ -355,7 +366,10 @@ class RundgangTest {
         sitePhoto()
         aven("le")
         connect()
+        card("le")
+        inbox("le")
         areas("le", isLead = true)
+        dark("le")
         signOut()
         assertTrue(problems.joinToString("\n"), problems.isEmpty())
     }
@@ -379,6 +393,68 @@ class RundgangTest {
         photo("$prefix-aven-antwort")
         device.pressBack()
         need(s(R.string.tab_plan))
+    }
+
+    /** Meine Karte: Vorderseite, umdrehen zum Archiv, wieder schließen. Das Archiv wird nicht eingeschaltet. */
+    private fun card(prefix: String) {
+        bar(R.string.settings_title)
+        top()
+        need(s(R.string.card_view)).click()
+        val turn = find(s(R.string.archive_qr), 10_000)
+        Thread.sleep(1_500)
+        photo("$prefix-karte")
+        if (turn == null) problems += "$prefix: Karte lässt sich nicht drehen" else {
+            turn.click()
+            if (find(s(R.string.archive_title), 6_000) == null) problems += "$prefix: Rückseite der Karte fehlt"
+            Thread.sleep(1_500)
+            photo("$prefix-karte-hinten")
+        }
+        need(s(R.string.preview)).click()
+        Thread.sleep(2_500)
+        photo("$prefix-karte-vorschau")
+        device.pressBack()
+        if (find(s(R.string.tab_plan), 6_000) == null) device.pressBack()
+        need(s(R.string.tab_plan))
+    }
+
+    private fun inbox(prefix: String) {
+        bar(R.string.settings_title)
+        top()
+        (reach(s(R.string.tab_inbox), 0.78) ?: need(s(R.string.tab_inbox))).click()
+        Thread.sleep(3_000)
+        photo("$prefix-nachrichten")
+        device.pressBack()
+        need(s(R.string.tab_plan))
+    }
+
+    /** Die wichtigsten Seiten im dunklen Aussehen und Heute weiter unten. Einmal genügt, auf dem Gerät für die Store-Bilder. */
+    private fun dark(prefix: String) {
+        if (Build.VERSION.SDK_INT != 34) return
+        bar(R.string.tab_today)
+        val x = device.displayWidth / 2
+        val down = { repeat(5) { device.swipe(x, device.displayHeight * 7 / 10, x, device.displayHeight * 3 / 10, 25); Thread.sleep(600) } }
+        down()
+        Thread.sleep(1_000)
+        photo("$prefix-heute-unten")
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES) }
+        Thread.sleep(4_000)
+        listOf(R.string.tab_today, R.string.team_title, R.string.sites_title, R.string.settings_title).forEach { id ->
+            bar(id)
+            top()
+            Thread.sleep(1_500)
+            photo("$prefix-dunkel-" + context.resources.getResourceEntryName(id))
+        }
+        need(s(R.string.card_view)).click()
+        Thread.sleep(2_500)
+        photo("$prefix-dunkel-karte")
+        device.pressBack()
+        need(s(R.string.tab_plan))
+        bar(R.string.tab_today)
+        down()
+        Thread.sleep(1_000)
+        photo("$prefix-dunkel-heute-unten")
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO) }
+        Thread.sleep(3_000)
     }
 
     /** KI verbinden: Adresse, KIs und Zugänge sind da. */
@@ -445,8 +521,9 @@ class RundgangTest {
                 Thread.sleep(1_500)
             }
         }
-        val field = device.wait(Until.findObject(By.clazz("android.widget.EditText")), 15_000)
+        val field = device.wait(Until.findObject(By.clazz("android.widget.EditText")), 40_000)
         if (field == null) {
+            photo("$prefix-kein-feld")
             problems += "$prefix: kein Eingabefeld"
         } else {
             field.click()

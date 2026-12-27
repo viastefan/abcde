@@ -37,7 +37,7 @@ function EchteKarte() {
       h = k;
     };
     if ((window as unknown as KW).SchiftaMap) start();
-    else { const sk = document.createElement("script"); sk.src = "/market-map.js?v=4"; sk.onload = start; document.head.appendChild(sk); }
+    else { const sk = document.createElement("script"); sk.src = "/market-map.js?v=5"; sk.onload = start; document.head.appendChild(sk); }
     return () => { aus = true; h?.destroy(); };
   }, []);
   return <div ref={el} className="bt-echt" />;

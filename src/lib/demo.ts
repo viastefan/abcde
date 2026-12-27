@@ -561,3 +561,14 @@ export async function healDemoMember(me: StoredUser): Promise<StoredUser> {
   await saveUser(healed);
   return healed;
 }
+
+/** Dasselbe für die ganze Mannschaft, wenn die Leitung ausprobiert: sonst steht sie allein in ihrer Firma (Android, 27.12.2026). */
+export async function healDemoCrew(room: string): Promise<void> {
+  const acc = demoAccounts(room);
+  const firm = (await getJson<{ companyId: string }>(acc.pointer))?.companyId || "";
+  if (!firm) return;
+  await Promise.all(([[acc.worker, "Kerstin Beispiel", "p19"], [acc.marco, "Marco Beispiel", "p14"], [acc.lena, "Lena Beispiel", "p11"]] as const).map(async ([mail, name, face]) => {
+    // Fehlt das Konto ganz, wird es neu angelegt, sonst nur wieder zugeordnet.
+    await healDemoMember(await ensureUser(mail, name, "solo", face, firm));
+  }));
+}

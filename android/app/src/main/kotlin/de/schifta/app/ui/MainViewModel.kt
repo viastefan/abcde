@@ -155,6 +155,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     suspend fun adminLive(): List<de.schifta.app.core.LiveRow> = runCatching { api.adminLive().live }.getOrDefault(emptyList())
 
+    suspend fun dayRows(): de.schifta.app.core.DayRows? = runCatching { api.dayRows(de.schifta.app.core.Fmt.dayKey(de.schifta.app.core.Fmt.today())) }.getOrNull()
+
+    suspend fun archive(action: String? = null): de.schifta.app.core.ArchiveState? = runCatching { api.archive(action) }.getOrNull()
+
     suspend fun allowLive(email: String): Boolean = runCatching { api.allowLive(email) }.isSuccess
 
     /** Vollständige Adresse zu einem Pfad der Website. */

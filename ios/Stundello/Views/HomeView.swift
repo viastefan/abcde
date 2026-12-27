@@ -631,7 +631,15 @@ struct ShiftCard: View {
                     .font(.pt(22, .bold)).tracking(-0.5)
                     .foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
                 let line = headLine(place)
-                if !line.isEmpty { Text(line).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85).contentTransition(.opacity) }
+                // Nie abgeschnitten: passt es nicht, fällt erst die Dauer weg, dann bricht es um.
+                if !line.isEmpty {
+                    ViewThatFits(in: .horizontal) {
+                        Text(line).lineLimit(1).fixedSize()
+                        Text(headLine(place, short: true)).lineLimit(1).fixedSize()
+                        Text(headLine(place, short: true)).lineLimit(2)
+                    }
+                    .font(.pt(15, .medium)).foregroundStyle(Palette.soft).contentTransition(.opacity)
+                }
             }
             Spacer(minLength: 0)
             headMenu
@@ -640,7 +648,7 @@ struct ShiftCard: View {
     }
     /// Der Tag, um den es geht: heute oder der des nächsten Einsatzes.
     private var day: Date { shift == nil ? upcoming.flatMap { Fmt.date(fromDayKey: $0.date) } ?? Date() : Date() }
-    private func headLine(_ place: String) -> String {
+    private func headLine(_ place: String, short: Bool = false) -> String {
         if place.isEmpty { return shift == nil ? T("Starte trotzdem, du wählst das Objekt.") : "" }
         if fresh != nil { return T("Neu angelegt") }
         let tomorrow = Calendar.current.isDateInTomorrow(day)
@@ -650,7 +658,7 @@ struct ShiftCard: View {
         var plan = ""
         if shift == nil, let e = upcoming, !e.timeRange.isEmpty {
             plan = [e.startTime, e.endTime].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " – ")
-            if let a = Self.minutes(e.startTime), let b = Self.minutes(e.endTime), a != b { plan += ", " + Self.brief(b > a ? b - a : b - a + 1440) }
+            if !short, let a = Self.minutes(e.startTime), let b = Self.minutes(e.endTime), a != b { plan += ", " + Self.brief(b > a ? b - a : b - a + 1440) }
         }
         return [shift == nil && tomorrow ? T("Morgen") : "", plan, rest, progress ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
     }

@@ -1,6 +1,9 @@
 package de.schifta.app.ui.inbox
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.unit.sp
+import de.schifta.app.ui.components.SectionTitle
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -71,6 +74,18 @@ private fun stamp(iso: String, locale: Locale): String {
     return if (date == Fmt.today()) Fmt.time(iso) else Fmt.dayShort(date, locale) + ", " + Fmt.time(iso)
 }
 
+/** Unter „Heute" und „Gestern" genügt die Uhrzeit, davor steht das Datum. */
+private fun short(iso: String, locale: Locale): String {
+    val date = Fmt.localDate(iso) ?: return ""
+    return if (!date.isBefore(Fmt.today().minusDays(1))) Fmt.time(iso) else Fmt.dayShort(date, locale)
+}
+
+private fun dayWord(iso: String): Int = when (Fmt.localDate(iso)) {
+    Fmt.today() -> R.string.today
+    Fmt.today().minusDays(1) -> R.string.day_yesterday
+    else -> R.string.day_earlier
+}
+
 /** Mehrere Nachrichten aus demselben Gespräch an einem Tag sind eine Zeile, wie `InboxPack` auf dem iPhone. Die neueste steht vorn. */
 private fun packs(list: List<AppNotification>): List<List<AppNotification>> =
     list.groupBy { n -> if (n.kind == "chat.message") n.title + "|" + n.createdAt.let { Fmt.localDate(it) } else n.id }.values.toList()
@@ -100,6 +115,9 @@ fun InboxScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false, onAre
         val rows = packs(inbox.notifications)
         items(rows.size, key = { "n-" + rows[it].first().id }) { i ->
             val pack = rows[i]
+            // „Heute", „Gestern", „Früher" über der ersten Nachricht des Tages.
+            val day = dayWord(pack.first().createdAt)
+            if (i == 0 || dayWord(rows[i - 1].first().createdAt) != day) SectionTitle(stringResource(day), Modifier.padding(top = if (i == 0) 0.dp else 16.dp, bottom = 12.dp))
             NotificationRow(pack, locale) {
                 open = pack
                 vm.markRead(pack)
@@ -235,14 +253,22 @@ private fun NotificationRow(pack: List<AppNotification>, locale: Locale, onClick
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 n.level?.let { LevelTag(it) }
-                Text(n.title, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Row {
+                    Text(n.title, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    Spacer(Modifier.width(10.dp))
+                    Text(short(n.createdAt, locale), style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp), color = c.faint, maxLines = 1, modifier = Modifier.padding(top = 2.dp))
+                    if (unread) {
+                        Spacer(Modifier.width(7.dp))
+                        // Mehrere ungelesene: die Anzahl statt des Punkts (Stefan, 26.12.2026, 21:43).
+                        if (fresh > 1) CountBadge(fresh, Modifier.padding(top = 1.dp)) else StatusDot(c.accent, Modifier.padding(top = 7.dp), size = 9.dp)
+                    }
+                }
                 if (n.body.isNotBlank()) Text(n.body, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                Text(stamp(n.createdAt, locale), style = MaterialTheme.typography.bodySmall, color = c.faint, modifier = Modifier.padding(top = 3.dp))
-            }
-            if (unread) {
-                Spacer(Modifier.width(12.dp))
-                // Mehrere ungelesene: die Anzahl statt des Punkts (Stefan, 26.12.2026, 21:43).
-                if (fresh > 1) CountBadge(fresh, Modifier.padding(top = 2.dp)) else StatusDot(c.accent, Modifier.padding(top = 6.dp), size = 10.dp)
+                // Antworten geht direkt von hier, an die Person, um die es geht (Stefan, 26.12.2026, 22:52).
+                if (n.replyTo != null) Box(
+                    Modifier.padding(top = 9.dp).clip(CircleShape).background(c.fill).clickable(role = Role.Button, onClick = onClick).heightIn(min = 40.dp).padding(horizontal = 15.dp),
+                    contentAlignment = Alignment.Center,
+                ) { Text(stringResource(if (n.repliedAt == null) R.string.nr_answer else R.string.nr_answered), style = MaterialTheme.typography.titleSmall, color = if (n.repliedAt == null) c.ink else c.soft, maxLines = 1) }
             }
         }
     }

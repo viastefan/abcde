@@ -1,5 +1,6 @@
 package de.schifta.app.ui.home
 
+import androidx.compose.runtime.key
 import de.schifta.app.ui.components.LocalPhotos
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.asImageBitmap
@@ -134,7 +135,8 @@ fun SiteMark(name: String, size: Dp = 44.dp, onColor: Boolean = false) {
 fun SiteThumb(name: String, size: Dp = 64.dp) {
     val photos = LocalPhotos.current
     val address = LocalSites.current.photo(name)
-    val picture by produceState(address?.let { photos?.now(it) }, address) { value = address?.let { photos?.load(it) } }
+    // Das Bild gehört zur Adresse, nicht zur Zeile: rückt jemand anderes nach, darf nie das alte Gesicht stehen bleiben.
+    val picture = key(address) { produceState(address?.let { photos?.now(it) }, address) { value = address?.let { photos?.load(it) } }.value }
     val shot = picture
     if (shot == null) SiteMark(name, size) else Image(shot.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(size).clip(RoundedCornerShape(size * 0.32f)))
 }

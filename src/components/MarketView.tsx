@@ -7,6 +7,7 @@
  * aktualisiert sich von selbst. Regeln: lib/market.ts. `home`: steht anstelle
  * von „Heute", wenn jemand ohne Firma arbeitet.
  */
+import { WordLoader } from "@/components/Logo";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
 import { ALERT_MIN, gigMinutes, gigPay, GIG_COLOR, GIG_KINDS, RADII, TEAM_MAX, type BookingView, type GigKind, type GigView, type MarketData, type Match, type PersonPublic, type Skills } from "@/lib/market-data";
@@ -267,7 +268,7 @@ export default function MarketView({ home = false }: { home?: boolean }) {
     return d;
   }, [load, take, t]);
 
-  if (!data || !view) return <div className="mk-wait" />;
+  if (!data || !view) return <div className="mk-wait"><WordLoader /></div>;
   const all = [...data.gigs, ...data.mine, ...(data.posted || [])];
   const open = all.find((g) => g.id === openId) || null;
   const gigs = data.gigs.filter((g) => !kind || g.kind === kind);

@@ -417,6 +417,14 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
     suspend fun company(): CompanyResponse = call(CompanyResponse.serializer(), "GET", "api/company")
 
     /** GET /api/admin/overview — nur Leitung. */
+    /** Der Tag des Teams in Stunden und Geld. */
+    suspend fun dayRows(day: String): DayRows = call(DayRows.serializer(), "GET", "api/timesheet", query = mapOf("day" to day))
+
+    /** Eigenes Archiv: ohne [action] nur lesen, sonst "on", "off" oder "new". */
+    suspend fun archive(action: String? = null): ArchiveState =
+        if (action == null) call(ArchiveState.serializer(), "GET", "api/archiv")
+        else call(ArchiveState.serializer(), "POST", "api/archiv", buildJsonObject { put("action", action) })
+
     suspend fun overview(): AdminOverview = call(AdminOverview.serializer(), "GET", "api/admin/overview")
 
     // ── Chat (/api/chat) ────────────────────────────────────────────────

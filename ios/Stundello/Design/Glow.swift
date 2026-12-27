@@ -11,7 +11,7 @@ enum PageTone {
 
 private let nightInk = Color(hex: 0x141518)
 
-/// Der Verlauf der großen Karten: das Licht wandert ganz langsam, mit „Bewegung reduzieren" steht es.
+/// Der Verlauf der großen Karten, hell in der Farbe des Objekts, nie mehr aus dem Dunklen (27.12.2026): das Licht wandert ganz langsam, mit „Bewegung reduzieren" steht es.
 struct DoneGlow: View {
     var tone: Color? = nil
     @Environment(\.accessibilityReduceMotion) private var still
@@ -19,7 +19,7 @@ struct DoneGlow: View {
     var body: some View {
         let light = tone.map { $0.mix(with: .white, by: 0.42) } ?? Color(hex: 0x7AC3FF)
         ZStack {
-            LinearGradient(stops: tone.map { c in [.init(color: c.mix(with: nightInk, by: 0.80), location: 0), .init(color: c.mix(with: nightInk, by: 0.42), location: 0.5), .init(color: c.mix(with: nightInk, by: 0.06), location: 1)] }
+            LinearGradient(stops: tone.map { c in [.init(color: c.mix(with: nightInk, by: 0.16), location: 0), .init(color: c, location: 0.55), .init(color: c.mix(with: .white, by: 0.24), location: 1)] }
                            ?? [.init(color: Color(hex: 0x2F7FD6), location: 0), .init(color: Color(hex: 0x4B9BF0), location: 0.55), .init(color: Color(hex: 0x74B7FA), location: 1)],
                            startPoint: .topLeading, endPoint: .bottomTrailing)
             GeometryReader { g in

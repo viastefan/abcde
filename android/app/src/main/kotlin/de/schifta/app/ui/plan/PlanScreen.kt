@@ -303,7 +303,7 @@ private fun Person(name: String, on: Boolean, modifier: Modifier, onClick: () ->
         face()
         Text(
             name, style = MaterialTheme.typography.bodyMedium, color = if (on) c.buttonFg else c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 6.dp).clip(CircleShape).background(if (on) c.buttonBg else Color.Transparent).padding(horizontal = 9.dp, vertical = 2.dp),
+            modifier = Modifier.padding(top = 6.dp).clip(CircleShape).background(if (on) c.buttonBg else Color.Transparent).padding(horizontal = if (on) 9.dp else 2.dp, vertical = 2.dp),
         )
     }
 }

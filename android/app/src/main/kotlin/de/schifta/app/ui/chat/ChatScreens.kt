@@ -110,7 +110,7 @@ private fun whenText(iso: String?, locale: Locale): String {
 
 /** Chat: alle Personen der Firma mit letzter Nachricht (GET /api/chat). */
 @Composable
-fun ChatListScreen(vm: MainViewModel, isLead: Boolean, onChat: (String) -> Unit, onAnnouncements: () -> Unit) {
+fun ChatListScreen(vm: MainViewModel, isLead: Boolean, onChat: (String) -> Unit, onAnnouncements: () -> Unit, head: Boolean = true) {
     val locale = appLocale()
     val safety by vm.safety.data.collectAsStateWithLifecycle()
     val ann by vm.announcements.data.collectAsStateWithLifecycle()
@@ -120,7 +120,7 @@ fun ChatListScreen(vm: MainViewModel, isLead: Boolean, onChat: (String) -> Unit,
         vm.announcements.refresh()
         if (isLead) vm.safety.refresh()
     }
-    ResourceList(vm.chats, title = stringResource(R.string.tab_chat), onRefresh = reload) { overview ->
+    ResourceList(vm.chats, title = if (head) stringResource(R.string.tab_chat) else null, statusBarInset = head, onRefresh = reload) { overview ->
         // Ansagen der Leitung: erste Zeile der Liste, kein eigener Reiter.
         ann?.takeIf { it.shown && overview.company != null }?.let { a ->
             item(key = "ansagen") { AnnouncementsRow(a, locale, onAnnouncements) }
@@ -566,8 +566,8 @@ fun AnnouncementsRow(ann: Announcements, locale: Locale, onClick: () -> Unit) {
     val unread = ann.unread
     SoftCard(onClick = onClick, padding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(48.dp).clip(CircleShape).background(c.fill), contentAlignment = Alignment.Center) {
-                Icon(ChatIcons.Megaphone, contentDescription = null, tint = c.ink, modifier = Modifier.size(24.dp))
+            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                Icon(ChatIcons.Megaphone, contentDescription = null, tint = c.ink, modifier = Modifier.size(28.dp))
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
