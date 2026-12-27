@@ -425,7 +425,6 @@
     <string name="invite_mail_out">%1$s скоро получит письмо и присоединится после входа.</string>
     <string name="invite_done">Готово</string>
     <string name="invite_more">Пригласить ещё</string>
-    <string name="team_people">%1$d человек</string>
     <string name="count_setting">Отсчёт на экране блокировки</string>
     <string name="count_soon">Смена скоро начнётся</string>
     <string name="count_running">Смена идёт</string>
@@ -618,4 +617,10 @@
     <string name="day_yesterday">Вчера</string>
     <string name="day_earlier">Ранее</string>
     <string name="nr_answered">Отвечено</string>
+    <plurals name="team_count">
+        <item quantity="one">%1$d человек</item>
+        <item quantity="few">%1$d человека</item>
+        <item quantity="many">%1$d человек</item>
+        <item quantity="other">%1$d человека</item>
+    </plurals>
 </resources>

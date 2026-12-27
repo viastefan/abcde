@@ -420,7 +420,6 @@
     <string name="invite_mail_out">%1$s will get an email shortly and joins after signing in.</string>
     <string name="invite_done">Done</string>
     <string name="invite_more">Invite someone else</string>
-    <string name="team_people">%1$d people</string>
     <string name="count_setting">Lock screen countdown</string>
     <string name="count_soon">Shift starts soon</string>
     <string name="count_running">Shift running</string>
@@ -605,4 +604,8 @@
     <string name="day_yesterday">Yesterday</string>
     <string name="day_earlier">Earlier</string>
     <string name="nr_answered">Answered</string>
+    <plurals name="team_count">
+        <item quantity="one">%1$d person</item>
+        <item quantity="other">%1$d people</item>
+    </plurals>
 </resources>

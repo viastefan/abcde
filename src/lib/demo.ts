@@ -561,3 +561,12 @@ export async function healDemoMember(me: StoredUser): Promise<StoredUser> {
   await saveUser(healed);
   return healed;
 }
+
+/** Dasselbe für die ganze Mannschaft, wenn die Leitung ausprobiert: sonst steht sie allein in ihrer Firma (Android, 27.12.2026). */
+export async function healDemoCrew(room: string): Promise<void> {
+  const acc = demoAccounts(room);
+  await Promise.all([acc.worker, acc.marco, acc.lena].map(async (mail) => {
+    const user = await findUser(mail).catch(() => null);
+    if (user) await healDemoMember(user);
+  }));
+}

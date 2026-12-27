@@ -6,6 +6,7 @@ import android.content.res.Configuration
 import android.os.Build
 import android.os.LocaleList
 import androidx.annotation.StringRes
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
@@ -431,11 +432,11 @@ class RundgangTest {
         if (Build.VERSION.SDK_INT != 34) return
         bar(R.string.tab_today)
         val x = device.displayWidth / 2
-        val down = { repeat(2) { device.swipe(x, device.displayHeight * 7 / 10, x, device.displayHeight * 3 / 10, 25); Thread.sleep(600) } }
+        val down = { repeat(5) { device.swipe(x, device.displayHeight * 7 / 10, x, device.displayHeight * 3 / 10, 25); Thread.sleep(600) } }
         down()
         Thread.sleep(1_000)
         photo("$prefix-heute-unten")
-        device.executeShellCommand("cmd uimode night yes")
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES) }
         Thread.sleep(4_000)
         listOf(R.string.tab_today, R.string.team_title, R.string.sites_title, R.string.settings_title).forEach { id ->
             bar(id)
@@ -452,7 +453,7 @@ class RundgangTest {
         down()
         Thread.sleep(1_000)
         photo("$prefix-dunkel-heute-unten")
-        device.executeShellCommand("cmd uimode night no")
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO) }
         Thread.sleep(3_000)
     }
 
@@ -520,8 +521,9 @@ class RundgangTest {
                 Thread.sleep(1_500)
             }
         }
-        val field = device.wait(Until.findObject(By.clazz("android.widget.EditText")), 15_000)
+        val field = device.wait(Until.findObject(By.clazz("android.widget.EditText")), 40_000)
         if (field == null) {
+            photo("$prefix-kein-feld")
             problems += "$prefix: kein Eingabefeld"
         } else {
             field.click()

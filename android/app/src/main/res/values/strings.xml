@@ -421,7 +421,6 @@
     <string name="invite_mail_out">%1$s bekommt gleich eine Mail und ist nach dem Anmelden dabei.</string>
     <string name="invite_done">Fertig</string>
     <string name="invite_more">Noch jemanden einladen</string>
-    <string name="team_people">%1$d Leute</string>
     <string name="count_setting">Countdown im Sperrbildschirm</string>
     <string name="count_soon">Schicht beginnt gleich</string>
     <string name="count_running">Schicht läuft</string>
@@ -606,4 +605,8 @@
     <string name="day_yesterday">Gestern</string>
     <string name="day_earlier">Früher</string>
     <string name="nr_answered">Beantwortet</string>
+    <plurals name="team_count">
+        <item quantity="one">%1$d Person</item>
+        <item quantity="other">%1$d Leute</item>
+    </plurals>
 </resources>

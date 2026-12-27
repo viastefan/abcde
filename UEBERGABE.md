@@ -5,6 +5,12 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 27.12.2026, 03:00: Android wie iPhone (auf main; Web-Teile NOCH NICHT live)
+- Schichtkarte (`ShiftKeys.kt`, `ShiftCards.kt`), „Team heute", Team mit Chat, Objektkarten, Aufgabenkreise, „Mehr" (`MoreCards.kt`), Karte zum Umdrehen mit Archiv (`IdentityCard.kt`, QR über zxing), Verwaltung als eigene Seite, helle Profilkarte, Nachrichten nach Tagen.
+- Prüfbilder: jedes Gerät legt sie sofort auf `pruefstand-34`, `-36`, `-30`, `-26` ab, mit Karte, Nachrichten und dunkel (34).
+- Web, wartet auf „live": Marktplatz-Karte ohne Stahlblau, Ladezeichen statt leerer Seite bei Objekten und Marktplatz, `healDemoCrew` (Leitung stand in der Demo manchmal allein in der Firma).
+- OFFEN auf Android: Kamerafahrt und eigener Live-Standort, Google-Karte in der Schichtkarte (heute Objektbild), Löhne und Team live als eigene Seiten (laufen als Webseite).
+
 ## 27.12.2026, 00:35: Hellblau überall, neues App-Symbol, schneller Start (auf main, Website und Web-App NOCH NICHT live; der Lauf „Live stellen" um 00:38 wurde von Vercel abgebrochen)
 - Website, Web-App, iPhone, Android, Mac: ein Blau `#4B9BF0`. Skripte: `web-hellblau.py`, `hellblau-bilder.py`; `web-stahlblau.py`, `stahlblau-apps.py` und `logo-stahlblau.py` sind gelöscht, NICHT zurückholen.
 - App-Symbol „Zwei Bänder" über `app-symbol.py`. Startbildschirm ohne künstliche Wartezeit (vorher 1,6 s iPhone, 1,5 s Web).
@@ -14,13 +20,13 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 ## 27.12.2026, 00:15: Live-Standort, Profilkarte mit Archiv, Team und Objekte (live, sw v492)
 - iPhone: Live-Standort mit Kamerafahrt, Verdienst am Schichtende, Team-Seite, Objektkarten, Gebäude zum Zusammenbauen, Karte zum Umdrehen.
 - Web: `/archiv`, `api/archiv`, `api/archiv/offen`, `lib/account-pdf.ts` (vorher in der Export-Route).
-- OFFEN: Profilkarte und Archiv-Taste in Web-App und Android; das drehbare Haus im Rundgang (`haus-modell`) ist noch die schlichte Fassung.
+- OFFEN: Profilkarte und Archiv-Taste in der Web-App; das drehbare Haus im Rundgang (`haus-modell`) ist noch die schlichte Fassung.
 
 ## 26.12.2026, 23:45: Weiß und Hellblau, Foto-Pflicht, Antworten (live, sw v489)
 - Neue Regeln stehen in AGENTS.md ganz unten („Weiß, Hellblau, ein Hauch Sand").
 - Fertig auf iPhone, Web und Android: Foto-Pflicht, Antworten auf Benachrichtigungen mit Wirkung, neue Kugel, Prioritäten in einer Farbe.
 - Nur iPhone: Schichtkarte mit Tageskachel, „Team heute" nach Personen, Standort-Fenster, Rechnungen, Glas-Nadel (Web hat sie als Bild).
-- OFFEN: dieselbe Schichtkarte und „Team heute" in Web und Android; Antwortleiste von Nello (kopieren, vorlesen, nochmal, melden).
+- OFFEN: dieselbe Schichtkarte und „Team heute" im Web; Antwortleiste von Nello (kopieren, vorlesen, nochmal, melden).
 - Zweig `ios-pruefung` nicht zusammenführen (Stefan).
 
 ## 26.12.2026, 19:00: Nello rechts, ruhiges Logo, Menü bildschirmfüllend (live, sw v475)
@@ -49,7 +55,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Fertig auf iPhone und Web: Räume per Satz ordnen, Marken „Dringend/Wichtig", Rückfrage vor „Alle gelesen", Tasten unten fest. Android: Marken, Rückfrage und Schichtkarte.
 - Android zeigt die Objektseite als Webseite, Räume mit Nello gehen dort also auch.
 - Problem-Pop-up und Schütteln auf iPhone, Android und Web. Im Browser am iPhone geht Schütteln nicht (Apple verlangt dafür eine Erlaubnis).
-- OFFEN: Ansagen im Web mit Nello; Avatar aus Foto im Web; Karte „Team heute" und Einsatz-Formular in Android wie auf dem iPhone.
+- OFFEN: Ansagen im Web mit Nello; Avatar aus Foto im Web; Einsatz-Formular in Android wie auf dem iPhone.
 
 ## 26.12.2026, 14:30 · Website im Farbsystem der App (lokal, nicht gepusht)
 - Neue zentrale Datei `src/app/styles/web-neu.css` (letzte in globals.css): Grund #f7f7f7, weiße Karten, Rand #e4e4e4, innen #f3f3f3/#f5f5f5, Text #141414. Muster (`mu-*`) hell, nirgends mehr dunkle Kästen im hellen Modus außer App-Symbol und Foto-Bändern.

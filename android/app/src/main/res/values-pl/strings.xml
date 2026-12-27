@@ -424,7 +424,6 @@
     <string name="invite_mail_out">%1$s zaraz dostanie e-mail i dołączy po zalogowaniu.</string>
     <string name="invite_done">Gotowe</string>
     <string name="invite_more">Zaproś kolejną osobę</string>
-    <string name="team_people">%1$d osób</string>
     <string name="count_setting">Odliczanie na ekranie blokady</string>
     <string name="count_soon">Zmiana zaraz się zacznie</string>
     <string name="count_running">Zmiana trwa</string>
@@ -617,4 +616,10 @@
     <string name="day_yesterday">Wczoraj</string>
     <string name="day_earlier">Wcześniej</string>
     <string name="nr_answered">Odpowiedziano</string>
+    <plurals name="team_count">
+        <item quantity="one">%1$d osoba</item>
+        <item quantity="few">%1$d osoby</item>
+        <item quantity="many">%1$d osób</item>
+        <item quantity="other">%1$d osoby</item>
+    </plurals>
 </resources>

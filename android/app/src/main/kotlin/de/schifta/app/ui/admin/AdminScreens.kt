@@ -41,6 +41,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -294,7 +295,7 @@ fun TeamScreen(vm: MainViewModel, myEmail: String, onChat: (String) -> Unit, onA
             }
             item(key = "rest") {
                 Column(Modifier.padding(top = 14.dp)) {
-                    SectionTitle(if (busy.isEmpty()) stringResource(R.string.team_people, overview.members.size) else stringResource(R.string.team_off))
+                    SectionTitle(if (busy.isEmpty()) pluralStringResource(R.plurals.team_count, overview.members.size, overview.members.size) else stringResource(R.string.team_off))
                     PeopleCard {
                         rest.forEach { m -> PersonRow(m, m.email.equals(myEmail, ignoreCase = true), open(m)) }
                         Row(
