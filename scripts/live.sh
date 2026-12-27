@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Stellt den Stand von main einmal live. Sonst baut Vercel bei keinem Push (Kosten, Stefan 27.12.2026).
 # Ablauf: automatische Deployments an, pushen (genau ein Build), WARTEN bis der Build fertig ist, wieder aus, pushen (kein Build).
-# Das Warten ist noetig: Am 27.12.2026 um 00:38 kam "wieder aus" zwei Sekunden spaeter, und Vercel hat den Build abgebrochen.
+# Meldet Vercel "Canceled by Ignored Build Step", steht im Vercel-Projekt eine Sperre (Settings, "Ignored Build Step").
+# Die loest nur Stefan selbst (auf "Automatic"). Nicht umgehen, sagen und warten.
 # Nur ausfuehren, wenn Stefan ausdruecklich "live" sagt.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"

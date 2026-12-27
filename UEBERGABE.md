@@ -5,11 +5,11 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
-## 27.12.2026, 11:50, Website im neuen Hellblau: auf main, Live-Stellen von Stefan um 11:21 freigegeben
+## 27.12.2026, 11:50, Website im neuen Hellblau: auf main, NOCH NICHT live (Freigabe von Stefan um 11:21 liegt vor)
 - Stahlblau ist auf der ganzen Website durch das Hellblau der App ersetzt (`scripts/web-hellblau.py`), auch in Logo, Browser-Symbolen, Mail-Logo, Vorschaubild, App-Ansichten und Filmen. Verläufe und fünf Muster in `styles/hellblau.css`, Umschalter aus Glas.
 - Nello-Kugel im Web ist jetzt durchsichtiges Glas (`lib/orb.ts`, `Iris.tsx`). iPhone und Android müssen die Rechnung noch übernehmen.
 - Neue Dateien: `styles/hellblau.css`, `public/muster/`, `scripts/muster.py`, `scripts/logo/vorschaubild.html`.
-- `scripts/live.sh` wartet jetzt, bis der Build fertig ist, bevor es die Automatik wieder ausschaltet (der Lauf um 00:38 wurde sonst abgebrochen).
+- Der Live-Build um 11:46 wurde wie der um 00:38 von Vercel sofort abgebrochen: „Canceled by Ignored Build Step". Das ist eine Sperre in den Vercel-Projekteinstellungen, nicht im Code. Erst wenn Stefan sie auf „Automatic" gestellt hat, `bash scripts/live.sh` noch einmal. Das Skript wartet jetzt auf das Ergebnis und meldet einen Abbruch.
 - iPhone: Wischen in den Nachrichten (`SwipeNote.swift`, `NoteActions.swift`) ist dabei, gebaut, aber noch nicht auf einem echten Gerät probiert.
 
 ## 27.12.2026, 03:00: Android wie iPhone (auf main; Web-Teile NOCH NICHT live)
