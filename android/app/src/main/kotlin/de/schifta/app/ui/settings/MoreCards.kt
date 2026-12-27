@@ -1,5 +1,6 @@
 package de.schifta.app.ui.settings
 
+import de.schifta.app.ui.components.NameLine
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -165,7 +166,7 @@ fun MarketTeaser(lead: Boolean, onOpen: () -> Unit) {
             modifier = Modifier.matchParentSize().wrapContentSize(Alignment.BottomEnd, unbounded = true).offset(x = 62.dp, y = 44.dp).size(width = 256.dp, height = 226.dp),
         )
         Column(Modifier.align(Alignment.CenterStart).padding(start = 20.dp, top = 22.dp, bottom = 22.dp, end = 188.dp)) {
-            Text(stringResource(R.string.area_market), style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp, lineHeight = 27.sp), color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            NameLine(stringResource(R.string.area_market), MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp, lineHeight = 27.sp), c.ink)
             Text(stringResource(if (lead) R.string.market_lead else R.string.market_worker), style = MaterialTheme.typography.bodyMedium, color = c.ink.copy(alpha = 0.86f), modifier = Modifier.padding(top = 4.dp))
         }
     }

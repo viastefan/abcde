@@ -1,5 +1,6 @@
 package de.schifta.app.ui.components
 
+import androidx.compose.runtime.key
 import kotlinx.coroutines.launch
 import de.schifta.app.ui.theme.Schifta
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -86,7 +87,8 @@ fun ProfileCard(
     val shown = card?.name?.takeIf { it.isNotBlank() } ?: name
     val url = card?.avatarUrl ?: photo
     val photos = LocalPhotos.current
-    val picture by produceState(url?.let { photos?.now(it) }, url) { if (value == null && url != null) value = photos?.load(url) }
+    // Das Bild gehört zur Adresse, nicht zur Zeile: rückt jemand anderes nach, darf nie das alte Gesicht stehen bleiben.
+    val picture = key(url) { produceState(url?.let { photos?.now(it) }, url) { if (value == null && url != null) value = photos?.load(url) }.value }
     val lead = card?.let { it.role != "worker" } ?: false
     val since = card?.since?.let { raw ->
         runCatching {
@@ -205,8 +207,6 @@ fun ProfileEdit(vm: MainViewModel, name: String, about: String, photo: String? =
     PrimaryButton(stringResource(R.string.av_change), { facing = true })
     VSpace(12.dp)
     SoftCard {
-        Text(stringResource(R.string.pk_mine), style = MaterialTheme.typography.titleLarge, color = c.ink)
-        VSpace(12.dp)
         SchiftaField(
             nameNow, { nameNow = it.take(80) }, stringResource(R.string.pk_name),
             modifier = Modifier.onFocusChanged { if (!it.isFocused) save("name", nameNow, name) },

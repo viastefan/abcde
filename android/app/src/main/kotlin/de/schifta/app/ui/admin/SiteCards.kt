@@ -1,5 +1,6 @@
 package de.schifta.app.ui.admin
 
+import androidx.compose.runtime.key
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -89,7 +90,7 @@ import kotlinx.coroutines.launch
 @Composable
 private fun Picture(address: String?, modifier: Modifier = Modifier, empty: @Composable () -> Unit = {}) {
     val photos = LocalPhotos.current
-    val shot by produceState(address?.let { photos?.now(it) }, address) { value = address?.let { photos?.load(it) } }
+    val shot = key(address) { produceState(address?.let { photos?.now(it) }, address) { value = address?.let { photos?.load(it) } }.value }
     Crossfade(shot, modifier, label = "bild") { b ->
         if (b == null) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { if (address == null) empty() }

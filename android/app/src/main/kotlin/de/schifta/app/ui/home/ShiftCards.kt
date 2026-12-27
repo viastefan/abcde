@@ -1,5 +1,7 @@
 package de.schifta.app.ui.home
 
+import de.schifta.app.ui.components.NameLine
+import androidx.compose.runtime.key
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.Image
@@ -126,7 +128,8 @@ private fun SitePlace(name: String, site: JobSite?, distanceM: Double? = null) {
     val context = LocalContext.current
     val photos = LocalPhotos.current
     val address = LocalSites.current.photo(name)
-    val picture by produceState(address?.let { photos?.now(it) }, address) { value = address?.let { photos?.load(it) } }
+    // Das Bild gehört zur Adresse, nicht zur Zeile: rückt jemand anderes nach, darf nie das alte Gesicht stehen bleiben.
+    val picture = key(address) { produceState(address?.let { photos?.now(it) }, address) { value = address?.let { photos?.load(it) } }.value }
     val goal = site?.address?.takeIf { it.isNotBlank() } ?: site?.takeIf { it.lat != null && it.lng != null }?.let { "${it.lat},${it.lng}" }
     val shot = picture
     if (shot != null) {
@@ -168,7 +171,7 @@ private fun CardHead(name: String, line: String?, onPlace: (() -> Unit)? = null,
         SiteThumb(name, size = 54.dp)
         Spacer(Modifier.width(13.dp))
         Column(Modifier.weight(1f)) {
-            Text(name, style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp, lineHeight = 26.sp), color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            NameLine(name, MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp, lineHeight = 26.sp), c.ink)
             if (!line.isNullOrBlank()) Text(line, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), color = c.soft, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         if (onPlace != null || onPlan != null || onClose != null) HeadMenu(onPlace, onPlan, onClose)

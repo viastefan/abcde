@@ -143,7 +143,7 @@ private fun TaskCard(
             TaskRing(if (task.isComplete) 1f else if (total == 0) 0f else done / total.toFloat(), 28.dp)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(task.title, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(task.title, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 4, overflow = TextOverflow.Ellipsis)
                 val meta = listOfNotNull(
                     dayText,
                     task.dueTime?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.due_at, it) },

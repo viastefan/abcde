@@ -328,7 +328,7 @@
     <string name="pk_mine">My card</string>
     <string name="pk_name">Your name</string>
     <string name="pk_about">One sentence about you</string>
-    <string name="pk_preview">The card above is the preview: this is how your team and lead see you.</string>
+    <string name="pk_preview">This is how your team and lead see you.</string>
     <string name="pk_call">Call</string>
     <string name="role_lead">Manager</string>
     <string name="role_worker">Employee</string>

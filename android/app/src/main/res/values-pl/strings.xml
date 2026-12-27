@@ -328,7 +328,7 @@
     <string name="pk_mine">Moja karta</string>
     <string name="pk_name">Twoje imię</string>
     <string name="pk_about">Jedno zdanie o tobie</string>
-    <string name="pk_preview">Karta powyżej to podgląd: tak widzą cię zespół i kierownictwo.</string>
+    <string name="pk_preview">Tak widzą cię zespół i kierownik.</string>
     <string name="pk_call">Zadzwoń</string>
     <string name="role_lead">Kierownik</string>
     <string name="role_worker">Pracownik</string>
