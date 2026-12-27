@@ -609,4 +609,18 @@
         <item quantity="one">%1$d Person</item>
         <item quantity="other">%1$d Leute</item>
     </plurals>
+    <string name="beta">Beta-Version</string>
+    <string name="on_duty">%1$d von %2$d im Einsatz</string>
+    <string name="nobody_on_duty">Gerade niemand im Einsatz</string>
+    <string name="planned_today">Heute geplant</string>
+    <string name="next_at">Als Nächstes um %1$s</string>
+    <string name="all_over">Für heute ist alles vorbei</string>
+    <string name="under_way">Läuft gerade</string>
+    <string name="over_word">vorbei</string>
+    <string name="until_time">bis %1$s</string>
+    <string name="you_word">Du</string>
+    <plurals name="shifts_word">
+        <item quantity="one">Einsatz</item>
+        <item quantity="other">Einsätze</item>
+    </plurals>
 </resources>

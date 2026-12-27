@@ -150,12 +150,10 @@ struct HomeView: View {
 
                     if !isLead { EmployerCard() }
 
-                    if isLead && !todayPlan.isEmpty {
-                        VStack(alignment: .leading, spacing: 12) {
-                            SectionTitle(text: T("Heute geplant"))
-                            ForEach(todayPlan) { entry in
-                                PlanCard(entry: entry)
-                            }
+                    if isLead, !todayPlan.isEmpty || overview.contains(where: { !($0.todayPlan?.items ?? []).isEmpty }) {
+                        VStack(alignment: .leading, spacing: Metrics.headingGap) {
+                            Text(T("Heute geplant")).sectionHead()
+                            PlannedDayCard(own: todayPlan, team: overview)
                         }
                     }
 

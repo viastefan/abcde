@@ -663,6 +663,8 @@ export const APP_EN: Dict = {
   "mk.today": "Today",
   "mk.tomorrow": "Tomorrow",
   "mk.new": "New",
+  "mk.beta": "Beta version",
+  "mk.beta.sub": "Still growing. Tell us what is missing.",
   "mk.v.suchen": "Find jobs",
   "mk.v.meine": "Mine",
   "mk.v.vergeben": "Post jobs",

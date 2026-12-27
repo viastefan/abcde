@@ -555,3 +555,87 @@ struct EmployerCard: View {
         }
     }
 }
+
+// MARK: - Heute geplant
+
+/// „Heute geplant" für die Leitung: der Tag des ganzen Teams, nach Uhrzeit. Vorher standen hier nur die eigenen Einsätze, und die stehen oben
+/// schon in der Schichtkarte.
+struct PlannedDayCard: View {
+    @EnvironmentObject private var state: AppState
+    let own: [ScheduleEntry]
+    let team: [OverviewMember]
+    @State private var detail: ShiftTarget?
+    @State private var all = false
+
+    private struct Item: Identifiable {
+        let id: String, site: String, sub: String, start: String, end: String
+        var entry: ScheduleEntry?
+    }
+    private var items: [Item] {
+        let me = (state.me?.email ?? "").lowercased()
+        let others = team.filter { $0.id != me }
+        let mates = others.flatMap { m in
+            (m.todayPlan?.items ?? []).enumerated().map { i, p in
+                Item(id: "\(m.id)#\(i)", site: name(p.label, p.title), sub: m.displayName.split(separator: " ").first.map(String.init) ?? m.displayName, start: p.startTime ?? "", end: p.endTime ?? "")
+            }
+        }
+        let mine = own.map { e -> Item in
+            let site = name(e.label, e.title), job = (e.title ?? "").trimmingCharacters(in: .whitespaces)
+            let more = [mates.isEmpty ? "" : T("Du"), job == site ? "" : job, (e.note ?? "").trimmingCharacters(in: .whitespacesAndNewlines)].filter { !$0.isEmpty }
+            return Item(id: e.id, site: site, sub: more.isEmpty ? T("Du") : more.joined(separator: ", "), start: e.startTime ?? "", end: e.endTime ?? "", entry: e)
+        }
+        return (mine + mates).sorted { ($0.start, $0.site) < ($1.start, $1.site) }
+    }
+    private func name(_ label: String?, _ title: String?) -> String {
+        let l = (label ?? "").trimmingCharacters(in: .whitespaces), t = (title ?? "").trimmingCharacters(in: .whitespaces)
+        return l.isEmpty ? (t.isEmpty ? T("Einsatz") : t) : l
+    }
+    /// Vorbei ist, was heute angefangen und schon geendet hat; über Mitternacht läuft es weiter.
+    private func over(_ i: Item, _ now: String) -> Bool { !i.end.isEmpty && i.end > i.start && i.end <= now }
+
+    var body: some View {
+        let list = items
+        if !list.isEmpty {
+            TimelineView(.everyMinute) { c in
+                let now = Fmt.time(c.date)
+                let next = list.first { $0.start > now }
+                let shown = all || list.count <= 6 ? list : Array(list.prefix(5))
+                DayCard(line: next.map { T("Als Nächstes um %@", $0.start) } ?? (list.allSatisfy { over($0, now) } ? T("Für heute ist alles vorbei") : T("Läuft gerade")),
+                        number: "\(list.count)", word: list.count == 1 ? T("Einsatz") : T("Einsätze"), icon: "kalender", action: { state.openPlan() }) {
+                    VStack(spacing: 0) {
+                        ForEach(shown) { i in
+                            if let e = i.entry { Button { Haptics.tap(); detail = .entry(e) } label: { row(i, over(i, now)) }.buttonStyle(PressStyle()) } else { row(i, over(i, now)) }
+                        }
+                        if shown.count < list.count {
+                            Button { Haptics.tap(); withAnimation(.schifta) { all = true } } label: {
+                                Text(T("und %d weitere", list.count - shown.count)).font(.pt(15, .semibold)).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                            }
+                            .buttonStyle(PressStyle())
+                        }
+                    }
+                    .padding(.vertical, 4).dayWell()
+                }
+            }
+            .sheet(item: $detail) { ShiftDetailSheet(target: $0) }
+        }
+    }
+
+    private func row(_ i: Item, _ gone: Bool) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            SitePhotoBadge(name: i.site, size: 40)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(i.site).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(i.sub).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(3).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .trailing, spacing: 1) {
+                Text(i.start.isEmpty ? T("Ohne Uhrzeit") : i.start).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+                if gone { Text(T("vorbei")).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
+                else if !i.end.isEmpty { Text(T("bis %@", i.end)).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
+            }
+            .lineLimit(1).fixedSize()
+        }
+        .padding(.leading, 10).padding(.trailing, 16).padding(.vertical, 8).contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}

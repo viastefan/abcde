@@ -319,6 +319,12 @@ struct MarketView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
+                // Damit jeder merkt, dass hier noch gebaut wird (Stefan, 27.12.2026, 12:09).
+                HStack(spacing: 10) {
+                    BetaTag()
+                    Text(T("Hier wächst noch etwas. Sag uns, was fehlt.")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.bottom, 4).accessibilityElement(children: .combine)
                 if let d = model.data {
                     top(d)
                     switch current {

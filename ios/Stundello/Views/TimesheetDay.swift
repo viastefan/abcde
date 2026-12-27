@@ -320,13 +320,13 @@ struct DayWagesCard: View {
                         if !home, let t = data?.total, t > 0 { Text(Fmt.euro(t)).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).contentTransition(.numericText(value: t)) }
                     } }
                     if !home { dayRow }
-                    Card(padding: 8) {
-                        VStack(spacing: 0) {
-                            if data == nil { ProgressView().frame(maxWidth: .infinity, minHeight: 90) }
-                            else if rows.isEmpty, !home { Text(T("An dem Tag hat niemand gearbeitet")).font(Typo.body).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 80) }
-                            if home { ForEach(people) { person($0) } } else { ForEach(rows) { row($0) } }
-                            if home, !rest.isEmpty { others }
-                            if home, let t = data?.total, t > 0 { sum(t) }
+                    if home { today } else {
+                        Card(padding: 8) {
+                            VStack(spacing: 0) {
+                                if data == nil { ProgressView().frame(maxWidth: .infinity, minHeight: 90) }
+                                else if rows.isEmpty { Text(T("An dem Tag hat niemand gearbeitet")).font(Typo.body).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 80) }
+                                ForEach(rows) { row($0) }
+                            }
                         }
                     }
                 }
@@ -363,6 +363,20 @@ struct DayWagesCard: View {
         return out.filter(\.live) + out.filter { !$0.live }
     }
 
+    /// Auf „Heute" gebaut wie die Karte „5:28 Std. gearbeitet" darüber (Stefan, 27.12.2026, 12:09): groß die Stunden vom ganzen Team, darunter
+    /// auf grauer Fläche wer gearbeitet hat, dann wer noch fehlt, am Schluss die Kosten.
+    private var worked: Int { rows.reduce(0) { $0 + $1.minutes + ($1.goodwill?.minutes ?? 0) } }
+    private var today: some View {
+        let busyNow = max(live.count, people.filter(\.live).count)
+        return DayCard(line: busyNow == 0 ? T("Gerade niemand im Einsatz") : T("%d von %d im Einsatz", busyNow, max(team.count, busyNow)),
+                       number: worked >= 60 ? String(format: "%d:%02d", worked / 60, worked % 60) : "\(worked)", word: worked >= 60 ? T("Std. gearbeitet") : T("Min. gearbeitet"), icon: "team") {
+            if data == nil { ProgressView().frame(maxWidth: .infinity, minHeight: 64).dayWell() }
+            if !people.isEmpty { VStack(spacing: 0) { ForEach(people) { person($0) } }.padding(.vertical, 4).dayWell() }
+            if !rest.isEmpty { others }
+            if let t = data?.total, t > 0 { sum(t) }
+        }
+    }
+
     /// Zu: wer, wo, wie lange. Offen: jede Schicht mit Uhrzeit und was sie kostet.
     private func person(_ p: Person) -> some View {
         let on = who == p.id
@@ -371,52 +385,49 @@ struct DayWagesCard: View {
                 Haptics.tap()
                 withAnimation(.schifta) { who = on ? "" : p.id; open = !on && p.rows.count == 1 ? p.rows[0].id : "" }
             } label: {
-                HStack(spacing: 13) {
-                    Avatar(name: p.name, size: 44, email: p.id).background { if p.live { LiveHalo(size: 44) } }
+                HStack(spacing: 12) {
+                    Avatar(name: p.name, size: 40, email: p.id).background { if p.live { LiveHalo(size: 40) } }
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(p.name).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
+                        Text(p.name).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
                         if !p.place.isEmpty { Text(p.place).font(.pt(14, .medium)).foregroundStyle(Palette.soft).contentTransition(.opacity) }
                     }
                     .lineLimit(1)
                     Spacer(minLength: 6)
-                    Text(Fmt.duration(ms: Double(p.minutes) * 60_000)).font(.pt(15, .medium)).foregroundStyle(p.live ? Palette.ink : Palette.soft).lineLimit(1).fixedSize().contentTransition(.numericText())
+                    Text(ShiftCard.brief(p.minutes)).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).fixedSize().contentTransition(.numericText())
                 }
-                .padding(.horizontal, 12).padding(.vertical, 10).contentShape(Rectangle())
+                .padding(.leading, 10).padding(.trailing, 16).padding(.vertical, 8).contentShape(Rectangle())
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel([p.name, p.live ? T("Arbeitet gerade") : "", p.place, Fmt.duration(ms: Double(p.minutes) * 60_000)].filter { !$0.isEmpty }.joined(separator: ", "))
             }
             .buttonStyle(PressStyle()).accessibilityAddTraits(.isButton)
-            if on { ForEach(p.rows) { row($0, inner: true) }.padding(.leading, 57).transition(.opacity) }
+            if on { ForEach(p.rows) { row($0, inner: true) }.padding(.leading, 50).padding(.trailing, 4).transition(.opacity) }
         }
     }
 
-    /// Was der Tag kostet, beschriftet und am Schluss: erst die Menschen, dann die Rechnung.
+    /// Was der Tag kostet, beschriftet und am Schluss: erst die Menschen, dann die Rechnung. Die Stunden stehen schon groß oben.
     private func sum(_ t: Double) -> some View {
-        HStack(alignment: .center) {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(T("Lohnkosten heute")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
-                Text(T("%@ gearbeitet", Fmt.duration(ms: Double(rows.reduce(0) { $0 + $1.minutes + ($1.goodwill?.minutes ?? 0) }) * 60_000))).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
-            }
+        HStack(alignment: .firstTextBaseline) {
+            Text(T("Lohnkosten heute")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
             Spacer(minLength: 8)
-            Text(Fmt.euro(t)).font(.pt(20, .bold)).tracking(-0.5).foregroundStyle(Palette.ink).contentTransition(.numericText(value: t))
+            Text(Fmt.euro(t)).font(.pt(17, .semibold)).tracking(-0.3).foregroundStyle(Palette.ink).contentTransition(.numericText(value: t))
         }
-        .lineLimit(1).padding(.horizontal, 12).padding(.top, 14).padding(.bottom, 10)
+        .lineLimit(1).padding(.leading, 6).padding(.trailing, 16).padding(.top, 6).padding(.bottom, 4)
         .accessibilityElement(children: .combine)
     }
 
-    /// Wer heute noch nicht dabei war: Gesichter und Namen in einer Zeile.
+    /// Wer heute noch nicht dabei war: links die Namen auf derselben Kante wie die Gesichter darüber, rechts ihre Bilder.
     private var others: some View {
-        HStack(spacing: 12) {
-            HStack(spacing: -10) {
-                ForEach(rest.prefix(4)) { m in Avatar(name: m.displayName, size: 34, email: m.email).padding(2).background(Palette.surface, in: Circle()) }
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                Text(rest.map { $0.displayName.split(separator: " ").first.map(String.init) ?? $0.displayName }.joined(separator: ", ")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+        let names = rest.map { $0.displayName.split(separator: " ").first.map(String.init) ?? $0.displayName }
+        let line = names.count > 3 ? names.prefix(2).joined(separator: ", ") + " " + T("und %d weitere", names.count - 2) : names.joined(separator: ", ")
+        return HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(line).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(2)
                 Text(T("Noch nicht im Einsatz")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
             }
             Spacer(minLength: 0)
+            HStack(spacing: -9) { ForEach(rest.prefix(3)) { m in Avatar(name: m.displayName, size: 34, email: m.email) } }
         }
-        .padding(.horizontal, 12).padding(.top, 8).padding(.bottom, 12)
+        .padding(.leading, 16).padding(.trailing, 14).padding(.vertical, 11).frame(maxWidth: .infinity).dayWell()
         .accessibilityElement(children: .combine)
     }
 

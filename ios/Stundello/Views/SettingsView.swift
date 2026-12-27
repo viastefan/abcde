@@ -641,6 +641,7 @@ struct MarketTeaser: View {
         // Der Stand steht groß in der Karte, der Grund glänzt wie
         // geputzte Fliesen, wie die Profil- und die Team-Karte (Stefan, 26.12.2026, 12:34).
         VStack(alignment: .leading, spacing: 4) {
+            if title == nil { BetaTag().padding(.bottom, 5) }
             Text(title ?? T("Marktplatz")).font(.pt(22, .heavy)).tracking(-0.4).lineLimit(title == nil ? 1 : 2).fixedSize(horizontal: false, vertical: true)
             Text(text ?? (lead ? T("Fehlt jemand? Aufträge an Selbstständige vergeben.") : T("Aufträge in deiner Nähe, sofort annehmen.")))
                 .font(.pt(15, .medium)).opacity(0.86).fixedSize(horizontal: false, vertical: true)
@@ -651,7 +652,7 @@ struct MarketTeaser: View {
             }
         }
         .foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
-        .padding(.leading, 20).padding(.vertical, 22).padding(.trailing, 188)
+        .padding(.leading, 20).padding(.vertical, 20).padding(.trailing, 184)
         .frame(maxWidth: .infinity, minHeight: 184, alignment: .leading)
         .background {
             ZStack(alignment: .bottomTrailing) {
@@ -662,7 +663,7 @@ struct MarketTeaser: View {
             }
             // Groß und rechts wie unten von der Karte angeschnitten, nichts ragt mehr heraus (Stefan, 27.12.2026, 00:54). Als Auflage, damit
             // seine Höhe den Grund nicht verschiebt.
-            .overlay(alignment: .bottomTrailing) { Image("figur-markt").resizable().scaledToFit().frame(width: 256).offset(x: 62, y: on ? 41 : 44).accessibilityHidden(true) }
+            .overlay(alignment: .bottomTrailing) { Image("figur-markt").resizable().scaledToFit().frame(width: 238).offset(x: 58, y: on ? 29 : 32).accessibilityHidden(true) }
         }
         .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
         .contentShape(Rectangle())

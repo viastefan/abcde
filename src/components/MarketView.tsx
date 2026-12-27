@@ -282,6 +282,7 @@ export default function MarketView({ home = false }: { home?: boolean }) {
 
   return (
     <div className="mk">
+      <p className="mk-beta"><b>{t("mk.beta")}</b>{t("mk.beta.sub")}</p>
       <header className="mk-top">
         {home && <h2 className="page-title">{t("section.market")}</h2>}
         <div className="tsb-seg" role="tablist">

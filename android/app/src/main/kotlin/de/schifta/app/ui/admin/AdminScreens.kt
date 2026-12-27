@@ -54,6 +54,9 @@ import de.schifta.app.core.Fmt
 import de.schifta.app.core.OverviewMember
 import de.schifta.app.core.ProfileResponse
 import de.schifta.app.core.ServerClock
+import de.schifta.app.ui.home.DayCard
+import de.schifta.app.ui.home.DayWell
+import de.schifta.app.ui.home.PlannedDayCard
 import de.schifta.app.ui.MainViewModel
 import de.schifta.app.ui.aven.AvenBar
 import de.schifta.app.ui.chat.ChatListScreen
@@ -131,6 +134,7 @@ fun OverviewScreen(
                 onTeam = onTeam,
             )
         }
+        item(key = "planned") { PlannedDayCard(overview.members, myEmail, onPlan) }
     }
 }
 
@@ -189,28 +193,35 @@ private fun TeamToday(
 
     Column(Modifier.padding(top = 22.dp)) {
         SectionTitle(stringResource(R.string.team_today), Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onTeam).padding(end = 10.dp, top = 6.dp, bottom = 6.dp))
-        Column(Modifier.padding(top = 4.dp).fillMaxWidth().cardGround(CardShape).padding(8.dp)) {
-            people.forEach { p ->
+        Spacer(Modifier.size(4.dp))
+        val worked = people.sumOf { it.minutes.coerceAtLeast(0) }
+        val busyNow = people.count { it.live }
+        DayCard(
+            line = if (busyNow == 0) stringResource(R.string.nobody_on_duty) else stringResource(R.string.on_duty, busyNow, maxOf(members.size, busyNow)),
+            number = if (worked >= 60) String.format(java.util.Locale.ROOT, "%d:%02d", worked / 60, worked % 60) else "$worked",
+            word = stringResource(if (worked >= 60) R.string.hours_worked else R.string.minutes_worked), icon = R.drawable.i3d_team,
+        ) {
+            DayWell { Spacer(Modifier.size(4.dp)); people.forEach { p ->
                 val on = open == p.email
                 val row = live.firstOrNull { it.email.equals(p.email, ignoreCase = true) }
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable(role = Role.Button) { open = if (on) "" else p.email }.padding(horizontal = 12.dp, vertical = 10.dp),
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable(role = Role.Button) { open = if (on) "" else p.email }.padding(start = 10.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(Modifier.liveHalo(p.live && !p.paused)) { Avatar(p.name, size = 44.dp, photo = p.photo) }
-                    Spacer(Modifier.width(13.dp))
+                    Box(Modifier.liveHalo(p.live && !p.paused)) { Avatar(p.name, size = 40.dp, photo = p.photo) }
+                    Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(p.name, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(p.name, style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         val place = if (p.places.size > 1) stringResource(R.string.places_count, p.places.size) else p.places.firstOrNull()
-                        if (place != null) Text(place, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (place != null) Text(place, style = MaterialTheme.typography.bodySmall, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Spacer(Modifier.width(8.dp))
-                    Text(if (p.paused) stringResource(R.string.pause) else Fmt.duration(p.minutes.coerceAtLeast(0) * 60_000L), style = MaterialTheme.typography.bodyMedium, color = if (p.live) c.ink else c.soft, maxLines = 1, softWrap = false)
+                    Text(if (p.paused) stringResource(R.string.pause) else de.schifta.app.ui.home.briefSpan(p.minutes.coerceAtLeast(0)), style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1, softWrap = false)
                 }
                 // Nicht am Objekt: das steht immer da. Alles andere erst nach dem Antippen.
                 if (row != null && (on || (row.livePos?.within == false && row.status == "running") || (row.livePos == null && row.site?.within == false))) LiveWhereNote(row, allowed = p.email in allowed) { onAllow(p.email) }
                 AnimatedVisibility(on) {
-                    Column(Modifier.fillMaxWidth().padding(start = 69.dp, end = 12.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(start = 62.dp, end = 16.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         p.rows.forEach { r ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
@@ -229,25 +240,23 @@ private fun TeamToday(
                     }
                 }
             }
-            if (rest.isNotEmpty()) {
-                Row(Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Row(horizontalArrangement = Arrangement.spacedBy((-10).dp)) {
-                        rest.take(4).forEach { m -> Box(Modifier.clip(CircleShape).background(c.card).padding(2.dp)) { Avatar(m.name.ifBlank { m.email }, size = 34.dp, photo = m.avatarUrl) } }
-                    }
-                    Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.size(4.dp)) }
+            // Wer noch fehlt: links die Namen auf derselben Kante wie die Gesichter darüber, rechts ihre Bilder.
+            if (rest.isNotEmpty()) DayWell {
+                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 14.dp, top = 11.dp, bottom = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(rest.joinToString(", ") { it.name.ifBlank { it.email }.trim().substringBefore(' ') }, style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        val names = rest.map { it.name.ifBlank { it.email }.trim().substringBefore(' ') }
+                        Text(if (names.size > 3) names.take(2).joinToString(", ") + " " + stringResource(R.string.rooms_more, names.size - 2) else names.joinToString(", "), style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Text(stringResource(R.string.not_yet_working), style = MaterialTheme.typography.bodySmall, color = c.soft, maxLines = 1)
                     }
+                    Spacer(Modifier.width(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy((-9).dp)) { rest.take(3).forEach { m -> Avatar(m.name.ifBlank { m.email }, size = 34.dp, photo = m.avatarUrl) } }
                 }
             }
             data?.total?.takeIf { it > 0 }?.let { total ->
-                Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.wage_today), style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(stringResource(R.string.worked_total, Fmt.duration(rows.sumOf { it.all } * 60_000L)), style = MaterialTheme.typography.bodySmall, color = c.soft, maxLines = 1)
-                    }
-                    Text(euro(total), style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"), color = c.ink, maxLines = 1, softWrap = false)
+                Row(Modifier.fillMaxWidth().padding(start = 6.dp, end = 16.dp, top = 6.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.wage_today), style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    Text(euro(total), style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"), color = c.ink, maxLines = 1, softWrap = false)
                 }
             }
         }

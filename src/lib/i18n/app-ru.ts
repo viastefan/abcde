@@ -663,6 +663,8 @@ export const APP_RU: Dict = {
   "mk.today": "Сегодня",
   "mk.tomorrow": "Завтра",
   "mk.new": "Новое",
+  "mk.beta": "Бета-версия",
+  "mk.beta.sub": "Мы ещё развиваемся. Скажите, чего не хватает.",
   "mk.v.suchen": "Найти заказы",
   "mk.v.meine": "Мои",
   "mk.v.vergeben": "Разместить",

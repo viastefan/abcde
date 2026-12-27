@@ -163,9 +163,10 @@ fun MarketTeaser(lead: Boolean, onOpen: () -> Unit) {
     ) {
         Image(
             de.schifta.app.ui.theme.painterResource(R.drawable.figur_markt), contentDescription = null,
-            modifier = Modifier.matchParentSize().wrapContentSize(Alignment.BottomEnd, unbounded = true).offset(x = 62.dp, y = 44.dp).size(width = 256.dp, height = 226.dp),
+            modifier = Modifier.matchParentSize().wrapContentSize(Alignment.BottomEnd, unbounded = true).offset(x = 58.dp, y = 32.dp).size(width = 238.dp, height = 210.dp),
         )
-        Column(Modifier.align(Alignment.CenterStart).padding(start = 20.dp, top = 22.dp, bottom = 22.dp, end = 188.dp)) {
+        Column(Modifier.align(Alignment.CenterStart).padding(start = 20.dp, top = 22.dp, bottom = 22.dp, end = 180.dp)) {
+            de.schifta.app.ui.home.BetaTag(Modifier.padding(bottom = 9.dp))
             NameLine(stringResource(R.string.area_market), MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp, lineHeight = 27.sp), c.ink)
             Text(stringResource(if (lead) R.string.market_lead else R.string.market_worker), style = MaterialTheme.typography.bodyMedium, color = c.ink.copy(alpha = 0.86f), modifier = Modifier.padding(top = 4.dp))
         }

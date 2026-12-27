@@ -1,6 +1,7 @@
 /* Marktplatz (MarketView, MarketPost, MarketProfile). Das Radar ist bewusst
    auch im Hellen dunkel: der eine kräftige Moment der Seite. */
 .mk-wait{height:520px}
+.mk-beta{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:14px;line-height:1.35;font-weight:500;color:var(--text-2)}.mk-beta b{flex:none;height:26px;display:inline-flex;align-items:center;padding:0 11px;border-radius:99px;background:rgb(75 155 240/.16);color:#2f83da;font-weight:600}.dark .mk-beta b{color:#7db9f7}
 .mk-top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:18px}.mk-top .page-title{flex:1 1 100%}
 .mk-top .tsb-seg{margin-right:auto;max-width:100%;overflow-x:auto;scrollbar-width:none}.mk .tsb-seg button{white-space:nowrap}
 .mk .tsb-seg b{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-left:7px;padding:0 6px;border-radius:99px;background:var(--color-live);color:var(--on-live);font-size:14px;font-weight: var(--w-720)}

@@ -622,4 +622,20 @@
         <item quantity="many">%1$d osób</item>
         <item quantity="other">%1$d osoby</item>
     </plurals>
+    <string name="beta">Wersja beta</string>
+    <string name="on_duty">%1$d z %2$d w pracy</string>
+    <string name="nobody_on_duty">Teraz nikt nie pracuje</string>
+    <string name="planned_today">Plan na dziś</string>
+    <string name="next_at">Następne o %1$s</string>
+    <string name="all_over">Na dziś wszystko</string>
+    <string name="under_way">W toku</string>
+    <string name="over_word">minęło</string>
+    <string name="until_time">do %1$s</string>
+    <string name="you_word">Ty</string>
+    <plurals name="shifts_word">
+        <item quantity="one">zmiana</item>
+        <item quantity="few">zmiany</item>
+        <item quantity="many">zmian</item>
+        <item quantity="other">zmiany</item>
+    </plurals>
 </resources>
