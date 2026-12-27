@@ -201,7 +201,7 @@ export default function SiteBento() {
           </div>
           <div className="bt-vis bt-ein" aria-hidden>
             <Stadtplan />
-            <Iphone src="/media/handy/heute.webp?v=8" />
+            <Iphone src="/media/handy/heute.webp?v=9" />
             <span className="bt-push bt-ein-push"><i className="bt-push-logo" /><span><b>{t("site.schutz.g.start")}</b><small>Praxis Dr. Sommer · 10:00</small></span></span>
           </div>
         </article>

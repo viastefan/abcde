@@ -545,3 +545,10 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - Live nur, wenn Stefan ausdrücklich „live“ sagt: einmal `bash scripts/live.sh`. Das macht genau einen Build. Reine App-Änderungen (iOS, Android, Desktop) brauchen das nie.
 - Ältere Sätze wie „Push auf main geht live“ gelten nicht mehr.
 - **Kein Sekunden-Puls** (Stefan, 27.12.2026: „stell das unbedingt aus“): Der Puls (`/api/live` ohne `who`) ist in Web und iPhone weg und kommt nicht wieder. Aktuell wird beim Öffnen, beim Zurückkehren, nach eigenen Aktionen und in den langsameren Takten einzelner Ansichten. Keine neuen Abfragen im Sekundentakt bauen.
+
+## Laden, Desktop-Bilder, gebaute Szenen (Stefan, 27.12.2026, 15:08 bis 15:34, gilt vor Älterem)
+- **Laden im Web:** durch das S läuft das flüssige Licht (`ShaderLogo.tsx`, Shader von Paper). Nicht wieder ruhigstellen.
+- **Rechner-Ansicht am Handy:** das Fenster beginnt links ganz (mit Rand) und darf nur nach rechts hinauslaufen. Nie links anschneiden.
+- **App-Bilder auf der Website** zeigen immer den aktuellen Stand der App. Ändert sich die App sichtbar, Bilder und Filme neu aufnehmen und `?v=` erhöhen.
+- **Gebaute Szenen** (Marktplatz, Wunsch-Garantie): eine Familie, Weiß, Hellblau, ein Hauch Sand, Licht von links oben. Werkzeug in `scripts/viertel.py`, neue Szenen holen es sich dort.
+- **Abstände am Handy:** zwischen zwei Abschnitten höchstens 72 px, keine leere Farbfläche am Ende eines Kastens.

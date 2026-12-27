@@ -261,7 +261,7 @@ export const DOCS_MEHR: Record<string, DocMehr> = {
     ],
   },
   "sicherheit-garantie": {
-    bild: "/media/serie/desktop/stundenzettel-poster.jpg",
+    bild: "/media/funktionen/zeiten.jpg?v=9",
     bildText: "Vom Eintrag bis zum Export bleibt alles nachvollziehbar.",
     kurz: ["Einträge lassen sich nicht heimlich ändern.", "Daten liegen in Frankfurt oder Nürnberg.", "Deine Unterlagen kannst du jederzeit laden."],
     blocks: [

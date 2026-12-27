@@ -57,9 +57,9 @@ const MENU_SEARCH: { href: string }[] = [
  */
 /** Ressourcen-Menü (Stefan, 22.12.2026): Bildzeilen, Linkliste, Icon-Liste. */
 const RES_BILD = [
-  { href: "/blog", img: "/media/buehne/team.webp?v=8", k: "site.rs.blog", d: "site.rs.blog.d" },
-  { href: "/docs", img: "/media/buehne/plan.webp?v=8", k: "site.rs.docs", d: "site.rs.docs.d" },
-  { href: "/ablauf", img: "/media/buehne/objekte.webp?v=8", k: "site.dd.ablauf.t", d: "site.dd.ablauf" },
+  { href: "/blog", img: "/media/buehne/team.webp?v=9", k: "site.rs.blog", d: "site.rs.blog.d" },
+  { href: "/docs", img: "/media/buehne/plan.webp?v=9", k: "site.rs.docs", d: "site.rs.docs.d" },
+  { href: "/ablauf", img: "/media/buehne/objekte.webp?v=9", k: "site.dd.ablauf.t", d: "site.dd.ablauf" },
 ] as const;
 const RES_LINK = [
   { href: "/faq", k: "site.rs.faq" },
@@ -220,7 +220,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
                     <Link href="/funktionen" prefetch role="menuitem" onClick={() => setDdOffen(false)} className="nav-mg-karte">
                       <p className="nav-mg-l">{t("site.dd.g3")}</p>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src="/media/buero/buero-desktop-poster.webp?v=8" alt="" width={320} height={180} loading="lazy" decoding="async" draggable={false} />
+                      <img src="/media/buero/buero-desktop-poster.webp?v=9" alt="" width={320} height={180} loading="lazy" decoding="async" draggable={false} />
                       <b>{t("site.dd.k.t")}</b>
                       <small>{t("site.dd.k.p")}</small>
                       <em>{t("site.dd.k.l")} →</em>

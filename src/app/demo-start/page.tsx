@@ -66,7 +66,7 @@ export default function DemoStartPage() {
   }, [go]);
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-5 bg-paper px-8 text-center">
+    <main className="flex min-h-dvh flex-col items-center justify-center gap-5 lade-grund px-8 text-center">
       {failed || ask ? <Logo size={42} /> : /* Beim Laden nur das leuchtende S, ohne Text drumherum (Stefan, 26.12.2026). */ <span role="status"><ShaderLogo size={96} /><span className="sr-only">Demo wird geladen</span></span>}
       {ask && !go ? (
         <>

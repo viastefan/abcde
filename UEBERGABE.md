@@ -5,10 +5,14 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
-## 27.12.2026, 14:30: Marktplatz als Kamerafahrt (NUR lokal, wartet auf Stefans Ja)
-- `MarktReise.tsx` + `styles/reise.css`: Auftakt und vier Schritte gehen über den ganzen Bildschirm ineinander über, alles hängt am Scrollweg (keine Zeit-Animation). Texte liegen im normalen Fluss und laufen 1:1 mit dem Finger, dahinter klebt die Bühne. Zeiten stehen oben in `Z` und `TEXT` (in Bildschirmhöhen).
-- `MarktFilm.tsx` bleibt als ruhige Fassung für „Bewegung reduzieren", dazu Tafeln, Fotowand und Beta-Siegel.
+## 27.12.2026, 16:30: Marktplatz in 3D, Wunsch-Garantie als Baustelle, Laden mit Licht, neue App-Bilder (auf main, NOCH NICHT live)
+- Marktplatz: `MarktReise.tsx` + `styles/reise.css`. Auftakt und vier Schritte gehen über den ganzen Bildschirm ineinander über, alles hängt am Scrollweg (keine Zeit-Animation). Dahinter ein gebautes Stadtviertel als Bildfolge auf einer Zeichenfläche (`public/media/viertel`, gerechnet mit `scripts/viertel.py` in Blender). Zeiten stehen oben in `Z` und `TEXT` (in Bildschirmhöhen). `MarktFilm.tsx` bleibt als ruhige Fassung für „Bewegung reduzieren", dazu Tafeln, Fotowand und Beta-Siegel.
+- Wunsch-Garantie: `WunschGarantie.tsx`, Szene aus `scripts/wunsch.py` (`public/media/wunsch`, 36 Bilder, laden erst kurz vorher). Ein Kran setzt die gewünschte Kachel ins Handy, davor Wunsch-Feld aus Glas, vier Zusagen als Glasreihe. Stile in `reise.css`.
+- Laden: `ShaderLogo.tsx` hat das flüssige Licht wieder (Stefan, 15:34), Pakete `@paper-design/shaders` und `-react`. Startbild steht dafür rund eine Sekunde, ein Klick überspringt.
+- Startseite am Handy: das Rechner-Fenster beginnt links ganz und läuft nur nach rechts hinaus.
+- App-Bilder und Filme auf der ganzen Website sind neu (Web-App und iPhone, Stand 27.12.). iPhone-Bilder kommen aus dem Zweig `website-bilder`, Ergebnis in `website-bilder-ablage`; beide nie in main zusammenführen.
 - `photos/film/kraft-2.webp`: Namensschild auf dem Hemd entfernt, es stand ein anderer Name darauf als auf der Karte.
+- Nicht geprüft: Scrollen auf einem echten iPhone.
 
 ## 27.12.2026, 13:00: Heute und Marktplatz (auf main, Web-Teil NOCH NICHT live)
 - „Team heute" und „Heute geplant" neu im Bau der Tageskarte (iPhone, Android), Marktstand neu gerendert, „Beta-Version" sichtbar. Szenen 54 und 72 im Prüfstand.

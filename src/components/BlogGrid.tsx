@@ -7,14 +7,14 @@ export const GUIDES = [
   { href: "/feiertage", img: "/photos/team-buero.jpg", tag: "Recht", title: "Feiertage 2027 nach Bundesland und Kanton", date: "Dezember 2026" },
   {
     href: "/funktionen",
-    img: "/screens/kalender.png?v=7",
+    img: "/screens/kalender.png?v=9",
     tag: "Anleitung",
     title: "Planen ohne Zettel: So schreibt sich der Dienstplan selbst",
     date: "Dezember 2026",
   },
   {
     href: "/konnektoren",
-    img: "/screens/chat.png?v=7",
+    img: "/screens/chat.png?v=9",
     tag: "KI & Konnektoren",
     title: "Stundello per MCP in drei Schritten mit deiner KI verbinden",
     date: "Dezember 2026",
