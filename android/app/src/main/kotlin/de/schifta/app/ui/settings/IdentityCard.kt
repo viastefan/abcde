@@ -152,7 +152,7 @@ private fun Front(name: String, role: String, company: String?, tarif: String?, 
         Row(verticalAlignment = Alignment.Bottom) {
             Column(Modifier.weight(1f)) {
                 Text(name, style = MaterialTheme.typography.headlineSmall.copy(fontSize = 25.sp, lineHeight = 30.sp), color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(listOfNotNull(role, company).joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(listOfNotNull(role, company).joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val number = archive?.number.orEmpty()
                 val spoken = stringResource(R.string.account_no, number)
                 Text(number.ifEmpty { " " }, fontFamily = FontFamily.Monospace, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, color = c.ink.copy(alpha = 0.62f), maxLines = 1, modifier = Modifier.padding(top = 6.dp).semantics { contentDescription = spoken })
