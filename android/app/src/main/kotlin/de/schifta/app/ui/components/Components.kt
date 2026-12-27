@@ -209,8 +209,9 @@ fun Avatar(name: String, modifier: Modifier = Modifier, size: Dp = 48.dp, photo:
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            Fmt.initials(name),
-            style = MaterialTheme.typography.labelLarge.let { if (size > 52.dp) it.copy(fontSize = (size.value * 0.34f).sp, lineHeight = (size.value * 0.42f).sp) else it },
+            // Kleine Kreise tragen einen Buchstaben, zwei liefen über den Rand (wie auf dem iPhone).
+            if (size < 34.dp) Fmt.initials(name).take(1) else Fmt.initials(name),
+            style = MaterialTheme.typography.labelLarge.let { if (size < 34.dp) it.copy(fontSize = (size.value * 0.54f).sp, lineHeight = (size.value * 0.7f).sp) else if (size > 52.dp) it.copy(fontSize = (size.value * 0.34f).sp, lineHeight = (size.value * 0.42f).sp) else it },
             color = c.ink,
             maxLines = 1,
         )

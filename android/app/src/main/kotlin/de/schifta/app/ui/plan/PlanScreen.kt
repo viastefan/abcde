@@ -351,8 +351,8 @@ private fun DayCell(d: LocalDate, day: LocalDate, today: LocalDate, marks: Map<S
             when {
                 mark == null -> Unit
                 mark.time != null -> Text(mark.time, style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum", letterSpacing = (-0.5).sp), color = if (on) c.buttonFg else c.accent, maxLines = 1, softWrap = false)
-                mark.faces.isNotEmpty() -> Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) {
-                    mark.faces.forEachIndexed { i, f -> Avatar(f.first, Modifier.zIndex((3 - i).toFloat()), size = 20.dp, photo = f.second) }
+                mark.faces.isNotEmpty() -> Row(horizontalArrangement = Arrangement.spacedBy((-7).dp)) {
+                    mark.faces.forEachIndexed { i, f -> Box(Modifier.zIndex((3 - i).toFloat()).clip(CircleShape).background(if (on) c.buttonBg else c.card).padding(1.5.dp)) { Avatar(f.first, size = 19.dp, photo = f.second) } }
                 }
                 mark.done -> Icon(Icons.Filled.Check, contentDescription = null, tint = if (on) c.buttonFg else c.accent, modifier = Modifier.size(16.dp))
             }
