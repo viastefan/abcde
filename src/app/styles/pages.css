@@ -1454,3 +1454,30 @@ html .nf-box textarea{width:100%;resize:none;border:0;outline:0;box-shadow:none;
 .wl-nein textarea { flex: 1 1 100%; padding: 12px 14px; border-radius: 10px; background: color-mix(in srgb, var(--color-ink) 6%, transparent); font-size: 16px; outline: none; } .wl-fehler { margin-bottom: 14px; padding: 12px 16px; border-radius: 10px; background: rgb(200 50 40 / .1); } .wl-leer { opacity: .7; }
 .wsh-reihe { display: flex; align-items: center; gap: 12px; width: 100%; height: 38px; margin-bottom: 8px; padding: 0 12px; border-radius: 10px; color: var(--color-soft); font-size: 15px; font-weight: 500; transition: background .15s, color .15s; } .wsh-reihe:hover { background: color-mix(in srgb, var(--color-ink) 5%, transparent); color: var(--color-ink); } .wsh-reihe svg { flex: none; width: 17px; height: 17px; }
 .tc2.tc2.tc-free .tc-badge { background: var(--haupt, #4b9bf0) !important; color: #fff !important; }
+
+/* Versicherung und Lohndaten (StaffView.tsx, 27.12.2026) */
+.vl{display:grid;gap:14px;max-width:760px}.vl>*{margin:0;min-width:0}
+.vl .phero-do{display:flex;flex-wrap:wrap;gap:8px}html .vl.vl .phero-do :is(a,button){height:44px;min-height:0;margin:0;padding:0 18px;font-size:15px}
+.vl-soft,.vl-add,.vl-do button,.vl-num button,.vl-gone button{display:inline-flex;align-items:center;height:42px;padding:0 18px;border-radius:99px;background:var(--color-fill);color:var(--color-ink);font-size:15px;font-weight:600;white-space:nowrap}
+.vl-add{margin-top:14px}
+.vl-sub{margin-top:6px;font-size:15px;font-weight:500;line-height:1.4;color:var(--color-soft)}
+.vl-note{padding:12px 16px;border-radius:16px;background:color-mix(in srgb,var(--haupt, #4b9bf0) 12%,transparent);font-size:15px;font-weight:600;color:var(--color-ink)}
+.vl-rows{display:grid;gap:4px;margin:12px -10px 0;padding:0;list-style:none}
+.vl-rows li>button:only-child{display:flex;align-items:center;gap:13px;width:100%;padding:10px;border-radius:20px;text-align:left}
+@media (hover:hover){.vl-rows li>button:only-child:hover{background:var(--color-fill)}}
+.vl-who{display:grid;min-width:0;flex:1;gap:1px}.vl-who b{font-size:17px;font-weight:600;letter-spacing:-.015em}.vl-who>span,.vl-who em{font-size:15px;font-style:normal;font-weight:500;line-height:1.35;color:var(--color-soft)}
+.vl-who .is-soon{color:var(--color-danger)}
+.vl-gone{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 10px}.vl-gone b{font-size:17px;font-weight:600}.vl-gone .is-sure{background:color-mix(in srgb,var(--color-danger) 10%,transparent);color:var(--color-danger)}
+.vl-num{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:22px}.vl-num label{display:grid;gap:6px;flex:1;min-width:0;max-width:260px}.vl-num label span,.vl-f>span{font-size:14px;font-weight:600;color:var(--color-soft)}.vl-num .vl-sub{flex-basis:100%;margin-top:0}
+.vl-num input,.vl-f input{width:100%;min-width:0;height:52px;padding:0 16px;border-radius:18px;border:0;outline:0;background:var(--color-fill);font-size:17px;font-weight:500;color:var(--color-ink);-webkit-appearance:none;appearance:none}
+.vl-num input{height:46px}.vl-num button{height:46px}
+.vl-form{display:grid;gap:10px}.vl-form>*{min-width:0}
+.vl-form h3{margin:18px 0 0!important;font-size:19px;font-weight:600;letter-spacing:-.02em}.vl-form>h3:first-child{margin-top:0!important}.mk-form .vl-form>h3:first-child{margin-top:18px!important}
+.vl-f{display:grid;gap:6px}.vl-pair{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px}
+.vl-form .vl-sub{margin-top:0}
+html .vl-go.vl-go{height:52px;margin-top:10px;font-size:17px}
+.vl-drop{height:44px;border-radius:99px;color:var(--color-danger);font-size:16px;font-weight:600}
+.vl-sofort{margin-top:18px;padding:18px;border-radius:24px;background:var(--color-fill)}.vl-sofort h3{margin:0!important}
+.vl-do{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.vl-do button{background:#fff}.dark .vl-do button{background:rgb(255 255 255 / .1)}
+.vl .vl-do [aria-pressed=true],.vl-sofort .vl-do [aria-pressed=true]{background:var(--haupt, #4b9bf0);color:#fff}
+.vl-wait{min-height:180px}

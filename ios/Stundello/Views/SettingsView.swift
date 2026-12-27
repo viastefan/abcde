@@ -250,6 +250,12 @@ struct SettingsView: View {
                             .padding(.horizontal, 12)
                     }
                     NavigationLink {
+                        StaffView()
+                    } label: {
+                        RowLabel(symbol: "checkmark.shield", title: T("Versicherung und Lohndaten"), showsChevron: true, image: "i3d-kontrolle")
+                            .padding(.horizontal, 12)
+                    }
+                    NavigationLink {
                         KeysView()
                     } label: {
                         RowLabel(symbol: "key", title: T("Schlüssel"), showsChevron: true)

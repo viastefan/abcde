@@ -66,6 +66,7 @@ import MaterialsView from "./MaterialsView";
 import FormsView from "./FormsView";
 import IncidentsView from "./IncidentsView";
 import ComplaintsView from "./ComplaintsView";
+import StaffView from "./StaffView";
 import SpecialView from "./SpecialView";
 import DevicesView from "./DevicesView";
 import DocumentsView from "./DocumentsView";
@@ -84,7 +85,7 @@ import { useReorder } from "@/lib/useReorder";
 import { useT } from "@/lib/i18n/client";
 
 export type Tab = "home" | "inbox" | "schedule" | "timesheet" | "chat" | "admin";
-type Section = HomeSection | "contracts" | "invoices" | "walk" | "inspections" | "devices" | "documents" | "objects" | "earnings" | "learn" | "keys" | "market" | "protokoll" | "incidents" | "complaints" | "special";
+type Section = HomeSection | "contracts" | "invoices" | "walk" | "inspections" | "devices" | "documents" | "objects" | "earnings" | "learn" | "keys" | "market" | "protokoll" | "incidents" | "complaints" | "special" | "staff";
 
 const ICONS: Record<string, ReactNode> = {
   // Linien-Zeichen für die Bereiche, die bisher nur ein Bild hatten (26.12.2026).
@@ -93,6 +94,7 @@ const ICONS: Record<string, ReactNode> = {
   materials: <path d="M9 9h6l1 3v7.5a.5.5 0 0 1-.5.5h-7a.5.5 0 0 1-.5-.5V12l1-3ZM10 9V6h4v3M10 6V4.5h2.5M8.5 14h7" />,
   forms: <path d="M7 4h8l3 3v13H7V4ZM15 4v3h3M10 11h5M10 14.5h5M10 18h3" />,
   incidents: <path d="M12 4v10.2a3 3 0 1 1-2.4 0V6.4A2.4 2.4 0 0 1 12 4ZM14.5 7.5h2.5M14.5 10.5h2" />,
+  staff: <path d="M12 3.5 5 6v5.5c0 4.3 2.9 7.4 7 9 4.1-1.6 7-4.7 7-9V6l-7-2.5ZM9 12l2.2 2.2L15.2 10" />,
   complaints: <path d="M5 5h14v10.5h-7L8 19v-3.5H5V5ZM12 8v3.5M12 13.2v.1" />,
   earnings: <path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM14.8 9.2A3.4 3.4 0 0 0 9.4 12a3.4 3.4 0 0 0 5.4 2.8M8 11.2h4.5M8 12.9h4.5" />,
   keys: <path d="M9 15.5a3.5 3.5 0 1 1 3.2-4.9L19 10.5v3h-2v2h-2.5v-2h-2.3A3.5 3.5 0 0 1 9 15.5ZM8.2 12v.1" />,
@@ -225,6 +227,7 @@ const ICON3D: Record<string, string> = {
   forms: "/icons3d/formular.png",
   incidents: "/icons3d/krank.png",
   complaints: "/icons3d/beanstandung.png",
+  staff: "/icons3d/vertrag.png",
   earnings: "/icons3d/geld.png",
   keys: "/icons3d/schluessel.png",
   protokoll: "/icons3d/kontrolle.png",
@@ -300,6 +303,7 @@ const SECTION_TITLES: Record<Section, string> = {
   forms: "Formulare",
   incidents: "Unfall melden",
   complaints: "Beanstandungen",
+  staff: "Versicherung und Lohndaten",
   contracts: "Verträge",
   invoices: "Rechnungen",
   walk: "Rundgang",
@@ -1979,7 +1983,7 @@ export default function AppShell({
     if (tb && visibleTabs.includes(tb)) setTab(tb);
     const sc = q.get("section");
     // Jeder Bereich hat eine Adresse; was nur die Leitung sieht, öffnet auch nur ihr (26.12.2026).
-    const open = ["tasks", "materials", "absences", "earnings", "walk", "objects", "forms", "incidents", "complaints", "contracts", "invoices", "documents", "devices", "learn", "keys", "market", ...(isAdmin ? ["inspections", "protokoll"] : [])];
+    const open = ["tasks", "materials", "absences", "earnings", "walk", "objects", "forms", "incidents", "complaints", "staff", "contracts", "invoices", "documents", "devices", "learn", "keys", "market", ...(isAdmin ? ["inspections", "protokoll"] : [])];
     if (sc && open.includes(sc)) setSection(sc as Section);
     // Android: das Plus-Feld öffnet die Seite gleich mit dem passenden Formular (?neu=project|task|shift|import).
     const neu = q.get("neu");
@@ -2005,6 +2009,7 @@ export default function AppShell({
       "walk",
       ...(isAdmin ? (["inspections", "assign", "protokoll"] as Section[]) : []),
       "earnings",
+      "staff",
       "contracts",
       "invoices",
       "documents",
@@ -2041,7 +2046,7 @@ export default function AppShell({
         { key: "home", label: tabLabel("home"), icon: icon3d("home", 28), places: ["home"] },
         { key: "inbox", label: tabLabel("inbox"), icon: icon3d("inbox", 28), badge: unread.inbox, places: ["inbox"] },
         { key: "schedule", label: tabLabel("schedule"), icon: icon3d("schedule", 28), places: ["schedule", "s:assign", "t:plan", "s:absences"] },
-        { key: "timesheet", label: t("hub.times"), icon: icon3d("timesheet", 28), places: ["timesheet", "t:zeiten", "s:earnings"] },
+        { key: "timesheet", label: t("hub.times"), icon: icon3d("timesheet", 28), places: ["timesheet", "t:zeiten", "s:earnings", "s:staff"] },
         { key: "objects", label: sectionTitle("objects"), icon: icon3d("objects", 28), places: ["s:objects", "s:walk", "s:inspections", "s:complaints", "s:keys", "s:devices"] },
         { key: "tasks", label: sectionTitle("tasks"), icon: icon3d("tasks", 28), places: ["s:tasks", "s:materials", "s:forms", "s:incidents"] },
         { key: "admin", label: tabLabel("admin"), icon: icon3d("admin", 28), badge: unread.chat, places: ["t:team", "t:chat", "t:firma"] },
@@ -2052,7 +2057,7 @@ export default function AppShell({
         { key: "home", label: tabLabel("home"), icon: icon3d("home", 28), places: ["home"] },
         { key: "inbox", label: tabLabel("inbox"), icon: icon3d("inbox", 28), badge: unread.inbox + unread.chat, places: ["inbox", "chat"] },
         { key: "schedule", label: tabLabel("schedule"), icon: icon3d("schedule", 28), places: ["schedule", "s:absences"] },
-        { key: "timesheet", label: t("hub.times"), icon: icon3d("timesheet", 28), places: ["timesheet", "s:earnings", "s:documents"] },
+        { key: "timesheet", label: t("hub.times"), icon: icon3d("timesheet", 28), places: ["timesheet", "s:earnings", "s:staff", "s:documents"] },
         { key: "objects", label: sectionTitle("objects"), icon: icon3d("objects", 28), places: ["s:objects", "s:complaints", "s:keys", "s:devices"] },
         { key: "tasks", label: sectionTitle("tasks"), icon: icon3d("tasks", 28), places: ["s:tasks", "s:materials", "s:forms", "s:incidents"] },
         { key: "learn", label: sectionTitle("learn"), icon: icon3d("learn", 28), places: ["s:learn", "s:fortschritt"] },
@@ -2315,6 +2320,7 @@ export default function AppShell({
           ...sectionItems.map((item) => ({ key: item.id as string, label: item.label, kind: "section" as const, icon: ICON3D[item.id === "inspections" ? "inspection" : item.id] })),
           { key: "forms", label: sectionTitle("forms"), kind: "section" as const, icon: "/icons3d/formular.png", words: "formular checkliste vorlage" },
           { key: "incidents", label: sectionTitle("incidents"), kind: "section" as const, icon: "/icons3d/krank.png", words: "unfall verletzt arbeitsunfall versicherung verletzung beinahe" },
+          { key: "staff", label: sectionTitle("staff"), kind: "section" as const, icon: "/icons3d/vertrag.png", words: "krankenkasse haftpflicht berufsgenossenschaft steuer iban sozialversicherung sofortmeldung personalbogen stammdaten" },
           { key: "materials", label: t("nav.material"), kind: "section" as const, icon: "/icons3d/putzmittel.png", words: "materialbestellung bestellen putzmittel" },
           { key: "absences", label: t("nav.absences"), kind: "section" as const, icon: "/icons3d/kalender.png", words: "urlaub krank abwesenheit frei" },
           ...SETTINGS_TARGETS.map((s) => ({ ...s, label: t(`settings.${s.key}`) === `settings.${s.key}` ? s.label : t(`settings.${s.key}`) })),
@@ -2514,6 +2520,7 @@ export default function AppShell({
                 {section === "forms" && <FormsView />}
                 {section === "incidents" && <IncidentsView />}
                 {section === "complaints" && <ComplaintsView />}
+                {section === "staff" && <StaffView />}
                 {section === "contracts" && <ContractsView />}
                 {section === "invoices" && <InvoicesView />}
                 {section === "earnings" && <><WagesPanel /><PdfTiles only={isAdmin ? ["times", "history", "all"] : ["pay", "times", "history", "all"]} /></>}

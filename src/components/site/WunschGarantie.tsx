@@ -121,11 +121,13 @@ export default function WunschGarantie({ art = "start" }: { art?: "start" | "pre
   const { lang } = useT();
   const x = GARANTIE_TEXT[lang] ?? GARANTIE_TEXT.de;
   const H = art === "seite" ? "h1" : "h2";
+  const k = x.h.indexOf("? ");
   return (
     <section className={`wg wg-${art}`} id="garantie">
       <div className="wg-tx">
         <p className="wg-name">{x.name}</p>
-        <H>{x.h}</H>
+        {/* Umbruch immer nach dem ersten Satz */}
+        <H>{k > 0 ? <><span>{x.h.slice(0, k + 1)}</span> <span>{x.h.slice(k + 2)}</span></> : x.h}</H>
         <p className="wg-p">{x.p}</p>
         <p className="wg-preis"><b>{euro(GARANTIE_EUR)}</b><span>{x.einmal}<br />{x.rund}</span></p>
         <div className="wg-acts">

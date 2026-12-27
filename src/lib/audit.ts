@@ -128,6 +128,12 @@ export type AuditEntry = {
     | "note.delete"
     | "note.hide"
     | "note.resolve"
+    | "staff.save"
+    | "staff.view"
+    | "staff.sofort"
+    | "staff.export"
+    | "staff.delete"
+    | "staff.firm"
     | "incident.create"
     | "incident.status";
   summary: string;

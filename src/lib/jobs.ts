@@ -82,6 +82,7 @@ export async function runBackgroundJobs(): Promise<JobReport> {
     await guard(`service-due:${company.id}`, async () => (await import("./service-scan")).notifyDue(company), 0);
     await guard(`autoweek:${company.id}`, async () => (await import("./autopilot")).autoWeek(company), false);
     await guard(`ansagen:${company.id}`, async () => (await import("./announcements")).sendDue(company.id), 0);
+    await guard(`versicherung:${company.id}`, async () => (await import("./staff")).policyDue(company), 0);
     if (company.garantie) await guard(`garantie:${company.id}`, async () => (await import("./garantie")).garantieHinweis(company), false);
     if (company.billing?.subscriptionId) await guard(`seats:${company.id}`, () => syncSeats(company.id), undefined);
   }

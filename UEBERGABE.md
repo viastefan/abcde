@@ -14,6 +14,11 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - `photos/film/kraft-2.webp`: Namensschild auf dem Hemd entfernt, es stand ein anderer Name darauf als auf der Karte.
 - Nicht geprüft: Scrollen auf einem echten iPhone.
 
+## 27.12.2026, 16:00: Versicherung und Lohndaten, dunkle Grafiken (auf main, Server und Web NOCH NICHT live)
+- Neu: `/api/staff` (Lohndaten je Person, Sofortmeldung, Versicherungen der Firma, Tabelle fürs Lohnbüro). Web, iPhone (`StaffNative.swift`, Szenen 73 und 74), Android über die Webseite. Bis „live" sagt die Seite auf den Geräten „Gerade nicht erreichbar".
+- Gebäude, Marktstand und KI-Kreise haben eine dunkle Fassung.
+- OFFEN: Rechtstexte (Hinweis zum Ausweis nach § 2a SchwarzArbG verlangt „schriftlich") anwaltlich prüfen lassen; automatisches Löschen nach dem Ausscheiden gibt es nicht, die Leitung löscht selbst.
+
 ## 27.12.2026, 13:00: Heute und Marktplatz (auf main, Web-Teil NOCH NICHT live)
 - „Team heute" und „Heute geplant" neu im Bau der Tageskarte (iPhone, Android), Marktstand neu gerendert, „Beta-Version" sichtbar. Szenen 54 und 72 im Prüfstand.
 - OFFEN: dieselben zwei Karten in der Web-App. Android: Gesichter ohne Bild im Kalender sind zu eng.

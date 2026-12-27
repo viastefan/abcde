@@ -157,6 +157,7 @@ struct InboxView: View {
         if k == "inspection" { return "kontrolle" }
         if k.hasPrefix("geo") || k.hasPrefix("location") { return "rundgang" }
         if k == "wage.paid" { return "geld" }
+        if k == "staff.data" || k == "insurance.due" { return "kontrolle" }
         if k == "contract.deadline" || k == "wage.change" || k == "agreement" { return "dokumente" }
         if k == "device.due" { return "geraet" }
         if k == "game.reward" { return "pokal" }
