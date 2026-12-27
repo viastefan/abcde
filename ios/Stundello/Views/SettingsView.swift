@@ -636,6 +636,8 @@ struct MarketTeaser: View {
     var text: String? = nil
     var key: String? = nil
     @Environment(\.accessibilityReduceMotion) private var still
+    @Environment(\.colorScheme) private var scheme
+    private var dark: Bool { scheme == .dark }
     @State private var on = false
     var body: some View {
         // Der Stand steht groß in der Karte, der Grund glänzt wie
@@ -658,12 +660,15 @@ struct MarketTeaser: View {
             ZStack(alignment: .bottomTrailing) {
                 SunkGround(tone: PageTone.keys)
                 // Die Farben der App: Hellblau, unten ein Hauch Sand (Stefan, 26.12.2026, 23:04: „unser neuer Theme").
-                LinearGradient(stops: [.init(color: Palette.calm.opacity(0), location: 0.25), .init(color: Palette.calm.opacity(on ? 0.26 : 0.18), location: 1)], startPoint: .leading, endPoint: .topTrailing)
-                RadialGradient(colors: [Color(hex: 0xEBD3A2).opacity(on ? 0.5 : 0.34), Color(hex: 0xEBD3A2).opacity(0)], center: UnitPoint(x: 0.9, y: 1.05), startRadius: 0, endRadius: 170)
+                LinearGradient(stops: [.init(color: Palette.calm.opacity(0), location: 0.25), .init(color: Palette.calm.opacity(dark ? (on ? 0.13 : 0.09) : (on ? 0.26 : 0.18)), location: 1)], startPoint: .leading, endPoint: .topTrailing)
+                RadialGradient(colors: [Color(hex: 0xEBD3A2).opacity(dark ? (on ? 0.12 : 0.07) : (on ? 0.5 : 0.34)), Color(hex: 0xEBD3A2).opacity(0)], center: UnitPoint(x: 0.9, y: 1.05), startRadius: 0, endRadius: 170)
             }
             // Groß und rechts wie unten von der Karte angeschnitten, nichts ragt mehr heraus (Stefan, 27.12.2026, 00:54). Als Auflage, damit
             // seine Höhe den Grund nicht verschiebt.
-            .overlay(alignment: .bottomTrailing) { Image("figur-markt").resizable().scaledToFit().frame(width: 238).offset(x: 58, y: on ? 29 : 32).accessibilityHidden(true) }
+            .overlay(alignment: .bottomTrailing) { Image("figur-markt").resizable().scaledToFit().frame(width: 238)
+                // Im Dunkeln läuft der Stand unten in die Karte aus, statt hart abzuschneiden (Stefan, 27.12.2026, 14:27: „eingebettet").
+                .mask { LinearGradient(stops: [.init(color: .black, location: 0.6), .init(color: .black.opacity(dark ? 0.3 : 1), location: 0.86)], startPoint: .top, endPoint: .bottom) }
+                .offset(x: 58, y: on ? 29 : 32).accessibilityHidden(true) }
         }
         .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
         .contentShape(Rectangle())
