@@ -518,6 +518,9 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Kartennadel:** immer `GlassPin` (Web `pinIcon`), klarer Glastropfen mit hellblauer Perle, nie die Nadel des Systems. Das Objekt sitzt in der Mitte der kleinen Karte.
 - **Aufgaben:** der Kreis zum Abhaken ist zugleich die Fortschrittsanzeige (Ring). Keine Balken, kein „0/2".
 - **Team heute:** eine Zeile je Person (alle Schichten zusammen), rechts immer die Arbeitszeit, am Schluss „Lohnkosten heute". Kosten je Schicht nach dem Antippen. Die Überschrift führt ins Team.
+- **Tageskarten auf „Heute" (27.12.2026, 12:09):** alle im selben Bau wie „5:28 Std. gearbeitet": leise Zeile, große Zahl mit Wort, oben rechts das geprägte Zeichen,
+  darunter graue Flächen mit gleichen Zeilen (Bild 40, Name 15, Nebenzeile 14, rechts der Wert). iPhone und Android `DayCard`. „Heute geplant" zeigt den Tag vom ganzen Team (`PlannedDayCard`).
+- **Marktplatz ist Beta (27.12.2026, 12:09):** `BetaTag` auf der Karte in „Mehr" und oben auf der Seite, auch im Web (`.mk-beta`). Der Marktstand ist fast weiß mit feinen Teilen (`fein.html`, `markt()`).
 - **Foto-Pflicht:** `needsPhoto` an der Aufgabe, geprüft in `lib/task-photo.ts` und in den Apps (`photoMissing`). Ohne Foto nimmt der Server die Abgabe nicht an (409).
 - **Antworten:** jede Benachrichtigung mit `replyTo` lässt sich beantworten (iPhone `NoteReplySheet`, Web `NoteReply`, Android `NoteReply`), auf Wunsch mit Wirkung (`wumms`, `laut`, `sanft`, `konfetti`).
 - **3D-Figuren:** Gebäude und Marktstand ausführlich (`scripts/figuren/fein.html`), Schlüssel, Chat, Kalender und Aufgaben schlicht (`szene.html`). Weiß, Hellblau, Sand, kein Podest, kein Dunkelblau.

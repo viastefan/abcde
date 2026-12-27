@@ -5,6 +5,10 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 27.12.2026, 13:00: Heute und Marktplatz (auf main, Web-Teil NOCH NICHT live)
+- „Team heute" und „Heute geplant" neu im Bau der Tageskarte (iPhone, Android), Marktstand neu gerendert, „Beta-Version" sichtbar. Szenen 54 und 72 im Prüfstand.
+- OFFEN: dieselben zwei Karten in der Web-App. Android: Gesichter ohne Bild im Kalender sind zu eng.
+
 ## 27.12.2026, 11:50, Website im neuen Hellblau: auf main, NOCH NICHT live (Freigabe von Stefan um 11:21 liegt vor)
 - Stahlblau ist auf der ganzen Website durch das Hellblau der App ersetzt (`scripts/web-hellblau.py`), auch in Logo, Browser-Symbolen, Mail-Logo, Vorschaubild, App-Ansichten und Filmen. Verläufe und fünf Muster in `styles/hellblau.css`, Umschalter aus Glas.
 - Nello-Kugel im Web ist jetzt durchsichtiges Glas (`lib/orb.ts`, `Iris.tsx`). iPhone und Android müssen die Rechnung noch übernehmen.

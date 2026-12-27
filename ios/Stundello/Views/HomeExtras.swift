@@ -581,8 +581,10 @@ struct PlannedDayCard: View {
         }
         let mine = own.map { e -> Item in
             let site = name(e.label, e.title), job = (e.title ?? "").trimmingCharacters(in: .whitespaces)
-            let more = [mates.isEmpty ? "" : T("Du"), job == site ? "" : job, (e.note ?? "").trimmingCharacters(in: .whitespacesAndNewlines)].filter { !$0.isEmpty }
-            return Item(id: e.id, site: site, sub: more.isEmpty ? T("Du") : more.joined(separator: ", "), start: e.startTime ?? "", end: e.endTime ?? "", entry: e)
+            // Erst wer und was, der Hinweis der Leitung darunter in einer eigenen Zeile.
+            let first = [mates.isEmpty && job != site && !job.isEmpty ? "" : T("Du"), job == site ? "" : job].filter { !$0.isEmpty }.joined(separator: ", ")
+            let hint = (e.note ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            return Item(id: e.id, site: site, sub: [first, hint].filter { !$0.isEmpty }.joined(separator: "\n"), start: e.startTime ?? "", end: e.endTime ?? "", entry: e)
         }
         return (mine + mates).sorted { ($0.start, $0.site) < ($1.start, $1.site) }
     }
@@ -625,7 +627,7 @@ struct PlannedDayCard: View {
             SitePhotoBadge(name: i.site, size: 40)
             VStack(alignment: .leading, spacing: 1) {
                 Text(i.site).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                Text(i.sub).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(3).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                Text(i.sub).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(4).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .trailing, spacing: 1) {
