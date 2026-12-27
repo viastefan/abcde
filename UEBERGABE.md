@@ -5,7 +5,7 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
-## 27.12.2026, 16:30: Marktplatz in 3D, Wunsch-Garantie als Baustelle, Laden mit Licht, neue App-Bilder (auf main, NOCH NICHT live)
+## 27.12.2026, 16:30: Marktplatz in 3D, Wunsch-Garantie als Baustelle, Laden mit Licht, neue App-Bilder (auf main und live seit 16:53, sw v506)
 - Marktplatz: `MarktReise.tsx` + `styles/reise.css`. Auftakt und vier Schritte gehen über den ganzen Bildschirm ineinander über, alles hängt am Scrollweg (keine Zeit-Animation). Dahinter ein gebautes Stadtviertel als Bildfolge auf einer Zeichenfläche (`public/media/viertel`, gerechnet mit `scripts/viertel.py` in Blender). Zeiten stehen oben in `Z` und `TEXT` (in Bildschirmhöhen). `MarktFilm.tsx` bleibt als ruhige Fassung für „Bewegung reduzieren", dazu Tafeln, Fotowand und Beta-Siegel.
 - Wunsch-Garantie: `WunschGarantie.tsx`, Szene aus `scripts/wunsch.py` (`public/media/wunsch`, 36 Bilder, laden erst kurz vorher). Ein Kran setzt die gewünschte Kachel ins Handy, davor Wunsch-Feld aus Glas, vier Zusagen als Glasreihe. Stile in `reise.css`.
 - Laden: `ShaderLogo.tsx` hat das flüssige Licht wieder (Stefan, 15:34), Pakete `@paper-design/shaders` und `-react`. Startbild steht dafür rund eine Sekunde, ein Klick überspringt.
@@ -13,30 +13,31 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - App-Bilder und Filme auf der ganzen Website sind neu (Web-App und iPhone, Stand 27.12.). iPhone-Bilder kommen aus dem Zweig `website-bilder`, Ergebnis in `website-bilder-ablage`; beide nie in main zusammenführen.
 - `photos/film/kraft-2.webp`: Namensschild auf dem Hemd entfernt, es stand ein anderer Name darauf als auf der Karte.
 - Nicht geprüft: Scrollen auf einem echten iPhone.
+- Vercel: die Sperre „Ignored Build Step" steht weiter in den Projekteinstellungen. Stefan hat sie um 16:36 für genau einen Push freigegeben (`bash scripts/live.sh --sperre-auf`). Für jeden weiteren Live-Gang braucht es wieder sein Ja.
 
-## 27.12.2026, 16:00: Versicherung und Lohndaten, dunkle Grafiken (auf main, Server und Web NOCH NICHT live)
+## 27.12.2026, 16:00: Versicherung und Lohndaten, dunkle Grafiken (auf main, Server und Web live seit 16:53)
 - Neu: `/api/staff` (Lohndaten je Person, Sofortmeldung, Versicherungen der Firma, Tabelle fürs Lohnbüro). Web, iPhone (`StaffNative.swift`, Szenen 73 und 74), Android über die Webseite. Bis „live" sagt die Seite auf den Geräten „Gerade nicht erreichbar".
 - Gebäude, Marktstand und KI-Kreise haben eine dunkle Fassung.
 - OFFEN: Rechtstexte (Hinweis zum Ausweis nach § 2a SchwarzArbG verlangt „schriftlich") anwaltlich prüfen lassen; automatisches Löschen nach dem Ausscheiden gibt es nicht, die Leitung löscht selbst.
 
-## 27.12.2026, 13:00: Heute und Marktplatz (auf main, Web-Teil NOCH NICHT live)
+## 27.12.2026, 13:00: Heute und Marktplatz (auf main, Web-Teil live seit 16:53)
 - „Team heute" und „Heute geplant" neu im Bau der Tageskarte (iPhone, Android), Marktstand neu gerendert, „Beta-Version" sichtbar. Szenen 54 und 72 im Prüfstand.
 - OFFEN: dieselben zwei Karten in der Web-App. Android: Gesichter ohne Bild im Kalender sind zu eng.
 
-## 27.12.2026, 11:50, Website im neuen Hellblau: auf main, NOCH NICHT live (Freigabe von Stefan um 11:21 liegt vor)
+## 27.12.2026, 11:50, Website im neuen Hellblau: auf main, live seit 16:53
 - Stahlblau ist auf der ganzen Website durch das Hellblau der App ersetzt (`scripts/web-hellblau.py`), auch in Logo, Browser-Symbolen, Mail-Logo, Vorschaubild, App-Ansichten und Filmen. Verläufe und fünf Muster in `styles/hellblau.css`, Umschalter aus Glas.
 - Nello-Kugel im Web ist jetzt durchsichtiges Glas (`lib/orb.ts`, `Iris.tsx`). iPhone und Android müssen die Rechnung noch übernehmen.
 - Neue Dateien: `styles/hellblau.css`, `public/muster/`, `scripts/muster.py`, `scripts/logo/vorschaubild.html`.
 - Der Live-Build um 11:46 wurde wie der um 00:38 von Vercel sofort abgebrochen: „Canceled by Ignored Build Step". Das ist eine Sperre in den Vercel-Projekteinstellungen, nicht im Code. Erst wenn Stefan sie auf „Automatic" gestellt hat, `bash scripts/live.sh` noch einmal. Das Skript wartet jetzt auf das Ergebnis und meldet einen Abbruch.
 - iPhone: Wischen in den Nachrichten (`SwipeNote.swift`, `NoteActions.swift`) ist dabei, gebaut, aber noch nicht auf einem echten Gerät probiert.
 
-## 27.12.2026, 03:00: Android wie iPhone (auf main; Web-Teile NOCH NICHT live)
+## 27.12.2026, 03:00: Android wie iPhone (auf main; Web-Teile live seit 16:53)
 - Schichtkarte (`ShiftKeys.kt`, `ShiftCards.kt`), „Team heute", Team mit Chat, Objektkarten, Aufgabenkreise, „Mehr" (`MoreCards.kt`), Karte zum Umdrehen mit Archiv (`IdentityCard.kt`, QR über zxing), Verwaltung als eigene Seite, helle Profilkarte, Nachrichten nach Tagen.
 - Prüfbilder: jedes Gerät legt sie sofort auf `pruefstand-34`, `-36`, `-30`, `-26` ab, mit Karte, Nachrichten und dunkel (34).
 - Web, wartet auf „live": Marktplatz-Karte ohne Stahlblau, Ladezeichen statt leerer Seite bei Objekten und Marktplatz, `healDemoCrew` (Leitung stand in der Demo manchmal allein in der Firma).
 - OFFEN auf Android: Kamerafahrt und eigener Live-Standort, Google-Karte in der Schichtkarte (heute Objektbild), Löhne und Team live als eigene Seiten (laufen als Webseite).
 
-## 27.12.2026, 00:35: Hellblau überall, neues App-Symbol, schneller Start (auf main, Website und Web-App NOCH NICHT live; der Lauf „Live stellen" um 00:38 wurde von Vercel abgebrochen)
+## 27.12.2026, 00:35: Hellblau überall, neues App-Symbol, schneller Start (auf main, Website und Web-App live seit 27.12., 16:53; der Lauf „Live stellen" um 00:38 wurde von Vercel abgebrochen)
 - Website, Web-App, iPhone, Android, Mac: ein Blau `#4B9BF0`. Skripte: `web-hellblau.py`, `hellblau-bilder.py`; `web-stahlblau.py`, `stahlblau-apps.py` und `logo-stahlblau.py` sind gelöscht, NICHT zurückholen.
 - App-Symbol „Zwei Bänder" über `app-symbol.py`. Startbildschirm ohne künstliche Wartezeit (vorher 1,6 s iPhone, 1,5 s Web).
 - Rechtstext beim Anmelden ist ein Absatz (`LegalNote` iPhone/Android, `RechtsText` in AuthForm.tsx). `Avatar` auf dem iPhone holt den Zustand aus `AppState.current` statt aus der Umgebung (Absturz auf der Karte beim Kameraflug).
