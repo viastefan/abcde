@@ -355,11 +355,12 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
               </Link>
             </nav>
           )}
+          <SiteLangSwitch className="sm-lang smx-lang" />
+          {/* Kleben unten im Menü: auf niedrigen Bildschirmen läuft die Liste darunter durch, die Tasten sind nie abgeschnitten (27.12.2026). */}
           <div className="smx-acts">
             <Link href="/login" className="smx-b2">{t("site.cta.login")}</Link>
             <Link href="/register?von=menue" className="site-btn smx-b1">{t("site.cta.start")}</Link>
           </div>
-          <SiteLangSwitch className="sm-lang smx-lang" />
         </div>
       </header>
       {/* Verdunkelung hinter dem Menü — bewusst AUSSERHALB des

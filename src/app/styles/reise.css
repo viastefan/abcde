@@ -133,5 +133,12 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
 
   /* Abstände am Handy: zwischen zwei Abschnitten höchstens rund 72 px (Stefan, 27.12.2026, 15:30: „zu viel Platz auf einmal") */
   @media (max-width: 860px) { & .site-scope main .sbn { padding-bottom: 0 !important; } & .site-scope main .fk-all { margin-top: 72px !important; } & .site-scope main .un-sek { padding-top: 36px !important; padding-bottom: 36px !important; } & .site-scope .site-foot { margin-top: 32px !important; } }
+
+  /* Handy-Menü: volle Höhe nutzen, Tasten gleich hoch und unten mit demselben Rand wie an den Seiten (Stefan, 27.12.2026, 17:47) */
+  & .site-scope header.site-head .site-menu { max-height: calc(100dvh - var(--kopf-h, 64px) - 12px) !important; padding-bottom: 0 !important; overscroll-behavior: contain; }
+  & .site-scope header.site-head .site-menu .smx .smx-z { min-height: 44px; }
+  & .site-scope header.site-head .site-menu .smx-lang { display: flex; align-items: center; min-height: 44px; margin: 0 0 0 -9px !important; } & .site-scope header.site-head .site-menu .lgs-pop { left: 9px !important; }
+  & .site-scope header.site-head .site-menu .smx-acts { position: sticky; bottom: 0; z-index: 2; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 6px 0 0; padding: 4px 0 12px; background: var(--color-paper); } & .site-scope header.site-head .site-menu .smx-acts::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 14px; background: linear-gradient(0deg, var(--color-paper), transparent); pointer-events: none; }
+  & .site-scope header.site-head .site-menu .smx-acts > a { width: 100%; height: 42px !important; min-height: 0 !important; max-height: none !important; margin: 0 !important; border-radius: 10px !important; font-size: 16px !important; font-weight: 560 !important; }
 }
 @keyframes mz-schwebt { 50% { transform: translateY(-7px); } }
