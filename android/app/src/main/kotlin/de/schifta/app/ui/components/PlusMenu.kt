@@ -23,6 +23,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -42,8 +44,8 @@ fun Tile(@DrawableRes icon: Int, title: String, onClick: () -> Unit, modifier: M
         SunkMark(icon, 74.dp, Modifier.align(Alignment.TopEnd))
         Text(
             // Nie abgeschnitten: lange Wörter trennen an der richtigen Stelle, zwei Wörter stehen untereinander.
-            title.replace("Beanstandungen", "Beanstan\u00ADdungen"), style = MaterialTheme.typography.titleSmall.copy(lineHeight = 18.sp), color = Schifta.colors.ink, maxLines = 2, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, end = 10.dp, bottom = 13.dp),
+            title.replace("Beanstandungen", "Beanstan-\ndungen"), style = MaterialTheme.typography.titleSmall.copy(lineHeight = 18.sp), color = Schifta.colors.ink, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.align(Alignment.BottomStart).padding(start = 14.dp, end = 10.dp, bottom = 13.dp).clearAndSetSemantics { contentDescription = title },
         )
     }
 }
