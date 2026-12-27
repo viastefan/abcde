@@ -2,13 +2,15 @@
 # Stellt den Stand von main einmal live. Sonst baut Vercel bei keinem Push (Kosten, Stefan 27.12.2026).
 # Ablauf: automatische Deployments an, pushen (genau ein Build), WARTEN bis der Build fertig ist, wieder aus, pushen (kein Build).
 # Meldet Vercel "Canceled by Ignored Build Step", steht im Vercel-Projekt eine Sperre (Settings, "Ignored Build Step").
-# Die loest nur Stefan selbst (auf "Automatic"). Nicht umgehen, sagen und warten.
+# Gibt Stefan sie fuer genau diesen einen Push frei, mit "--sperre-auf" starten: dann steht fuer den einen Build
+# "ignoreCommand" in vercel.json, danach ist sie wieder zu. Ohne seine ausdrueckliche Freigabe: nicht umgehen, sagen und warten.
 # Nur ausfuehren, wenn Stefan ausdruecklich "live" sagt.
 set -euo pipefail
+export SPERRE_AUF=""; [ "${1:-}" = "--sperre-auf" ] && SPERRE_AUF=1
 cd "$(git rev-parse --show-toplevel)"
 [ -z "$(git status --porcelain)" ] || { echo "Erst alles committen."; exit 1; }
 schalte() {
-  node -e 'const f="vercel.json",fs=require("fs"),d=JSON.parse(fs.readFileSync(f,"utf8"));d.git={...d.git,deploymentEnabled:process.argv[1]==="an"?{main:true,"**":false}:false};fs.writeFileSync(f,JSON.stringify(d,null,2)+"\n")' "$1"
+  node -e 'const f="vercel.json",fs=require("fs"),d=JSON.parse(fs.readFileSync(f,"utf8"));d.git={...d.git,deploymentEnabled:process.argv[1]==="an"?{main:true,"**":false}:false};delete d.ignoreCommand;if(process.argv[1]==="an"&&process.env.SPERRE_AUF)d.ignoreCommand="exit 1";fs.writeFileSync(f,JSON.stringify(d,null,2)+"\n")' "$1"
 }
 git fetch origin main
 git merge-base --is-ancestor origin/main HEAD || git pull --rebase origin main
