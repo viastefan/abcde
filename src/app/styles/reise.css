@@ -8,40 +8,38 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
 
   & .site-scope .mz { position: relative; width: calc(100vw - var(--sbw, 0px)); margin: calc(var(--kopf-h, 72px) * -1) 0 clamp(72px, 9vw, 128px) calc(50% - (100vw - var(--sbw, 0px)) / 2); padding: 0; color: #fff; }
   & .site-scope .mz-buehne { position: sticky; top: 0; height: var(--mz-h); min-height: 560px; overflow: hidden; background: #d4e7fb; contain: paint; }
-  & .site-scope .mz-l { position: absolute; inset: 0; overflow: hidden; isolation: isolate; } & .site-scope :is(.mz-l1, .mz-l3) { visibility: hidden; } & .site-scope :is(.mz-l2, .mz-l4) { display: none; }
+  & .site-scope .mz-l { position: absolute; inset: 0; overflow: hidden; isolation: isolate; } & .site-scope .mz-l3 { visibility: hidden; z-index: 6; } & .site-scope .mz-l2 { display: none; } & .site-scope .mz-l4 { display: none; z-index: 7; }
   & .site-scope .mz img { width: 100% !important; height: 100% !important; max-width: none !important; margin: 0 !important; object-fit: cover; border-radius: 0 !important; display: block; }
-  & .site-scope .mz :is(.mz-l0 img, .mz-schein, .mz-karte, .mz-chefin, .mz-kopf, .mz-ring, .mz-in3, .mz-in4, .mz-profil, .mz-muster) { will-change: transform; backface-visibility: hidden; }
+  & .site-scope .mz :is(.mz-karte, .mz-kopf, .mz-ring, .mz-in3, .mz-in4, .mz-profil, .mz-muster) { will-change: transform; backface-visibility: hidden; }
 
-  /* 0: Auftakt */
-  & .site-scope .mz-l0 { background: #7f97b5; } & .site-scope .mz-l0 img { object-position: 60% 30%; }
-  & .site-scope .mz-l0 .mz-schleier { position: absolute; inset: 0; background: linear-gradient(78deg, rgb(60 143 235 / .95) 0%, rgb(66 149 239 / .76) 32%, rgb(75 155 240 / .1) 64%, transparent 80%); }
-  & .site-scope .mz-schein { position: absolute; left: -30vmax; top: -30vmax; width: 60vmax; height: 60vmax; border-radius: 50%; opacity: 0; background: radial-gradient(closest-side, #fff 0%, rgb(190 222 255 / .9) 12%, rgb(110 178 248 / .5) 34%, rgb(75 155 240 / 0) 100%); mix-blend-mode: screen; }
-
-  /* 1: Einstellen */
-  & .site-scope .mz-l1 { perspective: 1300px; }
-  & .site-scope .mz-welt1 { position: absolute; inset: 0; background: var(--bahn-l) left -80px bottom -120px / auto 130% no-repeat, radial-gradient(90% 80% at 0% 0%, #7dbdfc 0%, rgb(125 189 252 / 0) 62%), linear-gradient(160deg, #4b9bf0, #3789e5); }
-  & .site-scope .mz-chefin { position: absolute; top: 0; right: 0; bottom: -16%; left: 40%; overflow: hidden; transform-origin: 62% 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%); mask-image: linear-gradient(90deg, transparent, #000 40%); } & .site-scope .mz-chefin img { object-position: 66% 20%; }
+  /* 0 und 1: das 3D-Viertel, der Tauchflug, der Raum. Die Leinwand liegt frei auf dem Blau. */
+  & .site-scope .mz-blauwelt { position: absolute; inset: 0; background: var(--bahn-l) left -80px bottom -120px / auto 130% no-repeat, radial-gradient(60% 56% at 72% 46%, rgb(214 236 255 / .72) 0%, rgb(160 208 254 / .34) 46%, rgb(125 189 252 / 0) 100%), linear-gradient(160deg, #4b9bf0, #3789e5); }
+  & .site-scope .mz-3d { position: absolute; z-index: 2; left: 0; top: 0; width: 800px; height: 800px; transform-origin: 50% 50%; will-change: transform; } & .site-scope .mz-3d :is(canvas, img) { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; } & .site-scope .mz-3d.ist-da img { display: none; }
+  & .site-scope .mz-3d > i { position: absolute; left: 5%; right: 5%; top: 66%; height: 30%; border-radius: 50%; background: radial-gradient(closest-side, rgb(16 74 146 / .46), rgb(16 74 146 / .2) 56%, rgb(16 74 146 / 0)); }
+  & .site-scope .mz-schilder { position: absolute; z-index: 3; inset: 0; } & .site-scope .mz-schilder span { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+  & .site-scope .mz-schilder em { position: absolute; left: 0; bottom: 6px; height: 32px; padding: 0 11px; display: flex; align-items: center; border-radius: 11px; background: #fff; color: #141414; font-style: normal; font-size: 15px; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; translate: -50% 0; box-shadow: 0 12px 22px -10px rgb(14 66 128 / .6); animation: mz-schwebt 3.6s ease-in-out calc(var(--i) * -.77s) infinite; }
+  & .site-scope .mz-schilder em::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 12px; height: 12px; margin-left: -6px; border-radius: 3px; background: inherit; transform: rotate(45deg); }
   & .site-scope .mz :is(.mz-karte, .mz-profil) { position: absolute; z-index: 5; display: grid; background: #fff; color: #141414; border-radius: 22px; box-shadow: 0 50px 90px -40px rgb(14 66 128 / .6), 0 2px 6px rgb(14 66 128 / .08); transform-origin: 50% 60%; }
   & .site-scope .mz :is(.mz-karte, .mz-profil) :is(b, small, em, u, i) { font-style: normal; text-decoration: none; }
-  & .site-scope .mz-karte { --z: 0; right: clamp(24px, 25vw, 430px); top: 50%; margin-top: -160px; width: clamp(300px, 25vw, 380px); grid-template-columns: 1fr auto; padding: 12px; }
-  & .site-scope .mz-kbild { grid-column: 1 / -1; height: clamp(120px, 11vw, 168px); border-radius: 14px; overflow: hidden; background: #e3f0fe; } & .site-scope .mz-kbild img { opacity: clamp(0, var(--z), 1); transform: scale(calc(1.25 - .25 * clamp(0, var(--z), 1))); }
-  & .site-scope .mz-karte :is(b, small) { grid-column: 1; overflow: hidden; padding-left: 6px; white-space: nowrap; } & .site-scope .mz-karte :is(b, small) > span { display: block; color: inherit; }
-  & .site-scope .mz-karte b { margin-top: 14px; font-size: 19px; line-height: 26px; font-weight: 600; letter-spacing: -.02em; } & .site-scope .mz-karte b > span { transform: translateY(calc((1 - clamp(0, var(--z) - 1, 1)) * 105%)); }
-  & .site-scope .mz-karte small { font-size: 15px; line-height: 22px; color: #5f5f5f; } & .site-scope .mz-karte small > span { transform: translateY(calc((1 - clamp(0, var(--z) - 1.8, 1)) * 105%)); }
-  & .site-scope .mz-karte em { grid-column: 2; grid-row: 2 / 4; align-self: end; padding: 0 6px 0 12px; font-size: 32px; line-height: 44px; font-weight: 600; letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: #2f83da; opacity: clamp(0, (var(--z) - 2.3) * 2, 1); }
+  & .site-scope .mz-buehne { perspective: 1300px; }
+  & .site-scope .mz-karte { --n: 0; --w: 0; --g: 0; --u: 0; visibility: hidden; left: 70%; bottom: calc(var(--mz-h) - 100svh + clamp(48px, 8vh, 84px)); width: 380px; margin-left: -190px; grid-template-columns: 1fr auto; padding: 16px; }
+  & .site-scope .mz-karte :is(b, small) { grid-column: 1; overflow: hidden; padding-left: 4px; white-space: nowrap; } & .site-scope .mz-karte :is(b, small) > span { display: block; color: inherit; }
+  & .site-scope .mz-karte b { font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -.02em; } & .site-scope .mz-karte b > span { transform: translateY(calc((1 - var(--n)) * 105%)); }
+  & .site-scope .mz-karte small { font-size: 15px; line-height: 22px; color: #5f5f5f; font-variant-numeric: tabular-nums; } & .site-scope .mz-karte small > span { transform: translateY(calc((1 - var(--w)) * 105%)); }
+  & .site-scope .mz-karte em { grid-column: 2; grid-row: 1 / 3; align-self: center; padding: 0 4px 0 12px; font-size: 34px; line-height: 44px; font-weight: 600; letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: #2f83da; opacity: var(--g); }
   & .site-scope .mz :is(.mz-karte, .mz-profil) > u { position: relative; display: grid; place-items: center; height: 42px; border-radius: 12px; background: linear-gradient(180deg, #5ba7f5, #3f92ec); box-shadow: inset 0 1px 0 rgb(255 255 255 / .38); color: #fff; font-size: 16px; font-weight: 560; overflow: hidden; }
-  & .site-scope .mz-karte > u { grid-column: 1 / -1; margin-top: 14px; opacity: calc(.35 + .65 * clamp(0, var(--z) - 4, 1)); }
+  & .site-scope .mz-karte > u { grid-column: 1 / -1; margin-top: 14px; opacity: calc(.35 + .65 * var(--u)); }
 
   /* 2: Benachrichtigen */
-  & .site-scope .mz-l2 { background: radial-gradient(100% 90% at 100% 0%, #9ccdfd 0%, rgb(156 205 253 / 0) 66%), radial-gradient(80% 60% at 100% 100%, #f1e4ca 0%, rgb(241 228 202 / 0) 66%), linear-gradient(130deg, #dcecfd, #cbe3fc); }
+  & .site-scope .mz-vorn { z-index: 4; } & .site-scope .mz-l2:not(.mz-vorn) { background: radial-gradient(100% 90% at 100% 0%, #9ccdfd 0%, rgb(156 205 253 / 0) 66%), radial-gradient(80% 60% at 100% 100%, #f1e4ca 0%, rgb(241 228 202 / 0) 66%), linear-gradient(130deg, #dcecfd, #cbe3fc); }
   & .site-scope .mz-muster { position: absolute; left: 50%; top: 40%; width: 84vmax; height: 84vmax; margin: -42vmax 0 0 -42vmax; background: var(--kranz-b) center / 86% no-repeat; opacity: .8; }
   & .site-scope .mz-ring { position: absolute; left: -25vmax; top: -25vmax; width: 50vmax; height: 50vmax; border-radius: 50%; opacity: 0; background: radial-gradient(closest-side, rgb(255 255 255 / 0) 52%, rgb(255 255 255 / .55) 84%, rgb(75 155 240 / .34) 100%); }
-  & .site-scope .mz-kopf { --k: clamp(84px, 9vw, 132px); position: absolute; left: calc(var(--k) / -2); top: calc(var(--k) / -2); width: var(--k); height: var(--k); visibility: hidden; }
+  & .site-scope .mz-kopf { --k: clamp(92px, 9vw, 140px); position: absolute; left: calc(var(--k) / -2); top: calc(var(--k) / -2); width: var(--k); height: var(--k); visibility: hidden; }
   & .site-scope .mz .mz-kopf img { border-radius: 27% !important; box-shadow: 0 18px 34px -18px rgb(20 74 138 / .7); }
   & .site-scope .mz-kopf u { position: absolute; right: -10%; top: -10%; display: grid; place-items: center; min-width: 40%; height: 40%; padding: 0; border-radius: 34% / 34%; background: var(--haupt, #4b9bf0); color: #fff; text-decoration: none; transform: scale(var(--an, 0)) rotate(calc((1 - var(--an, 0)) * -40deg)); transform-origin: 20% 90%; box-shadow: 0 6px 14px -6px rgb(20 74 138 / .6); } & .site-scope .mz-kopf u svg { width: 60%; height: 60%; }
   & .site-scope .mz-kopf u.ist-geld { right: -22%; height: 32%; padding: 0 9px; border-radius: 10px; background: #fff; color: #141414; font-size: 15px; font-weight: 600; letter-spacing: -.03em; white-space: nowrap; }
 
-  & .site-scope .mz-l2::after { content: ""; position: absolute; z-index: 999; inset: 0 0 auto; height: calc(var(--kopf-h, 72px) * 1.7); background: linear-gradient(180deg, #cfe5fc 20%, rgb(207 229 252 / .8) 56%, rgb(207 229 252 / 0)); }
+  & .site-scope .mz-vorn::after { content: ""; opacity: var(--k, 0); position: absolute; z-index: 999; inset: 0 0 auto; height: calc(var(--kopf-h, 72px) * 1.7); background: linear-gradient(180deg, #cfe5fc 20%, rgb(207 229 252 / .8) 56%, rgb(207 229 252 / 0)); }
 
   /* 3: Zusagen */
   & .site-scope .mz-l3 { perspective: 1300px; background: #d3d6d5; }
@@ -65,6 +63,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   & .site-scope .mz-bahn { position: absolute; left: 0; right: 0; pointer-events: none; } & .site-scope .mz-halt { position: sticky; top: 0; height: 100vh; height: 100svh; }
   & .site-scope main .mz-tx { position: absolute; left: clamp(22px, 5.4vw, 88px); bottom: clamp(64px, 11vh, 120px); max-width: min(880px, 56%); margin: 0; padding: 0; text-align: left; color: #fff; }
   & .site-scope main .mz-tx :is(h1, h2) { margin: 0 !important; max-width: none !important; font-size: clamp(44px, min(7.2vw, 13.4vh), 124px) !important; line-height: 1 !important; letter-spacing: -.05em !important; font-weight: 500 !important; text-align: left !important; color: inherit !important; text-wrap: balance; }
+  & .site-scope main .mz-tx h1, & .site-scope main .ist-2 .mz-tx h2 { font-size: clamp(44px, min(6vw, 12vh), 108px) !important; }
   & .site-scope main .mz-tx h1 span { display: block; } & .site-scope main .mz-tx h1 span + span { margin-top: .14em; font-size: .5em; line-height: 1.08; letter-spacing: -.04em; opacity: .88; }
   & .site-scope main .mz-tx p { margin: clamp(14px, 2.2vh, 24px) 0 0 !important; max-width: 34ch !important; font-size: clamp(17px, 1.5vw, 22px) !important; line-height: 1.42 !important; font-weight: 500 !important; text-align: left !important; color: inherit !important; opacity: .96; }
   & .site-scope main .mz-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: clamp(18px, 3vh, 30px); }
@@ -77,18 +76,17 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   & .site-scope main .mz-t h2 i { display: inline-block; font-style: normal; transform: translateY(calc((1 - clamp(0, (var(--e) - var(--i) / var(--n) * .44) * 1.8, 1)) * 112%)) rotate(calc((1 - clamp(0, (var(--e) - var(--i) / var(--n) * .44) * 1.8, 1)) * 9deg)); transform-origin: 0 100%; }
 
   @media (max-width: 860px) {
-    & .site-scope .mz-l0 img { object-position: 41% 20%; } & .site-scope .mz-l0 .mz-schleier { background: linear-gradient(0deg, rgb(60 143 235 / .98) 0%, rgb(66 149 239 / .88) 38%, rgb(75 155 240 / .12) 70%, transparent); }
-    & .site-scope main .mz-tx { left: 20px; right: 20px; max-width: none; bottom: 40px; } & .site-scope main .mz-tx :is(h1, h2) { font-size: clamp(38px, 12.4vw, 60px) !important; } & .site-scope main .ist-2 h2 { font-size: clamp(34px, 11.4vw, 56px) !important; }
+    & .site-scope main .mz-tx { left: 20px; right: 20px; max-width: none; bottom: 40px; } & .site-scope main .mz-tx :is(h1, h2) { font-size: clamp(38px, 12.4vw, 60px) !important; } & .site-scope main .ist-2 .mz-tx h2 { font-size: clamp(34px, 11.4vw, 56px) !important; }
     & .site-scope main .mz-acts { flex-direction: column; } & .site-scope main .mz-acts .mf-t { width: 100%; }
-    & .site-scope .mz-welt1 { background: var(--bahn-l) left -120px bottom -160px / 560px no-repeat, radial-gradient(90% 60% at 0% 0%, #7dbdfc 0%, rgb(125 189 252 / 0) 62%), linear-gradient(160deg, #4b9bf0, #3789e5); }
-    & .site-scope .mz-chefin { left: 0; bottom: 40%; -webkit-mask-image: linear-gradient(0deg, transparent, #000 46%); mask-image: linear-gradient(0deg, transparent, #000 46%); } & .site-scope .mz-chefin img { object-position: 67% 0%; }
-    & .site-scope .mz-karte { left: 20px; right: 20px; width: auto; max-width: 400px; margin: 0 auto; top: auto; bottom: calc(var(--mz-h) - 100svh + 40px + clamp(206px, 29svh, 250px)); } & .site-scope .mz-kbild { height: 104px; }
-    & .site-scope .mz-karte em { font-size: 28px; }
+    & .site-scope .mz-blauwelt { background: linear-gradient(0deg, rgb(52 134 228 / .96) 24%, rgb(52 134 228 / 0) 52%), var(--bahn-l) left -120px bottom -160px / 560px no-repeat, radial-gradient(90% 44% at 50% 28%, rgb(214 236 255 / .78) 0%, rgb(160 208 254 / .36) 50%, rgb(125 189 252 / 0) 100%), linear-gradient(160deg, #4b9bf0, #3789e5); }
+    & .site-scope .mz-karte { left: 20px; right: 20px; width: auto; max-width: 400px; margin: 0 auto; bottom: calc(var(--mz-h) - 100svh + 40px + clamp(196px, 28svh, 236px)); } & .site-scope .mz-karte em { font-size: 30px; }
+    & .site-scope .mz-schilder em { height: 28px; padding: 0 9px; border-radius: 10px; font-size: 13px; }
     & .site-scope .mz-in3 { background: #d3d6d5; } & .site-scope .mz-kraft { width: 100%; -webkit-mask-image: none; mask-image: none; } & .site-scope .mz-kraft img { object-position: 40% 0%; }
     & .site-scope .mz-licht3 { display: block; position: absolute; inset: auto 0 0; height: 56%; background: linear-gradient(0deg, #dbe9f9 34%, rgb(219 233 249 / .92) 52%, rgb(219 233 249 / 0)); }
     & .site-scope .mz-profil { right: 20px; bottom: calc(var(--mz-h) - 100svh + 40px + clamp(206px, 29svh, 250px)); width: 214px; padding: 16px; } & .site-scope .mz-st i { width: 24px; height: 24px; }
     & .site-scope .mz-in4 img { object-position: 51% 20%; } & .site-scope .mz-l4 .mz-schleier { background: linear-gradient(0deg, rgb(60 143 235 / .98) 0%, rgb(66 149 239 / .9) 36%, rgb(75 155 240 / .1) 70%, transparent); }
     & .site-scope .mz-sterne { left: 18px; right: auto; bottom: calc(var(--mz-h) - 100svh + 40px + clamp(214px, 30svh, 258px)); }
-    & .site-scope .mz .mf-siegel { width: 104px; }
+    & .site-scope .mz .mf-siegel { width: 88px; right: 14px; top: calc(var(--kopf-h, 64px) + 4px); } & .site-scope .mz .mf-siegel b { font-size: 23px; }
   }
 }
+@keyframes mz-schwebt { 50% { transform: translateY(-7px); } }
