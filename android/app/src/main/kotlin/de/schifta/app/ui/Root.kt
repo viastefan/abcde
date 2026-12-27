@@ -406,13 +406,13 @@ private fun MainTabs(vm: MainViewModel, profile: ProfileResponse, demo: Boolean,
             keep.SaveableStateProvider(tab.name) {
                 when (tab) {
                     Tab.TODAY -> if (me.isLead) {
-                        OverviewScreen(vm, profile, onSettings = { show(Tab.MORE) }, onInbox = onInbox, onTasks = { go(Routes.TASKS) }, onArea = onArea, onChat = onChat, onAven = { go(Routes.AVEN) }, onPlan = { show(Tab.PLAN) }, plus = { plus(Tab.TODAY) })
+                        OverviewScreen(vm, profile, onSettings = { show(Tab.MORE) }, onInbox = onInbox, onTasks = { go(Routes.TASKS) }, onArea = onArea, onChat = onChat, onAven = { go(Routes.AVEN) }, onPlan = { show(Tab.PLAN) }, onTeam = { show(Tab.TEAM) }, plus = { plus(Tab.TODAY) })
                     } else {
                         TodayScreen(vm, profile, onSettings = { show(Tab.MORE) }, onInbox = onInbox, onTasks = { show(Tab.TASKS) }, onArea = onArea, onAven = { go(Routes.AVEN) }, onPlan = { show(Tab.PLAN) }, plus = { plus(Tab.TODAY) })
                     }
                     Tab.TASKS -> TasksScreen(vm, isLead = me.isLead)
                     Tab.TEAM -> TeamScreen(vm, myEmail = me.email, onChat = onChat, onAnnouncements = { go(Routes.ANNOUNCEMENTS) }, onInvite = { inviting = true }, plus = { plus(Tab.TEAM) })
-                    Tab.SITES -> SitesScreen(vm, plus = { plus(Tab.SITES) }, onSite = { id -> go(Routes.site(id)) }, onAll = { onArea(Area.OBJECTS) }, onNew = { go(Routes.new(New.SITE)) })
+                    Tab.SITES -> SitesScreen(vm, myEmail = me.email, plus = { plus(Tab.SITES) }, onSite = { id -> go(Routes.site(id)) }, onAll = { onArea(Area.OBJECTS) }, onNew = { go(Routes.new(New.SITE)) })
                     Tab.PLAN -> PlanScreen(vm, isLead = me.isLead, plus = { plus(Tab.PLAN) })
                     Tab.CHAT -> ChatListScreen(vm, isLead = me.isLead, onChat = onChat, onAnnouncements = { go(Routes.ANNOUNCEMENTS) })
                     Tab.MORE -> SettingsPage(vm, profile, demo, onClose = null, onTimes = { go(Routes.TIMES) }, onInbox = onInbox, onArea = onArea, onAven = { go(Routes.AVEN) }, onConnect = { go(Routes.CONNECT) })

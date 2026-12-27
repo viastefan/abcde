@@ -113,6 +113,8 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.play.services.location)
+    // Nur zum Zeichnen des QR-Codes auf der eigenen Karte.
+    implementation(libs.zxing.core)
 
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.junit)

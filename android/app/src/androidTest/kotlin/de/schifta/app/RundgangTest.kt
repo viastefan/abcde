@@ -160,9 +160,16 @@ class RundgangTest {
     private fun areas(prefix: String, isLead: Boolean) {
         bar(R.string.settings_title)
         reach(s(R.string.timesheet_title), 0.78) ?: need(s(R.string.timesheet_title))
+        // Die Leitung findet alle Bereiche hinter „Verwaltung", Mitarbeitende direkt in „Mehr".
+        if (isLead) {
+            top()
+            (reach(s(R.string.hub_title), 0.78) ?: need(s(R.string.hub_title))).click()
+            Thread.sleep(1_500)
+            photo("$prefix-verwaltung")
+        }
         Area.entries.filter { it != Area.SPECIAL && it.query(isLead) != null }.forEach { area ->
-            // Über der Leiste suchen: dort heißt ein Reiter genauso.
-            val row = reach(s(area.title), 0.78)
+            // Über der Leiste suchen: dort heißt ein Reiter genauso. Steht der Bereich weiter oben, noch einmal von vorn.
+            val row = reach(s(area.title), 0.78) ?: run { top(); reach(s(area.title), 0.78) }
             if (row == null) {
                 problems += "$prefix: ${area.key} nicht in der Liste"
                 return@forEach
@@ -197,6 +204,7 @@ class RundgangTest {
             if (find(s(R.string.tab_plan), 6_000) == null) device.pressBack()
             if (find(s(R.string.tab_plan), 8_000) == null) problems += "$prefix: zurück aus ${area.key} geht nicht"
         }
+        if (isLead) { device.pressBack(); Thread.sleep(1_000) }
     }
 
     /** Ein Reiter der unteren Leiste: derselbe Name kann auch weiter oben stehen. */

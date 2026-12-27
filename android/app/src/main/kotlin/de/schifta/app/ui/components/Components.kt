@@ -294,7 +294,8 @@ fun NavRow(
     value: String? = null,
     icon: ImageVector? = null,
     titleColor: Color = Schifta.colors.ink,
-    showArrow: Boolean = true,
+    /** Am Zeilenende stehen keine Pfeile mehr (Stefan, 26.12.2026, 23:47: „überall die Pfeile raus"). */
+    showArrow: Boolean = false,
 ) {
     val c = Schifta.colors
     Row(
@@ -465,12 +466,14 @@ fun Page(
     /** null = ein Reiter der unteren Leiste, dort gibt es nichts zu schließen. */
     onClose: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    /** Liegt über einem Reiter: die Leiste unten bleibt stehen und hält schon Abstand. */
+    inTab: Boolean = false,
     scroll: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = Schifta.colors
     Surface(color = c.paper, contentColor = c.ink, modifier = modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().windowInsetsPadding(if (onClose == null) WindowInsets.statusBars else WindowInsets.safeDrawing)) {
+        Column(Modifier.fillMaxSize().windowInsetsPadding(if (onClose == null || inTab) WindowInsets.statusBars else WindowInsets.safeDrawing)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth().padding(start = if (onClose == null) ScreenPadding else 8.dp, end = ScreenPadding, top = 10.dp, bottom = 10.dp),
@@ -519,7 +522,7 @@ fun VSpace(height: Dp) {
 fun CountBadge(count: Int, modifier: Modifier = Modifier) {
     val c = Schifta.colors
     Box(
-        modifier.defaultMinSize(minWidth = 20.dp, minHeight = 20.dp).clip(CircleShape).background(c.buttonBg).padding(horizontal = 5.dp),
+        modifier.defaultMinSize(minWidth = 22.dp, minHeight = 22.dp).clip(CircleShape).background(c.buttonBg).padding(horizontal = 5.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(if (count > 99) "99+" else "$count", style = MaterialTheme.typography.labelMedium, color = c.buttonFg, maxLines = 1)

@@ -388,12 +388,12 @@ struct ShiftRequestForm: View {
     }
 }
 
-/// „Gut zu wissen": der eine warme Kasten auf der Seite (Stefan, 26.12.2026, 20:35: „Hinweis mehr einfärben, hervorstechen").
-/// Bernstein wie Priorität B, je Hinweis ein eigenes Zeichen. „Wichtig" steht immer zuerst.
+/// „Gut zu wissen": der eine farbige Kasten auf der Seite (Stefan, 26.12.2026, 20:35: „Hinweis mehr einfärben, hervorstechen").
+/// Himmel und ein Hauch Sand wie die Profilkarte (27.12.2026, ein Theme überall), je Hinweis ein eigenes Zeichen. „Wichtig" steht immer zuerst.
 struct HintCard: View {
     let rows: [(String, String)]
-    static let tone = Color(light: 0xC87A1E, dark: 0xE8A352)
-    private static let deep = Color(light: 0x8A4F0A, dark: 0xF2BD7C)
+    static let tone = Color(light: 0x2F83DA, dark: 0x7DB9F7)
+    private static let deep = Color(light: 0x2F83DA, dark: 0x7DB9F7)
 
     private func symbol(_ t: String) -> String {
         switch t {
@@ -426,7 +426,7 @@ struct HintCard: View {
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
         .background {
             RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                .fill(LinearGradient(colors: [Self.tone.opacity(0.24), Self.tone.opacity(0.13)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                .fill(LinearGradient(colors: [Color(light: 0xD3E8FD, dark: 0x1B2A3B), Color(light: 0xEAF4FE, dark: 0x161D26), Color(light: 0xF7F0E2, dark: 0x201D18)], startPoint: .topLeading, endPoint: .bottomTrailing))
         }
     }
 }

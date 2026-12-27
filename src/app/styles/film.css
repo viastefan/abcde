@@ -343,19 +343,19 @@ html:not(#_):not(#__):not(#___):not(#____) {
   }
 }
 
-/* ── „Gut zu wissen": der eine warme Kasten (Stefan, 26.12.2026, 20:35) ── */
+/* ── „Gut zu wissen": der eine farbige Kasten, Himmel und ein Hauch Sand wie auf dem iPhone (27.12.2026) ── */
 html:not(#_):not(#__):not(#___):not(#____):not(#_____) {
-  & .sd-gut { padding: 18px; border-radius: 26px; background: linear-gradient(135deg, rgb(200 122 30 / .24), rgb(200 122 30 / .13)) !important; }
-  & .sd-gut :is(h3, dt) { color: #8a4f0a !important; }
+  & .sd-gut { padding: 18px; border-radius: 26px; background: linear-gradient(135deg, #d3e8fd, #eaf4fe 52%, #f7f0e2) !important; }
+  & .sd-gut :is(h3, dt) { color: #2f83da !important; }
   & .sd-gut h3 { font-size: 17px; font-weight: 600; }
   & .sd-gut .sd-hints { gap: 15px; }
   & .sd-gut .sd-hints > div { display: grid; grid-template-columns: 36px 1fr; column-gap: 12px; }
   & .sd-gut .sd-hints i { grid-row: 1 / span 2; width: 36px; height: 36px; background: none; display: grid; place-items: center; }
-  & .sd-gut .sd-hints svg { width: 24px; height: 24px; fill: none; stroke: #8a4f0a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  & .sd-gut .sd-hints svg { width: 24px; height: 24px; fill: none; stroke: #2f83da; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   & .sd-gut dt { font-size: 14px; font-weight: 500; }
   & .sd-gut dd { font-size: 17px; font-weight: 600; letter-spacing: -.015em; line-height: 1.3; color: var(--color-ink); }
-  &.dark .sd-gut { background: linear-gradient(135deg, rgb(232 163 82 / .24), rgb(232 163 82 / .13)) !important; }
-  &.dark .sd-gut :is(h3, dt) { color: #f2bd7c !important; } &.dark .sd-gut .sd-hints svg { stroke: #f2bd7c; }
+  &.dark .sd-gut { background: linear-gradient(135deg, #262728, #1b1c1d 52%, #201d18) !important; }
+  &.dark .sd-gut :is(h3, dt) { color: #7db9f7 !important; } &.dark .sd-gut .sd-hints svg { stroke: #7db9f7; }
 }
 
 /* ── Kopfkarten schlicht weiß mit feiner Kante, ohne Schatten und ohne Ton (Stefan, 26.12.2026, 22:12). ── */

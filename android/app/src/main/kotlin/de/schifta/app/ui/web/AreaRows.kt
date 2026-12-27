@@ -11,22 +11,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import de.schifta.app.ui.theme.painterResource
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
-import de.schifta.app.ui.theme.Schifta
-import de.schifta.app.ui.theme.IconStyle
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import de.schifta.app.ui.theme.IconStyle
+import de.schifta.app.ui.theme.Schifta
+import de.schifta.app.ui.theme.painterResource
 
 @Composable
 fun AreaRow(area: Area, onClick: () -> Unit) = IconRow(area.icon, area.title, onClick)
@@ -57,6 +54,5 @@ fun IconRow(@StringRes title: Int, onClick: () -> Unit, trail: (@Composable () -
         Spacer(Modifier.width(14.dp))
         Text(stringResource(title), style = MaterialTheme.typography.titleSmall, color = c.ink, modifier = Modifier.weight(1f))
         if (trail != null) trail()
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = c.faint, modifier = Modifier.size(22.dp))
     }
 }
