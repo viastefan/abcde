@@ -566,8 +566,8 @@ fun AnnouncementsRow(ann: Announcements, locale: Locale, onClick: () -> Unit) {
     val unread = ann.unread
     SoftCard(onClick = onClick, padding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(48.dp).clip(CircleShape).background(c.fill), contentAlignment = Alignment.Center) {
-                Icon(ChatIcons.Megaphone, contentDescription = null, tint = c.ink, modifier = Modifier.size(24.dp))
+            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                Icon(ChatIcons.Megaphone, contentDescription = null, tint = c.ink, modifier = Modifier.size(28.dp))
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {

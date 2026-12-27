@@ -603,4 +603,7 @@
     <string name="site_menu">Weitere Optionen</string>
     <string name="you_here">Du bist da</string>
     <string name="role_owner">Inhaber</string>
+    <string name="day_yesterday">Gestern</string>
+    <string name="day_earlier">Früher</string>
+    <string name="nr_answered">Beantwortet</string>
 </resources>

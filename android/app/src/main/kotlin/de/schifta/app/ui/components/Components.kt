@@ -205,7 +205,7 @@ fun Avatar(name: String, modifier: Modifier = Modifier, size: Dp = 48.dp, photo:
     ) {
         Text(
             Fmt.initials(name),
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.labelLarge.let { if (size > 52.dp) it.copy(fontSize = (size.value * 0.34f).sp, lineHeight = (size.value * 0.42f).sp) else it },
             color = c.ink,
             maxLines = 1,
         )

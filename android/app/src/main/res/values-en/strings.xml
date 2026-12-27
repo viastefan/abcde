@@ -602,4 +602,7 @@
     <string name="site_menu">More options</string>
     <string name="you_here">You are here</string>
     <string name="role_owner">Owner</string>
+    <string name="day_yesterday">Yesterday</string>
+    <string name="day_earlier">Earlier</string>
+    <string name="nr_answered">Answered</string>
 </resources>

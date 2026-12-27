@@ -138,11 +138,12 @@ fun HomeHeader(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Un
         val today = Fmt.dayKey(Fmt.today())
         val open = tasks.orEmpty().count { it.date <= today && it.completedAt == null && !it.isComplete }
         val line = greeting
+        val mark = remember { seasonMark(Fmt.today()) }
         val strong = line?.substringBefore(',')?.plus(if (line.contains(',')) "," else "") ?: (stringResource(R.string.hello_name, first) + ".")
         val soft = if (line != null) line.substringAfter(',', "").trim() else if (profile.me?.isClient == true || tasks == null) "" else if (open > 0) stringResource(R.string.open_count, open) else stringResource(R.string.all_done)
         Text(
             buildAnnotatedString {
-                append("👋 $strong")
+                append("$mark $strong")
                 if (soft.isNotEmpty()) withStyle(SpanStyle(color = c.soft)) { append("\n$soft") }
             },
             style = MaterialTheme.typography.headlineLarge.copy(fontSize = 28.sp, lineHeight = 34.sp),
@@ -150,6 +151,27 @@ fun HomeHeader(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Un
             modifier = Modifier.semantics { heading() },
         )
         if (onAven != null) AvenBar(onAven, Modifier.padding(top = 18.dp))
+    }
+}
+
+/** Zur Jahreszeit ein passendes Zeichen, sonst die winkende Hand (wie `Season` auf dem iPhone). */
+internal fun seasonMark(day: java.time.LocalDate): String {
+    val m = day.monthValue
+    val d = day.dayOfMonth
+    val y = day.year
+    // Gaußsche Osterformel.
+    val a = y % 19
+    val b = y / 100
+    val e = y % 100
+    val h = (19 * a + b - b / 4 - (b - (b + 8) / 25 + 1) / 3 + 15) % 30
+    val l = (32 + 2 * (b % 4) + 2 * (e / 4) - h - e % 4) % 7
+    val n = h + l - 7 * ((a + 11 * h + 22 * l) / 451) + 114
+    val easter = java.time.LocalDate.of(y, n / 31, n % 31 + 1)
+    return when {
+        !day.isBefore(easter.minusDays(7)) && !day.isAfter(easter.plusDays(1)) -> "🐰"
+        (m == 12 && d >= 27) || (m == 1 && d <= 2) -> "🎆"
+        m == 10 && d >= 24 -> "🎃"
+        else -> "👋"
     }
 }
 

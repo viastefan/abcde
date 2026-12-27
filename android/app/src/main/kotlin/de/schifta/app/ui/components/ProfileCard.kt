@@ -17,8 +17,15 @@ import androidx.compose.foundation.text.KeyboardActions
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.Image
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextAlign
+import de.schifta.app.core.Fmt
+import de.schifta.app.ui.theme.LiveDot
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,8 +33,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -43,10 +48,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -66,12 +69,9 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val Navy = Color(0xFF141518)
-
 /**
- * Profilkarte (Stefan, 17.12.2026): so sieht jedes Profil aus, Mitarbeit wie Leitung. Das Foto füllt die Karte,
- * Name, Rolle und drei Kennzahlen des Monats liegen unten auf dem Bild, darunter die Tasten auf Glas. Ohne Foto
- * trägt die Karte den Markenverlauf mit den Anfangsbuchstaben. Gleich wie `ProfilKarte.tsx` und iOS `ProfileCard`.
+ * Profilkarte, hell und ruhig wie auf dem iPhone (Stefan, 26.12.2026, 22:41: „viel moderner, Bild kleiner"): rundes Bild, Name, Rolle
+ * und Firma, darunter drei einzelne Kästen und die Tasten. Kein Foto über die ganze Fläche, kein dunkler Verlauf.
  */
 @Composable
 fun ProfileCard(
@@ -95,98 +95,74 @@ fun ProfileCard(
         }.getOrNull()
     } ?: "–"
 
-    Box(
-        modifier
-            .fillMaxWidth()
-            .widthIn(max = 440.dp)
-            .aspectRatio(0.8f)
-            .clip(RoundedCornerShape(26.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFF141518), Color(0xFF2F7FD6), Color(0xFF4B9BF0)))),
-    ) {
+    val c = Schifta.colors
+    Column(modifier.fillMaxWidth().widthIn(max = 440.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         val bitmap = picture
         val tone = card?.tone?.toLongOrNull(16)
-        if (bitmap != null && tone != null) {
-            Box(Modifier.fillMaxSize().background(Color(0xFF000000 or tone)))
-            Image(bitmap.asImageBitmap(), contentDescription = null, modifier = Modifier.align(Alignment.TopCenter).padding(top = 14.dp).fillMaxHeight(0.5f).aspectRatio(1f, matchHeightConstraintsFirst = true))
-        } else if (bitmap != null) {
-            Image(bitmap.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, alignment = BiasAlignment(0f, -0.56f), modifier = Modifier.fillMaxSize())
-        } else {
-            Text(
-                shown.trim().split(Regex("\\s+")).take(2).mapNotNull { it.firstOrNull()?.uppercase() }.joinToString(""),
-                color = Color.White.copy(alpha = 0.9f), fontSize = 96.sp, fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.align(BiasAlignment(0f, -0.42f)),
-            )
+        Box(Modifier.size(116.dp).clip(CircleShape).background(if (tone != null) Color(0xFF000000 or tone) else c.fill), contentAlignment = Alignment.Center) {
+            if (bitmap != null) Image(bitmap.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            else Text(Fmt.initials(shown), color = c.ink, fontSize = 42.sp, lineHeight = 48.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         }
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.verticalGradient(0.3f to Color.Transparent, 0.72f to Navy.copy(alpha = if (bitmap != null) 0.74f else 0.5f), 1f to Navy.copy(alpha = if (bitmap != null) 0.92f else 0.65f)),
-            ),
+        Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(shown, color = c.ink, fontSize = 26.sp, lineHeight = 31.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+            if (lead) {
+                Spacer(Modifier.width(7.dp))
+                Box(Modifier.size(20.dp).clip(CircleShape).background(c.buttonBg), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.role_lead), tint = Color.White, modifier = Modifier.size(13.dp))
+                }
+            }
+        }
+        Text(
+            card?.let { stringResource(if (lead) R.string.role_lead else R.string.role_worker) + " · " + it.company } ?: " ",
+            style = MaterialTheme.typography.bodyLarge, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp),
         )
-        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 18.dp)) {
-            if (card?.working == true) {
-                Row(
-                    Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.2f)).height(28.dp).padding(horizontal = 11.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(Modifier.size(8.dp).clip(CircleShape).background(Color(0xFF7AC3FF)))
-                    Spacer(Modifier.width(7.dp))
-                    Text(stringResource(R.string.pk_working), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                }
-                Spacer(Modifier.height(10.dp))
+        if (card?.working == true) {
+            Row(Modifier.padding(top = 10.dp).clip(CircleShape).background(c.ink.copy(alpha = 0.06f)).height(32.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                LiveDot(size = 8.dp)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.pk_working), color = c.ink, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold)
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(shown, color = Color.White, fontSize = 27.sp, lineHeight = 31.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                if (lead) {
-                    Spacer(Modifier.width(7.dp))
-                    Box(Modifier.size(20.dp).clip(CircleShape).background(Color(0xFF4B9BF0)), contentAlignment = Alignment.Center) {
-                        Text("✓", color = Color.White, fontSize = 13.sp, lineHeight = 13.sp, fontWeight = FontWeight.Black)
-                    }
-                }
-            }
-            Text(
-                card?.let { stringResource(if (lead) R.string.role_lead else R.string.role_worker) + " · " + it.company } ?: " ",
-                color = Color.White.copy(alpha = 0.82f), fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 4.dp),
-            )
-            card?.about?.takeIf { it.isNotBlank() }?.let {
-                Text(it, color = Color.White.copy(alpha = 0.9f), fontSize = 15.sp, lineHeight = 20.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
-            }
-            Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Stat(card?.let { "${it.monthMinutes / 60} h" } ?: "–", stringResource(R.string.pk_month))
-                Box(Modifier.size(width = 1.dp, height = 34.dp).background(Color.White.copy(alpha = 0.22f)))
-                val stars = card?.stars
-                if (stars != null) Stat("★ " + String.format(Locale.getDefault(), "%.1f", stars), stringResource(R.string.pk_rating))
-                else Stat(card?.shifts?.toString() ?: "–", stringResource(R.string.pk_shifts))
-                Box(Modifier.size(width = 1.dp, height = 34.dp).background(Color.White.copy(alpha = 0.22f)))
-                Stat(since, stringResource(R.string.pk_since))
-            }
-            Row(Modifier.fillMaxWidth().padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { actions(card) }
         }
+        card?.about?.takeIf { it.isNotBlank() }?.let {
+            Text(it, style = MaterialTheme.typography.bodyLarge, color = c.ink, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 12.dp, start = 8.dp, end = 8.dp))
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Stat(card?.let { "${it.monthMinutes / 60} h" } ?: "–", stringResource(R.string.pk_month))
+            val stars = card?.stars
+            if (stars != null) Stat("★ " + String.format(Locale.getDefault(), "%.1f", stars), stringResource(R.string.pk_rating))
+            else Stat(card?.shifts?.toString() ?: "–", stringResource(R.string.pk_shifts))
+            Stat(since, stringResource(R.string.pk_since))
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { actions(card) }
     }
 }
 
 @Composable
 private fun RowScope.Stat(value: String, label: String) {
-    Column(Modifier.weight(1f).padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(label, color = Color.White.copy(alpha = 0.72f), fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    val c = Schifta.colors
+    Column(
+        Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).background(c.fill).padding(horizontal = 6.dp, vertical = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(value, color = c.ink, fontSize = 18.sp, lineHeight = 23.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, color = c.soft, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
-/** Taste auf der Profilkarte: Glas, weißer Rand, weiße Schrift, mindestens 52 dp hoch. */
+/** Taste auf der Profilkarte: mit Wort die Haupttaste in Blau, mit Zeichen eine ruhige runde. */
 @Composable
-fun RowScope.ProfileCardKey(title: String, wide: Boolean = true, onClick: () -> Unit) {
+fun RowScope.ProfileCardKey(title: String, icon: ImageVector? = null, onClick: () -> Unit) {
+    val c = Schifta.colors
     Box(
-        (if (wide) Modifier.weight(1f) else Modifier.widthIn(min = 52.dp))
-            .heightIn(min = 48.dp)
+        (if (icon == null) Modifier.weight(1f).heightIn(min = 48.dp) else Modifier.size(48.dp))
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.18f))
-            .border(1.dp, Color.White.copy(alpha = 0.34f), CircleShape)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp),
+            .background(if (icon == null) c.buttonBg else c.fill)
+            .clickable(role = Role.Button, onClickLabel = title, onClick = onClick)
+            .padding(horizontal = if (icon == null) 16.dp else 0.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        if (icon == null) Text(title, color = Color.White, fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        else Icon(icon, contentDescription = title, tint = c.ink, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -198,7 +174,7 @@ fun PersonSheet(vm: MainViewModel, email: String, name: String, photo: String?, 
         ProfileCard(vm, email, name, photo = photo) { card ->
             ProfileCardKey(stringResource(R.string.pk_message)) { onDismiss(); onChat() }
             card?.phone?.takeIf { it.isNotBlank() }?.let { phone ->
-                ProfileCardKey(stringResource(R.string.pk_call), wide = false) {
+                ProfileCardKey(stringResource(R.string.pk_call), Icons.Filled.Call) {
                     runCatching { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + phone.filter { it.isDigit() || it == '+' }))) }
                 }
             }

@@ -614,4 +614,7 @@
     <string name="site_menu">Więcej opcji</string>
     <string name="you_here">Jesteś na miejscu</string>
     <string name="role_owner">Właściciel</string>
+    <string name="day_yesterday">Wczoraj</string>
+    <string name="day_earlier">Wcześniej</string>
+    <string name="nr_answered">Odpowiedziano</string>
 </resources>
