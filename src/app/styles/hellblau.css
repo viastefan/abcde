@@ -1,0 +1,159 @@
+/* Hellblau auf der ganzen Website (Stefan, 26.12.2026, 23:51: „neues Hellblau auf der App, mach das auf die komplette Website, Gradienten,
+   Muster"). Letzte Datei in globals.css. Zwei Flächen und fünf Muster, sonst nichts:
+   --voll    kräftiges Hellblau, Licht von oben rechts, für weiße Schrift
+   --himmel  Weiß in Hellblau in einen Hauch Sand, wie die Marktplatz-Karte der App, für dunkle Schrift
+   Muster aus public/muster (scripts/muster.py). Nie zweimal dasselbe Muster nebeneinander. */
+html {
+  --haupt: #4b9bf0; --haupt-text: #2f83da;
+  --voll: radial-gradient(80% 90% at 100% 0%, rgb(255 253 248 / .46), transparent 58%), radial-gradient(120% 130% at 100% 0%, #93cbfe 0%, rgb(147 203 254 / 0) 64%), linear-gradient(160deg, #4495ed, #3789e5);
+  --himmel: radial-gradient(90% 100% at 100% 0%, #b8dafd 0%, rgb(184 218 253 / 0) 64%), radial-gradient(70% 70% at 100% 100%, #f4ead6 0%, rgb(244 234 214 / 0) 66%), linear-gradient(120deg, #f1f7ff, #e3f0fe);
+  --himmel-tief: radial-gradient(100% 110% at 100% 0%, #9ccdfd 0%, rgb(156 205 253 / 0) 66%), radial-gradient(70% 70% at 100% 100%, #f1e4ca 0%, rgb(241 228 202 / 0) 66%), linear-gradient(130deg, #dcecfd, #cbe3fc);
+  --bahn: url("/muster/bahn.svg"); --bahn-l: url("/muster/bahn-links.svg"); --licht: url("/muster/licht.svg"); --kranz: url("/muster/kranz.svg"); --welle: url("/muster/welle.svg"); --fliese: url("/muster/fliese.svg");
+  --bahn-b: url("/muster/bahn-b.svg"); --licht-b: url("/muster/licht-b.svg"); --kranz-b: url("/muster/kranz-b.svg"); --welle-b: url("/muster/welle-b.svg"); --fliese-b: url("/muster/fliese-b.svg");
+}
+html.dark {
+  --haupt: #4b93e2; --haupt-text: #8cc3fb;
+  --himmel: radial-gradient(90% 110% at 100% 0%, #24548a 0%, rgb(36 84 138 / 0) 66%), radial-gradient(60% 60% at 100% 100%, rgb(214 188 138 / .16), transparent 66%), linear-gradient(120deg, #0f1c2e, #13263f);
+  --himmel-tief: radial-gradient(100% 110% at 100% 0%, #378ce7 0%, rgb(55 140 231 / 0) 66%), radial-gradient(60% 60% at 100% 100%, rgb(214 188 138 / .18), transparent 66%), linear-gradient(130deg, #14283f, #153456);
+}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) {
+  /* ── Tasten: die Haupttaste hat oben eine feine Lichtkante, sonst nichts ── */
+  & .site-scope :is(a, button).site-btn:not(.is-weiss), & .site-scope main :is(.px-cta, .mf-t.is-voll, .szt-btn) { box-shadow: inset 0 1px 0 rgb(255 255 255 / .34) !important; }
+
+  /* ── Schrift und Verweise im Akzent statt Marine ── */
+  & .site-scope main :is(.welt-link, .bt-link, .av2-mehr > a, .vg-mehr a, .sdt-l, .hxg-tx a, .un-acts .site-arrow-link, .bgl-erst-tx em, .kt-label, .abl-nr, .mpn-zahl, .gp-nr) { color: var(--haupt-text) !important; }
+  & .site-scope main :is(.welt-link, .bt-link, .av2-mehr > a, .vg-mehr a, .sdt-l, .hxg-tx a, .un-acts .site-arrow-link) :is(svg, span) { color: inherit !important; }
+  & .site-scope .site-foot .nl-zeile ~ * a, & .site-scope .smx a.is-hier { color: var(--haupt-text) !important; }
+
+  /* ── Nello: echtes Glas, der Grund dahinter wird weich und kräftiger ── */
+  & .nello-orb.is-glas.is-on:not(.is-fertig)::before { opacity: 1; inset: 2.5%; background: none; -webkit-backdrop-filter: blur(6px) saturate(1.5); backdrop-filter: blur(6px) saturate(1.5); }
+
+  /* ── Umschalter: Liquid Glass wie in der App ── */
+  & .site-scope :is(.hbn-tabs, .hbn-ger, .nz-tabs, .kmh-tabs, .mb-tabs, .px-zyklus) { gap: 2px !important; padding: 4px !important; border: 0 !important; border-radius: 99px !important; background: linear-gradient(180deg, rgb(255 255 255 / .52), rgb(226 240 254 / .62)) !important; -webkit-backdrop-filter: blur(18px) saturate(1.7); backdrop-filter: blur(18px) saturate(1.7);
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / .95), inset 0 -1px 1px rgb(75 155 240 / .16), inset 0 0 0 1px rgb(255 255 255 / .5), 0 0 0 1px rgb(75 155 240 / .1), 0 14px 30px -20px rgb(38 115 200 / .5) !important; }
+  & .site-scope :is(.hbn-tabs, .hbn-ger, .nz-tabs, .kmh-tabs, .mb-tabs, .px-zyklus) button { border-radius: 99px !important; background: none !important; box-shadow: none !important; color: #5a6472 !important; transition: color .2s ease, background .3s ease, box-shadow .3s ease; }
+  & .site-scope :is(.hbn-tabs, .hbn-ger, .nz-tabs, .kmh-tabs, .mb-tabs, .px-zyklus) button::after { display: none !important; }
+  & .site-scope :is(.hbn-tabs, .hbn-ger, .nz-tabs, .kmh-tabs, .mb-tabs, .px-zyklus) button.is-on { color: #141414 !important; background: linear-gradient(180deg, #fff, rgb(255 255 255 / .78)) !important;
+    box-shadow: inset 0 1px 1px #fff, inset 0 -8px 12px -9px rgb(75 155 240 / .42), inset 0 0 0 1px rgb(255 255 255 / .9), 0 1px 2px rgb(18 60 110 / .1), 0 8px 18px -10px rgb(38 115 200 / .55) !important; }
+  &.dark .site-scope :is(.hbn-tabs, .hbn-ger, .nz-tabs, .kmh-tabs, .mb-tabs, .px-zyklus) { background: linear-gradient(180deg, rgb(255 255 255 / .12), rgb(140 195 251 / .08)) !important; box-shadow: inset 0 1px 1px rgb(255 255 255 / .22), inset 0 0 0 1px rgb(255 255 255 / .07) !important; }
+  &.dark .site-scope :is(.hbn-tabs, .hbn-ger, .nz-tabs, .kmh-tabs, .mb-tabs, .px-zyklus) button { color: rgb(255 255 255 / .66) !important; }
+  &.dark .site-scope :is(.hbn-tabs, .hbn-ger, .nz-tabs, .kmh-tabs, .mb-tabs, .px-zyklus) button.is-on { color: #fff !important; background: linear-gradient(180deg, rgb(255 255 255 / .3), rgb(140 195 251 / .18)) !important; box-shadow: inset 0 1px 1px rgb(255 255 255 / .4), inset 0 -8px 12px -9px rgb(140 195 251 / .5), 0 8px 18px -10px rgb(0 0 0 / .6) !important; }
+  /* Einzelne Auswahl-Kapseln in derselben Art */
+  & .site-scope main :is(.fk-sprung, .fq-tabs, .bgl-themen, .li-kinds) button { border-radius: 99px !important; border: 0 !important; background: linear-gradient(180deg, #fff, rgb(255 255 255 / .66)) !important; color: #141414 !important; box-shadow: inset 0 1px 1px #fff, inset 0 -8px 12px -9px rgb(75 155 240 / .28), 0 0 0 1px rgb(75 155 240 / .1), 0 8px 18px -14px rgb(38 115 200 / .5) !important; }
+  & .site-scope main .li-kinds button { border-radius: 18px !important; }
+  & .site-scope main :is(.fk-sprung, .fq-tabs, .bgl-themen, .li-kinds) button:is(.is-on, :hover) { background: linear-gradient(180deg, #62abf5, #4292ec) !important; color: #fff !important; box-shadow: inset 0 1px 1px rgb(255 255 255 / .55), inset 0 -8px 12px -9px rgb(255 255 255 / .5), 0 10px 20px -12px rgb(38 115 200 / .8) !important; }
+  & .site-scope main .li-kinds button:is(.is-on, :hover) :is(span, b, small, svg) { color: #fff !important; }
+  &.dark .site-scope main :is(.fk-sprung, .fq-tabs, .bgl-themen, .li-kinds) button:not(.is-on):not(:hover) { background: linear-gradient(180deg, rgb(255 255 255 / .15), rgb(140 195 251 / .08)) !important; color: #fff !important; box-shadow: inset 0 1px 1px rgb(255 255 255 / .24) !important; }
+  & .site-scope main button.bg-inkfix.rounded-full { background: linear-gradient(180deg, #62abf5, #4292ec) !important; color: #fff !important; }
+
+  /* ══ Startseite ══ */
+  /* Auftakt (auch auf der KI-Seite): heller Himmel über die ganze Breite, rechts ein Hauch Sand, darin zieht der Rauch */
+  &:not(.dark) .hero-rauch { background: radial-gradient(60% 62% at 84% 4%, rgb(147 203 254 / .5), transparent 70%), radial-gradient(52% 60% at 8% 12%, rgb(184 218 253 / .62), transparent 70%), radial-gradient(34% 40% at 82% 60%, rgb(255 244 222 / .85), transparent 72%), linear-gradient(180deg, #e4f1fe 0%, #f1f7fd 52%, #f7f7f7 92%) !important; }
+  /* Kästen „Alles für deinen Betrieb" */
+  & .site-scope main .bt-vis.bt-log { background: var(--fliese-b) right top / cover no-repeat, var(--himmel) !important; }
+  & .site-scope main .bt-vis.bt-geld { background: var(--licht) right / cover no-repeat, var(--himmel-tief) !important; }
+  & .site-scope main .bt-preis > .bt-vis { background: var(--welle-b) bottom / 150% no-repeat, var(--himmel) !important; }
+  & .site-scope main .bt-vis.bt-ein { background: var(--voll) !important; }
+  & .site-scope main :is(.bt-vertrag, .av2-zettel, .dtn-st.is-kern) { background: var(--licht) right / cover no-repeat, var(--voll) !important; color: #fff !important; }
+  & .site-scope main :is(.bt-tarif:last-child, .bt-tarif.is-top) { background: var(--licht) right / cover no-repeat, var(--voll) !important; }
+  /* Nello */
+  &:not(.dark) .site-scope main .av2-gross { background: radial-gradient(60% 70% at 100% 0%, rgb(184 218 253 / .5), transparent 70%), radial-gradient(46% 50% at 0% 100%, rgb(184 218 253 / .3), transparent 70%), #fff !important; }
+  /* Garantie */
+  & .site-scope main .wg { background: var(--bahn) right -40px bottom -60px / auto 130% no-repeat, var(--voll) !important; }
+  & .site-scope main .wg-rahmen .ist-drin { background: var(--licht) right / cover no-repeat, var(--himmel) !important; }
+  /* Vergleich */
+  &:not(.dark) .site-scope main .vg-b { background: linear-gradient(100deg, #dcecfd, #eef6fe 70%, #f8f4ea) !important; }
+  /* Leistungen je Objekt */
+  & .site-scope main .lv-start { background: var(--fliese-b) right top / cover no-repeat, linear-gradient(118deg, #cfe5fd 0%, #e6f2fe 46%, #f6efdf 100%) !important; }
+  &.dark .site-scope main .lv-start { background: var(--fliese-b) right top / cover no-repeat, linear-gradient(118deg, #1d4470 0%, #14283f 60%) !important; }
+  /* Daten */
+  &:not(.dark) .site-scope main .sdt-in { background: var(--kranz-b) calc(100% + 190px) 50% / auto 150% no-repeat, radial-gradient(70% 110% at 100% 0%, #cfe6fe 0%, rgb(207 230 254 / 0) 68%), radial-gradient(40% 60% at 100% 100%, #f6ecd9 0%, rgb(246 236 217 / 0) 70%), #fff !important; }
+  & .site-scope main .sdt-in::before { display: none !important; }
+  /* Drei Gründe, je mit eigenem Muster (auch auf Ablauf und Reinigung) */
+  & .site-scope main .mu-himmel { background: var(--welle-b) bottom / cover no-repeat, var(--himmel) !important; }
+  & .site-scope main .mu-sand { background: var(--bahn) right bottom / auto 140% no-repeat, var(--himmel-tief) !important; }
+  & .site-scope main .mu-wiese { background: var(--fliese-b) right top / cover no-repeat, var(--himmel) !important; }
+  & .site-scope main .mu-nacht { background: var(--licht) right / cover no-repeat, var(--himmel-tief) !important; }
+
+  /* Bühne mit dem Programmfenster */
+  & .site-scope main .hbn-bg.mu { background: var(--bahn) right bottom / auto 128% no-repeat, radial-gradient(60% 70% at 100% 0%, rgb(255 255 255 / .62), transparent 64%), radial-gradient(46% 44% at 0% 100%, rgb(147 203 254 / .8), transparent 72%), radial-gradient(100% 120% at 92% 0%, #b3dafe 0%, rgb(179 218 254 / 0) 66%), linear-gradient(160deg, #5aa6f4, #3f90ea) !important; }
+  & .site-scope main .hbn-bg::before { display: none !important; }
+
+  /* ── Schlussbild: Hellblau statt Schwarz über dem Foto ── */
+  & .site-scope main section.bn { background: #3d8fe9 !important; }
+  & .site-scope main section.bn::after { background: var(--bahn-l) left -40px bottom -60px / auto 150% no-repeat, linear-gradient(90deg, rgb(48 131 224 / .97) 0%, rgb(61 143 233 / .88) 34%, rgb(100 172 246 / .32) 58%, transparent 74%) !important; }
+  & .site-scope main section.bn .bn-a, & .site-scope main .mf-s0 .mf-t.is-voll { background: #fff !important; color: #1c4e84 !important; box-shadow: 0 14px 30px -18px rgb(14 52 96 / .7) !important; }
+  & .site-scope main section.bn .bn-b, & .site-scope main .mf-s0 .mf-t:not(.is-voll) { background: linear-gradient(180deg, rgb(255 255 255 / .3), rgb(255 255 255 / .16)) !important; color: #fff !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: inset 0 1px 1px rgb(255 255 255 / .6), inset 0 0 0 1px rgb(255 255 255 / .22) !important; }
+  @media (max-width: 760px) { & .site-scope main section.bn::after { background: linear-gradient(0deg, rgb(48 131 224 / .97) 0%, rgb(61 143 233 / .9) 44%, rgb(100 172 246 / .3) 70%, transparent) !important; } }
+
+  /* ── Fuß: ein heller Horizont ── */
+  & .site-scope footer.site-foot { position: relative; isolation: isolate; }
+  &:not(.dark) .site-scope footer.site-foot::before { content: "" !important; display: block !important; position: absolute; inset: auto auto 0 50%; width: calc(100vw - var(--sbw, 0px)); height: 380px; z-index: -1; transform: translateX(-50%); opacity: 1 !important; border-radius: 0; pointer-events: none; background: var(--welle-b) bottom / 110% auto no-repeat, radial-gradient(64% 90% at 46% 118%, rgb(147 203 254 / .7), transparent 74%), radial-gradient(40% 70% at 92% 112%, rgb(244 230 202 / .9), transparent 74%) !important; -webkit-mask-image: linear-gradient(transparent, #000 60%); mask-image: linear-gradient(transparent, #000 60%); }
+
+  /* ══ Funktionen ══ */
+  &:not(.dark) .site-scope main .fk-hero { background: var(--welle) center 82% / 160% no-repeat, radial-gradient(60% 60% at 88% 0%, #9fd0fe 0%, rgb(159 208 254 / 0) 70%), radial-gradient(46% 50% at 6% 8%, #c6e1fe 0%, rgb(198 225 254 / 0) 72%), radial-gradient(40% 40% at 82% 78%, rgb(244 230 202 / .7), transparent 70%), linear-gradient(180deg, #dcecfd 0%, #e9f3fe 58%, #f7f7f7 100%) !important; }
+  & .site-scope main .fk-b.fk-0 { background: var(--bahn) right bottom / auto 130% no-repeat, var(--voll) !important; }
+  & .site-scope main .fk-b.fk-1 { background: var(--kranz-b) calc(100% + 240px) -160px / auto 125% no-repeat, var(--himmel) !important; }
+  & .site-scope main .fk-b.fk-2 { background: var(--fliese) right top / cover no-repeat, radial-gradient(80% 90% at 100% 0%, rgb(255 255 255 / .5), transparent 60%), linear-gradient(150deg, #4796ee, #62abf6) !important; --t: #fff; }
+  & .site-scope main .fk-b.fk-3 { background: var(--licht) right / cover no-repeat, var(--himmel-tief) !important; }
+  & .site-scope main .fk-b.fk-4 { background: var(--welle-b) bottom / cover no-repeat, var(--himmel) !important; }
+  @media (min-width: 861px) { & .site-scope main .fk-gi { background: var(--bahn) right bottom / auto 90% no-repeat, var(--himmel-tief) !important; } }
+
+  /* ══ Preise ══ */
+  & .site-scope main .px-hero { background: var(--bahn) right -120px bottom -160px / auto 150% no-repeat, var(--voll) !important; }
+  & .site-scope main .px-k.ist-team { background: var(--licht) right top / auto 100% no-repeat, var(--voll) !important; }
+  & .site-scope main .px-k.ist-ultra { background: radial-gradient(90% 60% at 100% 0%, #8fc8fe 0%, rgb(143 200 254 / 0) 70%), radial-gradient(80% 34% at 100% 100%, #f4e8d0 0%, rgb(244 232 208 / 0) 74%), linear-gradient(180deg, #c3defc, #e4f1fe 60%) !important; }
+  &.dark .site-scope main .px-k.ist-ultra { background: radial-gradient(90% 60% at 100% 0%, #378ce7 0%, rgb(55 140 231 / 0) 70%), linear-gradient(180deg, #153456, #13263f 60%) !important; }
+  & .site-scope main .px-b.px-b1 { background: var(--bahn) right bottom / auto 170% no-repeat, rgb(255 255 255 / .14) !important; }
+  & .site-scope main .ps-g1 { background: var(--himmel) !important; } & .site-scope main .ps-g2 { background: var(--welle-b) bottom / cover no-repeat, var(--himmel) !important; } & .site-scope main .ps-g3 { background: var(--fliese-b) right top / cover no-repeat, var(--himmel) !important; }
+  & .site-scope main .pz-k.ist-chef { background: var(--fliese) right top / cover no-repeat, var(--voll) !important; }
+  & .site-scope main .pz-k.ist-team { background: var(--licht) right / cover no-repeat, var(--himmel-tief) !important; }
+
+  /* ══ Marktplatz ══ */
+  & .site-scope .mf-s1, & .site-scope .mf-s1 .mf-i { background: var(--bahn-l) left -80px bottom -120px / auto 130% no-repeat, linear-gradient(160deg, #4b9bf0, #3789e5) !important; }
+  /* Das Foto löst sich im Grund auf, so läuft das Muster ohne Kante dahinter weiter */
+  & .site-scope :is(.mf-s1, .mf-s3) .mf-bild::after { display: none !important; }
+  & .site-scope .mf-s1 .mf-bild { -webkit-mask-image: linear-gradient(90deg, transparent, #000 38%); mask-image: linear-gradient(90deg, transparent, #000 38%); } & .site-scope .mf-s3 .mf-bild { -webkit-mask-image: linear-gradient(90deg, transparent, #000 34%); mask-image: linear-gradient(90deg, transparent, #000 34%); }
+  @media (max-width: 860px) { & .site-scope :is(.mf-s1, .mf-s3) .mf-bild { -webkit-mask-image: linear-gradient(0deg, transparent, #000 40%); mask-image: linear-gradient(0deg, transparent, #000 40%); } }
+  & .site-scope .mf-s2, & .site-scope .mf-s2 .mf-i { background: var(--kranz-b) calc(100% + 60px) 50% / auto 118% no-repeat, var(--himmel-tief) !important; }
+  & .site-scope .mf-s3, & .site-scope .mf-s3 .mf-i { background: var(--fliese-b) left top / cover no-repeat, #dbe9f9 !important; }
+  & .site-scope main .mb-buehne { background: var(--welle-b) bottom / cover no-repeat, var(--himmel) !important; }
+  & .site-scope main .mf-tafel.ist-frei { background: var(--fliese-b) right top / cover no-repeat, var(--himmel) !important; }
+  & .site-scope main .mf-tafel.ist-firma { background: var(--bahn) right bottom / auto 130% no-repeat, var(--voll) !important; }
+
+  /* ══ KI ══ */
+  & .site-scope main .kt-chat { background: var(--himmel-tief) !important; } & .site-scope main .kt-m:nth-of-type(even) .kt-chat { background: var(--welle-b) bottom / cover no-repeat, var(--himmel) !important; }
+  & .site-scope main .kq4-1 .kq4-f { background: var(--bahn) right bottom / auto 190% no-repeat, var(--himmel-tief) !important; } & .site-scope main .kq4-2 .kq4-f { background: var(--fliese-b) right top / cover no-repeat, var(--himmel) !important; } & .site-scope main .kq4-3 .kq4-f { background: var(--licht) right / cover no-repeat, var(--himmel-tief) !important; } & .site-scope main .kq4-4 .kq4-f { background: var(--welle-b) bottom / cover no-repeat, var(--himmel) !important; }
+  & .site-scope main .hxg-mitte { background: linear-gradient(150deg, #6db3f8, #3f91ea) !important; }
+
+  /* ══ Übrige Seiten ══ */
+  /* Jede Unterseite beginnt unter demselben hellen Himmel wie die Startseite */
+  &:not(.dark) .site-scope:not(:has(.hero-rauch, .fk-hero, .mf, .px-hero)) { background-image: radial-gradient(50% 78% at 92% 0%, rgb(147 203 254 / .5), transparent 72%), radial-gradient(44% 70% at 4% 6%, rgb(198 225 254 / .85), transparent 72%), radial-gradient(28% 44% at 74% 58%, rgb(255 244 222 / .8), transparent 72%), linear-gradient(180deg, #e4f1fe 0%, #f1f7fd 54%, #f7f7f7 100%) !important; background-size: 100% 640px !important; background-repeat: no-repeat !important; background-position: 0 0 !important; }
+  /* Anmeldung */
+  & .au-root .lm-stage { background: var(--bahn) right bottom / auto 150% no-repeat, var(--himmel-tief) !important; }
+  & .site-scope .hbn-lauf { background: var(--haupt) !important; opacity: 1 !important; }
+  & .site-scope main .unx-box .unx-g { background: var(--himmel) !important; } & .site-scope main .unx-box:nth-child(2) .unx-g { background: var(--licht) right / cover no-repeat, var(--himmel-tief) !important; } & .site-scope main .unx-box:nth-child(3) .unx-g { background: var(--welle-b) bottom / cover no-repeat, var(--himmel) !important; } & .site-scope main .unx-box:nth-child(4) .unx-g { background: var(--bahn) right bottom / auto 170% no-repeat, var(--himmel-tief) !important; }
+  & .site-scope main .kon-buehne { background: var(--welle-b) bottom / cover no-repeat, var(--himmel) !important; } & .site-scope main .kon-mitte { background: linear-gradient(150deg, #5fa9f5, #3f91ea) !important; color: #fff !important; }
+  & .site-scope main .bgb.is-app { background: var(--fliese-b) right top / cover no-repeat, var(--himmel) !important; } & .site-scope main .bgb.is-app.is-gross { background: var(--bahn) right bottom / auto 150% no-repeat, var(--himmel-tief) !important; }
+  & .storebar-bild { background: var(--bahn) right bottom / auto 190% no-repeat, var(--himmel-tief) !important; }
+
+  /* ══ Handy: Muster kleiner und in die Ecke, damit nichts hinter der Schrift liegt ══ */
+  @media (max-width: 860px) {
+    & .site-scope main .lv-start { background: var(--fliese-b) right -40px top -60px / auto 260px no-repeat, linear-gradient(170deg, #cfe5fd 0%, #e6f2fe 46%, #f6efdf 100%) !important; }
+    &.dark .site-scope main .lv-start { background: var(--fliese-b) right -40px top -60px / auto 260px no-repeat, linear-gradient(170deg, #1d4470 0%, #14283f 60%) !important; }
+    &:not(.dark) .site-scope main .sdt-in { background: radial-gradient(120% 60% at 100% 0%, #cfe6fe 0%, rgb(207 230 254 / 0) 68%), radial-gradient(80% 30% at 100% 100%, #f6ecd9 0%, rgb(246 236 217 / 0) 70%), #fff !important; }
+    & .site-scope main .wg { background: var(--bahn) right -120px bottom -120px / 520px no-repeat, var(--voll) !important; }
+    & .site-scope main .px-hero { background: var(--bahn) right -160px bottom -160px / 560px no-repeat, var(--voll) !important; }
+    & .site-scope .mf-s1, & .site-scope .mf-s1 .mf-i { background: var(--bahn-l) left -120px bottom -160px / 560px no-repeat, linear-gradient(160deg, #4b9bf0, #3789e5) !important; }
+    & .site-scope .mf-s2, & .site-scope .mf-s2 .mf-i { background: var(--kranz-b) 50% -90px / 640px no-repeat, var(--himmel-tief) !important; }
+    & .site-scope main .fk-b.fk-1 { background: var(--kranz-b) right -200px top -200px / 460px no-repeat, var(--himmel) !important; }
+    & .site-scope main .pz-k.ist-chef { background: var(--fliese) right -60px top -60px / auto 260px no-repeat, var(--voll) !important; }
+  }
+  @media (max-width: 960px) { &.dark .site-scope .hbn-ger { background: linear-gradient(180deg, rgb(9 20 36 / .5), rgb(9 20 36 / .62)) !important; } }
+  /* 27.12.: Lesbarkeit auf weißen Karten im Dunkeln, Haken im Vergleich, das echte App-Symbol */
+  &.dark .site-scope main .vg .vg-z > p.vg-b i { color: #8cc3fb !important; }
+  &.dark .site-scope main .kr-chat .av2-b:not(.av2-ich) { color: #141414 !important; }
+  &.dark .site-scope main .kq4-ja em:last-child { color: #141414 !important; background: #ececec !important; }
+  &.dark .af-voll .af-nr, &.dark .af-voll .af-direkt :is(a, button) { color: #2f83da !important; }
+  & .site-scope main .vg .vg-s { background: url("/icons/icon-192.png?v=98") center / cover !important; }
+}

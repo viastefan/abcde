@@ -1,7 +1,6 @@
-import Spitze from "@/components/site/Spitze";
+import FunktionenIndex from "@/components/site/FunktionenIndex";
 import SiteIcon from "@/components/site/SiteIcon";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { CtaBand, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import FunktionenShow from "@/components/site/FunktionenShow";
@@ -23,7 +22,7 @@ export const metadata: Metadata = {
     title: `Funktionen — ${BRAND.name}`,
     description:
       "Starten, planen, dokumentieren, abrechnen — alles in einer App. Zehn Gruppen, je Funktion ein Satz.",
-    images: [{ url: "/og-stundello.png", width: 1200, height: 630, alt: BRAND.name }],
+    images: [{ url: "/og-stundello.png?v=5", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
 
@@ -36,12 +35,13 @@ type Group = {
   link?: { href: string; label: string };
 };
 
-const groups: Group[] = [
+const groups: (Group & { icon: string })[] = [
   {
     title: "Start & Zeiten",
+    icon: "uhr",
     intro: "Ein Klick am Einsatzort — Zeit und Standort sind erfasst, der Rest läuft von selbst.",
     screen: {
-      img: "/screens/pause.png",
+      img: "/screens/pause.png?v=7",
       alt: "Stundello Arbeitsuhr mit laufender Pause",
       title: "Arbeitsuhr mit Pausen",
       text: "Ein Klick startet, ein Klick pausiert — die Pause steht als eigene Zeile im Stundenzettel.",
@@ -67,9 +67,10 @@ const groups: Group[] = [
   },
   {
     title: "Pläne & Putzpläne",
+    icon: "kalender",
     intro: "Einmal anlegen, was wann wo zu tun ist — die Einsätze entstehen von selbst.",
     screen: {
-      img: "/screens/kalender.png",
+      img: "/screens/kalender.png?v=7",
       alt: "Stundello Monats-Kalender mit Team-Planung",
       title: "Putzpläne & Monats-Kalender",
       text: "Wiederkehrende Pläne je Objekt erzeugen die Einsätze von selbst — der Monat auf einen Blick.",
@@ -95,6 +96,7 @@ const groups: Group[] = [
   },
   {
     title: "Protokoll & Prüfsicherheit",
+    icon: "schloss",
     intro: "Jeder Eintrag ist verkettet und prüfbar — Änderungen bleiben für immer sichtbar.",
     features: [
       {
@@ -118,6 +120,7 @@ const groups: Group[] = [
   },
   {
     title: "Berichte",
+    icon: "dokumente",
     intro: "Aus Zeiten und Rundgängen werden Nachweise, die du verschickst — nicht zusammensuchst.",
     features: [
       {
@@ -140,9 +143,10 @@ const groups: Group[] = [
   },
   {
     title: "Team & Chat",
+    icon: "team",
     intro: "Firma anlegen, Team einladen, kurze Wege — alles in derselben App.",
     screen: {
-      img: "/screens/chat.png",
+      img: "/screens/chat.png?v=7",
       alt: "Stundello Team-Chat",
       title: "Team-Chat",
       text: "Kurze Wege im Team — Nachrichten dort, wo auch die Einsätze stehen.",
@@ -168,6 +172,7 @@ const groups: Group[] = [
   },
   {
     title: "Formulare & Material",
+    icon: "aufgaben",
     intro: "Checklisten und Bestellungen ohne Zettel — ausgefüllt, fotografiert, abgelegt.",
     features: [
       {
@@ -186,6 +191,7 @@ const groups: Group[] = [
   },
   {
     title: "Abwesenheiten",
+    icon: "sanduhr",
     intro: "Urlaub und Krankmeldungen laufen über die App — genehmigt ist genehmigt, für alle sichtbar.",
     features: [
       {
@@ -200,6 +206,7 @@ const groups: Group[] = [
   },
   {
     title: "Lohn- & Steuer-Vorbereitung",
+    icon: "geld",
     intro: "Stundello bereitet alles für Lohnbüro und Steuerberater vor — ehrlich benannt, nicht zertifiziert versprochen.",
     features: [
       {
@@ -218,6 +225,7 @@ const groups: Group[] = [
   },
   {
     title: "Ausgaben & Belegscan",
+    icon: "rechnung",
     intro: "Beleg fotografieren, Betrag steht schon da — der Admin prüft nur noch.",
     features: [
       {
@@ -236,6 +244,7 @@ const groups: Group[] = [
   },
   {
     title: "KI-Steuerung",
+    icon: "nello",
     intro: "Hinschreiben oder sagen, was passieren soll — die KI legt es zur Bestätigung vor.",
     features: [
       {
@@ -279,25 +288,18 @@ export default function FunktionenPage() {
         <h2>Im Büro am Rechner.</h2>
         <p className="kon-p">Heute, Plan, Team und Objekte in einem Fenster. Am Rechner genauso wie auf dem Handy.</p>
         <figure className="fnx-film">
-          <video autoPlay muted loop playsInline preload="metadata" poster="/media/buero/buero-desktop-poster.webp?v=6" aria-label="Stundello am Rechner im Büro: Heute, Plan, Team und Objekte">
-            <source src="/media/buero/buero-desktop-m.mp4?v=6" type="video/mp4" media="(max-width: 860px)" />
-            <source src="/media/buero/buero-desktop.mp4?v=6" type="video/mp4" />
+          <video autoPlay muted loop playsInline preload="metadata" poster="/media/buero/buero-desktop-poster.webp?v=8" aria-label="Stundello am Rechner im Büro: Heute, Plan, Team und Objekte">
+            <source src="/media/buero/buero-desktop-m.mp4?v=8" type="video/mp4" media="(max-width: 860px)" />
+            <source src="/media/buero/buero-desktop.mp4?v=8" type="video/mp4" />
           </video>
         </figure>
       </section>
       </div>
 
       {/* Alles Weitere zum Aufklappen: vollständig, ohne dass man daran vorbeiscrollen muss. */}
-      <section className="fs-all site-keep" id="ki-steuerung">
+      <section className="fk-all" id="ki-steuerung">
         <h2>Weitere Funktionen.</h2>
-        {groups.map((g) => (
-          <details key={g.title}>
-            <summary>{g.title}</summary>
-            <p>{g.intro}</p>
-            <ul>{g.features.map((f) => <li key={f.title}><b>{f.title}</b>{f.text}</li>)}</ul>
-            {g.link ? <Link href={g.link.href}>{g.link.label}<Spitze /></Link> : null}
-          </details>
-        ))}
+        <FunktionenIndex gruppen={groups.map(({ title, icon, intro, features, link }) => ({ title, icon, intro, features, link }))} />
       </section>
 
       {/* Spiel-System (Gamification) — von der Startseite hierher
@@ -310,7 +312,7 @@ export default function FunktionenPage() {
         <div className="fnx-spiel">
           <div className="fnx-spiel-bild">
             <i className="mu mu-sand" aria-hidden />
-            <Iphone src="/screens/fortschritt.png" alt="Stundello Fortschritt: Level, Coins, Pokale und Prämien" />
+            <Iphone src="/screens/fortschritt.png?v=7" alt="Stundello Fortschritt: Level, Coins, Pokale und Prämien" />
           </div>
           <div className="sbn-k3 fnx-k2">
             {[

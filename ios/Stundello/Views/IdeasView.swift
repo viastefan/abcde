@@ -4,6 +4,8 @@ private struct WishItem: Decodable, Identifiable, Equatable {
     var id: String
     var text: String
     var status: String?
+    /// Satz vom Team oder von der KI: Rückfrage, Hinweis oder Grund.
+    var antwort: String?
     var createdAt: String?
 }
 private struct WishList: Decodable { var wishes: [WishItem]? }
@@ -61,7 +63,7 @@ struct IdeasView: View {
                         Button { send() } label: {
                             Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Text(T("Absenden")) } }
                                 .font(.pt(17, .semibold)).foregroundStyle(ready ? Palette.startGlyph : Palette.faint)
-                                .padding(.horizontal, 22).frame(minHeight: 46).background(ready ? AnyShapeStyle(Palette.action) : AnyShapeStyle(Palette.fill), in: Capsule())
+                                .padding(.horizontal, 22).frame(minHeight: 46).background(ready ? AnyShapeStyle(Palette.calm) : AnyShapeStyle(Palette.fill), in: Capsule())
                         }
                         .buttonStyle(PressStyle()).disabled(busy || !ready)
                     }
@@ -90,6 +92,7 @@ struct IdeasView: View {
                         ForEach(items) { w in
                             VStack(alignment: .leading, spacing: 12) {
                                 Text(w.text).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(4).frame(maxWidth: .infinity, alignment: .leading)
+                                if let a = w.antwort, !a.isEmpty { Text(a).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true) }
                                 if w.status == "abgelehnt" { Text(statusText(w.status)).font(.pt(14, .semibold)).foregroundStyle(Palette.soft) }
                                 else { stages(w.status) }
                             }

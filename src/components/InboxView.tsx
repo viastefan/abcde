@@ -1,10 +1,12 @@
 "use client";
 
 import SubFilter from "./SubFilter";
+import NativeConfirm from "./NativeConfirm";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { AppNotification, NotificationBox } from "@/lib/types";
 import { EmptyState, SkeletonRows } from "./UiStates";
 import Sheet from "./Sheet";
+import NoteReply from "./NoteReply";
 import { useT } from "@/lib/i18n/client";
 
 /**
@@ -38,6 +40,7 @@ const KIND_ICON: Record<string, string> = {
   "shift.decision": "kalender",
   "plan.release": "kalender",
   "plan.wish": "preise",
+  "wish.status": "wunsch",
   "plan.response": "kalender",
   "absence.request": "sanduhr",
   "absence.decision": "sanduhr",
@@ -97,7 +100,7 @@ const MODULES: { id: ModuleId; title: string; kinds: string[] }[] = [
     kinds: ["market.new", "market.booked", "market.decision", "market.message", "assignment", "cover.assigned", "shift.start", "shift.done", "shift.reminder", "plan.release", "plan.response", "geo.flag", "inspection"],
   },
   { id: "team", title: "Team & Chat", kinds: ["chat.message", "chat.report", "invite"] },
-  { id: "system", title: "Berichte & System", kinds: ["report", "room.done", "service.due", "device.due", "game.reward", "contract.deadline", "plan.wish"] },
+  { id: "system", title: "Berichte & System", kinds: ["report", "room.done", "service.due", "device.due", "game.reward", "contract.deadline", "plan.wish", "wish.status"] },
 ];
 
 
@@ -119,7 +122,7 @@ function whenLabel(iso: string): string {
 
 const BOX_LABEL: Record<NotificationBox, string> = { inbox: "Eingang", archive: "Archiv", trash: "Gelöscht" };
 type Counts = { inbox: number; archive: number; trash: number; unread: number };
-type Act = "read" | "unread" | "archive" | "unarchive" | "delete" | "restore";
+type Act = "read" | "unread" | "important" | "normal" | "archive" | "unarchive" | "delete" | "restore";
 const UNDO: Partial<Record<Act, Act>> = { archive: "unarchive", delete: "restore", unarchive: "archive", restore: "delete" };
 const DONE_TEXT: Partial<Record<Act, string>> = {
   archive: "Archiviert",
@@ -134,6 +137,22 @@ function firstSentence(text: string): string {
   // „Dr.", „Nr.", „z. B." beenden keinen Satz.
   const m = flat.match(/^.+?(?<!\b(?:Dr|Nr|Str|St|Prof|ca|bzw|inkl|Tel|z|B))[.!?…](?=\s|$)/);
   return m ? m[0] : flat;
+}
+
+/**
+ * Mehrere Nachrichten aus demselben Gespräch an einem Tag sind eine Zeile (Stefan, 26.12.2026, 21:43): die neueste steht da, die
+ * Anzahl der ungelesenen ersetzt den blauen Punkt. Gleich auf iPhone (InboxPack) und Android.
+ */
+type Pack = { first: AppNotification; all: AppNotification[] };
+const packKey = (n: AppNotification) => (n.kind === "chat.message" ? [n.title, n.ref?.email || "", new Date(n.createdAt).toDateString()].join("|") : n.id);
+function packsOf(list: AppNotification[]): Pack[] {
+  const at = new Map<string, Pack>();
+  for (const n of list) {
+    const k = packKey(n), p = at.get(k);
+    if (p) p.all.push(n);
+    else at.set(k, { first: n, all: [n] });
+  }
+  return [...at.values()];
 }
 
 const BOXES: NotificationBox[] = ["inbox", "archive", "trash"];
@@ -276,7 +295,9 @@ export default function InboxView() {
     return Boolean(res?.ok);
   }
 
+  const [asking, setAsking] = useState(false);
   async function markAllRead() {
+    setAsking(false);
     setBusy(true);
     await send("readAll");
     await load(box);
@@ -284,13 +305,17 @@ export default function InboxView() {
   }
 
   async function act(n: AppNotification, action: Act) {
-    const leaves = action !== "read" && action !== "unread";
-    if (leaves) setItems((prev) => prev.filter((x) => x.id !== n.id));
+    const mark = action === "important" || action === "normal";
+    // Was als eine Zeile dasteht, wird auch zusammen gelesen, archiviert oder gelöscht.
+    const ids = items.filter((x) => packKey(x) === packKey(n)).map((x) => x.id);
+    if (!ids.includes(n.id)) ids.push(n.id);
+    const leaves = action !== "read" && action !== "unread" && !mark;
+    if (leaves) setItems((prev) => prev.filter((x) => !ids.includes(x.id)));
     else {
       const now = new Date().toISOString();
-      setItems((prev) => prev.map((x) => (x.id === n.id ? { ...x, readAt: action === "read" ? x.readAt || now : undefined } : x)));
+      setItems((prev) => prev.map((x) => (!ids.includes(x.id) ? x : mark ? { ...x, level: action === "important" ? "wichtig" : undefined } : { ...x, readAt: action === "read" ? x.readAt || now : undefined })));
     }
-    const ok = await send(action, [n.id]);
+    const ok = await send(action, ids);
     if (!ok) {
       setToast({ text: tr("inbox.failed") });
       void load(box);
@@ -303,7 +328,7 @@ export default function InboxView() {
         undo: undo
           ? () => {
               setToast(null);
-              void send(undo, [n.id]).then(() => load(box));
+              void send(undo, ids).then(() => load(box));
             }
           : undefined,
       });
@@ -325,16 +350,19 @@ export default function InboxView() {
 
   const liveDetail = detail ? items.find((x) => x.id === detail.id) || detail : null;
 
+  const packFor = (n: AppNotification) => items.filter((x) => packKey(x) === packKey(n));
+  const isFresh = (n: AppNotification) => packFor(n).some((x) => !x.readAt);
+
   /** Desktop: rechts daneben lesen. */
   function pick(n: AppNotification) {
     setOpenId(n.id);
-    if (box === "inbox" && !n.readAt) void act(n, "read");
+    if (box === "inbox" && isFresh(n)) void act(n, "read");
   }
 
   function openDetail(n: AppNotification) {
     setDetail(n);
     setDetailOpen(true);
-    if (box === "inbox" && !n.readAt) void act(n, "read");
+    if (box === "inbox" && isFresh(n)) void act(n, "read");
   }
 
   function switchBox(b: NotificationBox) {
@@ -349,15 +377,20 @@ export default function InboxView() {
       void act(n, a);
     };
     return (
-      <div className="flex flex-wrap gap-2">
+      <div className="nb-acts">
         {box === "inbox" && (
-          <ActBtn onClick={() => run(n.readAt ? "unread" : "read")} icon={<circle cx="12" cy="12" r="4.5" />}>
-            {n.readAt ? tr("inbox.markUnread") : tr("inbox.markRead")}
+          <ActBtn onClick={() => run(n.readAt ? "unread" : "read")} icon={n.readAt ? <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none" /></> : <><circle cx="12" cy="12" r="8.5" /><path d="M8.4 12.3l2.5 2.5 4.8-5.2" /></>}>
+            {tr(n.readAt ? "ia.unread" : "ia.read")}
+          </ActBtn>
+        )}
+        {box === "inbox" && (
+          <ActBtn onClick={() => run(n.level ? "normal" : "important")} icon={<><circle cx="12" cy="12" r="8.5" /><path d="M12 7.8v5M12 16v.2" /></>}>
+            {tr(n.level ? "ia.normal" : "ia.important")}
           </ActBtn>
         )}
         {box === "inbox" && (
           <ActBtn onClick={() => run("archive")} icon={<path d="M4 7h16M5 7l1 12h12l1-12M9.5 11.5h5" />}>
-            {tr("inbox.archive")}
+            {tr("ia.archive")}
           </ActBtn>
         )}
         {box === "archive" && (
@@ -370,7 +403,7 @@ export default function InboxView() {
             {tr("common.delete")}
           </ActBtn>
         ) : (
-          <ActBtn strong onClick={() => run("restore")} icon={<path d="M9 14l-4-4 4-4M5 10h9a5 5 0 0 1 0 10h-2" />}>
+          <ActBtn onClick={() => run("restore")} icon={<path d="M9 14l-4-4 4-4M5 10h9a5 5 0 0 1 0 10h-2" />}>
             {tr("inbox.restore")}
           </ActBtn>
         )}
@@ -385,7 +418,12 @@ export default function InboxView() {
 
   const body = (n: AppNotification) => (
     <>
-      <p className="whitespace-pre-line text-[17px] font-medium leading-relaxed text-ink">{n.body}</p>
+      {(packFor(n).length > 1 ? [...packFor(n)].reverse() : [n]).map((x, _, list) => (
+        <p key={x.id} className="whitespace-pre-line text-[17px] font-medium leading-relaxed text-ink [&+p]:mt-3">
+          {list.length > 1 && <span className="block text-[14px] text-soft">{whenLabel(x.createdAt)}</span>}
+          {x.body}
+        </p>
+      ))}
       {n.ref?.type === "shift" && (
         <button
           type="button"
@@ -409,27 +447,30 @@ export default function InboxView() {
           {tr("agr.sign")}
         </button>
       )}
+      {box !== "trash" && n.replyTo && <NoteReply key={n.id} note={n} onSent={() => window.setTimeout(() => void load(box), 1500)} />}
       {n.kind === "chat.message" && (
-        <button type="button" className="sd-main mt-6" onClick={() => { setDetailOpen(false); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { tab: "chat" } })); }}>
-          {tr("chat.answer")}
+        <button type="button" className={n.replyTo ? "nr-open" : "sd-main mt-6"} onClick={() => { setDetailOpen(false); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { tab: "chat" } })); }}>
+          {tr(n.replyTo ? "nr.open" : "chat.answer")}
         </button>
       )}
     </>
   );
 
   const picked = wide ? shown.find((x) => x.id === openId) || shown[0] || null : null;
-  const row = (n: AppNotification) => {
-    const fresh = !n.readAt && box === "inbox";
+  const row = ({ first: n, all }: Pack) => {
+    const count = box === "inbox" ? all.filter((x) => !x.readAt).length : 0;
+    const fresh = count > 0;
     return (
       <li key={n.id}>
-        <button type="button" onClick={() => (wide ? pick(n) : openDetail(n))} className={`nb-row ${fresh ? "is-new" : ""} ${picked?.id === n.id ? "is-on" : ""}`}>
+        <button type="button" onClick={() => (wide ? pick(n) : openDetail(n))} className={`nb-row ${fresh ? "is-new" : ""} ${picked && all.some((x) => x.id === picked.id) ? "is-on" : ""}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <span className="nb-ic"><img src={`/icons3d/${KIND_ICON[n.kind] || "glocke"}.png`} alt="" aria-hidden /></span>
           <span className="min-w-0 flex-1">
+            {n.level && box === "inbox" && <em className={`nb-level ${n.level === "dringend" ? "is-hot" : ""}`}>{tr(`inbox.${n.level}`)}</em>}
             <span className="nb-top"><b>{n.title}</b><time>{whenLabel(n.createdAt).replace(/ Uhr$/, "").replace(/^Heute, /, "")}</time></span>
             <span className="nb-text">{firstSentence(n.body)}</span>
           </span>
-          {fresh && <><i className="nb-dot" aria-hidden /><span className="sr-only">{tr("inbox.unread")}</span></>}
+          {fresh && (count > 1 ? <i className="nb-count">{count}<span className="sr-only"> {tr("inbox.unread")}</span></i> : <><i className="nb-dot" aria-hidden /><span className="sr-only">{tr("inbox.unread")}</span></>)}
         </button>
       </li>
     );
@@ -443,13 +484,14 @@ export default function InboxView() {
 
   return (
     <section className="w-full">
+      <NativeConfirm open={asking} title={tr("inbox.askAll")} message={tr("inbox.askAllText", { n: unread })} confirmLabel={tr("inbox.allRead")} cancelLabel={tr("common.cancel")} onConfirm={() => void markAllRead()} onCancel={() => setAsking(false)} />
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="page-title">{tr("tab.inbox")}</h2>
         {box === "inbox" && unread > 0 && (
           <button
-            onClick={markAllRead}
+            onClick={() => setAsking(true)}
             disabled={busy}
-            className="shrink-0 text-sm font-semibold text-soft transition hover:text-ink disabled:opacity-50"
+            className="shrink-0 min-h-11 text-[15px] font-semibold text-soft transition hover:text-ink disabled:opacity-50"
           >
             {tr("inbox.allRead")}
           </button>
@@ -475,7 +517,7 @@ export default function InboxView() {
             {days.map((d) => (
               <section key={d.title}>
                 <h3>{d.title}</h3>
-                <ul>{d.list.map(row)}</ul>
+                <ul>{packsOf(d.list).map(row)}</ul>
               </section>
             ))}
           </div>
@@ -486,7 +528,7 @@ export default function InboxView() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`/icons3d/${KIND_ICON[picked.kind] || "glocke"}.png`} alt="" aria-hidden />
                   <h3>{picked.title}</h3>
-                  <p className="nb-when">{when(picked)}</p>
+                  {packFor(picked).length < 2 && <p className="nb-when">{when(picked)}</p>}
                   {body(picked)}
                   <div className="mt-8">{actions(picked, () => undefined)}</div>
                 </div>
@@ -513,7 +555,7 @@ export default function InboxView() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`/icons3d/${KIND_ICON[liveDetail.kind] || "glocke"}.png`} alt="" aria-hidden className="h-16 w-16 object-contain" />
             <h3 className="mt-4 pr-10 text-[26px] font-extrabold leading-tight tracking-tight">{liveDetail.title}</h3>
-            <p className="mb-5 mt-1.5 text-[15px] font-semibold text-soft">{when(liveDetail)}</p>
+            {packFor(liveDetail).length < 2 && <p className="mb-5 mt-1.5 text-[15px] font-semibold text-soft">{when(liveDetail)}</p>}
             {body(liveDetail)}
             <div className="mt-7">{actions(liveDetail, () => setDetailOpen(false))}</div>
           </div>
@@ -540,24 +582,20 @@ export default function InboxView() {
 function ActBtn({
   onClick,
   icon,
-  strong,
   children,
 }: {
   onClick: () => void;
   icon?: React.ReactNode;
-  strong?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`inbox-act inline-flex h-10 items-center gap-2 rounded-full px-4 text-[15px] font-semibold ${
-        strong ? "bg-ink text-paper" : "bg-fill text-ink"
-      }`}
+      className="nb-act"
     >
       {icon && (
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           {icon}
         </svg>
       )}

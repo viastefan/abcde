@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { levelOf } from "@/lib/notify-level";
 import { boxOf, countBoxes, listNotifications, notificationPath } from "@/lib/notify";
 import { currentUser } from "@/lib/session";
 import { updateJson } from "@/lib/store";
@@ -19,10 +20,11 @@ import type { AppNotification, NotificationBox } from "@/lib/types";
  *   seen                      — oben weggeklickt: gilt als gelesen, bleibt im Eingang
  *   archive · unarchive       — ins Archiv / zurück in den Eingang
  *   delete · restore          — in den Papierkorb / zurück an den alten Ort
+ *   important · normal        — selbst als wichtig markiert / Marke entfernt; `level` steht an jeder Nachricht
  *   archiveRead               — alle gelesenen aus dem Eingang ins Archiv
  */
 const BOXES: (NotificationBox | "all")[] = ["inbox", "archive", "trash", "all"];
-const ACTIONS = ["read", "unread", "seen", "archive", "unarchive", "delete", "restore"] as const;
+const ACTIONS = ["read", "unread", "seen", "archive", "unarchive", "delete", "restore", "important", "normal"] as const;
 type Action = (typeof ACTIONS)[number];
 
 export async function GET(req: Request) {
@@ -36,7 +38,7 @@ export async function GET(req: Request) {
 
   const all = await listNotifications(user.email, { box: "all", limit: 5000 });
   const counts = countBoxes(all);
-  const notifications = (box === "all" ? all : all.filter((n) => boxOf(n) === box)).slice(0, limit);
+  const notifications = (box === "all" ? all : all.filter((n) => boxOf(n) === box)).slice(0, limit).map((n) => ({ ...n, level: levelOf(n), replyTo: replyTarget(n) }));
   return NextResponse.json({
     notifications,
     unread: counts.unread,
@@ -44,6 +46,14 @@ export async function GET(req: Request) {
     mailConfigured: Boolean(process.env.RESEND_API_KEY),
     pushConfigured: Boolean(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY),
   });
+}
+
+/** An wen eine Antwort geht: ins Gespräch, an die auslösende Person, sonst an die Person, um die es geht. */
+function replyTarget(n: AppNotification): string | undefined {
+  // Der Marktplatz hat seine eigenen Gespräche, KI-Freigaben und Wünsche haben kein Gegenüber im Team.
+  if (/^(market|ki|wish|game)/.test(n.kind)) return undefined;
+  const target = n.ref?.type === "chat" ? n.ref.email : n.from || (n.ref && ["shift", "task", "join"].includes(n.ref.type) ? n.ref.email : "");
+  return target && target.toLowerCase() !== n.userEmail ? target : undefined;
 }
 
 function apply(n: AppNotification, action: Action, now: string): AppNotification | undefined {
@@ -59,6 +69,10 @@ function apply(n: AppNotification, action: Action, now: string): AppNotification
       return n.archivedAt || n.deletedAt ? { ...n, archivedAt: undefined, deletedAt: undefined } : undefined;
     case "delete":
       return n.deletedAt ? undefined : { ...n, deletedAt: now, readAt: n.readAt || now };
+    case "important":
+      return { ...n, important: true };
+    case "normal":
+      return { ...n, important: false };
     case "restore":
       // Zurück an den Ort vor dem Löschen (Archiv bleibt Archiv).
       return n.deletedAt ? { ...n, deletedAt: undefined } : undefined;

@@ -172,7 +172,7 @@ export const SITE_DE: Dict = {
   "site.preise.yearly": "Jährlich",
   "site.preise.free2": "{n} Monate gratis",
     "site.preise.monthLine": "je Mitarbeiter im Monat, mindestens {m}.",
-    "site.preise.setup": "Einrichtung einmalig {p}",
+    "site.preise.setup": "Einrichtung 0 €, Garantie einmalig {p}",
   "site.preise.yearLine": "je Mitarbeiter im Monat, jährlich bezahlt. Mindestens {m} im Jahr.",
   "site.bk.label": "Gespräch buchen",
   "site.bk.back": "Zurück",
@@ -728,6 +728,7 @@ export const SITE_DE: Dict = {
   "site.footer.ablauf": "So funktioniert es",
   "site.footer.konnektoren": "KI & Konnektoren",
   "site.footer.sicherheit": "Sicherheit",
+  "site.footer.garantie": "Wunsch-Garantie",
   "site.footer.berufe": "Alle Berufe",
   "site.footer.faq": "Fragen & Antworten",
   "site.footer.register": "Registrieren",
@@ -791,7 +792,7 @@ export const SITE_DE: Dict = {
   "site.preise.heroText":
     "Kostenlos starten, ohne Demo-Gespräch. Gezählt wird nur, wer im Einsatz arbeitet. Inhaber, Disposition und Kunden zählen nie.",
   "site.preise.tableH2": "Was du im Monat zahlst.",
-  "site.preise.tableText": "Bei 15 Mitarbeitern zahlst du {a} für Plus oder {b} für Ultra. Ab dem {n}. Mitarbeiter wird es günstiger. Die Einrichtung kommt einmalig dazu.",
+  "site.preise.tableText": "Bei 15 Mitarbeitern zahlst du {a} für Plus oder {b} für Ultra. Ab dem {n}. Mitarbeiter wird es günstiger. Die Einrichtung kostet nichts.",
   "site.preise.betterH2": "Wird jeden Monat besser.",
   "site.preise.betterText": "Updates und Fortentwicklung sind in jedem Tarif enthalten. Kein Aufpreis, kein Neukauf.",
 

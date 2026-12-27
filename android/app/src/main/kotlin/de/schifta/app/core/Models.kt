@@ -96,7 +96,16 @@ data class TaskArea(
     val doneAt: String? = null,
     val doneBy: String? = null,
     val note: String? = null,
+    /** Vom Server erkannter Raum mit seiner Priorität. */
+    val room: TaskRoom? = null,
+    val photos: List<TaskPhoto> = emptyList(),
 )
+
+/** Foto an einem Bereich; „soll" ist das Vorbild der Leitung und zählt nicht als Nachweis. */
+@Serializable data class TaskPhoto(val url: String = "", val at: String = "", val kind: String? = null)
+
+/** Raum aus „Räume nach Priorität", der in einer Aufgabe steckt: index 0 ist A. */
+@Serializable data class TaskRoom(val id: String = "", val name: String = "", val index: Int = 0)
 
 @Serializable
 data class TaskReview(
@@ -120,6 +129,8 @@ data class Task(
     val date: String = "",
     val dueTime: String? = null,
     val note: String? = null,
+    /** Wichtigster offener Raum; danach sortiert der Server. */
+    val room: TaskRoom? = null,
     val areas: List<TaskArea> = emptyList(),
     val createdAt: String? = null,
     val completedAt: String? = null,
@@ -129,7 +140,14 @@ data class Task(
     val seenAt: String? = null,
     val seenBy: String? = null,
     val review: TaskReview? = null,
+    /** Foto-Pflicht: ohne Foto lässt sich die Aufgabe nicht abgeben (wie `photoMissing` im Web). */
+    val needsPhoto: Boolean? = null,
 ) {
+    val photoMissing: Boolean
+        get() {
+            val since = review?.takeIf { it.state == "zurueck" }?.at.orEmpty()
+            return needsPhoto == true && areas.none { a -> a.photos.any { it.kind != "soll" && it.at > since } }
+        }
     val doneCount: Int get() = areas.count { it.done }
     val isComplete: Boolean get() = areas.isNotEmpty() && doneCount == areas.size
 
@@ -160,6 +178,11 @@ data class ScheduleEntry(
 ) {
     val place: String get() = (label?.takeIf { it.isNotBlank() } ?: title).trim()
 }
+
+/** GET /api/admin/calendar: Pläne und erledigte Schichten des ganzen Teams (nur Leitung). */
+@Serializable data class TeamPlan(val members: List<TeamPlanMember> = emptyList())
+@Serializable data class TeamPlanMember(val name: String = "", val email: String = "", val entries: List<ScheduleEntry> = emptyList(), val shifts: List<TeamPlanShift> = emptyList())
+@Serializable data class TeamPlanShift(val date: String? = null, val status: String? = null)
 
 @Serializable data class ScheduleResponse(val entries: List<ScheduleEntry> = emptyList())
 
@@ -412,6 +435,11 @@ data class AppNotification(
     val readAt: String? = null,
     val archivedAt: String? = null,
     val deletedAt: String? = null,
+    /** „dringend" oder „wichtig", vom Server (lib/notify-level). */
+    val level: String? = null,
+    /** An wen eine Antwort geht; fehlt, wenn es kein Gegenüber gibt. */
+    val replyTo: String? = null,
+    val repliedAt: String? = null,
 )
 
 @Serializable
@@ -458,6 +486,18 @@ data class AdminOverview(
     val summary: OverviewSummary? = null,
     val company: JsonElement? = null,
 )
+
+/** GET /api/timesheet?day=…: wer an einem Tag gearbeitet hat, wie lange und was es kostet (nur Leitung). */
+@Serializable data class DayGoodwill(val minutes: Int = 0)
+@Serializable
+data class DayRow(
+    val id: String = "", val email: String = "", val name: String = "", val label: String? = null, val status: String? = null,
+    val startAt: String = "", val endAt: String? = null, val minutes: Int = 0, val goodwill: DayGoodwill? = null, val wage: Double? = null,
+) { val all: Int get() = minutes + (goodwill?.minutes ?: 0) }
+@Serializable data class DayRows(val rows: List<DayRow> = emptyList(), val total: Double? = null)
+
+/** GET/POST /api/archiv: das eigene Archiv hinter der Profilkarte, mit Kontonummer und Code. */
+@Serializable data class ArchiveState(val number: String = "", val on: Boolean = false, val code: String? = null, val url: String? = null)
 
 // ── Hüllen ──────────────────────────────────────────────────────────────
 

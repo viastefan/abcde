@@ -21,7 +21,8 @@ for t in mitarbeiter leitung; do
     adb shell am force-stop $APP
   fi
   timeout 1100 adb shell am instrument -w -e class de.schifta.app.RundgangTest#$t $APP.test/androidx.test.runner.AndroidJUnitRunner | tee ergebnis/$t.txt
-  grep -q "^OK (" ergebnis/$t.txt || OK=1
+  # Der Grund steht als Anmerkung am Lauf, auch ohne Zugriff auf das Protokoll.
+  grep -q "^OK (" ergebnis/$t.txt || { OK=1; echo "::error::$t: $(grep -E -m3 "Error|Exception|Failure" ergebnis/$t.txt | tr '\n' ' ' | cut -c1-600)"; }
   mkdir -p ergebnis/$t
   adb exec-out run-as $APP tar c -C files bilder 2>/dev/null | tar x -C ergebnis/$t || true
 done

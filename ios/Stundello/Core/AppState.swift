@@ -87,7 +87,12 @@ final class AppState: ObservableObject {
     private static let demoKey = "schifta.demo"
     private static let themeKey = "schifta.darstellung"
 
+    /// Der laufende Zustand der App. Für Ansichten, die ohne Umgebung gezeichnet werden: Gesichter auf der Karte verlieren sie beim
+    /// Kameraflug, das war ein Absturz (27.12.2026).
+    static weak var current: AppState?
+
     init() {
+        defer { AppState.current = self }
         location = LocationManager()
         isDemo = UserDefaults.standard.bool(forKey: AppState.demoKey)
         theme = AppTheme(rawValue: UserDefaults.standard.string(forKey: AppState.themeKey) ?? "") ?? .light
@@ -303,6 +308,14 @@ final class AppState: ObservableObject {
         return error.localizedDescription
     }
 
+    /// Etwas Wichtiges ging nicht: das Problem-Pop-up mit „Nochmal", Nachricht an uns und Nello, statt nur einer kurzen Meldung.
+    func trouble(_ error: Error, _ place: String, retry: @escaping () -> Void) {
+        let text = handle(error)
+        guard !text.isEmpty else { return }
+        Haptics.notify(.error)
+        if !ProblemDoor.shared.open(Problem(error: text, place: place, retry: retry), state: self) { notice = text }
+    }
+
     /// Zum Plan immer über den eigenen Reiter. Vorher öffnete er sich auf „Heute", und die Leiste unten blieb dort stehen.
     func openPlan() {
         homeRoute = nil
@@ -318,6 +331,7 @@ final class AppState: ObservableObject {
         async let d: Void = refreshSchedule()
         async let e: Void = refreshBadges()
         _ = await (a, b, c, d, e)
+        await ProblemBox.flush(self)
     }
 
     /// `GET /api/company`
@@ -441,8 +455,10 @@ final class AppState: ObservableObject {
         } catch {
             shiftVersion += 1
             shifts.removeAll { $0.id == "pending-start" }
-            notice = handle(error)
-            await refreshShifts()
+            // Ohne Netz nicht noch einmal warten: gleich sagen, dass es nicht ging.
+            if case APIError.transport = error { Task { await refreshShifts() } } else { await refreshShifts() }
+            // Läuft schon eine Schicht (doppelt getippt, anderes Gerät): einfach zeigen, nicht meckern.
+            if activeShift == nil { trouble(error, T("Schicht starten")) { [weak self] in Task { await self?.startShift(label: label) } } }
         }
     }
 
@@ -485,13 +501,14 @@ final class AppState: ObservableObject {
         }
     }
 
-    /// „Schicht hier starten" am Objekt: zu Heute springen und sofort loslegen.
+    /// Objekt, für das „Heute" gleich fragen und starten soll.
+    @Published var startAsk: String?
+
+    /// „Schicht hier starten" am Objekt: zu Heute springen, dort kommt die Frage.
     func startHere(_ name: String) {
         selectedTab = 0
-        Task {
-            if location.isUndecided { await location.requestAuthorization() }
-            await startShift(label: name)
-        }
+        // Auch hier kommt immer die Frage nach dem Live-Standort (Stefan, 26.12.2026, 23:42).
+        startAsk = name
     }
 
     func shiftAction(_ action: String, shift: Shift) async {
@@ -509,18 +526,29 @@ final class AppState: ObservableObject {
         do {
             let res: ShiftResponse = try await api.request("PATCH", "api/shifts", body: body)
             if let updated = res.shift { upsert(updated) }
-            if action == "stop" { endCeremony?.seal = res.seal; endCeremony?.done = true }
+            if action == "stop" {
+                endCeremony?.seal = res.seal; endCeremony?.done = true
+                // Steht der Stundenlohn fest, rechnet der Server den Verdienst dieser Schicht aus.
+                Task {
+                    let day = Fmt.dayKey(shift.startDate ?? Date())
+                    if let r: DayRowsResponse = try? await api.get("api/timesheet", query: ["day": day, "mine": "1"]), let w = r.rows?.items.first(where: { $0.id == shift.id })?.wage, w > 0 { endCeremony?.wage = w }
+                }
+            }
         } catch {
             if action == "stop" { endCeremony = nil }
-            notice = handle(error)
-            await refreshShifts()
+            upsert(shift)
+            if case APIError.transport = error { Task { await refreshShifts() } } else { await refreshShifts() }
+            // Auf einem anderen Gerät schon erledigt: der echte Stand steht jetzt da.
+            guard let now = shifts.first(where: { $0.id == shift.id }), now.isActive, now.status == shift.status else { return }
+            trouble(error, action == "stop" ? T("Schicht beenden") : T("Pause")) { [weak self] in Task { await self?.shiftAction(action, shift: now) } }
         }
     }
 
     // MARK: Live
 
-    /// Zählt hoch, sobald sich in der Firma etwas geändert hat; Ansichten mit eigenen Daten hören darauf.
+    /// Zählt hoch, wenn die App wieder geöffnet wird; Ansichten mit eigenen Daten hören darauf.
     @Published var livePulse = 0
+    private var openedOnce = false
     /// Wer gerade eine laufende Schicht hat (nur für die Leitung): der grüne Punkt am Profilbild.
     @Published var working: [String: WorkingNow] = [:]
 
@@ -533,35 +561,25 @@ final class AppState: ObservableObject {
         }
     }
 
-    /// Puls (Stefan, 15.12.2026): fragt nur EINEN Wert ab (`GET /api/live`) und lädt erst neu,
-    /// wenn er sich ändert. Leitung alle 4 Sekunden, Team alle 12. Läuft, solange die App offen ist.
-    func followPulse() async {
-        struct Pulse: Decodable { var v: Double? }
-        var last: Double?
+    /// Kein Dauer-Puls mehr (Stefan, 27.12.2026: „stell das unbedingt aus“, Vercel-Kosten): vorher fragte die App
+    /// alle 4 Sekunden den Server. Jetzt einmal je Öffnen; `refreshAll` holt beim Zurückkehren den ganzen Stand.
+    func refreshOnOpen() async {
         await refreshWorking()
-        while !Task.isCancelled {
-            if let p: Pulse = try? await api.get("api/live"), let v = p.v {
-                if let last, last != v {
-                    async let a: Void = refreshShifts()
-                    async let b: Void = refreshTasks()
-                    async let c: Void = refreshSchedule()
-                    async let d: Void = refreshBadges()
-                    _ = await (a, b, c, d)
-                    livePulse += 1
-                    await refreshWorking()
-                }
-                last = v
-            }
-            try? await Task.sleep(nanoseconds: lens == .admin ? 4_000_000_000 : 12_000_000_000)
-        }
+        if openedOnce { livePulse += 1 }
+        openedOnce = true
     }
 
     // MARK: Aufgaben
 
     /// Alles abhaken, speichern und an die Leitung geben. Liefert, wie viele Bescheid bekommen haben; nil = Fehler.
-    func finishTask(_ taskId: String) async -> Int? {
+    func finishTask(_ taskId: String, photo: UIImage? = nil) async -> Int? {
         do {
-            let res: TaskResponse = try await api.request("PATCH", "api/tasks", body: ["id": taskId, "action": "finish"])
+            var body: [String: Any] = ["id": taskId, "action": "finish"]
+            if let photo {
+                guard let url = PhotoEncoder.dataURL(from: photo) else { notice = T("Das Foto ließ sich nicht speichern."); return nil }
+                body["photo"] = url
+            }
+            let res: TaskResponse = try await api.request("PATCH", "api/tasks", body: body)
             if let t = res.task, let i = tasks.firstIndex(where: { $0.id == taskId }) { tasks[i] = t }
             return res.told ?? 0
         } catch {

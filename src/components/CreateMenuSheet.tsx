@@ -78,6 +78,14 @@ export default function CreateMenuSheet({ place = "home" }: { /** Bereich, in de
         window.dispatchEvent(new CustomEvent<CreateKind>(CREATE_EVENT, { detail: d.slice(7) as CreateKind }));
         return;
       }
+      // „Nello fragen" aus dem Problem-Pop-up: der Satz wird gleich gestellt.
+      if (typeof d === "string" && d.startsWith("ask:")) {
+        setHub(false);
+        setQuestion(d.slice(4));
+        setView("ki");
+        setOpen(true);
+        return;
+      }
       setQuestion("");
       if (d === "ki" || d === "note" || d === "message") {
         setView(d);

@@ -18,33 +18,33 @@ function timeLabel(iso: string): string {
 }
 
 const KIND_COLOR: Partial<Record<NotificationKind, string>> = {
-  "chat.report": "#0a132a",
-  "chat.message": "#0a132a",
-  "material.request": "#56627b",
-  "material.status": "#56627b",
-  "incident.new": "#0a132a",
-  "incident.status": "#56627b",
-  "cover.assigned": "#0a132a",
-  "form.submitted": "#0a132a",
-  assignment: "#0a132a",
-  "task.done": "#3f6fae",
-  "task.review": "#3f6fae",
-  "wage.paid": "#3f6fae",
-  "wage.change": "#0a132a",
-  "time.decision": "#56627b",
+  "chat.report": "#121314",
+  "chat.message": "#121314",
+  "material.request": "#606162",
+  "material.status": "#606162",
+  "incident.new": "#121314",
+  "incident.status": "#606162",
+  "cover.assigned": "#121314",
+  "form.submitted": "#121314",
+  assignment: "#121314",
+  "task.done": "#4b9bf0",
+  "task.review": "#4b9bf0",
+  "wage.paid": "#4b9bf0",
+  "wage.change": "#121314",
+  "time.decision": "#606162",
   inspection: "#4e4337",
-  "absence.request": "#56627b",
-  "absence.decision": "#56627b",
-  "swap.request": "#0a132a",
-  "swap.decision": "#0a132a",
-  report: "#0a132a",
-  invite: "#0a132a",
-  "geo.flag": "#56627b",
-  "correction.request": "#56627b",
-  "correction.decision": "#56627b",
+  "absence.request": "#606162",
+  "absence.decision": "#606162",
+  "swap.request": "#121314",
+  "swap.decision": "#121314",
+  report: "#121314",
+  invite: "#121314",
+  "geo.flag": "#606162",
+  "correction.request": "#606162",
+  "correction.decision": "#606162",
   "room.done": "#737066",
-  "service.due": "#3f6fae",
-  "device.due": "#56627b",
+  "service.due": "#4b9bf0",
+  "device.due": "#606162",
 };
 
 /**
@@ -169,7 +169,7 @@ export default function NotificationsBell({
 
       {open && typeof document !== "undefined" && createPortal(
         <>
-        <div className="pop-scrim fixed inset-0 z-[95] bg-[#03060e]/25" aria-hidden onMouseDown={() => setOpen(false)} />
+        <div className="pop-scrim fixed inset-0 z-[95] bg-[#050607]/25" aria-hidden onMouseDown={() => setOpen(false)} />
         <div
           ref={panelRef}
           role="dialog"
@@ -204,7 +204,7 @@ export default function NotificationsBell({
                   >
                     <span
                       className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: KIND_COLOR[n.kind] || "#56627b" }}
+                      style={{ backgroundColor: KIND_COLOR[n.kind] || "#606162" }}
                       aria-hidden
                     />
                     <span className="min-w-0 flex-1">

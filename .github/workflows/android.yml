@@ -28,7 +28,10 @@ jobs:
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
       - name: Bauen
-        run: ./gradlew --no-daemon --console=plain assembleDebug assembleDebugAndroidTest assembleSmoke bundleRelease
+        # Fehler des Übersetzers als Anmerkung zeigen, damit sie ohne Protokoll zu lesen sind.
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon --console=plain assembleDebug assembleDebugAndroidTest assembleSmoke bundleRelease 2>&1 | tee bau.txt || { grep -E "^e: |error:|What went wrong" -A1 bau.txt | grep -v "^--" | sort -u | head -9 | sed 's/^/::error::/'; exit 1; }
       - name: Lint
         run: |
           ./gradlew --no-daemon --console=plain lintDebug || L=1
@@ -46,6 +49,8 @@ jobs:
   bedienen:
     needs: bauen
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -53,10 +58,10 @@ jobs:
       max-parallel: 1
       matrix:
         include:
-          - { api: 26, target: default, profile: "Nexus 5" }
-          - { api: 30, target: google_apis, profile: "pixel_3a" }
           - { api: 34, target: google_apis, profile: "pixel_6", gpu: guest }
+          - { api: 26, target: default, profile: "Nexus 5" }
           - { api: 36, target: google_apis, profile: "pixel_5", gpu: guest }
+          - { api: 30, target: google_apis, profile: "pixel_3a" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -85,6 +90,23 @@ jobs:
         with:
           name: bilder-android-${{ matrix.api }}
           path: ergebnis
+      # Jedes Gerät legt seine Bilder sofort ab, damit man nicht auf alle vier warten muss.
+      - name: Bilder gleich zeigen
+        if: always()
+        continue-on-error: true
+        run: |
+          sudo apt-get install -y -qq imagemagick >/dev/null
+          mkdir -p sofort
+          for d in ergebnis/*/bilder; do
+            [ -d "$d" ] || continue
+            montage -label '%t' "$d"/*.png -tile 6x -geometry 360x+8+8 -quality 78 "sofort/$(basename "$(dirname "$d")").jpg"
+          done
+          cd sofort
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json
+          git init -q -b "pruefstand-${{ matrix.api }}"
+          git config user.name Pruefstand && git config user.email pruefstand@users.noreply.github.com
+          git add -A && git commit -qm "Bilder zu $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "pruefstand-${{ matrix.api }}"
 
   # Verkleinerte Bilder vom Demo-Konto auf den Zweig „pruefstand", damit man sie ansehen kann.
   ablegen:

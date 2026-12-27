@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { applySubscription, billingOn, stripe } from "@/lib/billing";
 import { companyById } from "@/lib/company";
+import { garantieStarten } from "@/lib/garantie";
 import { notifyUser } from "@/lib/notify";
 
 /**
@@ -22,8 +23,13 @@ export async function POST(req: Request) {
   };
   switch (event.type) {
     case "checkout.session.completed":
-      await take(event.data.object.subscription);
+    case "checkout.session.async_payment_succeeded": {
+      const kasse = event.data.object;
+      await take(kasse.subscription);
+      // Die Wunsch-Garantie gilt erst, wenn das Geld wirklich da ist (bei Lastschrift kommt das später nach).
+      if (kasse.metadata?.garantie === "1" && kasse.metadata.companyId && kasse.payment_status === "paid") await garantieStarten(kasse.metadata.companyId, kasse.id);
       break;
+    }
     case "customer.subscription.created":
     case "customer.subscription.updated":
     case "customer.subscription.deleted":

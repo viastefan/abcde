@@ -92,10 +92,25 @@ export async function readBlobFile(path: string): Promise<{ data: Buffer; conten
  * darüber geschrieben. Jetzt: dreimal versuchen, danach ein echter Fehler.
  */
 const pauseMs = (ms: number) => new Promise((r) => setTimeout(r, ms));
-async function patiently<T>(read: () => Promise<T>): Promise<T> {
+/**
+ * Zeitlimit für JEDEN Zugriff (26.12.2026): Bis dahin hatte nur das Lesen des Inhalts eines. Hing das
+ * Auflisten, Schreiben oder Löschen, stand die ganze Anfrage still, bis Vercel sie nach 300 Sekunden
+ * abbrach (25 Fälle in 10 Tagen: /api/chat, /api/company, /api/game/me, /api/jobs/run …). Eine gesunde
+ * Antwort braucht weit unter einer Sekunde, deshalb der erste Versuch kurz und die weiteren länger.
+ */
+const PATIENCE = { read: [5_000, 8_000, 12_000], write: [12_000, 15_000, 20_000], file: [40_000, 60_000, 60_000] } as const;
+async function patiently<T>(read: (signal: AbortSignal) => Promise<T>, kind: keyof typeof PATIENCE = "read"): Promise<T> {
   for (let i = 0; ; i += 1) {
     try {
-      return await read();
+      // Eigener Abbruch statt AbortSignal.timeout(): Der Blob-Baustein bricht nur bei „AbortError" ab. Einen „TimeoutError"
+      // hält er für ein Netzproblem und versucht es bis zu zehnmal mit wachsender Pause weiter (nachgestellt, 26.12.2026).
+      const stop = new AbortController();
+      const clock = setTimeout(() => stop.abort(), PATIENCE[kind][i]);
+      try {
+        return await read(stop.signal);
+      } finally {
+        clearTimeout(clock);
+      }
     } catch (e) {
       if (i >= 2) throw e;
       await pauseMs(i ? 400 : 120);
@@ -104,8 +119,8 @@ async function patiently<T>(read: () => Promise<T>): Promise<T> {
 }
 
 async function readBlob(path: string): Promise<{ data: Buffer; contentType: string } | null> {
-  return patiently(async () => {
-    const res = await get(path, { access: blobAccess(), useCache: false }).catch((e: unknown) => {
+  return patiently(async (abortSignal) => {
+    const res = await get(path, { access: blobAccess(), useCache: false, abortSignal }).catch((e: unknown) => {
       if (e instanceof BlobNotFoundError) return null;
       throw e;
     });
@@ -113,7 +128,7 @@ async function readBlob(path: string): Promise<{ data: Buffer; contentType: stri
     if (res.statusCode !== 200 || !res.stream) throw new Error(`Speicher antwortet mit ${res.statusCode}.`);
     const buf = Buffer.from(await new Response(res.stream).arrayBuffer());
     return { data: buf, contentType: res.blob.contentType || "application/octet-stream" };
-  });
+  }, path.endsWith(".json") ? "read" : "file");
 }
 
 /* ── Roh-Schicht (Strings) je Adapter ──────────────────────────────────── */
@@ -236,11 +251,8 @@ const fileRaw: RawAdapter = {
 /* ── Adapter: Vercel Blob (ein JSON-Objekt pro Datensatz) ──────────────── */
 
 async function fetchText(url: string): Promise<string | null> {
-  return patiently(async () => {
-    // Mit Zeitlimit (19.12.2026): eine hängende Verbindung zum Speicher hielt sonst die ganze
-    // Anfrage fest, bis Vercel sie nach 60 bzw. 300 Sekunden abbrach (/api/tasks, /api/greeting).
-    // Nach 12 Sekunden bricht der Lesezugriff ab, `patiently` versucht es noch zweimal.
-    const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(12_000) });
+  return patiently(async (signal) => {
+    const res = await fetch(url, { cache: "no-store", signal });
     if (res.status === 404) return null;
     if (!res.ok) throw new Error(`Speicher antwortet mit ${res.status}.`);
     return res.text();
@@ -257,7 +269,7 @@ const blobUrlCache = new Map<string, string>();
 async function blobHit(path: string): Promise<{ url: string } | null> {
   const cached = blobUrlCache.get(path);
   if (cached) return { url: cached };
-  const { blobs } = await list({ prefix: path, limit: 1 });
+  const { blobs } = await patiently((abortSignal) => list({ prefix: path, limit: 1, abortSignal }));
   const hit = blobs.find((b) => b.pathname === path) || null;
   if (hit) blobUrlCache.set(path, hit.url);
   return hit;
@@ -283,7 +295,8 @@ const blobRaw: RawAdapter = {
     return fetchText(`${hit.url}${sep}cb=${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
   },
   async putRaw(path, raw) {
-    const blob = await put(path, raw, {
+    const blob = await patiently((abortSignal) => put(path, raw, {
+      abortSignal,
       access: blobAccess(),
       addRandomSuffix: false,
       allowOverwrite: true,
@@ -296,12 +309,12 @@ const blobRaw: RawAdapter = {
       // cacheControlMaxAge 0 = jede Auslieferung wird revalidiert, Lese-
       // vorgänge sehen immer den echten, aktuellen Stand.
       cacheControlMaxAge: 0,
-    });
+    }), "write");
     if (blob?.url) blobUrlCache.set(path, blob.url);
   },
   async deleteRaw(path) {
     const hit = await blobHit(path);
-    if (hit) await del(hit.url);
+    if (hit) await patiently((abortSignal) => del(hit.url, { abortSignal }), "write");
     blobUrlCache.delete(path);
   },
   async listPaths(prefix) {
@@ -311,7 +324,7 @@ const blobRaw: RawAdapter = {
     const out: string[] = [];
     let cursor: string | undefined;
     for (let page = 0; page < 50; page += 1) {
-      const res = await list({ prefix, limit: 1000, cursor });
+      const res = await patiently((abortSignal) => list({ prefix, limit: 1000, cursor, abortSignal }));
       for (const b of res.blobs) {
         blobUrlCache.set(b.pathname, b.url);
         out.push(b.pathname);
@@ -322,12 +335,13 @@ const blobRaw: RawAdapter = {
     return out;
   },
   async putFile(path, data, contentType) {
-    const blob = await put(path, data, {
+    const blob = await patiently((abortSignal) => put(path, data, {
+      abortSignal,
       access: blobAccess(),
       addRandomSuffix: false,
       allowOverwrite: true,
       contentType,
-    });
+    }), "file");
     if (blob?.url) blobUrlCache.set(path, blob.url);
     // Privat: nie die Speicher-Adresse herausgeben, nur die login-
     // geschützte Ausspiel-Route.

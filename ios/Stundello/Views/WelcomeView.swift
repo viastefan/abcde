@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Erster Bildschirm: Anmelden oder die Demo ansehen. Datenschutz und
 /// Impressum sind schon hier erreichbar.
-/// Der erste Bildschirm (Stefan, 26.12.2026, 10:23): ganz ruhig. Klein das S, darunter zwei Zeilen, unten eine Taste.
+/// Der erste Bildschirm (Stefan, 26.12.2026, 20:08, Vorbild Cursor): ganz klein das S über „Anmelden", unten eine Taste „Fortfahren".
 /// Die Demo und die Rechtstexte bleiben erreichbar, treten aber zurück.
 struct WelcomeView: View {
     @EnvironmentObject private var state: AppState
@@ -20,28 +20,28 @@ struct WelcomeView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Color.clear.frame(height: geo.size.height * 0.36)
                 // Das S liegt grau im Grund, ein Licht wandert darüber (Stefan, 26.12.2026, 12:42: „Logo eingebettet, eher grau").
-                SunkIcon(name: "logo", size: 64, sweep: true).frame(width: 50, alignment: .leading)
+                SunkIcon(name: "logo", size: 38, sweep: true).frame(width: 30, alignment: .leading)
                     .opacity(stage >= 1 ? 1 : 0).scaleEffect(stage >= 1 ? 1 : 0.86, anchor: .leading)
                 VStack(alignment: .leading, spacing: 2) {
-                    line(T("Willkommen bei Stundello"), Palette.ink, 0)
+                    line(T("Anmelden"), Palette.ink, 0)
                     line(T("Schichten, die einfach laufen."), Palette.soft, 1)
                 }
-                .padding(.top, 22)
+                .padding(.top, 16)
                 .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 24)
                 VStack(spacing: 6) {
                     Button { Haptics.tap(); showLogin = true } label: {
-                        Text(T("Weiter")).font(.pt(17, .semibold)).foregroundStyle(Color(hex: 0x141414)).frame(maxWidth: .infinity, minHeight: 50)
-                            .background(.white, in: Capsule()).overlay { Capsule().strokeBorder(Palette.edge, lineWidth: 0.8) }.shadow(color: .black.opacity(scheme == .dark ? 0 : 0.05), radius: 10, y: 3)
+                        Text(T("Fortfahren")).font(.pt(17, .semibold)).foregroundStyle(Color(hex: 0x141414)).frame(maxWidth: .infinity, minHeight: 50)
+                            .background(.white, in: Capsule()).overlay { Capsule().strokeBorder(Palette.edge, lineWidth: 0.8) }
                             .contentShape(Capsule())
                     }
                     .buttonStyle(PressStyle())
                     Button { Haptics.tap(); showDemoChoice = true } label: {
-                        Group { if demoLoading { ProgressView().tint(Palette.ink) } else { Text(T("Demo ansehen")).font(Typo.strong).foregroundStyle(Palette.ink) } }
+                        Group { if demoLoading { ProgressView().tint(Palette.ink) } else { Text(T("Demo ansehen")).font(.pt(15, .medium)).foregroundStyle(Palette.soft) } }
                             .frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle())
                     }
                     .buttonStyle(PressStyle()).disabled(demoLoading)
-                    legal.padding(.top, 4)
+                    LegalNote().padding(.top, 10)
                 }
                 .opacity(stage >= 3 ? 1 : 0).offset(y: stage >= 3 ? 0 : 24)
             }
@@ -79,27 +79,16 @@ struct WelcomeView: View {
             .animation(calm ? nil : .spring(response: 0.7, dampingFraction: 0.86).delay(Double(i) * 0.14), value: stage >= 2)
     }
 
-    /// Eine leise Zeile, die Links darin kräftiger.
-    private var legal: some View {
-        HStack(spacing: 18) {
-            Link(T("AGB"), destination: AppConfig.termsURL).frame(minHeight: 40)
-            Link(T("Datenschutz"), destination: AppConfig.privacyURL).frame(minHeight: 40)
-            Link(T("Impressum"), destination: AppConfig.imprintURL).frame(minHeight: 40)
-        }
-        .font(Typo.small).foregroundStyle(Palette.soft)
-        .frame(maxWidth: .infinity)
-    }
-
     private func perform() async {
         guard stage == 0 else { return }
         if calm { stage = 3; return }
-        // Kurz warten, bis sich das Startbild geöffnet hat.
-        try? await Task.sleep(nanoseconds: 650_000_000)
+        // Nur einen Wimpernschlag, dann steht alles (Stefan, 27.12.2026: „zu langsam").
+        try? await Task.sleep(nanoseconds: 150_000_000)
         withAnimation(.spring(response: 0.6, dampingFraction: 0.8)) { stage = 1 }
         Haptics.tick(0.4)
-        try? await Task.sleep(nanoseconds: 320_000_000)
+        try? await Task.sleep(nanoseconds: 140_000_000)
         stage = 2
-        try? await Task.sleep(nanoseconds: 420_000_000)
+        try? await Task.sleep(nanoseconds: 160_000_000)
         withAnimation(.spring(response: 0.6, dampingFraction: 0.88)) { stage = 3 }
     }
 
@@ -117,6 +106,29 @@ struct WelcomeView: View {
     }
 }
 
+/// Rechtliches als kleiner Absatz statt als Linkreihe (Stefan, 27.12.2026, 00:38: „kleiner Mini-Text, vier Zeilen, linksbündig,
+/// seriös"): leise geschrieben, nur die drei Verweise stehen in Tinte.
+struct LegalNote: View {
+    private var text: AttributedString {
+        let raw = T("Mit der Anmeldung gelten unsere [AGB](agb). Wie wir mit deinen Daten umgehen, steht im [Datenschutz](datenschutz), wer dahintersteht, im [Impressum](impressum). Stundello ist ein Produkt von Forma SI.")
+        guard var a = try? AttributedString(markdown: raw) else { return AttributedString(raw) }
+        let goals = ["agb": AppConfig.termsURL, "datenschutz": AppConfig.privacyURL, "impressum": AppConfig.imprintURL]
+        for run in a.runs {
+            guard let l = run.link else { continue }
+            a[run.range].link = goals[l.absoluteString]
+            a[run.range].font = .pt(14, .semibold)
+        }
+        return a
+    }
+
+    var body: some View {
+        Text(text).font(.pt(14, .regular)).lineSpacing(3).foregroundStyle(Palette.faint).tint(Palette.ink)
+            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: 318, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 /// Der Film hinter dem S: vier weiche Lichter in Navy, Markenblau, Cyan und Eisblau, die langsam
 /// hin und her wandern, wie ein ruhiger Atem. Kein Video (nichts zu laden, läuft sofort und endlos),
 /// nach unten blasst er in den Grund aus, damit die Überschrift frei steht. Wer Bewegung reduziert
@@ -131,7 +143,7 @@ private struct WelcomeFilm: View {
         // 26.12.2026: Graublau und Sand, ruhig und hell; kein kräftiges Blau mehr.
         Light(x: 0.14, y: 0.10, r: 0.86, dx: 0.30, dy: 0.16, period: 14, color: 0xAFC3E2, alpha: 0.46),
         Light(x: 0.92, y: 0.22, r: 0.80, dx: -0.36, dy: 0.20, period: 17, color: 0xF1E7D6, alpha: 0.70),
-        Light(x: 0.40, y: 0.62, r: 0.74, dx: 0.28, dy: -0.22, period: 19, color: 0x91ADD8, alpha: 0.22),
+        Light(x: 0.40, y: 0.62, r: 0.74, dx: 0.28, dy: -0.22, period: 19, color: 0x9CCBFA, alpha: 0.22),
         Light(x: 0.82, y: 0.70, r: 0.70, dx: -0.30, dy: -0.16, period: 13, color: 0xE0E7EE, alpha: 0.70),
     ]
 

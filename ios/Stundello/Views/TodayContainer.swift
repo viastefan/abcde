@@ -233,8 +233,7 @@ struct TodayContainer: View {
                 Image(systemName: "checkmark.circle.fill").font(.mark(17, .semibold)).foregroundStyle(Palette.faint)
                 Text(T("Heute")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
                 Spacer(minLength: 8)
-                Text(short(total) + " " + T("gearbeitet")).font(.pt(15, .semibold)).monospacedDigit().foregroundStyle(Palette.soft)
-                Image(systemName: "chevron.right").font(.mark(12, .heavy)).foregroundStyle(Palette.faint)
+                Text(short(total) + " " + T("gearbeitet")).font(.pt(15, .semibold)).foregroundStyle(Palette.soft)
             }
             .lineLimit(1).padding(.leading, 14).padding(.trailing, 16).frame(maxWidth: .infinity, minHeight: 48)
             .background(Palette.fill, in: Capsule()).contentShape(Capsule())
@@ -256,14 +255,14 @@ struct TodayContainer: View {
             VStack(alignment: .leading, spacing: 18) {
                 Button { Haptics.tap(); openMonth() } label: {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(T("Heute") + ", " + shortDay).font(.pt(15, .medium)).foregroundStyle(Color.white.opacity(0.8)).lineLimit(1)
+                        Text(T("Heute") + ", " + shortDay).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
                         if !list.isEmpty {
                             // Zahl und Wort sind EIN Satz auf einer Grundlinie, mit normalem Wortabstand (Stefan, 26.12.2026, 11:01).
                             // Die Zahl zählt beim Erscheinen einmal hoch (24.12.2026); mit „Bewegung reduzieren" steht sie sofort da.
                             (Text(shown >= 60 ? String(format: "%d:%02d", shown / 60, shown % 60) : "\(shown)")
-                                .font(.fixed(40, .heavy)).tracking(-1).foregroundStyle(Color.white)
+                                .font(.fixed(40, .heavy)).tracking(-1).foregroundStyle(Palette.ink)
                              + Text(verbatim: " ").font(.fixed(20, .semibold))
-                             + Text(shown >= 60 ? T("Std. gearbeitet") : T("Min. gearbeitet")).font(.fixed(20, .semibold)).foregroundStyle(Color.white.opacity(0.9)))
+                             + Text(shown >= 60 ? T("Std. gearbeitet") : T("Min. gearbeitet")).font(.fixed(20, .semibold)).foregroundStyle(Palette.soft))
                                 .lineLimit(1).minimumScaleFactor(0.8)
                                 .task(id: total) { await countUp(to: total) }
                         }
@@ -279,13 +278,13 @@ struct TodayContainer: View {
                                 HStack(spacing: 10) {
                                     SitePhotoBadge(name: grp.name, size: 32)
                                     Text(grp.name).font(.pt(15, .semibold)).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
-                                    Text(short(grp.minutes)).font(.pt(15, .semibold)).monospacedDigit().lineLimit(1).fixedSize()
+                                    Text(short(grp.minutes)).font(.pt(15, .semibold)).lineLimit(1).fixedSize()
                                 }
-                                .foregroundStyle(Color.white)
+                                .foregroundStyle(Palette.ink)
                             }
                         }
                         .padding(.leading, 10).padding(.trailing, 16).padding(.vertical, 10)
-                        .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .background(Palette.wellKey, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(PressStyle()).accessibilityHint(T("Stundenzettel"))
@@ -296,9 +295,9 @@ struct TodayContainer: View {
             .background {
                 let shape = UnevenRoundedRectangle(topLeadingRadius: 38, bottomLeadingRadius: 28, bottomTrailingRadius: 28, topTrailingRadius: 38, style: .continuous)
                 // War es nur ein Objekt, trägt die Karte dessen Farbe (Stefan, 26.12.2026, 13:14), sonst die Farbe der App.
-                DoneGlow(tone: groups.count == 1 ? siteColors.color(for: groups[0].name) : nil)
+                SunkFill(tone: groups.count == 1 ? siteColors.color(for: groups[0].name) : nil, shape: shape)
                     .overlay(alignment: .topTrailing) {
-                        SunkCheck().frame(width: 150, height: 112).offset(x: 22, y: 6)
+                        SunkCheck().frame(width: 140, height: 104).offset(x: 28, y: -13)
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel(T("Alles erledigt") + ", " + T("an die Leitung gemeldet"))
                     }
@@ -348,9 +347,14 @@ struct TodayContainer: View {
     private func countButton(_ c: CountTile) -> some View {
         Button { Haptics.tap(); c.run() } label: {
             HStack(spacing: 10) {
-                Text(c.title).font(.pt(15, .heavy)).monospacedDigit().foregroundStyle(Palette.startGlyph).contentTransition(.numericText())
-                    .padding(.horizontal, 8).frame(minWidth: 32, minHeight: 32).background(Palette.action, in: Capsule())
-                Text(c.sub).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).minimumScaleFactor(0.92)
+                Text(c.title).font(.pt(15, .heavy)).foregroundStyle(Palette.startGlyph).contentTransition(.numericText())
+                    .padding(.horizontal, 8).frame(minWidth: 32, minHeight: 32).background(Palette.calm, in: Capsule())
+                // Reicht der Platz nicht, steht nur das Hauptwort da („Aufgaben") statt eines abgeschnittenen Satzes (Bild 26.12.2026, 22:19).
+                ViewThatFits(in: .horizontal) {
+                    Text(c.sub).fixedSize()
+                    Text(c.sub.split(separator: " ").last.map(String.init) ?? c.sub).lineLimit(1)
+                }
+                .font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
                 Spacer(minLength: 0)
             }
             .lineLimit(1).padding(.leading, 8).padding(.trailing, 14)
@@ -519,19 +523,13 @@ struct TodayContainer: View {
         let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()).map { Fmt.dayKey($0) }
         let time = e.timeRange.isEmpty ? "" : T("%@ Uhr", e.timeRange)
         return HStack(spacing: 13) {
-            ToneTile(tone: n.isEmpty ? PageTone.slate : siteColors.color(for: n), size: 50) {
-                VStack(spacing: -3) {
-                    Text(d.map { $0.formatted(.dateTime.weekday(.short)) } ?? "").font(.fixed(14, .semibold))
-                    Text(d.map { $0.formatted(.dateTime.day()) } ?? "").font(.fixed(21, .heavy)).tracking(-0.5).monospacedDigit()
-                }
-            }
+            DayTile(date: d ?? Date(), size: 50, ground: Palette.surface)
             VStack(alignment: .leading, spacing: 1) {
                 Text(n.isEmpty ? T("Nächster Einsatz") : n).font(Typo.strong).foregroundStyle(Palette.ink)
-                Text([e.date == tomorrow ? T("Morgen") : "", time].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft).minimumScaleFactor(0.9)
+                Text([e.date == tomorrow ? T("Morgen") : "", time].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft).minimumScaleFactor(0.9)
             }
             .lineLimit(1)
             Spacer(minLength: 4)
-            Image(systemName: "chevron.right").font(.mark(12, .heavy)).foregroundStyle(Palette.faint)
         }
         .padding(.leading, 8).padding(.trailing, 16).padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -639,7 +637,7 @@ struct TodayContainer: View {
                 .buttonStyle(PressStyle()).frame(maxWidth: .infinity, alignment: allDone ? .leading : .center)
             }
             // Was nach heute kommt, in einer leisen Zeile am Fuß. Im Erledigt-Zustand steht es schon in der Karte unter „Als Nächstes".
-            if !allDone || doneSmall, let e = after, stageSite?.lowercased() != name(e).lowercased() || state.activeShift != nil { afterRow(e) }
+            if !allDone || doneSmall, let e = after, stageSite?.lowercased() != name(e).lowercased() || state.activeShift != nil { afterRow(e).padding(.horizontal, 14).padding(.bottom, 14) }
         }
         .environment(\.shiftCardInset, true)
         .onAppear { tasksOnTop.wrappedValue = tasksShown }
@@ -685,11 +683,11 @@ struct TodayContainer: View {
                 SitePhotoBadge(name: n, size: 40)
                     .overlay(alignment: .bottomTrailing) {
                         Image(systemName: "checkmark").font(.mark(10, .heavy)).foregroundStyle(.white)
-                            .frame(width: 20, height: 20).background(Palette.action, in: Circle()).offset(x: 5, y: 5)
+                            .frame(width: 20, height: 20).background(Palette.calm, in: Circle()).offset(x: 5, y: 5)
                     }
                 VStack(alignment: .leading, spacing: 1) {
                     Text(n).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                    Text(T("Erledigt") + ", " + span(s)).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                    Text(T("Erledigt") + ", " + span(s)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
                 }
                 Spacer(minLength: 0)
             }
@@ -723,19 +721,19 @@ struct TodayContainer: View {
                     HStack(spacing: 7) {
                         Text(n).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
                         if st == .open, e.isNow(now) { NowTag() }
-                        if isNew(e) { Text(T("Neu")).font(.pt(14, .heavy)).foregroundStyle(Palette.startGlyph).padding(.horizontal, 9).padding(.vertical, 2).background(Palette.action, in: Capsule()).fixedSize() }
+                        if isNew(e) { Text(T("Neu")).font(.pt(14, .heavy)).foregroundStyle(Palette.startGlyph).padding(.horizontal, 9).padding(.vertical, 2).background(Palette.calm, in: Capsule()).fixedSize() }
                     }
                     if st == .done {
                         Text(T("Abgeschlossen · an die Leitung gemeldet")).font(.pt(14, .semibold)).foregroundStyle(Palette.live).lineLimit(1)
                     } else {
                         // Nur die Zeit: eine abgeschnittene Adresse hilft niemandem, sie steht nach dem Antippen in der Karte (26.12.2026).
-                        Text(e.timeRange.isEmpty ? "" : T("%@ Uhr", e.timeRange)).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1)
+                        Text(e.timeRange.isEmpty ? "" : T("%@ Uhr", e.timeRange)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
                     }
                 }
                 .layoutPriority(1)
                 Spacer(minLength: 8)
                 if st == .done {
-                    Text(e.timeRange).font(.pt(15, .bold)).monospacedDigit().foregroundStyle(Palette.faint)
+                    Text(e.timeRange).font(.pt(15, .bold)).foregroundStyle(Palette.faint)
                         .lineLimit(1).fixedSize(horizontal: true, vertical: false)
                 }
             }
@@ -803,13 +801,9 @@ private struct SunkCheck: View {
     }
     var body: some View {
         let line = Line().trim(from: 0, to: drawn || still ? 1 : 0)
-        let pen = StrokeStyle(lineWidth: 22, lineCap: .round, lineJoin: .round)
-        ZStack {
-            line.stroke(Color.white.opacity(0.22), style: pen).offset(y: 1.2)
-            line.stroke(Color(hex: 0x0A132A).opacity(0.30), style: pen).offset(y: -1.2)
-            line.stroke(LinearGradient(colors: [Color(hex: 0x33578C), Color(hex: 0x7FA3CB)], startPoint: .bottomLeading, endPoint: .topTrailing), style: pen)
-        }
-        .compositingGroup().opacity(0.62)
+        let pen = StrokeStyle(lineWidth: 20, lineCap: .round, lineJoin: .round)
+        Pressed(depth: 2.6) { line.stroke(style: pen) }
+        .compositingGroup()
         .onAppear { withAnimation(.easeOut(duration: 0.8).delay(0.25)) { drawn = true } }
     }
 }

@@ -268,6 +268,8 @@ export type Company = {
   /** Beim ersten Ultra-Wechsel gesicherter Neukunden-Rabatt in Prozent. */
   ultraRabattProzent?: number;
   /** Stripe-Abo (lib/billing.ts). Fehlt, solange nichts über Stripe gebucht ist. */
+  /** Wunsch-Garantie (lib/garantie.ts): freiwillig, einmalig bezahlt, endet von selbst. `belege` sind verbuchte Kassen-Vorgänge. */
+  garantie?: { seit: string; bis: string; belege?: string[]; hinweisAm?: string };
   billing?: { customerId?: string; subscriptionId?: string; status?: string; seats?: number; interval?: "month" | "year"; endsAt?: string };
   /** Kündigung des Abos (Recht/Lebenszyklus, 11.12.2026): Zeitpunkt der
       Kündigung in der App + Wirksamkeitsdatum (Frist: Monatsende).
@@ -442,6 +444,9 @@ export function companyWorkdays(company: { workdays?: number[] } | null | undefi
 
 /* ── Aufgaben mit Bereichen ────────────────────────────────────────────── */
 
+/** Raum aus „Räume nach Priorität": index 0 ist A. */
+export type TaskRoom = { id: string; name: string; index: number };
+
 export type TaskArea = {
   id: string;
   label: string;
@@ -462,6 +467,8 @@ export type TaskArea = {
   photos?: AreaPhoto[];
   /** Notizen zu diesem Bereich, neueste zuletzt. */
   notes?: AreaNote[];
+  /** Erkannter Raum mit seiner Priorität, wird beim Lesen ergänzt (lib/task-rooms), nie gespeichert. */
+  room?: TaskRoom;
 };
 
 /** Foto an einem Bereich: wer, wann, wozu. Serverseitig gespeichert. */
@@ -536,6 +543,10 @@ export type Task = {
   note?: string;
   /** Priorität der ganzen Aufgabe (nur Leitung setzt sie). */
   priority?: "hoch" | "normal";
+  /** Die Leitung verlangt ein Foto: ohne lässt sich die Aufgabe nicht abgeben (lib/task-photo). */
+  needsPhoto?: boolean;
+  /** Wichtigster offener Raum dieser Aufgabe, beim Lesen ergänzt (lib/task-rooms), nie gespeichert. */
+  room?: TaskRoom;
   areas: TaskArea[];
   createdAt: string;
   /** Gesetzt, sobald alle Bereiche abgehakt sind. */
@@ -1517,6 +1528,7 @@ export type NotificationKind =
   | "game.reward" // Coins/Prämien-Ereignis (an den Mitarbeiter)
   | "contract.deadline" // Kündigungsfrist am Objekt naht (Objekt-Akte, an den Admin)
   | "plan.wish" // Mitarbeiter wünscht sich Plus für die Firma (an die Leitung)
+  | "wish.status" // Antwort oder neuer Stand zu einem Wunsch an Stundello (an die Person)
   | "plan.release" // Plan für einen Zeitraum verteilt (an die Mitarbeitenden)
   | "plan.response" // Zusage/Änderungswunsch zum Plan (an den Admin)
   | "shift.start" // Schicht gestartet (an den Admin, 14.12.2026)
@@ -1551,6 +1563,8 @@ export type AppNotification = {
     /** Jemand ist dazugekommen: an die Leitung (mine: false) und an die Person selbst. */
     | { type: "join"; id: string; email: string; mine?: boolean; company?: string }
     | { type: "welcome"; id: string; email: string }
+    /** Antrag, den die Leitung direkt aus der Nachricht heraus freigeben kann (iPhone: nach rechts wischen). */
+    | { type: "time" | "absence" | "swap"; id: string; email: string }
     /** Umplanung nach einem Ausfall, öffnet die Übersicht der Leitung. */
     | { type: "autopilot"; id: string; email: string }
     /** Wiederkehrende Reinigung ist fällig. */
@@ -1565,8 +1579,18 @@ export type AppNotification = {
     | { type: "chat"; id: string; email: string };
   /** Der Einsatz, um den es geht: „Heute" zeigt daraus Tag, Zeit und Objekt groß an. */
   plan?: NotificationPlan;
+  /** Wer es ausgelöst hat: an diese Person geht eine Antwort. Fehlt bei allem, was von selbst passiert (Fristen, Erinnerungen). */
+  from?: string;
+  /** Hierauf wurde schon geantwortet. */
+  repliedAt?: string;
   /** Anhänge der Chat-Nachricht für die kleine Vorschau. */
   files?: ChatFile[];
+  /** Von der Person selbst als wichtig markiert (true) oder die Marke entfernt (false); sonst gilt lib/notify-level. */
+  important?: boolean;
+  /** Nur in der Antwort der Schnittstelle, nie gespeichert. */
+  level?: "dringend" | "wichtig";
+  /** Ebenso: an wen eine Antwort geht (Gespräch oder auslösende Person); fehlt bei allem, was von selbst passiert. */
+  replyTo?: string;
   /** Archiviert (Stefan, 13.12.2026): aus dem Eingang genommen, bleibt
    *  gespeichert und jederzeit unter „Archiv" abrufbar. */
   archivedAt?: string;
@@ -1637,7 +1661,11 @@ export type ChatMessage = {
   removedAt?: string;
   /** Antwort auf eine Nachricht desselben Gesprächs: festgehaltener Ausschnitt, damit das Zitat auch später stimmt. */
   replyTo?: { id: string; fromName: string; text: string };
+  /** Mit Effekt gesendet: spielt beim ersten Ansehen einmal ab. */
+  effect?: ChatEffect;
 };
+/** wumms knallt auf die Seite, laut wächst, sanft blendet ein, konfetti fällt über das ganze Gespräch. */
+export type ChatEffect = "wumms" | "laut" | "sanft" | "konfetti";
 
 /** Ansage der Leitung an das ganze Team, mit Lesebestätigung je Person (lib/announcements.ts). */
 export type Announcement = {

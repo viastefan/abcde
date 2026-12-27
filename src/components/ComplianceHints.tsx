@@ -67,7 +67,7 @@ export default function ComplianceHints() {
             <ul className="mt-1.5 flex flex-col gap-1">
               {p.days.slice(0, 3).map((d) => (
                 <li key={d.date} className="flex gap-3 text-[14px] text-soft">
-                  <span className="w-14 shrink-0 font-semibold tabular-nums text-ink">
+                  <span className="w-16 shrink-0 whitespace-nowrap font-semibold tabular-nums text-ink">
                     {new Date(`${d.date}T12:00:00`).toLocaleDateString("de-DE", { day: "numeric", month: "short" })}
                   </span>
                   <span className="min-w-0">{d.flags.map((f) => flagText(d, f)).join(", ")}</span>

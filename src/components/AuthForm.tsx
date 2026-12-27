@@ -599,7 +599,7 @@ export default function AuthForm({
         <div className="au-stage-wrap">
           {/* Foto statt leerer Fläche (Stefan, 26.12.2026: „Anmeldung echt viel moderner"), davor laufen die App-Szenen. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="au-foto" src="/photos/team-buero-neu.webp" alt="" />
+          <span className="au-foto-rahmen"><img className="au-foto" src="/photos/film/team.webp" alt="" /></span>
           <LoginMotion />
         </div>
 
@@ -641,10 +641,7 @@ export default function AuthForm({
                 {demoBusy ? <span role="status" aria-label={t("auth.demoNoAccount")} className="inline-grid place-items-center align-middle"><Spinner /></span> : t("auth.demoNoAccount")}
               </button>
             </div>
-            <p className="au-start-legal">
-              <Link href="/datenschutz" tabIndex={formOpen ? -1 : 0}>{t("auth.privacy")}</Link>
-              <Link href="/impressum" tabIndex={formOpen ? -1 : 0}>{t("auth.imprint")}</Link>
-            </p>
+            <RechtsText text={t("auth.legalNote")} className="is-start" ruht={formOpen} />
             {demoError && <p className="au-start-error" role="alert">{demoError}</p>}
             <div className="au-install empty:hidden">
               <InstallButton variant="login" />
@@ -882,11 +879,19 @@ export default function AuthForm({
           </div>
         </div>
       </div>
-      <p className="au-legal au-legal-bottom">
-        <span>{t("auth.legalLine")}</span>
-        <Link href="/datenschutz">{t("auth.privacy")}</Link>
-        <Link href="/impressum">{t("auth.imprint")}</Link>
-      </p>
+      <RechtsText text={t("auth.legalNote")} className="is-unten" />
     </main>
+  );
+}
+
+/** Rechtliches als kleiner Absatz, linksbündig: leise geschrieben, nur die drei Verweise stehen in Tinte (Stefan, 27.12.2026, 00:38). */
+function RechtsText({ text, className, ruht = false }: { text: string; className: string; ruht?: boolean }) {
+  return (
+    <p className={`${className} au-recht`}>
+      {text.split(/(\[[^\]]+\]\([a-z]+\))/).map((s, i) => {
+        const m = /^\[([^\]]+)\]\(([a-z]+)\)$/.exec(s);
+        return m ? <Link key={i} href={`/${m[2]}`} tabIndex={ruht ? -1 : undefined}>{m[1]}</Link> : s;
+      })}
+    </p>
   );
 }

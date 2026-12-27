@@ -6,8 +6,8 @@
     & aside.sticky .sb-item { font-size: 14px !important; padding: 7px 12px !important; border-radius: 10px !important; gap: 10px !important; min-height: 0 !important; }
     & aside.sticky .sb-item svg { width: 18px !important; height: 18px !important; }
     & aside.sticky .side-search { height: 34px !important; border-radius: 10px !important; font-size: 13.5px !important; padding-inline: 12px !important; }
-    & aside.sticky .sb-item.sel-on { background: #ffffff !important; box-shadow: 0 0 0 1px rgb(10 19 42 / .06) !important; }
-    &.dark aside.sticky .sb-item.sel-on { background: #18223a !important; box-shadow: none !important; }
+    & aside.sticky .sb-item.sel-on { background: #ffffff !important; box-shadow: 0 0 0 1px rgb(18 19 20 / .06) !important; }
+    &.dark aside.sticky .sb-item.sel-on { background: #1c1f23 !important; box-shadow: none !important; }
     & .dc-card .dc-go { max-width: 340px !important; }
     & .sb-page { max-width: 1080px !important; width: 100% !important; margin-inline: auto !important; }
     /* Plan: die Zeile für Nello mittig und nicht über die ganze Breite. */
@@ -35,8 +35,8 @@
 @media (min-width: 1024px) {
   html:has(.sb-page):not(#k1):not(#k2):not(#k3) {
     /* Plus-Menü */
-    & .ph-pop { top: 84px; width: 300px; padding: 8px; border-radius: 18px; box-shadow: 0 0 0 1px rgb(10 19 42 / .06), 0 18px 44px -20px rgb(10 19 42 / .32); }
-    & .ph-shade { background: rgb(7 13 29 / .08); }
+    & .ph-pop { top: 84px; width: 300px; padding: 8px; border-radius: 18px; box-shadow: 0 0 0 1px rgb(18 19 20 / .06), 0 18px 44px -20px rgb(18 19 20 / .32); }
+    & .ph-shade { background: rgb(12 13 14 / .08); }
     & .ph-field { height: 42px; gap: 8px; padding: 0 4px 0 8px; border-radius: 12px; }
     & .ph-field input { font-size: 14.5px; font-weight: 560; letter-spacing: -.016em; }
     & .ph-field button, & .ph-field button.ph-iris, & .ph-field.has-text button.ph-iris { width: 32px; height: 32px; }
@@ -76,7 +76,7 @@
     & .search-row > span:first-child > img[src*="icons3d"] { width: 19px; height: 19px; }
     & .search-row [class*="text-[16"] { font-size: 14.5px; font-weight: 600; }
     /* Einladen: ruhige Zeile statt großer Fotowand. */
-    & .ivk { display: grid; grid-template-columns: 264px minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: 14px 24px 14px 14px; border-radius: 18px; box-shadow: 0 0 0 1px rgb(10 19 42 / .06); }
+    & .ivk { display: grid; grid-template-columns: 264px minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: 14px 24px 14px 14px; border-radius: 18px; box-shadow: 0 0 0 1px rgb(18 19 20 / .06); }
     & .ivk .ivm { height: 124px !important; margin: 0; border-radius: 12px; }
     & .ivk .ivm-tile { border-radius: 8px; }
     & .ivk .ivk-title { margin: 0; font-size: 19px !important; font-weight: 640 !important; letter-spacing: -.03em !important; }
@@ -92,5 +92,5 @@
   }
   /* Der Streifen neben der Bildlaufleiste trägt denselben Grund. */
   html:not(.dark):has(.sb-page):not(#k1) { background: #f9f9f7 !important; }
-  html.dark:has(.sb-page):not(#k1) { background: #03060e !important; }
+  html.dark:has(.sb-page):not(#k1) { background: #050607 !important; }
 }

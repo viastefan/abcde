@@ -84,7 +84,7 @@ struct MarketMapCard: View {
     private var payload: String {
         let pins: [Pin] = gigs.prefix(40).map { g in
             Pin(id: g.id, lat: g.lat, lng: g.lng, label: MarketKind.eur(g.total.rounded()), title: "\(g.name), \(g.city), \(MarketKind.day(g.date))",
-                color: Self.tints[g.kind] ?? "#3f6fae", top: (g.match?.score ?? 0) >= 75, fresh: fresh.contains(g.id))
+                color: Self.tints[g.kind] ?? "#4b9bf0", top: (g.match?.score ?? 0) >= 75, fresh: fresh.contains(g.id))
         }
         let name = data.myName ?? data.me?.name ?? ""
         let initials = name.split(separator: " ").prefix(2).compactMap(\.first).map(String.init).joined().uppercased()
@@ -130,7 +130,7 @@ struct MarketMapCard: View {
             Text("\(r) km").font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.92)
                 .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
                 .frame(maxWidth: .infinity, minHeight: 36)
-                .background(on ? Palette.action : Color.clear, in: Capsule()).contentShape(Capsule())
+                .background(on ? Palette.calm : Color.clear, in: Capsule()).contentShape(Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }
@@ -143,14 +143,14 @@ struct MatchRing: View {
     var size: CGFloat = 76
     @State private var shown: CGFloat = 0
 
-    static func tint(_ s: Int) -> Color { s >= 75 ? Color(hex: 0x2C4B7A) : s >= 50 ? Palette.link : Palette.faint }
+    static func tint(_ s: Int) -> Color { s >= 75 ? Palette.good : s >= 50 ? Palette.link : Palette.faint }
 
     var body: some View {
         let c = Self.tint(score)
         ZStack {
             Circle().stroke(c.opacity(0.18), lineWidth: size * 0.08)
             Circle().trim(from: 0, to: shown).stroke(c, style: StrokeStyle(lineWidth: size * 0.08, lineCap: .round)).rotationEffect(.degrees(-90))
-            Text("\(score)").font(.fixed(size * 0.32, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
+            Text("\(score)").font(.fixed(size * 0.32, .heavy)).foregroundStyle(Palette.ink)
         }
         .padding(size * 0.04).frame(width: size, height: size)
         .onAppear { withAnimation(.easeOut(duration: 0.7)) { shown = CGFloat(score) / 100 } }
@@ -191,7 +191,7 @@ struct MatchWhy: View {
     }
     private func tint(_ p: MarketMatch.Part) -> Color {
         let q = p.got / max(1, p.max)
-        return q >= 0.75 ? Color(hex: 0x2C4B7A) : q >= 0.4 ? Palette.link : Palette.danger
+        return q >= 0.75 ? Palette.good : q >= 0.4 ? Palette.link : Palette.danger
     }
 
     var body: some View {

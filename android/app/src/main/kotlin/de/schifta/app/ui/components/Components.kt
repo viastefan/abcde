@@ -1,5 +1,9 @@
 package de.schifta.app.ui.components
 
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.foundation.focusable
+import android.os.Build
+import androidx.compose.runtime.key
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -193,19 +197,21 @@ val LocalPhotos = staticCompositionLocalOf<ChatImages?> { null }
 fun Avatar(name: String, modifier: Modifier = Modifier, size: Dp = 48.dp, photo: String? = null) {
     val c = Schifta.colors
     val photos = LocalPhotos.current
-    val picture by produceState(photo?.let { photos?.now(it) }, photo) { if (value == null && photo != null) value = photos?.load(photo) }
+    // Das Bild gehört zur Adresse, nicht zur Zeile: rückt jemand anderes nach, darf nie das alte Gesicht stehen bleiben.
+    val picture = key(photo) { produceState(photo?.let { photos?.now(it) }, photo) { if (value == null && photo != null) value = photos?.load(photo) }.value }
     picture?.let {
         Image(it.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = modifier.size(size).clip(CircleShape))
         return
     }
     Box(
         // Immer ein zartes Grau, auch auf weißen Karten zu sehen (wie auf dem iPhone, 26.12.2026, 13:27).
-        modifier = modifier.size(size).clip(CircleShape).background(if (c.isDark) Color(0xFF2A3650) else Color(0xFFE9EBEE)),
+        modifier = modifier.size(size).clip(CircleShape).background(if (c.isDark) Color(0xFF2C3036) else Color(0xFFE9EBEE)),
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            Fmt.initials(name),
-            style = MaterialTheme.typography.labelLarge,
+            // Kleine Kreise tragen einen Buchstaben, zwei liefen über den Rand (wie auf dem iPhone).
+            if (size < 34.dp) Fmt.initials(name).take(1) else Fmt.initials(name),
+            style = MaterialTheme.typography.labelLarge.let { if (size < 34.dp) it.copy(fontSize = (size.value * 0.54f).sp, lineHeight = (size.value * 0.7f).sp) else if (size > 52.dp) it.copy(fontSize = (size.value * 0.34f).sp, lineHeight = (size.value * 0.42f).sp) else it },
             color = c.ink,
             maxLines = 1,
         )
@@ -242,6 +248,16 @@ fun ScreenTitle(text: String, modifier: Modifier = Modifier) {
         color = Schifta.colors.ink,
         onTextLayout = { if (it.hasVisualOverflow && size.value > 20f) size = (size.value - 1.5f).sp },
         modifier = modifier.semantics { heading() },
+    )
+}
+
+/** Eine Zeile, die nie abgeschnitten wird: passt der Name nicht, wird er erst etwas kleiner. */
+@Composable
+fun NameLine(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
+    var size by remember(text, style.fontSize) { mutableStateOf(style.fontSize) }
+    Text(
+        text, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, style = style.copy(fontSize = size), color = color, modifier = modifier,
+        onTextLayout = { if (it.hasVisualOverflow && size.value > 15f) size = (size.value - 1f).sp },
     )
 }
 
@@ -294,7 +310,8 @@ fun NavRow(
     value: String? = null,
     icon: ImageVector? = null,
     titleColor: Color = Schifta.colors.ink,
-    showArrow: Boolean = true,
+    /** Am Zeilenende stehen keine Pfeile mehr (Stefan, 26.12.2026, 23:47: „überall die Pfeile raus"). */
+    showArrow: Boolean = false,
 ) {
     val c = Schifta.colors
     Row(
@@ -348,8 +365,8 @@ fun EmptyState(title: String, modifier: Modifier = Modifier, text: String? = nul
             R.drawable.i3d_chat, R.drawable.i3d_glocke -> R.drawable.figur_chat
             else -> null
         }
-        if (figure != null) Image(painterResource(figure), contentDescription = null, modifier = Modifier.size(150.dp)) else DotIcon(icon)
-        VSpace(10.dp)
+        if (figure != null) Image(painterResource(figure), contentDescription = null, modifier = Modifier.size(150.dp)) else de.schifta.app.ui.theme.SunkIcon(icon, 128.dp)
+        VSpace(18.dp)
         Text(title, style = MaterialTheme.typography.headlineMedium, color = c.ink, textAlign = TextAlign.Center)
         if (text != null) {
             Text(text, style = MaterialTheme.typography.bodyLarge, color = c.soft, textAlign = TextAlign.Center)
@@ -448,7 +465,8 @@ fun SchiftaSheet(
                     title.orEmpty(),
                     style = MaterialTheme.typography.headlineSmall,
                     color = c.ink,
-                    modifier = Modifier.weight(1f).semantics { heading() },
+                    // Android 8 setzt den Fokus beim Öffnen auf das erste Feld und klappt die Tastatur auf. Der Titel fängt ihn ab.
+                    modifier = Modifier.weight(1f).semantics { heading() }.then(if (Build.VERSION.SDK_INT < 28) Modifier.focusable() else Modifier),
                 )
                 Spacer(Modifier.width(12.dp))
                 RoundKey(Icons.Filled.Close, stringResource(R.string.close), onDismiss, Modifier.offset(x = 10.dp), plate = false)
@@ -465,12 +483,14 @@ fun Page(
     /** null = ein Reiter der unteren Leiste, dort gibt es nichts zu schließen. */
     onClose: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    /** Liegt über einem Reiter: die Leiste unten bleibt stehen und hält schon Abstand. */
+    inTab: Boolean = false,
     scroll: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = Schifta.colors
     Surface(color = c.paper, contentColor = c.ink, modifier = modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().windowInsetsPadding(if (onClose == null) WindowInsets.statusBars else WindowInsets.safeDrawing)) {
+        Column(Modifier.fillMaxSize().windowInsetsPadding(if (onClose == null || inTab) WindowInsets.statusBars else WindowInsets.safeDrawing)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth().padding(start = if (onClose == null) ScreenPadding else 8.dp, end = ScreenPadding, top = 10.dp, bottom = 10.dp),
@@ -519,7 +539,7 @@ fun VSpace(height: Dp) {
 fun CountBadge(count: Int, modifier: Modifier = Modifier) {
     val c = Schifta.colors
     Box(
-        modifier.defaultMinSize(minWidth = 20.dp, minHeight = 20.dp).clip(CircleShape).background(c.buttonBg).padding(horizontal = 5.dp),
+        modifier.defaultMinSize(minWidth = 22.dp, minHeight = 22.dp).clip(CircleShape).background(c.buttonBg).padding(horizontal = 5.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(if (count > 99) "99+" else "$count", style = MaterialTheme.typography.labelMedium, color = c.buttonFg, maxLines = 1)

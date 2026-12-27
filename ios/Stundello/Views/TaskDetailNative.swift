@@ -64,6 +64,8 @@ struct TaskDetailView: View {
     @State private var finishing = false
     @State private var ask = false
     @State private var askBack = false
+    /// Foto-Pflicht: „Abgeben" öffnet gleich die Kamera, das Bild geht mit der Abgabe raus.
+    @State private var shooting = false
     @Environment(\.dismiss) private var dismiss
 
     private var task: SchiftaTask? { state.tasks.first { $0.id == taskId } }
@@ -122,6 +124,9 @@ struct TaskDetailView: View {
                         Button { Task { await TaskEdit.setPriority(state, task: task, high: !task.isHigh) } } label: {
                             Label(task.isHigh ? T("Nicht mehr wichtig") : T("Als wichtig markieren"), systemImage: task.isHigh ? "flag.slash" : "flag.fill")
                         }
+                        Button { Task { await TaskEdit.setPhoto(state, task: task, on: task.needsPhoto != true) } } label: {
+                            Label(task.needsPhoto == true ? T("Kein Foto mehr verlangen") : T("Foto verlangen"), systemImage: "camera")
+                        }
                     } label: { HeadIcon("ellipsis") }.accessibilityLabel(T("Mehr"))
                 }
             }
@@ -131,6 +136,7 @@ struct TaskDetailView: View {
                 .presentationDetents([.medium, .large]).schiftaSheet()
         }
         .fullScreenCover(item: $viewer) { PhotoViewer(photo: $0) }
+        .fullScreenCover(isPresented: $shooting) { CameraView { image, _ in if let image, let task { finish(task, photo: image) } }.ignoresSafeArea() }
         .alert(isLead ? T("Als erledigt markieren?") : T("Aufgabe abgeben?"), isPresented: $ask) {
             Button(T("Abbrechen"), role: .cancel) {}
             Button(isLead ? T("Erledigt") : T("Abgeben")) { if let task { finish(task) } }
@@ -161,10 +167,10 @@ struct TaskDetailView: View {
             }
         default:
             if task.stage == .back { TaskStatus(task: task, large: true) }
-            Button { ask = true } label: {
+            Button { if task.photoMissing, !isLead { Haptics.tap(); shooting = true } else { ask = true } } label: {
                 Group {
                     if finishing { ProgressView().tint(Palette.keyGlyph) } else {
-                        Text(isLead ? T("Als erledigt markieren") : task.isComplete ? T("Abgeben") : T("Alles abhaken und abgeben")).font(.pt(17, .bold))
+                        Text(isLead ? T("Als erledigt markieren") : task.photoMissing ? T("Foto machen und abgeben") : task.isComplete ? T("Abgeben") : T("Alles abhaken und abgeben")).font(.pt(17, .bold))
                     }
                 }
                 .foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
@@ -173,7 +179,7 @@ struct TaskDetailView: View {
         }
     }
 
-    private func finish(_ task: SchiftaTask) {
+    private func finish(_ task: SchiftaTask, photo: UIImage? = nil) {
         // Ein noch offener Hinweis wird beim Schließen der Tastatur gespeichert.
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         Haptics.firm()
@@ -183,7 +189,7 @@ struct TaskDetailView: View {
         }
         dismiss()
         Task {
-            if let n = await state.finishTask(task.id) { state.taskCeremony?.told = n }
+            if let n = await state.finishTask(task.id, photo: photo) { state.taskCeremony?.told = n }
             else { withAnimation { state.taskCeremony = nil } }
             finishing = false
         }
@@ -205,6 +211,13 @@ struct TaskDetailView: View {
             Text(task.title ?? T("Aufgabe")).sheetTitle()
             if let site = task.siteName, !site.isEmpty { siteCard(site) }
             if let note = task.note, !note.isEmpty { Text(note).font(Typo.body).foregroundStyle(Palette.soft) }
+            if task.needsPhoto == true {
+                HStack(spacing: 10) {
+                    Image(systemName: task.photoMissing ? "camera" : "checkmark").font(.mark(17, .semibold)).foregroundStyle(Palette.calm).contentTransition(.symbolEffect(.replace))
+                    Text(task.photoMissing ? T("Zum Abgeben braucht es ein Foto.") : T("Foto ist dabei.")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+                }
+                .padding(.top, 4).accessibilityElement(children: .combine)
+            }
         }
     }
 
@@ -254,11 +267,11 @@ struct TaskTimeline: View {
                 HStack(alignment: .top, spacing: 14) {
                     VStack(spacing: 0) {
                         ZStack {
-                            Circle().fill(s.done ? Palette.action : Palette.fill)
+                            Circle().fill(s.done ? Palette.calm : Palette.fill)
                             if s.done { Image(systemName: "checkmark").font(.mark(10, .heavy)).foregroundStyle(Palette.startGlyph) }
                         }
                         .frame(width: 24, height: 24)
-                        if i < steps.count - 1 { Capsule().fill(steps[i + 1].done ? Palette.action.opacity(0.5) : Palette.fill).frame(width: 3, height: 22).padding(.vertical, 3) }
+                        if i < steps.count - 1 { Capsule().fill(steps[i + 1].done ? Palette.calm.opacity(0.5) : Palette.fill).frame(width: 3, height: 22).padding(.vertical, 3) }
                     }
                     VStack(alignment: .leading, spacing: 0) {
                         Text(s.title).font(.pt(15, .semibold)).foregroundStyle(s.done ? Palette.ink : Palette.soft)
@@ -582,6 +595,8 @@ enum TaskEdit {
     static func setPriority(_ state: AppState, task: SchiftaTask, high: Bool) async {
         await send(state, taskId: task.id, body: ["priority": high ? "hoch" : "normal"])
     }
+
+    static func setPhoto(_ state: AppState, task: SchiftaTask, on: Bool) async { await send(state, taskId: task.id, body: ["needsPhoto": on]) }
 
     static func setAreaPriority(_ state: AppState, task: SchiftaTask, areaId: String, high: Bool) async {
         let areas = areaBody(task) { d, a in if a.id == areaId { d["priority"] = high ? "hoch" : "normal" } }

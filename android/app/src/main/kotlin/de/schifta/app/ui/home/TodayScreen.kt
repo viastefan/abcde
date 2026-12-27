@@ -1,31 +1,18 @@
 package de.schifta.app.ui.home
 
-import androidx.compose.foundation.layout.height
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.filled.Notifications
-import de.schifta.app.ui.theme.painterResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
-import de.schifta.app.ui.components.LoadingBox
-import de.schifta.app.ui.components.RoundKey
-import de.schifta.app.ui.components.TextKey
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -35,16 +22,18 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -52,6 +41,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -60,24 +51,32 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.os.ConfigurationCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import de.schifta.app.R
 import de.schifta.app.core.Fmt
 import de.schifta.app.core.ProfileResponse
 import de.schifta.app.core.ServerClock
 import de.schifta.app.core.Shift
 import de.schifta.app.ui.MainViewModel
+import de.schifta.app.ui.admin.TaskRing
+import de.schifta.app.ui.aven.AvenBar
 import de.schifta.app.ui.components.Avatar
 import de.schifta.app.ui.components.CardShape
 import de.schifta.app.ui.components.CountBadge
+import de.schifta.app.ui.components.LoadingBox
 import de.schifta.app.ui.components.Pill
 import de.schifta.app.ui.components.PrimaryButton
 import de.schifta.app.ui.components.QuietButton
+import de.schifta.app.ui.components.RoundKey
 import de.schifta.app.ui.components.RowGroup
 import de.schifta.app.ui.components.SchiftaField
 import de.schifta.app.ui.components.SchiftaSheet
@@ -85,18 +84,13 @@ import de.schifta.app.ui.components.ScreenPadding
 import de.schifta.app.ui.components.SectionTitle
 import de.schifta.app.ui.components.SoftCard
 import de.schifta.app.ui.components.StatusDot
-import de.schifta.app.ui.components.VSpace
-import de.schifta.app.ui.aven.AvenBar
-import de.schifta.app.ui.theme.Schifta
-import de.schifta.app.ui.theme.Spark
 import de.schifta.app.ui.components.Tile
-import androidx.compose.ui.platform.LocalDensity
+import de.schifta.app.ui.components.VSpace
+import de.schifta.app.ui.theme.Schifta
 import de.schifta.app.ui.theme.cardGround
 import de.schifta.app.ui.web.Area
-import kotlinx.coroutines.delay
 import java.util.Locale
-import androidx.compose.runtime.produceState
-import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.delay
 
 @Composable
 fun appLocale(): Locale =
@@ -132,7 +126,7 @@ fun HomeHeader(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Un
                     },
             ) { Avatar(name, photo = profile.me?.avatarUrl) }
             Spacer(Modifier.weight(1f))
-            Box {
+            if (plus == null) Box {
                 RoundKey(Icons.Filled.Notifications, stringResource(R.string.tab_inbox), onInbox, plate = false)
                 val news = inbox?.unread ?: 0
                 if (news > 0) CountBadge(news, Modifier.align(Alignment.TopEnd))
@@ -144,11 +138,12 @@ fun HomeHeader(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Un
         val today = Fmt.dayKey(Fmt.today())
         val open = tasks.orEmpty().count { it.date <= today && it.completedAt == null && !it.isComplete }
         val line = greeting
+        val mark = remember { seasonMark(Fmt.today()) }
         val strong = line?.substringBefore(',')?.plus(if (line.contains(',')) "," else "") ?: (stringResource(R.string.hello_name, first) + ".")
         val soft = if (line != null) line.substringAfter(',', "").trim() else if (profile.me?.isClient == true || tasks == null) "" else if (open > 0) stringResource(R.string.open_count, open) else stringResource(R.string.all_done)
         Text(
             buildAnnotatedString {
-                append("👋 $strong")
+                append("$mark $strong")
                 if (soft.isNotEmpty()) withStyle(SpanStyle(color = c.soft)) { append("\n$soft") }
             },
             style = MaterialTheme.typography.headlineLarge.copy(fontSize = 28.sp, lineHeight = 34.sp),
@@ -159,18 +154,28 @@ fun HomeHeader(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Un
     }
 }
 
-/** Die Farbe eines Bereichs auf den Kacheln, wie im Schnellzugriff des iPhones. */
-private fun spark(area: Area): Spark = when (area) {
-    Area.WALK, Area.PLANNING, Area.ABSENCES -> Spark.BLUE
-    Area.MATERIALS, Area.INSPECTIONS, Area.DEVICES -> Spark.TEAL
-    Area.INCIDENTS, Area.SPECIAL -> Spark.ORANGE
-    Area.COMPLAINTS, Area.PROGRESS -> Spark.PINK
-    Area.FORMS, Area.CONTRACTS, Area.LEARN -> Spark.VIOLET
-    Area.OBJECTS, Area.KEYS, Area.EARNINGS, Area.INVOICES -> Spark.AMBER
-    else -> Spark.SLATE
+/** Zur Jahreszeit ein passendes Zeichen, sonst die winkende Hand (wie `Season` auf dem iPhone). */
+internal fun seasonMark(day: java.time.LocalDate): String {
+    val m = day.monthValue
+    val d = day.dayOfMonth
+    val y = day.year
+    // Gaußsche Osterformel.
+    val a = y % 19
+    val b = y / 100
+    val e = y % 100
+    val h = (19 * a + b - b / 4 - (b - (b + 8) / 25 + 1) / 3 + 15) % 30
+    val l = (32 + 2 * (b % 4) + 2 * (e / 4) - h - e % 4) % 7
+    val n = h + l - 7 * ((a + 11 * h + 22 * l) / 451) + 114
+    val easter = java.time.LocalDate.of(y, n / 31, n % 31 + 1)
+    return when {
+        !day.isBefore(easter.minusDays(7)) && !day.isAfter(easter.plusDays(1)) -> "🐰"
+        (m == 12 && d >= 27) || (m == 1 && d <= 2) -> "🎆"
+        m == 10 && d >= 24 -> "🎃"
+        else -> "👋"
+    }
 }
 
-/** Schnellzugriff wie auf dem iPhone (26.12.2026, 11:15): drei weiße Kacheln nebeneinander, oben ein farbiger Strich, darunter der Name. */
+/** Schnellzugriff wie auf dem iPhone (26.12.2026, 11:15): weiße Kacheln ohne Farbe, das Zeichen geprägt und oben rechts angeschnitten. */
 @Composable
 fun QuickAccess(areas: List<Area>, onArea: (Area) -> Unit) {
     SectionTitle(stringResource(R.string.quick_access))
@@ -180,7 +185,7 @@ fun QuickAccess(areas: List<Area>, onArea: (Area) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         areas.chunked(across).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                row.forEach { area -> Tile(area.icon, stringResource(area.title), spark(area), { onArea(area) }, Modifier.weight(1f)) }
+                row.forEach { area -> Tile(area.icon, stringResource(area.title), { onArea(area) }, Modifier.weight(1f)) }
                 repeat(across - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
@@ -197,8 +202,17 @@ fun TasksPeek(vm: MainViewModel, isLead: Boolean, onTasks: () -> Unit) {
     val today = Fmt.dayKey(Fmt.today())
     val open = tasks.orEmpty().filter { it.date <= today && it.completedAt == null && !it.isComplete }.sortedWith(compareBy({ it.date }, { it.dueTime ?: "99" }))
     if (open.isEmpty()) return
-    SectionTitle(stringResource(R.string.tab_tasks))
-    VSpace(12.dp)
+    // Zahl und Pfeil in der Überschrift statt „Alle Aufgaben" darunter (Stefan, 26.12.2026, 20:16).
+    val all = stringResource(R.string.all_tasks)
+    Row(
+        Modifier.clip(CircleShape).clickable(role = Role.Button, onClickLabel = all, onClick = onTasks).padding(end = 10.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        SectionTitle(stringResource(R.string.tab_tasks))
+        // Die Zahl sitzt in Hellblau neben der Überschrift, ohne Pfeil.
+        CountBadge(open.size)
+    }
+    VSpace(8.dp)
     // Je Objekt eine Karte, wie auf dem iPhone (26.12.2026, 13:15): Bild und Name führen sie an, darunter die Aufgaben groß und ganz
     // ausgeschrieben, der Fortschritt als Stücke, eines je Bereich.
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -212,26 +226,24 @@ fun TasksPeek(vm: MainViewModel, isLead: Boolean, onTasks: () -> Unit) {
                     }
                 }
                 list.forEach { t ->
-                    Column {
-                        Text(t.title, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        if (isLead) names[t.forEmail.lowercase()]?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1) }
-                        if (t.areas.size > 1) {
-                            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Row(Modifier.width(120.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    val n = t.areas.size.coerceAtMost(8)
-                                    val filled = if (t.areas.size <= 8) t.doneCount else t.doneCount * 8 / t.areas.size
-                                    repeat(n) { i -> Box(Modifier.weight(1f).height(5.dp).clip(CircleShape).background(if (i < filled) c.accent else c.ink.copy(alpha = 0.10f))) }
-                                }
-                                Spacer(Modifier.width(10.dp))
-                                Text(stringResource(R.string.of_count, t.doneCount, t.areas.size), style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1)
-                            }
+                    // Der Kreis ist der Fortschritt; kein zweiter Balken daneben (wie auf dem iPhone).
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TaskRing(if (t.areas.isEmpty()) 0f else t.doneCount / t.areas.size.toFloat(), 24.dp, late = t.date < today)
+                        Spacer(Modifier.width(13.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(t.title, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            val who = if (isLead) names[t.forEmail.lowercase()] else null
+                            val state = if (t.areas.size > 1 && t.doneCount > 0) stringResource(R.string.of_count, t.doneCount, t.areas.size) else null
+                            val line = listOfNotNull(who, state).joinToString(", ")
+                            if (line.isNotEmpty()) Text(line, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
+                        // Der Raum bestimmt, was zuerst kommt (Stefan, 26.12.2026, 22:23).
+                        t.room?.let { Spacer(Modifier.width(10.dp)); PrioTag(it.index, name = it.name) }
                     }
                 }
             }
         }
     }
-    if (open.size > 3) TextKey(stringResource(R.string.all_tasks), onTasks, color = c.soft)
 }
 
 /** „Heute" für Mitarbeitende, Reihenfolge wie auf dem iPhone: Schicht, Aufgaben, Schnellzugriff. */
@@ -340,13 +352,11 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
     LaunchedEffect(allDone, ready) { if (ready) onDayDone(allDone) }
     val tasks by vm.tasks.data.collectAsStateWithLifecycle()
     val openTasks = tasks.orEmpty().count { it.date <= Fmt.dayKey(today) && it.completedAt == null && !it.isComplete }
-    // Minuten bis zum Beginn des nächsten Einsatzes, nur heute und nur von 5 Minuten danach bis 12 Stunden davor.
-    val startsIn = next?.takeIf { it.place.equals(chosen, ignoreCase = true) }?.let { minutesBetween(clock, it.startTime) ?: minutesBetween(it.startTime, clock)?.let { late -> -late } ?: 0 }?.takeIf { it in -5..720 }
     // Räume des gezeigten Objekts nach Priorität, für „Zuerst dran" in der Karte.
     val roomsOf by produceState<de.schifta.app.core.RoomsTodaySite?>(null, chosen) { value = chosen?.let { vm.roomsToday(it) } }
     // Entfernung zum gewählten Objekt: ein Blick je Öffnen der App, nur mit erteilter Erlaubnis (es wird nie gefragt),
     // gerechnet auf dem Gerät. Nichts davon geht an den Server.
-    val chosenSite = company?.company?.sites.orEmpty().firstOrNull { it.name.equals(chosen, ignoreCase = true) }
+    val chosenSite = company?.company?.sites.orEmpty().firstOrNull { it.name.trim().equals(active?.label?.trim()?.takeIf { l -> l.isNotEmpty() } ?: chosen, ignoreCase = true) }
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     val distanceM by produceState<Double?>(null, chosenSite?.name, chosenSite?.lat, chosenSite?.lng) {
         value = null
@@ -400,6 +410,8 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
                 active != null -> ActiveCard(
                     shift = active,
                     busy = busy,
+                    site = chosenSite,
+                    distanceM = distanceM,
                     onPause = { vm.pauseShift(active.id) },
                     onResume = { vm.resumeShift(active.id) },
                     onStop = { stopSheet = true },
@@ -414,10 +426,7 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
                     busy = busy,
                     rooms = roomsOf?.takeIf { it.site.equals(chosen, ignoreCase = true) },
                     onRooms = onRooms,
-                    startsIn = startsIn,
                     distanceM = distanceM,
-                    // Gerade dran: Beginn erreicht, Ende noch nicht.
-                    now = next != null && next.place.equals(chosen, ignoreCase = true) && next.startTime <= clock && (next.endTime.isNullOrBlank() || next.endTime < next.startTime || next.endTime > clock),
                     onPlace = if (siteNames.size > 1) ({ pick = true }) else null,
                     onPlan = onPlan,
                     onClose = if (opened != null && next?.id == opened) ({ opened = null }) else null,
@@ -436,6 +445,7 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
                         opened = e.id
                     }) else null,
                     plate = c.fill,
+                    day = true,
                 )
             }
         }

@@ -29,7 +29,7 @@ import { taskProgress, type JobSite, type ScheduleEntry, type Shift, type Task }
 
 const PIN_TINT = "rgba(229,72,77,.14)";
 const PIN_COLOR = "#e5484d";
-const LIVE_TINT = "rgba(62, 106, 173,.14)";
+const LIVE_TINT = "rgba(73, 153, 239,.14)";
 
 type Tone = "green" | "blue" | "violet" | "red" | "teal" | "grey";
 function Chip({ tone, label, children }: { tone: Tone; label: string; children: ReactNode }) {
@@ -140,10 +140,10 @@ export default function TaskDetail({
 
   const [just, setJust] = useState(false);
   const [told, setTold] = useState(false);
-  async function finish() {
+  async function finish(photo?: string) {
     setBusy(true);
     setMsg("");
-    const res = await fetch("/api/tasks", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: task.id, action: "finish" }) }).catch(() => null);
+    const res = await fetch("/api/tasks", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: task.id, action: "finish", photo }) }).catch(() => null);
     const d = (await res?.json().catch(() => null)) as { error?: string; told?: number } | null;
     setBusy(false);
     if (!res?.ok) return setMsg(d?.error || t("task.checkFailed"));

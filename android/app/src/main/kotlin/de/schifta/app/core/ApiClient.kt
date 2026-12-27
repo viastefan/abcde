@@ -152,6 +152,9 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
             },
         )
 
+    /** POST /api/problems: Nachricht aus dem Problem-Pop-up. */
+    suspend fun sendProblem(body: JsonObject): OkResponse = call(OkResponse.serializer(), "POST", "api/problems", body)
+
     /** POST /api/auth/demo { as: "admin" | "worker" } */
     suspend fun demoLogin(asWorker: Boolean): OkResponse =
         call(OkResponse.serializer(), "POST", "api/auth/demo", buildJsonObject { put("as", if (asWorker) "worker" else "admin") })
@@ -253,14 +256,17 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
         ).task ?: throw ApiException(-1, null)
 
     /** PATCH /api/tasks { id, action: "finish" | "withdraw" | "seen" } */
-    suspend fun taskAction(taskId: String, action: String): Task =
-        call(
+    suspend fun taskAction(taskId: String, action: String, photo: ByteArray? = null): Task {
+        val data = photo?.let { withContext(Dispatchers.Default) { "data:image/jpeg;base64," + Base64.encodeToString(it, Base64.NO_WRAP) } }
+        return call(
             TaskResponse.serializer(), "PATCH", "api/tasks",
             buildJsonObject {
                 put("id", taskId)
                 put("action", action)
+                if (data != null) put("photo", data)
             },
         ).task ?: throw ApiException(-1, null)
+    }
 
     /** Leitung: mit Sternen abnehmen oder mit Grund zurückgeben. */
     suspend fun reviewTask(taskId: String, stars: Int?, text: String): Task =
@@ -276,6 +282,9 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
         ).task ?: throw ApiException(-1, null)
 
     // ── Plan, Firma, Objekte ────────────────────────────────────────────
+
+    /** Höchstens 62 Tage auf einmal. */
+    suspend fun teamPlan(from: String, to: String): List<TeamPlanMember> = call(TeamPlan.serializer(), "GET", "api/admin/calendar", query = mapOf("from" to from, "to" to to)).members
 
     suspend fun schedule(): List<ScheduleEntry> = call(ScheduleResponse.serializer(), "GET", "api/schedule").entries
 
@@ -408,6 +417,14 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
     suspend fun company(): CompanyResponse = call(CompanyResponse.serializer(), "GET", "api/company")
 
     /** GET /api/admin/overview — nur Leitung. */
+    /** Der Tag des Teams in Stunden und Geld. */
+    suspend fun dayRows(day: String): DayRows = call(DayRows.serializer(), "GET", "api/timesheet", query = mapOf("day" to day))
+
+    /** Eigenes Archiv: ohne [action] nur lesen, sonst "on", "off" oder "new". */
+    suspend fun archive(action: String? = null): ArchiveState =
+        if (action == null) call(ArchiveState.serializer(), "GET", "api/archiv")
+        else call(ArchiveState.serializer(), "POST", "api/archiv", buildJsonObject { put("action", action) })
+
     suspend fun overview(): AdminOverview = call(AdminOverview.serializer(), "GET", "api/admin/overview")
 
     // ── Chat (/api/chat) ────────────────────────────────────────────────
@@ -418,7 +435,7 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
         call(ChatThread.serializer(), "GET", "api/chat", query = mapOf("with" to withEmail))
 
     /** POST /api/chat { toEmail, body, files, replyTo } */
-    suspend fun sendMessage(toEmail: String, text: String, files: List<String> = emptyList(), replyTo: String? = null): ChatMessage =
+    suspend fun sendMessage(toEmail: String, text: String, files: List<String> = emptyList(), replyTo: String? = null, noteId: String? = null, effect: String? = null): ChatMessage =
         call(
             ChatSendResponse.serializer(), "POST", "api/chat",
             buildJsonObject {
@@ -426,6 +443,9 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
                 put("body", text)
                 if (files.isNotEmpty()) putJsonArray("files") { files.forEach { add(it) } }
                 if (!replyTo.isNullOrEmpty()) put("replyTo", replyTo)
+                // Antwort auf eine Benachrichtigung: der Server zitiert sie und merkt sich, dass geantwortet wurde.
+                if (noteId != null) put("noteId", noteId)
+                if (effect != null) put("effect", effect)
             },
         ).message ?: throw ApiException(-1, null)
 
@@ -535,10 +555,10 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
         call(NotificationsResponse.serializer(), "GET", "api/notifications", query = mapOf("box" to "inbox"))
 
     /** PATCH /api/notifications { action: read | archive, id } bzw. { action: "readAll" } */
-    suspend fun notificationAction(action: String, id: String? = null) {
+    suspend fun notificationAction(action: String, ids: List<String> = emptyList()) {
         raw("PATCH", "api/notifications", buildJsonObject {
             put("action", action)
-            if (id != null) put("id", id)
+            if (ids.isNotEmpty()) put("ids", kotlinx.serialization.json.JsonArray(ids.map { kotlinx.serialization.json.JsonPrimitive(it) }))
         })
     }
 

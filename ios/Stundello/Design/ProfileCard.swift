@@ -20,9 +20,8 @@ struct ProfileCardData: Decodable, Equatable {
     var tone: String?
 }
 
-/// Profilkarte (Stefan, 17.12.2026): so sieht jedes Profil aus, Mitarbeit wie Leitung. Das Foto füllt die Karte,
-/// Name, Rolle und drei Kennzahlen des Monats liegen unten auf dem Bild, darunter die Tasten auf Glas.
-/// Ohne Foto trägt die Karte den Markenverlauf mit den Anfangsbuchstaben. Gleich wie `ProfilKarte.tsx` im Web.
+/// Profilkarte (Stefan, 17.12.2026): so sieht jedes Profil aus, Mitarbeit wie Leitung: Bild, Name, Rolle, Firma und drei
+/// Kennzahlen des Monats, darunter die Tasten. Ohne Foto stehen die Anfangsbuchstaben im Kreis.
 struct ProfileCard<Actions: View>: View {
     private struct Envelope: Decodable { var card: ProfileCardData? }
 
@@ -63,75 +62,66 @@ struct ProfileCard<Actions: View>: View {
         return f.string(from: d)
     }
 
+    /// Hell und ruhig wie die übrigen Seiten (Stefan, 26.12.2026, 22:41: „viel moderner, Bild kleiner"): rundes Bild, Name, Rolle und Firma,
+    /// darunter drei einzelne Kästen und die Tasten. Kein Foto mehr über die ganze Fläche, kein dunkler Verlauf.
     var body: some View {
-        ZStack(alignment: .bottom) {
-            LinearGradient(colors: [Color(hex: 0x06163A), Color(hex: 0x064588), Color(hex: 0x3C66A5)], startPoint: .topLeading, endPoint: .bottomTrailing)
-            if let photo {
-                let tone = card?.tone.map { AvatarArt.color($0) }
-                if let tone { tone }
-                GeometryReader { g in
-                    let side = min(g.size.width, g.size.height * 0.5)
-                    SitePicture(url: photo) { Color.clear }
-                        .frame(width: tone == nil ? g.size.width : side, height: tone == nil ? g.size.height : side, alignment: .top).clipped()
-                        .frame(width: g.size.width).padding(.top, tone == nil ? 0 : 14)
+        VStack(spacing: 0) {
+            face
+            HStack(spacing: 6) {
+                Text(shown).font(.pt(26, .bold)).tracking(-0.7).foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.8)
+                if leads {
+                    Image(systemName: "checkmark.seal.fill").font(.mark(18, .bold))
+                        .symbolRenderingMode(.palette).foregroundStyle(.white, Palette.calm)
+                        .accessibilityLabel(T("Leitung"))
                 }
-            } else {
-                Text(initials).font(.fixed(104, .heavy)).tracking(-4).foregroundStyle(.white.opacity(0.9))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity).padding(.bottom, 150)
             }
-            LinearGradient(stops: [.init(color: .clear, location: 0.3), .init(color: Color(hex: 0x040A26).opacity(0.74), location: 0.72), .init(color: Color(hex: 0x040A26).opacity(0.92), location: 1)],
-                           startPoint: .top, endPoint: .bottom)
-                .opacity(photo == nil ? 0.7 : 1)
-            VStack(alignment: .leading, spacing: 0) {
-                if card?.working == true {
-                    HStack(spacing: 7) {
-                        Circle().fill(Color(hex: 0x3F6FAE)).frame(width: 8, height: 8)
-                        Text(T("Im Einsatz")).font(.pt(14, .semibold))
-                    }
-                    .padding(.horizontal, 11).frame(height: 28).background(.ultraThinMaterial, in: Capsule()).padding(.bottom, 10)
+            .padding(.top, 14)
+            Text(roleLine).font(.pt(16, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85).padding(.top, 2)
+            if card?.working == true {
+                HStack(spacing: 8) {
+                    LiveDot(size: 8)
+                    Text(T("Im Einsatz")).font(.pt(14, .semibold)).foregroundStyle(Palette.ink)
                 }
-                HStack(spacing: 7) {
-                    Text(shown).font(.pt(27, .heavy)).tracking(-0.8).lineLimit(2).minimumScaleFactor(0.8)
-                    if leads {
-                        Image(systemName: "checkmark.seal.fill").font(.mark(19, .bold))
-                            .symbolRenderingMode(.palette).foregroundStyle(.white, Color(hex: 0x3D69AA))
-                            .accessibilityLabel(T("Leitung"))
-                    }
-                }
-                Text(roleLine).font(.pt(16, .medium)).foregroundStyle(.white.opacity(0.82)).lineLimit(1).padding(.top, 4)
-                if let about = card?.about, !about.isEmpty {
-                    Text(about).font(.pt(15, .medium)).foregroundStyle(.white.opacity(0.9)).lineLimit(2).padding(.top, 8)
-                }
-                HStack(spacing: 0) {
-                    stat(card.map { "\($0.monthMinutes / 60) h" } ?? "–", T("Dieser Monat"))
-                    divider
-                    if let stars = card?.stars { stat("★ " + stars.formatted(.number.precision(.fractionLength(1))), T("Bewertung")) }
-                    else { stat(card.map { "\($0.shifts)" } ?? "–", T("Schichten")) }
-                    divider
-                    stat(since, T("Dabei seit"))
-                }
-                .padding(.top, 16)
-                HStack(spacing: 10) { actions(card) }.padding(.top, 18)
+                .padding(.horizontal, 12).frame(height: 30).background(Palette.on.opacity(0.12), in: Capsule()).padding(.top, 10)
             }
-            .foregroundStyle(.white)
-            .padding(.horizontal, 20).padding(.bottom, 18)
+            if let about = card?.about, !about.isEmpty {
+                Text(about).font(.pt(16, .medium)).foregroundStyle(Palette.ink).lineLimit(3).padding(.top, 12).padding(.horizontal, 8)
+            }
+            HStack(spacing: 8) {
+                stat(card.map { "\($0.monthMinutes / 60) h" } ?? "–", T("Dieser Monat"))
+                if let stars = card?.stars { stat("★ " + stars.formatted(.number.precision(.fractionLength(1))), T("Bewertung")) }
+                else { stat(card.map { "\($0.shifts)" } ?? "–", T("Schichten")) }
+                stat(since, T("Dabei seit"))
+            }
+            .padding(.top, 20)
+            HStack(spacing: 8) { actions(card) }.padding(.top, 10)
         }
-        .aspectRatio(4 / 5, contentMode: .fit)
-        .frame(maxWidth: 440)
-        .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
-        .frame(maxWidth: .infinity)
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: 440).frame(maxWidth: .infinity)
         .task(id: "\(email ?? "")|\(reload)") { await load() }
     }
 
-    private var divider: some View { Rectangle().fill(.white.opacity(0.22)).frame(width: 1, height: 34) }
+    private var face: some View {
+        ZStack {
+            if let tone = card?.tone.map({ AvatarArt.color($0) }) { tone } else { Palette.fill }
+            if let photo {
+                SitePicture(url: photo) { Color.clear }
+            } else {
+                Text(initials).font(.fixed(42, .bold)).tracking(-1).foregroundStyle(Palette.ink)
+            }
+        }
+        .frame(width: 116, height: 116).clipShape(Circle()).accessibilityHidden(true)
+    }
 
     private func stat(_ value: String, _ label: String) -> some View {
-        VStack(spacing: 2) {
-            Text(value).font(.pt(19, .heavy)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-            Text(label).font(.pt(14, .medium)).foregroundStyle(.white.opacity(0.72)).lineLimit(1).minimumScaleFactor(0.8)
+        VStack(spacing: 1) {
+            Text(value).font(.pt(19, .bold)).tracking(-0.4).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
+            Text(label).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
         }
-        .padding(.horizontal, 6)
+        .padding(.horizontal, 8).padding(.vertical, 14)
         .frame(maxWidth: .infinity)
+        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 
     private func load() async {
@@ -142,22 +132,21 @@ struct ProfileCard<Actions: View>: View {
     }
 }
 
-/// Taste auf der Profilkarte: Glas, weißer Rand, weiße Schrift. Das Zeichen sitzt genau mittig neben dem Text.
+/// Taste auf der Profilkarte: mit Wort die Haupttaste, ohne eine ruhige runde. Das Zeichen sitzt genau mittig neben dem Text.
 struct ProfileCardKey: View {
     var symbol: String
     var title: String? = nil
     var body: some View {
-        HStack(spacing: 9) {
-            Image(systemName: symbol).font(.mark(17, .semibold))
+        HStack(spacing: 8) {
+            Image(systemName: symbol).font(.mark(16, .semibold))
             if let title { Text(title).font(.pt(16, .semibold)).lineLimit(1).minimumScaleFactor(0.8) }
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(title == nil ? Palette.ink : .white)
         // Text und Zeichen haben links und rechts immer Luft zum Rand der Taste (Stefan, 19.12.2026).
         .padding(.horizontal, title == nil ? 0 : 14)
-        .frame(maxWidth: title == nil ? nil : .infinity, minHeight: 52)
-        .frame(minWidth: 52)
-        .background(.ultraThinMaterial.opacity(0.9), in: Capsule())
-        .overlay(Capsule().strokeBorder(.white.opacity(0.34), lineWidth: 1))
+        .frame(maxWidth: title == nil ? nil : .infinity, minHeight: 46)
+        .frame(minWidth: 46)
+        .background(title == nil ? Palette.fill : Palette.calm, in: Capsule())
         .contentShape(Capsule())
     }
 }
@@ -180,6 +169,8 @@ struct PersonProfileView: View {
                         .buttonStyle(PressStyle()).accessibilityLabel(T("Anrufen"))
                 }
             }
+            .padding(18).padding(.top, 6)
+            .cardGround(28).environment(\.onCard, true)
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 30)
         }
         .pageBackground()

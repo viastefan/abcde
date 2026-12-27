@@ -31,7 +31,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
           margin: 0,
           fontFamily: "system-ui, -apple-system, sans-serif",
           background: "#ffffff",
-          color: "#081023",
+          color: "#0f1011",
         }}
       >
         <main
@@ -46,7 +46,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
           }}
         >
           <p style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>Das hat kurz geklemmt.</p>
-          <p style={{ fontSize: 15, lineHeight: 1.5, color: "#5a5f6a", marginTop: 8, maxWidth: 340 }}>
+          <p style={{ fontSize: 15, lineHeight: 1.5, color: "#5e5f60", marginTop: 8, maxWidth: 340 }}>
             Stundello konnte nicht starten. Deine Daten sind sicher gespeichert.
           </p>
           <button
@@ -59,7 +59,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
               padding: "14px 20px",
               borderRadius: 999,
               border: "none",
-              background: "#0a1329",
+              background: "#121314",
               color: "#fff",
               fontSize: 15.5,
               fontWeight: 700,
@@ -79,7 +79,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
               borderRadius: 999,
               border: "none",
               background: "#f1f1f1",
-              color: "#081023",
+              color: "#0f1011",
               fontSize: 15.5,
               fontWeight: 600,
               cursor: "pointer",

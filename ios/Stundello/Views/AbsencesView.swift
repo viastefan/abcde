@@ -211,7 +211,7 @@ struct AbsencesView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(T("Urlaub %@", year)).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(Self.num(v.remaining ?? 0)).font(.fixed(48, .heavy)).tracking(-1.6).monospacedDigit().foregroundStyle(Palette.ink).contentTransition(.numericText())
+                        Text(Self.num(v.remaining ?? 0)).font(.fixed(48, .heavy)).tracking(-1.6).foregroundStyle(Palette.ink).contentTransition(.numericText())
                         Text(T("von %@ Tagen übrig", "\(all)")).font(.pt(17, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
                     }
                 }
@@ -219,12 +219,12 @@ struct AbsencesView: View {
                 // Jeder Tag ein schmaler Balken, eine Zeile fürs ganze Jahr: von links genommen, geplant, angefragt, frei.
                 HStack(spacing: all > 34 ? 2 : 3.5) {
                     ForEach(0..<min(60, max(0, all)), id: \.self) { i in
-                        Dot(index: i, fill: i < taken ? Palette.ink : i < approved ? Palette.action : Palette.action.opacity(i < approved + open ? 0.5 : 0.18))
+                        Dot(index: i, fill: i < taken ? Palette.ink : i < approved ? Palette.calm : Palette.calm.opacity(i < approved + open ? 0.5 : 0.18))
                     }
                 }
                 .frame(height: 34)
                 .accessibilityHidden(true)
-                let legend = [(taken, Palette.ink, T("genommen")), (approved - taken, Palette.action, T("geplant")), (open, Palette.action.opacity(0.5), T("angefragt"))].filter { $0.0 > 0 }
+                let legend = [(taken, Palette.ink, T("genommen")), (approved - taken, Palette.calm, T("geplant")), (open, Palette.calm.opacity(0.5), T("angefragt"))].filter { $0.0 > 0 }
                 if !legend.isEmpty {
                     HStack(spacing: 16) {
                         ForEach(Array(legend.enumerated()), id: \.offset) { _, l in
@@ -323,8 +323,8 @@ struct AbsencesView: View {
                                     }
                                     GeometryReader { g in
                                         HStack(spacing: 2) {
-                                            Capsule().fill(Palette.action).frame(width: g.size.width * CGFloat((p.taken ?? 0) / all))
-                                            Capsule().fill(Palette.action.opacity(0.5)).frame(width: g.size.width * CGFloat((p.planned ?? 0) / all))
+                                            Capsule().fill(Palette.calm).frame(width: g.size.width * CGFloat((p.taken ?? 0) / all))
+                                            Capsule().fill(Palette.calm.opacity(0.5)).frame(width: g.size.width * CGFloat((p.planned ?? 0) / all))
                                             Spacer(minLength: 0)
                                         }
                                         .background(Palette.fill, in: Capsule()).clipShape(Capsule())
@@ -415,9 +415,9 @@ struct AbsencesView: View {
                 else if a.kind == "krank", needsNote(a) { Text(T("Schein fehlt")).font(.pt(15, .bold)).foregroundStyle(Palette.danger) }
                 Text(Self.statusLabel(a.status))
                     .font(.pt(15, .bold))
-                    .foregroundStyle(a.status == "genehmigt" ? Color(light: 0x243E65, dark: 0x3F6FAE) : a.status == "abgelehnt" ? Palette.danger : Palette.soft)
+                    .foregroundStyle(a.status == "genehmigt" ? Palette.calm : a.status == "abgelehnt" ? Palette.danger : Palette.soft)
                     .padding(.horizontal, 12).padding(.vertical, 6)
-                    .background((a.status == "genehmigt" ? Color(hex: 0x2C4B7A) : a.status == "abgelehnt" ? Palette.danger : Palette.soft).opacity(0.14), in: Capsule())
+                    .background((a.status == "genehmigt" ? Palette.good : a.status == "abgelehnt" ? Palette.danger : Palette.soft).opacity(0.14), in: Capsule())
             }
         }
         .accessibilityElement(children: .combine)
@@ -594,7 +594,7 @@ struct NewAbsenceSheet: View {
     }
 
     var body: some View {
-        ScrollView {
+        FootScroll {
             VStack(alignment: .leading, spacing: 18) {
                 question.font(.pt(28, .heavy)).tracking(-0.7).fixedSize(horizontal: false, vertical: true)
                     .contentTransition(.opacity)
@@ -634,13 +634,14 @@ struct NewAbsenceSheet: View {
                     .font(Typo.body).foregroundStyle(Palette.ink).padding(18)
                     .cardGround(26).environment(\.onCard, true)
                 if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
-                PrimaryButton(title: kind == .urlaub ? T("Urlaub anfragen") : kind == .krank ? T("Krank melden") : T("Senden"), isLoading: busy, isEnabled: !(from == nil || (needsNote && photoURL == nil))) { send() }
-                if kind == .krank {
-                    Text(needsNote ? T("Deine Leitung verlangt den Krankenschein. Er geht gleich an sie.") : T("Das Foto der Krankmeldung kannst du danach in der Liste hinzufügen."))
-                        .font(Typo.small).foregroundStyle(Palette.soft)
-                }
             }
-            .padding(.horizontal, Metrics.pagePadding).padding(.top, 30).padding(.bottom, 32)
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 30).padding(.bottom, 8)
+        } foot: {
+            PrimaryButton(title: kind == .urlaub ? T("Urlaub anfragen") : kind == .krank ? T("Krank melden") : T("Senden"), isLoading: busy, isEnabled: !(from == nil || (needsNote && photoURL == nil))) { send() }
+            if kind == .krank {
+                Text(needsNote ? T("Deine Leitung verlangt den Krankenschein. Er geht gleich an sie.") : T("Das Foto der Krankmeldung kannst du danach in der Liste hinzufügen."))
+                    .font(Typo.small).foregroundStyle(Palette.soft)
+            }
         }
         .scrollDismissesKeyboard(.interactively)
         .sheetGround()
@@ -771,10 +772,10 @@ struct RangeCalendar: View {
         let inside = from.map { d >= $0 && d <= (end ?? $0) } ?? false
         let holiday = holidays[Fmt.dayKey(d)]
         return Button { tap(d) } label: {
-            Text("\(cal.component(.day, from: d))").font(.pt(17, .semibold)).monospacedDigit()
+            Text("\(cal.component(.day, from: d))").font(.pt(17, .semibold))
                 .foregroundStyle(isA || isB ? Palette.startGlyph : weekend ? Palette.soft : Palette.ink)
                 .frame(width: 42, height: 42)
-                .background { if isA || isB { Circle().fill(Palette.action) } else if cal.isDateInToday(d) { Circle().strokeBorder(Palette.ink.opacity(0.25), lineWidth: 2) } }
+                .background { if isA || isB { Circle().fill(Palette.calm) } else if cal.isDateInToday(d) { Circle().strokeBorder(Palette.ink.opacity(0.25), lineWidth: 2) } }
                 .overlay(alignment: .bottom) { if holiday != nil { Circle().fill(Palette.live).frame(width: 5, height: 5).padding(.bottom, 4) } }
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background {

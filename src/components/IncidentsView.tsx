@@ -173,7 +173,7 @@ export default function IncidentsView() {
     <section>
       <PageHero
         icon="krank"
-        tone="#3f6fae"
+        tone="#4b9bf0"
         title="Verletzt oder fast passiert?"
         text={isLead && newCount > 0 ? `${newCount} ${newCount === 1 ? "neue Meldung wartet" : "neue Meldungen warten"} auf dich.` : "Melde es mit Fotos. Die Leitung sieht es sofort."}
       />

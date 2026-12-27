@@ -23,6 +23,15 @@ import Sheet from "./Sheet";
 import { DateInput, TimeInput } from "./TimeField";
 
 export const SHIFT_DETAIL_EVENT = "schifta:shift-detail";
+/** Zeichen je Hinweis, wie auf dem iPhone (Stefan, 26.12.2026, 20:35). */
+const HINT_MARK: Record<string, string> = {
+  access: "M15.5 3.5a5 5 0 0 0-4.8 6.4L3.5 17v3.5H7V18h2.5v-2.5H12l1.6-1.6a5 5 0 1 0 1.9-10.4ZM16.8 7.2h.01",
+  materials: "M4 8l8-4 8 4v8l-8 4-8-4V8ZM4 8l8 4 8-4M12 12v8",
+  alarmHint: "M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 15 6 10ZM10 20a2.2 2.2 0 0 0 4 0",
+  todo: "M12 4.5v9M12 18.5h.01",
+  parking: "M8.5 20V4.5H13a4.5 4.5 0 0 1 0 9H8.5",
+  onSite: "M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21ZM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
+};
 type Ref = { id?: string; email?: string; shiftId?: string };
 type Detail = {
   entry: ScheduleEntry | null;
@@ -41,9 +50,9 @@ type Detail = {
 type Act = "krank" | "absage" | "verschieben" | "frage";
 
 const ACTS: { id: Act; icon: string; tone: string }[] = [
-  { id: "krank", icon: "krank", tone: "#3f6fae" },
-  { id: "absage", icon: "sanduhr", tone: "#33588f" },
-  { id: "verschieben", icon: "kalender", tone: "#355b94" },
+  { id: "krank", icon: "krank", tone: "#4b9bf0" },
+  { id: "absage", icon: "sanduhr", tone: "#5aa3f1" },
+  { id: "verschieben", icon: "kalender", tone: "#61a7f2" },
   { id: "frage", icon: "chat", tone: "#737066" },
 ];
 
@@ -159,7 +168,7 @@ function ShiftDetailSheet({ target, open, onClose }: { target: Ref | null; open:
   const past = e ? e.date < todayKey() : true;
   const live = d?.shift && d.shift.status !== "done" ? d.shift : null;
   const req = e?.request;
-  const hints = d?.hints ? (Object.entries(d.hints).filter(([, v]) => v) as [string, string][]) : [];
+  const hints = d?.hints ? (Object.entries(d.hints).filter(([, v]) => v) as [string, string][]).sort((x, y) => Number(y[0] === "todo") - Number(x[0] === "todo")) : [];
   const mine = Boolean(d?.person.me);
 
   return (
@@ -314,10 +323,10 @@ function ShiftDetailSheet({ target, open, onClose }: { target: Ref | null; open:
           {d.site?.name && <OnSite site={d.site.name} />}
 
           {hints.length > 0 && (
-            <section className="sd-sec-b">
+            <section className="sd-sec-b sd-gut">
               <h3>{t("sd.onSite")}</h3>
               <dl className="sd-hints">
-                {hints.map(([k, v]) => (<div key={k}><dt>{t(`sd.h.${k}`)}</dt><dd>{v}</dd></div>))}
+                {hints.map(([k, v]) => (<div key={k}><i aria-hidden><svg viewBox="0 0 24 24"><path d={HINT_MARK[k] ?? HINT_MARK.onSite} /></svg></i><dt>{t(`sd.h.${k}`)}</dt><dd>{v}</dd></div>))}
               </dl>
             </section>
           )}

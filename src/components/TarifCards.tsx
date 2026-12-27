@@ -11,7 +11,7 @@
 import { useCallback, useEffect, useState } from "react";
 import ChurnAsk, { type ChurnValue } from "./ChurnAsk";
 import { useT } from "@/lib/i18n/client";
-import { EINRICHTUNG_EUR, NEUSTART, TARIFE, euro, jahresProMonat, neustartFuer, proKopf, tarifIdOf, ultraRabattFuer, type TarifId } from "@/lib/tarif";
+import { GARANTIE_EUR, NEUSTART, TARIFE, euro, jahresProMonat, neustartFuer, proKopf, tarifIdOf, ultraRabattFuer, type TarifId } from "@/lib/tarif";
 
 type Stand = { tarif: TarifId; isOwner: boolean; ultraJemals?: boolean; ultraRabattProzent?: number };
 
@@ -24,6 +24,9 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
   const [note, setNote] = useState("");
   const [bill, setBill] = useState<{ on: boolean; abo: { endsAt?: string; interval?: string } | null }>({ on: false, abo: null });
   const [year, setYear] = useState(false);
+  // Wunsch-Garantie: freiwillig, deshalb nie vorausgewählt.
+  const [garantie, setGarantie] = useState(false);
+  const [garBis, setGarBis] = useState<string | null | undefined>(undefined);
   const [asking, setAsking] = useState(false);
   const [churn, setChurn] = useState<ChurnValue>({ reason: "", note: "" });
 
@@ -40,7 +43,7 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
       });
     }
     const a = await fetch("/api/company/tarif", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    if (a) setBill({ on: Boolean(a.abrechnung), abo: a.abo });
+    if (a) { setBill({ on: Boolean(a.abrechnung), abo: a.abo }); setGarBis(a.garantie?.aktiv ? a.garantie.bis : null); }
   }, []);
 
   useEffect(() => {
@@ -56,7 +59,7 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
     const res = await fetch("/api/company/tarif", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(ziel === "free" ? { tarif: ziel, reason: churn.reason, reasonNote: churn.note } : { tarif: ziel, interval: year ? "year" : "month" }),
+      body: JSON.stringify(ziel === "free" ? { tarif: ziel, reason: churn.reason, reasonNote: churn.note } : { tarif: ziel, interval: year ? "year" : "month", garantie }),
     }).catch(() => null);
     const d = res ? await res.json().catch(() => null) : null;
     if (res?.ok && typeof d?.url === "string") {
@@ -78,6 +81,16 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
     } else {
       setNote(d?.error || t("tarif.failed"));
     }
+  }
+
+  async function garantieDazu() {
+    setBusy("team");
+    setNote("");
+    const d = await fetch("/api/billing/garantie", { method: "POST" }).then((r) => r.json()).catch(() => null);
+    if (d?.url) return window.location.assign(d.url);
+    setBusy(null);
+    setNote(d?.ok ? t("gar.neu") : d?.error || t("tarif.failed"));
+    void load();
   }
 
   // Eingeladene: Tarif kommt von der Firma, eigenes Plus gilt nur für sie.
@@ -130,6 +143,13 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
           <button type="button" aria-pressed={year} onClick={() => setYear(true)} className={`tm-seg-b ${year ? "is-on" : ""}`}>{t("tarif.yearly")}</button>
         </div>
       )}
+      {/* Steht vor den Tarifen, damit man sie vor dem Wechseln sieht. */}
+      {stand?.isOwner && garBis === null && aktuell === "free" && (
+        <label className="gar-wahl">
+          <input type="checkbox" checked={garantie} onChange={(e) => setGarantie(e.target.checked)} />
+          <span><b>{t("gar.mit", { p: euro(GARANTIE_EUR) })}</b>{t("gar.mitSub")} <a href="/garantie" target="_blank" rel="noopener">{t("gar.rahmen")}</a></span>
+        </label>
+      )}
       {/* Über die Firma schon dabei: keine Preise zum Vergleichen, es gibt nichts zu kaufen. */}
       <div className="tc2-grid" hidden={Boolean(own && own.firma !== "free")}>
         {(Object.keys(TARIFE) as TarifId[]).map((id) => {
@@ -176,7 +196,7 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
                   <span>{t("tarif.neustart", { date: new Date(`${NEUSTART.bis}T12:00:00`).toLocaleDateString(locale, { day: "numeric", month: "long" }) })}</span>
                 </p>
               )}
-              {id !== "free" && aktuell === "free" && <p className="tc2-satz relative">{t("tarif.setup", { p: euro(EINRICHTUNG_EUR[id]) })}</p>}
+              {id !== "free" && aktuell === "free" && <p className="tc2-satz relative">{t("tarif.setup")}</p>}
               <ul className="tc2-list relative">
                 {TARIFE[id].features.slice(0, 4).map((p, fi) => (
                   <li key={p}>
@@ -202,6 +222,12 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
           );
         })}
       </div>
+      {stand?.isOwner && garBis !== undefined && (aktuell !== "free" || garBis) && (
+        <section className="gar-karte">
+          <span><b>{t("gar.titel")}</b>{garBis ? t("gar.aktiv", { d: new Date(garBis).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }) }) : t("gar.werb", { p: euro(GARANTIE_EUR) })} <a href="/garantie" target="_blank" rel="noopener">{t("gar.rahmen")}</a></span>
+          {!garBis && <button type="button" disabled={busy !== null} onClick={() => void garantieDazu()}>{t("gar.dazu")}</button>}
+        </section>
+      )}
       {stand?.isOwner && stand.tarif !== "free" && !asking && (
         <button
           type="button"

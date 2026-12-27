@@ -111,6 +111,14 @@ export function parseRules(opts: {
   const me = opts.me.name.split(" ")[0];
   if (/^(hi|hey|hallo|hello|servus|moin|grüß ?gott|guten (morgen|tag|abend)|na|yo)\b[\s!.,?👋]*(aven)?[\s!.?]*$/i.test(t)) return { kind: "none", reply: `Hallo ${me}! Was steht an?` };
   if (/^(danke|dankeschön|vielen dank|merci|super|passt|perfekt|top|ok|okay|cool)\b.{0,20}$/i.test(t)) return { kind: "none", reply: "Gern. Sag einfach Bescheid, wenn noch etwas ist." };
+  // Klemmt etwas (auch aus dem Problem-Pop-up „Nello fragen"): sagen, was hilft, statt etwas anzulegen.
+  if (/^ich habe ein problem\b|\b(schicht|app|stundello)\b.{0,40}\bnicht\b|\bstartet nicht\b/.test(t) && !/\b(aufgabe|melde|notiz|schreib|sag)\b|kommt nicht|arbeitet nicht/.test(t)) {
+    const step = /standort|ort(ung)?\b|gps/.test(t) ? "Erlaube Stundello den Standort in den Einstellungen deines Handys und starte noch einmal."
+      : /verbindung|netz|internet|offline|server/.test(t) ? "Prüfe kurz dein Netz, schalte notfalls das WLAN aus und versuch es noch einmal."
+      : /schicht|start/.test(t) ? "Zieh die Seite einmal nach unten, damit sie neu lädt. Läuft schon eine Schicht, beende sie zuerst. Dann starte noch einmal."
+      : "Schließ die App einmal ganz und öffne sie neu.";
+    return { kind: "none", reply: `Das kriegen wir hin. ${step} Hilft das nicht, schüttle dein Handy und schreib uns.` };
+  }
   if (/wie geht('?s| es)/.test(t)) return { kind: "none", reply: `Mir geht's gut, danke. Was kann ich dir abnehmen, ${me}?` };
   if (/(was kannst du|wer bist du|^hilfe\b)/.test(t))
     return { kind: "none", reply: opts.isAdmin ? "Ich bin Nello. Ich plane Einsätze, lege Aufgaben an, schreibe deinem Team, halte Notizen fest und sage dir, wer heute wo arbeitet. Geändert wird erst nach deinem OK." : "Ich bin Nello. Ich sage dir, wann du arbeitest und was offen ist, schreibe deinem Team und halte Notizen fest." };
@@ -172,6 +180,16 @@ export function parseRules(opts: {
       reply: `Das werde ich tun: ${kind === "schaden" ? "Schaden" : kind === "uebergabe" ? "Übergabe" : "Notiz"}${site ? ` an ${site.name}` : ""} festhalten.`,
       actions: [{ tool: "schifta_note_create", input: { text: body.trim(), kind, siteName: site?.name } }],
     };
+  }
+
+  // Räume und Prioritäten: „In der Praxis Dr. Sommer zuerst WC, dann Küche", „Räume Büro am Stadtpark: Flur zuletzt"
+  if (/\b(räume?|priorität(?:en)?|prio|zuerst|zuletzt|als erstes|ganz (?:nach )?(?:oben|unten))\b/.test(t)) {
+    const site = findSite(text, sites);
+    if (site) {
+      const words = site.name.toLowerCase().split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+      const wish = text.replace(new RegExp(words.join("\\s+"), "i"), " ").replace(/^\s*(?:bitte\s+)?(?:(?:ordne|setze?|stell\w*|änder\w*|mach\w*)\s+)?(?:die\s+)?(?:räume?|prioritäten)?\s*(?:(?:im|in der|in|am|beim|bei|für|vom|von)\s+)?(?:objekt\s*)?[:,]?\s*/i, "").replace(/\s+/g, " ").trim();
+      if (wish.length > 3) return { kind: "actions", reply: `Das werde ich tun: Räume in ${site.name} neu ordnen.`, actions: [{ tool: "schifta_rooms_set", input: { siteName: site.name, wish } }] };
+    }
   }
 
   // Ansage ans Team, mit Lesebestätigung: „Ansage an alle: …", „Schreib eine Ansage, dass …", „Frag alle, wer Samstag kann"

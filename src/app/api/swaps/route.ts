@@ -134,6 +134,7 @@ export async function POST(req: Request) {
         kind: "swap.request",
         title: "Tausch-Anfrage wartet auf Freigabe",
         body: `${me.name} will „${entry.title}" am ${entry.date} von ${owner.name} übernehmen.`,
+        ref: { type: "swap", id: swap.id, email: myEmail },
       });
     }
     if (ownerEmail !== myEmail && ownerEmail !== company.ownerEmail) {

@@ -5,12 +5,13 @@ import { useRouter } from "next/navigation";
 import { BRAND } from "@/lib/brand";
 import { TARIFE, preisLabelFuer, tarifIdOf, type TarifId } from "@/lib/tarif";
 import PlanCard from "@/components/PlanCard";
-import { FarbenPersonSync, RoleHaloAvatar, RoleMark } from "./RoleHalo";
+import { RoleHaloAvatar, RoleMark } from "./RoleHalo";
 import AvenDock from "./AvenDock";
 import WishButton from "./WishButton";
+import ProblemHost from "./ProblemHost";
 import Logo from "./Logo";
 import { roleKindOf, type RoleKind } from "@/lib/rolehalo";
-import { setAdminEmail } from "@/lib/admin-ring";
+import { setAdminEmail, setFaces } from "@/lib/admin-ring";
 import PreiseSheet from "./PreiseSheet";
 import type { MemberRole, Shift, UserRole } from "@/lib/types";
 import Avatar from "./Avatar";
@@ -960,7 +961,6 @@ function SidebarHead({
                   einer Zeile rechts auf derselben Linie, gleiche Abstände. */}
               <span className="sb-headrow flex min-w-0 items-center gap-2">
                 <span className="sb-word min-w-0 flex-1 truncate">{BRAND.name}</span>
-                <button type="button" className={`sb-tarif is-${tarif} shrink-0`} aria-label={t("settings.managePlan")} onClick={() => window.dispatchEvent(new CustomEvent("schifta:open-settings", { detail: "tarif" }))}>{TARIFE[tarif].name}</button>
                 {/* Wird die Leiste schmal gezogen, weichen erst die Lampe, dann der Zurück-Knopf (pages.css, .sb-headbox). */}
                 <span className="sb-h-wish contents"><WishButton /></span>
                 <span className="sb-h-back contents">{backBtn}</span>
@@ -1132,6 +1132,11 @@ function SidebarAccount({
 
   return (
     <div ref={rootRef} className="relative mt-auto">
+      {/* Der Tarif steht unten neben dem Wunsch statt oben im Kopf (Stefan, 26.12.2026, 20:08). */}
+      <div className="sb-fusszeile">
+        <WishButton reihe />
+        <button type="button" className={`sb-tarif is-${tarif}`} aria-label={t("settings.managePlan")} onClick={() => window.dispatchEvent(new CustomEvent("schifta:open-settings", { detail: "tarif" }))}>{TARIFE[tarif].name}</button>
+      </div>
       {/* Fuß der Seitenleiste wie bei Claude (Stefan, 13.12.2026): ein
           fester, ruhiger Container — Profil (öffnet das Menü) links,
           rechts nur Zeichen. Kein blauer Rahmen, kein Text-Knopf „Menü". */}
@@ -1614,6 +1619,7 @@ export default function AppShell({
     if (res?.ok) {
       const data = await res.json();
       setAdminEmail(data.company?.ownerEmail);
+      setFaces(data.members ?? data.company?.members);
       if (data.company?.region) setActiveRegion(data.company.region);
       setFree(!data.company && data.freelance === true);
       setCompanyInfo(data.company ? { name: data.company.name, logoUrl: data.company.logoUrl, industry: data.company.industry, tarif: data.company.meinTarif || data.company.tarif, tarifSeit: data.company.tarifSeit, tarifFirma: data.company.tarifVon === "firma" } : null);
@@ -1636,7 +1642,6 @@ export default function AppShell({
     }
   }, []);
 
-  const leadRef = useRef(false);
   const loadUnread = useCallback(async () => {
     const [n, c] = await Promise.all([
       fetch("/api/notifications?limit=1", { cache: "no-store" }).catch(() => null),
@@ -1689,32 +1694,13 @@ export default function AppShell({
       void loadCompany();
       window.dispatchEvent(new Event("schifta:live-tick"));
     }, 45000);
-    // Puls (Stefan, 15.12.2026): Nur EIN Wert wird ständig gefragt; ändert er
-    // sich, zieht die ganze App sofort nach. Leitung alle 10 s, Team alle 30 s
-    // (Takt am 19.12.2026 zur Kostensenkung verlangsamt, war 4 s / 12 s).
-    let pulse = -1;
-    let asking = false;
-    let beats = 0;
-    const beat = setInterval(async () => {
-      if (document.visibilityState === "hidden" || asking) return;
-      if (!leadRef.current && beats++ % 3) return;
-      asking = true;
-      const v = await fetch("/api/live", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => (typeof d?.v === "number" ? d.v : null)).catch(() => null);
-      asking = false;
-      if (v === null || v === pulse) return;
-      const start = pulse === -1;
-      pulse = v;
-      if (start) return;
-      void loadShifts();
-      void loadUnread();
-      window.dispatchEvent(new Event("schifta:live-tick"));
-    }, 10000);
+    // Kein Sekunden-Puls mehr (Stefan, 27.12.2026: „stell das unbedingt aus“, Vercel-Kosten).
+    // Aktuell wird beim Öffnen, beim Zurückkehren, nach eigenen Aktionen und im 45-s-Takt oben.
     window.addEventListener("focus", onWake);
     document.addEventListener("visibilitychange", onWake);
     return () => {
       clearInterval(t);
       clearInterval(live);
-      clearInterval(beat);
       window.removeEventListener("schifta:company-changed", onCompany);
       window.removeEventListener("schifta:shifts-changed", onShifts);
       window.removeEventListener("schifta:inbox-changed", onInbox);
@@ -1980,7 +1966,6 @@ export default function AppShell({
   // aus den echten Daten — Rolle aus der Sitzung (lead = Inhaber/
   // Admin, memberRole aus der Firma), die animierte Halo-Wirkung
   // gibt es erst ab Plus (team) / Ultra.
-  leadRef.current = isAdmin;
   const roleKind = roleKindOf({ isAdmin, memberRole });
   const roleAnimated = tarifIdOf(companyInfo) !== "free";
   const visibleTabs: Tab[] = isAdmin
@@ -1993,7 +1978,9 @@ export default function AppShell({
     const tb = q.get("tab") as Tab | null;
     if (tb && visibleTabs.includes(tb)) setTab(tb);
     const sc = q.get("section");
-    if (sc && ["tasks", "materials", "absences", "earnings", "walk"].includes(sc)) setSection(sc as Section);
+    // Jeder Bereich hat eine Adresse; was nur die Leitung sieht, öffnet auch nur ihr (26.12.2026).
+    const open = ["tasks", "materials", "absences", "earnings", "walk", "objects", "forms", "incidents", "complaints", "contracts", "invoices", "documents", "devices", "learn", "keys", "market", ...(isAdmin ? ["inspections", "protokoll"] : [])];
+    if (sc && open.includes(sc)) setSection(sc as Section);
     // Android: das Plus-Feld öffnet die Seite gleich mit dem passenden Formular (?neu=project|task|shift|import).
     const neu = q.get("neu");
     if (!neu || !["project", "task", "shift", "import"].includes(neu)) return;
@@ -2156,10 +2143,10 @@ export default function AppShell({
     ];
     return (
       <div className={`lg:flex ${navOpen ? "sb-open" : ""}`}>
-        <FarbenPersonSync avatarUrl={liveAvatarUrl} seed={userEmail || liveUserName} />
         {!embed && <WelcomeSplash />}
         {!embed && <SpellOverlay />}
         <ShiftEndOverlay />
+        <ProblemHost embed={embed} />
         {!embed && <Onboarding isAdmin={false} userEmail={userEmail} />}
         <DesktopSidebar
           collapsed={sbCollapsed}
@@ -2290,10 +2277,10 @@ export default function AppShell({
 
   return (
     <div className={`lg:flex ${navOpen ? "sb-open" : ""} ${floatBar ? "has-fbar" : ""}`}>
-      <FarbenPersonSync avatarUrl={liveAvatarUrl} seed={userEmail || liveUserName} />
       {!embed && <WelcomeSplash />}
       {!embed && <SpellOverlay />}
       <ShiftEndOverlay />
+        <ProblemHost embed={embed} />
       <ShiftDetailHost />
       <AvenVoice />
       {!embed && <JoinOverlay />}

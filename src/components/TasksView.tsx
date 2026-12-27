@@ -1,5 +1,6 @@
 "use client";
 
+import { Prio } from "./RoomsPanel";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import ObjectIcon from "./ObjectIcon";
 import EmptyState from "./EmptyState";
@@ -173,6 +174,7 @@ function AreaRow({
             </span>
           )}
         </span>
+        {area.room && !done && <Prio i={area.room.index} size={24} />}
         {openIssues > 0 && (
           <span className="tg tg-red grid h-7 min-w-7 place-items-center rounded-full px-2 text-[14px] font-bold tabular-nums" aria-label={t("tasks.nOpen", { n: openIssues })}>
             {openIssues}

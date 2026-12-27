@@ -191,8 +191,8 @@ fun ConnectScreen(vm: MainViewModel, onClose: () -> Unit) {
 private fun Step(number: Int, text: String) {
     val c = Schifta.colors
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(34.dp).clip(CircleShape).background(c.ink), contentAlignment = Alignment.Center) {
-            Text("$number", style = MaterialTheme.typography.titleSmall, color = c.paper)
+        Box(Modifier.size(34.dp).clip(CircleShape).background(c.buttonBg), contentAlignment = Alignment.Center) {
+            Text("$number", style = MaterialTheme.typography.titleSmall, color = c.buttonFg)
         }
         Spacer(Modifier.width(12.dp))
         Text(text, style = MaterialTheme.typography.titleLarge, color = c.ink)

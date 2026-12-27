@@ -359,7 +359,7 @@ struct PlanningView: View {
             }
             .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
             .padding(.leading, 12).padding(.trailing, 20).padding(.vertical, 12)
-            .background(on ? Palette.action : .clear, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+            .background(on ? Palette.calm : .clear, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
         }
         .buttonStyle(PressStyle()).disabled(!m.canSet || !m.busy.isEmpty).accessibilityAddTraits(on ? .isSelected : [])
@@ -376,7 +376,7 @@ struct PlanningView: View {
                         arrow("chevron.left", T("Woche davor")) { shift(-1) }
                         VStack(spacing: 1) {
                             Text(weekName).font(Typo.title).foregroundStyle(Palette.ink)
-                            Text(weekSpan).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft)
+                            Text(weekSpan).font(Typo.small).foregroundStyle(Palette.soft)
                         }
                         .frame(maxWidth: .infinity).contentTransition(.opacity)
                         arrow("chevron.right", T("Woche danach")) { shift(1) }
@@ -409,7 +409,7 @@ struct PlanningView: View {
 
     private var proposals: some View {
         VStack(alignment: .leading, spacing: Metrics.headingGap) {
-            HStack(spacing: 10) { title(T("Vorschläge")); Text("\(m.open.count)").font(Typo.heading).monospacedDigit().foregroundStyle(Palette.faint) }
+            HStack(spacing: 10) { title(T("Vorschläge")); CountPill(m.open.count) }
             VStack(spacing: 8) {
                 ForEach(m.open) { row in
                     let p = row.item
@@ -432,7 +432,7 @@ struct PlanningView: View {
                         if let best {
                             Button { Haptics.firm(); Task { await m.decide(row.run, p, "bestaetigt", email: best.email) } } label: {
                                 Group { if m.busy == p.id { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "checkmark").font(.fixed(18, .heavy)) } }
-                                    .foregroundStyle(Palette.startGlyph).frame(width: 50, height: 50).background(Palette.action, in: Circle())
+                                    .foregroundStyle(Palette.startGlyph).frame(width: 50, height: 50).background(Palette.calm, in: Circle())
                             }
                             .buttonStyle(PressStyle()).disabled(!m.busy.isEmpty).accessibilityLabel(T("%@ einteilen", firstName(best.name)))
                         }
@@ -468,7 +468,7 @@ struct PlanningView: View {
                             }
                             Spacer(minLength: 0)
                             VStack(alignment: .trailing, spacing: 2) {
-                                Text(d.startTime + "–" + d.endTime).font(.pt(15, .bold)).monospacedDigit().foregroundStyle(Palette.ink)
+                                Text(d.startTime + "–" + d.endTime).font(.pt(15, .bold)).foregroundStyle(Palette.ink)
                                 HStack(spacing: 4) { Image(systemName: "person.fill").font(.fixed(11, .bold)); Text("\(d.headcount)") }.font(Typo.small).foregroundStyle(Palette.soft).accessibilityLabel(T("%d Personen", d.headcount))
                             }
                             .fixedSize()
@@ -509,7 +509,7 @@ struct PlanningView: View {
             }
         }
     }
-    private func tone(_ s: String) -> Color { s == "verfuegbar" ? Color(hex: 0x2C4B7A) : s == "abwesend" ? Color(hex: 0xD4462B) : s == "off" ? Palette.ink.opacity(0.24) : Palette.fill }
+    private func tone(_ s: String) -> Color { s == "verfuegbar" ? Palette.good : s == "abwesend" ? Color(hex: 0xD4462B) : s == "off" ? Palette.ink.opacity(0.24) : Palette.fill }
     private func word(_ s: String) -> String { s == "verfuegbar" ? T("kann") : s == "abwesend" ? T("fehlt") : s == "off" ? T("kann nicht") : T("keine Angabe") }
     private func legend(_ s: String) -> some View { HStack(spacing: 6) { Circle().fill(tone(s)).frame(width: 10, height: 10); Text(word(s)) }.font(Typo.small).foregroundStyle(Palette.soft) }
 
@@ -522,7 +522,6 @@ struct PlanningView: View {
                     Text(T("Ruhezeit, Stunden je Woche, Fehlzeiten")).font(Typo.small).foregroundStyle(Palette.soft)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
             }
             .padding(16).cardGround().environment(\.onCard, true).contentShape(Rectangle())
         }
@@ -600,7 +599,7 @@ private struct NeedSheet: View {
     @State private var failed = false
 
     var body: some View {
-        ScrollView {
+        FootScroll {
             VStack(alignment: .leading, spacing: 24) {
                 Text(T("Wer wird wo gebraucht?")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -609,7 +608,7 @@ private struct NeedSheet: View {
                             let on = site == s.name
                             Button { Haptics.select(); site = s.name } label: {
                                 HStack(spacing: 8) { SitePhotoBadge(name: s.name, size: 28); Text(s.name).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink) }
-                                    .padding(.leading, 7).padding(.trailing, 16).frame(height: 46).background(on ? Palette.action : Palette.fill, in: Capsule())
+                                    .padding(.leading, 7).padding(.trailing, 16).frame(height: 46).background(on ? Palette.calm : Palette.fill, in: Capsule())
                             }
                             .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                         }
@@ -621,7 +620,7 @@ private struct NeedSheet: View {
                         let on = days.contains(i)
                         Button { Haptics.select(); if on { days.remove(i) } else { days.insert(i) } } label: {
                             Text(WeekDots.names[i]).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink).frame(maxWidth: .infinity).frame(height: 48)
-                                .background(on ? Palette.action : Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                                .background(on ? Palette.calm : Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                         }
                         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                     }
@@ -634,9 +633,10 @@ private struct NeedSheet: View {
                 .font(Typo.strong).foregroundStyle(Palette.ink).tint(Palette.switchOn)
                 .padding(.horizontal, 18).cardGround(30).environment(\.onCard, true)
                 if failed { Text(T("Prüfe Tage und Zeiten. Die Endzeit muss nach dem Anfang liegen.")).font(Typo.small).foregroundStyle(Palette.danger) }
-                PrimaryButton(title: T("Anlegen"), isLoading: busy, isEnabled: !site.isEmpty && !days.isEmpty) { save() }
             }
-            .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 30)
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 8)
+        } foot: {
+            PrimaryButton(title: T("Anlegen"), isLoading: busy, isEnabled: !site.isEmpty && !days.isEmpty) { save() }
         }
         .sheetGround()
         .onAppear { if site.isEmpty { site = state.sites.first?.name ?? "" } }
@@ -664,7 +664,7 @@ private struct PlanRulesSheet: View {
     @State private var busy = false
 
     var body: some View {
-        ScrollView {
+        FootScroll {
             VStack(alignment: .leading, spacing: 22) {
                 Text(T("Regeln für die Planung")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
                 VStack(spacing: 0) {
@@ -680,9 +680,10 @@ private struct PlanRulesSheet: View {
                 }
                 .tint(Palette.switchOn).padding(.horizontal, 18).cardGround(30).environment(\.onCard, true)
                 .opacity(ready ? 1 : 0.4).disabled(!ready)
-                PrimaryButton(title: T("Speichern"), isLoading: busy, isEnabled: ready) { save() }
             }
-            .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 30)
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 8)
+        } foot: {
+            PrimaryButton(title: T("Speichern"), isLoading: busy, isEnabled: ready) { save() }
         }
         .sheetGround()
         .task {
@@ -694,7 +695,7 @@ private struct PlanRulesSheet: View {
         }
     }
     private func line(_ a: String, _ b: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) { Text(a).font(Typo.strong).foregroundStyle(Palette.ink); Text(b).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft) }
+        VStack(alignment: .leading, spacing: 1) { Text(a).font(Typo.strong).foregroundStyle(Palette.ink); Text(b).font(Typo.small).foregroundStyle(Palette.soft) }
     }
     private func save() {
         busy = true

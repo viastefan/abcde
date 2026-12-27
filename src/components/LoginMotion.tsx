@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Logo from "./Logo";
 import { useT } from "@/lib/i18n/client";
 
 /**
@@ -147,10 +148,9 @@ function SceneLogin() {
 function SceneHome() {
   const { t } = useT();
   const team = [
-    ["p03", "#4b79be"],
-    ["p04", "#3f6fae"],
+    ["p03", "#5ea5f2"],
+    ["p04", "#4b9bf0"],
     ["p06", "#e0dfd9"],
-    ["p13", "#ead3d3"],
   ];
   return (
     <div className="lm-col">
@@ -303,7 +303,7 @@ function SceneCheck() {
 function SceneIris() {
   return (
     <div className="lm-iris">
-      <p className="lm-in lm-word" style={{ animationDelay: "100ms" }}>Stundello</p>
+      <div className="lm-in lm-word" style={{ animationDelay: "100ms" }}><Logo size={52} /></div>
     </div>
   );
 }

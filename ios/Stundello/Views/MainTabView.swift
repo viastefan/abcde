@@ -209,20 +209,21 @@ struct FlatTabBar: View {
                     // Genau wie die Leiste in Claude (Stefan, 25.12.2026, Bildschirmfoto): nur Zeichen, kein Text,
                     // der gewählte Reiter gefüllt in einer breiten, leisen Kapsel. Der Name bleibt für VoiceOver.
                     Image(systemName: on ? item.onSymbol : item.symbol)
-                        .font(.mark(compact ? 20 : 21, on ? .semibold : .regular))
+                        // Dünner und leiser (Stefan, 26.12.2026, 22:59).
+                        .font(.mark(compact ? 20 : 21, on ? .medium : .light))
                         .frame(height: 24)
                         .overlay(alignment: .topTrailing) {
                             // Zahl statt Punkt, auch bei offenen Aufgaben (Stefan, 26.12.2026, 08:54).
                             if item.badge > 0 {
-                                Text(item.badge > 99 ? "99+" : "\(item.badge)").font(.pt(14, .heavy)).monospacedDigit().contentTransition(.numericText())
+                                Text(item.badge > 99 ? "99+" : "\(item.badge)").font(.pt(14, .semibold)).contentTransition(.numericText())
                                     .foregroundStyle(Palette.startGlyph).lineLimit(1).fixedSize()
-                                    .padding(.horizontal, 5).frame(minWidth: 20, minHeight: 20).background(Palette.action, in: Capsule())
+                                    .padding(.horizontal, 5).frame(minWidth: 20, minHeight: 20).background(Palette.calm, in: Capsule())
                                     .alignmentGuide(.trailing) { $0[HorizontalAlignment.center] }
                                     .offset(x: 7, y: -9)
                                     .transition(.scale.combined(with: .opacity))
                             }
                         }
-                        .foregroundStyle(on ? Palette.ink : Palette.soft)
+                        .foregroundStyle(on ? Palette.ink.opacity(0.88) : Palette.tabMark)
                         .frame(width: wide, height: high)
                     .contentShape(Rectangle())
                 }
@@ -304,7 +305,7 @@ struct FloatingTabBar: View {
                         Image(systemName: on ? item.symbol + ".fill" : item.symbol)
                             .font(.mark(19, on ? .semibold : .medium))
                             .overlay(alignment: .topTrailing) {
-                                if item.badge > 0 { StatusDot(color: Palette.link, size: 9).offset(x: 6, y: -3) }
+                                if item.badge > 0 { FreshMark(count: item.badge).scaleEffect(0.82).fixedSize().offset(x: item.badge > 1 ? 12 : 6, y: item.badge > 1 ? -8 : -3) }
                             }
                         Text(item.title)
                             .font(.mark(13, on ? .bold : .medium))
@@ -340,7 +341,7 @@ struct InboxBell: View {
             HeadIcon("bell.fill")
                 .overlay(alignment: .topTrailing) {
                     if state.inboxUnread > 0 {
-                        StatusDot(color: Palette.link, size: 9).offset(x: 1, y: 1)
+                        FreshMark(count: state.inboxUnread).scaleEffect(0.82).offset(x: state.inboxUnread > 1 ? 7 : 1, y: state.inboxUnread > 1 ? -6 : 1)
                     }
                 }
         }

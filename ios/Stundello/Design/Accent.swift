@@ -12,7 +12,7 @@ enum Accent {
 
     struct Choice: Identifiable { let hex: UInt32; let name: String; var id: UInt32 { hex } }
     static var choices: [Choice] {
-        [Choice(hex: linkBlue, name: T("Stundello Graublau")), Choice(hex: 0xFFFFFF, name: T("Ruhig, ohne Farbe")),
+        [Choice(hex: linkBlue, name: T("Stundello Hellblau")), Choice(hex: 0xFFFFFF, name: T("Ruhig, ohne Farbe")),
          Choice(hex: 0x1F6FEB, name: T("Blau")), Choice(hex: 0x0E8A8A, name: T("Türkis")),
          Choice(hex: 0x2B8A4B, name: T("Grün")), Choice(hex: 0x7A4DE0, name: T("Violett")),
          Choice(hex: 0xD13B7F, name: T("Pink")), Choice(hex: 0xC93636, name: T("Rot"))]
@@ -29,8 +29,8 @@ enum Accent {
         /// Container in diesem Gradient"). Eigene Farbwahl: wie bisher zwei Töne.
         var gradient: LinearGradient {
             if top == 0x4F7CC0 {
-                return LinearGradient(stops: [.init(color: Color(hex: 0x0A132A), location: 0), .init(color: Color(hex: 0x2C4A6E), location: 0.5),
-                                              .init(color: Color(hex: 0x3F6FAE), location: 0.82), .init(color: Color(hex: 0x7AC3FF), location: 1.15)],
+                return LinearGradient(stops: [.init(color: Color(hex: 0x2F7FD6), location: 0), .init(color: Color(hex: 0x3E8DE4), location: 0.5),
+                                              .init(color: Color(hex: 0x4B9BF0), location: 0.82), .init(color: Color(hex: 0x7AC3FF), location: 1.15)],
                                       startPoint: .topLeading, endPoint: .bottomTrailing)
             }
             return LinearGradient(colors: [Color(hex: top), Color(hex: bottom)], startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -48,22 +48,22 @@ enum Accent {
     }
 
     /// Beim Standard und Schwarz/Weiß bleiben Tasten schwarz.
-    static func hexIsPlain(_ c: UInt32) -> Bool { c == linkBlue || tones(c).dark == 0xEEF0F6 }
+    static func hexIsPlain(_ c: UInt32) -> Bool { c == linkBlue || tones(c).dark == 0xF2F3F4 }
 
     static func tones(_ c: UInt32) -> Tones {
         if c == linkBlue {
             // Standard (Stefan, 16.12.2026: „weg vom Orange"): Tasten in Navy, Markenblau für alles, was läuft (17.12.2026).
-            return Tones(light: 0x3F6FAE, dark: 0x91ADD8, top: 0x4F7CC0, bottom: 0x3F6FAE, tintLight: 0xFAFAFA, tintDark: 0x0C1731, bubbleLight: 0xE4ECF5, bubbleDark: 0x22314F)
+            return Tones(light: 0x4B9BF0, dark: 0x7DB9F7, top: 0x74B7FA, bottom: 0x4B9BF0, tintLight: 0xFAFAFA, tintDark: 0x0D0F11, bubbleLight: 0xE6F1FD, bubbleDark: 0x23303D)
         }
         let p = rgb(c)
         if (p.max() ?? 0) - (p.min() ?? 0) < 0.09 {
-            return Tones(light: 0x141414, dark: 0xEEF0F6, top: 0x24304F, bottom: 0x0A132A, tintLight: 0xFAFAFA, tintDark: 0x0C1731, bubbleLight: 0xEFEFEF, bubbleDark: 0x16223F)
+            return Tones(light: 0x141414, dark: 0xF2F3F4, top: 0x3A3B3C, bottom: 0x141414, tintLight: 0xFAFAFA, tintDark: 0x0D0F11, bubbleLight: 0xEFEFEF, bubbleDark: 0x2C3036)
         }
         let light = until(c, 0x000000) { contrast($0, 0xFFFFFF) >= 4.6 }
-        let dark = until(c, 0xFFFFFF) { contrast($0, 0x03060F) >= 6.5 }
+        let dark = until(c, 0xFFFFFF) { contrast($0, 0x050607) >= 6.5 }
         return Tones(light: light, dark: dark, top: light, bottom: mix(light, 0x000000, 0.28),
-                     tintLight: mix(light, 0xFFFFFF, 0.88), tintDark: mix(dark, 0x03060F, 0.9),
-                     bubbleLight: mix(light, 0xFFFFFF, 0.82), bubbleDark: mix(dark, 0x03060F, 0.78))
+                     tintLight: mix(light, 0xFFFFFF, 0.88), tintDark: mix(dark, 0x050607, 0.9),
+                     bubbleLight: mix(light, 0xFFFFFF, 0.82), bubbleDark: mix(dark, 0x050607, 0.78))
     }
 
     private static func until(_ c: UInt32, _ to: UInt32, _ ok: (UInt32) -> Bool) -> UInt32 {
@@ -150,7 +150,7 @@ struct AccentSheet: View {
                 Circle().fill(tones.live).frame(width: 12, height: 12)
                 Text(T("Schicht läuft")).font(Typo.strong).foregroundStyle(tones.live)
                 Spacer(minLength: 8)
-                Text("3:42").font(.pt(26, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
+                Text("3:42").font(.pt(26, .heavy)).foregroundStyle(Palette.ink)
             }
             Capsule().fill(Palette.fill).frame(height: 10)
                 .overlay(alignment: .leading) { GeometryReader { g in Capsule().fill(tones.live).frame(width: g.size.width * 0.62) } }

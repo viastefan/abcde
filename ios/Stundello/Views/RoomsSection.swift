@@ -25,13 +25,14 @@ struct RoomSheetResponse: Decodable {
 }
 
 enum RoomPriority {
-    /// Eine Reihe statt bunter Farben (Stefan, 26.12.2026, 10:14: „Prioritäten-Farben besser setzen"): warm heißt zuerst, dann das
-    /// Graublau der Marke, danach immer ruhiger. Rot bleibt Fehlern und Löschen vorbehalten. Gleich in Web (rooms-data.ts) und Android.
-    static let colors: [UInt32] = [0xBE4B2A, 0xC87A1E, 0x3F6FAE, 0x789BCF, 0xA4BBDE, 0xCFD4DA]
-    /// Auf den hellen Stufen steht der Buchstabe in Tinte.
-    static func glyph(_ i: Int) -> Color { i < 3 ? .white : Color(hex: 0x0A132A) }
+    /// Eine Farbe, abgestuft (Stefan, 26.12.2026, 23:23: „stört mich dieses Rot … schlichte Farben, moderner"): A ist volles Hellblau, danach
+    /// wird es immer heller. Der Buchstabe sagt die Reihenfolge, die Kraft der Farbe die Dringlichkeit. Gleich in Web (rooms-data.ts) und Android.
+    static let colors: [UInt32] = [0x4B9BF0, 0xA9D0F9, 0xCBE2FB, 0xE0EDFC, 0xEAF1F9, 0xEFF1F4]
+    private static let force: [Double] = [1, 0.46, 0.28, 0.17, 0.11, 0.07]
+    /// Weiß steht nur auf dem vollen Hellblau.
+    static func glyph(_ i: Int) -> Color { i == 0 ? .white : Palette.ink }
     static func hex(_ i: Int) -> UInt32 { colors[min(i, 5)] }
-    static func color(_ i: Int) -> Color { Color(hex: hex(i)) }
+    static func color(_ i: Int) -> Color { Palette.calm.opacity(force[min(max(i, 0), 5)]) }
     static func letter(_ i: Int) -> String { ["A", "B", "C", "D", "E", "F"][min(i, 5)] }
 }
 
@@ -39,9 +40,9 @@ struct PrioTag: View {
     let index: Int
     var size: CGFloat = 40
     var body: some View {
-        Text(RoomPriority.letter(index)).font(.fixed(size * 0.5, .heavy)).foregroundStyle(RoomPriority.glyph(index))
+        Text(RoomPriority.letter(index)).font(.fixed(size * 0.5, .bold)).foregroundStyle(RoomPriority.glyph(index))
             .frame(width: size, height: size)
-            .background(RoomPriority.color(index), in: RoundedRectangle(cornerRadius: size * 0.32, style: .continuous))
+            .background(RoomPriority.color(index), in: RoundedRectangle(cornerRadius: size * 0.34, style: .continuous))
             .accessibilityLabel(T("Priorität %@", RoomPriority.letter(index)))
     }
 }
@@ -105,6 +106,19 @@ final class RoomsModel: ObservableObject {
             Haptics.notify(.success)
             return true
         } catch { self.error = error.localizedDescription; Haptics.notify(.error); return false }
+    }
+
+    /// Vorschlag von Nello: noch nicht gespeichert.
+    struct Draft: Decodable, Identifiable, Equatable {
+        var id: String?; var name: String; var focus: String?; var change: String?
+        var key: String { id ?? "neu-" + name }
+        var body: [String: Any] { ["id": id ?? "", "name": name, "focus": focus ?? ""] }
+    }
+    struct Plan: Decodable { var draft: [Draft]; var removed: [Draft]? }
+    func tell(_ text: String, on list: [Draft]?) async throws -> Plan {
+        var body: [String: Any] = ["site": site, "action": "tell", "text": text]
+        if let list { body["rooms"] = list.map(\.body) }
+        return try await api.request("POST", "api/rooms", body: body)
     }
 
     struct Idea: Decodable, Identifiable, Equatable { var id: String?; var name: String; var focus: String?; var photo: Int?; var key: String { name } }
@@ -180,6 +194,8 @@ struct RoomsSection: View {
     let site: String
     /// Im Einsatz: nur zeigen, wenn es Räume gibt. Einrichten gehört auf die Objektseite.
     var quiet = false
+    /// Als eigenes Blatt: mit Bild und Namen des Objekts darüber.
+    var named = false
     @EnvironmentObject private var state: AppState
     @StateObject private var model = RoomsModel()
     @State private var dragging: RoomItem?
@@ -187,11 +203,22 @@ struct RoomsSection: View {
     @State private var adding = ""
     @State private var walk = false
     @State private var how = false
+    @State private var telling = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.headingGap) {
+            if named {
+                HStack(spacing: 13) {
+                    SitePhotoBadge(name: site, size: 50)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(site).font(.pt(22, .bold)).tracking(-0.5).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(T("Räume nach Priorität")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+                    }
+                    Spacer(minLength: 0)
+                }
+            }
             if model.info != nil, quiet ? !model.rooms.isEmpty && model.info?.tarif != "free" : model.info?.canEdit == true || !model.rooms.isEmpty {
-                SectionTitle(text: T("Räume nach Priorität"))
+                if !named { SectionTitle(text: T("Räume nach Priorität")) }
                 if model.info?.tarif == "free" { locked } else if model.rooms.isEmpty { empty } else { plan }
                 if let e = model.error { Text(e).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
             }
@@ -205,6 +232,9 @@ struct RoomsSection: View {
         .sheet(isPresented: $walk) {
             EveningWalk(model: model).presentationDetents(Metrics.tall).schiftaSheet()
         }
+        .sheet(isPresented: $telling) {
+            NelloRooms(model: model).environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet()
+        }
         .sheet(isPresented: $how) {
             RoomsHow(starter: model.info?.starter ?? []).presentationDetents(Metrics.tall).schiftaSheet()
         }
@@ -217,11 +247,10 @@ struct RoomsSection: View {
             ladderCard(T("Welcher Raum zuerst?"), T("Von A bis D geordnet weiß dein Team, wo es anfängt.")) {
                 HStack(spacing: 6) {
                     Text(T("So funktioniert es")).font(.pt(17, .semibold))
-                    Image(systemName: "chevron.right").font(.mark(12, .heavy))
                     Spacer(minLength: 0)
-                    Text(T("Ab Plus")).font(.pt(14, .semibold)).foregroundStyle(.white).padding(.horizontal, 12).frame(height: 30).background(.white.opacity(0.18), in: Capsule())
+                    Text(T("Ab Plus")).font(.pt(14, .semibold)).foregroundStyle(Palette.ink).padding(.horizontal, 12).frame(height: 30).background(Palette.wellKey, in: Capsule())
                 }
-                .foregroundStyle(.white)
+                .foregroundStyle(Palette.ink)
             }
         }
         .buttonStyle(PressStyle())
@@ -229,17 +258,22 @@ struct RoomsSection: View {
 
     private var empty: some View {
         ladderCard(T("Welcher Raum zuerst?"), T("Von A bis D geordnet weiß dein Team, wo es anfängt.")) {
-            VStack(spacing: 4) {
-                Button { Haptics.tap(); walk = true } label: {
+            VStack(spacing: 8) {
+                Button { Haptics.tap(); telling = true } label: {
                     HStack(spacing: 8) {
-                        if model.busy { ProgressView().tint(Color(hex: 0x2C4A6E)) } else { Image(systemName: "camera.viewfinder").font(.mark(16, .semibold)) }
-                        Text(T("Durch das Objekt gehen")).font(.pt(17, .semibold))
+                        if model.busy { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "mic.fill").font(.mark(16, .semibold)) }
+                        Text(T("Nello erzählen")).font(.pt(17, .semibold))
                     }
-                    .foregroundStyle(Color(hex: 0x2C4A6E)).frame(maxWidth: .infinity, minHeight: 48).background(.white, in: Capsule())
+                    .foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.action, in: Capsule())
+                }
+                .buttonStyle(PressStyle()).disabled(model.busy)
+                Button { Haptics.tap(); walk = true } label: {
+                    HStack(spacing: 8) { Image(systemName: "camera.viewfinder").font(.mark(16, .semibold)); Text(T("Durch das Objekt gehen")).font(.pt(17, .semibold)) }
+                        .foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.wellKey, in: Capsule())
                 }
                 .buttonStyle(PressStyle()).disabled(model.busy)
                 Button { Task { await model.save((model.info?.starter ?? []).map { ["name": $0] as [String: Any] }) } } label: {
-                    Text(T("Mit einem Vorschlag starten")).font(.pt(15, .semibold)).foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                    Text(T("Mit einem Vorschlag starten")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(PressStyle()).disabled(model.busy)
             }
@@ -253,19 +287,19 @@ struct RoomsSection: View {
         let names = Array((starter.count >= 4 ? starter : [T("Empfang"), T("Sanitär"), T("Büro"), T("Flur")]).prefix(4))
         return VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(.white)
-                Text(text).font(.pt(15, .medium)).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
+                Text(title).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                Text(text).font(.pt(15, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
             }
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(Array(names.enumerated()), id: \.offset) { i, n in
                     HStack(spacing: 10) {
-                        Text(RoomPriority.letter(i)).font(.fixed(15, .heavy)).foregroundStyle(i == 0 ? Color(hex: 0x2C4A6E) : .white)
-                            .frame(width: 30, height: 30).background(.white.opacity(i == 0 ? 1 : 0.2), in: Circle())
-                        Text(n).font(.pt(15, .semibold)).foregroundStyle(.white).lineLimit(1)
+                        Text(RoomPriority.letter(i)).font(.fixed(15, .heavy)).foregroundStyle(RoomPriority.glyph(i))
+                            .frame(width: 30, height: 30).background(RoomPriority.color(i), in: Circle())
+                        Text(n).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                         Spacer(minLength: 0)
                     }
                     .padding(6)
-                    .background(.white.opacity(0.22 - Double(i) * 0.045), in: Capsule())
+                    .background(Palette.ink.opacity(0.085 - Double(i) * 0.015), in: Capsule())
                     .padding(.trailing, CGFloat(i) * 34)
                 }
             }
@@ -274,7 +308,7 @@ struct RoomsSection: View {
         }
         .multilineTextAlignment(.leading)
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-        .background { DoneGlow().clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous)) }
+        .background { SunkGround(radius: 30) }
         .contentShape(Rectangle())
     }
 
@@ -282,8 +316,25 @@ struct RoomsSection: View {
         VStack(alignment: .leading, spacing: 10) {
             RoomsScene(rooms: model.rooms, done: Set(model.rooms.filter { model.isDone($0) }.map(\.id))) { id in picked = model.rooms.first { $0.id == id } }
                 .frame(maxWidth: .infinity)
-                .frame(height: 250)
+                // Kleiner (Stefan, 26.12.2026, 22:22): die Liste darunter ist das, womit man arbeitet.
+                .frame(height: 158)
                 .accessibilityHidden(true)
+            if model.canEdit {
+                Button { Haptics.tap(); telling = true } label: {
+                    HStack(spacing: 12) {
+                        AvenIris(size: 38).frame(width: 38, height: 38)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(T("Mit Nello ordnen")).font(Typo.strong).foregroundStyle(Palette.ink)
+                            Text(T("Sag einfach, was zuerst dran ist.")).font(Typo.small).foregroundStyle(Palette.soft)
+                        }
+                        .lineLimit(1).minimumScaleFactor(0.85)
+                        Spacer(minLength: 0)
+                        Image(systemName: "mic.fill").font(.mark(15, .bold)).foregroundStyle(Palette.startGlyph).frame(width: 38, height: 38).background(Palette.calm, in: Circle())
+                    }
+                    .padding(.leading, 14).padding(.trailing, 12).padding(.vertical, 11).cardGround(26).contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle()).disabled(model.busy)
+            }
             ForEach(Array(model.rooms.enumerated()), id: \.element.id) { i, r in
                 row(i, r)
                     .opacity(dragging?.id == r.id ? 0.35 : 1)
@@ -309,7 +360,6 @@ struct RoomsSection: View {
                         Image(systemName: "camera.viewfinder").font(.mark(16, .semibold))
                         Text(T("Räume per Abend-Rundgang erfassen")).font(.pt(15, .semibold))
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.mark(12, .heavy)).foregroundStyle(Palette.faint)
                     }
                     .foregroundStyle(Palette.link).padding(.horizontal, 6).frame(minHeight: 44).contentShape(Rectangle())
                 }
@@ -506,7 +556,7 @@ struct RoomsScene: UIViewRepresentable {
         label.name = name
         let (lo, hi) = label.boundingBox
         label.pivot = SCNMatrix4MakeTranslation((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, 0)
-        label.scale = SCNVector3(0.062, 0.062, 0.062)
+        label.scale = SCNVector3(0.078, 0.078, 0.078)
         label.position = SCNVector3(x: 0, y: Float(h + 0.12), z: 0)
         let look = SCNBillboardConstraint()
         look.freeAxes = .all
@@ -558,60 +608,74 @@ extension UIColor {
 }
 
 /// Ein Raum: worauf es ankommt, Fotos der Leitung, erledigt mit oder ohne Foto.
-private struct RoomPage: View {
+struct RoomPage: View {
     let id: String
     @ObservedObject var model: RoomsModel
     @Environment(\.dismiss) private var dismiss
     @State private var focusText = ""
     @State private var camera: Shot?
+    @State private var removing = false
     private enum Shot: String, Identifiable { case info, done; var id: String { rawValue } }
 
     private var index: Int { model.rooms.firstIndex { $0.id == id } ?? 0 }
     private var room: RoomItem? { model.rooms.first { $0.id == id } }
 
     var body: some View {
-        ScrollView {
+        FootScroll {
             if let r = room {
-                VStack(alignment: .leading, spacing: 18) {
-                    HStack(spacing: 16) {
-                        PrioTag(index: index, size: 62)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(r.name).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
-                            Text(T("Priorität %@", RoomPriority.letter(index))).font(Typo.section).foregroundStyle(Palette.soft)
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack(spacing: 14) {
+                        PrioTag(index: index, size: 56)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(r.name).font(.pt(25, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink).lineLimit(2)
+                            Text(T("Priorität %@", RoomPriority.letter(index))).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
                         }
-                    }
-                    if model.canEdit {
-                        TextField(T("Worauf kommt es hier an?"), text: $focusText, axis: .vertical).lineLimit(1...4).font(Typo.body).foregroundStyle(Palette.ink)
-                            .padding(18).cardGround(26)
-                    } else if let f = r.focus, !f.isEmpty {
-                        Text(f).font(Typo.section).foregroundStyle(Palette.ink)
-                    }
-                    if model.canEdit || !(r.photos ?? []).isEmpty { photos(r) }
-                    if let d = r.done?[model.today] {
-                        Card(padding: 18) {
-                            VStack(alignment: .leading, spacing: 12) {
-                                Label(T("Erledigt"), systemImage: "checkmark.circle.fill").font(Typo.section).foregroundStyle(Color(hex: 0x2F9A5C))
-                                Text([d.name, T("%@ Uhr", Fmt.time(iso: d.at))].compactMap { $0 }.joined(separator: ", ")).font(Typo.body).foregroundStyle(Palette.soft)
-                                if let u = absoluteURL(d.photo) { AsyncImage(url: u) { $0.image?.resizable().scaledToFit() }.clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous)) }
-                                Button { Task { await model.act("undone", id) } } label: { Text(T("Doch nicht fertig")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule()) }.buttonStyle(PressStyle())
+                        Spacer(minLength: 0)
+                        // Entfernen ist selten: klein oben rechts, mit Rückfrage, statt groß unter den Haupttasten.
+                        if model.canEdit {
+                            Button { Haptics.tap(); removing = true } label: {
+                                Image(systemName: "trash").font(.mark(16, .semibold)).foregroundStyle(Palette.soft).frame(width: 40, height: 40).background(Palette.surface, in: Circle()).frame(width: 44, height: 44).contentShape(Circle())
                             }
+                            .buttonStyle(PressStyle()).accessibilityLabel(T("Raum entfernen"))
                         }
-                    } else {
-                        PrimaryButton(title: T("Erledigt mit Foto"), isLoading: model.busy) { camera = .done }
-                        Button { Task { if await model.act("done", id) { dismiss() } } } label: { Text(T("Erledigt")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.surface, in: Capsule()) }
-                            .buttonStyle(PressStyle()).disabled(model.busy)
                     }
-                    if let e = model.error { Text(e).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
-                    if model.canEdit {
-                        Button { Task { if await model.save(model.payload.filter { $0["id"] as? String != id }) { dismiss() } } } label: {
-                            Text(T("Raum entfernen")).font(Typo.strong).foregroundStyle(Palette.danger).frame(maxWidth: .infinity, minHeight: 48)
+                    VStack(alignment: .leading, spacing: 14) {
+                        if model.canEdit {
+                            TextField(T("Worauf kommt es hier an?"), text: $focusText, axis: .vertical).lineLimit(2...5).font(.pt(17, .medium)).foregroundStyle(Palette.ink)
+                        } else if let f = r.focus, !f.isEmpty {
+                            Text(f).font(.pt(17, .medium)).foregroundStyle(Palette.ink)
                         }
-                        .buttonStyle(PressStyle())
+                        if model.canEdit || !(r.photos ?? []).isEmpty { photos(r) }
                     }
+                    .padding(16).frame(maxWidth: .infinity, alignment: .leading).cardGround(26).environment(\.onCard, true)
+                    if let d = r.done?[model.today] {
+                        VStack(alignment: .leading, spacing: 12) {
+                            HStack(spacing: 10) {
+                                Image(systemName: "checkmark").font(.mark(17, .heavy)).foregroundStyle(Palette.link)
+                                Text([T("Erledigt"), d.name ?? "", T("%@ Uhr", Fmt.time(iso: d.at))].filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
+                            }
+                            if let u = absoluteURL(d.photo) { AsyncImage(url: u) { $0.image?.resizable().scaledToFit() }.clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous)) }
+                        }
+                        .padding(16).frame(maxWidth: .infinity, alignment: .leading).cardGround(26)
+                    }
+                    if let e = model.error { Text(e).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 18, style: .continuous)) }
                 }
-                .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32)
+                .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 8)
+            }
+        } foot: {
+            if room?.done?[model.today] != nil {
+                key(T("Doch nicht fertig")) { Task { await model.act("undone", id) } }
+            } else {
+                HStack(spacing: 10) {
+                    key(T("Erledigt")) { Task { if await model.act("done", id) { dismiss() } } }
+                    key(T("Mit Foto"), symbol: "camera.fill", main: true) { camera = .done }
+                }
             }
         }
+        .alert(T("Raum entfernen?"), isPresented: $removing) {
+            Button(T("Abbrechen"), role: .cancel) {}
+            Button(T("Entfernen"), role: .destructive) { Task { if await model.save(model.payload.filter { $0["id"] as? String != id }) { dismiss() } } }
+        } message: { Text(T("Notiz und Fotos dieses Raums gehen mit.")) }
         .sheetGround()
         .scrollDismissesKeyboard(.interactively)
         .onAppear { focusText = room?.focus ?? "" }
@@ -630,19 +694,30 @@ private struct RoomPage: View {
         }
     }
 
+    private func key(_ title: String, symbol: String? = nil, main: Bool = false, _ go: @escaping () -> Void) -> some View {
+        Button { Haptics.tap(); go() } label: {
+            HStack(spacing: 8) {
+                if let symbol { Image(systemName: symbol).font(.mark(16, .semibold)) }
+                Text(title).font(.pt(17, .semibold)).lineLimit(1).minimumScaleFactor(0.85)
+            }
+            .foregroundStyle(main ? Palette.startGlyph : Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(main ? Palette.action : Palette.surface, in: Capsule())
+        }
+        .buttonStyle(PressStyle()).disabled(model.busy).opacity(model.busy ? 0.6 : 1)
+    }
+
     private func photos(_ r: RoomItem) -> some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
             ForEach(r.photos ?? []) { p in
                 Color.clear.aspectRatio(1, contentMode: .fit)
                     .overlay { AsyncImage(url: absoluteURL(p.url)) { $0.image?.resizable().scaledToFill() } }
-                    .background(Palette.fill).clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+                    .background(Palette.fill).clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                     .contextMenu { if model.canEdit { Button(role: .destructive) { Task { await model.act("unphoto", id, ["photo": p.id]) } } label: { Label(T("Foto entfernen"), systemImage: "trash") } } }
             }
             if model.canEdit {
                 Button { camera = .info } label: {
                     Color.clear.aspectRatio(1, contentMode: .fit)
-                        .overlay { VStack(spacing: 6) { Image(systemName: "camera.fill").font(.mark(22, .bold)); Text(T("Foto dazu")).font(.pt(15, .bold)) }.foregroundStyle(Palette.ink) }
-                        .cardGround(26)
+                        .overlay { VStack(spacing: 6) { Image(systemName: "camera.fill").font(.mark(19, .semibold)); Text(T("Foto")).font(.pt(14, .semibold)) }.foregroundStyle(Palette.ink) }
+                        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
                 .buttonStyle(PressStyle())
             }
@@ -771,7 +846,6 @@ struct EveningWalk: View {
     }
 }
 
-/// Klein über den Aufgaben: womit heute angefangen wird. Verschwindet, wenn alles fertig ist.
 /// In der Schicht-Karte auf „Heute" (Stefan, 22.12.2026): die wichtigsten Räume genau dieses Objekts als kleine
 /// Marken mit Prioritäts-Buchstaben. Ein Tipp öffnet alle Räume. Ohne Räume steht hier nichts.
 struct RoomChips: View {
@@ -780,107 +854,102 @@ struct RoomChips: View {
     let site: String
     @EnvironmentObject private var state: AppState
     @State private var list: [Item] = []
-    @State private var total = 0
     @State private var open = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
             if !list.isEmpty {
-                // Nur noch die Marken selbst (Stefan, 26.12.2026, 12:48: „Zuerst dran raus, Alle 5 Räume raus"); ein Tipp öffnet alle Räume.
-                // Nur ganze Marken innerhalb der Karte, der Rest steht als Zahl dahinter: rechts lief die Reihe über den Rand (Stefan, 26.12.2026, 15:23).
-                ViewThatFits(in: .horizontal) { line(3); line(2); line(1) }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                // Eine Zeile so breit wie die Taste darunter (Stefan, 26.12.2026, 20:16): der erste Raum mit Namen, die anderen als
+                // kleine Marken in ihrer Farbe. Keine Überschrift, kein „+4"; ein Tipp öffnet alle Räume.
+                line
             }
         }
         .task(id: "\(site)|\(state.livePulse)") { await load() }
         .sheet(isPresented: $open, onDismiss: { Task { await load() } }) {
-            ScrollView { RoomsSection(site: site).padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32) }
-                .sheetGround().presentationDetents(Metrics.tall).schiftaSheet()
+            RoomsSheet(site: site)
         }
     }
 
-    private func line(_ count: Int) -> some View {
-        let shown = Array(list.prefix(count)), rest = total - shown.count
-        return HStack(spacing: 8) {
-            ForEach(shown) { r in
-                Button { Haptics.tap(); open = true } label: {
-                    HStack(spacing: 8) {
-                        PrioTag(index: r.index, size: 26)
-                        Text(r.name).font(.pt(14, .bold)).foregroundStyle(Palette.ink).lineLimit(1)
-                    }
-                    .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 6)
-                    .background(Palette.fill, in: Capsule())
+    private var line: some View {
+        Button { Haptics.tap(); open = true } label: {
+            HStack(spacing: 9) {
+                if let first = list.first {
+                    PrioTag(index: first.index, size: 26)
+                    Text(first.name).font(.pt(17, .medium)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85).contentTransition(.opacity)
                 }
-                .buttonStyle(PressStyle())
+                // Kein „5 Räume" mit Pfeil mehr (Stefan, 26.12.2026, 23:23): nur leise hinter dem Namen, wie viele noch folgen. Ein Tipp zeigt alle.
+                if list.count > 1 { Text(T("und %d weitere", list.count - 1)).font(.pt(15, .medium)).foregroundStyle(Palette.soft).fixedSize().contentTransition(.numericText()) }
+                Spacer(minLength: 0)
             }
-            if rest > 0 {
-                Button { Haptics.tap(); open = true } label: {
-                    Text("+\(rest)").font(.pt(14, .bold)).monospacedDigit().foregroundStyle(Palette.soft).fixedSize()
-                        .padding(.horizontal, 13).frame(height: 38).background(Palette.fill, in: Capsule())
-                }
-                .buttonStyle(PressStyle()).accessibilityLabel(T("Alle Räume"))
-            }
+            // Ohne grauen Kasten: die Karte ist schon die Fläche, und der Name hat Platz (Stefan, 26.12.2026, 20:55).
+            .frame(height: 32).frame(maxWidth: .infinity).contentShape(Rectangle())
         }
+        .buttonStyle(PressStyle())
+        .accessibilityElement(children: .ignore).accessibilityLabel([T("Alle Räume"), list.map(\.name).joined(separator: ", ")].joined(separator: ": ")).accessibilityAddTraits(.isButton)
     }
 
     private func load() async {
         guard let r: R = try? await state.api.get("api/rooms", query: ["today": "1", "only": site]), let s = r.sites?.first else {
             return
         }
-        let next = Array(s.rooms.filter { !$0.done }.prefix(3))
-        withAnimation(.schifta) { list = next; total = s.total ?? s.rooms.count }
+        let next = Array(s.rooms.filter { !$0.done }.prefix(6))
+        withAnimation(.schifta) { list = next }
     }
 }
 
-struct RoomsTodayStrip: View {
-    private struct R: Decodable { struct Site: Decodable { var site: String; var rooms: [Item] }; var sites: [Site]? }
-    private struct Item: Decodable { var id: String; var name: String; var index: Int; var done: Bool }
-    private struct Pick: Identifiable { var id: String; var name: String; var site: String; var index: Int }
-    private struct Place: Identifiable { var id: String }
-    @EnvironmentObject private var state: AppState
-    /// Wie viele gerade dastehen, für den Abschnitt darum.
-    @Binding var count: Int
-    /// Das Objekt, das „Heute" gerade zeigt: ohne Einsatz heute stehen dessen Räume da.
-    var at: String? = nil
-    /// Dieses Objekt zeigt schon die Schicht-Karte darüber (RoomChips): hier nicht doppelt.
-    var hide: String? = nil
-    @State private var list: [Pick] = []
-    @State private var open: Place?
+/// Womit heute an welchem Objekt angefangen wird, für „Aufgaben" auf „Heute".
+@MainActor
+final class RoomsNow: ObservableObject {
+    struct Item: Decodable, Identifiable, Equatable { var id: String; var name: String; var index: Int; var done: Bool }
+    struct Site: Decodable, Identifiable, Equatable { var site: String; var rooms: [Item]; var id: String { site } }
+    private struct R: Decodable { var sites: [Site]? }
+    @Published private(set) var sites: [Site] = []
 
+    /// `at`: das Objekt, das „Heute" gerade zeigt. `hide`: dieses zeigt schon die Schicht-Karte darüber, hier nicht doppelt.
+    func load(_ api: APIClient, at: String?, hide: String?) async {
+        guard let r: R = try? await api.get("api/rooms", query: at.map { ["today": "1", "at": $0] } ?? ["today": "1"]) else { return }
+        let next = (r.sites ?? []).filter { $0.site.lowercased() != (hide ?? "").lowercased() }
+            .map { Site(site: $0.site, rooms: $0.rooms.filter { !$0.done }) }.filter { !$0.rooms.isEmpty }
+        withAnimation(.schifta) { sites = next }
+    }
+}
+
+/// Eine kleine Zeile in der Karte des Objekts: „Zuerst", dann so viele Räume, wie nebeneinander passen. Kein Verlauf, keine eigene
+/// Karte (Stefan, 26.12.2026, 22:22: „wo weiß ich, welche Prio wohin gehört, viel kleiner"). Ein Tipp öffnet alle Räume.
+struct FirstRooms: View {
+    let rooms: [RoomsNow.Item]
+    let open: () -> Void
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if !list.isEmpty {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(list) { p in
-                            Button { Haptics.tap(); open = Place(id: p.site) } label: {
-                                HStack(spacing: 10) {
-                                    PrioTag(index: p.index, size: 32)
-                                    VStack(alignment: .leading, spacing: 0) {
-                                        Text(p.name).font(.pt(15, .bold)).foregroundStyle(Palette.ink)
-                                        Text(p.site).font(Typo.small).foregroundStyle(Palette.soft)
-                                    }
-                                }
-                                .padding(.leading, 9).padding(.trailing, 18).padding(.vertical, 8).cardGround(22)
-                            }
-                            .buttonStyle(PressStyle())
-                        }
-                    }
-                    .padding(.horizontal, Metrics.pagePadding)
+        Button { Haptics.tap(); open() } label: {
+            HStack(spacing: 0) {
+                ViewThatFits(in: .horizontal) { line(3); line(2); line(1) }
+                Spacer(minLength: 0)
+            }
+            .frame(minHeight: 30).contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle())
+        .accessibilityElement(children: .ignore).accessibilityLabel(T("Zuerst dran") + ": " + rooms.map(\.name).joined(separator: ", ")).accessibilityAddTraits(.isButton)
+    }
+    private func line(_ n: Int) -> some View {
+        HStack(spacing: 14) {
+            ForEach(rooms.prefix(n)) { r in
+                HStack(spacing: 7) {
+                    PrioTag(index: r.index, size: 24)
+                    Text(r.name).font(.pt(15, .medium)).foregroundStyle(Palette.ink).lineLimit(1)
                 }
-                .padding(.horizontal, -Metrics.pagePadding)
+                .fixedSize(horizontal: n > 1, vertical: false)
             }
         }
-        .task(id: "\(at ?? "")|\(hide ?? "")|\(state.activeShift?.id ?? "")") { await load() }
-        .sheet(item: $open, onDismiss: { Task { await load() } }) { p in
-            ScrollView { RoomsSection(site: p.id).padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32) }
-                .sheetGround().presentationDetents(Metrics.tall).schiftaSheet()
-        }
     }
+}
 
-    private func load() async {
-        guard let r: R = try? await state.api.get("api/rooms", query: at.map { ["today": "1", "at": $0] } ?? ["today": "1"]) else { return }
-        let next = (r.sites ?? []).filter { $0.site.lowercased() != (hide ?? "").lowercased() }.flatMap { s in s.rooms.filter { !$0.done }.prefix(2).map { Pick(id: $0.id, name: $0.name, site: s.site, index: $0.index) } }
-        withAnimation(.schifta) { list = Array(next.prefix(4)); count = list.count }
+/// Alle Räume eines Objekts als Blatt: oben steht groß, um welches Objekt es geht.
+struct RoomsSheet: View {
+    let site: String
+    var body: some View {
+        ScrollView {
+            RoomsSection(site: site, named: true).padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32)
+        }
+        .sheetGround().presentationDetents(Metrics.tall).schiftaSheet()
     }
 }

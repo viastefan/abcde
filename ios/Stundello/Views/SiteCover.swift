@@ -76,6 +76,10 @@ struct SiteCover: View {
     let kind: SiteIconKind
     let color: UInt32
     let address: String
+    /// Nello liest gerade: das Gebäude schwebt in Teilen.
+    var building = false
+    /// Während des Erzählens bleibt das Gebäude stehen, auch wenn schon ein Bild da ist.
+    var hold = false
     /// Zeichen und Farbe öffnen.
     let look: () -> Void
 
@@ -137,7 +141,8 @@ struct SiteCover: View {
         // Adresse oder Branche ändern sich: Aven sucht neu, außer man hat selbst entschieden.
         .task(id: address + "|" + kind.id) {
             guard case .aven = pick else { return }
-            try? await Task.sleep(nanoseconds: 1_100_000_000)
+            // Erst darf sich das Gebäude fertig aufbauen.
+            try? await Task.sleep(nanoseconds: 2_600_000_000)
             guard !Task.isCancelled, case .aven = pick else { return }
             await search(next: false, quiet: true)
         }
@@ -146,7 +151,7 @@ struct SiteCover: View {
     private var face: some View {
         Color.clear.aspectRatio(Self.ratio, contentMode: .fit)
             .overlay { picture }
-            .overlay { if searching { thinking } }
+            .overlay { if searching, pick.hasImage { thinking } }
             .clipShape(Self.shape)
             .overlay(alignment: .bottomLeading) { caption }
             .overlay(alignment: .bottomTrailing) {
@@ -158,6 +163,9 @@ struct SiteCover: View {
     }
 
     @ViewBuilder private var picture: some View {
+        if hold || building { placeholder.transition(.opacity) } else { chosen }
+    }
+    @ViewBuilder private var chosen: some View {
         switch pick {
         case .own(let ui): Image(uiImage: ui).resizable().scaledToFill().transition(.opacity)
         case .aven(.some(.place(let ui))): Image(uiImage: ui).resizable().scaledToFill().transition(.opacity)
@@ -172,7 +180,7 @@ struct SiteCover: View {
     private var placeholder: some View {
         ZStack {
             Palette.surface
-            DotHouse(size: 96).allowsHitTesting(false)
+            BuildHouse(image: DotHouse.building(kind.id), size: 176, loose: building).offset(y: -4)
         }
     }
 
@@ -251,13 +259,9 @@ struct BigSiteIcon: View {
     let color: UInt32
     var size: CGFloat = 84
     var body: some View {
-        let c = Color(hex: color), glyph = Image(systemName: symbol).font(.fixed(size, .bold))
         ZStack {
-            LinearGradient(colors: [c.mix(with: .white, by: 0.30), c, c.mix(with: Color(hex: 0x0A132A), by: 0.42)], startPoint: .topLeading, endPoint: .bottomTrailing)
-            RadialGradient(colors: [.white.opacity(0.32), .white.opacity(0)], center: UnitPoint(x: 0.2, y: 0.06), startRadius: 0, endRadius: size * 2)
-            glyph.foregroundStyle(.white.opacity(0.32)).offset(y: max(1, size * 0.025))
-            glyph.foregroundStyle(c.mix(with: Color(hex: 0x0A132A), by: 0.6).opacity(0.6)).offset(y: -max(0.8, size * 0.016))
-            glyph.foregroundStyle(LinearGradient(colors: [.white.opacity(0.84), .white], startPoint: .top, endPoint: .bottom))
+            Palette.fill
+            Image(systemName: symbol).font(.fixed(size, .bold)).foregroundStyle(Color(hex: color))
         }
     }
 }

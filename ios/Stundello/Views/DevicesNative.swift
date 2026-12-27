@@ -77,7 +77,7 @@ private enum Loan {
 private func actPill(_ t: String, filled: Bool = false, _ go: @escaping () -> Void) -> some View {
     Button(action: go) {
         Text(t).font(.pt(15, .heavy)).foregroundStyle(filled ? Palette.startGlyph : Palette.ink).lineLimit(1)
-            .padding(.horizontal, 18).frame(minHeight: 44).background(filled ? Palette.action : Palette.fill, in: Capsule())
+            .padding(.horizontal, 18).frame(minHeight: 44).background(filled ? Palette.calm : Palette.fill, in: Capsule())
     }.buttonStyle(PressStyle())
 }
 
@@ -305,7 +305,7 @@ struct DeviceDetailView: View {
                     VStack(alignment: .leading, spacing: 14) {
                         ForEach(Array(steps.enumerated()), id: \.offset) { i, s in
                             HStack(alignment: .firstTextBaseline, spacing: 14) {
-                                Text("\(i + 1)").font(.pt(17, .heavy)).monospacedDigit().foregroundStyle(Palette.ink).frame(width: 22, alignment: .leading)
+                                Text("\(i + 1)").font(.pt(17, .heavy)).foregroundStyle(Palette.ink).frame(width: 22, alignment: .leading)
                                 Text(s).font(Typo.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                             }
                         }
@@ -555,7 +555,7 @@ struct DefectVideoPick: View {
             }
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity).frame(height: 150)
-            .background(Palette.action, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+            .background(Palette.calm, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -604,7 +604,7 @@ private struct DefectVideoCard: View {
                 ZStack {
                     if loading { ProgressView().tint(.white) } else { Image(systemName: "play.fill").font(.mark(16, .bold)).foregroundStyle(.white) }
                 }
-                .frame(width: 44, height: 44).background(Palette.action, in: Circle())
+                .frame(width: 44, height: 44).background(Palette.calm, in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("Video ansehen")).font(Typo.strong).foregroundStyle(Palette.ink)
                     if let s = file.sizeLine { Text(s).font(Typo.small).foregroundStyle(Palette.soft) }
@@ -669,7 +669,7 @@ private struct DeviceLoanSheet: View {
         FormSheet(title: device.loan == nil ? T("Wohin geht es?") : T("Länger ausleihen"), button: T("Eintragen"), ready: site != nil, busy: busy, error: error, go: send) {
             Text(device.name).font(Typo.body).foregroundStyle(Palette.soft)
             FormCard {
-                FormRow(id: "site", symbol: "i3d-objekte", title: T("Objekt"), value: site?.name ?? T("Wählen"), missing: site == nil, open: $open) {
+                FormRow(id: "site", symbol: "i3d-objekte", title: T("Objekt"), value: site?.name ?? "", missing: site == nil, open: $open) {
                     WrapRow(spacing: 8) {
                         ForEach(sites.filter { $0.name != device.siteName }) { s in
                             PickChip(title: s.name, on: site?.name == s.name, go: { site = s }) { SitePhotoBadge(name: s.name, size: 28).padding(.leading, -8) }
@@ -756,7 +756,7 @@ struct DeviceFormSheet: View {
                     }
                 }
                 FormRow(id: "count", symbol: "i3d-team", title: T("Anzahl"), value: "\(count)", open: $open) {
-                    Stepper(value: $count, in: 1...500) { Text("\(count)").font(Typo.strong).monospacedDigit().foregroundStyle(Palette.ink) }
+                    Stepper(value: $count, in: 1...500) { Text("\(count)").font(Typo.strong).foregroundStyle(Palette.ink) }
                 }
                 FormRow(id: "maker", symbol: "i3d-vertrag", title: T("Marke und Modell"), value: [brand, model].filter { !$0.isEmpty }.joined(separator: " "), open: $open) {
                     VStack(spacing: 10) { TextField(T("Marke"), text: $brand).fieldStyle(); TextField(T("Modell"), text: $model).fieldStyle() }

@@ -31,9 +31,11 @@ struct PlanView: View {
     @State private var mode: CalendarNativeView.Mode = .list
     @State private var chosen = false
 
-    /// Liste und Kalender (Tag, Woche, Monat) an einem Ort, für Mitarbeit und Leitung. Gewechselt wird über den Zeitraum im Kopf.
+    /// Liste und Kalender (Tag, Woche, Monat) an einem Ort, für Mitarbeit und Leitung. Gewechselt wird wieder sichtbar oben in einer
+    /// einzigen Reihe (Stefan, 26.12.2026, 22:36: „ein Tab oben, wie vorher war schon gut").
     private var content: some View {
         SoftSwitch(second: mode != .list) { listContent } b: { CalendarNativeView(mode: $mode) }
+            .safeAreaInset(edge: .top, spacing: 0) { tabs }
             .pageTitle(T("Plan"))
             .toolbar { if !embedded { MenuToolbar(); PlusToolbar(place: .plan) } }
             // Die Liste zeigt nur die eigenen Einsätze. Die Leitung will zuerst alle sehen.
@@ -43,10 +45,20 @@ struct PlanView: View {
             .task { if state.planAsMonth { mode = .month; state.planAsMonth = false } }
     }
 
+    private var tabs: some View {
+        Picker(T("Ansicht"), selection: $mode.animation(.soft)) {
+            ForEach(CalendarNativeView.Mode.allCases, id: \.self) { m in Text(m.title).tag(m) }
+        }
+        .pickerStyle(.segmented)
+        .background(Palette.paper, in: Capsule())
+        .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 10)
+        .background { HeadTabsGlass() }
+    }
+
     private var listContent: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                PlanHead(text: T("Meine Einsätze"), mode: $mode) { EmptyView() }
+                PlanHead(text: T("Meine Einsätze")) { EmptyView() }
                 if days.isEmpty {
                     EmptyState(symbol: "calendar", title: T("Noch nichts geplant"), text: T("Sobald du für einen Einsatz eingeteilt bist, steht er hier."))
                 }

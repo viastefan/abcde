@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     title: `Für Reinigungsbetriebe — ${BRAND.name}`,
     description:
       "Putzpläne, Rundgänge, Zeiten — eine App für deinen ganzen Reinigungsbetrieb.",
-    images: [{ url: "/og-stundello.png", width: 1200, height: 630, alt: BRAND.name }],
+    images: [{ url: "/og-stundello.png?v=5", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
 
@@ -86,9 +86,9 @@ export default function ReinigungPage() {
 
           <figure className="rgn-buehne">
             <i className="mu mu-himmel" aria-hidden />
-            <video autoPlay muted loop playsInline preload="none" poster="/media/serie/desktop/schicht-desktop-neu-poster.jpg?v=6">
-              <source src="/media/serie/desktop/schicht-desktop-neu-m.mp4?v=6" type="video/mp4" media="(max-width: 860px)" />
-              <source src="/media/serie/desktop/schicht-desktop-neu.mp4?v=6" type="video/mp4" />
+            <video autoPlay muted loop playsInline preload="none" poster="/media/serie/desktop/schicht-desktop-neu-poster.jpg?v=8">
+              <source src="/media/serie/desktop/schicht-desktop-neu-m.mp4?v=8" type="video/mp4" media="(max-width: 860px)" />
+              <source src="/media/serie/desktop/schicht-desktop-neu.mp4?v=8" type="video/mp4" />
             </video>
           </figure>
 

@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useInView } from "./useInView";
+import WunschGarantie from "./WunschGarantie";
 import {
-  GARANTIE_EUR,
-  GARANTIE_MONATE,
   JAHR_BEZAHLTE_MONATE,
   STAFFEL_AB,
   TARIFE,
@@ -21,9 +20,9 @@ import {
 import { useT } from "@/lib/i18n/client";
 
 /**
- * Preisseite neu (Stefan, 17.12.2026, 19:06): ein Regler für die Teamgröße, ein Schalter
- * Monat/Jahr, drei gleich hohe Karten mit Monatssumme, darunter Garantie und Rechenregeln.
- * Alle Zahlen kommen aus lib/tarif.ts.
+ * Preisseite neu (Stefan, 26.12.2026, 18:53: „komplettes modernes neues Design"): oben eine große Fläche in Stahlblau, in der
+ * man die Teamgröße zieht. Für jede Person leuchtet ein Feld auf; ab der Staffelgrenze sind die Felder heller, weil sie
+ * günstiger sind. Darunter drei Tarife, Garantie und Rechenregeln. Alle Zahlen kommen aus lib/tarif.ts.
  */
 type Lang = "de" | "en" | "pl" | "ru";
 const TX: Record<string, Record<Lang, string>> = {
@@ -33,14 +32,11 @@ const TX: Record<string, Record<Lang, string>> = {
   bei: { de: "Bei {n} Mitarbeitern", en: "With {n} employees", pl: "Przy {n} pracownikach", ru: "При {n} сотрудниках" },
   fest: { de: "Fester Preis bis {n} Mitarbeiter", en: "Flat price up to {n} employees", pl: "Stała cena do {n} pracowników", ru: "Твёрдая цена до {n} сотрудников" },
   monat: { de: "im Monat", en: "per month", pl: "miesięcznie", ru: "в месяц" },
-  netto: { de: "Alle Preise netto.", en: "All prices excl. VAT.", pl: "Wszystkie ceny netto.", ru: "Все цены без НДС." },
+  netto: { de: "Alle Preise netto. Einrichtung 0 €.", en: "All prices excl. VAT. Setup €0.", pl: "Wszystkie ceny netto. Wdrożenie 0 €.", ru: "Все цены без НДС. Настройка 0 €." },
   jahrHin: { de: "jährlich bezahlt", en: "billed yearly", pl: "płatne rocznie", ru: "при оплате за год" },
   start: { de: "Kostenlos starten", en: "Start for free", pl: "Zacznij za darmo", ru: "Начать бесплатно" },
   waehle: { de: "{n} wählen", en: "Choose {n}", pl: "Wybierz {n}", ru: "Выбрать {n}" },
   ultraChip: { de: "KI plant selbst", en: "AI plans itself", pl: "AI planuje sama", ru: "ИИ планирует сам" },
-  gH: { de: "Einrichtung 0 €. Garantie {g} für {m} Monate.", en: "Setup €0. Guarantee {g} for {m} months.", pl: "Wdrożenie 0 €. Gwarancja {g} na {m} miesięcy.", ru: "Настройка 0 €. Гарантия {g} на {m} месяцев." },
-  gT: { de: "Stundello richtest du selbst in der App ein. Das geht so schnell, dass du dafür keine Demo buchen musst. Wenn du magst, richten wir es mit dir ein, ohne Einrichtungsgebühr. Mit der Garantie setzen wir deine Änderungswünsche ein Jahr lang direkt in der App um, wenn sie zu deiner Branche passen. Einmalig beim ersten Buchen.", en: "You set Stundello up yourself, right in the app. It is quick enough that you do not need to book a demo. If you like, we set it up with you, with no setup fee. With the guarantee we build your change requests straight into the app for a year, as long as they fit your industry. Paid once with your first booking.", pl: "Stundello wdrażasz samodzielnie w aplikacji. To idzie tak szybko, że nie musisz umawiać demo. Jeśli chcesz, wdrożymy je razem z Tobą, bez opłaty. W ramach gwarancji przez rok wprowadzamy Twoje życzenia bezpośrednio w aplikacji, jeśli pasują do branży. Płatne jednorazowo przy pierwszej rezerwacji.", ru: "Stundello ты настраиваешь сам прямо в приложении. Это так быстро, что демо бронировать не нужно. Если хочешь, настроим вместе с тобой, без платы за настройку. По гарантии год вносим твои пожелания прямо в приложение, если они подходят твоей отрасли. Оплачивается один раз при первом заказе." },
-  gSelbst: { de: "Selbst eingerichtet, ohne Demo-Termin", en: "Set up by yourself, no demo call", pl: "Wdrożenie samodzielne, bez demo", ru: "Настройка самостоятельно, без демо" },
   rH: { de: "So rechnen wir.", en: "How we count.", pl: "Jak liczymy.", ru: "Как мы считаем." },
   r1h: { de: "Nur wer im Einsatz arbeitet", en: "Only people working on site", pl: "Tylko osoby w terenie", ru: "Только те, кто на объектах" },
   r1: { de: "Inhaber, Disposition und eingeladene Kunden zählen nie. Stundello zählt selbst, du meldest nichts.", en: "Owners, dispatch and invited clients never count. Stundello counts by itself, you report nothing.", pl: "Właściciel, dyspozycja i zaproszeni klienci nigdy się nie liczą. Stundello liczy samo.", ru: "Владельцы, диспетчеры и приглашённые клиенты не считаются. Stundello считает само." },
@@ -50,7 +46,46 @@ const TX: Record<string, Record<Lang, string>> = {
   r3: { de: "Plus ab {a}, Ultra ab {b} im Monat. Jährlich zahlst du {m} statt 12 Monate.", en: "Plus from {a}, Ultra from {b} per month. Yearly you pay {m} instead of 12 months.", pl: "Plus od {a}, Ultra od {b} miesięcznie. Rocznie płacisz za {m} zamiast 12 miesięcy.", ru: "Plus от {a}, Ultra от {b} в месяц. За год платишь {m} месяцев вместо 12." },
 };
 
-const IDS: TarifId[] = ["free", "team", "ultra"];
+const IDS: TarifId[] = ["team", "ultra", "free"];
+const SATZ: Record<Lang, string> = {
+  de: "Lena, morgen 6 bis 8, Praxis Dr. Sommer", en: "Lena, tomorrow 6 to 8, Praxis Dr. Sommer",
+  pl: "Lena, jutro od 6 do 8, Praxis Dr. Sommer", ru: "Лена, завтра с 6 до 8, Praxis Dr. Sommer",
+};
+const Haken = () => <svg viewBox="0 0 16 16" aria-hidden><path d="M3 8.6l3.3 3.3L13 4.8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+
+/** Plus in Bewegung: aus einem Satz wird eine Schicht. */
+function BildPlus({ lang }: { lang: Lang }) {
+  return (
+    <div className="px-b px-b1" aria-hidden>
+      <p><span>{(SATZ[lang] ?? SATZ.de).split(" ").map((w, i) => <i key={i} style={{ ["--n" as string]: i }}>{w} </i>)}</span></p>
+      <div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/kugel/p11.webp" alt="" width={52} height={52} />
+        <span><b>Praxis Dr. Sommer</b><small>06:00 – 08:00</small></span>
+        <u><Haken /></u>
+      </div>
+    </div>
+  );
+}
+/** Ultra in Bewegung: die Woche füllt sich selbst, eine Person fällt aus, die nächste rückt nach. */
+// Je Tag (Spalte) kommt jede Person höchstens einmal vor.
+const WOCHE = ["p07", "p04", "p20", "p22", "p14", "p19", "p11", "p07", "p14", "p04", "p22", "p20", "p11", "p03", "p19"];
+function BildUltra({ lang }: { lang: Lang }) {
+  const tag = (i: number) => new Date(Date.UTC(2026, 11, 28 + i)).toLocaleDateString(lang, { weekday: "short", timeZone: "UTC" }).replace(".", "");
+  return (
+    <div className="px-b px-b2" aria-hidden>
+      {[0, 1, 2, 3, 4].map((i) => <em key={i}>{tag(i)}</em>)}
+      {WOCHE.map((k, i) => (
+        <span key={i} className={i === 7 ? "ist-weg" : ""} style={{ ["--n" as string]: (i % 5) * 2 + Math.floor(i / 5) }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/kugel/${k}.webp`} alt="" width={72} height={72} loading="lazy" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {i === 7 ? <img className="ist-neu" src="/kugel/p16.webp" alt="" width={72} height={72} loading="lazy" /> : null}
+        </span>
+      ))}
+    </div>
+  );
+}
 const MAX = 120;
 
 export default function PreisSeite() {
@@ -89,91 +124,78 @@ export default function PreisSeite() {
   };
 
   return (
-    <div className="ps">
-      <div className="ps-steuer">
-        <label className="ps-regler">
-          <span className="ps-frage">{tx("wie")}</span>
-          <span className="ps-zahl" aria-live="polite">{n}</span>
-          <input
-            type="range"
-            min={1}
-            max={MAX}
-            value={n}
-            onChange={(e) => setN(Number(e.target.value))}
-            style={{ ["--p" as string]: `${((n - 1) / (MAX - 1)) * 100}%` }}
-            aria-label={tx("wie")}
-          />
-        </label>
-        <div className="ps-zyklus" role="radiogroup" aria-label={t("site.preise.cycle")}>
-          <button type="button" role="radio" aria-checked={!jahr} className={!jahr ? "is-on" : ""} onClick={() => setJahr(false)}>{t("site.preise.monthly")}</button>
-          <button type="button" role="radio" aria-checked={jahr} className={jahr ? "is-on" : ""} onClick={() => setJahr(true)}>
-            {t("site.preise.yearly")} <em>{t("site.preise.free2", { n: gratis })}</em>
-          </button>
+    <div className="px">
+      <section className="px-hero">
+        <div className="px-tx">
+          <h1>{t("site.price.h2", { p: proKopf("team") ?? "" })}</h1>
+          <p>{t("site.preise.heroText")}</p>
         </div>
+        <div className="px-feld" aria-hidden>
+          {Array.from({ length: MAX }, (_, i) => (
+            <i key={i} className={`${i < n ? "ist-da" : ""}${i >= STAFFEL_AB - 1 ? " ist-ab" : ""}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {i < 24 ? <img src={`/kugel/p${String(i + 1).padStart(2, "0")}.webp`} alt="" width={44} height={44} loading="lazy" /> : null}
+            </i>
+          ))}
+        </div>
+        <label className="px-regler">
+          <span className="px-frage">{tx("wie")}</span>
+          <b aria-live="polite">{n}</b>
+          <input type="range" min={1} max={MAX} value={n} onChange={(e) => setN(Number(e.target.value))} style={{ ["--p" as string]: `${((n - 1) / (MAX - 1)) * 100}%` }} aria-label={tx("wie")} />
+          <small className={n >= STAFFEL_AB ? "ist-an" : ""}>{tx("r2h", { n: STAFFEL_AB })}</small>
+        </label>
+        <div className="px-summe">
+          {(["team", "ultra"] as const).map((id) => <p key={id}><span>{TARIFE[id].name}</span><b>{euro(summe(id))}</b><small>{tx("monat")}</small></p>)}
+        </div>
+      </section>
+
+      <div className="px-zyklus" role="radiogroup" aria-label={t("site.preise.cycle")}>
+        <button type="button" role="radio" aria-checked={!jahr} className={!jahr ? "is-on" : ""} onClick={() => setJahr(false)}>{t("site.preise.monthly")}</button>
+        <button type="button" role="radio" aria-checked={jahr} className={jahr ? "is-on" : ""} onClick={() => setJahr(true)}>{t("site.preise.yearly")} <em>{t("site.preise.free2", { n: gratis })}</em></button>
       </div>
 
-      <div className="ps-karten">
+      <div className="px-karten">
         {IDS.map((id) => {
           const def = TARIFE[id];
           const top = id === "team";
           return (
-            <article key={id} className={`ps-karte is-${id}${top ? " is-top" : ""}`}>
-              <div className="ps-kopf">
-                <h3>{def.name}</h3>
-                {top && <span className="ps-chip">{t("site.preise.popular")}</span>}
-                {id === "ultra" && <span className="ps-chip">{tx("ultraChip")}</span>}
+            <article key={id} className={`px-k ist-${id}`}>
+              {id === "team" ? <BildPlus lang={lang as Lang} /> : id === "ultra" ? <BildUltra lang={lang as Lang} /> : null}
+              <div className="px-in">
+                <div className="px-links">
+                  <div className="px-kopf">
+                    <h3>{def.name}</h3>
+                    {top && <span className="px-chip">{t("site.preise.popular")}</span>}
+                    {id === "ultra" && <span className="px-chip">{tx("ultraChip")}</span>}
+                  </div>
+                  <p className="px-claim">{lang === "de" ? def.claim : t(`site.tarif.${id}.claim`)}</p>
+                  <p className="px-preis">
+                    <b>{id === "free" ? "0 €" : euro(preisKopf(id))}</b>
+                    <span>{id === "free" ? tx("frei") : `${tx("pro")}${jahr ? `, ${tx("jahrHin")}` : ""}`}</span>
+                  </p>
+                  {id !== "free" && (
+                    <p className="px-bei">
+                      <span>{n <= bisFest(id) ? tx("fest", { n: bisFest(id) }) : tx("bei", { n })}</span>
+                      <b>{euro(summe(id))} <small>{tx("monat")}</small></b>
+                    </p>
+                  )}
+                  <Link href={id === "free" ? "/register?von=preise" : `/register?von=preise&tarif=${id}`} className="px-cta">
+                    {id === "free" ? tx("start") : tx("waehle", { n: def.name })}
+                  </Link>
+                </div>
+                <ul className="px-liste">{merkmale(id).map((m) => <li key={m}><Haken /><span>{m}</span></li>)}</ul>
               </div>
-              <p className="ps-claim">{lang === "de" ? def.claim : t(`site.tarif.${id}.claim`)}</p>
-              <p className="ps-preis">
-                <b>{id === "free" ? "0 €" : euro(preisKopf(id))}</b>
-                <span>{id === "free" ? tx("frei") : `${tx("pro")}${jahr ? `, ${tx("jahrHin")}` : ""}`}</span>
-              </p>
-              <p className={`ps-summe${id === "free" ? " is-leer" : ""}`}>
-                {id === "free" ? (
-                  <span>&nbsp;</span>
-                ) : (
-                  <>
-                    <span>{n <= bisFest(id) ? tx("fest", { n: bisFest(id) }) : tx("bei", { n })}</span>
-                    <b>{euro(summe(id))} <small>{tx("monat")}</small></b>
-                  </>
-                )}
-              </p>
-              <Link
-                href={id === "free" ? "/register?von=preise" : `/register?von=preise&tarif=${id}`}
-                className={`ps-cta${top ? " is-hell" : ""}`}
-              >
-                {id === "free" ? tx("start") : tx("waehle", { n: def.name })}
-              </Link>
-              <ul className="ps-liste">
-                {merkmale(id).map((m) => (
-                  <li key={m}>
-                    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden><path d="M3.5 8.5 6.5 11.5 12.5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                    <span>{m}</span>
-                  </li>
-                ))}
-              </ul>
             </article>
           );
         })}
       </div>
-      <p className="ps-netto">{tx("netto")}</p>
+      <p className="px-netto">{tx("netto")}</p>
 
-      <section className="ps-garantie">
-        <div className="ps-gar-tx">
-          <h2>{tx("gH", { g: euro(GARANTIE_EUR), m: GARANTIE_MONATE })}</h2>
-          <p>{tx("gT")}</p>
-        </div>
-        <ul className="ps-gar-li">
-          <li><svg viewBox="0 0 12 12" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M2.5 6.4l2.3 2.3 4.7-5" /></svg>{tx("gSelbst")}</li>
-          {[1, 2, 3].map((n) => (
-            <li key={n}><svg viewBox="0 0 12 12" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M2.5 6.4l2.3 2.3 4.7-5" /></svg>{t(`site.garantie.${n}t`)}</li>
-          ))}
-        </ul>
-      </section>
+      <WunschGarantie art="preise" />
 
-      <section ref={rRef} className={`ps-regeln${rSeen ? " is-sicht" : ""}`}>
+      <section ref={rRef} className={`px-regeln ps-regeln${rSeen ? " is-sicht" : ""}`}>
         <h2>{tx("rH")}</h2>
-        <div className="ps-r3">
+        <div className="px-r3">
           <article><div className="ps-g ps-g1" aria-hidden>{["p04", "p03", "p07", "p01"].map((b, i) => (
             // eslint-disable-next-line @next/next/no-img-element
             <img key={b} src={`/kugel/${b}.webp`} alt="" width={44} height={44} style={{ ["--n" as string]: i }} />

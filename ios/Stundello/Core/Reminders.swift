@@ -312,7 +312,7 @@ struct ReminderSettings: View {
                                 }
                             } label: {
                                 HStack(spacing: 5) {
-                                    Text(T("%d Min.", reminders.prefs.lead)).font(.pt(15, .semibold)).monospacedDigit()
+                                    Text(T("%d Min.", reminders.prefs.lead)).font(.pt(15, .semibold))
                                     Image(systemName: "chevron.up.chevron.down").font(.mark(10, .bold))
                                 }
                                 .foregroundStyle(Palette.smallKeyGlyph).padding(.horizontal, 12).frame(height: 34).background(Palette.smallKey, in: Capsule())

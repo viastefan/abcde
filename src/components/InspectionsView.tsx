@@ -38,7 +38,7 @@ function downscale(file: File): Promise<string> {
 }
 
 const share = (i: Inspection) => Math.round((i.areas.filter((a) => a.done).length / Math.max(1, i.areas.length)) * 100);
-const tone = (p: number) => (p >= 90 ? "#253f67" : p >= 70 ? "#355a92" : "#d4462b");
+const tone = (p: number) => (p >= 90 ? "#4698ef" : p >= 70 ? "#5ea5f1" : "#d4462b");
 
 function Ring({ value, size, children }: { value: number; size: number; children?: React.ReactNode }) {
   const r = 44;

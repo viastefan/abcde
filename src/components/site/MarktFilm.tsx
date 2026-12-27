@@ -5,14 +5,18 @@ import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
 
 /**
- * Marktplatz als Film (Stefan, 26.12.2026): eine stehende Leinwand, fünf Szenen, die beim Scrollen
- * ineinander übergehen. Jede Szene hat ihren eigenen Hintergrund, ein großes Foto mit Menschen und
- * eine bewegte Grafik. Die Texte sind die bisherigen (site.mp.*); die vier Schritte des Ablaufs stehen jetzt hier.
- * Je Szene: --e = Auftritt (0 bis 1), --d = Abstand zur Mitte der Szene (−1 bis 1).
+ * Marktplatz als Film (Stefan, 26.12.2026, 18:51: „auf ganze Seite, smoother, am Handy echt scrollen"): fünf Szenen,
+ * jede füllt den ganzen Bildschirm und klebt oben (position: sticky). Die nächste schiebt sich beim Scrollen von unten
+ * darüber, die vorige weicht leicht nach hinten. Das Schieben macht der Browser selbst, kein Skript: es läuft 1:1 mit dem Finger.
+ * --p läuft über die ganze Szene: Bild und Schrift ziehen immer leicht mit, es steht beim Scrollen nie etwas still.
+ * Das Skript führt nur die Bewegung IN der Szene weich nach: --e = wie weit die Szene da ist, --a = wie weit die nächste sie verdeckt.
+ * Kopfzeile: html[data-kopf="weiss"], solange eine dunkle Szene darunter steht.
  */
 const N = 5;
-const glatt = (x: number) => { const v = Math.max(0, Math.min(1, x)); return v * v * (3 - 2 * v); };
-const KOEPFE = ["p07", "p04", "p20", "p22", "p19", "p14", "p11", "p16"];
+const HELL = [false, false, true, true, false];
+const klemm = (x: number) => Math.max(0, Math.min(1, x));
+const KOEPFE = ["p07", "p04", "p20", "p22", "", "p19", "p14", "p11", "p16"];
+const Glocke = () => <svg viewBox="0 0 24 24" aria-hidden><path d="M6 10a6 6 0 1 1 12 0c0 4.6 1.8 6 1.8 6H4.2S6 14.6 6 10zM10 19.5a2.2 2.2 0 0 0 4 0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const Stern = () => <svg viewBox="0 0 24 24" aria-hidden><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.2 1.2-6.5L2.5 9.5l6.6-.9z" fill="currentColor" /></svg>;
 const Haken = () => <svg viewBox="0 0 16 16" aria-hidden><path d="M3 8.6l3.3 3.3L13 4.8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
@@ -42,29 +46,39 @@ export default function MarktFilm() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { el.classList.add("ist-ruhig"); return; }
     const szenen = Array.from(el.querySelectorAll<HTMLElement>(".mf-s"));
     const balken = Array.from(el.querySelectorAll<HTMLElement>(".mf-zeit i"));
-    let raf = 0;
-    const mess = () => {
-      raf = 0;
-      const r = el.getBoundingClientRect();
-      const weg = Math.max(1, r.height - window.innerHeight);
-      const x = Math.max(0, Math.min(1, -r.top / weg)) * (N - 1 + 0.3);
-      el.style.setProperty("--x", x.toFixed(4));
+    const root = document.documentElement;
+    let raf = 0, ist = -1, H = 0, S = 0;
+    const zeichne = (x: number) => {
       szenen.forEach((s, i) => {
-        const d = Math.max(-1, Math.min(1, x - i));
-        const e = i === 0 ? 1 : glatt((d + 0.62) / 0.5);
-        s.style.setProperty("--d", d.toFixed(4));
-        s.style.setProperty("--e", e.toFixed(4));
-        s.style.setProperty("--a", glatt((d - 0.38) / 0.5).toFixed(4));
-        s.style.visibility = e <= 0 || d >= 0.9 && i < N - 1 ? "hidden" : "visible";
+        s.style.setProperty("--e", (i ? klemm((x - i * S + H) / H) : 1).toFixed(4));
+        s.style.setProperty("--p", (i < N - 1 ? klemm((x - i * S) / S) : 0).toFixed(4));
+        s.style.setProperty("--a", (i < N - 1 ? klemm((x - (i + 1) * S + H) / H) : 0).toFixed(4));
       });
-      balken.forEach((b, i) => b.style.setProperty("--b", Math.max(0, Math.min(1, x - i + 0.5)).toFixed(3)));
-      setAn(Math.max(0, Math.min(N - 1, Math.round(x - 0.08))));
+      balken.forEach((b, i) => b.style.setProperty("--b", klemm((x - i * S + H * 0.5) / S).toFixed(3)));
+      el.style.setProperty("--x", (x / (S * N)).toFixed(4));
+      setAn(Math.max(0, Math.min(N - 1, Math.floor((x + H * 0.45) / S))));
     };
-    const on = () => { if (!raf) raf = requestAnimationFrame(mess); };
-    mess();
+    const lauf = () => {
+      raf = 0;
+      const soll = -el.getBoundingClientRect().top;
+      // Weich nachführen: Mausräder springen, die Bewegung in der Szene soll trotzdem gleiten.
+      ist = ist < 0 && soll <= 0 ? soll : ist + (soll - ist) * 0.16;
+      if (Math.abs(soll - ist) < 0.4) ist = soll;
+      zeichne(ist);
+      // Kopfzeile: weiß auf dunklen Szenen, dunkel auf hellen, danach wieder wie überall.
+      const im = soll > -40 && soll < el.offsetHeight - 40;
+      const wo = (y: number) => Math.max(0, Math.min(N - 1, Math.floor((soll + y) / S)));
+      const da = wo(34);
+      el.classList.toggle("fuss-hell", HELL[wo(H - 28)]);
+      if (im) root.dataset.kopf = HELL[da] ? "klar" : "weiss"; else delete root.dataset.kopf;
+      if (ist !== soll) raf = requestAnimationFrame(lauf);
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(lauf); };
+    const mass = () => { H = szenen[0].offsetHeight; S = H * 1.32; ist = -el.getBoundingClientRect().top; on(); };
+    mass();
     window.addEventListener("scroll", on, { passive: true });
-    window.addEventListener("resize", on);
-    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); if (raf) cancelAnimationFrame(raf); };
+    window.addEventListener("resize", mass);
+    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", mass); if (raf) cancelAnimationFrame(raf); delete root.dataset.kopf; };
   }, []);
 
   const kl = (i: number) => `mf-s mf-s${i}${an === i ? " ist-an" : ""}${an > i ? " war-an" : ""}`;
@@ -83,8 +97,9 @@ export default function MarktFilm() {
   return (
     <section className="mf" ref={ref} aria-label={t("site.mp.h")}>
       <div className="mf-buehne">
+        <div className="mf-zeit" aria-hidden><span>{Array.from({ length: N }, (_, i) => <i key={i} />)}</span></div>
         {/* 0: Auftakt */}
-        <div className={kl(0)}>
+        <div className={kl(0)}><div className="mf-i">
           <div className="mf-bild">{bild("start")}</div>
           <div className="mf-tx">
             <h1><span>{t("site.mp.h")}</span> <span>{t("site.mp.hp")}</span></h1>
@@ -95,10 +110,10 @@ export default function MarktFilm() {
             </div>
           </div>
           <BetaSiegel />
-        </div>
+        </div></div>
 
         {/* 1: Einstellen */}
-        <div className={kl(1)}>
+        <div className={kl(1)}><div className="mf-i">
           <div className="mf-bild">{bild("betrieb")}</div>
           {titel(1)}
           <div className="mf-g mf-auftrag" aria-hidden>
@@ -107,22 +122,23 @@ export default function MarktFilm() {
             <b>Praxis Dr. Sommer</b><small>{t("site.mb.j1")}</small>
             <em>72 €</em>
           </div>
-        </div>
+        </div></div>
 
         {/* 2: Benachrichtigen */}
-        <div className={kl(2)}>
-          <div className="mf-wellen" aria-hidden><i /><i /><i /></div>
-          <div className="mf-koepfe" aria-hidden>
+        <div className={kl(2)}><div className="mf-i">
+                    <div className="mf-koepfe" aria-hidden>
             {KOEPFE.map((k, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <span key={k} className={`k${i}`} style={{ ["--i" as string]: i }}><img src={`/kugel/${k}.webp`} alt="" loading="lazy" /></span>
+              <span key={i} className={k ? "" : "ist-ruf"} style={{ ["--i" as string]: k ? 1 + Math.abs((i % 3) - 1) + Math.abs(Math.floor(i / 3) - 1) : 0 }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {k ? <img src={`/kugel/${k}.webp`} alt="" loading="lazy" /> : <Glocke />}
+              </span>
             ))}
           </div>
           {titel(2)}
-        </div>
+        </div></div>
 
         {/* 3: Zusagen */}
-        <div className={kl(3)}>
+        <div className={kl(3)}><div className="mf-i">
           <div className="mf-bild">{bild("kraft")}</div>
           {titel(3)}
           <div className="mf-g mf-profil" aria-hidden>
@@ -130,16 +146,14 @@ export default function MarktFilm() {
             <span className="mf-st">{[0, 1, 2, 3, 4].map((i) => <Stern key={i} />)}</span>
             <u><span>{t("site.mb.zusagen")}</span><Haken /></u>
           </div>
-        </div>
+        </div></div>
 
         {/* 4: Bewerten */}
-        <div className={kl(4)}>
+        <div className={kl(4)}><div className="mf-i">
           <div className="mf-bild">{bild("sterne")}</div>
           <div className="mf-sterne" aria-hidden>{[0, 1, 2, 3, 4].map((i) => <i key={i} style={{ ["--i" as string]: i }}><Stern /></i>)}</div>
           {titel(4)}
-        </div>
-
-        <div className="mf-zeit" aria-hidden>{Array.from({ length: N }, (_, i) => <i key={i} />)}</div>
+        </div></div>
       </div>
     </section>
   );

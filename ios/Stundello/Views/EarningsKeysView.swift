@@ -105,8 +105,8 @@ struct EarningsView: View {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text((isLead ? T("Löhne") : T("Dein Verdienst")) + ", " + monthLabel).font(.pt(15, .medium)).opacity(0.85).lineLimit(1)
-                    Text(Money.eur(total)).font(.fixed(44, .heavy)).tracking(-1.3).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6).contentTransition(.numericText(value: total))
-                    Text(Money.hours(minutes).replacingOccurrences(of: " h", with: " ") + T("Std.") + ", " + (approved == 1 ? T("1 Schicht freigegeben") : T("%d Schichten freigegeben", approved))).font(.pt(15, .medium)).monospacedDigit().opacity(0.85).lineLimit(1).minimumScaleFactor(0.85)
+                    Text(Money.eur(total)).font(.fixed(44, .heavy)).tracking(-1.3).lineLimit(1).minimumScaleFactor(0.6).contentTransition(.numericText(value: total))
+                    Text(Money.hours(minutes).replacingOccurrences(of: " h", with: " ") + T("Std.") + ", " + (approved == 1 ? T("1 Schicht freigegeben") : T("%d Schichten freigegeben", approved))).font(.pt(15, .medium)).opacity(0.85).lineLimit(1).minimumScaleFactor(0.85)
                 }
                 if isLead, total > 0, rows.filter({ ($0.totalAmount ?? 0) > 0 }).count > 1 { shares }
                 if open > 0 {
@@ -114,9 +114,8 @@ struct EarningsView: View {
                         HStack(spacing: 10) {
                             Text(open == 1 ? T("1 Schicht wartet auf Freigabe") : T("%d Schichten warten auf Freigabe", open)).font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.85)
                             Spacer(minLength: 4)
-                            Image(systemName: "chevron.right").font(.mark(12, .bold))
                         }
-                        .foregroundStyle(Color(hex: 0x12343A)).padding(.horizontal, 16).frame(minHeight: 46).background(.white.opacity(0.94), in: Capsule()).contentShape(Capsule())
+                        .foregroundStyle(Palette.startGlyph).padding(.horizontal, 16).frame(minHeight: 46).background(Palette.calm, in: Capsule()).contentShape(Capsule())
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -130,7 +129,7 @@ struct EarningsView: View {
         return GeometryReader { g in
             HStack(spacing: 3) {
                 ForEach(Array(list.enumerated()), id: \.element.id) { i, r in
-                    Capsule().fill(.white.opacity(max(0.28, 1 - Double(i) * 0.2))).frame(width: max(6, (g.size.width - CGFloat(list.count - 1) * 3) * CGFloat((r.totalAmount ?? 0) / max(total, 0.01))))
+                    Capsule().fill(PageTone.money.opacity(max(0.28, 1 - Double(i) * 0.2))).frame(width: max(6, (g.size.width - CGFloat(list.count - 1) * 3) * CGFloat((r.totalAmount ?? 0) / max(total, 0.01))))
                 }
             }
         }
@@ -141,10 +140,10 @@ struct EarningsView: View {
     /// Zeilen in einer Größe. Den Balken gibt es erst, wenn es mehr als einen Teil zu vergleichen gibt.
     private func breakdown(_ r: WageRow) -> some View {
         var parts: [(String, Double, Color)] = []
-        parts.append((T("Grundlohn"), r.baseAmount ?? 0, Color(light: 0x2C4A6E, dark: 0x3F6FAE)))
-        parts.append((T("Nacht"), r.nightAmount ?? 0, Color(light: 0x3F6FAE, dark: 0x91ADD8)))
+        parts.append((T("Grundlohn"), r.baseAmount ?? 0, Color(light: 0x2F7FD6, dark: 0x4B9BF0)))
+        parts.append((T("Nacht"), r.nightAmount ?? 0, Color(light: 0x8CC3FB, dark: 0x9CCBFA)))
         parts.append((T("Sonntag"), r.sundayAmount ?? 0, Color(hex: 0x7AC3FF)))
-        parts.append((T("Feiertag"), r.holidayAmount ?? 0, Color(light: 0x91ADD8, dark: 0xC3D3EA)))
+        parts.append((T("Feiertag"), r.holidayAmount ?? 0, Color(light: 0xA9D0F9, dark: 0xC9CDD3)))
         parts.append((T("Bonus"), r.bonusAmount ?? 0, Color(hex: 0xE9B90F)))
         parts = parts.filter { (p: (String, Double, Color)) -> Bool in p.1 > 0 }
         let sum: Double = max(0.01, parts.reduce(0.0) { (s: Double, p: (String, Double, Color)) -> Double in s + p.1 })
@@ -190,7 +189,7 @@ struct EarningsView: View {
             if let dot { Circle().fill(dot).frame(width: 8, height: 8) }
             Text(name).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
             Spacer(minLength: 8)
-            Text(value).font(.pt(15, .semibold)).monospacedDigit().foregroundStyle(Palette.ink)
+            Text(value).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
         }
         .lineLimit(1).frame(minHeight: 46)
     }
@@ -203,7 +202,7 @@ struct EarningsView: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text(r.name ?? r.email).font(Typo.strong).foregroundStyle(Palette.ink)
                     Spacer(minLength: 8)
-                    Text(Money.eur(r.totalAmount)).font(Typo.strong).monospacedDigit().foregroundStyle((r.totalAmount ?? 0) > 0 ? Palette.ink : Palette.faint)
+                    Text(Money.eur(r.totalAmount)).font(Typo.strong).foregroundStyle((r.totalAmount ?? 0) > 0 ? Palette.ink : Palette.faint)
                 }
                 .lineLimit(1)
                 // Den Balken gibt es erst, wenn es etwas zu vergleichen gibt.
@@ -215,7 +214,7 @@ struct EarningsView: View {
                     }
                     .frame(height: 6)
                 }
-                Text(subline(r)).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1)
+                Text(subline(r)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
             }
         }
         .padding(.horizontal, 12).padding(.vertical, 11)
@@ -294,7 +293,7 @@ struct KeysView: View {
                             if items.count <= 24 {
                                 HStack(spacing: 5) {
                                     ForEach(items.sorted { ($0.holderName == nil ? 0 : 1) < ($1.holderName == nil ? 0 : 1) }) { k in
-                                        Capsule().fill(.white.opacity(k.holderName == nil ? 0.95 : 0.24)).frame(maxWidth: 18).frame(height: 6)
+                                        Capsule().fill(k.holderName == nil ? PageTone.keys : Palette.wellKey).frame(maxWidth: 18).frame(height: 6)
                                     }
                                 }
                                 .accessibilityHidden(true)
@@ -356,7 +355,7 @@ struct KeysView: View {
     private func keyRow(_ k: KeyItem) -> some View {
         Button { Haptics.tap(); issuing = k } label: {
             HStack(spacing: 12) {
-                SunkIcon(name: "schluessel", size: 30, look: k.holderName == nil ? .tone(PageTone.keys) : .grey).frame(width: 42)
+                SunkIcon(name: "schluessel", size: 30).frame(width: 42)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(k.label).font(.pt(17, .medium)).foregroundStyle(Palette.ink).lineLimit(1)
                     if let n = k.note, !n.isEmpty { Text(n).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading) }
@@ -420,7 +419,7 @@ struct KeyAddSheet: View {
                                     Text(s.name).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
                                 }
                                 .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 6)
-                                .background(on ? Palette.action : Palette.fill, in: Capsule())
+                                .background(on ? Palette.calm : Palette.fill, in: Capsule())
                             }.buttonStyle(PressStyle())
                         }
                     }

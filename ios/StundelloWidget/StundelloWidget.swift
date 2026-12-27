@@ -17,7 +17,7 @@ struct ShiftLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: ShiftActivity.self) { ctx in
             LockCard(attributes: ctx.attributes, state: ctx.state, late: ctx.isStale)
-                .activityBackgroundTint(Color(0x0A132A).opacity(0.82))
+                .activityBackgroundTint(Color(0x0D0F11).opacity(0.82))
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { ctx in
             DynamicIsland {
@@ -84,7 +84,7 @@ private struct StartKey: View {
                 Text(attributes.words.start).font(.system(size: 16, weight: .semibold))
             }
             .foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 42)
-            .background(Color(0x3F6FAE), in: Capsule())
+            .background(Color(0x4B9BF0), in: Capsule())
         }
     }
 }

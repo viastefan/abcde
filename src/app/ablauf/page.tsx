@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     siteName: BRAND.name,
     title: `So funktioniert es — ${BRAND.name}`,
     description: "Schicht starten, arbeiten, fertig — der Ablauf in drei Schritten.",
-    images: [{ url: "/og-stundello.png", width: 1200, height: 630, alt: BRAND.name }],
+    images: [{ url: "/og-stundello.png?v=5", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
 
@@ -84,8 +84,8 @@ export default function AblaufPage() {
                 </div>
                 <div className="abl-bild" aria-hidden>
                   <i className={`mu mu-${["himmel", "wiese", "sand"][i]}`} />
-                  {i === 0 && <Iphone src="/media/handy/heute.webp" />}
-                  {i === 1 && <Iphone src="/media/handy/aufgaben.webp" />}
+                  {i === 0 && <Iphone src="/media/handy/heute.webp?v=8" />}
+                  {i === 1 && <Iphone src="/media/handy/aufgaben.webp?v=8" />}
                   {i === 2 && (
                     <div className="abl-doc">
                       <b>Stundenzettel</b>

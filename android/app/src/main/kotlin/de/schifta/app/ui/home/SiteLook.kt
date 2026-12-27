@@ -1,5 +1,6 @@
 package de.schifta.app.ui.home
 
+import androidx.compose.runtime.key
 import de.schifta.app.ui.components.LocalPhotos
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.asImageBitmap
@@ -21,7 +22,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import de.schifta.app.ui.theme.painterResource
-import de.schifta.app.ui.theme.toneTile
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.schifta.app.R
@@ -50,10 +50,10 @@ class SiteLooks(records: List<SiteRecord>) {
 
     private companion object {
         val KINDS = mapOf(
-            "praxis" to 0xFF3E6AAD, "klinik" to 0xFF253F67, "buero" to 0xFF3F6FAE, "fitness" to 0xFF3F6BAE, "schule" to 0xFF5B5BD6,
+            "praxis" to 0xFF4B9BF0, "klinik" to 0xFF2F7FD6, "buero" to 0xFF4B9BF0, "fitness" to 0xFF4B9BF0, "schule" to 0xFF5B5BD6,
             "kita" to 0xFFE25C9B, "hotel" to 0xFF8E5CE6, "gastro" to 0xFFD69A1E, "laden" to 0xFF18A3A3, "lager" to 0xFF5F6F86,
-            "wohnen" to 0xFF2FA36B, "treppenhaus" to 0xFF6B7280, "bank" to 0xFF3C8D5A, "auto" to 0xFF27426B, "werkstatt" to 0xFF4A5568,
-            "kirche" to 0xFF8A7A64, "sonst" to 0xFF27426B,
+            "wohnen" to 0xFF2FA36B, "treppenhaus" to 0xFF6B7280, "bank" to 0xFF3C8D5A, "auto" to 0xFF4B9BF0, "werkstatt" to 0xFF4A5568,
+            "kirche" to 0xFF8A7A64, "sonst" to 0xFF4B9BF0,
         )
         val WORDS = listOf(
             "praxis" to listOf("praxis", "arzt", "dr.", "zahn", "physio", "therap"),
@@ -119,14 +119,14 @@ private val STOCK = mapOf(
 private val NO_PEOPLE = setOf("praxis-raum-1", "schule-raum-1", "gastro-kueche", "objekt-bad", "buero-raum-1")
 fun stockPhotos(kind: String): List<String> = (STOCK[kind].orEmpty() + STOCK.values.flatten()).distinct().filter { it in NO_PEOPLE }
 
-/** Zeichen der Branche: weiß auf der Objektfarbe, auf der farbigen Karte umgekehrt. */
+/** Zeichen der Branche in der Objektfarbe auf ruhigem Grund, keine farbige Kachel (Stefan, 26.12.2026, 22:16). */
 @Composable
 fun SiteMark(name: String, size: Dp = 44.dp, onColor: Boolean = false) {
     val looks = LocalSites.current
     val color = looks.color(name)
     val shape = RoundedCornerShape(size * 0.32f)
-    Box(if (onColor) Modifier.size(size).clip(shape).background(Color.White) else Modifier.size(size).toneTile(color, shape), contentAlignment = Alignment.Center) {
-        Icon(painterResource(SIGNS[looks.kind(name)] ?: R.drawable.site_sonst), contentDescription = null, tint = if (onColor) color else Color.White, modifier = Modifier.size(size * 0.54f))
+    Box(Modifier.size(size).clip(shape).background(if (onColor) Color.White else de.schifta.app.ui.theme.Schifta.colors.fill), contentAlignment = Alignment.Center) {
+        Icon(painterResource(SIGNS[looks.kind(name)] ?: R.drawable.site_sonst), contentDescription = null, tint = color, modifier = Modifier.size(size * 0.54f))
     }
 }
 
@@ -135,7 +135,8 @@ fun SiteMark(name: String, size: Dp = 44.dp, onColor: Boolean = false) {
 fun SiteThumb(name: String, size: Dp = 64.dp) {
     val photos = LocalPhotos.current
     val address = LocalSites.current.photo(name)
-    val picture by produceState(address?.let { photos?.now(it) }, address) { value = address?.let { photos?.load(it) } }
+    // Das Bild gehört zur Adresse, nicht zur Zeile: rückt jemand anderes nach, darf nie das alte Gesicht stehen bleiben.
+    val picture = key(address) { produceState(address?.let { photos?.now(it) }, address) { value = address?.let { photos?.load(it) } }.value }
     val shot = picture
     if (shot == null) SiteMark(name, size) else Image(shot.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(size).clip(RoundedCornerShape(size * 0.32f)))
 }

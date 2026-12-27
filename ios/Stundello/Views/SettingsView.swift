@@ -145,19 +145,19 @@ struct SettingsView: View {
             // Ist kein Bild da, stehen dort die Anfangsbuchstaben.
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(state.me?.name ?? "").font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
-                    // Der Tarif steht ruhig in derselben Zeile, ohne Marke und Zeichen (Stefan, 26.12.2026, 13:33).
-                    Text([accountLine, tarif.map { TarifTag.word($0) } ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(15, .medium)).foregroundStyle(.white.opacity(0.9)).lineLimit(1)
-                    Text(mail ?? "").font(.pt(14, .medium)).foregroundStyle(.white.opacity(0.75)).lineLimit(1).truncationMode(.middle)
-                    if state.isDemo { Text(T("Demo mit Beispiel-Daten")).font(.pt(14, .medium)).foregroundStyle(.white.opacity(0.7)).lineLimit(1) }
+                    Text(state.me?.name ?? "").font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
+                    // Tarif und Rolle als Marken, Ultra in Himmelblau (Stefan, 26.12.2026, 23:50).
+                    HStack(spacing: 6) { if let tarif { TarifTag(tarif: tarif) }; if !accountLine.isEmpty { SoftTag(text: accountLine) } }.padding(.top, 4).padding(.bottom, 5)
+                    Text(mail ?? "").font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).truncationMode(.middle)
+                    if state.isDemo { Text(T("Demo mit Beispiel-Daten")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1) }
                     if seen {
                         HStack(spacing: 7) {
                             Image(systemName: "person.text.rectangle").font(.mark(14, .semibold))
                             Text(T("Meine Karte ansehen")).font(.pt(15, .semibold)).lineLimit(1).fixedSize()
                         }
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Palette.ink)
                         .padding(.horizontal, 14).frame(height: 38)
-                        .background(Color.white.opacity(0.2), in: Capsule())
+                        .background(Palette.wellKey, in: Capsule())
                         .padding(.top, 10)
                     }
                 }
@@ -168,7 +168,7 @@ struct SettingsView: View {
             .multilineTextAlignment(.leading)
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background { TileGlow().clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)) }
+            .background { SunkGround(radius: Metrics.cardRadius) }
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
@@ -213,10 +213,7 @@ struct SettingsView: View {
                     Spacer(minLength: 92)
                 }
                 .padding(20).frame(maxWidth: .infinity, minHeight: 112, alignment: .leading)
-                .background(alignment: .trailing) {
-                    SunkIcon(name: "einstellungen", size: 124).offset(x: 18, y: 6)
-                        .frame(maxHeight: .infinity).clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
-                }
+                .background { Color.clear.cutMark(118, radius: Metrics.cardRadius) { SunkIcon(name: "einstellungen", size: 118) } }
                 .cardGround()
                 .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
             }
@@ -457,9 +454,7 @@ struct SettingsView: View {
 /// Schon entschieden: die Einstellungen des Geräts.
 struct LocationSettingCard: View {
     @ObservedObject var location: LocationManager
-    @Environment(\.openURL) private var openURL
-    @State private var showIntro = false
-    @State private var showLocInfo = false
+    @State private var showSheet = false
     @EnvironmentObject private var state: AppState
     @State private var required = true
 
@@ -477,41 +472,17 @@ struct LocationSettingCard: View {
     var body: some View {
         Card(rows: true) {
             VStack(alignment: .leading, spacing: 0) {
-                Button {
-                    if location.isUndecided { showIntro = true } else { showLocInfo = true }
-                } label: {
-                    // Nur die Zeile wie überall sonst; die Erklärung kommt beim Antippen (Stefan, 26.12.2026, 07:39).
+                // Eine Zeile, alles Weitere im eigenen Fenster (Stefan, 26.12.2026, 23:04; LocationSheet.swift).
+                Button { Haptics.tap(); showSheet = true } label: {
                     RowLabel(symbol: "location.fill", title: T("Standort bei Schichten"), value: value, showsChevron: true).padding(.horizontal, 12)
                 }
                 .buttonStyle(PressStyle())
-                .confirmationDialog(T("Standort bei Schichten"), isPresented: $showLocInfo, titleVisibility: .visible) {
-                    Button(T("Einstellungen öffnen")) { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
-                    Button(T("Abbrechen"), role: .cancel) {}
-                } message: {
-                    if state.lens == .admin { Text(T("Angestellte starten eine Schicht nur mit erlaubtem Standort. Erfasst wird ein Punkt beim Start und einer beim Ende.")) } else {
-                    Text(state.mustLocate
-                         ? T("Nur in diesem Moment, nie im Hintergrund. Deine Firma verlangt den Standort beim Schichtstart.")
-                         : T("Nur in diesem Moment, nie im Hintergrund. Ohne Standort arbeitet die App genauso."))
-                    }
-                }
-                // Leitung: Standort beim Schichtstart von Angestellten verlangen (Vorgabe an).
-                if state.lens == .admin, state.company?.company != nil {
-                    Toggle(isOn: Binding(get: { required }, set: { on in required = on; Task { await save(on) } })) {
-                        Text(T("Standort beim Schichtstart verlangen")).font(Typo.row).foregroundStyle(Palette.ink)
-                    }
-                    // Nur Titel und Schalter; was der Schalter bewirkt, steht beim Tipp auf die Zeile darüber (Stefan, 26.12.2026, 10:50).
-                    .tint(Palette.switchOn)
-                    .padding(.horizontal, 12).padding(.vertical, 9)
-                }
             }
+        }
+        .sheet(isPresented: $showSheet) {
+            LocationSheet(location: location, required: $required) { on in Task { await save(on) } }.environmentObject(state).presentationDetents([.large]).schiftaSheet()
         }
         .task { required = state.company?.company?.locationRequired ?? true }
-        .sheet(isPresented: $showIntro) {
-            LocationIntroSheet {
-                showIntro = false
-                Task { await location.requestAuthorization() }
-            }
-        }
     }
 }
 
@@ -665,26 +636,39 @@ struct MarketTeaser: View {
     var text: String? = nil
     var key: String? = nil
     @Environment(\.accessibilityReduceMotion) private var still
+    @Environment(\.colorScheme) private var scheme
+    private var dark: Bool { scheme == .dark }
     @State private var on = false
     var body: some View {
-        // Der Stand wächst aus dem Boden der Karte heraus und läuft über den Rand, statt klein daneben zu stehen; der Grund glänzt wie
+        // Der Stand steht groß in der Karte, der Grund glänzt wie
         // geputzte Fliesen, wie die Profil- und die Team-Karte (Stefan, 26.12.2026, 12:34).
         VStack(alignment: .leading, spacing: 4) {
+            if title == nil { BetaTag().padding(.bottom, 5) }
             Text(title ?? T("Marktplatz")).font(.pt(22, .heavy)).tracking(-0.4).lineLimit(title == nil ? 1 : 2).fixedSize(horizontal: false, vertical: true)
             Text(text ?? (lead ? T("Fehlt jemand? Aufträge an Selbstständige vergeben.") : T("Aufträge in deiner Nähe, sofort annehmen.")))
                 .font(.pt(15, .medium)).opacity(0.86).fixedSize(horizontal: false, vertical: true)
-            Text(key ?? (lead ? T("Auftrag einstellen") : T("Aufträge ansehen"))).font(.pt(15, .semibold)).foregroundStyle(Color(hex: 0x1B2D45)).lineLimit(1)
-                .padding(.horizontal, 16).frame(height: 38).background(.white.opacity(0.94), in: Capsule()).padding(.top, 12)
+            // In „Mehr" ohne Taste: die ganze Karte öffnet den Marktplatz (Stefan, 27.12.2026, 00:54).
+            if let key {
+                Text(key).font(.pt(15, .semibold)).foregroundStyle(Palette.startGlyph).lineLimit(1)
+                    .padding(.horizontal, 16).frame(height: 38).background(Palette.calm, in: Capsule()).padding(.top, 12)
+            }
         }
-        .foregroundStyle(.white).multilineTextAlignment(.leading)
-        .padding(.leading, 20).padding(.vertical, 20).padding(.trailing, 152)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
+        .padding(.leading, 20).padding(.vertical, 20).padding(.trailing, 184)
+        .frame(maxWidth: .infinity, minHeight: 184, alignment: .leading)
         .background {
             ZStack(alignment: .bottomTrailing) {
-                TileGlow()
-                RadialGradient(colors: [Color(hex: 0xF3E4C4).opacity(on ? 0.42 : 0.24), Color(hex: 0xF3D9A6).opacity(0)], center: UnitPoint(x: 0.84, y: 0.5), startRadius: 0, endRadius: 170)
-                Image("figur-markt").resizable().scaledToFit().frame(width: 176).offset(x: 24, y: 18)
+                SunkGround(tone: PageTone.keys)
+                // Die Farben der App: Hellblau, unten ein Hauch Sand (Stefan, 26.12.2026, 23:04: „unser neuer Theme").
+                LinearGradient(stops: [.init(color: Palette.calm.opacity(0), location: 0.25), .init(color: Palette.calm.opacity(dark ? (on ? 0.13 : 0.09) : (on ? 0.26 : 0.18)), location: 1)], startPoint: .leading, endPoint: .topTrailing)
+                RadialGradient(colors: [Color(hex: 0xEBD3A2).opacity(dark ? (on ? 0.12 : 0.07) : (on ? 0.5 : 0.34)), Color(hex: 0xEBD3A2).opacity(0)], center: UnitPoint(x: 0.9, y: 1.05), startRadius: 0, endRadius: 170)
             }
+            // Groß und rechts wie unten von der Karte angeschnitten, nichts ragt mehr heraus (Stefan, 27.12.2026, 00:54). Als Auflage, damit
+            // seine Höhe den Grund nicht verschiebt.
+            .overlay(alignment: .bottomTrailing) { Image("figur-markt").resizable().scaledToFit().frame(width: 238)
+                // Im Dunkeln läuft der Stand unten in die Karte aus, statt hart abzuschneiden (Stefan, 27.12.2026, 14:27: „eingebettet").
+                .mask { LinearGradient(stops: [.init(color: .black, location: 0.6), .init(color: .black.opacity(dark ? 0.3 : 1), location: 0.86)], startPoint: .top, endPoint: .bottom) }
+                .offset(x: 58, y: on ? 29 : 32).accessibilityHidden(true) }
         }
         .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
         .contentShape(Rectangle())

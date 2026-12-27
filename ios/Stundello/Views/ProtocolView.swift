@@ -45,7 +45,7 @@ struct ProtocolView: View {
         [
             Area(id: "zeiten", name: T("Zeiten"), symbol: "clock.fill", color: Palette.link),
             Area(id: "plan", name: T("Plan"), symbol: "calendar", color: Color(hex: 0x7A5AE0)),
-            Area(id: "geld", name: T("Geld"), symbol: "eurosign", color: Color(hex: 0x2C4B7A)),
+            Area(id: "geld", name: T("Geld"), symbol: "eurosign", color: Palette.good),
             Area(id: "team", name: T("Team"), symbol: "person.2.fill", color: Color(hex: 0xD9577E)),
             Area(id: "objekte", name: T("Objekte"), symbol: "building.2.fill", color: Color(hex: 0x0E8A8A)),
             Area(id: "system", name: T("System"), symbol: "gearshape.fill", color: Color(hex: 0x7B7F87)),
@@ -94,7 +94,7 @@ struct ProtocolView: View {
         return VStack(alignment: .leading, spacing: 18) {
             HStack(spacing: 14) {
                 Image(systemName: ok ? "checkmark.shield.fill" : "exclamationmark.shield.fill")
-                    .font(.mark(30, .bold)).foregroundStyle(ok ? Color(hex: 0x3F6FAE) : Color(hex: 0xFF8A7A))
+                    .font(.mark(30, .bold)).foregroundStyle(ok ? Color(hex: 0x4B9BF0) : Color(hex: 0xFF8A7A))
                     .frame(width: 60, height: 60).background(.white.opacity(0.1), in: Circle())
                     .scaleEffect(shown ? 1 : 0.7).animation(.spring(response: 0.5, dampingFraction: 0.6), value: shown)
                 VStack(alignment: .leading, spacing: 2) {
@@ -161,7 +161,7 @@ struct ProtocolView: View {
                 if let symbol { Image(systemName: symbol).font(.mark(13, .bold)).foregroundStyle(on ? Palette.startGlyph : color) }
                 Text(t).font(.pt(16, .bold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
             }
-            .padding(.horizontal, 16).frame(height: 42).background(on ? Palette.action : Palette.surface, in: Capsule())
+            .padding(.horizontal, 16).frame(height: 42).background(on ? Palette.calm : Palette.surface, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }
@@ -192,7 +192,7 @@ struct ProtocolView: View {
                 .frame(width: 38, height: 38).background(a.color.gradient, in: Circle())
             VStack(alignment: .leading, spacing: 4) {
                 Text(e.text).font(Typo.strong).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-                Text(e.name + ", " + Fmt.time(iso: e.at)).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft)
+                Text(e.name + ", " + Fmt.time(iso: e.at)).font(Typo.small).foregroundStyle(Palette.soft)
                 if let no = e.no, let seal = e.seal {
                     Label(T("Nr. %d", no) + " · " + String(seal.prefix(6)), systemImage: "checkmark.seal.fill").font(.pt(14, .semibold)).monospaced().foregroundStyle(Palette.faint)
                 }

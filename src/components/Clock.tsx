@@ -11,6 +11,7 @@ import { naechsteMotivation } from "@/lib/motivation";
 import { naechsterSchlussSatz } from "@/lib/schichtende";
 import { useFreshSites } from "./FreshSite";
 import GoogleMap from "./GoogleMap";
+import { meldeProblem } from "./ProblemHost";
 import Avatar from "./Avatar";
 import ObjectIcon from "./ObjectIcon";
 import ObjectHead from "./ObjectHead";
@@ -178,7 +179,7 @@ export function SignaturePad({ onSave, busy }: { onSave: (dataUrl: string) => vo
       ctx.lineWidth = 2.2 * dpr;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      ctx.strokeStyle = "#03060e";
+      ctx.strokeStyle = "#050607";
     }
   }, []);
 
@@ -784,7 +785,9 @@ export default function Clock({
         queueOffline(kind, geo, useLabel);
       } else if (res && !res.ok) {
         const errData = (await res.json().catch(() => null)) as { error?: string } | null;
-        setHint(errData?.error || "Fehlgeschlagen — bitte erneut versuchen.");
+        // Läuft schon eine Schicht (doppelt getippt, anderes Gerät): einfach den echten Stand zeigen.
+        if (res.status === 409 || (res.status === 400 && errData?.error?.startsWith("Aktion passt nicht"))) void onChanged();
+        else meldeProblem({ error: errData?.error || "Der Server hat nicht geantwortet, wie er soll.", where: kind === "start" ? "Schicht starten" : kind === "stop" ? "Schicht beenden" : "Pause", retry: () => void act(kind, startLabel) });
       } else if (res?.ok) {
       if (kind === "start") {
         setLabel("");
@@ -1187,7 +1190,7 @@ export default function Clock({
             lng: activeSite.lng,
             label: activeSite.name,
             sub: activeSite.address || "Objekt",
-            color: atSite ? "#3f6fae" : "#0a132a",
+            color: atSite ? "#4b9bf0" : "#121314",
             href: osmPointUrl(activeSite.lat, activeSite.lng),
           },
         ]
@@ -1244,7 +1247,7 @@ export default function Clock({
               lng: preSite.lng,
               label: preSite.name,
               sub: preSite.address || "Objekt",
-              color: "#0a132a",
+              color: "#121314",
               href: osmPointUrl(preSite.lat, preSite.lng),
             },
           ]

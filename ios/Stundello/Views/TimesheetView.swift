@@ -93,47 +93,37 @@ struct TimesheetView: View {
             }
             VStack(alignment: .leading, spacing: 0) {
                 (Text(verbatim: String(format: "%d:%02d", minutes / 60, minutes % 60)).font(.fixed(46, .heavy)).tracking(-1.4) + Text(verbatim: " " + T("Std.")).font(.fixed(20, .semibold)))
-                    .monospacedDigit().contentTransition(.numericText(value: Double(minutes)))
+                    .contentTransition(.numericText(value: Double(minutes)))
                 Text(monthShifts.count == 1 ? T("1 Schicht, Pausen abgezogen") : T("%d Schichten, Pausen abgezogen", monthShifts.count)).font(.pt(15, .medium)).opacity(0.85)
             }
-            bars
+            dots
             Menu {
                 Button { openPDF() } label: { Label(T("Nur diesen Monat als PDF"), systemImage: "doc") }
                 Button { showExport = true } label: { Label(T("Zeitraum selbst wählen"), systemImage: "calendar") }
             } label: {
                 HStack(spacing: 8) {
-                    if loadingPDF { ProgressView().tint(Color(hex: 0x1B2D45)) } else { Image(systemName: "arrow.down.doc").font(.mark(15, .semibold)) }
+                    if loadingPDF { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "arrow.down.doc").font(.mark(15, .semibold)) }
                     Text(T("PDF laden")).font(.pt(17, .semibold))
                 }
-                .foregroundStyle(Color(hex: 0x1B2D45)).frame(maxWidth: .infinity, minHeight: 48).background(.white.opacity(0.95), in: Capsule())
+                .foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.calm, in: Capsule())
             }
             .disabled(loadingPDF)
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(Palette.ink)
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-        .background { DoneGlow(tone: PageTone.hours).clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous)) }
+        .background { SunkGround(tone: PageTone.hours, radius: 28) }
     }
 
     private func arrow(_ symbol: String, _ label: String, off: Bool, _ run: @escaping () -> Void) -> some View {
-        Button(action: run) { Image(systemName: symbol).font(.mark(14, .bold)).frame(width: 38, height: 38).background(.white.opacity(0.18), in: Circle()).contentShape(Circle()) }
+        Button(action: run) { Image(systemName: symbol).font(.mark(14, .bold)).frame(width: 38, height: 38).background(Palette.wellKey, in: Circle()).contentShape(Circle()) }
             .buttonStyle(PressStyle()).disabled(off).opacity(off ? 0.35 : 1).accessibilityLabel(label)
     }
 
-    /// Jeder Tag des Monats als Balken, so hoch wie die Stunden an dem Tag. Tage ohne Arbeit sind ein Punkt.
-    private var bars: some View {
-        let cal = Calendar.current
-        let days = cal.range(of: .day, in: .month, for: month)?.count ?? 30
+    /// Jeder Tag des Monats als Spalte aus Punkten (`DotDays`).
+    private var dots: some View {
         var by = [Int: Double]()
-        for s in monthShifts { if let d = s.startDate { by[cal.component(.day, from: d), default: 0] += s.netMs() / 3_600_000 } }
-        let top = max(4, by.values.max() ?? 0)
-        return HStack(alignment: .bottom, spacing: 3) {
-            ForEach(1...days, id: \.self) { d in
-                let h = by[d] ?? 0
-                Capsule().fill(.white.opacity(h > 0 ? 0.95 : 0.24)).frame(maxWidth: .infinity).frame(height: h > 0 ? max(8, 54 * CGFloat(h / top)) : 5)
-            }
-        }
-        .frame(height: 54, alignment: .bottom)
-        .accessibilityHidden(true)
+        for s in monthShifts { if let d = s.startDate { by[Calendar.current.component(.day, from: d), default: 0] += s.netMs() / 3_600_000 } }
+        return DotDays(month: month, hours: by)
     }
 
     // MARK: Wochen
@@ -155,7 +145,7 @@ struct TimesheetView: View {
             HStack {
                 Text(w.title).sectionHead()
                 Spacer(minLength: 8)
-                Text(Fmt.duration(ms: w.shifts.reduce(0) { $0 + $1.netMs() })).font(Typo.heading).monospacedDigit().foregroundStyle(Palette.faint)
+                Text(Fmt.duration(ms: w.shifts.reduce(0) { $0 + $1.netMs() })).font(Typo.heading).foregroundStyle(Palette.faint)
             }
             .padding(.horizontal, 4)
             VStack(spacing: 0) { ForEach(w.shifts) { ShiftLogRow(shift: $0) } }
@@ -187,7 +177,7 @@ struct TimesheetView: View {
                             Text(wageStatus(line.status)).font(Typo.small).foregroundStyle(Palette.soft)
                         }
                         Spacer(minLength: 8)
-                        Text(T("%@ brutto", Fmt.euro(line.amount ?? 0))).font(Typo.strong).monospacedDigit().foregroundStyle(Palette.ink)
+                        Text(T("%@ brutto", Fmt.euro(line.amount ?? 0))).font(Typo.strong).foregroundStyle(Palette.ink)
                     }
                     .lineLimit(1).padding(.horizontal, 18).padding(.vertical, 10)
                 }

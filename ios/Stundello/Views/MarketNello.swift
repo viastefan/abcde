@@ -120,7 +120,7 @@ struct MarketPostSheet: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, l.mine ? 18 : 0).padding(.vertical, l.mine ? 12 : 0)
-            .background { if l.mine { RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Palette.action) } }
+            .background { if l.mine { RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Palette.calm) } }
             if !l.mine { Spacer(minLength: 12) }
         }
         .transition(.asymmetric(insertion: .offset(y: 18).combined(with: .opacity), removal: .opacity))
@@ -140,7 +140,7 @@ struct MarketPostSheet: View {
                                         Image(systemName: f.icon).font(.mark(11, .bold))
                                         Text(f.text).font(.pt(14, .semibold)).lineLimit(1).contentTransition(.opacity)
                                     }
-                                    .foregroundStyle(Palette.link).padding(.horizontal, 11).frame(height: 32).background(Palette.action.opacity(0.15), in: Capsule())
+                                    .foregroundStyle(Palette.link).padding(.horizontal, 11).frame(height: 32).background(Palette.calm.opacity(0.15), in: Capsule())
                                 }
                                 .buttonStyle(PressStyle()).disabled(thinking).accessibilityHint(T("Ändern"))
                                 .transition(.scale(scale: 0.5).combined(with: .opacity))
@@ -221,17 +221,17 @@ struct MarketPostSheet: View {
                     Spacer(minLength: 0)
                 }
                 VStack(alignment: .leading, spacing: 0) {
-                    Text((have.words("startTime") ?? "") + " – " + (have.words("endTime") ?? "")).font(.pt(30, .heavy)).tracking(-0.8).monospacedDigit()
+                    Text((have.words("startTime") ?? "") + " – " + (have.words("endTime") ?? "")).font(.pt(30, .heavy)).tracking(-0.8)
                     Text([Fmt.date(fromDayKey: have.words("date")).map { Fmt.dayLong($0) }, spots == 1 ? T("1 Person") : T("%d Personen", spots)].compactMap { $0 }.joined(separator: " · ")).font(.pt(15, .medium)).opacity(0.88)
                 }
                 HStack(alignment: .firstTextBaseline) {
                     Text(MarketKind.eur(amount) + " " + (fixed ? T("fest") : T("je Std."))).font(.pt(15, .medium)).opacity(0.88)
                     Spacer()
-                    Text(MarketKind.eur(perHead * Double(spots))).font(.pt(30, .heavy)).tracking(-0.8).monospacedDigit()
+                    Text(MarketKind.eur(perHead * Double(spots))).font(.pt(30, .heavy)).tracking(-0.8)
                 }
             }
-            .foregroundStyle(.white).padding(20)
-            .background { DoneGlow().clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous)) }
+            .foregroundStyle(Palette.ink).padding(20)
+            .background { SunkGround(radius: 28) }
 
             if let n = have.words("note"), n != T("Nichts Besonderes") { Text(n).font(.pt(15, .medium)).foregroundStyle(Palette.ink).padding(.horizontal, 6).fixedSize(horizontal: false, vertical: true) }
             PairSwitch(left: T("Ich wähle aus"), right: T("Sofort vergeben"), isRight: $instant)

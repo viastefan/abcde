@@ -167,6 +167,7 @@ private struct ProfileContent: View {
     @State private var place: Place?
     @State private var open: Part?
     @State private var preview = false
+    @State private var cardHeight: CGFloat = 430
     @FocusState private var focus: Field?
 
     private var leads: Bool { state.me?.role == "lead" }
@@ -273,58 +274,73 @@ private struct ProfileContent: View {
     private var identity: some View {
         let who = state.me?.name ?? state.me?.email ?? ""
         let full = filled
-        return VStack(alignment: .leading, spacing: 18) {
-            HStack(spacing: 16) {
-                // Foto, eigener Avatar oder Anfangsbuchstaben: alles in einem Blatt (26.12.2026, 13:52).
-                Button { Haptics.tap(); facing = true } label: {
-                    Avatar(name: who, size: 84, email: state.me?.email, live: false)
-                        .overlay(alignment: .bottomTrailing) {
-                            Image(systemName: "camera.fill").font(.mark(12, .semibold)).foregroundStyle(Color(hex: 0x1B2D45)).frame(width: 30, height: 30).background(.white, in: Circle()).offset(x: 4, y: 2)
+        return VStack(alignment: .leading, spacing: 10) {
+            // Eine echte Karte statt einer Zeile (Stefan, 26.12.2026, 23:50): umdrehen zeigt den Code zum Archiv.
+            IdentityCard(name: who, role: role, company: state.company?.company?.name ?? "", tarif: state.lens == .client ? nil : state.company?.company?.mine) { facing = true }
+            // Statt eines Balkens steht da, was als Nächstes fehlt; ein Tipp öffnet genau diese Stelle (Stefan, 26.12.2026, 22:51).
+            if loaded, full < 5, let next = missing.first {
+                Button { Haptics.tap(); if let p = next.part { withAnimation(.schifta) { open = p } } else { facing = true } } label: {
+                    HStack(spacing: 12) {
+                        ZStack {
+                            Circle().stroke(Palette.ink.opacity(0.08), lineWidth: 3.5)
+                            Circle().trim(from: 0, to: CGFloat(full) / 5).stroke(Palette.calm, style: StrokeStyle(lineWidth: 3.5, lineCap: .round)).rotationEffect(.degrees(-90))
+                            Text("\(full)").font(.fixed(15, .bold)).monospacedDigit()
                         }
+                        .frame(width: 38, height: 38).animation(.schifta, value: full)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(T("%@ ergänzen", next.name)).font(.pt(16, .semibold)).lineLimit(1).contentTransition(.opacity)
+                            Text(missing.count == 1 ? T("Dann ist dein Profil fertig") : T("Noch %d Angaben fehlen", missing.count)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.leading, 16).padding(.trailing, 16).padding(.vertical, 13).cardGround(24).contentShape(Rectangle())
                 }
-                .buttonStyle(PressStyle()).accessibilityLabel(T("Profilfoto ändern"))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(who).font(.pt(24, .heavy)).tracking(-0.6).lineLimit(1).minimumScaleFactor(0.65)
-                    Text([role, state.lens == .client ? "" : state.company?.company?.mine.map { TarifTag.word($0) } ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(15, .medium)).opacity(0.88).lineLimit(1)
-                    if let c = state.company?.company?.name, !c.isEmpty { Text(c).font(.pt(15, .medium)).opacity(0.72).lineLimit(1) }
-                }
-                Spacer(minLength: 0)
-            }
-            if loaded, full < 5 {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 4) { ForEach(0..<5, id: \.self) { i in Capsule().fill(.white.opacity(i < full ? 1 : 0.24)).frame(height: 5) } }
-                    Text(T("%d von 5 Angaben fertig", full)).font(.pt(14, .medium)).opacity(0.85)
-                }
-                .transition(.opacity)
+                .buttonStyle(PressStyle()).transition(.opacity)
+                .accessibilityLabel(T("%d von 5 Angaben fertig", full) + ", " + T("%@ ergänzen", next.name))
             }
             HStack(spacing: 8) {
-                key("eye", T("So sehen dich andere")) { preview = true }
+                key("eye", T("Vorschau")) { preview = true }.accessibilityHint(T("So sehen dich andere"))
                 if state.lens != .client, !state.isFree, !state.needsWay { key("storefront", T("Marktplatz")) { place = .card } }
             }
         }
-        .foregroundStyle(.white)
-        .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-        .background { TileGlow().clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous)) }
+        .foregroundStyle(Palette.ink)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.bottom, 2)
         .sheet(isPresented: $preview) {
-            ScrollView { ProfileCard(name: who, reload: cardTick, industry: state.company?.company?.industry) { _ in EmptyView() }.padding(.horizontal, Metrics.pagePadding).padding(.top, 20).padding(.bottom, 32) }
-                .sheetGround().presentationDetents(Metrics.tall).schiftaSheet()
+            // Das Fenster ist genau so hoch wie sein Inhalt: vorher blieb unten die halbe Fläche leer (Stefan, 26.12.2026, 22:41).
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    Text(T("So sehen dich andere")).sheetTitle()
+                    ProfileCard(name: who, reload: cardTick, industry: state.company?.company?.industry) { _ in EmptyView() }
+                }
+                .padding(.horizontal, Metrics.pagePadding).padding(.top, 14).padding(.bottom, 24)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardHeight = $0 }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .sheetGround().presentationDetents([.height(cardHeight + Metrics.gripSpace)]).schiftaSheet()
         }
     }
 
     private func key(_ symbol: String, _ title: String, _ run: @escaping () -> Void) -> some View {
         Button { Haptics.tap(); run() } label: {
             HStack(spacing: 7) { Image(systemName: symbol).font(.mark(13, .semibold)); Text(title).font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.85) }
-                .padding(.horizontal, 14).frame(height: 40).background(.white.opacity(0.2), in: Capsule())
+                .frame(maxWidth: .infinity).frame(height: 46).background(Palette.surface, in: Capsule()).contentShape(Capsule())
         }
         .buttonStyle(PressStyle())
     }
 
-    /// Wie viele der fünf Teile eingetragen sind: Foto, Telefon, Anschrift, Notfall, ein Satz.
-    private var filled: Int {
+    /// Was von den fünf Teilen noch fehlt: Foto, Telefon, Anschrift, Notfall, ein Satz. `part` ist die Zeile, die sich dafür öffnet.
+    private var missing: [(name: String, part: Part?)] {
         func has(_ s: String?) -> Bool { !(s ?? "").isEmpty }
-        return [has(state.me?.avatarUrl), has(saved.phone), has(saved.street) && has(saved.city), has(saved.emergencyPhone), has(saved.about)].filter { $0 }.count
+        var out: [(name: String, part: Part?)] = []
+        if !has(state.me?.avatarUrl) { out.append((T("Foto"), nil)) }
+        if !has(saved.phone) { out.append((T("Telefon"), .contact)) }
+        if !has(saved.street) || !has(saved.city) { out.append((T("Anschrift"), .address)) }
+        if !has(saved.emergencyPhone) { out.append((T("Notfallkontakt"), .emergency)) }
+        if !has(saved.about) { out.append((T("Ein Satz über dich"), .me)) }
+        return out
     }
+    private var filled: Int { 5 - missing.count }
     private var addressLine: String { [saved.street ?? "", [saved.zip ?? "", saved.city ?? ""].filter { !$0.isEmpty }.joined(separator: " ")].filter { !$0.isEmpty }.joined(separator: ", ") }
     private var workLine: String {
         [Fmt.date(fromDayKey: saved.startDate).map { T("seit %@", Fmt.date($0)) }, saved.weeklyHours.map { T("%@ Std. pro Woche", number($0)) }].compactMap { $0 }.joined(separator: ", ")
@@ -342,7 +358,9 @@ private struct ProfileContent: View {
                 withAnimation(.schifta) { open = on ? nil : p }
             } label: {
                 HStack(spacing: 14) {
-                    GlowIcon(name: icon, tone: tone, size: 42)
+                    // Ohne graue Kachel, wie die Zeilen in „Mehr" (Stefan, 26.12.2026, 22:43).
+                    Image("gross-" + icon).renderingMode(.template).resizable().scaledToFit().frame(width: 26, height: 26)
+                        .foregroundStyle(Palette.ink).frame(width: 30, height: 42).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(title).font(Typo.strong).foregroundStyle(Palette.ink)
                         if !on { Text(line.isEmpty ? T("Noch nichts eingetragen") : line).font(Typo.small).foregroundStyle(line.isEmpty ? Palette.faint : Palette.soft).truncationMode(.tail) }
@@ -431,15 +449,15 @@ private struct ProfileContent: View {
 
     private var links: some View {
         VStack(spacing: 10) {
-            UnevenPair(wide: 0.57) {
+            UnevenPair(wide: 0.5) {
                 SunkTile(title: T("Meine Stunden"), icon: "uhr", tone: Spark.blue) { place = .hours }
                 SunkTile(title: T("Verdienst"), icon: "geld", tone: Spark.teal) { place = .earnings }
             }
-            UnevenPair(wide: 0.43) {
+            UnevenPair(wide: 0.5) {
                 SunkTile(title: T("Dokumente"), icon: "dokumente", tone: Spark.slate) { place = .documents }
                 SunkTile(title: T("Abwesenheiten"), icon: "kalender", tone: Spark.violet) { place = .absences }
             }
-            UnevenPair(wide: 0.57) {
+            UnevenPair(wide: 0.5) {
                 SunkTile(title: T("Wissen"), icon: "wunsch", tone: Spark.amber) { place = .learn }
                 SunkTile(title: T("Geräte"), icon: "geraet", tone: Spark.orange) { place = .devices }
             }

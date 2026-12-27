@@ -131,10 +131,10 @@ fun SunkMark(height: Dp, modifier: Modifier = Modifier) {
     val mark = painterResource(R.drawable.stundello_s)
     Box(modifier.size(height * (W / H), height)) {
         androidx.compose.foundation.Image(
-            mark, contentDescription = null, colorFilter = ColorFilter.tint(if (dark) Color(0xFF1A2440) else Color.White),
+            mark, contentDescription = null, colorFilter = ColorFilter.tint(if (dark) Color(0xFF2A2B2C) else Color.White),
             modifier = Modifier.matchParentSize().offset(y = 1.2.dp),
         )
-        androidx.compose.foundation.Image(mark, contentDescription = null, colorFilter = ColorFilter.tint(if (dark) Color(0xFF111A30) else Color(0xFFE6E6E6)), modifier = Modifier.matchParentSize())
+        androidx.compose.foundation.Image(mark, contentDescription = null, colorFilter = ColorFilter.tint(if (dark) Color(0xFF161718) else Color(0xFFE6E6E6)), modifier = Modifier.matchParentSize())
     }
 }
 

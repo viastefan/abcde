@@ -5,7 +5,8 @@ import SwiftUI
 /// die sich mit jeder Eingabe ändert (Aufgaben, Objekte, Personen, Bereiche).
 struct MiniSearch: View {
     @EnvironmentObject private var state: AppState
-    @State private var open = false
+    @State private var open: Bool
+    init(open: Bool = false) { _open = State(initialValue: open) }
     @State private var query = ""
     @State private var openTask: String?
     @FocusState private var focused: Bool
@@ -89,7 +90,7 @@ struct MiniSearch: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             if open {
-                Color.black.opacity(0.22).ignoresSafeArea().onTapGesture { close() }.transition(.opacity)
+                Color.black.opacity(0.12).ignoresSafeArea().onTapGesture { close() }.transition(.opacity)
                 VStack(spacing: 8) {
                     results
                     field
@@ -106,8 +107,7 @@ struct MiniSearch: View {
                     }
                     // Leiser: gedämpfte Schrift, getönter halb durchscheinender Grund, kaum Schatten (Stefan, 26.12.2026, 07:54).
                     .foregroundStyle(Palette.soft).padding(.horizontal, 12).frame(height: 29)
-                    .background(Palette.fill, in: Capsule())
-                    .shadow(color: .black.opacity(0.03), radius: 3, y: 1)
+                    .modifier(GlassSurface(shape: Capsule()))
                 }
                 .buttonStyle(PressStyle())
                 .avenSwipeUp()
@@ -148,8 +148,9 @@ struct MiniSearch: View {
         .scrollBounceBehavior(.basedOnSize)
         .frame(maxHeight: 380)
         .fixedSize(horizontal: false, vertical: true)
-        .background(Palette.lift, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
-        .shadow(color: .black.opacity(0.06), radius: 5, y: 2)
+        .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
+        // Dasselbe Glas wie das Feld, mit einem Schleier, damit die Zeilen ruhig zu lesen sind.
+        .modifier(GlassSurface(shape: RoundedRectangle(cornerRadius: 30, style: .continuous), tint: Palette.lift.opacity(0.6)))
     }
 
     private func row(_ h: Hit) -> some View {
@@ -157,7 +158,7 @@ struct MiniSearch: View {
             HStack(spacing: 12) {
                 Group {
                     switch h.lead {
-                    case .symbol(let s): Image(systemName: s).font(.mark(15, .bold)).foregroundStyle(Palette.live).frame(width: 32, height: 32).background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    case .symbol(let s): Image(systemName: s).font(.mark(15, .bold)).foregroundStyle(Palette.ink).frame(width: 32, height: 32)
                     case .site(let n): SitePhotoBadge(name: n, size: 32)
                     case .person(let n, let e): Avatar(name: n, size: 32, email: e)
                     }
@@ -173,7 +174,6 @@ struct MiniSearch: View {
                         Circle().trim(from: 0, to: p).stroke(Palette.live, style: StrokeStyle(lineWidth: 3.5, lineCap: .round)).rotationEffect(.degrees(-90))
                     }.frame(width: 22, height: 22)
                 } else {
-                    Image(systemName: "chevron.right").font(.mark(12, .bold)).foregroundStyle(Palette.faint)
                 }
             }
             .padding(.horizontal, 16).padding(.vertical, 8).contentShape(Rectangle())
@@ -181,18 +181,28 @@ struct MiniSearch: View {
         .buttonStyle(PressStyle())
     }
 
+    /// Das Feld und daneben eine runde Taste zum Schließen, beides Liquid Glass. Das Wort „Fertig" ist weg (Stefan, 26.12.2026, 22:40).
     private var field: some View {
+        HStack(spacing: 8) {
+            input
+            Button { Haptics.tap(); close() } label: {
+                Image(systemName: "xmark").font(.mark(16, .semibold)).foregroundStyle(Palette.ink)
+                    .frame(width: 50, height: 50).contentShape(Circle()).modifier(GlassSurface(shape: Circle()))
+            }
+            .buttonStyle(PressStyle()).accessibilityLabel(T("Schließen"))
+        }
+    }
+
+    private var input: some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass").font(.mark(15, .bold)).foregroundStyle(Palette.soft)
             TextField(T("Aufgaben, Objekte, Personen …"), text: $query).focused($focused).submitLabel(.search)
                 .font(.pt(17, .semibold))
                 .onSubmit { groups.first?.1.first?.run() }
-            if !query.isEmpty { Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.faint) } }
-            Button { close() } label: { Text(T("Fertig")).font(.pt(15, .bold)).foregroundStyle(Palette.link) }
+            if !query.isEmpty { Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.faint) }.accessibilityLabel(T("Löschen")) }
         }
-        .padding(.horizontal, 16).frame(height: 50)
-        .background(Palette.lift, in: Capsule())
-        .shadow(color: .black.opacity(0.06), radius: 5, y: 2)
+        .padding(.horizontal, 17).frame(height: 50)
+        .modifier(GlassSurface(shape: Capsule()))
     }
 
     private func close() {

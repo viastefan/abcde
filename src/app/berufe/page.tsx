@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     siteName: BRAND.name,
     title: `Berufe — ${BRAND.name}`,
     description: "Für jeden Beruf gemacht — Schwerpunkt Reinigung.",
-    images: [{ url: "/og-stundello.png", width: 1200, height: 630, alt: BRAND.name }],
+    images: [{ url: "/og-stundello.png?v=5", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
 

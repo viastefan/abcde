@@ -130,7 +130,7 @@ struct WhiteGlass<S: InsettableShape>: View {
     var veil: Double = 0.84
     var body: some View {
         shape.fill(veil < 0.6 ? AnyShapeStyle(.ultraThinMaterial) : AnyShapeStyle(.regularMaterial))
-            .overlay { shape.fill(Color(light: 0xFCFCFC, dark: 0x101828).opacity(veil)) }
+            .overlay { shape.fill(Color(light: 0xFCFCFC, dark: 0x121417).opacity(veil)) }
             .overlay { shape.strokeBorder(Palette.glassEdge, lineWidth: 1) }
     }
 }
@@ -208,12 +208,13 @@ struct PrimaryButton: View {
     }
 }
 
-/// Nebentaste: ab iOS 26 klares Liquid Glass (`.glass`), davor ruhige Fläche.
+/// Nebentaste: weiße Kapsel ohne Schatten.
 struct QuietButton: View {
     let title: String
     var systemImage: String? = nil
     var isLoading: Bool = false
     let action: () -> Void
+    @Environment(\.onCard) private var onCard
 
     private var label: some View {
         HStack(spacing: 8) {
@@ -231,23 +232,18 @@ struct QuietButton: View {
     }
 
     var body: some View {
-        Group {
-            if #available(iOS 26.0, *) {
-                Button(action: action) { label }
-                    .buttonStyle(.glass)
-                    .buttonBorderShape(.capsule)
-                    .controlSize(.extraLarge)
-            } else {
-                Button(action: action) {
-                    label
-                        .padding(.horizontal, 22)
-                        .padding(.vertical, 12)
-                        .frame(minHeight: 54)
-                        .background(Palette.fill, in: Capsule())
+        Button(action: action) {
+            label
+                .padding(.horizontal, 22).padding(.vertical, 9).frame(minHeight: 48)
+                .background {
+                    // Klare weiße Kapsel mit haarfeiner Kante. Das Glas des Systems warf einen breiten grauen Schatten
+                    // (Stefan, 26.12.2026, 22:43: „weniger Schatten, geiler"). Auf einer weißen Karte ruhiges Grau, sonst wäre sie unsichtbar.
+                    Capsule().fill(onCard ? Palette.fill : Palette.lift)
+                        .overlay { if !onCard { Capsule().strokeBorder(Palette.edge, lineWidth: 0.8) } }
                 }
-                .buttonStyle(PressStyle())
-            }
+                .contentShape(Capsule())
         }
+        .buttonStyle(PressStyle())
         .disabled(isLoading)
     }
 }
@@ -286,7 +282,7 @@ struct HeadItem<Content: View>: ToolbarContent {
     init(_ place: ToolbarItemPlacement, shift: CGFloat = 10, @ViewBuilder content: () -> Content) { self.place = place; self.shift = shift; self.content = content() }
     var body: some ToolbarContent {
         if #available(iOS 26.0, *) {
-            ToolbarItem(placement: place) { content.buttonStyle(.plain).offset(x: shift) }.sharedBackgroundVisibility(.hidden)
+            ToolbarItem(placement: place) { content.buttonStyle(.plain).offset(x: shift).modifier(HeadPin(leading: shift < 0)) }.sharedBackgroundVisibility(.hidden)
         } else {
             ToolbarItem(placement: place) { content.buttonStyle(.plain) }
         }
@@ -312,7 +308,7 @@ final class HeadState: ObservableObject {
 struct NowTag: View {
     var body: some View {
         Text(T("Jetzt")).font(.pt(13, .heavy)).foregroundStyle(Palette.startGlyph).lineLimit(1).fixedSize()
-            .padding(.horizontal, 9).padding(.vertical, 3).background(Palette.action, in: Capsule())
+            .padding(.horizontal, 9).padding(.vertical, 3).background(Palette.calm, in: Capsule())
     }
 }
 
@@ -373,7 +369,8 @@ struct StatusDot: View {
 /// Gesicht: Profilbild, wenn die Person eins hat (Web-Regel), sonst Anfangsbuchstaben.
 struct Avatar: View {
     @Environment(\.onCard) private var onCard
-    @EnvironmentObject private var state: AppState
+    // Nicht aus der Umgebung: auf der Karte fehlt sie manchmal, dann stürzte die App ab.
+    @ObservedObject private var state = AppState.current ?? AppState()
     let name: String
     var size: CGFloat = 44
     /// E-Mail der Person: damit sucht der Avatar das Profilbild in Team und Profil.
@@ -422,7 +419,7 @@ struct Avatar: View {
             .foregroundStyle(Palette.isPlain ? Palette.ink : Palette.startGlyph)
             .frame(width: size, height: size)
             // Immer ein zartes Grau dahinter, auf jeder Fläche: auf weißen Karten war der Kreis weiß auf weiß und nicht zu sehen (Stefan, 26.12.2026, 13:27).
-            .background(Palette.isPlain ? Color(light: 0xE9EBEE, dark: 0x2A3650) : Palette.live, in: Circle())
+            .background(Palette.isPlain ? Color(light: 0xE9EBEE, dark: 0x2C3036) : Palette.live, in: Circle())
     }
 
     var body: some View {
@@ -510,11 +507,8 @@ actor AvatarTones {
 
 /// Zeile mit Zeichen (ohne Fläche dahinter), Titel und optionalem Wert.
 /// Der eine Pfeil für Zeilen und Karten: klein, fein, überall gleich (Stefan, 26.12.2026, 06:51 und 10:50).
-struct RowArrow: View {
-    var body: some View {
-        Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.faint.opacity(0.75)).frame(width: 8)
-    }
-}
+/// Früher ein Pfeil am Ende jeder Zeile. Überall weg (Stefan, 26.12.2026, 23:47): dass man tippen kann, sagt die Karte selbst.
+struct RowArrow: View { var body: some View { EmptyView() } }
 
 struct RowLabel: View {
     /// System-Symbol → 3D-Zeichen aus dem Web (Assets „i3d-…").
@@ -596,11 +590,10 @@ struct RowLabel: View {
             Spacer(minLength: 8)
             if badge > 0 {
                 Text("\(badge)")
-                    .font(.pt(16, .bold))
-                    .foregroundStyle(Palette.ink)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 3)
-                    .background(Palette.sun.opacity(0.22), in: Capsule())
+                    .font(.pt(15, .semibold)).monospacedDigit()
+                    .foregroundStyle(Palette.startGlyph)
+                    .padding(.horizontal, 8).frame(minWidth: 26, minHeight: 26)
+                    .background(Palette.calm, in: Capsule())
             }
             if showsChevron {
                 RowArrow()
@@ -632,9 +625,9 @@ struct EmptyState: View {
             if let form = EmptyState.forms[symbol] {
                 DotHouse(size: 100, forms: form).padding(.bottom, 16)
             } else if let image = EmptyState.images[symbol] ?? RowLabel.image3D[symbol] {
-                Zeichen(name: image, size: 64).opacity(0.75).padding(.bottom, 16)
+                SunkIcon(name: image.replacingOccurrences(of: "i3d-", with: ""), size: 124).padding(.bottom, 20)
             } else {
-                Image(systemName: symbol).font(.mark(36, .regular)).foregroundStyle(Palette.faint).padding(.bottom, 14)
+                SunkIcon(name: "sf:" + symbol, size: 96).padding(.bottom, 20)
             }
             Text(title)
                 .font(Typo.section)
@@ -662,6 +655,18 @@ struct SectionTitle: View {
         Text(text)
             .sectionHead()
             .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Die Zahl neben einer Überschrift, überall gleich: kleiner als die Schrift, in einer leisen Pille, genau mittig
+/// (Stefan, 26.12.2026, 22:45: „Zahl besser daneben skalieren, überall gleich gut").
+struct CountPill: View {
+    let count: Int
+    init(_ count: Int) { self.count = count }
+    var body: some View {
+        Text("\(count)").font(.pt(14, .semibold)).monospacedDigit().foregroundStyle(Palette.startGlyph).contentTransition(.numericText(value: Double(count)))
+            .padding(.horizontal, 7).frame(minWidth: 24, minHeight: 24)
+            .background(Palette.calm, in: Capsule())
     }
 }
 
@@ -696,7 +701,7 @@ struct NoticeModifier: ViewModifier {
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 18)
                     .padding(.vertical, 12)
-                    .background(Palette.action, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                    .background(Palette.calm, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                     .padding(.horizontal, 20)
                     .padding(.top, 8)
                     .transition(.move(edge: .top).combined(with: .opacity))
@@ -888,6 +893,22 @@ private struct PushProbe: UIViewControllerRepresentable {
 /// Hauptseiten links oben, auf Unterseiten rechts neben dem Pfeil. Nie darunter.
 /// Zurück-Pfeil ohne festen Kreis (Stefan, 26.12.2026, 08:42: „nie einfärben, erst beim Scrollen"): wie alle Kopf-Tasten.
 /// Leerer Titel: nur der Pfeil, der Titel der Leiste bleibt, wie die Seite ihn setzt.
+/// Hält Titel, Pfeil und Tasten der Kopfleiste an EINER Stelle. Das System setzt sie auf manchen Seiten mit anderem Rand, dann sprang der
+/// Kopf um 16 Punkte zur Seite und 4 nach oben (Stefan, 26.12.2026, 23:06: „ab und zu bewegt sich das hier oben"). Nur kleine Abweichungen
+/// werden ausgeglichen; in Blättern und beim Blättern zwischen Seiten bleibt alles, wie das System es setzt.
+struct HeadPin: ViewModifier {
+    let leading: Bool
+    @State private var fix = CGSize.zero
+    func body(content: Content) -> some View {
+        content.offset(fix).onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { r in
+            guard let w = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first, w.bounds.width < 500 else { return }
+            let dx = leading ? 20 - r.minX : (w.bounds.width - 48) - r.midX, dy = w.safeAreaInsets.top + 22 - r.midY
+            let next = abs(dx) <= 22 && abs(dy) <= 9 && (leading || r.width <= 60) ? CGSize(width: dx.rounded(), height: dy.rounded()) : .zero
+            if next != fix { var t = Transaction(); t.disablesAnimations = true; withTransaction(t) { fix = next } }
+        }
+    }
+}
+
 struct PageTitleModifier: ViewModifier {
     let title: String
     /// Kleiner Titel, der beim Scrollen rechts neben dem Pfeil erscheint.
@@ -921,6 +942,7 @@ struct PageTitleModifier: ViewModifier {
             if let fold { fold }
         }
         .offset(x: pushed ? -10 : 0)
+        .modifier(HeadPin(leading: true))
     }
 }
 
@@ -941,6 +963,14 @@ struct FoldingHead: ViewModifier {
             } action: { _, now in
                 withAnimation(calm ? .easeOut(duration: 0.15) : .spring(response: 0.42, dampingFraction: 0.86)) { up = now }
             }
+            // Fester Grund hinter dem kleinen Titel: sonst liefen Zeilen durch die Schrift (Stefan, 26.12.2026, 20:35, Bild „Zum Objekt").
+            .overlay(alignment: .top) {
+                GeometryReader { g in
+                    LinearGradient(stops: [.init(color: Palette.paper, location: 0), .init(color: Palette.paper, location: 0.78), .init(color: Palette.paper.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
+                        .frame(height: g.safeAreaInsets.top + 26).ignoresSafeArea(edges: .top)
+                }
+                .opacity(up ? 1 : 0).allowsHitTesting(false)
+            }
             // Pfeil und kleiner Titel sind EIN Element: als zwei stand der Titel links vom Pfeil, und der Pfeil hing in der Mitte
             // (Stefan, 26.12.2026, 10:58: „wieso ist der Pfeil schon wieder so rechts").
             .modifier(PageTitleModifier(title: "", fold: AnyView(small)))
@@ -949,7 +979,7 @@ struct FoldingHead: ViewModifier {
     private var small: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(title).font(.pt(17, .heavy)).tracking(-0.3).foregroundStyle(Palette.ink)
-            if let sub, !sub.isEmpty { Text(sub).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft) }
+            if let sub, !sub.isEmpty { Text(sub).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
         }
         .lineLimit(1).truncationMode(.tail)
         .headHalo()
@@ -1004,36 +1034,42 @@ struct PageTitleText: View {
     }
 }
 
-/// Welcher Tarif gerade läuft: klein und farbig, im Profil und in den Einstellungen.
+/// Welcher Tarif gerade läuft. Ultra trägt Himmelblau: ein weicher Verlauf, über den in Ruhe ein Lichtstreif zieht (Stefan, 26.12.2026,
+/// 23:50: „die Tags geiler, Gradient himmelblau bei Ultra"). Plus steht schlicht in hellem Blau, Free in Grau.
 struct TarifTag: View {
     let tarif: String?
-    /// Auf der blauen Karte: weiß auf hellem Glas statt eigener Farbe.
-    var onBlue = false
+    @Environment(\.accessibilityReduceMotion) private var still
     static func word(_ tarif: String?) -> String { tarif == "ultra" ? "Ultra" : tarif == "team" ? "Plus" : "Free" }
     var body: some View {
         let ultra = tarif == "ultra", plus = tarif == "team"
-        let tone = ultra ? Color(light: 0x064588, dark: 0x3C66A5) : plus ? Color(light: 0x264169, dark: 0x3F6FAE) : Palette.soft
-        // „Ultra" trägt die Limette der Website: die eine helle Stelle, sonst bleibt die App ruhig (25.12.2026).
-        // Ultra mit lebendem Verlauf, ohne Funken-Zeichen (26.12.2026, 13:33). Früher: lebender Verlauf von Markenblau nach Graublau (Stefan, 26.12.2026, 06:59: „sieht langweilig aus").
-        HStack(spacing: 5) {
-            Text(ultra ? "Ultra" : plus ? "Plus" : "Free").font(.pt(14, .heavy))
-        }
-            .foregroundStyle(ultra || onBlue ? Color.white : tone)
-            .padding(.horizontal, 11).padding(.vertical, 5)
+        Text(Self.word(tarif)).font(.pt(14, .semibold)).tracking(-0.1).lineLimit(1).fixedSize()
+            .foregroundStyle(ultra ? Color.white : plus ? Palette.good : Palette.soft)
+            .shadow(color: ultra ? Color(hex: 0x2F83DA).opacity(0.35) : .clear, radius: 2, y: 0.5)
+            .padding(.horizontal, 12).frame(height: 28)
             .background {
-                if onBlue {
-                    Capsule().fill(Color.white.opacity(0.2))
-                } else if ultra {
-                    TimelineView(.animation(minimumInterval: 1.0 / 20)) { tl in
-                        let k = 0.5 + 0.5 * sin(tl.date.timeIntervalSinceReferenceDate * 1.2)
-                        Capsule().fill(LinearGradient(colors: [Color(hex: 0x7AC3FF), Color(hex: 0x3F6FAE), Color(hex: 0x1252A5)],
-                                                      startPoint: UnitPoint(x: -0.6 + k, y: 0), endPoint: UnitPoint(x: 0.9 + k, y: 1)))
+                if ultra {
+                    TimelineView(.animation(minimumInterval: 1 / 30, paused: still)) { c in
+                        let t = c.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 4.2) / 4.2
+                        GeometryReader { g in
+                            LinearGradient(colors: [Color(hex: 0x8FD0FF), Color(hex: 0x55A5F5), Color(hex: 0x74BCFD)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                                .overlay(alignment: .leading) {
+                                    LinearGradient(colors: [.white.opacity(0), .white.opacity(0.55), .white.opacity(0)], startPoint: .leading, endPoint: .trailing)
+                                        .frame(width: g.size.width * 0.5).rotationEffect(.degrees(16)).offset(x: still ? -g.size.width : g.size.width * CGFloat(t * 3.2 - 0.8))
+                                }
+                        }
                     }
-                } else {
-                    Capsule().fill(tone.opacity(0.15))
-                }
+                    .clipShape(Capsule()).overlay { Capsule().strokeBorder(LinearGradient(colors: [.white.opacity(0.85), .white.opacity(0.1)], startPoint: .top, endPoint: .bottom), lineWidth: 1) }
+                } else { Capsule().fill(plus ? Palette.calm.opacity(0.16) : Palette.ink.opacity(0.06)) }
             }
-            .accessibilityLabel(T("Tarif") + " " + (ultra ? "Ultra" : plus ? "Plus" : "Free"))
+            .accessibilityLabel(T("Tarif") + " " + Self.word(tarif))
+    }
+}
+
+/// Eine ruhige Marke daneben, etwa die Rolle.
+struct SoftTag: View {
+    let text: String
+    var body: some View {
+        Text(text).font(.pt(14, .semibold)).tracking(-0.1).foregroundStyle(Palette.ink).lineLimit(1).fixedSize().padding(.horizontal, 12).frame(height: 28).background(Palette.wellKey, in: Capsule())
     }
 }
 
@@ -1097,9 +1133,9 @@ struct GlassTopEdge: View {
                         // Schrift selbst (`headHalo`), nicht durch eine Farbfläche über dem Inhalt.
                         LinearGradient(stops: [
                             .init(color: Palette.paper.opacity(0.66), location: 0),
-                            .init(color: Palette.paper.opacity(0.56), location: 0.42),
-                            .init(color: Palette.paper.opacity(0.34), location: 0.66),
-                            .init(color: Palette.paper.opacity(0.12), location: 0.86),
+                            .init(color: Palette.paper.opacity(0.72), location: 0.42),
+                            .init(color: Palette.paper.opacity(0.64), location: 0.7),
+                            .init(color: Palette.paper.opacity(0.22), location: 0.88),
                             .init(color: Palette.paper.opacity(0), location: 1),
                         ], startPoint: .top, endPoint: .bottom)
                         .opacity(on ? 1 : 0)

@@ -54,11 +54,10 @@ struct AgreementsList: View {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(a.title).font(Typo.strong).foregroundStyle(Palette.ink)
                             Text(a.other + ", " + Fmt.stamp(iso: a.updatedAt)).font(Typo.small).foregroundStyle(Palette.soft)
-                            Text(state(a)).font(.pt(15, .bold)).foregroundStyle(a.myTurn ? Palette.link : a.status == "signed" ? Color(hex: 0x2C4B7A) : Palette.soft)
+                            Text(state(a)).font(.pt(15, .bold)).foregroundStyle(a.myTurn ? Palette.link : a.status == "signed" ? Palette.good : Palette.soft)
                         }
                         .multilineTextAlignment(.leading)
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                     }
                 }
             }
@@ -72,7 +71,7 @@ struct AgreementsList: View {
             ForEach([24, 30, 20], id: \.self) { w in Capsule().fill(Color(hex: 0xD5DCEB)).frame(width: CGFloat(w), height: 3) }
             Spacer(minLength: 0)
             HStack(spacing: 5) {
-                ForEach(["company", "person"], id: \.self) { s in Capsule().fill(a.sign(s) == nil ? Color(hex: 0xC4CDDD) : Color(hex: 0x264169)).frame(height: 3) }
+                ForEach(["company", "person"], id: \.self) { s in Capsule().fill(a.sign(s) == nil ? Color(hex: 0xC4CDDD) : Color(hex: 0x4B9BF0)).frame(height: 3) }
             }
         }
         .padding(.horizontal, 8).padding(.vertical, 11).frame(width: 46, height: 58)
@@ -139,7 +138,7 @@ struct AgreementSheet: View {
             if let p = a.paper { hint(p) }
             if a.gaps == true { hint(T("Im Text sind noch Lücken. Füllt sie aus, dann könnt ihr unterschreiben.")) }
             if a.version > 1, let s = a.steps?.last(where: { $0.what == "changed" }) {
-                hint(T("%@ hat etwas geändert.", s.name) + " " + ((s.note ?? "").isEmpty ? T("Neues ist blau markiert.") : s.note!), tint: Color(hex: 0x264169).opacity(0.14))
+                hint(T("%@ hat etwas geändert.", s.name) + " " + ((s.note ?? "").isEmpty ? T("Neues ist blau markiert.") : s.note!), tint: Color(hex: 0x4B9BF0).opacity(0.14))
             }
         }
         sheet(a)
@@ -173,7 +172,7 @@ struct AgreementSheet: View {
 
     /// Das Papier bleibt in beiden Ansichten hell, wie ein echtes Blatt.
     private func sheet(_ a: AgreementItem) -> some View {
-        let ink = Color(hex: 0x131722)
+        let ink = Color(hex: 0x141414)
         let old = Set((a.before ?? "").components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) })
         return VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(a.text.components(separatedBy: "\n").enumerated()), id: \.offset) { _, line in
@@ -184,7 +183,7 @@ struct AgreementSheet: View {
                     Text(line).font(.pt(15, head ? .bold : .regular)).foregroundStyle(ink).lineSpacing(3)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.vertical, 1).padding(.horizontal, 6)
-                        .background(fresh ? Color(hex: 0x264169).opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                        .background(fresh ? Color(hex: 0x4B9BF0).opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                         .padding(.horizontal, -6)
                 }
             }
@@ -205,16 +204,16 @@ struct AgreementSheet: View {
                 SignaturePadView(strokes: $strokes).frame(height: 200)
             } else if mine {
                 Button { begin() } label: {
-                    Text(T("Hier unterschreiben")).font(Typo.strong).foregroundStyle(Color(hex: 0x2E4F80)).frame(maxWidth: .infinity, minHeight: 92)
-                        .background(Color(hex: 0x264169).opacity(0.12), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    Text(T("Hier unterschreiben")).font(Typo.strong).foregroundStyle(Color(hex: 0x2F83DA)).frame(maxWidth: .infinity, minHeight: 92)
+                        .background(Color(hex: 0x4B9BF0).opacity(0.12), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }
                 .buttonStyle(PressStyle())
             } else {
-                Text(a.status == "open" ? T("Noch offen") : " ").font(Typo.small).foregroundStyle(Color(hex: 0x5B6478)).frame(height: 60, alignment: .bottom)
+                Text(a.status == "open" ? T("Noch offen") : " ").font(Typo.small).foregroundStyle(Color(hex: 0x666666)).frame(height: 60, alignment: .bottom)
             }
-            Rectangle().fill(Color(hex: 0x131722)).frame(height: 1.5)
-            Text(s?.name ?? (side == "company" ? a.companyName : a.person.name)).font(.pt(15, .bold)).foregroundStyle(Color(hex: 0x131722))
-            Text(s.map { Fmt.stamp(iso: $0.at) } ?? (side == "company" ? T("für die Firma") : T("persönlich"))).font(Typo.small).foregroundStyle(Color(hex: 0x5B6478))
+            Rectangle().fill(Color(hex: 0x141414)).frame(height: 1.5)
+            Text(s?.name ?? (side == "company" ? a.companyName : a.person.name)).font(.pt(15, .bold)).foregroundStyle(Color(hex: 0x141414))
+            Text(s.map { Fmt.stamp(iso: $0.at) } ?? (side == "company" ? T("für die Firma") : T("persönlich"))).font(Typo.small).foregroundStyle(Color(hex: 0x666666))
         }
         .id("feld-" + side)
     }
@@ -337,12 +336,12 @@ struct AgreementAI: View {
                 Spacer(minLength: 8)
                 Button { go() } label: {
                     Group { if busy { ProgressView().tint(.white) } else { Text(T("Mit KI schreiben")) } }
-                        .font(Typo.strong).foregroundStyle(.white).padding(.horizontal, 20).frame(minHeight: 46).background(Color(hex: 0x264169), in: Capsule())
+                        .font(Typo.strong).foregroundStyle(.white).padding(.horizontal, 20).frame(minHeight: 46).background(Color(hex: 0x4B9BF0), in: Capsule())
                 }
                 .buttonStyle(PressStyle()).disabled(busy || ask.trimmingCharacters(in: .whitespaces).isEmpty).opacity(ask.isEmpty ? 0.45 : 1)
             }
         }
-        .padding(18).background(Color(hex: 0x264169).opacity(0.12), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .padding(18).background(Color(hex: 0x4B9BF0).opacity(0.12), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
     private func go() {
@@ -431,7 +430,7 @@ struct SignaturePadView: View {
         Canvas { g, _ in
             for s in strokes { g.stroke(Path(Self.line(s)), with: .color(Color(hex: 0x0B1A45)), style: StrokeStyle(lineWidth: 2.8, lineCap: .round, lineJoin: .round)) }
         }
-        .background(Color(hex: 0x264169).opacity(0.08), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(Color(hex: 0x4B9BF0).opacity(0.08), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .contentShape(Rectangle())
         .highPriorityGesture(
             DragGesture(minimumDistance: 0, coordinateSpace: .local)

@@ -161,7 +161,7 @@ struct ShiftActionsBlock: View {
             if let d = model.done {
                 Label(d, systemImage: "checkmark.circle.fill").font(Typo.strong).foregroundStyle(Palette.ink)
                     .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color(hex: 0x2E4F80).opacity(0.14), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                    .background(Color(hex: 0x4B9BF0).opacity(0.14), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let a = info?.absence {
@@ -336,7 +336,7 @@ struct ShiftRequestForm: View {
                     Image(systemName: talk.on ? "stop.fill" : "mic.fill").font(.mark(15, .bold))
                         .foregroundStyle(talk.on ? Palette.startGlyph : Palette.smallKeyGlyph)
                         .frame(width: 38, height: 38)
-                        .background(talk.on ? AnyShapeStyle(Palette.action) : Palette.smallKey, in: Circle())
+                        .background(talk.on ? AnyShapeStyle(Palette.calm) : Palette.smallKey, in: Circle())
                         .scaleEffect(talk.on ? 1 + min(0.14, talk.level * 0.2) : 1)
                         .animation(.easeOut(duration: 0.15), value: talk.level)
                 }
@@ -388,6 +388,49 @@ struct ShiftRequestForm: View {
     }
 }
 
+/// „Gut zu wissen": der eine farbige Kasten auf der Seite (Stefan, 26.12.2026, 20:35: „Hinweis mehr einfärben, hervorstechen").
+/// Himmel und ein Hauch Sand wie die Profilkarte (27.12.2026, ein Theme überall), je Hinweis ein eigenes Zeichen. „Wichtig" steht immer zuerst.
+struct HintCard: View {
+    let rows: [(String, String)]
+    static let tone = Color(light: 0x2F83DA, dark: 0x7DB9F7)
+    private static let deep = Color(light: 0x2F83DA, dark: 0x7DB9F7)
+
+    private func symbol(_ t: String) -> String {
+        switch t {
+        case T("Zugang"): return "key.fill"
+        case T("Material"): return "shippingbox.fill"
+        case T("Alarm"): return "bell.fill"
+        case T("Parken"): return "car.fill"
+        case T("Wichtig"): return "exclamationmark"
+        default: return "mappin"
+        }
+    }
+
+    var body: some View {
+        let list = rows.filter { $0.0 == T("Wichtig") } + rows.filter { $0.0 != T("Wichtig") }
+        VStack(alignment: .leading, spacing: 15) {
+            Text(T("Gut zu wissen")).font(.pt(17, .semibold)).tracking(-0.3).foregroundStyle(Self.deep).accessibilityAddTraits(.isHeader)
+            ForEach(list, id: \.0) { r in
+                HStack(alignment: .top, spacing: 12) {
+                    // Nur das Zeichen in der Farbe, keine farbige Kachel dahinter (Stefan, 26.12.2026, 22:16).
+                    Image(systemName: symbol(r.0)).font(.mark(18, .semibold)).foregroundStyle(Self.tone).frame(width: 26, height: 38).accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(r.0).font(.pt(14, .medium)).foregroundStyle(Self.deep)
+                        Text(r.1).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(18).frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+                .fill(LinearGradient(colors: [Color(light: 0xD3E8FD, dark: 0x1B2A3B), Color(light: 0xEAF4FE, dark: 0x161D26), Color(light: 0xF7F0E2, dark: 0x201D18)], startPoint: .topLeading, endPoint: .bottomTrailing))
+        }
+    }
+}
+
 /// Arbeitgeber, Kolleginnen und Kollegen, Hinweise vor Ort.
 struct ShiftPeopleBlock: View {
     let info: ShiftInfo
@@ -408,7 +451,7 @@ struct ShiftPeopleBlock: View {
                 block(T("Arbeitgeber")) {
                     HStack(spacing: 13) {
                         Text(String(e.name.prefix(1)).uppercased()).font(.pt(20, .heavy)).foregroundStyle(Palette.startGlyph)
-                            .frame(width: 46, height: 46).background(Palette.action, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .frame(width: 46, height: 46).background(Palette.calm, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(e.name).font(Typo.strong).foregroundStyle(Palette.ink)
                             if e.own != true, let c = e.contact { Text(T("Ansprechperson %@", c.name)).font(Typo.small).foregroundStyle(Palette.soft) }
@@ -432,14 +475,7 @@ struct ShiftPeopleBlock: View {
                 }
             }
             if !hints.isEmpty {
-                block(T("Gut zu wissen")) {
-                    ForEach(hints, id: \.0) { h in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(h.0).font(Typo.small).foregroundStyle(Palette.soft)
-                            Text(h.1).font(Typo.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                }
+                HintCard(rows: hints)
             }
         }
     }
@@ -477,7 +513,7 @@ struct EmployersSection: View {
             ForEach(list) { e in
                 Button { choose(e) } label: {
                     HStack(spacing: 13) {
-                        ToneTile(tone: PageTone.slate, size: 44) { Text(String(e.name.prefix(1)).uppercased()).font(.fixed(20, .heavy)) }
+                        ToneTile(size: 44, ground: Palette.surface) { Text(String(e.name.prefix(1)).uppercased()).font(.fixed(20, .heavy)) }
                         VStack(alignment: .leading, spacing: 2) {
                             Text(e.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
                             Text(role(e)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
@@ -488,7 +524,7 @@ struct EmployersSection: View {
                             Text(e.active == true ? T("Gewählt") : T("Wechseln")).font(.pt(15, .bold))
                                 .foregroundStyle(e.active == true ? Palette.live : Palette.startGlyph)
                                 .padding(.horizontal, e.active == true ? 4 : 14).padding(.vertical, 8)
-                                .background(e.active == true ? Color.clear : Palette.action, in: Capsule())
+                                .background(e.active == true ? Color.clear : Palette.calm, in: Capsule())
                         }
                     }
                     .padding(12)

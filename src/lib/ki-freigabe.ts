@@ -37,7 +37,7 @@ export async function setKiMode(companyId: string, email: string | null, mode: K
 const NAMES: Record<string, string> = {
   schifta_correction_create: "Zeit nachtragen", schifta_complaint_create: "Beanstandung melden", schifta_material_order: "Material melden", schifta_form_submit: "Formular einreichen",
   schifta_absence_request: "Abwesenheit beantragen", schifta_note_create: "Notiz anlegen", schifta_task_create: "Aufgabe anlegen", schifta_schedule_create: "Schicht planen", schifta_schedule_move: "Schicht verschieben",
-  schifta_chat_send: "Nachricht senden", schifta_announcement_create: "Ansage senden", schifta_team_invite: "Person einladen", schifta_site_create: "Objekt anlegen", schifta_import: "Liste übernehmen", schifta_report_create: "Kunden-Bericht erstellen",
+  schifta_chat_send: "Nachricht senden", schifta_announcement_create: "Ansage senden", schifta_rooms_set: "Räume ordnen", schifta_team_invite: "Person einladen", schifta_site_create: "Objekt anlegen", schifta_import: "Liste übernehmen", schifta_report_create: "Kunden-Bericht erstellen",
   schifta_plan_propose: "Plan vorschlagen", schifta_plan_auto: "Plan erstellen", schifta_busy_set: "Belegte Zeit eintragen", schifta_busy_clear: "Belegte Zeit löschen",
 };
 const LABELS: Record<string, string> = {

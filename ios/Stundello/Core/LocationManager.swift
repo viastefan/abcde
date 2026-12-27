@@ -2,7 +2,7 @@ import CoreLocation
 import Foundation
 import SwiftUI
 
-/// Einmal-Standort für Schichtstart und Schichtende. Nur „Beim Verwenden
+/// Standort für Schichtstart und Schichtende, dazwischen nur mit Zustimmung (LiveShare). Nur „Beim Verwenden
 /// der App“, nie im Hintergrund, kein Verlauf. Lehnt die Person ab oder kommt
 /// kein Fix, läuft die Schicht ohne Standort.
 @MainActor
@@ -25,6 +25,11 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
             return
         }
         manager.requestLocation()
+    }
+
+    /// Mitlaufen, solange die Person ihren Live-Standort teilt (LiveShare). Nur bei offener App.
+    func follow(_ on: Bool) {
+        if on, isAllowed { manager.distanceFilter = 15; manager.startUpdatingLocation() } else { manager.stopUpdatingLocation(); manager.distanceFilter = kCLDistanceFilterNone }
     }
 
     private func noteGlance(lat: Double, lng: Double, accuracy: Double) {
@@ -129,7 +134,7 @@ extension View {
             }
             Button(T("Abbrechen"), role: .cancel) {}
         } message: {
-            Text(T("Ohne Standort startet keine Schicht. Deine Firma verlangt ihn beim Start. Erfasst wird nur ein Punkt beim Start und einer beim Ende."))
+            Text(T("Ohne Standort startet keine Schicht. Deine Firma verlangt ihn beim Start. Erfasst wird ein Punkt beim Start und einer beim Ende."))
         }
     }
 }

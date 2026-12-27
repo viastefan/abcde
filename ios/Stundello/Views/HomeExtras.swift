@@ -78,7 +78,7 @@ struct UpcomingShiftsCard: View {
                                 .foregroundStyle(index == 0 ? Palette.live : Palette.faint)
                             Spacer()
                             Text(entry.timeRange)
-                                .font(.pt(20, .heavy)).monospacedDigit()
+                                .font(.pt(20, .heavy))
                                 .foregroundStyle(Palette.ink)
                         }
                         Text(entry.label ?? entry.title ?? T("Einsatz"))
@@ -118,6 +118,13 @@ struct NewsStrip: View {
     @State private var items: [AppNotification] = []
     @State private var hidden: Set<String> = []
     @State private var showAll = false
+    /// Schichten ohne Auffälligkeit: nur die lassen sich hier mit einem Wisch freigeben.
+    @State private var clean: Set<String> = []
+    @State private var review = false
+    /// Gerade entschieden, aber noch nicht abgeschickt: vier Sekunden lang lässt es sich zurücknehmen.
+    private struct Waiting: Equatable { let note: AppNotification; let way: NoteWay }
+    @State private var waiting: Waiting?
+    @State private var sending: Task<Void, Never>?
 
     private enum Tone { case urgent, money, plan, team, reward, general }
 
@@ -136,11 +143,8 @@ struct NewsStrip: View {
     private func color(_ t: Tone) -> Color {
         switch t {
         case .urgent: return Color(hex: 0xD93A2B)
-        // Nur Markentöne (17.12.2026): Blau, Navy, Cyan. Rot bleibt allein dem Dringenden.
-        case .money, .plan: return Color(light: 0x264169, dark: 0x3C66A5)
-        case .team: return Color(light: 0x064588, dark: 0x3C66A5)
-        case .reward: return Color(light: 0x264169, dark: 0x3F6FAE)
-        case .general: return Color(light: 0x0A132A, dark: 0xB3BACC)
+        // Kein Blau mehr (Stefan, 26.12.2026, 22:51): Tinte auf Grau. Rot bleibt allein dem Dringenden.
+        default: return Palette.ink
         }
     }
 
@@ -178,7 +182,7 @@ struct NewsStrip: View {
         return out
     }
     private func isChat(_ n: AppNotification) -> Bool { n.kind == "chat.message" }
-    /// Höchstens drei Karten, damit „Heute" nicht nach unten rutscht; der Rest steckt hinter „Alle ansehen".
+    /// Höchstens drei Karten, damit „Heute" nicht nach unten rutscht; der Rest liegt als Stapel dahinter.
     private var visible: [Pack] { Array(packs.prefix(packs.count > 3 ? 2 : 3)) }
     /// Ungelesenes im Chat, zu dem es keinen Hinweis gibt (älter oder schon weggetippt).
     private var chatOnly: Bool { state.chatUnread > 0 && !items.contains(where: isChat) }
@@ -186,7 +190,8 @@ struct NewsStrip: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            ForEach(visible) { p in card(p) }
+            if let w = waiting { undoBar(w) }
+            ForEach(visible) { p in swipeable(p).zIndex(1) }
             if chatOnly {
                 Button { state.openChat() } label: {
                     row(symbol: "bubble.left.and.bubble.right.fill", tint: Palette.send,
@@ -196,20 +201,95 @@ struct NewsStrip: View {
                 .buttonStyle(PressStyle())
             }
             if packs.count > 3 {
-                Button { showAll = true } label: {
-                    Text(T("Alle %d ansehen", packs.count)).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
-                        .padding(.horizontal, 16).frame(height: 36).background(Palette.surface, in: Capsule()).frame(minHeight: 44)
-                }
-                .buttonStyle(PressStyle())
+                stackEdge(packs.count - visible.count)
             }
         }
         .padding(.top, hasContent ? 16 : 0)
         .animation(.spring(response: 0.45, dampingFraction: 0.82), value: packs.map(\.id))
-        .sheet(isPresented: $showAll) { NavigationStack { InboxView() } }
+        .sheet(isPresented: $showAll) { NavigationStack { InboxView(closes: true) } }
+        .sheet(isPresented: $review, onDismiss: { Task { await load() } }) { NavigationStack { ApprovalsView() } }
+        .onDisappear { commit() }
         .task { await load() }
         .onChange(of: state.inboxUnread) { _, _ in Task { await load() } }
         // Kommt etwas Neues, während „Heute" offen ist, rutscht es sofort herein.
         .onChange(of: state.livePulse) { _, _ in Task { await load() } }
+    }
+
+    /// Nach rechts das Gute, nach links weg (Stefan, 26.12.2026, 19:00).
+    private func swipeable(_ p: Pack) -> some View {
+        let n = p.first, way = state.goodWay(n, clean: clean)
+        return SwipeNote(good: way.label, goodSymbol: way.symbol, away: T("Löschen"), staysOnGood: !way.decides, onGood: { good(p, way) }, onAway: {
+            p.all.forEach { put(away: $0) }
+        }) { card(p) }
+        .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity), removal: .opacity))
+    }
+
+    private func good(_ p: Pack, _ way: NoteWay) {
+        if case .time(_, clean: false) = way { review = true; return }
+        guard way.decides else { p.all.forEach { dismiss($0) }; state.open(p.first); return }
+        commit()
+        Haptics.firm()
+        withAnimation(.schifta) { _ = hidden.insert(p.first.id); waiting = Waiting(note: p.first, way: way) }
+        sending = Task {
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            if !Task.isCancelled { commit() }
+        }
+    }
+
+    /// Jetzt wirklich abschicken. Klappt es nicht, kommt die Nachricht zurück und der Grund steht da.
+    private func commit() {
+        sending?.cancel()
+        guard let w = waiting else { return }
+        withAnimation(.schifta) { waiting = nil }
+        Task {
+            do { try await state.decide(w.way); dismiss(w.note) }
+            catch { state.notice = state.handle(error); withAnimation(.schifta) { _ = hidden.remove(w.note.id) } }
+        }
+    }
+
+    private func undoBar(_ w: Waiting) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: "checkmark").font(.mark(14, .bold)).foregroundStyle(Palette.send)
+            Text(w.way.done).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+            Spacer(minLength: 8)
+            Button {
+                sending?.cancel(); Haptics.tap()
+                withAnimation(.schifta) { _ = hidden.remove(w.note.id); waiting = nil }
+            } label: { Text(T("Rückgängig")).font(.pt(15, .semibold)).foregroundStyle(Palette.link).frame(minHeight: 44).contentShape(Rectangle()) }
+                .buttonStyle(PressStyle())
+        }
+        .padding(.horizontal, 16).frame(minHeight: 52).background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .transition(.opacity)
+    }
+
+    /// In den Papierkorb. Dort bleibt die Nachricht abrufbar, ein offener Antrag bleibt offen.
+    private func put(away item: AppNotification) {
+        withAnimation(.schifta) { _ = hidden.insert(item.id) }
+        Task {
+            do { let r: NotificationsResponse = try await state.api.request("PATCH", "api/notifications", body: ["action": "delete", "id": item.id]); state.inboxUnread = r.unread ?? state.inboxUnread }
+            catch { state.notice = state.handle(error); withAnimation(.schifta) { _ = hidden.remove(item.id) } }
+        }
+    }
+
+    /// Der Rest liegt als Stapel hinter der letzten Karte, wie Mitteilungen auf dem iPhone. Keine eigene Taste mehr
+    /// (Stefan, 26.12.2026, 20:16: „Alle 6 ansehen stört"); ein Tipp auf die Kante öffnet alle.
+    private func stackEdge(_ more: Int) -> some View {
+        Button { Haptics.tap(); showAll = true } label: {
+            ZStack(alignment: .top) {
+                RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.surface.opacity(0.75)).overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Palette.edge, lineWidth: 0.8) }.frame(height: 50).padding(.horizontal, 30).padding(.top, 7)
+                // Weiß mit feiner Kante wie die Karten darüber: grau auf Sand war die Kante nicht zu sehen und die Zahl schwebte.
+                RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.surface)
+                    .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Palette.edge, lineWidth: 0.8) }
+                    .overlay(alignment: .bottom) { Text("+\(more)").font(.pt(14, .semibold)).foregroundStyle(Palette.soft).contentTransition(.numericText()).padding(.bottom, 4) }
+                    .frame(height: 50).padding(.horizontal, 14)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle())
+        // Unter die Karte darüber geschoben: 8 Abstand und 24 verdeckt.
+        .padding(.top, -32)
+        .accessibilityLabel(T("Alle %d ansehen", packs.count))
+        .transition(.opacity)
     }
 
     private func card(_ p: Pack) -> some View {
@@ -219,39 +299,33 @@ struct NewsStrip: View {
             else if isChat(n) { ChatNews(note: n, count: p.all.count, close: { p.all.forEach { dismiss($0) } }) }
             else {
                 let t = tone(n)
-                row(symbol: symbol(t), tint: color(t), title: n.title ?? T("Nachricht"), text: n.body, urgent: t == .urgent) { dismiss(n) }
+                row(icon: t == .urgent ? nil : InboxView.icon(n.kind), symbol: symbol(t), tint: color(t), title: n.title ?? T("Nachricht"), text: n.body, urgent: t == .urgent) { dismiss(n) }
             }
         }
         .buttonStyle(PressStyle())
-        .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity), removal: .opacity))
     }
 
-    private func row(symbol: String, tint: Color, title: String, text: String?, urgent: Bool, dismiss: (() -> Void)?) -> some View {
+    private func row(icon: String? = nil, symbol: String, tint: Color, title: String, text: String?, urgent: Bool, dismiss: (() -> Void)?) -> some View {
+        // Derselbe Bau wie die Chat-Karte: Zeichen 44, eine Schriftgröße, das X immer oben rechts (Stefan, 26.12.2026, 20:56: „Gehen die X gleicher?").
         HStack(alignment: .center, spacing: 12) {
-            // Getöntes Feld statt voller Farbscheibe: ruhiger, das Zeichen trägt die Farbe.
-            Image(systemName: symbol)
-                .font(.mark(15, .bold)).foregroundStyle(tint)
-                .frame(width: 38, height: 38)
-                .background(tint.opacity(0.13), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            VStack(alignment: .leading, spacing: 2) {
+            // Frei stehend, fein und ohne Fläche dahinter, wie unter „Mehr" (Stefan, 26.12.2026, 23:03).
+            Group {
+                if let icon { GlowIcon(name: icon, size: 44) } else { Image(systemName: symbol).font(.mark(20, .regular)).foregroundStyle(tint) }
+            }
+            .frame(width: 44, height: 44)
+            VStack(alignment: .leading, spacing: 3) {
                 Text(title).font(.pt(15, .semibold)).foregroundStyle(urgent ? tint : Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
                 if let text, !text.isEmpty {
-                    Text(text).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
+                    Text(text).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                 }
             }
             Spacer(minLength: 0)
-            if let dismiss {
-                Button(action: dismiss) {
-                    Image(systemName: "xmark").font(.mark(12, .bold)).foregroundStyle(Palette.faint)
-                        .frame(width: 30, height: 30).contentShape(Rectangle())
-                }
-            } else {
-                Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
-            }
         }
-        .padding(.horizontal, 12).padding(.vertical, 10)
+        .padding(12).padding(.trailing, dismiss == nil ? 4 : 22)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(urgent ? tint.opacity(0.10) : Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background { if urgent { RoundedRectangle(cornerRadius: 24, style: .continuous).fill(tint.opacity(0.10)) } }
+        .cardGround(24)
+        .overlay(alignment: .topTrailing) { if let dismiss { NewsClose(action: dismiss) } }
     }
 
     private func dismiss(_ item: AppNotification) {
@@ -262,6 +336,11 @@ struct NewsStrip: View {
     private func load() async {
         if let res: NotificationsResponse = try? await state.api.get("api/notifications", query: ["box": "inbox", "limit": "12"]) {
             items = (res.notifications?.items ?? []).filter { $0.isUnread }
+        }
+        guard state.lens == .admin, items.contains(where: { $0.ref?.type == "time" }) else { return }
+        struct Times: Decodable { var times: LossyList<ApprovalsView.Row>? }
+        if let r: Times = try? await state.api.get("api/admin/times") {
+            clean = Set((r.times?.items ?? []).filter { $0.approval == nil && $0.endAt != nil && $0.own != true && $0.check != nil && $0.hints.isEmpty }.map(\.id))
         }
     }
 }
@@ -289,13 +368,13 @@ struct PlanNews: View {
         HStack(spacing: 14) {
             VStack(spacing: -2) {
                 Text(day.map { $0.formatted(.dateTime.weekday(.abbreviated)) } ?? "").font(.pt(14, .semibold)).opacity(0.85)
-                Text(day.map { $0.formatted(.dateTime.day()) } ?? "").font(.pt(28, .heavy)).tracking(-0.8).monospacedDigit()
+                Text(day.map { $0.formatted(.dateTime.day()) } ?? "").font(.pt(28, .heavy)).tracking(-0.8)
             }
-            .foregroundStyle(gone ? Palette.danger : .white)
+            .foregroundStyle(gone ? Palette.danger : Palette.ink)
             .frame(width: 62, height: 66)
             .background {
                 if gone { RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.danger.opacity(0.1)) }
-                else { SiteGlow(name: plan.place).clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous)) }
+                else { SunkGround(tone: (plan.place ?? "").isEmpty ? nil : SiteIconStore.shared.color(for: plan.place ?? ""), radius: 16) }
             }
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
@@ -304,7 +383,7 @@ struct PlanNews: View {
                 }
                 .font(.pt(14, .semibold)).lineLimit(1)
                 Text(plan.place ?? plan.title ?? title).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(1)
-                Text(time).font(.pt(15, .medium)).monospacedDigit().foregroundStyle(Palette.soft).strikethrough(gone).lineLimit(1)
+                Text(time).font(.pt(15, .medium)).foregroundStyle(Palette.soft).strikethrough(gone).lineLimit(1)
             }
             Spacer(minLength: 0)
             if let p = plan.place, !p.isEmpty, !gone { SitePhotoBadge(name: p, size: 44) }
@@ -317,20 +396,44 @@ struct PlanNews: View {
     }
 }
 
+/// Wer schreibt und wo (Stefan, 26.12.2026, 20:55): aus „Kerstin in Demo Reinigung GmbH" wurde ein abgeschnittener Titel und als Bild „KI".
+/// Jetzt steht der Name da, dazu der Raum nur, wenn es nicht der große Firmen-Chat ist, und das echte Gesicht.
+@MainActor struct ChatTitle {
+    let who: String
+    let line: String
+    let email: String?
+    init(_ n: AppNotification, _ state: AppState) {
+        let raw = (n.title ?? "").replacingOccurrences(of: "Nachricht von ", with: ""), ref = n.ref?.email ?? ""
+        guard ref.hasPrefix("room:"), let cut = raw.range(of: " in ") else {
+            who = raw; line = raw; email = ref.hasPrefix("room:") ? nil : n.ref?.email
+            return
+        }
+        let first = String(raw[..<cut.lowerBound]), room = String(raw[cut.upperBound...])
+        let firm = state.company?.company?.name ?? ""
+        who = first
+        line = room.lowercased() == firm.lowercased() ? first : first + ", " + room
+        // Nur wenn der Vorname im Team eindeutig ist, sonst lieber die Anfangsbuchstaben als das falsche Gesicht.
+        let same = (state.company?.members?.items ?? []).filter { $0.displayName.split(separator: " ").first.map(String.init) == first }
+        email = same.count == 1 ? same[0].email : nil
+    }
+}
+
 /// Chat-Nachricht mit Gesicht, Text und kleiner Vorschau der Anhänge.
 struct ChatNews: View {
     let note: AppNotification
     let count: Int
     let close: () -> Void
     private var files: [ChatFileInfo] { note.files?.items ?? [] }
-    private var name: String { (note.title ?? "").replacingOccurrences(of: "Nachricht von ", with: "") }
+    @EnvironmentObject private var state: AppState
+    private var talk: ChatTitle { ChatTitle(note, state) }
+    private var name: String { talk.line }
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Avatar(name: name, size: 44, email: (note.ref?.email ?? "").hasPrefix("room:") ? nil : note.ref?.email)
+            Avatar(name: talk.who, size: 44, email: talk.email)
                 .overlay(alignment: .bottomTrailing) {
                     if count > 1 {
                         Text("\(count)").font(.pt(14, .heavy)).foregroundStyle(Palette.startGlyph).padding(.horizontal, 5).frame(minWidth: 20, minHeight: 20)
-                            .background(Palette.action, in: Capsule()).offset(x: 5, y: 3)
+                            .background(Palette.calm, in: Capsule()).offset(x: 5, y: 3)
                     }
                 }
             VStack(alignment: .leading, spacing: 3) {
@@ -393,25 +496,37 @@ struct EmployerCard: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.openURL) private var openURL
 
-    private func wide(_ symbol: String, _ label: String, main: Bool, go: @escaping () -> Void) -> some View {
-        Button { Haptics.tap(); go() } label: {
-            HStack(spacing: 7) {
-                Image(systemName: symbol).font(.mark(14, .semibold))
-                Text(label).font(.pt(15, .semibold)).lineLimit(1)
-            }
-            .foregroundStyle(main ? Palette.startGlyph : Palette.ink)
-            .frame(maxWidth: .infinity).frame(height: 42)
-            .background(main ? Palette.action : Palette.fill, in: Capsule()).contentShape(Capsule())
-        }
-        .buttonStyle(PressStyle())
+    /// Runde, ruhige Taste ohne Farbe.
+    private func reach(_ symbol: String) -> some View {
+        Image(systemName: symbol).font(.mark(16, .medium)).foregroundStyle(Palette.ink)
+            .frame(width: 44, height: 44).background(Palette.fill, in: Circle()).contentShape(Circle())
     }
 
-    private func reach(_ symbol: String, _ label: String, go: @escaping () -> Void) -> some View {
-        Button { Haptics.tap(); go() } label: {
-            Image(systemName: symbol).font(.mark(15, .semibold)).foregroundStyle(Palette.send)
-                .frame(width: 40, height: 40).background(Palette.fill, in: Circle())
+    /// Ein Mensch je Zeile: der Name öffnet sein Profil, daneben direkt schreiben oder mailen (Stefan, 26.12.2026, 22:38: „cleaner, ohne blaue Icons").
+    private func person(_ m: Member, _ firm: String?) -> some View {
+        HStack(spacing: 8) {
+            NavigationLink { PersonProfileView(member: m) } label: {
+                HStack(spacing: 13) {
+                    Avatar(name: m.displayName, size: 52, email: m.email, url: m.avatarUrl)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(m.displayName).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink)
+                        Text(isMe(m) ? T("Du") : T("Leitung")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+                        if let firm { Text(firm).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
+                    }
+                    .lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PressStyle())
+            // Sich selbst schreiben ergibt keinen Sinn.
+            if !isMe(m) {
+                NavigationLink { ChatThreadView(person: ChatPerson(name: m.name, email: m.email, role: m.role)) } label: { reach("bubble.left") }
+                    .buttonStyle(PressStyle()).accessibilityLabel(T("Nachricht schreiben"))
+                Button { Haptics.tap(); if let url = URL(string: "mailto:\(m.email)") { openURL(url) } } label: { reach("envelope") }
+                    .buttonStyle(PressStyle()).accessibilityLabel(T("E-Mail"))
+            }
         }
-        .buttonStyle(PressStyle()).accessibilityLabel(label)
     }
 
     private func isMe(_ m: Member) -> Bool { m.email.lowercased() == state.me?.email.lowercased() }
@@ -429,42 +544,8 @@ struct EmployerCard: View {
             VStack(alignment: .leading, spacing: Metrics.headingGap) {
                 Text(state.lens == .admin ? T("Leitung") : T("Arbeitgeber")).sectionHead()
                 VStack(alignment: .leading, spacing: 16) {
-                    // Der Mensch zuerst: großes Bild, Name, darunter Rolle und Firma, dann zwei klare Tasten (Stefan, 26.12.2026, 08:37).
-                    if let boss = leads.first {
-                        HStack(spacing: 14) {
-                            Avatar(name: boss.displayName, size: 64, email: boss.email, url: boss.avatarUrl)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(boss.displayName).font(.pt(20, .semibold)).tracking(-0.3).foregroundStyle(Palette.ink).lineLimit(1)
-                                Text(isMe(boss) ? T("Du") : T("Leitung")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
-                                Text(name).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
-                            }
-                            Spacer(minLength: 0)
-                        }
-                        if !isMe(boss) {
-                            HStack(spacing: 8) {
-                                wide("bubble.left.fill", T("Nachricht"), main: true) { state.openChat() }
-                                wide("envelope.fill", T("E-Mail"), main: false) { if let url = URL(string: "mailto:\(boss.email)") { openURL(url) } }
-                            }
-                        }
-                    } else {
-                        Text(name).font(.pt(20, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                    }
-                    // Weitere Leitungen klein darunter.
-                    ForEach(leads.dropFirst()) { lead in
-                        HStack(spacing: 12) {
-                            Avatar(name: lead.displayName, size: 42, email: lead.email, url: lead.avatarUrl)
-                            VStack(alignment: .leading, spacing: 0) {
-                                Text(lead.displayName).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                                Text(isMe(lead) ? T("Du") : T("Leitung")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
-                            }
-                            Spacer(minLength: 0)
-                            // Sich selbst schreiben ergibt keinen Sinn.
-                            if !isMe(lead) {
-                                reach("bubble.left.fill", T("Nachricht schreiben")) { state.openChat() }
-                                reach("envelope.fill", T("E-Mail")) { if let url = URL(string: "mailto:\(lead.email)") { openURL(url) } }
-                            }
-                        }
-                    }
+                    if leads.isEmpty { Text(name).font(.pt(20, .semibold)).foregroundStyle(Palette.ink).lineLimit(1) }
+                    ForEach(leads) { m in person(m, m.id == leads.first?.id ? name : nil) }
                 }
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -472,5 +553,91 @@ struct EmployerCard: View {
                 .environment(\.onCard, true)
             }
         }
+    }
+}
+
+// MARK: - Heute geplant
+
+/// „Heute geplant" für die Leitung: der Tag des ganzen Teams, nach Uhrzeit. Vorher standen hier nur die eigenen Einsätze, und die stehen oben
+/// schon in der Schichtkarte.
+struct PlannedDayCard: View {
+    @EnvironmentObject private var state: AppState
+    let own: [ScheduleEntry]
+    let team: [OverviewMember]
+    @State private var detail: ShiftTarget?
+    @State private var all = false
+
+    private struct Item: Identifiable {
+        let id: String, site: String, sub: String, start: String, end: String
+        var entry: ScheduleEntry?
+    }
+    private var items: [Item] {
+        let me = (state.me?.email ?? "").lowercased()
+        let others = team.filter { $0.id != me }
+        let mates = others.flatMap { m in
+            (m.todayPlan?.items ?? []).enumerated().map { i, p in
+                Item(id: "\(m.id)#\(i)", site: name(p.label, p.title), sub: m.displayName.split(separator: " ").first.map(String.init) ?? m.displayName, start: p.startTime ?? "", end: p.endTime ?? "")
+            }
+        }
+        let mine = own.map { e -> Item in
+            let site = name(e.label, e.title), job = (e.title ?? "").trimmingCharacters(in: .whitespaces)
+            // Erst wer und was, der Hinweis der Leitung darunter in einer eigenen Zeile.
+            let first = [mates.isEmpty && job != site && !job.isEmpty ? "" : T("Du"), job == site ? "" : job].filter { !$0.isEmpty }.joined(separator: ", ")
+            let hint = (e.note ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            return Item(id: e.id, site: site, sub: [first, hint].filter { !$0.isEmpty }.joined(separator: "\n"), start: e.startTime ?? "", end: e.endTime ?? "", entry: e)
+        }
+        return (mine + mates).sorted { ($0.start, $0.site) < ($1.start, $1.site) }
+    }
+    private func name(_ label: String?, _ title: String?) -> String {
+        let l = (label ?? "").trimmingCharacters(in: .whitespaces), t = (title ?? "").trimmingCharacters(in: .whitespaces)
+        return l.isEmpty ? (t.isEmpty ? T("Einsatz") : t) : l
+    }
+    /// Vorbei ist, was heute angefangen und schon geendet hat; über Mitternacht läuft es weiter.
+    private func over(_ i: Item, _ now: String) -> Bool { !i.end.isEmpty && i.end > i.start && i.end <= now }
+
+    var body: some View {
+        let list = items
+        if !list.isEmpty {
+            TimelineView(.everyMinute) { c in
+                let now = Fmt.time(c.date)
+                let next = list.first { $0.start > now }
+                let shown = all || list.count <= 6 ? list : Array(list.prefix(5))
+                DayCard(line: next.map { T("Als Nächstes um %@", $0.start) } ?? (list.allSatisfy { over($0, now) } ? T("Für heute ist alles vorbei") : T("Läuft gerade")),
+                        number: "\(list.count)", word: list.count == 1 ? T("Einsatz") : T("Einsätze"), icon: "kalender", action: { state.openPlan() }) {
+                    VStack(spacing: 0) {
+                        ForEach(shown) { i in
+                            if let e = i.entry { Button { Haptics.tap(); detail = .entry(e) } label: { row(i, over(i, now)) }.buttonStyle(PressStyle()) } else { row(i, over(i, now)) }
+                        }
+                        if shown.count < list.count {
+                            Button { Haptics.tap(); withAnimation(.schifta) { all = true } } label: {
+                                Text(T("und %d weitere", list.count - shown.count)).font(.pt(15, .semibold)).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                            }
+                            .buttonStyle(PressStyle())
+                        }
+                    }
+                    .padding(.vertical, 4).dayWell()
+                }
+            }
+            .sheet(item: $detail) { ShiftDetailSheet(target: $0) }
+        }
+    }
+
+    private func row(_ i: Item, _ gone: Bool) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            SitePhotoBadge(name: i.site, size: 40)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(i.site).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(i.sub).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(4).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .trailing, spacing: 1) {
+                Text(i.start.isEmpty ? T("Ohne Uhrzeit") : i.start).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+                if gone { Text(T("vorbei")).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
+                else if !i.end.isEmpty { Text(T("bis %@", i.end)).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
+            }
+            .lineLimit(1).fixedSize()
+        }
+        .padding(.leading, 10).padding(.trailing, 16).padding(.vertical, 8).contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }

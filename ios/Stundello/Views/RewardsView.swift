@@ -137,13 +137,12 @@ struct RewardsView: View {
             BubbleFilm(points: m.available ?? m.balance ?? 0, part: lv?.nextName == nil ? 1 : min(1, max(0, lv?.progress ?? 0))).frame(height: 268)
             VStack(spacing: 2) {
                 Text(lv?.name ?? T("Stufe %d", lv?.level ?? 1)).font(.pt(26, .heavy)).tracking(-0.7).lineLimit(1).minimumScaleFactor(0.7)
-                Text(lv?.nextName.map { T("Noch %d Punkte bis %@", lv?.toGo ?? 0, $0) } ?? T("Höchste Stufe erreicht.")).font(.pt(15, .medium)).monospacedDigit().opacity(0.88).lineLimit(1).minimumScaleFactor(0.85)
+                Text(lv?.nextName.map { T("Noch %d Punkte bis %@", lv?.toGo ?? 0, $0) } ?? T("Höchste Stufe erreicht.")).font(.pt(15, .medium)).opacity(0.88).lineLimit(1).minimumScaleFactor(0.85)
             }
-            .foregroundStyle(.white).padding(.horizontal, 20).padding(.bottom, 24)
+            .foregroundStyle(Palette.ink).padding(.horizontal, 20).padding(.bottom, 24)
         }
         .frame(maxWidth: .infinity)
-        .background { DoneGlow(tone: PageTone.points) }
-        .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
+        .background { SunkGround(tone: PageTone.points, radius: 32) }
         .accessibilityElement(children: .combine)
     }
 
@@ -167,7 +166,7 @@ struct RewardsView: View {
                                         Rectangle().fill(i == st.count - 1 ? .clear : i < now ? PageTone.points.opacity(0.7) : Palette.ink.opacity(0.09))
                                     }
                                     .frame(height: 5)
-                                    if got || here { GlowIcon(name: "pokal", tone: PageTone.points, size: here ? 58 : 46) }
+                                    if got || here { GlowIcon(name: "pokal", size: here ? 58 : 46, mark: PageTone.points) }
                                     else {
                                         RoundedRectangle(cornerRadius: 15, style: .continuous).fill(Palette.surface).frame(width: 46, height: 46)
                                             .overlay { SunkIcon(name: "pokal", size: 28) }
@@ -232,11 +231,11 @@ struct RewardsView: View {
         let cost = r.cost ?? 0, can = have >= cost && !pending
         return HStack(spacing: 0) {
             VStack(spacing: -1) {
-                Text(verbatim: "\(cost)").font(.fixed(26, .heavy)).tracking(-0.7).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+                Text(verbatim: "\(cost)").font(.fixed(26, .heavy)).tracking(-0.7).lineLimit(1).minimumScaleFactor(0.6)
                 Text(T("Punkte")).font(.fixed(14, .medium)).opacity(0.88)
             }
-            .foregroundStyle(.white).padding(.horizontal, 8).frame(width: 92).frame(maxHeight: .infinity)
-            .background { DoneGlow(tone: can || pending ? PageTone.points : PageTone.slate) }
+            .foregroundStyle(can || pending ? PageTone.points : Palette.soft).padding(.horizontal, 8).frame(width: 92).frame(maxHeight: .infinity)
+            .background(Palette.fill)
             VStack(alignment: .leading, spacing: 9) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(r.title ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(2)
@@ -254,7 +253,7 @@ struct RewardsView: View {
                 } else {
                     HStack(spacing: 10) {
                         GeometryReader { g in Capsule().fill(Palette.ink.opacity(0.08)).overlay(alignment: .leading) { Capsule().fill(PageTone.points.gradient).frame(width: max(6, g.size.width * CGFloat(have) / CGFloat(max(1, cost)))) } }.frame(height: 6)
-                        Text(T("Noch %d", max(0, cost - have))).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft).fixedSize()
+                        Text(T("Noch %d", max(0, cost - have))).font(.pt(14, .medium)).foregroundStyle(Palette.soft).fixedSize()
                     }
                 }
             }
@@ -272,7 +271,7 @@ struct RewardsView: View {
         let list = m.trophies?.items ?? [], got = list.filter { $0.unlocked == true }.count
         return VStack(alignment: .leading, spacing: 12) {
             if !list.isEmpty {
-                HStack { sectionTitle(T("Erfolge")); Spacer(minLength: 0); Text(T("%d von %d", got, list.count)).font(Typo.small).monospacedDigit().foregroundStyle(Palette.faint) }
+                HStack { sectionTitle(T("Erfolge")); Spacer(minLength: 0); Text(T("%d von %d", got, list.count)).font(Typo.small).foregroundStyle(Palette.faint) }
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: 3), spacing: 18) {
                     ForEach(list) { t in
                         Button { Haptics.tap(); trophy = t } label: {
@@ -328,7 +327,7 @@ struct RewardsView: View {
                                 if let at = e.at, let d = ISODate.parse(at) { Text(Fmt.dayShort(d)).font(Typo.small).foregroundStyle(Palette.faint) }
                             }
                             Spacer(minLength: 8)
-                            Text(verbatim: (n > 0 ? "+" : "") + "\(n)").font(.pt(17, .bold)).monospacedDigit().foregroundStyle(n >= 0 ? PageTone.points : Palette.soft)
+                            Text(verbatim: (n > 0 ? "+" : "") + "\(n)").font(.pt(17, .bold)).foregroundStyle(n >= 0 ? PageTone.points : Palette.soft)
                         }
                         .padding(.horizontal, 18).padding(.vertical, 10)
                     }
@@ -388,8 +387,8 @@ struct BubbleFilm: View {
                             let y = size.height * (1.06 - 1.16 * k), x = size.width * b.x + sin(t * 0.9 + b.phase * 9) * b.sway
                             let fade = min(1, min(k / 0.15, (1 - k) / 0.2))
                             let box = CGRect(x: x - b.r, y: y - b.r, width: b.r * 2, height: b.r * 2)
-                            ctx.fill(Path(ellipseIn: box), with: .radialGradient(Gradient(colors: [.white.opacity(0.03 * fade), .white.opacity(0.22 * fade)]), center: CGPoint(x: x, y: y), startRadius: b.r * 0.3, endRadius: b.r))
-                            ctx.stroke(Path(ellipseIn: box), with: .color(.white.opacity(0.32 * fade)), lineWidth: 0.9)
+                            ctx.fill(Path(ellipseIn: box), with: .radialGradient(Gradient(colors: [PageTone.points.opacity(0.02 * fade), PageTone.points.opacity(0.16 * fade)]), center: CGPoint(x: x, y: y), startRadius: b.r * 0.3, endRadius: b.r))
+                            ctx.stroke(Path(ellipseIn: box), with: .color(PageTone.points.opacity(0.26 * fade)), lineWidth: 0.9)
                             ctx.fill(Path(ellipseIn: CGRect(x: x - b.r * 0.55, y: y - b.r * 0.62, width: b.r * 0.42, height: b.r * 0.3)), with: .color(.white.opacity(0.6 * fade)))
                         }
                     }
@@ -399,10 +398,10 @@ struct BubbleFilm: View {
                 }
             }
             VStack(spacing: -4) {
-                Text(verbatim: "\(shown)").font(.fixed(58, .heavy)).tracking(-2).monospacedDigit().contentTransition(.numericText(value: Double(shown))).lineLimit(1).minimumScaleFactor(0.5)
+                Text(verbatim: "\(shown)").font(.fixed(58, .heavy)).tracking(-2).contentTransition(.numericText(value: Double(shown))).lineLimit(1).minimumScaleFactor(0.5)
                 Text(T("Punkte frei")).font(.fixed(15, .semibold)).opacity(0.9)
             }
-            .foregroundStyle(.white).shadow(color: .black.opacity(0.18), radius: 6, y: 2).frame(width: side - 40)
+            .foregroundStyle(Palette.ink).frame(width: side - 40)
         }
         .onAppear { rise() }
         .onChange(of: points) { _, _ in rise() }
@@ -418,10 +417,10 @@ struct BubbleFilm: View {
     private func big(_ t: Double, _ side: CGFloat) -> some View {
         let rim = AngularGradient(colors: [Color(hex: 0xFFC4E4), Color(hex: 0xB9A6FF), Color(hex: 0x9FE3FF), Color(hex: 0xFFF0C2), Color(hex: 0xFFC4E4)], center: .center, angle: .degrees(t * 14))
         return ZStack {
-            Circle().fill(RadialGradient(colors: [.white.opacity(0.05), .white.opacity(0.20)], center: .center, startRadius: side * 0.2, endRadius: side * 0.5))
+            Circle().fill(RadialGradient(colors: [PageTone.points.opacity(0.03), PageTone.points.opacity(0.12)], center: .center, startRadius: side * 0.2, endRadius: side * 0.5))
             ZStack {
-                Wave(level: level, phase: t * 1.4, swing: 5).fill(.white.opacity(0.16))
-                Wave(level: level, phase: t * 1.9 + 2, swing: 4).fill(LinearGradient(colors: [.white.opacity(0.42), .white.opacity(0.14)], startPoint: .top, endPoint: .bottom))
+                Wave(level: level, phase: t * 1.4, swing: 5).fill(PageTone.points.opacity(0.13))
+                Wave(level: level, phase: t * 1.9 + 2, swing: 4).fill(LinearGradient(colors: [PageTone.points.opacity(0.30), PageTone.points.opacity(0.12)], startPoint: .top, endPoint: .bottom))
             }
             .clipShape(Circle())
             Circle().strokeBorder(rim, lineWidth: 9).blur(radius: 5).opacity(0.75).clipShape(Circle())
@@ -472,7 +471,7 @@ struct TrophyTile: View {
     private var tone: Color { Self.tones[trophy.id.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0xFFFF } % Self.tones.count] }
     var body: some View {
         if trophy.unlocked == true {
-            ToneTile(tone: tone, size: size) { Text(trophy.glyph ?? "★").font(.fixed(size * 0.40, .heavy)).tracking(-size * 0.012).lineLimit(1).minimumScaleFactor(0.5).frame(width: size * 0.8) }
+            ToneTile(size: size, mark: tone) { Text(trophy.glyph ?? "★").font(.fixed(size * 0.40, .heavy)).tracking(-size * 0.012).lineLimit(1).minimumScaleFactor(0.5).frame(width: size * 0.8) }
         } else {
             RoundedRectangle(cornerRadius: size * 0.32, style: .continuous).fill(Palette.fill).frame(width: size, height: size).overlay { SunkIcon(name: "pokal", size: size * 0.5) }
         }
@@ -503,7 +502,6 @@ private struct TrophySheet: View {
 struct PointsChip: View {
     @EnvironmentObject private var state: AppState
     @State private var me: GameMe?
-    @State private var filled = false
 
     var body: some View {
         if me?.enabled != false {
@@ -518,28 +516,25 @@ struct PointsChip: View {
         }
     }
 
+    /// Die Zahl groß, darunter die Stufe und was bis zur nächsten fehlt, rechts der Pokal in die Karte geprägt.
+    /// Ohne Balken und ohne Farbe (Stefan, 26.12.2026, 22:38: „viel geiler, Linie raus").
     private var card: some View {
         let lv = me?.level
-        let part = CGFloat(min(1, max(0, lv?.progress ?? 0)))
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("\(me?.available ?? me?.balance ?? 0)").font(.pt(28, .heavy)).tracking(-0.6).monospacedDigit().foregroundStyle(Palette.ink)
-                Spacer(minLength: 0)
-                if let n = lv?.name { Text(n).font(.pt(15, .semibold)).foregroundStyle(PageTone.points) }
-            }
-            if let next = lv?.nextName {
-                GeometryReader { g in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Palette.fill)
-                        Capsule().fill(LinearGradient(colors: [PageTone.points.opacity(0.55), PageTone.points], startPoint: .leading, endPoint: .trailing))
-                            .frame(width: filled ? max(8, g.size.width * part) : 8)
-                    }
+        let points = me?.available ?? me?.balance ?? 0
+        return HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(points, format: .number).font(.pt(46, .heavy)).tracking(-1.6).foregroundStyle(Palette.ink)
+                    .contentTransition(.numericText(value: Double(points))).lineLimit(1).minimumScaleFactor(0.6)
+                if let n = lv?.name { Text(n).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1) }
+                if let next = lv?.nextName {
+                    Text(T("Noch %d Punkte bis %@", lv?.toGo ?? 0, next)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85).padding(.top, 1)
                 }
-                .frame(height: 8)
-                .onAppear { withAnimation(.easeOut(duration: 0.9).delay(0.15)) { filled = true } }
-                Text(T("Noch %d Punkte bis %@", lv?.toGo ?? 0, next)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
             }
+            Spacer(minLength: 0)
+            SunkIcon(name: "pokal", size: 84)
         }
+        .animation(.schifta, value: points)
+        .padding(.horizontal, 4)
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardGround(22)

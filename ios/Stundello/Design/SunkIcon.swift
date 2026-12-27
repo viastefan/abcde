@@ -1,14 +1,31 @@
 import SwiftUI
 
-/// Ein großes Zeichen, in die Fläche eingelassen statt daraufgelegt (Stefan, 26.12.2026, 12:46: „Icons 3D eingebettet in den Hintergrund").
-/// Drei Lagen: unten eine helle Kante, darauf der Ton, darin ein Schatten von oben. Der Grund scheint dadurch vertieft.
-/// `sweep` lässt ein ruhiges Licht darüber wandern, für die großen Zeichen der Einrichtung. Mit „Bewegung reduzieren" steht alles.
+/// Weiß in die Fläche geprägt, wie das Logo beim Laden (Stefan, 26.12.2026, 22:23: „weiß, eingebettet, überall so, nie farbig"): unten eine
+/// helle Kante, darauf fast Weiß, darin ein weicher Schatten von oben. Für jede Form, auch für den großen Haken der Tageskarte.
+struct Pressed<Art: View>: View {
+    var depth: CGFloat = 1.6
+    @ViewBuilder let art: Art
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let dark = scheme == .dark
+        ZStack {
+            art.foregroundStyle(.white.opacity(dark ? 0.12 : 1)).offset(y: depth * 0.8)
+            art.foregroundStyle(LinearGradient(colors: [Color(light: 0xF1F1F2, dark: 0x0A0B0D), Color(light: 0xFCFCFC, dark: 0x17191D)], startPoint: .top, endPoint: .bottom))
+            // Schatten nur innerhalb der Form: dunkel, wo die eigene, nach unten geschobene Form nicht hinreicht.
+            Rectangle().fill(.black.opacity(dark ? 0.55 : 0.26))
+                .overlay { art.foregroundStyle(.black).offset(x: depth * 0.35, y: depth * 1.3).blur(radius: depth * 0.95).blendMode(.destinationOut) }
+                .compositingGroup().mask { art }
+        }
+    }
+}
+
+/// Ein großes Zeichen, weiß in die Fläche geprägt (`Pressed`). Nie farbig. `sweep` lässt ein ruhiges Licht darüber wandern, für die großen
+/// Zeichen der Einrichtung. Mit „Bewegung reduzieren" steht alles.
 struct SunkIcon: View {
-    enum Look { case tone(Color), grey, onDark }
-    /// Name aus den großen Zeichen, z. B. „pokal" für `gross-pokal`; „logo" ist das S von Stundello.
+    /// Name aus den großen Zeichen, z. B. „pokal" für `gross-pokal`; „logo" ist das S von Stundello, „sf:tray" ein Zeichen des Systems.
     let name: String
     var size: CGFloat = 72
-    var look: Look = .grey
     var sweep = false
     /// Seiten zum Wischen: erst aufgehen, wenn die Seite dran ist.
     var active = true
@@ -17,36 +34,19 @@ struct SunkIcon: View {
     @State private var shown = false
     @State private var lit = false
 
-    private var art: some View { Image(name == "logo" ? "StundelloS" : "gross-" + name).renderingMode(.template).resizable().scaledToFit() }
-    private var depth: CGFloat { max(1, size / 60) }
-
-    private var fill: AnyShapeStyle {
-        switch look {
-        case .tone(let c): return AnyShapeStyle(LinearGradient(colors: [c.opacity(0.5), c.opacity(0.95)], startPoint: .topLeading, endPoint: .bottomTrailing))
-        case .grey: return AnyShapeStyle(LinearGradient(colors: [Color(light: 0xD6D9DD, dark: 0x1A2438), Color(light: 0xE6E8EB, dark: 0x2A3650)], startPoint: .top, endPoint: .bottom))
-        case .onDark: return AnyShapeStyle(LinearGradient(colors: [Color(hex: 0x0A132A).opacity(0.30), Color(hex: 0x0A132A).opacity(0.10)], startPoint: .top, endPoint: .bottom))
-        }
-    }
-    private var rim: Color {
-        if case .onDark = look { return .white.opacity(0.30) }
-        return .white.opacity(scheme == .dark ? 0.13 : 1)
-    }
-    private var shade: Double {
-        switch look { case .tone: return scheme == .dark ? 0.4 : 0.22; case .grey: return scheme == .dark ? 0.6 : 0.2; case .onDark: return 0.3 }
+    @ViewBuilder private var art: some View {
+        if name.hasPrefix("sf:") { Image(systemName: String(name.dropFirst(3))).resizable().fontWeight(.semibold).scaledToFit() }
+        else { Image(name == "logo" ? "StundelloS" : "gross-" + name).renderingMode(.template).resizable().scaledToFit() }
     }
 
     var body: some View {
         let on = shown || still
         ZStack {
-            art.foregroundStyle(rim).offset(y: depth)
-            art.foregroundStyle(fill)
-            // Schatten nur innerhalb der Form: dunkel, wo die eigene, nach unten geschobene Form nicht hinreicht.
-            Rectangle().fill(.black.opacity(shade))
-                .overlay { art.foregroundStyle(.black).offset(x: depth * 0.4, y: depth * 1.5).blur(radius: depth * 0.8).blendMode(.destinationOut) }
-                .compositingGroup().mask { art }
+            Pressed(depth: max(1, size / 46)) { art }
             if sweep, !still {
                 GeometryReader { g in
-                    LinearGradient(colors: [.white.opacity(0), .white.opacity(scheme == .dark ? 0.28 : 0.95), .white.opacity(0)], startPoint: .leading, endPoint: .trailing)
+                    let light = scheme == .dark ? Color.white.opacity(0.28) : Color.black.opacity(0.09)
+                    LinearGradient(colors: [light.opacity(0), light, light.opacity(0)], startPoint: .leading, endPoint: .trailing)
                         .frame(width: g.size.width * 0.5, height: g.size.height * 1.8).rotationEffect(.degrees(22))
                         .position(x: g.size.width * (lit ? 1.5 : -0.5), y: g.size.height / 2)
                 }
@@ -68,10 +68,27 @@ struct SunkIcon: View {
     }
 }
 
+/// Leere Seite: das Zeichen groß und weiß geprägt, darunter Titel und Satz dicht beieinander (Stefan, 26.12.2026, 22:24).
+struct EmptyHead: View {
+    let icon: String
+    let title: String
+    var text: String? = nil
+    var body: some View {
+        VStack(spacing: 0) {
+            SunkIcon(name: icon, size: 148).padding(.bottom, 24)
+            Text(title).font(.pt(28, .bold)).tracking(-0.7).foregroundStyle(Palette.ink)
+            if let text { Text(text).font(Typo.body).foregroundStyle(Palette.soft).frame(maxWidth: 300).padding(.top, 4) }
+        }
+        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity)
+    }
+}
+
 /// Zwei Kacheln nebeneinander, die erste oder die zweite breiter.
 struct UnevenPair: Layout {
     var wide: CGFloat = 0.56
-    var height: CGFloat = 104
+    /// Alle Kacheln gleich hoch (Stefan, 26.12.2026, 23:05).
+    var height: CGFloat = 122
     var gap: CGFloat = 10
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize { CGSize(width: proposal.width ?? 320, height: height) }
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
@@ -83,21 +100,29 @@ struct UnevenPair: Layout {
     }
 }
 
-/// Kopf einer Seite im Markenverlauf: großes eingelassenes Zeichen rechts, links was zählt. Ersetzt die weißen Karten mit kleiner Figur.
+extension View {
+    /// Ein großes Zeichen oben rechts, das zu einem Viertel über den Rand hinausragt und dort abgeschnitten ist (Stefan,
+    /// 26.12.2026, 22:58: „wieder größer und ein Viertel oben raus"). Überall dasselbe Verhältnis.
+    func cutMark<M: View>(_ width: CGFloat, height: CGFloat? = nil, radius: CGFloat, @ViewBuilder _ mark: () -> M) -> some View {
+        overlay(alignment: .topTrailing) { mark().offset(x: width * 0.25, y: -(height ?? width) * 0.25) }
+            .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+    }
+}
+
+/// Kopf einer Seite: schlicht weiße Karte, links was zählt, rechts das Zeichen in hellem Grau (Stefan, 26.12.2026, 22:12).
 struct GlowHead<Content: View>: View {
     let icon: String
     var tone: Color? = nil
+    /// Früheres Maß der angeschnittenen Zeichen; das geprägte Zeichen ist kleiner und liegt ganz in der Karte.
     var iconSize: CGFloat = 132
     @ViewBuilder let content: Content
     var body: some View {
         content
-            .foregroundStyle(.white)
+            .foregroundStyle(Palette.ink)
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
-                DoneGlow(tone: tone)
-                    .overlay(alignment: .topTrailing) { SunkIcon(name: icon, size: iconSize, look: .onDark).offset(x: iconSize * 0.16, y: -iconSize * 0.06) }
-                    .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+                SunkGround(tone: tone).cutMark(iconSize * 0.86, radius: Metrics.cardRadius) { SunkIcon(name: icon, size: iconSize * 0.86) }
             }
     }
 }
@@ -120,12 +145,13 @@ struct SunkTile: View {
             .lineLimit(1).minimumScaleFactor(0.85)
                 .padding(.horizontal, 15).padding(.bottom, 13)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-                .background(alignment: .topTrailing) {
-                    ZStack(alignment: .topTrailing) {
-                        RadialGradient(colors: [tone.opacity(0.13), tone.opacity(0)], center: UnitPoint(x: 0.92, y: 0.08), startRadius: 0, endRadius: 120)
-                        SunkIcon(name: icon, size: 66, look: .tone(tone)).offset(x: 9, y: -7)
+                .background {
+                    // Weiß und ohne Farbe, das Zeichen in hellem Grau (Stefan, 26.12.2026, 22:14: „gar nicht färben").
+                    // Seit 22:58 wieder groß und zu einem Viertel oben rechts draußen. Es endet immer über der Schrift.
+                    GeometryReader { g in
+                        let size = min(108, max(64, (g.size.height - (sub == nil ? 40 : 58)) / 0.75))
+                        Color.clear.cutMark(size, radius: 24) { SunkIcon(name: icon, size: size) }
                     }
-                    .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
                 }
                 .cardGround(24)
                 .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))

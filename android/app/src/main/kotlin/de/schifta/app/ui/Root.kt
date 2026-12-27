@@ -119,7 +119,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import de.schifta.app.ui.admin.InviteSheet
 import de.schifta.app.ui.components.PlusMenu
 import de.schifta.app.ui.components.PlusTile
-import de.schifta.app.ui.theme.Spark
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -147,7 +146,7 @@ fun SchiftaRoot(vm: MainViewModel) {
                     // Start: das S steht ruhig, unten klein der Name, fast im Grund (wie auf dem iPhone).
                     de.schifta.app.ui.components.SunkMark(112.dp)
                     androidx.compose.material3.Text(
-                        "STUNDELLO", color = if (c.isDark) androidx.compose.ui.graphics.Color(0xFF27325A) else androidx.compose.ui.graphics.Color(0xFFD2D2D2),
+                        "STUNDELLO", color = if (c.isDark) androidx.compose.ui.graphics.Color(0xFF3A3B3C) else androidx.compose.ui.graphics.Color(0xFFD2D2D2),
                         fontSize = 10.sp, letterSpacing = 3.2.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                         modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 40.dp),
                     )
@@ -236,6 +235,15 @@ private fun SignedIn(vm: MainViewModel, profile: ProfileResponse, demo: Boolean)
     val looks by vm.looks.data.collectAsStateWithLifecycle()
     CompositionLocalProvider(LocalSites provides remember(looks) { SiteLooks(looks.orEmpty()) }) {
         Pages(vm, profile, demo, nav, me, close, go)
+    }
+    ShakeForHelp(vm::openProblem)
+    val problem by vm.problem.collectAsStateWithLifecycle()
+    problem?.let { p ->
+        ProblemSheet(vm, p, onNello = { q ->
+            go(Routes.AVEN)
+            vm.openAven()
+            vm.askAven(q)
+        })
     }
 }
 
@@ -347,23 +355,23 @@ private fun MainTabs(vm: MainViewModel, profile: ProfileResponse, demo: Boolean,
     val company by vm.company.data.collectAsStateWithLifecycle()
     val plus: @Composable (Tab) -> Unit = { place ->
         val open: (New) -> Unit = { go(Routes.new(it)) }
-        val site = PlusTile(R.drawable.i3d_objekte, stringResource(R.string.plus_site), Spark.AMBER) { open(New.SITE) }
-        val task = PlusTile(R.drawable.i3d_aufgaben, stringResource(R.string.plus_task), Spark.PINK) { open(New.TASK) }
-        val shift = PlusTile(R.drawable.i3d_kalender, stringResource(R.string.plus_shift), Spark.BLUE) { open(New.SHIFT) }
-        val invite = PlusTile(R.drawable.ic_invite, stringResource(R.string.plus_invite), Spark.TEAL) { inviting = true }
-        val away = PlusTile(R.drawable.i3d_sanduhr, stringResource(R.string.area_absences), Spark.BLUE) { onArea(Area.ABSENCES) }
-        val material = PlusTile(R.drawable.i3d_putzmittel, stringResource(R.string.area_materials), Spark.TEAL) { onArea(Area.MATERIALS) }
-        val news = PlusTile(R.drawable.i3d_chat, stringResource(R.string.ann_title), Spark.VIOLET) { go(Routes.ANNOUNCEMENTS) }
+        val site = PlusTile(R.drawable.i3d_objekte, stringResource(R.string.plus_site)) { open(New.SITE) }
+        val task = PlusTile(R.drawable.i3d_aufgaben, stringResource(R.string.plus_task)) { open(New.TASK) }
+        val shift = PlusTile(R.drawable.i3d_kalender, stringResource(R.string.plus_shift)) { open(New.SHIFT) }
+        val invite = PlusTile(R.drawable.ic_invite, stringResource(R.string.plus_invite)) { inviting = true }
+        val away = PlusTile(R.drawable.i3d_sanduhr, stringResource(R.string.area_absences)) { onArea(Area.ABSENCES) }
+        val material = PlusTile(R.drawable.i3d_putzmittel, stringResource(R.string.area_materials)) { onArea(Area.MATERIALS) }
+        val news = PlusTile(R.drawable.i3d_chat, stringResource(R.string.ann_title)) { go(Routes.ANNOUNCEMENTS) }
         val aven = { go(Routes.AVEN) }
         val empty = company?.company?.sites.isNullOrEmpty()
         if (place == Tab.SITES) {
             PlusMenu(
-                stringResource(R.string.plus_nello_site), stringResource(R.string.plus_nello_site_hint), aven,
-                if (empty) listOf(site) else listOf(site, task, PlusTile(R.drawable.i3d_kontrolle, stringResource(R.string.area_inspections), Spark.TEAL) { onArea(Area.INSPECTIONS) }),
+                stringResource(R.string.plus_nello_site), aven,
+                if (empty) listOf(site) else listOf(site, task, PlusTile(R.drawable.i3d_kontrolle, stringResource(R.string.area_inspections)) { onArea(Area.INSPECTIONS) }),
                 stringResource(R.string.plus_from),
                 listOf(
-                    PlusTile(R.drawable.ic_import, stringResource(R.string.plus_import), Spark.BLUE) { open(New.IMPORT) },
-                    PlusTile(R.drawable.ic_link, stringResource(R.string.plus_ai), Spark.VIOLET) { go(Routes.CONNECT) },
+                    PlusTile(R.drawable.ic_import, stringResource(R.string.plus_import)) { open(New.IMPORT) },
+                    PlusTile(R.drawable.ic_link, stringResource(R.string.plus_ai)) { go(Routes.CONNECT) },
                 ),
             )
         } else {
@@ -374,7 +382,7 @@ private fun MainTabs(vm: MainViewModel, profile: ProfileResponse, demo: Boolean,
                 empty -> listOf(site, invite)
                 else -> listOf(task, shift, site, invite)
             }
-            PlusMenu(stringResource(R.string.plus_nello), stringResource(R.string.plus_nello_hint), aven, tiles)
+            PlusMenu(stringResource(R.string.plus_nello), aven, tiles)
         }
     }
     // Jeder Reiter merkt sich, wie weit man gescrollt hat.
@@ -398,14 +406,14 @@ private fun MainTabs(vm: MainViewModel, profile: ProfileResponse, demo: Boolean,
             keep.SaveableStateProvider(tab.name) {
                 when (tab) {
                     Tab.TODAY -> if (me.isLead) {
-                        OverviewScreen(vm, profile, onSettings = { show(Tab.MORE) }, onInbox = onInbox, onTasks = { go(Routes.TASKS) }, onArea = onArea, onChat = onChat, onAven = { go(Routes.AVEN) }, onPlan = { show(Tab.PLAN) }, plus = { plus(Tab.TODAY) })
+                        OverviewScreen(vm, profile, onSettings = { show(Tab.MORE) }, onInbox = onInbox, onTasks = { go(Routes.TASKS) }, onArea = onArea, onChat = onChat, onAven = { go(Routes.AVEN) }, onPlan = { show(Tab.PLAN) }, onTeam = { show(Tab.TEAM) }, plus = { plus(Tab.TODAY) })
                     } else {
                         TodayScreen(vm, profile, onSettings = { show(Tab.MORE) }, onInbox = onInbox, onTasks = { show(Tab.TASKS) }, onArea = onArea, onAven = { go(Routes.AVEN) }, onPlan = { show(Tab.PLAN) }, plus = { plus(Tab.TODAY) })
                     }
                     Tab.TASKS -> TasksScreen(vm, isLead = me.isLead)
                     Tab.TEAM -> TeamScreen(vm, myEmail = me.email, onChat = onChat, onAnnouncements = { go(Routes.ANNOUNCEMENTS) }, onInvite = { inviting = true }, plus = { plus(Tab.TEAM) })
-                    Tab.SITES -> SitesScreen(vm, plus = { plus(Tab.SITES) }, onSite = { id -> go(Routes.site(id)) }, onAll = { onArea(Area.OBJECTS) }, onNew = { go(Routes.new(New.SITE)) })
-                    Tab.PLAN -> PlanScreen(vm, plus = { plus(Tab.PLAN) })
+                    Tab.SITES -> SitesScreen(vm, myEmail = me.email, plus = { plus(Tab.SITES) }, onSite = { id -> go(Routes.site(id)) }, onAll = { onArea(Area.OBJECTS) }, onNew = { go(Routes.new(New.SITE)) })
+                    Tab.PLAN -> PlanScreen(vm, isLead = me.isLead, plus = { plus(Tab.PLAN) })
                     Tab.CHAT -> ChatListScreen(vm, isLead = me.isLead, onChat = onChat, onAnnouncements = { go(Routes.ANNOUNCEMENTS) })
                     Tab.MORE -> SettingsPage(vm, profile, demo, onClose = null, onTimes = { go(Routes.TIMES) }, onInbox = onInbox, onArea = onArea, onAven = { go(Routes.AVEN) }, onConnect = { go(Routes.CONNECT) })
                 }

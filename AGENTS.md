@@ -12,7 +12,7 @@ zusammen, was Stefan über viele Runden festgelegt hat.
   `NODE_OPTIONS=--max-old-space-size=3072 npm run build` grün, Screenshots
   (hell und dunkel, Handy 390 px und Desktop), kurzer deutscher Bericht.
 - Service-Worker-Version in `public/sw.js` (`schifta-vNNN`) je Auslieferung +1.
-- Push auf `main` geht live (www.stundello.de; das Vercel-Projekt heißt seit 22.12.2026 `stundello`, vorher `cleum`). Vorher
+- Push auf `main` geht NICHT automatisch live, siehe „Vercel“ am Ende (www.stundello.de; das Vercel-Projekt heißt seit 22.12.2026 `stundello`, vorher `cleum`). Vorher
   `git fetch origin main && git merge origin/main` — es arbeiten mehrere KIs.
 - Neue Dateien mit `git add -A` aufnehmen, sonst bricht der Deploy.
 - Nichts erfinden: keine Zahlen, Kunden, Logos, Bewertungen.
@@ -183,7 +183,7 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 
 - **Pop-ups am Desktop (15.12.2026):** Pfeil links, X rechts, beide oben in den Ecken; die Überschrift des Inhalts steht auf derselben Linie und ist 30 px groß (`Sheet.tsx` setzt `.sheet-title-up`). Pause/Weiter warten höchstens 0,4 s auf den Standort. Ein Tipp auf einen Kalendertag öffnet ihn für alle Konten (Leitung: einteilen, Mitarbeiter: eigener Tag mit Urlaub/Krank).
 - Marke (16.12.2026): das Logo ist Aven, die weich verformte Iris aus Festag, schwarz und grau, NIE eine glatte runde Kugel und nie orange. Startbild, Laden (`WordLoader`) und Aven zeigen überall genau sie (`Iris.tsx`, iOS `AvenIris`, Bilder aus `scripts/gen-aven.py`, gleiche Formel an drei Stellen). Der Zauberstab (`zauber`) steht nirgends mehr. Icons: `scripts/gen-icons.py`.
-- Preise: 48 € / 69 € je Mitarbeiter, Mindestpreis 148 / 699, Einrichtung 899 / 1.499 einmalig; alles in `lib/tarif.ts`.
+- Preise: 48 € / 69 € je Mitarbeiter, Mindestpreis 148 / 699, Einrichtung 0 €, Wunsch-Garantie einmalig 899 € für 12 Monate, freiwillig (beide Tarife, Stefan 26.12.2026); alles in `lib/tarif.ts`.
 
 ## Logos im Fließtext (Stefan, 15.12.2026)
 - Logos, die mitten im Text stehen (z. B. Claude, ChatGPT, Meta), sitzen IMMER exakt auf der optischen Mitte der Textzeile und sind optisch gleich groß. Kein Logo darf den Text darum herum nach oben oder unten verschieben; die Grundlinie bleibt gerade. Nach jeder Änderung prüfen.
@@ -411,8 +411,8 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 ## Neuer heller Look (26.12.2026, 11:15 bis 12:33, Stefan: „Jetzt sieht es krass aus") – geht allen älteren Farbangaben vor
 
 - **Hell, überall gleich (iPhone `Theme.swift`, Android `Theme.kt`, Web-App `scripts/app-farben.py` und `desk-hell.py`):** Grund `#F7F7F7`,
-  weiße Karten mit Haarlinie `#EBEBEB`, Fläche in der Karte `#F2F2F2`, Schrift `#141414`, leise `#666666`, blass `#8A8A8A`, Tasten
-  Stahlblau `#3F6FAE` mit weißer Schrift. In Fenstern umgekehrt: Grund weiß, Karten `#F5F5F5` ohne Linie. Kein Sand, kein Creme, kein Marine als Schrift.
+  weiße Karten mit Haarlinie `#EBEBEB`, Fläche in der Karte `#F2F2F2`, Schrift `#141414`, leise `#666666`, blass `#8A8A8A`, Tasten weiter
+  Hellblau `#4B9BF0` mit weißer Schrift. In Fenstern umgekehrt: Grund weiß, Karten `#F5F5F5` ohne Linie. Kein Sand, kein Creme, kein Marine als Schrift.
   Dunkel bleibt, wie es war. Die Website behält ihr eigenes Farbsystem.
 - **Karte:** immer `.cardGround()` (iPhone) oder `Modifier.cardGround()` (Android), nie Fläche und Linie einzeln.
 - **Überschrift über einem Abschnitt:** klein (17), grau, nicht fett: `.sectionHead()` / `SectionTitle`. Titel in Fenstern: `.sheetTitle()`.
@@ -438,8 +438,12 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Tarif** steht als Wort in der Zeile („Inhaber, Ultra"), ohne Marke und ohne Funken.
 - **Team auf „Heute" ist eine Karte** (`DayWagesCard(home:team:)`): Summe, wer arbeitet oder fertig ist, darunter der Rest.
 - **Plan:** Monat und Blättern stehen im Kalender selbst, „Heute" nur, wenn ein anderer Tag gewählt ist.
-- **Akzent Stahlblau (26.12.2026, 15:21):** `#3F6FAE` überall (Website, Web-App, iPhone, Android, Logo, App-Symbol). `#5D7A98` und seine Abstufungen nicht mehr verwenden. Nach jedem Zusammenführen `python3 scripts/web-stahlblau.py src` und `python3 scripts/stahlblau-apps.py`.
-- **App-Symbol:** weißes S auf der Akzentfarbe `#3F6FAE`. Nur über `scripts/app-symbol.py` erzeugen, danach `?v=` in layout.tsx und manifest.ts erhöhen.
+- **Wunsch-Garantie (26.12.2026, 17:08):** freiwillig, 899 € netto einmalig, 12 Monate, endet von selbst. Einrichtung kostet 0 €. Nie Termine zusagen, nie „sofort umgesetzt“ schreiben. Fertige Wünsche mit Nummer in `src/lib/wuensche-live.ts` eintragen.
+- **Ein Blau überall (Stefan, 27.12.2026, 00:12: „Hellblau überall"):** `#4B9BF0` (dunkel `#4B93E2`, als Schrift `#2F83DA`, dunkel `#7DB9F7`) auf Website, Web-App, iPhone, Android und Mac. Stahlblau `#3F6FAE`, Graublau `#5D7A98` und Marine gibt es nicht mehr. Nach jedem Zusammenführen `python3 scripts/web-hellblau.py src` (mehrfach ausführbar, nach den erzeugten CSS-Dateien zuletzt); neue Bilder und Filme mit altem Blau einmal durch `scripts/hellblau-bilder.py`. Avatar-Listen bleiben, gespeicherte Avatare verweisen auf ihre Werte.
+- **Flächen und Muster der Website:** nur `src/app/styles/hellblau.css` (letzte Datei). `--voll` (kräftig, weiße Schrift), `--himmel` und `--himmel-tief` (hell, dunkle Schrift), dazu genau fünf Muster aus der Arbeit der Kunden (`scripts/muster.py`): Wischbahn, Fensterlicht, Zeitkranz, Wasser, Fliesen. Nie dasselbe Muster nebeneinander, nie ein Muster hinter kleiner Schrift, kein Punktraster.
+- **Umschalter und Auswahl-Kapseln:** Liquid Glass, volle Rundung, gewählt weiß mit Lichtkante (Stefan, 26.12.2026, 23:51: „alle Tab buttons immer Liquid Glass").
+- **App-Symbol „Zwei Bänder" (Stefan, 27.12.2026, 00:47: „Aurora ein wenig zu liquid, Hintergrund minimal zu weiß"):** Grund oben weiß, unten ein Hauch Grau `#E9EBEE`, darauf das S aus zwei klaren Bändern in Hellblau und Azur mit harter Kante, 72 % der Höhe. Dasselbe S steht neben dem Schriftzug der Website und im Browser-Tab. Lade- und Anmeldezeichen bleiben weiß eingelassen. Nur über `scripts/app-symbol.py` erzeugen, danach `?v=` in layout.tsx und manifest.ts erhöhen. Das Vorschaubild für geteilte Links kommt aus `scripts/logo/vorschaubild.html` (Hellblau, weißes S).
+- **Start (Stefan, 27.12.2026, 00:25: „Ladescreen ist zu langsam"):** nie künstlich warten. Der Startbildschirm geht weg, sobald die App da ist.
 - **Avatar statt Foto:** Merkmale in `src/lib/avatar/lists.ts` (danach `npx tsx scripts/avatar-listen.ts` für die Apps), gezeichnet mit DiceBear (MIT),
   Stil „Jonna" (CC0), Bild unter `/api/avatar`, gespeichert mit `PATCH /api/profile { avatarMake }`. „Avatar aus dem Foto" liest Farben nur auf dem Gerät.
 - **Ansage mit Nello:** ein Satz → `POST /api/ai/announce` (Regeln in `src/lib/ansage-draft.ts`, Prüfung `scripts/ansage-check.ts`). Krankheit und Unfall gehen nie
@@ -447,11 +451,22 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 
 ## Farben hell und dunkel (26.12.2026, von Stefan freigegeben: „passen, so umsetzen")
 
+- **Tasten unten angeheftet (26.12.2026, 17:12):** In Fenstern stehen die Haupttasten immer fest unten, egal wie kurz oder lang der Inhalt ist. iPhone: `FootScroll { Inhalt } foot: { Tasten }`, Web: klebende Leiste auf Fenstergrund (`.rn-foot`).
+- **Schichtkarte (26.12.2026, 17:10):** Zeiten und Zähler in einer Zeile („19:00 – 22:30 … in 1:28:27"), kein Balken, kein eigener Kasten. Räume nur als Marken, ohne „Zuerst dran" und ohne „Alle 5 Räume".
+- **Nachrichten (26.12.2026, 17:13):** „Alle gelesen" fragt immer nativ nach. `lib/notify-level.ts` bestimmt „Dringend" und „Wichtig"; von Hand geht „Als wichtig markieren".
+- **Kein „Alle … ansehen" (26.12.2026, 20:16):** Statt einer Taste unter einer Liste trägt die Überschrift Zahl und Pfeil und öffnet alles. Bei Neuigkeiten auf „Heute" liegt der Rest als Stapel hinter der letzten Karte („+4").
+- **Schichtkarte (26.12.2026, 20:16):** Name 25, darunter in einer Zeile links Zeit und Dauer oder Zähler (20/17), nichts allein am rechten Rand; ist die Zeit um, steht „vorbei". Räume als eine Zeile in Tastenbreite: erster Raum mit Namen, die anderen als kleine Marken.
+- **Kacheln (26.12.2026, 20:17):** alle gleich breit; Zeichen dezent geprägt (`SunkIcon` `.soft`), ganz in der Karte, nie angeschnitten.
+- **Ziffern (26.12.2026, 20:18):** nie `monospacedDigit()` bei stehenden Zahlen, das wirkt gesperrt. Nur laufende Timer. Vor € ein schmales Leerzeichen (`Fmt.euro`).
+- **Rechner (26.12.2026, 20:08):** Kopf der Leiste nur Name und zwei leise Zeichen, Suche 30 hoch, Tarif unten neben „Wunsch einreichen". Schnellzugriff als kleine Kästen in einer Reihe, Aufgaben in einem Kasten.
+- **Erster Bildschirm (26.12.2026, 20:08):** ganz klein das S über „Anmelden", unten „Fortfahren".
+- **Problem-Pop-up (26.12.2026, 18:56):** Startet, pausiert oder endet eine Schicht nicht, geht es von selbst auf: rote Meldung mit „Nochmal", Textfeld, „Nello fragen" und „An uns senden". Schütteln öffnet es überall in den Apps (nicht beim Tippen). `POST /api/problems` legt es als `art: "problem"` in die Wunschliste (ganz vorn) und schickt eine Mail; ohne Netz wartet die Nachricht auf dem Gerät. Der Text geht nie von selbst an ein Sprachmodell. Dateien: `ProblemSheet.swift`, `ProblemSheet.kt`, `ProblemHost.tsx`.
+- **Räume mit Nello (26.12.2026, 17:14):** Ein Satz ordnet, ergänzt, benennt um, entfernt und setzt Hinweise (`lib/rooms-draft.ts`, `api/rooms` Aktion `tell`). Gespeichert wird erst nach „Übernehmen". Regeln prüfen: `scripts/rooms-check.ts`.
 - **Objektnamen (26.12.2026, 08:02):** Der Name eines Objekts steht in Karten und Zeilen immer in einer Zeile, nie umgebrochen. Wird es eng, weichen Abstände und Bildgröße. Die Schrift schrumpft nie einzeln (kein `minimumScaleFactor` in Listen und Kacheln): Einträge in Karten haben überall 15 pt semibold.
 - **Aufgaben (26.12.2026, 08:05):** Aufgabentitel auf „Heute" immer einzeilig in 15 pt; auf der Aufgaben-Seite groß in 17 pt, bis zu zwei Zeilen, Bereiche direkt abhakbar (08:33). Auf „Heute" so groß wie der Schnellzugriff. Aufgaben am selben Objekt liegen in einem Kasten, Bild und Name des Objekts stehen nur einmal oben.
 - **Kopf-Tasten (26.12.2026, 08:04):** ganz oben ohne Kreis, der Grund blendet erst beim Scrollen weich ein (`HeadIcon`, `HeadItem`).
 - **Schriftskala iPhone (26.12.2026, 08:09):** nur diese Stufen: 14 Nebenzeile, 15 Eintrag, 17 Text und Taste, 20 Abschnitt, 22 Kartentitel, 28 Seitentitel, 34 Begrüßung, ab 37 große Zahlen. Drei Stärken: Fließtext medium, Einträge und Tasten semibold, Überschriften ab 20 heavy. `.pt()` rundet jede Angabe darauf; nie `.system(size:)` für Text.
-- **Haupttaste (26.12.2026, 08:41):** überall dieselbe: gefüllt im Stahlblau `#3F6FAE` (`Palette.key` = `Palette.action`), weiße Schrift, 48 hoch. Keine schwarze und keine weiße Taste, Auswahl-Kapseln ebenfalls im Stahlblau. Der Zurück-Pfeil ist der eigene (`pageTitle`, `headBack`), nie der weiße Systemkreis.
+- **Haupttaste (26.12.2026, 08:41):** überall dieselbe: gefüllt im Hellblau `#4B9BF0` (`Palette.key` = `Palette.action`), weiße Schrift, 48 hoch. Keine schwarze und keine weiße Taste, Auswahl-Kapseln ebenfalls im Hellblau. Der Zurück-Pfeil ist der eigene (`pageTitle`, `headBack`), nie der weiße Systemkreis.
 - **Aufgaben: Abgabe und Abnahme (26.12.2026, 08:56):** Stände `offen`, `bereit`, `wartet`, `abgenommen`, `zurueck` (`taskStage` in `lib/types.ts`, `SchiftaTask.stage` auf dem iPhone). Abhaken fragt immer nativ nach. Die Leitung nimmt mit 1 bis 5 Sternen ab (Punkte nach `STAR_SHARE` in `lib/game.ts`, nie Abzug) oder gibt mit Grund zurück. Nichts wird durchgestrichen, der Stand steht als Zeile darunter.
 - **Neues auf „Heute" (26.12.2026, 08:57):** Termine als Karte mit Tag im Verlauf (`PlanNews`), Chat mit Gesicht und Anhang-Vorschau (`ChatNews`). Hinweise tragen dafür `plan` und `files`.
 - **3D-Figuren (26.12.2026, 09:57):** Haus, Schlüssel, Chat, Kalender und Aufgaben stehen als 3D-Figur (ohne Podest), hell und dunkel, überall gleich (`figur-*`, Quelle `scripts/figuren`, bauen mit `bauen.mjs`). Keine Punkte-Grafiken mehr, Punkte nur bei Nello. Das drehbare Haus beim Rundgang hat dieselben Maße (`HouseScene`).
@@ -459,7 +474,7 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Nello füllt jede Eingabe (26.12.2026, 10:13):** Wo man etwas einträgt (Unfall, Nachtrag, Abwesenheit, Beanstandung, Material, Formular), kann man es Nello erzählen. Er liest die Felder heraus und fragt nur, was fehlt (`lib/nello-form.ts`, `api/ai/fill`, iPhone `NelloFill.swift`, Web `NelloFill.tsx`). Gelesen wird mit Regeln auf dem Server, nicht mit einem Sprachmodell; abgeschickt wird immer von einem Menschen.
 - **Eigene KI, sofort oder mit Freigabe (26.12.2026, 10:13):** Dieselben Wege gehen über den Konnektor (`lib/mcp/tools.ts`, gemeinsame Prüfung in `lib/submit/*`). Einstellung je Person oder für die ganze Firma (`lib/ki-freigabe.ts`); mit Freigabe wartet der Eintrag auf „Heute" (`KiWishes`). Krankmeldung und Unfall gehen nie über den Konnektor.
 - **Heute-Karte (26.12.2026, 10:14):** Eine angetippte Schicht rückt nach oben in die große Karte und lässt sich wieder einklappen, der Rest steht darunter. Eine Haupttaste je Karte. „Jetzt" steht nur an der Schicht, die gerade dran ist; was die Taste schon sagt („Geplant", „Als Nächstes"), steht nicht noch einmal da. Solange der Plan lädt, wird nichts behauptet.
-- **Prioritäten (26.12.2026, 10:14):** A `#BE4B2A`, B `#C87A1E`, dann Blau immer ruhiger: `#3F6FAE`, `#789BCF`, `#A4BBDE`, `#CFD4DA`; ab D steht der Buchstabe in Tinte. Gleich in Web (`rooms-data.ts`), iPhone (`RoomPriority`) und Android.
+- **Prioritäten (26.12.2026, 23:23):** eine Farbe, abgestuft: A volles Hellblau `#4B9BF0` mit weißem Buchstaben, danach `#A9D0F9`, `#CBE2FB`, `#E0EDFC`, `#EAF1F9`, `#EFF1F4` mit Tinte. Kein Rot, kein Orange. Gleich in Web (`rooms-data.ts`), iPhone (`RoomPriority`) und Android (`PRIO`).
 - **Überschriften leichter (26.12.2026, 10:23):** Titel wie „Inbox" in Stefans Vorbild, nicht fett. Die Werte stehen in `Theme.swift` und `Theme.kt`, nie einzeln setzen.
 - **Erster Bildschirm (26.12.2026, 10:23):** klein das S, zwei Zeilen, unten „Weiter", darunter leise „Demo ansehen" und die Rechtstexte. iPhone `WelcomeView`, Android `WelcomeScreen`.
 - **Fenster am Rechner (26.12.2026, 10:36):** alle gleich und schlank: höchstens 460 breit (groß 600), Ecken 20 außen und 12 innen, Titel 19, Text 14,5, Felder und Tasten 42 hoch, Schließen 32. Plus-Menü 300 breit. Maße stehen gesammelt in `desk-kompakt.css`, nicht einzeln setzen.
@@ -469,7 +484,64 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Ecken iPhone (26.12.2026, 08:41):** 14 klein, 16 Kachel, 22 Karte in Listen, 26 Karte, 30 großes Blatt. Keine Zwischenwerte.
 - **Schatten (26.12.2026, 08:01):** Tasten und Kapseln haben nie einen weichen, sichtbaren Schatten. Höchstens eine hauchfeine Kante; schwebende Flächen höchstens 6 % Schwarz, Radius 5.
 
-- Hell (überholt, siehe „Neuer heller Look"): Grund `#F7F4EE` (sandhell, nie reines Weiß), Karten `#FFFFFF`, Fläche und Feld `#F1EEE8`, Schrift `#0A132A`, leise `#56607D`, Akzent Stahlblau `#3F6FAE`, Tönung `#E4ECF5`. Auf Blättern (Sheets) umgekehrt: Grund weiß, Karten `#F7F4EE`.
+- Hell (überholt, siehe „Neuer heller Look"): Grund `#F7F4EE` (sandhell, nie reines Weiß), Karten `#FFFFFF`, Fläche und Feld `#F1EEE8`, Schrift `#0A132A`, leise `#56607D`, Akzent Hellblau `#4B9BF0`, Tönung `#E4ECF5`. Auf Blättern (Sheets) umgekehrt: Grund weiß, Karten `#F7F4EE`.
 - Dunkel: immer Blau-Schwarz, nie neutrales Grau oder Schwarz. Grund `#03060E`, Karten `#121B2E`, angehoben `#1C2742`, Fläche `#18223A`, Blätter eine Stufe heller (`#101828`, Karten darin `#1E2940`), Schrift `#F1F3F8`, leise `#B3BACC`, Akzent hell `#9DB4CC`. Keine System-Materialien (`.regularMaterial`) für Fenster, Suchfeld oder Blätter: die werden im Dunkeln grau.
-- Logo-Zeichen im Stahlblau-Verlauf; das App-Symbol siehe oben (weiß auf Akzentfarbe). Gefüllte Karten: Verlauf Marine `#0A132A` → `#2C4A6E` → `#3F6FAE` → `#7AC3FF`.
+- Logo bleibt im Markenblau `#7AC3FF`; das App-Symbol siehe oben. Gefüllte Karten: Verlauf `#74B7FA` → `#4B9BF0` → `#3585DE`.
 - Keine schwarzen Tasten, nirgends. In gefüllten blauen Flächen immer weiße Schrift. Rot nur für Löschen und Abmelden.
+
+## Weiß, ohne Farbe (Stefan, 26.12.2026, 22:12 bis 22:30; gilt vor allem Älteren darüber)
+- **Kopfkarten schlicht weiß** mit der feinen Kante aller Karten: kein Schatten, nicht eingelassen, kein Verlauf, kein Ton (iOS/Android `SunkGround`, Web `.phero`).
+- **Zeichen nie farbig und nie auf farbiger Kachel.** Große Zeichen weiß geprägt wie das Logo beim Laden (iOS `SunkIcon`/`Pressed`, Android `SunkIcon`),
+  oben rechts größer und zu 20 % über den Rand hinaus abgeschnitten (iOS `cutMark`, Android `SunkMark`). Kleine Zeichen in Listen: Tinte auf Grau (`GlowIcon`).
+- **Leere Seiten:** Zeichen groß und weiß geprägt in der Mitte (`EmptyHead`), die Taste unten angeheftet.
+- **Plus oben rechts** ist das Menü des Systems (`Menu`, `DropdownMenu`), nie ein eigenes Feld mit Kacheln.
+- **Schichtkarte:** Bild, Name, Tag; darunter die Uhrzeit groß in einer eigenen Zeile. Ort, Kalender, Schließen im Menü.
+- **Objekte** zeigen in Liste und Seite direkt, wer gerade vor Ort ist (`HereNow`).
+- **Räume und Aufgaben gehören zusammen** (`lib/task-rooms`): der Server erkennt den Raum in Aufgabe und Bereich, sortiert danach und hakt den Raum mit ab.
+  Räume stehen immer in der Karte ihres Objekts, klein, mit `PrioTag`, ohne Verlauf.
+- **Stunden im Monat** als Punkte-Diagramm (`DotDays`): antippen ein Tag, ziehen ein Zeitraum.
+- Meldungskarten haben alle denselben Bau: Zeichen 44, Titel und Text je 15, das X immer oben rechts an derselben Stelle.
+- Jeder Zugriff nach außen (Speicher, Mail, Stimme, Zahlung) hat ein Zeitlimit. Beim Blob-Speicher mit eigenem `AbortController`, weil der
+  Baustein `AbortSignal.timeout()` nicht als Abbruch erkennt.
+
+## Weiß, Hellblau, ein Hauch Sand (Stefan, 26.12.2026, 22:36 bis 23:38; gilt in den Apps und in der Web-App vor allem Älteren; seit 27.12.2026 auch auf der Website)
+- **Leitsatz (23:26):** so clean, einfach und übersichtlich wie möglich, obwohl viel dahintersteckt. Nichts streichen, sondern eine Ebene tiefer legen: zu sieht man nur
+  das Nötigste, ein Tipp zeigt den Rest. In einer Spalte steht immer dieselbe Art Wert (nie mal Euro, mal Minuten), jede Zahl hat eine Beschriftung, jeder Mensch und jedes
+  Objekt steht nur einmal.
+- **Farbe:** Haupttasten, Auswahl, Zähler und Haken `#4B9BF0` (dunkel `#4B93E2`), in der Web-App `var(--haupt)`. Das alte Stahlblau `#3F6FAE` und Graphit `#5B6068` kommen in der App nicht mehr vor.
+- **Dunkel:** neutral und sehr dunkel (`#050607`, Karten `#131518`, angehoben `#1C1F23`), kein Marine. Ersetzt die alte Regel „immer Blau-Schwarz".
+- **Nello-Kugel (Stefan, 27.12.2026, 00:02: „komplett Liquid Glass"):** durchsichtiges Glas, der Grund scheint durch. Innen hellblaue Schleier und ein Hauch Sand, zum Rand hin gebrochen; blauer Saum unten, Lichtkante oben links und unten rechts, weiche Sichel statt hartem Glanzfleck. Steht immer frei, nie in einem Kreis oder Kasten. Vorlage ist `src/lib/orb.ts`; `NelloOrb.swift` und `NelloOrb.kt` müssen dieselbe Rechnung noch übernehmen. Erfolg: die Kugel fließt in einen hellblauen Haken (`morph`), senkrecht mittig.
+- **Vorschläge von Nello** liegen in weißen Karten, ohne Farbton.
+- **Zeichen:** in Listen und Benachrichtigungen frei, ohne Kachel dahinter, feine Linie. In Kacheln groß, weiß geprägt, zu einem Viertel über den Rand hinaus; Kacheln einer Reihe gleich hoch.
+- **Schichtkarte:** Bild, Objekt, darunter Uhrzeit und Dauer. Die Taste trägt links die Tageskachel, rechts das freie Zeichen; Uhrzeit steht nicht noch einmal darin.
+  Darunter der erste Raum und leise „und 4 weitere", kein Pfeil. Unter der Karte die Adresse und die Entfernung, auf der Karte liegt nichts.
+- **Kartennadel:** immer `GlassPin` (Web `pinIcon`), klarer Glastropfen mit hellblauer Perle, nie die Nadel des Systems. Das Objekt sitzt in der Mitte der kleinen Karte.
+- **Aufgaben:** der Kreis zum Abhaken ist zugleich die Fortschrittsanzeige (Ring). Keine Balken, kein „0/2".
+- **Team heute:** eine Zeile je Person (alle Schichten zusammen), rechts immer die Arbeitszeit, am Schluss „Lohnkosten heute". Kosten je Schicht nach dem Antippen. Die Überschrift führt ins Team.
+- **Tageskarten auf „Heute" (27.12.2026, 12:09):** alle im selben Bau wie „5:28 Std. gearbeitet": leise Zeile, große Zahl mit Wort, oben rechts das geprägte Zeichen,
+  darunter graue Flächen mit gleichen Zeilen (Bild 40, Name 15, Nebenzeile 14, rechts der Wert). iPhone und Android `DayCard`. „Heute geplant" zeigt den Tag vom ganzen Team (`PlannedDayCard`).
+- **Marktplatz ist Beta (27.12.2026, 12:09):** `BetaTag` auf der Karte in „Mehr" und oben auf der Seite, auch im Web (`.mk-beta`). Der Marktstand ist fast weiß mit feinen Teilen (`fein.html`, `markt()`).
+- **Grafiken im Dunkeln sind dunkel (27.12.2026, 14:27: „eingebettet und dunkel"):** Gebäude und Marktstand haben eine eigene Nachtfassung aus Graphit mit klarem Blau,
+  nur Fenster und Lichterkette leuchten warm (`fein.html`, `C` und `m2`). Nie eine helle Figur auf dunkler Karte. Angeschnittene Figuren laufen im Dunkeln weich in die Karte aus.
+- **Foto-Pflicht:** `needsPhoto` an der Aufgabe, geprüft in `lib/task-photo.ts` und in den Apps (`photoMissing`). Ohne Foto nimmt der Server die Abgabe nicht an (409).
+- **Antworten:** jede Benachrichtigung mit `replyTo` lässt sich beantworten (iPhone `NoteReplySheet`, Web `NoteReply`, Android `NoteReply`), auf Wunsch mit Wirkung (`wumms`, `laut`, `sanft`, `konfetti`).
+- **3D-Figuren:** Gebäude und Marktstand ausführlich (`scripts/figuren/fein.html`), Schlüssel, Chat, Kalender und Aufgaben schlicht (`szene.html`). Weiß, Hellblau, Sand, kein Podest, kein Dunkelblau.
+- **Pfeile:** keine Pfeile am Ende von Zeilen und Karten (`RowArrow` ist leer). Nur Vor und Zurück bei Monaten und Wochen sowie Auf- und Zuklappen behalten ihre Spitze.
+- **Live-Standort:** bei jedem Schichtstart gefragt (`LiveShare`), nie von selbst an, nur während der Schicht, bei offener App, nicht in der Pause und erst nach Freigabe der Leitung.
+- **Schichtende:** steht der Stundenlohn fest, zählt der Bruttoverdienst hoch. Der Haken wird weiß geprägt (`SealMark`).
+- **Team-Seite:** jeder Mensch einmal, erst wer arbeitet. Gruppen stehen nur im Chat.
+- **Neues Objekt:** `BuildHouse` setzt das passende Gebäude aus Teilen zusammen, sobald die Art erkannt ist.
+- **Objektkarten:** alle gleich hoch (156), Straße und Ort untereinander, darunter mit Luft wer da ist und was offen ist.
+- **Ultra ist himmelblau:** `TarifTag` und `SkyLight`, im Web `.is-ultra`. Kein Dunkelblau mehr.
+- **Profilkarte (`IdentityCard`) und Archiv:** Kontonummer je Konto, Abrufcode nur nach Einschalten, nie gespeichert, sondern gerechnet (`lib/archiv.ts`). `/archiv` öffnet nur das eigene
+  Konto, nie Daten des Teams. PDFs werden beim Abruf frisch gebaut. Mit dem Konto verschwindet auch der Zugang.
+- **Kopfzeile:** Bild und Plus werden über `HeadPin` an fester Stelle gehalten, damit sie beim Wechseln nicht springen.
+- **Kein Text abgeschnitten:** Titel in Listen höchstens zwei Zeilen; Objektnamen bleiben einzeilig.
+
+## Vercel: nichts geht automatisch live (Stefan, 27.12.2026, Kosten)
+
+- Ein Push löst **keinen** Build aus (`git.deploymentEnabled: false` in `vercel.json`). Diese Zeile nie ändern und nichts anderes einbauen, das Builds startet.
+- Weiter normal committen und auf `main` pushen, App und Web. Web-Änderungen sammeln sich dort.
+- Live nur, wenn Stefan ausdrücklich „live“ sagt: einmal `bash scripts/live.sh`. Das macht genau einen Build. Reine App-Änderungen (iOS, Android, Desktop) brauchen das nie.
+- Ältere Sätze wie „Push auf main geht live“ gelten nicht mehr.
+- **Kein Sekunden-Puls** (Stefan, 27.12.2026: „stell das unbedingt aus“): Der Puls (`/api/live` ohne `who`) ist in Web und iPhone weg und kommt nicht wieder. Aktuell wird beim Öffnen, beim Zurückkehren, nach eigenen Aktionen und in den langsameren Takten einzelner Ansichten. Keine neuen Abfragen im Sekundentakt bauen.

@@ -7,6 +7,8 @@ struct EndCeremony: Equatable, Identifiable {
     var place: String?
     var done = false
     var seal: ProtocolSeal? = nil
+    /// Verdienst dieser Schicht, sobald der Server ihn aus dem vereinbarten Stundenlohn gerechnet hat.
+    var wage: Double? = nil
 }
 
 /// Schichtende (neu Stefan, 15.12.2026): nur Glas über der App. Die Iris kreist, während der
@@ -18,7 +20,6 @@ struct ShiftEndOverlay: View {
     let ceremony: EndCeremony
     @State private var step = 0
     @State private var finished = false
-    @State private var sealed = false
     @State private var checkAt: Double?
     @State private var landed = false
     @State private var shown = 0
@@ -29,39 +30,34 @@ struct ShiftEndOverlay: View {
     var body: some View {
         ZStack {
             Rectangle().fill(.regularMaterial).overlay(Palette.paper.opacity(0.45)).ignoresSafeArea()
-            VStack(spacing: 0) {
-                Spacer(minLength: 0)
-                // Beim Sichern malt sich das S; zum Schluss ein neuer Haken
-                // in der Farbe des Objekt-Typs (Stefan, 16.12.2026).
+            // Genau in der Mitte des Bildschirms (Stefan, 26.12.2026, 23:01), die Taste hängt unten fest. Beim Sichern dreht sich Nellos
+            // weiße Kugel, dann zerfließt sie zum Haken: dasselbe Glas, kein Kreis drumherum.
+            VStack(spacing: 22) {
+                SealMark(size: 104, checkAt: checkAt)
                 ZStack {
-                    // Die Iris kreist beim Sichern, dann fließen ihre Punkte in den Haken (Stefan, 18.12.2026).
-                    AvenIris(size: 132, mood: .thinking, checkAt: checkAt, checkSize: 200)
-                        .opacity(sealed ? 0 : 1)
-                        .animation(.easeOut(duration: 0.4), value: sealed)
-                        .allowsHitTesting(false)
-                    if sealed { SealCheck(size: 200) }
-                }
-                .frame(width: 200, height: 200)
-                ZStack(alignment: .top) {
                     if !finished {
                         Text(steps[min(step, steps.count - 1)]).font(.pt(17, .medium)).foregroundStyle(Palette.soft)
                             .id(step).transition(.opacity.combined(with: .offset(y: 8)))
                     }
                     if landed { result }
                 }
-                .frame(minHeight: 60, alignment: .top)
-                .padding(.top, 6)
-                Spacer(minLength: 0)
-                if landed {
-                    Button { close() } label: {
-                        Text(T("Feierabend")).font(.pt(17, .semibold)).foregroundStyle(Palette.keyGlyph)
-                            .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
-                    }
-                    .buttonStyle(PressStyle())
-                    .modifier(Rise(on: shown > 3))
-                }
+                .frame(minHeight: 28)
             }
-            .padding(.horizontal, Metrics.pagePadding).padding(.bottom, 12)
+            .animation(.spring(response: 0.6, dampingFraction: 0.86), value: landed)
+            .animation(.spring(response: 0.6, dampingFraction: 0.82), value: ceremony.wage)
+            .padding(.horizontal, Metrics.pagePadding).padding(.bottom, landed ? 40 : 0)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+        }
+        .overlay(alignment: .bottom) {
+            if landed {
+                Button { close() } label: {
+                    Text(T("Feierabend")).font(.pt(17, .semibold)).foregroundStyle(Palette.keyGlyph)
+                        .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
+                }
+                .buttonStyle(PressStyle())
+                .modifier(Rise(on: shown > 3))
+                .padding(.horizontal, Metrics.pagePadding).padding(.bottom, 12)
+            }
         }
         .contentShape(Rectangle())
         .onTapGesture { if landed { close() } }
@@ -76,6 +72,7 @@ struct ShiftEndOverlay: View {
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8).padding(.horizontal, 10)
                 .modifier(Rise(on: shown > 0))
+            if let w = ceremony.wage { Earned(amount: w).padding(.top, 22).transition(.opacity.combined(with: .scale(scale: 0.9))) }
             HStack(spacing: 14) {
                 if let p = ceremony.place, !p.isEmpty { SitePhotoBadge(name: p, size: 46) }
                 VStack(alignment: .leading, spacing: 1) {
@@ -97,7 +94,7 @@ struct ShiftEndOverlay: View {
 
     private var proof: some View {
         HStack(alignment: .top, spacing: 14) {
-            Image(systemName: "checkmark.shield.fill").font(.mark(26, .semibold)).foregroundStyle(Palette.action).frame(width: 46)
+            Image(systemName: "checkmark.shield.fill").font(.mark(26, .semibold)).foregroundStyle(Palette.calm).frame(width: 46)
             VStack(alignment: .leading, spacing: 3) {
                 Text(T("Im Protokoll gesichert")).font(.pt(17, .bold)).foregroundStyle(Palette.ink)
                 Text(T("Zeiten, Pausen und Ort sind festgeschrieben. Jede spätere Änderung bleibt sichtbar."))
@@ -144,7 +141,6 @@ struct ShiftEndOverlay: View {
             Haptics.tick(0.35 + 0.1 * CGFloat(i))
             try? await Task.sleep(nanoseconds: 100_000_000)
         }
-        sealed = true
         Haptics.notify(.success)
         landed = true
         try? await Task.sleep(nanoseconds: 260_000_000)
@@ -152,7 +148,8 @@ struct ShiftEndOverlay: View {
             withAnimation(.spring(response: 0.5, dampingFraction: 0.86)) { shown = i }
             try? await Task.sleep(nanoseconds: 110_000_000)
         }
-        try? await Task.sleep(nanoseconds: 8_000_000_000)
+        // Mit Verdienst bleibt etwas mehr Zeit zum Hinschauen.
+        try? await Task.sleep(nanoseconds: ceremony.wage == nil ? 8_000_000_000 : 12_000_000_000)
         if state.endCeremony?.id == ceremony.id { close() }
     }
 }
@@ -172,7 +169,6 @@ struct TaskDoneOverlay: View {
     @EnvironmentObject private var state: AppState
     let ceremony: TaskCeremony
     @State private var finished = false
-    @State private var sealed = false
     @State private var checkAt: Double?
     @State private var landed = false
     @State private var shown = 0
@@ -180,21 +176,13 @@ struct TaskDoneOverlay: View {
     var body: some View {
         ZStack {
             Rectangle().fill(.regularMaterial).overlay(Palette.paper.opacity(0.45)).ignoresSafeArea()
-            VStack(spacing: 0) {
-                ZStack {
-                    AvenIris(size: 120, mood: .thinking, checkAt: checkAt, checkSize: 180)
-                        .opacity(sealed ? 0 : 1)
-                        .animation(.easeOut(duration: 0.3), value: sealed)
-                        .allowsHitTesting(false)
-                    if sealed { SealCheck(size: 180) }
-                }
-                .frame(width: 180, height: 180)
-                ZStack(alignment: .top) {
-                    if landed { result }
-                }
-                .frame(minHeight: 190, alignment: .top)
+            VStack(spacing: 22) {
+                SealMark(size: 104, checkAt: checkAt)
+                if landed { result }
             }
+            .animation(.spring(response: 0.5, dampingFraction: 0.86), value: landed)
             .padding(.horizontal, Metrics.pagePadding)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
         }
         .contentShape(Rectangle())
         .onTapGesture { if landed { close() } }
@@ -216,7 +204,7 @@ struct TaskDoneOverlay: View {
                 }
                 .layoutPriority(1)
                 Spacer(minLength: 8)
-                Text(verbatim: "\(ceremony.areas)/\(ceremony.areas)").font(.pt(20, .heavy)).monospacedDigit().foregroundStyle(Palette.live).fixedSize()
+                Text(verbatim: "\(ceremony.areas)/\(ceremony.areas)").font(.pt(20, .heavy)).foregroundStyle(Palette.live).fixedSize()
             }
             .padding(.leading, 14).padding(.trailing, 18).padding(.vertical, 14)
             .cardGround(30)
@@ -234,7 +222,6 @@ struct TaskDoneOverlay: View {
             Haptics.tick(0.4 + 0.12 * CGFloat(i))
             try? await Task.sleep(nanoseconds: 110_000_000)
         }
-        sealed = true
         Haptics.notify(.success)
         landed = true
         for i in 1...2 {
@@ -244,6 +231,61 @@ struct TaskDoneOverlay: View {
         try? await Task.sleep(nanoseconds: 1_500_000_000)
         close()
     }
+}
+
+/// Nellos Kugel fließt zum Haken, der sich dann weiß in die Fläche prägt wie auf der Tageskarte (Stefan, 26.12.2026, 23:43).
+struct SealMark: View {
+    var size: CGFloat = 104
+    let checkAt: Double?
+    @State private var sunk = false
+    var body: some View {
+        ZStack {
+            AvenIris(size: size, mood: .thinking, checkAt: checkAt).opacity(sunk ? 0 : 1).scaleEffect(sunk ? 1.12 : 1)
+            if sunk { SunkIcon(name: "sf:checkmark", size: size * 0.98).transition(.scale(scale: 0.86).combined(with: .opacity)) }
+        }
+        .frame(width: size, height: size).allowsHitTesting(false)
+        .task(id: checkAt) {
+            guard checkAt != nil else { return }
+            try? await Task.sleep(for: .milliseconds(640))
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) { sunk = true }
+        }
+    }
+}
+
+/// Was die Schicht gebracht hat: der Betrag zählt von null hoch, dazu ein Lichtstreif, der einmal darüberzieht.
+private struct Earned: View {
+    let amount: Double
+    @Environment(\.accessibilityReduceMotion) private var still
+    @State private var now = 0.0
+    @State private var lit = false
+    var body: some View {
+        VStack(spacing: 2) {
+            CountUp(value: now).font(.pt(46, .bold)).tracking(-1.8).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
+                .overlay {
+                    GeometryReader { g in
+                        LinearGradient(colors: [.clear, Palette.calm.opacity(0.75), .clear], startPoint: .leading, endPoint: .trailing)
+                            .frame(width: g.size.width * 0.5).offset(x: lit ? g.size.width * 1.1 : -g.size.width * 0.6)
+                    }
+                    .mask { CountUp(value: now).font(.pt(46, .bold)).tracking(-1.8).lineLimit(1).minimumScaleFactor(0.7) }
+                    .allowsHitTesting(false)
+                }
+            Text(T("brutto verdient")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+        }
+        .accessibilityElement(children: .ignore).accessibilityLabel(Fmt.euro(amount) + " " + T("brutto verdient"))
+        .task {
+            guard !still else { now = amount; return }
+            withAnimation(.timingCurve(0.16, 0.84, 0.3, 1, duration: 1.5)) { now = amount }
+            for k in 0..<7 { try? await Task.sleep(for: .milliseconds(120 + k * 28)); Haptics.tick(0.25 + 0.06 * CGFloat(k)) }
+            withAnimation(.easeInOut(duration: 0.9)) { lit = true }
+        }
+    }
+}
+
+/// Ein Betrag, der beim Animieren jeden Zwischenwert zeigt.
+struct CountUp: View, Animatable {
+    var value: Double
+    var animatableData: Double { get { value } set { value = newValue } }
+    var body: some View { Text(Fmt.euro(value)).monospacedDigit() }
 }
 
 /// Weich von unten einblenden.
@@ -284,37 +326,13 @@ private struct CheckShape: Shape {
     }
 }
 
-/// Haken zum Schluss (Stefan, 17.12.2026, 21:44 Uhr): nur der Haken im Markenverlauf, kein Kreis, keine Welle.
-/// Er zeichnet sich in einem weichen Zug, federt dabei leicht auf und bekommt einen zarten Schein.
+/// Der eine große Haken der App: Nellos weiße Kugel erscheint und zerfließt zum Haken aus demselben Glas.
 struct SealCheck: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    var size: CGFloat = 250
-    @State private var draw: CGFloat = 0
-    @State private var rise = false
-    @State private var glow = false
-
-    private var gradient: LinearGradient {
-        LinearGradient(colors: [Color(hex: 0x355A92), Color(hex: 0x3F6FAE), Color(hex: 0x9DC4E8)], startPoint: .topLeading, endPoint: .bottomTrailing)
-    }
-
+    var size: CGFloat = 200
+    @State private var at: Double?
     var body: some View {
-        let w = size * 0.44, h = size * 0.33
-        ZStack {
-            CheckShape()
-                .trim(from: 0, to: draw)
-                .stroke(gradient, style: StrokeStyle(lineWidth: size * 0.07, lineCap: .round, lineJoin: .round))
-                .frame(width: w, height: h)
-                .shadow(color: Color(hex: 0x264169).opacity(glow ? 0.34 : 0), radius: size * 0.09, y: size * 0.035)
-                .scaleEffect(rise ? 1 : 0.86)
-                .opacity(rise ? 1 : 0)
-        }
-        .frame(width: size, height: size)
-        .onAppear {
-            if reduceMotion { draw = 1; rise = true; glow = true; return }
-            withAnimation(.easeOut(duration: 0.28)) { rise = true }
-            withAnimation(.timingCurve(0.45, 0, 0.2, 1, duration: 0.7).delay(0.06)) { draw = 1 }
-            withAnimation(.easeOut(duration: 0.9).delay(0.35)) { glow = true }
-        }
-        .accessibilityHidden(true)
+        SealMark(size: size * 0.56, checkAt: at)
+            .frame(width: size, height: size)
+            .task { try? await Task.sleep(for: .milliseconds(380)); at = Date.timeIntervalSinceReferenceDate }
     }
 }

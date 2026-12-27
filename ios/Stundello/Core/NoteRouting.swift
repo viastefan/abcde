@@ -19,6 +19,7 @@ extension AppState {
         case "welcome": nextSetupStep(); return
         case "shift": if let id = n.ref?.id { openShift(id, n.ref?.email); return }
         case "agreement": if let id = n.ref?.id { noteTarget = .agreement(id) } else { noteTarget = .documents }; return
+        case "time": route(.hours); return
         case "autopilot": noteTarget = .autopilot; return
         case "rooms", "service": noteTarget = .objects; return
         default: break

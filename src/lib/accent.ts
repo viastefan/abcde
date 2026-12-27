@@ -6,13 +6,13 @@
  * auf der Website. Das Skript in layout.tsx setzt sie vor dem ersten Bild.
  */
 export const ACCENT_KEY = "schifta-accent";
-export const LINK_BLUE = "#3f6fae";
+export const LINK_BLUE = "#4b9bf0";
 export const ACCENTS: { hex: string; key: string }[] = [
   { hex: LINK_BLUE, key: "acc.links" },
   { hex: "#ffffff", key: "acc.mono" },
-  { hex: "#315387", key: "acc.blue" },
+  { hex: "#2787ed", key: "acc.blue" },
   { hex: "#4d4b43", key: "acc.teal" },
-  { hex: "#253f66", key: "acc.green" },
+  { hex: "#3690ee", key: "acc.green" },
   { hex: "#7a4de0", key: "acc.violet" },
   { hex: "#d13b7f", key: "acc.pink" },
   { hex: "#c93636", key: "acc.red" },
@@ -35,9 +35,9 @@ function until(c: Rgb, to: Rgb, against: Rgb, need: number): string {
 /** Hell- und Dunkelwert zu einer gewählten Farbe. */
 export function accentTones(hex: string): { l: string; d: string } {
   // Standard (Stefan, 16.12.2026: „weg vom Orange"): kein Braun mehr, das Graublau der Marke (26.12.2026).
-  if (hex === LINK_BLUE) return { l: "#3f6fae", d: "#91add8" };
+  if (hex === LINK_BLUE) return { l: "#4b9bf0", d: "#4b93e2" };
   const c = parse(hex);
-  if (Math.max(...c) - Math.min(...c) < 23) return { l: "#0a132a", d: "#faf8f6" };
+  if (Math.max(...c) - Math.min(...c) < 23) return { l: "#121314", d: "#faf8f6" };
   return { l: until(c, [0, 0, 0], [255, 255, 255], 4.6), d: until(c, [255, 255, 255], [18, 17, 16], 6.5) };
 }
 

@@ -142,7 +142,22 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val api = container.api
 
     /** Standort im Einsatz für die Leitung; leer, wenn niemand läuft oder der Abruf scheitert. */
+    /** null: gerade nicht erreichbar, dann bleibt stehen, was da war. */
+    suspend fun teamPlan(from: String, to: String): List<de.schifta.app.core.TeamPlanMember>? {
+        val kept = keptPlans
+        // Nach einem Abmelden gehört die Antwort noch zum alten Konto: dann landet sie in der alten, verworfenen Ablage.
+        return runCatching { api.teamPlan(from, to) }.getOrNull()?.also { kept["$from/$to"] = it }
+    }
+
+    /** Zuletzt geladener Team-Plan, damit der Plan sofort das ganze Team zeigt. */
+    private var keptPlans = java.util.concurrent.ConcurrentHashMap<String, List<de.schifta.app.core.TeamPlanMember>>()
+    fun keptTeamPlan(from: String, to: String): List<de.schifta.app.core.TeamPlanMember>? = keptPlans["$from/$to"]
+
     suspend fun adminLive(): List<de.schifta.app.core.LiveRow> = runCatching { api.adminLive().live }.getOrDefault(emptyList())
+
+    suspend fun dayRows(): de.schifta.app.core.DayRows? = runCatching { api.dayRows(de.schifta.app.core.Fmt.dayKey(de.schifta.app.core.Fmt.today())) }.getOrNull()
+
+    suspend fun archive(action: String? = null): de.schifta.app.core.ArchiveState? = runCatching { api.archive(action) }.getOrNull()
 
     suspend fun allowLive(email: String): Boolean = runCatching { api.allowLive(email) }.isSuccess
 
@@ -349,6 +364,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (_session.value is SessionState.SignedOut) return
         container.session.clear()
         cache.clear()
+        keptPlans = java.util.concurrent.ConcurrentHashMap()
         container.images.clear()
         clearWeb()
         settings.clearAccount()
@@ -432,6 +448,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         return try {
             login()
             cache.clear()
+            keptPlans = java.util.concurrent.ConcurrentHashMap()
             createResources()
             settings.demo = demo
             val profile = api.profile()
@@ -484,7 +501,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         tasks.refresh()
         inbox.refresh()
         chats.refresh()
-        if (isLead) overview.refresh()
+        flushProblems()
+        if (isLead) {
+            overview.refresh()
+            val (from, to) = de.schifta.app.ui.plan.planMonth(Fmt.today())
+            viewModelScope.launch { teamPlan(from, to) }
+        }
     }
 
     // ── Schicht ─────────────────────────────────────────────────────────
@@ -495,7 +517,53 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         shifts.set(next)
     }
 
-    private fun shiftCall(block: suspend () -> Shift) {
+    // ── Problem melden ──────────────────────────────────────────────────
+
+    private val _problem = MutableStateFlow<Problem?>(null)
+    val problem: StateFlow<Problem?> = _problem.asStateFlow()
+
+    /** Geschüttelt. Steht schon etwas da, bleibt es stehen. */
+    fun openProblem() { if (_problem.value == null) _problem.value = Problem() }
+    fun closeProblem() { _problem.value = null }
+
+    /** Nachricht an uns. Ohne Netz wartet sie auf dem Gerät und geht mit dem nächsten Laden raus. */
+    suspend fun sendProblem(text: String, error: String?, place: String?): Pair<ProblemSent?, UiText?> {
+        val body = kotlinx.serialization.json.buildJsonObject {
+            put("text", kotlinx.serialization.json.JsonPrimitive(text))
+            if (error != null) put("error", kotlinx.serialization.json.JsonPrimitive(error))
+            if (place != null) put("where", kotlinx.serialization.json.JsonPrimitive(place))
+            put("app", kotlinx.serialization.json.JsonPrimitive("Android " + de.schifta.app.BuildConfig.VERSION_NAME))
+            put("device", kotlinx.serialization.json.JsonPrimitive(android.os.Build.MODEL + ", Android " + android.os.Build.VERSION.RELEASE))
+        }
+        return try {
+            api.sendProblem(body)
+            ProblemSent.SENT to null
+        } catch (e: ApiException) {
+            if (!e.isNetwork) return null to e.toUiText()
+            settings.problems = (settings.problems + body.toString()).takeLast(10)
+            ProblemSent.LATER to null
+        }
+    }
+
+    private fun flushProblems() {
+        val kept = settings.problems
+        if (kept.isEmpty()) return
+        settings.problems = emptyList()
+        viewModelScope.launch {
+            kept.forEachIndexed { i, raw ->
+                try {
+                    api.sendProblem(kotlinx.serialization.json.Json.parseToJsonElement(raw) as kotlinx.serialization.json.JsonObject)
+                } catch (e: ApiException) {
+                    if (e.isNetwork) {
+                        settings.problems = (settings.problems + kept.drop(i)).takeLast(10)
+                        return@launch
+                    }
+                }
+            }
+        }
+    }
+
+    private fun shiftCall(@StringRes place: Int, again: () -> Unit, block: suspend () -> Shift) {
         if (_shiftBusy.value) return
         _shiftBusy.value = true
         viewModelScope.launch {
@@ -503,10 +571,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 replaceShift(block())
             } catch (e: ApiException) {
                 // Läuft schon eine Schicht (doppelt getippt, anderes Gerät): einfach zeigen, nicht meckern.
-                val fresh = runCatching { api.shifts() }.getOrNull()
+                // Ohne Netz nicht noch einmal warten: gleich sagen, dass es nicht ging.
+                val fresh = if (e.isNetwork) null else runCatching { api.shifts() }.getOrNull()
                 if (fresh != null) shifts.set(fresh)
                 val settled = fresh != null && (e.status == 409 && fresh.any { it.isActive } || e.status == 400 && e.serverMessage?.startsWith("Aktion passt nicht") == true)
-                if (!settled) _messages.trySend(e.toUiText())
+                if (!settled) _problem.value = Problem(e.toUiText(), getApplication<Application>().getString(place), again)
             } finally {
                 _shiftBusy.value = false
             }
@@ -514,18 +583,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Start: Standort nur, wenn erlaubt — sonst wird ohne Standort erfasst. */
-    fun startShift(label: String?, withLocation: Boolean) = shiftCall {
+    fun startShift(label: String?, withLocation: Boolean): Unit = shiftCall(R.string.start_shift, { startShift(label, withLocation) }) {
         settings.lastLabel = label
         val geo = if (withLocation) location.current() else null
         if (withLocation && geo == null) _messages.trySend(UiText.Res(R.string.location_none))
         api.startShift(label, geo)
     }
 
-    fun pauseShift(id: String) = shiftCall { api.shiftAction(id, "pause") }
+    fun pauseShift(id: String): Unit = shiftCall(R.string.pause, { pauseShift(id) }) { api.shiftAction(id, "pause") }
 
-    fun resumeShift(id: String) = shiftCall { api.shiftAction(id, "resume") }
+    fun resumeShift(id: String): Unit = shiftCall(R.string.pause, { resumeShift(id) }) { api.shiftAction(id, "resume") }
 
-    fun stopShift(id: String, withLocation: Boolean, condition: String?, note: String?) = shiftCall {
+    fun stopShift(id: String, withLocation: Boolean, condition: String?, note: String?): Unit = shiftCall(R.string.end_shift, { stopShift(id, withLocation, condition, note) }) {
         val geo = if (withLocation) location.current() else null
         api.stopShift(id, geo, condition, note)
     }
@@ -552,6 +621,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Abgeben, zurückholen, gesehen. */
     fun taskAction(task: Task, action: String) = updateTask { api.taskAction(task.id, action) }
+
+    /** Mit dem verlangten Foto abgeben. */
+    fun finishWithPhoto(task: Task, uri: Uri) {
+        viewModelScope.launch {
+            val jpeg = withContext(Dispatchers.IO) { runCatching { getApplication<Application>().contentResolver.openInputStream(uri)?.use { it.readBytes() }?.let(Attachments::cover) }.getOrNull() }
+            if (jpeg == null) say(UiText.Res(R.string.file_failed)) else updateTask { api.taskAction(task.id, "finish", jpeg) }
+        }
+    }
 
     /** Abnehmen (mit Sternen) oder zurückgeben (stars = null, dann mit Grund). */
     fun reviewTask(task: Task, stars: Int?, text: String) = updateTask { api.reviewTask(task.id, stars, text) }
@@ -898,25 +975,48 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     // ── Eingang ─────────────────────────────────────────────────────────
 
-    fun markRead(n: AppNotification) {
-        if (n.readAt != null) return
+    /** Mehrere Nachrichten aus einem Gespräch sind eine Zeile und werden zusammen gelesen oder archiviert (26.12.2026, 21:43). */
+    fun markRead(list: List<AppNotification>) {
+        val ids = list.filter { it.readAt == null }.map { it.id }
+        if (ids.isEmpty()) return
         inbox.update { r ->
             r.copy(
-                notifications = r.notifications.map { if (it.id == n.id) it.copy(readAt = "now") else it },
-                unread = (r.unread - 1).coerceAtLeast(0),
+                notifications = r.notifications.map { if (it.id in ids) it.copy(readAt = "now") else it },
+                unread = (r.unread - ids.size).coerceAtLeast(0),
             )
         }
-        inboxCall { api.notificationAction("read", n.id) }
+        inboxCall { api.notificationAction("read", ids) }
     }
 
-    fun archive(n: AppNotification) {
+    fun archive(list: List<AppNotification>) {
+        val ids = list.map { it.id }
         inbox.update { r ->
             r.copy(
-                notifications = r.notifications.filterNot { it.id == n.id },
-                unread = if (n.readAt == null) (r.unread - 1).coerceAtLeast(0) else r.unread,
+                notifications = r.notifications.filterNot { it.id in ids },
+                unread = (r.unread - r.notifications.count { it.id in ids && it.readAt == null }).coerceAtLeast(0),
             )
         }
-        inboxCall { api.notificationAction("archive", n.id) }
+        inboxCall { api.notificationAction("archive", ids) }
+    }
+
+    /** Auf eine Benachrichtigung antworten; die Antwort landet im Gespräch mit der richtigen Person. */
+    suspend fun replyToNote(n: AppNotification, text: String, effect: String?): Boolean {
+        val to = n.replyTo ?: return false
+        return try {
+            api.sendMessage(to, text, noteId = n.id, effect = effect)
+            inbox.update { r -> r.copy(notifications = r.notifications.map { if (it.id == n.id) it.copy(repliedAt = "now") else it }) }
+            chats.refresh()
+            true
+        } catch (e: ApiException) {
+            _messages.trySend(e.toUiText())
+            false
+        }
+    }
+
+    fun markImportant(list: List<AppNotification>, on: Boolean) {
+        val ids = list.map { it.id }
+        inbox.update { r -> r.copy(notifications = r.notifications.map { if (it.id in ids) it.copy(level = if (on) "wichtig" else null) else it }) }
+        inboxCall { api.notificationAction(if (on) "important" else "normal", ids) }
     }
 
     fun markAllRead() {

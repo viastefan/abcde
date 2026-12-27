@@ -319,6 +319,12 @@ struct MarketView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
+                // Damit jeder merkt, dass hier noch gebaut wird (Stefan, 27.12.2026, 12:09).
+                HStack(spacing: 10) {
+                    BetaTag()
+                    Text(T("Hier wächst noch etwas. Sag uns, was fehlt.")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.bottom, 4).accessibilityElement(children: .combine)
                 if let d = model.data {
                     top(d)
                     switch current {
@@ -637,7 +643,7 @@ struct KindChip: View {
             }
             .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
             .padding(.horizontal, 14).frame(minHeight: 38)
-            .background(on ? Palette.action : Palette.surface, in: Capsule())
+            .background(on ? Palette.calm : Palette.surface, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }
@@ -656,7 +662,7 @@ struct GigCard: View {
             let n = all.filter { $0.status == "angefragt" }.count
             if gig.state == "offen" && n > 0 { return (n == 1 ? T("1 Anfrage") : T("%d Anfragen", n), Palette.live) }
             switch gig.state {
-            case "voll": return (T("Besetzt"), Color(hex: 0x2C4B7A))
+            case "voll": return (T("Besetzt"), Palette.good)
             case "vorbei": return (T("Vorbei"), Palette.soft)
             case "abgesagt": return (T("Abgesagt"), Palette.soft)
             default: return (T("Offen"), gig.color)
@@ -665,7 +671,7 @@ struct GigCard: View {
         if gig.state == "abgesagt", gig.mine != nil { return (T("Abgesagt"), Palette.soft) }
         if let b = gig.mine, b.isOn {
             if gig.state == "vorbei" { return b.forLead == nil && b.status == "bestaetigt" ? (T("Jetzt bewerten"), Palette.live) : (T("Erledigt"), Palette.soft) }
-            return b.status == "bestaetigt" ? (T("Du bist dabei"), Color(hex: 0x2C4B7A)) : (T("Angefragt"), gig.color)
+            return b.status == "bestaetigt" ? (T("Du bist dabei"), Palette.good) : (T("Angefragt"), gig.color)
         }
         if let m = gig.match { return (T("%d %% passt", m.score), MatchRing.tint(m.score)) }
         if gig.asked == true, gig.mine == nil { return (T("Fragt dich an"), Palette.live) }
@@ -699,7 +705,7 @@ struct GigCard: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     VStack(alignment: .trailing, spacing: 1) {
-                        Text(gig.bookings == nil ? MarketKind.eur(gig.total) : "\(gig.taken)/\(gig.spots)").font(.pt(22, .heavy)).tracking(-0.5).monospacedDigit().foregroundStyle(Palette.ink)
+                        Text(gig.bookings == nil ? MarketKind.eur(gig.total) : "\(gig.taken)/\(gig.spots)").font(.pt(22, .heavy)).tracking(-0.5).foregroundStyle(Palette.ink)
                         Text(gig.bookings != nil ? T("besetzt") : gig.pay.type == "fest" ? T("Festpreis") : T("%@ je Stunde", MarketKind.eur(gig.pay.amount))).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
                     }
                     .lineLimit(1).fixedSize()

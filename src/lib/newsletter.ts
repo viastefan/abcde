@@ -58,7 +58,8 @@ async function resend(method: string, path: string, body: unknown): Promise<bool
   const key = process.env.RESEND_API_KEY;
   if (!key) return false;
   try {
-    const res = await fetch(`https://api.resend.com${path}`, { method, headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const res = await fetch(`https://api.resend.com${path}`, {
+    signal: AbortSignal.timeout(15_000), method, headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
     return res.ok;
   } catch { return false; }
 }

@@ -23,13 +23,13 @@ type Item = {
 type Conn = { id: string; label: string; client: string | null; lastUsedAt: string | null };
 
 const MARK: Record<string, { t: string; c: string }> = {
-  claude: { t: "C", c: "#0a132a" },
-  codex: { t: "Cx", c: "#0a132a" },
-  muse: { t: "M", c: "#56627b" },
+  claude: { t: "C", c: "#121314" },
+  codex: { t: "Cx", c: "#121314" },
+  muse: { t: "M", c: "#606162" },
   chatgpt: { t: "G", c: "#48463f" },
   cursor: { t: "Cu", c: "#938d87" },
   gemini: { t: "Ge", c: "#9c9286" },
-  ki: { t: "KI", c: "#0a132a" },
+  ki: { t: "KI", c: "#121314" },
 };
 
 function ago(iso: string, now: number) {

@@ -159,7 +159,7 @@ enum Fmt {
         f.locale = Locale(identifier: "de_DE")
         f.minimumFractionDigits = 2
         f.maximumFractionDigits = 2
-        return (f.string(from: NSNumber(value: value)) ?? String(format: "%.2f", value)) + " €"
+        return (f.string(from: NSNumber(value: value)) ?? String(format: "%.2f", value)) + "\u{202F}€"
     }
 }
 
@@ -295,6 +295,9 @@ struct AreaPhoto: Decodable, Identifiable, Equatable {
     var note: String?
 }
 
+/// Raum aus „Räume nach Priorität", der in einer Aufgabe oder einem Bereich steckt: index 0 ist A.
+struct TaskRoom: Decodable, Equatable { var id: String; var name: String; var index: Int }
+
 struct TaskArea: Decodable, Identifiable, Equatable {
     var id: String
     var label: String?
@@ -307,6 +310,8 @@ struct TaskArea: Decodable, Identifiable, Equatable {
     /// Anweisung der Leitung zu diesem Bereich.
     var hint: String?
     var photos: LossyList<AreaPhoto>?
+    /// Vom Server erkannter Raum mit seiner Priorität (lib/task-rooms).
+    var room: TaskRoom?
 
     var isHigh: Bool { priority == "hoch" }
     var photoList: [AreaPhoto] { photos?.items ?? [] }
@@ -325,6 +330,8 @@ struct SchiftaTask: Decodable, Identifiable, Equatable {
     var dueTime: String?
     var note: String?
     var priority: String?
+    /// Wichtigster offener Raum dieser Aufgabe. Danach sortiert der Server.
+    var room: TaskRoom?
     var areas: LossyList<TaskArea>?
     var completedAt: String?
     /// Ausdrücklich abgeschlossen und an die Leitung weitergegeben.
@@ -335,6 +342,14 @@ struct SchiftaTask: Decodable, Identifiable, Equatable {
     var seenBy: String?
     /// Entscheidung der Leitung: abgenommen mit Sternen oder zurückgegeben mit Grund.
     var review: TaskReview?
+    /// Die Leitung verlangt ein Foto (Stefan, 26.12.2026, 22:48).
+    var needsPhoto: Bool?
+    /// Ohne Foto nicht abgeben. Soll-Bilder zählen nicht, nach einer Rückgabe nur neue. Gleich wie `photoMissing` auf dem Server.
+    var photoMissing: Bool {
+        guard needsPhoto == true else { return false }
+        let since = review?.state == "zurueck" ? review?.at ?? "" : ""
+        return !areaList.flatMap(\.photoList).contains { $0.kind != "soll" && ($0.at ?? "") > since }
+    }
 
     /// Wo die Aufgabe steht (Stefan, 26.12.2026, 08:56), gleich wie `taskStage` auf dem Server.
     enum Stage { case open, ready, waiting, accepted, back }
@@ -355,7 +370,7 @@ struct SchiftaTask: Decodable, Identifiable, Equatable {
 
     static func == (lhs: SchiftaTask, rhs: SchiftaTask) -> Bool {
         lhs.id == rhs.id && lhs.title == rhs.title && lhs.date == rhs.date && lhs.dueTime == rhs.dueTime
-            && lhs.completedAt == rhs.completedAt && lhs.finishedAt == rhs.finishedAt && lhs.seenAt == rhs.seenAt && lhs.review == rhs.review && lhs.areaList == rhs.areaList && lhs.priority == rhs.priority
+            && lhs.completedAt == rhs.completedAt && lhs.finishedAt == rhs.finishedAt && lhs.seenAt == rhs.seenAt && lhs.review == rhs.review && lhs.areaList == rhs.areaList && lhs.room == rhs.room && lhs.priority == rhs.priority && lhs.needsPhoto == rhs.needsPhoto
     }
 
     var isHigh: Bool { priority == "hoch" }
@@ -600,6 +615,8 @@ struct ChatMessage: Decodable, Identifiable, Equatable {
     var removedAt: String?
     /// Antwort auf eine Nachricht desselben Gesprächs: der Ausschnitt wurde beim Senden festgehalten.
     var replyTo: ChatReply?
+    /// Mit Effekt gesendet (ChatEffects.swift).
+    var effect: String?
 
     static func == (a: ChatMessage, b: ChatMessage) -> Bool {
         a.id == b.id && a.body == b.body && a.readAt == b.readAt && a.removedAt == b.removedAt && (a.files?.items ?? []) == (b.files?.items ?? []) && a.replyTo == b.replyTo
@@ -692,6 +709,11 @@ struct AppNotification: Decodable, Identifiable, Equatable {
     var plan: NotificationPlan?
     /// Anhänge einer Chat-Nachricht für die Vorschau.
     var files: LossyList<ChatFileInfo>?
+    /// „dringend" oder „wichtig".
+    var level: String?
+    /// An wen eine Antwort geht; fehlt bei allem, was von selbst passiert.
+    var replyTo: String?
+    var repliedAt: String?
 
     var isUnread: Bool { readAt == nil }
 }

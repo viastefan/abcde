@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import ShaderLogo from "./ShaderLogo";
 
 /**
- * Start der App (Stefan, 15.12.2026): das S, durch das Licht läuft (Paper-Shader, 25.12.2026; vom 17.12. an stand es ruhig).
+ * Start der App (Stefan, 15.12.2026): das S steht ruhig (26.12.2026, 18:47).
  * Rund eine Sekunde, Tipp überspringt, einmal je Sitzung.
  */
 const KEY = "schifta:welcomed";
@@ -20,7 +20,7 @@ export default function WelcomeSplash() {
       return;
     }
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const hold = reduced ? 250 : 1100;
+    const hold = reduced ? 60 : 160;
     const t1 = window.setTimeout(() => setPhase("leave"), hold);
     const t2 = window.setTimeout(() => {
       setPhase("hidden");
@@ -30,7 +30,7 @@ export default function WelcomeSplash() {
       } catch {
         /* ohne Storage läuft der Splash einfach bei jedem Start */
       }
-    }, hold + 400);
+    }, hold + 180);
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
@@ -49,14 +49,14 @@ export default function WelcomeSplash() {
       } catch {
         /* ignorieren */
       }
-    }, 200);
+    }, 60);
   };
 
   return (
     <div
       role="presentation"
       onClick={dismiss}
-      className={`welcome-splash fixed inset-0 z-[100] items-center justify-center transition-opacity duration-[400ms] ${
+      className={`welcome-splash fixed inset-0 z-[100] items-center justify-center transition-opacity duration-[180ms] ${
         phase === "leave" ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
       style={{ background: "var(--color-paper)" }}

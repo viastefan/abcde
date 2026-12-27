@@ -8,6 +8,8 @@ struct TaskCheck: View {
     let done: Bool
     /// Abgegeben, aber noch nicht abgenommen: heller Kreis mit Haken in der Farbe, erst die Abnahme füllt ihn.
     var waiting = false
+    /// Wie viel geschafft ist (0…1): der Kreis füllt sich als Ring, statt Balken und „0 von 2" darunter (Stefan, 26.12.2026, 23:17).
+    var part: Double = 0
     let action: () -> Void
     @State private var burst = false
     /// Funken nur beim Abhaken, nie auf schon erledigten Zeilen.
@@ -19,9 +21,12 @@ struct TaskCheck: View {
             ZStack {
                 // Immer Kreise (Stefan, 15.12.2026).
                 Circle()
-                    .strokeBorder(done ? Color.clear : Palette.faint.opacity(0.7), lineWidth: 2)
+                    .strokeBorder(done ? Color.clear : Palette.faint.opacity(0.42), lineWidth: 2)
+                if !done, part > 0 {
+                    Circle().inset(by: 1.25).trim(from: 0, to: part).stroke(Palette.calm, style: StrokeStyle(lineWidth: 2.5, lineCap: .round)).rotationEffect(.degrees(-90)).animation(.schifta, value: part)
+                }
                 Circle()
-                    .fill(waiting ? Palette.send.opacity(0.18) : Palette.action)
+                    .fill(waiting ? Palette.send.opacity(0.18) : Palette.calm)
                     .scaleEffect(done ? 1 : 0.2)
                     .opacity(done ? 1 : 0)
                 Image(systemName: "checkmark")
@@ -73,7 +78,6 @@ struct TaskCountChip: View {
     var body: some View {
         Text(verbatim: "\(done)/\(total)")
             .font(.pt(14, .bold))
-            .monospacedDigit()
             .contentTransition(.numericText(value: Double(done)))
             .foregroundStyle(full ? Palette.live : Palette.soft)
             .lineLimit(1)
@@ -97,13 +101,13 @@ struct TaskSteps: View {
         HStack(spacing: 10) {
             Group {
                 if total <= 8 {
-                    HStack(spacing: 4) { ForEach(0..<max(1, total), id: \.self) { i in Capsule().fill(i < done ? Palette.action : Palette.ink.opacity(0.10)) } }
+                    HStack(spacing: 4) { ForEach(0..<max(1, total), id: \.self) { i in Capsule().fill(i < done ? Palette.calm : Palette.ink.opacity(0.10)) } }
                 } else {
-                    GeometryReader { g in Capsule().fill(Palette.ink.opacity(0.10)).overlay(alignment: .leading) { Capsule().fill(Palette.action).frame(width: g.size.width * CGFloat(done) / CGFloat(max(1, total))) } }
+                    GeometryReader { g in Capsule().fill(Palette.ink.opacity(0.10)).overlay(alignment: .leading) { Capsule().fill(Palette.calm).frame(width: g.size.width * CGFloat(done) / CGFloat(max(1, total))) } }
                 }
             }
             .frame(maxWidth: 128).frame(height: 5)
-            Text(T("%d von %d", done, total)).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft).contentTransition(.numericText(value: Double(done))).lineLimit(1)
+            Text(T("%d von %d", done, total)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).contentTransition(.numericText(value: Double(done))).lineLimit(1)
             Spacer(minLength: 0)
         }
         .animation(.schifta, value: done)
@@ -117,6 +121,9 @@ struct TaskSiteGroups<Row: View>: View {
     let tasks: [SchiftaTask]
     /// Auf der Aufgaben-Seite groß: Objekt mit Bild und Adresse, auf „Heute" klein.
     var large = false
+    /// Räume, mit denen an diesen Objekten angefangen wird: sie stehen in der Karte ihres Objekts (Stefan, 26.12.2026, 22:22).
+    var rooms: [RoomsNow.Site] = []
+    var openRooms: (String) -> Void = { _ in }
     @ViewBuilder let row: (SchiftaTask) -> Row
 
     private struct Pack: Identifiable { let id: String; let name: String; var tasks: [SchiftaTask] }
@@ -127,6 +134,7 @@ struct TaskSiteGroups<Row: View>: View {
             if let i = out.firstIndex(where: { $0.id == name.lowercased() }) { out[i].tasks.append(t) }
             else { out.append(Pack(id: name.lowercased(), name: name, tasks: [t])) }
         }
+        for s in rooms where !out.contains(where: { $0.id == s.site.lowercased() }) { out.append(Pack(id: s.site.lowercased(), name: s.site, tasks: [])) }
         return out
     }
 
@@ -152,16 +160,15 @@ struct TaskSiteGroups<Row: View>: View {
                 VStack(alignment: .leading, spacing: large ? 22 : 18) {
                     if !p.name.isEmpty {
                         if large { siteHead(p.name) } else {
-                            // Das Objekt führt die Karte an: Bild und Name so groß wie überall sonst, daneben, wie viele noch offen sind.
+                            // Das Objekt führt die Karte an: Bild und Name so groß wie überall sonst. Wie viele offen sind, sieht man darunter.
                             HStack(spacing: 12) {
                                 SitePhotoBadge(name: p.name, size: 40)
                                 Text(p.name).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                                Spacer(minLength: 6)
-                                let left = p.tasks.filter(\.needsWork).count
-                                if left > 0 { Text(T("%d offen", left)).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft).contentTransition(.numericText()) }
+                                Spacer(minLength: 0)
                             }
                         }
                     }
+                    if let s = rooms.first(where: { $0.site.lowercased() == p.id }) { FirstRooms(rooms: s.rooms) { openRooms(s.site) } }
                     ForEach(p.tasks) { t in row(t).transition(.opacity) }
                 }
                 .padding(large ? 18 : 16)
@@ -186,8 +193,12 @@ struct TaskRowView: View {
     /// direkt hier abhaken, ohne die Aufgabe zu öffnen.
     var large = false
     @State private var sending = false
+    /// Bereiche sind eingefahren, nur was Priorität A hat, steht gleich da (Stefan, 26.12.2026, 22:37).
+    @State private var wide = false
+    private func isFirst(_ a: TaskArea) -> Bool { (a.room ?? task.room)?.index == 0 }
     private enum Ask: String, Identifiable { case submit, withdraw; var id: String { rawValue } }
     @State private var ask: Ask?
+    @State private var shooting = false
 
     private var stage: SchiftaTask.Stage { task.stage }
     private var done: Bool { stage == .waiting || stage == .accepted || sending }
@@ -199,6 +210,7 @@ struct TaskRowView: View {
         if let time = task.dueTime, !time.isEmpty { parts.append(T("%@ Uhr", time)) }
         if !hideSite, let site = task.siteName, !site.isEmpty { parts.append(site) }
         if let assignee { parts.append(assignee) }
+        if task.photoMissing, stage != .waiting, stage != .accepted { parts.append(T("mit Foto")) }
         var text = parts.joined(separator: " · ")
         if let note = task.note, !note.isEmpty { text += (text.isEmpty ? "" : "\n") + note }
         return text
@@ -208,7 +220,17 @@ struct TaskRowView: View {
         VStack(alignment: .leading, spacing: 6) {
             line
             if large, !done, task.areaList.count > 1 {
-                ForEach(task.areaList) { a in areaLine(a) }.transition(.opacity)
+                ForEach(wide ? task.areaList : task.areaList.filter(isFirst)) { a in areaLine(a) }.transition(.opacity)
+                if !task.areaList.allSatisfy(isFirst) {
+                    Button { Haptics.tap(); withAnimation(.schifta) { wide.toggle() } } label: {
+                        HStack(spacing: 6) {
+                            Text(wide ? T("Weniger anzeigen") : T("Alle Bereiche anzeigen")).font(.pt(14, .semibold))
+                            Image(systemName: "chevron.down").font(.mark(10, .bold)).rotationEffect(.degrees(wide ? 180 : 0))
+                        }
+                        .foregroundStyle(Palette.soft).padding(.leading, 38).frame(minHeight: 36).contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressStyle())
+                }
             }
             TaskStatus(task: task, sending: sending, large: large) { ask = .submit }
                 .padding(.leading, 38)
@@ -216,6 +238,7 @@ struct TaskRowView: View {
         .animation(.schifta, value: stage)
         .animation(.schifta, value: sending)
         // Native Rückfrage: ein Tipp zu viel gibt nichts ab (Stefan, 26.12.2026, 08:56).
+        .fullScreenCover(isPresented: $shooting) { CameraView { image, _ in if let image { submit(image) } }.ignoresSafeArea() }
         .alert(ask == .withdraw ? T("Abgabe zurückholen?") : isLead ? T("Als erledigt markieren?") : T("Aufgabe abgeben?"), isPresented: Binding(get: { ask != nil }, set: { if !$0 { ask = nil } }), presenting: ask) { a in
             Button(T("Abbrechen"), role: .cancel) {}
             Button(a == .withdraw ? T("Zurückholen") : isLead ? T("Erledigt") : T("Abgeben")) { a == .withdraw ? withdraw() : submit() }
@@ -235,7 +258,7 @@ struct TaskRowView: View {
         } label: {
             HStack(spacing: 10) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 7, style: .continuous).fill(a.isDone ? Palette.action : Palette.fill)
+                    RoundedRectangle(cornerRadius: 7, style: .continuous).fill(a.isDone ? Palette.calm : Palette.fill)
                     if a.isDone { Image(systemName: "checkmark").font(.mark(11, .heavy)).foregroundStyle(Palette.startGlyph) }
                 }
                 .frame(width: 22, height: 22)
@@ -243,6 +266,7 @@ struct TaskRowView: View {
                     .multilineTextAlignment(.leading)
                 if a.isHigh, !a.isDone { Image(systemName: "flag.fill").font(.mark(11, .semibold)).foregroundStyle(Palette.danger).accessibilityLabel(T("Wichtig")) }
                 Spacer(minLength: 0)
+                if let r = a.room, !a.isDone { PrioTag(index: r.index, size: 22) }
             }
             .padding(.leading, 38).frame(minHeight: 38).contentShape(Rectangle())
         }
@@ -253,7 +277,7 @@ struct TaskRowView: View {
     private var line: some View {
         // Kreis etwas kleiner und genau mittig neben dem Text (Stefan, 26.12.2026, 07:48).
         HStack(alignment: .top, spacing: 12) {
-            TaskCheck(done: done, waiting: stage != .accepted) { tap() }
+            TaskCheck(done: done, waiting: stage != .accepted, part: task.totalCount > 1 ? Double(task.doneCount) / Double(task.totalCount) : 0) { tap() }
             NavigationLink {
                 TaskDetailView(taskId: task.id)
             } label: {
@@ -271,13 +295,18 @@ struct TaskRowView: View {
                             .multilineTextAlignment(.leading)
                             .lineLimit(2)
                     }
-                    if task.totalCount > 1, !done { TaskSteps(done: task.doneCount, total: task.totalCount).padding(.top, 2) }
+                    // Erst wenn angefangen ist, in Worten; auf der Aufgaben-Seite stehen die Bereiche ohnehin darunter.
+                    if task.totalCount > 1, !done, task.doneCount > 0, !large {
+                        Text(T("%d von %d erledigt", task.doneCount, task.totalCount)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).contentTransition(.numericText())
+                    }
                 }
                 .padding(.top, 2)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(PressStyle())
+            // Der Raum bestimmt, was zuerst kommt: sein Buchstabe steht an der Aufgabe (Stefan, 26.12.2026, 22:23).
+            if let r = task.room, !done { PrioTag(index: r.index, size: 24).padding(.top, 1).accessibilityLabel(T("Priorität %@", RoomPriority.letter(r.index)) + ", " + r.name) }
         }
         // Statt Drei-Punkte-Menü: lange drücken (Stefan, 15.12.2026).
         .contextMenu {
@@ -295,14 +324,14 @@ struct TaskRowView: View {
         switch stage {
         case .accepted: break
         case .waiting: ask = .withdraw
-        default: ask = .submit
+        default: if task.photoMissing, !isLead { shooting = true } else { ask = .submit }
         }
     }
 
-    private func submit() {
+    private func submit(_ photo: UIImage? = nil) {
         withAnimation(.schifta) { sending = true }
         Task {
-            if await state.finishTask(task.id) != nil { Haptics.notify(.success) }
+            if await state.finishTask(task.id, photo: photo) != nil { Haptics.notify(.success) }
             withAnimation(.schifta) { sending = false }
         }
     }

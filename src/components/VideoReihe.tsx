@@ -12,8 +12,8 @@ type Vid = { id: number; tx?: number; m: "desktop" | "app"; dur: number; real?: 
 // Quellen: public/media/serie (Desktop 1920x1080, Handy 1080x1350). MP4 zuerst, WebM als zweite Quelle.
 const D = "/media/serie/desktop/";
 const H = "/media/serie/handy/";
-const VQ = 7;  // Version der Videodateien (Cache)
-const PQ = 9;  // Version der Poster
+const VQ = 8;  // Version der Videodateien (Cache)
+const PQ = 10;  // Version der Poster
 const VIDS: readonly Vid[] = [
   // 19.12.2026: neues Desktop-Video, echte App im gezeichneten Laptop (vorher anmelden-schicht-ablauf-hd).
   { id: 5, m: "desktop", dur: 10, real: `${D}schicht-desktop-neu`, poster: `${D}schicht-desktop-neu-poster.jpg?v=${PQ}`, exts: ["mp4"] },

@@ -57,9 +57,9 @@ const MENU_SEARCH: { href: string }[] = [
  */
 /** Ressourcen-Menü (Stefan, 22.12.2026): Bildzeilen, Linkliste, Icon-Liste. */
 const RES_BILD = [
-  { href: "/blog", img: "/media/buehne/team.webp?v=6", k: "site.rs.blog", d: "site.rs.blog.d" },
-  { href: "/docs", img: "/media/buehne/plan.webp?v=6", k: "site.rs.docs", d: "site.rs.docs.d" },
-  { href: "/ablauf", img: "/media/buehne/objekte.webp?v=6", k: "site.dd.ablauf.t", d: "site.dd.ablauf" },
+  { href: "/blog", img: "/media/buehne/team.webp?v=8", k: "site.rs.blog", d: "site.rs.blog.d" },
+  { href: "/docs", img: "/media/buehne/plan.webp?v=8", k: "site.rs.docs", d: "site.rs.docs.d" },
+  { href: "/ablauf", img: "/media/buehne/objekte.webp?v=8", k: "site.dd.ablauf.t", d: "site.dd.ablauf" },
 ] as const;
 const RES_LINK = [
   { href: "/faq", k: "site.rs.faq" },
@@ -142,7 +142,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
   useVorBild(() => {
     const root = document.documentElement;
     // is-ab: sobald gescrollt wird, bekommt der Kopf sofort seine Fläche (am Handy schien sonst die Überschrift durch).
-    const on = () => { root.style.setProperty("--sbw", `${Math.max(0, window.innerWidth - (document.querySelector(".site-scope")?.clientWidth ?? root.clientWidth))}px`); root.classList.toggle("vl-oben", pathname === "/" && window.scrollY < window.innerHeight * 0.35); root.classList.toggle("is-ab", window.scrollY > 6); };
+    const on = () => { root.style.setProperty("--sbw", `${Math.max(0, window.innerWidth - (document.querySelector(".site-scope")?.clientWidth ?? root.clientWidth))}px`); root.classList.toggle("vl-oben", window.scrollY < (pathname === "/" ? window.innerHeight * 0.35 : 12)); root.style.setProperty("--kopf-h", `${document.querySelector<HTMLElement>("header.site-head")?.offsetHeight ?? 72}px`); root.classList.toggle("is-ab", window.scrollY > 6); };
     root.classList.toggle("is-sub", pathname !== "/");
     // Breite der Scrollleiste: damit Footer auf Unterseiten genauso volle Breite bekommt wie auf der Startseite.
     root.style.setProperty("--sbw", `${Math.max(0, window.innerWidth - root.clientWidth)}px`);
@@ -220,7 +220,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
                     <Link href="/funktionen" prefetch role="menuitem" onClick={() => setDdOffen(false)} className="nav-mg-karte">
                       <p className="nav-mg-l">{t("site.dd.g3")}</p>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src="/media/buero/buero-desktop-poster.webp?v=6" alt="" width={320} height={180} loading="lazy" decoding="async" draggable={false} />
+                      <img src="/media/buero/buero-desktop-poster.webp?v=8" alt="" width={320} height={180} loading="lazy" decoding="async" draggable={false} />
                       <b>{t("site.dd.k.t")}</b>
                       <small>{t("site.dd.k.p")}</small>
                       <em>{t("site.dd.k.l")} →</em>

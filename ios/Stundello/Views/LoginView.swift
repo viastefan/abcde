@@ -157,14 +157,7 @@ struct LoginView: View {
                         .disabled(loading)
                     }
 
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(T("Mit der Anmeldung gelten unsere Hinweise zum Datenschutz."))
-                            .font(Typo.small)
-                            .foregroundStyle(Palette.soft)
-                        Link(T("Datenschutz lesen"), destination: AppConfig.privacyURL)
-                            .font(.pt(15, .semibold))
-                            .foregroundStyle(Palette.primary)
-                    }
+                    LegalNote()
                     .padding(.top, 10)
                 }
                 .padding(.horizontal, Metrics.pagePadding)
@@ -274,7 +267,7 @@ private struct CodeBoxes: View {
                     .foregroundStyle(failed ? Palette.danger : Palette.ink)
                     .frame(maxWidth: .infinity, minHeight: 62)
                     .background(Palette.lift, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    .overlay { if failed || next { RoundedRectangle(cornerRadius: 20, style: .continuous).fill(failed ? Palette.danger.opacity(0.10) : Palette.action.opacity(0.18)) } }
+                    .overlay { if failed || next { RoundedRectangle(cornerRadius: 20, style: .continuous).fill(failed ? Palette.danger.opacity(0.10) : Palette.calm.opacity(0.18)) } }
             }
         }
         .animation(.schifta, value: code)

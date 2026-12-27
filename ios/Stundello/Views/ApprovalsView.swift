@@ -86,7 +86,7 @@ struct ApprovalsView: View {
             }
             .buttonStyle(PressStyle()).disabled(busy)
             HStack {
-                Text(stack.count == 1 ? T("Noch 1 Schicht") : T("Noch %d Schichten", stack.count)).font(.pt(15, .medium)).monospacedDigit().foregroundStyle(Palette.soft).contentTransition(.numericText())
+                Text(stack.count == 1 ? T("Noch 1 Schicht") : T("Noch %d Schichten", stack.count)).font(.pt(15, .medium)).foregroundStyle(Palette.soft).contentTransition(.numericText())
                 Spacer(minLength: 8)
                 if !waiting.isEmpty {
                     Button { undo() } label: { Text(T("Rückgängig")).font(.pt(15, .semibold)).foregroundStyle(Palette.link).frame(minHeight: 44).contentShape(Rectangle()) }
@@ -106,19 +106,19 @@ struct ApprovalsView: View {
         return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 12) {
-                    Avatar(name: r.userName, size: 46, email: r.userEmail, live: false).environment(\.colorScheme, .light)
+                    Avatar(name: r.userName, size: 46, email: r.userEmail, live: false)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(r.userName).font(.pt(17, .semibold)).lineLimit(1)
                         Text(name.isEmpty ? T("Ohne Objekt") : name).font(.pt(15, .medium)).opacity(0.86).lineLimit(1)
                     }
                     Spacer(minLength: 0)
                 }
-                Text(Money.hours(r.netMinutes)).font(.pt(44, .heavy)).tracking(-1.6).monospacedDigit().lineLimit(1)
+                Text(Money.hours(r.netMinutes)).font(.pt(44, .heavy)).tracking(-1.6).lineLimit(1)
             }
-            .foregroundStyle(.white).padding(20).frame(maxWidth: .infinity, alignment: .leading)
-            .background { DoneGlow(tone: tone) }
+            .foregroundStyle(Palette.ink).padding(20).frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.surface)
             VStack(alignment: .leading, spacing: 12) {
-                Text(when(r)).font(.pt(15, .medium)).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+                Text(when(r)).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
                 DayTrack(from: r.startAt, to: r.endAt, tint: tone)
                 if r.hints.isEmpty, r.note == nil { Text(T("Passt zum Plan")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink) }
                 ForEach(r.hints.prefix(3), id: \.self) { h in Text(Say.point(h)).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(2) }
@@ -199,7 +199,7 @@ struct ApprovalsView: View {
                         if let n = r.note { Text(T("Antwort: %@", n)).font(Typo.body).foregroundStyle(Palette.soft) }
                     }
                     Spacer(minLength: 0)
-                    Text(Money.hours(r.netMinutes)).font(Typo.strong).monospacedDigit().foregroundStyle(Palette.ink)
+                    Text(Money.hours(r.netMinutes)).font(Typo.strong).foregroundStyle(Palette.ink)
                 }
                 HStack(spacing: 8) {
                     pill(r.hints.isEmpty ? T("Freigeben") : T("Trotzdem freigeben")) { decide([r.id]) }

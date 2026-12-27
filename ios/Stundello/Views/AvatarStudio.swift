@@ -268,7 +268,7 @@ struct AvatarStudio: View {
 
     private func disc(_ symbol: String, _ label: String, _ go: @escaping () -> Void) -> some View {
         Button { Haptics.select(); go() } label: {
-            Image(systemName: symbol).font(.mark(16, .bold)).foregroundStyle(Color(hex: 0x16263B)).frame(width: 46, height: 46).background(.white, in: Circle())
+            Image(systemName: symbol).font(.mark(16, .bold)).foregroundStyle(Color(hex: 0x141414)).frame(width: 46, height: 46).background(.white, in: Circle())
         }
         .buttonStyle(PressStyle()).accessibilityLabel(label)
     }
@@ -308,7 +308,7 @@ private struct AvatarTiles: View {
                     .aspectRatio(1, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: on ? 16 : 20, style: .continuous))
                     .padding(on ? 4 : 0)
-                    .overlay { if on { RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Palette.action, lineWidth: 3) } }
+                    .overlay { if on { RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Palette.calm, lineWidth: 3) } }
                 }
                 .buttonStyle(PressStyle()).accessibilityLabel(T("Möglichkeit %d", i + 1)).accessibilityAddTraits(on ? .isSelected : [])
             }

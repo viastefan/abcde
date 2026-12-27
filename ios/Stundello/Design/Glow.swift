@@ -1,18 +1,17 @@
 import SwiftUI
 
 // Farbe als Verlauf (Stefan, 26.12.2026, 13:14: „die Gradient-Box oben immer in der Farbe des Zeichens, auch die Zeichen selbst mit Verlauf
-// statt flacher 2D-Farbe"). Alle farbigen Flächen der App kommen aus dieser Datei: die großen Karten oben, die Zeichen der Objekte und
-// die kleinen Kacheln in Listen. Ohne `tone` ist es der Markenverlauf.
+// statt flacher 2D-Farbe"). Alle farbigen Flächen der App kommen aus dieser Datei: die großen Karten oben, die Bilder ohne Foto. Ohne `tone` ist es der Markenverlauf.
 
 /// Farbton einer Seite, derselbe wie auf ihrer Kachel im Schnellzugriff.
 enum PageTone {
-    static let messages = Color(hex: 0x3F7EE7), money = Color(hex: 0x2C8C99), points = Color(hex: 0xCB3E8B), keys = Color(hex: 0xC58A2B)
-    static let ai = Color(hex: 0x7A63D1), ideas = Color(hex: 0xD9622B), hours = Color(hex: 0x3F7EE7), contracts = Color(hex: 0x7A63D1), live = Color(hex: 0x2FA36B), slate = Color(hex: 0x3F6FAE)
+    static let messages = Color(hex: 0x4B9BF0), money = Color(hex: 0x2C8C99), points = Color(hex: 0xCB3E8B), keys = Color(hex: 0xC58A2B)
+    static let ai = Color(hex: 0x7A63D1), ideas = Color(hex: 0xD9622B), hours = Color(hex: 0x4B9BF0), contracts = Color(hex: 0x7A63D1), live = Color(hex: 0x2FA36B), slate = Color(hex: 0x4B9BF0)
 }
 
-private let nightInk = Color(hex: 0x0A132A)
+private let nightInk = Color(hex: 0x141518)
 
-/// Der Verlauf der großen Karten: das Licht wandert ganz langsam, mit „Bewegung reduzieren" steht es.
+/// Der Verlauf der großen Karten, hell in der Farbe des Objekts, nie mehr aus dem Dunklen (27.12.2026): das Licht wandert ganz langsam, mit „Bewegung reduzieren" steht es.
 struct DoneGlow: View {
     var tone: Color? = nil
     @Environment(\.accessibilityReduceMotion) private var still
@@ -20,8 +19,8 @@ struct DoneGlow: View {
     var body: some View {
         let light = tone.map { $0.mix(with: .white, by: 0.42) } ?? Color(hex: 0x7AC3FF)
         ZStack {
-            LinearGradient(stops: tone.map { c in [.init(color: c.mix(with: nightInk, by: 0.80), location: 0), .init(color: c.mix(with: nightInk, by: 0.42), location: 0.5), .init(color: c.mix(with: nightInk, by: 0.06), location: 1)] }
-                           ?? [.init(color: nightInk, location: 0), .init(color: Color(hex: 0x2C4A6E), location: 0.5), .init(color: Color(hex: 0x3F6FAE), location: 1)],
+            LinearGradient(stops: tone.map { c in [.init(color: c.mix(with: nightInk, by: 0.16), location: 0), .init(color: c, location: 0.55), .init(color: c.mix(with: .white, by: 0.24), location: 1)] }
+                           ?? [.init(color: Color(hex: 0x2F7FD6), location: 0), .init(color: Color(hex: 0x4B9BF0), location: 0.55), .init(color: Color(hex: 0x74B7FA), location: 1)],
                            startPoint: .topLeading, endPoint: .bottomTrailing)
             GeometryReader { g in
                 RadialGradient(colors: [light.opacity(0.5), light.opacity(0)], center: .center, startRadius: 0, endRadius: g.size.width * 0.42)
@@ -44,35 +43,32 @@ struct SiteGlow: View {
     var body: some View { DoneGlow(tone: (name ?? "").isEmpty ? nil : store.color(for: name ?? "")) }
 }
 
-/// Fläche eines Zeichens: von hell nach tief in einer Farbe, oben links ein weiches Licht, am Rand eine feine Kante.
+/// Ein Zeichen auf ruhigem Grau, nie auf einer farbigen Kachel (Stefan, 26.12.2026, 22:16: „nie solche farbigen Hintergrund-Icons").
+/// Farbe trägt höchstens das Zeichen selbst (`mark`), z. B. das eines Objekts.
 struct ToneTile<Glyph: View>: View {
-    let tone: Color
     var size: CGFloat = 44
+    var mark: Color = Palette.ink
+    /// Auf grauer Fläche oder einem Foto weiß, sonst verschwindet die Kachel.
+    var ground: Color = Palette.fill
     @ViewBuilder let glyph: Glyph
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: size * 0.32, style: .continuous)
-        ZStack {
-            shape.fill(LinearGradient(colors: [tone.mix(with: .white, by: 0.30), tone, tone.mix(with: nightInk, by: 0.38)], startPoint: .topLeading, endPoint: .bottomTrailing))
-            shape.fill(RadialGradient(colors: [.white.opacity(0.34), .white.opacity(0)], center: UnitPoint(x: 0.22, y: 0.1), startRadius: 0, endRadius: size * 0.75))
-            shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.42), .white.opacity(0.04)], startPoint: .top, endPoint: .bottom), lineWidth: max(0.7, size * 0.014))
-            // Das Zeichen liegt in der Fläche: unten eine helle Kante, innen ein Schatten von oben.
-            glyph.foregroundStyle(.white.opacity(0.30)).offset(y: max(0.7, size * 0.018))
-            glyph.foregroundStyle(tone.mix(with: nightInk, by: 0.55).opacity(0.55)).offset(y: -max(0.5, size * 0.010))
-            glyph.foregroundStyle(LinearGradient(colors: [.white.opacity(0.86), .white], startPoint: .top, endPoint: .bottom))
-        }
-        .frame(width: size, height: size)
-        .accessibilityHidden(true)
+        glyph.foregroundStyle(mark).frame(width: size, height: size)
+            .background(ground, in: RoundedRectangle(cornerRadius: size * 0.32, style: .continuous))
+            .accessibilityHidden(true)
     }
 }
 
-/// Zeichen aus dem Satz der App auf einer solchen Fläche, für Listen.
+/// Zeichen aus dem Satz der App für Listen und Meldungen: frei, ohne Hintergrund, als feine Linie wie unter „Mehr" (Stefan, 26.12.2026,
+/// 23:03: „niemals ein Hintergrund, frei, dezent, immer wie bei Mehr"). `size` ist der Platz in der Zeile, das Zeichen selbst bleibt fein.
 struct GlowIcon: View {
     /// Name ohne „i3d-", z. B. „chat".
     let name: String
     var tone: Color = PageTone.slate
     var size: CGFloat = 44
+    var mark: Color = Palette.ink
     var body: some View {
-        ToneTile(tone: tone, size: size) { Image("gross-" + name).renderingMode(.template).resizable().scaledToFit().frame(width: size * 0.50, height: size * 0.50) }
+        Image("i3d-" + name).renderingMode(.template).resizable().scaledToFit().frame(width: max(24, size * 0.56), height: max(24, size * 0.56))
+            .foregroundStyle(mark).frame(width: size, height: size).accessibilityHidden(true)
     }
 }
 

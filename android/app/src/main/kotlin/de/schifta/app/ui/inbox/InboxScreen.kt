@@ -1,6 +1,9 @@
 package de.schifta.app.ui.inbox
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.unit.sp
+import de.schifta.app.ui.components.SectionTitle
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,6 +19,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,16 +45,28 @@ import de.schifta.app.ui.components.QuietButton
 import de.schifta.app.ui.components.ResourceList
 import de.schifta.app.ui.components.SchiftaSheet
 import de.schifta.app.ui.components.SoftCard
+import de.schifta.app.ui.components.CountBadge
 import de.schifta.app.ui.components.StatusDot
 import de.schifta.app.ui.components.TextKey
 import de.schifta.app.ui.components.VSpace
 import de.schifta.app.ui.home.appLocale
-import de.schifta.app.ui.theme.DoneGlow
-import de.schifta.app.ui.theme.PageTone
+import de.schifta.app.ui.theme.SunkGround
+import de.schifta.app.ui.theme.SunkMark
 import de.schifta.app.ui.theme.Schifta
 import de.schifta.app.ui.theme.painterResource
-import de.schifta.app.ui.theme.toneTile
 import de.schifta.app.ui.web.Area
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.Role
+import de.schifta.app.ui.components.SchiftaField
+import kotlinx.coroutines.launch
 import java.util.Locale
 
 private fun stamp(iso: String, locale: Locale): String {
@@ -56,13 +74,30 @@ private fun stamp(iso: String, locale: Locale): String {
     return if (date == Fmt.today()) Fmt.time(iso) else Fmt.dayShort(date, locale) + ", " + Fmt.time(iso)
 }
 
+/** Unter „Heute" und „Gestern" genügt die Uhrzeit, davor steht das Datum. */
+private fun short(iso: String, locale: Locale): String {
+    val date = Fmt.localDate(iso) ?: return ""
+    return if (!date.isBefore(Fmt.today().minusDays(1))) Fmt.time(iso) else Fmt.dayShort(date, locale)
+}
+
+private fun dayWord(iso: String): Int = when (Fmt.localDate(iso)) {
+    Fmt.today() -> R.string.today
+    Fmt.today().minusDays(1) -> R.string.day_yesterday
+    else -> R.string.day_earlier
+}
+
+/** Mehrere Nachrichten aus demselben Gespräch an einem Tag sind eine Zeile, wie `InboxPack` auf dem iPhone. Die neueste steht vorn. */
+private fun packs(list: List<AppNotification>): List<List<AppNotification>> =
+    list.groupBy { n -> if (n.kind == "chat.message") n.title + "|" + n.createdAt.let { Fmt.localDate(it) } else n.id }.values.toList()
+
 /** Eingang: Hinweise der Firma (GET /api/notifications). Antippen öffnet und markiert als gelesen. */
 @Composable
 fun InboxScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false, onArea: (Area) -> Unit) {
     val locale = appLocale()
     val data by vm.inbox.data.collectAsStateWithLifecycle()
-    var open by remember { mutableStateOf<AppNotification?>(null) }
+    var open by remember { mutableStateOf<List<AppNotification>?>(null) }
     val unread = data?.unread ?: 0
+    var asking by remember { mutableStateOf(false) }
 
     ResourceList(
         vm.inbox,
@@ -71,27 +106,58 @@ fun InboxScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false, onAre
     ) { inbox ->
         if (inbox.notifications.isNotEmpty()) item(key = "head") { InboxHead(unread) }
         // „Alle gelesen" erscheint nur, wenn es etwas zu tun gibt.
-        if (unread > 0) item(key = "all") { TextKey(stringResource(R.string.mark_all_read), vm::markAllRead) }
+        if (unread > 0) item(key = "all") { TextKey(stringResource(R.string.mark_all_read), { asking = true }) }
         if (inbox.notifications.isEmpty()) {
             item(key = "empty") {
                 EmptyState(stringResource(R.string.inbox_empty_title), text = stringResource(R.string.inbox_empty_text))
             }
         }
-        items(inbox.notifications.size, key = { "n-" + inbox.notifications[it].id }) { i ->
-            val n = inbox.notifications[i]
-            NotificationRow(n, locale) {
-                open = n
-                vm.markRead(n)
+        val rows = packs(inbox.notifications)
+        items(rows.size, key = { "n-" + rows[it].first().id }) { i ->
+            val pack = rows[i]
+            // „Heute", „Gestern", „Früher" über der ersten Nachricht des Tages.
+            val day = dayWord(pack.first().createdAt)
+            if (i == 0 || dayWord(rows[i - 1].first().createdAt) != day) SectionTitle(stringResource(day), Modifier.padding(top = if (i == 0) 0.dp else 16.dp, bottom = 12.dp))
+            NotificationRow(pack, locale) {
+                open = pack
+                vm.markRead(pack)
             }
         }
     }
 
-    open?.let { n ->
+    if (asking) {
+        val c = Schifta.colors
+        AlertDialog(
+            onDismissRequest = { asking = false },
+            containerColor = c.card,
+            title = { Text(stringResource(R.string.inbox_ask_all), color = c.ink) },
+            text = { Text(pluralStringResource(R.plurals.inbox_ask_text, unread, unread), color = c.soft) },
+            confirmButton = {
+                TextKey(stringResource(R.string.mark_all_read), {
+                    vm.markAllRead()
+                    asking = false
+                }, color = c.accent)
+            },
+            dismissButton = { TextKey(stringResource(R.string.cancel), { asking = false }) },
+        )
+    }
+
+    open?.let { pack ->
+        val n = pack.first()
         SchiftaSheet(onDismiss = { open = null }, title = n.title) {
-            Text(stamp(n.createdAt, locale), style = MaterialTheme.typography.bodyMedium, color = Schifta.colors.soft)
-            VSpace(12.dp)
-            Text(n.body, style = MaterialTheme.typography.bodyLarge, color = Schifta.colors.ink)
+            // Älteste zuerst, wie im Gespräch.
+            pack.reversed().forEachIndexed { i, x ->
+                if (i > 0) VSpace(16.dp)
+                Text(stamp(x.createdAt, locale), style = MaterialTheme.typography.bodyMedium, color = Schifta.colors.soft)
+                VSpace(if (pack.size > 1) 2.dp else 12.dp)
+                Text(x.body, style = MaterialTheme.typography.bodyLarge, color = Schifta.colors.ink)
+            }
             VSpace(24.dp)
+            // Auf jede Nachricht mit Gegenüber lässt sich gleich hier antworten (Stefan, 26.12.2026, 22:52).
+            if (n.replyTo != null) {
+                NoteReply(vm, n) { open = null }
+                VSpace(20.dp)
+            }
             Area.forNotification(n.kind, isLead)?.let { area ->
                 PrimaryButton(stringResource(R.string.open_area, stringResource(area.title)), {
                     open = null
@@ -100,9 +166,18 @@ fun InboxScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false, onAre
                 VSpace(10.dp)
             }
             QuietButton(
+                stringResource(if (n.level == null) R.string.mark_important else R.string.mark_normal),
+                {
+                    vm.markImportant(pack, n.level == null)
+                    open = null
+                },
+                Modifier.fillMaxWidth(),
+            )
+            VSpace(10.dp)
+            QuietButton(
                 stringResource(R.string.archive),
                 {
-                    vm.archive(n)
+                    vm.archive(pack)
                     open = null
                 },
                 Modifier.fillMaxWidth(),
@@ -111,59 +186,135 @@ fun InboxScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false, onAre
     }
 }
 
+/** Antworten: passende kurze Sätze, freies Feld und auf Wunsch eine Wirkung wie in Nachrichten. Gleich wie `NoteReplySheet` auf dem iPhone. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun NotificationRow(n: AppNotification, locale: Locale, onClick: () -> Unit) {
+private fun NoteReply(vm: MainViewModel, n: AppNotification, onSent: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var text by rememberSaveable(n.id) { mutableStateOf("") }
+    var effect by rememberSaveable(n.id) { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    val kind = n.kind.orEmpty()
+    val quick = when {
+        listOf("assignment", "plan.release", "cover").any(kind::startsWith) -> listOf(R.string.nr_fits, R.string.nr_cant)
+        kind in setOf("task.done", "shift.done", "room.done") -> listOf(R.string.nr_great, R.string.nr_well)
+        else -> listOf(R.string.nr_thanks, R.string.nr_okay, R.string.nr_soon)
+    }
+    if (text.isEmpty()) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            quick.forEach { q ->
+                val s = stringResource(q)
+                Pill(s, false) { text = s }
+            }
+        }
+        VSpace(10.dp)
+    }
+    SchiftaField(text, { text = it.take(2000) }, stringResource(R.string.nr_answer), singleLine = false)
+    if (text.isNotBlank()) {
+        VSpace(10.dp)
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("wumms" to R.string.nr_wumms, "laut" to R.string.nr_laut, "sanft" to R.string.nr_sanft, "konfetti" to R.string.nr_konfetti).forEach { (id, label) ->
+                Pill(stringResource(label), effect == id) { effect = if (effect == id) "" else id }
+            }
+        }
+        VSpace(14.dp)
+        PrimaryButton(stringResource(R.string.nr_send), {
+            if (!busy) {
+                busy = true
+                scope.launch {
+                    if (vm.replyToNote(n, text.trim(), effect.ifEmpty { null })) onSent()
+                    busy = false
+                }
+            }
+        })
+    }
+}
+
+@Composable
+private fun Pill(text: String, on: Boolean, onClick: () -> Unit) {
     val c = Schifta.colors
-    val unread = n.readAt == null
+    Box(
+        Modifier.clip(CircleShape).background(if (on) c.accent else c.fill).selectable(selected = on, role = Role.Button, onClick = onClick).heightIn(min = 44.dp).padding(horizontal = 16.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(text, style = MaterialTheme.typography.titleSmall, color = if (on) Color.White else c.ink, maxLines = 1) }
+}
+
+@Composable
+private fun NotificationRow(pack: List<AppNotification>, locale: Locale, onClick: () -> Unit) {
+    val c = Schifta.colors
+    val n = pack.first()
+    val fresh = pack.count { it.readAt == null }
+    val unread = fresh > 0
     SoftCard(onClick = onClick, padding = PaddingValues(16.dp)) {
         Row(verticalAlignment = Alignment.Top) {
-            val (icon, tone) = face(n.kind)
-            Box(Modifier.size(44.dp).alpha(if (unread) 1f else 0.55f).toneTile(tone, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-                Icon(painterResource(icon), contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
-            }
+            val icon = face(n.kind)
+            // Das Zeichen steht frei, ohne Kachel dahinter (Stefan, 26.12.2026, 23:03).
+            Icon(painterResource(icon), contentDescription = null, tint = c.ink, modifier = Modifier.padding(top = 1.dp).size(24.dp).alpha(if (unread) 1f else 0.55f))
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(n.title, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                n.level?.let { LevelTag(it) }
+                Row {
+                    Text(n.title, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    Spacer(Modifier.width(10.dp))
+                    Text(short(n.createdAt, locale), style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp), color = c.faint, maxLines = 1, modifier = Modifier.padding(top = 2.dp))
+                    if (unread) {
+                        Spacer(Modifier.width(7.dp))
+                        // Mehrere ungelesene: die Anzahl statt des Punkts (Stefan, 26.12.2026, 21:43).
+                        if (fresh > 1) CountBadge(fresh, Modifier.padding(top = 1.dp)) else StatusDot(c.accent, Modifier.padding(top = 7.dp), size = 9.dp)
+                    }
+                }
                 if (n.body.isNotBlank()) Text(n.body, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                Text(stamp(n.createdAt, locale), style = MaterialTheme.typography.bodySmall, color = c.faint, modifier = Modifier.padding(top = 3.dp))
-            }
-            if (unread) {
-                Spacer(Modifier.width(12.dp))
-                StatusDot(c.accent, Modifier.padding(top = 6.dp), size = 10.dp)
+                // Antworten geht direkt von hier, an die Person, um die es geht (Stefan, 26.12.2026, 22:52).
+                if (n.replyTo != null) Box(
+                    Modifier.padding(top = 9.dp).clip(CircleShape).background(c.fill).clickable(role = Role.Button, onClick = onClick).heightIn(min = 40.dp).padding(horizontal = 15.dp),
+                    contentAlignment = Alignment.Center,
+                ) { Text(stringResource(if (n.repliedAt == null) R.string.nr_answer else R.string.nr_answered), style = MaterialTheme.typography.titleSmall, color = if (n.repliedAt == null) c.ink else c.soft, maxLines = 1) }
             }
         }
     }
 }
 
-/** Zeichen und Farbe je Art, damit man auf einen Blick sieht, worum es geht (wie InboxView.swift). */
-private fun face(kind: String?): Pair<Int, Color> {
+/** „Dringend" oder „Wichtig" über der Nachricht (Stefan, 26.12.2026, 17:13). */
+@Composable
+private fun LevelTag(level: String) {
+    val hot = level == "dringend"
+    val tone = if (hot) Schifta.colors.danger else Color(0xFFD9622B)
+    Text(
+        stringResource(if (hot) R.string.level_urgent else R.string.level_important), style = MaterialTheme.typography.labelLarge, color = tone, maxLines = 1,
+        modifier = Modifier.padding(bottom = 5.dp).clip(CircleShape).background(tone.copy(alpha = 0.13f)).padding(horizontal = 10.dp, vertical = 3.dp),
+    )
+}
+
+/** Zeichen je Art, damit man auf einen Blick sieht, worum es geht (wie InboxView.swift). */
+private fun face(kind: String?): Int {
     val k = kind.orEmpty()
     return when {
-        k.startsWith("chat") -> R.drawable.i3d_chat to PageTone.messages
-        k == "invite" -> R.drawable.i3d_team to PageTone.live
-        k.startsWith("swap") || k.startsWith("plan") || k in setOf("assignment", "cover.assigned", "shift.request", "shift.decision") -> R.drawable.i3d_kalender to PageTone.messages
-        k.startsWith("shift") || k.startsWith("time") || k.startsWith("correction") -> R.drawable.i3d_uhr to PageTone.keys
-        k.startsWith("absence") -> R.drawable.i3d_sanduhr to PageTone.keys
-        k.startsWith("material") -> R.drawable.i3d_objekte to PageTone.live
-        k == "task.done" || k == "task.review" -> R.drawable.i3d_aufgaben to PageTone.points
-        k == "wage.paid" -> R.drawable.i3d_geld to PageTone.money
-        k.startsWith("contract") || k == "agreement" -> R.drawable.i3d_vertrag to PageTone.contracts
-        else -> R.drawable.i3d_glocke to PageTone.slate
+        k.startsWith("chat") -> R.drawable.i3d_chat
+        k == "invite" -> R.drawable.i3d_team
+        k.startsWith("swap") || k.startsWith("plan") || k in setOf("assignment", "cover.assigned", "shift.request", "shift.decision") -> R.drawable.i3d_kalender
+        k.startsWith("shift") || k.startsWith("time") || k.startsWith("correction") -> R.drawable.i3d_uhr
+        k.startsWith("absence") -> R.drawable.i3d_sanduhr
+        k.startsWith("material") -> R.drawable.i3d_objekte
+        k == "task.done" || k == "task.review" -> R.drawable.i3d_aufgaben
+        k == "wage.paid" -> R.drawable.i3d_geld
+        k.startsWith("contract") || k == "agreement" -> R.drawable.i3d_vertrag
+        else -> R.drawable.i3d_glocke
     }
 }
 
-/** Kopf in Farbe: wie viele neue es gibt, das Zeichen groß in den Verlauf eingelassen. */
+/** Kopf, weiß in die Seite eingelassen: wie viele neue es gibt, daneben das Zeichen in seiner Farbe geprägt. */
 @Composable
 private fun InboxHead(unread: Int) {
+    val c = Schifta.colors
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))) {
-        DoneGlow(Modifier.matchParentSize(), if (unread > 0) PageTone.messages else PageTone.slate)
-        Icon(painterResource(R.drawable.i3d_chat), contentDescription = null, tint = Color(0xFF0A132A).copy(alpha = 0.20f), modifier = Modifier.align(Alignment.TopEnd).offset(x = 16.dp, y = (-8).dp).size(116.dp))
-        Column(Modifier.padding(20.dp)) {
+        SunkGround(Modifier.matchParentSize())
+        SunkMark(R.drawable.i3d_chat, 104.dp, Modifier.align(Alignment.TopEnd))
+        Column(Modifier.padding(start = 20.dp, end = 84.dp, top = 20.dp, bottom = 20.dp)) {
             Text(
                 if (unread == 0) stringResource(R.string.inbox_all_read) else pluralStringResource(R.plurals.inbox_new, unread, unread),
-                style = MaterialTheme.typography.headlineMedium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.headlineMedium, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
-            Text(stringResource(if (unread == 0) R.string.inbox_up_to_date else R.string.inbox_tap_hint), style = MaterialTheme.typography.bodyLarge, color = Color.White.copy(alpha = 0.86f))
+            Text(stringResource(if (unread == 0) R.string.inbox_up_to_date else R.string.inbox_tap_hint), style = MaterialTheme.typography.bodyLarge, color = c.soft)
         }
     }
 }

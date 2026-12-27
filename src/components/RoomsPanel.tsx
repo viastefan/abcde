@@ -11,6 +11,8 @@ import { useT } from "@/lib/i18n/client";
 import { downscale } from "@/lib/photo";
 import { colorOf, glyphOf, letterOf, type Room, type RoomSheet } from "@/lib/rooms-data";
 import RoomsModel3D from "./RoomsModel3D";
+import Iris from "./Iris";
+import RoomsNello from "./RoomsNello";
 import Sheet from "./Sheet";
 
 type Data = RoomSheet & { today: string; canEdit: boolean; tarif: string; starter: string[] };
@@ -30,6 +32,7 @@ export default function RoomsPanel({ site }: { site: string }) {
   const [busy, setBusy] = useState(false);
   const [shots, setShots] = useState<string[]>([]);
   const [scan, setScan] = useState(false);
+  const [tell, setTell] = useState(false);
   const [idea, setIdea] = useState<Idea[] | null>(null);
   const hold = useRef<{ timer: number; id: string; x: number; y: number; on: boolean; just: boolean }>({ timer: 0, id: "", x: 0, y: 0, on: false, just: false });
   const rooms = useRef<Room[]>([]);
@@ -135,7 +138,8 @@ export default function RoomsPanel({ site }: { site: string }) {
           <h3>Welcher Raum ist am wichtigsten?</h3>
           <p>Oben steht, womit dein Team anfängt. Du kannst das jeden Abend ändern.</p>
           <div className="phero-do">
-            <button type="button" disabled={busy} onClick={() => void save(d.starter.map((n) => ({ name: n })))}>Vorschlag nehmen</button>
+            <button type="button" onClick={() => setTell(true)}>{t("rn.tell")}</button>
+            <button type="button" className="is-quiet" disabled={busy} onClick={() => void save(d.starter.map((n) => ({ name: n })))}>Vorschlag nehmen</button>
             <button type="button" className="is-quiet" onClick={() => setScan(true)}>Mit Fotos anlegen</button>
           </div>
         </div>
@@ -143,6 +147,13 @@ export default function RoomsPanel({ site }: { site: string }) {
         <div className="rm-grid">
           <RoomsModel3D rooms={d.rooms} today={d.today} onRoom={setOpenId} />
           <div className="min-w-0">
+            {edit && (
+              <button type="button" className="nf-start" onClick={() => setTell(true)}>
+                <span className="nf-mark" aria-hidden><Iris size={34} tone="farben" /></span>
+                <span className="nf-txt"><b>{t("rn.open")}</b><span>{t("rn.openSub")}</span></span>
+                <span className="nf-mic is-on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg></span>
+              </button>
+            )}
             <ul className="rm-list" style={{ touchAction: drag ? "none" : undefined }}>
               {d.rooms.map((r, i) => {
                 const done = r.done[d.today];
@@ -227,6 +238,10 @@ export default function RoomsPanel({ site }: { site: string }) {
         )}
       </Sheet>
 
+      <Sheet open={tell} onClose={() => setTell(false)} label={t("rn.title")} size="lg">
+        {tell && <RoomsNello site={site} rooms={d.rooms} busy={busy} onSave={save} onClose={() => setTell(false)} />}
+      </Sheet>
+
       <Sheet open={scan} onClose={() => { setScan(false); setIdea(null); setShots([]); setErr(""); }} label="Rundgang mit Fotos" size="lg">
         <div className="rm-scan">
           <h2>{idea ? "Das schlägt Nello vor" : "Ein Foto pro Raum"}</h2>
@@ -264,10 +279,13 @@ export default function RoomsPanel({ site }: { site: string }) {
   );
 }
 
-/** Klein auf „Heute": die wichtigsten Räume der eigenen Objekte, bis alles fertig ist. */
+/**
+ * Klein auf „Heute": womit an welchem Objekt angefangen wird. Je Objekt eine Zeile mit seinem Namen davor, kein Verlauf, keine eigenen
+ * Karten (Stefan, 26.12.2026, 22:22: „wo weiß ich, welche Prio wohin gehört, viel kleiner"). Ein Tipp öffnet alle Räume.
+ */
 export function RoomsToday() {
   const { t } = useT();
-  const [sites, setSites] = useState<{ site: string; rooms: { id: string; name: string; focus?: string; index: number; photo?: string; done: boolean }[] }[]>([]);
+  const [sites, setSites] = useState<{ site: string; rooms: { id: string; name: string; index: number; done: boolean }[] }[]>([]);
   const [open, setOpen] = useState<string | null>(null);
   useEffect(() => {
     const load = () => void fetch("/api/rooms?today=1", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((j) => setSites(j?.sites || [])).catch(() => undefined);
@@ -276,12 +294,16 @@ export function RoomsToday() {
     window.addEventListener("schifta:live-tick", load);
     return () => { window.removeEventListener("schifta:rooms", load); window.removeEventListener("schifta:live-tick", load); };
   }, []);
-  const list = sites.flatMap((s) => s.rooms.filter((r) => !r.done).slice(0, 2).map((r) => ({ ...r, site: s.site })));
+  const list = sites.map((s) => ({ ...s, rooms: s.rooms.filter((r) => !r.done) })).filter((s) => s.rooms.length).slice(0, 4);
   if (!list.length) return null;
   return (
-    <div className="rm-today">
-      <h3>{t("rm.today")}</h3>
-      <ul>{list.slice(0, 4).map((r) => <li key={r.id}><button type="button" onClick={() => setOpen(r.site)}><Prio i={r.index} size={30} /><span><b>{r.name}</b>{r.site}</span></button></li>)}</ul>
+    <div className="rm-now" role="group" aria-label={t("rm.today")}>
+      {list.map((s) => (
+        <button key={s.site} type="button" onClick={() => setOpen(s.site)}>
+          <b>{s.site}</b>
+          <span>{s.rooms.slice(0, 3).map((r) => <i key={r.id}><Prio i={r.index} size={24} />{r.name}</i>)}</span>
+        </button>
+      ))}
       <Sheet open={Boolean(open)} onClose={() => setOpen(null)} label={t("rm.title")} size="lg">{open && <><h2 className="os-t">{open}</h2><RoomsPanel site={open} /></>}</Sheet>
     </div>
   );

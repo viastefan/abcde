@@ -8,9 +8,9 @@ import { ownFiles, previewOf } from "@/lib/chat-files";
 import { createAnnouncement } from "@/lib/announcements";
 import { saveCompanyProfile } from "@/lib/company";
 import { chatSettings, talkStop } from "@/lib/chat-safety";
-import { notifyUser } from "@/lib/notify";
-import { getJson, putJson } from "@/lib/store";
-import type { ChatMessage } from "@/lib/types";
+import { notificationPath, notifyUser } from "@/lib/notify";
+import { getJson, putJson, updateJson } from "@/lib/store";
+import type { AppNotification, ChatEffect, ChatMessage } from "@/lib/types";
 
 /**
  * GET ohne Parameter: Konversations-Übersicht (alle Team-Mitglieder,
@@ -108,7 +108,8 @@ export async function POST(req: Request) {
   const lat = Number(body.place?.lat), lng = Number(body.place?.lng);
   const place = body.place && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : undefined;
   if (!text && !files.length && !place) return NextResponse.json({ error: "Nachricht ist leer." }, { status: 400 });
-  const extra = { ...(files.length ? { files } : {}), ...(place ? { place } : {}) };
+  const effect = EFFECTS.find((e) => e === body.effect);
+  const extra = { ...(files.length ? { files } : {}), ...(place ? { place } : {}), ...(effect ? { effect } : {}) };
   const short = previewOf({ body: text, ...extra });
   // Team-Rundnachricht (Bündel 12, nur Admins): geht als Hinweis an alle
   // Mitglieder — sichtbar in Hinweise + Chat-Badges der Empfänger.
@@ -138,9 +139,10 @@ export async function POST(req: Request) {
       ...extra,
       createdAt: new Date().toISOString(),
     };
-    const quote = await quoteOf(company.id, message.convoKey, body.replyTo);
+    const quote = (await quoteOf(company.id, message.convoKey, body.replyTo)) || (await aboutNote(me.email, body.noteId));
     if (quote) message.replyTo = quote;
     await putJson(chatPath(company.id, message.convoKey, message.id), message);
+    await answered(me.email, body.noteId);
     await markRoomRead(company.id, from, target);
     // Wer mich blockiert hat, bekommt auch aus der Gruppe nichts von mir.
     const others = (room.members || []).filter((m) => m.email !== from);
@@ -168,9 +170,10 @@ export async function POST(req: Request) {
     ...extra,
     createdAt: new Date().toISOString(),
   };
-  const quote = await quoteOf(company.id, message.convoKey, body.replyTo);
+  const quote = (await quoteOf(company.id, message.convoKey, body.replyTo)) || (await aboutNote(me.email, body.noteId));
   if (quote) message.replyTo = quote;
   await putJson(chatPath(company.id, message.convoKey, message.id), message);
+  await answered(me.email, body.noteId);
   await notifyUser({
     userEmail: person.email,
     companyId: company.id,
@@ -181,6 +184,22 @@ export async function POST(req: Request) {
     ref: { type: "chat", id: message.id, email: myEmail },
   });
   return NextResponse.json({ message, sick: await sickHint(company, myEmail, text) }, { status: 201 });
+}
+
+const EFFECTS: ChatEffect[] = ["wumms", "laut", "sanft", "konfetti"];
+const NOTE = /^[0-9a-f-]{8,64}$/i;
+/** Antwort auf eine Meldung („Kerstin hat die Schicht beendet"): sie steht als Zitat über der Nachricht, damit klar ist, worum es geht. */
+async function aboutNote(email: string, id: unknown): Promise<ChatMessage["replyTo"] | undefined> {
+  if (typeof id !== "string" || !NOTE.test(id)) return undefined;
+  // Der Pfad enthält die eigene E-Mail: fremde Meldungen sind so nie erreichbar.
+  const n = await getJson<AppNotification>(notificationPath(email, id)).catch(() => null);
+  // Bei einer Chat-Nachricht steht das Gespräch schon da, dort genügt das Zitat aus dem Gespräch (replyTo).
+  return n && n.kind !== "chat.message" ? { id: n.id, fromName: n.title, text: n.body.slice(0, 140) } : undefined;
+}
+async function answered(email: string, id: unknown) {
+  if (typeof id !== "string" || !NOTE.test(id)) return;
+  const now = new Date().toISOString();
+  await updateJson<AppNotification>(notificationPath(email, id), (cur) => (cur ? { ...cur, readAt: cur.readAt || now, repliedAt: now } : undefined)).catch(() => undefined);
 }
 
 /** Antwort auf eine Nachricht: nur aus demselben Gespräch, als festgehaltener Ausschnitt. */

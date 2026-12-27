@@ -58,6 +58,7 @@ export async function POST(req: Request) {
       method: "POST",
       headers: { "xi-api-key": k, "Content-Type": "application/json" },
       body: JSON.stringify({ text, model_id }),
+      signal: AbortSignal.timeout(60_000),
     }).catch(() => null);
     if (res?.ok) { goodModel = model_id; break; }
     // Nur bei „Anfrage so nicht gültig" das nächste Modell versuchen; bei allem anderen (Guthaben, Netz) nicht.

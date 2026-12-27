@@ -93,7 +93,6 @@ struct LearnNativeView: View {
                                 Text(r.value).font(Typo.strong).foregroundStyle(Palette.ink)
                             }.multilineTextAlignment(.leading)
                             Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                         }.padding(.horizontal, 12).padding(.vertical, 11).contentShape(Rectangle())
                     }.buttonStyle(PressStyle())
                 }
@@ -279,7 +278,7 @@ private struct CourseRunView: View {
             }
             .foregroundStyle(right ? Palette.startGlyph : wrong ? Palette.danger : Palette.ink)
             .padding(.horizontal, 20).frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
-            .background(right ? Palette.action : Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .background(right ? Palette.calm : Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         }
         .buttonStyle(PressStyle()).disabled(pick != nil)
     }

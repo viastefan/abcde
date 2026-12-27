@@ -39,7 +39,7 @@ function createWindow() {
     minWidth: 380,
     minHeight: 600,
     title: "Stundello",
-    backgroundColor: nativeTheme.shouldUseDarkColors ? "#03060f" : "#ffffff",
+    backgroundColor: nativeTheme.shouldUseDarkColors ? "#050607" : "#f7f7f7",
     titleBarStyle: "hiddenInset",
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });

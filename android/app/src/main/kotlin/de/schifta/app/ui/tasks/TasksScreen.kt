@@ -1,5 +1,8 @@
 package de.schifta.app.ui.tasks
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,7 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Star
@@ -35,11 +37,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -48,7 +51,10 @@ import de.schifta.app.R
 import de.schifta.app.core.Fmt
 import de.schifta.app.core.Task
 import de.schifta.app.core.TaskArea
+import de.schifta.app.ui.Intents
 import de.schifta.app.ui.MainViewModel
+import de.schifta.app.ui.UiText
+import de.schifta.app.ui.admin.TaskRing
 import de.schifta.app.ui.components.CardShape
 import de.schifta.app.ui.components.EmptyState
 import de.schifta.app.ui.components.PrimaryButton
@@ -58,7 +64,7 @@ import de.schifta.app.ui.components.SchiftaField
 import de.schifta.app.ui.components.SchiftaSheet
 import de.schifta.app.ui.components.SectionTitle
 import de.schifta.app.ui.components.TextKey
-import de.schifta.app.ui.home.SiteThumb
+import de.schifta.app.ui.home.PrioTag
 import de.schifta.app.ui.home.appLocale
 import de.schifta.app.ui.theme.Schifta
 import de.schifta.app.ui.theme.cardGround
@@ -133,12 +139,11 @@ private fun TaskCard(
                 .padding(start = 20.dp, end = 16.dp, top = 18.dp, bottom = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            task.siteName?.takeIf { it.isNotBlank() }?.let {
-                SiteThumb(it, size = 42.dp)
-                Spacer(Modifier.width(12.dp))
-            }
+            // Der Kreis ist der Fortschritt der Aufgabe, wie auf dem iPhone.
+            TaskRing(if (task.isComplete) 1f else if (total == 0) 0f else done / total.toFloat(), 28.dp)
+            Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(task.title, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(task.title, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 4, overflow = TextOverflow.Ellipsis)
                 val meta = listOfNotNull(
                     dayText,
                     task.dueTime?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.due_at, it) },
@@ -159,6 +164,7 @@ private fun TaskCard(
                     color = if (task.accepted || task.waiting || task.returned) c.accent else c.soft,
                 )
             }
+            task.room?.takeIf { !task.isComplete }?.let { Spacer(Modifier.width(8.dp)); PrioTag(it.index, name = it.name) }
             Spacer(Modifier.width(8.dp))
             Icon(
                 if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
@@ -166,12 +172,6 @@ private fun TaskCard(
                 tint = c.faint,
                 modifier = Modifier.size(26.dp),
             )
-        }
-        // Fortschritt als schmale Fläche.
-        if (total > 0) {
-            Box(Modifier.padding(horizontal = 20.dp).fillMaxWidth().height(6.dp).clip(CircleShape).background(c.fill)) {
-                Box(Modifier.fillMaxWidth(done / total.toFloat()).height(6.dp).clip(CircleShape).background(c.live))
-            }
         }
         AnimatedVisibility(visible = open) {
             Column(Modifier.padding(top = 8.dp, bottom = 10.dp)) {
@@ -182,7 +182,7 @@ private fun TaskCard(
                 Handover(vm, isLead, task)
             }
         }
-        if (!open) Spacer(Modifier.height(16.dp))
+        if (!open) Spacer(Modifier.height(4.dp))
     }
 }
 
@@ -199,12 +199,7 @@ private fun AreaRow(area: TaskArea, enabled: Boolean, onToggle: () -> Unit) {
             .padding(horizontal = 20.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier.size(26.dp).clip(RoundedCornerShape(9.dp)).background(if (area.done) c.buttonBg else c.fill),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (area.done) Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
-        }
+        TaskRing(if (area.done) 1f else 0f, 26.dp)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(
@@ -216,6 +211,7 @@ private fun AreaRow(area: TaskArea, enabled: Boolean, onToggle: () -> Unit) {
                 Text(it, style = MaterialTheme.typography.bodyMedium, color = c.soft)
             }
         }
+        area.room?.takeIf { !area.done }?.let { Spacer(Modifier.width(10.dp)); PrioTag(it.index, 22.dp, it.name) }
     }
 }
 
@@ -230,6 +226,9 @@ private fun Handover(vm: MainViewModel, isLead: Boolean, task: Task) {
     var stars by rememberSaveable(task.id) { mutableStateOf(0) }
     var text by rememberSaveable(task.id) { mutableStateOf("") }
     val review = task.review
+    val context = LocalContext.current
+    var shot by rememberSaveable(task.id) { mutableStateOf<String?>(null) }
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> if (ok) shot?.let { vm.finishWithPhoto(task, Uri.parse(it)) } }
 
     // Die Person erfährt, dass ihre Abgabe gesehen wurde.
     LaunchedEffect(task.id, task.finishedAt) {
@@ -281,6 +280,17 @@ private fun Handover(vm: MainViewModel, isLead: Boolean, task: Task) {
                 } else {
                     QuietButton(stringResource(R.string.task_take_back), { ask = "withdraw" }, Modifier.fillMaxWidth())
                 }
+            }
+            // Foto-Pflicht: der Knopf öffnet gleich die Kamera, mit dem Foto ist abgegeben (Stefan, 26.12.2026, 22:48).
+            !isLead && task.photoMissing -> {
+                Text(stringResource(R.string.task_need_photo), style = MaterialTheme.typography.bodyMedium, color = c.soft)
+                PrimaryButton(stringResource(R.string.task_shoot), {
+                    runCatching {
+                        val uri = Intents.uriFor(context, vm.cameraFile())
+                        shot = uri.toString()
+                        camera.launch(uri)
+                    }.onFailure { vm.say(UiText.Res(R.string.error_generic)) }
+                })
             }
             task.areas.isNotEmpty() -> PrimaryButton(
                 stringResource(if (task.isComplete) R.string.task_give else R.string.task_all_give),

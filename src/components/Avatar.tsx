@@ -5,8 +5,8 @@
  * einer ruhigen Marken-Farbfläche, die stabil je Person zugeordnet
  * ist (lib/avatar). Kein grauer Platzhalter mehr, überall gleich.
  */
-import { avatarColor, nameInitials } from "@/lib/avatar";
-import { useIsAdminEmail } from "@/lib/admin-ring";
+import { nameInitials } from "@/lib/avatar";
+import { useFace, useIsAdminEmail } from "@/lib/admin-ring";
 
 export default function Avatar(props: {
   name: string;
@@ -66,11 +66,13 @@ export function AvatarFace({
   size?: number;
   className?: string;
 }) {
-  if (avatarUrl) {
+  const known = useFace(avatarUrl ? undefined : email);
+  const src = avatarUrl || known;
+  if (src) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
-        src={avatarUrl}
+        src={src}
         alt={name}
         width={size}
         height={size}
@@ -82,11 +84,10 @@ export function AvatarFace({
   return (
     <span
       aria-hidden
-      className={`flex shrink-0 items-center justify-center rounded-full font-bold text-white dark:ring-1 dark:ring-inset dark:ring-white/20 ${className}`}
+      className={`flex shrink-0 items-center justify-center rounded-full font-bold av-ini ${className}`}
       style={{
         width: size,
         height: size,
-        backgroundColor: avatarColor(email || name),
         fontSize: Math.max(11, Math.round(size * 0.38)),
       }}
     >

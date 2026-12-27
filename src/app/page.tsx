@@ -1,3 +1,4 @@
+import WunschGarantie from "@/components/site/WunschGarantie";
 import TeamBand from "@/components/site/TeamBand";
 import HeroWelt from "@/components/HeroWelt";
 import HeroBuehne from "@/components/site/HeroBuehne";
@@ -91,8 +92,9 @@ export default function Home() {
 
         <SiteBento />
         <SiteAven />
-        <SiteLive />
+        <div className="wg-start-huelle"><WunschGarantie art="start" /></div>
         <SiteVergleich />
+        <SiteLive />
         <SiteDaten />
         <SiteNutzen />
         <div className="tb-start"><TeamBand href="/marktplatz" knopf="site.tb.zum" /></div>

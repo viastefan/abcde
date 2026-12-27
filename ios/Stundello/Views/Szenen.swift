@@ -100,7 +100,7 @@ enum Szenen {
         if nr == 17 { orte = [] }
         s.company = json(["company": ["id": "beispiel", "name": "Glanzwerk Landshut", "ownerEmail": "leitung@beispiel.de", "tarif": "ultra", "industry": "Reinigung", "sites": orte],
                           "isOwner": leitung, "myMemberRole": leitung ? "admin" : "worker",
-                          "members": [["name": "Lena Hofer", "email": "lena@beispiel.de", "memberRole": "worker"], ["name": "Anna Berger", "email": "anna@beispiel.de", "memberRole": "worker"]]])
+                          "members": [["name": "Lena Hofer", "email": "lena@beispiel.de", "memberRole": "worker"], ["name": "Anna Berger", "email": "anna@beispiel.de", "memberRole": "worker"], ["name": "Stefan Huber", "email": "leitung@beispiel.de", "memberRole": "admin"]]])
         var plan: [[String: Any]] = [], schichten: [[String: Any]] = [], aufgaben: [[String: Any]] = []
         let montag = spaeter(2, praxis, "06:00", "09:30")
         switch nr {
@@ -136,7 +136,8 @@ enum Szenen {
     // MARK: Antworten statt Server
 
     nonisolated static func antwort(_ nr: Int, _ method: String, _ path: String, _ query: [String: String]) -> Data? {
-        guard method == "GET" || path == "api/ai/fill" else { return nil }
+        guard method == "GET" || path == "api/ai/fill" || (path == "api/rooms" && nr >= 30) else { return nil }
+        if nr >= 30, method == "POST", path == "api/rooms" { return try? JSONSerialization.data(withJSONObject: SzenenSeiten.raumwunsch) }
         if nr >= 30, let a = SzenenSeiten.antwort(path, query) { return try? JSONSerialization.data(withJSONObject: a) }
         let any: Any
         switch path {
@@ -263,7 +264,7 @@ struct SzenenListe: View {
                 .overlay(alignment: .bottom) {
                     Button { offen = nil } label: {
                         Text(verbatim: "\(s.id) · \(s.titel)").font(.pt(15, .bold)).foregroundStyle(Palette.startGlyph).lineLimit(1)
-                            .padding(.horizontal, 18).frame(height: 44).background(Palette.action, in: Capsule())
+                            .padding(.horizontal, 18).frame(height: 44).background(Palette.calm, in: Capsule())
                     }
                     .padding(.bottom, 12).accessibilityLabel(T("Schließen"))
                 }

@@ -25,7 +25,6 @@ struct ShiftDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
     let target: ShiftTarget
     @State private var confirmEnd = false
-    @State private var confirmStart = false
     @StateObject private var info = ShiftInfoModel()
 
     /// Einsatz einer anderen Person: ansehen und entscheiden, aber nicht starten.
@@ -132,17 +131,6 @@ struct ShiftDetailSheet: View {
             }
             .task(id: detailEntry?.id) { if let e = detailEntry { await info.load(e) } }
             .locationBlockAlert(state)
-            .alert(T("Schicht starten?"), isPresented: $confirmStart) {
-                Button(T("Abbrechen"), role: .cancel) {}
-                Button(T("Starten")) {
-                    Task {
-                        if state.location.isUndecided { await state.location.requestAuthorization() }
-                        await state.startShift(label: siteName)
-                    }
-                }
-            } message: {
-                Text((siteName ?? "").isEmpty ? T("Deine Zeit läuft ab jetzt.") : T("%@. Deine Zeit läuft ab jetzt.", siteName ?? ""))
-            }
             .alert(T("Schicht beenden?"), isPresented: $confirmEnd) {
                 Button(T("Abbrechen"), role: .cancel) {}
                 Button(T("Beenden"), role: .destructive) { if let a = active { Task { await state.shiftAction("stop", shift: a); dismiss() } } }
@@ -165,19 +153,19 @@ struct ShiftDetailSheet: View {
             HStack(spacing: 13) {
                 if let n = siteName, !n.isEmpty { SitePhotoBadge(name: n, size: 50) }
                 VStack(alignment: .leading, spacing: 1) {
-                    if !isLive, let when = whenLine { Text(entry?.isNow() == true ? T("Jetzt") : when).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.85)) }
-                    Text(title).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+                    if !isLive, let when = whenLine { Text(entry?.isNow() == true ? T("Jetzt") : when).font(.pt(14, .semibold)).foregroundStyle(Palette.soft) }
+                    Text(title).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
                 }
                 Spacer(minLength: 0)
             }
             HStack(alignment: .bottom, spacing: 10) {
                 VStack(alignment: .leading, spacing: 1) {
                     if let e = detailEntry, !e.timeRange.isEmpty {
-                        Text(e.timeRange).font(.pt(31, .heavy)).tracking(-0.8).monospacedDigit().foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(e.timeRange).font(.pt(31, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
                     } else if isLive, let a = active {
-                        Text(T("Seit %@ Uhr", Fmt.time(iso: a.startAt))).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(.white).lineLimit(1)
+                        Text(T("Seit %@ Uhr", Fmt.time(iso: a.startAt))).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink).lineLimit(1)
                     }
-                    if let day = dayLine { Text(foreign ? [info.info?.person?.name, day].compactMap { $0 }.joined(separator: ", ") : day).font(.pt(15, .medium)).foregroundStyle(.white.opacity(0.88)).lineLimit(1).minimumScaleFactor(0.85) }
+                    if let day = dayLine { Text(foreign ? [info.info?.person?.name, day].compactMap { $0 }.joined(separator: ", ") : day).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85) }
                 }
                 Spacer(minLength: 0)
                 // Löschen und Verschieben klein und nur als Zeichen neben der Uhrzeit (Stefan, 26.12.2026, 15:28). Wer dabei ist, steht dann nur weiter unten.
@@ -186,8 +174,8 @@ struct ShiftDetailSheet: View {
                         ForEach(quick(e)) { a in
                             let planned = info.info?.planned ?? true
                             Button { Haptics.tap(); info.error = nil; info.form = a } label: {
-                                Image(systemName: a == .verschieben ? "calendar" : planned ? "calendar.badge.minus" : "trash").font(.fixed(16, .semibold)).foregroundStyle(.white)
-                                    .frame(width: 38, height: 38).background(.white.opacity(0.2), in: Circle()).frame(minHeight: 44).contentShape(Rectangle())
+                                Image(systemName: a == .verschieben ? "calendar" : planned ? "calendar.badge.minus" : "trash").font(.fixed(16, .semibold)).foregroundStyle(Palette.ink)
+                                    .frame(width: 38, height: 38).background(Palette.wellKey, in: Circle()).frame(minHeight: 44).contentShape(Rectangle())
                             }
                             .buttonStyle(PressStyle()).accessibilityLabel(a.title(planned: planned))
                         }
@@ -195,14 +183,14 @@ struct ShiftDetailSheet: View {
                     .transition(.opacity)
                 } else if let crew = info.info?.crew, !crew.isEmpty {
                     HStack(spacing: -9) {
-                        ForEach(crew.prefix(3)) { p in Avatar(name: p.name, size: 32, email: p.email, url: p.avatarUrl).overlay(Circle().strokeBorder(.white.opacity(0.9), lineWidth: 2)) }
+                        ForEach(crew.prefix(3)) { p in Avatar(name: p.name, size: 32, email: p.email, url: p.avatarUrl).overlay(Circle().strokeBorder(Palette.surface, lineWidth: 2)) }
                     }
                     .transition(.scale(scale: 0.6).combined(with: .opacity)).accessibilityHidden(true)
                 }
             }
         }
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-        .background { SiteGlow(name: siteName).clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous)) }
+        .background { SunkGround(tone: (siteName ?? "").isEmpty ? nil : SiteIconStore.shared.color(for: siteName ?? ""), radius: 30) }
         .accessibilityElement(children: .contain)
     }
 
@@ -303,7 +291,9 @@ struct ShiftDetailSheet: View {
             Text(T("Du hast bereits eine laufende Schicht.")).font(Typo.body).foregroundStyle(Palette.soft)
         } else {
             Button {
-                Haptics.firm(); confirmStart = true
+                Haptics.firm()
+                // Die Frage nach Start und Live-Standort stellt „Heute".
+                if let siteName, !siteName.isEmpty { dismiss(); state.startHere(siteName) } else { Task { await state.startShift(label: siteName) } }
             } label: {
                 // Dieselbe Taste wie auf „Heute": Graublau, nicht die Farbe des Objekts (Stefan, 26.12.2026, 06:39).
                 Label(T("Schicht starten"), systemImage: "play.fill")
@@ -365,13 +355,12 @@ struct ShiftDetailSheet: View {
                                 .font(Typo.small).foregroundStyle(Palette.soft)
                         }
                         Spacer()
-                        Text(Fmt.duration(ms: shift.netMs())).font(Typo.body).monospacedDigit().foregroundStyle(Palette.ink)
+                        Text(Fmt.duration(ms: shift.netMs())).font(Typo.body).foregroundStyle(Palette.ink)
                     }
                 }
                 NavigationLink { TimesheetView() } label: {
                     HStack(spacing: 4) {
                         Text(T("Ganzer Stundenzettel"))
-                        Image(systemName: "chevron.right").font(.mark(13, .bold))
                     }
                     .font(Typo.strong).foregroundStyle(Palette.ink)
                 }

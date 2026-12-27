@@ -2,9 +2,6 @@ package de.schifta.app.ui.settings
 
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.background
 import de.schifta.app.ui.components.SectionTitle
 import de.schifta.app.ui.web.Area
 import de.schifta.app.ui.web.AreaRow
@@ -14,11 +11,8 @@ import android.app.Activity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -40,15 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import de.schifta.app.ui.theme.TileGlow
 import de.schifta.app.ui.web.LineMark
-import de.schifta.app.ui.components.CardShape
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.clickable
 import androidx.core.app.ActivityCompat
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -63,7 +49,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import de.schifta.app.ui.Intents
 import de.schifta.app.ui.MainViewModel
 import de.schifta.app.ui.UiText
-import de.schifta.app.ui.components.Avatar
 import de.schifta.app.ui.components.AvenIris
 import de.schifta.app.ui.components.NavRow
 import de.schifta.app.ui.components.Page
@@ -81,6 +66,11 @@ import de.schifta.app.ui.toUiText
 import kotlinx.coroutines.launch
 
 private val LANGUAGES = listOf("de" to "Deutsch", "en" to "English", "pl" to "Polski", "ru" to "Русский")
+
+/** Diese Bereiche gehören zu einem selbst und stehen direkt in „Mehr", in der Reihenfolge des iPhones. */
+private val OWN = listOf(Area.PROGRESS, Area.EARNINGS, Area.KEYS, Area.ABSENCES, Area.OBJECTS)
+
+private fun plan(tarif: String?): String? = when (tarif) { "ultra" -> "Ultra"; "team" -> "Plus"; else -> null }
 
 /** „Mehr": Konto, Stundenzettel, Sprache, Darstellung, Standort, Rechtliches, Daten, Konto löschen, Abmelden. */
 @Composable
@@ -131,43 +121,77 @@ fun SettingsPage(
     val companyInfo = vm.company.data.collectAsStateWithLifecycle().value?.company
     var locationRequired by remember(companyInfo?.locationRequired) { mutableStateOf(companyInfo?.locationRequired ?: true) }
 
+    // Verwaltung: alle Bereiche der Firma nach Gruppen, eine Ebene tiefer (wie `AdminHubView` auf dem iPhone).
+    var hub by rememberSaveable { mutableStateOf(false) }
+    val onHub: (Boolean) -> Unit = { hub = it }
+    if (hub && me.isLead) {
+        androidx.activity.compose.BackHandler { hub = false }
+        Page(stringResource(R.string.hub_title), onClose = { hub = false }, inTab = true) {
+            Area.groups.forEachIndexed { i, (title, areas) ->
+                SectionTitle(stringResource(title), Modifier.padding(top = if (i == 0) 4.dp else 24.dp, bottom = 10.dp))
+                RowGroup { areas.filter { it.query(true) != null }.forEach { area -> AreaRow(area) { onArea(area) } } }
+            }
+        }
+        return
+    }
+
     Page(stringResource(R.string.settings_title), onClose = onClose) {
         val firm by vm.company.data.collectAsStateWithLifecycle()
-        val plan = when (firm?.company?.meinTarif) { "ultra" -> "Ultra"; "team" -> "Plus"; else -> null }
+        val tarif = firm?.company?.takeIf { !me.isClient }?.let { it.meinTarif ?: "free" }
+        val role = stringResource(if (me.isClient) R.string.role_client else if (firm?.isOwner == true) R.string.role_owner else if (me.isLead) R.string.role_lead else R.string.role_worker)
+        val house = profile.company?.name?.takeIf { it.isNotBlank() }
         ProfileHero(
-            name = me.name.ifBlank { me.email }, photo = me.avatarUrl,
-            role = listOfNotNull(stringResource(if (me.isClient) R.string.role_client else if (me.isLead) R.string.role_lead else R.string.role_worker), profile.company?.name?.takeIf { it.isNotBlank() }).joinToString(", "),
-            email = me.email,
+            name = me.name.ifBlank { me.email }, photo = me.avatarUrl, role = role, tarif = tarif, email = me.email,
+            company = if (plan(firm?.company?.meinTarif) != null && firm?.company?.tarifVon == "firma") stringResource(R.string.plan_via_company, plan(firm?.company?.meinTarif).orEmpty()) else null,
             note = if (demo) stringResource(R.string.demo_badge) else null,
-            plan = plan?.takeIf { !me.isClient }?.let { if (firm?.company?.tarifVon == "firma") stringResource(R.string.plan_via_company, it) else it },
             onCard = { cardSheet = true },
         )
-        // Dahinter steckt alles wie bisher: die Karte, wie andere sie sehen, und das Bearbeiten.
+        // Die Karte wie ein Ausweis mit Archiv, darunter wie andere sie sehen und das Bearbeiten.
         if (cardSheet) {
-            SchiftaSheet(onDismiss = { cardSheet = false }) {
-                ProfileCard(vm, null, me.name.ifBlank { me.email }, photo = me.avatarUrl)
+            var preview by rememberSaveable { mutableStateOf(false) }
+            var facing by remember { mutableStateOf(false) }
+            if (facing) de.schifta.app.ui.avatar.FaceSheet(vm, me.name, me.avatarUrl, onDismiss = { facing = false })
+            SchiftaSheet(onDismiss = { cardSheet = false }, title = stringResource(R.string.pk_mine)) {
+                IdentityCard(vm, me.name.ifBlank { me.email }, role, house, tarif, me.avatarUrl) { facing = true }
+                VSpace(12.dp)
+                QuietButton(stringResource(R.string.preview), { preview = !preview }, Modifier.fillMaxWidth())
+                androidx.compose.animation.AnimatedVisibility(preview) {
+                    androidx.compose.foundation.layout.Column { VSpace(12.dp); ProfileCard(vm, null, me.name.ifBlank { me.email }, photo = me.avatarUrl) }
+                }
                 VSpace(12.dp)
                 ProfileEdit(vm, me.name, me.about, me.avatarUrl)
             }
         }
-        VSpace(14.dp)
-        RowGroup {
-            IconRow(R.drawable.i3d_glocke, R.string.tab_inbox, onInbox)
-            if (!me.isClient) IconRow(R.drawable.i3d_uhr, R.string.timesheet_title, onTimes)
+        VSpace(10.dp)
+        if (me.isLead) {
+            ConnectCard(onConnect)
+            VSpace(10.dp)
+            HubCard { onHub(true) }
+            VSpace(10.dp)
         }
         if (!me.isClient) {
-            SectionTitle(stringResource(R.string.group_ai), Modifier.padding(top = 24.dp, bottom = 10.dp))
-            RowGroup {
-                // Aven erkennt man überall an der Iris, nie an einem anderen Zeichen.
-                IconRow(R.string.aven_ask, onAven) { AvenIris(28.dp, assemble = false) }
-                if (me.isLead) IconRow(R.string.connect_title, onConnect, trail = { BrandDots() }) { LineMark(R.drawable.ic_link) }
-                AvenPermission(vm)
+            MarketTeaser(me.isLead) { onArea(Area.MARKET) }
+            VSpace(10.dp)
+        }
+        // Was man für sich braucht, in einer Liste. Alles zur Firma liegt hinter „Verwaltung".
+        val news = vm.inbox.data.collectAsStateWithLifecycle().value?.unread ?: 0
+        RowGroup {
+            IconRow(R.string.tab_inbox, onInbox, trail = { if (news > 0) de.schifta.app.ui.components.CountBadge(news) }) { LineMark(R.drawable.i3d_glocke) }
+            if (!me.isClient) {
+                IconRow(R.drawable.i3d_uhr, R.string.timesheet_title, onTimes)
+                OWN.filter { it.query(me.isLead) != null }.forEach { area -> AreaRow(area) { onArea(area) } }
+                // Nello erkennt man überall an der Kugel, nie an einem anderen Zeichen.
+                IconRow(R.string.aven_ask, onAven) { AvenIris(28.dp) }
+                if (!me.isLead) IconRow(R.string.connect_title, onConnect) { LineMark(R.drawable.ic_link) }
             }
         }
-        // Alle Bereiche, nach Gruppen. Jede Person sieht nur, was es für sie gibt.
-        if (!me.isClient) Area.groups.forEach { (title, areas) ->
-            SectionTitle(stringResource(title), Modifier.padding(top = 24.dp, bottom = 10.dp))
-            RowGroup { areas.filter { it.query(me.isLead) != null }.forEach { area -> AreaRow(area) { onArea(area) } } }
+        // Mitarbeitende haben keine Verwaltung: der Rest steht gleich hier, nach Gruppen.
+        if (!me.isClient && !me.isLead) Area.groups.forEach { (title, areas) ->
+            val shown = areas.filter { it.query(false) != null && it !in OWN && it != Area.MARKET }
+            if (shown.isNotEmpty()) {
+                SectionTitle(stringResource(title), Modifier.padding(top = 24.dp, bottom = 10.dp))
+                RowGroup { shown.forEach { area -> AreaRow(area) { onArea(area) } } }
+            }
         }
         SectionTitle(stringResource(R.string.app_section), Modifier.padding(top = 24.dp, bottom = 10.dp))
         RowGroup {
@@ -212,6 +236,7 @@ fun SettingsPage(
                     value = stringResource(if (countdown && notesOn) R.string.on else R.string.off),
                 )
             }
+            if (!me.isClient) AvenPermission(vm)
             NavRow(
                 stringResource(R.string.icons_setting),
                 { icons3d = !icons3d; vm.settings.icons3d = icons3d },
@@ -427,48 +452,4 @@ private fun AvenPermission(vm: MainViewModel) {
         value = stringResource(if (s.model) R.string.on else R.string.off),
         showArrow = false,
     )
-}
-
-/** Claude, ChatGPT und Gemini in überlappenden Kreisen, rechts in der Zeile. */
-@Composable
-private fun BrandDots() = Row(Modifier.padding(end = 4.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy((-7).dp)) {
-    listOf(R.drawable.brand_claude, R.drawable.brand_openai, R.drawable.brand_gemini).forEach { mark ->
-        Box(
-            Modifier.size(28.dp).clip(CircleShape).background(Schifta.colors.card).padding(1.5.dp).clip(CircleShape).background(Schifta.colors.fill),
-            contentAlignment = Alignment.Center,
-        ) {
-            androidx.compose.foundation.Image(
-                androidx.compose.ui.res.painterResource(mark),
-                contentDescription = null,
-                modifier = Modifier.size(15.dp),
-                colorFilter = if (mark == R.drawable.brand_openai) androidx.compose.ui.graphics.ColorFilter.tint(Schifta.colors.ink) else null,
-            )
-        }
-    }
-}
-
-/** Kopf von „Mehr" wie auf dem iPhone: geputzte Fliesen im Markenverlauf mit Bild, Name, Rolle und Adresse, darunter „Meine Karte". */
-@Composable
-private fun ProfileHero(name: String, photo: String?, role: String, email: String, note: String?, plan: String?, onCard: () -> Unit) {
-    Box(Modifier.fillMaxWidth().clip(CardShape)) { TileGlow(Modifier.matchParentSize()); Column(Modifier.fillMaxWidth().padding(18.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Avatar(name, size = 58.dp, photo = photo)
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
-                Text(name, style = MaterialTheme.typography.headlineSmall, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                // Der Tarif steht ruhig in derselben Zeile, ohne Marke (Stefan, 26.12.2026, 13:33).
-                Text(listOfNotNull(role, plan).joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
-        VSpace(14.dp)
-        Text(email, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.9f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.7f))
-        VSpace(14.dp)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.16f)).clickable(role = Role.Button, onClick = onCard).heightIn(min = 44.dp).padding(horizontal = 16.dp),
-                contentAlignment = Alignment.Center,
-            ) { Text(stringResource(R.string.pk_mine), style = MaterialTheme.typography.titleSmall, color = Color.White, maxLines = 1) }
-        }
-    } }
 }

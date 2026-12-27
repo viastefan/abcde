@@ -146,30 +146,25 @@ struct ConversationCard: View {
         return Calendar.current.isDateInToday(d) ? Fmt.time(d) : Calendar.current.isDateInYesterday(d) ? T("Gestern") : Fmt.dayShort(d)
     }
 
-    /// Ungelesen: blau, bei Objekt-Chats in der gewählten Objektfarbe.
-    private var dotColor: Color {
-        if let site = convo.person.site, !site.isEmpty { return SiteIconStore.shared.color(for: site) }
-        return Palette.link
-    }
-
     var body: some View {
         let new = convo.unread ?? 0
         return HStack(spacing: 14) {
             ChatFace(person: convo.person, size: 54).frame(width: 54, height: 54)
             VStack(alignment: .leading, spacing: 2) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(convo.person.displayName).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                    Spacer(minLength: 4)
-                    if let at = when { Text(at).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(new > 0 ? Palette.ink : Palette.faint).lineLimit(1).fixedSize() }
-                }
-                HStack(alignment: .top, spacing: 8) {
-                    Text(preview).font(Typo.small).foregroundStyle(new > 0 ? Palette.ink : Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
-                    Spacer(minLength: 0)
+                Text(convo.person.displayName).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                Text(preview).font(Typo.small).foregroundStyle(new > 0 ? Palette.ink : Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
+            }
+            Spacer(minLength: 0)
+            // Eigene Spalte rechts: Uhrzeit leise, darunter mittig die Zahl in Hellblau (Stefan, 26.12.2026, 23:08).
+            if when != nil || new > 0 {
+                VStack(spacing: 6) {
+                    if let at = when { Text(at).font(.pt(14, .medium)).foregroundStyle(Palette.faint).lineLimit(1) }
                     if new > 0 {
-                        Text(verbatim: "\(new)").font(.fixed(13, .bold)).monospacedDigit().foregroundStyle(.white).padding(.horizontal, 7).frame(minWidth: 22, minHeight: 22)
-                            .background(dotColor.gradient, in: Capsule()).accessibilityLabel(T("%d ungelesen", new))
+                        Text(verbatim: new > 99 ? "99+" : "\(new)").font(.fixed(14, .bold)).foregroundStyle(Palette.startGlyph).padding(.horizontal, 7).frame(minWidth: 25, minHeight: 25)
+                            .background(Palette.calm, in: Capsule()).contentTransition(.numericText()).accessibilityLabel(T("%d ungelesen", new))
                     }
                 }
+                .fixedSize()
             }
         }
         .padding(.horizontal, 14).padding(.vertical, 13)
@@ -208,6 +203,8 @@ struct ChatThreadView: View {
     /// Kurz hervorgehoben, nachdem ein Zitat dorthin gesprungen ist.
     @State private var flash: String?
     @StateObject private var voice = VoiceRecorder()
+    /// Seit wann Konfetti fällt.
+    @State private var party: Date?
     /// Dauer je aufgenommener Sprachnachricht, solange sie noch nicht gesendet ist.
     @State private var voiceSecs: [UUID: Int] = [:]
     @FocusState private var composerFocused: Bool
@@ -226,6 +223,7 @@ struct ChatThreadView: View {
                     }
                     ForEach(messages) { message in
                         bubble(message) { id in jump(id, proxy) }
+                            .modifier(EffectPlay(id: message.id, effect: message.effect.flatMap(ChatEffect.init), mine: message.fromEmail?.lowercased() == myEmail) { party = Date() })
                             .id(message.id)
                     }
                 }
@@ -239,6 +237,7 @@ struct ChatThreadView: View {
             }
         }
         .pageBackground()
+        .overlay { if let party { ConfettiRain(start: party).ignoresSafeArea().task(id: party) { try? await Task.sleep(for: .seconds(4)); self.party = nil } } }
         .safeAreaInset(edge: .bottom) { foot }
         .navigationTitle(named ?? person.displayName)
         .headBack()
@@ -438,17 +437,8 @@ struct ChatThreadView: View {
                         .padding(.vertical, 9)
                 }
                 if canSend || voice.on || sending {
-                    Button { if voice.on { sendVoice() } else { send() } } label: {
-                        Group {
-                            if sending { ProgressView(value: files.isEmpty ? nil : progress).progressViewStyle(.circular).tint(Palette.sendGlyph) }
-                            else { Image(systemName: "arrow.up").font(.mark(17, .heavy)).foregroundStyle(Palette.sendGlyph) }
-                        }
-                        .frame(width: 40, height: 40).background(Palette.send, in: Circle())
-                    }
-                    .buttonStyle(PressStyle())
-                    .disabled(sending)
-                    .accessibilityLabel(T("Senden"))
-                    .transition(.scale(scale: 0.5).combined(with: .opacity))
+                    SendKey(busy: sending, ready: true, progress: files.isEmpty ? nil : progress) { e in if voice.on { sendVoice() } else { send(e) } }
+                        .transition(.scale(scale: 0.5).combined(with: .opacity))
                 } else {
                     // Nichts im Feld: statt Senden steht das Mikrofon da.
                     Button { record() } label: {
@@ -514,14 +504,14 @@ struct ChatThreadView: View {
         }
     }
 
-    private func send() {
+    private func send(_ effect: ChatEffect? = nil) {
         guard canSend else { return }
         Haptics.sent()
-        post(text: trimmedDraft, files: files, place: nil)
+        post(text: trimmedDraft, files: files, place: nil, effect: effect)
     }
 
     /// Erst die Dateien hochladen, dann die Nachricht. Geht etwas schief, bleibt alles im Feld stehen.
-    private func post(text: String, files list: [ChatDraftFile], place: [String: Any]?, voice spoken: Bool = false) {
+    private func post(text: String, files list: [ChatDraftFile], place: [String: Any]?, voice spoken: Bool = false, effect: ChatEffect? = nil) {
         guard !sending else {
             // Gerade geht etwas raus: die Aufnahme wartet als Anhang im Feld, nichts geht verloren.
             if spoken { files.append(contentsOf: list) }
@@ -540,6 +530,7 @@ struct ChatThreadView: View {
                 var body: [String: Any] = ["toEmail": person.email, "body": text]
                 if !ids.isEmpty { body["files"] = ids }
                 if let place { body["place"] = place }
+                if let effect { body["effect"] = effect.rawValue }
                 // Die Antwort hängt an Text, Dateien und Sprachnachrichten, nicht am Standort.
                 let quoted = place == nil ? reply?.id : nil
                 if let quoted { body["replyTo"] = quoted }
@@ -634,22 +625,17 @@ struct AnnouncementsRow: View {
                 Text(T("Ansagen")).font(.pt(20, .heavy)).tracking(-0.4)
                 Text(data.list.first(where: { $0.publishAt == nil })?.heading ?? T("Noch keine Ansage")).font(.pt(15, .medium)).opacity(0.88).lineLimit(2).multilineTextAlignment(.leading)
             }
-            Spacer(minLength: 56)
+            Spacer(minLength: 8)
             if data.unread > 0 {
-                Text(verbatim: "\(data.unread)").font(.fixed(15, .bold)).monospacedDigit().foregroundStyle(Color(hex: 0x8A3A14))
-                    .padding(.horizontal, 9).frame(minWidth: 28, minHeight: 28).background(.white, in: Capsule())
+                Text(verbatim: "\(data.unread)").font(.fixed(15, .bold)).foregroundStyle(Palette.startGlyph)
+                    .padding(.horizontal, 9).frame(minWidth: 28, minHeight: 28).background(Palette.calm, in: Capsule())
                     .accessibilityLabel(T("%d ungelesen", data.unread))
             }
         }
-        .foregroundStyle(.white)
-        .padding(18).frame(maxWidth: .infinity, minHeight: 82, alignment: .leading)
-        .background {
-            DoneGlow(tone: PageTone.ideas)
-                .overlay(alignment: .trailing) {
-                    Image(systemName: "megaphone.fill").font(.fixed(76, .bold)).foregroundStyle(.white.opacity(0.13)).rotationEffect(.degrees(-10)).offset(x: data.unread > 0 ? -34 : 10, y: 6)
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-        }
+        .foregroundStyle(Palette.ink)
+        .padding(18).padding(.trailing, 86).frame(maxWidth: .infinity, minHeight: 88, alignment: .leading)
+        // Das Megafon ganz in der Karte, leicht geneigt: angeschnitten war es nicht zu erkennen (Stefan, 26.12.2026, 23:44).
+        .background { SunkGround(radius: 26).overlay(alignment: .trailing) { SunkIcon(name: "sf:megaphone.fill", size: 62).rotationEffect(.degrees(-12)).padding(.trailing, 24) } }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }

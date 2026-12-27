@@ -82,8 +82,12 @@ export async function runBackgroundJobs(): Promise<JobReport> {
     await guard(`service-due:${company.id}`, async () => (await import("./service-scan")).notifyDue(company), 0);
     await guard(`autoweek:${company.id}`, async () => (await import("./autopilot")).autoWeek(company), false);
     await guard(`ansagen:${company.id}`, async () => (await import("./announcements")).sendDue(company.id), 0);
+    if (company.garantie) await guard(`garantie:${company.id}`, async () => (await import("./garantie")).garantieHinweis(company), false);
     if (company.billing?.subscriptionId) await guard(`seats:${company.id}`, () => syncSeats(company.id), undefined);
   }
+
+  // Fertige Wünsche (lib/wuensche-live.ts) auf „Live" stellen und die Person benachrichtigen.
+  await guard("wuensche-live", async () => (await import("./wuensche")).liveMelden(), 0);
 
   const mail = await guard("mailqueue", () => processMailQueue(20), { processed: 0, sent: 0, failed: 0 });
 

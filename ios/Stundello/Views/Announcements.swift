@@ -75,14 +75,14 @@ struct AnnouncementsView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(T("Alle auf einmal erreichen")).font(.pt(22, .heavy)).tracking(-0.4).fixedSize(horizontal: false, vertical: true)
                     Text(T("Du siehst, wer gelesen hat und was geantwortet wurde.")).font(.pt(15, .medium)).opacity(0.86).fixedSize(horizontal: false, vertical: true)
-                    Text(T("Ansage schreiben")).font(.pt(15, .semibold)).padding(.horizontal, 16).frame(height: 40).background(.white.opacity(0.2), in: Capsule()).padding(.top, 10)
+                    Text(T("Ansage schreiben")).font(.pt(15, .semibold)).padding(.horizontal, 16).foregroundStyle(Palette.startGlyph).frame(height: 40).background(Palette.calm, in: Capsule()).padding(.top, 10)
                 }
-                .foregroundStyle(.white).multilineTextAlignment(.leading).layoutPriority(1)
+                .foregroundStyle(Palette.ink).multilineTextAlignment(.leading).layoutPriority(1)
                 Spacer(minLength: 0)
-                Image("figur-chat").resizable().scaledToFit().frame(width: 112).environment(\.colorScheme, .light)
+                Image("figur-chat").resizable().scaledToFit().frame(width: 112)
             }
             .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-            .background { DoneGlow(tone: PageTone.ideas).clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)) }
+            .background { SunkGround(tone: PageTone.ideas, radius: Metrics.cardRadius) }
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
@@ -91,10 +91,10 @@ struct AnnouncementsView: View {
     private func plannedCard(_ a: AnnItem) -> some View {
         Button { Haptics.tap(); detail = a } label: {
             HStack(spacing: 14) {
-                Image(systemName: "clock").font(.mark(18, .semibold)).foregroundStyle(Palette.link).frame(width: 44, height: 44).background(Palette.action.opacity(0.14), in: Circle())
+                Image(systemName: "clock").font(.mark(18, .semibold)).foregroundStyle(Palette.link).frame(width: 44, height: 44).background(Palette.calm.opacity(0.14), in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text(a.heading).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                    Text(Fmt.stamp(iso: a.publishAt)).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft)
+                    Text(Fmt.stamp(iso: a.publishAt)).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
                 }
                 Spacer(minLength: 8)
                 RowArrow()
@@ -110,11 +110,11 @@ struct AnnouncementsView: View {
                 HStack(spacing: 8) {
                     if a.important == true {
                         Label(T("Wichtig"), systemImage: "exclamationmark").labelStyle(.titleOnly).font(.pt(14, .semibold)).foregroundStyle(Palette.startGlyph)
-                            .padding(.horizontal, 10).frame(height: 26).background(Palette.action, in: Capsule())
+                            .padding(.horizontal, 10).frame(height: 26).background(Palette.calm, in: Capsule())
                     }
-                    Text([a.mine == true ? T("Du") : (a.fromName ?? ""), Fmt.stamp(iso: a.createdAt)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1)
+                    Text([a.mine == true ? T("Du") : (a.fromName ?? ""), Fmt.stamp(iso: a.createdAt)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
                     Spacer(minLength: 0)
-                    if a.isNew { StatusDot(color: Palette.action, size: 10).accessibilityLabel(T("Noch offen")) }
+                    if a.isNew { StatusDot(color: Palette.calm, size: 10).accessibilityLabel(T("Noch offen")) }
                 }
                 if let t = a.title, !t.isEmpty { Text(t).font(Typo.section).tracking(-0.3).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true) }
                 Text(a.body ?? "").font(.pt(17, .medium)).foregroundStyle(Palette.ink).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
@@ -207,7 +207,7 @@ struct AnnounceRing: View {
     var body: some View {
         ZStack {
             Circle().stroke(Palette.ink.opacity(0.1), lineWidth: 4)
-            Circle().trim(from: 0, to: min(1, max(0, part))).stroke(Palette.action, style: StrokeStyle(lineWidth: 4, lineCap: .round)).rotationEffect(.degrees(-90))
+            Circle().trim(from: 0, to: min(1, max(0, part))).stroke(Palette.calm, style: StrokeStyle(lineWidth: 4, lineCap: .round)).rotationEffect(.degrees(-90))
             if part >= 1 { Image(systemName: "checkmark").font(.mark(12, .heavy)).foregroundStyle(Palette.link) }
         }
         .padding(2).animation(.spring(response: 0.7, dampingFraction: 0.85), value: part).accessibilityHidden(true)
@@ -230,17 +230,17 @@ struct AnnounceVotes: View {
                 let mine = item.myChoice == i, n = votes.filter { $0 == i }.count
                 Button { pick(i) } label: {
                     HStack(spacing: 10) {
-                        if canVote { Image(systemName: mine ? "checkmark.circle.fill" : "circle").font(.mark(20, .semibold)).foregroundStyle(mine ? Palette.action : Palette.faint) }
+                        if canVote { Image(systemName: mine ? "checkmark.circle.fill" : "circle").font(.mark(20, .semibold)).foregroundStyle(mine ? Palette.calm : Palette.faint) }
                         Text(o).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
                         Spacer(minLength: 8)
-                        if lead { Text("\(n)").font(.pt(15, .semibold)).monospacedDigit().foregroundStyle(Palette.soft).contentTransition(.numericText()) }
+                        if lead { Text("\(n)").font(.pt(15, .semibold)).foregroundStyle(Palette.soft).contentTransition(.numericText()) }
                     }
                     .padding(.horizontal, 16).frame(minHeight: 48)
                     .background(alignment: .leading) {
                         GeometryReader { g in
                             ZStack(alignment: .leading) {
                                 Palette.fill
-                                Palette.action.opacity(0.2).frame(width: lead && !votes.isEmpty ? g.size.width * CGFloat(n) / CGFloat(votes.count) : mine ? g.size.width : 0)
+                                Palette.calm.opacity(0.2).frame(width: lead && !votes.isEmpty ? g.size.width * CGFloat(n) / CGFloat(votes.count) : mine ? g.size.width : 0)
                             }
                         }
                         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -299,17 +299,17 @@ struct AnnounceDetail: View {
     @ViewBuilder private func people(_ title: String, _ list: [AnnReader]) -> some View {
         if !list.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 6) { Text(title).foregroundStyle(Palette.ink); Text("\(list.count)").foregroundStyle(Palette.faint) }.font(.pt(20, .heavy))
+                HStack(spacing: 6) { Text(title).foregroundStyle(Palette.ink); CountPill(list.count) }.font(.pt(20, .heavy))
                 VStack(spacing: 0) {
                     ForEach(list, id: \.self) { p in
                         HStack(spacing: 12) {
                             Avatar(name: p.name ?? "", size: 38, email: p.email)
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(p.name ?? "").font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                                if let at = p.at { Text(Fmt.stamp(iso: at)).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft) }
+                                if let at = p.at { Text(Fmt.stamp(iso: at)).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
                             }
                             Spacer(minLength: 8)
-                            if let c = p.choice, let o = item.options, o.indices.contains(c) { Text(o[c]).font(.pt(14, .semibold)).foregroundStyle(Palette.link).lineLimit(1).padding(.horizontal, 11).frame(height: 28).background(Palette.action.opacity(0.15), in: Capsule()) }
+                            if let c = p.choice, let o = item.options, o.indices.contains(c) { Text(o[c]).font(.pt(14, .semibold)).foregroundStyle(Palette.link).lineLimit(1).padding(.horizontal, 11).frame(height: 28).background(Palette.calm.opacity(0.15), in: Capsule()) }
                         }
                         .padding(.horizontal, 14).padding(.vertical, 8)
                     }
@@ -448,7 +448,7 @@ struct AnnounceSheet: View {
             }
             .lineLimit(1).minimumScaleFactor(0.85)
             .padding(.horizontal, 14).frame(maxWidth: .infinity, minHeight: 62, alignment: .leading)
-            .background(on ? Palette.action : Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(on ? Palette.calm : Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }

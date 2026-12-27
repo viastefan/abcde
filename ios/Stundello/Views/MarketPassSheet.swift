@@ -49,7 +49,7 @@ struct MarketPassSheet: View {
     }
 
     var body: some View {
-        ScrollView {
+        FootScroll {
             VStack(alignment: .leading, spacing: 10) {
                 Text(pass?.ok == true ? T("Deine Angaben") : T("Einmal freischalten")).sheetTitle()
                 Text(demo ? T("Beispieldaten. Trag hier nichts Echtes ein.") : T("Ansehen kannst du alles. Zum Annehmen brauchen wir einmal diese Angaben.")).font(Typo.body).foregroundStyle(Palette.soft)
@@ -64,9 +64,10 @@ struct MarketPassSheet: View {
                     .buttonStyle(PressStyle()).accessibilityAddTraits(agreed.contains(k) ? .isSelected : [])
                 }
                 if let e = problem ?? model.error { Text(e).font(Typo.strong).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true) }
-                BigButton(title: T("Freischalten"), busy: model.busy, go: save).disabled(agreed.count < Self.points.count).padding(.top, 8)
             }
-            .padding(.horizontal, Metrics.pagePadding).padding(.top, 28).padding(.bottom, 40)
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 28).padding(.bottom, 8)
+        } foot: {
+            BigButton(title: T("Freischalten"), busy: model.busy, go: save).disabled(agreed.count < Self.points.count)
         }
         .scrollDismissesKeyboard(.interactively)
         .pageBackground()
@@ -107,7 +108,7 @@ struct MarketPassSheet: View {
                     Text(docUrl != nil ? docName : pass?.doc ?? T("Foto oder PDF, höchstens 3 MB")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
                 }
                 Spacer(minLength: 8)
-                Image(systemName: have ? "checkmark" : "plus").font(.mark(17, .heavy)).foregroundStyle(have ? Color(hex: 0x2C4B7A) : Palette.ink)
+                Image(systemName: have ? "checkmark" : "plus").font(.mark(17, .heavy)).foregroundStyle(have ? Palette.good : Palette.ink)
             }
             .padding(.horizontal, 20).frame(minHeight: 66).cardGround(22)
         }
@@ -130,7 +131,7 @@ struct MarketPassSheet: View {
         let on = value.wrappedValue == key
         return Button { Haptics.select(); withAnimation(.soft) { value.wrappedValue = key } } label: {
             Text(title).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
-                .frame(maxWidth: .infinity, minHeight: 48).background(on ? Palette.action : Palette.fill, in: Capsule())
+                .frame(maxWidth: .infinity, minHeight: 48).background(on ? Palette.calm : Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }
@@ -194,7 +195,7 @@ struct PassTick: View {
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: "checkmark").font(.fixed(12, .heavy)).foregroundStyle(on ? Palette.startGlyph : .clear)
-                .frame(width: 26, height: 26).background(on ? Palette.action : Palette.lift, in: Circle())
+                .frame(width: 26, height: 26).background(on ? Palette.calm : Palette.lift, in: Circle())
             Text(text).font(.pt(16, .semibold)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true).padding(.top, 2)
             Spacer(minLength: 0)
         }

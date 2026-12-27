@@ -61,7 +61,7 @@ struct FormsNativeView: View {
             if !active.isEmpty {
                 SectionTitle(text: T("Ausfüllen"))
                 ForEach(active) { t in
-                    Button { Haptics.tap(); fill = t } label: { row(t.name, t.description ?? T("%d Felder", t.fields.count), symbol: "chevron.right") }.buttonStyle(PressStyle())
+                    Button { Haptics.tap(); fill = t } label: { row(t.name, t.description ?? T("%d Felder", t.fields.count), symbol: "") }.buttonStyle(PressStyle())
                 }
             }
             if !fresh.isEmpty {
@@ -122,7 +122,7 @@ struct FormsNativeView: View {
                     if !text.isEmpty { Text(text).font(Typo.small).foregroundStyle(Palette.soft) }
                 }.multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
-                Image(systemName: symbol).font(.mark(15, .bold)).foregroundStyle(Palette.faint)
+                if !symbol.isEmpty { Image(systemName: symbol).font(.mark(15, .bold)).foregroundStyle(Palette.faint) }
             }
         }
     }

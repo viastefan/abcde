@@ -88,7 +88,7 @@ struct DueCard: View {
     private func pill(_ t: String, main: Bool, _ go: @escaping () -> Void) -> some View {
         Button { Haptics.tap(); go() } label: {
             Text(t).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92).foregroundStyle(main ? Palette.startGlyph : Palette.ink)
-                .padding(.horizontal, 16).frame(height: 44).background(main ? Palette.action : Palette.fill, in: Capsule())
+                .padding(.horizontal, 16).frame(height: 44).background(main ? Palette.calm : Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle())
     }
@@ -192,7 +192,6 @@ struct LeadAlerts: View {
             }
             .multilineTextAlignment(.leading)
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
         }
         .padding(16)
         .background(warn ? Palette.tintCopper : Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))

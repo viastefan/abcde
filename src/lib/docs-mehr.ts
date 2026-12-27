@@ -283,7 +283,7 @@ export const DOCS_MEHR: Record<string, DocMehr> = {
       { heading: "Wechseln", text: "Den Tarif änderst du in den Einstellungen unter „Tarif“. Deine Daten bleiben dabei erhalten. Bei jährlicher Zahlung zahlst du 10 statt 12 Monate." },
     ],
     fragen: [
-      { q: "Wo stehen die genauen Beträge?", a: "Auf der Seite „Preise“. Dort rechnest du mit deiner Teamgröße, inklusive Mindestpreis und Einrichtung." },
+      { q: "Wo stehen die genauen Beträge?", a: "Auf der Seite „Preise“. Dort rechnest du mit deiner Teamgröße, inklusive Mindestpreis. Die Einrichtung kostet nichts." },
       { q: "Ist Free wirklich kostenlos?", a: "Ja, ohne Ablauf und ohne Kündigung." },
     ],
   },

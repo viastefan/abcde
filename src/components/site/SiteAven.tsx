@@ -85,7 +85,8 @@ export default function SiteAven() {
               // eslint-disable-next-line @next/next/no-img-element
               <span key={k.n} className="av2-ki"><img src={k.src} alt="" width={28} height={28} draggable={false} /></span>
             ))}
-            <span className="av2-ki av2-ki-s"><i /></span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <span className="av2-ki av2-ki-s"><img src="/icons/icon-192.png?v=98" alt="" width={56} height={56} draggable={false} /></span>
           </div>
         </article>
         <article className="av2-sp">

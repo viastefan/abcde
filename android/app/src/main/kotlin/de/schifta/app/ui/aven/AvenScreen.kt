@@ -9,6 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -163,7 +164,7 @@ fun AvenScreen(vm: MainViewModel, isLead: Boolean, onClose: () -> Unit) {
                 if (lines != null && shown.isEmpty()) item(key = "hello") { Hello(ask, isLead, firstSite(vm), send) }
                 items(shown.size) { i -> Line(shown[i], onRetry = send, onReport = { vm.reportAven(i) }) }
                 plan?.let { p -> item(key = "plan") { PlanProposal(p, busy, vm::decideAven) } }
-                if (busy) item(key = "busy") { AvenIris(58.dp, speaking = true) }
+                if (busy) item(key = "busy") { AvenIris(44.dp, thinking = true) }
             }
             if (files.isNotEmpty()) {
                 Row(Modifier.padding(horizontal = ScreenPadding, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -348,7 +349,7 @@ private fun ConsentCard(vm: MainViewModel, onLater: () -> Unit) {
         Text(stringResource(R.string.aven_consent_title), style = MaterialTheme.typography.titleLarge, color = c.ink)
         VSpace(8.dp)
         Text(stringResource(R.string.aven_consent_text), style = MaterialTheme.typography.bodyMedium, color = c.soft)
-        TextKey(stringResource(R.string.aven_privacy), { Intents.openUrl(context, "https://www.stundello.de/datenschutz") }, color = c.accent)
+        TextKey(stringResource(R.string.aven_privacy), { Intents.openUrl(context, "https://www.stundello.de/datenschutz") }, Modifier.offset(x = (-16).dp), color = c.accent)
         VSpace(6.dp)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) {

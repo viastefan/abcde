@@ -1,3 +1,5 @@
+> Stand 26.12.2026: Die Einrichtung kostet nichts mehr. Statt 899 € und 1.499 € gibt es die freiwillige Wunsch-Garantie für 899 € netto, 12 Monate. Ältere Rechnungen unten beruhen noch auf der Einrichtungsgebühr.
+
 # Preise (Stand 15.12.2026, 20:20 Uhr)
 
 Eine Quelle der Wahrheit: `src/lib/tarif.ts`. Website (Start, /preise, /vergleich, /reinigung, FAQ),
@@ -8,8 +10,8 @@ App (Tarif-Karte, Tarif-Sheet) und die Abrechnungs-Zählung lesen von dort. Prü
 | | je Mitarbeiter und Monat | ab dem 26. Mitarbeiter | Mindestpreis je Firma |
 |---|---|---|---|
 | Free | 0 € | – | – |
-| Plus | 48 € | 36 € | 148 €, Einrichtung 899 € |
-| Ultra | 69 € | 52 € | 699 €, Einrichtung 1.499 € |
+| Plus | 48 € | 36 € | 148 €, Einrichtung 0 €, Wunsch-Garantie einmalig 899 € (freiwillig) |
+| Ultra | 69 € | 52 € | 699 €, Einrichtung 0 €, Wunsch-Garantie einmalig 899 € (freiwillig) |
 
 Alle Preise netto. KI ist in Plus und Ultra enthalten (kein Add-on). Ultra = Plus + Auto-Einteilung, Ausfall-Ersatz, KI plant den ganzen Zeitraum.
 
@@ -104,8 +106,8 @@ Keiner davon hat eine KI, die den Plan selbst einteilt.
 
 | | je Mitarbeiter | ab dem 26. | mindestens |
 |---|---|---|---|
-| Plus | 48 € | 36 € | 148 €, Einrichtung 899 € |
-| Ultra | 69 € | 52 € | 699 €, Einrichtung 1.499 € |
+| Plus | 48 € | 36 € | 148 €, Einrichtung 0 €, Wunsch-Garantie einmalig 899 € (freiwillig) |
+| Ultra | 69 € | 52 € | 699 €, Einrichtung 0 €, Wunsch-Garantie einmalig 899 € (freiwillig) |
 
 - Neukunden-Rabatt auf Ultra nur noch 12 Monate statt für immer.
 - KI-Limit nach Größe: Plus 20, Ultra 50 Fragen je Kraft und Tag, mindestens 100 bzw. 250 je Firma.

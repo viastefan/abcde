@@ -1201,7 +1201,7 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
         const fmtMin = (m: number) => `${Math.floor(m / 60)} Std. ${String(m % 60).padStart(2, "0")} Min.`;
         return (
           <>
-            <TimeApprovals times={open} busy={busy} decide={(ids, how, comment) => void decideTimes(ids, how, comment)} />
+            <TimeApprovals times={open} busy={busy} decide={decideTimes} />
             {timesNote && <p className="mt-3 text-[14px] text-soft">{timesNote}</p>}
             {decided.length > 0 && (
               <ul className="mt-4 flex flex-col">

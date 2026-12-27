@@ -1,5 +1,36 @@
 import SwiftUI
 
+/// Mehrere Nachrichten aus demselben Gespräch an einem Tag sind EINE Zeile: die neueste steht da, die Anzahl ersetzt den blauen Punkt
+/// (Stefan, 26.12.2026, 21:43: „bei mehr Nachrichten Anzahl der Nachrichten im Chat statt blauen Punkt anzeigen").
+struct InboxPack: Identifiable {
+    var all: [AppNotification]
+    var id: String { all[0].id }
+    var first: AppNotification { all[0] }
+    var fresh: Int { all.filter(\.isUnread).count }
+
+    @MainActor static func from(_ items: [AppNotification], day: @MainActor (AppNotification) -> String) -> [InboxPack] {
+        var out: [InboxPack] = [], at: [String: Int] = [:]
+        for n in items {
+            guard n.kind == "chat.message" else { out.append(InboxPack(all: [n])); continue }
+            let key = [n.title ?? "", n.ref?.email ?? "", day(n)].joined(separator: "|")
+            if let i = at[key] { out[i].all.append(n) } else { at[key] = out.count; out.append(InboxPack(all: [n])) }
+        }
+        return out
+    }
+}
+
+/// Ungelesenes als Zahl; für genau eines genügt der Punkt.
+struct FreshMark: View {
+    let count: Int
+    var body: some View {
+        if count > 1 {
+            Text(verbatim: count > 99 ? "99+" : "\(count)").font(.fixed(14, .bold)).foregroundStyle(Palette.startGlyph)
+                .padding(.horizontal, 6).frame(minWidth: 22, minHeight: 22).background(Palette.calm, in: Capsule())
+                .contentTransition(.numericText()).accessibilityLabel(T("%d ungelesen", count))
+        } else if count == 1 { StatusDot(color: Palette.calm, size: 9).accessibilityLabel(T("Ungelesen")) }
+    }
+}
+
 /// Eingang: Hinweise an mich. Lesen: `GET /api/notifications?box=inbox`,
 /// ändern: `PATCH /api/notifications` (`read`, `archive`, `readAll`).
 /// Wird in einen bestehenden Navigations-Stapel gesetzt.
@@ -7,6 +38,11 @@ struct InboxView: View {
     @EnvironmentObject private var state: AppState
     @State private var items: [AppNotification] = []
     @State private var loaded = false
+    @State private var asking = false
+    @State private var replying: AppNotification?
+    /// In einem eigenen Fenster geöffnet: dann steht oben links der Weg zurück (Stefan, 26.12.2026, 17:13).
+    var closes = false
+    @Environment(\.dismiss) private var dismiss
 
     private var unreadCount: Int { items.filter { $0.isUnread }.count }
 
@@ -26,24 +62,37 @@ struct InboxView: View {
                             (Text(verbatim: "\(unreadCount)").font(.fixed(40, .heavy)).tracking(-1) + Text(verbatim: " " + (unreadCount == 1 ? T("neue Nachricht") : T("neue Nachrichten"))).font(.fixed(20, .semibold)))
                                 .lineLimit(1).minimumScaleFactor(0.8).contentTransition(.numericText(value: Double(unreadCount)))
                         }
-                        Text(unreadCount == 0 ? T("Du bist auf dem neuesten Stand.") : T("Ein Tipp führt direkt dorthin.")).font(.pt(15, .medium)).opacity(0.86)
+                        Text(unreadCount == 0 ? T("Du bist auf dem neuesten Stand.") : weight.isEmpty ? T("Ein Tipp führt direkt dorthin.") : weight).font(.pt(15, .medium)).opacity(0.86)
                     }
                     .padding(.trailing, 60)
                 }
                     .listRowSeparator(.hidden).listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets(top: 4, leading: Metrics.pagePadding, bottom: 10, trailing: Metrics.pagePadding))
             }
-            ForEach(items) { item in
+            let packs = InboxPack.from(items, day: dayName)
+            ForEach(Array(packs.enumerated()), id: \.element.id) { i, pack in
+                let day = dayName(pack.first)
                 VStack(alignment: .leading, spacing: 12) {
-                    if let head = dayHead(item) { SectionTitle(text: head).padding(.top, item.id == items.first?.id ? 0 : 16) }
-                    row(item)
+                    if i == 0 || dayName(packs[i - 1].first) != day { SectionTitle(text: day).padding(.top, i == 0 ? 0 : 16) }
+                    row(pack)
                 }
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets(top: 6, leading: Metrics.pagePadding, bottom: 6, trailing: Metrics.pagePadding))
+                    .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                        if pack.first.replyTo != nil { Button { replying = pack.first } label: { Label(T("Antworten"), systemImage: "arrowshape.turn.up.left.fill") }.tint(Palette.calm) }
+                        else {
+                            Button {
+                                if pack.fresh > 0 { change("read", pack.all) }
+                                state.open(pack.first)
+                                if closes { dismiss() }
+                            } label: { Label(T("Ansehen"), systemImage: "arrow.right") }
+                            .tint(Palette.calm)
+                        }
+                    }
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                         Button {
-                            change("archive", item)
+                            change("archive", pack.all)
                         } label: {
                             Label(T("Archivieren"), systemImage: "archivebox.fill")
                         }
@@ -56,26 +105,42 @@ struct InboxView: View {
         .pageBackground()
         .pageTitle(T("Nachrichten"))
         .toolbar {
+            if closes {
+                HeadItem(.topBarLeading, shift: -10) {
+                    Button { Haptics.tap(); dismiss() } label: { HeadIcon("chevron.left") }.accessibilityLabel(T("Zurück"))
+                }
+            }
             if unreadCount > 0 {
                 HeadItem(.topBarTrailing) {
-                    Button { readAll() } label: { HeadIcon("envelope.open.fill") }
+                    Button { Haptics.tap(); asking = true } label: { HeadIcon("envelope.open.fill") }
                         .accessibilityLabel(T("Alle gelesen"))
                 }
             }
         }
+        .alert(T("Alles als gelesen markieren?"), isPresented: $asking) {
+            Button(T("Abbrechen"), role: .cancel) {}
+            Button(T("Alles gelesen")) { withAnimation(.schifta) { readAll() } }
+        } message: { Text(unreadCount == 1 ? T("1 Nachricht ist noch ungelesen.") : T("%d Nachrichten sind noch ungelesen.", unreadCount)) }
         .refreshable { await load() }
         .task { await load() }
+        .sheet(item: $replying) { n in
+            NoteReplySheet(note: n, to: n.replyTo ?? "") {
+                for i in items.indices where items[i].id == n.id { items[i].repliedAt = "jetzt"; if items[i].readAt == nil { items[i].readAt = "gelesen"; state.inboxUnread = max(0, state.inboxUnread - 1) } }
+            }
+            .environmentObject(state).presentationDetents([.medium, .large]).schiftaSheet()
+        }
+    }
+
+    /// „1 dringend, 2 wichtig" im Kopf, solange davon etwas ungelesen ist.
+    private var weight: String {
+        let open = items.filter(\.isUnread), hot = open.filter { $0.level == "dringend" }.count, big = open.filter { $0.level == "wichtig" }.count
+        return [hot > 0 ? T("%d dringend", hot) : "", big > 0 ? T("%d wichtig", big) : ""].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
     /// „Heute", „Gestern", „Früher" über der ersten Nachricht des jeweiligen Tages.
-    private func dayHead(_ item: AppNotification) -> String? {
-        func name(_ n: AppNotification) -> String {
-            guard let d = ISODate.parse(n.createdAt ?? "") else { return T("Früher") }
-            return Calendar.current.isDateInToday(d) ? T("Heute") : Calendar.current.isDateInYesterday(d) ? T("Gestern") : T("Früher")
-        }
-        guard let i = items.firstIndex(where: { $0.id == item.id }) else { return nil }
-        let mine = name(item)
-        return i == 0 || name(items[i - 1]) != mine ? mine : nil
+    private func dayName(_ n: AppNotification) -> String {
+        guard let d = ISODate.parse(n.createdAt ?? "") else { return T("Früher") }
+        return Calendar.current.isDateInToday(d) ? T("Heute") : Calendar.current.isDateInYesterday(d) ? T("Gestern") : T("Früher")
     }
 
     /// Dieselben Zeichen wie im Web (InboxView.tsx).
@@ -113,37 +178,51 @@ struct InboxView: View {
     }
 
     @ViewBuilder
-    private func row(_ item: AppNotification) -> some View {
+    private func row(_ pack: InboxPack) -> some View {
+        let item = pack.first, fresh = pack.fresh
         let icon = Self.icon(item.kind)
         let card = HStack(alignment: .top, spacing: 14) {
-            GlowIcon(name: icon, tone: Self.tone(icon), size: 44).saturation(item.isUnread ? 1 : 0.35).opacity(item.isUnread ? 1 : 0.8)
+            GlowIcon(name: icon, tone: Self.tone(icon), size: 44).saturation(fresh > 0 ? 1 : 0.35).opacity(fresh > 0 ? 1 : 0.8)
             VStack(alignment: .leading, spacing: 3) {
+                if let level = item.level { LevelTag(level: level).padding(.bottom, 2) }
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(item.title ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    Text(item.kind == "chat.message" ? ChatTitle(item, state).line : item.title ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                     HStack(spacing: 6) {
-                        Text(short(item)).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.faint)
-                        if item.isUnread { StatusDot(color: Palette.action, size: 9).accessibilityLabel(T("Ungelesen")) }
+                        Text(short(item)).font(.pt(14, .medium)).foregroundStyle(Palette.faint)
+                        FreshMark(count: fresh)
                     }
                     .fixedSize()
                 }
                 if let body = item.body, !body.isEmpty {
                     Text(body).font(.pt(15, .medium)).foregroundStyle(Palette.soft).multilineTextAlignment(.leading).lineLimit(3)
                 }
+                // Antworten geht direkt von hier, an die Person, um die es geht (Stefan, 26.12.2026, 22:52).
+                if item.replyTo != nil {
+                    Button { Haptics.tap(); replying = item } label: {
+                        Text(item.repliedAt == nil ? T("Antworten") : T("Beantwortet")).font(.pt(15, .semibold)).foregroundStyle(item.repliedAt == nil ? Palette.ink : Palette.soft)
+                            .padding(.horizontal, 14).frame(height: 34).background(Palette.fill, in: Capsule()).contentShape(Capsule())
+                    }
+                    .buttonStyle(PressStyle()).padding(.top, 9)
+                }
             }
         }
         .padding(16).frame(maxWidth: .infinity, alignment: .leading)
         .cardGround(26)
         .contextMenu {
-            if item.isUnread {
+            if item.replyTo != nil { Button { replying = item } label: { Label(T("Antworten"), systemImage: "arrowshape.turn.up.left") } }
+            if fresh > 0 {
                 Button {
-                    change("read", item)
+                    change("read", pack.all)
                 } label: {
                     Label(T("Als gelesen markieren"), systemImage: "checkmark")
                 }
             }
+            Button { change(item.level == nil ? "important" : "normal", pack.all) } label: {
+                Label(item.level == nil ? T("Als wichtig markieren") : T("Markierung entfernen"), systemImage: item.level == nil ? "exclamationmark" : "minus")
+            }
             Button {
-                change("archive", item)
+                change("archive", pack.all)
             } label: {
                 Label(T("Archivieren"), systemImage: "archivebox")
             }
@@ -151,7 +230,7 @@ struct InboxView: View {
 
         // Antippen heißt gelesen und führt dorthin, wo es weitergeht (NoteRouting.swift).
         Button {
-            if item.isUnread { change("read", item) }
+            if fresh > 0 { change("read", pack.all) }
             state.open(item)
         } label: {
             card
@@ -180,16 +259,19 @@ struct InboxView: View {
         loaded = true
     }
 
-    private func change(_ action: String, _ item: AppNotification) {
+    private func change(_ action: String, _ list: [AppNotification]) {
+        let ids = Set(list.map(\.id))
         // Sofort zeigen, dann den Server fragen; bei Fehler frisch laden.
         if action == "archive" {
-            withAnimation(.schifta) { items.removeAll { $0.id == item.id } }
-        } else if let index = items.firstIndex(where: { $0.id == item.id }) {
-            items[index].readAt = "gelesen"
+            withAnimation(.schifta) { items.removeAll { ids.contains($0.id) } }
+        } else if action == "important" || action == "normal" {
+            withAnimation(.schifta) { for i in items.indices where ids.contains(items[i].id) { items[i].level = action == "important" ? "wichtig" : nil } }
+        } else {
+            for i in items.indices where ids.contains(items[i].id) && items[i].readAt == nil { items[i].readAt = "gelesen" }
         }
         Task {
             do {
-                let res: NotificationsResponse = try await state.api.request("PATCH", "api/notifications", body: ["action": action, "id": item.id])
+                let res: NotificationsResponse = try await state.api.request("PATCH", "api/notifications", body: ["action": action, "ids": Array(ids)])
                 state.inboxUnread = res.unread ?? state.inboxUnread
             } catch {
                 state.notice = state.handle(error)
@@ -211,5 +293,15 @@ struct InboxView: View {
                 await load()
             }
         }
+    }
+}
+
+/// „Dringend" und „Wichtig" über einer Nachricht. Was es ist, entscheidet der Server nach der Art (notify-level.ts) oder die Person selbst.
+struct LevelTag: View {
+    let level: String
+    var body: some View {
+        let hot = level == "dringend", tone = hot ? Palette.danger : Spark.orange
+        Text(hot ? T("Dringend") : T("Wichtig")).font(.pt(14, .semibold)).foregroundStyle(tone)
+            .padding(.horizontal, 10).frame(height: 25).background(tone.opacity(0.13), in: Capsule())
     }
 }

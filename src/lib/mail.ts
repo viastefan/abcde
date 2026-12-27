@@ -1,7 +1,7 @@
 /**
  * Mail-Versand über Resend im Stundello-Look (Stefans Ansage 11.12.2026,
  * 05:38 Uhr: „Mails gleich branden auf Stundello"): Kopf mit Iris-Zeichen
- * + Produktname, Akzent Stundello-Blau (#0a1329), ruhiges einspaltiges
+ * + Produktname, Akzent Stundello-Blau (#121314), ruhiges einspaltiges
  * Layout, eine Aktion, Fußzeile mit Produktname. Absender steht in der
  * zentralen Marken-Stelle (lib/brand): „Stundello <noreply@festag.app>" —
  * die Festag-Domain ist nur der Übergang im Hintergrund (eigene Domain
@@ -42,7 +42,7 @@ const APP_URL = appBaseUrl();
 const MAIL_LOGO = `${APP_URL || "https://www.stundello.de"}/brand/mail-logo-klar.png`;
 const MAIL_LOGO_DARK = `${APP_URL || "https://www.stundello.de"}/brand/mail-logo-klar-hell.png`;
 /** Farben wie in der App (Stefan, 26.12.2026, 11:21): neutraler Grund, weiße Karte mit Haarlinie, Graublau für Tasten, Tinte für Text. */
-const MAIL_BLUE = "#3f6fae";
+const MAIL_BLUE = "#4b9bf0";
 const MAIL_INK = "#141414";
 
 const FONT =
@@ -100,7 +100,7 @@ export function mailLayout(opts: {
     ? `<p class="m-s" style="font-family:${FONT};font-size:12.5px;line-height:1.5;color:#7a7a7a;margin:28px 0 0;">${esc(opts.securityNote)}</p>`
     : "";
   // Kopf: S und Schriftzug, dasselbe Logo wie auf der Website.
-  return `<!doctype html><html><head><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><style>@media (prefers-color-scheme: dark){.m-bg{background:#03060e!important}.m-card{background:#121b2e!important;border-color:#121b2e!important}.m-h,.m-t strong{color:#f1f3f8!important}.m-t{color:#c9cfdc!important}.m-s{color:#8a91a6!important}.m-code{background:#1c2742!important}.m-code span{color:#f1f3f8!important}.m-step{background:#18223a!important}.m-light{display:none!important;max-height:0!important}.m-darkimg{display:block!important;max-height:none!important}}.m-darkimg{display:none;max-height:0}</style></head><body class="m-bg" style="margin:0;padding:0;background:#f7f7f7;">${preheader}
+  return `<!doctype html><html><head><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><style>@media (prefers-color-scheme: dark){.m-bg{background:#050607!important}.m-card{background:#191a1b!important;border-color:#191a1b!important}.m-h,.m-t strong{color:#f1f3f8!important}.m-t{color:#aad1fb!important}.m-s{color:#909192!important}.m-code{background:#2284ec!important}.m-code span{color:#f1f3f8!important}.m-step{background:#212223!important}.m-light{display:none!important;max-height:0!important}.m-darkimg{display:block!important;max-height:none!important}}.m-darkimg{display:none;max-height:0}</style></head><body class="m-bg" style="margin:0;padding:0;background:#f7f7f7;">${preheader}
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 10px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="m-card" style="width:100%;max-width:560px;background:#ffffff;border:1px solid #ebebeb;border-radius:24px;">
       <tr><td style="padding:28px 22px;word-break:break-word;overflow-wrap:anywhere;">
@@ -216,8 +216,8 @@ function mailSteps(steps: { title: string; mock: string; href?: string }[]): str
   const rows = steps
     .map(
       (st, i) => `<tr><td style="padding:0 0 10px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="m-step" style="background:#f7f7f7;border-radius:16px;"><tr>
-<td width="44" valign="top" style="padding:14px 0 14px 14px;"><div style="width:28px;height:28px;border-radius:14px;background:#3f6fae;color:#ffffff;font-family:${FONT};font-size:14px;font-weight:800;line-height:28px;text-align:center;">${i + 1}</div></td>
-<td style="padding:14px 14px 14px 10px;font-family:${FONT};"><div class="m-h" style="font-size:15px;font-weight:700;color:#141414;line-height:1.35;">${esc(st.title)}</div>${st.href ? `<a href="${esc(st.href)}" style="margin-top:8px;display:inline-block;padding:10px 16px;border-radius:999px;background:#3f6fae;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;">${esc(st.mock)}</a>` : `<div style="margin-top:8px;display:inline-block;padding:8px 12px;border-radius:10px;background:#ffffff;font-size:14px;font-weight:700;color:#141414;">${esc(st.mock)}</div>`}</td>
+<td width="44" valign="top" style="padding:14px 0 14px 14px;"><div style="width:28px;height:28px;border-radius:14px;background:#4b9bf0;color:#ffffff;font-family:${FONT};font-size:14px;font-weight:800;line-height:28px;text-align:center;">${i + 1}</div></td>
+<td style="padding:14px 14px 14px 10px;font-family:${FONT};"><div class="m-h" style="font-size:15px;font-weight:700;color:#141414;line-height:1.35;">${esc(st.title)}</div>${st.href ? `<a href="${esc(st.href)}" style="margin-top:8px;display:inline-block;padding:10px 16px;border-radius:999px;background:#4b9bf0;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;">${esc(st.mock)}</a>` : `<div style="margin-top:8px;display:inline-block;padding:8px 12px;border-radius:10px;background:#ffffff;font-size:14px;font-weight:700;color:#141414;">${esc(st.mock)}</div>`}</td>
 </tr></table></td></tr>`,
     )
     .join("");

@@ -38,7 +38,7 @@ function Pad({ onInk, api }: { onInk: (has: boolean) => void; api: { current: { 
     c.height = Math.round(r.height * k);
     g.scale(k, k);
     g.lineCap = "round";
-    g.strokeStyle = g.fillStyle = "#0b1a45";
+    g.strokeStyle = g.fillStyle = "#191a1b";
     api.current = {
       clear: () => { g.clearRect(0, 0, r.width, r.height); box.current = null; way.current = 0; onInk(false); },
       image: () => {

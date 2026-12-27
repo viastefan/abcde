@@ -50,7 +50,7 @@ export default function ThemeSync() {
       const size = l.getAttribute("sizes")?.split("x")[0];
       const next = app
         ? l.type === "image/svg+xml"
-          ? "/favicon-app.svg?v=91"
+          ? "/favicon-app.svg?v=98"
           : `/icons/fav-app-blue-${size === "48" ? 48 : size === "16" ? 16 : 32}.png?v=83`
         : l.dataset.siteHref;
       if (l.getAttribute("href") !== next) l.setAttribute("href", next);
@@ -156,7 +156,7 @@ export default function ThemeSync() {
       const paper = getComputedStyle(document.documentElement).getPropertyValue("--color-paper").trim();
       meta!.setAttribute(
         "content",
-        paper || (document.documentElement.classList.contains("dark") ? "#03060e" : "#ffffff"),
+        paper || (document.documentElement.classList.contains("dark") ? "#050607" : "#ffffff"),
       );
     };
     const schedule = () => {

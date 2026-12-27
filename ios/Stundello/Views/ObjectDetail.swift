@@ -240,6 +240,8 @@ struct ObjectDetailView: View {
     @State private var record: SiteRecord?
     @State private var loaded = false
     @State private var sheet: Sheet?
+    @State private var openTask: String?
+    private struct IdBox: Identifiable { let id: String }
     @State private var file: URL?
     /// Zeichen und Farbe, direkt vom Zeichen im Kopf aus.
     @State private var looking = false
@@ -267,6 +269,10 @@ struct ObjectDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 hero
+                // Zuerst: wer ist gerade hier? (Stefan, 26.12.2026, 22:17)
+                if !HereNow.people(row.name, state, known: row.liveNow ?? []).isEmpty {
+                    HereNow(site: row.name, known: row.liveNow ?? [], face: 42).padding(16).cardGround(26).environment(\.onCard, true).transition(.opacity)
+                }
                 if state.activeShift == nil {
                     Button { Haptics.firm(); dismiss(); state.startHere(row.name) } label: {
                         HStack(spacing: 9) {
@@ -461,7 +467,7 @@ struct ObjectDetailView: View {
 
     private func tile(_ value: String, _ label: String) -> some View {
         VStack(spacing: 1) {
-            Text(value).font(.pt(20, .heavy)).tracking(-0.4).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+            Text(value).font(.pt(20, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
             Text(label).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
         }
         .frame(maxWidth: .infinity)
@@ -581,18 +587,18 @@ struct ObjectDetailView: View {
             HStack(spacing: 14) {
                 VStack(spacing: -1) {
                     Text(d.map { $0.formatted(.dateTime.weekday(.abbreviated)) } ?? "").font(.pt(14, .semibold)).opacity(0.85)
-                    Text(d.map { $0.formatted(.dateTime.day()) } ?? "").font(.pt(20, .heavy)).tracking(-0.4).monospacedDigit()
+                    Text(d.map { $0.formatted(.dateTime.day()) } ?? "").font(.pt(20, .heavy)).tracking(-0.4)
                 }
                 .foregroundStyle(today ? Palette.startGlyph : Palette.ink)
                 .frame(width: 52, height: 54)
-                .background(today ? Palette.action : Palette.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(today ? Palette.calm : Palette.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 VStack(alignment: .leading, spacing: 1) {
-                    Text([from, to].compactMap { $0 }.joined(separator: "–")).font(.pt(17, .semibold)).monospacedDigit().foregroundStyle(Palette.ink)
+                    Text([from, to].compactMap { $0 }.joined(separator: "–")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
                     Text([who?.display, moment(date, from, to)].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
                 }
                 Spacer(minLength: 0)
                 if let w = who { Avatar(name: w.display, size: 34, email: w.email, url: w.avatarUrl) }
-                else if let l = length(from, to) { Text(l).font(.pt(15, .semibold)).monospacedDigit().foregroundStyle(Palette.soft) }
+                else if let l = length(from, to) { Text(l).font(.pt(15, .semibold)).foregroundStyle(Palette.soft) }
             }
             .padding(.horizontal, 12).padding(.vertical, 8).contentShape(Rectangle())
         }
@@ -625,29 +631,37 @@ struct ObjectDetailView: View {
         return to.map { T("Geplant bis %@", $0) } ?? T("Heute")
     }
 
+    /// Jede Aufgabe mit dem Gesicht der Person, Stand als Zahl und einem Tipp in die Aufgabe (Stefan, 26.12.2026, 17:11). Die leeren Ringe
+    /// sahen aus wie Kästchen zum Abhaken und waren im Dunkeln kaum zu sehen.
     private func taskSection(_ tasks: [ObjectDetailResponse.TaskItem]) -> some View {
         section(T("Aufgaben"), trailing: (T("Neu"), { sheet = .task })) {
-            VStack(spacing: 0) {
-                ForEach(Array(tasks.prefix(8).enumerated()), id: \.element.id) { i, t in
-                    let done = t.progress?.done ?? 0, total = max(1, t.progress?.total ?? 1)
-                    HStack(spacing: 12) {
-                        ZStack {
-                            Circle().stroke(Palette.fill, lineWidth: 3.5)
-                            Circle().trim(from: 0, to: Double(done) / Double(total)).stroke(done >= total ? Palette.link : Palette.live, style: StrokeStyle(lineWidth: 3.5, lineCap: .round)).rotationEffect(.degrees(-90))
-                            if done >= total { Image(systemName: "checkmark").font(.mark(10, .heavy)).foregroundStyle(Palette.link) }
-                        }.frame(width: 26, height: 26)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(t.title).font(Typo.strong).foregroundStyle(done >= total ? Palette.faint : Palette.ink).strikethrough(done >= total, color: Palette.faint).lineLimit(2)
-                            Text([person(t.forEmail)?.display, t.date.flatMap { Fmt.date(fromDayKey: $0) }.map { Fmt.dayShort($0) }, "\(done)/\(total)"].compactMap { $0 }.joined(separator: " · "))
-                                .font(Typo.small).foregroundStyle(Palette.soft)
+            VStack(spacing: 10) {
+                ForEach(tasks.prefix(8)) { t in
+                    let done = t.progress?.done ?? 0, total = max(1, t.progress?.total ?? 1), full = done >= total
+                    let who = person(t.forEmail)?.display
+                    Button { Haptics.tap(); openTask = t.id } label: {
+                        HStack(spacing: 13) {
+                            if let who { Avatar(name: who, size: 42, email: t.forEmail, live: false) }
+                            else { Image(systemName: "checklist").font(.mark(17, .semibold)).foregroundStyle(Palette.soft).frame(width: 42, height: 42).background(Palette.fill, in: Circle()) }
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(t.title).font(.pt(17, .semibold)).foregroundStyle(full ? Palette.soft : Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
+                                Text([who?.components(separatedBy: " ").first ?? T("Noch niemand"), t.date.map { $0 == Fmt.dayKey(Date()) ? T("Heute") : Fmt.date(fromDayKey: $0).map { Fmt.dayShort($0) } ?? "" } ?? "", t.priority == "hoch" ? T("Wichtig") : ""].filter { !$0.isEmpty }.joined(separator: ", "))
+                                    .font(.pt(15, .medium)).foregroundStyle(t.priority == "hoch" && !full ? Spark.orange : Palette.soft).lineLimit(1)
+                            }
+                            Spacer(minLength: 8)
+                            if full { Image(systemName: "checkmark").font(.mark(16, .heavy)).foregroundStyle(Palette.link).accessibilityLabel(T("Erledigt")) }
+                            else { TaskCountChip(done: done, total: total) }
                         }
-                        Spacer(minLength: 0)
-                        if t.priority == "hoch" { Image(systemName: "flame.fill").foregroundStyle(Color(hex: 0xD93A2B)) }
+                        .padding(.leading, 14).padding(.trailing, 16).padding(.vertical, 13).frame(maxWidth: .infinity, alignment: .leading)
+                        .cardGround(24).contentShape(Rectangle())
                     }
-                    .padding(.horizontal, 14).padding(.vertical, 11)
+                    .buttonStyle(PressStyle())
                 }
             }
-            .cardGround(30).environment(\.onCard, true)
+            .environment(\.onCard, true)
+        }
+        .sheet(item: Binding(get: { openTask.map { IdBox(id: $0) } }, set: { openTask = $0?.id })) { box in
+            NavigationStack { TaskDetailView(taskId: box.id) }.environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet()
         }
     }
 
@@ -728,11 +742,10 @@ struct ObjectDetailView: View {
                         HStack(alignment: .top) {
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(m.earned == nil ? T("Hier gearbeitet") : T("Hier verdient")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
-                                Text(m.earned.map { Money.eur($0) } ?? worked(m.hours)).font(.pt(38, .heavy)).tracking(-1.2).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
+                                Text(m.earned.map { Money.eur($0) } ?? worked(m.hours)).font(.pt(38, .heavy)).tracking(-1.2).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
                                     .contentTransition(.numericText())
                             }
                             Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.faint).padding(.top, 5)
                         }
                         HStack(alignment: .top, spacing: 8) {
                             if m.earned != nil { mineFact(worked(m.hours), T("Gearbeitet")) }
@@ -744,13 +757,13 @@ struct ObjectDetailView: View {
                                 HStack {
                                     Text(T("Davon diesen Monat")).foregroundStyle(Palette.soft)
                                     Spacer(minLength: 8)
-                                    Text(Money.eur(em)).fontWeight(.semibold).monospacedDigit().foregroundStyle(Palette.ink)
+                                    Text(Money.eur(em)).fontWeight(.semibold).foregroundStyle(Palette.ink)
                                 }
                                 .font(.pt(15, .medium)).lineLimit(1)
                                 GeometryReader { g in
                                     ZStack(alignment: .leading) {
                                         Capsule().fill(Palette.fill)
-                                        Capsule().fill(Palette.action).frame(width: max(em > 0 ? 8 : 0, g.size.width * CGFloat(em / max(all, 0.01))))
+                                        Capsule().fill(Palette.calm).frame(width: max(em > 0 ? 8 : 0, g.size.width * CGFloat(em / max(all, 0.01))))
                                     }
                                 }
                                 .frame(height: 8)
@@ -771,7 +784,7 @@ struct ObjectDetailView: View {
 
     private func mineFact(_ v: String, _ l: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(v).font(.pt(17, .semibold)).monospacedDigit().foregroundStyle(Palette.ink)
+            Text(v).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
             Text(l).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
         }
         .lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
@@ -823,7 +836,7 @@ struct ObjectDetailView: View {
             if let c = coordinate {
                 // Ein Tipp öffnet Google Maps, lange halten fährt die Karte größer aus, mit zwei Fingern lässt sie sich zoomen.
                 Map(initialPosition: .region(MKCoordinateRegion(center: c, latitudinalMeters: 500, longitudinalMeters: 500)), interactionModes: [.zoom]) {
-                    Marker(row.name, coordinate: c).tint(SiteIconStore.shared.color(for: row.name))
+                    Annotation(row.name, coordinate: c, anchor: .bottom) { GlassPin() }.annotationTitles(.hidden)
                 }
                 .frame(height: mapBig ? 340 : 132)
                 .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
@@ -890,7 +903,7 @@ struct ObjectDetailView: View {
                 }
                 if let all {
                     Button(action: all) {
-                        HStack(spacing: 4) { Text(T("Alle")); Image(systemName: "chevron.right").font(.mark(11, .heavy)) }
+                        Text(T("Alle"))
                             .font(.pt(15, .bold)).foregroundStyle(Palette.link).frame(minHeight: 36).contentShape(Rectangle())
                     }
                     .buttonStyle(PressStyle())

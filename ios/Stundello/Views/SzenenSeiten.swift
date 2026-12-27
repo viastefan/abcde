@@ -1,12 +1,12 @@
 #if DEBUG
 import SwiftUI
 
-// Ganze Seiten für den Prüfstand (26.12.2026): `-szene 30` bis `61`. Alles Beispieldaten auf dem Gerät, keine Anfrage verlässt die App.
+// Ganze Seiten für den Prüfstand (26.12.2026): `-szene 30` bis `72`. Alles Beispieldaten auf dem Gerät, keine Anfrage verlässt die App.
 // Mit `-lang` steht die Seite doppelt so lang auf halber Größe da, dann passt auch das untere Ende ins Bild.
 
 enum SzenenSeiten {
-    static let nummern = 30...61
-    static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42].contains(nr) }
+    static let nummern = 30...72
+    static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71].contains(nr) }
 
     @MainActor @ViewBuilder
     static func seite(_ nr: Int, _ state: AppState) -> some View {
@@ -32,13 +32,35 @@ enum SzenenSeiten {
         case 47, 48, 49, 50: OnboardingView(startPage: nr == 47 ? 0 : nr == 48 ? 1 : nr == 49 ? 3 : 5) {}
         case 52: Blatt { AnnounceSheet(sites: [.init(name: "Praxis Dr. Sommer", count: 2), .init(name: "Büro am Stadtpark", count: 1)], people: personen.map { .init(name: $0.0, email: $0.1) }) {}.presentationDetents(Metrics.tall).schiftaSheet() }
         case 53: Blatt { CalendarNewEntrySheet(date: Date().addingTimeInterval(62 * 86_400), members: kalender, presetSite: "Praxis Dr. Sommer") {}.presentationDetents(Metrics.tall).schiftaSheet() }
-        case 54: NavigationStack { ScrollView { DayWagesCard(home: true, team: uebersicht).padding(20) }.pageBackground() }
+        case 54: NavigationStack { ScrollView { VStack(alignment: .leading, spacing: 34) {
+            DayWagesCard(home: true, team: uebersicht)
+            VStack(alignment: .leading, spacing: Metrics.headingGap) { Text(T("Heute geplant")).sectionHead(); PlannedDayCard(own: eigenerTag, team: uebersicht) }
+        }.padding(20) }.pageBackground() }
+        case 72: NavigationStack { MarketView() }
         case 55: Blatt { FaceSheet().presentationDetents(Metrics.tall).schiftaSheet() }
         case 56: Blatt { AvatarStudio(make: AvatarLists.start) { _ in }.presentationDetents(Metrics.tall).schiftaSheet() }
         case 57: Abgleich()
         case 58: NavigationStack { ApprovalsView() }
+        case 62, 63: Blatt { Raumblatt(nello: nr == 62).presentationDetents(Metrics.tall).schiftaSheet() }
+        case 64: SitesView()
+        case 65, 66:
+            Blatt { ProblemSheet(problem: nr == 65 ? Problem(error: T("Keine Verbindung. Bitte prüfe dein Netz."), retry: {}) : Problem()) { _ in }
+                .sheetGround().presentationDetents([.fraction(nr == 65 ? 0.72 : 0.62)]).schiftaSheet() }
+        case 68:
+            Blatt { ScrollView { HintCard(rows: [(T("Zugang"), "Schlüssel im Tresor am Empfang, Hintereingang nutzen."), (T("Material"), "Desinfektionsmittel im Abstellraum links."), (T("Wichtig"), "Alarm vor dem Öffnen ausschalten.")]).padding(20).padding(.top, 20) }
+                .sheetGround().presentationDetents(Metrics.tall).schiftaSheet() }
+        case 69: Blatt { ProfileCard(name: "Lena Hofer", industry: "Reinigung") { _ in ProfileCardKey(symbol: "bubble.left", title: T("Nachricht")); ProfileCardKey(symbol: "phone") }
+                .padding(20).padding(.top, 14).sheetGround().presentationDetents([.height(480)]).schiftaSheet() }
+        case 70: NavigationStack { ScrollView { VStack(alignment: .leading, spacing: 34) {
+            QuickAccessStrip(isLead: false, asList: true)
+            HomeObjectsSection(); EmployerCard(); PointsChip()
+            HStack { Text(T("Aufgaben")).sectionHead(); CountPill(4) }
+            QuietButton(title: T("Fortfahren")) {}
+        }.padding(20) }.pageBackground() }
+        case 71: ZStack { NavigationStack { ScrollView { HomeObjectsSection().padding(20) }.pageBackground() }; MiniSearch(open: true) }
+        case 67: MainTabView().onAppear { state.selectedTab = 0 }
         case 60: MainTabView().onAppear { state.selectedTab = 1 }
-        case 59: HStack(spacing: 6) { ForEach([VoiceCloud.Mood.listen, .think, .speak], id: \.self) { m in ZStack { VoiceCloud(size: 112, mood: m, level: 0.5); AvenIris(size: 70, mood: .speaking).environment(\.colorScheme, .dark) } } }.frame(maxWidth: .infinity, maxHeight: .infinity).background(Palette.paper)
+        case 59: HStack(spacing: 20) { ForEach([AvenIris.Mood.listening, .thinking, .speaking], id: \.self) { m in AvenIris(size: 100, mood: m) } }.frame(maxWidth: .infinity, maxHeight: .infinity).background(Palette.paper)
         default: Blatt { AppearanceSheet().presentationDetents([.fraction(0.72), .large]).schiftaSheet() }
         }
     }
@@ -49,6 +71,10 @@ enum SzenenSeiten {
         return try? JSONDecoder().decode(T.self, from: d)
     }
     private static var kalender: [CalMember] { lies("api/admin/calendar", "members") ?? [] }
+    private static var eigenerTag: [ScheduleEntry] {
+        let l: [[String: Any]] = [["id": "e1", "date": tag(0), "startTime": "07:00", "endTime": "08:00", "label": "Praxis Dr. Sommer", "title": "Kontrolle", "note": "Zusammen mit Frau Dr. Sommer"]]
+        return ((try? JSONSerialization.data(withJSONObject: l)).flatMap { try? JSONDecoder().decode([ScheduleEntry].self, from: $0) }) ?? []
+    }
     private static var uebersicht: [OverviewMember] { lies("api/admin/overview", "members") ?? [] }
 
     /// Ein Fenster über einer Seite.
@@ -56,6 +82,21 @@ enum SzenenSeiten {
         @ViewBuilder let inhalt: () -> C
         @State private var offen = false
         var body: some View { WelcomeView().sheet(isPresented: $offen) { inhalt() }.onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { offen = true } } }
+    }
+
+    private struct Raumblatt: View {
+        let nello: Bool
+        @StateObject private var model = RoomsModel()
+        var body: some View {
+            Group { if model.rooms.isEmpty { Color.clear } else if nello { NelloRooms(model: model) } else { RoomPage(id: "5", model: model) } }
+                .task { await model.load("Praxis Dr. Sommer") }
+        }
+    }
+
+    nonisolated static var raumwunsch: [String: Any] {
+        ["draft": [["id": "2", "name": "WC", "focus": "Auf Kalk achten", "change": "hoch"], ["id": "4", "name": "Küche", "focus": "", "change": "hoch"], ["id": "1", "name": "Behandlungsraum 1", "focus": "Griffe und Lichtschalter"],
+                   ["name": "Teeküche", "focus": "", "change": "neu"], ["id": "5", "name": "Flur", "focus": ""]] as [[String: Any]],
+         "removed": [["id": "3", "name": "Empfang", "focus": ""]]]
     }
 
     /// Beispielfotos der Website und was die Erkennung daraus baut.
@@ -99,6 +140,8 @@ enum SzenenSeiten {
 
     nonisolated static func antwort(_ path: String, _ query: [String: String]) -> Any? {
         switch path {
+        case "api/profile/card":
+            return ["card": ["email": "lena@beispiel.de", "name": "Lena Hofer", "role": "worker", "company": "Glanzwerk Landshut", "since": "2024-04-01", "monthMinutes": 4260, "shifts": 26, "working": true, "about": "Ich mag es, wenn es glänzt."] as [String: Any]]
         case "api/game/me":
             return ["enabled": true, "balance": 340, "available": 340, "lifetime": 640,
                     "level": ["level": 3, "name": "Glanzprofi", "from": 500, "nextAt": 900, "nextName": "Meister", "progress": 0.42, "toGo": 260] as [String: Any],
@@ -122,18 +165,20 @@ enum SzenenSeiten {
                                                                             ["id": "b", "email": "lena@beispiel.de", "name": "Lena Hofer", "label": "Praxis Dr. Sommer", "status": "running", "startAt": iso(-95), "minutes": 95, "wage": 64.27] as [String: Any]]] as [String: Any]
         case "api/keys":
             return ["role": "lead", "keys": [["id": "1", "siteName": "Praxis Dr. Sommer", "label": "Haupteingang", "holderName": "Lena Hofer", "holderEmail": "lena@beispiel.de"], ["id": "2", "siteName": "Praxis Dr. Sommer", "label": "Keller"], ["id": "3", "siteName": "Kita Sonnenhof", "label": "Tor", "note": "Klemmt etwas, fest drehen"]]] as [String: Any]
+        case "api/rooms" where query["site"] != nil:
+            return ["rooms": [["id": "1", "name": "Behandlungsraum 1", "focus": "Griffe und Lichtschalter"], ["id": "2", "name": "WC", "focus": "Armaturen und Fugen"], ["id": "3", "name": "Empfang"], ["id": "4", "name": "Küche"], ["id": "5", "name": "Flur"]], "today": tag(0), "canEdit": true, "tarif": "ultra", "starter": ["WC", "Küche", "Empfang", "Flur"]] as [String: Any]
         case "api/notifications":
-            return ["unread": 2, "notifications": [["id": "1", "kind": "chat", "title": "Anna Berger", "body": "Danke euch, bis morgen", "createdAt": iso(-30)], ["id": "2", "kind": "shift.end", "title": "Anna hat die Schicht beendet", "body": "2:30 Std., Büro am Stadtpark", "createdAt": iso(-90)], ["id": "3", "kind": "material", "title": "Material bestellt", "body": "Glasreiniger, 4 Flaschen", "createdAt": iso(-60 * 40), "readAt": iso(-60 * 30)]]] as [String: Any]
+            return ["unread": 6, "notifications": [["id": "8", "kind": "shift.start", "title": "Marco hat noch nicht begonnen", "body": "Kita Sonnenhof, geplant ab 07:00 Uhr", "level": "dringend", "createdAt": iso(-12)], ["id": "9", "kind": "contract.deadline", "title": "Frist am Objekt Praxis Dr. Sommer", "body": "Kündigen geht noch bis 15.01.2027.", "level": "wichtig", "createdAt": iso(-20)], ["id": "1", "kind": "chat.message", "title": "Anna Berger", "body": "Danke euch, bis morgen", "createdAt": iso(-30)], ["id": "12", "kind": "chat.message", "title": "Anna Berger", "body": "Schlüssel liegt im Kasten", "createdAt": iso(-32)], ["id": "14", "kind": "chat.message", "title": "Anna Berger", "body": "Bin fertig", "createdAt": iso(-34)], ["id": "2", "kind": "shift.end", "title": "Anna hat die Schicht beendet", "body": "2:30 Std., Büro am Stadtpark", "createdAt": iso(-90)], ["id": "3", "kind": "material", "title": "Material bestellt", "body": "Glasreiniger, 4 Flaschen", "createdAt": iso(-60 * 40), "readAt": iso(-60 * 30)]]] as [String: Any]
         case "api/wishes": return ["wishes": [["id": "1", "text": "Bitte eine Karte mit allen Objekten.", "status": "in_arbeit"], ["id": "2", "text": "Dunkler Modus wäre schön.", "status": "live"]]]
         case "api/admin/overview":
             return ["members": [["name": "Lena Hofer", "email": "lena@beispiel.de", "active": ["status": "running", "startAt": iso(-95), "label": "Praxis Dr. Sommer"], "todayPlan": [["label": "Praxis Dr. Sommer", "startTime": "08:00", "endTime": "23:00"]]] as [String: Any],
                                 ["name": "Anna Berger", "email": "anna@beispiel.de", "active": ["status": "paused", "startAt": iso(-200), "breakStartedAt": iso(-9), "label": "Büro am Stadtpark"]] as [String: Any],
-                                ["name": "Marco Weiß", "email": "marco@beispiel.de"]]]
+                                ["name": "Marco Weiß", "email": "marco@beispiel.de", "todayPlan": [["label": "Kita Sonnenhof", "startTime": "14:00", "endTime": "16:30"]]] as [String: Any]]]
         case "api/objects":
             if query["id"] != nil {
                 return ["object": ["site": ["name": "Praxis Dr. Sommer", "address": "Altstadt 12, 84028 Landshut", "lat": 48.5369, "lng": 12.1522],
                                    "people": [["email": "lena@beispiel.de", "name": "Lena Hofer", "hourlyRate": 15.0, "assigned": true], ["email": "anna@beispiel.de", "name": "Anna Berger", "assigned": true]],
-                                   "tasks": [["id": "t", "title": "Fenster im Wartezimmer", "progress": ["done": 1, "total": 3]]], "numbers": ["shifts": 14, "hours": 42.0, "byPerson": [["email": "lena@beispiel.de", "minutes": 1980, "shifts": 11], ["email": "anna@beispiel.de", "minutes": 540, "shifts": 3]]],
+                                   "tasks": [["id": "t", "title": "Fenster im Wartezimmer", "forEmail": "lena@beispiel.de", "date": tag(0), "progress": ["done": 1, "total": 3]] as [String: Any], ["id": "t2", "title": "Konferenzraum für den Kundentermin vorbereiten", "priority": "hoch", "date": tag(0), "progress": ["done": 0, "total": 2]] as [String: Any], ["id": "t3", "title": "Flur saugen und wischen", "forEmail": "anna@beispiel.de", "date": tag(-1), "progress": ["done": 2, "total": 2]] as [String: Any]], "numbers": ["shifts": 14, "hours": 42.0, "byPerson": [["email": "lena@beispiel.de", "minutes": 1980, "shifts": 11], ["email": "anna@beispiel.de", "minutes": 540, "shifts": 3]]],
                                    "file": ["contract": ["billing": "pauschale", "amount": 890.0], "customer": ["company": "Praxis Dr. Sommer", "contactName": "Dr. Eva Sommer", "phone": "0871 123456", "email": "praxis@beispiel.de"]],
                                    "economics": ["revenue": 890.0, "labor": 495.0, "laborComplete": false, "margin": 395.0, "marginPct": 44.4, "billing": "pauschale", "amount": 890.0]] as [String: Any]]
             }

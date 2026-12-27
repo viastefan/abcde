@@ -11,7 +11,6 @@
  * Geräte, die der Nutzer in den Einstellungen aktiviert hat.
  */
 import { after } from "next/server";
-import { touchPulse } from "./pulse";
 import { randomUUID } from "crypto";
 import { BRAND } from "./brand";
 import { mailLayout, sendMail } from "./mail";
@@ -82,9 +81,14 @@ export async function notifyUser(opts: {
   ref?: AppNotification["ref"];
   plan?: AppNotification["plan"];
   files?: AppNotification["files"];
+  /** Wer es ausgelöst hat; ohne Angabe die Person, die gerade angemeldet ist. */
+  from?: string;
   /** true = zusätzlich per Mail versuchen (nur mit Schlüssel wirksam). */
   mail?: boolean;
 }): Promise<AppNotification> {
+  const to = opts.userEmail.toLowerCase();
+  // In Hintergrundläufen gibt es keine angemeldete Person: dann hat es niemand ausgelöst, und es gibt niemanden zum Antworten.
+  const from = (opts.from || (await import("./session").then((m) => m.currentUser()).catch(() => null))?.email || "").toLowerCase();
   const note: AppNotification = {
     id: randomUUID(),
     userEmail: opts.userEmail.toLowerCase(),
@@ -93,12 +97,12 @@ export async function notifyUser(opts: {
     title: opts.title.slice(0, 120),
     body: opts.body.slice(0, 400),
     ...(opts.ref ? { ref: opts.ref } : {}),
+    ...(from && from !== to ? { from } : {}),
     ...(opts.plan ? { plan: opts.plan } : {}),
     ...(opts.files?.length ? { files: opts.files.slice(0, 4) } : {}),
     createdAt: new Date().toISOString(),
   };
   await putJson(notificationPath(note.userEmail, note.id), note);
-  await touchPulse(note.companyId);
   // Web-Push zusätzlich (Einstellungen des Nutzers entscheiden:
   // Master-Schalter, Typ-Schalter, Ruhezeiten — lib/push.ts).
   // Ohne VAPID- und Apple-Schlüssel passiert ehrlich nichts.

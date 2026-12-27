@@ -265,7 +265,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
       if (!out.some((d) => d.color === c)) out.push({ color: c, own });
       if (out.length >= 3) break;
     }
-    if (out.length < 3 && absenceDays.has(date)) out.push({ color: "#56627b", own: true, kind: "abs" });
+    if (out.length < 3 && absenceDays.has(date)) out.push({ color: "#606162", own: true, kind: "abs" });
     if (out.length < 3 && inspections.some((i) => i.at.slice(0, 10) === date)) out.push({ color: "currentColor", own: true, kind: "insp" });
     return out;
   }
@@ -789,7 +789,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
           {(view !== "tag" || dayNote(selectedDay)) && (
           <h3 className="mt-7 text-[22px] font-extrabold tracking-[-0.02em]">
             {view !== "tag" && fmtDay(selectedDay, locale)}
-            {dayNote(selectedDay) && <span className={`${view !== "tag" ? "ml-2" : ""} ${dayNote(selectedDay)!.holiday ? "text-primary" : "text-faint"}`}>{dayNote(selectedDay)!.name}</span>}
+            {dayNote(selectedDay) && <span className={`${view !== "tag" ? "mt-0.5 block text-[17px] font-semibold tracking-normal sm:ml-2 sm:mt-0 sm:inline sm:text-[22px] sm:font-extrabold" : ""} ${dayNote(selectedDay)!.holiday ? "text-primary" : "text-faint"}`}>{dayNote(selectedDay)!.name}</span>}
           </h3>
           )}
           {itemsFor(selectedDay).length === 0 ? (
@@ -959,7 +959,7 @@ const field = "h-11 w-full rounded-2xl bg-fill px-4 text-[16px] font-medium outl
 const primaryBtn = "inline-flex h-11 w-full items-center justify-center rounded-full bg-ink text-[15px] font-semibold text-paper transition active:scale-[0.98] disabled:opacity-40";
 
 function Note({ tone, children }: { tone: "ok" | "warn" | "err"; children: React.ReactNode }) {
-  const cls = tone === "ok" ? "bg-live/10 text-live" : tone === "warn" ? "bg-[#4373bb] text-[#253f66] dark:bg-[#3a3122] dark:text-[#416fb4]" : "bg-danger/10 text-danger";
+  const cls = tone === "ok" ? "bg-live/10 text-live" : tone === "warn" ? "bg-[#56a1f1] text-[#141414] dark:bg-[#3a3122] dark:text-[#509ef0]" : "bg-danger/10 text-danger";
   return <p className={`rounded-2xl px-4 py-3 text-[15px] font-semibold ${cls}`}>{children}</p>;
 }
 
@@ -1080,7 +1080,7 @@ function AiBar({
                     <span className="min-w-0 flex-1">
                       <span className="block text-[15px] font-semibold leading-snug">{p.label}</span>
                       {p.warnings?.map((w) => (
-                        <span key={w} className="mt-0.5 block text-[14px] font-medium text-[#253f66] dark:text-[#416fb4]">
+                        <span key={w} className="mt-0.5 block text-[14px] font-medium text-[#141414] dark:text-[#509ef0]">
                           {w}
                         </span>
                       ))}
@@ -1532,7 +1532,7 @@ function NewEntry({ date, people, me, absent = [], onDone }: { date: string; peo
           <TimeInput className={field}  value={end} onChange={(e) => { touched.current = true; setEnd(e.target.value); }} aria-label={tr("cal.end")} />
         </div>
         {clashNow && (
-          <div className="rounded-2xl bg-[#fbe9e3] px-4 py-3 text-[14.5px] font-semibold text-[#9a2f17] dark:bg-[#3a2621] dark:text-[#3e69ab]" role="alert">
+          <div className="rounded-2xl bg-[#fbe9e3] px-4 py-3 text-[14.5px] font-semibold text-[#9a2f17] dark:bg-[#3a2621] dark:text-[#4798ee]" role="alert">
             Überschneidung: {first || "Die Person"} ist {clashNow.startTime}{clashNow.endTime ? `–${clashNow.endTime}` : ""} bei {clashNow.label || clashNow.title}.
             <button
               type="button"

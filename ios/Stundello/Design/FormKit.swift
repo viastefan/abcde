@@ -48,6 +48,25 @@ struct FormSheet<Content: View>: View {
     }
 }
 
+/// Inhalt scrollt, die Haupttasten bleiben immer unten angeheftet, auch wenn der Inhalt kurz oder lang ist
+/// (Stefan, 26.12.2026, 17:12: „Buttons, wenn der Inhalt zu klein ist, immer unten anheften"). Gleicher Abstand zum Rand in jedem Fenster.
+struct FootScroll<Content: View, Foot: View>: View {
+    @ViewBuilder let content: Content
+    @ViewBuilder let foot: Foot
+    var body: some View {
+        ScrollView { content }
+            .scrollBounceBehavior(.basedOnSize)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                VStack(spacing: 10) { foot }
+                    .frame(maxWidth: .infinity).padding(.horizontal, Metrics.pagePadding).padding(.top, 16).padding(.bottom, 4)
+                    .background {
+                        LinearGradient(stops: [.init(color: Palette.paper.opacity(0), location: 0), .init(color: Palette.paper.opacity(0.94), location: 0.24)], startPoint: .top, endPoint: .bottom)
+                            .ignoresSafeArea(edges: .bottom).allowsHitTesting(false)
+                    }
+            }
+    }
+}
+
 /// Großes Feld ohne Kasten: hier wird geschrieben.
 struct FormHero: View {
     let hint: String
@@ -80,13 +99,14 @@ struct FormRowLabel: View {
         HStack(spacing: 12) {
             // „i3d-…" sind die 3D-Zeichen der App, alles andere Apple-Symbole.
             if symbol.hasPrefix("i3d-") {
-                Image(symbol).resizable().scaledToFit().frame(width: 36, height: 36).padding(.leading, -4)
+                // Feine Linie wie unter „Mehr".
+                GlowIcon(name: String(symbol.dropFirst(4)), size: 28)
             } else {
                 Image(systemName: symbol).font(.mark(18, .semibold)).foregroundStyle(Palette.ink).frame(width: 28)
             }
             Text(title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).layoutPriority(1)
             Spacer(minLength: 4)
-            Text(value).minimumScaleFactor(0.8).font(Typo.body).foregroundStyle(missing ? Palette.link : Palette.soft).lineLimit(1)
+            Text(value).minimumScaleFactor(0.8).font(Typo.body).foregroundStyle(Palette.soft).lineLimit(1)
             Image(systemName: "chevron.down").font(.mark(12, .bold)).foregroundStyle(Palette.faint)
                 .rotationEffect(.degrees(open == nil ? -90 : open == true ? 180 : 0))
         }
@@ -137,7 +157,7 @@ struct FaceChip: View {
                 Text(name.split(separator: " ").first.map(String.init) ?? name).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink).lineLimit(1)
             }
             .padding(.leading, 4).padding(.trailing, 16).frame(height: 46)
-            .background(on ? Palette.action : Palette.fill, in: Capsule())
+            .background(on ? Palette.calm : Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityLabel(name).accessibilityAddTraits(on ? .isSelected : [])
     }
@@ -157,7 +177,7 @@ struct PickChip<Lead: View>: View {
             }
             .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
             .padding(.horizontal, 17).frame(minHeight: 42)
-            .background(on ? Palette.action : Palette.fill, in: Capsule())
+            .background(on ? Palette.calm : Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }

@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
+import Iris from "./Iris";
 import { useSpeechInput } from "@/lib/useSpeechInput";
 
 /**
@@ -74,7 +75,7 @@ export default function NelloFill({ topic, example, known, form, onFields }: {
     const done = step === "fertig";
     return (
       <button type="button" className="nf-start" disabled={busy} onClick={() => { setProblem(""); if (form && !done) void send(""); else { setAsk(null); setStep("sagen"); window.setTimeout(() => box.current?.focus({ preventScroll: true }), 60); } }}>
-        <span className={`nf-mark ${done ? "is-done" : ""}`} aria-hidden>{done ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg> : <i />}</span>
+        <span className={`nf-mark ${done ? "is-done" : ""}`} aria-hidden>{done ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg> : <Iris size={34} tone="farben" />}</span>
         <span className="nf-txt"><b>{t(done ? "nf.done" : "nf.title")}</b><span>{t(done ? "nf.doneSub" : "nf.sub")}</span></span>
         <span className="nf-mic"><Mic /></span>
       </button>
