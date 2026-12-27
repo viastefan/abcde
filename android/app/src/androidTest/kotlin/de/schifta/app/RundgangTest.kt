@@ -349,6 +349,8 @@ class RundgangTest {
         tabs("ma", isLead = false)
         chat("ma")
         aven("ma")
+        card("ma")
+        inbox("ma")
         areas("ma", isLead = false)
         signOut()
         assertTrue(problems.joinToString("\n"), problems.isEmpty())
@@ -363,7 +365,10 @@ class RundgangTest {
         sitePhoto()
         aven("le")
         connect()
+        card("le")
+        inbox("le")
         areas("le", isLead = true)
+        dark("le")
         signOut()
         assertTrue(problems.joinToString("\n"), problems.isEmpty())
     }
@@ -387,6 +392,68 @@ class RundgangTest {
         photo("$prefix-aven-antwort")
         device.pressBack()
         need(s(R.string.tab_plan))
+    }
+
+    /** Meine Karte: Vorderseite, umdrehen zum Archiv, wieder schließen. Das Archiv wird nicht eingeschaltet. */
+    private fun card(prefix: String) {
+        bar(R.string.settings_title)
+        top()
+        need(s(R.string.card_view)).click()
+        val turn = find(s(R.string.archive_qr), 10_000)
+        Thread.sleep(1_500)
+        photo("$prefix-karte")
+        if (turn == null) problems += "$prefix: Karte lässt sich nicht drehen" else {
+            turn.click()
+            if (find(s(R.string.archive_title), 6_000) == null) problems += "$prefix: Rückseite der Karte fehlt"
+            Thread.sleep(1_500)
+            photo("$prefix-karte-hinten")
+        }
+        need(s(R.string.preview)).click()
+        Thread.sleep(2_500)
+        photo("$prefix-karte-vorschau")
+        device.pressBack()
+        if (find(s(R.string.tab_plan), 6_000) == null) device.pressBack()
+        need(s(R.string.tab_plan))
+    }
+
+    private fun inbox(prefix: String) {
+        bar(R.string.settings_title)
+        top()
+        (reach(s(R.string.tab_inbox), 0.78) ?: need(s(R.string.tab_inbox))).click()
+        Thread.sleep(3_000)
+        photo("$prefix-nachrichten")
+        device.pressBack()
+        need(s(R.string.tab_plan))
+    }
+
+    /** Die wichtigsten Seiten im dunklen Aussehen und Heute weiter unten. Einmal genügt, auf dem Gerät für die Store-Bilder. */
+    private fun dark(prefix: String) {
+        if (Build.VERSION.SDK_INT != 34) return
+        bar(R.string.tab_today)
+        val x = device.displayWidth / 2
+        val down = { repeat(2) { device.swipe(x, device.displayHeight * 7 / 10, x, device.displayHeight * 3 / 10, 25); Thread.sleep(600) } }
+        down()
+        Thread.sleep(1_000)
+        photo("$prefix-heute-unten")
+        device.executeShellCommand("cmd uimode night yes")
+        Thread.sleep(4_000)
+        listOf(R.string.tab_today, R.string.team_title, R.string.sites_title, R.string.settings_title).forEach { id ->
+            bar(id)
+            top()
+            Thread.sleep(1_500)
+            photo("$prefix-dunkel-" + context.resources.getResourceEntryName(id))
+        }
+        need(s(R.string.card_view)).click()
+        Thread.sleep(2_500)
+        photo("$prefix-dunkel-karte")
+        device.pressBack()
+        need(s(R.string.tab_plan))
+        bar(R.string.tab_today)
+        down()
+        Thread.sleep(1_000)
+        photo("$prefix-dunkel-heute-unten")
+        device.executeShellCommand("cmd uimode night no")
+        Thread.sleep(3_000)
     }
 
     /** KI verbinden: Adresse, KIs und Zugänge sind da. */

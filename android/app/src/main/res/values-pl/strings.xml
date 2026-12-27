@@ -121,7 +121,7 @@
     <string name="area_absences">Nieobecności</string>
     <string name="area_earnings">Zarobki</string>
     <string name="area_learn">Wiedza</string>
-    <string name="area_progress">Postępy</string>
+    <string name="area_progress">Punkty i nagrody</string>
     <string name="area_market">Rynek zleceń</string>
     <string name="area_contracts">Umowy</string>
     <string name="area_invoices">Faktury</string>
@@ -208,7 +208,7 @@
     <string name="tab_tasks">Zadania</string>
     <string name="tab_plan">Grafik</string>
     <string name="tab_chat">Czat</string>
-    <string name="tab_inbox">Skrzynka</string>
+    <string name="tab_inbox">Wiadomości</string>
     <string name="hello_name">Cześć, %1$s</string>
     <string name="where_today">Gdzie pracujesz?</string>
     <string name="start_confirm_title">Zacząć zmianę?</string>

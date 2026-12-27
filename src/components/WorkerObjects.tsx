@@ -6,6 +6,7 @@
  * und den eigenen Stunden. Ein Tipp öffnet alles dazu: Weg, kommende Einsätze,
  * PDF mit den eigenen Zeiten dort.
  */
+import { WordLoader } from "@/components/Logo";
 import { mapsDest } from "@/lib/geo";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useT } from "@/lib/i18n/client";
@@ -69,6 +70,7 @@ export default function WorkerObjects({ userEmail }: { userEmail?: string }) {
   return (
     <section>
       <h2 className="page-title">{t("obj.mine")}</h2>
+      {!sites && <WordLoader />}
       {sites && list.length === 0 && <p className="mt-6 text-[17px] font-semibold text-soft">{t("obj.none")}</p>}
       <ul className="wo-grid">
         {list.map((it) => (
