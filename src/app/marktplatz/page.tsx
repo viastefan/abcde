@@ -4,7 +4,8 @@ import { CtaBand, SiteFooter, SiteHeader, siteScopeClass } from "@/components/Si
 import SiteChat from "@/components/SiteChat";
 import MarktBuehne from "@/components/site/MarktBuehne";
 import TeamBand from "@/components/site/TeamBand";
-import MarktFilm, { MarktTafeln, MarktWand } from "@/components/site/MarktFilm";
+import MarktReise from "@/components/site/MarktReise";
+import { MarktTafeln, MarktWand } from "@/components/site/MarktFilm";
 import { SbnFragen, SbnMehr, faqLd } from "@/components/site/SeitenTeile";
 import { getServerT } from "@/lib/i18n/server";
 
@@ -14,8 +15,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Marktplatz als Scroll-Film (Stefan, 26.12.2026): Auftakt und die vier Schritte laufen als Szenen
- * auf einer stehenden Leinwand (MarktFilm), danach Beispielansicht, zwei Tafeln, Fotowand, Team, Fragen.
+ * Marktplatz als Kamerafahrt (Stefan, 27.12.2026): Auftakt und die vier Schritte gehen ineinander über,
+ * über den ganzen Bildschirm (MarktReise), danach Beispielansicht, zwei Tafeln, Fotowand, Team, Fragen.
  */
 export default async function MarktplatzPage() {
   const { t } = await getServerT();
@@ -26,7 +27,7 @@ export default async function MarktplatzPage() {
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd(fragen)) }} />
         <div className="sbn mpn">
-          <MarktFilm />
+          <MarktReise />
 
           <div id="marktplatz"><MarktBuehne /></div>
 

@@ -128,7 +128,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
 
   /* ══ Übrige Seiten ══ */
   /* Jede Unterseite beginnt unter demselben hellen Himmel wie die Startseite */
-  &:not(.dark) .site-scope:not(:has(.hero-rauch, .fk-hero, .mf, .px-hero)) { background-image: radial-gradient(50% 78% at 92% 0%, rgb(147 203 254 / .5), transparent 72%), radial-gradient(44% 70% at 4% 6%, rgb(198 225 254 / .85), transparent 72%), radial-gradient(28% 44% at 74% 58%, rgb(255 244 222 / .8), transparent 72%), linear-gradient(180deg, #e4f1fe 0%, #f1f7fd 54%, #f7f7f7 100%) !important; background-size: 100% 640px !important; background-repeat: no-repeat !important; background-position: 0 0 !important; }
+  &:not(.dark) .site-scope:not(:has(.hero-rauch, .fk-hero, .mf, .mz, .px-hero)) { background-image: radial-gradient(50% 78% at 92% 0%, rgb(147 203 254 / .5), transparent 72%), radial-gradient(44% 70% at 4% 6%, rgb(198 225 254 / .85), transparent 72%), radial-gradient(28% 44% at 74% 58%, rgb(255 244 222 / .8), transparent 72%), linear-gradient(180deg, #e4f1fe 0%, #f1f7fd 54%, #f7f7f7 100%) !important; background-size: 100% 640px !important; background-repeat: no-repeat !important; background-position: 0 0 !important; }
   /* Anmeldung */
   & .au-root .lm-stage { background: var(--bahn) right bottom / auto 150% no-repeat, var(--himmel-tief) !important; }
   & .site-scope .hbn-lauf { background: var(--haupt) !important; opacity: 1 !important; }

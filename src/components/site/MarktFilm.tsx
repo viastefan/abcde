@@ -139,7 +139,7 @@ export default function MarktFilm() {
 
         {/* 3: Zusagen */}
         <div className={kl(3)}><div className="mf-i">
-          <div className="mf-bild">{bild("kraft")}</div>
+          <div className="mf-bild">{bild("kraft-2")}</div>
           {titel(3)}
           <div className="mf-g mf-profil" aria-hidden>
             <b>Anna</b><small>{t("site.mb.nah")} · 3 km</small>
