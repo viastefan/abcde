@@ -14,7 +14,7 @@
  * als Datensatz abgelegt (tmax/meta/lastjob.json) und im
  * Admin-Systemstatus angezeigt — ohne Geheimnisse, nur Zähler.
  */
-import { syncSeats } from "./billing";
+import { endExpired, syncSeats } from "./billing";
 import { clearLegacyAccessFields, hasLegacyAccessFields } from "./access";
 import { saveUser } from "./auth";
 import { listCompanies } from "./company";
@@ -85,6 +85,7 @@ export async function runBackgroundJobs(): Promise<JobReport> {
     await guard(`versicherung:${company.id}`, async () => (await import("./staff")).policyDue(company), 0);
     if (company.garantie) await guard(`garantie:${company.id}`, async () => (await import("./garantie")).garantieHinweis(company), false);
     if (company.billing?.subscriptionId) await guard(`seats:${company.id}`, () => syncSeats(company.id), undefined);
+    if (company.cancelEffectiveAt) await guard(`tarif-ende:${company.id}`, () => endExpired(company), false);
   }
 
   // Fertige Wünsche (lib/wuensche-live.ts) auf „Live" stellen und die Person benachrichtigen.

@@ -12,7 +12,7 @@ import ProblemHost from "./ProblemHost";
 import Logo from "./Logo";
 import { roleKindOf, type RoleKind } from "@/lib/rolehalo";
 import { setAdminEmail, setFaces } from "@/lib/admin-ring";
-import PreiseSheet from "./PreiseSheet";
+import PreiseSheet, { PreiseNachKasse } from "./PreiseSheet";
 import type { MemberRole, Shift, UserRole } from "@/lib/types";
 import Avatar from "./Avatar";
 import WelcomeSplash from "./WelcomeSplash";
@@ -2291,6 +2291,7 @@ export default function AppShell({
       <ShiftDetailHost />
       <AvenVoice />
       {!embed && <JoinOverlay />}
+      {!embed && <PreiseNachKasse />}
       {!embed && isAdmin && <DuePopup />}
       <ProfileHost />
       <ImportWizardHost />

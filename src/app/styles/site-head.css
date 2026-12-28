@@ -4403,7 +4403,7 @@ html.dark .site-scope.site-scope main .kp-more { color: #7db9f7; }
 
 /* "Stundello App" im Satz: nur das Logo (Punktkugel in Textfarbe), größer, auf der Zeile */
 html .site-scope.site-scope.site-scope main .pt .pt-app { display: inline; white-space: nowrap; gap: 0; margin: 0 0 0 .04em; }
-html .site-scope.site-scope.site-scope main .pt .pt-app .pt-logo { display: inline-block; width: 1.36em; height: 1.36em; margin: 0 .1em 0 0; vertical-align: -.3em; background: currentColor; -webkit-mask: url(/icons/fav-site-dm-192.png?v=91) center / contain no-repeat; mask: url(/icons/fav-site-dm-192.png?v=91) center / contain no-repeat; transform: none; box-shadow: none; }
+html .site-scope.site-scope.site-scope main .pt .pt-app .pt-logo { display: inline-block; width: 1.36em; height: 1.36em; margin: 0 .1em 0 0; vertical-align: -.3em; background: currentColor; -webkit-mask: url(/icons/fav-site-dm-192.png?v=101) center / contain no-repeat; mask: url(/icons/fav-site-dm-192.png?v=91) center / contain no-repeat; transform: none; box-shadow: none; }
 html .site-scope.site-scope.site-scope main .pt .pt-app > span { display: inline; }
 
 /* Nello-Film: Chat mit Eingabefeld unten */

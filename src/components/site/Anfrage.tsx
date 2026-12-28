@@ -8,7 +8,7 @@ import { useT } from "@/lib/i18n/client";
 import { TEAM_PREIS_EUR_PRO_PERSON, ULTRA_PREIS_EUR_PRO_PERSON } from "@/lib/tarif";
 
 /**
- * Anfrage im Typeform-Stil (Stefan, 17.12.2026): eine Frage pro Schritt, große Antwort-Kacheln,
+ * Anfrage im Typeform-Stil (Stefan, 17.12.2026): eine Frage pro Schritt, seit 28.12.2026 nur noch drei (Thema, Nachricht, Name und Kontakt), große Antwort-Kacheln,
  * Felder mit Platzhalter im Feld, der beim Antippen klein nach oben links wandert.
  * Zwei Wege: „passt" (Einstiegsfrage mit Tarif-Empfehlung) und „kontakt" (Anfrage an das Team).
  * Öffnen von überall: window.dispatchEvent(new CustomEvent("stundello:anfrage", { detail: { modus: "passt" } })).
@@ -54,13 +54,13 @@ const TX: Record<string, Record<Lang, string>> = {
   "t-wechsel-check": { de: "Wechsel-Check", en: "Switch check", pl: "Sprawdzenie przejścia", ru: "Проверка перехода" },
   "t-app-testen": { de: "App testen", en: "Try the app", pl: "Przetestuj aplikację", ru: "Попробовать приложение" },
   "t-frage": { de: "Frage zur App", en: "Question about the app", pl: "Pytanie o aplikację", ru: "Вопрос о приложении" },
-  "t-team-firma": { de: "Team und Firma", en: "Team and company", pl: "Zespół i firma", ru: "Команда и фирма" },
-  wer: { de: "Wer bist du?", en: "Who are you?", pl: "Kim jesteś?", ru: "Кто вы?" },
+  "t-support": { de: "Hilfe mit der App", en: "Help with the app", pl: "Pomoc z aplikacją", ru: "Помощь с приложением" },
+  hilfeF: { de: "Was klappt nicht?", en: "What is not working?", pl: "Co nie działa?", ru: "Что не работает?" },
+  frageF: { de: "Was möchtest du wissen?", en: "What would you like to know?", pl: "Co chcesz wiedzieć?", ru: "Что вы хотите узнать?" },
+  nachricht: { de: "Deine Nachricht", en: "Your message", pl: "Twoja wiadomość", ru: "Ваше сообщение" },
   name: { de: "Dein Name", en: "Your name", pl: "Twoje imię", ru: "Ваше имя" },
-  firma: { de: "Firma (optional)", en: "Company (optional)", pl: "Firma (opcjonalnie)", ru: "Фирма (необязательно)" },
   wie: { de: "Wie erreichen wir dich?", en: "How do we reach you?", pl: "Jak się z Tobą skontaktować?", ru: "Как с вами связаться?" },
   kontakt: { de: "E-Mail oder Telefon", en: "Email or phone", pl: "E-mail lub telefon", ru: "E-mail или телефон" },
-  teamF: { de: "Wie viele arbeiten bei dir im Einsatz?", en: "How many people work in the field?", pl: "Ile osób pracuje u Ciebie w terenie?", ru: "Сколько человек работает у вас на объектах?" },
   notizF: { de: "Was sollen wir vorher wissen?", en: "What should we know beforehand?", pl: "Co powinniśmy wiedzieć wcześniej?", ru: "Что нам стоит знать заранее?" },
   notiz: { de: "Deine Nachricht (optional)", en: "Your message (optional)", pl: "Twoja wiadomość (opcjonalnie)", ru: "Ваше сообщение (необязательно)" },
   skip: { de: "Überspringen", en: "Skip", pl: "Pomiń", ru: "Пропустить" },
@@ -78,7 +78,7 @@ const TX: Record<string, Record<Lang, string>> = {
 const TEAM = ["1-5", "6-20", "21-50", "50+"] as const;
 const PLAN = ["zettel", "excel", "app", "nix"] as const;
 const NEEDS = ["planung", "zeiten", "kontrollen", "lohn", "wechsel", "ki"] as const;
-const THEMEN = ["erstgespraech", "wechsel-check", "app-testen", "frage", "team-firma"] as const;
+const THEMEN = ["erstgespraech", "wechsel-check", "app-testen", "frage", "support"] as const;
 
 /** Eingabefeld: Platzhalter steht im Feld und wandert beim Antippen klein nach oben links. */
 export function Feld({ label, value, onChange, type = "text", autoFocus, name, autoComplete }: { label: string; value: string; onChange: (v: string) => void; type?: string; autoFocus?: boolean; name?: string; autoComplete?: string }) {
@@ -108,7 +108,6 @@ export default function Anfrage({ seite = false }: { seite?: boolean } = {}) {
   const [needs, setNeeds] = useState<string[]>([]);
   const [thema, setThema] = useState("");
   const [name, setName] = useState("");
-  const [firma, setFirma] = useState("");
   const [kontakt, setKontakt] = useState("");
   const [notiz, setNotiz] = useState("");
   const [status, setStatus] = useState<"" | "sendet" | "ok" | "fehler">("");
@@ -153,8 +152,11 @@ export default function Anfrage({ seite = false }: { seite?: boolean } = {}) {
     return "plus";
   })();
 
-  const schritte = modus === "passt" ? 4 : 5;
+  const schritte = modus === "passt" ? 4 : 3;
+  // Bei einer Frage oder einem Problem brauchen wir den Text, sonst ist er freiwillig.
+  const textNoetig = thema === "frage" || thema === "support" || thema === "";
   const weiter = () => setSchritt((s) => Math.min(s + 1, schritte));
+  const zuHilfe = () => { setModus("kontakt"); setThema("support"); setStatus(""); setSchritt(1); };
   const zuKontakt = () => { setModus("kontakt"); setThema("erstgespraech"); setSchritt(1); };
 
   const senden = async () => {
@@ -168,7 +170,8 @@ export default function Anfrage({ seite = false }: { seite?: boolean } = {}) {
         contact: kontakt,
         page: typeof window !== "undefined" ? window.location.pathname : "",
         source: "anfrage-dialog",
-        booking: { ...(firma ? { company: firma } : {}), ...(team ? { team } : {}), ...(needs.length ? { needs } : {}), ...(notiz.trim() ? { note: notiz.trim() } : {}) },
+        lang,
+        booking: { ...(team ? { team } : {}), ...(needs.length ? { needs } : {}), ...(notiz.trim() ? { note: notiz.trim() } : {}) },
       }),
     }).catch(() => null);
     if (r && r.ok) { setStatus("ok"); setSchritt(schritte); } else setStatus("fehler");
@@ -198,10 +201,8 @@ export default function Anfrage({ seite = false }: { seite?: boolean } = {}) {
     if (status === "ok") inhalt = (<div className="af-erg"><span className="af-okring" aria-hidden><svg viewBox="0 0 12 12" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6.4l2.3 2.3 4.7-5" /></svg></span><h2>{L("danke")}</h2><p className="af-text">{L("dankeP")}</p><div className="af-acts"><button type="button" className="af-go" onClick={() => setOffen(false)}>{L("schliessen")}</button></div></div>);
     else if (schritt === 0) inhalt = (<><h2>{L("worum")}</h2><div className="af-ks">{THEMEN.map((x) => <Kachel key={x} on={thema === x} onClick={() => { setThema(x); setTimeout(weiter, 180); }}>{L(`t-${x}`)}</Kachel>)}</div>
       <p className="af-direkt"><span>{L("direkt")}</span><a href={`https://wa.me/${WHATSAPP_NUMMER}`} target="_blank" rel="noopener noreferrer">WhatsApp</a><a href={`mailto:${KONTAKT_MAIL}`}>{L("mail")}</a><button type="button" onClick={() => { setOffenRoh(false); openSiteChat(); }}>{L("chat")}</button></p></>);
-    else if (schritt === 1) inhalt = (<form onSubmit={(e) => { e.preventDefault(); if (name.trim()) weiter(); }}><h2>{L("wer")}</h2><div className="af-felder"><Feld label={L("name")} value={name} onChange={setName} autoFocus name="name" autoComplete="name" /><Feld label={L("firma")} value={firma} onChange={setFirma} name="organization" autoComplete="organization" /></div><div className="af-acts"><button type="submit" className="af-go" disabled={!name.trim()}>{L("weiter")}</button></div></form>);
-    else if (schritt === 2) inhalt = (<><h2>{L("teamF")}</h2><div className="af-ks">{TEAM.map((x) => <Kachel key={x} on={team === x} onClick={() => { setTeam(x); setTimeout(weiter, 180); }}>{x}</Kachel>)}</div><div className="af-acts"><button type="button" className="af-zweit" onClick={weiter}>{L("skip")}</button></div></>);
-    else if (schritt === 3) inhalt = (<form onSubmit={(e) => { e.preventDefault(); weiter(); }}><h2>{L("notizF")}</h2><div className="af-felder"><div className={`af-feld${notiz ? " is-voll" : ""}`}><textarea id="af-notiz" rows={4} maxLength={1200} autoFocus placeholder={L("notiz")} aria-label={L("notiz")} value={notiz} onChange={(e) => setNotiz(e.target.value)} /></div></div><div className="af-acts"><button type="submit" className="af-go">{notiz.trim() ? L("weiter") : L("skip")}</button></div></form>);
-    else inhalt = (<form onSubmit={(e) => { e.preventDefault(); if (kontakt.trim()) senden(); }}><h2>{L("wie")}</h2><div className="af-felder"><Feld label={L("kontakt")} value={kontakt} onChange={setKontakt} autoFocus name="contact" autoComplete="email" /></div>{status === "fehler" && <p className="af-err">{L("fehler")}</p>}<div className="af-acts"><button type="submit" className="af-go" disabled={!kontakt.trim() || status === "sendet"}>{status === "sendet" ? L("sendet") : L("senden")}</button></div></form>);
+    else if (schritt === 1) inhalt = (<form onSubmit={(e) => { e.preventDefault(); if (notiz.trim() || !textNoetig) weiter(); }}><h2>{L(thema === "support" ? "hilfeF" : textNoetig ? "frageF" : "notizF")}</h2><div className="af-felder"><div className={`af-feld${notiz ? " is-voll" : ""}`}><textarea id="af-notiz" rows={4} maxLength={1200} autoFocus placeholder={L(textNoetig ? "nachricht" : "notiz")} aria-label={L("nachricht")} value={notiz} onChange={(e) => setNotiz(e.target.value)} /></div></div><div className="af-acts"><button type="submit" className="af-go" disabled={textNoetig && !notiz.trim()}>{notiz.trim() || textNoetig ? L("weiter") : L("skip")}</button></div></form>);
+    else inhalt = (<form onSubmit={(e) => { e.preventDefault(); if (name.trim() && kontakt.trim()) senden(); }}><h2>{L("wie")}</h2><div className="af-felder"><Feld label={L("name")} value={name} onChange={setName} autoFocus name="name" autoComplete="name" /><Feld label={L("kontakt")} value={kontakt} onChange={setKontakt} name="contact" autoComplete="email" /></div>{status === "fehler" && <p className="af-err">{L("fehler")}</p>}<div className="af-acts"><button type="submit" className="af-go" disabled={!name.trim() || !kontakt.trim() || status === "sendet"}>{status === "sendet" ? L("sendet") : L("senden")}</button></div></form>);
   }
 
   const fortschritt = Math.min(1, (schritt + (status === "ok" ? 1 : 0)) / schritte);
@@ -212,12 +213,12 @@ export default function Anfrage({ seite = false }: { seite?: boolean } = {}) {
         <div className="af-kopf">
           <span className="af-bar" aria-hidden><i style={{ transform: `scaleX(${Math.max(0.06, fortschritt)})` }} /></span>
           <span className="af-titel"><Logo size={24} /></span>
-          <a className="af-support" href={`mailto:${KONTAKT_MAIL}?subject=Support`} aria-label="Support, E-Mail"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M4 7.5l8 6 8-6" /></svg><span>Support</span></a>
+          <button type="button" className="af-support" onClick={zuHilfe} aria-label={L("t-support")}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M4 7.5l8 6 8-6" /></svg><span>Support</span></button>
           {schritt > 0 && status !== "ok" && <button type="button" className="af-ico" aria-label={L("zurueck")} onClick={() => setSchritt(schritt - 1)}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg></button>}
           <button type="button" className="af-ico" aria-label={L("schliessen")} onClick={() => setOffen(false)}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
         </div>
         <div className="af-in" key={`${modus}-${schritt}-${status}`}>
-          {status !== "ok" && !(modus === "passt" && schritt === 3) && <p className="af-nr">{schritt + 1} / {modus === "passt" ? 3 : 5}</p>}
+          {status !== "ok" && !(modus === "passt" && schritt === 3) && <p className="af-nr">{schritt + 1} / 3</p>}
           {inhalt}
         </div>
         <p className="af-wir">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/images/stefan-480w.webp" alt="Stefan" width={28} height={28} />{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/images/ramon-960w.webp" alt="Ramon" width={28} height={28} /><span>{L("wirP")}</span></p>

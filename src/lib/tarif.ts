@@ -135,25 +135,16 @@ export function tarifIdOf(company: { tarif?: string } | null | undefined): Tarif
   return "free";
 }
 
-const RANG: Record<TarifId, number> = { free: 0, team: 1, ultra: 2 };
-
 /**
- * Was für eine Person gilt (Stefan, 15.12.2026): der Tarif der Firma, in der
- * sie arbeitet. Wer eingeladen ist, braucht also kein eigenes Abo. Hat die
- * Person selbst Plus gebucht, gilt das bessere von beiden, aber nur für sie:
- * Admin und Kollegen bekommen davon nichts ab.
+ * Plus und Ultra gibt es nur für Firmen (28.12.2026): Die Inhaberin bucht im Web, das ganze Team ist
+ * automatisch dabei, niemand bucht für sich allein. Das ist auch Apples Bedingung (Regel 3.1.3(c)), damit
+ * die iPhone-App den Tarif freischalten darf, ohne selbst etwas zu verkaufen. Es gilt also überall tarifIdOf(Firma).
+ *
+ * Woher der Tarif kommt, für die Kennzeichnung in allen Apps: „firma" beim Team, „selbst" bei der Inhaberin.
  */
-export function tarifFuer(user: { eigenerTarif?: string } | null | undefined, company: { tarif?: string } | null | undefined): TarifId {
-  const firma = tarifIdOf(company);
-  const eigen = tarifIdOf({ tarif: user?.eigenerTarif });
-  return RANG[eigen] > RANG[firma] ? eigen : firma;
-}
-
-/** Woher der Tarif kommt: aus der Firma (zahlt nichts) oder selbst gebucht. Für die Kennzeichnung in allen Apps. */
-export function tarifVon(user: { email: string; eigenerTarif?: string }, company: { tarif?: string; ownerEmail?: string } | null | undefined): "firma" | "selbst" | undefined {
-  const gilt = tarifFuer(user, company);
-  if (gilt === "free") return undefined;
-  return gilt === tarifIdOf(company) && company?.ownerEmail !== user.email.toLowerCase() ? "firma" : "selbst";
+export function tarifVon(user: { email: string }, company: { tarif?: string; ownerEmail?: string } | null | undefined): "firma" | "selbst" | undefined {
+  if (tarifIdOf(company) === "free") return undefined;
+  return company?.ownerEmail === user.email.toLowerCase() ? "selbst" : "firma";
 }
 
 /** Auto-Einteilung ist Ultra-exklusiv (Stefan, 11.12.2026, 20:27 Uhr). */
