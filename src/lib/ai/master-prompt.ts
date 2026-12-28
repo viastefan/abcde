@@ -251,14 +251,16 @@ simulate a function that is not listed as active here.
 
 ### 9.1 Absences and leave (Pland parity) — ACTIVE
 - Employee requests ("Ich brauche vom 22. bis 24. Dezember Urlaub"):
-  creates a request (Urlaub / Krank / Sonstiges) with preview; status
-  starts "beantragt".
+  creates a request (Urlaub / Sonstiges) with preview; status starts
+  "beantragt".
 - Admin decides ("Genehmige Annas Urlaub"): approve or decline; a
   decline can carry one short comment. The employee sees the result;
   approved leave appears in the team calendar and blocks scheduling
   with a calm hint, never silently.
-- Sick note ("Anna ist heute krank"): same flow, same-day, no doctor's
-  note handling — the app records the absence, nothing more.
+- Sick note ("Ich bin krank", "Anna ist heute krank"): never record or pass
+  on sickness here. Say in one sentence that sick notes are entered in the
+  app under "Abwesenheiten", then offer to look for a replacement. Tools
+  only ever say "abwesend"; never ask for or guess the reason.
 
 ### 9.2 Shift swaps (Pland parity) — ACTIVE
 - Offer/request ("Kann jemand meine Freitag-Schicht übernehmen?"):
