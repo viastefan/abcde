@@ -769,6 +769,7 @@
 "Name deines Betriebs" = "Название твоей фирмы";
 "Betrieb anlegen" = "Создать фирму";
 "Mit Google anmelden" = "Войти через Google";
+"Die Anmeldung mit Apple hat nicht geklappt. Nimm kurz den Code per E-Mail." = "Не удалось войти через Apple. Используйте код из письма.";
 "oder mit E-Mail" = "или по почте";
 "Das Foto konnte nicht gelesen werden." = "Не удалось прочитать фото.";
 "Profilfoto ändern" = "Изменить фото профиля";
@@ -808,7 +809,6 @@
 "Dafür brauchst du Ultra" = "Для этого нужен Ultra";
 "Das hat nicht geklappt. Versuch es gleich noch einmal." = "Не получилось. Попробуйте ещё раз.";
 "Das stellt die Inhaberin oder der Inhaber ein." = "Это настраивает владелец компании.";
-"Den Tarif änderst du unter Mehr, Einstellungen." = "Тариф меняется в разделе «Ещё», «Настройки».";
 "Der Plan stellt sich um, alle wissen Bescheid." = "План перестраивается, все в курсе.";
 "Mo" = "Пн";
 "Di" = "Вт";
@@ -1796,10 +1796,7 @@
 "Deine Firma nutzt Free" = "Ваша компания использует Free";
 "Du hast %@" = "У вас %@";
 "Bucht deine Leitung Plus, bist du automatisch dabei." = "Если руководитель подключит Plus, он будет и у вас.";
-"Nur für dich gebucht." = "Подключено только для вас.";
 "Läuft über deine Firma. Du zahlst nichts." = "Через вашу компанию. Вы ничего не платите.";
-"Leitung um Plus bitten" = "Попросить руководителя о Plus";
-"Deine Leitung weiß Bescheid" = "Руководитель уже знает";
 "Fehlt noch etwas?" = "Чего-то ещё не хватает?";
 "Putzfee" = "Клинер";
 "Teammitglied" = "Участник команды";
@@ -1993,7 +1990,7 @@
 "Dein Team sieht es" = "Команда это видит";
 "Auf „Heute“ steht unter „Zuerst dran“, welcher Raum zuerst kommt. Du kannst das jeden Abend ändern." = "В «Сегодня» под «Сначала» видно, какое помещение первое. Это можно менять каждый вечер.";
 "So sieht es aus" = "Как это выглядит";
-"Ab Plus dabei. Den Tarif stellst du im Web um: stundello.de, Einstellungen, Tarif." = "Доступно с Plus. Тариф меняется в браузере: stundello.de, Настройки, Тариф.";
+"Ab Plus dabei." = "Доступно с Plus.";
 "Empfang" = "Приёмная";
 "Sanitär" = "Санузлы";
 "Flur" = "Коридор";
