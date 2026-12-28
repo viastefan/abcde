@@ -10,7 +10,8 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Live geprüft: Anmelden, Registrieren, Beitreten, Lohndaten speichern und lesen, Lohn-Tabelle nur für die Leitung, 401 ohne Anmeldung, keine Warnung im Log.
 - Mit dem alten Schlüssel gespeicherte Lohndaten sind nicht mehr lesbar; Speichern darüber meldet 500. Abhilfe: Person aus dem Team nehmen, Leitung löscht die Lohndaten, neu aufnehmen.
 - OFFEN: „Karte zeigen" und Aussehen einmal echt im Browser ansehen.
-## 28.12.2026, 14:20: stundello.com, info@stundello.com überall (Branch, NICHT live)
+
+## 28.12.2026, 14:20: stundello.com, info@stundello.com überall (auf main und live seit 14:38)
 - stundello.com und www.stundello.com leiten über Vercel (308) auf www.stundello.de. DNS liegt bei IONOS. Postfach info@stundello.com bei IONOS, support@stundello.com leitet dorthin.
 - Kontakt und Support überall info@stundello.com (`lib/kontakt.ts`, `lib/anbieter.ts`, `AppConfig.swift`, `build.gradle.kts`). Antworten auf App-Mails gehen dorthin; Mails einer Firma an ihre Kunden tragen keine Antwortadresse (`replyTo: null`).
 - Absender ist noreply@stundello.com (bei Resend bestätigt, Einträge bei IONOS). Lehnt Resend mit 403 ab, geht die Mail über noreply@festag.app raus. OFFEN: nach dem Live-Gang prüfen, ob der Schlüssel in Vercel für stundello.com senden darf (Absender eines echten Codes ansehen).
@@ -58,7 +59,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - OFFEN: Bilder auf echten iPhone- und Android-Geräten ansehen. Der alte öffentliche Speicher `schifta` steht noch, die alten Daten bleiben bis zum Löschen ohne Anmeldung lesbar. Vorher auf echte Website-Anfragen und Newsletter-Anmeldungen prüfen.
 - OFFEN: Testkonto „TESTFIRMA Claude" steht zur Löschung an. In Vercel den Haken bei Preview an den drei `PRIVAT_`-Variablen entfernen.
 
-## 28.12.2026, 13:30: Logo flach mit leuchtendem Verlauf (NICHT live)
+## 28.12.2026, 13:30: Logo flach mit leuchtendem Verlauf (auf main und live seit 14:38, sw v522)
 - `scripts/app-symbol.py` neu: S ohne Wölbung auf leuchtendem Blau, dunkel auf Abendblau. Alle Symbole neu erzeugt, `?v=101`, S neben dem Schriftzug `?v=8`, sw v521. Android-Grund ist jetzt ein Bild (`mipmap-xxxhdpi/ic_launcher_background.png`).
 - `scripts/logo/paket.py`: Logo für dunklen Grund ist ganz weiß, auch im Kopf der Mails. Profilbild für Instagram: `scripts/logo/profilbild-instagram.png`.
 - OFFEN: iPhone- und Android-Symbol auf echten Geräten ansehen.
