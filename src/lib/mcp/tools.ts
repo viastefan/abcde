@@ -659,7 +659,7 @@ export const MCP_TOOLS: ToolDef[] = [
   },
   {
     name: "schifta_live",
-    description: "Wer arbeitet gerade? Laufende und pausierte Schichten mit Objekt und Beginn. Admins sehen das ganze Team, Arbeitskräfte nur sich selbst. Zeiten werden nur gelesen: Stempeln geht bewusst nur in der App, am Objekt.",
+    description: "Wer arbeitet gerade? Laufende und pausierte Schichten mit Objekt und Beginn. Admins sehen das ganze Team, Arbeitskräfte nur sich selbst. Zeiten werden nur gelesen: starten und beenden geht bewusst nur in der App, am Objekt.",
     inputSchema: { type: "object", properties: {} },
     async run(ctx) {
       const people = ctx.isAdmin ? await team(ctx) : (await team(ctx)).filter((x) => x.email === ctx.user.email.toLowerCase());
@@ -675,7 +675,7 @@ export const MCP_TOOLS: ToolDef[] = [
   },
   {
     name: "schifta_absences_list",
-    description: "Abwesenheiten lesen (Urlaub, krank, Sonstiges) mit Zeitraum und Stand (beantragt, genehmigt, abgelehnt). Admins sehen alle, Arbeitskräfte ihre eigenen.",
+    description: "Abwesenheiten lesen (Urlaub oder abwesend, ohne Grund) mit Zeitraum und Stand (beantragt, genehmigt, abgelehnt). Admins sehen alle, Arbeitskräfte ihre eigenen.",
     inputSchema: {
       type: "object",
       properties: {
@@ -1301,6 +1301,14 @@ MCP_TOOLS.push({
 export const toolByName = (name: string) => MCP_TOOLS.find((t) => t.name === name);
 
 /** Werkzeug ausführen — wirft nie; Fehler kommen als ToolResult zurück. */
+/** Ersetzt Krankheits-Wörter in allem, was ein Werkzeug zurückgibt. „Krankenhaus" (ein Objekt) bleibt stehen. */
+export function withoutHealth(v: unknown): unknown {
+  if (typeof v === "string") return v.replace(/\bkrank[- ]?gemeldet\b/gi, "abwesend gemeldet").replace(/\bKrank(?:meldung|heit|schreibung)(?:en)?\b/g, "Abwesenheit").replace(/\bkrank(?:e[rnms]?)?\b/gi, "abwesend");
+  if (Array.isArray(v)) return v.map(withoutHealth);
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, withoutHealth(x)]));
+  return v;
+}
+
 export async function runTool(
   ctx: McpContext,
   name: string,
@@ -1321,7 +1329,9 @@ export async function runTool(
     return { ok: false, data: { error, upgrade: tarifForTool(name) }, summary: error };
   }
   try {
-    return await tool.run(ctx, args || {});
+    const r = await tool.run(ctx, args || {});
+    // Krankheit geht nie an ein Sprachmodell, auch nicht als Wort in einem Hinweis (28.12.2026): Wer krank ist, ist hier nur „abwesend".
+    return { ...r, data: withoutHealth(r.data) as ToolResult["data"] };
   } catch (err) {
     const error = err instanceof Error ? err.message : "Unbekannter Fehler.";
     return { ok: false, data: { error }, summary: `Fehler bei ${name}: ${error}` };

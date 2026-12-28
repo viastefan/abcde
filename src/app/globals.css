@@ -31,6 +31,7 @@
 @import "./styles/schild.css";
 @import "./styles/desk-neu.css";
 @import "./styles/desk-tag.css";
+@import "./styles/nello.css";
 
 /* Darkmode über die Klasse .dark am <html> (Theme-Wahl in den
    Einstellungen: Hell / Dunkel / System — lib/theme.ts). */

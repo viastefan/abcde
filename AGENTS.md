@@ -516,6 +516,7 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Dunkel:** neutral und sehr dunkel (`#050607`, Karten `#131518`, angehoben `#1C1F23`), kein Marine. Ersetzt die alte Regel „immer Blau-Schwarz".
 - **Nello-Kugel (Stefan, 27.12.2026, 00:02: „komplett Liquid Glass"):** durchsichtiges Glas, der Grund scheint durch. Innen hellblaue Schleier und ein Hauch Sand, zum Rand hin gebrochen; blauer Saum unten, Lichtkante oben links und unten rechts, weiche Sichel statt hartem Glanzfleck. Steht immer frei, nie in einem Kreis oder Kasten. Vorlage ist `src/lib/orb.ts`; `NelloOrb.swift` und `NelloOrb.kt` müssen dieselbe Rechnung noch übernehmen. Erfolg: die Kugel fließt in einen hellblauen Haken (`morph`), senkrecht mittig.
 - **Vorschläge von Nello** liegen in weißen Karten, ohne Farbton.
+- **Nello-Ansicht (Stefan, 28.12.2026, 13:21):** Die Kugel wirft ihr Licht auf die Seite (`.nl-licht`, `NelloGlow`), es wandert nur, solange er denkt. Sonst ruhig: weiße Kacheln mit Haarlinie, Blau nur für die eigene Frage und die eine Haupttaste. Antworten stehen frei auf der Seite. Web in `styles/nello.css`, Klassen `nl-*`. Was er liest, läuft ohne Rückfrage; neue Lese-Werkzeuge in `READ_ONLY_TOOLS` eintragen. Krankheit geht nie an ein Sprachmodell (`withoutHealth`).
 - **Zeichen:** in Listen und Benachrichtigungen frei, ohne Kachel dahinter, feine Linie. In Kacheln groß, weiß geprägt, zu einem Viertel über den Rand hinaus; Kacheln einer Reihe gleich hoch.
 - **Schichtkarte:** Bild, Objekt, darunter Uhrzeit und Dauer. Die Taste trägt links die Tageskachel, rechts das freie Zeichen; Uhrzeit steht nicht noch einmal darin.
   Darunter der erste Raum und leise „und 4 weitere", kein Pfeil. Unter der Karte die Adresse und die Entfernung, auf der Karte liegt nichts.
@@ -565,6 +566,17 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **App-Bilder auf der Website** zeigen immer den aktuellen Stand der App. Ändert sich die App sichtbar, Bilder und Filme neu aufnehmen und `?v=` erhöhen.
 - **Gebaute Szenen** (Marktplatz, Wunsch-Garantie): eine Familie, Weiß, Hellblau, ein Hauch Sand, Licht von links oben. Werkzeug in `scripts/viertel.py`, neue Szenen holen es sich dort.
 - **Abstände am Handy:** zwischen zwei Abschnitten höchstens 72 px, keine leere Farbfläche am Ende eines Kastens.
+
+## Gemalte Hintergründe statt Muster (Stefan, 28.12.2026, 10:51 und 11:08, gilt vor allem Älteren zu Mustern und Linien)
+- **Keine Linienmuster mehr auf der Website:** keine Bögen, Wellen, Streifen, Ringe, Raster, auch nicht im Fuß. Stattdessen gemalte Seidenschwünge in unseren Farben, nach dem Vorbild großer Produktseiten.
+- Bilder in `public/media/gemalt`, gerechnet mit `scripts/malen.c` und `scripts/malen.py`. Vier Reihen: kräftig (hinter App-Fenstern), hell (dunkle Schrift), tief (durchgehend blau, für weiße Schrift), rose (nur die eine Kachel „Wechsel ohne Neuanfang").
+- Zuweisung über `--bild` je Kasten in `reise.css`, Schalter am Ende der Datei. Nie zweimal dasselbe Bild nebeneinander. Weiße Schrift nur auf `meer`, `strom`, `tinte` oder mit blauem Verlauf darunter.
+- **App am Rechner immer im Fenster mit Tab-Leiste** (`FensterLeiste.tsx`), drei neutrale Punkte, links so breit wie die Seitenleiste der App.
+- **Gebaute Szenen sind gemalt** (12:17: „den ruhigen Notion-Stil in die Grafiken einbauen"): dieselben Pinselstriche wie in den Hintergründen liegen auf Dächern und Boden, wenig Kleinkram, keine Ballon-Bäume, keine Mittelstreifen. Werkzeug und Farben in `scripts/viertel.py`, auch für `scripts/wunsch.py`. Nach neuem Rechnen `?v=` erhöhen.
+- **Überschriften:** Gewicht 512 (h1, h2) und 572 (kleine h3), Regel in `reise.css`. Nicht einzeln anders setzen.
+- **Beta** auf dem Marktplatz steht als kleines weißes Schild über der Überschrift. Kein Siegel, kein Glas-Schild.
+- **Marktplatz-Bühne:** ein Programmfenster, die Reiter in der Leiste sind die zwei Ansichten (`MarktBuehne.tsx`), rechts die gemalte Karte (`viertel.py k0`).
+- **Nello zum Anhören:** kein mitlaufender Text, nirgends. Auf der Startseite steckt die Kugel zu einem Viertel hinter dem Kasten darunter.
 
 ## Desktop und Prüfliste (Stefan, 28.12.2026, 10:58 und 11:10)
 - **Rechner-Ansicht:** Regeln in `styles/desk-neu.css` (steht als letzte in `globals.css`). „Heute" steht in `styles/desk-tag.css`, siehe nächster Punkt.

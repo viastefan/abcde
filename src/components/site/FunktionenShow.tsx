@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import FensterLeiste from "./FensterLeiste";
 import { useEffect, useRef } from "react";
 import { MARKET_ON } from "@/lib/market-switch";
 import { useT } from "@/lib/i18n/client";
@@ -58,7 +59,7 @@ export default function FunktionenShow() {
         <div className="fk-faecher" aria-hidden>
           {FAECHER.map((x, i) => (
             // eslint-disable-next-line @next/next/no-img-element
-            <span key={x} style={{ ["--i" as string]: i - 2 }}><img src={`/media/funktionen/${x}-h.jpg?v=9`} alt="" width={780} height={1520} draggable={false} /></span>
+            <span key={x} style={{ ["--i" as string]: i - 2 }}><img src={`/media/funktionen/${x}-h.jpg?v=11`} alt="" width={780} height={1520} draggable={false} /></span>
           ))}
         </div>
       </section>
@@ -71,11 +72,14 @@ export default function FunktionenShow() {
               <p>{t(`site.fs.${x}.p`)}</p>
               <Link href="/demo-start?as=free" className="fk-t">{t("site.mp.try")}</Link>
             </div>
-            <picture className="fk-bild">
-              <source media="(max-width: 860px)" srcSet={`/media/funktionen/${x}-h.jpg?v=9`} width={780} height={1520} />
+            <div className="fk-bild fe">
+              <FensterLeiste titel={t(`site.fs.${x}`)} />
+              <picture>
+              <source media="(max-width: 860px)" srcSet={`/media/funktionen/${x}-h.jpg?v=11`} width={780} height={1520} />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/media/funktionen/${x}.jpg?v=9`} alt={t(`site.fs.${x}.p`)} width={1600} height={1000} loading={i < 1 ? "eager" : "lazy"} draggable={false} />
+              <img src={`/media/funktionen/${x}.jpg?v=11`} alt={t(`site.fs.${x}.p`)} width={1600} height={1000} loading={i < 1 ? "eager" : "lazy"} draggable={false} />
             </picture>
+            </div>
           </section>
         ))}
       </div>

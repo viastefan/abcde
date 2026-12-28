@@ -83,7 +83,7 @@ export default function AppShowcase() {
         <div className="absolute -bottom-6 right-2 z-[3] w-[112px] overflow-hidden rounded-[24px] border-[6px] border-inkfix bg-white shadow-[0_16px_40px_rgba(0,0,0,0.22)] sm:w-[132px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/screens/heute.png?v=9"
+            src="/screens/heute.png?v=11"
             alt="Stundello App auf dem Handy — Heute-Ansicht"
             className="block h-[150px] w-full object-cover object-top"
             loading="eager"

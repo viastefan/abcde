@@ -98,7 +98,7 @@ function Reise() {
     let zu = false;
     const hole = (n: string) => new Promise<void>((ok) => {
       if (vorrat.has(n)) return ok();
-      const b = new Image(); b.decoding = "async"; b.src = `${FOLGE}${n}.webp`;
+      const b = new Image(); b.decoding = "async"; b.src = `${FOLGE}${n}.webp?v=2`;
       b.onload = () => { vorrat.set(n, b); gemalt = ""; on(); ok(); }; b.onerror = () => ok();
     });
     const lade = async () => {
@@ -232,26 +232,33 @@ function Reise() {
       const hell = hoch > 0.4 && auf < 0.72;
       // Nur bei einem Wechsel anfassen: jede Änderung an <html> rechnet sonst die ganze Seite neu.
       const im = q > -0.05 && q < Z.ende + 0.96, kopfArt = !im ? "" : hell ? "klar" : "weiss";
-      const oben = !im ? "" : hoch < 0.4 ? "#6bb0f7" : gross < 0.6 ? "#cfe5fc" : auf < 0.72 ? "#cfd2d1" : "#a7998a";
+      const oben = !im ? "" : hoch < 0.4 ? (W < 860 ? "#5c9fec" : "#9ac3f5") : gross < 0.6 ? (W < 860 ? "#dfecfc" : "#dee9f3") : auf < 0.72 ? "#cfd2d1" : "#a7998a";
       if (kopfArt !== stand.kopf) { stand.kopf = kopfArt; if (kopfArt) root.dataset.kopf = kopfArt; else delete root.dataset.kopf; }
       if (oben !== stand.oben) { stand.oben = oben; if (oben) root.style.setProperty("--film-oben", oben); else root.style.removeProperty("--film-oben"); }
     };
 
+    let zuletzt = NaN;
     const lauf = () => {
       raf = 0;
       const soll = -el.getBoundingClientRect().top / H;
       // Am Finger läuft alles ohne Verzug. Nur Mausräder springen, dort gleitet die Kamera nach.
       if (!maus || Number.isNaN(ist)) ist = soll; else { ist += (soll - ist) * 0.17; if (Math.abs(soll - ist) < 0.0006) ist = soll; }
-      if (ist > -1.2 && ist < Z.ende + 1.4) zeichne(ist);
+      // Auch wer weit am Film vorbei springt, bekommt den letzten Stand, sonst bliebe die Farbe des Films an der Seite hängen.
+      const im = Math.max(-1.2, Math.min(Z.ende + 1.4, ist));
+      if (im === ist || im !== zuletzt) { zuletzt = im; zeichne(im); }
       if (ist !== soll) raf = requestAnimationFrame(lauf);
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(lauf); };
     const mass = () => {
       W = buehne.offsetWidth; H = buehne.offsetHeight; B = Math.min(W, H) * (W < 860 ? 0.3 : 0.2);
       const klein = W < 860, sv = auftakt.offsetHeight, oben = klein ? 6 : 34, kante = karte.offsetTop + (klein ? 34 : 44);
+      // Niedrige Handys (iPhone SE): die Stadt samt Preisschild passt zwischen Kopfzeile und Überschrift.
+      const texte = klein ? document.querySelector<HTMLElement>(".mz-auftakt .mf-beta") : null;
+      const frei = texte ? texte.getBoundingClientRect().top - (texte.closest(".mz-auftakt")?.getBoundingClientRect().top ?? 0) : sv;
+      const stadt = Math.min(W * 1.18, sv * 0.68, Math.max(200, (frei - 58) / 0.76));
       const s1 = Math.min(W * (klein ? 1.06 : 0.5), kante - oben), kmitte = karte.offsetLeft + karte.offsetWidth / 2;
       P = [
-        klein ? { x: W * 0.5, y: sv * 0.3, s: Math.min(W * 1.18, sv * 0.68) } : { x: W * 0.745, y: H * 0.52, s: Math.min(H * 1.02, W * 0.56) },
+        klein ? { x: W * 0.5, y: Math.max(40 + stadt * 0.417, Math.min(sv * 0.3, frei - 18 - stadt * 0.325)), s: stadt } : { x: W * 0.745, y: H * 0.52, s: Math.min(H * 1.02, W * 0.56) },
         { x: kmitte, y: kante - s1 / 2, s: s1 },
         klein ? { x: W * 0.5, y: H * 0.37, s: Math.max(W * 1.22, H * 0.54) } : { x: W * 0.7, y: H * 0.47, s: Math.min(H * 1.08, W * 0.62) },
       ];
@@ -282,7 +289,7 @@ function Reise() {
           <div className="mz-muster" />
         </div>
         <div className="mz-blauwelt" />
-        <div className="mz-3d"><i /><img src={`${FOLGE}c33.webp`} alt="" loading="eager" fetchPriority="high" /><canvas width={PX} height={PX} /></div>
+        <div className="mz-3d"><i /><img src={`${FOLGE}c33.webp?v=2`} alt="" loading="eager" fetchPriority="high" /><canvas width={PX} height={PX} /></div>
         <div className="mz-schilder">{SCHILD.map(([p], i) => <span key={p}><em style={{ ["--i" as string]: i }}>{p}</em></span>)}</div>
         <div className="mz-l mz-l2 mz-vorn">
           {[0, 1, 2, 3].map((i) => <i key={i} className="mz-ring" />)}
@@ -314,6 +321,7 @@ function Reise() {
 
       <div className="mz-auftakt">
         <div className="mz-tx">
+          <BetaSiegel />
           <h1><span>{t("site.mp.h")}</span> <span>{t("site.mp.hp")}</span></h1>
           <p>{t("site.mp.p")}</p>
           <div className="mz-acts">
@@ -321,7 +329,6 @@ function Reise() {
             <Link href="/demo-start?as=free" className="mf-t">{t("site.mp.try")}</Link>
           </div>
         </div>
-        <BetaSiegel />
       </div>
 
       {TEXT.map(({ a, h }, i) => (
