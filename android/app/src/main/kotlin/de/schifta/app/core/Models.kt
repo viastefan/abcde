@@ -512,10 +512,24 @@ data class DayRow(
 @Serializable data class AiPlanInfo(val tarif: String? = null, val name: String? = null, val dailyLimit: Int? = null)
 @Serializable data class AiStatus(val plan: AiPlanInfo? = null, val usedToday: Int? = null, val model: Boolean = false, val askConsent: Boolean = false)
 @Serializable data class AiStep(val label: String = "", val warnings: List<String> = emptyList())
-@Serializable data class AiReply(val reply: String? = null, val pendingId: String? = null, val pending: List<AiStep> = emptyList())
+@Serializable data class AiReply(
+    val reply: String? = null, val pendingId: String? = null, val pending: List<AiStep> = emptyList(),
+    val mode: String? = null, val intro: String? = null, val show: NelloShow? = null, val actions: List<String> = emptyList(),
+)
+
+/** Karte in Nellos Antwort (`lib/ai/show.ts`): Aufgaben, Menschen, eine Schicht oder der Monat. */
+@Serializable data class NelloRoom(val index: Int = 0)
+@Serializable data class NelloItem(
+    val id: String = "", val title: String = "", val site: String = "", val day: String = "", val late: Boolean = false, val done: Int = 0, val total: Int = 0, val room: NelloRoom? = null,
+    val name: String = "", val email: String = "", val text: String = "", val value: String = "",
+)
+@Serializable data class NelloShow(
+    val kind: String = "", val items: List<NelloItem> = emptyList(), val more: Int = 0,
+    val site: String = "", val day: String = "", val time: String = "", val month: String = "", val days: Map<String, Float> = emptyMap(),
+)
 
 /** Eine Zeile im Gespräch mit Aven. [retry]: Frage, die nicht durchging. */
-@Serializable data class AvenLine(val mine: Boolean, val text: String, val files: Int = 0, val retry: String? = null, val reported: Boolean = false)
+@Serializable data class AvenLine(val mine: Boolean, val text: String, val files: Int = 0, val retry: String? = null, val reported: Boolean = false, val show: NelloShow? = null, val intro: String? = null, val saw: List<String> = emptyList())
 
 // ── KI verbinden (/api/connectors) ──────────────────────────────────
 

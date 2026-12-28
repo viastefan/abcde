@@ -895,7 +895,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun avenTake(r: AiReply) {
-        r.reply?.takeIf { it.isNotBlank() }?.let { avenSay(_aven.value.orEmpty() + AvenLine(mine = false, text = it)) }
+        r.reply?.takeIf { it.isNotBlank() }?.let { 
+            // Die Schritte schreibt der Server auf Deutsch.
+            val german = getApplication<Application>().resources.configuration.locales[0].language == "de"
+            avenSay(_aven.value.orEmpty() + AvenLine(mine = false, text = it, show = r.show, intro = r.intro, saw = if (german && r.mode == "ki") r.actions else emptyList()))
+        }
         _avenPlan.value = r.takeIf { it.pendingId != null && it.pending.isNotEmpty() }
     }
 

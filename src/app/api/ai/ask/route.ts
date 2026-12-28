@@ -18,6 +18,7 @@
  * (Abwesenheit, Doppel-Buchung, Ruhezeit, Verfügbarkeit) VOR dem Speichern
  * und zeigt sie in der Zusammenfassung.
  */
+import { READ_ONLY_TOOLS } from "@/lib/ai-activity";
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { addDays, entryConflicts, loadPeople, planningSettings } from "@/lib/assignment";
@@ -48,7 +49,6 @@ import { netMs, taskProgress, taskStage, weekdayOf, type Company, type StoredUse
 
 type AnthropicMessage = { role: "user" | "assistant"; content: unknown };
 
-const READ_ONLY_TOOLS = new Set(["schifta_team_list", "schifta_schedule_list", "schifta_tasks_list", "schifta_times_list", "schifta_updates"]);
 
 type StoredPending = { id: string; companyId: string; userEmail: string; actions: (PendingAction & { label: string; warnings: string[] })[]; createdAt: string };
 const pendingPath = (companyId: string, id: string) => `tmax/ai-pending/${companyId}/${id}.json`;
@@ -372,9 +372,9 @@ async function rulesAnswer(ctx: McpContext, plan: AiPlan, text: string, why: str
 /* ── Vorschläge speichern + Konflikte VOR dem Speichern ──────────────── */
 
 const TOOL_LABEL_LANG: Partial<Record<Lang, Record<string, string>>> = {
-  en: { schifta_schedule_create: "Add shift", schifta_task_create: "Create task", schifta_site_create: "Add site", schifta_chat_send: "Send message", schifta_rooms_set: "Reorder rooms", schifta_announcement_create: "Send announcement", schifta_plan_propose: "Suggest rota", schifta_note_create: "Save note" },
-  pl: { schifta_schedule_create: "Dodaj zmianę", schifta_task_create: "Utwórz zadanie", schifta_site_create: "Dodaj obiekt", schifta_chat_send: "Wyślij wiadomość", schifta_rooms_set: "Ułóż pomieszczenia", schifta_announcement_create: "Wyślij ogłoszenie", schifta_plan_propose: "Zaproponuj grafik", schifta_note_create: "Zapisz notatkę" },
-  ru: { schifta_rooms_set: "Упорядочить помещения", schifta_schedule_create: "Добавить смену", schifta_task_create: "Создать задачу", schifta_site_create: "Добавить объект", schifta_chat_send: "Отправить сообщение", schifta_announcement_create: "Отправить объявление", schifta_plan_propose: "Предложить график", schifta_note_create: "Сохранить заметку" },
+  en: { schifta_schedule_create: "Add shift", schifta_task_create: "Create task", schifta_site_create: "Add site", schifta_chat_send: "Send message", schifta_rooms_set: "Reorder rooms", schifta_announcement_create: "Send announcement", schifta_plan_propose: "Suggest rota", schifta_note_create: "Save note", schifta_report_create: "Create report", schifta_plan_auto: "Fill the rota", schifta_team_invite: "Invite", schifta_absence_request: "Request absence", schifta_busy_set: "Add busy time", schifta_busy_clear: "Remove busy time", schifta_correction_create: "Add missing hours", schifta_complaint_create: "Report an issue", schifta_material_order: "Order supplies", schifta_form_submit: "Submit form", schifta_schedule_move: "Move shift", schifta_import: "Import data" },
+  pl: { schifta_schedule_create: "Dodaj zmianę", schifta_task_create: "Utwórz zadanie", schifta_site_create: "Dodaj obiekt", schifta_chat_send: "Wyślij wiadomość", schifta_rooms_set: "Ułóż pomieszczenia", schifta_announcement_create: "Wyślij ogłoszenie", schifta_plan_propose: "Zaproponuj grafik", schifta_note_create: "Zapisz notatkę", schifta_report_create: "Utwórz raport", schifta_plan_auto: "Ułóż grafik", schifta_team_invite: "Zaproś", schifta_absence_request: "Zgłoś nieobecność", schifta_busy_set: "Dodaj zajęty czas", schifta_busy_clear: "Usuń zajęty czas", schifta_correction_create: "Uzupełnij godziny", schifta_complaint_create: "Zgłoś problem", schifta_material_order: "Zamów materiały", schifta_form_submit: "Wyślij formularz", schifta_schedule_move: "Przesuń zmianę", schifta_import: "Przejmij dane" },
+  ru: { schifta_rooms_set: "Упорядочить помещения", schifta_schedule_create: "Добавить смену", schifta_task_create: "Создать задачу", schifta_site_create: "Добавить объект", schifta_chat_send: "Отправить сообщение", schifta_announcement_create: "Отправить объявление", schifta_plan_propose: "Предложить график", schifta_note_create: "Сохранить заметку", schifta_report_create: "Создать отчёт", schifta_plan_auto: "Составить график", schifta_team_invite: "Пригласить", schifta_absence_request: "Запросить отсутствие", schifta_busy_set: "Добавить занятое время", schifta_busy_clear: "Убрать занятое время", schifta_correction_create: "Внести часы", schifta_complaint_create: "Сообщить о проблеме", schifta_material_order: "Заказать материалы", schifta_form_submit: "Отправить форму", schifta_schedule_move: "Перенести смену", schifta_import: "Перенести данные" },
 };
 const TOOL_LABEL: Record<string, string> = {
   schifta_schedule_create: "Einsatz anlegen",
@@ -387,6 +387,16 @@ const TOOL_LABEL: Record<string, string> = {
   schifta_plan_propose: "Plan-Vorschläge erstellen",
   schifta_plan_auto: "Plan automatisch einteilen",
   schifta_note_create: "Notiz festhalten",
+  schifta_team_invite: "Einladen",
+  schifta_absence_request: "Abwesenheit beantragen",
+  schifta_busy_set: "Belegte Zeit eintragen",
+  schifta_busy_clear: "Belegte Zeit entfernen",
+  schifta_correction_create: "Arbeitszeit nachtragen",
+  schifta_complaint_create: "Beanstandung melden",
+  schifta_material_order: "Material bestellen",
+  schifta_form_submit: "Formular einreichen",
+  schifta_schedule_move: "Einsatz verschieben",
+  schifta_import: "Daten übernehmen",
 };
 
 async function storePending(ctx: McpContext, list: PendingAction[]): Promise<StoredPending> {
@@ -429,7 +439,7 @@ async function storePending(ctx: McpContext, list: PendingAction[]): Promise<Sto
         for (const c of conflicts) warnings.push(c.message);
       }
     }
-    actions.push({ ...a, label: `${TOOL_LABEL_LANG[lang]?.[a.tool] || TOOL_LABEL[a.tool] || a.tool}: ${bits.join(", ")}`, warnings });
+    actions.push({ ...a, label: [TOOL_LABEL_LANG[lang]?.[a.tool] || TOOL_LABEL[a.tool] || { de: "Ausführen", en: "Run", pl: "Wykonaj", ru: "Выполнить" }[lang], bits.join(", ")].filter(Boolean).join(": "), warnings });
   }
   const stored: StoredPending = { id: randomUUID(), companyId: ctx.company.id, userEmail: ctx.user.email.toLowerCase(), actions, createdAt: new Date().toISOString() };
   await putJson(pendingPath(ctx.company.id, stored.id), stored);

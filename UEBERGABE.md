@@ -5,10 +5,12 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
-## 28.12.2026, 13:25: Nello beantwortet auch allgemeine Fragen (auf main, NICHT live)
-- `master-prompt.ts` 1.4.0: Fachfragen, Texte, Übersetzungen, Rechnen; Firmendaten weiter nur aus Werkzeugen; Antwort in der Sprache der Person. Mit einem echten Modell noch nicht getestet.
-- OFFEN (nur Stefan): `ANTHROPIC_API_KEY` in Vercel eintragen (oder Guthaben im AI Gateway) und `AUTH_SECRET` wieder setzen, es fehlt live seit 12:18 Uhr. Danach „live", dann `/api/ai/status` prüfen.
-
+## 28.12.2026, 13:45: Nello ist mit Claude verbunden, Ansicht neu (auf main, Ansicht NICHT live)
+- `/api/ai/status` meldet live `via: anthropic`. Mit Demo-Konto geprüft: Fachfrage, Rechnen, Übersetzen, Englisch, Aufgaben, Text an Kunden.
+- Neu überall gleich: Kugel mit Licht, vier bis sieben Kacheln, ruhiges Feld (Web), Antworten mit Fett, Listen und Tabellen (`lib/ai/md.ts`, `NelloText.swift`, `NelloText.kt`, Prüfung `scripts/md-check.ts`), Karten jetzt auch auf iPhone und Android (`NelloCards`), „Nachgesehen", Anhalten.
+- Behoben: Nello fragte beim reinen Nachsehen (Abwesenheiten, Live-Stand, Räume, Vertretung) „Soll ich das tun?" mit internem Namen. Liste der Lese-Werkzeuge gibt es nur noch einmal (`READ_ONLY_TOOLS` in `lib/ai-activity.ts`).
+- Krankheit: `withoutHealth` in `lib/mcp/tools.ts` macht aus „krank" überall „abwesend", bevor etwas an ein Sprachmodell oder eine verbundene KI geht.
+- OFFEN: nach dem nächsten „live" noch einmal echte Fragen stellen (Wer fehlt diese Woche?). Nello-Ausschnitt auf der Website (`LiveAi.tsx`) zeigt noch die alte Ansicht.
 
 ## 28.12.2026, 13:00: Marktplatz rechtlich abgesichert (Branch, NICHT auf main, NICHT live)
 - Belege, Grenzen, Betreiber-Zugang und zehn Fragen an den Anwalt: `docs/recht/marktplatz.md`. Bedingungen nur als Entwurf: `docs/recht/marktplatz-bedingungen-entwurf.md`, auf keiner Seite.
@@ -65,7 +67,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - App-Bilder und Filme auf der ganzen Website sind neu (Web-App und iPhone, Stand 27.12.). iPhone-Bilder kommen aus dem Zweig `website-bilder`, Ergebnis in `website-bilder-ablage`; beide nie in main zusammenführen.
 - `photos/film/kraft-2.webp`: Namensschild auf dem Hemd entfernt, es stand ein anderer Name darauf als auf der Karte.
 - Nicht geprüft: Scrollen auf einem echten iPhone.
-- Desktop-Bilder und Filme der Website aus der neuen Desktop-App vom 28.12. (NUR lokal, wartet auf Stefans Ja): `media/funktionen`, `media/buehne`, `media/buero`, alle mit `?v=11`. Ändert sich die Desktop-App sichtbar, neu aufnehmen. In der App ist „Pause“ jetzt so hoch wie „Beenden“ (`desk-neu.css`). sw v518.
+- Desktop-Bilder und Filme der Website aus der neuen Desktop-App vom 28.12. (NUR lokal, wartet auf Stefans Ja): `media/funktionen`, `media/buehne`, `media/buero`, alle mit `?v=11`. Ändert sich die Desktop-App sichtbar, neu aufnehmen. In der App ist „Pause“ jetzt so hoch wie „Beenden“ (`desk-neu.css`). sw v519.
 - Gemalte Hintergründe, Fenster mit Tab-Leiste, neuer Fuß, Nello ohne Transkript (28.12., NUR lokal, wartet auf Stefans Ja): Regeln am Ende von AGENTS.md, Stile in `reise.css`.
 - Marktplatz (28.12., NUR lokal, wartet auf Stefans Ja): Viertel, Raum und Karte neu gemalt gerechnet (`scripts/viertel.py`), Bühne als Programmfenster mit Reitern, Beta als kleines Schild über der Überschrift. Auf niedrigen Handys rechnet `mass()` die Stadt so klein, dass sie zwischen Kopfzeile und Beta-Schild passt. Wunsch-Garantie im selben Stil (`scripts/wunsch.py`).
 - Überschriften der ganzen Website 12 Einheiten kräftiger (512 und 572), Regel in `reise.css` (28.12., NUR lokal, wartet auf Stefans Ja).
