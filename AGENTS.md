@@ -577,6 +577,10 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Umschalter auf der Website** (14:01: „noch cleaner"): zartgraue Bahn, darauf gleitet eine flache weiße Fläche (`Gleiter.tsx`, Regeln in `hellblau.css`). 34 px hoch, 12 außen, 9 innen. Kein Glanz, kein 3D, kein Balken. Löst Liquid Glass auf der Website ab.
 - **Menü im Kopf:** alle Wörter 13 px und auf einer Linie (`.nav-haupt` in `reise.css`), auch neben „Beta".
 - **Überschriften:** Gewicht 512 (h1, h2) und 572 (kleine h3), Regel in `reise.css`. Nicht einzeln anders setzen.
+- **Wunsch-Garantie** liegt auf gemaltem Sand (14:33: „kannst hier auch mal anders als blau nehmen"), dunkle Schrift, weiße Kacheln. Nur dieser Bereich ist sandfarben. Am Rechner lädt der Kran aus `media/wunsch/gross` (1200 px).
+- **Startseite:** zehn Abschnitte sind das Höchste, zwei sind am 28.12. raus (`SiteNutzen`, `TeamBand`). Neues ersetzt etwas, es kommt nicht dazu.
+- **App und Website teilen sich nie eine CSS-Klasse.** Nellos `.nz` und `.nl` haben am 28.12. einen Abschnitt und den Fuß zerlegt, live. Vor jedem Push mit neuem CSS: `python3 scripts/css-doppelt.py` (leer heißt gut).
+- **Auf der Website nie:** Text am Kastenrand, Fragen als Linienliste (immer Karten), schwarze Balken, Punkte oder Schatten, Pfeile als Zeichen (immer `Spitze`), schwarze Verläufe über Fotos (immer unser Blau). Der Abstand vor dem Fuß ist überall gleich.
 - **Beta** auf dem Marktplatz steht als kleines weißes Schild über der Überschrift. Kein Siegel, kein Glas-Schild.
 - **Marktplatz-Bühne:** ein Programmfenster, die Reiter in der Leiste sind die zwei Ansichten (`MarktBuehne.tsx`), rechts die gemalte Karte (`viertel.py k0`).
 - **Nello zum Anhören:** kein mitlaufender Text, nirgends. Auf der Startseite steckt die Kugel zu einem Viertel hinter dem Kasten darunter.

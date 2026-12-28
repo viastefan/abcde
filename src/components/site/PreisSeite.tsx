@@ -49,8 +49,8 @@ const TX: Record<string, Record<Lang, string>> = {
 
 const IDS: TarifId[] = ["team", "ultra", "free"];
 const SATZ: Record<Lang, string> = {
-  de: "Lena, morgen 6 bis 8, Praxis Dr. Sommer", en: "Lena, tomorrow 6 to 8, Praxis Dr. Sommer",
-  pl: "Lena, jutro od 6 do 8, Praxis Dr. Sommer", ru: "Лена, завтра с 6 до 8, Praxis Dr. Sommer",
+  de: "Lena, morgen 6 bis 8, Praxis\u00a0Dr.\u00a0Sommer", en: "Lena, tomorrow 6 to 8, Praxis\u00a0Dr.\u00a0Sommer",
+  pl: "Lena, jutro od 6 do 8, Praxis\u00a0Dr.\u00a0Sommer", ru: "Лена, завтра с 6 до 8, Praxis\u00a0Dr.\u00a0Sommer",
 };
 const Haken = () => <svg viewBox="0 0 16 16" aria-hidden><path d="M3 8.6l3.3 3.3L13 4.8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
