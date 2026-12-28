@@ -98,7 +98,7 @@ function Reise() {
     let zu = false;
     const hole = (n: string) => new Promise<void>((ok) => {
       if (vorrat.has(n)) return ok();
-      const b = new Image(); b.decoding = "async"; b.src = `${FOLGE}${n}.webp`;
+      const b = new Image(); b.decoding = "async"; b.src = `${FOLGE}${n}.webp?v=2`;
       b.onload = () => { vorrat.set(n, b); gemalt = ""; on(); ok(); }; b.onerror = () => ok();
     });
     const lade = async () => {
@@ -232,7 +232,7 @@ function Reise() {
       const hell = hoch > 0.4 && auf < 0.72;
       // Nur bei einem Wechsel anfassen: jede Änderung an <html> rechnet sonst die ganze Seite neu.
       const im = q > -0.05 && q < Z.ende + 0.96, kopfArt = !im ? "" : hell ? "klar" : "weiss";
-      const oben = !im ? "" : hoch < 0.4 ? "#6bb0f7" : gross < 0.6 ? "#cfe5fc" : auf < 0.72 ? "#cfd2d1" : "#a7998a";
+      const oben = !im ? "" : hoch < 0.4 ? (W < 860 ? "#5c9fec" : "#9ac3f5") : gross < 0.6 ? (W < 860 ? "#dfecfc" : "#dee9f3") : auf < 0.72 ? "#cfd2d1" : "#a7998a";
       if (kopfArt !== stand.kopf) { stand.kopf = kopfArt; if (kopfArt) root.dataset.kopf = kopfArt; else delete root.dataset.kopf; }
       if (oben !== stand.oben) { stand.oben = oben; if (oben) root.style.setProperty("--film-oben", oben); else root.style.removeProperty("--film-oben"); }
     };
@@ -289,7 +289,7 @@ function Reise() {
           <div className="mz-muster" />
         </div>
         <div className="mz-blauwelt" />
-        <div className="mz-3d"><i /><img src={`${FOLGE}c33.webp`} alt="" loading="eager" fetchPriority="high" /><canvas width={PX} height={PX} /></div>
+        <div className="mz-3d"><i /><img src={`${FOLGE}c33.webp?v=2`} alt="" loading="eager" fetchPriority="high" /><canvas width={PX} height={PX} /></div>
         <div className="mz-schilder">{SCHILD.map(([p], i) => <span key={p}><em style={{ ["--i" as string]: i }}>{p}</em></span>)}</div>
         <div className="mz-l mz-l2 mz-vorn">
           {[0, 1, 2, 3].map((i) => <i key={i} className="mz-ring" />)}

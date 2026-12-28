@@ -567,6 +567,10 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - Bilder in `public/media/gemalt`, gerechnet mit `scripts/malen.c` und `scripts/malen.py`. Vier Reihen: kräftig (hinter App-Fenstern), hell (dunkle Schrift), tief (durchgehend blau, für weiße Schrift), rose (nur die eine Kachel „Wechsel ohne Neuanfang").
 - Zuweisung über `--bild` je Kasten in `reise.css`, Schalter am Ende der Datei. Nie zweimal dasselbe Bild nebeneinander. Weiße Schrift nur auf `meer`, `strom`, `tinte` oder mit blauem Verlauf darunter.
 - **App am Rechner immer im Fenster mit Tab-Leiste** (`FensterLeiste.tsx`), drei neutrale Punkte, links so breit wie die Seitenleiste der App.
+- **Gebaute Szenen sind gemalt** (12:17: „den ruhigen Notion-Stil in die Grafiken einbauen"): dieselben Pinselstriche wie in den Hintergründen liegen auf Dächern und Boden, wenig Kleinkram, keine Ballon-Bäume, keine Mittelstreifen. Werkzeug und Farben in `scripts/viertel.py`, auch für `scripts/wunsch.py`. Nach neuem Rechnen `?v=` erhöhen.
+- **Überschriften:** Gewicht 512 (h1, h2) und 572 (kleine h3), Regel in `reise.css`. Nicht einzeln anders setzen.
+- **Beta** auf dem Marktplatz steht als kleines weißes Schild über der Überschrift. Kein Siegel, kein Glas-Schild.
+- **Marktplatz-Bühne:** ein Programmfenster, die Reiter in der Leiste sind die zwei Ansichten (`MarktBuehne.tsx`), rechts die gemalte Karte (`viertel.py k0`).
 - **Nello zum Anhören:** kein mitlaufender Text, nirgends. Auf der Startseite steckt die Kugel zu einem Viertel hinter dem Kasten darunter.
 
 ## Desktop und Prüfliste (Stefan, 28.12.2026, 10:58 und 11:10)

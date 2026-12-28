@@ -21,7 +21,7 @@ M = {}
 PINSEL = bpy.data.images.load(os.path.abspath(os.environ.get('PINSEL', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pinsel.jpg')))); PINSEL.colorspace_settings.name = 'Non-Color'
 SANFT = bpy.data.images.load(os.path.abspath(os.environ.get('SANFT', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pinsel-weich.jpg')))); SANFT.colorspace_settings.name = 'Non-Color'
 WELT = bpy.data.objects.new('welt', None); sc.collection.objects.link(WELT)
-def mat(n, farbe, licht=None, gross=9, rau=.8, metall=0, leucht=0, spec=.15, welt=False, sanft=False, stufen=None):
+def mat(n, farbe, licht=None, gross=9, rau=.8, metall=0, leucht=0, spec=.15, welt=False, sanft=False, stufen=None, ruhig=False):
     """Gemalt (Stefan, 28.12.2026): jede Fläche läuft in Pinselstrichen von farbe nach licht, dieselbe Malerei wie in den Hintergründen (malen.c). gross = Meter je Bild."""
     m = bpy.data.materials.new(n); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; N = nt.nodes.new; L = nt.links.new
     b.inputs['Base Color'].default_value = lin(farbe); b.inputs['Roughness'].default_value = rau; b.inputs['Metallic'].default_value = metall; b.inputs['Specular IOR Level'].default_value = spec
@@ -33,7 +33,8 @@ def mat(n, farbe, licht=None, gross=9, rau=.8, metall=0, leucht=0, spec=.15, wel
         if welt: mp.inputs['Location'].default_value = (.5, .5, .5)
         else:
             oi, vm = N('ShaderNodeObjectInfo'), N('ShaderNodeCombineXYZ'); mu = N('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = 7.3
-            L(oi.outputs['Random'], mu.inputs[0]); [L((oi.outputs['Random'] if k % 2 else mu.outputs[0]), vm.inputs[k]) for k in range(3)]; L(vm.outputs[0], mp.inputs['Location'])
+            if ruhig: mu.operation = 'MULTIPLY_ADD'; mu.inputs[1].default_value = .36; mu.inputs[2].default_value = .32   # bleibt im Bild, keine gespiegelte Naht
+            L(oi.outputs['Random'], mu.inputs[0]); [L((oi.outputs['Random'] if k % 2 and not ruhig else mu.outputs[0]), vm.inputs[k]) for k in range(3)]; L(vm.outputs[0], mp.inputs['Location'])
         ma.inputs['From Min'].default_value = .28; ma.inputs['From Max'].default_value = .82; L(bild.outputs['Color'], ma.inputs['Value'])
         mi.data_type = 'RGBA'; L(ma.outputs[0], mi.inputs['Factor']); mi.inputs[6].default_value = lin(farbe); mi.inputs[7].default_value = lin(licht); L(mi.outputs[2], b.inputs['Base Color'])
         if stufen:
@@ -45,7 +46,7 @@ def mat(n, farbe, licht=None, gross=9, rau=.8, metall=0, leucht=0, spec=.15, wel
 mat('weiss', '#f0f5fc', '#ffffff', 16); mat('wand', '#eaf1fb', '#ffffff', 13); mat('blau', '#4b95ec', '#a4d0fc', 7); mat('tief', '#4189e0', '#86bbf7', 7); mat('hell', '#a3ccf8', '#dcecfe', 8)
 mat('zart', '#d8e8fb', '#f6faff', 12); mat('sand', '#f6e9cd', '#fffaf0', 12); mat('holz', '#f0e0c0', '#fdf6e6', 7); mat('dunkel', '#456791'); mat('metall', '#d5e0ec', rau=.35, metall=.4)
 mat('grund', '#a8cffa', '#f4f9ff', 58, welt=True, sanft=True, stufen=[(0, '#84bcf7'), (.45, '#afd5fc'), (.8, '#dcecfe'), (1, '#f8f3e6')]); mat('weg', '#f6faff', '#ffffff', 30, welt=True, sanft=True); mat('glas', '#8dbef6', '#b0d3fa', 9, rau=.6)
-mat('schirm', '#7dbbf8', leucht=.35)
+mat('dach', '#4b95ec', '#a9d3fd', 13, ruhig=True); mat('schirm', '#7dbbf8', leucht=.35)
 
 ALLE = []
 class Teil:
@@ -171,7 +172,7 @@ for x, y, b_, d_, h_, art, m in HAEUSER:
     if art == 'f': t.box((b_ + .3, d_ + .3, .26), (0, 0, h_ + .1), 'weiss' if m != 'weiss' else 'zart', .04); t.box((b_ * .3, d_ * .28, .7), (-b_ * .15, d_ * .14, h_ + .5), 'hell' if m != 'hell' else 'weiss', .05)
     else:
         me = bpy.data.meshes.new('dach'); bb, dd, hh = b_ / 2 + .32, d_ / 2 + .32, 1.9
-        me.from_pydata([(-bb, -dd, 0), (bb, -dd, 0), (bb, dd, 0), (-bb, dd, 0), (-bb, 0, hh), (bb, 0, hh)], [], [(0, 1, 5, 4), (2, 3, 4, 5), (1, 2, 5), (3, 0, 4), (3, 2, 1, 0)]); o = bpy.data.objects.new('dach', me); sc.collection.objects.link(o); o.location = (0, 0, h_ - .02); t._fertig(o, 'blau' if m in ('weiss', 'sand') else 'tief', .05, 2)
+        me.from_pydata([(-bb, -dd, 0), (bb, -dd, 0), (bb, dd, 0), (-bb, dd, 0), (-bb, 0, hh), (bb, 0, hh)], [], [(0, 1, 5, 4), (2, 3, 4, 5), (1, 2, 5), (3, 0, 4), (3, 2, 1, 0)]); o = bpy.data.objects.new('dach', me); sc.collection.objects.link(o); o.location = (0, 0, h_ - .02); t._fertig(o, 'dach', .05, 2)
         t.box((.6, .6, 1.3), (-b_ * .24, d_ * .16, h_ + 1.2), 'weiss', .04)
 n = 0
 while n < 20:

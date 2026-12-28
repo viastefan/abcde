@@ -19,8 +19,8 @@ const LEUTE = [
   { bild: "/kugel/p20.webp", n: "Kerstin", km: "8 km" },
 ];
 /** Orte der Häuser auf der Karte in Prozent (viertel.py druckt sie als KARTE). */
-const ORT = [[50, 47], [24, 30], [74, 66]];
-const FERN = [[36, 58], [66, 26], [80, 74]];
+const ORT = [[50, 41], [22, 56], [66, 67]];
+const FERN = [[28, 40], [76, 34], [67, 74]];
 
 export default function MarktBuehne() {
   const { t } = useT();
@@ -63,12 +63,12 @@ export default function MarktBuehne() {
               ))}
             </ul>
             <div className="mb-karte" aria-hidden>
-              <div className="mb-plan">
+              <div className="mb-plan"><div className="mb-welt">
                 <img src="/media/viertel/karte.webp" alt="" loading="lazy" />
                 {(fee ? JOBS : LEUTE).map((x, n) => (
                   <span key={n} className={fee ? "mb-nadel" : "mb-nadel ist-kopf"} style={{ left: `${(fee ? ORT : FERN)[n][0]}%`, top: `${(fee ? ORT : FERN)[n][1]}%`, ["--n" as string]: n }}>{"geld" in x ? x.geld : <img src={x.bild} alt="" />}</span>
                 ))}
-              </div>
+              </div></div>
             </div>
           </div>
         </div>

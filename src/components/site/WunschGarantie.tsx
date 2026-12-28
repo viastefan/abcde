@@ -54,7 +54,7 @@ function Kran({ ziel, nah }: { ziel: number; nah: boolean }) {
       const b = new Image();
       b.decoding = "async";
       b.onload = () => { if (i === 0 || i === Math.round(soll.current)) { gemalt.current = -1; weiter.current(); male(); } };
-      b.src = `/media/wunsch/w${i}.webp`;
+      b.src = `/media/wunsch/w${i}.webp?v=2`;
       return b;
     });
     return () => { cancelAnimationFrame(lauf); im.current = []; };
