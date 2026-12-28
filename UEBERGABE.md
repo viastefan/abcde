@@ -5,12 +5,18 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
-## 28.12.2026, 13:25: Nello beantwortet auch allgemeine Fragen (auf main, NICHT live)
+## 28.12.2026, 13:32: Live-Gang 59d8b86 (sw v517)
+- Live: „Heute" neu, „Bald", Marktplatz-Schutz, Nello-Fragen, neues `AUTH_SECRET` (Kopie im Schlüsselbund auf Stefans Mac, Eintrag „Stundello AUTH_SECRET").
+- Live geprüft: Anmelden, Registrieren, Beitreten, Lohndaten speichern und lesen, Lohn-Tabelle nur für die Leitung, 401 ohne Anmeldung, keine Warnung im Log.
+- Mit dem alten Schlüssel gespeicherte Lohndaten sind nicht mehr lesbar; Speichern darüber meldet 500. Abhilfe: Person aus dem Team nehmen, Leitung löscht die Lohndaten, neu aufnehmen.
+- OFFEN: „Karte zeigen" und Aussehen einmal echt im Browser ansehen. Neues Logo (PR 10) wartet auf Stefans Ja; Konflikte nur in `sw.js` und `AppStoreBar.tsx`.
+
+## 28.12.2026, 13:25: Nello beantwortet auch allgemeine Fragen (auf main und live)
 - `master-prompt.ts` 1.4.0: Fachfragen, Texte, Übersetzungen, Rechnen; Firmendaten weiter nur aus Werkzeugen; Antwort in der Sprache der Person. Mit einem echten Modell noch nicht getestet.
-- OFFEN (nur Stefan): `ANTHROPIC_API_KEY` in Vercel eintragen (oder Guthaben im AI Gateway) und `AUTH_SECRET` wieder setzen, es fehlt live seit 12:18 Uhr. Danach „live", dann `/api/ai/status` prüfen.
+- OFFEN (nur Stefan): `ANTHROPIC_API_KEY` in Vercel eintragen (oder Guthaben im AI Gateway) Danach „live", dann `/api/ai/status` prüfen.
 
 
-## 28.12.2026, 13:00: Marktplatz rechtlich abgesichert (Branch, NICHT auf main, NICHT live)
+## 28.12.2026, 13:00: Marktplatz rechtlich abgesichert (auf main und live)
 - Belege, Grenzen, Betreiber-Zugang und zehn Fragen an den Anwalt: `docs/recht/marktplatz.md`. Bedingungen nur als Entwurf: `docs/recht/marktplatz-bedingungen-entwurf.md`, auf keiner Seite.
 - Neu: Pflichtfeld Ergebnis, drei Häkchen beim Einstellen, Hinweis ab 4 und Stopp nach 8 Tagen in 90 Tagen je Betrieb, Freischaltung gilt ein Jahr, Entfernen mit Begründung, Steuerliste. Web und iPhone gleich, Android zeigt die Webseite.
 - Die Grenze zählt nur Marktplatz-Aufträge, nie Schichten (Stefan, 28.12.). Wer im Betrieb schon arbeitet, kann dessen Aufträge nicht annehmen, auch nicht als Teil eines Teams.
@@ -19,11 +25,11 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Notschalter `lib/market-switch.ts` (Marktplatz ist an, Stefan will damit starten und trägt das Restrisiko ohne Anwalt). Aus: `/marktplatz` leitet auf `/funktionen` weiter, die Werbung auf der Website verschwindet, Belege bleiben abrufbar.
 - OFFEN vor dem ersten echten Auftrag: Liste in `docs/recht/marktplatz.md`, vor allem die Bedingungen (erst nach Stefans Zustimmung). 2026 gab es laut Stefan nur Testkonten, gemeldet wird jährlich ab dem ersten echten Auftrag. Branchenmindestlohn ab Januar nachsehen. Vorabinformation zur Steuermeldung: Entwurf in `docs/recht/steuermeldung-vorabinfo-entwurf.md`. Kontaktstelle support@stundello.com erst zeigen, wenn das Postfach läuft. Marktplatz-Texte sprechen von Aufträgen, nie von Personalersatz.
 
-## 28.12.2026, 13:05: „Bald" statt „App laden" (Branch, NICHT live)
+## 28.12.2026, 13:05: „Bald" statt „App laden" (auf main und live)
 - Stefan: solange es die App nicht in den Stores gibt, steht überall „Bald" (Startseite, Seitenfuß, Start-Taste und Anmeldung am Handy, /download, Preisseite). Schaltet von selbst um, sobald `NEXT_PUBLIC_APPSTORE_URL` und `NEXT_PUBLIC_PLAY_URL` gesetzt sind (`lib/stores.ts`). Die Texte auf der Preisseite (`PreisZugang.tsx`), „Aufs Handy holen" und `site.rs.app.d` dann von Hand ändern.
 - Am Handy ist „Weiter im Browser" vor der Anmeldung jetzt der normale Weg.
 
-## 28.12.2026, 12:00: „Heute" am Rechner neu (auf main, NICHT live)
+## 28.12.2026, 12:00: „Heute" am Rechner neu (auf main und live)
 - `TeamDay.tsx` (Zeitleiste), `TasksBoard` mit `wide`, `DayCard` mit Titelbild, `desk-tag.css`, `use-wide.ts`. Handy und schmale Fenster unverändert. Regeln in AGENTS.md.
 - Landkarte im neuen Titelbild konnte hier nicht geladen werden (Google gesperrt), einmal echt ansehen.
 
@@ -43,7 +49,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - OFFEN: Bilder auf echten iPhone- und Android-Geräten ansehen. Der alte öffentliche Speicher `schifta` steht noch, die alten Daten bleiben bis zum Löschen ohne Anmeldung lesbar. Vorher auf echte Website-Anfragen und Newsletter-Anmeldungen prüfen.
 - OFFEN: Testkonto „TESTFIRMA Claude" steht zur Löschung an. In Vercel den Haken bei Preview an den drei `PRIVAT_`-Variablen entfernen.
 
-## 28.12.2026, 11:30: Desktop neu, Fenster „KI verbinden", Prüfliste (auf main, NICHT live)
+## 28.12.2026, 11:30: Desktop neu, Fenster „KI verbinden", Prüfliste (auf main und live)
 - `desk-neu.css`, zwei Spalten auf „Heute", ruhige Reiter, `ConnectorWelcomeSheet` neu, Zeile „KI verbinden" in der Leiste. Verbinden mit Testkonto lokal durchgespielt (Claude), die echten Apps nicht.
 - `FirstSteps`: nur der nächste Schritt ist blau; „Ersten Mitarbeiter einladen" galt fälschlich als erledigt, weil die Leitung mitzählte.
 - Modelle: `claude-sonnet-5-6`, `claude-haiku-5-5`, `claude-opus-5-6`.
