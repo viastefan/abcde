@@ -16,7 +16,9 @@ Stand 28.12.2026. Recherche, keine Rechtsberatung, nicht anwaltlich geprüft. De
 | | Einzelner Subunternehmer einer Reinigungsfirma: angestellt | Bay. LSG, 19.01.2010, L 5 R 923/08 (über einen Fachartikel gelesen) |
 | | Auch eine Ein-Personen-GmbH schützt nicht | [BSG, 20.07.2023, B 12 BA 1/23 R](https://www.beck-aktuell.de/heute-im-recht/rechtsprechung/bsg-vertragsbeziehung-mit-ein-personen-kapitalgesellschaft-sozialversicherungspflichtig-2023-07-21) |
 | Mindestlohn | Der Betrieb haftet wie ein Bürge für den Netto-Mindestlohn der Leute, die sein Auftragnehmer mitbringt, wenn er eigene Vertragspflichten weitergibt. Das trifft Reinigungsfirmen, die einen Kundenauftrag weiterreichen | [§ 14 AEntG](https://www.gesetze-im-internet.de/aentg_2009/__14.html), [BAG, 16.10.2019, 5 AZR 241/18](https://www.bundesarbeitsgericht.de/entscheidung/5-azr-241-18/), gelesen über [Hensche](https://www.hensche.de/haftung-fuer-mindestlohnzahlung-durch-subunternehmen-bag-5azr241-18-13.05.2020-14.32.html) |
-| | Branchenmindestlohn 15,00 € (Lohngruppe 1) und 18,40 € (Lohngruppe 6) läuft am 31.12.2026 aus, Verhandlungen im Dezember gescheitert. Ab 1.1.2027 gilt sonst der gesetzliche Mindestlohn von 14,60 € | IG BAU |
+| | Branchenmindestlohn 15,00 € (Lohngruppe 1) und 18,40 € (Lohngruppe 6) läuft am 31.12.2026 aus. Die vierte Verhandlungsrunde endete am 8.12.2026 ohne Ergebnis. Wer keinen tariflichen Anspruch hat, bekommt ab 1.1.2027 mindestens 14,60 € | [Deutsche Handwerks Zeitung, 8.12.2026](https://www.deutsche-handwerks-zeitung.de/gebaeudereiniger-ohne-tarifvertrag-branchenmindestlohn-faellt-weg-387597/) |
+| Minijob | Grenze ab 1.1.2027: 633 € im Monat, 7.596 € im Jahr. Gilt nur für Angestellte, nicht für Aufträge auf Rechnung | [DIHK, 23.12.2026](https://www.dihk.de/de/serviceportal/fuer-gewerbetreibende-unternehmer/recht-regeln-und-sicherheit/mindestlohn-mindestausbildungsverguetung-und-minijobs-lohnabrechnung-ab-januar-anpassen--194616) |
+| Geplante Reform | Wer drei von fünf Merkmalen erfüllt, soll leichter als selbstständig gelten. Branchen aus § 2a SchwarzArbG, dazu gehört die Gebäudereinigung, sollen davon ausgenommen sein. Bisher nur Eckpunkte vom 26.10.2026, kein Gesetz | [TWW, 17.12.2026](https://tww.law/blog/2026/12/17/scheinselbststaendigkeit-neue-kriterien-statusfeststellung/) |
 | Arbeitnehmerüberlassung | Abrechnung nach Stunden spricht für Verleih, Abrechnung nach Ergebnis für Werkvertrag. Verdeckter Verleih kostet bis 30.000 € | [Fachliche Weisungen zum AÜG](https://www.arbeitsagentur.de/datei/fw-aueg_ba026870.pdf), 1.3.1, 1.4.3 und 1.5.6 |
 | Handwerk | Gebäudereinigung ist zulassungsfreies Handwerk und wird bei der Handwerkskammer angezeigt | HwO, Anlage B Abschnitt 1 Nr. 33 |
 | Schwarzarbeit | Ausweispflicht für die Gebäudereinigung, Bußgeld bis 50.000 € | §§ 2a, 8 SchwarzArbG |
@@ -29,7 +31,7 @@ Subunternehmerhaftung für Sozialbeiträge (§ 28e SGB IV) gibt es nur am Bau un
 
 ## Unsere Einschätzung, nicht belegt
 - Stundello ist wahrscheinlich eine meldende Plattform nach dem PStTG. Darum sammeln wir die Angaben schon jetzt.
-- Die EU-Richtlinie zur Plattformarbeit (2024/2831) ist in Deutschland noch nicht umgesetzt, die Frist lief am 2.12.2026 ab. Ob wir darunter fallen, ist offen: Nello sortiert Aufträge, überwacht aber niemanden.
+- Die EU-Richtlinie zur Plattformarbeit (2024/2831) ist in Deutschland noch nicht umgesetzt, die Frist lief am 2.12.2026 ab. Laut einem [Antrag im Bundestag vom 8.12.2026](https://dserver.bundestag.de/btd/21/096/2109634.pdf) gab es bis dahin nicht einmal einen Entwurf. Ob wir darunter fallen, ist offen: Nello sortiert Aufträge, überwacht aber niemanden.
 - Das Jahressteuergesetz 2026 ändert auch das PStTG zum 1. Januar 2027, laut Regierungsentwurf vor allem für Anbieter außerhalb der EU. Die beschlossene Fassung haben wir nicht gelesen.
 
 ## Eingebaut
