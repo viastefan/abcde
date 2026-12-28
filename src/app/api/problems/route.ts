@@ -23,18 +23,20 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
   const error = kurz(body?.error, 300);
   const text = kurz(body?.text, 1500);
-  if (!error && text.length < 6) return NextResponse.json({ error: "Schreib kurz, was nicht klappt." }, { status: 400 });
+  // Antwort auf eine persönliche Nachricht von uns: ein „Danke" darf kurz sein und braucht keine Bestätigung.
+  const antwort = body?.antwort === true;
+  if (!error && text.length < (antwort ? 1 : 6)) return NextResponse.json({ error: "Schreib kurz, was nicht klappt." }, { status: 400 });
   if (!(await rateLimitOk(`problem:${me.email.toLowerCase()}`, 12, 24 * 3600_000))) {
     return NextResponse.json({ error: "Deine Meldungen von heute sind da. Wir melden uns." }, { status: 429 });
   }
   const company = await companyOfUser(me);
-  const technik = [["Meldung", error], ["Wo", kurz(body?.where, 80)], ["App", kurz(body?.app, 80)], ["Gerät", kurz(body?.device, 120)]].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join("\n");
+  const technik = antwort ? "Antwort auf deine Nachricht" : [["Meldung", error], ["Wo", kurz(body?.where, 80)], ["App", kurz(body?.app, 80)], ["Gerät", kurz(body?.device, 120)]].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join("\n");
   const p = await neuesProblem(company, me, text || error, technik, randomUUID());
   // Beispiel-Konten lösen nichts aus: kein Push, keine Mail.
   if (!s?.demo && !company?.demo) after(async () => {
     await pushAnsTeam("support", p.id);
     // Wer selbst etwas schreibt, bekommt gleich Bescheid. Ein Tipp auf „Melden" nach einem Fehler braucht keine Mail.
-    if (text) await bestaetigen(me.email);
+    if (text && !antwort) await bestaetigen(me.email);
     await sendMail({
       to: KONTAKT_MAIL,
       replyTo: me.email,

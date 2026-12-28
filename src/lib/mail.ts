@@ -79,6 +79,8 @@ export function mailLayout(opts: {
   securityNote?: string;
   ctaLabel?: string;
   ctaHref?: string;
+  /** Persönliche Antwort: rundes Foto neben der Überschrift (absolute Adresse, PNG). Nur wenn wirklich ein Mensch schreibt. */
+  foto?: string;
 }): string {
   const cta =
     opts.ctaLabel && opts.ctaHref
@@ -104,13 +106,17 @@ export function mailLayout(opts: {
   const securityNote = opts.securityNote
     ? `<p class="m-s" style="font-family:${FONT};font-size:12.5px;line-height:1.5;color:#7a7a7a;margin:28px 0 0;">${esc(opts.securityNote)}</p>`
     : "";
+  const h1 = (margin: string, size: number) => `<h1 class="m-h" style="font-family:${FONT};font-size:${size}px;line-height:1.2;font-weight:700;letter-spacing:-0.02em;color:#141414;margin:${margin};">${esc(opts.headline)}</h1>`;
+  const kopf = opts.foto
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0 22px;"><tr><td width="72" style="width:72px;vertical-align:middle;"><img src="${esc(opts.foto)}" width="72" height="72" alt="" style="display:block;border:0;width:72px;height:72px;"></td><td style="padding-left:16px;vertical-align:middle;">${h1("0", 21)}</td></tr></table>`
+    : h1("24px 0 12px", 24);
   // Kopf: S und Schriftzug, dasselbe Logo wie auf der Website.
   return `<!doctype html><html><head><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><style>@media (prefers-color-scheme: dark){.m-bg{background:#050607!important}.m-card{background:#191a1b!important;border-color:#191a1b!important}.m-h,.m-t strong{color:#f1f3f8!important}.m-t{color:#aad1fb!important}.m-s{color:#909192!important}.m-code{background:#2284ec!important}.m-code span{color:#f1f3f8!important}.m-step{background:#212223!important}.m-light{display:none!important;max-height:0!important}.m-darkimg{display:block!important;max-height:none!important}}.m-darkimg{display:none;max-height:0}</style></head><body class="m-bg" style="margin:0;padding:0;background:#f7f7f7;">${preheader}
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 10px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="m-card" style="width:100%;max-width:560px;background:#ffffff;border:1px solid #ebebeb;border-radius:24px;">
       <tr><td style="padding:28px 22px;word-break:break-word;overflow-wrap:anywhere;">
         <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="font-family:${FONT};font-size:21px;font-weight:800;color:#141414;letter-spacing:-0.02em;"><img class="m-light" src="${MAIL_LOGO}" width="134" height="28" alt="${esc(BRAND.name)}" style="display:block;border:0;outline:none;text-decoration:none;height:28px;width:134px;"><img class="m-darkimg" src="${MAIL_LOGO_DARK}" width="134" height="28" alt="" style="border:0;outline:none;text-decoration:none;height:28px;width:134px;"></td></tr></table>
-        <h1 class="m-h" style="font-family:${FONT};font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-0.02em;color:#141414;margin:24px 0 12px;">${esc(opts.headline)}</h1>
+        ${kopf}
         ${greeting}${leadHtml}
         ${opts.extra || ""}${more}
         ${cta}${signoff}${securityNote}
@@ -154,6 +160,8 @@ export async function sendMail(opts: {
   replyTo?: string | null;
   /** Andere Absenderadresse auf stundello.com, z. B. info@ für persönliche Antworten. */
   from?: string;
+  /** Anderer Anzeigename im Absender, z. B. „Stefan von Stundello". */
+  fromName?: string;
 }): Promise<boolean> {
   // Demo-Schutz (serverseitig): An Beispiel-Adressen (beispiel.de) wird
   // NIE eine echte Mail verschickt — der Demo-Zugang bleibt folgenlos.

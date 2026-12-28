@@ -70,11 +70,19 @@ const lead = liste.find((a) => a.kontakt === "erika@example.org"), hilfe = liste
 ok("Vor dem Senden keine Antwort raus", !mails().some((m) => m.from === TEAM));
 ok("Antwort an Anfrage", (await ruf("/api/anfragen", { id: lead.id, text: "Hallo Erika,\n\nja, das geht <i>so</i>." }, team)).d.ok === true);
 ok("Antwort kommt von info@, Umbrüche bleiben, nichts Fremdes als HTML", mails().some((m) => m.to === "erika@example.org" && m.from === TEAM && /Erika,<br><br>ja/.test(m.html) && !/<i>so/.test(m.html)));
+ok("Persönliche Antwort zeigt Stefan mit Foto, in der Sprache der Anfrage", mails().some((m) => m.to === "erika@example.org" && m.from === TEAM && /mail-stefan\.png/.test(m.html) && /Stefan/.test(m.fromName || "") && m.html.includes("Pisze do Ciebie Stefan")));
+ok("Automatische Bestätigung bleibt Stundello", mails().filter((m) => !m.from).every((m) => !/mail-stefan/.test(m.html) && !m.fromName));
 ok("Antwort an Support", (await ruf("/api/anfragen", { id: hilfe.id, text: "Hallo, das ist jetzt behoben." }, team)).d.ok === true);
 const post = (await ruf("/api/notifications", null, kunde)).d.notifications || [];
 ok("Antwort steht auch in der App", post.some((n) => /behoben/.test(n.body)), JSON.stringify(post).slice(0, 300));
 await ruf("/api/anfragen", { id: hilfe.id, fertig: true }, team);
 const nach = (await ruf("/api/anfragen", null, team)).d.anfragen;
+{
+  const vorher = mails().length, kundin = await anmelden("kundin@example.org");
+  const n = (await ruf("/api/notifications", null, kundin)).d.notifications.find((x) => x.kind === "team.reply");
+  await ruf("/api/problems", { text: "Ok", antwort: true }, kundin);
+  ok("Antwort aus der App landet beim Team, nicht im Team-Chat", n && !n.replyTo && await bis(() => mails().length >= vorher + 2) && (await ruf("/api/anfragen", null, team)).d.anfragen.some((a) => a.text === "Ok"));
+}
 ok("Beantwortet und erledigt ist fertig", nach.filter((a) => a.fertig).length === 2, JSON.stringify(nach.map((a) => [a.thema, a.fertig])));
 await ruf("/api/anfragen", { id: lead.id, fertig: false }, team);
 ok("Wieder öffnen", (await ruf("/api/anfragen", null, team)).d.anfragen.filter((a) => a.fertig).length === 1);
