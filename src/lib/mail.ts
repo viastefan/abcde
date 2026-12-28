@@ -59,6 +59,10 @@ export function mailLayout(opts: {
   /** Gruß am Ende (Mail-Regeln: „Viele Grüße" + Absender). Standard:
    *  der Produktname; Kunden-Mails setzen den Firmennamen. */
   signoff?: string;
+  /** Grußformel in der Sprache der Mail, sonst „Viele Grüße". */
+  greet?: string;
+  /** Ein ganzer Brief mit eigener Anrede und eigenem Gruß (Antwort des Teams): Klartext, wird escaped, Umbrüche bleiben. */
+  brief?: string;
   /** Vorschau-Zeile im Postfach (unsichtbar im Mail-Text selbst). */
   preheader?: string;
   /** Klartext-Lead — wird escaped. Entweder lead oder leadHtml setzen. */
@@ -89,13 +93,14 @@ export function mailLayout(opts: {
   const preheader = opts.preheader
     ? `<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;opacity:0;">${esc(opts.preheader)}</div>`
     : "";
-  const leadHtml = opts.leadHtml
-    ? `<div class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#4a4a4a;margin:0;">${opts.leadHtml}</div>`
+  const lead = opts.brief ? esc(opts.brief).replace(/\n/g, "<br>") : opts.leadHtml;
+  const leadHtml = lead
+    ? `<div class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#4a4a4a;margin:0;">${lead}</div>`
     : `<p class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#4a4a4a;margin:0;">${esc(opts.lead || "")}</p>`;
   const greeting = opts.greetName
     ? `<p class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#4a4a4a;margin:0 0 14px;">Hallo ${esc(opts.greetName)},</p>`
     : "";
-  const signoff = `<p class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#4a4a4a;margin:28px 0 0;">Viele Grüße<br>${esc(opts.signoff || BRAND.name)}</p>`;
+  const signoff = opts.brief ? "" : `<p class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#4a4a4a;margin:28px 0 0;">${esc(opts.greet || "Viele Grüße")}<br>${esc(opts.signoff || BRAND.name)}</p>`;
   const securityNote = opts.securityNote
     ? `<p class="m-s" style="font-family:${FONT};font-size:12.5px;line-height:1.5;color:#7a7a7a;margin:28px 0 0;">${esc(opts.securityNote)}</p>`
     : "";
@@ -147,6 +152,8 @@ export async function sendMail(opts: {
   scrubAfterSend?: boolean;
   /** Wohin Antworten gehen. Ohne Angabe: Kontaktadresse von Stundello; null: keine Antwortadresse (Mails einer Firma an ihre Kunden). */
   replyTo?: string | null;
+  /** Andere Absenderadresse auf stundello.com, z. B. info@ für persönliche Antworten. */
+  from?: string;
 }): Promise<boolean> {
   // Demo-Schutz (serverseitig): An Beispiel-Adressen (beispiel.de) wird
   // NIE eine echte Mail verschickt — der Demo-Zugang bleibt folgenlos.

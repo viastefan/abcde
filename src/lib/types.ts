@@ -1542,6 +1542,7 @@ export type NotificationKind =
   | "note.damage" // Schaden/Mangel gemeldet (an den Admin) bzw. behoben (an den Melder)
   | "staff.data" // Lohndaten: bitte ergänzen, oder die Leitung hat etwas eingetragen (an die Person, 27.12.2026)
   | "insurance.due" // Versicherung der Firma läuft bald ab (an die Leitung)
+  | "team.request" // Neue Anfrage oder Supportmeldung (nur Push ans Stundello-Team, /anfragen)
   | "incident.new" // Unfall/Verletzung gemeldet (an die Leitung, 17.12.2026)
   | "incident.status"; // Leitung hat die Unfallmeldung bearbeitet (an die Person)
 

@@ -28,7 +28,7 @@ export async function POST(req: Request) {
   await putJson(`${dir}${id}.json`, { id, at: new Date().toISOString(), by: me.email, question, answer, ...(why ? { why } : {}) });
   if (!company?.demo) {
     await sendMail({
-      to: process.env.SCHIFTA_LEADS_TO || SUPPORT,
+      to: SUPPORT,
       subject: "Nello: Antwort gemeldet",
       html: mailLayout({ headline: "Gemeldete Antwort", lead: "Jemand hat eine Antwort von Nello gemeldet.", more: [`Frage: ${question || "keine"}`, `Antwort: ${answer}`, ...(why ? [`Grund: ${why}`] : []), `Von: ${me.email}`, `Kennung: ${id}`] }),
     }).catch(() => undefined);
