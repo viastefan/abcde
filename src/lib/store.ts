@@ -32,7 +32,14 @@ import { BlobNotFoundError, del, get, list, put } from "@vercel/blob";
 
 export type DataBackend = "memory" | "blob" | "file";
 
-const blobConfigured = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+/**
+ * Schlüssel der Blob-Ablage. SCHIFTA_BLOB_PRIVATE_TOKEN (privater Store) gilt vor BLOB_READ_WRITE_TOKEN und
+ * schaltet zugleich auf privaten Zugriff: ein Schalter, Entfernen führt zurück. Er wird bei jedem Aufruf
+ * mitgegeben (PRIVAT_READ_WRITE_TOKEN legt Vercel an, wenn der Store mit dem Präfix PRIVAT verbunden wird), sonst nähme der Blob-Baustein die BLOB_STORE_ID, die Vercel beim Verbinden eines Stores setzt.
+ */
+const privateToken = () => process.env.SCHIFTA_BLOB_PRIVATE_TOKEN?.trim() || process.env.PRIVAT_READ_WRITE_TOKEN?.trim() || undefined;
+const blobToken = () => privateToken() || process.env.BLOB_READ_WRITE_TOKEN;
+const blobConfigured = () => Boolean(blobToken());
 
 function forcedBackend(): DataBackend | null {
   const v = (process.env.SCHIFTA_DATA_BACKEND || "").toLowerCase();
@@ -71,11 +78,12 @@ const useBlob = () => activeBackend() === "blob";
  * „public" (Bestand) legt jeden Datensatz unter einer festen Adresse in
  * einem ÖFFENTLICHEN Blob-Store ab — wer die Store-Adresse und einen
  * Pfad kennt (z. B. tmax/users/<mail>.json), kann ihn ohne Login lesen.
- * „private" (SCHIFTA_BLOB_ACCESS=private, braucht einen PRIVATEN
- * Blob-Store in Vercel) liest und schreibt nur noch mit dem Server-
+ * „private" (SCHIFTA_BLOB_PRIVATE_TOKEN gesetzt, Schlüssel eines PRIVATEN
+ * Blob-Stores; Ablauf: docs/speicher-umzug.md) liest und schreibt nur noch mit dem Server-
  * Schlüssel; Dateien kommen dann ausschließlich über /api/files.
  */
 export function blobAccess(): "public" | "private" {
+  if (privateToken()) return "private";
   return (process.env.SCHIFTA_BLOB_ACCESS || "").toLowerCase() === "private" ? "private" : "public";
 }
 
@@ -119,8 +127,12 @@ async function patiently<T>(read: (signal: AbortSignal) => Promise<T>, kind: key
 }
 
 async function readBlob(path: string): Promise<{ data: Buffer; contentType: string } | null> {
+  // Immer über die Adresse aus der Ablage: get() setzt einen Pfad unkodiert ein, aus „a%40b.de" würde „a@b.de"
+  // und jeder Datensatz mit E-Mail im Pfad (alle Konten) gälte als nicht vorhanden.
+  const hit = await blobHit(path);
+  if (!hit) return null;
   return patiently(async (abortSignal) => {
-    const res = await get(path, { access: blobAccess(), useCache: false, abortSignal }).catch((e: unknown) => {
+    const res = await get(hit.url, { access: blobAccess(), token: blobToken(), useCache: false, abortSignal }).catch((e: unknown) => {
       if (e instanceof BlobNotFoundError) return null;
       throw e;
     });
@@ -269,7 +281,7 @@ const blobUrlCache = new Map<string, string>();
 async function blobHit(path: string): Promise<{ url: string } | null> {
   const cached = blobUrlCache.get(path);
   if (cached) return { url: cached };
-  const { blobs } = await patiently((abortSignal) => list({ prefix: path, limit: 1, abortSignal }));
+  const { blobs } = await patiently((abortSignal) => list({ prefix: path, limit: 1, token: blobToken(), abortSignal }));
   const hit = blobs.find((b) => b.pathname === path) || null;
   if (hit) blobUrlCache.set(path, hit.url);
   return hit;
@@ -297,6 +309,7 @@ const blobRaw: RawAdapter = {
   async putRaw(path, raw) {
     const blob = await patiently((abortSignal) => put(path, raw, {
       abortSignal,
+      token: blobToken(),
       access: blobAccess(),
       addRandomSuffix: false,
       allowOverwrite: true,
@@ -314,7 +327,7 @@ const blobRaw: RawAdapter = {
   },
   async deleteRaw(path) {
     const hit = await blobHit(path);
-    if (hit) await patiently((abortSignal) => del(hit.url, { abortSignal }), "write");
+    if (hit) await patiently((abortSignal) => del(hit.url, { token: blobToken(), abortSignal }), "write");
     blobUrlCache.delete(path);
   },
   async listPaths(prefix) {
@@ -324,7 +337,7 @@ const blobRaw: RawAdapter = {
     const out: string[] = [];
     let cursor: string | undefined;
     for (let page = 0; page < 50; page += 1) {
-      const res = await patiently((abortSignal) => list({ prefix, limit: 1000, cursor, abortSignal }));
+      const res = await patiently((abortSignal) => list({ prefix, limit: 1000, cursor, token: blobToken(), abortSignal }));
       for (const b of res.blobs) {
         blobUrlCache.set(b.pathname, b.url);
         out.push(b.pathname);
@@ -337,6 +350,7 @@ const blobRaw: RawAdapter = {
   async putFile(path, data, contentType) {
     const blob = await patiently((abortSignal) => put(path, data, {
       abortSignal,
+      token: blobToken(),
       access: blobAccess(),
       addRandomSuffix: false,
       allowOverwrite: true,
