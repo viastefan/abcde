@@ -3,8 +3,9 @@
  * Quellen und Begründung: docs/recht/marktplatz.md. Das Gesetz nennt keine feste Zahl von Tagen und keinen festen Preis:
  * die Werte hier sind unsere vorsichtige Grenze und stehen nur an dieser Stelle.
  */
+/** Es zählen nur Tage aus Marktplatz-Aufträgen. Schichten von Angestellten zählen nie (Stefan, 28.12.2026). */
 export const BOND = { days: 90, hint: 4, stop: 8 };
-/** Darunter liegt ein Preis nahe an dem, was Angestellte den Betrieb kosten (15 € Lohn plus Abgaben, Urlaub, Feiertage: rund 21 €). */
+/** Darunter liegt ein Preis nahe an dem, was Angestellte den Betrieb kosten (rund 15 € Lohn plus Abgaben, Urlaub, Feiertage: rund 21 €). */
 export const NEAR_WAGE = 21;
 /** So viel muss mindestens dastehen, damit ein Ergebnis beschrieben ist. */
 export const RESULT_MIN = 15;

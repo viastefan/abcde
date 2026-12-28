@@ -35,7 +35,8 @@
 
 ## 7. Grenzen
 1. Zum Schutz beider Seiten zeigen wir einen Hinweis ab vier Einsatztagen in 90 Tagen beim selben Auftraggeber und lassen nach acht Einsatztagen keine weitere Zusage zu.
-2. Diese Grenze ist keine rechtliche Einordnung. Auch darunter kann eine Anstellung vorliegen.
+2. Gezählt werden nur Aufträge aus dem Marktplatz, keine Schichten von Angestellten. Wer im Betrieb des Auftraggebers angestellt ist, kann dessen Aufträge nicht annehmen.
+3. Diese Grenze ist keine rechtliche Einordnung. Auch darunter kann eine Anstellung vorliegen.
 
 ## 8. Nicht erlaubt
 Schwarzarbeit, Zahlung ohne Rechnung, falsche Angaben, Stellenanzeigen, diskriminierende Auswahl, Belästigung, Lohn unter dem Mindestlohn für eingesetzte Leute und Aufträge, die gegen das Gesetz verstoßen.
@@ -43,7 +44,7 @@ Schwarzarbeit, Zahlung ohne Rechnung, falsche Angaben, Stellenanzeigen, diskrimi
 ## 9. Melden und Entfernen
 1. Aufträge und Personen lassen sich direkt in der App melden. Wir bestätigen den Eingang und entscheiden zügig, durch einen Menschen.
 2. Verstößt etwas gegen das Gesetz oder diese Bedingungen, können wir es entfernen oder die Nutzung einschränken. Die betroffene Seite bekommt eine Begründung und kann widersprechen.
-3. Kontaktstelle für Behörden und Nutzer: [E-Mail-Adresse einsetzen], Sprachen Deutsch und Englisch.
+3. Kontaktstelle für Behörden und Nutzer: support@stundello.com (erst veröffentlichen, wenn das Postfach läuft), Sprachen Deutsch und Englisch.
 
 ## 10. Reihenfolge der Aufträge
 Aufträge werden nach Entfernung, Art der Arbeit, Zeit, Preis, Ausstattung und Bewertungen sortiert. Niemand kann sich einen besseren Platz kaufen.
