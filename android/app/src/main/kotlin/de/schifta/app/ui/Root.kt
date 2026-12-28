@@ -214,6 +214,8 @@ private object Routes {
     const val NEW = "neu/{kind}"
     fun new(kind: New) = "neu/" + kind.name
     const val ANNOUNCEMENTS = "ansagen"
+    const val SIGN = "raum/{code}"
+    fun sign(code: String) = "raum/$code"
 }
 
 /** Was das Plus direkt anlegt: die Web-Seite öffnet dabei gleich ihr Formular (`neu=` in AppShell.tsx). */
@@ -235,6 +237,13 @@ private fun SignedIn(vm: MainViewModel, profile: ProfileResponse, demo: Boolean)
     val looks by vm.looks.data.collectAsStateWithLifecycle()
     CompositionLocalProvider(LocalSites provides remember(looks) { SiteLooks(looks.orEmpty()) }) {
         Pages(vm, profile, demo, nav, me, close, go)
+    }
+    val sign by vm.sign.collectAsStateWithLifecycle()
+    androidx.compose.runtime.LaunchedEffect(sign) {
+        sign?.let {
+            go(Routes.sign(it))
+            vm.signShown()
+        }
     }
     ShakeForHelp(vm::openProblem)
     val problem by vm.problem.collectAsStateWithLifecycle()
@@ -285,6 +294,9 @@ private fun Pages(vm: MainViewModel, profile: ProfileResponse, demo: Boolean, na
         }
         composable(Routes.NEW, arguments = listOf(navArgument("kind") { type = NavType.StringType })) { entry ->
             New.entries.firstOrNull { it.name == entry.arguments?.getString("kind") }?.let { WebAreaPage(vm, stringResource(it.title), it.query, onClose = close) }
+        }
+        composable(Routes.SIGN, arguments = listOf(navArgument("code") { type = NavType.StringType })) { entry ->
+            WebAreaPage(vm, stringResource(R.string.room_sign), "schild=" + entry.arguments?.getString("code").orEmpty(), onClose = close)
         }
         composable(Routes.ANNOUNCEMENTS) { AnnouncementsPage(vm, onClose = close) }
     }

@@ -2002,6 +2002,11 @@ export type Complaint = {
   companyId: string;
   fromEmail: string;
   fromName: string;
+  /** Über das Raum-Schild gemeldet, ohne Konto (fromEmail ist dann leer). */
+  source?: "schild";
+  kind?: string;
+  /** So oft kam dieselbe Meldung am selben Tag noch einmal. */
+  again?: number;
   /** Von der Leitung gemeldet (sonst aus dem Team). */
   fromLead: boolean;
   siteName?: string;

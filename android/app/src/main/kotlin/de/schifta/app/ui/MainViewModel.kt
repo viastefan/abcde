@@ -279,6 +279,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun wantStart(site: String?) { if (site != null) _startWanted.value = site.take(120) }
     fun startAsked() { _startWanted.value = null }
 
+    private val _sign = MutableStateFlow<String?>(null)
+    /** Gescanntes Raum-Schild (`stundello://raum/CODE`). Von außen kommt nur der Code, nichts anderes wird übernommen. */
+    val sign: StateFlow<String?> = _sign.asStateFlow()
+    fun wantSign(data: android.net.Uri?) {
+        if (data?.scheme != "stundello" || data.host != "raum") return
+        val code = data.lastPathSegment.orEmpty().uppercase()
+        if (Regex("[0-9A-Z]{10}").matches(code)) _sign.value = code
+    }
+    fun signShown() { _sign.value = null }
+
     init {
         createResources()
         api.onSessionLost = { viewModelScope.launch { confirmLost() } }

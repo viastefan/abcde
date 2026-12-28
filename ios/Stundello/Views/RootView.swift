@@ -25,6 +25,7 @@ struct RootView: View {
             case .signedIn:
                 MainTabView()
                     .modifier(NoteSheets())
+                    .modifier(SignSheets())
                     .transition(.opacity)
                     .fullScreenCover(isPresented: Binding(get: { !seenOnboarding }, set: { _ in })) {
                         OnboardingView { markOnboarded() }
