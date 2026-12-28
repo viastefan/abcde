@@ -67,10 +67,6 @@ export type StoredUser = {
   /** Optional seit dem passwortlosen Zugang (11.12.2026) — Altbestand behält seinen Hash, neue Konten haben keinen. */
   passwordHash?: string;
   role: UserRole;
-  /** Selbst gebuchtes Plus, gilt nur für diese Person (lib/tarif: tarifFuer). */
-  eigenerTarif?: "team";
-  /** Stripe-Abo zu `eigenerTarif`. */
-  eigenesAbo?: { customerId?: string; subscriptionId?: string; status?: string; endsAt?: string };
   /**
    * Profilbild aus dem Social-Login (Google liefert eine Bild-URL;
    * Apple liefert keins). Wird bei der Anmeldung übernommen und im
@@ -269,9 +265,9 @@ export type Company = {
   ultraJemals?: boolean;
   /** Beim ersten Ultra-Wechsel gesicherter Neukunden-Rabatt in Prozent. */
   ultraRabattProzent?: number;
-  /** Stripe-Abo (lib/billing.ts). Fehlt, solange nichts über Stripe gebucht ist. */
   /** Wunsch-Garantie (lib/garantie.ts): freiwillig, einmalig bezahlt, endet von selbst. `belege` sind verbuchte Kassen-Vorgänge. */
   garantie?: { seit: string; bis: string; belege?: string[]; hinweisAm?: string };
+  /** Stripe-Abo (lib/billing.ts). Fehlt, solange nichts über Stripe gebucht ist. */
   billing?: { customerId?: string; subscriptionId?: string; status?: string; seats?: number; interval?: "month" | "year"; endsAt?: string };
   /** Kündigung des Abos (Recht/Lebenszyklus, 11.12.2026): Zeitpunkt der
       Kündigung in der App + Wirksamkeitsdatum (Frist: Monatsende).
