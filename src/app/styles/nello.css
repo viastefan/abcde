@@ -116,6 +116,20 @@ html:not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not(#n6):not(#n7):not(#n8):not
     & .nl.is-dock .nl-wahl>button:not(.is-breit):not(:nth-child(odd):nth-last-child(2)){min-height:66px;gap:8px;padding:10px 13px}
   }
 
+  /* „Heute" neben der offenen Spalte: untereinander statt gequetscht. */
+  @media (min-width:1280px) and (max-width:1759px){
+    &.aven-open .heute-w:not(#_){grid-template-columns:minmax(0,1fr)}
+    &.aven-open .heute-w:not(#_)>.hd-a+:is(.td,.tv){grid-column:1}
+    &.aven-open .heute-w:not(#_) .dc-foto{flex-basis:200px}
+&.aven-open .heute-w:not(#_) :is(.td-axis,.td li){grid-template-columns:190px minmax(0,1fr) 72px}
+    &.aven-open .heute-w:not(#_) .td-who :is(b,b+span){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    /* Aufgaben: Titel oben, Objekt, Person, Tag und Priorität in der Zeile darunter. */
+    &.aven-open .heute-w:not(#_) .tv-cols{display:none}
+    &.aven-open .heute-w:not(#_) .tv-list .tcr-body{display:flex;flex-wrap:wrap;gap:3px 14px;padding:9px 8px 9px 0}
+    &.aven-open .heute-w:not(#_) .tv-list .tcr-body>:first-child{flex:1 1 100%}
+    &.aven-open .heute-w:not(#_) .tv-list .tv-c{white-space:nowrap}&.aven-open .heute-w:not(#_) .tv-list .tv-c:empty{display:none}
+  }
+
   /* Blatt am Handy: gleich hoch, das Feld bleibt unten stehen. */
   & .nl:not(.is-dock):not(.is-page){min-height:calc(88dvh - 107px)}
   & .nl:not(.is-dock):not(.is-page) .nl-licht{top:-84px;-webkit-mask-image:linear-gradient(transparent 84px,#000 210px);mask-image:linear-gradient(transparent 84px,#000 210px)}
