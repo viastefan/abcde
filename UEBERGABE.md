@@ -5,6 +5,10 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 28.12.2026: Datensicherung vorbereitet (nicht eingerichtet)
+- `scripts/sicherung.mjs`, `Datensicherung einrichten.command`, Ablauf in `docs/datensicherung.md`. Läuft auf Stefans Mac, nicht auf dem Server: kein Build, keine neue Variable.
+- OFFEN: Stefan richtet sie ein (Doppelklick), sichert `AUTH_SECRET` in der Passwort-App. Datenschutztext um die Kopie ergänzen, bevor echte Kunden kommen.
+
 ## 28.12.2026, 11:52: Privater Speicher (auf main und live)
 - Die App nutzt seit 11:41 Uhr `stundello-privat` (Private, Frankfurt), leer begonnen, Schalter `PRIVAT_READ_WRITE_TOKEN`. Nichts wurde kopiert (Stefan: nur Testkonten).
 - Live geprüft: Registrieren, zweite Anmeldung, Firma, Objektbild, Profilbild, 401 ohne Anmeldung, Speicher-Selbsttest des Cron-Laufs. Profilbilder brauchten eine Korrektur (`storedPath` in `/api/files`): Vercel dekodiert die Adresse einmal öfter als der lokale Server.
@@ -172,7 +176,7 @@ Die iPhone- und Android-Änderungen vom 21./22.12. sind gebaut, aber nie auf ein
 2. Ratenbegrenzung: behoben und live nachgemessen (12 Abfragen gehen durch, die 13. gibt 429). Einzeln live
    nachmessen: Login, Code-Anforderung, Code-Prüfung (`otp-verify`, bisher nur lokal geprüft).
 3. Geprüft am 22.12.2026 (lokal, E2E-Abschnitt 75): Trennung der Firmen über fremde IDs und Adressen, Kontolöschung.
-   Noch nicht geprüft: Datensicherung (es gibt keinen Sicherungslauf), Verträge mit den US-Anbietern. Der Bericht dazu:
+   Noch nicht geprüft: Datensicherung (vorbereitet, siehe `docs/datensicherung.md`), Verträge mit den US-Anbietern. Der Bericht dazu:
    https://claude.ai/artifact/2Fd6FUVkUGK5E9eW3ZuBu7
 
 ## Abrechnung: Stand 22.12.2026, 04:00 Uhr (wichtig vor dem ersten zahlenden Kunden)
