@@ -5,7 +5,7 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
-## 28.12.2026, 15:35: „Stefan von Stundello schreibt mit dir" (Branch, NICHT live)
+## 28.12.2026, 15:35: „Stefan von Stundello schreibt mit dir" (live seit 28.12., 15:45, sw v526)
 - Persönliche Antworten aus `/anfragen` tragen Foto, S und Absendername, in der Sprache der Anfrage. In der App steht das Foto am Hinweis. Regel in AGENTS.md.
 - Nebenbei behoben: In der Klartext-Fassung aller Mails stand oben der Stil-Code aus dem Kopf.
 
