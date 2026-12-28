@@ -38,6 +38,8 @@ export type AppWish = {
   art?: "problem";
   /** Was das Gerät dazu wusste: Fehlermeldung, Ort in der App, Version, Gerät. */
   technik?: string;
+  /** Letzte Antwort des Teams aus /anfragen. */
+  teamAntwort?: { text: string; at: string };
   createdAt: string;
   updatedAt?: string;
 };
@@ -135,6 +137,11 @@ export async function liveMelden(): Promise<number> {
   return n;
 }
 
-/** Wer die Wunschliste sehen darf: genau die Adressen aus SCHIFTA_LEADS_TO. */
-export const istTeam = (email?: string | null) =>
-  Boolean(email) && (process.env.SCHIFTA_LEADS_TO || "").split(",").map((m) => m.trim().toLowerCase()).filter(Boolean).includes(email!.toLowerCase());
+/** Antwort des Teams auf ein gemeldetes Problem: steht bei der Person unter „Deine Nachrichten". */
+export async function problemAntwort(w: AppWish, text: string): Promise<void> {
+  const at = new Date().toISOString();
+  await updateJson<AppWish>(pfad(w), (cur) => (cur ? { ...cur, status: cur.status === "eingegangen" ? "in_arbeit" : cur.status, antwort: text, teamAntwort: { text, at }, updatedAt: at } : undefined));
+}
+
+/** Wer die Wunschliste sehen darf: das Team (lib/team.ts). */
+export { istTeam } from "./team";

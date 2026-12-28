@@ -11,6 +11,7 @@
  */
 import { MARKET_ON } from "@/lib/market-switch";
 import { useCallback, useEffect, useState } from "react";
+import { pushEinschalten } from "@/lib/push-client";
 import type { NotificationKind } from "@/lib/types";
 import { TimeInput } from "./TimeField";
 
@@ -106,15 +107,6 @@ const KIND_GROUPS: { title: string; icon: string; kinds: Row[] }[] = [
   },
 ];
 
-function urlBase64ToUint8Array(base64String: string): Uint8Array {
-  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-  const raw = atob(base64);
-  const out = new Uint8Array(raw.length);
-  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
-  return out;
-}
-
 export function Toggle({ on, label, disabled, onClick }: { on: boolean; label: string; disabled?: boolean; onClick: () => void }) {
   return <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={onClick} className={`pu-tog ${on ? "is-on" : ""}`}><i /></button>;
 }
@@ -165,30 +157,15 @@ export default function PushPanel({ isAdmin = false }: { isAdmin?: boolean }) {
     setBusy(true);
     setNote("");
     try {
-      const perm = await Notification.requestPermission();
-      setPermission(perm);
-      if (perm !== "granted") {
-        setNote("Ohne deine Erlaubnis bleibt Push aus. Du kannst sie im Browser jederzeit geben.");
-        return;
-      }
-      const reg = await navigator.serviceWorker.ready;
-      const sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(publicKey!) as BufferSource,
-      });
-      const res = await fetch("/api/push", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "subscribe", subscription: sub.toJSON() }),
-      });
-      if (res.ok) {
-        const d = await res.json();
-        setDevices(d.devices || 0);
+      const r = await pushEinschalten(publicKey!);
+      setPermission(r.permission);
+      if (r.stand === "verboten") setNote("Ohne deine Erlaubnis bleibt Push aus. Du kannst sie im Browser jederzeit geben.");
+      else if (r.stand === "fehler") setNote("Das hat nicht geklappt, bitte noch einmal.");
+      else {
+        setDevices(r.devices);
         setSubscribedHere(true);
         if (!prefs.enabled) await savePrefs({ ...prefs, enabled: true });
         setNote("Push ist jetzt an.");
-      } else {
-        setNote("Das hat nicht geklappt, bitte noch einmal.");
       }
     } catch {
       setNote("Push konnte auf diesem Gerät nicht aktiviert werden.");

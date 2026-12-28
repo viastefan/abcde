@@ -33,10 +33,12 @@ const TOPICS = [
   { id: "team-firma" },
   { id: "erstgespraech" },
   { id: "wechsel-check" },
+  { id: "support" },
 ] as const;
 
 type TopicId = (typeof TOPICS)[number]["id"];
-type Step = "topic" | "name" | "contact" | "sending" | "done";
+const braucht = (id: TopicId) => id === "frage" || id === "support";
+type Step = "topic" | "note" | "name" | "contact" | "sending" | "done";
 type Bubble = { id: number; from: "bot" | "user"; text: string };
 
 /** Dieselben Bilder + Ausschnitte wie die forma-si-Chat-Pille. */
@@ -124,7 +126,7 @@ function contactLooksValid(value: string): boolean {
 export default function SiteChat() {
   const [open, setOpen] = useState(false);
   const [teaser, setTeaser] = useState(false);
-  const { t: tr } = useT();
+  const { t: tr, lang } = useT();
   const topicLabel = (id: string) => tr(`site.chat.topic.${id}`);
 
   // Teaser-Blase (Stefan, 14:51 Uhr): nach 5 Sekunden einmal je
@@ -156,6 +158,7 @@ export default function SiteChat() {
   const [step, setStep] = useState<Step>("topic");
   const [topic, setTopic] = useState<TopicId | null>(null);
   const [name, setName] = useState("");
+  const [note, setNote] = useState("");
   const [draft, setDraft] = useState("");
   const [hint, setHint] = useState("");
   const [bubbles, setBubbles] = useState<Bubble[]>([]);
@@ -182,7 +185,7 @@ export default function SiteChat() {
   // Eingabefeld fokussieren, wenn ein Eingabe-Schritt aktiv wird (nur
   // Desktop — am Handy würde sonst sofort die Tastatur aufspringen).
   useEffect(() => {
-    if (open && (step === "name" || step === "contact") && window.matchMedia("(min-width: 640px)").matches) {
+    if (open && (step === "note" || step === "name" || step === "contact") && window.matchMedia("(min-width: 640px)").matches) {
       inputRef.current?.focus();
     }
   }, [open, step]);
@@ -216,14 +219,24 @@ export default function SiteChat() {
     setTopic(t.id);
     addBubbles(
       { from: "user", text: topicLabel(t.id) },
-      { from: "bot", text: tr("site.chat.askName") },
+      // Bei einer Frage oder einem Problem zuerst die Frage selbst, sonst wissen wir nicht, worum es geht.
+      { from: "bot", text: tr(braucht(t.id) ? "site.chat.askNote" : "site.chat.askName") },
     );
-    setStep("name");
+    setStep(braucht(t.id) ? "note" : "name");
     setHint("");
     setDraft("");
   };
 
   chooseTopicRef.current = chooseTopic;
+
+  const submitNote = () => {
+    const clean = draft.trim();
+    if (!clean) return;
+    setNote(clean);
+    addBubbles({ from: "user", text: clean }, { from: "bot", text: tr("site.chat.askName2") });
+    setStep("name");
+    setDraft("");
+  };
 
   const submitName = () => {
     const clean = draft.trim();
@@ -263,6 +276,8 @@ export default function SiteChat() {
           contact: value,
           page: window.location.pathname,
           source: captureSource(),
+          lang,
+          ...(note ? { booking: { note } } : {}),
         }),
       });
       if (!res.ok) throw new Error("lead failed");
@@ -279,9 +294,12 @@ export default function SiteChat() {
     }
   };
 
+  const feld = tr(step === "note" ? "site.chat.note" : step === "name" ? "site.chat.name" : "site.chat.contact");
+
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (step === "name") submitName();
+    if (step === "note") submitNote();
+    else if (step === "name") submitName();
     else if (step === "contact") void submitContact();
   };
 
@@ -422,7 +440,7 @@ export default function SiteChat() {
                 </div>
               )}
 
-              {(step === "name" || step === "contact" || step === "sending") && (
+              {(step === "note" || step === "name" || step === "contact" || step === "sending") && (
                 <form onSubmit={onSubmit} noValidate>
                   <div className="flex items-center gap-2">
                     <input
@@ -430,11 +448,12 @@ export default function SiteChat() {
                       value={draft}
                       onChange={(e) => setDraft(e.target.value)}
                       disabled={step === "sending"}
-                      type={step === "contact" ? "text" : "text"}
+                      type="text"
+                      maxLength={step === "note" ? 1200 : 254}
                       inputMode={step === "contact" ? "email" : undefined}
-                      autoComplete={step === "name" ? "name" : "email"}
-                      placeholder={step === "name" ? tr("site.chat.name") : tr("site.chat.contact")}
-                      aria-label={step === "name" ? tr("site.chat.name") : tr("site.chat.contact")}
+                      autoComplete={step === "note" ? "off" : step === "name" ? "name" : "email"}
+                      placeholder={feld}
+                      aria-label={feld}
                       className="min-w-0 flex-1 rounded-full bg-fill px-4 py-3 text-[15px] text-ink outline-none ring-primary placeholder:text-faint focus:ring-2 disabled:opacity-50"
                     />
                     <button

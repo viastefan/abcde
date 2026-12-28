@@ -34,6 +34,8 @@ export type MailJob = {
   attachments?: MailAttachment[];
   /** Wohin Antworten gehen. Ohne Angabe: Kontaktadresse von Stundello; null: keine Antwortadresse (Mails einer Firma an ihre Kunden). */
   replyTo?: string | null;
+  /** Andere Absenderadresse als BRAND.mailAddress. */
+  from?: string;
   status: MailJobStatus;
   attempts: number;
   lastError?: string;
@@ -97,10 +99,10 @@ async function deliverNow(job: MailJob): Promise<{ ok: boolean; error?: string }
       }),
     });
   try {
-    let res = await send(mailFrom());
+    let res = await send(mailFrom(job.from));
     // 403: Domain nicht bestätigt oder Schlüssel nicht dafür freigegeben.
     if (res.status === 403 && BRAND.mailAddress !== BRAND.mailAddressFallback) {
-      console.warn(`[mail] Resend lehnt ${BRAND.mailAddress} ab, Versand über ${BRAND.mailAddressFallback}`);
+      console.warn(`[mail] Resend lehnt ${job.from || BRAND.mailAddress} ab, Versand über ${BRAND.mailAddressFallback}`);
       res = await send(mailFrom(BRAND.mailAddressFallback));
     }
     if (!res.ok) return { ok: false, error: `Resend HTTP ${res.status}` };
@@ -166,6 +168,7 @@ export async function enqueueMail(opts: {
   attachments?: MailAttachment[];
   scrubAfterSend?: boolean;
   replyTo?: string | null;
+  from?: string;
 }): Promise<boolean> {
   const now = new Date().toISOString();
   const job: MailJob = {
@@ -175,6 +178,7 @@ export async function enqueueMail(opts: {
     html: opts.html,
     attachments: opts.attachments,
     replyTo: opts.replyTo,
+    ...(opts.from ? { from: opts.from } : {}),
     status: "pending",
     attempts: 0,
     nextAttemptAt: now,
