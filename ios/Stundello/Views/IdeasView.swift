@@ -88,7 +88,7 @@ struct IdeasView: View {
 
                 if !items.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text(T("Deine Nachrichten")).sectionHead().padding(.horizontal, 4)
+                        Text(T("Deine Nachrichten")).sectionHead()
                         ForEach(items) { w in
                             VStack(alignment: .leading, spacing: 12) {
                                 Text(w.text).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(4).frame(maxWidth: .infinity, alignment: .leading)

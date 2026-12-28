@@ -51,8 +51,8 @@ fun DayCard(line: String, number: String, word: String, icon: Int, onHead: (() -
     val c = Schifta.colors
     Box(Modifier.fillMaxWidth().cardGround(CardShape).clip(CardShape)) {
         SunkMark(icon, 112.dp, Modifier.align(Alignment.TopEnd))
-        Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 20.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Column((if (onHead != null) Modifier.clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = onHead) else Modifier).padding(start = 6.dp, end = 70.dp, bottom = 8.dp)) {
+        Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column((if (onHead != null) Modifier.clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = onHead) else Modifier).padding(end = 70.dp, bottom = 8.dp)) {
                 Text(line, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Row {
                     Text(number, style = MaterialTheme.typography.displayMedium.copy(fontSize = 40.sp, lineHeight = 46.sp, fontFeatureSettings = "tnum"), color = c.ink, maxLines = 1, softWrap = false, modifier = Modifier.alignByBaseline())
