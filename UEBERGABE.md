@@ -5,6 +5,11 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 28.12.2026, 13:32: Live-Gang 59d8b86 (sw v517)
+- Live: „Heute" neu, „Bald", Marktplatz-Schutz, Nello-Fragen, neues `AUTH_SECRET` (Kopie im Schlüsselbund auf Stefans Mac, Eintrag „Stundello AUTH_SECRET").
+- Live geprüft: Anmelden, Registrieren, Beitreten, Lohndaten speichern und lesen, Lohn-Tabelle nur für die Leitung, 401 ohne Anmeldung, keine Warnung im Log.
+- Mit dem alten Schlüssel gespeicherte Lohndaten sind nicht mehr lesbar; Speichern darüber meldet 500. Abhilfe: Person aus dem Team nehmen, Leitung löscht die Lohndaten, neu aufnehmen.
+- OFFEN: „Karte zeigen" und Aussehen einmal echt im Browser ansehen.
 ## 28.12.2026, 14:20: stundello.com, info@stundello.com überall (Branch, NICHT live)
 - stundello.com und www.stundello.com leiten über Vercel (308) auf www.stundello.de. DNS liegt bei IONOS. Postfach info@stundello.com bei IONOS, support@stundello.com leitet dorthin.
 - Kontakt und Support überall info@stundello.com (`lib/kontakt.ts`, `lib/anbieter.ts`, `AppConfig.swift`, `build.gradle.kts`). Antworten auf App-Mails gehen dorthin; Mails einer Firma an ihre Kunden tragen keine Antwortadresse (`replyTo: null`).
@@ -20,7 +25,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Noch nicht live: Anweisung 1.4.1 (nie „eingestempelt"), Nachsehen gleichzeitig.
 - OFFEN: Nello-Ausschnitt auf der Website (`LiveAi.tsx`) zeigt noch die alte Ansicht.
 
-## 28.12.2026, 13:00: Marktplatz rechtlich abgesichert (Branch, NICHT auf main, NICHT live)
+## 28.12.2026, 13:00: Marktplatz rechtlich abgesichert (auf main und live)
 - Belege, Grenzen, Betreiber-Zugang und zehn Fragen an den Anwalt: `docs/recht/marktplatz.md`. Bedingungen nur als Entwurf: `docs/recht/marktplatz-bedingungen-entwurf.md`, auf keiner Seite.
 - Neu: Pflichtfeld Ergebnis, drei Häkchen beim Einstellen, Hinweis ab 4 und Stopp nach 8 Tagen in 90 Tagen je Betrieb, Freischaltung gilt ein Jahr, Entfernen mit Begründung, Steuerliste. Web und iPhone gleich, Android zeigt die Webseite.
 - Die Grenze zählt nur Marktplatz-Aufträge, nie Schichten (Stefan, 28.12.). Wer im Betrieb schon arbeitet, kann dessen Aufträge nicht annehmen, auch nicht als Teil eines Teams.
@@ -29,11 +34,11 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Notschalter `lib/market-switch.ts` (Marktplatz ist an, Stefan will damit starten und trägt das Restrisiko ohne Anwalt). Aus: `/marktplatz` leitet auf `/funktionen` weiter, die Werbung auf der Website verschwindet, Belege bleiben abrufbar.
 - OFFEN vor dem ersten echten Auftrag: Liste in `docs/recht/marktplatz.md`, vor allem die Bedingungen (erst nach Stefans Zustimmung). 2026 gab es laut Stefan nur Testkonten, gemeldet wird jährlich ab dem ersten echten Auftrag. Branchenmindestlohn ab Januar nachsehen. Vorabinformation zur Steuermeldung: Entwurf in `docs/recht/steuermeldung-vorabinfo-entwurf.md`. Kontaktstelle support@stundello.com erst zeigen, wenn das Postfach läuft. Marktplatz-Texte sprechen von Aufträgen, nie von Personalersatz.
 
-## 28.12.2026, 13:05: „Bald" statt „App laden" (Branch, NICHT live)
+## 28.12.2026, 13:05: „Bald" statt „App laden" (auf main und live)
 - Stefan: solange es die App nicht in den Stores gibt, steht überall „Bald" (Startseite, Seitenfuß, Start-Taste und Anmeldung am Handy, /download, Preisseite). Schaltet von selbst um, sobald `NEXT_PUBLIC_APPSTORE_URL` und `NEXT_PUBLIC_PLAY_URL` gesetzt sind (`lib/stores.ts`). Die Texte auf der Preisseite (`PreisZugang.tsx`), „Aufs Handy holen" und `site.rs.app.d` dann von Hand ändern.
 - Am Handy ist „Weiter im Browser" vor der Anmeldung jetzt der normale Weg.
 
-## 28.12.2026, 12:00: „Heute" am Rechner neu (auf main, NICHT live)
+## 28.12.2026, 12:00: „Heute" am Rechner neu (auf main und live)
 - `TeamDay.tsx` (Zeitleiste), `TasksBoard` mit `wide`, `DayCard` mit Titelbild, `desk-tag.css`, `use-wide.ts`. Handy und schmale Fenster unverändert. Regeln in AGENTS.md.
 - Landkarte im neuen Titelbild konnte hier nicht geladen werden (Google gesperrt), einmal echt ansehen.
 
@@ -63,7 +68,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - „Mit Apple anmelden“: `lib/apple-app.ts`, `api/auth/native/apple`, `AppleSignInKey.swift`, Prüfung `npx tsx scripts/apple-check.ts`. Aus, bis `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` in Vercel stehen. Nur gegen ein nachgebautes Apple geprüft, iPhone-App baut (Debug und Release).
 - OFFEN: alles bis zur Einreichung steht in `ios/STORE.md`, Abschnitt 3.
 
-## 28.12.2026, 11:30: Desktop neu, Fenster „KI verbinden", Prüfliste (auf main, NICHT live)
+## 28.12.2026, 11:30: Desktop neu, Fenster „KI verbinden", Prüfliste (auf main und live)
 - `desk-neu.css`, zwei Spalten auf „Heute", ruhige Reiter, `ConnectorWelcomeSheet` neu, Zeile „KI verbinden" in der Leiste. Verbinden mit Testkonto lokal durchgespielt (Claude), die echten Apps nicht.
 - `FirstSteps`: nur der nächste Schritt ist blau; „Ersten Mitarbeiter einladen" galt fälschlich als erledigt, weil die Leitung mitzählte.
 - Modelle: `claude-sonnet-5-6`, `claude-haiku-5-5`, `claude-opus-5-6`.

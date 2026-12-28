@@ -1,11 +1,11 @@
 #if DEBUG
 import SwiftUI
 
-// Ganze Seiten für den Prüfstand (26.12.2026): `-szene 30` bis `78`. Alles Beispieldaten auf dem Gerät, keine Anfrage verlässt die App.
+// Ganze Seiten für den Prüfstand (26.12.2026): `-szene 30` bis `79`. Alles Beispieldaten auf dem Gerät, keine Anfrage verlässt die App.
 // Mit `-lang` steht die Seite doppelt so lang auf halber Größe da, dann passt auch das untere Ende ins Bild.
 
 enum SzenenSeiten {
-    static let nummern = 30...78
+    static let nummern = 30...79
     static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71, 74, 75].contains(nr) }
 
     @MainActor @ViewBuilder
@@ -42,6 +42,7 @@ enum SzenenSeiten {
         case 76: Blatt { RoomSignsSheet(site: "Praxis Dr. Sommer").presentationDetents(Metrics.tall).schiftaSheet() }
         case 77: AvenAskSheet()
         case 78: AvenAskSheet(sample: gespraech)
+        case 79: Blatt { InviteSheet().presentationDetents(Metrics.tall).schiftaSheet() }
         case 55: Blatt { FaceSheet().presentationDetents(Metrics.tall).schiftaSheet() }
         case 56: Blatt { AvatarStudio(make: AvatarLists.start) { _ in }.presentationDetents(Metrics.tall).schiftaSheet() }
         case 57: Abgleich()

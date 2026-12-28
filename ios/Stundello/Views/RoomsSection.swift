@@ -347,7 +347,7 @@ struct RoomsSection: View {
                     .accessibilityAction(named: T("Nach unten")) { shift(i, 1) }
             }
             if model.canEdit {
-                Text(T("Lange drücken und schieben ändert die Reihenfolge.")).font(Typo.small).foregroundStyle(Palette.soft).padding(.horizontal, 4)
+                Text(T("Lange drücken und schieben ändert die Reihenfolge.")).font(Typo.small).foregroundStyle(Palette.soft)
                 HStack(spacing: 8) {
                     TextField(T("Raum hinzufügen"), text: $adding).font(Typo.body).foregroundStyle(Palette.ink).submitLabel(.done).onSubmit(add)
                         .padding(.horizontal, 18).frame(height: 48).background(Palette.surface, in: Capsule())

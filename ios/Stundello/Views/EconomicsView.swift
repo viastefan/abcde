@@ -80,7 +80,7 @@ struct EconomicsSheet: View {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("Wirtschaftlichkeit")).sheetTitle()
-                    Text(site + ", " + T("letzte 30 Tage")).font(Typo.body).foregroundStyle(Palette.soft).lineLimit(1).padding(.leading, 4)
+                    Text(site + ", " + T("letzte 30 Tage")).font(Typo.body).foregroundStyle(Palette.soft).lineLimit(1)
                 }
                 head
                 VStack(spacing: 10) {

@@ -96,8 +96,7 @@ struct ApprovalsView: View {
                         .buttonStyle(PressStyle()).disabled(busy)
                 }
             }
-            .padding(.horizontal, 4)
-            if !mine.isEmpty { Text(T("Deine eigenen Zeiten gibt die Inhaberin oder eine andere Leitung frei.")).font(Typo.small).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4) }
+            if !mine.isEmpty { Text(T("Deine eigenen Zeiten gibt die Inhaberin oder eine andere Leitung frei.")).font(Typo.small).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, alignment: .leading) }
         }
     }
 

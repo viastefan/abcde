@@ -103,8 +103,8 @@ fun ProblemSheet(vm: MainViewModel, problem: Problem, onNello: (String) -> Unit)
                 }
             }
             SchiftaField(text, { text = it.take(1500) }, stringResource(if (error == null) R.string.problem_hint else R.string.problem_hint_more), singleLine = false)
-            failed?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = c.danger, modifier = Modifier.padding(horizontal = 4.dp)) }
-            Text(stringResource(R.string.problem_note), style = MaterialTheme.typography.bodyMedium, color = c.soft, modifier = Modifier.padding(horizontal = 4.dp))
+            failed?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = c.danger) }
+            Text(stringResource(R.string.problem_note), style = MaterialTheme.typography.bodyMedium, color = c.soft)
         }
         val opening = if (said.isNotEmpty()) stringResource(R.string.problem_ask_said, said) else stringResource(if (error == null) R.string.problem_ask_app else R.string.problem_ask)
         val question = if (error == null) opening else opening + " " + stringResource(R.string.problem_ask_error, error)
