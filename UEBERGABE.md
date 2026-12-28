@@ -5,9 +5,31 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
-## 28.12.2026, 13:25: Nello beantwortet auch allgemeine Fragen (auf main, NICHT live)
-- `master-prompt.ts` 1.4.0: Fachfragen, Texte, Übersetzungen, Rechnen; Firmendaten weiter nur aus Werkzeugen; Antwort in der Sprache der Person. Mit einem echten Modell noch nicht getestet.
-- OFFEN (nur Stefan): `ANTHROPIC_API_KEY` in Vercel eintragen (oder Guthaben im AI Gateway) und `AUTH_SECRET` wieder setzen, es fehlt live seit 12:18 Uhr. Danach „live", dann `/api/ai/status` prüfen.
+## 28.12.2026, 13:45: Nello ist mit Claude verbunden, Ansicht neu (Web live seit 13:55)
+- `/api/ai/status` meldet live `via: anthropic`. Mit Demo-Konto geprüft: Fachfrage, Rechnen, Übersetzen, Englisch, Aufgaben, Text an Kunden.
+- Neu überall gleich: Kugel mit Licht, vier bis sieben Kacheln, ruhiges Feld (Web), Antworten mit Fett, Listen und Tabellen (`lib/ai/md.ts`, `NelloText.swift`, `NelloText.kt`, Prüfung `scripts/md-check.ts`), Karten jetzt auch auf iPhone und Android (`NelloCards`), „Nachgesehen", Anhalten.
+- Behoben: Nello fragte beim reinen Nachsehen (Abwesenheiten, Live-Stand, Räume, Vertretung) „Soll ich das tun?" mit internem Namen. Liste der Lese-Werkzeuge gibt es nur noch einmal (`READ_ONLY_TOOLS` in `lib/ai-activity.ts`).
+- Krankheit: `withoutHealth` in `lib/mcp/tools.ts` macht aus „krank" überall „abwesend", bevor etwas an ein Sprachmodell oder eine verbundene KI geht.
+- Nach dem Live-Lauf geprüft: Wochenüberblick ohne falsche Rückfrage, Einsatz mit Vorschau, Krankheit wird nicht weitergegeben. `AUTH_SECRET` ist wieder gesetzt (keine Warnung seit 13:31).
+- Noch nicht live: Anweisung 1.4.1 (nie „eingestempelt"), Nachsehen gleichzeitig.
+- OFFEN: Nello-Ausschnitt auf der Website (`LiveAi.tsx`) zeigt noch die alte Ansicht.
+
+## 28.12.2026, 13:00: Marktplatz rechtlich abgesichert (Branch, NICHT auf main, NICHT live)
+- Belege, Grenzen, Betreiber-Zugang und zehn Fragen an den Anwalt: `docs/recht/marktplatz.md`. Bedingungen nur als Entwurf: `docs/recht/marktplatz-bedingungen-entwurf.md`, auf keiner Seite.
+- Neu: Pflichtfeld Ergebnis, drei Häkchen beim Einstellen, Hinweis ab 4 und Stopp nach 8 Tagen in 90 Tagen je Betrieb, Freischaltung gilt ein Jahr, Entfernen mit Begründung, Steuerliste. Web und iPhone gleich, Android zeigt die Webseite.
+- Die Grenze zählt nur Marktplatz-Aufträge, nie Schichten (Stefan, 28.12.). Wer im Betrieb schon arbeitet, kann dessen Aufträge nicht annehmen, auch nicht als Teil eines Teams.
+- `PASS_VERSION` 2: alle bestätigen ihre Freischaltung einmal neu.
+- Geprüft: `markt-check`, `nello-check`, `personas` (33), `e2e-core-flow` (498), Bilder hell, dunkel, breit. iPhone nicht auf einem Gerät geprüft.
+- Notschalter `lib/market-switch.ts` (Marktplatz ist an, Stefan will damit starten und trägt das Restrisiko ohne Anwalt). Aus: `/marktplatz` leitet auf `/funktionen` weiter, die Werbung auf der Website verschwindet, Belege bleiben abrufbar.
+- OFFEN vor dem ersten echten Auftrag: Liste in `docs/recht/marktplatz.md`, vor allem die Bedingungen (erst nach Stefans Zustimmung). 2026 gab es laut Stefan nur Testkonten, gemeldet wird jährlich ab dem ersten echten Auftrag. Branchenmindestlohn ab Januar nachsehen. Vorabinformation zur Steuermeldung: Entwurf in `docs/recht/steuermeldung-vorabinfo-entwurf.md`. Kontaktstelle support@stundello.com erst zeigen, wenn das Postfach läuft. Marktplatz-Texte sprechen von Aufträgen, nie von Personalersatz.
+
+## 28.12.2026, 13:05: „Bald" statt „App laden" (Branch, NICHT live)
+- Stefan: solange es die App nicht in den Stores gibt, steht überall „Bald" (Startseite, Seitenfuß, Start-Taste und Anmeldung am Handy, /download, Preisseite). Schaltet von selbst um, sobald `NEXT_PUBLIC_APPSTORE_URL` und `NEXT_PUBLIC_PLAY_URL` gesetzt sind (`lib/stores.ts`). Die Texte auf der Preisseite (`PreisZugang.tsx`), „Aufs Handy holen" und `site.rs.app.d` dann von Hand ändern.
+- Am Handy ist „Weiter im Browser" vor der Anmeldung jetzt der normale Weg.
+
+## 28.12.2026, 12:00: „Heute" am Rechner neu (auf main, NICHT live)
+- `TeamDay.tsx` (Zeitleiste), `TasksBoard` mit `wide`, `DayCard` mit Titelbild, `desk-tag.css`, `use-wide.ts`. Handy und schmale Fenster unverändert. Regeln in AGENTS.md.
+- Landkarte im neuen Titelbild konnte hier nicht geladen werden (Google gesperrt), einmal echt ansehen.
 
 ## 28.12.2026, 13:08: Raum-Schild mit QR-Code (auf main und live)
 - Web, Server und Druck lokal durchgespielt: anlegen, zwei Druckbögen (Codes maschinell gelesen), melden ohne Konto, Doppelmeldung, Stand, neues Schild, abschalten. iPhone und Android nur über die Bauläufe, Scannen mit einer echten Kamera ist nicht geprüft.
@@ -26,7 +48,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - OFFEN: Testkonto „TESTFIRMA Claude" steht zur Löschung an. In Vercel den Haken bei Preview an den drei `PRIVAT_`-Variablen entfernen.
 
 ## 28.12.2026, 13:30: Logo flach mit leuchtendem Verlauf (NICHT live)
-- `scripts/app-symbol.py` neu: S ohne Wölbung auf leuchtendem Blau, dunkel auf Abendblau. Alle Symbole neu erzeugt, `?v=101`, S neben dem Schriftzug `?v=8`, sw v514. Android-Grund ist jetzt ein Bild (`mipmap-xxxhdpi/ic_launcher_background.png`).
+- `scripts/app-symbol.py` neu: S ohne Wölbung auf leuchtendem Blau, dunkel auf Abendblau. Alle Symbole neu erzeugt, `?v=101`, S neben dem Schriftzug `?v=8`, sw v520. Android-Grund ist jetzt ein Bild (`mipmap-xxxhdpi/ic_launcher_background.png`).
 - `scripts/logo/paket.py`: Logo für dunklen Grund ist ganz weiß, auch im Kopf der Mails. Profilbild für Instagram: `scripts/logo/profilbild-instagram.png`.
 - OFFEN: iPhone- und Android-Symbol auf echten Geräten ansehen.
 
@@ -52,6 +74,11 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - App-Bilder und Filme auf der ganzen Website sind neu (Web-App und iPhone, Stand 27.12.). iPhone-Bilder kommen aus dem Zweig `website-bilder`, Ergebnis in `website-bilder-ablage`; beide nie in main zusammenführen.
 - `photos/film/kraft-2.webp`: Namensschild auf dem Hemd entfernt, es stand ein anderer Name darauf als auf der Karte.
 - Nicht geprüft: Scrollen auf einem echten iPhone.
+- Desktop-Bilder und Filme der Website aus der neuen Desktop-App vom 28.12. (auf main und live seit 28.12., 13:58, sw v519): `media/funktionen`, `media/buehne`, `media/buero`, alle mit `?v=11`. Ändert sich die Desktop-App sichtbar, neu aufnehmen. In der App ist „Pause“ jetzt so hoch wie „Beenden“ (`desk-neu.css`). sw v519.
+- Gemalte Hintergründe, Fenster mit Tab-Leiste, neuer Fuß, Nello ohne Transkript (28.12., auf main und live seit 28.12., 13:58, sw v519): Regeln am Ende von AGENTS.md, Stile in `reise.css`.
+- Marktplatz (28.12., auf main und live seit 28.12., 13:58, sw v519): Viertel, Raum und Karte neu gemalt gerechnet (`scripts/viertel.py`), Bühne als Programmfenster mit Reitern, Beta als kleines Schild über der Überschrift. Auf niedrigen Handys rechnet `mass()` die Stadt so klein, dass sie zwischen Kopfzeile und Beta-Schild passt. Wunsch-Garantie im selben Stil (`scripts/wunsch.py`).
+- Überschriften der ganzen Website 12 Einheiten kräftiger (512 und 572), Regel in `reise.css` (28.12., auf main und live seit 28.12., 13:58, sw v519).
+- Handy-Menü (17:47, auf main und live seit 28.12., 13:58, sw v519): war zu niedrig und schnitt die Sprachauswahl und den unteren Rand ab. Tasten kleben jetzt unten, Stile am Ende von `reise.css`.
 - Vercel: die Sperre „Ignored Build Step" steht weiter in den Projekteinstellungen. Stefan hat sie um 16:36 für genau einen Push freigegeben (`bash scripts/live.sh --sperre-auf`). Für jeden weiteren Live-Gang braucht es wieder sein Ja.
 
 ## 27.12.2026, 16:00: Versicherung und Lohndaten, dunkle Grafiken (auf main, Server und Web live seit 16:53)

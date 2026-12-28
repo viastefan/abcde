@@ -1,3 +1,4 @@
+import { MARKET_ON } from "@/lib/market-switch";
 import { healSites } from "@/lib/sitelink";
 import { getSite, NEW_SITE_COLOR, renameSite, upsertSite } from "@/lib/sites";
 import { cleanRegion } from "@/lib/region";
@@ -75,7 +76,7 @@ export async function GET() {
     // Noch ohne Firma: offene Einladungen an dieses Konto gleich mitgeben —
     // die Home bietet sie mit einem Tipp an (kein Code, kein Mail-Umweg).
     const pendingInvites = await pendingInvitesFor(me.email);
-    return NextResponse.json({ company: null, members: [], isOwner: false, pendingInvites, freelance: me.freelance === true });
+    return NextResponse.json({ company: null, members: [], isOwner: false, pendingInvites, freelance: MARKET_ON && me.freelance === true, market: MARKET_ON });
   }
   const members = await companyMembers(company.id);
   const owner = await findUser(company.ownerEmail);

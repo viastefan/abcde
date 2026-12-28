@@ -1,3 +1,4 @@
+import { MARKET_ON } from "@/lib/market-switch";
 import SiteIcon from "@/components/site/SiteIcon";
 import SeitenLd from "@/components/site/SeitenLd";
 import type { Metadata } from "next";
@@ -13,7 +14,7 @@ import DocsSearch, { DocsSearchField } from "@/components/site/DocsSearch";
 export const metadata: Metadata = {
   title: `Docs — ${BRAND.name}`,
   description:
-    "Die Stundello-Dokumentation: Erste Schritte, Nello, Umzug, Planung, Marktplatz, Betrieb und Hilfe bei Problemen, kurz und ehrlich erklärt.",
+    `Die Stundello-Dokumentation: Erste Schritte, Nello, Umzug, Planung, ${MARKET_ON ? "Marktplatz, " : ""}Betrieb und Hilfe bei Problemen, kurz und ehrlich erklärt.`,
   alternates: { canonical: "/docs" },
 };
 

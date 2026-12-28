@@ -1,7 +1,8 @@
 import { randomBytes, randomUUID } from "crypto";
 import { marketSide, sideOf } from "./demo-room";
 import { distanceMeters } from "./geo";
-import { ALERTS, ALERT_MIN, GEAR, GIG_KINDS, LANGS, PASS_VERSION, RADII, SLOTS, TEAM_MAX, gigMinutes, matchGig, matchPerson, overlaps, profileComplete, type Alert, type Match, type Skills, type Wishes, type BookingStatus, type BookingView, type GigKind, type GigView, type MarketMessage, type Pay, type PersonCard, type PersonLite, type PersonView, type Rating, type TeamView } from "./market-data";
+import { ALERTS, ALERT_MIN, GEAR, GIG_KINDS, LANGS, PASS_VERSION, POST_KEYS, RADII, SLOTS, TEAM_MAX, gigMinutes, matchGig, matchPerson, overlaps, profileComplete, type Alert, type Match, type Skills, type Wishes, type BookingStatus, type BookingView, type GigKind, type GigView, type MarketMessage, type Pay, type PersonCard, type PersonLite, type PersonView, type Rating, type TeamView } from "./market-data";
+import { BOND, bondDays, noteStops, RESULT_MIN } from "./market-rules";
 import { notifyUser } from "./notify";
 import { berlinDateStr, berlinWallMs } from "./planist";
 import { nearestPlace, searchPlaces } from "./places";
@@ -19,7 +20,7 @@ import type { Company, ScheduleEntry, StoredUser } from "./types";
 export type Booking = PersonLite & { size: number; team?: { id: string; name: string; people: PersonLite[] }; status: BookingStatus; at: string; late?: boolean; /** Bestätigt beim Annehmen (DEAL_POINTS). */ agreed?: { v: number; at: string }; messages: MarketMessage[]; forWorker?: Rating; forLead?: Rating };
 export type Gig = {
   id: string; companyId: string; companyName: string; demo?: boolean | string; postedBy: string; title: string; kind: GigKind; date: string; start: string; end: string; pay: Pay; spots: number;
-  mode: "sofort" | "auswahl"; note?: string; material: boolean; zip: string; city: string; lat: number; lng: number; address?: string; site?: string; cancelled?: boolean; /** Vom Betrieb direkt gefragt. */ invited?: string[]; /** Ersatz bei Ausfall (lib/autopilot.ts). */ cover?: { event: string; move: string }; createdAt: string; bookings: Booking[]; /** Vom Betrieb beim Einstellen bestätigt. */ agreed?: { v: number; at: string };
+  mode: "sofort" | "auswahl"; note?: string; material: boolean; zip: string; city: string; lat: number; lng: number; address?: string; site?: string; cancelled?: boolean; /** Von Stundello entfernt, mit Begründung (Art. 17 DSA). */ removed?: { at: string; reason: string }; /** Vom Betrieb direkt gefragt. */ invited?: string[]; /** Ersatz bei Ausfall (lib/autopilot.ts). */ cover?: { event: string; move: string }; createdAt: string; bookings: Booking[]; /** Vom Betrieb beim Einstellen bestätigt. */ agreed?: { v: number; at: string };
 };
 export type Person = PersonLite & { zip: string; city: string; lat: number; lng: number; radiusKm: number; kinds: GigKind[]; about?: string; active: boolean; findable?: boolean; demo?: boolean | string; createdAt: string; teamId?: string } & Skills & Wishes;
 export type Team = { id: string; name: string; code: string; owner: string; people: PersonLite[]; createdAt: string };
@@ -53,6 +54,9 @@ function card(p: Person | null, b: PersonLite, all: Gig[]): PersonCard {
 const skillsOf = (p: Person | null): Skills => (p ? { ...(p.years !== undefined ? { years: p.years } : {}), ...(p.gear?.length ? { gear: p.gear } : {}), ...(p.langs?.length ? { langs: p.langs } : {}), ...(p.insured ? { insured: true } : {}) } : {});
 const kmTo = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => Math.max(1, Math.round(distanceMeters(a, b) / 1000));
 export const cardOf = (p: Person, all: Gig[]) => card(p, p, all);
+/** Einsatztage einer Person für denselben Betrieb in 90 Tagen, dieser Auftrag eingerechnet (Scheinselbstständigkeit, lib/market-rules.ts). */
+export const bondOf = (email: string, g: Gig, all: Gig[]) => bondDays(all.filter((x) => x.companyId === g.companyId && !x.cancelled && x.bookings.some((b) => b.status === "bestaetigt" && inTeam(b, low(email)))).map((x) => x.date), g.date);
+const bondView = (emails: string[], g: Gig, all: Gig[]) => { const n = Math.max(...emails.map((e) => bondOf(e, g, all))); return n >= BOND.hint ? { bond: n } : {}; };
 /** Schon geschaffte Aufträge derselben Art. */
 export const doneOf = (email: string, kind: GigKind, all: Gig[]) => all.filter((g) => g.kind === kind && stateOf(g) === "vorbei" && g.bookings.some((b) => b.status === "bestaetigt" && inTeam(b, email))).length;
 
@@ -69,7 +73,7 @@ export function personView(p: Person, all: Gig[]): PersonView {
 
 /** Ein Auftrag aus Sicht einer Person. `full` = der Betrieb selbst. */
 export function gigView(g: Gig, email: string, all: Gig[], people: Map<string, Person>, opts: { full?: boolean; from?: { lat: number; lng: number } } = {}): GigView {
-  const view = (b: Booking): BookingView => { const p = people.get(low(b.email)) || null, c = card(p, b, all); return { person: { ...c, ...(b.agreed ? { checked: true } : {}) }, ...(b.agreed && b.status === "bestaetigt" ? { deal: true } : {}), ...(opts.full ? { match: matchPerson(c, g, { km: p ? kmTo(p, g) : null, reach: p?.radiusKm || 25, done: doneOf(low(b.email), g.kind, all) }) } : {}), size: b.size, ...(b.team ? { team: { name: b.team.name, people: b.team.people } } : {}), status: b.status, at: b.at, messages: b.messages, forWorker: b.forWorker, forLead: b.forLead }; };
+  const view = (b: Booking): BookingView => { const p = people.get(low(b.email)) || null, c = card(p, b, all); return { person: { ...c, ...(b.agreed ? { checked: true } : {}) }, ...(b.agreed && b.status === "bestaetigt" ? { deal: true } : {}), ...(opts.full ? { match: matchPerson(c, g, { km: p ? kmTo(p, g) : null, reach: p?.radiusKm || 25, done: doneOf(low(b.email), g.kind, all) }) } : {}), size: b.size, ...(b.team ? { team: { name: b.team.name, people: b.team.people } } : {}), ...(opts.full ? bondView((b.team?.people || [b]).map((p) => p.email), g, all) : {}), status: b.status, at: b.at, messages: b.messages, forWorker: b.forWorker, forLead: b.forLead }; };
   const mineB = opts.full ? undefined : [...g.bookings].reverse().find((b) => inTeam(b, email));
   const open = opts.full || mineB?.status === "bestaetigt";
   const round = (n: number) => Math.round(n * 100) / 100;
@@ -82,6 +86,7 @@ export function gigView(g: Gig, email: string, all: Gig[], people: Map<string, P
     createdAt: g.createdAt, state: stateOf(g),
     ...(open ? { ...(g.address ? { address: g.address } : {}), ...(g.site ? { site: g.site } : {}), contact: g.postedBy } : {}),
     ...(!opts.full && g.invited?.includes(email) ? { asked: true } : {}),
+    ...(!opts.full ? bondView([email], g, all) : {}),
     ...(mineB ? { mine: view(mineB) } : {}),
     ...(opts.full ? { bookings: g.bookings.filter((b) => b.status !== "zurueck").map(view) } : {}),
   };
@@ -129,7 +134,11 @@ export async function savePerson(u: StoredUser, side: string, raw: Record<string
 }
 
 export async function postGig(company: Company, u: StoredUser, raw: Record<string, unknown>): Promise<Gig> {
-  if (raw.agree !== true) throw new MarketError("Bitte bestätige zuerst, dass ihr an Selbstständige vergebt.");
+  const ticked = Array.isArray(raw.agreed) ? (raw.agreed as unknown[]) : [];
+  if (raw.agree !== true || !POST_KEYS.every((k) => ticked.includes(k))) throw new MarketError("Bitte bestätige zuerst alle Punkte zur Vergabe. Siehst du keine, aktualisiere die App.");
+  const note = txt(raw.note, 600);
+  if (note.length < RESULT_MIN) throw new MarketError("Beschreib kurz, was am Ende fertig sein soll.");
+  if (noteStops(note) || noteStops(txt(raw.title, 80))) throw new MarketError("Hier geht alles nur auf Rechnung. Bitte ändere deinen Text.");
   const date = txt(raw.date, 10), start = txt(raw.start, 5), end = txt(raw.end, 5);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(start) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(end) || start === end) throw new MarketError("Datum, Beginn und Ende fehlen noch.");
   if (berlinWallMs(date, start) < Date.now()) throw new MarketError("Der Beginn liegt schon in der Vergangenheit.");
@@ -149,7 +158,7 @@ export async function postGig(company: Company, u: StoredUser, raw: Record<strin
   if (!s && !place) throw new MarketError("Wo ist der Auftrag?");
   const gig: Gig = {
     id: randomUUID(), companyId: company.id, companyName: company.name, ...(company.demo ? { demo: marketSide(company.ownerEmail, true) } : {}), postedBy: low(u.email), title: txt(raw.title, 80) || "", kind, date, start, end, pay: { type, amount }, spots,
-    mode: raw.mode === "sofort" ? "sofort" : "auswahl", ...(txt(raw.note, 600) ? { note: txt(raw.note, 600) } : {}), material: raw.material !== false,
+    mode: raw.mode === "sofort" ? "sofort" : "auswahl", note, material: raw.material !== false,
     zip: s?.zip || place?.zip || "", city: s?.city || place?.city || (s ? nearestPlace(s.lat, s.lng) : "") || (s ? (s.address || "").split(",").pop()?.replace(/\d+/g, "").trim() || "" : ""), lat: s?.lat ?? place!.lat, lng: s?.lng ?? place!.lng,
     ...(s ? { site: s.name, ...(s.address ? { address: s.address } : {}) } : txt(raw.address, 160) ? { address: txt(raw.address, 160) } : {}), createdAt: new Date().toISOString(), bookings: [], agreed: { v: PASS_VERSION, at: new Date().toISOString() },
   };
@@ -242,6 +251,7 @@ export const decideGig = (id: string, email: string, yes: boolean) => change(id,
   return g;
 });
 
+export const removeGig = (id: string, reason: string) => change(id, (g) => ({ ...g, cancelled: true, removed: { at: new Date().toISOString(), reason } }));
 export const cancelGig = (id: string) => change(id, (g) => ({ ...g, cancelled: true }));
 
 export const writeGig = (id: string, email: string, by: PersonLite, text: string) => change(id, (g) => {

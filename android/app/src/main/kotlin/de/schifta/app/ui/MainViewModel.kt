@@ -8,6 +8,7 @@ import de.schifta.app.core.AiTokenMade
 import de.schifta.app.core.AiStatus
 import de.schifta.app.core.AiReply
 import de.schifta.app.core.AiActivity
+import de.schifta.app.ui.web.Area
 import android.app.Application
 import android.net.Uri
 import android.webkit.CookieManager
@@ -297,7 +298,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun createResources() {
         shifts = Resource(viewModelScope, cache, "shifts", ListSerializer(Shift.serializer())) { api.shifts() }
-        company = Resource(viewModelScope, cache, "company", CompanyResponse.serializer()) { api.company() }
+        company = Resource(viewModelScope, cache, "company", CompanyResponse.serializer()) { api.company().also { Area.marketOn = it.market } }
         looks = Resource(viewModelScope, cache, "looks", ListSerializer(SiteRecord.serializer())) { api.sites() }
         schedule = Resource(viewModelScope, cache, "schedule", ListSerializer(ScheduleEntry.serializer())) { api.schedule() }
         tasks = Resource(viewModelScope, cache, "tasks", ListSerializer(Task.serializer())) { api.tasks() }
@@ -894,7 +895,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun avenTake(r: AiReply) {
-        r.reply?.takeIf { it.isNotBlank() }?.let { avenSay(_aven.value.orEmpty() + AvenLine(mine = false, text = it)) }
+        r.reply?.takeIf { it.isNotBlank() }?.let { 
+            // Die Schritte schreibt der Server auf Deutsch.
+            val german = getApplication<Application>().resources.configuration.locales[0].language == "de"
+            avenSay(_aven.value.orEmpty() + AvenLine(mine = false, text = it, show = r.show, intro = r.intro, saw = if (german && r.mode == "ki") r.actions else emptyList()))
+        }
         _avenPlan.value = r.takeIf { it.pendingId != null && it.pending.isNotEmpty() }
     }
 

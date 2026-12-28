@@ -250,6 +250,10 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - Reinigung ist ein **Gewerbe**, kein freier Beruf: nie „Freiberufler" schreiben.
 - Steuer- und Gewerbedaten nur verschlüsselt (`lib/secretbox.ts`), zur Person nur die letzten Stellen. `AUTH_SECRET` nie wechseln, sonst sind sie unlesbar.
 - Erklärungen: deutscher Wortlaut in `PASS_POINTS`/`DEAL_POINTS` gilt. Text geändert → `PASS_VERSION` hochzählen.
+- **Schalter (28.12.2026, `lib/market-switch.ts`):** Der Marktplatz ist an. `NEXT_PUBLIC_MARKTPLATZ=aus` beim Bauen schaltet ihn überall ab, auch in der Demo, die Apps lesen `market` aus `GET /api/company`. Neue Stellen, die ihn zeigen oder bewerben, hängen am selben Schalter.
+- **Leitplanken (28.12.2026, `lib/market-rules.ts`, Begründung in `docs/recht/marktplatz.md`):** Der Marktplatz vergibt Aufträge, er ersetzt kein Personal; nie mit „Ersatz für Mitarbeiter“ werben. Ergebnis ist Pflicht, Festpreis und eigenes Material sind vorgewählt, der Betrieb hakt drei Punkte einzeln ab (`POST_KEYS`).
+  Hinweis ab 4 Einsatztagen in 90 Tagen beim selben Betrieb, Stopp nach 8, auch bei GmbH und UG. Die Freischaltung gilt ein Jahr. Wer hier annimmt, bekommt nie einen Eintrag im Dienstplan und keine Zeiterfassung.
+  Meldungen, Entfernen mit Begründung und die Steuerliste nach dem PStTG: `api/market/betreiber` (nur mit `CRON_SECRET`), Rechnung in `lib/market-tax.ts`, Prüfung `scripts/markt-check.mjs`.
 - Beleg je Zusage (`recordDeal`) wird einmal geschrieben, PDF über `/api/market?deal=`. Texte sind noch nicht anwaltlich geprüft.
 - **App-Dunkel = Website-Dunkel** (16.12.2026): Grund `#0b0b0a`, Karten `#151413`/`#161514`, nächste Stufe `#1e1c1a`, Linien `#262421`. Kein warmes Braungrau (`#161513`, `#262420`) mehr als Fläche. Hell = `styles/light.css` (Weiß, `#f5f5f7`).
 - iOS zieht mit: `Palette.paper` dunkel `0x0B0B0A`, `surface` `0x161514`, `fill` `0x22201E`, `lift` `0x2B2926`.
@@ -512,6 +516,7 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Dunkel:** neutral und sehr dunkel (`#050607`, Karten `#131518`, angehoben `#1C1F23`), kein Marine. Ersetzt die alte Regel „immer Blau-Schwarz".
 - **Nello-Kugel (Stefan, 27.12.2026, 00:02: „komplett Liquid Glass"):** durchsichtiges Glas, der Grund scheint durch. Innen hellblaue Schleier und ein Hauch Sand, zum Rand hin gebrochen; blauer Saum unten, Lichtkante oben links und unten rechts, weiche Sichel statt hartem Glanzfleck. Steht immer frei, nie in einem Kreis oder Kasten. Vorlage ist `src/lib/orb.ts`; `NelloOrb.swift` und `NelloOrb.kt` müssen dieselbe Rechnung noch übernehmen. Erfolg: die Kugel fließt in einen hellblauen Haken (`morph`), senkrecht mittig.
 - **Vorschläge von Nello** liegen in weißen Karten, ohne Farbton.
+- **Nello-Ansicht (Stefan, 28.12.2026, 13:21):** Die Kugel wirft ihr Licht auf die Seite (`.nl-licht`, `NelloGlow`), es wandert nur, solange er denkt. Sonst ruhig: weiße Kacheln mit Haarlinie, Blau nur für die eigene Frage und die eine Haupttaste. Antworten stehen frei auf der Seite. Web in `styles/nello.css`, Klassen `nl-*`. Was er liest, läuft ohne Rückfrage; neue Lese-Werkzeuge in `READ_ONLY_TOOLS` eintragen. Krankheit geht nie an ein Sprachmodell (`withoutHealth`).
 - **Zeichen:** in Listen und Benachrichtigungen frei, ohne Kachel dahinter, feine Linie. In Kacheln groß, weiß geprägt, zu einem Viertel über den Rand hinaus; Kacheln einer Reihe gleich hoch.
 - **Schichtkarte:** Bild, Objekt, darunter Uhrzeit und Dauer. Die Taste trägt links die Tageskachel, rechts das freie Zeichen; Uhrzeit steht nicht noch einmal darin.
   Darunter der erste Raum und leise „und 4 weitere", kein Pfeil. Unter der Karte die Adresse und die Entfernung, auf der Karte liegt nichts.
@@ -562,8 +567,20 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Gebaute Szenen** (Marktplatz, Wunsch-Garantie): eine Familie, Weiß, Hellblau, ein Hauch Sand, Licht von links oben. Werkzeug in `scripts/viertel.py`, neue Szenen holen es sich dort.
 - **Abstände am Handy:** zwischen zwei Abschnitten höchstens 72 px, keine leere Farbfläche am Ende eines Kastens.
 
+## Gemalte Hintergründe statt Muster (Stefan, 28.12.2026, 10:51 und 11:08, gilt vor allem Älteren zu Mustern und Linien)
+- **Keine Linienmuster mehr auf der Website:** keine Bögen, Wellen, Streifen, Ringe, Raster, auch nicht im Fuß. Stattdessen gemalte Seidenschwünge in unseren Farben, nach dem Vorbild großer Produktseiten.
+- Bilder in `public/media/gemalt`, gerechnet mit `scripts/malen.c` und `scripts/malen.py`. Vier Reihen: kräftig (hinter App-Fenstern), hell (dunkle Schrift), tief (durchgehend blau, für weiße Schrift), rose (nur die eine Kachel „Wechsel ohne Neuanfang").
+- Zuweisung über `--bild` je Kasten in `reise.css`, Schalter am Ende der Datei. Nie zweimal dasselbe Bild nebeneinander. Weiße Schrift nur auf `meer`, `strom`, `tinte` oder mit blauem Verlauf darunter.
+- **App am Rechner immer im Fenster mit Tab-Leiste** (`FensterLeiste.tsx`), drei neutrale Punkte, links so breit wie die Seitenleiste der App.
+- **Gebaute Szenen sind gemalt** (12:17: „den ruhigen Notion-Stil in die Grafiken einbauen"): dieselben Pinselstriche wie in den Hintergründen liegen auf Dächern und Boden, wenig Kleinkram, keine Ballon-Bäume, keine Mittelstreifen. Werkzeug und Farben in `scripts/viertel.py`, auch für `scripts/wunsch.py`. Nach neuem Rechnen `?v=` erhöhen.
+- **Überschriften:** Gewicht 512 (h1, h2) und 572 (kleine h3), Regel in `reise.css`. Nicht einzeln anders setzen.
+- **Beta** auf dem Marktplatz steht als kleines weißes Schild über der Überschrift. Kein Siegel, kein Glas-Schild.
+- **Marktplatz-Bühne:** ein Programmfenster, die Reiter in der Leiste sind die zwei Ansichten (`MarktBuehne.tsx`), rechts die gemalte Karte (`viertel.py k0`).
+- **Nello zum Anhören:** kein mitlaufender Text, nirgends. Auf der Startseite steckt die Kugel zu einem Viertel hinter dem Kasten darunter.
+
 ## Desktop und Prüfliste (Stefan, 28.12.2026, 10:58 und 11:10)
-- **Rechner-Ansicht:** Regeln in `styles/desk-neu.css` (steht als letzte in `globals.css`). „Heute" ab 1180 px in zwei Spalten: links Schicht, Aufgaben, Objekte, rechts Schnellzugriff und Team (`.hd-a`, `.hd-b`, `.hd-c`). Am Handy bleibt die alte Reihenfolge.
+- **Rechner-Ansicht:** Regeln in `styles/desk-neu.css` (steht als letzte in `globals.css`). „Heute" steht in `styles/desk-tag.css`, siehe nächster Punkt.
+- **„Heute" am breiten Rechner (28.12.2026, 11:32: „wie würde es Notion machen", 11:38: „Container cleaner"), ab 1260 px (`useWide`, `.heute-w`):** Schnellzugriff als eine Zeile, der Rest unter „Alle anzeigen". Eigene Schicht als EINE Fläche mit dem Foto des Objekts oben, nie Kasten im Kasten; Landkarte erst nach „Karte zeigen". Daneben der Tag des Teams als Zeitleiste (`TeamDay.tsx`), jeder Mensch einmal, mit Jetzt-Linie. Aufgaben mit Ansichten Liste, Nach Objekt, Nach Person (`TasksBoard wide`), die Wahl bleibt gemerkt. Darunter und am Handy gilt die alte Reihenfolge.
 - **Reiter** sind ruhig (helle Fläche auf Grau), nie eine blaue Pille. Karten außen 16 px Radius, innen 12.
 - **KI verbinden:** `ConnectorWelcomeSheet` kommt einmal nach der Einführung und jederzeit über „KI verbinden" unten in der Leiste. Kein Takt im Hintergrund, geprüft wird beim Zurückkehren.
 - **Vor jeder Oberfläche fragen:** Was sieht man zuerst (genau eine blaue Haupttaste)? Gibt es das Teil schon, und sieht Gleiches gleich aus? Kommt der Daumen hin, ist es in der Sonne lesbar? Ist das Wahrscheinliche schon gewählt? Was passiert nach dem Tippen?

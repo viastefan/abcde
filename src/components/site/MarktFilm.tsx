@@ -23,16 +23,7 @@ const Haken = () => <svg viewBox="0 0 16 16" aria-hidden><path d="M3 8.6l3.3 3.3
 export function BetaSiegel() {
   const { t } = useT();
   const [kurz, rest] = t("site.mp.beta").split(" · ");
-  const ring = `${rest ?? kurz} · `;
-  return (
-    <span className="mf-siegel" role="img" aria-label={t("site.mp.beta")}>
-      <svg viewBox="0 0 120 120" aria-hidden>
-        <defs><path id="mf-ring" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1 -92 0" /></defs>
-        <text textLength="286" lengthAdjust="spacing"><textPath href="#mf-ring" textLength="286" lengthAdjust="spacing">{ring.repeat(3)}</textPath></text>
-      </svg>
-      <b aria-hidden>{kurz}</b>
-    </span>
-  );
+  return <p className="mf-beta"><b>{kurz}</b><span>{rest}</span></p>;
 }
 
 export default function MarktFilm() {
@@ -102,6 +93,7 @@ export default function MarktFilm() {
         <div className={kl(0)}><div className="mf-i">
           <div className="mf-bild">{bild("start")}</div>
           <div className="mf-tx">
+            <BetaSiegel />
             <h1><span>{t("site.mp.h")}</span> <span>{t("site.mp.hp")}</span></h1>
             <p>{t("site.mp.p")}</p>
             <div className="mf-acts">
@@ -109,7 +101,6 @@ export default function MarktFilm() {
               <Link href="/demo-start?as=free" className="mf-t">{t("site.mp.try")}</Link>
             </div>
           </div>
-          <BetaSiegel />
         </div></div>
 
         {/* 1: Einstellen */}

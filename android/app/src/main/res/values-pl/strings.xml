@@ -640,4 +640,21 @@
         <item quantity="other">zmiany</item>
     </plurals>
     <string name="room_sign">Pomieszczenie</string>
+    <string name="nello_looked">Sprawdzono</string>
+    <string name="nello_copy">Kopiuj</string>
+    <string name="nello_copied">Skopiowano</string>
+    <string name="nello_read">Przeczytaj na głos</string>
+    <string name="nello_again">Zapytaj ponownie</string>
+    <string name="nello_doq">Mam to zrobić?</string>
+    <string name="nello_more">i jeszcze %1$d</string>
+    <string name="nello_t_who">Kto dziś pracuje?</string>
+    <string name="nello_t_open">Otwarte zadania</string>
+    <string name="nello_t_task">Utwórz zadanie</string>
+    <string name="nello_t_team">Godziny w miesiącu</string>
+    <string name="nello_t_next">Moja następna zmiana</string>
+    <string name="nello_t_todo">Moje zadania na dziś</string>
+    <string name="nello_t_hours">Moje godziny</string>
+    <string name="nello_idea_team">Ile godzin ma zespół w tym miesiącu?</string>
+    <string name="nello_stop">Zatrzymaj</string>
+    <string name="nello_thinks">Nello myśli …</string>
 </resources>

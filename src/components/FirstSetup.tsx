@@ -1,5 +1,6 @@
 "use client";
 
+import { MARKET_ON } from "@/lib/market-switch";
 import { useEffect, useRef, useState } from "react";
 import AddressSearch from "./AddressSearch";
 import { createPortal } from "react-dom";
@@ -370,7 +371,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
               <div className="fs-opts" role="radiogroup">
                 <Opt round on={role === "company"} onPick={() => setRole("company")} icon="rolle-betrieb" title="Als Unternehmen" text="Ich leite einen Betrieb und plane mein Team." />
                 <Opt round on={role === "worker"} onPick={() => setRole("worker")} icon="rolle-team" title="Als Mitarbeiter" text="Ich habe einen Einladungs-Code von meinem Admin." />
-                <Opt round on={role === "free"} onPick={() => setRole("free")} icon="rolle-frei" title="Auf eigene Rechnung" text="Ich bin selbstständig und suche Aufträge in meiner Nähe." />
+                {MARKET_ON && <Opt round on={role === "free"} onPick={() => setRole("free")} icon="rolle-frei" title="Auf eigene Rechnung" text="Ich bin selbstständig und suche Aufträge in meiner Nähe." />}
               </div>
             </>
           )}

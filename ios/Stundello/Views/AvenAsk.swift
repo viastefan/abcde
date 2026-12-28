@@ -29,6 +29,10 @@ struct AvenAskSheet: View {
     @State private var talkOpen = false
     @FocusState private var focused: Bool
 
+    /// Fertiges Gespräch für den Prüfstand, wird nie gespeichert.
+    private let sample: [Msg]
+    init(sample: [Msg] = []) { self.sample = sample }
+
     struct Msg: Identifiable, Equatable, Codable {
         var id = UUID()
         let role: String
@@ -36,6 +40,11 @@ struct AvenAskSheet: View {
         var photos: Int = 0
         /// Frage, die nicht durchging: dann gibt es „Nochmal versuchen".
         var retry: String? = nil
+        /// Karte mit echten Daten; `intro` ist der kurze Satz darüber (fehlt er, steht dort die ganze Antwort).
+        var show: NelloShow? = nil
+        var intro: String? = nil
+        /// Wo Nello nachgesehen hat (nur gelesen).
+        var saw: [String]? = nil
     }
 
     struct Step: Equatable { let label: String; let warnings: [String] }
@@ -63,6 +72,9 @@ struct AvenAskSheet: View {
         var pendingId: String?
         var pending: [P]?
         var failed: [String]?
+        var intro: String?
+        var show: NelloShow?
+        var actions: [String]?
     }
 
     @AppStorage("schifta.ai.spaeter") private var later = false
@@ -84,25 +96,32 @@ struct AvenAskSheet: View {
 
     // MARK: Vorschläge aus den echten Daten
 
-    private struct Idea: Identifiable { let icon: String; let text: String; var id: String { text } }
+    /// `fill`: der Satz kommt erst ins Feld, damit man ihn vor dem Senden anpassen kann.
+    private struct Idea: Identifiable { let icon: String; let title: String; let text: String; var fill = false; var id: String { text } }
 
+    /// Immer vier, damit nie eine Kachel allein in der Reihe steht.
     private var ideas: [Idea] {
+        let week = Idea(icon: "checklist", title: T("Offene Aufgaben"), text: T("Was ist diese Woche offen?"))
         guard isLead else {
-            return [Idea(icon: "clock", text: T("Wann ist meine nächste Schicht?")),
-                    Idea(icon: "checklist", text: T("Was muss ich heute erledigen?")),
-                    Idea(icon: "hourglass", text: T("Wie viele Stunden habe ich diesen Monat?"))]
+            return [Idea(icon: "calendar", title: T("Meine nächste Schicht"), text: T("Wann ist meine nächste Schicht?")),
+                    Idea(icon: "sun.max", title: T("Meine Aufgaben heute"), text: T("Was muss ich heute erledigen?")),
+                    Idea(icon: "clock", title: T("Meine Stunden"), text: T("Wie viele Stunden habe ich diesen Monat?")), week]
         }
-        var list = [Idea(icon: "person.2", text: T("Wer arbeitet heute wo?")),
-                    Idea(icon: "checklist", text: T("Was ist diese Woche offen?")),
-                    Idea(icon: "exclamationmark.circle", text: T("Welche Aufgaben sind überfällig?"))]
         let me = state.me?.email.lowercased()
+        var plan = Idea(icon: "clock", title: T("Stunden im Monat"), text: T("Wie viele Stunden hat das Team diesen Monat?"))
         if canCreate,
            let person = state.company?.members?.items.first(where: { $0.memberRole != "client" && $0.email.lowercased() != me }),
            let first = person.displayName.split(separator: " ").first,
            let site = state.sites.first?.name {
-            list.insert(Idea(icon: "calendar.badge.plus", text: T("Plane %@ morgen 8–12 Uhr, %@", String(first), site)), at: 2)
+            plan = Idea(icon: "calendar.badge.plus", title: T("Einsatz planen"), text: T("Plane %@ morgen 8–12 Uhr, %@", String(first), site), fill: true)
         }
-        return list
+        return [Idea(icon: "person.2", title: T("Wer arbeitet heute?"), text: T("Wer arbeitet heute wo?")), week, plan,
+                Idea(icon: "exclamationmark.circle", title: T("Überfällige Aufgaben"), text: T("Welche Aufgaben sind überfällig?"))]
+    }
+
+    private func pick(_ idea: Idea) {
+        Haptics.tap()
+        if idea.fill { input = idea.text; focused = true } else { send(idea.text) }
     }
 
     // MARK: Aufbau
@@ -144,15 +163,19 @@ struct AvenAskSheet: View {
             .onChange(of: pending) { _, _ in toEnd(proxy) }
             .onAppear { if !messages.isEmpty { proxy.scrollTo("end", anchor: .bottom) } }
         }
+        .background(alignment: .top) {
+            NelloGlow(busy: thinking, quiet: !messages.isEmpty).frame(height: 420).offset(y: messages.isEmpty ? -20 : -170)
+                .opacity(stage >= 2 ? 1 : 0).animation(.easeInOut(duration: 0.7), value: messages.isEmpty).ignoresSafeArea()
+        }
         .background(Palette.paper.ignoresSafeArea())
         .overlay { if stage < 3 { entrance } }
         .task { await enter() }
         .task {
-            if messages.isEmpty { messages = History.load(state.me?.email) }
+            if messages.isEmpty { messages = sample.isEmpty ? History.load(state.me?.email) : sample }
             if let q = state.avenDraft { state.avenDraft = nil; send(q) }
             await loadStatus()
         }
-        .onChange(of: messages) { _, m in History.save(m, state.me?.email) }
+        .onChange(of: messages) { _, m in if sample.isEmpty { History.save(m, state.me?.email) } }
         .onChange(of: picks) { _, p in if !p.isEmpty { Task { await addPhotos(p) } } }
         .notice($state.notice)
         .onDisappear { job?.cancel() }
@@ -233,41 +256,42 @@ struct AvenAskSheet: View {
         Image(systemName: name).font(.fixed(17, .bold)).foregroundStyle(Palette.ink).frame(width: 44, height: 44).contentShape(Circle())
     }
 
-    /// Ruhig und fast ohne Farbe (Stefan, 26.12.2026, 10:08: „moderner, weniger blau"): die Kugel in Tinte, darunter die Frage
-    /// und die Vorschläge als schlanke Zeilen, damit nie eine Kachel allein in der Reihe steht.
+    /// Die Kugel mit ihrem Licht, eine Frage, vier Kacheln (Stefan, 28.12.2026, 13:21: „noch moderner"). Dieselbe Ordnung wie im Web.
     private var welcome: some View {
         VStack(spacing: 28) {
-            AvenIris(size: 104, mood: mood).padding(.top, 10)
-            (Text(state.firstName.isEmpty ? T("Hallo.") : T("Hallo %@.", state.firstName)).foregroundStyle(Palette.ink)
-                + Text("\n" + T("Was soll ich tun?")).foregroundStyle(Palette.ink.opacity(0.42)))
-                .font(.pt(28, .heavy)).tracking(-0.8).multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 7) {
+                AvenIris(size: 116, mood: mood).padding(.top, 6).padding(.bottom, 12)
+                Text(state.firstName.isEmpty ? T("Hallo.") : T("Hallo %@.", state.firstName)).font(.pt(28, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
+                Text(T("Was soll ich tun?")).font(.pt(17, .medium)).foregroundStyle(Palette.soft)
+            }
+            .multilineTextAlignment(.center)
             VStack(spacing: 8) {
-                ForEach(ideas) { idea in
-                    Button { Haptics.tap(); send(idea.text) } label: {
-                        HStack(spacing: 13) {
-                            Image(systemName: idea.icon).font(.mark(16, .medium)).foregroundStyle(Palette.ink).frame(width: 22)
-                            Text(idea.text).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).lineLimit(2).allowsTightening(true)
-                            Spacer(minLength: 0)
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 2), spacing: 8) {
+                    ForEach(ideas) { idea in
+                        Button { pick(idea) } label: {
+                            VStack(alignment: .leading, spacing: 14) {
+                                Image(systemName: idea.icon).font(.mark(18, .medium)).foregroundStyle(Palette.ink).frame(height: 22)
+                                Text(idea.title).font(.pt(15, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).lineLimit(2, reservesSpace: false)
+                            }
+                            .padding(16).frame(maxWidth: .infinity, minHeight: 92, alignment: .topLeading)
+                            .cardGround(22).contentShape(Rectangle())
                         }
-                        .padding(.horizontal, 16).padding(.vertical, 8).frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-                        .cardGround(24).contentShape(Rectangle())
+                        .buttonStyle(PressStyle())
                     }
-                    .buttonStyle(PressStyle())
                 }
                 if isLead {
                     // Umzug gleich hier: alte App, Excel oder Fotos (Stefan, 15.12.2026).
                     Button { Haptics.tap(); moving = Move(files: []) } label: {
-                        HStack(spacing: 13) {
-                            Image(systemName: "shippingbox").font(.mark(16, .medium)).foregroundStyle(Palette.ink).frame(width: 22)
+                        HStack(spacing: 14) {
+                            Image(systemName: "shippingbox").font(.mark(18, .medium)).foregroundStyle(Palette.ink).frame(width: 24)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(T("Umzug aus anderer App")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
                                 Text(T("Fotos, PDF oder Excel schicken, ich trage alles ein")).font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.leading)
                             }
                             Spacer(minLength: 0)
                         }
-                        .padding(.horizontal, 16).padding(.vertical, 12).frame(maxWidth: .infinity, alignment: .leading)
-                        .cardGround(24).contentShape(Rectangle())
+                        .padding(16).frame(maxWidth: .infinity, alignment: .leading)
+                        .cardGround(22).contentShape(Rectangle())
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -281,10 +305,10 @@ struct AvenAskSheet: View {
         return ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(ideas.filter { !asked.contains($0.text) }) { idea in
-                    Button { send(idea.text) } label: {
-                        Text(idea.text).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
-                            .padding(.horizontal, 16).frame(minHeight: 42)
-                            .background(Palette.surface, in: Capsule())
+                    Button { pick(idea) } label: {
+                        Text(idea.title).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+                            .padding(.horizontal, 15).frame(minHeight: 38)
+                            .background(Palette.surface, in: Capsule()).overlay { Capsule().strokeBorder(Palette.edge, lineWidth: 0.8) }
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -304,12 +328,14 @@ struct AvenAskSheet: View {
     }
 
     private func pendingCard(_ p: Pending) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            ForEach(Array(p.steps.enumerated()), id: \.offset) { _, s in
-                VStack(alignment: .leading, spacing: 6) {
-                    Label(s.label, systemImage: "checkmark.circle.fill").font(Typo.strong).foregroundStyle(Palette.ink)
-                    ForEach(s.warnings, id: \.self) { w in
-                        Label(w, systemImage: "exclamationmark.triangle.fill").font(Typo.small).foregroundStyle(Palette.live)
+        VStack(alignment: .leading, spacing: 16) {
+            Text(T("Soll ich das tun?")).font(Typo.section).tracking(-0.4).foregroundStyle(Palette.ink)
+            ForEach(Array(p.steps.enumerated()), id: \.offset) { i, s in
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(verbatim: "\(i + 1)").font(.fixed(14, .semibold)).foregroundStyle(Palette.ink).frame(width: 26, height: 26).background(Palette.ink.opacity(0.06), in: Circle())
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(s.label).font(.pt(16, .semibold)).foregroundStyle(Palette.ink)
+                        ForEach(s.warnings, id: \.self) { w in Text(w).font(Typo.small).foregroundStyle(Color(light: 0xA8590B, dark: 0xF2BD7C)) }
                     }
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -327,7 +353,7 @@ struct AvenAskSheet: View {
             }
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-        .cardGround(30)
+        .cardGround(26)
         .transition(.opacity.combined(with: .move(edge: .bottom)))
     }
 
@@ -403,11 +429,6 @@ struct AvenAskSheet: View {
 
     // MARK: Nachrichten
 
-    private func rich(_ s: String) -> AttributedString {
-        let opts = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
-        return (try? AttributedString(markdown: s, options: opts)) ?? AttributedString(s)
-    }
-
     private func bubble(_ m: Msg) -> some View {
         let mine = m.role == "user"
         return HStack {
@@ -418,7 +439,15 @@ struct AvenAskSheet: View {
                 }
                 if !m.text.isEmpty {
                     if mine { Text(m.text).font(.pt(17, .semibold)).textSelection(.enabled) }
-                    else { RevealText(text: rich(m.text), live: m.id == fresh).font(.pt(18, .medium)).lineSpacing(5).textSelection(.enabled) }
+                    else {
+                        let words = m.show == nil ? m.text : (m.intro ?? m.text)
+                        if !words.isEmpty { NelloAnswerText(words, live: m.id == fresh) }
+                    }
+                }
+                if let c = m.show { NelloCard(show: c).padding(.top, 2) }
+                if let steps = m.saw, !steps.isEmpty { NelloLooked(steps: steps) }
+                if !mine, m.retry == nil, m.id == messages.last?.id, !thinking, pending == nil, let q = messages.dropLast().last, q.role == "user" {
+                    NelloAnswerBar(question: q.text, answer: m.text, again: q.photos == 0 ? { send(q.text) } : nil)
                 }
                 if let q = m.retry {
                     Button { send(q) } label: {
@@ -431,14 +460,14 @@ struct AvenAskSheet: View {
             .foregroundStyle(mine ? Palette.startGlyph : Palette.ink)
             // Aven spricht frei auf der Seite, nur eigene Fragen sitzen in einer Blase.
             .padding(.horizontal, mine ? 18 : 0).padding(.vertical, mine ? 12 : 0)
-            .background { if mine { RoundedRectangle(cornerRadius: 26, style: .continuous).fill(Palette.calm) } }
-            if !mine { Spacer(minLength: 12) }
+            .background { if mine { UnevenRoundedRectangle(topLeadingRadius: 22, bottomLeadingRadius: 22, bottomTrailingRadius: 7, topTrailingRadius: 22, style: .continuous).fill(Palette.calm) } }
+            if !mine { Spacer(minLength: 0) }
         }
         .transition(.opacity.combined(with: .move(edge: .bottom)))
     }
 
-    private func say(_ text: String, retry: String? = nil) {
-        let m = Msg(role: "assistant", text: text, retry: retry)
+    private func say(_ text: String, retry: String? = nil, show: NelloShow? = nil, intro: String? = nil, saw: [String]? = nil) {
+        let m = Msg(role: "assistant", text: text, retry: retry, show: show, intro: intro, saw: saw)
         fresh = m.id
         withAnimation(.schifta) { messages.append(m) }
         if retry == nil { Haptics.tick(0.6) } else { Haptics.notify(.warning) }
@@ -567,10 +596,11 @@ struct AvenAskSheet: View {
                 if Task.isCancelled { return }
                 let r = try JSONDecoder().decode(Reply.self, from: data)
                 var answer = r.reply ?? r.error ?? T("Keine Antwort.")
-                if r.mode == "regeln", r.pendingId == nil, let local = await localAnswer(text) { answer = local }
+                if r.mode == "regeln", r.show == nil, r.pendingId == nil, let local = await localAnswer(text) { answer = local }
                 if Task.isCancelled { return }
                 thinking = false
-                say(answer)
+                // Die Schritte schreibt der Server auf Deutsch.
+                say(answer, show: r.show, intro: r.intro, saw: r.mode == "ki" && L10n.shared.localeIdentifier.hasPrefix("de") ? r.actions : nil)
                 if let id = r.pendingId {
                     let steps = (r.pending ?? []).compactMap { p in p.label.map { Step(label: $0, warnings: p.warnings ?? []) } }
                     withAnimation(.schifta) { pending = Pending(id: id, steps: steps) }

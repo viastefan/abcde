@@ -3,12 +3,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import InstallButton from "@/components/InstallButton";
+import { APPSTORE_DA, PLAY_DA } from "@/lib/stores";
 import StoreBadges from "@/components/StoreBadges";
 import { PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 
 export const metadata: Metadata = {
   title: `${BRAND.name} laden — Mac, Windows, iPhone, Android`,
-  description: `${BRAND.name} laden: die App für iPhone, Android und den Rechner. Schichtplanung und Zeiterfassung für Reinigungsfirmen, kostenlos starten.`,
+  description: `${BRAND.name} laden: als App am Rechner und im Browser am Handy, die Apps für iPhone und Android kommen bald. Schichtplanung und Zeiterfassung für Reinigungsfirmen, kostenlos starten.`,
   alternates: { canonical: "/download" },
 };
 
@@ -73,8 +74,10 @@ export default function DownloadPage() {
             </span>
             <h2 className={h2}>iPhone und Android</h2>
             <p className={p}>
-              Hol dir {BRAND.name} aus dem App Store oder von Google Play. Oder öffne diese Seite auf dem Handy und klicke
-              im Menü auf „App downloaden“: {BRAND.name} liegt dann als App auf dem Home-Bildschirm, mit Mitteilungen.
+              {APPSTORE_DA && PLAY_DA
+                ? `Hol dir ${BRAND.name} aus dem App Store oder von Google Play. Oder du öffnest`
+                : "Die Apps für App Store und Google Play kommen bald. Bis dahin öffnest du"}{" "}
+              diese Seite auf dem Handy und klickst im Menü auf „App downloaden“: {BRAND.name} liegt dann als App auf dem Home-Bildschirm, mit Mitteilungen.
             </p>
             <StoreBadges className="mt-7" />
           </div>
