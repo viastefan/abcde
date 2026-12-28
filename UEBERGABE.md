@@ -5,6 +5,28 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 28.12.2026, 13:25: Nello beantwortet auch allgemeine Fragen (auf main, NICHT live)
+- `master-prompt.ts` 1.4.0: Fachfragen, Texte, Übersetzungen, Rechnen; Firmendaten weiter nur aus Werkzeugen; Antwort in der Sprache der Person. Mit einem echten Modell noch nicht getestet.
+- OFFEN (nur Stefan): `ANTHROPIC_API_KEY` in Vercel eintragen (oder Guthaben im AI Gateway) und `AUTH_SECRET` wieder setzen, es fehlt live seit 12:18 Uhr. Danach „live", dann `/api/ai/status` prüfen.
+
+
+## 28.12.2026, 13:00: Marktplatz rechtlich abgesichert (Branch, NICHT auf main, NICHT live)
+- Belege, Grenzen, Betreiber-Zugang und zehn Fragen an den Anwalt: `docs/recht/marktplatz.md`. Bedingungen nur als Entwurf: `docs/recht/marktplatz-bedingungen-entwurf.md`, auf keiner Seite.
+- Neu: Pflichtfeld Ergebnis, drei Häkchen beim Einstellen, Hinweis ab 4 und Stopp nach 8 Tagen in 90 Tagen je Betrieb, Freischaltung gilt ein Jahr, Entfernen mit Begründung, Steuerliste. Web und iPhone gleich, Android zeigt die Webseite.
+- Die Grenze zählt nur Marktplatz-Aufträge, nie Schichten (Stefan, 28.12.). Wer im Betrieb schon arbeitet, kann dessen Aufträge nicht annehmen, auch nicht als Teil eines Teams.
+- `PASS_VERSION` 2: alle bestätigen ihre Freischaltung einmal neu.
+- Geprüft: `markt-check`, `nello-check`, `personas` (33), `e2e-core-flow` (498), Bilder hell, dunkel, breit. iPhone nicht auf einem Gerät geprüft.
+- Notschalter `lib/market-switch.ts` (Marktplatz ist an, Stefan will damit starten und trägt das Restrisiko ohne Anwalt). Aus: `/marktplatz` leitet auf `/funktionen` weiter, die Werbung auf der Website verschwindet, Belege bleiben abrufbar.
+- OFFEN vor dem ersten echten Auftrag: Liste in `docs/recht/marktplatz.md`, vor allem die Bedingungen (erst nach Stefans Zustimmung). 2026 gab es laut Stefan nur Testkonten, gemeldet wird jährlich ab dem ersten echten Auftrag. Branchenmindestlohn ab Januar nachsehen. Vorabinformation zur Steuermeldung: Entwurf in `docs/recht/steuermeldung-vorabinfo-entwurf.md`. Kontaktstelle support@stundello.com erst zeigen, wenn das Postfach läuft. Marktplatz-Texte sprechen von Aufträgen, nie von Personalersatz.
+
+## 28.12.2026, 13:05: „Bald" statt „App laden" (Branch, NICHT live)
+- Stefan: solange es die App nicht in den Stores gibt, steht überall „Bald" (Startseite, Seitenfuß, Start-Taste und Anmeldung am Handy, /download, Preisseite). Schaltet von selbst um, sobald `NEXT_PUBLIC_APPSTORE_URL` und `NEXT_PUBLIC_PLAY_URL` gesetzt sind (`lib/stores.ts`). Die Texte auf der Preisseite (`PreisZugang.tsx`), „Aufs Handy holen" und `site.rs.app.d` dann von Hand ändern.
+- Am Handy ist „Weiter im Browser" vor der Anmeldung jetzt der normale Weg.
+
+## 28.12.2026, 12:00: „Heute" am Rechner neu (auf main, NICHT live)
+- `TeamDay.tsx` (Zeitleiste), `TasksBoard` mit `wide`, `DayCard` mit Titelbild, `desk-tag.css`, `use-wide.ts`. Handy und schmale Fenster unverändert. Regeln in AGENTS.md.
+- Landkarte im neuen Titelbild konnte hier nicht geladen werden (Google gesperrt), einmal echt ansehen.
+
 ## 28.12.2026, 13:08: Raum-Schild mit QR-Code (auf main und live)
 - Web, Server und Druck lokal durchgespielt: anlegen, zwei Druckbögen (Codes maschinell gelesen), melden ohne Konto, Doppelmeldung, Stand, neues Schild, abschalten. iPhone und Android nur über die Bauläufe, Scannen mit einer echten Kamera ist nicht geprüft.
 - Live geprüft mit Demo-Konto: anlegen, beide Druckbögen, melden, Stand. Gedruckte Schilder zeigen auf www.stundello.de/r/….

@@ -109,9 +109,10 @@ final class AppState: ObservableObject {
     }
 
     /// Ohne Firma und auf eigene Rechnung unterwegs: Der Marktplatz ist die Startseite.
-    var isFree: Bool { company != nil && company?.company == nil && company?.freelance == true }
+    var marketOn: Bool { company?.market != false }
+    var isFree: Bool { company != nil && company?.company == nil && company?.freelance == true && marketOn }
     /// Ohne Firma und noch keinen Weg gewählt.
-    var needsWay: Bool { company != nil && company?.company == nil && company?.freelance != true }
+    var needsWay: Bool { company != nil && company?.company == nil && !isFree }
 
     var firstName: String {
         let full = (me?.name ?? "").trimmingCharacters(in: .whitespaces)

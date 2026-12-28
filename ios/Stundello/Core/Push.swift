@@ -122,12 +122,13 @@ final class Push: ObservableObject {
 /// Die Schalter für Push über Apple, unter den Erinnerungen.
 struct PushGroups: View {
     @ObservedObject private var push = Push.shared
+    @EnvironmentObject private var state: AppState
     var body: some View {
         if push.ready {
             VStack(alignment: .leading, spacing: 10) {
                 Text(T("Aus dem Betrieb")).sectionHead().padding(.leading, 4).padding(.top, 14)
                 VStack(spacing: 0) {
-                    ForEach(Push.groups) { g in
+                    ForEach(Push.groups.filter { state.marketOn || $0.id != "markt" }) { g in
                         row(g.icon, g.title, Binding(get: { push.isOn(g) }, set: { push.set(g, $0) }))
                     }
                     row("i3d-sanduhr", T("Nachts still, 22 bis 6 Uhr"), Binding(get: { push.prefs.quiet }, set: { push.setQuiet($0) }))

@@ -222,7 +222,7 @@ struct SettingsView: View {
         if state.lens != .client, !state.isFree, !state.needsWay {
             // „Meine Karte“ ist keine eigene Zeile mehr (Stefan, 19.12.2026): sie steckt im Profil, das sich über die Karte ganz oben öffnet.
             // Wieder als farbige Karte (Stefan, 26.12.2026, 08:58), im Verlauf der App mit warmem Licht.
-            NavigationLink { MarketView() } label: { MarketTeaser(lead: state.lens == .admin) }.buttonStyle(PressStyle())
+            if state.marketOn { NavigationLink { MarketView() } label: { MarketTeaser(lead: state.lens == .admin) }.buttonStyle(PressStyle()) }
             Card(rows: true) {
                 VStack(spacing: 0) {
                     NavigationLink {

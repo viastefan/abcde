@@ -14,6 +14,8 @@ import Avatar from "./Avatar";
 import { SetupRows, type FreshData } from "./FreshSite";
 import ObjectIcon from "./ObjectIcon";
 import { WordLoader } from "./Logo";
+import PlaceCover, { type Place } from "./PlaceCover";
+import { useWide } from "@/lib/use-wide";
 
 export type DayCrew = { name: string; email: string; avatarUrl?: string; me?: boolean; paused?: boolean };
 
@@ -73,6 +75,7 @@ export default function DayCard({
   pausedAt,
   crew,
   map,
+  place,
   busy,
   rowRef,
   onSelect,
@@ -113,6 +116,8 @@ export default function DayCard({
   pausedAt: string;
   crew: DayCrew[];
   map: ReactNode;
+  /** Das Objekt der großen Karte, für das Titelbild am breiten Rechner. */
+  place?: Place | null;
   busy: boolean;
   rowRef: React.Ref<HTMLDivElement>;
   onSelect: (e: ScheduleEntry) => void;
@@ -146,6 +151,9 @@ export default function DayCard({
     requestAnimationFrame(() => box.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
   };
   const look = useSiteLook(objectName || undefined);
+  // Breiter Rechner: Foto des Objekts als Titelbild, ein Tipp wechselt zur Karte (Stefan, 28.12.2026, 11:38).
+  const wide = useWide();
+  const [showMap, setShowMap] = useState(false);
   const colorOf = useSiteColors();
   const paused = shift?.status === "paused";
   const nameOf = (e: ScheduleEntry) => (e.label || e.title || "").trim();
@@ -174,7 +182,7 @@ export default function DayCard({
     <section className="dc" ref={box} aria-label={t("common.today")}>
       <header className="dc-head">
         <div className="min-w-0">
-          <h2>{t("common.today")}</h2>
+          <h2>{t("common.today")}{wide && <span> {new Date().toLocaleDateString(locale, { day: "numeric", month: "long" })}</span>}</h2>
           <p>{day}</p>
         </div>
         {entries.length > 1 && <span className="dc-count" aria-label={t("day.doneCount", { done, total: entries.length })}><span>{t("day.doneCount", { done, total: entries.length })}</span><b>{done}/{entries.length}</b></span>}
@@ -220,9 +228,18 @@ export default function DayCard({
       ) : (
         <div key={current?.id || shift?.id || "frei"} className={`dc-card ${shift ? (paused ? "is-paused" : "is-running") : "is-idle"}`} style={{ ["--obj" as string]: objectName ? look.color : "#1e1f20" }}>
           <Waves calm={!shift || paused} />
+          {wide && objectName && (
+            <div className="dc-foto">
+              {showMap && map ? <div className="dc-ort">{map}</div> : look.imageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={look.imageUrl} alt="" />
+              ) : <PlaceCover place={place || { name: objectName }} pin={0} empty={96} />}
+              {shift && <StatusPill paused={paused} />}
+            </div>
+          )}
           <div className="dc-top">
             <button type="button" className="dc-obj" onClick={() => onOpen(current)} disabled={!current && !shift}>
-              <ObjectIcon name={objectName || "Schicht"} size={64} onColor mark />
+              {wide && objectName ? null : <ObjectIcon name={objectName || "Schicht"} size={64} onColor mark />}
               <span className="min-w-0">
                 <b style={{ ["--n" as string]: Math.max(8, (objectName || t("shift.ready")).length) }}>{objectName || (shift ? t("shift.shift") : t("shift.ready"))}</b>
                 <span>
@@ -231,7 +248,7 @@ export default function DayCard({
                 </span>
               </span>
             </button>
-            {shift && <StatusPill paused={paused} />}
+            {shift && !(wide && objectName) && <StatusPill paused={paused} />}
           </div>
 
           {shift ? (
@@ -267,7 +284,7 @@ export default function DayCard({
             </div>
           )}
 
-          {onPlace && (
+          {!wide && onPlace && (
             <button type="button" className="dc-move" onClick={onPlace}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.4" /></svg>
               {t(!shift ? "wo.else" : shift.label ? "wo.change" : "wo.set")}
@@ -289,7 +306,13 @@ export default function DayCard({
               </b>
             </div>
           )}
-          {map && <div className="dc-map">{map}</div>}
+          {wide && (onPlace || (map && objectName)) && (
+            <div className="dc-leiste">
+              {onPlace && <button type="button" onClick={onPlace}>{t(!shift ? "wo.else" : shift.label ? "wo.change" : "wo.set")}</button>}
+              {map && objectName && <button type="button" onClick={() => setShowMap((v) => !v)}>{t(showMap ? "td.photo" : "td.map")}</button>}
+            </div>
+          )}
+          {map && !(wide && objectName) && <div className="dc-map">{map}</div>}
         </div>
       )}
 
