@@ -1103,7 +1103,7 @@ export default function HomeView({
         <>
           <FirstSteps
             sites={companySites.length}
-            workers={companyMembers.filter((m) => (m.memberRole || "worker") !== "client").length}
+            workers={companyMembers.filter((m) => (m.memberRole || "worker") !== "client" && m.email.toLowerCase() !== (userEmail || "").toLowerCase()).length}
           />
         </>
       )}
@@ -1129,6 +1129,10 @@ export default function HomeView({
           sofort klar ist, was die Aufgabe ist: Objekt + Zeitfenster
           + Kategorie groß lesbar, ruhiger Start-Button mit Schrift
           (keine Play-Blase mehr). ─────────────────────────────────── */}
+      {/* Am Rechner zwei Spalten (Stefan, 28.12.2026, 10:58: „Desktop noch seriöser und moderner"): links die Arbeit, rechts
+          Schnellzugriff und Team. Am Handy bleibt alles untereinander in derselben Reihenfolge (desk-neu.css). */}
+      <div className="hd">
+      <div className="hd-a">
       {startSlot && <div className="mt-8">{startSlot}</div>}
       {!startSlot && displayActive && (
         <section
@@ -1343,6 +1347,8 @@ export default function HomeView({
           onAll={() => onNavigate("tasks")}
         />
       )}
+      </div>
+      <div className="hd-b">
       {startSlot && (
         <section className="home-qk mt-10">
           <h2 className="home-h">{tr("home.quickAccess")}</h2>
@@ -1351,6 +1357,8 @@ export default function HomeView({
       )}
       {isLead && <DayWages home />}
       {isLead && teamAll.length > 0 && <TeamLive people={teamAll} isAdmin={isLead} myEmail={userEmail} />}
+      </div>
+      <div className="hd-c">
       {company && startSlot && (
         <HomeObjects
           isLead={isLead}
@@ -1365,6 +1373,8 @@ export default function HomeView({
       })()}
       {startSlot && <EarningsCard hideForLead />}
       {company && <PlanReleaseCard />}
+      </div>
+      </div>
       {/* „Deine KIs"-Karte aus dem Dashboard genommen (Stefan, 14.12.2026: keine unnötigen Container) */}
       {/* Objekt-Tafel und „Plan mit KI"-Karte raus (Stefan, 14.12.2026, 12:20 Uhr):
           Objekte stehen unter „Objekte", die KI im Plus-Menü und im Kalender. */}

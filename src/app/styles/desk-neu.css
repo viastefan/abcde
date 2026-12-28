@@ -1,0 +1,113 @@
+/* Rechner, neue Fassung (Stefan, 28.12.2026, 10:58: „Desktop-Version noch seriöser und moderner darstellen"):
+   volle Breite nutzen, „Heute" in zwei Spalten, ruhige Reiter statt blauer Pille, ein Eckenradius (16 außen, 12 innen), Blau nur für
+   die Haupttaste, Zahlen und Gewähltes in Listen. Steht als letzte in globals.css. Nur die App-Hülle (.sb-page), nur ab 1024 px. */
+
+/* ── Fenster „KI verbinden" (alle Größen) ── */
+.kv{display:grid;gap:10px}.kv>*{margin:0;min-width:0}
+.kv h2{padding-right:44px;font-size:25px;font-weight:620;line-height:1.16;letter-spacing:-.035em;color:var(--color-ink)}
+.kv>p{font-size:16px;font-weight:500;line-height:1.45;color:var(--color-soft)}
+.kv-wahl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px!important}
+.kv-wahl button{display:grid;justify-items:center;align-content:center;gap:10px;min-height:104px;border-radius:16px;background:var(--color-fill);box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow .2s,background .2s}
+.kv-wahl span:last-child{font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--color-ink)}
+.kv-wahl button[aria-checked=true]{background:color-mix(in srgb,var(--haupt,#4b9bf0) 10%,transparent);box-shadow:inset 0 0 0 1.5px var(--haupt,#4b9bf0)}
+.kv-weg{margin-top:8px!important}
+.kv-adr{display:block;overflow-wrap:anywhere;padding:12px 16px;border-radius:12px;background:var(--color-fill);font-family:inherit;font-size:15px;font-weight:500;color:var(--color-ink)}
+.kv-note{font-weight:600!important;color:var(--haupt-text,#2f83da)!important}
+.kv-fuss{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px!important}
+html .kv .kv-go.kv-go{height:46px;padding:0 22px;border-radius:99px;background:var(--haupt,#4b9bf0);color:#fff;font-size:16px;font-weight:600}.kv-go:disabled{opacity:.45}
+.kv-leise{height:46px;padding:0 16px;border-radius:99px;font-size:15px;font-weight:600;color:var(--color-soft)}.kv-leise:hover{color:var(--color-ink)}
+.kv-da{justify-items:center;padding:26px 0 8px;text-align:center}.kv-da h2{padding:0}.kv-haken{color:var(--haupt,#4b9bf0)}.kv-haken path{stroke-dasharray:1;stroke-dashoffset:1;animation:kv-zug .5s .1s cubic-bezier(.3,.7,.2,1) forwards}
+@keyframes kv-zug{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.kv-haken path{animation:none;stroke-dashoffset:0}}
+@media (max-width:640px){.kv-wahl{grid-template-columns:repeat(2,minmax(0,1fr))}.kv-wahl button{min-height:88px}.kv-fuss>*{width:100%}}
+
+/* ── Zeile in der Seitenleiste ── */
+.sb-ki{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:6px 12px;border-radius:10px;color:var(--color-soft);font-size:14px;font-weight:560;letter-spacing:-.015em;text-align:left;transition:background .15s,color .15s}
+.sb-ki>span:not(.sb-ki-l){min-width:0;white-space:nowrap}
+.sb-ki.is-on>svg{color:var(--haupt-text,#2f83da)}
+.sb-ki:hover{background:var(--color-fill);color:var(--color-ink)}
+.sb-ki>svg{flex:none}.sb-ki-l{display:flex;flex:none;margin-left:auto}.sb-ki-l i{display:grid;place-items:center;width:18px;height:18px}
+
+@media (min-width:1024px){
+  html:has(.sb-page):not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not(#n6):not(#n7):not(#n8):not(#n9):not(#n10):not(#n11):not(#n12):not(#n13):not(#n14):not(#n15):not(#n16):not(#n17):not(#n18):not(#n19){
+    /* Breite: der Inhalt darf atmen, bleibt aber lesbar. */
+    & .sb-page{max-width:1280px!important}
+    & .sb-page .view-in.page-w{max-width:none!important;padding-inline:44px!important;padding-top:40px!important}
+    & .sb-page .page-w-bar{max-width:none!important;padding-inline:44px!important}
+    & aside.sticky{width:252px!important}
+    & aside.sticky .sb-ich{gap:9px!important}& aside.sticky .sb-ich>svg{display:none}
+    & aside.sticky .sb-ich .truncate{white-space:normal;overflow:visible;overflow-wrap:break-word;text-wrap:pretty;font-size:13.5px}
+
+    /* Reiter: ruhig, der gewählte hebt sich als helle Fläche ab. */
+    & .hub{margin:0 64px 26px 0!important}
+    & .hub-rail{gap:2px;padding:3px!important;border-radius:12px;background:rgb(18 19 20 / .045)}
+    & .hub-rail>i{height:calc(100% - 6px);top:3px;border-radius:9px!important;background:#fff!important;box-shadow:0 0 0 .5px rgb(18 19 20 / .07),0 1px 3px rgb(18 19 20 / .08)!important}
+    & .hub-rail button{height:34px!important;padding:0 14px!important;border-radius:9px;font-size:14.5px!important;font-weight:560!important;letter-spacing:-.015em}
+    & .hub-rail button[aria-current],& .hub-rail button[aria-current] *:not(b){color:#141414!important}
+    & .hub-rail b{min-width:19px;height:19px;font-size:12.5px;padding:0 5px}
+    &.dark .hub-rail{background:#131518}&.dark .hub-rail>i{background:#26292e!important;box-shadow:none!important}
+    &.dark .hub-rail button[aria-current],&.dark .hub-rail button[aria-current] *:not(b){color:#fff!important}
+
+    /* Nachrichten: dieselben Reiter wie überall. */
+    & .inbox-tabs{padding:3px;border-radius:12px;background:rgb(18 19 20 / .045)!important}
+    & .inbox-tab-pill{top:3px;bottom:3px;border-radius:9px!important;background:#fff!important;box-shadow:0 0 0 .5px rgb(18 19 20 / .07),0 1px 3px rgb(18 19 20 / .08)!important}
+    & .inbox-tab{height:34px!important;padding:0 14px!important;border-radius:9px!important;background:none!important;box-shadow:none!important;font-size:14.5px!important;font-weight:560!important}
+    & .inbox-tab[aria-selected=true],& .inbox-tab[aria-selected=true] *{color:#141414!important}
+    &.dark .inbox-tabs{background:#131518!important}&.dark .inbox-tab-pill{background:#26292e!important;box-shadow:none!important}
+    &.dark .inbox-tab[aria-selected=true],&.dark .inbox-tab[aria-selected=true] *{color:#fff!important}
+
+    /* Eine Sache zuerst (Stefan, 28.12.2026, 11:10, Prüfliste): je Bildschirm eine blaue Haupttaste, der Rest ruhig. */
+    & .sb-page .agr header button,& .sb-page .view-in:has(.fst) :is(.dc-none button,.ivk .ivs-main){background:var(--color-fill)!important;color:var(--color-ink)!important;box-shadow:none!important}
+    & .oc2-live,& .oc2-live *{color:#fff!important}
+    &.dark .obj-seg-on{background:#26292e!important;color:#fff!important}
+    & .inbox-kopf{padding-right:44px}
+    & .oc2-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))!important}
+
+    /* Ein Radius für alle Karten. */
+    & .sb-page :is(.dc,.ivk,.card-soft,.rounded-card,.tb2-card,.rm-now>button,.obj-card,.task-card,.mt2-cart,.phero){border-radius:16px!important}
+    & .sb-page .dc-card{border-radius:12px!important}
+    & .sb-page :is(h2,h3).home-h,& .sb-page .hd :is(h2,h3):not(.dc *):not(.obj-card *):not([class*="card"] *){font-size:18px!important;font-weight:600!important;letter-spacing:-.025em!important;line-height:1.3!important}
+    & .qk-n{background:var(--haupt,#4b9bf0)!important;color:#fff!important}
+  }
+}
+
+/* Schichtkarte: eine Fläche statt Kasten im Kasten. Ist sie breit genug, steht die Karte rechts in voller Höhe. */
+@media (min-width:1024px){
+  html:has(.sb-page):not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not(#n6):not(#n7):not(#n8):not(#n9):not(#n10):not(#n11):not(#n12):not(#n13):not(#n14):not(#n15):not(#n16):not(#n17):not(#n18):not(#n19){
+    & .hd .dc{padding:8px!important}& .hd .dc-head{padding:18px 18px 6px 24px!important}
+    & .hd :is(.dc-card,.dc-none){background:none!important;box-shadow:none!important;padding:16px 16px 16px 24px!important}
+    & .hd .dc-card>.dc-map{border-radius:12px;overflow:hidden}
+    & .hd .dc-go{width:100%;max-width:none!important;height:46px!important;min-height:0!important;padding:0 20px!important;font-size:16px!important}& .hd .dc-go svg{width:18px;height:18px}
+    & .hd .dc-move{background:none!important;box-shadow:none!important;padding-left:2px!important;margin-top:6px!important;color:var(--color-soft)!important}& .hd .dc-move:hover{color:var(--color-ink)!important}
+  }
+  @container heute (min-width:600px){
+    html:has(.sb-page):not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not(#n6):not(#n7):not(#n8):not(#n9):not(#n10):not(#n11):not(#n12):not(#n13):not(#n14):not(#n15):not(#n16):not(#n17):not(#n18):not(#n19){
+      & .hd .dc-card:has(>.dc-map){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-rows:auto auto 1fr;column-gap:24px}
+      & .hd .dc-card:has(>.dc-map)>*{grid-column:1}
+      & .hd .dc-card>.dc-map{grid-column:2!important;grid-row:1/span 5!important;align-self:stretch;min-height:236px;margin:0!important}
+      & .hd .dc-map>*{height:100%!important}
+    }
+  }
+}
+
+/* ── „Heute" in zwei Spalten ── */
+@media (min-width:1180px){
+  html:has(.sb-page):not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not(#n6):not(#n7):not(#n8):not(#n9):not(#n10):not(#n11):not(#n12):not(#n13):not(#n14):not(#n15):not(#n16):not(#n17):not(#n18):not(#n19){
+    & .hd{display:grid;grid-template-columns:minmax(0,1fr) 332px;grid-template-rows:auto 1fr;column-gap:32px;align-items:start;margin-top:30px}
+    & .hd-a{grid-area:1/1}& .hd-b{grid-area:1/2/3/3}& .hd-c{grid-area:2/1}
+    & :is(.hd-a,.hd-b)>:first-child{margin-top:0!important}& .hd>*{min-width:0}
+    & .hd-b>*{margin-top:30px}& .hd-c>:first-child{margin-top:36px!important}
+    & .hd-b :is(.dt-card,.tm-card){border-radius:16px!important;box-shadow:0 0 0 1px rgb(18 19 20 / .05)}&.dark .hd-b :is(.dt-card,.tm-card){box-shadow:none}
+    /* Alle Gesichter passen nebeneinander, mehr als vier brechen um. */
+    & .hd-b .tm-card [data-hscroll]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 4px;overflow:visible}& .hd-b .tm-person{width:auto}
+    & .hd-b .tm-cap{padding:3px 10px;font-size:14px;font-weight:600}
+    /* Schnellzugriff als eine ruhige Karte mit zwei Reihen. */
+    & .hd-b .qk{display:grid!important;grid-template-columns:minmax(0,1.24fr) minmax(0,1fr)!important;gap:2px!important;padding:8px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgb(18 19 20 / .05)}
+    & .hd-b .qk-b{min-height:42px!important;padding:0 10px!important;border-radius:10px!important;background:none!important;box-shadow:none!important;border:0!important}
+    & .hd-b .qk-b:hover{background:rgb(18 19 20 / .045)!important}
+    & .hd-b .qk-i{width:22px!important;height:22px!important;background:none!important}& .hd-b .qk-i img{width:19px!important;height:19px!important}
+    & .hd-b .qk-b{position:relative;height:42px!important;gap:9px!important}& .hd-b .qk-i{margin:0!important;position:static!important}& .hd-b .qk-n{top:50%!important;right:8px!important;transform:translateY(-50%)}
+    & .hd-b .qk-t{font-size:14px!important;font-weight:560!important}
+    &.dark .hd-b .qk{background:#131518;box-shadow:none}&.dark .hd-b .qk-b:hover{background:#1c1f23!important}
+  }
+}
