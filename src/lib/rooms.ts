@@ -29,7 +29,7 @@ export async function saveRooms(companyId: string, site: Site, raw: unknown, by:
       const old = cur?.rooms.find((x) => x.id === r.id);
       const kind = ROOM_KINDS.some((k) => k.id === r.kind) ? (r.kind as RoomKind) : old && old.name === name ? old.kind : kindOf(name);
       const focus = "focus" in r ? text(r.focus, 200) : old?.focus || "";
-      rooms.push({ id: old?.id || randomUUID(), name, kind, ...(focus ? { focus } : {}), photos: old?.photos || [], ...(old?.sign ? { sign: old.sign } : {}), done: old?.done || {} });
+      rooms.push({ id: old?.id || randomUUID(), name, kind, ...(focus ? { focus } : {}), photos: old?.photos || [], ...(old?.sign ? { sign: old.sign } : {}), ...(old?.note ? { note: old.note } : {}), done: old?.done || {} });
     }
     return { siteId: site.id, siteName: site.name, rooms, ...(cur?.signs ? { signs: cur.signs } : {}), updatedAt: new Date().toISOString(), updatedBy: by };
   });

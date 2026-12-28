@@ -68,6 +68,7 @@ import MaterialsView from "./MaterialsView";
 import FormsView from "./FormsView";
 import IncidentsView from "./IncidentsView";
 import ComplaintsView from "./ComplaintsView";
+import RatingsView from "./RatingsView";
 import StaffView from "./StaffView";
 import SpecialView from "./SpecialView";
 import DevicesView from "./DevicesView";
@@ -87,7 +88,7 @@ import { useReorder } from "@/lib/useReorder";
 import { useT } from "@/lib/i18n/client";
 
 export type Tab = "home" | "inbox" | "schedule" | "timesheet" | "chat" | "admin";
-type Section = HomeSection | "contracts" | "invoices" | "walk" | "inspections" | "devices" | "documents" | "objects" | "earnings" | "learn" | "keys" | "market" | "protokoll" | "incidents" | "complaints" | "special" | "staff";
+type Section = HomeSection | "ratings" | "contracts" | "invoices" | "walk" | "inspections" | "devices" | "documents" | "objects" | "earnings" | "learn" | "keys" | "market" | "protokoll" | "incidents" | "complaints" | "special" | "staff";
 
 const ICONS: Record<string, ReactNode> = {
   // Linien-Zeichen für die Bereiche, die bisher nur ein Bild hatten (26.12.2026).
@@ -97,6 +98,7 @@ const ICONS: Record<string, ReactNode> = {
   forms: <path d="M7 4h8l3 3v13H7V4ZM15 4v3h3M10 11h5M10 14.5h5M10 18h3" />,
   incidents: <path d="M12 4v10.2a3 3 0 1 1-2.4 0V6.4A2.4 2.4 0 0 1 12 4ZM14.5 7.5h2.5M14.5 10.5h2" />,
   staff: <path d="M12 3.5 5 6v5.5c0 4.3 2.9 7.4 7 9 4.1-1.6 7-4.7 7-9V6l-7-2.5ZM9 12l2.2 2.2L15.2 10" />,
+  ratings: <path d="m12 4.2 2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.6l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8L12 4.2Z" />,
   complaints: <path d="M5 5h14v10.5h-7L8 19v-3.5H5V5ZM12 8v3.5M12 13.2v.1" />,
   earnings: <path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM14.8 9.2A3.4 3.4 0 0 0 9.4 12a3.4 3.4 0 0 0 5.4 2.8M8 11.2h4.5M8 12.9h4.5" />,
   keys: <path d="M9 15.5a3.5 3.5 0 1 1 3.2-4.9L19 10.5v3h-2v2h-2.5v-2h-2.3A3.5 3.5 0 0 1 9 15.5ZM8.2 12v.1" />,
@@ -229,6 +231,7 @@ const ICON3D: Record<string, string> = {
   forms: "/icons3d/formular.png",
   incidents: "/icons3d/krank.png",
   complaints: "/icons3d/beanstandung.png",
+  ratings: "/icons3d/bewertung.png",
   staff: "/icons3d/vertrag.png",
   earnings: "/icons3d/geld.png",
   keys: "/icons3d/schluessel.png",
@@ -305,6 +308,7 @@ const SECTION_TITLES: Record<Section, string> = {
   forms: "Formulare",
   incidents: "Unfall melden",
   complaints: "Beanstandungen",
+  ratings: "Bewertungen",
   staff: "Versicherung und Lohndaten",
   contracts: "Verträge",
   invoices: "Rechnungen",
@@ -1436,7 +1440,7 @@ export default function AppShell({
   // Objekte (13.12.2026): gewähltes Objekt (Akte rechts), Deep-Link ?objekt=<id>.
   const [objectId, setObjectId] = useState<string | null>(null);
   // Client-Shell (Bündel 10): Kontrolle oder freigegebene Dokumente.
-  const [clientView, setClientView] = useState<"inspections" | "documents">(start?.section === "documents" ? "documents" : "inspections");
+  const [clientView, setClientView] = useState<"inspections" | "ratings" | "documents">(start?.section === "documents" || start?.section === "ratings" ? start.section : "inspections");
   const [shifts, setShifts] = useState<Shift[]>([]);
   /** Arbeitet selbstständig, ohne Firma: nur Marktplatz, Zeiten und Büro. */
   const [free, setFree] = useState(false);
@@ -1986,8 +1990,9 @@ export default function AppShell({
     const tb = q.get("tab") as Tab | null;
     if (tb && visibleTabs.includes(tb)) setTab(tb);
     const sc = q.get("section");
+    if (sc === "ratings" || sc === "documents") setClientView(sc);
     // Jeder Bereich hat eine Adresse; was nur die Leitung sieht, öffnet auch nur ihr (26.12.2026).
-    const open = ["tasks", "materials", "absences", "earnings", "walk", "objects", "forms", "incidents", "complaints", "staff", "contracts", "invoices", "documents", "devices", "learn", "keys", ...(MARKET_ON ? ["market"] : []), ...(isAdmin ? ["inspections", "protokoll"] : [])];
+    const open = ["tasks", "materials", "absences", "earnings", "walk", "objects", "forms", "incidents", "complaints", "staff", "contracts", "invoices", "documents", "devices", "learn", "keys", ...(MARKET_ON ? ["market"] : []), ...(isAdmin ? ["inspections", "ratings", "protokoll"] : [])];
     if (sc && open.includes(sc)) setSection(sc as Section);
     // Android: das Plus-Feld öffnet die Seite gleich mit dem passenden Formular (?neu=project|task|shift|import).
     const neu = q.get("neu");
@@ -2011,7 +2016,7 @@ export default function AppShell({
       "incidents",
       "complaints",
       "walk",
-      ...(isAdmin ? (["inspections", "assign", "protokoll"] as Section[]) : []),
+      ...(isAdmin ? (["inspections", "ratings", "assign", "protokoll"] as Section[]) : []),
       "earnings",
       "staff",
       "contracts",
@@ -2051,7 +2056,7 @@ export default function AppShell({
         { key: "inbox", label: tabLabel("inbox"), icon: icon3d("inbox", 28), badge: unread.inbox, places: ["inbox"] },
         { key: "schedule", label: tabLabel("schedule"), icon: icon3d("schedule", 28), places: ["schedule", "s:assign", "t:plan", "s:absences"] },
         { key: "timesheet", label: t("hub.times"), icon: icon3d("timesheet", 28), places: ["timesheet", "t:zeiten", "s:earnings", "s:staff"] },
-        { key: "objects", label: sectionTitle("objects"), icon: icon3d("objects", 28), places: ["s:objects", "s:walk", "s:inspections", "s:complaints", "s:keys", "s:devices"] },
+        { key: "objects", label: sectionTitle("objects"), icon: icon3d("objects", 28), places: ["s:objects", "s:walk", "s:inspections", "s:ratings", "s:complaints", "s:keys", "s:devices"] },
         { key: "tasks", label: sectionTitle("tasks"), icon: icon3d("tasks", 28), places: ["s:tasks", "s:materials", "s:forms", "s:incidents"] },
         { key: "admin", label: tabLabel("admin"), icon: icon3d("admin", 28), badge: unread.chat, places: ["t:team", "t:chat", "t:firma"] },
         { key: "contracts", label: t("hub.office"), icon: icon3d("contracts", 28), places: ["s:contracts", "s:invoices", "s:documents", "s:protokoll"] },
@@ -2148,6 +2153,7 @@ export default function AppShell({
   if (memberRole === "client") {
     const clientItems: NavItem[] = [
       { key: "inspections", label: sectionTitle("inspections"), icon: icon3d("inspection"), active: clientView === "inspections", go: () => { setClientView("inspections"); closeNavAfterNav(); } },
+      { key: "ratings", label: sectionTitle("ratings"), icon: icon3d("ratings"), active: clientView === "ratings", go: () => { setClientView("ratings"); closeNavAfterNav(); } },
       { key: "documents", label: sectionTitle("documents"), icon: icon3d("documents"), active: clientView === "documents", go: () => { setClientView("documents"); closeNavAfterNav(); } },
     ];
     return (
@@ -2180,6 +2186,7 @@ export default function AppShell({
             {(
               [
                 { id: "inspections" as const, label: sectionTitle("inspections"), icon: icon3d("inspection") },
+                { id: "ratings" as const, label: sectionTitle("ratings"), icon: icon3d("ratings") },
                 { id: "documents" as const, label: sectionTitle("documents"), icon: icon3d("documents") },
               ]
             ).map((item) => (
@@ -2253,7 +2260,7 @@ export default function AppShell({
               ))}
             </div>
             <div className="flex-1 pb-24 pt-7 page-w lg:pb-32 lg:pt-10">
-              {clientView === "documents" ? <DocumentsView /> : <InspectionsView />}
+              {clientView === "documents" ? <DocumentsView /> : clientView === "ratings" ? <RatingsView /> : <InspectionsView />}
             </div>
           </div>
           <SidebarNav
@@ -2525,6 +2532,7 @@ export default function AppShell({
                 {section === "forms" && <FormsView />}
                 {section === "incidents" && <IncidentsView />}
                 {section === "complaints" && <ComplaintsView />}
+                {section === "ratings" && isAdmin && <RatingsView />}
                 {section === "staff" && <StaffView />}
                 {section === "contracts" && <ContractsView />}
                 {section === "invoices" && <InvoicesView />}

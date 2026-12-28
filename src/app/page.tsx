@@ -1,3 +1,5 @@
+import SiteSchild from "@/components/site/SiteSchild";
+import { signQr } from "@/lib/signs-qr";
 import WunschGarantie from "@/components/site/WunschGarantie";
 import { MARKET_ON } from "@/lib/market-switch";
 import TeamBand from "@/components/site/TeamBand";
@@ -69,6 +71,9 @@ const jsonLd = {
   ],
 };
 
+/** Echter Code zum Scannen, gerechnet beim Bauen: führt auf das Muster, das nichts speichert. */
+const MUSTER = signQr("https://www.stundello.de/r/muster");
+
 export default function Home() {
   return (
     <div className={siteScopeClass}>
@@ -96,6 +101,7 @@ export default function Home() {
         <div className="wg-start-huelle"><WunschGarantie art="start" /></div>
         <SiteVergleich />
         <SiteLive />
+        <SiteSchild qr={MUSTER} />
         <SiteDaten />
         <SiteNutzen />
         {MARKET_ON && <div className="tb-start"><TeamBand href="/marktplatz" knopf="site.tb.zum" /></div>}

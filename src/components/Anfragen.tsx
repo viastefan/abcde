@@ -15,7 +15,7 @@ const post = async (url: string, body: unknown) => {
   return { ok: Boolean(r?.ok), status: r?.status || 0, d: d || {}, fehler: d?.error || "Gerade nicht erreichbar. Bitte noch einmal." };
 };
 
-function Anmelden() {
+export function Anmelden({ titel = "Anfragen" }: { titel?: string }) {
   const [mail, setMail] = useState(KONTAKT_MAIL);
   const [code, setCode] = useState("");
   const [warten, setWarten] = useState(false);
@@ -33,7 +33,7 @@ function Anmelden() {
   }
   return (
     <main className="wl anf">
-      <h1>{da ? "Dein Code" : "Anfragen"}</h1>
+      <h1>{da ? "Dein Code" : titel}</h1>
       <form className="anf-an" onSubmit={los}>
         {da
           ? <input key="code" inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} placeholder="6 Ziffern" aria-label="Code" />

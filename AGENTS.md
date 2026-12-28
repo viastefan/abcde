@@ -608,3 +608,16 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - Die Inhaberin bucht im Web, das ganze Team ist automatisch dabei. Niemand bucht für sich allein, ein eigenes Plus gibt es nicht mehr. Es gilt überall `tarifIdOf(company)`. Grund ist auch Apples Regel 3.1.3(c): Die iPhone-App darf einen im Web gekauften Tarif nur freischalten, wenn er an Firmen für ihre Beschäftigten verkauft wird.
 - Freigeschaltet wird nur nach einer Zahlung (`applySubscription` in `lib/billing.ts`). Ohne `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` und eine Steuer-Angabe (`docs/stripe.md`) lässt sich nichts buchen, und es gibt dann auch keine Buchen-Taste. Ausnahmen: Beispiel-Firma und Inhaber aus `SCHIFTA_TARIF_FREI`.
 - Prüfung: `npx tsx scripts/abrechnung-check.ts` (Attrappe, kein Netz).
+
+## Betreiber-Bereich (Stefan, 28.12.2026, 14:26: „alle Neuanmeldungen … ultra ultra sicher")
+- **Wo:** `/betreiber`, `lib/betreiber.ts` (Zugang, Regeln), `lib/betreiber-daten.ts` (was gezeigt wird), `lib/totp.ts`, `api/betreiber`, `components/betreiber/*`. Prüfung: `npx tsx scripts/betreiber-check.ts http://localhost:3415` (36 Angriffe und Wege, muss vor jeder Änderung hier grün sein).
+- **Wer:** nur `info@stundello.com` und `BETREIBER_EMAILS`. Das übrige Team (`SCHIFTA_LEADS_TO`) kommt nur nach `/anfragen`. Alle anderen bekommen 404 oder die normale Anmeldung, nie einen Grund.
+- **Wie:** Anmeldung per Mail-Code UND Code aus der Authenticator-App. Eigene Sitzung, 30 Minuten ohne Tun, höchstens 4 Stunden, an genau dieses Gerät gebunden, immer nur eine. Export, Sperren und Abmelden anderer verlangen einen frischen Code. Fünf falsche Codes: 15 Minuten zu, Mail an den Betreiber.
+- **Nie zeigen:** Passwörter (gibt es nicht im Klartext), Codes, Schlüssel, IBAN, Lohn, Krankheit, Standort, Chats, Mail-Inhalte. Neue Felder nur einzeln in `kontoZeile`, nie ein ganzer Datensatz.
+- **Alles steht im Protokoll**, auch der Blick in ein Konto. Gesperrte Konten (`StoredUser.blockedAt`) kommen nirgends hinein: Sitzung, Code, KI-Verbindung.
+
+## Bewertungen (Stefan, 28.12.2026, 14:26)
+- **Regeln in `lib/ratings.ts`:** bewertet wird ein Raum oder Objekt, nie eine Person. Keine Rangliste, kein öffentlicher Schnitt. Lob und Punkte gibt nur die Leitung weiter, von selbst passiert nichts (sonst bewertet sich jemand am eigenen Schild selbst). Nach 13 Monaten weg.
+- **Quellen:** Sterne nach dem Scannen (`app/r/[code]/Sterne.tsx`, ein Tipp ist schon gespeichert) und Auftraggeber in ihrer Ansicht. **Leitung:** `RatingsView.tsx`, iPhone `RatingsNative.swift`, Android `Area.RATINGS`. Gerechnet wird nur am Server (`ratingSummary`), damit alle dasselbe zeigen.
+- **Nach dem Scannen fürs Team:** offene Meldungen mit „Behoben", Zettel für die Nächsten, der nächste offene Raum. Kunden sehen davon nichts.
+- **Muster für die Website:** `/r/muster` (`probe`) speichert nichts. Abschnitt `components/site/SiteSchild.tsx`, Startseite und Gebäudereinigung, mit echtem Code.

@@ -20,7 +20,7 @@ export async function currentUser(): Promise<SessionUser | null> {
     await new Promise((r) => setTimeout(r, 500));
     stored = await findUser(session.email).catch(() => null);
   }
-  if (!stored) return null;
+  if (!stored || stored.blockedAt) return null;
   if (session.demo) rememberDemo(stored);
   // Beispiel-Konten teilen sich mehrere Besucher: meldet sich einer ab, bleiben die anderen drin.
   if (!session.demo && (stored.sessionEpoch || 0) !== (session.epoch || 0)) return null;

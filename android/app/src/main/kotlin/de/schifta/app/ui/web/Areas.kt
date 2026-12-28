@@ -24,6 +24,8 @@ enum class Area(
     OBJECTS("objects", R.string.sites_title, R.drawable.i3d_objekte, "ansicht=objekte", "section=objects"),
     WALK("walk", R.string.area_walk, R.drawable.i3d_rundgang, "section=walk", null),
     INSPECTIONS("inspections", R.string.area_inspections, R.drawable.i3d_kontrolle, "section=inspections", null),
+    /** Bewertungen vom Raum-Schild und vom Auftraggeber (28.12.2026, Regeln: src/lib/ratings.ts). */
+    RATINGS("ratings", R.string.area_ratings, R.drawable.i3d_bewertung, "section=ratings", null),
     KEYS("keys", R.string.area_keys, R.drawable.i3d_schluessel, "section=keys", "section=keys"),
     DEVICES("devices", R.string.area_devices, R.drawable.i3d_wischmop, "section=devices", "section=devices"),
     MATERIALS("materials", R.string.area_materials, R.drawable.i3d_putzmittel, "section=materials", "section=materials"),
@@ -59,7 +61,7 @@ enum class Area(
 
         /** Gruppen der Übersicht: Überschrift und Bereiche. */
         val groups: List<Pair<Int, List<Area>>> = listOf(
-            R.string.group_work to listOf(OBJECTS, WALK, INSPECTIONS, KEYS, DEVICES, MATERIALS, FORMS, INCIDENTS, COMPLAINTS),
+            R.string.group_work to listOf(OBJECTS, WALK, INSPECTIONS, RATINGS, KEYS, DEVICES, MATERIALS, FORMS, INCIDENTS, COMPLAINTS),
             R.string.group_team to listOf(APPROVALS, PLANNING, ABSENCES, EARNINGS, STAFF, LEARN, PROGRESS),
             R.string.group_office to listOf(MARKET, CONTRACTS, INVOICES, DOCUMENTS, PROTOCOL, COMPANY),
         )

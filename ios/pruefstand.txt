@@ -1,2 +1,2 @@
-# Welche Szenen der Prüfstand fotografiert (Views/Szenen.swift, Views/SzenenSeiten.swift). Alle: 0 2 3 6 9 10 11 17 18 19 und 30 bis 79. 43 ist „KI verbinden", 54 die Schichtkarte.
-2 6 10 19 30 34 38 42 43 46 54 60 64 67 68 72 73 74 75 76 77 78 79
+# Welche Szenen der Prüfstand fotografiert (Views/Szenen.swift, Views/SzenenSeiten.swift). Alle: 0 2 3 6 9 10 11 17 18 19 und 30 bis 81. 43 ist „KI verbinden", 54 die Schichtkarte.
+2 6 10 19 30 34 38 42 43 46 54 60 64 67 68 72 73 74 75 76 77 78 79 81

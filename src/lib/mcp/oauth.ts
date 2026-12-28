@@ -149,7 +149,7 @@ export async function redeemCode(client: OauthClient, code: string, verifier: st
   if (got.expiresAt < Date.now() || got.clientId !== client.id || got.redirectUri !== redirectUri) return null;
   if (!same(createHash("sha256").update(verifier).digest("base64url"), got.challenge)) return null;
   const [user, company] = await Promise.all([findUser(got.email), companyById(got.companyId)]);
-  if (!user || !company) return null;
+  if (!user || user.blockedAt || !company) return null;
   const refresh = randomBytes(32).toString("hex");
   const { token, record } = await createApiToken(user, company.id, knownHost(got.redirectUri) || client.name, {
     expiresAt: new Date(Date.now() + ACCESS_TTL_S * 1000).toISOString(),

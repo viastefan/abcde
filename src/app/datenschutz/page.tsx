@@ -57,7 +57,8 @@ const sections: Section[] = [
     paragraphs: [
       "An manchen Türen hängt ein Schild mit einem QR-Code. Scannst du es, siehst du den Raum, die Reinigungsfirma und, wenn sie das eingeschaltet hat, den Tag der letzten Reinigung. Namen und Uhrzeiten zeigt die Seite nicht. Dafür brauchst du kein Konto.",
       "Meldest du etwas, speichern wir die Art der Meldung, deinen Text und dein Foto für die Reinigungsfirma. Ort und Gerätedaten entfernen wir aus dem Foto. Deinen Namen fragen wir nicht. Verantwortlich ist die Reinigungsfirma, wir verarbeiten die Meldung in ihrem Auftrag. Bitte fotografiere keine Personen.",
-      "Damit niemand das Schild missbraucht, zählen wir Meldungen je Anschluss für höchstens einen Tag, gespeichert nur als Prüfwert statt der IP-Adresse. Den Stand deiner letzten Meldung merkt sich dein Browser, nicht wir.",
+      "Gibst du Sterne, speichern wir die Zahl, deine Auswahl und deinen Satz zu diesem Raum, ohne Namen und höchstens 13 Monate. Bewertet wird der Raum, keine Person. Nur die Reinigungsfirma sieht das.",
+      "Damit niemand das Schild missbraucht, zählen wir Meldungen und Bewertungen je Anschluss für höchstens einen Tag, gespeichert nur als Prüfwert statt der IP-Adresse. Den Stand deiner letzten Meldung merkt sich dein Browser, nicht wir.",
     ],
   },
   {
@@ -168,6 +169,7 @@ const sections: Section[] = [
     title: "Sicherheit",
     paragraphs: [
       "Die Verbindung zu Stundello ist immer verschlüsselt. Wer was sieht, regeln Rollen. Die Angaben für den Marktplatz liegen zusätzlich verschlüsselt bei uns. Das Arbeitsprotokoll ist gegen nachträgliche Änderungen gesichert, wie auf der Seite Sicherheit beschrieben.",
+      "Als Betreiber sehen wir, welche Konten und Firmen es gibt, wann sie angelegt wurden und ob unsere Mails rausgehen. Dieser Bereich öffnet sich nur mit einem zweiten Schutz, und jeder Blick hinein wird protokolliert. Passwörter, Codes, Lohn- und Gesundheitsdaten zeigt er nicht.",
     ],
   },
   {

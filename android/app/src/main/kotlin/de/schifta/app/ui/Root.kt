@@ -316,6 +316,7 @@ private fun ClientHome(vm: MainViewModel, profile: ProfileResponse, onInbox: () 
         HomeHeader(vm, profile, onSettings, onInbox)
         RowGroup {
             AreaRow(Area.INSPECTIONS) { onArea(Area.INSPECTIONS) }
+            AreaRow(Area.RATINGS) { onArea(Area.RATINGS) }
             AreaRow(Area.DOCUMENTS) { onArea(Area.DOCUMENTS) }
         }
     }

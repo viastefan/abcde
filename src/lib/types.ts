@@ -54,6 +54,8 @@ export type StoredUser = {
   id: string;
   /** Session-Epoche (Abmelde-Widerruf): wird beim Abmelden erhöht. */
   sessionEpoch?: number;
+  /** Vom Betreiber gesperrt (lib/betreiber-daten): keine Sitzung, kein Code, keine KI-Verbindung gilt mehr. */
+  blockedAt?: string;
   /** Live-Standort während der Schicht teilen (Opt-in, Standard AUS). */
   liveLocationOptIn?: boolean;
   /** Wer meinen Standort in der Schicht sieht (lib/location-visibility):
