@@ -1,11 +1,11 @@
 #if DEBUG
 import SwiftUI
 
-// Ganze Seiten für den Prüfstand (26.12.2026): `-szene 30` bis `74`. Alles Beispieldaten auf dem Gerät, keine Anfrage verlässt die App.
+// Ganze Seiten für den Prüfstand (26.12.2026): `-szene 30` bis `78`. Alles Beispieldaten auf dem Gerät, keine Anfrage verlässt die App.
 // Mit `-lang` steht die Seite doppelt so lang auf halber Größe da, dann passt auch das untere Ende ins Bild.
 
 enum SzenenSeiten {
-    static let nummern = 30...76
+    static let nummern = 30...78
     static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71, 74, 75].contains(nr) }
 
     @MainActor @ViewBuilder
@@ -40,6 +40,8 @@ enum SzenenSeiten {
         case 73, 74: NavigationStack { StaffView() }
         case 75: Blatt { RoomSignSheet(code: "BEISPIEL22").presentationDetents(Metrics.tall).schiftaSheet() }
         case 76: Blatt { RoomSignsSheet(site: "Praxis Dr. Sommer").presentationDetents(Metrics.tall).schiftaSheet() }
+        case 77: AvenAskSheet()
+        case 78: AvenAskSheet(sample: gespraech)
         case 55: Blatt { FaceSheet().presentationDetents(Metrics.tall).schiftaSheet() }
         case 56: Blatt { AvatarStudio(make: AvatarLists.start) { _ in }.presentationDetents(Metrics.tall).schiftaSheet() }
         case 57: Abgleich()
@@ -68,6 +70,15 @@ enum SzenenSeiten {
         }
     }
 
+    private static var gespraech: [AvenAskSheet.Msg] {
+        [.init(role: "user", text: "Was ist heute offen?"),
+         .init(role: "assistant", text: "Zwei Aufgaben sind offen.", show: NelloShow(kind: "tasks", items: [
+            .init(id: "a", title: "Behandlungsräume wischen", site: "Praxis Dr. Sommer", day: "Heute", done: 1, total: 3, room: .init(index: 0)),
+            .init(id: "b", title: "Flur saugen", site: "Büro am Stadtpark", day: "Gestern", late: true, done: 0, total: 1)], more: 0), saw: ["Aufgaben gelesen (2)"]),
+         .init(role: "user", text: "Wer kann heute Nachmittag aushelfen?"),
+         .init(role: "assistant", text: "Für **Praxis Dr. Sommer** fehlt ab 14 Uhr noch jemand:\n- Lena ist frei\n- Marco hat bis 13 Uhr zu tun\n\nSoll ich Lena einteilen?", show: NelloShow(kind: "people", items: [
+            .init(name: "Lena Hofer", email: "lena@beispiel.de", text: "Frei ab 12 Uhr", value: "18 h"), .init(name: "Marco Weiß", email: "marco@beispiel.de", text: "Kita Sonnenhof", value: "08–13")], more: 0), saw: ["Dienstplan gelesen (3 Einsätze)"])]
+    }
     private static let personen = [("Lena Hofer", "lena@beispiel.de"), ("Anna Berger", "anna@beispiel.de"), ("Marco Weiß", "marco@beispiel.de")]
     private static func lies<T: Decodable>(_ pfad: String, _ feld: String) -> T? {
         guard let o = antwort(pfad, [:]) as? [String: Any], let l = o[feld], let d = try? JSONSerialization.data(withJSONObject: l) else { return nil }
@@ -143,6 +154,8 @@ enum SzenenSeiten {
 
     nonisolated static func antwort(_ path: String, _ query: [String: String]) -> Any? {
         switch path {
+        case "api/ai/ask":
+            return ["plan": ["tarif": "ultra", "name": "Ultra", "abilities": [] as [String], "dailyLimit": 1000] as [String: Any], "usedToday": 2, "model": true, "askConsent": false] as [String: Any]
         case "api/staff":
             let leer: [String: Any] = ["birth": "1990-05-12", "street": "Altstadt 10", "zip": "84028", "city": "Landshut", "healthKind": "gesetzlich", "healthName": "AOK Bayern", "social": "", "socialNone": false,
                                        "birthName": "", "birthPlace": "", "birthCountry": "", "other": "nein", "taxId": "", "iban": "", "idNote": false]

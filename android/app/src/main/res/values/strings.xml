@@ -625,4 +625,21 @@
         <item quantity="other">Einsätze</item>
     </plurals>
     <string name="room_sign">Raum</string>
+    <string name="nello_looked">Nachgesehen</string>
+    <string name="nello_copy">Kopieren</string>
+    <string name="nello_copied">Kopiert</string>
+    <string name="nello_read">Vorlesen</string>
+    <string name="nello_again">Noch einmal fragen</string>
+    <string name="nello_doq">Soll ich das tun?</string>
+    <string name="nello_more">und %1$d weitere</string>
+    <string name="nello_t_who">Wer arbeitet heute?</string>
+    <string name="nello_t_open">Offene Aufgaben</string>
+    <string name="nello_t_task">Aufgabe anlegen</string>
+    <string name="nello_t_team">Stunden im Monat</string>
+    <string name="nello_t_next">Meine nächste Schicht</string>
+    <string name="nello_t_todo">Meine Aufgaben heute</string>
+    <string name="nello_t_hours">Meine Stunden</string>
+    <string name="nello_idea_team">Wie viele Stunden hat das Team diesen Monat?</string>
+    <string name="nello_stop">Anhalten</string>
+    <string name="nello_thinks">Nello denkt …</string>
 </resources>
