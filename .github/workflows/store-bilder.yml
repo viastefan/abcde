@@ -4,9 +4,12 @@ name: Bilder für den App Store
 on:
   workflow_dispatch:
     inputs:
-      szenen:
-        description: Nummern aus Views/Szenen.swift und Views/SzenenSeiten.swift
+      iphone:
+        description: Szenen fürs iPhone (Views/Szenen.swift, Views/SzenenSeiten.swift)
         default: "6 54 41 38 78 75"
+      ipad:
+        description: Szenen fürs iPad
+        default: "6 54 41 38 78 64 73"
 
 permissions:
   contents: write
@@ -31,36 +34,62 @@ jobs:
           xcodebuild -project "$P" -scheme Stundello -destination 'generic/platform=iOS Simulator' -configuration Debug -derivedDataPath dd ARCHS=arm64 CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO build 2>&1 | grep -E "error:|BUILD" | sort -u | head -60
       - name: Fotografieren
         env:
-          SZENEN: ${{ inputs.szenen }}
-          SIMCTL_CHILD_TZ: Europe/Berlin
+          IPHONE: ${{ inputs.iphone }}
+          IPAD: ${{ inputs.ipad }}
         run: |
           APP=$(ls -d dd/Build/Products/Debug-iphonesimulator/*.app | head -1)
           B=de.stundello.app
           mkdir -p ablage
-          xcrun simctl list devices available
-          for art in "iphone|iPhone 1[67] Pro Max" "ipad|iPad Pro 13-inch"; do
-            name=${art%%|*}; muster=${art#*|}
+          # Auf dem iPad ohne den Griff für Fenster unten rechts, nur in dieser Kopie der App.
+          /usr/libexec/PlistBuddy -c "Add :UIRequiresFullScreen bool true" "$APP/Info.plist" || true
+          # Zeitzone so gewählt, dass es auf den Bildern Vormittag ist: Gruß, Uhr und Schichten passen dann zusammen.
+          N=$((10#$(date -u +%H) - 10))
+          ZONE="Etc/GMT"; [ "$N" -gt 0 ] && ZONE="Etc/GMT+$N"; [ "$N" -lt 0 ] && ZONE="Etc/GMT$N"
+          export SIMCTL_CHILD_TZ="$ZONE"
+          for art in "iphone|iPhone 1[67] Pro Max|$IPHONE" "ipad|iPad Pro 13-inch|$IPAD"; do
+            IFS='|' read -r name muster szenen <<< "$art"
             ID=$(xcrun simctl list devices available | grep -E "$muster" | tail -1 | grep -oE "[0-9A-F-]{36}")
             [ -n "$ID" ] || { echo "Kein Gerät für $name"; exit 1; }
             xcrun simctl boot "$ID" || true
             xcrun simctl bootstatus "$ID" -b
+            # Deutsch auch in der Statusleiste (Datum auf dem iPad), wirkt nach dem Neustart.
+            xcrun simctl spawn "$ID" defaults write -g AppleLanguages -array de
+            xcrun simctl spawn "$ID" defaults write -g AppleLocale de_DE
+            xcrun simctl shutdown "$ID"; xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
             xcrun simctl install "$ID" "$APP"
-            xcrun simctl status_bar "$ID" override --time 10:17 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
             xcrun simctl privacy "$ID" grant location "$B" || true
             xcrun simctl location "$ID" set 48.5500,12.1400 || true
             warten=25
-            for nr in warm $SZENEN; do
+            for nr in warm $szenen; do
               n=$nr; [ "$nr" = warm ] && n=1
-              xcrun simctl launch --terminate-running-process "$ID" "$B" -AppleLanguages "(de)" -AppleLocale de_DE -szene "$n" -normal >/dev/null
+              xcrun simctl status_bar "$ID" override --time "$(TZ=$ZONE date +%H:%M)" --batteryState discharging --batteryLevel 100 --cellularBars 4 --wifiBars 3
+              xcrun simctl launch --terminate-running-process "$ID" "$B" -AppleLanguages "(de)" -AppleLocale de_DE -szene "$n" -normal -laden >/dev/null
               sleep "$warten"; warten=8
+              xcrun simctl spawn "$ID" launchctl list | grep -q "$B" || echo "$name $nr: App läuft nicht mehr" | tee -a ablage/abgestuerzt.txt
               [ "$nr" = warm ] || xcrun simctl io "$ID" screenshot "ablage/$name-$nr.png" >/dev/null 2>&1
             done
             xcrun simctl shutdown "$ID"
           done
+          # Abstürze der App: Grund und oberste Zeilen, damit man sie ohne Mac nachsehen kann.
+          sleep 10
+          python3 - <<'PY'
+          import glob, json, os
+          out = []
+          for f in sorted(glob.glob(os.path.expanduser("~/Library/Logs/DiagnosticReports/**/Stundello*.ips"), recursive=True)):
+              try:
+                  d = json.loads(open(f).read().split("\n", 1)[1])
+              except Exception as e:
+                  out.append(f"{os.path.basename(f)}: {e}"); continue
+              out.append(json.dumps({k: d.get(k) for k in ("captureTime", "exception", "termination", "asi")}))
+              for t in d.get("threads", []):
+                  if t.get("triggered"):
+                      out += [f"  {x.get('symbol', '?')} {x.get('sourceFile', '')}:{x.get('sourceLine', '')}" for x in t["frames"][:40]]
+          if out: open("ablage/absturz.txt", "w").write("\n".join(out))
+          PY
           sips -g pixelWidth -g pixelHeight ablage/*.png
       - name: Ablegen
         run: |
-          mkdir -p store-bilder && cp ablage/*.png store-bilder/
+          rm -rf store-bilder && mkdir -p store-bilder && cp ablage/* store-bilder/
           git config user.name Pruefstand && git config user.email pruefstand@users.noreply.github.com
           git add store-bilder && git commit -qm "App-Store-Bilder zu $GITHUB_SHA"
           git push -q origin "HEAD:refs/heads/$GITHUB_REF_NAME"

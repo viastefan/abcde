@@ -41,7 +41,7 @@ enum SzenenSeiten {
         case 75: Blatt { RoomSignSheet(code: "BEISPIEL22").presentationDetents(Metrics.tall).schiftaSheet() }
         case 76: Blatt { RoomSignsSheet(site: "Praxis Dr. Sommer").presentationDetents(Metrics.tall).schiftaSheet() }
         case 77: AvenAskSheet()
-        case 78: AvenAskSheet(sample: gespraech)
+        case 78: AvenAskSheet(sample: Szenen.schalter("-laden") ? Array(gespraech.suffix(2)) : gespraech)
         case 79: Blatt { InviteSheet().presentationDetents(Metrics.tall).schiftaSheet() }
         case 55: Blatt { FaceSheet().presentationDetents(Metrics.tall).schiftaSheet() }
         case 56: Blatt { AvatarStudio(make: AvatarLists.start) { _ in }.presentationDetents(Metrics.tall).schiftaSheet() }
@@ -203,7 +203,7 @@ enum SzenenSeiten {
             return ["unread": 6, "notifications": [["id": "8", "kind": "shift.start", "title": "Marco hat noch nicht begonnen", "body": "Kita Sonnenhof, geplant ab 07:00 Uhr", "level": "dringend", "createdAt": iso(-12)], ["id": "9", "kind": "contract.deadline", "title": "Frist am Objekt Praxis Dr. Sommer", "body": "Kündigen geht noch bis 15.01.2027.", "level": "wichtig", "createdAt": iso(-20)], ["id": "1", "kind": "chat.message", "title": "Anna Berger", "body": "Danke euch, bis morgen", "createdAt": iso(-30)], ["id": "12", "kind": "chat.message", "title": "Anna Berger", "body": "Schlüssel liegt im Kasten", "createdAt": iso(-32)], ["id": "14", "kind": "chat.message", "title": "Anna Berger", "body": "Bin fertig", "createdAt": iso(-34)], ["id": "2", "kind": "shift.end", "title": "Anna hat die Schicht beendet", "body": "2:30 Std., Büro am Stadtpark", "createdAt": iso(-90)], ["id": "3", "kind": "material", "title": "Material bestellt", "body": "Glasreiniger, 4 Flaschen", "createdAt": iso(-60 * 40), "readAt": iso(-60 * 30)]]] as [String: Any]
         case "api/wishes": return ["wishes": [["id": "1", "text": "Bitte eine Karte mit allen Objekten.", "status": "in_arbeit"], ["id": "2", "text": "Dunkler Modus wäre schön.", "status": "live"]]]
         case "api/admin/overview":
-            return ["members": [["name": "Lena Hofer", "email": "lena@beispiel.de", "active": ["status": "running", "startAt": iso(-95), "label": "Praxis Dr. Sommer"], "todayPlan": [["label": "Praxis Dr. Sommer", "startTime": "08:00", "endTime": "23:00"]]] as [String: Any],
+            return ["members": [["name": "Lena Hofer", "email": "lena@beispiel.de", "active": ["status": "running", "startAt": iso(-95), "label": "Praxis Dr. Sommer"], "todayPlan": [["label": "Praxis Dr. Sommer", "startTime": "08:00", "endTime": Szenen.schalter("-laden") ? "12:00" : "23:00"]]] as [String: Any],
                                 ["name": "Anna Berger", "email": "anna@beispiel.de", "active": ["status": "paused", "startAt": iso(-200), "breakStartedAt": iso(-9), "label": "Büro am Stadtpark"]] as [String: Any],
                                 ["name": "Marco Weiß", "email": "marco@beispiel.de", "todayPlan": [["label": "Kita Sonnenhof", "startTime": "14:00", "endTime": "16:30"]]] as [String: Any]]]
         case "api/objects":
