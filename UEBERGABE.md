@@ -9,6 +9,9 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - `desk-neu.css`, zwei Spalten auf „Heute", ruhige Reiter, `ConnectorWelcomeSheet` neu, Zeile „KI verbinden" in der Leiste. Verbinden mit Testkonto lokal durchgespielt (Claude), die echten Apps nicht.
 - `FirstSteps`: nur der nächste Schritt ist blau; „Ersten Mitarbeiter einladen" galt fälschlich als erledigt, weil die Leitung mitzählte.
 - Modelle: `claude-sonnet-5-6`, `claude-haiku-5-5`, `claude-opus-5-6`.
+- App-Symbol „Himmel" (`scripts/app-symbol.py`): S ohne Naht, überall ersetzt (iPhone hell, dunkel, getönt, Android, Mac, Web, Mails).
+- Logo-Paket zum Weitergeben und Kopf der Mails: `scripts/logo/paket.py`.
+- OFFEN: Desktop-Bilder und Filme der App auf der Website zeigen noch die alte Rechner-Ansicht und teils das alte Symbol, vor dem nächsten „live" neu aufnehmen.
 - OFFEN: Nello ist nicht verbunden (`/api/ai/status`: kein Guthaben). Stefan trägt `ANTHROPIC_API_KEY` selbst in Vercel ein, danach „live".
 
 ## 27.12.2026, 16:30: Marktplatz in 3D, Wunsch-Garantie als Baustelle, Laden mit Licht, neue App-Bilder (auf main und live seit 16:53, sw v506)

@@ -155,5 +155,5 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   &.dark .site-scope main .kr-chat .av2-b:not(.av2-ich) { color: #141414 !important; }
   &.dark .site-scope main .kq4-ja em:last-child { color: #141414 !important; background: #ececec !important; }
   &.dark .af-voll .af-nr, &.dark .af-voll .af-direkt :is(a, button) { color: #2f83da !important; }
-  & .site-scope main .vg .vg-s { background: url("/icons/icon-192.png?v=98") center / cover !important; }
+  & .site-scope main .vg .vg-s { background: url("/icons/icon-192.png?v=99") center / cover !important; }
 }
