@@ -5,8 +5,9 @@ Danach geht es nur noch mit Anmeldung. Gestartet wird erst, wenn Stefan Ja sagt.
 
 ## Stefans Schritte
 
-1. **Offene Vercel-Rechnung klären.** Vorher nicht umziehen, sonst kann das Konto mittendrin stillstehen.
-2. **Neuen Speicher anlegen.** Vercel → Team „Festag App" → Storage → Create Database → Blob.
+1. **Vercel-Rechnung:** Stefan wartet Vercels Antwort nicht ab (28.12.2026). Sperrt Vercel das Konto mittendrin, bleibt der
+   alte Speicher unverändert, und das Kopieren lässt sich später fortsetzen.
+2. **Neuen Speicher anlegen.** Vercel → Team „Festag App“ → Storage → Create Storage → Blob → Continue.
    - Zugriff: **Private** (lässt sich später nicht ändern)
    - Region: **Frankfurt (fra1)** (lässt sich später nicht ändern, voreingestellt ist USA)
    - Name: `stundello-privat`
@@ -30,6 +31,13 @@ Danach geht es nur noch mit Anmeldung. Gestartet wird erst, wenn Stefan Ja sagt.
 7. **Prüfen** auf Web, iPhone und Android: anmelden, Profilbild, Firmenlogo, Schichtfoto, ein PDF mit Unterschrift.
 8. **Erst wenn alles stimmt:** alten Speicher in Vercel löschen, dazu `~/stundello-umzug.json` (enthält E-Mail-Adressen)
    und die Variable `BLOB_READ_WRITE_TOKEN`. Bis dahin bleiben die alten Daten öffentlich lesbar, also nicht liegen lassen.
+
+## Kosten
+
+Stand 27.12.2026, Tarif Pro, Frankfurt, netto: 0,025 $ je GB und Monat, 5,40 $ je Million Schreibvorgänge, 0,05 $ je GB
+Übertragung ([Preise](https://vercel.com/docs/pricing/regional-pricing/fra1)). Das Kopieren von 10.000 Dateien kostet also
+rund 0,05 $ plus Übertragung. Doppelt bezahlt wird nur, bis der alte Speicher weg ist. Danach laufen Bilder über den Server
+statt direkt aus dem Speicher; dafür kommen je GB etwa 0,15 $ und 0,06 $ dazu.
 
 ## Zurück
 
