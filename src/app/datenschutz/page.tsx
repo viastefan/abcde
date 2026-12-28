@@ -94,8 +94,8 @@ const sections: Section[] = [
     title: "Marktplatz",
     paragraphs: [
       "Dein Profil auf dem Marktplatz ist freiwillig: Ort, Umkreis, Arbeiten, Erfahrung, Sprachen, Ausrüstung, freie Tage und Wunschlohn. Firmen sehen es, wenn du dich auf einen Auftrag meldest. Erlaubst du „Betriebe dürfen mich finden“, sehen sie auch beim Suchen deinen Vornamen mit Anfangsbuchstabe, Ort, Entfernung, Arbeiten, Erfahrung, Sprachen und Sterne, aber keine E-Mail, keinen Nachnamen und kein Foto. Das schaltest du im Profil jederzeit ab. Die genaue Adresse eines Auftrags siehst du erst nach der Zusage.",
-      "Willst du Aufträge annehmen, fragen wir einmal Name, Geburtsdatum, Anschrift, Steuernummer, Steuer-ID, Versicherung und deine Gewerbeanmeldung ab. Das liegt verschlüsselt bei uns. Firmen sehen davon nur, dass du freigeschaltet bist, und nach einer Zusage Name und Anschrift in der Auftragsbestätigung. Verlangt das Gesetz eine Meldung an die Finanzverwaltung, geben wir die nötigen Angaben und Umsätze weiter.",
-      "Zu jeder Zusage speichern wir einen Beleg: wer, was, wann, zu welchem Preis und was beide Seiten bestätigt haben.",
+      "Willst du Aufträge annehmen, fragen wir einmal Name, Geburtsdatum, Anschrift, Steuernummer, Steuer-ID, Versicherung und deine Gewerbeanmeldung ab. Das liegt verschlüsselt bei uns. Firmen sehen davon nur, dass du freigeschaltet bist, und nach einer Zusage Name und Anschrift in der Auftragsbestätigung. Die Freischaltung gilt ein Jahr, danach bestätigst du deine Angaben neu. Verlangt das Plattformen-Steuertransparenzgesetz eine Meldung, geben wir Name, Anschrift, Geburtsdatum, Steuernummern sowie Zahl und Summe deiner Aufträge je Quartal an das Bundeszentralamt für Steuern. Du bekommst vorher Bescheid.",
+      "Zu jeder Zusage speichern wir einen Beleg: wer, was, wann, zu welchem Preis und was beide Seiten bestätigt haben. Deine Steuerangaben liegen verschlüsselt dabei, der Betrieb sieht sie nicht. Wir zählen auch, an wie vielen Tagen du in 90 Tagen für denselben Betrieb arbeitest. Werden es viele, warnen wir euch beide, danach stoppen wir weitere Zusagen.",
       "Du kannst Aufträge und Personen melden und blockieren. Eine Meldung mit Grund, den letzten Nachrichten und deinem Namen geht an das Stundello-Team, nicht an die gemeldete Seite.",
       "Die Prozentzahl zeigt, wie gut Auftrag und Profil zusammenpassen. Sie rechnet mit Entfernung, Arbeit, Zeit, Lohn und Erfahrung. Sie sortiert nur vor, die Entscheidung trifft immer ein Mensch.",
     ],
@@ -105,7 +105,7 @@ const sections: Section[] = [
     paragraphs: ["Wir nutzen deine Daten nicht für Werbung und verkaufen sie nicht."],
     list: [
       ["Vertrag", "Konto, Anmeldung, Zeiterfassung, Planung, Chat, Marktplatz, Bezahlung und Antworten auf deine Anfragen (Art. 6 Abs. 1 b DSGVO)."],
-      ["Gesetz", "Aufbewahrung von Arbeitszeiten, Löhnen und Rechnungen (Art. 6 Abs. 1 c DSGVO)."],
+      ["Gesetz", "Aufbewahrung von Arbeitszeiten, Löhnen und Rechnungen, steuerliche Meldung zum Marktplatz (Art. 6 Abs. 1 c DSGVO)."],
       ["Einwilligung", "Sprachmodell für Nello, Live-Standort, Push, Website-Statistik und Newsletter (Art. 6 Abs. 1 a DSGVO). Du kannst sie jederzeit widerrufen."],
       ["Berechtigtes Interesse", "Sicherheit, Schutz vor Missbrauch, Fehlersuche und die Frage, über welchen Weg Anmeldungen und Anfragen zu uns kommen (Art. 6 Abs. 1 f DSGVO). Dem kannst du widersprechen."],
     ],
@@ -120,6 +120,7 @@ const sections: Section[] = [
       ["Anthropic (USA)", "Sprachmodell für Nello, nur mit deiner Erlaubnis."],
       ["ElevenLabs (USA)", "Nellos Stimme beim Vorlesen, wenn sie eingerichtet ist. Übertragen wird nur der Text, der vorgelesen wird."],
       ["Resend (USA)", "Versand von Anmelde-Codes, Einladungen, Berichten und deinen Anfragen an uns per E-Mail und, mit deiner Einwilligung, des Newsletters."],
+      ["IONOS (Deutschland)", "Unser E-Mail-Postfach. Schreibst du uns eine Mail, liegt sie dort."],
       ["Stripe (Irland, USA)", "Bezahlung der Tarife. Stripe bekommt Firmenname, E-Mail-Adresse, Tarif und die Rechnungsanschrift, die du dort einträgst. Kartendaten gehen direkt an Stripe, wir sehen sie nicht."],
       ["Google (Irland, USA)", "Karten und Ortssuche, und die Anmeldung, wenn du „Mit Google“ wählst. Beim Laden einer Karte erfährt Google deine IP-Adresse. Auf der Website lädt die echte Karte erst, wenn du auf „Echte Karte laden“ klickst."],
       ["OpenStreetMap und Photon", "Kartenbilder und Adress-Suche."],
@@ -150,6 +151,7 @@ const sections: Section[] = [
     title: "Wie lange",
     paragraphs: [
       "Wir speichern deine Daten, solange dein Konto besteht. Löschst du es, sind Konto, Profilbild, Hinweise, Marktplatz-Profil und Push-Kennungen sofort weg. Was du im Team-Chat geschrieben hast, bleibt für die anderen sichtbar.",
+      "Belege zu Marktplatz-Aufträgen mit den Steuerangaben bleiben zehn Jahre, soweit das Gesetz es verlangt, auch wenn du dein Konto löschst.",
       "Arbeitszeiten für eine Firma bleiben bei der Firma, solange das Gesetz es verlangt: nach dem Mindestlohngesetz zwei Jahre, für Steuer und Lohn länger. Löscht ein Inhaber seine Firma, erledigen wir das innerhalb von 30 Tagen. Bis dahin lässt es sich zurücknehmen.",
       "Anfragen über Chat, Formular oder WhatsApp behalten wir, solange wir sie für die Antwort und das weitere Gespräch brauchen. Du kannst jederzeit verlangen, dass wir sie löschen.",
     ],

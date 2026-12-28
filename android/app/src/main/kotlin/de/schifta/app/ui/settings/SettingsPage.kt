@@ -169,7 +169,7 @@ fun SettingsPage(
             HubCard { onHub(true) }
             VSpace(10.dp)
         }
-        if (!me.isClient) {
+        if (!me.isClient && Area.MARKET.query(me.isLead) != null) {
             MarketTeaser(me.isLead) { onArea(Area.MARKET) }
             VSpace(10.dp)
         }

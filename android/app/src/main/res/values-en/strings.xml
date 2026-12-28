@@ -624,4 +624,21 @@
         <item quantity="other">shifts</item>
     </plurals>
     <string name="room_sign">Room</string>
+    <string name="nello_looked">Looked up</string>
+    <string name="nello_copy">Copy</string>
+    <string name="nello_copied">Copied</string>
+    <string name="nello_read">Read aloud</string>
+    <string name="nello_again">Ask again</string>
+    <string name="nello_doq">Shall I do this?</string>
+    <string name="nello_more">and %1$d more</string>
+    <string name="nello_t_who">Who is working today?</string>
+    <string name="nello_t_open">Open tasks</string>
+    <string name="nello_t_task">Create a task</string>
+    <string name="nello_t_team">Hours this month</string>
+    <string name="nello_t_next">My next shift</string>
+    <string name="nello_t_todo">My tasks today</string>
+    <string name="nello_t_hours">My hours</string>
+    <string name="nello_idea_team">How many hours has the team worked this month?</string>
+    <string name="nello_stop">Stop</string>
+    <string name="nello_thinks">Nello is thinking …</string>
 </resources>

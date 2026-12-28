@@ -17,7 +17,7 @@ kompiliert**; siehe den letzten Abschnitt.
 | Geräte | nur iPhone, Hochformat |
 | Preis | kostenlos, keine In-App-Käufe |
 | Datenschutz-URL | https://stundello.de/datenschutz |
-| Support-URL | https://stundello.de/impressum (Kontakt: dirnbergerstefan8@gmail.com) |
+| Support-URL | https://stundello.de/impressum (Kontakt: info@stundello.com) |
 | Marketing-URL | https://stundello.de (freiwillig) |
 | Urheberrecht | Name des Anbieters laut Impressum |
 
@@ -166,7 +166,7 @@ required, see notes“. Kontaktdaten der Prüfung: Name, Telefon und E-Mail
 des Anbieters.
 
 Die Zusage „innerhalb von 24 Stunden“ in den Hinweisen ist eine Zusage an
-Apple: Meldungen an dirnbergerstefan8@gmail.com müssen dann auch wirklich
+Apple: Meldungen an info@stundello.com müssen dann auch wirklich
 so schnell bearbeitet werden. Sonst den Satz anpassen.
 
 ## 2. Richtlinien und die Datei, die sie erfüllt
@@ -193,7 +193,7 @@ so schnell bearbeitet werden. Sonst den Satz anpassen.
 1. **Chat (Richtlinie 1.2), seit 16.12.2026 gebaut:** Regeln vor der ersten
    Nachricht, Melden mit Grund an die Leitung (über die einzige Leitung an
    das Stundello-Team), Entfernen für alle, Blockieren auf dem Server.
-   Noch am Gerät prüfen. Meldungen an dirnbergerstefan8@gmail.com müssen innerhalb
+   Noch am Gerät prüfen. Meldungen an info@stundello.com müssen innerhalb
    von 24 Stunden beantwortet werden, dafür braucht es ein gelesenes Postfach.
 2. **Konto löschen in der Demo:** erledigt, der Server lehnt es ab.
 3. **Neues Konto ohne Firma:** Wer sich in der App zum ersten Mal anmeldet

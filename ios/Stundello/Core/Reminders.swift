@@ -256,7 +256,7 @@ struct PushSettingsRow: View {
                 VStack(alignment: .leading, spacing: 18) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(T("Benachrichtigungen")).sheetTitle()
-                        Text(T("Du entscheidest, wann sich Stundello meldet.")).font(Typo.body).foregroundStyle(Palette.soft).padding(.leading, 4)
+                        Text(T("Du entscheidest, wann sich Stundello meldet.")).font(Typo.body).foregroundStyle(Palette.soft)
                     }
                     ReminderSettings()
                     PushGroups()
@@ -302,7 +302,7 @@ struct ReminderSettings: View {
             }
             .padding(.vertical, 4).cardGround(24)
             if reminders.prefs.on {
-                Text(T("Schicht")).sectionHead().padding(.leading, 4).padding(.top, 14)
+                Text(T("Schicht")).sectionHead().padding(.top, 14)
                 VStack(spacing: 0) {
                     row("bell", T("Bevor sie beginnt"), $reminders.prefs.beforeShift) {
                         if reminders.prefs.beforeShift {
@@ -325,7 +325,7 @@ struct ReminderSettings: View {
                     row("clock", T("Läuft länger als geplant"), $reminders.prefs.forgotten)
                 }
                 .padding(.vertical, 4).cardGround(24)
-                Text(T("Aufgaben")).sectionHead().padding(.leading, 4).padding(.top, 14)
+                Text(T("Aufgaben")).sectionHead().padding(.top, 14)
                 VStack(spacing: 0) { row("checklist", T("Offene um 17 Uhr"), $reminders.prefs.tasks) }
                     .padding(.vertical, 4).cardGround(24)
             }

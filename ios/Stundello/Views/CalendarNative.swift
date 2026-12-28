@@ -252,7 +252,7 @@ struct CalendarNativeView: View {
 
     private var monthGrid: some View {
         VStack(spacing: 12) {
-            header.padding(.leading, 6).padding(.bottom, 6)
+            header.padding(.bottom, 6)
             HStack(spacing: 0) {
                 ForEach(["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], id: \.self) { d in
                     Text(d).font(.pt(14, .medium)).foregroundStyle(Palette.faint).frame(maxWidth: .infinity)
@@ -728,7 +728,6 @@ struct CalendarNewEntrySheet: View {
                 Spacer(minLength: 8)
                 if !value.isEmpty { Text(value).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).contentTransition(.numericText()) }
             }
-            .padding(.horizontal, 4)
             content()
         }
     }

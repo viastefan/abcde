@@ -39,6 +39,8 @@ import AutopilotPanel from "./AutopilotPanel";
 import DayWages from "./DayWages";
 import HomeObjects from "./HomeObjects";
 import TasksBoard from "./TasksBoard";
+import TeamDay from "./TeamDay";
+import { useWide } from "@/lib/use-wide";
 import { getActiveSite, setActiveSite, SITE_EVENT } from "@/lib/site-context";
 import Sheet from "./Sheet";
 import NativeConfirm from "./NativeConfirm";
@@ -207,6 +209,7 @@ export default function HomeView({
   const { t: tr, lang, locale } = useT();
   const [plan, setPlan] = useState<ScheduleEntry[]>([]);
   const [qkAll, setQkAll] = useState(false);
+  const wide = useWide() && Boolean(startSlot);
   const [tasks, setTasks] = useState<Task[]>([]);
   // Team-Stand von heute (/api/projects/today): Wer ist gerade live
   // in einer Schicht — für die Crew-Reihe in der Schicht-Karte
@@ -955,6 +958,21 @@ export default function HomeView({
     </nav>
   );
 
+  const tasksBoard = company ? (
+    <TasksBoard
+      className="mt-10"
+      wide={wide}
+      tasks={tasks}
+      today={today}
+      siteFilter={siteFilter}
+      isLead={isLead}
+      myEmail={userEmail || ""}
+      members={companyMembers}
+      onOpen={(t) => setDetailTask(t)}
+      onAll={() => onNavigate("tasks")}
+    />
+  ) : null;
+
   // Selbstständig ohne Firma: „Heute" ist der Marktplatz.
   if (company === null && freelance && pendingInvites.length === 0) return <MarketView home />;
 
@@ -1129,9 +1147,11 @@ export default function HomeView({
           sofort klar ist, was die Aufgabe ist: Objekt + Zeitfenster
           + Kategorie groß lesbar, ruhiger Start-Button mit Schrift
           (keine Play-Blase mehr). ─────────────────────────────────── */}
-      {/* Am Rechner zwei Spalten (Stefan, 28.12.2026, 10:58: „Desktop noch seriöser und moderner"): links die Arbeit, rechts
-          Schnellzugriff und Team. Am Handy bleibt alles untereinander in derselben Reihenfolge (desk-neu.css). */}
-      <div className="hd">
+      {/* Am breiten Rechner (Stefan, 28.12.2026: „wie würde es Notion machen") eine Seite statt vieler Kästen: Schnellzugriff als
+          Zeile, die eigene Schicht neben dem Tag des Teams, darunter Aufgaben mit Ansichten und Objekte (desk-tag.css). Am Handy
+          und auf schmalen Fenstern bleibt alles untereinander. */}
+      <div className={wide ? "hd heute-w" : "hd"}>
+      {wide && quickStrip}
       <div className="hd-a">
       {startSlot && <div className="mt-8">{startSlot}</div>}
       {!startSlot && displayActive && (
@@ -1334,21 +1354,11 @@ export default function HomeView({
       {company && isLead && <AutopilotPanel today />}
       {/* Reihenfolge wie in der App (Stefan, 15.12.2026): Begrüßung, Erste
           Schritte, Heute, Aufgaben, Schnellzugriff, Team, dann Objekte. */}
-      {company && (
-        <TasksBoard
-          className="mt-10"
-          tasks={tasks}
-          today={today}
-          siteFilter={siteFilter}
-          isLead={isLead}
-          myEmail={userEmail || ""}
-          members={companyMembers}
-          onOpen={(t) => setDetailTask(t)}
-          onAll={() => onNavigate("tasks")}
-        />
-      )}
+      {!wide && tasksBoard}
       </div>
-      <div className="hd-b">
+      {wide && isLead && teamAll.length > 0 && <TeamDay people={teamAll} />}
+      {wide && tasksBoard}
+      {!wide && <div className="hd-b">
       {startSlot && (
         <section className="home-qk mt-10">
           <h2 className="home-h">{tr("home.quickAccess")}</h2>
@@ -1357,7 +1367,7 @@ export default function HomeView({
       )}
       {isLead && <DayWages home />}
       {isLead && teamAll.length > 0 && <TeamLive people={teamAll} isAdmin={isLead} myEmail={userEmail} />}
-      </div>
+      </div>}
       <div className="hd-c">
       {company && startSlot && (
         <HomeObjects

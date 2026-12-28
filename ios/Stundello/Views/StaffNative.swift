@@ -177,7 +177,7 @@ struct StaffView: View {
                 if ready < people.count { BigButton(title: T("Alle erinnern"), busy: loading == "erinnern") { remind() } }
                 QuietButton(title: T("Fürs Lohnbüro laden"), isLoading: loading == "csv") { export() }
             }
-            if let e = model.error, open == nil, policy == nil, !own { Text(e).font(Typo.small).foregroundStyle(Palette.danger).padding(.horizontal, 6) }
+            if let e = model.error, open == nil, policy == nil, !own { Text(e).font(Typo.small).foregroundStyle(Palette.danger) }
         }
         firmSection(d)
         if let gone = d.gone, !gone.isEmpty {
@@ -226,7 +226,7 @@ struct StaffView: View {
         VStack(alignment: .leading, spacing: Metrics.headingGap) {
             Text(T("Versicherungen der Firma")).sectionHead()
             VStack(alignment: .leading, spacing: 12) {
-                Text(T("Trag ein, wo die Firma versichert ist. 30 Tage vor dem Ende bekommst du Bescheid.")).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 6)
+                Text(T("Trag ein, wo die Firma versichert ist. 30 Tage vor dem Ende bekommst du Bescheid.")).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
                 let list = d.firm?.policies ?? []
                 if !list.isEmpty {
                     VStack(spacing: 0) {
@@ -249,12 +249,12 @@ struct StaffView: View {
 
     private func numberField(_ d: StaffResponse) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(T("Betriebsnummer")).font(Typo.small).foregroundStyle(Palette.soft).padding(.horizontal, 6)
+            Text(T("Betriebsnummer")).font(Typo.small).foregroundStyle(Palette.soft)
             HStack(spacing: 8) {
                 TextField("", text: $number).keyboardType(.numberPad).fieldStyle().accessibilityLabel(T("Betriebsnummer"))
                 if number != (d.firm?.betriebsnummer ?? "") { PickChip(T("Speichern"), on: true) { Task { if await model.call(state, ["action": "number", "number": number]) != nil { number = data?.firm?.betriebsnummer ?? "" } } } }
             }
-            Text(T("8 Ziffern von der Agentur für Arbeit. Sie gehört in jede Meldung.")).font(Typo.small).foregroundStyle(Palette.soft).padding(.horizontal, 6)
+            Text(T("8 Ziffern von der Agentur für Arbeit. Sie gehört in jede Meldung.")).font(Typo.small).foregroundStyle(Palette.soft)
         }
         .padding(.top, 6)
     }
@@ -351,7 +351,7 @@ private struct StaffFields: View {
         FootScroll {
             VStack(alignment: .leading, spacing: 10) {
                 Text(title).sheetTitle()
-                Text(demo ? T("Beispieldaten. Trag hier nichts Echtes ein.") : sub ?? T("Einmal ausfüllen, dann ist für deinen Lohn alles da. Das sehen nur du und deine Leitung.")).font(Typo.body).foregroundStyle(Palette.soft).padding(.horizontal, 4)
+                Text(demo ? T("Beispieldaten. Trag hier nichts Echtes ein.") : sub ?? T("Einmal ausfüllen, dann ist für deinen Lohn alles da. Das sehen nur du und deine Leitung.")).font(Typo.body).foregroundStyle(Palette.soft)
                 if let top { top.padding(.top, 8) }
                 person
                 insurance
@@ -379,8 +379,8 @@ private struct StaffFields: View {
         .onAppear { if let d = Fmt.date(fromDayKey: form.birth) { birth = d } }
     }
 
-    private func head(_ t: String) -> some View { Text(t).sectionHead().padding(.top, 18).padding(.leading, 4) }
-    private func hint(_ t: String) -> some View { Text(t).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 6) }
+    private func head(_ t: String) -> some View { Text(t).sectionHead().padding(.top, 18) }
+    private func hint(_ t: String) -> some View { Text(t).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true) }
     private func pick(_ key: String, _ title: String, _ value: Binding<String>) -> some View {
         let on = value.wrappedValue == key
         return Button { Haptics.select(); withAnimation(.soft) { value.wrappedValue = key } } label: {
@@ -455,7 +455,7 @@ private struct StaffField: View {
     init(_ label: String, text: Binding<String>, end: String? = nil) { self.label = label; _text = text; self.end = end }
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text(label).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).padding(.leading, 6).accessibilityHidden(true)
+            Text(label).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).accessibilityHidden(true)
             TextField("", text: $text, prompt: end.map { Text(T("Gespeichert: %@", $0)).foregroundStyle(Palette.soft) }).fieldStyle().accessibilityLabel(label)
         }
     }
@@ -486,7 +486,7 @@ private struct StaffPolicySheet: View {
                     if ends { DatePicker(T("Gültig bis"), selection: $until, displayedComponents: .date).frame(minHeight: 56) }
                 }
                 .font(Typo.body).foregroundStyle(Palette.ink).padding(.horizontal, 18).background(Palette.fill, in: RoundedRectangle(cornerRadius: Metrics.fieldRadius, style: .continuous))
-                if let e = model.error { Text(e).font(Typo.strong).foregroundStyle(Palette.danger).padding(.horizontal, 6) }
+                if let e = model.error { Text(e).font(Typo.strong).foregroundStyle(Palette.danger) }
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 20).padding(.bottom, 12)
         } foot: {

@@ -2,7 +2,7 @@
 
 import Spitze from "@/components/site/Spitze";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import AvenHoeren from "./AvenHoeren";
 import KiTagBild from "./KiTagBild";
 import Iris from "@/components/Iris";
@@ -47,26 +47,20 @@ export function KiKopf() {
     }, 3400);
     return () => { window.clearInterval(id); window.clearTimeout(t2); };
   }, [saetze.length]);
-  // Nello anhören sitzt jetzt hier im Kopf (Stefan, 23.12.2026): die Kugel ist die Taste, die gesprochene Zeile
-  // läuft als Überschrift mit. Der eigene Abschnitt weiter unten ist weg, so steht Nello nur einmal da.
-  const [hoer, setHoer] = useState<{ z: string; an: boolean }>({ z: "", an: false });
-  const lauf = useCallback((z: string, an: boolean) => setHoer({ z, an }), []);
-  const spricht = hoer.an && !!hoer.z;
-  const satz = spricht ? t(hoer.z) : ruhig ? saetze[0] : saetze[i];
+  // Nello anhören: die Kugel im Kopf ist die Taste. Der Satz läuft weiter, kein Transkript (Stefan, 28.12.2026).
+  const satz = ruhig ? saetze[0] : saetze[i];
   const worte = satz.split(" ");
   return (
     <section className="kx kx-kopf kx-kopf-neu">
       <span className="hero-rauch" aria-hidden><i /><i /></span>
-      <AvenHoeren kopf onLauf={lauf} />
-      <h1 className={`kx-hallo${spricht ? " is-spricht" : ""}`}>
-        <span className={`kx-hallo-w${weg && !spricht ? " is-weg" : ""}`} key={spricht ? hoer.z : i} aria-live="polite">
+      <AvenHoeren kopf />
+      <h1 className="kx-hallo">
+        <span className={`kx-hallo-w${weg ? " is-weg" : ""}`} key={i}>
           {worte.map((w, wi) => (
             <span className="kx-wort" key={wi} style={{ animationDelay: `${wi * 70}ms` }}>{w}{wi < worte.length - 1 ? " " : ""}</span>
           ))}
         </span>
       </h1>
-      {/* Stefan, 25.12.2026: der Text „anhören" ist weg, die Kugel mit dem Abspielzeichen reicht. Nur beim Sprechen steht der Hinweis da. */}
-      {hoer.an && <p className="kx-hoer">{t("site.ah.hinweis")}</p>}
     </section>
   );
 }
