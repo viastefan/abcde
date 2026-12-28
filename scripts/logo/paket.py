@@ -24,11 +24,10 @@ def logo(q, farbton, h=480, breit=3.2, luft=.23):
 
 
 logo(S, "#121314").save(Z / "stundello-logo-farbig.png")
-logo(S, "#FFFFFF").save(Z / "stundello-logo-farbig-fuer-dunkel.png")
 logo(FLACH, "#FFFFFF").save(Z / "stundello-logo-weiss.png")
 # Kopf der Mails, gleiche Maße wie bisher.
 for n, f in (("mail-logo-klar", "#121314"), ("mail-logo-klar-hell", "#FFFFFF")):
-    p = R / f"public/brand/{n}.png"; g = Image.open(p).size; l = logo(S, f, breit=3.7, luft=.28); k = min(g[0] / l.width, g[1] / l.height)
+    p = R / f"public/brand/{n}.png"; g = Image.open(p).size; l = logo(FLACH if f == "#FFFFFF" else S, f, breit=3.7, luft=.28); k = min(g[0] / l.width, g[1] / l.height)
     l = l.resize((round(l.width * k), round(l.height * k)), Image.LANCZOS); b = Image.new("RGBA", g, (255, 255, 255, 0)); b.alpha_composite(l, (0, (g[1] - l.height) // 2)); b.save(p)
 s_bild(S, 1024).save(Z / "stundello-s-farbig.png")
 s_bild(FLACH, 1024).save(Z / "stundello-s-weiss.png")

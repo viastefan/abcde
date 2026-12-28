@@ -45,7 +45,7 @@ html .kv .kv-go.kv-go{height:46px;padding:0 22px;border-radius:99px;background:v
     & .hub-rail button{height:34px!important;padding:0 14px!important;border-radius:9px;font-size:14.5px!important;font-weight:560!important;letter-spacing:-.015em}
     & .hub-rail button[aria-current],& .hub-rail button[aria-current] *:not(b){color:#141414!important}
     & .hub-rail b{min-width:19px;height:19px;font-size:12.5px;padding:0 5px}
-    &.dark .hub-rail{background:#131518}&.dark .hub-rail>i{background:#26292e!important;box-shadow:none!important}
+    &.dark .hub-rail{background:#131518}&.dark .hub-rail>i{background:#28292a!important;box-shadow:none!important}
     &.dark .hub-rail button[aria-current],&.dark .hub-rail button[aria-current] *:not(b){color:#fff!important}
 
     /* Nachrichten: dieselben Reiter wie überall. */
@@ -53,13 +53,13 @@ html .kv .kv-go.kv-go{height:46px;padding:0 22px;border-radius:99px;background:v
     & .inbox-tab-pill{top:3px;bottom:3px;border-radius:9px!important;background:#fff!important;box-shadow:0 0 0 .5px rgb(18 19 20 / .07),0 1px 3px rgb(18 19 20 / .08)!important}
     & .inbox-tab{height:34px!important;padding:0 14px!important;border-radius:9px!important;background:none!important;box-shadow:none!important;font-size:14.5px!important;font-weight:560!important}
     & .inbox-tab[aria-selected=true],& .inbox-tab[aria-selected=true] *{color:#141414!important}
-    &.dark .inbox-tabs{background:#131518!important}&.dark .inbox-tab-pill{background:#26292e!important;box-shadow:none!important}
+    &.dark .inbox-tabs{background:#131518!important}&.dark .inbox-tab-pill{background:#28292a!important;box-shadow:none!important}
     &.dark .inbox-tab[aria-selected=true],&.dark .inbox-tab[aria-selected=true] *{color:#fff!important}
 
     /* Eine Sache zuerst (Stefan, 28.12.2026, 11:10, Prüfliste): je Bildschirm eine blaue Haupttaste, der Rest ruhig. */
     & .sb-page .agr header button,& .sb-page .view-in:has(.fst) :is(.dc-none button,.ivk .ivs-main){background:var(--color-fill)!important;color:var(--color-ink)!important;box-shadow:none!important}
     & .oc2-live,& .oc2-live *{color:#fff!important}
-    &.dark .obj-seg-on{background:#26292e!important;color:#fff!important}
+    &.dark .obj-seg-on{background:#28292a!important;color:#fff!important}
     & .inbox-kopf{padding-right:44px}
     & .oc2-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))!important}
 
@@ -78,6 +78,7 @@ html .kv .kv-go.kv-go{height:46px;padding:0 22px;border-radius:99px;background:v
     & .hd :is(.dc-card,.dc-none){background:none!important;box-shadow:none!important;padding:16px 16px 16px 24px!important}
     & .hd .dc-card>.dc-map{border-radius:12px;overflow:hidden}
     & .hd .dc-go{width:100%;max-width:none!important;height:46px!important;min-height:0!important;padding:0 20px!important;font-size:16px!important}& .hd .dc-go svg{width:18px;height:18px}
+    & .hd .dc-btns>button{height:46px!important;min-height:0!important;padding:0 18px!important;font-size:16px!important;font-weight:600!important}
     & .hd .dc-move{background:none!important;box-shadow:none!important;padding-left:2px!important;margin-top:6px!important;color:var(--color-soft)!important}& .hd .dc-move:hover{color:var(--color-ink)!important}
   }
   @container heute (min-width:600px){

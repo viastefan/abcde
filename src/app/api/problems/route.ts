@@ -31,6 +31,7 @@ export async function POST(req: Request) {
   const to = (process.env.SCHIFTA_LEADS_TO || "").split(",")[0]?.trim() || SUPPORT;
   await sendMail({
     to,
+    replyTo: me.email,
     subject: `Problem: ${(text || error).slice(0, 60)} (${p.nr})`,
     html: mailLayout({
       headline: "Jemand braucht Hilfe",

@@ -33,7 +33,7 @@ enum AppConfig {
     }
 
     /// Kontakt laut Impressum der Web-App (Support und Meldungen aus dem Chat).
-    static let supportEmail = "dirnbergerstefan8@gmail.com"
+    static let supportEmail = "info@stundello.com"
 
     /// „1.0 (1)“ aus dem Bundle.
     static var versionLabel: String {

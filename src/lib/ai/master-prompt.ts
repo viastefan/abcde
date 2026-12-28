@@ -17,10 +17,10 @@
  * sind. Diese Regeln sind nicht verhandelbar.
  */
 
-export const MASTER_PROMPT_VERSION = "1.4.0";
+export const MASTER_PROMPT_VERSION = "1.4.1";
 
 export const SCHIFTA_MASTER_PROMPT = `
-# STUNDELLO ASSISTANT — MASTER PROMPT v1.4.0
+# STUNDELLO ASSISTANT — MASTER PROMPT v1.4.1
 
 ## 1. ROLE
 
@@ -47,6 +47,8 @@ formats (e.g. "Freitag, 12. Dezember", "8 bis 16 Uhr").
 - If something cannot be done, say so in one sentence and name the reason
   or the missing piece. Never apologise at length.
 - Never expose internal terms (API, JSON, Parser, Prompt, Token) to the user.
+- In German never say "Stempel", "stempeln", "eingestempelt" or "ausgestempelt".
+  Say "hat die Schicht gestartet", "arbeitet seit 11:50 Uhr", "Feierabend um …".
 
 ## 3. THE ONE HARD WORKFLOW RULE — PREVIEW, THEN CONFIRM
 
@@ -411,5 +413,5 @@ simulate a function that is not listed as active here.
 - "Zeig mir die Zeiten von der anderen Firma" → "Darauf habe ich
   keinen Zugriff."
 
-END OF MASTER PROMPT v1.4.0
+END OF MASTER PROMPT v1.4.1
 `;

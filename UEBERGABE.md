@@ -5,12 +5,20 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
-## 28.12.2026, 13:45: Nello ist mit Claude verbunden, Ansicht neu (auf main, Ansicht NICHT live)
+## 28.12.2026, 14:20: stundello.com, info@stundello.com überall (Branch, NICHT live)
+- stundello.com und www.stundello.com leiten über Vercel (308) auf www.stundello.de. DNS liegt bei IONOS. Postfach info@stundello.com bei IONOS, support@stundello.com leitet dorthin.
+- Kontakt und Support überall info@stundello.com (`lib/kontakt.ts`, `lib/anbieter.ts`, `AppConfig.swift`, `build.gradle.kts`). Antworten auf App-Mails gehen dorthin; Mails einer Firma an ihre Kunden tragen keine Antwortadresse (`replyTo: null`).
+- Absender ist noreply@stundello.com (bei Resend bestätigt, Einträge bei IONOS). Lehnt Resend mit 403 ab, geht die Mail über noreply@festag.app raus. OFFEN: nach dem Live-Gang prüfen, ob der Schlüssel in Vercel für stundello.com senden darf (Absender eines echten Codes ansehen).
+- OFFEN: Nach dem Live-Gang die neue Adresse auch in App Store Connect und der Play Console eintragen.
+
+## 28.12.2026, 13:45: Nello ist mit Claude verbunden, Ansicht neu (Web live seit 13:55)
 - `/api/ai/status` meldet live `via: anthropic`. Mit Demo-Konto geprüft: Fachfrage, Rechnen, Übersetzen, Englisch, Aufgaben, Text an Kunden.
 - Neu überall gleich: Kugel mit Licht, vier bis sieben Kacheln, ruhiges Feld (Web), Antworten mit Fett, Listen und Tabellen (`lib/ai/md.ts`, `NelloText.swift`, `NelloText.kt`, Prüfung `scripts/md-check.ts`), Karten jetzt auch auf iPhone und Android (`NelloCards`), „Nachgesehen", Anhalten.
 - Behoben: Nello fragte beim reinen Nachsehen (Abwesenheiten, Live-Stand, Räume, Vertretung) „Soll ich das tun?" mit internem Namen. Liste der Lese-Werkzeuge gibt es nur noch einmal (`READ_ONLY_TOOLS` in `lib/ai-activity.ts`).
 - Krankheit: `withoutHealth` in `lib/mcp/tools.ts` macht aus „krank" überall „abwesend", bevor etwas an ein Sprachmodell oder eine verbundene KI geht.
-- OFFEN: nach dem nächsten „live" noch einmal echte Fragen stellen (Wer fehlt diese Woche?). Nello-Ausschnitt auf der Website (`LiveAi.tsx`) zeigt noch die alte Ansicht.
+- Nach dem Live-Lauf geprüft: Wochenüberblick ohne falsche Rückfrage, Einsatz mit Vorschau, Krankheit wird nicht weitergegeben. `AUTH_SECRET` ist wieder gesetzt (keine Warnung seit 13:31).
+- Noch nicht live: Anweisung 1.4.1 (nie „eingestempelt"), Nachsehen gleichzeitig.
+- OFFEN: Nello-Ausschnitt auf der Website (`LiveAi.tsx`) zeigt noch die alte Ansicht.
 
 ## 28.12.2026, 13:00: Marktplatz rechtlich abgesichert (Branch, NICHT auf main, NICHT live)
 - Belege, Grenzen, Betreiber-Zugang und zehn Fragen an den Anwalt: `docs/recht/marktplatz.md`. Bedingungen nur als Entwurf: `docs/recht/marktplatz-bedingungen-entwurf.md`, auf keiner Seite.
@@ -45,9 +53,14 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - OFFEN: Bilder auf echten iPhone- und Android-Geräten ansehen. Der alte öffentliche Speicher `schifta` steht noch, die alten Daten bleiben bis zum Löschen ohne Anmeldung lesbar. Vorher auf echte Website-Anfragen und Newsletter-Anmeldungen prüfen.
 - OFFEN: Testkonto „TESTFIRMA Claude" steht zur Löschung an. In Vercel den Haken bei Preview an den drei `PRIVAT_`-Variablen entfernen.
 
+## 28.12.2026, 13:30: Logo flach mit leuchtendem Verlauf (NICHT live)
+- `scripts/app-symbol.py` neu: S ohne Wölbung auf leuchtendem Blau, dunkel auf Abendblau. Alle Symbole neu erzeugt, `?v=101`, S neben dem Schriftzug `?v=8`, sw v521. Android-Grund ist jetzt ein Bild (`mipmap-xxxhdpi/ic_launcher_background.png`).
+- `scripts/logo/paket.py`: Logo für dunklen Grund ist ganz weiß, auch im Kopf der Mails. Profilbild für Instagram: `scripts/logo/profilbild-instagram.png`.
+- OFFEN: iPhone- und Android-Symbol auf echten Geräten ansehen.
+
 ## 28.12.2026, 12:30: iPhone auf dem Weg in den App Store
 - Kein Hinweis mehr, wo man den Tarif wechselt; Taste „Leitung um Plus bitten“ am iPhone weg (Apple 3.1.1).
-- „Mit Apple anmelden“: `lib/apple-app.ts`, `api/auth/native/apple`, `AppleSignInKey.swift`, Prüfung `npx tsx scripts/apple-check.ts`. Aus, bis `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` in Vercel stehen. Nur gegen ein nachgebautes Apple geprüft.
+- „Mit Apple anmelden“: `lib/apple-app.ts`, `api/auth/native/apple`, `AppleSignInKey.swift`, Prüfung `npx tsx scripts/apple-check.ts`. Aus, bis `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` in Vercel stehen. Nur gegen ein nachgebautes Apple geprüft, iPhone-App baut (Debug und Release).
 - OFFEN: alles bis zur Einreichung steht in `ios/STORE.md`, Abschnitt 3.
 
 ## 28.12.2026, 11:30: Desktop neu, Fenster „KI verbinden", Prüfliste (auf main, NICHT live)
@@ -72,6 +85,11 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - App-Bilder und Filme auf der ganzen Website sind neu (Web-App und iPhone, Stand 27.12.). iPhone-Bilder kommen aus dem Zweig `website-bilder`, Ergebnis in `website-bilder-ablage`; beide nie in main zusammenführen.
 - `photos/film/kraft-2.webp`: Namensschild auf dem Hemd entfernt, es stand ein anderer Name darauf als auf der Karte.
 - Nicht geprüft: Scrollen auf einem echten iPhone.
+- Desktop-Bilder und Filme der Website aus der neuen Desktop-App vom 28.12. (auf main und live seit 28.12., 13:58, sw v519): `media/funktionen`, `media/buehne`, `media/buero`, alle mit `?v=11`. Ändert sich die Desktop-App sichtbar, neu aufnehmen. In der App ist „Pause“ jetzt so hoch wie „Beenden“ (`desk-neu.css`). sw v519.
+- Gemalte Hintergründe, Fenster mit Tab-Leiste, neuer Fuß, Nello ohne Transkript (28.12., auf main und live seit 28.12., 13:58, sw v519): Regeln am Ende von AGENTS.md, Stile in `reise.css`.
+- Marktplatz (28.12., auf main und live seit 28.12., 13:58, sw v519): Viertel, Raum und Karte neu gemalt gerechnet (`scripts/viertel.py`), Bühne als Programmfenster mit Reitern, Beta als kleines Schild über der Überschrift. Auf niedrigen Handys rechnet `mass()` die Stadt so klein, dass sie zwischen Kopfzeile und Beta-Schild passt. Wunsch-Garantie im selben Stil (`scripts/wunsch.py`).
+- Überschriften der ganzen Website 12 Einheiten kräftiger (512 und 572), Regel in `reise.css` (28.12., auf main und live seit 28.12., 13:58, sw v519).
+- Handy-Menü (17:47, auf main und live seit 28.12., 13:58, sw v519): war zu niedrig und schnitt die Sprachauswahl und den unteren Rand ab. Tasten kleben jetzt unten, Stile am Ende von `reise.css`.
 - Vercel: die Sperre „Ignored Build Step" steht weiter in den Projekteinstellungen. Stefan hat sie um 16:36 für genau einen Push freigegeben (`bash scripts/live.sh --sperre-auf`). Für jeden weiteren Live-Gang braucht es wieder sein Ja.
 
 ## 27.12.2026, 16:00: Versicherung und Lohndaten, dunkle Grafiken (auf main, Server und Web live seit 16:53)
@@ -361,7 +379,7 @@ Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie
 - Aven-Film auf /ki („So arbeitet Aven."): Abläufe um gut ein Drittel schneller, Kugel, Satz und Bühne rücken zusammen und nach oben; Bühnenhöhe folgt der Bildschirmhöhe (`--sh`), Objekt-Szene auf niedrigen Bildschirmen kompakter. Foto-Nachricht im Dunkeln lesbar.
 - „Aven anhören" spricht jetzt mit Stefans eigener Stimme: `public/media/aven/aven-hallo-2.mp3` (ElevenLabs, Aufnahme 2 von 2), Zeiten in `ZEILEN` aus den Sprechpausen gemessen. Die alte Datei mit Leon ist entfernt. Stefan hat die Aufnahme noch nicht abgenommen.
 - Offen: `src/lib/voice.ts` nutzt in der App weiter Leon als Aven-Stimme.
-- Kontaktadresse überall dirnbergerstefan8@gmail.com; Anbieter für Nürnberg: Enjyn Gruppe (Nytrix Hosting).
+- Kontaktadresse damals dirnbergerstefan8@gmail.com (seit 28.12. info@stundello.com); Anbieter für Nürnberg: Enjyn Gruppe (Nytrix Hosting).
 
 ## 25.12.2026: Stundello ist grün („Frisches Mint")
 
