@@ -67,7 +67,7 @@ Bundesagentur ist ein brauchbarer Nachweis, [Arbeitgeber brauchen sie ab dem ers
 
 ## Vor dem ersten echten Auftrag
 1. Bedingungen: Stefan liest den Entwurf und stimmt zu. Danach als Seite einbauen und beim Freischalten und Einstellen bestätigen lassen. Ohne sie fehlen Haftungsregeln und die vom Digital Services Act verlangten Regeln.
-2. Kontaktstelle für Nutzer und Behörden nennen (Art. 11 und 12 DSA): support@stundello.com, Deutsch und Englisch. Erst veröffentlichen, wenn das Postfach läuft.
+2. Kontaktstelle für Nutzer und Behörden nennen (Art. 11 und 12 DSA): info@stundello.com, Deutsch und Englisch. Kommt mit den Bedingungen auf die Seite, vorher eine Testmail schicken.
 3. Auftragnehmer vor der ersten Steuermeldung informieren ([Entwurf](./steuermeldung-vorabinfo-entwurf.md)) und beim Bundeszentralamt klären, wie gemeldet wird.
 4. Betriebs- und Vermögensschadenhaftpflicht für Stundello anfragen, mit dem Marktplatz im Antrag.
 5. Texte bleiben bei „Aufträge vergeben“: nichts, was nach Personal oder Ersatz für Mitarbeiter klingt. Website, Anleitung, Web-App und iPhone sind am 28.12.2026 durchgesehen.

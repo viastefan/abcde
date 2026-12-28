@@ -1,6 +1,6 @@
 # ENTWURF: Vorabinformation zur Steuermeldung
 
-> ⚠️ Entwurf vom 28.12.2026. Nicht anwaltlich geprüft, nirgends veröffentlicht. Erst verwenden, wenn Stefan zugestimmt hat und support@stundello.com Mails empfängt.
+> ⚠️ Entwurf vom 28.12.2026. Nicht anwaltlich geprüft, nirgends veröffentlicht. Erst verwenden, wenn Stefan zugestimmt hat und info@stundello.com Mails empfängt.
 
 ## Text für Auftragnehmer
 **Deine Angaben für die Steuermeldung**
@@ -28,7 +28,7 @@ Wir erinnern dich zweimal. Fehlen sie danach immer noch, müssen wir deinen Zuga
 - Wir bewahren die Unterlagen zehn Jahre auf und löschen sie dann.
 - Du kannst Auskunft und eine Berichtigung verlangen. Löschen oder einschränken können wir nur, soweit das Gesetz die Daten nicht verlangt. Du kannst dich auch bei einer Datenschutzbehörde beschweren.
 
-Die Meldung ersetzt keine Steuererklärung. Fragen beantworten wir unter support@stundello.com.
+Die Meldung ersetzt keine Steuererklärung. Fragen beantworten wir unter info@stundello.com.
 
 ## Hinweise für uns, nicht für den Text
 - Quellen: [§ 13](https://www.gesetze-im-internet.de/psttg/__13.html), [§ 14](https://www.gesetze-im-internet.de/psttg/__14.html), [§ 22 PStTG](https://www.gesetze-im-internet.de/psttg/__22.html) und [§§ 23, 24 im ganzen Gesetz](https://www.gesetze-im-internet.de/psttg/BJNR273010022.html).
