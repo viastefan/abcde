@@ -13,6 +13,7 @@ import { useT } from "@/lib/i18n/client";
 import type { SickMode } from "@/lib/types";
 import Avatar from "./Avatar";
 import Iris from "./Iris";
+import { MARKET_ON } from "@/lib/market-switch";
 import MarketCover from "./MarketCover";
 import ObjectIcon from "./ObjectIcon";
 
@@ -102,7 +103,7 @@ export default function AutopilotPanel({ today = false }: { today?: boolean }) {
             <button type="button" disabled={Boolean(busy)} aria-expanded={swap === key} onClick={() => setSwap(swap === key ? "" : key)}>{m.state === "offen" ? t("ap.choose") : t("ap.other")}</button>
           </div>
         )}
-        {!gone && !e.undoneAt && !m.gigId && m.entry.endTime && (m.state === "offen" || swap === key) && (
+        {MARKET_ON && !gone && !e.undoneAt && !m.gigId && m.entry.endTime && (m.state === "offen" || swap === key) && (
           <MarketCover need={{ site, date: m.entry.date, start: m.entry.startTime, end: m.entry.endTime, event: e.id, move: m.id }} auto={m.state === "offen"} onDone={() => void load()} />
         )}
         {swap === key && (

@@ -681,4 +681,4 @@
 .mg-main { position: relative; display: flex; min-height: 62px; margin-top: 28px; align-items: center; justify-content: center; gap: 9px; border-radius: 99px; font-size: 18px; font-weight: var(--w-760); line-height: 1; color: var(--color-paper); background: var(--color-ink); transition: transform .25s cubic-bezier(.32,.72,0,1); }
 .mg-main:active { transform: scale(.975); }
 .mg-main svg { display: block; flex: none; }
-.mg button { position: relative; min-height: 48px; margin-top: 10px; font-size: 15px; font-weight: var(--w-620); color: var(--color-soft); }
+.mg button:not(.mg-main) { position: relative; min-height: 48px; margin-top: 10px; font-size: 15px; font-weight: var(--w-620); color: var(--color-soft); }

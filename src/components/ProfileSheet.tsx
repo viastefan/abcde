@@ -7,6 +7,7 @@
  * Öffnen: Event „schifta:profile". In den Einstellungen liegt derselbe
  * Inhalt (ProfileContent) direkt auf der Seite.
  */
+import { MARKET_ON } from "@/lib/market-switch";
 import OwnCompany from "./OwnCompany";
 import ProfilKarte, { CameraIcon, useCard } from "./ProfilKarte";
 import PhoneInput from "./PhoneInput";
@@ -154,7 +155,7 @@ export function ProfileContent() {
       <ProfilKarte card={card} name={me?.name} avatarUrl={me?.avatarUrl}>
         <button type="button" onClick={() => picker.current?.click()} disabled={photoBusy}><CameraIcon />{t("av.photo")}</button>
         <button type="button" onClick={() => setStudio(true)} disabled={photoBusy}><FaceIcon />{t("av.open")}</button>
-        <button type="button" onClick={() => { try { sessionStorage.setItem("schifta:market-card", "1"); } catch { /* ignorieren */ } window.dispatchEvent(new Event("schifta:close-settings")); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "market" } })); window.dispatchEvent(new Event("schifta:market-card")); }}>{t("section.market")}</button>
+        {MARKET_ON && <button type="button" onClick={() => { try { sessionStorage.setItem("schifta:market-card", "1"); } catch { /* ignorieren */ } window.dispatchEvent(new Event("schifta:close-settings")); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "market" } })); window.dispatchEvent(new Event("schifta:market-card")); }}>{t("section.market")}</button>}
       </ProfilKarte>
       <input ref={picker} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.currentTarget.value = ""; if (f?.type.startsWith("image/")) setFile(f); }} />
       <section>

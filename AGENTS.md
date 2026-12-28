@@ -250,6 +250,10 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - Reinigung ist ein **Gewerbe**, kein freier Beruf: nie „Freiberufler" schreiben.
 - Steuer- und Gewerbedaten nur verschlüsselt (`lib/secretbox.ts`), zur Person nur die letzten Stellen. `AUTH_SECRET` nie wechseln, sonst sind sie unlesbar.
 - Erklärungen: deutscher Wortlaut in `PASS_POINTS`/`DEAL_POINTS` gilt. Text geändert → `PASS_VERSION` hochzählen.
+- **Schalter (28.12.2026, `lib/market-switch.ts`):** Der Marktplatz ist an. `NEXT_PUBLIC_MARKTPLATZ=aus` beim Bauen schaltet ihn überall ab, auch in der Demo, die Apps lesen `market` aus `GET /api/company`. Neue Stellen, die ihn zeigen oder bewerben, hängen am selben Schalter.
+- **Leitplanken (28.12.2026, `lib/market-rules.ts`, Begründung in `docs/recht/marktplatz.md`):** Der Marktplatz vergibt Aufträge, er ersetzt kein Personal; nie mit „Ersatz für Mitarbeiter“ werben. Ergebnis ist Pflicht, Festpreis und eigenes Material sind vorgewählt, der Betrieb hakt drei Punkte einzeln ab (`POST_KEYS`).
+  Hinweis ab 4 Einsatztagen in 90 Tagen beim selben Betrieb, Stopp nach 8, auch bei GmbH und UG. Die Freischaltung gilt ein Jahr. Wer hier annimmt, bekommt nie einen Eintrag im Dienstplan und keine Zeiterfassung.
+  Meldungen, Entfernen mit Begründung und die Steuerliste nach dem PStTG: `api/market/betreiber` (nur mit `CRON_SECRET`), Rechnung in `lib/market-tax.ts`, Prüfung `scripts/markt-check.mjs`.
 - Beleg je Zusage (`recordDeal`) wird einmal geschrieben, PDF über `/api/market?deal=`. Texte sind noch nicht anwaltlich geprüft.
 - **App-Dunkel = Website-Dunkel** (16.12.2026): Grund `#0b0b0a`, Karten `#151413`/`#161514`, nächste Stufe `#1e1c1a`, Linien `#262421`. Kein warmes Braungrau (`#161513`, `#262420`) mehr als Fläche. Hell = `styles/light.css` (Weiß, `#f5f5f7`).
 - iOS zieht mit: `Palette.paper` dunkel `0x0B0B0A`, `surface` `0x161514`, `fill` `0x22201E`, `lift` `0x2B2926`.
@@ -574,7 +578,8 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Nello zum Anhören:** kein mitlaufender Text, nirgends. Auf der Startseite steckt die Kugel zu einem Viertel hinter dem Kasten darunter.
 
 ## Desktop und Prüfliste (Stefan, 28.12.2026, 10:58 und 11:10)
-- **Rechner-Ansicht:** Regeln in `styles/desk-neu.css` (steht als letzte in `globals.css`). „Heute" ab 1180 px in zwei Spalten: links Schicht, Aufgaben, Objekte, rechts Schnellzugriff und Team (`.hd-a`, `.hd-b`, `.hd-c`). Am Handy bleibt die alte Reihenfolge.
+- **Rechner-Ansicht:** Regeln in `styles/desk-neu.css` (steht als letzte in `globals.css`). „Heute" steht in `styles/desk-tag.css`, siehe nächster Punkt.
+- **„Heute" am breiten Rechner (28.12.2026, 11:32: „wie würde es Notion machen", 11:38: „Container cleaner"), ab 1260 px (`useWide`, `.heute-w`):** Schnellzugriff als eine Zeile, der Rest unter „Alle anzeigen". Eigene Schicht als EINE Fläche mit dem Foto des Objekts oben, nie Kasten im Kasten; Landkarte erst nach „Karte zeigen". Daneben der Tag des Teams als Zeitleiste (`TeamDay.tsx`), jeder Mensch einmal, mit Jetzt-Linie. Aufgaben mit Ansichten Liste, Nach Objekt, Nach Person (`TasksBoard wide`), die Wahl bleibt gemerkt. Darunter und am Handy gilt die alte Reihenfolge.
 - **Reiter** sind ruhig (helle Fläche auf Grau), nie eine blaue Pille. Karten außen 16 px Radius, innen 12.
 - **KI verbinden:** `ConnectorWelcomeSheet` kommt einmal nach der Einführung und jederzeit über „KI verbinden" unten in der Leiste. Kein Takt im Hintergrund, geprüft wird beim Zurückkehren.
 - **Vor jeder Oberfläche fragen:** Was sieht man zuerst (genau eine blaue Haupttaste)? Gibt es das Teil schon, und sieht Gleiches gleich aus? Kommt der Daumen hin, ist es in der Sonne lesbar? Ist das Wahrscheinliche schon gewählt? Was passiert nach dem Tippen?

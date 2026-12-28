@@ -1,3 +1,4 @@
+import { MARKET_ON } from "@/lib/market-switch";
 import FinaleBand from "@/components/FinaleBand";
 import SiteBanner from "@/components/site/SiteBanner";
 import NewsletterForm from "@/components/site/NewsletterForm";
@@ -43,7 +44,7 @@ export const SITE_FOOTER_COLS: { title: string; links: { href: string; label: st
     links: [
       { href: "/funktionen", label: "site.nav.funktionen" },
       { href: "/ki", label: "site.nav.ki" },
-      { href: "/marktplatz", label: "site.nav.marktplatz" },
+      ...(MARKET_ON ? [{ href: "/marktplatz", label: "site.nav.marktplatz" }] : []),
       { href: "/ablauf", label: "site.footer.ablauf" },
       { href: "/konnektoren", label: "site.footer.konnektoren" },
       { href: "/preise", label: "site.nav.preise" },
@@ -117,7 +118,7 @@ export async function SiteFooter() {
             {t("site.footer.text")}
           </p>
           <NewsletterForm className="mt-8" />
-          <StoreBadges className="site-foot-stores" />
+          <StoreBadges className="site-foot-stores" ganz />
         </div>
         <div className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-4">
           {SITE_FOOTER_COLS.map((col) => (

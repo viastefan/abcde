@@ -296,7 +296,7 @@ struct PlanningView: View {
                     .opacity(past ? 0.5 : 1)
                     if !past, mv.state == "markt" || mv.gigId != nil {
                         Text(mv.state == "markt" ? T("Aus dem Marktplatz") : T("Im Marktplatz angefragt")).font(Typo.small).foregroundStyle(Palette.soft).padding(.leading, 58).padding(.top, -12)
-                    } else if !past, mv.state == "offen" || mv.state == "vorschlag", let day = mv.entry.date, let a = mv.entry.startTime, let b = mv.entry.endTime, !b.isEmpty {
+                    } else if state.marketOn, !past, mv.state == "offen" || mv.state == "vorschlag", let day = mv.entry.date, let a = mv.entry.startTime, let b = mv.entry.endTime, !b.isEmpty {
                         // Im Team frei: nur ein Weg daneben. Niemand frei: der Marktplatz sucht gleich mit.
                         MarketCoverBox(need: CoverNeed(site: mv.entry.place, date: day, start: a, end: b, event: e.id, move: mv.id), auto: mv.state == "offen") { Task { await m.load() } }
                     }
