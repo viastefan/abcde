@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Grund hinter dem S: Himmelblau (Stefan, 28.12.2026, 11:19), siehe scripts/app-symbol.py. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient android:angle="270" android:startColor="#A5D8FF" android:centerColor="#66B3FA" android:endColor="#3587EA" />
-</shape>
