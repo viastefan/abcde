@@ -30,8 +30,8 @@ Ist er aus, wird es nachgeholt. Gelingt zwei Tage lang nichts, meldet er sich, s
 
 ## Mit Datenbank
 
-Liegen die Datensätze bei Supabase (`docs/speicher-datenbank.md`), fragt „Datensicherung einrichten" nach deren Adresse. Gesichert wird dann
-die Tabelle und aus dem Vercel-Speicher nur, was dort vermerkt ist. Beim Zurückholen in den Speicher zusätzlich `ZIEL_DATENBANK` setzen.
+Liegen die Datensätze bei Supabase (`docs/speicher-datenbank.md`), fragt „Datensicherung einrichten" nach deren Passwort. Gesichert wird dann
+die Tabelle und aus dem Vercel-Speicher nur, was dort vermerkt ist. Beim Zurückholen in den Speicher zusätzlich `ZIEL_DATENBANK` und `ZIEL_DATENBANK_PASSWORT` setzen.
 Ein alter Stand ohne Datenbank lässt sich so auch umziehen. Geprüft mit `scripts/sicherung-datenbank-check.mjs`, nur lokal.
 
 ## Was gilt

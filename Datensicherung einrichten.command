@@ -40,11 +40,12 @@ else
   read -k1 "DB?Liegen die Datensätze schon in der Datenbank bei Supabase? (j/n) "; echo
 fi
 if [ "$DB" = "j" ]; then
-  echo "Adresse der Datenbank einfügen (dieselbe wie STUNDELLO_DATABASE_URL, beginnt mit postgresql://). Sie bleibt unsichtbar."
-  read -rs "U?Adresse: "; echo
-  U="${U//[[:space:]\"]/}"
-  [[ "$U" =~ '^postgres(ql)?://[^@]+@.+' ]] || ENDE "Das ist keine Adresse einer Datenbank. Es wurde nichts geändert."
-  MERKE stundello-sicherung-datenbank "$U" || ENDE "Der Schlüsselbund hat die Adresse nicht angenommen."
+  echo "Passwort der Datenbank aus deiner Passwort-App einfügen (Supabase, Projekt stundello). Es bleibt unsichtbar."
+  read -rs "U?Passwort: "; echo
+  U="${U//[[:space:]]/}"
+  [[ "$U" =~ '^[^"\\]{8,}$' ]] || ENDE "Das Passwort fehlt oder enthält Anführungszeichen. Es wurde nichts geändert."
+  MERKE stundello-sicherung-datenbank-passwort "$U" || ENDE "Der Schlüsselbund hat das Passwort nicht angenommen."
+  MERKE stundello-sicherung-datenbank "postgresql://postgres.tdrdiwrmrppqmhqalhnb@aws-1-eu-central-1.pooler.supabase.com:6543/postgres" || ENDE "Der Schlüsselbund hat die Adresse nicht angenommen."
   unset U
 fi
 

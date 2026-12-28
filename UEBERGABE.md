@@ -8,7 +8,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 ## 28.12.2026, 14:50: Datensätze in die Datenbank (Branch `claude/speicher-guenstig`, NICHT auf main, NICHT live)
 - Ziel: unter 10 Cent am Tag. Abfragen ruhen ohne Zuschauer (`lib/active.ts`), Datensätze in Postgres (`lib/store-db.ts`), Dateien bleiben im Blob. Messwerte und Ablauf: `docs/speicher-datenbank.md`.
 - Supabase-Projekt `stundello` in Frankfurt steht, Tabelle leer und geprüft. Datensicherung kann Datenbank und Blob.
-- OFFEN: Stefan trägt `STUNDELLO_DATABASE_URL` und `SCHIFTA_DATA_BACKEND=postgres` in Vercel ein (nur Production). Danach Branch auf main und live, nie vorher: `/datenschutz` und `/daten` nennen hier schon Supabase.
+- OFFEN: Stefan trägt `STUNDELLO_DATABASE_PASSWORD` in Vercel ein (nur Production). `SCHIFTA_DATA_BACKEND=postgres` erst direkt vor dem Live-Gang. Danach Branch auf main und live, nie vorher: `/datenschutz` und `/daten` nennen hier schon Supabase.
 - OFFEN: Verbindung aus Vercel zu Supabase ist noch nie gelaufen. Nach dem Live-Gang Anmeldung, Foto und Hintergrund-Lauf prüfen.
 
 ## 28.12.2026, 14:20: stundello.com, info@stundello.com überall (Branch, NICHT live)

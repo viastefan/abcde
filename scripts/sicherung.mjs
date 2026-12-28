@@ -138,11 +138,11 @@ async function jeder(items, fn, breit = 8) {
 
 /* ── Datenbank (docs/speicher-datenbank.md) ────────────────────────────── */
 
-async function datenbank(url) {
+async function datenbank(url, passwort) {
   if (!/^postgres(ql)?:\/\/\S+$/.test(url)) stop("Die Adresse der Datenbank passt nicht (beginnt mit postgresql://).");
   const { default: postgres } = await import("postgres");
   const lokal = /@(localhost|127\.0\.0\.1)[:/]/.test(url);
-  return postgres(url, { prepare: false, max: 4, idle_timeout: 5, connect_timeout: 15, ssl: lokal ? false : "require", onnotice: () => undefined });
+  return postgres(url, { ...(passwort ? { password: passwort } : {}), prepare: false, max: 4, idle_timeout: 5, connect_timeout: 15, ssl: lokal ? false : "require", onnotice: () => undefined });
 }
 /** Pfad → { datei, marke }. Inhalte kommen erst danach und nur, wenn sie sich geändert haben. */
 async function zeilen(db) {
@@ -163,7 +163,7 @@ async function sichern() {
   const alt = davor ? lies(davor) : null;
   const vergleich = alt?.store === store ? alt.eintraege : {};
   let jetzt = await alle(t);
-  const db = url ? await datenbank(url) : null, tabelle = db ? await zeilen(db) : new Map();
+  const db = url ? await datenbank(url, geheim("SICHERUNG_DATENBANK_PASSWORT", "stundello-sicherung-datenbank-passwort")) : null, tabelle = db ? await zeilen(db) : new Map();
   const saetze = [...tabelle].filter(([, z]) => !z.datei);
   if (db) jetzt = new Map([...jetzt].filter(([p]) => tabelle.get(p)?.datei));
   if (!jetzt.size && !saetze.length) stop("Der Speicher ist leer. Es wurde nichts gesichert, vorhandene Stände bleiben.");
@@ -265,7 +265,7 @@ async function zurueck() {
     if (!/^vercel_blob_rw_/.test(ziel)) stop("ZIEL_TOKEN fehlt (Schlüssel des Speichers, in den zurückgeholt wird).");
     const url = process.env.ZIEL_DATENBANK?.trim();
     if (!url && auswahl.some(([, e]) => e.satz)) stop("Dieser Stand kommt aus der Datenbank. ZIEL_DATENBANK fehlt (Adresse der Datenbank, in die zurückgeholt wird).");
-    if (url) db = await datenbank(url);
+    if (url) db = await datenbank(url, process.env.ZIEL_DATENBANK_PASSWORT?.trim());
     vorhanden = db ? new Map([...(await zeilen(db))].filter(([p]) => imMuster(p))) : await alle(ziel, opt.nur);
     schreibe = async (pfad, e) => {
       const data = inhalt(e.id);
