@@ -63,6 +63,16 @@ export function appleConfig(): AppleConfig | null {
   };
 }
 
+/**
+ * „Mit Apple anmelden“ in der iPhone-App. Dort ist die Bundle-ID der Empfänger, nicht die Service-ID des Webs.
+ * Team, Key-ID und Schlüssel sind Pflicht: Ohne sie ließe sich der Zugang beim Löschen des Kontos nicht widerrufen (Apple 5.1.1(v)).
+ */
+export function appleAppConfig(): AppleConfig | null {
+  const teamId = process.env.APPLE_TEAM_ID, keyId = process.env.APPLE_KEY_ID, key = process.env.APPLE_PRIVATE_KEY;
+  if (!teamId || !keyId || !key) return null;
+  return { clientId: process.env.APPLE_APP_ID || "de.stundello.app", teamId, keyId, privateKey: key.replace(/\\n/g, "\n") };
+}
+
 export function oauthEnabled(provider: OAuthProvider): boolean {
   return provider === "google" ? googleConfig() !== null : appleConfig() !== null;
 }
@@ -125,7 +135,7 @@ async function appleJwks(): Promise<Jwk[]> {
   return data.keys;
 }
 
-export type AppleIdClaims = { sub: string; email?: string; emailVerified: boolean };
+export type AppleIdClaims = { sub: string; email?: string; emailVerified: boolean; nonce?: string };
 
 export async function verifyAppleIdToken(idToken: string, clientId: string): Promise<AppleIdClaims> {
   const [headB64, payloadB64, sigB64] = idToken.split(".");
@@ -149,6 +159,7 @@ export async function verifyAppleIdToken(idToken: string, clientId: string): Pro
     sub: string;
     email?: string;
     email_verified?: boolean | string;
+    nonce?: string;
   };
   if (claims.iss !== "https://appleid.apple.com") throw new Error("Falscher Aussteller");
   if (claims.aud !== clientId) throw new Error("Falsche Zielgruppe");
@@ -157,5 +168,6 @@ export async function verifyAppleIdToken(idToken: string, clientId: string): Pro
     sub: claims.sub,
     email: claims.email,
     emailVerified: claims.email_verified === true || claims.email_verified === "true",
+    nonce: claims.nonce,
   };
 }

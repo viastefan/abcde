@@ -63,6 +63,11 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - `scripts/logo/paket.py`: Logo für dunklen Grund ist ganz weiß, auch im Kopf der Mails. Profilbild für Instagram: `scripts/logo/profilbild-instagram.png`.
 - OFFEN: iPhone- und Android-Symbol auf echten Geräten ansehen.
 
+## 28.12.2026, 12:30: iPhone auf dem Weg in den App Store
+- Kein Hinweis mehr, wo man den Tarif wechselt; Taste „Leitung um Plus bitten“ am iPhone weg (Apple 3.1.1).
+- „Mit Apple anmelden“: `lib/apple-app.ts`, `api/auth/native/apple`, `AppleSignInKey.swift`, Prüfung `npx tsx scripts/apple-check.ts`. Aus, bis `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` in Vercel stehen. Nur gegen ein nachgebautes Apple geprüft, iPhone-App baut (Debug und Release).
+- OFFEN: alles bis zur Einreichung steht in `ios/STORE.md`, Abschnitt 3.
+
 ## 28.12.2026, 11:30: Desktop neu, Fenster „KI verbinden", Prüfliste (auf main und live)
 - `desk-neu.css`, zwei Spalten auf „Heute", ruhige Reiter, `ConnectorWelcomeSheet` neu, Zeile „KI verbinden" in der Leiste. Verbinden mit Testkonto lokal durchgespielt (Claude), die echten Apps nicht.
 - `FirstSteps`: nur der nächste Schritt ist blau; „Ersten Mitarbeiter einladen" galt fälschlich als erledigt, weil die Leitung mitzählte.
@@ -163,8 +168,8 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - `/preise`: Abschnitt „Abrechnung & App-Zugang" (`PreisZugang.tsx`, de/en/pl/ru); bis 3 (Plus) und 10 (Ultra) Mitarbeiter steht „Fester Preis". Preise selbst unverändert.
 - Rosa steht NUR noch im Bento-Kasten „Wechsel ohne Neuanfang“ (Schräglinien). „Die App für unterwegs“ hat seit 20:53 einen Stadtplan in Stahlblau (`Stadtplan` in SiteBento.tsx): nie zweimal derselbe Hintergrund nebeneinander. Textlinks haben nur eine Pfeilspitze (`Spitze.tsx`).
 - Akzent im Web (Website und Web-App) ist jetzt Stahlblau #3f6fae statt #5d7a98 (Stefan, 15:21). Nach jedem Zusammenführen `python3 scripts/web-stahlblau.py src` laufen lassen (stellt neu dazugekommene alte Töne um). Seit 16 Uhr auch iPhone, Android, Logo (`stundello-s-stahl.png`) und App-Symbol; für die Apps `python3 scripts/stahlblau-apps.py`.
-- OFFEN: „Nur wer im Einsatz arbeitet“ zählt im Code jedes Mitglied mit Rolle Mitarbeiter. iPhone-App nennt stundello.de als Ort zum Tarifwechsel (Apple 3.1.1).
-- Einrichtung 0 €, Garantie 899 € einmalig in beiden Tarifen, FREIWILLIG (Stefan, 17:08; um 18:48 im anderen Chat 899 € und Einrichtung null bestätigt). Nie ungefragt berechnen. Noch OFFEN: „Nur wer im Einsatz arbeitet" zählt im Code jedes Mitglied mit Rolle Mitarbeiter. iPhone-App nennt stundello.de als Ort zum Tarifwechsel (Apple 3.1.1).
+- OFFEN: „Nur wer im Einsatz arbeitet“ zählt im Code jedes Mitglied mit Rolle Mitarbeiter. Der Hinweis der iPhone-App auf stundello.de zum Tarifwechsel ist seit 28.12. raus, Rest siehe ios/STORE.md, Abschnitt 3.
+- Einrichtung 0 €, Garantie 899 € einmalig in beiden Tarifen, FREIWILLIG (Stefan, 17:08; um 18:48 im anderen Chat 899 € und Einrichtung null bestätigt). Nie ungefragt berechnen. Noch OFFEN: „Nur wer im Einsatz arbeitet" zählt im Code jedes Mitglied mit Rolle Mitarbeiter. Der Hinweis der iPhone-App auf stundello.de zum Tarifwechsel ist seit 28.12. raus, Rest siehe ios/STORE.md, Abschnitt 3.
 
 ## 26.12.2026, 18:00 · Räume mit Nello, Nachrichten, feste Tasten (sw v472)
 - Startseite „Standort geprüft": Ortszeile steht unter der Karte statt auf Googles Tasten (`.bt-flaeche`, `film.css`).

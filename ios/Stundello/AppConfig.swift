@@ -22,6 +22,16 @@ enum AppConfig {
     static let termsURL = URL(string: "https://www.stundello.de/agb")!
     static let imprintURL = URL(string: "https://www.stundello.de/impressum")!
 
+    /// Bau für TestFlight und App Store. Nur er trägt die Berechtigung „Mit Apple anmelden“ (`Stundello-Store.entitlements`):
+    /// Mit einem kostenlosen Apple-Konto ließe sich die App sonst nicht mehr auf das eigene iPhone bauen.
+    static var isStoreBuild: Bool {
+        #if DEBUG
+        return false
+        #else
+        return true
+        #endif
+    }
+
     /// Kontakt laut Impressum der Web-App (Support und Meldungen aus dem Chat).
     static let supportEmail = "info@stundello.com"
 
