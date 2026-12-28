@@ -35,9 +35,9 @@ export type DataBackend = "memory" | "blob" | "file";
 /**
  * Schlüssel der Blob-Ablage. SCHIFTA_BLOB_PRIVATE_TOKEN (privater Store) gilt vor BLOB_READ_WRITE_TOKEN und
  * schaltet zugleich auf privaten Zugriff: ein Schalter, Entfernen führt zurück. Er wird bei jedem Aufruf
- * mitgegeben, sonst nähme der Blob-Baustein die BLOB_STORE_ID, die Vercel beim Verbinden eines Stores setzt.
+ * mitgegeben (PRIVAT_READ_WRITE_TOKEN legt Vercel an, wenn der Store mit dem Präfix PRIVAT verbunden wird), sonst nähme der Blob-Baustein die BLOB_STORE_ID, die Vercel beim Verbinden eines Stores setzt.
  */
-const privateToken = () => process.env.SCHIFTA_BLOB_PRIVATE_TOKEN?.trim() || undefined;
+const privateToken = () => process.env.SCHIFTA_BLOB_PRIVATE_TOKEN?.trim() || process.env.PRIVAT_READ_WRITE_TOKEN?.trim() || undefined;
 const blobToken = () => privateToken() || process.env.BLOB_READ_WRITE_TOKEN;
 const blobConfigured = () => Boolean(blobToken());
 
