@@ -15,9 +15,11 @@ struct MyPlanCard: View {
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(plan == "free" ? T("Deine Firma nutzt Free") : T("Du hast %@", name)).font(Typo.title).tracking(-0.4).foregroundStyle(Palette.ink)
-                    Text(plan == "free" ? T("Bucht deine Leitung Plus, bist du automatisch dabei.")
-                         : state.company?.company?.tarifVon == "selbst" ? T("Nur für dich gebucht.") : T("Läuft über deine Firma. Du zahlst nichts."))
-                        .font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                    // „selbst" heißt: Inhaberin in der Ansicht fürs Team. Sie zahlt ja, also steht der Satz dort nicht.
+                    if state.company?.company?.tarifVon != "selbst" {
+                        Text(plan == "free" ? T("Bucht deine Leitung Plus, bist du automatisch dabei.") : T("Läuft über deine Firma. Du zahlst nichts."))
+                            .font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 Spacer(minLength: 0)
                 if plan != "free" { LogoMark(height: 56) }
