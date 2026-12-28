@@ -2,7 +2,8 @@
 """App-Symbol „Himmel" (Stefan, 28.12.2026, 11:19: „lass dir was Geileres einfallen, das Blau mittig mit der Kante sieht kacke aus").
 Ersetzt „Zwei Bänder". Das S ist eine einzige Form ohne Naht: gewölbt, von oben beleuchtet, das Licht läuft weich aus.
 App-Symbol: weißes S auf Himmelblau. Auf hellen und dunklen Flächen (Website, Tabs, Mails, Dynamic Island): dasselbe S in Blau, die
-Farbe läuft das S entlang. iPhone im dunklen Modus: blaues S auf Schwarz. Das S füllt 72 % der Höhe.
+Farbe läuft das S entlang. Dunkler Modus (Stefan, 28.12.2026, 12:26): dasselbe weiße S auf Abendblau. Wölbung und Schatten sind
+seit 12:26 Uhr zurückgenommen („minimal weniger 3d“). Das S füllt 72 % der Höhe.
 Schreibt alle Symbole: iPhone, Dynamic Island, Android, Mac, Web-App, Play Store, Browser, Mails und das S neben
 dem Schriftzug. Lade- und Anmeldezeichen gehören nicht dazu: die bleiben weiß eingelassen. Danach ?v= in layout.tsx und manifest.ts erhöhen.
 Aufruf: python3 scripts/app-symbol.py   (braucht cairosvg, numpy, scipy, opencv-python-headless und Pillow)"""
@@ -25,6 +26,7 @@ N, HOCH = 2048, .72
 BLAU = ((0, "#93D0FF"), (.42, "#58ABF8"), (.66, "#4297F2"), (1, "#74C5FF"))
 WEISS = ((0, "#A9D2FB"), (.3, "#CFE6FD"), (.62, "#F1F8FF"), (.85, "#FFFFFF"))
 HIMMEL = ((0, "#A5D8FF"), (.5, "#66B3FA"), (1, "#3587EA"))
+ABEND = ((0, "#4A95E6"), (.5, "#2A6CC6"), (1, "#143F8E"))
 
 farbe = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.float32) / 255
 ueber = lambda c, f, a: c * (1 - a[..., None]) + f * a[..., None]
@@ -72,9 +74,9 @@ def zeichen():
     z = weich(np.sqrt(weich(h, .0025) + .004), .0215) * .05 * N; gy, gx = np.gradient(z)
     licht = (gx * .28 + gy * .8 + .75) / np.sqrt(gx ** 2 + gy ** 2 + 1); licht = innen(licht, .009)
     a, b = np.percentile(licht[M > .9][::7], [1, 97]); licht = np.clip((licht - a) / (b - a), 0, 1)
-    blau = ueber(verlauf(w, BLAU), farbe("#1C6FDA"), (1 - stufe(0, .75, licht)) * .42)
-    blau = ueber(blau, farbe("#FFFFFF"), stufe(.55, 1, licht) * .24)
-    return [Image.fromarray((np.dstack([np.clip(c, 0, 1), M]) * 255).round().astype(np.uint8), "RGBA") for c in (verlauf(licht, WEISS), blau)]
+    blau = ueber(verlauf(w, BLAU), farbe("#1C6FDA"), (1 - stufe(0, .75, licht)) * .24)
+    blau = ueber(blau, farbe("#FFFFFF"), stufe(.55, 1, licht) * .13)
+    return [Image.fromarray((np.dstack([np.clip(c, 0, 1), M]) * 255).round().astype(np.uint8), "RGBA") for c in (verlauf(1 - (1 - licht) * .6, WEISS), blau)]
 
 
 W, S = zeichen()
@@ -86,14 +88,14 @@ def schatten(farbton, stark, tief, breit, nah=0.):
     i = Image.new("RGBA", (N, N), farbton); i.putalpha(Image.fromarray((a * 255).round().astype(np.uint8))); return i
 
 
-WEISS_GANZ = Image.alpha_composite(schatten("#1660C4", .40, .026, .030, .22), W)
-DUNKEL_GANZ = Image.alpha_composite(schatten("#000000", .5, .020, .024), S)
+WEISS_GANZ = Image.alpha_composite(schatten("#1660C4", .27, .022, .030, .13), W)
+DUNKEL_GANZ = Image.alpha_composite(schatten("#07245A", .34, .022, .030, .15), W)
 
 
 def boden(px, art="himmel"):
     y, x = np.mgrid[0:px, 0:px].astype(np.float32) / max(1, px - 1)
-    if art == "dunkel": c = verlauf(y, ((0, "#17191D"), (1, "#050607")))
-    else: c = ueber(verlauf(y * .86 + x * .14, HIMMEL), farbe("#FFFFFF"), np.exp(-(((x - .34) / .5) ** 2 + ((y - .1) / .42) ** 2)) * .26)
+    farben, glanz, stark = (ABEND, "#8CC8FF", .22) if art == "dunkel" else (HIMMEL, "#FFFFFF", .26)
+    c = ueber(verlauf(y * .86 + x * .14, farben), farbe(glanz), np.exp(-(((x - .34) / .5) ** 2 + ((y - .1) / .42) ** 2)) * stark)
     return Image.fromarray((c * 255).round().astype(np.uint8)).convert("RGBA")
 
 

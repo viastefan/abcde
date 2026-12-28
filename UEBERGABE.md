@@ -21,6 +21,10 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - OFFEN: Bilder auf echten iPhone- und Android-Geräten ansehen. Der alte öffentliche Speicher `schifta` steht noch, die alten Daten bleiben bis zum Löschen ohne Anmeldung lesbar. Vorher auf echte Website-Anfragen und Newsletter-Anmeldungen prüfen.
 - OFFEN: Testkonto „TESTFIRMA Claude" steht zur Löschung an. In Vercel den Haken bei Preview an den drei `PRIVAT_`-Variablen entfernen.
 
+## 28.12.2026, 12:30: Logo etwas flacher, Dunkelmodus in Abendblau (NICHT live)
+- `scripts/app-symbol.py`: Wölbung und Schatten zurückgenommen, dunkles Symbol ist das weiße S auf Abendblau statt blau auf Schwarz. Alle Symbole neu erzeugt, `?v=100`, S neben dem Schriftzug `?v=7`, sw v512.
+- `scripts/logo/paket.py`: Logo für dunklen Grund ist ganz weiß, auch im Kopf der Mails.
+
 ## 28.12.2026, 11:30: Desktop neu, Fenster „KI verbinden", Prüfliste (auf main, NICHT live)
 - `desk-neu.css`, zwei Spalten auf „Heute", ruhige Reiter, `ConnectorWelcomeSheet` neu, Zeile „KI verbinden" in der Leiste. Verbinden mit Testkonto lokal durchgespielt (Claude), die echten Apps nicht.
 - `FirstSteps`: nur der nächste Schritt ist blau; „Ersten Mitarbeiter einladen" galt fälschlich als erledigt, weil die Leitung mitzählte.
