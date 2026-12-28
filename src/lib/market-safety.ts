@@ -35,7 +35,7 @@ export async function reportInMarket(o: { by: { email: string; name: string }; a
   await putJson(`tmax/market/reports/${id}.json`, { id, at, by: low(o.by.email), byName: o.by.name, about: low(o.about.email), aboutName: o.about.name, gigId: o.gig.id, gigNote: o.gig.note, words: o.words, reason, note: o.note || undefined, status: "offen", demo: o.demo });
   if (!o.demo)
     await sendMail({
-      to: process.env.SCHIFTA_LEADS_TO || SUPPORT,
+      to: SUPPORT,
       subject: `Marktplatz-Meldung: ${REASON_LABEL[reason]}`,
       html: mailLayout({
         headline: "Meldung aus dem Marktplatz",

@@ -1395,6 +1395,7 @@ export const APP_RU: Dict = {
   "settings.tarif": "Тариф",
   "settings.location": "Местоположение",
   "settings.connectAi": "Подключи свой ИИ",
+  "settings.help": "Получить помощь",
   "settings.licenses": "Лицензии",
   "settings.transferAdmin": "Передать права админа",
   "settings.aiUsage": "Использование ИИ",

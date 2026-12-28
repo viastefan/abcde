@@ -1395,6 +1395,7 @@ export const APP_PL: Dict = {
   "settings.tarif": "Plan",
   "settings.location": "Lokalizacja",
   "settings.connectAi": "Połącz swoją AI",
+  "settings.help": "Uzyskaj pomoc",
   "settings.licenses": "Licencje",
   "settings.transferAdmin": "Przekaż admina",
   "settings.aiUsage": "Użycie AI",

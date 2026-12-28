@@ -5,6 +5,13 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 28.12.2026, 14:45: Anfragen und Support automatisch, Push aufs Handy (Branch, NICHT live)
+- Vorher kam von Website-Anfragen vermutlich nichts bei Stefan an: Mail und Liste hingen an `SCHIFTA_LEADS_TO`, und die Variable fehlt in der Vercel-Liste vom 28.12.
+- Neu: `lib/anfragen.ts`, Seite `/anfragen` mit eigenem Zeichen für den Home-Bildschirm, Push über die vorhandenen VAPID-Schlüssel. Regeln in AGENTS.md.
+- Geprüft: `anfragen-check` (nachgebauter Push-Dienst), Bilder hell, dunkel, breit. Nicht geprüft: Push auf einem echten iPhone, Versand über Resend.
+- OFFEN nach dem Live-Gang: Stefan legt `/anfragen` auf den Home-Bildschirm und schaltet Push ein, dann eine Testanfrage schicken.
+- Normale Mails an info@ lösen keinen Push der App aus, die meldet die Gmail-App.
+
 ## 28.12.2026, 14:20: stundello.com, info@stundello.com überall (Branch, NICHT live)
 - stundello.com und www.stundello.com leiten über Vercel (308) auf www.stundello.de. DNS liegt bei IONOS. Postfach info@stundello.com bei IONOS, support@stundello.com leitet dorthin.
 - Kontakt und Support überall info@stundello.com (`lib/kontakt.ts`, `lib/anbieter.ts`, `AppConfig.swift`, `build.gradle.kts`). Antworten auf App-Mails gehen dorthin; Mails einer Firma an ihre Kunden tragen keine Antwortadresse (`replyTo: null`).
