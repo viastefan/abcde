@@ -52,7 +52,7 @@ export default function FunktionenShow() {
   return (
     <>
       <section className="fk-hero">
-        <h1>{cut < 0 ? h : <>{h.slice(0, cut)} <span className="fk-wort">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/icons/icon-192.png?v=99" alt="" draggable={false} />{h.slice(cut + 1)}</span></>} <span>{t("site.fs.p")}</span></h1>
+        <h1>{cut < 0 ? h : <>{h.slice(0, cut)} <span className="fk-wort">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/icons/icon-192.png?v=101" alt="" draggable={false} />{h.slice(cut + 1)}</span></>} <span>{t("site.fs.p")}</span></h1>
         <nav className="fk-sprung" aria-label={t("site.nav.funktionen")}>
           {ITEMS.map((x, i) => <button key={x} type="button" onClick={() => springe(i)}>{t(`site.fs.${x}`)}</button>)}
         </nav>
