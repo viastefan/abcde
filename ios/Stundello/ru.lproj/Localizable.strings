@@ -769,6 +769,7 @@
 "Name deines Betriebs" = "Название твоей фирмы";
 "Betrieb anlegen" = "Создать фирму";
 "Mit Google anmelden" = "Войти через Google";
+"Die Anmeldung mit Apple hat nicht geklappt. Nimm kurz den Code per E-Mail." = "Не удалось войти через Apple. Используйте код из письма.";
 "oder mit E-Mail" = "или по почте";
 "Das Foto konnte nicht gelesen werden." = "Не удалось прочитать фото.";
 "Profilfoto ändern" = "Изменить фото профиля";

@@ -21,6 +21,11 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - OFFEN: Bilder auf echten iPhone- und Android-Geräten ansehen. Der alte öffentliche Speicher `schifta` steht noch, die alten Daten bleiben bis zum Löschen ohne Anmeldung lesbar. Vorher auf echte Website-Anfragen und Newsletter-Anmeldungen prüfen.
 - OFFEN: Testkonto „TESTFIRMA Claude" steht zur Löschung an. In Vercel den Haken bei Preview an den drei `PRIVAT_`-Variablen entfernen.
 
+## 28.12.2026, 12:30: iPhone auf dem Weg in den App Store
+- Kein Hinweis mehr, wo man den Tarif wechselt; Taste „Leitung um Plus bitten“ am iPhone weg (Apple 3.1.1).
+- „Mit Apple anmelden“: `lib/apple-app.ts`, `api/auth/native/apple`, `AppleSignInKey.swift`, Prüfung `npx tsx scripts/apple-check.ts`. Aus, bis `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` in Vercel stehen. Nur gegen ein nachgebautes Apple geprüft.
+- OFFEN: alles bis zur Einreichung steht in `ios/STORE.md`, Abschnitt 3.
+
 ## 28.12.2026, 11:30: Desktop neu, Fenster „KI verbinden", Prüfliste (auf main, NICHT live)
 - `desk-neu.css`, zwei Spalten auf „Heute", ruhige Reiter, `ConnectorWelcomeSheet` neu, Zeile „KI verbinden" in der Leiste. Verbinden mit Testkonto lokal durchgespielt (Claude), die echten Apps nicht.
 - `FirstSteps`: nur der nächste Schritt ist blau; „Ersten Mitarbeiter einladen" galt fälschlich als erledigt, weil die Leitung mitzählte.

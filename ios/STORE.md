@@ -14,7 +14,7 @@ kompiliert**; siehe den letzten Abschnitt.
 | Primäre Sprache | Deutsch |
 | Weitere Sprachen der App | Englisch, Polnisch, Russisch |
 | Kategorie | Wirtschaft (zweite Kategorie: Produktivität) |
-| Geräte | nur iPhone, Hochformat |
+| Geräte | iPhone und iPad (`TARGETED_DEVICE_FAMILY: "1,2"`), also auch iPad-Bildschirmfotos nötig; wer das nicht will, stellt vor der Einreichung auf `"1"` |
 | Preis | kostenlos, keine In-App-Käufe |
 | Datenschutz-URL | https://stundello.de/datenschutz |
 | Support-URL | https://stundello.de/impressum (Kontakt: dirnbergerstefan8@gmail.com) |
@@ -137,7 +137,7 @@ Anmeldung erforderlich: Ja. Kein Passwort nötig. Text für das Feld
 
 > Stundello is a time tracking and shift planning app for cleaning
 > companies. Accounts sign in with a one-time code sent by email; there is
-> no password and no third-party sign-in.
+> no password. Sign in with Apple and Google are also available.
 >
 > To review without an account: on the first screen tap "Demo ansehen"
 > ("View demo") and choose "Als Leitung" (manager) or "Als Mitarbeiter"
@@ -181,7 +181,7 @@ so schnell bearbeitet werden. Sonst den Satz anpassen.
 | Export | Keine eigene Verschlüsselung | `project.yml`: `ITSAppUsesNonExemptEncryption: false` |
 | 3.1.1, 3.1.3 | Keine Käufe am System vorbei | Die App verkauft nichts, zeigt keine Preise und sagt nicht, wo man den Tarif wechselt oder kauft (seit 28.12.2026 auch nicht mehr bei den Räumen und in der Planung). Den Namen des Tarifs zeigt sie (`TarifTag`, `MyPlanCard`, „Ab Plus dabei“). Offene Fragen dazu in Abschnitt 3 |
 | 4.2 | Echte native App | Alle Ansichten sind SwiftUI (`Stundello/Views/`), kein WebView. Datenschutz und Impressum öffnen sich im Browser des Systems |
-| 4.8 | Anmeldung mit Drittanbietern | OFFEN: Neben dem E-Mail-Code gibt es die Anmeldung mit Google (`GoogleSignIn.swift`), „Mit Apple anmelden“ fehlt in der App. Vor der Einreichung klären, ebenso den Satz „no third-party sign-in“ in den Hinweisen oben |
+| 4.8 | Anmeldung mit Drittanbietern | Neben dem E-Mail-Code gibt es Google (`GoogleSignIn.swift`) und „Mit Apple anmelden“ (`AppleSignInKey.swift`, `lib/apple-app.ts`). Im Bau für den App Store erscheint Google nur zusammen mit Apple. Eingeschaltet, sobald `APPLE_TEAM_ID`, `APPLE_KEY_ID` und `APPLE_PRIVATE_KEY` in Vercel stehen. Beim Löschen des Kontos wird der Zugang bei Apple widerrufen; löscht das Team ein Inhaber-Konto von Hand, vorher `forgetApple` aufrufen |
 | 1.2 | Nutzergenerierte Inhalte | `ChatView.swift`: langes Drücken auf eine fremde Nachricht, „Nachricht melden“ (vorbereitete Mail an die Adresse aus dem Impressum, weil die API keine Melde-Route hat), „Person ausblenden“ in der Liste und im Verlauf, Kontakt unter Mehr, Hilfe und Kontakt. Der Chat ist nicht öffentlich, nur Menschen derselben Firma |
 | 2.5.4 | Hintergrund-Dienste | Keine `UIBackgroundModes` in `project.yml`, leere Entitlements (`Stundello.entitlements`), Standort nur „Beim Verwenden“ |
 | 2.1 | Vollständigkeit, Demo-Zugang | „Demo ansehen“ auf dem ersten Bildschirm (`WelcomeView.swift`, `POST /api/auth/demo`), keine Platzhalter-Ansichten |
@@ -218,6 +218,18 @@ so schnell bearbeitet werden. Sonst den Satz anpassen.
 9. **„Leitung um Plus bitten“:** am 28.12.2026 aus der iPhone-App genommen,
    im Web gibt es die Taste weiter. Die Leitung sieht deren Mitteilung
    „Buchst du Plus für die Firma …“ auch in der iPhone-App (`api/me/plan`).
+10. **„Mit Apple anmelden“ einschalten** (braucht das bezahlte Apple Developer
+    Program): Bei der App-ID `de.stundello.app` die Fähigkeit „Sign in with
+    Apple“ einschalten, unter Keys einen Schlüssel dafür anlegen (derselbe kann
+    auch Push), dann in Vercel `APPLE_TEAM_ID`, `APPLE_KEY_ID` und
+    `APPLE_PRIVATE_KEY` eintragen und live stellen. Damit Mails an verborgene
+    Adressen ankommen, bei Apple unter „Sign in with Apple for Email
+    Communication“ die Absender-Domain eintragen. Danach am Gerät mit einem
+    TestFlight-Bau prüfen, im Bau aus Xcode (Debug) gibt es die Taste nicht.
+11. **Händlerstatus (DSA):** Ohne geprüfte Angaben zum Händler zeigt Apple die
+    App in der EU nicht. Anschrift, Telefon und E-Mail stehen dann im Store.
+12. **Release-Bau:** Der Prüfstand baut nur Debug. Vor der Einreichung einmal
+    Release bauen, mindestens mit Xcode 26.
 
 ## 4. Was nicht geprüft wurde
 

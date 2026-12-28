@@ -769,6 +769,7 @@
 "Name deines Betriebs" = "Nazwa twojej firmy";
 "Betrieb anlegen" = "Załóż firmę";
 "Mit Google anmelden" = "Zaloguj się przez Google";
+"Die Anmeldung mit Apple hat nicht geklappt. Nimm kurz den Code per E-Mail." = "Logowanie przez Apple nie powiodło się. Użyj kodu z e-maila.";
 "oder mit E-Mail" = "lub przez e-mail";
 "Das Foto konnte nicht gelesen werden." = "Nie udało się odczytać zdjęcia.";
 "Profilfoto ändern" = "Zmień zdjęcie profilowe";

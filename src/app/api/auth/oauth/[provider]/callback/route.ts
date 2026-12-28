@@ -1,7 +1,6 @@
-import { randomUUID, timingSafeEqual } from "crypto";
+import { timingSafeEqual } from "crypto";
 import { cookies, headers } from "next/headers";
 import { NextResponse } from "next/server";
-import { findUser, saveUser } from "@/lib/auth";
 import { appLoginCode } from "@/lib/app-login";
 import { createDeviceSession } from "@/lib/sessions";
 import { acceptInvite, isInviteToken } from "@/lib/invites";
@@ -16,9 +15,10 @@ import {
   verifyAppleIdToken,
   type OAuthProvider,
 } from "@/lib/oauth";
+import { oauthUser } from "@/lib/oauth-user";
 import { clientIp, rateLimitOk } from "@/lib/ratelimit";
 import { decodeSource } from "@/lib/source";
-import type { Source, StoredUser } from "@/lib/types";
+import type { Source } from "@/lib/types";
 
 /**
  * OAuth-Callback: Code gegen Identität tauschen, Nutzer finden oder
@@ -65,51 +65,7 @@ type OAuthProfile = {
 };
 
 async function signIn(origin: string, profile: OAuthProfile, from = "login") {
-  const cleanEmail = profile.email.trim().toLowerCase();
-  const cleanName = profile.name.trim().slice(0, 80);
-  let user = await findUser(cleanEmail);
-  if (!user) {
-    user = {
-      id: randomUUID(),
-      name: cleanName || cleanEmail.split("@")[0],
-      email: cleanEmail,
-      // Kein Passwort: Anmeldung läuft nur über den Anbieter. Der
-      // Passwort-Check schlägt mit leerem Hash immer fehl (auth.ts).
-      passwordHash: "",
-      // Wie bei der E-Mail-Registrierung: Direkt-Anmeldung = immer
-      // Firmen-Inhaber (Admin); Mitarbeiter/Clients nur per Einladung.
-      role: "lead",
-      avatarUrl: profile.avatarUrl,
-      oauthProvider: profile.provider,
-      // Herkunft des ersten Besuchs (Lead-Messung), falls mitgekommen.
-      source: profile.source,
-      createdAt: new Date().toISOString(),
-    } satisfies StoredUser;
-    await saveUser(user);
-  } else {
-    // Profil-Übernahme: Daten aus dem Anbieter-Konto ins Stundello-Profil
-    // füllen — Bild übernehmen/aktualisieren (gleicher Anbieter), Name
-    // nur, solange er noch der E-Mail-Platzhalter ist.
-    let changed = false;
-    if (profile.avatarUrl && user.avatarUrl !== profile.avatarUrl) {
-      user.avatarUrl = profile.avatarUrl;
-      changed = true;
-    }
-    if (!user.oauthProvider) {
-      user.oauthProvider = profile.provider;
-      changed = true;
-    }
-    if (cleanName && (!user.name || user.name === cleanEmail.split("@")[0])) {
-      user.name = cleanName;
-      changed = true;
-    }
-    // Herkunft nachtragen, solange am Konto noch keine steht.
-    if (profile.source && !user.source) {
-      user.source = profile.source;
-      changed = true;
-    }
-    if (changed) await saveUser(user);
-  }
+  const user = await oauthUser(profile);
 
   // In der App: statt Cookie ein Einmal-Code, den nur diese App einlösen kann.
   if (from.startsWith("app:")) return NextResponse.redirect(`schifta://auth?code=${await appLoginCode(user.email, from.slice(4))}`);

@@ -1269,6 +1269,7 @@
 "Name deines Betriebs" = "Name of your company";
 "Betrieb anlegen" = "Create company";
 "Mit Google anmelden" = "Sign in with Google";
+"Die Anmeldung mit Apple hat nicht geklappt. Nimm kurz den Code per E-Mail." = "Sign in with Apple didn’t work. Please use the code by email.";
 "oder mit E-Mail" = "or with email";
 "Fehlt jemand? Aufträge an Selbstständige vergeben." = "Short of staff? Offer jobs to freelancers.";
 "Aufträge in deiner Nähe, sofort annehmen." = "Jobs near you, accept right away.";
