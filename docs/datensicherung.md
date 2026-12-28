@@ -13,7 +13,7 @@ Der neue Speicher ist seit 28.12.2026, 11:41 Uhr live.
    Storage → `stundello-privat` → Connect Project → `stundello`, nur **Development**, Prefix **SICHERUNG**, Haken bei
    **Add a read-write token env var to this connection**. Danach steht unter Environment Variables `SICHERUNG_READ_WRITE_TOKEN`
    zum Kopieren. Nie in den Chat. Die bestehende Verbindung mit PRIVAT nicht anfassen, ein neuer Build ist nicht nötig.
-   (Im Vercel-Fenster noch nicht ausprobiert. Lässt es keine zweite Verbindung zu: Bescheid geben.)
+   Kopieren über ••• → Copy to Clipboard, genau einmal einfügen.
    **Nie auf „Revoke Token" klicken**, auch wenn Vercel es empfiehlt: Die App und die Sicherung arbeiten mit diesem Schlüssel.
 2. Im Terminal einfügen (holt nur diese zwei Dateien, am Projektordner ändert sich nichts), dann den Schlüssel einfügen:
    ```
@@ -66,8 +66,11 @@ node scripts/sicherung.mjs zurueck --in-den-speicher --probe
 
 ## Offen
 
-- Noch nie gegen den echten Speicher und nicht auf einem Mac gelaufen, nur gegen eine Nachbildung unter Linux
-  (`node scripts/sicherung-check.mjs`).
+- Eingerichtet am 28.12.2026, 12:09 Uhr auf Stefans Mac: 695 Einträge aus dem echten Speicher, alle geprüft lesbar.
+  Noch nicht belegt: der tägliche Lauf von selbst und das Zurückholen in den echten Speicher (nur gegen eine Nachbildung,
+  `node scripts/sicherung-check.mjs`).
+- Vor den ersten echten Kunden den Schlüssel der Sicherung tauschen: `security delete-generic-password -a stundello -s
+  stundello-sicherung-schluessel`, `~/Stundello-Sicherung` löschen, neu einrichten.
 - Vor den ersten echten Kunden: `/datenschutz` und `/daten` nennen nur Vercel als Ort und Löschen binnen 30 Tagen. Dort fehlt die
   verschlüsselte Kopie beim Anbieter in Deutschland und dass sie bis zu 30 Tage länger besteht. Ebenso im AV-Vertrag.
 - Der Schlüssel zum Speicher darf auch schreiben; einen reinen Leseschlüssel haben wir bei Vercel Blob nicht gefunden.
