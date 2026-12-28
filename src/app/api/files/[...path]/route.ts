@@ -67,6 +67,18 @@ async function mayRead(email: string, rel: string): Promise<boolean> {
  * diese Route antwortet dann 404.
  */
 
+/**
+ * Pfad so schreiben, wie er abgelegt ist: E-Mail-Adressen stehen kodiert darin („a%40b.de"). Vercel dekodiert die
+ * Adresse einmal öfter als der lokale Server, es kommt also mal „a%40b.de", mal „a@b.de" an (live gefunden, 28.12.2026).
+ */
+function storedPath(rel: string): string | null {
+  try {
+    return rel.split("/").map((s) => encodeURIComponent(decodeURIComponent(s))).join("/");
+  } catch {
+    return null;
+  }
+}
+
 const TYPES: Record<string, string> = {
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
@@ -85,7 +97,8 @@ export async function GET(
   const session = await currentUser();
   if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const { path } = await params;
-  const rel = (path || []).join("/");
+  const rel = storedPath((path || []).join("/"));
+  if (!rel) return NextResponse.json({ error: "Nicht gefunden." }, { status: 404 });
   // Nur hochgeladene Dateien (Fotos, PDFs …), nie Datensätze: JSON-
   // Records (Nutzer, Codes, Schichten) waren sonst für jeden Eingeloggten
   // lesbar (Sicherheits-Prüfung, 13.12.2026).

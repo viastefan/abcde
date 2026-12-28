@@ -14,7 +14,12 @@ Der neue Speicher ist seit 28.12.2026, 11:41 Uhr live.
    **Add a read-write token env var to this connection**. Danach steht unter Environment Variables `SICHERUNG_READ_WRITE_TOKEN`
    zum Kopieren. Nie in den Chat. Die bestehende Verbindung mit PRIVAT nicht anfassen, ein neuer Build ist nicht nötig.
    (Im Vercel-Fenster noch nicht ausprobiert. Lässt es keine zweite Verbindung zu: Bescheid geben.)
-2. Im Projektordner **Datensicherung einrichten** doppelklicken und den Schlüssel einfügen.
+   **Nie auf „Revoke Token" klicken**, auch wenn Vercel es empfiehlt: Die App und die Sicherung arbeiten mit diesem Schlüssel.
+2. Im Terminal einfügen (holt nur diese zwei Dateien, am Projektordner ändert sich nichts), dann den Schlüssel einfügen:
+   ```
+   cd ~/schifta && git fetch origin main && mkdir -p ~/Stundello-Einrichten && git archive FETCH_HEAD "Datensicherung einrichten.command" scripts/sicherung.mjs | tar -x -C ~/Stundello-Einrichten && ~/Stundello-Einrichten/Datensicherung\ einrichten.command
+   ```
+   Ist der Projektordner aktuell, geht auch ein Doppelklick auf **Datensicherung einrichten**.
 3. Den angezeigten **Schlüssel der Sicherung** in der Passwort-App speichern. Ohne ihn ist die Sicherung wertlos.
 4. **`AUTH_SECRET`** ebenfalls in der Passwort-App haben. Lohn- und Steuerdaten sind damit zusätzlich verschlüsselt und nach
    einem Verlust des Vercel-Kontos sonst nicht mehr lesbar. Zeigt Vercel den Wert nicht mehr an: nicht einfach ersetzen, Bescheid geben.
