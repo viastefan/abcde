@@ -1,6 +1,6 @@
 name: Bilder für den App Store
 
-# Von Hand starten. Bildschirmfotos in den Größen von App Store Connect, abgelegt im Zweig „store-bilder" (nie in main zusammenführen).
+# Von Hand starten. Bildschirmfotos in den Größen von App Store Connect, abgelegt im Ordner store-bilder/ des Zweigs, auf dem gestartet wurde. Auf main läuft er nicht.
 on:
   workflow_dispatch:
     inputs:
@@ -17,6 +17,7 @@ concurrency:
 
 jobs:
   bilder:
+    if: github.ref_name != 'main' && github.ref_type == 'branch'
     runs-on: macos-26
     timeout-minutes: 45
     steps:
@@ -59,9 +60,7 @@ jobs:
           sips -g pixelWidth -g pixelHeight ablage/*.png
       - name: Ablegen
         run: |
-          cd ablage
-          echo '{"git":{"deploymentEnabled":false}}' > vercel.json
-          git init -q -b store-bilder
+          mkdir -p store-bilder && cp ablage/*.png store-bilder/
           git config user.name Pruefstand && git config user.email pruefstand@users.noreply.github.com
-          git add -A && git commit -qm "App-Store-Bilder zu $GITHUB_SHA"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" store-bilder
+          git add store-bilder && git commit -qm "App-Store-Bilder zu $GITHUB_SHA"
+          git push -q origin "HEAD:refs/heads/$GITHUB_REF_NAME"
