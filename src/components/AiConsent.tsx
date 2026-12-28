@@ -37,7 +37,7 @@ export default function AiConsent({ onDone }: { onDone: (yes: boolean) => void }
             setFailed(!ok);
             if (ok) onDone(true);
           }}
-          className="h-12 flex-1 rounded-full bg-ink px-5 text-[16px] font-bold text-paper transition active:scale-[0.98] disabled:opacity-50"
+          className="h-12 flex-1 rounded-full bg-primary px-5 text-[16px] font-bold text-white transition active:scale-[0.98] disabled:opacity-50"
         >
           {t("ai.ok.yes")}
         </button>
