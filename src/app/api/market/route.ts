@@ -4,8 +4,9 @@ import { findUser, saveUser } from "@/lib/auth";
 import { adminCompanyOf, companyMembers, companyOfUser } from "@/lib/company";
 import { marketSide, sideOf } from "@/lib/demo-room";
 import { distanceMeters } from "@/lib/geo";
-import { suggestNow, announce, cancelGig, decideGig, employersIds, inviteTo, linkCover, getGig, getPerson, getTeam, gigView, joinTeam, leaveGig, leaveTeam, listGigs, makeTeam, matchFor, MarketError, personView, postGig, rateGig, savePerson, stateOf, takeGig, teamView, txt, writeGig, type Gig, type Person } from "@/lib/market";
+import { bondOf, suggestNow, announce, cancelGig, decideGig, employersIds, inviteTo, linkCover, getGig, getPerson, getTeam, gigView, joinTeam, leaveGig, leaveTeam, listGigs, makeTeam, matchFor, MarketError, personView, postGig, rateGig, savePerson, stateOf, takeGig, teamView, txt, writeGig, type Gig, type Person } from "@/lib/market";
 import type { GigKind, MarketData } from "@/lib/market-data";
+import { BOND } from "@/lib/market-rules";
 import { dealPdf, getPass, passOk, passView, recordDeal, savePass } from "@/lib/market-pass";
 import { findPeople, personKey, type Need } from "@/lib/market-people";
 import { coverState } from "@/lib/autopilot";
@@ -126,6 +127,15 @@ export async function POST(req: Request) {
   const checked = async (people: { email: string; name: string }[]) => {
     for (const p of people) if (!passOk(await getPass(p.email))) throw new MarketError(low(p.email) === email ? "Schalte dich zuerst frei, dann kannst du Aufträge annehmen." : `${p.name.split(" ")[0]} ist noch nicht freigeschaltet.`, 403);
   };
+  /** Wer ständig für denselben Betrieb arbeitet, gilt schnell als angestellt. Das gilt auch für eine Ein-Personen-GmbH (BSG 20.07.2023), darum gibt es keine Ausnahme. */
+  const notStaff = async (g: Gig, people: { email: string; name: string }[], leadAsks: boolean) => {
+    const all = await listGigs(w.demo);
+    for (const p of people) {
+      if (bondOf(p.email, g, all) <= BOND.stop) continue;
+      const who = !leadAsks && low(p.email) === email ? "Du warst" : `${p.name.split(" ")[0]} war`;
+      throw new MarketError(`${who} schon an ${BOND.stop} Tagen in ${BOND.days} Tagen für ${leadAsks ? "euch" : g.companyName} da. Hier stoppen wir, weil das nach fester Anstellung aussieht.${leadAsks ? " Stellt die Person an oder klärt den Status vorher bei der Rentenversicherung." : ""}`, 409);
+    }
+  };
   /** Auftrag des eigenen Betriebs, sonst 403. */
   const ownGig = async () => {
     const g = await getGig(id);
@@ -184,6 +194,7 @@ export async function POST(req: Request) {
       const person = low(txt(b.email, 120)), yes = b.yes === true;
       const before = (await getGig(id))!.bookings.find((y) => low(y.email) === person && y.status === "angefragt");
       if (yes && before && !w.demo) await checked(before.team?.people || [before]);
+      if (yes && before) await notStaff((await getGig(id))!, before.team?.people || [before], true);
       const g = await decideGig(id, person, yes);
       const won = g.bookings.find((y) => low(y.email) === person && y.status === "bestaetigt");
       if (yes && won) { await recordDeal(g, won, KIND[g.kind]); await cover(g); }
@@ -194,6 +205,8 @@ export async function POST(req: Request) {
       const mine = await getPerson(email);
       await checked([{ email, name: w.me.name }, ...(b.asTeam === true ? ((await getTeam(mine?.teamId))?.people || []).filter((p) => low(p.email) !== email) : [])]);
       if (b.agree !== true) throw new MarketError("Bitte bestätige die Punkte zum Auftrag.");
+      const want = await getGig(id);
+      if (want && sideOf(want.demo) === w.demo) await notStaff(want, b.asTeam === true ? (await getTeam(mine?.teamId))?.people || [{ email, name: w.me.name }] : [{ email, name: w.me.name }], false);
       const { gig, booking } = await takeGig(id, w.me, b.asTeam === true, w.demo, w.employers);
       const fix = booking.status === "bestaetigt";
       if (fix) { await recordDeal(gig, booking, KIND[gig.kind]); await cover(gig); }
@@ -214,6 +227,8 @@ export async function POST(req: Request) {
       const about = lead ? { email: booking!.email, name: booking!.name } : { email: g0.postedBy, name: g0.companyName };
       if (action === "report")
         await reportInMarket({ by: { email, name: w.me.name }, about, gig: { id: g0.id, city: g0.city, date: g0.date, note: g0.note }, words: (booking?.messages || []).filter((m) => low(m.by) === low(about.email)).slice(-10).map((m) => m.text), reason: txt(b.reason, 20), note: txt(b.note, 500), demo: Boolean(w.demo) });
+      // Eingangsbestätigung für die meldende Person (Art. 16 DSA).
+      if (action === "report") await notifyUser({ userEmail: email, kind: "market.decision", title: "Deine Meldung ist angekommen", body: `${g0.city}, ${day(g0)}. Ein Mensch sieht sie sich an.` }).catch(() => undefined);
       if (action === "block" || b.block === true) await blockInMarket(email, about.email);
       await log(`${action === "report" ? "Gemeldet" : "Blockiert"} im Marktplatz: ${about.name}.`, about.email);
     } else if (action === "write" || action === "rate") {

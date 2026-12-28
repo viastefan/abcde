@@ -194,9 +194,9 @@ export const DOCS_MEHR: Record<string, DocMehr> = {
   "marktplatz-auftraege": {
     bild: "/media/funktionen/markt-h.jpg",
     bildText: "Auftrag einstellen, Selbstständige aus der Nähe melden sich.",
-    kurz: ["Für Betriebe, denen heute jemand fehlt.", "Für Selbstständige, die Aufträge suchen.", "Bezahlt wird direkt, auf Rechnung."],
+    kurz: ["Für Betriebe, die einzelne Aufträge vergeben.", "Für Selbstständige, die Aufträge suchen.", "Bezahlt wird direkt, auf Rechnung."],
     blocks: [
-      { heading: "Ein Auftrag, auf den sich jemand meldet", list: ["Nenn die Art der Reinigung und die ungefähre Fläche.", "Schreib dazu, ob Material und Maschinen vor Ort sind.", "Gib eine klare Uhrzeit und den ganzen Betrag an."] },
+      { heading: "Ein Auftrag, auf den sich jemand meldet", list: ["Nenn die Art der Reinigung und die ungefähre Fläche.", "Schreib dazu, ob Material und Maschinen vor Ort sind.", "Schreib, was am Ende fertig sein soll, und nenn einen Festpreis."] },
       { heading: "Dein Profil als selbstständige Kraft", text: "Ein Foto, ein kurzer Satz zu dir und die Arten der Reinigung, die du machst. Betriebe sehen dazu deine Bewertungen aus früheren Aufträgen." },
       { heading: "Der Marktplatz ist neu", text: "Er steht in der Beta. In manchen Regionen gibt es deshalb noch wenige Aufträge und Profile. Sag uns, was dir fehlt, wir bauen ihn weiter aus." },
     ],

@@ -2698,3 +2698,15 @@
 "Alle gedruckten Schilder dieses Objekts funktionieren dann nicht mehr. Das lässt sich nicht zurücknehmen." = "Wszystkie wydrukowane tabliczki tego obiektu przestaną działać. Nie można tego cofnąć.";
 "Schilder für die Türen" = "Tabliczki na drzwi";
 "QR-Code je Raum: Kunden melden, dein Team sieht seine Aufgaben" = "Kod QR dla każdego pomieszczenia: klient zgłasza, zespół widzi zadania";
+"Ich arbeite selbstständig auf eigene Rechnung und mein Gewerbe ist angemeldet, wo nötig auch bei der Handwerkskammer." = "Pracuję na własny rachunek i mam zarejestrowaną działalność, w razie potrzeby także w izbie rzemieślniczej.";
+"Wer mit mir kommt, ist selbst selbstständig oder bei mir angemeldet und bekommt mindestens den Mindestlohn. Das weise ich auf Verlangen nach." = "Osoby, które przyprowadzam, są samozatrudnione albo u mnie zgłoszone i dostają co najmniej płacę minimalną. Na żądanie to udowodnię.";
+"Kommen Leute mit, bin nur ich für sie verantwortlich. Ich verleihe niemanden an den Betrieb." = "Jeśli przyprowadzam ludzi, odpowiadam za nich tylko ja. Nikogo nie wypożyczam firmie.";
+"Wir vergeben diesen Auftrag an ein selbstständiges Unternehmen, nicht an Angestellte." = "Zlecamy to samodzielnej firmie, nie pracownikom.";
+"Wir geben nur das Ergebnis vor. Niemand kommt in unser Team, in unseren Dienstplan oder unter unsere Anweisung." = "Określamy tylko efekt. Nikt nie wchodzi do naszego zespołu, grafiku ani pod nasze polecenia.";
+"Wir zahlen direkt auf Rechnung und wissen, dass wir für den Mindestlohn mitgebrachter Leute mithaften können." = "Płacimy bezpośrednio na fakturę i wiemy, że możemy odpowiadać za płacę minimalną przyprowadzonych osób.";
+"Einmal im Jahr kurz prüfen, ob noch alles stimmt." = "Raz w roku sprawdź, czy wszystko się zgadza.";
+"%d Tage in 90 Tagen beim selben Betrieb" = "%d dni w ciągu 90 dni dla tej samej firmy";
+"Arbeitest du oft für denselben Betrieb, giltst du schnell als angestellt. Such dir mehrere Auftraggeber." = "Jeśli często pracujesz dla tej samej firmy, możesz być uznany za pracownika. Szukaj kilku zleceniodawców.";
+"Wer so oft kommt, gilt schnell als angestellt, dann zahlst du Beiträge nach. Mehr als 8 Tage lassen wir nicht zu." = "Kto przychodzi tak często, może być uznany za pracownika, a ty dopłacisz składki. Dopuszczamy najwyżej 8 dni.";
+"Schwarzarbeit oder zu wenig Lohn" = "Praca na czarno lub za niska płaca";
+"Arbeit wie Angestellte" = "Praca jak na etacie";

@@ -265,7 +265,7 @@ const mk = async (tag) => reg(`Profil ${tag}`, `p-${tag}-${stamp}@test.local`);
   const me = await call(maria.c, "GET", "/api/market");
   step("21b Hinweis-Stufe wird gespeichert und angezeigt", me.json.me?.alert === "gut", `alert=${me.json.me?.alert}`);
   await call(belegt.c, "POST", "/api/schedule", { date: tomorrow, startTime: "07:00", endTime: "13:00", title: "Anderer Job" });
-  const post = await call(boss, "POST", "/api/market", { action: "post", agree: true, kind: "unterhalt", date: tomorrow, start: "08:00", end: "12:00", pay: { type: "stunde", amount: 20 }, spots: 1, mode: "auswahl", site: "Hauptobjekt", material: true });
+  const post = await call(boss, "POST", "/api/market", { action: "post", agree: true, kind: "unterhalt", date: tomorrow, start: "08:00", end: "12:00", pay: { type: "stunde", amount: 20 }, spots: 1, mode: "auswahl", site: "Hauptobjekt", material: true, note: "Büros gesaugt und gewischt, Müll geleert.", agreed: ["selbst", "ergebnis", "rechnung"] });
   step("22 Betrieb stellt Auftrag ein", post.status === 200 || post.status === 201, `Status ${post.status}: ${post.json.error || ""}`);
   await new Promise((r) => setTimeout(r, 2500));
   const got = async (x) => ((await call(x.c, "GET", "/api/notifications")).json.notifications || []).filter((n) => n.kind === "market.new");

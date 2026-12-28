@@ -458,7 +458,7 @@ export const SITE_EN: Dict = {
     "site.mp.ab.s4": "Rate",
     "site.mp.ab.s4p": "After the job, both sides rate each other. That is how trust grows.",
     "site.mp.q1": "Who can accept jobs?",
-    "site.mp.a1": "Anyone who is self-employed with a registered business. You confirm that when creating your profile. You handle invoices, taxes and insurance yourself.",
+    "site.mp.a1": "Anyone who is self-employed with a registered business. Before your first job you enter your business, tax number and insurance once. You handle invoices and taxes yourself.",
     "site.mp.q2": "How do I get paid?",
     "site.mp.a2": "Directly by the company, against your invoice. Stundello does not handle any money.",
     "site.mp.q3": "Is there a minimum?",

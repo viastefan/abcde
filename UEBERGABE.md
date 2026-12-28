@@ -5,6 +5,13 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 28.12.2026, 13:00: Marktplatz rechtlich abgesichert (Branch, NICHT auf main, NICHT live)
+- Belege, Grenzen, Betreiber-Zugang und zehn Fragen an den Anwalt: `docs/recht/marktplatz.md`. Bedingungen nur als Entwurf: `docs/recht/marktplatz-bedingungen-entwurf.md`, auf keiner Seite.
+- Neu: Pflichtfeld Ergebnis, drei Häkchen beim Einstellen, Hinweis ab 4 und Stopp nach 8 Tagen in 90 Tagen je Betrieb, Freischaltung gilt ein Jahr, Entfernen mit Begründung, Steuerliste. Web und iPhone gleich, Android zeigt die Webseite.
+- `PASS_VERSION` 2: alle bestätigen ihre Freischaltung einmal neu.
+- Geprüft: `markt-check`, `nello-check`, `personas` (33), `e2e-core-flow` (498), Bilder hell, dunkel, breit. iPhone nicht auf einem Gerät geprüft.
+- OFFEN: Anwalt. Gab es 2026 echte vermittelte Aufträge, bis 31.01.2027 klären, ob ans Bundeszentralamt gemeldet werden muss. Branchenmindestlohn ab Januar nachsehen. Texte auf `/marktplatz` (Website) auf Formulierungen wie „Ersatz“ und „heute fehlt jemand“ prüfen, sie klingen nach Personal.
+
 ## 28.12.2026, 12:10: Raum-Schild mit QR-Code (auf main, NICHT live)
 - Web, Server und Druck lokal durchgespielt: anlegen, zwei Druckbögen (Codes maschinell gelesen), melden ohne Konto, Doppelmeldung, Stand, neues Schild, abschalten. iPhone und Android nur über die Bauläufe, Scannen mit einer echten Kamera ist nicht geprüft.
 - Gedruckte Schilder zeigen auf www.stundello.de/r/… und gehen erst nach „live".

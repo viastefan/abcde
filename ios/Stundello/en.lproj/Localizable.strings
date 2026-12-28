@@ -2896,3 +2896,15 @@
 "Alle gedruckten Schilder dieses Objekts funktionieren dann nicht mehr. Das lässt sich nicht zurücknehmen." = "All printed signs of this site stop working. This cannot be undone.";
 "Schilder für die Türen" = "Signs for the doors";
 "QR-Code je Raum: Kunden melden, dein Team sieht seine Aufgaben" = "One QR code per room: customers report, your team sees its tasks";
+"Ich arbeite selbstständig auf eigene Rechnung und mein Gewerbe ist angemeldet, wo nötig auch bei der Handwerkskammer." = "I work self-employed on my own account and my business is registered, with the chamber of crafts too where required.";
+"Wer mit mir kommt, ist selbst selbstständig oder bei mir angemeldet und bekommt mindestens den Mindestlohn. Das weise ich auf Verlangen nach." = "Anyone who comes with me is self-employed or registered with me and gets at least minimum wage. I can prove this on request.";
+"Kommen Leute mit, bin nur ich für sie verantwortlich. Ich verleihe niemanden an den Betrieb." = "If I bring people, I alone am responsible for them. I do not lend staff to the business.";
+"Wir vergeben diesen Auftrag an ein selbstständiges Unternehmen, nicht an Angestellte." = "We give this job to an independent business, not to employees.";
+"Wir geben nur das Ergebnis vor. Niemand kommt in unser Team, in unseren Dienstplan oder unter unsere Anweisung." = "We only define the result. Nobody joins our team, our roster or works under our instructions.";
+"Wir zahlen direkt auf Rechnung und wissen, dass wir für den Mindestlohn mitgebrachter Leute mithaften können." = "We pay the invoice directly and know we can be liable for the minimum wage of people brought along.";
+"Einmal im Jahr kurz prüfen, ob noch alles stimmt." = "Once a year, please check that everything is still correct.";
+"%d Tage in 90 Tagen beim selben Betrieb" = "%d days within 90 days for the same business";
+"Arbeitest du oft für denselben Betrieb, giltst du schnell als angestellt. Such dir mehrere Auftraggeber." = "If you often work for the same business, you may count as employed. Look for several clients.";
+"Wer so oft kommt, gilt schnell als angestellt, dann zahlst du Beiträge nach. Mehr als 8 Tage lassen wir nicht zu." = "Someone who comes this often may count as employed, and you would owe contributions. We allow no more than 8 days.";
+"Schwarzarbeit oder zu wenig Lohn" = "Undeclared work or underpayment";
+"Arbeit wie Angestellte" = "Treated like an employee";
