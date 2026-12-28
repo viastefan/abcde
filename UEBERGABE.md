@@ -5,6 +5,10 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 28.12.2026, 13:05: „Bald" statt „App laden" (Branch, NICHT live)
+- Stefan: solange es die App nicht in den Stores gibt, steht überall „Bald" (Startseite, Seitenfuß, Start-Taste und Anmeldung am Handy, /download, Preisseite). Schaltet von selbst um, sobald `NEXT_PUBLIC_APPSTORE_URL` und `NEXT_PUBLIC_PLAY_URL` gesetzt sind (`lib/stores.ts`). Die Texte auf der Preisseite (`PreisZugang.tsx`), „Aufs Handy holen" und `site.rs.app.d` dann von Hand ändern.
+- Am Handy ist „Weiter im Browser" vor der Anmeldung jetzt der normale Weg.
+
 ## 28.12.2026, 12:00: „Heute" am Rechner neu (auf main, NICHT live)
 - `TeamDay.tsx` (Zeitleiste), `TasksBoard` mit `wide`, `DayCard` mit Titelbild, `desk-tag.css`, `use-wide.ts`. Handy und schmale Fenster unverändert. Regeln in AGENTS.md.
 - Landkarte im neuen Titelbild konnte hier nicht geladen werden (Google gesperrt), einmal echt ansehen.
