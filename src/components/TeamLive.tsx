@@ -331,7 +331,7 @@ function TeamNow({ people, onPick }: { people: TeamPerson[]; onPick: (p: TeamPer
   );
 }
 
-function PersonDetail({ p, isAdmin }: { p: TeamPerson; isAdmin: boolean }) {
+export function PersonDetail({ p, isAdmin }: { p: TeamPerson; isAdmin: boolean }) {
   const geo = p.live ? p.geo : undefined;
   const route = geo ? `https://www.google.com/maps/dir/?api=1&destination=${geo.lat},${geo.lng}` : "";
   return (

@@ -578,7 +578,7 @@ export async function listPdf(input: {
         if (i === 0 && right) columns(ctx, p, right, 10.5, ctx.bold, INK, 2);
         else line(ctx, p, 10.5, i === 0 ? ctx.bold : ctx.regular, INK, 2);
       });
-      if (r.sub) for (const s of wrapLong(pdfSafe(r.sub), 100)) line(ctx, s, 9.5, ctx.regular, GREY, 1.5);
+      if (r.sub) for (const s of r.sub.split("\n").flatMap((x) => wrapLong(pdfSafe(x), 100))) line(ctx, s, 9.5, ctx.regular, GREY, 1.5);
       ctx.y -= 7;
     }
   }

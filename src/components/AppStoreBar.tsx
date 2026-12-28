@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useInstall } from "@/lib/install";
+import { APPSTORE_DA } from "@/lib/stores";
 import { CONSENT_CHANGED_EVENT, readConsent } from "@/lib/consent";
 import { useT } from "@/lib/i18n/client";
 import Iphone from "./site/Iphone";
@@ -31,15 +32,15 @@ export default function AppStoreBar() {
 
   if (standalone || gone) return null;
   return (
-    <aside className={`storebar${shown ? " is-on" : ""}`} aria-label={t("site.stores.title")}>
+    <aside className={`storebar${shown ? " is-on" : ""}`} aria-label={t(APPSTORE_DA ? "site.stores.title" : "site.stores.bald.title")}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <span className="storebar-bild" aria-hidden><Iphone src="/media/handy/heute.webp?v=9" /></span>
+      <span className="storebar-bild" aria-hidden><Iphone src="/media/handy/heute.webp?v=11" /></span>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="storebar-i ic-h" src="/icons/apple-touch-icon.png?v=96" alt="" width={44} height={44} draggable={false} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="storebar-i ic-d" src="/icons/apple-touch-icon-dark.png?v=96" alt="" width={44} height={44} draggable={false} />
-      <p className="storebar-t">{t("site.stores.title")}</p>
-      <p className="storebar-s">{t("site.stores.sub")}</p>
+      <p className="storebar-t">{t(APPSTORE_DA ? "site.stores.title" : "site.stores.bald.title")}</p>
+      <p className="storebar-s">{t(APPSTORE_DA ? "site.stores.sub" : "site.stores.bald.sub")}</p>
       <StoreBadges />
       <button
         type="button"

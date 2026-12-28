@@ -121,4 +121,5 @@ export async function listActivity(companyId: string, limit = 60): Promise<AiAct
     .slice(0, limit);
 }
 
-export const READ_ONLY_TOOLS = new Set(["schifta_team_list", "schifta_schedule_list", "schifta_tasks_list", "schifta_times_list", "schifta_updates", "schifta_sites_list", "schifta_live", "schifta_absences_list", "schifta_forms_list"]);
+/** Nur lesen: läuft ohne Rückfrage, bei Nello (api/ai/ask) wie bei verbundenen KIs (api/mcp). Neue Lese-Werkzeuge hier eintragen, sonst fragt Nello „Soll ich das tun?". */
+export const READ_ONLY_TOOLS = new Set(["schifta_team_list", "schifta_schedule_list", "schifta_tasks_list", "schifta_times_list", "schifta_updates", "schifta_sites_list", "schifta_live", "schifta_absences_list", "schifta_forms_list", "schifta_rooms_list", "schifta_replacement_find"]);

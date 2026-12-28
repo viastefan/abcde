@@ -33,6 +33,7 @@ import ShiftEndOverlay from "./ShiftEndOverlay";
 import InviteSheetHost, { INVITE_EVENT } from "./InviteSheet";
 import HubTabs, { type HubPage } from "./HubTabs";
 import KeysPanel, { KeysSheetHost } from "./KeysPanel";
+import { MARKET_ON } from "@/lib/market-switch";
 import MarketView from "./MarketView";
 import WissenView from "./WissenView";
 import { setActiveRegion } from "@/lib/region";
@@ -1984,7 +1985,7 @@ export default function AppShell({
     if (tb && visibleTabs.includes(tb)) setTab(tb);
     const sc = q.get("section");
     // Jeder Bereich hat eine Adresse; was nur die Leitung sieht, öffnet auch nur ihr (26.12.2026).
-    const open = ["tasks", "materials", "absences", "earnings", "walk", "objects", "forms", "incidents", "complaints", "staff", "contracts", "invoices", "documents", "devices", "learn", "keys", "market", ...(isAdmin ? ["inspections", "protokoll"] : [])];
+    const open = ["tasks", "materials", "absences", "earnings", "walk", "objects", "forms", "incidents", "complaints", "staff", "contracts", "invoices", "documents", "devices", "learn", "keys", ...(MARKET_ON ? ["market"] : []), ...(isAdmin ? ["inspections", "protokoll"] : [])];
     if (sc && open.includes(sc)) setSection(sc as Section);
     // Android: das Plus-Feld öffnet die Seite gleich mit dem passenden Formular (?neu=project|task|shift|import).
     const neu = q.get("neu");
@@ -2018,7 +2019,7 @@ export default function AppShell({
       "learn",
       "fortschritt",
       "keys",
-      "market",
+      ...(MARKET_ON ? (["market"] as Section[]) : []),
     ] as Section[]
   ).map((id) => ({
     id,
@@ -2529,7 +2530,7 @@ export default function AppShell({
                 {section === "walk" && <WalkView />}
                 {section === "protokoll" && isAdmin && <ProtocolFeed />}
                 {section === "keys" && <KeysPanel />}
-                {section === "market" && <MarketView />}
+                {MARKET_ON && section === "market" && <MarketView />}
                 {section === "inspections" && isAdmin && <InspectionsView hideTitle />}
                 {section === "fortschritt" && <GameView isAdmin={isAdmin} />}
                 {section === "assign" && <AssignView />}

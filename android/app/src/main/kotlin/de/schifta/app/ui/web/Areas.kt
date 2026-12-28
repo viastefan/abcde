@@ -2,6 +2,9 @@ package de.schifta.app.ui.web
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import de.schifta.app.R
 
 /**
@@ -48,9 +51,12 @@ enum class Area(
     COMPANY("company", R.string.area_company, R.drawable.i3d_einstellungen, "tab=admin&view=firma", null),
     ;
 
-    fun query(isLead: Boolean): String? = if (isLead) lead else worker
+    fun query(isLead: Boolean): String? = if (this == MARKET && !marketOn) null else if (isLead) lead else worker
 
     companion object {
+        /** Vom Server (CompanyResponse.market), gesetzt beim Laden der Firma in MainViewModel. */
+        var marketOn by mutableStateOf(true)
+
         /** Gruppen der Übersicht: Überschrift und Bereiche. */
         val groups: List<Pair<Int, List<Area>>> = listOf(
             R.string.group_work to listOf(OBJECTS, WALK, INSPECTIONS, KEYS, DEVICES, MATERIALS, FORMS, INCIDENTS, COMPLAINTS),

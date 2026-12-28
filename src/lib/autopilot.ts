@@ -9,6 +9,7 @@
  * Die Leitung nimmt alles mit einem Tipp zurück. Der Grund „krank" steht nie in
  * Nachrichten an das Team.
  */
+import { MARKET_ON } from "@/lib/market-switch";
 import { randomUUID } from "crypto";
 import { addDays, autoApplyRun, createRun, loadPeople, planningSettings, scoreCandidates, type PersonData } from "./assignment";
 import { recordAudit } from "./audit";
@@ -153,7 +154,7 @@ export async function handleSick(company: Company, absence: Absence): Promise<Au
       companyId: company.id,
       kind: "assignment",
       title: none ? `${first(absence.userName)} fällt aus, im Team ist niemand frei` : mode === "auto" ? `${first(absence.userName)} fällt aus, Nello hat umgeplant` : `${first(absence.userName)} fällt aus, Ersatz steht bereit`,
-      body: none ? `${what} offen. Im Marktplatz siehst du, wer in der Nähe einspringen kann.` : `${what}${open ? `, ${open} noch offen` : mode === "auto" ? ", alle besetzt" : ", ein Tipp genügt"}. ${event.moves.slice(0, 4).map(line).join(". ")}`,
+      body: none ? `${what} offen. ${MARKET_ON ? "Du kannst die Reinigung auch als Auftrag im Marktplatz vergeben." : "Frag dein Team direkt oder verschieb den Einsatz."}` : `${what}${open ? `, ${open} noch offen` : mode === "auto" ? ", alle besetzt" : ", ein Tipp genügt"}. ${event.moves.slice(0, 4).map(line).join(". ")}`,
       ref: { type: "autopilot", id: event.id, email },
     }).catch(() => undefined);
   }
