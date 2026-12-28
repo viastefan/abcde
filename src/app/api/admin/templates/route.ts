@@ -113,7 +113,7 @@ export async function PATCH(req: Request) {
     if (dates.length > 60) {
       return NextResponse.json({ error: "Bitte höchstens 60 Einsätze pro Anwendung planen." }, { status: 400 });
     }
-    const [absences, availability] = await Promise.all([listAbsences(company.id), getAvailability(forEmail)]);
+    const [absences, availability] = await Promise.all([listAbsences(company.id), getAvailability(company.id, forEmail)]);
     const warnings: string[] = [];
     let created = 0;
     for (const date of dates) {

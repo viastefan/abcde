@@ -3,11 +3,12 @@
  * Schicht-Vorlagen und die Tausch-Börse. Alle Datensätze laufen über
  * denselben Store-Adapter wie der Rest der App (memory | blob).
  */
-import { deleteJson, getJson, listJson, putJson } from "./store";
+import { getAvailabilityV2, listExceptions, windowsForDate, withinWindows } from "./availability2";
+import { deleteJson, listJson, putJson } from "./store";
 import {
-  weekdayOf,
   type Absence,
-  type Availability,
+  type AvailabilityException,
+  type AvailabilityV2,
   type ScheduleEntry,
   type ShiftTemplate,
   type SwapRequest,
@@ -17,7 +18,6 @@ const enc = (email: string) => encodeURIComponent(email.toLowerCase());
 
 export const absencePath = (companyId: string, id: string) => `tmax/absences/${companyId}/${id}.json`;
 export const absencePrefix = (companyId: string) => `tmax/absences/${companyId}/`;
-export const availabilityPath = (email: string) => `tmax/availability/${enc(email)}.json`;
 export const templatePath = (companyId: string, id: string) => `tmax/templates/${companyId}/${id}.json`;
 export const templatePrefix = (companyId: string) => `tmax/templates/${companyId}/`;
 export const swapPath = (companyId: string, id: string) => `tmax/swaps/${companyId}/${id}.json`;
@@ -40,8 +40,12 @@ export async function listSwaps(companyId: string): Promise<SwapRequest[]> {
   return all.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-export async function getAvailability(email: string): Promise<Availability | null> {
-  return getJson<Availability>(availabilityPath(email));
+export type StoredAvailability = { week: AvailabilityV2 | null; exceptions: AvailabilityException[] };
+
+/** Verfügbarkeit in dieser Firma: Wochenregel und einzelne Tage (lib/availability2, dieselbe Quelle wie die Auto-Einteilung). */
+export async function getAvailability(companyId: string, email: string): Promise<StoredAvailability> {
+  const [week, exceptions] = await Promise.all([getAvailabilityV2(companyId, email), listExceptions(companyId, email)]);
+  return { week, exceptions };
 }
 
 export async function listEntries(email: string): Promise<ScheduleEntry[]> {
@@ -66,7 +70,7 @@ export function approvedAbsenceOn(absences: Absence[], email: string, date: stri
  */
 export function conflictWarnings(opts: {
   absences: Absence[];
-  availability: Availability | null;
+  availability: StoredAvailability;
   email: string;
   name: string;
   date: string;
@@ -80,15 +84,11 @@ export function conflictWarnings(opts: {
       `${opts.name} ist am ${opts.date} genehmigt abwesend (${absence.kind === "urlaub" ? "Urlaub" : absence.kind === "krank" ? "Krank" : "Sonstiges"}).`,
     );
   }
-  const slot = opts.availability?.weekly[weekdayOf(opts.date)];
-  if (slot === "off") {
-    warnings.push(`${opts.name} ist an diesem Wochentag als nicht verfügbar eingetragen.`);
-  } else if (slot) {
-    if (opts.startTime < slot.from || (opts.endTime && opts.endTime > slot.to)) {
-      warnings.push(
-        `${opts.name} ist an diesem Wochentag nur ${slot.from}–${slot.to} Uhr verfügbar.`,
-      );
-    }
+  const windows = windowsForDate(opts.availability.week, opts.availability.exceptions, opts.date);
+  if (windows === "off") {
+    warnings.push(`${opts.name} ist am ${opts.date} als nicht verfügbar eingetragen.`);
+  } else if (windows?.length && !withinWindows(windows, opts.startTime, opts.endTime)) {
+    warnings.push(`${opts.name} ist am ${opts.date} nur ${windows.map((w) => `${w.from}–${w.to}`).join(" und ")} Uhr verfügbar.`);
   }
   return warnings;
 }
