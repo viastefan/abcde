@@ -594,6 +594,15 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Aussehen (28.12.2026, 12:26: „viel moderner"):** Schild himmelblau mit „Alles sauber?" und dem Code auf weißer Karte, Aufkleber weiß. Code nur aus `lib/signs-qr.ts`: weiche Punkte, S in der Mitte, Korrektur H, die Augen außen **nie runder als 0,85** (sonst lesen ältere Geräte ihn nicht). Änderungen daran immer mit zwei Lesern prüfen. Seite nach dem Scan: blauer Kopf, weißes Blatt, eine Frage nach der anderen, Haupttaste fest unten. iPhone: `SignSky`, `SignQR`, `SignPreview`.
 - Den Stand sieht, wer gemeldet hat, beim nächsten Scan (Zettel im Browser, kein Name, keine Adresse).
 
+## Anfragen und Support (Stefan, 28.12.2026, 14:25: „kunden nachrichten automatisieren, Push aufs Handy, total easy")
+- **Ein Weg für alles:** Website (`Anfrage.tsx`, Chat, Buchung → `api/leads`) und App (`ProblemHost`, „Hilfe holen" in den Einstellungen → `api/problems`). Danach in `lib/anfragen.ts`: Push ans Team, Bestätigung an die Person, Kopie an `KONTAKT_MAIL`.
+- **Drei Schritte, nicht mehr:** Thema, Nachricht, Name und Kontakt. Keine weiteren Pflichtfelder.
+- **Antworten gehen nie von selbst raus.** `/anfragen` legt einen fertigen Text vor, abgeschickt wird mit einem Tipp, Absender info@stundello.com.
+- **Im Push nie Name, Kontakt oder Wortlaut.** In der Bestätigung nie eingetippter Text (die Adresse kann jemand anderem gehören).
+- **Bremsen:** 40 automatische Mails am Tag, zwei Bestätigungen je Adresse am Tag, 30 Push je Stunde. Resend ist gratis (100 am Tag) und muss für Anmelde-Codes reichen. Gespeichert wird immer.
+- **Team** (`lib/team.ts`): `KONTAKT_MAIL` immer, weitere über `SCHIFTA_LEADS_TO`. Mails ans Team immer an `KONTAKT_MAIL`.
+- Prüfung: `scripts/anfragen-check.mjs`.
+
 ## Plus und Ultra bucht nur die Firma (28.12.2026)
 
 - Die Inhaberin bucht im Web, das ganze Team ist automatisch dabei. Niemand bucht für sich allein, ein eigenes Plus gibt es nicht mehr. Es gilt überall `tarifIdOf(company)`. Grund ist auch Apples Regel 3.1.3(c): Die iPhone-App darf einen im Web gekauften Tarif nur freischalten, wenn er an Firmen für ihre Beschäftigten verkauft wird.

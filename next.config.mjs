@@ -31,6 +31,12 @@ process.env.SCHIFTA_BUILD_ID ||= (process.env.VERCEL_GIT_COMMIT_SHA || String(Da
 const BUILD_ID = process.env.SCHIFTA_BUILD_ID;
 
 const nextConfig = {
+  // Datenbank nur auf dem Server: store.ts wird über Typen und Hilfen auch von Ansichten eingebunden.
+  serverExternalPackages: ["postgres"],
+  webpack: (config, { isServer }) => {
+    if (!isServer) config.resolve.alias = { ...config.resolve.alias, postgres: false };
+    return config;
+  },
   devIndicators: false,
   // Unterseiten sofort: bereits geladene Seiten bleiben im Browser, nichts wird beim Wechseln neu geholt.
   experimental: { staleTimes: { dynamic: 300, static: 600 } },

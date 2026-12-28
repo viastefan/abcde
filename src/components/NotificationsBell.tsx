@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { everyActive } from "@/lib/active";
 import { createPortal } from "react-dom";
 import type { AppNotification, NotificationKind } from "@/lib/types";
 import EmptyState from "./EmptyState";
@@ -83,7 +84,7 @@ export default function NotificationsBell({
 
   useEffect(() => {
     void load();
-    const t = setInterval(() => void load(), 60_000);
+    const t = everyActive(() => void load(), 60_000);
     const onFocus = () => void load();
     window.addEventListener("focus", onFocus);
     return () => {

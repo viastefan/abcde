@@ -1392,6 +1392,7 @@ export const APP_DE: Dict = {
   "settings.tarif": "Tarif",
   "settings.location": "Standort",
   "settings.connectAi": "Verbinde deine KI",
+  "settings.help": "Hilfe holen",
   "settings.licenses": "Lizenzen",
   "settings.transferAdmin": "Admin übergeben",
   "settings.aiUsage": "KI-Nutzung",

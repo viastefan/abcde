@@ -22,7 +22,7 @@ export const metadata: Metadata = {
  * Ergänzt am 23.12.2026 (Stefan: „alles rein, was ich brauche"): Verantwortlicher mit Anschrift, Website und
  * Kontakt (Chat, Formular, WhatsApp, Herkunft des Besuchs), Anmeldung mit Google und Apple, Nellos Stimme
  * (ElevenLabs), Bezahlung im Einzelnen, Länder der Dienstleister, Sicherheit, Widerruf und Widerspruch,
- * Änderungen. Speicher ist allein Vercel Blob in Frankfurt (Stefan, 28.12.2026: bei Enjyn in Nürnberg läuft nichts).
+ * Änderungen. Speicher: Datensätze bei Supabase, Dateien bei Vercel Blob, beides Frankfurt; gilt erst mit SCHIFTA_DATA_BACKEND=postgres (Stefan, 28.12.2026: bei Enjyn in Nürnberg läuft nichts).
  */
 type Section = { title: string; paragraphs: string[]; list?: [string, string][] };
 const sections: Section[] = [
@@ -113,13 +113,14 @@ const sections: Section[] = [
   {
     title: "Wer Daten für uns verarbeitet",
     paragraphs: [
-      "Daten und Dateien liegen bei Vercel in Frankfurt am Main. Vercel sitzt in den USA und kann von dort zugreifen. Auch andere Dienste sitzen in den USA oder können von dort zugreifen. Grundlage dafür sind der Datenschutzrahmen EU-USA oder die Standardvertragsklauseln der EU.",
+      "Daten und Dateien liegen in Frankfurt am Main: die Daten bei Supabase, Fotos und Dokumente bei Vercel. Supabase sitzt in Singapur und den USA, Vercel in den USA. Beide können von dort zugreifen. Auch andere Dienste sitzen in den USA oder können von dort zugreifen. Grundlage dafür sind der Datenschutzrahmen EU-USA oder die Standardvertragsklauseln der EU.",
     ],
     list: [
-      ["Vercel (USA)", "Hosting, Speicher in Frankfurt am Main, Weiterleitung an das Sprachmodell und, mit deiner Zustimmung, Website-Statistik."],
+      ["Supabase (Singapur, USA)", "Datenbank in Frankfurt am Main."],
+      ["Vercel (USA)", "Hosting, Speicher für Fotos und Dokumente in Frankfurt am Main, Weiterleitung an das Sprachmodell und, mit deiner Zustimmung, Website-Statistik."],
       ["Anthropic (USA)", "Sprachmodell für Nello, nur mit deiner Erlaubnis."],
       ["ElevenLabs (USA)", "Nellos Stimme beim Vorlesen, wenn sie eingerichtet ist. Übertragen wird nur der Text, der vorgelesen wird."],
-      ["Resend (USA)", "Versand von Anmelde-Codes, Einladungen, Berichten und deinen Anfragen an uns per E-Mail und, mit deiner Einwilligung, des Newsletters."],
+      ["Resend (USA)", "Versand von Anmelde-Codes, Einladungen, Berichten, deinen Anfragen an uns, unserer Bestätigung und Antwort per E-Mail und, mit deiner Einwilligung, des Newsletters."],
       ["IONOS (Deutschland)", "Unser E-Mail-Postfach. Schreibst du uns eine Mail, liegt sie dort."],
       ["Stripe (Irland, USA)", "Bezahlung der Tarife. Stripe bekommt Firmenname, E-Mail-Adresse, Tarif und die Rechnungsanschrift, die du dort einträgst. Kartendaten gehen direkt an Stripe, wir sehen sie nicht."],
       ["Google (Irland, USA)", "Karten und Ortssuche, und die Anmeldung, wenn du „Mit Google“ wählst. Beim Laden einer Karte erfährt Google deine IP-Adresse. Auf der Website lädt die echte Karte erst, wenn du auf „Echte Karte laden“ klickst."],

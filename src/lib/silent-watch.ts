@@ -11,6 +11,7 @@
  *
  * Die Entscheidung ist eine reine Funktion (`watchDecisions`), damit sie sich prüfen lässt.
  */
+import { isDemoMail } from "./demo-room";
 import type { ScheduleEntry, Shift } from "./types";
 
 export type WatchNow = { today: string; minutes: number; ms: number };
@@ -74,7 +75,7 @@ export async function silentWatch(date = new Date()): Promise<{ noshow: number; 
   ]);
   type U = import("./types").StoredUser;
   const now = berlinNow(date);
-  const users = await listJson<U>("tmax/users/");
+  const users = (await listJson<U>("tmax/users/")).filter((u) => !isDemoMail(u.email));
   const out = { noshow: 0, forgot: 0 };
   for (const user of users) {
     const entries = (await listEntries(user.email).catch(() => [])).filter((e) => e.date === now.today);

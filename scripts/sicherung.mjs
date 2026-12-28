@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Datensicherung: holt alle Einträge aus dem privaten Vercel-Blob-Store, verschlüsselt sie und legt sie auf diesem Mac ab.
+ * Datensicherung: holt alle Einträge aus dem privaten Vercel-Blob-Store und, wenn eingerichtet, aus der Datenbank, verschlüsselt sie und legt sie auf diesem Mac ab.
  * Anleitung: docs/datensicherung.md. Der Store wird beim Sichern nur gelesen.
  *
  *   node sicherung.mjs sichern [--wenn-faellig]     neuer Stand; mit --wenn-faellig nur, wenn der letzte über 20 Stunden alt ist
@@ -10,6 +10,10 @@
  *   node sicherung.mjs zurueck --in-den-speicher    in den Store aus ZIEL_TOKEN; schreibt nur, was dort fehlt
  *     dazu: --stand=NAME  --nur=PFADANFANG  --probe (nur zählen)  --ueberschreiben (auch Vorhandenes ersetzen)
  *
+ *     Ziel mit Datenbank: zusätzlich ZIEL_DATENBANK. Datensätze gehen dann in die Tabelle, Dateien in den Store.
+ *
+ * SICHERUNG_DATENBANK (oder Schlüsselbund): Adresse der Datenbank. Dann kommen die Datensätze von dort und aus dem Store nur noch
+ * die Dateien, die in der Tabelle vermerkt sind. Alte Datensätze im Store bleiben außen vor.
  * Schlüssel kommen aus SICHERUNG_TOKEN und SICHERUNG_SCHLUESSEL (64 Hex-Zeichen), sonst aus dem Schlüsselbund.
  * Ablage (SICHERUNG_ORDNER, Standard ~/Stundello-Sicherung):
  *   staende/<Zeit>.sich   verschlüsselte Liste: Pfad → Inhalt, Typ, Änderungsstand
@@ -132,18 +136,37 @@ async function jeder(items, fn, breit = 8) {
   await Promise.all(Array.from({ length: breit }, async () => { while (queue.length) await fn(queue.shift()); }));
 }
 
+/* ── Datenbank (docs/speicher-datenbank.md) ────────────────────────────── */
+
+async function datenbank(url, passwort) {
+  if (!/^postgres(ql)?:\/\/\S+$/.test(url)) stop("Die Adresse der Datenbank passt nicht (beginnt mit postgresql://).");
+  const { default: postgres } = await import("postgres");
+  const lokal = /@(localhost|127\.0\.0\.1)[:/]/.test(url);
+  return postgres(url, { ...(passwort ? { password: passwort } : {}), prepare: false, max: 4, idle_timeout: 5, connect_timeout: 15, ssl: lokal ? false : "require", onnotice: () => undefined });
+}
+/** Pfad → { datei, marke }. Inhalte kommen erst danach und nur, wenn sie sich geändert haben. */
+async function zeilen(db) {
+  const rows = await db`select path, raw is null as datei, updated_at::text as marke from stundello.records`;
+  return new Map(rows.map((r) => [r.path, { datei: r.datei, marke: `db-${r.marke}` }]));
+}
+const imMuster = (pfad) => !opt.nur || pfad.startsWith(opt.nur);
+
 /* ── Befehle ───────────────────────────────────────────────────────────── */
 
 async function sichern() {
   const davor = staende().at(-1);
   if (opt["wenn-faellig"] && davor && Date.now() - zeitVon(davor) < FAELLIG_NACH) return;
   sperren();
-  const t = token(), store = storeVon(t);
+  const url = geheim("SICHERUNG_DATENBANK", "stundello-sicherung-datenbank");
+  const t = token(), store = `${storeVon(t)}${url ? "+datenbank" : ""}`;
   schluessel();
   const alt = davor ? lies(davor) : null;
   const vergleich = alt?.store === store ? alt.eintraege : {};
-  const jetzt = await alle(t);
-  if (!jetzt.size) stop("Der Speicher ist leer. Es wurde nichts gesichert, vorhandene Stände bleiben.");
+  let jetzt = await alle(t);
+  const db = url ? await datenbank(url, geheim("SICHERUNG_DATENBANK_PASSWORT", "stundello-sicherung-datenbank-passwort")) : null, tabelle = db ? await zeilen(db) : new Map();
+  const saetze = [...tabelle].filter(([, z]) => !z.datei);
+  if (db) jetzt = new Map([...jetzt].filter(([p]) => tabelle.get(p)?.datei));
+  if (!jetzt.size && !saetze.length) stop("Der Speicher ist leer. Es wurde nichts gesichert, vorhandene Stände bleiben.");
 
   const eintraege = {};
   let neu = 0, bytes = 0, fehler = 0, letzter = "";
@@ -164,6 +187,22 @@ async function sichern() {
       neu += 1; bytes += datei.data.length;
     } catch (e) { fehler += 1; letzter = String(e?.message || e).slice(0, 160); }
   });
+  // Datensätze aus der Tabelle, Geändertes in Portionen.
+  const geaendert = [];
+  for (const [pfad, z] of saetze) {
+    const war = Object.hasOwn(vergleich, pfad) ? vergleich[pfad] : null;
+    if (war?.marke === z.marke && existsSync(inhaltPfad(war.id))) eintraege[pfad] = war; else geaendert.push(pfad);
+  }
+  for (let i = 0; i < geaendert.length; i += 200) {
+    const rows = await db`select path, raw, updated_at::text as marke from stundello.records where path in ${db(geaendert.slice(i, i + 200))} and raw is not null`;
+    for (const r of rows) {
+      const data = Buffer.from(r.raw, "utf8"), id = nameVon(data);
+      if (!existsSync(inhaltPfad(id))) schreib(inhaltPfad(id), zu(id, data));
+      eintraege[r.path] = { id, typ: "application/json", groesse: data.length, marke: `db-${r.marke}`, satz: true };
+      neu += 1; bytes += data.length;
+    }
+  }
+  await db?.end();
   // Lieber kein Stand als ein lückenhafter: Beim nächsten Lauf geht es weiter.
   if (fehler) stop(`${fehler} Einträge ließen sich nicht lesen (${letzter}). Dieser Stand wurde nicht gespeichert.`);
   if (!Object.keys(eintraege).length) stop("Kein Eintrag war lesbar. Dieser Stand wurde nicht gespeichert.");
@@ -212,7 +251,7 @@ async function zurueck() {
   const { stand, eintraege } = waehle();
   const auswahl = Object.entries(eintraege).filter(([p]) => !opt.nur || p.startsWith(opt.nur));
   if (!auswahl.length) stop("Dazu gibt es in diesem Stand keinen Eintrag.");
-  let schreibe, vorhanden;
+  let schreibe, vorhanden, db = null;
   if (opt.nach) {
     if (existsSync(opt.nach) && readdirSync(opt.nach).length) stop("Der Zielordner ist nicht leer.");
     vorhanden = new Set();
@@ -224,23 +263,34 @@ async function zurueck() {
     // Bewusst nie der Schlüssel aus dem Schlüsselbund: Das Ziel muss jedes Mal ausdrücklich genannt werden.
     const ziel = process.env.ZIEL_TOKEN?.trim() || "";
     if (!/^vercel_blob_rw_/.test(ziel)) stop("ZIEL_TOKEN fehlt (Schlüssel des Speichers, in den zurückgeholt wird).");
-    vorhanden = await alle(ziel, opt.nur);
-    schreibe = (pfad, e) => {
+    const url = process.env.ZIEL_DATENBANK?.trim();
+    if (!url && auswahl.some(([, e]) => e.satz)) stop("Dieser Stand kommt aus der Datenbank. ZIEL_DATENBANK fehlt (Adresse der Datenbank, in die zurückgeholt wird).");
+    if (url) db = await datenbank(url, process.env.ZIEL_DATENBANK_PASSWORT?.trim());
+    vorhanden = db ? new Map([...(await zeilen(db))].filter(([p]) => imMuster(p))) : await alle(ziel, opt.nur);
+    schreibe = async (pfad, e) => {
       const data = inhalt(e.id);
-      return nochmal((abortSignal) => put(pfad, data, {
-        token: ziel, access: "private", addRandomSuffix: false, allowOverwrite: Boolean(opt.ueberschreiben), contentType: e.typ, abortSignal,
+      if (db && (e.satz || pfad.endsWith(".json"))) {
+        const raw = data.toString("utf8");
+        if (opt.ueberschreiben) await db`insert into stundello.records (path, raw) values (${pfad}, ${raw}) on conflict (path) do update set raw = excluded.raw, updated_at = now()`;
+        else await db`insert into stundello.records (path, raw) values (${pfad}, ${raw}) on conflict (path) do nothing`;
+        return;
+      }
+      await nochmal((abortSignal) => put(pfad, data, {
+        token: ziel, access: "private", addRandomSuffix: false, allowOverwrite: Boolean(opt.ueberschreiben) || Boolean(db), contentType: e.typ, abortSignal,
         ...(pfad.endsWith(".json") ? { cacheControlMaxAge: 0 } : {}),
       }));
+      if (db) await db`insert into stundello.records (path, raw) values (${pfad}, null) on conflict (path) do update set raw = null, updated_at = now()`;
     };
   }
   const offen = opt.ueberschreiben ? auswahl : auswahl.filter(([p]) => !vorhanden.has(p));
   const ersetzt = offen.filter(([p]) => vorhanden.has(p)).length;
   console.log(`Stand ${stand}: ${auswahl.length} Einträge, ${offen.length} zu schreiben (${ersetzt} ersetzen Vorhandenes), ${auswahl.length - offen.length} bleiben, wie sie sind.`);
-  if (opt.probe) return console.log("Probe: nichts geschrieben.");
+  if (opt.probe) { await db?.end(); return console.log("Probe: nichts geschrieben."); }
   let fertig = 0, fehler = 0;
   await jeder(offen, async ([pfad, e]) => {
     try { await schreibe(pfad, e); fertig += 1; } catch (err) { fehler += 1; console.error("FEHLER", pfad, String(err?.message || err).slice(0, 160)); }
   });
+  await db?.end();
   console.log(`Zurückgeholt: ${fertig}. Fehler: ${fehler}.`);
   if (fehler) stop("Nicht alles kam zurück. Der Befehl lässt sich wiederholen.");
 }

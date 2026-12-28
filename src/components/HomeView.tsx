@@ -1,6 +1,7 @@
 "use client";
 
 import GruessEmoji from "./GruessEmoji";
+import { everyActive } from "@/lib/active";
 import EarningsCard from "./EarningsCard";
 import SiteBriefing from "./SiteBriefing";
 import { KeyIcon, KEYS_EVENT } from "./KeysPanel";
@@ -226,7 +227,7 @@ export default function HomeView({
     if (d?.company?.industry) setTeamIndustry(String(d.company.industry));
   }, []);
   useEffect(() => {
-    const t = setInterval(() => void loadTeamToday(), 60_000);
+    const t = everyActive(() => void loadTeamToday(), 60_000);
     return () => clearInterval(t);
   }, [loadTeamToday]);
   const [festag, setFestag] = useState<{ mode: "demo" | "live"; decisions: FestagDecision[] } | null>(null);

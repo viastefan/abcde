@@ -7,6 +7,7 @@
  * in den Nachrichten. Gleich wie `JoinOverlay` in der iOS-App.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { everyActive } from "@/lib/active";
 import { useT } from "@/lib/i18n/client";
 import type { AppNotification } from "@/lib/types";
 import Avatar from "./Avatar";
@@ -37,7 +38,7 @@ export default function JoinOverlay() {
 
   useEffect(() => {
     const first = window.setTimeout(() => void look(), 1400);
-    const every = window.setInterval(() => void look(), 30_000);
+    const every = everyActive(() => void look(), 30_000);
     const wake = () => void look();
     window.addEventListener("focus", wake);
     return () => {

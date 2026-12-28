@@ -103,7 +103,7 @@ type AuditItem = {
 
 type SystemStatus = {
   appVersion?: string;
-  dataBackend: "memory" | "blob" | "file";
+  dataBackend: "memory" | "blob" | "file" | "postgres";
   dataDurable: boolean;
   authSecretSet: boolean;
   authSecretStrong?: boolean;
@@ -1339,7 +1339,9 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
               {system.dataDurable
                 ? system.dataBackend === "file"
                   ? "Dateien — dauerhaft"
-                  : "Vercel Blob — dauerhaft"
+                  : system.dataBackend === "postgres"
+                    ? "Datenbank in Frankfurt"
+                    : "Vercel Blob — dauerhaft"
                 : "Server-Speicher — flüchtig"}
             </span>
           </li>

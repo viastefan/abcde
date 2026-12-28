@@ -113,7 +113,7 @@ export async function reportMessage(company: Company, me: { email: string; name:
   for (const e of new Set(to)) await notifyUser({ userEmail: e, companyId: company.id, kind: "chat.report", title: "Nachricht gemeldet", body: `${me.name} hat eine Nachricht im Chat gemeldet. Bitte sieh sie dir heute noch an.`, mail: true }).catch(() => undefined);
   if (!company.demo && !canDecide) {
     await sendMail({
-      to: process.env.SCHIFTA_LEADS_TO || SUPPORT,
+      to: SUPPORT,
       subject: `Chat-Meldung: ${REASON_LABEL[r.reason]}`,
       html: mailLayout({
         headline: "Meldung aus dem Chat",

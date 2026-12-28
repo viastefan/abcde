@@ -5,10 +5,12 @@
  *
  *   memory — Server-Speicher (flüchtig, lokale Entwicklung/Vorschau)
  *   blob   — Vercel Blob (dauerhaft, produktiv auf Vercel)
+ *   postgres — Datenbank (seit 28.12.2026 vorgesehen für live, siehe docs/speicher-datenbank.md):
+ *            alle Datensätze in EINER Tabelle, Dateien (Fotos, PDFs) bleiben im Blob
  *   file   — lokale JSON-Dateien (dauerhaft, Selbst-Hosting + Tests;
  *            Verzeichnis über SCHIFTA_DATA_DIR, Standard: ./.data)
  *
- * Der Wechsel ist EINE Env-Variable: SCHIFTA_DATA_BACKEND=memory|blob|file.
+ * Der Wechsel ist EINE Env-Variable: SCHIFTA_DATA_BACKEND=memory|blob|file|postgres.
  * Ohne Angabe gilt automatisch: blob, sobald ein BLOB_READ_WRITE_TOKEN
  * gesetzt ist, sonst memory. Erzwingt man blob ohne Token, startet die App
  * nicht mit falschen Versprechen, sondern fällt sichtbar auf memory zurück
@@ -29,8 +31,9 @@
  * Schreibzugriff bzw. gesammelt über migrateRecordVersions() (Job-Lauf).
  */
 import { BlobNotFoundError, del, get, list, put } from "@vercel/blob";
+import { databaseUrl, dbContents, dbDelete, dbGet, dbKind, dbMarkFile, dbPaths, dbPut, dbSwap } from "./store-db";
 
-export type DataBackend = "memory" | "blob" | "file";
+export type DataBackend = "memory" | "blob" | "file" | "postgres";
 
 /**
  * Schlüssel der Blob-Ablage. SCHIFTA_BLOB_PRIVATE_TOKEN (privater Store) gilt vor BLOB_READ_WRITE_TOKEN und
@@ -43,7 +46,7 @@ const blobConfigured = () => Boolean(blobToken());
 
 function forcedBackend(): DataBackend | null {
   const v = (process.env.SCHIFTA_DATA_BACKEND || "").toLowerCase();
-  return v === "memory" || v === "blob" || v === "file" ? v : null;
+  return v === "memory" || v === "blob" || v === "file" || v === "postgres" ? v : null;
 }
 
 /** Welcher Adapter läuft wirklich (nach Fallback-Regeln)? */
@@ -51,6 +54,11 @@ export function activeBackend(): DataBackend {
   const forced = forcedBackend();
   if (forced === "memory") return "memory";
   if (forced === "file") return "file";
+  // Ausdrücklich verlangt, aber ohne Adresse: lieber ein klarer Fehler als still in einen anderen Speicher schreiben.
+  if (forced === "postgres") {
+    if (!databaseUrl()) throw new Error("SCHIFTA_DATA_BACKEND=postgres braucht STUNDELLO_DATABASE_URL.");
+    return "postgres";
+  }
   if (forced === "blob" && blobConfigured()) return "blob";
   return blobConfigured() ? "blob" : "memory";
 }
@@ -71,7 +79,8 @@ export function storeStatus(): {
   };
 }
 
-const useBlob = () => activeBackend() === "blob";
+/** Liegen Dateien (Fotos, PDFs) im Blob? Gilt auch, wenn die Datensätze in der Datenbank stehen. */
+export const filesInBlob = () => activeBackend() === "blob" || (activeBackend() === "postgres" && blobConfigured());
 
 /**
  * Zugriffsart der Blob-Ablage (Sicherheits-Runde, 13.12.2026).
@@ -89,7 +98,7 @@ export function blobAccess(): "public" | "private" {
 
 /** Datei/Datensatz aus Blob über den Server-Schlüssel lesen (beide Zugriffsarten). */
 export async function readBlobFile(path: string): Promise<{ data: Buffer; contentType: string } | null> {
-  if (activeBackend() !== "blob") return null;
+  if (!filesInBlob()) return null;
   return readBlob(path).catch(() => null);
 }
 
@@ -151,6 +160,10 @@ type RawAdapter = {
   deleteRaw(path: string): Promise<void>;
   listPaths(prefix: string): Promise<string[]>;
   putFile(path: string, data: Buffer, contentType: string): Promise<string | null>;
+  /** Alle Inhalte unter einem Präfix in EINEM Zugriff (nur Datenbank). */
+  listRaw?(prefix: string): Promise<string[]>;
+  /** Nur schreiben, wenn der Stand noch `before` ist (nur Datenbank): echtes Entweder-oder statt zweimal lesen. */
+  swapRaw?(path: string, before: string | null, raw: string): Promise<boolean>;
 };
 
 /* ── Adapter: Server-Speicher ──────────────────────────────────────────── */
@@ -366,8 +379,30 @@ const blobRaw: RawAdapter = {
   },
 };
 
+/* ── Adapter: Datenbank (Datensätze in einer Tabelle, Dateien weiter im Blob) ──
+   Eine Datei steht zusätzlich als Zeile ohne Inhalt (raw = NULL) in der Tabelle. So finden Auskunft,
+   Konto löschen und das Leeren der Demo-Räume sie weiter über denselben Pfad. */
+
+const postgresRaw: RawAdapter = {
+  getRaw: dbGet,
+  putRaw: dbPut,
+  listPaths: dbPaths,
+  listRaw: dbContents,
+  swapRaw: dbSwap,
+  async deleteRaw(path) {
+    if ((await dbKind(path)) === "file" && blobConfigured()) await blobRaw.deleteRaw(path);
+    await dbDelete(path);
+  },
+  async putFile(path, data, contentType) {
+    if (!blobConfigured()) return null; // Aufrufer legt die Datei als Data-URL in den Datensatz
+    await dbMarkFile(path);
+    return blobRaw.putFile(path, data, contentType);
+  },
+};
+
 function rawAdapter(): RawAdapter {
   const backend = activeBackend();
+  if (backend === "postgres") return postgresRaw;
   return backend === "blob" ? blobRaw : backend === "file" ? fileRaw : memoryRaw;
 }
 
@@ -434,6 +469,9 @@ export async function deleteJson(path: string): Promise<void> {
 
 export async function listJson<T>(prefix: string): Promise<T[]> {
   const adapter = rawAdapter();
+  if (adapter.listRaw) {
+    return (await adapter.listRaw(prefix)).map((raw) => parseRaw<T>(raw).data).filter((d) => d !== null && d !== undefined) as T[];
+  }
   const paths = await adapter.listPaths(prefix);
   // Parallel statt nacheinander (Demo-/Listen-Performance, 11.12.2026):
   // jeder Datensatz ist ein eigener Roundtrip — sequenziell summierte
@@ -493,9 +531,15 @@ export async function updateJson<T>(
   return withPathLock(path, async () => {
     const adapter = rawAdapter();
     for (let attempt = 0; attempt < 6; attempt += 1) {
-      const { data, version } = parseRaw<T>(await adapter.getRaw(path));
+      const before = await adapter.getRaw(path);
+      const { data, version } = parseRaw<T>(before);
       const next = await fn(data);
       if (next === undefined) return data;
+      if (adapter.swapRaw) {
+        if (await adapter.swapRaw(path, before, withMeta(next, version + 1))) return next;
+        await sleep(15 * (attempt + 1));
+        continue;
+      }
       // Vor dem Schreiben erneut lesen: Hat jemand anderes (andere
       // Instanz) dazwischen geschrieben, nicht überschreiben, sondern
       // auf dem frischen Stand erneut anwenden.

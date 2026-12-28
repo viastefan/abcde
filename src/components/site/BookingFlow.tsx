@@ -150,6 +150,7 @@ export default function BookingFlow({ open, onClose }: { open: boolean; onClose:
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         topic: "erstgespraech",
+        lang,
         name: name.trim(),
         contact: contact.trim(),
         page: window.location.pathname,
