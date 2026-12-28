@@ -598,6 +598,7 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Ein Weg für alles:** Website (`Anfrage.tsx`, Chat, Buchung → `api/leads`) und App (`ProblemHost`, „Hilfe holen" in den Einstellungen → `api/problems`). Danach in `lib/anfragen.ts`: Push ans Team, Bestätigung an die Person, Kopie an `KONTAKT_MAIL`.
 - **Drei Schritte, nicht mehr:** Thema, Nachricht, Name und Kontakt. Keine weiteren Pflichtfelder.
 - **Antworten gehen nie von selbst raus.** `/anfragen` legt einen fertigen Text vor, abgeschickt wird mit einem Tipp, Absender info@stundello.com.
+- **„Stefan von Stundello schreibt mit dir"** (Stefan, 28.12.2026, 15:23): Foto mit kleinem S (`public/brand/mail-stefan.png`), Absendername und dieser Satz stehen nur über Antworten, die er selbst abschickt (`mailLayout({ foto })`, Hinweis `team.reply` in der App). Automatische Mails kommen immer von „Stundello", ohne Gesicht.
 - **Im Push nie Name, Kontakt oder Wortlaut.** In der Bestätigung nie eingetippter Text (die Adresse kann jemand anderem gehören).
 - **Bremsen:** 40 automatische Mails am Tag, zwei Bestätigungen je Adresse am Tag, 30 Push je Stunde. Resend ist gratis (100 am Tag) und muss für Anmelde-Codes reichen. Gespeichert wird immer.
 - **Team** (`lib/team.ts`): `KONTAKT_MAIL` immer, weitere über `SCHIFTA_LEADS_TO`. Mails ans Team immer an `KONTAKT_MAIL`.
