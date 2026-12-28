@@ -130,7 +130,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   @media (min-width: 861px) { &[data-kopf="weiss"] .site-scope header.site-head:not(:has(.site-menu.is-open)) .scj-btn { background: rgb(255 255 255 / .2) !important; border-color: transparent !important; box-shadow: none !important; } }
   &.dark[data-kopf="klar"] .site-scope header.site-head:not(:has(.site-menu.is-open)) :is(.wordmark, .nav-dd-k, nav > a, nav .nav-dd > :is(a, button), a[href="/docs"]) { color: #141414 !important; }
   &.dark[data-kopf="klar"] .site-scope header.site-head:not(:has(.site-menu.is-open)) :is(.wordmark, .wordmark .wort, .wordmark .wort path) { filter: none !important; color: #141414 !important; }
-  &.dark[data-kopf="klar"] .site-scope header.site-head:not(:has(.site-menu.is-open)) .wordmark > img { filter: none !important; content: url(/brand/stundello-s-stahl.png?v=5) !important; }
+  &.dark[data-kopf="klar"] .site-scope header.site-head:not(:has(.site-menu.is-open)) .wordmark > img { filter: none !important; content: url(/brand/stundello-s-stahl.png?v=6) !important; }
   &[data-kopf] .site-scope header.site-head:not(:has(.site-menu.is-open)) .nav-beta { background: #fff !important; color: #2f83da !important; }
   &.dark[data-kopf="klar"] .site-scope header.site-head:not(:has(.site-menu.is-open)) :is(.site-burger, [class*="scj"]:not([class*="pop"])) { background-color: #3991ee !important; color: #fff !important; }
 

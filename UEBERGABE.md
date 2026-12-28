@@ -5,6 +5,15 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 28.12.2026, 11:30: Desktop neu, Fenster „KI verbinden", Prüfliste (auf main, NICHT live)
+- `desk-neu.css`, zwei Spalten auf „Heute", ruhige Reiter, `ConnectorWelcomeSheet` neu, Zeile „KI verbinden" in der Leiste. Verbinden mit Testkonto lokal durchgespielt (Claude), die echten Apps nicht.
+- `FirstSteps`: nur der nächste Schritt ist blau; „Ersten Mitarbeiter einladen" galt fälschlich als erledigt, weil die Leitung mitzählte.
+- Modelle: `claude-sonnet-5-6`, `claude-haiku-5-5`, `claude-opus-5-6`.
+- App-Symbol „Himmel" (`scripts/app-symbol.py`): S ohne Naht, überall ersetzt (iPhone hell, dunkel, getönt, Android, Mac, Web, Mails).
+- Logo-Paket zum Weitergeben und Kopf der Mails: `scripts/logo/paket.py`.
+- OFFEN: Desktop-Bilder und Filme der App auf der Website zeigen noch die alte Rechner-Ansicht und teils das alte Symbol, vor dem nächsten „live" neu aufnehmen.
+- OFFEN: Nello ist nicht verbunden (`/api/ai/status`: kein Guthaben). Stefan trägt `ANTHROPIC_API_KEY` selbst in Vercel ein, danach „live".
+
 ## 27.12.2026, 16:30: Marktplatz in 3D, Wunsch-Garantie als Baustelle, Laden mit Licht, neue App-Bilder (auf main und live seit 16:53, sw v506)
 - Marktplatz: `MarktReise.tsx` + `styles/reise.css`. Auftakt und vier Schritte gehen über den ganzen Bildschirm ineinander über, alles hängt am Scrollweg (keine Zeit-Animation). Dahinter ein gebautes Stadtviertel als Bildfolge auf einer Zeichenfläche (`public/media/viertel`, gerechnet mit `scripts/viertel.py` in Blender). Zeiten stehen oben in `Z` und `TEXT` (in Bildschirmhöhen). `MarktFilm.tsx` bleibt als ruhige Fassung für „Bewegung reduzieren", dazu Tafeln, Fotowand und Beta-Siegel.
 - Wunsch-Garantie: `WunschGarantie.tsx`, Szene aus `scripts/wunsch.py` (`public/media/wunsch`, 36 Bilder, laden erst kurz vorher). Ein Kran setzt die gewünschte Kachel ins Handy, davor Wunsch-Feld aus Glas, vier Zusagen als Glasreihe. Stile in `reise.css`.

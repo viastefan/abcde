@@ -489,7 +489,7 @@ export default function InboxView() {
   return (
     <section className="w-full">
       <NativeConfirm open={asking} title={tr("inbox.askAll")} message={tr("inbox.askAllText", { n: unread })} confirmLabel={tr("inbox.allRead")} cancelLabel={tr("common.cancel")} onConfirm={() => void markAllRead()} onCancel={() => setAsking(false)} />
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="inbox-kopf flex items-baseline justify-between gap-3">
         <h2 className="page-title">{tr("tab.inbox")}</h2>
         {box === "inbox" && unread > 0 && (
           <button

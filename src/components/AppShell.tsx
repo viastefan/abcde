@@ -38,7 +38,7 @@ import WissenView from "./WissenView";
 import { setActiveRegion } from "@/lib/region";
 import CreateMenuSheet, { CREATE_EVENT, GO_TIMESHEET_EVENT, type CreateKind } from "./CreateMenuSheet";
 import AppSearchSheet from "./AppSearchSheet";
-import ConnectorWelcomeSheet from "./ConnectorWelcomeSheet";
+import ConnectorWelcomeSheet, { KiZeile } from "./ConnectorWelcomeSheet";
 import { GlobalProjectCreateSheet, CREATE_PROJECT_EVENT } from "./ProjectCreateSheet";
 import AppTopBar from "./AppTopBar";
 import FloatingTabBar from "./FloatingTabBar";
@@ -1136,6 +1136,7 @@ function SidebarAccount({
 
   return (
     <div ref={rootRef} className="relative mt-auto">
+      <KiZeile />
       {/* Der Tarif steht unten neben dem Wunsch statt oben im Kopf (Stefan, 26.12.2026, 20:08). */}
       <div className="sb-fusszeile">
         <WishButton reihe />
@@ -1151,7 +1152,7 @@ function SidebarAccount({
           onClick={() => setOpen((v) => !v)}
           aria-label={t("nav.menu")}
           aria-expanded={open}
-          className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[14px] px-1.5 py-1.5 text-left transition hover:bg-ink/5"
+          className="sb-ich flex min-w-0 flex-1 items-center gap-2.5 rounded-[14px] px-1.5 py-1.5 text-left transition hover:bg-ink/5"
         >
           <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={30} />
           <span className="min-w-0 flex-1">
@@ -2329,7 +2330,7 @@ export default function AppShell({
         onGoSection={(key) => openSection(key as Section)}
         onGoSettings={(panel) => openSettingsPanel(panel)}
       />
-      {!embed && <ConnectorWelcomeSheet onConnect={() => openSettingsPanel("konnektoren")} userEmail={userEmail} />}
+      {!embed && <ConnectorWelcomeSheet onMore={() => openSettingsPanel("konnektoren")} userEmail={userEmail} />}
       {!embed && <Onboarding isAdmin={isAdmin} userEmail={userEmail} />}
       {/* ── Seitenleiste (Desktop ≥ 1024 px) ─────────────────────────── */}
       <DesktopSidebar
