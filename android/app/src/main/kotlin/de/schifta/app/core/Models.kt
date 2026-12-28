@@ -236,6 +236,8 @@ data class CompanyResponse(
     val isOwner: Boolean = false,
     val myMemberRole: String? = null,
     val members: List<Member> = emptyList(),
+    /** Schalter auf dem Server (lib/market-switch.ts). Nur ein klares Nein blendet ihn aus. */
+    val market: Boolean = true,
 )
 
 @Serializable

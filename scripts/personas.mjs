@@ -244,8 +244,10 @@ const mk = async (tag) => reg(`Profil ${tag}`, `p-${tag}-${stamp}@test.local`);
   step("20 Aussteiger: Profil-Müll, Export ohne Zeiten → nie 5xx", rs.every((x) => x < 500) && ex.status < 500 && pdf.status < 500 && csv.status < 500, `${rs.join(",")}/${ex.status}/${pdf.status}/${csv.status}`);
 }
 
-/* 21–25 Matching: Reinigungskräfte bekommen passende Aufträge von selbst, ohne zu suchen */
-{
+/* 21–25 Matching: Reinigungskräfte bekommen passende Aufträge von selbst, ohne zu suchen. Nur, wenn der Marktplatz an ist (nicht NEXT_PUBLIC_MARKTPLATZ=aus). */
+const marktAn = (await call(await mk("schalter"), "GET", "/api/company")).json.market === true;
+if (!marktAn) step("21 Marktplatz ist aus und weist alles ab", (await call(await mk("zu"), "POST", "/api/market", { action: "profile" })).status === 404);
+else {
   const boss = await mk("chef-markt");
   await call(boss, "POST", "/api/company", { action: "create", name: "Match GmbH" });
   await call(boss, "POST", "/api/company", { action: "site.add", name: "Hauptobjekt", lat: 48.137, lng: 11.575, radiusM: 300, zip: "80331", city: "München" });

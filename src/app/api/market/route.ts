@@ -7,6 +7,7 @@ import { distanceMeters } from "@/lib/geo";
 import { bondOf, suggestNow, announce, cancelGig, decideGig, employersIds, inviteTo, linkCover, getGig, getPerson, getTeam, gigView, joinTeam, leaveGig, leaveTeam, listGigs, makeTeam, matchFor, MarketError, personView, postGig, rateGig, savePerson, stateOf, takeGig, teamView, txt, writeGig, type Gig, type Person } from "@/lib/market";
 import type { GigKind, MarketData } from "@/lib/market-data";
 import { BOND } from "@/lib/market-rules";
+import { MARKET_ON } from "@/lib/market-switch";
 import { dealPdf, getPass, passOk, passView, recordDeal, savePass } from "@/lib/market-pass";
 import { findPeople, personKey, type Need } from "@/lib/market-people";
 import { coverState } from "@/lib/autopilot";
@@ -26,6 +27,7 @@ import type { ScheduleEntry } from "@/lib/types";
  * Server (Regeln in lib/market.ts).
  */
 const bad = (error: string, status: number) => NextResponse.json({ error }, { status });
+const CLOSED = "Der Marktplatz ist zurzeit geschlossen.";
 const low = (s: string) => s.trim().toLowerCase();
 const KIND: Record<GigKind, string> = { unterhalt: "Unterhaltsreinigung", grund: "Grundreinigung", glas: "Glasreinigung", treppenhaus: "Treppenhausreinigung", bau: "Bauendreinigung", sonder: "Sonderreinigung" };
 
@@ -87,6 +89,8 @@ export async function GET(req: Request) {
   const w = await who();
   if (!w) return bad("Bitte melde dich neu an.", 401);
   if (w.client) return bad("Der Marktplatz ist für Betriebe und Selbstständige.", 403);
+  // Belege früherer Zusagen bleiben abrufbar, auch wenn der Marktplatz aus ist.
+  if (!MARKET_ON && !new URL(req.url).searchParams.get("deal")) return bad(CLOSED, 404);
   const places = new URL(req.url).searchParams.get("places");
   if (places !== null) return NextResponse.json({ places: searchPlaces(txt(places, 60), 6).map((p) => ({ zip: p.zip, city: p.place, state: p.state })) });
   // Ersatz gesucht: wer passt zu Objekt und Zeit und hat da noch nichts vor?
@@ -115,6 +119,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const w = await who();
   if (!w) return bad("Bitte melde dich neu an.", 401);
+  if (!MARKET_ON) return bad(CLOSED, 404);
   if (w.client) return bad("Der Marktplatz ist für Betriebe und Selbstständige.", 403);
   const b = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const id = txt(b.id, 64), email = low(w.me.email), action = txt(b.action, 20);

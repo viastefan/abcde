@@ -10,7 +10,8 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Neu: Pflichtfeld Ergebnis, drei Häkchen beim Einstellen, Hinweis ab 4 und Stopp nach 8 Tagen in 90 Tagen je Betrieb, Freischaltung gilt ein Jahr, Entfernen mit Begründung, Steuerliste. Web und iPhone gleich, Android zeigt die Webseite.
 - `PASS_VERSION` 2: alle bestätigen ihre Freischaltung einmal neu.
 - Geprüft: `markt-check`, `nello-check`, `personas` (33), `e2e-core-flow` (498), Bilder hell, dunkel, breit. iPhone nicht auf einem Gerät geprüft.
-- OFFEN: Anwalt. Gab es 2026 echte vermittelte Aufträge, bis 31.01.2027 klären, ob ans Bundeszentralamt gemeldet werden muss. Branchenmindestlohn ab Januar nachsehen. Texte auf `/marktplatz` (Website) auf Formulierungen wie „Ersatz“ und „heute fehlt jemand“ prüfen, sie klingen nach Personal.
+- Notschalter `lib/market-switch.ts` (Marktplatz ist an, Stefan will damit starten und trägt das Restrisiko ohne Anwalt). Aus: `/marktplatz` leitet auf `/funktionen` weiter, die Werbung auf der Website verschwindet, Belege bleiben abrufbar.
+- OFFEN vor dem ersten echten Auftrag: Liste in `docs/recht/marktplatz.md`, vor allem die Bedingungen (erst nach Stefans Zustimmung). Gab es 2026 echte vermittelte Aufträge, bis 31.01.2027 klären, ob ans Bundeszentralamt gemeldet werden muss. Branchenmindestlohn ab Januar nachsehen. Texte auf `/marktplatz` (Website) auf Formulierungen wie „Ersatz“ und „heute fehlt jemand“ prüfen, sie klingen nach Personal.
 
 ## 28.12.2026, 12:10: Raum-Schild mit QR-Code (auf main, NICHT live)
 - Web, Server und Druck lokal durchgespielt: anlegen, zwei Druckbögen (Codes maschinell gelesen), melden ohne Konto, Doppelmeldung, Stand, neues Schild, abschalten. iPhone und Android nur über die Bauläufe, Scannen mit einer echten Kamera ist nicht geprüft.

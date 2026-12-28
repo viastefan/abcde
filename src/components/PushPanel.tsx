@@ -9,6 +9,7 @@
  * sind: verweigerte Berechtigung (Browser-Einstellung), iPhone
  * braucht die installierte App (Home-Bildschirm).
  */
+import { MARKET_ON } from "@/lib/market-switch";
 import { useCallback, useEffect, useState } from "react";
 import type { NotificationKind } from "@/lib/types";
 import { TimeInput } from "./TimeField";
@@ -229,7 +230,7 @@ export default function PushPanel({ isAdmin = false }: { isAdmin?: boolean }) {
     setBusy(false);
   }
 
-  const groups = KIND_GROUPS.map((g) => ({ ...g, kinds: g.kinds.filter((k) => (isAdmin ? !k.me : !k.lead)) })).filter((g) => g.kinds.length);
+  const groups = KIND_GROUPS.filter((g) => MARKET_ON || g.title !== "Marktplatz").map((g) => ({ ...g, kinds: g.kinds.filter((k) => (isAdmin ? !k.me : !k.lead)) })).filter((g) => g.kinds.length);
   const quiet = Boolean(prefs.quietFrom && prefs.quietTo);
   const active = subscribedHere && prefs.enabled;
   const status =

@@ -250,6 +250,7 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - Reinigung ist ein **Gewerbe**, kein freier Beruf: nie „Freiberufler" schreiben.
 - Steuer- und Gewerbedaten nur verschlüsselt (`lib/secretbox.ts`), zur Person nur die letzten Stellen. `AUTH_SECRET` nie wechseln, sonst sind sie unlesbar.
 - Erklärungen: deutscher Wortlaut in `PASS_POINTS`/`DEAL_POINTS` gilt. Text geändert → `PASS_VERSION` hochzählen.
+- **Schalter (28.12.2026, `lib/market-switch.ts`):** Der Marktplatz ist an. `NEXT_PUBLIC_MARKTPLATZ=aus` beim Bauen schaltet ihn überall ab, auch in der Demo, die Apps lesen `market` aus `GET /api/company`. Neue Stellen, die ihn zeigen oder bewerben, hängen am selben Schalter.
 - **Leitplanken (28.12.2026, `lib/market-rules.ts`, Begründung in `docs/recht/marktplatz.md`):** Der Marktplatz vergibt Aufträge, er ersetzt kein Personal; nie mit „Ersatz für Mitarbeiter“ werben. Ergebnis ist Pflicht, Festpreis und eigenes Material sind vorgewählt, der Betrieb hakt drei Punkte einzeln ab (`POST_KEYS`).
   Hinweis ab 4 Einsatztagen in 90 Tagen beim selben Betrieb, Stopp nach 8, auch bei GmbH und UG. Die Freischaltung gilt ein Jahr. Wer hier annimmt, bekommt nie einen Eintrag im Dienstplan und keine Zeiterfassung.
   Meldungen, Entfernen mit Begründung und die Steuerliste nach dem PStTG: `api/market/betreiber` (nur mit `CRON_SECRET`), Rechnung in `lib/market-tax.ts`, Prüfung `scripts/markt-check.mjs`.

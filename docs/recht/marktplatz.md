@@ -15,9 +15,9 @@ Stand 28.12.2026. Recherche, keine Rechtsberatung, nicht anwaltlich geprüft. De
 | | Reinigung einer Apotheke, 10 € je Stunde, 18 Stunden je Woche: angestellt trotz Gewerbeschein, 16.481 € | LSG Berlin-Brandenburg, 25.01.2024, L 9 BA 42/20 (über einen Fachartikel gelesen) |
 | | Einzelner Subunternehmer einer Reinigungsfirma: angestellt | Bay. LSG, 19.01.2010, L 5 R 923/08 (über einen Fachartikel gelesen) |
 | | Auch eine Ein-Personen-GmbH schützt nicht | [BSG, 20.07.2023, B 12 BA 1/23 R](https://www.beck-aktuell.de/heute-im-recht/rechtsprechung/bsg-vertragsbeziehung-mit-ein-personen-kapitalgesellschaft-sozialversicherungspflichtig-2023-07-21) |
-| Mindestlohn | Der Betrieb haftet wie ein Bürge für den Mindestlohn der Leute, die sein Auftragnehmer mitbringt | [§ 14 AEntG](https://www.gesetze-im-internet.de/aentg_2009/__14.html) |
+| Mindestlohn | Der Betrieb haftet wie ein Bürge für den Netto-Mindestlohn der Leute, die sein Auftragnehmer mitbringt, wenn er eigene Vertragspflichten weitergibt. Das trifft Reinigungsfirmen, die einen Kundenauftrag weiterreichen | [§ 14 AEntG](https://www.gesetze-im-internet.de/aentg_2009/__14.html), [BAG, 16.10.2019, 5 AZR 241/18](https://www.bundesarbeitsgericht.de/entscheidung/5-azr-241-18/), gelesen über [Hensche](https://www.hensche.de/haftung-fuer-mindestlohnzahlung-durch-subunternehmen-bag-5azr241-18-13.05.2020-14.32.html) |
 | | Branchenmindestlohn 15,00 € (Lohngruppe 1) und 18,40 € (Lohngruppe 6) läuft am 31.12.2026 aus, Verhandlungen im Dezember gescheitert. Ab 1.1.2027 gilt sonst der gesetzliche Mindestlohn von 14,60 € | IG BAU |
-| Arbeitnehmerüberlassung | Abrechnung nach Stunden spricht für Verleih, Abrechnung nach Ergebnis für Werkvertrag. Verdeckter Verleih kostet bis 30.000 € | Fachliche Weisungen der Bundesagentur für Arbeit zum AÜG |
+| Arbeitnehmerüberlassung | Abrechnung nach Stunden spricht für Verleih, Abrechnung nach Ergebnis für Werkvertrag. Verdeckter Verleih kostet bis 30.000 € | [Fachliche Weisungen zum AÜG](https://www.arbeitsagentur.de/datei/fw-aueg_ba026870.pdf), 1.3.1, 1.4.3 und 1.5.6 |
 | Handwerk | Gebäudereinigung ist zulassungsfreies Handwerk und wird bei der Handwerkskammer angezeigt | HwO, Anlage B Abschnitt 1 Nr. 33 |
 | Schwarzarbeit | Ausweispflicht für die Gebäudereinigung, Bußgeld bis 50.000 € | §§ 2a, 8 SchwarzArbG |
 | Umsatzsteuer | Reinigt der Auftraggeber selbst nachhaltig, schuldet er die Umsatzsteuer, nicht bei Kleinunternehmern | § 13b UStG, Merkblatt IHK Stuttgart |
@@ -56,6 +56,24 @@ curl -H "Authorization: Bearer $CRON_SECRET" "https://www.stundello.de/api/marke
 curl -X POST -H "Authorization: Bearer $CRON_SECRET" -H "Content-Type: application/json" -d '{"id":"…","grund":"…"}' "https://www.stundello.de/api/market/betreiber"
 ```
 Die Steuerliste ist eine Arbeitshilfe, keine amtliche Datei: gemeldet wird über das Verfahren des Bundeszentralamts. Sie enthält Steuernummern, also nie per E-Mail verschicken.
+
+## Start auch mit Einzelpersonen
+Der Marktplatz startet mit allen, auch mit Einzelpersonen. Das Restrisiko trägt Stefan bewusst (28.12.2026). Geprüft war auch: nur Firmen mit
+eigenen Angestellten. Das würde das Risiko der Scheinselbstständigkeit senken, denn [fehlende eigene Beschäftigte sprechen für eine Anstellung](https://www.ihk.de/schleswig-holstein/recht/arbeitsrecht/beschaeftigung/scheinselbstaendigkeit-1359778).
+Es bliebe das Risiko des verdeckten Verleihs und die Haftung für den Mindestlohn. Falls es doch so kommen soll: Die Betriebsnummer der
+Bundesagentur ist ein brauchbarer Nachweis, [Arbeitgeber brauchen sie ab dem ersten Beschäftigten](https://www.informationsportal.de/wp-content/uploads/Steckbrief-Betriebsnummer.pdf).
+
+## Vor dem ersten echten Auftrag
+1. Bedingungen: Stefan liest den Entwurf und stimmt zu. Danach als Seite einbauen und beim Freischalten und Einstellen bestätigen lassen. Ohne sie fehlen Haftungsregeln und die vom Digital Services Act verlangten Regeln.
+2. Kontaktstelle für Nutzer und Behörden mit funktionierender E-Mail-Adresse und Sprachen nennen (Art. 11 und 12 DSA).
+3. Auftragnehmer vor der ersten Steuermeldung informieren und beim Bundeszentralamt klären, wie gemeldet wird.
+4. Betriebs- und Vermögensschadenhaftpflicht für Stundello anfragen, mit dem Marktplatz im Antrag.
+5. Texte auf `/marktplatz` durchsehen: nichts, was nach Personal oder Ersatz für Mitarbeiter klingt.
+6. Festlegen, wer Meldungen täglich liest.
+
+## Auskunft ohne Anwalt
+- IHK: allgemeine Rechtsauskunft als [juristische Erstberatung](https://www.ihk.de/braunschweig/beratung-und-service/rechtsthemen/services/rechtsauskuenfte-und-beratung-4099876) (Beispiel Braunschweig), keine Prüfung des Einzelfalls. Kosten bei der eigenen IHK erfragen. Für Gründer in München und Oberbayern gibt es eine [kostenlose Erstberatung](https://www.ihk-muenchen.de/service-beratung/gruendung/gruendungsberatung/).
+- Deutsche Rentenversicherung, Clearingstelle: Betriebe können den Status [schon vor Beginn klären lassen](https://www.informationsportal.de/wp-content/uploads/Steckbrief-Statusfeststellungsverfahren.pdf), bei gleichen Aufträgen auch für eine Gruppe. Befristet bis 30.06.2027. Das entscheidet für den Betrieb, nicht für Stundello. Die Kosten haben wir nicht geprüft.
 
 ## Fragen an den Anwalt
 1. Reicht unser Ablauf, damit Stundello nur vermittelt und nicht selbst als Arbeitgeber, Verleiher oder Arbeitsvermittler gilt?

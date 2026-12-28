@@ -180,7 +180,7 @@ struct LeadAlerts: View {
     private func sub(_ e: Event) -> String {
         let open = e.moves.filter { $0.state == "offen" }.count
         let wait = e.moves.contains { $0.state == "vorschlag" }
-        return AbsencesView.range(e.from, e.to) + ", " + (wait ? T("Ersatz steht bereit") : open > 0 && open == e.moves.count ? T("Ersatz im Marktplatz suchen") : open > 0 ? T("%d noch offen", open) : T("alles ist besetzt"))
+        return AbsencesView.range(e.from, e.to) + ", " + (wait ? T("Ersatz steht bereit") : state.marketOn && open > 0 && open == e.moves.count ? T("Ersatz im Marktplatz suchen") : open > 0 ? T("%d noch offen", open) : T("alles ist besetzt"))
     }
 
     private func line<I: View>(_ title: String, _ sub: String, warn: Bool, @ViewBuilder _ icon: () -> I) -> some View {
