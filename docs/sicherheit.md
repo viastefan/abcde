@@ -55,12 +55,10 @@ hier als „belegt“ steht.
 
 ## Backup-Stand (ehrlich)
 
-- Im Code gibt es **kein automatisches Backup**. Der Speicher ist ein
-  JSON-Store auf Vercel Blob (Produktion) bzw. Dateien in `.data` (lokal).
+- Vorbereitet, **noch nicht eingerichtet**: tägliche verschlüsselte Kopie des Speichers auf Stefans Mac, 30 Tage
+  Stände, geprüftes Zurückholen (`scripts/sicherung.mjs`, `docs/datensicherung.md`). Bis dahin gibt es kein Backup.
 - Vorhanden: Datenauskunft je Person (`/api/privacy`, `/api/export`),
   Lohn- und Steuer-Exporte, Rückgängig je Import-Charge.
-- Offen (Entscheidung Stefan): ein regelmäßiger Export des Blob-Speichers
-  an einen zweiten Ort (z. B. täglicher Job über `/api/jobs/run`).
 
 ## Muss Stefan setzen
 
