@@ -18,6 +18,7 @@ import {
   type TarifId,
 } from "@/lib/tarif";
 import { useT } from "@/lib/i18n/client";
+import Gleiter from "@/components/site/Gleiter";
 
 /**
  * Preisseite neu (Stefan, 26.12.2026, 18:53: „komplettes modernes neues Design"): oben eine große Fläche in Stahlblau, in der
@@ -150,6 +151,7 @@ export default function PreisSeite() {
       </section>
 
       <div className="px-zyklus" role="radiogroup" aria-label={t("site.preise.cycle")}>
+        <Gleiter />
         <button type="button" role="radio" aria-checked={!jahr} className={!jahr ? "is-on" : ""} onClick={() => setJahr(false)}>{t("site.preise.monthly")}</button>
         <button type="button" role="radio" aria-checked={jahr} className={jahr ? "is-on" : ""} onClick={() => setJahr(true)}>{t("site.preise.yearly")} <em>{t("site.preise.free2", { n: gratis })}</em></button>
       </div>

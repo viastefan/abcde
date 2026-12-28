@@ -195,7 +195,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
             <span className="site-brand relative top-[3px] inline-flex items-center gap-[6px]"><Logo size={20} /></span>
           </Link>
           <nav
-            className="hidden items-center gap-4 text-[12.5px] leading-none font-[580] tracking-[-0.01em] text-ink/75 min-[1180px]:flex"
+            className="nav-haupt hidden items-center gap-4 text-[12.5px] leading-none font-[580] tracking-[-0.01em] text-ink/75 min-[1180px]:flex"
             aria-label={t("site.nav.main")}
           >
             {SITE_NAV.map((n) =>
