@@ -180,7 +180,6 @@ struct SiteEditorSheet: View {
                         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : []).id(k.id)
                     }
                 }
-                .padding(.horizontal, 2)
             }
             .scrollClipDisabled()
             .onChange(of: kindNow.id) { _, id in withAnimation(.schifta) { proxy.scrollTo(id, anchor: .center) } }
@@ -357,7 +356,7 @@ struct InviteSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 FloatingFaces(members: members, newName: cleanName.isEmpty ? cleanEmail : cleanName, done: sent)
-                    .frame(height: focus == nil ? 132 : 92)
+                    .frame(height: focus == nil ? 124 : 92)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(title).sheetTitle().lineLimit(2).minimumScaleFactor(0.75)
                         .contentTransition(.opacity)
@@ -366,7 +365,7 @@ struct InviteSheet: View {
                 .padding(.top, 14)
                 if !sent { form.padding(.top, 18) }
             }
-            .padding(.horizontal, 24).padding(.top, 26).padding(.bottom, 12)
+            .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 18)
         }
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
@@ -418,11 +417,11 @@ struct InviteSheet: View {
                     .fieldStyle()
             }
             .padding(.top, 18)
-            if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).padding(.top, 10).padding(.horizontal, 6) }
+            if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).padding(.top, 10) }
             // Der Link ist ein eigener Weg und steht als ganze Zeile da, nicht als blasser Text unter der Taste (Stefan, 26.12.2026, 12:12).
             // Admin-Zugang geht nur an eine genaue Adresse, nie über einen offenen Link.
             if role != "admin", focus == nil {
-                Text(T("Ohne E-Mail")).sectionHead().padding(.leading, 4).padding(.top, 24)
+                Text(T("Ohne E-Mail")).sectionHead().padding(.top, 20)
                 Button { Haptics.tap(); link() } label: {
                     HStack(spacing: 14) {
                         Image(systemName: "link").font(.mark(18, .medium)).foregroundStyle(Spark.blue).frame(width: 28)
@@ -455,7 +454,7 @@ struct InviteSheet: View {
                 PrimaryButton(title: T("Einladung senden"), isLoading: busy, isEnabled: valid, solid: true) { send() }
             }
         }
-        .padding(.horizontal, 24).padding(.top, 10).padding(.bottom, 8)
+        .padding(.horizontal, 24).padding(.top, 14).padding(.bottom, 8)
     }
 
     private func main(_ t: String, busy: Bool, _ go: @escaping () -> Void) -> some View {
@@ -653,7 +652,7 @@ struct PayrollAdminView: View {
                 monthBar
                 sumCard
 
-                if let message { Text(message).font(.pt(15, .semibold)).foregroundStyle(Palette.live).padding(.horizontal, 4) }
+                if let message { Text(message).font(.pt(15, .semibold)).foregroundStyle(Palette.live) }
 
                 if !loaded { SkeletonCards(count: 3, height: 110) }
                 else if lines.isEmpty { Card { Text(T("Für diesen Monat gibt es noch keine Zeiten.")).font(Typo.body).foregroundStyle(Palette.soft) } }
@@ -668,7 +667,7 @@ struct PayrollAdminView: View {
                     exportButton("CSV", "csv")
                 }
                 .padding(.leading, 20).padding(.trailing, 12).frame(minHeight: 62).cardGround()
-                Text(T("Freigeben friert den Betrag ein. „Ausgezahlt“ ist nur der Vermerk, dass du gezahlt hast. Die App überweist nichts.")).font(Typo.small).foregroundStyle(Palette.faint).padding(.horizontal, 4)
+                Text(T("Freigeben friert den Betrag ein. „Ausgezahlt“ ist nur der Vermerk, dass du gezahlt hast. Die App überweist nichts.")).font(Typo.small).foregroundStyle(Palette.faint)
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 40)
         }

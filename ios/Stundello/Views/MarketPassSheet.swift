@@ -122,7 +122,7 @@ struct MarketPassSheet: View {
             TextField(saved(T("Steuer-ID, 11 Ziffern"), pass?.idEnd), text: $taxId).keyboardType(.numberPad).fieldStyle()
         }
         TextField(T("USt-ID, falls vorhanden"), text: $vatId).textInputAutocapitalization(.characters).autocorrectionDisabled().fieldStyle()
-        if country == "DE" { Text(T("Beides steht auf dem Bescheid vom Finanzamt.")).font(Typo.small).foregroundStyle(Palette.soft).padding(.horizontal, 6) }
+        if country == "DE" { Text(T("Beides steht auf dem Bescheid vom Finanzamt.")).font(Typo.small).foregroundStyle(Palette.soft) }
     }
 
     private func saved(_ label: String, _ end: String?) -> String { end.map { label + ", " + T("Gespeichert: %@", $0) } ?? label }

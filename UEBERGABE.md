@@ -59,7 +59,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - OFFEN: Testkonto „TESTFIRMA Claude" steht zur Löschung an. In Vercel den Haken bei Preview an den drei `PRIVAT_`-Variablen entfernen.
 
 ## 28.12.2026, 13:30: Logo flach mit leuchtendem Verlauf (NICHT live)
-- `scripts/app-symbol.py` neu: S ohne Wölbung auf leuchtendem Blau, dunkel auf Abendblau. Alle Symbole neu erzeugt, `?v=101`, S neben dem Schriftzug `?v=8`, sw v514. Android-Grund ist jetzt ein Bild (`mipmap-xxxhdpi/ic_launcher_background.png`).
+- `scripts/app-symbol.py` neu: S ohne Wölbung auf leuchtendem Blau, dunkel auf Abendblau. Alle Symbole neu erzeugt, `?v=101`, S neben dem Schriftzug `?v=8`, sw v521. Android-Grund ist jetzt ein Bild (`mipmap-xxxhdpi/ic_launcher_background.png`).
 - `scripts/logo/paket.py`: Logo für dunklen Grund ist ganz weiß, auch im Kopf der Mails. Profilbild für Instagram: `scripts/logo/profilbild-instagram.png`.
 - OFFEN: iPhone- und Android-Symbol auf echten Geräten ansehen.
 

@@ -147,7 +147,6 @@ struct TimesheetView: View {
                 Spacer(minLength: 8)
                 Text(Fmt.duration(ms: w.shifts.reduce(0) { $0 + $1.netMs() })).font(Typo.heading).foregroundStyle(Palette.faint)
             }
-            .padding(.horizontal, 4)
             VStack(spacing: 0) { ForEach(w.shifts) { ShiftLogRow(shift: $0) } }
                 .padding(.vertical, 6).cardGround(26).environment(\.onCard, true)
         }

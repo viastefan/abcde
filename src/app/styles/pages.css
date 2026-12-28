@@ -47,7 +47,7 @@
 .nb-chips button { height: 42px; padding: 0 17px; border-radius: 99px; font-size: 15.5px; font-weight: var(--w-700); color: var(--color-soft); background: var(--color-fill); transition: transform .2s, background .2s, color .2s; }
 .nb-chips button[aria-pressed="true"] { color: #fff; background: var(--haupt, #4b9bf0); }
 .nb-chips button:active { transform: scale(.95); }
-.nb-side h3 { margin: 22px 0 8px; padding-left: 6px; font-size: 20px; font-weight: var(--w-790); letter-spacing: -.03em; }
+.nb-side h3 { margin: 22px 0 8px; padding-left: 0; font-size: 20px; font-weight: var(--w-790); letter-spacing: -.03em; }
 .nb-row { position: relative; display: flex; align-items: center; gap: 15px; width: 100%; padding: 12px 16px 12px 12px; border-radius: 26px; text-align: left; transition: background .2s, transform .2s; }
 .nb-side li + li { margin-top: 6px; }
 .nb-row { background: var(--pg-card); box-shadow: var(--pg-shadow); }

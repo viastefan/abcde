@@ -211,7 +211,7 @@ private struct ProfileContent: View {
                 .cardGround(28).environment(\.onCard, true)
                 EmployersSection()
                 if state.lens != .client { links }
-                if let e = error, e.0 == nil { Text(e.1).font(Typo.strong).foregroundStyle(Palette.danger).padding(.horizontal, 4) }
+                if let e = error, e.0 == nil { Text(e.1).font(Typo.strong).foregroundStyle(Palette.danger) }
             }
             .padding(.horizontal, Metrics.pagePadding)
             .padding(.top, 14)
@@ -401,7 +401,7 @@ private struct ProfileContent: View {
             }
         }
         .id(Field.about)
-        Text(T("Das sehen dein Team und deine Leitung, wenn sie auf dein Profil tippen.")).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
+        Text(T("Das sehen dein Team und deine Leitung, wenn sie auf dein Profil tippen.")).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
     }
 
     private var role: String {
@@ -443,7 +443,7 @@ private struct ProfileContent: View {
             }
             if let r = saved.hourlyRate { fixed(T("Stundenlohn"), r.formatted(.currency(code: "EUR"))) }
             if !skills.isEmpty { fixed(T("Fähigkeiten"), skills) }
-            Text(T("Das trägt deine Leitung ein.")).font(Typo.small).foregroundStyle(Palette.soft).padding(.horizontal, 4)
+            Text(T("Das trägt deine Leitung ein.")).font(Typo.small).foregroundStyle(Palette.soft)
         }
     }
 
@@ -480,7 +480,7 @@ private struct ProfileContent: View {
                     }
                 }
             }
-            if let e = error, e.0 == field { Text(e.1).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).padding(.horizontal, 4) }
+            if let e = error, e.0 == field { Text(e.1).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
         }
         .contentShape(Rectangle())
         .onTapGesture { focus = field }
@@ -498,7 +498,7 @@ private struct ProfileContent: View {
                     }
                 }
             }
-            if let e = error, e.0 == field { Text(e.1).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).padding(.horizontal, 4) }
+            if let e = error, e.0 == field { Text(e.1).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
         }
         .id(field)
     }
