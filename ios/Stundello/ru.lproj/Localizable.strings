@@ -2698,4 +2698,16 @@
 "Alle gedruckten Schilder dieses Objekts funktionieren dann nicht mehr. Das lässt sich nicht zurücknehmen." = "Все распечатанные таблички объекта перестанут работать. Отменить нельзя.";
 "Schilder für die Türen" = "Таблички на двери";
 "QR-Code je Raum: Kunden melden, dein Team sieht seine Aufgaben" = "QR-код на комнату: клиент сообщает, команда видит задачи";
+"Ich arbeite selbstständig auf eigene Rechnung und mein Gewerbe ist angemeldet, wo nötig auch bei der Handwerkskammer." = "Я работаю на себя, и моя деятельность зарегистрирована, где нужно, также в ремесленной палате.";
+"Wer mit mir kommt, ist selbst selbstständig oder bei mir angemeldet und bekommt mindestens den Mindestlohn. Das weise ich auf Verlangen nach." = "Те, кто приходит со мной, сами самозаняты или оформлены у меня и получают не меньше минимальной зарплаты. По требованию я это подтвержу.";
+"Kommen Leute mit, bin nur ich für sie verantwortlich. Ich verleihe niemanden an den Betrieb." = "Если со мной приходят люди, за них отвечаю только я. Я никого не сдаю фирме внаём.";
+"Wir vergeben diesen Auftrag an ein selbstständiges Unternehmen, nicht an Angestellte." = "Мы даём этот заказ самостоятельной фирме, а не сотрудникам.";
+"Wir geben nur das Ergebnis vor. Niemand kommt in unser Team, in unseren Dienstplan oder unter unsere Anweisung." = "Мы определяем только результат. Никто не входит в нашу команду, наш график и не работает по нашим указаниям.";
+"Wir zahlen direkt auf Rechnung und wissen, dass wir für den Mindestlohn mitgebrachter Leute mithaften können." = "Мы платим напрямую по счёту и знаем, что можем отвечать за минимальную зарплату приведённых людей.";
+"Einmal im Jahr kurz prüfen, ob noch alles stimmt." = "Раз в год проверьте, всё ли ещё верно.";
+"%d Tage in 90 Tagen beim selben Betrieb" = "%d дней за 90 дней у одной фирмы";
+"Arbeitest du oft für denselben Betrieb, giltst du schnell als angestellt. Such dir mehrere Auftraggeber." = "Если часто работаешь на одну фирму, тебя могут признать сотрудником. Ищи нескольких заказчиков.";
+"Wer so oft kommt, gilt schnell als angestellt, dann zahlst du Beiträge nach. Mehr als 8 Tage lassen wir nicht zu." = "Кто приходит так часто, может считаться сотрудником, и ты доплатишь взносы. Мы допускаем не больше 8 дней.";
+"Schwarzarbeit oder zu wenig Lohn" = "Нелегальная работа или низкая оплата";
+"Arbeit wie Angestellte" = "Работа как у сотрудника";
 "bekommst die Meldung mit Raum und Foto. Arbeitet gerade jemand dort, bekommt er sie sofort" = "получаешь сообщение с комнатой и фото. Если кто-то там работает, он получит его сразу";

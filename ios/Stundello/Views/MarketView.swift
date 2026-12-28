@@ -81,6 +81,8 @@ struct MarketBooking: Decodable, Equatable, Identifiable {
     var forLead: MarketRating?
     /// Der Beleg zur Zusage liegt bereit.
     var deal: Bool?
+    /// Einsatztage für denselben Betrieb in 90 Tagen, erst ab dem Hinweis.
+    var bond: Int?
     var id: String { person.email + at }
     var isOn: Bool { status == "angefragt" || status == "bestaetigt" }
 }
@@ -111,6 +113,8 @@ struct MarketGig: Decodable, Equatable, Identifiable {
     var site: String?
     /// Der Betrieb hat mich dafür gefragt.
     var asked: Bool?
+    /// So oft wäre ich mit diesem Auftrag in 90 Tagen bei diesem Betrieb, erst ab dem Hinweis.
+    var bond: Int?
     /// Nur für den Betrieb: wen er gefragt hat.
     var askedKeys: [String]?
     var mine: MarketBooking?

@@ -478,7 +478,7 @@ export const SITE_DE: Dict = {
     "site.mp.ab.s4": "Bewerten",
     "site.mp.ab.s4p": "Nach dem Auftrag bewerten sich beide Seiten gegenseitig. So wächst Vertrauen.",
     "site.mp.q1": "Wer darf Aufträge annehmen?",
-    "site.mp.a1": "Wer selbstständig ist und ein Gewerbe angemeldet hat. Das bestätigst du beim Anlegen deines Profils. Rechnung, Steuer und Versicherung machst du selbst.",
+    "site.mp.a1": "Wer selbstständig ist und ein Gewerbe angemeldet hat. Vor dem ersten Auftrag gibst du einmal Gewerbe, Steuernummer und Versicherung an. Rechnung und Steuer machst du selbst.",
     "site.mp.q2": "Wie werde ich bezahlt?",
     "site.mp.a2": "Direkt vom Betrieb, auf deine Rechnung. Stundello nimmt kein Geld entgegen.",
     "site.mp.q3": "Gibt es eine Untergrenze?",

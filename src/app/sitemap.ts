@@ -1,4 +1,5 @@
 import { SITE_URL } from "@/lib/siteurl";
+import { MARKET_ON } from "@/lib/market-switch";
 import { STAEDTE, stadtSlug } from "@/lib/staedte";
 import { ARTICLES } from "@/lib/wissen";
 import type { MetadataRoute } from "next";
@@ -10,7 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${base}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
     { url: `${base}/funktionen`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
-    { url: `${base}/marktplatz`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    ...(MARKET_ON ? [{ url: `${base}/marktplatz`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.9 }] : []),
     { url: `${base}/ablauf`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/berufe`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/ki`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },

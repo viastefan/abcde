@@ -40,7 +40,7 @@ export default function MarketPass({ data, call, busy, err, onDone }: { data: Ma
   return (
     <div className="mk-form mk-pass">
       <h2>{t(p.ok ? "mk.ps.change" : "mk.ps.title")}</h2>
-      <p className="mk-lead">{t(demo ? "mk.ps.demo" : "mk.ps.sub")}</p>
+      <p className="mk-lead">{t(demo ? "mk.ps.demo" : p.at && !p.ok ? "mk.ps.renew" : "mk.ps.sub")}</p>
 
       <h3>{t("mk.ps.who")}</h3>
       {field("name", t("mk.ps.name"), { autoComplete: "name" })}

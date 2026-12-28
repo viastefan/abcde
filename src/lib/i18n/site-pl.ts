@@ -464,7 +464,7 @@ export const SITE_PL: Dict = {
     "site.mp.ab.s4": "Oceń",
     "site.mp.ab.s4p": "Po zleceniu obie strony oceniają się nawzajem. Tak rośnie zaufanie.",
     "site.mp.q1": "Kto może przyjmować zlecenia?",
-    "site.mp.a1": "Osoby samozatrudnione z zarejestrowaną działalnością. Potwierdzasz to przy zakładaniu profilu. Faktury, podatki i ubezpieczenie są po twojej stronie.",
+    "site.mp.a1": "Osoby samozatrudnione z zarejestrowaną działalnością. Przed pierwszym zleceniem podajesz raz działalność, numer podatkowy i ubezpieczenie. Faktury i podatki są po twojej stronie.",
     "site.mp.q2": "Jak dostanę zapłatę?",
     "site.mp.a2": "Bezpośrednio od firmy, na podstawie twojej faktury. Stundello nie przyjmuje pieniędzy.",
     "site.mp.q3": "Czy jest minimalna stawka?",

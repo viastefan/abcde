@@ -4,6 +4,7 @@
  * navigation links, Weiter/Zurück unten. Kurze, ehrliche Texte —
  * nur, was die App wirklich kann.
  */
+import { MARKET_ON } from "./market-switch";
 import { DOCS_MEHR } from "./docs-mehr";
 
 export interface DocBlock {
@@ -34,7 +35,7 @@ export interface DocGroup {
 
 export const DOCS_UPDATED = "2026-12-26";
 
-export const DOC_GROUPS: DocGroup[] = [
+const GROUPS: DocGroup[] = [
   {
     id: "start",
     title: "Start",
@@ -327,7 +328,7 @@ export const DOC_GROUPS: DocGroup[] = [
       {
         slug: "marktplatz-auftraege",
         title: "Aufträge im Marktplatz",
-        intro: "Fehlt im Betrieb jemand, übernimmt eine selbstständige Kraft aus der Region.",
+        intro: "Betriebe vergeben einzelne Aufträge, Selbstständige aus der Region übernehmen sie.",
         blocks: [
           {
             heading: "Wenn du selbstständig arbeitest",
@@ -335,13 +336,13 @@ export const DOC_GROUPS: DocGroup[] = [
               "Sag, wo du arbeitest: Ort, Umkreis und welche Reinigung du machst.",
               "Nimm an, was passt. Du siehst vorher, was du verdienst, wann es losgeht und wer dich bucht.",
               "Nach dem Auftrag bewertet ihr euch gegenseitig.",
-              "Zu zweit, zu dritt oder zu viert: Schließt euch als Team zusammen und nehmt auch große Aufträge an. Eine eigene Firma braucht ihr dafür nicht.",
+              "Zu zweit, zu dritt oder zu viert: Schließt euch als Team zusammen und nehmt auch große Aufträge an. Jede Person braucht dafür ihr eigenes Gewerbe.",
             ],
           },
           {
-            heading: "Wenn dir heute jemand fehlt",
+            heading: "Wenn du einen Auftrag vergibst",
             list: [
-              "Stell den Auftrag ein: Objekt wählen, Uhrzeit, Bezahlung.",
+              "Stell den Auftrag ein: Objekt, Zeitraum, Festpreis und was am Ende fertig sein soll.",
               "Wer in der Nähe Arbeit sucht, bekommt sofort eine Mitteilung.",
               "Du wählst aus: Profil und Sterne ansehen und zusagen, oder sofort an den Ersten vergeben.",
             ],
@@ -354,6 +355,16 @@ export const DOC_GROUPS: DocGroup[] = [
               "Unter 15 € je Stunde lässt sich kein Auftrag einstellen, auch nicht als Festpreis.",
               "Vorher steht nur der Ort da. Die genaue Adresse und den Kontakt sieht nur, wer eine Zusage hat.",
               "Bist du angestellt, geht das trotzdem, wenn du daneben ein Gewerbe hast. Die Aufträge deines eigenen Arbeitgebers siehst du nicht. Sprich eine Nebentätigkeit vorher mit ihm ab.",
+            ],
+          },
+          {
+            heading: "Auftrag oder Anstellung?",
+            list: [
+              "Der Marktplatz ist für einzelne Aufträge. Er ersetzt kein Personal und keinen Dienstplan.",
+              "Gib nur das Ergebnis vor. Wie die Arbeit gemacht wird, entscheidet, wer sie übernimmt, am besten mit eigenem Werkzeug.",
+              "Ein Gewerbeschein allein reicht nicht. Arbeitet jemand wie Angestellte, zahlt der Betrieb Beiträge nach.",
+              "Ab dem vierten Tag in 90 Tagen beim selben Betrieb zeigen wir einen Hinweis, nach acht Tagen ist Schluss. Auch eine GmbH mit nur einer Person schützt nicht. Diese Grenze ist unsere, das Gesetz nennt keine Zahl.",
+              "Im Zweifel klärt die Deutsche Rentenversicherung den Status, auf Antrag schon vor dem Start.",
             ],
           },
         ],
@@ -523,6 +534,9 @@ export const DOC_GROUPS: DocGroup[] = [
     ],
   },
 ];
+
+/** Solange der Marktplatz aus ist, gibt es seine Anleitung nicht. */
+export const DOC_GROUPS = GROUPS.filter((g) => MARKET_ON || g.id !== "marktplatz");
 
 export const ALL_DOC_PAGES: (DocPage & { group: DocGroup })[] = DOC_GROUPS.flatMap(
   (group) => group.pages.map((p) => {

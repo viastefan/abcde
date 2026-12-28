@@ -300,7 +300,7 @@ private struct ProfileContent: View {
             }
             HStack(spacing: 8) {
                 key("eye", T("Vorschau")) { preview = true }.accessibilityHint(T("So sehen dich andere"))
-                if state.lens != .client, !state.isFree, !state.needsWay { key("storefront", T("Marktplatz")) { place = .card } }
+                if state.marketOn, state.lens != .client, !state.isFree, !state.needsWay { key("storefront", T("Marktplatz")) { place = .card } }
             }
         }
         .foregroundStyle(Palette.ink)
