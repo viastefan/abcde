@@ -4,7 +4,8 @@ import { currentUser } from "@/lib/session";
 import { findUser } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
 import { activeBackend, getJson, localFilePath, readBlobFile } from "@/lib/store";
-import type { Task } from "@/lib/types";
+import { belongsTo } from "@/lib/workdata";
+import type { Shift, Task } from "@/lib/types";
 
 /**
  * Mandanten-Prüfung je Datei (Sicherheits-Runde, 13.12.2026): Vorher
@@ -18,7 +19,10 @@ async function mayRead(email: string, rel: string): Promise<boolean> {
   if (!me) return false;
   const myCompany = await companyOfUser(me);
   const kind = seg[1];
-  if (kind === "documents" || kind === "sites") return Boolean(myCompany && seg[2] === myCompany.id);
+  if (kind === "documents") return Boolean(myCompany && seg[2] === myCompany.id);
+  if (kind === "sites") return Boolean((myCompany && seg[2] === myCompany.id) || me.memberships?.some((m) => m.companyId === seg[2]));
+  // Profilbilder sieht jedes Konto, das die (nicht ratbare) Adresse bekommen hat: Team, zweiter Arbeitgeber, Marktplatz-Zusage.
+  if (kind === "users" && seg[3] === "avatar") return true;
   // Räume, Geräte, Putzmittel: das ganze Team der Firma, auch beim zweiten Arbeitgeber.
   // Auftraggeber sehen sie nicht.
   if (kind === "room-photos" || kind === "supply-photos" || kind === "device-photos")
@@ -28,7 +32,13 @@ async function mayRead(email: string, rel: string): Promise<boolean> {
     if (owner === email.toLowerCase()) return true;
     const other = await findUser(owner);
     const theirs = other ? await companyOfUser(other) : null;
-    return Boolean(myCompany && theirs && myCompany.id === theirs.id);
+    if (!myCompany || !other) return false;
+    // Auch wer gerade einen anderen Arbeitgeber gewählt hat, gehört weiter zum Team.
+    if (theirs?.id !== myCompany.id && !other.memberships?.some((m) => m.companyId === myCompany.id)) return false;
+    if (kind !== "shifts") return true;
+    // Fotos aus Schichten bei einem anderen Arbeitgeber gehen diese Firma nichts an.
+    const shift = await getJson<Shift>(`tmax/shifts/${seg[2]}/${seg[3]}.json`);
+    return !shift || belongsTo(myCompany.id, owner, shift);
   }
   if (kind === "absfiles") {
     // tmax/absfiles/<Firma>/<E-Mail der Person>/<Datei>: nur die Person selbst
@@ -57,6 +67,18 @@ async function mayRead(email: string, rel: string): Promise<boolean> {
  * diese Route antwortet dann 404.
  */
 
+/**
+ * Pfad so schreiben, wie er abgelegt ist: E-Mail-Adressen stehen kodiert darin („a%40b.de"). Vercel dekodiert die
+ * Adresse einmal öfter als der lokale Server, es kommt also mal „a%40b.de", mal „a@b.de" an (live gefunden, 28.12.2026).
+ */
+function storedPath(rel: string): string | null {
+  try {
+    return rel.split("/").map((s) => encodeURIComponent(decodeURIComponent(s))).join("/");
+  } catch {
+    return null;
+  }
+}
+
 const TYPES: Record<string, string> = {
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
@@ -75,7 +97,8 @@ export async function GET(
   const session = await currentUser();
   if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const { path } = await params;
-  const rel = (path || []).join("/");
+  const rel = storedPath((path || []).join("/"));
+  if (!rel) return NextResponse.json({ error: "Nicht gefunden." }, { status: 404 });
   // Nur hochgeladene Dateien (Fotos, PDFs …), nie Datensätze: JSON-
   // Records (Nutzer, Codes, Schichten) waren sonst für jeden Eingeloggten
   // lesbar (Sicherheits-Prüfung, 13.12.2026).
@@ -89,7 +112,7 @@ export async function GET(
   }
   let data: Buffer;
   if (activeBackend() === "blob") {
-    // Private Blob-Ablage (SCHIFTA_BLOB_ACCESS=private): Ausspielen nur
+    // Private Blob-Ablage (SCHIFTA_BLOB_PRIVATE_TOKEN): Ausspielen nur
     // über diese login-geschützte Route mit dem Server-Schlüssel.
     const file = await readBlobFile(rel);
     if (!file) return NextResponse.json({ error: "Nicht gefunden." }, { status: 404 });

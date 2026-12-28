@@ -112,7 +112,7 @@ export async function PATCH(req: Request) {
   const where = [found.siteName, found.room].filter(Boolean).join(", ");
   const tell = new Set<string>();
   if (changed) {
-    tell.add(found.fromEmail.toLowerCase());
+    if (found.fromEmail) tell.add(found.fromEmail.toLowerCase());
     if (!lead) for (const e of await leadMails(company)) tell.add(e);
     else if (updated.assigneeEmail) tell.add(updated.assigneeEmail);
   }

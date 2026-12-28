@@ -13,6 +13,7 @@ import { colorOf, glyphOf, letterOf, type Room, type RoomSheet } from "@/lib/roo
 import RoomsModel3D from "./RoomsModel3D";
 import Iris from "./Iris";
 import RoomsNello from "./RoomsNello";
+import RoomSigns from "./RoomSigns";
 import Sheet from "./Sheet";
 
 type Data = RoomSheet & { today: string; canEdit: boolean; tarif: string; starter: string[] };
@@ -185,7 +186,7 @@ export default function RoomsPanel({ site }: { site: string }) {
                       <span className="min-w-0 flex-1"><b>{r.name}</b>{done ? t("rm.by", { name: done.name.split(" ")[0], time: new Date(done.at).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) }) : r.focus}</span>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       {(done?.photo || r.photos.at(-1)) && <img src={done?.photo || r.photos.at(-1)!.url} alt="" draggable={false} />}
-                      {done && <svg className="rm-ok" width="26" height="26" viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="12" r="11" fill="currentColor" /><path d="m7.4 12.4 3.1 3.1 6.1-6.6" fill="none" stroke="#fff" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+                      {done && <svg className="rm-ok" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.500l4.500 4.500L19 7" /></svg>}
                     </button>
                   </li>
                 );
@@ -198,6 +199,7 @@ export default function RoomsPanel({ site }: { site: string }) {
                 {name.trim() ? <button type="submit" disabled={busy}>Hinzufügen</button> : <button type="button" className="is-quiet" onClick={() => setScan(true)}>Abend-Rundgang</button>}
               </form>
             )}
+            {edit && <RoomSigns site={site} count={d.rooms.length} />}
           </div>
         </div>
       )}

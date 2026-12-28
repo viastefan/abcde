@@ -5,6 +5,22 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 28.12.2026, 12:10: Raum-Schild mit QR-Code (auf main, NICHT live)
+- Web, Server und Druck lokal durchgespielt: anlegen, zwei Druckbögen (Codes maschinell gelesen), melden ohne Konto, Doppelmeldung, Stand, neues Schild, abschalten. iPhone und Android nur über die Bauläufe, Scannen mit einer echten Kamera ist nicht geprüft.
+- Gedruckte Schilder zeigen auf www.stundello.de/r/… und gehen erst nach „live".
+- Ideen danach: dasselbe für Geräte (defekt melden), Schlüssel (übernehmen) und Putzmittel (fast leer).
+
+## 28.12.2026: Datensicherung vorbereitet (nicht eingerichtet)
+- `scripts/sicherung.mjs`, `Datensicherung einrichten.command`, Ablauf in `docs/datensicherung.md`. Läuft auf Stefans Mac, nicht auf dem Server: kein Build, keine neue Variable.
+- OFFEN: Stefan richtet sie ein (Doppelklick), sichert `AUTH_SECRET` in der Passwort-App. Datenschutztext um die Kopie ergänzen, bevor echte Kunden kommen.
+
+## 28.12.2026, 11:52: Privater Speicher (auf main und live)
+- Die App nutzt seit 11:41 Uhr `stundello-privat` (Private, Frankfurt), leer begonnen, Schalter `PRIVAT_READ_WRITE_TOKEN`. Nichts wurde kopiert (Stefan: nur Testkonten).
+- Live geprüft: Registrieren, zweite Anmeldung, Firma, Objektbild, Profilbild, 401 ohne Anmeldung, Speicher-Selbsttest des Cron-Laufs. Profilbilder brauchten eine Korrektur (`storedPath` in `/api/files`): Vercel dekodiert die Adresse einmal öfter als der lokale Server.
+- Texte: Speicherort ist überall nur noch Frankfurt, Enjyn und Nürnberg sind raus (Stefan: dort läuft nichts).
+- OFFEN: Bilder auf echten iPhone- und Android-Geräten ansehen. Der alte öffentliche Speicher `schifta` steht noch, die alten Daten bleiben bis zum Löschen ohne Anmeldung lesbar. Vorher auf echte Website-Anfragen und Newsletter-Anmeldungen prüfen.
+- OFFEN: Testkonto „TESTFIRMA Claude" steht zur Löschung an. In Vercel den Haken bei Preview an den drei `PRIVAT_`-Variablen entfernen.
+
 ## 28.12.2026, 11:30: Desktop neu, Fenster „KI verbinden", Prüfliste (auf main, NICHT live)
 - `desk-neu.css`, zwei Spalten auf „Heute", ruhige Reiter, `ConnectorWelcomeSheet` neu, Zeile „KI verbinden" in der Leiste. Verbinden mit Testkonto lokal durchgespielt (Claude), die echten Apps nicht.
 - `FirstSteps`: nur der nächste Schritt ist blau; „Ersten Mitarbeiter einladen" galt fälschlich als erledigt, weil die Leitung mitzählte.
@@ -13,6 +29,11 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Logo-Paket zum Weitergeben und Kopf der Mails: `scripts/logo/paket.py`.
 - OFFEN: Desktop-Bilder und Filme der App auf der Website zeigen noch die alte Rechner-Ansicht und teils das alte Symbol, vor dem nächsten „live" neu aufnehmen.
 - OFFEN: Nello ist nicht verbunden (`/api/ai/status`: kein Guthaben). Stefan trägt `ANTHROPIC_API_KEY` selbst in Vercel ein, danach „live".
+
+## 28.12.2026: Urlaub im nächsten Jahr, Kernablauf-Test (Branch, NICHT auf main)
+- Vorschau im Urlaubsantrag rechnet jeden Tag mit dem Konto seines Jahres (`api/absences`). Vorher stand bei Urlaub im Januar der Rest vom alten Jahr.
+- `scripts/e2e-core-flow.mjs`: erwartet den gesetzlichen Mindesturlaub (24 bei sechs Arbeitstagen) und läuft auch zum Jahreswechsel und montags.
+- Teilt die Leitung von Hand, per Vorlage oder über eine KI ein, warnt die App wieder bei nicht verfügbaren Tagen und Zeiten, auch bei Ausnahmen für einzelne Tage (`conflictWarnings` las die alte Ablage).
 
 ## 27.12.2026, 16:30: Marktplatz in 3D, Wunsch-Garantie als Baustelle, Laden mit Licht, neue App-Bilder (auf main und live seit 16:53, sw v506)
 - Marktplatz: `MarktReise.tsx` + `styles/reise.css`. Auftakt und vier Schritte gehen über den ganzen Bildschirm ineinander über, alles hängt am Scrollweg (keine Zeit-Animation). Dahinter ein gebautes Stadtviertel als Bildfolge auf einer Zeichenfläche (`public/media/viertel`, gerechnet mit `scripts/viertel.py` in Blender). Zeiten stehen oben in `Z` und `TEXT` (in Bildschirmhöhen). `MarktFilm.tsx` bleibt als ruhige Fassung für „Bewegung reduzieren", dazu Tafeln, Fotowand und Beta-Siegel.
@@ -161,18 +182,11 @@ Die iPhone- und Android-Änderungen vom 21./22.12. sind gebaut, aber nie auf ein
 
 ## Zuerst: Sicherheit (kritisch)
 
-1. **Die Blob-Ablage ist öffentlich.** Live belegt am Beispiel-Konto: `tmax/users/<mail>.json` war ohne Anmeldung lesbar
-   (Name, E-Mail, Passwort-Hash). Die Store-Adresse steht in jeder Bild-Adresse.
-   Ablauf: Stefan legt in Vercel einen privaten Blob-Store an → `scripts/blob-auf-privat.mjs` kopiert alles
-   (erst mit `PROBE=1`, löscht nichts, **gegen echte Stores noch nie gelaufen**) → Stefan setzt
-   `BLOB_READ_WRITE_TOKEN` auf den neuen Store und `SCHIFTA_BLOB_ACCESS=private` → ausrollen →
-   Bilder in Web, iPhone und Android prüfen (sie kommen dann über `/api/files/…` und brauchen die Anmeldung;
-   ob die Apps dabei die Anmeldung mitschicken, ist ungeprüft) → erst dann den alten Store löschen.
-   Schlüssel und Umgebungsvariablen trägt nur Stefan ein.
+1. **Blob-Ablage:** seit 28.12.2026 privat, siehe ganz oben. Offen ist nur das Löschen des alten Speichers `schifta`.
 2. Ratenbegrenzung: behoben und live nachgemessen (12 Abfragen gehen durch, die 13. gibt 429). Einzeln live
    nachmessen: Login, Code-Anforderung, Code-Prüfung (`otp-verify`, bisher nur lokal geprüft).
 3. Geprüft am 22.12.2026 (lokal, E2E-Abschnitt 75): Trennung der Firmen über fremde IDs und Adressen, Kontolöschung.
-   Noch nicht geprüft: Datensicherung (es gibt keinen Sicherungslauf), Verträge mit den US-Anbietern. Der Bericht dazu:
+   Noch nicht geprüft: Datensicherung (vorbereitet, siehe `docs/datensicherung.md`), Verträge mit den US-Anbietern. Der Bericht dazu:
    https://claude.ai/artifact/2Fd6FUVkUGK5E9eW3ZuBu7
 
 ## Abrechnung: Stand 22.12.2026, 04:00 Uhr (wichtig vor dem ersten zahlenden Kunden)

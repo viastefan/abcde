@@ -623,4 +623,5 @@
         <item quantity="one">shift</item>
         <item quantity="other">shifts</item>
     </plurals>
+    <string name="room_sign">Room</string>
 </resources>

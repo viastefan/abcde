@@ -5,8 +5,8 @@ import SwiftUI
 // Mit `-lang` steht die Seite doppelt so lang auf halber Größe da, dann passt auch das untere Ende ins Bild.
 
 enum SzenenSeiten {
-    static let nummern = 30...74
-    static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71, 74].contains(nr) }
+    static let nummern = 30...76
+    static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71, 74, 75].contains(nr) }
 
     @MainActor @ViewBuilder
     static func seite(_ nr: Int, _ state: AppState) -> some View {
@@ -38,6 +38,8 @@ enum SzenenSeiten {
         }.padding(20) }.pageBackground() }
         case 72: NavigationStack { MarketView() }
         case 73, 74: NavigationStack { StaffView() }
+        case 75: Blatt { RoomSignSheet(code: "BEISPIEL22").presentationDetents(Metrics.tall).schiftaSheet() }
+        case 76: Blatt { RoomSignsSheet(site: "Praxis Dr. Sommer").presentationDetents(Metrics.tall).schiftaSheet() }
         case 55: Blatt { FaceSheet().presentationDetents(Metrics.tall).schiftaSheet() }
         case 56: Blatt { AvatarStudio(make: AvatarLists.start) { _ in }.presentationDetents(Metrics.tall).schiftaSheet() }
         case 57: Abgleich()
@@ -176,6 +178,11 @@ enum SzenenSeiten {
                                                                             ["id": "b", "email": "lena@beispiel.de", "name": "Lena Hofer", "label": "Praxis Dr. Sommer", "status": "running", "startAt": iso(-95), "minutes": 95, "wage": 64.27] as [String: Any]]] as [String: Any]
         case "api/keys":
             return ["role": "lead", "keys": [["id": "1", "siteName": "Praxis Dr. Sommer", "label": "Haupteingang", "holderName": "Lena Hofer", "holderEmail": "lena@beispiel.de"], ["id": "2", "siteName": "Praxis Dr. Sommer", "label": "Keller"], ["id": "3", "siteName": "Kita Sonnenhof", "label": "Tor", "note": "Klemmt etwas, fest drehen"]]] as [String: Any]
+        case "api/signs/BEISPIEL22":
+            return ["company": "Sauber GmbH", "site": "Praxis Dr. Sommer", "room": "Empfang", "team": ["lead": false, "site": "Praxis Dr. Sommer", "room": "3", "index": 2, "focus": "Glastür innen und außen", "items": [
+                ["task": "a", "area": "1", "title": "Tresen und Telefone abwischen", "done": true], ["task": "a", "area": "2", "title": "Boden wischen", "hint": "Hinter dem Tresen steht der Eimer", "done": false], ["task": "b", "area": "3", "title": "Papierkörbe leeren", "done": false]] as [[String: Any]]] as [String: Any]]
+        case "api/signs":
+            return ["on": true, "show": true, "rooms": ["Behandlungsraum 1", "WC", "Empfang", "Küche"].enumerated().map { i, n in ["id": "\(i)", "name": n, "code": "BEISPIEL2\(i)"] }]
         case "api/rooms" where query["site"] != nil:
             return ["rooms": [["id": "1", "name": "Behandlungsraum 1", "focus": "Griffe und Lichtschalter"], ["id": "2", "name": "WC", "focus": "Armaturen und Fugen"], ["id": "3", "name": "Empfang"], ["id": "4", "name": "Küche"], ["id": "5", "name": "Flur"]], "today": tag(0), "canEdit": true, "tarif": "ultra", "starter": ["WC", "Küche", "Empfang", "Flur"]] as [String: Any]
         case "api/notifications":

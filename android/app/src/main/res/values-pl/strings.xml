@@ -639,4 +639,5 @@
         <item quantity="many">zmian</item>
         <item quantity="other">zmiany</item>
     </plurals>
+    <string name="room_sign">Pomieszczenie</string>
 </resources>
