@@ -47,6 +47,8 @@ export type WebsiteLead = {
   /** Gesprächs-Buchung (14.12.2026): Wunschtermin (ISO, Europe/Berlin
    *  gewählt), Teamgröße, Anliegen und Firma — alles optional. */
   booking?: { slot?: string; team?: string; needs?: string[]; company?: string; note?: string };
+  /** Sprache der Website beim Absenden. */
+  lang?: string;
   createdAt: string;
   /** Antwort des Teams aus /anfragen und wann die Anfrage abgehakt wurde. */
   answer?: { text: string; at: string };
@@ -85,6 +87,7 @@ export async function saveWebsiteLead(input: {
   page: unknown;
   source: unknown;
   booking?: unknown;
+  lang?: string;
 }): Promise<WebsiteLead> {
   const lead: WebsiteLead = {
     id: randomUUID(),
@@ -100,6 +103,7 @@ export async function saveWebsiteLead(input: {
         : "",
     source: sanitizeSource(input.source),
     ...(cleanBooking(input.booking) ? { booking: cleanBooking(input.booking) } : {}),
+    ...(input.lang ? { lang: input.lang } : {}),
     createdAt: new Date().toISOString(),
   };
   await putJson(leadPath(lead.id), lead);
