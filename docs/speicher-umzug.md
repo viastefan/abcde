@@ -3,6 +3,13 @@
 Heute liegen alle Datensätze in einem öffentlichen Speicher: Wer Adresse und Pfad kennt, liest sie ohne Anmeldung.
 Danach geht es nur noch mit Anmeldung. Gestartet wird erst, wenn Stefan Ja sagt.
 
+## Kurzer Weg: leer neu anfangen
+
+Möglich, solange nur Testkonten drin sind (Stefan, 28.12.2026). Ob die Testdaten wegfallen, entscheidet Stefan.
+Vorher nachsehen, ob im Admin-Bereich echte Anfragen aus dem Website-Chat oder Newsletter-Anmeldungen liegen.
+Dann nur Schritt 2, vom neuen Speicher den Schlüssel, Schritt 5, 7 und 8. Schritte 4 und 6 entfallen.
+Alle melden sich neu an und legen ihre Firma neu an.
+
 ## Stefans Schritte
 
 1. **Vercel-Rechnung:** Stefan wartet Vercels Antwort nicht ab (28.12.2026). Sperrt Vercel das Konto mittendrin, bleibt der
