@@ -1,6 +1,7 @@
 "use client";
 
 import SubFilter from "./SubFilter";
+import { everyActive } from "@/lib/active";
 import NativeConfirm from "./NativeConfirm";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { AppNotification, NotificationBox } from "@/lib/types";
@@ -278,7 +279,7 @@ export default function InboxView() {
   useEffect(() => {
     setLoaded(false);
     void load(box);
-    const t = setInterval(() => void load(box), 30_000);
+    const t = everyActive(() => void load(box), 30_000);
     const onChange = () => void load(box);
     window.addEventListener("schifta:inbox-changed", onChange);
     return () => {

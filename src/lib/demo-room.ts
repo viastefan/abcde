@@ -13,6 +13,9 @@ export const demoAccounts = (room = "") => {
 const MAIL = /^demo-[a-z]+(?:\.([a-z]))?@beispiel\.de$/;
 export const demoRoomOf = (email: string) => MAIL.exec(email.trim().toLowerCase())?.[1] || "";
 
+/** Beispiel-Konto (jeder Raum und der gemeinsame Zugang). */
+export const isDemoMail = (email: string) => MAIL.test(email.trim().toLowerCase());
+
 /** Seite des Marktplatzes: "" = echt, "demo" = gemeinsam, "demo-c" = Raum c. Seiten sehen einander nie. */
 export const marketSide = (email: string, demo: boolean) => (demo ? (demoRoomOf(email) ? `demo-${demoRoomOf(email)}` : "demo") : "");
 export const sideOf = (demo?: boolean | string) => (demo === true ? "demo" : demo || "");
