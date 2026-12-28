@@ -769,6 +769,7 @@
 "Name deines Betriebs" = "Nazwa twojej firmy";
 "Betrieb anlegen" = "Załóż firmę";
 "Mit Google anmelden" = "Zaloguj się przez Google";
+"Die Anmeldung mit Apple hat nicht geklappt. Nimm kurz den Code per E-Mail." = "Logowanie przez Apple nie powiodło się. Użyj kodu z e-maila.";
 "oder mit E-Mail" = "lub przez e-mail";
 "Das Foto konnte nicht gelesen werden." = "Nie udało się odczytać zdjęcia.";
 "Profilfoto ändern" = "Zmień zdjęcie profilowe";
@@ -808,7 +809,6 @@
 "Dafür brauchst du Ultra" = "Do tego potrzebujesz Ultra";
 "Das hat nicht geklappt. Versuch es gleich noch einmal." = "Nie udało się. Spróbuj ponownie.";
 "Das stellt die Inhaberin oder der Inhaber ein." = "To ustawia właściciel firmy.";
-"Den Tarif änderst du unter Mehr, Einstellungen." = "Plan zmienisz w Więcej, Ustawienia.";
 "Der Plan stellt sich um, alle wissen Bescheid." = "Plan się zmienia, wszyscy są poinformowani.";
 "Mo" = "Pn";
 "Di" = "Wt";
@@ -1797,10 +1797,7 @@
 "Deine Firma nutzt Free" = "Twoja firma używa Free";
 "Du hast %@" = "Masz %@";
 "Bucht deine Leitung Plus, bist du automatisch dabei." = "Gdy kierownik wykupi Plus, masz go automatycznie.";
-"Nur für dich gebucht." = "Wykupione tylko dla ciebie.";
 "Läuft über deine Firma. Du zahlst nichts." = "Działa przez twoją firmę. Nic nie płacisz.";
-"Leitung um Plus bitten" = "Poproś kierownika o Plus";
-"Deine Leitung weiß Bescheid" = "Kierownik już wie";
 "Fehlt noch etwas?" = "Czegoś jeszcze brakuje?";
 "Putzfee" = "Osoba sprzątająca";
 "Teammitglied" = "Członek zespołu";
@@ -1994,7 +1991,7 @@
 "Dein Team sieht es" = "Twój zespół to widzi";
 "Auf „Heute“ steht unter „Zuerst dran“, welcher Raum zuerst kommt. Du kannst das jeden Abend ändern." = "W „Dzisiaj” pod „Najpierw” widać, które pomieszczenie jest pierwsze. Możesz to zmieniać co wieczór.";
 "So sieht es aus" = "Tak to wygląda";
-"Ab Plus dabei. Den Tarif stellst du im Web um: stundello.de, Einstellungen, Tarif." = "Dostępne od Plus. Taryfę zmienisz w przeglądarce: stundello.de, Ustawienia, Taryfa.";
+"Ab Plus dabei." = "Dostępne od Plus.";
 "Empfang" = "Recepcja";
 "Sanitär" = "Sanitariaty";
 "Flur" = "Korytarz";

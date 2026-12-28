@@ -243,6 +243,12 @@ final class AppState: ObservableObject {
         try await enter(demo: false)
     }
 
+    /// Anmelden mit Apple: Der Server prüft Apples Unterschrift und gibt eine Sitzung.
+    func signInApple(_ proof: AppleSignInKey.Proof) async throws {
+        let _: OKResponse = try await api.request("POST", "api/auth/native/apple", body: ["idToken": proof.idToken, "code": proof.code, "nonce": proof.nonce, "name": proof.name])
+        try await enter(demo: false)
+    }
+
     private func enter(demo: Bool) async throws {
         ResponseCache.clear()
         let res: MeResponse = try await api.get("api/auth/me", cacheKey: "me")

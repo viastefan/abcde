@@ -246,7 +246,7 @@ enum SzenenSeiten {
         case "api/employers": return ["employers": [["id": "beispiel", "name": "Glanzwerk Landshut", "role": "worker", "active": true, "contactName": "Stefan Huber"] as [String: Any]]]
         case "api/wages": return ["lines": [["month": "2026-11", "status": "ausgezahlt", "amount": 1240.5]]]
         case "api/privacy": return ["isCompanyOwner": true]
-        case "api/auth/providers": return ["google": true]
+        case "api/auth/providers": return ["google": true, "appleApp": true]
         default: return nil
         }
     }

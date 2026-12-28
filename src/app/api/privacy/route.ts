@@ -3,6 +3,7 @@ import { ownStaff } from "@/lib/staff";
 import { NextResponse } from "next/server";
 import { dropArchiv } from "@/lib/archiv";
 import { removeIosDevice } from "@/lib/apns";
+import { forgetApple } from "@/lib/apple-app";
 import { recordAudit } from "@/lib/audit";
 import { clearCookieHeader, findUser } from "@/lib/auth";
 import { companyOfOwner } from "@/lib/company";
@@ -110,7 +111,7 @@ export async function POST(req: Request) {
         ? listJson<ChatMessage>(`tmax/chat/${companyId}/`).catch(() => [] as ChatMessage[])
         : Promise.resolve([] as ChatMessage[]),
     ]);
-    const { passwordHash: _pw, tempPasswordHash: _tpw, ...account } = (user || {}) as StoredUser;
+    const { passwordHash: _pw, tempPasswordHash: _tpw, appleKey: _apple, ...account } = (user || {}) as StoredUser;
     const payload = {
       exportedAt: new Date().toISOString(),
       account,
@@ -210,6 +211,8 @@ export async function POST(req: Request) {
     for (const path of [marketPath(me.email), ...passPaths(me.email), `tmax/byok/${enc(me.email)}.json`, `tmax/availability/${enc(me.email)}.json`]) await deleteJson(path).catch(() => undefined);
     // Keine verwaisten Rechte: KI-Zugänge (MCP) enden mit dem Konto.
     await revokeTokensOf(me.email).catch(() => 0);
+    // Apple verlangt, dass „Mit Apple anmelden“ mit dem Konto endet.
+    await forgetApple(me);
     await deleteJson(userPath(me.email));
     await recordAudit({
       actorEmail: me.email,

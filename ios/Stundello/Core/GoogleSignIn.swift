@@ -8,7 +8,7 @@ import SwiftUI
 final class GoogleSignIn: NSObject, ASWebAuthenticationPresentationContextProviding {
     private var session: ASWebAuthenticationSession?
 
-    struct Providers: Decodable { var google: Bool? }
+    struct Providers: Decodable { var google: Bool?; var appleApp: Bool? }
     struct Cancelled: Error {}
 
     func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
