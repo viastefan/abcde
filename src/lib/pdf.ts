@@ -8,6 +8,7 @@ import { BRAND } from "./brand";
 import { coordsText } from "./geo";
 import type { PayrollRow } from "./payroll";
 import { breakMsTotal, driveMsTotal, formatDuration, formatEuro, netMs, type Invoice, type PayrollSettings, type Shift } from "./types";
+import { storedFile } from "./stored-file";
 
 import { sealPdf } from "./pdf-proof";
 const PAGE_W = 595.28; // A4
@@ -333,23 +334,12 @@ async function signatureBlock(
   );
 }
 
-/** Unterschrifts-Bild (PNG/JPG als Data-URL oder http-URL) ins PDF einbetten — Fehler bleiben still. */
+/** Unterschrifts-Bild (PNG/JPG, Data-URL oder Adresse aus der Ablage) ins PDF einbetten — Fehler bleiben still. */
 async function signatureImage(doc: PDFDocument, imageUrl: string) {
   try {
-    let bytes: Uint8Array | null = null;
-    let isPng = false;
-    if (imageUrl.startsWith("data:image/")) {
-      const match = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/.exec(imageUrl);
-      if (!match) return null;
-      bytes = new Uint8Array(Buffer.from(match[2], "base64"));
-      isPng = match[1].includes("png");
-    } else if (imageUrl.startsWith("http")) {
-      const res = await fetch(imageUrl, { signal: AbortSignal.timeout(15_000) });
-      if (!res.ok) return null;
-      bytes = new Uint8Array(await res.arrayBuffer());
-      isPng = (res.headers.get("content-type") || "").includes("png");
-    }
+    const bytes = await storedFile(imageUrl);
     if (!bytes) return null;
+    const isPng = bytes[0] === 0x89;
     return isPng ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
   } catch {
     return null;
