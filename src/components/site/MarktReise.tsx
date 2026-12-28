@@ -249,9 +249,13 @@ function Reise() {
     const mass = () => {
       W = buehne.offsetWidth; H = buehne.offsetHeight; B = Math.min(W, H) * (W < 860 ? 0.3 : 0.2);
       const klein = W < 860, sv = auftakt.offsetHeight, oben = klein ? 6 : 34, kante = karte.offsetTop + (klein ? 34 : 44);
+      // Niedrige Handys (iPhone SE): die Stadt samt Preisschild passt zwischen Kopfzeile und Überschrift.
+      const texte = klein ? document.querySelector<HTMLElement>(".mz-auftakt .mz-tx h1") : null;
+      const frei = texte ? texte.getBoundingClientRect().top - (texte.closest(".mz-auftakt")?.getBoundingClientRect().top ?? 0) : sv;
+      const stadt = Math.min(W * 1.18, sv * 0.68, Math.max(200, (frei - 42) / 0.76));
       const s1 = Math.min(W * (klein ? 1.06 : 0.5), kante - oben), kmitte = karte.offsetLeft + karte.offsetWidth / 2;
       P = [
-        klein ? { x: W * 0.5, y: sv * 0.3, s: Math.min(W * 1.18, sv * 0.68) } : { x: W * 0.745, y: H * 0.52, s: Math.min(H * 1.02, W * 0.56) },
+        klein ? { x: W * 0.5, y: Math.max(sv * 0.3, 40 + stadt * 0.417), s: stadt } : { x: W * 0.745, y: H * 0.52, s: Math.min(H * 1.02, W * 0.56) },
         { x: kmitte, y: kante - s1 / 2, s: s1 },
         klein ? { x: W * 0.5, y: H * 0.37, s: Math.max(W * 1.22, H * 0.54) } : { x: W * 0.7, y: H * 0.47, s: Math.min(H * 1.08, W * 0.62) },
       ];

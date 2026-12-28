@@ -86,7 +86,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
     & .site-scope .mz-profil { right: 20px; bottom: calc(var(--mz-h) - 100svh + 40px + clamp(206px, 29svh, 250px)); width: 214px; padding: 16px; } & .site-scope .mz-st i { width: 24px; height: 24px; }
     & .site-scope .mz-in4 img { object-position: 51% 20%; } & .site-scope .mz-l4 .mz-schleier { background: linear-gradient(0deg, rgb(60 143 235 / .98) 0%, rgb(66 149 239 / .9) 36%, rgb(75 155 240 / .1) 70%, transparent); }
     & .site-scope .mz-sterne { left: 18px; right: auto; bottom: calc(var(--mz-h) - 100svh + 40px + clamp(214px, 30svh, 258px)); }
-    & .site-scope .mz .mf-siegel { width: 88px; right: 14px; top: calc(var(--kopf-h, 64px) + 4px); } & .site-scope .mz .mf-siegel b { font-size: 23px; }
+   
   }
 
   /* ── Wunsch-Garantie mit gebauter 3D-Szene (Stefan, 27.12.2026: „noch geiler darstellen") ── */
@@ -140,5 +140,18 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   & .site-scope header.site-head .site-menu .smx-lang { display: flex; align-items: center; min-height: 44px; margin: 0 0 0 -9px !important; } & .site-scope header.site-head .site-menu .lgs-pop { left: 9px !important; }
   & .site-scope header.site-head .site-menu .smx-acts { position: sticky; bottom: 0; z-index: 2; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 6px 0 0; padding: 4px 0 12px; background: var(--color-paper); } & .site-scope header.site-head .site-menu .smx-acts::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 14px; background: linear-gradient(0deg, var(--color-paper), transparent); pointer-events: none; }
   & .site-scope header.site-head .site-menu .smx-acts > a { width: 100%; height: 42px !important; min-height: 0 !important; max-height: none !important; margin: 0 !important; border-radius: 10px !important; font-size: 16px !important; font-weight: 560 !important; }
+
+  /* Beta als schwebendes Schild aus Glas statt rundem Siegel (Stefan, 28.12.2026: „noch das beta hier oben moderner machen") */
+  & .site-scope main .mf-beta { position: absolute; z-index: 5; right: clamp(16px, 4.4vw, 72px); top: calc(var(--kopf-h, 72px) + clamp(16px, 4vh, 44px)); margin: 0 !important; max-width: none !important; perspective: 700px; color: #fff !important; animation: beta-da .9s cubic-bezier(.2, 1, .3, 1) .35s backwards; }
+  & .site-scope main .mf-beta > span { position: relative; display: grid; justify-items: start; gap: 6px; padding: 18px 26px 19px 23px; border-radius: 26px; isolation: isolate; overflow: hidden; background: linear-gradient(150deg, rgb(255 255 255 / .56), rgb(255 255 255 / .12) 44%, rgb(255 255 255 / .16) 70%, rgb(255 255 255 / .4)), rgb(74 150 240 / .62); box-shadow: inset 0 1.5px 1px rgb(255 255 255 / .85), inset 0 -1.5px 2px rgb(255 255 255 / .35), inset 10px 12px 26px -14px rgb(255 255 255 / .7), inset -12px -14px 30px -16px rgb(24 90 180 / .45), 0 30px 50px -24px rgb(12 58 128 / .6), 0 6px 14px -8px rgb(12 58 128 / .35); transform: rotateX(8deg) rotateY(-14deg) rotateZ(3deg); animation: beta-schwebt 7s ease-in-out infinite; }
+  & .site-scope main .mf-beta > span::after { content: ""; position: absolute; z-index: -1; inset: -40% -60%; background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / .55) 49%, rgb(255 255 255 / .12) 53%, transparent 58%); animation: beta-licht 7s cubic-bezier(.5, 0, .2, 1) infinite; }
+  & .site-scope main .mf-beta b { font-size: clamp(38px, 3.9vw, 58px); line-height: .95; font-weight: 600; letter-spacing: -.055em; } & .site-scope main .mf-beta small { font-size: 16px; line-height: 20px; font-weight: 560; white-space: nowrap; }
+  @media (max-width: 860px) { & .site-scope main .mf-beta { right: 14px; top: calc(var(--kopf-h, 64px) + 8px); } & .site-scope main .mf-beta > span { gap: 2px; padding: 11px 14px 11px 13px; border-radius: 18px; background: linear-gradient(150deg, rgb(255 255 255 / .5), rgb(255 255 255 / .08) 44%, rgb(255 255 255 / .1) 70%, rgb(255 255 255 / .34)), rgb(66 143 236 / .86); } & .site-scope main .mf-beta b { font-size: 26px; } & .site-scope main .mf-beta small { max-width: 80px; font-size: 12px; line-height: 15px; white-space: normal; } }
+  @media (prefers-reduced-motion: reduce) { & .site-scope main .mf-beta, & .site-scope main .mf-beta > span, & .site-scope main .mf-beta > span::after { animation: none; } & .site-scope main .mf-beta > span::after { display: none; } }
+  /* Ganz niedrige Handys (iPhone SE): Tasten nebeneinander und Überschrift kleiner, damit die Stadt Platz hat */
+  @media (max-width: 860px) and (max-height: 620px) { & .site-scope main .mz-auftakt .mz-acts { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; } & .site-scope main .mz-auftakt .mz-acts > a { width: 100% !important; min-width: 0; padding: 0 8px !important; } & .site-scope main .mz-auftakt h1 { font-size: 36px !important; } & .site-scope main .mz-auftakt h1 span:last-child { font-size: 20px !important; } }
 }
 @keyframes mz-schwebt { 50% { transform: translateY(-7px); } }
+@keyframes beta-da { from { opacity: 0; transform: translateY(-24px) scale(.8); } }
+@keyframes beta-schwebt { 50% { transform: translateY(-9px) rotateX(5deg) rotateY(-6deg) rotateZ(1.5deg); } }
+@keyframes beta-licht { 0%, 35% { transform: translateX(-60%); } 75%, 100% { transform: translateX(60%); } }
