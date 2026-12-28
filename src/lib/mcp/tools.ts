@@ -88,7 +88,7 @@ function todayStr(): string {
 /** Kontext aus einem Zugriffs-Token (MCP) aufbauen. */
 export async function contextFromToken(token: ApiToken): Promise<McpContext | null> {
   const account = await findUser(token.userEmail);
-  if (!account) return null;
+  if (!account || account.blockedAt) return null;
   const company = await companyById(token.companyId);
   if (!company) return null;
   const isAdmin = company.ownerEmail === account.email.toLowerCase();

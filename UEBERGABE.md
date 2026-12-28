@@ -5,6 +5,12 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 28.12.2026, 16:15: Betreiber-Bereich, Raum-Schild ausgebaut, Bewertungen (auf main, NICHT live)
+- `/betreiber`, Sterne und Team-Funktionen am Raum-Schild, Bewertungen für Leitung und Auftraggeber (Web, iPhone, Android), Abschnitt auf Startseite und Gebäudereinigung. Regeln in AGENTS.md.
+- Geprüft: `betreiber-check` gegen die lokale Fassung, Schild und Bewertungen im Browser, hell und dunkel, Handy und Rechner. Nicht geprüft: echte Authenticator-App, Lob-Push auf einem echten Handy.
+- OFFEN (Stefan, gleich nach dem Live-Gang): `/betreiber` öffnen, mit info@stundello.com anmelden, Authenticator-App verbinden, Ersatz-Codes sichern. Für das eigene Konto zusätzlich `BETREIBER_EMAILS` in Vercel setzen.
+- Handy und alle Ersatz-Codes weg: den Datensatz unter `tmax/betreiber/zugang/` in der Datenbank löschen, dann neu einrichten.
+
 ## 28.12.2026, 15:35: „Stefan von Stundello schreibt mit dir" (live seit 28.12., 15:45, sw v526)
 - Persönliche Antworten aus `/anfragen` tragen Foto, S und Absendername, in der Sprache der Anfrage. In der App steht das Foto am Hinweis. Regel in AGENTS.md.
 - Nebenbei behoben: In der Klartext-Fassung aller Mails stand oben der Stil-Code aus dem Kopf.

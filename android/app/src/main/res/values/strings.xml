@@ -99,6 +99,7 @@
     <string name="area_forms">Formulare</string>
     <string name="area_incidents">Unfall melden</string>
     <string name="area_complaints">Beanstandungen</string>
+    <string name="area_ratings">Bewertungen</string>
     <string name="lw_away">Nicht am Objekt</string>
     <string name="lw_start_away">Start nicht am Objekt</string>
     <string name="lw_far">%1$s entfernt</string>

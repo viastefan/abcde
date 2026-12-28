@@ -1,3 +1,5 @@
+import SiteSchild from "@/components/site/SiteSchild";
+import { signQr } from "@/lib/signs-qr";
 import SiteIcon from "@/components/site/SiteIcon";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -175,6 +177,8 @@ export default async function GebaeudereinigungPage() {
             </div>
           </LiveReveal>
         </section>
+
+        <SiteSchild qr={signQr("https://www.stundello.de/r/muster")} />
 
         <section className="gr-arts site-keep">
           <h2>{t("site.gr.a.h")}</h2>

@@ -1,3 +1,5 @@
+import SiteSchild from "@/components/site/SiteSchild";
+import { signQr } from "@/lib/signs-qr";
 import WunschGarantie from "@/components/site/WunschGarantie";
 import HeroWelt from "@/components/HeroWelt";
 import HeroBuehne from "@/components/site/HeroBuehne";
@@ -66,6 +68,9 @@ const jsonLd = {
   ],
 };
 
+/** Echter Code zum Scannen, gerechnet beim Bauen: führt auf das Muster, das nichts speichert. */
+const MUSTER = signQr("https://www.stundello.de/r/muster");
+
 export default function Home() {
   return (
     <div className={siteScopeClass}>
@@ -93,6 +98,7 @@ export default function Home() {
         <div className="wg-start-huelle"><WunschGarantie art="start" /></div>
         <SiteVergleich />
         <SiteLive />
+        <SiteSchild qr={MUSTER} />
         <SiteDaten />
         {/* Zwei Abschnitte weniger (Stefan, 28.12.2026, 14:34): „Für jeden Teil deines Betriebs" steht ausführlich unter /funktionen, das Team-Band unter /marktplatz. */}
         <SiteBanner />

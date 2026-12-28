@@ -194,6 +194,16 @@ export async function enqueueMail(opts: {
   return attemptDelivery(job);
 }
 
+/** Eine gescheiterte Mail noch einmal versuchen (Betreiber-Bereich). */
+export async function resendMail(id: string): Promise<boolean> {
+  let go = false;
+  const job = await updateJson<MailJob>(jobPath(id), (m) => {
+    go = m?.status === "failed" && Boolean(m.html);
+    return m && go ? { ...m, status: "pending", attempts: 0, nextAttemptAt: new Date().toISOString() } : undefined;
+  });
+  return go && job ? attemptDelivery(job) : false;
+}
+
 /** Fällige Einträge erneut versuchen (Hintergrund-Job). */
 export async function processMailQueue(
   limit = 20,
