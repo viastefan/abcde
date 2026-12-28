@@ -5,6 +5,10 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 28.12.2026, 15:35: „Stefan von Stundello schreibt mit dir" (live seit 28.12., 15:45, sw v526)
+- Persönliche Antworten aus `/anfragen` tragen Foto, S und Absendername, in der Sprache der Anfrage. In der App steht das Foto am Hinweis. Regel in AGENTS.md.
+- Nebenbei behoben: In der Klartext-Fassung aller Mails stand oben der Stil-Code aus dem Kopf.
+
 ## 28.12.2026, 15:20: Datensätze in der Datenbank (live gestellt mit Stefans Ja)
 - Ziel: unter 10 Cent am Tag. Abfragen ruhen ohne Zuschauer (`lib/active.ts`), Datensätze in Postgres (`lib/store-db.ts`), Dateien bleiben im Blob. Messwerte und Ablauf: `docs/speicher-datenbank.md`.
 - Vercel, nur Production: `STUNDELLO_DATABASE_URL` (ohne Passwort), `STUNDELLO_DATABASE_PASSWORD`, `SCHIFTA_DATA_BACKEND=postgres`. Supabase-Projekt `stundello`, Frankfurt.
@@ -12,7 +16,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Geprüft gegen lokales Postgres: `e2e-core-flow` 483 Schritte, dieselben neun Fehler wie mit Datei-Speicher ohne `E2E_DATA_DIR`.
 - Datensicherung liest die Datenbank seit 15:48 mit, über den eigenen Lese-Zugang `stundello_sicherung` (686 von 686 Einträgen abgeholt, in der Datenbank nachgesehen). Wo das Haupt-Passwort liegt, ist nicht festgehalten; in Vercel ist es nicht lesbar.
 
-## 28.12.2026, 14:45: Anfragen und Support automatisch, Push aufs Handy (Branch, NICHT live)
+## 28.12.2026, 14:45: Anfragen und Support automatisch, Push aufs Handy (live seit 28.12., 15:26, sw v525)
 - Vorher kam von Website-Anfragen vermutlich nichts bei Stefan an: Mail und Liste hingen an `SCHIFTA_LEADS_TO`, und die Variable fehlt in der Vercel-Liste vom 28.12.
 - Neu: `lib/anfragen.ts`, Seite `/anfragen` mit eigenem Zeichen für den Home-Bildschirm, Push über die vorhandenen VAPID-Schlüssel. Regeln in AGENTS.md.
 - Geprüft: `anfragen-check` (nachgebauter Push-Dienst), Bilder hell, dunkel, breit. Nicht geprüft: Push auf einem echten iPhone, Versand über Resend.
@@ -20,7 +24,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Normale Mails an info@ lösen keinen Push der App aus, die meldet die Gmail-App.
 
 
-## 28.12.2026: Plus und Ultra nur für Firmen (auf main, NICHT live)
+## 28.12.2026: Plus und Ultra nur für Firmen (live seit 28.12., 15:26)
 - Eigenes Plus für Einzelne ist weg (Server, Web, Texte). Ohne Stripe-Schlüssel antwortet das Buchen mit 503, vorher gab es Plus und Ultra geschenkt. Nach der Kasse öffnet `?tarif=gebucht` die Tarife und wartet auf die Freischaltung. Gekündigte Firmen ohne Stripe-Abo stuft der Zeit-Job nach der Frist zurück.
 - Firmen, die schon ohne Bezahlung auf Plus oder Ultra stehen, bleiben so. Vor dem ersten Kunden durchsehen.
 - OFFEN (Stefan): `SCHIFTA_TARIF_FREI` mit der eigenen Adresse in Vercel setzen, um selbst frei umzuschalten. Stripe einschalten: Abschnitt „Abrechnung". Schritte: `docs/stripe.md`.

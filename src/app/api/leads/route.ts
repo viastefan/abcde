@@ -60,6 +60,7 @@ export async function POST(req: Request) {
       { status: 400 },
     );
   }
+  const lang = mailLang((body as Record<string, unknown>).lang);
   const lead = await saveWebsiteLead({
     topic,
     name: cleanName,
@@ -68,8 +69,8 @@ export async function POST(req: Request) {
     page,
     source,
     booking,
+    lang,
   });
-  const lang = mailLang((body as Record<string, unknown>).lang);
   // Gespeichert ist sie. Alles Weitere läuft nach der Antwort, damit niemand auf den Mail-Dienst wartet.
   after(async () => {
     await pushAnsTeam(lead.topic === "support" ? "support" : "anfrage", lead.id, lead.topicLabel);

@@ -107,18 +107,27 @@ export async function listeAnfragen(): Promise<Anfrage[]> {
 
 const finde = async (id: string) => (await listeAnfragen()).find((a) => a.id === id) || null;
 
+/** Kopf jeder persönlichen Antwort. Nie in automatischen Mails: dort schreibt Stundello, nicht Stefan. */
+const SCHREIBT: Record<MailLang, { name: string; satz: string }> = {
+  de: { name: "Stefan von Stundello", satz: "Stefan von Stundello schreibt mit dir" },
+  en: { name: "Stefan from Stundello", satz: "Stefan from Stundello is writing to you" },
+  pl: { name: "Stefan ze Stundello", satz: "Pisze do Ciebie Stefan ze Stundello" },
+  ru: { name: "Stefan, Stundello", satz: "Тебе пишет Стефан из Stundello" },
+};
+
 /** Antwort des Teams, erst nach dem Tippen auf „Senden". Geht als Mail von info@ raus, in der App zusätzlich als Nachricht. */
 export async function antworten(id: string, text: string): Promise<{ ok: false } | { ok: true; raus: boolean }> {
   const a = await finde(id);
   if (!a || a.kontaktArt !== "email") return { ok: false };
+  const x = SCHREIBT[mailLang((await getJson<WebsiteLead>(`tmax/leads/${id}.json`))?.lang)];
   const raus = await sendMail({
-    to: a.kontakt, from: KONTAKT_MAIL, replyTo: KONTAKT_MAIL, subject: a.art === "support" ? "Zu deiner Meldung bei Stundello" : "Deine Anfrage bei Stundello",
-    html: mailLayout({ headline: a.art === "support" ? "Zu deiner Meldung" : "Zu deiner Anfrage", brief: text }),
+    to: a.kontakt, from: KONTAKT_MAIL, fromName: x.name, replyTo: KONTAKT_MAIL, subject: a.art === "support" ? "Zu deiner Meldung bei Stundello" : "Deine Anfrage bei Stundello",
+    html: mailLayout({ headline: x.satz, foto: `${appBaseUrl()}/brand/mail-stefan.png`, preheader: text.split("\n").filter(Boolean)[1] || x.satz, brief: text }),
   });
   const wish = (await alleWuensche()).find((w) => w.id === id);
   if (wish) {
     await problemAntwort(wish, text);
-    await notifyUser({ userEmail: wish.email, companyId: wish.companyId, kind: "wish.status", title: "Antwort auf deine Meldung", body: text }).catch(() => undefined);
+    await notifyUser({ userEmail: wish.email, companyId: wish.companyId, kind: "team.reply", title: SCHREIBT.de.satz, body: text }).catch(() => undefined);
   } else await answerLead(id, text);
   return { ok: true, raus };
 }
