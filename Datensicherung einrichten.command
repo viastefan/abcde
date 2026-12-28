@@ -18,22 +18,44 @@ HOLE() { security find-generic-password -a stundello -s "$1" -w 2>/dev/null; }
 # Über die Eingabe statt als Argument, damit der Wert nicht in der Prozessliste steht.
 MERKE() { printf 'add-generic-password -U -a stundello -s "%s" -w "%s"\n' "$1" "$2" | security -i >/dev/null 2>&1; [ "$(HOLE "$1")" = "$2" ]; }
 
-# 1. Schlüssel zum Speicher
-if [ -n "$(HOLE stundello-sicherung-token)" ]; then
-  read -k1 "NEU?Ein Schlüssel zum Speicher ist schon hinterlegt. Ersetzen? (j/n) "; echo
-else
-  NEU=j
+# 1. Programm an einen festen Ort, unabhängig vom Projektordner
+mkdir -p "$PROG" "$ABLAGE" "$HOME/Library/LaunchAgents"
+cp scripts/sicherung.mjs "$PROG/sicherung.mjs" || ENDE "Das Programm ließ sich nicht kopieren."
+echo '{"private":true,"type":"module","dependencies":{"@vercel/blob":"2.9.0"}}' > "$PROG/package.json"
+( cd "$PROG" && npm install --no-audit --no-fund --silent ) || ENDE "Ein Baustein ließ sich nicht laden. Internet prüfen und noch einmal."
+cat > "$PROG/lauf.sh" <<'LAUF'
+#!/bin/zsh
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+[ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh"
+cd "$(dirname "$0")" || exit 1
+if ! command -v node >/dev/null 2>&1; then
+  osascript -e 'display notification "Node.js fehlt, es wird nichts gesichert." with title "Stundello Datensicherung"'
+  exit 1
 fi
-if [ "$NEU" = "j" ]; then
-  echo "Schlüssel des Speichers stundello-privat einfügen (SICHERUNG_READ_WRITE_TOKEN aus Vercel, beginnt mit vercel_blob_rw_). Er bleibt unsichtbar."
-  read -rs "T?Schlüssel: "; echo
-  T="${T//[[:space:]\"]/}"
-  [[ "$T" =~ '^vercel_blob_rw_[A-Za-z0-9]+_[A-Za-z0-9_]+$' ]] || ENDE "Das ist kein Schlüssel eines Blob-Speichers. Es wurde nichts geändert."
-  MERKE stundello-sicherung-token "$T" || ENDE "Der Schlüsselbund hat den Schlüssel nicht angenommen."
-  unset T
-fi
+exec node sicherung.mjs "$@"
+LAUF
+chmod 700 "$PROG/lauf.sh"
 
-# 2. Schlüssel der Sicherung
+# 2. Schlüssel zum Speicher, wird sofort geprüft und erst dann gespeichert
+PASST() { SICHERUNG_TOKEN="$1" "$PROG/lauf.sh" verbindung; }
+if [ -n "$(HOLE stundello-sicherung-token)" ]; then
+  echo "Ein Schlüssel zum Speicher ist schon hinterlegt, ich prüfe ihn."
+  PASST "$(HOLE stundello-sicherung-token)" && GUT=j
+fi
+until [ "$GUT" = "j" ]; do
+  echo
+  echo "Schlüssel des Speichers stundello-privat einfügen (SICHERUNG_READ_WRITE_TOKEN aus Vercel)."
+  echo "Genau einmal Cmd+V, dann Enter. Du siehst dabei nichts, das ist richtig so. Abbrechen: Ctrl+C."
+  read -rs "T?Schlüssel: " || ENDE "Abgebrochen."; echo
+  T="${T//[[:space:]\"]/}"
+  T="${T#SICHERUNG_READ_WRITE_TOKEN=}"
+  [ -n "$T" ] && PASST "$T" || continue
+  MERKE stundello-sicherung-token "$T" || ENDE "Der Schlüsselbund hat den Schlüssel nicht angenommen."
+  GUT=j
+done
+unset T
+
+# 3. Schlüssel der Sicherung
 if [ -z "$(HOLE stundello-sicherung-schluessel)" ]; then
   if [ -d "$ABLAGE/staende" ] && [ -n "$(ls "$ABLAGE/staende")" ]; then
     echo "Hier liegt schon eine Sicherung. Bitte ihren Schlüssel aus deiner Passwort-App einfügen."
@@ -55,24 +77,6 @@ if [ -z "$(HOLE stundello-sicherung-schluessel)" ]; then
   MERKE stundello-sicherung-schluessel "$S" || ENDE "Der Schlüsselbund hat den Schlüssel nicht angenommen."
   unset S
 fi
-
-# 3. Programm an einen festen Ort, unabhängig vom Projektordner
-mkdir -p "$PROG" "$ABLAGE" "$HOME/Library/LaunchAgents"
-cp scripts/sicherung.mjs "$PROG/sicherung.mjs" || ENDE "Das Programm ließ sich nicht kopieren."
-echo '{"private":true,"type":"module","dependencies":{"@vercel/blob":"2.9.0"}}' > "$PROG/package.json"
-( cd "$PROG" && npm install --no-audit --no-fund --silent ) || ENDE "Ein Baustein ließ sich nicht laden. Internet prüfen und noch einmal."
-cat > "$PROG/lauf.sh" <<'LAUF'
-#!/bin/zsh
-export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
-[ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh"
-cd "$(dirname "$0")" || exit 1
-if ! command -v node >/dev/null 2>&1; then
-  osascript -e 'display notification "Node.js fehlt, es wird nichts gesichert." with title "Stundello Datensicherung"'
-  exit 1
-fi
-exec node sicherung.mjs "$@"
-LAUF
-chmod 700 "$PROG/lauf.sh"
 
 # 4. Erste Sicherung und Prüfung
 echo "Die erste Sicherung läuft …"

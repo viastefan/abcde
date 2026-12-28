@@ -4,6 +4,7 @@
  * Anleitung: docs/datensicherung.md. Der Store wird beim Sichern nur gelesen.
  *
  *   node sicherung.mjs sichern [--wenn-faellig]     neuer Stand; mit --wenn-faellig nur, wenn der letzte über 20 Stunden alt ist
+ *   node sicherung.mjs verbindung                   prüft nur den Schlüssel zum Speicher
  *   node sicherung.mjs liste                        vorhandene Stände
  *   node sicherung.mjs pruefen [--stand=…]          entschlüsselt alles und vergleicht die Prüfsummen
  *   node sicherung.mjs zurueck --nach=ORDNER        in einen leeren Ordner (läuft mit SCHIFTA_DATA_BACKEND=file)
@@ -134,6 +135,21 @@ async function jeder(items, fn, breit = 8) {
 
 /* ── Befehle ───────────────────────────────────────────────────────────── */
 
+/** Für die Einrichtung: sagt, was am eingefügten Schlüssel nicht stimmt. Die Kennung des Speichers ist kein Geheimnis. */
+async function verbindung() {
+  const t = token();
+  if (t.split("vercel_blob_rw_").length > 2) stop("Der Schlüssel wurde zweimal eingefügt. Bitte genau einmal.");
+  let seite;
+  try { seite = await list({ token: t, limit: 1, abortSignal: AbortSignal.timeout(20_000) }); } catch (e) {
+    if (/access denied/i.test(e?.message)) stop(`Vercel lehnt diesen Schlüssel ab (Speicher ${storeVon(t)}, ${t.length} Zeichen). Bitte SICHERUNG_READ_WRITE_TOKEN neu und vollständig kopieren.`);
+    if (/store does not exist/i.test(e?.message)) stop(`Den Speicher ${storeVon(t)} gibt es nicht. Bitte den Schlüssel neu kopieren.`);
+    throw e;
+  }
+  const art = seite.blobs[0] && new URL(seite.blobs[0].url).hostname.split(".")[1];
+  if (art === "public") stop("Dieser Schlüssel gehört zum alten, öffentlichen Speicher. Gebraucht wird der von stundello-privat.");
+  console.log("Der Schlüssel passt.");
+}
+
 async function sichern() {
   const davor = staende().at(-1);
   if (opt["wenn-faellig"] && davor && Date.now() - zeitVon(davor) < FAELLIG_NACH) return;
@@ -253,10 +269,11 @@ function melde(text) {
 
 try {
   if (befehl === "sichern") await sichern();
+  else if (befehl === "verbindung") await verbindung();
   else if (befehl === "liste") for (const s of staende()) console.log(`${s}  ${Object.keys(lies(s).eintraege).length} Einträge`);
   else if (befehl === "pruefen") pruefen();
   else if (befehl === "zurueck") await zurueck();
-  else stop("Befehle: sichern, liste, pruefen, zurueck. Mehr in docs/datensicherung.md.");
+  else stop("Befehle: sichern, verbindung, liste, pruefen, zurueck. Mehr in docs/datensicherung.md.");
 } catch (e) {
   const text = e instanceof Abbruch ? e.message : `Fehler: ${String(e?.message || e).slice(0, 200)}`;
   const letzter = staende().at(-1);
