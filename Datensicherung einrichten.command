@@ -25,7 +25,7 @@ else
   NEU=j
 fi
 if [ "$NEU" = "j" ]; then
-  echo "Schlüssel des Speichers stundello-privat einfügen (beginnt mit vercel_blob_rw_). Er bleibt unsichtbar."
+  echo "Schlüssel des Speichers stundello-privat einfügen (SICHERUNG_READ_WRITE_TOKEN aus Vercel, beginnt mit vercel_blob_rw_). Er bleibt unsichtbar."
   read -rs "T?Schlüssel: "; echo
   T="${T//[[:space:]\"]/}"
   [[ "$T" =~ '^vercel_blob_rw_[A-Za-z0-9]+_[A-Za-z0-9_]+$' ]] || ENDE "Das ist kein Schlüssel eines Blob-Speichers. Es wurde nichts geändert."

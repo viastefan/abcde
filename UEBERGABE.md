@@ -7,7 +7,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 ## 28.12.2026: Datensicherung vorbereitet (nicht eingerichtet)
 - `scripts/sicherung.mjs`, `Datensicherung einrichten.command`, Ablauf in `docs/datensicherung.md`. Läuft auf Stefans Mac, nicht auf dem Server: kein Build, keine neue Variable.
-- OFFEN: Stefan richtet sie nach dem Umschalten auf `stundello-privat` ein (Doppelklick), sichert `AUTH_SECRET` in der Passwort-App. Datenschutztext um die Kopie ergänzen, bevor echte Kunden kommen.
+- OFFEN: Stefan richtet sie ein (Doppelklick), sichert `AUTH_SECRET` in der Passwort-App. Datenschutztext um die Kopie ergänzen, bevor echte Kunden kommen.
 
 ## 28.12.2026, 11:30: Desktop neu, Fenster „KI verbinden", Prüfliste (auf main, NICHT live)
 - `desk-neu.css`, zwei Spalten auf „Heute", ruhige Reiter, `ConnectorWelcomeSheet` neu, Zeile „KI verbinden" in der Leiste. Verbinden mit Testkonto lokal durchgespielt (Claude), die echten Apps nicht.

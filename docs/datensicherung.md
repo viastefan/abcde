@@ -6,10 +6,14 @@ Konto gesperrt wird. Nichts davon kommt in GitHub oder ins Netz.
 
 ## Einrichten (Stefan, einmal, etwa fünf Minuten)
 
-Erst wenn die App mit dem neuen Speicher live ist, vorher ist er leer.
+Der neue Speicher ist seit 28.12.2026, 11:41 Uhr live.
 
-1. In Vercel den Schlüssel des Speichers `stundello-privat` kopieren (Storage → `stundello-privat`, „Read-Write Token",
-   beginnt mit `vercel_blob_rw_`). Nie in den Chat. Wo Vercel ihn genau zeigt, ist nicht geprüft; ist keiner zu finden: Bescheid geben.
+1. **Lesbaren Schlüssel holen.** `PRIVAT_READ_WRITE_TOKEN` ist „Sensitive" und lässt sich nicht mehr anzeigen. Deshalb eine zweite
+   Verbindung nur für Development, die Vercel [nicht als Sensitive speichert](https://vercel.com/docs/environment-variables/sensitive-environment-variables):
+   Storage → `stundello-privat` → Connect Project → `stundello`, nur **Development**, Prefix **SICHERUNG**, Haken bei
+   **Add a read-write token env var to this connection**. Danach steht unter Environment Variables `SICHERUNG_READ_WRITE_TOKEN`
+   zum Kopieren. Nie in den Chat. Die bestehende Verbindung mit PRIVAT nicht anfassen, ein neuer Build ist nicht nötig.
+   (Im Vercel-Fenster noch nicht ausprobiert. Lässt es keine zweite Verbindung zu: Bescheid geben.)
 2. Im Projektordner **Datensicherung einrichten** doppelklicken und den Schlüssel einfügen.
 3. Den angezeigten **Schlüssel der Sicherung** in der Passwort-App speichern. Ohne ihn ist die Sicherung wertlos.
 4. **`AUTH_SECRET`** ebenfalls in der Passwort-App haben. Lohn- und Steuerdaten sind damit zusätzlich verschlüsselt und nach
@@ -61,4 +65,5 @@ node scripts/sicherung.mjs zurueck --in-den-speicher --probe
   (`node scripts/sicherung-check.mjs`).
 - Vor den ersten echten Kunden: `/datenschutz` und `/daten` nennen nur Vercel als Ort und Löschen binnen 30 Tagen. Dort fehlt die
   verschlüsselte Kopie beim Anbieter in Deutschland und dass sie bis zu 30 Tage länger besteht. Ebenso im AV-Vertrag.
-- Der Schlüssel zum Speicher darf auch schreiben; einen reinen Leseschlüssel haben wir bei Vercel Blob nicht gefunden. Er liegt nur im Schlüsselbund.
+- Der Schlüssel zum Speicher darf auch schreiben; einen reinen Leseschlüssel haben wir bei Vercel Blob nicht gefunden.
+  Er liegt im Schlüsselbund und, für das Vercel-Team lesbar, in den Variablen für Development.
