@@ -184,7 +184,7 @@ so schnell bearbeitet werden. Sonst den Satz anpassen.
 | 5.1.1 Datenexport | Auskunft über eigene Daten | `SettingsView.swift`: „Meine Daten exportieren“, `POST /api/privacy` mit `action: "export"`, Datei zum Teilen |
 | Privacy-Manifest | Datentypen und Gründe für geschützte APIs | `Stundello/PrivacyInfo.xcprivacy`: Tracking aus, dieselben Datentypen wie oben, `NSPrivacyAccessedAPICategoryUserDefaults` mit Grund `CA92.1` (Sprache, Darstellung, Demo-Merker, ausgeblendete Personen) |
 | Export | Keine eigene Verschlüsselung | `project.yml`: `ITSAppUsesNonExemptEncryption: false` |
-| 3.1.1, 3.1.3 | Keine Käufe am System vorbei | Die App verkauft nichts, zeigt keine Preise und sagt nicht, wo man den Tarif wechselt oder kauft (seit 28.12.2026 auch nicht mehr bei den Räumen und in der Planung). Den Namen des Tarifs zeigt sie (`TarifTag`, `MyPlanCard`, „Ab Plus dabei“). Offene Fragen dazu in Abschnitt 3 |
+| 3.1.1, 3.1.3 | Keine Käufe am System vorbei | Die App verkauft nichts, zeigt keine Preise und sagt nicht, wo man den Tarif wechselt oder kauft (seit 28.12.2026 auch nicht mehr bei den Räumen und in der Planung). Den Namen des Tarifs zeigt sie (`TarifTag`, `MyPlanCard`, „Ab Plus dabei“). Näheres in Abschnitt 3, Punkte 8 und 9 |
 | 4.2 | Echte native App | Alle Ansichten sind SwiftUI (`Stundello/Views/`), nur die Karte im Marktplatz ist eingebettet (`MarketMap.swift`). Datenschutz und Impressum öffnen sich im Browser des Systems |
 | 4.8 | Anmeldung mit Drittanbietern | Neben dem E-Mail-Code gibt es Google (`GoogleSignIn.swift`) und „Mit Apple anmelden“ (`AppleSignInKey.swift`, `lib/apple-app.ts`). Im Bau für den App Store erscheint Google nur zusammen mit Apple. Eingeschaltet, sobald `APPLE_TEAM_ID`, `APPLE_KEY_ID` und `APPLE_PRIVATE_KEY` in Vercel stehen. Beim Löschen des Kontos wird der Zugang bei Apple widerrufen; löscht das Team ein Inhaber-Konto von Hand, vorher `forgetApple` aufrufen |
 | 1.2 | Nutzergenerierte Inhalte | `ChatView.swift`: langes Drücken auf eine fremde Nachricht, „Nachricht melden“ mit Grund, „Blockieren“ (`ChatSafety.swift`), Kontakt unter Mehr, Hilfe und Kontakt. Im Marktplatz lassen sich Personen und Aufträge melden und blockieren (`MarketSheets.swift`). Der Chat ist nicht öffentlich, nur Menschen derselben Firma |
@@ -211,16 +211,19 @@ so schnell bearbeitet werden. Sonst den Satz anpassen.
    ohne Transparenz. Am Gerät ansehen.
 7. **Übersetzungen** (Englisch, Polnisch, Russisch) wurden ohne
    Muttersprachler geschrieben; vor dem Start gegenlesen lassen.
-8. **Tarif und Regel 3.1.1 (gelesen am 28.12.2026):** Die App darf anderswo
-   gekaufte Tarife freischalten, wenn sie nur an Firmen für ihre Beschäftigten
-   verkauft wird (3.1.3(c)). Verkäufe an Einzelne müssen über den In-App-Kauf
-   laufen. Das eigene Plus für eine einzelne Person (`eigenerTarif`,
-   `bookOwnPlan`) passt nicht dazu. In der EU gilt schon ein Hinweis ohne
-   Link als Angebot außerhalb der App: Er braucht Apples Berechtigung
-   „StoreKit External Purchases or Offers Entitlement“, die wir nicht haben.
-9. **„Leitung um Plus bitten“:** am 28.12.2026 aus der iPhone-App genommen,
-   im Web gibt es die Taste weiter. Die Leitung sieht deren Mitteilung
-   „Buchst du Plus für die Firma …“ auch in der iPhone-App (`api/me/plan`).
+8. **Tarif und Regel 3.1.1, erledigt am 28.12.2026:** Plus und Ultra gibt es nur
+   noch für Firmen (PR 11). Die Inhaberin bucht im Web, das Team ist
+   automatisch dabei, niemand bucht für sich allein. Darauf stützen wir uns
+   bei der Ausnahme 3.1.3(c): Anderswo an Firmen für ihre Beschäftigten
+   verkaufte Tarife darf die App freischalten. Ob Apple das so sieht,
+   entscheidet erst die Prüfung. In der App weiter keinen Hinweis geben, wo
+   man bucht: In der EU gilt schon ein Hinweis ohne Link als Angebot und
+   braucht Apples Berechtigung „StoreKit External Purchases or Offers
+   Entitlement“, die wir nicht haben.
+9. **„Leitung um Plus bitten“, erledigt am 28.12.2026:** aus der iPhone-App
+   genommen, im Web gibt es die Taste weiter. Die Mitteilung an die Leitung
+   erscheint auch in der iPhone-App, sagt aber nicht mehr, dass oder wo man
+   bucht (`api/me/plan`). So soll es bleiben.
 10. **„Mit Apple anmelden“ einschalten** (braucht das bezahlte Apple Developer
     Program): Bei der App-ID `de.stundello.app` die Fähigkeit „Sign in with
     Apple“ einschalten, unter Keys einen Schlüssel dafür anlegen (derselbe kann
