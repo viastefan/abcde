@@ -9,7 +9,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Live: „Heute" neu, „Bald", Marktplatz-Schutz, Nello-Fragen, neues `AUTH_SECRET` (Kopie im Schlüsselbund auf Stefans Mac, Eintrag „Stundello AUTH_SECRET").
 - Live geprüft: Anmelden, Registrieren, Beitreten, Lohndaten speichern und lesen, Lohn-Tabelle nur für die Leitung, 401 ohne Anmeldung, keine Warnung im Log.
 - Mit dem alten Schlüssel gespeicherte Lohndaten sind nicht mehr lesbar; Speichern darüber meldet 500. Abhilfe: Person aus dem Team nehmen, Leitung löscht die Lohndaten, neu aufnehmen.
-- OFFEN: „Karte zeigen" und Aussehen einmal echt im Browser ansehen. Neues Logo (PR 10) wartet auf Stefans Ja; Konflikte nur in `sw.js` und `AppStoreBar.tsx`.
+- OFFEN: „Karte zeigen" und Aussehen einmal echt im Browser ansehen.
 ## 28.12.2026, 14:20: stundello.com, info@stundello.com überall (Branch, NICHT live)
 - stundello.com und www.stundello.com leiten über Vercel (308) auf www.stundello.de. DNS liegt bei IONOS. Postfach info@stundello.com bei IONOS, support@stundello.com leitet dorthin.
 - Kontakt und Support überall info@stundello.com (`lib/kontakt.ts`, `lib/anbieter.ts`, `AppConfig.swift`, `build.gradle.kts`). Antworten auf App-Mails gehen dorthin; Mails einer Firma an ihre Kunden tragen keine Antwortadresse (`replyTo: null`).
