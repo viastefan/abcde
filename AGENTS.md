@@ -563,7 +563,8 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Abstände am Handy:** zwischen zwei Abschnitten höchstens 72 px, keine leere Farbfläche am Ende eines Kastens.
 
 ## Desktop und Prüfliste (Stefan, 28.12.2026, 10:58 und 11:10)
-- **Rechner-Ansicht:** Regeln in `styles/desk-neu.css` (steht als letzte in `globals.css`). „Heute" ab 1180 px in zwei Spalten: links Schicht, Aufgaben, Objekte, rechts Schnellzugriff und Team (`.hd-a`, `.hd-b`, `.hd-c`). Am Handy bleibt die alte Reihenfolge.
+- **Rechner-Ansicht:** Regeln in `styles/desk-neu.css` (steht als letzte in `globals.css`). „Heute" steht in `styles/desk-tag.css`, siehe nächster Punkt.
+- **„Heute" am breiten Rechner (28.12.2026, 11:32: „wie würde es Notion machen", 11:38: „Container cleaner"), ab 1260 px (`useWide`, `.heute-w`):** Schnellzugriff als eine Zeile, der Rest unter „Alle anzeigen". Eigene Schicht als EINE Fläche mit dem Foto des Objekts oben, nie Kasten im Kasten; Landkarte erst nach „Karte zeigen". Daneben der Tag des Teams als Zeitleiste (`TeamDay.tsx`), jeder Mensch einmal, mit Jetzt-Linie. Aufgaben mit Ansichten Liste, Nach Objekt, Nach Person (`TasksBoard wide`), die Wahl bleibt gemerkt. Darunter und am Handy gilt die alte Reihenfolge.
 - **Reiter** sind ruhig (helle Fläche auf Grau), nie eine blaue Pille. Karten außen 16 px Radius, innen 12.
 - **KI verbinden:** `ConnectorWelcomeSheet` kommt einmal nach der Einführung und jederzeit über „KI verbinden" unten in der Leiste. Kein Takt im Hintergrund, geprüft wird beim Zurückkehren.
 - **Vor jeder Oberfläche fragen:** Was sieht man zuerst (genau eine blaue Haupttaste)? Gibt es das Teil schon, und sieht Gleiches gleich aus? Kommt der Daumen hin, ist es in der Sonne lesbar? Ist das Wahrscheinliche schon gewählt? Was passiert nach dem Tippen?

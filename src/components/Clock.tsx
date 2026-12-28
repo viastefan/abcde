@@ -1346,6 +1346,11 @@ export default function Clock({
           startedAt={active ? clockTime(active.startAt) : ""}
           pausedAt={openBreak ? clockTime(openBreak.startAt) : ""}
           crew={dayCrew}
+          place={(() => {
+            const name = active ? activeObjectName : currentEntry ? entryName(currentEntry) : label.trim();
+            const s = name ? sites.find((x) => x.name.toLowerCase() === name.toLowerCase()) : undefined;
+            return s ? { name: s.name, address: s.address, lat: s.lat, lng: s.lng } : null;
+          })()}
           map={mapMarkers.length > 0 ? <GoogleMap markers={mapMarkers} height={190} plain /> : null}
           busy={busy}
           rowRef={timerRowRef}

@@ -29,6 +29,7 @@
 @import "./styles/hellblau.css";
 @import "./styles/reise.css";
 @import "./styles/desk-neu.css";
+@import "./styles/desk-tag.css";
 
 /* Darkmode über die Klasse .dark am <html> (Theme-Wahl in den
    Einstellungen: Hell / Dunkel / System — lib/theme.ts). */
