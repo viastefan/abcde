@@ -24,7 +24,6 @@ export const metadata: Metadata = {
 
 const DIENSTE: [string, string, string][] = [
   ["Vercel", "Hosting und Speicher", "Daten und Dateien liegen bei Vercel in Frankfurt am Main. Vercel leitet Anfragen an das Sprachmodell weiter und zählt mit deiner Zustimmung anonym die Website-Nutzung."],
-  ["Enjyn Gruppe (Nytrix Hosting)", "Hosting und Speicher", "Server in Nürnberg. Deutscher Anbieter mit Sitz in Bruckberg, Bayern."],
   ["Anthropic", "Sprachmodell für Nello", "Nur mit deiner Erlaubnis. Sitz in den USA."],
   ["ElevenLabs", "Nellos Stimme", "Nur beim Vorlesen und nur, wenn Nellos eigene Stimme eingerichtet ist. Übertragen wird der vorgelesene Text. Sitz in den USA."],
   ["Resend", "E-Mail-Versand", "Anmelde-Codes, Einladungen, Berichte, deine Anfragen an uns und, mit Einwilligung, der Newsletter."],
@@ -44,7 +43,7 @@ const PDFS: [string, string][] = [
 ];
 
 const FRAGEN: [string, string][] = [
-  ["Wo speichert Stundello meine Daten?", "Daten und Dateien liegen in Deutschland: in Frankfurt am Main oder Nürnberg. Einige Dienstleister sitzen in den USA oder können von dort zugreifen. Grundlage dafür sind der Datenschutzrahmen EU-USA oder die Standardvertragsklauseln der EU."],
+  ["Wo speichert Stundello meine Daten?", "Daten und Dateien liegen bei Vercel in Frankfurt am Main. Vercel sitzt in den USA und kann von dort zugreifen. Auch andere Dienstleister sitzen in den USA oder können von dort zugreifen. Grundlage dafür sind der Datenschutzrahmen EU-USA oder die Standardvertragsklauseln der EU."],
   ["Welche Daten bekommt die KI?", "Nello fragt, bevor ein Sprachmodell genutzt wird. Erlaubst du es, gehen deine Frage, deine Anhänge und die nötigen Firmendaten über Vercel an Anthropic in den USA. Ohne Erlaubnis antwortet Nello nach festen Regeln auf dem Stundello-Server."],
   ["Kann ich Stundenzettel und Lohnzettel als PDF herunterladen?", "Ja. Stundenzettel, Lohnzettel, Arbeitsvertrag, Lohn-Export, Steuer-Export und Protokolle gibt es als PDF. Jede Person lädt ihre eigenen Unterlagen, die Leitung die ihrer Firma."],
   ["Wie lösche ich meine Daten?", "In den Einstellungen unter Datenschutz siehst du, was gespeichert ist, lädst deine Daten herunter und löschst dein Konto. Arbeitszeiten für eine Firma bleiben bei der Firma, solange das Gesetz es verlangt."],
@@ -77,7 +76,7 @@ export default function DatenPage() {
             <div className="dtn-fluss" aria-label="Weg der Daten">
               <div className="dtn-st"><small>Eingabe</small><b>App und Browser</b><span>Zeiten, Pläne, Fotos, Nachrichten</span></div>
               <i className="dtn-pf" aria-hidden />
-              <div className="dtn-st is-kern"><small>Speicher</small><b>Frankfurt oder Nürnberg</b><span>Daten und Dateien</span></div>
+              <div className="dtn-st is-kern"><small>Speicher</small><b>Frankfurt</b><span>Daten und Dateien</span></div>
               <i className="dtn-pf" aria-hidden />
               <div className="dtn-st"><small>Ausgabe</small><b>PDF und CSV</b><span>Stundenzettel, Lohn, Protokoll</span></div>
             </div>
@@ -89,7 +88,7 @@ export default function DatenPage() {
 
           <section className="sbn-sek">
             <h2>Wer Daten für uns verarbeitet.</h2>
-            <p className="sbn-lead">Sieben Dienstleister, jeder mit einer klaren Aufgabe. Einige sitzen in den USA oder können von dort zugreifen. Grundlage sind der Datenschutzrahmen EU-USA oder die Standardvertragsklauseln der EU.</p>
+            <p className="sbn-lead">Jeder Dienstleister hat eine klare Aufgabe. Einige sitzen in den USA oder können von dort zugreifen. Grundlage sind der Datenschutzrahmen EU-USA oder die Standardvertragsklauseln der EU.</p>
             <div className="sbn-tab" role="table" aria-label="Dienstleister">
               <div className="sbn-tr sbn-th" role="row"><span role="columnheader">Anbieter</span><span role="columnheader">Aufgabe</span><span role="columnheader">Was das heißt</span></div>
               {DIENSTE.map(([a, b, c]) => (
