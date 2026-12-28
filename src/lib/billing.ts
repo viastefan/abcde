@@ -1,6 +1,7 @@
 /**
- * Abrechnung über Stripe (Stefan, 15.12.2026). Ohne `STRIPE_SECRET_KEY` bleibt
- * alles wie bisher: Der Tarif wird nur gemerkt, nichts abgerechnet.
+ * Abrechnung über Stripe (Stefan, 15.12.2026). Plus und Ultra bucht immer die Firma
+ * (lib/tarif.ts), einzelne Mitarbeitende buchen nichts. Ohne Stripe-Schlüssel gibt es
+ * keinen bezahlten Tarif (28.12.2026, vorher wurde er kostenlos freigeschaltet).
  *
  * Preise kommen allein aus lib/tarif.ts. Passend dazu wird der Stripe-Preis bei
  * Bedarf einmal angelegt und über seinen `lookup_key` wiedergefunden; ändert sich
@@ -10,6 +11,8 @@
  *
  * Umgebung: STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET und für die Steuer entweder
  * STRIPE_TAX=auto (Stripe Tax) oder STRIPE_TAX_RATE=txr_… (fester Satz).
+ * SCHIFTA_TARIF_FREI: E-Mail-Adressen von Inhabern, mit Komma getrennt, die ohne Bezahlung
+ * umschalten dürfen (eigene Firma, Testfirmen, Pilotkunden).
  */
 import Stripe from "stripe";
 import { companyById, companyMembers } from "./company";
@@ -18,14 +21,17 @@ import {
   abrechenbareMitarbeiter, GARANTIE_EUR, GARANTIE_MONATE, einstieg, inklusive, JAHR_BEZAHLTE_MONATE, monatspreis, proKopf, STAFFEL_AB, TARIFE, TEAM_STAFFEL_EUR,
   ULTRA_STAFFEL_EUR, NEUSTART, neustartFuer, ultraRabattFuer, type TarifId,
 } from "./tarif";
-import type { Company, StoredUser } from "./types";
-import { findUser, saveUser } from "./auth";
+import type { Company } from "./types";
 
 export type Paid = Exclude<TarifId, "free">;
 export type Interval = "month" | "year";
 
 let client: Stripe | null = null;
-export const billingOn = () => Boolean(process.env.STRIPE_SECRET_KEY?.trim());
+/** Beide Schlüssel nötig: ohne Webhook würde bezahlt, aber nie freigeschaltet. */
+export const billingOn = () => Boolean(process.env.STRIPE_SECRET_KEY?.trim() && process.env.STRIPE_WEBHOOK_SECRET?.trim());
+/** Darf diese Inhaberin den Tarif ohne Bezahlung umschalten? */
+export const tarifFrei = (email: string) =>
+  (process.env.SCHIFTA_TARIF_FREI || "").split(",").some((a) => a.trim() !== "" && a.trim().toLowerCase() === email.trim().toLowerCase());
 export function stripe(): Stripe {
   if (!client) client = new Stripe(process.env.STRIPE_SECRET_KEY!.trim(), { timeout: 20_000, maxNetworkRetries: 2 });
   return client;
@@ -98,7 +104,19 @@ async function keep(companyId: string, patch: Partial<Company>): Promise<void> {
   await updateJson<Company>(`tmax/companies/${companyId}.json`, (cur) => (cur ? { ...cur, ...patch } : undefined));
 }
 
-const liveSub = (company: Company) => company.billing?.subscriptionId && ["active", "trialing", "past_due"].includes(company.billing.status || "");
+const LIVE = ["active", "trialing", "past_due"];
+export const liveSub = (company: Company) => Boolean(company.billing?.subscriptionId && LIVE.includes(company.billing.status || ""));
+
+/**
+ * Das laufende Abo der Firma, direkt bei Stripe nachgesehen. Auch dann, wenn die Meldung zu einer gerade
+ * abgeschlossenen Zahlung noch unterwegs ist: sonst ergäbe ein zweiter Klick ein zweites Abo.
+ */
+async function currentSub(company: Company): Promise<Stripe.Subscription | null> {
+  if (liveSub(company)) return stripe().subscriptions.retrieve(company.billing!.subscriptionId!);
+  if (!company.billing?.customerId) return null;
+  const subs = await stripe().subscriptions.list({ customer: company.billing.customerId, limit: 10 });
+  return subs.data.find((s) => LIVE.includes(s.status) && s.metadata?.companyId === company.id) || null;
+}
 
 /**
  * Tarif buchen. Läuft schon ein Abo, wird es umgestellt (anteilig verrechnet);
@@ -106,14 +124,15 @@ const liveSub = (company: Company) => company.billing?.subscriptionId && ["activ
  */
 export async function bookPlan(company: Company, tarif: Paid, interval: Interval, email: string, origin: string, garantie = false): Promise<{ url?: string; changed?: boolean }> {
   const [price, quantity] = await Promise.all([priceFor(tarif, interval), seatsOf(company)]);
-  if (liveSub(company)) {
-    const sub = await stripe().subscriptions.retrieve(company.billing!.subscriptionId!);
-    await stripe().subscriptions.update(sub.id, {
+  const sub = await currentSub(company);
+  if (sub) {
+    const next = await stripe().subscriptions.update(sub.id, {
       items: [{ id: sub.items.data[0].id, price, quantity }],
       metadata: { companyId: company.id, tarif },
       cancel_at_period_end: false,
       proration_behavior: "create_prorations",
     });
+    await applySubscription(next);
     return { changed: true };
   }
   let customer = company.billing?.customerId;
@@ -136,6 +155,8 @@ export async function bookPlan(company: Company, tarif: Paid, interval: Interval
     ...(rabatt ? { discounts: [{ coupon: await couponFor(rabatt) }] } : code ? { allow_promotion_codes: true } : {}),
     billing_address_collection: "required",
     tax_id_collection: { enabled: true },
+    // AGB, Abschnitt 1: Stundello richtet sich an Betriebe, nicht an Verbraucher.
+    custom_text: { submit: { message: "Stundello gibt es nur für Unternehmen. Du buchst für deine Firma, dein ganzes Team ist automatisch dabei." } },
     ...(auto ? { automatic_tax: { enabled: true } } : {}),
     subscription_data: { metadata: { companyId: company.id, tarif }, ...(!auto && rate ? { default_tax_rates: [rate] } : {}) },
     client_reference_id: company.id,
@@ -182,55 +203,10 @@ export async function portalUrl(company: Company, origin: string): Promise<strin
 /** Zum Ende des bezahlten Zeitraums kündigen (oder das zurücknehmen); bis dahin bleibt der Tarif. */
 export async function cancelPlan(company: Company, end = true): Promise<boolean> {
   if (!liveSub(company)) return false;
-  await stripe().subscriptions.update(company.billing!.subscriptionId!, { cancel_at_period_end: end });
+  await applySubscription(await stripe().subscriptions.update(company.billing!.subscriptionId!, { cancel_at_period_end: end }));
   return true;
 }
 
-/* ── Eigenes Plus einer einzelnen Person (gilt nur für sie) ── */
-
-const ownLive = (u: StoredUser) => Boolean(u.eigenesAbo?.subscriptionId && ["active", "trialing", "past_due"].includes(u.eigenesAbo.status || ""));
-
-export async function bookOwnPlan(user: StoredUser, origin: string): Promise<string | undefined> {
-  if (ownLive(user)) {
-    await applySubscription(await stripe().subscriptions.update(user.eigenesAbo!.subscriptionId!, { cancel_at_period_end: false }));
-    return undefined;
-  }
-  const auto = process.env.STRIPE_TAX === "auto";
-  const rate = process.env.STRIPE_TAX_RATE?.trim();
-  const session = await stripe().checkout.sessions.create({
-    mode: "subscription",
-    ...(user.eigenesAbo?.customerId ? { customer: user.eigenesAbo.customerId, customer_update: { name: "auto" as const, address: "auto" as const } } : { customer_email: user.email }),
-    line_items: [{ quantity: 1, price_data: { currency: "eur", unit_amount: cents(proKopf("team") ?? 0), recurring: { interval: "month" }, tax_behavior: "exclusive", product_data: { name: "Stundello Plus, nur für dich" } } }],
-    billing_address_collection: "required",
-    ...(auto ? { automatic_tax: { enabled: true } } : {}),
-    subscription_data: { metadata: { person: user.email.toLowerCase() }, ...(!auto && rate ? { default_tax_rates: [rate] } : {}) },
-    locale: "auto",
-    success_url: `${origin}/app?tarif=gebucht`,
-    cancel_url: `${origin}/app?tarif=abgebrochen`,
-  });
-  return session.url || undefined;
-}
-
-export async function cancelOwnPlan(user: StoredUser): Promise<boolean> {
-  if (!ownLive(user)) return false;
-  await applySubscription(await stripe().subscriptions.update(user.eigenesAbo!.subscriptionId!, { cancel_at_period_end: true }));
-  return true;
-}
-
-async function applyOwn(email: string, sub: Stripe.Subscription): Promise<void> {
-  const user = await findUser(email);
-  if (!user) return;
-  const on = ["active", "trialing", "past_due"].includes(sub.status);
-  if (!on && user.eigenesAbo?.subscriptionId && user.eigenesAbo.subscriptionId !== sub.id) return;
-  const ends = sub.cancel_at_period_end ? sub.items.data[0]?.current_period_end : null;
-  await saveUser({
-    ...user,
-    eigenerTarif: on ? "team" : undefined,
-    eigenesAbo: { customerId: typeof sub.customer === "string" ? sub.customer : sub.customer.id, subscriptionId: sub.id, status: sub.status, endsAt: ends ? new Date(ends * 1000).toISOString() : undefined },
-  });
-}
-
-/** Stand eines Abos an der Firma festhalten: die eine Stelle, die freischaltet. */
 /** Prozent-Rabatt, der auf dem Abo liegt (an der Kasse eingelöster Code). 0, wenn keiner oder nicht lesbar. */
 async function percentOff(sub: Stripe.Subscription): Promise<number> {
   try {
@@ -244,13 +220,13 @@ async function percentOff(sub: Stripe.Subscription): Promise<number> {
   return 0;
 }
 
+/** Stand eines Abos an der Firma festhalten: die eine Stelle, die nach einer Zahlung freischaltet. */
 export async function applySubscription(sub: Stripe.Subscription): Promise<void> {
-  if (sub.metadata?.person) return applyOwn(sub.metadata.person, sub);
   const companyId = sub.metadata?.companyId;
   const company = companyId ? await companyById(companyId) : null;
   if (!company) return;
   // Ein älteres, beendetes Abo darf ein neueres nicht abschalten.
-  const on = ["active", "trialing", "past_due"].includes(sub.status);
+  const on = LIVE.includes(sub.status);
   if (!on && company.billing?.subscriptionId && company.billing.subscriptionId !== sub.id) return;
   const tarif: TarifId = on ? (sub.metadata?.tarif === "ultra" ? "ultra" : "team") : "free";
   const ends = sub.cancel_at_period_end ? sub.items.data[0]?.current_period_end : null;
@@ -258,6 +234,8 @@ export async function applySubscription(sub: Stripe.Subscription): Promise<void>
   await keep(company.id, {
     tarif,
     ...(company.tarif !== tarif ? { tarifSeit: new Date().toISOString() } : {}),
+    // Läuft das Abo unbefristet weiter, gibt es keine offene Kündigung mehr.
+    ...(on && !sub.cancel_at_period_end ? { cancelledAt: undefined, cancelEffectiveAt: undefined } : {}),
     ...(tarif === "ultra" ? { ultraJemals: true, ...(eingeloest ? { ultraRabattProzent: eingeloest } : company.ultraRabattProzent || company.ultraJemals ? {} : { ultraRabattProzent: ultraRabattFuer(company) || undefined }) } : {}),
     billing: {
       customerId: typeof sub.customer === "string" ? sub.customer : sub.customer.id,
@@ -280,4 +258,16 @@ export async function syncSeats(companyId: string): Promise<void> {
   const sub = await stripe().subscriptions.retrieve(company.billing!.subscriptionId!);
   await stripe().subscriptions.update(sub.id, { items: [{ id: sub.items.data[0].id, quantity }], proration_behavior: "create_prorations" });
   await keep(companyId, { billing: { ...company.billing, seats: quantity } });
+}
+
+/** Gekündigt und die Frist ist um, aber kein Abo bei Stripe, das endet: dann hier zurück auf Free (Zeit-Job). */
+export async function endExpired(company: Company, now = Date.now()): Promise<boolean> {
+  const due = (c: Company) => Boolean(c.tarif && c.tarif !== "free" && c.cancelEffectiveAt && Date.parse(c.cancelEffectiveAt) <= now && !liveSub(c) && !c.demo);
+  if (!due(company)) return false;
+  let done = false;
+  await updateJson<Company>(`tmax/companies/${company.id}.json`, (cur) => {
+    done = Boolean(cur && due(cur));
+    return done ? { ...cur!, tarif: "free", tarifSeit: new Date(now).toISOString() } : undefined;
+  });
+  return done;
 }

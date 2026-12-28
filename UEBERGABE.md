@@ -5,6 +5,11 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 28.12.2026: Plus und Ultra nur für Firmen (Branch, NICHT auf main)
+- Eigenes Plus für Einzelne ist weg (Server, Web, Texte). Ohne Stripe-Schlüssel antwortet das Buchen mit 503, vorher gab es Plus und Ultra geschenkt. Nach der Kasse öffnet `?tarif=gebucht` die Tarife und wartet auf die Freischaltung. Gekündigte Firmen ohne Stripe-Abo stuft der Zeit-Job nach der Frist zurück.
+- Firmen, die schon ohne Bezahlung auf Plus oder Ultra stehen, bleiben so. Vor dem ersten Kunden durchsehen.
+- OFFEN (Stefan): `SCHIFTA_TARIF_FREI` mit der eigenen Adresse in Vercel setzen, wenn er selbst frei umschalten will. Stripe einschalten: Abschnitt „Abrechnung". Kein Testkauf mit echtem Stripe gemacht.
+
 ## 28.12.2026, 12:10: Raum-Schild mit QR-Code (auf main, NICHT live)
 - Web, Server und Druck lokal durchgespielt: anlegen, zwei Druckbögen (Codes maschinell gelesen), melden ohne Konto, Doppelmeldung, Stand, neues Schild, abschalten. iPhone und Android nur über die Bauläufe, Scannen mit einer echten Kamera ist nicht geprüft.
 - Gedruckte Schilder zeigen auf www.stundello.de/r/… und gehen erst nach „live".
@@ -192,12 +197,12 @@ Die iPhone- und Android-Änderungen vom 21./22.12. sind gebaut, aber nie auf ein
 ## Abrechnung: Stand 22.12.2026, 04:00 Uhr (wichtig vor dem ersten zahlenden Kunden)
 
 - **Live ist die Abrechnung aus.** `GET /api/company/tarif` meldet `abrechnung: false`, der Webhook antwortet 503.
-  Folge laut Code (`api/company/tarif`): Jede Leitung kann ihre Firma ohne Bezahlung auf Plus oder Ultra stellen.
+  Bis der Stand vom 28.12. live ist, kann jede Leitung ihre Firma ohne Bezahlung auf Plus oder Ultra stellen.
 - Im verbundenen Stripe-Konto (live) gibt es weder die Produkte `schifta_team`/`schifta_ultra` noch einen Webhook noch Abos.
   Ein Testmodus-Zugang fehlt, deshalb ist **kein einziger Bezahlvorgang geprüft**, auch nicht mit Testkarte.
 - Zum Einschalten (macht Stefan): `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_TAX=auto` oder `STRIPE_TAX_RATE`
   in Vercel; in Stripe einen Webhook auf `https://www.stundello.de/api/billing/webhook` mit den Ereignissen
-  `checkout.session.completed`, `customer.subscription.created|updated|deleted`, `invoice.payment_failed`.
+  `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.created|updated|deleted`, `invoice.payment_failed`.
   Zuerst mit Test-Schlüsseln auf einer Vorschau, dann live.
 - Code-Durchsicht ohne Befund: Schlüssel nur auf dem Server, Webhook nur mit gültiger Unterschrift, der Abo-Stand
   wird je Meldung frisch geholt (doppelte Zustellung schadet nicht), Preise kommen allein aus `lib/tarif.ts`,

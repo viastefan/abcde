@@ -193,7 +193,8 @@ export async function saveCompanyTarif(
       : {};
   const updated = await updateJson<Company>(companyPath(company.id), (current) => {
     const base = current || company;
-    return { ...base, tarif, tarifSeit, ...extra(base) };
+    // Wer neu bucht, hat nicht mehr gekündigt.
+    return { ...base, tarif, tarifSeit, ...extra(base), ...(tarif === "free" ? {} : { cancelledAt: undefined, cancelEffectiveAt: undefined }) };
   });
   return updated || { ...company, tarif, tarifSeit, ...extra(company) };
 }

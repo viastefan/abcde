@@ -574,3 +574,9 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Nie:** Namen, Uhrzeiten, Fotos oder Adressen auf der offenen Seite. Kein Schichtstart durch den Scan, kein Nachweis (ein Code lässt sich abfotografieren). Neues Schild oder Abschalten macht alte Codes sofort ungültig.
 - **Meldung:** wird eine Beanstandung (`source: "schild"`, ohne Absender). Arbeitet gerade genau eine Person am Objekt, ist sie zuständig, die Leitung kann es ändern. Dieselbe Meldung am selben Tag zählt nur hoch (`again`). Fotos werden neu gespeichert, Ort und Gerät fallen weg. Bremsen je Anschluss, Raum und Firma.
 - Den Stand sieht, wer gemeldet hat, beim nächsten Scan (Zettel im Browser, kein Name, keine Adresse).
+
+## Plus und Ultra bucht nur die Firma (28.12.2026)
+
+- Die Inhaberin bucht im Web, das ganze Team ist automatisch dabei. Niemand bucht für sich allein, ein eigenes Plus gibt es nicht mehr. Es gilt überall `tarifIdOf(company)`. Grund ist auch Apples Regel 3.1.3(c): Die iPhone-App darf einen im Web gekauften Tarif nur freischalten, wenn er an Firmen für ihre Beschäftigten verkauft wird.
+- Freigeschaltet wird nur nach einer Zahlung (`applySubscription` in `lib/billing.ts`). Ohne `STRIPE_SECRET_KEY` und `STRIPE_WEBHOOK_SECRET` lässt sich nichts buchen, und es gibt dann auch keine Buchen-Taste. Ausnahmen: Beispiel-Firma und Inhaber aus `SCHIFTA_TARIF_FREI`.
+- Prüfung: `npx tsx scripts/abrechnung-check.ts` (Attrappe, kein Netz).
