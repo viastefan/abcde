@@ -1,4 +1,5 @@
 import AVFoundation
+import CoreImage.CIFilterBuiltins
 import SwiftUI
 import VisionKit
 
@@ -87,14 +88,17 @@ struct RoomSignSheet: View {
     }
 
     @ViewBuilder private func page(_ info: SignInfo) -> some View {
-        HStack(alignment: .top, spacing: 14) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(info.room).font(.pt(30, .semibold)).tracking(-0.9).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
-                Text(info.site).font(Typo.body).foregroundStyle(Palette.soft).lineLimit(1)
+        VStack(alignment: .leading, spacing: 2) {
+            Text(info.site).font(.pt(17, .medium)).lineLimit(1)
+            Text(info.room).font(.pt(44, .semibold)).tracking(-2).lineLimit(1).minimumScaleFactor(0.45)
+            if let i = info.team?.index {
+                Text(T("Priorität %@", RoomPriority.letter(i))).font(.pt(15, .semibold)).padding(.horizontal, 14).frame(height: 34).background(.white.opacity(0.2), in: Capsule()).padding(.top, 12)
             }
-            Spacer(minLength: 0)
-            if let i = info.team?.index { PrioTag(index: i, size: 46) }
         }
+        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity, alignment: .leading).padding(22)
+        .background { SignSky() }
+        .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
         if let team = info.team {
             if let f = team.focus, !f.isEmpty { Text(f).font(Typo.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true) }
             if let d = team.done {
@@ -277,10 +281,13 @@ struct RoomSignsSheet: View {
                     Text(T("Raum-Schilder")).sheetTitle()
                     Text(T("Ein Schild an jeder Tür. Wer es mit der Handykamera scannt, sieht das Passende.")).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
                 }
+                SignPreview(room: info?.rooms.first?.name ?? T("Empfang"), site: site, code: info?.rooms.first { $0.code != nil }?.code ?? "BEISPIEL22")
+                    .frame(maxWidth: .infinity).padding(.vertical, 26)
+                    .background(Palette.calm.opacity(0.12), in: RoundedRectangle(cornerRadius: 30, style: .continuous))
                 VStack(alignment: .leading, spacing: 16) {
                     who(T("Kunden"), T("melden etwas mit Foto, ohne App und ohne Anmeldung"))
                     who(T("Dein Team"), T("sieht die Aufgaben für genau diesen Raum und hakt ab"))
-                    who(T("Du"), T("bekommst die Meldung mit Raum und Foto. Ist gerade eine Person dort, geht sie direkt an sie"))
+                    who(T("Du"), T("bekommst die Meldung mit Raum und Foto. Arbeitet gerade jemand dort, bekommt er sie sofort"))
                 }
                 if let info, info.on {
                     Toggle(isOn: Binding(get: { info.show }, set: { v in act("show", ["on": v]) })) {
@@ -367,5 +374,101 @@ struct RoomSignsSheet: View {
             do { file = SharedFile(url: try await state.api.download("GET", "api/signs", query: ["site": site, "pdf": size], fallbackName: "raum-schilder.pdf")) } catch { self.error = state.handle(error) }
             busy = ""
         }
+    }
+}
+
+// MARK: - Das Schild im Bild (gleicher Aufbau wie src/lib/signs-pdf.ts)
+
+/// Himmel hinter dem Schild, mit weichem Licht und dem S groß im Anschnitt.
+struct SignSky: View {
+    var body: some View {
+        GeometryReader { g in
+            ZStack(alignment: .bottomTrailing) {
+                LinearGradient(colors: [Color(hex: 0x4D9FF4), Color(hex: 0x3F91EC), Color(hex: 0x2F7DDF)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                RadialGradient(colors: [Color(hex: 0xA9DAFF).opacity(0.62), Color(hex: 0x7CC3FF).opacity(0)], center: .topTrailing, startRadius: 0, endRadius: max(g.size.width, g.size.height) * 0.85)
+                Image("StundelloS").renderingMode(.template).resizable().scaledToFit().foregroundStyle(.white.opacity(0.1))
+                    .frame(height: g.size.height * 1.15).offset(x: g.size.width * 0.16, y: g.size.height * 0.24)
+            }
+            .frame(width: g.size.width, height: g.size.height).clipped()
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Ein Code mit weichen Punkten und dem S in der Mitte. Fehlerkorrektur H, damit das Zeichen in der Mitte nicht stört.
+struct SignQR: View {
+    let text: String
+    private var bits: [[Bool]] {
+        let f = CIFilter.qrCodeGenerator()
+        f.message = Data(text.utf8)
+        f.correctionLevel = "H"
+        guard let out = f.outputImage, let cg = CIContext().createCGImage(out, from: out.extent) else { return [] }
+        let w = cg.width, h = cg.height
+        var px = [UInt8](repeating: 255, count: w * h)
+        guard let c = CGContext(data: &px, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return [] }
+        c.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+        // Rundherum liegt ein Feld Rand.
+        guard w > 22, w == h else { return [] }
+        return (1..<(h - 1)).map { y in (1..<(w - 1)).map { x in px[y * w + x] < 128 } }
+    }
+
+    var body: some View {
+        let grid = bits, n = grid.count
+        Canvas { ctx, size in
+            guard n > 20 else { return }
+            let k = size.width / CGFloat(n), mid = (n - 7) / 2
+            func on(_ r: Int, _ c: Int) -> Bool {
+                guard r >= 0, c >= 0, r < n, c < n else { return false }
+                if (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7) { return false }
+                if r >= mid, r < mid + 7, c >= mid, c < mid + 7 { return false }
+                return grid[r][c]
+            }
+            var dots = Path()
+            for r in 0..<n {
+                for c in 0..<n where on(r, c) {
+                    let x = CGFloat(c) * k, y = CGFloat(r) * k
+                    dots.addEllipse(in: CGRect(x: x, y: y, width: k, height: k))
+                    if on(r, c + 1) { dots.addRect(CGRect(x: x + k / 2, y: y, width: k, height: k)) }
+                    if on(r + 1, c) { dots.addRect(CGRect(x: x, y: y + k / 2, width: k, height: k)) }
+                }
+            }
+            let ink = GraphicsContext.Shading.color(Color(hex: 0x141414))
+            ctx.fill(dots, with: ink)
+            for (r, c) in [(0, 0), (0, n - 7), (n - 7, 0)] {
+                let x = CGFloat(c) * k, y = CGFloat(r) * k
+                ctx.stroke(Path(roundedRect: CGRect(x: x + k / 2, y: y + k / 2, width: 6 * k, height: 6 * k), cornerRadius: 0.8 * k), with: ink, lineWidth: k)
+                ctx.fill(Path(roundedRect: CGRect(x: x + 2 * k, y: y + 2 * k, width: 3 * k, height: 3 * k), cornerRadius: k), with: ink)
+            }
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .overlay {
+            GeometryReader { g in
+                Image("StundelloS").renderingMode(.template).resizable().scaledToFit().foregroundStyle(Color(hex: 0x4B9BF0))
+                    .frame(height: g.size.height * 0.145).position(x: g.size.width / 2, y: g.size.height / 2)
+            }
+        }
+    }
+}
+
+struct SignPreview: View {
+    let room: String
+    let site: String
+    let code: String
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: "Alles sauber?").font(.fixed(28, .semibold)).tracking(-1.1).lineLimit(1).minimumScaleFactor(0.8)
+            Text(verbatim: "Fehlt etwas oder passt etwas nicht?\nScann mich, dann kümmern wir uns.").font(.fixed(10, .medium)).padding(.top, 5)
+            SignQR(text: "https://www.stundello.de/r/" + code).padding(17).background(.white, in: RoundedRectangle(cornerRadius: 18, style: .continuous)).padding(.top, 13)
+            Spacer(minLength: 0)
+            Text(room).font(.fixed(16, .semibold)).tracking(-0.4).lineLimit(1).minimumScaleFactor(0.5)
+            Text(site).font(.fixed(10, .medium)).lineLimit(1)
+        }
+        .foregroundStyle(.white)
+        .padding(18).frame(width: 226, height: 330, alignment: .leading)
+        .background { SignSky() }
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .shadow(color: Color(hex: 0x144A8C).opacity(0.28), radius: 18, y: 14)
+        .rotationEffect(.degrees(-2.5))
+        .accessibilityElement(children: .ignore).accessibilityLabel(T("Raum-Schilder"))
     }
 }
