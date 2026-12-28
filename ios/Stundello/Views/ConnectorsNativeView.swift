@@ -137,7 +137,6 @@ struct ConnectorsNativeView: View {
                 step(2, T("Füge sie dort als Konnektor ein."))
                 step(3, T("Melde dich bei Stundello an und erlaube den Zugriff."))
             }
-            .padding(.horizontal, 4)
         }
     }
 

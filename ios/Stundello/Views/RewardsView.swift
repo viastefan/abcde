@@ -97,7 +97,7 @@ struct RewardsView: View {
                         Card { Text(T("Belohnungen sind in deiner Firma ausgeschaltet.")).font(Typo.body).foregroundStyle(Palette.soft) }
                     } else {
                         film(me)
-                        if let m = message { Text(m).font(.pt(15, .semibold)).foregroundStyle(Palette.live).padding(.horizontal, 4) }
+                        if let m = message { Text(m).font(.pt(15, .semibold)).foregroundStyle(Palette.live) }
                         if let st = me.stations?.items, !st.isEmpty { path(st) }
                         rewardsSection(me)
                         trophiesSection(me)
@@ -316,7 +316,7 @@ struct RewardsView: View {
         let list = m.ledger?.items ?? []
         return VStack(alignment: .leading, spacing: 12) {
             sectionTitle(T("Verlauf"))
-            if list.isEmpty { Text(T("Noch keine Punkte. Die erste Schicht bringt welche.")).font(Typo.body).foregroundStyle(Palette.soft).padding(.horizontal, 4) }
+            if list.isEmpty { Text(T("Noch keine Punkte. Die erste Schicht bringt welche.")).font(Typo.body).foregroundStyle(Palette.soft) }
             else {
                 VStack(spacing: 0) {
                     ForEach(list.prefix(allEntries ? 40 : 5)) { e in
@@ -343,7 +343,7 @@ struct RewardsView: View {
         }
     }
 
-    private func sectionTitle(_ t: String) -> some View { Text(t).sectionHead().padding(.horizontal, 4) }
+    private func sectionTitle(_ t: String) -> some View { Text(t).sectionHead() }
 
     private func redeem(_ r: GameReward) {
         busyId = r.id

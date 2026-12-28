@@ -158,9 +158,9 @@ extension View {
                 .overlay { RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Palette.edge, lineWidth: 0.8) }
         }
     }
-    /// Titel in einem Fenster (Stefan, 26.12.2026, 12:00: „Header minimal weiter rechts und minimal kleiner, überall").
+    /// Titel in einem Fenster. Steht auf derselben linken Kante wie der Text darunter, nie eingerückt (Stefan, 28.12.2026, 13:33).
     func sheetTitle() -> some View {
-        font(.pt(25, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink).padding(.leading, 4).accessibilityAddTraits(.isHeader)
+        font(.pt(25, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
     }
     /// Überschrift über einem Abschnitt: klein, grau, ruhig.
     func sectionHead() -> some View {

@@ -627,7 +627,7 @@ html { background: var(--color-paper); }
   box-shadow: 0 1px 0 rgb(0 0 0 / .04), 0 8px 24px -16px rgb(0 0 0 / .18);
 }
 .dark .tp-card.tp-card { background: #050607; box-shadow: none; }
-.tp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px; }
+.tp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0; }
 .tp-title { font-size: 22px; font-weight: var(--w-800); letter-spacing: -.02em; }
 .tp-caps { display: flex; align-items: center; gap: 8px; }
 .tp-cap {
