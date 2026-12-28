@@ -31,7 +31,7 @@ struct NelloCard: View {
         case "tasks":
             rows { x in
                 Button { if let id = x.id { Haptics.tap(); task = Box(id: id) } } label: {
-                    line(title: x.title ?? "", small: [x.site, x.day].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "  "), late: x.late == true, value: (x.total ?? 0) > 1 ? "\(x.done ?? 0)/\(x.total ?? 0)" : "") {
+                    line(title: x.title ?? "", small: x.site ?? "", day: x.day ?? "", late: x.late == true, value: (x.total ?? 0) > 1 ? "\(x.done ?? 0)/\(x.total ?? 0)" : "") {
                         SiteBadge(name: x.site ?? x.title ?? "", size: 38)
                     } tail: { if let r = x.room { PrioTag(index: r.index, size: 26) } }
                 }
@@ -62,12 +62,19 @@ struct NelloCard: View {
         }
     }
 
-    private func line<L: View, E: View>(title: String, small: String, late: Bool, value: String, @ViewBuilder lead: () -> L, @ViewBuilder tail: () -> E) -> some View {
+    private func line<L: View, E: View>(title: String, small: String, day: String = "", late: Bool, value: String, @ViewBuilder lead: () -> L, @ViewBuilder tail: () -> E) -> some View {
         HStack(spacing: 12) {
             lead()
             VStack(alignment: .leading, spacing: 1) {
                 Text(title).font(.pt(16, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                if !small.isEmpty { Text(small).font(.pt(14, .medium)).foregroundStyle(late ? Palette.danger : Palette.soft).lineLimit(1) }
+                if !small.isEmpty || !day.isEmpty {
+                    HStack(spacing: 8) {
+                        if !small.isEmpty { Text(small).foregroundStyle(Palette.soft).lineLimit(1) }
+                        // Nur der Tag wird rot, nie das Objekt.
+                        if !day.isEmpty { Text(day).foregroundStyle(late ? Palette.danger : Palette.soft).fixedSize() }
+                    }
+                    .font(.pt(14, .medium))
+                }
             }
             Spacer(minLength: 0)
             tail()
