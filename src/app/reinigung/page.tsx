@@ -1,3 +1,4 @@
+import FensterLeiste from "@/components/site/FensterLeiste";
 import SiteIcon from "@/components/site/SiteIcon";
 import SiteBento from "@/components/site/SiteBento";
 import { SbnKopf, SbnMehr } from "@/components/site/SeitenTeile";
@@ -86,10 +87,11 @@ export default function ReinigungPage() {
 
           <figure className="rgn-buehne">
             <i className="mu mu-himmel" aria-hidden />
-            <video autoPlay muted loop playsInline preload="none" poster="/media/serie/desktop/schicht-desktop-neu-poster.jpg?v=9">
-              <source src="/media/serie/desktop/schicht-desktop-neu-m.mp4?v=9" type="video/mp4" media="(max-width: 860px)" />
-              <source src="/media/serie/desktop/schicht-desktop-neu.mp4?v=9" type="video/mp4" />
-            </video>
+            <div className="fe"><FensterLeiste titel="Schicht" />
+            <video autoPlay muted loop playsInline preload="none" poster="/media/buehne/schicht-poster.webp?v=9">
+              <source src="/media/buehne/schicht-m.mp4?v=9" type="video/mp4" media="(max-width: 860px)" />
+              <source src="/media/buehne/schicht.mp4?v=9" type="video/mp4" />
+            </video></div>
           </figure>
 
           <section className="sbn-sek">

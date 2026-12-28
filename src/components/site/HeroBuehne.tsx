@@ -10,6 +10,7 @@ const TEL_SOFORT = `if(matchMedia("(max-width: 860px)").matches)document.current
 import { useT } from "@/lib/i18n/client";
 import { useInView } from "./useInView";
 import Iphone from "./Iphone";
+import FensterLeiste from "./FensterLeiste";
 
 /**
  * Bühne unter dem Hero (Stefan, 21.12.2026): oben Reiter, darunter ein echtes Foto als Fläche und
@@ -94,6 +95,8 @@ export default function HeroBuehne() {
         <div className="hbn-tel">
           {HANDY.map((src, n) => <Iphone key={src} src={src} className={n === i ? "is-on" : ""} />)}
         </div>
+        <div className="hbn-fe fe">
+        <FensterLeiste titel={t(`site.hb.${TABS[i].k}`)} />
         <div className="hbn-win">
           <video
             ref={vid}
@@ -114,6 +117,7 @@ export default function HeroBuehne() {
             // eslint-disable-next-line @next/next/no-img-element
             <img key={x.k} className={n === i ? "is-on" : ""} src={x.img} alt={t(`site.hb.${x.k}`)} loading={visible && !tel ? "eager" : "lazy"} draggable={false} />
           ) : null))}
+        </div>
         </div>
         {i === 0 && !tel && (
           <button type="button" className={`hbn-ton ${ton ? "is-on" : ""}`} aria-pressed={ton} aria-label={t(ton ? "site.hb.tonAus" : "site.hb.tonAn")} title={t(ton ? "site.hb.tonAus" : "site.hb.tonAn")} onClick={() => { setHand(true); setTon((x) => !x); }}>

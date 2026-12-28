@@ -561,3 +561,10 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **App-Bilder auf der Website** zeigen immer den aktuellen Stand der App. Ändert sich die App sichtbar, Bilder und Filme neu aufnehmen und `?v=` erhöhen.
 - **Gebaute Szenen** (Marktplatz, Wunsch-Garantie): eine Familie, Weiß, Hellblau, ein Hauch Sand, Licht von links oben. Werkzeug in `scripts/viertel.py`, neue Szenen holen es sich dort.
 - **Abstände am Handy:** zwischen zwei Abschnitten höchstens 72 px, keine leere Farbfläche am Ende eines Kastens.
+
+## Gemalte Hintergründe statt Muster (Stefan, 28.12.2026, 10:51 und 11:08, gilt vor allem Älteren zu Mustern und Linien)
+- **Keine Linienmuster mehr auf der Website:** keine Bögen, Wellen, Streifen, Ringe, Raster, auch nicht im Fuß. Stattdessen gemalte Seidenschwünge in unseren Farben, nach dem Vorbild großer Produktseiten.
+- Bilder in `public/media/gemalt`, gerechnet mit `scripts/malen.c` und `scripts/malen.py`. Vier Reihen: kräftig (hinter App-Fenstern), hell (dunkle Schrift), tief (durchgehend blau, für weiße Schrift), rose (nur die eine Kachel „Wechsel ohne Neuanfang").
+- Zuweisung über `--bild` je Kasten in `reise.css`, Schalter am Ende der Datei. Nie zweimal dasselbe Bild nebeneinander. Weiße Schrift nur auf `meer`, `strom`, `tinte` oder mit blauem Verlauf darunter.
+- **App am Rechner immer im Fenster mit Tab-Leiste** (`FensterLeiste.tsx`), drei neutrale Punkte, links so breit wie die Seitenleiste der App.
+- **Nello zum Anhören:** kein mitlaufender Text, nirgends. Auf der Startseite steckt die Kugel zu einem Viertel hinter dem Kasten darunter.

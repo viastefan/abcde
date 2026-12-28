@@ -237,12 +237,15 @@ function Reise() {
       if (oben !== stand.oben) { stand.oben = oben; if (oben) root.style.setProperty("--film-oben", oben); else root.style.removeProperty("--film-oben"); }
     };
 
+    let zuletzt = NaN;
     const lauf = () => {
       raf = 0;
       const soll = -el.getBoundingClientRect().top / H;
       // Am Finger läuft alles ohne Verzug. Nur Mausräder springen, dort gleitet die Kamera nach.
       if (!maus || Number.isNaN(ist)) ist = soll; else { ist += (soll - ist) * 0.17; if (Math.abs(soll - ist) < 0.0006) ist = soll; }
-      if (ist > -1.2 && ist < Z.ende + 1.4) zeichne(ist);
+      // Auch wer weit am Film vorbei springt, bekommt den letzten Stand, sonst bliebe die Farbe des Films an der Seite hängen.
+      const im = Math.max(-1.2, Math.min(Z.ende + 1.4, ist));
+      if (im === ist || im !== zuletzt) { zuletzt = im; zeichne(im); }
       if (ist !== soll) raf = requestAnimationFrame(lauf);
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(lauf); };

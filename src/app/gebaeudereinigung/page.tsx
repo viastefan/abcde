@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { CtaBand, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
+import FensterLeiste from "@/components/site/FensterLeiste";
 import LiveReveal from "@/components/site/LiveReveal";
 import LiveChecklist from "@/components/site/LiveChecklist";
 import LiveShift from "@/components/site/LiveShift";
@@ -190,11 +191,11 @@ export default async function GebaeudereinigungPage() {
 
         <section className="gr-proof site-keep">
           <div><h2>{t("site.gr.q.h")}</h2><p>{t("site.gr.q.p")}</p></div>
-          <picture>
+          <div className="gr-fe"><div className="fe"><FensterLeiste titel={t("site.fs.kontrolle")} /><picture>
             <source media="(max-width: 760px)" srcSet="/media/funktionen/kontrolle-h.jpg?v=9" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/media/funktionen/kontrolle.jpg?v=9" alt={t("site.fs.kontrolle.p")} loading="lazy" />
-          </picture>
+          </picture></div></div>
         </section>
 
         <section className="gr-law site-keep">

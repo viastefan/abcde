@@ -4,7 +4,7 @@ html { --mz-h: 100vh; }
 @supports (height: 100lvh) { html { --mz-h: 100lvh; } }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) {
   /* Der Streifen hinter Uhr und Browserleiste nimmt die Farbe der Szene an */
-  &[data-kopf], &[data-kopf] body { background-color: var(--film-oben, #f7f7f7) !important; }
+  &[data-kopf], &[data-kopf] body { background-color: var(--film-oben, #f7f7f7) !important; } &.dark[data-kopf] .site-scope { background-color: #08090a !important; }
 
   & .site-scope .mz { position: relative; width: calc(100vw - var(--sbw, 0px)); margin: calc(var(--kopf-h, 72px) * -1) 0 clamp(72px, 9vw, 128px) calc(50% - (100vw - var(--sbw, 0px)) / 2); padding: 0; color: #fff; }
   & .site-scope .mz-buehne { position: sticky; top: 0; height: var(--mz-h); min-height: 560px; overflow: hidden; background: #d4e7fb; contain: paint; }
@@ -96,11 +96,11 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   & .site-scope main .wg > * { position: relative; }
   & .site-scope main .wg-name { display: inline-flex; align-items: center; height: 34px; margin: 0 0 20px !important; padding: 0 15px; border-radius: 99px; background: linear-gradient(180deg, rgb(255 255 255 / .34), rgb(255 255 255 / .16)); box-shadow: inset 0 1px 1px rgb(255 255 255 / .6), inset 0 0 0 1px rgb(255 255 255 / .2); font-size: 15px !important; line-height: 20px !important; font-weight: 600 !important; color: #fff !important; }
   & .site-scope main .wg :is(h1, h2) { margin: 0 !important; max-width: none !important; font-size: clamp(40px, 5.3vw, 76px) !important; line-height: .98 !important; letter-spacing: -.05em !important; font-weight: 500 !important; color: #fff !important; text-align: left !important; text-wrap: balance; }
-  & .site-scope main .wg-seite h1 { font-size: clamp(38px, 4.3vw, 62px) !important; } & .site-scope main .wg :is(h1, h2) span { display: inline-block; }
+  & .site-scope main .wg-seite h1, & .site-scope main .wg-start h2, & .site-scope main .wg-preise h2 { font-size: clamp(38px, 4.3vw, 62px) !important; } & .site-scope main .wg :is(h1, h2) span { display: inline-block; }
   & .site-scope main .wg-p { margin: 20px 0 0 !important; max-width: 40ch !important; font-size: 18px !important; line-height: 1.46 !important; font-weight: 500 !important; color: #fff !important; text-align: left !important; }
   & .site-scope main .wg-preis { display: flex; align-items: center; gap: 16px; margin: 30px 0 0 !important; max-width: none !important; color: #fff !important; } & .site-scope main .wg-preis b { font-size: clamp(52px, 5vw, 68px); line-height: 1; font-weight: 500; letter-spacing: -.055em; white-space: nowrap; } & .site-scope main .wg-preis span { font-size: 15px; line-height: 1.4; font-weight: 500; text-align: left; }
   & .site-scope main .wg-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 26px; } & .site-scope main .wg-los { display: inline-flex; align-items: center; justify-content: center; height: 42px; padding: 0 18px; border-radius: 10px; background: #fff; color: #141414 !important; font-size: 16px; font-weight: 560; text-decoration: none; } & .site-scope main .wg-mehr { display: inline-flex; align-items: center; color: #fff !important; font-size: 16px; font-weight: 560; text-decoration: none; }
-  & .site-scope main .wg-start-huelle { margin: clamp(72px, 8vw, 112px) auto 0 !important; } @media (max-width: 860px) { & .site-scope main .wg-start-huelle { width: calc(100% - 32px) !important; } }
+  & .site-scope main .wg-start-huelle { width: min(1232px, calc(100% - 80px)) !important; max-width: none !important; margin: clamp(72px, 8vw, 112px) auto 0 !important; } @media (max-width: 860px) { & .site-scope main .wg-start-huelle { width: calc(100% - 16px) !important; } }
   /* Szene: der Kran setzt die Kachel ein, davor liegt das Wunsch-Feld aus Glas */
   & .site-scope main .wg-szene { position: relative; min-width: 0; padding: 80% 6% 0; } & .site-scope main .wg-bild { position: absolute; left: -4%; top: -5%; width: 108%; aspect-ratio: 1; } & .site-scope main .wg-kran { display: block; width: 100%; height: 100%; }
   & .site-scope main .wg-feld { position: relative; padding: 16px 18px 15px; border-radius: 16px; background: linear-gradient(180deg, rgb(255 255 255 / .8), rgb(244 250 255 / .9)); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); box-shadow: inset 0 1px 1px #fff, inset 0 0 0 1px rgb(255 255 255 / .5), 0 30px 60px -30px rgb(20 74 140 / .6); color: #141414; }
@@ -152,8 +152,86 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   @media (max-width: 860px) and (max-height: 620px) { & .site-scope main .mz-auftakt .mz-acts { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; } & .site-scope main .mz-auftakt .mz-acts > a { width: 100% !important; min-width: 0; padding: 0 8px !important; } & .site-scope main .mz-auftakt h1 { font-size: 36px !important; } & .site-scope main .mz-auftakt h1 span:last-child { font-size: 20px !important; } }
   /* Kopfzeile: „Marktplatz" steht mit seinem Beta-Zeichen auf derselben Höhe wie die anderen Punkte */
   & .site-scope header.site-head a[href="/marktplatz"]:not(.site-btn, .smx-z)::after { margin-top: -4px !important; margin-bottom: -4px !important; }
+
+  /* ══ Gemalte Hintergründe statt Muster (Stefan, 28.12.2026: „keine komischen Linien, immer überall", nach dem Vorbild großer Produktseiten).
+     Schalter und Bilder stehen am Ende dieser Datei. Hier bekommt jeder Kasten sein eigenes Bild, nie zweimal dasselbe nebeneinander. ══ */
+  & .site-scope main :is(.bt-vis, .bt-vertrag, .av2-zettel, .dtn-st, .bt-tarif, .wg, .wg-rahmen .ist-drin, .mu, .px-hero, .px-k, .px-b, .ps-g1, .ps-g2, .ps-g3, .pz-k, .mb-buehne, .mf-tafel, .kt-chat, .kq4-f, .unx-g, .kon-buehne, .bgb, .fk-gi, .lv-start), & .site-scope .mz-l, & .au-root .lm-stage, & .storebar-bild {
+    --voll: var(--nacht-v), var(--bild, var(--m-fluss)) center / cover no-repeat #4b9bf0; --himmel: var(--nacht-h), var(--bild, var(--m-luft)) center / cover no-repeat #e3f0fe; --himmel-tief: var(--nacht-h), var(--bild, var(--m-nebel)) center / cover no-repeat #d2e6fd; }
+  /* hell */
+  & .site-scope main :is(.bt-log, .mu-himmel, .ps-g2, .mb-buehne, .kq4-2 .kq4-f, .bgb.is-app, .kt-m:nth-of-type(even) .kt-chat) { --bild: var(--m-perle); }
+  & .site-scope main :is(.bt-geld, .mu-sand, .ps-g3, .kq4-1 .kq4-f, .pz-k.ist-team, .unx-box:nth-child(2) .unx-g, .bgb.is-app.is-gross) { --bild: var(--m-nebel); }
+  & .site-scope main :is(.bt-preis > .bt-vis, .mu-wiese, .kq4-3 .kq4-f, .unx-box:nth-child(3) .unx-g, .kon-buehne) { --bild: var(--m-feder); }
+  & .site-scope main :is(.mu-nacht, .kq4-4 .kq4-f, .ps-g1, .wg-rahmen .ist-drin, .mf-tafel.ist-frei, .fk-gi) { --bild: var(--m-luft); }
+  & .site-scope main .unx-box:nth-child(4) .unx-g { --bild: var(--m-licht); }
+  /* durchgehend blau, für weiße Schrift */
+  & .site-scope main :is(.wg, .mf-tafel.ist-firma, .pz-k.ist-chef, .dtn-st) { --bild: var(--m-meer); } & .site-scope main :is(.px-hero, .bt-vertrag, .av2-zettel) { --bild: var(--m-strom); } & .site-scope main :is(.bt-tarif, .px-k.ist-team) { --bild: var(--m-tinte); } & .storebar-bild { --bild: var(--m-seide); }
+  & .au-root .lm-stage { --bild: var(--m-duene); }
+  /* die eine rosa Kachel: gemalt statt gestreift */
+  &:not(#z) .site-scope main .bt-um .bt-vis { background: var(--nacht-h), url("/media/gemalt/rose.webp") center / cover no-repeat #fce4ec !important; } &:not(#z) .site-scope main :is(.mu, .bt-um .bt-vis, .bt-ein .mu)::before { display: none !important; }
+  /* Leistungen je Objekt, Daten, Funktionen-Auftakt */
+  &:not(#z) .site-scope main .lv-start { background: var(--nacht-h), var(--m-licht) center / cover no-repeat #e6f2fe !important; }
+  &:not(.dark):not(#z) .site-scope main .sdt-in { background: linear-gradient(90deg, #fff 30%, rgb(255 255 255 / 0) 78%), var(--m-nebel) right center / cover no-repeat #fff !important; }
+  &:not(.dark):not(#z) .site-scope main .fk-hero { background: linear-gradient(180deg, transparent 46%, #f7f7f7 96%), var(--m-feder) center top / cover no-repeat #eaf3fe !important; }
+  /* Schlussbild über dem Foto: ohne Bogen, nur das Blau */
+  &:not(#z) .site-scope main section.bn::after { background: linear-gradient(90deg, rgb(44 122 214 / .96) 0%, rgb(61 143 233 / .86) 34%, rgb(100 172 246 / .3) 58%, transparent 76%) !important; } @media (max-width: 760px) { &:not(#z) .site-scope main section.bn::after { background: linear-gradient(0deg, rgb(44 122 214 / .97) 0%, rgb(61 143 233 / .9) 44%, rgb(100 172 246 / .3) 70%, transparent) !important; } }
+
+  /* Marktplatz: ruhiges Blau hinter der Stadt, heller Tag beim Benachrichtigen, keine Bögen, Striche oder Ringe */
+  & .site-scope .mz-blauwelt { background: var(--nacht-v), radial-gradient(52% 56% at 72% 48%, rgb(214 236 255 / .5) 0%, rgb(160 208 254 / .2) 52%, transparent 100%), linear-gradient(90deg, rgb(52 128 222 / .5), transparent 56%), var(--m-fluss) center / cover no-repeat #4b9bf0; }
+  & .site-scope .mz-l2:not(.mz-vorn) { background: var(--nacht-h), var(--m-feder) center / cover no-repeat #dcecfd; } & .site-scope .mz-muster { display: none; }
+  & .site-scope .mz-ring { background: radial-gradient(closest-side, rgb(255 255 255 / .5), rgb(255 255 255 / .22) 46%, rgb(255 255 255 / 0)); }
+
+  /* Fuß: ein gemalter Horizont von Rand zu Rand, löst sich nach oben in der Seite auf */
+  & .site-scope footer.site-foot { content-visibility: visible; padding-bottom: clamp(200px, 19vw, 320px) !important; }
+  &:not(#z) .site-scope footer.site-foot::before { content: "" !important; display: block !important; position: absolute; inset: auto auto 0 50%; z-index: -1; width: calc(100vw - var(--sbw, 0px)); height: clamp(330px, 30vw, 520px); transform: translateX(-50%); opacity: 1 !important; border-radius: 0; pointer-events: none; background: var(--nacht-v), var(--m-morgen) center / cover no-repeat !important; -webkit-mask-image: linear-gradient(180deg, transparent 4%, rgb(0 0 0 / .1) 28%, rgb(0 0 0 / .5) 52%, #000 82%); mask-image: linear-gradient(180deg, transparent 4%, rgb(0 0 0 / .1) 28%, rgb(0 0 0 / .5) 52%, #000 82%); }
+  @media (max-width: 860px) { & .site-scope footer.site-foot { padding-bottom: 200px !important; } &:not(#z) .site-scope footer.site-foot::before { height: 330px; } }
+
+  /* ── App-Fenster mit Tab-Leiste vor gemaltem Grund ── */
+  & .site-scope .fe { container-type: inline-size; position: relative; display: block; overflow: hidden; border-radius: 14px; background: #f7f7f7; }
+  & .site-scope .fe .fe-l { --e: clamp(3px, .47cqw, 5.2px); position: relative; z-index: 3; display: flex; align-items: center; height: calc(var(--e) * 8); background: #e9eef4; color: #7b8794; }
+  & .site-scope .fe .fe-links { display: flex; align-items: center; gap: calc(var(--e) * 1.35); width: 18.8%; height: 100%; padding: 0 calc(var(--e) * 2.6); background: #fff; } & .site-scope .fe .fe-links i { width: calc(var(--e) * 2.1); height: calc(var(--e) * 2.1); border-radius: 50%; background: #d3dbe4; }
+  & .site-scope .fe .fe-l svg { flex: none; width: calc(var(--e) * 3.6); height: calc(var(--e) * 3.6); } & .site-scope .fe .fe-links svg { margin-left: auto; }
+  & .site-scope .fe .fe-tab { display: flex; align-items: center; gap: calc(var(--e) * 1.5); min-width: 19%; height: 100%; padding: 0 calc(var(--e) * 3); background: #f7f7f7; color: #141414; font-size: calc(var(--e) * 2.75); line-height: 1; font-weight: 560; letter-spacing: -.01em; white-space: nowrap; }
+  & .site-scope .fe .fe-tab img { position: static !important; width: auto !important; height: calc(var(--e) * 3.4) !important; max-width: none !important; margin: 0 !important; border-radius: 0 !important; box-shadow: none !important; opacity: 1 !important; } & .site-scope .fe .fe-tab span { animation: fe-da .4s ease both; } & .site-scope .fe .fe-plus { margin-left: calc(var(--e) * 2.4); }
+  /* Startseite */
+  & .site-scope main .hbn-stage { border-radius: 20px; } & .site-scope main .hbn-fe { box-shadow: 0 50px 110px -34px rgb(8 40 90 / .62), 0 2px 10px rgb(8 40 90 / .12); } & .site-scope main .hbn-stage.is-tel .hbn-fe { display: none; }
+  & .site-scope main .hbn-fe .hbn-win { border-radius: 0 !important; box-shadow: none !important; }
+  & .site-scope main :is(.hbn-stage > .hbn-bg, .rgn-buehne > .mu)::before, & .site-scope main :is(.hbn-stage > .hbn-bg, .rgn-buehne > .mu)::after { display: none !important; }
+  & .site-scope main .hbn-stage > .hbn-bg.mu { background: var(--nacht-v), var(--m-morgen) center / cover no-repeat !important; }
+  /* Reinigung */
+  & .site-scope main .rgn-buehne { padding: clamp(16px, 4.2vw, 60px) clamp(16px, 6vw, 88px); border-radius: 20px; } & .site-scope main .rgn-buehne > .mu { background: var(--nacht-v), var(--m-seide) center / cover no-repeat !important; } & .site-scope main .rgn-buehne .fe { z-index: 1; box-shadow: 0 50px 110px -34px rgb(8 40 90 / .62); }
+  & .site-scope main .rgn-buehne video { aspect-ratio: 16 / 10; object-position: 0 0; border-radius: 0; box-shadow: none; }
+  /* Gebäudereinigung */
+  & .site-scope main .gr-proof .gr-fe { margin: 0 clamp(8px, 1vw, 14px) clamp(8px, 1vw, 14px); padding: clamp(16px, 4.2vw, 60px) clamp(16px, 6vw, 88px) 0; border-radius: 10px; overflow: hidden; background: var(--nacht-v), var(--m-duene) center / cover no-repeat; } & .site-scope main .gr-proof .fe { border-radius: 14px 14px 0 0; box-shadow: 0 50px 110px -34px rgb(8 40 90 / .62); } & .site-scope main .gr-proof .fe picture { border-radius: 0 !important; box-shadow: none !important; }
+  /* Funktionen */
+  & .site-scope main .fk-b.fk-b { --t: #fff; --blau: linear-gradient(100deg, rgb(34 106 200 / .66) 0%, rgb(44 120 214 / .4) 30%, transparent 56%); }
+  & .site-scope main .fk-b.fk-b.fk-0 { background: var(--nacht-v), var(--blau), var(--m-fluss) center / cover no-repeat !important; } & .site-scope main .fk-b.fk-b.fk-1 { background: var(--nacht-v), var(--blau), var(--m-quelle) center / cover no-repeat !important; } & .site-scope main .fk-b.fk-b.fk-2 { background: var(--nacht-v), var(--blau), var(--m-duene) center / cover no-repeat !important; } & .site-scope main .fk-b.fk-b.fk-3 { background: var(--nacht-v), var(--blau), var(--m-fluegel) center / cover no-repeat !important; } & .site-scope main .fk-b.fk-b.fk-4 { background: var(--nacht-v), var(--blau), var(--m-segel) center / cover no-repeat !important; }
+  & .site-scope main .fk-b .fk-bild { position: absolute; padding: 0; overflow: hidden; border-radius: 16px; background: #f7f7f7; box-shadow: 0 60px 120px -40px rgb(8 40 90 / .66); } & .site-scope main .fk-b .fk-bild img { border-radius: 0 !important; } & .site-scope main .fk-b .fk-bild picture { display: block; }
+  @media (max-width: 860px) {
+    & .site-scope main .fk-b.fk-b { --blau: linear-gradient(180deg, rgb(34 106 200 / .66) 0%, rgb(44 120 214 / .4) 32%, transparent 60%); } & .site-scope main .fk-b .fk-bild { padding: 7px; border-radius: 32px; background: rgb(255 255 255 / .55); } & .site-scope main .fk-b .fk-bild .fe-l, & .site-scope main .gr-proof .fe-l { display: none; } & .site-scope main .fk-b .fk-bild picture img { border-radius: 26px !important; }
+    & .site-scope main .hbn-stage:not(.is-tel) .hbn-fe { flex: none; width: 640px; border-radius: 12px; } & .site-scope main .hbn-fe .hbn-win { flex: none !important; }
+    & .site-scope main .rgn-buehne { padding: 28px 0 28px 16px; } & .site-scope main .rgn-buehne .fe { width: 640px; border-radius: 12px; } & .site-scope main .rgn-buehne video { width: 640px; max-width: none; height: 400px; aspect-ratio: auto; }
+  }
+
+  &.dark .site-scope main .mf-tafel.ist-frei, &.dark .site-scope main .mf-tafel.ist-frei :is(h2, h3, p, b, small, li, span):not(a *) { color: #fff !important; }
+  &.dark .site-scope main .av2-gross { background: radial-gradient(60% 70% at 100% 0%, #17345a, transparent 70%), #101317 !important; }
+  /* ── Nello auf der Startseite: kein Text beim Sprechen, die Kugel steckt zu einem Viertel hinter dem Kasten ── */
+  & .site-scope main .av2-kopf { margin-bottom: 40px !important; } & .site-scope main .av2-kopf .ah { left: auto !important; right: 48px !important; bottom: -68px !important; margin: 0 !important; min-height: 0; }
+  @media (max-width: 860px) { & .site-scope main .av2-kopf { margin-bottom: 0 !important; } & .site-scope main .av2-kopf .ah { position: relative !important; left: 0 !important; right: 0 !important; bottom: auto !important; margin: 8px 12px -21px 0 !important; justify-content: flex-start !important; } }
 }
 @keyframes mz-schwebt { 50% { transform: translateY(-7px); } }
 @keyframes beta-da { from { opacity: 0; transform: translateY(-24px) scale(.8); } }
 @keyframes beta-schwebt { 50% { transform: translateY(-9px) rotateX(5deg) rotateY(-6deg) rotateZ(1.5deg); } }
 @keyframes beta-licht { 0%, 35% { transform: translateX(-60%); } 75%, 100% { transform: translateX(60%); } }
+@keyframes fe-da { from { opacity: 0; transform: translateY(4px); } }
+
+/* Schalter für die gemalten Hintergründe. Die alten Muster-Variablen aus hellblau.css bleiben als leere Flächen stehen, so fallen überall die Linien weg. */
+html:root {
+  --m-morgen: url("/media/gemalt/morgen.webp"); --m-fluss: url("/media/gemalt/fluss.webp"); --m-seide: url("/media/gemalt/seide.webp"); --m-segel: url("/media/gemalt/segel.webp"); --m-quelle: url("/media/gemalt/quelle.webp"); --m-fluegel: url("/media/gemalt/fluegel.webp"); --m-duene: url("/media/gemalt/duene.webp"); --m-muschel: url("/media/gemalt/muschel.webp");
+  --m-luft: url("/media/gemalt/luft.webp"); --m-nebel: url("/media/gemalt/nebel.webp"); --m-perle: url("/media/gemalt/perle.webp"); --m-feder: url("/media/gemalt/feder.webp"); --m-licht: url("/media/gemalt/licht.webp"); --m-meer: url("/media/gemalt/meer.webp"); --m-strom: url("/media/gemalt/strom.webp"); --m-tinte: url("/media/gemalt/tinte.webp");
+  --leer: linear-gradient(transparent, transparent); --nacht-v: var(--leer); --nacht-h: var(--leer);
+  --bahn: var(--leer); --bahn-l: var(--leer); --bahn-b: var(--leer); --licht: var(--leer); --licht-b: var(--leer); --kranz: var(--leer); --kranz-b: var(--leer); --welle: var(--leer); --welle-b: var(--leer); --fliese: var(--leer); --fliese-b: var(--leer);
+}
+html.dark:root { --nacht-v: linear-gradient(rgb(4 12 24 / .46), rgb(4 12 24 / .46)); --nacht-h: linear-gradient(rgb(5 15 32 / .64), rgb(5 15 32 / .64)); --m-luft: var(--m-fluss); --m-nebel: var(--m-strom); --m-perle: var(--m-meer); --m-feder: var(--m-tinte); --m-licht: var(--m-morgen); }
+@media (max-width: 860px) { html:root {
+  --m-morgen: url("/media/gemalt/morgen-m.webp"); --m-fluss: url("/media/gemalt/fluss-m.webp"); --m-seide: url("/media/gemalt/seide-m.webp"); --m-segel: url("/media/gemalt/segel-m.webp"); --m-quelle: url("/media/gemalt/quelle-m.webp"); --m-fluegel: url("/media/gemalt/fluegel-m.webp"); --m-duene: url("/media/gemalt/duene-m.webp"); --m-muschel: url("/media/gemalt/muschel-m.webp");
+  --m-luft: url("/media/gemalt/luft-m.webp"); --m-nebel: url("/media/gemalt/nebel-m.webp"); --m-perle: url("/media/gemalt/perle-m.webp"); --m-feder: url("/media/gemalt/feder-m.webp"); --m-licht: url("/media/gemalt/licht-m.webp"); --m-meer: url("/media/gemalt/meer-m.webp"); --m-strom: url("/media/gemalt/strom-m.webp"); --m-tinte: url("/media/gemalt/tinte-m.webp"); } }
