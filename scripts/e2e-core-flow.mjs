@@ -599,20 +599,30 @@ const absRes = await call(emp, "POST", "/api/absences", { kind: "urlaub", from: 
 const absData = await absRes.json().catch(() => ({}));
 step("Urlaubsantrag gestellt", absRes.status === 201 && absData.absence?.status === "beantragt");
 const absenceId = absData.absence?.id;
+// Der Urlaub liegt „nächste Woche", Ende Dezember also schon im neuen Jahr. Das Konto zeigt das laufende Jahr, die
+// Vorschau rechnet mit dem Jahr des Zeitraums. Feiertage kosten nichts. Ohne Festlegung gilt der gesetzliche
+// Mindesturlaub: 4 Wochen mal 6 Arbeitstage = 24 (Stefan, 26.12.2026).
+const vorschau = async (von, bis) => (await (await call(emp, "GET", `/api/absences?kind=urlaub&from=${von}&to=${bis}`)).json().catch(() => ({}))).preview || {};
+let imKonto = 0; // Urlaubstage, die im laufenden Jahr zählen
+for (let i = 0; i < 3; i++) {
+  const d = new Date(absFromD);
+  d.setDate(absFromD.getDate() + i);
+  if (d.getFullYear() === today.getFullYear() && (await vorschau(day(d), day(d))).holidays?.length === 0) imKonto += 1;
+}
 const kontoOpenRes = await call(emp, "GET", "/api/absences");
 const kontoOpen = await kontoOpenRes.json().catch(() => ({}));
 step(
-  "Urlaubskonto zeigt 3 offene Tage",
-  kontoOpenRes.status === 200 && kontoOpen.vacation?.pendingDays === 3 && kontoOpen.vacation?.entitlement === 30,
-  `offen=${kontoOpen.vacation?.pendingDays}`,
+  "Urlaubskonto zeigt die offenen Tage des laufenden Jahres",
+  kontoOpenRes.status === 200 && kontoOpen.vacation?.pendingDays === imKonto && kontoOpen.vacation?.entitlement === 24,
+  `offen=${kontoOpen.vacation?.pendingDays} erwartet=${imKonto} Anspruch=${kontoOpen.vacation?.entitlement}`,
 );
 const decideRes = await call(adm, "PATCH", "/api/absences", { action: "decide", id: absenceId, decision: "genehmigt" });
 step("Admin genehmigt den Urlaub", decideRes.status === 200);
 const kontoRes = await call(emp, "GET", "/api/absences");
 const konto = await kontoRes.json().catch(() => ({}));
 step(
-  "Urlaubskonto gebucht (3 genehmigt, 27 übrig)",
-  konto.vacation?.approvedDays === 3 && konto.vacation?.remaining === 27,
+  "Urlaubskonto gebucht (genehmigte Tage gehen von 24 ab)",
+  konto.vacation?.approvedDays === imKonto && konto.vacation?.remaining === 24 - imKonto,
   `genehmigt=${konto.vacation?.approvedDays} übrig=${konto.vacation?.remaining}`,
 );
 const empDecideDenied = await call(emp, "PATCH", "/api/absences", { action: "decide", id: absenceId, decision: "abgelehnt" });
@@ -728,7 +738,16 @@ const setDaysRes = await call(adm, "PATCH", "/api/absences", { action: "vacation
 step("Admin setzt Urlaubsanspruch auf 25", setDaysRes.status === 200);
 const konto2Res = await call(emp, "GET", "/api/absences");
 const konto2 = await konto2Res.json().catch(() => ({}));
-step("Urlaubskonto rechnet mit 25 (22 übrig)", konto2.vacation?.entitlement === 25 && konto2.vacation?.remaining === 22);
+step("Urlaubskonto rechnet mit 25", konto2.vacation?.entitlement === 25 && konto2.vacation?.remaining === 25 - imKonto);
+// Urlaub im nächsten Jahr geht vom Anspruch des nächsten Jahres ab, nicht vom Rest des laufenden.
+const naechstes = today.getFullYear() + 1;
+const imNeuen = 3 - imKonto - ((await vorschau(absFrom, absTo)).holidays?.length || 0);
+const vorNeu = await vorschau(`${naechstes}-07-05`, `${naechstes}-07-05`);
+step(
+  "Urlaub im nächsten Jahr rechnet mit dem Konto des nächsten Jahres",
+  vorNeu.left === 25 - vorNeu.days - (absTo.startsWith(String(naechstes)) ? imNeuen : 0),
+  `bleibt=${vorNeu.left} kostet=${vorNeu.days}`,
+);
 const sickRes = await call(emp, "POST", "/api/absences", { kind: "krank", from: swapDate, to: swapDate });
 const sickData = await sickRes.json().catch(() => ({}));
 const cancelRes = await call(emp, "PATCH", "/api/absences", { action: "cancel", id: sickData.absence?.id });
@@ -2642,6 +2661,8 @@ const availPut = await call(emp, "PUT", "/api/availability", {
 });
 step("Einteilung: Verfügbarkeit v2 (Fenster je Tag) speichert", availPut.status === 200);
 const assignDay = new Date(Date.now() + 9 * 24 * 3600 * 1000);
+// Montags fällt das in den genehmigten Urlaub von oben, dann wird die Mitarbeiterin zu Recht nicht vorgeschlagen.
+while (day(assignDay) >= absFrom && day(assignDay) <= absTo) assignDay.setDate(assignDay.getDate() + 1);
 const assignDayStr = `${assignDay.getFullYear()}-${String(assignDay.getMonth() + 1).padStart(2, "0")}-${String(assignDay.getDate()).padStart(2, "0")}`;
 const assignWeekday = (assignDay.getDay() + 6) % 7;
 const demandRes = await call(adm, "POST", "/api/admin/demands", {
@@ -2669,6 +2690,15 @@ step("Einteilung: Admin bestätigt den Vorschlag", Boolean(decideAssign) && deci
 const calCheck = await (await call(adm, "GET", `/api/admin/calendar?from=${assignDayStr}&to=${assignDayStr}`)).json().catch(() => ({}));
 const calHit = (calCheck.members || []).some((m) => (m.entries || []).some((e) => e.date === assignDayStr && (e.label === "E2E Einteilungs-Objekt" || e.title === "E2E Einteilungs-Objekt")));
 step("Einteilung: Bestätigter Einsatz steht im Team-Kalender", calHit);
+
+// Gegenprobe: am genehmigten Urlaubstag darf die Mitarbeiterin nicht vorgeschlagen werden.
+await call(adm, "POST", "/api/admin/demands", { siteName: "E2E Urlaubs-Objekt", weekdays: [0], validFrom: absFrom, validTo: absFrom, startTime: "09:00", endTime: "11:00", headcount: 1 });
+const urlaubLauf = await (await call(adm, "POST", "/api/admin/assignment-runs", { from: absFrom, to: absFrom })).json().catch(() => ({}));
+const urlaubVorschlag = (urlaubLauf.run?.proposals || []).find((p) => p.siteName === "E2E Urlaubs-Objekt");
+step(
+  "Einteilung: Wer im Urlaub ist, wird nicht vorgeschlagen",
+  Boolean(urlaubVorschlag) && !(urlaubVorschlag.candidates || []).some((c) => c.email.toLowerCase() === EMP.email.toLowerCase()),
+);
 
 /* 74) Vertrags-Soll + Monats-Lock (Integrationsplan Phase 5):
    Soll setzen → Monat abschließen → Nachtrag im Lock wird mit 409

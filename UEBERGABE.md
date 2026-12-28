@@ -14,6 +14,11 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - OFFEN: Desktop-Bilder und Filme der App auf der Website zeigen noch die alte Rechner-Ansicht und teils das alte Symbol, vor dem nächsten „live" neu aufnehmen.
 - OFFEN: Nello ist nicht verbunden (`/api/ai/status`: kein Guthaben). Stefan trägt `ANTHROPIC_API_KEY` selbst in Vercel ein, danach „live".
 
+## 28.12.2026: Urlaub im nächsten Jahr, Kernablauf-Test (Branch, NICHT auf main)
+- Vorschau im Urlaubsantrag rechnet jeden Tag mit dem Konto seines Jahres (`api/absences`). Vorher stand bei Urlaub im Januar der Rest vom alten Jahr.
+- `scripts/e2e-core-flow.mjs`: erwartet den gesetzlichen Mindesturlaub (24 bei sechs Arbeitstagen) und läuft auch zum Jahreswechsel und montags.
+- OFFEN: Teilt die Leitung von Hand ein, fehlt die Warnung bei nicht verfügbaren Tagen. `conflictWarnings` liest die alte Ablage (`getAvailability`), gespeichert wird in der neuen (`getAvailabilityV2`). Betrifft `admin/assign`, `admin/templates` und `lib/mcp/tools.ts`.
+
 ## 27.12.2026, 16:30: Marktplatz in 3D, Wunsch-Garantie als Baustelle, Laden mit Licht, neue App-Bilder (auf main und live seit 16:53, sw v506)
 - Marktplatz: `MarktReise.tsx` + `styles/reise.css`. Auftakt und vier Schritte gehen über den ganzen Bildschirm ineinander über, alles hängt am Scrollweg (keine Zeit-Animation). Dahinter ein gebautes Stadtviertel als Bildfolge auf einer Zeichenfläche (`public/media/viertel`, gerechnet mit `scripts/viertel.py` in Blender). Zeiten stehen oben in `Z` und `TEXT` (in Bildschirmhöhen). `MarktFilm.tsx` bleibt als ruhige Fassung für „Bewegung reduzieren", dazu Tafeln, Fotowand und Beta-Siegel.
 - Wunsch-Garantie: `WunschGarantie.tsx`, Szene aus `scripts/wunsch.py` (`public/media/wunsch`, 36 Bilder, laden erst kurz vorher). Ein Kran setzt die gewünschte Kachel ins Handy, davor Wunsch-Feld aus Glas, vier Zusagen als Glasreihe. Stile in `reise.css`.
