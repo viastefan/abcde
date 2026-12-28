@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
-import { applySubscription, billingOn, stripe } from "@/lib/billing";
+import { applySubscription, billingOn, firstPaymentFailed, stripe } from "@/lib/billing";
 import { companyById } from "@/lib/company";
 import { garantieStarten } from "@/lib/garantie";
 import { notifyUser } from "@/lib/notify";
@@ -30,12 +30,21 @@ export async function POST(req: Request) {
       if (kasse.metadata?.garantie === "1" && kasse.metadata.companyId && kasse.payment_status === "paid") await garantieStarten(kasse.metadata.companyId, kasse.id);
       break;
     }
+    case "checkout.session.async_payment_failed": {
+      const id = event.data.object.subscription;
+      const company = id ? await firstPaymentFailed(typeof id === "string" ? id : id.id) : null;
+      if (company)
+        await notifyUser({ userEmail: company.ownerEmail, companyId: company.id, kind: "report", title: "Die Lastschrift hat nicht geklappt", body: "Deine Bank hat die erste Zahlung nicht ausgeführt. Der Tarif ist deshalb wieder aus, berechnet wird nichts. Du kannst unter Einstellungen, Tarif neu buchen.", mail: true }).catch(() => undefined);
+      break;
+    }
     case "customer.subscription.created":
     case "customer.subscription.updated":
     case "customer.subscription.deleted":
       await take(event.data.object.id);
       break;
     case "invoice.payment_failed": {
+      // Die erste Zahlung klärt die Kasse selbst: abgelehnte Karte dort, geplatzte Lastschrift oben.
+      if (event.data.object.billing_reason === "subscription_create") break;
       const sub = event.data.object.parent?.subscription_details?.subscription;
       await take(sub);
       const companyId = event.data.object.parent?.subscription_details?.metadata?.companyId;

@@ -9,6 +9,8 @@ process.env.SCHIFTA_DATA_BACKEND = "memory";
 delete process.env.STRIPE_SECRET_KEY;
 delete process.env.STRIPE_WEBHOOK_SECRET;
 delete process.env.SCHIFTA_TARIF_FREI;
+delete process.env.STRIPE_TAX;
+delete process.env.STRIPE_TAX_RATE;
 
 async function main() {
   const b = await import("../src/lib/billing");
@@ -28,6 +30,10 @@ async function main() {
   process.env.STRIPE_SECRET_KEY = "sk_test_attrappe";
   assert.equal(b.billingOn(), false, "ohne Webhook-Schlüssel bleibt die Kasse zu");
   process.env.STRIPE_WEBHOOK_SECRET = "whsec_attrappe";
+  assert.equal(b.billingOn(), false, "ohne Angabe zur Umsatzsteuer bleibt die Kasse zu");
+  process.env.STRIPE_TAX = "ja";
+  assert.equal(b.billingOn(), false);
+  process.env.STRIPE_TAX = "keine";
   assert.equal(b.billingOn(), true);
   assert.equal(b.tarifFrei("a@b.de"), false);
   assert.equal(b.tarifFrei(""), false);
@@ -63,6 +69,7 @@ async function main() {
     const cur = subs.find((x) => x.id === id);
     if (p.metadata) cur.metadata = p.metadata;
     if ("cancel_at_period_end" in p) cur.cancel_at_period_end = p.cancel_at_period_end;
+    if ("cancel_at" in p) cur.cancel_at = p.cancel_at || null;
     return cur;
   };
   const end = Math.floor(Date.now() / 1000) + 86_400;
@@ -91,6 +98,52 @@ async function main() {
   subs[0].status = "canceled";
   await b.applySubscription(subs[0]);
   assert.equal((await read("f1")).tarif, "free", "nach dem Ende zurück auf Free");
+
+  // Im Kundenbereich gekündigt: Stripe setzt dort manchmal nur `cancel_at`. Zurücknehmen räumt genau das weg.
+  await firma("f5");
+  subs = [{ ...sub("sub_5", "f5", "team"), cancel_at: end }];
+  await b.applySubscription(subs[0]);
+  assert.ok((await read("f5")).billing?.endsAt, "Kündigung aus dem Kundenbereich ist sichtbar");
+  await b.cancelPlan(await read("f5"), false);
+  assert.equal(calls.updates.at(-1).cancel_at, "");
+  assert.equal((await read("f5")).billing?.endsAt, undefined);
+
+  // Ein nie bezahltes Abo ändert nichts am Tarif
+  await firma("f6", { tarif: "team" });
+  await b.applySubscription(sub("sub_6", "f6", "ultra", "incomplete_expired") as any);
+  assert.equal((await read("f6")).tarif, "team");
+
+  // Lastschrift über den echten Webhook-Weg: erst frei, dann platzt die erste Zahlung
+  const { POST } = await import("../src/app/api/billing/webhook/route");
+  const melde = async (type: string, object: any) => {
+    const payload = JSON.stringify({ id: "evt", object: "event", type, data: { object } });
+    const signature = s.webhooks.generateTestHeaderString({ payload, secret: "whsec_attrappe" });
+    assert.equal((await POST(new Request("https://app.test", { method: "POST", body: payload, headers: { "stripe-signature": signature } }))).status, 200);
+  };
+  const invoices: Record<string, any> = { in_7: { id: "in_7", status: "open" } };
+  s.invoices.retrieve = async (id: string) => invoices[id];
+  s.invoices.voidInvoice = async (id: string) => ((invoices[id].status = "void"), invoices[id]);
+  s.subscriptions.cancel = async (id: string) => { const cur = subs.find((x) => x.id === id); cur.status = "canceled"; return cur; };
+  await firma("f7");
+  subs = [{ ...sub("sub_7", "f7", "team"), latest_invoice: "in_7" }];
+  const kasse = { id: "cs_7", subscription: "sub_7", metadata: { companyId: "f7", garantie: "1" }, payment_status: "unpaid" };
+  await melde("checkout.session.completed", kasse);
+  assert.equal((await read("f7")).tarif, "team", "Lastschrift unterwegs: Tarif ist schon da");
+  assert.equal((await read("f7")).garantie, undefined, "die Garantie wartet auf das Geld");
+  await melde("invoice.payment_failed", { billing_reason: "subscription_create", parent: { subscription_details: { subscription: "sub_7", metadata: { companyId: "f7" } } } });
+  await melde("checkout.session.async_payment_failed", kasse);
+  assert.equal((await read("f7")).tarif, "free", "erste Lastschrift geplatzt: Tarif wieder aus");
+  assert.equal(invoices.in_7.status, "void");
+  assert.equal((await read("f7")).garantie, undefined);
+  // Verspätete Meldung zu einer inzwischen bezahlten Rechnung ändert nichts
+  await firma("f8");
+  invoices.in_8 = { id: "in_8", status: "paid" };
+  subs = [{ ...sub("sub_8", "f8", "team"), latest_invoice: "in_8" }];
+  const kasse8 = { id: "cs_8", subscription: "sub_8", metadata: { companyId: "f8", garantie: "1" }, payment_status: "paid" };
+  await melde("checkout.session.async_payment_succeeded", kasse8);
+  await melde("checkout.session.async_payment_failed", kasse8);
+  assert.equal((await read("f8")).tarif, "team");
+  assert.ok((await read("f8")).garantie, "Geld da: Garantie läuft");
 
   // Ein Abo ohne Firma (altes „nur für dich") schaltet nichts frei
   await b.applySubscription({ ...sub("sub_p", "", "team"), metadata: { person: "x@test.local" } } as any);

@@ -596,5 +596,5 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 ## Plus und Ultra bucht nur die Firma (28.12.2026)
 
 - Die Inhaberin bucht im Web, das ganze Team ist automatisch dabei. Niemand bucht für sich allein, ein eigenes Plus gibt es nicht mehr. Es gilt überall `tarifIdOf(company)`. Grund ist auch Apples Regel 3.1.3(c): Die iPhone-App darf einen im Web gekauften Tarif nur freischalten, wenn er an Firmen für ihre Beschäftigten verkauft wird.
-- Freigeschaltet wird nur nach einer Zahlung (`applySubscription` in `lib/billing.ts`). Ohne `STRIPE_SECRET_KEY` und `STRIPE_WEBHOOK_SECRET` lässt sich nichts buchen, und es gibt dann auch keine Buchen-Taste. Ausnahmen: Beispiel-Firma und Inhaber aus `SCHIFTA_TARIF_FREI`.
+- Freigeschaltet wird nur nach einer Zahlung (`applySubscription` in `lib/billing.ts`). Ohne `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` und eine Steuer-Angabe (`docs/stripe.md`) lässt sich nichts buchen, und es gibt dann auch keine Buchen-Taste. Ausnahmen: Beispiel-Firma und Inhaber aus `SCHIFTA_TARIF_FREI`.
 - Prüfung: `npx tsx scripts/abrechnung-check.ts` (Attrappe, kein Netz).

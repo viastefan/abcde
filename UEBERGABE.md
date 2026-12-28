@@ -229,12 +229,11 @@ Die iPhone- und Android-Änderungen vom 21./22.12. sind gebaut, aber nie auf ein
 
 - **Live ist die Abrechnung aus.** `GET /api/company/tarif` meldet `abrechnung: false`, der Webhook antwortet 503.
   Bis der Stand vom 28.12. live ist, kann jede Leitung ihre Firma ohne Bezahlung auf Plus oder Ultra stellen.
-- Im verbundenen Stripe-Konto (live) gibt es weder die Produkte `schifta_team`/`schifta_ultra` noch einen Webhook noch Abos.
-  Ein Testmodus-Zugang fehlt, deshalb ist **kein einziger Bezahlvorgang geprüft**, auch nicht mit Testkarte.
-- Zum Einschalten (macht Stefan): `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_TAX=auto` oder `STRIPE_TAX_RATE`
-  in Vercel; in Stripe einen Webhook auf `https://www.stundello.de/api/billing/webhook` mit den Ereignissen
-  `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.created|updated|deleted`, `invoice.payment_failed`.
-  Zuerst mit Test-Schlüsseln auf einer Vorschau, dann live.
+- Anbindung vorbereitet am 28.12.2026, Schritte in `docs/stripe.md`: eigenes Konto „Stundello“ empfohlen, `Stripe testen.command`
+  (Spielgeld, mit Lastschrift), `Stripe einrichten.command` (echt, nur durch Stefan). Im verbundenen Konto (DIRNBERGER WEB) liegt nichts von Stundello.
+- **Bei Stripe selbst ist noch kein Bezahlvorgang geprüft.** Alle Aufrufe bestehen gegen stripe-mock, die Attrappe von Stripe.
+- Dabei behoben: geplatzte erste Lastschrift beendet das Abo, Kündigung aus dem Kundenbereich wird erkannt, der Kundenbereich
+  geht ohne Handarbeit auf, Tarifwechsel im Jahresabo wird sofort berechnet, ohne Steuer-Angabe bleibt die Kasse zu.
 - Code-Durchsicht ohne Befund: Schlüssel nur auf dem Server, Webhook nur mit gültiger Unterschrift, der Abo-Stand
   wird je Meldung frisch geholt (doppelte Zustellung schadet nicht), Preise kommen allein aus `lib/tarif.ts`,
   buchen darf nur die Leitung der eigenen Firma, Demo-Sitzungen buchen nie.
