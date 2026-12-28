@@ -8,7 +8,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 ## 28.12.2026, 14:20: stundello.com, info@stundello.com überall (Branch, NICHT live)
 - stundello.com und www.stundello.com leiten über Vercel (308) auf www.stundello.de. DNS liegt bei IONOS. Postfach info@stundello.com bei IONOS, support@stundello.com leitet dorthin.
 - Kontakt und Support überall info@stundello.com (`lib/kontakt.ts`, `lib/anbieter.ts`, `AppConfig.swift`, `build.gradle.kts`). Antworten auf App-Mails gehen dorthin; Mails einer Firma an ihre Kunden tragen keine Antwortadresse (`replyTo: null`).
-- OFFEN: Absender ist weiter noreply@festag.app. Resend (Gratis) hat 3 von 3 Domains belegt. Erst wenn stundello.com dort bestätigt ist, in Vercel `MAIL_ADDRESS=noreply@stundello.com` setzen und neu ausliefern.
+- Absender ist noreply@stundello.com (bei Resend bestätigt, Einträge bei IONOS). Lehnt Resend mit 403 ab, geht die Mail über noreply@festag.app raus. OFFEN: nach dem Live-Gang prüfen, ob der Schlüssel in Vercel für stundello.com senden darf (Absender eines echten Codes ansehen).
 - OFFEN: Nach dem Live-Gang die neue Adresse auch in App Store Connect und der Play Console eintragen.
 
 ## 28.12.2026, 13:45: Nello ist mit Claude verbunden, Ansicht neu (Web live seit 13:55)

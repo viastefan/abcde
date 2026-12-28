@@ -11,12 +11,13 @@ export const BRAND = {
   claim: "Zeit + Standort. Einfach erfasst.",
   description:
     "Schicht starten mit einem Tipp: Zeit und Standort erfasst, Pausen inklusive. Für Reinigung, Handwerk und alle, die unterwegs arbeiten.",
-  /** Anzeigename + Adresse im Mail-Absender. Bis stundello.com bei Resend
-      bestätigt ist, läuft der Versand über festag.app. Danach in Vercel
-      MAIL_ADDRESS=noreply@stundello.com setzen, vorher kämen keine
-      Anmelde-Codes mehr an. */
+  /** Anzeigename + Adresse im Mail-Absender. stundello.com ist seit
+      28.12.2026 bei Resend bestätigt. Lehnt Resend die Adresse ab, geht
+      die Mail über die Ersatzadresse raus (lib/mailqueue), damit
+      Anmelde-Codes immer ankommen. */
   mailFromName: "Stundello",
-  mailAddress: process.env.MAIL_ADDRESS || "noreply@festag.app",
+  mailAddress: process.env.MAIL_ADDRESS || "noreply@stundello.com",
+  mailAddressFallback: "noreply@festag.app",
   /** Akzentfarbe = Primär-Blau des Farbsystems — nur für den primären Aktionszustand. */
   accent: "#121314",
 } as const;
@@ -34,4 +35,4 @@ export const BRAND = {
  * scripts/gen-aven.py (Punkte-Iris). Die Iris gehört allein Nello.
  */
 
-export const mailFrom = () => `${BRAND.mailFromName} <${BRAND.mailAddress}>`;
+export const mailFrom = (address: string = BRAND.mailAddress) => `${BRAND.mailFromName} <${address}>`;

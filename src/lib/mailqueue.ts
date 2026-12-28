@@ -19,7 +19,7 @@
  * Gesendete Einträge werden nach 30 Tagen aufgeräumt (Job-Lauf).
  */
 import { randomUUID } from "crypto";
-import { mailFrom } from "./brand";
+import { BRAND, mailFrom } from "./brand";
 import { KONTAKT_MAIL } from "./kontakt";
 import { deleteJson, listJson, putJson, updateJson } from "./store";
 import type { MailAttachment } from "./mail";
@@ -79,15 +79,15 @@ export function mailConfigured(): boolean {
 async function deliverNow(job: MailJob): Promise<{ ok: boolean; error?: string }> {
   const key = process.env.RESEND_API_KEY;
   if (!key) return { ok: false, error: "RESEND_API_KEY fehlt" };
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
+  const send = (from: string) =>
+    fetch("https://api.resend.com/emails", {
       method: "POST",
       // Zeitlimit wie bei den OAuth-Aufrufen: Ein hängender Resend-Endpunkt
       // darf einen Queue-Versuch (und damit den Job-Lauf) nicht blockieren.
       signal: AbortSignal.timeout(15_000),
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: mailFrom(),
+        from,
         to: [job.to],
         reply_to: job.replyTo === null ? undefined : job.replyTo || KONTAKT_MAIL,
         subject: job.subject,
@@ -96,6 +96,13 @@ async function deliverNow(job: MailJob): Promise<{ ok: boolean; error?: string }
         attachments: job.attachments?.map((a) => ({ filename: a.filename, content: a.contentBase64 })),
       }),
     });
+  try {
+    let res = await send(mailFrom());
+    // 403: Domain nicht bestätigt oder Schlüssel nicht dafür freigegeben.
+    if (res.status === 403 && BRAND.mailAddress !== BRAND.mailAddressFallback) {
+      console.warn(`[mail] Resend lehnt ${BRAND.mailAddress} ab, Versand über ${BRAND.mailAddressFallback}`);
+      res = await send(mailFrom(BRAND.mailAddressFallback));
+    }
     if (!res.ok) return { ok: false, error: `Resend HTTP ${res.status}` };
     return { ok: true };
   } catch (err) {

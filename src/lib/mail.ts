@@ -3,10 +3,9 @@
  * 05:38 Uhr: „Mails gleich branden auf Stundello"): Kopf mit Iris-Zeichen
  * + Produktname, Akzent Stundello-Blau (#121314), ruhiges einspaltiges
  * Layout, eine Aktion, Fußzeile mit Produktname. Absender steht in der
- * zentralen Marken-Stelle (lib/brand), ohne MAIL_ADDRESS noreply@festag.app —
- * die Festag-Domain ist nur der Übergang im Hintergrund (eigene Domain
- * noch nicht verifiziert) und taucht in Betreff, Text und Gestaltung
- * nicht auf. Ohne RESEND_API_KEY wird nicht gesendet — Key nie erfinden.
+ * zentralen Marken-Stelle (lib/brand): noreply@stundello.com. festag.app
+ * ist nur der Ersatz, falls Resend ablehnt, und taucht in Betreff, Text
+ * und Gestaltung nicht auf. Ohne RESEND_API_KEY wird nicht gesendet — Key nie erfinden.
  * Anhänge (Rechnungs-/Berichts-PDF) werden als Base64 übergeben.
  *
  * Detail-Stand nach dem Festag-Vorbild (Nr. 125): Jede Mail trägt einen
