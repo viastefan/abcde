@@ -357,13 +357,13 @@ struct ShiftMapPreview: View {
 
     @MapContentBuilder private var marks: some MapContent {
         // Der Name steht schon über der Karte, an der Nadel fehlt er deshalb. Während der Fahrt ist die Nadel in der Luft (`flying`).
-        if let c = coordinate, !aloft { Annotation(site?.name ?? "", coordinate: c, anchor: .bottom) { GlassPin(size: live.on ? 34 : 46) }.annotationTitles(.hidden) }
+        if let c = coordinate, !aloft { Annotation(site?.name ?? "", coordinate: c, anchor: .bottom) { GlassPin() }.annotationTitles(.hidden) }
         if live.on, stage != .rest || coordinate == nil {
             if !aloft, let h = here { Annotation(T("Du"), coordinate: h.coordinate, anchor: .bottom) { me }.annotationTitles(.hidden) }
         } else if !aloft { UserAnnotation() }
     }
     private var me: some View {
-        GlassPin(size: 54, drop: false) { Avatar(name: state.me?.name ?? "", size: 42, email: state.me?.email, live: false) }
+        GlassPin(size: 46, drop: false) { Avatar(name: state.me?.name ?? "", size: 36, email: state.me?.email, live: false) }
             .background(alignment: .bottom) { LiveHalo(size: 34).scaleEffect(y: 0.5).offset(y: 17) }
     }
 
@@ -405,7 +405,7 @@ struct ShiftMapPreview: View {
 
     /// Die Nadel in der Luft: sie bleibt in der Mitte stehen, die Karte zieht darunter weg. Beim Aufsetzen laufen Wellen über den Boden.
     private var flying: some View {
-        let up = stage != .land, tall = 54 * PinDrop.ratio
+        let up = stage != .land, tall = 46 * PinDrop.ratio
         return ZStack {
             Ellipse().fill(.black.opacity(up ? 0.14 : 0.26)).frame(width: up ? 34 : 18, height: up ? 11 : 6).blur(radius: up ? 5 : 2)
             ForEach(0..<3, id: \.self) { i in
@@ -413,10 +413,10 @@ struct ShiftMapPreview: View {
                     .background { Ellipse().stroke(Palette.calm, lineWidth: 2).scaleEffect(up ? 0.2 : 4.2).opacity(up ? 0.9 : 0) }
                     .animation(up ? nil : .easeOut(duration: 1.1).delay(Double(i) * 0.16), value: up)
             }
-            GlassPin(size: 54, drop: false) {
+            GlassPin(size: 46, drop: false) {
                 ZStack {
-                    PinCore(size: 21).opacity(up ? 1 : 0).scaleEffect(up ? 1 : 0.4)
-                    Avatar(name: state.me?.name ?? "", size: 42, email: state.me?.email, live: false).opacity(up ? 0 : 1).scaleEffect(up ? 0.5 : 1)
+                    PinCore(size: 18).opacity(up ? 1 : 0).scaleEffect(up ? 1 : 0.4)
+                    Avatar(name: state.me?.name ?? "", size: 36, email: state.me?.email, live: false).opacity(up ? 0 : 1).scaleEffect(up ? 0.5 : 1)
                 }
             }
             .rotationEffect(.degrees(stage == .fly ? -7 : 0), anchor: .bottom)
@@ -514,7 +514,12 @@ struct ShiftMapPreview: View {
                     if let line {
                         // Adresse und Entfernung untereinander, nichts liegt mehr auf der Karte (26.12.2026, 23:22).
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(line).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).minimumScaleFactor(0.85)
+                            // Passt die Adresse nicht in eine Zeile, stehen Straße und Ort untereinander, statt mit „…" zu enden (28.12.2026).
+                            ViewThatFits(in: .horizontal) {
+                                Text(line).lineLimit(1)
+                                VStack(alignment: .leading, spacing: 1) { ForEach(Array(line.components(separatedBy: ", ").enumerated()), id: \.offset) { Text($1).lineLimit(1).minimumScaleFactor(0.8) } }
+                            }
+                            .font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
                             if let dist = distance { Text(dist.text).font(.pt(14, .medium)).foregroundStyle(Palette.soft).transition(.opacity) }
                         }
                         .lineLimit(1)

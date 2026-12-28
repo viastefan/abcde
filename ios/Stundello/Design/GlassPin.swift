@@ -4,7 +4,8 @@ import SwiftUI
 /// Kartennadel aus flüssigem Glas (Stefan, 26.12.2026, 23:37: „Mach den Pin Liquid Glas"): ein klarer Tropfen, durch den die Karte
 /// schimmert, darin ein hellblauer Kern. Statt des Kerns kann auch ein Profilbild darin sitzen. Dieselbe Nadel auf allen Karten der App.
 struct GlassPin<Core: View>: View {
-    var size: CGFloat = 46
+    /// Klein gehalten, damit die Straße darunter lesbar bleibt (Stefan, 28.12.2026, 10:01: „Pin zu groß").
+    var size: CGFloat = 30
     /// Beim Erscheinen aufsetzen. Ohne steht sie gleich da, etwa wenn sie eine andere ablöst.
     var drop = true
     @ViewBuilder let core: Core
@@ -16,7 +17,7 @@ struct GlassPin<Core: View>: View {
             .frame(height: size * PinDrop.ratio, alignment: .top)
             .modifier(GlassSurface(shape: PinDrop(), tint: Palette.calm.opacity(0.10)))
             .overlay(PinDrop().stroke(LinearGradient(colors: [.white.opacity(0.95), .white.opacity(0.35)], startPoint: .top, endPoint: .bottom), lineWidth: 1))
-            .shadow(color: .black.opacity(0.16), radius: 9, y: 5)
+            .shadow(color: .black.opacity(0.16), radius: size * 0.2, y: size * 0.1)
             .scaleEffect(landed || !drop ? 1 : 0.6, anchor: .bottom).opacity(landed || !drop ? 1 : 0)
             .onAppear { withAnimation(.spring(response: 0.5, dampingFraction: 0.68)) { landed = true } }
             .allowsHitTesting(false)
@@ -24,7 +25,7 @@ struct GlassPin<Core: View>: View {
 }
 
 extension GlassPin where Core == PinCore {
-    init(size: CGFloat = 46) { self.init(size: size) { PinCore(size: size * 0.4) } }
+    init(size: CGFloat = 30) { self.init(size: size) { PinCore(size: size * 0.44) } }
 }
 
 /// Der Kern: eine kleine hellblaue Perle mit weichem Licht von oben.
