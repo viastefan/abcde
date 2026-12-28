@@ -666,9 +666,13 @@ struct CalendarNewEntrySheet: View {
     @State private var end = Calendar.current.date(bySettingHour: 16, minute: 0, second: 0, of: Date()) ?? Date()
     @State private var busy = false
     @State private var error: String?
+    /// Was der Server zum neuen Einsatz anmerkt: Urlaub, Krankheit oder nicht verfügbar. Eingeplant ist er trotzdem.
+    @State private var hints: [String]
+    private struct Assigned: Decodable { var warnings: [String]? }
 
-    init(date: Date, members: [CalMember], presetSite: String = "", presetWho: String = "", onDone: @escaping () async -> Void) {
+    init(date: Date, members: [CalMember], presetSite: String = "", presetWho: String = "", hints: [String] = [], onDone: @escaping () async -> Void) {
         self.date = date; self.members = members; self.onDone = onDone
+        _hints = State(initialValue: hints)
         _day = State(initialValue: date)
         _site = State(initialValue: presetSite)
         _who = State(initialValue: presetWho)
@@ -711,6 +715,9 @@ struct CalendarNewEntrySheet: View {
             if !state.sites.isEmpty { part(T("Wo")) { sitePick } }
             FormCard { FormRow(id: "more", symbol: "text.alignleft", title: T("Aufgabe und Notiz"), value: what, missing: missingWhat && state.sites.isEmpty, open: $open) { morePick } }
         }
+        .alert(T("Eingeplant, aber bitte prüfen"), isPresented: Binding(get: { !hints.isEmpty }, set: { if !$0 { hints = [] } })) {
+            Button(T("Verstanden")) { dismiss() }
+        } message: { Text(hints.joined(separator: "\n")) }
         .onAppear { if who.isEmpty { who = members.first(where: { $0.email.lowercased() != state.me?.email.lowercased() })?.email ?? members.first?.email ?? "" } }
     }
 
@@ -835,18 +842,20 @@ struct CalendarNewEntrySheet: View {
         let title = what.trimmingCharacters(in: .whitespaces).isEmpty ? site : what.trimmingCharacters(in: .whitespaces)
         Task {
             do {
+                var found: [String] = []
                 if isLead {
                     var body: [String: Any] = ["kind": "schedule", "forEmail": who, "title": title, "startTime": f.string(from: start), "endTime": f.string(from: end), "dates": [Fmt.dayKey(day)]]
                     if !site.isEmpty { body["label"] = site }
                     if !note.isEmpty { body["note"] = note }
-                    _ = try await state.api.raw("POST", "api/admin/assign", body: body)
+                    let (data, _) = try await state.api.raw("POST", "api/admin/assign", body: body)
+                    found = (try? JSONDecoder().decode(Assigned.self, from: data))?.warnings ?? []
                 } else {
                     var body: [String: Any] = ["date": Fmt.dayKey(day), "startTime": f.string(from: start), "endTime": f.string(from: end), "title": title]
                     if !site.isEmpty { body["label"] = site }
                     _ = try await state.api.raw("POST", "api/schedule", body: body)
                 }
                 await onDone()
-                dismiss()
+                if found.isEmpty { dismiss() } else { Haptics.tap(); hints = found }
             } catch { self.error = state.handle(error) }
             busy = false
         }
