@@ -334,7 +334,7 @@ const GROUPS: DocGroup[] = [
             heading: "Wenn du selbstständig arbeitest",
             list: [
               "Sag, wo du arbeitest: Ort, Umkreis und welche Reinigung du machst.",
-              "Nimm an, was passt. Du siehst vorher, was du verdienst, wann es losgeht und wer dich bucht.",
+              "Nimm an, was passt. Du siehst vorher Preis, Zeitraum und Betrieb. Ablehnen hat keine Nachteile.",
               "Nach dem Auftrag bewertet ihr euch gegenseitig.",
               "Zu zweit, zu dritt oder zu viert: Schließt euch als Team zusammen und nehmt auch große Aufträge an. Jede Person braucht dafür ihr eigenes Gewerbe.",
             ],
@@ -343,7 +343,7 @@ const GROUPS: DocGroup[] = [
             heading: "Wenn du einen Auftrag vergibst",
             list: [
               "Stell den Auftrag ein: Objekt, Zeitraum, Festpreis und was am Ende fertig sein soll.",
-              "Wer in der Nähe Arbeit sucht, bekommt sofort eine Mitteilung.",
+              "Selbstständige in der Nähe, zu denen der Auftrag passt, bekommen sofort eine Mitteilung.",
               "Du wählst aus: Profil und Sterne ansehen und zusagen, oder sofort an den Ersten vergeben.",
             ],
           },

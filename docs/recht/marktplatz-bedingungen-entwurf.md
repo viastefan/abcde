@@ -43,7 +43,7 @@ Schwarzarbeit, Zahlung ohne Rechnung, falsche Angaben, Stellenanzeigen, diskrimi
 ## 9. Melden und Entfernen
 1. Aufträge und Personen lassen sich direkt in der App melden. Wir bestätigen den Eingang und entscheiden zügig, durch einen Menschen.
 2. Verstößt etwas gegen das Gesetz oder diese Bedingungen, können wir es entfernen oder die Nutzung einschränken. Die betroffene Seite bekommt eine Begründung und kann widersprechen.
-3. Kontaktstelle für Behörden und Nutzer: [E-Mail-Adresse einsetzen], Sprachen Deutsch und Englisch.
+3. Kontaktstelle für Behörden und Nutzer: support@stundello.com (erst veröffentlichen, wenn das Postfach läuft), Sprachen Deutsch und Englisch.
 
 ## 10. Reihenfolge der Aufträge
 Aufträge werden nach Entfernung, Art der Arbeit, Zeit, Preis, Ausstattung und Bewertungen sortiert. Niemand kann sich einen besseren Platz kaufen.

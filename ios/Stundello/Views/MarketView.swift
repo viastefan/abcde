@@ -460,7 +460,7 @@ struct MarketView: View {
             // Niemand in der Nähe ist kein leerer Kasten, sondern der Anfang (Stefan, 26.12.2026, 10:53): die blaue Karte mit dem
             // Stand und darunter in drei Zeilen, wie es weitergeht.
             Button { postNew() } label: {
-                MarketTeaser(lead: true, title: T("Wer kann einspringen?"), text: T("Sag Nello, was fehlt. Wer passt, bekommt sofort Bescheid."), key: T("Nello fragen"))
+                MarketTeaser(lead: true, title: T("Wer übernimmt den Auftrag?"), text: T("Sag Nello, was zu tun ist. Wer passt, bekommt sofort Bescheid."), key: T("Nello fragen"))
             }
             .buttonStyle(PressStyle())
             // Der Weg als eine Linie mit drei Stationen (Stefan, 26.12.2026, 12:18): man sieht, dass eins auf das andere folgt.
@@ -474,7 +474,7 @@ struct MarketView: View {
             .cardGround(26)
         } else {
             VStack(alignment: .leading, spacing: 4) {
-                Text(T("Wer kann einspringen?")).sectionHead()
+                Text(T("Wer übernimmt den Auftrag?")).sectionHead()
                 Text(T("Selbstständige in deiner Nähe. Frag direkt an, sie entscheiden selbst.")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
             }
             .padding(.top, 8)
@@ -508,7 +508,7 @@ struct MarketView: View {
 
     @ViewBuilder private var postList: some View {
         Button { postNew() } label: {
-            MarketTeaser(lead: true, title: T("Heute fehlt jemand?"), text: T("Sag es Nello. Selbstständige in der Nähe sehen den Auftrag sofort."), key: T("Nello fragen"))
+            MarketTeaser(lead: true, title: T("Auftrag zu vergeben?"), text: T("Sag es Nello. Selbstständige in der Nähe sehen den Auftrag sofort."), key: T("Nello fragen"))
         }
         .buttonStyle(PressStyle())
         ForEach(posted ?? []) { g in GigCard(gig: g, fresh: false) { openId = g.id } }
@@ -611,7 +611,7 @@ struct MarketCoverBox: View {
             if let people {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(T("Im Marktplatz")).font(Typo.strong).foregroundStyle(Palette.ink)
-                    Text(people.isEmpty ? T("Auftrag einstellen, wer passt, bekommt Bescheid.") : T("%d in der Nähe könnten einspringen", people.count)).font(Typo.small).foregroundStyle(Palette.soft)
+                    Text(people.isEmpty ? T("Auftrag einstellen, wer passt, bekommt Bescheid.") : T("%d Selbstständige in der Nähe", people.count)).font(Typo.small).foregroundStyle(Palette.soft)
                 }
                 ForEach(people) { HelperCard(person: $0) }
             }

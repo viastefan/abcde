@@ -30,7 +30,7 @@ Subunternehmerhaftung für Sozialbeiträge (§ 28e SGB IV) gibt es nur am Bau un
 ## Unsere Einschätzung, nicht belegt
 - Stundello ist wahrscheinlich eine meldende Plattform nach dem PStTG. Darum sammeln wir die Angaben schon jetzt.
 - Die EU-Richtlinie zur Plattformarbeit (2024/2831) ist in Deutschland noch nicht umgesetzt, die Frist lief am 2.12.2026 ab. Ob wir darunter fallen, ist offen: Nello sortiert Aufträge, überwacht aber niemanden.
-- Das Jahressteuergesetz 2026 ändert auch das PStTG. Die Änderungen haben wir nicht im Einzelnen geprüft.
+- Das Jahressteuergesetz 2026 ändert auch das PStTG zum 1. Januar 2027, laut Regierungsentwurf vor allem für Anbieter außerhalb der EU. Die beschlossene Fassung haben wir nicht gelesen.
 
 ## Eingebaut
 | Schutz | Wo |
@@ -65,10 +65,10 @@ Bundesagentur ist ein brauchbarer Nachweis, [Arbeitgeber brauchen sie ab dem ers
 
 ## Vor dem ersten echten Auftrag
 1. Bedingungen: Stefan liest den Entwurf und stimmt zu. Danach als Seite einbauen und beim Freischalten und Einstellen bestätigen lassen. Ohne sie fehlen Haftungsregeln und die vom Digital Services Act verlangten Regeln.
-2. Kontaktstelle für Nutzer und Behörden mit funktionierender E-Mail-Adresse und Sprachen nennen (Art. 11 und 12 DSA).
-3. Auftragnehmer vor der ersten Steuermeldung informieren und beim Bundeszentralamt klären, wie gemeldet wird.
+2. Kontaktstelle für Nutzer und Behörden nennen (Art. 11 und 12 DSA): support@stundello.com, Deutsch und Englisch. Erst veröffentlichen, wenn das Postfach läuft.
+3. Auftragnehmer vor der ersten Steuermeldung informieren ([Entwurf](./steuermeldung-vorabinfo-entwurf.md)) und beim Bundeszentralamt klären, wie gemeldet wird.
 4. Betriebs- und Vermögensschadenhaftpflicht für Stundello anfragen, mit dem Marktplatz im Antrag.
-5. Texte auf `/marktplatz` durchsehen: nichts, was nach Personal oder Ersatz für Mitarbeiter klingt.
+5. Texte bleiben bei „Aufträge vergeben“: nichts, was nach Personal oder Ersatz für Mitarbeiter klingt. Website, Anleitung, Web-App und iPhone sind am 28.12.2026 durchgesehen.
 6. Festlegen, wer Meldungen täglich liest.
 
 ## Auskunft ohne Anwalt
