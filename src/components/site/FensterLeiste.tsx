@@ -11,7 +11,7 @@ export default function FensterLeiste({ titel }: { titel: string }) {
       <span className="fe-links"><i /><i /><i /><svg viewBox="0 0 24 24" {...S}><rect x="3.5" y="5" width="17" height="14" rx="3" /><path d="M9.5 5v14" /></svg></span>
       <span className="fe-tab">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/stundello-s-stahl.png?v=5" alt="" width={219} height={288} draggable={false} />
+        <img src="/brand/stundello-s-stahl.png?v=8" alt="" width={219} height={288} draggable={false} />
         <span key={titel}>{titel}</span>
       </span>
       <svg className="fe-plus" viewBox="0 0 24 24" {...S}><path d="M12 6v12M6 12h12" /></svg>
