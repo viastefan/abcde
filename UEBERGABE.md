@@ -17,7 +17,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 ## 28.12.2026: Urlaub im nächsten Jahr, Kernablauf-Test (Branch, NICHT auf main)
 - Vorschau im Urlaubsantrag rechnet jeden Tag mit dem Konto seines Jahres (`api/absences`). Vorher stand bei Urlaub im Januar der Rest vom alten Jahr.
 - `scripts/e2e-core-flow.mjs`: erwartet den gesetzlichen Mindesturlaub (24 bei sechs Arbeitstagen) und läuft auch zum Jahreswechsel und montags.
-- OFFEN: Teilt die Leitung von Hand ein, fehlt die Warnung bei nicht verfügbaren Tagen. `conflictWarnings` liest die alte Ablage (`getAvailability`), gespeichert wird in der neuen (`getAvailabilityV2`). Betrifft `admin/assign`, `admin/templates` und `lib/mcp/tools.ts`.
+- Teilt die Leitung von Hand, per Vorlage oder über eine KI ein, warnt die App wieder bei nicht verfügbaren Tagen und Zeiten, auch bei Ausnahmen für einzelne Tage (`conflictWarnings` las die alte Ablage).
 
 ## 27.12.2026, 16:30: Marktplatz in 3D, Wunsch-Garantie als Baustelle, Laden mit Licht, neue App-Bilder (auf main und live seit 16:53, sw v506)
 - Marktplatz: `MarktReise.tsx` + `styles/reise.css`. Auftakt und vier Schritte gehen über den ganzen Bildschirm ineinander über, alles hängt am Scrollweg (keine Zeit-Animation). Dahinter ein gebautes Stadtviertel als Bildfolge auf einer Zeichenfläche (`public/media/viertel`, gerechnet mit `scripts/viertel.py` in Blender). Zeiten stehen oben in `Z` und `TEXT` (in Bildschirmhöhen). `MarktFilm.tsx` bleibt als ruhige Fassung für „Bewegung reduzieren", dazu Tafeln, Fotowand und Beta-Siegel.

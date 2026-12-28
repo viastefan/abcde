@@ -72,7 +72,7 @@ export async function POST(req: Request) {
     }
     const [allAbsences, availability, targetUser] = await Promise.all([
       listAbsences(company.id),
-      getAvailability(forEmail),
+      getAvailability(company.id, forEmail),
       findUser(forEmail),
     ]);
     const warnings: string[] = [];

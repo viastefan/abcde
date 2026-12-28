@@ -643,6 +643,25 @@ step(
   conflictRes.status === 201 && (conflictData.warnings || []).some((w) => w.includes("abwesend")),
   (conflictData.warnings || [])[0] || "keine Warnung",
 );
+// Verfügbarkeit aus 18): montags 07:00 bis 15:00, sonntags nie. Dazu eine Ausnahme für einen einzelnen Dienstag.
+const inTagen = (n) => { const d = new Date(absFromD); d.setDate(absFromD.getDate() + n); return day(d); };
+const warnungen = async (date, startTime, endTime) => {
+  const res = await call(adm, "POST", "/api/admin/assign", { kind: "schedule", forEmail: EMP.email, dates: [date], startTime, endTime, title: "Verfügbarkeits-Probe" });
+  return res.status === 201 ? ((await res.json().catch(() => ({}))).warnings || []).join(" ") : `Status ${res.status}`;
+};
+await call(emp, "POST", "/api/availability", { date: inTagen(8), kind: "off" });
+const wSonntag = await warnungen(inTagen(13), "08:00", "12:00");
+const wSpaet = await warnungen(inTagen(7), "14:00", "18:00");
+const wAusnahme = await warnungen(inTagen(8), "08:00", "12:00");
+const wPasst = await warnungen(inTagen(7), "08:00", "12:00");
+step("Zuweisung warnt am nicht verfügbaren Wochentag", wSonntag.includes("nicht verfügbar"), wSonntag);
+step("Zuweisung warnt außerhalb der verfügbaren Zeit", wSpaet.includes("nur 07:00–15:00"), wSpaet);
+step("Zuweisung warnt bei einer Ausnahme für einen einzelnen Tag", wAusnahme.includes("nicht verfügbar"), wAusnahme);
+step("Zuweisung in der verfügbaren Zeit bleibt ohne Warnung", wPasst === "", wPasst);
+// Die Proben wieder entfernen, damit die folgenden Schritte einen leeren Plan vorfinden.
+for (const e of ((await (await call(emp, "GET", "/api/schedule")).json().catch(() => ({}))).entries || []).filter((x) => x.title === "Verfügbarkeits-Probe")) {
+  await call(adm, "POST", "/api/admin/assign", { kind: "schedule.delete", forEmail: EMP.email, entryId: e.id });
+}
 const swapDateD = new Date(absFromD);
 swapDateD.setDate(absFromD.getDate() + 11); // Freitag der Folgewoche
 const swapDate = day(swapDateD);
