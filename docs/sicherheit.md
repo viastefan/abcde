@@ -64,9 +64,8 @@ hier als „belegt“ steht.
 
 ## Muss Stefan setzen
 
-- Umzug in den privaten Speicher, Schritte in `docs/speicher-umzug.md`.
-  Bis dahin sind alle Datensätze ohne Anmeldung lesbar, wenn man Adresse
-  und Pfad kennt.
+- Alten öffentlichen Speicher `schifta` löschen. Seit 28.12.2026 nutzt die App
+  `stundello-privat`, die alten Daten bleiben bis dahin lesbar.
 
 ## Nicht belegt (darum nicht auf `/sicherheit`)
 
