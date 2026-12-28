@@ -5,12 +5,14 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
-## 28.12.2026, 13:45: Nello ist mit Claude verbunden, Ansicht neu (auf main, Ansicht NICHT live)
+## 28.12.2026, 13:45: Nello ist mit Claude verbunden, Ansicht neu (Web live seit 13:55)
 - `/api/ai/status` meldet live `via: anthropic`. Mit Demo-Konto geprüft: Fachfrage, Rechnen, Übersetzen, Englisch, Aufgaben, Text an Kunden.
 - Neu überall gleich: Kugel mit Licht, vier bis sieben Kacheln, ruhiges Feld (Web), Antworten mit Fett, Listen und Tabellen (`lib/ai/md.ts`, `NelloText.swift`, `NelloText.kt`, Prüfung `scripts/md-check.ts`), Karten jetzt auch auf iPhone und Android (`NelloCards`), „Nachgesehen", Anhalten.
 - Behoben: Nello fragte beim reinen Nachsehen (Abwesenheiten, Live-Stand, Räume, Vertretung) „Soll ich das tun?" mit internem Namen. Liste der Lese-Werkzeuge gibt es nur noch einmal (`READ_ONLY_TOOLS` in `lib/ai-activity.ts`).
 - Krankheit: `withoutHealth` in `lib/mcp/tools.ts` macht aus „krank" überall „abwesend", bevor etwas an ein Sprachmodell oder eine verbundene KI geht.
-- OFFEN: nach dem nächsten „live" noch einmal echte Fragen stellen (Wer fehlt diese Woche?). Nello-Ausschnitt auf der Website (`LiveAi.tsx`) zeigt noch die alte Ansicht.
+- Nach dem Live-Lauf geprüft: Wochenüberblick ohne falsche Rückfrage, Einsatz mit Vorschau, Krankheit wird nicht weitergegeben. `AUTH_SECRET` ist wieder gesetzt (keine Warnung seit 13:31).
+- Noch nicht live: Anweisung 1.4.1 (nie „eingestempelt"), Nachsehen gleichzeitig.
+- OFFEN: Nello-Ausschnitt auf der Website (`LiveAi.tsx`) zeigt noch die alte Ansicht.
 
 ## 28.12.2026, 13:00: Marktplatz rechtlich abgesichert (Branch, NICHT auf main, NICHT live)
 - Belege, Grenzen, Betreiber-Zugang und zehn Fragen an den Anwalt: `docs/recht/marktplatz.md`. Bedingungen nur als Entwurf: `docs/recht/marktplatz-bedingungen-entwurf.md`, auf keiner Seite.

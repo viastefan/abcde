@@ -659,7 +659,7 @@ export const MCP_TOOLS: ToolDef[] = [
   },
   {
     name: "schifta_live",
-    description: "Wer arbeitet gerade? Laufende und pausierte Schichten mit Objekt und Beginn. Admins sehen das ganze Team, Arbeitskräfte nur sich selbst. Zeiten werden nur gelesen: Stempeln geht bewusst nur in der App, am Objekt.",
+    description: "Wer arbeitet gerade? Laufende und pausierte Schichten mit Objekt und Beginn. Admins sehen das ganze Team, Arbeitskräfte nur sich selbst. Zeiten werden nur gelesen: Schichtbeginnn geht bewusst nur in der App, am Objekt.",
     inputSchema: { type: "object", properties: {} },
     async run(ctx) {
       const people = ctx.isAdmin ? await team(ctx) : (await team(ctx)).filter((x) => x.email === ctx.user.email.toLowerCase());
