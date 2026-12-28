@@ -420,6 +420,7 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
   Dunkel bleibt, wie es war. Die Website behält ihr eigenes Farbsystem.
 - **Karte:** immer `.cardGround()` (iPhone) oder `Modifier.cardGround()` (Android), nie Fläche und Linie einzeln.
 - **Überschrift über einem Abschnitt:** klein (17), grau, nicht fett: `.sectionHead()` / `SectionTitle`. Titel in Fenstern: `.sheetTitle()`.
+- **Eine linke Kante (Stefan, 28.12.2026, 13:33: „beides immer gleiche linke Achse"):** Titel, Unterzeile, Hinweise, Fehler, Reiter, Felder und Karten beginnen auf derselben linken Linie. Freier Text bekommt nie einen eigenen Einzug (`.padding(.leading, 4)` und Ähnliches), auf iPhone, Android und Web. Nur Text IN einer Karte oder Taste hat Innenabstand.
 - **Kacheln** (Schnellzugriff, Plus): zwei nebeneinander, oben ein farbiges Strichzeichen (`Spark`), darunter ein Wort. Farbe haben nur diese Zeichen.
 - **Plus oben rechts:** ein Feld mit Nello als breiter Taste und Kacheln darunter (`PlusPanel` / `PlusMenu`), nie eine Systemliste. Je Seite nur, was dort hingehört.
   Android öffnet zum Anlegen die Web-Seite mit `?neu=project|task|shift|import` (`AppShell.tsx`).

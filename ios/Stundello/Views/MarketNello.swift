@@ -200,7 +200,7 @@ struct MarketPostSheet: View {
                 .accessibilityLabel(!said.isEmpty ? T("Senden") : T("Mit Nello sprechen"))
             }
             .padding(6).cardGround(28)
-            if let p = talk.problem { Text(p).font(.pt(14, .medium)).foregroundStyle(Palette.danger).padding(.horizontal, 8) }
+            if let p = talk.problem { Text(p).font(.pt(14, .medium)).foregroundStyle(Palette.danger) }
         }
     }
     private func listen() {
@@ -243,11 +243,11 @@ struct MarketPostSheet: View {
             .foregroundStyle(Palette.ink).padding(20)
             .background { SunkGround(radius: 28) }
 
-            if let n = have.words("note"), n != T("Nichts Besonderes") { Text(n).font(.pt(15, .medium)).foregroundStyle(Palette.ink).padding(.horizontal, 6).fixedSize(horizontal: false, vertical: true) }
+            if let n = have.words("note"), n != T("Nichts Besonderes") { Text(n).font(.pt(15, .medium)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true) }
             PairSwitch(left: T("Ich wähle aus"), right: T("Sofort vergeben"), isRight: $instant)
-            Toggle(isOn: $material) { Text(T("Material ist vor Ort")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink) }.tint(Palette.switchOn).padding(.horizontal, 6)
-            if let e = model.error { Text(e).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).padding(.horizontal, 6) }
-            else if tooLow { Text(T("Mindestens 15 € je Stunde, weniger ist für Selbstständige nicht fair.")).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).padding(.horizontal, 6) }
+            Toggle(isOn: $material) { Text(T("Material ist vor Ort")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink) }.tint(Palette.switchOn)
+            if let e = model.error { Text(e).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
+            else if tooLow { Text(T("Mindestens 15 € je Stunde, weniger ist für Selbstständige nicht fair.")).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
             ForEach(Self.ticks, id: \.self) { k in
                 Button { Haptics.select(); withAnimation(.soft) { if ticked.contains(k) { ticked.remove(k) } else { ticked.insert(k) } } } label: { PassTick(text: tick(k), on: ticked.contains(k)) }
                     .buttonStyle(PressStyle()).accessibilityAddTraits(ticked.contains(k) ? .isSelected : [])

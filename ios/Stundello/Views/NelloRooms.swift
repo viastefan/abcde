@@ -26,7 +26,7 @@ struct NelloRooms: View {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("Räume mit Nello")).sheetTitle()
-                    Text(model.site).font(.pt(15, .medium)).foregroundStyle(Palette.soft).padding(.leading, 4)
+                    Text(model.site).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
                 }
                 NelloTell(title: T("Sag, was zuerst dran ist"), sub: T("Reihenfolge, Räume, Hinweise."), hint: T("Zum Beispiel: Zuerst WC, auf Kalk achten, dann Küche, Flur zuletzt"),
                           button: T("Ordnen"), again: T("So sieht es aus"), live: $live) { try await tell($0) }
