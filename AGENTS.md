@@ -574,3 +574,10 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Reiter** sind ruhig (helle Fläche auf Grau), nie eine blaue Pille. Karten außen 16 px Radius, innen 12.
 - **KI verbinden:** `ConnectorWelcomeSheet` kommt einmal nach der Einführung und jederzeit über „KI verbinden" unten in der Leiste. Kein Takt im Hintergrund, geprüft wird beim Zurückkehren.
 - **Vor jeder Oberfläche fragen:** Was sieht man zuerst (genau eine blaue Haupttaste)? Gibt es das Teil schon, und sieht Gleiches gleich aus? Kommt der Daumen hin, ist es in der Sonne lesbar? Ist das Wahrscheinliche schon gewählt? Was passiert nach dem Tippen?
+
+## Raum-Schild (Stefan, 28.12.2026, 11:30: „QR-Code … die App muss Probleme lösen und vereinfachen")
+- **Was:** ein QR-Code je Tür. Kunden sehen ohne Anmeldung den Tag der letzten Reinigung und melden mit Foto, das Team sieht Priorität und Aufgaben genau dieses Raums, die Leitung druckt, tauscht und sperrt. Ab Plus, wie die Räume.
+- **Wo:** `lib/signs.ts` (Regeln und Codes), `signs-team.ts`, `signs-pdf.ts` (A6 oder Aufkleber 105 × 74 mm), `api/signs` (Leitung), `api/signs/[code]` (offen), Seite `app/r/[code]`, `RoomSigns.tsx`, iPhone `RoomSigns.swift` („Raum scannen" im Schnellzugriff), Android öffnet die Seite in der App (`stundello://raum/CODE`).
+- **Nie:** Namen, Uhrzeiten, Fotos oder Adressen auf der offenen Seite. Kein Schichtstart durch den Scan, kein Nachweis (ein Code lässt sich abfotografieren). Neues Schild oder Abschalten macht alte Codes sofort ungültig.
+- **Meldung:** wird eine Beanstandung (`source: "schild"`, ohne Absender). Arbeitet gerade genau eine Person am Objekt, ist sie zuständig, die Leitung kann es ändern. Dieselbe Meldung am selben Tag zählt nur hoch (`again`). Fotos werden neu gespeichert, Ort und Gerät fallen weg. Bremsen je Anschluss, Raum und Firma.
+- Den Stand sieht, wer gemeldet hat, beim nächsten Scan (Zettel im Browser, kein Name, keine Adresse).

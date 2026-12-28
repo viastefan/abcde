@@ -640,4 +640,5 @@
         <item quantity="many">смен</item>
         <item quantity="other">смены</item>
     </plurals>
+    <string name="room_sign">Комната</string>
 </resources>

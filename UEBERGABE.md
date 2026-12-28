@@ -5,6 +5,11 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 28.12.2026, 12:10: Raum-Schild mit QR-Code (auf main, NICHT live)
+- Web, Server und Druck lokal durchgespielt: anlegen, zwei Druckbögen (Codes maschinell gelesen), melden ohne Konto, Doppelmeldung, Stand, neues Schild, abschalten. iPhone und Android nur über die Bauläufe, Scannen mit einer echten Kamera ist nicht geprüft.
+- Gedruckte Schilder zeigen auf www.stundello.de/r/… und gehen erst nach „live".
+- Ideen danach: dasselbe für Geräte (defekt melden), Schlüssel (übernehmen) und Putzmittel (fast leer).
+
 ## 28.12.2026: Datensicherung vorbereitet (nicht eingerichtet)
 - `scripts/sicherung.mjs`, `Datensicherung einrichten.command`, Ablauf in `docs/datensicherung.md`. Läuft auf Stefans Mac, nicht auf dem Server: kein Build, keine neue Variable.
 - OFFEN: Stefan richtet sie ein (Doppelklick), sichert `AUTH_SECRET` in der Passwort-App. Datenschutztext um die Kopie ergänzen, bevor echte Kunden kommen.
@@ -24,6 +29,11 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Logo-Paket zum Weitergeben und Kopf der Mails: `scripts/logo/paket.py`.
 - OFFEN: Desktop-Bilder und Filme der App auf der Website zeigen noch die alte Rechner-Ansicht und teils das alte Symbol, vor dem nächsten „live" neu aufnehmen.
 - OFFEN: Nello ist nicht verbunden (`/api/ai/status`: kein Guthaben). Stefan trägt `ANTHROPIC_API_KEY` selbst in Vercel ein, danach „live".
+
+## 28.12.2026: Urlaub im nächsten Jahr, Kernablauf-Test (Branch, NICHT auf main)
+- Vorschau im Urlaubsantrag rechnet jeden Tag mit dem Konto seines Jahres (`api/absences`). Vorher stand bei Urlaub im Januar der Rest vom alten Jahr.
+- `scripts/e2e-core-flow.mjs`: erwartet den gesetzlichen Mindesturlaub (24 bei sechs Arbeitstagen) und läuft auch zum Jahreswechsel und montags.
+- Teilt die Leitung von Hand, per Vorlage oder über eine KI ein, warnt die App wieder bei nicht verfügbaren Tagen und Zeiten, auch bei Ausnahmen für einzelne Tage (`conflictWarnings` las die alte Ablage).
 
 ## 27.12.2026, 16:30: Marktplatz in 3D, Wunsch-Garantie als Baustelle, Laden mit Licht, neue App-Bilder (auf main und live seit 16:53, sw v506)
 - Marktplatz: `MarktReise.tsx` + `styles/reise.css`. Auftakt und vier Schritte gehen über den ganzen Bildschirm ineinander über, alles hängt am Scrollweg (keine Zeit-Animation). Dahinter ein gebautes Stadtviertel als Bildfolge auf einer Zeichenfläche (`public/media/viertel`, gerechnet mit `scripts/viertel.py` in Blender). Zeiten stehen oben in `Z` und `TEXT` (in Bildschirmhöhen). `MarktFilm.tsx` bleibt als ruhige Fassung für „Bewegung reduzieren", dazu Tafeln, Fotowand und Beta-Siegel.

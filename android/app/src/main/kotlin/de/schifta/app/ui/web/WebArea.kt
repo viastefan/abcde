@@ -228,7 +228,8 @@ private fun WebView.open(vm: MainViewModel, query: String, dark: Boolean, locale
     cookies.setAcceptCookie(true)
     val base = BuildConfig.BASE_URL
     if (locale in listOf("de", "en", "pl", "ru")) cookies.setCookie(base, "schifta-lang=$locale; Path=/; Max-Age=31536000; Secure; SameSite=Lax")
-    val target = "$base/app?embed=1&thema=${if (dark) "dunkel" else "hell"}&$query"
+    // Ein gescanntes Raum-Schild hat seine eigene Seite, alles andere kommt aus der App im Web.
+    val target = if (query.startsWith("schild=")) "$base/r/${query.removePrefix("schild=")}" else "$base/app?embed=1&thema=${if (dark) "dunkel" else "hell"}&$query"
     val session = vm.sessionCookie()
     if (session == null) {
         loadUrl(target)
@@ -333,7 +334,7 @@ private fun build(
                     openFile(url.toString())
                     true
                 }
-                ours && (path == "/app" || path.startsWith("/app/")) -> false
+                ours && (path == "/app" || path.startsWith("/app/") || path.startsWith("/r/")) -> false
                 else -> {
                     if (url.scheme in listOf("https", "http", "mailto", "tel", "sms", "geo")) {
                         if (!Intents.openUrl(context, url.toString())) vm.say(UiText.Res(R.string.error_generic))

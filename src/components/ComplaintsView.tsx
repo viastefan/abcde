@@ -188,7 +188,7 @@ export default function ComplaintsView() {
                       <b className="block text-[17px]">{[r.siteName, r.room].filter(Boolean).join(" · ") || t("bst.noSite")}</b>
                       {open !== r.id && <span className="bst-line block text-[15px] font-semibold">{r.text}</span>}
                       <span className="mt-0.5 block text-[14px] font-semibold text-soft">
-                        {[stamp(r.createdAt), t("bst.from", { name: r.fromName }), r.assigneeName ? t("bst.for", { name: r.assigneeName }) : "", r.photoCount ? t(r.photoCount === 1 ? "bst.photoOne" : "bst.photoMany", { n: r.photoCount }) : ""].filter(Boolean).join(" · ")}
+                        {[stamp(r.createdAt), r.source === "schild" ? t("bst.sign") : t("bst.from", { name: r.fromName }), r.again ? t("bst.again", { n: r.again + 1 }) : "", r.assigneeName ? t("bst.for", { name: r.assigneeName }) : "", r.photoCount ? t(r.photoCount === 1 ? "bst.photoOne" : "bst.photoMany", { n: r.photoCount }) : ""].filter(Boolean).join(" · ")}
                       </span>
                     </span>
                     <span className={`bst-tag is-${r.status}`}>{label(r.status)}</span>
