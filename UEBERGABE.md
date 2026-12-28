@@ -5,9 +5,9 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
-## 28.12.2026, 12:10: Raum-Schild mit QR-Code (auf main, NICHT live)
+## 28.12.2026, 13:08: Raum-Schild mit QR-Code (auf main und live)
 - Web, Server und Druck lokal durchgespielt: anlegen, zwei Druckbögen (Codes maschinell gelesen), melden ohne Konto, Doppelmeldung, Stand, neues Schild, abschalten. iPhone und Android nur über die Bauläufe, Scannen mit einer echten Kamera ist nicht geprüft.
-- Gedruckte Schilder zeigen auf www.stundello.de/r/… und gehen erst nach „live".
+- Live geprüft mit Demo-Konto: anlegen, beide Druckbögen, melden, Stand. Gedruckte Schilder zeigen auf www.stundello.de/r/….
 - Ideen danach: dasselbe für Geräte (defekt melden), Schlüssel (übernehmen) und Putzmittel (fast leer).
 
 ## 28.12.2026: Datensicherung vorbereitet (nicht eingerichtet)
