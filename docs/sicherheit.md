@@ -23,7 +23,7 @@ hier als „belegt“ steht.
   Firma aus der Sitzung, nie aus dem Body. Fremde Firmen bekommen 404
   oder 403 (siehe Prüfskript).
 - **Dateien geschützt.** `/api/files/...` liefert nur an Angemeldete
-  derselben Firma (403 sonst). Mit `SCHIFTA_BLOB_ACCESS=private` liegen
+  derselben Firma (403 sonst). Mit `SCHIFTA_BLOB_PRIVATE_TOKEN` liegen
   Dateien im privaten Blob und werden nur über diese Route ausgespielt.
 - **Exporte nur freigegeben.** Der Lohn-Export enthält nur freigegebene
   Zeiten, trägt Prüfvermerk und Prüf-ID, steht selbst in der
@@ -64,9 +64,9 @@ hier als „belegt“ steht.
 
 ## Muss Stefan setzen
 
-- Privaten Vercel-Blob-Speicher anlegen und `SCHIFTA_BLOB_ACCESS=private`
-  setzen. Ohne diese Variable sind hochgeladene Dateien über ihre
-  (unratbare) Blob-Adresse öffentlich erreichbar.
+- Umzug in den privaten Speicher, Schritte in `docs/speicher-umzug.md`.
+  Bis dahin sind alle Datensätze ohne Anmeldung lesbar, wenn man Adresse
+  und Pfad kennt.
 
 ## Nicht belegt (darum nicht auf `/sicherheit`)
 

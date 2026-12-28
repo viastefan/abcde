@@ -9,7 +9,7 @@ import SiteChat from "@/components/SiteChat";
 export const metadata: Metadata = {
   title: `Datenschutz — ${BRAND.name}`,
   description:
-    "Wie Stundello mit deinen Daten umgeht: was gespeichert wird, wo es liegt (Frankfurt oder Nürnberg, EU), wofür es genutzt wird und wie du alles einsiehst, herunterlädst oder löschst.",
+    "Wie Stundello mit deinen Daten umgeht: was gespeichert wird, wo es liegt (Frankfurt, EU), wofür es genutzt wird und wie du alles einsiehst, herunterlädst oder löschst.",
   alternates: { canonical: "/datenschutz" },
   robots: { index: true, follow: true },
 };
@@ -22,8 +22,7 @@ export const metadata: Metadata = {
  * Ergänzt am 23.12.2026 (Stefan: „alles rein, was ich brauche"): Verantwortlicher mit Anschrift, Website und
  * Kontakt (Chat, Formular, WhatsApp, Herkunft des Besuchs), Anmeldung mit Google und Apple, Nellos Stimme
  * (ElevenLabs), Bezahlung im Einzelnen, Länder der Dienstleister, Sicherheit, Widerruf und Widerspruch,
- * Änderungen. Der Anbieter für den Speicher in Nürnberg ist die Enjyn Gruppe mit ihrer Hosting-Marke Nytrix
- * (Stefan, 23.12.2026; Firmenangaben laut enjyn.de: Inhaber Ramon Dehner, Bahnhofstraße 15, 84079 Bruckberg).
+ * Änderungen. Speicher ist allein Vercel Blob in Frankfurt (Stefan, 28.12.2026: bei Enjyn in Nürnberg läuft nichts).
  */
 type Section = { title: string; paragraphs: string[]; list?: [string, string][] };
 const sections: Section[] = [
@@ -106,11 +105,10 @@ const sections: Section[] = [
   {
     title: "Wer Daten für uns verarbeitet",
     paragraphs: [
-      "Daten und Dateien liegen in Deutschland: in Frankfurt am Main oder Nürnberg. Einige Dienste sitzen in den USA oder können von dort zugreifen. Grundlage dafür sind der Datenschutzrahmen EU-USA oder die Standardvertragsklauseln der EU.",
+      "Daten und Dateien liegen bei Vercel in Frankfurt am Main. Vercel sitzt in den USA und kann von dort zugreifen. Auch andere Dienste sitzen in den USA oder können von dort zugreifen. Grundlage dafür sind der Datenschutzrahmen EU-USA oder die Standardvertragsklauseln der EU.",
     ],
     list: [
       ["Vercel (USA)", "Hosting, Speicher in Frankfurt am Main, Weiterleitung an das Sprachmodell und, mit deiner Zustimmung, Website-Statistik."],
-      ["Enjyn Gruppe, Nytrix Hosting (Deutschland)", "Hosting und Speicher auf Servern in Nürnberg. Sitz in Bruckberg, Bayern."],
       ["Anthropic (USA)", "Sprachmodell für Nello, nur mit deiner Erlaubnis."],
       ["ElevenLabs (USA)", "Nellos Stimme beim Vorlesen, wenn sie eingerichtet ist. Übertragen wird nur der Text, der vorgelesen wird."],
       ["Resend (USA)", "Versand von Anmelde-Codes, Einladungen, Berichten und deinen Anfragen an uns per E-Mail und, mit deiner Einwilligung, des Newsletters."],
@@ -188,7 +186,7 @@ export default function DatenschutzPage() {
 
       <PageHero
         title="Datenschutz"
-        text="Was Stundello speichert, wo es liegt und wofür es genutzt wird. Stand: 27. Dezember 2026."
+        text="Was Stundello speichert, wo es liegt und wofür es genutzt wird. Stand: 28. Dezember 2026."
       />
 
       <section className="mt-10 w-full sm:mt-14">

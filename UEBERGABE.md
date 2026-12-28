@@ -168,11 +168,9 @@ Die iPhone- und Android-Änderungen vom 21./22.12. sind gebaut, aber nie auf ein
 
 1. **Die Blob-Ablage ist öffentlich.** Live belegt am Beispiel-Konto: `tmax/users/<mail>.json` war ohne Anmeldung lesbar
    (Name, E-Mail, Passwort-Hash). Die Store-Adresse steht in jeder Bild-Adresse.
-   Ablauf: Stefan legt in Vercel einen privaten Blob-Store an → `scripts/blob-auf-privat.mjs` kopiert alles
-   (erst mit `PROBE=1`, löscht nichts, **gegen echte Stores noch nie gelaufen**) → Stefan setzt
-   `BLOB_READ_WRITE_TOKEN` auf den neuen Store und `SCHIFTA_BLOB_ACCESS=private` → ausrollen →
-   Bilder in Web, iPhone und Android prüfen (sie kommen dann über `/api/files/…` und brauchen die Anmeldung;
-   ob die Apps dabei die Anmeldung mitschicken, ist ungeprüft) → erst dann den alten Store löschen.
+   Vorbereitet am 28.12.2026, nicht gestartet: Ablauf und Stefans Schritte in [docs/speicher-umzug.md](./docs/speicher-umzug.md).
+   Der alte private Modus hätte kein Konto mehr gefunden (E-Mail im Pfad), das ist behoben. Skript und App liefen nur gegen
+   eine Nachbildung, **nie gegen echten Vercel-Blob**; Bilder auf iPhone und Android sind im privaten Modus ungeprüft.
    Schlüssel und Umgebungsvariablen trägt nur Stefan ein.
 2. Ratenbegrenzung: behoben und live nachgemessen (12 Abfragen gehen durch, die 13. gibt 429). Einzeln live
    nachmessen: Login, Code-Anforderung, Code-Prüfung (`otp-verify`, bisher nur lokal geprüft).
