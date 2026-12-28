@@ -5,6 +5,10 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 28.12.2026, 13:25: Nello beantwortet auch allgemeine Fragen (auf main, NICHT live)
+- `master-prompt.ts` 1.4.0: Fachfragen, Texte, Übersetzungen, Rechnen; Firmendaten weiter nur aus Werkzeugen; Antwort in der Sprache der Person. Mit einem echten Modell noch nicht getestet.
+- OFFEN (nur Stefan): `ANTHROPIC_API_KEY` in Vercel eintragen (oder Guthaben im AI Gateway) und `AUTH_SECRET` wieder setzen, es fehlt live seit 12:18 Uhr. Danach „live", dann `/api/ai/status` prüfen.
+
 ## 28.12.2026, 13:00: Marktplatz rechtlich abgesichert (Branch, NICHT auf main, NICHT live)
 - Belege, Grenzen, Betreiber-Zugang und zehn Fragen an den Anwalt: `docs/recht/marktplatz.md`. Bedingungen nur als Entwurf: `docs/recht/marktplatz-bedingungen-entwurf.md`, auf keiner Seite.
 - Neu: Pflichtfeld Ergebnis, drei Häkchen beim Einstellen, Hinweis ab 4 und Stopp nach 8 Tagen in 90 Tagen je Betrieb, Freischaltung gilt ein Jahr, Entfernen mit Begründung, Steuerliste. Web und iPhone gleich, Android zeigt die Webseite.
