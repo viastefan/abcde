@@ -444,6 +444,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         return if (error == null) VerifyResult.Done else VerifyResult.Failed(error)
     }
 
+    private suspend fun demoProfile(): ProfileResponse {
+        repeat(3) {
+            try {
+                return api.profile()
+            } catch (e: ApiException) {
+                if (e.status != 404) throw e
+            }
+            delay(1500)
+        }
+        return api.profile()
+    }
+
     private suspend fun signIn(demo: Boolean, login: suspend () -> Unit): UiText? {
         return try {
             login()
@@ -451,7 +463,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             keptPlans = java.util.concurrent.ConcurrentHashMap()
             createResources()
             settings.demo = demo
-            val profile = api.profile()
+            // Das Beispiel-Konto ist direkt nach dem Anlegen manchmal einen Moment nicht lesbar: dann kurz warten und noch einmal fragen.
+            val profile = if (demo) demoProfile() else api.profile()
             if (profile.me == null) throw ApiException(-1, null)
             cache.write("profile", ProfileResponse.serializer(), profile)
             _session.value = SessionState.SignedIn(profile, demo)

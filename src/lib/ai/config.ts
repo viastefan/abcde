@@ -123,11 +123,11 @@ function workspaceHeaders(): Record<string, string> {
 
 export type ModelTier = "standard" | "leicht" | "tief";
 
-/** Aktuelle Modell-IDs (Stand 13.12.2026). Per Env überschreibbar. */
+/** Aktuelle Modell-IDs (platform.claude.com, Stand 28.12.2026). Per Env überschreibbar. */
 const DEFAULT_MODELS: Record<ModelTier, string> = {
-  standard: "claude-sonnet-5-5",
+  standard: "claude-sonnet-5-6",
   leicht: "claude-haiku-5-5",
-  tief: "claude-opus-5-5",
+  tief: "claude-opus-5-6",
 };
 
 export function modelFor(tier: ModelTier): string {

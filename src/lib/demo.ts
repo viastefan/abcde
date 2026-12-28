@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { findUser, hashPassword, saveUser, verifyPassword } from "./auth";
+import { findUser, hashPassword, saveUser, verifyPassword, forgetDemo } from "./auth";
 import { DEMO_ROOMS, demoAccounts, demoRoomOf } from "./demo-room";
 import { DEMO_SITE_KITA, seedDemoWeek } from "./demo-week";
 import { companyById, createCompany } from "./company";
@@ -538,6 +538,7 @@ async function wipeRoom(room: string): Promise<void> {
   for (const t of await listJson<Task>("tmax/tasks/")) if (id && t.companyId === id) mine.add(`tmax/tasks/${t.id}.json`);
   for (const g of await listJson<{ id: string; demo?: boolean | string }>("tmax/market/gigs/")) if (g.demo === `demo-${room}`) { mine.add(`tmax/market/gigs/${g.id}.json`); for (const p of paths) if (p.startsWith(`tmax/market/deals/${g.id}-`)) mine.add(p); }
   await Promise.all([...mine].map((p) => deleteJson(p).catch(() => undefined)));
+  forgetDemo();
   justWiped.add(room);
   justWipedFree.add(room);
 }

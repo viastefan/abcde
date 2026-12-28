@@ -168,7 +168,7 @@ export default function Agreements({ quiet = false }: { quiet?: boolean }) {
 
   if (!data || (quiet && !list.length)) return null;
   return (
-    <section className="agr">
+    <section className="agr" id="agr">
       <header>
         <h3>{t("agr.title")}</h3>
         <button type="button" onClick={() => { setError(""); setDraft({ to: "", title: "", text: "", note: "" }); }}>{t("agr.new")}</button>

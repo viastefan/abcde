@@ -261,9 +261,9 @@ export const DOCS_MEHR: Record<string, DocMehr> = {
     ],
   },
   "sicherheit-garantie": {
-    bild: "/media/funktionen/zeiten.jpg?v=9",
+    bild: "/media/funktionen/zeiten.jpg?v=10",
     bildText: "Vom Eintrag bis zum Export bleibt alles nachvollziehbar.",
-    kurz: ["Einträge lassen sich nicht heimlich ändern.", "Daten liegen in Frankfurt oder Nürnberg.", "Deine Unterlagen kannst du jederzeit laden."],
+    kurz: ["Einträge lassen sich nicht heimlich ändern.", "Daten liegen in Frankfurt.", "Deine Unterlagen kannst du jederzeit laden."],
     blocks: [
       { heading: "So funktioniert das Protokoll", text: "Jeder Eintrag enthält einen Prüfwert des vorherigen. Würde jemand einen alten Eintrag verändern, passte die ganze Kette danach nicht mehr. Deshalb ist eine Korrektur bei Stundello immer ein neuer Eintrag, nie ein überschriebener." },
       { heading: "Was du selbst tun kannst", list: ["Eigene Zugänge für alle, nie ein gemeinsames Konto.", "Geräte unter „Geräte & Sitzungen“ prüfen und alte abmelden.", "Zugänge beenden, sobald jemand das Team verlässt."] },

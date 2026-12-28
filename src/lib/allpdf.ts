@@ -3,37 +3,13 @@
  * Rechnungen im Original und jeder Beleg als eigene Seite, Foto oder PDF. So
  * hat man vor einem Wechsel oder einer Löschung alles in einer Datei.
  */
-import { readFile } from "fs/promises";
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
 import type { Expense } from "./expenses";
 import { invoicePdf, pdfSafe } from "./pdf";
-import { activeBackend, localFilePath, readBlobFile } from "./store";
+import { storedFile } from "./stored-file";
 import { formatEuro, type Invoice } from "./types";
 
 const MOST = 80;
-const FILE = /^\/api\/files\/(tmax\/[^?#]+)$/;
-
-/** Datei zu einer gespeicherten Adresse. Fremde Adressen werden nie abgerufen. */
-async function stored(url: string): Promise<Buffer | null> {
-  try {
-    const data = /^data:[\w/+.-]+;base64,(.+)$/.exec(url);
-    if (data) return Buffer.from(data[1], "base64");
-    const own = FILE.exec(url);
-    if (own) {
-      const rel = decodeURI(own[1]);
-      if (rel.split("/").some((s) => s === ".." || !s)) return null;
-      if (activeBackend() === "blob") return (await readBlobFile(rel))?.data || null;
-      const full = localFilePath(rel);
-      return full ? await readFile(full) : null;
-    }
-    const u = new URL(url);
-    if (u.protocol !== "https:" || !u.hostname.endsWith(".blob.vercel-storage.com")) return null;
-    const res = await fetch(u, { signal: AbortSignal.timeout(8000) });
-    return res.ok ? Buffer.from(await res.arrayBuffer()) : null;
-  } catch {
-    return null;
-  }
-}
 
 export async function withOriginals(overview: Buffer, issuer: string, invoices: Invoice[], expenses: Expense[]): Promise<Buffer> {
   const doc = await PDFDocument.load(overview);
@@ -45,7 +21,7 @@ export async function withOriginals(overview: Buffer, issuer: string, invoices: 
   };
   for (const i of invoices.slice(0, MOST)) await append(await invoicePdf(i, issuer)).catch(() => undefined);
   for (const e of expenses.filter((x) => x.receiptUrl).slice(0, MOST)) {
-    const bytes = await stored(e.receiptUrl!);
+    const bytes = await storedFile(e.receiptUrl!);
     const page = doc.addPage([595.28, 841.89]);
     const day = e.date.split("-").reverse().join(".");
     page.drawText(pdfSafe(`Beleg ${day}, ${formatEuro(e.amount)}`), { x: 56, y: 780, size: 16, font: bold });

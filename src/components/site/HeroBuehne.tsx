@@ -20,15 +20,15 @@ import FensterLeiste from "./FensterLeiste";
 const B = "/media/buehne/";
 const TABS = [
   { k: "schicht", video: true },
-  { k: "plan", img: `${B}plan.webp?v=9` },
-  { k: "team", img: `${B}team.webp?v=9` },
-  { k: "objekte", img: `${B}objekte.webp?v=9` },
+  { k: "plan", img: `${B}plan.webp?v=10` },
+  { k: "team", img: `${B}team.webp?v=10` },
+  { k: "objekte", img: `${B}objekte.webp?v=10` },
 ]as const;
 // Handy-Ansicht je Reiter (Stefan, 22.12.2026): am iPhone zeigt die Bühne die App am Handy, per Umschalter beides.
 // Sprecher zum ersten Film (Stefan, 22.12.2026): Ton auf Wunsch, dazu kleine Untertitel ohne Kasten.
 const UT: [number, number, string][] = [[0, 2.6, "site.hb.ut1"], [2.7, 4.95, "site.hb.ut2"], [5, 7.55, "site.hb.ut3"], [7.6, 10.6, "site.hb.ut4"]];
 const H = "/media/handy/";
-const HANDY = [`${H}heute.webp?v=9`, `${H}plan.webp?v=9`, `${H}team.webp?v=9`, `${H}objekte.webp?v=9`];
+const HANDY = [`${H}heute.webp?v=10`, `${H}plan.webp?v=10`, `${H}team.webp?v=10`, `${H}objekte.webp?v=10`];
 
 export default function HeroBuehne() {
   const { t } = useT();
@@ -104,12 +104,12 @@ export default function HeroBuehne() {
             muted
             playsInline
             preload="metadata"
-            poster={`${B}schicht-poster.webp?v=9`}
+            poster={`${B}schicht-poster.webp?v=10`}
             onEnded={() => { if (!hand) setI(1); else vid.current?.play().catch(() => {}); }}
             aria-label={t("site.hb.schicht")}
           >
-            <source src={`${B}schicht-m.mp4?v=9`} type="video/mp4" media="(max-width: 860px)" />
-            <source src={`${B}schicht.mp4?v=9`} type="video/mp4" />
+            <source src={`${B}schicht-m.mp4?v=10`} type="video/mp4" media="(max-width: 860px)" />
+            <source src={`${B}schicht.mp4?v=10`} type="video/mp4" />
           </video>
           {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
           <audio ref={aud} src={`${B}schicht-ton.mp3?v=2`} preload="none" />

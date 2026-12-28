@@ -88,9 +88,9 @@ export default function ReinigungPage() {
           <figure className="rgn-buehne">
             <i className="mu mu-himmel" aria-hidden />
             <div className="fe"><FensterLeiste titel="Schicht" />
-            <video autoPlay muted loop playsInline preload="none" poster="/media/buehne/schicht-poster.webp?v=9">
-              <source src="/media/buehne/schicht-m.mp4?v=9" type="video/mp4" media="(max-width: 860px)" />
-              <source src="/media/buehne/schicht.mp4?v=9" type="video/mp4" />
+            <video autoPlay muted loop playsInline preload="none" poster="/media/buehne/schicht-poster.webp?v=10">
+              <source src="/media/buehne/schicht-m.mp4?v=10" type="video/mp4" media="(max-width: 860px)" />
+              <source src="/media/buehne/schicht.mp4?v=10" type="video/mp4" />
             </video></div>
           </figure>
 
