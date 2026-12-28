@@ -188,6 +188,21 @@ async function freshAdmin(tag) {
   const fw = await req(`/api/files/tmax/shifts/${encodeURIComponent(encodeURIComponent("demo-kerstin@beispiel.de"))}/x/story/a.jpg`, { cookie: foreign.cookie });
   check("Fremde Firma liest Schicht-Foto der Demo-Kraft → 403", fw.status === 403, `Status ${fw.status}`);
 
+  // Dieselbe Trennung mit einmal mehr dekodierter Adresse, wie sie bei Vercel ankommt.
+  const fw2 = await req("/api/files/tmax/shifts/demo-kerstin%40beispiel.de/x/story/a.jpg", { cookie: foreign.cookie });
+  check("Fremde Firma liest Schicht-Foto der Demo-Kraft (Adresse einfach kodiert) → 403", fw2.status === 403, `Status ${fw2.status}`);
+  const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+  const av = await req("/api/profile", { method: "PATCH", cookie: foreign.cookie, body: { avatar: png } });
+  const avUrl = av.data?.me?.avatarUrl || "";
+  if (avUrl.startsWith("/api/files/")) {
+    for (const [name, url] of [["wie gespeichert", avUrl], ["einmal weniger kodiert", decodeURIComponent(avUrl)]]) {
+      const own = await req(url, { cookie: foreign.cookie });
+      check(`Eigenes Profilbild lädt (${name}) → 200`, own.status === 200, `Status ${own.status}`);
+      const anon = await req(url);
+      check(`Profilbild ohne Anmeldung (${name}) → 401`, anon.status === 401, `Status ${anon.status}`);
+    }
+  }
+
   /* 5 — Abmelden widerruft die Sitzung */
   const other = await freshAdmin("c");
   const before = await req("/api/company", { cookie: other.cookie });
