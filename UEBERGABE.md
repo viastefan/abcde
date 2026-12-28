@@ -13,9 +13,9 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Notschalter `lib/market-switch.ts` (Marktplatz ist an, Stefan will damit starten und trägt das Restrisiko ohne Anwalt). Aus: `/marktplatz` leitet auf `/funktionen` weiter, die Werbung auf der Website verschwindet, Belege bleiben abrufbar.
 - OFFEN vor dem ersten echten Auftrag: Liste in `docs/recht/marktplatz.md`, vor allem die Bedingungen (erst nach Stefans Zustimmung). Gab es 2026 echte vermittelte Aufträge, bis 31.01.2027 klären, ob ans Bundeszentralamt gemeldet werden muss. Branchenmindestlohn ab Januar nachsehen. Texte auf `/marktplatz` (Website) auf Formulierungen wie „Ersatz“ und „heute fehlt jemand“ prüfen, sie klingen nach Personal.
 
-## 28.12.2026, 12:10: Raum-Schild mit QR-Code (auf main, NICHT live)
+## 28.12.2026, 13:08: Raum-Schild mit QR-Code (auf main und live)
 - Web, Server und Druck lokal durchgespielt: anlegen, zwei Druckbögen (Codes maschinell gelesen), melden ohne Konto, Doppelmeldung, Stand, neues Schild, abschalten. iPhone und Android nur über die Bauläufe, Scannen mit einer echten Kamera ist nicht geprüft.
-- Gedruckte Schilder zeigen auf www.stundello.de/r/… und gehen erst nach „live".
+- Live geprüft mit Demo-Konto: anlegen, beide Druckbögen, melden, Stand. Gedruckte Schilder zeigen auf www.stundello.de/r/….
 - Ideen danach: dasselbe für Geräte (defekt melden), Schlüssel (übernehmen) und Putzmittel (fast leer).
 
 ## 28.12.2026: Datensicherung vorbereitet (nicht eingerichtet)
