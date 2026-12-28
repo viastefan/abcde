@@ -217,7 +217,7 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   @media (max-width: 860px) { & .site-scope main .av2-kopf { margin-bottom: 0 !important; } & .site-scope main .av2-kopf .ah { position: relative !important; left: 0 !important; right: 0 !important; bottom: auto !important; margin: 8px 12px -21px 0 !important; justify-content: flex-start !important; } }
   /* Menüwörter im Kopf stehen auf den Punkt genau in einer Zeile, egal ob Link, Aufklapper oder mit Beta-Zeichen (Stefan, 28.12.2026, 14:01) */
   & .site-scope header.site-head .nav-haupt > a, & .site-scope header.site-head .nav-haupt > .nav-dd, & .site-scope header.site-head .nav-haupt > .nav-dd > .nav-dd-k { height: 13px !important; min-height: 0 !important; font-size: 13px !important; line-height: 13px !important; margin-block: 0 !important; padding-block: 0 !important; }
-  & .site-scope header.site-head .nav-haupt > a { display: flex !important; align-items: center; } & .site-scope header.site-head .nav-haupt > a > span { position: relative; top: 1px; }
+  & .site-scope header.site-head .nav-haupt > a { display: flex !important; align-items: center; } & .site-scope header.site-head .nav-haupt > a::after { position: relative; top: 0; }
 
   /* ── Überschriften einen Hauch kräftiger, überall gleich (Stefan, 28.12.2026, 12:17: „+12 font weight, ganz ganz dezent"). Manrope ist variabel. ── */
   & .site-scope :is(h1, h2), & .site-scope :is(.kt-in, .px-kopf) h3 { font-weight: 512 !important; } & .site-scope h3, & .au-root .au-title, & .au-root .au-title * { font-weight: 572 !important; }
