@@ -211,7 +211,7 @@ export async function POST(req: Request) {
       return NextResponse.json({
         mode: "ki",
         source: resolved.source,
-        reply: reply || "Das werde ich tun — bitte kurz bestätigen:",
+        reply: reply || "So würde ich es machen:",
         actions,
         plan: planInfo(plan),
         pendingId: stored.id,
@@ -219,9 +219,11 @@ export async function POST(req: Request) {
       });
     }
     const results: unknown[] = [];
-    for (const use of toolUses) {
-      const result = await runTool(ctx, use.name || "", use.input || {});
-      actions.push(result.summary);
+    // Nur Lesen: alles gleichzeitig, sonst wartet man bei vier Dienstplänen viermal.
+    const looked = await Promise.all(toolUses.map((use) => runTool(ctx, use.name || "", use.input || {})));
+    for (const [i, use] of toolUses.entries()) {
+      const result = looked[i];
+      if (!actions.includes(result.summary)) actions.push(result.summary);
       results.push({ type: "tool_result", tool_use_id: use.id, content: JSON.stringify(result.data), is_error: !result.ok });
     }
     messages.push({ role: "user", content: results });
