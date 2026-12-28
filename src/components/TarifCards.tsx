@@ -205,7 +205,7 @@ export default function TarifCards({ active = true, bezahlt = false }: { active?
                   </li>
                 ))}
               </ul>
-              {upgrade && bill && buchbar && <p className="tc2-satz relative">{t("tarif.wholeTeam", { p: euro(year && bill.on && aktuell === "free" ? jahresProMonat(monatspreis(id, bill.team, rabatt)) : monatspreis(id, bill.team, rabatt)) })}</p>}
+              {upgrade && bill && buchbar && <p className="tc2-satz relative" style={{ marginTop: 18 }}>{t("tarif.wholeTeam", { p: euro(year && bill.on && aktuell === "free" ? jahresProMonat(monatspreis(id, bill.team, rabatt)) : monatspreis(id, bill.team, rabatt)) })}</p>}
               {upgrade && buchbar && (
                 <button
                   type="button"
@@ -216,8 +216,8 @@ export default function TarifCards({ active = true, bezahlt = false }: { active?
                   {busy === id ? t("tarif.wait") : t("tarif.switchTo", { name: TARIFE[id].name })}
                 </button>
               )}
-              {upgrade && mitglied && <p className="tc2-satz relative mt-5">{t("tarif.adminSwitches")}</p>}
-              {upgrade && stand?.isOwner && bill && !bill.buchbar && <p className="tc2-satz relative mt-5">{t("tarif.soon")}</p>}
+              {upgrade && mitglied && <p className="tc2-satz relative" style={{ marginTop: 18 }}>{t("tarif.adminSwitches")}</p>}
+              {upgrade && stand?.isOwner && bill && !bill.buchbar && <p className="tc2-satz relative" style={{ marginTop: 18 }}>{t("tarif.soon")}</p>}
             </section>
           );
         })}
