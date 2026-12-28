@@ -215,10 +215,9 @@ so schnell bearbeitet werden. Sonst den Satz anpassen.
    `bookOwnPlan`) passt nicht dazu. In der EU gilt schon ein Hinweis ohne
    Link als Angebot außerhalb der App: Er braucht Apples Berechtigung
    „StoreKit External Purchases or Offers Entitlement“, die wir nicht haben.
-9. **„Leitung um Plus bitten“ (`MyPlanCard.swift`):** nennt keinen Ort und
-   keinen Preis, ist aber eine Aufforderung rund um einen Kauf außerhalb der
-   App. Die Leitung bekommt dazu „Buchst du Plus für die Firma …“ in ihre
-   Mitteilungen (`api/me/plan`). Entscheidung offen.
+9. **„Leitung um Plus bitten“:** am 28.12.2026 aus der iPhone-App genommen,
+   im Web gibt es die Taste weiter. Die Leitung sieht deren Mitteilung
+   „Buchst du Plus für die Firma …“ auch in der iPhone-App (`api/me/plan`).
 
 ## 4. Was nicht geprüft wurde
 
