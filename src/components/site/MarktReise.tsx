@@ -253,7 +253,7 @@ function Reise() {
       W = buehne.offsetWidth; H = buehne.offsetHeight; B = Math.min(W, H) * (W < 860 ? 0.3 : 0.2);
       const klein = W < 860, sv = auftakt.offsetHeight, oben = klein ? 6 : 34, kante = karte.offsetTop + (klein ? 34 : 44);
       // Niedrige Handys (iPhone SE): die Stadt samt Preisschild passt zwischen Kopfzeile und Überschrift.
-      const texte = klein ? document.querySelector<HTMLElement>(".mz-auftakt .mz-tx h1") : null;
+      const texte = klein ? document.querySelector<HTMLElement>(".mz-auftakt .mf-beta") : null;
       const frei = texte ? texte.getBoundingClientRect().top - (texte.closest(".mz-auftakt")?.getBoundingClientRect().top ?? 0) : sv;
       const stadt = Math.min(W * 1.18, sv * 0.68, Math.max(200, (frei - 42) / 0.76));
       const s1 = Math.min(W * (klein ? 1.06 : 0.5), kante - oben), kmitte = karte.offsetLeft + karte.offsetWidth / 2;
@@ -321,6 +321,7 @@ function Reise() {
 
       <div className="mz-auftakt">
         <div className="mz-tx">
+          <BetaSiegel />
           <h1><span>{t("site.mp.h")}</span> <span>{t("site.mp.hp")}</span></h1>
           <p>{t("site.mp.p")}</p>
           <div className="mz-acts">
@@ -328,7 +329,6 @@ function Reise() {
             <Link href="/demo-start?as=free" className="mf-t">{t("site.mp.try")}</Link>
           </div>
         </div>
-        <BetaSiegel />
       </div>
 
       {TEXT.map(({ a, h }, i) => (

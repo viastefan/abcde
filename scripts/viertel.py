@@ -2,9 +2,11 @@
 # Haus schließt sich, das Viertel wächst. Bildfolge für MarktReise.tsx, gerechnet mit Blender (pip install bpy, Python 3.13).
 #   python scripts/viertel.py 800 16 '/tmp/viertel/%.png' c0 … c33  o0 … o7  a0 … a25  b0 … b14
 #   c = vom Raum hinauf übers Viertel (rückwärts: Tauchflug), o = letztes Stück des Tauchflugs in den leeren Raum,
+#   k0 = Karte von oben (MarktBuehne.tsx),
 #   a = der Raum richtet sich ein, b = Uhr von 06:00 bis 08:00. Danach als WebP (Qualität 80) nach public/media/viertel.
+# 28.12.2026: ruhige, gemalte Fassung. pinsel.jpg und pinsel-weich.jpg kommen aus malen.c (graue Pinselstriche) und liegen auf Dächern, Wänden und Boden.
 # Die Kurve „breite" muss zu breite() in MarktReise.tsx passen. c33 druckt die Orte der Dächer für die Köpfe und Preisschilder.
-import bpy, sys, math, random
+import bpy, sys, math, random, os
 from mathutils import Vector
 from bpy_extras.object_utils import world_to_camera_view
 G, S, AUS = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
@@ -16,16 +18,34 @@ def lin(h):
     h = h.lstrip('#'); c = [int(h[i:i+2], 16) / 255 for i in (0, 2, 4)]
     return tuple((x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4) for x in c) + (1,)
 M = {}
-def mat(n, farbe, rau=.55, metall=0, leucht=0, spec=.35, coat=0):
-    m = bpy.data.materials.new(n); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']
-    b.inputs['Base Color'].default_value = lin(farbe); b.inputs['Roughness'].default_value = rau; b.inputs['Metallic'].default_value = metall
-    b.inputs['Specular IOR Level'].default_value = spec; b.inputs['Coat Weight'].default_value = coat
+PINSEL = bpy.data.images.load(os.path.abspath(os.environ.get('PINSEL', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pinsel.jpg')))); PINSEL.colorspace_settings.name = 'Non-Color'
+SANFT = bpy.data.images.load(os.path.abspath(os.environ.get('SANFT', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pinsel-weich.jpg')))); SANFT.colorspace_settings.name = 'Non-Color'
+WELT = bpy.data.objects.new('welt', None); sc.collection.objects.link(WELT)
+def mat(n, farbe, licht=None, gross=9, rau=.8, metall=0, leucht=0, spec=.15, welt=False, sanft=False, stufen=None):
+    """Gemalt (Stefan, 28.12.2026): jede Fläche läuft in Pinselstrichen von farbe nach licht, dieselbe Malerei wie in den Hintergründen (malen.c). gross = Meter je Bild."""
+    m = bpy.data.materials.new(n); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; N = nt.nodes.new; L = nt.links.new
+    b.inputs['Base Color'].default_value = lin(farbe); b.inputs['Roughness'].default_value = rau; b.inputs['Metallic'].default_value = metall; b.inputs['Specular IOR Level'].default_value = spec
+    if licht:
+        tc, mp, bild, ma, mi = N('ShaderNodeTexCoord'), N('ShaderNodeMapping'), N('ShaderNodeTexImage'), N('ShaderNodeMapRange'), N('ShaderNodeMix')
+        if welt: tc.object = WELT
+        bild.image = SANFT if sanft else PINSEL; bild.projection = 'BOX'; bild.projection_blend = .25; bild.extension = 'MIRROR'; mp.inputs['Scale'].default_value = (1 / gross,) * 3
+        L(tc.outputs['Object'], mp.inputs['Vector']); L(mp.outputs['Vector'], bild.inputs['Vector'])
+        if welt: mp.inputs['Location'].default_value = (.5, .5, .5)
+        else:
+            oi, vm = N('ShaderNodeObjectInfo'), N('ShaderNodeCombineXYZ'); mu = N('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = 7.3
+            L(oi.outputs['Random'], mu.inputs[0]); [L((oi.outputs['Random'] if k % 2 else mu.outputs[0]), vm.inputs[k]) for k in range(3)]; L(vm.outputs[0], mp.inputs['Location'])
+        ma.inputs['From Min'].default_value = .28; ma.inputs['From Max'].default_value = .82; L(bild.outputs['Color'], ma.inputs['Value'])
+        mi.data_type = 'RGBA'; L(ma.outputs[0], mi.inputs['Factor']); mi.inputs[6].default_value = lin(farbe); mi.inputs[7].default_value = lin(licht); L(mi.outputs[2], b.inputs['Base Color'])
+        if stufen:
+            cr = N('ShaderNodeValToRGB'); e = cr.color_ramp.elements; L(ma.outputs[0], cr.inputs['Fac']); L(cr.outputs[0], b.inputs['Base Color'])
+            while len(e) < len(stufen): e.new(.5)
+            for q, (p, f) in zip(e, stufen): q.position = p; q.color = lin(f)
     if leucht: b.inputs['Emission Color'].default_value = lin(farbe); b.inputs['Emission Strength'].default_value = leucht
     M[n] = m
-for a in [('weiss', '#f3f6fa', .6), ('wand', '#eef4fb', .75), ('blau', '#3f92ec', .38, 0, 0, .5, .3), ('tief', '#2670c4', .4), ('hell', '#a9d2fb', .5), ('zart', '#d3e7fc', .6),
-          ('sand', '#f1dfba', .6), ('holz', '#f0d9ae', .42, 0, 0, .5, .15), ('dunkel', '#23384f', .4), ('metall', '#c9d6e4', .25, .7), ('grund', '#a3c9f2', .85), ('weg', '#e9f2fc', .8), ('glas', '#7fbdfa', .12, .1, 0, .8, .6)]:
-    mat(a[0], *a[1:])
-mat('schirm', '#62acf8', .3, 0, .45)
+mat('weiss', '#f0f5fc', '#ffffff', 16); mat('wand', '#eaf1fb', '#ffffff', 13); mat('blau', '#4b95ec', '#a4d0fc', 7); mat('tief', '#4189e0', '#86bbf7', 7); mat('hell', '#a3ccf8', '#dcecfe', 8)
+mat('zart', '#d8e8fb', '#f6faff', 12); mat('sand', '#f6e9cd', '#fffaf0', 12); mat('holz', '#f0e0c0', '#fdf6e6', 7); mat('dunkel', '#456791'); mat('metall', '#d5e0ec', rau=.35, metall=.4)
+mat('grund', '#a8cffa', '#f4f9ff', 58, welt=True, sanft=True, stufen=[(0, '#84bcf7'), (.45, '#afd5fc'), (.8, '#dcecfe'), (1, '#f8f3e6')]); mat('weg', '#f6faff', '#ffffff', 30, welt=True, sanft=True); mat('glas', '#8dbef6', '#b0d3fa', 9, rau=.6)
+mat('schirm', '#7dbbf8', leucht=.35)
 
 ALLE = []
 class Teil:
@@ -107,8 +127,8 @@ for k, (x, m, h, r) in enumerate([(-.38, 'blau', .2, .055), (-.24, 'zart', .26, 
 re_.box((.2, .16, .24), (.34, 0, .145), 'blau', .015)
 # Pflanze
 pf = Teil((-1.85, -1.85, .05), .3, 'pop', .08); pf.zyl(.2, .4, (0, 0, .2), 'weiss', .03, r2=.25)
-for k in range(9):
-    w = k * 2.4; pf.kug(.2, (math.cos(w) * .19 * (.6 + k % 3 * .4), math.sin(w) * .19 * (.6 + k % 3 * .4), .62 + k * .075), 'hell' if k % 3 else 'blau', (1, 1, .82))
+for k in range(13):
+    w, nei = k * 2.4, .16 + .062 * k; l = .5 - .012 * k; o = pf.kug(1, (math.cos(w) * math.sin(nei) * l, math.sin(w) * math.sin(nei) * l, .4 + math.cos(nei) * l), 'blau' if k % 3 == 0 else 'hell', (.045, .13, l * .8)); o.rotation_euler = (0, nei, w)
 # Eimer, Wischer, Schild
 ei = Teil((-.35, -1.35, .05), .32, 'pop', .07); ei.zyl(.21, .4, (0, 0, .2), 'blau', .02, r2=.27); ei.zyl(.245, .02, (0, 0, .37), 'zart', .004); ei.ring(.265, .018, (0, 0, .4), 'tief')
 wi = Teil((-1.0, -.75, .05), .33, 'pop', .07); wi.box((.62, .17, .06), (0, 0, .035), 'zart', .025); wi.box((.44, .1, .05), (0, 0, .085), 'blau', .02)
@@ -133,8 +153,6 @@ wege = Teil((0, 0, -.33), -1, 'wege')
 for v in (-5.6, 5.6):
     for a in (0, 1):
         l = 2 * math.sqrt(R * R - 5.6 * 5.6) - 1.2; w1 = wege.box((l, 2.7, .05) if a == 0 else (2.7, l, .05), (0, v, .005) if a == 0 else (v, 0, .008), 'weg', .0)
-        for k in range(-9, 10):
-            if abs(abs(k * 2.4) - 5.6) > 1.7: wege.box((1.1, .1, .02) if a == 0 else (.1, 1.1, .02), (k * 2.4, v, .04) if a == 0 else (v, k * 2.4, .04), 'hell', .0)
 def fenster(t, b, d, h):
     et = max(1, int(h // 2.5))
     for s in range(et):
@@ -145,7 +163,7 @@ def fenster(t, b, d, h):
         n = max(1, int(d // 1.7))
         for i in range(n): t.box((.07, .85, 1.2), (b / 2, (i - (n - 1) / 2) * d / n, z), 'glas', .0)
 HAEUSER = [(-11.8, 1.2, 6.2, 6.4, 8.2, 'f', 'weiss'), (11.6, -.6, 5.6, 6.8, 5.6, 'g', 'weiss'), (1.2, -11.6, 6.6, 5.4, 5.4, 'g', 'zart'), (-.8, 11.8, 7, 5.6, 10.6, 'f', 'weiss'),
-           (-12.2, -11.4, 6.4, 6.0, 5.2, 'g', 'sand'), (11.8, 11.6, 6.6, 6.6, 8.0, 'f', 'zart'), (-12, 12.2, 6.4, 6.6, 12.8, 'f', 'hell'), (12, -11.8, 5.8, 5.8, 4.6, 'g', 'weiss'),
+           (-12.2, -11.4, 6.4, 6.0, 5.2, 'g', 'sand'), (11.8, 11.6, 6.6, 6.6, 8.0, 'f', 'zart'), (-12, 12.2, 6.4, 6.6, 12.8, 'f', 'zart'), (12, -11.8, 5.8, 5.8, 4.6, 'g', 'weiss'),
            (-20.4, 1.4, 4.8, 6, 5.0, 'g', 'weiss'), (20.6, 1.0, 5.0, 6.4, 7.8, 'f', 'weiss'), (1.4, 20.6, 6.2, 4.8, 7.8, 'f', 'sand'), (-1.2, -20.4, 6.0, 4.6, 4.8, 'g', 'weiss'),
            (-19.4, -11.0, 4.2, 5, 4.4, 'g', 'zart'), (19.4, 10.8, 4.2, 5, 5, 'g', 'weiss'), (10.8, -19.4, 5, 4.2, 4.6, 'g', 'sand'), (-10.8, 19.6, 5, 4.2, 7.6, 'f', 'weiss')]
 for x, y, b_, d_, h_, art, m in HAEUSER:
@@ -156,18 +174,16 @@ for x, y, b_, d_, h_, art, m in HAEUSER:
         me.from_pydata([(-bb, -dd, 0), (bb, -dd, 0), (bb, dd, 0), (-bb, dd, 0), (-bb, 0, hh), (bb, 0, hh)], [], [(0, 1, 5, 4), (2, 3, 4, 5), (1, 2, 5), (3, 0, 4), (3, 2, 1, 0)]); o = bpy.data.objects.new('dach', me); sc.collection.objects.link(o); o.location = (0, 0, h_ - .02); t._fertig(o, 'blau' if m in ('weiss', 'sand') else 'tief', .05, 2)
         t.box((.6, .6, 1.3), (-b_ * .24, d_ * .16, h_ + 1.2), 'weiss', .04)
 n = 0
-while n < 34:
-    w, r = random.uniform(0, 6.283), random.uniform(6.8, R - 1.4); x, y = r * math.cos(w), r * math.sin(w)
+while n < 20:
+    w, r = random.uniform(0, 6.283), random.uniform(6.8, 19.5); x, y = r * math.cos(w), r * math.sin(w)
     if min(abs(abs(x) - 5.6), abs(abs(y) - 5.6)) < 1.95 or any(abs(x - q[0]) < q[2] / 2 + 1.2 and abs(y - q[1]) < q[3] / 2 + 1.2 for q in HAEUSER): continue
-    n += 1; t = Teil((x, y, -.3), .66, 'rand', r + 1.1); g = random.uniform(.85, 1.25); t.zyl(.13, .9 * g, (0, 0, .45 * g), 'sand', .0, n=16)
-    if n % 3: t.kug(.95 * g, (0, 0, 1.6 * g), 'hell'); t.kug(.62 * g, (.5 * g, -.2, 1.3 * g), 'hell')
-    else: t.zyl(.9 * g, 2.4 * g, (0, 0, 1.9 * g), 'blau', .05, r2=.05, n=32)
+    n += 1; t = Teil((x, y, -.3), .66, 'rand', r + 1.1); g = random.uniform(.85, 1.25); t.zyl(.86 * g, 3.0 * g, (0, 0, 1.5 * g), 'blau' if n % 3 == 0 else 'hell', .0, r2=.1 * g, n=40)
 for x, y, d, m, an in [(5.0, -2.6, 0, 'blau', .8), (-5.0, 8.6, 0, 'weiss', .84), (-9.4, -5.0, 1.5708, 'hell', .86), (9.4, 6.2, 1.5708, 'blau', .88), (6.2, 15.4, 0, 'weiss', .9), (-16, 5.1, 1.5708, 'blau', .91)]:
     t = Teil((x, y, -.28), .66, 'rand', math.hypot(x, y) + 1.2, d); t.box((.95, 2.0, .5), (0, 0, .45), m, .12); t.box((.82, 1.1, .42), (0, -.1, .86), 'glas', .12)
     [t.zyl(.2, .14, (sx * .46, sy * .62, .22), 'dunkel', .03, (0, 1.5708, 0), n=20) for sx in (-1, 1) for sy in (-1, 1)]
 # ── Licht und Kamera ──────────────────────────────────
-so = bpy.data.lights.new('s', 'SUN'); so.angle = math.radians(1.6); sonne = bpy.data.objects.new('s', so); sc.collection.objects.link(sonne)
-wo = bpy.data.worlds.new('w'); sc.world = wo; wo.use_nodes = True; bg = wo.node_tree.nodes['Background']; bg.inputs[0].default_value = lin('#dcebff')
+so = bpy.data.lights.new('s', 'SUN'); so.angle = math.radians(2.4); sonne = bpy.data.objects.new('s', so); sc.collection.objects.link(sonne)
+wo = bpy.data.worlds.new('w'); sc.world = wo; wo.use_nodes = True; bg = wo.node_tree.nodes['Background']; bg.inputs[0].default_value = lin('#d3e5ff')
 ka = bpy.data.cameras.new('k'); ka.lens = 85; ka.clip_end = 900; kam = bpy.data.objects.new('k', ka); sc.collection.objects.link(kam); sc.camera = kam
 sc.render.engine = 'CYCLES'; c = sc.cycles; c.samples = S; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = 4; c.diffuse_bounces = 2; c.glossy_bounces = 2; c.use_adaptive_sampling = True; c.adaptive_threshold = .04; c.caustics_reflective = c.caustics_refractive = False
 sc.render.film_transparent = True; sc.render.resolution_x = sc.render.resolution_y = G; sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'; sc.view_settings.view_transform = 'Standard'; sc.render.use_persistent_data = True
@@ -196,9 +212,19 @@ def stelle(t, leer=False):
     zz = weich(klemm((t - .37) / .22)); wi.e.location = Vector((-1.0 + math.sin(zz * 9.4) * .42, -.75 - zz * .55, wi.e.location[2])); wi.e.rotation_euler[2] = math.sin(zz * 9.4 + 1.2) * .35
     hoch = math.radians(24 + 13 * uh + 10 * zu); az = math.radians(172 - 24 * uh - 18 * zu)   # Sonne kommt durchs Fenster
     d = Vector((math.cos(az) * math.cos(hoch), math.sin(az) * math.cos(hoch), math.sin(hoch))); sonne.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
-    a, bfarb = lin('#ffdca6'), lin('#fff3df'); so.color = [a[i] + (bfarb[i] - a[i]) * uh for i in range(3)]; so.energy = 4.0 - 1.9 * weich(klemm(zu * 2.2)); bg.inputs[1].default_value = .88 + .08 * uh
+    a, bfarb = lin('#ffdca6'), lin('#fff3df'); so.color = [a[i] + (bfarb[i] - a[i]) * uh for i in range(3)]; so.angle = math.radians(2.4 + 5 * zu); so.energy = 4.0 - 1.5 * weich(klemm(zu * 2.2)); bg.inputs[1].default_value = .88 + .08 * uh + .04 * zu
     aw = math.radians(-58 + 20 * (v if leer else weich(klemm(t / .6))) + 16 * zu); el = math.radians(31 + 6 * zu); ziel = Vector((0, 0, .95 - .25 * zu))
     ab = breite / 2 / math.tan(ka.angle / 2); kam.location = ziel + Vector((math.cos(aw) * math.cos(el), math.sin(aw) * math.cos(el), math.sin(el))) * ab; kam.rotation_euler = (kam.location - ziel).to_track_quat('Z', 'Y').to_euler()
+
+def karte():
+    """Das Viertel von oben als Karte für die Bühne (k0, zuletzt rechnen: stellt die Kamera um)."""
+    stelle(1)
+    for q in ALLE:
+        if q.art == 'rand': q.e.location, q.e.scale = q.fuss, (1, 1, 1)
+        if q.art == 'scheibe': q.e.scale = (90, 90, 1)
+    ka.type = 'ORTHO'; ka.ortho_scale = 33; el, aw = math.radians(64), math.radians(-28)
+    kam.location = Vector((math.cos(aw) * math.cos(el), math.sin(aw) * math.cos(el), math.sin(el))) * 200; kam.rotation_euler = kam.location.to_track_quat('Z', 'Y').to_euler(); bpy.context.view_layer.update()
+    print('KARTE', [[round(v[0] * 100), round(100 - v[1] * 100)] for v in (world_to_camera_view(sc, kam, Vector((x, y, h))) for x, y, h in [(0, 0, 5.8)] + [(q[0], q[1], q[4] + 1.2) for q in HAEUSER])], flush=True)
 
 if __name__ == '__main__':
     import time, json, os
@@ -206,7 +232,7 @@ if __name__ == '__main__':
         ziel = AUS.replace('%', n)
         if os.path.exists(ziel): continue
         a, i = time.time(), int(n[1:])
-        {'c': lambda: stelle(.6 + .4 * i / 33), 'o': lambda: stelle(.6 + .4 * (8 - i) / 33 * 1.0, True), 'a': lambda: stelle(.012 + .358 * i / 25), 'b': lambda: stelle(.37 + .23 * (i + 1) / 15)}[n[0]]()
+        {'c': lambda: stelle(.6 + .4 * i / 33), 'o': lambda: stelle(.6 + .4 * (8 - i) / 33 * 1.0, True), 'a': lambda: stelle(.012 + .358 * i / 25), 'b': lambda: stelle(.37 + .23 * (i + 1) / 15), 'k': karte}[n[0]]()
         sc.render.filepath = ziel[:-4] + '.tmp.png'; bpy.ops.render.render(write_still=True); os.rename(ziel[:-4] + '.tmp.png', ziel); print('BILD', n, round(time.time() - a, 1), flush=True)
         if n == 'c33':
             bpy.context.view_layer.update(); print('ORTE', json.dumps([[round(v[0], 3), round(1 - v[1], 3)] for v in (world_to_camera_view(sc, kam, Vector((q[0], q[1], q[4] + 1.7))) for q in HAEUSER)]), flush=True)
