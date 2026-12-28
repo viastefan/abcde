@@ -1528,6 +1528,7 @@ export type NotificationKind =
   | "game.reward" // Coins/Prämien-Ereignis (an den Mitarbeiter)
   | "contract.deadline" // Kündigungsfrist am Objekt naht (Objekt-Akte, an den Admin)
   | "plan.wish" // Mitarbeiter wünscht sich Plus für die Firma (an die Leitung)
+  | "team.reply" // Persönliche Antwort von Stefan auf eine Meldung (mit seinem Foto)
   | "wish.status" // Antwort oder neuer Stand zu einem Wunsch an Stundello (an die Person)
   | "plan.release" // Plan für einen Zeitraum verteilt (an die Mitarbeitenden)
   | "plan.response" // Zusage/Änderungswunsch zum Plan (an den Admin)

@@ -36,6 +36,8 @@ export type MailJob = {
   replyTo?: string | null;
   /** Andere Absenderadresse als BRAND.mailAddress. */
   from?: string;
+  /** Anderer Anzeigename als BRAND.mailFromName. */
+  fromName?: string;
   status: MailJobStatus;
   attempts: number;
   lastError?: string;
@@ -56,6 +58,7 @@ const SENT_RETENTION_MS = 30 * 24 * 60 * 60_000;
  *  Text — besser lesbar in einfachen Postfächern, weniger Spam-Verdacht). */
 export function mailText(html: string): string {
   return html
+    .replace(/<style[\s\S]*?<\/style>/gi, "")
     .replace(/<div style="display:none[^>]*>[\s\S]*?<\/div>/i, "")
     .replace(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, "$2: $1")
     .replace(/<br\s*\/?>/gi, "\n")
@@ -99,11 +102,11 @@ async function deliverNow(job: MailJob): Promise<{ ok: boolean; error?: string }
       }),
     });
   try {
-    let res = await send(mailFrom(job.from));
+    let res = await send(mailFrom(job.from, job.fromName));
     // 403: Domain nicht bestätigt oder Schlüssel nicht dafür freigegeben.
     if (res.status === 403 && BRAND.mailAddress !== BRAND.mailAddressFallback) {
       console.warn(`[mail] Resend lehnt ${job.from || BRAND.mailAddress} ab, Versand über ${BRAND.mailAddressFallback}`);
-      res = await send(mailFrom(BRAND.mailAddressFallback));
+      res = await send(mailFrom(BRAND.mailAddressFallback, job.fromName));
     }
     if (!res.ok) return { ok: false, error: `Resend HTTP ${res.status}` };
     return { ok: true };
@@ -169,6 +172,7 @@ export async function enqueueMail(opts: {
   scrubAfterSend?: boolean;
   replyTo?: string | null;
   from?: string;
+  fromName?: string;
 }): Promise<boolean> {
   const now = new Date().toISOString();
   const job: MailJob = {
@@ -179,6 +183,7 @@ export async function enqueueMail(opts: {
     attachments: opts.attachments,
     replyTo: opts.replyTo,
     ...(opts.from ? { from: opts.from } : {}),
+    ...(opts.fromName ? { fromName: opts.fromName } : {}),
     status: "pending",
     attempts: 0,
     nextAttemptAt: now,
