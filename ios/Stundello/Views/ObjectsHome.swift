@@ -517,7 +517,7 @@ struct ShiftMapPreview: View {
                             // Passt die Adresse nicht in eine Zeile, stehen Straße und Ort untereinander, statt mit „…" zu enden (28.12.2026).
                             ViewThatFits(in: .horizontal) {
                                 Text(line).lineLimit(1)
-                                VStack(alignment: .leading, spacing: 1) { ForEach(Array(line.components(separatedBy: ", ").enumerated()), id: \.offset) { Text($1).lineLimit(1).minimumScaleFactor(0.8) } }
+                                VStack(alignment: .leading, spacing: 1) { ForEach(Array(line.components(separatedBy: ", ").enumerated()), id: \.offset) { Text($0.element).lineLimit(1).minimumScaleFactor(0.8) } }
                             }
                             .font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
                             if let dist = distance { Text(dist.text).font(.pt(14, .medium)).foregroundStyle(Palette.soft).transition(.opacity) }
