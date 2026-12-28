@@ -28,6 +28,7 @@ struct LoginView: View {
     /// Nur wenn der Server Google wirklich eingerichtet hat.
     @State private var hasGoogle = false
     @State private var google = GoogleSignIn()
+    @State private var hasApple = false
 
     private var cleanEmail: String { email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
     private var cleanCode: String { code.filter { $0.isNumber } }
@@ -69,6 +70,9 @@ struct LoginView: View {
                         }
                     }
 
+                    if step == .email, hasApple {
+                        AppleSignInKey(done: withApple).disabled(loading)
+                    }
                     if step == .email, hasGoogle {
                         Button { withGoogle() } label: {
                             HStack(spacing: 11) {
@@ -78,6 +82,8 @@ struct LoginView: View {
                             .frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
                         }
                         .buttonStyle(PressStyle()).disabled(loading)
+                    }
+                    if step == .email, hasGoogle || hasApple {
                         Text(T("oder mit E-Mail")).font(Typo.small).foregroundStyle(Palette.soft).frame(maxWidth: .infinity)
                     }
                     if step == .email {
@@ -179,8 +185,28 @@ struct LoginView: View {
             }
             .task {
                 let p: GoogleSignIn.Providers? = try? await state.api.get("api/auth/providers")
-                withAnimation(.schifta) { hasGoogle = p?.google == true }
-                if !hasGoogle { focus = .email }
+                var apple = AppConfig.isStoreBuild && p?.appleApp == true
+                #if DEBUG
+                if Szenen.aktiv != nil { apple = true }
+                #endif
+                // Im App Store nie Google ohne Apple (Regel 4.8).
+                let googleToo = p?.google == true && (apple || !AppConfig.isStoreBuild)
+                withAnimation(.schifta) { hasApple = apple; hasGoogle = googleToo }
+                if !hasGoogle, !hasApple { focus = .email }
+            }
+        }
+    }
+
+    private func withApple(_ result: Result<AppleSignInKey.Proof, Error>) {
+        guard !loading else { return }
+        error = nil
+        switch result {
+        case .failure(let e): error = e.localizedDescription
+        case .success(let proof):
+            loading = true
+            Task {
+                do { try await state.signInApple(proof) } catch { self.error = error.localizedDescription }
+                loading = false
             }
         }
     }

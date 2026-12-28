@@ -2,6 +2,7 @@
 
 
 import { createPortal } from "react-dom";
+import { everyActive } from "@/lib/active";
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { enqueueStamp, flushQueue, loadQueue, type QueuedStamp } from "@/lib/offlinequeue";
 import { patchShiftWithRetry } from "@/lib/shiftaction";
@@ -1086,7 +1087,7 @@ export default function Clock({
       if (alive && d) setCrewData({ projects: d.projects || [], team: d.team || [] });
     };
     void load();
-    const iv = setInterval(() => void load(), 60000);
+    const iv = everyActive(() => void load(), 60000);
     return () => {
       alive = false;
       clearInterval(iv);
@@ -1346,6 +1347,11 @@ export default function Clock({
           startedAt={active ? clockTime(active.startAt) : ""}
           pausedAt={openBreak ? clockTime(openBreak.startAt) : ""}
           crew={dayCrew}
+          place={(() => {
+            const name = active ? activeObjectName : currentEntry ? entryName(currentEntry) : label.trim();
+            const s = name ? sites.find((x) => x.name.toLowerCase() === name.toLowerCase()) : undefined;
+            return s ? { name: s.name, address: s.address, lat: s.lat, lng: s.lng } : null;
+          })()}
           map={mapMarkers.length > 0 ? <GoogleMap markers={mapMarkers} height={190} plain /> : null}
           busy={busy}
           rowRef={timerRowRef}

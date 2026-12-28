@@ -5,9 +5,72 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
-## 28.12.2026: Datensicherung eingerichtet (Stefans Mac)
+## 28.12.2026, 15:20: Datensätze in der Datenbank (live gestellt mit Stefans Ja)
+- Ziel: unter 10 Cent am Tag. Abfragen ruhen ohne Zuschauer (`lib/active.ts`), Datensätze in Postgres (`lib/store-db.ts`), Dateien bleiben im Blob. Messwerte und Ablauf: `docs/speicher-datenbank.md`.
+- Vercel, nur Production: `STUNDELLO_DATABASE_URL` (ohne Passwort), `STUNDELLO_DATABASE_PASSWORD`, `SCHIFTA_DATA_BACKEND=postgres`. Supabase-Projekt `stundello`, Frankfurt.
+- Die Datenbank begann leer. Alte Testkonten liegen weiter im Blob `stundello-privat`.
+- Geprüft gegen lokales Postgres: `e2e-core-flow` 483 Schritte, dieselben neun Fehler wie mit Datei-Speicher ohne `E2E_DATA_DIR`.
+- OFFEN: Datensicherung auf Stefans Mac braucht das Datenbank-Passwort (`Datensicherung einrichten.command`).
+
+## 28.12.2026, 14:45: Anfragen und Support automatisch, Push aufs Handy (Branch, NICHT live)
+- Vorher kam von Website-Anfragen vermutlich nichts bei Stefan an: Mail und Liste hingen an `SCHIFTA_LEADS_TO`, und die Variable fehlt in der Vercel-Liste vom 28.12.
+- Neu: `lib/anfragen.ts`, Seite `/anfragen` mit eigenem Zeichen für den Home-Bildschirm, Push über die vorhandenen VAPID-Schlüssel. Regeln in AGENTS.md.
+- Geprüft: `anfragen-check` (nachgebauter Push-Dienst), Bilder hell, dunkel, breit. Nicht geprüft: Push auf einem echten iPhone, Versand über Resend.
+- OFFEN nach dem Live-Gang: Stefan legt `/anfragen` auf den Home-Bildschirm und schaltet Push ein, dann eine Testanfrage schicken.
+- Normale Mails an info@ lösen keinen Push der App aus, die meldet die Gmail-App.
+
+
+## 28.12.2026: Plus und Ultra nur für Firmen (auf main, NICHT live)
+- Eigenes Plus für Einzelne ist weg (Server, Web, Texte). Ohne Stripe-Schlüssel antwortet das Buchen mit 503, vorher gab es Plus und Ultra geschenkt. Nach der Kasse öffnet `?tarif=gebucht` die Tarife und wartet auf die Freischaltung. Gekündigte Firmen ohne Stripe-Abo stuft der Zeit-Job nach der Frist zurück.
+- Firmen, die schon ohne Bezahlung auf Plus oder Ultra stehen, bleiben so. Vor dem ersten Kunden durchsehen.
+- OFFEN (Stefan): `SCHIFTA_TARIF_FREI` mit der eigenen Adresse in Vercel setzen, um selbst frei umzuschalten. Stripe einschalten: Abschnitt „Abrechnung". Schritte: `docs/stripe.md`.
+
+## 28.12.2026, 13:32: Live-Gang 59d8b86 (sw v517)
+- Live: „Heute" neu, „Bald", Marktplatz-Schutz, Nello-Fragen, neues `AUTH_SECRET` (Kopie im Schlüsselbund auf Stefans Mac, Eintrag „Stundello AUTH_SECRET").
+- Live geprüft: Anmelden, Registrieren, Beitreten, Lohndaten speichern und lesen, Lohn-Tabelle nur für die Leitung, 401 ohne Anmeldung, keine Warnung im Log.
+- Mit dem alten Schlüssel gespeicherte Lohndaten sind nicht mehr lesbar; Speichern darüber meldet 500. Abhilfe: Person aus dem Team nehmen, Leitung löscht die Lohndaten, neu aufnehmen.
+- OFFEN: „Karte zeigen" und Aussehen einmal echt im Browser ansehen.
+
+## 28.12.2026, 14:20: stundello.com, info@stundello.com überall (Branch, NICHT live)
+- stundello.com und www.stundello.com leiten über Vercel (308) auf www.stundello.de. DNS liegt bei IONOS. Postfach info@stundello.com bei IONOS, support@stundello.com leitet dorthin.
+- Kontakt und Support überall info@stundello.com (`lib/kontakt.ts`, `lib/anbieter.ts`, `AppConfig.swift`, `build.gradle.kts`). Antworten auf App-Mails gehen dorthin; Mails einer Firma an ihre Kunden tragen keine Antwortadresse (`replyTo: null`).
+- Absender ist noreply@stundello.com (bei Resend bestätigt, Einträge bei IONOS). Lehnt Resend mit 403 ab, geht die Mail über noreply@festag.app raus. OFFEN: nach dem Live-Gang prüfen, ob der Schlüssel in Vercel für stundello.com senden darf (Absender eines echten Codes ansehen).
+- OFFEN: Nach dem Live-Gang die neue Adresse auch in App Store Connect und der Play Console eintragen.
+
+## 28.12.2026, 13:45: Nello ist mit Claude verbunden, Ansicht neu (Web live seit 13:55)
+- `/api/ai/status` meldet live `via: anthropic`. Mit Demo-Konto geprüft: Fachfrage, Rechnen, Übersetzen, Englisch, Aufgaben, Text an Kunden.
+- Neu überall gleich: Kugel mit Licht, vier bis sieben Kacheln, ruhiges Feld (Web), Antworten mit Fett, Listen und Tabellen (`lib/ai/md.ts`, `NelloText.swift`, `NelloText.kt`, Prüfung `scripts/md-check.ts`), Karten jetzt auch auf iPhone und Android (`NelloCards`), „Nachgesehen", Anhalten.
+- Behoben: Nello fragte beim reinen Nachsehen (Abwesenheiten, Live-Stand, Räume, Vertretung) „Soll ich das tun?" mit internem Namen. Liste der Lese-Werkzeuge gibt es nur noch einmal (`READ_ONLY_TOOLS` in `lib/ai-activity.ts`).
+- Krankheit: `withoutHealth` in `lib/mcp/tools.ts` macht aus „krank" überall „abwesend", bevor etwas an ein Sprachmodell oder eine verbundene KI geht.
+- Nach dem Live-Lauf geprüft: Wochenüberblick ohne falsche Rückfrage, Einsatz mit Vorschau, Krankheit wird nicht weitergegeben. `AUTH_SECRET` ist wieder gesetzt (keine Warnung seit 13:31).
+- Noch nicht live: Anweisung 1.4.1 (nie „eingestempelt"), Nachsehen gleichzeitig.
+- OFFEN: Nello-Ausschnitt auf der Website (`LiveAi.tsx`) zeigt noch die alte Ansicht.
+
+## 28.12.2026, 13:00: Marktplatz rechtlich abgesichert (auf main und live)
+- Belege, Grenzen, Betreiber-Zugang und zehn Fragen an den Anwalt: `docs/recht/marktplatz.md`. Bedingungen nur als Entwurf: `docs/recht/marktplatz-bedingungen-entwurf.md`, auf keiner Seite.
+- Neu: Pflichtfeld Ergebnis, drei Häkchen beim Einstellen, Hinweis ab 4 und Stopp nach 8 Tagen in 90 Tagen je Betrieb, Freischaltung gilt ein Jahr, Entfernen mit Begründung, Steuerliste. Web und iPhone gleich, Android zeigt die Webseite.
+- Die Grenze zählt nur Marktplatz-Aufträge, nie Schichten (Stefan, 28.12.). Wer im Betrieb schon arbeitet, kann dessen Aufträge nicht annehmen, auch nicht als Teil eines Teams.
+- `PASS_VERSION` 2: alle bestätigen ihre Freischaltung einmal neu.
+- Geprüft: `markt-check`, `nello-check`, `personas` (33), `e2e-core-flow` (498), Bilder hell, dunkel, breit. iPhone nicht auf einem Gerät geprüft.
+- Notschalter `lib/market-switch.ts` (Marktplatz ist an, Stefan will damit starten und trägt das Restrisiko ohne Anwalt). Aus: `/marktplatz` leitet auf `/funktionen` weiter, die Werbung auf der Website verschwindet, Belege bleiben abrufbar.
+- OFFEN vor dem ersten echten Auftrag: Liste in `docs/recht/marktplatz.md`, vor allem die Bedingungen (erst nach Stefans Zustimmung). 2026 gab es laut Stefan nur Testkonten, gemeldet wird jährlich ab dem ersten echten Auftrag. Branchenmindestlohn ab Januar nachsehen. Vorabinformation zur Steuermeldung: Entwurf in `docs/recht/steuermeldung-vorabinfo-entwurf.md`. Kontaktstelle support@stundello.com erst zeigen, wenn das Postfach läuft. Marktplatz-Texte sprechen von Aufträgen, nie von Personalersatz.
+
+## 28.12.2026, 13:05: „Bald" statt „App laden" (auf main und live)
+- Stefan: solange es die App nicht in den Stores gibt, steht überall „Bald" (Startseite, Seitenfuß, Start-Taste und Anmeldung am Handy, /download, Preisseite). Schaltet von selbst um, sobald `NEXT_PUBLIC_APPSTORE_URL` und `NEXT_PUBLIC_PLAY_URL` gesetzt sind (`lib/stores.ts`). Die Texte auf der Preisseite (`PreisZugang.tsx`), „Aufs Handy holen" und `site.rs.app.d` dann von Hand ändern.
+- Am Handy ist „Weiter im Browser" vor der Anmeldung jetzt der normale Weg.
+
+## 28.12.2026, 12:00: „Heute" am Rechner neu (auf main und live)
+- `TeamDay.tsx` (Zeitleiste), `TasksBoard` mit `wide`, `DayCard` mit Titelbild, `desk-tag.css`, `use-wide.ts`. Handy und schmale Fenster unverändert. Regeln in AGENTS.md.
+- Landkarte im neuen Titelbild konnte hier nicht geladen werden (Google gesperrt), einmal echt ansehen.
+
+## 28.12.2026, 13:08: Raum-Schild mit QR-Code (auf main und live)
+- Web, Server und Druck lokal durchgespielt: anlegen, zwei Druckbögen (Codes maschinell gelesen), melden ohne Konto, Doppelmeldung, Stand, neues Schild, abschalten. iPhone und Android nur über die Bauläufe, Scannen mit einer echten Kamera ist nicht geprüft.
+- Live geprüft mit Demo-Konto: anlegen, beide Druckbögen, melden, Stand. Gedruckte Schilder zeigen auf www.stundello.de/r/….
+- Ideen danach: dasselbe für Geräte (defekt melden), Schlüssel (übernehmen) und Putzmittel (fast leer).
+
+## 28.12.2026: Datensicherung eingerichtet (Stefans Mac), bisher ohne Datenbank
 - `scripts/sicherung.mjs`, `Datensicherung einrichten.command`, Ablauf in `docs/datensicherung.md`. Läuft auf Stefans Mac, nicht auf dem Server: kein Build, keine neue Variable.
-- OFFEN: ab 29.12. prüfen, ob der tägliche Lauf kommt; `AUTH_SECRET` in Stefans Passwort-App. Datenschutztext um die Kopie ergänzen, bevor echte Kunden kommen.
+- OFFEN: Einrichtung mit neuer Fassung wiederholen (Datenbank-Passwort). Die alte läuft weiter, sichert aber nur den Blob und meldet das nicht. Ab 29.12. prüfen, ob der tägliche Lauf kommt; `AUTH_SECRET` in Stefans Passwort-App. Datenschutztext um die Kopie ergänzen, bevor echte Kunden kommen.
 
 ## 28.12.2026, 11:52: Privater Speicher (auf main und live)
 - Die App nutzt seit 11:41 Uhr `stundello-privat` (Private, Frankfurt), leer begonnen, Schalter `PRIVAT_READ_WRITE_TOKEN`. Nichts wurde kopiert (Stefan: nur Testkonten).
@@ -16,7 +79,17 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - OFFEN: Bilder auf echten iPhone- und Android-Geräten ansehen. Der alte öffentliche Speicher `schifta` steht noch, die alten Daten bleiben bis zum Löschen ohne Anmeldung lesbar. Vorher auf echte Website-Anfragen und Newsletter-Anmeldungen prüfen.
 - OFFEN: Testkonto „TESTFIRMA Claude" steht zur Löschung an. In Vercel den Haken bei Preview an den drei `PRIVAT_`-Variablen entfernen.
 
-## 28.12.2026, 11:30: Desktop neu, Fenster „KI verbinden", Prüfliste (auf main, NICHT live)
+## 28.12.2026, 13:30: Logo flach mit leuchtendem Verlauf (NICHT live)
+- `scripts/app-symbol.py` neu: S ohne Wölbung auf leuchtendem Blau, dunkel auf Abendblau. Alle Symbole neu erzeugt, `?v=101`, S neben dem Schriftzug `?v=8`, sw v521. Android-Grund ist jetzt ein Bild (`mipmap-xxxhdpi/ic_launcher_background.png`).
+- `scripts/logo/paket.py`: Logo für dunklen Grund ist ganz weiß, auch im Kopf der Mails. Profilbild für Instagram: `scripts/logo/profilbild-instagram.png`.
+- OFFEN: iPhone- und Android-Symbol auf echten Geräten ansehen.
+
+## 28.12.2026, 12:30: iPhone auf dem Weg in den App Store
+- Kein Hinweis mehr, wo man den Tarif wechselt; Taste „Leitung um Plus bitten“ am iPhone weg (Apple 3.1.1).
+- „Mit Apple anmelden“: `lib/apple-app.ts`, `api/auth/native/apple`, `AppleSignInKey.swift`, Prüfung `npx tsx scripts/apple-check.ts`. Aus, bis `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` in Vercel stehen. Nur gegen ein nachgebautes Apple geprüft, iPhone-App baut (Debug und Release).
+- OFFEN: alles bis zur Einreichung steht in `ios/STORE.md`, Abschnitt 3.
+
+## 28.12.2026, 11:30: Desktop neu, Fenster „KI verbinden", Prüfliste (auf main und live)
 - `desk-neu.css`, zwei Spalten auf „Heute", ruhige Reiter, `ConnectorWelcomeSheet` neu, Zeile „KI verbinden" in der Leiste. Verbinden mit Testkonto lokal durchgespielt (Claude), die echten Apps nicht.
 - `FirstSteps`: nur der nächste Schritt ist blau; „Ersten Mitarbeiter einladen" galt fälschlich als erledigt, weil die Leitung mitzählte.
 - Modelle: `claude-sonnet-5-6`, `claude-haiku-5-5`, `claude-opus-5-6`.
@@ -38,6 +111,11 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - App-Bilder und Filme auf der ganzen Website sind neu (Web-App und iPhone, Stand 27.12.). iPhone-Bilder kommen aus dem Zweig `website-bilder`, Ergebnis in `website-bilder-ablage`; beide nie in main zusammenführen.
 - `photos/film/kraft-2.webp`: Namensschild auf dem Hemd entfernt, es stand ein anderer Name darauf als auf der Karte.
 - Nicht geprüft: Scrollen auf einem echten iPhone.
+- Desktop-Bilder und Filme der Website aus der neuen Desktop-App vom 28.12. (auf main und live seit 28.12., 13:58, sw v519): `media/funktionen`, `media/buehne`, `media/buero`, alle mit `?v=11`. Ändert sich die Desktop-App sichtbar, neu aufnehmen. In der App ist „Pause“ jetzt so hoch wie „Beenden“ (`desk-neu.css`). sw v519.
+- Gemalte Hintergründe, Fenster mit Tab-Leiste, neuer Fuß, Nello ohne Transkript (28.12., auf main und live seit 28.12., 13:58, sw v519): Regeln am Ende von AGENTS.md, Stile in `reise.css`.
+- Marktplatz (28.12., auf main und live seit 28.12., 13:58, sw v519): Viertel, Raum und Karte neu gemalt gerechnet (`scripts/viertel.py`), Bühne als Programmfenster mit Reitern, Beta als kleines Schild über der Überschrift. Auf niedrigen Handys rechnet `mass()` die Stadt so klein, dass sie zwischen Kopfzeile und Beta-Schild passt. Wunsch-Garantie im selben Stil (`scripts/wunsch.py`).
+- Überschriften der ganzen Website 12 Einheiten kräftiger (512 und 572), Regel in `reise.css` (28.12., auf main und live seit 28.12., 13:58, sw v519).
+- Handy-Menü (17:47, auf main und live seit 28.12., 13:58, sw v519): war zu niedrig und schnitt die Sprachauswahl und den unteren Rand ab. Tasten kleben jetzt unten, Stile am Ende von `reise.css`.
 - Vercel: die Sperre „Ignored Build Step" steht weiter in den Projekteinstellungen. Stefan hat sie um 16:36 für genau einen Push freigegeben (`bash scripts/live.sh --sperre-auf`). Für jeden weiteren Live-Gang braucht es wieder sein Ja.
 
 ## 27.12.2026, 16:00: Versicherung und Lohndaten, dunkle Grafiken (auf main, Server und Web live seit 16:53)
@@ -111,8 +189,8 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - `/preise`: Abschnitt „Abrechnung & App-Zugang" (`PreisZugang.tsx`, de/en/pl/ru); bis 3 (Plus) und 10 (Ultra) Mitarbeiter steht „Fester Preis". Preise selbst unverändert.
 - Rosa steht NUR noch im Bento-Kasten „Wechsel ohne Neuanfang“ (Schräglinien). „Die App für unterwegs“ hat seit 20:53 einen Stadtplan in Stahlblau (`Stadtplan` in SiteBento.tsx): nie zweimal derselbe Hintergrund nebeneinander. Textlinks haben nur eine Pfeilspitze (`Spitze.tsx`).
 - Akzent im Web (Website und Web-App) ist jetzt Stahlblau #3f6fae statt #5d7a98 (Stefan, 15:21). Nach jedem Zusammenführen `python3 scripts/web-stahlblau.py src` laufen lassen (stellt neu dazugekommene alte Töne um). Seit 16 Uhr auch iPhone, Android, Logo (`stundello-s-stahl.png`) und App-Symbol; für die Apps `python3 scripts/stahlblau-apps.py`.
-- OFFEN: „Nur wer im Einsatz arbeitet“ zählt im Code jedes Mitglied mit Rolle Mitarbeiter. iPhone-App nennt stundello.de als Ort zum Tarifwechsel (Apple 3.1.1).
-- Einrichtung 0 €, Garantie 899 € einmalig in beiden Tarifen, FREIWILLIG (Stefan, 17:08; um 18:48 im anderen Chat 899 € und Einrichtung null bestätigt). Nie ungefragt berechnen. Noch OFFEN: „Nur wer im Einsatz arbeitet" zählt im Code jedes Mitglied mit Rolle Mitarbeiter. iPhone-App nennt stundello.de als Ort zum Tarifwechsel (Apple 3.1.1).
+- OFFEN: „Nur wer im Einsatz arbeitet“ zählt im Code jedes Mitglied mit Rolle Mitarbeiter. Der Hinweis der iPhone-App auf stundello.de zum Tarifwechsel ist seit 28.12. raus, Rest siehe ios/STORE.md, Abschnitt 3.
+- Einrichtung 0 €, Garantie 899 € einmalig in beiden Tarifen, FREIWILLIG (Stefan, 17:08; um 18:48 im anderen Chat 899 € und Einrichtung null bestätigt). Nie ungefragt berechnen. Noch OFFEN: „Nur wer im Einsatz arbeitet" zählt im Code jedes Mitglied mit Rolle Mitarbeiter. Der Hinweis der iPhone-App auf stundello.de zum Tarifwechsel ist seit 28.12. raus, Rest siehe ios/STORE.md, Abschnitt 3.
 
 ## 26.12.2026, 18:00 · Räume mit Nello, Nachrichten, feste Tasten (sw v472)
 - Startseite „Standort geprüft": Ortszeile steht unter der Karte statt auf Googles Tasten (`.bt-flaeche`, `film.css`).
@@ -187,13 +265,12 @@ Die iPhone- und Android-Änderungen vom 21./22.12. sind gebaut, aber nie auf ein
 ## Abrechnung: Stand 22.12.2026, 04:00 Uhr (wichtig vor dem ersten zahlenden Kunden)
 
 - **Live ist die Abrechnung aus.** `GET /api/company/tarif` meldet `abrechnung: false`, der Webhook antwortet 503.
-  Folge laut Code (`api/company/tarif`): Jede Leitung kann ihre Firma ohne Bezahlung auf Plus oder Ultra stellen.
-- Im verbundenen Stripe-Konto (live) gibt es weder die Produkte `schifta_team`/`schifta_ultra` noch einen Webhook noch Abos.
-  Ein Testmodus-Zugang fehlt, deshalb ist **kein einziger Bezahlvorgang geprüft**, auch nicht mit Testkarte.
-- Zum Einschalten (macht Stefan): `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_TAX=auto` oder `STRIPE_TAX_RATE`
-  in Vercel; in Stripe einen Webhook auf `https://www.stundello.de/api/billing/webhook` mit den Ereignissen
-  `checkout.session.completed`, `customer.subscription.created|updated|deleted`, `invoice.payment_failed`.
-  Zuerst mit Test-Schlüsseln auf einer Vorschau, dann live.
+  Bis der Stand vom 28.12. live ist, kann jede Leitung ihre Firma ohne Bezahlung auf Plus oder Ultra stellen.
+- Anbindung vorbereitet am 28.12.2026, Schritte in `docs/stripe.md`: eigenes Konto „Stundello“ empfohlen, `Stripe testen.command`
+  (Spielgeld, mit Lastschrift), `Stripe einrichten.command` (echt, nur durch Stefan). Im verbundenen Konto (DIRNBERGER WEB) liegt nichts von Stundello.
+- **Bei Stripe selbst ist noch kein Bezahlvorgang geprüft.** Alle Aufrufe bestehen gegen stripe-mock, die Attrappe von Stripe.
+- Dabei behoben: geplatzte erste Lastschrift beendet das Abo, Kündigung aus dem Kundenbereich wird erkannt, der Kundenbereich
+  geht ohne Handarbeit auf, Tarifwechsel im Jahresabo wird sofort berechnet, ohne Steuer-Angabe bleibt die Kasse zu.
 - Code-Durchsicht ohne Befund: Schlüssel nur auf dem Server, Webhook nur mit gültiger Unterschrift, der Abo-Stand
   wird je Meldung frisch geholt (doppelte Zustellung schadet nicht), Preise kommen allein aus `lib/tarif.ts`,
   buchen darf nur die Leitung der eigenen Firma, Demo-Sitzungen buchen nie.
@@ -327,7 +404,7 @@ Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie
 - Aven-Film auf /ki („So arbeitet Aven."): Abläufe um gut ein Drittel schneller, Kugel, Satz und Bühne rücken zusammen und nach oben; Bühnenhöhe folgt der Bildschirmhöhe (`--sh`), Objekt-Szene auf niedrigen Bildschirmen kompakter. Foto-Nachricht im Dunkeln lesbar.
 - „Aven anhören" spricht jetzt mit Stefans eigener Stimme: `public/media/aven/aven-hallo-2.mp3` (ElevenLabs, Aufnahme 2 von 2), Zeiten in `ZEILEN` aus den Sprechpausen gemessen. Die alte Datei mit Leon ist entfernt. Stefan hat die Aufnahme noch nicht abgenommen.
 - Offen: `src/lib/voice.ts` nutzt in der App weiter Leon als Aven-Stimme.
-- Kontaktadresse überall dirnbergerstefan8@gmail.com; Anbieter für Nürnberg: Enjyn Gruppe (Nytrix Hosting).
+- Kontaktadresse damals dirnbergerstefan8@gmail.com (seit 28.12. info@stundello.com); Anbieter für Nürnberg: Enjyn Gruppe (Nytrix Hosting).
 
 ## 25.12.2026: Stundello ist grün („Frisches Mint")
 

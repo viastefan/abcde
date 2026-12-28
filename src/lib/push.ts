@@ -17,6 +17,7 @@
 import * as webpush from "web-push";
 import { createHash } from "crypto";
 import { apnsConfigured, routeOf, sendApns, type IosDevice } from "./apns";
+import { KONTAKT_MAIL } from "./kontakt";
 import { deleteJson, getJson, listJson, putJson } from "./store";
 import type { NotificationKind } from "./types";
 
@@ -106,7 +107,7 @@ function ensureVapid(): boolean {
   if (!pushConfigured()) return false;
   if (!vapidReady) {
     webpush.setVapidDetails(
-      process.env.VAPID_SUBJECT || "mailto:noreply@festag.app",
+      process.env.VAPID_SUBJECT || `mailto:${KONTAKT_MAIL}`,
       process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
       process.env.VAPID_PRIVATE_KEY!,
     );
@@ -145,6 +146,10 @@ export async function pushToUser(opts: {
   title: string;
   body: string;
   url?: string;
+  /** Eigene Kennung am Gerät: Mitteilungen mit verschiedener Kennung ersetzen sich nicht. */
+  tag?: string;
+  /** Wie lange der Push auf ein ausgeschaltetes Gerät wartet, in Sekunden. */
+  ttl?: number;
 }): Promise<number> {
   const web = ensureVapid();
   if (!web && !apnsConfigured()) return 0;
@@ -161,12 +166,13 @@ export async function pushToUser(opts: {
     body: opts.body.slice(0, 180),
     url: opts.url || "/app",
     kind: opts.kind,
+    ...(opts.tag ? { tag: opts.tag } : {}),
   });
   let sent = ios;
   for (const sub of subs) {
     try {
       await webpush.sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, payload, {
-        TTL: 60 * 60 * 6,
+        TTL: opts.ttl || 60 * 60 * 6,
       });
       sent += 1;
     } catch (err) {

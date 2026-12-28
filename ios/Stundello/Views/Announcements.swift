@@ -380,7 +380,7 @@ struct AnnounceSheet: View {
             NelloTell(title: T("Sag es Nello"), sub: T("Sie schreibt die Ansage für dich."), hint: T("Sag allen in der Praxis, dass morgen später geöffnet wird"), live: $telling, run: draft)
             note
             VStack(alignment: .leading, spacing: 10) {
-                Text(T("An")).sectionHead().padding(.horizontal, 4)
+                Text(T("An")).sectionHead()
                 audience
             }
             FormCard {

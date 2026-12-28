@@ -4,6 +4,7 @@ import { appBaseUrl } from "@/lib/appurl";
 import { findUser } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
 import { garantieAktiv } from "@/lib/garantie";
+import { KONTAKT_MAIL } from "@/lib/kontakt";
 import { esc, mailLayout, sendMail } from "@/lib/mail";
 import { rateLimitOk } from "@/lib/ratelimit";
 import { currentUser } from "@/lib/session";
@@ -55,11 +56,10 @@ export async function POST(req: Request) {
   const wish = alt || (await neuerWunsch(c.company, c.me, text, randomUUID()));
 
   // Das Team bekommt nur Post, wenn es etwas zu tun gibt: angenommen, gesammelt oder von Hand zu prüfen.
-  const to = (process.env.SCHIFTA_LEADS_TO || "").split(",")[0]?.trim();
-  if (to && wish.schritt !== "gibt_es" && wish.schritt !== "frage") {
+  if (wish.schritt !== "gibt_es" && wish.schritt !== "frage") {
     const was = wish.schritt === "angenommen" ? "Angenommen" : wish.schritt === "gesammelt" ? "Gesammelt" : "Bitte prüfen";
     await sendMail({
-      to,
+      to: KONTAKT_MAIL,
       subject: `${was}: ${wish.shape?.titel || text.slice(0, 50)} (${wish.nr})`,
       html: mailLayout({
         headline: wish.shape?.titel || "Neuer Wunsch",

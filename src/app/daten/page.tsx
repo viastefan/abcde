@@ -23,10 +23,12 @@ export const metadata: Metadata = {
 };
 
 const DIENSTE: [string, string, string][] = [
-  ["Vercel", "Hosting und Speicher", "Daten und Dateien liegen bei Vercel in Frankfurt am Main. Vercel leitet Anfragen an das Sprachmodell weiter und zählt mit deiner Zustimmung anonym die Website-Nutzung."],
+  ["Supabase", "Datenbank", "Konten, Zeiten, Pläne und Nachrichten liegen in Frankfurt am Main. Sitz in Singapur und den USA."],
+  ["Vercel", "Hosting und Dateien", "Fotos und Dokumente liegen in Frankfurt am Main. Vercel leitet Anfragen an das Sprachmodell weiter und zählt mit deiner Zustimmung anonym die Website-Nutzung."],
   ["Anthropic", "Sprachmodell für Nello", "Nur mit deiner Erlaubnis. Sitz in den USA."],
   ["ElevenLabs", "Nellos Stimme", "Nur beim Vorlesen und nur, wenn Nellos eigene Stimme eingerichtet ist. Übertragen wird der vorgelesene Text. Sitz in den USA."],
   ["Resend", "E-Mail-Versand", "Anmelde-Codes, Einladungen, Berichte, deine Anfragen an uns und, mit Einwilligung, der Newsletter."],
+  ["IONOS", "Unser E-Mail-Postfach", "Schreibst du uns eine Mail, liegt sie dort. Sitz in Deutschland."],
   ["Stripe", "Bezahlung der Tarife", "Kartendaten gehen direkt an Stripe. Stundello sieht sie nicht."],
   ["Google", "Karten, Ortssuche, Anmeldung", "Beim Laden einer Karte erfährt Google deine IP-Adresse. Anmeldung nur, wenn du „Mit Google“ wählst."],
   ["OpenStreetMap und Photon", "Kartenbilder und Adress-Suche", "Für Karten ohne Google."],
@@ -43,7 +45,7 @@ const PDFS: [string, string][] = [
 ];
 
 const FRAGEN: [string, string][] = [
-  ["Wo speichert Stundello meine Daten?", "Daten und Dateien liegen bei Vercel in Frankfurt am Main. Vercel sitzt in den USA und kann von dort zugreifen. Auch andere Dienstleister sitzen in den USA oder können von dort zugreifen. Grundlage dafür sind der Datenschutzrahmen EU-USA oder die Standardvertragsklauseln der EU."],
+  ["Wo speichert Stundello meine Daten?", "Daten und Dateien liegen in Frankfurt am Main: die Daten bei Supabase, Fotos und Dokumente bei Vercel. Supabase sitzt in Singapur und den USA, Vercel in den USA. Beide können von dort zugreifen. Auch andere Dienstleister sitzen in den USA oder können von dort zugreifen. Grundlage dafür sind der Datenschutzrahmen EU-USA oder die Standardvertragsklauseln der EU."],
   ["Welche Daten bekommt die KI?", "Nello fragt, bevor ein Sprachmodell genutzt wird. Erlaubst du es, gehen deine Frage, deine Anhänge und die nötigen Firmendaten über Vercel an Anthropic in den USA. Ohne Erlaubnis antwortet Nello nach festen Regeln auf dem Stundello-Server."],
   ["Kann ich Stundenzettel und Lohnzettel als PDF herunterladen?", "Ja. Stundenzettel, Lohnzettel, Arbeitsvertrag, Lohn-Export, Steuer-Export und Protokolle gibt es als PDF. Jede Person lädt ihre eigenen Unterlagen, die Leitung die ihrer Firma."],
   ["Wie lösche ich meine Daten?", "In den Einstellungen unter Datenschutz siehst du, was gespeichert ist, lädst deine Daten herunter und löschst dein Konto. Arbeitszeiten für eine Firma bleiben bei der Firma, solange das Gesetz es verlangt."],

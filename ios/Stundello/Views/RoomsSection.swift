@@ -134,7 +134,7 @@ final class RoomsModel: ObservableObject {
 }
 
 /// Erklärt die Räume nach Priorität, solange der Tarif sie noch nicht enthält: drei Schritte und ein Beispiel.
-/// Gekauft wird hier nichts; den Tarif stellt die Leitung im Web um.
+/// Hier steht nur, dass es zu Plus gehört. Nie sagen, wo man den Tarif wechselt oder kauft (App-Store-Regel 3.1.1, siehe STORE.md).
 struct RoomsHow: View {
     let starter: [String]
     private var sample: [String] {
@@ -169,7 +169,7 @@ struct RoomsHow: View {
                         }
                     }
                 }
-                Text(T("Ab Plus dabei. Den Tarif stellst du im Web um: stundello.de, Einstellungen, Tarif."))
+                Text(T("Ab Plus dabei."))
                     .font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -204,6 +204,7 @@ struct RoomsSection: View {
     @State private var walk = false
     @State private var how = false
     @State private var telling = false
+    @State private var signs = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.headingGap) {
@@ -234,6 +235,9 @@ struct RoomsSection: View {
         }
         .sheet(isPresented: $telling) {
             NelloRooms(model: model).environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet()
+        }
+        .sheet(isPresented: $signs) {
+            RoomSignsSheet(site: site).environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet()
         }
         .sheet(isPresented: $how) {
             RoomsHow(starter: model.info?.starter ?? []).presentationDetents(Metrics.tall).schiftaSheet()
@@ -343,7 +347,7 @@ struct RoomsSection: View {
                     .accessibilityAction(named: T("Nach unten")) { shift(i, 1) }
             }
             if model.canEdit {
-                Text(T("Lange drücken und schieben ändert die Reihenfolge.")).font(Typo.small).foregroundStyle(Palette.soft).padding(.horizontal, 4)
+                Text(T("Lange drücken und schieben ändert die Reihenfolge.")).font(Typo.small).foregroundStyle(Palette.soft)
                 HStack(spacing: 8) {
                     TextField(T("Raum hinzufügen"), text: $adding).font(Typo.body).foregroundStyle(Palette.ink).submitLabel(.done).onSubmit(add)
                         .padding(.horizontal, 18).frame(height: 48).background(Palette.surface, in: Capsule())
@@ -364,6 +368,19 @@ struct RoomsSection: View {
                     .foregroundStyle(Palette.link).padding(.horizontal, 6).frame(minHeight: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(PressStyle()).disabled(model.busy)
+                Button { Haptics.tap(); signs = true } label: {
+                    HStack(spacing: 14) {
+                        Image("i3d-schild").resizable().scaledToFit().frame(width: 34, height: 34)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(T("Schilder für die Türen")).font(Typo.strong).foregroundStyle(Palette.ink)
+                            Text(T("QR-Code je Raum: Kunden melden, dein Team sieht seine Aufgaben")).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                        }
+                        .multilineTextAlignment(.leading)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 16).padding(.vertical, 14).cardGround(26).contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle())
             }
         }
     }
@@ -394,7 +411,7 @@ struct RoomsSection: View {
                 if let u = absoluteURL(d?.photo ?? r.photos?.last?.url) {
                     AsyncImage(url: u) { $0.image?.resizable().scaledToFill() }.frame(width: 46, height: 46).clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
-                if d != nil { Image(systemName: "checkmark.circle.fill").font(.mark(25, .bold)).foregroundStyle(Color(hex: 0x2F9A5C)).accessibilityLabel(T("Erledigt")) }
+                if d != nil { Image(systemName: "checkmark").font(.mark(19, .bold)).foregroundStyle(Palette.link).accessibilityLabel(T("Erledigt")) }
             }
             .padding(.horizontal, 14).padding(.vertical, 11).frame(minHeight: 64)
             .cardGround(26)

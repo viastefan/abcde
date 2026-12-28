@@ -67,10 +67,6 @@ export type StoredUser = {
   /** Optional seit dem passwortlosen Zugang (11.12.2026) — Altbestand behält seinen Hash, neue Konten haben keinen. */
   passwordHash?: string;
   role: UserRole;
-  /** Selbst gebuchtes Plus, gilt nur für diese Person (lib/tarif: tarifFuer). */
-  eigenerTarif?: "team";
-  /** Stripe-Abo zu `eigenerTarif`. */
-  eigenesAbo?: { customerId?: string; subscriptionId?: string; status?: string; endsAt?: string };
   /**
    * Profilbild aus dem Social-Login (Google liefert eine Bild-URL;
    * Apple liefert keins). Wird bei der Anmeldung übernommen und im
@@ -83,6 +79,8 @@ export type StoredUser = {
   avatarDrawn?: boolean;
   /** Anbieter, über den dieses Konto angelegt/angemeldet wurde (Social Login). */
   oauthProvider?: "google" | "apple";
+  /** Verweis auf die Apple-Anmeldung der iPhone-App (lib/apple-app), zum Widerrufen beim Löschen. */
+  appleKey?: string;
   /**
    * Herkunft bei der Registrierung (siehe Source). Fehlt sie, wird sie
    * beim ersten Einladungs-Beitritt nachgetragen, wenn der Beitritt
@@ -267,9 +265,9 @@ export type Company = {
   ultraJemals?: boolean;
   /** Beim ersten Ultra-Wechsel gesicherter Neukunden-Rabatt in Prozent. */
   ultraRabattProzent?: number;
-  /** Stripe-Abo (lib/billing.ts). Fehlt, solange nichts über Stripe gebucht ist. */
   /** Wunsch-Garantie (lib/garantie.ts): freiwillig, einmalig bezahlt, endet von selbst. `belege` sind verbuchte Kassen-Vorgänge. */
   garantie?: { seit: string; bis: string; belege?: string[]; hinweisAm?: string };
+  /** Stripe-Abo (lib/billing.ts). Fehlt, solange nichts über Stripe gebucht ist. */
   billing?: { customerId?: string; subscriptionId?: string; status?: string; seats?: number; interval?: "month" | "year"; endsAt?: string };
   /** Kündigung des Abos (Recht/Lebenszyklus, 11.12.2026): Zeitpunkt der
       Kündigung in der App + Wirksamkeitsdatum (Frist: Monatsende).
@@ -1544,6 +1542,7 @@ export type NotificationKind =
   | "note.damage" // Schaden/Mangel gemeldet (an den Admin) bzw. behoben (an den Melder)
   | "staff.data" // Lohndaten: bitte ergänzen, oder die Leitung hat etwas eingetragen (an die Person, 27.12.2026)
   | "insurance.due" // Versicherung der Firma läuft bald ab (an die Leitung)
+  | "team.request" // Neue Anfrage oder Supportmeldung (nur Push ans Stundello-Team, /anfragen)
   | "incident.new" // Unfall/Verletzung gemeldet (an die Leitung, 17.12.2026)
   | "incident.status"; // Leitung hat die Unfallmeldung bearbeitet (an die Person)
 
@@ -2002,6 +2001,11 @@ export type Complaint = {
   companyId: string;
   fromEmail: string;
   fromName: string;
+  /** Über das Raum-Schild gemeldet, ohne Konto (fromEmail ist dann leer). */
+  source?: "schild";
+  kind?: string;
+  /** So oft kam dieselbe Meldung am selben Tag noch einmal. */
+  again?: number;
   /** Von der Leitung gemeldet (sonst aus dem Team). */
   fromLead: boolean;
   siteName?: string;

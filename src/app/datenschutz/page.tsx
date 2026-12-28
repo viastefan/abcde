@@ -22,7 +22,7 @@ export const metadata: Metadata = {
  * Ergänzt am 23.12.2026 (Stefan: „alles rein, was ich brauche"): Verantwortlicher mit Anschrift, Website und
  * Kontakt (Chat, Formular, WhatsApp, Herkunft des Besuchs), Anmeldung mit Google und Apple, Nellos Stimme
  * (ElevenLabs), Bezahlung im Einzelnen, Länder der Dienstleister, Sicherheit, Widerruf und Widerspruch,
- * Änderungen. Speicher ist allein Vercel Blob in Frankfurt (Stefan, 28.12.2026: bei Enjyn in Nürnberg läuft nichts).
+ * Änderungen. Speicher: Datensätze bei Supabase, Dateien bei Vercel Blob, beides Frankfurt; gilt erst mit SCHIFTA_DATA_BACKEND=postgres (Stefan, 28.12.2026: bei Enjyn in Nürnberg läuft nichts).
  */
 type Section = { title: string; paragraphs: string[]; list?: [string, string][] };
 const sections: Section[] = [
@@ -50,6 +50,14 @@ const sections: Section[] = [
       ["Abnahme", "Wer eine Aufgabe abgegeben und wer sie abgenommen hat, mit Sternen, Rückmeldung und Punkten."],
       ["Firma", "Objekte, Kunden, Ansprechpartner, Geräte, Material, Angebote, Rechnungen und Schlüssel."],
       ["Technik", "IP-Adresse und Zeitpunkt deiner Zugriffe beim Hosting, zum Schutz vor Missbrauch und zur Fehlersuche."],
+    ],
+  },
+  {
+    title: "Raum-Schild gescannt",
+    paragraphs: [
+      "An manchen Türen hängt ein Schild mit einem QR-Code. Scannst du es, siehst du den Raum, die Reinigungsfirma und, wenn sie das eingeschaltet hat, den Tag der letzten Reinigung. Namen und Uhrzeiten zeigt die Seite nicht. Dafür brauchst du kein Konto.",
+      "Meldest du etwas, speichern wir die Art der Meldung, deinen Text und dein Foto für die Reinigungsfirma. Ort und Gerätedaten entfernen wir aus dem Foto. Deinen Namen fragen wir nicht. Verantwortlich ist die Reinigungsfirma, wir verarbeiten die Meldung in ihrem Auftrag. Bitte fotografiere keine Personen.",
+      "Damit niemand das Schild missbraucht, zählen wir Meldungen je Anschluss für höchstens einen Tag, gespeichert nur als Prüfwert statt der IP-Adresse. Den Stand deiner letzten Meldung merkt sich dein Browser, nicht wir.",
     ],
   },
   {
@@ -86,8 +94,8 @@ const sections: Section[] = [
     title: "Marktplatz",
     paragraphs: [
       "Dein Profil auf dem Marktplatz ist freiwillig: Ort, Umkreis, Arbeiten, Erfahrung, Sprachen, Ausrüstung, freie Tage und Wunschlohn. Firmen sehen es, wenn du dich auf einen Auftrag meldest. Erlaubst du „Betriebe dürfen mich finden“, sehen sie auch beim Suchen deinen Vornamen mit Anfangsbuchstabe, Ort, Entfernung, Arbeiten, Erfahrung, Sprachen und Sterne, aber keine E-Mail, keinen Nachnamen und kein Foto. Das schaltest du im Profil jederzeit ab. Die genaue Adresse eines Auftrags siehst du erst nach der Zusage.",
-      "Willst du Aufträge annehmen, fragen wir einmal Name, Geburtsdatum, Anschrift, Steuernummer, Steuer-ID, Versicherung und deine Gewerbeanmeldung ab. Das liegt verschlüsselt bei uns. Firmen sehen davon nur, dass du freigeschaltet bist, und nach einer Zusage Name und Anschrift in der Auftragsbestätigung. Verlangt das Gesetz eine Meldung an die Finanzverwaltung, geben wir die nötigen Angaben und Umsätze weiter.",
-      "Zu jeder Zusage speichern wir einen Beleg: wer, was, wann, zu welchem Preis und was beide Seiten bestätigt haben.",
+      "Willst du Aufträge annehmen, fragen wir einmal Name, Geburtsdatum, Anschrift, Steuernummer, Steuer-ID, Versicherung und deine Gewerbeanmeldung ab. Das liegt verschlüsselt bei uns. Firmen sehen davon nur, dass du freigeschaltet bist, und nach einer Zusage Name und Anschrift in der Auftragsbestätigung. Die Freischaltung gilt ein Jahr, danach bestätigst du deine Angaben neu. Verlangt das Plattformen-Steuertransparenzgesetz eine Meldung, geben wir Name, Anschrift, Geburtsdatum, Steuernummern sowie Zahl und Summe deiner Aufträge je Quartal an das Bundeszentralamt für Steuern. Du bekommst vorher Bescheid.",
+      "Zu jeder Zusage speichern wir einen Beleg: wer, was, wann, zu welchem Preis und was beide Seiten bestätigt haben. Deine Steuerangaben liegen verschlüsselt dabei, der Betrieb sieht sie nicht. Wir zählen auch, an wie vielen Tagen du in 90 Tagen für denselben Betrieb arbeitest. Werden es viele, warnen wir euch beide, danach stoppen wir weitere Zusagen.",
       "Du kannst Aufträge und Personen melden und blockieren. Eine Meldung mit Grund, den letzten Nachrichten und deinem Namen geht an das Stundello-Team, nicht an die gemeldete Seite.",
       "Die Prozentzahl zeigt, wie gut Auftrag und Profil zusammenpassen. Sie rechnet mit Entfernung, Arbeit, Zeit, Lohn und Erfahrung. Sie sortiert nur vor, die Entscheidung trifft immer ein Mensch.",
     ],
@@ -97,7 +105,7 @@ const sections: Section[] = [
     paragraphs: ["Wir nutzen deine Daten nicht für Werbung und verkaufen sie nicht."],
     list: [
       ["Vertrag", "Konto, Anmeldung, Zeiterfassung, Planung, Chat, Marktplatz, Bezahlung und Antworten auf deine Anfragen (Art. 6 Abs. 1 b DSGVO)."],
-      ["Gesetz", "Aufbewahrung von Arbeitszeiten, Löhnen und Rechnungen (Art. 6 Abs. 1 c DSGVO)."],
+      ["Gesetz", "Aufbewahrung von Arbeitszeiten, Löhnen und Rechnungen, steuerliche Meldung zum Marktplatz (Art. 6 Abs. 1 c DSGVO)."],
       ["Einwilligung", "Sprachmodell für Nello, Live-Standort, Push, Website-Statistik und Newsletter (Art. 6 Abs. 1 a DSGVO). Du kannst sie jederzeit widerrufen."],
       ["Berechtigtes Interesse", "Sicherheit, Schutz vor Missbrauch, Fehlersuche und die Frage, über welchen Weg Anmeldungen und Anfragen zu uns kommen (Art. 6 Abs. 1 f DSGVO). Dem kannst du widersprechen."],
     ],
@@ -105,13 +113,15 @@ const sections: Section[] = [
   {
     title: "Wer Daten für uns verarbeitet",
     paragraphs: [
-      "Daten und Dateien liegen bei Vercel in Frankfurt am Main. Vercel sitzt in den USA und kann von dort zugreifen. Auch andere Dienste sitzen in den USA oder können von dort zugreifen. Grundlage dafür sind der Datenschutzrahmen EU-USA oder die Standardvertragsklauseln der EU.",
+      "Daten und Dateien liegen in Frankfurt am Main: die Daten bei Supabase, Fotos und Dokumente bei Vercel. Supabase sitzt in Singapur und den USA, Vercel in den USA. Beide können von dort zugreifen. Auch andere Dienste sitzen in den USA oder können von dort zugreifen. Grundlage dafür sind der Datenschutzrahmen EU-USA oder die Standardvertragsklauseln der EU.",
     ],
     list: [
-      ["Vercel (USA)", "Hosting, Speicher in Frankfurt am Main, Weiterleitung an das Sprachmodell und, mit deiner Zustimmung, Website-Statistik."],
+      ["Supabase (Singapur, USA)", "Datenbank in Frankfurt am Main."],
+      ["Vercel (USA)", "Hosting, Speicher für Fotos und Dokumente in Frankfurt am Main, Weiterleitung an das Sprachmodell und, mit deiner Zustimmung, Website-Statistik."],
       ["Anthropic (USA)", "Sprachmodell für Nello, nur mit deiner Erlaubnis."],
       ["ElevenLabs (USA)", "Nellos Stimme beim Vorlesen, wenn sie eingerichtet ist. Übertragen wird nur der Text, der vorgelesen wird."],
-      ["Resend (USA)", "Versand von Anmelde-Codes, Einladungen, Berichten und deinen Anfragen an uns per E-Mail und, mit deiner Einwilligung, des Newsletters."],
+      ["Resend (USA)", "Versand von Anmelde-Codes, Einladungen, Berichten, deinen Anfragen an uns, unserer Bestätigung und Antwort per E-Mail und, mit deiner Einwilligung, des Newsletters."],
+      ["IONOS (Deutschland)", "Unser E-Mail-Postfach. Schreibst du uns eine Mail, liegt sie dort."],
       ["Stripe (Irland, USA)", "Bezahlung der Tarife. Stripe bekommt Firmenname, E-Mail-Adresse, Tarif und die Rechnungsanschrift, die du dort einträgst. Kartendaten gehen direkt an Stripe, wir sehen sie nicht."],
       ["Google (Irland, USA)", "Karten und Ortssuche, und die Anmeldung, wenn du „Mit Google“ wählst. Beim Laden einer Karte erfährt Google deine IP-Adresse. Auf der Website lädt die echte Karte erst, wenn du auf „Echte Karte laden“ klickst."],
       ["OpenStreetMap und Photon", "Kartenbilder und Adress-Suche."],
@@ -142,6 +152,7 @@ const sections: Section[] = [
     title: "Wie lange",
     paragraphs: [
       "Wir speichern deine Daten, solange dein Konto besteht. Löschst du es, sind Konto, Profilbild, Hinweise, Marktplatz-Profil und Push-Kennungen sofort weg. Was du im Team-Chat geschrieben hast, bleibt für die anderen sichtbar.",
+      "Belege zu Marktplatz-Aufträgen mit den Steuerangaben bleiben zehn Jahre, soweit das Gesetz es verlangt, auch wenn du dein Konto löschst.",
       "Arbeitszeiten für eine Firma bleiben bei der Firma, solange das Gesetz es verlangt: nach dem Mindestlohngesetz zwei Jahre, für Steuer und Lohn länger. Löscht ein Inhaber seine Firma, erledigen wir das innerhalb von 30 Tagen. Bis dahin lässt es sich zurücknehmen.",
       "Anfragen über Chat, Formular oder WhatsApp behalten wir, solange wir sie für die Antwort und das weitere Gespräch brauchen. Du kannst jederzeit verlangen, dass wir sie löschen.",
     ],
@@ -191,7 +202,7 @@ export default function DatenschutzPage() {
 
       <section className="mt-10 w-full sm:mt-14">
         {sections.map((s) => (
-          <article key={s.title} className="py-8 first:pt-0">
+          <article key={s.title} id={s.title.startsWith("Raum-Schild") ? "raum-schild" : undefined} className="scroll-mt-24 py-8 first:pt-0">
             <h2 className="text-2xl font-bold tracking-tight">{s.title}</h2>
             {s.paragraphs.map((p, i) => (
               <p key={i} className="mt-3 text-[16px] leading-[1.65] text-soft">

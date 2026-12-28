@@ -48,12 +48,16 @@ final class ChatSafety: ObservableObject {
     }
 
     static let reasons = ["beleidigung", "belaestigung", "bedrohung", "unpassend", "anderes"]
+    /// Auf dem Marktplatz kommen zwei Gründe dazu, wie `lib/market-safety.ts`.
+    static let marketReasons = ["beleidigung", "belaestigung", "bedrohung", "unpassend", "schwarzarbeit", "scheinselbst", "anderes"]
     static func reason(_ r: String) -> String {
         switch r {
         case "beleidigung": return T("Beleidigung")
         case "belaestigung": return T("Belästigung")
         case "bedrohung": return T("Drohung oder Gewalt")
         case "unpassend": return T("Unpassender Inhalt")
+        case "schwarzarbeit": return T("Schwarzarbeit oder zu wenig Lohn")
+        case "scheinselbst": return T("Arbeit wie Angestellte")
         default: return T("Etwas anderes")
         }
     }

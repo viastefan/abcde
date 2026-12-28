@@ -21,7 +21,7 @@ MERKE() { printf 'add-generic-password -U -a stundello -s "%s" -w "%s"\n' "$1" "
 # 1. Programm an einen festen Ort, unabhängig vom Projektordner
 mkdir -p "$PROG" "$ABLAGE" "$HOME/Library/LaunchAgents"
 cp scripts/sicherung.mjs "$PROG/sicherung.mjs" || ENDE "Das Programm ließ sich nicht kopieren."
-echo '{"private":true,"type":"module","dependencies":{"@vercel/blob":"2.9.0"}}' > "$PROG/package.json"
+echo '{"private":true,"type":"module","dependencies":{"@vercel/blob":"2.9.0","postgres":"3.4.12"}}' > "$PROG/package.json"
 ( cd "$PROG" && npm install --no-audit --no-fund --silent ) || ENDE "Ein Baustein ließ sich nicht laden. Internet prüfen und noch einmal."
 cat > "$PROG/lauf.sh" <<'LAUF'
 #!/bin/zsh
@@ -55,7 +55,29 @@ until [ "$GUT" = "j" ]; do
 done
 unset T
 
-# 3. Schlüssel der Sicherung
+# 3. Datenbank bei Supabase (Datensätze, siehe docs/speicher-datenbank.md), Passwort ebenfalls sofort geprüft
+DBURL="postgresql://postgres.tdrdiwrmrppqmhqalhnb@aws-1-eu-central-1.pooler.supabase.com:6543/postgres"
+DBPASST() { SICHERUNG_DATENBANK="$DBURL" SICHERUNG_DATENBANK_PASSWORT="$1" "$PROG/lauf.sh" datenbank; }
+GUT=n
+if [ -n "$(HOLE stundello-sicherung-datenbank-passwort)" ]; then
+  echo "Ein Passwort der Datenbank ist schon hinterlegt, ich prüfe es."
+  DBPASST "$(HOLE stundello-sicherung-datenbank-passwort)" && GUT=j
+fi
+until [ "$GUT" = "j" ]; do
+  echo
+  echo "Passwort der Datenbank einfügen (Supabase, Projekt stundello; dasselbe wie STUNDELLO_DATABASE_PASSWORD in Vercel)."
+  echo "Genau einmal Cmd+V, dann Enter. Du siehst dabei nichts, das ist richtig so. Abbrechen: Ctrl+C."
+  read -rs "U?Passwort: " || ENDE "Abgebrochen."; echo
+  U="${U//[[:space:]]/}"
+  [[ "$U" =~ '^[^"\\]{8,}$' ]] || { echo "Das Passwort fehlt, ist zu kurz oder enthält Anführungszeichen."; continue; }
+  DBPASST "$U" || continue
+  MERKE stundello-sicherung-datenbank-passwort "$U" || ENDE "Der Schlüsselbund hat das Passwort nicht angenommen."
+  GUT=j
+done
+unset U
+MERKE stundello-sicherung-datenbank "$DBURL" || ENDE "Der Schlüsselbund hat die Adresse nicht angenommen."
+
+# 4. Schlüssel der Sicherung
 if [ -z "$(HOLE stundello-sicherung-schluessel)" ]; then
   if [ -d "$ABLAGE/staende" ] && [ -n "$(ls "$ABLAGE/staende")" ]; then
     echo "Hier liegt schon eine Sicherung. Bitte ihren Schlüssel aus deiner Passwort-App einfügen."
@@ -78,11 +100,11 @@ if [ -z "$(HOLE stundello-sicherung-schluessel)" ]; then
   unset S
 fi
 
-# 4. Erste Sicherung und Prüfung
+# 5. Erste Sicherung und Prüfung
 echo "Die erste Sicherung läuft …"
 "$PROG/lauf.sh" sichern && "$PROG/lauf.sh" pruefen || ENDE "Das hat nicht geklappt. Schick mir ein Bild von diesem Fenster. Der tägliche Lauf ist noch nicht eingeschaltet."
 
-# 5. Täglich von selbst: alle drei Stunden nachsehen, ob eine Sicherung fällig ist
+# 6. Täglich von selbst: alle drei Stunden nachsehen, ob eine Sicherung fällig ist
 cat > "$PLIST" <<PLISTE
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

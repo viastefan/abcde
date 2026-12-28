@@ -1,8 +1,10 @@
 import { randomUUID } from "crypto";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { appBaseUrl } from "@/lib/appurl";
 import { findUser } from "@/lib/auth";
-import { SUPPORT } from "@/lib/chat-safety";
+import { bestaetigen, pushAnsTeam } from "@/lib/anfragen";
 import { companyOfUser } from "@/lib/company";
+import { KONTAKT_MAIL } from "@/lib/kontakt";
 import { esc, mailLayout, sendMail } from "@/lib/mail";
 import { rateLimitOk } from "@/lib/ratelimit";
 import { currentUser } from "@/lib/session";
@@ -28,16 +30,22 @@ export async function POST(req: Request) {
   const company = await companyOfUser(me);
   const technik = [["Meldung", error], ["Wo", kurz(body?.where, 80)], ["App", kurz(body?.app, 80)], ["Gerät", kurz(body?.device, 120)]].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join("\n");
   const p = await neuesProblem(company, me, text || error, technik, randomUUID());
-  const to = (process.env.SCHIFTA_LEADS_TO || "").split(",")[0]?.trim() || SUPPORT;
-  await sendMail({
-    to,
-    subject: `Problem: ${(text || error).slice(0, 60)} (${p.nr})`,
-    html: mailLayout({
-      headline: "Jemand braucht Hilfe",
-      leadHtml: `<p><b>${esc(company?.name || "Ohne Firma")}</b>, ${esc(me.name)}, ${esc(me.email)}</p><p>${esc(p.text)}</p>${technik ? `<p>${esc(technik).replace(/\n/g, "<br>")}</p>` : ""}`,
-      ctaLabel: "Antworten",
-      ctaHref: `mailto:${encodeURIComponent(me.email)}?subject=${encodeURIComponent(`Deine Meldung ${p.nr}`)}`,
-    }),
-  }).catch(() => false);
+  // Beispiel-Konten lösen nichts aus: kein Push, keine Mail.
+  if (!s?.demo && !company?.demo) after(async () => {
+    await pushAnsTeam("support", p.id);
+    // Wer selbst etwas schreibt, bekommt gleich Bescheid. Ein Tipp auf „Melden" nach einem Fehler braucht keine Mail.
+    if (text) await bestaetigen(me.email);
+    await sendMail({
+      to: KONTAKT_MAIL,
+      replyTo: me.email,
+      subject: `Problem: ${(text || error).slice(0, 60)} (${p.nr})`,
+      html: mailLayout({
+        headline: "Jemand braucht Hilfe",
+        leadHtml: `<p><b>${esc(company?.name || "Ohne Firma")}</b>, ${esc(me.name)}, ${esc(me.email)}</p><p>${esc(p.text)}</p>${technik ? `<p>${esc(technik).replace(/\n/g, "<br>")}</p>` : ""}`,
+        ctaLabel: "Ansehen und antworten",
+        ctaHref: `${appBaseUrl()}/anfragen`,
+      }),
+    }).catch(() => false);
+  });
   return NextResponse.json({ ok: true, nr: p.nr });
 }

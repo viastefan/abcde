@@ -1,8 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { taskProgress, type Task } from "@/lib/types";
 import { Prio, RoomsToday } from "./RoomsPanel";
+import Avatar from "./Avatar";
+import ObjectIcon from "./ObjectIcon";
 import TaskCheckRow, { dayWord, taskMeta } from "./TaskCheckRow";
 import { useTaskChecks } from "@/lib/taskcheck";
 import { useT } from "@/lib/i18n/client";
@@ -13,7 +15,11 @@ import { useT } from "@/lib/i18n/client";
  * Abhaken, darunter durchgestrichen, was heute fertig wurde (ohne Überschrift, 16.12.2026). Ein
  * Haken lässt die Aufgabe sichtbar dorthin wandern, ein Tipp holt sie zurück.
  * Dieselbe Quelle wie die Aufgaben-Seite (lib/taskcheck).
+ * `wide` (breiter Rechner, 28.12.2026): dieselben Aufgaben als Liste mit Spalten oder als Tafel nach Objekt oder Person.
  */
+type View = "list" | "site" | "person";
+const VIEW_KEY = "schifta:tasks-view";
+
 export default function TasksBoard({
   tasks,
   today,
@@ -24,23 +30,30 @@ export default function TasksBoard({
   onOpen,
   onAll,
   className = "",
+  wide = false,
 }: {
   tasks: Task[];
   today: string;
   siteFilter: string;
   isLead: boolean;
   myEmail: string;
-  members: { name: string; email: string }[];
+  members: { name: string; email: string; avatarUrl?: string }[];
   onOpen: (t: Task) => void;
   onAll: () => void;
   className?: string;
+  wide?: boolean;
 }) {
   const { t: tr, locale } = useT();
   const overlay = useTaskChecks();
   const open0 = useRef<Set<string> | null>(null);
   const [more, setMore] = useState(false);
   const [moreDone, setMoreDone] = useState(false);
-  const LIMIT = 5;
+  const [view, setView] = useState<View>("list");
+  useEffect(() => {
+    try { const v = localStorage.getItem(VIEW_KEY); if (v === "site" || (v === "person" && isLead)) setView(v); } catch { /* egal */ }
+  }, [isLead]);
+  const pick = (v: View) => { setView(v); try { localStorage.setItem(VIEW_KEY, v); } catch { /* egal */ } };
+  const LIMIT = wide ? 8 : 5;
   const LIMIT_DONE = 4;
   const atSite = (t: Task) => !siteFilter || t.siteName === siteFilter || t.title === siteFilter;
   const all = tasks.map(overlay);
@@ -90,6 +103,61 @@ export default function TasksBoard({
   const chevron = (up: boolean) => (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden style={{ transform: up ? "rotate(180deg)" : undefined, transition: "transform .3s cubic-bezier(.32,.72,0,1)" }}><path d="M6 9l6 6 6-6" /></svg>
   );
+
+  if (wide) {
+    const person = (x: Task) => members.find((m) => m.email.toLowerCase() === x.forEmail.toLowerCase());
+    const nameOf = (x: Task) => person(x)?.name || taskMeta({ ...x, siteName: undefined, date: today, dueTime: undefined }, today, { isLead: true, members, t: tr, locale, noAreas: true });
+    const dueOf = (x: Task) => taskMeta({ ...x, siteName: undefined }, today, { t: tr, locale, noAreas: true, overdueAs: "full" }) || dayWord(x.date, today, tr, locale);
+    const lateOf = (x: Task) => x.date < today && !taskProgress(x).complete;
+    const line = (x: Task) => (
+      <li key={x.id} className={taskProgress(x).complete && fresh(x) ? "is-fresh" : undefined}>
+        <TaskCheckRow task={x} meta="" onOpen={() => onOpen(x)} trailing={<>
+          <span className="tv-c">{x.siteName && <><ObjectIcon name={x.siteName} size={24} /><span>{x.siteName}</span></>}</span>
+          {isLead && <span className="tv-c"><Avatar name={nameOf(x)} email={x.forEmail} avatarUrl={person(x)?.avatarUrl} size={24} noMenu /><span>{nameOf(x)}</span></span>}
+          <span className={lateOf(x) ? "tv-c is-late" : "tv-c"}>{dueOf(x)}</span>
+          <span className="tv-c">{x.room && !taskProgress(x).complete && <Prio i={x.room.index} size={24} />}</span>
+        </>} />
+      </li>
+    );
+    const groups = new Map<string, Task[]>();
+    for (const x of [...open, ...finished]) {
+      const k = view === "site" ? x.siteName || "" : x.forEmail.toLowerCase();
+      groups.set(k, [...(groups.get(k) || []), x]);
+    }
+    const views: [View, string][] = [["list", tr("tv.list")], ["site", tr("tv.site")], ...(isLead ? [["person", tr("tv.person")] as [View, string]] : [])];
+    return (
+      <section className="tb2 tv" aria-label={tr("section.tasks")}>
+        <header className="tv-head">
+          <h2><button type="button" onClick={onAll} aria-label={allOpen > 1 ? tr("tasks.allN", { n: allOpen }) : tr("tasks.all")}>{tr("section.tasks")}{allOpen > 0 && <span>{allOpen}</span>}</button></h2>
+          {due.length > 0 && <div className="tv-tabs" role="group" aria-label={tr("tv.view")}>{views.map(([v, label]) => <button key={v} type="button" aria-pressed={view === v} onClick={() => pick(v)}>{label}</button>)}</div>}
+        </header>
+        <RoomsToday />
+        {due.length === 0 ? <p className="tb2-empty">{tr("tasks.nothingToday")}</p> : view === "list" ? (
+          <div className={isLead ? "tv-list" : "tv-list is-own"}>
+            <div className="tv-cols" aria-hidden><span>{tr("tv.task")}</span><span>{tr("tv.cSite")}</span>{isLead && <span>{tr("tv.cPerson")}</span>}<span>{tr("tv.due")}</span><span>{tr("tv.prio")}</span></div>
+            {open.length === 0 && <p className="tb2-empty">{tr("tasks.allDoneShort")}</p>}
+            <ul>{shown.map(line)}</ul>
+            {finished.length > 0 && <ul className="tb2-done">{finished.slice(0, moreDone ? undefined : LIMIT_DONE).map(line)}</ul>}
+            {open.length > LIMIT && <button type="button" onClick={() => setMore((v) => !v)} className="td-more" aria-expanded={more}>{more ? tr("tasks.less") : `${tr("tasks.more")} (${open.length - LIMIT})`}</button>}
+            {finished.length > LIMIT_DONE && <button type="button" onClick={() => setMoreDone((v) => !v)} className="td-more" aria-expanded={moreDone}>{tr("tasks.doneToday")}: {moreDone ? tr("tasks.less") : `${tr("tasks.more")} (${finished.length - LIMIT_DONE})`}</button>}
+          </div>
+        ) : (
+          <div className="tv-board">
+            {[...groups].map(([k, list]) => (
+              <section key={k || "-"} aria-label={view === "site" ? k || tr("tasks.noSite") : nameOf(list[0])}>
+                <h3>{view === "site" ? <>{k && <ObjectIcon name={k} size={24} />}<b>{k || tr("tasks.noSite")}</b></> : <><Avatar name={nameOf(list[0])} email={k} avatarUrl={person(list[0])?.avatarUrl} size={24} noMenu /><b>{nameOf(list[0])}</b></>}<span>{list.filter(isOpen).length || ""}</span></h3>
+                <ul>{list.map((x) => (
+                  <li key={x.id}>
+                    <TaskCheckRow task={x} meta={taskMeta(x, today, { isLead: isLead && view === "site", myEmail, members, t: tr, locale, noAreas: true, hideSite: view === "site" })} onOpen={() => onOpen(x)} trailing={x.room && !taskProgress(x).complete ? <Prio i={x.room.index} size={24} /> : undefined} />
+                  </li>
+                ))}</ul>
+              </section>
+            ))}
+          </div>
+        )}
+      </section>
+    );
+  }
 
   return (
     <section className={`tb2 ${className}`} aria-label={tr("section.tasks")}>

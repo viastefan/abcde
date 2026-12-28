@@ -28,7 +28,17 @@ struct MarketPostSheet: View {
     @State private var place: MarketPlacePick?
     @State private var elsewhere = false
     @State private var instant = false
-    @State private var material = true
+    @State private var material = false
+    /// Der Betrieb hakt jeden Punkt einzeln ab (`POST_KEYS` in lib/market-data.ts).
+    @State private var ticked: Set<String> = []
+    private static let ticks = ["selbst", "ergebnis", "rechnung"]
+    private func tick(_ k: String) -> String {
+        switch k {
+        case "selbst": return T("Wir vergeben diesen Auftrag an ein selbstständiges Unternehmen, nicht an Angestellte.")
+        case "ergebnis": return T("Wir geben nur das Ergebnis vor. Niemand kommt in unser Team, in unseren Dienstplan oder unter unsere Anweisung.")
+        default: return T("Wir zahlen direkt auf Rechnung und wissen, dass wir für den Mindestlohn mitgebrachter Leute mithaften können.")
+        }
+    }
     @State private var retry: String?
     @FocusState private var typing: Bool
     @StateObject private var talk = AvenDictation()
@@ -190,7 +200,7 @@ struct MarketPostSheet: View {
                 .accessibilityLabel(!said.isEmpty ? T("Senden") : T("Mit Nello sprechen"))
             }
             .padding(6).cardGround(28)
-            if let p = talk.problem { Text(p).font(.pt(14, .medium)).foregroundStyle(Palette.danger).padding(.horizontal, 8) }
+            if let p = talk.problem { Text(p).font(.pt(14, .medium)).foregroundStyle(Palette.danger) }
         }
     }
     private func listen() {
@@ -233,19 +243,22 @@ struct MarketPostSheet: View {
             .foregroundStyle(Palette.ink).padding(20)
             .background { SunkGround(radius: 28) }
 
-            if let n = have.words("note"), n != T("Nichts Besonderes") { Text(n).font(.pt(15, .medium)).foregroundStyle(Palette.ink).padding(.horizontal, 6).fixedSize(horizontal: false, vertical: true) }
+            if let n = have.words("note"), n != T("Nichts Besonderes") { Text(n).font(.pt(15, .medium)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true) }
             PairSwitch(left: T("Ich wähle aus"), right: T("Sofort vergeben"), isRight: $instant)
-            Toggle(isOn: $material) { Text(T("Material ist vor Ort")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink) }.tint(Palette.switchOn).padding(.horizontal, 6)
-            if let e = model.error { Text(e).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).padding(.horizontal, 6) }
-            else if tooLow { Text(T("Mindestens 15 € je Stunde, weniger ist für Selbstständige nicht fair.")).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).padding(.horizontal, 6) }
-            BigButton(title: T("Jetzt einstellen"), busy: model.busy, go: post).disabled(tooLow || amount <= 0 || placeName == nil)
+            Toggle(isOn: $material) { Text(T("Material ist vor Ort")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink) }.tint(Palette.switchOn)
+            if let e = model.error { Text(e).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
+            else if tooLow { Text(T("Mindestens 15 € je Stunde, weniger ist für Selbstständige nicht fair.")).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
+            ForEach(Self.ticks, id: \.self) { k in
+                Button { Haptics.select(); withAnimation(.soft) { if ticked.contains(k) { ticked.remove(k) } else { ticked.insert(k) } } } label: { PassTick(text: tick(k), on: ticked.contains(k)) }
+                    .buttonStyle(PressStyle()).accessibilityAddTraits(ticked.contains(k) ? .isSelected : [])
+            }
+            BigButton(title: T("Jetzt einstellen"), busy: model.busy, go: post).disabled(ticked.count < Self.ticks.count || tooLow || amount <= 0 || placeName == nil)
             Menu {
                 ForEach(facts) { f in Button { change(f.id) } label: { Label(f.text, systemImage: f.icon) } }
                 Button { change("note") } label: { Label(T("Hinweis"), systemImage: "text.bubble") }
             } label: {
                 Text(T("Etwas ändern")).font(.pt(17, .semibold)).foregroundStyle(Palette.link).frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
             }
-            Text(T("Wir vergeben an ein selbstständiges Unternehmen, geben nur das Ergebnis vor und zahlen die Rechnung direkt.")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 6)
         }
         .padding(8).padding(.bottom, 8)
         .cardGround(34)
@@ -332,7 +345,7 @@ struct MarketPostSheet: View {
 
     private func post() {
         let note = have.words("note").flatMap { $0 == T("Nichts Besonderes") ? nil : $0 } ?? ""
-        var body: [String: Any] = ["action": "post", "agree": true, "kind": have.words("kind") ?? "unterhalt", "date": have.words("date") ?? "", "start": have.words("startTime") ?? "", "end": have.words("endTime") ?? "", "spots": spots,
+        var body: [String: Any] = ["action": "post", "agree": true, "agreed": Array(ticked), "kind": have.words("kind") ?? "unterhalt", "date": have.words("date") ?? "", "start": have.words("startTime") ?? "", "end": have.words("endTime") ?? "", "spots": spots,
                                    "pay": ["type": fixed ? "fest" : "stunde", "amount": amount] as [String: Any], "mode": instant ? "sofort" : "auswahl", "material": material, "note": note]
         if let s = have.words("siteName") { body["site"] = s } else if let p = place { body["place"] = ["zip": p.zip, "city": p.city] }
         if !ask.isEmpty { body["ask"] = ask.map(\.key) }

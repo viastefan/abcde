@@ -9,8 +9,8 @@ import { useT } from "@/lib/i18n/client";
  * vier Video-Tabs. Nur das Konnektoren-Video ist echt, die anderen Platzhalter.
  */
 const VIDS = [
-  { id: 0, dur: 18, real: "/media/serie/desktop/alles-im-blick", poster: "/media/serie/desktop/alles-im-blick-poster.jpg?v=9", exts: ["mp4", "webm"] },
-  { id: 1, dur: 15, real: "/media/serie/desktop/konnektoren", poster: "/media/serie/desktop/konnektoren-poster.jpg?v=9", exts: ["mp4", "webm"] },
+  { id: 0, dur: 18, real: "/media/serie/desktop/alles-im-blick", poster: "/media/serie/desktop/alles-im-blick-poster.jpg?v=11", exts: ["mp4", "webm"] },
+  { id: 1, dur: 15, real: "/media/serie/desktop/konnektoren", poster: "/media/serie/desktop/konnektoren-poster.jpg?v=11", exts: ["mp4", "webm"] },
   { id: 3, dur: 20, shot: "/screens/heute.png" },
   { id: 4, dur: 22, shot: "/screens/aufgaben.png" },
 ] as const;

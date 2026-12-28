@@ -1,0 +1,67 @@
+name: Bilder für den App Store
+
+# Von Hand starten. Bildschirmfotos in den Größen von App Store Connect, abgelegt im Zweig „store-bilder" (nie in main zusammenführen).
+on:
+  workflow_dispatch:
+    inputs:
+      szenen:
+        description: Nummern aus Views/Szenen.swift und Views/SzenenSeiten.swift
+        default: "6 54 41 38 78 75"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: store-bilder
+  cancel-in-progress: true
+
+jobs:
+  bilder:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bauen
+        run: |
+          set -o pipefail
+          brew install xcodegen >/dev/null
+          (cd ios && xcodegen generate)
+          P=$(ls -d ios/*.xcodeproj | head -1)
+          xcodebuild -project "$P" -scheme Stundello -destination 'generic/platform=iOS Simulator' -configuration Debug -derivedDataPath dd ARCHS=arm64 CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO build 2>&1 | grep -E "error:|BUILD" | sort -u | head -60
+      - name: Fotografieren
+        env:
+          SZENEN: ${{ inputs.szenen }}
+          SIMCTL_CHILD_TZ: Europe/Berlin
+        run: |
+          APP=$(ls -d dd/Build/Products/Debug-iphonesimulator/*.app | head -1)
+          B=de.stundello.app
+          mkdir -p ablage
+          xcrun simctl list devices available
+          for art in "iphone|iPhone 1[67] Pro Max" "ipad|iPad Pro 13-inch"; do
+            name=${art%%|*}; muster=${art#*|}
+            ID=$(xcrun simctl list devices available | grep -E "$muster" | tail -1 | grep -oE "[0-9A-F-]{36}")
+            [ -n "$ID" ] || { echo "Kein Gerät für $name"; exit 1; }
+            xcrun simctl boot "$ID" || true
+            xcrun simctl bootstatus "$ID" -b
+            xcrun simctl install "$ID" "$APP"
+            xcrun simctl status_bar "$ID" override --time 10:17 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+            xcrun simctl privacy "$ID" grant location "$B" || true
+            xcrun simctl location "$ID" set 48.5500,12.1400 || true
+            warten=25
+            for nr in warm $SZENEN; do
+              n=$nr; [ "$nr" = warm ] && n=1
+              xcrun simctl launch --terminate-running-process "$ID" "$B" -AppleLanguages "(de)" -AppleLocale de_DE -szene "$n" -normal >/dev/null
+              sleep "$warten"; warten=8
+              [ "$nr" = warm ] || xcrun simctl io "$ID" screenshot "ablage/$name-$nr.png" >/dev/null 2>&1
+            done
+            xcrun simctl shutdown "$ID"
+          done
+          sips -g pixelWidth -g pixelHeight ablage/*.png
+      - name: Ablegen
+        run: |
+          cd ablage
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json
+          git init -q -b store-bilder
+          git config user.name Pruefstand && git config user.email pruefstand@users.noreply.github.com
+          git add -A && git commit -qm "App-Store-Bilder zu $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" store-bilder

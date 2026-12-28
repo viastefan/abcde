@@ -7,6 +7,8 @@ import TeamBand from "@/components/site/TeamBand";
 import MarktReise from "@/components/site/MarktReise";
 import { MarktTafeln, MarktWand } from "@/components/site/MarktFilm";
 import { SbnFragen, SbnMehr, faqLd } from "@/components/site/SeitenTeile";
+import { MARKET_ON } from "@/lib/market-switch";
+import { redirect } from "next/navigation";
 import { getServerT } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,6 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * über den ganzen Bildschirm (MarktReise), danach Beispielansicht, zwei Tafeln, Fotowand, Team, Fragen.
  */
 export default async function MarktplatzPage() {
+  if (!MARKET_ON) redirect("/funktionen");
   const { t } = await getServerT();
   const fragen = [1, 2, 3, 4, 5].map((n) => [t(`site.mp.q${n}`), t(`site.mp.a${n}`)] as [string, string]);
   return (

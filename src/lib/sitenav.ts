@@ -1,10 +1,12 @@
+import { MARKET_ON } from "./market-switch";
+
 /** Haupt-Navigation der Website — eigenes Modul ohne Abhängigkeiten,
  *  damit SiteChrome und SiteNav sie beide nutzen können, ohne sich
  *  gegenseitig zu importieren. */
 export const SITE_NAV = [
   { href: "/funktionen", label: "Funktionen" },
   { href: "/ki", label: "KI" },
-  { href: "/marktplatz", label: "Marktplatz" },
+  ...(MARKET_ON ? ([{ href: "/marktplatz", label: "Marktplatz" }] as const) : []),
   { href: "/reinigung", label: "Reinigung" },
   { href: "/preise", label: "Preise" },
   { href: "/faq", label: "Fragen" },

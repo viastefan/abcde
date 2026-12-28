@@ -46,6 +46,8 @@ final class AppState: ObservableObject {
     /// Seitenmenü (15.12.2026): offen/zu, gewählter Tab und Ziel, das das Dashboard öffnen soll.
     @Published var menuOpen = false
     @Published var selectedTab = 0
+    /// Gescanntes Raum-Schild, öffnet sein Fenster (RoomSigns.swift).
+    @Published var sign: SignCode?
     /// Der Plan soll sich im Monat öffnen (Kalender-Knopf auf „Heute").
     @Published var planAsMonth = false
     @Published var homeRoute: HomeRoute?
@@ -107,9 +109,10 @@ final class AppState: ObservableObject {
     }
 
     /// Ohne Firma und auf eigene Rechnung unterwegs: Der Marktplatz ist die Startseite.
-    var isFree: Bool { company != nil && company?.company == nil && company?.freelance == true }
+    var marketOn: Bool { company?.market != false }
+    var isFree: Bool { company != nil && company?.company == nil && company?.freelance == true && marketOn }
     /// Ohne Firma und noch keinen Weg gewählt.
-    var needsWay: Bool { company != nil && company?.company == nil && company?.freelance != true }
+    var needsWay: Bool { company != nil && company?.company == nil && !isFree }
 
     var firstName: String {
         let full = (me?.name ?? "").trimmingCharacters(in: .whitespaces)
@@ -237,6 +240,12 @@ final class AppState: ObservableObject {
     func signInGoogle(_ google: GoogleSignIn) async throws {
         let got = try await google.run()
         let _: OKResponse = try await api.request("POST", "api/auth/native", body: ["code": got.code, "verifier": got.verifier])
+        try await enter(demo: false)
+    }
+
+    /// Anmelden mit Apple: Der Server prüft Apples Unterschrift und gibt eine Sitzung.
+    func signInApple(_ proof: AppleSignInKey.Proof) async throws {
+        let _: OKResponse = try await api.request("POST", "api/auth/native/apple", body: ["idToken": proof.idToken, "code": proof.code, "nonce": proof.nonce, "name": proof.name])
         try await enter(demo: false)
     }
 

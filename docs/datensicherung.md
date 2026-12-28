@@ -28,6 +28,13 @@ Der neue Speicher ist seit 28.12.2026, 11:41 Uhr live.
 Danach läuft es von selbst: Der Mac sieht alle drei Stunden nach und sichert, wenn der letzte Stand über 20 Stunden alt ist.
 Ist er aus, wird es nachgeholt. Gelingt zwei Tage lang nichts, meldet er sich, sobald er wieder läuft.
 
+## Mit Datenbank
+
+Liegen die Datensätze bei Supabase (`docs/speicher-datenbank.md`), fragt „Datensicherung einrichten" nach deren Passwort (dasselbe wie
+`STUNDELLO_DATABASE_PASSWORD` in Vercel) und prüft es sofort. Gesichert wird dann
+die Tabelle und aus dem Vercel-Speicher nur, was dort vermerkt ist. Beim Zurückholen in den Speicher zusätzlich `ZIEL_DATENBANK` und `ZIEL_DATENBANK_PASSWORT` setzen.
+Ein alter Stand ohne Datenbank lässt sich so auch umziehen. Geprüft mit `scripts/sicherung-datenbank-check.mjs`, nur lokal.
+
 ## Was gilt
 
 - **30 Tage:** ältere Stände werden gelöscht. Ein gelöschtes Konto verschwindet also spätestens 30 Tage später auch hier.

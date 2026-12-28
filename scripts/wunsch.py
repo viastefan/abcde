@@ -3,7 +3,7 @@
 import os
 _v = [p for p in (os.path.join(os.path.dirname(os.path.abspath(__file__)), n) for n in ('viertel.py', 'dio.py')) if os.path.exists(p)][0]
 exec(open(_v).read().split('# ── Raum')[0])
-mat('gehaeuse', '#dfe9f5', .28, .35, 0, .6, .4); mat('display', '#eaf3fd', .5); mat('leucht', '#4b9bf0', .3, 0, .0, .5, .5)
+mat('gehaeuse', '#dfe9f6', '#f4f8fd', 16, rau=.5); mat('display', '#d9e8fb', '#eff6fe', 12); mat('sockel', '#a4cdf9', '#dbeafd', 18, sanft=True); mat('leucht', '#4b95ec', '#a4d0fc', 7)
 def rund(t, b, d, h, r, p, m, fase=.05):
     """Platte mit runden Ecken, Unterkante auf p."""
     pts = []
@@ -64,10 +64,12 @@ pts = [(math.cos(-math.pi / 2 + i * math.pi / 5 + math.pi) * (.56 if i % 2 == 0 
 me = bpy.data.meshes.new('st'); me.from_pydata([(x, y, .33) for x, y in pts] + [(x, y, .47) for x, y in pts], [], [tuple(range(10))[::-1], tuple(range(10, 20))] + [(i, (i + 1) % 10, 10 + (i + 1) % 10, 10 + i) for i in range(10)]); so_ = bpy.data.objects.new('st', me); sc.collection.objects.link(so_); nk._fertig(so_, 'weiss', .05)
 # Kleinzeug
 kl = Teil((-3.45, 4.2, 0), -1, 'da'); [rund(kl, 1.25, .95, .34, .16, (dx, dy, dz), m, .05) for dx, dy, dz, m in ((0, 0, 0, 'sand'), (.1, .05, .34, 'zart'), (-.05, -.03, .68, 'hell'))]
-pf2 = Teil((3.75, -3.9, 0), -1, 'da'); pf2.zyl(.34, .5, (0, 0, .25), 'weiss', .05, r2=.42); [pf2.kug(.36, (math.cos(k * 2.4) * .26, math.sin(k * 2.4) * .26, .75 + k * .14), 'hell' if k % 3 else 'blau', (1, 1, .85)) for k in range(7)]
-bd = Teil((.15, 1.15, -.62), -1, 'da'); rund(bd, 9.4, 14.6, .62, 2.0, (0, 0, 0), 'zart', .16)
+pf2 = Teil((3.75, -3.9, 0), -1, 'da'); pf2.zyl(.34, .5, (0, 0, .25), 'weiss', .05, r2=.42)
+for k in range(13):
+    w, nei = k * 2.4, .16 + .062 * k; l = .78 - .018 * k; o = pf2.kug(1, (math.cos(w) * math.sin(nei) * l, math.sin(w) * math.sin(nei) * l, .5 + math.cos(nei) * l), 'blau' if k % 3 == 0 else 'hell', (.07, .2, l * .8)); o.rotation_euler = (0, nei, w)
+bd = Teil((.15, 1.15, -.62), -1, 'da'); rund(bd, 9.4, 14.6, .62, 2.0, (0, 0, 0), 'sockel', .16)
 exec(open(_v).read().split('# ── Licht und Kamera')[1].split('def stelle')[0].split('\n', 1)[1])
-sonne.rotation_euler = Vector((-.55, -.42, 1.0)).to_track_quat('Z', 'Y').to_euler(); so.color = lin('#fff2dc')[:3]; so.energy = 2.9; so.angle = math.radians(4); bg.inputs[1].default_value = .92
+sonne.rotation_euler = Vector((-.55, -.42, 1.0)).to_track_quat('Z', 'Y').to_euler(); so.color = lin('#fff2dc')[:3]; so.energy = 2.25; so.angle = math.radians(4); bg.inputs[1].default_value = .84
 for t in ALLE: t.e.location = t.fuss
 def stelle(t):
     y = 1.6 + (-1.78 - 1.6) * weich(klemm(t / .42)); senk = weich(klemm((t - .36) / .38)); zu = klemm((t - .74) / .08); hoch = weich(klemm((t - .82) / .18))

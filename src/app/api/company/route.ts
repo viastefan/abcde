@@ -1,8 +1,9 @@
+import { MARKET_ON } from "@/lib/market-switch";
 import { healSites } from "@/lib/sitelink";
 import { getSite, NEW_SITE_COLOR, renameSite, upsertSite } from "@/lib/sites";
 import { cleanRegion } from "@/lib/region";
 import { regionOf } from "@/lib/region-server";
-import { tarifFuer, tarifIdOf, tarifVon } from "@/lib/tarif";
+import { tarifIdOf, tarifVon } from "@/lib/tarif";
 import { readChurn, recordChurn, churnLabel } from "@/lib/churn";
 import { becomeOwner } from "@/lib/employers";
 import { isClientOf, ownSites } from "@/lib/client-gate";
@@ -75,7 +76,7 @@ export async function GET() {
     // Noch ohne Firma: offene Einladungen an dieses Konto gleich mitgeben —
     // die Home bietet sie mit einem Tipp an (kein Code, kein Mail-Umweg).
     const pendingInvites = await pendingInvitesFor(me.email);
-    return NextResponse.json({ company: null, members: [], isOwner: false, pendingInvites, freelance: me.freelance === true });
+    return NextResponse.json({ company: null, members: [], isOwner: false, pendingInvites, freelance: MARKET_ON && me.freelance === true, market: MARKET_ON });
   }
   const members = await companyMembers(company.id);
   const owner = await findUser(company.ownerEmail);
@@ -116,8 +117,8 @@ export async function GET() {
       locationRequired: company.locationRequired !== false,
       mustLocate: company.locationRequired !== false && !company.demo && !leads,
       tarif: tarifIdOf(company),
-      // Was für mich selbst gilt (eigenes Plus zählt nur für mich).
-      meinTarif: tarifFuer(me, company),
+      // Der Tarif der Firma gilt für alle im Team. Das Feld bleibt, weil die Apps es lesen.
+      meinTarif: tarifIdOf(company),
       tarifVon: tarifVon(me, company),
       tarifSeit: company.tarifSeit,
       ultraJemals: company.ultraJemals,
@@ -353,8 +354,8 @@ export async function POST(req: Request) {
     if (action === "cancel.undo") {
       if (!company.cancelledAt) return NextResponse.json({ error: "Keine Kündigung offen." }, { status: 400 });
       const updated: Company = { ...company, cancelledAt: undefined, cancelEffectiveAt: undefined };
-      if (billingOn()) await cancelPlan(company, false);
       await mergeCompany(company, updated);
+      if (billingOn()) await cancelPlan(company, false);
       await recordAudit({
         actorEmail: user.email,
         actorName: user.name,
@@ -370,7 +371,7 @@ export async function POST(req: Request) {
     const now = new Date();
     const effective = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0, 23, 59, 59)).toISOString();
     const updated: Company = { ...company, cancelledAt: now.toISOString(), cancelEffectiveAt: effective };
-    // Läuft ein Stripe-Abo, endet es mit: sonst würde weiter abgebucht.
+    // Läuft ein Stripe-Abo, endet es mit: sonst würde weiter abgebucht. Ohne Abo stuft der Zeit-Job zurück (endExpired).
     if (billingOn()) await cancelPlan(company);
     await mergeCompany(company, updated);
     const churn = readChurn(body);

@@ -190,7 +190,7 @@ struct LocationSheet: View {
                 }
             }
             .padding(.vertical, 8).cardGround(24)
-            Text(T("Startet jemand weiter weg, bekommst du einen Hinweis. Die Schicht läuft trotzdem.")).font(.pt(15, .medium)).foregroundStyle(Palette.soft).padding(.horizontal, 4).fixedSize(horizontal: false, vertical: true)
+            Text(T("Startet jemand weiter weg, bekommst du einen Hinweis. Die Schicht läuft trotzdem.")).font(.pt(15, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
         }
     }
 

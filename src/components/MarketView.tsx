@@ -8,9 +8,11 @@
  * von „Heute", wenn jemand ohne Firma arbeitet.
  */
 import { WordLoader } from "@/components/Logo";
+import { everyActive } from "@/lib/active";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
 import { ALERT_MIN, gigMinutes, gigPay, GIG_COLOR, GIG_KINDS, RADII, TEAM_MAX, type BookingView, type GigKind, type GigView, type MarketData, type Match, type PersonPublic, type Skills } from "@/lib/market-data";
+import { BOND } from "@/lib/market-rules";
 import Avatar from "./Avatar";
 import MarketMap from "./MarketMap";
 import MarketPass from "./MarketPass";
@@ -111,7 +113,7 @@ function Safety({ g, email, name, call, busy }: { g: GigView; email?: string; na
     return (
       <div className="mk-safe" role="group" aria-label={t("mk.sf.report")}>
         <b>{t("mk.sf.why")}</b>
-        {(["beleidigung", "belaestigung", "bedrohung", "unpassend", "anderes"] as const).map((r) => <button key={r} type="button" disabled={busy} onClick={async () => { if (await call({ action: "report", id: g.id, email, reason: r })) setStep("done"); }}>{t(`cs.r.${r}`)}</button>)}
+        {(["beleidigung", "belaestigung", "bedrohung", "unpassend", "schwarzarbeit", "scheinselbst", "anderes"] as const).map((r) => <button key={r} type="button" disabled={busy} onClick={async () => { if (await call({ action: "report", id: g.id, email, reason: r })) setStep("done"); }}>{t(`cs.r.${r}`)}</button>)}
         <button type="button" className="is-quiet" onClick={() => setStep("")}>{t("fin.cancel")}</button>
       </div>
     );
@@ -153,6 +155,7 @@ function Detail({ g, data, call, busy, err, won, onProfile, onPass }: { g: GigVi
       {g.match && g.state === "offen" && !b?.status.match(/angefragt|bestaetigt/) && <Why m={g.match} />}
       {g.note && <p className="mk-note">{g.note}</p>}
       {!lead && !b?.status.match(/angefragt|bestaetigt/) && !g.address && <p className="mk-hint">{t("mk.addressLater")}</p>}
+      {!lead && g.bond && g.state === "offen" && <div className="mk-risk" role="status"><b>{t("mk.bond.t", { n: g.bond, d: BOND.days })}</b><p>{t("mk.bond.me")}</p></div>}
       {err && <p className="sd-err" role="alert">{err}</p>}
 
       {!lead && g.state === "offen" && !b?.status.match(/angefragt|bestaetigt/) && (data.me ? (
@@ -161,7 +164,7 @@ function Detail({ g, data, call, busy, err, won, onProfile, onPass }: { g: GigVi
           {!data.pass.ok ? <><button type="button" className="mk-go" onClick={onPass}>{t("mk.ps.need")}</button><p>{t("mk.ps.needSub")}</p></> : confirm ? (
             <div className="mk-confirm" ref={(el) => el?.scrollIntoView({ block: "end", behavior: "smooth" })}>
               <h3>{t("mk.dl.title")}</h3>
-              <ul className="mk-ticks"><li>{t("mk.dl.p1")}</li><li>{t("mk.dl.p2")}</li></ul>
+              <ul className="mk-ticks"><li>{t("mk.dl.p1")}</li><li>{t("mk.dl.p2")}</li><li>{t("mk.dl.p3")}</li></ul>
               <button type="button" className="mk-go" disabled={busy} onClick={() => void call({ action: "take", id: g.id, asTeam: asTeam && ownTeam, agree: true })}>{t(g.mode === "sofort" ? "mk.dl.go" : "mk.dl.goAsk")}</button>
               <button type="button" className="mk-out" onClick={() => setConfirm(false)}>{t("mk.dl.back")}</button>
             </div>
@@ -192,6 +195,7 @@ function Detail({ g, data, call, busy, err, won, onProfile, onPass }: { g: GigVi
               </div>
               {x.team && <p className="mk-hint">{x.team.people.map((p) => p.name).join(", ")}</p>}
               {x.status === "angefragt" && x.match && <Why m={x.match} />}
+              {x.bond && live && <div className="mk-risk" role="status"><b>{t("mk.bond.t", { n: x.bond, d: BOND.days })}</b><p>{t("mk.bond.lead", { n: BOND.stop })}</p></div>}
               {x.person.checked && <p className="mk-checked">{t("mk.ps.badge")}</p>}
               {x.deal && <a className="mk-pdf" href={`/api/market?deal=${g.id}&email=${encodeURIComponent(x.person.email)}`} download>{t("mk.dl.pdf")}</a>}
               <SkillTags p={x.person} />
@@ -248,7 +252,7 @@ export default function MarketView({ home = false }: { home?: boolean }) {
   }, [take, km]);
   useEffect(() => {
     void load();
-    const i = window.setInterval(() => void load(), 30_000);
+    const i = everyActive(() => void load(), 30_000);
     const on = () => void load();
     document.addEventListener("visibilitychange", on);
     return () => { window.clearInterval(i); document.removeEventListener("visibilitychange", on); };

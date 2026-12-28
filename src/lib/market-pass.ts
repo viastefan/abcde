@@ -1,10 +1,11 @@
 import { createHash } from "crypto";
 import { MarketError, txt, type Booking, type Gig } from "./market";
 import { DEAL_POINTS, gigPay, PASS_COUNTRIES, PASS_FORMS, PASS_POINTS, PASS_VERSION, type PassCountry, type PassForm, type PassView } from "./market-data";
+import { PASS_DAYS } from "./market-rules";
 import { listPdf } from "./pdf";
 import { berlinDateStr } from "./planist";
 import { open, seal } from "./secretbox";
-import { getJson, putJson } from "./store";
+import { getJson, listJson, putJson } from "./store";
 import type { StoredUser } from "./types";
 
 /**
@@ -25,6 +26,8 @@ export type Deal = {
   id: string; gigId: string; at: string; v: number;
   client: { firm: string; by: string }; worker: { name: string; firm?: string; street: string; zip: string; city: string; email: string };
   work: { kind: string; title: string; date: string; start: string; end: string; place: string; note?: string; material: boolean; people: string[]; pay: Gig["pay"]; sum: number };
+  /** Für die Meldung nach dem PStTG (lib/market-tax.ts). Steht nie im PDF und bleibt, auch wenn das Konto gelöscht wird. */
+  tax?: { form: PassForm; country: PassCountry; birth: string; taxNumber: string; taxId?: string; vatId?: string };
   points: { who: "betrieb" | "person"; text: string; at: string }[]; sha: string;
 };
 
@@ -37,7 +40,8 @@ export const passPaths = (email: string) => [passPath(email), docPath(email)];
 export async function getPass(email: string): Promise<Pass | null> {
   return open<Pass>("marktplatz", (await getJson<Stored>(passPath(email)))?.sealed);
 }
-export const passOk = (p: Pass | null): p is Pass => Boolean(p && p.v === PASS_VERSION);
+/** Gilt ein Jahr und nur für die aktuelle Fassung der Erklärungen. */
+export const passOk = (p: Pass | null): p is Pass => Boolean(p && p.v === PASS_VERSION && Date.now() - Date.parse(p.at) < PASS_DAYS * 86_400_000);
 
 /** Was die Person selbst sieht: Nummern nur mit den letzten Stellen. */
 export function passView(p: Pass | null): PassView {
@@ -110,6 +114,7 @@ export async function recordDeal(gig: Gig, b: Booking, kindName: string): Promis
     id: `${gig.date.replace(/-/g, "")}-${gig.id.slice(0, 6).toUpperCase()}`, gigId: gig.id, at, v: PASS_VERSION,
     client: { firm: gig.companyName, by: gig.postedBy }, worker: { name: pass.name, ...(pass.firm ? { firm: pass.firm } : {}), street: pass.street, zip: pass.zip, city: pass.city, email: b.email },
     work: { kind: kindName, title: gig.title || kindName, date: gig.date, start: gig.start, end: gig.end, place: [gig.site, gig.address || `${gig.zip} ${gig.city}`].filter(Boolean).join(", "), ...(gig.note ? { note: gig.note } : {}), material: gig.material, people, pay: gig.pay, sum: Math.round(gigPay(gig) * people.length * 100) / 100 },
+    tax: { form: pass.form, country: pass.country, birth: pass.birth, taxNumber: pass.taxNumber, ...(pass.taxId ? { taxId: pass.taxId } : {}), ...(pass.vatId ? { vatId: pass.vatId } : {}) },
     points: [...(gig.agreed ? DEAL_POINTS.betrieb.map((text) => ({ who: "betrieb" as const, text, at: gig.agreed!.at })) : []), ...DEAL_POINTS.person.map((text) => ({ who: "person" as const, text, at: b.agreed?.at || b.at }))],
   };
   const deal: Deal = { ...body, sha: createHash("sha256").update(JSON.stringify(body)).digest("hex") };
@@ -123,16 +128,26 @@ export async function dealPdf(gigId: string, email: string): Promise<{ name: str
   const eur = (n: number) => n.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
   const when = (iso: string) => new Date(iso).toLocaleString("de-DE", { timeZone: "Europe/Berlin", dateStyle: "short", timeStyle: "short" });
   const day = `${d.work.date.slice(8)}.${d.work.date.slice(5, 7)}.${d.work.date.slice(0, 4)}`;
+  // Datum einmal, darunter alle Punkte. Wurden sie zu verschiedenen Zeiten bestätigt, steht jede Zeit für sich.
+  const agreed = (who: "betrieb" | "person") => {
+    const mine = d.points.filter((p) => p.who === who);
+    return [...new Set(mine.map((p) => p.at))].map((at) => ({ left: `Am ${when(at)} Uhr`, sub: mine.filter((p) => p.at === at).map((p, i) => `${i + 1}. ${p.text}`).join("\n") }));
+  };
   const data = await listPdf({
     title: "Auftragsbestätigung", account: `Nr. ${d.id}`, period: `Geschlossen am ${when(d.at)} Uhr`,
     groups: [
       { heading: "Wer", rows: [{ left: "Auftraggeber", right: d.client.firm, sub: d.client.by }, { left: "Auftragnehmer", right: d.worker.firm || d.worker.name, sub: `${d.worker.name}, ${d.worker.street}, ${d.worker.zip} ${d.worker.city}, ${d.worker.email}` }] },
-      { heading: "Was", rows: [{ left: "Leistung", right: d.work.title }, { left: "Zeit", right: `${day}, ${d.work.start} bis ${d.work.end} Uhr` }, { left: "Ort", sub: d.work.place }, { left: "Ausführende", right: d.work.people.join(", ") }, { left: "Material", right: d.work.material ? "Ist vor Ort" : "Bringt der Auftragnehmer mit" }, { left: "Vergütung", right: eur(d.work.sum), sub: `${eur(d.work.pay.amount)} ${d.work.pay.type === "stunde" ? "je Person und Stunde" : "je Person, Festpreis"}. Umsatzsteuer nach Status des Auftragnehmers. Abgerechnet wird direkt per Rechnung.` }, ...(d.work.note ? [{ left: "Hinweis", sub: d.work.note }] : [])] },
+      { heading: "Was", rows: [{ left: "Leistung", right: d.work.title }, { left: "Zeit", right: `${day}, ${d.work.start} bis ${d.work.end} Uhr` }, { left: "Ort", sub: d.work.place }, { left: "Ausführende", right: d.work.people.join(", ") }, { left: "Material", right: d.work.material ? "Ist vor Ort" : "Bringt der Auftragnehmer mit" }, { left: "Vergütung", right: eur(d.work.sum), sub: `${eur(d.work.pay.amount)} ${d.work.pay.type === "stunde" ? "je Person und Stunde" : "je Person, Festpreis"}. Abgerechnet wird direkt per Rechnung.` }, { left: "Umsatzsteuer", sub: "Kleinunternehmer weisen keine aus. Sonst gilt in Deutschland: Erbringt der Auftraggeber selbst nachhaltig Gebäudereinigung, schuldet er die Umsatzsteuer (§ 13b UStG). Im Zweifel hilft das Steuerbüro." }, ...(d.work.note ? [{ left: "Ergebnis und Hinweise", sub: d.work.note }] : [])] },
       // Nur was wirklich bestätigt wurde: ältere Aufträge haben diesen Punkt nicht.
-      { heading: "Vom Auftraggeber bestätigt", rows: d.points.filter((p) => p.who === "betrieb").map((p) => ({ left: when(p.at), sub: p.text })) },
-      { heading: "Vom Auftragnehmer bestätigt", rows: d.points.filter((p) => p.who === "person").map((p) => ({ left: when(p.at), sub: p.text })) },
+      { heading: "Vom Auftraggeber bestätigt", rows: agreed("betrieb") },
+      { heading: "Vom Auftragnehmer bestätigt", rows: agreed("person") },
     ],
     notice: `Stundello vermittelt nur und ist nicht Vertragspartner. Prüfsumme ${d.sha.slice(0, 24)}`,
   });
   return { name: `Auftrag-${d.id}.pdf`, data };
+}
+
+/** Alle Belege, für die Jahresmeldung des Betreibers. */
+export async function allDeals(): Promise<Deal[]> {
+  return (await listJson<Stored>("tmax/market/deals/")).map((s) => open<Deal>("marktplatz", s.sealed)).filter((d): d is Deal => Boolean(d));
 }

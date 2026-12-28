@@ -640,4 +640,22 @@
         <item quantity="many">смен</item>
         <item quantity="other">смены</item>
     </plurals>
+    <string name="room_sign">Комната</string>
+    <string name="nello_looked">Проверено</string>
+    <string name="nello_copy">Копировать</string>
+    <string name="nello_copied">Скопировано</string>
+    <string name="nello_read">Прочитать вслух</string>
+    <string name="nello_again">Спросить ещё раз</string>
+    <string name="nello_doq">Сделать это?</string>
+    <string name="nello_more">и ещё %1$d</string>
+    <string name="nello_t_who">Кто работает сегодня?</string>
+    <string name="nello_t_open">Открытые задачи</string>
+    <string name="nello_t_task">Создать задачу</string>
+    <string name="nello_t_team">Часы за месяц</string>
+    <string name="nello_t_next">Моя следующая смена</string>
+    <string name="nello_t_todo">Мои задачи сегодня</string>
+    <string name="nello_t_hours">Мои часы</string>
+    <string name="nello_idea_team">Сколько часов у команды в этом месяце?</string>
+    <string name="nello_stop">Остановить</string>
+    <string name="nello_thinks">Nello думает …</string>
 </resources>

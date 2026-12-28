@@ -422,7 +422,7 @@ const sysData = await sysRes.json().catch(() => ({}));
 step(
   "System-Status ehrlich",
   sysRes.status === 200 &&
-    ["memory", "blob", "file"].includes(sysData.dataBackend) &&
+    ["memory", "blob", "file", "postgres"].includes(sysData.dataBackend) &&
     typeof sysData.dataDurable === "boolean" &&
     typeof sysData.appUrlSet === "boolean" &&
     typeof sysData.festagConfigured === "boolean" &&
@@ -1751,7 +1751,7 @@ const health = await healthRes.json().catch(() => ({}));
 step("Backend: Gesundheits-Endpunkt antwortet", healthRes.status === 200 && health.ok === true && health.app === "schifta");
 step(
   "Backend: Gesundheit zeigt Modi statt Geheimnisse",
-  ["memory", "blob", "file"].includes(health.data?.backend) &&
+  ["memory", "blob", "file", "postgres"].includes(health.data?.backend) &&
     typeof health.data?.durable === "boolean" &&
     typeof health.mail?.configured === "boolean" &&
     !JSON.stringify(health).includes("RESEND_API_KEY") &&
@@ -1775,7 +1775,7 @@ step(
     typeof sys7.mailQueue?.pending === "number" &&
     typeof sys7.authSecretStrong === "boolean" &&
     typeof sys7.cronConfigured === "boolean" &&
-    ["memory", "blob", "file"].includes(sys7.dataBackend),
+    ["memory", "blob", "file", "postgres"].includes(sys7.dataBackend),
 );
 
 /* 47) Bündel 7 — Mail-Warteschlange: Willkommens-Mail des neuen Zugangs
@@ -3202,14 +3202,31 @@ step("Monatsabschluss: Monat lässt sich wieder öffnen", reopenRes.status === 2
   step("Tarif: Funktionen höherer Tarife sperrt der Server (402 in Free)", gateAuto.status === 402 && gateWeek.status === 402);
   await call(c.X, "POST", "/api/company", { action: "member.remove", email: mk("kraft3").email });
   step("Tarif: wer entfernt ist, zählt nicht mehr mit", (await js(await call(c.X, "GET", "/api/company/tarif"))).mitarbeiter === 2);
-  const up = await js(await call(c.X, "PATCH", "/api/company/tarif", { tarif: "team" }));
+  const up = [];
+  for (const ziel of ["team", "ultra"]) up.push((await call(c.X, "PATCH", "/api/company/tarif", { tarif: ziel })).status);
   const tarifUp = await js(await call(c.X, "GET", "/api/company/tarif"));
-  step("Tarif: ohne Bezahl-Schlüssel wird der Wechsel nur gemerkt (bekannter Stand: abrechnung aus)", tarifUp.abrechnung === false && up.tarif === "team" && tarifUp.tarif === "team");
+  step("Tarif: ohne Bezahl-Schlüssel gibt es weder Plus noch Ultra geschenkt", up.every((n) => n === 503) && tarifUp.tarif === "free" && tarifUp.buchbar === false && tarifUp.abrechnung === false);
   const cancel = await js(await call(c.X, "POST", "/api/company", { action: "cancel", reason: "test" }));
   const afterCancel = await js(await call(c.X, "GET", "/api/company"));
   step("Tarif: Kündigung setzt ein Datum, Team und Daten bleiben", cancel.cancelled === true && Boolean(cancel.effectiveAt) && (afterCancel.members || []).length === 3 && Boolean(afterCancel.company?.cancelledAt));
   const undo = await js(await call(c.X, "POST", "/api/company", { action: "cancel.undo" }));
   step("Tarif: die Kündigung lässt sich zurücknehmen", undo.cancelled === false && !(await js(await call(c.X, "GET", "/api/company"))).company?.cancelledAt);
+  // Plus gilt nur über die Firma: für sich allein bucht niemand, ein altes eigenes Plus zählt nicht mehr.
+  const WC = mk("WC");
+  c.WC = (await register(WC)).cookie;
+  { const r = await call(c.WC, "POST", "/api/company", { action: "join", code: kC?.inviteCode }); c.WC = keep(r, c.WC); }
+  const own = await call(c.WC, "POST", "/api/me/plan", { on: true });
+  const askOk = await call(c.WC, "POST", "/api/me/plan", { ask: true });
+  step("Tarif: niemand bucht Plus für sich allein, um Plus bitten geht", own.status === 403 && askOk.status === 200, `Status ${own.status}/${askOk.status}`);
+  if (file) {
+    const patch = (path, extra) => file.writeFileSync(`${process.env.E2E_DATA_DIR}/${path}`, JSON.stringify({ ...stored(path), ...extra }));
+    const mine = async () => (await js(await call(c.WC, "GET", "/api/company"))).company;
+    patch(`tmax/users/${enc(WC.email)}.json`, { eigenerTarif: "team" });
+    const inFree = await mine();
+    patch(`tmax/companies/${kC.id}.json`, { tarif: "ultra" });
+    const inUltra = await mine();
+    step("Tarif: der Tarif der Firma gilt fürs ganze Team, ein altes eigenes Plus nicht", inFree?.meinTarif === "free" && !inFree?.tarifVon && inUltra?.meinTarif === "ultra" && inUltra?.tarifVon === "firma", `${inFree?.meinTarif}/${inUltra?.meinTarif}`);
+  }
 }
 
 console.log(failures === 0 ? "\nALLE SCHRITTE BESTANDEN" : `\n${failures} SCHRITT(E) FEHLGESCHLAGEN`);

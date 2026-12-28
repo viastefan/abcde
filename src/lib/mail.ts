@@ -3,10 +3,9 @@
  * 05:38 Uhr: „Mails gleich branden auf Stundello"): Kopf mit Iris-Zeichen
  * + Produktname, Akzent Stundello-Blau (#121314), ruhiges einspaltiges
  * Layout, eine Aktion, Fußzeile mit Produktname. Absender steht in der
- * zentralen Marken-Stelle (lib/brand): „Stundello <noreply@festag.app>" —
- * die Festag-Domain ist nur der Übergang im Hintergrund (eigene Domain
- * noch nicht verifiziert) und taucht in Betreff, Text und Gestaltung
- * nicht auf. Ohne RESEND_API_KEY wird nicht gesendet — Key nie erfinden.
+ * zentralen Marken-Stelle (lib/brand): noreply@stundello.com. festag.app
+ * ist nur der Ersatz, falls Resend ablehnt, und taucht in Betreff, Text
+ * und Gestaltung nicht auf. Ohne RESEND_API_KEY wird nicht gesendet — Key nie erfinden.
  * Anhänge (Rechnungs-/Berichts-PDF) werden als Base64 übergeben.
  *
  * Detail-Stand nach dem Festag-Vorbild (Nr. 125): Jede Mail trägt einen
@@ -21,8 +20,9 @@
  * bleibt ehrlich: true heißt wirklich versendet.
  *
  * Mail-Regeln (Stefan, 13.12.2026 — gelten für JEDE Mail aus Stundello):
- *  - Absender fest „Stundello <noreply@festag.app>", nie eine
- *    @schifta.app-Adresse (Domain bei Resend nicht verifiziert).
+ *  - Absender aus lib/brand (MAIL_ADDRESS), nie eine Domain, die bei
+ *    Resend nicht bestätigt ist. Antworten gehen an die Kontaktadresse,
+ *    außer bei Mails einer Firma an ihre Kunden (replyTo: null).
  *  - Wenig Text, kurze Sätze, ehrlicher Betreff, keine erfundenen
  *    Fakten, korrekte Umlaute (ä, ö, ü, ß — kein ae/oe/ue).
  *  - Schlichte Anrede („Hallo Kerstin,") und schlichter Gruß
@@ -59,6 +59,10 @@ export function mailLayout(opts: {
   /** Gruß am Ende (Mail-Regeln: „Viele Grüße" + Absender). Standard:
    *  der Produktname; Kunden-Mails setzen den Firmennamen. */
   signoff?: string;
+  /** Grußformel in der Sprache der Mail, sonst „Viele Grüße". */
+  greet?: string;
+  /** Ein ganzer Brief mit eigener Anrede und eigenem Gruß (Antwort des Teams): Klartext, wird escaped, Umbrüche bleiben. */
+  brief?: string;
   /** Vorschau-Zeile im Postfach (unsichtbar im Mail-Text selbst). */
   preheader?: string;
   /** Klartext-Lead — wird escaped. Entweder lead oder leadHtml setzen. */
@@ -89,13 +93,14 @@ export function mailLayout(opts: {
   const preheader = opts.preheader
     ? `<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;opacity:0;">${esc(opts.preheader)}</div>`
     : "";
-  const leadHtml = opts.leadHtml
-    ? `<div class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#4a4a4a;margin:0;">${opts.leadHtml}</div>`
+  const lead = opts.brief ? esc(opts.brief).replace(/\n/g, "<br>") : opts.leadHtml;
+  const leadHtml = lead
+    ? `<div class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#4a4a4a;margin:0;">${lead}</div>`
     : `<p class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#4a4a4a;margin:0;">${esc(opts.lead || "")}</p>`;
   const greeting = opts.greetName
     ? `<p class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#4a4a4a;margin:0 0 14px;">Hallo ${esc(opts.greetName)},</p>`
     : "";
-  const signoff = `<p class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#4a4a4a;margin:28px 0 0;">Viele Grüße<br>${esc(opts.signoff || BRAND.name)}</p>`;
+  const signoff = opts.brief ? "" : `<p class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#4a4a4a;margin:28px 0 0;">${esc(opts.greet || "Viele Grüße")}<br>${esc(opts.signoff || BRAND.name)}</p>`;
   const securityNote = opts.securityNote
     ? `<p class="m-s" style="font-family:${FONT};font-size:12.5px;line-height:1.5;color:#7a7a7a;margin:28px 0 0;">${esc(opts.securityNote)}</p>`
     : "";
@@ -145,6 +150,10 @@ export async function sendMail(opts: {
   allowInDemo?: boolean;
   /** Mail trägt einen länger gültigen Code: Nach dem Versand bleibt ihr Inhalt nicht in der Warteschlange liegen. */
   scrubAfterSend?: boolean;
+  /** Wohin Antworten gehen. Ohne Angabe: Kontaktadresse von Stundello; null: keine Antwortadresse (Mails einer Firma an ihre Kunden). */
+  replyTo?: string | null;
+  /** Andere Absenderadresse auf stundello.com, z. B. info@ für persönliche Antworten. */
+  from?: string;
 }): Promise<boolean> {
   // Demo-Schutz (serverseitig): An Beispiel-Adressen (beispiel.de) wird
   // NIE eine echte Mail verschickt — der Demo-Zugang bleibt folgenlos.
@@ -160,7 +169,7 @@ export async function sendMail(opts: {
 /**
  * Einmal-Code für die passwortlose Anmeldung (Stefan, 11.12.2026):
  * Der Code steht groß und klar in der Mail, 5 Minuten gültig.
- * Absender wie immer: Stundello <noreply@festag.app> (über sendMail).
+ * Absender wie immer aus lib/brand (über sendMail).
  */
 export async function sendLoginCodeMail(email: string, code: string): Promise<void> {
   await sendMail({

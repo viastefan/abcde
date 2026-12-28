@@ -1,6 +1,7 @@
 "use client";
 
 import { isValidElement, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { everyActive } from "@/lib/active";
 import { useRouter } from "next/navigation";
 import { BRAND } from "@/lib/brand";
 import { TARIFE, preisLabelFuer, tarifIdOf, type TarifId } from "@/lib/tarif";
@@ -12,7 +13,7 @@ import ProblemHost from "./ProblemHost";
 import Logo from "./Logo";
 import { roleKindOf, type RoleKind } from "@/lib/rolehalo";
 import { setAdminEmail, setFaces } from "@/lib/admin-ring";
-import PreiseSheet from "./PreiseSheet";
+import PreiseSheet, { PreiseNachKasse } from "./PreiseSheet";
 import type { MemberRole, Shift, UserRole } from "@/lib/types";
 import Avatar from "./Avatar";
 import WelcomeSplash from "./WelcomeSplash";
@@ -33,6 +34,7 @@ import ShiftEndOverlay from "./ShiftEndOverlay";
 import InviteSheetHost, { INVITE_EVENT } from "./InviteSheet";
 import HubTabs, { type HubPage } from "./HubTabs";
 import KeysPanel, { KeysSheetHost } from "./KeysPanel";
+import { MARKET_ON } from "@/lib/market-switch";
 import MarketView from "./MarketView";
 import WissenView from "./WissenView";
 import { setActiveRegion } from "@/lib/region";
@@ -1662,7 +1664,7 @@ export default function AppShell({
     void loadShifts();
     void loadUnread();
     void loadCompany();
-    const t = setInterval(() => void loadUnread(), 45000);
+    const t = everyActive(() => void loadUnread(), 45000);
     const onCompany = () => void loadCompany();
     window.addEventListener("schifta:company-changed", onCompany);
     // Schicht aus dem Plus-Menü gestartet (Stefan, 12.12.2026,
@@ -1693,8 +1695,7 @@ export default function AppShell({
     // der Bildschirm erst beim Zurückkehren in die App oder nach einem
     // Neuladen — ein neues Mitglied oder eine gestartete Schicht eines
     // Kollegen blieb unsichtbar. Im Hintergrund ruht der Takt.
-    const live = setInterval(() => {
-      if (document.visibilityState === "hidden") return;
+    const live = everyActive(() => {
       void loadShifts();
       void loadCompany();
       window.dispatchEvent(new Event("schifta:live-tick"));
@@ -1702,8 +1703,10 @@ export default function AppShell({
     // Kein Sekunden-Puls mehr (Stefan, 27.12.2026: „stell das unbedingt aus“, Vercel-Kosten).
     // Aktuell wird beim Öffnen, beim Zurückkehren, nach eigenen Aktionen und im 45-s-Takt oben.
     window.addEventListener("focus", onWake);
+    window.addEventListener("schifta:awake", onWake);
     document.addEventListener("visibilitychange", onWake);
     return () => {
+      window.removeEventListener("schifta:awake", onWake);
       clearInterval(t);
       clearInterval(live);
       window.removeEventListener("schifta:company-changed", onCompany);
@@ -1984,7 +1987,7 @@ export default function AppShell({
     if (tb && visibleTabs.includes(tb)) setTab(tb);
     const sc = q.get("section");
     // Jeder Bereich hat eine Adresse; was nur die Leitung sieht, öffnet auch nur ihr (26.12.2026).
-    const open = ["tasks", "materials", "absences", "earnings", "walk", "objects", "forms", "incidents", "complaints", "staff", "contracts", "invoices", "documents", "devices", "learn", "keys", "market", ...(isAdmin ? ["inspections", "protokoll"] : [])];
+    const open = ["tasks", "materials", "absences", "earnings", "walk", "objects", "forms", "incidents", "complaints", "staff", "contracts", "invoices", "documents", "devices", "learn", "keys", ...(MARKET_ON ? ["market"] : []), ...(isAdmin ? ["inspections", "protokoll"] : [])];
     if (sc && open.includes(sc)) setSection(sc as Section);
     // Android: das Plus-Feld öffnet die Seite gleich mit dem passenden Formular (?neu=project|task|shift|import).
     const neu = q.get("neu");
@@ -2018,7 +2021,7 @@ export default function AppShell({
       "learn",
       "fortschritt",
       "keys",
-      "market",
+      ...(MARKET_ON ? (["market"] as Section[]) : []),
     ] as Section[]
   ).map((id) => ({
     id,
@@ -2290,6 +2293,7 @@ export default function AppShell({
       <ShiftDetailHost />
       <AvenVoice />
       {!embed && <JoinOverlay />}
+      {!embed && <PreiseNachKasse />}
       {!embed && isAdmin && <DuePopup />}
       <ProfileHost />
       <ImportWizardHost />
@@ -2528,7 +2532,7 @@ export default function AppShell({
                 {section === "walk" && <WalkView />}
                 {section === "protokoll" && isAdmin && <ProtocolFeed />}
                 {section === "keys" && <KeysPanel />}
-                {section === "market" && <MarketView />}
+                {MARKET_ON && section === "market" && <MarketView />}
                 {section === "inspections" && isAdmin && <InspectionsView hideTitle />}
                 {section === "fortschritt" && <GameView isAdmin={isAdmin} />}
                 {section === "assign" && <AssignView />}
