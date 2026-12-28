@@ -10,7 +10,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Vercel, nur Production: `STUNDELLO_DATABASE_URL` (ohne Passwort), `STUNDELLO_DATABASE_PASSWORD`, `SCHIFTA_DATA_BACKEND=postgres`. Supabase-Projekt `stundello`, Frankfurt.
 - Die Datenbank begann leer. Alte Testkonten liegen weiter im Blob `stundello-privat`.
 - Geprüft gegen lokales Postgres: `e2e-core-flow` 483 Schritte, dieselben neun Fehler wie mit Datei-Speicher ohne `E2E_DATA_DIR`.
-- OFFEN: Datensicherung auf Stefans Mac braucht einen eigenen Lese-Zugang (`Datensicherung einrichten.command`). Wo das Haupt-Passwort liegt, ist nicht festgehalten; in Vercel ist es nicht lesbar.
+- Datensicherung liest die Datenbank seit 15:48 mit, über den eigenen Lese-Zugang `stundello_sicherung` (686 von 686 Einträgen abgeholt, in der Datenbank nachgesehen). Wo das Haupt-Passwort liegt, ist nicht festgehalten; in Vercel ist es nicht lesbar.
 
 ## 28.12.2026, 14:45: Anfragen und Support automatisch, Push aufs Handy (Branch, NICHT live)
 - Vorher kam von Website-Anfragen vermutlich nichts bei Stefan an: Mail und Liste hingen an `SCHIFTA_LEADS_TO`, und die Variable fehlt in der Vercel-Liste vom 28.12.
@@ -68,9 +68,9 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Live geprüft mit Demo-Konto: anlegen, beide Druckbögen, melden, Stand. Gedruckte Schilder zeigen auf www.stundello.de/r/….
 - Ideen danach: dasselbe für Geräte (defekt melden), Schlüssel (übernehmen) und Putzmittel (fast leer).
 
-## 28.12.2026: Datensicherung eingerichtet (Stefans Mac), bisher ohne Datenbank
+## 28.12.2026: Datensicherung eingerichtet (Stefans Mac), seit 15:48 mit Datenbank
 - `scripts/sicherung.mjs`, `Datensicherung einrichten.command`, Ablauf in `docs/datensicherung.md`. Läuft auf Stefans Mac, nicht auf dem Server: kein Build, keine neue Variable.
-- OFFEN: Einrichtung mit neuer Fassung wiederholen (legt den Lese-Zugang `stundello_sicherung` an). Die alte läuft weiter, sichert aber nur den Blob und meldet das nicht. Ab 29.12. prüfen, ob der tägliche Lauf kommt; `AUTH_SECRET` in Stefans Passwort-App. Datenschutztext um die Kopie ergänzen, bevor echte Kunden kommen.
+- OFFEN: Ab 29.12. prüfen, ob der tägliche Lauf kommt; `AUTH_SECRET` in Stefans Passwort-App. Datenschutztext um die Kopie ergänzen, bevor echte Kunden kommen.
 
 ## 28.12.2026, 11:52: Privater Speicher (auf main und live)
 - Die App nutzt seit 11:41 Uhr `stundello-privat` (Private, Frankfurt), leer begonnen, Schalter `PRIVAT_READ_WRITE_TOKEN`. Nichts wurde kopiert (Stefan: nur Testkonten).
