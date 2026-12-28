@@ -528,6 +528,10 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
   die Tabelle fürs Lohnbüro. Dazu die Versicherungen der Firma mit Erinnerung 30 Tage vor dem Ende (`policyDue` in jobs.ts). Verschlüsselt (secretbox „personal"), nur Person und Leitung,
   jedes Öffnen und jede Ausgabe im Protokoll ohne Werte, nie an ein Sprachmodell oder über den Konnektor, am iPhone nie zwischengespeichert. Die App meldet selbst nichts an Behörden.
   Konfession, Steuerklasse und Kinder werden bewusst nicht gefragt (kommt über ELStAM). Land der Firma bestimmt die Felder (DE, AT, CH).
+- **Maßstab für die Schrift (28.12.2026, 10:09: „perfekte Schrift weight"):** die Anmeldung am iPhone, „Willkommen bei Stundello" mit grauer Zeile darunter. Diese leichten Stärken (`Font.pt`, `tone` in
+  Theme.swift) gelten überall und werden nicht mehr kräftiger gemacht.
+- **Kartennadel klein (28.12.2026, 10:01: „Pin zu groß"):** `GlassPin` 30 pt, mit Gesicht 46 pt. Schwarze Logos (ChatGPT, Cursor) nehmen überall die Schriftfarbe an, im Dunkeln also hell.
+  Adressen enden nie mit „…": passt sie nicht in eine Zeile, stehen Straße und Ort untereinander.
 - **Foto-Pflicht:** `needsPhoto` an der Aufgabe, geprüft in `lib/task-photo.ts` und in den Apps (`photoMissing`). Ohne Foto nimmt der Server die Abgabe nicht an (409).
 - **Antworten:** jede Benachrichtigung mit `replyTo` lässt sich beantworten (iPhone `NoteReplySheet`, Web `NoteReply`, Android `NoteReply`), auf Wunsch mit Wirkung (`wumms`, `laut`, `sanft`, `konfetti`).
 - **3D-Figuren:** Gebäude und Marktstand ausführlich (`scripts/figuren/fein.html`), Schlüssel, Chat, Kalender und Aufgaben schlicht (`szene.html`). Weiß, Hellblau, Sand, kein Podest, kein Dunkelblau.

@@ -368,7 +368,7 @@ struct PersonMapSheet: View {
             if let geo {
                 let coord = CLLocationCoordinate2D(latitude: geo.lat, longitude: geo.lng)
                 Map(initialPosition: .region(MKCoordinateRegion(center: coord, latitudinalMeters: 700, longitudinalMeters: 700))) {
-                    Annotation(person.displayName, coordinate: coord, anchor: .bottom) { GlassPin(size: 54) { Avatar(name: person.displayName, size: 42, email: person.email, live: false) } }.annotationTitles(.hidden)
+                    Annotation(person.displayName, coordinate: coord, anchor: .bottom) { GlassPin(size: 46) { Avatar(name: person.displayName, size: 36, email: person.email, live: false) } }.annotationTitles(.hidden)
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
             }

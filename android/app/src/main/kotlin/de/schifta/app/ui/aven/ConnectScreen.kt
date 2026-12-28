@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
 import de.schifta.app.ui.theme.painterResource
 import androidx.compose.ui.res.stringResource
@@ -206,8 +207,9 @@ private fun Client(name: String, @DrawableRes mark: Int, onClick: () -> Unit) {
         Modifier.padding(bottom = 8.dp).fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(c.paper).clickable(role = Role.Button, onClick = onClick).heightIn(min = 68.dp).padding(start = 12.dp, end = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(46.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) {
-            Image(painterResource(mark), contentDescription = null, modifier = Modifier.size(27.dp))
+        Box(Modifier.size(46.dp).clip(CircleShape).background(if (c.isDark) Color(0xFF22252A) else Color.White), contentAlignment = Alignment.Center) {
+            // Das schwarze ChatGPT-Zeichen nimmt die Schriftfarbe an, sonst verschwindet es im Dunkeln (Stefan, 28.12.2026, 10:01).
+            Image(painterResource(mark), contentDescription = null, modifier = Modifier.size(27.dp), colorFilter = if (mark == R.drawable.brand_openai) ColorFilter.tint(c.ink) else null)
         }
         Spacer(Modifier.width(14.dp))
         Text(name, style = MaterialTheme.typography.titleMedium, color = c.ink, modifier = Modifier.weight(1f))
