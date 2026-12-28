@@ -593,3 +593,9 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Meldung:** wird eine Beanstandung (`source: "schild"`, ohne Absender). Arbeitet gerade genau eine Person am Objekt, ist sie zuständig, die Leitung kann es ändern. Dieselbe Meldung am selben Tag zählt nur hoch (`again`). Fotos werden neu gespeichert, Ort und Gerät fallen weg. Bremsen je Anschluss, Raum und Firma.
 - **Aussehen (28.12.2026, 12:26: „viel moderner"):** Schild himmelblau mit „Alles sauber?" und dem Code auf weißer Karte, Aufkleber weiß. Code nur aus `lib/signs-qr.ts`: weiche Punkte, S in der Mitte, Korrektur H, die Augen außen **nie runder als 0,85** (sonst lesen ältere Geräte ihn nicht). Änderungen daran immer mit zwei Lesern prüfen. Seite nach dem Scan: blauer Kopf, weißes Blatt, eine Frage nach der anderen, Haupttaste fest unten. iPhone: `SignSky`, `SignQR`, `SignPreview`.
 - Den Stand sieht, wer gemeldet hat, beim nächsten Scan (Zettel im Browser, kein Name, keine Adresse).
+
+## Plus und Ultra bucht nur die Firma (28.12.2026)
+
+- Die Inhaberin bucht im Web, das ganze Team ist automatisch dabei. Niemand bucht für sich allein, ein eigenes Plus gibt es nicht mehr. Es gilt überall `tarifIdOf(company)`. Grund ist auch Apples Regel 3.1.3(c): Die iPhone-App darf einen im Web gekauften Tarif nur freischalten, wenn er an Firmen für ihre Beschäftigten verkauft wird.
+- Freigeschaltet wird nur nach einer Zahlung (`applySubscription` in `lib/billing.ts`). Ohne `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` und eine Steuer-Angabe (`docs/stripe.md`) lässt sich nichts buchen, und es gibt dann auch keine Buchen-Taste. Ausnahmen: Beispiel-Firma und Inhaber aus `SCHIFTA_TARIF_FREI`.
+- Prüfung: `npx tsx scripts/abrechnung-check.ts` (Attrappe, kein Netz).
