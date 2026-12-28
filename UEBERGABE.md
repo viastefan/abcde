@@ -11,6 +11,14 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - OFFEN: Stefan trägt `STUNDELLO_DATABASE_PASSWORD` in Vercel ein (nur Production). `SCHIFTA_DATA_BACKEND=postgres` erst direkt vor dem Live-Gang. Danach Branch auf main und live, nie vorher: `/datenschutz` und `/daten` nennen hier schon Supabase.
 - OFFEN: Verbindung aus Vercel zu Supabase ist noch nie gelaufen. Nach dem Live-Gang Anmeldung, Foto und Hintergrund-Lauf prüfen.
 
+## 28.12.2026, 14:45: Anfragen und Support automatisch, Push aufs Handy (Branch, NICHT live)
+- Vorher kam von Website-Anfragen vermutlich nichts bei Stefan an: Mail und Liste hingen an `SCHIFTA_LEADS_TO`, und die Variable fehlt in der Vercel-Liste vom 28.12.
+- Neu: `lib/anfragen.ts`, Seite `/anfragen` mit eigenem Zeichen für den Home-Bildschirm, Push über die vorhandenen VAPID-Schlüssel. Regeln in AGENTS.md.
+- Geprüft: `anfragen-check` (nachgebauter Push-Dienst), Bilder hell, dunkel, breit. Nicht geprüft: Push auf einem echten iPhone, Versand über Resend.
+- OFFEN nach dem Live-Gang: Stefan legt `/anfragen` auf den Home-Bildschirm und schaltet Push ein, dann eine Testanfrage schicken.
+- Normale Mails an info@ lösen keinen Push der App aus, die meldet die Gmail-App.
+
+
 ## 28.12.2026: Plus und Ultra nur für Firmen (auf main, NICHT live)
 - Eigenes Plus für Einzelne ist weg (Server, Web, Texte). Ohne Stripe-Schlüssel antwortet das Buchen mit 503, vorher gab es Plus und Ultra geschenkt. Nach der Kasse öffnet `?tarif=gebucht` die Tarife und wartet auf die Freischaltung. Gekündigte Firmen ohne Stripe-Abo stuft der Zeit-Job nach der Frist zurück.
 - Firmen, die schon ohne Bezahlung auf Plus oder Ultra stehen, bleiben so. Vor dem ersten Kunden durchsehen.
