@@ -178,7 +178,6 @@ struct ContractsNativeView: View {
                         .buttonStyle(PressStyle())
                     }
                 }
-                .padding(.horizontal, 4)
             }
         }
     }

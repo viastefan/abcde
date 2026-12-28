@@ -844,7 +844,6 @@ private struct VacationEditSheet: View {
                         .buttonStyle(PressStyle())
                     }
                 }
-                .padding(.horizontal, 4)
             }
             if let left = person.lastYearLeft, left > 0 {
                 QuietButton(title: T("%@ Tage vom Vorjahr übernehmen", AbsencesView.num(left))) { save(["carry": true, "days": left]) }

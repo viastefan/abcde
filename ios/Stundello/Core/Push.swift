@@ -126,7 +126,7 @@ struct PushGroups: View {
     var body: some View {
         if push.ready {
             VStack(alignment: .leading, spacing: 10) {
-                Text(T("Aus dem Betrieb")).sectionHead().padding(.leading, 4).padding(.top, 14)
+                Text(T("Aus dem Betrieb")).sectionHead().padding(.top, 14)
                 VStack(spacing: 0) {
                     ForEach(Push.groups.filter { state.marketOn || $0.id != "markt" }) { g in
                         row(g.icon, g.title, Binding(get: { push.isOn(g) }, set: { push.set(g, $0) }))
