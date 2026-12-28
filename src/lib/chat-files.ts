@@ -1,6 +1,6 @@
 import { randomUUID } from "crypto";
 import { readFile } from "fs/promises";
-import { activeBackend, deleteJson, getJson, localFilePath, putFile, putJson, readBlobFile } from "./store";
+import { filesInBlob, deleteJson, getJson, localFilePath, putFile, putJson, readBlobFile } from "./store";
 import type { ChatFile } from "./types";
 
 /**
@@ -86,7 +86,7 @@ export const fileMeta = (companyId: string, id: string) => getJson<Meta>(metaPat
 
 export async function fileData(m: Meta): Promise<Buffer | null> {
   if (m.data) return Buffer.from(m.data, "base64");
-  if (activeBackend() === "blob") return (await readBlobFile(m.path))?.data || null;
+  if (filesInBlob()) return (await readBlobFile(m.path))?.data || null;
   const full = localFilePath(m.path);
   return full ? readFile(full).catch(() => null) : null;
 }

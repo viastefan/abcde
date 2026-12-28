@@ -422,7 +422,7 @@ const sysData = await sysRes.json().catch(() => ({}));
 step(
   "System-Status ehrlich",
   sysRes.status === 200 &&
-    ["memory", "blob", "file"].includes(sysData.dataBackend) &&
+    ["memory", "blob", "file", "postgres"].includes(sysData.dataBackend) &&
     typeof sysData.dataDurable === "boolean" &&
     typeof sysData.appUrlSet === "boolean" &&
     typeof sysData.festagConfigured === "boolean" &&
@@ -1751,7 +1751,7 @@ const health = await healthRes.json().catch(() => ({}));
 step("Backend: Gesundheits-Endpunkt antwortet", healthRes.status === 200 && health.ok === true && health.app === "schifta");
 step(
   "Backend: Gesundheit zeigt Modi statt Geheimnisse",
-  ["memory", "blob", "file"].includes(health.data?.backend) &&
+  ["memory", "blob", "file", "postgres"].includes(health.data?.backend) &&
     typeof health.data?.durable === "boolean" &&
     typeof health.mail?.configured === "boolean" &&
     !JSON.stringify(health).includes("RESEND_API_KEY") &&
@@ -1775,7 +1775,7 @@ step(
     typeof sys7.mailQueue?.pending === "number" &&
     typeof sys7.authSecretStrong === "boolean" &&
     typeof sys7.cronConfigured === "boolean" &&
-    ["memory", "blob", "file"].includes(sys7.dataBackend),
+    ["memory", "blob", "file", "postgres"].includes(sys7.dataBackend),
 );
 
 /* 47) Bündel 7 — Mail-Warteschlange: Willkommens-Mail des neuen Zugangs

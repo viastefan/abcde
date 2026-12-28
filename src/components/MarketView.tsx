@@ -8,6 +8,7 @@
  * von „Heute", wenn jemand ohne Firma arbeitet.
  */
 import { WordLoader } from "@/components/Logo";
+import { everyActive } from "@/lib/active";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
 import { ALERT_MIN, gigMinutes, gigPay, GIG_COLOR, GIG_KINDS, RADII, TEAM_MAX, type BookingView, type GigKind, type GigView, type MarketData, type Match, type PersonPublic, type Skills } from "@/lib/market-data";
@@ -251,7 +252,7 @@ export default function MarketView({ home = false }: { home?: boolean }) {
   }, [take, km]);
   useEffect(() => {
     void load();
-    const i = window.setInterval(() => void load(), 30_000);
+    const i = everyActive(() => void load(), 30_000);
     const on = () => void load();
     document.addEventListener("visibilitychange", on);
     return () => { window.clearInterval(i); document.removeEventListener("visibilitychange", on); };

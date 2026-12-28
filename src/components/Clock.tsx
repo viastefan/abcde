@@ -2,6 +2,7 @@
 
 
 import { createPortal } from "react-dom";
+import { everyActive } from "@/lib/active";
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { enqueueStamp, flushQueue, loadQueue, type QueuedStamp } from "@/lib/offlinequeue";
 import { patchShiftWithRetry } from "@/lib/shiftaction";
@@ -1086,7 +1087,7 @@ export default function Clock({
       if (alive && d) setCrewData({ projects: d.projects || [], team: d.team || [] });
     };
     void load();
-    const iv = setInterval(() => void load(), 60000);
+    const iv = everyActive(() => void load(), 60000);
     return () => {
       alive = false;
       clearInterval(iv);

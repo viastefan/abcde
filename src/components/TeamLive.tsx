@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { everyActive } from "@/lib/active";
 import { useT } from "@/lib/i18n/client";
 import Avatar from "./Avatar";
 import ObjectIcon from "./ObjectIcon";
@@ -121,7 +122,7 @@ export default function TeamLive({
       if (d && Array.isArray(d.team)) setLoaded({ team: d.team, isAdmin: Boolean(d.isAdmin) });
     };
     void load();
-    const t = setInterval(() => void load(), 60_000);
+    const t = everyActive(() => void load(), 60_000);
     return () => {
       alive = false;
       clearInterval(t);

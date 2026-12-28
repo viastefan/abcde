@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { everyActive } from "@/lib/active";
 import EmptyState from "./EmptyState";
 import Avatar from "./Avatar";
 import LightMap, { siteColor, type LightMapMarker } from "./LightMap";
@@ -94,7 +95,7 @@ export default function LiveOverview({ hoursOnly = false }: { hoursOnly?: boolea
       if (alive && res?.ok) setData(await res.json());
     };
     void load();
-    const t = setInterval(() => {
+    const t = everyActive(() => {
       void load();
       setTick((x) => x + 1);
     }, 30000);

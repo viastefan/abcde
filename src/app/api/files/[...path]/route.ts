@@ -3,7 +3,7 @@ import { readFile } from "fs/promises";
 import { currentUser } from "@/lib/session";
 import { findUser } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
-import { activeBackend, getJson, localFilePath, readBlobFile } from "@/lib/store";
+import { filesInBlob, getJson, localFilePath, readBlobFile } from "@/lib/store";
 import { belongsTo } from "@/lib/workdata";
 import type { Shift, Task } from "@/lib/types";
 
@@ -111,7 +111,7 @@ export async function GET(
     return NextResponse.json({ error: "Kein Zugriff." }, { status: 403 });
   }
   let data: Buffer;
-  if (activeBackend() === "blob") {
+  if (filesInBlob()) {
     // Private Blob-Ablage (SCHIFTA_BLOB_PRIVATE_TOKEN): Ausspielen nur
     // über diese login-geschützte Route mit dem Server-Schlüssel.
     const file = await readBlobFile(rel);
