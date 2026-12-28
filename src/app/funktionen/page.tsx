@@ -41,7 +41,7 @@ const groups: (Group & { icon: string })[] = [
     icon: "uhr",
     intro: "Ein Klick am Einsatzort — Zeit und Standort sind erfasst, der Rest läuft von selbst.",
     screen: {
-      img: "/screens/pause.png?v=10",
+      img: "/screens/pause.png?v=11",
       alt: "Stundello Arbeitsuhr mit laufender Pause",
       title: "Arbeitsuhr mit Pausen",
       text: "Ein Klick startet, ein Klick pausiert — die Pause steht als eigene Zeile im Stundenzettel.",
@@ -70,7 +70,7 @@ const groups: (Group & { icon: string })[] = [
     icon: "kalender",
     intro: "Einmal anlegen, was wann wo zu tun ist — die Einsätze entstehen von selbst.",
     screen: {
-      img: "/screens/kalender.png?v=10",
+      img: "/screens/kalender.png?v=11",
       alt: "Stundello Monats-Kalender mit Team-Planung",
       title: "Putzpläne & Monats-Kalender",
       text: "Wiederkehrende Pläne je Objekt erzeugen die Einsätze von selbst — der Monat auf einen Blick.",
@@ -146,7 +146,7 @@ const groups: (Group & { icon: string })[] = [
     icon: "team",
     intro: "Firma anlegen, Team einladen, kurze Wege — alles in derselben App.",
     screen: {
-      img: "/screens/chat.png?v=10",
+      img: "/screens/chat.png?v=11",
       alt: "Stundello Team-Chat",
       title: "Team-Chat",
       text: "Kurze Wege im Team — Nachrichten dort, wo auch die Einsätze stehen.",
@@ -288,9 +288,9 @@ export default function FunktionenPage() {
         <h2>Im Büro am Rechner.</h2>
         <p className="kon-p">Heute, Plan, Team und Objekte in einem Fenster. Am Rechner genauso wie auf dem Handy.</p>
         <figure className="fnx-film">
-          <video autoPlay muted loop playsInline preload="metadata" poster="/media/buero/buero-desktop-poster.webp?v=10" aria-label="Stundello am Rechner im Büro: Heute, Plan, Team und Objekte">
-            <source src="/media/buero/buero-desktop-m.mp4?v=10" type="video/mp4" media="(max-width: 860px)" />
-            <source src="/media/buero/buero-desktop.mp4?v=10" type="video/mp4" />
+          <video autoPlay muted loop playsInline preload="metadata" poster="/media/buero/buero-desktop-poster.webp?v=11" aria-label="Stundello am Rechner im Büro: Heute, Plan, Team und Objekte">
+            <source src="/media/buero/buero-desktop-m.mp4?v=11" type="video/mp4" media="(max-width: 860px)" />
+            <source src="/media/buero/buero-desktop.mp4?v=11" type="video/mp4" />
           </video>
         </figure>
       </section>
@@ -312,7 +312,7 @@ export default function FunktionenPage() {
         <div className="fnx-spiel">
           <div className="fnx-spiel-bild">
             <i className="mu mu-sand" aria-hidden />
-            <Iphone src="/screens/fortschritt.png?v=10" alt="Stundello Fortschritt: Level, Coins, Pokale und Prämien" />
+            <Iphone src="/screens/fortschritt.png?v=11" alt="Stundello Fortschritt: Level, Coins, Pokale und Prämien" />
           </div>
           <div className="sbn-k3 fnx-k2">
             {[

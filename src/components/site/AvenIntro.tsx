@@ -135,7 +135,7 @@ export default function AvenIntro({ titel }: { titel?: string } = {}) {
 
   // Bilder des Films sofort vorladen, damit die Szenen nicht erst weiß sind.
   useEffect(() => {
-    const urls = [...OBJ.map((o) => o.img), "/media/mockups/ki-sagen.webp?v=10", "/media/mockups/ki-pruefen.webp?v=10", "/media/mockups/ki-fertig.webp?v=10"];
+    const urls = [...OBJ.map((o) => o.img), "/media/mockups/ki-sagen.webp?v=11", "/media/mockups/ki-pruefen.webp?v=11", "/media/mockups/ki-fertig.webp?v=11"];
     urls.forEach((u) => { const im = new Image(); im.decoding = "async"; im.src = u; });
   }, []);
 
@@ -216,7 +216,7 @@ export default function AvenIntro({ titel }: { titel?: string } = {}) {
         <div className={`afm-stage${szene === 0 || szene === 2 ? " has-ph" : ""}${szene === 1 ? " is-col" : ""}${dir ? (dir > 0 ? " from-r" : " from-l") : ""}`} key={`b${szene}`} onPointerDown={down} onPointerUp={up} onPointerCancel={() => { x0.current = null; }} onWheel={rad} aria-hidden>
           {szene === 0 && (
             <>
-              <span className={`fb-ph${zeige(2) ? " is-on" : ""}`}><img src="/media/mockups/ki-sagen.webp?v=10" alt="" width={300} height={649} draggable={false} /></span>
+              <span className={`fb-ph${zeige(2) ? " is-on" : ""}`}><img src="/media/mockups/ki-sagen.webp?v=11" alt="" width={300} height={649} draggable={false} /></span>
               <div className="fb-chat">
                 <div className="fb-msgs">
                   <div className={`fb fb-me${zeige(2) ? " is-on" : ""}`}>
@@ -261,7 +261,7 @@ export default function AvenIntro({ titel }: { titel?: string } = {}) {
           )}
           {szene === 2 && (
             <>
-              <span className={`fb-ph${zeige(1) ? " is-on" : ""}`}><img src={step >= 3 ? "/media/mockups/ki-fertig.webp?v=10" : "/media/mockups/ki-pruefen.webp?v=10"} alt="" width={300} height={649} draggable={false} /></span>
+              <span className={`fb-ph${zeige(1) ? " is-on" : ""}`}><img src={step >= 3 ? "/media/mockups/ki-fertig.webp?v=11" : "/media/mockups/ki-pruefen.webp?v=11"} alt="" width={300} height={649} draggable={false} /></span>
               <div className="fb-chat">
                 <div className="fb-msgs">
                   <div className={`fb fb-ai fb-wide${zeige(1) ? " is-on" : ""}`}>

@@ -65,7 +65,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - App-Bilder und Filme auf der ganzen Website sind neu (Web-App und iPhone, Stand 27.12.). iPhone-Bilder kommen aus dem Zweig `website-bilder`, Ergebnis in `website-bilder-ablage`; beide nie in main zusammenführen.
 - `photos/film/kraft-2.webp`: Namensschild auf dem Hemd entfernt, es stand ein anderer Name darauf als auf der Karte.
 - Nicht geprüft: Scrollen auf einem echten iPhone.
-- Desktop-Bilder und Filme der Website aus der neuen Desktop-App vom 28.12. (NUR lokal, wartet auf Stefans Ja): `media/funktionen`, `media/buehne`, `media/buero`, alle mit `?v=10`. Ändert sich die Desktop-App sichtbar, neu aufnehmen. In der App ist „Pause“ jetzt so hoch wie „Beenden“ (`desk-neu.css`). sw v514.
+- Desktop-Bilder und Filme der Website aus der neuen Desktop-App vom 28.12. (NUR lokal, wartet auf Stefans Ja): `media/funktionen`, `media/buehne`, `media/buero`, alle mit `?v=11`. Ändert sich die Desktop-App sichtbar, neu aufnehmen. In der App ist „Pause“ jetzt so hoch wie „Beenden“ (`desk-neu.css`). sw v518.
 - Gemalte Hintergründe, Fenster mit Tab-Leiste, neuer Fuß, Nello ohne Transkript (28.12., NUR lokal, wartet auf Stefans Ja): Regeln am Ende von AGENTS.md, Stile in `reise.css`.
 - Marktplatz (28.12., NUR lokal, wartet auf Stefans Ja): Viertel, Raum und Karte neu gemalt gerechnet (`scripts/viertel.py`), Bühne als Programmfenster mit Reitern, Beta als kleines Schild über der Überschrift. Auf niedrigen Handys rechnet `mass()` die Stadt so klein, dass sie zwischen Kopfzeile und Beta-Schild passt. Wunsch-Garantie im selben Stil (`scripts/wunsch.py`).
 - Überschriften der ganzen Website 12 Einheiten kräftiger (512 und 572), Regel in `reise.css` (28.12., NUR lokal, wartet auf Stefans Ja).
