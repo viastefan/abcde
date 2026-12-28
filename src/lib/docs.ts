@@ -354,7 +354,7 @@ const GROUPS: DocGroup[] = [
               "Bezahlt wird direkt vom Betrieb, auf deine Rechnung. Stundello nimmt kein Geld entgegen.",
               "Unter 15 € je Stunde lässt sich kein Auftrag einstellen, auch nicht als Festpreis.",
               "Vorher steht nur der Ort da. Die genaue Adresse und den Kontakt sieht nur, wer eine Zusage hat.",
-              "Bist du angestellt, geht das trotzdem, wenn du daneben ein Gewerbe hast. Die Aufträge deines eigenen Arbeitgebers siehst du nicht. Sprich eine Nebentätigkeit vorher mit ihm ab.",
+              "Bist du angestellt, geht das trotzdem, wenn du daneben ein Gewerbe hast. Die Aufträge deines eigenen Arbeitgebers siehst du nicht, zusätzliche Zeit dort gehört in den Dienstplan. Sprich eine Nebentätigkeit vorher mit ihm ab.",
             ],
           },
           {
@@ -363,7 +363,7 @@ const GROUPS: DocGroup[] = [
               "Der Marktplatz ist für einzelne Aufträge. Er ersetzt kein Personal und keinen Dienstplan.",
               "Gib nur das Ergebnis vor. Wie die Arbeit gemacht wird, entscheidet, wer sie übernimmt, am besten mit eigenem Werkzeug.",
               "Ein Gewerbeschein allein reicht nicht. Arbeitet jemand wie Angestellte, zahlt der Betrieb Beiträge nach.",
-              "Ab dem vierten Tag in 90 Tagen beim selben Betrieb zeigen wir einen Hinweis, nach acht Tagen ist Schluss. Auch eine GmbH mit nur einer Person schützt nicht. Diese Grenze ist unsere, das Gesetz nennt keine Zahl.",
+              "Ab dem vierten Tag in 90 Tagen beim selben Betrieb zeigen wir einen Hinweis, nach acht Tagen ist Schluss. Es zählen nur Aufträge aus dem Marktplatz, normale Schichten von Angestellten nie. Auch eine GmbH mit nur einer Person schützt nicht. Diese Grenze ist unsere, das Gesetz nennt keine Zahl.",
               "Im Zweifel klärt die Deutsche Rentenversicherung den Status, auf Antrag schon vor dem Start.",
             ],
           },

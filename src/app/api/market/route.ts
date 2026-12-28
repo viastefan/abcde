@@ -132,10 +132,13 @@ export async function POST(req: Request) {
   const checked = async (people: { email: string; name: string }[]) => {
     for (const p of people) if (!passOk(await getPass(p.email))) throw new MarketError(low(p.email) === email ? "Schalte dich zuerst frei, dann kannst du Aufträge annehmen." : `${p.name.split(" ")[0]} ist noch nicht freigeschaltet.`, 403);
   };
-  /** Wer ständig für denselben Betrieb arbeitet, gilt schnell als angestellt. Das gilt auch für eine Ein-Personen-GmbH (BSG 20.07.2023), darum gibt es keine Ausnahme. */
+  /** Gezählt werden nur Zusagen aus dem Marktplatz, nie Schichten aus dem Dienstplan. Wer ständig für denselben Betrieb arbeitet, gilt schnell als angestellt. Das gilt auch für eine Ein-Personen-GmbH (BSG 20.07.2023), darum gibt es keine Ausnahme. */
   const notStaff = async (g: Gig, people: { email: string; name: string }[], leadAsks: boolean) => {
     const all = await listGigs(w.demo);
     for (const p of people) {
+      // Wer dort angestellt ist, arbeitet im Dienstplan, nie zusätzlich auf Rechnung. Gilt auch für Leute, die als Team mitkommen.
+      const u = await findUser(p.email);
+      if (u && employersIds(u, await adminCompanyOf(u)).has(g.companyId)) throw new MarketError(leadAsks ? `${p.name.split(" ")[0]} arbeitet schon bei euch. Plant die Zeit im Dienstplan, nicht über den Marktplatz.` : low(p.email) === email ? "Du arbeitest schon in diesem Betrieb. Zusätzliche Zeit gehört in den Dienstplan, nicht in den Marktplatz." : `${p.name.split(" ")[0]} arbeitet schon in diesem Betrieb und kann hier nicht mitkommen.`, 403);
       if (bondOf(p.email, g, all) <= BOND.stop) continue;
       const who = !leadAsks && low(p.email) === email ? "Du warst" : `${p.name.split(" ")[0]} war`;
       throw new MarketError(`${who} schon an ${BOND.stop} Tagen in ${BOND.days} Tagen für ${leadAsks ? "euch" : g.companyName} da. Hier stoppen wir, weil das nach fester Anstellung aussieht.${leadAsks ? " Stellt die Person an oder klärt den Status vorher bei der Rentenversicherung." : ""}`, 409);
