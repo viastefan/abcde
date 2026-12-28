@@ -1,5 +1,5 @@
 import { readFile } from "fs/promises";
-import { activeBackend, localFilePath, readBlobFile } from "./store";
+import { filesInBlob, localFilePath, readBlobFile } from "./store";
 
 const FILE = /^\/api\/files\/(tmax\/[^?#]+)$/;
 
@@ -16,7 +16,7 @@ export async function storedFile(url: string): Promise<Buffer | null> {
     if (own) {
       const rel = own[1].split("/").map(decodeURIComponent).join("/");
       if (rel.split("/").some((s) => s === ".." || !s)) return null;
-      if (activeBackend() === "blob") return (await readBlobFile(rel))?.data || null;
+      if (filesInBlob()) return (await readBlobFile(rel))?.data || null;
       const full = localFilePath(rel);
       return full ? await readFile(full) : null;
     }

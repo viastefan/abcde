@@ -13,6 +13,7 @@
  * auch dort oben im Inhalt, der Avatar-Knopf nur mobil.
  */
 import { useLayoutEffect, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { everyActive } from "@/lib/active";
 import { createPortal } from "react-dom";
 import type { AppNotification } from "@/lib/types";
 import { getActiveSite, getAutoSwitch, setActiveSite, setAutoSwitch, SITE_EVENT } from "@/lib/site-context";
@@ -218,7 +219,7 @@ export default function AppTopBar({
 
   useEffect(() => {
     void load();
-    const t = setInterval(() => void load(), 60_000);
+    const t = everyActive(() => void load(), 60_000);
     const onFocus = () => void load();
     window.addEventListener("focus", onFocus);
     return () => {

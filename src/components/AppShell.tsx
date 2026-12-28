@@ -1,6 +1,7 @@
 "use client";
 
 import { isValidElement, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { everyActive } from "@/lib/active";
 import { useRouter } from "next/navigation";
 import { BRAND } from "@/lib/brand";
 import { TARIFE, preisLabelFuer, tarifIdOf, type TarifId } from "@/lib/tarif";
@@ -1663,7 +1664,7 @@ export default function AppShell({
     void loadShifts();
     void loadUnread();
     void loadCompany();
-    const t = setInterval(() => void loadUnread(), 45000);
+    const t = everyActive(() => void loadUnread(), 45000);
     const onCompany = () => void loadCompany();
     window.addEventListener("schifta:company-changed", onCompany);
     // Schicht aus dem Plus-Menü gestartet (Stefan, 12.12.2026,
@@ -1694,8 +1695,7 @@ export default function AppShell({
     // der Bildschirm erst beim Zurückkehren in die App oder nach einem
     // Neuladen — ein neues Mitglied oder eine gestartete Schicht eines
     // Kollegen blieb unsichtbar. Im Hintergrund ruht der Takt.
-    const live = setInterval(() => {
-      if (document.visibilityState === "hidden") return;
+    const live = everyActive(() => {
       void loadShifts();
       void loadCompany();
       window.dispatchEvent(new Event("schifta:live-tick"));
@@ -1703,8 +1703,10 @@ export default function AppShell({
     // Kein Sekunden-Puls mehr (Stefan, 27.12.2026: „stell das unbedingt aus“, Vercel-Kosten).
     // Aktuell wird beim Öffnen, beim Zurückkehren, nach eigenen Aktionen und im 45-s-Takt oben.
     window.addEventListener("focus", onWake);
+    window.addEventListener("schifta:awake", onWake);
     document.addEventListener("visibilitychange", onWake);
     return () => {
+      window.removeEventListener("schifta:awake", onWake);
       clearInterval(t);
       clearInterval(live);
       window.removeEventListener("schifta:company-changed", onCompany);

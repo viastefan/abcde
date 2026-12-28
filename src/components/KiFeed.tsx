@@ -1,6 +1,7 @@
 "use client";
 
 import { useHomeCard } from "@/lib/homeCards";
+import { everyActive } from "@/lib/active";
 import BrandLogo, { BRAND_NAME } from "./BrandLogo";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -136,7 +137,7 @@ export default function KiFeed({ className = "" }: { className?: string }) {
   useEffect(() => {
     void load();
     const tick = () => document.visibilityState === "visible" && void load();
-    const t = window.setInterval(tick, 20000);
+    const t = everyActive(tick, 20000);
     const clock = window.setInterval(() => setNow(Date.now()), 30_000);
     window.addEventListener("schifta:live-tick", tick);
     document.addEventListener("visibilitychange", tick);
