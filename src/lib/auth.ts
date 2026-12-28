@@ -85,9 +85,22 @@ export function readSessionToken(token: string | undefined): SessionUser | null 
 const userPath = (email: string) => `tmax/users/${encodeURIComponent(email.toLowerCase())}.json`;
 
 export async function findUser(email: string): Promise<StoredUser | null> {
-  const user = await getJson<StoredUser>(userPath(email));
+  const user = await getJson<StoredUser>(userPath(email)) || freshDemo(email);
   rememberHome(user);
   return user;
+}
+
+/**
+ * Beispiel-Konten, die diese Anfrage eben noch gelesen hat (28.12.2026). Direkt nach dem Anlegen eines Demo-Raums liefert die
+ * Ablage ein Konto mal und mal nicht: die Sitzung fand es, der nächste Zugriff nicht mehr, und die Demo endete mit „Dein Konto
+ * wurde nicht gefunden" (Android-Prüfstand). Gilt nur für Demo-Sitzungen und nur drei Sekunden.
+ */
+const demoSeen = new Map<string, { user: StoredUser; at: number }>();
+export const rememberDemo = (user: StoredUser) => void demoSeen.set(user.email.toLowerCase(), { user, at: Date.now() });
+export const forgetDemo = () => demoSeen.clear();
+function freshDemo(email: string): StoredUser | null {
+  const s = demoSeen.get(email.trim().toLowerCase());
+  return s && Date.now() - s.at < 3000 ? structuredClone(s.user) : null;
 }
 
 export async function saveUser(user: StoredUser): Promise<void> {

@@ -206,7 +206,8 @@ final class AppState: ObservableObject {
     /// Demo-Zugang: `POST /api/auth/demo` mit `{ "as": "admin" | "worker" }`.
     func signInDemo(asWorker: Bool) async throws {
         let _: OKResponse = try await api.request("POST", "api/auth/demo", body: ["as": asWorker ? "worker" : "admin"])
-        try await enter(demo: true)
+        // Das Beispiel-Konto ist direkt nach dem Anlegen manchmal einen Moment nicht lesbar: dann kurz warten und noch einmal.
+        do { try await enter(demo: true) } catch { try await Task.sleep(nanoseconds: 1_500_000_000); try await enter(demo: true) }
         // Sicherheitsnetz (22.12.2026): Liefert die Ablage kurz noch den alten Stand, steht die Demo-Firma nicht da und
         // die App zeigte „Wie arbeitest du?". Dann ein paar Mal nachfragen und alles neu laden, statt so stehen zu bleiben.
         guard company?.company == nil else { return }
