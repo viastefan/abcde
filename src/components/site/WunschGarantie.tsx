@@ -16,6 +16,7 @@ import { GARANTIE_EUR, euro } from "@/lib/tarif";
 export const HakenKlein = () => <svg viewBox="0 0 16 16" aria-hidden><path d="M3 8.6l3.3 3.3L13 4.8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
 const BILDER = 36;
+const PX = 1200;
 /** Bis zu diesem Bild läuft der Kran je Schritt: schreiben, prüfen, angenommen, bauen, live. */
 const HALT = [2, 8, 15, 28, 35];
 const DAUER = [500, 1300, 1200, 2100, 3600];
@@ -38,8 +39,8 @@ function Kran({ ziel, nah }: { ziel: number; nah: boolean }) {
       const b = im.current[k];
       if (!g || !b?.naturalWidth || gemalt.current === k) return;
       gemalt.current = k;
-      g.clearRect(0, 0, 900, 900);
-      g.drawImage(b, 0, 0, 900, 900);
+      g.clearRect(0, 0, PX, PX);
+      g.drawImage(b, 0, 0, PX, PX);
     };
     const bild = (z: number) => {
       const dt = Math.min(64, z - alt || 16); alt = z;
@@ -50,11 +51,13 @@ function Kran({ ziel, nah }: { ziel: number; nah: boolean }) {
       lauf = Math.abs(soll.current - jetzt.current) > 0.01 ? requestAnimationFrame(bild) : 0;
     };
     weiter.current = () => { if (!lauf) { alt = performance.now(); lauf = requestAnimationFrame(bild); } };
+    // Am Rechner die scharfe Fassung (1200), am Handy reicht die kleine (800).
+    const ort = window.matchMedia("(min-width: 861px)").matches ? "/media/wunsch/gross" : "/media/wunsch";
     im.current = Array.from({ length: BILDER }, (_, i) => {
       const b = new Image();
       b.decoding = "async";
       b.onload = () => { if (i === 0 || i === Math.round(soll.current)) { gemalt.current = -1; weiter.current(); male(); } };
-      b.src = `/media/wunsch/w${i}.webp?v=2`;
+      b.src = `${ort}/w${i}.webp?v=2`;
       return b;
     });
     return () => { cancelAnimationFrame(lauf); im.current = []; };
@@ -64,7 +67,7 @@ function Kran({ ziel, nah }: { ziel: number; nah: boolean }) {
     if (prefersReducedMotion()) jetzt.current = ziel;
     weiter.current();
   }, [ziel, nah]);
-  return <canvas ref={cv} width={900} height={900} className="wg-kran" />;
+  return <canvas ref={cv} width={PX} height={PX} className="wg-kran" />;
 }
 
 function Buehne() {
