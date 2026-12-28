@@ -5,6 +5,12 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 28.12.2026, 14:50: Datensätze in die Datenbank (Branch `claude/speicher-guenstig`, NICHT auf main, NICHT live)
+- Ziel: unter 10 Cent am Tag. Abfragen ruhen ohne Zuschauer (`lib/active.ts`), Datensätze in Postgres (`lib/store-db.ts`), Dateien bleiben im Blob. Messwerte und Ablauf: `docs/speicher-datenbank.md`.
+- Supabase-Projekt `stundello` in Frankfurt steht, Tabelle leer und geprüft. Datensicherung kann Datenbank und Blob.
+- OFFEN: Stefan trägt `STUNDELLO_DATABASE_URL` und `SCHIFTA_DATA_BACKEND=postgres` in Vercel ein (nur Production). Danach Branch auf main und live, nie vorher: `/datenschutz` und `/daten` nennen hier schon Supabase.
+- OFFEN: Verbindung aus Vercel zu Supabase ist noch nie gelaufen. Nach dem Live-Gang Anmeldung, Foto und Hintergrund-Lauf prüfen.
+
 ## 28.12.2026, 14:20: stundello.com, info@stundello.com überall (Branch, NICHT live)
 - stundello.com und www.stundello.com leiten über Vercel (308) auf www.stundello.de. DNS liegt bei IONOS. Postfach info@stundello.com bei IONOS, support@stundello.com leitet dorthin.
 - Kontakt und Support überall info@stundello.com (`lib/kontakt.ts`, `lib/anbieter.ts`, `AppConfig.swift`, `build.gradle.kts`). Antworten auf App-Mails gehen dorthin; Mails einer Firma an ihre Kunden tragen keine Antwortadresse (`replyTo: null`).

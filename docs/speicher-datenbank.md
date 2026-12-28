@@ -19,10 +19,11 @@ Im Blob ist jeder Datensatz eine eigene Datei, und jeder Zugriff kostet. Gemesse
 - Der Hintergrund-Lauf lässt Demo-Firmen und Demo-Konten aus.
 
 ## Einschalten
-1. Supabase-Projekt `stundello` in **Frankfurt (eu-central-1)** anlegen, `scripts/speicher-datenbank.sql` ausführen.
+1. Erledigt 28.12.2026: Supabase-Projekt `stundello` (`tdrdiwrmrppqmhqalhnb`, Frankfurt, Gratis-Tarif), Tabelle angelegt. Von außen (anon, authenticated) kein Zugriff.
 2. In Vercel (Projekt stundello, nur Production): `STUNDELLO_DATABASE_URL` (Transaction Pooler, Port 6543) und `SCHIFTA_DATA_BACKEND=postgres`. `PRIVAT_READ_WRITE_TOKEN` bleibt für die Dateien.
-3. Datenschutzerklärung und /daten um Supabase ergänzen, Vertrag zur Auftragsverarbeitung mit Supabase abschließen.
-4. „live". Die Datenbank beginnt leer: alle melden sich neu an. Sollen Daten mit, vorher ein Kopier-Skript bauen.
+3. `/datenschutz` und `/daten` nennen Supabase schon (nur in diesem Branch). Der Text stimmt erst mit dem Schalter: **beides zusammen live stellen**.
+4. „live". Die Datenbank beginnt leer, alle melden sich neu an. Sollen Daten mit: `node scripts/sicherung.mjs sichern`, dann `zurueck --in-den-speicher` mit `ZIEL_TOKEN` und `ZIEL_DATENBANK`.
+5. Datensicherung: „Datensicherung einrichten" noch einmal öffnen und die Adresse der Datenbank eintragen. Vorher keine echten Kunden.
 
 Zurück: beide Variablen entfernen und neu ausrollen. Was in der Zwischenzeit neu war, fehlt dann im Blob.
 

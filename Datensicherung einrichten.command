@@ -33,6 +33,21 @@ if [ "$NEU" = "j" ]; then
   unset T
 fi
 
+# 1b. Datenbank (erst nötig, wenn Stundello seine Datensätze dort ablegt, siehe docs/speicher-datenbank.md)
+if [ -n "$(HOLE stundello-sicherung-datenbank)" ]; then
+  read -k1 "DB?Eine Datenbank ist schon hinterlegt. Ersetzen? (j/n) "; echo
+else
+  read -k1 "DB?Liegen die Datensätze schon in der Datenbank bei Supabase? (j/n) "; echo
+fi
+if [ "$DB" = "j" ]; then
+  echo "Adresse der Datenbank einfügen (dieselbe wie STUNDELLO_DATABASE_URL, beginnt mit postgresql://). Sie bleibt unsichtbar."
+  read -rs "U?Adresse: "; echo
+  U="${U//[[:space:]\"]/}"
+  [[ "$U" =~ '^postgres(ql)?://[^@]+@.+' ]] || ENDE "Das ist keine Adresse einer Datenbank. Es wurde nichts geändert."
+  MERKE stundello-sicherung-datenbank "$U" || ENDE "Der Schlüsselbund hat die Adresse nicht angenommen."
+  unset U
+fi
+
 # 2. Schlüssel der Sicherung
 if [ -z "$(HOLE stundello-sicherung-schluessel)" ]; then
   if [ -d "$ABLAGE/staende" ] && [ -n "$(ls "$ABLAGE/staende")" ]; then
@@ -59,7 +74,7 @@ fi
 # 3. Programm an einen festen Ort, unabhängig vom Projektordner
 mkdir -p "$PROG" "$ABLAGE" "$HOME/Library/LaunchAgents"
 cp scripts/sicherung.mjs "$PROG/sicherung.mjs" || ENDE "Das Programm ließ sich nicht kopieren."
-echo '{"private":true,"type":"module","dependencies":{"@vercel/blob":"2.9.0"}}' > "$PROG/package.json"
+echo '{"private":true,"type":"module","dependencies":{"@vercel/blob":"2.9.0","postgres":"3.4.12"}}' > "$PROG/package.json"
 ( cd "$PROG" && npm install --no-audit --no-fund --silent ) || ENDE "Ein Baustein ließ sich nicht laden. Internet prüfen und noch einmal."
 cat > "$PROG/lauf.sh" <<'LAUF'
 #!/bin/zsh
