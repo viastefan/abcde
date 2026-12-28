@@ -544,6 +544,8 @@ struct CompanyResponse: Decodable {
     var myMemberRole: String?
     /// Arbeitet auf eigene Rechnung, ohne Firma: „Heute" ist der Marktplatz.
     var freelance: Bool?
+    /// Schalter auf dem Server (lib/market-switch.ts). Nur ein klares Nein blendet ihn aus.
+    var market: Bool?
 }
 
 /// Objekt-Datensatz aus `/api/sites` (Adresse, Hinweis).

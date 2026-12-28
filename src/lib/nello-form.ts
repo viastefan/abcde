@@ -6,6 +6,7 @@
  * unserem Server. Erfunden wird nichts. Gespeichert wird hier nichts: abgeschickt wird immer erst mit der Taste.
  */
 import { extractDateRange } from "./aiparse";
+import { RESULT_MIN } from "./market-rules";
 import { readIncident } from "./incident-read";
 import type { Lang } from "./i18n/core";
 
@@ -52,8 +53,8 @@ const ASK: Record<string, Q> = {
   "auftrag.endTime": { de: "Bis wann?", en: "Until when?", pl: "Do której?", ru: "До скольки?" },
   "auftrag.kind": { de: "Welche Arbeit ist es?", en: "What kind of work is it?", pl: "Jaka to praca?", ru: "Какая это работа?" },
   "auftrag.spots": { de: "Wie viele Leute?", en: "How many people?", pl: "Ile osób?", ru: "Сколько человек?" },
-  "auftrag.amount": { de: "Was zahlst du je Stunde?", en: "What do you pay per hour?", pl: "Ile płacisz za godzinę?", ru: "Сколько платишь в час?" },
-  "auftrag.note": { de: "Muss die Person etwas wissen?", en: "Anything they need to know?", pl: "Czy trzeba coś wiedzieć?", ru: "Нужно ли что-то знать?" },
+  "auftrag.amount": { de: "Was zahlst du je Person für den ganzen Auftrag?", en: "What do you pay per person for the whole job?", pl: "Ile płacisz za osobę za całe zlecenie?", ru: "Сколько платишь на человека за весь заказ?" },
+  "auftrag.note": { de: "Was soll am Ende fertig sein?", en: "What should be done at the end?", pl: "Co ma być gotowe na koniec?", ru: "Что должно быть готово в конце?" },
   witnesses: { de: "Hat es jemand gesehen?", en: "Did anyone see it?", pl: "Czy ktoś to widział?", ru: "Кто-нибудь это видел?" },
 };
 const WORD: Record<string, Q> = {
@@ -64,7 +65,7 @@ const WORD: Record<string, Q> = {
   forgotStart: { de: "Starten vergessen", en: "Forgot to start", pl: "Zapomniałem zacząć", ru: "Забыл начать" }, forgotEnd: { de: "Beenden vergessen", en: "Forgot to stop", pl: "Zapomniałem zakończyć", ru: "Забыл закончить" },
   battery: { de: "Akku leer", en: "Battery empty", pl: "Rozładowana bateria", ru: "Разрядилась батарея" }, net: { de: "Kein Netz", en: "No signal", pl: "Brak zasięgu", ru: "Нет сети" }, cover: { de: "Eingesprungen", en: "Covered for someone", pl: "Zastępstwo", ru: "Замена" },
   careNone: { de: "Nicht nötig", en: "Not needed", pl: "Nie trzeba", ru: "Не нужно" }, careFirst: { de: "Erste Hilfe", en: "First aid", pl: "Pierwsza pomoc", ru: "Первая помощь" }, careDoc: { de: "Beim Arzt", en: "At the doctor", pl: "U lekarza", ru: "У врача" }, careHosp: { de: "Im Krankenhaus", en: "In hospital", pl: "W szpitalu", ru: "В больнице" },
-  overmorrow: { de: "Übermorgen", en: "In two days", pl: "Pojutrze", ru: "Послезавтра" }, nothing: { de: "Nichts Besonderes", en: "Nothing special", pl: "Nic szczególnego", ru: "Ничего особенного" },
+  overmorrow: { de: "Übermorgen", en: "In two days", pl: "Pojutrze", ru: "Послезавтра" },
   unterhalt: { de: "Unterhaltsreinigung", en: "Regular cleaning", pl: "Sprzątanie bieżące", ru: "Обычная уборка" }, grund: { de: "Grundreinigung", en: "Deep cleaning", pl: "Sprzątanie gruntowne", ru: "Генеральная уборка" }, glas: { de: "Glasreinigung", en: "Window cleaning", pl: "Mycie okien", ru: "Мытьё окон" },
   treppenhaus: { de: "Treppenhaus", en: "Stairwell", pl: "Klatka schodowa", ru: "Лестница" }, bau: { de: "Bauendreinigung", en: "Post-construction", pl: "Sprzątanie po budowie", ru: "После стройки" }, sonder: { de: "Sonderreinigung", en: "Special cleaning", pl: "Sprzątanie specjalne", ru: "Спецуборка" },
   nobody: { de: "Niemand", en: "Nobody", pl: "Nikt", ru: "Никто" },
@@ -267,7 +268,7 @@ function read(topic: Topic, text: string, c: Ctx, now: Date): Fields {
     const t = text.toLowerCase(), { start, end } = timesIn(text);
     const extra = /(?:bitte beachten|wichtig|achtung|hinweis|schlüssel|zugang)[:\s].{3,200}/i.exec(text);
     const day = dayIn(text, now, false);
-    return { siteName: site, date: day && day >= berlin(now) ? day : undefined, startTime: start, endTime: end, kind: jobKindIn(sitesOut(t, c.sites)), spots: peopleIn(t), ...payIn(t), note: extra ? cap(tidy(extra[0])) : undefined };
+    return { siteName: site, date: day && day >= berlin(now) ? day : undefined, startTime: start, endTime: end, kind: jobKindIn(sitesOut(t, c.sites)), spots: peopleIn(t), ...payIn(t), note: extra && tidy(extra[0]).length >= RESULT_MIN ? cap(tidy(extra[0])) : undefined };
   }
   if (topic === "beanstandung") return { siteName: site, room: roomIn(text, c.sites), text: cap(tidy(text)) };
   if (topic === "formular") {
@@ -300,7 +301,7 @@ function answer(field: string, text: string, c: Ctx, now: Date, have: Fields, to
     if (field === "kind") return (JOB_KINDS as readonly string[]).includes(low) ? low : jobKindIn(low);
     if (field === "spots") { const n = peopleIn(low) ?? num(low); return n && n >= 1 && n <= 20 ? Math.round(n) : undefined; }
     if (field === "amount") { const n = payIn(low).amount ?? num(low); return n && n >= 15 && n <= 20_000 ? n : undefined; }
-    if (field === "note") return no || low === w("nothing", c.lang).toLowerCase() ? w("nothing", c.lang) : cap(tidy(t)).slice(0, 600) || undefined;
+    if (field === "note") return tidy(t).length >= RESULT_MIN ? cap(tidy(t)).slice(0, 600) : undefined;
   }
   switch (field) {
     case "siteName": return siteIn(t, c.sites);
@@ -343,8 +344,7 @@ function options(topic: Topic, field: string, c: Ctx, f?: Fields): Ask["options"
     if (field === "endTime") { const m = Number(String(f?.startTime || "08:00").slice(0, 2)) * 60 + Number(String(f?.startTime || "08:00").slice(3)); return [2, 3, 4, 6, 8].map((h) => { const x = (m + h * 60) % 1440, t = `${pad(Math.floor(x / 60))}:${pad(x % 60)}`; return { label: t, value: t }; }); }
     if (field === "kind") return JOB_KINDS.map((k) => o(k, k));
     if (field === "spots") return ["1", "2", "3", "4"].map((x) => ({ label: x, value: x }));
-    if (field === "amount") return ["18", "20", "22", "25", "28"].map((x) => ({ label: `${x} €`, value: x }));
-    if (field === "note") return [o("nothing", "nichts")];
+    if (field === "amount") { const m = (x: unknown) => Number(String(x || "").slice(0, 2)) * 60 + Number(String(x || "").slice(3)), h = ((m(f?.endTime) - m(f?.startTime) + 1440) % 1440 || 180) / 60; return [24, 28, 32].map((r) => { const x = String(Math.ceil((r * h) / 5) * 5); return { label: `${x} €`, value: x }; }); }
   }
   if (field === "siteName") return c.sites.slice(0, 8).map((s) => ({ label: s, value: s }));
   if (field === "date") return [o("today", "heute"), o("yesterday", "gestern"), o("before", "vorgestern")];
@@ -369,6 +369,8 @@ export function fillForm(topic: Topic, text: string, c: Ctx, step: { have?: Fiel
   if (step.asked && text.trim()) {
     const v = answer(step.asked, text, c, now, fields, topic);
     if (v !== undefined) fields[step.asked] = v;
+    // Gefragt war nach dem ganzen Auftrag: eine nackte Zahl ist der Festpreis.
+    if (topic === "auftrag" && step.asked === "amount" && v !== undefined) fields.payType = /stunde|\/ ?h\b|std|hour|godzin|час/i.test(text) ? "stunde" : "fest";
     // Mehr gesagt als gefragt: was sonst noch drinsteht, gilt auch, überschreibt aber nichts und nie die freien Texte.
     for (const [k, x] of Object.entries(got)) if (x !== undefined && !has(fields, k) && !["text", "description", "kind", "severity", "items"].includes(k)) fields[k] = x;
   } else for (const [k, x] of Object.entries(got)) if (x !== undefined && x !== "") fields[k] = x;

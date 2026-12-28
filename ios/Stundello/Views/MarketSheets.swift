@@ -95,7 +95,17 @@ struct GigSheet: View {
         }
     }
 
+    /// Hinweis auf Scheinselbstständigkeit: sperrt nichts, die Grenze setzt der Server (lib/market-rules.ts).
+    private func bondNote(_ days: Int, _ text: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("%d Tage in 90 Tagen beim selben Betrieb", days)).font(Typo.strong).foregroundStyle(Palette.ink)
+            Text(text).font(Typo.body).foregroundStyle(Palette.soft)
+        }
+        .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading).padding(16).cardGround(22)
+    }
+
     @ViewBuilder private var take: some View {
+        if let n = gig.bond { bondNote(n, T("Arbeitest du oft für denselben Betrieb, giltst du schnell als angestellt. Such dir mehrere Auftraggeber.")) }
         if gig.address == nil { Text(T("Die genaue Adresse siehst du nach der Zusage.")).font(Typo.body).foregroundStyle(Palette.soft) }
         if model.data?.me == nil {
             BigButton(title: T("Profil anlegen und annehmen"), busy: false, go: onProfile)
@@ -112,6 +122,7 @@ struct GigSheet: View {
                     Text(T("Kurz bestätigen")).font(Typo.section).foregroundStyle(Palette.ink)
                     PassTick(text: T("Ich nehme diesen Auftrag als selbstständiges Unternehmen an, zu Zeit, Ort und Preis wie angegeben."), on: true)
                     PassTick(text: T("Ich führe ihn eigenverantwortlich aus und stelle dem Betrieb selbst eine Rechnung."), on: true)
+                    PassTick(text: T("Kommen Leute mit, bin nur ich für sie verantwortlich. Ich verleihe niemanden an den Betrieb."), on: true)
                     BigButton(title: gig.mode == "sofort" ? T("Verbindlich annehmen") : T("Verbindlich anfragen"), busy: model.busy) {
                         Haptics.firm()
                         act(["action": "take", "asTeam": asTeam && team != nil, "agree": true])
@@ -171,6 +182,7 @@ struct GigSheet: View {
             }
             if let t = b.team { Text(t.people.map(\.name).joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft) }
             if b.status == "angefragt", let m = b.match { MatchWhy(match: m, plain: true) }
+            if let n = b.bond, gig.isLive { bondNote(n, T("Wer so oft kommt, gilt schnell als angestellt, dann zahlst du Beiträge nach. Mehr als 8 Tage lassen wir nicht zu.")) }
             if b.person.checked == true { Label(T("Gewerbe und Versicherung angegeben"), systemImage: "checkmark.seal.fill").font(.pt(15, .semibold)).foregroundStyle(Palette.good) }
             if b.deal == true { DealLink(gigId: gig.id, email: b.person.email) }
             SkillTags(person: b.person)
@@ -230,7 +242,7 @@ struct MarketSafety: View {
         }
         .frame(maxWidth: .infinity)
         .confirmationDialog(T("Was stimmt nicht?"), isPresented: $asking, titleVisibility: .visible) {
-            ForEach(ChatSafety.reasons, id: \.self) { r in Button(ChatSafety.reason(r)) { send(["action": "report", "reason": r]) { withAnimation(.schifta) { thanks = true } } } }
+            ForEach(ChatSafety.marketReasons, id: \.self) { r in Button(ChatSafety.reason(r)) { send(["action": "report", "reason": r]) { withAnimation(.schifta) { thanks = true } } } }
             Button(T("Abbrechen"), role: .cancel) {}
         }
         .confirmationDialog(T("%@ blockieren?", name), isPresented: $blocking, titleVisibility: .visible) {

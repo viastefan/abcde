@@ -25,7 +25,7 @@ struct FirstWayView: View {
                     .font(.pt(28, .heavy)).tracking(-0.8).fixedSize(horizontal: false, vertical: true).padding(.bottom, 4)
                 card(.company, "i3d-rolle-betrieb", T("Ich führe einen Betrieb"), T("Team, Schichten und Objekte an einem Ort."))
                 card(.join, "i3d-rolle-team", T("Ich bin angestellt"), T("Mit dem Code deiner Leitung beitreten."))
-                card(.free, "i3d-rolle-frei", T("Auf eigene Rechnung"), T("Aufträge in deiner Nähe annehmen, allein oder als Team."))
+                if state.marketOn { card(.free, "i3d-rolle-frei", T("Auf eigene Rechnung"), T("Aufträge in deiner Nähe annehmen, allein oder als Team.")) }
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 20).padding(.bottom, 40)
         }

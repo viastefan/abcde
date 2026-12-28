@@ -1,4 +1,5 @@
 import WunschGarantie from "@/components/site/WunschGarantie";
+import { MARKET_ON } from "@/lib/market-switch";
 import TeamBand from "@/components/site/TeamBand";
 import HeroWelt from "@/components/HeroWelt";
 import HeroBuehne from "@/components/site/HeroBuehne";
@@ -97,7 +98,7 @@ export default function Home() {
         <SiteLive />
         <SiteDaten />
         <SiteNutzen />
-        <div className="tb-start"><TeamBand href="/marktplatz" knopf="site.tb.zum" /></div>
+        {MARKET_ON && <div className="tb-start"><TeamBand href="/marktplatz" knopf="site.tb.zum" /></div>}
         <SiteBanner />
 
         <SiteFooter />
