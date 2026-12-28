@@ -79,6 +79,8 @@ export type StoredUser = {
   avatarDrawn?: boolean;
   /** Anbieter, über den dieses Konto angelegt/angemeldet wurde (Social Login). */
   oauthProvider?: "google" | "apple";
+  /** Verweis auf die Apple-Anmeldung der iPhone-App (lib/apple-app), zum Widerrufen beim Löschen. */
+  appleKey?: string;
   /**
    * Herkunft bei der Registrierung (siehe Source). Fehlt sie, wird sie
    * beim ersten Einladungs-Beitritt nachgetragen, wenn der Beitritt
