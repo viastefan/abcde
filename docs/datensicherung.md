@@ -30,8 +30,11 @@ Ist er aus, wird es nachgeholt. Gelingt zwei Tage lang nichts, meldet er sich, s
 
 ## Mit Datenbank
 
-Liegen die Datensätze bei Supabase (`docs/speicher-datenbank.md`), fragt „Datensicherung einrichten" nach deren Passwort (dasselbe wie
-`STUNDELLO_DATABASE_PASSWORD` in Vercel) und prüft es sofort. Gesichert wird dann
+Die Datensätze liegen bei Supabase (`docs/speicher-datenbank.md`). Die Sicherung hat dort einen eigenen Zugang `stundello_sicherung`, der nur lesen darf.
+Sein Passwort erzeugt „Datensicherung einrichten" und legt es in den Schlüsselbund. Angelegt wird er mit einem Befehl im SQL-Editor, den das Fenster
+in die Zwischenablage legt (nur die Prüfsumme, nicht das Passwort). Das Haupt-Passwort (`STUNDELLO_DATABASE_PASSWORD`) braucht die Sicherung nicht.
+Zum Zurückholen in die Datenbank braucht man es: In Vercel ist es nicht lesbar. Fehlt es, in Supabase neu setzen, sofort in Vercel eintragen und neu ausrollen.
+Gesichert wird dann
 die Tabelle und aus dem Vercel-Speicher nur, was dort vermerkt ist. Beim Zurückholen in den Speicher zusätzlich `ZIEL_DATENBANK` und `ZIEL_DATENBANK_PASSWORT` setzen.
 Ein alter Stand ohne Datenbank lässt sich so auch umziehen. Geprüft mit `scripts/sicherung-datenbank-check.mjs`, nur lokal.
 

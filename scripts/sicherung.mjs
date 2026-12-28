@@ -5,7 +5,8 @@
  *
  *   node sicherung.mjs sichern [--wenn-faellig]     neuer Stand; mit --wenn-faellig nur, wenn der letzte über 20 Stunden alt ist
  *   node sicherung.mjs verbindung                   prüft nur den Schlüssel zum Speicher
- *   node sicherung.mjs datenbank                    prüft nur das Passwort der Datenbank
+ *   node sicherung.mjs datenbank                    prüft nur den Zugang zur Datenbank
+ *   node sicherung.mjs zugang-sql                   Befehl für den SQL-Editor: legt den Zugang der Sicherung an, der nur lesen darf
  *   node sicherung.mjs liste                        vorhandene Stände
  *   node sicherung.mjs pruefen [--stand=…]          entschlüsselt alles und vergleicht die Prüfsummen
  *   node sicherung.mjs zurueck --nach=ORDNER        in einen leeren Ordner (läuft mit SCHIFTA_DATA_BACKEND=file)
@@ -23,7 +24,7 @@
  * Stände über 30 Tage werden gelöscht, damit gelöschte Konten auch hier verschwinden.
  */
 import { execFileSync } from "node:child_process";
-import { createCipheriv, createDecipheriv, createHmac, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, createHmac, pbkdf2Sync, randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
@@ -170,15 +171,34 @@ async function verbindung() {
   console.log("Der Schlüssel passt.");
 }
 
-/** Für die Einrichtung: Passwort der Datenbank prüfen, es wird nur gezählt. */
+/** Der Befehl enthält nur die Prüfsumme (SCRAM-SHA-256), nie das Passwort. Mehrfach ausführbar. */
+function zugangSql() {
+  const passwort = geheim("SICHERUNG_DATENBANK_PASSWORT", "stundello-sicherung-datenbank-passwort");
+  if (!/^[0-9a-f]{64}$/.test(passwort)) stop("Das Passwort des Zugangs fehlt.");
+  const salz = randomBytes(16), runden = 4096, haupt = pbkdf2Sync(passwort, salz, runden, 32, "sha256");
+  const mac = (text) => createHmac("sha256", haupt).update(text).digest();
+  const summe = `SCRAM-SHA-256$${runden}:${salz.toString("base64")}$${createHash("sha256").update(mac("Client Key")).digest("base64")}:${mac("Server Key").toString("base64")}`;
+  console.log(`-- Stundello: Zugang der Datensicherung, darf nur lesen
+do $x$ begin
+  if not exists (select 1 from pg_roles where rolname = 'stundello_sicherung') then create role stundello_sicherung; end if;
+  if not exists (select 1 from pg_policies where schemaname = 'stundello' and tablename = 'records' and policyname = 'sicherung_liest') then
+    create policy sicherung_liest on stundello.records for select to stundello_sicherung using (true);
+  end if;
+end $x$;
+alter role stundello_sicherung with login password '${summe}';
+grant usage on schema stundello to stundello_sicherung;
+grant select on stundello.records to stundello_sicherung;`);
+}
+
+/** Für die Einrichtung: Zugang zur Datenbank prüfen, es wird nur gezählt. */
 async function pruefeDatenbank() {
   const url = geheim("SICHERUNG_DATENBANK", "stundello-sicherung-datenbank");
   const db = await datenbank(url, geheim("SICHERUNG_DATENBANK_PASSWORT", "stundello-sicherung-datenbank-passwort"));
   try {
     const [{ n }] = await db`select count(*)::int as n from stundello.records`;
-    console.log(`Das Passwort passt. In der Datenbank liegen ${n} Einträge.`);
+    console.log(`Der Zugang zur Datenbank passt. Dort liegen ${n} Einträge.`);
   } catch (e) {
-    if (e?.code === "28P01" || /password|authentication/i.test(e?.message)) stop("Die Datenbank lehnt dieses Passwort ab. Bitte noch einmal vollständig kopieren.");
+    if (e?.code === "28P01" || /password|authentication|user not found/i.test(e?.message)) stop("Die Datenbank kennt den Zugang der Sicherung noch nicht.");
     throw e;
   } finally { await db.end({ timeout: 5 }); }
 }
@@ -335,10 +355,11 @@ try {
   if (befehl === "sichern") await sichern();
   else if (befehl === "verbindung") await verbindung();
   else if (befehl === "datenbank") await pruefeDatenbank();
+  else if (befehl === "zugang-sql") zugangSql();
   else if (befehl === "liste") for (const s of staende()) console.log(`${s}  ${Object.keys(lies(s).eintraege).length} Einträge`);
   else if (befehl === "pruefen") pruefen();
   else if (befehl === "zurueck") await zurueck();
-  else stop("Befehle: sichern, verbindung, datenbank, liste, pruefen, zurueck. Mehr in docs/datensicherung.md.");
+  else stop("Befehle: sichern, verbindung, datenbank, zugang-sql, liste, pruefen, zurueck. Mehr in docs/datensicherung.md.");
 } catch (e) {
   const text = e instanceof Abbruch ? e.message : `Fehler: ${String(e?.message || e).slice(0, 200)}`;
   const letzter = staende().at(-1);

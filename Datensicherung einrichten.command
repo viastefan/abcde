@@ -55,26 +55,27 @@ until [ "$GUT" = "j" ]; do
 done
 unset T
 
-# 3. Datenbank bei Supabase (Datensätze, siehe docs/speicher-datenbank.md), Passwort ebenfalls sofort geprüft
-DBURL="postgresql://postgres.tdrdiwrmrppqmhqalhnb@aws-1-eu-central-1.pooler.supabase.com:6543/postgres"
-DBPASST() { SICHERUNG_DATENBANK="$DBURL" SICHERUNG_DATENBANK_PASSWORT="$1" "$PROG/lauf.sh" datenbank; }
+# 3. Eigener Zugang zur Datenbank bei Supabase, der nur lesen darf (docs/datensicherung.md). Sein Passwort entsteht hier und bleibt im Schlüsselbund.
+PROJEKT="tdrdiwrmrppqmhqalhnb"
+DBURL="postgresql://stundello_sicherung.$PROJEKT@aws-1-eu-central-1.pooler.supabase.com:6543/postgres"
+DBPASST() { SICHERUNG_DATENBANK="$DBURL" SICHERUNG_DATENBANK_PASSWORT="$(HOLE stundello-sicherung-datenbank-passwort)" "$PROG/lauf.sh" datenbank; }
 GUT=n
-if [ -n "$(HOLE stundello-sicherung-datenbank-passwort)" ]; then
-  echo "Ein Passwort der Datenbank ist schon hinterlegt, ich prüfe es."
-  DBPASST "$(HOLE stundello-sicherung-datenbank-passwort)" && GUT=j
+if [[ "$(HOLE stundello-sicherung-datenbank-passwort)" =~ '^[0-9a-f]{64}$' ]]; then
+  echo "Den Zugang zur Datenbank gibt es schon, ich prüfe ihn."
+  DBPASST && GUT=j
+else
+  MERKE stundello-sicherung-datenbank-passwort "$(openssl rand -hex 32)" || ENDE "Der Schlüsselbund hat das Passwort nicht angenommen."
 fi
 until [ "$GUT" = "j" ]; do
+  SICHERUNG_DATENBANK_PASSWORT="$(HOLE stundello-sicherung-datenbank-passwort)" "$PROG/lauf.sh" zugang-sql | pbcopy
   echo
-  echo "Passwort der Datenbank einfügen (Supabase, Projekt stundello; dasselbe wie STUNDELLO_DATABASE_PASSWORD in Vercel)."
-  echo "Genau einmal Cmd+V, dann Enter. Du siehst dabei nichts, das ist richtig so. Abbrechen: Ctrl+C."
-  read -rs "U?Passwort: " || ENDE "Abgebrochen."; echo
-  U="${U//[[:space:]]/}"
-  [[ "$U" =~ '^[^"\\]{8,}$' ]] || { echo "Das Passwort fehlt, ist zu kurz oder enthält Anführungszeichen."; continue; }
-  DBPASST "$U" || continue
-  MERKE stundello-sicherung-datenbank-passwort "$U" || ENDE "Der Schlüsselbund hat das Passwort nicht angenommen."
-  GUT=j
+  echo "Jetzt bekommt die Sicherung ihren Zugang zur Datenbank. Der Befehl dafür liegt schon in der Zwischenablage."
+  echo "Gleich öffnet sich Supabase im Browser. Dort in das leere Feld klicken, Cmd+V, dann unten rechts auf Run."
+  read -r "?Enter öffnet Supabase. " || ENDE "Abgebrochen."
+  open "https://supabase.com/dashboard/project/$PROJEKT/sql/new"
+  read -r "?Steht dort „Success“? Dann hier Enter drücken. " || ENDE "Abgebrochen."
+  DBPASST && GUT=j
 done
-unset U
 MERKE stundello-sicherung-datenbank "$DBURL" || ENDE "Der Schlüsselbund hat die Adresse nicht angenommen."
 
 # 4. Schlüssel der Sicherung
