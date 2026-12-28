@@ -250,7 +250,7 @@ struct PlanningView: View {
             }
             .presentationDetents([.medium, .fraction(0.88)]).schiftaSheet()
         }
-        .alert(T("Dafür brauchst du Ultra"), isPresented: $plans) { Button(T("Verstanden"), role: .cancel) {} } message: { Text(T("Den Tarif änderst du unter Mehr, Einstellungen.")) }
+        .alert(T("Dafür brauchst du Ultra"), isPresented: $plans) { Button(T("Verstanden"), role: .cancel) {} }
     }
 
     private func when(_ day: String, _ a: String, _ b: String?) -> String {

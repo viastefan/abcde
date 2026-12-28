@@ -179,9 +179,9 @@ so schnell bearbeitet werden. Sonst den Satz anpassen.
 | 5.1.1 Datenexport | Auskunft über eigene Daten | `SettingsView.swift`: „Meine Daten exportieren“, `POST /api/privacy` mit `action: "export"`, Datei zum Teilen |
 | Privacy-Manifest | Datentypen und Gründe für geschützte APIs | `Stundello/PrivacyInfo.xcprivacy`: Tracking aus, dieselben Datentypen wie oben, `NSPrivacyAccessedAPICategoryUserDefaults` mit Grund `CA92.1` (Sprache, Darstellung, Demo-Merker, ausgeblendete Personen) |
 | Export | Keine eigene Verschlüsselung | `project.yml`: `ITSAppUsesNonExemptEncryption: false` |
-| 3.1.1, 3.1.3 | Keine Käufe am System vorbei | Die App zeigt keine Preise, keinen Tarif, keine Upgrade-Taste und keinen Link zu Preisen oder Käufen. Die Tarif-Felder aus `/api/company` werden nicht gelesen (`Core/Models.swift`, `CompanyInfo`). Externe Links führen nur zu Datenschutz, Impressum, Apple Karten und Mail |
+| 3.1.1, 3.1.3 | Keine Käufe am System vorbei | Die App verkauft nichts, zeigt keine Preise und sagt nicht, wo man den Tarif wechselt oder kauft (seit 28.12.2026 auch nicht mehr bei den Räumen und in der Planung). Den Namen des Tarifs zeigt sie (`TarifTag`, `MyPlanCard`, „Ab Plus dabei“). Offene Fragen dazu in Abschnitt 3 |
 | 4.2 | Echte native App | Alle Ansichten sind SwiftUI (`Stundello/Views/`), kein WebView. Datenschutz und Impressum öffnen sich im Browser des Systems |
-| 4.8 | Anmeldung mit Drittanbietern | Es gibt nur die Anmeldung per E-Mail-Code (`LoginView.swift`), keinen Drittanbieter; „Mit Apple anmelden“ ist darum nicht nötig |
+| 4.8 | Anmeldung mit Drittanbietern | OFFEN: Neben dem E-Mail-Code gibt es die Anmeldung mit Google (`GoogleSignIn.swift`), „Mit Apple anmelden“ fehlt in der App. Vor der Einreichung klären, ebenso den Satz „no third-party sign-in“ in den Hinweisen oben |
 | 1.2 | Nutzergenerierte Inhalte | `ChatView.swift`: langes Drücken auf eine fremde Nachricht, „Nachricht melden“ (vorbereitete Mail an die Adresse aus dem Impressum, weil die API keine Melde-Route hat), „Person ausblenden“ in der Liste und im Verlauf, Kontakt unter Mehr, Hilfe und Kontakt. Der Chat ist nicht öffentlich, nur Menschen derselben Firma |
 | 2.5.4 | Hintergrund-Dienste | Keine `UIBackgroundModes` in `project.yml`, leere Entitlements (`Stundello.entitlements`), Standort nur „Beim Verwenden“ |
 | 2.1 | Vollständigkeit, Demo-Zugang | „Demo ansehen“ auf dem ersten Bildschirm (`WelcomeView.swift`, `POST /api/auth/demo`), keine Platzhalter-Ansichten |
@@ -208,6 +208,17 @@ so schnell bearbeitet werden. Sonst den Satz anpassen.
    ohne Transparenz. Am Gerät ansehen.
 7. **Übersetzungen** (Englisch, Polnisch, Russisch) wurden ohne
    Muttersprachler geschrieben; vor dem Start gegenlesen lassen.
+8. **Tarif und Regel 3.1.1 (gelesen am 28.12.2026):** Die App darf anderswo
+   gekaufte Tarife freischalten, wenn sie nur an Firmen für ihre Beschäftigten
+   verkauft wird (3.1.3(c)). Verkäufe an Einzelne müssen über den In-App-Kauf
+   laufen. Das eigene Plus für eine einzelne Person (`eigenerTarif`,
+   `bookOwnPlan`) passt nicht dazu. In der EU gilt schon ein Hinweis ohne
+   Link als Angebot außerhalb der App: Er braucht Apples Berechtigung
+   „StoreKit External Purchases or Offers Entitlement“, die wir nicht haben.
+9. **„Leitung um Plus bitten“ (`MyPlanCard.swift`):** nennt keinen Ort und
+   keinen Preis, ist aber eine Aufforderung rund um einen Kauf außerhalb der
+   App. Die Leitung bekommt dazu „Buchst du Plus für die Firma …“ in ihre
+   Mitteilungen (`api/me/plan`). Entscheidung offen.
 
 ## 4. Was nicht geprüft wurde
 

@@ -72,6 +72,8 @@ jobs:
           if-no-files-found: ignore
 
   ablegen:
+    # Nur main legt die Bilder ab, sonst überschreibt die Prüfung eines anderen Zweigs den Stand von main.
+    if: github.ref == 'refs/heads/main'
     needs: bauen
     runs-on: ubuntu-latest
     permissions:

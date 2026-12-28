@@ -808,7 +808,6 @@
 "Dafür brauchst du Ultra" = "Для этого нужен Ultra";
 "Das hat nicht geklappt. Versuch es gleich noch einmal." = "Не получилось. Попробуйте ещё раз.";
 "Das stellt die Inhaberin oder der Inhaber ein." = "Это настраивает владелец компании.";
-"Den Tarif änderst du unter Mehr, Einstellungen." = "Тариф меняется в разделе «Ещё», «Настройки».";
 "Der Plan stellt sich um, alle wissen Bescheid." = "План перестраивается, все в курсе.";
 "Mo" = "Пн";
 "Di" = "Вт";
@@ -1993,7 +1992,7 @@
 "Dein Team sieht es" = "Команда это видит";
 "Auf „Heute“ steht unter „Zuerst dran“, welcher Raum zuerst kommt. Du kannst das jeden Abend ändern." = "В «Сегодня» под «Сначала» видно, какое помещение первое. Это можно менять каждый вечер.";
 "So sieht es aus" = "Как это выглядит";
-"Ab Plus dabei. Den Tarif stellst du im Web um: stundello.de, Einstellungen, Tarif." = "Доступно с Plus. Тариф меняется в браузере: stundello.de, Настройки, Тариф.";
+"Ab Plus dabei." = "Доступно с Plus.";
 "Empfang" = "Приёмная";
 "Sanitär" = "Санузлы";
 "Flur" = "Коридор";
