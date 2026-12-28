@@ -268,7 +268,8 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
         // Klein, grau, nicht fett, überall gleich (Stefan, 26.12.2026, 12:14 und 12:17).
         style = MaterialTheme.typography.bodyLarge.copy(letterSpacing = (-0.012).em, lineHeight = 22.sp),
         color = Schifta.colors.soft,
-        modifier = modifier.padding(start = 4.dp).semantics { heading() },
+        // Steht auf derselben linken Kante wie der Inhalt darunter, nie eingerückt (Stefan, 28.12.2026, 13:33).
+        modifier = modifier.semantics { heading() },
     )
 }
 
@@ -460,7 +461,7 @@ fun SchiftaSheet(
                 .navigationBarsPadding()
                 .padding(start = ScreenPadding, end = ScreenPadding, bottom = 24.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp, bottom = 16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp)) {
                 Text(
                     title.orEmpty(),
                     style = MaterialTheme.typography.headlineSmall,

@@ -142,6 +142,7 @@ export async function POST(req: Request) {
     ? false
     : await enqueueMail({
     to: clientEmail,
+    replyTo: null,
     subject: `Bericht ${site.name}, ${dateLabel(from)} bis ${dateLabel(to)}`,
     // Kunden-Bericht im Stundello-Layout wie alle anderen Mails (vorher
     // nacktes HTML ohne Marken-Rahmen). Alle Werte laufen durch esc()

@@ -397,8 +397,8 @@ fun DayDoneCard(shifts: List<Shift>, openTasks: Int, onTasks: () -> Unit, onPlac
         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))) {
             SunkGround(Modifier.matchParentSize())
             SunkCheck(Modifier.align(Alignment.TopEnd).offset(x = 28.dp, y = (-20).dp).size(width = 140.dp, height = 104.dp).semantics { contentDescription = done })
-            Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 20.dp, bottom = 14.dp)) {
-                Column(Modifier.padding(start = 6.dp)) {
+            Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 16.dp)) {
+                Column {
                     Text(
                         stringResource(R.string.today) + ", " + Fmt.dayShort(Fmt.today(), appLocale()), style = MaterialTheme.typography.bodyMedium, color = c.soft,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,

@@ -1,30 +1,34 @@
 #!/usr/bin/env python3
-"""App-Symbol „Himmel" (Stefan, 28.12.2026, 11:19: „lass dir was Geileres einfallen, das Blau mittig mit der Kante sieht kacke aus").
-Ersetzt „Zwei Bänder". Das S ist eine einzige Form ohne Naht: gewölbt, von oben beleuchtet, das Licht läuft weich aus.
-App-Symbol: weißes S auf Himmelblau. Auf hellen und dunklen Flächen (Website, Tabs, Mails, Dynamic Island): dasselbe S in Blau, die
-Farbe läuft das S entlang. iPhone im dunklen Modus: blaues S auf Schwarz. Das S füllt 72 % der Höhe.
-Schreibt alle Symbole: iPhone, Dynamic Island, Android, Mac, Web-App, Play Store, Browser, Mails und das S neben
+"""App-Symbol „Leuchtender Verlauf" (Stefan, 28.12.2026, 13:25: „noch geiler machen und weniger so stark 3d"). Ersetzt „Himmel".
+Das S ist flach und weiß, ohne Wölbung und ohne harte Kante, unten rechts mit einem zarten hellblauen Schimmer. Dahinter läuft ein
+leuchtendes Blau: oben links hell, unten links Cyan, rechts Azur. Dunkler Modus: dasselbe S auf Abendblau. Auf hellen und dunklen
+Flächen (Website, Tabs, Mails, Dynamic Island): dasselbe S, gefüllt mit dem Verlauf. Das S füllt 70 % der Höhe.
+Schreibt alle Symbole: iPhone, Dynamic Island, Android, Mac, Web-App, Play Store, Browser, Mails, Profilbild für Instagram und das S neben
 dem Schriftzug. Lade- und Anmeldezeichen gehören nicht dazu: die bleiben weiß eingelassen. Danach ?v= in layout.tsx und manifest.ts erhöhen.
-Aufruf: python3 scripts/app-symbol.py   (braucht cairosvg, numpy, scipy, opencv-python-headless und Pillow)"""
+Aufruf: python3 scripts/app-symbol.py   (braucht cairosvg, numpy, opencv-python-headless und Pillow)"""
 import base64, io, re
 from pathlib import Path
 import cairosvg
 import cv2
 import numpy as np
 from PIL import Image
-from scipy import ndimage as nd, sparse
-from scipy.sparse.linalg import spsolve
 
 R = Path(__file__).resolve().parent.parent
 FORM = (R / "scripts/logo/stundello-s-form.svg").read_text()
 D = re.search(r' d="([^"]+)"', FORM)[1]
 BW, BH = map(float, re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', FORM).groups())
-N, HOCH = 2048, .72
+N, HOCH = 2048, .70
 
-# Farben: das blaue S von seinem oberen zum unteren Ende, das weiße S vom Schatten ins Licht, der Himmel von oben nach unten.
-BLAU = ((0, "#93D0FF"), (.42, "#58ABF8"), (.66, "#4297F2"), (1, "#74C5FF"))
-WEISS = ((0, "#A9D2FB"), (.3, "#CFE6FD"), (.62, "#F1F8FF"), (.85, "#FFFFFF"))
-HIMMEL = ((0, "#A5D8FF"), (.5, "#66B3FA"), (1, "#3587EA"))
+# Je Grund: Verlauf von oben nach unten, dann Lichtflecken (Farbe, Mitte x, Mitte y, Weite, Stärke).
+GRUND = {
+    "himmel": (((0, "#74C6FF"), (.5, "#3C99FA"), (1, "#1C66E6")),
+               (("#A6DEFF", .12, .02, .45, .75), ("#43CDFF", .02, .98, .45, .80), ("#2563E8", 1., .50, .42, .55))),
+    "dunkel": (((0, "#3A8AE8"), (.5, "#1F5CC2"), (1, "#0F2F78")),
+               (("#4FB4FF", .12, .02, .45, .45), ("#2FA0F0", .02, .98, .45, .50), ("#0C2C78", 1., .50, .42, .55))),
+    # Füllung des S auf hellen und dunklen Flächen: oben etwas kräftiger, damit es auf Weiß steht.
+    "zeichen": (((0, "#5DB6FD"), (.5, "#3C99FA"), (1, "#1C66E6")),
+                (("#7CCBFF", .30, .12, .30, .60), ("#43CDFF", .22, .86, .30, .80), ("#2563E8", .85, .55, .30, .55))),
+}
 
 farbe = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.float32) / 255
 ueber = lambda c, f, a: c * (1 - a[..., None]) + f * a[..., None]
@@ -46,60 +50,38 @@ def maske(n):
     return np.asarray(malen(f'<svg xmlns="http://www.w3.org/2000/svg" width="{n}" height="{n}"><path transform="translate({(n - BW * k) / 2},{(n - BH * k) / 2}) scale({k})" d="{D}"/></svg>'))[..., 3].astype(np.float32) / 255
 
 
-def felder(n=512):
-    """Wölbung (am Rand 0, innen 1) und Weg entlang des S (oberes Ende 0, unteres Ende 1), beide ohne jede Naht gelöst."""
-    m = maske(n) > .5; ys, xs = np.nonzero(m); K = len(ys); r = np.arange(K); idx = -np.ones((n, n), int); idx[ys, xs] = r
-    nachbar = [idx[ys + a, xs + b] for a, b in ((0, 1), (0, -1), (1, 0), (-1, 0))]
-    N4 = sum(sparse.csr_matrix((np.ones((q >= 0).sum()), (r[q >= 0], q[q >= 0])), (K, K)) for q in nachbar)
-    h = np.zeros((n, n), np.float32); h[ys, xs] = spsolve((sparse.diags(np.full(K, 4.)) - N4).tocsc(), np.ones(K))
-    anfang, ende = ((xs - n * x) ** 2 + (ys - n * y) ** 2 < (n * .055) ** 2 for x, y in ((.67, .24), (.33, .765)))
-    fest = anfang | ende; frei_ = sparse.diags((~fest).astype(float))
-    w = np.zeros((n, n), np.float32); w[ys, xs] = spsolve((frei_ @ (sparse.diags(np.asarray(N4.sum(1)).ravel()) - N4) + sparse.diags(fest.astype(float))).tocsc(), ende.astype(float))
-    w = w[tuple(nd.distance_transform_edt(~m, return_distances=False, return_indices=True))]
-    gross = lambda a: cv2.resize(a, (N, N), interpolation=cv2.INTER_CUBIC)
-    return np.clip(gross(h / h.max()), 0, 1), gross(w)
-
-
 weich = lambda a, r: cv2.GaussianBlur(a, (0, 0), r * N)
+fleck = lambda x, y, cx, cy, r: np.exp(-((x - cx) ** 2 + (y - cy) ** 2) / r ** 2)
+rgba = lambda c, a: Image.fromarray((np.dstack([np.clip(c, 0, 1), a]) * 255).round().astype(np.uint8), "RGBA")
 M = maske(N)
-innen = lambda a, r: weich(a * M, r) / np.maximum(weich(M, r), 1e-3)
-stufe = lambda a, b, x: (lambda u: u * u * (3 - 2 * u))(np.clip((x - a) / (b - a), 0, 1))
+
+
+def flaeche(px, art="himmel", weite=1.):
+    """Der leuchtende Verlauf. `weite` größer als 1: der Verlauf sitzt in der Mitte, der Rand läuft weiter (Android)."""
+    y, x = (np.mgrid[0:px, 0:px].astype(np.float32) / max(1, px - 1) - .5) * weite + .5
+    stufen, flecken = GRUND[art]; c = verlauf(y * .8 + (1 - x) * .2, stufen)
+    for f, cx, cy, r, stark in flecken: c = ueber(c, farbe(f), fleck(x, y, cx, cy, r) * stark)
+    return c
 
 
 def zeichen():
-    """Weißes und blaues S, N × N, durchsichtiger Grund."""
-    h, w = felder(); w = innen(w, .016)
-    z = weich(np.sqrt(weich(h, .0025) + .004), .0215) * .05 * N; gy, gx = np.gradient(z)
-    licht = (gx * .28 + gy * .8 + .75) / np.sqrt(gx ** 2 + gy ** 2 + 1); licht = innen(licht, .009)
-    a, b = np.percentile(licht[M > .9][::7], [1, 97]); licht = np.clip((licht - a) / (b - a), 0, 1)
-    blau = ueber(verlauf(w, BLAU), farbe("#1C6FDA"), (1 - stufe(0, .75, licht)) * .42)
-    blau = ueber(blau, farbe("#FFFFFF"), stufe(.55, 1, licht) * .24)
-    return [Image.fromarray((np.dstack([np.clip(c, 0, 1), M]) * 255).round().astype(np.uint8), "RGBA") for c in (verlauf(licht, WEISS), blau)]
+    """Weißes S mit Schimmer und S im Verlauf, N × N, durchsichtiger Grund."""
+    y, x = np.mgrid[0:N, 0:N].astype(np.float32) / (N - 1)
+    return rgba(ueber(np.ones((N, N, 3), np.float32), farbe("#8CC6FF"), fleck(x, y, .70, .66, .30) * .62), M), rgba(flaeche(N, "zeichen"), M)
 
 
 W, S = zeichen()
+# Kein Schlagschatten, nur ein Hauch Tiefe, damit das S auf dem hellen Teil des Verlaufs steht.
+WEISS_GANZ = Image.alpha_composite(rgba(np.broadcast_to(farbe("#0B3FA8"), (N, N, 3)), weich(M, .03) * .14), W)
 
 
-def schatten(farbton, stark, tief, breit, nah=0.):
-    a = weich(np.roll(M, round(tief * N), 0), breit) * stark
-    if nah: a = 1 - (1 - a) * (1 - weich(np.roll(M, round(.006 * N), 0), .007) * nah)
-    i = Image.new("RGBA", (N, N), farbton); i.putalpha(Image.fromarray((a * 255).round().astype(np.uint8))); return i
-
-
-WEISS_GANZ = Image.alpha_composite(schatten("#1660C4", .40, .026, .030, .22), W)
-DUNKEL_GANZ = Image.alpha_composite(schatten("#000000", .5, .020, .024), S)
-
-
-def boden(px, art="himmel"):
-    y, x = np.mgrid[0:px, 0:px].astype(np.float32) / max(1, px - 1)
-    if art == "dunkel": c = verlauf(y, ((0, "#17191D"), (1, "#050607")))
-    else: c = ueber(verlauf(y * .86 + x * .14, HIMMEL), farbe("#FFFFFF"), np.exp(-(((x - .34) / .5) ** 2 + ((y - .1) / .42) ** 2)) * .26)
-    return Image.fromarray((c * 255).round().astype(np.uint8)).convert("RGBA")
+def boden(px, art="himmel", weite=1.):
+    return rgba(flaeche(px, art, weite), np.ones((px, px), np.float32))
 
 
 def bild(px, hoch=HOCH, grund="himmel", q=None):
-    """Quadrat px × px, das S füllt `hoch` der Höhe. Ohne Grund: nur das blaue S."""
-    s = round(px * hoch / HOCH); q = (q or {"himmel": WEISS_GANZ, "dunkel": DUNKEL_GANZ}.get(grund, S)).resize((s, s), Image.LANCZOS)
+    """Quadrat px × px, das S füllt `hoch` der Höhe. Ohne Grund: nur das S im Verlauf."""
+    s = round(px * hoch / HOCH); q = (q or (WEISS_GANZ if grund else S)).resize((s, s), Image.LANCZOS)
     b = boden(px, grund) if grund else Image.new("RGBA", (px, px), (255, 255, 255, 0)); e = (px - s) // 2
     if s <= px: b.alpha_composite(q, (e, e))
     else: b.alpha_composite(q.crop((-e, -e, -e + px, -e + px)))
@@ -120,7 +102,9 @@ voll("public/icons/icon-192.png", 192)
 voll("public/icons/icon-maskable-512.png", 512, .56)
 voll("public/icons/apple-touch-icon.png", 180)
 voll("public/icons/apple-touch-icon-dark.png", 180, grund="dunkel")
-# Android legt Grund (derselbe Verlauf, ic_launcher_background.xml) und Zeichen selbst übereinander; sichtbar sind nur die mittleren zwei Drittel.
+voll("scripts/logo/profilbild-instagram.png", 1080)
+# Android legt Grund und Zeichen selbst übereinander; sichtbar sind nur die mittleren zwei Drittel.
+boden(432, weite=1.5).convert("RGB").save(R / "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_background.png")
 bild(432, .47, grund=None, q=WEISS_GANZ).save(R / "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png")
 # Android „Designsymbole": nur die Form, ohne Schatten.
 bild(432, .47, grund=None, q=W).save(R / "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_einfarbig.png")

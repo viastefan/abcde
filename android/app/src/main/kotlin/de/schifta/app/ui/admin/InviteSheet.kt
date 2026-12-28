@@ -131,7 +131,7 @@ fun InviteSheet(vm: MainViewModel, onDismiss: () -> Unit) {
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false, imeAction = ImeAction.Send),
             keyboardActions = KeyboardActions(onSend = { send() }),
         )
-        error?.let { Text(it.text(), style = MaterialTheme.typography.bodyMedium, color = c.danger, modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 10.dp)) }
+        error?.let { Text(it.text(), style = MaterialTheme.typography.bodyMedium, color = c.danger, modifier = Modifier.padding(top = 10.dp)) }
         VSpace(18.dp)
         PrimaryButton(stringResource(R.string.invite_send), { send() }, enabled = valid, loading = busy)
         if (role != "admin") {

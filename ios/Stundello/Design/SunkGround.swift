@@ -44,7 +44,7 @@ struct DayCard<Content: View>: View {
              + Text(word).font(.fixed(20, .semibold)).foregroundStyle(Palette.soft))
                 .lineLimit(1).minimumScaleFactor(0.8).contentTransition(.numericText())
         }
-        .padding(.leading, 6).padding(.trailing, 74)
+        .padding(.trailing, 74)
         .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -54,7 +54,7 @@ struct DayCard<Content: View>: View {
             Group { if let action { Button { Haptics.tap(); action() } label: { head }.buttonStyle(PressStyle()) } else { head } }.padding(.bottom, 8)
             content
         }
-        .padding(.horizontal, 14).padding(.top, 20).padding(.bottom, 14)
+        .padding(.horizontal, 16).padding(.top, 20).padding(.bottom, 16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background { SunkGround().cutMark(112, radius: Metrics.cardRadius) { SunkIcon(name: icon, size: 112) } }
         .environment(\.onCard, true)

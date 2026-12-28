@@ -50,6 +50,7 @@ export async function POST(req: Request) {
   if (to) {
     await sendMail({
       to,
+      replyTo: lead.contactKind === "email" ? lead.contact : undefined,
       subject: `${lead.topicLabel}: ${lead.name}`,
       html: mailLayout({
         headline: lead.topicLabel,
