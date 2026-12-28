@@ -3,7 +3,7 @@
  * 05:38 Uhr: „Mails gleich branden auf Stundello"): Kopf mit Iris-Zeichen
  * + Produktname, Akzent Stundello-Blau (#121314), ruhiges einspaltiges
  * Layout, eine Aktion, Fußzeile mit Produktname. Absender steht in der
- * zentralen Marken-Stelle (lib/brand): „Stundello <noreply@festag.app>" —
+ * zentralen Marken-Stelle (lib/brand), ohne MAIL_ADDRESS noreply@festag.app —
  * die Festag-Domain ist nur der Übergang im Hintergrund (eigene Domain
  * noch nicht verifiziert) und taucht in Betreff, Text und Gestaltung
  * nicht auf. Ohne RESEND_API_KEY wird nicht gesendet — Key nie erfinden.
@@ -21,8 +21,9 @@
  * bleibt ehrlich: true heißt wirklich versendet.
  *
  * Mail-Regeln (Stefan, 13.12.2026 — gelten für JEDE Mail aus Stundello):
- *  - Absender fest „Stundello <noreply@festag.app>", nie eine
- *    @schifta.app-Adresse (Domain bei Resend nicht verifiziert).
+ *  - Absender aus lib/brand (MAIL_ADDRESS), nie eine Domain, die bei
+ *    Resend nicht bestätigt ist. Antworten gehen an die Kontaktadresse,
+ *    außer bei Mails einer Firma an ihre Kunden (replyTo: null).
  *  - Wenig Text, kurze Sätze, ehrlicher Betreff, keine erfundenen
  *    Fakten, korrekte Umlaute (ä, ö, ü, ß — kein ae/oe/ue).
  *  - Schlichte Anrede („Hallo Kerstin,") und schlichter Gruß
@@ -145,6 +146,8 @@ export async function sendMail(opts: {
   allowInDemo?: boolean;
   /** Mail trägt einen länger gültigen Code: Nach dem Versand bleibt ihr Inhalt nicht in der Warteschlange liegen. */
   scrubAfterSend?: boolean;
+  /** Wohin Antworten gehen. Ohne Angabe: Kontaktadresse von Stundello; null: keine Antwortadresse (Mails einer Firma an ihre Kunden). */
+  replyTo?: string | null;
 }): Promise<boolean> {
   // Demo-Schutz (serverseitig): An Beispiel-Adressen (beispiel.de) wird
   // NIE eine echte Mail verschickt — der Demo-Zugang bleibt folgenlos.
@@ -160,7 +163,7 @@ export async function sendMail(opts: {
 /**
  * Einmal-Code für die passwortlose Anmeldung (Stefan, 11.12.2026):
  * Der Code steht groß und klar in der Mail, 5 Minuten gültig.
- * Absender wie immer: Stundello <noreply@festag.app> (über sendMail).
+ * Absender wie immer aus lib/brand (über sendMail).
  */
 export async function sendLoginCodeMail(email: string, code: string): Promise<void> {
   await sendMail({

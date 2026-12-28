@@ -20,6 +20,7 @@
  */
 import { randomUUID } from "crypto";
 import { mailFrom } from "./brand";
+import { KONTAKT_MAIL } from "./kontakt";
 import { deleteJson, listJson, putJson, updateJson } from "./store";
 import type { MailAttachment } from "./mail";
 
@@ -31,6 +32,8 @@ export type MailJob = {
   subject: string;
   html: string;
   attachments?: MailAttachment[];
+  /** Wohin Antworten gehen. Ohne Angabe: Kontaktadresse von Stundello; null: keine Antwortadresse (Mails einer Firma an ihre Kunden). */
+  replyTo?: string | null;
   status: MailJobStatus;
   attempts: number;
   lastError?: string;
@@ -86,6 +89,7 @@ async function deliverNow(job: MailJob): Promise<{ ok: boolean; error?: string }
       body: JSON.stringify({
         from: mailFrom(),
         to: [job.to],
+        reply_to: job.replyTo === null ? undefined : job.replyTo || KONTAKT_MAIL,
         subject: job.subject,
         html: job.html,
         text: mailText(job.html),
@@ -154,6 +158,7 @@ export async function enqueueMail(opts: {
   html: string;
   attachments?: MailAttachment[];
   scrubAfterSend?: boolean;
+  replyTo?: string | null;
 }): Promise<boolean> {
   const now = new Date().toISOString();
   const job: MailJob = {
@@ -162,6 +167,7 @@ export async function enqueueMail(opts: {
     subject: opts.subject,
     html: opts.html,
     attachments: opts.attachments,
+    replyTo: opts.replyTo,
     status: "pending",
     attempts: 0,
     nextAttemptAt: now,

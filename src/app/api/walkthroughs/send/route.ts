@@ -29,6 +29,7 @@ async function runPost(req: Request) {
   const summaryHtml = esc(walk.report.summary).replace(/\n/g, "<br>");
   const sent = await sendMail({
     to,
+    replyTo: null,
     subject: `Rundgang-Bericht: ${walk.title}`,
     html: mailLayout({
       headline: `Rundgang: ${walk.title}`,

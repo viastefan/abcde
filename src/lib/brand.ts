@@ -11,12 +11,12 @@ export const BRAND = {
   claim: "Zeit + Standort. Einfach erfasst.",
   description:
     "Schicht starten mit einem Tipp: Zeit und Standort erfasst, Pausen inklusive. Für Reinigung, Handwerk und alle, die unterwegs arbeiten.",
-  /** Anzeigename + Adresse im Mail-Absender. Stefans Vorgabe (11.12.2026,
-      05:17 Uhr): Der Versand läuft ERSTMAL über die Festag-Domain
-      (Absender-Adresse auf festag.app, Anzeigename = Produktname), bis
-      schifta.app bei Resend verifiziert ist — dann hier zurückstellen. */
+  /** Anzeigename + Adresse im Mail-Absender. Bis stundello.com bei Resend
+      bestätigt ist, läuft der Versand über festag.app. Danach in Vercel
+      MAIL_ADDRESS=noreply@stundello.com setzen, vorher kämen keine
+      Anmelde-Codes mehr an. */
   mailFromName: "Stundello",
-  mailAddress: "noreply@festag.app",
+  mailAddress: process.env.MAIL_ADDRESS || "noreply@festag.app",
   /** Akzentfarbe = Primär-Blau des Farbsystems — nur für den primären Aktionszustand. */
   accent: "#121314",
 } as const;
