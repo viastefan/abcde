@@ -2,7 +2,7 @@ import { readChurn, recordChurn, churnLabel } from "@/lib/churn";
 import { NextResponse } from "next/server";
 import { appBaseUrl } from "@/lib/appurl";
 import { recordAudit } from "@/lib/audit";
-import { billingOn, bookPlan, cancelPlan } from "@/lib/billing";
+import { billingOn, bookPlan, cancelPlan, liveSub, tarifFrei } from "@/lib/billing";
 import { findUser } from "@/lib/auth";
 import { adminCompanyOf, companyMembers, companyOfOwner, saveCompanyTarif } from "@/lib/company";
 import type { StoredUser } from "@/lib/types";
@@ -11,11 +11,11 @@ import { garantieAktiv, garantieStarten } from "@/lib/garantie";
 import { abrechenbareMitarbeiter, GARANTIE_EUR, GARANTIE_MONATE, monatspreis, TARIFE, tarifIdOf, type TarifId } from "@/lib/tarif";
 
 /**
- * Tarif-Wechsel (nur Inhaber): Free ↔ Team ↔ Ultra.
- * Der Wechsel wird sofort gespeichert und gilt ab dann in der ganzen
- * App (Profil-Pop-up, Einstellungen, Upgrade-Flächen lesen denselben
- * Stand aus /api/company). Bezahlt wird über Stripe (lib/billing.ts), sobald
- * der Schlüssel hinterlegt ist; sonst wird nur der Tarif gemerkt.
+ * Tarif-Wechsel (nur Inhaber): Free ↔ Team ↔ Ultra. Er gilt für die ganze
+ * Firma, das Team ist automatisch dabei (alle lesen denselben Stand aus
+ * /api/company). Bezahlt wird über Stripe (lib/billing.ts), freigeschaltet
+ * erst nach der Zahlung. Ohne Stripe-Schlüssel lässt sich nichts buchen; frei
+ * umschalten dürfen nur die Beispiel-Firma und Adressen aus SCHIFTA_TARIF_FREI.
  * Abgerechnet wird pro Mitarbeiter (lib/tarif.ts, docs/preise.md).
  */
 
@@ -42,6 +42,8 @@ export async function GET() {
     tarif: tarifIdOf(company),
     mitarbeiter,
     abrechnung: billingOn(),
+    // Ohne Kasse keine Taste: sie hätte keine Wirkung.
+    buchbar: billingOn() || Boolean(user.demo) || tarifFrei(user.email),
     abo: company.billing?.subscriptionId ? { status: company.billing.status, interval: company.billing.interval, endsAt: company.billing.endsAt } : null,
     garantie: { aktiv: garantieAktiv(company), bis: company.garantie?.bis ?? null, preis: GARANTIE_EUR, monate: GARANTIE_MONATE },
     preise: {
@@ -69,8 +71,12 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ ok: true, tarif: ziel, unchanged: true });
   }
   // Mit Stripe: Buchen geht über die Bezahlseite, Kündigen zum Ende des Zeitraums.
-  // Die Beispiel-Firma schaltet weiter frei um.
-  if (billingOn() && !user.demo) {
+  // Beispiel-Firma und freigegebene Adressen schalten frei um, außer es läuft schon ein bezahltes Abo.
+  const frei = Boolean(user.demo) || (tarifFrei(user.email) && !liveSub(company));
+  if (!frei && ziel !== "free" && !billingOn()) {
+    return NextResponse.json({ error: "Das Buchen wird gerade eingerichtet. Bald geht es hier." }, { status: 503 });
+  }
+  if (billingOn() && !frei) {
     try {
       if (ziel === "free") {
         if (await cancelPlan(company)) {

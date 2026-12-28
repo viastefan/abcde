@@ -134,7 +134,7 @@ final class RoomsModel: ObservableObject {
 }
 
 /// Erklärt die Räume nach Priorität, solange der Tarif sie noch nicht enthält: drei Schritte und ein Beispiel.
-/// Gekauft wird hier nichts; den Tarif stellt die Leitung im Web um.
+/// Hier steht nur, dass es zu Plus gehört. Nie sagen, wo man den Tarif wechselt oder kauft (App-Store-Regel 3.1.1, siehe STORE.md).
 struct RoomsHow: View {
     let starter: [String]
     private var sample: [String] {
@@ -169,7 +169,7 @@ struct RoomsHow: View {
                         }
                     }
                 }
-                Text(T("Ab Plus dabei. Den Tarif stellst du im Web um: stundello.de, Einstellungen, Tarif."))
+                Text(T("Ab Plus dabei."))
                     .font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)

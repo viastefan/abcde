@@ -602,3 +602,9 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Bremsen:** 40 automatische Mails am Tag, zwei Bestätigungen je Adresse am Tag, 30 Push je Stunde. Resend ist gratis (100 am Tag) und muss für Anmelde-Codes reichen. Gespeichert wird immer.
 - **Team** (`lib/team.ts`): `KONTAKT_MAIL` immer, weitere über `SCHIFTA_LEADS_TO`. Mails ans Team immer an `KONTAKT_MAIL`.
 - Prüfung: `scripts/anfragen-check.mjs`.
+
+## Plus und Ultra bucht nur die Firma (28.12.2026)
+
+- Die Inhaberin bucht im Web, das ganze Team ist automatisch dabei. Niemand bucht für sich allein, ein eigenes Plus gibt es nicht mehr. Es gilt überall `tarifIdOf(company)`. Grund ist auch Apples Regel 3.1.3(c): Die iPhone-App darf einen im Web gekauften Tarif nur freischalten, wenn er an Firmen für ihre Beschäftigten verkauft wird.
+- Freigeschaltet wird nur nach einer Zahlung (`applySubscription` in `lib/billing.ts`). Ohne `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` und eine Steuer-Angabe (`docs/stripe.md`) lässt sich nichts buchen, und es gibt dann auch keine Buchen-Taste. Ausnahmen: Beispiel-Firma und Inhaber aus `SCHIFTA_TARIF_FREI`.
+- Prüfung: `npx tsx scripts/abrechnung-check.ts` (Attrappe, kein Netz).

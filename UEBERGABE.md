@@ -13,11 +13,17 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Normale Mails an info@ lösen keinen Push der App aus, die meldet die Gmail-App.
 
 
+## 28.12.2026: Plus und Ultra nur für Firmen (auf main, NICHT live)
+- Eigenes Plus für Einzelne ist weg (Server, Web, Texte). Ohne Stripe-Schlüssel antwortet das Buchen mit 503, vorher gab es Plus und Ultra geschenkt. Nach der Kasse öffnet `?tarif=gebucht` die Tarife und wartet auf die Freischaltung. Gekündigte Firmen ohne Stripe-Abo stuft der Zeit-Job nach der Frist zurück.
+- Firmen, die schon ohne Bezahlung auf Plus oder Ultra stehen, bleiben so. Vor dem ersten Kunden durchsehen.
+- OFFEN (Stefan): `SCHIFTA_TARIF_FREI` mit der eigenen Adresse in Vercel setzen, um selbst frei umzuschalten. Stripe einschalten: Abschnitt „Abrechnung". Schritte: `docs/stripe.md`.
+
 ## 28.12.2026, 13:32: Live-Gang 59d8b86 (sw v517)
 - Live: „Heute" neu, „Bald", Marktplatz-Schutz, Nello-Fragen, neues `AUTH_SECRET` (Kopie im Schlüsselbund auf Stefans Mac, Eintrag „Stundello AUTH_SECRET").
 - Live geprüft: Anmelden, Registrieren, Beitreten, Lohndaten speichern und lesen, Lohn-Tabelle nur für die Leitung, 401 ohne Anmeldung, keine Warnung im Log.
 - Mit dem alten Schlüssel gespeicherte Lohndaten sind nicht mehr lesbar; Speichern darüber meldet 500. Abhilfe: Person aus dem Team nehmen, Leitung löscht die Lohndaten, neu aufnehmen.
 - OFFEN: „Karte zeigen" und Aussehen einmal echt im Browser ansehen.
+
 ## 28.12.2026, 14:20: stundello.com, info@stundello.com überall (Branch, NICHT live)
 - stundello.com und www.stundello.com leiten über Vercel (308) auf www.stundello.de. DNS liegt bei IONOS. Postfach info@stundello.com bei IONOS, support@stundello.com leitet dorthin.
 - Kontakt und Support überall info@stundello.com (`lib/kontakt.ts`, `lib/anbieter.ts`, `AppConfig.swift`, `build.gradle.kts`). Antworten auf App-Mails gehen dorthin; Mails einer Firma an ihre Kunden tragen keine Antwortadresse (`replyTo: null`).
@@ -70,6 +76,11 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - `scripts/app-symbol.py` neu: S ohne Wölbung auf leuchtendem Blau, dunkel auf Abendblau. Alle Symbole neu erzeugt, `?v=101`, S neben dem Schriftzug `?v=8`, sw v521. Android-Grund ist jetzt ein Bild (`mipmap-xxxhdpi/ic_launcher_background.png`).
 - `scripts/logo/paket.py`: Logo für dunklen Grund ist ganz weiß, auch im Kopf der Mails. Profilbild für Instagram: `scripts/logo/profilbild-instagram.png`.
 - OFFEN: iPhone- und Android-Symbol auf echten Geräten ansehen.
+
+## 28.12.2026, 12:30: iPhone auf dem Weg in den App Store
+- Kein Hinweis mehr, wo man den Tarif wechselt; Taste „Leitung um Plus bitten“ am iPhone weg (Apple 3.1.1).
+- „Mit Apple anmelden“: `lib/apple-app.ts`, `api/auth/native/apple`, `AppleSignInKey.swift`, Prüfung `npx tsx scripts/apple-check.ts`. Aus, bis `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` in Vercel stehen. Nur gegen ein nachgebautes Apple geprüft, iPhone-App baut (Debug und Release).
+- OFFEN: alles bis zur Einreichung steht in `ios/STORE.md`, Abschnitt 3.
 
 ## 28.12.2026, 11:30: Desktop neu, Fenster „KI verbinden", Prüfliste (auf main und live)
 - `desk-neu.css`, zwei Spalten auf „Heute", ruhige Reiter, `ConnectorWelcomeSheet` neu, Zeile „KI verbinden" in der Leiste. Verbinden mit Testkonto lokal durchgespielt (Claude), die echten Apps nicht.
@@ -171,8 +182,8 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - `/preise`: Abschnitt „Abrechnung & App-Zugang" (`PreisZugang.tsx`, de/en/pl/ru); bis 3 (Plus) und 10 (Ultra) Mitarbeiter steht „Fester Preis". Preise selbst unverändert.
 - Rosa steht NUR noch im Bento-Kasten „Wechsel ohne Neuanfang“ (Schräglinien). „Die App für unterwegs“ hat seit 20:53 einen Stadtplan in Stahlblau (`Stadtplan` in SiteBento.tsx): nie zweimal derselbe Hintergrund nebeneinander. Textlinks haben nur eine Pfeilspitze (`Spitze.tsx`).
 - Akzent im Web (Website und Web-App) ist jetzt Stahlblau #3f6fae statt #5d7a98 (Stefan, 15:21). Nach jedem Zusammenführen `python3 scripts/web-stahlblau.py src` laufen lassen (stellt neu dazugekommene alte Töne um). Seit 16 Uhr auch iPhone, Android, Logo (`stundello-s-stahl.png`) und App-Symbol; für die Apps `python3 scripts/stahlblau-apps.py`.
-- OFFEN: „Nur wer im Einsatz arbeitet“ zählt im Code jedes Mitglied mit Rolle Mitarbeiter. iPhone-App nennt stundello.de als Ort zum Tarifwechsel (Apple 3.1.1).
-- Einrichtung 0 €, Garantie 899 € einmalig in beiden Tarifen, FREIWILLIG (Stefan, 17:08; um 18:48 im anderen Chat 899 € und Einrichtung null bestätigt). Nie ungefragt berechnen. Noch OFFEN: „Nur wer im Einsatz arbeitet" zählt im Code jedes Mitglied mit Rolle Mitarbeiter. iPhone-App nennt stundello.de als Ort zum Tarifwechsel (Apple 3.1.1).
+- OFFEN: „Nur wer im Einsatz arbeitet“ zählt im Code jedes Mitglied mit Rolle Mitarbeiter. Der Hinweis der iPhone-App auf stundello.de zum Tarifwechsel ist seit 28.12. raus, Rest siehe ios/STORE.md, Abschnitt 3.
+- Einrichtung 0 €, Garantie 899 € einmalig in beiden Tarifen, FREIWILLIG (Stefan, 17:08; um 18:48 im anderen Chat 899 € und Einrichtung null bestätigt). Nie ungefragt berechnen. Noch OFFEN: „Nur wer im Einsatz arbeitet" zählt im Code jedes Mitglied mit Rolle Mitarbeiter. Der Hinweis der iPhone-App auf stundello.de zum Tarifwechsel ist seit 28.12. raus, Rest siehe ios/STORE.md, Abschnitt 3.
 
 ## 26.12.2026, 18:00 · Räume mit Nello, Nachrichten, feste Tasten (sw v472)
 - Startseite „Standort geprüft": Ortszeile steht unter der Karte statt auf Googles Tasten (`.bt-flaeche`, `film.css`).
@@ -247,13 +258,12 @@ Die iPhone- und Android-Änderungen vom 21./22.12. sind gebaut, aber nie auf ein
 ## Abrechnung: Stand 22.12.2026, 04:00 Uhr (wichtig vor dem ersten zahlenden Kunden)
 
 - **Live ist die Abrechnung aus.** `GET /api/company/tarif` meldet `abrechnung: false`, der Webhook antwortet 503.
-  Folge laut Code (`api/company/tarif`): Jede Leitung kann ihre Firma ohne Bezahlung auf Plus oder Ultra stellen.
-- Im verbundenen Stripe-Konto (live) gibt es weder die Produkte `schifta_team`/`schifta_ultra` noch einen Webhook noch Abos.
-  Ein Testmodus-Zugang fehlt, deshalb ist **kein einziger Bezahlvorgang geprüft**, auch nicht mit Testkarte.
-- Zum Einschalten (macht Stefan): `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_TAX=auto` oder `STRIPE_TAX_RATE`
-  in Vercel; in Stripe einen Webhook auf `https://www.stundello.de/api/billing/webhook` mit den Ereignissen
-  `checkout.session.completed`, `customer.subscription.created|updated|deleted`, `invoice.payment_failed`.
-  Zuerst mit Test-Schlüsseln auf einer Vorschau, dann live.
+  Bis der Stand vom 28.12. live ist, kann jede Leitung ihre Firma ohne Bezahlung auf Plus oder Ultra stellen.
+- Anbindung vorbereitet am 28.12.2026, Schritte in `docs/stripe.md`: eigenes Konto „Stundello“ empfohlen, `Stripe testen.command`
+  (Spielgeld, mit Lastschrift), `Stripe einrichten.command` (echt, nur durch Stefan). Im verbundenen Konto (DIRNBERGER WEB) liegt nichts von Stundello.
+- **Bei Stripe selbst ist noch kein Bezahlvorgang geprüft.** Alle Aufrufe bestehen gegen stripe-mock, die Attrappe von Stripe.
+- Dabei behoben: geplatzte erste Lastschrift beendet das Abo, Kündigung aus dem Kundenbereich wird erkannt, der Kundenbereich
+  geht ohne Handarbeit auf, Tarifwechsel im Jahresabo wird sofort berechnet, ohne Steuer-Angabe bleibt die Kasse zu.
 - Code-Durchsicht ohne Befund: Schlüssel nur auf dem Server, Webhook nur mit gültiger Unterschrift, der Abo-Stand
   wird je Meldung frisch geholt (doppelte Zustellung schadet nicht), Preise kommen allein aus `lib/tarif.ts`,
   buchen darf nur die Leitung der eigenen Firma, Demo-Sitzungen buchen nie.

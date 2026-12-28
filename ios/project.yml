@@ -50,9 +50,13 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
-    entitlements:
-      path: Stundello/Stundello.entitlements
     settings:
+      # „Mit Apple anmelden“ braucht das bezahlte Apple-Konto, deshalb nur im Bau für TestFlight und App Store.
+      configs:
+        Debug:
+          CODE_SIGN_ENTITLEMENTS: Stundello/Stundello.entitlements
+        Release:
+          CODE_SIGN_ENTITLEMENTS: Stundello-Store.entitlements
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.stundello.app
         PRODUCT_NAME: Stundello

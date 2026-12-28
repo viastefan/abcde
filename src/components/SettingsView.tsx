@@ -1140,12 +1140,9 @@ export default function SettingsView({
 }
 
 /**
- * Tarif-Bereich der Einstellungen (Stefan, 11.12.2026): aktueller
- * Tarif groß, Team als Upgrade-Fläche, Wechsel Ende-zu-Ende über
- * PATCH /api/company/tarif. Der Preis steht in EINER Config-Zeile
- * (TEAM_PREIS_EUR_PRO_PERSON in lib/tarif.ts) — solange er nicht
- * gesetzt ist, zeigt die Fläche ehrlich „Preis folgt" und es wird
- * nichts abgebucht. Nur der Inhaber kann wechseln.
+ * Tarif-Bereich der Einstellungen (Stefan, 11.12.2026): Wechsel über
+ * PATCH /api/company/tarif, Preise aus lib/tarif.ts. Nur der Inhaber
+ * bucht, und zwar für die ganze Firma.
  */
 function TarifPanel() {
   return (
