@@ -59,7 +59,7 @@ fun NelloCard(show: NelloShow, photo: (String) -> String?) {
     val c = Schifta.colors
     Column(Modifier.fillMaxWidth().cardGround(RoundedCornerShape(22.dp)).padding(6.dp)) {
         when (show.kind) {
-            "tasks" -> show.items.forEach { x -> Entry(x.title, listOf(x.site, x.day).filter { it.isNotBlank() }.joinToString("  "), if (x.total > 1) "${x.done}/${x.total}" else "", late = x.late, tail = { x.room?.let { PrioTag(it.index) } }) { SiteMark(x.site.ifBlank { x.title }, 38.dp) } }
+            "tasks" -> show.items.forEach { x -> Entry(x.title, x.site, if (x.total > 1) "${x.done}/${x.total}" else "", day = x.day, late = x.late, tail = { x.room?.let { PrioTag(it.index) } }) { SiteMark(x.site.ifBlank { x.title }, 38.dp) } }
             "people" -> show.items.forEach { x: NelloItem -> Entry(x.name, x.text, x.value) { Avatar(x.name, size = 38.dp, photo = photo(x.email)) } }
             "shift" -> {
                 Entry(show.site, show.day, "") { SiteMark(show.site, 44.dp) }
@@ -74,13 +74,17 @@ fun NelloCard(show: NelloShow, photo: (String) -> String?) {
 }
 
 @Composable
-private fun Entry(title: String, small: String, value: String, late: Boolean = false, tail: @Composable () -> Unit = {}, lead: @Composable () -> Unit) {
+private fun Entry(title: String, small: String, value: String, day: String = "", late: Boolean = false, tail: @Composable () -> Unit = {}, lead: @Composable () -> Unit) {
     val c = Schifta.colors
     Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(start = 6.dp, end = 10.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         lead()
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (small.isNotBlank()) Text(small, style = MaterialTheme.typography.bodyMedium, color = if (late) c.danger else c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (small.isNotBlank()) Text(small, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                // Nur der Tag wird rot, nie das Objekt.
+                if (day.isNotBlank()) Text(day, style = MaterialTheme.typography.bodyMedium, color = if (late) c.danger else c.soft, maxLines = 1)
+            }
         }
         tail()
         if (value.isNotBlank()) Text(value, style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1)
