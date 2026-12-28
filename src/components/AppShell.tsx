@@ -2243,6 +2243,7 @@ export default function AppShell({
               {(
                 [
                   { id: "inspections" as const, label: sectionTitle("inspections") },
+                  { id: "ratings" as const, label: sectionTitle("ratings") },
                   { id: "documents" as const, label: sectionTitle("documents") },
                 ]
               ).map((item) => (

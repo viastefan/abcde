@@ -27,10 +27,11 @@ export default function RatingsView() {
   const [failed, setFailed] = useState("");
   const load = useCallback(async () => {
     const r = await fetch("/api/ratings", { cache: "no-store" }).catch(() => null), j = await r?.json().catch(() => null);
-    if (r?.ok) { setD(j); setFailed(""); } else setFailed(j?.error || t("bw.failed"));
-  }, [t]);
+    if (r?.ok) { setD(j); setFailed(""); } else setFailed(j?.error || "bw.failed");
+    // Ohne `t`: sonst lädt jede neue Anzeige noch einmal.
+  }, []);
   useEffect(() => { void load(); }, [load]);
-  if (failed && !d) return <p className={s.fail} role="alert">{failed}</p>;
+  if (failed && !d) return <p className={s.fail} role="alert">{failed === "bw.failed" ? t(failed) : failed}</p>;
   if (!d) return null;
   return d.lead ? <LeadView d={d} load={load} locale={locale} /> : <ClientView d={d} load={load} locale={locale} />;
 }
