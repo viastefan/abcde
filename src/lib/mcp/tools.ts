@@ -346,7 +346,7 @@ export const MCP_TOOLS: ToolDef[] = [
       await putJson(schedulePath(target.person.email, entry.id), entry);
       const warnings = conflictWarnings({
         absences: await listAbsences(ctx.company.id),
-        availability: await getAvailability(target.person.email),
+        availability: await getAvailability(ctx.company.id, target.person.email),
         email: target.person.email,
         name: target.person.name,
         date,
@@ -858,7 +858,7 @@ export const MCP_TOOLS: ToolDef[] = [
       else await putJson(schedulePath(toEmail, changed.id), changed);
       const warnings = conflictWarnings({
         absences: await listAbsences(ctx.company.id),
-        availability: await getAvailability(toEmail),
+        availability: await getAvailability(ctx.company.id, toEmail),
         email: toEmail,
         name: target.name,
         date,
