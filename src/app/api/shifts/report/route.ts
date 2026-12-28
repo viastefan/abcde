@@ -67,6 +67,7 @@ export async function POST(req: Request) {
   const moments = shift.story?.length || 0;
   const sent = await sendMail({
     to,
+    replyTo: null,
     subject: `Session-Bericht ${dateDe(shift.startAt)}${shift.label ? `: ${shift.label}` : ""}`,
     html: mailLayout({
       headline: `Session-Bericht: ${shift.label || "Schicht"}`,

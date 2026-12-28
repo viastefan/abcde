@@ -17,6 +17,7 @@
 import * as webpush from "web-push";
 import { createHash } from "crypto";
 import { apnsConfigured, routeOf, sendApns, type IosDevice } from "./apns";
+import { KONTAKT_MAIL } from "./kontakt";
 import { deleteJson, getJson, listJson, putJson } from "./store";
 import type { NotificationKind } from "./types";
 
@@ -106,7 +107,7 @@ function ensureVapid(): boolean {
   if (!pushConfigured()) return false;
   if (!vapidReady) {
     webpush.setVapidDetails(
-      process.env.VAPID_SUBJECT || "mailto:noreply@festag.app",
+      process.env.VAPID_SUBJECT || `mailto:${KONTAKT_MAIL}`,
       process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
       process.env.VAPID_PRIVATE_KEY!,
     );

@@ -5,6 +5,12 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 28.12.2026, 14:20: stundello.com, info@stundello.com überall (Branch, NICHT live)
+- stundello.com und www.stundello.com leiten über Vercel (308) auf www.stundello.de. DNS liegt bei IONOS. Postfach info@stundello.com bei IONOS, support@stundello.com leitet dorthin.
+- Kontakt und Support überall info@stundello.com (`lib/kontakt.ts`, `lib/anbieter.ts`, `AppConfig.swift`, `build.gradle.kts`). Antworten auf App-Mails gehen dorthin; Mails einer Firma an ihre Kunden tragen keine Antwortadresse (`replyTo: null`).
+- Absender ist noreply@stundello.com (bei Resend bestätigt, Einträge bei IONOS). Lehnt Resend mit 403 ab, geht die Mail über noreply@festag.app raus. OFFEN: nach dem Live-Gang prüfen, ob der Schlüssel in Vercel für stundello.com senden darf (Absender eines echten Codes ansehen).
+- OFFEN: Nach dem Live-Gang die neue Adresse auch in App Store Connect und der Play Console eintragen.
+
 ## 28.12.2026, 13:45: Nello ist mit Claude verbunden, Ansicht neu (Web live seit 13:55)
 - `/api/ai/status` meldet live `via: anthropic`. Mit Demo-Konto geprüft: Fachfrage, Rechnen, Übersetzen, Englisch, Aufgaben, Text an Kunden.
 - Neu überall gleich: Kugel mit Licht, vier bis sieben Kacheln, ruhiges Feld (Web), Antworten mit Fett, Listen und Tabellen (`lib/ai/md.ts`, `NelloText.swift`, `NelloText.kt`, Prüfung `scripts/md-check.ts`), Karten jetzt auch auf iPhone und Android (`NelloCards`), „Nachgesehen", Anhalten.
@@ -368,7 +374,7 @@ Regel von Stefan: überall gleiche, saubere Innenabstände; Köpfe auf Fotos nie
 - Aven-Film auf /ki („So arbeitet Aven."): Abläufe um gut ein Drittel schneller, Kugel, Satz und Bühne rücken zusammen und nach oben; Bühnenhöhe folgt der Bildschirmhöhe (`--sh`), Objekt-Szene auf niedrigen Bildschirmen kompakter. Foto-Nachricht im Dunkeln lesbar.
 - „Aven anhören" spricht jetzt mit Stefans eigener Stimme: `public/media/aven/aven-hallo-2.mp3` (ElevenLabs, Aufnahme 2 von 2), Zeiten in `ZEILEN` aus den Sprechpausen gemessen. Die alte Datei mit Leon ist entfernt. Stefan hat die Aufnahme noch nicht abgenommen.
 - Offen: `src/lib/voice.ts` nutzt in der App weiter Leon als Aven-Stimme.
-- Kontaktadresse überall dirnbergerstefan8@gmail.com; Anbieter für Nürnberg: Enjyn Gruppe (Nytrix Hosting).
+- Kontaktadresse damals dirnbergerstefan8@gmail.com (seit 28.12. info@stundello.com); Anbieter für Nürnberg: Enjyn Gruppe (Nytrix Hosting).
 
 ## 25.12.2026: Stundello ist grün („Frisches Mint")
 
