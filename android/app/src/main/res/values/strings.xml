@@ -624,4 +624,5 @@
         <item quantity="one">Einsatz</item>
         <item quantity="other">Einsätze</item>
     </plurals>
+    <string name="room_sign">Raum</string>
 </resources>

@@ -16,11 +16,13 @@ struct QuickAccessStrip: View {
     /// Ziel per Zustand statt NavigationLink im Scroll-Streifen: tippt zuverlässig (Stefan, 15.12.2026).
     @State private var target: String?
     @State private var correcting = false
+    @State private var scanning = false
+    private func open(_ key: String) { if key == "nachtrag" { correcting = true } else if key == "schild" { scanning = true } else { target = key } }
 
     private var entries: [(String, String, String)] {
         // Rundgang steht vorn, er ist das Wichtigste vor Ort (Stefan, 15.12.2026).
         var list: [(String, String, String)] = [
-            ("rundgang", "i3d-rundgang", T("Rundgang")),
+            ("rundgang", "i3d-rundgang", T("Rundgang")), ("schild", "i3d-schild", T("Raum scannen")),
             ("nachtrag", "i3d-sanduhr", T("Nachtragen")), ("abwesenheit", "i3d-kalender", T("Abwesenheit")),
             ("material", "i3d-putzmittel", T("Material")), ("aufgaben", "i3d-aufgaben", T("Aufgaben")),
             ("formulare", "i3d-formular", T("Formulare")), ("unfall", "i3d-unfall", T("Unfall melden")), ("beanstandung", "i3d-beanstandung", T("Beanstandung")), ("punkte", "i3d-pokal", T("Punkte")), ("dokumente", "i3d-dokumente", T("Dokumente")),
@@ -30,12 +32,12 @@ struct QuickAccessStrip: View {
                      ("loehne", "i3d-uhr", T("Löhne")), ("kontrolle", "i3d-kontrolle", T("Kontrolle"))]
         }
         // Ohne Objekt gibt es noch nichts abzugehen, zu kontrollieren oder zu belohnen.
-        return state.sites.isEmpty ? list.filter { !["rundgang", "nachtrag", "punkte", "kontrolle", "loehne"].contains($0.0) } : list
+        return state.sites.isEmpty ? list.filter { !["rundgang", "schild", "nachtrag", "punkte", "kontrolle", "loehne"].contains($0.0) } : list
     }
 
     /// Je Kachel ein gedeckter Farbton für den Strich, wie im Vorbild.
     private static let tones: [String: Color] = [
-        "rundgang": Spark.orange, "nachtrag": Spark.amber, "abwesenheit": Spark.blue, "material": Spark.teal, "aufgaben": Spark.pink,
+        "rundgang": Spark.orange, "schild": Spark.blue, "nachtrag": Spark.amber, "abwesenheit": Spark.blue, "material": Spark.teal, "aufgaben": Spark.pink,
         "formulare": Spark.violet, "unfall": Spark.orange, "beanstandung": Spark.amber, "punkte": Spark.pink, "dokumente": Spark.slate,
         "vertraege": Spark.violet, "rechnungen": Spark.blue, "loehne": Spark.teal, "kontrolle": Spark.slate,
     ]
@@ -50,7 +52,7 @@ struct QuickAccessStrip: View {
                     Card(padding: 8) {
                         VStack(spacing: 0) {
                             ForEach(rows, id: \.0) { e in
-                                Button { Haptics.tap(); if e.0 == "nachtrag" { correcting = true } else { target = e.0 } } label: {
+                                Button { Haptics.tap(); open(e.0) } label: {
                                     RowLabel(symbol: "", title: e.2, showsChevron: true, image: e.1).padding(.horizontal, 12)
                                 }
                                 .buttonStyle(PressStyle())
@@ -79,7 +81,7 @@ struct QuickAccessStrip: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(entries, id: \.0) { e in
-                            Button { Haptics.tap(); if e.0 == "nachtrag" { correcting = true } else { target = e.0 } } label: {
+                            Button { Haptics.tap(); open(e.0) } label: {
                                 HStack(spacing: 8) {
                                     Image(e.1).resizable().scaledToFit().frame(width: 22, height: 22)
                                     Text(e.2).font(.pt(15, .bold)).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
@@ -97,11 +99,12 @@ struct QuickAccessStrip: View {
             }
         }
         .navigationDestination(item: $target) { key in destination(key) }
+        .fullScreenCover(isPresented: $scanning) { SignScanner().environmentObject(state) }
         .sheet(isPresented: $correcting) { CorrectionSheet().presentationDetents(Metrics.tall).schiftaSheet() }
     }
 
     private func tile(_ e: (String, String, String)) -> some View {
-        SunkTile(title: e.2, icon: String(e.1.dropFirst(4)), tone: Self.tones[e.0] ?? Spark.slate) { if e.0 == "nachtrag" { correcting = true } else { target = e.0 } }
+        SunkTile(title: e.2, icon: String(e.1.dropFirst(4)), tone: Self.tones[e.0] ?? Spark.slate) { open(e.0) }
     }
 
     @ViewBuilder

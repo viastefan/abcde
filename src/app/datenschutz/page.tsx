@@ -54,6 +54,14 @@ const sections: Section[] = [
     ],
   },
   {
+    title: "Raum-Schild gescannt",
+    paragraphs: [
+      "An manchen Türen hängt ein Schild mit einem QR-Code. Scannst du es, siehst du den Raum, die Reinigungsfirma und, wenn sie das eingeschaltet hat, den Tag der letzten Reinigung. Namen und Uhrzeiten zeigt die Seite nicht. Dafür brauchst du kein Konto.",
+      "Meldest du etwas, speichern wir die Art der Meldung, deinen Text und dein Foto für die Reinigungsfirma. Ort und Gerätedaten entfernen wir aus dem Foto. Deinen Namen fragen wir nicht. Verantwortlich ist die Reinigungsfirma, wir verarbeiten die Meldung in ihrem Auftrag. Bitte fotografiere keine Personen.",
+      "Damit niemand das Schild missbraucht, zählen wir Meldungen je Anschluss für höchstens einen Tag, gespeichert nur als Prüfwert statt der IP-Adresse. Den Stand deiner letzten Meldung merkt sich dein Browser, nicht wir.",
+    ],
+  },
+  {
     title: "Website und Kontakt",
     paragraphs: [
       "Die Website liest du ohne Konto. Dabei fallen beim Hosting nur IP-Adresse und Zeitpunkt des Zugriffs an.",
@@ -188,12 +196,12 @@ export default function DatenschutzPage() {
 
       <PageHero
         title="Datenschutz"
-        text="Was Stundello speichert, wo es liegt und wofür es genutzt wird. Stand: 27. Dezember 2026."
+        text="Was Stundello speichert, wo es liegt und wofür es genutzt wird. Stand: 28. Dezember 2026."
       />
 
       <section className="mt-10 w-full sm:mt-14">
         {sections.map((s) => (
-          <article key={s.title} className="py-8 first:pt-0">
+          <article key={s.title} id={s.title.startsWith("Raum-Schild") ? "raum-schild" : undefined} className="scroll-mt-24 py-8 first:pt-0">
             <h2 className="text-2xl font-bold tracking-tight">{s.title}</h2>
             {s.paragraphs.map((p, i) => (
               <p key={i} className="mt-3 text-[16px] leading-[1.65] text-soft">

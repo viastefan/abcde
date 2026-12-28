@@ -123,8 +123,8 @@ struct ComplaintReportSheet: View {
     let lead: Bool
     let people: [ComplaintsResponse.Person]
     let sites: [String]
-    @State private var site = ""
-    @State private var room = ""
+    @State private var site: String
+    @State private var room: String
     @State private var what = ""
     @State private var who = ""
     @State private var photos: [String] = []
@@ -132,6 +132,11 @@ struct ComplaintReportSheet: View {
     @State private var hearing = false
     @State private var busy = false
     @State private var error: String?
+    /// Aus dem Raum-Schild kommen Objekt und Raum schon mit.
+    init(lead: Bool, people: [ComplaintsResponse.Person], sites: [String], site: String = "", room: String = "") {
+        self.lead = lead; self.people = people; self.sites = sites
+        _site = State(initialValue: site); _room = State(initialValue: room)
+    }
     private struct Ok: Decodable {}
 
     private var ready: Bool { !what.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }

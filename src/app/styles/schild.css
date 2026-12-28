@@ -1,0 +1,22 @@
+/* Raum-Schilder in der App (Stefan, 28.12.2026), Bauteil RoomSigns.tsx. Die Seite nach dem Scannen hat eigene Stile (app/r). */
+.rs-start{display:flex;align-items:center;gap:14px;width:100%;margin-top:16px;padding:14px 16px;border-radius:18px;background:var(--color-fill);color:var(--color-ink);text-align:left;transition:transform .15s}.rs-start:active{transform:scale(.985)}
+.rs-start svg{flex:none}.rs-start span{min-width:0;font-size:14.5px;font-weight:500;line-height:1.4;color:var(--color-soft)}.rs-start b{display:block;font-size:16px;font-weight:600;letter-spacing:-.02em;color:var(--color-ink)}
+.rs{display:grid;gap:12px;color:var(--color-ink)}.rs>*{margin:0;min-width:0}.rs h2{padding-right:44px;font-size:25px;font-weight:620;letter-spacing:-.035em;line-height:1.16}
+.rs>p:not(.sd-err){color:var(--color-soft);font-weight:500;line-height:1.45}
+.rs-kopf{display:grid;grid-template-columns:172px minmax(0,1fr);gap:26px;align-items:center;margin:8px 0 10px!important}
+.rs-schild{display:grid;gap:2px;padding:16px 15px;border-radius:14px;background:#fff;color:#141414;box-shadow:0 0 0 1px rgb(18 19 20/.07),0 14px 34px -14px rgb(18 40 70/.28)}
+.rs-schild b{font-size:14px;font-weight:620;letter-spacing:-.02em;line-height:1.2}.rs-schild b:first-child{font-size:min(17px,calc(230px/var(--n,12)));white-space:nowrap}.rs-schild span{font-size:14px;letter-spacing:-.03em;color:#62666d;white-space:nowrap;overflow:hidden}.rs-schild svg{width:100%;margin:10px 0 9px}
+.rs dl{display:grid;gap:14px;margin:0}.rs dt{font-size:16px;font-weight:600;letter-spacing:-.02em}.rs dd{margin:1px 0 0;font-size:15px;line-height:1.42;color:var(--color-soft)}
+html .rs .rs-go.rs-go{height:46px;border-radius:99px;background:var(--haupt,#4b9bf0);color:#fff;font-weight:600}
+.rs-druck{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rs-druck a{display:grid;align-content:center;gap:1px;height:auto;min-height:66px;padding:13px 18px;border-radius:18px;background:var(--color-fill);color:var(--color-ink);text-decoration:none;font-size:14.5px;line-height:1.35}.rs-druck b{font-size:16px;font-weight:600;letter-spacing:-.02em}.rs-druck span{color:var(--color-soft)}
+html .rs-druck.rs-druck a.ist-blau{background:var(--haupt,#4b9bf0);color:#fff}html .rs-druck.rs-druck a.ist-blau span{color:rgb(255 255 255/.88)}
+.rs ul{display:grid;gap:0;margin:0;padding:6px 0;list-style:none;border-radius:18px;background:var(--color-fill)}
+.rs-zeile{display:flex;align-items:center;gap:8px;width:100%;min-height:50px;padding:8px 10px 8px 18px;border-radius:18px;text-align:left;font-size:14.5px;line-height:1.4;color:var(--color-soft)}button.rs-zeile,.rs-zeile.is-hint{padding:12px 16px 12px 18px;background:var(--color-fill)}
+.rs-zeile>span{flex:1;min-width:0}.rs-zeile b{display:block;font-size:16px;font-weight:570;letter-spacing:-.02em;color:var(--color-ink)}
+.rs-zeile a,.rs-zeile button{flex:none;min-height:38px;padding:0 10px;display:grid;place-items:center;font-size:14.5px;font-weight:580;color:var(--haupt-text,#2f83da);text-decoration:none}
+.rs-an{flex:none;position:relative;width:48px;height:29px;border-radius:99px;background:rgb(120 126 136/.32);transition:background .2s}.rs-an::after{content:"";position:absolute;left:2.5px;top:2.5px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.18);transition:transform .24s cubic-bezier(.3,.8,.3,1)}[aria-checked=true]>.rs-an{background:var(--haupt,#4b9bf0)}[aria-checked=true]>.rs-an::after{transform:translateX(19px)}
+.rs-aus{justify-self:center;min-height:42px;padding:0 14px;font-size:15px;font-weight:560;color:var(--color-soft)}
+@media (max-width:560px){.rs-kopf{grid-template-columns:minmax(0,1fr);gap:20px}.rs-schild{width:180px;justify-self:center}.rs-druck{grid-template-columns:1fr}}
+
+/* Beanstandungen am Rechner: die Liste steht neben dem Formular, nicht erst darunter. */
+@media (min-width:1000px){.mt2:has(>h3){grid-template-rows:auto 1fr;row-gap:8px}.mt2:has(>h3)>.mt2-cart{grid-column:1;grid-row:1/span 2}.mt2:has(>h3)>:not(.mt2-cart){grid-column:2;margin-top:0!important}}

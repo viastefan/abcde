@@ -33,6 +33,7 @@ export type AuditEntry = {
     | "company.region"
     | "time.goodwill"
     | "room.done"
+    | "room.sign"
     | "market.change"
     | "chat.announcement"
     | "autopilot.run"

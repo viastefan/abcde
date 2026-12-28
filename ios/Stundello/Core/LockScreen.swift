@@ -89,6 +89,7 @@ enum LockScreen {
 
     private static var wanted: String?
     static func open(_ url: URL, _ state: AppState) {
+        if let s = SignCode(url.absoluteString) { state.sign = s; return }
         guard url.scheme == "stundello", url.host == "schicht" else { return }
         state.selectedTab = 0
         guard url.path == "/starten" else { return }

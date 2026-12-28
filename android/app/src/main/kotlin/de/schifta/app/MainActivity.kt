@@ -23,7 +23,10 @@ class MainActivity : AppCompatActivity() {
         vm.listenGoogle()
         GoogleLogin.handle(this, intent?.data)
         // Beim Drehen kommt derselbe Aufruf noch einmal, dann nicht erneut fragen.
-        if (savedInstanceState == null) vm.wantStart(intent?.getStringExtra(Countdown.START))
+        if (savedInstanceState == null) {
+            vm.wantStart(intent?.getStringExtra(Countdown.START))
+            vm.wantSign(intent?.data)
+        }
         setContent {
             SchiftaTheme {
                 SchiftaRoot(vm)
@@ -37,5 +40,6 @@ class MainActivity : AppCompatActivity() {
         setIntent(intent)
         GoogleLogin.handle(this, intent.data)
         vm.wantStart(intent.getStringExtra(Countdown.START))
+        vm.wantSign(intent.data)
     }
 }

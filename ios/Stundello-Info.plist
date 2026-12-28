@@ -36,7 +36,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Für Fotos, die du selbst aufnimmst: Rundgang, Geräte, Putzmittel und Belege.</string>
+	<string>Für Fotos, die du selbst aufnimmst: Rundgang, Geräte, Putzmittel und Belege. Und um Raum-Schilder zu scannen.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Stundello nutzt deinen Standort, wenn du eine Schicht startest oder beendest oder ihn selbst teilst, und zeigt dir bei „Heute“ die Entfernung zum Objekt. So steht der Einsatzort bei deiner Arbeitszeit. Es gibt keine Ortung im Hintergrund.</string>
 	<key>NSSupportsLiveActivities</key>
