@@ -1,0 +1,64 @@
+# Datensicherung
+
+Einmal am Tag holt Stefans Mac alles aus dem privaten Speicher `stundello-privat`, verschlüsselt es und legt es in
+`~/Stundello-Sicherung` ab. Die Kopie liegt damit nicht bei Vercel: Sie bleibt auch, wenn dort Daten verloren gehen oder das
+Konto gesperrt wird. Nichts davon kommt in GitHub oder ins Netz.
+
+## Einrichten (Stefan, einmal, etwa fünf Minuten)
+
+Erst wenn die App mit dem neuen Speicher live ist, vorher ist er leer.
+
+1. In Vercel den Schlüssel des Speichers `stundello-privat` kopieren (Storage → `stundello-privat`, „Read-Write Token",
+   beginnt mit `vercel_blob_rw_`). Nie in den Chat. Wo Vercel ihn genau zeigt, ist nicht geprüft; ist keiner zu finden: Bescheid geben.
+2. Im Projektordner **Datensicherung einrichten** doppelklicken und den Schlüssel einfügen.
+3. Den angezeigten **Schlüssel der Sicherung** in der Passwort-App speichern. Ohne ihn ist die Sicherung wertlos.
+4. **`AUTH_SECRET`** ebenfalls in der Passwort-App haben. Lohn- und Steuerdaten sind damit zusätzlich verschlüsselt und nach
+   einem Verlust des Vercel-Kontos sonst nicht mehr lesbar. Zeigt Vercel den Wert nicht mehr an: nicht einfach ersetzen, Bescheid geben.
+5. Prüfen, dass FileVault an ist (Systemeinstellungen → Datenschutz & Sicherheit).
+
+Danach läuft es von selbst: Der Mac sieht alle drei Stunden nach und sichert, wenn der letzte Stand über 20 Stunden alt ist.
+Ist er aus, wird es nachgeholt. Gelingt zwei Tage lang nichts, meldet er sich, sobald er wieder läuft.
+
+## Was gilt
+
+- **30 Tage:** ältere Stände werden gelöscht. Ein gelöschtes Konto verschwindet also spätestens 30 Tage später auch hier.
+- **Nur Neues** wird geladen. Je Lauf fallen das Auflisten und das Geänderte an, also Cent-Beträge.
+- **Verlust fällt auf:** Sind plötzlich mehr als die Hälfte der Einträge weg, meldet sich der Mac, ältere Stände bleiben.
+- **Kein Augenblicksbild:** Wer genau während des Laufs etwas ändert, ist je Eintrag mit altem oder neuem Stand dabei.
+- Verloren gehen kann, was seit dem letzten Lauf dazukam, also bis zu einem Tag. War der Mac länger aus, entsprechend mehr.
+
+## Zurückholen
+
+Im Projektordner (`npm ci`), Schlüssel kommen aus dem Schlüsselbund. Auf einem anderen Mac vorher
+`SICHERUNG_SCHLUESSEL` aus der Passwort-App setzen.
+
+```
+node scripts/sicherung.mjs liste
+node scripts/sicherung.mjs pruefen
+
+# in einen Ordner, ohne etwas anzufassen
+node scripts/sicherung.mjs zurueck --nach=$HOME/stundello-zurueck
+
+# in den Speicher: erst zählen, dann ohne --probe
+read -s "ZIEL_TOKEN?Schlüssel des Zielspeichers: "; echo; export ZIEL_TOKEN
+node scripts/sicherung.mjs zurueck --in-den-speicher --probe
+```
+
+- Ohne weitere Angabe wird **nur ergänzt, was fehlt**. Nichts wird gelöscht.
+- `--stand=2026-12-28T10-30-00Z` nimmt einen älteren Stand, `--nur=tmax/users/` nur einen Teil.
+- `--ueberschreiben` ersetzt auch Vorhandenes. In den echten Speicher nur mit Stefans Ja.
+- Inzwischen gelöschte Konten kämen mit zurück und müssen danach wieder gelöscht werden.
+- Der Ordner ist unverschlüsselt: nach Gebrauch löschen. Mit ihm läuft die App auch ganz ohne Vercel:
+  `SCHIFTA_DATA_BACKEND=file SCHIFTA_DATA_DIR=<Ordner>`.
+
+## Ausschalten
+
+`launchctl bootout gui/$(id -u)/de.stundello.sicherung` und `~/Library/LaunchAgents/de.stundello.sicherung.plist` löschen.
+
+## Offen
+
+- Noch nie gegen den echten Speicher und nicht auf einem Mac gelaufen, nur gegen eine Nachbildung unter Linux
+  (`node scripts/sicherung-check.mjs`).
+- Vor den ersten echten Kunden: `/datenschutz` und `/daten` nennen nur Vercel als Ort und Löschen binnen 30 Tagen. Dort fehlt die
+  verschlüsselte Kopie beim Anbieter in Deutschland und dass sie bis zu 30 Tage länger besteht. Ebenso im AV-Vertrag.
+- Der Schlüssel zum Speicher darf auch schreiben; einen reinen Leseschlüssel haben wir bei Vercel Blob nicht gefunden. Er liegt nur im Schlüsselbund.
