@@ -54,6 +54,8 @@ export type StoredUser = {
   id: string;
   /** Session-Epoche (Abmelde-Widerruf): wird beim Abmelden erhöht. */
   sessionEpoch?: number;
+  /** Vom Betreiber gesperrt (lib/betreiber-daten): keine Sitzung, kein Code, keine KI-Verbindung gilt mehr. */
+  blockedAt?: string;
   /** Live-Standort während der Schicht teilen (Opt-in, Standard AUS). */
   liveLocationOptIn?: boolean;
   /** Wer meinen Standort in der Schicht sieht (lib/location-visibility):
@@ -1526,6 +1528,7 @@ export type NotificationKind =
   | "game.reward" // Coins/Prämien-Ereignis (an den Mitarbeiter)
   | "contract.deadline" // Kündigungsfrist am Objekt naht (Objekt-Akte, an den Admin)
   | "plan.wish" // Mitarbeiter wünscht sich Plus für die Firma (an die Leitung)
+  | "team.reply" // Persönliche Antwort von Stefan auf eine Meldung (mit seinem Foto)
   | "wish.status" // Antwort oder neuer Stand zu einem Wunsch an Stundello (an die Person)
   | "plan.release" // Plan für einen Zeitraum verteilt (an die Mitarbeitenden)
   | "plan.response" // Zusage/Änderungswunsch zum Plan (an den Admin)

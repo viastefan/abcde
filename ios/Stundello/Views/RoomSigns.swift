@@ -28,8 +28,13 @@ struct SignInfo: Decodable {
         var task: String; var area: String; var title: String; var hint: String?; var done: Bool; var locked: Bool?
         var id: String { task + area }
     }
+    struct Note: Decodable { var text: String; var name: String }
+    /// Was jemand über genau dieses Schild gemeldet hat und noch offen ist.
+    struct Report: Decodable, Identifiable { var id: String; var text: String; var again: Int? }
+    struct Next: Decodable { var name: String; var letter: String }
     struct Team: Decodable {
         var lead: Bool; var site: String; var room: String; var index: Int; var focus: String?; var done: Done?; var items: [Item]
+        var note: Note?; var reports: [Report]?; var next: Next?
     }
     var company: String
     var site: String
@@ -59,6 +64,9 @@ struct RoomSignSheet: View {
     @State private var busy = ""
     @State private var error: String?
     @State private var reporting = false
+    @State private var writing = false
+    @State private var noteText = ""
+    @FocusState private var noteOn: Bool
     private struct Ok: Decodable {}
 
     var body: some View {
@@ -101,11 +109,23 @@ struct RoomSignSheet: View {
         .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
         if let team = info.team {
             if let f = team.focus, !f.isEmpty { Text(f).font(Typo.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true) }
+            if let reports = team.reports, !reports.isEmpty {
+                VStack(spacing: 8) { ForEach(reports) { r in report(r) } }
+            }
             if let d = team.done {
                 HStack(spacing: 10) {
                     Image(systemName: "checkmark").font(.mark(17, .bold)).foregroundStyle(Palette.link)
                     Text(T("Fertig, %@ um %@", d.name?.components(separatedBy: " ").first ?? "", Fmt.time(iso: d.at))).font(Typo.strong).foregroundStyle(Palette.ink)
                 }
+                // Fertig heißt: wohin jetzt? Der wichtigste Raum, der heute noch offen ist.
+                if let n = team.next {
+                    HStack(spacing: 8) {
+                        Text(T("Weiter mit")).foregroundStyle(Palette.soft)
+                        Text(n.name).fontWeight(.semibold).foregroundStyle(Palette.ink).lineLimit(1)
+                        Spacer(minLength: 8)
+                        Text(T("Priorität %@", n.letter)).font(Typo.small).foregroundStyle(Palette.soft)
+                    }.font(Typo.body)
+                } else { Text(T("Alle Räume hier sind für heute fertig.")).font(Typo.body).foregroundStyle(Palette.soft) }
             }
             if !team.items.isEmpty {
                 VStack(alignment: .leading, spacing: Metrics.headingGap) {
@@ -113,6 +133,7 @@ struct RoomSignSheet: View {
                     Card(padding: 8) { VStack(spacing: 0) { ForEach(team.items) { item in row(item) } } }
                 }
             }
+            note(team)
             Button { Haptics.tap(); reporting = true } label: {
                 Text(T("Etwas ist nicht in Ordnung")).font(.pt(16, .semibold)).foregroundStyle(Palette.link).frame(minHeight: 44).contentShape(Rectangle())
             }.buttonStyle(PressStyle())
@@ -120,6 +141,65 @@ struct RoomSignSheet: View {
             // Ein fremdes Schild: hier arbeitet jemand anderes, melden geht trotzdem, auf der Seite im Browser.
             Text(T("Dieser Raum gehört zu %@. Du bist dort nicht im Team.", info.company)).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
             if let u = URL(string: "https://www.stundello.de/r/" + code) { Link(T("Etwas melden"), destination: u).font(.pt(16, .semibold)).tint(Palette.link) }
+        }
+    }
+
+    /// Gemeldet von jemandem, der hier vorbeikam: wer davorsteht, macht es gleich weg. Die Person sieht es am Schild, die Leitung bekommt Bescheid.
+    private func report(_ r: SignInfo.Report) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text((r.again ?? 0) > 0 ? T("%d Mal gemeldet", (r.again ?? 0) + 1) : T("Gerade gemeldet")).font(Typo.small).foregroundStyle(Palette.danger)
+                Text(r.text).font(Typo.strong).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+            Button { solve(r) } label: {
+                Group { if busy == r.id { ProgressView() } else { Text(T("Behoben")) } }
+                    .font(Typo.strong).foregroundStyle(Palette.ink).padding(.horizontal, 16).frame(minHeight: 42).background(Palette.lift, in: Capsule())
+            }.buttonStyle(PressStyle()).disabled(!busy.isEmpty)
+        }
+        .padding(.leading, 18).padding(.trailing, 12).padding(.vertical, 13)
+        .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    /// Zettel für die Nächsten in diesem Raum. Kunden sehen ihn nie.
+    @ViewBuilder private func note(_ team: SignInfo.Team) -> some View {
+        if writing {
+            HStack(spacing: 8) {
+                TextField(T("Zum Beispiel: Seife ist nachbestellt"), text: $noteText).font(Typo.body).focused($noteOn).submitLabel(.done).onSubmit { keep(team) }
+                Button { keep(team) } label: { Text(T("Merken")).font(Typo.strong).foregroundStyle(Palette.calm).padding(.horizontal, 10).frame(minHeight: 44) }.buttonStyle(PressStyle()).disabled(!busy.isEmpty)
+            }
+            .padding(.leading, 18).padding(.trailing, 8).frame(minHeight: 54).background(Palette.fill, in: Capsule())
+        } else {
+            Button { Haptics.tap(); noteText = team.note?.text ?? ""; withAnimation(.schifta) { writing = true }; noteOn = true } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    if let n = team.note { Text(T("Zettel von %@", n.name)).font(Typo.small).foregroundStyle(Palette.soft) }
+                    Text(team.note?.text ?? T("Zettel für die Nächsten")).font(Typo.strong).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 18).padding(.vertical, 14)
+                .background(Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            }.buttonStyle(PressStyle())
+        }
+    }
+
+    private func solve(_ r: SignInfo.Report) {
+        guard busy.isEmpty else { return }
+        busy = r.id; error = nil
+        Task {
+            do { let _: Ok = try await state.api.request("POST", "api/signs/" + code, body: ["report": r.id]); Haptics.notify(.success); await load() }
+            catch { self.error = state.handle(error) }
+            busy = ""
+        }
+    }
+
+    private func keep(_ team: SignInfo.Team) {
+        guard busy.isEmpty else { return }
+        busy = "note"; error = nil; noteOn = false
+        Task {
+            do {
+                let _: Ok = try await state.api.request("POST", "api/rooms", body: ["site": team.site, "room": team.room, "action": "note", "text": noteText])
+                Haptics.notify(.success); await load(); withAnimation(.schifta) { writing = false }
+            } catch { self.error = state.handle(error) }
+            busy = ""
         }
     }
 

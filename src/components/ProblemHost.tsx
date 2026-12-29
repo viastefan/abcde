@@ -11,7 +11,8 @@ import Sheet from "./Sheet";
  * auf dem iPhone und in Android macht das die App selbst. Gleich gebaut: ProblemSheet.swift, ProblemSheet.kt.
  */
 export const PROBLEM_EVENT = "schifta:problem";
-export type Problem = { error?: string; where?: string; retry?: () => void };
+/** `antwort`: jemand antwortet auf eine persönliche Nachricht von uns (Hinweis team.reply). Gleicher Weg, ohne Problem-Worte. */
+export type Problem = { error?: string; where?: string; retry?: () => void; antwort?: boolean };
 export const meldeProblem = (p: Problem = {}) => window.dispatchEvent(new CustomEvent<Problem>(PROBLEM_EVENT, { detail: p }));
 
 export default function ProblemHost({ embed = false }: { embed?: boolean }) {
@@ -54,14 +55,14 @@ export default function ProblemHost({ embed = false }: { embed?: boolean }) {
   }, [embed]);
 
   const said = text.trim();
-  const ready = Boolean(p.error) || said.length >= 6;
+  const ready = Boolean(p.error) || said.length >= (p.antwort ? 1 : 6);
 
   async function send() {
     if (busy || !ready) return;
     setBusy(true); setErr("");
     const r = await fetch("/api/problems", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: said, error: p.error, where: p.where || document.title, app: `Web ${process.env.NEXT_PUBLIC_BUILD_ID || ""}`.trim(), device: navigator.userAgent }),
+      body: JSON.stringify({ text: said, antwort: p.antwort, error: p.error, where: p.where || document.title, app: `Web ${process.env.NEXT_PUBLIC_BUILD_ID || ""}`.trim(), device: navigator.userAgent }),
     }).catch(() => null);
     const d = await r?.json().catch(() => null);
     setBusy(false);
@@ -84,18 +85,18 @@ export default function ProblemHost({ embed = false }: { embed?: boolean }) {
         </div>
       ) : (
         <div className="prob">
-          <h2>{t(p.error ? "pb.titleErr" : "pb.title")}</h2>
+          <h2>{t(p.antwort ? "chat.answer" : p.error ? "pb.titleErr" : "pb.title")}</h2>
           {p.error && (
             <div className="prob-err" role="alert">
               <span>{p.error}</span>
               {p.retry && <button type="button" onClick={() => { setOpen(false); p.retry?.(); }}>{t("pb.retry")}</button>}
             </div>
           )}
-          <textarea rows={4} maxLength={1500} value={text} onChange={(e) => setText(e.target.value)} placeholder={t(p.error ? "pb.phErr" : "pb.ph")} aria-label={t("pb.title")} />
+          <textarea rows={4} maxLength={1500} value={text} onChange={(e) => setText(e.target.value)} placeholder={p.antwort ? undefined : t(p.error ? "pb.phErr" : "pb.ph")} aria-label={t(p.antwort ? "chat.answer" : "pb.title")} />
           {err && <p className="prob-err" role="alert"><span>{err}</span></p>}
-          <p className="prob-note">{t("pb.note")}</p>
+          {!p.antwort && <p className="prob-note">{t("pb.note")}</p>}
           <div className="prob-foot">
-            <button type="button" onClick={nello}>{t("pb.nello")}</button>
+            {!p.antwort && <button type="button" onClick={nello}>{t("pb.nello")}</button>}
             <button type="button" data-main disabled={busy || !ready} onClick={() => void send()}>{t(busy ? "wsh.busy" : "pb.send")}</button>
           </div>
         </div>

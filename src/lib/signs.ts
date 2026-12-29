@@ -3,6 +3,7 @@
  * etwas anderes zeigt. Kunden sehen ohne Anmeldung, wann zuletzt gereinigt wurde, und melden etwas mit Foto. Das Team sieht seine
  * Aufgaben in genau diesem Raum. Regeln:
  *  - Der Code sagt nur, um welchen Raum es geht. Er hängt offen an der Tür, also öffnet er nie Namen, Uhrzeiten oder Fotos.
+ *  - Sterne (lib/ratings.ts) gibt man einem Raum, nie einer Person. Der Schnitt steht nur bei der Leitung.
  *  - Er startet nie eine Schicht und ist kein Nachweis: man kann ihn abfotografieren.
  *  - Abschalten oder „Neues Schild" macht den alten Code sofort ungültig.
  */

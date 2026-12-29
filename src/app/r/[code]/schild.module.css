@@ -50,6 +50,21 @@
 /* Die Haupttaste sitzt fest unten, unter dem Daumen */
 .unten { position: sticky; bottom: 0; padding: 14px var(--rand) max(18px, env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgb(255 255 255 / 0), #fff 34%); }
 
+/* Sterne: groß genug für den Daumen, füllen sich nacheinander */
+.sterne { display: flex; justify-content: space-between; gap: 4px; margin: 2px -9px 0; }
+.sterne button { flex: 1; max-width: 76px; padding: 5px; border-radius: 22px; transition: transform .2s cubic-bezier(.3, 1.6, .5, 1); } .sterne button:active { transform: scale(.88); }
+.sterne svg { display: block; width: 100%; height: auto; } .sterne path { fill: #e9ecf0; transition: fill .22s calc(var(--i) * 42ms); }
+.sterne button[data-voll=true] path { fill: #4b9bf0; } .sterne button[data-voll=true] svg { animation: hupf .46s calc(var(--i) * 42ms) cubic-bezier(.3, 1.5, .5, 1) both; } @keyframes hupf { 40% { transform: scale(1.14) rotate(-4deg); } }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; } .chips button { min-height: 42px; padding: 0 17px; border-radius: 99px; background: #f2f2f3; font-size: 16px; font-weight: 560; transition: background .2s, color .2s; } .chips button[aria-pressed=true] { background: #dcebfd; color: #1b62ad; }
+.satz { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 5px 5px 5px 18px; border-radius: 99px; background: #f5f5f6; } .satz input { flex: 1; min-width: 0; height: 42px; border: 0; outline: 0; background: none; color: inherit; font: inherit; } .satz input::placeholder { color: #767b83; opacity: 1; }
+.satz button { min-height: 42px; padding: 0 17px; border-radius: 99px; background: #dcebfd; color: #1b62ad; font-size: 16px; font-weight: 600; }
+
+/* Fürs Team: was gemeldet wurde, wie es weitergeht, Zettel */
+.offen { display: grid; gap: 8px; } .offen li { display: flex; align-items: center; gap: 14px; padding: 13px 12px 13px 18px; border-radius: 20px; background: rgb(200 40 40 / .08); } .offen span { flex: 1; min-width: 0; } .offen em { display: block; color: #a52222; font-size: 15px; font-style: normal; } .offen b { display: block; font-weight: 560; line-height: 1.35; overflow-wrap: anywhere; }
+.offen button { flex: none; min-height: 40px; padding: 0 16px; border-radius: 99px; background: #fff; font-size: 15.5px; font-weight: 600; }
+.weiter { display: flex; align-items: center; gap: 8px; padding: 0 !important; } .weiter span, .weiter em { color: #62666d; font-style: normal; } .weiter b { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; } .weiter em { margin-left: auto; font-size: 15px; white-space: nowrap; }
+.page .zettel { display: block; width: 100%; padding: 15px 18px; border-radius: 20px; background: #f5f5f6; text-align: left; } .zettel em { display: block; color: #62666d; font-size: 15px; font-style: normal; } .zettel b { display: block; font-weight: 560; line-height: 1.35; overflow-wrap: anywhere; }
+
 /* Weg der Meldung */
 .weg { display: grid; gap: 14px; } .weg > span { font-size: 15px; color: #62666d; }
 .weg ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .weg li { display: grid; gap: 9px; font-size: 14.5px; font-weight: 560; color: #8a8f97; text-align: left; } .weg li i { height: 6px; border-radius: 9px; background: #ebedf0; } .weg li[data-an=true] i { background: #4b9bf0; } .weg li[aria-current] { color: #141414; }
@@ -59,6 +74,7 @@
 .fuss { display: flex; justify-content: center; gap: 22px; margin-top: auto !important; font-size: 14px; } .fuss a { color: #666; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { .page *, .page *::before { animation: none !important; transition: none !important; } .zug path { stroke-dashoffset: 0; } }
 @media (prefers-color-scheme: dark) {
+  :global(html):has(.page) { background: #0c0d0f; }
   .page { background: #0c0d0f; color: #f1f2f4; } .page button:focus-visible, .page a:focus-visible { box-shadow: 0 0 0 3px rgb(255 255 255 / .22); }
   .kopf { background: radial-gradient(90% 120% at 100% 0, rgb(125 185 247 / .38), transparent 80%), linear-gradient(160deg, #2f74bf, #235c9e 60%, #1b4a82); }
   .blatt { background: #0c0d0f; } .liste button, .arten button, .mehr textarea, .kamera { background: #1a1c20; } .ruhig { background: #1f2226 !important; }
@@ -66,5 +82,7 @@
   .bild { color: #3a3e45; } .liste i { box-shadow: inset 0 0 0 2px #4a4f57; } .haupt { background: #4b93e2 !important; }
   .liste button[aria-checked=true], .arten button[aria-checked=true], .fertig { background: rgb(75 147 226 / .18); } .liste button[aria-checked=true] b { color: #a4a9b1; }
   .arten em, .arten button[aria-checked=true] .bild, .link, .fertig svg { color: #7db9f7; } .prio { background: rgb(75 147 226 / .2); color: #a9d0f9; }
+  .sterne path { fill: #24272c; } .sterne button[data-voll=true] path { fill: #4b93e2; } .chips button, .satz, .page .zettel { background: #1a1c20; } .chips button[aria-pressed=true], .satz button { background: rgb(75 147 226 / .24); color: #a9d0f9; } .satz input::placeholder { color: #8f949c; }
+  .offen li { background: rgb(224 84 72 / .16); } .offen em { color: #ff9c92; } .offen button { background: rgb(255 255 255 / .1); } .weiter span, .weiter em, .zettel em { color: #a4a9b1; }
   .foto button { background: rgb(12 13 15 / .82); } .unten { background: linear-gradient(180deg, rgb(12 13 15 / 0), #0c0d0f 34%); } .err { color: #ff9c92; }
 }

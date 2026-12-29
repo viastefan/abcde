@@ -574,7 +574,13 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - Zuweisung über `--bild` je Kasten in `reise.css`, Schalter am Ende der Datei. Nie zweimal dasselbe Bild nebeneinander. Weiße Schrift nur auf `meer`, `strom`, `tinte` oder mit blauem Verlauf darunter.
 - **App am Rechner immer im Fenster mit Tab-Leiste** (`FensterLeiste.tsx`), drei neutrale Punkte, links so breit wie die Seitenleiste der App.
 - **Gebaute Szenen sind gemalt** (12:17: „den ruhigen Notion-Stil in die Grafiken einbauen"): dieselben Pinselstriche wie in den Hintergründen liegen auf Dächern und Boden, wenig Kleinkram, keine Ballon-Bäume, keine Mittelstreifen. Werkzeug und Farben in `scripts/viertel.py`, auch für `scripts/wunsch.py`. Nach neuem Rechnen `?v=` erhöhen.
+- **Umschalter auf der Website** (14:01: „noch cleaner"): zartgraue Bahn, darauf gleitet eine flache weiße Fläche (`Gleiter.tsx`, Regeln in `hellblau.css`). 34 px hoch, 12 außen, 9 innen. Kein Glanz, kein 3D, kein Balken. Löst Liquid Glass auf der Website ab.
+- **Menü im Kopf:** alle Wörter 13 px und auf einer Linie (`.nav-haupt` in `reise.css`), auch neben „Beta".
 - **Überschriften:** Gewicht 512 (h1, h2) und 572 (kleine h3), Regel in `reise.css`. Nicht einzeln anders setzen.
+- **Wunsch-Garantie** liegt auf gemaltem Sand (14:33: „kannst hier auch mal anders als blau nehmen"), dunkle Schrift, weiße Kacheln. Nur dieser Bereich ist sandfarben. Am Rechner lädt der Kran aus `media/wunsch/gross` (1200 px).
+- **Startseite:** zehn Abschnitte sind das Höchste, zwei sind am 28.12. raus (`SiteNutzen`, `TeamBand`). Neues ersetzt etwas, es kommt nicht dazu.
+- **App und Website teilen sich nie eine CSS-Klasse.** Nellos `.nz` und `.nl` haben am 28.12. einen Abschnitt und den Fuß zerlegt, live. Vor jedem Push mit neuem CSS: `python3 scripts/css-doppelt.py` (leer heißt gut).
+- **Auf der Website nie:** Text am Kastenrand, Fragen als Linienliste (immer Karten), schwarze Balken, Punkte oder Schatten, Pfeile als Zeichen (immer `Spitze`), schwarze Verläufe über Fotos (immer unser Blau). Der Abstand vor dem Fuß ist überall gleich.
 - **Beta** auf dem Marktplatz steht als kleines weißes Schild über der Überschrift. Kein Siegel, kein Glas-Schild.
 - **Marktplatz-Bühne:** ein Programmfenster, die Reiter in der Leiste sind die zwei Ansichten (`MarktBuehne.tsx`), rechts die gemalte Karte (`viertel.py k0`).
 - **Nello zum Anhören:** kein mitlaufender Text, nirgends. Auf der Startseite steckt die Kugel zu einem Viertel hinter dem Kasten darunter.
@@ -598,6 +604,7 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Ein Weg für alles:** Website (`Anfrage.tsx`, Chat, Buchung → `api/leads`) und App (`ProblemHost`, „Hilfe holen" in den Einstellungen → `api/problems`). Danach in `lib/anfragen.ts`: Push ans Team, Bestätigung an die Person, Kopie an `KONTAKT_MAIL`.
 - **Drei Schritte, nicht mehr:** Thema, Nachricht, Name und Kontakt. Keine weiteren Pflichtfelder.
 - **Antworten gehen nie von selbst raus.** `/anfragen` legt einen fertigen Text vor, abgeschickt wird mit einem Tipp, Absender info@stundello.com.
+- **„Stefan von Stundello schreibt mit dir"** (Stefan, 28.12.2026, 15:23): Foto mit kleinem S (`public/brand/mail-stefan.png`), Absendername und dieser Satz stehen nur über Antworten, die er selbst abschickt (`mailLayout({ foto })`, Hinweis `team.reply` in der App). Automatische Mails kommen immer von „Stundello", ohne Gesicht.
 - **Im Push nie Name, Kontakt oder Wortlaut.** In der Bestätigung nie eingetippter Text (die Adresse kann jemand anderem gehören).
 - **Bremsen:** 40 automatische Mails am Tag, zwei Bestätigungen je Adresse am Tag, 30 Push je Stunde. Resend ist gratis (100 am Tag) und muss für Anmelde-Codes reichen. Gespeichert wird immer.
 - **Team** (`lib/team.ts`): `KONTAKT_MAIL` immer, weitere über `SCHIFTA_LEADS_TO`. Mails ans Team immer an `KONTAKT_MAIL`.
@@ -608,3 +615,16 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - Die Inhaberin bucht im Web, das ganze Team ist automatisch dabei. Niemand bucht für sich allein, ein eigenes Plus gibt es nicht mehr. Es gilt überall `tarifIdOf(company)`. Grund ist auch Apples Regel 3.1.3(c): Die iPhone-App darf einen im Web gekauften Tarif nur freischalten, wenn er an Firmen für ihre Beschäftigten verkauft wird.
 - Freigeschaltet wird nur nach einer Zahlung (`applySubscription` in `lib/billing.ts`). Ohne `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` und eine Steuer-Angabe (`docs/stripe.md`) lässt sich nichts buchen, und es gibt dann auch keine Buchen-Taste. Ausnahmen: Beispiel-Firma und Inhaber aus `SCHIFTA_TARIF_FREI`.
 - Prüfung: `npx tsx scripts/abrechnung-check.ts` (Attrappe, kein Netz).
+
+## Betreiber-Bereich (Stefan, 28.12.2026, 14:26: „alle Neuanmeldungen … ultra ultra sicher")
+- **Wo:** `/betreiber`, `lib/betreiber.ts` (Zugang, Regeln), `lib/betreiber-daten.ts` (was gezeigt wird), `lib/totp.ts`, `api/betreiber`, `components/betreiber/*`. Prüfung: `npx tsx scripts/betreiber-check.ts http://localhost:3415` (36 Angriffe und Wege, muss vor jeder Änderung hier grün sein).
+- **Wer:** nur `info@stundello.com` und `BETREIBER_EMAILS`. Das übrige Team (`SCHIFTA_LEADS_TO`) kommt nur nach `/anfragen`. Alle anderen bekommen 404 oder die normale Anmeldung, nie einen Grund.
+- **Wie:** Anmeldung per Mail-Code UND Code aus der Authenticator-App. Eigene Sitzung, 30 Minuten ohne Tun, höchstens 4 Stunden, an genau dieses Gerät gebunden, immer nur eine. Export, Sperren und Abmelden anderer verlangen einen frischen Code. Fünf falsche Codes: 15 Minuten zu, Mail an den Betreiber.
+- **Nie zeigen:** Passwörter (gibt es nicht im Klartext), Codes, Schlüssel, IBAN, Lohn, Krankheit, Standort, Chats, Mail-Inhalte. Neue Felder nur einzeln in `kontoZeile`, nie ein ganzer Datensatz.
+- **Alles steht im Protokoll**, auch der Blick in ein Konto. Gesperrte Konten (`StoredUser.blockedAt`) kommen nirgends hinein: Sitzung, Code, KI-Verbindung.
+
+## Bewertungen (Stefan, 28.12.2026, 14:26)
+- **Regeln in `lib/ratings.ts`:** bewertet wird ein Raum oder Objekt, nie eine Person. Keine Rangliste, kein öffentlicher Schnitt. Lob und Punkte gibt nur die Leitung weiter, von selbst passiert nichts (sonst bewertet sich jemand am eigenen Schild selbst). Nach 13 Monaten weg.
+- **Quellen:** Sterne nach dem Scannen (`app/r/[code]/Sterne.tsx`, ein Tipp ist schon gespeichert) und Auftraggeber in ihrer Ansicht. **Leitung:** `RatingsView.tsx`, iPhone `RatingsNative.swift`, Android `Area.RATINGS`. Gerechnet wird nur am Server (`ratingSummary`), damit alle dasselbe zeigen.
+- **Nach dem Scannen fürs Team:** offene Meldungen mit „Behoben", Zettel für die Nächsten, der nächste offene Raum. Kunden sehen davon nichts.
+- **Muster für die Website:** `/r/muster` (`probe`) speichert nichts. Abschnitt `components/site/SiteSchild.tsx`, Startseite und Gebäudereinigung, mit echtem Code.

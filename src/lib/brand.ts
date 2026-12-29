@@ -35,4 +35,4 @@ export const BRAND = {
  * scripts/gen-aven.py (Punkte-Iris). Die Iris gehört allein Nello.
  */
 
-export const mailFrom = (address: string = BRAND.mailAddress) => `${BRAND.mailFromName} <${address}>`;
+export const mailFrom = (address: string = BRAND.mailAddress, name: string = BRAND.mailFromName) => `${name} <${address}>`;

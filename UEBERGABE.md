@@ -5,6 +5,16 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 28.12.2026, 16:15: Betreiber-Bereich, Raum-Schild ausgebaut, Bewertungen (auf main, NICHT live)
+- `/betreiber`, Sterne und Team-Funktionen am Raum-Schild, Bewertungen für Leitung und Auftraggeber (Web, iPhone, Android), Abschnitt auf Startseite und Gebäudereinigung. Regeln in AGENTS.md.
+- Geprüft: `betreiber-check` gegen die lokale Fassung, Schild und Bewertungen im Browser, hell und dunkel, Handy und Rechner. Nicht geprüft: echte Authenticator-App, Lob-Push auf einem echten Handy.
+- OFFEN (Stefan, gleich nach dem Live-Gang): `/betreiber` öffnen, mit info@stundello.com anmelden, Authenticator-App verbinden, Ersatz-Codes sichern. Für das eigene Konto zusätzlich `BETREIBER_EMAILS` in Vercel setzen.
+- Handy und alle Ersatz-Codes weg: den Datensatz unter `tmax/betreiber/zugang/` in der Datenbank löschen, dann neu einrichten.
+
+## 28.12.2026, 15:35: „Stefan von Stundello schreibt mit dir" (live seit 28.12., 15:45, sw v526)
+- Persönliche Antworten aus `/anfragen` tragen Foto, S und Absendername, in der Sprache der Anfrage. In der App steht das Foto am Hinweis. Regel in AGENTS.md.
+- Nebenbei behoben: In der Klartext-Fassung aller Mails stand oben der Stil-Code aus dem Kopf.
+
 ## 28.12.2026, 15:20: Datensätze in der Datenbank (live gestellt mit Stefans Ja)
 - Ziel: unter 10 Cent am Tag. Abfragen ruhen ohne Zuschauer (`lib/active.ts`), Datensätze in Postgres (`lib/store-db.ts`), Dateien bleiben im Blob. Messwerte und Ablauf: `docs/speicher-datenbank.md`.
 - Vercel, nur Production: `STUNDELLO_DATABASE_URL` (ohne Passwort), `STUNDELLO_DATABASE_PASSWORD`, `SCHIFTA_DATA_BACKEND=postgres`. Supabase-Projekt `stundello`, Frankfurt.
@@ -12,7 +22,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Geprüft gegen lokales Postgres: `e2e-core-flow` 483 Schritte, dieselben neun Fehler wie mit Datei-Speicher ohne `E2E_DATA_DIR`.
 - OFFEN: Datensicherung auf Stefans Mac braucht das Datenbank-Passwort (`Datensicherung einrichten.command`).
 
-## 28.12.2026, 14:45: Anfragen und Support automatisch, Push aufs Handy (Branch, NICHT live)
+## 28.12.2026, 14:45: Anfragen und Support automatisch, Push aufs Handy (live seit 28.12., 15:26, sw v525)
 - Vorher kam von Website-Anfragen vermutlich nichts bei Stefan an: Mail und Liste hingen an `SCHIFTA_LEADS_TO`, und die Variable fehlt in der Vercel-Liste vom 28.12.
 - Neu: `lib/anfragen.ts`, Seite `/anfragen` mit eigenem Zeichen für den Home-Bildschirm, Push über die vorhandenen VAPID-Schlüssel. Regeln in AGENTS.md.
 - Geprüft: `anfragen-check` (nachgebauter Push-Dienst), Bilder hell, dunkel, breit. Nicht geprüft: Push auf einem echten iPhone, Versand über Resend.
@@ -20,7 +30,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Normale Mails an info@ lösen keinen Push der App aus, die meldet die Gmail-App.
 
 
-## 28.12.2026: Plus und Ultra nur für Firmen (auf main, NICHT live)
+## 28.12.2026: Plus und Ultra nur für Firmen (live seit 28.12., 15:26)
 - Eigenes Plus für Einzelne ist weg (Server, Web, Texte). Ohne Stripe-Schlüssel antwortet das Buchen mit 503, vorher gab es Plus und Ultra geschenkt. Nach der Kasse öffnet `?tarif=gebucht` die Tarife und wartet auf die Freischaltung. Gekündigte Firmen ohne Stripe-Abo stuft der Zeit-Job nach der Frist zurück.
 - Firmen, die schon ohne Bezahlung auf Plus oder Ultra stehen, bleiben so. Vor dem ersten Kunden durchsehen.
 - OFFEN (Stefan): `SCHIFTA_TARIF_FREI` mit der eigenen Adresse in Vercel setzen, um selbst frei umzuschalten. Stripe einschalten: Abschnitt „Abrechnung". Schritte: `docs/stripe.md`.
@@ -98,10 +108,11 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - OFFEN: Desktop-Bilder und Filme der App auf der Website zeigen noch die alte Rechner-Ansicht und teils das alte Symbol, vor dem nächsten „live" neu aufnehmen.
 - OFFEN: Nello ist nicht verbunden (`/api/ai/status`: kein Guthaben). Stefan trägt `ANTHROPIC_API_KEY` selbst in Vercel ein, danach „live".
 
-## 28.12.2026: Urlaub im nächsten Jahr, Kernablauf-Test (Branch, NICHT auf main)
+## 28.12.2026: Urlaub im nächsten Jahr, Kernablauf-Test (auf main, NICHT live)
 - Vorschau im Urlaubsantrag rechnet jeden Tag mit dem Konto seines Jahres (`api/absences`). Vorher stand bei Urlaub im Januar der Rest vom alten Jahr.
 - `scripts/e2e-core-flow.mjs`: erwartet den gesetzlichen Mindesturlaub (24 bei sechs Arbeitstagen) und läuft auch zum Jahreswechsel und montags.
 - Teilt die Leitung von Hand, per Vorlage oder über eine KI ein, warnt die App wieder bei nicht verfügbaren Tagen und Zeiten, auch bei Ausnahmen für einzelne Tage (`conflictWarnings` las die alte Ablage).
+- iPhone: „Einsatz planen" im Kalender zeigt diese Hinweise jetzt nach dem Einplanen, auch bei Urlaub und Krankheit (Szene 80).
 
 ## 27.12.2026, 16:30: Marktplatz in 3D, Wunsch-Garantie als Baustelle, Laden mit Licht, neue App-Bilder (auf main und live seit 16:53, sw v506)
 - Marktplatz: `MarktReise.tsx` + `styles/reise.css`. Auftakt und vier Schritte gehen über den ganzen Bildschirm ineinander über, alles hängt am Scrollweg (keine Zeit-Animation). Dahinter ein gebautes Stadtviertel als Bildfolge auf einer Zeichenfläche (`public/media/viertel`, gerechnet mit `scripts/viertel.py` in Blender). Zeiten stehen oben in `Z` und `TEXT` (in Bildschirmhöhen). `MarktFilm.tsx` bleibt als ruhige Fassung für „Bewegung reduzieren", dazu Tafeln, Fotowand und Beta-Siegel.
@@ -111,6 +122,8 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - App-Bilder und Filme auf der ganzen Website sind neu (Web-App und iPhone, Stand 27.12.). iPhone-Bilder kommen aus dem Zweig `website-bilder`, Ergebnis in `website-bilder-ablage`; beide nie in main zusammenführen.
 - `photos/film/kraft-2.webp`: Namensschild auf dem Hemd entfernt, es stand ein anderer Name darauf als auf der Karte.
 - Nicht geprüft: Scrollen auf einem echten iPhone.
+- Durchgang aller Seiten (28.12., auf main und live seit 28.12., 16 Uhr, sw v527): Nello-CSS kollidiert nicht mehr mit Startseite und Fuß, Wunsch-Garantie auf Sand, Startseite zwei Abschnitte kürzer, Fragen als Karten, gleiche Abstände vor dem Fuß, Wechsel-Seite ohne Schwarz.
+- Umschalter flach mit gleitender Fläche (`Gleiter.tsx`), Menüwörter alle 13 px auf einer Linie (28.12., auf main und live seit 28.12., 16 Uhr, sw v527).
 - Desktop-Bilder und Filme der Website aus der neuen Desktop-App vom 28.12. (auf main und live seit 28.12., 13:58, sw v519): `media/funktionen`, `media/buehne`, `media/buero`, alle mit `?v=11`. Ändert sich die Desktop-App sichtbar, neu aufnehmen. In der App ist „Pause“ jetzt so hoch wie „Beenden“ (`desk-neu.css`). sw v519.
 - Gemalte Hintergründe, Fenster mit Tab-Leiste, neuer Fuß, Nello ohne Transkript (28.12., auf main und live seit 28.12., 13:58, sw v519): Regeln am Ende von AGENTS.md, Stile in `reise.css`.
 - Marktplatz (28.12., auf main und live seit 28.12., 13:58, sw v519): Viertel, Raum und Karte neu gemalt gerechnet (`scripts/viertel.py`), Bühne als Programmfenster mit Reitern, Beta als kleines Schild über der Überschrift. Auf niedrigen Handys rechnet `mass()` die Stadt so klein, dass sie zwischen Kopfzeile und Beta-Schild passt. Wunsch-Garantie im selben Stil (`scripts/wunsch.py`).

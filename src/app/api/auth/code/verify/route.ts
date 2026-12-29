@@ -4,6 +4,7 @@ import { findUser, saveUser } from "@/lib/auth";
 import { companyById } from "@/lib/company";
 import { acceptInvite } from "@/lib/invites";
 import { announceJoin, announceWelcome } from "@/lib/join-news";
+import { KONTAKT_MAIL } from "@/lib/kontakt";
 import { verifyLoginCode } from "@/lib/otp";
 import { clientIp, rateLimitCheck, rateLimitHit } from "@/lib/ratelimit";
 import { createDeviceSession } from "@/lib/sessions";
@@ -48,6 +49,8 @@ export async function POST(req: Request) {
             : `Dieser Code stimmt nicht — bitte prüfe die Eingabe und versuch es noch einmal.${check.attemptsLeft ? ` Noch ${check.attemptsLeft} ${check.attemptsLeft === 1 ? "Versuch" : "Versuche"}.` : ""}`;
     return NextResponse.json({ error: message, reason: check.reason }, { status: 401 });
   }
+
+  if (existing?.blockedAt) return NextResponse.json({ error: `Dieses Konto ist gesperrt. Schreib uns an ${KONTAKT_MAIL}.`, reason: "blocked" }, { status: 403 });
 
   let user: StoredUser;
   let created = false;

@@ -1,5 +1,6 @@
 "use client";
 
+import Spitze from "@/components/site/Spitze";
 import SiteIcon from "@/components/site/SiteIcon";
 import SiteCodeJoin from "./site/SiteCodeJoin";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -195,7 +196,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
             <span className="site-brand relative top-[3px] inline-flex items-center gap-[6px]"><Logo size={20} /></span>
           </Link>
           <nav
-            className="hidden items-center gap-4 text-[12.5px] leading-none font-[580] tracking-[-0.01em] text-ink/75 min-[1180px]:flex"
+            className="nav-haupt hidden items-center gap-4 text-[12.5px] leading-none font-[580] tracking-[-0.01em] text-ink/75 min-[1180px]:flex"
             aria-label={t("site.nav.main")}
           >
             {SITE_NAV.map((n) =>
@@ -223,7 +224,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
                       <img src="/media/buero/buero-desktop-poster.webp?v=11" alt="" width={320} height={180} loading="lazy" decoding="async" draggable={false} />
                       <b>{t("site.dd.k.t")}</b>
                       <small>{t("site.dd.k.p")}</small>
-                      <em>{t("site.dd.k.l")} →</em>
+                      <em>{t("site.dd.k.l")}<Spitze /></em>
                     </Link>
                   </div>
                 </div>

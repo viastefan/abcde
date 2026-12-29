@@ -1,3 +1,4 @@
+import Spitze from "@/components/site/Spitze";
 import Link from "next/link";
 import { splitLead } from "@/lib/splitLead";
 import PriceCalculator from "./PriceCalculator";
@@ -18,7 +19,7 @@ export default async function PriceBand() {
         <PriceCalculator compact />
       </div>
       <Link href="/preise" className="site-link mt-8 inline-block text-[18px] font-bold">
-        {t("site.price.link")}
+        {t("site.price.link")}<Spitze />
       </Link>
     </section>
   );

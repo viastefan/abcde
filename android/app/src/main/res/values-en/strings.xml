@@ -98,6 +98,7 @@
     <string name="area_forms">Forms</string>
     <string name="area_incidents">Report an accident</string>
     <string name="area_complaints">Complaints</string>
+    <string name="area_ratings">Ratings</string>
     <string name="lw_away">Not at the site</string>
     <string name="lw_start_away">Started away from the site</string>
     <string name="lw_far">%1$s away</string>

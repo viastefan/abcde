@@ -1,11 +1,11 @@
 #if DEBUG
 import SwiftUI
 
-// Ganze Seiten für den Prüfstand (26.12.2026): `-szene 30` bis `79`. Alles Beispieldaten auf dem Gerät, keine Anfrage verlässt die App.
+// Ganze Seiten für den Prüfstand (26.12.2026): `-szene 30` bis `80`. Alles Beispieldaten auf dem Gerät, keine Anfrage verlässt die App.
 // Mit `-lang` steht die Seite doppelt so lang auf halber Größe da, dann passt auch das untere Ende ins Bild.
 
 enum SzenenSeiten {
-    static let nummern = 30...79
+    static let nummern = 30...80
     static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71, 74, 75].contains(nr) }
 
     @MainActor @ViewBuilder
@@ -32,6 +32,7 @@ enum SzenenSeiten {
         case 47, 48, 49, 50: OnboardingView(startPage: nr == 47 ? 0 : nr == 48 ? 1 : nr == 49 ? 3 : 5) {}
         case 52: Blatt { AnnounceSheet(sites: [.init(name: "Praxis Dr. Sommer", count: 2), .init(name: "Büro am Stadtpark", count: 1)], people: personen.map { .init(name: $0.0, email: $0.1) }) {}.presentationDetents(Metrics.tall).schiftaSheet() }
         case 53: Blatt { CalendarNewEntrySheet(date: Date().addingTimeInterval(62 * 86_400), members: kalender, presetSite: "Praxis Dr. Sommer") {}.presentationDetents(Metrics.tall).schiftaSheet() }
+        case 80: Blatt { CalendarNewEntrySheet(date: Date().addingTimeInterval(86_400), members: kalender, presetSite: "Praxis Dr. Sommer", hints: ["Lena Hofer ist am \(tag(1)) als nicht verfügbar eingetragen."]) {}.presentationDetents(Metrics.tall).schiftaSheet() }
         case 54: NavigationStack { ScrollView { VStack(alignment: .leading, spacing: 34) {
             DayWagesCard(home: true, team: uebersicht)
             VStack(alignment: .leading, spacing: Metrics.headingGap) { Text(T("Heute geplant")).sectionHead(); PlannedDayCard(own: eigenerTag, team: uebersicht) }
@@ -43,6 +44,7 @@ enum SzenenSeiten {
         case 77: AvenAskSheet()
         case 78: AvenAskSheet(sample: Szenen.schalter("-laden") ? Array(gespraech.suffix(2)) : gespraech)
         case 79: Blatt { InviteSheet().presentationDetents(Metrics.tall).schiftaSheet() }
+        case 81: NavigationStack { RatingsNativeView() }
         case 55: Blatt { FaceSheet().presentationDetents(Metrics.tall).schiftaSheet() }
         case 56: Blatt { AvatarStudio(make: AvatarLists.start) { _ in }.presentationDetents(Metrics.tall).schiftaSheet() }
         case 57: Abgleich()
@@ -193,8 +195,12 @@ enum SzenenSeiten {
         case "api/keys":
             return ["role": "lead", "keys": [["id": "1", "siteName": "Praxis Dr. Sommer", "label": "Haupteingang", "holderName": "Lena Hofer", "holderEmail": "lena@beispiel.de"], ["id": "2", "siteName": "Praxis Dr. Sommer", "label": "Keller"], ["id": "3", "siteName": "Kita Sonnenhof", "label": "Tor", "note": "Klemmt etwas, fest drehen"]]] as [String: Any]
         case "api/signs/BEISPIEL22":
-            return ["company": "Sauber GmbH", "site": "Praxis Dr. Sommer", "room": "Empfang", "team": ["lead": false, "site": "Praxis Dr. Sommer", "room": "3", "index": 2, "focus": "Glastür innen und außen", "items": [
+            return ["company": "Sauber GmbH", "site": "Praxis Dr. Sommer", "room": "Empfang", "team": ["lead": false, "site": "Praxis Dr. Sommer", "room": "3", "index": 2, "focus": "Glastür innen und außen", "reports": [["id": "r1", "text": "Seife oder Papier fehlt", "again": 2]] as [[String: Any]], "note": ["text": "Schlüssel für den Spender liegt in der Küche", "name": "Marco"], "items": [
                 ["task": "a", "area": "1", "title": "Tresen und Telefone abwischen", "done": true], ["task": "a", "area": "2", "title": "Boden wischen", "hint": "Hinter dem Tresen steht der Eimer", "done": false], ["task": "b", "area": "3", "title": "Papierkörbe leeren", "done": false]] as [[String: Any]]] as [String: Any]]
+        case "api/ratings":
+            return ["lead": true, "avg": 4.4, "count": 38, "before": 4.1, "dist": [21, 11, 4, 2, 0], "weeks": [3.8, 4.0, 3.9, 4.2, 4.1, 4.3, 4.0, 4.4, 4.5, 4.3, 4.6, 4.7],
+                    "sites": [["name": "Kita Sonnenhof", "avg": 3.9, "count": 11, "rooms": [["name": "WC", "avg": 3.4, "count": 5], ["name": "Gruppenraum", "avg": 4.3, "count": 6]]] as [String: Any], ["name": "Praxis Dr. Sommer", "avg": 4.7, "count": 27, "rooms": [["name": "Empfang", "avg": 4.8, "count": 16]]] as [String: Any]],
+                    "items": [["id": "1", "site": "Praxis Dr. Sommer", "room": "Empfang", "stars": 5, "tags": ["frisch", "ordentlich"], "text": "Heute richtig schön hier. Danke!", "at": iso(-90)] as [String: Any], ["id": "2", "site": "Kita Sonnenhof", "room": "WC", "stars": 2, "tags": ["muell"], "text": "Der Eimer war seit gestern voll.", "at": iso(-900)] as [String: Any], ["id": "3", "site": "Praxis Dr. Sommer", "room": "WC", "stars": 4, "tags": ["voll"], "text": "", "at": iso(-2800), "praised": 2] as [String: Any]]] as [String: Any]
         case "api/signs":
             return ["on": true, "show": true, "rooms": ["Behandlungsraum 1", "WC", "Empfang", "Küche"].enumerated().map { i, n in ["id": "\(i)", "name": n, "code": "BEISPIEL2\(i)"] }]
         case "api/rooms" where query["site"] != nil:

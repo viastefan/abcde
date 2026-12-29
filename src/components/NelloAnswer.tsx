@@ -100,7 +100,7 @@ export function Reveal({ text, live }: { text: string; live: boolean }) {
             <tbody>{b.rows.map((r, k) => <tr key={k}>{r.map((c, x) => <td key={x}>{line(c)}</td>)}</tr>)}</tbody>
           </table></div>
         );
-        if (b.kind === "li") return <div key={i} role="listitem" className={`nz ${b.depth ? "is-in" : ""} ${n <= at ? "nr-off" : ""}`}><i aria-hidden={!b.mark}>{b.mark}</i><span>{line(b.runs)}</span></div>;
+        if (b.kind === "li") return <div key={i} role="listitem" className={`nl-li ${b.depth ? "is-in" : ""} ${n <= at ? "nr-off" : ""}`}><i aria-hidden={!b.mark}>{b.mark}</i><span>{line(b.runs)}</span></div>;
         return b.kind === "h" ? <h4 key={i}>{line(b.runs)}</h4> : <p key={i}>{line(b.runs)}</p>;
       })}
     </div>
