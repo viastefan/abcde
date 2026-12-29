@@ -385,7 +385,7 @@ private fun ConsentCard(vm: MainViewModel, onLater: () -> Unit) {
         Text(stringResource(R.string.aven_consent_title), style = MaterialTheme.typography.titleLarge, color = c.ink)
         VSpace(8.dp)
         Text(stringResource(R.string.aven_consent_text), style = MaterialTheme.typography.bodyMedium, color = c.soft)
-        TextKey(stringResource(R.string.aven_privacy), { Intents.openUrl(context, "https://www.stundello.de/datenschutz") }, Modifier.offset(x = (-16).dp), color = c.accent)
+        TextKey(stringResource(R.string.aven_privacy), { Intents.openUrl(context, Intents.PRIVACY_URL) }, Modifier.offset(x = (-16).dp), color = c.accent)
         VSpace(6.dp)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) {
