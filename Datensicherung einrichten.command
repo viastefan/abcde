@@ -18,38 +18,67 @@ HOLE() { security find-generic-password -a stundello -s "$1" -w 2>/dev/null; }
 # Über die Eingabe statt als Argument, damit der Wert nicht in der Prozessliste steht.
 MERKE() { printf 'add-generic-password -U -a stundello -s "%s" -w "%s"\n' "$1" "$2" | security -i >/dev/null 2>&1; [ "$(HOLE "$1")" = "$2" ]; }
 
-# 1. Schlüssel zum Speicher
+# 1. Programm an einen festen Ort, unabhängig vom Projektordner
+mkdir -p "$PROG" "$ABLAGE" "$HOME/Library/LaunchAgents"
+cp scripts/sicherung.mjs "$PROG/sicherung.mjs" || ENDE "Das Programm ließ sich nicht kopieren."
+echo '{"private":true,"type":"module","dependencies":{"@vercel/blob":"2.9.0","postgres":"3.4.12"}}' > "$PROG/package.json"
+( cd "$PROG" && npm install --no-audit --no-fund --silent ) || ENDE "Ein Baustein ließ sich nicht laden. Internet prüfen und noch einmal."
+cat > "$PROG/lauf.sh" <<'LAUF'
+#!/bin/zsh
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+[ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh"
+cd "$(dirname "$0")" || exit 1
+if ! command -v node >/dev/null 2>&1; then
+  osascript -e 'display notification "Node.js fehlt, es wird nichts gesichert." with title "Stundello Datensicherung"'
+  exit 1
+fi
+exec node sicherung.mjs "$@"
+LAUF
+chmod 700 "$PROG/lauf.sh"
+
+# 2. Schlüssel zum Speicher, wird sofort geprüft und erst dann gespeichert
+PASST() { SICHERUNG_TOKEN="$1" "$PROG/lauf.sh" verbindung; }
 if [ -n "$(HOLE stundello-sicherung-token)" ]; then
-  read -k1 "NEU?Ein Schlüssel zum Speicher ist schon hinterlegt. Ersetzen? (j/n) "; echo
-else
-  NEU=j
+  echo "Ein Schlüssel zum Speicher ist schon hinterlegt, ich prüfe ihn."
+  PASST "$(HOLE stundello-sicherung-token)" && GUT=j
 fi
-if [ "$NEU" = "j" ]; then
-  echo "Schlüssel des Speichers stundello-privat einfügen (SICHERUNG_READ_WRITE_TOKEN aus Vercel, beginnt mit vercel_blob_rw_). Er bleibt unsichtbar."
-  read -rs "T?Schlüssel: "; echo
+until [ "$GUT" = "j" ]; do
+  echo
+  echo "Schlüssel des Speichers stundello-privat einfügen (SICHERUNG_READ_WRITE_TOKEN aus Vercel)."
+  echo "Genau einmal Cmd+V, dann Enter. Du siehst dabei nichts, das ist richtig so. Abbrechen: Ctrl+C."
+  read -rs "T?Schlüssel: " || ENDE "Abgebrochen."; echo
   T="${T//[[:space:]\"]/}"
-  [[ "$T" =~ '^vercel_blob_rw_[A-Za-z0-9]+_[A-Za-z0-9_]+$' ]] || ENDE "Das ist kein Schlüssel eines Blob-Speichers. Es wurde nichts geändert."
+  T="${T#SICHERUNG_READ_WRITE_TOKEN=}"
+  [ -n "$T" ] && PASST "$T" || continue
   MERKE stundello-sicherung-token "$T" || ENDE "Der Schlüsselbund hat den Schlüssel nicht angenommen."
-  unset T
-fi
+  GUT=j
+done
+unset T
 
-# 1b. Datenbank (erst nötig, wenn Stundello seine Datensätze dort ablegt, siehe docs/speicher-datenbank.md)
-if [ -n "$(HOLE stundello-sicherung-datenbank)" ]; then
-  read -k1 "DB?Eine Datenbank ist schon hinterlegt. Ersetzen? (j/n) "; echo
+# 3. Eigener Zugang zur Datenbank bei Supabase, der nur lesen darf (docs/datensicherung.md). Sein Passwort entsteht hier und bleibt im Schlüsselbund.
+PROJEKT="tdrdiwrmrppqmhqalhnb"
+DBURL="postgresql://stundello_sicherung.$PROJEKT@aws-1-eu-central-1.pooler.supabase.com:6543/postgres"
+DBPASST() { SICHERUNG_DATENBANK="$DBURL" SICHERUNG_DATENBANK_PASSWORT="$(HOLE stundello-sicherung-datenbank-passwort)" "$PROG/lauf.sh" datenbank; }
+GUT=n
+if [[ "$(HOLE stundello-sicherung-datenbank-passwort)" =~ '^[0-9a-f]{64}$' ]]; then
+  echo "Den Zugang zur Datenbank gibt es schon, ich prüfe ihn."
+  DBPASST && GUT=j
 else
-  read -k1 "DB?Liegen die Datensätze schon in der Datenbank bei Supabase? (j/n) "; echo
+  MERKE stundello-sicherung-datenbank-passwort "$(openssl rand -hex 32)" || ENDE "Der Schlüsselbund hat das Passwort nicht angenommen."
 fi
-if [ "$DB" = "j" ]; then
-  echo "Passwort der Datenbank aus deiner Passwort-App einfügen (Supabase, Projekt stundello). Es bleibt unsichtbar."
-  read -rs "U?Passwort: "; echo
-  U="${U//[[:space:]]/}"
-  [[ "$U" =~ '^[^"\\]{8,}$' ]] || ENDE "Das Passwort fehlt oder enthält Anführungszeichen. Es wurde nichts geändert."
-  MERKE stundello-sicherung-datenbank-passwort "$U" || ENDE "Der Schlüsselbund hat das Passwort nicht angenommen."
-  MERKE stundello-sicherung-datenbank "postgresql://postgres.tdrdiwrmrppqmhqalhnb@aws-1-eu-central-1.pooler.supabase.com:6543/postgres" || ENDE "Der Schlüsselbund hat die Adresse nicht angenommen."
-  unset U
-fi
+until [ "$GUT" = "j" ]; do
+  SICHERUNG_DATENBANK_PASSWORT="$(HOLE stundello-sicherung-datenbank-passwort)" "$PROG/lauf.sh" zugang-sql | pbcopy
+  echo
+  echo "Jetzt bekommt die Sicherung ihren Zugang zur Datenbank. Der Befehl dafür liegt schon in der Zwischenablage."
+  echo "Gleich öffnet sich Supabase im Browser. Dort in das leere Feld klicken, Cmd+V, dann unten rechts auf Run."
+  read -r "?Enter öffnet Supabase. " || ENDE "Abgebrochen."
+  open "https://supabase.com/dashboard/project/$PROJEKT/sql/new"
+  read -r "?Steht dort „Success“? Dann hier Enter drücken. " || ENDE "Abgebrochen."
+  DBPASST && GUT=j
+done
+MERKE stundello-sicherung-datenbank "$DBURL" || ENDE "Der Schlüsselbund hat die Adresse nicht angenommen."
 
-# 2. Schlüssel der Sicherung
+# 4. Schlüssel der Sicherung
 if [ -z "$(HOLE stundello-sicherung-schluessel)" ]; then
   if [ -d "$ABLAGE/staende" ] && [ -n "$(ls "$ABLAGE/staende")" ]; then
     echo "Hier liegt schon eine Sicherung. Bitte ihren Schlüssel aus deiner Passwort-App einfügen."
@@ -72,29 +101,11 @@ if [ -z "$(HOLE stundello-sicherung-schluessel)" ]; then
   unset S
 fi
 
-# 3. Programm an einen festen Ort, unabhängig vom Projektordner
-mkdir -p "$PROG" "$ABLAGE" "$HOME/Library/LaunchAgents"
-cp scripts/sicherung.mjs "$PROG/sicherung.mjs" || ENDE "Das Programm ließ sich nicht kopieren."
-echo '{"private":true,"type":"module","dependencies":{"@vercel/blob":"2.9.0","postgres":"3.4.12"}}' > "$PROG/package.json"
-( cd "$PROG" && npm install --no-audit --no-fund --silent ) || ENDE "Ein Baustein ließ sich nicht laden. Internet prüfen und noch einmal."
-cat > "$PROG/lauf.sh" <<'LAUF'
-#!/bin/zsh
-export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
-[ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh"
-cd "$(dirname "$0")" || exit 1
-if ! command -v node >/dev/null 2>&1; then
-  osascript -e 'display notification "Node.js fehlt, es wird nichts gesichert." with title "Stundello Datensicherung"'
-  exit 1
-fi
-exec node sicherung.mjs "$@"
-LAUF
-chmod 700 "$PROG/lauf.sh"
-
-# 4. Erste Sicherung und Prüfung
+# 5. Erste Sicherung und Prüfung
 echo "Die erste Sicherung läuft …"
 "$PROG/lauf.sh" sichern && "$PROG/lauf.sh" pruefen || ENDE "Das hat nicht geklappt. Schick mir ein Bild von diesem Fenster. Der tägliche Lauf ist noch nicht eingeschaltet."
 
-# 5. Täglich von selbst: alle drei Stunden nachsehen, ob eine Sicherung fällig ist
+# 6. Täglich von selbst: alle drei Stunden nachsehen, ob eine Sicherung fällig ist
 cat > "$PLIST" <<PLISTE
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
