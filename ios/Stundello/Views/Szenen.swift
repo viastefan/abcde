@@ -46,7 +46,7 @@ enum Szenen {
         guard let i = a.firstIndex(of: "-szene"), a.indices.contains(i + 1) else { return nil }
         return Int(a[i + 1])
     }
-    static func schalter(_ s: String) -> Bool { ProcessInfo.processInfo.arguments.contains(s) }
+    nonisolated static func schalter(_ s: String) -> Bool { ProcessInfo.processInfo.arguments.contains(s) }
 
     // MARK: Beispieldaten
 
