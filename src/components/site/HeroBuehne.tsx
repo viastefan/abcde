@@ -11,6 +11,7 @@ import { useT } from "@/lib/i18n/client";
 import { useInView } from "./useInView";
 import Iphone from "./Iphone";
 import FensterLeiste from "./FensterLeiste";
+import Gleiter from "@/components/site/Gleiter";
 
 /**
  * Bühne unter dem Hero (Stefan, 21.12.2026): oben Reiter, darunter ein echtes Foto als Fläche und
@@ -73,6 +74,7 @@ export default function HeroBuehne() {
   return (
     <section ref={ref} className="hbn" aria-label={t("site.hb.aria")}>
       <div className="hbn-tabs" role="tablist">
+        <Gleiter />
         {TABS.map((x, n) => (
           <button key={x.k} type="button" role="tab" aria-selected={n === i} className={n === i ? "is-on" : ""} onClick={() => { setHand(true); setI(n); }}>
             {t(`site.hb.${x.k}`)}
@@ -81,6 +83,7 @@ export default function HeroBuehne() {
         ))}
       </div>
       <div className="hbn-ger" role="group" aria-label={t("site.hb.geraet")}>
+        <Gleiter />
         <button type="button" className={tel ? "" : "is-on"} aria-pressed={!tel} aria-label={t("site.hb.desktop")} title={t("site.hb.desktop")} onClick={() => setTel(false)}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg>
         </button>

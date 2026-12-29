@@ -1,5 +1,6 @@
 "use client";
 
+import Spitze from "@/components/site/Spitze";
 import SiteIcon from "@/components/site/SiteIcon";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
@@ -193,7 +194,7 @@ export default function SiteUmzug({ cta = true, box = false }: { cta?: boolean; 
         const x = d.x0 + dx * e - (dy / len) * off;
         const y = d.y0 + dy * e + (dx / len) * off;
         g.globalAlpha = Math.min(1, k * 7) * Math.min(1, (1 - k) * 5) * 0.9;
-        g.fillStyle = d.warm ? (dark ? "#3991ee" : "#48463f") : dark ? "#fcfbfa" : "#121314";
+        g.fillStyle = d.warm ? (dark ? "#3991ee" : "#8cbef6") : dark ? "#fcfbfa" : "#4b9bf0";
         g.beginPath();
         g.arc(x, y, d.r, 0, 6.2832);
         g.fill();
@@ -316,7 +317,7 @@ export default function SiteUmzug({ cta = true, box = false }: { cta?: boolean; 
               {t("site.uz.btn")}
             </Link>
             <Link href="/wechsel" className="site-arrow-link">
-              {t("site.uz.more")} <span aria-hidden>→</span>
+              {t("site.uz.more")}<Spitze />
             </Link>
           </div>
         )}

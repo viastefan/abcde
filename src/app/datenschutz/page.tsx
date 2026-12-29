@@ -1,3 +1,4 @@
+import Spitze from "@/components/site/Spitze";
 import SeitenLd from "@/components/site/SeitenLd";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -226,12 +227,12 @@ export default function DatenschutzPage() {
         <p className="mt-4 text-[15px] leading-[1.6] text-soft">
           Mehr zur Prüfsicherheit:{" "}
           <Link href="/sicherheit" className="font-semibold text-primary transition hover:text-primary/75">
-            So bleibt dein Nachweis fälschungssicher →
+            So bleibt dein Nachweis fälschungssicher<Spitze />
           </Link>
           <br />
           Konto loswerden:{" "}
           <Link href="/konto-loeschen" className="font-semibold text-primary transition hover:text-primary/75">
-            So löschst du dein Konto →
+            So löschst du dein Konto<Spitze />
           </Link>
         </p>
       </section>

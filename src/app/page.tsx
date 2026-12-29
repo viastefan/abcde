@@ -1,13 +1,10 @@
 import SiteSchild from "@/components/site/SiteSchild";
 import { signQr } from "@/lib/signs-qr";
 import WunschGarantie from "@/components/site/WunschGarantie";
-import { MARKET_ON } from "@/lib/market-switch";
-import TeamBand from "@/components/site/TeamBand";
 import HeroWelt from "@/components/HeroWelt";
 import HeroBuehne from "@/components/site/HeroBuehne";
 import SiteBento from "@/components/site/SiteBento";
 import SiteLive from "@/components/site/SiteLive";
-import SiteNutzen from "@/components/site/SiteNutzen";
 import SiteAven from "@/components/site/SiteAven";
 import SiteBanner from "@/components/site/SiteBanner";
 import SiteDaten from "@/components/site/SiteDaten";
@@ -103,8 +100,7 @@ export default function Home() {
         <SiteLive />
         <SiteSchild qr={MUSTER} />
         <SiteDaten />
-        <SiteNutzen />
-        {MARKET_ON && <div className="tb-start"><TeamBand href="/marktplatz" knopf="site.tb.zum" /></div>}
+        {/* Zwei Abschnitte weniger (Stefan, 28.12.2026, 14:34): „Für jeden Teil deines Betriebs" steht ausführlich unter /funktionen, das Team-Band unter /marktplatz. */}
         <SiteBanner />
 
         <SiteFooter />
