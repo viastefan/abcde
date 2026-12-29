@@ -1,0 +1,83 @@
+# Stefans Aufträge vom 28.12. 15:14 bis 30.12. 00:41 (alle, in seinen Worten gekürzt)
+
+Stand der Liste: 30.12.2026, 00:45. Wer etwas erledigt, setzt `[x]` davor und schreibt Datum und Commit dahinter. Nichts streichen.
+Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen und Stefan Bilder zeigen. Vercel höchstens 20 € im Monat. Websites bleiben online.
+
+## A. Sofort: Kosten und Fehler
+- [ ] A1 Vercel: Warum 80 €? In den Griff kriegen, sperren, Grenze 20 €/Monat. Er hat erlaubt, Vercel zu steuern (29.12. 16:04).
+- [ ] A2 „Manchmal werd ich einfach aus der App geworfen" (29.12. 00:17).
+- [ ] A3 „Ich kriege hier keine Mails mehr" beim Code (28.12. 17:38). Im Bild steht die Adresse ohne r: dinbergerstefan8@…
+- [ ] A4 Standort stimmt nicht: steht am Parkplatz vom Injoy, App sagt 2,3 km (29.12. 22:11). Objekt hat nur „Altötting" als Adresse.
+- [ ] A5 Objekt-Suche findet „Injoy Altötting" nicht (28.12. 23:36). Ein Tipp auf den Standort füllt alles aus. Nello liest Angaben aus PDFs.
+- [ ] A6 Avatar erstellt, wird nicht angezeigt (29.12. 22:24, Karte „Stefan, Inhaber").
+- [ ] A7 „Zustände" angetippt: plötzlich anderes Konto, anderer Name, nichts mehr klickbar (28.12. 23:39). Zustände besser erklären und zurücksetzen lassen, auch alles Modulare. Später: „Zustände sind schon geil."
+- [ ] A8 Schicht vom 31. lässt sich schon am 29. starten (29.12. 22:22).
+
+## B. Schichtstart am Ort (dreimal verlangt: 28.12. 15:14, 29.12. 16:04, 22:11)
+- [ ] B1 Schicht nur starten, wenn man am Objekt ist: Umkreis 1 km, am besten genau am Standort. Sonst lässt sie sich gar nicht einschalten.
+- [ ] B2 Ist man zu weit weg: anzeigen und fragen, was los ist und warum man nicht vor Ort ist. Standort auswerten.
+- [ ] B3 Neues, einfaches Blatt „Standort bei Schichten": aktuell zu viel und unübersichtlich (29.12. 14:33, 22:21).
+- [ ] B4 „Zeiten freigeben", „Lohn und Zeiten", „Team live" (Karte leer) schöner und passender (29.12. 22:19–22:21). Thema Stunden besser beleuchten (16:51).
+
+## C. Schicht: Ende, Erinnerung, Nachgespräch (29.12. 00:15–00:17)
+- [ ] C1 10 Minuten vor geplantem Ende erinnern, jedes Mal mit einem passenden Spruch aus einer großen Sammlung.
+- [ ] C2 Nach der Schicht jederzeit bewerten, mit Notizen und Auffälligkeiten. „Mit Nello besprechen": Nello kennt die Schicht schon und fragt nach.
+- [ ] C3 Früher aufhören als geplant: Nello fragt nach, immer mit fertigen Antworten zum Antippen.
+- [ ] C4 Fertig-Bildschirm ist langweilig. Die Kugel soll eingebettet sein, sich verformen und zum Haken werden. „Protokoll wird gesichert" hängt manchmal oder dauert zu lange.
+- [ ] C5 Was sehen Admin und Mitglieder davon? Logik dafür einbauen.
+
+## D. Nello
+- [ ] D1 Mit Sprache steuern: Kugel antippen, „ich starte jetzt hier in …", daraus wird ein Chat mit Schicht-Karte, live gestartet, manchmal mit Rückfrage, immer mit Freigabe oder auf „automatisch" gestellt (28.12. 15:45).
+- [ ] D2 Für jedes Konto eigenes Gedächtnis und Verlauf, alle Szenarien üben.
+- [ ] D3 Beim ersten Mal fragen „Darf Nello mitdenken?" direkt im Chat, nicht erst in den Einstellungen suchen lassen (29.12. 16:43).
+- [ ] D4 Fragt jemand, ob Claude oder Anthropic dahintersteckt: darauf keine Antwort. Antworten mit Karten und Bildern, Chat groß ausbauen (29.12. 16:44).
+- [ ] D5 Putzmittel und Geräte von Nello ausfüllen lassen: schreiben, sprechen oder Foto (29.12. 22:13).
+- [ ] D6 Nello erkennt aus der Eingabe Objekt, Aufgabe, Person und Dringlichkeit und schreibt es klar und verständlich auf. Aufgaben an Mitglieder zuteilen (29.12. 22:17).
+- [ ] D7 Fokus-Regeln: wer macht was am besten, an welchen Tagen. Beispiel: Injoy Mo/Di Kursräume, Kerstin Mi/Do die WCs, andere Fr die Sauna (29.12. 23:18).
+- [ ] D8 Konnektor: Text zum Kopieren, damit die fremde KI es gleich versteht. Man soll über den Konnektor in Stundello arbeiten können (29.12. 18:49, 18:51).
+- [ ] D9 Nirgends „schifta" zeigen, auch nicht in den Werkzeug-Namen des Konnektors. Warum geht Gemini nicht? (29.12. 12:11)
+- [ ] D10 Nello-Eingabe im Plan zu breit und unscheinbar (12:14). Nello-Fenster am Rechner größer und breiter (12:15).
+
+## E. iPhone (und Android gleich)
+- [ ] E1 Zeichen in Karten (Pokal bei Punkte): oben rechts leicht herausragen lassen, nicht so in der Karte stehen (28.12. 15:35).
+- [ ] E2 Konto neu anlegen wie im Instagram-Beispiel „Simply sliders" (große Schrift, Räder zum Drehen) mit unserer Logik (28.12. 17:16, instagram.com/p/DhIx9P6FAUU).
+- [ ] E3 Alles anpinnbar und verschiebbar bei „Heute", eigenes UI bauen können (28.12. 17:37).
+- [ ] E4 Code-Feld: keine grüne oder blaue Füllung, höchstens zart umrandet (28.12. 17:38, 29.12. 18:47).
+- [ ] E5 „Wie arbeitest du?": Inhalt etwas höher. 3D-Bilder zu blau und nicht neuartig genug (28.12. 17:40).
+- [ ] E6 Blatt „Injoy ist angelegt": besser animieren, besser setzen, Höhe nach Inhalt (28.12. 23:37).
+- [ ] E7 Begrüßungs-Nachricht „Lege deine Firma und das erste Objekt an" ausblenden, sobald ein Objekt angelegt ist. Logik der ersten Nachrichten ausbauen (28.12. 23:38).
+- [ ] E8 Im Dunkeln sind die Zeichen nicht schön dunkel eingebettet (29.12. 16:37).
+- [ ] E9 Neu angelegte Objekte: „Neu angelegt" in die Karte, orange markiert, nur kurze Zeit (29.12. 16:46).
+- [ ] E10 Blatt „Das steckt in Ultra" viel besser bauen (29.12. 18:31).
+- [ ] E11 Abwesenheiten: warum 20 Tage Urlaub? Ohne Eintrag „Keine Abwesenheit" zeigen, ausbauen (29.12. 18:41).
+- [ ] E12 „An deine Leitung": Leitung mit Profil zeigen, bei mehreren auswählen. Vertrag beim Admin besser (29.12. 18:42).
+- [ ] E13 Beanstandungen: großer Knopf weg, das Plus reicht. Im Blatt Schreibfeld höher, Text darin kleiner. Knopf stand zuletzt oben (29.12. 18:43, 22:17).
+- [ ] E14 Marktplatz in Free immer ausblenden (29.12. 18:44).
+- [ ] E15 Monatsplan: Zeiten in den Tagen zu eng (29.12. 18:45).
+- [ ] E16 Tipp auf einen Tag im Kalender: Termin, Einsatz oder Abwesenheit anlegen (29.12. 22:18).
+- [ ] E17 Marktplatz: Putzkraft legt eigenen Stundenlohn fest. Stundenlohn-Logik auch im Konto besser (29.12. 16:45).
+- [ ] E18 Kündigen-Knopf in der App. Die 30 % gehen an Apple (29.12. 12:14).
+- [ ] E19 Kunstvolle QR-Codes wie im Beispiel von designbysergio statt der normalen (29.12. 10:06).
+- [ ] E20 Anmelden mit Google, Apple und Enjyn wie bei festag.app, dort im GitHub nachsehen (29.12. 12:09).
+
+## F. Web-App am Rechner
+- [ ] F1 Übersicht sieht „komplett verkackt skaliert" aus (Bilder 29.12. 12:07–12:09): Karte „Hol dein Team dazu" bricht, „Heute ist nichts geplant" bricht. Soll aussehen wie die Ansicht auf stundello.com/reinigung (12:20).
+- [ ] F2 Pop-ups immer im Vordergrund, Hintergrund leicht abgedunkelt. Breiter, aufgebaut wie die Einstellungen von Claude: links Liste, rechts Inhalt (12:12).
+- [ ] F3 „Erstes Objekt anlegen" am Rechner viel schöner. „Dann kann ich kein Objekt" (Satz bricht ab, vermutlich: kann keines anlegen).
+- [ ] F4 Unterseiten einheitlicher: Wissen, Aufgaben, Zeiten, Nachrichten (gelesen zeigen, mehr Funktionen) (12:09–12:15).
+- [ ] F5 Schnellzugriffe schöner, rechts in einer Karte wie früher. Oben Farbe hineinbringen (12:10, 12:11).
+- [ ] F6 Tarif-Fenster größer und breiter. Plus nicht grau, sondern unser Blau (12:12).
+- [ ] F7 Seitenleiste und Inhalt wie bei Patreon: schmale Leiste mit Zeichen, Inhalt als Karte mit Rand und runden Ecken. Chat auch so (13:57, Bilder).
+- [ ] F8 Anmelden wie bei Patreon: links Formular mit Google, Apple, E-Mail, rechts Schaubild (13:52).
+- [ ] F9 Wo ist der Marktplatz am Rechner? (12:48)
+
+## G. Website
+- [ ] G1 Oben drei Tasten nebeneinander: Kostenlos starten, Prompt kopieren, Zu Claude hinzufügen. „So funktioniert es" raus (13:25).
+- [ ] G2 Hinweis-Band ganz oben wie bei Didit, gleiche Farbe und Schriftgröße (13:25).
+- [ ] G3 Fuß genau wie bei patreon.com, passend zu uns. Kopf ruhiger, am Anfang nie eingefärbt (13:57).
+- [ ] G4 Startseite: zu viele Kästen nach unten. Die 899 € dort erst einmal raus. Abschnitt „Gemacht für Menschen, die reinigen" besser, kleine Texte und Überschriften etwas dicker, weniger Laufweite.
+- [ ] G5 Marktplatz-Grafiken zu kindisch. Ideen von patreon.com ansehen. Bento-Kästen wie bei Nello gefallen ihm. KI-Seite gut, ab und zu Rosa statt Blau als Hintergrund (13:58).
+- [ ] G6 Preise-Seite oben passt noch nicht (12:17). Objekt-Karte im Handy-Bild: „2 Aufgaben" sieht schlecht aus (12:19).
+
+## Erklärt, nicht zu bauen
+- Passwörter sieht niemand, auch er nicht (28.12. erledigt, Betreiber-Bereich steht auf main, nicht live).
