@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useT } from "@/lib/i18n/client";
 import { useInView } from "./useInView";
+import Gleiter from "@/components/site/Gleiter";
 
 /**
  * Vier Bereiche zum Umschalten (Stefan, 21.12.2026): links kurz, worum es geht, rechts eine gemalte
@@ -29,6 +30,7 @@ export default function SiteNutzen() {
     <section ref={ref} className={`nz${seen ? " is-sicht" : ""}`} aria-label={t("site.nz.h2")}>
       <h2 className="nz-h">{t("site.nz.h2")}</h2>
       <div className="nz-tabs" role="tablist">
+        <Gleiter />
         {TABS.map((y, n) => (
           <button key={y.k} type="button" role="tab" aria-selected={n === i} className={n === i ? "is-on" : ""} onClick={() => setI(n)}>
             {t(`site.nz.${y.k}`)}

@@ -9,10 +9,11 @@ import { S_PATH } from "@/lib/brand-s";
 import { downscale } from "@/lib/photo";
 import type { PublicSign, SignKind } from "@/lib/signs";
 import type { TeamView } from "@/lib/signs-team";
+import Sterne from "./Sterne";
 import s from "./schild.module.css";
 
 type Stand = "offen" | "in_arbeit" | "erledigt";
-type Data = PublicSign & { mine: { status: Stand; day: string } | null; team: TeamView | null };
+type Data = PublicSign & { stars?: number; mine: { status: Stand; day: string } | null; team: TeamView | null };
 /** Zeichen: Lucide (ISC), dieselbe Familie wie in der App. */
 const KINDS: { id: SignKind; d: string }[] = [
   { id: "sauber", d: "M7 16.300c2.200 0 4-1.830 4-4.050 0-1.160-.570-2.260-1.710-3.190S7.290 6.750 7 5.300c-.290 1.450-1.140 2.840-2.290 3.760S3 11.100 3 12.250c0 2.220 1.800 4.050 4 4.050zM12.560 6.600A10.970 10.970 0 0 0 14 3.020c.500 2.500 2 4.900 4 6.500s3 3.500 3 5.500a6.980 6.980 0 0 1-11.910 4.970" },
@@ -30,7 +31,8 @@ export function SchildWeg({ title, text }: { title: string; text: string }) {
 
 const STUFEN: Stand[] = ["offen", "in_arbeit", "erledigt"];
 
-export default function RaumSchild({ code, first, texts, locale }: { code: string; first: Data; texts: Record<string, string>; locale: string }) {
+/** `probe`: das Muster von der Website. Es läuft ganz im Browser, nichts geht an den Server. */
+export default function RaumSchild({ code, first, texts, locale, probe = false }: { probe?: boolean; code: string; first: Data; texts: Record<string, string>; locale: string }) {
   const t = (k: string, v: Record<string, string> = {}) => Object.entries(v).reduce((x, [a, b]) => x.replace(`{${a}}`, b), texts[k] || k);
   const [d, setD] = useState(first);
   const [kind, setKind] = useState<SignKind | null>(null);
@@ -40,14 +42,17 @@ export default function RaumSchild({ code, first, texts, locale }: { code: strin
   const [busy, setBusy] = useState("");
   const [sent, setSent] = useState(false);
   const [err, setErr] = useState("");
+  const [zettel, setZettel] = useState<string | null>(null);
   const store = `stundello-schild-${code}`;
 
   const load = useCallback(async () => {
-    let m = "";
-    try { m = localStorage.getItem(store) || ""; } catch { /* ohne Speicher gibt es keinen Stand */ }
-    const r = await fetch(`/api/signs/${code}${m ? `?m=${m}` : ""}`, { cache: "no-store" }).catch(() => null);
+    if (probe) return;
+    let m = "", b = "";
+    try { m = localStorage.getItem(store) || ""; b = localStorage.getItem(`${store}-b`) || ""; } catch { /* ohne Speicher gibt es keinen Stand */ }
+    const q = new URLSearchParams({ ...(m ? { m } : {}), ...(b ? { b } : {}) }).toString();
+    const r = await fetch(`/api/signs/${code}${q ? `?${q}` : ""}`, { cache: "no-store" }).catch(() => null);
     if (r?.ok) setD(await r.json());
-  }, [code, store]);
+  }, [code, store, probe]);
   useEffect(() => {
     void load();
     const back = () => document.visibilityState === "visible" && void load();
@@ -55,8 +60,26 @@ export default function RaumSchild({ code, first, texts, locale }: { code: strin
     return () => document.removeEventListener("visibilitychange", back);
   }, [load]);
 
+  async function sterne(body: { stars: number; tags: string[]; text: string }): Promise<string> {
+    if (probe) return "";
+    let id = "";
+    try { id = localStorage.getItem(`${store}-b`) || ""; } catch { /* dann zählt sie neu */ }
+    const r = await fetch(`/api/signs/${code}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, id }) }).catch(() => null);
+    const j = await r?.json().catch(() => null);
+    if (!r?.ok) return t(j?.error === "slow" ? "rs.r.slow" : "rs.fail");
+    try { if (j?.id) localStorage.setItem(`${store}-b`, j.id); } catch { /* egal */ }
+    return "";
+  }
+
   async function send() {
     if (!kind || busy) return;
+    if (probe) {
+      // Das Muster spielt vor, was danach passiert: angekommen, in Arbeit, erledigt.
+      setSent(true); setKind(null); setText(""); setPhoto(""); window.scrollTo({ top: 0, behavior: "smooth" });
+      const steht = (status: Stand) => setD((x) => ({ ...x, mine: { status, day: "" } }));
+      steht("offen"); setTimeout(() => steht("in_arbeit"), 2200); setTimeout(() => steht("erledigt"), 4600);
+      return;
+    }
     setBusy("send"); setErr("");
     const r = await fetch(`/api/signs/${code}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind, text, web, ...(photo ? { photo } : {}) }) }).catch(() => null);
     const j = await r?.json().catch(() => null);
@@ -77,7 +100,7 @@ export default function RaumSchild({ code, first, texts, locale }: { code: strin
 
   const m = d.team, day = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString(locale, { day: "numeric", month: "long" });
   const open = m?.items.filter((i) => !i.done).length ?? 0;
-  const state: Stand | null = sent ? "offen" : d.mine?.status ?? null;
+  const state: Stand | null = sent && !probe ? "offen" : d.mine?.status ?? null;
   const weg = state ? (
     <div className={s.weg} role="status">
       {!sent && <span>{t("rs.mine")}</span>}
@@ -99,6 +122,13 @@ export default function RaumSchild({ code, first, texts, locale }: { code: strin
           <section className={s.teil}>
             <div className={s.zeile}><h2>{t("rs.team")}</h2><span className={s.prio} data-a={m.index === 0}>{t("rs.prio", { l: m.letter })}</span></div>
             {m.focus && <p className={s.leise}>{m.focus}</p>}
+            {m.reports.length > 0 && (
+              <ul className={s.offen}>
+                {m.reports.map((x) => (
+                  <li key={x.id}><span><em>{x.again ? t("rs.t.many", { n: String(x.again + 1) }) : t("rs.t.said")}</em><b>{x.text}</b></span><button type="button" disabled={busy !== ""} onClick={() => void team(x.id, `/api/signs/${code}`, "POST", { report: x.id })}>{t("rs.t.solved")}</button></li>
+                ))}
+              </ul>
+            )}
             {m.items.length > 0 ? (
               <ul className={s.liste}>
                 {m.items.map((i) => (
@@ -115,6 +145,16 @@ export default function RaumSchild({ code, first, texts, locale }: { code: strin
             ) : (
               <button type="button" className={open ? s.ruhig : s.haupt} disabled={busy !== ""} onClick={() => void team("room", "/api/rooms", "POST", { site: m.site, room: m.room, action: "done" })}>{t("rs.done")}</button>
             )}
+            {m.done && m.next && <p className={s.weiter}><span>{t("rs.t.next")}</span><b>{m.next.name}</b><em>{t("rs.prio", { l: m.next.letter })}</em></p>}
+            {m.done && !m.next && <p className={s.weiter}><b>{t("rs.t.all")}</b></p>}
+            {zettel === null ? (
+              <button type="button" className={s.zettel} onClick={() => setZettel(m.note?.text || "")}>{m.note ? <><em>{t("rs.t.noteBy", { name: m.note.name })}</em><b>{m.note.text}</b></> : <b>{t("rs.t.note")}</b>}</button>
+            ) : (
+              <form className={s.satz} onSubmit={(e) => { e.preventDefault(); void team("note", "/api/rooms", "POST", { site: m.site, room: m.room, action: "note", text: zettel }).then(() => setZettel(null)); }}>
+                <input autoFocus value={zettel} onChange={(e) => setZettel(e.target.value)} maxLength={200} placeholder={t("rs.t.noteHint")} aria-label={t("rs.t.note")} />
+                <button type="submit" disabled={busy !== ""}>{t("rs.t.keep")}</button>
+              </form>
+            )}
             {m.lead && <a className={s.link} href="/app?section=inspections">{t("rs.check")}</a>}
           </section>
         )}
@@ -128,8 +168,9 @@ export default function RaumSchild({ code, first, texts, locale }: { code: strin
         ) : (
           <>
             {weg}
+            {!m && !kind && <Sterne t={t} start={d.stars || 0} sende={sterne} />}
             <section className={s.teil}>
-              <h2>{t("rs.ask")}</h2>
+              <h2>{t(kind || m ? "rs.ask" : "rs.ask2")}</h2>
               <div className={s.arten} data-offen={!kind} role="radiogroup" aria-label={t("rs.ask")}>
                 {KINDS.map((k) => (
                   <button key={k.id} type="button" role="radio" aria-checked={kind === k.id} tabIndex={kind && kind !== k.id ? -1 : 0} data-weg={Boolean(kind) && kind !== k.id} onClick={() => { setKind(kind === k.id ? null : k.id); setErr(""); }}>
@@ -155,7 +196,7 @@ export default function RaumSchild({ code, first, texts, locale }: { code: strin
           </>
         )}
         {err && <p className={s.err} role="alert">{err}</p>}
-        {!m && !kind && <a className={s.link} href={`stundello://raum/${code}`}>{t("rs.app")}</a>}
+        {!m && !kind && !probe && <a className={s.link} href={`stundello://raum/${code}`}>{t("rs.app")}</a>}
         {!kind && <p className={s.fuss}><a href="/">Stundello</a><a href="/datenschutz#raum-schild">{t("rs.privacy")}</a></p>}
       </div>
       {kind && !sent && <div className={s.unten}><button type="button" className={s.haupt} disabled={busy !== "" || (kind === "sonst" && !text.trim() && !photo)} onClick={() => void send()}>{t(busy === "send" ? "rs.sending" : "rs.send")}</button></div>}

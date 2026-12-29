@@ -255,7 +255,7 @@ export default function AiControl({ isAdmin, initial, dock = false }: { isAdmin:
 
   const view = (
     <div
-      className={`nl ${drag ? "is-drag" : ""} ${page ? "is-page" : ""} ${reply ? "is-talk" : ""} ${dock ? "is-dock" : ""} ${busy ? "is-busy" : ""}`}
+      className={`nlo ${drag ? "is-drag" : ""} ${page ? "is-page" : ""} ${reply ? "is-talk" : ""} ${dock ? "is-dock" : ""} ${busy ? "is-busy" : ""}`}
       onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDrag(true); } }}
       onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDrag(false); }}
       onDrop={(e) => { if (!e.dataTransfer.files.length) return; e.preventDefault(); setDrag(false); attach(e.dataTransfer.files); }}

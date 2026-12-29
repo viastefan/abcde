@@ -5,6 +5,12 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 28.12.2026, 16:15: Betreiber-Bereich, Raum-Schild ausgebaut, Bewertungen (auf main, NICHT live)
+- `/betreiber`, Sterne und Team-Funktionen am Raum-Schild, Bewertungen für Leitung und Auftraggeber (Web, iPhone, Android), Abschnitt auf Startseite und Gebäudereinigung. Regeln in AGENTS.md.
+- Geprüft: `betreiber-check` gegen die lokale Fassung, Schild und Bewertungen im Browser, hell und dunkel, Handy und Rechner. Nicht geprüft: echte Authenticator-App, Lob-Push auf einem echten Handy.
+- OFFEN (Stefan, gleich nach dem Live-Gang): `/betreiber` öffnen, mit info@stundello.com anmelden, Authenticator-App verbinden, Ersatz-Codes sichern. Für das eigene Konto zusätzlich `BETREIBER_EMAILS` in Vercel setzen.
+- Handy und alle Ersatz-Codes weg: den Datensatz unter `tmax/betreiber/zugang/` in der Datenbank löschen, dann neu einrichten.
+
 ## 28.12.2026, 15:35: „Stefan von Stundello schreibt mit dir" (live seit 28.12., 15:45, sw v526)
 - Persönliche Antworten aus `/anfragen` tragen Foto, S und Absendername, in der Sprache der Anfrage. In der App steht das Foto am Hinweis. Regel in AGENTS.md.
 - Nebenbei behoben: In der Klartext-Fassung aller Mails stand oben der Stil-Code aus dem Kopf.
@@ -116,6 +122,8 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - App-Bilder und Filme auf der ganzen Website sind neu (Web-App und iPhone, Stand 27.12.). iPhone-Bilder kommen aus dem Zweig `website-bilder`, Ergebnis in `website-bilder-ablage`; beide nie in main zusammenführen.
 - `photos/film/kraft-2.webp`: Namensschild auf dem Hemd entfernt, es stand ein anderer Name darauf als auf der Karte.
 - Nicht geprüft: Scrollen auf einem echten iPhone.
+- Durchgang aller Seiten (28.12., auf main und live seit 28.12., 16 Uhr, sw v527): Nello-CSS kollidiert nicht mehr mit Startseite und Fuß, Wunsch-Garantie auf Sand, Startseite zwei Abschnitte kürzer, Fragen als Karten, gleiche Abstände vor dem Fuß, Wechsel-Seite ohne Schwarz.
+- Umschalter flach mit gleitender Fläche (`Gleiter.tsx`), Menüwörter alle 13 px auf einer Linie (28.12., auf main und live seit 28.12., 16 Uhr, sw v527).
 - Desktop-Bilder und Filme der Website aus der neuen Desktop-App vom 28.12. (auf main und live seit 28.12., 13:58, sw v519): `media/funktionen`, `media/buehne`, `media/buero`, alle mit `?v=11`. Ändert sich die Desktop-App sichtbar, neu aufnehmen. In der App ist „Pause“ jetzt so hoch wie „Beenden“ (`desk-neu.css`). sw v519.
 - Gemalte Hintergründe, Fenster mit Tab-Leiste, neuer Fuß, Nello ohne Transkript (28.12., auf main und live seit 28.12., 13:58, sw v519): Regeln am Ende von AGENTS.md, Stile in `reise.css`.
 - Marktplatz (28.12., auf main und live seit 28.12., 13:58, sw v519): Viertel, Raum und Karte neu gemalt gerechnet (`scripts/viertel.py`), Bühne als Programmfenster mit Reitern, Beta als kleines Schild über der Überschrift. Auf niedrigen Handys rechnet `mass()` die Stadt so klein, dass sie zwischen Kopfzeile und Beta-Schild passt. Wunsch-Garantie im selben Stil (`scripts/wunsch.py`).

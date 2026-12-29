@@ -98,6 +98,7 @@
     <string name="area_forms">Formularze</string>
     <string name="area_incidents">Zgłoś wypadek</string>
     <string name="area_complaints">Reklamacje</string>
+    <string name="area_ratings">Oceny</string>
     <string name="lw_away">Poza obiektem</string>
     <string name="lw_start_away">Start poza obiektem</string>
     <string name="lw_far">%1$s stąd</string>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useT } from "@/lib/i18n/client";
+import Gleiter from "@/components/site/Gleiter";
 
 /**
  * KI-Seite unten (Stefan, 22.12.2026): Woche, Fähigkeiten und Tarife in einem Abschnitt mit Reitern,
@@ -30,6 +31,7 @@ export default function KiMehr({ preise, tarif }: { preise: Preise; tarif: strin
     <section className="kmh" aria-label={t("site.km.h2")}>
       <h2 className="kmh-h">{t("site.km.h2")}</h2>
       <div className="kmh-tabs" role="tablist">
+        <Gleiter />
         {[1, 2, 3].map((i) => (
           <button key={i} type="button" role="tab" aria-selected={n === i - 1} className={n === i - 1 ? "is-on" : ""} onClick={() => setN(i - 1)}>{t(`site.km.t${i}`)}</button>
         ))}

@@ -96,7 +96,7 @@ export default async function WechselPage() {
 
         <figure className="wx-photo">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/photos/team-buero.jpg" alt={t("site.wx.photoAlt")} loading="lazy" />
+          <img src="/photos/team-eingang.webp" alt={t("site.wx.photoAlt")} loading="lazy" />
         </figure>
 
         <section className="wx-sek">

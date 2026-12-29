@@ -28,6 +28,7 @@ import { entriesAt, shiftsAt } from "@/lib/workdata";
  *  PUT {site, rooms}          Reihenfolge, Namen, Hinweise (Leitung, ab Plus)
  *  POST action photo|unphoto  Foto, was wichtig ist (Leitung)
  *  POST action done|undone    Raum erledigt, gern mit Foto (Team)
+ *  POST action note           Zettel für die Nächsten in diesem Raum (Team)
  *  POST action tell        Ein Satz an Nello ordnet, ergänzt und beschreibt Räume (nur Vorschlag, Leitung)
  *  POST action scan           Nello liest Räume oder den Abend-Rundgang aus Fotos
  */
@@ -136,6 +137,10 @@ export async function POST(req: Request) {
       // Nur die beiden wichtigsten melden sich, sonst wird es zu viel.
       if (i < 2 && !lead) for (const email of await leadsOf(company)) await notifyUser({ userEmail: email, companyId: company.id, kind: "room.done", title: `${sheet.rooms[i].name} ist erledigt`, body: `${me.name.split(" ")[0]} in ${site.name}, Priorität ${letterOf(i)}${photo ? ". Foto ist dabei." : "."}`, ref: { type: "rooms", id: site.id, email } }).catch(() => undefined);
     }
+  } else if (b.action === "note") {
+    // Zettel für die Nächsten in diesem Raum, steht nach dem Scannen beim Team. Leer = weg. Kunden sehen ihn nie (lib/signs.ts).
+    const words = typeof b.text === "string" ? b.text.replace(/\s+/g, " ").trim().slice(0, 200) : "";
+    sheet = await changeRoom(company.id, site, room, (r) => { const { note: _alt, ...rest } = r; void _alt; return words ? { ...rest, note: { text: words, name: me.name, at: now } } : rest; });
   } else if (b.action === "undone") {
     sheet = await changeRoom(company.id, site, room, (r) => {
       const done = { ...r.done };

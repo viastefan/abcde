@@ -1,3 +1,5 @@
+import SiteSchild from "@/components/site/SiteSchild";
+import { signQr } from "@/lib/signs-qr";
 import SiteIcon from "@/components/site/SiteIcon";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -122,7 +124,7 @@ export default async function GebaeudereinigungPage() {
             <div className="lv-stage">
               <figure className="lv-photo">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/photos/fenster-reinigung-1.jpg" alt={t("site.gr.photo1")} style={{ objectPosition: "50% 40%" }} />
+                <img src="/photos/schicht-start-mann.webp" alt={t("site.gr.photo1")} style={{ objectPosition: "44% 20%" }} />
               </figure>
               <div className="lv-ui"><LiveShift /></div>
             </div>
@@ -175,6 +177,8 @@ export default async function GebaeudereinigungPage() {
             </div>
           </LiveReveal>
         </section>
+
+        <SiteSchild qr={signQr("https://www.stundello.de/r/muster")} />
 
         <section className="gr-arts site-keep">
           <h2>{t("site.gr.a.h")}</h2>
