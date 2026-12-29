@@ -80,7 +80,8 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 ## 28.12.2026: Datensicherung eingerichtet (Stefans Mac), seit 15:48 mit Datenbank
 - `scripts/sicherung.mjs`, `Datensicherung einrichten.command`, Ablauf in `docs/datensicherung.md`. Läuft auf Stefans Mac, nicht auf dem Server: kein Build, keine neue Variable.
-- OFFEN: Ab 29.12. prüfen, ob der tägliche Lauf kommt; `AUTH_SECRET` in Stefans Passwort-App. Datenschutztext um die Kopie ergänzen, bevor echte Kunden kommen.
+- 29.12., 14:46: Der tägliche Lauf kam von selbst, in der Datenbank nachgesehen (1.384 Einträge gelistet, 701 geänderte geholt).
+- OFFEN: `AUTH_SECRET` in Stefans Passwort-App. Datenschutztext um die Kopie ergänzen, bevor echte Kunden kommen.
 
 ## 28.12.2026, 11:52: Privater Speicher (auf main und live)
 - Die App nutzt seit 11:41 Uhr `stundello-privat` (Private, Frankfurt), leer begonnen, Schalter `PRIVAT_READ_WRITE_TOKEN`. Nichts wurde kopiert (Stefan: nur Testkonten).
