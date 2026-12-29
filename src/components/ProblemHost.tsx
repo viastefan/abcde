@@ -78,7 +78,8 @@ export default function ProblemHost({ embed = false }: { embed?: boolean }) {
     <Sheet open={open} onClose={() => setOpen(false)} label={t("pb.title")}>
       {done ? (
         <div className="prob is-done">
-          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4.5 12.8l4.8 4.7L19.5 7" /></svg>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/mail-stefan.png" alt="Stefan" width={72} height={72} />
           <h2>{t("pb.ok")}</h2>
           <p>{t("pb.okSub")}</p>
           <div className="prob-foot"><button type="button" data-main onClick={() => setOpen(false)}>{t("pb.close")}</button></div>

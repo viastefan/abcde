@@ -814,6 +814,6 @@ html .prob textarea { width: 100%; min-height: 120px; padding: 16px 18px; border
 .prob-foot button[data-main] { color: #fff; background: var(--haupt, #4b9bf0); }
 .prob-foot button:disabled { opacity: .45; }
 .prob.is-done { align-items: center; padding-top: 8px; text-align: center; }
-.prob.is-done svg { color: var(--haupt-text, #4b9bf0); } .dark .prob.is-done svg { color: #9dc8f7; }
-.prob.is-done p { font-size: 16px; color: var(--color-soft); }
+.prob.is-done img { width: 72px; height: 72px; }
+.prob.is-done p { max-width: 320px; font-size: 16px; line-height: 1.45; color: var(--color-soft); }
 .prob.is-done .prob-foot { width: 100%; }

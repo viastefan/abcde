@@ -900,7 +900,7 @@ export const APP_EN: Dict = {
   "pb.send": "Send to us",
   "pb.fail": "Not sent right now. Please try again in a moment.",
   "pb.ok": "We got it",
-  "pb.okSub": "We will get back to you.",
+  "pb.okSub": "Stefan will reply to you personally. You will find it here in the app and in your email.",
   "pb.close": "Done",
   "pb.q": "I have a problem, what can I do?",
   "pb.q0": "I have a problem with the app.",

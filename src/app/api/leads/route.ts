@@ -31,7 +31,7 @@ function teamMail(lead: WebsiteLead): Promise<boolean> {
         `Seite: ${lead.page || "unbekannt"}`,
       ],
       ctaLabel: "Ansehen und antworten",
-      ctaHref: `${appBaseUrl()}/anfragen`,
+      ctaHref: `${appBaseUrl()}/anfragen?id=${lead.id}`,
     }),
   });
 }

@@ -88,6 +88,9 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
   & .site-scope main .px-r3 .ps-g2 { gap: 9px; padding: 40px 20px 0; } & .site-scope main .px-r3 .ps-g2 i { width: 34px; border-radius: 9px 9px 0 0; } & .site-scope main .px-r3 .ps-g3 { grid-template-columns: repeat(6, 32px); gap: 9px; justify-content: center; } & .site-scope main .px-r3 .ps-g3 i { width: 32px; height: 32px; border-radius: 10px; }
   & .site-scope main .px-r3 h3 { margin: 0 !important; font-size: clamp(21px, 1.7vw, 26px) !important; line-height: 1.15 !important; letter-spacing: -.03em !important; font-weight: 500 !important; color: #141414 !important; } & .site-scope main .px-r3 p { margin: 8px 0 0 !important; font-size: 16px !important; line-height: 1.45 !important; font-weight: 500 !important; color: #5f5f5f !important; max-width: none !important; }
 
+  /* ══ Anfrage: ein Tipp geht weiter, die Spitze rechts zeigt es ══ */
+  & .af-k.is-eins { justify-content: space-between; padding-left: 20px; } & .af-weiter { flex: none; opacity: .4; transition: transform .18s, opacity .18s; } & .af-k.is-eins:hover .af-weiter { transform: translateX(3px); opacity: .9; }
+
   /* ══ Kontakt: Support oben rechts ══ */
   & .af-support { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 12px; border-radius: 19px; border: 1px solid #e4e4e4; background: rgb(255 255 255 / .7); color: #141414; font-size: 15px; font-weight: 540; line-height: 1; text-decoration: none; outline: none; } & .af-support svg { flex: none; }
 

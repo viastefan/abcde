@@ -67,7 +67,7 @@ export async function uebersicht(me: string, ab: number): Promise<Uebersicht> {
     mails: mails.filter((m) => real(m.to)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 300)
       .map((m) => ({ id: m.id, an: m.to, betreff: ohneCode(m.subject), stand: m.status, at: m.sentAt || m.createdAt, fehler: m.status === "sent" ? undefined : m.lastError, versuche: m.attempts, nochmal: nochmal(m) })),
     newsletter: { bestaetigt: abos.filter((a) => a.status === "confirmed").length, offen: abos.filter((a) => a.status === "pending").length },
-    anfragen: anfragen.filter((a) => !a.fertig).length,
+    anfragen: anfragen.filter((a) => a.stand === "neu").length,
     technik: [
       { name: "Anmeldungen", ok: geheim.set && geheim.strong, satz: geheim.set && geheim.strong ? "Sicher unterschrieben" : "AUTH_SECRET fehlt oder ist zu kurz" },
       { name: "Speicher", ok: speicher.durable, satz: speicher.durable ? "Daten liegen dauerhaft" : "Daten liegen nur kurz im Arbeitsspeicher" },
