@@ -655,6 +655,7 @@ const wSpaet = await warnungen(inTagen(7), "14:00", "18:00");
 const wAusnahme = await warnungen(inTagen(8), "08:00", "12:00");
 const wPasst = await warnungen(inTagen(7), "08:00", "12:00");
 step("Zuweisung warnt am nicht verfügbaren Wochentag", wSonntag.includes("nicht verfügbar"), wSonntag);
+step("Warnung nennt das Datum auf Deutsch", / am \d{1,2}\. [A-ZÄ][a-zä]+ als /.test(wSonntag), wSonntag);
 step("Zuweisung warnt außerhalb der verfügbaren Zeit", wSpaet.includes("nur 07:00–15:00"), wSpaet);
 step("Zuweisung warnt bei einer Ausnahme für einen einzelnen Tag", wAusnahme.includes("nicht verfügbar"), wAusnahme);
 step("Zuweisung in der verfügbaren Zeit bleibt ohne Warnung", wPasst === "", wPasst);

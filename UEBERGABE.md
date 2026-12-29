@@ -114,6 +114,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - `scripts/e2e-core-flow.mjs`: erwartet den gesetzlichen Mindesturlaub (24 bei sechs Arbeitstagen) und läuft auch zum Jahreswechsel und montags.
 - Teilt die Leitung von Hand, per Vorlage oder über eine KI ein, warnt die App wieder bei nicht verfügbaren Tagen und Zeiten, auch bei Ausnahmen für einzelne Tage (`conflictWarnings` las die alte Ablage).
 - iPhone: „Einsatz planen" im Kalender zeigt diese Hinweise jetzt nach dem Einplanen, auch bei Urlaub und Krankheit (Szene 80).
+- 30.12.: Datum in den Hinweisen als „31. Dezember" (Web und iPhone, kommt vom Server). Zeiten-Export ohne Zeitraum rechnet mit dem Berliner Datum, vorher fehlten kurz nach Mitternacht die Schichten von heute. Auf main, NICHT live.
 
 ## 27.12.2026, 16:30: Marktplatz in 3D, Wunsch-Garantie als Baustelle, Laden mit Licht, neue App-Bilder (auf main und live seit 16:53, sw v506)
 - Marktplatz: `MarktReise.tsx` + `styles/reise.css`. Auftakt und vier Schritte gehen über den ganzen Bildschirm ineinander über, alles hängt am Scrollweg (keine Zeit-Animation). Dahinter ein gebautes Stadtviertel als Bildfolge auf einer Zeichenfläche (`public/media/viertel`, gerechnet mit `scripts/viertel.py` in Blender). Zeiten stehen oben in `Z` und `TEXT` (in Bildschirmhöhen). `MarktFilm.tsx` bleibt als ruhige Fassung für „Bewegung reduzieren", dazu Tafeln, Fotowand und Beta-Siegel.
