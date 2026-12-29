@@ -183,6 +183,8 @@ export type JobSite = {
   city?: string;
   lat: number;
   lng: number;
+  /** Punkt von der Leitung am Objekt gesetzt („Hier bin ich"): gilt als genau, auch ohne Straße (lib/startgate). */
+  pinned?: boolean;
   /** Radius in Metern, innerhalb dessen ein Start als „am Einsatzort" gilt. */
   radiusM: number;
   /**
@@ -227,6 +229,8 @@ export type Company = {
   demo?: boolean;
   /** Standort beim Schichtstart für Angestellte verlangen. Fehlt der Wert, gilt die Pflicht (Stefan, 22.12.2026). */
   locationRequired?: boolean;
+  /** Wo eine Schicht starten darf: nur am Objekt, bis 1 km (Standard) oder überall (lib/startgate, Stefan 29.12.2026). */
+  startRule?: "objekt" | "km";
   industry?: string;
   /** Teamgröße aus dem Anlege-Ablauf — optional. */
   teamSize?: string;
@@ -703,6 +707,8 @@ export type Shift = {
   note?: string;
   /** Standort-Markierung, wenn ein Start außerhalb des Orts-Radius lag. */
   geoFlag?: GeoFlag;
+  /** Start weiter weg als erlaubt, mit Grund und Freigabe (lib/startgate). Steht für die Leitung an der Schicht. */
+  farStart?: { distanceM?: number; limitM: number; why: string; note?: string; by: string; byName?: string; self?: boolean };
   /** Session-Story: während der Session festgehaltene Momente, dauerhaft gespeichert. */
   story?: StoryMoment[];
   /** Versand-Status des Session-Berichts (PDF aus der Session-Story) an die Gegenseite. */

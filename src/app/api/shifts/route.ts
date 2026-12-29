@@ -6,7 +6,8 @@ import { NextResponse, after } from "next/server";
 import { after as runAfter } from "next/server";
 import { findUser } from "@/lib/auth";
 import { companyMembers, companyOfUser } from "@/lib/company";
-import { evaluateGeoFlag } from "@/lib/geo";
+import { evaluateGeoFlag, matchSite } from "@/lib/geo";
+import { checkStart, farReasonLabel, farText, freeRelease, isFarReason, useRelease } from "@/lib/startgate";
 import { awardSafe, awardShiftDone, type AwardFeedback } from "@/lib/game";
 import { berlinDateStr } from "@/lib/planist";
 import { listEntries } from "@/lib/planning";
@@ -266,6 +267,32 @@ export async function POST(req: Request) {
     else if (names.length && !shift.offline) return NextResponse.json({ error: "Wähle zuerst das Objekt, an dem du arbeitest.", reason: "pick-site" }, { status: 409 });
   }
   if (company) shift.companyId = company.id;
+  // Ein geplanter Einsatz startet an seinem Tag (Stefan, 29.12.2026: der Einsatz vom 31. ließ sich am 29. starten).
+  if (typeof body.entryId === "string" && body.entryId && !shift.offline) {
+    const entry = (await listEntries(user.email).catch(() => [])).find((e) => e.id === body.entryId);
+    if (entry && entry.date !== berlinDateStr(new Date(shift.startAt))) {
+      const day = new Date(`${entry.date}T12:00:00Z`).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+      return NextResponse.json({ error: `Dieser Einsatz ist für ${day} geplant. Er startet an seinem Tag.`, reason: "not-today", date: entry.date }, { status: 409 });
+    }
+  }
+  // Start nur am Objekt (lib/startgate): zu weit weg startet nichts. Die App fragt nach dem Grund.
+  const site = matchSite(company?.sites, shift.label);
+  const gate = checkStart({ company, site, geo: shift.startGeo, offline: shift.offline });
+  if (!gate.ok && company && site) {
+    const leads = company.ownerEmail === user.email.toLowerCase() || me?.memberRole === "admin";
+    const base = { site: site.name, distanceM: gate.distanceM, limitM: gate.limitM, lead: leads };
+    if (gate.reason === "need-location") {
+      return NextResponse.json({ error: "Schalte den Standort ein. Die Schicht startet nur am Objekt.", reason: "need-location", ...base }, { status: 409 });
+    }
+    // Wer die Firma führt, gibt sich mit einem Grund selbst frei. Alle anderen brauchen die Freigabe der Leitung.
+    const own = leads && isFarReason(body.far?.why) && body.far.why !== "unterwegs" && body.far.why !== "objekt" ? { why: body.far.why as string, note: typeof body.far.note === "string" ? body.far.note.trim().slice(0, 200) || undefined : undefined } : null;
+    const free = own ? null : await freeRelease(company.id, user.email, site.name);
+    if (own) shift.farStart = { distanceM: gate.distanceM, limitM: gate.limitM, why: own.why, note: own.note, by: user.email.toLowerCase(), byName: user.name, self: true };
+    else if (free && (await useRelease(free))) shift.farStart = { distanceM: gate.distanceM, limitM: gate.limitM, why: free.why, note: free.note, by: free.by || "", byName: free.byName };
+    else {
+      return NextResponse.json({ error: `Du bist ${farText(gate.distanceM || 0)} von „${site.name}" entfernt. Die Schicht startet nur am Objekt.`, reason: "too-far", ...base }, { status: 409 });
+    }
+  }
   const flag = evaluateGeoFlag({ sites: company?.sites, label: shift.label, geo: shift.startGeo, at: "start" });
   if (flag) shift.geoFlag = flag;
   await putJson(shiftPath(user.email, shift.id), shift);
@@ -284,7 +311,7 @@ export async function POST(req: Request) {
     user,
     shift,
     "shift.start",
-    `Schicht gestartet · ${shift.label || "Ohne Objekt"} · Start ${shift.startAt}${shift.startGeo ? " · Start-Ort erfasst" : ""}${shift.offline ? " · offline erfasst" : ""}`,
+    `Schicht gestartet · ${shift.label || "Ohne Objekt"} · Start ${shift.startAt}${shift.startGeo ? " · Start-Ort erfasst" : ""}${shift.offline ? " · offline erfasst" : ""}${shift.farStart ? ` · ${farText(shift.farStart.distanceM || 0)} entfernt, Grund: ${farReasonLabel(shift.farStart.why)}${shift.farStart.self ? " (selbst freigegeben)" : ` (freigegeben von ${shift.farStart.byName || shift.farStart.by})`}` : ""}`,
   );
   if (flag) await flagAdmin({ me: user, company, flag });
   // Start-Meldung an den Admin (Stefan, 14.12.2026): Wer startet, erscheint

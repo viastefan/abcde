@@ -5,6 +5,11 @@ Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen
 
 ## A. Sofort: Kosten und Fehler
 - [ ] A1 Vercel: Warum 80 €? In den Griff kriegen, sperren, Grenze 20 €/Monat. Er hat erlaubt, Vercel zu steuern (29.12. 16:04).
+  - Stand 30.12., 01:00: Der Konnektor zeigt weder Rechnung noch Verbrauch (404 und 403) und darf keine Projekt-Einstellung ändern (403). Nicht umgehen.
+  - Belegt: 22.–29.12. 400 Deployments im Team, davon Stundello 175 Builds allein am 26.12. Auf `main` lagen 9.–26.12. rund 1.450 Commits, fast jeder hat gebaut. Ein Build kostet 2 bis 3 berechnete Minuten zu 0,014 $.
+  - Belegt (docs/speicher-datenbank.md): ein offenes Fenster ohne Zuschauer kostete im Blob rund 8 Cent je Stunde. Seit 28.12. live behoben.
+  - Offen: forma.si baut weiter bei jedem Push (zuletzt 29.12., 23:32, anderer Chat). 20 Projekte haben „On-Demand Concurrent Builds" an.
+  - Stefan selbst in Vercel: Spend Management setzen, On-Demand Concurrent Builds aus, bei forma.si automatische Builds aus.
 - [ ] A2 „Manchmal werd ich einfach aus der App geworfen" (29.12. 00:17).
 - [ ] A3 „Ich kriege hier keine Mails mehr" beim Code (28.12. 17:38). Im Bild steht die Adresse ohne r: dinbergerstefan8@…
 - [ ] A4 Standort stimmt nicht: steht am Parkplatz vom Injoy, App sagt 2,3 km (29.12. 22:11). Objekt hat nur „Altötting" als Adresse.
