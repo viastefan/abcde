@@ -2,7 +2,7 @@ import { randomUUID } from "crypto";
 import { after, NextResponse } from "next/server";
 import { appBaseUrl } from "@/lib/appurl";
 import { findUser } from "@/lib/auth";
-import { bestaetigen, pushAnsTeam } from "@/lib/anfragen";
+import { ANTWORT_AUS_APP, bestaetigen, pushAnsTeam } from "@/lib/anfragen";
 import { companyOfUser } from "@/lib/company";
 import { KONTAKT_MAIL } from "@/lib/kontakt";
 import { esc, mailLayout, sendMail } from "@/lib/mail";
@@ -30,7 +30,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Deine Meldungen von heute sind da. Wir melden uns." }, { status: 429 });
   }
   const company = await companyOfUser(me);
-  const technik = antwort ? "Antwort auf deine Nachricht" : [["Meldung", error], ["Wo", kurz(body?.where, 80)], ["App", kurz(body?.app, 80)], ["Gerät", kurz(body?.device, 120)]].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join("\n");
+  const technik = antwort ? ANTWORT_AUS_APP : [["Meldung", error], ["Wo", kurz(body?.where, 80)], ["App", kurz(body?.app, 80)], ["Gerät", kurz(body?.device, 120)]].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join("\n");
   const p = await neuesProblem(company, me, text || error, technik, randomUUID());
   // Beispiel-Konten lösen nichts aus: kein Push, keine Mail.
   if (!s?.demo && !company?.demo) after(async () => {
@@ -45,7 +45,7 @@ export async function POST(req: Request) {
         headline: "Jemand braucht Hilfe",
         leadHtml: `<p><b>${esc(company?.name || "Ohne Firma")}</b>, ${esc(me.name)}, ${esc(me.email)}</p><p>${esc(p.text)}</p>${technik ? `<p>${esc(technik).replace(/\n/g, "<br>")}</p>` : ""}`,
         ctaLabel: "Ansehen und antworten",
-        ctaHref: `${appBaseUrl()}/anfragen`,
+        ctaHref: `${appBaseUrl()}/anfragen?id=${p.id}`,
       }),
     }).catch(() => false);
   });

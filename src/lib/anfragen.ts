@@ -30,7 +30,7 @@ export async function pushAnsTeam(art: "anfrage" | "support", id: string, thema?
   let n = 0;
   for (const userEmail of teamEmails()) {
     n += await pushToUser({
-      userEmail, kind: "team.request", url: "/anfragen", tag: `anfrage-${id}`, ttl: 3 * 24 * 3600,
+      userEmail, kind: "team.request", url: `/anfragen?id=${id}`, tag: `anfrage-${id}`, ttl: 3 * 24 * 3600,
       title: art === "support" ? "Jemand braucht Hilfe" : "Neue Anfrage",
       body: thema || (art === "support" ? "Meldung aus der App" : "Über die Website"),
     }).catch((e) => { console.error("[anfragen] push", (e as Error)?.message); return 0; });
@@ -68,10 +68,14 @@ export async function bestaetigen(to: string, o: { lang?: MailLang; slot?: strin
 
 /* ── Die Liste fürs Team ── */
 
+/** neu: niemand hat geantwortet. beantwortet: Antwort ist raus. erledigt: vom Team abgehakt. */
+export type AnfrageStand = "neu" | "beantwortet" | "erledigt";
 export type Anfrage = {
-  id: string; art: "anfrage" | "support"; thema: string; name: string; firma?: string;
-  kontakt: string; kontaktArt: "email" | "phone"; text: string; technik?: string; termin?: string;
-  createdAt: string; antwort?: { text: string; at: string }; fertig: boolean; vorschlag: string;
+  id: string; art: "anfrage" | "support"; quelle: "website" | "app"; thema: string; name: string;
+  kontakt: string; kontaktArt: "email" | "phone"; text: string;
+  /** Was sonst noch bekannt ist, als Zeilen „Wort, Wert". */
+  angaben: [string, string][];
+  createdAt: string; antworten: { text: string; at: string }[]; stand: AnfrageStand; vorschlag: string;
 };
 
 const vorname = (n: string) => n.trim().split(/\s+/)[0] || "";
@@ -86,22 +90,39 @@ const HILFT: Record<WebsiteChatTopic, string> = {
 };
 const brief = (name: string, mitte: string) => `Hallo ${vorname(name) || "zusammen"},\n\n${mitte.replace(/\n+$/, "\n")}\nViele Grüße\nStefan von Stundello`.replace(/([^\n])\nViele/, "$1\n\nViele");
 
+/** Nach einer ersten Antwort gibt es keinen fertigen Text mehr, der sicher passt. */
+const NOCHMAL = "[Deine Antwort]\n";
+const INTERESSE: Record<string, string> = { planung: "Schichten planen", zeiten: "Zeiten erfassen", kontrollen: "Kontrollen und Aufgaben", lohn: "Lohn und Export", wechsel: "Wechsel", ki: "Planen mit KI" };
+const SPRACHE: Record<string, string> = { en: "Englisch", pl: "Polnisch", ru: "Russisch" };
+/** Kennzeichen einer Meldung, mit der jemand auf eine Antwort von uns antwortet (api/problems). */
+export const ANTWORT_AUS_APP = "Antwort auf deine Nachricht";
+/** Die lange Kennung des Browsers in einem Wort. Ganz steht sie in der Mail ans Postfach. */
+const geraet = (v: string) => (v.startsWith("Mozilla/") ? [["iPhone", "iPhone"], ["iPad", "iPad"], ["Android", "Android"], ["Mac OS", "Mac"], ["Windows", "Windows"]].find(([k]) => v.includes(k))?.[1] || v : v);
+const zeilen = (z: [string, string | undefined][]) => z.filter((x): x is [string, string] => Boolean(x[1]));
+
 function ausLead(l: WebsiteLead): Anfrage {
-  const slot = l.booking?.slot;
+  const b = l.booking, slot = b?.slot, antworten = l.answers || (l.answer ? [l.answer] : []);
   return {
-    id: l.id, art: l.topic === "support" ? "support" : "anfrage", thema: l.topicLabel, name: l.name, firma: l.booking?.company,
-    kontakt: l.contact, kontaktArt: l.contactKind, text: l.booking?.note || "", termin: slot ? terminText(slot) : undefined,
-    createdAt: l.createdAt, antwort: l.answer, fertig: Boolean(l.doneAt),
-    vorschlag: brief(l.name, slot ? `der Termin am ${terminText(slot)} passt. Ich melde mich dann bei dir.` : HILFT[l.topic]),
+    id: l.id, art: l.topic === "support" ? "support" : "anfrage", quelle: "website", thema: l.topicLabel, name: l.name,
+    kontakt: l.contact, kontaktArt: l.contactKind, text: b?.note || "",
+    angaben: zeilen([["Wunschtermin", slot && terminText(slot)], ["Firma", b?.company], ["Mitarbeiter", b?.team?.replace("-", " bis ").replace("50+", "über 50")], ["Interesse", b?.needs?.map((n) => INTERESSE[n] || n).join(", ")], ["Sprache", l.lang && SPRACHE[l.lang]]]),
+    // Bis 28.12.2026 hakte jede Antwort die Anfrage gleich ab, im selben Augenblick.
+    createdAt: l.createdAt, antworten, stand: l.doneAt && l.doneAt !== l.answer?.at ? "erledigt" : antworten.length ? "beantwortet" : "neu",
+    vorschlag: brief(l.name, antworten.length ? NOCHMAL : slot ? `der Termin am ${terminText(slot)} passt. Ich melde mich dann bei dir.` : HILFT[l.topic]),
   };
 }
 
 export async function listeAnfragen(): Promise<Anfrage[]> {
   const [leads, wishes] = await Promise.all([listWebsiteLeads(300), alleWuensche()]);
-  const support = wishes.filter((w) => w.art === "problem").map((w): Anfrage => ({
-    id: w.id, art: "support", thema: "Meldung aus der App", name: w.name, kontakt: w.email, kontaktArt: "email", text: w.text, technik: w.technik,
-    createdAt: w.createdAt, antwort: w.teamAntwort, fertig: w.status === "live" || w.status === "abgelehnt", vorschlag: brief(w.name, HILFT.support),
-  }));
+  const support = wishes.filter((w) => w.art === "problem").map((w): Anfrage => {
+    const antworten = w.teamAntworten || (w.teamAntwort ? [w.teamAntwort] : []), antwortet = w.technik === ANTWORT_AUS_APP;
+    return {
+      id: w.id, art: "support", quelle: "app", thema: antwortet ? "Antwort aus der App" : "Meldung aus der App", name: w.name, kontakt: w.email, kontaktArt: "email", text: w.text,
+      angaben: (w.technik || "").split("\n").map((z) => z.split(/: (.*)/s)).filter((z) => z[1]).map((z): [string, string] => [z[0], z[0] === "Gerät" ? geraet(z[1]) : z[1]]),
+      createdAt: w.createdAt, antworten, stand: w.status === "live" || w.status === "abgelehnt" ? "erledigt" : antworten.length ? "beantwortet" : "neu",
+      vorschlag: brief(w.name, antworten.length || antwortet ? NOCHMAL : HILFT.support),
+    };
+  });
   return [...leads.map(ausLead), ...support].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 300);
 }
 

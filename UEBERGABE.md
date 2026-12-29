@@ -5,6 +5,13 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 30.12.2026, 00:30: „Anfragen" als Postfach (Zweig claude/project-thread-aczvi0, NICHT live, sw v528)
+- Neu: Anmeldung in der Mitte, zwei Spalten am Rechner, Gespräch je Person, Stände Neu, Beantwortet, Erledigt, Verlauf mit allen Antworten (`answers`, `teamAntworten`; alte Datensätze zählen mit), Push öffnet das richtige Gespräch. `/betreiber` nutzt dieselbe Anmeldung.
+- Kundenseite: Auswahl mit Spitze statt Kästchen, Danke mit eigener Adresse, „Hilfe holen" endet mit Stefans Foto.
+- Geprüft: `anfragen-check` 30, `betreiber-check`, Kernablauf, Bilder hell und dunkel. Der Kernablauf lief kurz nach Mitternacht nur mit `TZ=Europe/Berlin` ganz durch.
+- OFFEN: `api/export` nimmt ohne Datum den Tag des Servers (UTC). Zwischen 0 und 1 Uhr, im Sommer bis 2 Uhr, fehlt der neue Tag im Export.
+- OFFEN: Antwortet jemand auf unsere Mail, landet das im Postfach info@, nicht in `/anfragen`.
+
 ## 28.12.2026, 16:15: Betreiber-Bereich, Raum-Schild ausgebaut, Bewertungen (auf main, NICHT live)
 - `/betreiber`, Sterne und Team-Funktionen am Raum-Schild, Bewertungen für Leitung und Auftraggeber (Web, iPhone, Android), Abschnitt auf Startseite und Gebäudereinigung. Regeln in AGENTS.md.
 - Geprüft: `betreiber-check` gegen die lokale Fassung, Schild und Bewertungen im Browser, hell und dunkel, Handy und Rechner. Nicht geprüft: echte Authenticator-App, Lob-Push auf einem echten Handy.

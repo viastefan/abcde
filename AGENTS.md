@@ -608,6 +608,9 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Im Push nie Name, Kontakt oder Wortlaut.** In der Bestätigung nie eingetippter Text (die Adresse kann jemand anderem gehören).
 - **Bremsen:** 40 automatische Mails am Tag, zwei Bestätigungen je Adresse am Tag, 30 Push je Stunde. Resend ist gratis (100 am Tag) und muss für Anmelde-Codes reichen. Gespeichert wird immer.
 - **Team** (`lib/team.ts`): `KONTAKT_MAIL` immer, weitere über `SCHIFTA_LEADS_TO`. Mails ans Team immer an `KONTAKT_MAIL`.
+- **Die Seite ist ein Postfach** (Stefan, 28.12.2026, 15:48: „viel moderner … auch Buttons"): am Rechner Liste links, Gespräch rechts, am Handy nacheinander. Eine Person ist EIN Gespräch, auch wenn sie mehrmals schreibt. Drei Stände: Neu, Beantwortet (kommt mit der Antwort von selbst), Erledigt. Anmeldung immer genau in der Mitte. Maße und Farben nur in `styles/anfragen.css` (`.anf-*`), die `.wl-*` gehören der Wunschliste.
+- **Push und Mail öffnen genau das Gespräch** (`/anfragen?id=…`), auch wenn die Seite schon offen ist (`push-ziel` in `sw.js`).
+- **Danke-Seiten sagen, wohin wir antworten** (Adresse oder Nummer der Person, damit ein Tippfehler auffällt). Ein Tipp, der gleich weitergeht, trägt eine Spitze (`is-eins`), Kästchen nur bei Mehrfachwahl.
 - Prüfung: `scripts/anfragen-check.mjs`.
 
 ## Plus und Ultra bucht nur die Firma (28.12.2026)

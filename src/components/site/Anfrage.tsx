@@ -71,7 +71,8 @@ const TX: Record<string, Record<Lang, string>> = {
   senden: { de: "Absenden", en: "Send", pl: "Wyślij", ru: "Отправить" },
   sendet: { de: "Sendet …", en: "Sending …", pl: "Wysyłanie …", ru: "Отправка …" },
   danke: { de: "Danke. Wir melden uns.", en: "Thanks. We'll get back to you.", pl: "Dziękujemy. Odezwiemy się.", ru: "Спасибо. Мы свяжемся с вами." },
-  dankeP: { de: "Meist am selben Werktag. Hast du eine E-Mail angegeben, liegt die Bestätigung schon in deinem Postfach.", en: "Usually the same working day. If you gave an email, the confirmation is already in your inbox.", pl: "Zwykle tego samego dnia roboczego. Jeśli podałeś e-mail, potwierdzenie jest już w skrzynce.", ru: "Обычно в тот же рабочий день. Если вы указали e-mail, подтверждение уже во входящих." },
+  dankeMail: { de: "Wir antworten dir persönlich an {k}, meist am selben Werktag. Schau auch im Spam nach.", en: "We will reply personally to {k}, usually the same working day. Please check your spam folder too.", pl: "Odpowiemy osobiście na {k}, zwykle tego samego dnia roboczego. Sprawdź też spam.", ru: "Мы лично ответим на {k}, обычно в тот же рабочий день. Проверьте и папку «Спам»." },
+  dankeTel: { de: "Wir melden uns persönlich unter {k}, meist am selben Werktag.", en: "We will contact you personally at {k}, usually the same working day.", pl: "Odezwiemy się osobiście pod numerem {k}, zwykle tego samego dnia roboczego.", ru: "Мы лично свяжемся с вами по номеру {k}, обычно в тот же рабочий день." },
   fehler: { de: "Das hat nicht geklappt. Bitte prüf Name und Kontakt.", en: "That didn't work. Please check name and contact.", pl: "Nie udało się. Sprawdź imię i kontakt.", ru: "Не получилось. Проверьте имя и контакт." },
 };
 
@@ -177,17 +178,19 @@ export default function Anfrage({ seite = false }: { seite?: boolean } = {}) {
     if (r && r.ok) { setStatus("ok"); setSchritt(schritte); } else setStatus("fehler");
   };
 
-  const Kachel = ({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) => (
-    <button type="button" className={`af-k${on ? " is-on" : ""}`} onClick={onClick}>
-      <span className="af-kh" aria-hidden>{on ? <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6.4l2.3 2.3 4.7-5" /></svg> : null}</span>
+  /** `eins`: ein Tipp wählt und geht weiter, deshalb eine Spitze statt eines Kästchens zum Ankreuzen. */
+  const Kachel = ({ on, onClick, children, eins }: { on: boolean; onClick: () => void; children: React.ReactNode; eins?: boolean }) => (
+    <button type="button" className={`af-k${on ? " is-on" : ""}${eins ? " is-eins" : ""}`} onClick={onClick}>
+      {!eins && <span className="af-kh" aria-hidden>{on ? <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6.4l2.3 2.3 4.7-5" /></svg> : null}</span>}
       <span>{children}</span>
+      {eins && <svg className="af-weiter" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 6l6 6-6 6" /></svg>}
     </button>
   );
 
   let inhalt: React.ReactNode = null;
   if (modus === "passt") {
-    if (schritt === 0) inhalt = (<><h2>{L("q1")}</h2><div className="af-ks">{TEAM.map((x) => <Kachel key={x} on={team === x} onClick={() => { setTeam(x); setTimeout(weiter, 180); }}>{x}</Kachel>)}</div></>);
-    else if (schritt === 1) inhalt = (<><h2>{L("q2")}</h2><div className="af-ks">{PLAN.map((x) => <Kachel key={x} on={plan === x} onClick={() => { setPlan(x); if (x === "app" && !needs.includes("wechsel")) setNeeds([...needs, "wechsel"]); setTimeout(weiter, 180); }}>{L(x)}</Kachel>)}</div></>);
+    if (schritt === 0) inhalt = (<><h2>{L("q1")}</h2><div className="af-ks">{TEAM.map((x) => <Kachel key={x} eins on={team === x} onClick={() => { setTeam(x); setTimeout(weiter, 180); }}>{x}</Kachel>)}</div></>);
+    else if (schritt === 1) inhalt = (<><h2>{L("q2")}</h2><div className="af-ks">{PLAN.map((x) => <Kachel key={x} eins on={plan === x} onClick={() => { setPlan(x); if (x === "app" && !needs.includes("wechsel")) setNeeds([...needs, "wechsel"]); setTimeout(weiter, 180); }}>{L(x)}</Kachel>)}</div></>);
     else if (schritt === 2) inhalt = (<><h2>{L("q3")}</h2><p className="af-hint">{L("mehr")}</p><div className="af-ks">{NEEDS.map((x) => <Kachel key={x} on={needs.includes(x)} onClick={() => setNeeds(needs.includes(x) ? needs.filter((n) => n !== x) : [...needs, x])}>{L(x)}</Kachel>)}</div><div className="af-acts"><button type="button" className="af-go" disabled={!needs.length} onClick={weiter}>{L("weiter")}</button></div></>);
     else inhalt = (
       <div className="af-erg is-empf">
@@ -198,8 +201,8 @@ export default function Anfrage({ seite = false }: { seite?: boolean } = {}) {
       </div>
     );
   } else {
-    if (status === "ok") inhalt = (<div className="af-erg"><span className="af-okring" aria-hidden><svg viewBox="0 0 12 12" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6.4l2.3 2.3 4.7-5" /></svg></span><h2>{L("danke")}</h2><p className="af-text">{L("dankeP")}</p><div className="af-acts"><button type="button" className="af-go" onClick={() => setOffen(false)}>{L("schliessen")}</button></div></div>);
-    else if (schritt === 0) inhalt = (<><h2>{L("worum")}</h2><div className="af-ks">{THEMEN.map((x) => <Kachel key={x} on={thema === x} onClick={() => { setThema(x); setTimeout(weiter, 180); }}>{L(`t-${x}`)}</Kachel>)}</div>
+    if (status === "ok") inhalt = (<div className="af-erg"><span className="af-okring" aria-hidden><svg viewBox="0 0 12 12" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6.4l2.3 2.3 4.7-5" /></svg></span><h2>{L("danke")}</h2><p className="af-text">{L(kontakt.includes("@") ? "dankeMail" : "dankeTel", { k: kontakt.trim() })}</p><div className="af-acts"><button type="button" className="af-go" onClick={() => setOffen(false)}>{L("schliessen")}</button></div></div>);
+    else if (schritt === 0) inhalt = (<><h2>{L("worum")}</h2><div className="af-ks">{THEMEN.map((x) => <Kachel key={x} eins on={thema === x} onClick={() => { setThema(x); setTimeout(weiter, 180); }}>{L(`t-${x}`)}</Kachel>)}</div>
       <p className="af-direkt"><span>{L("direkt")}</span><a href={`https://wa.me/${WHATSAPP_NUMMER}`} target="_blank" rel="noopener noreferrer">WhatsApp</a><a href={`mailto:${KONTAKT_MAIL}`}>{L("mail")}</a><button type="button" onClick={() => { setOffenRoh(false); openSiteChat(); }}>{L("chat")}</button></p></>);
     else if (schritt === 1) inhalt = (<form onSubmit={(e) => { e.preventDefault(); if (notiz.trim() || !textNoetig) weiter(); }}><h2>{L(thema === "support" ? "hilfeF" : textNoetig ? "frageF" : "notizF")}</h2><div className="af-felder"><div className={`af-feld${notiz ? " is-voll" : ""}`}><textarea id="af-notiz" rows={4} maxLength={1200} autoFocus placeholder={L(textNoetig ? "nachricht" : "notiz")} aria-label={L("nachricht")} value={notiz} onChange={(e) => setNotiz(e.target.value)} /></div></div><div className="af-acts"><button type="submit" className="af-go" disabled={textNoetig && !notiz.trim()}>{notiz.trim() || textNoetig ? L("weiter") : L("skip")}</button></div></form>);
     else inhalt = (<form onSubmit={(e) => { e.preventDefault(); if (name.trim() && kontakt.trim()) senden(); }}><h2>{L("wie")}</h2><div className="af-felder"><Feld label={L("name")} value={name} onChange={setName} autoFocus name="name" autoComplete="name" /><Feld label={L("kontakt")} value={kontakt} onChange={setKontakt} name="contact" autoComplete="email" /></div>{status === "fehler" && <p className="af-err">{L("fehler")}</p>}<div className="af-acts"><button type="submit" className="af-go" disabled={!name.trim() || !kontakt.trim() || status === "sendet"}>{status === "sendet" ? L("sendet") : L("senden")}</button></div></form>);

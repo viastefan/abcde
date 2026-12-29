@@ -54,7 +54,7 @@ ok("Fremde sehen nichts", (await ruf("/api/anfragen")).status === 401 && (await 
 const frage = { topic: "frage", name: "Erika <b>Muster</b>", contact: "erika@example.org", lang: "pl", booking: { note: "Geheimer Wortlaut" } };
 ok("Anfrage angenommen", (await ruf("/api/leads", frage)).status === 200);
 ok("Push kommt an", await bis(() => push.length === 1), JSON.stringify(push));
-ok("Push ohne Name, Kontakt, Wortlaut", push[0] && !/Erika|example|Geheim/.test(JSON.stringify(push[0])) && push[0].url === "/anfragen", JSON.stringify(push[0]));
+ok("Push ohne Name, Kontakt, Wortlaut", push[0] && !/Erika|example|Geheim/.test(JSON.stringify(push[0])) && /^\/anfragen\?id=[0-9a-f-]{36}$/.test(push[0].url), JSON.stringify(push[0]));
 ok("Bestätigung in der Sprache, ohne fremden Text", await bis(() => mails().some((m) => m.to === "erika@example.org" && /Mamy/.test(m.subject) && /Pozdrawiamy/.test(m.html) && !/Erika|Geheimer/.test(m.html))));
 ok("Kopie ans Postfach, Antwort geht an die Person", await bis(() => mails().some((m) => m.to === TEAM && m.replyTo === "erika@example.org" && /Geheimer Wortlaut/.test(m.html) && !/<b>Muster/.test(m.html))));
 ok("Telefon statt Mail geht auch", (await ruf("/api/leads", { topic: "erstgespraech", name: "Tel", contact: "0170 1234567" })).status === 200);
@@ -65,7 +65,7 @@ ok("Push zum Support, eigene Kennung", await bis(() => push.length === 3) && new
 ok("Bestätigung zum Support", await bis(() => mails().some((m) => m.to === "kundin@example.org" && m.subject === "Deine Nachricht ist da")));
 
 const liste = (await ruf("/api/anfragen", null, team)).d.anfragen;
-ok("Liste hat alle drei", liste?.length === 3 && liste.every((a) => a.vorschlag.startsWith("Hallo ") && !a.fertig), JSON.stringify(liste));
+ok("Liste hat alle drei", liste?.length === 3 && liste.every((a) => a.vorschlag.startsWith("Hallo ") && a.stand === "neu"), JSON.stringify(liste));
 const lead = liste.find((a) => a.kontakt === "erika@example.org"), hilfe = liste.find((a) => a.art === "support");
 ok("Vor dem Senden keine Antwort raus", !mails().some((m) => m.from === TEAM));
 ok("Antwort an Anfrage", (await ruf("/api/anfragen", { id: lead.id, text: "Hallo Erika,\n\nja, das geht <i>so</i>." }, team)).d.ok === true);
@@ -83,9 +83,13 @@ const nach = (await ruf("/api/anfragen", null, team)).d.anfragen;
   await ruf("/api/problems", { text: "Ok", antwort: true }, kundin);
   ok("Antwort aus der App landet beim Team, nicht im Team-Chat", n && !n.replyTo && await bis(() => mails().length >= vorher + 2) && (await ruf("/api/anfragen", null, team)).d.anfragen.some((a) => a.text === "Ok"));
 }
-ok("Beantwortet und erledigt ist fertig", nach.filter((a) => a.fertig).length === 2, JSON.stringify(nach.map((a) => [a.thema, a.fertig])));
+ok("Beantwortet und erledigt sind zwei Stände", nach.find((a) => a.id === lead.id).stand === "beantwortet" && nach.find((a) => a.id === hilfe.id).stand === "erledigt", JSON.stringify(nach.map((a) => [a.thema, a.stand])));
+await ruf("/api/anfragen", { id: lead.id, text: "Hallo Erika,\n\nnoch ein Nachtrag." }, team);
+ok("Verlauf behält jede Antwort", (await ruf("/api/anfragen", null, team)).d.anfragen.find((a) => a.id === lead.id).antworten.map((x) => /Nachtrag/.test(x.text)).join() === "false,true");
+await ruf("/api/anfragen", { id: lead.id, fertig: true }, team);
+ok("Abhaken", (await ruf("/api/anfragen", null, team)).d.anfragen.find((a) => a.id === lead.id).stand === "erledigt");
 await ruf("/api/anfragen", { id: lead.id, fertig: false }, team);
-ok("Wieder öffnen", (await ruf("/api/anfragen", null, team)).d.anfragen.filter((a) => a.fertig).length === 1);
+ok("Wieder öffnen", (await ruf("/api/anfragen", null, team)).d.anfragen.find((a) => a.id === lead.id).stand === "beantwortet");
 
 const demo = (await ruf("/api/auth/demo", { as: "lead" })).cookie, vorher = push.length;
 await ruf("/api/problems", { text: "Demo meldet etwas." }, demo); await wait(600);

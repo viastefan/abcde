@@ -6,7 +6,7 @@
    Abrufs fest (Geräte zeigten Alt-Stände trotz neuer Deployments).
    Cache-first gilt nur noch fuer wirklich unveraenderliche Dateien
    (Next-Static mit Hash, Icons, Manifest, Favicon). */
-const CACHE = "schifta-v527";
+const CACHE = "schifta-v528";
 const CORE = [
   "/",
   "/manifest.webmanifest",
@@ -62,7 +62,11 @@ self.addEventListener("notificationclick", (event) => {
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
       for (const client of list) {
-        if (new URL(client.url).pathname.startsWith(new URL(target, self.location.origin).pathname) && "focus" in client) return client.focus();
+        if (new URL(client.url).pathname.startsWith(new URL(target, self.location.origin).pathname) && "focus" in client) {
+          // Die Seite ist schon offen: sagen, welche Anfrage gemeint war (Anfragen.tsx).
+          client.postMessage({ type: "push-ziel", url: target });
+          return client.focus();
+        }
       }
       return self.clients.openWindow(target);
     }),

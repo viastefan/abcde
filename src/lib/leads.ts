@@ -52,6 +52,8 @@ export type WebsiteLead = {
   createdAt: string;
   /** Antwort des Teams aus /anfragen und wann die Anfrage abgehakt wurde. */
   answer?: { text: string; at: string };
+  /** Alle Antworten, älteste zuerst (seit 28.12.2026, davor gab es nur die letzte in `answer`). */
+  answers?: { text: string; at: string }[];
   doneAt?: string;
 };
 
@@ -145,7 +147,7 @@ export async function listWebsiteLeads(limit = 200): Promise<WebsiteLead[]> {
 
 export async function answerLead(id: string, text: string): Promise<void> {
   const at = new Date().toISOString();
-  await updateJson<WebsiteLead>(leadPath(id), (cur) => (cur ? { ...cur, answer: { text, at }, doneAt: at } : undefined));
+  await updateJson<WebsiteLead>(leadPath(id), (cur) => (cur ? { ...cur, answer: { text, at }, answers: [...(cur.answers || (cur.answer ? [cur.answer] : [])), { text, at }], doneAt: undefined } : undefined));
 }
 
 export async function setLeadDone(id: string, done: boolean): Promise<boolean> {
