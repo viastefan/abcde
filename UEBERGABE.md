@@ -5,6 +5,12 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., 13 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Ortsbild: gezeichneter Empfang in unseren Farben (public/media/neu/app/raum-empfang.svg) statt des Behandlungsstuhls, in Karte und App-Fenster. Offen: die gebackenen Bilder (heute.webp, handy-heute.webp, Kugel, Login) zeigen noch das alte Foto.
+- Fuß: alles in t3 (13 px, dünn; Stefans ausdrückliche Ausnahme von der 14-px-Regel), volle Breite, niedriger; unten eine Zeile: eine weiße runde Marke mit Apple- und Play-Zeichen und „Bald im App Store und bei Google Play.", Sprache, Hell/Dunkel, Cookies, Instagram mit farbigem Zeichen, Name. Fußtext nennt jetzt Schichtstart mit bestätigtem Standort.
+- Handy-Kopf: zweite Taste mit Apple-Zeichen; „Bald im App Store", wird von selbst zu „Im App Store laden", sobald APPSTORE_DA gesetzt ist. Blatt reicht unter die Tasten.
+
 ## Stand 31.12., 12 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
 
 - Regel von Stefan: Text bricht immer schön um (Überschriften text-wrap balance, Fließtext pretty), gilt auf der ganzen Seite.

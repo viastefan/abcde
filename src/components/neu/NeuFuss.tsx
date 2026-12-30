@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Anfrage from "@/components/site/Anfrage";
-import Bewertungen from "@/components/site/Bewertungen";
-import StoreBadges from "@/components/StoreBadges";
+import StoreBadges, { AppleMark, PlayMark } from "@/components/StoreBadges";
+import { APPSTORE_DA, PLAY_DA } from "@/lib/stores";
 import SiteLangSwitch from "@/components/SiteLangSwitch";
 import SiteThemeSwitch from "@/components/SiteThemeSwitch";
 import { ConsentOpenButton } from "@/components/CookieBanner";
@@ -39,15 +39,16 @@ export default async function NeuFuss() {
             {spalte(hilfe)}
             {spalte(recht)}
           </div>
-          <div className={s.laeden}><StoreBadges ganz /></div>
           <div className={s.unten}>
-            <div className={s.pillen}>
-              <SiteLangSwitch />
-              <SiteThemeSwitch />
-              <ConsentOpenButton className={s.keks} />
-            </div>
-            <Bewertungen insta />
-            <span>© {new Date().getFullYear()} {BRAND.name}</span>
+            {APPSTORE_DA || PLAY_DA ? <StoreBadges ganz /> : <span className={s.bald}><AppleMark size={14} /><PlayMark size={13} />{t("site.stores.bald.title")}</span>}
+            <SiteLangSwitch />
+            <SiteThemeSwitch />
+            <ConsentOpenButton className={s.keks} />
+            <a className={s.insta} href="https://www.instagram.com/stundello" target="_blank" rel="noopener noreferrer">
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden><defs><radialGradient id="neu-ig" cx="30%" cy="107%" r="150%"><stop offset="0" stopColor="#fdf497" /><stop offset=".05" stopColor="#fdf497" /><stop offset=".45" stopColor="#fd5949" /><stop offset=".6" stopColor="#d6249f" /><stop offset=".9" stopColor="#285AEB" /></radialGradient></defs><rect width="24" height="24" rx="6.5" fill="url(#neu-ig)" /><rect x="5.2" y="5.2" width="13.6" height="13.6" rx="4" fill="none" stroke="#fff" strokeWidth="1.7" /><circle cx="12" cy="12" r="3.3" fill="none" stroke="#fff" strokeWidth="1.7" /><circle cx="16.1" cy="7.9" r="1" fill="#fff" /></svg>
+              @stundello
+            </a>
+            <span className={s.jahr}>© {new Date().getFullYear()} {BRAND.name}</span>
           </div>
           <p className={s.fein}>{t("site.footer.fine")}</p>
         </div>

@@ -26,7 +26,7 @@ export default async function NeuKarten() {
     k1: ["/funktionen", <>
       <div className={s.blatt}>
         <small>{t("site.neu.app.heute")}, {heute}</small>
-        <span className={s.raum}><img src="/media/neu/app/raum-praxis.webp" alt="" loading="lazy" draggable={false} /><span className={s.ortchip}><GlasNadel />{t("site.schutz.g.ok")}</span></span>
+        <span className={s.raum}><img src="/media/neu/app/raum-empfang.svg" alt="" loading="lazy" draggable={false} /><span className={s.ortchip}><GlasNadel />{t("site.schutz.g.ok")}</span></span>
         <strong>Praxis Dr. Sommer</strong>
         <p><span className={s.marke}><i />{t("site.neu.app.laeuft")}</span><b className={s.zeit}>00<em>:</em><u /><em>:</em><u /></b><span className={s.pausechip}>{t("site.schutz.g.pause")}<b>0:30</b></span></p>
         <span className={s.taste}><span>{t("site.szene.schicht.btn")}</span><Haken /></span>

@@ -789,7 +789,7 @@ export const SITE_EN: Dict = {
   "site.nl.a2d": "We send you an email. You are only signed up once you click.",
   "site.nl.a3": "Unsubscribe anytime",
   "site.nl.a3d": "You get the unsubscribe link with the very first email.",
-  "site.footer.fine": "Stundello is software for time tracking, shift planning and team organisation in the cleaning industry. All product and brand names mentioned (including Claude, ChatGPT, Gemini, Cursor, Muse) as well as App Store (Apple Inc.) and Google Play (Google LLC) are trademarks of their respective owners and are used only to describe compatibility. Prices and features are listed on the pricing page, legal information in the imprint and the privacy policy.",
+  "site.footer.fine": "Stundello is the app for cleaning companies: start shifts with a confirmed location, track time, plan rosters and prepare timesheets. All product and brand names mentioned (including Claude, ChatGPT, Gemini, Cursor, Muse) as well as App Store (Apple Inc.) and Google Play (Google LLC) are trademarks of their respective owners and are used only to describe compatibility. Prices and features are listed on the pricing page, legal information in the imprint and the privacy policy.",
   "site.footer.produkt": "Product",
   "site.footer.branchen": "Industries",
   "site.footer.hilfe": "Help",

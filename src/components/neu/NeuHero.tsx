@@ -1,4 +1,6 @@
 import { Fragment, type CSSProperties } from "react";
+import { AppleMark } from "@/components/StoreBadges";
+import { APPSTORE_DA, APPSTORE_URL } from "@/lib/stores";
 import Link from "next/link";
 import BrandLogo, { BRAND_NAME, type BrandId } from "@/components/BrandLogo";
 import HeroDownload from "@/components/HeroDownload";
@@ -36,6 +38,7 @@ export default async function NeuHero() {
           <div className={s.tasten} data-neu-tasten>
             <Link prefetch={false} href="/neu/login" className={s.start}>{t("site.cta.start")}</Link>
             <HeroDownload className={s.zweite} />
+            <Link prefetch={false} href={APPSTORE_DA ? APPSTORE_URL : "/download"} className={`${s.zweite} ${s.laden}`}><AppleMark size={16} />{t(APPSTORE_DA ? "site.hero.app.ios.store" : "site.stores.bald.apple")}</Link>
           </div>
         </div>
         <div className={s.kreis}>

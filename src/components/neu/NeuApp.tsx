@@ -101,7 +101,7 @@ export default function NeuApp({ t, locale, form }: { t: AppTexte; locale: strin
   const datum = tag(0).toLocaleDateString(locale, { day: "numeric", month: "long", timeZone: "UTC" });
   const geld = new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }).format(90.78);
   const dran = schicht === "laeuft" || schicht === "pause";
-  const bild = (k: string) => `/media/neu/app/raum-${k}.webp?v=1`;
+  const bild = (k: string) => k === "praxis" ? "/media/neu/app/raum-empfang.svg" /* gezeichneter Empfang in unseren Farben statt des Behandlungsstuhls (Stefan, 31.12.2026) */ : `/media/neu/app/raum-${k}.webp?v=1`;
   const kopf = (nr: number) => <span className={a.kopf} aria-hidden>{LEUTE[nr][1]}</span>;
   const marke = (k: "live" | "fertig" | "geplant") => <span className={a.marke} data-k={k}>{k === "live" ? <i /> : null}{t[k === "live" ? "einsatz" : k]}</span>;
   const lage: ("live" | "fertig" | "geplant")[] = ["live", "fertig", schicht === "fertig" ? "fertig" : dran ? "live" : "geplant", "geplant"];

@@ -794,7 +794,7 @@ export const SITE_DE: Dict = {
   "site.nl.a2d": "Wir schicken dir eine Mail. Erst mit deinem Klick bist du angemeldet.",
   "site.nl.a3": "Jederzeit abmelden",
   "site.nl.a3d": "Den Link zum Abmelden bekommst du gleich mit der ersten Mail.",
-  "site.footer.fine": "Stundello ist eine Software für Zeiterfassung, Dienstplanung und Teamorganisation in der Reinigungsbranche. Alle genannten Produkt- und Markennamen (u. a. Claude, ChatGPT, Gemini, Cursor, Muse) sowie App Store (Apple Inc.) und Google Play (Google LLC) sind Marken ihrer jeweiligen Inhaber und werden nur zur Beschreibung der Kompatibilität verwendet. Preise und Leistungen findest du auf der Seite Preise, rechtliche Angaben im Impressum und in der Datenschutzerklärung.",
+  "site.footer.fine": "Stundello ist die App für Reinigungsbetriebe: Schichten starten mit bestätigtem Standort, Zeiten erfassen, Dienste planen und Stundenzettel vorbereiten. Alle genannten Produkt- und Markennamen (u. a. Claude, ChatGPT, Gemini, Cursor, Muse) sowie App Store (Apple Inc.) und Google Play (Google LLC) sind Marken ihrer jeweiligen Inhaber und werden nur zur Beschreibung der Kompatibilität verwendet. Preise und Leistungen findest du auf der Seite Preise, rechtliche Angaben im Impressum und in der Datenschutzerklärung.",
   "site.footer.produkt": "Produkt",
   "site.footer.branchen": "Branchen",
   "site.footer.hilfe": "Hilfe",
