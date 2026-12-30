@@ -2,7 +2,7 @@ import Link from "next/link";
 import NeuKopf from "@/components/neu/NeuKopf";
 import NeuFuss from "@/components/neu/NeuFuss";
 import Regie from "@/components/neu/Regie";
-import SiteChat from "@/components/SiteChat";
+import NeuChat from "@/components/neu/NeuChat";
 import NeuTarife from "./NeuTarife";
 import NeuLogin from "./NeuLogin";
 import KiKarten from "@/components/site/KiKarten";
@@ -93,7 +93,7 @@ export default async function NeuUnter({ name, nurInhalt = false }: { name: Unte
   ) : (
     <div className={`site-scope bg-paper text-ink ${s.alt}`}>
       <main className="w-full">
-        <KiKopf />
+        <KiKopf seide />
         <KiTag />
         <KiRollen />
         <KiKarten />
@@ -109,7 +109,7 @@ export default async function NeuUnter({ name, nurInhalt = false }: { name: Unte
       {inhalt}
       <NeuKopf />
       <Regie />
-      <div className="site-scope" style={{ display: "contents" }}><NeuFuss /><SiteChat neu /></div>
+      <div className="site-scope" style={{ display: "contents" }}><NeuFuss /><NeuChat /></div>
     </Rahmen>
   );
 }

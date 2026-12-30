@@ -26,7 +26,7 @@ const KANN: Record<string, string[]> = {
   ru: ["Я ИИ в Stundello: скажи одной фразой, я подготовлю.", "Я планирую неделю по одной фразе.", "Я слежу за конфликтами, перерывами и отпусками.", "Я нахожу замену, если кто-то выпал.", "Я готовлю табели и выгрузку зарплат.", "Я всегда жду твоего «да»."],
 };
 
-export function KiKopf() {
+export function KiKopf({ seide = false }: { seide?: boolean } = {}) {
   const { t, lang } = useT();
   const kann = KANN[lang] ?? KANN.de;
   /* Kopf neu (Stefan, 20.12.2026): keine Kicker-Zeile, keine Glas-Pille mehr — die H1 selbst
@@ -53,7 +53,7 @@ export function KiKopf() {
   return (
     <section className="kx kx-kopf kx-kopf-neu">
       <span className="hero-rauch" aria-hidden><i /><i /></span>
-      <AvenHoeren kopf />
+      <AvenHoeren kopf seide={seide} />
       <h1 className="kx-hallo">
         <span className={`kx-hallo-w${weg ? " is-weg" : ""}`} key={i}>
           {worte.map((w, wi) => (

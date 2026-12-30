@@ -4,7 +4,7 @@
 .innen { position: relative; z-index: 1; width: var(--breit); margin-inline: auto; }
 .marke { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px; font-size: 15px; font-weight: 560; color: var(--blau); }
 .marke i { font-style: normal; padding: 2px 8px; border-radius: 99px; background: #e7efff; font-size: 14px; }
-.kopf h1 { margin: 0; max-width: 16em; font-size: clamp(38px, 5.2vw, 84px); line-height: 1.04; font-weight: 400 !important; letter-spacing: -.045em; color: var(--tinte); text-wrap: balance; }
+.kopf h1 { margin: 0; max-width: 16em; font-size: clamp(38px, 5.2vw, 84px); line-height: 1.04; font-weight: 460 !important; letter-spacing: -.045em; color: var(--kopf, #26262b); text-wrap: balance; }
 .kopf h1 span { color: #97979d; }
 .kopf p { max-width: 34em; margin: 22px 0 0; font-size: clamp(16px, 1.25vw, 19px); line-height: 1.58; font-weight: 470; color: var(--leise); }
 .tasten { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
@@ -18,7 +18,7 @@
 .bild img { display: block; width: 100%; height: auto; border-radius: 14px 14px 0 0; box-shadow: 0 30px 70px -30px rgb(20 24 34 / .4), 0 0 0 .5px rgb(20 20 20 / .12); }
 
 .rest { width: var(--breit); margin-inline: auto; padding-top: var(--ab); letter-spacing: -.012em; }
-.rest h2 { margin: 0 0 var(--ab-kopf); font-size: var(--h2); line-height: 1.08; font-weight: 410 !important; letter-spacing: -.042em; color: var(--tinte); text-wrap: balance; }
+.rest h2 { margin: 0 0 var(--ab-kopf); font-size: var(--h2); line-height: 1.08; font-weight: 470 !important; letter-spacing: -.042em; color: var(--kopf, #26262b); text-wrap: balance; }
 .punkte { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(24px, 3vw, 56px); }
 .punkte li { padding: 22px 0 30px; border-top: 1px solid #e6e6ea; }
 .punkte b { display: block; font-size: 18px; line-height: 1.3; font-weight: 580; letter-spacing: -.022em; color: var(--tinte); }
@@ -34,7 +34,7 @@
 .tarife { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .tarif { display: flex; flex-direction: column; min-height: clamp(230px, 20vw, 300px); padding: 26px 28px 24px; border-radius: 22px; background: #f1f1f3; color: var(--tinte); }
 .tarif[data-vorn] { background: linear-gradient(140deg, #6aa9f7, #2f6fe4 55%, #7fb6fb); color: #fff; }
-.tarif h3 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: clamp(26px, 2.3vw, 34px); line-height: 1.1; font-weight: 410 !important; letter-spacing: -.035em; color: inherit; }
+.tarif h3 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: clamp(26px, 2.3vw, 34px); line-height: 1.1; font-weight: 470 !important; letter-spacing: -.035em; color: inherit; }
 .tarif h3 i { font-style: normal; padding: 3px 10px; border-radius: 99px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .7); font-size: 14px; font-weight: 560; letter-spacing: -.01em; }
 .tarif p { flex: 1; margin: 8px 0 20px; font-size: 16px; line-height: 1.45; font-weight: 460; color: var(--leise); } .tarif[data-vorn] p { color: rgb(255 255 255 / .86); }
 .tarif del { font-size: 15px; color: var(--leise); } .tarif[data-vorn] del { color: rgb(255 255 255 / .8); }
@@ -76,7 +76,7 @@
 .ende > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .karte { position: relative; box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; align-items: center; width: min(400px, 100%); padding: 40px 32px 30px; border-radius: 24px; background: #fff; text-align: center; box-shadow: 0 30px 70px -40px rgb(10 20 50 / .55); }
 .zeichen { display: block; height: 38px; color: var(--taste); } .zeichen :global(svg) { height: 100%; width: auto; display: block; }
-.karte h2 { max-width: 100%; margin: 18px 0 26px; font-size: 24px; line-height: 1.22; font-weight: 450 !important; letter-spacing: -.03em; color: var(--tinte); text-wrap: balance; }
+.karte h2 { max-width: 100%; margin: 18px 0 26px; font-size: 24px; line-height: 1.22; font-weight: 510 !important; letter-spacing: -.03em; color: var(--kopf, #26262b); text-wrap: balance; }
 .karte > a { display: flex; align-items: center; justify-content: center; text-decoration: none; }
 .karte .voll { width: 100%; height: 48px; border-radius: 12px; font-size: 15px; font-weight: 580; background: var(--taste); color: #fff; } .karte .voll:hover { background: var(--taste-2, #0862c6); }
 .schon { margin: 16px 0 0; font-size: 14px; font-weight: 500; color: var(--leise); } .schon:hover { color: var(--tinte); }
@@ -96,6 +96,8 @@
 /* Türschild auf der Funktionen-Seite: kleiner, ruhiger, nur Satz, Taste und Bild (Stefan, 30.12.2026). */
 .schild { width: var(--breit); margin: var(--ab) auto 0; --rs-karte: #f6f7f9; --rs-leise: #51515a; --rs-bild: linear-gradient(rgb(255 255 255 / .35), rgb(255 255 255 / .35)), url(/media/gemalt/nebel.webp); }
 .schild > section { width: 100% !important; margin-top: 0 !important; border-radius: 22px !important; zoom: .78; }
-.schild > section h2 { font-weight: 450 !important; }
+.schild > section h2 { font-weight: 510 !important; }
 .schild > section :is(ol, [class*="scan"]) { display: none !important; }
 .schild > section a[href="/r/muster"]:not([aria-label]) { height: 46px; padding: 0 22px; border-radius: 99px; background: var(--taste); font-weight: 580; }
+/* Nello aus Seide im Kopf der KI-Seite: sitzt genau im Platz der alten Kugel. */
+.alt :global(.ah-iris) canvas { position: absolute; left: 50%; top: 50%; }

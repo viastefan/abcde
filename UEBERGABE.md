@@ -5,6 +5,16 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 30.12., 23:30 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Abstände: alle Abschnitte schmaler (--rand, --breit in neu.module.css), Überschriften etwas heller (--kopf), kleiner und kräftiger.
+- Kugel fällt beim Laden als Tropfen herein (Keyframes tropfen). Die Auswahl der Ansichten sitzt als Glasperlen an ihrer Rundung.
+- Behälter hinter dem App-Fenster kräftiger blau (lib/seide.ts), Schatten des Fensters bleibt im Behälter. Grund im App-Fenster heller grau.
+- Streifen: Inhalt sitzt mittig im Farbfeld, Text hat Abstand zum Feld, Preise kleiner. Zwei Felder tragen das helle Sand und Rosa (sand.webp, rose.webp). Nello-Feld ist ein kleines Gespräch als Bewegung (tippen, senden, Antwort).
+- Nello-Seite: im Kopf die Seidenfigur statt der Glaskugel (AvenHoeren und KiKopf haben dafür die Angabe „seide", Standard bleibt wie bisher).
+- Neuer Chat NeuChat.tsx auf allen /neu-Seiten, ersetzt dort SiteChat mit den Gesichtern. Bis zu fünf Fragen, Antworten fest aus nello-wissen.ts (dieselben wie /neu/faq, kein Sprachmodell). Danach oder ohne Treffer: Name und Kontakt an /api/leads wie bisher. Die alte Website nutzt weiter SiteChat.
+- Offen: Antworten im Chat nur deutsch. Ein echtes Sprachmodell für Besucher wäre eine eigene Entscheidung (Kosten, Missbrauchsschutz, Datenschutzhinweis). Demo-Umbau weiter offen.
+
 ## Stand 30.12., 22 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
 
 - Streifen: oben im Feld steht nichts mehr, nur Titel und Satz unten; die Grafik sitzt kleiner in einem Feld mit Seidenwellen aus public/media/gemalt (je Posten ein anderes Bild) statt glatter Verläufe.

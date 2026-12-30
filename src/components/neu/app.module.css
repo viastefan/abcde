@@ -1,5 +1,5 @@
 /* Die App im Fenster der neuen Startseite (NeuApp.tsx). Alle Maße in em; das Fenster ist rund 71 × 45 em. Nur Weiß und Grau, Farbe selten. */
-.app { --g: #f1f1f2; --l: #e4e4e7; --k: #8b8b93; --t: #141414; position: absolute; inset: 0; display: grid; grid-template-columns: 12.6em minmax(0, 1fr); font-size: 1.4cqw; line-height: 1.3; letter-spacing: -.012em; color: var(--t); background: var(--g); text-align: left; user-select: none; -webkit-user-select: none; }
+.app { --g: #f7f7f8; --l: #ececef; --k: #8b8b93; --t: #141414; position: absolute; inset: 0; display: grid; grid-template-columns: 12.6em minmax(0, 1fr); font-size: 1.4cqw; line-height: 1.3; letter-spacing: -.012em; color: var(--t); background: var(--g); text-align: left; user-select: none; -webkit-user-select: none; }
 .app button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; text-align: inherit; }
 .app button:focus-visible { outline: .14em solid var(--t); outline-offset: .12em; }
 .app b { font-weight: 600; } .app small { font-size: .78em; color: var(--k); font-weight: 470; } .app p { margin: 0; }
@@ -18,7 +18,7 @@
 .seite nav button[aria-current] { background: #e3e3e7; color: var(--t); }
 .ich { display: flex; align-items: center; gap: .6em; margin-top: auto; padding: .45em; border-radius: .8em; font-size: .86em; min-width: 0; } .ich > span:last-child { display: grid; min-width: 0; } .ich b, .ich small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kopf { flex: none; display: grid; place-items: center; width: 2.5em; height: 2.5em; border-radius: 50%; background: #e9e9ec; font-size: .72em; font-weight: 620; letter-spacing: 0; color: #5d5d65; }
-.inhalt .kopf { background: #f0f0f2; }
+.inhalt .kopf { background: #f5f5f7; }
 
 /* Inhalt: weißer Kasten mit runden Ecken, Rand oben, rechts und unten */
 .inhalt { position: relative; margin: .62em .62em .62em 0; border-radius: 1.05em; background: #fff; box-shadow: 0 0 0 .07em #e6e6e9, 0 .1em .3em rgb(0 0 0 / .03); overflow: hidden; }
@@ -30,9 +30,9 @@
 .karte img { display: block; width: 100%; object-fit: cover; border-radius: .7em; background: var(--g); }
 .haupt, .neben { display: inline-flex; align-items: center; justify-content: center; gap: .5em; height: 2.55em; padding: 0 1.15em !important; border-radius: 99em; font-size: .9em !important; font-weight: 580 !important; white-space: nowrap; transition: background .2s, transform .15s; }
 .haupt { background: var(--t) !important; color: #fff !important; } .haupt:hover { background: #2c2c30 !important; } .haupt svg { width: .8em; height: .8em; }
-.neben { background: #f0f0f2 !important; } .neben:hover { background: #e6e6e9 !important; }
+.neben { background: #f5f5f7 !important; } .neben:hover { background: #e6e6e9 !important; }
 .haupt:active, .neben:active { transform: scale(.97); }
-.marke { display: inline-flex; align-items: center; gap: .4em; height: 1.75em; padding: 0 .65em; border-radius: 99em; background: #f0f0f2; font-size: .78em; font-weight: 560; color: #5d5d65; white-space: nowrap; }
+.marke { display: inline-flex; align-items: center; gap: .4em; height: 1.75em; padding: 0 .65em; border-radius: 99em; background: #f5f5f7; font-size: .78em; font-weight: 560; color: #5d5d65; white-space: nowrap; }
 .marke[data-k=live] { background: var(--t); color: #fff; } .marke i, .live i { width: .5em; height: .5em; border-radius: 50%; background: #3b82f6; animation: puls 1.8s ease-in-out infinite; }
 @keyframes puls { 50% { opacity: .35; } }
 
@@ -54,7 +54,7 @@
 .nun { position: absolute; top: 1.1em; bottom: .2em; opacity: .5; left: calc(var(--ab) + (100% - var(--ab) - var(--bis)) * .636); width: .09em; background: var(--t); } .nun i { position: absolute; top: -1.75em; left: 50%; transform: translateX(-50%); padding: .12em .5em; border-radius: 99em; background: var(--t); color: #fff; font-size: .68em; font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; }
 .karte > footer { display: flex; gap: 2.2em; margin-top: .75em; padding-top: .8em; box-shadow: inset 0 .07em 0 #ebebee; font-size: .82em; color: var(--k); } .karte > footer b { margin-left: .55em; font-size: 1.22em; color: var(--t); font-variant-numeric: tabular-nums; }
 .liste { margin-top: 1.1em; padding-bottom: .5em; }
-.liste > button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: .8em; width: 100%; height: 2.7em; box-shadow: inset 0 .07em 0 #f0f0f2; font-size: .9em; }
+.liste > button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: .8em; width: 100%; height: 2.7em; box-shadow: inset 0 .07em 0 #f5f5f7; font-size: .9em; }
 .liste > button > i { display: grid; place-items: center; width: 1.3em; height: 1.3em; border-radius: .42em; box-shadow: inset 0 0 0 .1em #c9c9cf; color: transparent; transition: background .2s, box-shadow .2s; } .liste > button > i svg { width: .8em; height: .8em; }
 .liste > button[aria-checked=true] > i { background: var(--t); box-shadow: none; color: #fff; } .liste > button[aria-checked=true] > span { color: #a2a2a9; text-decoration: line-through; }
 .liste > button:hover > i { box-shadow: inset 0 0 0 .1em var(--t); } .liste .kopf { font-size: .62em; }
@@ -66,7 +66,7 @@
 .woche { padding: .4em 1.1em .9em; }
 .tage, .zeile { display: grid; grid-template-columns: 8.2em repeat(7, minmax(0, 1fr)); gap: .45em; align-items: stretch; }
 .tage { padding: .6em 0 .7em; font-size: .78em; color: var(--k); } .tage span { display: flex; align-items: baseline; gap: .4em; padding-left: .35em; } .tage b { font-size: 1.24em; color: var(--t); } .tage [data-heute] b { display: grid; place-items: center; min-width: 1.75em; height: 1.75em; border-radius: 50%; background: var(--t); color: #fff; }
-.zeile { height: 4.3em; padding: .35em 0; box-shadow: inset 0 .07em 0 #f0f0f2; } .zeile .wer { display: flex; align-items: center; gap: .6em; }
+.zeile { height: 4.3em; padding: .35em 0; box-shadow: inset 0 .07em 0 #f5f5f7; } .zeile .wer { display: flex; align-items: center; gap: .6em; }
 .dienst { display: grid; align-content: center; gap: .1em; padding: 0 .65em !important; border-radius: .65em; background: #f1f1f3 !important; min-width: 0; } .dienst b { font-size: .84em; font-variant-numeric: tabular-nums; } .dienst small { font-size: .68em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .frisch { background: var(--t) !important; color: #fff !important; animation: blatt .35s both; } .frisch small { color: rgb(255 255 255 / .7); }
 .app .leer { border-radius: .65em; display: grid; place-items: center; color: transparent; transition: background .2s, color .2s; } .app .leer:hover { background: #f6f6f7; color: #a2a2a9; } .leer i { font-style: normal; font-size: 1.2em; }
@@ -76,7 +76,7 @@
 .wahl button { height: 2.1em; padding: 0 1em; border-radius: 99em; font-size: .86em; font-weight: 540; color: #5d5d65; transition: background .2s, color .2s; } .wahl button[aria-pressed=true] { background: #fff; color: var(--t); box-shadow: 0 0 0 .07em #e6e6e9, 0 .1em .3em rgb(0 0 0 / .05); }
 .leute { padding: .3em 1.1em .5em; }
 .spalten, .mensch { display: grid; grid-template-columns: 1.1fr 1.3fr 8em; align-items: center; gap: 1em; }
-.spalten { height: 2.6em; font-size: .78em; color: var(--k); } .mensch { height: 4em; box-shadow: inset 0 .07em 0 #f0f0f2; font-size: .92em; animation: blatt .35s both; }
+.spalten { height: 2.6em; font-size: .78em; color: var(--k); } .mensch { height: 4em; box-shadow: inset 0 .07em 0 #f5f5f7; font-size: .92em; animation: blatt .35s both; }
 .mensch .wer { display: flex; align-items: center; gap: .75em; } .mensch small { display: block; }
 .orte { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1em; }
 .orte .karte { padding: .7em .7em 1em; animation: blatt .35s both; } .orte img { height: 10.5em; margin-bottom: .85em; } .orte b { padding: 0 .35em; }

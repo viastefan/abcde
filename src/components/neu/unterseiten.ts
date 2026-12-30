@@ -1,6 +1,7 @@
 import { KONTAKT_MAIL, WHATSAPP_NUMMER } from "@/lib/kontakt";
 import { GARANTIE_EUR, JAHR_BEZAHLTE_MONATE, STAFFEL_AB, TARIFE, einstieg, euro, jahresProMonat, proKopf, type TarifId } from "@/lib/tarif";
 import type { Tarif } from "./NeuTarife";
+import { faqNeu } from "./nello-wissen";
 import { GARANTIE_TEXT } from "@/lib/garantie-text";
 import { ARTICLES } from "@/lib/wissen";
 import { DOC_GROUPS } from "@/lib/docs";
@@ -194,15 +195,7 @@ export function unterseite(name: UnterName, t: T, lang = "de"): Unterseite {
     case "login": return { marke: "", h1: [""], satz: "", punkte: [] };
     case "faq": return {
       marke: t("site.nav.faq"), h1: ["Fragen,", "kurz beantwortet."], satz: "Installation, Kosten, Nachweis und der Wechsel von einem anderen Tool.", zweite: ["/neu/kontakt", t("site.kontakt.h1")], punkte: [],
-      fragen: [
-        ["Was kostet Stundello?", `Der Start ist kostenlos. Plus kostet ${plus} je Mitarbeiter im Monat, Ultra ${ultra}. Die Einrichtung kostet nichts. Alle Preise netto.`],
-        ["Wer zählt als Mitarbeiter?", "Nur wer im Einsatz arbeitet. Inhaber, Disposition und eingeladene Kunden zählen nie mit."],
-        ["Muss ich erst eine Demo buchen?", "Nein. Du registrierst dich, legst deine Firma an und dein erster Einsatz läuft, ganz ohne Verkaufsgespräch."],
-        ["Wie installiere ich die App?", "Du öffnest Stundello im Browser und legst sie auf den Startbildschirm. Die Versionen für App Store und Google Play sind in Vorbereitung."],
-        ["Wird mein Standort dauerhaft überwacht?", "Nein. Der Standort wird nur in dem Moment erfasst, in dem du deine Schicht startest oder beendest."],
-        ["Wo liegen meine Daten?", "Dateien und Exporte werden in Frankfurt am Main gespeichert, in der EU, unter DSGVO."],
-        ["Ich nutze schon ein anderes Tool. Wie wechsle ich?", "Im Wechsel-Check schickst du uns deinen heutigen Plan, wir zeigen dir, wie er in Stundello aussieht, und richten die ersten Objekte mit dir ein. Kostenlos."],
-      ],
+      fragen: faqNeu().map(([f, a]) => [f, a]),
     };
   }
 }

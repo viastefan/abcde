@@ -99,7 +99,7 @@ void main(){
   // Als Behälter hinter der App: neutrales, zartes Grau mit ruhigem Schimmer, ohne Blau und Rosa (Stefan, 30.12.2026: "will diese Farbkombi nicht"). Die Farbe weicht früh, damit auf dem Weg dorthin nichts bunt aufblitzt.
   float flach = smoothstep(.35, .95, auf), weit = smoothstep(-1.1, 1.1, m.x + .3*m.y + .1*sin(1.6*m.y + t*.2));
   // Als Behälter hinter der App jetzt wie Nellos Orbit unten rechts: helles Blau mit der Seidenfalte (Stefan, 30.12.2026, 20 Uhr), kein Grau mehr.
-  c = mix(c, mix(mix(c, vec3(.72, .84, 1.), .55), vec3(.93, .96, 1.), weit*.8), smoothstep(.12, .55, auf));
+  c = mix(c, mix(vec3(.22, .47, .93), vec3(.62, .79, 1.), weit*.9), smoothstep(.12, .55, auf)); // kräftiger, damit die Farbe neben dem vielen Weiß trägt (Stefan, 30.12.2026, 23 Uhr)
   dichte = mix(dichte, .7 + .04*sin(1.4*y - t*.2), flach);
   float dicke = min(1./max(abs(nz), .1), 7.);
   float s = 1. - exp(-dichte*kraft*(.55*dicke + .45*dicke*dicke*.5 + .25)*mix(1., 1.25, auf));

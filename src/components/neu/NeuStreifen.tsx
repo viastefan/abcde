@@ -6,6 +6,7 @@ import { SFlach } from "@/components/Logo";
 import SiteIcon from "@/components/site/SiteIcon";
 import Aufklappen from "./Aufklappen";
 import NeuOrt from "./NeuOrt";
+import NelloSeide from "./NelloSeide";
 import s from "./streifen.module.css";
 
 /**
@@ -29,10 +30,12 @@ export default async function NeuStreifen() {
   ];
   const felder: { k: string; titel: string; text: string; bild: ReactNode; link?: [string, string] }[] = [
     { k: "nello", titel: t("site.bt.a.t"), text: t("site.bt.a.p"), link: ["/ki", t("site.bt.a.link")], bild: (
-      <div className={s.frage}>
-        <p>{t("site.bt.a.q")}</p>
-        <i><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" /></svg></i>
-        <svg className={s.zeiger} viewBox="0 0 24 24"><path d="M4 2l15 11-7 .8L8.5 20z" fill="#141414" stroke="#fff" strokeWidth="1.2" strokeLinejoin="round" /></svg>
+      <div className={`${s.karte} ${s.chat}`}>
+        <header><NelloSeide size={26} ruhe={1} /><b>Nello</b></header>
+        <p className={s.du}>{t("site.bt.a.q")}</p>
+        <div className={s.antwort}><span className={s.tippt}><i /><i /><i /></span><p className={s.er}>{t("site.bt.a.a")}</p></div>
+        <small className={s.quelle}>{t("site.av2.ok")}</small>
+        <footer className={s.eingabe}><span><b>{t("site.bt.a.q")}</b></span><i><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" /></svg></i></footer>
       </div>) },
     { k: "schicht", titel: t("site.bt.b.t"), text: t("site.bt.b.p"), bild: (
       <>

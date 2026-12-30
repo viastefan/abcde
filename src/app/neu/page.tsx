@@ -8,7 +8,7 @@ import NeuAppHinweis from "@/components/neu/NeuAppHinweis";
 import NeuKopf from "@/components/neu/NeuKopf";
 import Regie from "@/components/neu/Regie";
 import NeuStreifen from "@/components/neu/NeuStreifen";
-import SiteChat from "@/components/SiteChat";
+import NeuChat from "@/components/neu/NeuChat";
 import NeuFuss from "@/components/neu/NeuFuss";
 import { signQr } from "@/lib/signs-qr";
 import { SITE_URL } from "@/lib/siteurl";
@@ -31,7 +31,7 @@ export default function Neu() {
       <NeuKopf />
       <NeuAppHinweis />
       <Regie />
-      <div className="site-scope" style={{ display: "contents" }}><NeuFuss /><SiteChat neu /></div>
+      <div className="site-scope" style={{ display: "contents" }}><NeuFuss /><NeuChat /></div>
     </main>
   );
 }
