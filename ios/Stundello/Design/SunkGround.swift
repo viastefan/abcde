@@ -14,7 +14,8 @@ struct SunkFill<S: InsettableShape>: View {
     var tone: Color? = nil
     let shape: S
     var body: some View {
-        shape.fill(Palette.surface).overlay { shape.strokeBorder(Palette.edge, lineWidth: 0.8) }.accessibilityHidden(true)
+        // Ohne Linie drumherum (Stefan, 30.12.2026, 15:11: „keine Linie allg").
+        shape.fill(Palette.surface).accessibilityHidden(true)
     }
 }
 

@@ -332,12 +332,13 @@ struct TodayContainer: View {
                         Button { Haptics.tap(); onPlace() } label: {
                             HStack(spacing: 6) {
                                 Image(systemName: "play.fill").font(.mark(12, .bold))
-                                Text(T("Noch eine Schicht")).font(.pt(14, .semibold)).lineLimit(1).fixedSize()
+                                Text(T("Noch eine Schicht")).font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.9)
                             }
-                            // Ohne Fläche, damit nur die offenen Aufgaben auffallen (Stefan, 26.12.2026, 08:30: „nicht färben").
+                            // Beide Tasten der Zeile gleich breit und gleich gebaut (Stefan, 30.12.2026, 15:11).
                             .foregroundStyle(Palette.ink)
-                            .padding(.leading, 10).padding(.trailing, 18).frame(minHeight: 48)
-                            .contentShape(Rectangle())
+                            .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 48)
+                            .background(Palette.fill, in: Capsule())
+                            .contentShape(Capsule())
                         }
                         .buttonStyle(PressStyle())
                     }
