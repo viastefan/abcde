@@ -72,7 +72,8 @@ export default function Verwandlung({ children, aria, app, locale, titel }: { ch
 
     const zeichnen = (v: number) => {
       const auf = weich(0.1, 0.72, v), gross = weich(0.2, 0.84, v);
-      const x = mix(m.kx, m.tx, weich(0, 0.6, v)), y = mix(m.ky, m.ty, weich(0, 0.6, v)) + m.h * 0.04 * Math.sin(Math.PI * auf);
+      const x = mix(m.kx, m.tx, weich(0, 0.6, v)), y = mix(m.ky, m.ty, weich(0, 0.6, v)) + (klein ? 0 : m.h * 0.04 * Math.sin(Math.PI * auf)); // am Handy ohne Schwung nach oben: gerade und ruhig hinunter
+      W.style.setProperty("--himmel", klein ? String(1 - weich(0, 0.22, v)) : "1"); // am Handy wird der Grund beim Scrollen weiß
       K.style.opacity = klein ? "" : String(1 - weich(0.02, 0.24, v)); // der Text ist weg, bevor Nello hinter ihn wandert
       // Das Fenster kommt aus Nellos Mitte nach vorn und richtet sich auf.
       // Ist ein Bildschirm gewählt, wächst das Fenster genau aus ihm heraus.

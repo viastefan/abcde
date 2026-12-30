@@ -10,7 +10,7 @@ export default async function NeuSchluss(_: { qr?: SignQr }) {
   return (
     <>
       <section className={s.schluss} aria-labelledby="neu-schluss">
-        <h2 id="neu-schluss">{t("site.finale.v5")}</h2>
+        <h2 id="neu-schluss">{t("site.neu.fuer.a")} <span>{t("site.neu.fuer.b")}</span></h2>
         <div className={s.tasten}>
           <Link prefetch={false} href="/neu/login" className={s.start}>{t("site.cta.start")}</Link>
           {/* eslint-disable @next/next/no-img-element */}

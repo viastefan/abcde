@@ -56,3 +56,5 @@
 
 /* Menü im Kopf: ohne Pfeile, Schrift einen Hauch kräftiger (Stefan, 31.12.2026). */
 :global(html):not(#_0):not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9):not(#_10):not(#_11):not(#_12):not(#_13):not(#_14):not(#_15):not(#_16):not(#_17):not(#_18):not(#_19) .kopf :global(.nav-dd-k) > svg { display: none !important; } :global(html):not(#_0):not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9):not(#_10):not(#_11):not(#_12):not(#_13):not(#_14):not(#_15):not(#_16):not(#_17):not(#_18):not(#_19) .kopf :global(.nav-haupt) { font-weight: 620 !important; }
+
+:global(html):not(#_0):not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9):not(#_10):not(#_11):not(#_12):not(#_13):not(#_14):not(#_15):not(#_16):not(#_17):not(#_18):not(#_19) .kopf :global(.site-burger) { background: none !important; box-shadow: none !important; border: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

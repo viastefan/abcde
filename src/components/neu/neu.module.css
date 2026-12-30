@@ -92,7 +92,7 @@
   .buehne { --tt: 104px; } .fenstertitel { top: 86px; width: calc(100% - 48px); margin-left: calc(-50% + 24px); } .traeger, .tafel { inset: calc(86px + var(--tt)) 10px 10px; }
   .fenster { display: none; }
   .handy { --b: min(60vw, (100svh - 150px - var(--tt)) * .462); display: block; position: relative; width: var(--b); height: calc(var(--b) / .462); border-radius: calc(var(--b) * .13); overflow: hidden; background: #f1f1f2; container-type: inline-size; pointer-events: auto; box-shadow: 0 0 0 6px #101114, 0 0 0 7px #3a3d44, 0 36px 70px -24px rgb(20 24 34 / .45); }
-  .weg::after { height: 230vh; }
+  .weg::after { height: 120vh; } /* kurze Strecke: der Tropfen ist schon unten, wenn der Text oben hinausläuft (Stefan, 31.12.2026, 11 Uhr) */
   /* Alles unter Nello liegt auf einem Blatt aus Glas: beim Scrollen bleibt der Text lesbar, Nello schimmert nur leicht durch. */
   .hero { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; min-height: 0; padding-top: 88px; }
   .hero::before { content: ""; grid-area: 2 / 1 / 4 / 2; margin: 0 8px; border-radius: 28px; background: linear-gradient(rgb(253 253 253 / .82), rgb(253 253 253 / .9)); backdrop-filter: blur(26px) saturate(1.5); -webkit-backdrop-filter: blur(26px) saturate(1.5); }
@@ -119,4 +119,15 @@
 @media (max-width: 820px) {
   .seite h2:not(.fenstertitel) { text-align: left !important; width: auto !important; max-width: 15.5em; margin-left: var(--rand) !important; margin-right: var(--rand) !important; }
   .fenstertitel { left: 0; width: auto; max-width: 15.5em; margin: 0 var(--rand); text-align: left; }
+}
+
+@media (max-width: 820px) {
+  .weg::before { opacity: calc(.75 * var(--himmel, 1)); } .weg > :global(.hero-rauch) { opacity: var(--himmel, 1); }
+  .hero::before { background: rgb(253 253 253 / .94); }
+}
+/* Handy: der Behälter mit dem Telefon ist so breit wie die Felder darunter und niedriger; das Telefon läuft unten über den Rand und wird dort abgeschnitten (Stefan, 31.12.2026, 11 Uhr). */
+@media (max-width: 820px) {
+  .traeger, .tafel { inset: calc(86px + var(--tt)) var(--rand) auto; height: min(430px, 100svh - 196px - var(--tt)); border-radius: 24px; }
+  .tafel { overflow: hidden; place-items: start center; box-sizing: border-box; padding-top: 30px; }
+  .handy { --b: min(58vw, 236px); }
 }

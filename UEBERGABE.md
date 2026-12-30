@@ -5,6 +5,14 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., 11 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Handy, Kopf: kurze Scroll-Strecke (120vh), Tropfen gerade nach unten ohne Schwung, Himmel wird beim Scrollen weiß (--himmel). Menüknopf ohne Grund und Ring.
+- Handy, Fenster-Behälter: so breit wie die Felder, niedriger, Telefon unten angeschnitten.
+- Streifen gestapelt: offenes Feld so hoch wie sein Inhalt (kein fester Wert mehr).
+- Schluss trägt den Satz „für wen" (site.neu.fuer.a/b), der eigene Abschnitt NeuText ist von der Seite genommen (Datei bleibt).
+- Fuß: Hell/Dunkel/Firmenfarbe als Zeichen, Läden ohne Rand und rund, am Handy alles 14 px und dünn.
+
 ## Stand 31.12., 10 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
 
 - Handy: alles linksbündig, H2 höchstens 15.5em breit, Abschnittsabstand überall --ab (104 px), unter der H2 --ab-kopf (36 px). Titel und Text am Handy beide 15 px, Titel im Gewicht der H2 (510), Text dicht darunter.

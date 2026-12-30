@@ -180,3 +180,11 @@
 .feld label > :global(.si) { background: #ececee; box-shadow: inset 0 1.5px 3px rgb(20 20 24 / .14), inset 0 0 0 .5px rgb(20 20 24 / .05), 0 1px 0 #fff; }
 .feld label svg g[stroke] { stroke: var(--taste); }
 @media (max-width: 1100px) { .feld label::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.6l3 3 3-3' fill='none' stroke='%230a74e8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); } }
+
+/* Gestapelt: das offene Feld ist genau so hoch wie sein Inhalt, mit immer demselben Abstand unter dem Bild und zum unteren Rand, mit oder ohne Taste (Stefan, 31.12.2026, 11 Uhr). */
+@media (max-width: 1100px) {
+  .reihe { height: auto; }
+  .feld:has(input:checked) { flex: none; }
+  .feld:has(input:checked) .szene { position: relative; }
+  .feld:has(input:checked) .text { position: relative; inset: auto; width: auto; height: auto; padding: 16px 22px 24px; }
+}
