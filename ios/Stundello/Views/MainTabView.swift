@@ -191,6 +191,8 @@ struct FlatTabBar: View {
     /// `GestureState` fällt von selbst zurück, auch wenn das System die Geste abbricht (Rand wischen, Anruf, Seitenwechsel). Vorher blieb die
     /// Kapsel dann zwischen zwei Zeichen stehen und der falsche Reiter sah gewählt aus (Stefan, 26.12.2026, 15:22).
     @GestureState private var finger: CGFloat?
+    /// Wann zuletzt per Wischen der Reiter gewechselt wurde: der Tipp derselben Geste darf dann nicht gleich eine Ebene zurückgehen.
+    @State private var slid = Date.distantPast
 
     var body: some View {
         let compact = bar.compact
@@ -204,7 +206,9 @@ struct FlatTabBar: View {
                 let on = at == i
                 Button {
                     bar.compact = false
-                    state.selectedTab = item.id
+                    // Tipp auf den Reiter, auf dem man schon steht: eine Ebene zurück, nicht ganz an den Anfang (Stefan, 30.12.2026, 04:10).
+                    if state.selectedTab != item.id { state.selectedTab = item.id }
+                    else if Date().timeIntervalSince(slid) > 0.4, OneLevelBack.run() { Haptics.tap() }
                 } label: {
                     // Genau wie die Leiste in Claude (Stefan, 25.12.2026, Bildschirmfoto): nur Zeichen, kein Text,
                     // der gewählte Reiter gefüllt in einer breiten, leisen Kapsel. Der Name bleibt für VoiceOver.
@@ -247,7 +251,7 @@ struct FlatTabBar: View {
             .updating($finger) { v, spot, _ in spot = v.location.x }
             .onEnded { v in
                 let i = min(max(Int(v.location.x / step), 0), items.count - 1)
-                if items.indices.contains(i), state.selectedTab != items[i].id { bar.compact = false; state.selectedTab = items[i].id }
+                if items.indices.contains(i), state.selectedTab != items[i].id { slid = Date(); bar.compact = false; state.selectedTab = items[i].id }
             })
         .animation(.snappy(duration: 0.28), value: items.map(\.badge))
         .frame(maxWidth: .infinity)
@@ -273,6 +277,28 @@ struct FlatTabBar: View {
             .allowsHitTesting(false)
         }
         .animation(.spring(response: 0.3, dampingFraction: 0.86), value: compact)
+    }
+}
+
+/// Eine Ebene zurück im sichtbaren Reiter. Alle Unterseiten liegen in einem `NavigationStack`, darunter ein
+/// `UINavigationController`; der zurückgesetzte Schritt ist derselbe wie beim Wischen vom Rand, gebundene Ziele
+/// (`navigationDestination(item:)`) ziehen dabei mit. Offene Blätter liegen nicht in diesem Baum und bleiben unberührt.
+@MainActor enum OneLevelBack {
+    static func run() -> Bool {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let windows = (scenes.first { $0.activationState == .foregroundActive } ?? scenes.first)?.windows ?? []
+        guard let root = windows.first(where: \.isKeyWindow)?.rootViewController, let stack = deepest(root) else { return false }
+        stack.popViewController(animated: true)
+        return true
+    }
+
+    /// Der innerste sichtbare Stapel mit mehr als einer Seite. Die anderen Reiter hängen nicht im Fenster und zählen nicht.
+    private static func deepest(_ at: UIViewController) -> UINavigationController? {
+        for child in at.children.reversed() {
+            if let found = deepest(child) { return found }
+        }
+        guard let stack = at as? UINavigationController, stack.viewControllers.count > 1, stack.viewIfLoaded?.window != nil else { return nil }
+        return stack
     }
 }
 
