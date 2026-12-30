@@ -73,9 +73,9 @@ struct NelloFill: View {
                 Image(systemName: "mic.fill").font(.mark(15, .bold)).foregroundStyle(Palette.smallKeyGlyph)
                     .frame(width: 38, height: 38).background(Palette.smallKey, in: Circle())
             }
-            // Hellblau und ganz rund (Stefan, 30.12.2026, 18:31).
+            // Ganz rund, grau (Stefan, 30.12.2026, 20:28: „Nello hier grau färben besser"; vorher 18:31 hellblau).
             .padding(.leading, 16).padding(.trailing, 12).padding(.vertical, 11)
-            .background(Palette.picked, in: Capsule())
+            .background(Palette.fill, in: Capsule())
             .contentShape(Capsule())
         }
         .buttonStyle(PressStyle()).disabled(busy)

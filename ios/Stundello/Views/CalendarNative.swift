@@ -411,17 +411,18 @@ struct CalendarNativeView: View {
     private func dayPill(_ k: String) -> some View {
         let d = Fmt.date(fromDayKey: k) ?? Date()
         let isSel = cal.isDate(d, inSameDayAs: selected), today = cal.isDateInToday(d), n = items(on: k).count
-        let ink = isSel ? Palette.pickedInk : today ? Palette.picked : Palette.ink
+        // Der gewählte Tag bleibt die volle blaue Fläche: darauf steht alles weiß (Stefan, 30.12.2026, 20:27).
+        let ink = isSel ? Palette.startGlyph : today ? Palette.calm : Palette.ink
         return Button { Haptics.select(); withAnimation(.schifta) { selected = d } } label: {
             VStack(spacing: 3) {
-                Text(String(Fmt.dayShort(d).prefix(2))).font(.pt(14, .medium)).foregroundStyle(isSel ? Palette.pickedInk.opacity(0.85) : Palette.soft)
+                Text(String(Fmt.dayShort(d).prefix(2))).font(.pt(14, .medium)).foregroundStyle(isSel ? Palette.startGlyph.opacity(0.85) : Palette.soft)
                 Text("\(cal.component(.day, from: d))").font(.pt(18, .semibold)).foregroundStyle(ink)
                 Group {
                     if let h = holidays[k] {
-                        Image(systemName: HolidaySign.symbol(h)).font(.mark(13, .semibold)).foregroundStyle(isSel ? Palette.pickedInk : Palette.link)
+                        Image(systemName: HolidaySign.symbol(h)).font(.mark(13, .semibold)).foregroundStyle(isSel ? Palette.startGlyph : Palette.link)
                     } else if n > 0 {
-                        Text("\(n)").font(.fixed(12, .semibold)).foregroundStyle(isSel ? Palette.picked : Palette.startGlyph)
-                            .frame(minWidth: 20, minHeight: 20).background(isSel ? Palette.pickedInk : Palette.calm, in: Circle())
+                        Text("\(n)").font(.fixed(12, .semibold)).foregroundStyle(isSel ? Palette.calm : Palette.startGlyph)
+                            .frame(minWidth: 20, minHeight: 20).background(isSel ? Palette.startGlyph : Palette.calm, in: Circle())
                     } else { Color.clear }
                 }
                 .frame(height: 20)

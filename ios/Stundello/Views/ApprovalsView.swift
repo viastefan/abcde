@@ -106,7 +106,8 @@ struct ApprovalsView: View {
         .refreshable { await load() }
         .task { await load() }
         .onDisappear { flush() }
-        .sheet(item: $back) { r in SendBackSheet(row: r) { Task { await load() } } }
+        // Höhe nach Inhalt (Regel, Stefan, 30.12.2026, 20:04): das kurze Blatt füllt nicht den ganzen Bildschirm.
+        .sheet(item: $back) { r in SendBackSheet(row: r) { Task { await load() } }.presentationDetents([.height(340), .large]).presentationDragIndicator(.visible) }
         .approveSheet($asking)
     }
 

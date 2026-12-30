@@ -270,3 +270,19 @@ Berichte je Agent: `docs/team-2026-12-30/n1.md` … `n10.md`, Antworten zu M4/M5
 - [~] M61 (iPhone: Live-Scan gebaut und ins Putzmittel-Blatt eingebaut: Farbe live mit Namen, Gegenstand als Wort, „Übernehmen“ gibt Bild und Tuchfarbe weiter, Nello liest das Etikett. Nicht am Gerät gesehen. Rundgang: Foto läuft jetzt über den Live-Scan, leere Notiz bekommt Gegenstand und Farbe (20:05). Offen: Tücher-Blatt mit freien Farben, Android) (19:46) Live-Scan mit der Kamera: Farben und Gegenstände erkennen und live im Bild anzeigen (Flasche, Putzlappen; lila Lappen → „Lila“), per Foto füllt Nello alles aus; auch im Rundgang nutzen; Ansicht moderner. Dafür freien Code suchen.
   - Entscheidung 19:50: kein fremdes Git. Die Erkennung läuft mit Apples eingebautem Vision (auf dem Gerät, kostenlos, keine Lizenz) plus eigener Farbbestimmung. Ultralytics YOLO scheidet aus (AGPL-3.0, verlangt Offenlegung oder Kauf-Lizenz). Für Android später MediaPipe Object Detector (Apache 2.0).
 - 19:58 Stefan: „baue auf höchstem Senior-Design-Team-Niveau aus dem Silicon Valley“ (gilt als Maßstab für den Live-Scan und alles Weitere).
+- [ ] M62 (20:03) Profilkarte: die Farbpunkte raus und ganz anders: Karten-Hintergründe wie die Wellen-Flächen der Website (editorial), mit verschiedenen Wellenformen zur Wahl.
+- [~] M63 (Blatt „Zurückschicken“ öffnet jetzt niedrig, Regel in AGENTS.md. Offen: Wisch-Hinweise nur beim ersten Mal, Sicherheits-Pop-up je Wisch) (20:04/20:05) Blatt „Zurückschicken“: sieht schlecht aus und ist viel zu hoch. REGEL: Blatt-Höhe immer nach Inhalt. Freigabe-Stapel: die Wisch-Hinweise links/rechts („freigeben“ …) nebeneinander und nur beim ersten Mal zeigen, danach weg. Bei jedem Wisch fragt zur Sicherheit ein natives Pop-up nach.
+- [ ] M64 (20:06) „So sehen dich andere“: Hintergrund anders; Trophäen/Punkte dort animiert zeigen; „Dabei seit“ nur als Zahlen.
+- [ ] M65 (20:08) Heute-Karte „1 Min. selbst gearbeitet / Injoy“: verwirrt. Wegklickbar oder „abschließen“, dezenter, besser dargestellt (Vorschlag machen). Statt Zeichen immer das Bild des Objekts, das Zeichen klein unten rechts daran.
+- [ ] M66 (20:09) Suche: Tipp auf die Nello-Kugel links → weißer, flüssiger Hintergrund kommt animiert, Nello mittig, live sprechen. Oder live in die Suche diktieren; das Textfeld wächst mit dem Text, aber nicht zu groß.
+- [ ] M67 (20:10) Formulare: versteht keiner, Antippen bringt nichts. Logik klären und verständlich machen.
+- [ ] M68 (20:16) Formular bearbeiten: das Blatt besser machen.
+- [ ] M69 (20:18) Neues Objekt mit Nello: verwirrend. Nello soll den Namen aus dem Gesagten erkennen („Das Projekt heißt 38 Tage“ → Name „38 Tage“) und den Namen bestätigen lassen; stimmt er nicht, noch einmal eintippen.
+- [ ] M70 (20:19) Neues Objekt: die Marke „Praxis“ und das Eingabefeld „Schreib oder sprich“ mit „Antworten“ erkennt man kaum (zu blass).
+- [ ] M71 (20:19) Blatt „… ist angelegt“: zu hoch, Höhe nach Inhalt. Farbe des Objekt-Zeichens wählbar.
+- [ ] M72 (20:20) Neues Objekt angelegt, keine Schicht geplant: warum steht auf „Heute“ schon „Schicht starten“?
+- [ ] M73 (20:21) Einladen-Blatt: die Gesichter oben dürfen nicht verblasst sein (oberes Bild läuft in den weichen Rand).
+- [x] M74 (bei „Hallo“ winkt wieder die Hand als natives Emoji) (20:22) Das winkende Hallo-Zeichen vor der Begrüßung wieder hin, nativ (nur bei „Hallo“).
+- [x] M75 (behoben: gewählter Tag wieder weiß auf Blau, Marke weiß mit blauer Zahl; restliche App auf denselben Fehler durchsucht, keine weitere Stelle gefunden) (20:27) Plan, Tagesleiste: am gewählten Tag ist die Zahl-Marke schwarz und die Schrift dunkel auf Blau. Muss weiß sein. Solche Fehler nicht machen.
+- [ ] M76 (20:27) Überall, wo man selbst angezeigt wird, steht „Ich“ statt des eigenen Namens (z. B. im Einsatz-Blatt, in der Wer-Auswahl).
+- [x] M77 (grau) (20:28) „Erzähl es Nello“ im Planen-Blatt: grau statt hellblau.

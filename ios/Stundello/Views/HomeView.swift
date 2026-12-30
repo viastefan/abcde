@@ -303,8 +303,8 @@ struct HomeView: View {
         // beieinander (Stefan, 16.12.2026). Der Server schickt nur Sätze, die in eine Zeile passen.
         let count = strong.split(separator: " ").count + 1
         return VStack(alignment: .leading, spacing: -4) {
-            // Ohne Zeichen davor (Stefan, 30.12.2026, 19:17: „das ist cleaner").
-            greetingLine(strong, Palette.ink, 1)
+            // Ohne Zeichen davor (Stefan, 30.12.2026, 19:17: „das ist cleaner"). Nur bei „Hallo" winkt die Hand wieder (20:22).
+            if strong.hasPrefix(T("Hallo")) { HStack(spacing: 8) { Text("👋"); greetingLine(strong, Palette.ink, 1) } } else { greetingLine(strong, Palette.ink, 1) }
             if !soft.isEmpty { greetingLine(soft, Palette.soft, count) }
         }
         .font(.pt(29, .heavy))
