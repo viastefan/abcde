@@ -4,6 +4,12 @@ import NeuFuss from "@/components/neu/NeuFuss";
 import Regie from "@/components/neu/Regie";
 import SiteChat from "@/components/SiteChat";
 import NeuTarife from "./NeuTarife";
+import KiKarten from "@/components/site/KiKarten";
+import KiRollen from "@/components/site/KiRollen";
+import AvenIntro from "@/components/site/AvenIntro";
+import { KiKopf, KiTag } from "@/components/site/KiNeu";
+import KiMehr from "@/components/site/KiMehr";
+import { TARIFE, euro, proKopf } from "@/lib/tarif";
 import { SFlach } from "@/components/Logo";
 import StoreBadges from "@/components/StoreBadges";
 import { getServerT } from "@/lib/i18n/server";
@@ -16,7 +22,7 @@ export default async function NeuUnter({ name, nurInhalt = false }: { name: Unte
   const { t, lang } = await getServerT();
   const u = unterseite(name, t, lang);
   /* eslint-disable @next/next/no-img-element */
-  const inhalt = (
+  const kurz = (
     <>
       <section className={s.kopf}>
         <span className="hero-rauch" aria-hidden><i /><i /></span>
@@ -73,13 +79,27 @@ export default async function NeuUnter({ name, nurInhalt = false }: { name: Unte
       </section>
     </>
   );
+  // Die Nello-Seite bleibt wie auf der bisherigen Website (Stefan, 30.12.2026, 20 Uhr: "schon so übernehmen"): dieselben Abschnitte, nur Kopf und Fuß sind neu.
+  const inhalt = name !== "ki" ? kurz : (
+    <div className={`site-scope bg-paper text-ink ${s.alt}`}>
+      <main className="w-full">
+        <KiKopf />
+        <KiTag />
+        <KiRollen />
+        <KiKarten />
+        <AvenIntro titel="site.kx.film" />
+        <KiMehr tarif={TARIFE.ultra.name} preise={{ free: TARIFE.free.name, team: TARIFE.team.name, ultra: TARIFE.ultra.name, teamP: euro(proKopf("team") ?? 0), ultraP: euro(proKopf("ultra") ?? 0) }} />
+      </main>
+    </div>
+  );
   if (nurInhalt) return inhalt;
+  const Rahmen = name === "ki" ? "div" : "main";
   return (
-    <main className={n.seite}>
+    <Rahmen className={n.seite}>
       {inhalt}
       <NeuKopf />
       <Regie />
       <div className="site-scope" style={{ display: "contents" }}><NeuFuss /><SiteChat neu /></div>
-    </main>
+    </Rahmen>
   );
 }

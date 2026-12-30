@@ -2,7 +2,7 @@
 /* Aufklappende Streifen. --w: Breite des offenen Feldes; die Szene behält sie immer, dadurch bricht beim Auf- und Zuklappen nichts um.
    Gründe bewusst fast weiß (Stefan, 30.12.2026: „dezenter"), Farbe tragen nur Zeichen und Inhalt. */
 .block { --n: 8; --zu: 64px; --luft: 10px; position: relative; background: var(--papier); padding: var(--ab) 0 0; letter-spacing: -.012em; }
-.block h2 { margin: 0 0 var(--ab-kopf); text-align: center; font-size: var(--h2); line-height: 1.08; font-weight: 540 !important; letter-spacing: -.042em; color: var(--tinte); }
+.block h2 { margin: 0 0 var(--ab-kopf); text-align: center; font-size: var(--h2); line-height: 1.08; font-weight: 450 !important; letter-spacing: -.042em; color: var(--tinte); }
 .block h2 span { color: #97979d; }
 .reihe { width: var(--breit); height: clamp(500px, 36vw, 600px); margin-inline: auto; display: flex; gap: var(--luft); container-type: inline-size; }
 .feld { --w: calc(100cqw - (var(--n) - 1) * (var(--zu) + var(--luft))); position: relative; flex: 0 0 var(--zu); min-width: 0; border-radius: 20px; overflow: hidden; isolation: isolate; background: var(--grund); transition: flex-basis .75s cubic-bezier(.3, .9, .25, 1); }
@@ -18,15 +18,24 @@
 .text { position: absolute; left: 0; bottom: 0; z-index: 2; box-sizing: border-box; width: calc(var(--w) * .43); height: 100%; padding: 32px 0 36px 38px; display: flex; flex-direction: column; align-items: flex-start; opacity: 0; visibility: hidden; transition: opacity .15s, visibility 0s .15s; }
 .feld:has(input:checked) .text { opacity: 1; visibility: visible; transition: opacity .5s .3s, visibility 0s; }
 .text > small { margin-bottom: auto; font-size: 15px; font-weight: 560; color: var(--blau); }
-.block h3 { margin: 0; font-size: clamp(30px, 2.7vw, 42px); line-height: 1.1; font-weight: 550 !important; letter-spacing: -.036em; color: var(--tinte); text-wrap: balance; }
+.block h3 { margin: 0; font-size: clamp(30px, 2.7vw, 42px); line-height: 1.1; font-weight: 460 !important; letter-spacing: -.036em; color: var(--tinte); text-wrap: balance; }
 .text p { max-width: 27em; margin: 14px 0 0; font-size: 17px; line-height: 1.5; font-weight: 460; color: #4d4d54; }
 .text a { display: inline-flex; align-items: center; margin-top: 18px; font-size: 16px; font-weight: 580; color: var(--tinte); text-decoration: none; }
 .text a::after { content: ""; width: 6px; height: 10px; margin-left: 8px; background: currentColor; mask: var(--spitze) center / contain no-repeat; -webkit-mask: var(--spitze) center / contain no-repeat; transition: transform .25s; }
 .text a:hover::after { transform: translateX(3px); }
 
-/* Ein Grund für alle: zu ist jedes Feld ruhig grau, offen bekommt es einen Hauch Blau (Stefan, 30.12.2026: Farben ruhiger). */
-.feld { --grund: #f2f4f8; } .feld:has(input:checked) { --grund: linear-gradient(155deg, #f1f7ff, #e4eefc); }
-.feld:not(:has(input:checked)):hover { --grund: #e9eef6; }
+/* Felder weiß mit feiner Linie; die Grafik sitzt in einem eigenen Feld im Verlauf der Seide, je Posten in einem anderen Ton (Stefan, 30.12.2026, 20 Uhr). */
+.feld { --grund: #fff; box-shadow: inset 0 0 0 1px #e9eaee; }
+.feld:not(:has(input:checked)):hover { --grund: #f6f8fc; }
+.szene::before { content: ""; position: absolute; z-index: -1; inset: 14px 14px 14px 45%; border-radius: 14px; background: var(--ton); }
+.feld { --ton: linear-gradient(150deg, #dcecff, #a9cdfb 55%, #e9f3ff); }
+.feld:nth-child(8n + 2) { --ton: linear-gradient(150deg, #2f6fe4, #7fb6fb 60%, #cfe4ff); }
+.feld:nth-child(8n + 3) { --ton: linear-gradient(160deg, #e3f4fb, #a8dcec 55%, #d6ecfb); }
+.feld:nth-child(8n + 4) { --ton: linear-gradient(140deg, #1d45b8, #4b86ee 60%, #a9cdfb); }
+.feld:nth-child(8n + 5) { --ton: linear-gradient(150deg, #eef1f6, #c9d3e4 55%, #e6ecf6); }
+.feld:nth-child(8n + 6) { --ton: linear-gradient(155deg, #cfe2ff, #6aa9f7 60%, #dcecff); }
+.feld:nth-child(8n + 7) { --ton: linear-gradient(150deg, #dfe6fb, #9db1ee 55%, #e8eefc); }
+.feld:nth-child(8n + 8) { --ton: linear-gradient(145deg, #10307f, #2f6fe4 60%, #8fc0fb); }
 
 .karte { background: #fff; border-radius: 1.1em; box-shadow: 0 0 0 1px rgb(20 40 100 / .05), 0 1.4em 2.8em -1.8em rgb(20 40 100 / .28); }
 .karte header, .karte footer { display: flex; justify-content: space-between; align-items: center; gap: 1em; }
@@ -80,6 +89,7 @@
   .feld label { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 0 20px 0 16px; font-size: 17px; }
   .feld label > span:last-child { writing-mode: initial; transform: none; }
   .feld label::after { content: ""; width: 7px; height: 12px; margin-left: auto; rotate: 90deg; background: #8a8a92; mask: var(--spitze) center / contain no-repeat; -webkit-mask: var(--spitze) center / contain no-repeat; }
+  .szene::before { inset: 10px 10px 17.4em; }
   .szene { left: 0; transform: none; bottom: auto; height: var(--offen); font-size: clamp(12px, calc(var(--w) / 27), 17px); padding: 1.1em 1.1em 15.2em; }
   .text { width: 100%; height: var(--offen); padding: 0 22px 24px; justify-content: flex-end; } .text > small { margin-bottom: 8px; }
   .block h3 { font-size: 27px; } .text p { margin-top: 8px; }

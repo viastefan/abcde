@@ -1150,6 +1150,8 @@ export const SITE_PL: Dict = {
   "site.hb.objekte": "Obiekty",
   "site.bt.h2a": "Wszystko dla Twojej firmy.",
   "site.bt.h2b": "W jednej aplikacji.",
+  "site.neu.st.h2a": "Czas pracy, grafik i zespół.",
+  "site.neu.st.h2b": "W jednej aplikacji dla Twojej firmy sprzątającej.",
   "site.bt.a.t": "Po prostu to powiedz.",
   "site.bt.a.p": "Nello zna Twój grafik, zespół i obiekty. Pytasz jak kolegę, Nello przygotowuje, a Ty zatwierdzasz.",
   "site.bt.a.q": "Kto może jutro rano przejąć gabinet?",

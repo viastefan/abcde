@@ -25,7 +25,7 @@ vec3 dreheX(vec3 p, float w){ float c = cos(w), s = sin(w); return vec3(p.x, c*p
 vec3 ort3(vec2 g){
   vec2 s = rund(g);
   float hoch = smoothstep(-.2, 1., s.y);
-  vec3 p = vec3(s.x*(1. - tropfen*.3*hoch*hoch), s.y + tropfen*(.15*hoch*hoch - .05), 0.);
+  vec3 p = vec3(s.x*(1. - tropfen*.42*hoch*hoch), s.y + tropfen*(.22*hoch*hoch - .07), 0.); // oben deutlicher zum Tropfen (Stefan, 30.12.2026, 20 Uhr)
   float frei = 1. - ruhe;
   // Freies Falten: Drehung hängt vom Ort ab, dadurch rollt und verdreht sich der Stoff.
   float w1 = frei*(.55*sin(t*.31) + .95*sin(t*.47 + 1.)*sin(1.5*s.y + t*.6) + .8*sin(t*.23 + 2.)*s.x);
@@ -98,7 +98,8 @@ void main(){
   dichte *= mix(1., .72 + .28*sin(1.4*y - t*.2), .8);
   // Als Behälter hinter der App: neutrales, zartes Grau mit ruhigem Schimmer, ohne Blau und Rosa (Stefan, 30.12.2026: "will diese Farbkombi nicht"). Die Farbe weicht früh, damit auf dem Weg dorthin nichts bunt aufblitzt.
   float flach = smoothstep(.35, .95, auf), weit = smoothstep(-1.1, 1.1, m.x + .3*m.y + .1*sin(1.6*m.y + t*.2));
-  c = mix(c, mix(vec3(.835, .845, .865), vec3(.895, .9, .912), weit), smoothstep(.12, .55, auf));
+  // Als Behälter hinter der App jetzt wie Nellos Orbit unten rechts: helles Blau mit der Seidenfalte (Stefan, 30.12.2026, 20 Uhr), kein Grau mehr.
+  c = mix(c, mix(mix(c, vec3(.72, .84, 1.), .55), vec3(.93, .96, 1.), weit*.8), smoothstep(.12, .55, auf));
   dichte = mix(dichte, .7 + .04*sin(1.4*y - t*.2), flach);
   float dicke = min(1./max(abs(nz), .1), 7.);
   float s = 1. - exp(-dichte*kraft*(.55*dicke + .45*dicke*dicke*.5 + .25)*mix(1., 1.25, auf));
@@ -126,12 +127,12 @@ void main(){
       farbe = max(farbe/g - (1. - deckung), 0.);
     }
     float einer = mix(einzel.x, einzel.y, vorn);
-    float da = bilder*(1. - smoothstep(mix(.8, .95, einer), mix(.995, 1., einer), e))*smoothstep(.12, .5, abs(nz));
+    float da = bilder*(1. - smoothstep(mix(.93, .95, einer), mix(.999, 1., einer), e))*smoothstep(.06, .3, abs(nz)); // Bilder bis an den Rand, keine leere Stelle oben
     farbe *= da; deckung *= da;
     // Der Stoff liegt hauchdünn über den Bildern, in den Falten kräftig.
     // In die Fläche geprägt wie das S in der App (Stefan, 30.12.2026; iOS Pressed): fast farblos, innen ein weicher Schatten von oben, unten eine helle Kante.
     float glasig = 1. - smoothstep(.2, .7, auf);
-    vec3 cg = mix(c, vec3(.93, .95, .98), .86*glasig);
+    vec3 cg = mix(c, vec3(1.), .97*glasig); // kein Grau mehr zwischen den Bildern (Stefan: "eingebettet weiß alles")
     float ueber = s*mix(1., mix(.34, .1, einer), deckung*smoothstep(.45, .95, abs(nz)))*mix(1., .2, glasig);
     f = vec4(cg*ueber + farbe*(1. - ueber), ueber + deckung*(1. - ueber));
   }
@@ -143,12 +144,12 @@ void main(){
     vec2 zf = vec2(-.3, 1.)*tief;                             // die Form sitzt oben links, unten rechts bleibt die Kante frei
     float df = length(m - zf) - (1. - 1.044*tief - .006), aa = max(fwidth(df), .0015);
     float form = 1. - smoothstep(-aa, aa, df);
-    vec3 koerper = mix(vec3(.996, .996, .997), vec3(.978, .981, .987), smoothstep(-1., 1., m.y + .25*m.x*m.x));   // weiß wie der Grund der Seite
+    vec3 koerper = mix(vec3(1.), vec3(.992, .994, .997), smoothstep(-1., 1., m.y + .25*m.x*m.x));   // weiß wie der Grund der Seite
     vec4 g = f + vec4(koerper, 1.)*(1. - f.a);                // Bilder und Stoff liegen auf dem Körper
     // Schatten innen: dunkel, wo die nach unten rechts geschobene Form nicht hinreicht, weich auslaufend.
     float ds = (1. - 1.044*tief) - length(m - zf - vec2(.45, -1.5)*tief*1.7);
     // Kein dunkler Schatten (Stefan, 30.12.2026, 18:30: "gesamt einbetten, kein schwarzer Schatten darin"): nur ein Hauch kühler Ton an der oberen Kante, den Rest macht das Licht.
-    float schatten = .05*(1. - smoothstep(-.05, .1, ds)) + .03*(1. - smoothstep(-.02, .4, ds));
+    float schatten = .045*(1. - smoothstep(-.05, .1, ds)) + .012*(1. - smoothstep(-.02, .4, ds));
     g.rgb *= 1. - schatten*vec3(1., .78, .5);
     // Ein ruhiges Licht wandert ab und zu quer darüber (in der App "sweep": im Hellen ein Hauch Dunkel).
     float zug = fract(t/7.), wo = mix(-1.9, 1.9, smoothstep(0., .42, zug));

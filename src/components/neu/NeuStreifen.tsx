@@ -65,7 +65,7 @@ export default async function NeuStreifen() {
   ];
   return (
     <section className={s.block} aria-labelledby="neu-streifen">
-      <h2 id="neu-streifen">{t("site.bt.h2a")}<br /><span>{t("site.bt.h2b")}</span></h2>
+      <h2 id="neu-streifen">{t("site.neu.st.h2a")}<br /><span>{t("site.neu.st.h2b")}</span></h2>
       <Aufklappen className={s.reihe}>
         {felder.map((f, i) => (
           <article key={f.k} className={`${s.feld} ${s[f.k]}`} data-feld>

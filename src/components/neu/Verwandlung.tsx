@@ -42,7 +42,7 @@ export default function Verwandlung({ children, aria, app, locale }: { children:
     let wahl = 0, von = 0, zu = 0, w = 0, einzel = 0, klein = false;
     const ziel = [0, 0], z = [0, 0];
     // Maus auf Nello, in Radien ab seiner Mitte, y nach unten. `nah` 0 bis 1: wie stark die Seide nachgibt.
-    const maus = { x: 9, y: 9, vx: 0, vy: 0, zx: 9, zy: 9 }, ort = { x: 0, y: 0, r: 1 };
+    const maus = { x: 9, y: 9, vx: 0, vy: 0, zx: 9, zy: 9 }, ort = { x: 0, y: 0, r: 1 }, dreh = { x: 0, y: 0 };
     let nah = 0;
     const m = { b: 1, h: 1, kx: 0, ky: 0, r: 200, tx: 0, ty: 0, tb: 1, th: 1, fb: 1, ecke: 28 };
 
@@ -91,7 +91,7 @@ export default function Verwandlung({ children, aria, app, locale }: { children:
         x, y, t: 8 + zeit, radius: r, ruhe: mix(mix(0.92, 0.8, nah), 1, Math.max(auf, einzel * 0.55)) /* fast rund wie die echte Kugel, unter der Maus gibt sie nach */, auf, tropfen: (1 - weich(0.05, 0.4, v)) * (1 - einzel * 0.6) /* im Kopf leicht ein Wassertropfen, beim Öffnen und bei einem einzelnen Bildschirm rund */, maus: [maus.x, -maus.y, nah * ruhe * 0.55], kraft: mix(1.15, 1, auf),
         halbB: m.tb / 2, halbH: m.th / 2, ecke: m.ecke, bilder: 1 - weich(0.22, 0.52, v),
         von, zu, wechsel: w * w * (3 - 2 * w), format: klein ? [0.41, 0.888, 0.1, 0.022] : [0.84, 0.525, 0.03, 0],
-        bildX: 0.225 + zeit * 0.0042 + z[0] * 0.01, bildY: 0.31 + zeit * 0.0028 - z[1] * 0.014,
+        bildX: 0.225 + zeit * 0.0042 + z[0] * 0.01 + dreh.x, bildY: 0.31 + zeit * 0.0028 - z[1] * 0.014 + dreh.y,
       }, m.b, m.h);
     };
 
@@ -128,6 +128,8 @@ export default function Verwandlung({ children, aria, app, locale }: { children:
       if (Math.hypot(maus.zx - ax, maus.zy - ay) > 1.2) { maus.x = maus.zx; maus.y = maus.zy; maus.vx = maus.vy = 0; }
       else { maus.x += (maus.zx - ax) * g; maus.y += (maus.zy - ay) * g; if (dt > 0) { maus.vx = (maus.x - ax) / dt; maus.vy = (maus.y - ay) / dt; } }
       nah += (Number(Math.hypot(maus.x, maus.y) < 1.1) - nah) * (1 - Math.exp(-dt * 4));
+      // Unter der Maus dreht sich die Kugel weiter in die Richtung, in der die Maus von der Mitte steht (Stefan, 30.12.2026).
+      dreh.x += maus.x * nah * dt * 0.07; dreh.y += maus.y * nah * dt * 0.06;
       wechseln(dt); zeichnen(fort);
       bild = requestAnimationFrame(lauf);
     };

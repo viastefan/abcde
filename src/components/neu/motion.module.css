@@ -2,10 +2,10 @@
 @property --std { syntax: "<integer>"; inherits: true; initial-value: 4; }
 @property --min { syntax: "<integer>"; inherits: true; initial-value: 26; }
 .karten { --f: cubic-bezier(.2, 1.35, .35, 1); --d: 9s; padding-top: var(--ab); letter-spacing: -.012em; }
-.karten h2 { margin: 0 var(--rand) var(--ab-kopf); text-align: center; font-size: var(--h2); line-height: 1.08; font-weight: 540 !important; letter-spacing: -.042em; color: var(--tinte); text-wrap: balance; } .karten h2 span { color: #97979d; }
+.karten h2 { margin: 0 var(--rand) var(--ab-kopf); text-align: center; font-size: var(--h2); line-height: 1.08; font-weight: 450 !important; letter-spacing: -.042em; color: var(--tinte); text-wrap: balance; } .karten h2 span { color: #97979d; }
 .karten > div { width: var(--breit); margin-inline: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 1.7vw, 28px); }
 .karten a { min-width: 0; color: inherit; text-decoration: none; } .karten a:focus-visible { outline: 2px solid var(--blau); outline-offset: 4px; border-radius: 22px; }
-.karten h3 { display: inline; font-size: clamp(19px, 1.5vw, 24px); line-height: 1.3; font-weight: 580 !important; letter-spacing: -.025em; color: var(--tinte); background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .35s; } .karten a:hover h3 { background-size: 100% 1px; }
+.karten h3 { display: inline; font-size: clamp(19px, 1.5vw, 24px); line-height: 1.3; font-weight: 490 !important; letter-spacing: -.025em; color: var(--tinte); background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .35s; } .karten a:hover h3 { background-size: 100% 1px; }
 .karten p { margin: 8px 0 0; font-size: 16px; line-height: 1.5; font-weight: 460; color: var(--leise); } .karten p b { margin-right: 12px; font-weight: 580; color: var(--tinte); }
 .bild { position: relative; aspect-ratio: 1; margin-bottom: 20px; border-radius: 22px; overflow: hidden; container-type: inline-size; isolation: isolate; background: #f1f1f2; }
 .bild > div { position: absolute; inset: 0; font-size: 4cqw; line-height: 1.3; color: var(--tinte); }

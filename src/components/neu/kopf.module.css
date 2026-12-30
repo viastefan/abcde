@@ -4,7 +4,8 @@
 .app { letter-spacing: -.012em; color: var(--tinte); }
 .kopf.kopf.kopf { position: fixed !important; inset: 0 0 auto; z-index: 60; min-height: 0; height: 0; background: none; }
 .kopf :global(.neu-start) { display: none; }
-.kopf :global(.s-flach) { display: block; flex: none; width: auto; height: 1.5em; }
+.kopf :global(.s-flach) { display: block; flex: none; width: auto; height: 1.5em; color: var(--taste); }
+.kopf :global(.site-brand) { zoom: .88; }
 /* Handy (Stefan, 30.12.2026, 18:09): genau die Kopfzeile der Unterseiten, also Logo mit Schriftzug, Code und die runde Menü-Taste. Keine eigene Start-Taste mehr, das Menü fährt aus wie dort. */
 /* Beim Scrollen bleibt der Kopf weiß, als flüssiges Glas (Stefan, 30.12.2026). */
 .kopf:not([data-oben]) :global(header.site-head:not(:has(.site-menu.is-open))) { background: rgb(255 255 255 / .68) !important; -webkit-backdrop-filter: saturate(1.8) blur(22px) !important; backdrop-filter: saturate(1.8) blur(22px) !important; border-bottom-color: rgb(20 30 60 / .05) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), inset 0 -1px 0 rgb(255 255 255 / .5), 0 14px 30px -26px rgb(20 40 100 / .4); }
@@ -46,3 +47,6 @@
 
 /* Ausgefahrenes Menü am Handy: gerade Unterkante, ohne runde Ecken (Stefan, 30.12.2026, 19 Uhr). So viele :not(), weil styles/film.css die Ecken mit 18 davon setzt. */
 :global(html):not(#_0):not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9):not(#_10):not(#_11):not(#_12):not(#_13):not(#_14):not(#_15):not(#_16):not(#_17):not(#_18):not(#_19) .kopf :global(.site-menu) { border-radius: 0 !important; }
+
+/* Alle blauen Tasten im selben Blau (Stefan, 30.12.2026, 20 Uhr). */
+:global(html):not(#_0):not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8):not(#_9):not(#_10):not(#_11):not(#_12):not(#_13):not(#_14):not(#_15):not(#_16):not(#_17):not(#_18):not(#_19) .kopf :global(a.site-cta) { background: var(--taste) !important; color: #fff !important; }
