@@ -1,5 +1,5 @@
 /* Die App im Fenster der neuen Startseite (NeuApp.tsx). Alle Maße in em; das Fenster ist rund 71 × 45 em. Nur Weiß und Grau, Farbe selten. */
-.app { --g: #fff; --l: #ececef; --blau: #3f95f2; --blau-2: #2f84e2; --k: #8b8b93; --t: #141414; position: absolute; inset: 0; display: grid; grid-template-columns: 12.6em minmax(0, 1fr); font-size: 1.4cqw; line-height: 1.3; letter-spacing: -.012em; color: var(--t); background: var(--g); text-align: left; user-select: none; -webkit-user-select: none; }
+.app { --g: #fff; --l: #ececef; --blau: #3f95f2; --blau-2: #2f84e2; --k: #8b8b93; --t: #141414; position: absolute; inset: 0; display: grid; grid-template-columns: 12.6em minmax(0, 1fr); font-size: 1.4cqw; line-height: 1.3; letter-spacing: -.012em; color: var(--t); background: #f2f2f4; text-align: left; user-select: none; -webkit-user-select: none; }
 .app button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; text-align: inherit; }
 .app button:focus-visible { outline: .14em solid var(--t); outline-offset: .12em; }
 .app b { font-weight: 600; } .app small { font-size: .78em; color: var(--k); font-weight: 470; } .app p { margin: 0; }
@@ -14,14 +14,15 @@
 .seite nav { display: grid; gap: .15em; margin-top: 1em; }
 .seite nav button { display: flex; align-items: center; gap: .65em; height: 2.35em; padding: 0 .65em; border-radius: .7em; font-size: .92em; font-weight: 520; color: #5d5d65; transition: background .2s, color .2s; }
 .seite nav svg { width: 1.3em; height: 1.3em; }
-.seite nav button:hover { background: #f3f3f5; color: var(--t); }
-.seite nav button[aria-current] { background: #f0f0f2; color: var(--t); }
+.seite nav button:hover { background: #eaeaed; color: var(--t); }
+.seite nav button[aria-current] { background: #fff; color: var(--t); box-shadow: 0 .06em .14em rgb(22 34 66 / .1); }
 .ich { display: flex; align-items: center; gap: .6em; margin-top: auto; padding: .45em; border-radius: .8em; font-size: .86em; min-width: 0; } .ich > span:last-child { display: grid; min-width: 0; } .ich b, .ich small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kopf { flex: none; display: grid; place-items: center; width: 2.5em; height: 2.5em; border-radius: 50%; background: #e9e9ec; font-size: .72em; font-weight: 620; letter-spacing: 0; color: #5d5d65; }
 .inhalt .kopf { background: #f5f5f7; }
 
 /* Inhalt: weißer Kasten mit runden Ecken, Rand oben, rechts und unten */
-.inhalt { position: relative; background: #f7f7f8; overflow: hidden; }
+/* Der Inhalt liegt als eigener runder Kasten in der grauen Fläche, mit Rand oben, rechts und unten (Stefan, 31.12.2026, wie in der Vorlage). */
+.inhalt { position: relative; margin: .6em .6em .6em 0; border-radius: 1.1em; background: #fbfbfc; box-shadow: 0 0 0 .07em rgb(22 34 66 / .06), 0 .1em .25em rgb(22 34 66 / .05); overflow: hidden; }
 .blatt { position: absolute; inset: 0; padding: 1.5em 1.7em; animation: blatt .45s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes blatt { from { opacity: 0; transform: translateY(.5em); } }
 .blatt h2 { margin: 0 0 .6em; font-size: 1.62em; line-height: 1.2; font-weight: 580; letter-spacing: -.032em; } .blatt h2 span { color: #a2a2a9; font-weight: 520; }
