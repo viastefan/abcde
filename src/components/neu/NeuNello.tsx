@@ -24,7 +24,7 @@ export default async function NeuNello() {
             {PLAN.map(([z, o, p]) => <div key={z}><time>{z}</time><span><strong>{o}</strong><small>{p}</small></span></div>)}
           </div>
           <div className={s.chat}>
-            <div><NelloSeide size={30} ruhe={0.8} /><b>Nello</b></div>
+            <div><NelloSeide size={36} /><b>Nello</b></div>
             <p className={s.ich}>{t("site.bt.a.q")}</p>
             <i className={s.denkt}><NelloSeide size={22} /><u /><u /><u /></i>
             <p>{t("site.bt.a.a")}</p>
@@ -34,7 +34,7 @@ export default async function NeuNello() {
         </div>
       </div>
       <div className={s.drei}>
-        <article><h3>{t("site.av2.s1.t")}</h3><p>{t("site.av2.s1.p")}</p><div aria-hidden><span className={s.eingabe}><NelloSeide size={26} ruhe={0.8} /><em>{t("site.av2.s1.ex")}</em><u /></span></div></article>
+        <article><h3>{t("site.av2.s1.t")}</h3><p>{t("site.av2.s1.p")}</p><div aria-hidden><span className={s.eingabe}><NelloSeide size={32} /><em>{t("site.av2.s1.ex")}</em><u /></span></div></article>
         <article><h3>{t("site.av2.s2.t")}</h3><p>{t("site.av2.s2.p")}</p><div aria-hidden><Ki n={4} /><span className={s.kachel}><img src="/icons/icon-192.png?v=101" alt="" /></span></div></article>
         <article><h3>{t("site.av2.s3.t")}</h3><p>{t("site.av2.s3.p")}</p><div aria-hidden><span className={s.ja}><b>{t("site.av2.s3.q")}</b><small>Büro am Stadtpark · 06:00–10:00</small><em>{t("site.av2.s3.ja")}</em><em>{t("site.av2.s3.nein")}</em></span></div></article>
       </div>

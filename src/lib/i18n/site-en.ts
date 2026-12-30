@@ -39,6 +39,7 @@ export const SITE_EN: Dict = {
   "site.neu.s3": "Nello plans,|you approve.",
   "site.neu.s4": "Hours logged,|breaks included,|timesheet|done.",
   "site.neu.s5": "Team, schedule|and sites|in one app.",
+  "site.neu.s6": "For the DACH region,|by a team|from Bavaria.",
   "site.neu.alle": "All views",
   "site.neu.f.nello": "Nello",
   "site.neu.f.schicht": "Shift",

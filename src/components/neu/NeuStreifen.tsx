@@ -31,7 +31,7 @@ export default async function NeuStreifen() {
   const felder: { k: string; titel: string; text: string; bild: ReactNode; link?: [string, string] }[] = [
     { k: "nello", titel: t("site.bt.a.t"), text: t("site.bt.a.p"), link: ["/ki", t("site.bt.a.link")], bild: (
       <div className={`${s.karte} ${s.chat}`}>
-        <header><NelloSeide size={26} ruhe={1} /><b>Nello</b></header>
+        <header><NelloSeide size={32} /><b>Nello</b></header>
         <p className={s.du}>{t("site.bt.a.q")}</p>
         <div className={s.antwort}><span className={s.tippt}><i /><i /><i /></span><p className={s.er}>{t("site.bt.a.a")}</p></div>
         <small className={s.quelle}>{t("site.av2.ok")}</small>
@@ -73,7 +73,7 @@ export default async function NeuStreifen() {
         {felder.map((f, i) => (
           <article key={f.k} className={`${s.feld} ${s[f.k]}`} data-feld>
             <input type="radio" name="neu-feld" id={`neu-${f.k}`} defaultChecked={i === 0} aria-label={t(`site.neu.f.${f.k}`)} />
-            <label htmlFor={`neu-${f.k}`} aria-hidden><SiteIcon name={ZEICHEN[f.k]} size={26} seide /><span>{t(`site.neu.f.${f.k}`)}</span></label>
+            <label htmlFor={`neu-${f.k}`} aria-hidden><SiteIcon name={ZEICHEN[f.k]} size={40} /><span>{t(`site.neu.f.${f.k}`)}</span></label>
             <div className={s.szene} aria-hidden={f.k === "standort" ? undefined : true}>{f.bild}</div>
             <div className={s.text}>
               <small>{t(`site.neu.f.${f.k}`)}</small>

@@ -50,6 +50,7 @@ export const SITE_DE: Dict = {
   "site.neu.s3": "Nello plant,|du gibst frei.",
   "site.neu.s4": "Stunden erfasst,|Pausen dabei,|Stundenzettel|fertig.",
   "site.neu.s5": "Team, Plan|und Objekte|in einer App.",
+  "site.neu.s6": "Für den DACH-Raum,|von einem Team|aus Bayern.",
   "site.neu.alle": "Alle Ansichten",
   "site.neu.f.nello": "Nello",
   "site.neu.f.schicht": "Schicht",

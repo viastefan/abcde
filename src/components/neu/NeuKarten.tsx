@@ -44,14 +44,14 @@ export default async function NeuKarten() {
           <i data-f="neu" style={{ gridArea: "3 / 3" }}>06–10</i>
         </div>
       </div>
-      <span className={s.satz}><NelloSeide size={30} ruhe={0.8} /><em>{t("site.av2.s1.ex")}</em><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M6 11l6-6 6 6" /></svg></i></span>
+      <span className={s.satz}><NelloSeide size={36} /><em>{t("site.av2.s1.ex")}</em><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M6 11l6-6 6 6" /></svg></i></span>
       <Zeiger className={s.z2} />
     </>],
     k3: ["/konnektoren", <>
       <div className={s.chat}>
         <header>{KI.map(([id, f], i) => <i key={id} style={{ "--f": f, "--i": i } as CSSProperties}><BrandLogo id={id} size={18} /></i>)}<span><SFlach />Stundello<u /></span></header>
         <p className={s.ich}>{t("site.bt.a.q")}</p>
-        <span className={s.werkzeug}><SFlach /><b>Stundello</b><Haken /></span>
+        <span className={s.werkzeug}><NelloSeide size={22} /><b>Nello</b><Haken /></span>
         <div className={s.antwort}>
           <p>{t("site.bt.a.a")}</p>
           <span className={s.zeile}><u>LB</u><span><b>Lena Beispiel</b><small>Praxis Dr. Sommer</small></span><time>06:00–08:00</time></span>

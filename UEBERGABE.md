@@ -5,6 +5,14 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., 8 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Regeln von Stefan: nie blaue Linien um Felder oder Kästen. Feste Schriftgrößen auf der ganzen Seite: Titel --t1 (18 px), Text --t2 (16 px, Zeilenhöhe 1.4, grau --t2f), gesetzt in neu.module.css. H2 etwas kleiner und enger.
+- Streifen: geschlossene Felder flach und grau, Zeichen in die Fläche geprägt, am Handy runder Pfeil, Text immer unten links.
+- Nello sieht überall aus wie unten rechts (NelloSeide ohne `ruhe`). In der Konnektoren-Karte überlegt Nello statt des Stundello-Zeichens.
+- Kugel im Kopf hellblau wie der Himmel (seide.ts, `koerper`), weiter rechts. Zeile „Verbindet sich mit" blasser.
+- Stundenzettel zählt hoch (nl-hoch). Neuer Satz in der Überschrift: DACH-Raum, Team aus Bayern (site.neu.s6).
+
 ## Stand 31.12., 7 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
 
 - Fenster-Abschnitt: kein Behälter mehr hinter dem App-Fenster. Nello blendet aus, während das Fenster kommt; darüber blendet eine Überschrift ein (site.neu.fenster.a/b, vier Sprachen). Fenster kleiner und tiefer (--tt in neu.module.css ist die Höhe der Überschrift).

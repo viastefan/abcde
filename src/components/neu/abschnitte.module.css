@@ -1,6 +1,6 @@
 /* Neue Startseite ab dem dritten Block: Fotoreihen, Nello, Schluss. Farben und Breite kommen aus .seite (neu.module.css). */
 .fotos, .nello, .schluss { letter-spacing: -.012em; padding-top: var(--ab); }
-.fotos h2, .nello h2, .schluss h2 { margin: 0; font-size: var(--h2); line-height: 1.08; font-weight: 510 !important; letter-spacing: -.042em; color: var(--kopf, #26262b); text-wrap: balance; }
+.fotos h2, .nello h2, .schluss h2 { margin: 0; font-size: var(--h2); line-height: 1.08; font-weight: 510 !important; letter-spacing: -.05em; color: var(--kopf, #26262b); text-wrap: balance; }
 .fotos h2 { margin: 0 var(--rand) var(--ab-kopf); text-align: center; } .fotos h2 span { color: #97979d; }
 
 /* Zwei Reihen laufen gegeneinander, die Maus hält sie an. Jede Reihe liegt doppelt, darum gibt es keine Naht. */
@@ -38,7 +38,7 @@
 .drei { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px !important; }
 .drei article { display: flex; flex-direction: column; min-height: 350px; box-sizing: border-box; padding: 34px 34px 38px; border-radius: 26px; background: #f2f4f8; }
 .drei article > div { flex: 1; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 10px; padding-top: 28px; }
-.eingabe { display: flex; align-items: center; gap: 12px; padding: 15px 20px 15px 15px; border-radius: 99px; background: #fff; box-shadow: 0 0 0 1.5px #9cc8fb; font-size: 16px; font-weight: 520; line-height: 1.3; } .eingabe em { font-style: normal; } .eingabe u { width: 1.5px; height: 20px; background: var(--blau); animation: blink 1.1s steps(2) infinite; } @keyframes blink { to { opacity: 0; } }
+.eingabe { display: flex; align-items: center; gap: 12px; padding: 15px 20px 15px 15px; border-radius: 99px; background: #fff; box-shadow: 0 1px 2px rgb(22 34 66 / .08), 0 10px 20px -16px rgb(22 34 66 / .3); font-size: 16px; font-weight: 520; line-height: 1.3; } .eingabe em { font-style: normal; } .eingabe u { width: 1.5px; height: 20px; background: var(--blau); animation: blink 1.1s steps(2) infinite; } @keyframes blink { to { opacity: 0; } }
 .ja { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; width: 100%; max-width: 330px; box-sizing: border-box; padding: 20px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px rgb(20 40 100 / .05), 0 18px 36px -24px rgb(20 40 100 / .35); } .ja b, .ja small { grid-column: 1 / -1; } .ja b { font-size: 16px; font-weight: 580; } .ja small { margin: 2px 0 14px; font-size: 14px; color: var(--leise); }
 .ja em { display: grid; place-items: center; min-height: 40px; border-radius: 12px; background: #efeff2; font-style: normal; font-size: 15px; font-weight: 580; } .ja em:first-of-type { background: var(--blau); color: #fff; }
 
@@ -72,7 +72,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .chat .ich { animation: nl-frage 10s infinite both; } .chat .denkt { animation: nl-denkt 10s infinite both; } .chat .denkt u { animation: nl-punkt 1s infinite; } .chat .denkt u:nth-of-type(2) { animation-delay: .15s; } .chat .denkt u:nth-of-type(3) { animation-delay: .3s; }
   .chat p:not(.ich) { animation: nl-antwort 10s infinite both; } .chat small { animation: nl-quelle 10s infinite both; }
-  .plan > div:first-of-type { animation: nl-zeile 10s infinite both; } .zettel b { animation: nl-zahl 10s infinite both; }
+  .plan > div:first-of-type { animation: nl-zeile 10s infinite both; } .zettel b { position: relative; color: transparent; animation: nl-hoch 10s infinite both; } .zettel b::after { content: counter(g) "," counter(k) " h"; counter-reset: g var(--zg) k var(--zk); position: absolute; inset: 0; color: #fff; font-variant-numeric: tabular-nums; }
 }
 @keyframes nl-frage { 0%, 4% { opacity: 0; transform: translateY(10px) scale(.97); } 9%, 94% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
 @keyframes nl-denkt { 0%, 12% { opacity: 0; } 15%, 30% { opacity: 1; } 33%, 100% { opacity: 0; } }
@@ -81,3 +81,11 @@
 @keyframes nl-quelle { 0%, 44% { opacity: 0; } 50%, 94% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes nl-zeile { 0%, 36%, 96%, 100% { background: #f1f4f9; box-shadow: none; } 44%, 90% { background: #fff; box-shadow: 0 0 0 1.5px var(--blau), 0 10px 20px -14px rgb(20 60 160 / .5); } }
 @keyframes nl-zahl { 0%, 50%, 100% { transform: none; } 56% { transform: scale(1.06); } 64% { transform: none; } }
+
+/* Der Stundenzettel zählt hoch: schnell los, weich ins Ziel (Stefan, 31.12.2026). Ohne Bewegung steht die fertige Zahl da. */
+@property --zg { syntax: "<integer>"; inherits: true; initial-value: 142; }
+@property --zk { syntax: "<integer>"; inherits: true; initial-value: 5; }
+@keyframes nl-hoch { 0%, 6% { --zg: 0; --zk: 0; opacity: 1; animation-timing-function: cubic-bezier(.12, .8, .2, 1); } 34%, 96% { --zg: 142; --zk: 5; opacity: 1; } 100% { --zg: 142; --zk: 5; opacity: 0; } }
+/* Feste Größen wie überall. */
+.gross > p, .drei article > p { font-size: var(--t2); line-height: 1.4; font-weight: 540; color: var(--t2f); }
+.drei article > h3 { font-size: var(--t1); line-height: 1.25; font-weight: 620 !important; letter-spacing: -.024em; }

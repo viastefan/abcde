@@ -133,7 +133,7 @@ void main(){
     // Der Stoff liegt hauchdünn über den Bildern, in den Falten kräftig.
     // In die Fläche geprägt wie das S in der App (Stefan, 30.12.2026; iOS Pressed): fast farblos, innen ein weicher Schatten von oben, unten eine helle Kante.
     float glasig = 1. - smoothstep(.2, .7, auf);
-    vec3 cg = mix(c, vec3(1.), .97*glasig); // kein Grau mehr zwischen den Bildern (Stefan: "eingebettet weiß alles")
+    vec3 cg = mix(c, mix(vec3(.955, .972, 1.), vec3(.80, .885, 1.), smoothstep(-1., 1., m.y)), .97*glasig); // kein Grau mehr zwischen den Bildern (Stefan: "eingebettet weiß alles")
     float ueber = s*mix(1., mix(.34, .1, einer), deckung*smoothstep(.45, .95, abs(nz)))*mix(1., .2, glasig);
     f = vec4(cg*ueber + farbe*(1. - ueber), ueber + deckung*(1. - ueber));
   }
@@ -145,7 +145,7 @@ void main(){
     vec2 zf = vec2(-.3, 1.)*tief;                             // die Form sitzt oben links, unten rechts bleibt die Kante frei
     float df = length(m - zf) - (1. - 1.044*tief - .006), aa = max(fwidth(df), .0015);
     float form = 1. - smoothstep(-aa, aa, df);
-    vec3 koerper = mix(vec3(1.), vec3(.992, .994, .997), smoothstep(-1., 1., m.y + .25*m.x*m.x));   // weiß wie der Grund der Seite
+    vec3 koerper = mix(vec3(.955, .972, 1.), vec3(.80, .885, 1.), smoothstep(-1., 1., m.y + .25*m.x*m.x)); // hellblau wie der Himmel im Kopf, oben kräftiger: die Kugel sinkt in den Grund (Stefan, 31.12.2026)   // weiß wie der Grund der Seite
     vec4 g = f + vec4(koerper, 1.)*(1. - f.a);                // Bilder und Stoff liegen auf dem Körper
     // Schatten innen: dunkel, wo die nach unten rechts geschobene Form nicht hinreicht, weich auslaufend.
     float ds = (1. - 1.044*tief) - length(m - zf - vec2(.45, -1.5)*tief*1.7);

@@ -2,7 +2,7 @@
 /* Aufklappende Streifen. --w: Breite des offenen Feldes; die Szene behält sie immer, dadurch bricht beim Auf- und Zuklappen nichts um.
    Gründe bewusst fast weiß (Stefan, 30.12.2026: „dezenter"), Farbe tragen nur Zeichen und Inhalt. */
 .block { --n: 8; --zu: 64px; --luft: 10px; position: relative; background: var(--papier); padding: var(--ab) 0 0; letter-spacing: -.012em; }
-.block h2 { margin: 0 0 var(--ab-kopf); text-align: center; font-size: var(--h2); line-height: 1.08; font-weight: 510 !important; letter-spacing: -.042em; color: var(--kopf, #26262b); }
+.block h2 { margin: 0 0 var(--ab-kopf); text-align: center; font-size: var(--h2); line-height: 1.08; font-weight: 510 !important; letter-spacing: -.05em; color: var(--kopf, #26262b); }
 .block h2 span { color: #97979d; }
 .reihe { width: var(--breit); height: clamp(500px, 36vw, 600px); margin-inline: auto; display: flex; gap: var(--luft); container-type: inline-size; }
 .feld { --w: calc(100cqw - (var(--n) - 1) * (var(--zu) + var(--luft))); position: relative; flex: 0 0 var(--zu); min-width: 0; border-radius: 20px; overflow: hidden; isolation: isolate; background: var(--grund); transition: flex-basis .75s cubic-bezier(.3, .9, .25, 1); }
@@ -151,4 +151,22 @@
   .schicht .push { margin-top: calc(var(--bild) - 74px); }
   .ort { left: 22px; top: calc(var(--bild) - 44px); }
   .handys { bottom: auto; height: var(--bild); }
+}
+
+/* Stand 31.12., 8 Uhr (Stefan): nie eine blaue Linie; geschlossene Felder flach und grau, das offene weiß; Zeichen in die Fläche geprägt wie in der App; Titel und Text in den festen Größen --t1 und --t2. */
+.feld:has(input:focus-visible) { outline: none; }
+.feld:not(:has(input:checked)) { --grund: #f4f5f8; box-shadow: none; } .feld:not(:has(input:checked)):hover { --grund: #eef0f4; }
+.feld label { font-size: 15px; font-weight: 600; color: #44444b; }
+.feld label > :global(.si) { flex: none; display: grid; place-items: center; width: 40px !important; height: 40px !important; border-radius: 13px; background: #e9ecf2; box-shadow: inset 0 1.5px 3px rgb(22 34 66 / .17), inset 0 0 0 .5px rgb(22 34 66 / .05), 0 1px 0 #fff; }
+.feld label svg { width: 21px; height: 21px; } .feld label svg > g { filter: none; } .feld label svg g[fill] { display: none; } .feld label svg g[stroke] { stroke: #47577a; stroke-width: 1.9; }
+.block h3 { font-size: var(--t1) !important; line-height: 1.25; font-weight: 620 !important; letter-spacing: -.024em; }
+.text p { margin-top: 6px; font-size: var(--t2) !important; line-height: 1.4; font-weight: 540; color: var(--t2f); }
+.text a { margin-top: 12px; }
+@media (max-width: 1100px) {
+  .block { --zu: 60px; --luft: 6px; --offen: calc(var(--bild) + 216px); }
+  .feld { border-radius: 16px; }
+  .feld label { gap: 12px; padding: 0 14px 0 10px; font-size: 16px; }
+  .feld label::after { width: 28px; height: 28px; rotate: none; border-radius: 50%; mask: none; -webkit-mask: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.6l3 3 3-3' fill='none' stroke='%236b7280' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px no-repeat; }
+  /* Der Text steht immer unten links im Feld. */
+  .text { top: auto; bottom: 0; height: auto; padding: 0 22px 22px; justify-content: flex-end; }
 }

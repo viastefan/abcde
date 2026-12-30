@@ -39,6 +39,7 @@ export const SITE_RU: Dict = {
   "site.neu.s3": "Nello готовит,|вы решаете.",
   "site.neu.s4": "Часы учтены,|перерывы тоже,|табель|готов.",
   "site.neu.s5": "Команда, план|и объекты|в одном|приложении.",
+  "site.neu.s6": "Для региона DACH,|от команды|из Баварии.",
   "site.neu.alle": "Все экраны",
   "site.neu.f.nello": "Nello",
   "site.neu.f.schicht": "Смена",
