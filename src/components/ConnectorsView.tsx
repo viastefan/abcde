@@ -268,7 +268,7 @@ export default function ConnectorsView() {
               autoComplete="off"
               aria-label="Eigener Anthropic-API-Schlüssel"
             />
-            <button onClick={() => void saveByok()} disabled={busy || byokKey.trim().length < 20} className="shrink-0 rounded-full bg-primary px-5 text-[14px] font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50">
+            <button onClick={() => void saveByok()} disabled={busy || byokKey.trim().length < 20} className="shrink-0 rounded-full bg-fill px-5 text-[14px] font-semibold text-ink transition hover:bg-line disabled:opacity-50">
               Speichern
             </button>
           </div>

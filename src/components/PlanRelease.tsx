@@ -214,7 +214,7 @@ function AdminBoard({ rel, plus, onChanged }: { rel: AdminRelease; plus: boolean
 
       {wishes.length > 0 && (
         <div className="flex flex-col gap-2">
-          {wishes.map((q) => (
+          {wishes.map((q, n) => (
             <div key={q.id} className="rounded-2xl bg-primary-faint px-4 py-3">
               <p className="text-[15px] font-bold leading-snug">
                 {q.name}: {q.kind === "kann-nicht" ? "kann nicht" : q.kind === "andere-zeit" ? `lieber ${q.startTime}–${q.endTime} Uhr` : "Hinweis"}
@@ -222,7 +222,7 @@ function AdminBoard({ rel, plus, onChanged }: { rel: AdminRelease; plus: boolean
               {q.note && <p className="mt-0.5 text-[15px] font-medium leading-snug">„{q.note}"</p>}
               {q.proposal && <p className="mt-1 text-[14.5px] font-semibold leading-snug">Vorschlag: {q.proposal.name} · {q.proposal.why}</p>}
               <div className="mt-2.5 flex flex-wrap gap-2">
-                <button type="button" disabled={Boolean(busy)} onClick={() => void run(q.id, { action: "decide", requestId: q.id, accept: true })} className="h-10 rounded-full bg-ink px-4 text-[14.5px] font-bold text-paper disabled:opacity-50">
+                <button type="button" disabled={Boolean(busy)} onClick={() => void run(q.id, { action: "decide", requestId: q.id, accept: true })} className={`h-10 rounded-full px-4 text-[14.5px] font-bold disabled:opacity-50 ${n === 0 ? "bg-ink text-paper" : "bg-white/70 dark:bg-paper/40"}`}>
                   {q.kind === "kann-nicht" ? (q.proposal ? `An ${q.proposal.name.split(" ")[0]} geben` : "Freigeben") : "Übernehmen"}
                 </button>
                 <button type="button" disabled={Boolean(busy)} onClick={() => void run(q.id, { action: "decide", requestId: q.id, accept: false })} className="h-10 rounded-full bg-white/70 px-4 text-[14.5px] font-bold disabled:opacity-50 dark:bg-paper/40">
@@ -246,7 +246,7 @@ function AdminBoard({ rel, plus, onChanged }: { rel: AdminRelease; plus: boolean
                 </p>
               </div>
               {s.proposal && (
-                <button type="button" disabled={Boolean(busy)} onClick={() => void run(s.id, { action: "decide", slotId: s.id })} className="h-10 shrink-0 rounded-full bg-ink px-4 text-[14.5px] font-bold text-paper disabled:opacity-50">
+                <button type="button" disabled={Boolean(busy)} onClick={() => void run(s.id, { action: "decide", slotId: s.id })} className="h-10 shrink-0 rounded-full bg-white/70 px-4 text-[14.5px] font-bold disabled:opacity-50 dark:bg-paper/40">
                   Besetzen
                 </button>
               )}

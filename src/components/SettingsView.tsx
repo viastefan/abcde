@@ -731,7 +731,7 @@ export default function SettingsView({
               <button
                 onClick={() => void cancelDeletion()}
                 disabled={busy}
-                className="mt-4 w-full rounded-full bg-ink py-3 text-base font-semibold text-paper transition disabled:opacity-40"
+                className="mt-4 w-full rounded-full bg-fill py-3 text-base font-semibold text-ink transition disabled:opacity-40"
               >
                 {t("st.deleteCancel")}
               </button>

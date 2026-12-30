@@ -776,7 +776,7 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
               </span>
               <button
                 onClick={copyCode}
-                className="shrink-0 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white transition hover:bg-ink/70"
+                className="shrink-0 rounded-full bg-fill px-5 py-3 text-sm font-semibold text-ink transition hover:bg-line"
               >
                 {copied ? "Kopiert ✓" : "Code kopieren"}
               </button>
@@ -795,7 +795,7 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
             <h3 className="text-base font-semibold tracking-tight">Projekte</h3>
             <button
               onClick={() => setProjectSheetOpen(true)}
-              className="shrink-0 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition hover:opacity-90"
+              className="shrink-0 rounded-full bg-fill px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-line"
             >
               Objekt anlegen
             </button>
@@ -1004,7 +1004,7 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
               <h3 className="text-base font-semibold tracking-tight">Schichten</h3>
               <button
                 onClick={() => setEntryOpen(true)}
-                className="shrink-0 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition hover:opacity-90"
+                className="shrink-0 rounded-full bg-fill px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-line"
               >
                 Schicht eintragen
               </button>

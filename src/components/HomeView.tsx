@@ -1103,7 +1103,7 @@ export default function HomeView({
           <div className="mt-4 flex flex-col gap-2">
             <button
               onClick={() => setSetupMode("create")}
-              className="w-full rounded-full bg-ink px-5 py-3 text-base font-semibold text-paper transition hover:opacity-90"
+              className={`w-full rounded-full px-5 py-3 text-base font-semibold transition hover:opacity-90 ${pendingInvites.length > 0 ? "bg-fill text-ink" : "bg-ink text-paper"}`}
             >
               {tr("home.createCompany")}
             </button>
