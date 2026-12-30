@@ -221,6 +221,9 @@ struct ReminderSync: ViewModifier {
             .onChange(of: state.schedule) { _, _ in Reminders.shared.sync(); LockScreen.sync(state) }
             .onChange(of: state.shifts) { _, _ in Reminders.shared.sync(); LockScreen.sync(state) }
             .onChange(of: state.tasks) { _, _ in Reminders.shared.sync() }
+            // Widget: Rolle erst nach dem Laden der Firma bekannt, und die Leitung zeigt, wer gerade da ist.
+            .onChange(of: state.lens) { _, _ in LockScreen.sync(state) }
+            .onChange(of: state.working) { _, _ in LockScreen.sync(state) }
             .onChange(of: state.phase) { _, _ in
                 Reminders.shared.sync()
                 Push.shared.sync(state)

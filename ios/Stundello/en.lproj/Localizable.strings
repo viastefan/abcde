@@ -3082,3 +3082,10 @@
 "Sie zählen für den Lohn." = "They count towards pay.";
 "Sie zählt für den Lohn." = "It counts towards pay.";
 "Trotzdem freigeben?" = "Approve anyway?";
+"Niemand im Einsatz" = "Nobody on site";
+"1 Freigabe offen" = "1 approval open";
+"%d Freigaben offen" = "%d approvals open";
+"Stand %@" = "As of %@";
+"Nächster Termin" = "Next visit";
+"Kein Termin geplant" = "No visit planned";
+"App einmal öffnen" = "Open the app once";

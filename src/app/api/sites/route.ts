@@ -2,7 +2,9 @@ import { logged, von } from "@/lib/logged";
 import { after, NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { isClientOf, ownSites } from "@/lib/client-gate";
-import { companyOfOwner, companyOfUser , adminCompanyOf } from "@/lib/company";
+import { companyMembers, companyOfOwner, companyOfUser , adminCompanyOf } from "@/lib/company";
+import { entriesAt } from "@/lib/workdata";
+import type { Company } from "@/lib/types";
 import { storePhoto } from "@/lib/photos";
 import { autoImageNow, fillStreetImages, listSites, shownImage, siteSlug, STOCK_IMAGES, stockFor, upsertSite } from "@/lib/sites";
 import { currentUser } from "@/lib/session";
@@ -36,7 +38,26 @@ export async function GET() {
   }
   // Ohne Karten-Schlüssel gar nicht erst fragen, sonst gälte die Adresse als geprüft.
   if (process.env.GOOGLE_MAPS_API_KEY || process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY) after(() => fillStreetImages(company.id, company.sites || []).catch(() => undefined));
-  return NextResponse.json({ sites });
+  return NextResponse.json({ sites, ...(client ? { next: await nextVisits(company, known.map((k) => k.name)) } : {}) });
+}
+
+/**
+ * Auftraggeber: die kommenden Termine an den eigenen Objekten (Widget und Nello, M7/M23). Nur Objekt, Tag und Uhrzeit,
+ * nie wer kommt, und nichts an fremden Objekten.
+ */
+async function nextVisits(company: Company, names: string[]) {
+  const own = new Map(names.map((n) => [n.trim().toLowerCase(), n]));
+  if (!own.size) return [];
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
+  const team = (await companyMembers(company.id)).filter((m) => m.memberRole !== "client").map((m) => m.email);
+  const plans = await Promise.all([...new Set([company.ownerEmail, ...team].map((e) => e.toLowerCase()))].map((e) => entriesAt(company.id, e).catch(() => [])));
+  const seen = new Map<string, { site: string; date: string; startTime: string; endTime: string }>();
+  for (const e of plans.flat()) {
+    const site = own.get((e.label || e.title || "").trim().toLowerCase());
+    if (!site || e.date < today) continue;
+    seen.set(`${e.date}|${e.startTime}|${e.endTime}|${site}`, { site, date: e.date, startTime: e.startTime, endTime: e.endTime });
+  }
+  return [...seen.values()].sort((a, b) => `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`)).slice(0, 6);
 }
 
 /**
