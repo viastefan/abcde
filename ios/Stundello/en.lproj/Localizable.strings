@@ -3303,3 +3303,8 @@
 "Blendet die Karte für heute aus. Ein Tipp holt sie zurück." = "Hides the card for today. A tap brings it back.";
 "Heute abgeschlossen" = "Today is closed";
 "Zeigt die Karte wieder." = "Shows the card again.";
+"Schreib kurz, was war" = "Write briefly what happened";
+"Felder mit Punkt brauchen eine Antwort." = "Fields with a dot need an answer.";
+"Übernimm eine Vorlage. Danach steht sie oben bei „Ausfüllen“, auch für dein Team." = "Adopt a template. It then appears above under “Fill in”, for your team too.";
+"%@ übernommen. Steht jetzt bei „Ausfüllen“." = "%@ adopted. Now under “Fill in”.";
+"Im Team sichtbar" = "Visible to the team";

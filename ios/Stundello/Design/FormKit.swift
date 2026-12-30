@@ -27,7 +27,8 @@ struct FormSheet<Content: View>: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 24).padding(.top, 20).padding(.bottom, 24)
+            // Unter dem Griff derselbe Abstand wie in allen Blättern; unten Luft, damit die Taste nichts verdeckt.
+            .padding(.horizontal, 24).padding(.top, Metrics.gripSpace).padding(.bottom, 36)
         }
         .scrollBounceBehavior(.basedOnSize)
         .scrollIndicators(.hidden)
@@ -37,7 +38,7 @@ struct FormSheet<Content: View>: View {
             BigButton(title: button, busy: busy, go: go).disabled(!ready)
                 .padding(.horizontal, 24).padding(.top, 14).padding(.bottom, 12)
                 .background {
-                    LinearGradient(stops: [.init(color: Palette.paper.opacity(0), location: 0), .init(color: Palette.paper.opacity(0.92), location: 0.28)], startPoint: .top, endPoint: .bottom)
+                    LinearGradient(stops: [.init(color: Palette.paper.opacity(0), location: 0), .init(color: Palette.paper.opacity(0.98), location: 0.2)], startPoint: .top, endPoint: .bottom)
                         .ignoresSafeArea(edges: .bottom).allowsHitTesting(false)
                 }
                 .transition(.move(edge: .bottom).combined(with: .opacity))

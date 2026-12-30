@@ -3294,3 +3294,8 @@
 "Blendet die Karte für heute aus. Ein Tipp holt sie zurück." = "يخفي البطاقة لليوم. نقرة تعيدها.";
 "Heute abgeschlossen" = "اليوم مغلق";
 "Zeigt die Karte wieder." = "يعرض البطاقة مجددًا.";
+"Schreib kurz, was war" = "اكتب باختصار ما حدث";
+"Felder mit Punkt brauchen eine Antwort." = "الحقول ذات النقطة تحتاج إلى إجابة.";
+"Übernimm eine Vorlage. Danach steht sie oben bei „Ausfüllen“, auch für dein Team." = "اعتمد قالبًا. بعدها يظهر في الأعلى تحت «املأ»، ولفريقك أيضًا.";
+"%@ übernommen. Steht jetzt bei „Ausfüllen“." = "تم اعتماد %@. موجود الآن تحت «املأ».";
+"Im Team sichtbar" = "ظاهر للفريق";

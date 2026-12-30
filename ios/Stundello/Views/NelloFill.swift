@@ -75,8 +75,9 @@ struct NelloFill: View {
             }
             // Ganz rund, grau (Stefan, 30.12.2026, 20:28: „Nello hier grau färben besser"; vorher 18:31 hellblau).
             .padding(.leading, 16).padding(.trailing, 12).padding(.vertical, 11)
-            .background(Palette.fill, in: Capsule())
-            .contentShape(Capsule())
+            // Weiche Karte statt Kapsel: mit zwei Zeilen Text wirkte die Kapsel klobig (Stefan, 30.12.2026, 21:11).
+            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
         .buttonStyle(PressStyle()).disabled(busy)
         .transition(.opacity)

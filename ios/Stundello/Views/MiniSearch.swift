@@ -10,6 +10,8 @@ struct MiniSearch: View {
     @State private var query = ""
     @State private var openTask: String?
     @FocusState private var focused: Bool
+    @StateObject private var talk = AvenDictation()
+    @State private var voice = false
     /// Auftraggeber: ihre Kontrollen und Dokumente, erst beim Öffnen der Suche geholt.
     @State private var checks: [InspectionRow] = []
     @State private var docs: [DocRow] = []
@@ -251,18 +253,50 @@ struct MiniSearch: View {
     }
 
     private var input: some View {
-        HStack(spacing: 10) {
-            // Suche und Nello in einem Feld: vorne die Kugel statt der Lupe. Ein Tipp darauf, oder Senden ohne Treffer,
-            // gibt die Eingabe an Nello weiter.
-            Button { Haptics.tap(); askNello() } label: { AvenIris(size: 26, mood: q.isEmpty ? .idle : .thinking, morphs: false).frame(width: 30, height: 30).contentShape(Circle()) }
-                .buttonStyle(PressStyle()).accessibilityLabel(T("Nello fragen"))
-            TextField(T("Suchen oder Nello fragen"), text: $query).focused($focused).submitLabel(.search)
-                .font(.pt(17, .semibold))
-                .onSubmit { if let hit = groups.first?.1.first, !looksLikeAsk { hit.run() } else { askNello() } }
-            if !query.isEmpty { Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.faint) }.accessibilityLabel(T("Löschen")) }
+        HStack(alignment: .bottom, spacing: 10) {
+            // Suche und Nello in einem Feld: vorne die Kugel statt der Lupe. Steht nichts da, öffnet sie das Gespräch mit Nello
+            // (Stefan, 30.12.2026, 20:09); mit Text geht die Eingabe als Frage an Nello.
+            Button { Haptics.tap(); if q.isEmpty { speak() } else { askNello() } } label: { AvenIris(size: 26, mood: talk.on ? .listening : q.isEmpty ? .idle : .thinking, morphs: false).frame(width: 30, height: 30).contentShape(Circle()) }
+                .buttonStyle(PressStyle()).accessibilityLabel(q.isEmpty ? T("Mit Nello sprechen") : T("Nello fragen")).padding(.bottom, 10)
+            // Das Feld wächst mit dem Text, höchstens vier Zeilen.
+            TextField(T("Suchen oder Nello fragen"), text: $query, axis: .vertical).lineLimit(1...4).focused($focused).submitLabel(.search)
+                .font(.pt(17, .semibold)).padding(.vertical, 13)
+                .onChange(of: query) { _, now in
+                    // Mehrzeilig gibt es kein „Senden": der Zeilenumbruch ist das Senden.
+                    guard now.contains("\n") else { return }
+                    query = now.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespaces)
+                    submit()
+                }
+            if !query.isEmpty && !talk.on { Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.faint).frame(width: 30, height: 30) }.accessibilityLabel(T("Löschen")).padding(.bottom, 10) }
+            // Live hineinsprechen: der Text läuft im Feld mit.
+            Button { Haptics.tap(); dictate() } label: {
+                Image(systemName: talk.on ? "stop.fill" : "mic.fill").font(.mark(15, .bold))
+                    .foregroundStyle(talk.on ? Palette.startGlyph : Palette.ink)
+                    .frame(width: 34, height: 34).background(talk.on ? AnyShapeStyle(Palette.calm) : AnyShapeStyle(Palette.fill), in: Circle())
+                    .scaleEffect(talk.on ? 1 + min(0.14, talk.level * 0.2) : 1).animation(.easeOut(duration: 0.15), value: talk.level)
+            }
+            .buttonStyle(PressStyle()).accessibilityLabel(talk.on ? T("Lieber tippen") : T("Sprechen")).padding(.bottom, 8)
         }
-        .padding(.horizontal, 17).frame(height: 50)
-        .modifier(GlassSurface(shape: Capsule()))
+        .padding(.leading, 17).padding(.trailing, 9).frame(minHeight: 50)
+        .modifier(GlassSurface(shape: RoundedRectangle(cornerRadius: 25, style: .continuous)))
+        .animation(.schifta, value: query.count > 30)
+        .fullScreenCover(isPresented: $voice) { AvenVoiceView().environmentObject(state).preferredColorScheme(state.theme.scheme) }
+        .onDisappear { talk.stop() }
+    }
+
+    private func submit() {
+        talk.stop()
+        if let hit = groups.first?.1.first, !looksLikeAsk { hit.run() } else { askNello() }
+    }
+    private func dictate() {
+        if talk.on { talk.stop(); return }
+        talk.start(from: query, hints: state.sites.map(\.name)) { query = $0 } send: { submit() }
+    }
+    /// Das Gespräch mit Nello: die Suche schließt, die Kugel steht groß in der Mitte.
+    private func speak() {
+        talk.stop()
+        focused = false
+        voice = true
     }
 
     /// Ein ganzer Satz oder eine Frage ist für Nello, ein Wort für die Suche.
