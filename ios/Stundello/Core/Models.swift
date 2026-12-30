@@ -865,3 +865,12 @@ struct PrivacyOverview: Decodable {
     var counts: PrivacyCounts?
     var isCompanyOwner: Bool?
 }
+
+
+/// Wo der Nutzer selbst angezeigt wird, steht „Ich" statt des eigenen Namens (Regel, Stefan, 30.12.2026, 20:27 und 21:03).
+enum Who {
+    @MainActor static func shown(_ name: String, _ email: String?) -> String {
+        guard let email, let me = AppState.current?.me?.email, email.lowercased() == me.lowercased() else { return name }
+        return T("Ich")
+    }
+}

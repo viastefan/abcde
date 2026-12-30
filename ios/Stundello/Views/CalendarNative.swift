@@ -577,7 +577,7 @@ struct CalendarNativeView: View {
                     HStack(spacing: 8) {
                         if let m = item.member {
                             Avatar(name: m.displayName, size: 24, email: m.email)
-                            Text(m.displayName).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                            Text(Who.shown(m.displayName, m.email)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
                         }
                         if let c = item.entry.employerName { Text(c).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1) }
                         Spacer(minLength: 0)

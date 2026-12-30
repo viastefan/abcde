@@ -589,7 +589,7 @@ struct EmployerCard: View {
                 HStack(spacing: 13) {
                     Avatar(name: m.displayName, size: 52, email: m.email, url: m.avatarUrl)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(m.displayName).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink)
+                        Text(Who.shown(m.displayName, m.email)).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink)
                         Text(isMe(m) ? T("Du") : T("Leitung")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
                         if let firm { Text(firm).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
                     }

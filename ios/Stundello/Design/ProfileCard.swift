@@ -45,6 +45,8 @@ struct ProfileCard<Actions: View>: View {
     @State private var card: ProfileCardData?
     @AppStorage("karte-farbe") private var ownLook = ""
 
+    @State private var game: GameMe?
+    @State private var counted = false
     private var mine: Bool { email == nil || email?.lowercased() == state.me?.email.lowercased() }
     /// Dieselbe Farbwelt wie auf der Karte der Person: ihre Wahl, sonst die aus dem Namen.
     private var look: CardLook {
@@ -72,7 +74,8 @@ struct ProfileCard<Actions: View>: View {
         guard let d = iso.date(from: raw) else { return "–" }
         let f = DateFormatter()
         f.locale = Locale.current
-        f.setLocalizedDateFormatFromTemplate("MMM yyyy")
+        // Nur Zahlen (Stefan, 30.12.2026, 20:06).
+        f.dateFormat = "MM.yyyy"
         return f.string(from: d)
     }
 
@@ -84,7 +87,8 @@ struct ProfileCard<Actions: View>: View {
             SkyLight(strong: true, look: look)
                 .frame(height: 96).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .padding(.bottom, 58)
-                .overlay(alignment: .bottom) { face.overlay { Circle().strokeBorder(Palette.surface, lineWidth: 4) } }
+                // Kein Ring ums Bild (Regel).
+                .overlay(alignment: .bottom) { face }
             HStack(spacing: 6) {
                 Text(shown).font(.pt(26, .bold)).tracking(-0.7).foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.8)
                 if leads {
@@ -118,6 +122,8 @@ struct ProfileCard<Actions: View>: View {
                 stat(since, T("Dabei seit"))
             }
             .padding(.top, 20)
+            // Punkte und Erfolge der eigenen Karte: die Zahl zählt hoch, die Erfolge leuchten nacheinander auf (Stefan, 30.12.2026, 20:06).
+            if mine, let g = game, g.enabled != false { prizes(g).padding(.top, 8).transition(.opacity) }
             HStack(spacing: 8) { actions(card) }.padding(.top, 10)
         }
         .multilineTextAlignment(.center)
@@ -137,6 +143,34 @@ struct ProfileCard<Actions: View>: View {
         .frame(width: 116, height: 116).clipShape(Circle()).accessibilityHidden(true)
     }
 
+    private func prizes(_ g: GameMe) -> some View {
+        let won = (g.trophies?.items ?? []).filter { $0.unlocked == true }
+        let total = g.lifetime ?? g.balance ?? 0
+        return HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: "\(counted ? total : 0)").font(.fixed(26, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
+                    .contentTransition(.numericText(value: Double(counted ? total : 0))).monospacedDigit()
+                Text(T("Punkte")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+            }
+            Spacer(minLength: 0)
+            HStack(spacing: 6) {
+                ForEach(Array(won.prefix(5).enumerated()), id: \.element.id) { i, t in
+                    Image(systemName: t.glyph.flatMap { UIImage(systemName: $0) == nil ? nil : $0 } ?? "trophy.fill").font(.mark(15, .semibold)).foregroundStyle(Palette.ink)
+                        .frame(width: 38, height: 38).background(Palette.picked, in: Circle())
+                        .scaleEffect(counted ? 1 : 0.4).opacity(counted ? 1 : 0)
+                        .animation(.spring(response: 0.5, dampingFraction: 0.62).delay(0.25 + Double(i) * 0.12), value: counted)
+                }
+            }
+            if won.isEmpty { Text(T("Noch keine Erfolge")).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
+            else if won.count > 5 { Text(verbatim: "+\(won.count - 5)").font(.pt(14, .semibold)).foregroundStyle(Palette.soft) }
+        }
+        .padding(.horizontal, 18).padding(.vertical, 14).frame(maxWidth: .infinity)
+        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .onAppear { withAnimation(.easeOut(duration: 1.1)) { counted = true } }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("%d Punkte", total) + ", " + (won.count == 1 ? T("1 Erfolg") : T("%d Erfolge", won.count)))
+    }
+
     private func stat(_ value: String, _ label: String) -> some View {
         VStack(spacing: 1) {
             Text(value).font(.pt(19, .bold)).tracking(-0.4).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
@@ -153,6 +187,7 @@ struct ProfileCard<Actions: View>: View {
         if let r: Envelope = try? await state.api.get("api/profile/card", query: query), let c = r.card {
             withAnimation(.schifta) { card = c }
         }
+        if mine, state.lens != .client, let g: GameMe = try? await state.api.get("api/game/me", cacheKey: "game") { withAnimation(.schifta) { game = g } }
     }
 }
 

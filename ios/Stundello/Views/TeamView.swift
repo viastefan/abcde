@@ -224,7 +224,7 @@ struct MemberCard: View {
             HStack(spacing: 14) {
                 Avatar(name: member.displayName, email: member.email)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(member.displayName)
+                    Text(Who.shown(member.displayName, member.email))
                         .font(Typo.strong)
                         .foregroundStyle(Palette.ink)
                         .multilineTextAlignment(.leading)

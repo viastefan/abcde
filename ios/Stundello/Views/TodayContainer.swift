@@ -263,6 +263,29 @@ struct TodayContainer: View {
         .buttonStyle(PressStyle())
     }
 
+    @AppStorage("heute-abgeschlossen") private var closedDay = ""
+    private static var dayKey: String {
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
+        return f.string(from: Date())
+    }
+
+    /// Abgeschlossener Tag: eine ruhige Zeile mit Bild des Objekts und der Zeit. Ein Tipp öffnet die Karte wieder.
+    private var doneMini: some View {
+        let list = todayDone
+        let total = Int((list.reduce(0) { $0 + $1.netMs() } / 60_000).rounded())
+        let first = doneGroups(list).first?.name ?? ""
+        return Button { Haptics.tap(); withAnimation(.schifta) { closedDay = "" } } label: {
+            HStack(spacing: 12) {
+                if !first.isEmpty { SitePhotoBadge(name: first, size: 40, mark: true) }
+                Text(T("Heute abgeschlossen")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+                Text(short(total)).font(.pt(15, .semibold)).foregroundStyle(Palette.soft).lineLimit(1).fixedSize()
+                RowArrow()
+            }
+            .padding(.horizontal, 16).padding(.vertical, 12).cardGround(24).contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle()).accessibilityHint(T("Zeigt die Karte wieder."))
+    }
+
     private var doneCard: some View {
         let list = todayDone
         let total = Int((list.reduce(0) { $0 + $1.netMs() } / 60_000).rounded())
@@ -295,7 +318,7 @@ struct TodayContainer: View {
                             ForEach(groups) { grp in
                                 // Objektnamen stehen immer in einer Zeile (Regel, Stefan, 26.12.2026, 08:02).
                                 HStack(spacing: 10) {
-                                    SitePhotoBadge(name: grp.name, size: 32)
+                                    SitePhotoBadge(name: grp.name, size: 40, mark: true)
                                     Text(grp.name).font(.pt(15, .semibold)).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
                                     Text(short(grp.minutes)).font(.pt(15, .semibold)).lineLimit(1).fixedSize()
                                 }
@@ -310,6 +333,11 @@ struct TodayContainer: View {
                     // Wie es um die Zeit steht (Stefan, 30.12.2026, 16:18): früher beendet und warum, zurückgegeben mit dem Satz der
                     // Leitung, freigegeben oder noch offen. Bei der Leitung selbst steht nichts, ihre Zeit braucht keine Freigabe.
                     if !isLead, let s = standing { s }
+                    // Abschließen: die Karte wird für heute zu einer ruhigen Zeile (Stefan, 30.12.2026, 20:08: „wegklicken oder abschließen, dezenter").
+                    Button { Haptics.tap(); withAnimation(.schifta) { closedDay = Self.dayKey } } label: {
+                        Text(T("Abschließen")).font(.pt(15, .semibold)).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressStyle()).accessibilityHint(T("Blendet die Karte für heute aus. Ein Tipp holt sie zurück."))
                 }
             }
             .padding(.horizontal, 14).padding(.top, 22).padding(.bottom, 14)
@@ -579,7 +607,7 @@ struct TodayContainer: View {
             if let own = stageSite { openedCard(own) }
             // Alles erledigt (Stefan, 23.12.2026): der Kopf sagt es schon, hier steht, was heute gelaufen ist.
             if !todayDone.isEmpty, doneSmall, allDone || looseShift { doneStrip.transition(.opacity) }
-            else if allDone { doneCard.transition(.opacity) }
+            else if allDone { if closedDay == Self.dayKey { doneMini.transition(.opacity) } else { doneCard.transition(.opacity) } }
             // Im Erledigt-Zustand stehen die Schichten schon in der Karte darüber.
             ForEach(allDone || looseShift ? [] : ended) { s in endedRow(s) }
             // Ohne ein einziges Objekt gibt es hier nichts zu starten.
