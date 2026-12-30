@@ -678,6 +678,8 @@ struct PlannedDayCard: View {
 /// Netto nur grob (Stefan, 30.12.2026, 03:20). Steuerklasse und Abgaben kennt die App nicht, deshalb steht immer „etwa" dabei.
 /// Gerechnet wird nur hier auf dem Gerät; Lohndaten gehen an kein Sprachmodell.
 enum PayGuess {
+    /// Erst auf true, wenn die Sätze unten von jemand Fachkundigem bestätigt sind.
+    static let confirmed = false
     /// Ungefährer Netto-Betrag für `amount`, wenn im Monat etwa `monthly` brutto zusammenkommt.
     static func net(_ amount: Double, monthly: Double) -> Double {
         // Minijob-Grenze: 603 € (2026), ab 2027 633 €. Darunter fällt meist nur der Rentenanteil von 3,6 % an.
@@ -695,7 +697,10 @@ enum PayGuess {
 struct NetAbout: View {
     let net: Double
     @State private var why = false
-    var body: some View {
+    // Die Sätze in PayGuess sind eine Annahme, niemand hat sie bestätigt. Bis dahin zeigt die App kein Netto,
+    // nur das Brutto vom Server: eine falsche Zahl beim Lohn ist schlimmer als keine.
+    var body: some View { if PayGuess.confirmed { shown } }
+    private var shown: some View {
         Button { Haptics.tap(); why = true } label: {
             HStack(spacing: 6) {
                 Text(T("netto etwa %@", "\(Int(net))\u{202F}€")).font(.pt(15, .medium))
