@@ -101,20 +101,17 @@ export default async function GebaeudereinigungPage() {
       <main className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-        <section className="gr-hero site-keep">
-          <div className="gr-hero-t">
-            <h1>{t("site.gr.h1")}</h1>
-          </div>
-          <div className="gr-stage">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="gr-photo" src="/photos/team-ruecken-1.jpg" alt="" fetchPriority="high" />
-            <picture className="gr-mac">
+        {/* Hero (Stefan, 30.12.2026, 14:35): der Kalender groß und mittig, dahinter nur ein ruhiger Verlauf, kein Foto. */}
+        <section className="grh site-keep">
+          <h1>{t("site.gr.h1")}</h1>
+          <div className="grh-stage">
+            <picture className="grh-plan">
               <source media="(max-width: 760px)" srcSet="/media/funktionen/plan-h.jpg?v=11" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/media/funktionen/plan.jpg?v=11" alt={t("site.fs.plan.p")} />
+              <img src="/media/funktionen/plan.jpg?v=11" alt={t("site.fs.plan.p")} fetchPriority="high" />
             </picture>
           </div>
-          <ul className="gr-facts">
+          <ul className="grh-facts">
             {[1, 2, 3].map((n) => <li key={n}><b>{t(`site.gr.f${n}.b`)}</b>{t(`site.gr.f${n}.t`)}</li>)}
           </ul>
         </section>
@@ -180,16 +177,11 @@ export default async function GebaeudereinigungPage() {
 
         <SiteSchild qr={signQr("https://www.stundello.de/r/muster")} />
 
-        <section className="gr-arts site-keep">
+        {/* Ohne Fotos (Stefan, 30.12.2026, 14:35: die Bilder mit blauem Schleier sahen schlecht aus). Der Inhalt bleibt, als ruhige Kästen. */}
+        <section className="grh-arts site-keep">
           <h2>{t("site.gr.a.h")}</h2>
-          <ul data-hscroll>
-            {ARTS.map((x) => (
-              <li key={x.k}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/photos/${x.img}.jpg`} alt="" loading="lazy" style={{ objectPosition: x.pos }} />
-                <div><h3>{t(`site.gr.a${x.k}.h`)}</h3><p>{t(`site.gr.a${x.k}.p`)}</p></div>
-              </li>
-            ))}
+          <ul>
+            {ARTS.map((x) => <li key={x.k}><h3>{t(`site.gr.a${x.k}.h`)}</h3><p>{t(`site.gr.a${x.k}.p`)}</p></li>)}
           </ul>
         </section>
 
@@ -215,7 +207,7 @@ export default async function GebaeudereinigungPage() {
           <p className="gr-note">{t("site.gr.l.note")}</p>
         </section>
 
-        <section className="mp-faq gr-faq site-keep">
+        <section className="mp-faq gr-faq grh-faq site-keep">
           <h2>{t("site.gr.faq.h")}</h2>
           {[1, 2, 3, 4, 5].map((n) => (
             <details key={n}><summary>{t(`site.gr.q${n}.q`)}</summary><p>{t(`site.gr.q${n}.a`)}</p></details>

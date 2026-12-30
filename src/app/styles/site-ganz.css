@@ -102,3 +102,35 @@ html body .au-root.au-root .au-otp.is-error .au-otp-box { box-shadow: inset 0 0 
 html body .au-root.au-root .au-field input:focus { outline: none !important; box-shadow: inset 0 0 0 2px #141414 !important; }
 html.dark body .au-root.au-root .au-otp-box.is-filled { box-shadow: inset 0 0 0 2px rgb(255 255 255 / .18) !important; }
 html.dark body .au-root.au-root .au-otp-box.is-caret, html.dark body .au-root.au-root .au-field input:focus { box-shadow: inset 0 0 0 2px #f4f5f6 !important; }
+
+/* Gebäudereinigung (Stefan, 30.12.2026, 14:35): Kalender groß und mittig im Hero, dahinter nur ein Verlauf; Objektarten ohne Fotos;
+   Fragen über die ganze Breite; überall derselbe Abstand zwischen den Abschnitten. */
+html:not(#_):not(#__):not(#___) .site-scope main .grh { padding: clamp(120px, 12vw, 176px) 0 0 !important; margin: 0 !important; text-align: center; }
+html:not(#_):not(#__):not(#___) .site-scope main .grh h1 { max-width: 16em !important; margin: 0 auto !important; text-align: center !important; }
+html:not(#_):not(#__):not(#___) .site-scope main .grh-stage { width: 100vw; margin: clamp(40px, 5vw, 72px) 0 0 calc(50% - 50vw) !important; padding: clamp(32px, 5vw, 80px) 20px 0 !important; background: linear-gradient(180deg, rgb(75 155 240 / 0) 0%, rgb(75 155 240 / .16) 45%, rgb(75 155 240 / .30) 100%); display: flex; justify-content: center; overflow: hidden; }
+html.dark:not(#_):not(#__):not(#___) .site-scope main .grh-stage { background: linear-gradient(180deg, rgb(75 155 240 / 0) 0%, rgb(75 155 240 / .12) 45%, rgb(75 155 240 / .24) 100%); }
+html:not(#_):not(#__):not(#___) .site-scope main .grh-plan { display: block; width: min(1120px, 100%); margin: 0 !important; border-radius: 18px 18px 0 0; overflow: hidden; box-shadow: 0 0 0 1px rgb(20 20 20 / .06), 0 40px 90px -40px rgb(20 40 80 / .45); }
+html:not(#_):not(#__):not(#___) .site-scope main .grh-plan img { display: block; width: 100% !important; height: auto !important; margin: 0 !important; border-radius: 0 !important; }
+html:not(#_):not(#__):not(#___) .site-scope main .grh-facts { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: clamp(40px, 5vw, 64px) 0 0 !important; padding: 0 !important; text-align: left; }
+html:not(#_):not(#__):not(#___) .site-scope main .grh-facts li { margin: 0 !important; padding: 24px !important; border-radius: 20px; background: var(--flaeche, #fff); font-size: 17px; line-height: 1.45; color: rgb(18 19 20 / .66); }
+html:not(#_):not(#__):not(#___) .site-scope main .grh-facts li b { display: block; margin-bottom: 6px; font-size: 20px; font-weight: 600; color: #121314; }
+html.dark:not(#_):not(#__):not(#___) .site-scope main .grh-facts li { background: rgb(255 255 255 / .06); color: rgb(244 245 246 / .7); }
+html.dark:not(#_):not(#__):not(#___) .site-scope main .grh-facts li b { color: #f4f5f6; }
+html:not(#_):not(#__):not(#___) .site-scope main .grh-arts ul { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: clamp(28px, 3vw, 44px) 0 0 !important; padding: 0 !important; }
+html:not(#_):not(#__):not(#___) .site-scope main .grh-arts li { margin: 0 !important; padding: 24px !important; border-radius: 20px; background: var(--flaeche, #fff); }
+html:not(#_):not(#__):not(#___) .site-scope main .grh-arts li h3 { margin: 0 0 6px !important; font-size: 20px !important; font-weight: 600 !important; }
+html:not(#_):not(#__):not(#___) .site-scope main .grh-arts li p { margin: 0 !important; font-size: 17px !important; line-height: 1.45 !important; color: rgb(18 19 20 / .66); }
+html.dark:not(#_):not(#__):not(#___) .site-scope main .grh-arts li { background: rgb(255 255 255 / .06); }
+html.dark:not(#_):not(#__):not(#___) .site-scope main .grh-arts li p { color: rgb(244 245 246 / .7); }
+html:not(#_):not(#__):not(#___) .site-scope main .grh-faq { max-width: none !important; width: 100% !important; }
+html:not(#_):not(#__):not(#___) .site-scope main .grh-faq details { max-width: none !important; width: 100% !important; }
+/* Ein Takt für die ganze Seite: jeder Abschnitt hat denselben Abstand nach oben, keiner bringt eigenen mit. */
+html:not(#_):not(#__):not(#___) .site-scope main:has(> .grh) > :is(section, div):not(.grh) { margin-top: clamp(72px, 9vw, 128px) !important; margin-bottom: 0 !important; }
+/* Eigene Luft nur bei Abschnitten ohne Kasten wegnehmen; Kästen (Schild, Auftraggeber) behalten ihren Innenabstand. */
+html:not(#_):not(#__):not(#___) .site-scope main:has(> .grh) > :is(.lv, .gr-day, .gr-blocks, .grh-arts, .gr-law, .gr-faq) { padding-top: 0 !important; padding-bottom: 0 !important; }
+html:not(#_):not(#__):not(#___) .site-scope main:has(> .grh) > :is(section, div):not(.grh) > :is(h2, header):first-child { margin-top: 0 !important; }
+@media (max-width: 760px) {
+  html:not(#_):not(#__):not(#___) .site-scope main .grh { padding-top: 104px !important; }
+  html:not(#_):not(#__):not(#___) .site-scope main .grh-facts, html:not(#_):not(#__):not(#___) .site-scope main .grh-arts ul { grid-template-columns: 1fr; }
+  html:not(#_):not(#__):not(#___) .site-scope main .grh-plan { border-radius: 14px 14px 0 0; }
+}
