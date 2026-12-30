@@ -288,3 +288,8 @@ Berichte je Agent: `docs/team-2026-12-30/n1.md` … `n10.md`, Antworten zu M4/M5
 - [x] M77 (grau) (20:28) „Erzähl es Nello“ im Planen-Blatt: grau statt hellblau.
 - [~] M78 (Start-Taste überall glatt blau ohne Verlauf; „Ort ändern“ unter der Karte eines neuen Objekts weg, bleibt in den drei Punkten. Offen: Planen und Starten zu einer klaren Reihe zusammenführen, siehe M72) (20:47) Heute nach neuem Objekt („Neu angelegt“): sieht schlecht aus, zu viele Tasten (Schicht planen, Schicht starten, Karte, Ort ändern), der blaue Verlauf gefällt nicht.
 - [x] M79 (iPhone: neuer Abschnitt „Wer fehlt“ für die Leitung, mit Hinweis, wenn niemand fehlt; nicht am Gerät gesehen) (20:48) Abwesenheiten: auf der Seite stehen nirgends die Abwesenheiten selbst (wer wann fehlt, offene Anträge). Müssen oben sichtbar sein.
+- 21:15 iPhone-Bau 52827304649: Übersetzen grün für 458e30c1 (M75, M77, M74, M63 teilweise, M78 teilweise, M79).
+- [ ] M80 (21:02) Abwesenheiten: Karte „Krankenschein“ verbessern.
+- [ ] M81 (21:03) „Team heute“: steht dort man selbst, dann „Ich“ statt „Stefan“ (gehört zu M76). Zwei Konten mit Namen „Stefan“ stehen dort als „Stefan, Stefan“.
+- [ ] M82 (21:04) Team-Einsätze: arbeiten zwei an einer Schicht, das dezent, aber gut erkennbar kennzeichnen, mit sauberer Logik.
+- Reihenfolge offen (Stand 21:15): M62, M63 Rest, M64, M65, M66, M67, M68, M69, M70, M71, M72 mit M78 Rest, M73, M76 mit M81, M80, M82; davor liegend: Tücher-Blatt mit freien Farben (M61 Rest), Android (Kugel, Scan, Zuschläge, Sprachen), Web-Kugel.
