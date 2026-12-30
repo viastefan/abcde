@@ -207,7 +207,8 @@ export default function DayCard({
           <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden><path d="m5 12.8 4.6 4.6L19 7" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
           <span><b>{t("day.allDone")}</b>{t("day.allDoneSub")}</span>
         </button>
-          {onPlace && <button type="button" className="dc-move is-plain" onClick={onPlace}>{t("wo.more")}</button>}
+          {/* Frei noch eine Schicht starten nur die Leitung (M11, 30.12.2026). */}
+          {onPlace && isAdmin && <button type="button" className="dc-move is-plain" onClick={onPlace}>{t("wo.more")}</button>}
         </>
       ) : big ? (
         <div className="dc-card is-idle" style={{ ["--obj" as string]: colorOf(big.name) }}>
