@@ -78,17 +78,19 @@ export function conflictWarnings(opts: {
   endTime?: string;
 }): string[] {
   const warnings: string[] = [];
+  // „31. Dezember", mittags gerechnet, damit keine Zeitzone den Tag verschiebt.
+  const on = new Date(`${opts.date}T12:00:00Z`).toLocaleDateString("de-DE", { day: "numeric", month: "long", timeZone: "UTC" });
   const absence = approvedAbsenceOn(opts.absences, opts.email, opts.date);
   if (absence) {
     warnings.push(
-      `${opts.name} ist am ${opts.date} genehmigt abwesend (${absence.kind === "urlaub" ? "Urlaub" : absence.kind === "krank" ? "Krank" : "Sonstiges"}).`,
+      `${opts.name} ist am ${on} genehmigt abwesend (${absence.kind === "urlaub" ? "Urlaub" : absence.kind === "krank" ? "Krank" : "Sonstiges"}).`,
     );
   }
   const windows = windowsForDate(opts.availability.week, opts.availability.exceptions, opts.date);
   if (windows === "off") {
-    warnings.push(`${opts.name} ist am ${opts.date} als nicht verfügbar eingetragen.`);
+    warnings.push(`${opts.name} ist am ${on} als nicht verfügbar eingetragen.`);
   } else if (windows?.length && !withinWindows(windows, opts.startTime, opts.endTime)) {
-    warnings.push(`${opts.name} ist am ${opts.date} nur ${windows.map((w) => `${w.from}–${w.to}`).join(" und ")} Uhr verfügbar.`);
+    warnings.push(`${opts.name} ist am ${on} nur ${windows.map((w) => `${w.from}–${w.to}`).join(" und ")} Uhr verfügbar.`);
   }
   return warnings;
 }

@@ -553,6 +553,17 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Kopfzeile:** Bild und Plus werden über `HeadPin` an fester Stelle gehalten, damit sie beim Wechseln nicht springen.
 - **Kein Text abgeschnitten:** Titel in Listen höchstens zwei Zeilen; Objektnamen bleiben einzeilig.
 
+## Start nur am Objekt (Stefan, 28. und 29.12.2026)
+- Regel und Rechnung: `src/lib/startgate.ts`. Die Firma wählt „Am Objekt" (Radius des Objekts), „Bis 1 km" (Standard) oder „Überall" (nur markieren). Der **Server** lehnt den Start ab (409 mit `reason`: `too-far`, `need-location`, `not-today`), die Apps zeigen dann das Blatt „Nicht am Objekt" (Web `FarStart.tsx`, iPhone `FarStartSheet.swift`, Android `FarStart.kt`).
+- Gesperrt wird nur gegen einen **genauen Punkt** (`sitePrecise`: Straße, Hausnummer im Adresstext oder `pinned`). Ein Objekt, das nur den Ort kennt, sperrt niemanden aus und gibt keine Koordinaten heraus (`needsPin`). Die Ortsmitte ist nie ein Punkt: daher kam „am Parkplatz und 2,3 km entfernt".
+- Zu weit weg: nichts startet. Fertige Antworten, je Antwort ein Weg. Angestellte bitten die Leitung um eine **einmalige** Freigabe (`/api/shifts/release`, gilt 12 Stunden, nur für dieses Objekt). Wer die Firma führt, gibt sich mit Grund selbst frei. Beides steht an der Schicht (`farStart`) und im Verlauf.
+- „Der Punkt stimmt nicht": die Leitung setzt ihn auf ihren Standort oder übernimmt den der Person. Nur bei höchstens 150 m Messfehler.
+- Der Messfehler des Handys zählt zugunsten der Person, höchstens 250 m. Vor dem Blatt misst die App einmal frisch und fragt noch einmal.
+- Beispiel-Firmen bleiben frei. Offline Erfasstes geht nie verloren und wird nur markiert.
+- **Der Start bleibt ein Tipp eines Menschen.** Auch bei der Ankunft startet nichts von selbst: die App meldet sich, die Person tippt.
+- Ein geplanter Einsatz startet an seinem Tag. Wer das Objekt selbst wählt, arbeitet heute außer Plan dort.
+- Prüfung: `node scripts/startgate-check.mjs` gegen einen Server mit frischem Datenordner (45 Schritte).
+
 ## Vercel: nichts geht automatisch live (Stefan, 27.12.2026, Kosten)
 
 - Ein Push löst **keinen** Build aus (`git.deploymentEnabled: false` in `vercel.json`). Diese Zeile nie ändern und nichts anderes einbauen, das Builds startet.

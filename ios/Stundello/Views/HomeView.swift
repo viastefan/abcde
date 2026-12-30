@@ -15,6 +15,8 @@ struct HomeView: View {
     @State private var confirmStart = false
     @State private var startAway: Double?
     @State private var pickSite = false
+    /// Von Hand gewähltes Objekt: es startet heute außer Plan, auch wenn dort erst später ein Einsatz geplant ist.
+    @State private var pickedByHand: String?
     @State private var overview: [OverviewMember] = []
     @State private var serverGreeting = ""
     @State private var greetingStamp = ""
@@ -241,6 +243,7 @@ struct HomeView: View {
                 }
                 // Auswählen startet nichts: die Karte zeigt das Objekt, los geht es erst mit „Schicht starten".
                 Haptics.select()
+                pickedByHand = name
                 withAnimation(.schifta) { selectedSite = name }
             }
             .presentationDetents([.medium, .large]).schiftaSheet()
@@ -265,9 +268,17 @@ struct HomeView: View {
             guard let name else { return }
             state.startAsk = nil
             guard state.activeShift == nil else { return }
+            pickedByHand = name
             selectedSite = name
             // Erst das Blatt darüber schließen lassen, sonst verschluckt das System die Frage.
             Task { try? await Task.sleep(for: .milliseconds(650)); startTapped() }
+        }
+        .onChange(of: state.pickSiteAsk) { _, ask in
+            guard ask else { return }
+            state.pickSiteAsk = false
+            guard state.activeShift == nil else { return }
+            // Erst das Blatt darüber schließen lassen.
+            Task { try? await Task.sleep(for: .milliseconds(650)); pickSite = true }
         }
         .task(id: state.activeShift?.id ?? "") { await LiveShare.shared.follow(state) }
     }
@@ -336,6 +347,16 @@ struct HomeView: View {
         // Ohne Objekt keine Schicht „ins Blaue": erst fragen, wo gearbeitet wird.
         if (selectedSite ?? "").isEmpty && !state.sites.isEmpty {
             pickSite = true
+            return
+        }
+        // Ein geplanter Einsatz startet an seinem Tag (Stefan, 29.12.2026: der Einsatz vom 31. ließ sich am 29. starten).
+        // Wer das Objekt selbst gewählt hat oder „heute außer Plan" sagt, arbeitet heute ohne Plan dort.
+        let wanted = (selectedSite ?? "").lowercased()
+        if !wanted.isEmpty, pickedByHand?.lowercased() != wanted, state.unplannedOK?.lowercased() != wanted,
+           let e = state.nextShiftEntries.first(where: { ($0.label ?? $0.title ?? "").lowercased() == wanted }),
+           let d = e.date, d > Fmt.dayKey(Date()) {
+            Haptics.notify(.warning)
+            state.farStart = FarStart(reason: "not-today", label: selectedSite ?? "", site: selectedSite, date: d)
             return
         }
         // Immer erst kurz nachfragen: ein Tipp zu viel startet sonst die Zeit. Wer weit vom Objekt steht, liest das
@@ -894,6 +915,13 @@ struct LiveKey: View {
         f.spoken += ", " + T("%@ Uhr", e.timeRange)
         guard let a = ShiftCard.minutes(e.startTime), let b = ShiftCard.minutes(e.endTime), a != b else { return f }
         let length = b > a ? b - a : b - a + 1440
+        // Ein Einsatz an einem späteren Tag startet heute nicht: die Taste sagt, wann er dran ist (Stefan, 29.12.2026).
+        if let d = e.date, d > Fmt.dayKey(now), let day = Fmt.date(fromDayKey: d) {
+            f.title = T("Startet %@", Fmt.dayShort(day))
+            f.sub = e.timeRange
+            f.spoken = f.title + ", " + T("%@ Uhr", e.timeRange)
+            return f
+        }
         guard e.date == Fmt.dayKey(now) else { return f }
         let left = Calendar.current.startOfDay(for: now).addingTimeInterval(Double(a) * 60).timeIntervalSince(now), past = Int(-left / 60)
         if left > 0, left <= 12 * 3600 {

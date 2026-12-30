@@ -1,6 +1,8 @@
 package de.schifta.app.ui
 
 import de.schifta.app.core.AnnDraft
+import de.schifta.app.core.FarStart
+import de.schifta.app.core.StartRelease
 import de.schifta.app.core.Connectors
 import de.schifta.app.core.GoogleLogin
 import de.schifta.app.core.AvenLine
@@ -606,12 +608,61 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Start: Standort nur, wenn erlaubt — sonst wird ohne Standort erfasst. */
-    fun startShift(label: String?, withLocation: Boolean): Unit = shiftCall(R.string.start_shift, { startShift(label, withLocation) }) {
-        settings.lastLabel = label
-        val geo = if (withLocation) location.current() else null
-        if (withLocation && geo == null) _messages.trySend(UiText.Res(R.string.location_none))
-        api.startShift(label, geo)
+    /** Der Server startet die Schicht nur am Objekt (lib/startgate): das Blatt fragt, was los ist (FarStart.kt). */
+    private val _farStart = MutableStateFlow<FarStart?>(null)
+    val farStart: StateFlow<FarStart?> = _farStart.asStateFlow()
+    fun closeFarStart() { _farStart.value = null }
+
+    /**
+     * Start: Standort nur, wenn erlaubt — sonst wird ohne Standort erfasst.
+     * Sagt der Server „zu weit weg" oder „kein Standort", geht statt einer Fehlermeldung das Blatt auf.
+     * `far`: eigener Grund der Leitung (Grund, Notiz).
+     */
+    fun startShift(label: String?, withLocation: Boolean, far: Pair<String, String?>? = null) {
+        if (_shiftBusy.value) return
+        _shiftBusy.value = true
+        viewModelScope.launch {
+            try {
+                settings.lastLabel = label
+                val geo = if (withLocation) location.current() else null
+                if (withLocation && geo == null) _messages.trySend(UiText.Res(R.string.location_none))
+                replaceShift(api.startShift(label, geo, far))
+                _farStart.value = null
+            } catch (e: ApiException) {
+                val no = if (e.status == 409) api.startRefusal(e) else null
+                if (no != null && (no.reason == "too-far" || no.reason == "need-location")) {
+                    _farStart.value = FarStart(no.reason, label.orEmpty(), no.site, no.distanceM, no.limitM, no.lead)
+                } else {
+                    // Läuft schon eine Schicht (doppelt getippt, anderes Gerät): einfach zeigen, nicht meckern.
+                    val fresh = if (e.isNetwork) null else runCatching { api.shifts() }.getOrNull()
+                    if (fresh != null) shifts.set(fresh)
+                    val settled = fresh != null && e.status == 409 && fresh.any { it.isActive }
+                    if (!settled) _problem.value = Problem(e.toUiText(), getApplication<Application>().getString(R.string.start_shift)) { startShift(label, withLocation, far) }
+                }
+            } finally {
+                _shiftBusy.value = false
+            }
+        }
+    }
+
+    /** Stand der eigenen Bitte um Freigabe für dieses Objekt, sonst null. */
+    suspend fun releaseFor(site: String): StartRelease? =
+        runCatching { api.releaseMine() }.getOrNull()?.takeIf { it.usedAt == null && it.site.equals(site, ignoreCase = true) }
+
+    /** Leitung fragen. Gibt die Fehlermeldung zurück oder null, wenn es geklappt hat. */
+    suspend fun askRelease(site: String, why: String, note: String?): UiText? = try {
+        api.askRelease(site, why, note, location.current())
+        null
+    } catch (e: ApiException) { e.toUiText() }
+
+    /** Leitung am Objekt: Punkt hierher setzen. Gibt die Fehlermeldung zurück oder null. */
+    suspend fun pinSiteHere(site: String): UiText? {
+        val geo = location.current() ?: return UiText.Res(R.string.far_need_geo)
+        return try {
+            api.pinSite(site, geo)
+            company.refresh()
+            null
+        } catch (e: ApiException) { e.toUiText() }
     }
 
     fun pauseShift(id: String): Unit = shiftCall(R.string.pause, { pauseShift(id) }) { api.shiftAction(id, "pause") }

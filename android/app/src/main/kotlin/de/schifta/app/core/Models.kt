@@ -85,6 +85,40 @@ data class Shift(
 @Serializable data class ShiftsResponse(val shifts: List<Shift> = emptyList())
 @Serializable data class ShiftResponse(val shift: Shift? = null)
 
+/** Absage beim Schichtstart (409): Grund und, bei „zu weit weg", Objekt, Entfernung und Grenze (lib/startgate). */
+@Serializable data class StartRefusal(
+    val error: String? = null,
+    val reason: String? = null,
+    val site: String? = null,
+    val distanceM: Double? = null,
+    val limitM: Double? = null,
+    val lead: Boolean = false,
+    val date: String? = null,
+)
+
+/** Bitte um eine Freigabe: „offen", „frei" oder „nein". */
+@Serializable data class StartRelease(
+    val id: String = "",
+    val site: String = "",
+    val status: String = "",
+    val why: String = "",
+    val byName: String? = null,
+    val usedAt: String? = null,
+)
+@Serializable data class StartReleases(val mine: StartRelease? = null)
+
+/** Was das Blatt „Nicht am Objekt" zeigt: „too-far" oder „need-location". */
+data class FarStart(
+    val reason: String,
+    val label: String,
+    val site: String? = null,
+    val distanceM: Double? = null,
+    val limitM: Double? = null,
+    val lead: Boolean = false,
+) {
+    val place: String get() = site?.takeIf { it.isNotBlank() } ?: label
+}
+
 // ── Aufgaben (/api/tasks) ───────────────────────────────────────────────
 
 @Serializable

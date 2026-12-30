@@ -119,7 +119,9 @@ final class APIClient {
     }
 
     /// Rohdaten einer Anfrage; wirft bei jedem Status außerhalb 2xx.
-    func raw(_ method: String, _ path: String, query: [String: String] = [:], body: [String: Any]? = nil, timeout: TimeInterval? = nil) async throws -> (Data, HTTPURLResponse) {
+    /// `accept`: Absagen mit diesen Status kommen samt Inhalt zurück, weil der Aufrufer ihre Felder selbst liest
+    /// (Schichtstart: „zu weit weg" mit Entfernung und Objekt).
+    func raw(_ method: String, _ path: String, query: [String: String] = [:], body: [String: Any]? = nil, timeout: TimeInterval? = nil, accept: Set<Int> = []) async throws -> (Data, HTTPURLResponse) {
         var request = try makeRequest(method, path, query: query, body: body)
         #if DEBUG
         // Offene Szene (Views/Szenen.swift): Beispiel-Antworten vom Gerät, sonst nichts. Keine Anfrage verlässt die App.
@@ -140,7 +142,7 @@ final class APIClient {
             throw APIError.transport
         }
         guard let http = response as? HTTPURLResponse else { throw APIError.transport }
-        guard (200..<300).contains(http.statusCode) else {
+        guard (200..<300).contains(http.statusCode) || accept.contains(http.statusCode) else {
             let parsed = try? decoder.decode(ErrorBody.self, from: data)
             if http.statusCode == 401, parsed?.reason == nil {
                 throw APIError.unauthorized(message: parsed?.error)

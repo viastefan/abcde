@@ -1,4 +1,5 @@
 import { MARKET_ON } from "@/lib/market-switch";
+import { sitePrecise, startRuleOf } from "@/lib/startgate";
 import { healSites } from "@/lib/sitelink";
 import { getSite, NEW_SITE_COLOR, renameSite, upsertSite } from "@/lib/sites";
 import { cleanRegion } from "@/lib/region";
@@ -110,7 +111,14 @@ export async function GET() {
       name: company.name,
       inviteCode: leads ? company.inviteCode : "",
       ownerEmail: company.ownerEmail,
-      sites: leads ? company.sites || [] : (client ? ownSites(me, company.sites) : company.sites || []).map(({ clientEmail: _c, ...rest }) => rest),
+      // Ein Objekt ohne genauen Punkt (nur der Ort) gibt keine Koordinaten heraus: sonst rechnen die Apps
+      // die Entfernung zur Ortsmitte (lib/startgate). `needsPin` sagt der Leitung, dass der Punkt fehlt.
+      sites: (leads ? company.sites || [] : (client ? ownSites(me, company.sites) : company.sites || []).map(({ clientEmail: _c, ...rest }) => rest)).map((s) =>
+        sitePrecise(s) ? s : { ...s, lat: 0, lng: 0, ...((s.lat || s.lng || s.city || s.address) ? { needsPin: true } : {}) },
+      ),
+      // Wo eine Schicht starten darf: "objekt", "km" (bis 1 km) oder "frei".
+      startRule: startRuleOf(company),
+      startLimitKm: 1,
       industry: company.industry,
       // Standort beim Schichtstart (Stefan, 22.12.2026): Regel der Firma und ob sie für mich gilt.
       // Pflicht nur für Angestellte; wer die Firma führt und Beispiel-Firmen bleiben frei.
@@ -234,8 +242,11 @@ export async function POST(req: Request) {
     }
     const own = await adminCompanyOf(me);
     if (!own) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 404 });
-    const patch: { name?: string; industry?: string; teamSize?: string; logoUrl?: string; locationRequired?: boolean } = {};
+    const patch: { name?: string; industry?: string; teamSize?: string; logoUrl?: string; locationRequired?: boolean; startRule?: "objekt" | "km" } = {};
     if (typeof body.locationRequired === "boolean") patch.locationRequired = body.locationRequired;
+    // Eine Wahl statt zwei Schalter: "objekt" | "km" | "frei" (lib/startgate).
+    if (body.startRule === "objekt" || body.startRule === "km") Object.assign(patch, { startRule: body.startRule, locationRequired: true });
+    else if (body.startRule === "frei") patch.locationRequired = false;
     const name = cleanText(body.name, 80);
     if (name) patch.name = name;
     const industry = cleanText(body.industry, 40);
@@ -249,7 +260,7 @@ export async function POST(req: Request) {
       patch.logoUrl = body.logoUrl;
     }
     const company = await saveCompanyProfile(own, patch);
-    return NextResponse.json({ company: { id: company.id, name: company.name, industry: company.industry, teamSize: company.teamSize, logoUrl: company.logoUrl, locationRequired: company.locationRequired !== false } });
+    return NextResponse.json({ company: { id: company.id, name: company.name, industry: company.industry, teamSize: company.teamSize, logoUrl: company.logoUrl, locationRequired: company.locationRequired !== false, startRule: startRuleOf(company) } });
   }
 
   // ── Recht & Lebenszyklus (Stefan, 23:24 Uhr) ─────────────────────
@@ -712,6 +723,9 @@ export async function POST(req: Request) {
     const composed = composeAddress({ street, zip, city }) || cleanText(body.address, 160);
     const oldName = site.name;
     site.name = name;
+    // „Ich stehe am Objekt" setzt den Punkt genau. Ein neuer Punkt aus der Suche hebt das wieder auf (lib/startgate).
+    if (body.pinned === true) site.pinned = true;
+    else if (Math.abs(site.lat - lat) > 1e-6 || Math.abs(site.lng - lng) > 1e-6) delete site.pinned;
     site.lat = lat;
     site.lng = lng;
     site.radiusM = cleanRadius(body.radiusM);
@@ -779,6 +793,8 @@ export async function POST(req: Request) {
         ...(clientMail ? { clientEmail: clientMail.toLowerCase() } : {}),
         lat,
         lng,
+        // Am Objekt gesetzter Punkt gilt als genau, auch ohne Straße (lib/startgate).
+        ...(body.pinned === true ? { pinned: true } : {}),
         radiusM: cleanRadius(body.radiusM),
       };
       sites.push(site);

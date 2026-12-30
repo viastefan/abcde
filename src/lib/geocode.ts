@@ -160,3 +160,23 @@ export async function geocode(address: string): Promise<Addr | null> {
   const list = (await google(q, null)).concat(await photon(q, null));
   return list.find((a) => /\d/.test(a.street || "")) || null;
 }
+
+/** Punkt → Adresse („Hier bin ich" beim Objekt). Fällt die Abfrage aus, bleibt der Punkt ohne Adresse. */
+export async function reverse(lat: number, lng: number): Promise<Addr | null> {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 2500);
+  try {
+    const res = await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}&lang=de&limit=1`, { signal: ctrl.signal, headers: { "User-Agent": "Stundello/1.0" } });
+    if (!res.ok) return null;
+    const p = ((await res.json()) as { features?: { properties: Record<string, string> }[] }).features?.[0]?.properties;
+    if (!p) return null;
+    const street = [p.street || (p.type === "street" ? p.name : ""), p.housenumber].filter(Boolean).join(" ");
+    const city = p.city || p.town || p.village || p.district || "";
+    const name = p.name && p.type !== "street" && p.type !== "house" && p.name !== p.street ? p.name : undefined;
+    return { label: [street, [p.postcode, city].filter(Boolean).join(" ")].filter(Boolean).join(", "), name, street: street || undefined, zip: p.postcode, city, country: (p.countrycode || "").toUpperCase(), lat, lng };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(t);
+  }
+}

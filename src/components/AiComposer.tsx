@@ -1128,7 +1128,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
     const res = await fetch("/api/company", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "site.add", name: siteDraft.name.trim(), lat, lng, radiusM: 200 }),
+      body: JSON.stringify({ action: "site.add", name: siteDraft.name.trim(), lat, lng, pinned: true, radiusM: 200 }),
     }).catch(() => null);
     if (res?.ok) {
       setSuccess(`Objekt „${siteDraft.name.trim()}" angelegt.`);
