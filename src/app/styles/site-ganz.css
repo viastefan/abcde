@@ -3,11 +3,23 @@
  *
  * .hero-fluss: Kopf und Bühne der Startseite stehen auf EINEM fließenden Grund: oben das helle Papier, in der Mitte ein
  * dezenter Hauch Rosa, unten unser Blau (#4B9BF0), darüber feine helle Wellenlinien. Das Fenster der Bühne steht direkt
- * darauf, ohne eigene Karte dahinter. Nur hell; dunkel bleibt der bisherige Kopf.
+ * darauf, ohne eigene Karte dahinter. Dunkel hat eine eigene, ruhige Fassung: fast schwarz, unten ein tiefes Blau, das wieder ausläuft.
  */
 html:not(.dark) .site-scope main .hero-fluss { padding-bottom: clamp(40px, 6vw, 88px); }
 html:not(.dark) .site-scope main .hero-fluss > .hero-rauch { display: none !important; }
-html.dark .site-scope main .hero-fluss > .fluss-grund { display: none; }
+html.dark .site-scope main .hero-fluss { padding-bottom: clamp(40px, 6vw, 88px); }
+html.dark .site-scope main .hero-fluss > .hero-rauch { display: none !important; }
+html.dark .site-scope main .hero-fluss > .fluss-grund {
+  position: absolute !important; z-index: 0 !important; display: block; pointer-events: none; overflow: hidden;
+  inset: -90px 0 0 !important; height: auto !important; -webkit-mask-image: none !important; mask-image: none !important;
+  background:
+    radial-gradient(44% 18% at 24% 58%, rgb(196 132 180 / .1), transparent 72%),
+    radial-gradient(70% 34% at 50% 80%, rgb(75 155 240 / .26), transparent 74%),
+    linear-gradient(180deg, transparent 38%, rgb(75 155 240 / .09) 72%, transparent 100%) !important;
+}
+html.dark .site-scope main .hero-fluss > .fluss-grund::after { content: ""; position: absolute; inset: 0; background: url("/media/fluss-linien.svg") center bottom / 100% 78% no-repeat; opacity: .12; }
+html.dark .site-scope main .hero-fluss .hbn-stage { background: transparent !important; overflow: visible; }
+html.dark .site-scope main .hero-fluss .hbn-stage > .hbn-bg { display: none !important; }
 html:not(.dark) .site-scope main .hero-fluss > .fluss-grund {
   position: absolute !important; z-index: 0 !important; display: block; pointer-events: none;
   inset: -90px 0 0 !important; height: auto !important; -webkit-mask-image: none !important; mask-image: none !important; border-radius: 0 0 36px 36px;
@@ -78,7 +90,7 @@ html.dark .site-scope .sg-br { --sg-ink: #f5f6f8; --sg-mut: rgb(255 255 255 / .6
 }
 /* Handy: das Gerät steht ganz auf dem blauen Grund und läuft nicht über die Kante. */
 @media (max-width: 860px) {
-  html:not(.dark) .site-scope main .hero-fluss { padding-bottom: 92px; }
+  html:not(.dark) .site-scope main .hero-fluss, html.dark .site-scope main .hero-fluss { padding-bottom: 92px; }
 }
 
 /* Anmeldung, Code-Kästen (M15): Die Ringe liegen innen und die Reihe ist eingerückt, sonst schneidet der Rand den ersten
