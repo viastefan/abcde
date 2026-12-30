@@ -8,7 +8,7 @@ import { DOC_GROUPS } from "@/lib/docs";
 /** Inhalte der Unterseiten im neuen Stil (Entwurf, 30.12.2026). Bewusst wenig: je Seite ein Satz und wenige Punkte.
  *  Alle Texte stammen von den bisherigen Unterseiten. Wo es dort Schlüssel gibt (KI, Marktplatz, Preise, Kontakt, Funktionen), kommen sie in vier Sprachen;
  *  Reinigung, Unternehmen, Konnektoren, Sicherheit und Fragen sind dort nur deutsch geschrieben und stehen darum auch hier deutsch. */
-export const UNTER = ["funktionen", "ki", "marktplatz", "reinigung", "preise", "unternehmen", "kontakt", "konnektoren", "sicherheit", "faq", "vergleich", "wechsel", "garantie", "gebaeudereinigung", "berufe", "ablauf", "daten", "download", "blog", "docs"] as const;
+export const UNTER = ["funktionen", "ki", "marktplatz", "reinigung", "preise", "unternehmen", "kontakt", "konnektoren", "sicherheit", "faq", "vergleich", "wechsel", "garantie", "gebaeudereinigung", "berufe", "ablauf", "daten", "download", "blog", "docs", "login"] as const;
 export type UnterName = (typeof UNTER)[number];
 type T = (k: string, v?: Record<string, string | number>) => string;
 type Paar = [string, string];
@@ -191,6 +191,7 @@ export function unterseite(name: UnterName, t: T, lang = "de"): Unterseite {
       marke: "Docs", h1: ["Wie können wir helfen?"], satz: `${DOC_GROUPS.reduce((n, g) => n + g.pages.length, 0)} Artikel in ${DOC_GROUPS.length} Kollektionen.`, zweite: ["/neu/faq", t("site.nav.faq")], punkte: [],
       liste: DOC_GROUPS.map((g) => [g.title, g.blurb, `/docs/kollektion/${g.id}`]),
     };
+    case "login": return { marke: "", h1: [""], satz: "", punkte: [] };
     case "faq": return {
       marke: t("site.nav.faq"), h1: ["Fragen,", "kurz beantwortet."], satz: "Installation, Kosten, Nachweis und der Wechsel von einem anderen Tool.", zweite: ["/neu/kontakt", t("site.kontakt.h1")], punkte: [],
       fragen: [

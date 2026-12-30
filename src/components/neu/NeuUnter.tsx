@@ -4,11 +4,16 @@ import NeuFuss from "@/components/neu/NeuFuss";
 import Regie from "@/components/neu/Regie";
 import SiteChat from "@/components/SiteChat";
 import NeuTarife from "./NeuTarife";
+import NeuLogin from "./NeuLogin";
 import KiKarten from "@/components/site/KiKarten";
 import KiRollen from "@/components/site/KiRollen";
 import AvenIntro from "@/components/site/AvenIntro";
 import { KiKopf, KiTag } from "@/components/site/KiNeu";
 import KiMehr from "@/components/site/KiMehr";
+import UnternehmenInhalt from "@/components/site/UnternehmenInhalt";
+import SiteSchild from "@/components/site/SiteSchild";
+import { signQr } from "@/lib/signs-qr";
+import { SITE_URL } from "@/lib/siteurl";
 import { TARIFE, euro, proKopf } from "@/lib/tarif";
 import { SFlach } from "@/components/Logo";
 import StoreBadges from "@/components/StoreBadges";
@@ -19,6 +24,7 @@ import s from "./unter.module.css";
 
 /** Eine Unterseite im Stil der neuen Startseite: Kopf mit Himmel, ein Bild aus der App, wenige Punkte, Schluss, Fuß. Inhalte stehen in unterseiten.ts. */
 export default async function NeuUnter({ name, nurInhalt = false }: { name: UnterName; nurInhalt?: boolean }) {
+  if (name === "login") return <NeuLogin />;
   const { t, lang } = await getServerT();
   const u = unterseite(name, t, lang);
   /* eslint-disable @next/next/no-img-element */
@@ -66,6 +72,7 @@ export default async function NeuUnter({ name, nurInhalt = false }: { name: Unte
           <div className={s.fragen}>{u.fragen.map(([f, a]) => <details key={f}><summary>{f}</summary><p>{a}</p></details>)}</div>
         </section>
       )}
+      {name === "funktionen" && <div className={s.schild}><SiteSchild qr={signQr(`${SITE_URL}/r/muster`)} /></div>}
       {/* Schluss wie die Anmeldekarte bei patreon.com (Stefan, 30.12.2026): Foto über die ganze Breite, darauf eine weiße Karte. */}
       <section className={s.ende}>
         <img src="/photos/neu/team-eingang.webp?v=1" alt="" loading="lazy" />
@@ -73,14 +80,17 @@ export default async function NeuUnter({ name, nurInhalt = false }: { name: Unte
           <span className={s.zeichen}><SFlach /></span>
           <h2>{t("site.finale.v5")}</h2>
           <Link prefetch={false} href={`/register?von=neu-${name}`} className={s.voll}>{t("site.cta.start")}</Link>
-          <Link prefetch={false} href="/login" className={s.schon}>{t("site.nav.login")}</Link>
+          <Link prefetch={false} href="/neu/login" className={s.schon}>{t("site.nav.login")}</Link>
           <StoreBadges ganz />
         </div>
       </section>
     </>
   );
   // Die Nello-Seite bleibt wie auf der bisherigen Website (Stefan, 30.12.2026, 20 Uhr: "schon so übernehmen"): dieselben Abschnitte, nur Kopf und Fuß sind neu.
-  const inhalt = name !== "ki" ? kurz : (
+  const alt = name === "ki" || name === "unternehmen";
+  const inhalt = !alt ? kurz : name === "unternehmen" ? (
+    <div className={`site-scope bg-paper text-ink ${s.alt}`}><main className="w-full"><UnternehmenInhalt /></main></div>
+  ) : (
     <div className={`site-scope bg-paper text-ink ${s.alt}`}>
       <main className="w-full">
         <KiKopf />
@@ -93,7 +103,7 @@ export default async function NeuUnter({ name, nurInhalt = false }: { name: Unte
     </div>
   );
   if (nurInhalt) return inhalt;
-  const Rahmen = name === "ki" ? "div" : "main";
+  const Rahmen = alt ? "div" : "main";
   return (
     <Rahmen className={n.seite}>
       {inhalt}

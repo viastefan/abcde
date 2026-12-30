@@ -1,16 +1,14 @@
 import Link from "next/link";
-import SiteSchild from "@/components/site/SiteSchild";
 import AgentKopieren from "@/components/site/AgentKopieren";
 import { getServerT } from "@/lib/i18n/server";
 import type { SignQr } from "@/lib/signs-qr";
 import s from "./abschnitte.module.css";
 
-/** Schluss der neuen Startseite: das Türschild mit echtem QR-Code (SiteSchild, führt auf das Muster), darunter groß der letzte Satz mit Start und „Agent verbinden". */
-export default async function NeuSchluss({ qr }: { qr: SignQr }) {
+/** Schluss der neuen Startseite: groß der letzte Satz mit Start und „Agent verbinden". Das Türschild steht seit 30.12.2026 (Stefan: "auf Unterseite, nicht auf Startseite") auf /neu/funktionen. */
+export default async function NeuSchluss(_: { qr?: SignQr }) {
   const { t } = await getServerT();
   return (
     <>
-      <div className={s.schild}><SiteSchild qr={qr} /></div>
       <section className={s.schluss} aria-labelledby="neu-schluss">
         <h2 id="neu-schluss">{t("site.finale.v5")}</h2>
         <div className={s.tasten}>

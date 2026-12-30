@@ -5,6 +5,15 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 30.12., 22 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Streifen: oben im Feld steht nichts mehr, nur Titel und Satz unten; die Grafik sitzt kleiner in einem Feld mit Seidenwellen aus public/media/gemalt (je Posten ein anderes Bild) statt glatter Verläufe.
+- Türschild von der Startseite genommen; es steht kleiner und ohne Schrittliste auf /neu/funktionen.
+- Schlusskarte auf dem Foto: kleiner, S blau, Taste blau, die beiden Läden als ruhige weiße Tasten mit Linie.
+- /neu/unternehmen zeigt die Abschnitte der aktuellen Unternehmensseite. Dafür ist der Inhalt von app/unternehmen/page.tsx unverändert nach components/site/UnternehmenInhalt.tsx gezogen; die alte Seite rendert denselben Baustein.
+- /neu/login: Entwurf der Anmeldeseite (NeuLogin.tsx). Links Formular, rechts Seide mit App-Ansicht. Das Formular übergibt die Adresse nur an die bisherige /login (Feld „id"); Code und Anmeldung laufen weiter über AuthForm. /login und /register selbst sind nicht angefasst.
+- Offen: Demo im neuen Stil (Inhalt als weiße Karte auf grauem Grund) ist nicht begonnen, das wäre Arbeit an der App und war am 30.12. ausdrücklich ausgesetzt.
+
 ## 30.12.2026: Neue Startseite im Aufbau unter /neu (nur lokal, nicht live)
 - Die alte Startseite `/` bleibt unverändert. `/neu` ist nicht verlinkt und steht auf noindex. Zweig `neue-startseite`. Aufbau nach Stefans Vorlage (raylight.app, Nachbau laut Stefan erlaubt). Alles liegt in `components/neu/`, Texte `site.neu.*`, Reihenfolge in `app/neu/page.tsx`: NeuHero, NeuStreifen, NeuFotos, NeuKarten, NeuNello, NeuSchluss, dazu NeuKopf, NeuAppHinweis, Regie.
 - Heller Look nur auf `/neu`: Papier #FDFDFD, Tinte #141414. Farben (Stefan, 30.12., abends): Hellblau `--hell`, Blau `--blau` #2B6FE0, Dunkelblau `--dunkel`, Rosa `--rosa`, Tasten blau `--taste` #0A74E8, nie schwarz, nie 3D, Pfeil nur als kleine Spitze. App, alte Startseite, iPhone und Android behalten Blau und Glaskugel (`lib/orb.ts`).
