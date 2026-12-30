@@ -283,13 +283,21 @@ struct DeviceDetailView: View {
         .task { await load() }
     }
 
+    /// Nie zwei blaue Tasten auf einer Seite (Stefan, 30.12.2026, 03:04): blau ist nur die eine, die gerade am meisten zählt.
+    /// Ein offener Defekt der Leitung zuerst, dann die Rückgabe, sonst „Defekt melden".
+    private var mainAct: String {
+        guard let d = device else { return "melden" }
+        if lead, let open = (d.defects ?? []).first(where: { $0.doneAt == nil }) { return "defekt-" + open.id }
+        return d.loan != nil ? "zurueck" : "melden"
+    }
+
     @ViewBuilder private func content(_ d: DeviceItem) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             Color.clear.frame(height: 210).overlay { DeviceArt(kind: d.kind, photo: d.photoUrl).padding(d.photoUrl == nil ? 18 : 0) }
                 .frame(maxWidth: .infinity)
                 .background(Palette.surface).clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
             HStack(spacing: 8) {
-                actPill(T("Defekt melden"), filled: true) { sheet = .defect }
+                actPill(T("Defekt melden"), filled: mainAct == "melden") { sheet = .defect }
                 if d.loan == nil { actPill(T("Ausleihen")) { sheet = .loan } }
             }
             facts(d)
@@ -386,7 +394,7 @@ struct DeviceDetailView: View {
                     }
                 }
                 HStack(spacing: 8) {
-                    actPill(T("Ist zurück"), filled: true) { Task { await patch(["action": "loanReturn"]) } }
+                    actPill(T("Ist zurück"), filled: mainAct == "zurueck") { Task { await patch(["action": "loanReturn"]) } }
                     actPill(T("Verlängern")) { sheet = .loan }
                 }
             }
@@ -409,7 +417,7 @@ struct DeviceDetailView: View {
                 if let e = x.estimate { estimate(e) }
                 if lead, x.doneAt == nil {
                     HStack(spacing: 8) {
-                        actPill(T("Ist repariert"), filled: true) { Task { await patch(["action": "defectDone", "defectId": x.id]) } }
+                        actPill(T("Ist repariert"), filled: mainAct == "defekt-" + x.id) { Task { await patch(["action": "defectDone", "defectId": x.id]) } }
                         actPill(estimating == x.id ? T("Nello sucht Preise") : x.estimate == nil ? T("Kosten schätzen") : T("Neu schätzen")) { price(x) }.disabled(estimating != nil)
                     }
                 }

@@ -291,7 +291,7 @@ struct AbsencesView: View {
                             }
                         }
                         HStack(spacing: 10) {
-                            choice(T("Zustimmen"), main: true) { asking = ask(a) }
+                            choice(T("Zustimmen"), main: a.id == waiting.first?.id) { asking = ask(a) }
                             choice(T("Ablehnen"), main: false) { decide(a, "abgelehnt") }
                         }
                     }
