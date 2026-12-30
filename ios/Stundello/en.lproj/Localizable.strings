@@ -3083,3 +3083,13 @@
 "Sie zählt für den Lohn." = "It counts towards pay.";
 "Trotzdem freigeben?" = "Approve anyway?";
 "Schreib oder sprich" = "Type or speak";
+"Scannen" = "Scan";
+"Der Scan ist zu groß. Scanne nur die Seiten vom Schein." = "The scan is too large. Scan only the pages of the note.";
+"Krankenschein ansehen" = "View sick note";
+"Krankenschein anhängen" = "Attach sick note";
+"Krankenschein ersetzen" = "Replace sick note";
+"Den Schein sieht nur deine Leitung." = "Only your manager sees the note.";
+"Krankenschein" = "Sick note";
+"Schein ist dabei" = "Note attached";
+"Krankenscheine" = "Sick notes";
+"Die Meldung ist angekommen, nur der Schein nicht." = "Your report arrived, only the note did not.";

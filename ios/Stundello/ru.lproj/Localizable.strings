@@ -2885,3 +2885,13 @@
 "Sie zählt für den Lohn." = "Оно идёт в зарплату.";
 "Trotzdem freigeben?" = "Всё равно одобрить?";
 "Schreib oder sprich" = "Напиши или скажи";
+"Scannen" = "Сканировать";
+"Der Scan ist zu groß. Scanne nur die Seiten vom Schein." = "Скан слишком большой. Сканируй только страницы справки.";
+"Krankenschein ansehen" = "Открыть справку";
+"Krankenschein anhängen" = "Прикрепить справку";
+"Krankenschein ersetzen" = "Заменить справку";
+"Den Schein sieht nur deine Leitung." = "Справку видит только руководство.";
+"Krankenschein" = "Больничный лист";
+"Schein ist dabei" = "Справка приложена";
+"Krankenscheine" = "Больничные";
+"Die Meldung ist angekommen, nur der Schein nicht." = "Заявление отправлено, не дошла только справка.";

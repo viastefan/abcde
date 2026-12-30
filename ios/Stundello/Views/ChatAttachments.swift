@@ -251,7 +251,7 @@ struct Movie: Transferable {
     }
 }
 
-private struct DocumentScanner: UIViewControllerRepresentable {
+struct DocumentScanner: UIViewControllerRepresentable {
     let done: (ChatDraftFile?) -> Void
     @Environment(\.dismiss) private var dismiss
     func makeCoordinator() -> Coordinator { Coordinator(self) }

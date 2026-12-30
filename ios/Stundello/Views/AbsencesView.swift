@@ -1,5 +1,7 @@
 import SwiftUI
 import PhotosUI
+import QuickLook
+import VisionKit
 
 // MARK: - Modelle (`GET /api/absences`)
 
@@ -18,6 +20,68 @@ struct AbsenceEntry: Decodable, Identifiable, Hashable {
 struct AbsenceAttachment: Decodable, Hashable {
     var url: String?
     var name: String?
+    var mime: String?
+    var isPDF: Bool { mime == "application/pdf" || (name ?? "").lowercased().hasSuffix(".pdf") }
+}
+
+/// Der Arztschein, fertig zum Hochladen. Er hängt nur an der Abwesenheit, die Leitung sieht ihn, kein Sprachmodell.
+struct SickNote: Equatable {
+    var dataUrl: String
+    var name: String
+}
+
+/// Arztschein gleich mitscannen oder ein Foto wählen (Stefan, 30.12.2026, 04:14). Zwei ruhige Tasten, die blaue bleibt die des Blatts.
+struct SickNoteKeys: View {
+    var busy = false
+    let take: (SickNote) -> Void
+    let fail: (String) -> Void
+    @State private var scanning = false
+    @State private var camera = false
+    @State private var photo: PhotosPickerItem?
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Button {
+                Haptics.tap()
+                if VNDocumentCameraViewController.isSupported { scanning = true } else { camera = true }
+            } label: { key("doc.viewfinder", T("Scannen")) }
+            PhotosPicker(selection: $photo, matching: .images) { key("photo.on.rectangle", T("Foto wählen")) }
+        }
+        .buttonStyle(PressStyle()).disabled(busy)
+        .fullScreenCover(isPresented: $scanning) {
+            DocumentScanner { file in
+                guard let file else { fail(T("Das Foto konnte nicht gelesen werden.")); return }
+                // Der Server nimmt höchstens 3,5 MB, unterwegs wird die Datei noch einmal um ein Drittel größer.
+                guard file.data.count <= 3_200_000 else { fail(T("Der Scan ist zu groß. Scanne nur die Seiten vom Schein.")); return }
+                take(SickNote(dataUrl: "data:application/pdf;base64," + file.data.base64EncodedString(), name: "Krankenschein.pdf"))
+            }
+            .ignoresSafeArea()
+        }
+        .fullScreenCover(isPresented: $camera) {
+            CameraView { image, _ in
+                guard let image else { return }
+                if let url = PhotoEncoder.dataURL(from: image) { take(SickNote(dataUrl: url, name: "Krankenschein.jpg")) } else { fail(T("Das Foto konnte nicht gelesen werden.")) }
+            }
+            .ignoresSafeArea()
+        }
+        .onChange(of: photo) { _, item in
+            guard let item else { return }
+            Task {
+                if let d = try? await item.loadTransferable(type: Data.self), let url = PhotoEncoder.dataURL(from: d) { take(SickNote(dataUrl: url, name: "Krankenschein.jpg")) }
+                else { fail(T("Das Foto konnte nicht gelesen werden.")) }
+                photo = nil
+            }
+        }
+    }
+
+    private func key(_ symbol: String, _ title: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: symbol).font(.mark(16, .bold))
+            Text(title).font(Typo.strong).lineLimit(1).minimumScaleFactor(0.85)
+        }
+        .foregroundStyle(Palette.ink)
+        .frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule()).contentShape(Capsule())
+    }
 }
 
 /// Urlaubskonto eines Jahres, gerechnet auf dem Server (Web: lib/vacation.ts).
@@ -114,6 +178,10 @@ struct AbsencesView: View {
 
     private var mine: [AbsenceEntry] { items.filter { $0.userEmail == nil || $0.userEmail?.lowercased() == myEmail } }
     private var waiting: [AbsenceEntry] { team.isEmpty ? [] : items.filter { $0.status == "beantragt" } }
+    /// Schon entschiedene Krankmeldungen aus dem Team mit Arztschein, nur für die Leitung. Offene stehen oben.
+    private var teamNotes: [AbsenceEntry] {
+        team.isEmpty ? [] : Array(items.filter { $0.attachment != nil && $0.status != "beantragt" && $0.userEmail != nil && $0.userEmail?.lowercased() != myEmail }.prefix(6))
+    }
 
     var body: some View {
         ScrollView {
@@ -137,6 +205,14 @@ struct AbsencesView: View {
                 }
                 if !team.isEmpty { sickNoteCard }
                 if !waiting.isEmpty { waitingCard }
+                if !teamNotes.isEmpty {
+                    SectionTitle(text: T("Krankenscheine")).padding(.top, 10)
+                    VStack(spacing: 10) {
+                        ForEach(teamNotes) { item in
+                            NavigationLink { AbsenceDetail(item: item) { await load() } } label: { row(item, who: item.userName) }.buttonStyle(PressStyle())
+                        }
+                    }
+                }
                 if !mine.isEmpty {
                     SectionTitle(text: T("Deine Anträge")).padding(.top, 10)
                     VStack(spacing: 10) {
@@ -290,6 +366,13 @@ struct AbsencesView: View {
                                 if let n = a.note, !n.isEmpty { Text("„" + n + "“").font(Typo.small).foregroundStyle(Palette.soft) }
                             }
                         }
+                        if a.attachment != nil {
+                            NavigationLink { AbsenceDetail(item: a) { await load() } } label: {
+                                Text(T("Krankenschein ansehen")).font(Typo.strong).foregroundStyle(Palette.link)
+                                    .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                            }
+                            .buttonStyle(PressStyle())
+                        }
                         HStack(spacing: 10) {
                             choice(T("Zustimmen"), main: a.id == waiting.first?.id) { asking = ask(a) }
                             choice(T("Ablehnen"), main: false) { decide(a, "abgelehnt") }
@@ -418,12 +501,12 @@ struct AbsencesView: View {
         return n >= sickFrom
     }
 
-    private func row(_ a: AbsenceEntry) -> some View {
+    private func row(_ a: AbsenceEntry, who: String? = nil) -> some View {
         Card(padding: 14) {
             HStack(spacing: 14) {
                 Image((AbsenceKindPick(rawValue: a.kind) ?? .sonstiges).image).resizable().scaledToFit().frame(width: 38, height: 38)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(Self.kindLabel(a.kind)).font(Typo.strong).foregroundStyle(Palette.ink)
+                    Text(who ?? Self.kindLabel(a.kind)).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
                     Text(Self.range(a)).font(Typo.small).foregroundStyle(Palette.soft)
                 }
                 Spacer(minLength: 8)
@@ -469,9 +552,12 @@ struct AbsenceDetail: View {
     @Environment(\.dismiss) private var dismiss
     let item: AbsenceEntry
     let onChange: () async -> Void
-    @State private var picked: PhotosPickerItem?
     @State private var busy = false
     @State private var message: String?
+    @State private var file: URL?
+
+    /// Die Leitung sieht fremde Meldungen nur an: anhängen, zurückziehen und „wieder fit" macht die Person selbst.
+    private var own: Bool { item.userEmail == nil || item.userEmail?.lowercased() == state.me?.email.lowercased() }
 
     private var sickNow: Bool {
         let k = Fmt.dayKey(Date())
@@ -493,7 +579,13 @@ struct AbsenceDetail: View {
                     }
                 }
                 if item.kind == "krank" {
-                    if let urlString = item.attachment?.url, let url = URL(string: urlString, relativeTo: AppConfig.baseURL)?.absoluteURL {
+                    if let a = item.attachment, a.isPDF {
+                        Button { show(a) } label: {
+                            Text(T("Krankenschein ansehen")).font(Typo.strong).foregroundStyle(Palette.ink)
+                                .frame(maxWidth: .infinity, minHeight: 48).background(Palette.surface, in: Capsule())
+                        }
+                        .buttonStyle(PressStyle()).disabled(busy)
+                    } else if let urlString = item.attachment?.url, let url = URL(string: urlString, relativeTo: AppConfig.baseURL)?.absoluteURL {
                         AsyncImage(url: url) { phase in
                             if let image = phase.image {
                                 image.resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
@@ -502,15 +594,13 @@ struct AbsenceDetail: View {
                             }
                         }
                     }
-                    PhotosPicker(selection: $picked, matching: .images) {
-                        Text(item.attachment == nil ? T("Krankmeldung als Foto hinzufügen") : T("Foto ersetzen"))
-                            .font(Typo.strong).foregroundStyle(Palette.ink)
-                            .frame(maxWidth: .infinity, minHeight: 48).background(Palette.surface, in: Capsule()).environment(\.onCard, true)
+                    if own {
+                        Text(item.attachment == nil ? T("Krankenschein anhängen") : T("Krankenschein ersetzen")).sectionHead()
+                        SickNoteKeys(busy: busy, take: { note in Task { await upload(note) } }, fail: { message = $0 })
                     }
-                    .disabled(busy)
-                    if sickNow { PrimaryButton(title: T("Ich bin wieder fit"), isLoading: busy) { back() } }
+                    if own, sickNow { PrimaryButton(title: T("Ich bin wieder fit"), isLoading: busy) { back() } }
                 }
-                if item.status == "beantragt" {
+                if own, item.status == "beantragt" {
                     Button { withdraw() } label: { Text(T("Zurückziehen")).font(Typo.strong).foregroundStyle(Palette.danger).frame(maxWidth: .infinity, minHeight: 50) }
                         .buttonStyle(PressStyle()).disabled(busy)
                 }
@@ -521,9 +611,27 @@ struct AbsenceDetail: View {
         }
         .pageBackground()
         .pageTitle(AbsencesView.kindLabel(item.kind))
-        .onChange(of: picked) { _, new in
-            guard let new else { return }
-            Task { await upload(new) }
+        .quickLookPreview($file)
+    }
+
+    /// PDF laden (mit der Anmeldung) und auf dem Gerät zeigen.
+    private func show(_ a: AbsenceAttachment) {
+        guard !busy, let url = a.url else { return }
+        busy = true; message = nil
+        Task {
+            defer { busy = false }
+            let path = String((url.removingPercentEncoding ?? url).drop { $0 == "/" })
+            if url.hasPrefix("http"), let remote = URL(string: url) {
+                do {
+                    let (data, _) = try await URLSession.shared.data(from: remote)
+                    let target = FileManager.default.temporaryDirectory.appendingPathComponent("Krankenschein.pdf")
+                    try data.write(to: target, options: .atomic)
+                    file = target
+                } catch { message = state.handle(error) }
+            } else {
+                do { file = try await state.api.download("GET", path, fallbackName: "Krankenschein.pdf") }
+                catch { message = state.handle(error) }
+            }
         }
     }
 
@@ -544,16 +652,12 @@ struct AbsenceDetail: View {
     private func withdraw() { patch(["action": "cancel"]) }
     private func back() { patch(["action": "back", "lastDay": Fmt.dayKey(Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date())]) }
 
-    private func upload(_ pick: PhotosPickerItem) async {
+    private func upload(_ note: SickNote) async {
         busy = true
         message = nil
         defer { busy = false }
-        guard let data = try? await pick.loadTransferable(type: Data.self), let url = PhotoEncoder.dataURL(from: data) else {
-            message = T("Das Foto konnte nicht gelesen werden.")
-            return
-        }
         do {
-            _ = try await state.api.raw("POST", "api/absences/attach", body: ["id": item.id, "dataUrl": url, "name": "Krankmeldung.jpg"])
+            _ = try await state.api.raw("POST", "api/absences/attach", body: ["id": item.id, "dataUrl": note.dataUrl, "name": note.name], timeout: 60)
             message = T("Gespeichert.")
             await onChange()
         } catch {
@@ -580,8 +684,9 @@ struct NewAbsenceSheet: View {
     @State private var error: String?
     @State private var info: Preview?
     var sickFrom = 0
-    @State private var photo: PhotosPickerItem?
-    @State private var photoURL: String?
+    @State private var sickNote: SickNote?
+    /// Meldung steht schon, nur der Schein kam nicht an: beim zweiten Versuch nicht noch einmal melden.
+    @State private var sentID: String?
 
     /// Verlangt die Firma für diese Krankmeldung einen Schein?
     private var needsNote: Bool {
@@ -645,7 +750,7 @@ struct NewAbsenceSheet: View {
                         }
                     }
                 }
-                if needsNote { sickNotePicker }
+                if kind == .krank { sickNoteCard }
                 TextField(T("Notiz (optional)"), text: $note, axis: .vertical).lineLimit(2...8)
                     .font(Typo.body).foregroundStyle(Palette.ink).padding(18)
                     .cardGround(26).environment(\.onCard, true)
@@ -653,10 +758,10 @@ struct NewAbsenceSheet: View {
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 30).padding(.bottom, 8)
         } foot: {
-            PrimaryButton(title: kind == .urlaub ? T("Urlaub anfragen") : kind == .krank ? T("Krank melden") : T("Senden"), isLoading: busy, isEnabled: !(from == nil || (needsNote && photoURL == nil))) { send() }
+            PrimaryButton(title: kind == .urlaub ? T("Urlaub anfragen") : kind == .krank ? T("Krank melden") : T("Senden"), isLoading: busy, isEnabled: !(from == nil || (needsNote && sickNote == nil))) { send() }
             if kind == .krank {
-                Text(needsNote ? T("Deine Leitung verlangt den Krankenschein. Er geht gleich an sie.") : T("Das Foto der Krankmeldung kannst du danach in der Liste hinzufügen."))
-                    .font(Typo.small).foregroundStyle(Palette.soft)
+                Text(needsNote ? T("Deine Leitung verlangt den Krankenschein. Er geht gleich an sie.") : T("Den Schein sieht nur deine Leitung."))
+                    .font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
         }
         .scrollDismissesKeyboard(.interactively)
@@ -664,28 +769,16 @@ struct NewAbsenceSheet: View {
         .task(id: "\(kind.rawValue)\(from.map { Fmt.dayKey($0) } ?? "")\(to.map { Fmt.dayKey($0) } ?? "")") { await look() }
     }
 
-    private var sickNotePicker: some View {
-        PhotosPicker(selection: $photo, matching: .images) {
-            HStack(spacing: 14) {
-                Image(systemName: photoURL == nil ? "camera.fill" : "checkmark.circle.fill").font(.mark(20, .bold))
-                    .foregroundStyle(photoURL == nil ? Palette.ink : Palette.live).frame(width: 46, height: 46).background(Palette.fill, in: Circle())
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(photoURL == nil ? T("Krankenschein als Foto") : T("Foto ist dabei")).font(Typo.strong).foregroundStyle(Palette.ink)
-                    Text(photoURL == nil ? T("Wird verlangt, bitte hochladen.") : T("Antippen zum Ersetzen.")).font(Typo.small).foregroundStyle(Palette.soft)
-                }
+    private var sickNoteCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                if sickNote != nil { Image(systemName: "checkmark").font(.mark(16, .bold)).foregroundStyle(Palette.live) }
+                Text(sickNote == nil ? T("Krankenschein") : T("Schein ist dabei")).font(Typo.strong).foregroundStyle(Palette.ink)
                 Spacer(minLength: 0)
             }
-            .padding(16).cardGround(26)
+            SickNoteKeys(busy: busy, take: { note in withAnimation(.schifta) { sickNote = note; error = nil } }, fail: { error = $0 })
         }
-        .buttonStyle(PressStyle())
-        .onChange(of: photo) { _, item in
-            guard let item else { return }
-            Task {
-                if let d = try? await item.loadTransferable(type: Data.self), let url = PhotoEncoder.dataURL(from: d) { withAnimation(.schifta) { photoURL = url } }
-                else { error = T("Das Foto konnte nicht gelesen werden.") }
-                photo = nil
-            }
-        }
+        .padding(16).cardGround(26)
     }
 
     private func days(_ n: Int) -> String { n == 1 ? T("1 Tag") : T("%d Tage", n) }
@@ -715,18 +808,22 @@ struct NewAbsenceSheet: View {
         let body: [String: Any] = ["kind": kind.rawValue, "from": Fmt.dayKey(from), "to": Fmt.dayKey(to ?? from), "note": n]
         Task {
             do {
-                let (data, _) = try await state.api.raw("POST", "api/absences", body: body)
-                // Verlangter Krankenschein: gleich an die neue Meldung hängen.
-                if needsNote, let url = photoURL,
-                   let id = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["absence"].flatMap({ $0 as? [String: Any] })?["id"] as? String {
-                    _ = try await state.api.raw("POST", "api/absences/attach", body: ["id": id, "dataUrl": url, "name": "Krankenschein.jpg"])
+                if sentID == nil {
+                    let (data, _) = try await state.api.raw("POST", "api/absences", body: body)
+                    sentID = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["absence"].flatMap({ $0 as? [String: Any] })?["id"] as? String
+                    await onDone()
+                }
+                // Der Arztschein hängt gleich an der neuen Meldung.
+                if kind == .krank, let note = sickNote, let id = sentID {
+                    _ = try await state.api.raw("POST", "api/absences/attach", body: ["id": id, "dataUrl": note.dataUrl, "name": note.name], timeout: 60)
                 }
                 Haptics.notify(.success)
                 await onDone()
                 dismiss()
             } catch {
                 Haptics.notify(.error)
-                self.error = state.handle(error)
+                let why = state.handle(error)
+                self.error = sentID == nil || why.isEmpty ? why : T("Die Meldung ist angekommen, nur der Schein nicht.") + " " + why
             }
             busy = false
         }
