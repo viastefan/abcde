@@ -79,6 +79,11 @@ try {
   check("Falscher Schlüssel öffnet nichts", run(["pruefen"], { SICHERUNG_SCHLUESSEL: "cd".repeat(32) }).code === 1);
   check("Speicher nicht erreichbar: kein neuer Stand", run(["sichern"], { SICHERUNG_TOKEN: "vercel_blob_rw_fremd_x" }).code === 1 && staende().length === 3);
 
+  const passt = (t) => run(["verbindung"], { SICHERUNG_TOKEN: t });
+  check("Schlüsselprüfung: richtig, abgelehnt, doppelt eingefügt, kein Schlüssel", passt(STORE).code === 0 && /lehnt diesen Schlüssel ab/.test(passt("vercel_blob_rw_fremd_x").out) && /zweimal/.test(passt(STORE + STORE).out) && passt("quatsch").code === 1);
+  await put("tmax/x.json", "{}", { token: "vercel_blob_rw_altstore_x", access: "public", addRandomSuffix: false });
+  check("Schlüsselprüfung: alter öffentlicher Speicher wird erkannt", /alten, öffentlichen/.test(passt("vercel_blob_rw_altstore_x").out));
+
   // Ein Stand von vor 40 Tagen verschwindet samt Inhalt. Der Name ist mitgeprüft, deshalb mit verstellter Uhr anlegen.
   const uhr = join(dir, "uhr.mjs");
   writeFileSync(uhr, "const D = Date, v = 40 * 864e5; globalThis.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(D.now() - v); } static now() { return D.now() - v; } };");

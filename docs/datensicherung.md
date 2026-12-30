@@ -13,7 +13,7 @@ Der neue Speicher ist seit 28.12.2026, 11:41 Uhr live.
    Storage → `stundello-privat` → Connect Project → `stundello`, nur **Development**, Prefix **SICHERUNG**, Haken bei
    **Add a read-write token env var to this connection**. Danach steht unter Environment Variables `SICHERUNG_READ_WRITE_TOKEN`
    zum Kopieren. Nie in den Chat. Die bestehende Verbindung mit PRIVAT nicht anfassen, ein neuer Build ist nicht nötig.
-   (Im Vercel-Fenster noch nicht ausprobiert. Lässt es keine zweite Verbindung zu: Bescheid geben.)
+   Kopieren über ••• → Copy to Clipboard, genau einmal einfügen.
    **Nie auf „Revoke Token" klicken**, auch wenn Vercel es empfiehlt: Die App und die Sicherung arbeiten mit diesem Schlüssel.
 2. Im Terminal einfügen (holt nur diese zwei Dateien, am Projektordner ändert sich nichts), dann den Schlüssel einfügen:
    ```
@@ -30,7 +30,11 @@ Ist er aus, wird es nachgeholt. Gelingt zwei Tage lang nichts, meldet er sich, s
 
 ## Mit Datenbank
 
-Liegen die Datensätze bei Supabase (`docs/speicher-datenbank.md`), fragt „Datensicherung einrichten" nach deren Passwort. Gesichert wird dann
+Die Datensätze liegen bei Supabase (`docs/speicher-datenbank.md`). Die Sicherung hat dort einen eigenen Zugang `stundello_sicherung`, der nur lesen darf.
+Sein Passwort erzeugt „Datensicherung einrichten" und legt es in den Schlüsselbund. Angelegt wird er mit einem Befehl im SQL-Editor, den das Fenster
+in die Zwischenablage legt (nur die Prüfsumme, nicht das Passwort). Das Haupt-Passwort (`STUNDELLO_DATABASE_PASSWORD`) braucht die Sicherung nicht.
+Zum Zurückholen in die Datenbank braucht man es: In Vercel ist es nicht lesbar. Fehlt es, in Supabase neu setzen, sofort in Vercel eintragen und neu ausrollen.
+Gesichert wird dann
 die Tabelle und aus dem Vercel-Speicher nur, was dort vermerkt ist. Beim Zurückholen in den Speicher zusätzlich `ZIEL_DATENBANK` und `ZIEL_DATENBANK_PASSWORT` setzen.
 Ein alter Stand ohne Datenbank lässt sich so auch umziehen. Geprüft mit `scripts/sicherung-datenbank-check.mjs`, nur lokal.
 
@@ -72,8 +76,11 @@ node scripts/sicherung.mjs zurueck --in-den-speicher --probe
 
 ## Offen
 
-- Noch nie gegen den echten Speicher und nicht auf einem Mac gelaufen, nur gegen eine Nachbildung unter Linux
-  (`node scripts/sicherung-check.mjs`).
+- Eingerichtet am 28.12.2026, 12:09 Uhr auf Stefans Mac: 695 Einträge aus dem echten Speicher, alle geprüft lesbar.
+  Noch nicht belegt: der tägliche Lauf von selbst und das Zurückholen in den echten Speicher (nur gegen eine Nachbildung,
+  `node scripts/sicherung-check.mjs`).
+- Vor den ersten echten Kunden den Schlüssel der Sicherung tauschen: `security delete-generic-password -a stundello -s
+  stundello-sicherung-schluessel`, `~/Stundello-Sicherung` löschen, neu einrichten.
 - Vor den ersten echten Kunden: `/datenschutz` und `/daten` nennen nur Vercel als Ort und Löschen binnen 30 Tagen. Dort fehlt die
   verschlüsselte Kopie beim Anbieter in Deutschland und dass sie bis zu 30 Tage länger besteht. Ebenso im AV-Vertrag.
 - Der Schlüssel zum Speicher darf auch schreiben; einen reinen Leseschlüssel haben wir bei Vercel Blob nicht gefunden.

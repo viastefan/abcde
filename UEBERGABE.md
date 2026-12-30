@@ -29,7 +29,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Vercel, nur Production: `STUNDELLO_DATABASE_URL` (ohne Passwort), `STUNDELLO_DATABASE_PASSWORD`, `SCHIFTA_DATA_BACKEND=postgres`. Supabase-Projekt `stundello`, Frankfurt.
 - Die Datenbank begann leer. Alte Testkonten liegen weiter im Blob `stundello-privat`.
 - Geprüft gegen lokales Postgres: `e2e-core-flow` 483 Schritte, dieselben neun Fehler wie mit Datei-Speicher ohne `E2E_DATA_DIR`.
-- OFFEN: Datensicherung auf Stefans Mac braucht das Datenbank-Passwort (`Datensicherung einrichten.command`).
+- Datensicherung liest die Datenbank seit 15:48 mit, über den eigenen Lese-Zugang `stundello_sicherung` (686 von 686 Einträgen abgeholt, in der Datenbank nachgesehen). Wo das Haupt-Passwort liegt, ist nicht festgehalten; in Vercel ist es nicht lesbar.
 
 ## 28.12.2026, 14:45: Anfragen und Support automatisch, Push aufs Handy (live seit 28.12., 15:26, sw v525)
 - Vorher kam von Website-Anfragen vermutlich nichts bei Stefan an: Mail und Liste hingen an `SCHIFTA_LEADS_TO`, und die Variable fehlt in der Vercel-Liste vom 28.12.
@@ -87,9 +87,10 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Live geprüft mit Demo-Konto: anlegen, beide Druckbögen, melden, Stand. Gedruckte Schilder zeigen auf www.stundello.de/r/….
 - Ideen danach: dasselbe für Geräte (defekt melden), Schlüssel (übernehmen) und Putzmittel (fast leer).
 
-## 28.12.2026: Datensicherung vorbereitet (nicht eingerichtet)
+## 28.12.2026: Datensicherung eingerichtet (Stefans Mac), seit 15:48 mit Datenbank
 - `scripts/sicherung.mjs`, `Datensicherung einrichten.command`, Ablauf in `docs/datensicherung.md`. Läuft auf Stefans Mac, nicht auf dem Server: kein Build, keine neue Variable.
-- OFFEN: Stefan richtet sie ein (Doppelklick), sichert `AUTH_SECRET` in der Passwort-App. Datenschutztext um die Kopie ergänzen, bevor echte Kunden kommen.
+- 29.12., 14:46: Der tägliche Lauf kam von selbst, in der Datenbank nachgesehen (1.384 Einträge gelistet, 701 geänderte geholt).
+- OFFEN: `AUTH_SECRET` in Stefans Passwort-App. Datenschutztext um die Kopie ergänzen, bevor echte Kunden kommen.
 
 ## 28.12.2026, 11:52: Privater Speicher (auf main und live)
 - Die App nutzt seit 11:41 Uhr `stundello-privat` (Private, Frankfurt), leer begonnen, Schalter `PRIVAT_READ_WRITE_TOKEN`. Nichts wurde kopiert (Stefan: nur Testkonten).
@@ -122,6 +123,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - `scripts/e2e-core-flow.mjs`: erwartet den gesetzlichen Mindesturlaub (24 bei sechs Arbeitstagen) und läuft auch zum Jahreswechsel und montags.
 - Teilt die Leitung von Hand, per Vorlage oder über eine KI ein, warnt die App wieder bei nicht verfügbaren Tagen und Zeiten, auch bei Ausnahmen für einzelne Tage (`conflictWarnings` las die alte Ablage).
 - iPhone: „Einsatz planen" im Kalender zeigt diese Hinweise jetzt nach dem Einplanen, auch bei Urlaub und Krankheit (Szene 80).
+- 30.12.: Datum in den Hinweisen als „31. Dezember" (Web und iPhone, kommt vom Server). Zeiten-Export ohne Zeitraum rechnet mit dem Berliner Datum, vorher fehlten kurz nach Mitternacht die Schichten von heute. Auf main, NICHT live.
 
 ## 27.12.2026, 16:30: Marktplatz in 3D, Wunsch-Garantie als Baustelle, Laden mit Licht, neue App-Bilder (auf main und live seit 16:53, sw v506)
 - Marktplatz: `MarktReise.tsx` + `styles/reise.css`. Auftakt und vier Schritte gehen über den ganzen Bildschirm ineinander über, alles hängt am Scrollweg (keine Zeit-Animation). Dahinter ein gebautes Stadtviertel als Bildfolge auf einer Zeichenfläche (`public/media/viertel`, gerechnet mit `scripts/viertel.py` in Blender). Zeiten stehen oben in `Z` und `TEXT` (in Bildschirmhöhen). `MarktFilm.tsx` bleibt als ruhige Fassung für „Bewegung reduzieren", dazu Tafeln, Fotowand und Beta-Siegel.
@@ -281,7 +283,7 @@ Die iPhone- und Android-Änderungen vom 21./22.12. sind gebaut, aber nie auf ein
 2. Ratenbegrenzung: behoben und live nachgemessen (12 Abfragen gehen durch, die 13. gibt 429). Einzeln live
    nachmessen: Login, Code-Anforderung, Code-Prüfung (`otp-verify`, bisher nur lokal geprüft).
 3. Geprüft am 22.12.2026 (lokal, E2E-Abschnitt 75): Trennung der Firmen über fremde IDs und Adressen, Kontolöschung.
-   Noch nicht geprüft: Datensicherung (vorbereitet, siehe `docs/datensicherung.md`), Verträge mit den US-Anbietern. Der Bericht dazu:
+   Noch nicht geprüft: Datensicherung (eingerichtet, siehe `docs/datensicherung.md`), Verträge mit den US-Anbietern. Der Bericht dazu:
    https://claude.ai/artifact/2Fd6FUVkUGK5E9eW3ZuBu7
 
 ## Abrechnung: Stand 22.12.2026, 04:00 Uhr (wichtig vor dem ersten zahlenden Kunden)
