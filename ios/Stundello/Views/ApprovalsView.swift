@@ -140,15 +140,16 @@ struct ApprovalsView: View {
             Text(text).font(.pt(15, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true).padding(.top, 3)
         }
     }
-    /// Urteil der Prüfung als ruhiger Kasten: passt (blau) oder bitte ansehen (warm).
+    /// Urteil der Prüfung als ruhige Zeile über die ganze Breite: passt (blau) oder bitte ansehen (10 % Rot, normale Schrift;
+    /// Stefan, 30.12.2026, 04:31).
     private func verdict(_ text: String, fine: Bool) -> some View {
-        let tone = fine ? Spark.blue : Color(light: 0xB86A00, dark: 0xF2B45A)
+        let tone = fine ? Spark.blue : Palette.danger
         return HStack(alignment: .top, spacing: 10) {
-            Image(systemName: fine ? "checkmark" : "eye").font(.mark(13, .bold)).foregroundStyle(tone).padding(.top, 3)
-            Text(text).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
+            Image(systemName: fine ? "checkmark" : "eye").font(.mark(13, .semibold)).foregroundStyle(tone).padding(.top, 3)
+            Text(text).font(.pt(15, .medium)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, 14).padding(.vertical, 11)
-        .background(tone.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(tone.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     private func face(_ r: Row) -> some View {
@@ -177,7 +178,7 @@ struct ApprovalsView: View {
             }
             .padding(20).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).background(Palette.surface)
         }
-        .frame(height: stack.prefix(3).contains { $0.hints.count + ($0.note == nil ? 0 : 1) > 1 } ? 392 : 296).clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
+        .frame(height: stack.prefix(3).contains { $0.hints.count + ($0.note == nil ? 0 : 1) > 1 } ? 420 : 320).clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
         .overlay { RoundedRectangle(cornerRadius: 32, style: .continuous).strokeBorder(Palette.edge, lineWidth: 0.8) }
     }
 
@@ -246,22 +247,30 @@ struct ApprovalsView: View {
     private func card(_ r: Row) -> some View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .top, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(r.label ?? T("Ohne Objekt")).font(Typo.strong).foregroundStyle(Palette.ink)
-                        Text(when(r)).font(Typo.small).foregroundStyle(Palette.soft)
-                        ForEach(r.hints, id: \.self) { h in Text(Say.point(h)).font(.pt(17, .semibold)).foregroundStyle(Palette.ink) }
-                        if let n = r.note { Text(T("Antwort: %@", n)).font(Typo.body).foregroundStyle(Palette.soft) }
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Text(r.label ?? T("Ohne Objekt")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                        Spacer(minLength: 0)
+                        Text(Money.hours(r.netMinutes)).font(Typo.strong).foregroundStyle(Palette.ink).fixedSize()
                     }
-                    Spacer(minLength: 0)
-                    Text(Money.hours(r.netMinutes)).font(Typo.strong).foregroundStyle(Palette.ink)
+                    Text(when(r)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
                 }
-                HStack(spacing: 8) {
-                    pill(r.hints.isEmpty ? T("Freigeben") : T("Trotzdem freigeben")) { if r.hints.isEmpty { decide([r.id]) } else { asking = askAnyway(r) } }
-                    pill(T("Zurückschicken")) { back = r }
-                }.disabled(busy)
+                ForEach(r.hints, id: \.self) { h in verdict(Say.point(h), fine: false) }
+                if let n = r.note { Text(T("Antwort: %@", n)).font(Typo.body).foregroundStyle(Palette.soft) }
+                // Nebeneinander nur, wenn beide Wörter ganz hineinpassen, sonst untereinander: nie „Trotzdem freig…“.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { choices(r, wide: false) }
+                    VStack(spacing: 8) { choices(r, wide: true) }
+                }
+                .disabled(busy)
             }
         }
+    }
+
+    @ViewBuilder
+    private func choices(_ r: Row, wide: Bool) -> some View {
+        pill(r.hints.isEmpty ? T("Freigeben") : T("Trotzdem freigeben"), wide: wide) { if r.hints.isEmpty { decide([r.id]) } else { asking = askAnyway(r) } }
+        pill(T("Zurückschicken"), wide: wide) { back = r }
     }
 
     private func when(_ r: Row) -> String {
@@ -269,10 +278,10 @@ struct ApprovalsView: View {
         return Say.weekday(r.startAt) + ", " + Fmt.time(iso: r.startAt) + "–" + Fmt.time(iso: r.endAt) + (pause > 0 ? ", " + T("%d min Pause", pause) : "")
     }
 
-    private func pill(_ t: String, _ go: @escaping () -> Void) -> some View {
+    private func pill(_ t: String, wide: Bool, _ go: @escaping () -> Void) -> some View {
         Button(action: go) {
-            Text(t).font(.pt(15, .heavy)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.92)
-                .padding(.horizontal, 16).frame(minHeight: 44).background(Palette.fill, in: Capsule())
+            Text(t).font(.pt(15, .heavy)).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
+                .padding(.horizontal, 16).frame(maxWidth: wide ? .infinity : nil, minHeight: 44).background(Palette.fill, in: Capsule())
         }.buttonStyle(PressStyle())
     }
 
