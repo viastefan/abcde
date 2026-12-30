@@ -660,3 +660,6 @@ Jedes Feld, in das man frei schreibt (Notiz, Meldung, „was fehlt", Nachricht, 
 
 ## Aus jedem Fenster zurück (Stefan, 30.12.2026, 03:58)
 Öffnet ein Fenster ein zweites (Tag → Einsatz, Liste → Eintrag), hat das zweite oben links den runden Pfeil zurück (`Sheet onBack`, am iPhone der Zurück-Pfeil). Das X schließt alles, der Pfeil nur eine Ebene. Fenster am Rechner sind breit: 520 px, groß 680 px (`Sheet size="lg"`).
+- **Profilbilder nie mit weißem Rand** (Stefan, 30.12.2026, 14:24: „in gesamter app profilbilder nie mit weisen Rand machen immer ohne Rand"). Kein Ring, kein heller Kreis dahinter, auch nicht bei gestapelten Gesichtern. Tiefe nur über Schatten.
+- **Live-Standort** (Stefan, 30.12.2026, 14:21): Niemand schaltet ihn für andere an, auch die Leitung nicht. Die Kraft bittet in ihrer App als Ausnahme darum, die Leitung bekommt eine Push-Nachricht und bestätigt (`api/location-consent`: `request` nur für sich selbst, `decide approve` nur auf eine offene Bitte).
+- **Marktplatz** (Stefan, 30.12.2026, 14:12): in der App erst einmal draußen. In „Mehr" eine Zeile „Marktplatz ansehen" ohne Zeichen, dahinter die Einführung; einschalten nur mit bezahltem Tarif (`AppState.marketOn`, `marketChosen`).

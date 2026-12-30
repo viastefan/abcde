@@ -583,17 +583,19 @@ struct FloatingFaces: View {
 
     var body: some View {
         GeometryReader { g in
-            let core: CGFloat = g.size.height * 0.46
+            let core: CGFloat = g.size.height * 0.5
             TimelineView(.animation(minimumInterval: 1 / 60, paused: reduceMotion)) { ctx in
                 let a: Double = angle(at: ctx.date)
                 ZStack {
                     ForEach(Array(faces.enumerated()), id: \.element.id) { i, m in
                         let spot = place(i + (hasNew ? 1 : 0), core: core)
                         BuildIn(step: i) {
-                            Avatar(name: m.displayName, size: spot.size, email: m.email, opens: false)
+                            // Ohne Rand (Stefan, 30.12.2026, 14:24: Profilbilder nie mit weißem Rand). Tiefe kommt vom Schatten,
+                            // Leben von einem ruhigen Schweben, jedes Gesicht in seinem eigenen Takt.
+                            Avatar(name: m.displayName, size: spot.size, email: m.email, opens: false, live: false)
                                 .background(Palette.fill, in: Circle())
-                                .padding(3).background(Palette.paper, in: Circle())
-                                .shadow(color: .black.opacity(0.06), radius: 5, y: 2)
+                                .shadow(color: .black.opacity(i == 0 && !hasNew ? 0.16 : 0.10), radius: i == 0 && !hasNew ? 14 : 8, y: i == 0 && !hasNew ? 8 : 4)
+                                .scaleEffect(reduceMotion ? 1 : 1 + 0.035 * sin(ctx.date.timeIntervalSinceReferenceDate * 0.9 + Double(i) * 1.7))
                                 // Gesichter bleiben aufrecht, während sich der Ring dreht.
                                 .rotationEffect(.radians(-a))
                         }
@@ -629,7 +631,7 @@ struct FloatingFaces: View {
         if slot == 0 { return Spot(x: 0, y: 0, z: 2, size: core) }
         let ring: Int = max(1, faces.count + (hasNew ? 1 : 0) - 1)
         let size: CGFloat = core * (ring > 6 ? 0.56 : 0.68)
-        let reach: CGFloat = (core + size) / 2 - 3
+        let reach: CGFloat = (core + size) / 2 + 4
         let t: Double = Double(slot - 1) / Double(ring) * 2 * Double.pi
         return Spot(x: CGFloat(cos(t)) * reach, y: CGFloat(sin(t)) * reach, z: 1 - Double(slot) * 0.01, size: size)
     }

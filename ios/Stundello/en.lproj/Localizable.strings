@@ -3234,3 +3234,6 @@
 "Tarife ansehen" = "See plans";
 "Der Marktplatz gehört zu Plus und Ultra. Den Tarif wählt die Leitung in ihrem Konto." = "The marketplace is part of Plus and Ultra. The lead chooses the plan in their account.";
 "%d h" = "%d h";
+"Kein Live-Standort. Die Person kann in ihrer App darum bitten." = "No live location. The person can ask for it in their app.";
+"Bittet um den Live-Standort für die Schicht." = "Asks for live location during the shift.";
+"Bestätigen" = "Confirm";

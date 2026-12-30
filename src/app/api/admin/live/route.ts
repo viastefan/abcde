@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { companyMembers, companyOfUser } from "@/lib/company";
 import { siteMatchFor } from "@/lib/geo";
-import { liveAllowed } from "@/lib/location-consent";
+import { getConsent, liveAllowed } from "@/lib/location-consent";
 import { effectiveVisibility } from "@/lib/location-visibility";
 import { currentUser } from "@/lib/session";
 import { getJson, listJson } from "@/lib/store";
@@ -95,7 +95,7 @@ export async function GET() {
     const storedUser = person.email === me?.email ? me : memberUsers.find((m) => m.email === person.email);
     let livePos = undefined;
     // Warum es keinen Live-Standort gibt: so sieht die Leitung, was fehlt, statt einer leeren Zeile.
-    let liveWhy: "consent" | "optin" | "hidden" | "stale" | undefined;
+    let liveWhy: "consent" | "asked" | "optin" | "hidden" | "stale" | undefined;
     // Stufe „Niemand": der Admin sieht nur den Start-Standort (Team-Paket).
     const visibility = effectiveVisibility(storedUser?.locationVisibility, company.defaultLocationVisibility);
     const approved = await liveAllowed(company.id, { email: person.email, role: storedUser?.role });
@@ -103,7 +103,11 @@ export async function GET() {
       const pos = await getJson<LivePosition>(`tmax/livepos/${encodeURIComponent(person.email.toLowerCase())}.json`);
       if (pos && now.getTime() - new Date(pos.at).getTime() <= 5 * 60 * 1000) livePos = pos;
       else liveWhy = "stale";
-    } else liveWhy = !approved ? "consent" : visibility === "none" ? "hidden" : "optin";
+    } else if (!approved) {
+      // „asked": die Person hat selbst darum gebeten, die Leitung bestätigt nur (Stefan, 30.12.2026, 14:21).
+      const c = await getConsent(company.id, person.email);
+      liveWhy = c.status === "pending" && c.requestedByRole === "worker" ? "asked" : "consent";
+    } else liveWhy = visibility === "none" ? "hidden" : "optin";
     const match = siteMatchFor(company.sites, active.label, active.startGeo);
     const openBreak = active.breaks?.find((b) => !b.endAt);
     live.push({

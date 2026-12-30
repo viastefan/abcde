@@ -993,7 +993,6 @@ struct OnSiteCrew: View {
                 HStack(spacing: -10) {
                     ForEach(all.prefix(4)) { p in
                         Avatar(name: p.name, size: 38, email: p.id)
-                            .overlay(Circle().strokeBorder(Palette.surface, lineWidth: 2))
                             .opacity(p.paused ? 0.6 : 1)
                             .transition(.scale.combined(with: .opacity))
                     }

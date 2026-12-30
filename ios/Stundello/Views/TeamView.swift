@@ -354,7 +354,7 @@ struct SitesView: View {
                             Text(here.count > 1 ? T("%d sind da", here.count) : p.email.lowercased() == state.me?.email.lowercased() ? T("Du bist da") : T("%@ ist da", p.name.components(separatedBy: " ").first ?? p.name)).foregroundStyle(Palette.ink)
                         }
                     } else if !crew.isEmpty {
-                        HStack(spacing: -7) { ForEach(crew.prefix(4)) { p in Avatar(name: p.name, size: 28, email: p.email, url: p.avatarUrl, live: false).padding(1.5).background(Palette.surface, in: Circle()) } }.padding(.leading, -1.5)
+                        HStack(spacing: -7) { ForEach(crew.prefix(4)) { p in Avatar(name: p.name, size: 28, email: p.email, url: p.avatarUrl, live: false) } }.padding(.leading, -1.5)
                     } else if state.lens == .admin { Text(T("Noch niemand eingeteilt")).foregroundStyle(Palette.faint) }
                     if open > 0 {
                         // Derselbe Ring wie an der Aufgabe selbst: er füllt sich mit dem, was heute geschafft ist.

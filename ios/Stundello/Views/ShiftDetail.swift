@@ -277,7 +277,7 @@ struct ShiftDetailSheet: View {
                 Spacer(minLength: 0)
                 if let crew = info.info?.crew, !crew.isEmpty {
                     HStack(spacing: -9) {
-                        ForEach(crew.prefix(3)) { p in Avatar(name: p.name, size: 32, email: p.email, url: p.avatarUrl).overlay(Circle().strokeBorder(Palette.surface, lineWidth: 2)) }
+                        ForEach(crew.prefix(3)) { p in Avatar(name: p.name, size: 32, email: p.email, url: p.avatarUrl) }
                     }
                     .transition(.scale(scale: 0.6).combined(with: .opacity)).accessibilityHidden(true)
                 }

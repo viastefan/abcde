@@ -153,7 +153,7 @@ struct FaceChip: View {
         Button { Haptics.select(); withAnimation(.schifta) { go() } } label: {
             HStack(spacing: 8) {
                 // Weißer Rand, damit das Gesicht auch auf der gefüllten Kapsel steht. Oben, unten und links gleich viel Luft.
-                Avatar(name: name, size: 34, email: email).padding(2).background(Palette.lift, in: Circle())
+                Avatar(name: name, size: 34, email: email)
                 Text(name.split(separator: " ").first.map(String.init) ?? name).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink).lineLimit(1)
             }
             .padding(.leading, 4).padding(.trailing, 16).frame(height: 46)

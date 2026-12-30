@@ -36,7 +36,7 @@ type LiveEntry = {
   breakStartedAt?: string;
   breakMinutes?: number;
   livePos?: { lat: number; lng: number; at: string; label?: string; distanceM?: number; within?: boolean; awaySince?: string };
-  liveWhy?: "consent" | "optin" | "hidden" | "stale";
+  liveWhy?: "consent" | "asked" | "optin" | "hidden" | "stale";
 };
 type LiveSite = { id: string; name: string; address?: string; lat: number; lng: number; radiusM: number };
 type HourSum = {
@@ -257,14 +257,15 @@ export default function LiveOverview({ hoursOnly = false }: { hoursOnly?: boolea
                   {!e.livePos && e.liveWhy && (
                     <p className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[14px] text-faint">
                       <span>
-                        {e.liveWhy === "consent" ? "Kein Live-Standort: von dir noch nicht freigegeben."
+                        {e.liveWhy === "consent" ? "Kein Live-Standort. Die Person kann in ihrer App darum bitten."
+                          : e.liveWhy === "asked" ? "Bittet um den Live-Standort für die Schicht."
                           : e.liveWhy === "optin" ? "Kein Live-Standort: Die Person hat in ihrer App noch nicht zugestimmt."
                           : e.liveWhy === "hidden" ? "Kein Live-Standort: Sichtbarkeit steht auf „Niemand“."
                           : "Live-Standort: seit über 5 Minuten kein Signal."}
                       </span>
-                      {e.liveWhy === "consent" && (
+                      {e.liveWhy === "asked" && (
                         <button type="button" className="lv-ask" disabled={asked.includes(e.email)} onClick={() => ask(e.email)}>
-                          {asked.includes(e.email) ? "Freigegeben" : "Live-Standort freigeben"}
+                          {asked.includes(e.email) ? "Bestätigt" : "Bestätigen"}
                         </button>
                       )}
                     </p>

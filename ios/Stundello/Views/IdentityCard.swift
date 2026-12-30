@@ -76,7 +76,6 @@ struct IdentityCard: View {
             HStack(alignment: .top, spacing: 16) {
                 Button { Haptics.tap(); onFace() } label: {
                     Avatar(name: name, size: 92, email: state.me?.email, live: false)
-                        .overlay { Circle().strokeBorder(.white.opacity(0.9), lineWidth: 3) }
                         .shadow(color: Color(hex: 0x4B9BF0).opacity(0.18), radius: 12, y: 6)
                 }
                 .buttonStyle(PressStyle()).accessibilityLabel(T("Profilfoto ändern"))

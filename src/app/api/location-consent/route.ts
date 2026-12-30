@@ -84,8 +84,10 @@ export async function POST(req: Request) {
   if (action === "request") {
     const targetEmail = typeof body.email === "string" ? body.email.toLowerCase() : me.email.toLowerCase();
     const byAdmin = targetEmail !== me.email.toLowerCase();
-    if (byAdmin && !isAdmin) {
-      return NextResponse.json({ error: "Nur Admins fragen für andere an." }, { status: 403 });
+    // Stefan, 30.12.2026, 14:21: Den Live-Standort schaltet niemand für andere an, auch die Leitung nicht.
+    // Er ist eine Ausnahme, um die die Person selbst bittet; die Leitung bestätigt.
+    if (byAdmin) {
+      return NextResponse.json({ error: "Den Live-Standort kann nur die Person selbst anfragen. Du bestätigst dann." }, { status: 403 });
     }
     const target = members.find((m) => m.email.toLowerCase() === targetEmail);
     if (!target) return NextResponse.json({ error: "Mitglied nicht gefunden." }, { status: 404 });
@@ -122,7 +124,7 @@ export async function POST(req: Request) {
           companyId: company.id,
           kind: "location.request",
           title: "Standort-Freigabe angefragt",
-          body: `${me.name} bittet um Freigabe des Live-Standorts während der Schicht. Bitte in den Einstellungen unter „Standort-Freigabe" entscheiden.`,
+          body: `${me.name} bittet als Ausnahme um den Live-Standort während der Schicht. Tippe, um zu bestätigen oder abzulehnen.`,
         }).catch(() => undefined);
       }
     }
@@ -136,6 +138,10 @@ export async function POST(req: Request) {
     if (!target) return NextResponse.json({ error: "Mitglied nicht gefunden." }, { status: 404 });
     const current = await getConsent(company.id, targetEmail);
     const approve = action === "decide" && body.approve === true;
+    // Freigeben geht nur auf eine Bitte der Person hin, nie von der Leitung aus.
+    if (approve && current.status !== "approved" && !(current.status === "pending" && current.requestedByRole === "worker")) {
+      return NextResponse.json({ error: "Dafür muss die Person zuerst in ihrer App darum bitten." }, { status: 409 });
+    }
     const consent = await saveConsent({
       ...current,
       status: action === "revoke" ? "none" : approve ? "approved" : "declined",

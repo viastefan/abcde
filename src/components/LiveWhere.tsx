@@ -21,7 +21,7 @@ type Row = {
   startGeo?: unknown;
   site?: { name: string; distanceM: number; radiusM: number; within: boolean };
   livePos?: { at: string; distanceM?: number; within?: boolean; awaySince?: string };
-  liveWhy?: "consent" | "optin" | "hidden" | "stale";
+  liveWhy?: "consent" | "asked" | "optin" | "hidden" | "stale";
 };
 
 export default function LiveWhere() {
@@ -52,7 +52,7 @@ export default function LiveWhere() {
         {rows.map((e) => {
           const p = e.livePos;
           const away = p && p.within === false && e.status === "running";
-          const why = !p ? (done.includes(e.email) && e.liveWhy === "consent" ? "optin" : e.liveWhy) : undefined;
+          const why = !p ? (done.includes(e.email) && e.liveWhy === "asked" ? "optin" : e.liveWhy) : undefined;
           return (
             <li key={e.email} className="lw-row">
               <div className="lw-head">
@@ -68,7 +68,7 @@ export default function LiveWhere() {
               {why && (
                 <p className="lw-why">
                   <span>{t(`lw.why.${why}`)}</span>
-                  {why === "consent" && <button type="button" className="lv-ask" onClick={() => allow(e.email)}>{t("lw.allow")}</button>}
+                  {why === "asked" && <button type="button" className="lv-ask" onClick={() => allow(e.email)}>{t("lw.allow")}</button>}
                 </p>
               )}
             </li>

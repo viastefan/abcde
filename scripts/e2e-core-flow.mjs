@@ -2609,6 +2609,12 @@ const lpOff = await call(emp, "POST", "/api/shifts/livepos", { lat: 48.5443, lng
 step("Live-Standort: Ohne Opt-in abgelehnt (403)", lpOff.status === 403);
 await call(emp, "PATCH", "/api/profile", { liveLocationOptIn: true });
 // Seit Dezember Pflicht: die Leitung gibt den Live-Standort je Person frei.
+{
+  // Die Leitung schaltet den Live-Standort nicht von sich aus an (Stefan, 30.12.2026, 14:21).
+  const vor = await call(adm, "POST", "/api/location-consent", { action: "decide", email: EMP.email, approve: true });
+  const fuer = await call(adm, "POST", "/api/location-consent", { action: "request", email: EMP.email });
+  step("Live-Standort: ohne Bitte der Kraft kann die Leitung nichts freigeben oder anfragen", vor.status === 409 && fuer.status === 403, `${vor.status} ${fuer.status}`);
+}
 await call(emp, "POST", "/api/location-consent", { action: "request" });
 await call(adm, "POST", "/api/location-consent", { action: "decide", email: EMP.email, approve: true });
 const lpState0 = await (await call(emp, "GET", "/api/shifts/livepos")).json().catch(() => ({}));
