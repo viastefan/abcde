@@ -56,15 +56,20 @@ final class OrbGpu {
         queue = device.makeCommandQueue()
         device.makeLibrary(source: Self.source, options: nil) { lib, _ in
             guard let lib else { return }
-            let d = MTLRenderPipelineDescriptor()
-            d.vertexFunction = lib.makeFunction(name: "orbVertex")
-            d.fragmentFunction = lib.makeFunction(name: "orbFragment")
-            d.colorAttachments[0].pixelFormat = .bgra8Unorm
-            let made = try? device.makeRenderPipelineState(descriptor: d)
+            // Nie hier im Rückruf weiterbauen: Metal wartet dann auf die Warteschlange, in der es gerade selbst läuft, und die App stürzt ab
+            // (30.12.2026, Objektseite auf dem iPad).
             DispatchQueue.main.async {
-                self.pipe = made
-                if made != nil { self.waiting.forEach { $0() } }
-                self.waiting = []
+                let d = MTLRenderPipelineDescriptor()
+                d.vertexFunction = lib.makeFunction(name: "orbVertex")
+                d.fragmentFunction = lib.makeFunction(name: "orbFragment")
+                d.colorAttachments[0].pixelFormat = .bgra8Unorm
+                device.makeRenderPipelineState(descriptor: d) { made, _ in
+                    DispatchQueue.main.async {
+                        self.pipe = made
+                        if made != nil { self.waiting.forEach { $0() } }
+                        self.waiting = []
+                    }
+                }
             }
         }
     }

@@ -5,6 +5,10 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 30.12.2026: Absturz der iPhone-App behoben, Bilder für den App Store
+- `NelloOrb.swift`: Beim ersten Aufbau der Kugel rief die App im Rückruf von Metal gleich wieder Metal auf und stürzte manchmal ab, gesehen auf dem iPad beim Öffnen eines Objekts. Der zweite Schritt läuft jetzt außerhalb des Rückrufs. OFFEN: Nachweis auf dem iPad fehlt, GitHub hatte in der Nacht keinen Mac. Dafür `store-bilder.yml` starten mit iPad-Szenen `6 38 38 38 38 38 38 38 38 77`; es darf keine `absturz.txt` entstehen.
+- Bilder für den Store (iPhone 6,9 Zoll, iPad 13 Zoll): Ablauf `store-bilder.yml` von Hand auf einem Arbeitszweig starten, er legt sie nach `store-bilder/` in diesen Zweig. Den Ordner nie nach main nehmen. Stürzt die App dabei ab, liegt der Bericht als `absturz.txt` daneben.
+
 ## 30.12.2026, 04:30: Apps rufen stundello.com (auf main, NICHT live, Apps neu bauen)
 - In Vercel antwortet seit 28.12., 15:53 stundello.com selbst; www.stundello.de, stundello.de und www.stundello.com leiten (308) dorthin. Der Eintrag vom 28.12., 14:20 weiter unten beschreibt den Stand davor. Wer umgestellt hat, ist nicht bekannt.
 - Folge: iPhone-App flog aus der Anmeldung (Cookie gehört zur Adresse), Android ging gar nicht (`followRedirects(false)`), jeder Aufruf zählte doppelt.
