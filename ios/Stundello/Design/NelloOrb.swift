@@ -111,25 +111,25 @@ fragment float4 orbFragment(V in [[stage_in]], constant Orb &u [[buffer(0)]]) {
   float2 g = normalize(mix(p / max(r, 0.0001), k / max(length(k), 0.0001), m) + float2(0.0001, 0.0));
   float3 n = float3(g * t, sqrt(max(0.0, 1.0 - t * t)));
   // Neue Kugel (Stefan, 30.12.2026, 17:36, nach seinem Video): keine Glasperle mehr, sondern weiches Licht aus wenigen kräftigen
-  // Farbflächen. Fünf gerade Kanten drehen sich auf eigenen Bahnen umeinander und schneiden Grün, Limette, Bernstein, Rosa und
-  // Himmelblau wie Fächer; ein dunkelgrüner Strich zieht mit. Alles ist weich gezeichnet, der Rand läuft ins Nichts aus.
+  // Farbflächen. Fünf gerade Kanten drehen sich auf eigenen Bahnen umeinander und schneiden Blautöne von fast Weiß bis Tiefblau
+  // wie Fächer; ein dunkelblauer Strich zieht mit (Stefan, 30.12.2026, 18:31: „kein Grün, sondern Blau"). Alles ist weich gezeichnet, der Rand läuft ins Nichts aus.
   // Beim Haken (m) wird daraus wie bisher die ruhige blaue Form.
   float w0 = noise(float3(p * 1.2, u.flow * 0.5)) - 0.5;
   float w9 = noise(float3(p * 1.2 + 7.3, u.flow * 0.43)) - 0.5;
   float2 q = p + float2(w0, w9) * 0.22;
   float turn = u.flow * 0.9 + u.w0.z * u.spin;
   float soft = 0.2 + 0.1 * u.level;
-  float3 col = float3(0.10, 0.72, 0.30);
+  float3 col = float3(0.29, 0.61, 0.94);
   float e1 = dot(q, float2(cos(turn), sin(turn))) - 0.22;
-  col = mix(col, float3(0.74, 0.96, 0.22), smoothstep(-soft, soft, e1));
+  col = mix(col, float3(0.62, 0.84, 1.0), smoothstep(-soft, soft, e1));
   float e2 = dot(q, float2(cos(turn * 0.7 + 2.1), sin(turn * 0.7 + 2.1))) - 0.42;
-  col = mix(col, float3(0.74, 0.47, 0.14), smoothstep(-soft, soft, e2));
+  col = mix(col, float3(0.16, 0.36, 0.86), smoothstep(-soft, soft, e2));
   float e3 = dot(q, float2(cos(-turn * 0.55 + 4.0), sin(-turn * 0.55 + 4.0))) - 0.38;
-  col = mix(col, float3(0.98, 0.54, 0.82), smoothstep(-soft, soft, e3));
+  col = mix(col, float3(0.86, 0.94, 1.0), smoothstep(-soft, soft, e3));
   float e4 = dot(q, float2(cos(turn * 1.2 + 5.2), sin(turn * 1.2 + 5.2))) - 0.5;
-  col = mix(col, float3(0.26, 0.78, 1.0), smoothstep(-soft, soft, e4));
+  col = mix(col, float3(0.30, 0.78, 1.0), smoothstep(-soft, soft, e4));
   float e5 = dot(q, float2(cos(turn * 0.9 + 1.0), sin(turn * 0.9 + 1.0)));
-  col = mix(col, float3(0.02, 0.36, 0.10), exp(-e5 * e5 * 36.0) * 0.72 * clamp(1.0 - r, 0.0, 1.0));
+  col = mix(col, float3(0.08, 0.20, 0.62), exp(-e5 * e5 * 36.0) * 0.72 * clamp(1.0 - r, 0.0, 1.0));
   // Zuhören, Suchen, Bauen: die bisherigen Wellen heben die Farben nur leicht an.
   float2 seek = float2(0.5 * sin(u.clock * 1.3), 0.42 * sin(u.clock * 0.9 + 1.2));
   float band = n.y - mix(-1.5, 1.5, u.build);

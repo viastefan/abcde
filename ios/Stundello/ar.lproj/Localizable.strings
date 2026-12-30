@@ -3242,3 +3242,5 @@
 "Zurückgegeben: %@" = "أُعيد: %@";
 "Früher beendet: %@" = "انتهت مبكرًا: %@";
 "Von der Leitung freigegeben" = "اعتمدته الإدارة";
+"Für %@ übernommen." = "تم الترحيل لـ %@.";
+"%@ Urlaubstage für %@ gespeichert." = "تم حفظ %@ يوم إجازة لـ %@.";

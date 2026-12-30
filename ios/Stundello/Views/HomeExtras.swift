@@ -224,7 +224,7 @@ struct NewsStrip: View {
         .animation(.spring(response: 0.45, dampingFraction: 0.82), value: packs.map(\.id))
         .onChange(of: behind) { _, n in if n == 0 { spread = false } }
         .sheet(isPresented: $showAll) { NavigationStack { InboxView(closes: true) } }
-        .sheet(isPresented: $review, onDismiss: { Task { await load() } }) { NavigationStack { ApprovalsView() } }
+        .sheet(isPresented: $review, onDismiss: { Task { await load() } }) { NavigationStack { ApprovalsView(inSheet: true) }.presentationDetents([.fraction(0.66), .large]).presentationDragIndicator(.visible).schiftaSheet() }
         .onDisappear { commit() }
         .task { await load() }
         .onChange(of: state.inboxUnread) { _, _ in Task { await load() } }

@@ -249,7 +249,7 @@ struct AbsencesView: View {
         // Eine Zeile mit der Wahl rechts, der Satz darunter sagt, was gerade gilt.
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 10) {
-                Text(T("Krankenschein verlangen")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
+                Text(T("Krankenschein")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
                 Spacer(minLength: 0)
                 Menu {
                     Picker(T("Krankenschein verlangen"), selection: Binding(get: { sickFrom }, set: { setSickNote($0) })) {
@@ -264,7 +264,7 @@ struct AbsencesView: View {
                 }
             }
             Text(sickFrom == 0 ? T("Beim Krankmelden ist kein Foto nötig.") : sickFrom == 1 ? T("Bei jeder Krankmeldung muss ein Foto des Scheins dabei sein.") : T("Ab dem %d. Krankheitstag muss ein Foto des Scheins dabei sein.", sickFrom))
-                .font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                .font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true).padding(.trailing, 6)
         }
         .padding(.leading, 18).padding(.trailing, 12).padding(.vertical, 14)
         .frame(maxWidth: .infinity, alignment: .leading).cardGround(22).environment(\.onCard, true)
@@ -975,6 +975,8 @@ private struct VacationEditSheet: View {
                 _ = try await state.api.raw("PATCH", "api/absences", body: body.merging(["action": "vacationDays", "email": person.email]) { a, _ in a })
                 Haptics.notify(.success)
                 await onDone()
+                state.notice = body["carry"] != nil ? T("Für %@ übernommen.", person.name.components(separatedBy: " ").first ?? person.name)
+                    : T("%@ Urlaubstage für %@ gespeichert.", "\(days)", person.name.components(separatedBy: " ").first ?? person.name)
                 dismiss()
             } catch { state.notice = state.handle(error) }
             busy = false

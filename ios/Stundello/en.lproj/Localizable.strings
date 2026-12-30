@@ -3251,3 +3251,5 @@
 "Zurückgegeben: %@" = "Sent back: %@";
 "Früher beendet: %@" = "Ended early: %@";
 "Von der Leitung freigegeben" = "Approved by the lead";
+"Für %@ übernommen." = "Carried over for %@.";
+"%@ Urlaubstage für %@ gespeichert." = "%@ vacation days saved for %@.";

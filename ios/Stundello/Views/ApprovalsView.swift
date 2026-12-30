@@ -30,7 +30,10 @@ struct ApprovalsView: View {
     @State private var asking: ApproveAsk?
     @State private var back: Row?
     /// Stapel oder Liste. Der Stapel ist der schnelle Weg, die Liste zeigt alles nach Person.
-    @AppStorage("freigaben-liste") private var asList = false
+    @AppStorage("freigaben-liste-2") private var asList = false
+    /// Als Blatt geöffnet (von „Heute"): mit X oben rechts.
+    var inSheet = false
+    @Environment(\.dismiss) private var dismiss
     /// Gerade freigegeben, aber noch nicht verschickt: so lange lässt es sich zurücknehmen.
     @State private var waiting: [Row] = []
     @State private var sending: Task<Void, Never>?
@@ -82,7 +85,8 @@ struct ApprovalsView: View {
                 if asList || stack.isEmpty { ForEach(people) { p in personSection(p) } } else { deck }
                 if !stack.isEmpty {
                     Button { Haptics.select(); withAnimation(.schifta) { asList.toggle() } } label: {
-                        Text(asList ? T("Als Stapel zeigen") : T("Alle als Liste zeigen")).font(Typo.strong).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 44)
+                        // Klein und leise ganz unten: der Stapel ist der normale Weg.
+                        Text(asList ? T("Als Stapel zeigen") : T("Alle als Liste zeigen")).font(.pt(14, .medium)).foregroundStyle(Palette.faint).frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -91,6 +95,14 @@ struct ApprovalsView: View {
         }
         .pageBackground()
         .pageTitle(T("Zeiten freigeben"))
+        .overlay(alignment: .topTrailing) {
+            if inSheet {
+                Button { Haptics.tap(); dismiss() } label: {
+                    Image(systemName: "xmark").font(.mark(15, .semibold)).foregroundStyle(Palette.ink).frame(width: 44, height: 44).background(Palette.fill, in: Circle())
+                }
+                .buttonStyle(PressStyle()).accessibilityLabel(T("Schließen")).padding(.trailing, Metrics.pagePadding).padding(.top, 10)
+            }
+        }
         .refreshable { await load() }
         .task { await load() }
         .onDisappear { flush() }
@@ -275,7 +287,7 @@ struct ApprovalsView: View {
 
     @ViewBuilder
     private func choices(_ r: Row, wide: Bool) -> some View {
-        pill(r.hints.isEmpty ? T("Freigeben") : T("Trotzdem freigeben"), wide: wide) { if r.hints.isEmpty { decide([r.id]) } else { asking = askAnyway(r) } }
+        pill(r.hints.isEmpty ? T("Freigeben") : T("Trotzdem freigeben"), wide: wide, main: true) { if r.hints.isEmpty { decide([r.id]) } else { asking = askAnyway(r) } }
         pill(T("Zurückschicken"), wide: wide) { back = r }
     }
 
@@ -284,10 +296,11 @@ struct ApprovalsView: View {
         return Say.weekday(r.startAt) + ", " + Fmt.time(iso: r.startAt) + "–" + Fmt.time(iso: r.endAt) + (pause > 0 ? ", " + T("%d min Pause", pause) : "")
     }
 
-    private func pill(_ t: String, wide: Bool, _ go: @escaping () -> Void) -> some View {
+    /// `main`: die eine gefärbte Taste der Karte (Freigeben), die andere bleibt grau.
+    private func pill(_ t: String, wide: Bool, main: Bool = false, _ go: @escaping () -> Void) -> some View {
         Button(action: go) {
-            Text(t).font(.pt(15, .heavy)).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
-                .padding(.horizontal, 16).frame(maxWidth: wide ? .infinity : nil, minHeight: 44).background(Palette.fill, in: Capsule())
+            Text(t).font(.pt(15, .heavy)).foregroundStyle(main ? Palette.startGlyph : Palette.ink).lineLimit(1).fixedSize()
+                .padding(.horizontal, 16).frame(maxWidth: wide ? .infinity : nil, minHeight: 44).background(main ? Palette.calm : Palette.fill, in: Capsule())
         }.buttonStyle(PressStyle())
     }
 

@@ -3056,3 +3056,5 @@
 "Zurückgegeben: %@" = "Возвращено: %@";
 "Früher beendet: %@" = "Закончено раньше: %@";
 "Von der Leitung freigegeben" = "Одобрено руководителем";
+"Für %@ übernommen." = "Перенесено для %@.";
+"%@ Urlaubstage für %@ gespeichert." = "Сохранено %@ дней отпуска для %@.";

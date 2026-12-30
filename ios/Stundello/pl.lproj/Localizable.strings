@@ -3056,3 +3056,5 @@
 "Zurückgegeben: %@" = "Odesłano: %@";
 "Früher beendet: %@" = "Zakończono wcześniej: %@";
 "Von der Leitung freigegeben" = "Zatwierdzone przez kierownictwo";
+"Für %@ übernommen." = "Przeniesiono dla %@.";
+"%@ Urlaubstage für %@ gespeichert." = "Zapisano %@ dni urlopu dla %@.";

@@ -66,15 +66,17 @@ struct NelloFill: View {
                 else { AvenIris(size: 36, mood: busy ? .thinking : .idle).frame(width: 36, height: 36) }
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                    Text(sub).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                    // Nie abgeschnitten: der Satz darf in die zweite Zeile.
+                    Text(sub).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "mic.fill").font(.mark(15, .bold)).foregroundStyle(Palette.smallKeyGlyph)
                     .frame(width: 38, height: 38).background(Palette.smallKey, in: Circle())
             }
-            .padding(.leading, 14).padding(.trailing, 12).padding(.vertical, 11)
-            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+            // Hellblau und ganz rund (Stefan, 30.12.2026, 18:31).
+            .padding(.leading, 16).padding(.trailing, 12).padding(.vertical, 11)
+            .background(Palette.picked, in: Capsule())
+            .contentShape(Capsule())
         }
         .buttonStyle(PressStyle()).disabled(busy)
         .transition(.opacity)

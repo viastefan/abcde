@@ -414,7 +414,7 @@ struct CalendarNativeView: View {
         let ink = isSel ? Palette.pickedInk : today ? Palette.picked : Palette.ink
         return Button { Haptics.select(); withAnimation(.schifta) { selected = d } } label: {
             VStack(spacing: 3) {
-                Text(String(Fmt.dayShort(d).prefix(2))).font(.pt(14, .medium)).foregroundStyle(isSel ? Palette.startGlyph.opacity(0.85) : Palette.soft)
+                Text(String(Fmt.dayShort(d).prefix(2))).font(.pt(14, .medium)).foregroundStyle(isSel ? Palette.pickedInk.opacity(0.85) : Palette.soft)
                 Text("\(cal.component(.day, from: d))").font(.pt(18, .semibold)).foregroundStyle(ink)
                 Group {
                     if let h = holidays[k] {
@@ -876,7 +876,7 @@ struct CalendarNewEntrySheet: View {
         let on = Calendar.current.isDate(d, inSameDayAs: day)
         return Button { Haptics.select(); withAnimation(.schifta) { day = d } } label: {
             VStack(spacing: 4) {
-                Text(String(Fmt.dayShort(d).prefix(2))).font(.pt(14, .heavy)).foregroundStyle(on ? Palette.startGlyph.opacity(0.75) : Palette.faint)
+                Text(String(Fmt.dayShort(d).prefix(2))).font(.pt(14, .heavy)).foregroundStyle(on ? Palette.pickedInk.opacity(0.75) : Palette.faint)
                 Text("\(Calendar.current.component(.day, from: d))").font(.pt(21, .heavy)).foregroundStyle(on ? Palette.pickedInk : Palette.ink)
             }
             .frame(width: 58, height: 74)
