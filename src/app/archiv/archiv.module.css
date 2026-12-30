@@ -10,7 +10,7 @@
 .card input::placeholder { color: #b9bcc2; }
 .card button { min-height: 48px; border: 0; border-radius: 99px; background: #4b9bf0; color: #fff; font: inherit; font-weight: 600; cursor: pointer; transition: opacity .2s, transform .2s; }
 .page button { outline: none; }
-.page button:focus-visible { box-shadow: 0 0 0 3px rgb(75 155 240 / .28); }
+.page button:focus-visible { filter: brightness(.94); }
 .page button:active { transform: scale(.985); }
 .card button:disabled { opacity: .45; cursor: default; }
 .card .err, .err { margin: 0; padding: 12px 16px; border-radius: 16px; background: rgb(200 40 40 / .1); color: #a52222; font-size: 15px; }
@@ -34,4 +34,19 @@
   .card label { background: #1f2226; } .card input { color: #f1f2f4; } .card input::placeholder { color: #565b63; }
   .card p, .card label span, .open header p, .none, .year h2, .year i { color: #a4a9b1; }
   .year li button:hover { background: #1c1f23; } .year em { background: rgb(75 147 226 / .2); color: #8fc4fc; } .card .err, .err { color: #ff9c92; }
+}
+
+/* Code per E-Mail, Support und Nachweise (30.12.2026): nur die Haupttaste ist blau. */
+.head { display: flex; align-items: center; gap: 10px; }
+.card .backBtn { flex: none; display: grid; place-items: center; width: 40px; min-height: 40px; padding: 0; background: #f3f3f4; color: inherit; }
+.card .soft, .open .soft { display: grid; place-items: center; min-height: 48px; padding: 8px 18px; border: 0; border-radius: 99px; background: #e9e9ee; color: inherit; font: inherit; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
+.card .link { min-height: 36px; background: none; color: #0a60e8; font-size: 15px; }
+.year .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 14px; }
+.year li span { min-width: 0; overflow-wrap: anywhere; }
+.year .fehlt { background: rgb(200 40 40 / .1); color: #a52222; }
+@media (prefers-color-scheme: dark) {
+  .card .backBtn { background: #1f2226; }
+  .card .soft, .open .soft { background: #24272c; }
+  .card .link { background: none; color: #6ca8ff; }
+  .year .fehlt { background: rgb(255 120 110 / .16); color: #ff9c92; }
 }

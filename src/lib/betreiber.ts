@@ -47,6 +47,7 @@ const codeHash = (email: string, code: string) => createHmac("sha256", deriveKey
 export const PROTOKOLL_ART = {
   anmeldung: "Angemeldet", fehlversuch: "Falscher Code", gesperrt: "Zu viele Versuche", eingerichtet: "Zweiter Schutz eingerichtet", ersatzcode: "Mit Ersatz-Code angemeldet",
   abmeldung: "Abgemeldet", konto: "Konto angesehen", export: "Liste geladen", sperre: "Konto gesperrt", entsperrt: "Konto entsperrt", rauswurf: "Überall abgemeldet", mail: "Mail erneut gesendet",
+  archivcode: "Archiv-Zugangscode ausgestellt", archivein: "Archiv-Zugangscode eingelöst",
 } as const;
 export type ProtokollArt = keyof typeof PROTOKOLL_ART;
 export type ProtokollZeile = { id: string; at: string; art: ProtokollArt; von: string; was?: string; geraet: string; ip: string };

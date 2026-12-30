@@ -237,6 +237,8 @@ export type Company = {
   demo?: boolean;
   /** Standort beim Schichtstart für Angestellte verlangen. Fehlt der Wert, gilt die Pflicht (Stefan, 22.12.2026). */
   locationRequired?: boolean;
+  /** „Start erst nach Unterschrift" (J4, lib/anstellung `startSperre`). Fehlt = aus. */
+  startNachUnterschrift?: boolean;
   /** Wo eine Schicht starten darf: nur am Objekt, bis 1 km (Standard) oder überall (lib/startgate, Stefan 29.12.2026). */
   startRule?: "objekt" | "km";
   industry?: string;
@@ -413,6 +415,24 @@ export function companyPayroll(
  * 14 Tage) und lassen sich jederzeit widerrufen; Mehrfachnutzung ist
  * möglich (Team-Link), jeder Beitritt wird in `usedBy` festgehalten.
  */
+/* ── Anstellung beim Einladen (J1, 30.12.2026) ─────────────────────────
+   Lohn- und Vertragsinhalt: nie an ein Sprachmodell. */
+export type AnstellungArt = "minijob" | "teilzeit" | "vollzeit" | "werkstudent" | "selbststaendig";
+export type Anstellung = {
+  art: AnstellungArt;
+  stundenJeWoche?: number;
+  stundenlohn?: number;
+  /** YYYY-MM-DD */
+  beginn?: string;
+  befristet: boolean;
+  befristetBis?: string;
+  /** Unterlagen, die die Leitung verlangt (frei benannt). */
+  unterlagen: string[];
+  vonEmail: string;
+  vonName: string;
+  at: string;
+};
+
 export type CompanyInvite = {
   id: string;
   companyId: string;

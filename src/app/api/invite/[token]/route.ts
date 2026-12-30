@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { anstellungVon, inviteAnstellung } from "@/lib/anstellung";
 import { recordAudit } from "@/lib/audit";
 import { createSessionToken, findUser, sessionCookieHeader } from "@/lib/auth";
 import { companyById } from "@/lib/company";
@@ -57,6 +58,8 @@ export async function GET(_req: Request, ctx: { params: Promise<{ token: string 
     hasCode: status === "ok" && !session ? await inviteHasCode(invite) : false,
     oauth: { google: oauthEnabled("google"), apple: oauthEnabled("apple") },
     viewer,
+    // Die eigenen Angaben zur Anstellung sieht nur, wer mit der eingeladenen Adresse angemeldet ist.
+    ...(session && invite.invitedEmail === session.email.toLowerCase() ? { anstellung: await inviteAnstellung(token) } : {}),
   });
 }
 
@@ -90,6 +93,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ token: string 
   }
 
   const { company, invite, alreadyMember, memberRole } = result;
+  await anstellungVon(company.id, session.email).catch(() => null);
   if (!alreadyMember) {
     await recordAudit({
       actorEmail: session.email,
