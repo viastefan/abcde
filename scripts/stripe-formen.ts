@@ -58,7 +58,7 @@ async function main() {
     await s.paymentMethodConfigurations.list({ limit: 100 });
     await s.paymentMethodConfigurations.update("pmc_1", { sepa_debit: { display_preference: { preference: "on" } } });
     // Ohne api_version: die Liste der Attrappe hinkt dort hinterher, die Typen von Stripe kennen die Version.
-    await s.webhookEndpoints.create({ url: "https://www.stundello.de/api/billing/webhook", enabled_events: ["checkout.session.async_payment_failed"], description: "Stundello" });
+    await s.webhookEndpoints.create({ url: "https://stundello.com/api/billing/webhook", enabled_events: ["checkout.session.async_payment_failed"], description: "Stundello" });
     await s.webhookEndpoints.del("we_1");
   });
   await lauf("Testkauf", async () => {
