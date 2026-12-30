@@ -1,9 +1,9 @@
 /* „Standort bei Schichten": kurz. Eine Karte für mich, eine für die Firma, der Rest klappt auf. */
-.wrap { --karte: #fff; --feld: #f1f2f4; --blau: #4b9bf0; --wort: #1f6fc0; --leise: #5d626a; display: grid; gap: 12px; margin-top: 20px; color: var(--color-ink); font-size: 16px; letter-spacing: -.012em; }
+.wrap { --karte: #f3f4f6; --feld: color-mix(in srgb, var(--color-ink) 8%, transparent); --knopf: #fff; --blau: #4b9bf0; --wort: #1f6fc0; --leise: #5d626a; display: grid; gap: 12px; margin-top: 20px; color: var(--color-ink); font-size: 16px; letter-spacing: -.012em; }
 .wrap :is(p, ul, h3) { margin: 0; padding: 0; list-style: none; } .wrap button { outline: none; -webkit-tap-highlight-color: transparent; font: inherit; } .wrap button:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-ink) 16%, transparent); }
 .wrap b { display: block; font-weight: 580; letter-spacing: -.02em; } .wrap em { display: block; color: var(--leise); font-size: 15px; font-style: normal; line-height: 1.38; }
-.stand { display: flex; align-items: baseline; gap: 10px; padding: 0 20px; font-size: 16px; font-weight: 560; line-height: 1.35; } .stand i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: color-mix(in srgb, var(--color-ink) 28%, transparent); transform: translateY(-1px); } .stand[data-live=true] i { background: var(--blau); box-shadow: 0 0 0 4px color-mix(in srgb, var(--blau) 22%, transparent); }
-.kopf { margin-top: 10px !important; padding: 0 20px !important; font-size: 15px; font-weight: 560; color: var(--leise); }
+.stand { display: flex; align-items: baseline; gap: 10px; padding: 0; font-size: 16px; font-weight: 560; line-height: 1.35; } .stand i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: color-mix(in srgb, var(--color-ink) 28%, transparent); transform: translateY(-1px); } .stand[data-live=true] i { background: var(--blau); box-shadow: 0 0 0 4px color-mix(in srgb, var(--blau) 22%, transparent); }
+.kopf { margin-top: 10px !important; padding: 0 !important; font-size: 15px; font-weight: 560; color: var(--leise); }
 .karte { display: grid; gap: 22px; padding: 20px; border-radius: 22px; background: var(--karte); }
 .zeile { display: flex; align-items: center; gap: 16px; } .zeile > span { flex: 1; min-width: 0; } .zeile em { margin-top: 2px; }
 .block { display: grid; gap: 10px; min-width: 0; }
@@ -13,7 +13,7 @@
 
 /* Auswahl mit gleitender Fläche */
 .wahl { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); padding: 3px; border-radius: 99px; background: var(--feld); }
-.wahl > i { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--n)); border-radius: 99px; background: var(--karte); box-shadow: 0 1px 3px rgb(0 0 0 / .12); transform: translateX(calc(var(--at) * 100%)); transition: transform .3s cubic-bezier(.32, .72, 0, 1); }
+.wahl > i { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--n)); border-radius: 99px; background: var(--knopf); box-shadow: 0 1px 3px rgb(0 0 0 / .12); transform: translateX(calc(var(--at) * 100%)); transition: transform .3s cubic-bezier(.32, .72, 0, 1); }
 .wahl button { position: relative; min-height: 38px; padding: 0 8px; overflow: hidden; border-radius: 99px; color: var(--leise); font-size: 15px; font-weight: 560; text-overflow: ellipsis; white-space: nowrap; transition: color .2s; } .wahl button[aria-checked=true] { color: var(--color-ink); } .wahl button:disabled { opacity: .7; }
 
 .mehr { border-radius: 22px; background: var(--karte); } .mehr summary { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 0 20px; font-weight: 560; cursor: pointer; list-style: none; } .mehr summary::-webkit-details-marker { display: none; }
@@ -22,5 +22,5 @@
 .mehr ul { display: grid; gap: 12px; padding: 2px 20px 20px !important; } .mehr li { display: flex; align-items: baseline; gap: 14px; font-size: 15.5px; } .mehr li span { flex: 1; min-width: 0; } .mehr li em { flex: none; white-space: nowrap; }
 .fehler { padding: 13px 18px !important; border-radius: 16px; background: rgb(200 40 40 / .1); color: #a52222; font-size: 15.5px; }
 
-:global(html.dark) .wrap { --karte: #131518; --feld: #1f2226; --blau: #4b93e2; --wort: #8cc0f8; --leise: #a4a9b1; } :global(html.dark) .wahl > i { background: #2c3036; } :global(html.dark) .fehler { color: #ff9c92; }
+:global(html.dark) .wrap { --karte: #1c1f23; --feld: #2a2e33; --knopf: #444a52; --blau: #4b93e2; --wort: #8cc0f8; --leise: #a4a9b1; } :global(html.dark) .fehler { color: #ff9c92; }
 @media (prefers-reduced-motion: reduce) { .wrap * { transition: none !important; } }
