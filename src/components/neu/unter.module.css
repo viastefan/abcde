@@ -104,3 +104,9 @@
 
 /* Pfeilspitzen in übernommenen Abschnitten so klein und dünn wie überall (Stefan, 31.12.2026). */
 .alt.alt.alt :global(.site-arrow-link) svg { width: 5px; height: auto; } .alt.alt.alt :global(.site-arrow-link) svg path { stroke-width: 1.2; }
+
+/* Tarife in ihren Farben: Free aus Papier, Plus in Blau, Ultra in Glut (Stefan, 31.12.2026, abends). */
+.spalte .tarif[data-vorn] { background: linear-gradient(130deg, rgb(24 74 200 / .4), rgb(24 74 200 / 0)), url(/media/gemalt/tarif-plus.webp) 40% 50% / cover #2f6fe4; }
+.spalte:nth-child(3) .tarif { background: linear-gradient(130deg, rgb(20 10 70 / .55), rgb(20 10 70 / .05) 70%), url(/media/gemalt/tarif-ultra.webp) 60% 50% / cover #3316a8; color: #fff; }
+.spalte:nth-child(3) .tarif.tarif :is(p, del, strong span) { color: rgb(255 255 255 / .9); }
+.spalte > a.voll { background: var(--taste, #0a74e8); color: #fff; } .spalte > a.voll:hover { background: var(--taste-2, #0862c6); } .spalte > a.rand { box-shadow: none; border: 0; background: #eceef4; } .spalte > a.rand:hover { background: #e2e5ec; }

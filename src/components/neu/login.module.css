@@ -1,5 +1,5 @@
 /* Anmelden im neuen Stil: links Formular, rechts ein Feld mit Seide und der App (Vorbilder von Stefan, 30.12.2026). */
-.login { --pappe: url(/media/gemalt/pappe.webp) 0 0 / 300px; --tinte: #141414; --leise: #63636a; --taste: #0a74e8; --taste-2: #0862c6; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 16px; box-sizing: border-box; min-height: 100svh; padding: 16px; background: #fff; letter-spacing: -.012em; color: var(--tinte); }
+.login { --pappe: url(/media/gemalt/pappe.webp?v=2) 0 0 / 300px; --tinte: #141414; --leise: #63636a; --taste: #0a74e8; --taste-2: #0862c6; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 16px; box-sizing: border-box; min-height: 100svh; padding: 16px; background: #fff; letter-spacing: -.012em; color: var(--tinte); }
 .login a { color: inherit; text-decoration: none; } .login :is(a, button):focus-visible { outline: 2px solid var(--taste); outline-offset: 3px; }
 .links { display: flex; flex-direction: column; justify-content: space-between; padding: 20px clamp(20px, 3.4vw, 52px) 14px; }
 .marke { display: inline-flex; align-items: center; gap: 7px; align-self: flex-start; font-size: 19px; letter-spacing: -.045em; } .marke :global(svg) { height: 24px; width: auto; color: var(--taste); } .marke b { font-weight: 600; }
@@ -59,3 +59,14 @@
 .hinweis { margin: -10px 0 20px; font-size: 15px; line-height: 1.45; color: var(--leise); text-wrap: pretty; } .hinweis b { font-weight: 560; color: var(--tinte); }
 .wege a { position: relative; } .wege a small { position: absolute; right: 16px; font-size: 14px; font-weight: 480; color: #9a9aa2; } .wege a[aria-busy] { opacity: .55; }
 @media (max-width: 860px) { .login { padding-top: max(10px, env(safe-area-inset-top)); padding-bottom: max(10px, env(safe-area-inset-bottom)); } .links { min-height: calc(100svh - max(10px, env(safe-area-inset-top)) - max(10px, env(safe-area-inset-bottom))); } }
+
+/* Meldung in einem roten Feld mit kleinem Zeichen: klappt auf, das Zeichen zeichnet sich, das Feld schüttelt einmal (Stefan, 31.12.2026). */
+.fehler.fehler { display: grid; grid-template-rows: 0fr; margin: 0; font-size: 15px; transition: grid-template-rows .45s cubic-bezier(.2, 1.1, .3, 1), margin .45s cubic-bezier(.2, 1.1, .3, 1); } .fehler.fehler[data-an] { grid-template-rows: 1fr; margin: 12px 0 4px; }
+.fehler p { display: flex; align-items: flex-start; gap: 10px; min-height: 0; margin: 0; overflow: hidden; border-radius: 18px; background: linear-gradient(#ffefee, #fde6e4); color: #a3211a; font-weight: 520; line-height: 1.4; letter-spacing: -.02em; } .fehler p > * { margin-block: 12px; } .fehler p > svg { margin-left: 14px; } .fehler p > span { padding-right: 16px; text-wrap: pretty; }
+.fehler svg { flex: none; width: 21px; height: 21px; fill: none; stroke: #d5382e; stroke-width: 1.7; stroke-linecap: round; } .fehler svg path:last-child { stroke-width: 2.3; }
+@media (prefers-reduced-motion: no-preference) {
+  .fehler p { animation: meldung .5s cubic-bezier(.2, .9, .3, 1) both; } .fehler svg { animation: meldung-ruck .6s .12s cubic-bezier(.3, 1.6, .5, 1) both; }
+  .fehler svg circle, .fehler svg path:nth-child(2) { stroke-dasharray: 1; animation: meldung-strich .55s .1s ease-out both; } .fehler svg path:nth-child(2) { animation-delay: .4s; } .fehler svg path:last-child { animation: meldung-punkt .2s .7s both; }
+}
+@keyframes meldung { 0% { opacity: 0; transform: translateX(0); } 30% { opacity: 1; transform: translateX(-6px); } 55% { transform: translateX(5px); } 78% { transform: translateX(-2px); } 100% { opacity: 1; transform: none; } }
+@keyframes meldung-ruck { from { transform: rotate(-70deg) scale(.4); } } @keyframes meldung-strich { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } } @keyframes meldung-punkt { from { opacity: 0; } }

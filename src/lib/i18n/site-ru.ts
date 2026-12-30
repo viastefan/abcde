@@ -101,6 +101,7 @@ export const SITE_RU: Dict = {
   "site.neu.fenster.a": "Офис видит каждую смену вживую.",
   "site.neu.fenster.b": "Смены, часы и задачи в одном окне.",
   "site.neu.probier": "Просто попробуй.",
+  "site.neu.unterwegs": "В пути на объект",
   "site.neu.auto.h": "Nello всегда ждёт твоего «да».",
   "site.neu.auto.h2": "Если только ты не включишь автоматический режим.",
   "site.neu.auto.ja": "С твоим «да»",

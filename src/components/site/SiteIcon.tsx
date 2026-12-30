@@ -24,10 +24,11 @@ const SEIDE: Record<string, [string, string, string]> = {
   violett: ["#fbb4dd", "#c79af0", "#6f8df0"], bernstein: ["#7cc4ff", "#5a86ee", "#c79af0"], rose: ["#fbb4dd", "#ee8cc6", "#8f8df0"],
 };
 
-export default function SiteIcon({ name, size = 44, className = "", seide = false }: { name: string; size?: number; className?: string; seide?: boolean }) {
+export default function SiteIcon({ name, size = 44, className = "", seide = false, flach = false }: { name: string; size?: number; className?: string; seide?: boolean; /** nur die Linie, eine Farbe (currentColor), ohne Verlauf und Korn: neues Design (Stefan, 31.12.2026) */ flach?: boolean }) {
   const g = `si${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   if (name === "nello") return <span className={`si si-nello ${className}`} style={{ width: size, height: size }} aria-hidden><Iris size={size} tone="blau" still /></span>;
   const z = Z[name] ?? Z.home;
+  if (flach) return <span className={`si si-flach ${className}`} style={{ width: size, height: size }} aria-hidden><svg width={size * 0.55} height={size * 0.55} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">{z.d.map((d, i) => <path key={i} d={d} />)}</svg></span>;
   const [a, b, c] = (seide ? SEIDE : TON)[z.t] ?? TON.blau;
   const s = Math.round(size * 0.8);
   return (

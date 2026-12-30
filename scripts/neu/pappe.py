@@ -15,4 +15,5 @@ for _ in range(560):
 faser = weich(faser, .9); wolke = weich(rausch(), 34); wolke /= wolke.std()
 p = 2.0 * relief(weich(rausch(), 1.2)) + 1.0 * relief(weich(rausch(), 4)) + .8 * wolke + 9 * faser
 aus = np.zeros((S, S, 4)); aus[..., :3] = np.where(p[..., None] < 0, [38, 48, 84], [255, 255, 255]); aus[..., 3] = np.clip(np.abs(p) * np.where(p < 0, 1.15, 3.2), 0, 60)
-Image.fromarray(aus.astype("uint8"), "RGBA").save("public/media/gemalt/pappe.webp", quality=1, alpha_quality=30, method=6)
+# auf 400 px verkleinert (gezeigt wird sie mit 300), dreimal nebeneinander gelegt, damit die Kanten weiter aneinander passen: halb so schwer (Stefan, 31.12.2026: Ladezeit)
+Image.fromarray(np.tile(aus.astype("uint8"), (3, 3, 1)), "RGBA").resize((1200, 1200), Image.LANCZOS).crop((400, 400, 800, 800)).save("public/media/gemalt/pappe.webp", quality=1, alpha_quality=12, method=6)

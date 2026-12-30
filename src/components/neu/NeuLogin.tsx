@@ -22,7 +22,7 @@ export default async function NeuLogin(angaben: LoginAngaben) {
       </div>
       <div className={s.rechts} aria-hidden>
         <p>{t("auth.startSub")}</p>
-        <div className={s.schirm}><img src="/media/neu/app/heute.webp?v=2" alt="" width={1600} height={1000} /></div>
+        <div className={s.schirm}><img src="/media/neu/app/heute.webp?v=3" alt="" width={1600} height={1000} /></div>
       </div>
     </div>
   );

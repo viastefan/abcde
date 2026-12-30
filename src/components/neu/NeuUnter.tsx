@@ -42,7 +42,7 @@ export default async function NeuUnter({ name, nurInhalt = false }: { name: Unte
             {u.zweite && <Link prefetch={false} href={u.zweite[0]} className={s.zweite}>{u.zweite[1]}</Link>}
           </div>
         </div>
-        {u.bild && <div className={s.bild}><img src={`/media/neu/app/${u.bild}.webp`} alt="" width={1600} height={1000} /></div>}
+        {u.bild && <div className={s.bild}><img src={`/media/neu/app/${u.bild}.webp?v=3`} alt="" width={1600} height={1000} /></div>}
       </section>
       {u.tarife && <section className={s.rest}><NeuTarife tarife={u.tarife} hinweis={u.tarifHinweis} wahl={u.tarifWahl} start={t("site.cta.start")} beliebt={t("site.preise.popular")} /></section>}
       {u.tabelle && (

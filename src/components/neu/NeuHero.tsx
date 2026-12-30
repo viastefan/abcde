@@ -42,7 +42,7 @@ export default async function NeuHero() {
           </div>
         </div>
         <div className={s.kreis}>
-        <div className={s.kugel} data-kugel aria-hidden><i data-tropfen /><i data-tropfen /><i data-tropfen /></div>
+        <div className={s.kugel} data-kugel aria-hidden>{[0, 1, 2, 3, 4, 5].map((i) => <i key={i} data-tropfen />)}</div>
         </div>
       </div>
 

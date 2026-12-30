@@ -23,16 +23,15 @@ bild += np.random.default_rng(3).normal(0, 1.1, bild.shape)
 im = Image.fromarray(np.clip(bild, 0, 255).astype(np.uint8))
 im.save("public/media/gemalt/orbit.webp", quality=93); im.resize((1100, 688), Image.LANCZOS).save("public/media/gemalt/orbit-m.webp", quality=92)
 
-# Dasselbe im Hochformat für die Leiste im App-Fenster
+# Grund im App-Fenster, Hochformat: oben weiß, nach unten Hellblau, ganz unten das Blau des Kopfs. Kein Rosé, kein Beige, kein Orange (Stefan, 31.12.2026: "mehr weiß eigentlich und heller").
 B, H = 700, 1500
-y, x = np.mgrid[0:H, 0:B].astype(np.float32); x /= B; y /= B
-u, v = verzerrt(x * .9, y * .9, 1.1)
-w = v * .5 + u * .3
-faden = sum(np.sin(w * f + 2.2 * np.sin(u * g + f) + f) * a for f, g, a in [(38, 1.3, .5), (83, 2.1, .3), (171, 1.7, .2)])
-q = (w * .8 + .014 * faden + .02) % 1
-o, farben = np.array([s[0] for s in stufen]), np.array([s[1] for s in stufen], np.float32)
+y, x = np.mgrid[0:H, 0:B].astype(np.float32); x = (1 - np.cos(np.pi * x / B)) / 2; y /= H  # an beiden Rändern ohne Gefälle: beim Spiegeln entsteht kein Knick
+u, v = verzerrt(x * .55, y * 1.5, 1.1)
+faden = sum(np.sin(v * f + 2.2 * np.sin(u * g + f) + f) * a for f, g, a in [(38, 1.3, .5), (83, 2.1, .3), (171, 1.7, .2)])
+hell = [(0, (253, 254, 255)), (.14, (255, 255, 255)), (.24, (226, 240, 255)), (.31, (196, 224, 254)), (.37, (236, 245, 255)), (.5, (255, 255, 255)), (.6, (222, 238, 255)), (.68, (168, 210, 253)), (.735, (120, 178, 249)), (.76, (204, 227, 254)), (.85, (228, 241, 255)), (.91, (140, 192, 250)), (.95, (72, 136, 238)), (.98, (44, 96, 214)), (1.06, (120, 176, 247))]
+q = y + .11 * np.sin(2.6 * x + 1.2 * np.sin(3 * y)) * (1 - .35 * y) + .035 * np.sin(5.5 * x + 4 * y) + .006 * faden
+o, farben = np.array([s[0] for s in hell]), np.array([s[1] for s in hell], np.float32)
 bild = np.stack([np.interp(q, o, farben[:, k]) for k in range(3)], -1)
-bild = 255 - (255 - bild) * .9 * (1 + .028 * faden[..., None])
-# rechts gespiegelt angehängt: so lässt sich das Bild ohne Kante nebeneinander legen
-bild = np.concatenate([bild, bild[:, ::-1]], 1)
-Image.fromarray(np.clip(bild + np.random.default_rng(4).normal(0, 1.1, bild.shape), 0, 255).astype(np.uint8)).save("public/media/gemalt/orbit-hoch.webp", quality=92)
+bild = 255 - (255 - bild) * (1 + .03 * faden[..., None])
+bild = np.concatenate([bild, bild[:, ::-1]], 1)  # rechts gespiegelt angehängt: so lässt sich das Bild ohne Kante nebeneinander legen
+Image.fromarray(np.clip(bild + np.random.default_rng(4).normal(0, 1.1, bild.shape), 0, 255).astype(np.uint8)).save("public/media/gemalt/orbit-hoch.webp", quality=88, method=6)

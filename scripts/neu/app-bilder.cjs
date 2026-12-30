@@ -10,7 +10,7 @@ const { chromium } = require("playwright"), sharp = require("sharp"), path = req
     const p = await c.newPage();
     await p.addInitScript(() => localStorage.setItem("schifta-consent", JSON.stringify({ v: 1, statistics: false, at: new Date().toISOString() })));
     await p.goto((process.argv[2] || "http://localhost:3000") + "/neu", { waitUntil: "load" });
-    await p.addStyleTag({ content: `${ziel}{border-radius:0!important} [data-neu-kopf],[data-neu-app],.site-chat{display:none!important} :has(>[data-neu-telefon]){overflow:visible!important;height:auto!important;clip-path:none!important}` });
+    await p.addStyleTag({ content: `${ziel}{border-radius:0!important} [data-neu-fenster]{height:calc(var(--b) / 1.6)!important} [data-neu-kopf],[data-neu-app],.site-chat{display:none!important} :has(>[data-neu-telefon]){overflow:visible!important;height:auto!important;clip-path:none!important}` });
     await p.evaluate(() => window.scrollTo(0, window.innerHeight * 1.4));
     await p.waitForTimeout(1200);
     const f = p.locator(ziel);

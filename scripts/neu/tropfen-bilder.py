@@ -46,4 +46,5 @@ FELDER = [
 ]
 W = Image.new("RGB", (S * 4, S * 3))
 for i, f in enumerate(FELDER): W.paste(f, (i % 4 * S, i // 4 * S))
-W.save("public/media/neu/tropfen.webp", quality=86, method=6)
+W.save("public/media/neu/tropfen.webp", quality=80, method=6)
+W.resize((1600, 1200), Image.LANCZOS).save("public/media/neu/tropfen-m.webp", quality=78, method=6)  # fürs Handy: lädt in einem Drittel der Zeit

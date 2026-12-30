@@ -216,3 +216,25 @@
 .feld:not(:has(input:checked)) { --grund: var(--pappe, none), linear-gradient(#fff, #fcfcfd); box-shadow: inset 0 1px 0 #fff, inset 0 -1px 1px rgb(0 0 0 / .025), 0 0 0 .5px rgb(0 0 0 / .06), 0 1px 1.5px rgb(0 0 0 / .08), 0 5px 9px -4px rgb(0 0 0 / .1), 0 14px 22px -16px rgb(0 0 0 / .22); }
 .feld:not(:has(input:checked)):hover { --grund: var(--pappe, none), linear-gradient(#fff, #f8f8fa); }
 .feld label > :global(.si) { background: linear-gradient(#f3f4f7, #fcfcfd 70%) !important; }
+
+/* ===== Stand 31.12.2026, abends (Stefan) ===== */
+/* Namen der geschlossenen Felder in Größe, Gewicht und Farbe der h3; Zeichen flach und wirklich eingelassen. */
+.feld.feld label { font-size: var(--t1) !important; font-weight: var(--g3) !important; letter-spacing: -.034em; color: var(--kopf); }
+.feld.feld label > :global(.si) { color: #7d8494; background: linear-gradient(#e6e8ee, #f4f5f8 45%, #fbfbfd) !important; box-shadow: inset 0 2px 4px rgb(30 40 80 / .2), inset 0 0 0 .5px rgb(30 40 80 / .07), 0 1px 0 #fff !important; } .feld.feld label > :global(.si) svg { width: 22px; height: 22px; filter: drop-shadow(0 1px 0 #fff); }
+/* Feld Standort: die Karte füllt das ganze Bildfeld, der Zettel liegt darauf. */
+.stadt.stadt { top: 14px; bottom: 14px; background: #eef0f3; } .karteBild { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.google { opacity: 0; transition: opacity .6s; } .google[data-an] { opacity: 1; }
+.zone.zone { inset: 0 0 5.2em; } .quelleKarte { position: absolute; right: 8px; top: 8px; padding: 1px 7px; border-radius: 99px; background: rgb(255 255 255 / .78); font-size: 14px; line-height: 20px; font-weight: 480; letter-spacing: -.02em; color: #6b7280; }
+.ort.ort { left: calc(45% + 14px); right: 28px; bottom: 28px; max-width: none; padding: .85em 1.3em .85em 1em; box-shadow: 0 0 0 .5px rgb(20 40 100 / .08), 0 14px 30px -14px rgb(20 40 100 / .4); }
+.wechselnd { display: grid !important; } .wechselnd > span { grid-area: 1 / 1; white-space: nowrap; } .wechselnd > span:first-child { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .feld:has(input:checked) .ort .wechselnd { animation: none; } .feld:has(input:checked) .wechselnd > span:first-child { animation: unterwegs 8s infinite; } .feld:has(input:checked) .wechselnd > span:last-child { animation: oktext 8s infinite; }
+}
+@keyframes unterwegs { 0%, 44% { opacity: 1; } 50%, 96% { opacity: 0; } 100% { opacity: 1; } }
+@media (max-width: 1100px) { .stadt.stadt { top: 10px; bottom: auto; } .zone.zone { inset: 0 0 4.6em; } .ort.ort { left: 22px; right: 22px; top: auto; bottom: 20px; } }
+/* Preise: Free aus Papier, Plus in Blau, Ultra in Glut. */
+.preise .karte:nth-child(2) { background: linear-gradient(100deg, rgb(24 74 200 / .3), transparent), url(/media/gemalt/tarif-plus.webp) 40% 40% / cover #2f6fe4; box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), 0 1.2em 2.2em -1.2em rgb(28 80 200 / .7); }
+.preise .karte:nth-child(3) { background: linear-gradient(100deg, rgb(20 10 70 / .45), transparent 60%), url(/media/gemalt/tarif-ultra.webp) 60% 55% / cover #3316a8; box-shadow: inset 0 1px 0 rgb(255 255 255 / .28), 0 1.2em 2.2em -1.2em rgb(110 30 200 / .75); }
+.preise .karte:nth-child(n+2) small { color: rgb(255 255 255 / .9); }
+/* Zwischen h3 und Text überall 12px (--g3, --g2: Gewichte, neu.module.css). */
+.text.text p { margin-top: 12px; font-weight: var(--g2); }

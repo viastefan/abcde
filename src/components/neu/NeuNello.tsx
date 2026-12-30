@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { getServerT } from "@/lib/i18n/server";
 import NelloHoeren from "./NelloHoeren";
 import NelloSeide from "./NelloSeide";
@@ -36,7 +37,12 @@ export default async function NeuNello() {
       </div>
       <div className={s.drei}>
         <article><h3>{t("site.av2.s1.t")}</h3><p>{t("site.av2.s1.p")}</p><div className={s.b1} aria-hidden><span className={s.eingabe}><NelloSeide size={28} /><em>{t("site.av2.s1.ex")}</em><u /></span><span className={s.schicht}><i>AB</i><b>Büro am Stadtpark</b><time>06–10</time><Haken /></span></div></article>
-        <article><h3>{t("site.av2.s2.t")}</h3><p>{t("site.av2.s2.p")}</p><div className={s.b2} aria-hidden><span className={s.bahn}>{KI.slice(0, 2).map((src) => <i key={src}><img src={src} alt="" /></i>)}</span><span className={s.bahn}>{KI.slice(2).map((src) => <i key={src}><img src={src} alt="" /></i>)}</span><img src="/icons/icon-192.png?v=101" alt="" /></div></article>
+        <article><h3>{t("site.av2.s2.t")}</h3><p>{t("site.av2.s2.p")}</p><div className={s.b2} aria-hidden>
+          {/* Die Zeichen kreisen räumlich um Stundello: hinten klein und dunkler, vorn groß. Lichter laufen auf den Bahnen mit. */}
+          <svg viewBox="-190 -88 380 176"><g transform="rotate(-7)"><ellipse rx="138" ry="44" /><ellipse rx="176" ry="66" /><ellipse rx="138" ry="44" pathLength={1} /><ellipse rx="176" ry="66" pathLength={1} /></g></svg>
+          <span>{KI.map((src, i) => <i key={src} style={{ "--i": i } as CSSProperties}><em><img src={src} alt="" /></em></i>)}</span>
+          <u /><img src="/icons/icon-192.png?v=101" alt="" />
+        </div></article>
         <article><h3>{t("site.av2.s3.t")}</h3><p>{t("site.av2.s3.p")}</p><div className={s.b3} aria-hidden><span className={s.ja}><b>{t("site.av2.s3.q")}</b><small>Büro am Stadtpark · 06–10</small><em><span>{t("site.av2.s3.ja")}</span><Haken /></em><em>{t("site.av2.s3.nein")}</em></span></div></article>
       </div>
     </section>

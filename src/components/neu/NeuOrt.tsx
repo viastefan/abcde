@@ -1,16 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CONSENT_CHANGED_EVENT, readConsent } from "@/lib/consent";
-import { useT } from "@/lib/i18n/client";
 import GlasNadel from "./GlasNadel";
 import s from "./streifen.module.css";
 
 type KW = { SchiftaMap?: (el: HTMLElement, onPick: (id: string) => void) => { update: (d: unknown) => void; destroy: () => void } };
 
-/** Echte Google-Karte (dieselbe wie auf der alten Startseite, SiteBento). Mit Cookie-Zustimmung lädt sie von selbst, sobald man in die Nähe kommt, sonst erst nach Klick: vorher verbindet sich nichts mit Google. `children`: der gezeichnete Plan, bis die Karte steht. Darüber läuft die Szene aus der App. */
-export default function NeuOrt({ children }: { children: ReactNode }) {
-  const { t } = useT();
+/** Karte mit Beispiel wie in der App (Stefan, 31.12.2026: „immer die echte Karte"). Zu sehen ist sofort und ohne Zustimmung eine eigene Karte aus echten Straßendaten (scripts/neu/karte.py, liegt bei uns).
+ *  Mit Cookie-Zustimmung legt sich darüber die echte Google-Karte desselben Orts, sobald man in die Nähe kommt; vorher verbindet sich nichts mit Google (so steht es auch im Datenschutz). Darüber läuft die Szene aus der App. */
+export default function NeuOrt() {
   const el = useRef<HTMLDivElement>(null);
   const [erlaubt, setErlaubt] = useState(false), [nah, setNah] = useState(false), [laeuft, setLaeuft] = useState(false);
   useEffect(() => {
@@ -33,11 +32,12 @@ export default function NeuOrt({ children }: { children: ReactNode }) {
   }, [echt]);
   return (
     <div className={s.stadt}>
-      {!laeuft && children}
-      <div ref={el} className={s.google} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className={s.karteBild} src="/media/neu/karte.webp" alt="" width={860} height={700} loading="lazy" decoding="async" draggable={false} />
+      <div ref={el} className={s.google} data-an={laeuft || undefined} />
+      {!laeuft && <small className={s.quelleKarte}>© OpenStreetMap</small>}
       {/* Wie in der App: das Gebiet um das Objekt, die Glas-Nadel, und wer ankommt, wird bestätigt. */}
       <div className={s.zone} aria-hidden><i /><u /><GlasNadel /></div>
-      {!erlaubt && <button type="button" onClick={() => { setErlaubt(true); setNah(true); }}>{t("site.mp.karte")}</button>}
     </div>
   );
 }

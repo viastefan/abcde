@@ -168,8 +168,6 @@
 @keyframes b-druck { 0%, 38%, 48%, 100% { transform: none; } 43% { transform: scale(.93); } }
 @keyframes b-wort { 0%, 43% { opacity: 1; } 48%, 100% { opacity: 0; } }
 @keyframes b-ja { 0%, 47% { stroke-dashoffset: 1; } 55%, 100% { stroke-dashoffset: 0; } }
-/* „Probier's einfach." steht am Ende des Satzes selbst, im Blau-Verlauf (Stefan, 31.12.2026). */
-.schluss .probier { white-space: nowrap; text-decoration: none; color: transparent; background: linear-gradient(100deg, #5fb0fb, #2b78ee 45%, #1c4fc9); -webkit-background-clip: text; background-clip: text; padding-bottom: .12em; transition: opacity .2s; } .schluss .probier:hover { opacity: .78; }
 .schluss { padding-bottom: var(--ab); }
 @media (max-width: 820px) {
   .drei article { padding: 20px 20px 10px; border-radius: 22px; } .drei article > div { height: 146px; margin-inline: -10px; border-radius: 14px; } .drei article > p + div { margin-top: 18px; }
@@ -180,3 +178,63 @@
 .drei.drei article:nth-child(2) { background: var(--pappe, none), linear-gradient(170deg, rgb(24 62 184 / .94) 22%, rgb(28 82 214 / .5)), url(/media/gemalt/orbit.webp) 40% 50% / 260% auto #2766dd; }
 .nello .drei article:nth-child(2) > h3 { color: #fff !important; } .nello .drei article:nth-child(2) > p { color: rgb(255 255 255 / .88) !important; }
 .drei.drei article > .b2 { background: none; border-radius: 0; -webkit-mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent); } .b2 .bahn { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .3); } .b2 .bahn i, .b2 > img { box-shadow: 0 10px 20px -8px rgb(6 26 90 / .6); }
+
+/* ===== Stand 31.12.2026, abends (Stefan) ===== */
+/* Nello zum Anhören: dieselbe frei gefaltete Seide wie unten rechts, ganz zu sehen, die Taste klein aus Glas an ihrer Kante. */
+.nello header { padding-bottom: 6px; } .nello header > div { padding-bottom: 4px; }
+.hoeren.hoeren { margin: 0 0 14px; border-radius: 40px; } .hoeren.hoeren > span { left: 50%; top: auto; bottom: 2px; width: 40px; height: 40px; margin: 0 0 0 -20px; background: rgb(255 255 255 / .72); -webkit-backdrop-filter: blur(14px) saturate(1.7); backdrop-filter: blur(14px) saturate(1.7); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 .5px rgb(255 255 255 / .9), 0 6px 16px -8px rgb(30 60 150 / .45); } .hoeren > span svg { width: 14px; height: 14px; }
+@media (max-width: 820px) { .hoeren.hoeren { margin: 0 0 12px; align-self: center; } .hoeren.hoeren canvas { width: 150px !important; height: 150px !important; } }
+
+/* „Eigene KI? Optional.": Seide im Dunkelblau des Orbits, die Zeichen kreisen räumlich um Stundello. --T: eine Runde. */
+.drei.drei article:nth-child(2) { position: relative; isolation: isolate; overflow: hidden; background: #1f51cf; }
+.drei.drei article:nth-child(2)::before { content: ""; position: absolute; z-index: -1; inset: -22%; background: linear-gradient(172deg, rgb(20 52 168 / .92) 26%, rgb(26 76 206 / .25) 74%, rgb(120 180 255 / .1)), url(/media/gemalt/orbit.webp) 40% 50% / cover; }
+.drei.drei article:nth-child(2)::after { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--pappe, none); opacity: .55; mix-blend-mode: soft-light; }
+.drei.drei article > .b2 { --T: 18s; display: block; -webkit-mask-image: none; mask-image: none; overflow: visible; }
+.b2 > svg { position: absolute; left: 50%; top: 50%; width: 380px; height: 176px; margin: -88px 0 0 -190px; fill: none; stroke: rgb(255 255 255 / .22); stroke-width: 1; overflow: visible; }
+.b2 > svg ellipse:nth-child(2) { stroke: rgb(255 255 255 / .12); } .b2 > svg ellipse:nth-child(n + 3) { stroke: #fff; stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: .09 .91; opacity: .85; } .b2 > svg ellipse:nth-child(4) { opacity: .5; stroke-dasharray: .05 .95; }
+.b2 > span { position: absolute; left: 50%; top: 50%; rotate: -7deg; } .b2 > span i { position: absolute; left: 0; top: 0; translate: calc(138px * var(--x, 0)) 0; } .b2 > span i:nth-child(1) { --x: -.92; } .b2 > span i:nth-child(2) { --x: .92; } .b2 > span i:nth-child(3) { --x: -.4; } .b2 > span i:nth-child(4) { --x: .4; }
+.b2 em { display: grid; place-items: center; width: 40px; height: 40px; margin: -20px; rotate: 7deg; border-radius: 50%; background: linear-gradient(#fff, #e9f0ff); box-shadow: inset 0 1px 0 #fff, inset 0 -3px 6px rgb(60 100 220 / .16), 0 12px 20px -8px rgb(4 18 80 / .7); } .b2 em img { width: 19px; height: 19px; object-fit: contain; } .b2 em img[src*="chatgpt"] { filter: brightness(0); } .b2 > span i:nth-child(3) em { transform: translateY(-40px) scale(.72); } .b2 > span i:nth-child(4) em { transform: translateY(40px) scale(1.1); }
+.nello .b2.b2 > img { position: absolute; z-index: 2; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px; border-radius: 16px; box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), 0 18px 34px -10px rgb(4 18 80 / .8); }
+.b2 > u { position: absolute; z-index: 1; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px; border-radius: 16px; box-shadow: 0 0 0 1.5px rgb(170 210 255 / .9); opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .drei.drei article:nth-child(2)::before { animation: ki-seide 26s ease-in-out infinite alternate; }
+  .b2 > span i { --ab0: calc(var(--T) * var(--i) / -4); animation: ki-quer calc(var(--T) / 2) cubic-bezier(.37, 0, .63, 1) var(--ab0) infinite alternate, ki-vorn var(--T) step-end calc(var(--ab0) + var(--T) / 4) infinite; }
+  .b2 > span i em { animation: ki-tief calc(var(--T) / 2) cubic-bezier(.37, 0, .63, 1) calc(var(--ab0) - var(--T) / 4) infinite alternate; }
+  .b2 > svg ellipse:nth-child(3) { animation: ki-licht 6s linear infinite; } .b2 > svg ellipse:nth-child(4) { animation: ki-licht 9.5s linear infinite reverse; }
+  .b2 > u { animation: ki-puls calc(var(--T) / 4) ease-out infinite; } .nello .b2.b2 > img { animation: ki-atmen calc(var(--T) / 4) ease-in-out infinite; }
+}
+@keyframes ki-seide { to { transform: translate(-6%, 5%) rotate(5deg) scale(1.08); } }
+@keyframes ki-quer { from { translate: -138px 0; } to { translate: 138px 0; } }
+@keyframes ki-tief { from { transform: translateY(-44px) scale(.68); filter: saturate(.7) opacity(.82); } to { transform: translateY(44px) scale(1.16); filter: none; } }
+@keyframes ki-vorn { 0% { z-index: 0; } 25% { z-index: 3; } 75% { z-index: 0; } }
+@keyframes ki-licht { to { stroke-dashoffset: -1; } }
+@keyframes ki-puls { 0% { opacity: 0; transform: none; } 12% { opacity: .9; } 60%, 100% { opacity: 0; transform: scale(2.1); } }
+@keyframes ki-atmen { 0%, 40%, 100% { transform: none; } 8% { transform: scale(1.07); } }
+
+/* Drei Preise als Fächer: Free aus Papier, Plus in Blau, Ultra in Glut. Er geht auf, wenn er ins Bild kommt, unter der Maus weiter. */
+.schluss { padding-bottom: 0 !important; overflow-x: clip; }
+.facher { --auf: 1; display: flex; justify-content: center; width: max-content; max-width: 100%; margin: 54px auto 0; padding: 14px 40px 26px; text-decoration: none; color: var(--tinte); perspective: 1200px; }
+.facher > span { position: relative; isolation: isolate; box-sizing: border-box; display: grid; grid-template-rows: 1fr auto auto; justify-items: start; width: 208px; height: 136px; padding: 16px 18px 15px; border-radius: 20px; text-align: left; overflow: hidden; background: var(--pappe, none), linear-gradient(#fff, #f6f7fa); box-shadow: inset 0 1px 0 #fff, 0 0 0 .5px rgb(22 34 66 / .08), 0 18px 34px -20px rgb(22 34 66 / .4); transition: transform .8s cubic-bezier(.2, 1.25, .3, 1), box-shadow .4s; }
+.facher > span:nth-child(1) { transform: translateX(calc(5px * var(--auf))) translateY(calc(9px * var(--auf))) rotate(calc(-7deg * var(--auf))); } .facher > span:nth-child(2) { z-index: 1; transform: translateY(-4px); } .facher > span:nth-child(3) { transform: translateX(calc(-5px * var(--auf))) translateY(calc(9px * var(--auf))) rotate(calc(7deg * var(--auf))); }
+.facher:hover > span:nth-child(1) { transform: translate(-6px, 4px) rotate(-3deg); } .facher:hover > span:nth-child(2) { transform: translateY(-12px); } .facher:hover > span:nth-child(3) { transform: translate(6px, 4px) rotate(3deg); }
+.facher > span::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / .38) 48%, transparent 58%); transform: translateX(-110%); }
+.facher > span[data-k=plus] { color: #fff; background: linear-gradient(120deg, rgb(24 74 200 / .35), rgb(24 74 200 / .05)), url(/media/gemalt/tarif-plus.webp) 40% 50% / 130% auto #2f6fe4; box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 22px 38px -18px rgb(28 80 200 / .7); }
+.facher > span[data-k=ultra] { color: #fff; background: linear-gradient(120deg, rgb(20 10 70 / .5), rgb(20 10 70 / 0) 60%), url(/media/gemalt/tarif-ultra.webp) 60% 50% / 130% auto #3316a8; box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), 0 22px 40px -18px rgb(110 30 200 / .75); }
+.facher b { font-size: 16px; line-height: 1.2; font-weight: 590; letter-spacing: -.03em; } .facher strong { font-size: 32px; line-height: 1.05; font-weight: 520; letter-spacing: -.05em; font-variant-numeric: tabular-nums; } .facher small { margin-top: 3px; font-size: 14px; line-height: 1.25; font-weight: 500; letter-spacing: -.02em; color: var(--t2f); } .facher > span:nth-child(n + 2) small { color: rgb(255 255 255 / .88); }
+.facher:focus-visible { outline: 2px solid var(--tinte); outline-offset: 2px; border-radius: 28px; }
+@media (prefers-reduced-motion: no-preference) {
+  .facher > span::before { animation: karte-glanz 7s 1.2s infinite; } .facher > span:nth-child(2)::before { animation-delay: 1.5s; } .facher > span:nth-child(3)::before { animation-delay: 1.8s; }
+  @supports (animation-timeline: view()) { .facher { animation: facher-auf linear both; animation-timeline: view(); animation-range: entry 10% cover 34%; } }
+}
+@property --auf { syntax: "<number>"; inherits: true; initial-value: 1; }
+@keyframes facher-auf { from { --auf: 0; opacity: 0; translate: 0 50px; scale: .9; } 45% { opacity: 1; } to { --auf: 1; } }
+@keyframes karte-glanz { 0% { transform: translateX(-110%); } 22%, 100% { transform: translateX(110%); } }
+@media (max-width: 820px) { .facher { margin: 38px 0 0; padding: 12px var(--rand) 22px; width: auto; justify-content: flex-start; } .facher > span { flex: 1 1 0; min-width: 0; width: auto; height: 124px; padding: 13px 12px 12px; border-radius: 17px; } .facher > span:nth-child(1) { transform: translateX(calc(4px * var(--auf))) translateY(calc(5px * var(--auf))) rotate(calc(-4deg * var(--auf))); } .facher > span:nth-child(3) { transform: translateX(calc(-4px * var(--auf))) translateY(calc(5px * var(--auf))) rotate(calc(4deg * var(--auf))); } .facher strong { font-size: 26px; } .facher small { line-height: 1.15; } }
+
+/* „Probier's einfach." über die volle Breite (links und rechts 20px darüber hinaus), in den Grund geprägt: Silber zu Weiß, oben eine Schattenkante, unten eine Lichtkante. Ein Hauch der Farben (Blau, Flieder, Rosé, Sand) wandert hindurch. Die untere Hälfte liegt im Fuß. */
+.wort { --ueber: 20px; display: block; container-type: inline-size; margin-top: clamp(40px, 6vw, 96px); overflow: hidden; text-align: left; text-decoration: none; user-select: none; -webkit-user-select: none; }
+.wort > span { --f: calc((100cqw + 2 * var(--ueber)) / var(--em)); display: block; width: max-content; height: calc(var(--f) * .6); margin-left: calc(-1 * var(--ueber)); padding: calc(var(--f) * .02) calc(var(--f) * .1) 0 0; font-size: var(--f); line-height: 1.12; font-weight: 500; letter-spacing: -.06em; white-space: nowrap; color: transparent; background: linear-gradient(100deg, transparent 30%, rgb(52 104 220 / .5) 40%, rgb(150 160 236 / .5) 47%, rgb(238 176 200 / .55) 54%, rgb(244 208 172 / .5) 60%, transparent 70%) var(--zug, 120%) 0 / 260% 100% no-repeat, linear-gradient(#a9b3c7, #cfd6e3 26%, #f3f5f9 58%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1px 1px rgb(46 60 108 / .42)); }
+@property --zug { syntax: "<percentage>"; inherits: false; initial-value: 120%; }
+@media (prefers-reduced-motion: no-preference) { .wort > span { animation: wort-zug 11s cubic-bezier(.45, 0, .55, 1) infinite; } }
+@keyframes wort-zug { 0%, 8% { --zug: 130%; } 70%, 100% { --zug: -30%; } }
+@media (max-width: 820px) { .wort { --ueber: 7px; } } /* am Handy ist die Schrift klein: 20px würden das P abschneiden */

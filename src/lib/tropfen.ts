@@ -1,7 +1,7 @@
 /**
  * Flüssige Tropfen im Kopf der Startseite (Stefan, 31.12.2026: "mehrere Tropfen unterschiedlicher Form, animiert, darin ab und zu Bilder").
  * Alle Tropfen sind eine einzige Fläche: kommen sie sich nahe, ziehen sie sich an, laufen zusammen und reißen wieder ab.
- * Im Rand bricht sich das Bild wie in Wasser. Ohne Bild trägt ein Tropfen Nellos Seide (dieselben Farben wie in seide.ts).
+ * Im Rand bricht sich das Bild wie in Wasser. Die Fläche ist gewölbt (Stefan, 31.12.2026: "mehr wie 3D-Wassertropfen"): Lichtpunkt oben links, gebündeltes Licht unten rechts, dunkler Rand, Schatten auf dem Grund mit einem hellen Fleck darin. Ohne Bild trägt ein Tropfen Nellos Seide (dieselben Farben wie in seide.ts).
  */
 export const HOECHSTENS = 8;
 
@@ -18,6 +18,7 @@ uniform vec4 ort[N];    // x, y, Radius, Phase
 uniform vec4 form[N];   // Breite, Höhe, Drehung, Spitze nach oben
 uniform vec4 lage[N];   // Unruhe des Rands, Streckung x, Streckung y, Anteil Bild (0: Seide)
 uniform vec4 bild[N];   // Feld jetzt, Feld danach, Übergang 0 bis 1 (Feld -1: Seide)
+uniform float schatten, glas; // Stärke von Schatten und Spiegelung; beide gehen zurück, wenn der Tropfen zum Behälter wird
 uniform vec4 kasten;    // der erste Tropfen wird zum Behälter: halbe Breite, halbe Höhe, Ecke, wie weit
 uniform sampler2D wand;
 
@@ -60,16 +61,25 @@ void main(){
   vec2 px = vec2(gl_FragCoord.x, res.y*dpr - gl_FragCoord.y)/dpr;
   float d[N], e[N]; vec2 v[N], z[N];
   float a = alle(px, d, v);
-  if (a > 2.) { aus = vec4(0.); return; }
+  if (a > k*2.6) { aus = vec4(0.); return; }
+  // Schatten auf dem Grund, nach unten rechts versetzt; mitten darin bündelt der Tropfen das Licht.
+  vec4 grund = vec4(0.);
+  if (a > -2. && schatten > 0.) {
+    float b = alle(px - vec2(.45, 1.05)*k, e, z), sch = 1. - smoothstep(-1.5*k, 1.5*k, b), kaust = exp(-pow((b + .75*k)/(.5*k), 2.));
+    float al = schatten*(.34*sch*sch*(1. - .6*kaust)); grund = vec4(mix(vec3(.10, .24, .60), vec3(.62, .84, 1.), kaust*.75)*al, al);
+  }
+  if (a > 2.) { aus = grund; return; }
   const float s = .75;
   vec2 g = vec2(alle(px + vec2(s, 0.), e, z), alle(px + vec2(0., s), e, z)) - a; float gl = max(length(g)/s, .25); vec2 n = g/max(length(g), 1e-5);
   float deck = clamp(.5 - a/gl*dpr, 0., 1.);
-  if (deck <= 0.) { aus = vec4(0.); return; }
+  if (deck <= 0.) { aus = grund; return; }
   // Wer an dieser Stelle zählt; im Hals zwischen zwei Tropfen gehen die Bilder weich ineinander über.
   float sum = 0., R = 0., ks = k*.42;
   for (int i = 0; i < N; i++) { e[i] = exp(-(d[i] - a)/ks); sum += e[i]; }
   for (int i = 0; i < N; i++) { e[i] /= sum; R += e[i]*ort[i].z; }
   float tief = clamp(-a/(R*.34), 0., 1.), rand = 1. - tief; rand *= rand*rand; // 1 am Rand, 0 innen
+  // Wölbung: am Rand steil, in der Mitte flach. Daraus kommen Licht und Brechung.
+  float hang = 1. - clamp(-a/(R*.92), 0., 1.); hang = pow(hang, 2.1); vec3 W = normalize(vec3(n*hang, sqrt(max(1. - hang*hang, 0.)) + .04));
   vec3 farbe = vec3(0.);
   for (int i = 0; i < N; i++) {
     if (e[i] < .004) continue;
@@ -81,7 +91,7 @@ void main(){
     float vorn = w > 0. ? 1. - smoothstep(-.05, .05, lauf) : 0.;
     vec3 c;
     for (int f = 0; f < 3; f++) { // Farben brechen verschieden stark
-      vec2 q = m - n*rand*(.33 + .022*float(f));
+      vec2 q = m*(1. - .1*(1. - hang)) - n*(rand*(.44 + .04*float(f)) + hang*hang*.11);
       vec3 h = vorn < 1. ? hol(bild[i].x, q, ph, gr) : vec3(0.); if (vorn > 0.) h = mix(h, hol(bild[i].y, q, ph, gr), vorn);
       c[f] = h[f];
     }
@@ -89,16 +99,23 @@ void main(){
     c = mix(st, c, lage[i].w); c = mix(c, st, welle*.55);
     farbe += c*e[i];
   }
-  // Glas: unten rechts sammelt sich Dunkelblau im Rand, oben links liegt weiches Licht. Kein weißer Saum.
+  // Wasser: oben links fällt Licht ein (dort ist der Tropfen innen dunkler), unten rechts tritt es gebündelt aus. Kein weißer Saum.
   float licht = dot(n, normalize(vec2(-.55, -.83)));
-  farbe = mix(farbe, vec3(.16, .38, .90), rand*(.16 + .34*smoothstep(-.1, -1., licht)));
-  farbe = mix(farbe, vec3(.80, .90, 1.), rand*.42*smoothstep(.1, 1., licht));
-  float band = exp(-pow((tief - .2)/.11, 2.)); farbe += vec3(.20, .22, .24)*band*pow(max(licht, 0.), 5.);
-  farbe += vec3(.05, .09, .16)*exp(-pow((tief - .16)/.1, 2.))*pow(max(-licht, 0.), 4.);
-  aus = vec4(min(farbe, 1.)*deck, deck);
+  farbe *= 1. - vec3(.40, .28, .10)*smoothstep(.0, 1., hang)*smoothstep(-.35, .9, licht);
+  farbe = mix(farbe, vec3(.10, .27, .74), rand*(.26 + .30*smoothstep(-.2, -1., licht)));
+  farbe = mix(farbe, vec3(.72, .86, 1.), rand*.22*smoothstep(.2, 1., licht));
+  // gebündeltes Licht gegenüber der Sonne, innen am Rand entlang
+  float bogen = exp(-pow((tief - .34)/.2, 2.))*pow(max(-licht, 0.), 2.4); farbe += vec3(.42, .52, .58)*bogen;
+  farbe += vec3(.10, .14, .20)*exp(-pow((tief - .13)/.06, 2.))*pow(max(-licht, 0.), 6.);
+  // Spiegelung: weicher Himmel, darin ein scharfer Lichtpunkt und ein kleiner zweiter
+  vec3 H = normalize(normalize(vec3(-.55, -.80, .34)) + vec3(0., 0., 1.)), H2 = normalize(normalize(vec3(-.84, -.42, .3)) + vec3(0., 0., 1.));
+  float s1 = max(dot(W, H), 0.), glanz = .20*pow(s1, 26.) + .92*smoothstep(.9945, .9985, s1) + .5*smoothstep(.9975, .9992, max(dot(W, H2), 0.));
+  farbe = mix(farbe, vec3(1.), clamp(glanz*glas, 0., 1.));
+  float kante = 1. - smoothstep(0., 2.2, -a/gl); farbe = mix(farbe, vec3(.16, .34, .78), kante*.28);
+  aus = vec4(min(farbe, 1.)*deck, deck) + grund*(1. - deck);
 }`;
 
-const UNI = ["res", "dpr", "t", "k", "ort", "form", "lage", "bild", "kasten", "wand"] as const;
+const UNI = ["res", "dpr", "t", "k", "ort", "form", "lage", "bild", "kasten", "wand", "schatten", "glas"] as const;
 /** Ein Tropfen: Mitte und Radius in CSS-Pixeln, `form` Breite/Höhe/Drehung/Spitze, `anteil` 1 Bild bis 0 Seide. */
 export type Tropfen = { x: number; y: number; r: number; phase: number; form: readonly [number, number, number, number]; unruhe: number; sx: number; sy: number; anteil: number; jetzt: number; danach: number; wechsel: number };
 
@@ -130,14 +147,14 @@ export class Tropfenbild {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   }
   /** Der erste Tropfen kann sich zum Behälter öffnen (`kasten`). Gerechnet wird nur im Rechteck um die Tropfen. */
-  malen(tr: Tropfen[], breite: number, hoehe: number, t: number, k: number, kasten: [number, number, number, number]) {
+  malen(tr: Tropfen[], breite: number, hoehe: number, t: number, k: number, kasten: [number, number, number, number], wasser = 1) {
     const { gl, u, cv, feld: [ort, form, lage, bild] } = this, dpr = cv.width / breite;
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     ort.fill(0);
     tr.slice(0, HOECHSTENS).forEach((o, i) => {
       if (o.r < 0.5) return;
       ort.set([o.x, o.y, o.r, o.phase], i * 4); form.set(o.form, i * 4); lage.set([o.unruhe, o.sx, o.sy, o.anteil], i * 4); bild.set([o.jetzt, o.danach, o.wechsel, 0], i * 4);
-      const w = o.r * 1.4 * Math.max(o.form[0], o.form[1]) + k, b = i ? 0 : kasten[3];
+      const w = o.r * 1.4 * Math.max(o.form[0], o.form[1]) + k * 2.6, b = i ? 0 : kasten[3];
       const bx = Math.max(w * o.sx, b && kasten[0] + k), by = Math.max(w * o.sy, b && kasten[1] + k);
       x0 = Math.min(x0, o.x - bx); x1 = Math.max(x1, o.x + bx); y0 = Math.min(y0, o.y - by); y1 = Math.max(y1, o.y + by);
     });
@@ -147,7 +164,7 @@ export class Tropfenbild {
     gl.enable(gl.SCISSOR_TEST); gl.scissor(x0, cv.height - y1, x1 - x0, y1 - y0);
     gl.useProgram(this.pr);
     gl.uniform2f(u.res, breite, cv.height / dpr); gl.uniform1f(u.dpr, dpr); gl.uniform1f(u.t, t); gl.uniform1f(u.k, k);
-    gl.uniform4fv(u.ort, ort); gl.uniform4fv(u.form, form); gl.uniform4fv(u.lage, lage); gl.uniform4fv(u.bild, bild); gl.uniform4fv(u.kasten, kasten); gl.uniform1i(u.wand, 0);
+    gl.uniform4fv(u.ort, ort); gl.uniform4fv(u.form, form); gl.uniform4fv(u.lage, lage); gl.uniform4fv(u.bild, bild); gl.uniform4fv(u.kasten, kasten); gl.uniform1i(u.wand, 0); gl.uniform1f(u.schatten, wasser); gl.uniform1f(u.glas, wasser);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   weg() { this.gl.deleteProgram(this.pr); }

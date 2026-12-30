@@ -89,7 +89,8 @@ export default function NeuLoginForm({ mode, oauth, oauthNotice, inviteToken, in
     else if (code.length === 6) void pruefen(code);
   };
   const tippen = (w: string) => { const c = w.replace(/\D/g, "").slice(0, 6); setCode(c); setFehler(""); if (c.length === 6 && c !== code && !laeuft) void pruefen(c); };
-  const hinweis = <p className={s.fehler} role="alert">{fehler}</p>;
+  // Rotes Feld mit kleinem Zeichen, klappt auf und schüttelt kurz (Stefan, 31.12.2026). Der Rahmen mit role="alert" steht immer da, damit Vorleseprogramme die Meldung mitbekommen.
+  const hinweis = <div className={s.fehler} role="alert" data-an={fehler ? "" : undefined}>{fehler && <p key={fehler}><svg viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="12" r="9" pathLength={1} /><path d="M12 7.6v5.2" pathLength={1} /><path d="M12 16.3v.1" /></svg><span>{fehler}</span></p>}</div>;
 
   const neu = mode === "register", anhang = inviteToken ? `?invite=${inviteToken}` : "";
   const weg = (p: "google" | "apple") => `/api/auth/oauth/${p}?from=${mode}${inviteToken ? `&invite=${inviteToken}` : ""}${p === "google" && MAIL.test(mail.trim()) ? `&hint=${encodeURIComponent(mail.trim())}` : ""}${herkunft ? `&${herkunft}` : ""}`;

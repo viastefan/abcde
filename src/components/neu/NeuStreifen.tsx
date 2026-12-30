@@ -17,7 +17,7 @@ import s from "./streifen.module.css";
 const Haken = () => <svg viewBox="0 0 12 12" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6.4l2.3 2.3 4.7-5" /></svg>;
 const Schloss = () => <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="9.5" rx="2.5" /><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></svg>;
 /* eslint-disable @next/next/no-img-element */
-const Handy = ({ n }: { n: string }) => <img src={`/media/neu/app/handy-${n}.webp?v=1`} alt="" loading="lazy" draggable={false} />;
+const Handy = ({ n }: { n: string }) => <img src={`/media/neu/app/handy-${n}.webp?v=3`} alt="" loading="lazy" draggable={false} />;
 
 const ZEICHEN: Record<string, string> = { nello: "zauber", schicht: "uhr", protokoll: "aufgaben", lohn: "schluessel", standort: "objekte", wechsel: "freigabe", handy: "team", preise: "preise" };
 
@@ -39,7 +39,7 @@ export default async function NeuStreifen() {
       </div>) },
     { k: "schicht", titel: t("site.bt.b.t"), text: t("site.bt.b.p"), bild: (
       <>
-        <img className={s.foto} src="/photos/schicht-start-polo.webp" alt="" loading="lazy" draggable={false} />
+        <img className={s.foto} src="/photos/neu/schicht-start-transporter.webp" alt="" loading="lazy" draggable={false} />
         <div className={`${s.karte} ${s.push}`}><SFlach /><span><b>Stundello</b><small>{t("site.schutz.g.start")} · Praxis Dr. Sommer · 06:02</small></span></div>
       </>) },
     { k: "protokoll", titel: t("site.schutz.s2t"), text: t("site.schutz.s2p"), bild: (
@@ -53,12 +53,8 @@ export default async function NeuStreifen() {
       <div className={`${s.karte} ${s.lohn}`}><header><span>{t("site.schutz.g.lohn")}</span><em><Schloss />{t("site.schutz.g.lock")}</em></header><b>18,00 €</b><small>{t("site.schutz.g.hint")}</small></div>) },
     { k: "standort", titel: t("site.schutz.s1t"), text: t("site.schutz.s1p"), bild: (
       <>
-        <NeuOrt>
-          <svg className={s.plan} viewBox="0 0 600 420" preserveAspectRatio="xMidYMid slice" aria-hidden>
-            <g fill="none" stroke="#fff" strokeLinecap="round"><g strokeWidth="18"><path d="M-20 70 620 150M-20 340 620 300M130-20 90 440M430-20 480 440" /></g><g strokeWidth="8"><path d="M-20 200 620 226M250-20 290 440M560-20 580 440M350 130 330 440M-20 400 620 380" /></g></g>
-          </svg>
-        </NeuOrt>
-        <div className={`${s.karte} ${s.push} ${s.ort}`}><i><Haken /></i><span><b>Büro am Stadtpark</b><small>{t("site.schutz.g.ok")}</small></span><time><u /> m</time></div>
+        <NeuOrt />
+        <div className={`${s.karte} ${s.push} ${s.ort}`}><i><Haken /></i><span><b>Büro am Stadtpark</b><small className={s.wechselnd}><span>{t("site.neu.unterwegs")}</span><span>{t("site.schutz.g.ok")}</span></small></span><time><u /> m</time></div>
       </>) },
     { k: "wechsel", titel: t("site.bt.f.t"), text: t("site.uz.band"), link: ["/wechsel", t("site.uz.btn")], bild: (
       <div className={s.dateien}>{["Team.xlsx", "Objekte.pdf", "Dienstplan.jpg"].map((f) => <span key={f} className={s.karte}><i><Haken /></i>{f}</span>)}</div>) },
@@ -73,7 +69,7 @@ export default async function NeuStreifen() {
         {felder.map((f, i) => (
           <article key={f.k} className={`${s.feld} ${s[f.k]}`} data-feld>
             <input type="radio" name="neu-feld" id={`neu-${f.k}`} defaultChecked={i === 0} aria-label={t(`site.neu.f.${f.k}`)} />
-            <label htmlFor={`neu-${f.k}`} aria-hidden><SiteIcon name={ZEICHEN[f.k]} size={40} /><span>{t(`site.neu.f.${f.k}`)}</span></label>
+            <label htmlFor={`neu-${f.k}`} aria-hidden><SiteIcon name={ZEICHEN[f.k]} size={40} flach /><span>{t(`site.neu.f.${f.k}`)}</span></label>
             <div className={s.szene} aria-hidden={f.k === "standort" ? undefined : true}>{f.bild}</div>
             <div className={s.text}>
               <small>{t(`site.neu.f.${f.k}`)}</small>

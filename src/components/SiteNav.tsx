@@ -80,6 +80,14 @@ export default function SiteNav({ infoBar = false, neu = false }: { infoBar?: bo
 
   const [ddOffen, setDdOffen] = useState(false);
   const [resOffen, setResOffen] = useState(false);
+  // Bilder in den Menüs erst holen, wenn sich die Maus bewegt: beim ersten Aufbau zählt jedes Kilobyte (Stefan, 31.12.2026: „Ladezeit perfekt").
+  const [bilder, setBilder] = useState(false);
+  useEffect(() => {
+    const an = () => setBilder(true);
+    window.addEventListener("pointermove", an, { once: true, passive: true });
+    window.addEventListener("keydown", an, { once: true, passive: true });
+    return () => { window.removeEventListener("pointermove", an); window.removeEventListener("keydown", an); };
+  }, []);
   useEffect(() => {
     setOpen(false);
     setDdOffen(false);
@@ -193,7 +201,7 @@ export default function SiteNav({ infoBar = false, neu = false }: { infoBar?: bo
                         <p className="nav-mg-l">{t(`site.dd.g${g}`)}</p>
                         {FUNKTIONEN_SUB.filter((u) => u.g === g).map((u) => (
                           <Link key={u.href} href={u.href} prefetch={false} role="menuitem" onClick={() => setDdOffen(false)} className={pathname === u.href ? "is-hier" : ""}>
-                            <i className="dd-si"><SiteIcon name={u.ico} size={32} /></i>
+                            <i className="dd-si"><SiteIcon name={u.ico} size={neu ? 40 : 32} flach={neu} /></i>
                             <span><b>{t(u.key)}</b><small>{t(u.d)}</small></span>
                           </Link>
                         ))}
@@ -202,7 +210,7 @@ export default function SiteNav({ infoBar = false, neu = false }: { infoBar?: bo
                     <Link href="/funktionen" prefetch={false} role="menuitem" onClick={() => setDdOffen(false)} className="nav-mg-karte">
                       <p className="nav-mg-l">{t("site.dd.g3")}</p>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src="/media/buero/buero-desktop-poster.webp?v=11" alt="" width={320} height={180} loading="lazy" decoding="async" draggable={false} />
+                      {neu ? <span className="nav-mg-bild"><img src={bilder ? "/media/neu/app/heute.webp?v=3" : undefined} alt="" width={480} height={300} loading="lazy" decoding="async" draggable={false} /></span> : <img src="/media/buero/buero-desktop-poster.webp?v=11" alt="" width={320} height={180} loading="lazy" decoding="async" draggable={false} />}
                       <b>{t("site.dd.k.t")}</b>
                       <small>{t("site.dd.k.p")}</small>
                       <em>{t("site.dd.k.l")}<Spitze /></em>
@@ -221,7 +229,7 @@ export default function SiteNav({ infoBar = false, neu = false }: { infoBar?: bo
                       {RES_BILD.map((u) => (
                         <Link key={u.href} href={u.href} prefetch={false} role="menuitem" onClick={() => setResOffen(false)} className={`nav-rs-b${pathname === u.href ? " is-hier" : ""}`}>
                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={u.img} alt="" width={96} height={64} loading="lazy" decoding="async" draggable={false} />
+                          <img src={bilder ? u.img : undefined} alt="" width={96} height={64} loading="lazy" decoding="async" draggable={false} />
                           <span><b>{t(u.k)}</b><small>{t(u.d)}</small></span>
                         </Link>
                       ))}

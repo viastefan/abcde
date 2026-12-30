@@ -93,8 +93,8 @@ export const viewport: Viewport = {
    (App + Website einheitlich). Serif bleibt gestrichen. */
 const manrope = Manrope({
   // Variabel (13.12.2026): feine Gewichte (540, 630 …) statt fester Stufen;
-  // Kyrillisch und Latin-Ext für Russisch und Polnisch.
-  subsets: ["latin", "latin-ext", "cyrillic"],
+  // Vorab geladen wird nur Latin; Kyrillisch und Latin-Ext (Russisch, Polnisch) stehen weiter im CSS und kommen, sobald eine Seite sie braucht (31.12.2026, Ladezeit).
+  subsets: ["latin"],
   variable: "--font-manrope",
   display: "swap",
 });
@@ -109,6 +109,7 @@ const serif = localFont({
   ],
   variable: "--font-serif",
   display: "swap",
+  preload: false,
 });
 
 /* Theme vor dem ersten Paint setzen (Hell/Dunkel/System aus
