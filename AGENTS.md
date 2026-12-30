@@ -651,3 +651,6 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 
 ## Nie zwei blaue Tasten (Stefan, 30.12.2026, 03:04)
 „Niemals zwei blaue Buttons auf einer Unterseite in der App verwenden, immer nur den Main-Button." Gilt für jede Seite und jedes Blatt auf iPhone, Android und Web, auch in Listen: stehen mehrere gleiche Zeilen untereinander (z. B. mehrere Anträge mit „Zustimmen"), ist nur die Taste der ersten Zeile blau, alle anderen grau. Hat eine Seite mehrere mögliche Haupthandlungen, ist die blau, die gerade am meisten zählt (Vorbild `mainAct` in `DevicesNative.swift`). Vor jeder Abgabe die Seite darauf ansehen.
+
+## Wenig Text (Stefan, 30.12.2026, 03:36)
+„Ab und zu zu viel Text, unübersichtlich." Auf jedem Bildschirm und Blatt gilt: ein Titel, höchstens ein kurzer Satz darunter, sonst Zeilen aus zwei bis fünf Wörtern. Keine Absätze, keine Erklärung, die das Bild schon gibt. In Listen „Das passiert danach" höchstens drei Zeilen. Wer mehr sagen will, legt es hinter ein „Mehr" oder lässt es weg. Vor jeder Abgabe jeden neuen Text einmal halbieren.

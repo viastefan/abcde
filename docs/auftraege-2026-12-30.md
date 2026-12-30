@@ -157,3 +157,4 @@ Reihenfolge: Server und Web lokal mit Prüfskript, dann iPhone, dann Android.
 - [ ] L4 Mit Nello über eine Schicht sprechen: was genau protokolliert ist, ob es Fehler oder Meldungen gab. Als fester Teil des Master-Prompts, sehr wichtig (03:29). Nur Protokoll-Daten, nie Krankheit oder Lohn.
 - [ ] L5 Live sehen, wenn ein Einsatz beendet wurde, auch wenn jemand früher hinfährt und anfängt; mit Bestätigung der Leitung und der Logik dahinter (03:31).
 - Beobachtet in seinen Bildern: Start 21,6 km vom Objekt war möglich und 1 Minute statt 3 Stunden ohne Nachfrage. Die Sperre „Start nur am Objekt" liegt auf main, ist aber nicht live.
+- [ ] L6 Zu viel Text, unübersichtlich (03:36): Regel „Wenig Text“ in AGENTS.md. Gekürzt: Zeiten freigeben, Pop-up vor der Zustimmung. Offen: alle Bildschirme durchgehen, Schicht-Blatt, Beitritt, Heute.

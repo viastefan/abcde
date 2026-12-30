@@ -2839,3 +2839,11 @@
 "Kündigen" = "Отменить тариф";
 "Gekündigt. Dein Tarif läuft bis zum Ende des bezahlten Zeitraums." = "Отменено. Тариф действует до конца оплаченного периода.";
 "Gekündigt. Ab jetzt gilt Free." = "Отменено. Теперь действует Free.";
+"Rechts: freigeben" = "Вправо: подтвердить";
+"Links: zurückschicken" = "Влево: вернуть";
+"Stundello sucht erst Ersatz." = "Stundello сначала ищет замену.";
+"Einsätze in dieser Zeit fallen aus dem Plan." = "Смены на это время выпадают из плана.";
+"Steht im Kalender des Teams." = "Появится в календаре команды.";
+"%@ bekommt eine Nachricht." = "%@ получит сообщение.";
+"Der Einsatz fällt aus dem Plan." = "Смена выпадает из плана.";
+"Der Einsatz steht mit der neuen Zeit im Plan." = "Смена в плане с новым временем.";

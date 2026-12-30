@@ -104,10 +104,9 @@ struct ApprovalsView: View {
     /// Was hier passiert, in zwei Zeilen (Stefan, 30.12.2026, 02:58: „besser darstellen und besser erklären, das Swipen ist geil").
     private var explain: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(T("Hier bestätigst du die Arbeitszeiten deines Teams. Erst danach zählen sie für Stunden und Lohn."))
-                .font(.pt(16, .regular)).foregroundStyle(Palette.ink).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
-            way("arrow.right", T("Nach rechts wischen: Zeit stimmt, freigeben."))
-            way("arrow.left", T("Nach links wischen: zurückschicken, mit deiner Frage dazu."))
+            // Kurz: zwei Zeilen statt eines Absatzes (Stefan, 30.12.2026, 03:36: „ab und zu zu viel Text").
+            way("arrow.right", T("Rechts: freigeben"))
+            way("arrow.left", T("Links: zurückschicken"))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

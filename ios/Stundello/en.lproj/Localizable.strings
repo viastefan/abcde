@@ -3037,3 +3037,11 @@
 "Kündigen" = "Cancel plan";
 "Gekündigt. Dein Tarif läuft bis zum Ende des bezahlten Zeitraums." = "Cancelled. Your plan runs until the end of the paid period.";
 "Gekündigt. Ab jetzt gilt Free." = "Cancelled. Free applies from now on.";
+"Rechts: freigeben" = "Right: approve";
+"Links: zurückschicken" = "Left: send back";
+"Stundello sucht erst Ersatz." = "Stundello looks for cover first.";
+"Einsätze in dieser Zeit fallen aus dem Plan." = "Shifts in this period drop out of the plan.";
+"Steht im Kalender des Teams." = "Appears in the team calendar.";
+"%@ bekommt eine Nachricht." = "%@ gets a message.";
+"Der Einsatz fällt aus dem Plan." = "The shift drops out of the plan.";
+"Der Einsatz steht mit der neuen Zeit im Plan." = "The shift is in the plan with the new time.";

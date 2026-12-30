@@ -2839,3 +2839,11 @@
 "Kündigen" = "Wypowiedz";
 "Gekündigt. Dein Tarif läuft bis zum Ende des bezahlten Zeitraums." = "Wypowiedziano. Taryfa trwa do końca opłaconego okresu.";
 "Gekündigt. Ab jetzt gilt Free." = "Wypowiedziano. Od teraz obowiązuje Free.";
+"Rechts: freigeben" = "W prawo: zatwierdź";
+"Links: zurückschicken" = "W lewo: odeślij";
+"Stundello sucht erst Ersatz." = "Stundello najpierw szuka zastępstwa.";
+"Einsätze in dieser Zeit fallen aus dem Plan." = "Zmiany w tym czasie wypadają z planu.";
+"Steht im Kalender des Teams." = "Pojawi się w kalendarzu zespołu.";
+"%@ bekommt eine Nachricht." = "%@ dostanie wiadomość.";
+"Der Einsatz fällt aus dem Plan." = "Zmiana wypada z planu.";
+"Der Einsatz steht mit der neuen Zeit im Plan." = "Zmiana jest w planie z nowym czasem.";
