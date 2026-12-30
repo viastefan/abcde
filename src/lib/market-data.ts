@@ -41,7 +41,7 @@ export type PersonLite = { email: string; name: string; avatarUrl?: string };
 export type PersonCard = PersonLite & { /** Gewerbe, Steuerdaten und Haftpflicht sind hinterlegt. */ checked?: boolean; city: string; about?: string; kinds: GigKind[]; stars?: number; ratings: number; jobs: number; kept: number; since: string } & Skills;
 
 /** Eine Person, wie Betriebe sie beim Suchen sehen: ohne E-Mail, Nachname und Foto (lib/market-people.ts). */
-export type PersonPublic = { key: string; name: string; city: string; km: number; kinds: GigKind[]; about?: string; stars?: number; ratings: number; jobs: number; score: number } & Skills;
+export type PersonPublic = { key: string; name: string; city: string; km: number; kinds: GigKind[]; about?: string; stars?: number; ratings: number; jobs: number; score: number; /** Profilbild, wenn die Person eines hat (Stefan, 30.12.2026, 14:13: Leute immer mit Bild). */ avatarUrl?: string } & Skills;
 
 export type BookingView = { person: PersonCard; /** Nur für den Betrieb: wie gut die Person zum Auftrag passt. */ match?: Match; size: number; team?: { name: string; people: PersonLite[] }; status: BookingStatus; at: string; messages: MarketMessage[]; forWorker?: Rating; forLead?: Rating; /** Der Beleg zur Zusage ist da. */ deal?: boolean; /** Einsatztage für denselben Betrieb in 90 Tagen, erst ab dem Hinweis (lib/market-rules.ts). */ bond?: number };
 export type GigView = {

@@ -47,6 +47,7 @@ struct MarketHelper: Decodable, Equatable, Identifiable {
     var years: Int?
     var gear: [String]?
     var langs: [String]?
+    var avatarUrl: String?
     var id: String { key }
 }
 /// Ausfall: Objekt und Zeit stehen schon fest.
@@ -572,7 +573,7 @@ struct HelperCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 14) {
-                MatchRing(score: person.score, size: go == nil ? 52 : 68, name: person.name, email: person.email, url: person.avatarUrl)
+                MatchRing(score: person.score, size: go == nil ? 52 : 68, name: person.name, url: person.avatarUrl)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(person.name).font(go == nil ? Typo.strong : .pt(20, .heavy)).foregroundStyle(Palette.ink).lineLimit(1)
                     Text(sub).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
