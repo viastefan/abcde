@@ -234,3 +234,5 @@ Berichte je Agent: `docs/team-2026-12-30/n1.md` … `n10.md`, Antworten zu M4/M5
 - M37 Android: nicht nötig, Android kann Objekte und Mitglieder nicht entfernen.
 - Offen M1: Von der Kraft abgelegte persönliche Dokumente (api/documents, personal) und die Nachweise der Karte (api/archiv/nachweise) sind zwei getrennte Ablagen; sie erscheinen noch nicht gemeinsam auf der Karte.
 - 14:02 Stefan auf die Frage „Soll ich die Bau-Sperre für genau einen Bau aufheben und Stundello damit einmal live stellen?“: „ja“.
+- 14:05: LIVE. scripts/live.sh --sperre-auf, ein Bau, Vercel „Deployment has completed". stundello.com/api/version meldet c8292aabed45 (Stand mit Team-Lauf, Ende-Logik, Maske, Sicht der Kraft, Umsatz). Danach wieder "deploymentEnabled": false und keine ignoreCommand-Zeile. /archiv antwortet 200. Nicht geprüft: Abläufe mit echtem Konto am Gerät.
+- Xcode: Mac-Ordner ist auf ec65913d. Start-Taste konnte ich nicht drücken (Xcode-Fenster liegt auf einem anderen Schreibtisch, der Mac zeigt eine Vollbild-App). Stefan startet selbst.
