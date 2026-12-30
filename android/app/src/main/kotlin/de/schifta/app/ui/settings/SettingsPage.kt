@@ -170,7 +170,9 @@ fun SettingsPage(
             VSpace(10.dp)
         }
         if (!me.isClient && Area.MARKET.query(me.isLead) != null) {
-            MarketTeaser(me.isLead) { onArea(Area.MARKET) }
+            // Der Marktplatz ist erst einmal draußen (Stefan, 30.12.2026, 14:12): keine große Karte mehr, nur eine ruhige Zeile
+            // ohne Zeichen. Ein Tipp öffnet ihn zum Ansehen.
+            RowGroup { de.schifta.app.ui.components.NavRow(stringResource(R.string.market_look), { onArea(Area.MARKET) }) }
             VSpace(10.dp)
         }
         // Was man für sich braucht, in einer Liste. Alles zur Firma liegt hinter „Verwaltung".

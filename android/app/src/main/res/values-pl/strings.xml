@@ -597,6 +597,7 @@
     <string name="tasks_n">Zadania: %1$d</string>
     <string name="connect_sub">Claude, ChatGPT lub Gemini pracują ze Stundello przez konektor.</string>
     <string name="hub_sub">Umowy, faktury, płace i wszystko o firmie.</string>
+    <string name="market_look">Zobacz giełdę zleceń</string>
     <string name="market_lead">Kogoś brakuje? Zleć pracę samozatrudnionym.</string>
     <string name="market_worker">Zlecenia w pobliżu, przyjmij od razu.</string>
     <string name="card_view">Zobacz moją kartę</string>

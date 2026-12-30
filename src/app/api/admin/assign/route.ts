@@ -76,12 +76,14 @@ export async function POST(req: Request) {
       getAvailability(company.id, forEmail),
       findUser(forEmail),
     ]);
-    // Ein Einsatz gehört zu einem Objekt (M32). Die Apps fragen danach; der Server lehnt nichts ab, damit ältere
-    // App-Stände weiter planen können, und setzt das Objekt selbst, wenn die Firma genau eines hat.
+    // Ein Einsatz gehört zu einem Objekt (M32). Hat die Firma Objekte, gibt es keinen Einsatz ohne (Stefan, 30.12.2026, 19:26:
+    // „ja" auf die Frage, ob der Server das ablehnen soll). Bei genau einem Objekt setzt der Server es selbst; ohne Objekte
+    // in der Firma bleibt der Einsatz wie bisher frei.
     let label = cleanText(body.label, 80);
     if (!label) {
       const names = [...new Set([...(company.sites || []).map((x) => x.name), ...(await listSites(company.id)).map((x) => x.name)])];
       if (names.length === 1) label = names[0];
+      else if (names.length > 1) return NextResponse.json({ error: "Für welches Objekt ist der Einsatz? Bitte wähle eines aus." }, { status: 400 });
     }
     const warnings: string[] = [];
     let created = 0;
