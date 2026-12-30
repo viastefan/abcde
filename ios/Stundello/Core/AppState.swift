@@ -77,6 +77,10 @@ final class AppState: ObservableObject {
     @Published var hideSearch = false
     @Published var isDemo: Bool
     @Published var theme: AppTheme
+    /// Marktplatz eingeschaltet (auf diesem Gerät). Wirkt nur zusammen mit einem bezahlten Tarif.
+    @Published var marketChosen: Bool = UserDefaults.standard.bool(forKey: "schifta.markt-an") {
+        didSet { UserDefaults.standard.set(marketChosen, forKey: "schifta.markt-an") }
+    }
     /// Die Leitung sieht die App wie eine Kraft. Bleibt über Neustarts, gilt nur auf diesem Gerät.
     @Published var staffView: Bool = UserDefaults.standard.bool(forKey: "schifta.sicht-kraft") {
         didSet { UserDefaults.standard.set(staffView, forKey: "schifta.sicht-kraft") }
@@ -124,8 +128,14 @@ final class AppState: ObservableObject {
     }
 
     /// Ohne Firma und auf eigene Rechnung unterwegs: Der Marktplatz ist die Startseite.
-    var marketOn: Bool { company?.market != false }
-    var isFree: Bool { company != nil && company?.company == nil && company?.freelance == true && marketOn }
+    /// Der Marktplatz ist erst einmal draußen (Stefan, 30.12.2026, 14:12): es bleibt eine Zeile „Marktplatz ansehen" mit
+    /// Einführung. Eingeschaltet wird er dort, und nur mit einem bezahlten Tarif. Erst dann steht er überall in der App.
+    /// Wer ohne Firma auf eigene Rechnung arbeitet, hat ihn wie bisher: für diese Konten ist er die Startseite.
+    var marketAllowed: Bool { company?.market != false }
+    private var freeAccount: Bool { company != nil && company?.company == nil && company?.freelance == true }
+    var paidPlan: Bool { (company?.company?.mine ?? "free") != "free" }
+    var marketOn: Bool { marketAllowed && (freeAccount || (marketChosen && paidPlan)) }
+    var isFree: Bool { freeAccount && marketAllowed }
     /// Ohne Firma und noch keinen Weg gewählt.
     var needsWay: Bool { company != nil && company?.company == nil && !isFree }
 

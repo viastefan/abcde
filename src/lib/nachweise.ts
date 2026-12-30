@@ -15,12 +15,14 @@ import { digestOf, listAgreements, readAgreement, signsOf } from "./agreements";
 import { listAmendments } from "./amendments";
 import { isLocked, effectiveApproved } from "./approval";
 import { findUser } from "./auth";
+import { fileData, fileMeta } from "./chat-files";
 import { companyById, companyOfUser } from "./company";
+import { documentPath, listDocuments } from "./documents";
 import { shiftsPdf } from "./pdf";
 import { sealPdf } from "./pdf-proof";
 import { open, seal } from "./secretbox";
-import { deleteJson, getJson, listJson, putJson } from "./store";
-import type { CompanyInvite, Shift, StoredUser } from "./types";
+import { deleteJson, getJson, listJson, localFilePath, putJson, readBlobFile } from "./store";
+import type { CompanyDocument, CompanyInvite, Shift, StoredUser } from "./types";
 import { getEmployment, employmentActive } from "./wages";
 import { shiftsAt } from "./workdata";
 
@@ -90,6 +92,12 @@ export async function nachweiseVon(person: StoredUser, nur?: string): Promise<Na
       if (a.status !== "signed" || a.person.email !== mail) continue;
       add({ id: `a.${cid}.${a.id}`, art: BELEHRUNG.test(a.title) ? "belehrung" : "vertrag", titel: a.title, datum: a.updatedAt, von: firma });
     }
+    // Was die Person selbst (oder die Leitung für sie) als persönliches Dokument abgelegt hat, etwa das Foto des
+    // Papier-Vertrags aus der App: dieselbe Datei, kein zweites Hochladen (Stefan, 30.12.2026, 03:59).
+    for (const d of await listDocuments(cid)) {
+      if ((d.ownerEmail || "").toLowerCase() !== mail) continue;
+      add({ id: `d.${cid}.${d.id}`, art: ARBEIT.test(d.title) || /vertrag/i.test(d.title) ? "papiervertrag" : "unterlage", titel: d.title, datum: d.createdAt, von: d.uploadedByName });
+    }
     const e = await getEmployment(cid, mail);
     if (e && employmentActive(e)) add({ id: `e.${cid}`, art: "vertrag", titel: e.status === "manuell" ? "Arbeitsvertrag, von Hand eingetragen" : "Arbeitsvertrag", datum: e.signedAt || e.at, von: e.byName });
     for (const c of await listAmendments(cid, mail)) if (c.status === "angenommen") add({ id: `c.${cid}.${c.id}`, art: "vertrag", titel: "Vertragsänderung", datum: c.decidedAt || c.at, von: c.byName });
@@ -121,6 +129,21 @@ export async function nachweisPdf(person: StoredUser, id: string, nur?: string):
     const pages = open<string[]>("nachweis", (await getJson<{ data: string }>(filePath(mail, uid)))?.data);
     if (!meta || !pages?.length) return null;
     return { data: meta.typ === "pdf" ? Buffer.from(pages[0], "base64") : await sealPdf(await bilderDoc(pages), "nachweis"), name };
+  }
+  if (type === "d") {
+    const d = await getJson<CompanyDocument>(documentPath(n.companyId, ref));
+    if (!d || (d.ownerEmail || "").toLowerCase() !== mail) return null;
+    let data: Buffer | null = null;
+    if (d.fileId) {
+      const meta = await fileMeta(n.companyId, d.fileId);
+      data = meta ? await fileData(meta) : null;
+    } else {
+      data = await gespeicherteDatei(d.fileUrl || "");
+    }
+    if (!data) return null;
+    if (/pdf/i.test(d.contentType)) return { data, name };
+    if (/png|jpe?g/i.test(d.contentType)) return { data: await sealPdf(await bilderDoc([data.toString("base64")]), "nachweis"), name };
+    return null;
   }
   if (type === "j") return { data: await doc({ rows: [{ left: "Person", right: person.name }, { left: "Angenommen am", right: de(n.datum) }, { left: "Eingeladen von", right: n.von }] }), name };
   if (type === "z") {
@@ -177,6 +200,22 @@ export async function nachweisPdf(person: StoredUser, id: string, nur?: string):
 }
 
 /* ── Fotos und PDFs von Papier ────────────────────────────────────────── */
+
+/** Liest eine über `putFile` abgelegte Datei zurück: Data-URL, lokale Ablage (/api/files/…) oder Blob. */
+async function gespeicherteDatei(url: string): Promise<Buffer | null> {
+  const inline = /^data:[^;]+;base64,(.+)$/.exec(url);
+  if (inline) return Buffer.from(inline[1], "base64");
+  const rel = /^\/api\/files\/(tmax\/documents\/.+)$/.exec(url)?.[1];
+  if (rel) {
+    const local = localFilePath(decodeURI(rel));
+    if (local) {
+      const fs = await import(/* webpackIgnore: true */ "fs/promises");
+      return fs.readFile(local).catch(() => null);
+    }
+    return (await readBlobFile(decodeURI(rel)))?.data ?? null;
+  }
+  return null;
+}
 
 async function bilderDoc(pages: string[]): Promise<PDFDocument> {
   const doc = await PDFDocument.create();

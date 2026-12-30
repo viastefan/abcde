@@ -2239,6 +2239,11 @@ const docOwn = await call(emp, "POST", "/api/documents", { title: "Mein Papier-V
 const docOwnJson = await docOwn.json().catch(() => ({}));
 const docOwnItem = docOwnJson.document || (docOwnJson.documents?.items || docOwnJson.documents || []).find?.((d) => d.title === "Mein Papier-Vertrag");
 step("Dokumente: Kraft legt ein persönliches Dokument ab, es bleibt bei ihr und der Leitung", docOwn.status < 300 && (!docOwnItem || docOwnItem.visibility === "lead"), `Status ${docOwn.status}`);
+// Dasselbe Dokument steht bei den Nachweisen ihrer Karte und lässt sich als PDF laden (30.12.2026).
+const nwOwn = await (await call(emp, "GET", "/api/archiv/nachweise")).json().catch(() => ({}));
+const nwItem = (nwOwn.nachweise || []).find((n) => n.titel === "Mein Papier-Vertrag");
+const nwPdf = nwItem ? await call(emp, "GET", `/api/archiv/nachweise?id=${encodeURIComponent(nwItem.id)}`) : null;
+step("Karte: das abgelegte Dokument steht bei den Nachweisen und lädt als PDF", Boolean(nwItem) && nwItem.art === "papiervertrag" && nwPdf?.status === 200 && (nwPdf.headers.get("content-type") || "").includes("pdf"), `${nwItem?.id || "fehlt"} ${nwPdf?.status || ""}`);
 const docBad = await call(adm, "POST", "/api/documents", {
   title: "X", fileName: "x.html", file: "data:text/html;base64,PGI+", visibility: "team",
 });

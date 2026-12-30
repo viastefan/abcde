@@ -756,10 +756,34 @@ struct CalendarNewEntrySheet: View {
                 }
                 clock("end", T("Ende"), end)
             }
+            // Schneller als das Rad (Stefan, 30.12.2026, 14:19): ein Tipp auf eine Zeit zeigt Schritte von 15 Minuten und einer Stunde.
+            if !turning.isEmpty {
+                HStack(spacing: 8) {
+                    ForEach([-60, -15, 15, 60], id: \.self) { step in
+                        Button { Haptics.select(); withAnimation(.schifta) { nudge(step) } } label: {
+                            Text(stepName(step)).font(.fixed(15, .semibold)).foregroundStyle(Palette.ink)
+                                .frame(maxWidth: .infinity, minHeight: 40).background(Palette.wellKey, in: Capsule())
+                        }
+                        .buttonStyle(PressStyle())
+                    }
+                }
+                .transition(.opacity)
+            }
             if !turning.isEmpty {
                 DatePicker("", selection: turning == "start" ? $start : $end, displayedComponents: .hourAndMinute)
                     .datePickerStyle(.wheel).labelsHidden().environment(\.locale, Locale(identifier: "de_DE"))
                     .frame(height: 150).clipped().transition(.opacity)
+            }
+            // Die Dauer mit einem Tipp: das Ende rückt, der Beginn bleibt.
+            HStack(spacing: 8) {
+                ForEach([2, 3, 4, 6, 8], id: \.self) { h in
+                    let on = minutes == h * 60
+                    Button { Haptics.select(); withAnimation(.schifta) { end = start.addingTimeInterval(Double(h) * 3600); turning = "" } } label: {
+                        Text(T("%d h", h)).font(.fixed(15, .semibold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
+                            .frame(maxWidth: .infinity, minHeight: 40).background(on ? Palette.calm : Palette.wellKey, in: Capsule())
+                    }
+                    .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
+                }
             }
             HStack(spacing: 8) {
                 ForEach(presets, id: \.0) { p in
@@ -775,6 +799,16 @@ struct CalendarNewEntrySheet: View {
         .foregroundStyle(Palette.ink).padding(18)
         .background { SunkGround(tone: site.isEmpty ? nil : SiteIconStore.shared.color(for: site), radius: 28).id(site).transition(.opacity) }
     }
+    /// Die gewählte Zeit um Minuten verschieben. Beim Beginn wandert das Ende mit, damit die Dauer bleibt.
+    private func nudge(_ step: Int) {
+        let by = Double(step) * 60
+        if turning == "start" { start = start.addingTimeInterval(by); end = end.addingTimeInterval(by) } else { end = end.addingTimeInterval(by) }
+    }
+    private func stepName(_ step: Int) -> String {
+        let sign = step < 0 ? "−" : "+"
+        return abs(step) >= 60 ? "\(sign)1 h" : "\(sign)\(abs(step)) min"
+    }
+
     private func clock(_ id: String, _ label: String, _ d: Date) -> some View {
         Button { Haptics.select(); withAnimation(.schifta) { turning = turning == id ? "" : id } } label: {
             Text(timeFormat.string(from: d)).font(.pt(34, .heavy)).tracking(-1).contentTransition(.numericText()).lineLimit(1).fixedSize()

@@ -217,6 +217,20 @@ struct SettingsView: View {
             // „Meine Karte“ ist keine eigene Zeile mehr (Stefan, 19.12.2026): sie steckt im Profil, das sich über die Karte ganz oben öffnet.
             // Wieder als farbige Karte (Stefan, 26.12.2026, 08:58), im Verlauf der App mit warmem Licht.
             if state.marketOn { NavigationLink { MarketView() } label: { MarketTeaser(lead: state.lens == .admin) }.buttonStyle(PressStyle()) }
+            else if state.marketAllowed {
+                // Ohne Bild und ohne Zeichen, nur ein ruhiger Einstieg: erst ansehen, dann einschalten.
+                Card(rows: true) {
+                    NavigationLink { MarketIntro() } label: {
+                        HStack {
+                            Text(T("Marktplatz ansehen")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
+                            Spacer(minLength: 8)
+                            Image(systemName: "chevron.right").font(.mark(14, .semibold)).foregroundStyle(Palette.faint)
+                        }
+                        .padding(.horizontal, 16).frame(minHeight: 56).contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressStyle())
+                }
+            }
             Card(rows: true) {
                 VStack(spacing: 0) {
                     NavigationLink {
