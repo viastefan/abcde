@@ -43,7 +43,7 @@ enum SzenenSeiten {
         case 76: Blatt { RoomSignsSheet(site: "Praxis Dr. Sommer").presentationDetents(Metrics.tall).schiftaSheet() }
         case 77: AvenAskSheet()
         case 78: AvenAskSheet(sample: gespraech)
-        case 79: Blatt { InviteSheet().presentationDetents(Metrics.tall).schiftaSheet() }
+        case 79: Blatt { InviteSheet().schiftaSheet() }
         case 81: NavigationStack { RatingsNativeView() }
         case 55: Blatt { FaceSheet().presentationDetents(Metrics.tall).schiftaSheet() }
         case 56: Blatt { AvatarStudio(make: AvatarLists.start) { _ in }.presentationDetents(Metrics.tall).schiftaSheet() }

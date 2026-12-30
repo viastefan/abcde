@@ -357,16 +357,24 @@ struct InviteSheet: View {
             VStack(alignment: .leading, spacing: 0) {
                 FloatingFaces(members: members, newName: cleanName.isEmpty ? cleanEmail : cleanName, done: sent)
                     .frame(height: focus == nil ? 124 : 92)
-                VStack(alignment: .leading, spacing: 6) {
+                // Ist die Einladung raus, steht alles mittig: Gesichter, Titel und Satz (Stefan, 30.12.2026, 03:06: „vertikal mittiger").
+                VStack(alignment: sent ? .center : .leading, spacing: 6) {
                     Text(title).sheetTitle().lineLimit(2).minimumScaleFactor(0.75)
                         .contentTransition(.opacity)
                     Text(subtitle).id(subtitle).transition(.opacity).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                        .multilineTextAlignment(sent ? .center : .leading)
                 }
+                .frame(maxWidth: .infinity, alignment: sent ? .center : .leading)
                 .padding(.top, 14)
                 if !sent { form.padding(.top, 18) }
             }
             .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 18)
+            .modifier(MiddleWhen(on: sent))
         }
+        // Nach dem Senden braucht das Blatt nur noch wenig Platz. Wirkt dort, wo der Aufrufer keine eigene Höhe setzt.
+        .presentationDetents(sent ? [.height(430)] : Metrics.tall)
+        .onChange(of: sent) { _, now in InviteLook.shared.sent = now }
+        .onDisappear { InviteLook.shared.sent = false }
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
@@ -514,6 +522,38 @@ struct InviteSheet: View {
 /// Das Team als enge Gruppe (Stefan, 15.12.2026, 21:57 Uhr): eine Person in der Mitte, die anderen
 /// dicht darum, leicht überlappend. Baut sich von innen nach außen auf und dreht sich ganz ruhig,
 /// folgt dem Finger. Nur Menschen, die schon dabei sind. Die neue Person nimmt die Mitte ein.
+/// Sagt Blättern, die die Einladung in einer Auswahl zeigen und die Höhe selbst setzen, dass sie jetzt niedrig sein dürfen.
+final class InviteLook: ObservableObject {
+    static let shared = InviteLook()
+    @Published var sent = false
+}
+
+/// Stellt den Inhalt senkrecht in die Mitte des Blatts.
+private struct MiddleWhen: ViewModifier {
+    let on: Bool
+    func body(content: Content) -> some View {
+        if on { content.containerRelativeFrame(.vertical, alignment: .center) { h, _ in max(0, h - 24) } } else { content }
+    }
+}
+
+/// Haken, der sich zeichnet. Klein, im Markenblau, auf Glas (Stefan, 30.12.2026, 03:06).
+private struct DrawnCheck: View {
+    let size: CGFloat
+    @State private var shown: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var calm
+    var body: some View {
+        Path { p in
+            p.move(to: CGPoint(x: size * 0.18, y: size * 0.54))
+            p.addLine(to: CGPoint(x: size * 0.42, y: size * 0.76))
+            p.addLine(to: CGPoint(x: size * 0.84, y: size * 0.26))
+        }
+        .trim(from: 0, to: calm ? 1 : shown)
+        .stroke(Spark.blue, style: StrokeStyle(lineWidth: max(2.5, size * 0.13), lineCap: .round, lineJoin: .round))
+        .frame(width: size, height: size)
+        .onAppear { withAnimation(.easeOut(duration: 0.45).delay(0.15)) { shown = 1 } }
+    }
+}
+
 struct FloatingFaces: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let members: [Member]
@@ -596,15 +636,23 @@ struct FloatingFaces: View {
     }
 
     private func newcomer(_ core: CGFloat) -> some View {
+        // Buchstaben kleiner und leichter, passend zur Größe des Kreises (Stefan, 30.12.2026, 03:05). Fertig: Glas statt blauer Fläche,
+        // darin ein kleiner Haken, der sich zeichnet.
         ZStack {
-            Circle().fill(Palette.calm)
-            if done { Image(systemName: "checkmark").font(.mark(34, .heavy)).foregroundStyle(Palette.startGlyph).transition(.scale.combined(with: .opacity)) }
-            else { Text(initials).font(.pt(32, .heavy)).foregroundStyle(Palette.startGlyph).contentTransition(.numericText()) }
+            if done {
+                Group {
+                    if #available(iOS 26.0, *) { Color.clear.glassEffect(.regular, in: .circle) }
+                    else { Circle().fill(.ultraThinMaterial) }
+                }
+                DrawnCheck(size: core * 0.42).transition(.opacity)
+            } else {
+                Circle().fill(Palette.calm)
+                Text(initials).font(.pt(max(15, core * 0.34), .semibold)).foregroundStyle(Palette.startGlyph).contentTransition(.numericText())
+            }
         }
         .frame(width: core, height: core)
-        .padding(3).background(Palette.paper, in: Circle())
+        .padding(done ? 0 : 3).background(done ? Color.clear : Palette.paper, in: Circle())
         .shadow(color: Color.black.opacity(0.06), radius: 5, y: 2)
-        .scaleEffect(done ? 1.06 : 1)
     }
 }
 

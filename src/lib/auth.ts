@@ -1,3 +1,4 @@
+import { avatarUrlOf, makeFromName } from "./avatar/byname";
 import { fillActive, mergeView, rememberHome } from "./employers";
 import { createHmac, randomBytes, scrypt, timingSafeEqual } from "crypto";
 import { promisify } from "util";
@@ -104,6 +105,11 @@ function freshDemo(email: string): StoredUser | null {
 }
 
 export async function saveUser(user: StoredUser): Promise<void> {
+  // Niemand startet als Buchstaben: einmal je Konto ein Avatar aus dem Namen (Stefan, 30.12.2026). Ohne Ablage, das Bild rechnet /api/avatar.
+  if (!user.avatarUrl && !user.avatarAuto && user.name?.trim()) {
+    const make = makeFromName(user.name);
+    user.avatarMake = make; user.avatarUrl = avatarUrlOf(make); user.avatarDrawn = true; user.avatarAuto = true;
+  }
   // Aus Sicht einer anderen Firma gelesen (lib/employers): in die richtige
   // Mitgliedschaft schreiben, der gewählte Arbeitsplatz bleibt, wie er ist.
   if (user.asCompany) {

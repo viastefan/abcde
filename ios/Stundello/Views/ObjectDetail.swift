@@ -233,6 +233,7 @@ struct ObjectDetailView: View {
     @Environment(\.dismiss) private var dismiss
     /// Karte am Objekt: flach, lange halten fährt sie aus.
     @State private var mapBig = false
+    @ObservedObject private var inviteLook = InviteLook.shared
     let row: ObjectRow
     @State private var detail: ObjectDetailResponse?
     @State private var mine: MineObject?
@@ -333,7 +334,7 @@ struct ObjectDetailView: View {
                 case .money: if let detail { EconomicsSheet(siteId: row.id, site: row.name, detail: detail) { await load() } }
                 }
             }
-            .presentationDetents(Metrics.tall).schiftaSheet()
+            .presentationDetents(s == .invite && inviteLook.sent ? [.height(430)] : Metrics.tall).schiftaSheet()
         }
         .sheet(isPresented: $looking, onDismiss: saveLook) {
             SiteLookSheet(symbol: looks.kind(for: row.name).symbol, icon: lookIcon, color: lookColor)
