@@ -23,6 +23,9 @@ struct IdentityCard: View {
     @State private var pull = CGSize.zero
 
     private static let shape = RoundedRectangle(cornerRadius: 30, style: .continuous)
+    @AppStorage("karte-farbe") private var lookName = ""
+    /// Ohne eigene Wahl bekommt jede Person ihre Farbwelt aus dem Namen: so sieht nicht jede Karte gleich aus.
+    private var look: CardLook { CardLook(rawValue: lookName) ?? CardLook.from(name) }
     private var ultra: Bool { tarif == "ultra" }
 
     var body: some View {
@@ -99,7 +102,7 @@ struct IdentityCard: View {
             }
         }
         .padding(20).frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background { SkyLight(strong: ultra) }
+        .background { SkyLight(strong: ultra || look != .himmel, look: look) }
         .clipShape(Self.shape).overlay { edge }
     }
 
@@ -149,7 +152,7 @@ struct IdentityCard: View {
             .frame(maxWidth: .infinity, maxHeight: 158, alignment: .topLeading)
         }
         .padding(20).frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background { SkyLight(strong: ultra) }
+        .background { SkyLight(strong: ultra || look != .himmel, look: look) }
         .clipShape(Self.shape).overlay { edge }
         .overlay(alignment: .topTrailing) {
             Button { flip() } label: { Image(systemName: "arrow.uturn.backward").font(.mark(15, .semibold)).foregroundStyle(Palette.ink).frame(width: 44, height: 44).contentShape(Rectangle()) }
@@ -177,13 +180,15 @@ struct IdentityCard: View {
 /// Himmelblaues Licht auf Weiß mit einem Hauch Sand, das langsam wandert: der Grund der Karte und von allem, was zu Ultra gehört.
 struct SkyLight: View {
     var strong = true
+    /// Farbwelt der Karte (Stefan, 30.12.2026, 05:09: „krasse Gradienten mit anderen Farben, kann man auswählen"). nil = Himmel.
+    var look: CardLook? = nil
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var still
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 24, paused: still)) { c in
             let t = c.date.timeIntervalSinceReferenceDate, k = Float(0.5 + 0.5 * sin(t * 0.42)), j = Float(0.5 + 0.5 * cos(t * 0.31))
             let dark = scheme == .dark, f = strong ? 1.0 : 0.55
-            let base: Color = dark ? Color(hex: 0x15181C) : .white, sky = Color(hex: 0x7DC1FC), deep = Color(hex: 0x4B9BF0), sand = Color(hex: 0xF1DBAE)
+            let base: Color = dark ? Color(hex: 0x15181C) : .white, w = look ?? .himmel, sky = Color(hex: w.hues.0), deep = Color(hex: w.hues.1), sand = Color(hex: w.hues.2)
             let a: Color = base.mix(with: sky, by: (dark ? 0.30 : 0.34) * f)
             let b: Color = base.mix(with: deep, by: (dark ? 0.42 : 0.52) * f)
             let d: Color = base.mix(with: sand, by: (dark ? 0.10 : 0.34) * f)
@@ -194,5 +199,52 @@ struct SkyLight: View {
                          colors: [base, a, b, base, e, a, base, d, g])
         }
         .accessibilityHidden(true)
+    }
+}
+
+
+/// Die Farbwelten der Karte. Jede hat drei Töne: hell, kräftig, warm.
+enum CardLook: String, CaseIterable, Identifiable {
+    case himmel, lagune, flieder, koralle, wiese, abend
+    var id: String { rawValue }
+    var hues: (UInt32, UInt32, UInt32) {
+        switch self {
+        case .himmel: return (0x7DC1FC, 0x4B9BF0, 0xF1DBAE)
+        case .lagune: return (0x6FE0D2, 0x2BB7C4, 0xBFE8A8)
+        case .flieder: return (0xC3A8FF, 0x8B6CF2, 0xFFC2DD)
+        case .koralle: return (0xFFB199, 0xFF7A6B, 0xFFE0A3)
+        case .wiese: return (0xA8E6A1, 0x4FBF7A, 0xF3E9A6)
+        case .abend: return (0xFFA8C8, 0xF0689B, 0xA9B8FF)
+        }
+    }
+    var title: String {
+        switch self {
+        case .himmel: return T("Himmel"); case .lagune: return T("Lagune"); case .flieder: return T("Flieder")
+        case .koralle: return T("Koralle"); case .wiese: return T("Wiese"); case .abend: return T("Abend")
+        }
+    }
+    static func from(_ name: String) -> CardLook {
+        let n = name.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0xFFFF }
+        return allCases[n % allCases.count]
+    }
+}
+
+/// Sechs Farbpunkte unter der Karte: ein Tipp, und die Karte wechselt ihre Farbwelt.
+struct CardLookRow: View {
+    let name: String
+    @AppStorage("karte-farbe") private var lookName = ""
+    private var chosen: CardLook { CardLook(rawValue: lookName) ?? CardLook.from(name) }
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(CardLook.allCases) { l in
+                Button { Haptics.tap(); withAnimation(.schifta) { lookName = l.rawValue } } label: {
+                    Circle().fill(LinearGradient(colors: [Color(hex: l.hues.0), Color(hex: l.hues.1), Color(hex: l.hues.2)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .frame(width: 30, height: 30)
+                        .overlay { Circle().strokeBorder(Palette.ink.opacity(chosen == l ? 0.85 : 0), lineWidth: 2).padding(-4) }
+                        .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle()).accessibilityLabel(l.title).accessibilityAddTraits(chosen == l ? .isSelected : [])
+            }
+        }
     }
 }
