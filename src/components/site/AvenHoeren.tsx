@@ -13,7 +13,7 @@ import { useT } from "@/lib/i18n/client";
  */
 
 /** `kopf`: nur die Kugel als Taste, für den Kopf der KI-Seite. */
-export default function AvenHoeren({ kopf = false, seide = false }: { kopf?: boolean; /** Entwurf /neu: Nello aus Seide statt der Glaskugel */ seide?: boolean }) {
+export default function AvenHoeren({ kopf = false, seide = false, rede, dauer }: { kopf?: boolean; /** Entwurf /neu: Nello aus Seide statt der Glaskugel */ seide?: boolean; /** Entwurf /neu: neuer Satz, Nello spricht `dauer` ms */ rede?: number; dauer?: number }) {
   const { t } = useT();
   const a = useRef<HTMLAudioElement>(null);
   const [an, setAn] = useState(false);
@@ -36,7 +36,7 @@ export default function AvenHoeren({ kopf = false, seide = false }: { kopf?: boo
 
   const Kugel = (
     <button type="button" className={`ah-kugel ${an ? "is-an" : ""}`} aria-pressed={an} aria-label={t(an ? "site.ah.aus" : "site.ah.an")} onClick={klick}>
-      <span className="ah-iris">{seide ? <NelloSeide size={kopf ? 230 : 112} /> : <Iris state={an ? "generating" : "idle"} size={kopf ? 230 : 112} tone="blau" auftakt />}</span>
+      <span className="ah-iris">{seide ? <NelloSeide size={kopf ? 230 : 112} rede={rede} dauer={dauer} /> : <Iris state={an ? "generating" : "idle"} size={kopf ? 230 : 112} tone="blau" auftakt />}</span>
       {!kopf && <span className="ah-zeichen" aria-hidden>
         {an
           ? <svg width="16" height="16" viewBox="0 0 14 14" fill="currentColor"><rect x="2.5" y="2" width="3.2" height="10" rx="1" /><rect x="8.3" y="2" width="3.2" height="10" rx="1" /></svg>

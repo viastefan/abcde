@@ -122,7 +122,7 @@ export default function NeuChat() {
             )}
             {hinweis ? <small className={s.fehler}>{hinweis}</small> : schritt === "fragen" ? <small>{x.rest.replace("{n}", String(GRENZE - fragen))}</small> : schritt !== "fertig" ? <small>{t("site.chat.privacy")}</small> : null}
             <div className={s.wege}>
-              <Link prefetch={false} href="/register?von=neu-chat" className={s.start}>{t("site.cta.start")}</Link>
+              <Link prefetch={false} href="/neu/login" className={s.start}>{t("site.cta.start")}</Link>
               <Link prefetch={false} href="/demo-start">{x.demo}</Link>
               {schritt === "fragen" && <button type="button" onClick={() => zumSupport("erstgespraech")}>{x.termin}</button>}
             </div>

@@ -5,6 +5,14 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., 2 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Tropfen: läuft erst am oberen Rand an (ein Fünftel sichtbar), wird lang, fällt, setzt auf. 3,9 s, Keyframes tropfen in neu.module.css.
+- Auswahl der Ansichten: eine Glasleiste mit weißem Feld für die gewählte Ansicht statt einzelner Perlen.
+- „Kostenlos starten" führt auf den /neu-Seiten zur neuen Login-Seite /neu/login (Kopf, Hero, Schluss, Unterseiten, Chat). SiteNav hat dafür nur im Zweig `neu` einen anderen Verweis. Der Knopf im übernommenen Abschnitt KiMehr zeigt noch auf /register.
+- Nello-Seite: Sätze laufen im Redetempo (250 ms je Wort, kurze Atempause), die Seidenfigur bewegt sich dabei im Takt von Silben (NelloSeide: rede, dauer). Die übernommenen Abschnitte zeichnen ihre Kugel über neu/Kugel.tsx; mit SeideAn ist es die Seidenfigur, sonst die alte Glaskugel.
+- Fuß im Aufbau von patreon.com: fünf Spalten, Store-Marken, Zeile mit Sprache/Ansicht/Cookies, Instagram, Name. Newsletter darunter. Logo und Kurztext sind raus.
+
 ## Stand 31.12., 1 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
 
 - „Verbindet sich mit" im Hero: am Handy ausgeblendet (steht im Text darüber), am Rechner hellgrau wie der Text.

@@ -12,7 +12,7 @@ export default async function NeuSchluss(_: { qr?: SignQr }) {
       <section className={s.schluss} aria-labelledby="neu-schluss">
         <h2 id="neu-schluss">{t("site.finale.v5")}</h2>
         <div className={s.tasten}>
-          <Link prefetch={false} href="/register?von=neu" className={s.start}>{t("site.cta.start")}</Link>
+          <Link prefetch={false} href="/neu/login" className={s.start}>{t("site.cta.start")}</Link>
           {/* eslint-disable @next/next/no-img-element */}
           <AgentKopieren className={`${s.zweite} ${s.agent}`} vorn={<span aria-hidden>{["claude-glyph.png", "chatgpt.svg", "gemini.svg"].map((n) => <img key={n} src={`/connectors/${n}`} alt="" />)}</span>} />
         </div>

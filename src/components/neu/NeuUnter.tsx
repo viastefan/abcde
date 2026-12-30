@@ -6,6 +6,7 @@ import NeuChat from "@/components/neu/NeuChat";
 import NeuTarife from "./NeuTarife";
 import NeuLogin from "./NeuLogin";
 import KiKarten from "@/components/site/KiKarten";
+import { SeideAn } from "./Kugel";
 import KiRollen from "@/components/site/KiRollen";
 import AvenIntro from "@/components/site/AvenIntro";
 import { KiKopf, KiTag } from "@/components/site/KiNeu";
@@ -37,7 +38,7 @@ export default async function NeuUnter({ name, nurInhalt = false }: { name: Unte
           <h1>{u.h1[0]}{u.h1[1] && <> <span>{u.h1[1]}</span></>}</h1>
           <p>{u.satz}</p>
           <div className={s.tasten}>
-            <Link prefetch={false} href={`/register?von=neu-${name}`} className={s.start}>{t("site.cta.start")}</Link>
+            <Link prefetch={false} href="/neu/login" className={s.start}>{t("site.cta.start")}</Link>
             {u.zweite && <Link prefetch={false} href={u.zweite[0]} className={s.zweite}>{u.zweite[1]}</Link>}
           </div>
         </div>
@@ -79,7 +80,7 @@ export default async function NeuUnter({ name, nurInhalt = false }: { name: Unte
         <div className={s.karte}>
           <span className={s.zeichen}><SFlach /></span>
           <h2>{t("site.finale.v5")}</h2>
-          <Link prefetch={false} href={`/register?von=neu-${name}`} className={s.voll}>{t("site.cta.start")}</Link>
+          <Link prefetch={false} href="/neu/login" className={s.voll}>{t("site.cta.start")}</Link>
           <Link prefetch={false} href="/neu/login" className={s.schon}>{t("site.nav.login")}</Link>
           <StoreBadges ganz />
         </div>
@@ -92,14 +93,14 @@ export default async function NeuUnter({ name, nurInhalt = false }: { name: Unte
     <div className={`site-scope bg-paper text-ink ${s.alt}`}><main className="w-full"><UnternehmenInhalt /></main></div>
   ) : (
     <div className={`site-scope bg-paper text-ink ${s.alt}`}>
-      <main className="w-full">
+      <main className="w-full"><SeideAn>
         <KiKopf seide />
         <KiTag />
         <KiRollen />
         <KiKarten />
         <AvenIntro titel="site.kx.film" />
         <KiMehr tarif={TARIFE.ultra.name} preise={{ free: TARIFE.free.name, team: TARIFE.team.name, ultra: TARIFE.ultra.name, teamP: euro(proKopf("team") ?? 0), ultraP: euro(proKopf("ultra") ?? 0) }} />
-      </main>
+      </SeideAn></main>
     </div>
   );
   if (nurInhalt) return inhalt;
