@@ -66,9 +66,12 @@ const BAND: [string, string][] = [
   ["Inhabergeführt", "Entwicklung und Betreuung"],
 ];
 
+/** Stefan links, Ramon rechts, in der Reihenfolge der Namen. Vorerst aus zwei Einzelfotos zusammengesetzt. */
+const GRUENDER_BILD = "/images/gruender.webp";
+
 const TEAM = [
-  { name: "Stefan Dirnberger", rolle: "Gründer und Inhaber — Konzeption und Produktentwicklung", src: "/images/stefan-480w.webp", pos: "50% 22%" },
-  { name: "Ramon Dehner", rolle: "Leitung Kundenbetreuung und technischer Support", src: "/images/ramon-960w.webp", pos: "50% 6%" },
+  { name: "Stefan Dirnberger", rolle: "Gründer und Inhaber — Konzeption und Produktentwicklung" },
+  { name: "Ramon Dehner", rolle: "Leitung Kundenbetreuung und technischer Support" },
 ];
 
 const jsonLd = {
@@ -143,21 +146,20 @@ export default function UnternehmenPage() {
             </div>
           </section>
 
-          <section className="un-sek un-rein unx-story" id="team">
-            <div className="unx-koepfe">
-              {TEAM.map((p) => (
-                <figure key={p.name}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.src} alt={`${p.name}, ${p.rolle}`} width={120} height={120} loading="lazy" style={{ objectPosition: p.pos }} />
-                  <figcaption><b>{p.name}</b>{p.rolle.split(" — ").map((x) => <span key={x}>{x}</span>)}</figcaption>
-                </figure>
-              ))}
-            </div>
+          <section className="un-sek un-rein sg-gr" id="team">
+            {/* Ein großes Bild ohne Namen darin (Stefan, 30.12.2026). Gibt es das gemeinsame Foto, nur GRUENDER_BILD tauschen. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="sg-gr-bild" src={GRUENDER_BILD} alt={TEAM.map((p) => p.name).join(", ")} width={960} height={560} loading="lazy" />
             <div className="unx-story-tx">
               <h2>Hallo, wir sind Stundello.</h2>
               <p>Wir kommen aus der Auftragsarbeit für Betriebe und haben gesehen, wie viel Zeit Reinigungsfirmen mit Zetteln, Listen und Rückfragen verlieren. Daraus ist Stundello entstanden.</p>
               <p>Heute ist Stundello ein Produkt von Forma SI. Entwicklung und Betreuung verantworten Stefan Dirnberger und Ramon Dehner persönlich. Wer anruft oder schreibt, landet direkt bei uns.</p>
               <p>Die Daten liegen in Frankfurt. Der Einstieg ist kostenlos und ohne Demo-Termin möglich.</p>
+              <ul className="sg-gr-namen">
+                {TEAM.map((p) => (
+                  <li key={p.name}><b>{p.name}</b>{p.rolle.split(" — ").map((x) => <span key={x}>{x}</span>)}</li>
+                ))}
+              </ul>
             </div>
           </section>
 
