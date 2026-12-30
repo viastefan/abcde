@@ -277,8 +277,8 @@ struct ReminderSettings: View {
     @Environment(\.openURL) private var openURL
     @State private var info: ReminderInfo?
 
-    /// Neu 26.12.2026, 11:53: oben der eine Schalter für alles, darunter nach Anlass sortiert. Wie lange vorher, steht als kleine
-    /// Taste direkt in der Zeile, statt als eigene Leiste darunter.
+    /// Neu 26.12.2026, 11:53: oben der eine Schalter für alles, darunter nach Anlass sortiert. Wie lange vorher, hat eine
+    /// eigene Zeile darunter.
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 0) {
