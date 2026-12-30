@@ -12,6 +12,9 @@ final class AvenGate: ObservableObject {
     /// antwortet gleich auf diesen Satz.
     var first: String?
     func ask(_ text: String) { first = text; open = true }
+    /// Ein Beispielsatz von einer Seite: er steht im Feld bereit, geschickt wird erst mit dem Tipp des Nutzers.
+    var draft: String?
+    func suggest(_ text: String) { draft = text; open = true }
     private var lastStep = 0
 
     var armed: Bool { pull >= 1 }
@@ -114,5 +117,30 @@ extension View {
                 .onChanged { v in AvenGate.shared.drag(Double(-v.translation.height - 12) / 170) }
                 .onEnded { _ in AvenGate.shared.release() }
         )
+    }
+}
+
+
+/// Auf den Seiten steht, dass es auch per Sprechen oder mit einem Satz geht (Stefan, 30.12.2026, 22:05: „immer angezeigt werden,
+/// dass man das machen soll"). Ein Tipp öffnet Nello, der Beispielsatz steht schon im Feld.
+struct NelloHint: View {
+    let say: String
+    var body: some View {
+        Button { Haptics.tap(); AvenGate.shared.suggest(say) } label: {
+            HStack(spacing: 12) {
+                AvenIris(size: 30, mood: .idle, morphs: false).frame(width: 34, height: 34)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(T("Sag es Nello")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text("„" + say + "“").font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "mic.fill").font(.mark(15, .bold)).foregroundStyle(Palette.ink)
+                    .frame(width: 38, height: 38).background(Palette.ink.opacity(0.06), in: Circle())
+            }
+            .padding(.leading, 14).padding(.trailing, 10).padding(.vertical, 10)
+            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
+        .buttonStyle(PressStyle())
     }
 }

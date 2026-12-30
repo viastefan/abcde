@@ -3306,3 +3306,6 @@
 "Bestellungen" = "الطلبات";
 "Lohndaten" = "بيانات الرواتب";
 "Geschützt" = "محمي";
+"1 Angabe ist noch leer. Die andere Seite kann sie ausfüllen, sonst trag sie hier ein." = "تفصيل واحد ما زال فارغًا. يمكن للطرف الآخر تعبئته أو أدخله هنا.";
+"%d Angaben sind noch leer. Die andere Seite kann sie ausfüllen, sonst trag sie hier ein." = "%d تفاصيل ما زالت فارغة. يمكن للطرف الآخر تعبئتها أو أدخلها هنا.";
+"Neue Aufgabe: Fenster putzen morgen" = "مهمة جديدة: تنظيف النوافذ غدًا";

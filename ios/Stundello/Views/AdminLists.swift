@@ -42,7 +42,9 @@ struct AreaShell<Content: View>: View {
             if let emptyMore { emptyMore }
         }
         .frame(maxWidth: .infinity)
-        .containerRelativeFrame(.vertical, alignment: .center) { h, _ in emptyMore == nil ? h * 0.8 : max(380, h - 24) }
+        // Senkrecht mittig im sichtbaren Bereich (Regel, Stefan, 30.12.2026, 21:15: „das jetzt ist zu hoch"): die Fläche füllt die
+        // Seite bis auf die Ränder, das Zeichen steht in ihrer Mitte. Vorher war sie nur 80 % hoch, die Mitte saß zu weit oben.
+        .containerRelativeFrame(.vertical, alignment: .center) { h, _ in emptyMore == nil ? max(320, h - 56) : max(380, h - 24) }
     }
 }
 
@@ -355,6 +357,7 @@ struct MaterialNativeView: View {
     var body: some View {
         AreaShell(title: T("Material"), loaded: loaded, isEmpty: items.isEmpty, failed: failed,
                   icon: "i3d-putzmittel", emptyTitle: T("Alles da?"), emptyText: T("Tippe an, was fehlt."), emptyMore: AnyView(quick), onRefresh: load) {
+            NelloHint(say: state.sites.first.map { T("Bestell 3 Flaschen Glasreiniger für %@", $0.name) } ?? T("Bestell 3 Flaschen Glasreiniger"))
             ForEach(items.filter { !isOld($0) }) { o in order(o) }
             history
             VStack(alignment: .leading, spacing: 14) {

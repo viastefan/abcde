@@ -186,7 +186,7 @@ struct ApprovalsView: View {
                 HStack(spacing: 12) {
                     Avatar(name: r.userName, size: 46, email: r.userEmail, live: false)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(r.userName).font(.pt(17, .semibold)).lineLimit(1)
+                        Text(Who.shown(r.userName, r.userEmail)).font(.pt(17, .semibold)).lineLimit(1)
                         Text(name.isEmpty ? T("Ohne Objekt") : name).font(.pt(15, .medium)).opacity(0.86).lineLimit(1)
                     }
                     Spacer(minLength: 0)
@@ -247,7 +247,7 @@ struct ApprovalsView: View {
             HStack(spacing: 12) {
                 Avatar(name: p.name, size: 46, email: p.id)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(p.name).font(Typo.section).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text(Who.shown(p.name, p.id)).font(Typo.section).foregroundStyle(Palette.ink).lineLimit(1)
                     Text((p.rows.count == 1 ? T("1 Schicht offen") : T("%d Schichten offen", p.rows.count)) + ", " + Money.hours(sum)).font(Typo.small).foregroundStyle(Palette.soft)
                 }
                 Spacer(minLength: 0)

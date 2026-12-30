@@ -314,7 +314,7 @@ struct ChatThreadView: View {
             if person.isRoom, !mine {
                 HStack(spacing: 8) {
                     Avatar(name: message.fromName ?? "", size: 24, email: message.fromEmail)
-                    Text(message.fromName?.split(separator: " ").first.map(String.init) ?? "").font(.pt(15, .semibold)).foregroundStyle(Palette.soft)
+                    Text(Who.shown(message.fromName?.split(separator: " ").first.map(String.init) ?? "", message.fromEmail)).font(.pt(15, .semibold)).foregroundStyle(Palette.soft)
                 }
             }
             if let quote = message.replyTo, message.removedAt == nil { ChatQuote(quote: quote, mine: mine) { jump(quote.id) } }

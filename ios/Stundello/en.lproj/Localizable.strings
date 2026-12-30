@@ -3315,3 +3315,6 @@
 "Bestellungen" = "Orders";
 "Lohndaten" = "Payroll data";
 "Geschützt" = "Protected";
+"1 Angabe ist noch leer. Die andere Seite kann sie ausfüllen, sonst trag sie hier ein." = "1 detail is still empty. The other side can fill it in, or enter it here.";
+"%d Angaben sind noch leer. Die andere Seite kann sie ausfüllen, sonst trag sie hier ein." = "%d details are still empty. The other side can fill them in, or enter them here.";
+"Neue Aufgabe: Fenster putzen morgen" = "New task: clean the windows tomorrow";

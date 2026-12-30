@@ -27,6 +27,7 @@ struct TasksView: View {
     private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 34) {
+                if state.lens != .client { NelloHint(say: T("Neue Aufgabe: Fenster putzen morgen")) }
                 if toReview.isEmpty && today.isEmpty && overdue.isEmpty && upcoming.isEmpty && stillWaiting.isEmpty {
                     EmptyState(symbol: "checklist", title: T("Keine Aufgaben"), text: T("Sobald dir jemand eine Aufgabe gibt, steht sie hier."))
                 }

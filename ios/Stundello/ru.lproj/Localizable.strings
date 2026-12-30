@@ -3120,3 +3120,6 @@
 "Bestellungen" = "Заказы";
 "Lohndaten" = "Данные по зарплате";
 "Geschützt" = "Защищено";
+"1 Angabe ist noch leer. Die andere Seite kann sie ausfüllen, sonst trag sie hier ein." = "1 поле ещё пустое. Другая сторона может заполнить его, или впиши здесь.";
+"%d Angaben sind noch leer. Die andere Seite kann sie ausfüllen, sonst trag sie hier ein." = "%d полей ещё пусты. Другая сторона может заполнить их, или впиши здесь.";
+"Neue Aufgabe: Fenster putzen morgen" = "Новая задача: помыть окна завтра";

@@ -189,6 +189,7 @@ struct AvenAskSheet: View {
         .task {
             await enter()
             if let q = AvenGate.shared.first { AvenGate.shared.first = nil; send(q) }
+            if let d = AvenGate.shared.draft { AvenGate.shared.draft = nil; input = d; focused = true }
         }
         .task {
             if messages.isEmpty { messages = sample.isEmpty ? History.load(state.me?.email) : sample }

@@ -59,6 +59,9 @@ enum Blanks {
         return out
     }
 
+    /// Wie viele Lücken nach dem Ausfüllen noch offen sind.
+    static func open(_ text: String, _ labels: [String]?, _ values: [String: String]) -> Int { gaps(fill(text, labels, values)).count }
+
     /// Name je Lücke. Passt die Liste nicht mehr zum Text, werden sie gezählt.
     static func names(_ text: String, _ labels: [String]?) -> [String] {
         let n = gaps(text).count
@@ -229,7 +232,7 @@ struct AgreementSheet: View {
     @ViewBuilder private func read(_ a: AgreementItem) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(a.title).sheetTitle()
-            Text(T("%@ und %@", a.companyName, a.person.name) + (a.version > 1 ? ", " + T("Fassung %d", a.version) : "")).font(Typo.body).foregroundStyle(Palette.soft)
+            Text(T("%@ und %@", a.companyName, a.mine == "person" ? T("Ich") : a.person.name) + (a.version > 1 ? ", " + T("Fassung %d", a.version) : "")).font(Typo.body).foregroundStyle(Palette.soft)
         }
         if let s = refusal(a) {
             refused(a, s)
@@ -388,6 +391,8 @@ struct AgreementSheet: View {
 
     @ViewBuilder private func edit(_ a: AgreementItem) -> some View {
         back(T("Was soll anders sein?")) { editing = false }
+        // Leere Angaben stehen als Felder oben, statt als Striche im Text (Stefan, 30.12.2026, 21:14).
+        if draft.contains("____") { BlankFields(text: draft, labels: a.blanks, values: $values) }
         AgreementAI(text: $draft, templateId: a.templateId)
         TextField(T("Text des Vertrags"), text: $draft, axis: .vertical).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(10...400)
             .padding(20).cardGround(26)
@@ -401,7 +406,7 @@ struct AgreementSheet: View {
         VStack(spacing: 10) {
             if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).frame(maxWidth: .infinity, alignment: .leading) }
             if editing {
-                BigButton(title: a.status == "declined" ? T("Neu schicken") : T("Änderung schicken"), busy: busy == "change") { patch(a, ["action": "change", "text": draft, "note": why], "change") }
+                BigButton(title: a.status == "declined" ? T("Neu schicken") : T("Änderung schicken"), busy: busy == "change") { patch(a, ["action": "change", "text": Blanks.fill(draft, a.blanks, values), "note": why], "change") }
                     .disabled(a.status != "declined" && draft.trimmingCharacters(in: .whitespacesAndNewlines) == a.text.trimmingCharacters(in: .whitespacesAndNewlines))
             } else if signing {
                 BigButton(title: T("Fertig"), busy: busy == "sign") { patch(a, ["action": "sign", "image": SignaturePadView.png(strokes)], "sign") }
@@ -614,7 +619,17 @@ struct AgreementNewSheet: View {
             }
             TextField(T("Name des Vertrags"), text: $title).fieldStyle()
             SiteChoice(site: $site)
-            if text.contains("____") { BlankFields(text: text, labels: labels, values: $values) }
+            if text.contains("____") {
+                BlankFields(text: text, labels: labels, values: $values)
+                // Vor dem Schicken steht da, was noch leer ist (Stefan, 30.12.2026, 21:14: der Vertrag ging mit Lücken raus).
+                let left = Blanks.open(text, labels, values)
+                if left > 0 {
+                    Text(left == 1 ? T("1 Angabe ist noch leer. Die andere Seite kann sie ausfüllen, sonst trag sie hier ein.") : T("%d Angaben sind noch leer. Die andere Seite kann sie ausfüllen, sonst trag sie hier ein.", left))
+                        .font(Typo.small).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(14)
+                        .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                }
+            }
             AgreementAI(text: $text, templateId: templateId)
             TextField(T("Text des Vertrags"), text: $text, axis: .vertical).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(8...400)
                 .padding(20).cardGround(26)

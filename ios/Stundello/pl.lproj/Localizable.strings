@@ -3120,3 +3120,6 @@
 "Bestellungen" = "Zamówienia";
 "Lohndaten" = "Dane płacowe";
 "Geschützt" = "Chronione";
+"1 Angabe ist noch leer. Die andere Seite kann sie ausfüllen, sonst trag sie hier ein." = "1 dana jest jeszcze pusta. Druga strona może ją uzupełnić albo wpisz ją tutaj.";
+"%d Angaben sind noch leer. Die andere Seite kann sie ausfüllen, sonst trag sie hier ein." = "%d danych jest jeszcze pustych. Druga strona może je uzupełnić albo wpisz je tutaj.";
+"Neue Aufgabe: Fenster putzen morgen" = "Nowe zadanie: umyć okna jutro";
