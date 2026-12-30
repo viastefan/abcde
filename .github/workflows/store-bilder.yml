@@ -63,7 +63,7 @@ jobs:
             warten=25
             for nr in warm $szenen; do
               n=$nr; [ "$nr" = warm ] && n=1
-              xcrun simctl status_bar "$ID" override --time "$(TZ=$ZONE date +%H:%M)" --batteryState discharging --batteryLevel 100 --cellularBars 4 --wifiBars 3
+              xcrun simctl status_bar "$ID" override --time "$(TZ=$ZONE date +%H:%M)" --batteryState discharging --batteryLevel 100 --cellularBars 4 --wifiBars 3 || echo "Uhrzeit nicht gesetzt, weiter"
               xcrun simctl launch --terminate-running-process "$ID" "$B" -AppleLanguages "(de)" -AppleLocale de_DE -szene "$n" -normal -laden >/dev/null
               sleep "$warten"; warten=8
               xcrun simctl spawn "$ID" launchctl list | grep -q "$B" || echo "$name $nr: App läuft nicht mehr" | tee -a ablage/abgestuerzt.txt

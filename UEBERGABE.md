@@ -5,6 +5,11 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 30.12.2026: Absturz der iPhone-App behoben, Bilder für den App Store
+- `NelloOrb.swift`: Beim ersten Aufbau der Kugel rief die App im Rückruf von Metal gleich wieder Metal auf und stürzte manchmal ab, gesehen auf dem iPad beim Öffnen eines Objekts. Der zweite Schritt läuft jetzt außerhalb des Rückrufs.
+- Bilder für den Store (iPhone 6,9 Zoll, iPad 13 Zoll): Ablauf `store-bilder.yml` von Hand auf einem Arbeitszweig starten, er legt sie nach `store-bilder/` in diesen Zweig. Den Ordner nie nach main nehmen. Stürzt die App dabei ab, liegt der Bericht als `absturz.txt` daneben.
+- OFFEN, wartet auf Stefan: Seit 28.12. leitet stundello.de auf stundello.com um. Android folgt keinen Weiterleitungen und bekommt keine Daten, am iPhone hält die Anmeldung laut Code nicht. Die Umstellung der Apps liegt fertig in Commit 3e7fb9ed.
+
 ## 30.12.2026, 03:00: Start nur am Objekt, Aufträge 28.–30.12. als Liste (auf main, NICHT live)
 - **Alle offenen Aufträge von Stefan stehen einzeln in `docs/auftraege-2026-12-30.md`.** Dort abhaken, nichts streichen. Reihenfolge: Kosten und Fehler, Schichtstart, Schicht-Ende, Nello, iPhone, Web-App, Website.
 - **Stefan, 29.12., 16:04: nichts mehr über Vercel veröffentlichen, auch kein `live.sh`.** Lokal bauen, Bilder in den Chat. Höchstens 20 € im Monat.
