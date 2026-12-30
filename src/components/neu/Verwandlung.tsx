@@ -87,7 +87,7 @@ export default function Verwandlung({ children, aria, app, locale }: { children:
       const r = m.r * mix(1, 1.25, auf), ruhe = 1 - weich(0.02, 0.2, v);
       ort.x = x; ort.y = y; ort.r = r;
       seide.malen({
-        x, y, t: 8 + zeit, radius: r, ruhe: mix(mix(0.92, 0.8, nah), 1, Math.max(auf, einzel * 0.55)) /* fast rund wie die echte Kugel, unter der Maus gibt sie nach */, auf, maus: [maus.x, -maus.y, nah * ruhe * 0.55], kraft: mix(1.15, 1, auf),
+        x, y, t: 8 + zeit, radius: r, ruhe: mix(mix(0.92, 0.8, nah), 1, Math.max(auf, einzel * 0.55)) /* fast rund wie die echte Kugel, unter der Maus gibt sie nach */, auf, tropfen: (1 - weich(0.05, 0.4, v)) * (1 - einzel * 0.6) /* im Kopf leicht ein Wassertropfen, beim Öffnen und bei einem einzelnen Bildschirm rund */, maus: [maus.x, -maus.y, nah * ruhe * 0.55], kraft: mix(1.15, 1, auf),
         halbB: m.tb / 2, halbH: m.th / 2, ecke: m.ecke, bilder: 1 - weich(0.22, 0.52, v),
         von, zu, wechsel: w * w * (3 - 2 * w), format: klein ? [0.41, 0.888, 0.1, 0.022] : [0.84, 0.525, 0.03, 0],
         bildX: 0.225 + zeit * 0.0042 + z[0] * 0.01, bildY: 0.31 + zeit * 0.0028 - z[1] * 0.014,
@@ -193,6 +193,8 @@ export default function Verwandlung({ children, aria, app, locale }: { children:
 
   return (
     <div ref={weg} className={s.weg}>
+      {/* Derselbe hellblaue Himmel wie im Kopf der Unterseiten (Stefan, 30.12.2026); Regeln in styles/web-neu.css und hellblau.css. Liegt hinter Kugel und Text. */}
+      <span className="hero-rauch" aria-hidden><i /><i /></span>
       <div ref={buehne} className={s.buehne}>
         <div ref={traeger} className={s.traeger} aria-hidden />
         <canvas ref={flaeche} className={s.flaeche} aria-hidden />

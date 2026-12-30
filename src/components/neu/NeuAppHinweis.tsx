@@ -12,7 +12,7 @@ export default async function NeuAppHinweis() {
   const laden = [["apple", APPSTORE_DA, APPSTORE_URL, <AppleMark key="a" size={17} />], ["play", PLAY_DA, PLAY_URL, <PlayMark key="p" size={16} />]] as const;
   return (
     <aside className={s.app} data-neu-app aria-label={titel}>
-      <span className={s.himmel} aria-hidden><img src="/media/handy/heute.webp?v=11" alt="" /></span>
+      <span className={s.himmel} aria-hidden><img src="/media/neu/app/handy-heute.webp?v=1" alt="" /></span>
       <img className={s.zeichen} src="/icons/apple-touch-icon.png?v=101" alt="" width={44} height={44} />
       <b>{titel}</b>
       <p>{t(APPSTORE_DA ? "site.stores.sub" : "site.stores.bald.sub")}</p>

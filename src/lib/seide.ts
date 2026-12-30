@@ -10,6 +10,7 @@ const VERT = `#version 300 es
 precision highp float;
 in vec2 a;
 uniform vec2 res, mitte, halb;      // CSS-Pixel; halb: halbe Größe des Behälters
+uniform float tropfen; // 0: rund, 1: leicht zum Wassertropfen geformt, oben schmal, unten rund (Stefan, 30.12.2026)
 uniform float t, radius, ruhe, auf, wechsel; // wechsel 0 bis 1: eine Falte läuft quer über den Stoff und bringt das nächste Bild mit. ruhe 0: faltet sich frei, 1: atmet nur; auf 0: Kugel, 1: Behälter
 uniform vec3 maus; // Ort (y nach oben) und Stärke: die Seide gibt unter der Maus nach und schlägt Wellen
 out vec2 m; out vec2 q; out float nz;
@@ -23,7 +24,8 @@ vec3 dreheY(vec3 p, float w){ float c = cos(w), s = sin(w); return vec3(c*p.x + 
 vec3 dreheX(vec3 p, float w){ float c = cos(w), s = sin(w); return vec3(p.x, c*p.y - s*p.z, c*p.z + s*p.y); }
 vec3 ort3(vec2 g){
   vec2 s = rund(g);
-  vec3 p = vec3(s, 0.);
+  float hoch = smoothstep(-.2, 1., s.y);
+  vec3 p = vec3(s.x*(1. - tropfen*.3*hoch*hoch), s.y + tropfen*(.15*hoch*hoch - .05), 0.);
   float frei = 1. - ruhe;
   // Freies Falten: Drehung hängt vom Ort ab, dadurch rollt und verdreht sich der Stoff.
   float w1 = frei*(.55*sin(t*.31) + .95*sin(t*.47 + 1.)*sin(1.5*s.y + t*.6) + .8*sin(t*.23 + 2.)*s.x);
@@ -130,31 +132,42 @@ void main(){
     // In die Fläche geprägt wie das S in der App (Stefan, 30.12.2026; iOS Pressed): fast farblos, innen ein weicher Schatten von oben, unten eine helle Kante.
     float glasig = 1. - smoothstep(.2, .7, auf);
     vec3 cg = mix(c, vec3(.93, .95, .98), .86*glasig);
-    float ueber = s*mix(1., mix(.34, .1, einer), deckung*smoothstep(.45, .95, abs(nz)))*mix(1., .36, glasig);
+    float ueber = s*mix(1., mix(.34, .1, einer), deckung*smoothstep(.45, .95, abs(nz)))*mix(1., .2, glasig);
     f = vec4(cg*ueber + farbe*(1. - ueber), ueber + deckung*(1. - ueber));
-    f += vec4(vec3(.95, .96, .98), 1.)*(.36*smoothstep(.74, .98, e)*glasig*bilder)*(1. - f.a);   // Körper am Rand: fast Weiß
   }
-  // Prägung: Schatten innen an der oberen Kante, Licht an der unteren, dazu ab und zu ein ruhiges Licht, das quer darüber wandert.
-  vec2 hin = m/max(r, .001); float klar = bilder*(1. - smoothstep(.2, .7, auf));
-  float dunkel = klar*.3*smoothstep(.66, 1., r)*pow(max(dot(hin, vec2(-.3, .954)), 0.), 1.4);
-  f = vec4(f.rgb*(1. - dunkel), dunkel + f.a*(1. - dunkel));
-  float gl = klar*exp(-pow((r - .975)/.02, 2.))*pow(max(dot(hin, vec2(.3, -.954)), 0.), .8);
-  gl += klar*.16*exp(-pow((r - .99)/.008, 2.));
-  float zug = fract(t/7.), wo = mix(-1.9, 1.9, smoothstep(0., .42, zug));
-  gl += klar*.2*exp(-pow((dot(m, vec2(.927, .375)) - wo)/.3, 2.));
-  gl = min(gl, 1.);
-  f = f*(1. - gl) + vec4(gl);
+  // Im Kopf der Seite: weiß in die Fläche geprägt wie das S beim Anmelden in der App (iOS Pressed in SunkIcon.swift; Stefan, 30.12.2026: "weiß embedded").
+  // Wie dort drei Lagen: unten eine weiße Kante (die Form, nach unten geschoben), darauf der fast weiße Körper (oben F1F1F2, unten FCFCFC), darin ein weicher Schatten von oben.
+  float klar = bilder*(1. - smoothstep(.2, .7, auf));
+  if (klar > 0.) {
+    const float tief = .03;                                   // Tiefe der Prägung in Radien
+    vec2 zf = vec2(-.3, 1.)*tief;                             // die Form sitzt oben links, unten rechts bleibt die Kante frei
+    float df = length(m - zf) - (1. - 1.044*tief - .006), aa = max(fwidth(df), .0015);
+    float form = 1. - smoothstep(-aa, aa, df);
+    vec3 koerper = mix(vec3(.996, .996, .997), vec3(.978, .981, .987), smoothstep(-1., 1., m.y + .25*m.x*m.x));   // weiß wie der Grund der Seite
+    vec4 g = f + vec4(koerper, 1.)*(1. - f.a);                // Bilder und Stoff liegen auf dem Körper
+    // Schatten innen: dunkel, wo die nach unten rechts geschobene Form nicht hinreicht, weich auslaufend.
+    float ds = (1. - 1.044*tief) - length(m - zf - vec2(.45, -1.5)*tief*1.7);
+    // Kein dunkler Schatten (Stefan, 30.12.2026, 18:30: "gesamt einbetten, kein schwarzer Schatten darin"): nur ein Hauch kühler Ton an der oberen Kante, den Rest macht das Licht.
+    float schatten = .05*(1. - smoothstep(-.05, .1, ds)) + .03*(1. - smoothstep(-.02, .4, ds));
+    g.rgb *= 1. - schatten*vec3(1., .78, .5);
+    // Ein ruhiges Licht wandert ab und zu quer darüber (in der App "sweep": im Hellen ein Hauch Dunkel).
+    float zug = fract(t/7.), wo = mix(-1.9, 1.9, smoothstep(0., .42, zug));
+    g.rgb *= 1. - .02*exp(-pow((dot(m, vec2(.927, .375)) - wo)/.3, 2.));
+    float kante = (1. - form)*(1. - smoothstep(.985, .999, r));  // weiße Kante unten, zum Rand des Netzes weich
+    g = g*form + vec4(kante);
+    f = mix(f, g, klar);
+  }
   // Ecken des Behälters
   vec2 k = abs(q) - halb + ecke;
   float sd = length(max(k, 0.)) + min(max(k.x, k.y), 0.) - ecke;
   o = f*mix(1., 1. - smoothstep(-.8, .4, sd), smoothstep(.6, .95, auf));
 }`;
 
-const UNI = ["res", "mitte", "halb", "t", "radius", "ruhe", "auf", "wand", "bildort", "bilder", "ecke", "kraft", "wechsel", "schirmA", "schirmB", "einzel", "format", "maus"] as const;
+const UNI = ["res", "mitte", "halb", "t", "radius", "ruhe", "auf", "wand", "bildort", "bilder", "ecke", "kraft", "wechsel", "tropfen", "schirmA", "schirmB", "einzel", "format", "maus"] as const;
 export type SeideStand = {
   /** Mitte in CSS-Pixeln ab links oben der Fläche. */
   x: number; y: number; radius: number; t: number;
-  ruhe?: number; auf?: number; halbB?: number; halbH?: number; ecke?: number;
+  ruhe?: number; auf?: number; tropfen?: number; halbB?: number; halbH?: number; ecke?: number;
   bilder?: number; bildX?: number; bildY?: number; kraft?: number;
   /** Bildnummern: 0 ist die Wand, alles andere ein mit `bild` geladener Bildschirm. */
   von?: number; zu?: number; wechsel?: number; format?: [number, number, number, number];
@@ -231,6 +244,7 @@ export class Seide {
     gl.uniform1f(u.t, s.t);
     gl.uniform1f(u.radius, s.radius);
     gl.uniform1f(u.ruhe, s.ruhe ?? 0);
+    gl.uniform1f(u.tropfen, s.tropfen ?? 0);
     gl.uniform1f(u.auf, s.auf ?? 0);
     gl.uniform1f(u.bilder, s.bilder ?? 0);
     gl.uniform1f(u.ecke, s.ecke ?? 0);

@@ -44,7 +44,8 @@
 .links p { margin: 24px 0 0; width: min(26em, 33vw); font-size: clamp(18px, 1.42vw, 22px); line-height: 1.58; font-weight: 470; color: var(--leise); }
 .imsatz { display: inline-block; vertical-align: -9px; margin: 0 1px; } .ki { white-space: nowrap; } .ki > span { display: inline-block; vertical-align: -4px; margin-right: 4px; color: var(--f); filter: saturate(.34) opacity(.82); } .ki svg { display: block; } .ki path { fill: var(--f); }
 .kugel { width: min(760px, 74svh, 100vw - 35vw - 2 * var(--rand) - 176px); aspect-ratio: 1; border-radius: 50%; }
-.seite :global(.site-foot .wordmark > img) { filter: brightness(0); }
+/* Cookie-Hinweis: dieselbe Karte wie auf den Unterseiten. Dort liegt sie auf Grau, hier auf Weiß, darum bekommt sie einen feinen Rand und Schatten. */
+:global(body):has(.seite) :global(.ck-karte) { background: rgb(255 255 255 / .94) !important; box-shadow: 0 0 0 1px rgb(20 30 60 / .07), 0 22px 48px -22px rgb(20 40 100 / .34) !important; }
 .weg:not([data-da]) .kugel { background: linear-gradient(100deg, #cfe7fc, #8ba6ee 50%, #fbdcee); }
 /* Auswahl: folgt rechts Nellos Rundung */
 .wahl { display: grid; justify-items: start; padding-left: 22px; animation: an 1.1s .3s both; }
