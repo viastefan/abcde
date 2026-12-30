@@ -121,3 +121,6 @@
 .karten .k2 .bild > div, .karten .k3 .bild > div { inset: 50% auto auto 50%; width: 46%; font-size: 1.84cqw; transform: translate(-50%, -50%); }
 
 .karten .k1 .bild > div { inset: 50% auto auto 50%; width: 46%; font-size: 1.84cqw; transform: translate(-50%, -50%); }
+
+/* Der Text in den kleinen Ausschnitten richtet sich nach dem Ausschnitt, nicht nach t2 der Seite: sonst ragt die Pausen-Marke aus der Karte. */
+.karten .bild .blatt p { font-size: .84em !important; gap: .5em !important; margin-top: .5em !important; } .karten .bild .blatt :is(.marke, .zeit, .pausechip) { flex: none; }

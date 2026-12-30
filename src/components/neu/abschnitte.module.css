@@ -128,3 +128,11 @@
   .kachel { width: 40px; height: 40px; border-radius: 12px; } .kachel img { width: 18px; height: 18px; }
   .chat { font-size: 14px; } .eingabe { font-size: 15px !important; }
 }
+
+/* Handy: Bühne bleibt im Kasten, drei Zeichen nebeneinander ohne Anschnitt; Eingabe einzeilig. */
+@media (max-width: 820px) {
+  .gross { padding: 26px 20px 0; } .buehne { width: 100%; max-width: none; margin-top: 16px; grid-template-columns: minmax(0, 1fr); } .buehne > * { min-width: 0; }
+  .kis { gap: 34px; width: 100%; } .chat { width: 100%; padding: 16px 16px 0; height: 290px; font-size: 13.5px; }
+  .eingabe { gap: 8px; padding: 9px 14px 9px 10px; font-size: 14px !important; } .eingabe em { white-space: nowrap; }
+}
+@media (max-width: 820px) { .drei { grid-template-columns: minmax(0, 1fr) !important; } .drei > article { min-width: 0; } .eingabe { zoom: .84; } }

@@ -12,7 +12,8 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Handy: weniger Abstand zwischen Fenster-Behälter und Streifen; Menüzeichen kleiner und weiter rechts; fester Nello kleiner.
 - Streifen: Zeichen grau, Kachel leiser, Pfeil ohne Kreis; Preise in den Tariffarben (Free weiß, Plus #494a4b, Ultra dunkler Verlauf).
 - Nello-Kasten hell (luft.webp), Text dunkel, Stundenzettel als helle Karte. Menü am Rechner ohne Ränder.
-- Erste Karte: Ausschnitt jetzt auch klein und mittig.
+- Erste Karte: Ausschnitt jetzt auch klein und mittig; Pausen-Marke bleibt im Blatt (Schriftgröße der Ausschnitte hing an t2 der Seite).
+- Handy, Nello-Kasten: Zeichen und Chat ohne Anschnitt, Eingabe einzeilig.
 
 ## Stand 31.12., 13 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
 
