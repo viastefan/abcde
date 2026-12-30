@@ -24,3 +24,22 @@ export const FUNKTIONEN_SUB = [
   { href: "/gebaeudereinigung", key: "site.nav.gebaeudereinigung", d: "site.dd.gebaeude", ico: "objekte", g: 2 },
   { href: "/ablauf", key: "site.dd.ablauf.t", d: "site.dd.ablauf", ico: "uhr", g: 1 },
 ] as const;
+
+/** Ressourcen-Menü (Stefan, 22.12.2026): Bildzeilen, Linkliste, Icon-Liste. */
+export const RES_BILD = [
+  { href: "/blog", img: "/media/buehne/team.webp?v=11", k: "site.rs.blog", d: "site.rs.blog.d" },
+  { href: "/docs", img: "/media/buehne/plan.webp?v=11", k: "site.rs.docs", d: "site.rs.docs.d" },
+  { href: "/ablauf", img: "/media/buehne/objekte.webp?v=11", k: "site.dd.ablauf.t", d: "site.dd.ablauf" },
+] as const;
+export const RES_LINK = [
+  { href: "/faq", k: "site.rs.faq" },
+  { href: "/vergleich", k: "site.nav.vergleich" },
+  { href: "/daten", k: "site.nav.daten" },
+  { href: "/wechsel", k: "site.nav.wechsel" },
+  { href: "/berufe", k: "site.rs.berufe" },
+] as const;
+export const RES_ICON = [
+  { href: "/download", ico: "geraet", k: "site.rs.app", d: "site.rs.app.d" },
+  { href: "/kontakt", ico: "chat", k: "site.rs.kontakt", d: "site.rs.kontakt.d" },
+  { href: "/newsletter", ico: "glocke", k: "site.rs.news", d: "site.rs.news.d" },
+] as const;

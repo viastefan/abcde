@@ -11,6 +11,7 @@ precision highp float;
 in vec2 a;
 uniform vec2 res, mitte, halb;      // CSS-Pixel; halb: halbe Größe des Behälters
 uniform float t, radius, ruhe, auf, wechsel; // wechsel 0 bis 1: eine Falte läuft quer über den Stoff und bringt das nächste Bild mit. ruhe 0: faltet sich frei, 1: atmet nur; auf 0: Kugel, 1: Behälter
+uniform vec3 maus; // Ort (y nach oben) und Stärke: die Seide gibt unter der Maus nach und schlägt Wellen
 out vec2 m; out vec2 q; out float nz;
 
 vec2 rund(vec2 g){ // Quadrat gleichmäßig auf die Scheibe
@@ -32,6 +33,9 @@ vec3 ort3(vec2 g){
   w2 += ruhe*(.17*sin(t*.27 + 1.3) + .5*sin(t*.21 + .6)*smoothstep(.35, 1., abs(s.y))*s.y);
   float lauf = s.x + .16*sin(2.2*s.y + t*.4) - mix(-1.5, 1.5, wechsel);
   w1 += 1.15*sin(3.14159*wechsel)*exp(-lauf*lauf*9.);
+  vec2 zm = s - maus.xy; float lm = length(zm), gm = maus.z*exp(-lm*lm*3.4);
+  float ring = .30*sin(8.5*lm - t*3.4);
+  w1 += gm*(1.1*zm.x + ring*zm.x/(lm + .12)); w2 -= gm*(1.1*zm.y + ring*zm.y/(lm + .12));
   p = dreheX(dreheY(p, w1), w2);
   vec2 b = g*halb/radius;
   float welle = .16*sin(1.5*b.x + 1.1*b.y + t*.32 + .8*sin(1.3*b.y - t*.21)) + .1*sin(2.3*b.y - .9*b.x - t*.26);
@@ -56,17 +60,21 @@ uniform vec4 format;  // Bildschirm: halbe Breite, halbe Höhe, Ecke, Rahmen (in
 uniform vec2 halb, bildort;
 uniform float t, radius, auf, bilder, ecke, kraft, wechsel;
 
+// Die Größe der Bildpunkte wird einmal vorab bestimmt. In Verzweigungen geriet sie an der Grenze falsch (feiner gepunkteter Kreis in der Kugel).
+vec2 gx, gy;
+vec4 hol(sampler2D s, vec2 x, vec2 mass, float unscharf){ float k = exp2(unscharf); return textureGrad(s, x, gx*mass*k, gy*mass*k); }
+
 vec4 schirm(sampler2D s, vec2 x, float unscharf){
   vec2 k = abs(x) - format.xy + format.z;
   float d = length(max(k, 0.)) + min(max(k.x, k.y), 0.) - format.z, f = 1.5/radius + unscharf*.012;
-  vec3 c = mix(texture(s, x/format.xy*.5 + .5, unscharf).rgb, vec3(.07), smoothstep(-f, f, d)*step(.001, format.w));
+  vec3 c = mix(hol(s, x/format.xy*.5 + .5, .5/format.xy, unscharf).rgb, vec3(.07), smoothstep(-f, f, d)*step(.001, format.w));
   float a = 1. - smoothstep(-f, f, d - format.w);
   float schatten = .2*exp(-max(d - format.w, 0.)*16.)*(1. - a);
   return vec4(c*a + vec3(.2, .15, .1)*schatten, a + schatten);
 }
 float vorn; // 0: altes Bild, 1: neues Bild
 vec4 bild(vec2 x, float unscharf){
-  vec4 w = texture(wand, bildort + x*radius/vec2(1440., 900.), unscharf);
+  vec4 w = hol(wand, bildort + x*radius/vec2(1440., 900.), radius/vec2(1440., 900.), unscharf);
   vec4 a = einzel.x > .5 ? schirm(schirmA, x, unscharf) : w;
   if (vorn <= 0.) return a;
   vec4 b = einzel.y > .5 ? schirm(schirmB, x, unscharf) : w;
@@ -75,6 +83,7 @@ vec4 bild(vec2 x, float unscharf){
 
 void main(){
   float r = length(m);
+  gx = dFdx(m); gy = dFdy(m); gx = gx/max(1., length(gx)*12.); gy = gy/max(1., length(gy)*12.);
   // Farbband quer über den Stoff: links Grün, in der Mitte Orange, rechts Rosa. Es wandert und dreht langsam.
   float d = .25*sin(t*.13);
   float x = dot(m, vec2(cos(d), sin(d))), y = dot(m, vec2(-sin(d), cos(d)));
@@ -117,13 +126,16 @@ void main(){
     float ueber = s*mix(1., mix(.34, .1, einer), deckung*smoothstep(.45, .95, abs(nz)));
     f = vec4(c*ueber + farbe*(1. - ueber), ueber + deckung*(1. - ueber));
   }
+  // Glasglanz oben links, wandert mit den Falten
+  float gl = bilder*exp(-pow((r - .9)/.045, 2.))*pow(max(dot(m/max(r, .001), vec2(-.55, .835)), 0.), 7.)*.75;
+  f = f*(1. - gl) + vec4(gl);
   // Ecken des Behälters
   vec2 k = abs(q) - halb + ecke;
   float sd = length(max(k, 0.)) + min(max(k.x, k.y), 0.) - ecke;
   o = f*mix(1., 1. - smoothstep(-.8, .4, sd), smoothstep(.6, .95, auf));
 }`;
 
-const UNI = ["res", "mitte", "halb", "t", "radius", "ruhe", "auf", "wand", "bildort", "bilder", "ecke", "kraft", "wechsel", "schirmA", "schirmB", "einzel", "format"] as const;
+const UNI = ["res", "mitte", "halb", "t", "radius", "ruhe", "auf", "wand", "bildort", "bilder", "ecke", "kraft", "wechsel", "schirmA", "schirmB", "einzel", "format", "maus"] as const;
 export type SeideStand = {
   /** Mitte in CSS-Pixeln ab links oben der Fläche. */
   x: number; y: number; radius: number; t: number;
@@ -131,6 +143,8 @@ export type SeideStand = {
   bilder?: number; bildX?: number; bildY?: number; kraft?: number;
   /** Bildnummern: 0 ist die Wand, alles andere ein mit `bild` geladener Bildschirm. */
   von?: number; zu?: number; wechsel?: number; format?: [number, number, number, number];
+  /** Maus in Radien, y nach oben, dazu Stärke 0 bis 1. */
+  maus?: [number, number, number];
 };
 
 export class Seide {
@@ -138,7 +152,7 @@ export class Seide {
   private pr: WebGLProgram;
   private n: number;
   private bilder = new Map<number, WebGLTexture>();
-  private constructor(private gl: WebGL2RenderingContext, private cv: HTMLCanvasElement, pr: WebGLProgram) {
+  private constructor(readonly gl: WebGL2RenderingContext, private cv: HTMLCanvasElement, pr: WebGLProgram) {
     this.pr = pr;
     gl.useProgram(pr);
     const p: number[] = [], i: number[] = [];
@@ -191,6 +205,7 @@ export class Seide {
   }
   malen(s: SeideStand, breite: number, hoehe: number) {
     const { gl, u, cv } = this;
+    gl.useProgram(this.pr);
     gl.viewport(0, 0, cv.width, cv.height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -207,6 +222,7 @@ export class Seide {
     gl.uniform1f(u.kraft, s.kraft ?? 1);
     gl.uniform1f(u.wechsel, s.wechsel ?? 0);
     gl.uniform2f(u.einzel, s.von ? 1 : 0, s.zu ? 1 : 0);
+    gl.uniform3fv(u.maus, s.maus ?? [0, 0, 0]);
     gl.uniform4fv(u.format, s.format ?? [1, 1, 0, 0]);
     for (const [i, nr] of [0, s.von ?? 0, s.zu ?? 0].entries()) {
       const tex = this.bilder.get(nr);

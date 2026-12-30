@@ -15,7 +15,8 @@ export default function Logo({ size = 32, tone = "dark", seide = false, classNam
       {/* Wortmarke als Inline-SVG (currentColor): die fruehere CSS-Maske auf dem
           <i> fiel in manchen Browsern aus — dann blieb ein solides schwarzes
           Rechteck in Wortmarken-Groesse stehen (Befund 21.12.2026). */}
-      <svg className="wort" viewBox={`0 0 ${WORT_W} ${WORT_H}`} aria-hidden focusable="false">
+      {/* overflow: die Rundungen von s, u, e, o reichen knapp unter die Grundlinie und waren sonst abgeschnitten (30.12.2026). */}
+      <svg className="wort" style={{ overflow: "visible" }} viewBox={`0 0 ${WORT_W} ${WORT_H}`} aria-hidden focusable="false">
         <path d={WORT_PATH} fill="currentColor" />
       </svg>
     </span>

@@ -13,7 +13,7 @@ import s from "./streifen.module.css";
 const Haken = () => <svg viewBox="0 0 12 12" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6.4l2.3 2.3 4.7-5" /></svg>;
 const Schloss = () => <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="9.5" rx="2.5" /><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></svg>;
 /* eslint-disable @next/next/no-img-element */
-const Handy = ({ n }: { n: string }) => <img src={`/media/handy/${n}.webp?v=11`} alt="" loading="lazy" draggable={false} />;
+const Handy = ({ n }: { n: string }) => <img src={`/media/neu/app/handy-${n}.webp?v=1`} alt="" loading="lazy" draggable={false} />;
 
 export default async function NeuStreifen() {
   const { t } = await getServerT();

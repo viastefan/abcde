@@ -45,6 +45,12 @@ export const SITE_DE: Dict = {
   "site.cta.docs": "Docs",
 
   // Hero
+  "site.neu.s1": "Reinigung,|die läuft.",
+  "site.neu.s2": "Ein Klick,|und die Schicht|läuft.",
+  "site.neu.s3": "Nello plant,|du gibst frei.",
+  "site.neu.s4": "Stunden erfasst,|Pausen dabei,|Stundenzettel|fertig.",
+  "site.neu.s5": "Team, Plan|und Objekte|in einer App.",
+  "site.neu.web": "Im Browser nutzen",
   "site.neu.alle": "Alle Ansichten",
   "site.neu.f.nello": "Nello",
   "site.neu.f.schicht": "Schicht",
@@ -54,8 +60,6 @@ export const SITE_DE: Dict = {
   "site.neu.f.wechsel": "Wechsel",
   "site.neu.f.handy": "Handy",
   "site.neu.f.preise": "Preise",
-  "site.neu.h1a": "Reinigung,",
-  "site.neu.h1b": "die läuft.",
   "site.neu.p1": "Starte kostenlos mit deinem Team.",
   "site.neu.p2": "Plan, Schicht und Stunden in einer App.",
   "site.neu.mehr": "Funktionen ansehen",

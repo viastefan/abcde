@@ -18,11 +18,17 @@ const TON: Record<string, [string, string, string]> = {
   rose: ["#f0b89a", "#d58ba6", "#77b6f8"],
 };
 
-export default function SiteIcon({ name, size = 44, className = "" }: { name: string; size?: number; className?: string }) {
+/** Dieselben Verläufe in Nellos Seidenfarben (Probe auf /neu). */
+const SEIDE: Record<string, [string, string, string]> = {
+  blau: ["#8fe06a", "#4fbf2c", "#f0a51f"], stahl: ["#ffc35c", "#f39a1c", "#ee7fb6"], gruen: ["#a5e788", "#55c531", "#3fa51f"],
+  violett: ["#f7a8d6", "#ec79b8", "#f5a13a"], bernstein: ["#ffc868", "#f59d1f", "#ef8a4f"], rose: ["#fab0de", "#ea6fb0", "#f39a4c"],
+};
+
+export default function SiteIcon({ name, size = 44, className = "", seide = false }: { name: string; size?: number; className?: string; seide?: boolean }) {
   const g = `si${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   if (name === "nello") return <span className={`si si-nello ${className}`} style={{ width: size, height: size }} aria-hidden><Iris size={size} tone="blau" still /></span>;
   const z = Z[name] ?? Z.home;
-  const [a, b, c] = TON[z.t] ?? TON.blau;
+  const [a, b, c] = (seide ? SEIDE : TON)[z.t] ?? TON.blau;
   const s = Math.round(size * 0.8);
   return (
     <span className={`si ${className}`} style={{ width: size, height: size }} aria-hidden>

@@ -7,14 +7,18 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 ## 30.12.2026: Neue Startseite im Aufbau unter /neu (nur lokal, nicht live)
 - Die alte Startseite `/` bleibt unverändert. `/neu` ist nicht verlinkt und steht auf noindex. Zweig `neue-startseite`. Aufbau nach Stefans Vorlage (raylight.app, Nachbau laut Stefan erlaubt): `components/neu/NeuHero.tsx`, `Verwandlung.tsx`, `neu.module.css`, Texte `site.neu.*`.
-- Heller Look als Probe nur auf `/neu` (Stefan, 30.12., 15:00): Papier #FDFDFD, Tinte #141414, dünne Schrift (420), schwarze Hauptknöpfe. Neues Farbsystem kommt aus Nellos Seide: Grün #5CDB29, Orange #FFAB2B, Rosa #FAB0DE, immer durchscheinend, als `--gruen/--orange/--rosa` in `neu.module.css`. App, alte Startseite, iPhone und Android behalten das bisherige Blau und die Glaskugel (`lib/orb.ts`), bis Stefan sich entscheidet.
-- Nello als Seide: `lib/seide.ts` (nach Stefans Aufnahme). Klein und frei gefaltet unten rechts (`NelloSeide`, nur `/neu`, öffnet den Chat), groß und ruhig im Kopf mit den App-Ansichten auf dem Stoff (`Verwandlung.tsx`).
+- Heller Look als Probe nur auf `/neu` (Stefan, 30.12., 15:00): Papier #FDFDFD, Tinte #141414, Überschriften in Stärke 480, schwarze Hauptknöpfe. Neues Farbsystem kommt aus Nellos Seide: Grün #5CDB29, Orange #FFAB2B, Rosa #FAB0DE, immer durchscheinend, als `--gruen/--orange/--rosa` in `neu.module.css`. App, alte Startseite, iPhone und Android behalten das bisherige Blau und die Glaskugel (`lib/orb.ts`), bis Stefan sich entscheidet.
+- Nello als Seide: `lib/seide.ts` (nach Stefans Aufnahme). Klein und frei gefaltet unten rechts (`NelloSeide`, nur `/neu`, öffnet den Chat), groß im Kopf, faltet sich wie der kleine, mit den Rechner-Ansichten im Glas (`Verwandlung.tsx`). Unter der Maus gibt die Seide nach und schlägt Wellen.
+- Wasser auf Nello: `lib/wasser.ts` (vereinzelte Tropfen, brechen das Bild, Maus wischt sie weg, Antippen spritzt). Endet, sobald gescrollt wird.
+- Überschrift: `Satz.tsx` wechselt fünf Sätze (`site.neu.s1` bis `s5`, `|` trennt Zeilen, höchstens vier) als flüssiges Glas. Suchmaschinen und Vorleser bekommen den ersten.
+- Kopf: `NeuKopf.tsx` (Aufbau und Menüs der alten Seite, Menüdaten gemeinsam in `lib/sitenav.ts`), `NeuAppHinweis.tsx` (sagt „Bald“, bis `NEXT_PUBLIC_APPSTORE_URL` gesetzt ist), Bewegung in `Regie.tsx`.
+- App-Bilder ohne Blau: `scripts/neu/farben.py` färbt die Originale um nach `public/media/neu/app/`. Neue App-Bilder also danach noch einmal umfärben. Die App selbst bleibt blau.
 - Abschnitt 2: Beim Scrollen breitet sich Nello zum Behälter aus, das App-Fenster kommt vor ihm nach vorn. **Regel Stefan: Nello bleibt immer als Behälter hinter dem Fenster, es steht nie frei.**
 - Auswahl neben Nello (`data-wahl`): Maus darüber oder antippen, eine Falte bringt die Ansicht auf die Seide, das Fenster darunter zeigt dieselbe. Reihenfolge in `ANSICHTEN` (NeuHero) und `BILD`/`HANDY` (Verwandlung) muss gleich sein.
 - `/neu` ist immer hell, auch wenn jemand die Website auf Dunkel gestellt hat (`lib/theme.ts` und `THEME_INIT` in `layout.tsx`).
 - Logo in Seidenfarben nur auf `/neu` (`<Logo seide>`, `scripts/neu/logo.py`). Knöpfe dort klein und rund.
 - Abschnitt „Alles für deinen Betrieb“ mit aufklappenden Streifen (`NeuStreifen.tsx`, Vorlage raylight.app „Made in Raylight“). Texte und Beispieldaten stammen von der alten Startseite, Preise aus `lib/tarif.ts`.
-- Bilder auf der Seide: `scripts/neu/wand.html` ändern, dann `node scripts/neu/wand.cjs`.
+- Bilder auf der Seide: `scripts/neu/wand.html` ändern, dann `node scripts/neu/wand.cjs && python3 scripts/neu/farben.py wand`.
 - Statt der Kundenlogos der Vorlage stehen die Konnektoren, wir nennen keine fremden Kunden.
 
 ## 30.12.2026: Absturz der iPhone-App behoben, Bilder für den App Store

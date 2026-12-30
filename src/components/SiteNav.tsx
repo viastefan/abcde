@@ -19,7 +19,7 @@ const PlayMono = () => (
     <path d="M3.6 2.4c-.3.3-.5.8-.5 1.4v16.4c0 .6.2 1.1.5 1.4l9.3-9.3v-.2L3.6 2.4Zm12.4 12.9-3.1-3.1v-.2l3.1-3.1 3.8 2.2c1 .6 1 1.6 0 2.2l-3.8 2Zm.1-.1-3.2-3.2-9.3 9.3c.3.4.9.4 1.5.1l11-6.2Zm0-6.4L5.1 2.6c-.6-.3-1.2-.3-1.5.1l9.3 9.3 3.2-3.2Z" />
   </svg>
 );
-import { FUNKTIONEN_SUB, SITE_NAV } from "@/lib/sitenav";
+import { FUNKTIONEN_SUB, RES_BILD, RES_ICON, RES_LINK, SITE_NAV } from "@/lib/sitenav";
 import { useT } from "@/lib/i18n/client";
 import { navKey } from "@/lib/i18n/core";
 import SiteLangSwitch from "@/components/SiteLangSwitch";
@@ -56,25 +56,6 @@ const MENU_SEARCH: { href: string }[] = [
  * Seiten, Code, Anmelden. Die graue Info-Leiste darunter (infoBar) gibt es
  * nur auf der Startseite und scrollt mit weg; der Kopf bleibt stehen.
  */
-/** Ressourcen-Menü (Stefan, 22.12.2026): Bildzeilen, Linkliste, Icon-Liste. */
-const RES_BILD = [
-  { href: "/blog", img: "/media/buehne/team.webp?v=11", k: "site.rs.blog", d: "site.rs.blog.d" },
-  { href: "/docs", img: "/media/buehne/plan.webp?v=11", k: "site.rs.docs", d: "site.rs.docs.d" },
-  { href: "/ablauf", img: "/media/buehne/objekte.webp?v=11", k: "site.dd.ablauf.t", d: "site.dd.ablauf" },
-] as const;
-const RES_LINK = [
-  { href: "/faq", k: "site.rs.faq" },
-  { href: "/vergleich", k: "site.nav.vergleich" },
-  { href: "/daten", k: "site.nav.daten" },
-  { href: "/wechsel", k: "site.nav.wechsel" },
-  { href: "/berufe", k: "site.rs.berufe" },
-] as const;
-const RES_ICON = [
-  { href: "/download", ico: "geraet", k: "site.rs.app", d: "site.rs.app.d" },
-  { href: "/kontakt", ico: "chat", k: "site.rs.kontakt", d: "site.rs.kontakt.d" },
-  { href: "/newsletter", ico: "glocke", k: "site.rs.news", d: "site.rs.news.d" },
-] as const;
-
 /** Info-Leiste über dem Menü. Stefan, 25.12.2026: „mach mal die Infobar ausblenden oben aktuell". Zum Wiedereinschalten auf true. */
 const INFOBAR_AN = false;
 

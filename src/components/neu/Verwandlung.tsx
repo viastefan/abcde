@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { Seide } from "@/lib/seide";
+import { Wasser } from "@/lib/wasser";
 import s from "./neu.module.css";
 
 /**
@@ -10,11 +11,11 @@ import s from "./neu.module.css";
  * [data-wahl] neben Nello: Mit der Maus darüber (oder angetippt) wechselt der Bildschirm auf der Seide und im Fenster.
  * [data-kugel] gibt Ort und Größe im Kopf vor, .traeger die Fläche des Behälters.
  */
-const WAND = "/media/neu/wand.webp"; // scripts/neu/wand.html, 8 x 5 Felder à 180 px, kachelt nahtlos
-const FILM = "/media/buehne/";
+const WAND = "/media/neu/wand.webp?v=3"; // scripts/neu/wand.html, kachelt nahtlos
+const APP = "/media/neu/app/"; // App-Bilder in Nellos Farben, scripts/neu/farben.py
 /** Die Ansichten in der Reihenfolge der Auswahl; 0 ist die Bilderwand, das Fenster zeigt dann die Schicht. */
-const BILD = ["schicht-poster", "schicht-poster", "plan", "team", "objekte"].map((n) => `/media/buehne/${n}.webp?v=11`);
-const HANDY = ["heute", "heute", "plan", "team", "objekte"].map((n) => `/media/handy/${n}.webp?v=11`);
+const BILD = ["schicht-poster", "schicht-poster", "plan", "team", "objekte"].map((n) => `/media/neu/app/${n}.webp?v=1`);
+const HANDY = ["heute", "heute", "plan", "team", "objekte"].map((n) => `/media/neu/app/handy-${n}.webp?v=1`);
 
 const klemm = (x: number) => Math.max(0, Math.min(1, x));
 const mix = (a: number, b: number, x: number) => a + (b - a) * x;
@@ -42,6 +43,9 @@ export default function Verwandlung({ children, titel, aria }: { children: React
     // Auswahl: `wahl` ist gewünscht, auf der Seide läuft gerade der Wechsel von -> zu.
     let wahl = 0, von = 0, zu = 0, w = 0, einzel = 0, klein = false;
     const ziel = [0, 0], z = [0, 0];
+    // Maus auf Nello, in Radien ab seiner Mitte, y nach unten. `nah` 0 bis 1: wie stark die Seide nachgibt.
+    const maus = { x: 9, y: 9, vx: 0, vy: 0, zx: 9, zy: 9 }, ort = { x: 0, y: 0, r: 1 };
+    let wasser: Wasser | null = null, nah = 0;
     const m = { b: 1, h: 1, kx: 0, ky: 0, r: 200, tx: 0, ty: 0, tb: 1, th: 1, fb: 1, ecke: 28 };
 
     /** Orte einmal messen, nicht bei jedem Bild. */
@@ -76,17 +80,20 @@ export default function Verwandlung({ children, titel, aria }: { children: React
       if (soll !== spielt) { spielt = soll; if (soll) V.play().catch(() => {}); else V.pause(); }
       T.style.opacity = da ? "0" : String(auf); // ohne WebGL trägt der Verlauf aus dem CSS das Fenster
       if (!da || !seide) return;
+      const r = m.r * mix(1, 1.25, auf), nass = 1 - weich(0.02, 0.2, v);
+      ort.x = x; ort.y = y; ort.r = r;
       seide.malen({
-        x, y, t: 8 + zeit, radius: m.r * mix(1, 1.25, auf), ruhe: 1, auf, kraft: mix(1.15, 1, auf),
+        x, y, t: 8 + zeit, radius: r, ruhe: mix(mix(0.5, 0.42, nah), 1, Math.max(auf, einzel * 0.55)), auf, maus: [maus.x, -maus.y, nah * nass], kraft: mix(1.15, 1, auf),
         halbB: m.tb / 2, halbH: m.th / 2, ecke: m.ecke, bilder: 1 - weich(0.22, 0.52, v),
         von, zu, wechsel: w * w * (3 - 2 * w), format: klein ? [0.41, 0.888, 0.1, 0.022] : [0.84, 0.525, 0.03, 0],
         bildX: 0.225 + zeit * 0.0042 + z[0] * 0.01, bildY: 0.31 + zeit * 0.0028 - z[1] * 0.014,
       }, m.b, m.h);
+      wasser?.malen(x, y, r, m.b, m.h, nass);
     };
 
     /** Einen Schritt weiter; wartet schon die nächste Ansicht, läuft die Falte schneller durch. */
     const wechseln = (dt: number) => {
-      if (zu === von && wahl !== von && seide?.hat(wahl)) { zu = wahl; w = 0; }
+      if (zu === von && wahl !== von && seide?.hat(wahl)) { zu = wahl; w = 0; wasser?.spritz(-0.5, -0.82, -0.45, -1, 5, 1.4); }
       if (zu !== von) { w += dt * (wahl === zu ? 0.95 : 2.8); if (w >= 1) { von = zu; w = 0; } }
       einzel += (Number(wahl > 0) - einzel) * (1 - Math.exp(-dt * 5));
     };
@@ -113,6 +120,12 @@ export default function Verwandlung({ children, titel, aria }: { children: React
       const f = 1 - Math.exp(-dt * 10), p = stand();
       fort = Math.abs(p - fort) < 0.0004 ? p : fort + (p - fort) * f;
       z[0] += (ziel[0] - z[0]) * f * 0.2; z[1] += (ziel[1] - z[1]) * f * 0.2;
+      // Maus weich nachführen, ihr Tempo treibt das Wasser.
+      const g = 1 - Math.exp(-dt * 14), ax = maus.x, ay = maus.y;
+      if (Math.hypot(maus.zx - ax, maus.zy - ay) > 1.2) { maus.x = maus.zx; maus.y = maus.zy; maus.vx = maus.vy = 0; }
+      else { maus.x += (maus.zx - ax) * g; maus.y += (maus.zy - ay) * g; if (dt > 0) { maus.vx = (maus.x - ax) / dt; maus.vy = (maus.y - ay) / dt; } }
+      nah += (Number(Math.hypot(maus.x, maus.y) < 1.1) - nah) * (1 - Math.exp(-dt * 4));
+      if (fort < 0.2) wasser?.schritt(dt, maus);
       wechseln(dt); zeichnen(fort);
       bild = requestAnimationFrame(lauf);
     };
@@ -129,7 +142,7 @@ export default function Verwandlung({ children, titel, aria }: { children: React
     const laden = () => {
       if (!seide) return;
       const img = new Image();
-      img.onload = () => { if (aus || !seide) return; seide.bild(0, img); da = true; W.dataset.da = "1"; for (let nr = 1; nr < BILD.length; nr++) holen(nr); zeichnen(Math.max(fort, 0)); };
+      img.onload = () => { if (aus || !seide) return; seide.bild(0, img); wasser = new Wasser(seide.gl); da = true; W.dataset.da = "1"; for (let nr = 1; nr < BILD.length; nr++) holen(nr); zeichnen(Math.max(fort, 0)); };
       img.src = WAND;
     };
 
@@ -140,12 +153,14 @@ export default function Verwandlung({ children, titel, aria }: { children: React
     const blick = new IntersectionObserver(([e]) => { sichtbar = e.isIntersecting; schalten(); });
     blick.observe(W);
     const zeigen = (e: PointerEvent) => {
+      maus.zx = (e.clientX - ort.x) / ort.r; maus.zy = (e.clientY - ort.y) / ort.r;
       if (e.pointerType === "touch") return;
       ziel[0] = Math.max(-1, Math.min(1, (2 * (e.clientX - m.kx)) / window.innerWidth));
       ziel[1] = Math.max(-1, Math.min(1, (2 * (m.ky - e.clientY)) / window.innerHeight));
     };
+    const tippen = (e: PointerEvent) => { const x = (e.clientX - ort.x) / ort.r, y = (e.clientY - ort.y) / ort.r; if (!ruhig.matches && fort < 0.05 && Math.hypot(x, y) < 1) for (const w of [-2.6, -1.6, -0.6]) wasser?.spritz(x, y, Math.cos(w), Math.sin(w), 3, 1.5); };
     const rollen = () => { if (ruhig.matches) { fort = stand(); zeichnen(fort); } };
-    const verloren = (e: Event) => { e.preventDefault(); da = false; delete W.dataset.da; };
+    const verloren = (e: Event) => { e.preventDefault(); da = false; wasser = null; delete W.dataset.da; };
     const zurueck = () => { seide = Seide.auf(cv); laden(); };
     // Maus: darüberfahren genügt. Finger und Tastatur: antippen.
     const aufKnopf = (e: Event) => {
@@ -155,6 +170,7 @@ export default function Verwandlung({ children, titel, aria }: { children: React
     K.addEventListener("pointerover", aufKnopf);
     K.addEventListener("click", aufKnopf);
     window.addEventListener("pointermove", zeigen, { passive: true });
+    window.addEventListener("pointerdown", tippen, { passive: true });
     window.addEventListener("scroll", rollen, { passive: true });
     document.addEventListener("visibilitychange", schalten);
     ruhig.addEventListener("change", schalten);
@@ -167,6 +183,7 @@ export default function Verwandlung({ children, titel, aria }: { children: React
       K.removeEventListener("pointerover", aufKnopf);
       K.removeEventListener("click", aufKnopf);
       window.removeEventListener("pointermove", zeigen);
+      window.removeEventListener("pointerdown", tippen);
       window.removeEventListener("scroll", rollen);
       document.removeEventListener("visibilitychange", schalten);
       ruhig.removeEventListener("change", schalten);
@@ -191,8 +208,8 @@ export default function Verwandlung({ children, titel, aria }: { children: React
               </span>
               <span className={s.plus}>+</span>
             </div>
-            <video ref={film} muted playsInline loop preload="none" poster={`${FILM}schicht-poster.webp?v=11`} aria-hidden>
-              <source src={`${FILM}schicht.mp4?v=11`} type="video/mp4" />
+            <video ref={film} muted playsInline loop preload="none" poster={`${APP}schicht-poster.webp?v=1`} aria-hidden>
+              <source src={`${APP}schicht.mp4?v=1`} type="video/mp4" />
             </video>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img ref={standbild} className={s.standbild} src={BILD[1]} alt="" hidden />

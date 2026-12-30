@@ -1,6 +1,6 @@
 /* Aufklappende Streifen. --w: Breite des offenen Feldes; die Szene behält sie immer, dadurch bricht beim Auf- und Zuklappen nichts um. */
 .block { --n: 8; --zu: 46px; --luft: 10px; --tinte: #141414; position: relative; background: #fdfdfd; color: var(--tinte); padding: 130px 0 150px; letter-spacing: -.01em; }
-.block h2 { margin: 0 0 56px; text-align: center; font-size: 54px; line-height: 1.1; font-weight: 420 !important; letter-spacing: -.04em; color: var(--tinte); }
+.block h2 { margin: 0 0 56px; text-align: center; font-size: 54px; line-height: 1.1; font-weight: 480 !important; letter-spacing: -.04em; color: var(--tinte); }
 .block h2 span { color: #a0a0a5; }
 .reihe { width: min(1232px, 100% - 48px); height: 500px; margin-inline: auto; display: flex; gap: var(--luft); container-type: inline-size; }
 .feld { --w: calc(100cqw - (var(--n) - 1) * (var(--zu) + var(--luft))); position: relative; flex: 0 0 var(--zu); min-width: 0; border-radius: 23px; overflow: hidden; isolation: isolate; background: var(--grund); transition: flex-basis .75s cubic-bezier(.3, .9, .25, 1), border-radius .5s; }
@@ -18,7 +18,7 @@
 .text { position: absolute; left: 0; bottom: 0; z-index: 2; box-sizing: border-box; width: calc(var(--w) * .45); height: 100%; padding: 28px 0 30px 30px; display: flex; flex-direction: column; align-items: flex-start; opacity: 0; visibility: hidden; transition: opacity .15s, visibility 0s .15s; }
 .feld:has(input:checked) .text { opacity: 1; visibility: visible; transition: opacity .5s .3s, visibility 0s; }
 .text > small { margin-bottom: auto; font-size: 15px; font-weight: 500; }
-.block h3 { margin: 0; font-size: 32px; line-height: 1.12; font-weight: 440 !important; letter-spacing: -.032em; color: var(--tinte); }
+.block h3 { margin: 0; font-size: 32px; line-height: 1.12; font-weight: 500 !important; letter-spacing: -.032em; color: var(--tinte); }
 .text p { margin: 12px 0 0; font-size: 16px; line-height: 1.5; color: #3b3b3e; }
 .text a { margin-top: 16px; font-size: 15px; font-weight: 520; color: var(--tinte); text-decoration: none; }
 .text a::after { content: "→"; display: inline-block; margin-left: 6px; transition: transform .25s; }
