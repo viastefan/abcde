@@ -6,20 +6,23 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
 ## 30.12.2026: Neue Startseite im Aufbau unter /neu (nur lokal, nicht live)
-- Die alte Startseite `/` bleibt unverändert. `/neu` ist nicht verlinkt und steht auf noindex. Zweig `neue-startseite`. Aufbau nach Stefans Vorlage (raylight.app, Nachbau laut Stefan erlaubt): `components/neu/NeuHero.tsx`, `Verwandlung.tsx`, `neu.module.css`, Texte `site.neu.*`.
-- Heller Look als Probe nur auf `/neu` (Stefan, 30.12., 15:00): Papier #FDFDFD, Tinte #141414, Überschriften in Stärke 480, schwarze Hauptknöpfe. Neues Farbsystem kommt aus Nellos Seide: Grün #5CDB29, Orange #FFAB2B, Rosa #FAB0DE, immer durchscheinend, als `--gruen/--orange/--rosa` in `neu.module.css`. App, alte Startseite, iPhone und Android behalten das bisherige Blau und die Glaskugel (`lib/orb.ts`), bis Stefan sich entscheidet.
-- Nello als Seide: `lib/seide.ts` (nach Stefans Aufnahme). Klein und frei gefaltet unten rechts (`NelloSeide`, nur `/neu`, öffnet den Chat), groß im Kopf, faltet sich wie der kleine, mit den Rechner-Ansichten im Glas (`Verwandlung.tsx`). Unter der Maus gibt die Seide nach und schlägt Wellen.
-- Wasser auf Nello: `lib/wasser.ts` (vereinzelte Tropfen, brechen das Bild, Maus wischt sie weg, Antippen spritzt). Endet, sobald gescrollt wird.
-- Überschrift: `Satz.tsx` wechselt fünf Sätze (`site.neu.s1` bis `s5`, `|` trennt Zeilen, höchstens vier) als flüssiges Glas. Suchmaschinen und Vorleser bekommen den ersten.
-- Kopf: `NeuKopf.tsx` (Aufbau und Menüs der alten Seite, Menüdaten gemeinsam in `lib/sitenav.ts`), `NeuAppHinweis.tsx` (sagt „Bald“, bis `NEXT_PUBLIC_APPSTORE_URL` gesetzt ist), Bewegung in `Regie.tsx`.
-- App-Bilder ohne Blau: `scripts/neu/farben.py` färbt die Originale um nach `public/media/neu/app/`. Neue App-Bilder also danach noch einmal umfärben. Die App selbst bleibt blau.
-- Abschnitt 2: Beim Scrollen breitet sich Nello zum Behälter aus, das App-Fenster kommt vor ihm nach vorn. **Regel Stefan: Nello bleibt immer als Behälter hinter dem Fenster, es steht nie frei.**
-- Auswahl neben Nello (`data-wahl`): Maus darüber oder antippen, eine Falte bringt die Ansicht auf die Seide, das Fenster darunter zeigt dieselbe. Reihenfolge in `ANSICHTEN` (NeuHero) und `BILD`/`HANDY` (Verwandlung) muss gleich sein.
+- Die alte Startseite `/` bleibt unverändert. `/neu` ist nicht verlinkt und steht auf noindex. Zweig `neue-startseite`. Aufbau nach Stefans Vorlage (raylight.app, Nachbau laut Stefan erlaubt). Alles liegt in `components/neu/`, Texte `site.neu.*`, Reihenfolge in `app/neu/page.tsx`: NeuHero, NeuStreifen, NeuFotos, NeuKarten, NeuNello, NeuSchluss, dazu NeuKopf, NeuAppHinweis, Regie.
+- Heller Look nur auf `/neu`: Papier #FDFDFD, Tinte #141414. Farben (Stefan, 30.12., abends): Hellblau `--hell`, Blau `--blau` #2B6FE0, Dunkelblau `--dunkel`, Rosa `--rosa`, Tasten blau `--taste` #0A74E8, nie schwarz, nie 3D, Pfeil nur als kleine Spitze. App, alte Startseite, iPhone und Android behalten Blau und Glaskugel (`lib/orb.ts`).
+- Nello als Seide: `lib/seide.ts`. Klein unten rechts (`NelloSeide`, öffnet den Chat), groß im Kopf mit den Rechner-Ansichten (`Verwandlung.tsx`). **Im Kopf fast farblos und in die Fläche geprägt wie das S in der App (iOS `Pressed`), ohne Wassertropfen** (Stefan: „weniger Farben, mehr Liquid Glass, seriöser"). `lib/wasser.ts` gibt es nicht mehr.
+- Überschrift: `Satz.tsx` wechselt fünf Sätze (`site.neu.s1` bis `s5`, `|` trennt Zeilen, höchstens vier) als flüssiges Glas. Sie steht oben fest und wächst nach unten; was darunter steht, rückt per `--frei` nach. Suchmaschinen und Vorleser bekommen den ersten Satz.
+- Kopf: `NeuKopf.tsx` zeigt die Kopfzeile der alten Website (`<SiteNav neu />`: flaches S in Schriftfarbe, am Handy S, blaue Start-Taste und zwei Striche, das Menü fährt aus wie bisher). Beim Scrollen weißes Glas. Schild „Neu im DACH-Raum" unter dem Logo, am Handy kurz und neben dem S, verschwindet beim Scrollen. Stile in `kopf.module.css`, die sich bewusst gegen `site-head.css` durchsetzen (am Handy verkleinert die alte Kopfzeile das Logo per zoom, siehe Kommentar dort).
+- App-Hinweis `NeuAppHinweis.tsx`: am Rechner unten links als flache Glaskarte, am Handy nach der Verwandlung unten. Sagt „Bald", bis `NEXT_PUBLIC_APPSTORE_URL` gesetzt ist. `Regie.tsx` zeigt ihn am Rechner nur, wenn er auch beim längsten Satz die Tasten nicht berührt.
+- Abschnitt 2: Beim Scrollen breitet sich Nello zum Behälter aus, das App-Fenster kommt vor ihm nach vorn. **Regel Stefan: Nello bleibt immer als Behälter hinter dem Fenster, es steht nie frei.** Im Behälter keine Farbstreifen.
+- Auswahl neben Nello (`data-wahl`, nur am Rechner; am Handy gibt es sie nicht): Reihenfolge in `ANSICHTEN` (NeuHero) und `BILD`/`HANDY` (Verwandlung) muss gleich sein.
 - `/neu` ist immer hell, auch wenn jemand die Website auf Dunkel gestellt hat (`lib/theme.ts` und `THEME_INIT` in `layout.tsx`).
-- Logo in Seidenfarben nur auf `/neu` (`<Logo seide>`, `scripts/neu/logo.py`). Knöpfe dort klein und rund.
-- Abschnitt „Alles für deinen Betrieb“ mit aufklappenden Streifen (`NeuStreifen.tsx`, Vorlage raylight.app „Made in Raylight“). Texte und Beispieldaten stammen von der alten Startseite, Preise aus `lib/tarif.ts`.
-- Bilder auf der Seide: `scripts/neu/wand.html` ändern, dann `node scripts/neu/wand.cjs && python3 scripts/neu/farben.py wand`.
-- Statt der Kundenlogos der Vorlage stehen die Konnektoren, wir nennen keine fremden Kunden.
+- Streifen „Alles für deinen Betrieb" (`NeuStreifen.tsx`): Texte und Beispieldaten von der alten Startseite, Preise aus `lib/tarif.ts`. Feld Standort: echte Google-Karte (`NeuOrt.tsx`, lädt erst nach Einwilligung oder Klick, sonst gezeichneter Plan) mit der Glasnadel der App (`GlasNadel.tsx`) und Ankunfts-Szene.
+- Fotos (`NeuFotos.tsx`): zwei laufende Reihen aus `public/photos/neu/`. Die Bilder `studio-putzfee` und `handy-arbeit` zeigen noch den alten Namen Schifta und fehlen deshalb.
+- Abschnitt 4 (`NeuKarten.tsx`, `motion.module.css`): drei Karten mit bewegten Szenen, reines CSS, laufen nur, solange man sie sieht (`data-laeuft` aus Regie), mit „Bewegung reduzieren" steht der Endzustand.
+- Danach `NeuNello.tsx` (Inhalt der alten Startseite, mit Stimme) und `NeuSchluss.tsx` (Türschild mit QR-Code, Schlusssatz, Tasten).
+- Bilder auf der Seide: `scripts/neu/wand.html` ändern, dann `node scripts/neu/wand.cjs`.
+- Statt der Kundenlogos der Vorlage stehen die Konnektoren, wir nennen keine fremden Kunden. Im Satz oben sind ihre Zeichen nur leicht gefärbt.
+- Gemeinsam mit der alten Website genutzt und um einen Schalter erweitert (Vorgabe aus, alte Seite unverändert): `SiteNav` (`neu`), `Logo` (`flach`, `SFlach`), `AgentKopieren` (`vorn`).
+- OFFEN: Stefans Abnahme; danach verlinken, noindex entfernen und live stellen. Noch nicht auf echtem iPhone, Mac und Safari geprüft.
 
 ## 30.12.2026: Absturz der iPhone-App behoben, Bilder für den App Store
 - `NelloOrb.swift`: Beim ersten Aufbau der Kugel rief die App im Rückruf von Metal gleich wieder Metal auf und stürzte manchmal ab, gesehen auf dem iPad beim Öffnen eines Objekts. Der zweite Schritt läuft jetzt außerhalb des Rückrufs. OFFEN: Nachweis auf dem iPad fehlt, GitHub hatte in der Nacht keinen Mac. Dafür `store-bilder.yml` starten mit iPad-Szenen `6 38 38 38 38 38 38 38 38 77`; es darf keine `absturz.txt` entstehen.

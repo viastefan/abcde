@@ -1,32 +1,42 @@
+import { Fragment, type CSSProperties } from "react";
 import Link from "next/link";
 import BrandLogo, { BRAND_NAME, type BrandId } from "@/components/BrandLogo";
+import HeroDownload from "@/components/HeroDownload";
 import { getServerT } from "@/lib/i18n/server";
+import NelloSeide from "./NelloSeide";
 import Verwandlung from "./Verwandlung";
 import Satz from "./Satz";
 import s from "./neu.module.css";
 
 const KI: BrandId[] = ["claude", "openai", "meta", "cursor", "gemini", "mcp"];
+/** Farbe der Zeichen im Satz unter der Überschrift, wie auf der alten Startseite. */
+const FARBE: Partial<Record<BrandId, string>> = { claude: "#d97757", openai: "#141414", meta: "#0866ff", cursor: "#141414", gemini: "#7d6bd6" };
 /** Reihenfolge wie BILD in Verwandlung.tsx */
 const ANSICHTEN = ["site.neu.alle", "site.hb.schicht", "site.hb.plan", "site.hb.team", "site.hb.objekte"] as const;
 
-/** Erster und zweiter Abschnitt der neuen Startseite (beim Scrollen wird aus der Kugel das App-Fenster, siehe Verwandlung): Satz und Start links, Nello mit der App in der Mitte, rechts an seiner Rundung die Auswahl der Ansichten. Aufbau nach Stefans Vorlage (30.12.2026). */
+/** Erster und zweiter Abschnitt der neuen Startseite (beim Scrollen wird aus der Kugel das App-Fenster, siehe Verwandlung): Satz und Start links, Nello mit der App in der Mitte, rechts an seiner Rundung die Auswahl der Ansichten. Aufbau nach Stefans Vorlage (30.12.2026). Am Handy liegt der Text unter Nello auf einem Blatt aus Glas, die Auswahl entfällt dort. */
 export default async function NeuHero() {
   const { t } = await getServerT();
+  const saetze = [1, 2, 3, 4, 5].map((i) => t(`site.neu.s${i}`)), zeilen = saetze.map((x) => x.split("|").length);
+  const [vor, nach] = t("site.hero.with").split("{a}"), wer = KI.filter((k) => k in FARBE);
   return (
     <Verwandlung titel={t("site.hb.schicht")} aria={t("site.hb.aria")}>
-    <section className={s.hero}>
+    <section className={s.hero} style={{ "--frei": Math.max(...zeilen) - zeilen[0] } as CSSProperties}>
       <div className={s.mitte}>
         <div className={s.links}>
-          <Satz saetze={[1, 2, 3, 4, 5].map((i) => t(`site.neu.s${i}`))} />
-          <p>{t("site.neu.p1")}<br />{t("site.neu.p2")}</p>
-          <div className={s.tasten}>
+          <Satz saetze={saetze} />
+          <p>
+            {vor}<span className={s.imsatz} aria-hidden><NelloSeide size={30} ruhe={0.8} /></span>{nach}{" "}
+            {wer.map((id, i) => <Fragment key={id}><span className={s.ki} style={{ "--f": FARBE[id] } as CSSProperties}><BrandLogo id={id} size={19} />{BRAND_NAME[id]}{i < wer.length - 1 ? "," : "."}</span>{" "}</Fragment>)}
+          </p>
+          <div className={s.tasten} data-neu-tasten>
             <Link prefetch={false} href="/register?von=neu" className={s.start}>{t("site.cta.start")}</Link>
-            <Link prefetch={false} href="/funktionen" className={s.zweite}>{t("site.neu.mehr")}</Link>
+            <HeroDownload className={s.zweite} />
           </div>
         </div>
         <div className={s.kugel} data-kugel aria-hidden />
         <div className={s.wahl} role="group" aria-label={t("site.hb.geraet")}>
-          {ANSICHTEN.map((k, i) => <button key={k} type="button" data-wahl aria-pressed={i === 0}>{t(k)}</button>)}
+          {ANSICHTEN.map((k, i) => <button key={k} type="button" data-wahl aria-pressed={i === 0} aria-label={t(k)}>{t(k)}</button>)}
         </div>
       </div>
 

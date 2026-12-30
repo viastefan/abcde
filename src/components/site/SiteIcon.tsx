@@ -20,8 +20,8 @@ const TON: Record<string, [string, string, string]> = {
 
 /** Dieselben Verläufe in Nellos Seidenfarben (Probe auf /neu). */
 const SEIDE: Record<string, [string, string, string]> = {
-  blau: ["#8fe06a", "#4fbf2c", "#f0a51f"], stahl: ["#ffc35c", "#f39a1c", "#ee7fb6"], gruen: ["#a5e788", "#55c531", "#3fa51f"],
-  violett: ["#f7a8d6", "#ec79b8", "#f5a13a"], bernstein: ["#ffc868", "#f59d1f", "#ef8a4f"], rose: ["#fab0de", "#ea6fb0", "#f39a4c"],
+  blau: ["#8fd0ff", "#4b9bf0", "#2a55c8"], stahl: ["#5b8df0", "#2a55c8", "#1c3a94"], gruen: ["#7cc4ff", "#3f86ea", "#2f62d6"],
+  violett: ["#fbb4dd", "#c79af0", "#6f8df0"], bernstein: ["#7cc4ff", "#5a86ee", "#c79af0"], rose: ["#fbb4dd", "#ee8cc6", "#8f8df0"],
 };
 
 export default function SiteIcon({ name, size = 44, className = "", seide = false }: { name: string; size?: number; className?: string; seide?: boolean }) {

@@ -1,5 +1,5 @@
 /**
- * Nello als Seide (Stefan, 30.12.2026, Aufnahme 14:58; Probe auf /neu): eine durchsichtige Scheibe in Grün, Orange und Rosa, die sich
+ * Nello als Seide (Stefan, 30.12.2026, Aufnahme 14:58; Probe auf /neu): eine durchsichtige Scheibe in Hellblau, Dunkelblau und Rosa (im Kopf der Seite fast farblos und in die Fläche geprägt wie das S in der App), die sich
  * in einem unsichtbaren Ball dreht und faltet. Jeder Punkt wird nur gedreht, nie verschoben: der Rand liegt immer auf dem Kreis.
  * Flach ist die Farbe zart, von der Seite gesehen wird sie satt, wie bei echtem Stoff.
  * Dieselbe Rechnung zeichnet den kleinen Nello (NelloSeide) und den großen im Kopf mit den App-Ansichten (Verwandlung).
@@ -84,16 +84,20 @@ vec4 bild(vec2 x, float unscharf){
 void main(){
   float r = length(m);
   gx = dFdx(m); gy = dFdy(m); gx = gx/max(1., length(gx)*12.); gy = gy/max(1., length(gy)*12.);
-  // Farbband quer über den Stoff: links Grün, in der Mitte Orange, rechts Rosa. Es wandert und dreht langsam.
+  // Farbband quer über den Stoff: links Hellblau, in der Mitte Dunkelblau, rechts Rosa (Stefan, 30.12.2026). Es wandert und dreht langsam.
   float d = .25*sin(t*.13);
   float x = dot(m, vec2(cos(d), sin(d))), y = dot(m, vec2(-sin(d), cos(d)));
   float u = x + .2*sin(1.9*y + t*.27) + .14*sin(t*.19 + 1.);
-  vec3 c = mix(vec3(.36, .86, .16), vec3(.86, .85, .05), smoothstep(-.22, .06, u));
-  c = mix(c, vec3(1., .67, .17), smoothstep(-.02, .16, u));
-  c = mix(c, vec3(1., .70, .62), smoothstep(.16, .42, u));
-  c = mix(c, vec3(.98, .69, .87), smoothstep(.36, .72, u));
+  vec3 c = mix(vec3(.36, .74, 1.), vec3(.16, .50, .98), smoothstep(-.24, .04, u));
+  c = mix(c, vec3(.07, .20, .68), smoothstep(-.04, .13, u));
+  c = mix(c, vec3(.62, .56, .97), smoothstep(.15, .36, u));
+  c = mix(c, vec3(.98, .67, .87), smoothstep(.32, .64, u));
   float dichte = .05 + .3*exp(-pow((u + .2)/.36, 2.)) + .42*exp(-pow((u - .12)/.17, 2.)) + .17*smoothstep(.1, .6, u);
   dichte *= mix(1., .72 + .28*sin(1.4*y - t*.2), .8);
+  // Als Behälter hinter der App: ein ruhiger Schimmer ohne Farbstreifen (Stefan, 30.12.2026).
+  float flach = smoothstep(.35, .95, auf), weit = smoothstep(-1.1, 1.1, m.x + .3*m.y + .1*sin(1.6*m.y + t*.2));
+  c = mix(c, mix(mix(vec3(.36, .74, 1.), vec3(.52, .66, .99), smoothstep(0., .5, weit)), vec3(.98, .70, .88), smoothstep(.45, 1., weit)), flach);
+  dichte = mix(dichte, .2 + .03*sin(1.4*y - t*.2), flach);
   float dicke = min(1./max(abs(nz), .1), 7.);
   float s = 1. - exp(-dichte*kraft*(.55*dicke + .45*dicke*dicke*.5 + .25)*mix(1., 1.25, auf));
   // Haarfeine Lichtkante, damit der Rand auf Weiß steht.
@@ -123,11 +127,22 @@ void main(){
     float da = bilder*(1. - smoothstep(mix(.8, .95, einer), mix(.995, 1., einer), e))*smoothstep(.12, .5, abs(nz));
     farbe *= da; deckung *= da;
     // Der Stoff liegt hauchdünn über den Bildern, in den Falten kräftig.
-    float ueber = s*mix(1., mix(.34, .1, einer), deckung*smoothstep(.45, .95, abs(nz)));
-    f = vec4(c*ueber + farbe*(1. - ueber), ueber + deckung*(1. - ueber));
+    // In die Fläche geprägt wie das S in der App (Stefan, 30.12.2026; iOS Pressed): fast farblos, innen ein weicher Schatten von oben, unten eine helle Kante.
+    float glasig = 1. - smoothstep(.2, .7, auf);
+    vec3 cg = mix(c, vec3(.93, .95, .98), .86*glasig);
+    float ueber = s*mix(1., mix(.34, .1, einer), deckung*smoothstep(.45, .95, abs(nz)))*mix(1., .36, glasig);
+    f = vec4(cg*ueber + farbe*(1. - ueber), ueber + deckung*(1. - ueber));
+    f += vec4(vec3(.95, .96, .98), 1.)*(.5*smoothstep(.7, .98, e)*glasig*bilder)*(1. - f.a);   // Körper am Rand: fast Weiß
   }
-  // Glasglanz oben links, wandert mit den Falten
-  float gl = bilder*exp(-pow((r - .9)/.045, 2.))*pow(max(dot(m/max(r, .001), vec2(-.55, .835)), 0.), 7.)*.75;
+  // Prägung: Schatten innen an der oberen Kante, Licht an der unteren, dazu ab und zu ein ruhiges Licht, das quer darüber wandert.
+  vec2 hin = m/max(r, .001); float klar = bilder*(1. - smoothstep(.2, .7, auf));
+  float dunkel = klar*.3*smoothstep(.66, 1., r)*pow(max(dot(hin, vec2(-.3, .954)), 0.), 1.4);
+  f = vec4(f.rgb*(1. - dunkel), dunkel + f.a*(1. - dunkel));
+  float gl = klar*exp(-pow((r - .975)/.02, 2.))*pow(max(dot(hin, vec2(.3, -.954)), 0.), .8);
+  gl += klar*.16*exp(-pow((r - .99)/.008, 2.));
+  float zug = fract(t/7.), wo = mix(-1.9, 1.9, smoothstep(0., .42, zug));
+  gl += klar*.2*exp(-pow((dot(m, vec2(.927, .375)) - wo)/.3, 2.));
+  gl = min(gl, 1.);
   f = f*(1. - gl) + vec4(gl);
   // Ecken des Behälters
   vec2 k = abs(q) - halb + ecke;

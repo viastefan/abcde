@@ -15,6 +15,7 @@ export default function Satz({ saetze }: { saetze: string[] }) {
     const tinte = h.querySelector("feFuncA")!, weich = h.querySelector("feGaussianBlur")!, unruhe = h.querySelector("feTurbulence")!;
     const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)");
     let nr = 0, phase = 0, zeit = 0, vorher = 0, bild = 0, sichtbar = true, halt = false, takt = 0;
+    const feld = h.closest<HTMLElement>("section")!, rueck = () => feld.style.setProperty("--frei", String(Number(h.dataset.zeilen) - teile[nr].children.length)); // Zeilen, die der Satz nicht braucht
     const AUS = 0.55, EIN = 1.5;
     /** x: 1 flüssig, 0 fest. */
     const setzen = (el: HTMLElement, x: number, rein: boolean) => {
@@ -41,7 +42,7 @@ export default function Satz({ saetze }: { saetze: string[] }) {
       else if (phase === 1) {
         const x = zeit / AUS;
         if (x < 1) setzen(el, x * x, false);
-        else { setzen(el, 0, false); delete el.dataset.an; nr = (nr + 1) % teile.length; teile[nr].dataset.an = ""; phase = 2; zeit = 0; setzen(teile[nr], 1, true); }
+        else { setzen(el, 0, false); delete el.dataset.an; nr = (nr + 1) % teile.length; teile[nr].dataset.an = ""; rueck(); phase = 2; zeit = 0; setzen(teile[nr], 1, true); }
       } else if (phase === 2) {
         const x = 1 - Math.min(1, zeit / EIN);
         setzen(el, x * x * (3 - 2 * x), true);
@@ -58,7 +59,7 @@ export default function Satz({ saetze }: { saetze: string[] }) {
     return () => { cancelAnimationFrame(bild); blick.disconnect(); h.removeEventListener("pointerenter", drauf); h.removeEventListener("pointerleave", weg); document.removeEventListener("visibilitychange", schalten); ruhig.removeEventListener("change", schalten); };
   }, []);
   return (
-    <h1 ref={ref} className={s.satz} aria-label={saetze[0].replaceAll("|", " ")}>
+    <h1 ref={ref} className={s.satz} data-zeilen={Math.max(...saetze.map((x) => x.split("|").length))} aria-label={saetze[0].replaceAll("|", " ")}>
       {saetze.map((x, i) => <span key={x} aria-hidden data-satz data-an={i === 0 ? "" : undefined}>{x.split("|").map((z) => <span key={z}>{z}</span>)}</span>)}
       <svg width="0" height="0" aria-hidden focusable="false">
         <filter id="neu-glas" x="-15%" y="-25%" width="130%" height="150%" colorInterpolationFilters="sRGB">
@@ -68,9 +69,9 @@ export default function Satz({ saetze }: { saetze: string[] }) {
           <feDisplacementMap in="SourceAlpha" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" result="b" />
           <feDisplacementMap in="SourceAlpha" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" result="c" />
           <feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" result="d" />
-          <feFlood floodColor="#5cdb29" floodOpacity=".8" /><feComposite in2="a" operator="in" result="fa" />
-          <feFlood floodColor="#ffab2b" floodOpacity=".8" /><feComposite in2="b" operator="in" result="fb" />
-          <feFlood floodColor="#f78fcd" floodOpacity=".85" /><feComposite in2="c" operator="in" result="fc" />
+          <feFlood floodColor="#6cc0ff" floodOpacity=".8" /><feComposite in2="a" operator="in" result="fa" />
+          <feFlood floodColor="#1d45b8" floodOpacity=".8" /><feComposite in2="b" operator="in" result="fb" />
+          <feFlood floodColor="#f79fd3" floodOpacity=".85" /><feComposite in2="c" operator="in" result="fc" />
           <feComponentTransfer in="d" result="t"><feFuncA type="linear" slope="1" /></feComponentTransfer>
           {/* Glanz auf der gewölbten Oberfläche */}
           <feGaussianBlur in="c" stdDeviation="2" result="h" />
