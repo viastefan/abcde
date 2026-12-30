@@ -5,6 +5,14 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 30.12.2026, 04:00: Vercel-Kosten nachgesehen (im Dashboard, nichts live)
+Gelesen im Abrechnungszeitraum 26.12.–26.01.: fest 40 $ im Monat (Pro 20 $ + „Flat Rate CDN 10M" 20 $). Vom 20-$-Guthaben nach vier Tagen 16,34 $ weg: Vercel Agent 6,03 $ (automatische Code-Prüfung jeder Pull-Anfrage bei forma.si), Deployment-Speicher 3,20 $ + Funktions-Speicher 2,35 $ (alte Stände aller Projekte, 30 Tage Aufbewahrung), Blob 2,49 $, Funktionen 1,90 $, Bauen 0,28 $. Anfragen: 6,0 Mio., davon 5,54 Mio. Stundello, fast alle am 26.–28.12. (3,1 / 2,0 / 0,85 Mio.), seit 29.12. rund 28.000 am Tag über alle Projekte. Woher die Flut kam, lässt sich nicht mehr nachlesen (Protokoll reicht 24 Stunden zurück).
+- Geändert: automatische Code-Prüfung des Vercel Agent aus (Agent → Code Reviews); gleichzeitige Builds für alle Projekte aus (Team → Build and Deployment).
+- Offen, wartet auf Stefans Ja: Aufbewahrung alter Stände auf 1 Tag für alle Projekte (Team → Build and Deployment → Deployment Retention Policy, Haken „alle bestehenden Projekte"). Die laufenden Seiten und die letzten 20 Stände je Projekt bleiben. Ohne das läuft der Speicher mit rund 1,40 $ am Tag weiter.
+- Offen: „Flat Rate CDN" (20 $) lässt sich erst abwählen, wenn die Anfragen unter 1 Mio. im Monat bleiben; Vercel zeigt die Stufe „Included" noch als überschritten. Liegt der Zeitraum über 10 Mio., droht die 100-$-Stufe.
+- Ausgabengrenze steht auf 20 $ Zusatzkosten, dann pausiert Vercel alle Projekte (auch Kundenseiten). Nicht angefasst.
+- Android-Gerätetest (CI) scheitert bei „Demo ansehen" am Live-Server, Build selbst grün. Kein Eintrag im Server-Protokoll, vermutlich weist Vercels Firewall die Testgeräte ab.
+
 ## 30.12.2026, 03:00: Start nur am Objekt, Aufträge 28.–30.12. als Liste (auf main, NICHT live)
 - **Alle offenen Aufträge von Stefan stehen einzeln in `docs/auftraege-2026-12-30.md`.** Dort abhaken, nichts streichen. Reihenfolge: Kosten und Fehler, Schichtstart, Schicht-Ende, Nello, iPhone, Web-App, Website.
 - **Stefan, 29.12., 16:04: nichts mehr über Vercel veröffentlichen, auch kein `live.sh`.** Lokal bauen, Bilder in den Chat. Höchstens 20 € im Monat.
