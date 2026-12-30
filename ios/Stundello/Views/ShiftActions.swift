@@ -351,7 +351,7 @@ struct ShiftRequestForm: View {
     private var box: some View {
         VStack(alignment: .leading, spacing: 8) {
             TextField(action == .frage ? T("Was möchtest du wissen?") : T("Kurzer Grund (wenn du magst)"), text: $note, axis: .vertical)
-                .lineLimit(2...6).focused($typing)
+                .lineLimit(2...8).focused($typing)
                 .font(.pt(17, .medium)).foregroundStyle(Palette.ink)
             HStack {
                 if talk.on { Text(T("Ich höre zu …")).font(.pt(14, .semibold)).foregroundStyle(Palette.link).transition(.opacity) }

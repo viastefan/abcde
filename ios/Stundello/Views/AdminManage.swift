@@ -146,7 +146,7 @@ struct SiteEditorSheet: View {
                 }
                 SiteFilesField(site: existing?.name ?? "", drafts: $files)
                 FormRow(id: "note", symbol: "i3d-schluessel", title: T("Hinweis fürs Team"), value: note, open: $open) {
-                    TextField(T("Schlüssel, Zugang, Besonderheiten"), text: $note, axis: .vertical).lineLimit(1...6).fieldStyle()
+                    TextField(T("Schlüssel, Zugang, Besonderheiten"), text: $note, axis: .vertical).lineLimit(2...8).fieldStyle()
                 }
             }
         }
@@ -791,6 +791,7 @@ struct PayrollAdminView: View {
 
     /// Eine Person je Karte (neu 26.12.2026, 12:05): Name und Betrag stehen auf einer Linie, Zeiten und Stand darunter. Was noch
     /// fehlt, ist je eine Zeile zum Antippen und führt genau dorthin. Kein Umbruch in einer Marke, kein Strich statt eines Betrags.
+    private var mainLine: String? { lines.first { $0.status == "offen" || $0.status == "freigegeben" }?.id }
     private func lineCard(_ l: WageLineItem) -> some View {
         let noRate = l.status == "ohne-vertrag", n = l.shifts ?? 0, open = l.shiftsOpen ?? 0
         let facts = [hours(l.minutes ?? 0), n == 1 ? T("1 Schicht") : "\(n) \(T("Schichten"))"] + (l.hourlyRate.map { [Money.eur($0) + "/h"] } ?? [])
@@ -822,11 +823,11 @@ struct PayrollAdminView: View {
                 HStack(spacing: 8) {
                     switch l.status {
                     case "offen":
-                        action(T("Freigeben"), filled: n == 0) { confirmApprove = l }
-                        if n > 0 { action(T("Ausgezahlt"), filled: true) { payFor = l } }
+                        action(T("Freigeben"), filled: n == 0 && l.id == mainLine) { confirmApprove = l }
+                        if n > 0 { action(T("Ausgezahlt"), filled: l.id == mainLine) { payFor = l } }
                     default:
                         action(T("Zurücknehmen"), filled: false) { act("revoke", l) }
-                        action(T("Als ausgezahlt"), filled: true) { payFor = l }
+                        action(T("Als ausgezahlt"), filled: l.id == mainLine) { payFor = l }
                     }
                 }
             }

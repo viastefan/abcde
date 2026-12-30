@@ -78,9 +78,31 @@ struct ShiftDetailSheet: View {
             .sorted { $0.startAt < $1.startAt }
     }
 
+    /// Tätigkeit des Einsatzes (z. B. „Klos"), wenn sie nicht schon der Objektname ist.
+    private var job: String? {
+        let t = (detailEntry?.title ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return t.isEmpty || t.lowercased() == title.lowercased() ? nil : t
+    }
+
+    /// Aufgaben zu diesem Einsatz: am selben Objekt, für diese Person oder alle, an dem Tag oder noch offen von früher.
     private var tasksHere: [SchiftaTask] {
-        guard let name = siteName?.lowercased(), !name.isEmpty else { return [] }
-        return state.tasks.filter { ($0.siteName ?? "").lowercased() == name && ($0.date ?? "") <= Fmt.dayKey(Date()) }
+        let name = (siteName ?? "").trimmingCharacters(in: .whitespaces).lowercased()
+        guard !name.isEmpty else { return [] }
+        let day = entry?.date ?? Fmt.dayKey(Date())
+        let mail = (entry?.userEmail ?? state.me?.email ?? "").lowercased()
+        let raw = state.tasks.filter { t in
+            let who = (t.forEmail ?? "").lowercased(), d = t.date ?? ""
+            guard (t.siteName ?? "").trimmingCharacters(in: .whitespaces).lowercased() == name, who.isEmpty || who == mail else { return false }
+            return d == day || (d < day && t.needsWork)
+        }
+        // Wiederkehrendes mit gleichem Titel nur einmal: die neueste.
+        var newest: [String: SchiftaTask] = [:]
+        for t in raw {
+            let k = (t.title ?? "").lowercased()
+            if (newest[k]?.date ?? "") <= (t.date ?? "") { newest[k] = t }
+        }
+        let keep = Set(newest.values.map(\.id))
+        return raw.filter { keep.contains($0.id) }
     }
 
     private var title: String {
@@ -96,13 +118,13 @@ struct ShiftDetailSheet: View {
                     // darunter die eine Taste, dann was man tun kann, der Weg, wer dabei ist und was hier zählt.
                     header
                     if isLive, let active { liveCard(active) } else if canStart { startCard }
+                    if !tasksHere.isEmpty { tasksCard }
                     if let e = detailEntry { ShiftActionsBlock(entry: e, live: isLive, model: info) }
                     if site != nil { ShiftMapPreview(site: site, showsDistance: true, onRoute: { if let site { route(site) } }) }
                     if let s = site { toSite(s) }
                     if let i = info.info { ShiftPeopleBlock(info: i) }
-                    if let n = siteName, !n.isEmpty { RoomsSection(site: n, quiet: true); OnSiteSection(site: n, quiet: true) }
+                    if let n = siteName, !n.isEmpty { RoomsSection(site: n, quiet: true, soft: true); OnSiteSection(site: n, quiet: true) }
                     if !foreign, !todayShifts.isEmpty, entry == nil || entry?.date == Fmt.dayKey(Date()) { timesheetCard }
-                    if !tasksHere.isEmpty { tasksCard }
                     if detailEntry == nil { EmployerCard() }
                     if let note = entry?.note, !note.isEmpty {
                         Card(padding: 18) {
@@ -155,6 +177,7 @@ struct ShiftDetailSheet: View {
                 VStack(alignment: .leading, spacing: 1) {
                     if !isLive, let when = whenLine { Text(entry?.isNow() == true ? T("Jetzt") : when).font(.pt(14, .semibold)).foregroundStyle(Palette.soft) }
                     Text(title).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
+                    if let job { Text(job).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1) }
                 }
                 Spacer(minLength: 0)
             }
@@ -372,9 +395,14 @@ struct ShiftDetailSheet: View {
     // MARK: Aufgaben am Objekt
 
     private var tasksCard: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            label(T("Aufgaben hier"))
-            ForEach(tasksHere.prefix(6)) { task in TaskRowView(task: task) }
+        VStack(alignment: .leading, spacing: Metrics.headingGap) {
+            SectionTitle(text: T("Aufgaben"))
+            Card(padding: 18) {
+                VStack(alignment: .leading, spacing: 16) {
+                    ForEach(tasksHere) { task in TaskRowView(task: task, hideSite: true) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
     }
 }

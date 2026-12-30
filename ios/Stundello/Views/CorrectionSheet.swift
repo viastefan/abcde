@@ -113,7 +113,7 @@ struct CorrectionSheet: View {
                 FormRow(id: "why", symbol: "i3d-chat", title: T("Grund"), value: reason, missing: reason.isEmpty, open: $open) {
                     VStack(alignment: .leading, spacing: 10) {
                         WrapRow(spacing: 8) { ForEach(reasons, id: \.self) { r in PickChip(r, on: reason == r) { reason = r } } }
-                        TextField(T("Eigener Grund"), text: $reason, axis: .vertical).lineLimit(1...3).fieldStyle()
+                        TextField(T("Eigener Grund"), text: $reason, axis: .vertical).lineLimit(2...8).fieldStyle()
                     }
                 }
             }

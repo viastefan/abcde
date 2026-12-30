@@ -707,7 +707,7 @@ private struct DeviceLoanSheet: View {
                     WrapRow(spacing: 8) { ForEach(Loan.ways, id: \.self) { w in PickChip(Loan.way(w), on: back == w) { back = w } } }
                 }
             }
-            TextField(T("Wo steht es genau, wer hat den Schlüssel?"), text: $note, axis: .vertical).lineLimit(1...4).fieldStyle()
+            TextField(T("Wo steht es genau, wer hat den Schlüssel?"), text: $note, axis: .vertical).lineLimit(2...8).fieldStyle()
         }
         .onAppear {
             guard let l = device.loan else { open = "site"; return }
@@ -795,12 +795,12 @@ struct DeviceFormSheet: View {
                         }
                         TextField(T("Anleitung, ein Schritt pro Zeile"), text: $steps, axis: .vertical).lineLimit(3...12).fieldStyle()
                         TextField(T("Pflege, ein Punkt pro Zeile"), text: $care, axis: .vertical).lineLimit(2...8).fieldStyle()
-                        TextField(T("Warnung"), text: $safety, axis: .vertical).lineLimit(1...4).fieldStyle()
+                        TextField(T("Warnung"), text: $safety, axis: .vertical).lineLimit(2...8).fieldStyle()
                         TextField(T("Link zur Anleitung des Herstellers"), text: $manual).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled().fieldStyle()
                     }
                 }
                 FormRow(id: "note", symbol: "i3d-chat", title: T("Notiz"), value: note, open: $open) {
-                    TextField(T("Notiz, zum Beispiel wo es steht"), text: $note, axis: .vertical).lineLimit(1...4).fieldStyle()
+                    TextField(T("Notiz, zum Beispiel wo es steht"), text: $note, axis: .vertical).lineLimit(2...8).fieldStyle()
                 }
             }
         }

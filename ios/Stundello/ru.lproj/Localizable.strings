@@ -2872,3 +2872,15 @@
 "Koralle" = "Коралл";
 "Wiese" = "Луг";
 "Abend" = "Вечер";
+"%d Schichten freigeben?" = "Одобрить смены: %d?";
+"1 Schicht freigeben?" = "Одобрить 1 смену?";
+"Adresse und Kontakt werden sichtbar." = "Адрес и контакт станут видны.";
+"Alle bekommen eine Nachricht." = "Все получат сообщение.";
+"Auftrag zusagen?" = "Подтвердить заказ?";
+"Die Zeit ist dann fest." = "Время будет зафиксировано.";
+"Die Zeiten sind dann fest." = "Время будет зафиксировано.";
+"Ein Beleg zur Zusage entsteht." = "Будет создано подтверждение.";
+"Preis" = "Цена";
+"Sie zählen für den Lohn." = "Они идут в зарплату.";
+"Sie zählt für den Lohn." = "Оно идёт в зарплату.";
+"Trotzdem freigeben?" = "Всё равно одобрить?";

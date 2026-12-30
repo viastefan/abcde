@@ -88,7 +88,7 @@ struct FarStartSheet: View {
             }
         }
         if why == .woanders, !settled {
-            TextField(T("Kurz, wo du bist (freiwillig)"), text: $note, axis: .vertical).lineLimit(1...3).font(Typo.body)
+            TextField(T("Kurz, wo du bist (freiwillig)"), text: $note, axis: .vertical).lineLimit(2...8).font(Typo.body)
                 .padding(.horizontal, 16).padding(.vertical, 13).background(Palette.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
         if let line = hint {

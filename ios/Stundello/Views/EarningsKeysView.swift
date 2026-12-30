@@ -82,8 +82,8 @@ struct EarningsView: View {
                         }
                         NavigationLink { PayrollAdminView() } label: {
                             Label(T("Löhne freigeben und auszahlen"), systemImage: "arrow.right")
-                                .font(.pt(16, .heavy)).foregroundStyle(Palette.keyGlyph)
-                                .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
+                                .font(.pt(16, .heavy)).foregroundStyle(open > 0 ? Palette.ink : Palette.keyGlyph)
+                                .frame(maxWidth: .infinity, minHeight: 48).background(open > 0 ? AnyShapeStyle(Palette.fill) : Palette.key, in: Capsule())
                         }.buttonStyle(PressStyle())
                     }
                 }
@@ -427,7 +427,7 @@ struct KeyAddSheet: View {
                 .scrollClipDisabled()
                 TextField(T("Bezeichnung, z. B. Haupteingang"), text: $label).fieldStyle()
                 Stepper(value: $count, in: 1...20) { Text(T("%d Stück", count)).font(Typo.strong).foregroundStyle(Palette.ink) }
-                TextField(T("Notiz (optional)"), text: $note, axis: .vertical).lineLimit(1...3).fieldStyle()
+                TextField(T("Notiz (optional)"), text: $note, axis: .vertical).lineLimit(2...8).fieldStyle()
                 Button { save() } label: {
                     Group { if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(T("Anlegen")) } }
                         .font(.pt(19, .heavy)).foregroundStyle(Palette.keyGlyph)

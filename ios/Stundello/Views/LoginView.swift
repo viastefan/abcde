@@ -272,7 +272,7 @@ struct LoginView: View {
 }
 
 /// Sechs ruhige Felder für den Code, wie auf der Website. Das nächste Feld
-/// ist hervorgehoben, ein falscher Code färbt alle leise rot.
+/// ist neutral hervorgehoben, ein falscher Code färbt alle leise rot.
 private struct CodeBoxes: View {
     let code: String
     let active: Bool
@@ -281,7 +281,7 @@ private struct CodeBoxes: View {
     var body: some View {
         let digits = Array(code)
         HStack(spacing: 8) {
-            // Sechs gleich breite Felder ohne Rahmen; das nächste ist im Blau der App getönt (Stefan, 26.12.2026, 10:45).
+            // Sechs gleich breite Felder ohne Rahmen; das nächste ist etwas dunkler, ohne Farbe (Stefan, 30.12.2026).
             ForEach(0..<6, id: \.self) { i in
                 let next = active && !failed && i == min(digits.count, 5)
                 let filled = i < digits.count
@@ -293,7 +293,7 @@ private struct CodeBoxes: View {
                     .foregroundStyle(failed ? Palette.danger : Palette.ink)
                     .frame(maxWidth: .infinity, minHeight: 62)
                     .background(Palette.lift, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    .overlay { if failed || next { RoundedRectangle(cornerRadius: 20, style: .continuous).fill(failed ? Palette.danger.opacity(0.10) : Palette.calm.opacity(0.18)) } }
+                    .overlay { if failed || next { RoundedRectangle(cornerRadius: 20, style: .continuous).fill(failed ? Palette.danger.opacity(0.10) : Palette.ink.opacity(0.08)) } }
             }
         }
         .animation(.schifta, value: code)

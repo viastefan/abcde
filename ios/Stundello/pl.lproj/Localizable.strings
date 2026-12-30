@@ -2872,3 +2872,15 @@
 "Koralle" = "Koral";
 "Wiese" = "Łąka";
 "Abend" = "Wieczór";
+"%d Schichten freigeben?" = "Zatwierdzić zmiany: %d?";
+"1 Schicht freigeben?" = "Zatwierdzić 1 zmianę?";
+"Adresse und Kontakt werden sichtbar." = "Adres i kontakt będą widoczne.";
+"Alle bekommen eine Nachricht." = "Wszyscy dostaną wiadomość.";
+"Auftrag zusagen?" = "Potwierdzić zlecenie?";
+"Die Zeit ist dann fest." = "Czas zostanie zablokowany.";
+"Die Zeiten sind dann fest." = "Czasy zostaną zablokowane.";
+"Ein Beleg zur Zusage entsteht." = "Powstanie potwierdzenie zlecenia.";
+"Preis" = "Cena";
+"Sie zählen für den Lohn." = "Liczą się do wypłaty.";
+"Sie zählt für den Lohn." = "Liczy się do wypłaty.";
+"Trotzdem freigeben?" = "Zatwierdzić mimo to?";
