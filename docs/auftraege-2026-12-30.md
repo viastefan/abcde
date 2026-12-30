@@ -233,3 +233,4 @@ Berichte je Agent: `docs/team-2026-12-30/n1.md` … `n10.md`, Antworten zu M4/M5
 - M4 gebaut am Server: bei Abrechnung „pro Einsatz" zählen sich überschneidende Schichten am Objekt als ein Einsatz (vorher jede Schicht einzeln). Typen geprüft, nicht mit Daten getestet. Offen: „Erwartet" aus dem Plan, Nebenkosten-Zuschlag.
 - M37 Android: nicht nötig, Android kann Objekte und Mitglieder nicht entfernen.
 - Offen M1: Von der Kraft abgelegte persönliche Dokumente (api/documents, personal) und die Nachweise der Karte (api/archiv/nachweise) sind zwei getrennte Ablagen; sie erscheinen noch nicht gemeinsam auf der Karte.
+- 14:02 Stefan auf die Frage „Soll ich die Bau-Sperre für genau einen Bau aufheben und Stundello damit einmal live stellen?“: „ja“.
