@@ -85,7 +85,7 @@ export default function Verwandlung({ children, aria, app, locale, titel }: { ch
         spielt = soll;
         for (const Z of [A, H]) { const an = soll && Z.offsetWidth > 0; Z.inert = !an; Z.dispatchEvent(new CustomEvent("neu-an", { detail: an })); if (!an) Z.dispatchEvent(new CustomEvent("neu-wahl", { detail: wahl })); }
       }
-      T.style.opacity = "0";
+      T.style.opacity = String(weich(0.5, 0.9, v)); // Behälter im gemalten Wellenbild, das Fenster sitzt kleiner darin (Stefan, 31.12.2026, 9 Uhr)
       // Kein Behälter mehr hinter dem Fenster (Stefan, 31.12.2026): Nello löst sich auf, während das Fenster aus ihm kommt, darüber blendet die Überschrift ein.
       cv.style.opacity = v > 0.01 ? String(1 - weich(0.4, 0.66, v)) : "";
       const to = weich(0.6, 0.9, v); U.style.opacity = String(to); U.style.transform = `translate3d(0,${(1 - to) * 26}px,0)`;

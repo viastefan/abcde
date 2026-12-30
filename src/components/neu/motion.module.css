@@ -98,3 +98,13 @@
 .werkzeug canvas { flex: none; margin: -.2em -.1em; }
 @media (prefers-reduced-motion: no-preference) { .werkzeug canvas { animation: denkpuls 1.3s ease-in-out infinite; } }
 @keyframes denkpuls { 0%, 100% { transform: scale(.9); } 50% { transform: scale(1.12) rotate(8deg); } }
+
+/* Stand 31.12., 9 Uhr (Stefan): keine grauen Kästen und keine Bewegung mehr. Oben ein flaches Feld im gemalten Wellenbild, darauf klein und unten angeschnitten ein Ausschnitt der App, darunter Titel in einer Zeile und grauer Text. */
+.karten a, .karten a:hover { padding: 0; border-radius: 0; background: none; }
+.karten a > small { display: none; }
+.karten a > h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: none; }
+.karten .bild { order: -1; aspect-ratio: 1.62; margin: 0 0 18px; border-radius: 22px; background: var(--ton) center / cover no-repeat; }
+.k1 { --ton: url(/media/gemalt/fluss.webp); } .k2 { --ton: url(/media/gemalt/seide.webp); } .k3 { --ton: url(/media/gemalt/meer.webp); }
+.karten .bild > div { inset: 17% auto auto 19%; width: 62%; aspect-ratio: 1; font-size: 2.48cqw; }
+.karten .bild *, .karten .bild *::before, .karten .bild *::after { animation: none !important; transition: none !important; }
+.karten .bild :is(.z1, .z2, .z3) { display: none; }

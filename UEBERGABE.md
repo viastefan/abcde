@@ -5,6 +5,13 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., 9 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Fenster-Abschnitt: wieder ein Behälter im gemalten Wellenbild, Fenster kleiner, Überschrift mit mehr Abstand zum Kopf.
+- Karten „Vom Plan bis zum Lohn": H2 nur ein Satz; je Karte ein flaches gemaltes Feld mit kleinem, unten angeschnittenem App-Ausschnitt ohne Bewegung, darunter Titel (eine Zeile) und grauer Text.
+- H2 am Handy überall 21 px. Linie unter dem Kopf beim Scrollen entfernt. Chat-Eingabe ohne Rand.
+- Login: Logo und Hinweis näher an den Ecken, Google und Apple als runde weiße Tasten ohne Pfeil mit innerem Schatten, Taste 36 px, Hinweis 13 px (ausdrücklich von Stefan gewünscht, sonst gilt 14 px), Fenster rechts bis unten in Glas.
+
 ## Stand 31.12., 8 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
 
 - Regeln von Stefan: nie blaue Linien um Felder oder Kästen. Feste Schriftgrößen auf der ganzen Seite: Titel --t1 (18 px), Text --t2 (16 px, Zeilenhöhe 1.4, grau --t2f), gesetzt in neu.module.css. H2 etwas kleiner und enger.

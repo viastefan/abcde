@@ -62,7 +62,7 @@ export default async function NeuKarten() {
   };
   return (
     <section className={s.karten} aria-labelledby="neu-karten" data-motion>
-      <h2 id="neu-karten">{t("site.neu.k.h1")}<br /><span>{t("site.neu.k.h2")}</span></h2>
+      <h2 id="neu-karten">{t("site.neu.k.h1")}</h2>
       <div>
         {Object.entries(szene).map(([k, [href, bild]], n) => (
           <Link key={k} href={href} prefetch={false} className={s[k]}>

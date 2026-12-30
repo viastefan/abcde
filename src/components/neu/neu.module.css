@@ -29,12 +29,12 @@
 @media (prefers-reduced-motion: reduce) { .weg[data-da] .flaeche { animation: none; transition: opacity .6s; } }
 /* Über dem Fenster steht eine Überschrift, die mit dem Fenster einblendet; das Fenster sitzt darunter und ist entsprechend kleiner. */
 .buehne { --tt: calc(var(--h2) * 2.16 + 40px); }
-.fenstertitel { position: absolute; left: 50%; top: 96px; width: min(27em, 100% - 2 * var(--rand)); margin: 0 0 0 calc(min(27em, 100% - 2 * var(--rand)) / -2); text-align: center; font-size: var(--h2); line-height: 1.08; font-weight: 510 !important; letter-spacing: -.05em; color: var(--kopf, #26262b); text-wrap: balance; opacity: 0; } .fenstertitel span { color: #97979d; }
+.fenstertitel { position: absolute; left: 50%; top: 116px; width: min(27em, 100% - 2 * var(--rand)); margin: 0 0 0 calc(min(27em, 100% - 2 * var(--rand)) / -2); text-align: center; font-size: var(--h2); line-height: 1.08; font-weight: 510 !important; letter-spacing: -.05em; color: var(--kopf, #26262b); text-wrap: balance; opacity: 0; } .fenstertitel span { color: #97979d; }
 .appzeichen { display: inline-block; width: 20px; height: 20px; margin: 0 2px 0 6px; vertical-align: -4px; border-radius: 5.5px; box-shadow: 0 0 0 .5px rgb(20 30 60 / .12), 0 2px 5px -2px rgb(20 40 120 / .35); }
-.traeger { position: absolute; inset: calc(96px + var(--tt)) 24px 24px; border-radius: 28px; opacity: 0; }
-.tafel { position: absolute; inset: calc(96px + var(--tt)) 24px 24px; display: grid; place-items: center; opacity: 0; will-change: transform; }
+.traeger { position: absolute; inset: calc(116px + var(--tt)) max(24px, (100vw - 1320px) / 2) 28px; border-radius: 28px; opacity: 0; }
+.tafel { position: absolute; inset: calc(116px + var(--tt)) 24px 28px; display: grid; place-items: center; opacity: 0; will-change: transform; }
 /* Fenster 16 : 10, darin die App selbst (NeuApp.tsx, app.module.css) */
-.fenster { position: relative; --b: min(1060px, 100vw - 176px, (100svh - 150px - var(--tt)) * 1.6); width: var(--b); height: calc(var(--b) / 1.6); border-radius: calc(var(--b) * .0135); overflow: hidden; background: #f7f7f8; container-type: inline-size; pointer-events: auto; box-shadow: 0 16px 34px -22px rgb(14 40 120 / .32), 0 0 0 .5px rgb(20 20 20 / .12); }
+.fenster { position: relative; --b: min(960px, 100vw - 240px, (100svh - 224px - var(--tt)) * 1.6); width: var(--b); height: calc(var(--b) / 1.6); border-radius: calc(var(--b) * .0135); overflow: hidden; background: #f7f7f8; container-type: inline-size; pointer-events: auto; box-shadow: 0 16px 34px -22px rgb(14 40 120 / .32), 0 0 0 .5px rgb(20 20 20 / .12); }
 .handy { display: none; }
 /* Ohne WebGL: ruhiger Verlauf in denselben Farben */
 .traeger { background: url(/media/gemalt/fluss.webp) center / cover; }
@@ -87,10 +87,10 @@
   .reihe { flex-wrap: wrap; justify-content: center; gap: 18px 32px; }
 }
 @media (max-width: 820px) {
-  .seite { --h2: clamp(27px, 7.6vw, 35px); --ab: 72px; --ab-kopf: 28px; }
-  .buehne { --tt: 116px; } .fenstertitel { top: 78px; width: calc(100% - 48px); margin-left: calc(-50% + 24px); font-size: 20px; line-height: 1.16; letter-spacing: -.03em; } .traeger, .tafel { inset: calc(78px + var(--tt)) 10px 10px; }
+  .seite { --h2: 21px; --ab: 72px; --ab-kopf: 28px; }
+  .buehne { --tt: 104px; } .fenstertitel { top: 86px; width: calc(100% - 48px); margin-left: calc(-50% + 24px); } .traeger, .tafel { inset: calc(86px + var(--tt)) 10px 10px; }
   .fenster { display: none; }
-  .handy { --b: min(66vw, (100svh - 128px - var(--tt)) * .462); display: block; position: relative; width: var(--b); height: calc(var(--b) / .462); border-radius: calc(var(--b) * .13); overflow: hidden; background: #f1f1f2; container-type: inline-size; pointer-events: auto; box-shadow: 0 0 0 6px #101114, 0 0 0 7px #3a3d44, 0 36px 70px -24px rgb(20 24 34 / .45); }
+  .handy { --b: min(60vw, (100svh - 150px - var(--tt)) * .462); display: block; position: relative; width: var(--b); height: calc(var(--b) / .462); border-radius: calc(var(--b) * .13); overflow: hidden; background: #f1f1f2; container-type: inline-size; pointer-events: auto; box-shadow: 0 0 0 6px #101114, 0 0 0 7px #3a3d44, 0 36px 70px -24px rgb(20 24 34 / .45); }
   .weg::after { height: 230vh; }
   /* Alles unter Nello liegt auf einem Blatt aus Glas: beim Scrollen bleibt der Text lesbar, Nello schimmert nur leicht durch. */
   .hero { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; min-height: 0; padding-top: 88px; }
