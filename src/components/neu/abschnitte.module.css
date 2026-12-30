@@ -89,3 +89,13 @@
 /* Feste Größen wie überall. */
 .gross > p, .drei article > p { font-size: var(--t2); line-height: 1.4; font-weight: 540; color: var(--t2f); }
 .drei article > h3 { font-size: var(--t1); line-height: 1.25; font-weight: 620 !important; letter-spacing: -.024em; }
+
+/* Titel im Gewicht der H2, Text dicht darunter (Stefan, 31.12.2026, 10 Uhr). */
+.drei article > h3 { font-weight: 510 !important; }
+.drei article > p { margin-top: 3px; }
+@media (max-width: 820px) {
+  .nello header { align-items: flex-start; text-align: left; } .nello header > div { align-self: stretch; } .nello header p { margin: 10px var(--rand) 0; font-size: var(--t2); line-height: 1.4; }
+  .schluss { padding-top: var(--ab); text-align: left; } .schluss .tasten { justify-content: flex-start; margin-inline: var(--rand); }
+  .satz h2 { font-size: var(--h2); }
+}
+@media (max-width: 820px) { .nello header h2 { margin-left: 0 !important; margin-right: 0 !important; } .nello header p { margin-inline: 0; } }

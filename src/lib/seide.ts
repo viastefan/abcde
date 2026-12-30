@@ -105,7 +105,7 @@ void main(){
   float dicke = min(1./max(abs(nz), .1), 7.);
   float s = 1. - exp(-dichte*kraft*(.55*dicke + .45*dicke*dicke*.5 + .25)*mix(1., 1.25, auf));
   // Haarfeine Lichtkante, damit der Rand auf Weiß steht.
-  s = max(s, .2*smoothstep(.985, .998, r)*(1. - auf));
+  s = max(s, .2*smoothstep(.985, .998, r)*(1. - auf)*(1. - bilder));
   vec4 f = vec4(c*s, s);
 
   float lauf = m.x + .16*sin(2.2*m.y + t*.4) - mix(-1.5, 1.5, wechsel), welle = sin(3.14159*wechsel)*exp(-lauf*lauf*9.);
@@ -146,17 +146,17 @@ void main(){
     float df = length(m - zf) - (1. - 1.044*tief - .006), aa = max(fwidth(df), .0015);
     float form = 1. - smoothstep(-aa, aa, df);
     vec3 koerper = mix(vec3(.955, .972, 1.), vec3(.80, .885, 1.), smoothstep(-1., 1., m.y + .25*m.x*m.x)); // hellblau wie der Himmel im Kopf, oben kräftiger: die Kugel sinkt in den Grund (Stefan, 31.12.2026)   // weiß wie der Grund der Seite
-    vec4 g = f + vec4(koerper, 1.)*(1. - f.a);                // Bilder und Stoff liegen auf dem Körper
+    vec4 g = f;                                               // kein eigener Körper mehr: zwischen den Bildern scheint derselbe Himmel wie hinter dem Tropfen (Stefan, 31.12.2026, 10 Uhr)                // Bilder und Stoff liegen auf dem Körper
     // Schatten innen: dunkel, wo die nach unten rechts geschobene Form nicht hinreicht, weich auslaufend.
     float ds = (1. - 1.044*tief) - length(m - zf - vec2(.45, -1.5)*tief*1.7);
     // Kein dunkler Schatten (Stefan, 30.12.2026, 18:30: "gesamt einbetten, kein schwarzer Schatten darin"): nur ein Hauch kühler Ton an der oberen Kante, den Rest macht das Licht.
     float schatten = .045*(1. - smoothstep(-.05, .1, ds)) + .012*(1. - smoothstep(-.02, .4, ds));
-    g.rgb *= 1. - schatten*vec3(1., .78, .5);
+    float sh = min(schatten*2.2, 1.); g = g*(1. - sh) + vec4(vec3(.52, .66, .94)*sh, sh); // nur ein Hauch Blau innen an der oberen Kante hält die Form
     // Ein ruhiges Licht wandert ab und zu quer darüber (in der App "sweep": im Hellen ein Hauch Dunkel).
     float zug = fract(t/7.), wo = mix(-1.9, 1.9, smoothstep(0., .42, zug));
     g.rgb *= 1. - .02*exp(-pow((dot(m, vec2(.927, .375)) - wo)/.3, 2.));
     float kante = (1. - form)*(1. - smoothstep(.985, .999, r));  // weiße Kante unten, zum Rand des Netzes weich
-    g = g*form + vec4(kante);
+    g = g*form;                                              // kein weißer Rand
     f = mix(f, g, klar);
   }
   // Ecken des Behälters

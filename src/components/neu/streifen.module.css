@@ -170,3 +170,13 @@
   /* Der Text steht immer unten links im Feld. */
   .text { top: auto; bottom: 0; height: auto; padding: 0 22px 22px; justify-content: flex-end; }
 }
+
+/* Titel im Gewicht der H2, Text dicht darunter (Stefan, 31.12.2026, 10 Uhr). */
+.block h3 { font-weight: 510 !important; }
+.text p { margin-top: 3px; }
+
+/* Kein Blaustich in Kacheln und Feldern: neutral grau oder weiß, nur das Zeichen selbst im Blau der Tasten (Stefan, 31.12.2026, 10 Uhr). */
+.feld:not(:has(input:checked)) { --grund: #f5f5f6; } .feld:not(:has(input:checked)):hover { --grund: #efeff1; }
+.feld label > :global(.si) { background: #ececee; box-shadow: inset 0 1.5px 3px rgb(20 20 24 / .14), inset 0 0 0 .5px rgb(20 20 24 / .05), 0 1px 0 #fff; }
+.feld label svg g[stroke] { stroke: var(--taste); }
+@media (max-width: 1100px) { .feld label::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.6l3 3 3-3' fill='none' stroke='%230a74e8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); } }

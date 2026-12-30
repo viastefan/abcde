@@ -25,8 +25,8 @@ export default function Neu() {
       <NeuHero />
       <NeuStreifen />
       <NeuKarten />
-      <NeuText />
       <NeuNello />
+      <NeuText />
       <NeuSchluss qr={MUSTER} />
       <NeuKopf />
       <NeuAppHinweis />

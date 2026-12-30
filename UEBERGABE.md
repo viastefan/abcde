@@ -5,6 +5,13 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., 10 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Handy: alles linksbündig, H2 höchstens 15.5em breit, Abschnittsabstand überall --ab (104 px), unter der H2 --ab-kopf (36 px). Titel und Text am Handy beide 15 px, Titel im Gewicht der H2 (510), Text dicht darunter.
+- Tropfen im Kopf: kein weißer Rand, kein eigener Körper (derselbe Himmel scheint durch), neues Eintropfen (3.2 s). Am Handy bleibt der Textblock vorn und schiebt sich über den Tropfen.
+- Satz „für wen" (NeuText) steht jetzt direkt vor dem Schluss. Mittlere Karte im beigen Wellenbild.
+- Streifen: Kacheln und Felder neutral grau, Zeichen und Pfeil im Blau der Tasten.
+
 ## Stand 31.12., 9 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
 
 - Fenster-Abschnitt: wieder ein Behälter im gemalten Wellenbild, Fenster kleiner, Überschrift mit mehr Abstand zum Kopf.

@@ -108,3 +108,7 @@
 .karten .bild > div { inset: 17% auto auto 19%; width: 62%; aspect-ratio: 1; font-size: 2.48cqw; }
 .karten .bild *, .karten .bild *::before, .karten .bild *::after { animation: none !important; transition: none !important; }
 .karten .bild :is(.z1, .z2, .z3) { display: none; }
+
+/* Titel im Gewicht der H2, Text dicht darunter (Stefan, 31.12.2026, 10 Uhr). */
+.karten h3 { font-weight: 510 !important; }
+.karten p { margin-top: 3px; }

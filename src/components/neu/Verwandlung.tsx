@@ -63,8 +63,8 @@ export default function Verwandlung({ children, aria, app, locale, titel }: { ch
     const stand = () => {
       const strecke = W.offsetHeight - B.offsetHeight;
       // Am Handy rutscht der Text beim ersten Scrollen nach oben weg (data-weg), dann beginnt gleich die Verwandlung.
-      const ab = klein ? 24 : 0;
-      if (klein) K.toggleAttribute("data-weg", window.scrollY > 24); else K.removeAttribute("data-weg");
+      const ab = 0;
+      K.removeAttribute("data-weg"); // der Text bleibt vorn auf seinem Grund und schiebt sich über den Tropfen (Stefan, 31.12.2026, 10 Uhr)
       const p = strecke > ab ? klemm((-W.getBoundingClientRect().top - ab) / (strecke - ab)) : 0;
       // Nach zwei Dritteln der Strecke ist das Fenster ganz offen und bleibt im letzten Drittel stehen: mittig unter der Kopfzeile, alle vier Ecken des Behälters sichtbar (Stefan, 30.12.2026, 19 Uhr).
       return ruhig.matches ? (p < 0.3 ? 0 : 1) : klemm(p / 0.66);
