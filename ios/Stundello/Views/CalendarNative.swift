@@ -70,7 +70,9 @@ struct CalendarNativeView: View {
         var out: [CalItem] = []
         if isLead {
             for m in members where filter == nil || m.email.lowercased() == filter {
-                for e in m.entries ?? [] { out.append(CalItem(id: m.id + e.id, entry: e, member: m)) }
+                // Der Einsatz gehört der Person, nicht der Leitung: ohne ihre Adresse sucht der Server bei der Leitung
+                // und meldet „Diesen Einsatz gibt es nicht mehr" (Stefan, 30.12.2026, 05:02).
+                for e in m.entries ?? [] { var own = e; if own.userEmail == nil { own.userEmail = m.email }; out.append(CalItem(id: m.id + e.id, entry: own, member: m)) }
             }
         } else {
             for e in state.schedule { out.append(CalItem(id: e.id, entry: e, member: nil)) }
@@ -680,7 +682,10 @@ struct CalendarNewEntrySheet: View {
 
     private var isLead: Bool { state.lens == .admin }
     private var timeFormat: DateFormatter { let f = DateFormatter(); f.dateFormat = "HH:mm"; return f }
-    private var canSave: Bool { (!isLead || !who.isEmpty) && (!site.isEmpty || !what.trimmingCharacters(in: .whitespaces).isEmpty) }
+    // Ein Einsatz gehört immer zu einem Objekt (Stefan, 30.12.2026, 05:05: „welches Projekt?"). Gibt es Objekte, bleibt die
+    // Taste antippbar und sagt, was fehlt, statt grau zu bleiben.
+    private var needsSite: Bool { !state.sites.isEmpty && site.isEmpty }
+    private var canSave: Bool { (!isLead || !who.isEmpty) && (!state.sites.isEmpty || !what.trimmingCharacters(in: .whitespaces).isEmpty) }
 
     private let presets: [(String, String, String)] = [("Früh", "06:00", "14:00"), ("Tag", "08:00", "16:00"), ("Spät", "14:00", "22:00")]
 
@@ -837,6 +842,9 @@ struct CalendarNewEntrySheet: View {
     }
 
     private func save() {
+        if needsSite {
+            if state.sites.count == 1 { site = state.sites[0].name } else { Haptics.notify(.warning); error = T("Für welches Objekt ist der Einsatz?"); return }
+        }
         busy = true; error = nil
         let f = timeFormat
         let title = what.trimmingCharacters(in: .whitespaces).isEmpty ? site : what.trimmingCharacters(in: .whitespaces)

@@ -197,3 +197,6 @@ Reihenfolge: Server und Web lokal mit Prüfskript, dann iPhone, dann Android.
 - [ ] M27 (04:31) Zeiten freigeben: Hinweise („2,3 km vom Objekt entfernt angefangen") kleiner, nicht fett, über die ganze Breite, markiert.
 - [ ] M28 (04:31) Profil-Blatt beim Antippen: Inhalt klebt oben, darunter leer; Rolle fehlt.
 - [ ] M29 (04:33) Schicht-Blatt im Plan sieht schlecht aus. Viele Blätter: Griff und Größe falsch.
+- [ ] M30 (05:02) Einsatz planen am iPhone: Blatt eines Einsatzes zeigt „Diesen Einsatz gibt es nicht mehr“, kein Mensch, kein Objekt, keine Tasten. Planen insgesamt fehlerhaft.
+- [ ] M31 (05:04) Heute bei der Leitung: zwischen der blauen Zeile „Startet Do. 31. Dez.“ und „Heute, 1 Min. gearbeitet“ klafft eine Lücke, sieht komisch aus.
+- [ ] M32 (05:05) Einsatz ohne Objekt („Reinigung“, „Hi“): man sieht nicht, welches Objekt. Planen muss ein Objekt verlangen; Karte auf Heute zeigt das Objekt.
