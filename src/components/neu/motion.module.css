@@ -104,7 +104,7 @@
 .karten a > small { display: none; }
 .karten a > h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: none; }
 .karten .bild { order: -1; aspect-ratio: 1.62; margin: 0 0 18px; border-radius: 22px; background: var(--ton) center / cover no-repeat; }
-.k1 { --ton: url(/media/gemalt/fluss.webp); } .k2 { --ton: url(/media/gemalt/seide.webp); } .k3 { --ton: url(/media/gemalt/meer.webp); }
+.k1 { --ton: url(/media/gemalt/fluss.webp); } .k2 { --ton: url(/media/gemalt/sand.webp); } /* ab und zu Rosa-Beige statt Blau (Stefan, 31.12.2026) */ .k3 { --ton: url(/media/gemalt/meer.webp); }
 .karten .bild > div { inset: 17% auto auto 19%; width: 62%; aspect-ratio: 1; font-size: 2.48cqw; }
 .karten .bild *, .karten .bild *::before, .karten .bild *::after { animation: none !important; transition: none !important; }
 .karten .bild :is(.z1, .z2, .z3) { display: none; }
