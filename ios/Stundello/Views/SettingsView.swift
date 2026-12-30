@@ -58,6 +58,7 @@ struct SettingsView: View {
 
                     SectionTitle(text: T("Standort")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
                     LocationSettingCard(location: state.location)
+                    PlanCancelCard()
 
                     SectionTitle(text: T("Rechtliches und Hilfe")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
                     legalCard
@@ -496,6 +497,51 @@ struct LocationSettingCard: View {
 /// E-Mail, dann `POST /api/privacy` mit `action: "deleteAccount"`, `confirm`.
 /// Wer eine Firma führt, stellt einen Antrag (30 Tage, zurücknehmbar),
 /// alle anderen werden sofort gelöscht und abgemeldet.
+/// Tarif kündigen direkt in der App (Stefan, 30.12.2026, 03:01: „Kündigen in der App muss gehen"). Nur für die Inhaberin einer Firma mit
+/// Plus oder Ultra. Gebucht wird in der App weiterhin nichts, gekündigt über denselben Weg wie im Web (`PATCH api/company/tarif`).
+struct PlanCancelCard: View {
+    @EnvironmentObject private var state: AppState
+    @State private var asking: ApproveAsk?
+    @State private var busy = false
+    private struct Answer: Decodable { var endet: Bool?; var tarif: String? }
+
+    private var plan: String { state.company?.company?.tarif ?? "free" }
+    private var planName: String { plan == "ultra" ? "Ultra" : "Plus" }
+    private var show: Bool { state.company?.isOwner == true && plan != "free" && state.lens == .admin }
+
+    var body: some View {
+        if show {
+            Card(rows: true) {
+                Button { Haptics.tap(); asking = ask } label: {
+                    RowLabel(symbol: "xmark.circle", title: T("%@ kündigen", planName), value: nil, showsChevron: true).padding(.horizontal, 12)
+                }
+                .buttonStyle(PressStyle()).disabled(busy)
+            }
+            .approveSheet($asking)
+        }
+    }
+
+    private var ask: ApproveAsk {
+        ApproveAsk(title: T("%@ kündigen?", planName), name: nil, email: nil,
+                   line: T("Die Kündigung gilt für die ganze Firma."),
+                   rows: [(T("Tarif"), planName), (T("Firma"), state.company?.company?.name ?? "")],
+                   effects: [T("Ein bezahlter Zeitraum läuft noch bis zu seinem Ende, es wird nichts mehr abgebucht."),
+                             T("Danach gilt Free für dich und dein ganzes Team."),
+                             T("Bis dahin kannst du die Kündigung im Web unter Tarif zurücknehmen.")],
+                   button: T("Kündigen")) { Task { await cancel() } }
+    }
+
+    private func cancel() async {
+        busy = true; defer { busy = false }
+        do {
+            let r: Answer = try await state.api.request("PATCH", "api/company/tarif", body: ["tarif": "free"])
+            Haptics.notify(.success)
+            state.notice = r.endet == true ? T("Gekündigt. Dein Tarif läuft bis zum Ende des bezahlten Zeitraums.") : T("Gekündigt. Ab jetzt gilt Free.")
+            await state.refreshCompany()
+        } catch { state.notice = state.handle(error) }
+    }
+}
+
 struct DeleteAccountSheet: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
