@@ -5,6 +5,14 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., 5 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Kugel: Bilderwand aus 16 kleinen Kacheln (Fotos und App-Ansichten). Die Auswahl der Ansichten sitzt jetzt als kleine Leiste unten in der Kugel (NeuHero: .kreis um Kugel und Auswahl).
+- Handy-Kopf: beim ersten Scrollen rutscht der Text nach oben weg (data-weg an .oben, gesetzt in Verwandlung.tsx), dann beginnt gleich die Verwandlung.
+- Streifen gestapelt (bis 1100 px): Bild oben fest 236 px hoch, Text mit Abstand darunter, Titel 19 px, Text 15 px; kein Pfeil mehr am Verweis.
+- Fuß am Handy kleiner und dünner. Menü im Kopf ohne Pfeile, Schrift etwas kräftiger.
+- Nello-Bühne auf der Startseite läuft als Schleife (Frage, Überlegen, Antwort, Quelle, Zeile im Plan leuchtet).
+
 ## Stand 31.12., 4 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
 
 - Schluss-Überschrift so groß und so kräftig wie alle h2; Tasten überall 40 px hoch, 14 px Schrift.

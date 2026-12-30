@@ -27,6 +27,7 @@ export default async function NeuNello() {
           <div className={s.chat}>
             <div><NelloSeide size={30} ruhe={0.8} /><b>Nello</b></div>
             <p className={s.ich}>{t("site.bt.a.q")}</p>
+            <i className={s.denkt}><NelloSeide size={22} /><u /><u /><u /></i>
             <p>{t("site.bt.a.a")}</p>
             <small>{t("site.av2.ok")}</small>
           </div>

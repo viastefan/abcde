@@ -66,3 +66,18 @@
   .gross { padding: 26px 20px 0; border-radius: 22px; } .kis { gap: 38px; } .gross > p, .drei article > p { font-size: 16px; } .band { margin-bottom: 10px; } .band > div { gap: 10px; padding-right: 10px; } .band img { border-radius: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .band { animation: none; width: auto; overflow-x: auto; } .eingabe u, .hoeren > span { animation: none; transition: none; } }
+
+/* Das Gespräch in der Nello-Bühne läuft live: Frage kommt, Nello überlegt, Antwort und Quelle erscheinen, im Plan leuchtet die passende Zeile (Stefan, 31.12.2026). */
+.chat .denkt { position: absolute; display: flex; align-items: center; gap: 4px; opacity: 0; } .chat .denkt canvas { margin-right: 5px; } .chat .denkt u { width: 5px; height: 5px; border-radius: 50%; background: #a3a3ab; text-decoration: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .chat .ich { animation: nl-frage 10s infinite both; } .chat .denkt { animation: nl-denkt 10s infinite both; } .chat .denkt u { animation: nl-punkt 1s infinite; } .chat .denkt u:nth-of-type(2) { animation-delay: .15s; } .chat .denkt u:nth-of-type(3) { animation-delay: .3s; }
+  .chat p:not(.ich) { animation: nl-antwort 10s infinite both; } .chat small { animation: nl-quelle 10s infinite both; }
+  .plan > div:first-of-type { animation: nl-zeile 10s infinite both; } .zettel b { animation: nl-zahl 10s infinite both; }
+}
+@keyframes nl-frage { 0%, 4% { opacity: 0; transform: translateY(10px) scale(.97); } 9%, 94% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
+@keyframes nl-denkt { 0%, 12% { opacity: 0; } 15%, 30% { opacity: 1; } 33%, 100% { opacity: 0; } }
+@keyframes nl-punkt { 0%, 60%, 100% { opacity: .35; transform: none; } 30% { opacity: 1; transform: translateY(-2px); } }
+@keyframes nl-antwort { 0%, 32% { opacity: 0; transform: translateY(10px); } 38%, 94% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
+@keyframes nl-quelle { 0%, 44% { opacity: 0; } 50%, 94% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes nl-zeile { 0%, 36%, 96%, 100% { background: #f1f4f9; box-shadow: none; } 44%, 90% { background: #fff; box-shadow: 0 0 0 1.5px var(--blau), 0 10px 20px -14px rgb(20 60 160 / .5); } }
+@keyframes nl-zahl { 0%, 50%, 100% { transform: none; } 56% { transform: scale(1.06); } 64% { transform: none; } }

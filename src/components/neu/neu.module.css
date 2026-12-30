@@ -61,12 +61,13 @@
 :global(body):has(.seite) :global(.ck-karte) { background: rgb(255 255 255 / .94) !important; box-shadow: 0 0 0 1px rgb(20 30 60 / .07), 0 22px 48px -22px rgb(20 40 100 / .34) !important; }
 .weg:not([data-da]) .kugel { background: linear-gradient(100deg, #cfe7fc, #8ba6ee 50%, #fbdcee); }
 /* Auswahl der Ansichten: eine ruhige Glasleiste neben dem Tropfen, darin ein weißes Feld für die gewählte Ansicht. Keine einzelnen Perlen mehr (Stefan, 31.12.2026: "sieht kacke aus"). */
-.wahl { position: relative; z-index: 2; display: grid; gap: 2px; margin-left: -6px; padding: 5px; border-radius: 22px; background: rgb(255 255 255 / .46); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 1px 1.5px rgb(22 34 66 / .06), 0 18px 34px -24px rgb(30 60 140 / .45); animation: perle .8s 3.5s cubic-bezier(.2, .9, .3, 1) both; }
-.wahl button { height: 36px; padding: 0 16px; border: 0; border-radius: 17px; background: none; font: inherit; font-size: 15px; font-weight: 520; letter-spacing: -.012em; color: #6a6a72; text-align: left; white-space: nowrap; cursor: pointer; transition: color .25s, background .25s, box-shadow .25s; }
+.kreis { position: relative; flex: none; }
+.wahl { position: absolute; z-index: 2; left: 50%; bottom: 11%; translate: -50% 0; display: flex; gap: 2px; padding: 4px; border-radius: 99px; background: rgb(255 255 255 / .62); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 1px 1.5px rgb(22 34 66 / .06), 0 14px 28px -18px rgb(30 60 140 / .5); animation: perle .8s 3.5s cubic-bezier(.2, .9, .3, 1) both; }
+.wahl button { height: 30px; padding: 0 12px; border: 0; border-radius: 99px; background: none; font: inherit; font-size: 14px; font-weight: 540; letter-spacing: -.012em; color: #5f5f67; text-align: left; white-space: nowrap; cursor: pointer; transition: color .25s, background .25s, box-shadow .25s; }
 .wahl button:hover { color: var(--tinte); }
 .wahl button[aria-pressed=true] { color: var(--tinte); background: #fff; box-shadow: 0 1px 2px rgb(22 34 66 / .08), 0 6px 14px -10px rgb(22 34 66 / .3); }
 .wahl button:focus-visible { outline: 2px solid var(--tinte); outline-offset: 2px; }
-@keyframes perle { from { opacity: 0; translate: -28px 0; scale: .9; } }
+@keyframes perle { from { opacity: 0; translate: -50% 14px; scale: .94; } }
 @media (prefers-reduced-motion: reduce) { .wahl { animation: none; } }
 .tasten { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 26px; }
 .reihe { display: flex; justify-content: space-between; align-items: center; gap: 28px; list-style: none; margin-block: 0 44px; padding: 0; font-size: 16px; font-weight: 500; color: var(--leise); animation: an 1.2s .5s both; }
@@ -90,7 +91,10 @@
   /* Alles unter Nello liegt auf einem Blatt aus Glas: beim Scrollen bleibt der Text lesbar, Nello schimmert nur leicht durch. */
   .hero { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; min-height: 0; padding-top: 88px; }
   .hero::before { content: ""; grid-area: 2 / 1 / 4 / 2; margin: 0 8px; border-radius: 28px; background: linear-gradient(rgb(253 253 253 / .82), rgb(253 253 253 / .9)); backdrop-filter: blur(26px) saturate(1.5); -webkit-backdrop-filter: blur(26px) saturate(1.5); }
-  .mitte { display: contents; }
+  .mitte, .kreis { display: contents; }
+  /* Sobald man scrollt, rutscht der Text nach oben weg und Nello wird frei zum Fenster (Stefan, 31.12.2026). */
+  .links, .hero::before { transition: opacity .35s, translate .55s cubic-bezier(.3, .9, .25, 1); }
+  .oben[data-weg] .links { animation: none; opacity: 0; translate: 0 -44px; pointer-events: none; } .oben[data-weg] .hero::before { opacity: 0; translate: 0 -44px; }
   .kugel { grid-area: 1 / 1; width: min(330px, 82vw, 42svh); justify-self: center; margin-bottom: 4px; }
   .links { grid-area: 2 / 1; } .reihe { grid-area: 3 / 1; }
   .wahl { display: none; } /* Am Handy zeigt Nello alle Ansichten; die Auswahl gibt es nur am Rechner (Stefan, 30.12.2026). */

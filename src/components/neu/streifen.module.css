@@ -21,7 +21,7 @@
 .block h3 { margin: 0; font-size: clamp(22px, 1.75vw, 28px); line-height: 1.12; font-weight: 580 !important; letter-spacing: -.036em; color: var(--kopf, #26262b); text-wrap: balance; }
 .text p { max-width: 25em; margin: 10px 0 0; font-size: 15px; line-height: 1.5; font-weight: 520; color: #85858d; }
 .text a { display: inline-flex; align-items: center; height: 34px; margin-top: 16px; padding: 0 14px; border-radius: 99px; background: #f0f1f4; font-size: 14px; font-weight: 600; color: #3a3a40; text-decoration: none; transition: background .2s; } .text a:hover { background: #e7e8ec; }
-.text a::after { content: ""; width: 5px; height: 9px; margin-left: 7px; background: currentColor; mask: var(--spitze) center / contain no-repeat; -webkit-mask: var(--spitze) center / contain no-repeat; transition: transform .25s; }
+.text a::after { content: none; width: 5px; height: 9px; margin-left: 7px; background: currentColor; mask: var(--spitze) center / contain no-repeat; -webkit-mask: var(--spitze) center / contain no-repeat; transition: transform .25s; }
 .text a:hover::after { transform: translateX(3px); }
 
 /* Felder weiß mit feiner Linie; die Grafik sitzt in einem eigenen Feld im Verlauf der Seide, je Posten in einem anderen Ton (Stefan, 30.12.2026, 20 Uhr). */
@@ -139,3 +139,16 @@
 @keyframes ok { 0%, 46% { background: #e9edf3; color: transparent; transform: none; } 51% { background: var(--blau); color: #fff; transform: scale(1.25); } 56%, 95% { background: var(--blau); color: #fff; transform: none; } 100% { background: #e9edf3; color: transparent; } }
 @keyframes oktext { 0%, 46% { opacity: 0; } 54%, 95% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .block * { transition: none !important; } }
+
+/* Gestapelt (Handy, schmales Fenster): das Bild oben ist immer gleich hoch und deutlich kleiner, der Text steht mit Abstand darunter und kann nie ins Bild laufen (Stefan, 31.12.2026). */
+@media (max-width: 1100px) {
+  .block { --zu: 64px; --bild: 236px; --offen: calc(var(--bild) + 222px); }
+  .szene::before { inset: 10px 10px auto; height: var(--bild); }
+  .szene { height: calc(var(--bild) + 20px); padding: 22px 26px; font-size: clamp(8px, calc(var(--w) / 44), 11.5px); }
+  .text { top: calc(var(--bild) + 30px); bottom: auto; height: auto; padding: 0 22px 22px; justify-content: flex-start; }
+  .block h3 { font-size: 19px; font-weight: 620 !important; letter-spacing: -.022em; } .text p { margin-top: 6px; font-size: 15px; font-weight: 540; } .text a { margin-top: 14px; }
+  .foto, .stadt { left: 10px; top: 10px; width: calc(100% - 20px); height: var(--bild); bottom: auto; border-radius: 14px; }
+  .schicht .push { margin-top: calc(var(--bild) - 74px); }
+  .ort { left: 22px; top: calc(var(--bild) - 44px); }
+  .handys { bottom: auto; height: var(--bild); }
+}
