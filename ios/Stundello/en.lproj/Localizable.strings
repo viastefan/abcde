@@ -3082,3 +3082,7 @@
 "Sie zählen für den Lohn." = "They count towards pay.";
 "Sie zählt für den Lohn." = "It counts towards pay.";
 "Trotzdem freigeben?" = "Approve anyway?";
+"Heute verdient" = "Earned today";
+"Netto nur geschätzt" = "Net pay is only an estimate";
+"Steuerklasse und Abgaben kennt die App nicht. Was ankommt, steht auf deiner Abrechnung." = "The app doesn’t know your tax class or deductions. Your payslip shows what you actually get.";
+"netto etwa %@" = "net about %@";

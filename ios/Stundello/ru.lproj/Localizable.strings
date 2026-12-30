@@ -2884,3 +2884,7 @@
 "Sie zählen für den Lohn." = "Они идут в зарплату.";
 "Sie zählt für den Lohn." = "Оно идёт в зарплату.";
 "Trotzdem freigeben?" = "Всё равно одобрить?";
+"Heute verdient" = "Заработано сегодня";
+"Netto nur geschätzt" = "Нетто — только оценка";
+"Steuerklasse und Abgaben kennt die App nicht. Was ankommt, steht auf deiner Abrechnung." = "Приложение не знает твой налоговый класс и отчисления. Сумма к выплате указана в расчётном листке.";
+"netto etwa %@" = "нетто около %@";

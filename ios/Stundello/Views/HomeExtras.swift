@@ -672,3 +672,87 @@ struct PlannedDayCard: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+// MARK: - Verdienst (`GET /api/timesheet?mine=1`: Stunden mal vereinbarter Stundenlohn, brutto)
+
+/// Netto nur grob (Stefan, 30.12.2026, 03:20). Steuerklasse und Abgaben kennt die App nicht, deshalb steht immer „etwa" dabei.
+/// Gerechnet wird nur hier auf dem Gerät; Lohndaten gehen an kein Sprachmodell.
+enum PayGuess {
+    /// Ungefährer Netto-Betrag für `amount`, wenn im Monat etwa `monthly` brutto zusammenkommt.
+    static func net(_ amount: Double, monthly: Double) -> Double {
+        // Minijob-Grenze: 603 € (2026), ab 2027 633 €. Darunter fällt meist nur der Rentenanteil von 3,6 % an.
+        let limit: Double = Calendar.current.component(.year, from: Date()) >= 2027 ? 633 : 603
+        let points: [(Double, Double)] = [(limit, 0.036), (1200, 0.13), (2000, 0.21), (3000, 0.28), (4500, 0.33)]
+        var share = points[0].1
+        for (a, b) in zip(points, points.dropFirst()) where monthly > a.0 {
+            share = a.1 + (b.1 - a.1) * min(1, (monthly - a.0) / (b.0 - a.0))
+        }
+        return (amount * (1 - share)).rounded()
+    }
+}
+
+/// „netto etwa 170 €"; ein Tipp erklärt, wie grob das ist.
+struct NetAbout: View {
+    let net: Double
+    @State private var why = false
+    var body: some View {
+        Button { Haptics.tap(); why = true } label: {
+            HStack(spacing: 6) {
+                Text(T("netto etwa %@", "\(Int(net))\u{202F}€")).font(.pt(15, .medium))
+                Image(systemName: "info.circle").font(.mark(14, .medium))
+            }
+            .foregroundStyle(Palette.soft).lineLimit(1).frame(minHeight: 32).contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle())
+        .alert(T("Netto nur geschätzt"), isPresented: $why) {
+            Button(T("Verstanden"), role: .cancel) {}
+        } message: {
+            Text(T("Steuerklasse und Abgaben kennt die App nicht. Was ankommt, steht auf deiner Abrechnung."))
+        }
+    }
+}
+
+/// Auf „Heute" nach beendeter Schicht: was sie brutto gebracht hat. Ohne hinterlegten Stundenlohn steht hier nichts.
+struct EarnedTodayCard: View {
+    @EnvironmentObject private var state: AppState
+    @State private var today: Double = 0
+    @State private var month: Double = 0
+
+    private var ended: [Shift] {
+        state.shifts.filter { $0.isDone && ($0.startDate.map { Calendar.current.isDateInToday($0) } ?? false) }
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if state.activeShift == nil, !ended.isEmpty, today > 0 {
+                HStack(alignment: .center, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(T("Heute verdient")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+                        NetAbout(net: PayGuess.net(today, monthly: month))
+                    }
+                    Spacer(minLength: 8)
+                    Text(T("%@ brutto", Fmt.euro(today))).font(.pt(20, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
+                }
+                .padding(.horizontal, 18).padding(.vertical, 12).cardGround(24)
+                .padding(.top, 10)
+                .transition(.opacity)
+            }
+        }
+        // Neu rechnen, sobald eine Schicht beendet ist.
+        .task(id: "\(ended.count)|\(state.activeShift?.id ?? "")") { await load() }
+    }
+
+    private func load() async {
+        guard !ended.isEmpty, state.activeShift == nil else { return }
+        let key = Fmt.dayKey(Date())
+        guard let r: DayRowsResponse = try? await state.api.get("api/timesheet", query: ["from": String(key.prefix(8)) + "01", "to": key, "mine": "1"]) else { return }
+        let done = (r.rows?.items ?? []).filter { $0.status == "done" }
+        let todays = done.filter { r in ended.contains { $0.id == r.id } }.reduce(0) { $0 + ($1.wage ?? 0) }
+        var monthly = done.reduce(0) { $0 + ($1.wage ?? 0) }
+        // Am Monatsanfang ist noch wenig zusammen: dann zählen die letzten Monate als Maß für die Abgaben.
+        if let w: WagesResponse = try? await state.api.get("api/wages", query: ["scope": "mine"]) {
+            monthly = max(monthly, (w.lines?.items ?? []).compactMap(\.amount).max() ?? 0)
+        }
+        withAnimation(.schifta) { today = todays; month = monthly }
+    }
+}

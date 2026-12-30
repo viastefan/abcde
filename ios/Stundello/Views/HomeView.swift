@@ -108,6 +108,7 @@ struct HomeView: View {
                             )
                             .padding(.horizontal, -10)
                             .id("heute")
+                            if !isLead { EarnedTodayCard() }
                         } else {
                             ShiftCard(
                                 shift: state.activeShift,

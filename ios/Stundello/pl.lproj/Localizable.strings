@@ -2884,3 +2884,7 @@
 "Sie zählen für den Lohn." = "Liczą się do wypłaty.";
 "Sie zählt für den Lohn." = "Liczy się do wypłaty.";
 "Trotzdem freigeben?" = "Zatwierdzić mimo to?";
+"Heute verdient" = "Dzisiaj zarobione";
+"Netto nur geschätzt" = "Netto to tylko szacunek";
+"Steuerklasse und Abgaben kennt die App nicht. Was ankommt, steht auf deiner Abrechnung." = "Aplikacja nie zna twojej klasy podatkowej ani składek. Kwota do wypłaty jest na twoim rozliczeniu.";
+"netto etwa %@" = "netto około %@";

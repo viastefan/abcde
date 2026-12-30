@@ -12,6 +12,9 @@ struct TimesheetView: View {
     @State private var pdfURL: URL?
     @State private var sharing: ShareFile?
     @State private var wages: [WageLine] = []
+    /// Die Schichten des gezeigten Monats mit Stundenlohn und Betrag (`GET /api/timesheet`).
+    @State private var priced: [DayRow] = []
+    @State private var pricedMonth: Date?
     /// Die Leitung sieht zuerst ihr Team, daneben die eigenen Zeiten.
     @State private var mine = false
 
@@ -32,7 +35,26 @@ struct TimesheetView: View {
     private var totalMs: Double { monthShifts.reduce(0) { $0 + $1.netMs() } }
 
     private var visibleWages: [WageLine] {
-        wages.filter { $0.amount != nil && $0.status != "ohne-vertrag" }
+        // Der gezeigte Monat steht schon oben mit Betrag und Stand, unten also nicht noch einmal.
+        wages.filter { $0.amount != nil && $0.status != "ohne-vertrag" && !(earned != nil && $0.month == monthKey) }
+    }
+
+    private var monthKey: String { String(Fmt.dayKey(month).prefix(7)) }
+
+    private struct Earned { var gross: Double; var rate: Double?; var paidMinutes: Int; var status: String? }
+    /// Stunden mal Stundenlohn. Ist der Monat schon freigegeben, gilt der Betrag der Abrechnung (mit Zuschlägen).
+    /// Ohne hinterlegten Stundenlohn: nichts.
+    private var earned: Earned? {
+        guard pricedMonth == month else { return nil }
+        let line = wages.first { $0.month == monthKey && $0.status != "ohne-vertrag" }
+        if let line, line.status == "freigegeben" || line.status == "ausgezahlt", let a = line.amount, a > 0 {
+            return Earned(gross: a, rate: nil, paidMinutes: 0, status: line.status)
+        }
+        let rows = priced.filter { $0.status == "done" && ($0.wage ?? 0) > 0 }
+        guard !rows.isEmpty else { return nil }
+        let rates = Set(rows.compactMap(\.rate))
+        return Earned(gross: rows.reduce(0) { $0 + ($1.wage ?? 0) }, rate: rates.count == 1 ? rates.first : nil,
+                      paidMinutes: rows.reduce(0) { $0 + $1.minutes + ($1.goodwill?.minutes ?? 0) }, status: line?.status)
     }
 
     var body: some View {
@@ -68,7 +90,9 @@ struct TimesheetView: View {
         .refreshable {
             await state.refreshShifts()
             await loadWages()
+            await loadPriced()
         }
+        .task(id: month) { await loadPriced() }
         .task {
             await state.refreshShifts()
             await loadWages()
@@ -96,6 +120,7 @@ struct TimesheetView: View {
             VStack(alignment: .leading, spacing: 0) {
                 (Text(verbatim: String(format: "%d:%02d", minutes / 60, minutes % 60)).font(.fixed(46, .heavy)).tracking(-1.4) + Text(verbatim: " " + T("Std.")).font(.fixed(20, .semibold)))
                     .contentTransition(.numericText(value: Double(minutes)))
+                if let e = earned { money(e, shown: minutes) }
                 Text(monthShifts.count == 1 ? T("1 Schicht, Pausen abgezogen") : T("%d Schichten, Pausen abgezogen", monthShifts.count)).font(.pt(15, .medium)).opacity(0.85)
             }
             dots
@@ -115,6 +140,21 @@ struct TimesheetView: View {
         .foregroundStyle(Palette.ink)
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)
         .background { SunkGround(tone: PageTone.hours, radius: 28) }
+    }
+
+    /// „× 14,00 € = 175,00 € brutto" liest sich als Fortsetzung der großen Stundenzahl. Weicht die bezahlte Zeit ab,
+    /// stehen die bezahlten Stunden davor.
+    private func money(_ e: Earned, shown: Int) -> some View {
+        let gross = T("%@ brutto", Fmt.euro(e.gross))
+        let hours = abs(e.paidMinutes - shown) > 1 ? String(format: "%d:%02d", e.paidMinutes / 60, e.paidMinutes % 60) + " " + T("Std.") + " " : ""
+        let top = max(e.gross, wages.compactMap(\.amount).max() ?? 0)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(e.rate.map { "\(hours)× \(Fmt.euro($0)) = \(gross)" } ?? gross)
+                .font(.pt(20, .heavy)).tracking(-0.4).lineLimit(1).minimumScaleFactor(0.75)
+            NetAbout(net: PayGuess.net(e.gross, monthly: top))
+            if let s = e.status { Text(wageStatus(s)).font(.pt(15, .medium)).foregroundStyle(Palette.soft) }
+        }
+        .padding(.vertical, 6)
     }
 
     private func arrow(_ symbol: String, _ label: String, off: Bool, _ run: @escaping () -> Void) -> some View {
@@ -213,6 +253,16 @@ struct TimesheetView: View {
         if let res: WagesResponse = try? await state.api.get("api/wages", query: ["scope": "mine"]) {
             wages = res.lines?.items ?? []
         }
+    }
+
+    private func loadPriced() async {
+        let asked = month
+        let last = Calendar.current.date(byAdding: DateComponents(month: 1, day: -1), to: asked) ?? asked
+        // Ohne Firma oder ohne Netz bleibt nur die Stundenzahl stehen.
+        let r: DayRowsResponse? = try? await state.api.get("api/timesheet", query: ["from": Fmt.dayKey(asked), "to": Fmt.dayKey(last), "mine": "1"])
+        guard asked == month else { return }
+        priced = r?.rows?.items ?? []
+        pricedMonth = asked
     }
 
     private func openPDF(share: Bool = false) {
