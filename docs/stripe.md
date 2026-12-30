@@ -12,7 +12,7 @@ dieselben sein. Auf Rechnung, Kontoauszug und Lastschrift steht dann Stundello, 
 
 1. dashboard.stripe.com, oben links auf den Kontonamen, „Neues Konto“, Name **Stundello**, Land Deutschland.
 2. Für den Testkauf reicht das schon. Vor echten Zahlungen: „Zahlungen aktivieren“ und ausfüllen. Name auf dem Kontoauszug
-   STUNDELLO, Website www.stundello.de, Support info@stundello.com.
+   STUNDELLO, Website stundello.com, Support info@stundello.com.
 
 ## 2. Testkauf (Spielgeld)
 

@@ -10,7 +10,8 @@ import Stripe from "stripe";
 const KEY = (process.env.STRIPE_LIVE_KEY || "").trim();
 delete process.env.STRIPE_LIVE_KEY;
 const ORDNER = process.env.VERCEL_ORDNER || "";
-const ADRESSE = "https://www.stundello.de/api/billing/webhook";
+// Stripe folgt keiner Weiterleitung: hier muss genau die Adresse stehen, unter der die Website antwortet (stundello.de leitet nur um).
+const ADRESSE = "https://stundello.com/api/billing/webhook";
 const MELDUNGEN: Stripe.WebhookEndpointCreateParams.EnabledEvent[] = [
   "checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed",
   "customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted", "invoice.payment_failed",
@@ -56,7 +57,7 @@ async function main() {
   // Das Geheimnis zeigt Stripe nur beim Anlegen, deshalb bei jeder Wiederholung neu. Erst neu, dann alt weg.
   const alte = (await s.webhookEndpoints.list({ limit: 100 })).data.filter((w) => w.url === ADRESSE);
   const webhook = await s.webhookEndpoints.create({ url: ADRESSE, enabled_events: MELDUNGEN, api_version: Stripe.API_VERSION as Stripe.WebhookEndpointCreateParams.ApiVersion, description: "Stundello" });
-  console.log("  ✓ Meldungen an www.stundello.de");
+  console.log("  ✓ Meldungen an stundello.com");
 
   console.log("\nBei Vercel:");
   try {

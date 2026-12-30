@@ -58,7 +58,7 @@ async function main() {
     for (const e of stapel.reverse()) {
       if (gesehen.has(e.id)) continue;
       const payload = JSON.stringify(e);
-      const res = await POST(new Request("https://www.stundello.de/api/billing/webhook", { method: "POST", body: payload, headers: { "stripe-signature": s.webhooks.generateTestHeaderString({ payload, secret: WEBHOOK }) } }));
+      const res = await POST(new Request("https://stundello.com/api/billing/webhook", { method: "POST", body: payload, headers: { "stripe-signature": s.webhooks.generateTestHeaderString({ payload, secret: WEBHOOK }) } }));
       assert.equal(res.status, 200, `Meldung ${e.type}`);
       const o = e.data.object as { metadata?: { companyId?: string } };
       gesehen.set(e.id, `${e.type}:${o.metadata?.companyId || ""}`);
@@ -78,7 +78,7 @@ async function main() {
 
   sag("\n1. Karte, ohne dein Zutun");
   const a = await neu("Karte");
-  const kasse = await b.bookPlan(await firma(a), "team", "month", "chefin@test.local", "https://www.stundello.de");
+  const kasse = await b.bookPlan(await firma(a), "team", "month", "chefin@test.local", "https://stundello.com");
   assert.ok(kasse.url?.startsWith("https://"), "Bezahlseite");
   sag("  ✓ Bezahlseite geht auf");
   const kunde = (await firma(a)).billing!.customerId!;
@@ -88,7 +88,7 @@ async function main() {
   assert.equal((abo.latest_invoice as Stripe.Invoice).amount_paid, brutto(monatspreis("team", 1)), "Betrag der ersten Rechnung");
   sag(`  ✓ Rechnung stimmt: ${(brutto(monatspreis("team", 1)) / 100).toFixed(2).replace(".", ",")} € mit Umsatzsteuer`);
   await bis("Plus ist an", async () => (await firma(a)).tarif === "team", 2);
-  assert.equal((await b.bookPlan(await firma(a), "ultra", "month", "chefin@test.local", "https://www.stundello.de")).changed, true);
+  assert.equal((await b.bookPlan(await firma(a), "ultra", "month", "chefin@test.local", "https://stundello.com")).changed, true);
   assert.equal((await firma(a)).tarif, "ultra");
   const danach = (await s.invoices.list({ customer: kunde, limit: 5 })).data;
   assert.equal(danach.length, 2, "der Wechsel wird gleich berechnet");
@@ -99,14 +99,14 @@ async function main() {
   await b.cancelPlan(await firma(a), false);
   assert.equal((await firma(a)).billing?.endsAt, undefined);
   sag("  ✓ Kündigen und zurücknehmen");
-  assert.ok((await b.portalUrl(await firma(a), "https://www.stundello.de"))?.startsWith("https://"));
+  assert.ok((await b.portalUrl(await firma(a), "https://stundello.com"))?.startsWith("https://"));
   sag("  ✓ Kundenbereich mit Rechnungen geht auf");
   await s.subscriptions.cancel(abo.id);
   await bis("Nach dem Ende wieder Free", async () => (await firma(a)).tarif === "free", 2);
 
   const vonHand = async (name: string, iban: string, garantie: boolean) => {
     const id = await neu(name);
-    const { url } = await b.bookPlan(await firma(id), "team", "month", "chefin@test.local", "https://www.stundello.de", garantie);
+    const { url } = await b.bookPlan(await firma(id), "team", "month", "chefin@test.local", "https://stundello.com", garantie);
     sag("  Im Browser geht die Bezahlseite auf. Bitte dort:");
     sag("    - SEPA-Lastschrift wählen");
     sag(`    - IBAN:    ${iban}`);
