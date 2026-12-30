@@ -239,7 +239,6 @@ struct AttachMenu<Face: View>: View {
     }
 }
 
-/// Dokument mit der Kamera einscannen, alle Seiten werden ein PDF.
 struct Movie: Transferable {
     let url: URL
     static var transferRepresentation: some TransferRepresentation {
@@ -251,7 +250,8 @@ struct Movie: Transferable {
     }
 }
 
-private struct DocumentScanner: UIViewControllerRepresentable {
+/// Dokument mit der Kamera einscannen, alle Seiten werden ein PDF.
+struct DocumentScanner: UIViewControllerRepresentable {
     let done: (ChatDraftFile?) -> Void
     @Environment(\.dismiss) private var dismiss
     func makeCoordinator() -> Coordinator { Coordinator(self) }

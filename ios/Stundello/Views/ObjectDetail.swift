@@ -297,7 +297,7 @@ struct ObjectDetailView: View {
                 RoomsSection(site: row.name, soft: state.activeShift == nil)
                 OnSiteSection(site: row.name)
                 hintsCard
-                if let docs = detail?.documents, !docs.isEmpty { docsSection(docs) }
+                SiteDocsSection(site: row.name)
             }
             .padding(.horizontal, Metrics.pagePadding)
             .padding(.top, 4)
@@ -865,31 +865,6 @@ struct ObjectDetailView: View {
                     }
                     .padding(.horizontal, 16).padding(.vertical, 13).cardGround(22).environment(\.onCard, true)
                 }.buttonStyle(PressStyle())
-            }
-        }
-    }
-
-    private func openDoc(_ d: ObjectDetailResponse.Doc) {
-        Haptics.tap()
-        Task {
-            do { file = try await SiteFiles.open(d.id, name: d.fileName ?? d.title, api: state.api) } catch { state.notice = state.handle(error) }
-        }
-    }
-
-    private func docsSection(_ docs: [ObjectDetailResponse.Doc]) -> some View {
-        section(T("Anhänge")) {
-            VStack(spacing: 8) {
-                ForEach(docs) { d in
-                    Button { openDoc(d) } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: SiteFiles.symbol(d.fileName ?? d.title)).foregroundStyle(Palette.ink)
-                            Text(d.title).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                            Spacer(minLength: 0)
-                            Image(systemName: "arrow.up.right").font(.mark(12, .bold)).foregroundStyle(Palette.faint)
-                        }
-                        .padding(14).cardGround(22).environment(\.onCard, true)
-                    }.buttonStyle(PressStyle())
-                }
             }
         }
     }
