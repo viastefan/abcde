@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { getServerT } from "@/lib/i18n/server";
 import NelloHoeren from "./NelloHoeren";
 import NelloSeide from "./NelloSeide";
@@ -39,7 +38,6 @@ export default async function NeuNello() {
         <article><h3>{t("site.av2.s2.t")}</h3><p>{t("site.av2.s2.p")}</p><div aria-hidden><Ki n={4} /><span className={s.kachel}><img src="/icons/icon-192.png?v=101" alt="" /></span></div></article>
         <article><h3>{t("site.av2.s3.t")}</h3><p>{t("site.av2.s3.p")}</p><div aria-hidden><span className={s.ja}><b>{t("site.av2.s3.q")}</b><small>Büro am Stadtpark · 06:00–10:00</small><em>{t("site.av2.s3.ja")}</em><em>{t("site.av2.s3.nein")}</em></span></div></article>
       </div>
-      <div className={s.tasten}><Link prefetch={false} href="/ki" className={s.link}>{t("site.bt.a.link")}</Link></div>
     </section>
   );
 }

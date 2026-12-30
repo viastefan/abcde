@@ -60,6 +60,7 @@ uniform sampler2D wand, schirmA, schirmB;
 uniform vec2 einzel;  // je Bild: 0 Bilderwand, 1 ein einzelner Bildschirm
 uniform vec4 format;  // Bildschirm: halbe Breite, halbe Höhe, Ecke, Rahmen (in Radien)
 uniform vec2 halb, bildort;
+uniform float weite; // wie viel von der Bilderwand zu sehen ist: größer zeigt mehr und kleinere Bilder
 uniform float t, radius, auf, bilder, ecke, kraft, wechsel;
 
 // Die Größe der Bildpunkte wird einmal vorab bestimmt. In Verzweigungen geriet sie an der Grenze falsch (feiner gepunkteter Kreis in der Kugel).
@@ -76,7 +77,7 @@ vec4 schirm(sampler2D s, vec2 x, float unscharf){
 }
 float vorn; // 0: altes Bild, 1: neues Bild
 vec4 bild(vec2 x, float unscharf){
-  vec4 w = hol(wand, bildort + x*radius/vec2(1440., 900.), radius/vec2(1440., 900.), unscharf);
+  vec4 w = hol(wand, bildort + x*radius*weite/vec2(1440., 900.), radius*weite/vec2(1440., 900.), unscharf);
   vec4 a = einzel.x > .5 ? schirm(schirmA, x, unscharf) : w;
   if (vorn <= 0.) return a;
   vec4 b = einzel.y > .5 ? schirm(schirmB, x, unscharf) : w;
@@ -164,12 +165,12 @@ void main(){
   o = f*mix(1., 1. - smoothstep(-.8, .4, sd), smoothstep(.6, .95, auf));
 }`;
 
-const UNI = ["res", "mitte", "halb", "t", "radius", "ruhe", "auf", "wand", "bildort", "bilder", "ecke", "kraft", "wechsel", "tropfen", "schirmA", "schirmB", "einzel", "format", "maus"] as const;
+const UNI = ["res", "mitte", "halb", "t", "radius", "ruhe", "auf", "wand", "bildort", "bilder", "ecke", "kraft", "wechsel", "tropfen", "schirmA", "schirmB", "einzel", "format", "maus", "weite"] as const;
 export type SeideStand = {
   /** Mitte in CSS-Pixeln ab links oben der Fläche. */
   x: number; y: number; radius: number; t: number;
   ruhe?: number; auf?: number; tropfen?: number; halbB?: number; halbH?: number; ecke?: number;
-  bilder?: number; bildX?: number; bildY?: number; kraft?: number;
+  bilder?: number; bildX?: number; bildY?: number; kraft?: number; weite?: number;
   /** Bildnummern: 0 ist die Wand, alles andere ein mit `bild` geladener Bildschirm. */
   von?: number; zu?: number; wechsel?: number; format?: [number, number, number, number];
   /** Maus in Radien, y nach oben, dazu Stärke 0 bis 1. */
@@ -242,6 +243,7 @@ export class Seide {
     gl.uniform2f(u.mitte, s.x, s.y);
     gl.uniform2f(u.halb, s.halbB ?? s.radius, s.halbH ?? s.radius);
     gl.uniform2f(u.bildort, s.bildX ?? 0, s.bildY ?? 0);
+    gl.uniform1f(u.weite, s.weite ?? 1);
     gl.uniform1f(u.t, s.t);
     gl.uniform1f(u.radius, s.radius);
     gl.uniform1f(u.ruhe, s.ruhe ?? 0);

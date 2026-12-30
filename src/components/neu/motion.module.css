@@ -4,10 +4,14 @@
 .karten { --f: cubic-bezier(.2, 1.35, .35, 1); --d: 9s; padding-top: var(--ab); letter-spacing: -.012em; }
 .karten h2 { margin: 0 var(--rand) var(--ab-kopf); text-align: center; font-size: var(--h2); line-height: 1.08; font-weight: 510 !important; letter-spacing: -.042em; color: var(--kopf, #26262b); text-wrap: balance; } .karten h2 span { color: #97979d; }
 .karten > div { width: var(--breit); margin-inline: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 1.7vw, 28px); }
-.karten a { min-width: 0; color: inherit; text-decoration: none; } .karten a:focus-visible { outline: 2px solid var(--blau); outline-offset: 4px; border-radius: 22px; }
+/* Jede Karte ist ein ruhiger grauer Kasten wie im Nello-Abschnitt darunter: oben Zeichen und Bereich, dann Titel und Satz, darunter die laufende Szene (Stefan, 31.12.2026). */
+.karten a { min-width: 0; display: flex; flex-direction: column; padding: 28px 28px 0; border-radius: 26px; background: #f2f4f8; color: inherit; text-decoration: none; transition: background .25s; } .karten a:hover { background: #eef1f6; }
+.karten a > small { display: flex; align-items: center; gap: 9px; margin-bottom: 14px; font-size: 14px; font-weight: 600; color: var(--blau); } .karten a > small i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: #fff; box-shadow: 0 1px 2px rgb(22 34 66 / .08); }
+.karten a > h3 { display: block; } .karten a > p { margin-bottom: 4px; }
+.karten a .karten a:focus-visible { outline: 2px solid var(--blau); outline-offset: 4px; border-radius: 22px; }
 .karten h3 { display: inline; font-size: clamp(17px, 1.2vw, 19px); line-height: 1.3; font-weight: 620 !important; letter-spacing: -.02em; color: var(--kopf, #26262b); background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .35s; } .karten a:hover h3 { background-size: 100% 1px; }
 .karten p { margin: 5px 0 0; font-size: 15px; line-height: 1.5; font-weight: 520; color: #8a8a92; } .karten p b { margin-right: 10px; font-weight: 600; color: #5d5d65; }
-.bild { position: relative; aspect-ratio: 1; margin-bottom: 20px; border-radius: 22px; overflow: hidden; container-type: inline-size; isolation: isolate; background: #f1f1f2; }
+.bild { position: relative; aspect-ratio: 1.08; margin: 6px -28px 0; border-radius: 0 0 26px 26px; overflow: hidden; container-type: inline-size; isolation: isolate; background: none; }
 .bild > div { position: absolute; inset: 0; font-size: 4cqw; line-height: 1.3; color: var(--tinte); }
 /* Die drei Szenen sind Ausschnitte der App in Weiß und Grau wie das App-Fenster oben: grauer Grund, weißes Blatt, Schwarz für das Wichtige. Schrift in em (verkleinerte App-Ansicht). */
 .blatt, .woche, .chat { box-sizing: border-box; border-radius: 1.5em; background: #fff; box-shadow: 0 0 0 1px rgb(20 20 30 / .04), 0 2.2em 3em -2.2em rgb(20 24 34 / .34); }

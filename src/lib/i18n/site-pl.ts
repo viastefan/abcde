@@ -97,6 +97,8 @@ export const SITE_PL: Dict = {
   "site.neu.app.status": "Status",
   "site.neu.app.seit": "od",
   "site.neu.app.mit": "z",
+  "site.neu.fenster.a": "Twoje biuro widzi każdą zmianę na żywo.",
+  "site.neu.fenster.b": "Zmiany, godziny i zadania w jednym oknie.",
   "site.neu.fuer.a": "Stundello powstało dla firm, które sprzątają.",
   "site.neu.fuer.b": "Zespół zaczyna zmianę w telefonie, a Ty widzisz plan, godziny i lokalizację w jednym miejscu. Ze zmian powstaje karta godzin, a Nello przygotowuje to, co tylko potwierdzasz.",
   "site.hero.line1": "Czas pracy firm sprzątających",

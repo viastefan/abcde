@@ -98,7 +98,7 @@ export default function NeuChat() {
   const platz = schritt === "name" ? t("site.chat.name") : schritt === "kontakt" || schritt === "senden" ? t("site.chat.contact") : x.feld;
   return (
     <>
-      {!offen && <button type="button" className={s.nello} onClick={() => setOffen(true)} aria-label={t("site.chat.open")} aria-haspopup="dialog"><NelloSeide size={84} /></button>}
+      {!offen && <button type="button" className={s.nello} onClick={() => setOffen(true)} aria-label={t("site.chat.open")} aria-haspopup="dialog"><NelloSeide size={60} /></button>}
       {offen && (
         <section ref={karte} className={s.karte} role="dialog" aria-label="Nello">
           <div className={s.kopf}>

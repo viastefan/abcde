@@ -22,7 +22,8 @@ const mix = (a: number, b: number, x: number) => a + (b - a) * x;
 /** Weicher Verlauf von a nach b. */
 const weich = (a: number, b: number, x: number) => { const y = klemm((x - a) / (b - a)); return y * y * y * (y * (y * 6 - 15) + 10); };
 
-export default function Verwandlung({ children, aria, app, locale }: { children: ReactNode; aria: string; app: AppTexte; locale: string }) {
+export default function Verwandlung({ children, aria, app, locale, titel }: { children: ReactNode; aria: string; app: AppTexte; locale: string; titel: [string, string] }) {
+  const titelRef = useRef<HTMLHeadingElement>(null);
   const weg = useRef<HTMLDivElement>(null);
   const buehne = useRef<HTMLDivElement>(null);
   const flaeche = useRef<HTMLCanvasElement>(null);
@@ -33,7 +34,7 @@ export default function Verwandlung({ children, aria, app, locale }: { children:
   const handy = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const W = weg.current!, B = buehne.current!, cv = flaeche.current!, T = traeger.current!, F = tafel.current!, K = kopf.current!, A = fenster.current!, H = handy.current!;
+    const W = weg.current!, B = buehne.current!, cv = flaeche.current!, T = traeger.current!, F = tafel.current!, K = kopf.current!, U = titelRef.current!, A = fenster.current!, H = handy.current!;
     const knoepfe = [...W.querySelectorAll<HTMLButtonElement>("[data-wahl]")], kugel = W.querySelector<HTMLElement>("[data-kugel]")!;
     const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)");
     let seide = Seide.auf(cv);
@@ -84,13 +85,16 @@ export default function Verwandlung({ children, aria, app, locale }: { children:
         spielt = soll;
         for (const Z of [A, H]) { const an = soll && Z.offsetWidth > 0; Z.inert = !an; Z.dispatchEvent(new CustomEvent("neu-an", { detail: an })); if (!an) Z.dispatchEvent(new CustomEvent("neu-wahl", { detail: wahl })); }
       }
-      T.style.opacity = String(weich(0.45, 0.9, v)); // das gemalte Wellenbild legt sich über den Behälter, sobald er steht (Stefan, 31.12.2026: "editorial wie die Kästen darunter")
+      T.style.opacity = "0";
+      // Kein Behälter mehr hinter dem Fenster (Stefan, 31.12.2026): Nello löst sich auf, während das Fenster aus ihm kommt, darüber blendet die Überschrift ein.
+      cv.style.opacity = v > 0.01 ? String(1 - weich(0.4, 0.66, v)) : "";
+      const to = weich(0.6, 0.9, v); U.style.opacity = String(to); U.style.transform = `translate3d(0,${(1 - to) * 26}px,0)`;
       if (!da || !seide) return;
       const r = m.r * mix(1, 1.25, auf), ruhe = 1 - weich(0.02, 0.2, v);
       ort.x = x; ort.y = y; ort.r = r;
       seide.malen({
         x, y, t: 8 + zeit, radius: r, ruhe: mix(mix(0.92, 0.8, nah), 1, Math.max(auf, einzel * 0.55)) /* fast rund wie die echte Kugel, unter der Maus gibt sie nach */, auf, tropfen: (1 - weich(0.05, 0.4, v)) * (1 - einzel * 0.6) /* im Kopf leicht ein Wassertropfen, beim Öffnen und bei einem einzelnen Bildschirm rund */, maus: [maus.x, -maus.y, nah * ruhe * 0.55], kraft: mix(1.15, 1, auf),
-        halbB: m.tb / 2, halbH: m.th / 2, ecke: m.ecke, bilder: 1 - weich(0.22, 0.52, v),
+        halbB: m.tb / 2, halbH: m.th / 2, ecke: m.ecke, bilder: 1 - weich(0.22, 0.52, v), weite: klein ? 2.7 : 1.3,
         von, zu, wechsel: w * w * (3 - 2 * w), format: klein ? [0.41, 0.888, 0.1, 0.022] : [0.84, 0.525, 0.03, 0],
         bildX: 0.225 + zeit * 0.0042 + z[0] * 0.01 + dreh.x, bildY: 0.31 + zeit * 0.0028 - z[1] * 0.014 + dreh.y,
       }, m.b, m.h);
@@ -202,6 +206,7 @@ export default function Verwandlung({ children, aria, app, locale }: { children:
       <div ref={buehne} className={s.buehne}>
         <div ref={traeger} className={s.traeger} aria-hidden />
         <canvas ref={flaeche} className={s.flaeche} aria-hidden />
+        <h2 ref={titelRef} className={s.fenstertitel}>{titel[0]}<br /><span>{titel[1]}</span></h2>
         <div ref={tafel} className={s.tafel}>
           <div ref={fenster} className={s.fenster} data-neu-fenster role="group" aria-label={aria} inert><NeuApp t={app} locale={locale} /></div>
           <div ref={handy} className={s.handy} data-neu-telefon role="group" aria-label={aria} inert><NeuApp t={app} locale={locale} form="handy" /></div>

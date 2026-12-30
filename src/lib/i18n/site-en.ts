@@ -97,6 +97,8 @@ export const SITE_EN: Dict = {
   "site.neu.app.status": "Status",
   "site.neu.app.seit": "since",
   "site.neu.app.mit": "with",
+  "site.neu.fenster.a": "Your office sees every job live.",
+  "site.neu.fenster.b": "Shifts, hours and tasks in one window.",
   "site.neu.fuer.a": "Stundello is made for businesses that clean.",
   "site.neu.fuer.b": "Your team starts the shift on the phone, you see plan, hours and location in one place. Shifts become the timesheet, and Nello prepares what you only need to confirm.",
   "site.hero.line1": "Working hours for cleaning companies",

@@ -5,6 +5,13 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., 7 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Fenster-Abschnitt: kein Behälter mehr hinter dem App-Fenster. Nello blendet aus, während das Fenster kommt; darüber blendet eine Überschrift ein (site.neu.fenster.a/b, vier Sprachen). Fenster kleiner und tiefer (--tt in neu.module.css ist die Höhe der Überschrift).
+- Karten „Vom Plan bis zum Lohn": graue Kästen wie im Nello-Abschnitt, oben Zeichen und Bereich, Titel, Satz, darunter die Szene.
+- Kugel: neue Größe `weite` im Shader (seide.ts), am Handy 2.7, am Rechner 1.3: mehr und kleinere Bilder.
+- Im Satz des Kopfs steht hinter „Stundellos" klein das App-Zeichen. Nello-Taste unten rechts 60 statt 84 px. „Mehr zu Nello" unter dem Nello-Abschnitt entfernt.
+
 ## Stand 31.12., 6 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
 
 - Regeln von Stefan für Formulare im neuen Stil: nie ein Rand um Felder oder Tasten; kein Text über dem Feld, der Platzhalter steht im Feld und wandert beim Antippen klein nach oben links; angetippt wird das Feld nur einen Hauch grauer; flache Tasten (42 px).

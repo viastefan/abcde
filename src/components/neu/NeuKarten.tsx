@@ -1,3 +1,4 @@
+import SiteIcon from "@/components/site/SiteIcon";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import BrandLogo, { type BrandId } from "@/components/BrandLogo";
@@ -13,6 +14,8 @@ const Zeiger = ({ className }: { className: string }) => <svg className={classNa
 /** Der Plan wie im App-Fenster oben: Kürzel der Beispielnamen, je Tag die Zeit oder leer. Annas Zeile füllt Nello. */
 const PLAN: [string, (string | 0)[]][] = [["MB", ["11–15", "11–15", "11–15", "11–15", "11–15"]], ["KB", ["07–10", 0, "07–10", 0, "07–10"]], ["AB", [0, 0, 0, 0, 0]], ["LB", ["15–17", "15–17", "15–17", "15–17", 0]]];
 const KI: [BrandId, string][] = [["claude", "#d97757"], ["openai", "#141414"], ["gemini", "#7d6bd6"], ["cursor", "#141414"]];
+
+const ZEICHEN = ["uhr", "kalender", "zauber"];
 
 export default async function NeuKarten() {
   const { t, locale } = await getServerT();
@@ -61,11 +64,12 @@ export default async function NeuKarten() {
     <section className={s.karten} aria-labelledby="neu-karten" data-motion>
       <h2 id="neu-karten">{t("site.neu.k.h1")}<br /><span>{t("site.neu.k.h2")}</span></h2>
       <div>
-        {Object.entries(szene).map(([k, [href, bild]]) => (
+        {Object.entries(szene).map(([k, [href, bild]], n) => (
           <Link key={k} href={href} prefetch={false} className={s[k]}>
-            <div className={s.bild} aria-hidden><div>{bild}</div></div>
+            <small><i><SiteIcon name={ZEICHEN[n]} size={20} /></i>{t(`site.neu.${k}.b`)}</small>
             <h3>{t(`site.neu.${k}.t`)}</h3>
-            <p><b>{t(`site.neu.${k}.b`)}</b>{t(`site.neu.${k}.p`)}</p>
+            <p>{t(`site.neu.${k}.p`)}</p>
+            <div className={s.bild} aria-hidden><div>{bild}</div></div>
           </Link>
         ))}
       </div>
