@@ -5,6 +5,16 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., 1 Uhr nachts (Zweig neue-startseite, nichts live)
+
+- **`/` ist jetzt die neue Startseite, `/login` und `/register` die neue Anmeldung** (Stefan: „ersetzte die aktuelle Startseite durch das Artefakt und Login Seiten"). `/neu` leitet auf `/`, `/neu/login` auf `/login`. Die übrigen neuen Unterseiten bleiben Entwürfe unter `/neu/...`; das Menü führt noch auf die alten. Alte Startseite: Commit `24add77`, ihre Bauteile und AuthForm.tsx liegen ungenutzt noch da. Am Handy steht vor der Anmeldung weiter MobileGate („Bald im App Store").
+- NeuLogin/NeuLoginForm: Anmelden, Registrieren, Einladung (`?invite`), Team-Code, Google/Apple (nur wenn die Schlüssel gesetzt sind), Hinweise. Der echte Mail-Code wurde noch nicht durchgespielt.
+- Kopf: flüssige Tropfen in eigener Form (`src/lib/tropfen.ts`, eine Fläche für alle: sie laufen ineinander und reißen ab). Liste `TROPFEN` in Verwandlung.tsx: Ort, Form, Bilderfolge. Feld `SEIDE` heißt: kein Bild, Nellos Farben. Bilder aus `scripts/neu/tropfen-bilder.py` (Hand mit Handy, App, Dashboard, Team). Antippen bringt das nächste Bild.
+- Regel von Stefan: alle Container matt wie Pappe. `--pappe` (neu.module.css, login.module.css) liegt als oberste Ebene im Hintergrund: `background: var(--pappe, none), ...`; gemalt von `scripts/neu/pappe.py`. In den blauen Feldern gehört das Dunkelblau des Orbits dazu (`falten.py`, `orbit-bild.py`).
+- Regeln von Stefan: Zeichen-Kacheln weiß und eingelassen, nie mit Schatten nach außen; alle Pfeilspitzen klein und dünn (1,15); geschlossene Streifen weiß und leicht erhaben; Hintergründe als feine Falten in den Farben des Orbits.
+- Chat: schmale Karte, Nello mittig, kleine Vorschläge, Eingabe aus Glas, dahinter fließt der Orbit. Am Handy sitzt er über der Tastatur (visualViewport; im Rahmen der Vorschau ein geschätzter Wert).
+- Vor dem Ausliefern: `main` hineinmischen (Zweig liegt zurück), sw.js hochzählen.
+
 ## Stand 31.12., 16 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
 
 - Regel von Stefan: alle grauen Container und die Fußzeile haben dasselbe Grau `#f3f4f8` (ersetzt das neutrale `#f5f5f6`). In Kastenreihen darf einer ganz blau sein (Startseite: „Eigene KI? Optional.").

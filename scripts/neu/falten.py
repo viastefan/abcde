@@ -1,15 +1,15 @@
 """Hintergründe der Felder: geschwungene Falten wie im großen Feld hinter dem iPhone (orbit.webp), aber in Hellblau, Sand und Rosa,
-mit feinen Linien und matt wie auf Pappe gedruckt (Stefan, 31.12.2026: "noch feiner, editorial, wie auf Pappe", danach "mehr an den Orbit anpassen").
+mit feinen Linien und matt wie auf Pappe gedruckt (Stefan, 31.12.2026: "noch feiner, editorial, wie auf Pappe", danach "mehr an den Orbit anpassen" und "das Dunkelblau auch nutzen").
 Aufruf: python3 scripts/neu/falten.py  ->  public/media/gemalt/falte-1..4.webp"""
 import numpy as np
 from PIL import Image
 B, H = 1200, 1000
-ton = dict(b0="#74abf3", b1="#9cc8fa", b2="#bfdcfb", b3="#deebfc", l="#cfd8f7", w="#fdfdfe", s1="#f6e7d2", s2="#fbf4e9", r1="#f3d9e0", r2="#f8e9ec")  # Farben des Orbits
+ton = dict(d1="#2447b4", d0="#3f74e2", b0="#74abf3", b1="#9cc8fa", b2="#bfdcfb", b3="#deebfc", l="#cfd8f7", w="#fdfdfe", s1="#f6e7d2", s2="#fbf4e9", r1="#f3d9e0", r2="#f8e9ec")  # Farben des Orbits
 BILDER = {  # Farben von links nach rechts mit Lage, Schwung und Phase der Falten
-    1: ("w .0 b3 .1 b2 .22 b1 .33 b0 .42 l .53 b3 .64 r2 .76 r1 .84 s1 .94 s2 1.04 w 1.2", 0.13, 0.4),
-    2: ("s2 .0 s1 .1 r1 .22 r2 .32 l .44 b2 .54 b0 .66 b1 .74 b3 .86 w .96 b3 1.2", -0.12, 1.2),
-    3: ("b1 .0 b0 .12 b1 .22 l .34 b3 .46 w .56 r2 .68 r1 .78 s1 .9 s2 1.02 w 1.2", 0.15, 2.5),
-    4: ("s1 .0 s2 .12 r2 .24 r1 .36 r2 .46 l .58 b3 .68 b2 .78 b1 .9 b0 1.0 l 1.2", 0.12, 4.0),
+    1: ("w .0 b3 .09 b1 .2 b0 .3 d0 .37 d1 .42 d0 .455 l .54 b3 .64 r2 .76 r1 .84 s1 .94 s2 1.04 w 1.2", 0.13, 0.4),
+    2: ("s2 .0 s1 .1 r1 .22 r2 .32 l .43 b1 .52 d0 .6 d1 .65 d0 .69 b1 .77 b3 .88 w .97 b3 1.2", -0.12, 1.2),
+    3: ("b0 .0 d0 .07 d1 .12 d0 .16 b1 .25 l .35 b3 .46 w .56 r2 .68 r1 .78 s1 .9 s2 1.02 w 1.2", 0.15, 2.5),
+    4: ("s1 .0 s2 .12 r2 .24 r1 .36 r2 .46 l .57 b2 .67 b0 .78 d0 .86 d1 .92 d0 .97 b1 1.06 l 1.2", 0.12, 4.0),
 }
 rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
 y, x = np.mgrid[0:H, 0:B]; x = x / B; y = y / H

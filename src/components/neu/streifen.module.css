@@ -26,9 +26,9 @@
 
 /* Felder weiß mit feiner Linie; die Grafik sitzt in einem eigenen Feld im Verlauf der Seide, je Posten in einem anderen Ton (Stefan, 30.12.2026, 20 Uhr). */
 /* Weiße Kästen ohne Strichrand: leicht eingebettet, mit feiner Lichtkante oben und einem kurzen weichen Schatten (Stefan, 31.12.2026). */
-.feld { --grund: linear-gradient(#fff, #fbfbfd); box-shadow: inset 0 1px 0 #fff, 0 1px 1.5px rgb(22 34 66 / .07), 0 0 0 .5px rgb(22 34 66 / .05), 0 12px 22px -18px rgb(22 34 66 / .22); }
+.feld { --grund: var(--pappe, none), linear-gradient(#fff, #fbfbfd); box-shadow: inset 0 1px 0 #fff, 0 1px 1.5px rgb(22 34 66 / .07), 0 0 0 .5px rgb(22 34 66 / .05), 0 12px 22px -18px rgb(22 34 66 / .22); }
 .feld:not(:has(input:checked)):hover { --grund: #f6f8fc; }
-.szene::before { content: ""; position: absolute; z-index: -1; inset: 14px 14px 14px 45%; border-radius: 14px; background: var(--ton) center / cover no-repeat; }
+.szene::before { content: ""; position: absolute; z-index: -1; inset: 14px 14px 14px 45%; border-radius: 14px; background: var(--pappe, none), var(--ton) center / cover no-repeat; }
 /* Seidenwellen statt glatter Verläufe (Stefan, 30.12.2026, 21 Uhr: "fast kein Gradient und trotzdem diese Wellen, editorial"). */
 .feld:nth-child(8n + 1) { --ton: url(/media/gemalt/falte-1.webp); }
 .feld:nth-child(8n + 2) { --ton: url(/media/gemalt/falte-2.webp); }
@@ -213,6 +213,6 @@
 @media (max-width: 1100px) { .feld label::after { background-size: 10px !important; } }
 
 /* Die geschlossenen Felder sind weiß und stehen leicht hervor: feiner schwarzer Schatten, Lichtkante oben (Stefan, 31.12.2026, 0 Uhr). Die Zeichen darin bleiben eingelassen. */
-.feld:not(:has(input:checked)) { --grund: linear-gradient(#fff, #fcfcfd); box-shadow: inset 0 1px 0 #fff, inset 0 -1px 1px rgb(0 0 0 / .025), 0 0 0 .5px rgb(0 0 0 / .06), 0 1px 1.5px rgb(0 0 0 / .08), 0 5px 9px -4px rgb(0 0 0 / .1), 0 14px 22px -16px rgb(0 0 0 / .22); }
-.feld:not(:has(input:checked)):hover { --grund: linear-gradient(#fff, #f8f8fa); }
+.feld:not(:has(input:checked)) { --grund: var(--pappe, none), linear-gradient(#fff, #fcfcfd); box-shadow: inset 0 1px 0 #fff, inset 0 -1px 1px rgb(0 0 0 / .025), 0 0 0 .5px rgb(0 0 0 / .06), 0 1px 1.5px rgb(0 0 0 / .08), 0 5px 9px -4px rgb(0 0 0 / .1), 0 14px 22px -16px rgb(0 0 0 / .22); }
+.feld:not(:has(input:checked)):hover { --grund: var(--pappe, none), linear-gradient(#fff, #f8f8fa); }
 .feld label > :global(.si) { background: linear-gradient(#f3f4f7, #fcfcfd 70%) !important; }

@@ -103,7 +103,7 @@
 .karten a, .karten a:hover { padding: 0; border-radius: 0; background: none; }
 .karten a > small { display: none; }
 .karten a > h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: none; }
-.karten .bild { order: -1; aspect-ratio: 1.62; margin: 0 0 18px; border-radius: 22px; background: var(--ton) center / cover no-repeat; }
+.karten .bild { order: -1; aspect-ratio: 1.62; margin: 0 0 18px; border-radius: 22px; background: var(--pappe, none), var(--ton) center / cover no-repeat; }
 .k1 { --ton: url(/media/gemalt/fluss.webp); } .k2 { --ton: url(/media/gemalt/falte-4.webp); } /* ab und zu Rosa-Beige statt Blau (Stefan, 31.12.2026) */ .k3 { --ton: url(/media/gemalt/falte-3.webp); }
 .karten .bild > div { inset: 17% auto auto 19%; width: 62%; aspect-ratio: 1; font-size: 2.48cqw; }
 .karten .bild *, .karten .bild *::before, .karten .bild *::after { animation: none !important; transition: none !important; }

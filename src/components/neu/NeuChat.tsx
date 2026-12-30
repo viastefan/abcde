@@ -32,7 +32,7 @@ type Thema = "frage" | "support" | "erstgespraech";
 const Pfeil = () => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" /></svg>;
 
 /** Nellos Antwort kommt Wort für Wort, ruhig und ohne Kasten. Vorlesegeräte bekommen den ganzen Satz auf einmal. */
-const Worte = ({ text }: { text: string }) => <><span className={s.still}>{text}</span><span aria-hidden>{text.split(" ").map((w, i) => <i key={i} style={{ animationDelay: `${i * 34}ms` }}>{w} </i>)}</span></>;
+const Worte = ({ text }: { text: string }) => <><span className={s.still}>{text}</span><span aria-hidden>{text.replace(/(\d) (?=[€%])/g, "$1\u00a0").split(" ").map((w, i) => <i key={i} style={{ animationDelay: `${i * 34}ms` }}>{w} </i>)}</span></>;
 
 export default function NeuChat() {
   const { t, lang } = useT();
@@ -140,7 +140,7 @@ export default function NeuChat() {
                 {leer && <button type="button" onClick={() => zumSupport("erstgespraech")}>{x.termin}</button>}
               </div>
             )}
-            {hinweis ? <small className={s.fehler}>{hinweis}</small> : schritt === "fragen" ? !leer && <small>{x.rest.replace("{n}", String(GRENZE - fragen))}</small> : schritt !== "fertig" ? <small>{t("site.chat.privacy")}</small> : null}
+            {hinweis ? <small className={s.fehler}>{hinweis}</small> : schritt === "fragen" ? GRENZE - fragen < 2 && <small>{x.rest.replace("{n}", String(GRENZE - fragen))}</small> : schritt !== "fertig" ? <small>{t("site.chat.privacy")}</small> : null}
             {schritt !== "fertig" && (
               <form onSubmit={absenden}>
                 <input ref={feld} value={entwurf} onChange={(e) => { setEntwurf(e.target.value); setHinweis(""); }} placeholder={platz} aria-label={platz} maxLength={400} disabled={schritt === "senden"} enterKeyHint="send" autoComplete={schritt === "name" ? "name" : schritt === "kontakt" ? "email" : "off"} />

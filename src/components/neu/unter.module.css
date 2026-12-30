@@ -14,7 +14,7 @@
 .kopf a:focus-visible, .rest a:focus-visible, .rest summary:focus-visible { outline: 2px solid var(--blau); outline-offset: 3px; }
 
 /* Bild: eine Ansicht der App im grauen Behälter wie auf der Startseite */
-.bild { width: var(--breit); margin: clamp(44px, 5vw, 76px) auto 0; box-sizing: border-box; padding: clamp(14px, 3.4vw, 52px) clamp(14px, 5vw, 84px) 0; border-radius: 28px; background: linear-gradient(100deg, #e9ebee, #f0f1f4); overflow: hidden; }
+.bild { width: var(--breit); margin: clamp(44px, 5vw, 76px) auto 0; box-sizing: border-box; padding: clamp(14px, 3.4vw, 52px) clamp(14px, 5vw, 84px) 0; border-radius: 28px; background: var(--pappe, none), linear-gradient(100deg, #e9ebee, #f0f1f4); overflow: hidden; }
 .bild img { display: block; width: 100%; height: auto; border-radius: 14px 14px 0 0; box-shadow: 0 30px 70px -30px rgb(20 24 34 / .4), 0 0 0 .5px rgb(20 20 20 / .12); }
 
 .rest { width: var(--breit); margin-inline: auto; padding-top: var(--ab); letter-spacing: -.012em; }
@@ -32,7 +32,7 @@
 .wahl button[aria-pressed=true] { background: #fff; color: var(--tinte); box-shadow: 0 1px 3px rgb(20 24 34 / .14); }
 .wahl button:focus-visible, .spalte a:focus-visible { outline: 2px solid var(--blau); outline-offset: 3px; }
 .tarife { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-.tarif { display: flex; flex-direction: column; min-height: clamp(230px, 20vw, 300px); padding: 26px 28px 24px; border-radius: 22px; background: #f3f4f8; color: var(--tinte); }
+.tarif { display: flex; flex-direction: column; min-height: clamp(230px, 20vw, 300px); padding: 26px 28px 24px; border-radius: 22px; background: var(--pappe, none), #f3f4f8; color: var(--tinte); }
 .tarif[data-vorn] { background: linear-gradient(140deg, #6aa9f7, #2f6fe4 55%, #7fb6fb); color: #fff; }
 .tarif h3 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: clamp(26px, 2.3vw, 34px); line-height: 1.1; font-weight: 470 !important; letter-spacing: -.035em; color: inherit; }
 .tarif h3 i { font-style: normal; padding: 3px 10px; border-radius: 99px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .7); font-size: 14px; font-weight: 560; letter-spacing: -.01em; }
@@ -69,7 +69,7 @@
 
 /* Kontakt */
 .wege { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.wege a { display: block; padding: 24px 26px; border-radius: 22px; background: #f3f4f8; text-decoration: none; color: var(--tinte); transition: background .2s; } .wege a:hover { background: #ededf0; }
+.wege a { display: block; padding: 24px 26px; border-radius: 22px; background: var(--pappe, none), #f3f4f8; text-decoration: none; color: var(--tinte); transition: background .2s; } .wege a:hover { background: #ededf0; }
 .wege small { display: block; font-size: 15px; font-weight: 560; color: var(--leise); } .wege b { display: block; margin-top: 8px; font-size: 19px; font-weight: 580; letter-spacing: -.022em; overflow-wrap: anywhere; }
 
 .ende { position: relative; display: grid; place-items: center; margin-top: var(--ab); padding: clamp(56px, 9vw, 150px) 16px; overflow: hidden; background: #1c2630; }

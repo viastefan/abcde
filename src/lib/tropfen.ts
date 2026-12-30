@@ -1,0 +1,154 @@
+/**
+ * Flüssige Tropfen im Kopf der Startseite (Stefan, 31.12.2026: "mehrere Tropfen unterschiedlicher Form, animiert, darin ab und zu Bilder").
+ * Alle Tropfen sind eine einzige Fläche: kommen sie sich nahe, ziehen sie sich an, laufen zusammen und reißen wieder ab.
+ * Im Rand bricht sich das Bild wie in Wasser. Ohne Bild trägt ein Tropfen Nellos Seide (dieselben Farben wie in seide.ts).
+ */
+export const HOECHSTENS = 8;
+
+const VERT = `#version 300 es
+in vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }`;
+
+const FRAG = `#version 300 es
+precision highp float;
+#define N ${HOECHSTENS}
+out vec4 aus;
+uniform vec2 res;       // Fläche in CSS-Pixeln
+uniform float dpr, t, k; // k: ab welchem Abstand sich zwei Tropfen anziehen
+uniform vec4 ort[N];    // x, y, Radius, Phase
+uniform vec4 form[N];   // Breite, Höhe, Drehung, Spitze nach oben
+uniform vec4 lage[N];   // Unruhe des Rands, Streckung x, Streckung y, Anteil Bild (0: Seide)
+uniform vec4 bild[N];   // Feld jetzt, Feld danach, Übergang 0 bis 1 (Feld -1: Seide)
+uniform vec4 kasten;    // der erste Tropfen wird zum Behälter: halbe Breite, halbe Höhe, Ecke, wie weit
+uniform sampler2D wand;
+
+float einer(int i, vec2 px, out vec2 v){
+  vec2 p = (px - ort[i].xy)/ort[i].z; v = p/lage[i].yz;
+  float c = cos(form[i].z), s = sin(form[i].z), ph = ort[i].w;
+  vec2 q = vec2(c*v.x + s*v.y, c*v.y - s*v.x)/form[i].xy;
+  float h = smoothstep(-.2, 1.2, -q.y), tip = form[i].w; h *= h;
+  q.y += tip*(.24*h - .05); q.x /= 1. - min(tip*.42*h, .7);
+  float l = length(q), w = atan(q.y, q.x);
+  float d = l - 1. - lage[i].x*(sin(2.*w + ph + t*.55) + .7*sin(3.*w - ph*1.7 + t*.38) + .3*sin(5.*w + ph + t*.7))*smoothstep(.1, .9, l);
+  d *= ort[i].z*min(form[i].x*lage[i].y, form[i].y*lage[i].z);
+  if (i == 0 && kasten.w > 0.) { vec2 b = abs(px - ort[0].xy) - kasten.xy + kasten.z; d = mix(d, length(max(b, 0.)) + min(max(b.x, b.y), 0.) - kasten.z, kasten.w); }
+  return d;
+}
+float alle(vec2 px, out float d[N], out vec2 v[N]){
+  float s = 0.;
+  for (int i = 0; i < N; i++) { d[i] = 1e5; v[i] = vec2(0.); if (ort[i].z < .5) continue; d[i] = einer(i, px, v[i]); s += exp(-d[i]/k); }
+  return -k*log(max(s, 1e-30));
+}
+// Nellos Seide: Hellblau, Blau, Dunkelblau, Eisblau, mit feinen Fäden
+vec3 seide(vec2 m, float ph){
+  float w = .5 + .35*sin(t*.13 + ph), z = t + ph*3.;
+  float x = dot(m, vec2(cos(w), sin(w))), y = dot(m, vec2(-sin(w), cos(w)));
+  float u = x + .22*sin(1.9*y + z*.3) + .1*sin(3.7*y - z*.22) + .16*sin(z*.21 + 1.);
+  vec3 c = mix(vec3(.42, .76, 1.), vec3(.18, .51, .98), smoothstep(-.3, .02, u));
+  c = mix(c, vec3(.07, .20, .68), smoothstep(-.05, .13, u));
+  c = mix(c, vec3(.45, .62, .98), smoothstep(.14, .34, u));
+  c = mix(c, vec3(.80, .89, 1.), smoothstep(.32, .7, u));
+  float dichte = .16 + .75*exp(-pow((u + .2)/.36, 2.)) + 1.5*exp(-pow((u - .1)/.16, 2.)) + .45*smoothstep(.1, .6, u);
+  c = mix(vec3(.90, .955, 1.), c, 1. - exp(-dichte*1.7));
+  return c*(1. + .013*sin(u*64. + 3.*sin(y*3. + z*.2)) + .011*sin(u*151. + 2.*y));
+}
+vec3 hol(float feld, vec2 v, float ph, vec2 gr){
+  if (feld < -.5) return seide(v, ph);
+  vec2 f = vec2(mod(feld, 4.), floor(feld/4.)), z = vec2(4., 3.);
+  return textureGrad(wand, (f + .5 + clamp(v*.39, -.485, .485))/z, vec2(gr.x, 0.), vec2(0., gr.y)).rgb;
+}
+void main(){
+  vec2 px = vec2(gl_FragCoord.x, res.y*dpr - gl_FragCoord.y)/dpr;
+  float d[N], e[N]; vec2 v[N], z[N];
+  float a = alle(px, d, v);
+  if (a > 2.) { aus = vec4(0.); return; }
+  const float s = .75;
+  vec2 g = vec2(alle(px + vec2(s, 0.), e, z), alle(px + vec2(0., s), e, z)) - a; float gl = max(length(g)/s, .25); vec2 n = g/max(length(g), 1e-5);
+  float deck = clamp(.5 - a/gl*dpr, 0., 1.);
+  if (deck <= 0.) { aus = vec4(0.); return; }
+  // Wer an dieser Stelle zählt; im Hals zwischen zwei Tropfen gehen die Bilder weich ineinander über.
+  float sum = 0., R = 0., ks = k*.42;
+  for (int i = 0; i < N; i++) { e[i] = exp(-(d[i] - a)/ks); sum += e[i]; }
+  for (int i = 0; i < N; i++) { e[i] /= sum; R += e[i]*ort[i].z; }
+  float tief = clamp(-a/(R*.34), 0., 1.), rand = 1. - tief; rand *= rand*rand; // 1 am Rand, 0 innen
+  vec3 farbe = vec3(0.);
+  for (int i = 0; i < N; i++) {
+    if (e[i] < .004) continue;
+    float ph = ort[i].w, w = bild[i].z; vec2 gr = .39/vec2(4., 3.)/ort[i].z/dpr*(1. + rand*2.);
+    vec2 m = v[i]; m.y -= .13*form[i].w; // oben ist ein spitzer Tropfen schmal, das Motiv rückt darum etwas nach unten
+    // Der Übergang ist eine Falte, die quer durch den Tropfen läuft und das nächste Bild mitbringt.
+    float lauf = dot(m, vec2(.88, .47)) + .15*sin(2.6*(m.y - m.x*.5) + t*.6 + ph) - mix(-1.75, 1.75, w), welle = w > 0. ? exp(-lauf*lauf*11.) : 0.;
+    m -= vec2(.88, .47)*sign(lauf)*welle*(1. - exp(-abs(lauf)*7.))*.34;
+    float vorn = w > 0. ? 1. - smoothstep(-.05, .05, lauf) : 0.;
+    vec3 c;
+    for (int f = 0; f < 3; f++) { // Farben brechen verschieden stark
+      vec2 q = m - n*rand*(.33 + .022*float(f));
+      vec3 h = vorn < 1. ? hol(bild[i].x, q, ph, gr) : vec3(0.); if (vorn > 0.) h = mix(h, hol(bild[i].y, q, ph, gr), vorn);
+      c[f] = h[f];
+    }
+    vec3 st = seide(m - n*rand*.33, ph);
+    c = mix(st, c, lage[i].w); c = mix(c, st, welle*.55);
+    farbe += c*e[i];
+  }
+  // Glas: unten rechts sammelt sich Dunkelblau im Rand, oben links liegt weiches Licht. Kein weißer Saum.
+  float licht = dot(n, normalize(vec2(-.55, -.83)));
+  farbe = mix(farbe, vec3(.16, .38, .90), rand*(.16 + .34*smoothstep(-.1, -1., licht)));
+  farbe = mix(farbe, vec3(.80, .90, 1.), rand*.42*smoothstep(.1, 1., licht));
+  float band = exp(-pow((tief - .2)/.11, 2.)); farbe += vec3(.20, .22, .24)*band*pow(max(licht, 0.), 5.);
+  farbe += vec3(.05, .09, .16)*exp(-pow((tief - .16)/.1, 2.))*pow(max(-licht, 0.), 4.);
+  aus = vec4(min(farbe, 1.)*deck, deck);
+}`;
+
+const UNI = ["res", "dpr", "t", "k", "ort", "form", "lage", "bild", "kasten", "wand"] as const;
+/** Ein Tropfen: Mitte und Radius in CSS-Pixeln, `form` Breite/Höhe/Drehung/Spitze, `anteil` 1 Bild bis 0 Seide. */
+export type Tropfen = { x: number; y: number; r: number; phase: number; form: readonly [number, number, number, number]; unruhe: number; sx: number; sy: number; anteil: number; jetzt: number; danach: number; wechsel: number };
+
+export class Tropfenbild {
+  private u = {} as Record<(typeof UNI)[number], WebGLUniformLocation | null>;
+  private feld = [0, 1, 2, 3].map(() => new Float32Array(HOECHSTENS * 4));
+  private constructor(readonly gl: WebGL2RenderingContext, private cv: HTMLCanvasElement, private pr: WebGLProgram) {
+    gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(pr, "a");
+    gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    for (const n of UNI) this.u[n] = gl.getUniformLocation(pr, n);
+  }
+  /** `null`: kein WebGL, dann bleiben die Bilder aus dem CSS stehen. */
+  static auf(cv: HTMLCanvasElement): Tropfenbild | null {
+    const gl = cv.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false });
+    if (!gl) return null;
+    const pr = gl.createProgram()!;
+    for (const [art, text] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) { const s = gl.createShader(art)!; gl.shaderSource(s, text); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) console.error(gl.getShaderInfoLog(s)); gl.attachShader(pr, s); }
+    gl.linkProgram(pr);
+    return gl.getProgramParameter(pr, gl.LINK_STATUS) ? new Tropfenbild(gl, cv, pr) : null;
+  }
+  bilder(img: HTMLImageElement) {
+    const { gl } = this;
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  }
+  /** Der erste Tropfen kann sich zum Behälter öffnen (`kasten`). Gerechnet wird nur im Rechteck um die Tropfen. */
+  malen(tr: Tropfen[], breite: number, hoehe: number, t: number, k: number, kasten: [number, number, number, number]) {
+    const { gl, u, cv, feld: [ort, form, lage, bild] } = this, dpr = cv.width / breite;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    ort.fill(0);
+    tr.slice(0, HOECHSTENS).forEach((o, i) => {
+      if (o.r < 0.5) return;
+      ort.set([o.x, o.y, o.r, o.phase], i * 4); form.set(o.form, i * 4); lage.set([o.unruhe, o.sx, o.sy, o.anteil], i * 4); bild.set([o.jetzt, o.danach, o.wechsel, 0], i * 4);
+      const w = o.r * 1.4 * Math.max(o.form[0], o.form[1]) + k, b = i ? 0 : kasten[3];
+      const bx = Math.max(w * o.sx, b && kasten[0] + k), by = Math.max(w * o.sy, b && kasten[1] + k);
+      x0 = Math.min(x0, o.x - bx); x1 = Math.max(x1, o.x + bx); y0 = Math.min(y0, o.y - by); y1 = Math.max(y1, o.y + by);
+    });
+    gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    x0 = Math.max(0, Math.floor(x0 * dpr)); x1 = Math.min(cv.width, Math.ceil(x1 * dpr)); y0 = Math.max(0, Math.floor(y0 * dpr)); y1 = Math.min(cv.height, Math.ceil(y1 * dpr));
+    if (x1 <= x0 || y1 <= y0) return;
+    gl.enable(gl.SCISSOR_TEST); gl.scissor(x0, cv.height - y1, x1 - x0, y1 - y0);
+    gl.useProgram(this.pr);
+    gl.uniform2f(u.res, breite, cv.height / dpr); gl.uniform1f(u.dpr, dpr); gl.uniform1f(u.t, t); gl.uniform1f(u.k, k);
+    gl.uniform4fv(u.ort, ort); gl.uniform4fv(u.form, form); gl.uniform4fv(u.lage, lage); gl.uniform4fv(u.bild, bild); gl.uniform4fv(u.kasten, kasten); gl.uniform1i(u.wand, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  weg() { this.gl.deleteProgram(this.pr); }
+}
