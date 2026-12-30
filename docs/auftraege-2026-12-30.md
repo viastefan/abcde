@@ -11,6 +11,7 @@ Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen
   - Offen: forma.si baut weiter bei jedem Push (zuletzt 29.12., 23:32, anderer Chat). 20 Projekte haben „On-Demand Concurrent Builds" an.
   - Stefan selbst in Vercel: Spend Management setzen, On-Demand Concurrent Builds aus, bei forma.si automatische Builds aus.
 - [ ] A2 „Manchmal werd ich einfach aus der App geworfen" (29.12. 00:17).
+  - 30.12.: Zwei Abmeldungen am 28.12. waren gewollt (neuer Schlüssel 13:32, neue Datenbank 15:20, steht in der Übergabe). Dazu gehärtet: die Sitzung wird gezielt gelesen statt über eine Liste, ein fehlender Datensatz wird einmal nachgeprüft. Nicht live. Kommt es danach wieder vor: Uhrzeit nennen, dann im Server-Log nachsehen.
 - [ ] A3 „Ich kriege hier keine Mails mehr" beim Code (28.12. 17:38). Im Bild steht die Adresse ohne r: dinbergerstefan8@…
   - 30.12. Ursache gefunden (Resend): Am 28.12., 17:37 ging der Code an die Adresse ohne r und kam als unzustellbar zurück. Alle Mails an die richtige Adresse sind angekommen. Offen: beim Tippen warnen, wenn die Adresse fast wie die zuletzt benutzte aussieht, und auf der Code-Seite sagen, wenn die Mail unzustellbar war.
 - [x] A4 Standort stimmt nicht: steht am Parkplatz vom Injoy, App sagt 2,3 km (29.12. 22:11). Objekt hat nur „Altötting" als Adresse.
