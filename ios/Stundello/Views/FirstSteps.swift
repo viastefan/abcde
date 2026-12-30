@@ -17,15 +17,15 @@ struct QuickAccessStrip: View {
     @State private var target: String?
     @State private var correcting = false
     @State private var scanning = false
-    private func open(_ key: String) { if key == "nachtrag" { correcting = true } else if key == "schild" { scanning = true } else { target = key } }
+    private func open(_ key: String) { if key == "nachtrag" { correcting = true } else if key == "schild" { scanning = true } else if key == "plan" { state.openPlan() } else { target = key } }
 
     private var entries: [(String, String, String)] {
-        // Rundgang steht vorn, er ist das Wichtigste vor Ort (Stefan, 15.12.2026).
+        // Vorn, was am häufigsten gebraucht wird: Material, Melden, Nachtragen, Plan, Abwesenheit (Stefan, 30.12.2026, 04:12).
         var list: [(String, String, String)] = [
-            ("rundgang", "i3d-rundgang", T("Rundgang")), ("schild", "i3d-schild", T("Raum scannen")),
-            ("nachtrag", "i3d-sanduhr", T("Nachtragen")), ("abwesenheit", "i3d-kalender", T("Abwesenheit")),
-            ("material", "i3d-putzmittel", T("Material")), ("aufgaben", "i3d-aufgaben", T("Aufgaben")),
-            ("formulare", "i3d-formular", T("Formulare")), ("unfall", "i3d-unfall", T("Unfall melden")), ("beanstandung", "i3d-beanstandung", T("Beanstandung")), ("punkte", "i3d-pokal", T("Punkte")), ("dokumente", "i3d-dokumente", T("Dokumente")),
+            ("material", "i3d-putzmittel", T("Material")), ("beanstandung", "i3d-beanstandung", T("Melden")),
+            ("nachtrag", "i3d-sanduhr", T("Nachtragen")), ("plan", "i3d-kalender", T("Plan")), ("abwesenheit", "i3d-krank", T("Abwesenheit")),
+            ("rundgang", "i3d-rundgang", T("Rundgang")), ("schild", "i3d-schild", T("Raum scannen")), ("aufgaben", "i3d-aufgaben", T("Aufgaben")),
+            ("formulare", "i3d-formular", T("Formulare")), ("unfall", "i3d-unfall", T("Unfall melden")), ("punkte", "i3d-pokal", T("Punkte")), ("dokumente", "i3d-dokumente", T("Dokumente")),
         ]
         if isLead {
             list += [("vertraege", "i3d-vertrag", T("Verträge")), ("rechnungen", "i3d-rechnung", T("Rechnungen")),
@@ -37,7 +37,7 @@ struct QuickAccessStrip: View {
 
     /// Je Kachel ein gedeckter Farbton für den Strich, wie im Vorbild.
     private static let tones: [String: Color] = [
-        "rundgang": Spark.orange, "schild": Spark.blue, "nachtrag": Spark.amber, "abwesenheit": Spark.blue, "material": Spark.teal, "aufgaben": Spark.pink,
+        "rundgang": Spark.orange, "schild": Spark.blue, "nachtrag": Spark.amber, "abwesenheit": Spark.blue, "material": Spark.teal, "aufgaben": Spark.pink, "plan": Spark.blue,
         "formulare": Spark.violet, "unfall": Spark.orange, "beanstandung": Spark.amber, "punkte": Spark.pink, "dokumente": Spark.slate,
         "vertraege": Spark.violet, "rechnungen": Spark.blue, "loehne": Spark.teal, "kontrolle": Spark.slate,
     ]
