@@ -13,7 +13,7 @@ struct SignCode: Identifiable, Equatable {
     init?(_ text: String) {
         guard let u = URL(string: text.trimmingCharacters(in: .whitespacesAndNewlines)), let last = u.pathComponents.last else { return nil }
         let host = (u.host ?? "").lowercased()
-        let web = ["stundello.com", "www.stundello.com", "stundello.de", "www.stundello.de"].contains(host) && u.pathComponents.count == 3 && u.pathComponents[1] == "r"
+        let web = (host == "www.stundello.de" || host == "stundello.de") && u.pathComponents.count == 3 && u.pathComponents[1] == "r"
         guard web || (u.scheme == "stundello" && host == "raum") else { return nil }
         let code = last.uppercased()
         guard code.count == 10, code.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber) }) else { return nil }

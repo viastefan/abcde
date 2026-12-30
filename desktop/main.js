@@ -4,7 +4,7 @@
 const { app, BrowserWindow, shell, Menu, nativeTheme, session } = require("electron");
 const path = require("path");
 
-const ORIGIN = process.env.SCHIFTA_URL || "https://stundello.com";
+const ORIGIN = process.env.SCHIFTA_URL || "https://www.stundello.de";
 // Hier lief die App früher. Die Sitzung zieht einmal mit um.
 const OLDS = ["https://www.schifta.de", "https://cleum.vercel.app"];
 async function moveSession() {

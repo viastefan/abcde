@@ -29,7 +29,7 @@ android {
         versionName = "1.0.0"
 
         // Server der Web-App. Überschreiben: ./gradlew assembleDebug -PschiftaBaseUrl=https://…
-        val baseUrl = (project.findProperty("schiftaBaseUrl") as String?) ?: "https://stundello.com"
+        val baseUrl = (project.findProperty("schiftaBaseUrl") as String?) ?: "https://www.stundello.de"
         buildConfigField("String", "BASE_URL", "\"$baseUrl\"")
         buildConfigField("String", "SUPPORT_EMAIL", "\"info@stundello.com\"")
 
