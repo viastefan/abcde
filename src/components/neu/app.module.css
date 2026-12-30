@@ -46,8 +46,11 @@
 .live { display: flex; align-items: center; gap: .45em; }
 .zeit { position: relative; --ab: 12.2em; --bis: 5.4em; }
 .stunden { display: flex; justify-content: space-between; margin: 0 var(--bis) .5em var(--ab); font-size: .72em; color: #a2a2a9; font-variant-numeric: tabular-nums; }
-.reihe { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-columns: 2em 9.4em minmax(0, 1fr) 4.6em; align-items: center; column-gap: .8em; height: 3.35em; }
+.reihe { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-columns: 2em 12em minmax(0, 1fr) 4.6em; align-items: center; column-gap: .8em; height: 3.35em; }
 .reihe .kopf { font-size: .72em; } .wer { display: grid; min-width: 0; } .wer b, .wer small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .wer b { font-size: .9em; font-weight: 560; }
+/* Team-Einsatz: der Kopf des Partners liegt halb dahinter, im Ort steht leise „mit …", und beide Balken tragen vorn denselben kleinen Doppelpunkt. */
+.duo { position: relative; display: flex; } .duo > i { position: absolute; right: -.5em; bottom: -.35em; display: grid; place-items: center; width: 2.1em; height: 2.1em; border-radius: 50%; font-style: normal; font-size: .42em; font-weight: 650; background: #dcebfd; color: #2f6fc2; box-shadow: 0 0 0 .3em #fff; } .wer em { font-style: normal; color: #3f95f2; }
+.bahn i[data-team]::before { content: ""; position: absolute; left: .18em; top: 50%; width: .24em; height: .24em; margin-top: -.12em; border-radius: 50%; background: #fff; box-shadow: .38em 0 0 #fff; opacity: .95; } .bahn i[data-team][data-k=geplant]::before { background: #6aaef6; box-shadow: .38em 0 0 #6aaef6; }
 .bahn { position: relative; height: .6em; border-radius: 99em; background: #f1f1f3; }
 .bahn i { position: absolute; top: 0; bottom: 0; border-radius: 99em; background: #bfdcfc; transition: background .4s; } .bahn i[data-k=live] { background: var(--blau); } .bahn i[data-k=geplant] { background: #e3f0fe; box-shadow: inset 0 0 0 .1em #a9cffa; }
 .dauer { font-size: .82em; font-weight: 520; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }

@@ -105,7 +105,11 @@ export default function NeuApp({ t, locale, form }: { t: AppTexte; locale: strin
   const kopf = (nr: number) => <span className={a.kopf} aria-hidden>{LEUTE[nr][1]}</span>;
   const marke = (k: "live" | "fertig" | "geplant") => <span className={a.marke} data-k={k}>{k === "live" ? <i /> : null}{t[k === "live" ? "einsatz" : k]}</span>;
   const lage: ("live" | "fertig" | "geplant")[] = ["live", "fertig", schicht === "fertig" ? "fertig" : dran ? "live" : "geplant", "geplant"];
-  const zeiten = [`${t.seit} 11:21`, "06:56 – 10:26", "13:00 – 14:00", "15:30 – 17:30"], wo = [1, 2, 0, 2];
+  const zeiten = [`${t.seit} 11:21`, "06:56 – 10:26", "13:00 – 14:00", "13:00 – 15:00"], wo = [1, 2, 0, 0];
+  // Team-Einsatz: zwei am selben Ort, deren Zeiten sich überschneiden. Daraus ergibt sich das Kennzeichen von selbst (Stefan, 31.12.2026).
+  const SPANNE = [[11.35, 13.63], [6.93, 10.43], [13, 14], [13, 15]];
+  const partner = (i: number) => LEUTE.findIndex((_, j) => j !== i && wo[j] === wo[i] && SPANNE[j][0] < SPANNE[i][1] && SPANNE[i][0] < SPANNE[j][1]);
+  const vor = (nr: number) => LEUTE[nr][0].split(" ")[0];
   const knopf = (k: Ansicht, wort: string) => (
     <button type="button" key={k} data-ziel={`n-${k}`} aria-current={ansicht === k ? "page" : undefined} onClick={() => setAnsicht(k)}><Z d={ZEICHEN[k]} />{wort}</button>
   );
@@ -162,10 +166,10 @@ export default function NeuApp({ t, locale, form }: { t: AppTexte; locale: strin
                   <div className={a.stunden} aria-hidden>{["06", "09", "12", "15", "18"].map((h) => <span key={h}>{h}</span>)}</div>
                   {LEUTE.map(([name], i) => (
                     <div className={a.reihe} key={name}>
-                      {kopf(i)}
-                      <span className={a.wer}><b>{name}</b><small>{lage[i] === "fertig" ? t.fertig : ORTE[wo[i]][0]}</small></span>
-                      <span className={a.bahn}><i data-k={lage[i]} style={{ left: ["44.6%", "7.8%", "58.3%", "79.2%"][i], width: ["19%", "29.2%", "8.3%", "16.7%"][i] }} /></span>
-                      <span className={a.dauer}>{["2 h 17 min", "3 h 30 min", dran || schicht === "fertig" ? uhr(sek).slice(3) : "13:00", "15:30"][i]}</span>
+                      <span className={a.duo} data-zwei={partner(i) >= 0 || undefined}>{kopf(i)}{partner(i) >= 0 && <i aria-hidden>{LEUTE[partner(i)][1]}</i>}</span>
+                      <span className={a.wer}><b>{name}</b><small>{lage[i] === "fertig" ? t.fertig : ORTE[wo[i]][0]}{partner(i) >= 0 && <em> · {t.mit} {vor(partner(i))}</em>}</small></span>
+                      <span className={a.bahn}><i data-k={lage[i]} data-team={partner(i) >= 0 || undefined} style={{ left: ["44.6%", "7.8%", "58.3%", "58.3%"][i], width: ["19%", "29.2%", "8.3%", "16.7%"][i] }} /></span>
+                      <span className={a.dauer}>{["2 h 17 min", "3 h 30 min", dran || schicht === "fertig" ? uhr(sek).slice(3) : "13:00", "13:00"][i]}</span>
                     </div>
                   ))}
                   <span className={a.nun} aria-hidden><i>13:38</i></span>

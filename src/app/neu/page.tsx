@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import NeuHero from "@/components/neu/NeuHero";
 import NeuKarten from "@/components/neu/NeuKarten";
 import NeuNello from "@/components/neu/NeuNello";
+import NeuText from "@/components/neu/NeuText";
 import NeuSchluss from "@/components/neu/NeuSchluss";
 import NeuAppHinweis from "@/components/neu/NeuAppHinweis";
 import NeuKopf from "@/components/neu/NeuKopf";
@@ -24,6 +25,7 @@ export default function Neu() {
       <NeuHero />
       <NeuStreifen />
       <NeuKarten />
+      <NeuText />
       <NeuNello />
       <NeuSchluss qr={MUSTER} />
       <NeuKopf />

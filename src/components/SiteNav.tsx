@@ -257,9 +257,9 @@ export default function SiteNav({ infoBar = false, neu = false }: { infoBar?: bo
           </nav>
           <div className="ml-auto flex items-center gap-2.5 min-[1180px]:gap-3.5">
             <SiteCodeJoin />
-            <Link prefetch={false} href="/docs" className="hidden text-[14px] font-[580] text-ink/80 transition-colors hover:text-ink min-[1180px]:inline-flex">
+            {!neu && <Link prefetch={false} href="/docs" className="hidden text-[14px] font-[580] text-ink/80 transition-colors hover:text-ink min-[1180px]:inline-flex">
               {t("site.cta.docs")}
-            </Link>
+            </Link>}
             <span className="hidden sm:contents"><SiteAccountButton /></span>
             {neu && <Link prefetch={false} href="/neu/login" className="neu-start">{t("site.cta.start")}</Link>}
             <button

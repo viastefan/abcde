@@ -5,6 +5,14 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., 4 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Schluss-Überschrift so groß und so kräftig wie alle h2; Tasten überall 40 px hoch, 14 px Schrift.
+- Kopf auf /neu: Code nur noch als Zeichen ohne Fläche, Docs rechts raus (steht im Menü unter Ressourcen). Alte Website unverändert.
+- Neuer Textabschnitt „für wen" (NeuText.tsx, Texte site.neu.fuer.a/b in vier Sprachen) zwischen Karten und Nello.
+- Newsletter aus dem Fuß von /neu genommen.
+- App-Fenster: Team-Einsatz wird erkannt (gleicher Ort, Zeiten überschneiden sich): kleiner Kopf des Partners am Kopf, „mit …" im Ort, Doppelpunkt vorn im Balken. Nur im Schaubild der Website, die echte App ist nicht angefasst.
+
 ## Stand 31.12., 3 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
 
 - Kugel im Kopf zeigt echte Fotos mit der App darauf (public/media/neu/wand-fotos.webp aus scripts/neu/wand-fotos.html, `node scripts/neu/wand.cjs fotos`). Beim Scrollen wird daraus wie bisher das App-Fenster. Die Fotoreihen (NeuFotos) sind von der Startseite genommen, die Datei liegt noch da. Unten im ersten Bildschirm liegt zart ein Wellenbild. Der Glas-Shader selbst ist unverändert.

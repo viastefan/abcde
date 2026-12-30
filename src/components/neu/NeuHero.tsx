@@ -13,7 +13,7 @@ const KI: BrandId[] = ["claude", "openai", "meta", "cursor", "gemini", "mcp"];
 const FARBE: Partial<Record<BrandId, string>> = { claude: "#d97757", openai: "#141414", meta: "#0866ff", cursor: "#141414", gemini: "#7d6bd6" };
 /** Reihenfolge wie BILD in Verwandlung.tsx */
 /** Texte der App im Fenster (NeuApp.tsx) */
-const APP = ["suche", "heute", "gruss", "gruss2", "jetzt", "uhr", "frage", "frage2", "abbrechen", "starten", "laeuft", "pause", "weiter", "beenden", "beendet", "zurueck", "teamheute", "live", "fertig", "geplant", "einsatz", "gearbeitet", "lohn", "aufgaben", "a1", "a2", "a3", "alle", "praxis", "buero", "kita", "person", "status", "seit"] as const;
+const APP = ["suche", "heute", "gruss", "gruss2", "jetzt", "uhr", "frage", "frage2", "abbrechen", "starten", "laeuft", "pause", "weiter", "beenden", "beendet", "zurueck", "teamheute", "live", "fertig", "geplant", "einsatz", "gearbeitet", "lohn", "aufgaben", "a1", "a2", "a3", "alle", "praxis", "buero", "kita", "person", "status", "seit", "mit"] as const;
 const ANSICHTEN = ["site.neu.alle", "site.hb.schicht", "site.hb.plan", "site.hb.team", "site.hb.objekte"] as const;
 
 /** Erster und zweiter Abschnitt der neuen Startseite (beim Scrollen wird aus der Kugel das App-Fenster, siehe Verwandlung): Satz und Start links, Nello mit der App in der Mitte, rechts an seiner Rundung die Auswahl der Ansichten. Aufbau nach Stefans Vorlage (30.12.2026). Am Handy liegt der Text unter Nello auf einem Blatt aus Glas, die Auswahl entfällt dort. */

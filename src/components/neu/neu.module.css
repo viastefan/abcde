@@ -41,7 +41,7 @@
 .mitte, .reihe { width: var(--breit); margin-inline: auto; }
 
 /* Tasten immer flach (Stefan: „niemals 3D") */
-.start, .zweite { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 99px; font-size: 14px; font-weight: 580; letter-spacing: -.012em; white-space: nowrap; transition: background .2s; }
+.start, .zweite { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 17px; border-radius: 99px; font-size: 14px; font-weight: 580; letter-spacing: -.012em; white-space: nowrap; transition: background .2s; }
 .hero .start { background: var(--taste); color: #fff; } .hero .start:hover { background: var(--taste-2); }
 .hero .zweite { background: #efeff1; } .hero .zweite:hover { background: #e5e5e8; } .zweite svg { width: 15px; height: 15px; }
 
