@@ -511,9 +511,25 @@ struct JobSite: Decodable, Identifiable, Equatable {
     }
 }
 
-/// So heißt, wer im Einsatz arbeitet: in der Reinigung „Putzfee“, sonst „Teammitglied“ (wie `lib/rolebadge.ts`).
-func workerWord(_ industry: String?) -> String {
-    (industry ?? "").trimmingCharacters(in: .whitespaces).lowercased() == "reinigung" ? T("Putzfee") : T("Teammitglied")
+/// Die echte Rolle einer Person, überall gleich (Stefan, 30.12.2026, 04:25): Inhaber, Leitung, Auftraggeber, sonst die Position
+/// (falls eine gesetzt ist) oder „Reinigungskraft“.
+func roleWord(owner: Bool = false, memberRole: String?, role: String? = nil, position: String? = nil) -> String {
+    if owner { return T("Inhaber") }
+    if memberRole == "client" { return T("Auftraggeber") }
+    if memberRole == "admin" || role == "lead" { return T("Leitung") }
+    let own = (position ?? "").trimmingCharacters(in: .whitespaces)
+    return own.isEmpty ? T("Reinigungskraft") : own
+}
+
+extension AppState {
+    /// Meine eigene Rolle aus meiner Sicht (`lens`).
+    var myRoleWord: String {
+        switch lens {
+        case .admin: return roleWord(owner: company?.isOwner == true, memberRole: "admin")
+        case .client: return roleWord(memberRole: "client")
+        case .worker: return roleWord(memberRole: company?.myMemberRole)
+        }
+    }
 }
 
 struct CompanyInfo: Decodable, Equatable {

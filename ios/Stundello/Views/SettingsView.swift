@@ -25,14 +25,7 @@ struct SettingsView: View {
     @State private var signingOut = false
     @State private var cancelling = false
 
-    private var roleLabel: String {
-        switch state.lens {
-        // Klar, wer man in der Firma ist (Stefan, 26.12.2026): Inhaber, eingeladener Admin, Mitarbeiter oder Auftraggeber.
-        case .admin: return state.company?.isOwner == true ? T("Inhaber") : state.company?.company != nil ? T("Admin") : T("Leitung")
-        case .client: return T("Auftraggeber")
-        case .worker: return workerWord(state.company?.company?.industry)
-        }
-    }
+    private var roleLabel: String { state.myRoleWord }
 
     private var accountLine: String {
         // Nur die Rolle, ohne Firmennamen (Stefan, 17.12.2026, 13:41 Uhr).

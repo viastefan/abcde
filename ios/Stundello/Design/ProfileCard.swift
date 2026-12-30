@@ -18,6 +18,13 @@ struct ProfileCardData: Decodable, Equatable {
     var stars: Double?
     /// Gestalteter Avatar: seine Hintergrundfarbe. Dann steht das Gesicht oben frei und liegt nicht unter dem Namen.
     var tone: String?
+    /// Auftraggeber dieser Firma (`role` bleibt für ältere Apps „worker“).
+    var client: Bool?
+    var position: String?
+    /// Objekte: beim Auftraggeber die ihm zugeordneten.
+    var sites: Int?
+    /// Gewählte Farbwelt der Karte (CardLook).
+    var cardLook: String?
 }
 
 /// Profilkarte (Stefan, 17.12.2026): so sieht jedes Profil aus, Mitarbeit wie Leitung: Bild, Name, Rolle, Firma und drei
@@ -33,10 +40,16 @@ struct ProfileCard<Actions: View>: View {
     var avatarUrl: String? = nil
     /// Ändert sich der Wert, lädt die Karte neu (neues Foto, neuer Name).
     var reload: Int = 0
-    var industry: String? = nil
     @ViewBuilder var actions: (ProfileCardData?) -> Actions
 
     @State private var card: ProfileCardData?
+    @AppStorage("karte-farbe") private var ownLook = ""
+
+    private var mine: Bool { email == nil || email?.lowercased() == state.me?.email.lowercased() }
+    /// Dieselbe Farbwelt wie auf der Karte der Person: ihre Wahl, sonst die aus dem Namen.
+    private var look: CardLook {
+        CardLook(rawValue: mine && !ownLook.isEmpty ? ownLook : card?.cardLook ?? "") ?? CardLook.from(shown)
+    }
 
     private var shown: String { card?.name ?? name }
     private var photo: URL? { absoluteURL(card?.avatarUrl ?? avatarUrl) }
@@ -48,7 +61,8 @@ struct ProfileCard<Actions: View>: View {
 
     private var roleLine: String {
         guard let c = card else { return " " }
-        return (c.role == "worker" ? workerWord(industry) : T("Leitung")) + " · " + c.company
+        let word = roleWord(owner: c.role == "owner", memberRole: c.client == true ? "client" : c.role, position: c.position)
+        return [word, c.company].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     private var since: String {
@@ -66,7 +80,11 @@ struct ProfileCard<Actions: View>: View {
     /// darunter drei einzelne Kästen und die Tasten. Kein Foto mehr über die ganze Fläche, kein dunkler Verlauf.
     var body: some View {
         VStack(spacing: 0) {
-            face
+            // Die Farbwelt der Karte als Akzent hinter dem Gesicht.
+            SkyLight(strong: true, look: look)
+                .frame(height: 96).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .padding(.bottom, 58)
+                .overlay(alignment: .bottom) { face.overlay { Circle().strokeBorder(Palette.surface, lineWidth: 4) } }
             HStack(spacing: 6) {
                 Text(shown).font(.pt(26, .bold)).tracking(-0.7).foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.8)
                 if leads {
@@ -88,9 +106,15 @@ struct ProfileCard<Actions: View>: View {
                 Text(about).font(.pt(16, .medium)).foregroundStyle(Palette.ink).lineLimit(3).padding(.top, 12).padding(.horizontal, 8)
             }
             HStack(spacing: 8) {
-                stat(card.map { "\($0.monthMinutes / 60) h" } ?? "–", T("Dieser Monat"))
-                if let stars = card?.stars { stat("★ " + stars.formatted(.number.precision(.fractionLength(1))), T("Bewertung")) }
-                else { stat(card.map { "\($0.shifts)" } ?? "–", T("Schichten")) }
+                if card?.client == true {
+                    stat(card?.sites.map { "\($0)" } ?? "–", T("Objekte"))
+                } else if !mine, state.lens == .client {
+                    // Auftraggeber sehen keine Arbeitszahlen; Nullen wären falsch.
+                } else {
+                    stat(card.map { "\($0.monthMinutes / 60) h" } ?? "–", T("Dieser Monat"))
+                    if let stars = card?.stars { stat("★ " + stars.formatted(.number.precision(.fractionLength(1))), T("Bewertung")) }
+                    else { stat(card.map { "\($0.shifts)" } ?? "–", T("Schichten")) }
+                }
                 stat(since, T("Dabei seit"))
             }
             .padding(.top, 20)
@@ -151,17 +175,44 @@ struct ProfileCardKey: View {
     }
 }
 
+/// Höhe des Blatts beim Tipp auf ein Gesicht: so hoch wie der Inhalt, im Chat ganz.
+@MainActor final class FaceSheetFit {
+    weak var sheet: UISheetPresentationController?
+    private var height: CGFloat = 540
+    private var full = false
+
+    var detent: UISheetPresentationController.Detent {
+        .custom(identifier: .init("gesicht")) { [weak self] context in min(self?.height ?? 540, context.maximumDetentValue) }
+    }
+
+    func measured(_ next: CGFloat) {
+        guard abs(next - height) > 1 else { return }
+        height = next
+        guard !full else { return }
+        sheet?.animateChanges { sheet?.invalidateDetents() }
+    }
+
+    func chat(_ on: Bool) {
+        full = on
+        sheet?.animateChanges { sheet?.detents = on ? [.large()] : [detent] }
+    }
+}
+
 /// Profil einer Kollegin oder eines Kollegen: die Karte, darauf Nachricht und Anruf.
 struct PersonProfileView: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.openURL) private var openURL
     let member: Member
+    /// Nur im Blatt (Tipp aufs Gesicht): ohne Leiste oben, die Höhe folgt dem Inhalt.
+    var fit: FaceSheetFit? = nil
 
     var body: some View {
         ScrollView {
-            ProfileCard(email: member.email, name: member.displayName, avatarUrl: member.avatarUrl, industry: state.company?.company?.industry) { card in
+            ProfileCard(email: member.email, name: member.displayName, avatarUrl: member.avatarUrl) { card in
                 NavigationLink {
                     ChatThreadView(person: ChatPerson(name: member.name, email: member.email, role: member.role))
+                        .onAppear { fit?.chat(true) }
+                        .onDisappear { fit?.chat(false) }
                 } label: { ProfileCardKey(symbol: "bubble.left", title: T("Nachricht")) }
                 .buttonStyle(PressStyle())
                 if let phone = card?.phone, let url = URL(string: "tel:" + phone.filter { $0.isNumber || $0 == "+" }) {
@@ -169,11 +220,16 @@ struct PersonProfileView: View {
                         .buttonStyle(PressStyle()).accessibilityLabel(T("Anrufen"))
                 }
             }
-            .padding(18).padding(.top, 6)
+            .padding(18)
             .cardGround(28).environment(\.onCard, true)
-            .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 30)
+            .padding(.horizontal, Metrics.pagePadding)
+            .padding(.top, fit == nil ? 8 : Metrics.gripSpace)
+            .padding(.bottom, fit == nil ? 30 : 8)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fit?.measured($0) }
         }
+        .scrollBounceBehavior(.basedOnSize)
         .pageBackground()
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(fit == nil ? .automatic : .hidden, for: .navigationBar)
     }
 }

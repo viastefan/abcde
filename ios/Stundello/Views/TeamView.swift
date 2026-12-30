@@ -198,11 +198,7 @@ struct MemberCard: View {
 
     private var roleLabel: String {
         var parts: [String] = []
-        switch member.memberRole {
-        case "admin": parts.append(T("Leitung"))
-        case "client": parts.append(T("Auftraggeber"))
-        default: parts.append(member.role == "lead" ? T("Leitung") : workerWord(industry))
-        }
+        parts.append(roleWord(memberRole: member.memberRole, role: member.role))
         if isMe { parts.append(T("Du")) }
         if member.accessState == "ausstehend" { parts.append(T("Einladung offen")) }
         return parts.joined(separator: ", ")
