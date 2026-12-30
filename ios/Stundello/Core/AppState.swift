@@ -77,6 +77,10 @@ final class AppState: ObservableObject {
     @Published var hideSearch = false
     @Published var isDemo: Bool
     @Published var theme: AppTheme
+    /// Die Leitung sieht die App wie eine Kraft. Bleibt über Neustarts, gilt nur auf diesem Gerät.
+    @Published var staffView: Bool = UserDefaults.standard.bool(forKey: "schifta.sicht-kraft") {
+        didSet { UserDefaults.standard.set(staffView, forKey: "schifta.sicht-kraft") }
+    }
     @Published var busyShift: Bool = false
     /// Kurze Meldung für die Person (Fehler der API im Wortlaut).
     @Published var notice: String?
@@ -108,8 +112,13 @@ final class AppState: ObservableObject {
 
     // MARK: Abgeleitetes
 
+    /// Leitet diese Person wirklich eine Firma? Unabhängig davon, welche Sicht sie gerade gewählt hat.
+    var leads: Bool { me?.role == "lead" && company?.company != nil }
+
     var lens: Lens {
-        if me?.role == "lead", company?.company != nil { return .admin }
+        // Die Leitung kann sich die App aus der Sicht der Kraft ansehen (Stefan, 30.12.2026, 04:03): dieselbe Person,
+        // dieselben eigenen Daten, nur die Ansicht der Kraft. Der Server prüft Rechte weiter selbst.
+        if leads { return staffView ? .worker : .admin }
         if company?.myMemberRole == "client" { return .client }
         return .worker
     }

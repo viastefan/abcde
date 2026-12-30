@@ -297,12 +297,28 @@ struct SettingsView: View {
 
     /// Eine Zeile statt einer ganzen Karte; alles Weitere steht im Fenster (Stefan, 26.12.2026, 12:50).
     private var appearanceRow: some View {
-        Card(rows: true) {
-            Button { Haptics.tap(); showLook = true } label: {
-                RowLabel(symbol: "circle.lefthalf.filled", title: T("Darstellung"), value: state.theme.label + ", " + (L10n.supported.first { $0.code == language.code }?.name ?? ""), showsChevron: true)
-                    .padding(.horizontal, 12)
+        VStack(spacing: 10) {
+            Card(rows: true) {
+                Button { Haptics.tap(); showLook = true } label: {
+                    RowLabel(symbol: "circle.lefthalf.filled", title: T("Darstellung"), value: state.theme.label + ", " + (L10n.supported.first { $0.code == language.code }?.name ?? ""), showsChevron: true)
+                        .padding(.horizontal, 12)
+                }
+                .buttonStyle(PressStyle())
             }
-            .buttonStyle(PressStyle())
+            // Nur wer wirklich leitet: die App einmal so sehen, wie die Kraft sie sieht, und zurück.
+            if state.leads {
+                Card(rows: true) {
+                    Button {
+                        Haptics.tap()
+                        withAnimation(.schifta) { state.staffView.toggle() }
+                        state.selectedTab = 0
+                    } label: {
+                        RowLabel(symbol: "eye", title: state.staffView ? T("Zurück zur Leitung") : T("Sicht der Kraft"), value: state.staffView ? T("Du siehst die App wie eine Kraft") : T("Die App so sehen, wie dein Team sie sieht"))
+                            .padding(.horizontal, 12)
+                    }
+                    .buttonStyle(PressStyle())
+                }
+            }
         }
         .sheet(isPresented: $showLook) { AppearanceSheet().presentationDetents([.fraction(0.72), .large]).schiftaSheet() }
     }

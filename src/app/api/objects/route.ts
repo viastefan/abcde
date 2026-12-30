@@ -363,6 +363,19 @@ export async function GET(req: Request) {
     if (r == null) laborKnown = false;
     else labor += (v.minutes / 60) * r;
   }
+  // Ein Einsatz = das Objekt einmal gereinigt, egal mit wie vielen Leuten (Stefan, 30.12.2026, 04:02: „logischer machen").
+  // Schichten, die sich zeitlich überschneiden, zählen zusammen als ein Einsatz. Vorher zählte jede Schicht, zwei Leute
+  // bei einem Termin wurden doppelt abgerechnet.
+  const spans = siteShifts
+    .map((x) => ({ from: Date.parse(x.startAt), to: x.endAt ? Date.parse(x.endAt) : Date.parse(x.startAt) }))
+    .filter((x) => Number.isFinite(x.from))
+    .sort((a, b) => a.from - b.from);
+  let visits = 0;
+  let until = -Infinity;
+  for (const x of spans) {
+    if (x.from >= until) visits += 1;
+    until = Math.max(until, x.to, x.from);
+  }
   const contract = file?.contract;
   const amount = typeof contract?.amount === "number" ? contract.amount : null;
   const revenue =
@@ -371,7 +384,7 @@ export async function GET(req: Request) {
       : contract?.billing === "pauschale"
         ? amount
         : contract?.billing === "einsatz"
-          ? amount * siteShifts.length
+          ? amount * visits
           : amount * (hoursMs / 3600000);
   const economics = {
     revenue: revenue == null ? null : Math.round(revenue * 100) / 100,
@@ -381,6 +394,7 @@ export async function GET(req: Request) {
     marginPct: revenue ? Math.round(((revenue - labor) / revenue) * 1000) / 10 : null,
     billing: contract?.billing ?? null,
     amount,
+    visits,
   };
 
   const [documents, reports] = await Promise.all([
