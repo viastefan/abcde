@@ -266,28 +266,31 @@ struct AbsencesView: View {
 
     /// Die Leitung legt fest, ab wann ein Krankenschein als Foto dabei sein muss.
     private var sickNoteCard: some View {
-        // Eine Zeile mit der Wahl rechts, der Satz darunter sagt, was gerade gilt.
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 10) {
-                Text(T("Krankenschein")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
-                Spacer(minLength: 0)
-                Menu {
-                    Picker(T("Krankenschein verlangen"), selection: Binding(get: { sickFrom }, set: { setSickNote($0) })) {
-                        ForEach([(0, T("Aus")), (1, T("Ab Tag 1")), (3, T("Ab Tag 3"))], id: \.0) { Text($0.1).tag($0.0) }
-                    }
-                } label: {
-                    HStack(spacing: 6) {
-                        Text(sickFrom == 0 ? T("Aus") : sickFrom == 1 ? T("Ab Tag 1") : T("Ab Tag 3")).font(.pt(15, .semibold))
-                        Image(systemName: "chevron.up.chevron.down").font(.mark(11, .bold))
-                    }
-                    .foregroundStyle(Palette.smallKeyGlyph).padding(.horizontal, 14).frame(height: 38).background(Palette.smallKey, in: Capsule())
+        // Zeichen, Titel und der Satz, was gerade gilt; darunter die drei Möglichkeiten gleich breit, direkt antippbar statt im
+        // Menü versteckt (Stefan, 30.12.2026, 21:02: „Krankenschein-Container verbessern").
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: 13) {
+                Image(systemName: "cross.case.fill").font(.mark(17, .semibold)).foregroundStyle(Palette.pickedInk)
+                    .frame(width: 42, height: 42).background(Palette.picked, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("Krankenschein")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text(sickFrom == 0 ? T("Beim Krankmelden ist kein Foto nötig.") : sickFrom == 1 ? T("Bei jeder Krankmeldung muss ein Foto des Scheins dabei sein.") : T("Ab dem %d. Krankheitstag muss ein Foto des Scheins dabei sein.", sickFrom))
+                        .font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true).contentTransition(.opacity)
                 }
             }
-            Text(sickFrom == 0 ? T("Beim Krankmelden ist kein Foto nötig.") : sickFrom == 1 ? T("Bei jeder Krankmeldung muss ein Foto des Scheins dabei sein.") : T("Ab dem %d. Krankheitstag muss ein Foto des Scheins dabei sein.", sickFrom))
-                .font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true).padding(.trailing, 6)
+            HStack(spacing: 8) {
+                ForEach([(0, T("Aus")), (1, T("Ab Tag 1")), (3, T("Ab Tag 3"))], id: \.0) { day, word in
+                    let on = sickFrom == day
+                    Button { Haptics.select(); withAnimation(.schifta) { setSickNote(day) } } label: {
+                        Text(word).font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.85).foregroundStyle(on ? Palette.pickedInk : Palette.ink)
+                            .frame(maxWidth: .infinity, minHeight: 42).background(on ? AnyShapeStyle(Palette.picked) : AnyShapeStyle(Palette.ink.opacity(0.06)), in: Capsule())
+                    }
+                    .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
         }
-        .padding(.leading, 18).padding(.trailing, 12).padding(.vertical, 14)
-        .frame(maxWidth: .infinity, alignment: .leading).cardGround(22).environment(\.onCard, true)
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading).cardGround(24).environment(\.onCard, true)
     }
     private func setSickNote(_ day: Int) {
         let before = sickFrom

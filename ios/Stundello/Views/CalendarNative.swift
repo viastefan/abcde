@@ -569,8 +569,22 @@ struct CalendarNativeView: View {
         .buttonStyle(PressStyle())
     }
 
+    /// Wer zur selben Zeit im selben Objekt eingeteilt ist: gleicher Tag, gleiches Objekt, die Zeiten überschneiden sich
+    /// (Stefan, 30.12.2026, 21:04: „wenn zwei an einer Schicht arbeiten, dezent kennzeichnen").
+    private func mates(of item: CalItem) -> [CalMember] {
+        guard let me = item.member, let day = item.entry.date else { return [] }
+        let place = (item.entry.label ?? item.entry.title ?? "").lowercased()
+        guard !place.isEmpty, let a = item.entry.startTime, let b = item.entry.endTime else { return [] }
+        return items(on: day).compactMap { other in
+            guard let m = other.member, m.id != me.id, (other.entry.label ?? other.entry.title ?? "").lowercased() == place,
+                  let c = other.entry.startTime, let d = other.entry.endTime, a < d, c < b else { return nil }
+            return m
+        }
+    }
+
     private func row(_ item: CalItem) -> some View {
-        Button { detail = .entry(item.entry) } label: {
+        let team = mates(of: item)
+        return Button { detail = .entry(item.entry) } label: {
             // Dieselbe Karte wie in der Liste (Stefan, 26.12.2026, 08:39); hier kommen Person, Firma und offene Anfrage dazu.
             PlanFace(entry: item.entry) {
                 if item.member != nil || item.entry.employerName != nil || item.entry.request?.status == "offen" {
@@ -580,6 +594,16 @@ struct CalendarNativeView: View {
                             Text(Who.shown(m.displayName, m.email)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
                         }
                         if let c = item.entry.employerName { Text(c).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1) }
+                        // Zu zweit oder mehr: die Gesichter der anderen dicht dahinter, dazu ein ruhiges Wort.
+                        if !team.isEmpty {
+                            HStack(spacing: -7) {
+                                ForEach(team.prefix(3)) { m in Avatar(name: m.displayName, size: 24, email: m.email) }
+                            }
+                            .padding(.leading, 2)
+                            Text(team.count == 1 ? T("zu zweit") : T("zu %d.", team.count + 1)).font(.pt(14, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                                .padding(.horizontal, 9).frame(height: 24).background(Palette.picked, in: Capsule())
+                                .accessibilityLabel(T("Gemeinsam mit %@", team.map { Who.shown($0.displayName, $0.email) }.joined(separator: ", ")))
+                        }
                         Spacer(minLength: 0)
                         if item.entry.request?.status == "offen" {
                             Text(item.entry.request?.kind == "absage" ? T("Absage angefragt") : T("Verschieben angefragt")).font(.pt(14, .semibold)).foregroundStyle(Palette.send).lineLimit(1)

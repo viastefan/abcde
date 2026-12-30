@@ -3309,3 +3309,9 @@
 "%@ übernommen. Steht jetzt bei „Ausfüllen“." = "%@ adopted. Now under “Fill in”.";
 "Im Team sichtbar" = "Visible to the team";
 "Jetzt starten" = "Start now";
+"zu zweit" = "two together";
+"zu %d." = "%d together";
+"Gemeinsam mit %@" = "Together with %@";
+"Bestellungen" = "Orders";
+"Lohndaten" = "Payroll data";
+"Geschützt" = "Protected";

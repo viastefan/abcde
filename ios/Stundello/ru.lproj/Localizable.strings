@@ -3114,3 +3114,9 @@
 "%@ übernommen. Steht jetzt bei „Ausfüllen“." = "%@ добавлен. Теперь в «Заполнить».";
 "Im Team sichtbar" = "Виден команде";
 "Jetzt starten" = "Начать сейчас";
+"zu zweit" = "вдвоём";
+"zu %d." = "%d вместе";
+"Gemeinsam mit %@" = "Вместе с %@";
+"Bestellungen" = "Заказы";
+"Lohndaten" = "Данные по зарплате";
+"Geschützt" = "Защищено";
