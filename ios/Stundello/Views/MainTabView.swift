@@ -136,7 +136,8 @@ struct MainTabView: View {
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .overlay(alignment: .bottom) { if searchShown { MiniSearch() } }
-        .overlay { if state.lens != .client, !state.isFree, !state.needsWay { AvenPullHost() } }
+        .overlay { if !state.isFree, !state.needsWay { AvenPullHost() } }
+        .modifier(ClientSheets())
         .overlay { ProfilePanel() }
         .locationBlockAlert(state, far: true)
         .onChange(of: state.selectedTab) { _, _ in Haptics.select() }
@@ -144,7 +145,7 @@ struct MainTabView: View {
 
     private var barShown: Bool { !AppConfig.useSidebar && !state.hideSearch }
     /// Schwebt die Suchtaste über der Leiste? Dann braucht das Ende jeder Seite mehr Luft.
-    private var searchShown: Bool { state.lens != .client && !state.isFree && !state.needsWay && !state.hideSearch }
+    private var searchShown: Bool { !state.isFree && !state.needsWay && !state.hideSearch }
 
     private var tabItems: [FlatTabBar.Item] {
         switch state.lens {

@@ -10,6 +10,10 @@ struct MiniSearch: View {
     @State private var query = ""
     @State private var openTask: String?
     @FocusState private var focused: Bool
+    /// Auftraggeber: ihre Kontrollen und Dokumente, erst beim Öffnen der Suche geholt.
+    @State private var checks: [InspectionRow] = []
+    @State private var docs: [DocRow] = []
+    private var isClient: Bool { state.lens == .client }
 
     private enum Lead { case symbol(String), site(String), person(String, String?) }
 
@@ -23,6 +27,42 @@ struct MiniSearch: View {
     }
 
     private var q: String { query.trimmingCharacters(in: .whitespaces).lowercased() }
+
+    private func jump(_ target: NoteTarget) {
+        close()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { state.noteTarget = target }
+    }
+
+    /// Auftraggeber sehen nur ihre drei Reiter, Kontrollen und Dokumente.
+    private var clientSections: [Hit] {
+        let list: [(String, String, String, () -> Void)] = [
+            (T("Objekte"), "building.2.fill", "objekt ort adresse standort", { close(); state.selectedTab = 0 }),
+            (T("Eingang"), "tray.fill", "nachrichten hinweise postfach mitteilung", { close(); state.selectedTab = 1 }),
+            (T("Kontrollen"), "checkmark.shield", "kontrolle prüfung sauberkeit mangel", { jump(.inspections) }),
+            (T("Dokumente"), "doc", "dokument bericht rechnung vertrag", { jump(.documents) }),
+            (T("Einstellungen"), "gearshape", "einstellungen hilfe profil datenschutz abmelden darstellung sprache", { close(); state.selectedTab = 2 }),
+        ]
+        return list.filter { q.isEmpty || $0.0.lowercased().contains(q) || $0.2.contains(q) }
+            .map { s in Hit(id: "c-" + s.0, lead: .symbol(s.1), title: s.0, sub: nil, run: s.3) }
+    }
+
+    private var checkHits: [Hit] {
+        guard isClient, !q.isEmpty else { return [] }
+        return checks.filter { ($0.site ?? "").lowercased().contains(q) || ($0.note ?? "").lowercased().contains(q) || ($0.areas ?? []).contains { ($0.label ?? "").lowercased().contains(q) } }.prefix(4)
+            .map { c in Hit(id: "k-" + c.id, lead: .site(c.site ?? ""), title: c.site ?? T("Kontrolle"), sub: ISODate.parse(c.at ?? "").map { Fmt.dayShort($0) }, run: { jump(.inspections) }) }
+    }
+
+    private var docHits: [Hit] {
+        guard isClient, !q.isEmpty else { return [] }
+        return docs.filter { ($0.title ?? "").lowercased().contains(q) || ($0.fileName ?? "").lowercased().contains(q) }.prefix(4)
+            .map { d in Hit(id: "d-" + d.id, lead: .symbol("doc"), title: d.title ?? d.fileName ?? T("Dokument"), sub: d.siteName, run: { jump(.documents) }) }
+    }
+
+    private func loadClient() async {
+        guard isClient else { return }
+        if let r: InspectionsResponse = try? await state.api.get("api/inspections") { checks = r.inspections?.items ?? [] }
+        if let r: DocsResponse = try? await state.api.get("api/documents") { docs = r.documents?.items ?? [] }
+    }
 
     private func go(_ r: HomeRoute) { close(); if r == .plan { state.openPlan() } else { state.selectedTab = 0; state.homeRoute = r } }
 
@@ -73,17 +113,21 @@ struct MiniSearch: View {
     private var siteHits: [Hit] {
         guard !q.isEmpty else { return [] }
         return state.sites.filter { $0.name.lowercased().contains(q) || ($0.addressLine ?? "").lowercased().contains(q) }.prefix(4)
-            .map { s in Hit(id: "o-" + s.name, lead: .site(s.name), title: s.name, sub: s.addressLine, run: { go(.sites) }) }
+            .map { s in Hit(id: "o-" + s.name, lead: .site(s.name), title: s.name, sub: s.addressLine, run: { if isClient { close(); state.selectedTab = 0 } else { go(.sites) } }) }
     }
 
     private var peopleHits: [Hit] {
         guard !q.isEmpty else { return [] }
-        return (state.company?.members?.items ?? []).filter { $0.displayName.lowercased().contains(q) || $0.email.lowercased().contains(q) }.prefix(4)
+        // Auftraggeber finden aus dem Team nur die Leitung.
+        return (state.company?.members?.items ?? []).filter { !isClient || $0.email.lowercased() == state.leadPerson?.email }.filter { $0.displayName.lowercased().contains(q) || $0.email.lowercased().contains(q) }.prefix(4)
             .map { m in Hit(id: "m-" + m.email, lead: .person(m.displayName, m.email), title: m.displayName, sub: m.email, run: { close(); state.openChat() }) }
     }
 
     private var groups: [(String, [Hit])] {
-        [(T("Aufgaben"), taskHits), (T("Objekte"), siteHits), (T("Personen"), peopleHits), (T("Bereiche"), Array(sections.prefix(q.isEmpty ? 4 : 8)))]
+        if isClient {
+            return [(T("Objekte"), siteHits), (T("Kontrollen"), checkHits), (T("Dokumente"), docHits), (T("Personen"), peopleHits), (T("Bereiche"), clientSections)].filter { !$0.1.isEmpty }
+        }
+        return [(T("Aufgaben"), taskHits), (T("Objekte"), siteHits), (T("Personen"), peopleHits), (T("Bereiche"), Array(sections.prefix(q.isEmpty ? 4 : 8)))]
             .filter { !$0.1.isEmpty }
     }
 
@@ -122,6 +166,7 @@ struct MiniSearch: View {
         }
         .animation(.schifta, value: open)
         .animation(.snappy(duration: 0.22), value: query)
+        .task(id: open) { if open { await loadClient() } }
         .sheet(item: Binding(get: { openTask.map { IdBox(id: $0) } }, set: { openTask = $0?.id })) { box in
             NavigationStack { TaskDetailView(taskId: box.id) }
                 .schiftaSheet()

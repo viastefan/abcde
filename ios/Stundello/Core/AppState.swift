@@ -60,6 +60,8 @@ final class AppState: ObservableObject {
     /// Langes Drücken aufs Profilbild: Foto ändern bzw. Konto bearbeiten in „Mehr“.
     @Published var pickAvatarRequest = false
     @Published var editAccountRequest = false
+    /// Auftraggeber: offenes Gespräch mit der Leitung (ClientHome.swift).
+    @Published var leadChat: ChatPerson?
     /// Profil-Blatt mit allen eigenen Daten (Tipp auf Bild oder Name).
     @Published var profileOpen = false
     /// Frage aus dem Plus-Blatt, die Aven beim Öffnen gleich beantwortet.
@@ -206,6 +208,7 @@ final class AppState: ObservableObject {
         inboxUnread = 0
         chatUnread = 0
         profileOpen = false
+        leadChat = nil
     }
 
     // MARK: Anmelden und Abmelden
@@ -409,7 +412,7 @@ final class AppState: ObservableObject {
             inboxLatest = res.notifications?.items.first(where: { $0.isUnread })
             let key = "schifta.beitritt.gesehen"
             let seen = UserDefaults.standard.stringArray(forKey: key) ?? []
-            if joinNews == nil, let n = res.notifications?.items.first(where: { $0.ref?.type == "join" && $0.isUnread && !seen.contains($0.id) }) {
+            if joinNews == nil, let n = res.notifications?.items.first(where: { $0.ref?.type == "join" && $0.isUnread && !seen.contains($0.id) && !(lens == .client && $0.ref?.mine == true) }) {
                 UserDefaults.standard.set(Array(([n.id] + seen).prefix(60)), forKey: key)
                 withAnimation(.schifta) { joinNews = n }
             }

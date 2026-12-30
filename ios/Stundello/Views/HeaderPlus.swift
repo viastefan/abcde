@@ -33,9 +33,21 @@ struct PlusMenu: View {
     }
 
     var body: some View {
-        if state.lens == .admin, state.selectedTab == 2 {
+        if state.lens == .client {
+            Menu {
+                Button { state.avenDraft = nil; aven = true } label: { avenLabel(T("Mit Nello besprechen")) }
+                if state.leadPerson != nil {
+                    Button { state.writeLead() } label: { Label(T("Nachricht an %@", state.leadFirstName), systemImage: "bubble.left") }
+                }
+            } label: {
+                HeadIcon("plus")
+            }
+            .menuOrder(.fixed)
+            .accessibilityLabel(T("Neu"))
+            .fullScreenCover(isPresented: $aven) { AvenAskSheet().environmentObject(state).preferredColorScheme(state.theme.scheme) }
+        } else if state.lens == .admin, state.selectedTab == 2 {
             siteMenu
-        } else if state.lens != .client {
+        } else {
             // Immer das Menü des Systems, kein eigenes Feld mit Kacheln (Stefan, 16.12.2026 und wieder 26.12.2026, 22:13: „sofort wieder wie davor").
             Menu {
                 Button { state.avenDraft = nil; aven = true } label: { avenLabel(T("Mit Nello besprechen")) }

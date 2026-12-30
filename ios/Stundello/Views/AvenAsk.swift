@@ -102,6 +102,12 @@ struct AvenAskSheet: View {
     /// Immer vier, damit nie eine Kachel allein in der Reihe steht.
     private var ideas: [Idea] {
         let week = Idea(icon: "checklist", title: T("Offene Aufgaben"), text: T("Was ist diese Woche offen?"))
+        if state.lens == .client {
+            return [Idea(icon: "calendar", title: T("Nächster Termin"), text: T("Wann ist der nächste Termin?")),
+                    Idea(icon: "checkmark.shield", title: T("Letzte Kontrolle"), text: T("Wie war die letzte Kontrolle?")),
+                    Idea(icon: "building.2", title: T("Meine Objekte"), text: T("Welche Objekte habe ich?")),
+                    Idea(icon: "doc", title: T("Meine Dokumente"), text: T("Welche Dokumente gibt es für mich?"))]
+        }
         guard isLead else {
             return [Idea(icon: "calendar", title: T("Meine nächste Schicht"), text: T("Wann ist meine nächste Schicht?")),
                     Idea(icon: "sun.max", title: T("Meine Aufgaben heute"), text: T("Was muss ich heute erledigen?")),
@@ -392,6 +398,8 @@ struct AvenAskSheet: View {
                     .scrollClipDisabled()
                 }
                 HStack(alignment: .bottom, spacing: 8) {
+                    // Auftraggeber fragen nur: keine Anhänge, die niemand liest.
+                    if state.lens != .client {
                     Menu {
                         Button { choosingPhotos = true } label: { Label(T("Fotos"), systemImage: "photo.on.rectangle") }
                         Button { choosingFile = true } label: { Label(T("Datei (PDF, Excel, CSV)"), systemImage: "doc") }
@@ -402,10 +410,11 @@ struct AvenAskSheet: View {
                     }
                     .disabled(images.count >= Self.most || thinking)
                     .accessibilityLabel(T("Foto oder Datei anhängen"))
+                    }
                     TextField(T("Frag Nello …"), text: $input, axis: .vertical).lineLimit(1...5).focused($focused)
-                        .font(.pt(18, .medium)).frame(minHeight: 42)
-                    Button { if thinking { stop() } else if canSend { send(input) } else { focused = false; talkOpen = true } } label: {
-                        Image(systemName: thinking ? "stop.fill" : canSend ? "arrow.up" : "waveform")
+                        .font(.pt(18, .medium)).frame(minHeight: 42).padding(.leading, state.lens == .client ? 12 : 0)
+                    Button { if thinking { stop() } else if canSend { send(input) } else if state.lens == .client { focused = true } else { focused = false; talkOpen = true } } label: {
+                        Image(systemName: thinking ? "stop.fill" : canSend || state.lens == .client ? "arrow.up" : "waveform")
                             .font(.mark(15, .heavy)).foregroundStyle(canSend || thinking ? Palette.sendGlyph : Palette.ink)
                             .contentTransition(.symbolEffect(.replace))
                             .frame(width: 42, height: 42)
@@ -413,7 +422,7 @@ struct AvenAskSheet: View {
                             .animation(.schifta, value: canSend || thinking)
                     }
                     .buttonStyle(PressStyle())
-                    .accessibilityLabel(thinking ? T("Anhalten") : canSend ? T("Senden") : T("Mit Nello sprechen"))
+                    .accessibilityLabel(thinking ? T("Anhalten") : canSend || state.lens == .client ? T("Senden") : T("Mit Nello sprechen"))
                 }
             }
             .padding(6)
@@ -648,6 +657,8 @@ struct AvenAskSheet: View {
     // MARK: Antworten ohne Sprachmodell (nur echte App-Daten)
 
     private func localAnswer(_ question: String) async -> String? {
+        // Auftraggeber: nur der Server weiß, was sie sehen dürfen.
+        if state.lens == .client { return nil }
         let q = question.lowercased()
         let today = Fmt.dayKey(Date())
         let open = state.tasks.filter { $0.completedAt == nil && !$0.isComplete }

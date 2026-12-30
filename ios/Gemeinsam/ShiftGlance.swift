@@ -1,10 +1,11 @@
 import Foundation
 
 /// Was das Widget auf dem Home-Bildschirm zeigt (Stefan, 30.12.2026, 03:52: „natürlich braucht Stundello auch ein Widget"). Die App
-/// schreibt es, die Erweiterung liest es, über die gemeinsame Ablage der App-Gruppe. Ohne App-Gruppe (Testbau ohne bezahltes
-/// Apple-Konto) bleibt die Ablage leer, dann zeigt das Widget das S und „Schicht starten". Die Texte kommen fertig übersetzt aus der App.
+/// schreibt es, die Erweiterung liest es, über die gemeinsame Ablage der App-Gruppe. Die Gruppe steht in allen Entitlements, auch im
+/// Testbau: ohne sie kam im Widget nie etwas an (M7, 30.12.2026). Die Texte kommen fertig übersetzt aus der App. Je Konto anderer Inhalt.
 struct ShiftGlance: Codable, Equatable {
     enum Phase: String, Codable { case none, soon, running, paused }
+    enum Kind: String, Codable { case worker, lead, client }
     var phase: Phase
     var site: String
     /// „08:00 – 12:00", bei laufender Schicht leer.
@@ -18,6 +19,21 @@ struct ShiftGlance: Codable, Equatable {
     var title: String
     var start: String
     var empty: String
+    /// Kraft, Leitung oder Auftraggeber. Fehlt bei altem Stand: Kraft.
+    var kind: Kind? = nil
+    /// Leitung: wie viele im Einsatz sind, bis zu drei Initialen und die Zeile zu offenen Freigaben.
+    var count: Int? = nil
+    var faces: [String]? = nil
+    var approvals: String? = nil
+    /// Leitung: „Stand 14:05", weil das Widget selbst nichts nachlädt.
+    var stamp: String? = nil
+    /// soon: „Heute" und „Morgen" gelten nur bis Mitternacht, darum rechnet das Widget den Tag selbst.
+    var today: String? = nil
+    var tomorrow: String? = nil
+    var date: String? = nil
+    /// soon: Ende des Einsatzes. Danach ist der Stand alt.
+    var until: Date? = nil
+    var stale: String? = nil
 
     static let group = "group.de.stundello.app"
     private static let key = "glance"

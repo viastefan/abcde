@@ -508,8 +508,11 @@ export async function POST(req: Request) {
       const clientEmails = [...new Set([...(company.clientEmails || []), to])];
       // Aus der Objekt-Akte: das Objekt gleich diesem Auftraggeber zuordnen.
       const siteId = typeof body.siteId === "string" ? body.siteId : "";
-      const sites = siteId ? (company.sites || []).map((s) => (s.id === siteId ? { ...s, clientEmail: to } : s)) : company.sites;
-      await mergeCompany(company, { ...company, clientEmails, ...(siteId ? { sites } : {}) });
+      // Die Apps schicken teils nur den Objektnamen (`site`): dann zählt der Name (M24).
+      const siteName = (cleanText(body.site, 80) || "").toLowerCase();
+      const target = (company.sites || []).find((s) => (siteId ? s.id === siteId : Boolean(siteName) && s.name.trim().toLowerCase() === siteName));
+      const sites = target ? (company.sites || []).map((s) => (s === target ? { ...s, clientEmail: to } : s)) : company.sites;
+      await mergeCompany(company, { ...company, clientEmails, ...(target ? { sites } : {}) });
       await recordAudit({
         actorEmail: user.email,
         actorName: user.name,
@@ -568,7 +571,7 @@ export async function POST(req: Request) {
     if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
     const role = body.role === "client" ? "client" : body.role === "worker" ? "worker" : null;
     if (!role) return NextResponse.json({ error: "Rolle (worker/client) wird gebraucht." }, { status: 400 });
-    const invite = await createInvite(company, role, { email: user.email, name: user.name });
+    const invite = await createInvite(company, role, { email: user.email, name: user.name }, undefined, cleanText(body.site, 80) || undefined);
     await recordAudit({
       actorEmail: user.email,
       actorName: user.name,

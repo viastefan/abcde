@@ -6,7 +6,7 @@ import { adminCompanyOf, companyMembers } from "@/lib/company";
 
 /** Blockieren, melden, Chat-Regeln (lib/chat-safety). Meldungen sieht nur die Leitung, nie die über sich selbst. */
 export async function GET() {
-  const ctx = await chatContext();
+  const ctx = await chatContext({ clients: true });
   if ("error" in ctx) return ctx.error;
   if (!ctx.company) return NextResponse.json({ blocked: [], rules: true, reports: [] });
   const s = await chatSettings(ctx.company.id, ctx.me.email);
@@ -19,7 +19,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const ctx = await chatContext();
+  const ctx = await chatContext({ clients: true });
   if ("error" in ctx) return ctx.error;
   const { me, company } = ctx;
   if (!company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 400 });

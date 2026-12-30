@@ -3,6 +3,7 @@ import { after, NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { isClientOf, ownSites } from "@/lib/client-gate";
 import { companyOfOwner, companyOfUser , adminCompanyOf } from "@/lib/company";
+import { nextVisits } from "@/lib/client-visits";
 import { storePhoto } from "@/lib/photos";
 import { autoImageNow, fillStreetImages, listSites, shownImage, siteSlug, STOCK_IMAGES, stockFor, upsertSite } from "@/lib/sites";
 import { currentUser } from "@/lib/session";
@@ -36,7 +37,7 @@ export async function GET() {
   }
   // Ohne Karten-Schlüssel gar nicht erst fragen, sonst gälte die Adresse als geprüft.
   if (process.env.GOOGLE_MAPS_API_KEY || process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY) after(() => fillStreetImages(company.id, company.sites || []).catch(() => undefined));
-  return NextResponse.json({ sites });
+  return NextResponse.json({ sites, ...(client ? { next: await nextVisits(company, known.map((k) => k.name)) } : {}) });
 }
 
 /**
