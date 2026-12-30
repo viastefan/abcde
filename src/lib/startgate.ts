@@ -78,9 +78,9 @@ export function farText(m: number): string {
 /** Fertige Antworten auf „Du bist nicht am Objekt. Was ist los?" */
 export const FAR_REASONS = [
   { id: "unterwegs", label: "Ich bin noch unterwegs" },
-  { id: "punkt", label: "Ich stehe am Objekt, der Punkt stimmt nicht" },
-  { id: "woanders", label: "Ich arbeite heute woanders für dieses Objekt" },
-  { id: "objekt", label: "Ich habe das falsche Objekt gewählt" },
+  { id: "punkt", label: "Ich bin da, der Punkt stimmt nicht" },
+  { id: "woanders", label: "Ich arbeite heute woanders" },
+  { id: "objekt", label: "Falsches Objekt gewählt" },
 ] as const;
 export type FarReason = (typeof FAR_REASONS)[number]["id"];
 export const isFarReason = (v: unknown): v is FarReason => FAR_REASONS.some((r) => r.id === v);

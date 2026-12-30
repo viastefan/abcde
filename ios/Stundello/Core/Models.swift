@@ -279,6 +279,31 @@ struct ShiftResponse: Decodable {
     var seal: ProtocolSeal?
 }
 
+/// Absage beim Schichtstart (409): Grund und, bei „zu weit weg", Objekt, Entfernung und Grenze (lib/startgate).
+struct StartRefusal: Decodable {
+    var error: String?
+    var reason: String?
+    var site: String?
+    var distanceM: Double?
+    var limitM: Double?
+    var lead: Bool?
+    var date: String?
+}
+
+/// Was `FarStartSheet` zeigt: „too-far", „need-location" oder „not-today".
+struct FarStart: Identifiable, Equatable {
+    var reason: String
+    var label: String
+    var site: String?
+    var distanceM: Double?
+    var limitM: Double?
+    var lead = false
+    /// Tag des geplanten Einsatzes (not-today), „2026-12-31".
+    var date: String?
+    var id: String { reason + "|" + label }
+    var place: String { (site ?? "").isEmpty ? label : (site ?? "") }
+}
+
 // MARK: - Aufgaben
 
 extension LossyList: Equatable where Element: Equatable {

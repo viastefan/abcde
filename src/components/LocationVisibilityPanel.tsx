@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { WordLoader } from "./Logo";
+import css from "./standort.module.css";
 
 /**
  * Standort — eigene Wahl (Team-Paket, 13.12.2026, Master-Prompt §3.2).
@@ -29,11 +30,11 @@ type Stand = {
 };
 
 const OPTIONS: { id: Vis; title: string; text: string }[] = [
-  { id: "team", title: "Mein Team", text: "Kolleginnen und Kollegen sehen während meiner Schicht, an welchem Objekt ich bin." },
-  { id: "admin", title: "Nur mein Admin", text: "Nur der Admin sieht, wo ich bin. Kolleginnen sehen nur „im Einsatz“." },
-  { id: "none", title: "Niemand", text: "Kein Live-Standort. Nur der Start-Ort beim Schichtstart wird erfasst." },
+  { id: "team", title: "Mein Team", text: "Das Team sieht während der Schicht, an welchem Objekt du bist." },
+  { id: "admin", title: "Nur die Leitung", text: "Nur die Leitung sieht, wo du bist. Das Team sieht „im Einsatz“." },
+  { id: "none", title: "Niemand", text: "Kein Live-Standort. Erfasst wird nur der Punkt beim Start und beim Ende." },
 ];
-const SHORT: Record<Vis, string> = { team: "Mein Team", admin: "Nur Admin", none: "Niemand" };
+const SHORT: Record<Vis, string> = { team: "Team", admin: "Leitung", none: "Niemand" };
 
 function when(iso: string): string {
   return new Date(iso).toLocaleString("de-DE", {
@@ -114,185 +115,127 @@ export default function LocationVisibilityPanel() {
   if (!stand) return <div className="mt-6"><WordLoader size={26} /></div>;
 
   const liveOn = stand.optIn && stand.visibility !== "none";
+  const shown = OPTIONS.find((o) => o.id === stand.visibility) || OPTIONS[2];
 
   return (
-    <div className="mt-6 flex flex-col gap-5">
-      {/* Was gerade gilt — offen, in normaler Größe. */}
-      <section
-        className={`lv-status rounded-[24px] p-5 ${liveOn && stand.approved ? "is-live" : ""}`}
-        role="status"
-      >
-        <p className="flex items-start gap-2.5 text-[17px] font-bold leading-snug tracking-tight">
-          <span
-            aria-hidden
-            className="mt-[7px] inline-block h-2.5 w-2.5 shrink-0 rounded-full"
-            style={{ background: liveOn && stand.approved ? "var(--color-live)" : "var(--color-faint)" }}
-          />
-          {stand.sentence}
-        </p>
-      </section>
+    <div className={css.wrap}>
+      {/* Was gerade gilt: ein Satz. */}
+      <p className={css.stand} data-live={liveOn && stand.approved} role="status"><i aria-hidden />{stand.sentence}</p>
 
-      {/* (a) Live-Standort an/aus */}
-      <section className="rounded-card bg-white p-5 card-soft">
-        <div className="flex items-center gap-4">
-          <span className="min-w-0 flex-1">
-            <span className="block text-[17px] font-bold tracking-tight">Live-Standort in der Schicht</span>
-            <span className="mt-1 block text-[15px] font-semibold leading-snug text-soft">
-              Nur während einer laufenden Schicht. Mit dem Ende der Schicht hört er auf.
-            </span>
+      <section className={css.karte}>
+        <div className={css.zeile}>
+          <span>
+            <b>Live-Standort in der Schicht</b>
+            <em>Nur solange die Schicht läuft.</em>
           </span>
-          <button
-            role="switch"
-            aria-checked={stand.optIn}
-            aria-label="Live-Standort während der Schicht"
-            onClick={() => void toggleLive(!stand.optIn)}
-            disabled={busy}
-            className={`relative h-[34px] w-[58px] shrink-0 rounded-full transition-colors duration-200 disabled:opacity-60 ${liveOn ? "bg-live" : "bg-[#c9c9ce] dark:bg-[#2184ec]"}`}
-          >
-            <span className={`absolute top-[3px] h-7 w-7 rounded-full bg-white shadow-[0_2px_6px_rgb(0_0_0/.28)] transition-all duration-200 ${liveOn ? "left-[27px]" : "left-[3px]"}`} />
-          </button>
+          <Schalter on={stand.optIn} live={liveOn} busy={busy} label="Live-Standort während der Schicht" onChange={() => void toggleLive(!stand.optIn)} />
         </div>
+        {!stand.solo && (
+          <div className={css.block}>
+            <b>Wer sieht ihn?</b>
+            <Wahl value={stand.visibility} busy={busy} label="Wer darf meinen Standort sehen" options={(["team", "admin", "none"] as Vis[]).map((v) => ({ id: v, text: SHORT[v] }))} onPick={(v) => void choose(v)} />
+            <em>{shown.text}{!stand.chosen && stand.companyDefault ? " Das ist die Vorgabe deiner Firma, du kannst sie ändern." : ""}</em>
+          </div>
+        )}
       </section>
 
-      {/* (b) Wer darf es sehen — die drei Stufen */}
-      {!stand.solo && (
-        <section className="rounded-card bg-white p-5 card-soft" aria-label="Wer darf meinen Standort sehen">
-          <h3 className="text-[17px] font-bold tracking-tight">Wer darf es sehen?</h3>
-          <div className="mt-3 flex flex-col gap-2" role="radiogroup">
-            {OPTIONS.map((o) => {
-              const on = stand.visibility === o.id;
-              return (
-                <button
-                  key={o.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  disabled={busy}
-                  onClick={() => void choose(o.id)}
-                  className={`lv-opt flex w-full items-start gap-3.5 rounded-[20px] p-4 text-left transition active:scale-[0.99] ${on ? "is-on" : ""}`}
-                >
-                  <span
-                    aria-hidden
-                    className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full transition-colors"
-                    style={{ background: on ? "var(--color-ink)" : "transparent", boxShadow: on ? "none" : "inset 0 0 0 2px var(--color-faint)" }}
-                  >
-                    {on && <span className="block h-2.5 w-2.5 rounded-full bg-paper" />}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-[16px] font-bold tracking-tight">{o.title}</span>
-                    <span className="mt-0.5 block text-[15px] font-semibold leading-snug text-soft">{o.text}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          {!stand.chosen && stand.companyDefault && (
-            <p className="mt-3 text-[15px] font-semibold text-soft">
-              Du hast noch nicht gewählt. Es gilt die Voreinstellung deiner Firma.
-            </p>
-          )}
-          {stand.history.length > 0 && (
-            <ul className="mt-4 flex flex-col gap-1.5">
-              {stand.history.slice(0, 3).map((h) => (
-                <li key={h.at} className="text-[14.5px] font-semibold leading-snug text-soft">
-                  {when(h.at)}: {h.summary}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
-
-      {/* Admin: Standort beim Schichtstart verlangen (Stefan, 22.12.2026). */}
-      {stand.isAdmin && <StartRule />}
-
-      {/* Admin: Voreinstellung + Info, was jede Person gewählt hat. */}
       {stand.isAdmin && (
-        <section className="rounded-card bg-white p-5 card-soft" aria-label="Voreinstellung für neue Mitglieder">
-          <h3 className="text-[17px] font-bold tracking-tight">Voreinstellung für neue Mitglieder</h3>
-          <p className="mt-1 text-[15px] font-semibold leading-snug text-soft">
-            Gilt nur, bis jemand selbst wählt. Eine eigene Wahl änderst du nie.
-          </p>
-          <div className="mt-3 flex flex-wrap gap-1.5 rounded-full bg-fill p-1" role="radiogroup">
-            {(["team", "admin", "none"] as Vis[]).map((v) => (
-              <button
-                key={v}
-                type="button"
-                role="radio"
-                aria-checked={stand.companyDefault === v}
-                disabled={busy}
-                onClick={() => void setDefault(v)}
-                className={`h-9 flex-1 rounded-full px-3 text-[14.5px] font-semibold transition ${stand.companyDefault === v ? "team-seg-on" : "text-soft"}`}
-              >
-                {SHORT[v]}
-              </button>
-            ))}
-          </div>
+        <>
+          <h3 className={css.kopf}>Für die ganze Firma</h3>
+          <section className={css.karte}>
+            <StartRule />
+            <div className={css.block}>
+              <b>Vorgabe für neue Mitglieder</b>
+              <Wahl value={stand.companyDefault || "none"} busy={busy} label="Voreinstellung für neue Mitglieder" options={(["team", "admin", "none"] as Vis[]).map((v) => ({ id: v, text: SHORT[v] }))} onPick={(v) => void setDefault(v)} />
+              <em>Gilt nur, bis jemand selbst wählt.</em>
+            </div>
+          </section>
           {stand.members.length > 0 && (
-            <ul className="mt-4 flex flex-col gap-1">
-              {stand.members.map((m) => (
-                <li key={m.email} className="flex items-center gap-3 py-1.5">
-                  <span className="min-w-0 flex-1 truncate text-[15.5px] font-bold tracking-tight">{m.name}</span>
-                  <span
-                    className="inline-flex h-8 shrink-0 items-center rounded-full px-3 text-[14.5px] font-semibold"
-                    style={{ background: "color-mix(in srgb, var(--color-ink) 6%, transparent)" }}
-                  >
-                    {SHORT[m.visibility]}
-                    {!m.chosen ? " (Vorgabe)" : ""}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <details className={css.mehr}>
+              <summary>Was das Team gewählt hat<span>{stand.members.length}</span></summary>
+              <ul>
+                {stand.members.map((m) => (
+                  <li key={m.email}><span>{m.name}</span><em>{SHORT[m.visibility]}{!m.chosen ? " (Vorgabe)" : ""}</em></li>
+                ))}
+              </ul>
+            </details>
           )}
-        </section>
+        </>
       )}
 
-      {error && <p className="text-[15px] font-semibold text-danger">{error}</p>}
+      {stand.history.length > 0 && (
+        <details className={css.mehr}>
+          <summary>Meine letzten Änderungen</summary>
+          <ul>
+            {stand.history.slice(0, 5).map((h) => (
+              <li key={h.at}><span>{h.summary}</span><em>{when(h.at)}</em></li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      {error && <p className={css.fehler} role="alert">{error}</p>}
     </div>
   );
 }
 
-/** Regel der Firma: Angestellte starten nur mit erlaubtem Standort. Vorgabe an, die Leitung kann sie abschalten. */
+function Schalter({ on, live, busy, label, onChange }: { on: boolean; live?: boolean; busy: boolean; label: string; onChange: () => void }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={onChange} disabled={busy} className={css.schalter} data-on={live ?? on}>
+      <i />
+    </button>
+  );
+}
+
+function Wahl<T extends string>({ value, options, busy, label, onPick }: { value: T; options: { id: T; text: string }[]; busy: boolean; label: string; onPick: (v: T) => void }) {
+  const at = Math.max(0, options.findIndex((o) => o.id === value));
+  return (
+    <div className={css.wahl} role="radiogroup" aria-label={label} style={{ "--n": options.length, "--at": at } as React.CSSProperties}>
+      <i aria-hidden />
+      {options.map((o) => (
+        <button key={o.id} type="button" role="radio" aria-checked={o.id === value} disabled={busy} onClick={() => onPick(o.id)}>{o.text}</button>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Wo eine Schicht starten darf (lib/startgate, Stefan 29.12.2026): nur am Objekt, bis 1 km oder überall.
+ * Eine Wahl statt des alten Schalters. Erfasst wird ein Punkt beim Start und einer beim Ende, kein Verlauf.
+ */
+type Rule = "objekt" | "km" | "frei";
+const RULES: { id: Rule; text: string; hint: string }[] = [
+  { id: "objekt", text: "Am Objekt", hint: "Die Schicht startet nur direkt am Objekt. Wer weiter weg ist, fragt dich nach einer Freigabe." },
+  { id: "km", text: "Bis 1 km", hint: "Die Schicht startet im Umkreis von einem Kilometer. Wer weiter weg ist, fragt dich nach einer Freigabe." },
+  { id: "frei", text: "Überall", hint: "Die Schicht startet überall. Ein Start weit weg vom Objekt wird nur markiert." },
+];
 function StartRule() {
-  const [on, setOn] = useState<boolean | null>(null);
+  const [rule, setRule] = useState<Rule | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     void fetch("/api/company", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { company?: { locationRequired?: boolean } | null } | null) => setOn(d?.company ? d.company.locationRequired !== false : null))
-      .catch(() => setOn(null));
+      .then((d: { company?: { startRule?: Rule; locationRequired?: boolean } | null } | null) => setRule(d?.company ? d.company.startRule || (d.company.locationRequired === false ? "frei" : "km") : null))
+      .catch(() => setRule(null));
   }, []);
-  if (on === null) return null;
-  const set = async (v: boolean) => {
+  if (rule === null) return null;
+  const set = async (v: Rule) => {
+    if (v === rule) return;
+    const before = rule;
     setBusy(true);
     setFailed(false);
-    setOn(v);
-    const r = await fetch("/api/company", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "update", locationRequired: v }) }).catch(() => null);
-    if (!r?.ok) { setOn(!v); setFailed(true); }
+    setRule(v);
+    const r = await fetch("/api/company", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "update", startRule: v }) }).catch(() => null);
+    if (!r?.ok) { setRule(before); setFailed(true); }
     setBusy(false);
   };
   return (
-    <section className="rounded-card bg-white p-5 card-soft" aria-label="Standort beim Schichtstart">
-      <div className="flex items-center gap-4">
-        <span className="min-w-0 flex-1">
-          <span className="block text-[17px] font-bold tracking-tight">Standort beim Schichtstart verlangen</span>
-          <span className="mt-1 block text-[15px] font-semibold leading-snug text-soft">
-            Angestellte starten eine Schicht nur mit erlaubtem Standort. Erfasst wird ein Punkt beim Start und einer beim Ende, kein Verlauf.
-          </span>
-        </span>
-        <button
-          role="switch"
-          aria-checked={on}
-          aria-label="Standort beim Schichtstart verlangen"
-          onClick={() => void set(!on)}
-          disabled={busy}
-          className={`relative h-[34px] w-[58px] shrink-0 rounded-full transition-colors duration-200 disabled:opacity-60 ${on ? "bg-live" : "bg-[#c9c9ce] dark:bg-[#2184ec]"}`}
-        >
-          <span className={`absolute top-[3px] h-7 w-7 rounded-full bg-white shadow-[0_2px_6px_rgb(0_0_0/.28)] transition-all duration-200 ${on ? "left-[27px]" : "left-[3px]"}`} />
-        </button>
-      </div>
-      {failed && <p className="mt-3 text-[15px] font-semibold text-danger">Speichern hat nicht geklappt. Bitte noch einmal.</p>}
-    </section>
+    <div className={css.block} data-erst>
+      <b>Wo eine Schicht starten darf</b>
+      <Wahl value={rule} busy={busy} label="Wo eine Schicht starten darf" options={RULES.map((r) => ({ id: r.id, text: r.text }))} onPick={(v) => void set(v)} />
+      <em>{RULES.find((r) => r.id === rule)?.hint}</em>
+      {failed && <p className={css.fehler} role="alert">Speichern hat nicht geklappt. Bitte noch einmal.</p>}
+    </div>
   );
 }

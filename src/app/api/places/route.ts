@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { findAddresses, type Addr, type Bias } from "@/lib/geocode";
+import { findAddresses, reverse, type Addr, type Bias } from "@/lib/geocode";
 import { searchPlaces } from "@/lib/places";
 import { currentUser } from "@/lib/session";
 import { findUser } from "@/lib/auth";
@@ -25,6 +25,12 @@ export async function GET(req: Request) {
   const admin = me ? await adminCompanyOf(me) : null;
 
   const isAdmin = Boolean(admin);
+  // „Ich stehe am Objekt": Adresse zum eigenen Punkt (nur die Leitung, lib/geocode reverse).
+  if (sp.get("rev") === "1") {
+    const la = Number(sp.get("lat")), lo = Number(sp.get("lng"));
+    if (!admin || !(la > 45.5 && la < 55.5 && lo > 5.5 && lo < 17.5)) return NextResponse.json({ here: null });
+    return NextResponse.json({ here: await reverse(la, lo) });
+  }
   if (raw.startsWith("@")) {
     if (!admin) return NextResponse.json({ admin: false, results: [], addresses: [], customers: [] });
     const q = raw.slice(1).toLowerCase();

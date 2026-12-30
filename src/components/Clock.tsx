@@ -6,7 +6,7 @@ import { everyActive } from "@/lib/active";
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { enqueueStamp, flushQueue, loadQueue, type QueuedStamp } from "@/lib/offlinequeue";
 import { patchShiftWithRetry } from "@/lib/shiftaction";
-import { coordsText, osmPointUrl, siteMatchFor } from "@/lib/geo";
+import { coordsText, distanceMeters, osmPointUrl, siteMatchFor } from "@/lib/geo";
 import { getActiveSite, getAutoSwitch, setActiveSite as setActiveSiteContext } from "@/lib/site-context";
 import { naechsteMotivation } from "@/lib/motivation";
 import { naechsterSchlussSatz } from "@/lib/schichtende";
@@ -19,6 +19,7 @@ import ObjectHead from "./ObjectHead";
 import ShiftGlyph, { shiftPart, shiftTitle } from "./ShiftGlyph";
 import ShiftSheet from "./ShiftSheet";
 import StartPlace from "./StartPlace";
+import FarStart, { type FarInfo } from "./FarStart";
 import NativeConfirm from "./NativeConfirm";
 import DayCard, { type DayCrew } from "./DayCard";
 import { breakMsTotal, CONDITION_LABELS, driveMsTotal, formatDuration, netMs, type ConditionLevel, type JobSite, type ScheduleEntry, type Shift } from "@/lib/types";
@@ -29,6 +30,7 @@ import { StoryCapture, StoryTimeline } from "./SessionStory";
 import { useT } from "@/lib/i18n/client";
 import { TimeInput } from "./TimeField";
 import KiWishes from "./KiWishes";
+import StartReleases from "./StartReleases";
 
 type Geo = { lat: number; lng: number; accuracy?: number };
 
@@ -60,6 +62,22 @@ async function getGeoFast(): Promise<Geo | undefined> {
     getGeo(),
     new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 2200)),
   ]);
+}
+
+/**
+ * Frisch gemessen, nichts Gemerktes (Stefan, 29.12.2026: am Parkplatz vom Objekt und trotzdem „2,3 km entfernt").
+ * Der schnelle Weg darf einen bis zu 30 Sekunden alten Punkt nehmen. Sagt der Server „zu weit weg", messen wir neu,
+ * bevor irgendetwas gefragt wird.
+ */
+export function getGeoFresh(maxMs = 9000): Promise<Geo | undefined> {
+  return new Promise((resolve) => {
+    if (!("geolocation" in navigator)) return resolve(undefined);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: Math.round(pos.coords.accuracy) }),
+      () => resolve(undefined),
+      { enableHighAccuracy: true, timeout: maxMs, maximumAge: 0 },
+    );
+  });
 }
 
 /** Pause/Weiter (15.12.2026): höchstens 0,4 s auf den Standort warten, damit der Tipp sofort wirkt. */
@@ -729,11 +747,33 @@ export default function Clock({
   const [askStart, setAskStart] = useState<{ label?: string } | null>(null);
   /** Standort-Pflicht nicht erfüllt: Hinweis statt Start. */
   const [locBlock, setLocBlock] = useState(false);
+  /** Der Server startet nur am Objekt (lib/startgate): das Blatt fragt nach. */
+  const [far, setFar] = useState<FarInfo | null>(null);
+  /** „Sag mir Bescheid, wenn ich da bin": Objekt, auf das wir warten. */
+  const [arrive, setArrive] = useState<{ label: string; site: string; limitM: number } | null>(null);
+  const [there, setThere] = useState<string | null>(null);
+  // Warten auf die Ankunft: der Standort bleibt dabei auf dem Gerät. Gestartet wird erst mit dem Tipp auf „Starten".
+  useEffect(() => {
+    if (!arrive || !("geolocation" in navigator)) return;
+    const s = sites.find((x) => x.name.toLowerCase() === arrive.site.toLowerCase());
+    if (!s || (!s.lat && !s.lng)) return;
+    const id = navigator.geolocation.watchPosition(
+      (pos) => {
+        const d = distanceMeters({ lat: pos.coords.latitude, lng: pos.coords.longitude }, s);
+        if (d - Math.min(pos.coords.accuracy || 0, 250) <= arrive.limitM) { setThere(arrive.label); setArrive(null); }
+      },
+      () => undefined,
+      { enableHighAccuracy: true, maximumAge: 15000 },
+    );
+    const stop = window.setTimeout(() => setArrive(null), 3 * 3600_000);
+    return () => { navigator.geolocation.clearWatch(id); window.clearTimeout(stop); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [arrive]);
   function askToStart(startLabel?: string) {
     setAskStart({ label: startLabel });
   }
 
-  async function act(kind: "start" | "pause" | "resume" | "stop", startLabel?: string) {
+  async function act(kind: "start" | "pause" | "resume" | "stop", startLabel?: string, extra?: { far?: { why: string; note?: string }; unplanned?: boolean }) {
     const useLabel = startLabel !== undefined ? startLabel : label;
     setBusy(true);
     setHint("");
@@ -765,11 +805,23 @@ export default function Clock({
       let networkFail = false;
       try {
         if (kind === "start") {
-          res = await fetch("/api/shifts", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ geo, label: useLabel }),
-          });
+          // Start von einem Einsatz im Plan: der Server prüft, dass er heute dran ist.
+          const planned = extra?.unplanned ? undefined : planEntries.find((e) => e.id === pickedEntry && entryName(e).toLowerCase() === (useLabel || "").trim().toLowerCase());
+          const send = (g: Geo | undefined) =>
+            fetch("/api/shifts", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ geo: g, label: useLabel, ...(planned ? { entryId: planned.id } : {}), ...(extra?.far ? { far: extra.far } : {}) }),
+            });
+          res = await send(geo);
+          // „Zu weit weg" oder „kein Standort": erst frisch messen und noch einmal fragen, bevor das Blatt aufgeht.
+          if (res.status === 409) {
+            const why = (await res.clone().json().catch(() => null)) as { reason?: string } | null;
+            if (why?.reason === "too-far" || why?.reason === "need-location") {
+              const again = await getGeoFresh();
+              if (again && (!geo || again.lat !== geo.lat || again.lng !== geo.lng || (again.accuracy || 0) < (geo.accuracy || 0))) res = await send(again);
+            }
+          }
         } else if (active) {
           if (active.id.startsWith("offline-")) {
             // Schicht existiert nur auf dem Gerät — direkt in die Schlange.
@@ -785,12 +837,18 @@ export default function Clock({
       if (networkFail) {
         queueOffline(kind, geo, useLabel);
       } else if (res && !res.ok) {
-        const errData = (await res.json().catch(() => null)) as { error?: string } | null;
+        const errData = (await res.json().catch(() => null)) as { error?: string; reason?: string; site?: string; distanceM?: number; limitM?: number; lead?: boolean; date?: string } | null;
+        // Nicht am Objekt, kein Standort, Einsatz an einem anderen Tag: das Blatt fragt nach (FarStart).
+        if (kind === "start" && res.status === 409 && (errData?.reason === "too-far" || errData?.reason === "need-location" || errData?.reason === "not-today")) {
+          setFar({ reason: errData.reason, label: useLabel || "", site: errData.site, distanceM: errData.distanceM, limitM: errData.limitM, lead: errData.lead, date: errData.date });
+        }
         // Läuft schon eine Schicht (doppelt getippt, anderes Gerät): einfach den echten Stand zeigen.
-        if (res.status === 409 || (res.status === 400 && errData?.error?.startsWith("Aktion passt nicht"))) void onChanged();
+        else if (res.status === 409 || (res.status === 400 && errData?.error?.startsWith("Aktion passt nicht"))) void onChanged();
         else meldeProblem({ error: errData?.error || "Der Server hat nicht geantwortet, wie er soll.", where: kind === "start" ? "Schicht starten" : kind === "stop" ? "Schicht beenden" : "Pause", retry: () => void act(kind, startLabel) });
       } else if (res?.ok) {
       if (kind === "start") {
+        setFar(null);
+        setArrive(null);
         setLabel("");
         // Glückskeks-Moment (Stefan, 23:00 Uhr): Statt „Los" ein
         // MOTIVIERENDER SATZ aus dem Pool (200+, ohne direkte
@@ -1328,6 +1386,7 @@ export default function Clock({
         )}
         {/* Möchte die eigene KI etwas eintragen, wartet es gleich hier. */}
         <KiWishes onlyWaiting />
+        <StartReleases />
         {/* Heute (Stefan, 15.12.2026): gleiche Karte wie in der App, siehe DayCard. */}
         <DayCard
           loaded={planLoaded}
@@ -1412,6 +1471,32 @@ export default function Clock({
           else if (name && !go) { setPickedEntry(entry?.id || ""); setLabel(name); setChosen(name); }
           else askToStart(name || "");
         }}
+      />
+      <FarStart
+        info={far}
+        busy={busy}
+        onClose={() => setFar(null)}
+        freshGeo={getGeoFresh}
+        onStart={(why, opts) => { const f = far; if (f) void act("start", f.label, { far: why, unplanned: opts?.unplanned }); }}
+        onOther={() => { setFar(null); setWhere("start"); }}
+        onPlan={() => { setFar(null); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { tab: "schedule" } })); }}
+        onNotify={() => {
+          const f = far;
+          setFar(null);
+          if (!f) return;
+          setArrive({ label: f.label, site: f.site || f.label, limitM: f.limitM || 1000 });
+          setHint(tr("weit.watch", { site: f.site || f.label }));
+        }}
+      />
+      <NativeConfirm
+        open={there !== null}
+        title={tr("weit.there.title")}
+        message={tr("weit.there.msg", { site: there || "" })}
+        confirmLabel="Starten"
+        cancelLabel="Abbrechen"
+        busy={busy}
+        onCancel={() => setThere(null)}
+        onConfirm={() => { const l = there; setThere(null); if (l !== null) void act("start", l); }}
       />
       <NativeConfirm
         open={askStart !== null}

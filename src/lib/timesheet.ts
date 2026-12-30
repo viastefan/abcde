@@ -5,6 +5,7 @@
  * Arbeitszeit bleibt, wie sie war, nur bezahlt wird mehr.
  */
 import { rateOn } from "./wage-terms";
+import { farReasonLabel, farText } from "./startgate";
 import { companyMembers } from "./company";
 import { findUser } from "./auth";
 import { berlinDateStr } from "./planist";
@@ -87,7 +88,9 @@ export type ShiftEvent = { at: string; kind: "start" | "pause" | "weiter" | "fah
 /** Der Verlauf einer Schicht, der Reihe nach. */
 export async function shiftEvents(company: Company | null, s: Shift): Promise<ShiftEvent[]> {
   const ev: ShiftEvent[] = [{ at: s.startAt, kind: "start", title: "Angefangen", text: s.offline ? "Ohne Netz erfasst" : s.lateEntry ? "Nachgetragen" : undefined }];
-  if (s.geoFlag) ev.push({ at: s.geoFlag.at === "start" ? s.startAt : s.endAt || s.startAt, kind: "hinweis", title: `${s.geoFlag.distanceM} m vom Objekt entfernt`, text: s.geoFlag.at === "start" ? "Beim Anfangen" : "Beim Beenden" });
+  // Start weiter weg als erlaubt (lib/startgate): Grund und wer freigegeben hat.
+  if (s.farStart) ev.push({ at: s.startAt, kind: "hinweis", title: `Mit Freigabe gestartet${s.farStart.distanceM ? `, ${farText(s.farStart.distanceM)} vom Objekt` : ""}`, text: `${farReasonLabel(s.farStart.why)}${s.farStart.note ? `: ${s.farStart.note}` : ""}. ${s.farStart.self ? "Selbst freigegeben" : `Freigegeben von ${s.farStart.byName || "der Leitung"}`}` });
+  if (s.geoFlag && !(s.farStart && s.geoFlag.at === "start")) ev.push({ at: s.geoFlag.at === "start" ? s.startAt : s.endAt || s.startAt, kind: "hinweis", title: `${s.geoFlag.distanceM} m vom Objekt entfernt`, text: s.geoFlag.at === "start" ? "Beim Anfangen" : "Beim Beenden" });
   for (const b of s.breaks || []) {
     ev.push({ at: b.startAt, kind: "pause", title: "Pause", text: b.endAt ? `${Math.max(1, Math.round((Date.parse(b.endAt) - Date.parse(b.startAt)) / 60000))} min` : "läuft" });
     if (b.endAt && b.endAt !== s.endAt) ev.push({ at: b.endAt, kind: "weiter", title: "Weiter" });

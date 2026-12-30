@@ -723,8 +723,9 @@ export async function POST(req: Request) {
     const composed = composeAddress({ street, zip, city }) || cleanText(body.address, 160);
     const oldName = site.name;
     site.name = name;
-    // Wer den Punkt von Hand verschiebt, hat ihn gesetzt: er gilt als genau (lib/startgate).
-    if (Math.abs(site.lat - lat) > 1e-6 || Math.abs(site.lng - lng) > 1e-6) site.pinned = true;
+    // „Ich stehe am Objekt" setzt den Punkt genau. Ein neuer Punkt aus der Suche hebt das wieder auf (lib/startgate).
+    if (body.pinned === true) site.pinned = true;
+    else if (Math.abs(site.lat - lat) > 1e-6 || Math.abs(site.lng - lng) > 1e-6) delete site.pinned;
     site.lat = lat;
     site.lng = lng;
     site.radiusM = cleanRadius(body.radiusM);
@@ -792,8 +793,8 @@ export async function POST(req: Request) {
         ...(clientMail ? { clientEmail: clientMail.toLowerCase() } : {}),
         lat,
         lng,
-        // Punkt ausdrücklich angegeben und keine Straße dabei: er gilt als gesetzt (lib/startgate).
-        ...(!street ? { pinned: true } : {}),
+        // Am Objekt gesetzter Punkt gilt als genau, auch ohne Straße (lib/startgate).
+        ...(body.pinned === true ? { pinned: true } : {}),
         radiusM: cleanRadius(body.radiusM),
       };
       sites.push(site);

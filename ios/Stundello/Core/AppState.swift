@@ -80,6 +80,10 @@ final class AppState: ObservableObject {
     @Published var notice: String?
     /// Standort-Pflicht der Firma nicht erfüllt: Hinweis mit Weg in die Einstellungen (`locationBlockAlert`).
     @Published var locationBlocked = false
+    /// Der Server startet die Schicht nur am Objekt (lib/startgate): das Blatt fragt, was los ist (`FarStartSheet`).
+    @Published var farStart: FarStart?
+    /// „Heute außer Plan hier arbeiten": dieses Objekt darf heute ohne den geplanten Einsatz starten.
+    var unplannedOK: String?
     /// Gilt die Standort-Pflicht für mich? Die Firma verlangt ihn beim Start von Angestellten (Stefan, 22.12.2026).
     var mustLocate: Bool { !isDemo && (company?.company?.mustLocate ?? false) }
 
@@ -430,8 +434,10 @@ final class AppState: ObservableObject {
     var needsFirstSite: Bool { company?.company != nil && sites.isEmpty && activeShift == nil }
 
     /// Schicht starten: `POST /api/shifts` mit Objekt und, falls erlaubt, Standort.
-    func startShift(label: String?) async {
-        guard !busyShift else { return }
+    /// Sagt der Server „zu weit weg" oder „kein Standort", wird einmal frisch gemessen und noch einmal gefragt.
+    /// Bleibt es dabei, geht das Blatt `FarStartSheet` auf. `far`: eigener Grund der Leitung.
+    func startShift(label: String?, far: [String: Any]? = nil, fresh: Bool = false) async {
+        guard !busyShift || fresh else { return }
         // Ohne ein einziges Objekt gibt es nichts zu starten.
         if needsFirstSite {
             if lens == .admin { noteTarget = .site } else { notice = T("Deine Leitung legt zuerst ein Objekt an.") }
@@ -449,19 +455,38 @@ final class AppState: ObservableObject {
         }
         busyShift = true
         defer { busyShift = false }
-        // Sofort laufen lassen, der Server bestätigt gleich danach.
-        let temp = Shift(id: "pending-start", status: "running", startAt: ISODate.string(Date()), label: label)
-        Haptics.start()
-        upsert(temp)
-        let geo = await location.currentPoint()
+        // Sofort laufen lassen, der Server bestätigt gleich danach. Beim zweiten Anlauf nicht: da hat er schon einmal Nein gesagt.
+        if !fresh {
+            let temp = Shift(id: "pending-start", status: "running", startAt: ISODate.string(Date()), label: label)
+            Haptics.start()
+            upsert(temp)
+        }
+        let geo = await location.currentPoint(fresh: fresh)
         var body: [String: Any] = [:]
         if let label, !label.isEmpty { body["label"] = label }
         if let geo { body["geo"] = geo }
+        if let far { body["far"] = far }
         do {
-            let res: ShiftResponse = try await api.request("POST", "api/shifts", body: body)
+            let (data, http) = try await api.raw("POST", "api/shifts", body: body, accept: [409])
             shiftVersion += 1
             shifts.removeAll { $0.id == "pending-start" }
-            if let shift = res.shift { upsert(shift) }
+            if http.statusCode == 409 {
+                let no = try? JSONDecoder().decode(StartRefusal.self, from: data)
+                if let no, let reason = no.reason, reason == "too-far" || reason == "need-location" {
+                    if !fresh, location.isAllowed {
+                        await startShift(label: label, far: far, fresh: true)
+                        return
+                    }
+                    Haptics.notify(.warning)
+                    farStart = FarStart(reason: reason, label: label ?? "", site: no.site, distanceM: no.distanceM, limitM: no.limitM, lead: no.lead ?? false)
+                    return
+                }
+                throw APIError.server(message: no?.error ?? T("Es läuft schon eine Schicht."), reason: no?.reason, status: 409)
+            }
+            if let shift = (try? JSONDecoder().decode(ShiftResponse.self, from: data))?.shift { upsert(shift) }
+            farStart = nil
+            unplannedOK = nil
+            ArrivalNote.cancel()
         } catch {
             shiftVersion += 1
             shifts.removeAll { $0.id == "pending-start" }
@@ -513,6 +538,8 @@ final class AppState: ObservableObject {
 
     /// Objekt, für das „Heute" gleich fragen und starten soll.
     @Published var startAsk: String?
+    /// „Anderes Objekt wählen" aus dem Blatt „Nicht am Objekt": „Heute" öffnet die Auswahl.
+    @Published var pickSiteAsk = false
 
     /// „Schicht hier starten" am Objekt: zu Heute springen, dort kommt die Frage.
     func startHere(_ name: String) {
