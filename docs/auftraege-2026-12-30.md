@@ -109,3 +109,8 @@ Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen
 - [ ] H4 Einheitliches Gesamtbild auf der ganzen Website nach den Schrift-Änderungen. Website und App von vorn bis hinten gleich, nirgends ein anderes Zeichen, seriöser, weniger kindlich, Richtung Patreon (auch Anmelden).
 - [x] H5 Raum-Schild: Frage oben und Raum unten fetter, als Ausnahme (30.12.). PDF, Vorschau im Web und am iPhone. Kyrillische Raumnamen bleiben in der alten Stärke, die fette Schrift kennt sie nicht.
 
+
+## I. Neu am 30.12., 02:44
+- [x] I1 Nello-Kugel mehr 3D, Liquid Glass, moderner (02:44). iPhone und Android: Tiefe unten rechts, Lichtband innen am Rand, feine Kante, Glanzfenster oben links. Web hat das Glas seit 27.12. Nur als Standbild nachgerechnet, nicht auf einem Gerät gesehen.
+- [x] I2 Große Karte am Objekt: oben rechts nur das X, „Mein Standort" unten rechts in derselben Glas-Taste (02:44). iPhone. Nicht auf einem Gerät gesehen.
+- [x] I3 Gerät, „So geht es" sah schlecht aus (02:46): Nummern in kleinen blauen Kacheln, Text in normaler Stärke, Warnhinweis in einem Kasten mit 10 % Rot. iPhone. Nicht auf einem Gerät gesehen. Offen: dieselbe Ansicht in Web und Android angleichen.

@@ -301,23 +301,36 @@ struct DeviceDetailView: View {
         let steps = (d.steps ?? []).isEmpty ? guide?.steps ?? [] : d.steps ?? []
         if !steps.isEmpty {
             section(T("So geht es")) {
+                // Jeder Schritt eine ruhige Zeile: Nummer in einer kleinen blauen Kachel, Text in normaler Stärke daneben (Stefan, 30.12.2026, 02:46).
                 Card {
-                    VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 16) {
                         ForEach(Array(steps.enumerated()), id: \.offset) { i, s in
-                            HStack(alignment: .firstTextBaseline, spacing: 14) {
-                                Text("\(i + 1)").font(.pt(17, .heavy)).foregroundStyle(Palette.ink).frame(width: 22, alignment: .leading)
-                                Text(s).font(Typo.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                            HStack(alignment: .top, spacing: 14) {
+                                Text("\(i + 1)").font(.fixed(15, .bold)).monospacedDigit().foregroundStyle(Spark.blue)
+                                    .frame(width: 30, height: 30)
+                                    .background(Spark.blue.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                Text(s).font(.pt(16, .regular)).foregroundStyle(Palette.ink).lineSpacing(3)
+                                    .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.top, 4)
                             }
                         }
                     }
                 }
-                if let warn = (d.safety?.isEmpty == false ? d.safety : guide?.safety) { Text(warn).font(.pt(17, .semibold)).foregroundStyle(Palette.danger) }
+                if let warn = (d.safety?.isEmpty == false ? d.safety : guide?.safety) {
+                    HStack(alignment: .top, spacing: 12) {
+                        Image(systemName: "exclamationmark.triangle.fill").font(.mark(16, .bold)).foregroundStyle(Palette.danger).padding(.top, 2)
+                        Text(warn).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).lineSpacing(2)
+                            .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .padding(.horizontal, 16).padding(.vertical, 14)
+                    .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                }
             }
         }
         let care = (d.care ?? []).isEmpty ? guide?.care ?? [] : d.care ?? []
         if !care.isEmpty {
             section(T("Pflege")) {
-                Card { VStack(alignment: .leading, spacing: 12) { ForEach(care, id: \.self) { c in Text(c).font(Typo.body).foregroundStyle(Palette.ink) } } }
+                Card { VStack(alignment: .leading, spacing: 12) { ForEach(care, id: \.self) { c in Text(c).font(.pt(16, .regular)).foregroundStyle(Palette.ink).lineSpacing(3).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading) } } }
             }
         }
         if let m = d.manualUrl, let u = URL(string: m) {
