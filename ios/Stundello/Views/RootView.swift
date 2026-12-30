@@ -43,6 +43,7 @@ struct RootView: View {
         }
         .animation(.easeOut(duration: 0.25), value: waved)
         .environment(\.locale, Locale(identifier: language.localeIdentifier))
+        .environment(\.layoutDirection, language.rightToLeft ? .rightToLeft : .leftToRight)
         .tint(Palette.primary)
         .preferredColorScheme(state.theme.scheme)
         .notice($state.notice)
