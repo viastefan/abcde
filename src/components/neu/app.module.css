@@ -40,7 +40,7 @@
 .zwei > .karte:first-child { display: flex; flex-direction: column; } .zwei > .karte:first-child img { height: 9.6em; margin: .65em 0 .8em; }
 .zwei > .karte:first-child > b { font-size: 1.05em; } .zwei > .karte:first-child > p { display: flex; align-items: center; gap: .55em; margin: .4em 0 1em; font-size: .86em; color: #5d5d65; }
 .zwei .haupt { width: 100%; }
-.laeuft { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: .45em; } .laeuft .haupt { width: auto; } .laeuft time { font-size: 1.5em; font-weight: 580; letter-spacing: -.03em; font-variant-numeric: tabular-nums; } .laeuft time[data-steht] { color: #a2a2a9; }
+.laeuft { display: grid; grid-template-columns: 1fr 1fr; gap: .45em; } .zwei p time { font-size: 1.16em; font-weight: 600; color: var(--t); letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .zwei p time[data-steht] { color: #a2a2a9; }
 .ende { display: flex; align-items: center; justify-content: space-between; gap: .6em; } .ende > span { display: flex; align-items: center; gap: .45em; font-size: .92em; font-weight: 580; } .ende svg { width: 1.1em; height: 1.1em; } .ende i { font-style: normal; color: var(--k); font-weight: 500; font-variant-numeric: tabular-nums; }
 .live { display: flex; align-items: center; gap: .45em; }
 .zeit { position: relative; --ab: 12.2em; --bis: 5.4em; }

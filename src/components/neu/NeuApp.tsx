@@ -128,13 +128,13 @@ export default function NeuApp({ t, locale }: { t: AppTexte; locale: string }) {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={bild("praxis")} alt="" />
                 <b>{ORTE[0][0]}</b>
-                <p><span className={a.marke} data-k={dran ? "live" : "geplant"}>{dran ? <i /> : null}{dran ? t.laeuft : t.jetzt}</span>{t.uhr}</p>
+                <p><span className={a.marke} data-k={dran ? "live" : "geplant"}>{dran ? <i /> : null}{dran ? t.laeuft : t.jetzt}</span>{dran ? <time data-steht={schicht === "pause" ? "" : undefined}>{uhr(sek)}</time> : t.uhr}</p>
                 {schicht === "bereit" || schicht === "frage" ? (
                   <button type="button" className={a.haupt} data-ziel="start" onClick={() => setSchicht("frage")}><svg viewBox="0 0 12 12" aria-hidden><path d="M3 1.6v8.8L10.4 6z" fill="currentColor" /></svg>{t.start}</button>
                 ) : schicht === "fertig" ? (
                   <div className={a.ende}><span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3.5 8.5 6.7 11.5 12.5 5" /></svg>{t.beendet}<i>{uhr(sek)}</i></span><button type="button" className={a.neben} onClick={() => { setSchicht("bereit"); setSek(0); }}>{t.zurueck}</button></div>
                 ) : (
-                  <div className={a.laeuft}><time data-steht={schicht === "pause" ? "" : undefined}>{uhr(sek)}</time><button type="button" className={a.neben} onClick={() => setSchicht(schicht === "pause" ? "laeuft" : "pause")}>{schicht === "pause" ? t.weiter : t.pause}</button><button type="button" className={a.haupt} data-ziel="ende" onClick={() => setSchicht("fertig")}>{t.beenden}</button></div>
+                  <div className={a.laeuft}><button type="button" className={a.neben} onClick={() => setSchicht(schicht === "pause" ? "laeuft" : "pause")}>{schicht === "pause" ? t.weiter : t.pause}</button><button type="button" className={a.haupt} data-ziel="ende" onClick={() => setSchicht("fertig")}>{t.beenden}</button></div>
                 )}
               </section>
 
