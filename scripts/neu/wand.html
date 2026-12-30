@@ -1,11 +1,11 @@
 <!doctype html><meta charset="utf-8">
-<!-- Bilderwand in Nellos Seide auf /neu: nur Rechner-Ansichten, als Glasscheiben mit Luft dazwischen, der Grund bleibt durchsichtig. Kachelt nahtlos.
+<!-- Bilderwand in Nellos Seide auf /neu: nur Rechner-Ansichten (aus scripts/neu/app-bilder.cjs), als Glasscheiben mit Luft dazwischen, der Grund bleibt durchsichtig. Kachelt nahtlos.
      Neu erzeugen: node scripts/neu/wand.cjs -->
 <style>
 body{margin:0;width:2560px;height:1600px;position:relative;overflow:hidden}
-div{position:absolute;width:790px;height:492px;border-radius:26px;overflow:hidden;opacity:.94;box-shadow:0 0 0 2px #ffffffd0,0 18px 44px #3a2a1a2e}
+div{position:absolute;width:790px;height:492px;border-radius:26px;overflow:hidden;opacity:.94;box-shadow:0 0 0 2px #ffffffd0,0 18px 44px #1a2a4a26}
 img{width:100%;height:100%;object-fit:cover;object-position:0 0;display:block}
 </style><body><script>
-const B=['schicht-poster','plan','objekte','team'], N=[[0,1,2],[2,3,0],[1,0,3]], X=2560/3, Y=1600/3;
-N.forEach((r,y)=>{for(let x=-1;x<4;x++){const n=B[r[(x+3)%3]];document.body.insertAdjacentHTML('beforeend',`<div style="left:${x*X+y*X/3+31}px;top:${y*Y+20}px"><img src="../../public/media/buehne/${n}.webp"></div>`)}});
+const B=['heute','plan','objekte','team'], N=[[0,1,2],[2,3,0],[1,0,3]], X=2560/3, Y=1600/3;
+N.forEach((r,y)=>{for(let x=-1;x<4;x++){const n=B[r[(x+3)%3]];document.body.insertAdjacentHTML('beforeend',`<div style="left:${x*X+y*X/3+31}px;top:${y*Y+20}px"><img src="../../public/media/neu/app/${n}.webp"></div>`)}});
 </script>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { SFlach } from "@/components/Logo";
+import NeuApp, { type AppTexte } from "./NeuApp";
 import { Seide } from "@/lib/seide";
 import s from "./neu.module.css";
 
@@ -9,11 +9,12 @@ import s from "./neu.module.css";
  * Nello trägt die App (Stefan, 30.12.2026): Im Kopf steht er groß und ruhig, die App-Ansichten liegen auf der Seide.
  * Beim Scrollen breitet er sich zum Behälter aus und bleibt immer hinter dem App-Fenster, das vor ihm groß wird. Nie steht das Fenster frei.
  * [data-wahl] neben Nello: Mit der Maus darüber (oder angetippt) wechselt der Bildschirm auf der Seide und im Fenster.
+ * Im Fenster steht die App selbst (NeuApp.tsx), kein Video: scharf in jeder Größe und zum Anklicken.
  * [data-kugel] gibt Ort und Größe im Kopf vor, .traeger die Fläche des Behälters.
  */
-const WAND = "/media/neu/wand.webp?v=4"; // scripts/neu/wand.html, kachelt nahtlos
+const WAND = "/media/neu/wand.webp?v=5"; // scripts/neu/wand.html, kachelt nahtlos
 /** Die Ansichten in der Reihenfolge der Auswahl; 0 ist die Bilderwand, das Fenster zeigt dann die Schicht. */
-const BILD = ["schicht-poster", "schicht-poster", "plan", "team", "objekte"].map((n) => `/media/buehne/${n}.webp?v=11`);
+const BILD = ["heute", "heute", "plan", "team", "objekte"].map((n) => `/media/neu/app/${n}.webp?v=1`); // aus NeuApp, scripts/neu/app-bilder.cjs
 const HANDY = ["heute", "heute", "plan", "team", "objekte"].map((n) => `/media/handy/${n}.webp?v=11`);
 
 const klemm = (x: number) => Math.max(0, Math.min(1, x));
@@ -21,20 +22,18 @@ const mix = (a: number, b: number, x: number) => a + (b - a) * x;
 /** Weicher Verlauf von a nach b. */
 const weich = (a: number, b: number, x: number) => { const y = klemm((x - a) / (b - a)); return y * y * y * (y * (y * 6 - 15) + 10); };
 
-export default function Verwandlung({ children, titel, aria }: { children: ReactNode; titel: string; aria: string }) {
+export default function Verwandlung({ children, aria, app, locale }: { children: ReactNode; aria: string; app: AppTexte; locale: string }) {
   const weg = useRef<HTMLDivElement>(null);
   const buehne = useRef<HTMLDivElement>(null);
   const flaeche = useRef<HTMLCanvasElement>(null);
   const traeger = useRef<HTMLDivElement>(null);
   const tafel = useRef<HTMLDivElement>(null);
   const kopf = useRef<HTMLDivElement>(null);
-  const film = useRef<HTMLVideoElement>(null);
-  const reiter = useRef<HTMLSpanElement>(null);
-  const standbild = useRef<HTMLImageElement>(null);
+  const fenster = useRef<HTMLDivElement>(null);
   const handy = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
-    const W = weg.current!, B = buehne.current!, cv = flaeche.current!, T = traeger.current!, F = tafel.current!, K = kopf.current!, V = film.current!, N = reiter.current!, S = standbild.current!, H = handy.current!;
+    const W = weg.current!, B = buehne.current!, cv = flaeche.current!, T = traeger.current!, F = tafel.current!, K = kopf.current!, A = fenster.current!, H = handy.current!;
     const knoepfe = [...W.querySelectorAll<HTMLButtonElement>("[data-wahl]")], kugel = W.querySelector<HTMLElement>("[data-kugel]")!;
     const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)");
     let seide = Seide.auf(cv);
@@ -53,7 +52,7 @@ export default function Verwandlung({ children, titel, aria }: { children: React
       const w0 = W.getBoundingClientRect(), k = kugel.getBoundingClientRect();
       m.r = k.width / 2; m.kx = k.left - w0.left + m.r; m.ky = k.top - w0.top + m.r;
       m.tb = T.offsetWidth; m.th = T.offsetHeight; m.tx = T.offsetLeft + m.tb / 2; m.ty = T.offsetTop + m.th / 2;
-      klein = H.offsetWidth > 0; m.fb = klein ? H.offsetWidth : S.parentElement!.offsetWidth;
+      klein = H.offsetWidth > 0; m.fb = klein ? H.offsetWidth : A.offsetWidth;
       m.ecke = parseFloat(getComputedStyle(T).borderTopLeftRadius) || 0;
       // Höchstens rund 4 Mio. Bildpunkte, damit es auf großen Schirmen flüssig bleibt.
       const d = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4e6 / (m.b * m.h)));
@@ -77,8 +76,9 @@ export default function Verwandlung({ children, titel, aria }: { children: React
       const start = mix(0.16, ((klein ? 0.82 : 1.68) * m.r) / m.fb, einzel);
       F.style.opacity = String(klemm((v - mix(0.2, 0.05, einzel)) / 0.1));
       F.style.transform = `translate3d(${(x - m.tx) * (1 - gross)}px,${(y - m.ty) * (1 - gross)}px,0) perspective(1400px) rotateX(${(1 - gross) * 26 * (1 - einzel * (1 - auf))}deg) scale(${mix(start, 1, gross)})`;
-      const soll = v > 0.7 && wahl < 2 && sichtbar && !ruhig.matches && V.offsetWidth > 0;
-      if (soll !== spielt) { spielt = soll; if (soll) V.play().catch(() => {}); else V.pause(); }
+      // Steht das Fenster groß da, lässt es sich anklicken und die Vorführung läuft; vorher ist es für Maus und Tastatur nicht da.
+      const soll = v > 0.72 && sichtbar && A.offsetWidth > 0;
+      if (soll !== spielt) { spielt = soll; A.inert = !soll; A.dispatchEvent(new CustomEvent("neu-an", { detail: soll })); if (!soll) A.dispatchEvent(new CustomEvent("neu-wahl", { detail: wahl })); }
       T.style.opacity = da ? "0" : String(auf); // ohne WebGL trägt der Verlauf aus dem CSS das Fenster
       if (!da || !seide) return;
       const r = m.r * mix(1, 1.25, auf), ruhe = 1 - weich(0.02, 0.2, v);
@@ -107,8 +107,7 @@ export default function Verwandlung({ children, titel, aria }: { children: React
       if (nr === wahl) return;
       wahl = nr;
       knoepfe.forEach((b, i) => b.setAttribute("aria-pressed", String(i === nr)));
-      N.textContent = nr ? knoepfe[nr].textContent : titel;
-      S.hidden = nr < 2; S.src = BILD[nr]; H.src = HANDY[nr];
+      A.dispatchEvent(new CustomEvent("neu-wahl", { detail: nr })); H.src = HANDY[nr];
       if (!da) kugel.style.background = nr ? `url(${BILD[nr]}) center / cover` : "";
       if (seide && nr && !seide.hat(nr)) holen(nr);
       if (ruhig.matches) sofort();
@@ -187,7 +186,7 @@ export default function Verwandlung({ children, titel, aria }: { children: React
       cv.removeEventListener("webglcontextrestored", zurueck);
       seide?.weg();
     };
-  }, [titel]);
+  }, []);
 
   return (
     <div ref={weg} className={s.weg}>
@@ -195,21 +194,7 @@ export default function Verwandlung({ children, titel, aria }: { children: React
         <div ref={traeger} className={s.traeger} aria-hidden />
         <canvas ref={flaeche} className={s.flaeche} aria-hidden />
         <div ref={tafel} className={s.tafel}>
-          <div className={s.fenster} role="img" aria-label={aria}>
-            <div className={s.leiste} aria-hidden>
-              <span className={s.punkte}><i /><i /><i /></span>
-              <span className={s.reiter}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <SFlach /><span ref={reiter}>{titel}</span>
-              </span>
-              <span className={s.plus}>+</span>
-            </div>
-            <video ref={film} muted playsInline loop preload="none" poster={BILD[0]} aria-hidden>
-              <source src="/media/buehne/schicht.mp4?v=11" type="video/mp4" />
-            </video>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img ref={standbild} className={s.standbild} src={BILD[1]} alt="" hidden />
-          </div>
+          <div ref={fenster} className={s.fenster} data-neu-fenster role="group" aria-label={aria} inert><NeuApp t={app} locale={locale} /></div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img ref={handy} className={s.handy} src={HANDY[0]} alt={aria} loading="lazy" />
         </div>
