@@ -178,6 +178,24 @@ half4 main(float2 at) {
   col = mix(col, uC2, t * t * t * t * 0.34 * (1.0 - m));
   float2 a4 = q + float2(0.22, -0.3) * (0.9 + 0.1 * sin(uClock * 1.1));
   col = mix(col, float3(1.0), exp(-dot(a4, a4) * 3.0) * 0.85 * (1.0 - m));
+  // Liquid Glass (Stefan, 30.12.2026, 02:44), wie am iPhone: Tiefe unten rechts, Lichtband innen am Rand, feine Kante, Glanzfenster oben links.
+  float gl = 1.0 - m;
+  float3 deep = float3(0.30, 0.56, 0.98); float3 ink = float3(0.16, 0.36, 0.86);
+  float low = clamp(n.x * 0.42 - n.y * 0.78 + 0.12, 0.0, 1.0);
+  col = mix(col, deep, low * low * (0.3 + 0.7 * t * t) * 0.9 * gl);
+  col = mix(col, ink, low * low * low * pow(t, 5.0) * 0.62 * gl);
+  float cd = (t - 0.86) / 0.07; float cl = clamp(n.x * 0.5 - n.y * 0.85, 0.0, 1.0);
+  col = mix(col, float3(0.9, 0.97, 1.0), clamp(exp(-cd * cd) * cl * cl * 0.95, 0.0, 1.0) * gl);
+  col = mix(col, deep, clamp((t - 0.93) / 0.06, 0.0, 1.0) * 0.45 * gl);
+  float rim = clamp((t - 0.88) / 0.06, 0.0, 1.0) * (1.0 - clamp((t - 0.955) / 0.03, 0.0, 1.0));
+  float rd = 0.28 + 0.72 * pow(clamp(dot(g, float2(-0.5, 0.86)), 0.0, 1.0), 1.5);
+  col = mix(col, float3(1.0), rim * rd * 0.8 * gl);
+  float2 hp = p - float2(-0.36, 0.5); float2 hr = float2(hp.x * 0.82 + hp.y * 0.57, -hp.x * 0.57 + hp.y * 0.82);
+  float hb = hr.y + hr.x * hr.x * 1.1;
+  float spec = clamp(exp(-(hr.x * hr.x * 6.0 + hb * hb * 70.0)) * 1.5, 0.0, 1.0);
+  col = mix(col, float3(1.0), spec * 0.92 * clamp((0.97 - t) / 0.1, 0.0, 1.0) * gl);
+  float2 s2 = p - float2(0.47, -0.53);
+  col = mix(col, float3(1.0), exp(-dot(s2, s2) * 60.0) * 0.5 * gl);
   col = min(float3(1.0), col + float3(1.0) * pow(max(dot(n, normalize(float3(-0.4, 0.62, 0.68))), 0.0), 3.0) * (0.04 + 0.18 * m));
   return half4(half3(col * alpha), half(alpha));
 }

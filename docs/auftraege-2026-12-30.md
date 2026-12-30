@@ -11,6 +11,8 @@ Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen
   - Offen: forma.si baut weiter bei jedem Push (zuletzt 29.12., 23:32, anderer Chat). 20 Projekte haben „On-Demand Concurrent Builds" an.
   - Stefan selbst in Vercel: Spend Management setzen, On-Demand Concurrent Builds aus, bei forma.si automatische Builds aus.
 - [ ] A2 „Manchmal werd ich einfach aus der App geworfen" (29.12. 00:17).
+  - 30.12., 04:30, Ursache gefunden: Seit 28.12., 15:53 antwortet in Vercel stundello.com selbst, www.stundello.de leitet (308) dorthin. Die Apps riefen weiter www.stundello.de. iPhone: das Anmelde-Cookie gehört zur alten Adresse, nach der Weiterleitung fehlt es, also abgemeldet; nach neuem Anmelden lag es unter stundello.com, beim nächsten Start suchte die App es wieder unter der alten Adresse. Android folgt Weiterleitungen gar nicht, dort ging seitdem nichts (darum scheitert auch der Gerätetest bei „Demo ansehen"). Behoben im Code: iPhone, Android und Mac-App rufen jetzt stundello.com, die Anmeldung zieht am iPhone einmal mit. Wirkt erst mit neu gebauter App. Nicht auf einem Gerät geprüft.
+  - 30.12.: Zwei Abmeldungen am 28.12. waren gewollt (neuer Schlüssel 13:32, neue Datenbank 15:20, steht in der Übergabe). Dazu gehärtet: die Sitzung wird gezielt gelesen statt über eine Liste, ein fehlender Datensatz wird einmal nachgeprüft. Nicht live. Kommt es danach wieder vor: Uhrzeit nennen, dann im Server-Log nachsehen.
 - [ ] A3 „Ich kriege hier keine Mails mehr" beim Code (28.12. 17:38). Im Bild steht die Adresse ohne r: dinbergerstefan8@…
   - 30.12. Ursache gefunden (Resend): Am 28.12., 17:37 ging der Code an die Adresse ohne r und kam als unzustellbar zurück. Alle Mails an die richtige Adresse sind angekommen. Offen: beim Tippen warnen, wenn die Adresse fast wie die zuletzt benutzte aussieht, und auf der Code-Seite sagen, wenn die Mail unzustellbar war.
 - [x] A4 Standort stimmt nicht: steht am Parkplatz vom Injoy, App sagt 2,3 km (29.12. 22:11). Objekt hat nur „Altötting" als Adresse.
@@ -53,6 +55,7 @@ Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen
 - [ ] D7 Fokus-Regeln: wer macht was am besten, an welchen Tagen. Beispiel: Injoy Mo/Di Kursräume, Kerstin Mi/Do die WCs, andere Fr die Sauna (29.12. 23:18).
 - [ ] D8 Konnektor: Text zum Kopieren, damit die fremde KI es gleich versteht. Man soll über den Konnektor in Stundello arbeiten können (29.12. 18:49, 18:51).
 - [ ] D9 Nirgends „schifta" zeigen, auch nicht in den Werkzeug-Namen des Konnektors. Warum geht Gemini nicht? (29.12. 12:11)
+  - 30.12.: Mögliche Ursache für Gemini: die Konnektor-Adresse zeigt auf www.stundello.de und wird weitergeleitet (siehe A2); ein POST übersteht das oft nicht. In Vercel muss NEXT_PUBLIC_APP_URL auf https://stundello.com stehen (Stefans Hand), danach neu verbinden. Nicht geprüft.
 - [ ] D10 Nello-Eingabe im Plan zu breit und unscheinbar (12:14). Nello-Fenster am Rechner größer und breiter (12:15).
 
 ## E. iPhone (und Android gleich)
@@ -106,3 +109,17 @@ Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen
 - [ ] H4 Einheitliches Gesamtbild auf der ganzen Website nach den Schrift-Änderungen. Website und App von vorn bis hinten gleich, nirgends ein anderes Zeichen, seriöser, weniger kindlich, Richtung Patreon (auch Anmelden).
 - [x] H5 Raum-Schild: Frage oben und Raum unten fetter, als Ausnahme (30.12.). PDF, Vorschau im Web und am iPhone. Kyrillische Raumnamen bleiben in der alten Stärke, die fette Schrift kennt sie nicht.
 
+
+## I. Neu am 30.12., 02:44
+- [x] I1 Nello-Kugel mehr 3D, Liquid Glass, moderner (02:44). iPhone und Android: Tiefe unten rechts, Lichtband innen am Rand, feine Kante, Glanzfenster oben links. Web hat das Glas seit 27.12. Nur als Standbild nachgerechnet, nicht auf einem Gerät gesehen.
+- [x] I2 Große Karte am Objekt: oben rechts nur das X, „Mein Standort" unten rechts in derselben Glas-Taste (02:44). iPhone. Nicht auf einem Gerät gesehen.
+- [x] I3 Gerät, „So geht es" sah schlecht aus (02:46): Nummern in kleinen blauen Kacheln, Text in normaler Stärke, Warnhinweis in einem Kasten mit 10 % Rot. iPhone. Nicht auf einem Gerät gesehen. Offen: dieselbe Ansicht in Web und Android angleichen.
+- [ ] I4 Sicherheitshinweis vor jedem Sprung in den Browser (02:57), z. B. AGB und Datenschutz: „Du verlässt Stundello", Adresse, „Abbrechen" und „Weiter". iPhone fertig für alle Verweise der App (30.12.), nicht auf einem Gerät gesehen. Offen: Android (`Intents.openUrl`) und Mac-App.
+- 30.12., 02:55: Vercel, alte Stände: Aufbewahrung für alle Projekte auf 1 Tag gestellt, mit Stefans Ja. stundello.com bleibt die Adresse (Stefan: „passt schon so"), keine Änderung an den Domains.
+- [ ] I5 „Zeiten freigeben" besser darstellen und erklären, das Wischen bleibt (02:58). iPhone fertig (30.12.): zwei Sätze Erklärung mit den beiden Wisch-Richtungen über dem Stapel, Urteil der Prüfung als Kasten (passt: blau mit Haken, auffällig: warm mit Auge). Nicht auf einem Gerät gesehen. Offen: Web (`TimeApprovals.tsx`).
+- [ ] I6 Vor jeder Zustimmung ein Pop-up mit der Logik der Sache (03:00), z. B. Urlaub genehmigen. iPhone: gemeinsamer Baustein `ApproveSheet` (wer, Fakten, „Das passiert danach", Tasten unten). Eingebaut bei Abwesenheit genehmigen und bei Absage/Verschieben eines Einsatzes; die Sätze beschreiben, was der Server wirklich tut. Offen: Zeiten „Trotzdem freigeben" und „Alle passenden", Marktplatz „Zusagen", Start-Freigabe, Web und Android. Nicht auf einem Gerät gesehen.
+- [ ] I7 Kündigen in der App muss gehen (03:01). iPhone: Zeile „Plus/Ultra kündigen" in den Einstellungen, nur Inhaberin mit bezahltem Tarif, mit Pop-up; ruft denselben Weg wie das Web. Offen: Android, Zurücknehmen in der App. Nicht auf einem Gerät gesehen.
+- [x] I8 Streifen „neue Chat-Nachrichten" auf Heute wegtippen (X) oder nach links wischen (03:02). iPhone. Kommt eine neue Nachricht dazu, steht er wieder da. Nicht auf einem Gerät gesehen.
+- [ ] I9 Niemals zwei blaue Tasten auf einer Seite (03:04). Regel steht in AGENTS.md. Behoben: Gerät-Seite, Abwesenheiten „Wartet auf dich“. Offen: alle anderen Seiten auf iPhone, Android und Web durchsehen.
+- [ ] I10 Kein Start als Buchstaben (03:05): jedes Konto ohne Bild bekommt einmal einen Avatar aus dem Namen (`lib/avatar/byname.ts`, Vornamen-Liste statt Sprachmodell, Hautton nie geraten), beim nächsten Speichern, also auch beim Anmelden. Lokal geprüft: Bildadresse antwortet. Die Beispiel-Firma hat schon Fotos. Offen: am Gerät ansehen.
+- [x] I11 Einladen (03:05/03:06): Buchstaben im Kreis kleiner und leichter; nach dem Senden steht alles mittig, das Blatt wird niedrig (aus Team, Kalender und Objekt), der Haken ist klein, zeichnet sich und sitzt auf Glas. iPhone, nicht auf einem Gerät gesehen.

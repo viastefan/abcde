@@ -298,6 +298,7 @@ struct ShiftMapPreview: View {
     /// Straße und Ort aus den Koordinaten, wenn am Objekt keine Adresse steht.
     @State private var found: String?
     @State private var fullscreen = false
+    @State private var bigPosition: MapCameraPosition = .automatic
     @State private var position: MapCameraPosition = .automatic
     @ObservedObject private var live = LiveShare.shared
     @Environment(\.accessibilityReduceMotion) private var still
@@ -367,9 +368,21 @@ struct ShiftMapPreview: View {
             .background(alignment: .bottom) { LiveHalo(size: 34).scaleEffect(y: 0.5).offset(y: 17) }
     }
 
+    /// Große Karte: oben rechts steht nur das X. „Mein Standort" liegt unten rechts in derselben Glas-Taste, auf derselben Linie wie das X
+    /// (Stefan, 30.12.2026, 02:44: die System-Taste saß schief unter dem X).
     private var bigMap: some View {
-        Map(initialPosition: initial, interactionModes: .all) { marks }
-            .mapControls { MapUserLocationButton(); MapCompass(); MapScaleView() }
+        Map(position: $bigPosition, interactionModes: .all) { marks }
+            .mapControls { MapCompass(); MapScaleView() }
+            .onAppear { bigPosition = initial }
+            .safeAreaInset(edge: .bottom, alignment: .trailing, spacing: 0) {
+                Button {
+                    Haptics.tap()
+                    withAnimation(.schifta) { bigPosition = .userLocation(fallback: .automatic) }
+                } label: { HeadDisc("location.fill") }
+                    .buttonStyle(PressStyle())
+                    .accessibilityLabel(T("Mein Standort"))
+                    .padding(.trailing, 16).padding(.bottom, 12)
+            }
     }
 
     private var smallMap: some View {

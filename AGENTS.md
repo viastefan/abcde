@@ -648,3 +648,6 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Quellen:** Sterne nach dem Scannen (`app/r/[code]/Sterne.tsx`, ein Tipp ist schon gespeichert) und Auftraggeber in ihrer Ansicht. **Leitung:** `RatingsView.tsx`, iPhone `RatingsNative.swift`, Android `Area.RATINGS`. Gerechnet wird nur am Server (`ratingSummary`), damit alle dasselbe zeigen.
 - **Nach dem Scannen fürs Team:** offene Meldungen mit „Behoben", Zettel für die Nächsten, der nächste offene Raum. Kunden sehen davon nichts.
 - **Muster für die Website:** `/r/muster` (`probe`) speichert nichts. Abschnitt `components/site/SiteSchild.tsx`, Startseite und Gebäudereinigung, mit echtem Code.
+
+## Nie zwei blaue Tasten (Stefan, 30.12.2026, 03:04)
+„Niemals zwei blaue Buttons auf einer Unterseite in der App verwenden, immer nur den Main-Button." Gilt für jede Seite und jedes Blatt auf iPhone, Android und Web, auch in Listen: stehen mehrere gleiche Zeilen untereinander (z. B. mehrere Anträge mit „Zustimmen"), ist nur die Taste der ersten Zeile blau, alle anderen grau. Hat eine Seite mehrere mögliche Haupthandlungen, ist die blau, die gerade am meisten zählt (Vorbild `mainAct` in `DevicesNative.swift`). Vor jeder Abgabe die Seite darauf ansehen.

@@ -4,8 +4,11 @@
  * relativer Link („/einladung/…") funktioniert in einer Mail nie
  * (Stefan, 14.12.2026: „Einladung annehmen geht nicht").
  */
-/** Mit www: stundello.de leitet dorthin weiter, und eine Weiterleitung verliert Sitzung und POST-Daten. */
-export const LIVE_APP_URL = "https://www.stundello.de";
+/**
+ * Seit 28.12.2026 antwortet stundello.com selbst, www.stundello.de leitet dorthin weiter. Eine Weiterleitung verliert Sitzung und
+ * POST-Daten (Anmeldung, KI-Konnektor), darum hier immer die Adresse, die selbst antwortet.
+ */
+export const LIVE_APP_URL = "https://stundello.com";
 
 /**
  * Eine vercel.app-Adresse (z. B. cleum.vercel.app) darf nie nach außen: sie gilt wie „nicht gesetzt",

@@ -152,6 +152,7 @@ struct ShiftActionsBlock: View {
     private var mine: Bool { info?.person?.me ?? true }
     private var past: Bool { (entry.date ?? "") < Fmt.dayKey(Date()) }
     private var request: ShiftRequestInfo? { info?.entry?.request ?? entry.request }
+    @State private var asking: ApproveAsk?
 
     /// Löschen und Verschieben stehen als Zeichen in der Kopfkarte (Stefan, 26.12.2026, 15:28), hier nur Krank melden und Nachfragen.
     private var actions: [ShiftAction] { model.actions(entry, live: live).filter { $0 == .krank || $0 == .frage } }
@@ -204,6 +205,7 @@ struct ShiftActionsBlock: View {
                 .environmentObject(state)
                 .presentationDetents([.medium, .large]).schiftaSheet()
         }
+        .approveSheet($asking)
     }
 
     @ViewBuilder
@@ -214,7 +216,7 @@ struct ShiftActionsBlock: View {
                 if r.status == "offen" {
                     if info?.canDecide == true {
                         HStack(spacing: 10) {
-                            pill(T("Zustimmen"), main: true) { decide("genehmigt") }
+                            pill(T("Zustimmen"), main: true) { asking = ask(r) }
                             pill(T("Ablehnen"), main: false) { decide("abgelehnt") }
                         }
                     } else if mine {
@@ -235,6 +237,18 @@ struct ShiftActionsBlock: View {
         }
         if let n = r.note, !n.isEmpty { out += " „" + n + "“" }
         return out
+    }
+
+    /// Vor dem Zustimmen: was angefragt ist und was der Server danach tut (api/schedule/request).
+    private func ask(_ r: ShiftRequestInfo) -> ApproveAsk {
+        let cancel = r.kind == "absage", who = info?.person?.name
+        var rows: [(String, String)] = [(T("Einsatz"), entry.label ?? entry.title ?? "")]
+        if !cancel, let d = Fmt.date(fromDayKey: r.date) { rows.append((T("Neue Zeit"), Fmt.dayLong(d) + ", " + [r.startTime, r.endTime].compactMap { $0 }.joined(separator: "–"))) }
+        if let n = r.note, !n.isEmpty { rows.append((T("Notiz"), n)) }
+        let effects = [cancel ? T("Der Einsatz fällt für diese Person aus dem Plan. Besetze ihn neu, wenn er stattfinden soll.") : T("Der Einsatz steht sofort mit der neuen Zeit im Plan."),
+                       T("%@ bekommt sofort eine Nachricht.", who ?? T("Die Person")),
+                       T("Die Entscheidung steht mit deinem Namen im Protokoll.")]
+        return ApproveAsk(title: cancel ? T("Absage bestätigen?") : T("Neue Zeit bestätigen?"), name: who, email: info?.person?.email ?? entry.userEmail, line: nil, rows: rows, effects: effects) { decide("genehmigt") }
     }
 
     private func decide(_ d: String) {

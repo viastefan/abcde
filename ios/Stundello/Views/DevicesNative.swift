@@ -283,13 +283,21 @@ struct DeviceDetailView: View {
         .task { await load() }
     }
 
+    /// Nie zwei blaue Tasten auf einer Seite (Stefan, 30.12.2026, 03:04): blau ist nur die eine, die gerade am meisten zählt.
+    /// Ein offener Defekt der Leitung zuerst, dann die Rückgabe, sonst „Defekt melden".
+    private var mainAct: String {
+        guard let d = device else { return "melden" }
+        if lead, let open = (d.defects ?? []).first(where: { $0.doneAt == nil }) { return "defekt-" + open.id }
+        return d.loan != nil ? "zurueck" : "melden"
+    }
+
     @ViewBuilder private func content(_ d: DeviceItem) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             Color.clear.frame(height: 210).overlay { DeviceArt(kind: d.kind, photo: d.photoUrl).padding(d.photoUrl == nil ? 18 : 0) }
                 .frame(maxWidth: .infinity)
                 .background(Palette.surface).clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
             HStack(spacing: 8) {
-                actPill(T("Defekt melden"), filled: true) { sheet = .defect }
+                actPill(T("Defekt melden"), filled: mainAct == "melden") { sheet = .defect }
                 if d.loan == nil { actPill(T("Ausleihen")) { sheet = .loan } }
             }
             facts(d)
@@ -301,23 +309,36 @@ struct DeviceDetailView: View {
         let steps = (d.steps ?? []).isEmpty ? guide?.steps ?? [] : d.steps ?? []
         if !steps.isEmpty {
             section(T("So geht es")) {
+                // Jeder Schritt eine ruhige Zeile: Nummer in einer kleinen blauen Kachel, Text in normaler Stärke daneben (Stefan, 30.12.2026, 02:46).
                 Card {
-                    VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 16) {
                         ForEach(Array(steps.enumerated()), id: \.offset) { i, s in
-                            HStack(alignment: .firstTextBaseline, spacing: 14) {
-                                Text("\(i + 1)").font(.pt(17, .heavy)).foregroundStyle(Palette.ink).frame(width: 22, alignment: .leading)
-                                Text(s).font(Typo.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                            HStack(alignment: .top, spacing: 14) {
+                                Text("\(i + 1)").font(.fixed(15, .bold)).monospacedDigit().foregroundStyle(Spark.blue)
+                                    .frame(width: 30, height: 30)
+                                    .background(Spark.blue.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                Text(s).font(.pt(16, .regular)).foregroundStyle(Palette.ink).lineSpacing(3)
+                                    .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.top, 4)
                             }
                         }
                     }
                 }
-                if let warn = (d.safety?.isEmpty == false ? d.safety : guide?.safety) { Text(warn).font(.pt(17, .semibold)).foregroundStyle(Palette.danger) }
+                if let warn = (d.safety?.isEmpty == false ? d.safety : guide?.safety) {
+                    HStack(alignment: .top, spacing: 12) {
+                        Image(systemName: "exclamationmark.triangle.fill").font(.mark(16, .bold)).foregroundStyle(Palette.danger).padding(.top, 2)
+                        Text(warn).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).lineSpacing(2)
+                            .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .padding(.horizontal, 16).padding(.vertical, 14)
+                    .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                }
             }
         }
         let care = (d.care ?? []).isEmpty ? guide?.care ?? [] : d.care ?? []
         if !care.isEmpty {
             section(T("Pflege")) {
-                Card { VStack(alignment: .leading, spacing: 12) { ForEach(care, id: \.self) { c in Text(c).font(Typo.body).foregroundStyle(Palette.ink) } } }
+                Card { VStack(alignment: .leading, spacing: 12) { ForEach(care, id: \.self) { c in Text(c).font(.pt(16, .regular)).foregroundStyle(Palette.ink).lineSpacing(3).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading) } } }
             }
         }
         if let m = d.manualUrl, let u = URL(string: m) {
@@ -373,7 +394,7 @@ struct DeviceDetailView: View {
                     }
                 }
                 HStack(spacing: 8) {
-                    actPill(T("Ist zurück"), filled: true) { Task { await patch(["action": "loanReturn"]) } }
+                    actPill(T("Ist zurück"), filled: mainAct == "zurueck") { Task { await patch(["action": "loanReturn"]) } }
                     actPill(T("Verlängern")) { sheet = .loan }
                 }
             }
@@ -396,7 +417,7 @@ struct DeviceDetailView: View {
                 if let e = x.estimate { estimate(e) }
                 if lead, x.doneAt == nil {
                     HStack(spacing: 8) {
-                        actPill(T("Ist repariert"), filled: true) { Task { await patch(["action": "defectDone", "defectId": x.id]) } }
+                        actPill(T("Ist repariert"), filled: mainAct == "defekt-" + x.id) { Task { await patch(["action": "defectDone", "defectId": x.id]) } }
                         actPill(estimating == x.id ? T("Nello sucht Preise") : x.estimate == nil ? T("Kosten schätzen") : T("Neu schätzen")) { price(x) }.disabled(estimating != nil)
                     }
                 }

@@ -80,7 +80,7 @@ struct TeamView: View {
                     .environmentObject(state)
                     .presentationDetents(Metrics.tall).schiftaSheet()
             }
-            .sheet(isPresented: $showInvite) { InviteSheet().presentationDetents(Metrics.tall).schiftaSheet() }
+            .sheet(isPresented: $showInvite) { InviteSheet().schiftaSheet() }
     }
 
     private func people(_ title: String, _ list: [Member], map: Bool = false, invite: Bool = false) -> some View {

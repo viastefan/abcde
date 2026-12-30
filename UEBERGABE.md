@@ -8,7 +8,20 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 ## 30.12.2026: Absturz der iPhone-App behoben, Bilder für den App Store
 - `NelloOrb.swift`: Beim ersten Aufbau der Kugel rief die App im Rückruf von Metal gleich wieder Metal auf und stürzte manchmal ab, gesehen auf dem iPad beim Öffnen eines Objekts. Der zweite Schritt läuft jetzt außerhalb des Rückrufs.
 - Bilder für den Store (iPhone 6,9 Zoll, iPad 13 Zoll): Ablauf `store-bilder.yml` von Hand auf einem Arbeitszweig starten, er legt sie nach `store-bilder/` in diesen Zweig. Den Ordner nie nach main nehmen. Stürzt die App dabei ab, liegt der Bericht als `absturz.txt` daneben.
-- OFFEN, wartet auf Stefan: Seit 28.12. leitet stundello.de auf stundello.com um. Android folgt keinen Weiterleitungen und bekommt keine Daten, am iPhone hält die Anmeldung laut Code nicht. Die Umstellung der Apps liegt fertig in Commit 3e7fb9ed.
+
+## 30.12.2026, 04:30: Apps rufen stundello.com (auf main, NICHT live, Apps neu bauen)
+- In Vercel antwortet seit 28.12., 15:53 stundello.com selbst; www.stundello.de, stundello.de und www.stundello.com leiten (308) dorthin. Der Eintrag vom 28.12., 14:20 weiter unten beschreibt den Stand davor. Wer umgestellt hat, ist nicht bekannt.
+- Folge: iPhone-App flog aus der Anmeldung (Cookie gehört zur Adresse), Android ging gar nicht (`followRedirects(false)`), jeder Aufruf zählte doppelt.
+- Geändert: `AppConfig.baseURL`, `build.gradle.kts`, `desktop/main.js` und `LIVE_APP_URL` auf https://stundello.com; `oldBaseURLs` nimmt die Anmeldung von www.stundello.de mit; Raum-Schild-Leser am iPhone kennt beide Adressen. Gedruckte Schilder behalten www.stundello.de/r/CODE, das geht über die Weiterleitung.
+- OFFEN Stefan: in Vercel `NEXT_PUBLIC_APP_URL` auf https://stundello.com (Links in Mails, Konnektor-Adresse). Alternativ in Vercel → stundello → Domains www.stundello.de wieder direkt mit Production verbinden, dann gehen auch die schon installierten Apps sofort; der Auto-Modus hat mir das Speichern verwehrt.
+
+## 30.12.2026, 04:00: Vercel-Kosten nachgesehen (im Dashboard, nichts live)
+Gelesen im Abrechnungszeitraum 26.12.–26.01.: fest 40 $ im Monat (Pro 20 $ + „Flat Rate CDN 10M" 20 $). Vom 20-$-Guthaben nach vier Tagen 16,34 $ weg: Vercel Agent 6,03 $ (automatische Code-Prüfung jeder Pull-Anfrage bei forma.si), Deployment-Speicher 3,20 $ + Funktions-Speicher 2,35 $ (alte Stände aller Projekte, 30 Tage Aufbewahrung), Blob 2,49 $, Funktionen 1,90 $, Bauen 0,28 $. Anfragen: 6,0 Mio., davon 5,54 Mio. Stundello, fast alle am 26.–28.12. (3,1 / 2,0 / 0,85 Mio.), seit 29.12. rund 28.000 am Tag über alle Projekte. Woher die Flut kam, lässt sich nicht mehr nachlesen (Protokoll reicht 24 Stunden zurück).
+- Geändert: automatische Code-Prüfung des Vercel Agent aus (Agent → Code Reviews); gleichzeitige Builds für alle Projekte aus (Team → Build and Deployment).
+- Offen, wartet auf Stefans Ja: Aufbewahrung alter Stände auf 1 Tag für alle Projekte (Team → Build and Deployment → Deployment Retention Policy, Haken „alle bestehenden Projekte"). Die laufenden Seiten und die letzten 20 Stände je Projekt bleiben. Ohne das läuft der Speicher mit rund 1,40 $ am Tag weiter.
+- Offen: „Flat Rate CDN" (20 $) lässt sich erst abwählen, wenn die Anfragen unter 1 Mio. im Monat bleiben; Vercel zeigt die Stufe „Included" noch als überschritten. Liegt der Zeitraum über 10 Mio., droht die 100-$-Stufe.
+- Ausgabengrenze steht auf 20 $ Zusatzkosten, dann pausiert Vercel alle Projekte (auch Kundenseiten). Nicht angefasst.
+- Android-Gerätetest (CI) scheitert bei „Demo ansehen" am Live-Server, Build selbst grün. Kein Eintrag im Server-Protokoll, vermutlich weist Vercels Firewall die Testgeräte ab.
 
 ## 30.12.2026, 03:00: Start nur am Objekt, Aufträge 28.–30.12. als Liste (auf main, NICHT live)
 - **Alle offenen Aufträge von Stefan stehen einzeln in `docs/auftraege-2026-12-30.md`.** Dort abhaken, nichts streichen. Reihenfolge: Kosten und Fehler, Schichtstart, Schicht-Ende, Nello, iPhone, Web-App, Website.

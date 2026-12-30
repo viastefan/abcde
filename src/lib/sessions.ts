@@ -1,6 +1,6 @@
 import { randomUUID } from "crypto";
 import { createSessionToken, sessionCookieHeader } from "./auth";
-import { deleteJson, listJson, putJson, updateJson } from "./store";
+import { deleteJson, getJson, listJson, putJson, updateJson } from "./store";
 import type { SessionUser, StoredUser } from "./types";
 
 /**
@@ -86,9 +86,16 @@ export async function listDeviceSessions(email: string): Promise<DeviceSession[]
   return all.sort((a, b) => b.lastSeenAt.localeCompare(a.lastSeenAt));
 }
 
+/**
+ * Gibt es diese Geräte-Sitzung noch? Gezielt gelesen, nicht über die Liste (Stefan, 29.12.2026: „manchmal werd ich
+ * einfach aus der App geworfen"): eine Liste kann einen frischen Datensatz kurz nicht zeigen, und ein einziges falsches
+ * Nein meldet die App ab. Fehlt der Datensatz, sehen wir nach einem Moment noch einmal nach. Ein Fehler des Speichers
+ * wirft und endet als Serverfehler, nie als Abmeldung. Nebenbei liest das eine Zeile statt aller Sitzungen der Person.
+ */
 export async function sessionExists(email: string, sid: string): Promise<boolean> {
-  const all = await listJson<DeviceSession>(prefix(email));
-  return all.some((s) => s.sid === sid);
+  if (await getJson<DeviceSession>(path(email, sid))) return true;
+  await new Promise((r) => setTimeout(r, 250));
+  return Boolean(await getJson<DeviceSession>(path(email, sid)));
 }
 
 export async function revokeDeviceSession(email: string, sid: string): Promise<void> {

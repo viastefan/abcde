@@ -185,7 +185,12 @@ struct NewsStrip: View {
     /// Höchstens drei Karten, damit „Heute" nicht nach unten rutscht; der Rest liegt als Stapel dahinter.
     private var visible: [Pack] { Array(packs.prefix(packs.count > 3 ? 2 : 3)) }
     /// Ungelesenes im Chat, zu dem es keinen Hinweis gibt (älter oder schon weggetippt).
-    private var chatOnly: Bool { state.chatUnread > 0 && !items.contains(where: isChat) }
+    private var chatOnly: Bool { state.chatUnread > 0 && state.chatUnread != chatGone && !items.contains(where: isChat) }
+    /// Bei dieser Zahl ungelesener Nachrichten wurde der Streifen weggetippt oder weggewischt. Kommt eine neue dazu, steht er wieder da
+    /// (Stefan, 30.12.2026, 03:02: „auch immer wegklicken oder nach links schieben lassen").
+    @AppStorage("heute-chat-weg") private var chatGone = 0
+    @State private var chatPull: CGFloat = 0
+    private func hideChat() { Haptics.tap(); withAnimation(.schifta) { chatGone = state.chatUnread; chatPull = 0 } }
     private var hasContent: Bool { chatOnly || !packs.isEmpty }
 
     var body: some View {
@@ -196,9 +201,14 @@ struct NewsStrip: View {
                 Button { state.openChat() } label: {
                     row(symbol: "bubble.left.and.bubble.right.fill", tint: Palette.send,
                         title: state.chatUnread == 1 ? T("1 neue Chat-Nachricht") : T("%d neue Chat-Nachrichten", state.chatUnread),
-                        text: nil, urgent: false, dismiss: nil)
+                        text: nil, urgent: false) { hideChat() }
                 }
                 .buttonStyle(PressStyle())
+                .offset(x: chatPull).opacity(1 - min(0.7, Double(-chatPull) / 220))
+                .simultaneousGesture(DragGesture(minimumDistance: 16)
+                    .onChanged { v in if v.translation.width < 0, abs(v.translation.width) > abs(v.translation.height) { chatPull = v.translation.width } }
+                    .onEnded { v in if v.translation.width < -70 { hideChat() } else { withAnimation(.schifta) { chatPull = 0 } } })
+                .transition(.move(edge: .leading).combined(with: .opacity))
             }
             if packs.count > 3 {
                 stackEdge(packs.count - visible.count)

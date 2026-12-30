@@ -79,6 +79,8 @@ export type StoredUser = {
   avatarMake?: Record<string, string>;
   /** Das aktuelle Bild ist der gestaltete Avatar und kein Foto. */
   avatarDrawn?: boolean;
+  /** Der erste Avatar aus dem Namen wurde schon einmal gesetzt (lib/avatar/byname). Wer sein Bild danach entfernt, bleibt bei Buchstaben. */
+  avatarAuto?: boolean;
   /** Anbieter, über den dieses Konto angelegt/angemeldet wurde (Social Login). */
   oauthProvider?: "google" | "apple";
   /** Verweis auf die Apple-Anmeldung der iPhone-App (lib/apple-app), zum Widerrufen beim Löschen. */

@@ -163,6 +163,7 @@ struct AbsencesView: View {
             VacationEditSheet(person: p) { await load() }
                 .presentationDetents([.medium]).schiftaSheet()
         }
+        .approveSheet($asking)
     }
 
     // MARK: Krankenschein (Leitung)
@@ -274,6 +275,7 @@ struct AbsencesView: View {
 
     // MARK: Leitung
 
+    @State private var asking: ApproveAsk?
     private var waitingCard: some View {
         Card(padding: 18) {
             VStack(alignment: .leading, spacing: 16) {
@@ -289,7 +291,7 @@ struct AbsencesView: View {
                             }
                         }
                         HStack(spacing: 10) {
-                            choice(T("Zustimmen"), main: true) { decide(a, "genehmigt") }
+                            choice(T("Zustimmen"), main: a.id == waiting.first?.id) { asking = ask(a) }
                             choice(T("Ablehnen"), main: false) { decide(a, "abgelehnt") }
                         }
                     }
@@ -343,6 +345,21 @@ struct AbsencesView: View {
                 }
             }
         }
+    }
+
+    /// Vor dem Genehmigen: wer, was, wie lange, und was der Server danach tut (api/absences, „decide").
+    private func ask(_ a: AbsenceEntry) -> ApproveAsk {
+        let me = a.userEmail?.lowercased() == state.me?.email.lowercased(), sick = a.kind == "krank"
+        let first = Fmt.date(fromDayKey: a.from), last = Fmt.date(fromDayKey: a.to)
+        let count = first.flatMap { f in last.map { (Calendar.current.dateComponents([.day], from: f, to: $0).day ?? 0) + 1 } } ?? 0
+        var rows: [(String, String)] = [(T("Art"), Self.kindLabel(a.kind)), (T("Zeitraum"), Self.range(a))]
+        if count > 0 { rows.append((T("Dauer"), count == 1 ? T("1 Tag") : T("%d Tage", count))) }
+        if let n = a.note, !n.isEmpty { rows.append((T("Notiz"), n)) }
+        var effects = [T("Die Abwesenheit steht im Kalender des Teams.")]
+        effects.append(sick ? T("Stundello sucht erst Ersatz. Die Einsätze bleiben im Plan, bis sie besetzt sind.") : T("Geplante Einsätze in dieser Zeit fallen aus dem Plan. Besetze sie neu, wenn sie stattfinden sollen."))
+        if !me { effects.append(T("%@ bekommt sofort eine Nachricht.", a.userName ?? T("Die Person"))) }
+        effects.append(T("Die Entscheidung steht mit deinem Namen im Protokoll."))
+        return ApproveAsk(title: T("%@ genehmigen?", Self.kindLabel(a.kind)), name: me ? T("Ich") : a.userName, email: a.userEmail, line: nil, rows: rows, effects: effects) { decide(a, "genehmigt") }
     }
 
     private func decide(_ a: AbsenceEntry, _ d: String) {

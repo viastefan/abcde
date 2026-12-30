@@ -802,7 +802,7 @@ struct CalendarNewEntrySheet: View {
             .padding(.horizontal, 24)
         }
         .scrollClipDisabled().padding(.horizontal, -24)
-        .sheet(isPresented: $inviting) { InviteSheet().presentationDetents(Metrics.tall).schiftaSheet() }
+        .sheet(isPresented: $inviting) { InviteSheet().schiftaSheet() }
     }
     private var days: some View {
         ScrollViewReader { proxy in
