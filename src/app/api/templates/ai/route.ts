@@ -7,6 +7,8 @@
  */
 import { NextResponse } from "next/server";
 import { callAnthropic, textOf } from "@/lib/ai/config";
+import { makeMask, MASK_RULE } from "@/lib/ai/mask";
+import { companyMembers } from "@/lib/company";
 import { aiPlanOf } from "@/lib/ai/plan";
 import { takeAiCall } from "@/lib/ai/usage";
 import { findUser } from "@/lib/auth";
@@ -23,7 +25,8 @@ Regeln:
 - Lücken „________" bleiben Lücken, solange die Anweisung sie nicht füllt.
 - Erfinde keine Namen, Adressen, Preise oder Daten, die nicht genannt wurden.
 - Nenne keine gesetzlichen Beträge (Mindestlohn, Minijob-Grenze) als feste Zahl, wenn sie nicht ausdrücklich verlangt sind.
-- Schreibe klares, sachliches Deutsch.`;
+- Schreibe klares, sachliches Deutsch.
+${MASK_RULE}`;
 
 export async function POST(req: Request) {
   const session = await currentUser();
@@ -54,6 +57,11 @@ export async function POST(req: Request) {
   if (!(await takeAiCall(company.id, plan.dailyLimit))) {
     return NextResponse.json({ error: `Das Tageskontingent der KI (${plan.dailyLimit} Anfragen) ist für heute aufgebraucht. Der Text bleibt unverändert.`, text }, { status: 429 });
   }
+  // Lohn, Konten und Namen verlassen das Haus nicht: das Modell bekommt Marken, die echten Werte kommen danach zurück.
+  const people = await companyMembers(company.id).catch(() => []);
+  const mask = makeMask([company.name, me.name, ...people.map((p) => p.name)].filter((n): n is string => !!n));
+  const safeText = mask.put(text);
+  const safeInstruction = mask.put(instruction);
   const res = await callAnthropic({
     key: resolved.key,
     tier: "standard",
@@ -65,7 +73,7 @@ export async function POST(req: Request) {
       messages: [
         {
           role: "user",
-          content: fresh ? `Schreibe ein neues, vollständiges Dokument. Verwende „________" für alles, was du nicht weißt, und lass die Unterschriftszeilen weg.\n\nWas es regeln soll:\n${instruction}` : `${template ? `Dokument: ${template.title}\n\n` : ""}Anweisung:\n${instruction}\n\nText:\n<<<\n${text}\n>>>`,
+          content: fresh ? `Schreibe ein neues, vollständiges Dokument. Verwende „________" für alles, was du nicht weißt, und lass die Unterschriftszeilen weg.\n\nWas es regeln soll:\n${safeInstruction}` : `${template ? `Dokument: ${template.title}\n\n` : ""}Anweisung:\n${safeInstruction}\n\nText:\n<<<\n${safeText}\n>>>`,
         },
       ],
     },
@@ -79,5 +87,6 @@ export async function POST(req: Request) {
     .replace(/\n?>>>\s*$/, "")
     .trim();
   if (!out) return NextResponse.json({ error: "Die KI hat keinen Text geliefert. Er bleibt unverändert.", text }, { status: 502 });
-  return NextResponse.json({ text: out });
+  if (!mask.intact(out)) return NextResponse.json({ error: "Die KI hat den Text nicht sauber zurückgegeben. Er bleibt unverändert.", text }, { status: 502 });
+  return NextResponse.json({ text: mask.back(out) });
 }

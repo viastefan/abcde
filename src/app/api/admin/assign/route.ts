@@ -76,9 +76,12 @@ export async function POST(req: Request) {
       getAvailability(company.id, forEmail),
       findUser(forEmail),
     ]);
-    // Neue Einsätze brauchen ein Objekt, sobald die Firma welche hat (M32). Bestehende bleiben änderbar.
-    if (!cleanText(body.label, 80) && ((company.sites || []).length > 0 || (await listSites(company.id)).length > 0)) {
-      return NextResponse.json({ error: "Für welches Objekt ist der Einsatz?" }, { status: 400 });
+    // Ein Einsatz gehört zu einem Objekt (M32). Die Apps fragen danach; der Server lehnt nichts ab, damit ältere
+    // App-Stände weiter planen können, und setzt das Objekt selbst, wenn die Firma genau eines hat.
+    let label = cleanText(body.label, 80);
+    if (!label) {
+      const names = [...new Set([...(company.sites || []).map((x) => x.name), ...(await listSites(company.id)).map((x) => x.name)])];
+      if (names.length === 1) label = names[0];
     }
     const warnings: string[] = [];
     let created = 0;
@@ -91,7 +94,7 @@ export async function POST(req: Request) {
         startTime,
         endTime,
         title,
-        label: cleanText(body.label, 80),
+        label,
         ...(note ? { note } : {}),
         assignedBy: user.email,
         createdAt: now,
