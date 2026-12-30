@@ -2895,3 +2895,10 @@
 "Schein ist dabei" = "Справка приложена";
 "Krankenscheine" = "Больничные";
 "Die Meldung ist angekommen, nur der Schein nicht." = "Заявление отправлено, не дошла только справка.";
+"Praxis Sommer, Hauptstr. 5, Landshut" = "Кабинет Зоммер, Hauptstr. 5, Ландсхут";
+"Ein Objekt mit diesem Namen gibt es schon. Ändere oben den Namen." = "Объект с таким названием уже есть. Измени название выше.";
+"Objekt anlegen" = "Создать объект";
+"Jetzt schon anlegen" = "Создать уже сейчас";
+"Wird eingeladen" = "Будет приглашён";
+"Räume" = "Помещения";
+"Aus einem Foto ausfüllen" = "Заполнить по фото";
