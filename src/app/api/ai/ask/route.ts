@@ -43,6 +43,7 @@ import { contextFromUser, MCP_TOOLS, runTool, type McpContext } from "@/lib/mcp/
 import { recordProtocol } from "@/lib/protocol";
 import { currentUser } from "@/lib/session";
 import { deleteJson, getJson, putJson } from "@/lib/store";
+import { detectSick } from "@/lib/sick-detect";
 import { TARIFE } from "@/lib/tarif";
 import type { Fact } from "@/lib/ai/show";
 import { netMs, taskProgress, taskStage, weekdayOf, type Company, type StoredUser } from "@/lib/types";
@@ -117,6 +118,12 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Live mit Nello sprechen geht ab Plus.", upgrade: "team" }, { status: 402 });
   }
 
+  // Krankheit und Unfall gehen nie an ein Sprachmodell (AGENTS.md). Bisher stand hier keine Prüfung: „Ich bin krank" lief mit Schlüssel
+  // samt Verlauf zum Modell (gefunden 30.12.2026). Eng gefasst, damit „Arztpraxis putzen" weiter normal läuft.
+  if (ownHealth(typed)) {
+    return NextResponse.json({ mode: "regeln", plan: planInfo(plan), reply: "Das bleibt bei dir und deiner Leitung, ich gebe es an kein Sprachmodell weiter. Melde es unter „Abwesenheiten“: Dort trägst du Krankheit oder einen Unfall ein, deine Leitung erfährt es sofort." });
+  }
+  if (Array.isArray(body.history)) body.history = body.history.filter((h: { text?: unknown }) => !(typeof h?.text === "string" && ownHealth(h.text)));
   const before = Array.isArray(body.history) ? body.history[body.history.length - 1] : null;
   const last = before?.role === "assistant" && typeof before.text === "string" ? before.text.slice(0, 300) : undefined;
   // Kurze, klare Fragen zu den eigenen Daten beantwortet der Server selbst: sofort, genau und ohne eine Frage vom Kontingent zu nehmen.
@@ -348,6 +355,7 @@ async function rulesAnswer(ctx: McpContext, plan: AiPlan, text: string, why: str
     today: berlinToday(),
     me: { name: ctx.user.name, email: ctx.user.email.toLowerCase() },
     people,
+    lead: people.find((p) => p.email === ctx.company.ownerEmail.toLowerCase()) || null,
     sites: (ctx.company.sites || []).map((s) => ({ id: s.id, name: s.name })),
     isAdmin: ctx.isAdmin,
     last,
@@ -446,6 +454,12 @@ async function storePending(ctx: McpContext, list: PendingAction[]): Promise<Sto
   const stored: StoredPending = { id: randomUUID(), companyId: ctx.company.id, userEmail: ctx.user.email.toLowerCase(), actions, createdAt: new Date().toISOString() };
   await putJson(pendingPath(ctx.company.id, stored.id), stored);
   return stored;
+}
+
+/** Meldet hier jemand die eigene Krankheit oder einen Unfall? */
+const SELF_HURT = /\b(ich|mir|mich|hatte|habe|bin)\b[^.!?]{0,40}\b(unfall|verletzt|verletzung|gestürzt|krankgeschrieben|schwanger|arbeitsunfähig|operiert)\b|\barbeitsunfall\b|\b(i|i'm|i am)\b[^.!?]{0,30}\b(injured|accident|pregnant)\b/i;
+function ownHealth(text: string): boolean {
+  return Boolean(detectSick(text)) || SELF_HURT.test(text);
 }
 
 async function teamOf(company: Company) {

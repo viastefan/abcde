@@ -225,6 +225,6 @@ export async function acceptInvite(user: StoredUser, token: string, rawSource?: 
     ];
     await putJson(invitePath(invite.token), invite);
   }
-  if (!alreadyMember) await announceJoin(company, fresh);
+  if (!alreadyMember) await announceJoin(company, fresh, { site: invite.site, byName: invite.createdByName, byEmail: invite.createdBy });
   return { ok: true, company, invite, alreadyMember, memberRole };
 }
