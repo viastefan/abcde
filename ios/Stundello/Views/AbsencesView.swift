@@ -178,6 +178,13 @@ struct AbsencesView: View {
 
     private var mine: [AbsenceEntry] { items.filter { $0.userEmail == nil || $0.userEmail?.lowercased() == myEmail } }
     private var waiting: [AbsenceEntry] { team.isEmpty ? [] : items.filter { $0.status == "beantragt" } }
+    /// Wer aus dem Team fehlt oder bald fehlt: genehmigte Abwesenheiten anderer, die heute laufen oder noch kommen (nur Leitung).
+    /// Vorher stand das nirgends auf der Seite (Stefan, 30.12.2026, 20:48).
+    private var away: [AbsenceEntry] {
+        guard !team.isEmpty else { return [] }
+        let today = Fmt.dayKey(Date())
+        return items.filter { $0.status == "genehmigt" && $0.to >= today && $0.userEmail != nil && $0.userEmail?.lowercased() != myEmail }.sorted { $0.from < $1.from }
+    }
     /// Schon entschiedene Krankmeldungen aus dem Team mit Arztschein, nur für die Leitung. Offene stehen oben.
     private var teamNotes: [AbsenceEntry] {
         team.isEmpty ? [] : Array(items.filter { $0.attachment != nil && $0.status != "beantragt" && $0.userEmail != nil && $0.userEmail?.lowercased() != myEmail }.prefix(6))
@@ -203,8 +210,21 @@ struct AbsencesView: View {
                         .buttonStyle(PressStyle())
                     }
                 }
-                if !team.isEmpty { sickNoteCard }
                 if !waiting.isEmpty { waitingCard }
+                if !team.isEmpty {
+                    SectionTitle(text: T("Wer fehlt")).padding(.top, 10)
+                    if away.isEmpty {
+                        Text(T("Zurzeit fehlt niemand und es ist nichts geplant.")).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                            .padding(18).frame(maxWidth: .infinity, alignment: .leading).cardGround(22)
+                    } else {
+                        VStack(spacing: 10) {
+                            ForEach(away) { item in
+                                NavigationLink { AbsenceDetail(item: item) { await load() } } label: { row(item, who: item.userName) }.buttonStyle(PressStyle())
+                            }
+                        }
+                    }
+                }
+                if !team.isEmpty { sickNoteCard }
                 if !teamNotes.isEmpty {
                     SectionTitle(text: T("Krankenscheine")).padding(.top, 10)
                     VStack(spacing: 10) {

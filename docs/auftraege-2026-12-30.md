@@ -287,3 +287,4 @@ Berichte je Agent: `docs/team-2026-12-30/n1.md` … `n10.md`, Antworten zu M4/M5
 - [ ] M76 (20:27) Überall, wo man selbst angezeigt wird, steht „Ich“ statt des eigenen Namens (z. B. im Einsatz-Blatt, in der Wer-Auswahl).
 - [x] M77 (grau) (20:28) „Erzähl es Nello“ im Planen-Blatt: grau statt hellblau.
 - [~] M78 (Start-Taste überall glatt blau ohne Verlauf; „Ort ändern“ unter der Karte eines neuen Objekts weg, bleibt in den drei Punkten. Offen: Planen und Starten zu einer klaren Reihe zusammenführen, siehe M72) (20:47) Heute nach neuem Objekt („Neu angelegt“): sieht schlecht aus, zu viele Tasten (Schicht planen, Schicht starten, Karte, Ort ändern), der blaue Verlauf gefällt nicht.
+- [x] M79 (iPhone: neuer Abschnitt „Wer fehlt“ für die Leitung, mit Hinweis, wenn niemand fehlt; nicht am Gerät gesehen) (20:48) Abwesenheiten: auf der Seite stehen nirgends die Abwesenheiten selbst (wer wann fehlt, offene Anträge). Müssen oben sichtbar sein.
