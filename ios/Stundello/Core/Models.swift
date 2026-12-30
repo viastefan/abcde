@@ -221,6 +221,8 @@ struct Shift: Decodable, Identifiable, Equatable {
     var note: String?
     var breakMinutesFixed: Double?
     var approval: ShiftApproval?
+    /// Viel früher beendet als geplant: der gewählte Grund (fertig, abgebrochen, abgeloest, anderes).
+    var earlyReason: String?
     var lateEntry: Bool?
     var offline: Bool?
 

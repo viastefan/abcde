@@ -3052,3 +3052,7 @@
 "Std. selbst gearbeitet" = "ч. отработано тобой";
 "Min. selbst gearbeitet" = "мин. отработано тобой";
 "Suchen oder Nello fragen" = "Искать или спросить Nello";
+"Die Leitung hat die Zeit zurückgegeben." = "Руководитель вернул время.";
+"Zurückgegeben: %@" = "Возвращено: %@";
+"Früher beendet: %@" = "Закончено раньше: %@";
+"Von der Leitung freigegeben" = "Одобрено руководителем";

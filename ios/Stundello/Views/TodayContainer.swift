@@ -190,6 +190,25 @@ struct TodayContainer: View {
         return doneCount == entries.count
     }
 
+    /// Eine Zeile unter den Objekten des Tages: was mit der heutigen Zeit ist.
+    private var standing: AnyView? {
+        let done = todayDone
+        guard !done.isEmpty else { return nil }
+        if let back = done.first(where: { $0.approval?.status == "zurueck" }) {
+            let why = (back.approval?.comment ?? "").trimmingCharacters(in: .whitespaces)
+            return AnyView(Text(why.isEmpty ? T("Die Leitung hat die Zeit zurückgegeben.") : T("Zurückgegeben: %@", why)).font(.pt(15, .medium)).foregroundStyle(Palette.danger)
+                .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 14).padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)
+                .background(Palette.danger.opacity(0.10), in: RoundedRectangle(cornerRadius: 18, style: .continuous)))
+        }
+        let early: String? = done.compactMap { s -> String? in
+            switch s.earlyReason { case "fertig": return T("Fertig"); case "abgebrochen": return T("Abgebrochen"); case "abgeloest": return T("Wurde abgelöst"); case "anderes": return T("Anderes"); default: return nil }
+        }.first
+        let ok = done.allSatisfy { $0.approval?.status == "freigegeben" }
+        let text = [early.map { T("Früher beendet: %@", $0) }, ok ? T("Von der Leitung freigegeben") : T("Wartet auf Freigabe")].compactMap { $0 }.joined(separator: " · ")
+        return AnyView(Text(text).font(.pt(15, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 6).frame(maxWidth: .infinity, alignment: .leading))
+    }
+
     /// Die heute beendeten Schichten, früheste zuerst.
     private var todayDone: [Shift] {
         state.shifts
@@ -291,6 +310,9 @@ struct TodayContainer: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(PressStyle()).accessibilityHint(T("Stundenzettel"))
+                    // Wie es um die Zeit steht (Stefan, 30.12.2026, 16:18): früher beendet und warum, zurückgegeben mit dem Satz der
+                    // Leitung, freigegeben oder noch offen. Bei der Leitung selbst steht nichts, ihre Zeit braucht keine Freigabe.
+                    if !isLead, let s = standing { s }
                 }
             }
             .padding(.horizontal, 14).padding(.top, 22).padding(.bottom, 14)

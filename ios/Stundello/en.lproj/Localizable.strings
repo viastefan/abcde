@@ -3247,3 +3247,7 @@
 "Std. selbst gearbeitet" = "h worked yourself";
 "Min. selbst gearbeitet" = "min worked yourself";
 "Suchen oder Nello fragen" = "Search or ask Nello";
+"Die Leitung hat die Zeit zurückgegeben." = "The lead sent the time back.";
+"Zurückgegeben: %@" = "Sent back: %@";
+"Früher beendet: %@" = "Ended early: %@";
+"Von der Leitung freigegeben" = "Approved by the lead";
