@@ -146,7 +146,7 @@ struct RoomsHow: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(T("Räume nach Priorität")).sectionHead()
+                    Text(T("Räume nach Priorität")).sheetTitle().fixedSize(horizontal: false, vertical: true)
                     Text(T("Dein Team weiß jeden Tag, wo es anfängt.")).font(Typo.body).foregroundStyle(Palette.soft)
                 }
                 VStack(alignment: .leading, spacing: 18) {
@@ -210,14 +210,15 @@ struct RoomsSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.headingGap) {
+            // Als Blatt: Titel wie bei jedem Blatt, dunkel und groß; das Objekt steht grau darunter (Stefan, 30.12.2026, 04:28).
             if named {
-                HStack(spacing: 13) {
-                    SitePhotoBadge(name: site, size: 50)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(site).font(.pt(22, .bold)).tracking(-0.5).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
-                        Text(T("Räume nach Priorität")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(T("Räume nach Priorität")).sheetTitle().lineLimit(2).minimumScaleFactor(0.85)
+                    HStack(spacing: 10) {
+                        SitePhotoBadge(name: site, size: 34)
+                        Text(site).font(.pt(17, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+                        Spacer(minLength: 0)
                     }
-                    Spacer(minLength: 0)
                 }
             }
             if model.info != nil, quiet ? !model.rooms.isEmpty && model.info?.tarif != "free" : model.info?.canEdit == true || !model.rooms.isEmpty {
