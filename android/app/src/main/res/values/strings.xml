@@ -677,4 +677,5 @@
     <string name="far_loc_sub">Die Schicht startet nur am Objekt. Erfasst wird beim Start nur dieser eine Punkt, danach nichts mehr.</string>
     <string name="far_again">Noch einmal versuchen</string>
     <string name="far_open_settings">Einstellungen öffnen</string>
+    <string name="nello_other">Anders</string>
 </resources>

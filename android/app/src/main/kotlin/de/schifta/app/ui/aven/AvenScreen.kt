@@ -61,6 +61,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import de.schifta.app.ui.theme.painterResource
 import androidx.compose.ui.res.stringResource
@@ -122,6 +124,8 @@ fun AvenScreen(vm: MainViewModel, isLead: Boolean, onClose: () -> Unit) {
     val busy by vm.avenBusy.collectAsStateWithLifecycle()
     val status by vm.aiStatus.collectAsStateWithLifecycle()
     var draft by rememberSaveable { mutableStateOf("") }
+    // „Anders" auf Nellos Nachfrage setzt den Cursor ins Feld (Stefan, 30.12.2026, 22:05).
+    val focus = remember { FocusRequester() }
     var later by rememberSaveable { mutableStateOf(false) }
     var attach by rememberSaveable { mutableStateOf(false) }
     var fresh by rememberSaveable { mutableStateOf(false) }
@@ -140,7 +144,17 @@ fun AvenScreen(vm: MainViewModel, isLead: Boolean, onClose: () -> Unit) {
     val readThis = stringResource(R.string.aven_read_this)
     val send: (String) -> Unit = { text ->
         val t = text.trim().ifBlank { if (files.isNotEmpty()) readThis else "" }
-        if (t.isNotEmpty() && !busy) {
+        // Wartet Nello auf eine Antwort, zählt ein getipptes Ja oder Nein wie die Taste.
+        val word = t.lowercase().trim(' ', '.', '!', '?')
+        val sure = if (plan != null && files.isEmpty()) when (word) {
+            "ja", "jep", "ja bitte", "mach das", "mach es", "okay", "ok", "passt", "genau", "yes", "sure", "tak", "да" -> true
+            "nein", "ne", "nee", "nö", "stopp", "abbrechen", "no", "cancel", "nie", "нет" -> false
+            else -> null
+        } else null
+        if (sure != null && !busy) {
+            vm.decideAven(sure)
+            draft = ""
+        } else if (t.isNotEmpty() && !busy) {
             vm.askAven(t, files)
             draft = ""
             files = emptyList()
@@ -174,7 +188,7 @@ fun AvenScreen(vm: MainViewModel, isLead: Boolean, onClose: () -> Unit) {
                     val last = i == shown.size - 1 && !busy && plan == null && asked != null
                     Line(shown[i], photo = { faces[it.lowercase()] }, last = last, onRetry = send, onAgain = if (last && asked?.files == 0) ({ send(asked.text) }) else null, onReport = { vm.reportAven(i) })
                 }
-                plan?.let { p -> item(key = "plan") { PlanProposal(p, busy, vm::decideAven) } }
+                plan?.let { p -> item(key = "plan") { PlanProposal(p, busy, vm::decideAven) { runCatching { focus.requestFocus() } } } }
                 if (busy) item(key = "busy") {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         AvenIris(32.dp, thinking = true)
@@ -195,7 +209,7 @@ fun AvenScreen(vm: MainViewModel, isLead: Boolean, onClose: () -> Unit) {
                     value = draft,
                     onValueChange = { draft = it.take(2000) },
                     label = stringResource(R.string.aven_placeholder),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).focusRequester(focus),
                     singleLine = false,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 )
@@ -352,7 +366,7 @@ private fun Line(line: AvenLine, photo: (String) -> String?, last: Boolean, onRe
 }
 
 @Composable
-private fun PlanProposal(plan: AiReply, busy: Boolean, onDecide: (Boolean) -> Unit) {
+private fun PlanProposal(plan: AiReply, busy: Boolean, onDecide: (Boolean) -> Unit, onOther: () -> Unit) {
     val c = Schifta.colors
     SoftCard {
         Text(stringResource(R.string.nello_doq), style = MaterialTheme.typography.titleLarge, color = c.ink)
@@ -367,9 +381,11 @@ private fun PlanProposal(plan: AiReply, busy: Boolean, onDecide: (Boolean) -> Un
             }
         }
         VSpace(18.dp)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { PrimaryButton(stringResource(R.string.aven_do), { onDecide(true) }, loading = busy) }
-            TextKey(stringResource(R.string.cancel), { if (!busy) onDecide(false) }, color = c.soft)
+        // Nein, Anders, Ja: drei gleich breite Tasten wie am iPhone.
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            QuietButton(stringResource(R.string.ann_no), { if (!busy) onDecide(false) }, Modifier.weight(1f))
+            QuietButton(stringResource(R.string.nello_other), { if (!busy) onOther() }, Modifier.weight(1f))
+            Box(Modifier.weight(1f)) { PrimaryButton(stringResource(R.string.yes), { onDecide(true) }, loading = busy) }
         }
     }
 }

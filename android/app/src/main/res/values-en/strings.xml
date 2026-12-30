@@ -676,4 +676,5 @@
     <string name="far_loc_sub">The shift only starts at the site. Only this one point is recorded at the start, nothing after that.</string>
     <string name="far_again">Try again</string>
     <string name="far_open_settings">Open settings</string>
+    <string name="nello_other">Change it</string>
 </resources>

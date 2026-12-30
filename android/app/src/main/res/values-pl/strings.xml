@@ -692,4 +692,5 @@
     <string name="far_loc_sub">Zmiana zaczyna się tylko na obiekcie. Przy starcie zapisywany jest tylko ten jeden punkt, potem nic więcej.</string>
     <string name="far_again">Spróbuj ponownie</string>
     <string name="far_open_settings">Otwórz ustawienia</string>
+    <string name="nello_other">Inaczej</string>
 </resources>
