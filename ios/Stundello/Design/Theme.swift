@@ -284,7 +284,8 @@ enum Metrics {
     /// Fenster von unten: so rund wie das Gerät selbst (Stefan, 16.12.2026).
     static let sheetRadius: CGFloat = 54
     /// Streifen für den Griff oben im Fenster.
-    static let gripSpace: CGFloat = 28
+    /// Etwas mehr Luft unter dem Griff, in jedem Blatt (Stefan, 30.12.2026, 03:51: „Drag-Handler-Header minimal größer").
+    static let gripSpace: CGFloat = 36
     static let pagePadding: CGFloat = 20
     /// Abstand zwischen den Abschnitten auf „Heute", überall derselbe (Stefan, 15.12.2026).
     static let sectionGap: CGFloat = 40

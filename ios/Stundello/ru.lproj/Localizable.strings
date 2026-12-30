@@ -2849,3 +2849,17 @@
 "Der Einsatz steht mit der neuen Zeit im Plan." = "Смена в плане с новым временем.";
 "Diesen Monat teilen" = "Поделиться этим месяцем";
 "Als PDF teilen" = "Поделиться PDF";
+"Nur beim Start und Ende. Nie im Hintergrund." = "Только в начале и в конце. Никогда в фоне.";
+"Start nur am Objekt." = "Старт только на объекте.";
+"Start überall, weit weg wird markiert." = "Старт где угодно, далеко помечается.";
+"Start bis 1 km ums Objekt." = "Старт до 1 км от объекта.";
+"Start erlaubt" = "Старт разрешён";
+"Zum Starten nötig." = "Нужно для старта.";
+"Geht auch ohne." = "Работает и без.";
+"Nur bei offener App." = "Только при открытом приложении.";
+"Alle sehen dein Objekt." = "Все видят ваш объект.";
+"Nur der Startpunkt im Protokoll." = "Только точка старта в протоколе.";
+"Das Team sieht nur: im Einsatz." = "Команда видит только: на смене.";
+"Wer sieht dich" = "Кто вас видит";
+"Bis jemand selbst wählt." = "Пока кто-то не выберет.";
+"Innerhalb zählt als am Objekt." = "Внутри считается на объекте.";

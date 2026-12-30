@@ -31,7 +31,7 @@ struct LocationSheet: View {
             VStack(alignment: .leading, spacing: 24) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(T("Standort bei Schichten")).sheetTitle()
-                    Text(T("Ein Punkt beim Start und einer beim Ende. Dazwischen nur mit Live-Standort. Nie im Hintergrund.")).font(.pt(17, .medium)).foregroundStyle(Palette.soft)
+                    Text(T("Nur beim Start und Ende. Nie im Hintergrund.")).font(.pt(17, .medium)).foregroundStyle(Palette.soft)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 VStack(spacing: 10) {
@@ -85,13 +85,13 @@ struct LocationSheet: View {
     // MARK: Wo eine Schicht starten darf
 
     private static func ruleText(_ v: String) -> String {
-        v == "objekt" ? T("Die Schicht startet nur direkt am Objekt. Wer weiter weg ist, fragt dich nach einer Freigabe.")
-            : v == "frei" ? T("Die Schicht startet überall. Ein Start weit weg vom Objekt wird nur markiert.")
-            : T("Die Schicht startet im Umkreis von einem Kilometer. Wer weiter weg ist, fragt dich nach einer Freigabe.")
+        v == "objekt" ? T("Start nur am Objekt.")
+            : v == "frei" ? T("Start überall, weit weg wird markiert.")
+            : T("Start bis 1 km ums Objekt.")
     }
     private var startRule: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(T("Wo eine Schicht starten darf")).font(Typo.strong).foregroundStyle(Palette.ink)
+            Text(T("Start erlaubt")).font(Typo.strong).foregroundStyle(Palette.ink)
             segments([("objekt", T("Am Objekt")), ("km", T("Bis 1 km")), ("frei", T("Überall"))], rule) { v in
                 guard v != rule else { return }
                 let before = rule
@@ -115,7 +115,7 @@ struct LocationSheet: View {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(on ? T("Auf diesem iPhone erlaubt") : location.isUndecided ? T("Noch nicht gefragt") : T("Auf diesem iPhone aus")).font(Typo.strong).foregroundStyle(Palette.ink)
-                    Text(on ? T("Nur während du die App nutzt.") : state.mustLocate ? T("Zum Starten einer Schicht wird er gebraucht.") : T("Ohne Standort arbeitet die App genauso."))
+                    Text(on ? T("Nur bei offener App.") : state.mustLocate ? T("Zum Starten nötig.") : T("Geht auch ohne."))
                         .font(.pt(15, .medium)).foregroundStyle(Palette.soft)
                 }
                 .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
@@ -132,12 +132,12 @@ struct LocationSheet: View {
 
     private static func name(_ v: String) -> String { v == "team" ? T("Team") : v == "none" ? T("Niemand") : T("Leitung") }
     private static func text(_ v: String) -> String {
-        v == "team" ? T("Alle sehen, an welchem Objekt du gerade bist.") : v == "none" ? T("Nur der Startpunkt bleibt für die Leitung im Protokoll.") : T("Kolleginnen und Kollegen sehen nur, dass du im Einsatz bist.")
+        v == "team" ? T("Alle sehen dein Objekt.") : v == "none" ? T("Nur der Startpunkt im Protokoll.") : T("Das Team sieht nur: im Einsatz.")
     }
 
     private var seen: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(T("Wer sieht deinen Ort")).font(Typo.strong).foregroundStyle(Palette.ink)
+            Text(T("Wer sieht dich")).font(Typo.strong).foregroundStyle(Palette.ink)
             segments(["team", "admin", "none"].map { ($0, Self.name($0)) }, mine) { pick($0) }
             Text(Self.text(mine)).font(.pt(15, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true).contentTransition(.opacity)
         }
@@ -152,7 +152,7 @@ struct LocationSheet: View {
                     Button { choose(v) } label: { if preset == v { Label(Self.name(v), systemImage: "checkmark") } else { Text(Self.name(v)) } }
                 }
             } label: {
-                line(T("Vorgabe fürs Team"), T("Gilt, bis jemand selbst wählt."), Self.name(preset)).padding(.vertical, 14)
+                line(T("Vorgabe fürs Team"), T("Bis jemand selbst wählt."), Self.name(preset)).padding(.vertical, 14)
             }
             if let m = who?.members?.items, !m.isEmpty {
                 fold(T("Was das Team gewählt hat"), "\(m.count)", $showTeam)
@@ -217,7 +217,7 @@ struct LocationSheet: View {
                             }
                         } label: { line(s.name, nil, T("%d m", now)).frame(minHeight: 48) }
                     }
-                    Text(T("Innerhalb gilt ein Start als „am Objekt“. Bei „Am Objekt“ ist das auch die Grenze für den Start.")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+                    Text(T("Innerhalb zählt als am Objekt.")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
                         .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 18).padding(.top, 6).padding(.bottom, 16)
                 }
                 .transition(.opacity)

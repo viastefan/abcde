@@ -3047,3 +3047,17 @@
 "Der Einsatz steht mit der neuen Zeit im Plan." = "The shift is in the plan with the new time.";
 "Diesen Monat teilen" = "Share this month";
 "Als PDF teilen" = "Share as PDF";
+"Nur beim Start und Ende. Nie im Hintergrund." = "Only at start and end. Never in the background.";
+"Start nur am Objekt." = "Start only at the site.";
+"Start überall, weit weg wird markiert." = "Start anywhere, far away gets flagged.";
+"Start bis 1 km ums Objekt." = "Start within 1 km of the site.";
+"Start erlaubt" = "Start allowed";
+"Zum Starten nötig." = "Needed to start.";
+"Geht auch ohne." = "Works without it too.";
+"Nur bei offener App." = "Only while the app is open.";
+"Alle sehen dein Objekt." = "Everyone sees your site.";
+"Nur der Startpunkt im Protokoll." = "Only the start point in the log.";
+"Das Team sieht nur: im Einsatz." = "The team only sees: on shift.";
+"Wer sieht dich" = "Who sees you";
+"Bis jemand selbst wählt." = "Until someone chooses.";
+"Innerhalb zählt als am Objekt." = "Inside counts as at the site.";

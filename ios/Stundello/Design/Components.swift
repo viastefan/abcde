@@ -1291,8 +1291,8 @@ private final class ClearBlurView: UIVisualEffectView {
 struct SheetGrip: View {
     var body: some View {
         Capsule(style: .circular).fill(Palette.ink.opacity(0.18))
-            .frame(width: 36, height: 4)
-            .padding(.top, 10)
+            .frame(width: 40, height: 5)
+            .padding(.top, 12)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
