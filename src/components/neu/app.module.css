@@ -140,7 +140,7 @@
 [data-form=handy] .seite nav .stumm, [data-form=handy] .seite nav > small, [data-form=handy] .chips { display: none; }
 
 /* Grund der App in Nellos Farben gemalt, der Behälter dahinter ist dafür grau (Stefan, 30.12.2026). Weiß liegt nur leicht darüber, damit die Leiste lesbar bleibt. */
-.app[data-form=fenster], .app:not([data-form=handy]) { background: linear-gradient(90deg, rgb(255 255 255 / .42), rgb(255 255 255 / .3)), url(/media/gemalt/orbit-hoch.webp) 0 50% / 26cqw 100% repeat-x #f8eeea; }
+.app[data-form=fenster], .app:not([data-form=handy]) { background: linear-gradient(90deg, rgb(255 255 255 / .42), rgb(255 255 255 / .3)), url(/media/gemalt/orbit-hoch.webp?v=2) 0 50% / 52cqw 100% repeat-x #f8eeea; }
 .app:not([data-form=handy]) :is(.seite nav button, .seite nav .stumm, .kiZeile, .seite nav > small) { color: #41424d; } .app:not([data-form=handy]) .seite nav button:hover { background: rgb(255 255 255 / .45); }
 .app:not([data-form=handy]) .seite nav button[aria-current] { background: rgb(255 255 255 / .82); color: var(--t); } .app:not([data-form=handy]) .suche { background: rgb(255 255 255 / .72); box-shadow: none; } .app:not([data-form=handy]) .ich { background: rgb(255 255 255 / .55); }
 .app:not([data-form=handy]) .ampel i { background: rgb(255 255 255 / .8); } .app:not([data-form=handy]) .inhalt { box-shadow: 0 .4em 1.6em -.6em rgb(22 34 90 / .28); }

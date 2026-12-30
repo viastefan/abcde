@@ -31,4 +31,6 @@ q = (w * .8 + .014 * faden + .02) % 1
 farben = np.array([s[1] for s in stufen], np.float32)
 bild = np.stack([np.interp(q, o, farben[:, k]) for k in range(3)], -1)
 bild = 255 - (255 - bild) * .9 * (1 + .028 * faden[..., None])
+# rechts gespiegelt angehängt: so lässt sich das Bild ohne Kante nebeneinander legen
+bild = np.concatenate([bild, bild[:, ::-1]], 1)
 Image.fromarray(np.clip(bild + np.random.default_rng(4).normal(0, 1.1, bild.shape), 0, 255).astype(np.uint8)).save("public/media/gemalt/orbit-hoch.webp", quality=92)
