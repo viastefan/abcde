@@ -441,7 +441,7 @@ private struct SupplyPickSheet: View {
                         ForEach(templates, id: \.name) { t in
                             let on = s.name == t.name
                             Button { Haptics.select(); withAnimation(.schifta) { s = t; s.id = nil; how = (t.how ?? []).joined(separator: "\n") } } label: {
-                                Text(t.name).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink).padding(.horizontal, 16).frame(height: 42).background(on ? Palette.calm : Palette.fill, in: Capsule())
+                                Text(t.name).font(Typo.strong).foregroundStyle(on ? Palette.pickedInk : Palette.ink).padding(.horizontal, 16).frame(height: 42).background(on ? Palette.picked : Palette.fill, in: Capsule())
                             }.buttonStyle(PressStyle())
                         }
                     }

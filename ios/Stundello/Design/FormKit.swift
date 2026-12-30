@@ -154,10 +154,10 @@ struct FaceChip: View {
             HStack(spacing: 8) {
                 // Weißer Rand, damit das Gesicht auch auf der gefüllten Kapsel steht. Oben, unten und links gleich viel Luft.
                 Avatar(name: name, size: 34, email: email)
-                Text(name.split(separator: " ").first.map(String.init) ?? name).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink).lineLimit(1)
+                Text(name.split(separator: " ").first.map(String.init) ?? name).font(Typo.strong).foregroundStyle(on ? Palette.pickedInk : Palette.ink).lineLimit(1)
             }
             .padding(.leading, 4).padding(.trailing, 16).frame(height: 46)
-            .background(on ? Palette.calm : Palette.fill, in: Capsule())
+            .background(on ? Palette.picked : Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityLabel(name).accessibilityAddTraits(on ? .isSelected : [])
     }
@@ -175,9 +175,9 @@ struct PickChip<Lead: View>: View {
                 lead
                 Text(title).font(.pt(15, .semibold)).lineLimit(1)
             }
-            .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
+            .foregroundStyle(on ? Palette.pickedInk : Palette.ink)
             .padding(.horizontal, 17).frame(minHeight: 42)
-            .background(on ? Palette.calm : Palette.fill, in: Capsule())
+            .background(on ? Palette.picked : Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }

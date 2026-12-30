@@ -265,7 +265,7 @@ struct TodayContainer: View {
                             (Text(shown >= 60 ? String(format: "%d:%02d", shown / 60, shown % 60) : "\(shown)")
                                 .font(.fixed(40, .heavy)).tracking(-1).foregroundStyle(Palette.ink)
                              + Text(verbatim: " ").font(.fixed(20, .semibold))
-                             + Text(shown >= 60 ? T("Std. gearbeitet") : T("Min. gearbeitet")).font(.fixed(20, .semibold)).foregroundStyle(Palette.soft))
+                             + Text(isLead && (state.company?.members?.items.count ?? 0) > 1 ? (shown >= 60 ? T("Std. selbst gearbeitet") : T("Min. selbst gearbeitet")) : (shown >= 60 ? T("Std. gearbeitet") : T("Min. gearbeitet"))).font(.fixed(20, .semibold)).foregroundStyle(Palette.soft))
                                 .lineLimit(1).minimumScaleFactor(0.8)
                                 .task(id: total) { await countUp(to: total) }
                         }

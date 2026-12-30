@@ -411,17 +411,17 @@ struct CalendarNativeView: View {
     private func dayPill(_ k: String) -> some View {
         let d = Fmt.date(fromDayKey: k) ?? Date()
         let isSel = cal.isDate(d, inSameDayAs: selected), today = cal.isDateInToday(d), n = items(on: k).count
-        let ink = isSel ? Palette.startGlyph : today ? Palette.calm : Palette.ink
+        let ink = isSel ? Palette.pickedInk : today ? Palette.picked : Palette.ink
         return Button { Haptics.select(); withAnimation(.schifta) { selected = d } } label: {
             VStack(spacing: 3) {
                 Text(String(Fmt.dayShort(d).prefix(2))).font(.pt(14, .medium)).foregroundStyle(isSel ? Palette.startGlyph.opacity(0.85) : Palette.soft)
                 Text("\(cal.component(.day, from: d))").font(.pt(18, .semibold)).foregroundStyle(ink)
                 Group {
                     if let h = holidays[k] {
-                        Image(systemName: HolidaySign.symbol(h)).font(.mark(13, .semibold)).foregroundStyle(isSel ? Palette.startGlyph : Palette.link)
+                        Image(systemName: HolidaySign.symbol(h)).font(.mark(13, .semibold)).foregroundStyle(isSel ? Palette.pickedInk : Palette.link)
                     } else if n > 0 {
-                        Text("\(n)").font(.fixed(12, .semibold)).foregroundStyle(isSel ? Palette.calm : Palette.startGlyph)
-                            .frame(minWidth: 20, minHeight: 20).background(isSel ? Palette.startGlyph : Palette.calm, in: Circle())
+                        Text("\(n)").font(.fixed(12, .semibold)).foregroundStyle(isSel ? Palette.picked : Palette.startGlyph)
+                            .frame(minWidth: 20, minHeight: 20).background(isSel ? Palette.pickedInk : Palette.calm, in: Circle())
                     } else { Color.clear }
                 }
                 .frame(height: 20)
@@ -467,9 +467,9 @@ struct CalendarNativeView: View {
                 Text(String(Fmt.dayShort(d).prefix(2))).font(.pt(14, .medium)).opacity(0.85)
                 Text("\(cal.component(.day, from: d))").font(.pt(20, .heavy)).tracking(-0.4)
             }
-            .foregroundStyle(today ? Palette.startGlyph : Palette.ink)
+            .foregroundStyle(today ? Palette.pickedInk : Palette.ink)
             .frame(width: 48, height: 56)
-            .background(today ? Palette.calm : Palette.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(today ? Palette.picked : Palette.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .accessibilityElement(children: .ignore).accessibilityLabel(Fmt.dayLong(d))
             VStack(alignment: .leading, spacing: 8) { dayThings(key(d)) }.frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -796,8 +796,8 @@ struct CalendarNewEntrySheet: View {
                 ForEach([2, 3, 4, 6, 8], id: \.self) { h in
                     let on = minutes == h * 60
                     Button { Haptics.select(); withAnimation(.schifta) { end = start.addingTimeInterval(Double(h) * 3600); turning = "" } } label: {
-                        Text(T("%d h", h)).font(.fixed(15, .semibold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
-                            .frame(maxWidth: .infinity, minHeight: 40).background(on ? Palette.calm : Palette.wellKey, in: Capsule())
+                        Text(T("%d h", h)).font(.fixed(15, .semibold)).foregroundStyle(on ? Palette.pickedInk : Palette.ink)
+                            .frame(maxWidth: .infinity, minHeight: 40).background(on ? Palette.picked : Palette.wellKey, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                 }
@@ -806,8 +806,8 @@ struct CalendarNewEntrySheet: View {
                 ForEach(presets, id: \.0) { p in
                     let on = isPreset(p)
                     Button { Haptics.select(); withAnimation(.schifta) { apply(p.1, p.2); turning = "" } } label: {
-                        Text(T(p.0)).font(.pt(15, .semibold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
-                            .frame(maxWidth: .infinity, minHeight: 40).background(on ? Palette.calm : Palette.wellKey, in: Capsule())
+                        Text(T(p.0)).font(.pt(15, .semibold)).foregroundStyle(on ? Palette.pickedInk : Palette.ink)
+                            .frame(maxWidth: .infinity, minHeight: 40).background(on ? Palette.picked : Palette.wellKey, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                 }
@@ -877,10 +877,10 @@ struct CalendarNewEntrySheet: View {
         return Button { Haptics.select(); withAnimation(.schifta) { day = d } } label: {
             VStack(spacing: 4) {
                 Text(String(Fmt.dayShort(d).prefix(2))).font(.pt(14, .heavy)).foregroundStyle(on ? Palette.startGlyph.opacity(0.75) : Palette.faint)
-                Text("\(Calendar.current.component(.day, from: d))").font(.pt(21, .heavy)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
+                Text("\(Calendar.current.component(.day, from: d))").font(.pt(21, .heavy)).foregroundStyle(on ? Palette.pickedInk : Palette.ink)
             }
             .frame(width: 58, height: 74)
-            .background(on ? Palette.calm : Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .background(on ? Palette.picked : Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }

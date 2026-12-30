@@ -9,9 +9,11 @@ struct AvenImportArt: View {
 
     private static let loop = 8.0
     private static let inputs = ["photo.fill", "tablecells.fill", "mic.fill", "doc.text.fill"]
-    private static let seatsIn: [CGPoint] = [CGPoint(x: -126, y: -62), CGPoint(x: -92, y: -8), CGPoint(x: -136, y: 26), CGPoint(x: -90, y: 70)]
+    // Ein sauberer Bogen links und rechts der Kugel (Stefan, 30.12.2026, 15:56: „kann man geiler darstellen"): nichts überlappt,
+    // und rechts warten von Anfang an drei leere Plätze, damit das Bild nie einseitig hängt.
+    private static let seatsIn: [CGPoint] = [CGPoint(x: -93, y: -78), CGPoint(x: -121, y: -27), CGPoint(x: -121, y: 27), CGPoint(x: -93, y: 78)]
     private static let outputs = ["i3d-team", "i3d-objekte", "i3d-kalender"]
-    private static let seatsOut: [CGPoint] = [CGPoint(x: 98, y: -64), CGPoint(x: 126, y: 4), CGPoint(x: 94, y: 70)]
+    private static let seatsOut: [CGPoint] = [CGPoint(x: 100, y: -76), CGPoint(x: 128, y: 0), CGPoint(x: 100, y: 76)]
 
     private func ease(_ v: Double) -> Double { let k = min(1, max(0, v)); return k * k * (3 - 2 * k) }
     /// 0 zeigen, 1 lesen, 2 fertig.
@@ -22,11 +24,15 @@ struct AvenImportArt: View {
             let t = calm ? 6 : max(0, c.date.timeIntervalSince(start)).truncatingRemainder(dividingBy: Self.loop)
             VStack(spacing: 14) {
                 ZStack {
+                    ForEach(0..<3, id: \.self) { i in
+                        RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.wellKey).frame(width: 62, height: 62)
+                            .offset(x: Self.seatsOut[i].x, y: Self.seatsOut[i].y)
+                    }
                     ForEach(0..<4, id: \.self) { i in source(i, t) }
                     AvenIris(size: 104, mood: step(t) == 1 ? .thinking : .idle).allowsHitTesting(false)
                     ForEach(0..<3, id: \.self) { i in result(i, t) }
                 }
-                .frame(maxWidth: .infinity).frame(height: 208)
+                .frame(maxWidth: .infinity).frame(height: 230)
                 caption(step(t))
             }
         }
@@ -54,7 +60,7 @@ struct AvenImportArt: View {
         let hover = sin(t * 1.6 + Double(i) * 1.7) * 3 * (1 - away)
         return Image(systemName: Self.inputs[i]).font(.mark(20, .bold)).foregroundStyle(Palette.ink)
             .frame(width: 50, height: 50)
-            .cardGround(16)
+            .background(Palette.wellKey, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .scaleEffect(back > 0 ? 0.8 + 0.2 * back : 1 - 0.75 * away)
             .opacity(back > 0 ? back : 1 - ease((away - 0.6) / 0.4))
             .offset(x: seat.x * (1 - away), y: seat.y * (1 - away) - sin(away * .pi) * 16 + hover)

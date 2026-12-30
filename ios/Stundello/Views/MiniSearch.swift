@@ -179,8 +179,20 @@ struct MiniSearch: View {
     private var results: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 4) {
-                if groups.isEmpty {
-                    Text(T("Nichts gefunden für „%@“", query)).font(Typo.body).foregroundStyle(Palette.soft).padding(16)
+                // Immer oben, sobald etwas dasteht: dieselbe Eingabe als Frage an Nello, mit einem Tipp.
+                if !q.isEmpty {
+                    Button { Haptics.tap(); askNello() } label: {
+                        HStack(spacing: 12) {
+                            AvenIris(size: 30, mood: .idle, morphs: false).frame(width: 40, height: 40)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(T("Nello fragen")).font(.pt(16, .semibold)).foregroundStyle(Palette.ink)
+                                Text("„" + query.trimmingCharacters(in: .whitespaces) + "“").font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                            }
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.horizontal, 16).padding(.vertical, 8).contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressStyle())
                 }
                 ForEach(groups, id: \.0) { g in
                     Text(g.0).font(.pt(14, .heavy)).foregroundStyle(Palette.faint)
@@ -240,14 +252,25 @@ struct MiniSearch: View {
 
     private var input: some View {
         HStack(spacing: 10) {
-            Image(systemName: "magnifyingglass").font(.mark(15, .bold)).foregroundStyle(Palette.soft)
-            TextField(T("Aufgaben, Objekte, Personen …"), text: $query).focused($focused).submitLabel(.search)
+            // Suche und Nello in einem Feld: vorne die Kugel statt der Lupe. Ein Tipp darauf, oder Senden ohne Treffer,
+            // gibt die Eingabe an Nello weiter.
+            Button { Haptics.tap(); askNello() } label: { AvenIris(size: 26, mood: q.isEmpty ? .idle : .thinking, morphs: false).frame(width: 30, height: 30).contentShape(Circle()) }
+                .buttonStyle(PressStyle()).accessibilityLabel(T("Nello fragen"))
+            TextField(T("Suchen oder Nello fragen"), text: $query).focused($focused).submitLabel(.search)
                 .font(.pt(17, .semibold))
-                .onSubmit { groups.first?.1.first?.run() }
+                .onSubmit { if let hit = groups.first?.1.first, !looksLikeAsk { hit.run() } else { askNello() } }
             if !query.isEmpty { Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.faint) }.accessibilityLabel(T("Löschen")) }
         }
         .padding(.horizontal, 17).frame(height: 50)
         .modifier(GlassSurface(shape: Capsule()))
+    }
+
+    /// Ein ganzer Satz oder eine Frage ist für Nello, ein Wort für die Suche.
+    private var looksLikeAsk: Bool { q.contains("?") || q.split(separator: " ").count >= 3 }
+    private func askNello() {
+        let text = query.trimmingCharacters(in: .whitespaces)
+        close()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { if text.isEmpty { AvenGate.shared.open = true } else { AvenGate.shared.ask(text) } }
     }
 
     private func close() {

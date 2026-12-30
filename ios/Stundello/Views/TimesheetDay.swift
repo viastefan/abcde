@@ -442,8 +442,8 @@ struct DayWagesCard: View {
                                 Text(d.formatted(.dateTime.weekday(.short))).font(Typo.small)
                                 Text(d.formatted(.dateTime.day())).font(Typo.section)
                             }
-                            .foregroundStyle(on ? Palette.startGlyph : Palette.ink).frame(width: 52, height: 64)
-                            .background(on ? Palette.calm : Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                            .foregroundStyle(on ? Palette.pickedInk : Palette.ink).frame(width: 52, height: 64)
+                            .background(on ? Palette.picked : Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                         }
                         .buttonStyle(PressStyle()).id(d).accessibilityLabel(Fmt.dayLong(d)).accessibilityAddTraits(on ? .isSelected : [])
                     }

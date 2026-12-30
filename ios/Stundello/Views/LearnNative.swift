@@ -276,9 +276,9 @@ private struct CourseRunView: View {
                 Spacer(minLength: 8)
                 if right { Image(systemName: "checkmark").font(.mark(16, .heavy)) } else if wrong { Image(systemName: "xmark").font(.mark(16, .heavy)) }
             }
-            .foregroundStyle(right ? Palette.startGlyph : wrong ? Palette.danger : Palette.ink)
+            .foregroundStyle(right ? Palette.pickedInk : wrong ? Palette.danger : Palette.ink)
             .padding(.horizontal, 20).frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
-            .background(right ? Palette.calm : Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .background(right ? Palette.picked : Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         }
         .buttonStyle(PressStyle()).disabled(pick != nil)
     }

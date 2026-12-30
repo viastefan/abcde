@@ -8,6 +8,10 @@ final class AvenGate: ObservableObject {
     static let shared = AvenGate()
     @Published private(set) var pull: Double = 0
     @Published var open = false
+    /// Aus der Suche mitgebracht (Stefan, 30.12.2026, 03:24 und 16:20: Suche und Nello in einem Feld): Nello öffnet sich und
+    /// antwortet gleich auf diesen Satz.
+    var first: String?
+    func ask(_ text: String) { first = text; open = true }
     private var lastStep = 0
 
     var armed: Bool { pull >= 1 }

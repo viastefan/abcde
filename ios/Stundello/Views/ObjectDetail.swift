@@ -619,9 +619,9 @@ struct ObjectDetailView: View {
                     Text(d.map { $0.formatted(.dateTime.weekday(.abbreviated)) } ?? "").font(.pt(14, .semibold)).opacity(0.85)
                     Text(d.map { $0.formatted(.dateTime.day()) } ?? "").font(.pt(20, .heavy)).tracking(-0.4)
                 }
-                .foregroundStyle(today ? Palette.startGlyph : Palette.ink)
+                .foregroundStyle(today ? Palette.pickedInk : Palette.ink)
                 .frame(width: 52, height: 54)
-                .background(today ? Palette.calm : Palette.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(today ? Palette.picked : Palette.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 VStack(alignment: .leading, spacing: 1) {
                     Text([from, to].compactMap { $0 }.joined(separator: "–")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
                     Text([who?.display, moment(date, from, to)].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)

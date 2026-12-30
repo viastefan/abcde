@@ -78,7 +78,7 @@ struct AnnouncementsView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(T("Alle auf einmal erreichen")).font(.pt(22, .heavy)).tracking(-0.4).fixedSize(horizontal: false, vertical: true)
                     Text(T("Du siehst, wer gelesen hat und was geantwortet wurde.")).font(.pt(15, .medium)).opacity(0.86).fixedSize(horizontal: false, vertical: true)
-                    Text(T("Ansage schreiben")).font(.pt(15, .semibold)).padding(.horizontal, 16).foregroundStyle(mainRead == nil ? Palette.startGlyph : Palette.ink).frame(height: 40).background(mainRead == nil ? Palette.calm : Palette.fill, in: Capsule()).padding(.top, 10)
+                    Text(T("Ansage schreiben")).font(.pt(15, .semibold)).padding(.horizontal, 16).foregroundStyle(mainRead == nil ? Palette.pickedInk : Palette.ink).frame(height: 40).background(mainRead == nil ? Palette.picked : Palette.fill, in: Capsule()).padding(.top, 10)
                 }
                 .foregroundStyle(Palette.ink).multilineTextAlignment(.leading).layoutPriority(1)
                 Spacer(minLength: 0)

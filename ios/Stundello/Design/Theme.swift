@@ -86,6 +86,11 @@ enum Palette {
     /// Gewählt, gezählt, erledigt, Fortschritt: festes Hellblau mit weißer Schrift, nie das dunkle Grau (Stefan, 26.12.2026, 23:02).
     /// Auch die Haupttasten: das alte Dunkelblau gibt es nicht mehr (23:06: „keine blauen solche Buttons mehr").
     static var calm: Color { plain ? Color(light: 0x4B9BF0, dark: 0x4B93E2) : Accent.now.live }
+    /// Gewählte Kapsel, gewählter Tag, gewähltes Gesicht: nur noch eine leise Tönung mit dunkler Schrift statt der vollen Farbfläche
+    /// (Stefan, 30.12.2026, 16:08: „in App Farben blau weniger machen … weniger Farbe"). Die volle Farbe bleibt der einen Haupttaste,
+    /// Zählern und Erledigt-Marken.
+    static var picked: Color { calm.opacity(0.16) }
+    static var pickedInk: Color { ink }
     /// Erledigt, bestätigt, frei: das Hellblau der App, kräftig genug für Schrift. Ersetzt das alte Dunkelblau (Stefan, 26.12.2026, 23:47).
     static let good = Color(light: 0x2F83DA, dark: 0x7DB9F7)
     /// Links und winzige Punkte: dunkles Grau (seit 26.12.2026, 22:51); Orange gibt es nicht mehr (Stefan, 16.12.2026), nie an Zeichen oder Flächen.

@@ -175,7 +175,10 @@ struct AvenAskSheet: View {
         }
         .background(Palette.paper.ignoresSafeArea())
         .overlay { if stage < 3 { entrance } }
-        .task { await enter() }
+        .task {
+            await enter()
+            if let q = AvenGate.shared.first { AvenGate.shared.first = nil; send(q) }
+        }
         .task {
             if messages.isEmpty { messages = sample.isEmpty ? History.load(state.me?.email) : sample }
             if let q = state.avenDraft { state.avenDraft = nil; send(q) }

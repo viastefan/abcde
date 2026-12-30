@@ -375,9 +375,9 @@ struct PlanningView: View {
                 Spacer(minLength: 0)
                 if on { Image(systemName: "checkmark").font(.fixed(17, .heavy)) }
             }
-            .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
+            .foregroundStyle(on ? Palette.pickedInk : Palette.ink)
             .padding(.leading, 12).padding(.trailing, 20).padding(.vertical, 12)
-            .background(on ? Palette.calm : .clear, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+            .background(on ? Palette.picked : .clear, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
         }
         .buttonStyle(PressStyle()).disabled(!m.canSet || !m.busy.isEmpty).accessibilityAddTraits(on ? .isSelected : [])
@@ -453,8 +453,8 @@ struct PlanningView: View {
                         Spacer(minLength: 0)
                         if let best {
                             Button { Haptics.firm(); Task { await m.decide(row.run, p, "bestaetigt", email: best.email) } } label: {
-                                Group { if m.busy == p.id { ProgressView().tint(mainKey == "vorschlag-" + row.id ? Palette.startGlyph : Palette.ink) } else { Image(systemName: "checkmark").font(.fixed(18, .heavy)) } }
-                                    .foregroundStyle(mainKey == "vorschlag-" + row.id ? Palette.startGlyph : Palette.ink).frame(width: 50, height: 50).background(mainKey == "vorschlag-" + row.id ? Palette.calm : Palette.fill, in: Circle())
+                                Group { if m.busy == p.id { ProgressView().tint(mainKey == "vorschlag-" + row.id ? Palette.pickedInk : Palette.ink) } else { Image(systemName: "checkmark").font(.fixed(18, .heavy)) } }
+                                    .foregroundStyle(mainKey == "vorschlag-" + row.id ? Palette.pickedInk : Palette.ink).frame(width: 50, height: 50).background(mainKey == "vorschlag-" + row.id ? Palette.picked : Palette.fill, in: Circle())
                             }
                             .buttonStyle(PressStyle()).disabled(!m.busy.isEmpty).accessibilityLabel(T("%@ einteilen", firstName(best.name)))
                         }
@@ -633,8 +633,8 @@ private struct NeedSheet: View {
                         ForEach(state.sites) { s in
                             let on = site == s.name
                             Button { Haptics.select(); site = s.name } label: {
-                                HStack(spacing: 8) { SitePhotoBadge(name: s.name, size: 28); Text(s.name).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink) }
-                                    .padding(.leading, 7).padding(.trailing, 16).frame(height: 46).background(on ? Palette.calm : Palette.fill, in: Capsule())
+                                HStack(spacing: 8) { SitePhotoBadge(name: s.name, size: 28); Text(s.name).font(Typo.strong).foregroundStyle(on ? Palette.pickedInk : Palette.ink) }
+                                    .padding(.leading, 7).padding(.trailing, 16).frame(height: 46).background(on ? Palette.picked : Palette.fill, in: Capsule())
                             }
                             .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                         }
@@ -645,8 +645,8 @@ private struct NeedSheet: View {
                     ForEach(0..<7, id: \.self) { i in
                         let on = days.contains(i)
                         Button { Haptics.select(); if on { days.remove(i) } else { days.insert(i) } } label: {
-                            Text(WeekDots.names[i]).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink).frame(maxWidth: .infinity).frame(height: 48)
-                                .background(on ? Palette.calm : Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                            Text(WeekDots.names[i]).font(Typo.strong).foregroundStyle(on ? Palette.pickedInk : Palette.ink).frame(maxWidth: .infinity).frame(height: 48)
+                                .background(on ? Palette.picked : Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                         }
                         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                     }

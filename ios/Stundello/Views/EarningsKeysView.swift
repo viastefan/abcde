@@ -418,10 +418,10 @@ struct KeyAddSheet: View {
                             Button { site = s.name } label: {
                                 HStack(spacing: 8) {
                                     SitePhotoBadge(name: s.name, size: 26)
-                                    Text(s.name).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
+                                    Text(s.name).font(Typo.strong).foregroundStyle(on ? Palette.pickedInk : Palette.ink)
                                 }
                                 .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 6)
-                                .background(on ? Palette.calm : Palette.fill, in: Capsule())
+                                .background(on ? Palette.picked : Palette.fill, in: Capsule())
                             }.buttonStyle(PressStyle())
                         }
                     }

@@ -206,9 +206,9 @@ struct SendKey: View {
         } label: {
             Group {
                 if busy { ProgressView(value: progress).progressViewStyle(.circular).tint(Palette.startGlyph) }
-                else { Image(systemName: "arrow.up").font(.mark(17, .heavy)).foregroundStyle(ready ? Palette.startGlyph : Palette.faint) }
+                else { Image(systemName: "arrow.up").font(.mark(17, .heavy)).foregroundStyle(ready ? Palette.pickedInk : Palette.faint) }
             }
-            .frame(width: 40, height: 40).background(ready || busy ? Palette.calm : Palette.lift, in: Circle()).contentShape(Circle())
+            .frame(width: 40, height: 40).background(ready || busy ? Palette.picked : Palette.lift, in: Circle()).contentShape(Circle())
         } primaryAction: { go(nil) }
         .disabled(!ready || busy)
         .accessibilityLabel(T("Senden")).accessibilityHint(T("Lange drücken für Effekte"))

@@ -122,6 +122,8 @@ struct NewsStrip: View {
     @State private var spread = false
     /// Schichten ohne Auffälligkeit: nur die lassen sich hier mit einem Wisch freigeben.
     @State private var clean: Set<String> = []
+    /// Was an einer beendeten Schicht auffällt, je Schicht der erste Satz der Prüfung.
+    @State private var odd: [String: String] = [:]
     @State private var review = false
     /// Gerade entschieden, aber noch nicht abgeschickt: vier Sekunden lang lässt es sich zurücknehmen.
     private struct Waiting: Equatable { let note: AppNotification; let way: NoteWay }
@@ -328,6 +330,11 @@ struct NewsStrip: View {
         return Button { p.all.forEach { dismiss($0) }; state.open(n) } label: {
             if let plan = n.plan { PlanNews(plan: plan, title: n.title ?? "", close: { dismiss(n) }) }
             else if isChat(n) { ChatNews(note: n, count: p.all.count, close: { p.all.forEach { dismiss($0) } }) }
+            // Schicht einer Kraft beendet (Stefan, 30.12.2026, 16:18): mit Gesicht, klar als ihre Schicht, und gleich dabei, ob die Zeit
+            // passt oder warum nicht. Freigeben geht direkt von hier.
+            else if n.kind == "shift.done", n.ref?.type == "time", let id = n.ref?.id {
+                ShiftNews(note: n, fits: clean.contains(id), why: odd[id], approve: { good(p, state.goodWay(n, clean: clean)) }, close: { dismiss(n) })
+            }
             else {
                 let t = tone(n)
                 row(icon: t == .urgent ? nil : InboxView.icon(n.kind), symbol: symbol(t), tint: color(t), title: n.title ?? T("Nachricht"), text: n.body, urgent: t == .urgent) { dismiss(n) }
@@ -372,7 +379,49 @@ struct NewsStrip: View {
         struct Times: Decodable { var times: LossyList<ApprovalsView.Row>? }
         if let r: Times = try? await state.api.get("api/admin/times") {
             clean = Set((r.times?.items ?? []).filter { $0.approval == nil && $0.endAt != nil && $0.own != true && $0.check != nil && $0.hints.isEmpty }.map(\.id))
+            var why: [String: String] = [:]
+            for t in r.times?.items ?? [] where t.approval == nil && t.flagged { why[t.id] = t.check?.findings.first ?? "" }
+            odd = why
         }
+    }
+}
+
+/// Eine Kraft hat ihre Schicht beendet: Gesicht, wer und wie lange, darunter der Stand. Passt die Zeit, steht „Freigeben" da;
+/// fällt etwas auf (z. B. viel früher als geplant), steht der Grund in leichtem Rot und die Taste heißt „Ansehen".
+struct ShiftNews: View {
+    let note: AppNotification
+    let fits: Bool
+    let why: String?
+    let approve: () -> Void
+    let close: () -> Void
+    private var who: String { (note.title ?? "").components(separatedBy: " ").first ?? "" }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .center, spacing: 12) {
+                Avatar(name: who.isEmpty ? T("Team") : who, size: 44, email: note.ref?.email, opens: false, live: false)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(note.title ?? T("Schicht beendet")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
+                    if let b = note.body, !b.isEmpty { Text(b).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading) }
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.trailing, 22)
+            if let why, !why.isEmpty {
+                Text(why).font(.pt(15, .medium)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 14).padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Palette.danger.opacity(0.10), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            }
+            if fits || why != nil {
+                Button { Haptics.tap(); approve() } label: {
+                    Text(fits ? T("Zeit freigeben") : T("Ansehen")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+                        .frame(maxWidth: .infinity, minHeight: 44).background(Palette.fill, in: Capsule()).contentShape(Capsule())
+                }
+                .buttonStyle(PressStyle())
+            }
+        }
+        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+        .cardGround(24)
+        .overlay(alignment: .topTrailing) { NewsClose(action: close) }
     }
 }
 
@@ -509,7 +558,7 @@ private struct NewsFile: View {
     }
 }
 
-private struct NewsClose: View {
+struct NewsClose: View {
     let action: () -> Void
     var body: some View {
         Button(action: action) {

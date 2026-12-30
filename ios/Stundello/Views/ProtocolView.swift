@@ -169,10 +169,10 @@ struct ProtocolView: View {
     private func chip(_ t: String, on: Bool, symbol: String? = nil, color: Color = Palette.ink, _ go: @escaping () -> Void) -> some View {
         Button { Haptics.select(); withAnimation(.schifta) { go() } } label: {
             HStack(spacing: 7) {
-                if let symbol { Image(systemName: symbol).font(.mark(13, .bold)).foregroundStyle(on ? Palette.startGlyph : color) }
-                Text(t).font(.pt(16, .bold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
+                if let symbol { Image(systemName: symbol).font(.mark(13, .bold)).foregroundStyle(on ? Palette.pickedInk : color) }
+                Text(t).font(.pt(16, .bold)).foregroundStyle(on ? Palette.pickedInk : Palette.ink)
             }
-            .padding(.horizontal, 16).frame(height: 42).background(on ? Palette.calm : Palette.surface, in: Capsule())
+            .padding(.horizontal, 16).frame(height: 42).background(on ? Palette.picked : Palette.surface, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }
