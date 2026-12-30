@@ -63,6 +63,12 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   const lead = me.role === "lead";
   const forSign = body.forSign === true;
+  // Hochladen bleibt Sache der Leitung. Die eine Ausnahme: eine Kraft legt ausdrücklich ein persönliches Dokument ab
+  // (`personal: true`, z. B. das Foto des Papier-Vertrags). Auftraggeber laden nie hoch, und Dateien zum
+  // Unterschreiben schickt nur die Leitung. So bleibt jede andere Anfrage von außen bei 403 (Rechte-Prüfung im Kernfluss-Test).
+  if (!lead && (isClientOf(me, company) || forSign || body.personal !== true)) {
+    return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
+  }
   const fileName = cleanText(body.fileName, 160);
   const title = cleanText(body.title, 120) || fileName;
   if (!title || !fileName) {

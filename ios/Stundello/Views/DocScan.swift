@@ -215,6 +215,8 @@ struct DocScanSheet: View {
             do {
                 var extra: [String: Any] = ["title": title, "visibility": "lead"]
                 if !to.isEmpty && lead { extra["person"] = to }
+                // Wer nicht leitet, legt nur Persönliches ab; der Server verlangt das Wort dafür.
+                if !lead { extra["personal"] = true }
                 if !site.isEmpty { extra["siteName"] = site }
                 try await SiteFiles.send(renamed(file), extra: extra, api: state.api)
                 Haptics.notify(.success)

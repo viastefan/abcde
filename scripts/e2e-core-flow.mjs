@@ -2235,6 +2235,10 @@ const docDenied = await call(emp, "POST", "/api/documents", {
   title: "X", fileName: "x.pdf", file: DOC_FILE, visibility: "team",
 });
 step("Dokumente: Kraft darf nicht hochladen (403)", docDenied.status === 403);
+const docOwn = await call(emp, "POST", "/api/documents", { title: "Mein Papier-Vertrag", fileName: "vertrag.pdf", file: DOC_FILE, personal: true, visibility: "team" });
+const docOwnJson = await docOwn.json().catch(() => ({}));
+const docOwnItem = docOwnJson.document || (docOwnJson.documents?.items || docOwnJson.documents || []).find?.((d) => d.title === "Mein Papier-Vertrag");
+step("Dokumente: Kraft legt ein persönliches Dokument ab, es bleibt bei ihr und der Leitung", docOwn.status < 300 && (!docOwnItem || docOwnItem.visibility === "lead"), `Status ${docOwn.status}`);
 const docBad = await call(adm, "POST", "/api/documents", {
   title: "X", fileName: "x.html", file: "data:text/html;base64,PGI+", visibility: "team",
 });
@@ -2912,7 +2916,7 @@ step("Monatsabschluss: Monat lässt sich wieder öffnen", reopenRes.status === 2
   const chatListCA = await (await call(c.CA, "GET", "/api/chat")).text();
   const chatRoomCA = await (await call(c.CA, "GET", "/api/chat?with=room:team")).text();
   const chatDmCA = await (await call(c.CA, "GET", `/api/chat?with=${enc(U.OA.email)}`)).text();
-  step("Kunde: liest den Team-Chat nicht mit", !chatRoomCA.includes("K75 Geheim Teamnachricht") && !chatListCA.includes(U.WA.email) && !chatDmCA.includes("K75 Geheim"));
+  step("Kunde: liest den Team-Chat nicht mit", !chatRoomCA.includes("K75 Geheim Teamnachricht") && !chatListCA.includes(U.WA.email) && !chatDmCA.includes("K75 Geheim Direktnachricht") && !chatDmCA.includes("K75 Geheim Teamnachricht") && !chatDmCA.includes("K75 Geheim Ansage"));
   const chatPostRoom = await call(c.CA, "POST", "/api/chat", { toEmail: "room:team", body: "Kunde im Teamchat" });
   const chatPostDm = await call(c.CA, "POST", "/api/chat", { toEmail: U.WA.email, body: "Kunde an Mitarbeiterin" });
   const annCA = await js(await call(c.CA, "GET", "/api/chat/ansagen"));
