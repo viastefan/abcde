@@ -24,6 +24,7 @@ import { EmptyState } from "./UiStates";
 
 import { WordLoader } from "./Logo";
 import { DateInput, TimeInput } from "./TimeField";
+import EndDialog, { type EndWhat } from "./EndDialog";
 const inputCls =
   "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/70";
 
@@ -168,6 +169,8 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
   // Wechsler und aus dem Plus-Menü gleichermassen zu öffnen.
   const [projectSheetOpen, setProjectSheetOpen] = useState(false);
   const [editSite, setEditSite] = useState<SiteInfo | null>(null);
+  // Objekt beenden: erst die Vorschau auf die geplanten Einsätze, dann das Ende (EndDialog).
+  const [ending, setEnding] = useState<EndWhat | null>(null);
   const [logoEditFile, setLogoEditFile] = useState<File | null>(null);
   const [entryOpen, setEntryOpen] = useState(false);
   const [entryError, setEntryError] = useState("");
@@ -273,18 +276,6 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
   }
 
   /* ── Einsatzorte ───────────────────────────────────────────────────── */
-
-  async function removeSite(siteId: string) {
-    setBusy(true);
-    const res = await fetch("/api/company", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "site.remove", siteId }),
-    }).catch(() => null);
-    const data = res ? await res.json().catch(() => ({})) : {};
-    if (res?.ok) setCompany((c) => (c ? { ...c, sites: data.sites || [] } : c));
-    setBusy(false);
-  }
 
   async function copyCode() {
     if (!company) return;
@@ -826,7 +817,7 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
                         Bearbeiten
                       </button>
                       <button
-                        onClick={() => removeSite(s.id)}
+                        onClick={() => setEnding({ kind: "site", id: s.id, name: s.name })}
                         disabled={busy}
                         className="rounded-full px-3 py-1.5 text-[14px] font-medium text-danger transition hover:bg-danger/10 disabled:opacity-50"
                       >
@@ -1419,6 +1410,7 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
 
       {view === "chat" && <ChatView embedded />}
       {view === "plan" && <AdminPlanning />}
+      <EndDialog what={ending} onClose={() => setEnding(null)} onDone={(d) => setCompany((c) => (c ? { ...c, sites: (d.sites as typeof c.sites) || [] } : c))} />
     </section>
   );
 }

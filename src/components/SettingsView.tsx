@@ -49,6 +49,7 @@ import { ErrorNote } from "./UiStates";
 
 import { WordLoader } from "./Logo";
 import ChurnAsk, { type ChurnValue } from "./ChurnAsk";
+import EndDialog, { type EndWhat } from "./EndDialog";
 type Panel = "main" | "downloads" | "profil" | "verfuegbarkeit" | "datenschutz" | "lizenzen" | "sprache" | "konnektoren" | "geraete" | "tarif" | "erscheinungsbild" | "standort" | "benachrichtigungen" | "kinutzung" | "loehne" | "adminwechsel";
 
 const inputCls =
@@ -1173,6 +1174,8 @@ function LifecyclePanel({ userEmail, onLogout }: { userEmail: string; onLogout: 
   const [churn, setChurn] = useState<ChurnValue>({ reason: "", note: "" });
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
+  // Zugang beenden: erst die Vorschau auf die geplanten Einsätze (EndDialog), dann das Ende.
+  const [ending, setEnding] = useState<EndWhat | null>(null);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
@@ -1254,7 +1257,7 @@ function LifecyclePanel({ userEmail, onLogout }: { userEmail: string; onLogout: 
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() => setConfirm(confirm === `remove:${m.email}` ? "" : `remove:${m.email}`)}
+                    onClick={() => setEnding({ kind: "member", email: m.email, name: m.name })}
                     className="shrink-0 rounded-full bg-white px-3.5 py-1.5 text-[14px] font-bold text-danger shadow-sm transition disabled:opacity-50"
                   >
                     {t("st.remove")}
@@ -1278,6 +1281,12 @@ function LifecyclePanel({ userEmail, onLogout }: { userEmail: string; onLogout: 
               </li>
             ))}
           </ul>
+          <EndDialog
+            what={ending}
+            heirs={stand.members.filter((x) => x.memberRole !== "client" && x.email !== (ending?.kind === "member" ? ending.email : "")).map((x) => ({ email: x.email, name: x.name }))}
+            onClose={() => setEnding(null)}
+            onDone={() => { setNote(t("st.doneLogged")); void load(); }}
+          />
         </div>
       )}
 

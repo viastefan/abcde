@@ -74,7 +74,7 @@ export default function ApproveDialog({ ask, onClose }: { ask: ApproveAsk | null
           )}
           <div className="flex gap-2.5">
             <button type="button" onClick={onClose} className="h-12 flex-1 rounded-full bg-fill text-[16px] font-semibold">{t("common.cancel")}</button>
-            <button type="button" onClick={() => { onClose(); void a.run(); }} className="h-12 flex-1 rounded-full bg-ink text-[16px] font-semibold text-paper">{a.button || t("sd.approve")}</button>
+            <button type="button" onClick={() => { onClose(); void a.run(); }} className="h-12 flex-1 rounded-full bg-primary px-5 text-[16px] font-bold text-white transition active:scale-[0.98]">{a.button || t("sd.approve")}</button>
           </div>
         </div>
       )}
