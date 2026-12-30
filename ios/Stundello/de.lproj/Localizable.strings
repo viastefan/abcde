@@ -3200,3 +3200,14 @@
 "Noch kein Auftraggeber in der Firma." = "Noch kein Auftraggeber in der Firma.";
 "Noch niemand im Team." = "Noch niemand im Team.";
 "Neu einladen" = "Neu einladen";
+"Objekt beenden" = "Objekt beenden";
+"Zugang beenden" = "Zugang beenden";
+"%@ hat gerade eine Schicht laufen. Erst wenn sie beendet ist, geht es weiter." = "%@ hat gerade eine Schicht laufen. Erst wenn sie beendet ist, geht es weiter.";
+"Es sind keine Einsätze mehr geplant." = "Es sind keine Einsätze mehr geplant.";
+"1 geplanter Einsatz hängt daran" = "1 geplanter Einsatz hängt daran";
+"%d geplante Einsätze hängen daran" = "%d geplante Einsätze hängen daran";
+"Verlegen" = "Verlegen";
+"An welches Objekt?" = "An welches Objekt?";
+"Wer übernimmt?" = "Wer übernimmt?";
+"Gearbeitete Zeiten und Protokolle bleiben bei der Firma." = "Gearbeitete Zeiten und Protokolle bleiben bei der Firma.";
+"Das beendet nur den Zugang zur App. Eine Kündigung braucht ein unterschriebenes Blatt Papier." = "Das beendet nur den Zugang zur App. Eine Kündigung braucht ein unterschriebenes Blatt Papier.";

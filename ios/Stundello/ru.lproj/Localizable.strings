@@ -3004,3 +3004,14 @@
 "Noch kein Auftraggeber in der Firma." = "В компании пока нет заказчика.";
 "Noch niemand im Team." = "В команде пока никого нет.";
 "Neu einladen" = "Пригласить нового";
+"Objekt beenden" = "Завершить объект";
+"Zugang beenden" = "Закрыть доступ";
+"%@ hat gerade eine Schicht laufen. Erst wenn sie beendet ist, geht es weiter." = "У %@ сейчас идёт смена. Продолжить можно после её окончания.";
+"Es sind keine Einsätze mehr geplant." = "Запланированных смен больше нет.";
+"1 geplanter Einsatz hängt daran" = "От этого зависит 1 запланированная смена";
+"%d geplante Einsätze hängen daran" = "От этого зависит запланированных смен: %d";
+"Verlegen" = "Перенести";
+"An welches Objekt?" = "На какой объект?";
+"Wer übernimmt?" = "Кто возьмёт?";
+"Gearbeitete Zeiten und Protokolle bleiben bei der Firma." = "Отработанное время и протоколы остаются у фирмы.";
+"Das beendet nur den Zugang zur App. Eine Kündigung braucht ein unterschriebenes Blatt Papier." = "Это закрывает только доступ к приложению. Для увольнения нужен подписанный лист бумаги.";

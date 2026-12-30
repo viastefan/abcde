@@ -3004,3 +3004,14 @@
 "Noch kein Auftraggeber in der Firma." = "W firmie nie ma jeszcze zleceniodawcy.";
 "Noch niemand im Team." = "W zespole nie ma jeszcze nikogo.";
 "Neu einladen" = "Zaproś nową osobę";
+"Objekt beenden" = "Zakończ obiekt";
+"Zugang beenden" = "Zakończ dostęp";
+"%@ hat gerade eine Schicht laufen. Erst wenn sie beendet ist, geht es weiter." = "%@ ma właśnie trwającą zmianę. Dalej będzie można po jej zakończeniu.";
+"Es sind keine Einsätze mehr geplant." = "Nie ma już zaplanowanych zmian.";
+"1 geplanter Einsatz hängt daran" = "Zależy od tego 1 zaplanowana zmiana";
+"%d geplante Einsätze hängen daran" = "Zależy od tego %d zaplanowanych zmian";
+"Verlegen" = "Przenieś";
+"An welches Objekt?" = "Do którego obiektu?";
+"Wer übernimmt?" = "Kto przejmuje?";
+"Gearbeitete Zeiten und Protokolle bleiben bei der Firma." = "Przepracowany czas i protokoły zostają w firmie.";
+"Das beendet nur den Zugang zur App. Eine Kündigung braucht ein unterschriebenes Blatt Papier." = "To kończy tylko dostęp do aplikacji. Wypowiedzenie wymaga podpisanej kartki papieru.";

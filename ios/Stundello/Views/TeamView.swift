@@ -9,6 +9,7 @@ struct TeamView: View {
 
     @State private var showInvite = false
     @State private var opened: Invitation?
+    @State private var ending: Member?
     /// Einladungen an Adressen, die noch kein Konto in der Firma haben (Link per Mail).
     @State private var invitations: [Invitation] = []
     @AppStorage("schifta.team.mode") private var mode = 0
@@ -75,6 +76,12 @@ struct TeamView: View {
             .refreshable { await reload() }
             .task { await reload() }
             .onChange(of: showInvite) { _, on in if !on { Task { await reload() } } }
+            .sheet(item: $ending) { m in
+                EndSheet(what: .member(email: m.email, name: m.displayName),
+                         heirs: present.filter { $0.email.lowercased() != m.email.lowercased() }.map { (email: $0.email, name: $0.displayName) }) { await reload() }
+                    .environmentObject(state)
+                    .presentationDetents(Metrics.tall).schiftaSheet()
+            }
             .sheet(item: $opened) { i in
                 InvitationSheet(invitation: i) { await reload() }
                     .environmentObject(state)
@@ -131,7 +138,15 @@ struct TeamView: View {
         .accessibilityElement(children: .combine)
         // Die eigene Zeile führt zum eigenen Profil (Stefan, 26.12.2026, 11:01).
         if me { Button { Haptics.tap(); state.profileOpen = true } label: { content }.buttonStyle(PressStyle()) }
-        else { NavigationLink { PersonProfileView(member: m) } label: { content }.buttonStyle(PressStyle()) }
+        else {
+            NavigationLink { PersonProfileView(member: m) } label: { content }.buttonStyle(PressStyle())
+                // Lange halten (nur Leitung): Zugang beenden, mit Vorschau auf die geplanten Einsätze (Stefan, 30.12.2026, 05:17).
+                .contextMenu {
+                    if state.lens == .admin {
+                        Button(role: .destructive) { ending = m } label: { Label(T("Zugang beenden"), systemImage: "person.badge.minus") }
+                    }
+                }
+        }
     }
 
     /// Offene Einladungen: jede eine eigene runde Box. Antippen zeigt alle Einzelheiten.

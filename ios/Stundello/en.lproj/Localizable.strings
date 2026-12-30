@@ -3200,3 +3200,14 @@
 "Noch kein Auftraggeber in der Firma." = "No client in the company yet.";
 "Noch niemand im Team." = "Nobody on the team yet.";
 "Neu einladen" = "Invite someone new";
+"Objekt beenden" = "End this site";
+"Zugang beenden" = "End access";
+"%@ hat gerade eine Schicht laufen. Erst wenn sie beendet ist, geht es weiter." = "%@ has a shift running right now. This continues once it has ended.";
+"Es sind keine Einsätze mehr geplant." = "No more shifts are planned.";
+"1 geplanter Einsatz hängt daran" = "1 planned shift depends on it";
+"%d geplante Einsätze hängen daran" = "%d planned shifts depend on it";
+"Verlegen" = "Move them";
+"An welches Objekt?" = "To which site?";
+"Wer übernimmt?" = "Who takes over?";
+"Gearbeitete Zeiten und Protokolle bleiben bei der Firma." = "Worked hours and logs stay with the company.";
+"Das beendet nur den Zugang zur App. Eine Kündigung braucht ein unterschriebenes Blatt Papier." = "This only ends access to the app. A dismissal needs a signed sheet of paper.";

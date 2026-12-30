@@ -251,7 +251,7 @@ struct ObjectDetailView: View {
     /// Kein Bild am Objekt: das Gebäude steht frei, der Name in Tinte darunter.
     @State private var bareHero = false
 
-    private enum Sheet: String, Identifiable { case edit, task, plan, invite, money, people; var id: String { rawValue } }
+    private enum Sheet: String, Identifiable { case edit, task, plan, invite, money, people, end; var id: String { rawValue } }
     /// Vorgewählte Person beim Einteilen aus „Hinzufügen".
     @State private var planWho = ""
 
@@ -322,6 +322,8 @@ struct ObjectDetailView: View {
                         Button { sheet = .plan } label: { Label(T("Einsatz planen"), systemImage: "calendar.badge.plus") }
                         Button { sheet = .invite } label: { Label(T("Mitarbeiter einladen"), systemImage: "person.badge.plus") }
                         Button { openRoute() } label: { Label(T("Route"), systemImage: "arrow.triangle.turn.up.right.diamond") }
+                        // Objekt gekündigt oder aufgegeben (Stefan, 30.12.2026, 05:17): erst die Vorschau, dann das Ende.
+                        Button(role: .destructive) { sheet = .end } label: { Label(T("Objekt beenden"), systemImage: "archivebox") }
                     } label: {
                         HeadIcon("plus")
                     }
@@ -342,6 +344,7 @@ struct ObjectDetailView: View {
                         Task { try? await Task.sleep(for: .milliseconds(450)); sheet = .plan }
                     }
                 case .money: if let detail { EconomicsSheet(siteId: row.id, site: row.name, detail: detail) { await load() } }
+                case .end: EndSheet(what: .site(id: row.id, name: row.name)) { dismiss() }
                 }
             }
             .presentationDetents(s == .invite && inviteLook.sent ? [.height(430)] : Metrics.tall).schiftaSheet()
