@@ -880,6 +880,25 @@ struct DayTile: View {
 
 /// Die modulare Taste der Schichtkarte, gebaut wie die graue Zeile „Als Nächstes" (Stefan, 26.12.2026, 22:57): gleiche Form, gleiche Höhe,
 /// links die Kachel mit dem Tag. Läuft die Schicht, wird sie zur runden Taste mit schwingenden Balken und Uhr (22:59: „sieht geil aus").
+/// Ein Licht, das langsam um eine Taste läuft: zeigt „bereit" (blau) oder „läuft" (grün), ohne die Fläche zu färben.
+struct RunLine: View {
+    var tone: Color
+    var radius: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var still
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: still)) { c in
+            let turn = still ? 40 : c.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 5) / 5 * 360
+            let sweep = AngularGradient(stops: [
+                .init(color: tone.opacity(0.10), location: 0), .init(color: tone, location: 0.20), .init(color: tone.opacity(0.10), location: 0.45),
+                .init(color: tone.opacity(0.10), location: 0.55), .init(color: tone.opacity(0.85), location: 0.75), .init(color: tone.opacity(0.10), location: 1),
+            ], center: .center, angle: .degrees(turn))
+            RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(sweep, lineWidth: 2.5)
+                .shadow(color: tone.opacity(0.28), radius: 5)
+        }
+        .allowsHitTesting(false).accessibilityHidden(true)
+    }
+}
+
 struct LiveKey: View {
     static let tall: CGFloat = 66
     let shift: Shift?
@@ -899,7 +918,6 @@ struct LiveKey: View {
     /// Schrift und Zeichen auf den weißen Teilen der blauen Taste.
     static let deep = Color(hex: 0x2C7DD8)
     private var running: Bool { shift != nil && shift?.isPaused == false }
-    private var blue: Bool { !running }
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
@@ -907,7 +925,7 @@ struct LiveKey: View {
             Button(action: run) {
                 HStack(spacing: shift == nil ? 14 : 11) {
                     Group {
-                        if shift == nil { DayTile(date: day, size: 50, ground: blue ? Color.white : Palette.surface, onBlue: true) }
+                        if shift == nil { DayTile(date: day, size: 50, ground: Palette.surface) }
                         else if running { LiveBars(color: Palette.on, height: 18).frame(width: 20) }
                         else { Image(systemName: f.icon).font(.mark(18, .bold)).frame(width: 24) }
                     }
@@ -920,19 +938,25 @@ struct LiveKey: View {
                     Spacer(minLength: 4)
                     if shift == nil {
                         // Das Zeichen steht frei, ohne Kreis dahinter (Stefan, 26.12.2026, 23:22).
-                        Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "play.fill").font(.mark(21, .bold)) } }.frame(width: 34).padding(.trailing, 5)
+                        Group { if busy { ProgressView().tint(Palette.calm) } else { Image(systemName: "play.fill").font(.mark(21, .bold)).foregroundStyle(Palette.calm) } }.frame(width: 34).padding(.trailing, 5)
                     } else {
                         // Was der Tipp tut, als Wort in der Taste.
                         Group { if busy { ProgressView().tint(running ? Palette.ink : Self.deep) } else { Text(f.side).font(.pt(15, .semibold)).minimumScaleFactor(1).fixedSize() } }
-                            .foregroundStyle(running ? Palette.ink : Self.deep)
-                            .padding(.horizontal, 14).frame(height: 40).background(running ? Palette.lift : Color.white, in: Capsule()).layoutPriority(1)
+                            .foregroundStyle(Palette.ink)
+                            .padding(.horizontal, 14).frame(height: 40).background(Palette.lift, in: Capsule()).layoutPriority(1)
                     }
                 }
                 .lineLimit(1).minimumScaleFactor(0.75)
-                .foregroundStyle(blue ? Palette.startGlyph : Palette.ink)
+                .foregroundStyle(Palette.ink)
                 .padding(.leading, shift == nil ? 8 : 17).padding(.trailing, shift == nil ? 13 : 11)
                 .frame(maxWidth: .infinity, minHeight: shift == nil ? Self.tall : 60)
-                .background { if blue { StartGround(radius: shift == nil ? 24 : 30) } else { Capsule().fill(Palette.fill) } }
+                // Keine blaue Fläche mehr (Stefan, 31.12.2026, 00:45): ruhiger Grund, und um die Taste läuft ein Licht. Blau, solange
+                // sie bereit ist, grün, wenn die Schicht läuft; in der Pause steht es still.
+                .background {
+                    let r: CGFloat = shift == nil ? 24 : 30
+                    RoundedRectangle(cornerRadius: r, style: .continuous).fill(Palette.fill)
+                        .overlay { if shift == nil || running { RunLine(tone: running ? Palette.on : Palette.calm, radius: r) } }
+                }
                 .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             }
             .buttonStyle(PressStyle()).disabled(busy)

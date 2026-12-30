@@ -7,3 +7,5 @@
 - [x] 00:55 Blaue Tasten über Listen in der Verwaltung (M87, E13): Beanstandungen ohne große Taste, Unfall melden als ruhige graue Taste; das Plus oben bleibt.
 - Geprüft und schon erledigt, im alten Blatt nur nicht abgehakt: M11 (nur die Leitung sieht „Noch eine Schicht starten"), M18 (E-Mail-Vorschläge des iPhones), M25 (Kopf im Räume-Blatt), M81 (mit M76).
 - [x] 01:05 Android: Nellos Nachfrage mit Nein / Anders / Ja wie am iPhone, getipptes Ja oder Nein zählt. In „Mehr" stehen dort schon Linien-Zeichen.
+- [x] M97 (00:45) Zeile des neuen Objekts unter dem Container: nicht eingelassen, sondern normal weiß. Start-Taste „Schicht starten": keine blaue Fläche mehr; Idee: blaue Verlaufs-Linien laufen animiert um die Taste, so wie die grünen, wenn die Schicht läuft. → gebaut: Zeile als normale weiße Karte; Start-Taste auf ruhigem Grund mit dunkler Schrift, um die Taste läuft ein Licht (blau = bereit, grün = Schicht läuft, in der Pause keins). Ungesehen.
+- [x] M98 (00:46) Zeichen in den Listenzeilen minimal kleiner und dünner, wie die Zeichen der Menüleiste unten → gebaut (18 statt 20, normale Strichstärke).

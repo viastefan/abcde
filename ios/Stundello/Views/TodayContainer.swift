@@ -100,8 +100,8 @@ struct TodayContainer: View {
         }
         .padding(.horizontal, 16).padding(.vertical, 13)
         .frame(maxWidth: .infinity)
-        // Weiß in den Grund eingelassen wie die großen Zeichen, nicht farbig (Stefan, 31.12.2026, 00:02).
-        .background { Pressed(depth: 1.4) { RoundedRectangle(cornerRadius: 30, style: .continuous) } }
+        // Normale weiße Karte, nicht eingelassen (Stefan, 31.12.2026, 00:45).
+        .cardGround(30)
         .transition(.opacity)
     }
 
