@@ -29,10 +29,10 @@ export async function GET(req: Request) {
   if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const params = new URL(req.url).searchParams;
   const format = params.get("format") === "pdf" ? "pdf" : "csv";
-  const now = new Date();
-  const localToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-  const from = cleanDate(params.get("from")) || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
-  const to = cleanDate(params.get("to")) || localToday;
+  // Der Server läuft in UTC: ohne Berliner Datum fehlten nach Mitternacht die Schichten von heute.
+  const today = berlinDateStr(new Date());
+  const from = cleanDate(params.get("from")) || `${today.slice(0, 7)}-01`;
+  const to = cleanDate(params.get("to")) || today;
   // Feiner filtern (Stefan, 16.12.2026): Wochentage (1 = Montag), Uhrzeit des Beginns, Objekte.
   const days = new Set((params.get("days") || "").split(",").map(Number).filter((n) => n >= 1 && n <= 7));
   const clock = (v: string | null) => (v && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : "");

@@ -197,7 +197,7 @@ export default function InstallGuide({
         >
           Verstanden
         </button>
-        <Link
+        <Link prefetch={false}
           href="/app"
           onClick={onClose}
           className="w-full rounded-full py-2.5 text-center text-sm font-semibold text-soft transition hover:text-ink"

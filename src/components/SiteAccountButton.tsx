@@ -90,7 +90,7 @@ export default function SiteAccountButton({
 
   if (!me) {
     return (
-      <Link
+      <Link prefetch={false}
         href="/register"
         onClick={(e) => {
           // Desktop (Stefan, 16.12.2026): Anmeldung im eigenen Browser-Fenster, im gewaehlten Thema. Handy/blockiert: normal navigieren.
@@ -136,13 +136,13 @@ export default function SiteAccountButton({
             <span className="block truncate text-[14px] font-semibold text-soft">{me.email}</span>
           </span>
           <span className="im-sec block">
-            <Link href="/app" role="menuitem" className="im-row" onClick={() => setOpen(false)}>
+            <Link prefetch={false} href="/app" role="menuitem" className="im-row" onClick={() => setOpen(false)}>
               <span className="im-title min-w-0 flex-1">{t("site.account.app")}</span>
               <span className="im-ic" aria-hidden>
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" /></svg>
               </span>
             </Link>
-            <Link href="/app?settings=1" role="menuitem" className="im-row" onClick={() => setOpen(false)}>
+            <Link prefetch={false} href="/app?settings=1" role="menuitem" className="im-row" onClick={() => setOpen(false)}>
               <span className="im-title min-w-0 flex-1">{t("site.account.settings")}</span>
               <span className="im-ic" aria-hidden>
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" /></svg>

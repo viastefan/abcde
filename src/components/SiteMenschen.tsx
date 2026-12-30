@@ -61,7 +61,7 @@ export default function SiteMenschen() {
           ))}
         </div>
         <p className="mt-6 text-center" role="tabpanel">
-          <Link href={w.href} className="site-link text-[18px] font-bold">
+          <Link prefetch={false} href={w.href} className="site-link text-[18px] font-bold">
             {t(w.cta)}<Spitze />
           </Link>
         </p>

@@ -67,7 +67,7 @@ export default function FinaleHead(props: { introKey?: string; ctaKey?: string; 
         </div>
       </div>
       <div className="finale-acts">
-        <Link href={props.ctaHref ?? "/register?von=finale"} className="site-btn inline-flex h-12 items-center rounded-full px-7 text-[16px] font-bold transition">
+        <Link prefetch={false} href={props.ctaHref ?? "/register?von=finale"} className="site-btn inline-flex h-12 items-center rounded-full px-7 text-[16px] font-bold transition">
           {props.ctaKey ? t(props.ctaKey) : t("site.cta.start")}
         </Link>
         <button type="button" className="fa-pill" onClick={kopieren}>

@@ -122,7 +122,7 @@ export default function TeamLive({
       if (d && Array.isArray(d.team)) setLoaded({ team: d.team, isAdmin: Boolean(d.isAdmin) });
     };
     void load();
-    const t = everyActive(() => void load(), 60_000);
+    const t = everyActive(() => void load(), 60_000, true);
     return () => {
       alive = false;
       clearInterval(t);

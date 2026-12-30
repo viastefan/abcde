@@ -52,7 +52,7 @@ export default function KiHero() {
       <div className="kih-text">
         <h1>{serifLast(t("site.ki.h1"))}</h1>
         <p>{t("site.ki.lead")}</p>
-        <Link href="/register?von=ki" className="kih-cta">
+        <Link prefetch={false} href="/register?von=ki" className="kih-cta">
           {t("site.ki.cta")}
         </Link>
       </div>

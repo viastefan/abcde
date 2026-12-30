@@ -49,7 +49,7 @@ export default function BookCall({ className = "", label, direct = false }: { cl
       </button>
       {open && (
         <div className="book-call-pop absolute left-0 top-[calc(100%+10px)] z-40 w-[290px] rounded-[22px] p-2 text-left">
-          <Link href="/register" className="book-call-row block rounded-[16px] px-4 py-3" onClick={() => setOpen(false)}>
+          <Link prefetch={false} href="/register" className="book-call-row block rounded-[16px] px-4 py-3" onClick={() => setOpen(false)}>
             <span className="block text-[15.5px] font-semibold text-ink">{t("site.book.direct")}</span>
             <span className="mt-0.5 block text-[14px] font-medium text-soft">{t("site.book.directSub")}</span>
           </Link>

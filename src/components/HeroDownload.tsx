@@ -26,7 +26,7 @@ export default function HeroDownload({ className = "" }: { className?: string })
 
   if (!ready || platform === "desktop") {
     return (
-      <Link href="/download" className={cls}>
+      <Link prefetch={false} href="/download" className={cls}>
         {Down}
         {t("site.hero.app.desktop")}
       </Link>
@@ -35,7 +35,7 @@ export default function HeroDownload({ className = "" }: { className?: string })
   // Handy: direkt in den Store (iPhone: Apple-Zeichen, Android: Play-Zeichen). Bis die App dort steht: „Bald", mit dem Weg über den Browser.
   const ios = platform === "ios";
   return (
-    <Link href={ios ? APPSTORE_URL : PLAY_URL} className={cls}>
+    <Link prefetch={false} href={ios ? APPSTORE_URL : PLAY_URL} className={cls}>
       {ios ? <AppleMark size={18} /> : <PlayMark size={16} />}
       {t(ios ? (APPSTORE_DA ? "site.hero.app.ios.store" : "site.stores.bald.apple") : PLAY_DA ? "site.hero.app.android.store" : "site.stores.bald.play")}
     </Link>

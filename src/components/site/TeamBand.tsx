@@ -32,7 +32,7 @@ export default async function TeamBand({ href = "/register?von=marktplatz", knop
       {/* Drei Satzteile, drei Gruppen: jeweils ein Teil der Überschrift und seine Gruppe treten zusammen hervor. */}
       <h2>{teile.length === 3 ? teile.map((x, i) => <span key={i} className="tb-wort" style={{ ["--g" as string]: i }}>{x}{i < 2 ? ", " : ""}</span>) : titel}</h2>
       <p>{t("site.mp.team.p")}</p>
-      <Link href={href} className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">{t(knopf ?? "site.mp.join")}</Link>
+      <Link prefetch={false} href={href} className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">{t(knopf ?? "site.mp.join")}</Link>
     </section>
   );
 }

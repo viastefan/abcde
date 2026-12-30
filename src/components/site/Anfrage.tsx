@@ -194,7 +194,7 @@ export default function Anfrage({ seite = false }: { seite?: boolean } = {}) {
         <p className="af-hint af-chip">{L("empf")}</p>
         <h2>{L(empfehlung)}</h2>
         <p className="af-text">{empfehlung === "free" ? L("freeP") : empfehlung === "plus" ? L("plusP", { p: TEAM_PREIS_EUR_PRO_PERSON ?? "" }) : L("ultraP", { p: ULTRA_PREIS_EUR_PRO_PERSON ?? "" })}</p>
-        <div className="af-acts"><Link href={`/register?von=passt-${empfehlung}`} className="af-go" onClick={() => setOffen(false)}>{L("start")}</Link><button type="button" className="af-zweit" onClick={zuKontakt}>{L("sprechen")}</button></div>
+        <div className="af-acts"><Link prefetch={false} href={`/register?von=passt-${empfehlung}`} className="af-go" onClick={() => setOffen(false)}>{L("start")}</Link><button type="button" className="af-zweit" onClick={zuKontakt}>{L("sprechen")}</button></div>
       </div>
     );
   } else {

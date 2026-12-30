@@ -122,7 +122,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
             <div key={te.l} className="smx-teil">
               <p className="smx-l">{t(te.l)}</p>
               {te.p.map((u) => (
-                <Link key={u.href} href={u.href} tabIndex={mAuf === id ? 0 : -1} className={`smx-u${pathname === u.href ? " is-hier" : ""}`}>
+                <Link prefetch={false} key={u.href} href={u.href} tabIndex={mAuf === id ? 0 : -1} className={`smx-u${pathname === u.href ? " is-hier" : ""}`}>
                   <SiteIcon name={u.ico} size={44} />
                   <span><b>{t(u.k)}</b>{u.d && <small>{t(u.d)}</small>}</span>
                 </Link>
@@ -192,7 +192,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
       )}
       <header className="site-head sticky top-0 z-50 w-full text-ink">
         <div className="site-nav-in relative flex h-[56px] w-full items-center justify-between pl-3 pr-2.5 sm:pl-3.5 sm:pr-3 lg:pl-4">
-          <Link href="/" aria-label={t("site.nav.home")} className="shrink-0 min-[1180px]:mr-6">
+          <Link prefetch={false} href="/" aria-label={t("site.nav.home")} className="shrink-0 min-[1180px]:mr-6">
             <span className="site-brand relative top-[3px] inline-flex items-center gap-[6px]"><Logo size={20} /></span>
           </Link>
           <nav
@@ -211,14 +211,14 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
                       <div key={g} className="nav-mg-sp">
                         <p className="nav-mg-l">{t(`site.dd.g${g}`)}</p>
                         {FUNKTIONEN_SUB.filter((u) => u.g === g).map((u) => (
-                          <Link key={u.href} href={u.href} prefetch role="menuitem" onClick={() => setDdOffen(false)} className={pathname === u.href ? "is-hier" : ""}>
+                          <Link key={u.href} href={u.href} prefetch={false} role="menuitem" onClick={() => setDdOffen(false)} className={pathname === u.href ? "is-hier" : ""}>
                             <i className="dd-si"><SiteIcon name={u.ico} size={32} /></i>
                             <span><b>{t(u.key)}</b><small>{t(u.d)}</small></span>
                           </Link>
                         ))}
                       </div>
                     ))}
-                    <Link href="/funktionen" prefetch role="menuitem" onClick={() => setDdOffen(false)} className="nav-mg-karte">
+                    <Link href="/funktionen" prefetch={false} role="menuitem" onClick={() => setDdOffen(false)} className="nav-mg-karte">
                       <p className="nav-mg-l">{t("site.dd.g3")}</p>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src="/media/buero/buero-desktop-poster.webp?v=11" alt="" width={320} height={180} loading="lazy" decoding="async" draggable={false} />
@@ -238,7 +238,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
                     <div className="nav-mg-sp">
                       <p className="nav-mg-l">{t("site.rs.g1")}</p>
                       {RES_BILD.map((u) => (
-                        <Link key={u.href} href={u.href} prefetch role="menuitem" onClick={() => setResOffen(false)} className={`nav-rs-b${pathname === u.href ? " is-hier" : ""}`}>
+                        <Link key={u.href} href={u.href} prefetch={false} role="menuitem" onClick={() => setResOffen(false)} className={`nav-rs-b${pathname === u.href ? " is-hier" : ""}`}>
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={u.img} alt="" width={96} height={64} loading="lazy" decoding="async" draggable={false} />
                           <span><b>{t(u.k)}</b><small>{t(u.d)}</small></span>
@@ -248,13 +248,13 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
                     <div className="nav-mg-sp">
                       <p className="nav-mg-l">{t("site.rs.g2")}</p>
                       {RES_LINK.map((u) => (
-                        <Link key={u.href} href={u.href} prefetch role="menuitem" onClick={() => setResOffen(false)} className={`nav-rs-l${pathname === u.href ? " is-hier" : ""}`}>{t(u.k)}</Link>
+                        <Link key={u.href} href={u.href} prefetch={false} role="menuitem" onClick={() => setResOffen(false)} className={`nav-rs-l${pathname === u.href ? " is-hier" : ""}`}>{t(u.k)}</Link>
                       ))}
                     </div>
                     <div className="nav-mg-sp">
                       <p className="nav-mg-l">{t("site.rs.g3")}</p>
                       {RES_ICON.map((u) => (
-                        <Link key={u.href} href={u.href} prefetch role="menuitem" onClick={() => setResOffen(false)} className={pathname === u.href ? "is-hier" : ""}>
+                        <Link key={u.href} href={u.href} prefetch={false} role="menuitem" onClick={() => setResOffen(false)} className={pathname === u.href ? "is-hier" : ""}>
                           <i className="dd-si"><SiteIcon name={u.ico} size={32} /></i>
                           <span><b>{t(u.k)}</b><small>{t(u.d)}</small></span>
                         </Link>
@@ -266,7 +266,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
                 <Link
                   key={n.href}
                   href={n.href}
-                  prefetch
+                  prefetch={false}
                   className={`transition-colors duration-200 hover:text-ink${pathname === n.href ? " is-hier" : ""}`}
                 >
                   {t(navKey(n.href))}
@@ -276,7 +276,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
           </nav>
           <div className="ml-auto flex items-center gap-2.5 min-[1180px]:gap-3.5">
             <SiteCodeJoin />
-            <Link href="/docs" className="hidden text-[14px] font-[580] text-ink/80 transition-colors hover:text-ink min-[1180px]:inline-flex">
+            <Link prefetch={false} href="/docs" className="hidden text-[14px] font-[580] text-ink/80 transition-colors hover:text-ink min-[1180px]:inline-flex">
               {t("site.cta.docs")}
             </Link>
             <span className="hidden sm:contents"><SiteAccountButton /></span>
@@ -331,7 +331,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
                 <p className="smx-leer">{t("site.nav.notFound", { q: query })}</p>
               )}
               {results.map((n) => (
-                <Link key={n.href} href={n.href} className="smx-z">
+                <Link prefetch={false} key={n.href} href={n.href} className="smx-z">
                   {t(navKey(n.href))}
                 </Link>
               ))}
@@ -346,12 +346,12 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
                     { l: "site.rs.g3", p: RES_ICON.filter((u) => u.href !== "/kontakt").map((u) => ({ href: u.href, k: u.k, d: u.d, ico: u.ico })) },
                   ])
                 : (
-                  <Link key={n.href} href={n.href} className={`smx-z${pathname === n.href ? " is-hier" : ""}`} aria-current={pathname === n.href ? "page" : undefined}>
+                  <Link prefetch={false} key={n.href} href={n.href} className={`smx-z${pathname === n.href ? " is-hier" : ""}`} aria-current={pathname === n.href ? "page" : undefined}>
                     {t(navKey(n.href))}
                   </Link>
                 ),
               )}
-              <Link href="/kontakt" className={`smx-z${pathname === "/kontakt" ? " is-hier" : ""}`}>
+              <Link prefetch={false} href="/kontakt" className={`smx-z${pathname === "/kontakt" ? " is-hier" : ""}`}>
                 {t("site.nav.kontakt")}
               </Link>
             </nav>
@@ -359,8 +359,8 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
           <SiteLangSwitch className="sm-lang smx-lang" />
           {/* Kleben unten im Menü: auf niedrigen Bildschirmen läuft die Liste darunter durch, die Tasten sind nie abgeschnitten (27.12.2026). */}
           <div className="smx-acts">
-            <Link href="/login" className="smx-b2">{t("site.cta.login")}</Link>
-            <Link href="/register?von=menue" className="site-btn smx-b1">{t("site.cta.start")}</Link>
+            <Link prefetch={false} href="/login" className="smx-b2">{t("site.cta.login")}</Link>
+            <Link prefetch={false} href="/register?von=menue" className="site-btn smx-b1">{t("site.cta.start")}</Link>
           </div>
         </div>
       </header>

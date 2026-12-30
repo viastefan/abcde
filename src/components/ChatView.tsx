@@ -151,7 +151,7 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "read", with: openEmail }),
     }).then(() => void loadOverview());
-    const t = everyActive(() => void loadThread(openEmail), 15_000);
+    const t = everyActive(() => void loadThread(openEmail), 15_000, true);
     return () => clearInterval(t);
   }, [openEmail, loadThread, loadOverview, loadAnn]);
 

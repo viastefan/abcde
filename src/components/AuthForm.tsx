@@ -557,7 +557,7 @@ export default function AuthForm({
           auf der Seite (nicht mehr in der Karte), oben rechts die Doku
           mit kleinem Pop-up, ganz unten mittig die Datenschutz-Zeile. */}
       <div className="au-desk-top">
-        <Link
+        <Link prefetch={false}
           href="/"
           className="au-desk-logo"
           aria-label={t("auth.back")}
@@ -586,7 +586,7 @@ export default function AuthForm({
             <div id="au-docs-pop" className="au-docs-pop" role="dialog" aria-label={t("auth.docs")}>
               <p className="au-docs-h">{t("auth.docs")}</p>
               <p className="au-docs-p">{t("auth.docsHint")}</p>
-              <Link href="/docs" className="au-docs-go">
+              <Link prefetch={false} href="/docs" className="au-docs-go">
                 {t("auth.docsOpen")}
               </Link>
             </div>
@@ -626,7 +626,7 @@ export default function AuthForm({
                 <button type="button" className="au-primary" onClick={() => setFormOpen(true)} tabIndex={formOpen ? -1 : 0}>
                   {mode === "register" ? t("auth.createAccount") : t("auth.signIn")}
                 </button>
-                <Link href={switchHref} className="au-secondary" tabIndex={formOpen ? -1 : 0}>
+                <Link prefetch={false} href={switchHref} className="au-secondary" tabIndex={formOpen ? -1 : 0}>
                   {mode === "register" ? t("auth.signIn") : t("auth.createAccount")}
                 </Link>
             </div>
@@ -862,7 +862,7 @@ export default function AuthForm({
                   {busy ? <Spinner /> : step === "email" ? t("auth.requestCode") : register ? t("auth.createAccount") : t("auth.signIn")}
                 </button>
                 {step === "email" && (
-                  <Link href={switchHref} className="au-text-btn au-switch">
+                  <Link prefetch={false} href={switchHref} className="au-text-btn au-switch">
                     {switchLabel}
                   </Link>
                 )}
@@ -890,7 +890,7 @@ function RechtsText({ text, className, ruht = false }: { text: string; className
     <p className={`${className} au-recht`}>
       {text.split(/(\[[^\]]+\]\([a-z]+\))/).map((s, i) => {
         const m = /^\[([^\]]+)\]\(([a-z]+)\)$/.exec(s);
-        return m ? <Link key={i} href={`/${m[2]}`} tabIndex={ruht ? -1 : undefined}>{m[1]}</Link> : s;
+        return m ? <Link prefetch={false} key={i} href={`/${m[2]}`} tabIndex={ruht ? -1 : undefined}>{m[1]}</Link> : s;
       })}
     </p>
   );

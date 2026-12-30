@@ -57,7 +57,7 @@ export default function InstallButton({
   if (!canPrompt && !needsGuide) {
     if (variant === "login" || variant === "nav") return null;
     return (
-      <Link href="/app" className={cls}>
+      <Link prefetch={false} href="/app" className={cls}>
         {t("site.install.webapp")}
       </Link>
     );

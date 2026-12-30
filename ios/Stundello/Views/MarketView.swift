@@ -353,7 +353,7 @@ struct MarketView: View {
             while !Task.isCancelled {
                 await model.load(state)
                 if first { first = false; panel = .profile }
-                try? await Task.sleep(for: .seconds(12))
+                try? await Task.sleep(for: .seconds(45))
             }
         }
         .sheet(item: Binding(get: { openId.map { SheetId(id: $0) } }, set: { openId = $0?.id; if $0 == nil { model.error = nil; model.won = nil } })) { s in

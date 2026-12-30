@@ -181,7 +181,7 @@ export default function PreisSeite() {
                       <b>{euro(summe(id))} <small>{tx("monat")}</small></b>
                     </p>
                   )}
-                  <Link href={id === "free" ? "/register?von=preise" : `/register?von=preise&tarif=${id}`} className="px-cta">
+                  <Link prefetch={false} href={id === "free" ? "/register?von=preise" : `/register?von=preise&tarif=${id}`} className="px-cta">
                     {id === "free" ? tx("start") : tx("waehle", { n: def.name })}
                   </Link>
                 </div>

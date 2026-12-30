@@ -55,8 +55,8 @@ hier als „belegt“ steht.
 
 ## Backup-Stand (ehrlich)
 
-- Vorbereitet, **noch nicht eingerichtet**: tägliche verschlüsselte Kopie des Speichers auf Stefans Mac, 30 Tage
-  Stände, geprüftes Zurückholen (`scripts/sicherung.mjs`, `docs/datensicherung.md`). Bis dahin gibt es kein Backup.
+- Eingerichtet am 28.12.2026: tägliche verschlüsselte Kopie des Speichers auf Stefans Mac, 30 Tage
+  Stände, geprüftes Zurückholen (`scripts/sicherung.mjs`, `docs/datensicherung.md`).
 - Vorhanden: Datenauskunft je Person (`/api/privacy`, `/api/export`),
   Lohn- und Steuer-Exporte, Rückgängig je Import-Charge.
 

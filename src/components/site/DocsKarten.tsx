@@ -8,7 +8,7 @@ export default function DocsKarten({ seiten }: { seiten: (DocPage & { group: Doc
     <ul className="bgk dn-karten">
       {seiten.map((p) => (
         <li key={p.slug}>
-          <Link href={`/docs/${p.slug}`}>
+          <Link prefetch={false} href={`/docs/${p.slug}`}>
             {p.bild && <BlogBild src={p.bild} />}
             <span className="bgk-tx">
               <b>{p.title}</b>

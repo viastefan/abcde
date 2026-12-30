@@ -188,7 +188,7 @@ export default function SiteBento() {
           <div className="bt-tx">
             <h3>{t("site.bt.f.t")}</h3>
             <p>{t("site.uz.band")}</p>
-            <Link href="/wechsel" className="bt-link">{t("site.uz.btn")}<Pfeil /></Link>
+            <Link prefetch={false} href="/wechsel" className="bt-link">{t("site.uz.btn")}<Pfeil /></Link>
           </div>
         </article>
 
@@ -197,7 +197,7 @@ export default function SiteBento() {
           <div className="bt-tx">
             <h3>{t("site.bt.h.t")}</h3>
             <p>{t("site.bt.h.p")}</p>
-            <Link href="/download" className="bt-link">{t("site.bt.h.link")}<Pfeil /></Link>
+            <Link prefetch={false} href="/download" className="bt-link">{t("site.bt.h.link")}<Pfeil /></Link>
           </div>
           <div className="bt-vis bt-ein" aria-hidden>
             <Stadtplan />
@@ -216,7 +216,7 @@ export default function SiteBento() {
           <div className="bt-tx">
             <h3>{t("site.bt.g.t")}</h3>
             <p>{t("site.bt.g.p")}</p>
-            <Link href="/preise" className="bt-link">{t("site.bt.g.link")}<Pfeil /></Link>
+            <Link prefetch={false} href="/preise" className="bt-link">{t("site.bt.g.link")}<Pfeil /></Link>
           </div>
         </article>
       </div>

@@ -7,6 +7,7 @@ import { storePhoto } from "@/lib/photos";
 import { autoImageNow, fillStreetImages, listSites, shownImage, siteSlug, STOCK_IMAGES, stockFor, upsertSite } from "@/lib/sites";
 import { currentUser } from "@/lib/session";
 import { linkSite } from "@/lib/sitelink";
+import { reverse } from "@/lib/geocode";
 
 /**
  * Objekte (Sites): Firmenmitglieder lesen die Objekt-Daten (Bild +
@@ -38,12 +39,20 @@ export async function GET() {
   return NextResponse.json({ sites });
 }
 
-/** Nur Punkte im DACH-Raum, sonst wird die Adresse selbst nachgeschlagen. */
-function readSpot(v?: { lat?: unknown; lng?: unknown; street?: unknown; zip?: unknown; city?: unknown }) {
+/**
+ * Nur Punkte im DACH-Raum, sonst wird die Adresse selbst nachgeschlagen.
+ * Ein Treffer ohne Straße ist nur ein Ort („84503 Altötting"): die Ortsmitte liegt oft Kilometer neben dem Objekt
+ * und machte aus „am Parkplatz" ein „2,3 km entfernt" (Stefan, 29.12.2026). Dann merken wir uns den Ort, aber keinen Punkt.
+ * `here` heißt: die Leitung steht am Objekt und hat „Hier bin ich" getippt. Der Punkt gilt als genau.
+ */
+function readSpot(v?: { lat?: unknown; lng?: unknown; street?: unknown; zip?: unknown; city?: unknown; here?: unknown }) {
   const lat = Number(v?.lat), lng = Number(v?.lng);
   if (!v || !(lat > 45.5 && lat < 55.5 && lng > 5.5 && lng < 17.5)) return undefined;
   const t = (x: unknown, n: number) => (typeof x === "string" && x.trim() ? x.trim().slice(0, n) : undefined);
-  return { lat, lng, street: t(v.street, 120), zip: t(v.zip, 10), city: t(v.city, 80) };
+  const street = t(v.street, 120);
+  if (v.here === true) return { lat, lng, street, zip: t(v.zip, 10), city: t(v.city, 80), pinned: true };
+  if (!street) return { lat: 0, lng: 0, zip: t(v.zip, 10), city: t(v.city, 80) };
+  return { lat, lng, street, zip: t(v.zip, 10), city: t(v.city, 80) };
 }
 
 async function runPost(req: Request) {
@@ -58,7 +67,7 @@ async function runPost(req: Request) {
     address?: string;
     note?: string;
     /** Gewählter Treffer der Adresssuche. */
-    spot?: { lat?: unknown; lng?: unknown; street?: unknown; zip?: unknown; city?: unknown };
+    spot?: { lat?: unknown; lng?: unknown; street?: unknown; zip?: unknown; city?: unknown; here?: unknown };
     icon?: string;
     color?: string;
     imageDataUrl?: string;
@@ -76,15 +85,23 @@ async function runPost(req: Request) {
     imageUrl = await storePhoto(`tmax/sites/${company.id}`, body.imageDataUrl);
     if (!imageUrl) return NextResponse.json({ error: "Dieses Bild geht nicht. Nimm ein anderes Foto." }, { status: 400 });
   }
+  // „Hier bin ich": die Adresse zum Punkt suchen wir selbst, damit niemand tippen muss.
+  const spot = readSpot(body?.spot);
+  if (spot?.pinned && !spot.street) {
+    const found = await reverse(spot.lat, spot.lng);
+    if (found) Object.assign(spot, { street: found.street, zip: found.zip || spot.zip, city: found.city || spot.city });
+  }
+  const typed = String(body?.address || "").trim();
+  const address = typed || (spot?.pinned ? [spot.street, [spot.zip, spot.city].filter(Boolean).join(" ")].filter(Boolean).join(", ") : "") || undefined;
   const site = await upsertSite(company.id, {
     name,
-    address: body?.address,
+    address,
     note: body?.note,
     icon: body?.icon,
     color: body?.color,
     ...(imageUrl !== undefined ? { imageUrl } : {}),
   });
-  await linkSite(company.id, { name, address: body?.address, spot: readSpot(body?.spot) });
+  await linkSite(company.id, { name, address, spot });
   // Adresse erkannt oder importiert: Nello holt das Außenbild gleich (Google), sonst passt es nach Branche.
   if (!site.imageUrl && site.imageUrl !== "") await autoImageNow(company.id, name, site.address);
   const fresh = (await listSites(company.id)).find((x) => x.slug === site.slug) || site;

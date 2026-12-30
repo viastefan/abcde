@@ -48,7 +48,7 @@ const FRAGEN: [string, string][] = [
   ["Wo speichert Stundello meine Daten?", "Daten und Dateien liegen in Frankfurt am Main: die Daten bei Supabase, Fotos und Dokumente bei Vercel. Supabase sitzt in Singapur und den USA, Vercel in den USA. Beide können von dort zugreifen. Auch andere Dienstleister sitzen in den USA oder können von dort zugreifen. Grundlage dafür sind der Datenschutzrahmen EU-USA oder die Standardvertragsklauseln der EU."],
   ["Welche Daten bekommt die KI?", "Nello fragt, bevor ein Sprachmodell genutzt wird. Erlaubst du es, gehen deine Frage, deine Anhänge und die nötigen Firmendaten über Vercel an Anthropic in den USA. Ohne Erlaubnis antwortet Nello nach festen Regeln auf dem Stundello-Server."],
   ["Kann ich Stundenzettel und Lohnzettel als PDF herunterladen?", "Ja. Stundenzettel, Lohnzettel, Arbeitsvertrag, Lohn-Export, Steuer-Export und Protokolle gibt es als PDF. Jede Person lädt ihre eigenen Unterlagen, die Leitung die ihrer Firma."],
-  ["Wie lösche ich meine Daten?", "In den Einstellungen unter Datenschutz siehst du, was gespeichert ist, lädst deine Daten herunter und löschst dein Konto. Arbeitszeiten für eine Firma bleiben bei der Firma, solange das Gesetz es verlangt."],
+  ["Wie lösche ich meine Daten?", "In den Einstellungen unter Datenschutz siehst du, was gespeichert ist, lädst deine Daten herunter und löschst dein Konto. Arbeitszeiten für eine Firma bleiben bei der Firma, solange das Gesetz es verlangt. In unserer verschlüsselten Sicherung bleibt Gelöschtes noch etwa 30 Tage."],
   ["Nutzt Stundello meine Daten für Werbung?", "Nein. Stundello nutzt deine Daten nicht für Werbung und verkauft sie nicht. Werbe-Tracker gibt es nicht."],
   ["Wer kann im Betrieb was sehen?", "Die Leitung sieht die Daten ihrer Firma. Mitarbeiter sehen ihre eigenen Zeiten und Aufgaben, den Plan und den Team-Chat. Auftraggeber sehen nur ihre Objekte mit Kontrollen und Berichten."],
 ];
@@ -70,8 +70,8 @@ export default function DatenPage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <div className="sbn">
           <SbnKopf h1={<>Wo deine Daten liegen.</>} text="Offen gelegt: Speicherort, Dienstleister, was die KI erhält und wie du alles als PDF herunterlädst.">
-            <Link href="/register?von=daten" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Kostenlos starten</Link>
-            <Link href="/datenschutz" className="sbn-link">Datenschutz im Wortlaut</Link>
+            <Link prefetch={false} href="/register?von=daten" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Kostenlos starten</Link>
+            <Link prefetch={false} href="/datenschutz" className="sbn-link">Datenschutz im Wortlaut</Link>
           </SbnKopf>
 
           <SbnRahmen className="dtn-weg">

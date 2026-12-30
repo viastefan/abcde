@@ -56,8 +56,8 @@ export default function BerufePage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <div className="sbn brf">
           <SbnKopf h1={<>Für jeden Beruf gemacht. <span className="mpn-soft">Schwerpunkt Reinigung.</span></>} text="Überall, wo Teams an wechselnden Orten arbeiten. Am tiefsten ausgebaut ist Stundello für Reinigungsbetriebe.">
-            <Link href="/register?von=berufe" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Kostenlos starten</Link>
-            <Link href="/reinigung" className="sbn-link">Stundello für Reinigung</Link>
+            <Link prefetch={false} href="/register?von=berufe" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Kostenlos starten</Link>
+            <Link prefetch={false} href="/reinigung" className="sbn-link">Stundello für Reinigung</Link>
           </SbnKopf>
 
           <section className="sbn-sek sbn-los brf-rein">
@@ -69,8 +69,8 @@ export default function BerufePage() {
               </div>
             </div>
             <div className="sbn-acts">
-              <Link href="/reinigung" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Zur Reinigung</Link>
-              <Link href="/gebaeudereinigung" className="sbn-link">Gebäudereinigung</Link>
+              <Link prefetch={false} href="/reinigung" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Zur Reinigung</Link>
+              <Link prefetch={false} href="/gebaeudereinigung" className="sbn-link">Gebäudereinigung</Link>
             </div>
           </section>
 

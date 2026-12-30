@@ -70,8 +70,8 @@ export default function AblaufPage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, faqLd(FRAGEN)]) }} />
         <div className="sbn">
           <SbnKopf h1={<>So funktioniert es.</>} text="Drei Schritte: vom ersten Klick am Einsatzort bis zur Rechnung aus den Stunden.">
-            <Link href="/register?von=ablauf" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Kostenlos starten</Link>
-            <Link href="/demo-start" className="sbn-link">Demo ansehen</Link>
+            <Link prefetch={false} href="/register?von=ablauf" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Kostenlos starten</Link>
+            <Link prefetch={false} href="/demo-start" className="sbn-link">Demo ansehen</Link>
           </SbnKopf>
 
           <div className="abl">
@@ -104,8 +104,8 @@ export default function AblaufPage() {
               <p>Kein Verkaufsgespräch, keine Wartezeit: Stundello startet kostenlos im Browser.</p>
             </div>
             <div className="sbn-acts">
-              <Link href="/register" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Kostenlos starten</Link>
-              <Link href="/demo-start" className="sbn-link">Demo ansehen</Link>
+              <Link prefetch={false} href="/register" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Kostenlos starten</Link>
+              <Link prefetch={false} href="/demo-start" className="sbn-link">Demo ansehen</Link>
             </div>
           </section>
 

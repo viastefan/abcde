@@ -16,7 +16,7 @@ import { DEFAULT_SITE_RADIUS_M, type Company, type JobSite } from "./types";
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 /** Aus der Suche gewählter Ort: schon geprüft, keine zweite Abfrage nötig. */
-export type Spot = { lat: number; lng: number; street?: string; zip?: string; city?: string };
+export type Spot = { lat: number; lng: number; street?: string; zip?: string; city?: string; /** Von der Leitung am Objekt gesetzt: genau, auch ohne Straße. */ pinned?: boolean };
 
 export async function linkSite(companyId: string, input: { name: string; address?: string; spot?: Spot; old?: boolean }): Promise<void> {
   const name = input.name.trim().slice(0, 80);
@@ -35,9 +35,10 @@ export async function linkSite(companyId: string, input: { name: string; address
     city: spot?.city,
     lat: spot?.lat ?? 0,
     lng: spot?.lng ?? 0,
+    ...((spot as Spot | null)?.pinned ? { pinned: true } : {}),
   };
   const sites: JobSite[] = (company.sites || []).some((s) => same(s.name, name))
-    ? (company.sites || []).map((s) => (same(s.name, name) ? { ...s, ...place } : s))
+    ? (company.sites || []).map((s) => (same(s.name, name) ? { ...s, pinned: undefined, ...place } : s))
     : [...(company.sites || []), { id: randomUUID(), name, ...(input.old ? {} : { addedAt: new Date().toISOString() }), ...place, radiusM: DEFAULT_SITE_RADIUS_M }];
   await mergeCompany(company, { ...company, sites });
 }

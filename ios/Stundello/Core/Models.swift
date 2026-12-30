@@ -279,6 +279,31 @@ struct ShiftResponse: Decodable {
     var seal: ProtocolSeal?
 }
 
+/// Absage beim Schichtstart (409): Grund und, bei „zu weit weg", Objekt, Entfernung und Grenze (lib/startgate).
+struct StartRefusal: Decodable {
+    var error: String?
+    var reason: String?
+    var site: String?
+    var distanceM: Double?
+    var limitM: Double?
+    var lead: Bool?
+    var date: String?
+}
+
+/// Was `FarStartSheet` zeigt: „too-far", „need-location" oder „not-today".
+struct FarStart: Identifiable, Equatable {
+    var reason: String
+    var label: String
+    var site: String?
+    var distanceM: Double?
+    var limitM: Double?
+    var lead = false
+    /// Tag des geplanten Einsatzes (not-today), „2026-12-31".
+    var date: String?
+    var id: String { reason + "|" + label }
+    var place: String { (site ?? "").isEmpty ? label : (site ?? "") }
+}
+
 // MARK: - Aufgaben
 
 extension LossyList: Equatable where Element: Equatable {
@@ -507,11 +532,13 @@ struct CompanyInfo: Decodable, Equatable {
     var industry: String?
     /// Die Firma verlangt den Standort beim Schichtstart von Angestellten (Vorgabe: an).
     var locationRequired: Bool?
+    /// Wo eine Schicht starten darf: "objekt", "km" (bis 1 km) oder "frei" (lib/startgate).
+    var startRule: String?
     /// Ob diese Pflicht für mich gilt: nicht für die Leitung, nicht in der Beispiel-Firma.
     var mustLocate: Bool?
 
     static func == (lhs: CompanyInfo, rhs: CompanyInfo) -> Bool {
-        lhs.id == rhs.id && lhs.name == rhs.name && lhs.industry == rhs.industry && lhs.tarif == rhs.tarif && lhs.meinTarif == rhs.meinTarif && lhs.tarifVon == rhs.tarifVon && lhs.locationRequired == rhs.locationRequired && lhs.mustLocate == rhs.mustLocate && (lhs.sites?.items ?? []) == (rhs.sites?.items ?? [])
+        lhs.id == rhs.id && lhs.name == rhs.name && lhs.industry == rhs.industry && lhs.tarif == rhs.tarif && lhs.meinTarif == rhs.meinTarif && lhs.tarifVon == rhs.tarifVon && lhs.locationRequired == rhs.locationRequired && lhs.startRule == rhs.startRule && lhs.mustLocate == rhs.mustLocate && (lhs.sites?.items ?? []) == (rhs.sites?.items ?? [])
     }
 }
 

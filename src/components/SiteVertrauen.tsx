@@ -23,7 +23,7 @@ export default async function SiteVertrauen() {
           </div>
         ))}
       </div>
-      <Link href="/faq" className="site-link mt-12 inline-block text-[18px] font-bold">
+      <Link prefetch={false} href="/faq" className="site-link mt-12 inline-block text-[18px] font-bold">
         {t("site.vertrauen.link")}<Spitze />
       </Link>
     </section>

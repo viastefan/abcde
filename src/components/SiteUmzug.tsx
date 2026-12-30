@@ -313,10 +313,10 @@ export default function SiteUmzug({ cta = true, box = false }: { cta?: boolean; 
 
         {cta && (
           <div className="uz-cta">
-            <Link href="/register?von=umzug" className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[16px] font-bold transition">
+            <Link prefetch={false} href="/register?von=umzug" className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[16px] font-bold transition">
               {t("site.uz.btn")}
             </Link>
-            <Link href="/wechsel" className="site-arrow-link">
+            <Link prefetch={false} href="/wechsel" className="site-arrow-link">
               {t("site.uz.more")}<Spitze />
             </Link>
           </div>

@@ -32,7 +32,7 @@ export default function LiveWhere() {
     let off = false;
     const load = () => void fetch("/api/admin/live", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (!off && j) setRows(j.live || []); }).catch(() => undefined);
     load();
-    const id = everyActive(load, 30_000);
+    const id = everyActive(load, 30_000, true);
     window.addEventListener("schifta:live-tick", load);
     return () => { off = true; window.clearInterval(id); window.removeEventListener("schifta:live-tick", load); };
   }, []);

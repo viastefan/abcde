@@ -34,7 +34,7 @@ export default function KontoLoeschenPage() {
             Öffne die Einstellungen, dann Datenschutz, dann „Konto löschen“. Gib zur Bestätigung deine
             E-Mail-Adresse ein. Das geht in der App für iPhone und Android und im Browser.
           </p>
-          <Link
+          <Link prefetch={false}
             href="/login"
             className="mt-6 inline-flex h-12 items-center rounded-full bg-ink px-7 text-[16px] font-bold text-paper transition active:scale-[0.98]"
           >
@@ -45,7 +45,7 @@ export default function KontoLoeschenPage() {
           <p className={p}>
             Kommst du nicht mehr in dein Konto, schreib uns von der Adresse, mit der du angemeldet bist. Die
             Adresse steht im{" "}
-            <Link href="/impressum" className="font-bold text-link underline-offset-4 hover:underline">
+            <Link prefetch={false} href="/impressum" className="font-bold text-link underline-offset-4 hover:underline">
               Impressum
             </Link>
             . Wir löschen innerhalb von 30 Tagen und bestätigen es dir.
@@ -72,7 +72,7 @@ export default function KontoLoeschenPage() {
 
           <p className={`${p} mb-20`}>
             Mehr dazu steht in der{" "}
-            <Link href="/datenschutz" className="font-bold text-link underline-offset-4 hover:underline">
+            <Link prefetch={false} href="/datenschutz" className="font-bold text-link underline-offset-4 hover:underline">
               Datenschutzerklärung
             </Link>
             .

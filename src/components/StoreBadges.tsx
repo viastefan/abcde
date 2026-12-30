@@ -31,7 +31,7 @@ export default function StoreBadges({ className = "", ganz = false }: { classNam
       {stores.map(({ k, da, url, mark }) => {
         const inhalt = !da && ganz ? <>{mark}<span><b>{t(`site.stores.bald.${k}`)}</b></span></> : <>{mark}<span><small>{t(da ? `site.stores.${k}.s` : `site.stores.${k}.bald`)}</small><b>{t(`site.stores.${k}.b`)}</b></span></>;
         return da
-          ? <Link key={k} href={url} className="store-badge" aria-label={`${t(`site.stores.${k}.s`)} ${t(`site.stores.${k}.b`)}`}>{inhalt}</Link>
+          ? <Link prefetch={false} key={k} href={url} className="store-badge" aria-label={`${t(`site.stores.${k}.s`)} ${t(`site.stores.${k}.b`)}`}>{inhalt}</Link>
           : <span key={k} className="store-badge ist-bald">{inhalt}</span>;
       })}
     </div>

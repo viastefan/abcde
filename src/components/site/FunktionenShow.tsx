@@ -70,7 +70,7 @@ export default function FunktionenShow() {
             <div className="fk-tx">
               <h2>{t(`site.fs.${x}`)}</h2>
               <p>{t(`site.fs.${x}.p`)}</p>
-              <Link href="/demo-start?as=free" className="fk-t">{t("site.mp.try")}</Link>
+              <Link prefetch={false} href="/demo-start?as=free" className="fk-t">{t("site.mp.try")}</Link>
             </div>
             <div className="fk-bild fe">
               <FensterLeiste titel={t(`site.fs.${x}`)} />

@@ -165,7 +165,7 @@ export default function FaqPage() {
       <section className="mt-16 sm:mt-20">
         <p className="max-w-xl text-soft">
           Deine Frage fehlt?{" "}
-          <Link href="/kontakt" className="font-bold text-ink transition hover:opacity-70">
+          <Link prefetch={false} href="/kontakt" className="font-bold text-ink transition hover:opacity-70">
             Schreib uns
           </Link>
           , Stefan und Ramon antworten persönlich.

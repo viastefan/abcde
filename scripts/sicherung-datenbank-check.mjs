@@ -69,10 +69,23 @@ try {
   check("Alles wieder da, Neueres bleibt", r.code === 0 && await zahl() === 452 && await wert(user) === '{"name":"Später"}' && await wert("tmax/viele/7.json") === '{"i":"x"}' && (await list({ token: STORE })).blobs.length === 1, r.out);
   run(["zurueck", "--in-den-speicher", `--nur=${user}`, "--ueberschreiben"], ZIEL);
   check("Mit --ueberschreiben wird ersetzt", await wert(user) === '{"name":"Neu"}');
+  const zugang = { SICHERUNG_DATENBANK: url.replace(/\/\/[^@]*@/, "//stundello_sicherung@"), SICHERUNG_DATENBANK_PASSWORT: "cd".repeat(32) };
+  r = run(["datenbank"], zugang);
+  check("Zugang fehlt noch: klare Meldung", r.code === 1 && /kennt den Zugang der Sicherung noch nicht/.test(r.out), r.out);
+  const sql = run(["zugang-sql"], zugang).out;
+  await db.unsafe(sql); await db.unsafe(sql);
+  check("Eigener Zugang angelegt, Passwort steht nicht im Befehl", /Dort liegen 452/.test(run(["datenbank"], zugang).out) && !sql.includes(zugang.SICHERUNG_DATENBANK_PASSWORT) && run(["datenbank"], { ...zugang, SICHERUNG_DATENBANK_PASSWORT: "ef".repeat(32) }).code === 1, sql);
+  r = run(["sichern"], { ...zugang, SICHERUNG_ORDNER: join(dir, "zugang") });
+  check("Sichern mit dem eigenen Zugang", r.code === 0 && /452 Einträge/.test(r.out), r.out);
+  const leser = postgres(zugang.SICHERUNG_DATENBANK, { password: zugang.SICHERUNG_DATENBANK_PASSWORT, ssl: false, max: 1 });
+  const verboten = await Promise.all(["insert into stundello.records (path) values ('x')", "update stundello.records set raw = 'x'", "delete from stundello.records"].map((q) => leser.unsafe(q).then(() => false, (e) => e.code === "42501")));
+  await leser.end();
+  check("Der Zugang kann nichts ändern", verboten.every(Boolean) && await zahl() === 452);
   r = run(["sichern"], { SICHERUNG_DATENBANK: url.replace(/@(localhost|127\.0\.0\.1)(:\d+)?/, "@127.0.0.1:1") });
   check("Datenbank nicht erreichbar: kein Stand", r.code === 1 && readdirSync(join(dir, "ablage", "staende")).length === 3, r.out);
 } finally {
   await db`delete from stundello.records`;
+  await db.unsafe("do $x$ begin if exists (select 1 from pg_roles where rolname = 'stundello_sicherung') then drop owned by stundello_sicherung; drop role stundello_sicherung; end if; end $x$");
   await db.end(); server.kill(); rmSync(dir, { recursive: true, force: true });
 }
 console.log(bad ? `${bad} Fehler` : "Alles bestanden");

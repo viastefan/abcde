@@ -58,10 +58,12 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
 
     /// Aktueller Punkt als Body für die API (`lat`, `lng`, `accuracy`),
     /// oder `nil` ohne Erlaubnis bzw. ohne Fix nach acht Sekunden.
-    func currentPoint() async -> [String: Any]? {
+    /// `fresh`: neu messen und bis zu 8 Sekunden warten. Der gemerkte Punkt war bis zu zwei Minuten alt, im Auto sind das
+    /// schnell zwei Kilometer (Stefan, 29.12.2026: am Parkplatz und trotzdem „2,3 km entfernt"). Jetzt gilt er nur 20 Sekunden.
+    func currentPoint(fresh: Bool = false) async -> [String: Any]? {
         guard isAllowed, fixContinuation == nil else { return nil }
         // Letzter bekannter Punkt reicht, wenn er frisch ist – Start ohne Wartezeit.
-        if let last = manager.location, abs(last.timestamp.timeIntervalSinceNow) < 120, last.horizontalAccuracy >= 0, last.horizontalAccuracy <= 150 {
+        if !fresh, let last = manager.location, abs(last.timestamp.timeIntervalSinceNow) < 20, last.horizontalAccuracy >= 0, last.horizontalAccuracy <= 150 {
             var point: [String: Any] = ["lat": last.coordinate.latitude, "lng": last.coordinate.longitude, "accuracy": last.horizontalAccuracy]
             if last.sourceInformation?.isSimulatedBySoftware == true { point["simulated"] = true }
             return point
@@ -72,7 +74,7 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
             let generation = fixGeneration
             manager.requestLocation()
             Task { @MainActor [weak self] in
-                try? await Task.sleep(nanoseconds: 2_500_000_000)
+                try? await Task.sleep(nanoseconds: fresh ? 8_000_000_000 : 2_500_000_000)
                 guard let self, self.fixGeneration == generation else { return }
                 self.finishFix(lat: nil, lng: nil, accuracy: nil)
             }
@@ -127,8 +129,12 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
 
 extension View {
     /// Hinweis, wenn die Firma den Standort beim Schichtstart verlangt und er nicht erlaubt ist.
-    func locationBlockAlert(_ state: AppState) -> some View {
-        alert(T("Standort einschalten"), isPresented: Binding(get: { state.locationBlocked }, set: { state.locationBlocked = $0 })) {
+    func locationBlockAlert(_ state: AppState, far: Bool = false) -> some View {
+        // Nur die Hauptansicht zeigt das Blatt „Nicht am Objekt": zwei Blätter aus demselben Stand stören sich.
+        sheet(item: Binding(get: { far ? state.farStart : nil }, set: { if far { state.farStart = $0 } })) { info in
+            FarStartSheet(info: info).environmentObject(state)
+        }
+        .alert(T("Standort einschalten"), isPresented: Binding(get: { state.locationBlocked }, set: { state.locationBlocked = $0 })) {
             Button(T("Einstellungen öffnen")) {
                 if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
             }

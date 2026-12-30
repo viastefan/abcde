@@ -104,7 +104,7 @@ struct LiveView: View {
             // Solange die Seite sichtbar ist: alle 20 Sekunden den Stand holen.
             while !Task.isCancelled {
                 await load()
-                try? await Task.sleep(nanoseconds: 20_000_000_000)
+                try? await Task.sleep(nanoseconds: 30_000_000_000)
             }
         }
     }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { everyActive } from "@/lib/active";
 
 /**
  * Registriert den Service Worker (nur im Browser, still im Hintergrund)
@@ -71,7 +72,8 @@ export default function PwaRegister() {
       }
     };
     void checkVersion();
-    const versionTimer = window.setInterval(() => void checkVersion(), 3 * 60_000);
+    // Nur, solange jemand da ist (lib/active): ein vergessenes Fenster fragte sonst Tag und Nacht alle drei Minuten.
+    const versionTimer = everyActive(() => void checkVersion(), 10 * 60_000);
     if (!("serviceWorker" in navigator)) {
       window.addEventListener("pageshow", onVisible);
       window.addEventListener("focus", onVisible);
@@ -96,7 +98,7 @@ export default function PwaRegister() {
         .then((r) => {
           reg = r;
           r.update().catch(() => {});
-          interval = window.setInterval(() => r.update().catch(() => {}), 5 * 60_000);
+          interval = everyActive(() => r.update().catch(() => {}), 30 * 60_000);
           window.addEventListener("pageshow", onVisible);
           window.addEventListener("focus", onVisible);
           document.addEventListener("visibilitychange", onVisible);

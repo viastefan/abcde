@@ -99,7 +99,7 @@ export default function SiteKi({ more = true }: { more?: boolean }) {
         </div>
 
         {more && (
-          <Link href="/ki" className="site-arrow-link kx-more">
+          <Link prefetch={false} href="/ki" className="site-arrow-link kx-more">
             {t("site.ki.more")}<Spitze />
           </Link>
         )}

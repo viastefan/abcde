@@ -1,6 +1,7 @@
 /**
  * Prüft den Betreiber-Bereich von außen (nur gegen eine lokale Fassung mit SCHIFTA_OTP_DEV_ECHO=1):
  *   npx tsx scripts/betreiber-check.ts http://localhost:3415
+ * Braucht einen frischen Datenordner (SCHIFTA_DATA_DIR): der letzte Schritt sperrt den Zugang für 15 Minuten.
  * Ohne Adresse: nur die Rechen-Prüfung der Einmal-Codes (RFC 6238).
  */
 import { checkTotp, codeAt } from "../src/lib/totp";

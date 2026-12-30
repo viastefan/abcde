@@ -157,6 +157,7 @@ const sections: Section[] = [
       "Belege zu Marktplatz-Aufträgen mit den Steuerangaben bleiben zehn Jahre, soweit das Gesetz es verlangt, auch wenn du dein Konto löschst.",
       "Arbeitszeiten für eine Firma bleiben bei der Firma, solange das Gesetz es verlangt: nach dem Mindestlohngesetz zwei Jahre, für Steuer und Lohn länger. Löscht ein Inhaber seine Firma, erledigen wir das innerhalb von 30 Tagen. Bis dahin lässt es sich zurücknehmen.",
       "Anfragen über Chat, Formular oder WhatsApp behalten wir, solange wir sie für die Antwort und das weitere Gespräch brauchen. Du kannst jederzeit verlangen, dass wir sie löschen.",
+      "Gelöschtes bleibt noch etwa 30 Tage in unserer Sicherung. Sie ist verschlüsselt und dient nur dazu, Daten nach einem Ausfall wiederherzustellen. Danach verschwindet es auch dort.",
     ],
   },
   {
@@ -170,6 +171,7 @@ const sections: Section[] = [
     title: "Sicherheit",
     paragraphs: [
       "Die Verbindung zu Stundello ist immer verschlüsselt. Wer was sieht, regeln Rollen. Die Angaben für den Marktplatz liegen zusätzlich verschlüsselt bei uns. Das Arbeitsprotokoll ist gegen nachträgliche Änderungen gesichert, wie auf der Seite Sicherheit beschrieben.",
+      "Damit bei einem Ausfall nichts verloren geht, sichern wir Daten und Dateien täglich. Die Kopie liegt verschlüsselt auf einem Gerät des Verantwortlichen, getrennt von Supabase und Vercel.",
       "Als Betreiber sehen wir, welche Konten und Firmen es gibt, wann sie angelegt wurden und ob unsere Mails rausgehen. Dieser Bereich öffnet sich nur mit einem zweiten Schutz, und jeder Blick hinein wird protokolliert. Passwörter, Codes, Lohn- und Gesundheitsdaten zeigt er nicht.",
     ],
   },
@@ -200,7 +202,7 @@ export default function DatenschutzPage() {
 
       <PageHero
         title="Datenschutz"
-        text="Was Stundello speichert, wo es liegt und wofür es genutzt wird. Stand: 28. Dezember 2026."
+        text="Was Stundello speichert, wo es liegt und wofür es genutzt wird. Stand: 30. Dezember 2026."
       />
 
       <section className="mt-10 w-full sm:mt-14">
@@ -226,12 +228,12 @@ export default function DatenschutzPage() {
         ))}
         <p className="mt-4 text-[15px] leading-[1.6] text-soft">
           Mehr zur Prüfsicherheit:{" "}
-          <Link href="/sicherheit" className="font-semibold text-primary transition hover:text-primary/75">
+          <Link prefetch={false} href="/sicherheit" className="font-semibold text-primary transition hover:text-primary/75">
             So bleibt dein Nachweis fälschungssicher<Spitze />
           </Link>
           <br />
           Konto loswerden:{" "}
-          <Link href="/konto-loeschen" className="font-semibold text-primary transition hover:text-primary/75">
+          <Link prefetch={false} href="/konto-loeschen" className="font-semibold text-primary transition hover:text-primary/75">
             So löschst du dein Konto<Spitze />
           </Link>
         </p>

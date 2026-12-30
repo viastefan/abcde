@@ -134,8 +134,8 @@ export default function WunschGarantie({ art = "start" }: { art?: "start" | "pre
         <p className="wg-p">{x.p}</p>
         <p className="wg-preis"><b>{euro(GARANTIE_EUR)}</b><span>{x.einmal}<br />{x.rund}</span></p>
         <div className="wg-acts">
-          <Link href="/register?von=garantie" className="wg-los">{x.knopf}</Link>
-          {art !== "seite" && <Link href="/garantie" className="wg-mehr">{x.mehr}<Spitze /></Link>}
+          <Link prefetch={false} href="/register?von=garantie" className="wg-los">{x.knopf}</Link>
+          {art !== "seite" && <Link prefetch={false} href="/garantie" className="wg-mehr">{x.mehr}<Spitze /></Link>}
         </div>
       </div>
       <Buehne />

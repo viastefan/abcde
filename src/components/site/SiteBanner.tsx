@@ -39,8 +39,8 @@ export default function SiteBanner() {
         <h2>{t("site.bn.h")}</h2>
         <p>{t("site.bn.p")}</p>
         <div className="bn-act">
-          <Link href="/register" className="bn-a">{t("site.bn.a")}</Link>
-          <Link href="/konnektoren" className="bn-b">{t("site.finale.agent")}</Link>
+          <Link prefetch={false} href="/register" className="bn-a">{t("site.bn.a")}</Link>
+          <Link prefetch={false} href="/konnektoren" className="bn-b">{t("site.finale.agent")}</Link>
         </div>
       </div>
     </section>
