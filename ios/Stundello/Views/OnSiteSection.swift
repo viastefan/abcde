@@ -479,7 +479,7 @@ private struct SupplyPickSheet: View {
                     HStack(spacing: 12) {
                         AvenIris(size: 36, mood: reading ? .thinking : .idle).frame(width: 36, height: 36)
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(reading ? T("Nello liest das Etikett") : T("Flasche fotografieren")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                            Text(reading ? T("Nello liest das Etikett") : T("Flasche scannen")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
                             Text(T("Nello trägt Name, Tuchfarbe und Hinweise ein.")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
                         }
                         Spacer(minLength: 0)
@@ -528,7 +528,14 @@ private struct SupplyPickSheet: View {
             }.padding(Metrics.pagePadding).padding(.top, 16)
         }
         .pageBackground().scrollDismissesKeyboard(.interactively)
-        .fullScreenCover(isPresented: $camera) { CameraView { image, _ in camera = false; if let image { read(image) } }.ignoresSafeArea() }
+        // Live-Scan statt nur Foto: die Farbe steht schon im Bild; passt sie zu einer Tuchfarbe, ist sie gleich gewählt.
+        .fullScreenCover(isPresented: $camera) {
+            LiveScanView { image, found in
+                camera = false
+                if let c = found?.cloth { s.cloth = c }
+                if let image { read(image) }
+            }
+        }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             SaveBar(enabled: !s.name.trimmingCharacters(in: .whitespaces).isEmpty) {
                 var out = s
