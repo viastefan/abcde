@@ -699,6 +699,7 @@ struct CalendarNewEntrySheet: View {
     }
 
     @State private var open = ""
+    @State private var hearing = false
 
     private var dayStrip: [Date] {
         let c = Calendar.current, today = c.startOfDay(for: Date()), picked = c.startOfDay(for: day)
@@ -711,7 +712,23 @@ struct CalendarNewEntrySheet: View {
     private var missingWhat: Bool { site.isEmpty && what.trimmingCharacters(in: .whitespaces).isEmpty }
 
     var body: some View {
-        FormSheet(title: T("Einsatz planen"), button: T("Einplanen"), ready: canSave, busy: busy, error: error, go: save) {
+        FormSheet(title: T("Einsatz planen"), button: T("Einplanen"), ready: canSave, busy: busy, error: error, quiet: hearing, go: save) {
+            // Sagen statt tippen (Stefan, 30.12.2026, 14:19): „Kerstin morgen von 6 bis 10 in der Praxis" füllt alles darunter.
+            // Was im Blatt schon gewählt ist, fragt Nello nicht noch einmal. Von Hand geht es weiter wie bisher.
+            if isLead {
+                NelloFill(topic: "einsatz", hint: T("Kerstin morgen von 6 bis 10 in der Praxis"), live: $hearing, known: {
+                    var k: [String: Any] = [:]
+                    if let m = members.first(where: { $0.email == who }) { k["who"] = m.name ?? m.email }
+                    if !site.isEmpty { k["siteName"] = site }
+                    return k
+                }) { f in
+                    if let n = f.words("who"), let m = members.first(where: { ($0.name ?? "") == n }) { who = m.email }
+                    if let d = f.words("date").flatMap({ Fmt.date(fromDayKey: $0) }) { day = d }
+                    let s = f.words("startTime") ?? timeFormat.string(from: start), e = f.words("endTime") ?? timeFormat.string(from: end)
+                    apply(s, e)
+                    if let n = f.words("siteName"), state.sites.contains(where: { $0.name == n }) { site = n }
+                }
+            }
             // Alles auf einen Blick statt hinter Zeilen (Stefan, 26.12.2026, 13:32): wer, wann, wo. Die Zeit steht groß in der Farbe des
             // gewählten Objekts, die Angaben sind die Tasten.
             if isLead { part(T("Wer")) { faces } }
