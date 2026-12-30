@@ -25,14 +25,15 @@ import { addDays, entryConflicts, loadPeople, planningSettings } from "@/lib/ass
 import { platformKey, callAnthropic, TASK_TIER, textOf } from "@/lib/ai/config";
 import { SCHIFTA_MASTER_PROMPT } from "@/lib/ai/master-prompt";
 import { aiPlanOf, type AiPlan } from "@/lib/ai/plan";
-import { dateFromText, parseRules, type PendingAction } from "@/lib/ai/rules";
+import { dateFromText, onlyOwnShifts, parseRules, shiftAnswer, shiftQuestion, type AskedShift, type PendingAction } from "@/lib/ai/rules";
+import { reportSource } from "@/lib/shift-check-load";
 import { askIntent, SAY, smallTalk, toRuleText, type Ask } from "@/lib/ai/rule-lang";
 import { LANG_LOCALE, type Lang } from "@/lib/i18n/core";
 import { getServerLang } from "@/lib/i18n/server";
 import { letterOf } from "@/lib/rooms-data";
 import { tasksFor } from "@/lib/task-index";
 import { byPriority, withRooms } from "@/lib/task-rooms";
-import { shiftsAt } from "@/lib/workdata";
+import { entriesAt, shiftsAt } from "@/lib/workdata";
 import { takeAiCall, usedToday } from "@/lib/ai/usage";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
@@ -126,6 +127,9 @@ export async function POST(req: Request) {
   if (Array.isArray(body.history)) body.history = body.history.filter((h: { text?: unknown }) => !(typeof h?.text === "string" && ownHealth(h.text)));
   const before = Array.isArray(body.history) ? body.history[body.history.length - 1] : null;
   const last = before?.role === "assistant" && typeof before.text === "string" ? before.text.slice(0, 300) : undefined;
+  // Fragen zu Schichten beantwortet allein die Schicht-Bestätigung, nie ein Sprachmodell (L4).
+  const shiftReply = !body.files && !body.images ? await aboutShifts(ctx, typed) : null;
+  if (shiftReply) return NextResponse.json({ mode: "daten", plan: planInfo(plan), reply: shiftReply });
   // Kurze, klare Fragen zu den eigenen Daten beantwortet der Server selbst: sofort, genau und ohne eine Frage vom Kontingent zu nehmen.
   const quick = !voice && typed.length <= 70 && !body.files && !body.images ? askIntent(typed) : null;
   if (quick && (quick !== "who" || /arbeit|work|pracuj|работа/i.test(typed))) {
@@ -460,6 +464,28 @@ async function storePending(ctx: McpContext, list: PendingAction[]): Promise<Sto
 const SELF_HURT = /\b(ich|mir|mich|hatte|habe|bin)\b[^.!?]{0,40}\b(unfall|verletzt|verletzung|gestürzt|krankgeschrieben|schwanger|arbeitsunfähig|operiert)\b|\barbeitsunfall\b|\b(i|i'm|i am)\b[^.!?]{0,30}\b(injured|accident|pregnant)\b/i;
 function ownHealth(text: string): boolean {
   return Boolean(detectSick(text)) || SELF_HURT.test(text);
+}
+
+/** Die Leitung sieht alle Schichten der Firma, alle anderen nur die eigenen. */
+async function aboutShifts(ctx: McpContext, text: string): Promise<string | null> {
+  const team = await teamOf(ctx.company);
+  const me = ctx.user.email.toLowerCase();
+  const q = shiftQuestion(text, berlinToday(), team, me);
+  if (!q) return null;
+  const lang = await getServerLang();
+  if (!ctx.isAdmin && q.email && q.email !== me) return onlyOwnShifts(lang);
+  const who = team.filter((p) => (ctx.isAdmin ? !q.email || p.email === q.email : p.email === me));
+  const report = await reportSource(ctx.company);
+  const day = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date(iso));
+  const found: AskedShift[] = [];
+  for (const p of who) {
+    const all = await shiftsAt(ctx.company.id, p.email);
+    const hit = all.filter((s) => s.status === "done" && !s.importBatchId && !s.correctsShiftId && day(s.startAt) >= q.from && day(s.startAt) <= q.to);
+    if (!hit.length) continue;
+    const entries = await entriesAt(ctx.company.id, p.email);
+    for (const s of hit) found.push({ email: p.email, name: p.name, label: s.label, startAt: s.startAt, endAt: s.endAt, minutes: Math.round(netMs(s) / 60_000), report: report(s, { plan: entries, others: all }), approval: s.approval?.status });
+  }
+  return shiftAnswer(q, found, lang);
 }
 
 async function teamOf(company: Company) {

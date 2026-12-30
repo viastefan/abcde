@@ -8,7 +8,9 @@ import { listAmendments, type Amendment } from "./amendments";
 import { companyById, companyMembers } from "./company";
 import { berlinDateStr } from "./planist";
 import { listProtocol, logShiftEvent, shortChecksum, verifyProtocol, type ProtocolEntry } from "./protocol";
-import { checkSentence, checkShift, type ShiftCheck } from "./shift-check";
+import { checkSentence, checkShift } from "./shift-check";
+import { reportSource } from "./shift-check-load";
+import type { ShiftReport } from "./shift-check-report";
 import { listJson, updateJson } from "./store";
 import { netMs, type Company, type Shift, type StoredUser } from "./types";
 import { berlinDay, rateOn, SINCE_ALWAYS } from "./wage-terms";
@@ -17,18 +19,19 @@ import { entriesAt, shiftsAt } from "./workdata";
 
 export type CheckedShift = {
   id: string; email: string; name: string; startAt: string; endAt?: string; label?: string;
-  check: ShiftCheck; note?: { text: string; at: string }; approval?: "freigegeben" | "zurueck";
+  check: ShiftReport; note?: { text: string; at: string }; approval?: "freigegeben" | "zurueck";
 };
 
 export async function checkedShifts(company: Company, person: Pick<StoredUser, "email" | "name">, days: number): Promise<CheckedShift[]> {
   const since = berlinDay(new Date(Date.now() - days * 86_400_000));
   const [shifts, plan] = await Promise.all([shiftsAt(company.id, person.email), entriesAt(company.id, person.email)]);
+  const report = await reportSource(company);
   return shifts
     .filter((s) => s.status === "done" && !s.importBatchId && berlinDateStr(s.startAt) >= since)
     .sort((a, b) => b.startAt.localeCompare(a.startAt))
     .map((s) => ({
       id: s.id, email: person.email.toLowerCase(), name: person.name, startAt: s.startAt, endAt: s.endAt, label: s.label,
-      check: checkShift(s, { sites: company.sites, plan, others: shifts }),
+      check: report(s, { plan, others: shifts }),
       ...(s.checkNote ? { note: s.checkNote } : {}),
       ...(s.approval ? { approval: s.approval.status === "freigegeben" ? "freigegeben" as const : "zurueck" as const } : {}),
     }));

@@ -7,6 +7,7 @@ import { useT } from "@/lib/i18n/client";
 import type { Amendment } from "@/lib/amendments";
 import type { CheckedShift, FixView, ReceiptView, WageTermsView } from "@/lib/protection";
 import type { CheckPoint } from "@/lib/shift-check";
+import ShiftReportBox from "./ShiftReportBox";
 
 /**
  * Lohn und Zeiten geschützt (Stefan, 16.12.2026). Unter „Löhne" und
@@ -34,9 +35,10 @@ const main = "w-full rounded-full bg-ink py-3 text-[16px] font-semibold text-pap
 const quiet = "w-full py-2 text-[15px] font-semibold text-soft disabled:opacity-50";
 
 export function usePretty() {
-  const { t, locale } = useT();
+  const { t, locale, lang } = useT();
   return {
     t,
+    lang,
     euro: (v: number) => v.toLocaleString(locale, { style: "currency", currency: "EUR" }),
     day: (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }),
     clock: (iso: string) => new Date(iso).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }),
@@ -175,10 +177,11 @@ function AnswerSheet({ a, name, onClose, onDone }: { a: Amendment | null; name: 
 
 function ShiftRow({ s, lead, reload }: { s: CheckedShift; lead: boolean; reload: () => void }) {
   const f = usePretty();
+  const found = s.check.texts[f.lang].findings;
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
-  const hints = s.check.points.filter((p) => p.level === "hinweis");
+  const look = s.check.verdict === "ansehen";
   const say = async () => {
     const e = await send({ action: "explain", shiftId: s.id, text }, f.t("wages.failed"));
     setError(e);
@@ -190,19 +193,15 @@ function ShiftRow({ s, lead, reload }: { s: CheckedShift; lead: boolean; reload:
         <span className="min-w-0">
           <span className="block truncate text-[16px] font-semibold">{lead ? s.name : s.label || f.t("prot.noPlace")}</span>
           <span className="block text-[14px] font-medium text-soft">{lead && s.label ? `${s.label}, ` : ""}{f.short(s.startAt)}</span>
-          {!open && hints.length > 0 && <span className="mt-1 block text-[15px] font-semibold">{f.point(hints[0])}{hints.length > 1 ? f.t("prot.more", { n: hints.length - 1 }) : ""}</span>}
+          {!open && found.length > 0 && <span className="mt-1 block text-[15px] font-semibold">{found[0]}{found.length > 1 ? f.t("prot.more", { n: found.length - 1 }) : ""}</span>}
         </span>
-        <span className={`shrink-0 rounded-full px-3 py-1 text-[14px] font-semibold ${hints.length ? "bg-paper text-ink" : "wage-chip-done"}`}>{f.t(hints.length ? "prot.look" : "prot.fits")}</span>
+        <span className={`shrink-0 rounded-full px-3 py-1 text-[14px] font-semibold ${look ? "bg-paper text-ink" : "wage-chip-done"}`}>{f.t(look ? "prot.look" : "prot.fits")}</span>
       </button>
       {open && (
         <div className="mt-3">
-          <ul className="flex flex-col gap-1.5 text-[15px] font-medium">
-            {s.check.points.map((p) => (
-              <li key={p.code} className={p.level === "hinweis" ? "font-semibold" : "text-soft"}>{f.point(p)}</li>
-            ))}
-          </ul>
+          <ShiftReportBox check={s.check} />
           {s.note && <p className="mt-3 text-[15px] font-semibold">{f.t("prot.said", { text: s.note.text })}</p>}
-          {!lead && hints.length > 0 && !s.note && (
+          {!lead && look && !s.note && (
             <div className="mt-3 flex gap-2">
               <input value={text} onChange={(e) => setText(e.target.value)} placeholder={f.t("prot.explainPh")} aria-label={f.t("prot.explainPh")} className="h-11 min-w-0 flex-1 rounded-full bg-paper px-4 text-[16px] font-semibold outline-none placeholder:text-soft" />
               <button type="button" disabled={text.trim().length < 3} onClick={() => void say()} className="rounded-full bg-ink px-5 text-[15px] font-semibold text-paper disabled:opacity-50">{f.t("prot.sendShort")}</button>

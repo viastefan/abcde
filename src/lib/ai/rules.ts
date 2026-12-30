@@ -10,12 +10,16 @@
  *   „Mach Plan-Vorschläge für nächste Woche"        → Plan-Vorschläge
  *   „Wer arbeitet heute?"                           → Antwort aus dem Plan
  *
+ * „Gab es gestern Auffälligkeiten?"                  → Schicht-Bestätigung (unten)
+ *
  * Reine Mustererkennung, keine Modellaufrufe.
  */
 import { addDays } from "../assignment";
 import { weekdayOf } from "../types";
 import { draftAnnouncement } from "../ansage-draft";
 import { draftFromText } from "./site-text";
+import { LANG_LOCALE, type Lang } from "../i18n/core";
+import type { ShiftReport } from "../shift-check-report";
 
 export type RulePerson = { name: string; email: string };
 export type RuleSite = { id: string; name: string };
@@ -290,4 +294,113 @@ export function parseRules(opts: {
       ? `Das habe ich nicht ganz verstanden. Sag es mir zum Beispiel so:\n\n${where ? `„Plane ${who} morgen 8–12 Uhr, ${where}“` : "„Neues Objekt: Praxis Sommer, Hauptstr. 5, Landshut“"}\n„Neue Aufgabe: Fenster putzen morgen“\n„Wer arbeitet heute?“`
       : `Das habe ich nicht ganz verstanden. Frag mich zum Beispiel:\n\n„Welche Aufgaben sind offen?“${where ? `\n„Notiz an ${where}: Seife fehlt“` : ""}`,
   };
+}
+
+/* ── Schichten: die Leitung fragt, Nello liest die Schicht-Bestätigung vor (Stefan, 30.12.2026, L4) ──────────────
+ * Feste Regel, immer vor jedem Sprachmodell. Quelle ist allein lib/shift-check-report.ts (aus gespeicherten Daten
+ * und Protokoll). Krankmeldungen, Unfälle und Lohn kommen darin nicht vor und werden hier nicht beantwortet. */
+
+export type ShiftQuestion = {
+  kind: "issues" | "log" | "early";
+  from: string;
+  to: string;
+  /** Kein Tag genannt: die letzten sieben Tage. */
+  open: boolean;
+  email?: string;
+};
+
+export type AskedShift = { email: string; name: string; label?: string; startAt: string; endAt?: string; minutes: number; report: ShiftReport; approval?: "freigegeben" | "zurueck" };
+
+const SHIFT_WORD = /schicht|einsatz|einsätze|shift|zmian|смен/;
+const ASK_EARLY = /\bwer\b.{0,40}\bfrüh(er)?\b.{0,30}(beendet|aufgehört|feierabend|gegangen|schluss|fertig)|\bwer\b.{0,20}(hat|ist).{0,20}früh(er)? (beendet|gegangen|fertig)|\bwho\b.{0,30}(finished|left|ended|stopped).{0,20}early|\bkto\b.{0,40}wcześniej|кто.{0,40}раньше/u;
+const ASK_LOG = /(was|alles).{0,30}protokolliert|protokoll.{0,30}(schicht|einsatz)|(schicht|einsatz).{0,30}protokoll|what.{0,30}(logged|recorded)|co.{0,30}(zapisan|zarejestrowan)|что.{0,30}(записано|зафиксировано|в протоколе)/u;
+const ASK_ISSUES = /auffällig|(alles|hat alles).{0,30}(gepasst|geklappt|in ordnung)|(fehler|problem|meldung|beanstandung)\w*.{0,40}(schicht|einsatz)|(schicht|einsatz).{0,40}(fehler|problem|meldung|beanstandung|gepasst|gelaufen|passt)|(anything|something).{0,15}(unusual|wrong)|(issues?|problems?).{0,30}shift|shift.{0,30}(issues?|problems?|fine|go)|nieprawidłow|(problem|uwag)\S*.{0,30}zmian|zmian\S*.{0,30}(problem|uwag|w porządku)|(проблем|замечани|нарушен)\S*.{0,30}смен|смен\S*.{0,30}(проблем|замечани|нарушен|в порядке)/u;
+
+const WEEKDAYS: [RegExp, number][] = [
+  [/montag|monday|poniedział|понедельник/, 0], [/dienstag|tuesday|wtorek|вторник/, 1], [/mittwoch|wednesday|środ[aę]|среду?\b/, 2], [/donnerstag|thursday|czwartek|четверг/, 3],
+  [/freitag|friday|piątek|пятниц/, 4], [/samstag|saturday|sobot|суббот/, 5], [/sonntag|sunday|niedziel|воскресен/, 6],
+];
+
+function pastRange(t: string, today: string): { from: string; to: string; open: boolean } {
+  const one = (d: string) => ({ from: d, to: d, open: false });
+  if (/vorgestern|day before yesterday|przedwczoraj|позавчера/.test(t)) return one(addDays(today, -2));
+  if (/gestern|yesterday|wczoraj|вчера/.test(t)) return one(addDays(today, -1));
+  if (/heute|today|dzisiaj|dziś|сегодня/.test(t)) return one(today);
+  const monday = addDays(today, -weekdayOf(today));
+  if (/letzten? woche|last week|zeszł\S* tygodni|прошл\S* недел/.test(t)) return { from: addDays(monday, -7), to: addDays(monday, -1), open: false };
+  if (/diese[rn]? woche|this week|tym tygodni|этой недел/.test(t)) return { from: monday, to: today, open: false };
+  const dm = /(\d{1,2})\.(\d{1,2})\.(\d{4})?/.exec(t);
+  if (dm) {
+    let d = `${dm[3] || today.slice(0, 4)}-${pad(Number(dm[2]))}-${pad(Number(dm[1]))}`;
+    if (!dm[3] && d > today) d = `${Number(today.slice(0, 4)) - 1}${d.slice(4)}`;
+    return one(d);
+  }
+  const day = WEEKDAYS.find(([re]) => re.test(t));
+  if (day) return one(addDays(today, -((weekdayOf(today) - day[1] + 7) % 7)));
+  return { from: addDays(today, -6), to: today, open: true };
+}
+
+/** Ist das eine Frage zu Schichten? Befehle („Melde …", „Notiz: …") und alles zu Lohn oder Gesundheit sind es nie. */
+export function shiftQuestion(text: string, today: string, people: RulePerson[], me: string): ShiftQuestion | null {
+  const t = text.toLowerCase().trim();
+  if (!t || t.length > 200 || t.includes(":")) return null;
+  if (/^(neue|neues|melde|meldung|besonderes|notiz|notiere|schreib|sag|plane|leg|lege|erstell|frag|mach|ansage)\b/.test(t)) return null;
+  if (/lohn|gehalt|verdient|geld|salary|wage|krank|unfall|sick|accident|startet nicht|nicht starten|ich habe ein problem/.test(t)) return null;
+  const kind = ASK_EARLY.test(t) ? "early" : ASK_LOG.test(t) ? "log" : ASK_ISSUES.test(t) ? "issues" : null;
+  if (!kind) return null;
+  // „Auffällig" allein reicht nicht: es braucht eine Frage oder das Wort Schicht.
+  if (!/\?$/.test(t) && !SHIFT_WORD.test(t) && !/^(was|wer|gab|gibt|war|ist|hat|zeig|what|who|did|any|was|co|kto|czy|что|кто|были?|есть)(\s|$)/.test(t)) return null;
+  const named = people.find((p) => {
+    const first = p.name.split(" ")[0].toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return first.length > 1 && new RegExp(`(^|[^\\p{L}])${first}(s|'s|’s)?(?![\\p{L}])`, "u").test(t);
+  });
+  const own = /\b(mein(er|e|em|en)?|my|moj\S*)\b|(^|\s)мо(ей|я|ю|их)(\s|$)/u.test(t);
+  return { kind, ...pastRange(t, today), ...(named ? { email: named.email.toLowerCase() } : own ? { email: me.toLowerCase() } : {}) };
+}
+
+const TALK: Record<Lang, { none: string; noEarly: string; more: (n: number) => string; fine: (n: number) => string; ok: string; back: string; wait: string; own: string; span: string }> = {
+  de: { none: "Dazu habe ich keine beendete Schicht gefunden.", noEarly: "Niemand hat früher beendet.", more: (n) => `Weitere Schichten: ${n}`, fine: (n) => `Ohne Auffälligkeiten: ${n}`, ok: "Freigegeben", back: "Zurückgeschickt", wait: "Noch nicht freigegeben", own: "Du siehst hier nur deine eigenen Schichten.", span: "Letzte 7 Tage" },
+  en: { none: "I found no finished shift for that.", noEarly: "Nobody ended early.", more: (n) => `More shifts: ${n}`, fine: (n) => `Nothing unusual: ${n}`, ok: "Approved", back: "Sent back", wait: "Not approved yet", own: "You can only see your own shifts here.", span: "Last 7 days" },
+  pl: { none: "Nie znalazłem zakończonej zmiany.", noEarly: "Nikt nie skończył wcześniej.", more: (n) => `Pozostałe zmiany: ${n}`, fine: (n) => `Bez uwag: ${n}`, ok: "Zatwierdzona", back: "Odesłana", wait: "Jeszcze niezatwierdzona", own: "Widzisz tu tylko własne zmiany.", span: "Ostatnie 7 dni" },
+  ru: { none: "Завершённых смен не нашлось.", noEarly: "Никто не закончил раньше.", more: (n) => `Ещё смен: ${n}`, fine: (n) => `Без замечаний: ${n}`, ok: "Подтверждена", back: "Возвращена", wait: "Ещё не подтверждена", own: "Здесь ты видишь только свои смены.", span: "Последние 7 дней" },
+};
+
+/** Der Hinweis für alle ohne Leitung, die nach anderen fragen. */
+export const onlyOwnShifts = (lang: Lang) => TALK[lang].own;
+
+export function shiftAnswer(q: ShiftQuestion, shifts: AskedShift[], lang: Lang): string {
+  const say = TALK[lang];
+  const locale = LANG_LOCALE[lang];
+  const at = (iso: string) => new Date(iso).toLocaleTimeString(locale, { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" });
+  const head = (s: AskedShift) => [
+    s.name.split(" ")[0], s.label, new Date(s.startAt).toLocaleDateString(locale, { timeZone: "Europe/Berlin", weekday: "short", day: "numeric", month: "short" }),
+    `${at(s.startAt)}–${s.endAt ? at(s.endAt) : "…"}`,
+  ].filter(Boolean).join(", ");
+  const list = [...shifts].sort((a, b) => b.startAt.localeCompare(a.startAt));
+  const span = q.open ? `${say.span}.\n` : "";
+  if (!list.length) return span + say.none;
+  const block = (s: AskedShift, lines: string[]) => [head(s), ...lines.map((l) => `• ${l}`)].join("\n");
+
+  if (q.kind === "early") {
+    const early = list.flatMap((s) => {
+      const i = s.report.items.filter((x) => x.level === "finding").findIndex((x) => x.code === "early.end");
+      return i < 0 ? [] : [block(s, [s.report.texts[lang].findings[i]])];
+    });
+    return span + (early.length ? early.join("\n\n") : say.noEarly);
+  }
+  if (q.kind === "log") {
+    const out = list.slice(0, 5).map((s) => {
+      const t = s.report.texts[lang];
+      return block(s, [`${Math.floor(s.minutes / 60)} h ${pad(s.minutes % 60)} min`, ...t.findings, ...t.notes, ...t.facts, s.approval === "freigegeben" ? say.ok : s.approval === "zurueck" ? say.back : say.wait]);
+    });
+    if (list.length > 5) out.push(say.more(list.length - 5));
+    return span + out.join("\n\n");
+  }
+  const look = list.filter((s) => !s.report.ok);
+  const fine = list.filter((s) => s.report.ok);
+  if (!look.length) return span + fine.slice(0, 6).map((s) => block(s, [s.report.texts[lang].title, ...s.report.texts[lang].notes])).join("\n\n") + (fine.length > 6 ? `\n\n${say.fine(fine.length - 6)}` : "");
+  const out = look.slice(0, 6).map((s) => block(s, s.report.texts[lang].findings));
+  if (look.length > 6) out.push(say.more(look.length - 6));
+  if (fine.length) out.push(say.fine(fine.length));
+  return span + out.join("\n\n");
 }

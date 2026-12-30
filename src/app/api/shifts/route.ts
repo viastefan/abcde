@@ -1,4 +1,6 @@
 import { logShiftCheck } from "@/lib/protection";
+import { tellLeadsShiftDone } from "@/lib/shift-check-notify";
+import { plannedFor, REPORT_TOLERANCE_MIN } from "@/lib/shift-check-report";
 import { clientStop } from "@/lib/client-gate";
 import { healSites } from "@/lib/sitelink";
 import { randomUUID } from "crypto";
@@ -65,6 +67,12 @@ function cleanCloseout(
     byName: user.name,
     at: new Date().toISOString(),
   };
+}
+
+async function tellLeads(user: SessionUser, shift: Shift): Promise<void> {
+  const me = await findUser(user.email).catch(() => null);
+  const company = await companyOfShift(me, shift).catch(() => null);
+  if (company) await tellLeadsShiftDone(company, user, shift).catch(() => undefined);
 }
 
 /** Hinweis an den Admin, wenn ein Start außerhalb des Orts-Radius lag. */
@@ -329,6 +337,9 @@ export async function POST(req: Request) {
     runAfter(async () => {
       const admins = (await companyMembers(company.id).catch(() => [])).filter((m) => m.memberRole === "admin").map((m) => m.email.toLowerCase());
       const at = new Date(shift.startAt).toLocaleTimeString("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" });
+      const planned = plannedFor(shift, await listEntries(user.email).catch(() => []));
+      const early = planned ? Math.round((planned.from - Date.parse(shift.startAt)) / 60_000) : 0;
+      const hint = early > REPORT_TOLERANCE_MIN ? `. ${early} min früher als geplant, bitte bei der Freigabe bestätigen` : "";
       for (const to of new Set([company.ownerEmail.toLowerCase(), ...admins])) {
         if (to === mine) continue;
         await notifyUser({
@@ -336,7 +347,7 @@ export async function POST(req: Request) {
           companyId: company.id,
           kind: "shift.start",
           title: `${(user.name || user.email).split(" ")[0]} hat den Dienst begonnen`,
-          body: `${shift.label || "Ohne Objekt"}, seit ${at} Uhr`,
+          body: `${shift.label || "Ohne Objekt"}, seit ${at} Uhr${hint}`,
         }).catch(() => undefined);
       }
     });
@@ -607,6 +618,7 @@ export async function PATCH(req: Request) {
       );
       await flagAdmin({ me: user, company, flag });
       after(() => logShiftCheck(user, shift));
+      after(() => tellLeads(user, shift));
       const game = await gameFeedbackForStop(user, shift);
       return NextResponse.json({ shift, ...sealOf(entry), ...(game ? { game } : {}) });
     }
@@ -644,23 +656,7 @@ export async function PATCH(req: Request) {
       const where = shift.label ? `, ${shift.label}` : "";
       const { pushToUser } = await import("@/lib/push");
       await pushToUser({ userEmail: user.email, kind: "shift.done", title: "Schicht beendet", body: `${dur} gearbeitet${where}` }).catch(() => 0);
-      const meRec = await findUser(user.email).catch(() => null);
-      const company = await companyOfShift(meRec, shift).catch(() => null);
-      const owner = company?.ownerEmail?.toLowerCase();
-      if (owner && owner !== user.email.toLowerCase()) {
-        // Was die Leitung gleich wissen will: früher fertig, Lohn der Schicht.
-        const { dayRows } = await import("@/lib/timesheet");
-        const row = (await dayRows(company!, berlinDateStr(shift.startAt), user.email).catch(() => [])).find((r) => r.id === shift.id);
-        const extra = `${row?.early ? `, ${row.early} min früher fertig` : ""}${row?.wage ? `. Lohn ${row.wage.toLocaleString("de-DE", { style: "currency", currency: "EUR" })}` : ""}`;
-        await notifyUser({
-          userEmail: owner,
-          companyId: company!.id,
-          kind: "shift.done",
-          title: `${(user.name || user.email).split(" ")[0]} hat die Schicht beendet`,
-          body: `${dur}${where}${extra}`,
-          ref: { type: "time", id: shift.id, email: user.email.toLowerCase() },
-        }).catch(() => undefined);
-      }
+      await tellLeads(user, shift);
     });
     return NextResponse.json({ shift, ...sealOf(entry), ...(game ? { game } : {}) });
   }

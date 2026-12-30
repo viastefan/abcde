@@ -7,7 +7,8 @@ import { leadsOf } from "@/lib/shift-request";
 import { liveAllowed } from "@/lib/location-consent";
 import { effectiveVisibility } from "@/lib/location-visibility";
 import { currentUser } from "@/lib/session";
-import { deleteJson, getJson, listJson, putJson } from "@/lib/store";
+import { deleteJson, getJson, listJson, putJson, updateJson } from "@/lib/store";
+import type { ReportShift } from "@/lib/shift-check-report";
 import type { LivePosition, Shift } from "@/lib/types";
 
 /** Erst ab so vielen Minuten außerhalb gibt es den Hinweis; so viel Luft über dem Radius (GPS springt). */
@@ -91,6 +92,9 @@ export async function POST(req: Request) {
       position.awayNotified = Boolean(same && before.awayNotified);
       if (!position.awayNotified && Date.now() - new Date(position.awaySince!).getTime() >= AWAY_MIN * 60_000) {
         position.awayNotified = true;
+        // Bleibt an der Schicht: die Bestätigung für die Leitung nennt es später (lib/shift-check-report).
+        const flag = { at: position.at, distanceM: match.distanceM };
+        await updateJson<ReportShift>(`${shiftPrefix(user.email)}${active.id}.json`, (s) => (s ? { ...s, away: [...(s.away || []), flag].slice(-10) } : undefined)).catch(() => undefined);
         const km = match.distanceM >= 1000 ? `${(match.distanceM / 1000).toFixed(1).replace(".", ",")} km` : `${match.distanceM} m`;
         const mine = user.email.toLowerCase();
         for (const lead of (await leadsOf(company)).filter((e) => e !== mine)) {
