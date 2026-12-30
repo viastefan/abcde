@@ -338,6 +338,7 @@ struct MaterialOrderRow: Decodable, Identifiable, Equatable {
     var urgent: Bool?
     var status: String?
     var createdAt: String?
+    var statusAt: String?
 }
 struct MaterialResponse: Decodable { var orders: LossyList<MaterialOrderRow>? }
 
@@ -347,13 +348,15 @@ struct MaterialNativeView: View {
     @State private var loaded = false
     @State private var failed = false
     @State private var start: Start?
+    @State private var showHistory = false
     private struct Ok: Decodable {}
     private struct Start: Identifiable { let id = UUID(); let label: String? }
 
     var body: some View {
         AreaShell(title: T("Material"), loaded: loaded, isEmpty: items.isEmpty, failed: failed,
                   icon: "i3d-putzmittel", emptyTitle: T("Alles da?"), emptyText: T("Tippe an, was fehlt."), emptyMore: AnyView(quick), onRefresh: load) {
-            ForEach(items) { o in order(o) }
+            ForEach(items.filter { !isOld($0) }) { o in order(o) }
+            history
             VStack(alignment: .leading, spacing: 14) {
                 Text(T("Fehlt noch etwas?")).sectionHead()
                 quick
@@ -363,6 +366,31 @@ struct MaterialNativeView: View {
         .toolbar { HeadItem(.topBarTrailing) { Button { start = Start(label: nil) } label: { HeadIcon("plus") }.accessibilityLabel(T("Neu")) } }
         .sheet(item: $start) { st in MaterialNewSheet(first: st.label, onDone: { Task { await load() } }).presentationDetents(Metrics.tall).schiftaSheet() }
         .task { await load() }
+    }
+
+    /// Länger als einen Tag „Ist da": gehört in den Verlauf.
+    private func isOld(_ o: MaterialOrderRow) -> Bool {
+        guard o.status == "erledigt", let since = ISODate.parse(o.statusAt ?? o.createdAt) else { return false }
+        return Date().timeIntervalSince(since) > 86_400
+    }
+
+    /// Eingeklappt; ein Tipp zeigt alles, was längst da ist.
+    @ViewBuilder
+    private var history: some View {
+        let old = items.filter { isOld($0) }
+        if !old.isEmpty {
+            Button { Haptics.tap(); withAnimation(.schifta) { showHistory.toggle() } } label: {
+                HStack(spacing: 8) {
+                    Text(T("Verlauf")).sectionHead()
+                    CountPill(old.count)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.down").font(.mark(13, .bold)).foregroundStyle(Palette.faint).rotationEffect(.degrees(showHistory ? 180 : 0))
+                }
+                .frame(minHeight: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(PressStyle()).padding(.top, 14)
+            if showHistory { ForEach(old) { o in order(o).transition(.opacity) } }
+        }
     }
 
     /// Das Häufigste als vier weiße Felder zum Antippen, dann ist das Blatt schon gefüllt; darunter die eine Taste über die ganze Breite.
@@ -438,7 +466,7 @@ struct MaterialNativeView: View {
         }
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)
         .cardGround(26)
-        .opacity(done ? 0.7 : 1)
+        .opacity(isOld(o) ? 0.7 : 1)
         .contextMenu {
             if state.lens == .admin {
                 ForEach([("offen", T("Offen")), ("bestellt", T("Bestellt")), ("erledigt", T("Erledigt"))], id: \.0) { st in
@@ -454,7 +482,17 @@ struct MaterialNativeView: View {
     }
 
     private func setStatus(_ o: MaterialOrderRow, _ s: String) {
-        Task { do { let _: Ok = try await state.api.request("PATCH", "api/materials", body: ["id": o.id, "action": "status", "status": s]); await load() } catch { state.notice = state.handle(error) } }
+        // Der Verlauf läuft sofort weiter; neu geladen wird erst, wenn die Bewegung fertig ist.
+        if let i = items.firstIndex(where: { $0.id == o.id }) {
+            withAnimation(.schifta) { items[i].status = s; items[i].statusAt = ISO8601DateFormatter().string(from: Date()) }
+        }
+        Task {
+            do {
+                let _: Ok = try await state.api.request("PATCH", "api/materials", body: ["id": o.id, "action": "status", "status": s])
+                if s == "erledigt" { Haptics.notify(.success); try? await Task.sleep(for: .milliseconds(1600)) }
+                await load()
+            } catch { state.notice = state.handle(error); await load() }
+        }
     }
     private func cancel(_ o: MaterialOrderRow) {
         Task { do { let _: Ok = try await state.api.request("PATCH", "api/materials", body: ["id": o.id, "action": "cancel"]); await load() } catch { state.notice = state.handle(error) } }
@@ -469,23 +507,67 @@ struct MaterialNativeView: View {
     }
 }
 
-/// Wo die Bestellung steht: gemeldet, bestellt, da. Der aktuelle Schritt ist kräftig.
+/// Wo die Bestellung steht: gemeldet, bestellt, da. Die Balken füllen sich nacheinander weich, der aktive Schritt steht
+/// höher und kräftiger, und bei „Ist da" zeichnet sich ein Haken ohne Kreis davor (Stefan, 30.12.2026, 04:16).
 private struct MaterialTrack: View {
     let step: Int
     var urgent = false
+    @Environment(\.accessibilityReduceMotion) private var still
+    /// Bis zu welchem Schritt gefüllt ist, und von wo die Bewegung losging.
+    @State private var shown = -1
+    @State private var from = -1
+    @State private var tick: CGFloat = 0
+
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(alignment: .top, spacing: 8) {
             ForEach(Array([T("Gemeldet"), T("Bestellt"), T("Ist da")].enumerated()), id: \.offset) { i, name in
+                let now = i == step
+                let tone = urgent ? Palette.danger : Palette.live
                 VStack(alignment: .leading, spacing: 8) {
-                    Capsule().fill(i <= step ? (urgent ? Palette.danger : Palette.live) : Palette.fill).frame(height: 7)
-                    Text(i == 0 && step == 0 && urgent ? T("Dringend") : name).font(.pt(15, i == step ? .heavy : .semibold))
-                        .foregroundStyle(i == step ? (urgent ? Palette.danger : Palette.ink) : Palette.soft).lineLimit(1).minimumScaleFactor(0.92)
+                    ZStack {
+                        Capsule().fill(Palette.fill)
+                        Capsule().fill(tone).scaleEffect(x: i <= shown ? 1 : 0, y: 1, anchor: .leading)
+                            .animation(still ? nil : .easeInOut(duration: 0.5).delay(Double(max(0, i - from - 1)) * 0.3), value: shown)
+                    }
+                    .frame(height: now ? 10 : 6)
+                    .frame(height: 10)
+                    HStack(spacing: 6) {
+                        if i == 2 && step == 2 {
+                            MaterialTick().trim(from: 0, to: tick)
+                                .stroke(Palette.ink, style: StrokeStyle(lineWidth: 2.6, lineCap: .round, lineJoin: .round))
+                                .frame(width: 15, height: 11)
+                        }
+                        Text(i == 0 && step == 0 && urgent ? T("Dringend") : name).font(.pt(15, now ? .heavy : .medium))
+                            .foregroundStyle(now ? (urgent ? Palette.danger : Palette.ink) : Palette.soft).lineLimit(1).minimumScaleFactor(0.92)
+                    }
+                    .scaleEffect(now && shown == step ? 1.06 : 1, anchor: .leading)
+                    .animation(still ? nil : .spring(response: 0.45, dampingFraction: 0.55).delay(0.4), value: shown)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+        .onAppear { go() }
+        .onChange(of: step) { _, _ in go() }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([T("Gemeldet"), T("Bestellt"), T("Ist da")][step])
+    }
+
+    private func go() {
+        from = shown
+        if step < 2 { tick = 0 }
+        shown = step
+        guard step == 2, tick < 1 else { return }
+        if still { tick = 1 } else { withAnimation(.easeOut(duration: 0.4).delay(0.55)) { tick = 1 } }
+    }
+}
+
+private struct MaterialTick: Shape {
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: r.minX, y: r.minY + r.height * 0.55))
+        p.addLine(to: CGPoint(x: r.minX + r.width * 0.36, y: r.maxY))
+        p.addLine(to: CGPoint(x: r.maxX, y: r.minY))
+        return p
     }
 }
 
