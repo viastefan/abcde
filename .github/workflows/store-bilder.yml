@@ -56,8 +56,6 @@ jobs:
             # Deutsch auch in der Statusleiste (Datum auf dem iPad), wirkt nach dem Neustart.
             xcrun simctl spawn "$ID" defaults write -g AppleLanguages -array de
             xcrun simctl spawn "$ID" defaults write -g AppleLocale de_DE
-            # Fenster auf dem iPad aus, sonst hängt unten rechts ein Griff im Bild.
-            xcrun simctl spawn "$ID" defaults write com.apple.springboard SBChamoisWindowingEnabled -bool false || true
             xcrun simctl shutdown "$ID"; xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
             xcrun simctl install "$ID" "$APP"
             xcrun simctl privacy "$ID" grant location "$B" || true
