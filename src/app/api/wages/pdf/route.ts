@@ -70,6 +70,7 @@ function payslip(company: Company, line: WageLine, row: PayrollRow | undefined) 
   if (breakdown?.totalAmount !== undefined) {
     rows.push({ left: "Grundlohn", right: euro(breakdown.baseAmount || 0) });
     if (breakdown.nightAmount) rows.push({ left: "Zuschlag Nacht", right: euro(breakdown.nightAmount) });
+    if (breakdown.earlyAmount) rows.push({ left: `Zuschlag Früh (${hours(breakdown.earlyMinutes || 0)})`, right: euro(breakdown.earlyAmount) });
     if (breakdown.sundayAmount) rows.push({ left: "Zuschlag Sonntag", right: euro(breakdown.sundayAmount) });
     if (breakdown.holidayAmount) rows.push({ left: "Zuschlag Feiertag", right: euro(breakdown.holidayAmount) });
   }

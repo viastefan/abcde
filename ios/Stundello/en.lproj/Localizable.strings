@@ -3237,3 +3237,8 @@
 "Kein Live-Standort. Die Person kann in ihrer App darum bitten." = "No live location. The person can ask for it in their app.";
 "Bittet um den Live-Standort für die Schicht." = "Asks for live location during the shift.";
 "Bestätigen" = "Confirm";
+"Zuschläge" = "Surcharges";
+"Nacht, Früh, Sonntag, Feiertag" = "Night, early, Sunday, holiday";
+"Die Zuschläge konnten nicht geladen werden. Zieh die Seite nach unten, um es noch einmal zu versuchen." = "The surcharges could not be loaded. Pull down to try again.";
+"Gilt für alle im Team. Jede Person bekommt Bescheid, wenn du etwas änderst." = "Applies to everyone in the team. Each person is told when you change something.";
+"Das Speichern hat nicht geklappt. Bitte versuch es noch einmal." = "Saving did not work. Please try again.";

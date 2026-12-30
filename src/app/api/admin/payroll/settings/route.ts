@@ -69,13 +69,19 @@ async function runPut(req: Request) {
       holidayPct: s.holidayPct === undefined ? cur.holidayPct : (cleanPct(s.holidayPct) ?? NaN),
       nightFrom: s.nightFrom === undefined ? cur.nightFrom : (cleanTime(s.nightFrom) ?? ""),
       nightTo: s.nightTo === undefined ? cur.nightTo : (cleanTime(s.nightTo) ?? ""),
+      earlyPct: s.earlyPct === undefined ? cur.earlyPct : (cleanPct(s.earlyPct) ?? NaN),
+      earlyFrom: s.earlyFrom === undefined ? cur.earlyFrom : (cleanTime(s.earlyFrom) ?? ""),
+      earlyTo: s.earlyTo === undefined ? cur.earlyTo : (cleanTime(s.earlyTo) ?? ""),
     };
     if (
       !Number.isFinite(next.nightPct) ||
       !Number.isFinite(next.sundayPct) ||
       !Number.isFinite(next.holidayPct) ||
+      !Number.isFinite(next.earlyPct) ||
       !next.nightFrom ||
-      !next.nightTo
+      !next.nightTo ||
+      !next.earlyFrom ||
+      !next.earlyTo
     ) {
       return NextResponse.json(
         { error: "Zuschläge als Prozent (0–1000) und Nacht-Fenster als HH:MM angeben." },
@@ -87,7 +93,7 @@ async function runPut(req: Request) {
     // Zuschläge treffen den Lohn aller: Jede Person erfährt es, niemand ändert es still.
     if (changed) {
       const pct = (a: number, b: number, w: string) => (a === b ? "" : `${w} ${a} auf ${b} %`);
-      const what = [pct(cur.nightPct, next.nightPct, "Nacht"), pct(cur.sundayPct, next.sundayPct, "Sonntag"), pct(cur.holidayPct, next.holidayPct, "Feiertag"), cur.nightFrom !== next.nightFrom || cur.nightTo !== next.nightTo ? `Nacht gilt von ${next.nightFrom} bis ${next.nightTo} Uhr` : ""].filter(Boolean).join(", ");
+      const what = [pct(cur.nightPct, next.nightPct, "Nacht"), pct(cur.sundayPct, next.sundayPct, "Sonntag"), pct(cur.holidayPct, next.holidayPct, "Feiertag"), pct(cur.earlyPct, next.earlyPct, "Früh"), next.earlyPct > 0 && (cur.earlyFrom !== next.earlyFrom || cur.earlyTo !== next.earlyTo) ? `Früh gilt von ${next.earlyFrom} bis ${next.earlyTo} Uhr` : "", cur.nightFrom !== next.nightFrom || cur.nightTo !== next.nightTo ? `Nacht gilt von ${next.nightFrom} bis ${next.nightTo} Uhr` : ""].filter(Boolean).join(", ");
       for (const m of await companyMembers(ctx.company.id)) {
         if (m.memberRole === "client" || m.email.toLowerCase() === ctx.me.email.toLowerCase()) continue;
         await notifyUser({ userEmail: m.email, companyId: ctx.company.id, kind: "wage.change", title: "Zuschläge geändert", body: `${ctx.me.name}: ${what}. Passt das nicht zu deinem Vertrag, sprich deine Leitung an.` }).catch(() => undefined);

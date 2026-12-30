@@ -95,6 +95,9 @@ export async function GET(req: Request) {
     "Urlaubstage (genehmigt)",
     "Kranktage (genehmigt)",
     "Sonstige Abwesenheitstage (genehmigt)",
+    "Früh (Std.)",
+    "Früh-Zuschlag %",
+    "Zuschlag Früh (EUR)",
   ].join(";");
   const lines = rows.map((r) =>
     [
@@ -122,6 +125,9 @@ export async function GET(req: Request) {
       String(r.vacationDays),
       String(r.sickDays),
       String(r.otherDays),
+      hours(r.earlyMinutes || 0),
+      dec(settings.earlyPct),
+      r.earlyAmount !== undefined ? dec(r.earlyAmount) : "",
     ].join(";"),
   );
   const note =

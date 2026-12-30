@@ -408,6 +408,7 @@ export async function payrollPdf(
     if (r.totalAmount !== undefined) {
       columns(ctx, "Grundlohn (aus hinterlegtem Stundenlohn)", formatEuro(r.baseAmount || 0), 11.5, ctx.regular, INK, 5);
       columns(ctx, "Zuschlag Nacht", formatEuro(r.nightAmount || 0), 11.5, ctx.regular, INK, 5);
+      if (r.earlyAmount) columns(ctx, `Zuschlag Früh (${hours(r.earlyMinutes || 0)})`, formatEuro(r.earlyAmount), 11.5, ctx.regular, INK, 5);
       columns(ctx, "Zuschlag Sonntag", formatEuro(r.sundayAmount || 0), 11.5, ctx.regular, INK, 5);
       columns(ctx, "Zuschlag Feiertag", formatEuro(r.holidayAmount || 0), 11.5, ctx.regular, INK, 5);
       columns(ctx, "Summe (vor Lohnbüro-Prüfung)", formatEuro(r.totalAmount), 12.5, ctx.bold, INK, 5);

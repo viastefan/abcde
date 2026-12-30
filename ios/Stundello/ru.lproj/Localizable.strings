@@ -3041,3 +3041,8 @@
 "Kein Live-Standort. Die Person kann in ihrer App darum bitten." = "Нет местоположения. Человек может попросить о нём в приложении.";
 "Bittet um den Live-Standort für die Schicht." = "Просит включить местоположение на смену.";
 "Bestätigen" = "Подтвердить";
+"Zuschläge" = "Надбавки";
+"Nacht, Früh, Sonntag, Feiertag" = "Ночь, утро, воскресенье, праздник";
+"Die Zuschläge konnten nicht geladen werden. Zieh die Seite nach unten, um es noch einmal zu versuchen." = "Не удалось загрузить надбавки. Потяни вниз, чтобы попробовать снова.";
+"Gilt für alle im Team. Jede Person bekommt Bescheid, wenn du etwas änderst." = "Действует для всей команды. Каждый узнаёт, если ты что-то меняешь.";
+"Das Speichern hat nicht geklappt. Bitte versuch es noch einmal." = "Сохранить не удалось. Попробуй ещё раз.";

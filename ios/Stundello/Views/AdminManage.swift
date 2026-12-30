@@ -721,6 +721,20 @@ struct PayrollAdminView: View {
                 ForEach(lines) { l in lineCard(l) }
                 ProtectionLink()
 
+                NavigationLink { SurchargeView() } label: {
+                    HStack(spacing: 10) {
+                        Image("i3d-preise").resizable().scaledToFit().frame(width: 26, height: 26)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(T("Zuschläge")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                            Text(T("Nacht, Früh, Sonntag, Feiertag")).font(Typo.body).foregroundStyle(Palette.soft).lineLimit(1)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.mark(14, .semibold)).foregroundStyle(Palette.faint)
+                    }
+                    .padding(.leading, 20).padding(.trailing, 18).frame(minHeight: 68).cardGround().contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle())
+
                 HStack(spacing: 10) {
                     Image("i3d-dokumente").resizable().scaledToFit().frame(width: 26, height: 26)
                     Text(T("Lohn-Export")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)

@@ -3041,3 +3041,8 @@
 "Kein Live-Standort. Die Person kann in ihrer App darum bitten." = "Brak lokalizacji na żywo. Osoba może o nią poprosić w aplikacji.";
 "Bittet um den Live-Standort für die Schicht." = "Prosi o lokalizację na żywo na czas zmiany.";
 "Bestätigen" = "Potwierdź";
+"Zuschläge" = "Dodatki";
+"Nacht, Früh, Sonntag, Feiertag" = "Noc, rano, niedziela, święto";
+"Die Zuschläge konnten nicht geladen werden. Zieh die Seite nach unten, um es noch einmal zu versuchen." = "Nie udało się wczytać dodatków. Pociągnij w dół, aby spróbować ponownie.";
+"Gilt für alle im Team. Jede Person bekommt Bescheid, wenn du etwas änderst." = "Dotyczy wszystkich w zespole. Każdy dostaje wiadomość, gdy coś zmienisz.";
+"Das Speichern hat nicht geklappt. Bitte versuch es noch einmal." = "Zapis się nie udał. Spróbuj ponownie.";

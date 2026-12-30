@@ -378,6 +378,13 @@ export type PayrollSettings = {
   /** Nacht-Fenster als „HH:MM" (lokale Zeit), darf über Mitternacht laufen. */
   nightFrom: string;
   nightTo: string;
+  /**
+   * Frühschicht-Zuschlag (Stefan, 30.12.2026, 14:19). 0 = aus. Im Früh-Fenster zählt nur dieser Zuschlag,
+   * nicht zusätzlich der Nachtzuschlag: eine Minute wird nie doppelt als Nacht und Früh gerechnet.
+   */
+  earlyPct: number;
+  earlyFrom: string;
+  earlyTo: string;
 };
 
 /** Standard-Zuschläge, solange die Firma nichts anderes eingestellt hat. */
@@ -387,6 +394,9 @@ export const DEFAULT_PAYROLL: PayrollSettings = {
   holidayPct: 100,
   nightFrom: "20:00",
   nightTo: "06:00",
+  earlyPct: 0,
+  earlyFrom: "04:00",
+  earlyTo: "06:00",
 };
 
 /** Wirksame Zuschlags-Regeln einer Firma (mit Standards aufgefüllt). */
@@ -404,6 +414,9 @@ export function companyPayroll(
     holidayPct: pct(p?.holidayPct, DEFAULT_PAYROLL.holidayPct),
     nightFrom: time(p?.nightFrom, DEFAULT_PAYROLL.nightFrom),
     nightTo: time(p?.nightTo, DEFAULT_PAYROLL.nightTo),
+    earlyPct: pct(p?.earlyPct, DEFAULT_PAYROLL.earlyPct),
+    earlyFrom: time(p?.earlyFrom, DEFAULT_PAYROLL.earlyFrom),
+    earlyTo: time(p?.earlyTo, DEFAULT_PAYROLL.earlyTo),
   };
 }
 

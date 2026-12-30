@@ -18,6 +18,7 @@ struct WageRow: Decodable, Identifiable, Hashable {
     var holidayMinutes: Int?
     var baseAmount: Double?
     var nightAmount: Double?
+    var earlyAmount: Double?
     var sundayAmount: Double?
     var holidayAmount: Double?
     var bonusPct: Double?
@@ -142,6 +143,7 @@ struct EarningsView: View {
         var parts: [(String, Double, Color)] = []
         parts.append((T("Grundlohn"), r.baseAmount ?? 0, Color(light: 0x2F7FD6, dark: 0x4B9BF0)))
         parts.append((T("Nacht"), r.nightAmount ?? 0, Color(light: 0x8CC3FB, dark: 0x9CCBFA)))
+        parts.append((T("Früh"), r.earlyAmount ?? 0, Color(light: 0x5FB0F5, dark: 0x7FBEF7)))
         parts.append((T("Sonntag"), r.sundayAmount ?? 0, Color(hex: 0x7AC3FF)))
         parts.append((T("Feiertag"), r.holidayAmount ?? 0, Color(light: 0xA9D0F9, dark: 0xC9CDD3)))
         parts.append((T("Bonus"), r.bonusAmount ?? 0, Color(hex: 0xE9B90F)))
