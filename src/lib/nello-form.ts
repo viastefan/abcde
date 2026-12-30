@@ -8,16 +8,18 @@
 import { extractDateRange } from "./aiparse";
 import { RESULT_MIN } from "./market-rules";
 import { readIncident } from "./incident-read";
+import { SERVICES } from "./onsite-data";
 import type { Lang } from "./i18n/core";
 
-export const TOPICS = ["unfall", "nachtrag", "abwesenheit", "beanstandung", "material", "formular", "auftrag"] as const;
+export const TOPICS = ["unfall", "nachtrag", "abwesenheit", "beanstandung", "material", "formular", "auftrag", "objekt"] as const;
 export type Topic = (typeof TOPICS)[number];
 export type Fields = Record<string, unknown>;
 export type Ask = { field: string; question: string; options?: { label: string; value: string }[] };
 export type Filled = { fields: Fields; ask: Ask | null; left: number };
 /** Felder eines eigenen Formulars der Firma: Nello fragt sie der Reihe nach ab. */
 export type FormSpec = { id: string; label: string; type: string; options?: string[]; required?: boolean };
-type Ctx = { sites: string[]; lang: Lang; now?: Date; form?: FormSpec[] };
+/** `rooms`: ob beim neuen Objekt nach Räumen gefragt wird (erst ab Plus lassen sie sich speichern). */
+type Ctx = { sites: string[]; lang: Lang; now?: Date; form?: FormSpec[]; rooms?: boolean };
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
@@ -55,6 +57,13 @@ const ASK: Record<string, Q> = {
   "auftrag.spots": { de: "Wie viele Leute?", en: "How many people?", pl: "Ile osób?", ru: "Сколько человек?" },
   "auftrag.amount": { de: "Was zahlst du je Person für den ganzen Auftrag?", en: "What do you pay per person for the whole job?", pl: "Ile płacisz za osobę za całe zlecenie?", ru: "Сколько платишь на человека за весь заказ?" },
   "auftrag.note": { de: "Was soll am Ende fertig sein?", en: "What should be done at the end?", pl: "Co ma być gotowe na koniec?", ru: "Что должно быть готово в конце?" },
+  // Neues Objekt im Gespräch mit Nello (Stefan, 30.12.2026, 05:06).
+  "objekt.name": { de: "Wie heißt das Objekt?", en: "What is the site called?", pl: "Jak nazywa się obiekt?", ru: "Как называется объект?" },
+  "objekt.kind": { de: "Was für ein Objekt ist es?", en: "What kind of site is it?", pl: "Jaki to obiekt?", ru: "Что это за объект?" },
+  "objekt.address": { de: "Wo ist es?", en: "Where is it?", pl: "Gdzie to jest?", ru: "Где он находится?" },
+  "objekt.services": { de: "Welche Reinigung ist dort dran?", en: "What cleaning is needed there?", pl: "Jakie sprzątanie jest tam potrzebne?", ru: "Какая уборка там нужна?" },
+  "objekt.rooms": { de: "Welche Räume gibt es?", en: "Which rooms are there?", pl: "Jakie są tam pomieszczenia?", ru: "Какие там помещения?" },
+  "objekt.team": { de: "Wen lade ich dazu ein? Nenn die E-Mail.", en: "Who should I invite? Tell me the email.", pl: "Kogo zaprosić? Podaj e-mail.", ru: "Кого пригласить? Назови e-mail." },
   witnesses: { de: "Hat es jemand gesehen?", en: "Did anyone see it?", pl: "Czy ktoś to widział?", ru: "Кто-нибудь это видел?" },
 };
 const WORD: Record<string, Q> = {
@@ -68,6 +77,7 @@ const WORD: Record<string, Q> = {
   overmorrow: { de: "Übermorgen", en: "In two days", pl: "Pojutrze", ru: "Послезавтра" },
   unterhalt: { de: "Unterhaltsreinigung", en: "Regular cleaning", pl: "Sprzątanie bieżące", ru: "Обычная уборка" }, grund: { de: "Grundreinigung", en: "Deep cleaning", pl: "Sprzątanie gruntowne", ru: "Генеральная уборка" }, glas: { de: "Glasreinigung", en: "Window cleaning", pl: "Mycie okien", ru: "Мытьё окон" },
   treppenhaus: { de: "Treppenhaus", en: "Stairwell", pl: "Klatka schodowa", ru: "Лестница" }, bau: { de: "Bauendreinigung", en: "Post-construction", pl: "Sprzątanie po budowie", ru: "После стройки" }, sonder: { de: "Sonderreinigung", en: "Special cleaning", pl: "Sprzątanie specjalne", ru: "Спецуборка" },
+  noRooms: { de: "Keine", en: "None", pl: "Żadne", ru: "Никаких" },
   nobody: { de: "Niemand", en: "Nobody", pl: "Nikt", ru: "Никто" },
 };
 const w = (k: string, l: Lang) => WORD[k][l] || WORD[k].de;
@@ -252,6 +262,12 @@ const has = (f: Fields, k: string) => f[k] !== undefined && f[k] !== null && f[k
 const sitesOut = (t: string, sites: string[]) => sites.reduce((x, s) => x.replace(new RegExp(esc(s.toLowerCase()), "g"), " "), t);
 
 function read(topic: Topic, text: string, c: Ctx, now: Date): Fields {
+  if (topic === "objekt") {
+    // Ein erster freier Satz wie „Praxis Sommer, Hauptstraße 5, Landshut": vorne der Name, dahinter die Adresse.
+    const [head, ...rest] = text.split(",");
+    const address = tidy(rest.join(","));
+    return { name: siteAnswer("name", tidy(head)), address: /\d/.test(address) ? address : undefined };
+  }
   const site = siteIn(text, c.sites);
   if (topic === "unfall") return readIncident(text, c.sites, now).draft as Fields;
   if (topic === "nachtrag") {
@@ -284,6 +300,59 @@ function read(topic: Topic, text: string, c: Ctx, now: Date): Fields {
   return { siteName: site, items: items.length ? items : undefined, urgent: /dringend|eilt|eilig|sofort|heute noch|urgent|asap|pilne|срочно/i.test(text) || undefined };
 }
 
+/* ── Neues Objekt ──────────────────────────────────────────────────────── */
+
+/** Art des Objekts, dieselben Kennungen wie SiteIconKind in der App. Reihenfolge zählt: „Zahnarztpraxis" ist eine Praxis. */
+const SITE_KINDS: [string, RegExp, Q?][] = [
+  ["praxis", /praxis|arzt|zahn|physio|therap|surgery|gabinet|врач|стоматолог/, { de: "Praxis", en: "Practice", pl: "Gabinet", ru: "Кабинет" }],
+  ["klinik", /klinik|krankenhaus|pflege|senioren|clinic|hospital|szpital|больниц/],
+  ["fitness", /fitness|gym|sport|siłown|спортзал|фитнес/],
+  ["schule", /schule|akademie|gymnasium|school|szkoł|школ/, { de: "Schule", en: "School", pl: "Szkoła", ru: "Школа" }],
+  ["kita", /kita|kindergarten|krippe|\bhort\b|nursery|przedszkol|детский сад/, { de: "Kita", en: "Daycare", pl: "Przedszkole", ru: "Детский сад" }],
+  ["hotel", /hotel|pension|gästehaus|hostel|отел|гостиниц/, { de: "Hotel", en: "Hotel", pl: "Hotel", ru: "Отель" }],
+  ["gastro", /restaurant|café|cafe|gasthof|bistro|bäckerei|kantine|gastro|restaurac|ресторан|кафе/, { de: "Gastro", en: "Food", pl: "Gastronomia", ru: "Общепит" }],
+  ["bank", /\bbank\b|sparkasse|банк/],
+  ["auto", /autohaus|car dealer|автосалон/],
+  ["werkstatt", /werkstatt|workshop|warsztat|мастерск/],
+  ["kirche", /kirche|rathaus|amt\b|öffentlich|church|kościół|церковь/],
+  ["treppenhaus", /treppe|stairwell|klatk|лестниц|подъезд/, { de: "Treppenhaus", en: "Stairwell", pl: "Klatka schodowa", ru: "Лестница" }],
+  ["laden", /laden|shop|markt|boutique|store|apotheke|sklep|магазин/, { de: "Laden", en: "Shop", pl: "Sklep", ru: "Магазин" }],
+  ["lager", /lager|halle|logistik|cargo|warehouse|magazyn|склад/],
+  ["buero", /büro|buero|kanzlei|office|agentur|biur|офис/, { de: "Büro", en: "Office", pl: "Biuro", ru: "Офис" }],
+  ["wohnen", /wohn|haus|apartment|flat|mieszkan|квартир|дом/, { de: "Wohnen", en: "Home", pl: "Mieszkanie", ru: "Жильё" }],
+  ["sonst", /sonstig|anderes|other|inne|другое/, { de: "Sonstiges", en: "Other", pl: "Inne", ru: "Другое" }],
+];
+const siteKindOf = (t: string) => { const low = t.toLowerCase().trim(); return SITE_KINDS.find(([id]) => id === low)?.[0] ?? SITE_KINDS.find(([, re, label]) => (label && Object.values(label).some((x) => x.toLowerCase() === low)) || re.test(low))?.[0]; };
+
+const SERVICE_WORDS: Record<string, RegExp> = {
+  unterhalt: /unterhalt|regelmäßig|regular|bieżąc|обычн/, grund: /grund|deep|gruntown|генеральн/, fenster: /fenster|glas(?!reiniger)|scheiben|window|okien|окн/,
+  treppenhaus: /treppe|stair|klatk|лестниц/, sanitaer: /sanitär|sanitaer|\bwc\b|toilet|dusche|туалет/, praxis: /praxis|hygiene|desinf/, kueche: /küche|gastro|kitchen|kuchni|кухн/,
+  teppich: /teppich|polster|carpet|dywan|ковр/, bau: /\bbau|construction|budow|стройк/, fassade: /fassade|photovoltaik|solar/, aussen: /außen|winterdienst|schnee|outdoor/, sonder: /sonderrein|special|specjal|спецуборк/,
+};
+const NOTHING = /^(nein|keine?r?s?|niemand|nichts|no|nope|none|nobody|nie|nikt|нет|никто|никаких)(?:[^\p{L}]|$)/u;
+
+/** E-Mail-Adressen, auch diktiert („anna at beispiel punkt de"). */
+function mailsIn(raw: string): string[] {
+  const t = raw.toLowerCase().replace(/\s+(?:at|ät|\(at\))\s+/g, "@").replace(/\s+(?:punkt|dot|kropka|точка)\s+/g, ".");
+  return [...new Set(t.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/g) || [])].slice(0, 10);
+}
+
+/** Antwort beim neuen Objekt. „keine" steht als Wort im Feld, damit die Frage als beantwortet gilt. */
+function siteAnswer(field: string, t: string): unknown {
+  const low = t.toLowerCase();
+  if (field === "name") return cap(tidy(t.replace(/^(?:das (?:objekt )?heißt|es heißt|der name ist|name ist|it'?s called|nazywa się|называется)\s+/i, ""))).replace(/[.!]$/, "").slice(0, 80) || undefined;
+  if (field === "kind") return siteKindOf(t) ?? "sonst";
+  if (field === "address") return tidy(t).replace(/[.!]$/, "").slice(0, 200) || undefined;
+  if (field === "services") { const hit = SERVICES.filter((s) => low === s.id || low.includes(s.name.toLowerCase()) || SERVICE_WORDS[s.id]?.test(low)).map((s) => s.id); return hit.length ? hit : undefined; }
+  if (field === "rooms") {
+    if (NOTHING.test(low)) return "keine";
+    const list = t.split(/,|;|\n|\s(?:und|sowie|and|oraz|i|и)\s|\.\s/i).map((x) => cap(tidy(x).replace(/[.!]$/, "").replace(/^(der|die|das|den|ein|eine|einen)\s+/i, "")).slice(0, 60)).filter((x) => /\p{L}{2}/u.test(x)).slice(0, 20);
+    return list.length ? list : undefined;
+  }
+  if (field === "team") { if (NOTHING.test(low)) return "keine"; const m = mailsIn(t); return m.length ? m : undefined; }
+  return undefined;
+}
+
 /** Antwort auf eine gestellte Frage: das Feld ist bekannt, also zählt auch ein kurzes „um 8" oder „Kerstin". */
 function answer(field: string, text: string, c: Ctx, now: Date, have: Fields, topic?: Topic): unknown {
   const t = text.trim(), low = t.toLowerCase();
@@ -294,6 +363,7 @@ function answer(field: string, text: string, c: Ctx, now: Date, have: Fields, to
     if (own.type === "number") return /\d+(?:[.,]\d+)?/.exec(low.replace(/\b(null|ein|eine|eins|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|zwölf)\b/g, (x) => (x === "null" ? "0" : x === "eins" ? "1" : NUMBERS[x] || x)))?.[0].replace(",", ".");
     return cap(tidy(t)).slice(0, 1000) || undefined;
   }
+  if (topic === "objekt") return siteAnswer(field, t);
   const no = /^(nein|keine?r?s?|niemand|nichts|no|nope|none|nobody|nie|nikt|нет|никто)\b/.test(low);
   if (topic === "auftrag") {
     const num = (x: string) => { const n = /\d{1,5}(?:[.,]\d{1,2})?/.exec(x.replace(/\b(ein|eine|einen|einem|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|zwölf)\b/g, (y) => NUMBERS[y] || y)); return n ? Number(n[0].replace(",", ".")) : undefined; };
@@ -311,7 +381,14 @@ function answer(field: string, text: string, c: Ctx, now: Date, have: Fields, to
     case "startTime": return timesIn(t).start || oneTime(t);
     case "endTime": return timesIn(t).end || oneTime(t);
     case "breakMinutes": { if (no || low === "ohne" || low === w("none", c.lang).toLowerCase()) return 0; const p = pauseIn(t); if (p !== undefined) return p; if (/halbe/.test(low)) return 30; if (/stunde|hour/.test(low)) return 60; const n = /\d{1,3}/.exec(low); return n ? Number(n[0]) : undefined; }
-    case "reason": return reasonIn(t, c.lang) || cap(tidy(t)).slice(0, 200);
+    case "reason": {
+      // Ein angetippter Vorschlag bleibt, wie er ist: „Забыл закончить" wurde sonst zu „Забыл начать".
+      const chip = REASONS.flatMap((k) => Object.values(WORD[k])).find((x) => x.toLowerCase() === low);
+      if (chip) return chip;
+      // Kurz und erkannt wird zum üblichen Wort. Ein ausführlicher Grund bleibt so stehen, wie er getippt wurde.
+      const usual = reasonIn(t, c.lang);
+      return usual && low.split(/\s+/).length <= 5 ? usual : cap(tidy(t)).slice(0, 200) || undefined;
+    }
     case "kind": return ["urlaub", "krank", "sonstiges"].includes(low) ? low : (read("abwesenheit", t, c, now).kind ?? "sonstiges");
     case "items": { const i = itemsIn(t, c.sites); return i.length ? i : undefined; }
     case "care": return ["keine", "erstehilfe", "arzt", "krankenhaus"].includes(low) ? low : no ? "keine" : readIncident(t, c.sites, now).draft.care;
@@ -320,9 +397,12 @@ function answer(field: string, text: string, c: Ctx, now: Date, have: Fields, to
   }
 }
 
+const REASONS = ["forgotStart", "forgotEnd", "battery", "net", "cover"] as const;
+
 /** Reihenfolge der Fragen. Was nicht zwingend ist, wird nur einmal gefragt (`skipped`). */
-function gaps(topic: Topic, f: Fields, sites: string[], form?: FormSpec[]): string[] {
+function gaps(topic: Topic, f: Fields, sites: string[], form?: FormSpec[], rooms = true): string[] {
   if (topic === "formular") return (form || []).map((x) => x.id);
+  if (topic === "objekt") return ["name", "kind", "address", "services", ...(rooms ? ["rooms"] : []), "team"];
   const site = sites.length ? ["siteName"] : [];
   if (topic === "nachtrag") {
     const mins = (x: unknown) => Number(String(x).slice(0, 2)) * 60 + Number(String(x).slice(3));
@@ -351,7 +431,17 @@ function options(topic: Topic, field: string, c: Ctx, f?: Fields): Ask["options"
   if (field === "from") return [o("today", "heute"), o("tomorrow", "morgen")];
   if (field === "to") return [o("one", "nur der tag")];
   if (field === "breakMinutes") return [o("none", "ohne"), { label: "15 Min.", value: "15" }, { label: "30 Min.", value: "30" }, { label: "45 Min.", value: "45" }];
-  if (field === "reason") return (["forgotStart", "forgotEnd", "battery", "net", "cover"] as const).map((k) => o(k, w(k, l)));
+  if (topic === "objekt") {
+    if (field === "kind") {
+      const guess = siteKindOf(String(f?.name || ""));
+      return [...SITE_KINDS].sort((a, b) => Number(b[0] === guess) - Number(a[0] === guess)).filter(([id, , label]) => label || id === guess).map(([id, , label]) => ({ label: label?.[l] ?? cap(id), value: id }));
+    }
+    if (field === "services") return SERVICES.map((s) => ({ label: s.name, value: s.id }));
+    if (field === "rooms") return [o("noRooms", "keine")];
+    if (field === "team") return [o("nobody", "niemand")];
+    return undefined;
+  }
+  if (field === "reason") return REASONS.map((k) => o(k, w(k, l)));
   if (field === "kind") return [o("urlaub", "urlaub"), o("krank", "krank"), o("sonstiges", "sonstiges")];
   if (field === "care") return [o("careNone", "keine"), o("careFirst", "erstehilfe"), o("careDoc", "arzt"), o("careHosp", "krankenhaus")];
   if (field === "witnesses") return [o("nobody", "niemand")];
@@ -367,7 +457,9 @@ export function fillForm(topic: Topic, text: string, c: Ctx, step: { have?: Fiel
   const fields: Fields = { ...(step.have || {}) };
   const got = text.trim() ? read(topic, text, c, now) : {};
   if (step.asked && text.trim()) {
-    const v = answer(step.asked, text, c, now, fields, topic);
+    // „Praxis Sommer, Hauptstraße 5" auf die Frage nach dem Namen: Name und Adresse.
+    const both = topic === "objekt" && step.asked === "name" && Boolean(got.address);
+    const v = both ? got.name : answer(step.asked, text, c, now, fields, topic);
     if (v !== undefined) fields[step.asked] = v;
     // Gefragt war nach dem ganzen Auftrag: eine nackte Zahl ist der Festpreis.
     if (topic === "auftrag" && step.asked === "amount" && v !== undefined) fields.payType = /stunde|\/ ?h\b|std|hour|godzin|час/i.test(text) ? "stunde" : "fest";
@@ -375,7 +467,7 @@ export function fillForm(topic: Topic, text: string, c: Ctx, step: { have?: Fiel
     for (const [k, x] of Object.entries(got)) if (x !== undefined && !has(fields, k) && !["text", "description", "kind", "severity", "items"].includes(k)) fields[k] = x;
   } else for (const [k, x] of Object.entries(got)) if (x !== undefined && x !== "") fields[k] = x;
   if (topic === "abwesenheit" && has(fields, "to") && has(fields, "from") && String(fields.to) < String(fields.from)) fields.to = shift(String(fields.to), 7) >= String(fields.from) ? shift(String(fields.to), 7) : fields.from;
-  const open = gaps(topic, fields, c.sites, c.form).filter((k) => !has(fields, k) && !(step.skipped || []).includes(k));
+  const open = gaps(topic, fields, c.sites, c.form, c.rooms !== false).filter((k) => !has(fields, k) && !(step.skipped || []).includes(k));
   const next = open[0];
   const own = next ? c.form?.find((f) => f.id === next) : undefined;
   if (own) {
