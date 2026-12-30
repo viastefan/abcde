@@ -5,6 +5,15 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., 12 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Regel von Stefan: Text bricht immer schön um (Überschriften text-wrap balance, Fließtext pretty), gilt auf der ganzen Seite.
+- Gemalter Behälter hinter dem Fenster so breit wie die Abschnitte darunter (--breit).
+- Kopf: drei Tropfen statt einem, der große etwas kleiner, zwei kleine aus Nellos Seide (.tr2, .tr3), auch am Handy.
+- Karten: Inhalt der mittleren und rechten Karte kleiner und senkrecht mittig.
+- Großer Nello-Kasten niedriger, alles kleiner, Text schmaler, Grund fluss.webp; Stundenzettel-Zahl bricht nicht mehr um.
+- Text „Sag es einfach" gekürzt (site.bt.a.p, vier Sprachen).
+
 ## Stand 31.12., 11 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
 
 - Handy, Kopf: kurze Scroll-Strecke (120vh), Tropfen gerade nach unten ohne Schwung, Himmel wird beim Scrollen weiß (--himmel). Menüknopf ohne Grund und Ring.

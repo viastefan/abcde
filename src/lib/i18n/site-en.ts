@@ -1159,7 +1159,7 @@ export const SITE_EN: Dict = {
   "site.neu.st.h2a": "Working hours, rota and team.",
   "site.neu.st.h2b": "In one app for your cleaning business.",
   "site.bt.a.t": "Just say it.",
-  "site.bt.a.p": "Nello knows your schedule, your team and your sites. You ask like you would ask a colleague, Nello prepares and you approve.",
+  "site.bt.a.p": "Ask like you would ask a colleague. Nello prepares, you approve.",
   "site.bt.a.q": "Who can cover the practice tomorrow morning?",
   "site.bt.a.a": "Lena, 6:00 to 8:00. The tasks for the practice are set.",
   "site.bt.a.think": "Nello is thinking …",

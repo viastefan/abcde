@@ -116,3 +116,6 @@
 .k2 .bild .satz { display: none; } .k2 .bild > div { top: 50%; transform: translateY(calc(-50% + 2.2em)); }
 .karten .bild .ich { font-size: .86em !important; line-height: 1.35 !important; }
 .karten .bild .antwort > p { font-size: .86em !important; line-height: 1.35 !important; }
+
+/* Stand 31.12., 12 Uhr: Inhalt der mittleren und rechten Karte kleiner und senkrecht mittig. */
+.karten .k2 .bild > div, .karten .k3 .bild > div { inset: 50% auto auto 50%; width: 46%; font-size: 1.84cqw; transform: translate(-50%, -50%); }

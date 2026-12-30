@@ -40,6 +40,7 @@ export default async function NeuHero() {
         </div>
         <div className={s.kreis}>
         <div className={s.kugel} data-kugel aria-hidden />
+        <i className={s.tr2} aria-hidden /><i className={s.tr3} aria-hidden />
         </div>
       </div>
 
