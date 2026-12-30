@@ -40,6 +40,8 @@ export default function CreateMenuSheet({ place = "home" }: { /** Bereich, in de
     return () => window.removeEventListener("schifta:close-create", off);
   }, []);
   const [view, setView] = useState<View>("ki");
+  /** Aus dem Plus-Blatt geöffnet: dann führt der Pfeil dorthin zurück. */
+  const [fromHub, setFromHub] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [activeShift, setActiveShift] = useState<Shift | null>(null);
   const [people, setPeople] = useState<Person[]>([]);
@@ -82,11 +84,13 @@ export default function CreateMenuSheet({ place = "home" }: { /** Bereich, in de
       if (typeof d === "string" && d.startsWith("ask:")) {
         setHub(false);
         setQuestion(d.slice(4));
+        setFromHub(false);
         setView("ki");
         setOpen(true);
         return;
       }
       setQuestion("");
+      setFromHub(false);
       if (d === "ki" || d === "note" || d === "message") {
         setView(d);
         setOpen(true);
@@ -101,6 +105,7 @@ export default function CreateMenuSheet({ place = "home" }: { /** Bereich, in de
   }, [load]);
 
   const show = (v: View) => {
+    setFromHub(true);
     setHub(false);
     setFeedback("");
     setView(v);
@@ -161,6 +166,7 @@ export default function CreateMenuSheet({ place = "home" }: { /** Bereich, in de
       open={open}
       onClose={() => setOpen(false)}
       label={tr("create.new")}
+      onBack={fromHub ? () => { setOpen(false); setHub(true); } : undefined}
       title={view === "ki" ? "Nello" : view === "note" ? tr("create.note") : tr("create.message")}
     >
       <div className="pb-1">

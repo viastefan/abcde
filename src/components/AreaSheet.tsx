@@ -97,17 +97,6 @@ function Shot({ src, icon, className = "", alt = "" }: { src: string; icon: stri
   );
 }
 
-function RoundBack({ onClick }: { onClick: () => void }) {
-  const { t } = useT();
-  return (
-    <button type="button" onClick={onClick} aria-label={t("area.back")} className="area-round press grid h-10 w-10 shrink-0 place-items-center rounded-full">
-      <Ico size={18} sw={2.4}>
-        <path d="M15 5l-7 7 7 7" />
-      </Ico>
-    </button>
-  );
-}
-
 export default function AreaSheet({
   open,
   onClose,
@@ -320,7 +309,6 @@ export default function AreaSheet({
     content = (
       <div key="photo" className={`area-view ${dir > 0 ? "from-right" : "from-left"}`}>
         <div className="flex items-center gap-3">
-          <RoundBack onClick={back} />
           <p className="min-w-0 flex-1 truncate text-[17px] font-bold">{area.label}</p>
         </div>
         <div
@@ -356,7 +344,6 @@ export default function AreaSheet({
     content = (
       <div key="note" className={`area-view ${dir > 0 ? "from-right" : "from-left"}`}>
         <div className="flex items-center gap-3">
-          <RoundBack onClick={back} />
           <p className="min-w-0 flex-1 truncate text-[17px] font-bold">{editId ? tr("area.editNote") : tr("area.noteFor", { area: area.label })}</p>
         </div>
         {!editId && (
@@ -408,7 +395,6 @@ export default function AreaSheet({
     content = (
       <div key="reopen" className={`area-view ${dir > 0 ? "from-right" : "from-left"}`}>
         <div className="flex items-center gap-3">
-          <RoundBack onClick={back} />
           <p className="min-w-0 flex-1 truncate text-[17px] font-bold">{tr("area.reopen")}</p>
         </div>
         <textarea
@@ -426,7 +412,6 @@ export default function AreaSheet({
     content = (
       <div key="resolve" className={`area-view ${dir > 0 ? "from-right" : "from-left"}`}>
         <div className="flex items-center gap-3">
-          <RoundBack onClick={back} />
           <p className="min-w-0 flex-1 truncate text-[17px] font-bold">{target ? target.text : tr("task.areaDone", { area: area.label })}</p>
           {statusChip}
         </div>
@@ -682,7 +667,7 @@ export default function AreaSheet({
   }
 
   return (
-    <Sheet open={open} onClose={onClose} label={tr("area.label", { area: area.label })} title={area.label}>
+    <Sheet open={open} onClose={onClose} label={tr("area.label", { area: area.label })} title={area.label} onBack={view.k !== "main" ? back : undefined}>
       <div className="area-sheet">
         {content}
         {msg && <p className="area-fresh mt-4 text-[15px] font-medium text-soft">{msg}</p>}
