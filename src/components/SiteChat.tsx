@@ -306,7 +306,8 @@ export default function SiteChat() {
 
   return (
     <>
-      {!open && <NelloEcke onClick={() => setOpen(true)} />}
+      {/* Die Blase unten rechts ist raus (Stefan, 30.12.2026, 17:36). Der Chat öffnet sich weiter über „Kontakt" und alle Stellen,
+          die `schifta:open-chat` senden. */}
 
       {!open && teaser && (
         <div className="teaser-in fixed bottom-[4.75rem] right-4 z-[60] w-[min(17.5rem,calc(100vw-2rem))] sm:bottom-[5.75rem] sm:right-6">
@@ -333,23 +334,7 @@ export default function SiteChat() {
         </div>
       )}
 
-      {!open && (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-expanded={false}
-          aria-label={tr("site.chat.open")}
-          className="site-chat__pill fixed bottom-4 right-4 z-[60] flex items-center gap-2 rounded-full bg-white/90 p-1 pr-3 shadow-pop ring-1 ring-black/10 backdrop-blur-md transition-transform duration-300 hover:-translate-y-0.5 active:scale-[0.97] dark:bg-[#0d0e0f]/92 dark:ring-white/15 sm:bottom-6 sm:right-6"
-        >
-          <Faces sizeClass="size-7" />
-          <span className="flex items-center gap-1.5 text-[13px] font-semibold tracking-tight text-[#0e0f10] dark:text-[#fbfaf9]">
-            <span className="text-soft">
-              <IconChat />
-            </span>
-            {tr("site.chat.pill")}
-          </span>
-        </button>
-      )}
+
 
       {open && (
         <>

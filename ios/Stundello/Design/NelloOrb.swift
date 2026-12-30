@@ -110,48 +110,35 @@ fragment float4 orbFragment(V in [[stage_in]], constant Orb &u [[buffer(0)]]) {
   float t = clamp(1.0 + d / mix(1.0, 0.2, m), 0.0, 1.0);
   float2 g = normalize(mix(p / max(r, 0.0001), k / max(length(k), 0.0001), m) + float2(0.0001, 0.0));
   float3 n = float3(g * t, sqrt(max(0.0, 1.0 - t * t)));
-  // Perle aus Licht (Stefan, 26.12.2026, 23:44: „viel heller, weißer, geiler animiert"): fast ganz weiß. Darin ziehen zwei zarte hellblaue
-  // Schleier und ein Hauch Sand auf eigenen Bahnen umeinander, ein weißer Kern atmet mit. Rand und Glanz kommen weiter unten als Glas dazu.
-  float w0 = noise(float3(p * 1.5, u.flow * 0.5)) - 0.5;
-  float w9 = noise(float3(p * 1.5 + 7.3, u.flow * 0.43)) - 0.5;
-  float2 q = p + float2(w0, w9) * 0.75;
+  // Neue Kugel (Stefan, 30.12.2026, 17:36, nach seinem Video): keine Glasperle mehr, sondern weiches Licht aus wenigen kräftigen
+  // Farbflächen. Fünf gerade Kanten drehen sich auf eigenen Bahnen umeinander und schneiden Grün, Limette, Bernstein, Rosa und
+  // Himmelblau wie Fächer; ein dunkelgrüner Strich zieht mit. Alles ist weich gezeichnet, der Rand läuft ins Nichts aus.
+  // Beim Haken (m) wird daraus wie bisher die ruhige blaue Form.
+  float w0 = noise(float3(p * 1.2, u.flow * 0.5)) - 0.5;
+  float w9 = noise(float3(p * 1.2 + 7.3, u.flow * 0.43)) - 0.5;
+  float2 q = p + float2(w0, w9) * 0.22;
   float turn = u.flow * 0.9 + u.w0.z * u.spin;
-  float2 a1 = q - float2(cos(turn), sin(turn)) * 0.66;
-  float2 a2 = q - float2(cos(turn * 0.7 + 2.5), sin(turn * 0.7 + 2.5)) * 0.72;
-  float2 a3 = q - float2(cos(-turn * 0.55 + 4.4), sin(-turn * 0.55 + 4.4)) * 0.7;
-  float blue = exp(-dot(a1, a1) * 2.6) + 0.72 * exp(-dot(a2, a2) * 3.4);
-  float sand = exp(-dot(a3, a3) * 3.2);
+  float soft = 0.2 + 0.1 * u.level;
+  float3 col = float3(0.10, 0.72, 0.30);
+  float e1 = dot(q, float2(cos(turn), sin(turn))) - 0.22;
+  col = mix(col, float3(0.74, 0.96, 0.22), smoothstep(-soft, soft, e1));
+  float e2 = dot(q, float2(cos(turn * 0.7 + 2.1), sin(turn * 0.7 + 2.1))) - 0.42;
+  col = mix(col, float3(0.74, 0.47, 0.14), smoothstep(-soft, soft, e2));
+  float e3 = dot(q, float2(cos(-turn * 0.55 + 4.0), sin(-turn * 0.55 + 4.0))) - 0.38;
+  col = mix(col, float3(0.98, 0.54, 0.82), smoothstep(-soft, soft, e3));
+  float e4 = dot(q, float2(cos(turn * 1.2 + 5.2), sin(turn * 1.2 + 5.2))) - 0.5;
+  col = mix(col, float3(0.26, 0.78, 1.0), smoothstep(-soft, soft, e4));
+  float e5 = dot(q, float2(cos(turn * 0.9 + 1.0), sin(turn * 0.9 + 1.0)));
+  col = mix(col, float3(0.02, 0.36, 0.10), exp(-e5 * e5 * 36.0) * 0.72 * clamp(1.0 - r, 0.0, 1.0));
+  // Zuhören, Suchen, Bauen: die bisherigen Wellen heben die Farben nur leicht an.
   float2 seek = float2(0.5 * sin(u.clock * 1.3), 0.42 * sin(u.clock * 0.9 + 1.2));
   float band = n.y - mix(-1.5, 1.5, u.build);
   float wave = u.w0.y * (0.5 + 0.5 * sin(r * 7.0 + u.rin * TAU)) + u.w1.y * (0.5 + 0.5 * sin(r * 5.5 - u.rout * TAU)) * (0.5 + 0.7 * u.level)
              + u.w0.w * exp(-dot(p - seek, p - seek) * 5.0) * 1.2 + u.w1.x * exp(-band * band * 5.0) * 1.1;
-  float3 body = mix(u.c0.xyz, float3(0.36, 0.66, 0.97), m * 0.8);
-  float3 col = mix(body, u.c1.xyz, clamp(sand * 0.55, 0.0, 1.0) * (1.0 - 0.6 * m));
-  col = mix(col, u.c2.xyz, clamp(blue * (0.5 + 0.25 * u.level) + wave * 0.34, 0.0, 1.0) * (1.0 - 0.5 * m));
-  // Zum Rand hin ein Hauch Blau, damit sie auch auf Weiß eine Form hat; in der Mitte bleibt es hell.
-  col = mix(col, u.c2.xyz, t * t * t * t * 0.34 * (1.0 - m));
-  float2 a4 = q + float2(0.22, -0.3) * (0.9 + 0.1 * sin(u.clock * 1.1));
-  col = mix(col, float3(1.0), exp(-dot(a4, a4) * 3.0) * 0.85 * (1.0 - m));
-  // Liquid Glass (Stefan, 30.12.2026, 02:44: „mehr 3D, geiler, Liquid Glass, moderner"): die Perle wird zur Glaskugel. Unten rechts sammelt
-  // sich die Farbe wie in dickem Glas, knapp innen am Rand fängt ein helles Band das Licht, rundum sitzt eine feine Kante, oben links ein
-  // gebogenes Glanzfenster. Beim Haken (m) fällt alles weg.
-  float gl = 1.0 - m;
-  float3 deep = float3(0.30, 0.56, 0.98); float3 ink = float3(0.16, 0.36, 0.86);
-  float low = clamp(n.x * 0.42 - n.y * 0.78 + 0.12, 0.0, 1.0);
-  col = mix(col, deep, low * low * (0.3 + 0.7 * t * t) * 0.9 * gl);
-  col = mix(col, ink, low * low * low * pow(t, 5.0) * 0.62 * gl);
-  float cd = (t - 0.86) / 0.07; float cl = clamp(n.x * 0.5 - n.y * 0.85, 0.0, 1.0);
-  col = mix(col, float3(0.9, 0.97, 1.0), clamp(exp(-cd * cd) * cl * cl * 0.95, 0.0, 1.0) * gl);
-  col = mix(col, deep, clamp((t - 0.93) / 0.06, 0.0, 1.0) * 0.45 * gl);
-  float rim = clamp((t - 0.88) / 0.06, 0.0, 1.0) * (1.0 - clamp((t - 0.955) / 0.03, 0.0, 1.0));
-  float rd = 0.28 + 0.72 * pow(clamp(dot(g, float2(-0.5, 0.86)), 0.0, 1.0), 1.5);
-  col = mix(col, float3(1.0), rim * rd * 0.8 * gl);
-  float2 hp = p - float2(-0.36, 0.5); float2 hr = float2(hp.x * 0.82 + hp.y * 0.57, -hp.x * 0.57 + hp.y * 0.82);
-  float hb = hr.y + hr.x * hr.x * 1.1;
-  float spec = clamp(exp(-(hr.x * hr.x * 6.0 + hb * hb * 70.0)) * 1.5, 0.0, 1.0);
-  col = mix(col, float3(1.0), spec * 0.92 * clamp((0.97 - t) / 0.1, 0.0, 1.0) * gl);
-  float2 s2 = p - float2(0.47, -0.53);
-  col = mix(col, float3(1.0), exp(-dot(s2, s2) * 60.0) * 0.5 * gl);
+  col = mix(col, float3(1.0), clamp(wave * 0.22, 0.0, 0.5));
+  col = mix(col, float3(0.36, 0.66, 0.97), m);
+  // Weicher Rand statt Kante: zur Mitte hin voll, nach außen verläuft sie.
+  alpha *= mix(1.0 - smoothstep(0.46, 0.98, r), 1.0, m);
   col = min(float3(1.0), col + float3(1.0) * pow(max(dot(n, normalize(float3(-0.4, 0.62, 0.68))), 0.0), 3.0) * (0.04 + 0.18 * m));
   return float4(col * alpha, alpha);
 }
