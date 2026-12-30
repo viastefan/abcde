@@ -1,3 +1,4 @@
+import { startSperre } from "@/lib/anstellung";
 import { logShiftCheck } from "@/lib/protection";
 import { tellLeadsShiftDone } from "@/lib/shift-check-notify";
 import { plannedFor, REPORT_TOLERANCE_MIN } from "@/lib/shift-check-report";
@@ -269,6 +270,9 @@ export async function POST(req: Request) {
   // Auftraggeber starten keine Schichten: sie arbeiten nicht für die Firma (lib/client-gate).
   const stop = clientStop(me, me ? await companyOfUser(me) : null);
   if (stop) return stop;
+  // „Start erst nach Unterschrift" (Schalter der Firma, lib/anstellung): ohne unterschriebenen Vertrag startet nichts.
+  const sperre = shift.offline ? null : await startSperre(company, me);
+  if (sperre) return NextResponse.json(sperre, { status: 409 });
   // Erst das Objekt, dann die Schicht (Stefan, 16.12.2026). Offline Erfasstes
   // geht nie verloren: das wird trotzdem angenommen.
   if (company && !shift.offline && !(company.sites || []).length && !(await healSites(company)).sites?.length) {

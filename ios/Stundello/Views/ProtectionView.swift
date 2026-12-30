@@ -14,7 +14,18 @@ struct ProtectionData: Decodable {
         var byName: String?; var comment: String?; var belowMinimum: Double?
     }
     struct Point: Decodable, Hashable { var code: String; var level: String; var n: Double?; var name: String? }
-    struct Check: Decodable, Hashable { var verdict: String; var points: [Point] }
+    /// `ok` und `texts` kommen seit der Schicht-Bestätigung (30.12.2026) dazu: was der Server zusätzlich gefunden hat
+    /// (Beanstandung, offene Aufgaben, früher beendet), in fertigen Sätzen je Sprache.
+    struct Words: Decodable, Hashable { var findings: [String]?; var sentence: String? }
+    struct Check: Decodable, Hashable {
+        var verdict: String; var points: [Point]; var ok: Bool?; var texts: [String: Words]?
+        /// Sätze der Auffälligkeiten in der Sprache der App, sonst deutsch.
+        var findings: [String] {
+            let lang = String(L10n.shared.localeIdentifier.prefix(2))
+            return (texts?[lang] ?? texts?["de"])?.findings ?? []
+        }
+        var flagged: Bool { ok == false || verdict == "ansehen" || points.contains { $0.level == "hinweis" } }
+    }
     struct Note: Decodable, Hashable { var text: String }
     struct CheckedShift: Decodable, Identifiable, Hashable {
         var id: String; var email: String; var name: String; var startAt: String; var label: String?

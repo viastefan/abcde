@@ -12,6 +12,10 @@ struct ApprovalsView: View {
         var netMinutes: Int; var breakMinutes: Int?
         var approval: Approval?; var check: ProtectionData.Check?; var note: String?; var own: Bool?
         var hints: [ProtectionData.Point] { (check?.points ?? []).filter { $0.level == "hinweis" } }
+        /// Auffällig nach der neuen Prüfung des Servers, auch ohne alten Hinweis: gehört nicht zu „alle passenden".
+        var flagged: Bool { !hints.isEmpty || check?.flagged == true }
+        /// Sätze, die nur die neue Prüfung kennt.
+        var more: [String] { hints.isEmpty ? (check?.findings ?? []) : [] }
     }
     private struct Listing: Decodable { var times: LossyList<Row>? }
     private struct Ok: Decodable { var decided: Int? }
@@ -96,7 +100,7 @@ struct ApprovalsView: View {
 
     /// Karten zum Wischen (Anregung: beui.dev, MIT): nach rechts freigeben, nach links zurückschicken. Dieselben zwei Wege stehen als Tasten darunter.
     private var deck: some View {
-        let fine = stack.filter { $0.hints.isEmpty }
+        let fine = stack.filter { !$0.flagged }
         return VStack(spacing: 18) {
             explain
             SwipeDeck(items: stack, right: T("Freigeben"), left: T("Zurück")) { r in approve(r) } onLeft: { r in back = r } card: { r in face(r) }
@@ -171,7 +175,8 @@ struct ApprovalsView: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text(when(r)).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
                 DayTrack(from: r.startAt, to: r.endAt, tint: tone)
-                if r.hints.isEmpty, r.note == nil { verdict(T("Passt zum Plan"), fine: true) }
+                if !r.flagged, r.note == nil { verdict(T("Passt zum Plan"), fine: true) }
+                ForEach(r.more.prefix(3), id: \.self) { m in verdict(m, fine: false) }
                 ForEach(r.hints.prefix(3), id: \.self) { h in verdict(Say.point(h), fine: false) }
                 if let n = r.note { Text(T("Antwort: %@", n)).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(2) }
                 Spacer(minLength: 0)
@@ -212,7 +217,7 @@ struct ApprovalsView: View {
 
     private func personSection(_ p: Person) -> some View {
         let look = p.rows.filter { !$0.hints.isEmpty }
-        let fine = p.rows.filter { $0.hints.isEmpty }
+        let fine = p.rows.filter { !$0.flagged }
         let own = p.rows.contains { $0.own == true }
         let sum = p.rows.reduce(0) { $0 + $1.netMinutes }
         return VStack(alignment: .leading, spacing: 12) {
@@ -256,6 +261,7 @@ struct ApprovalsView: View {
                     Text(when(r)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
                 }
                 ForEach(r.hints, id: \.self) { h in verdict(Say.point(h), fine: false) }
+                ForEach(r.more, id: \.self) { m in verdict(m, fine: false) }
                 if let n = r.note { Text(T("Antwort: %@", n)).font(Typo.body).foregroundStyle(Palette.soft) }
                 // Nebeneinander nur, wenn beide Wörter ganz hineinpassen, sonst untereinander: nie „Trotzdem freig…“.
                 ViewThatFits(in: .horizontal) {
