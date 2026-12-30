@@ -380,7 +380,8 @@ struct InviteSheet: View {
                 .padding(.top, 14)
                 if !sent { form.padding(.top, 18) }
             }
-            .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 18)
+            // Oben Luft: der weiche Rand des Blatts darf die oberen Gesichter nicht ausblassen (Stefan, 30.12.2026, 20:21).
+            .padding(.horizontal, 24).padding(.top, 28).padding(.bottom, 18)
             .modifier(MiddleWhen(on: sent))
         }
         // Nach dem Senden braucht das Blatt nur noch wenig Platz. Wirkt dort, wo der Aufrufer keine eigene Höhe setzt.

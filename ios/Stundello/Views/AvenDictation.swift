@@ -214,8 +214,8 @@ struct AvenTalkBox<Lead: View>: View {
                 }
                 Button { withAnimation(.schifta) { talk.stop() }; go() } label: {
                     Group { if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(button).lineLimit(1).minimumScaleFactor(0.92) } }
-                        .font(Typo.strong).foregroundStyle(empty && !busy ? Palette.soft : Palette.keyGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 48).background(empty && !busy ? AnyShapeStyle(Palette.fill) : Palette.key, in: Capsule())
+                        .font(Typo.strong).foregroundStyle(empty && !busy ? Palette.soft : Palette.startGlyph)
+                        .frame(maxWidth: .infinity, minHeight: 48).background(empty && !busy ? AnyShapeStyle(Palette.ink.opacity(0.07)) : AnyShapeStyle(Palette.calm), in: Capsule())
                 }
                 .buttonStyle(PressStyle()).disabled(busy || empty)
             }
@@ -239,7 +239,7 @@ struct AvenTalkBox<Lead: View>: View {
             // mehrzeiligen Feldern über der Schrift. Deshalb auch nie mehr als eine Zeile Mindesthöhe.
             ZStack(alignment: .topLeading) {
                 if text.isEmpty {
-                    Text(hint).foregroundStyle(Palette.faint)
+                    Text(hint).foregroundStyle(bare ? Palette.soft : Palette.faint)
                         .fixedSize(horizontal: false, vertical: true).allowsHitTesting(false).accessibilityHidden(true)
                 }
                 TextField("", text: $text, axis: .vertical).foregroundStyle(Palette.ink).lineLimit(1...6).focused(focus)
@@ -247,7 +247,8 @@ struct AvenTalkBox<Lead: View>: View {
             }
             .font(Typo.body).padding(.top, bare ? 0 : 10)
             .padding(.horizontal, bare ? 16 : 0).padding(.vertical, bare ? 13 : 0)
-            .background { if bare { RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Palette.fill) } }
+            // Auf der Karte kräftiger als der übliche Grund, sonst verschwindet das Feld (Stefan, 30.12.2026, 20:19).
+            .background { if bare { RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Palette.ink.opacity(0.07)) } }
             .contentShape(Rectangle()).onTapGesture { focus.wrappedValue = true }
         }
     }

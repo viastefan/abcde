@@ -710,7 +710,28 @@ struct ShiftCard: View {
     /// Die Taste trägt alles (Stefan, 26.12.2026, 22:46: „modularer Live-Button, Zeit und Stand direkt im Button"): vor dem Beginn zählt sie
     /// herunter, während der Schicht zählt die Arbeitszeit darin, in der Pause die Pause. Derselbe Baustein an derselben Stelle, er
     /// wechselt nur Inhalt und Farbe. Blau ist er nur, wenn es losgeht.
-    private func keys(paused: Bool) -> some View {
+    /// Neues Objekt ohne geplante Schicht: zuerst planen, daneben gleich breit „Jetzt starten". Keine große Start-Taste,
+    /// solange nichts geplant ist (Stefan, 30.12.2026, 20:20: „wieso steht da schon Schicht starten?").
+    private var freshKeys: some View {
+        HStack(spacing: 8) {
+            Button { Haptics.tap(); state.noteTarget = .plan } label: {
+                Text(T("Schicht planen")).font(Typo.strong).lineLimit(1).minimumScaleFactor(0.85).foregroundStyle(Palette.startGlyph)
+                    .frame(maxWidth: .infinity, minHeight: 50).background(Palette.calm, in: Capsule())
+            }
+            Button(action: onStart) {
+                Text(T("Jetzt starten")).font(Typo.strong).lineLimit(1).minimumScaleFactor(0.85).foregroundStyle(Palette.ink)
+                    .frame(maxWidth: .infinity, minHeight: 50).background(Palette.fill, in: Capsule())
+            }
+            .disabled(busy)
+        }
+        .buttonStyle(PressStyle())
+    }
+
+    @ViewBuilder private func keys(paused: Bool) -> some View {
+        if shift == nil, fresh != nil, upcoming == nil { freshKeys } else { liveKeys(paused: paused) }
+    }
+
+    private func liveKeys(paused: Bool) -> some View {
         VStack(spacing: 10) {
             HStack(spacing: 8) {
                 if shift != nil, !paused {

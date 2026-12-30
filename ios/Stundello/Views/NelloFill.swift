@@ -101,7 +101,14 @@ struct NelloFill: View {
             }
             if !a.options.isEmpty || !musts.contains(a.field) {
                 WrapRow(spacing: 8) {
-                    ForEach(a.options) { o in PickChip(o.label, on: false) { send(o.value) } }
+                    // Vorschläge deutlich als Tasten: helle Tönung, dunkle Schrift (Stefan, 30.12.2026, 20:19: „erkennt man gar nicht").
+                    ForEach(a.options) { o in
+                        Button { Haptics.select(); send(o.value) } label: {
+                            Text(o.label).font(.pt(15, .semibold)).lineLimit(1).foregroundStyle(Palette.pickedInk)
+                                .padding(.horizontal, 17).frame(minHeight: 42).background(Palette.picked, in: Capsule())
+                        }
+                        .buttonStyle(PressStyle())
+                    }
                     if !musts.contains(a.field) {
                         Button { Haptics.tap(); skipped.append(a.field); send("") } label: {
                             Text(T("Weiß ich nicht")).font(.pt(15, .bold)).foregroundStyle(Palette.soft).lineLimit(1)
