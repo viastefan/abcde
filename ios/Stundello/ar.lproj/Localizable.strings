@@ -3309,3 +3309,8 @@
 "1 Angabe ist noch leer. Die andere Seite kann sie ausfüllen, sonst trag sie hier ein." = "تفصيل واحد ما زال فارغًا. يمكن للطرف الآخر تعبئته أو أدخله هنا.";
 "%d Angaben sind noch leer. Die andere Seite kann sie ausfüllen, sonst trag sie hier ein." = "%d تفاصيل ما زالت فارغة. يمكن للطرف الآخر تعبئتها أو أدخلها هنا.";
 "Neue Aufgabe: Fenster putzen morgen" = "مهمة جديدة: تنظيف النوافذ غدًا";
+"Vorhanden" = "متوفر";
+"Sobald es ein Objekt gibt, steht hier, was dort vorhanden ist." = "عند وجود موقع، يظهر هنا ما هو متوفر فيه.";
+"Wird geladen …" = "جارٍ التحميل …";
+"Noch nichts eingetragen. Das geht am Objekt." = "لم يُدخل شيء بعد. يتم ذلك في الموقع.";
+"Tücher" = "مناشف";

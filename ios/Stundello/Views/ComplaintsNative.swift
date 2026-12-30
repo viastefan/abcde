@@ -69,7 +69,7 @@ struct ComplaintsNativeView: View {
                   emptyTitle: T("Keine Beanstandung"),
                   emptyText: lead ? T("Halte fest, was nicht in Ordnung ist, und gib es jemandem zum Nachbessern.") : T("Etwas ist nicht in Ordnung? Melde es der Leitung, mit Foto."),
                   emptyMore: AnyView(BigButton(title: lead ? T("Beanstandung anlegen") : T("An die Leitung melden"), busy: false) { reporting = true }.padding(.top, 18)), onRefresh: load) {
-            BigButton(title: lead ? T("Beanstandung anlegen") : T("An die Leitung melden"), busy: false) { Haptics.tap(); reporting = true }
+            // Kein großer blauer Knopf über der Liste: das Plus oben reicht (Stefan, 29.12.2026, 18:43 und 30.12.2026, 21:13).
             SectionTitle(text: lead ? T("Beanstandungen der Firma") : T("Deine Beanstandungen")).padding(.top, 8)
             ForEach(items) { c in
                 Button { Haptics.tap(); shown = c } label: {
