@@ -222,7 +222,7 @@ export default function Agreements({ quiet = false }: { quiet?: boolean }) {
                     {(["company", "person"] as const).map((side) => {
                       const s = signOf(a, side);
                       const who = side === "company" ? a.companyName : a.person.name;
-                      const mine = side === a.mine && !s && a.status === "open" && !a.gaps;
+                      const mine = side === a.mine && !s && a.status === "open" && !a.gaps && !a.paper;
                       return (
                         <div key={side} ref={mine ? field : undefined} className={`${mine ? "is-mine" : ""} ${mine && signing ? "is-open" : ""}`}>
                           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -236,7 +236,7 @@ export default function Agreements({ quiet = false }: { quiet?: boolean }) {
                 </article>
                 {error && <p className="sd-err" role="alert">{error}</p>}
                 <div className="agr-do">
-                  {a.status === "open" && !a.gaps && !signOf(a, a.mine) && (signing ? (
+                  {a.status === "open" && !a.gaps && !a.paper && !signOf(a, a.mine) && (signing ? (
                     <>
                       <button type="button" className="is-main" disabled={!ink || Boolean(busy)} onClick={() => void call("PATCH", { id: a.id, version: a.version, action: "sign", image: pad.current?.image() || "" }, "sign")}>{t(busy === "sign" ? "area.loading" : "agr.signSend")}</button>
                       <button type="button" disabled={Boolean(busy)} onClick={() => pad.current?.clear()}>{t("agr.again")}</button>

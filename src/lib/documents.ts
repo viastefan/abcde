@@ -24,9 +24,11 @@ export async function listDocuments(companyId: string): Promise<CompanyDocument[
 /** Was diese Person sehen darf: Leitung alles, Kräfte die Team-Freigaben, Auftraggeber nur ihre Objekte. */
 export function visibleDocuments(me: { email: string; role: string; memberRole?: string }, company: Company, all: CompanyDocument[]): CompanyDocument[] {
   if (me.role === "lead") return all;
-  if (me.memberRole !== "client") return all.filter((d) => d.visibility === "team" || d.visibility === "all");
+  const own = all.filter((d) => d.ownerEmail && d.ownerEmail === me.email.toLowerCase());
+  all = all.filter((d) => !d.ownerEmail);
+  if (me.memberRole !== "client") return [...own, ...all.filter((d) => d.visibility === "team" || d.visibility === "all")];
   const mine = new Set((company.sites || []).filter((s) => s.clientEmail?.toLowerCase() === me.email.toLowerCase()).map((s) => s.id));
-  return all.filter((d) => (d.visibility === "clients" || d.visibility === "all") && (!d.siteId || mine.has(d.siteId)));
+  return [...own, ...all.filter((d) => (d.visibility === "clients" || d.visibility === "all") && (!d.siteId || mine.has(d.siteId)))];
 }
 
 const EXT_BY_TYPE: Record<string, string> = {

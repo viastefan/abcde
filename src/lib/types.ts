@@ -967,6 +967,8 @@ export type CompanyDocument = {
   sizeBytes: number;
   siteId?: string;
   siteName?: string;
+  /** Persönliches Dokument (z. B. abgelegter Arbeitsvertrag): sichtbar nur für diese Person und die Leitung. */
+  ownerEmail?: string;
   visibility: DocumentVisibility;
   uploadedBy: string;
   uploadedByName: string;
