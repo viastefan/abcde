@@ -80,3 +80,13 @@ html.dark .site-scope .sg-br { --sg-ink: #f5f6f8; --sg-mut: rgb(255 255 255 / .6
 @media (max-width: 860px) {
   html:not(.dark) .site-scope main .hero-fluss { padding-bottom: 92px; }
 }
+
+/* Anmeldung, Code-Kästen (M15): Die Ringe liegen innen und die Reihe ist eingerückt, sonst schneidet der Rand den ersten
+   Kasten ab. Fokus in Tinte, nie blau. */
+html body .au-root.au-root .au-otp { padding: 2px 6px; }
+html body .au-root.au-root .au-otp-box.is-filled { box-shadow: inset 0 0 0 2px rgb(18 19 20 / .14) !important; }
+html body .au-root.au-root .au-otp-box.is-caret { box-shadow: inset 0 0 0 2px #141414 !important; }
+html body .au-root.au-root .au-otp.is-error .au-otp-box { box-shadow: inset 0 0 0 2px var(--au-err) !important; }
+html body .au-root.au-root .au-field input:focus { outline: none !important; box-shadow: inset 0 0 0 2px #141414 !important; }
+html.dark body .au-root.au-root .au-otp-box.is-filled { box-shadow: inset 0 0 0 2px rgb(255 255 255 / .18) !important; }
+html.dark body .au-root.au-root .au-otp-box.is-caret, html.dark body .au-root.au-root .au-field input:focus { box-shadow: inset 0 0 0 2px #f4f5f6 !important; }
