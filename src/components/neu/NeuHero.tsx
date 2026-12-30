@@ -2,17 +2,18 @@ import Link from "next/link";
 import BrandLogo, { BRAND_NAME, type BrandId } from "@/components/BrandLogo";
 import { getServerT } from "@/lib/i18n/server";
 import { navKey } from "@/lib/i18n/core";
-import Glaskugel from "./Glaskugel";
+import Verwandlung from "./Verwandlung";
 import s from "./neu.module.css";
 
 const NAV = ["/funktionen", "/ki", "/reinigung", "/preise", "/unternehmen"];
 const KI: BrandId[] = ["claude", "openai", "meta", "cursor", "gemini", "mcp"];
 
-/** Erster Abschnitt der neuen Startseite: Satz links, Glaskugel mit der App in der Mitte, Start rechts. Aufbau nach Stefans Vorlage (30.12.2026). */
+/** Erster und zweiter Abschnitt der neuen Startseite (beim Scrollen wird aus der Kugel das App-Fenster, siehe Verwandlung): Satz links, Glaskugel mit der App in der Mitte, Start rechts. Aufbau nach Stefans Vorlage (30.12.2026). */
 export default async function NeuHero() {
   const { t } = await getServerT();
   const links = NAV.map((h) => <Link key={h} prefetch={false} href={h}>{t(navKey(h))}</Link>);
   return (
+    <Verwandlung titel={t("site.hb.schicht")} aria={t("site.hb.aria")}>
     <section className={s.hero}>
       <header className={s.kopf}>
         <Link href="/neu" className={s.marke} aria-label={t("site.nav.home")}>
@@ -30,7 +31,7 @@ export default async function NeuHero() {
 
       <div className={s.mitte}>
         <h1 className={s.satz}>{t("site.neu.h1a")}<br />{t("site.neu.h1b")}</h1>
-        <Glaskugel className={s.kugel} />
+        <div className={s.kugel} data-kugel aria-hidden />
         <div className={s.rechts}>
           <p>{t("site.neu.p1")}<br />{t("site.neu.p2")}</p>
           <div className={s.tasten}>
@@ -45,5 +46,6 @@ export default async function NeuHero() {
         {KI.map((id) => <li key={id}><BrandLogo id={id} size={19} />{BRAND_NAME[id]}</li>)}
       </ul>
     </section>
+    </Verwandlung>
   );
 }

@@ -6,8 +6,9 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
 ## 30.12.2026: Neue Startseite im Aufbau unter /neu (nur lokal, nicht live)
-- Die alte Startseite `/` bleibt unverändert. `/neu` ist nicht verlinkt und steht auf noindex. Fertig ist der erste Abschnitt nach Stefans Vorlage (raylight.app, Nachbau laut Stefan erlaubt): `components/neu/NeuHero.tsx`, `Glaskugel.tsx` (WebGL), `neu.module.css`, Texte `site.neu.*`.
-- Bilder in der Kugel: `scripts/neu/wand.html` ändern, dann `node scripts/neu/wand.cjs`.
+- Die alte Startseite `/` bleibt unverändert. `/neu` ist nicht verlinkt und steht auf noindex. Zweig `neue-startseite`. Aufbau nach Stefans Vorlage (raylight.app, Nachbau laut Stefan erlaubt): `components/neu/NeuHero.tsx`, `Verwandlung.tsx`, `neu.module.css`, Texte `site.neu.*`.
+- Abschnitt 1: Glaskugel mit App-Ansichten. Abschnitt 2: Beim Scrollen wird aus der Kugel das App-Fenster (Handy: iPhone), der blaue Grund steigt von unten hoch, am Ende läuft der Film aus der alten Bühne.
+- Bilder in der Kugel: `scripts/neu/wand.html` ändern, dann `node scripts/neu/wand.cjs`. Ändert sich das Fenster selbst (Leiste, Film-Standbild), danach `node scripts/neu/fenster.cjs`, sonst springt es beim Übergang.
 - Statt der Kundenlogos der Vorlage stehen die Konnektoren, wir nennen keine fremden Kunden.
 
 ## 30.12.2026: Absturz der iPhone-App behoben, Bilder für den App Store
