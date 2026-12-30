@@ -234,6 +234,10 @@ export default function MarketView({ home = false }: { home?: boolean }) {
   const [km, setKm] = useState(50);
   /** Auftrag, für den gerade Profil oder Freischaltung ausgefüllt wird: danach geht es dort weiter. */
   const [back, setBack] = useState("");
+  /** Aus welchem Fenster das jetzige aufging: dorthin führt der Pfeil. */
+  const [from, setFrom] = useState<"" | "profile" | "which">("");
+  useEffect(() => { if (!panel) setFrom(""); }, [panel]);
+  const toDetail = () => { setErr(""); setPanel(""); setOpenId(back); setBack(""); };
   const goOn = (d: MarketData) => { if (!d.pass.ok && d.me && back) { setPanel("pass"); return; } setPanel(""); if (back) { setOpenId(back); setBack(""); } };
   const seen = useRef<Set<string> | null>(null);
 
@@ -341,15 +345,15 @@ export default function MarketView({ home = false }: { home?: boolean }) {
         </>
       )}
 
-      <Sheet open={Boolean(open)} onClose={() => setOpenId(null)} label={open ? t(`ctr.s.${open.kind}`) : t("section.market")}>{open && <Detail key={open.id} g={open} data={data} call={call} busy={busy} err={err} won={won === open.id} onProfile={() => { setBack(open.id); setOpenId(null); setPanel("profile"); }} onPass={() => { setBack(open.id); setOpenId(null); setPanel("pass"); }} />}</Sheet>
-      <Sheet open={panel === "profile"} onClose={() => { setErr(""); setPanel(""); }} label={t("mk.profile")}>{panel === "profile" && <MarketProfile data={data} call={call} busy={busy} err={err} teamMax={TEAM_MAX} onPass={() => setPanel("pass")} onSaved={goOn} />}</Sheet>
-      <Sheet open={panel === "pass"} onClose={() => { setErr(""); setPanel(""); setBack(""); }} label={t("mk.ps.title")}>{panel === "pass" && <MarketPass data={data} call={call} busy={busy} err={err} onDone={goOn} />}</Sheet>
-      <Sheet open={panel === "post"} onClose={() => { setErr(""); setPanel(""); }} label={t("mk.post")}>{panel === "post" && <MarketPost ask={askFor ? [askFor] : []} call={call} busy={busy} err={err} onDone={() => { setPanel(""); setView("vergeben"); }} />}</Sheet>
+      <Sheet open={Boolean(open)} onClose={() => setOpenId(null)} label={open ? t(`ctr.s.${open.kind}`) : t("section.market")}>{open && <Detail key={open.id} g={open} data={data} call={call} busy={busy} err={err} won={won === open.id} onProfile={() => { setBack(open.id); setFrom(""); setOpenId(null); setPanel("profile"); }} onPass={() => { setBack(open.id); setFrom(""); setOpenId(null); setPanel("pass"); }} />}</Sheet>
+      <Sheet open={panel === "profile"} onClose={() => { setErr(""); setPanel(""); }} label={t("mk.profile")} onBack={back ? toDetail : undefined}>{panel === "profile" && <MarketProfile data={data} call={call} busy={busy} err={err} teamMax={TEAM_MAX} onPass={() => { setFrom("profile"); setPanel("pass"); }} onSaved={goOn} />}</Sheet>
+      <Sheet open={panel === "pass"} onClose={() => { setErr(""); setPanel(""); setBack(""); }} label={t("mk.ps.title")} onBack={from === "profile" ? () => { setErr(""); setFrom(""); setPanel("profile"); } : back ? toDetail : undefined}>{panel === "pass" && <MarketPass data={data} call={call} busy={busy} err={err} onDone={goOn} />}</Sheet>
+      <Sheet open={panel === "post"} onClose={() => { setErr(""); setPanel(""); }} label={t("mk.post")} onBack={from === "which" ? () => { setErr(""); setFrom(""); setPanel("which"); } : undefined}>{panel === "post" && <MarketPost ask={askFor ? [askFor] : []} call={call} busy={busy} err={err} onDone={() => { setPanel(""); setView("vergeben"); }} />}</Sheet>
       <Sheet open={panel === "which"} onClose={() => setPanel("")} label={t("mk.pp.which")}>{panel === "which" && askFor && (
         <div className="mk-form"><h2>{t("mk.pp.which")}</h2>
           <div className="mk-which">
             {(data.posted || []).filter((g) => g.state === "offen").map((g) => <button key={g.id} type="button" disabled={busy || g.askedKeys?.includes(askFor.key)} onClick={async () => { if (await call({ action: "ask", id: g.id, people: [askFor.key] })) { setPanel(""); } }}><b>{g.site || g.city}</b><span>{day(g.date)}, {g.start} {t("absence.until")} {g.end}</span>{g.askedKeys?.includes(askFor.key) && <em>{t("mk.pp.asked")}</em>}</button>)}
-            <button type="button" className="is-new" onClick={() => setPanel("post")}><b>{t("mk.pp.new")}</b></button>
+            <button type="button" className="is-new" onClick={() => { setFrom("which"); setPanel("post"); }}><b>{t("mk.pp.new")}</b></button>
           </div>
           {err && <p className="sd-err" role="alert">{err}</p>}
         </div>)}</Sheet>

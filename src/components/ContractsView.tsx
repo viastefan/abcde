@@ -342,7 +342,7 @@ export default function ContractsView() {
       </Sheet>
 
       {/* Kündigen */}
-      <Sheet open={Boolean(cancelFor)} onClose={() => setCancelFor(null)} label={t("ctr.cancelTitle")}>
+      <Sheet open={Boolean(cancelFor)} onClose={() => setCancelFor(null)} label={t("ctr.cancelTitle")} onBack={open && wide === false ? () => setCancelFor(null) : undefined}>
         {cancelFor && (
           <div className="flex flex-col gap-4 pb-2">
             <h2 className="pr-12 text-[24px] font-extrabold tracking-tight">{t("ctr.cancelTitle")}</h2>
@@ -374,7 +374,7 @@ export default function ContractsView() {
       </Sheet>
 
       {/* Anlegen / Bearbeiten */}
-      <Sheet open={Boolean(editing)} onClose={() => setEditing(null)} label={t(editing?.id ? "ctr.editTitle" : "ctr.newTitle")} size="lg">
+      <Sheet open={Boolean(editing)} onClose={() => setEditing(null)} label={t(editing?.id ? "ctr.editTitle" : "ctr.newTitle")} size="lg" onBack={open && wide === false ? () => setEditing(null) : undefined}>
         {d && (
           <div className="flex flex-col gap-5 pb-2">
             <h2 className="pr-12 text-[24px] font-extrabold tracking-tight">{t(editing?.id ? "ctr.editTitle" : "ctr.newTitle")}</h2>

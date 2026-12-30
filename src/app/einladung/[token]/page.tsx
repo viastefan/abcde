@@ -160,60 +160,66 @@ export default function InviteLandingPage() {
   }
 
   const socialBtn = "flex w-full items-center justify-center gap-3 rounded-full py-3.5 text-base font-semibold transition";
-  // Felder der Code-Annahme: Fläche statt Rahmen, Fokus als dunkler Ring (nie blau).
-  const fieldCls = "h-12 w-full rounded-full bg-fill px-5 text-[16px] font-medium text-ink outline-none transition placeholder:text-faint focus:ring-2 focus:ring-ink";
-  const codeCls = "h-14 w-full rounded-full bg-fill px-5 text-center text-[24px] font-bold tabular-nums tracking-[0.3em] text-ink outline-none transition placeholder:text-faint focus:ring-2 focus:ring-ink";
+  // Felder der Code-Annahme: Fläche statt Rahmen, Fokus als dunkler Ring innen (nie blau, nie abgeschnitten).
+  const fieldCls = "h-14 w-full rounded-full bg-fill px-5 text-[16px] font-medium text-ink outline-none transition placeholder:text-faint focus:ring-2 focus:ring-inset focus:ring-ink";
+  const codeCls = "h-14 w-full rounded-full bg-fill px-5 text-center text-[24px] font-bold tabular-nums tracking-[0.3em] text-ink outline-none transition placeholder:text-faint focus:ring-2 focus:ring-inset focus:ring-ink";
   const labelCls = "mb-1.5 block px-1 text-[14px] font-semibold text-soft";
   const mainBtn = "flex w-full items-center justify-center gap-2.5 rounded-full bg-ink py-3.5 text-base font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50";
   const errBox = "rounded-2xl bg-danger/10 px-4 py-3 text-[14px] font-medium leading-[1.45] text-danger";
+  const boxCls = "rounded-[24px] bg-fill px-5 py-4 text-[15px] leading-[1.55] text-soft";
+  const moreCls = "mt-2 text-[14px] leading-[1.5] text-soft";
+  const moreSum = "flex cursor-pointer list-none items-center justify-center py-2 font-semibold [&::-webkit-details-marker]:hidden";
+  const oder = <p className="my-4 text-center text-[14px] font-medium text-faint">oder</p>;
+  const ok = info?.status === "ok";
+  const roleName = info?.role === "client" ? "Auftraggeber" : info?.role === "admin" ? "Admin" : "Mitarbeiter";
   const spinner = <span aria-hidden className="h-[18px] w-[18px] animate-spin rounded-full border-[2.5px] border-current border-r-transparent" />;
   const mailLoginHref = `/login?invite=${token}${info?.invitedEmail ? `&id=${encodeURIComponent(info.invitedEmail)}` : ""}`;
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-6 pb-16">
-      <div className="pt-[max(1.25rem,env(safe-area-inset-top))]">
-        <a href="/login" className="inline-flex h-11 items-center gap-1.5 text-[16px] font-bold text-ink">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-6 pb-[max(2.5rem,env(safe-area-inset-bottom))]">
+      <div className="flex items-center justify-between pt-[max(1.25rem,env(safe-area-inset-top))]">
+        <Logo size={34} />
+        <a href="/login" aria-label="Zurück" className="grid h-11 w-11 place-items-center rounded-full bg-fill text-ink">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M19 12H5M11 6l-6 6 6 6" />
           </svg>
-          Zurück
         </a>
       </div>
-      <div className="flex flex-1 flex-col justify-center py-6">
-        <div className="animate-rise flex flex-col items-center text-center">
-          <Logo size={50} />
-          <h1 className="mt-8 text-headline font-bold tracking-tight">Du wurdest eingeladen</h1>
-        </div>
+      <div className="flex flex-1 flex-col py-8">
+        <h1 className="animate-rise text-[34px] font-extrabold leading-[1.06] tracking-[-0.035em] text-ink">
+          {ok && info ? (
+            <>
+              {info.inviterName} lädt dich ein. <span className="text-faint">{info.companyName}, als {roleName}.</span>
+            </>
+          ) : (
+            "Du wurdest eingeladen"
+          )}
+        </h1>
 
-        <div className="animate-rise mt-8 rounded-card p-6 shadow-card ring-1 ring-line" style={{ animationDelay: "90ms" }}>
+        <div className="animate-rise mt-7" style={{ animationDelay: "90ms" }}>
           {!info ? (
-            <p className="text-center text-[15px] text-faint">Einen Moment …</p>
+            <p className={boxCls}>Einen Moment …</p>
           ) : info.status === "notfound" ? (
-            <p className="text-center text-[15px] leading-[1.55] text-soft">
-              Dieser Einladungslink ist unbekannt. Bitte prüfe, ob du den vollständigen Link geöffnet hast — oder
+            <p className={boxCls}>
+              Dieser Einladungslink ist unbekannt. Bitte prüfe, ob du den vollständigen Link geöffnet hast, oder
               bitte die einladende Person um einen neuen Link.
             </p>
           ) : info.status === "expired" ? (
-            <p className="text-center text-[15px] leading-[1.55] text-soft">
+            <p className={boxCls}>
               Dieser Einladungslink ist abgelaufen. Bitte die einladende Person um einen neuen Link.
             </p>
           ) : info.status === "revoked" ? (
-            <p className="text-center text-[15px] leading-[1.55] text-soft">
+            <p className={boxCls}>
               Dieser Einladungslink wurde widerrufen und ist nicht mehr gültig.
             </p>
           ) : (
             <>
-              <p className="text-center text-[17px] leading-[1.55]">
-                <strong className="font-semibold">{info.inviterName}</strong> lädt dich zu{" "}
-                <strong className="font-semibold">„{info.companyName}"</strong> ein
-                {info.role === "client" ? " — als Auftraggeber." : info.role === "admin" ? " — als Admin." : " — als Mitarbeiter."}
-              </p>
-              <p className="mt-3 text-center text-[15px] leading-[1.55] text-soft">
+              <p className={boxCls}>
                 {info.role === "client"
                   ? "Du siehst deine Objekte und deren Kontrollen und trägst deine eigenen Abnahmen ein. Team-Daten der Firma siehst du nicht."
                   : info.role === "admin"
                   ? "Du verwaltest Objekte, Team und Zeiten gemeinsam mit dem Inhaber. Melde dich mit der E-Mail-Adresse an, an die die Einladung ging."
-                  : "Du startest deine Zeiten am Einsatzort, siehst deine Einsätze und Aufgaben — alles in einer App."}
+                  : "Du startest deine Zeiten am Einsatzort, siehst deine Einsätze und Aufgaben, alles in einer App."}
               </p>
 
               {info.viewer?.isOwner ? (
@@ -236,7 +242,7 @@ export default function InviteLandingPage() {
                 </>
               ) : info.viewer?.alreadyMember ? (
                 <>
-                  <p className="mt-5 rounded-2xl bg-fill px-4 py-3 text-center text-sm text-soft">
+                  <p className="mt-5 rounded-2xl bg-fill px-4 py-3 text-center text-[14px] text-soft">
                     Du bist bereits Mitglied dieser Firma.
                   </p>
                   <Link prefetch={false}
@@ -284,7 +290,7 @@ export default function InviteLandingPage() {
                   >
                     Mit anderem Konto anmelden
                   </button>
-                  {error && <p className="mt-3 text-center text-sm text-danger">{error}</p>}
+                  {error && <p role="alert" className={`${errBox} mt-3`}>{error}</p>}
                 </>
               ) : info.hasCode && info.invitedEmail && stage === "login" ? (
                 <form onSubmit={signInAndJoin} noValidate className="mt-6">
@@ -361,9 +367,12 @@ export default function InviteLandingPage() {
                       {busy ? <>{spinner}Einen Moment …</> : "Konto anlegen und beitreten"}
                     </button>
                   </form>
-                  <p className="mt-3 text-center text-[14px] leading-[1.5] text-soft">
-                    Der Code steht in der Einladung an <strong className="font-semibold text-ink">{info.invitedEmail}</strong>. Damit legst du dein eigenes Konto an und bist gleich im Team. Ein Passwort brauchst du nicht. Du landest nie im Konto von {info.inviterName}.
-                  </p>
+                  <details className={moreCls}>
+                    <summary className={moreSum}>Wo steht der Code?</summary>
+                    <p className="text-center">
+                      In der Einladung an <strong className="font-semibold text-ink">{info.invitedEmail}</strong>. Damit legst du dein eigenes Konto an und bist gleich im Team. Ein Passwort brauchst du nicht. Du landest nie im Konto von {info.inviterName}.
+                    </p>
+                  </details>
                   <Link prefetch={false}
                     href={mailLoginHref}
                     className={
@@ -376,11 +385,7 @@ export default function InviteLandingPage() {
                   </Link>
                   {info.role !== "admin" && (info.oauth?.google || info.oauth?.apple) && (
                     <>
-                      <div className="my-5 flex items-center gap-4" aria-hidden>
-                        <span className="h-px flex-1 bg-line" />
-                        <span className="text-[13px] font-medium text-faint">oder</span>
-                        <span className="h-px flex-1 bg-line" />
-                      </div>
+                      {oder}
                       <div className="flex flex-col gap-3">
                         {info.oauth?.google && (
                           <a href={`/api/auth/oauth/google?from=register&invite=${token}${srcQs ? `&${srcQs}` : ""}`} className={`${socialBtn} bg-white text-ink ring-1 ring-line hover:bg-fill`}>
@@ -389,7 +394,7 @@ export default function InviteLandingPage() {
                           </a>
                         )}
                         {info.oauth?.apple && (
-                          <a href={`/api/auth/oauth/apple?from=register&invite=${token}${srcQs ? `&${srcQs}` : ""}`} className={`${socialBtn} bg-ink text-white hover:bg-ink/70`}>
+                          <a href={`/api/auth/oauth/apple?from=register&invite=${token}${srcQs ? `&${srcQs}` : ""}`} className={`${socialBtn} bg-white text-ink ring-1 ring-line hover:bg-fill`}>
                             <AppleIcon />
                             Mit Apple beitreten
                           </a>
@@ -406,16 +411,15 @@ export default function InviteLandingPage() {
                   >
                     {info.invitedEmail ? `Weiter als ${info.invitedEmail}` : "Mit E-Mail beitreten"}
                   </Link>
-                  <p className="mt-3 text-center text-[14px] leading-[1.5] text-soft">
-                    Du bekommst einen Code per Mail und legst dein eigenes Konto an, oder meldest dich mit deinem bestehenden an. Ein Passwort brauchst du nicht. Du landest nie im Konto von {info.inviterName}.
-                  </p>
+                  <details className={moreCls}>
+                    <summary className={moreSum}>Wie geht es weiter?</summary>
+                    <p className="text-center">
+                      Du bekommst einen Code per Mail und legst dein eigenes Konto an, oder meldest dich mit deinem bestehenden an. Ein Passwort brauchst du nicht. Du landest nie im Konto von {info.inviterName}.
+                    </p>
+                  </details>
                   {info.role !== "admin" && (info.oauth?.google || info.oauth?.apple) && (
                     <>
-                      <div className="my-5 flex items-center gap-4" aria-hidden>
-                        <span className="h-px flex-1 bg-line" />
-                        <span className="text-[13px] font-medium text-faint">oder</span>
-                        <span className="h-px flex-1 bg-line" />
-                      </div>
+                      {oder}
                       <div className="flex flex-col gap-3">
                         {info.oauth?.google && (
                           <a href={`/api/auth/oauth/google?from=register&invite=${token}${srcQs ? `&${srcQs}` : ""}`} className={`${socialBtn} bg-white text-ink ring-1 ring-line hover:bg-fill`}>
@@ -424,7 +428,7 @@ export default function InviteLandingPage() {
                           </a>
                         )}
                         {info.oauth?.apple && (
-                          <a href={`/api/auth/oauth/apple?from=register&invite=${token}${srcQs ? `&${srcQs}` : ""}`} className={`${socialBtn} bg-ink text-white hover:bg-ink/70`}>
+                          <a href={`/api/auth/oauth/apple?from=register&invite=${token}${srcQs ? `&${srcQs}` : ""}`} className={`${socialBtn} bg-white text-ink ring-1 ring-line hover:bg-fill`}>
                             <AppleIcon />
                             Mit Apple beitreten
                           </a>
@@ -438,7 +442,7 @@ export default function InviteLandingPage() {
           )}
         </div>
 
-        <p className="animate-rise mt-8 text-center text-sm text-soft" style={{ animationDelay: "180ms" }}>
+        <p className="animate-rise mt-auto pt-8 text-center text-[14px] text-soft" style={{ animationDelay: "180ms" }}>
           <Link prefetch={false} href="/" className="font-medium text-link underline underline-offset-4">
             Was ist {BRAND.name}?
           </Link>

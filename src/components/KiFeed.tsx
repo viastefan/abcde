@@ -249,7 +249,7 @@ export default function KiFeed({ className = "" }: { className?: string }) {
         </div>
       </Sheet>
 
-      <Sheet open={!!open} onClose={() => setOpen(null)} label="Bericht">
+      <Sheet open={!!open} onClose={() => setOpen(null)} label="Bericht" onBack={all ? () => setOpen(null) : undefined}>
         {open && (
           <div className="pb-6 pt-1">
             <div className="flex items-center gap-3 pr-12">

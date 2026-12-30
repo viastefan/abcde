@@ -175,7 +175,7 @@ export default function InviteSheetHost() {
     : [["worker", "Mitarbeiter"], ["client", "Kunde"]];
 
   return (
-    <Sheet open={open} onClose={() => setOpen(false)} label="Einladen">
+    <Sheet open={open} onClose={() => setOpen(false)} label="Einladen" onBack={done ? () => setDone(null) : undefined}>
       <div className="ivs">
         <div className="ivs-hero">{open && <InviteMosaic members={members} />}</div>
         <h2 className="ivs-title">
