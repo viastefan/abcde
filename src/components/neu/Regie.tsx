@@ -30,8 +30,8 @@ export default function Regie() {
     window.addEventListener("resize", lage, o);
     karte?.querySelector("button")!.addEventListener("click", () => { zu = true; lage(); try { sessionStorage.setItem("schifta-storebar", "x"); } catch { /* egal */ } }, o);
     // Die Szenen in Abschnitt 4 laufen nur, solange man sie sieht.
-    const motion = document.querySelector<HTMLElement>("[data-motion]")!, io = new IntersectionObserver(([e]) => motion.toggleAttribute("data-laeuft", e.isIntersecting));
-    io.observe(motion);
+    const motion = document.querySelector<HTMLElement>("[data-motion]"), io = new IntersectionObserver(([e]) => motion?.toggleAttribute("data-laeuft", e.isIntersecting));
+    if (motion) io.observe(motion); // auf den Unterseiten gibt es die Szenen nicht
     lage();
     return () => { ab.abort(); io.disconnect(); window.clearTimeout(start); };
   }, []);

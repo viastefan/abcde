@@ -1,0 +1,57 @@
+/* Unterseiten im Stil der neuen Startseite (Stefan, 30.12.2026, abends: „alles einfach und viel weniger"). Eine Vorlage für alle: Kopf mit Himmel, ein Bild aus der App, wenige Punkte, Schluss. */
+.kopf { position: relative; overflow: hidden; padding: clamp(118px, 13vw, 190px) 0 0; letter-spacing: -.012em; }
+.kopf > :global(.hero-rauch) { -webkit-mask-image: linear-gradient(#000 20%, transparent 78%) !important; mask-image: linear-gradient(#000 20%, transparent 78%) !important; }
+.innen { position: relative; z-index: 1; width: var(--breit); margin-inline: auto; }
+.marke { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px; font-size: 15px; font-weight: 560; color: var(--blau); }
+.marke i { font-style: normal; padding: 2px 8px; border-radius: 99px; background: #e7efff; font-size: 14px; }
+.kopf h1 { margin: 0; max-width: 15em; font-size: clamp(38px, 5vw, 80px); line-height: 1.04; font-weight: 460 !important; letter-spacing: -.045em; color: var(--tinte); text-wrap: balance; }
+.kopf h1 span { color: #97979d; }
+.kopf p { max-width: 34em; margin: 22px 0 0; font-size: clamp(16px, 1.25vw, 19px); line-height: 1.58; font-weight: 470; color: var(--leise); }
+.tasten { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.start, .zweite { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 17px; border-radius: 99px; font-size: 14px; font-weight: 580; letter-spacing: -.012em; white-space: nowrap; text-decoration: none; transition: background .2s; }
+.start { background: var(--taste); color: #fff; } .start:hover { background: var(--taste-2); }
+.zweite { background: #efeff1; color: var(--tinte); } .zweite:hover { background: #e5e5e8; }
+.kopf a:focus-visible, .rest a:focus-visible, .rest summary:focus-visible { outline: 2px solid var(--blau); outline-offset: 3px; }
+
+/* Bild: eine Ansicht der App im grauen Behälter wie auf der Startseite */
+.bild { width: var(--breit); margin: clamp(44px, 5vw, 76px) auto 0; box-sizing: border-box; padding: clamp(14px, 3.4vw, 52px) clamp(14px, 5vw, 84px) 0; border-radius: 28px; background: linear-gradient(100deg, #e9ebee, #f0f1f4); overflow: hidden; }
+.bild img { display: block; width: 100%; height: auto; border-radius: 14px 14px 0 0; box-shadow: 0 30px 70px -30px rgb(20 24 34 / .4), 0 0 0 .5px rgb(20 20 20 / .12); }
+
+.rest { width: var(--breit); margin-inline: auto; padding-top: var(--ab); letter-spacing: -.012em; }
+.rest h2 { margin: 0 0 var(--ab-kopf); font-size: var(--h2); line-height: 1.08; font-weight: 500 !important; letter-spacing: -.042em; color: var(--tinte); text-wrap: balance; }
+.punkte { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(24px, 3vw, 56px); }
+.punkte li { padding: 22px 0 30px; border-top: 1px solid #e6e6ea; }
+.punkte b { display: block; font-size: 18px; line-height: 1.3; font-weight: 580; letter-spacing: -.022em; color: var(--tinte); }
+.punkte span { display: block; margin-top: 6px; font-size: 16px; line-height: 1.55; font-weight: 460; color: var(--leise); }
+
+/* Preise */
+.tarife { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.tarif { display: flex; flex-direction: column; padding: 26px 26px 24px; border-radius: 22px; background: #f4f4f6; }
+.tarif[data-vorn] { background: #141414; color: #fff; }
+.tarif small { font-size: 15px; font-weight: 580; color: var(--leise); } .tarif[data-vorn] small { color: #b9b9c0; }
+.tarif strong { display: block; margin: 14px 0 2px; font-size: clamp(34px, 3.2vw, 46px); line-height: 1; font-weight: 500; letter-spacing: -.04em; }
+.tarif em { font-style: normal; font-size: 14px; color: var(--leise); } .tarif[data-vorn] em { color: #b9b9c0; }
+.tarif p { flex: 1; margin: 16px 0 22px; font-size: 16px; line-height: 1.5; font-weight: 460; color: #4d4d54; } .tarif[data-vorn] p { color: #dcdce0; }
+.tarif a { align-self: flex-start; } .tarif[data-vorn] .zweite { background: #fff; }
+
+/* Fragen */
+.fragen { border-top: 1px solid #e6e6ea; max-width: 920px; }
+.fragen details { border-bottom: 1px solid #e6e6ea; }
+.fragen summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px 0; cursor: pointer; list-style: none; font-size: 18px; line-height: 1.35; font-weight: 560; letter-spacing: -.02em; color: var(--tinte); }
+.fragen summary::-webkit-details-marker { display: none; }
+.fragen summary::after { content: ""; flex: none; width: 7px; height: 12px; rotate: 90deg; background: #8a8a92; mask: var(--spitze) center / contain no-repeat; -webkit-mask: var(--spitze) center / contain no-repeat; transition: rotate .25s; }
+.fragen details[open] summary::after { rotate: -90deg; }
+.fragen details p { max-width: 44em; margin: 0 0 22px; font-size: 16px; line-height: 1.6; font-weight: 460; color: var(--leise); }
+
+/* Kontakt */
+.wege { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.wege a { display: block; padding: 24px 26px; border-radius: 22px; background: #f4f4f6; text-decoration: none; color: var(--tinte); transition: background .2s; } .wege a:hover { background: #ededf0; }
+.wege small { display: block; font-size: 15px; font-weight: 560; color: var(--leise); } .wege b { display: block; margin-top: 8px; font-size: 19px; font-weight: 580; letter-spacing: -.022em; overflow-wrap: anywhere; }
+
+.ende { padding: var(--ab) 0 clamp(56px, 6vw, 92px); text-align: center; letter-spacing: -.012em; }
+.ende h2 { width: min(17em, 100% - 2 * var(--rand)); margin: 0 auto; font-size: clamp(32px, 4vw, 62px); line-height: 1.06; font-weight: 500 !important; letter-spacing: -.042em; color: var(--tinte); text-wrap: balance; }
+.ende .tasten { justify-content: center; }
+
+@media (max-width: 900px) { .punkte { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tarife, .wege { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .punkte { grid-template-columns: minmax(0, 1fr); } .kopf { padding-top: 104px; } .bild { border-radius: 20px; } .bild img { border-radius: 9px 9px 0 0; } .tasten > a { flex: 1; } .ende .tasten { margin-inline: var(--rand); } }
+@media (prefers-reduced-motion: reduce) { .rest *, .kopf * { transition: none !important; animation: none !important; } }
