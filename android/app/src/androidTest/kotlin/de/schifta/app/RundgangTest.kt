@@ -386,7 +386,8 @@ class RundgangTest {
         entry.click()
         Thread.sleep(3_500)
         photo("$prefix-aven")
-        val idea = reach(s(if (prefix == "le") R.string.aven_idea_who else R.string.aven_idea_todo), 0.8)
+        // Die Karten zeigen seit dem 28.12. ihren Titel, nicht mehr die ganze Frage.
+        val idea = reach(s(if (prefix == "le") R.string.nello_t_who else R.string.nello_t_todo), 0.8)
         if (idea == null) problems += "$prefix: Aven ohne Vorschläge" else idea.click()
         if (find(s(R.string.aven_report), 45_000) == null && reach(s(R.string.aven_report)) == null) problems += "$prefix: Aven antwortet nicht"
         Thread.sleep(1_500)
