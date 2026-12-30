@@ -136,7 +136,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
   const [slideDir, setSlideDir] = useState(0);
   /** Dieselbe Farbe wie das Zeichen des Objekts, überall. */
   const siteColor = useSiteColors();
-  const [sheet, setSheet] = useState<null | { kind: "day"; date: string } | { kind: "mine"; date: string } | { kind: "move"; member: Member; entry: CalEntry }>(null);
+  const [sheet, setSheet] = useState<null | { kind: "day"; date: string } | { kind: "mine"; date: string } | { kind: "move"; member: Member; entry: CalEntry; /** Aus dem Tages-Fenster geöffnet: dorthin führt der Pfeil zurück. */ from?: string }>(null);
   const [menu, setMenu] = useState<null | MenuAt>(null);
   const [aiText, setAiText] = useState("");
   const [ai, setAi] = useState<null | AiState>(null);
@@ -922,7 +922,9 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
       )}
 
       {isTeam && (
-        <Sheet open={!!sheet} onClose={() => setSheet(null)} label={sheet?.kind === "move" ? tr("cal.moveEntry") : tr("cal.planDay")}>
+        {/* Vertippt? Der Pfeil oben links führt vom Einsatz zurück in den Tag (Stefan, 30.12.2026, 03:58). Am Rechner breit. */}
+        <Sheet open={!!sheet} onClose={() => setSheet(null)} size="lg" label={sheet?.kind === "move" ? tr("cal.moveEntry") : tr("cal.planDay")}
+          onBack={sheet?.kind === "move" && sheet.from ? () => setSheet({ kind: "day", date: sheet.from as string }) : undefined}>
           {sheet?.kind === "day" && (
             <DayPlan
               date={sheet.date}
@@ -930,7 +932,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
               absentNames={absences.filter((a) => sheet.date >= a.from && sheet.date <= a.to).map((a) => a.userEmail.toLowerCase())}
               people={peopleForNew}
               me={data.me}
-              onMove={(member, entry) => setSheet({ kind: "move", member, entry })}
+              onMove={(member, entry) => setSheet({ kind: "move", member, entry, from: sheet.date })}
               onDone={() => {
                 setSheet(null);
                 refresh();

@@ -366,7 +366,7 @@ export default function Sheet({
           style={{ opacity: shown ? 1 : 0, transition: "opacity 300ms ease" }}
         />
         <div
-          className={`relative flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-[20px] shadow-pop ${surface} ${size === "lg" ? "max-w-[600px]" : "max-w-[460px]"}`}
+          className={`relative flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-[20px] shadow-pop ${surface} ${size === "lg" ? "max-w-[680px]" : "max-w-[520px]"}`}
           style={{
             transform: shown ? "none" : "translateY(16px) scale(.98)",
             opacity: shown ? 1 : 0,

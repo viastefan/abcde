@@ -657,3 +657,6 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 
 ## Schreibfelder wachsen mit (Stefan, 30.12.2026, 03:37)
 Jedes Feld, in das man frei schreibt (Notiz, Meldung, „was fehlt", Nachricht, Grund), ist von Anfang an zwei Zeilen hoch und wächst beim Schreiben mit, bis etwa acht Zeilen, dann scrollt es. iPhone: `TextField(…, axis: .vertical).lineLimit(2...8)`. Web: Textfeld mit automatischer Höhe. Android: `minLines = 2, maxLines = 8`. Einzeilig bleiben nur Name, E-Mail, Zahl, Suche.
+
+## Aus jedem Fenster zurück (Stefan, 30.12.2026, 03:58)
+Öffnet ein Fenster ein zweites (Tag → Einsatz, Liste → Eintrag), hat das zweite oben links den runden Pfeil zurück (`Sheet onBack`, am iPhone der Zurück-Pfeil). Das X schließt alles, der Pfeil nur eine Ebene. Fenster am Rechner sind breit: 520 px, groß 680 px (`Sheet size="lg"`).
