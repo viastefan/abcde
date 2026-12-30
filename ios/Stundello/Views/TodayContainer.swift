@@ -85,21 +85,23 @@ struct TodayContainer: View {
     }
     /// Neben geplanten Schichten oder einem zweiten neuen Objekt genügt eine Zeile.
     private func freshRow(_ s: JobSite) -> some View {
-        let c = siteColors.color(for: s.name)
-        return HStack(spacing: 12) {
-            SitePhotoBadge(name: s.name, size: 40)
+        HStack(spacing: 12) {
+            SitePhotoBadge(name: s.name, size: 44, mark: true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(s.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                // Objektnamen stehen in einer Zeile, lieber etwas kleiner als abgeschnitten.
+                Text(s.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
                 Text(T("Noch keine Schicht")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
             }
             Spacer(minLength: 8)
             Button { Haptics.firm(); startAt(s.name) } label: {
-                Image(systemName: "play.fill").font(.mark(14, .heavy)).foregroundStyle(.white).frame(width: 40, height: 40).background(c, in: Circle())
+                Image(systemName: "play.fill").font(.mark(14, .heavy)).foregroundStyle(Palette.ink).frame(width: 42, height: 42).background(Palette.ink.opacity(0.06), in: Circle())
             }
             .buttonStyle(PressStyle()).disabled(state.busyShift).accessibilityLabel(T("%@ starten", s.name))
         }
-        .padding(.horizontal, 12).padding(.vertical, 11)
-        .background(c.opacity(0.11), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .padding(.horizontal, 16).padding(.vertical, 13)
+        .frame(maxWidth: .infinity)
+        // Weiß in den Grund eingelassen wie die großen Zeichen, nicht farbig (Stefan, 31.12.2026, 00:02).
+        .background { Pressed(depth: 1.4) { RoundedRectangle(cornerRadius: 30, style: .continuous) } }
         .transition(.opacity)
     }
 
@@ -601,7 +603,15 @@ struct TodayContainer: View {
     @State private var again = false
     private let tick = Timer.publish(every: 10, on: .main, in: .common).autoconnect()
 
+    /// Neue Objekte ohne Schicht stehen als eigene Zeilen UNTER dem großen Container, eng daran (Stefan, 31.12.2026, 00:02).
+    private var freshBelow: [JobSite] {
+        if state.needsFirstSite { return [] }
+        if entries.isEmpty { return elsewhere != nil ? Array(fresh.prefix(3)) : Array(fresh.dropFirst().prefix(2)) }
+        return Array(fresh.prefix(3))
+    }
+
     var body: some View {
+        VStack(spacing: 8) {
         VStack(alignment: .leading, spacing: 12) {
             // Tag, Kalender und Ort stehen im Kopf der Karte selbst (Stefan, 26.12.2026, 11:17: „das Heute hier kann raus").
             if let own = stageSite { openedCard(own) }
@@ -637,10 +647,10 @@ struct TodayContainer: View {
             if state.needsFirstSite {
                 FirstSiteCard()
             } else if entries.isEmpty, elsewhere != nil {
-                ForEach(fresh.prefix(3)) { freshRow($0) }
+                // Die Zeilen der neuen Objekte stehen unter dem Container (`freshBelow`).
+                EmptyView()
             } else if entries.isEmpty, let s = fresh.first {
                 freshCard(s)
-                ForEach(fresh.dropFirst().prefix(2)) { freshRow($0) }
             } else if entries.isEmpty, allDone, onPlace != nil, !state.sites.isEmpty {
                 // „Noch eine Schicht starten" steht schon in der Tageskarte.
                 EmptyView()
@@ -660,7 +670,6 @@ struct TodayContainer: View {
                     .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
                     .onTapGesture { onOpen(.idle) }
             }
-            if !entries.isEmpty { ForEach(fresh.prefix(3)) { freshRow($0) } }
             // Läuft schon eine Schicht ohne Objekt: gleich eins anlegen.
             if state.sites.isEmpty, state.activeShift != nil, state.lens == .admin {
                 Button { Haptics.tap(); state.noteTarget = .site } label: {
@@ -701,6 +710,8 @@ struct TodayContainer: View {
         .padding(10)
         .background {
             Color.clear.cardGround(40)
+        }
+        ForEach(freshBelow) { freshRow($0) }
         }
         .onChange(of: current?.id) { _, _ in if let c = current, state.activeShift == nil { selectedSite = name(c) } }
         .onAppear { if let c = current, state.activeShift == nil, selectedSite == nil { selectedSite = name(c) } }

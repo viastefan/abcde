@@ -210,7 +210,9 @@ struct OnSiteSection: View {
             }
         }
         .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-        .background { RoundedRectangle(cornerRadius: 26, style: .continuous).fill(Palette.surface).overlay { RoundedRectangle(cornerRadius: 26, style: .continuous).fill(LinearGradient(colors: [tint.opacity(0.14), tint.opacity(0.03)], startPoint: .topLeading, endPoint: .bottomTrailing)) } }
+        // Wie jede andere Karte der Seite: weiß, gleiche Ecke. Die Farbe trägt das Tuch selbst (Stefan, 31.12.2026, 00:03:
+        // „jeder Container gleich").
+        .cardGround(26)
         .accessibilityElement(children: .combine)
     }
     private func supplyTile(_ s: OnSiteResponse.Supply) -> some View {

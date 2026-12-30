@@ -1,0 +1,4 @@
+# Aufträge 31.12.2026 (Fortsetzung von docs/auftraege-2026-12-30.md)
+
+- [x] M95 (00:02) Heute: die Zeile des neuen Objekts („… / Noch keine Schicht" mit Start-Knopf) nicht in den großen Container, sondern darunter, eng dran, als eigener Container in voller Breite; nicht blau, sondern weiß und in den Hintergrund eingebettet wie die Zeichen. → gebaut: Zeilen neuer Objekte stehen unter dem Container, volle Breite, weiß in den Grund eingelassen, Start-Knopf grau statt blau, Name schrumpft statt abzubrechen.
+- [~] M96 (00:03) Objekt-Seite („Projekt"): gefällt noch nicht. Alle Container gleich gestalten (Schnelltasten, Zahlen, Wirtschaftlichkeit, Reinigungsart, Tücher, Putzmittel, „Ändern"/„Ab Plus"). → erster Schritt gebaut: alle Karten der Objekt-Seite mit derselben Ecke, Tücher-Kacheln weiß wie die anderen (Farbe trägt das Tuch), Schnelltasten-Zeichen in Schriftfarbe. Ungesehen; weitere Wünsche offen.
