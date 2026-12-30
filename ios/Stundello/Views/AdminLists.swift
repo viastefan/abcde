@@ -797,6 +797,8 @@ struct DocRow: Decodable, Identifiable, Equatable {
     var sizeBytes: Double?
     var siteName: String?
     var visibility: String?
+    /// Persönliches Dokument dieser Person.
+    var ownerEmail: String?
     var uploadedByName: String?
     var createdAt: String?
 }
@@ -822,7 +824,7 @@ struct DocumentsNativeView: View {
                                 .background(Palette.calm, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(d.title ?? d.fileName ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
-                                Text([d.siteName, d.sizeBytes.map { ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file) }, dateText(d.createdAt)].compactMap { $0 }.joined(separator: " · ")).font(Typo.small).foregroundStyle(Palette.soft)
+                                Text([owner(d), d.siteName, d.sizeBytes.map { ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file) }, dateText(d.createdAt)].compactMap { $0 }.joined(separator: " · ")).font(Typo.small).foregroundStyle(Palette.soft)
                             }
                             Spacer(minLength: 0)
                             Image(systemName: "arrow.up.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
@@ -832,8 +834,13 @@ struct DocumentsNativeView: View {
             }
         }
         .quickLookPreview($file)
-        .modifier(AgreementsHost(res: $signs, openId: $signId))
+        .modifier(AgreementsHost(res: $signs, openId: $signId, filed: load))
         .task { await load() }
+    }
+    /// Bei persönlichen Dokumenten steht, wem sie gehören.
+    private func owner(_ d: DocRow) -> String? {
+        guard let mail = d.ownerEmail, mail != state.me?.email.lowercased() else { return nil }
+        return state.company?.members?.items.first { $0.id == mail }?.displayName
     }
     private func open(_ d: DocRow) {
         Task {
