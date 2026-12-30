@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Avatar from "./Avatar";
 import { usePretty } from "./Protection";
+import ShiftReportBox from "./ShiftReportBox";
 import type { OpenTime } from "./TimeApprovals";
 import { useSiteColors } from "@/lib/site-look";
 
@@ -48,11 +49,10 @@ export default function ApprovalDeck({ times, busy, decide }: { times: OpenTime[
 
   const rows = times.filter((t) => !t.own && !waiting.includes(t.id) && !sending.includes(t.id));
   // Auffälliges zuerst: das braucht einen Blick, der Rest geht schnell.
-  const hintsOf = (t: OpenTime) => (t.check?.points || []).filter((p) => p.level === "hinweis");
-  const stack = [...rows.filter((t) => hintsOf(t).length), ...rows.filter((t) => !hintsOf(t).length)];
-  const fine = rows.filter((t) => !hintsOf(t).length);
+  const look = (t: OpenTime) => t.check?.verdict === "ansehen";
+  const stack = [...rows.filter(look), ...rows.filter((t) => !look(t))];
+  const fine = rows.filter((t) => !look(t));
   const top = stack[0];
-  const tall = stack.slice(0, 3).some((t) => hintsOf(t).length + (t.note ? 1 : 0) > 1);
 
   function approve(id: string) {
     held.current = [...held.current, id];
@@ -82,12 +82,11 @@ export default function ApprovalDeck({ times, busy, decide }: { times: OpenTime[
   if (!top) return waiting.length ? <div className="ad-foot"><span>{f.t("zf.none")}</span>{bar}</div> : <p className="mt-3 text-[15px] font-medium text-soft">{f.t("zf.none")}</p>;
   return (
     <div className="ad">
-      <div className="ad-deck" data-tall={tall || undefined}>
+      <div className="ad-deck">
         {stack.slice(0, 3).map((t, i) => {
           const front = i === 0;
           const pull = Math.min(1, Math.abs(drag.x) / 220);
           const depth = front ? 0 : Math.max(0, i - pull);
-          const hints = hintsOf(t);
           return (
             <article
               key={t.id} className="ad-card" aria-hidden={!front || undefined} data-drag={(front && drag.on) || undefined}
@@ -119,8 +118,7 @@ export default function ApprovalDeck({ times, busy, decide }: { times: OpenTime[
               </header>
               <div className="ad-body">
                 <p>{f.weekday(t.startAt)}, {f.clock(t.startAt)}–{t.endAt ? f.clock(t.endAt) : "…"}{t.breakMinutes > 0 ? `, ${f.t("zf.break", { n: t.breakMinutes })}` : ""}</p>
-                {hints.length === 0 && !t.note && <b>{f.t("zf.fits")}</b>}
-                {hints.slice(0, 3).map((p) => <b key={p.code}>{f.point(p)}</b>)}
+                <ShiftReportBox check={t.check} />
                 {t.note && <p>{f.t("prot.said", { text: t.note })}</p>}
               </div>
             </article>

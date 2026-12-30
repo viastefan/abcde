@@ -1,5 +1,6 @@
 import { OWN_CASE_TEXT, ownCase } from "@/lib/wage-terms";
-import { checkShift, type ShiftCheck } from "@/lib/shift-check";
+import { reportSource } from "@/lib/shift-check-load";
+import type { ShiftReport } from "@/lib/shift-check-report";
 import { entriesAt, shiftsAt } from "@/lib/workdata";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
@@ -54,8 +55,8 @@ export type TimeRow = {
   /** Nachtrag-Markierung (Bündel 10): Schicht aus freigegebenem Zeit-Nachtrag. */
   lateEntry?: boolean;
   approval?: Shift["approval"];
-  /** Prüfung von Ort und Zeit (lib/shift-check.ts), nur bei offenen Zeiten. */
-  check?: ShiftCheck;
+  /** Schicht-Bestätigung (lib/shift-check-report.ts), nur bei offenen Zeiten, Sätze in vier Sprachen. */
+  check?: ShiftReport;
   /** Erklärung der Person dazu. */
   note?: string;
   /** Eigene Zeit einer eingeladenen Leitung: entscheidet jemand anderes. */
@@ -108,6 +109,7 @@ export async function GET(req: Request) {
 
   const groups = await companyShifts(gate.company);
   const rows: TimeRow[] = [];
+  const report = await reportSource(gate.company);
   for (const group of groups) {
     if (emailFilter && group.email.toLowerCase() !== emailFilter) continue;
     const plan = group.shifts.some((s) => !s.approval) ? await entriesAt(gate.company.id, group.email) : [];
@@ -130,7 +132,7 @@ export async function GET(req: Request) {
         offline: s.offline || undefined,
         lateEntry: s.lateEntry || undefined,
         approval: s.approval,
-        ...(s.approval ? {} : { check: checkShift(s, { sites: gate.company.sites, plan, others: group.shifts }), ...(ownCase(gate.company, gate.user.email, group.email) ? { own: true } : {}) }),
+        ...(s.approval ? {} : { check: report(s, { plan, others: group.shifts }), ...(ownCase(gate.company, gate.user.email, group.email) ? { own: true } : {}) }),
         ...(s.checkNote ? { note: s.checkNote.text } : {}),
         approvalCheck: verifyApproval(s),
         correctsShiftId: s.correctsShiftId,

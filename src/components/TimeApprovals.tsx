@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import ApprovalDeck from "./ApprovalDeck";
 import Avatar from "./Avatar";
 import { usePretty } from "./Protection";
-import type { ShiftCheck } from "@/lib/shift-check";
+import ShiftReportBox from "./ShiftReportBox";
+import type { ShiftReport } from "@/lib/shift-check-report";
 
 /**
  * Offene Zeiten freigeben (neu 16.12.2026). Was passt, geht mit einer Taste.
@@ -13,7 +14,7 @@ import type { ShiftCheck } from "@/lib/shift-check";
  */
 export type OpenTime = {
   id: string; userEmail: string; userName: string; startAt: string; endAt?: string; label?: string;
-  netMinutes: number; breakMinutes: number; check?: ShiftCheck; note?: string; own?: boolean;
+  netMinutes: number; breakMinutes: number; check?: ShiftReport; note?: string; own?: boolean;
 };
 
 const quiet = "rounded-full bg-paper px-4 py-2 text-[15px] font-semibold disabled:opacity-50";
@@ -22,7 +23,7 @@ function Row({ t, busy, decide }: { t: OpenTime; busy: boolean; decide: (ids: st
   const f = usePretty();
   const [back, setBack] = useState(false);
   const [why, setWhy] = useState("");
-  const hints = (t.check?.points || []).filter((p) => p.level === "hinweis");
+  const look = t.check?.verdict === "ansehen";
   const time = (iso: string) => new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
   return (
     <li className="rounded-[22px] bg-fill px-5 py-4">
@@ -33,11 +34,11 @@ function Row({ t, busy, decide }: { t: OpenTime; busy: boolean; decide: (ids: st
             {f.weekday(t.startAt)}, {time(t.startAt)}–{t.endAt ? time(t.endAt) : "…"}
             {t.breakMinutes > 0 ? `, ${f.t("zf.break", { n: t.breakMinutes })}` : ""}
           </p>
-          {hints.map((p) => <p key={p.code} className="mt-1 text-[15px] font-semibold">{f.point(p)}</p>)}
           {t.note && <p className="mt-1 text-[15px] font-medium text-soft">{f.t("prot.said", { text: t.note })}</p>}
         </div>
         <p className="shrink-0 text-[16px] font-bold tabular-nums">{f.dur(t.netMinutes)}</p>
       </div>
+      <ShiftReportBox check={t.check} />
       {back ? (
         <div className="mt-3 flex flex-wrap gap-2">
           <input value={why} onChange={(e) => setWhy(e.target.value)} placeholder={f.t("zf.why")} aria-label={f.t("zf.why")} className="h-11 min-w-[200px] flex-1 rounded-full bg-paper px-4 text-[16px] font-semibold outline-none placeholder:text-soft" />
@@ -46,7 +47,7 @@ function Row({ t, busy, decide }: { t: OpenTime; busy: boolean; decide: (ids: st
         </div>
       ) : (
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" disabled={busy} onClick={() => decide([t.id], "freigegeben")} className={quiet}>{f.t(hints.length ? "zf.anyway" : "zf.ok")}</button>
+          <button type="button" disabled={busy} onClick={() => decide([t.id], "freigegeben")} className={quiet}>{f.t(look ? "zf.anyway" : "zf.ok")}</button>
           <button type="button" disabled={busy} onClick={() => setBack(true)} className={quiet}>{f.t("zf.back")}</button>
         </div>
       )}
