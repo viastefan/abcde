@@ -1,0 +1,80 @@
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { getServerT } from "@/lib/i18n/server";
+import { TARIFE, TEAM_PREIS_EUR_PRO_PERSON, ULTRA_PREIS_EUR_PRO_PERSON, euro } from "@/lib/tarif";
+import Aufklappen from "./Aufklappen";
+import s from "./streifen.module.css";
+
+/**
+ * Dritter Block der neuen Startseite (Stefan, 30.12.2026, Vorlage „Made in Raylight"): ein Feld ist offen, die übrigen stehen als schmale,
+ * unscharfe Streifen daneben. Maus darüber oder antippen öffnet das nächste. Inhalte und Beispieldaten sind die der alten Startseite (SiteBento).
+ * Welches Feld offen ist, hält ein Radioknopf je Feld: das geht auch ohne JavaScript und mit den Pfeiltasten.
+ */
+const Haken = () => <svg viewBox="0 0 12 12" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6.4l2.3 2.3 4.7-5" /></svg>;
+const Schloss = () => <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="9.5" rx="2.5" /><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></svg>;
+/* eslint-disable @next/next/no-img-element */
+const Handy = ({ n }: { n: string }) => <img src={`/media/handy/${n}.webp?v=11`} alt="" loading="lazy" draggable={false} />;
+
+export default async function NeuStreifen() {
+  const { t } = await getServerT();
+  const preise: [string, number | null, string][] = [
+    [TARIFE.free.name, 0, t("site.bt.g.immer")],
+    [TARIFE.team.name, TEAM_PREIS_EUR_PRO_PERSON, t("site.bt.g.per")],
+    [TARIFE.ultra.name, ULTRA_PREIS_EUR_PRO_PERSON, t("site.bt.g.per")],
+  ];
+  const felder: { k: string; titel: string; text: string; bild: ReactNode; link?: [string, string] }[] = [
+    { k: "nello", titel: t("site.bt.a.t"), text: t("site.bt.a.p"), link: ["/ki", t("site.bt.a.link")], bild: (
+      <div className={s.frage}>
+        <p>{t("site.bt.a.q")}</p>
+        <i><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" /></svg></i>
+        <svg className={s.zeiger} viewBox="0 0 24 24"><path d="M4 2l15 11-7 .8L8.5 20z" fill="#141414" stroke="#fff" strokeWidth="1.2" strokeLinejoin="round" /></svg>
+      </div>) },
+    { k: "schicht", titel: t("site.bt.b.t"), text: t("site.bt.b.p"), bild: (
+      <>
+        <img className={s.foto} src="/photos/schicht-start-polo.webp" alt="" loading="lazy" draggable={false} />
+        <div className={`${s.karte} ${s.push}`}><img src="/brand/stundello-s-seide.png?v=1" alt="" /><span><b>Stundello</b><small>{t("site.schutz.g.start")} · Praxis Dr. Sommer · 06:02</small></span></div>
+      </>) },
+    { k: "protokoll", titel: t("site.schutz.s2t"), text: t("site.schutz.s2p"), bild: (
+      <div className={`${s.karte} ${s.log}`}>
+        <header><span>{t("site.schutz.g.aven")}</span><em><Schloss />{t("site.schutz.g.lock")}</em></header>
+        <div className={s.spur}><i /><i /><i /></div>
+        {([["start", "Büro am Stadtpark", "06:02"], ["pause", "30 min", "09:30"], ["ende", "Büro am Stadtpark", "14:02"]] as const).map(([a, o, z]) => <div key={a} className={s.zeile}><span><b>{t(`site.schutz.g.${a}`)}</b><small>{o}</small></span><time>{z}</time></div>)}
+        <footer><span>{t("site.schutz.g.zeit")}</span><b>7 h 30 min</b></footer>
+      </div>) },
+    { k: "lohn", titel: t("site.schutz.s3t"), text: t("site.schutz.s3p"), bild: (
+      <div className={`${s.karte} ${s.lohn}`}><header><span>{t("site.schutz.g.lohn")}</span><em><Schloss />{t("site.schutz.g.lock")}</em></header><b>18,00 €</b><small>{t("site.schutz.g.hint")}</small></div>) },
+    { k: "standort", titel: t("site.schutz.s1t"), text: t("site.schutz.s1p"), bild: (
+      <>
+        <svg className={s.plan} viewBox="0 0 860 490" preserveAspectRatio="xMidYMid slice">
+          <g fill="none" stroke="#fff" strokeLinecap="round" strokeOpacity=".75"><g strokeWidth="20"><path d="M-20 70 880 180M-20 380 880 330M250-20 190 510M660-20 730 510" /></g><g strokeWidth="8"><path d="M-20 220 880 250M430-20 470 510M60-20 90 510M560 170 540 510M-20 460 880 430M800-20 820 510" /></g></g>
+          <circle cx="594" cy="196" r="104" fill="#fff" fillOpacity=".45" /><circle cx="594" cy="196" r="104" fill="none" stroke="#fff" strokeWidth="2" /><circle cx="594" cy="196" r="15" fill="#141414" stroke="#fff" strokeWidth="6" />
+        </svg>
+        <div className={`${s.karte} ${s.push} ${s.ort}`}><i><Haken /></i><span><b>Büro am Stadtpark</b><small>{t("site.schutz.g.ok")}</small></span><time>12 m</time></div>
+      </>) },
+    { k: "wechsel", titel: t("site.bt.f.t"), text: t("site.uz.band"), link: ["/wechsel", t("site.uz.btn")], bild: (
+      <div className={s.dateien}>{["Team.xlsx", "Objekte.pdf", "Dienstplan.jpg"].map((f) => <span key={f} className={s.karte}><i><Haken /></i>{f}</span>)}</div>) },
+    { k: "handy", titel: t("site.bt.h.t"), text: t("site.bt.h.p"), link: ["/download", t("site.bt.h.link")], bild: <div className={s.handys}><Handy n="plan" /><Handy n="heute" /><Handy n="team" /></div> },
+    { k: "preise", titel: t("site.bt.g.t"), text: t("site.bt.g.p"), link: ["/preise", t("site.bt.g.link")], bild: (
+      <div className={s.preise}>{preise.map(([n, p, z]) => <div key={n} className={s.karte}><b>{n}</b><span><strong>{p == null ? "" : euro(p)}</strong><small>{z}</small></span></div>)}</div>) },
+  ];
+  return (
+    <section className={s.block} aria-labelledby="neu-streifen">
+      <h2 id="neu-streifen">{t("site.bt.h2a")}<br /><span>{t("site.bt.h2b")}</span></h2>
+      <Aufklappen className={s.reihe}>
+        {felder.map((f, i) => (
+          <article key={f.k} className={`${s.feld} ${s[f.k]}`} data-feld>
+            <input type="radio" name="neu-feld" id={`neu-${f.k}`} defaultChecked={i === 0} aria-label={t(`site.neu.f.${f.k}`)} />
+            <label htmlFor={`neu-${f.k}`} aria-hidden><span>{t(`site.neu.f.${f.k}`)}</span></label>
+            <div className={s.szene} aria-hidden>{f.bild}</div>
+            <div className={s.text}>
+              <small>{t(`site.neu.f.${f.k}`)}</small>
+              <h3>{f.titel}</h3>
+              <p>{f.text}</p>
+              {f.link && <Link prefetch={false} href={f.link[0]}>{f.link[1]}</Link>}
+            </div>
+          </article>
+        ))}
+      </Aufklappen>
+    </section>
+  );
+}

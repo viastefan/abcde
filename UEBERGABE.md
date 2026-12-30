@@ -10,6 +10,10 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - Heller Look als Probe nur auf `/neu` (Stefan, 30.12., 15:00): Papier #FDFDFD, Tinte #141414, dünne Schrift (420), schwarze Hauptknöpfe. Neues Farbsystem kommt aus Nellos Seide: Grün #5CDB29, Orange #FFAB2B, Rosa #FAB0DE, immer durchscheinend, als `--gruen/--orange/--rosa` in `neu.module.css`. App, alte Startseite, iPhone und Android behalten das bisherige Blau und die Glaskugel (`lib/orb.ts`), bis Stefan sich entscheidet.
 - Nello als Seide: `lib/seide.ts` (nach Stefans Aufnahme). Klein und frei gefaltet unten rechts (`NelloSeide`, nur `/neu`, öffnet den Chat), groß und ruhig im Kopf mit den App-Ansichten auf dem Stoff (`Verwandlung.tsx`).
 - Abschnitt 2: Beim Scrollen breitet sich Nello zum Behälter aus, das App-Fenster kommt vor ihm nach vorn. **Regel Stefan: Nello bleibt immer als Behälter hinter dem Fenster, es steht nie frei.**
+- Auswahl neben Nello (`data-wahl`): Maus darüber oder antippen, eine Falte bringt die Ansicht auf die Seide, das Fenster darunter zeigt dieselbe. Reihenfolge in `ANSICHTEN` (NeuHero) und `BILD`/`HANDY` (Verwandlung) muss gleich sein.
+- `/neu` ist immer hell, auch wenn jemand die Website auf Dunkel gestellt hat (`lib/theme.ts` und `THEME_INIT` in `layout.tsx`).
+- Logo in Seidenfarben nur auf `/neu` (`<Logo seide>`, `scripts/neu/logo.py`). Knöpfe dort klein und rund.
+- Abschnitt „Alles für deinen Betrieb“ mit aufklappenden Streifen (`NeuStreifen.tsx`, Vorlage raylight.app „Made in Raylight“). Texte und Beispieldaten stammen von der alten Startseite, Preise aus `lib/tarif.ts`.
 - Bilder auf der Seide: `scripts/neu/wand.html` ändern, dann `node scripts/neu/wand.cjs`.
 - Statt der Kundenlogos der Vorlage stehen die Konnektoren, wir nennen keine fremden Kunden.
 

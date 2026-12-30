@@ -7,11 +7,11 @@ import { S_H, S_PARTS, S_PATH, S_SPINE, S_W, WORT_H, WORT_PATH, WORT_W } from "@
  * Marke (Stefan, 17.12.2026): das blaue S und daneben „stundello" klein geschrieben, beides aus seinem
  * Entwurf (scripts/logo, scripts/gen-icons.py). Die Iris (Iris.tsx) gehört allein Nello. Auf dunklem Grund ist das S flach weiß.
  */
-export default function Logo({ size = 32, tone = "dark", className = "" }: { size?: number; tone?: "dark" | "light"; className?: string }) {
+export default function Logo({ size = 32, tone = "dark", seide = false, className = "" }: { size?: number; tone?: "dark" | "light"; /** S in Nellos Seidenfarben (Probe auf /neu). */ seide?: boolean; className?: string }) {
   return (
     <span role="img" aria-label={BRAND.name} className={`wordmark ${className}`} style={{ fontSize: Math.round(size * 0.74), color: tone === "light" ? "#fff" : undefined }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/stundello-s-stahl.png?v=8" alt="" width={219} height={288} draggable={false} />
+      <img src={seide ? "/brand/stundello-s-seide.png?v=1" : "/brand/stundello-s-stahl.png?v=8"} alt="" width={219} height={288} draggable={false} />
       {/* Wortmarke als Inline-SVG (currentColor): die fruehere CSS-Maske auf dem
           <i> fiel in manchen Browsern aus — dann blieb ein solides schwarzes
           Rechteck in Wortmarken-Groesse stehen (Befund 21.12.2026). */}

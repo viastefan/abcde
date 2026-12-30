@@ -10,7 +10,7 @@ const VERT = `#version 300 es
 precision highp float;
 in vec2 a;
 uniform vec2 res, mitte, halb;      // CSS-Pixel; halb: halbe Größe des Behälters
-uniform float t, radius, ruhe, auf; // ruhe 0: faltet sich frei, 1: atmet nur; auf 0: Kugel, 1: Behälter
+uniform float t, radius, ruhe, auf, wechsel; // wechsel 0 bis 1: eine Falte läuft quer über den Stoff und bringt das nächste Bild mit. ruhe 0: faltet sich frei, 1: atmet nur; auf 0: Kugel, 1: Behälter
 out vec2 m; out vec2 q; out float nz;
 
 vec2 rund(vec2 g){ // Quadrat gleichmäßig auf die Scheibe
@@ -30,6 +30,8 @@ vec3 ort3(vec2 g){
   // Ruhig: nur ein Schwingen und eine weiche Falte am Rand.
   w1 += ruhe*(.2*sin(t*.33) + .34*sin(1.8*s.y + t*.3)*s.x*s.x);
   w2 += ruhe*(.17*sin(t*.27 + 1.3) + .5*sin(t*.21 + .6)*smoothstep(.35, 1., abs(s.y))*s.y);
+  float lauf = s.x + .16*sin(2.2*s.y + t*.4) - mix(-1.5, 1.5, wechsel);
+  w1 += 1.15*sin(3.14159*wechsel)*exp(-lauf*lauf*9.);
   p = dreheX(dreheY(p, w1), w2);
   vec2 b = g*halb/radius;
   float welle = .16*sin(1.5*b.x + 1.1*b.y + t*.32 + .8*sin(1.3*b.y - t*.21)) + .1*sin(2.3*b.y - .9*b.x - t*.26);
@@ -48,11 +50,28 @@ void main(){
 const FRAG = `#version 300 es
 precision highp float;
 in vec2 m; in vec2 q; in float nz; out vec4 o;
-uniform sampler2D wand;
+uniform sampler2D wand, schirmA, schirmB;
+uniform vec2 einzel;  // je Bild: 0 Bilderwand, 1 ein einzelner Bildschirm
+uniform vec4 format;  // Bildschirm: halbe Breite, halbe Höhe, Ecke, Rahmen (in Radien)
 uniform vec2 halb, bildort;
-uniform float t, radius, auf, bilder, ecke, kraft;
+uniform float t, radius, auf, bilder, ecke, kraft, wechsel;
 
-vec4 bild(vec2 x, float unscharf){ return texture(wand, bildort + x*radius/vec2(1440., 900.), unscharf); }
+vec4 schirm(sampler2D s, vec2 x, float unscharf){
+  vec2 k = abs(x) - format.xy + format.z;
+  float d = length(max(k, 0.)) + min(max(k.x, k.y), 0.) - format.z, f = 1.5/radius + unscharf*.012;
+  vec3 c = mix(texture(s, x/format.xy*.5 + .5, unscharf).rgb, vec3(.07), smoothstep(-f, f, d)*step(.001, format.w));
+  float a = 1. - smoothstep(-f, f, d - format.w);
+  float schatten = .2*exp(-max(d - format.w, 0.)*16.)*(1. - a);
+  return vec4(c*a + vec3(.2, .15, .1)*schatten, a + schatten);
+}
+float vorn; // 0: altes Bild, 1: neues Bild
+vec4 bild(vec2 x, float unscharf){
+  vec4 w = texture(wand, bildort + x*radius/vec2(1440., 900.), unscharf);
+  vec4 a = einzel.x > .5 ? schirm(schirmA, x, unscharf) : w;
+  if (vorn <= 0.) return a;
+  vec4 b = einzel.y > .5 ? schirm(schirmB, x, unscharf) : w;
+  return mix(a, b, vorn);
+}
 
 void main(){
   float r = length(m);
@@ -72,10 +91,12 @@ void main(){
   s = max(s, .2*smoothstep(.985, .998, r)*(1. - auf));
   vec4 f = vec4(c*s, s);
 
+  float lauf = m.x + .16*sin(2.2*m.y + t*.4) - mix(-1.5, 1.5, wechsel), welle = sin(3.14159*wechsel)*exp(-lauf*lauf*9.);
+  vorn = wechsel <= 0. ? 0. : 1. - smoothstep(-.07, .07, lauf);
   if (bilder > 0.) {
     // Linse: zum Rand läuft das Bild weiter und zerlegt sich in die drei Farben der Seide.
     float e = clamp(r, 0., 1.), b = smoothstep(.4, 1.05, e); b = b*b*b;
-    vec2 v = vec2(m.x, -m.y);
+    vec2 v = vec2(m.x - .22*welle*sign(lauf)*(1. - exp(-abs(lauf)*8.)), -m.y);
     vec3 farbe = vec3(0.); float deckung = 0.;
     float korn = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)))*43758.5453);
     if (b < .004) { vec4 z = bild(v*(1. + .05*b), 0.); farbe = z.rgb; deckung = z.a; }
@@ -89,10 +110,11 @@ void main(){
       }
       farbe = max(farbe/g - (1. - deckung), 0.);
     }
-    float da = bilder*(1. - smoothstep(.8, .995, e))*smoothstep(.12, .5, abs(nz));
+    float einer = mix(einzel.x, einzel.y, vorn);
+    float da = bilder*(1. - smoothstep(mix(.8, .95, einer), mix(.995, 1., einer), e))*smoothstep(.12, .5, abs(nz));
     farbe *= da; deckung *= da;
     // Der Stoff liegt hauchdünn über den Bildern, in den Falten kräftig.
-    float ueber = s*mix(1., .34, deckung*smoothstep(.45, .95, abs(nz)));
+    float ueber = s*mix(1., mix(.34, .1, einer), deckung*smoothstep(.45, .95, abs(nz)));
     f = vec4(c*ueber + farbe*(1. - ueber), ueber + deckung*(1. - ueber));
   }
   // Ecken des Behälters
@@ -101,18 +123,21 @@ void main(){
   o = f*mix(1., 1. - smoothstep(-.8, .4, sd), smoothstep(.6, .95, auf));
 }`;
 
-const UNI = ["res", "mitte", "halb", "t", "radius", "ruhe", "auf", "wand", "bildort", "bilder", "ecke", "kraft"] as const;
+const UNI = ["res", "mitte", "halb", "t", "radius", "ruhe", "auf", "wand", "bildort", "bilder", "ecke", "kraft", "wechsel", "schirmA", "schirmB", "einzel", "format"] as const;
 export type SeideStand = {
   /** Mitte in CSS-Pixeln ab links oben der Fläche. */
   x: number; y: number; radius: number; t: number;
   ruhe?: number; auf?: number; halbB?: number; halbH?: number; ecke?: number;
   bilder?: number; bildX?: number; bildY?: number; kraft?: number;
+  /** Bildnummern: 0 ist die Wand, alles andere ein mit `bild` geladener Bildschirm. */
+  von?: number; zu?: number; wechsel?: number; format?: [number, number, number, number];
 };
 
 export class Seide {
   private u = {} as Record<(typeof UNI)[number], WebGLUniformLocation | null>;
   private pr: WebGLProgram;
   private n: number;
+  private bilder = new Map<number, WebGLTexture>();
   private constructor(private gl: WebGL2RenderingContext, private cv: HTMLCanvasElement, pr: WebGLProgram) {
     this.pr = pr;
     gl.useProgram(pr);
@@ -132,8 +157,12 @@ export class Seide {
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.enable(gl.CULL_FACE);
     // Leeres Bild, solange keine Wand geladen ist.
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    for (const [i, k] of (["wand", "schirmA", "schirmB"] as const).entries()) {
+      gl.uniform1i(this.u[k], i);
+      gl.activeTexture(gl.TEXTURE0 + i);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    }
   }
   /** `null`: kein WebGL, dann bleibt der Verlauf aus dem CSS stehen. */
   static auf(cv: HTMLCanvasElement): Seide | null {
@@ -147,8 +176,14 @@ export class Seide {
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { if (!gl.isContextLost()) console.error(gl.getProgramInfoLog(pr)); return null; }
     return new Seide(gl, cv, pr);
   }
-  wand(img: HTMLImageElement) {
-    const gl = this.gl;
+  hat(nr: number) { return this.bilder.has(nr); }
+  /** Nummer 0 ist die Bilderwand (kachelt), ab 1 einzelne Bildschirme. */
+  bild(nr: number, img: HTMLImageElement) {
+    const gl = this.gl, tex = gl.createTexture()!;
+    this.bilder.set(nr, tex);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    if (nr) { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
     gl.generateMipmap(gl.TEXTURE_2D);
@@ -170,6 +205,13 @@ export class Seide {
     gl.uniform1f(u.bilder, s.bilder ?? 0);
     gl.uniform1f(u.ecke, s.ecke ?? 0);
     gl.uniform1f(u.kraft, s.kraft ?? 1);
+    gl.uniform1f(u.wechsel, s.wechsel ?? 0);
+    gl.uniform2f(u.einzel, s.von ? 1 : 0, s.zu ? 1 : 0);
+    gl.uniform4fv(u.format, s.format ?? [1, 1, 0, 0]);
+    for (const [i, nr] of [0, s.von ?? 0, s.zu ?? 0].entries()) {
+      const tex = this.bilder.get(nr);
+      if (tex) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex); }
+    }
     // Erst was hinten liegt, dann was vorne liegt: so stimmen die Falten.
     for (const seite of [gl.FRONT, gl.BACK]) { gl.cullFace(seite); gl.drawElements(gl.TRIANGLES, this.n, gl.UNSIGNED_SHORT, 0); }
   }

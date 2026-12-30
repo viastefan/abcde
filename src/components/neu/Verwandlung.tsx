@@ -7,11 +7,14 @@ import s from "./neu.module.css";
 /**
  * Nello trägt die App (Stefan, 30.12.2026): Im Kopf steht er groß und ruhig, die App-Ansichten liegen auf der Seide.
  * Beim Scrollen breitet er sich zum Behälter aus und bleibt immer hinter dem App-Fenster, das vor ihm groß wird. Nie steht das Fenster frei.
+ * [data-wahl] neben Nello: Mit der Maus darüber (oder angetippt) wechselt der Bildschirm auf der Seide und im Fenster.
  * [data-kugel] gibt Ort und Größe im Kopf vor, .traeger die Fläche des Behälters.
  */
 const WAND = "/media/neu/wand.webp"; // scripts/neu/wand.html, 8 x 5 Felder à 180 px, kachelt nahtlos
-const HANDY = "/media/handy/heute.webp?v=11";
 const FILM = "/media/buehne/";
+/** Die Ansichten in der Reihenfolge der Auswahl; 0 ist die Bilderwand, das Fenster zeigt dann die Schicht. */
+const BILD = ["schicht-poster", "schicht-poster", "plan", "team", "objekte"].map((n) => `/media/buehne/${n}.webp?v=11`);
+const HANDY = ["heute", "heute", "plan", "team", "objekte"].map((n) => `/media/handy/${n}.webp?v=11`);
 
 const klemm = (x: number) => Math.max(0, Math.min(1, x));
 const mix = (a: number, b: number, x: number) => a + (b - a) * x;
@@ -26,21 +29,28 @@ export default function Verwandlung({ children, titel, aria }: { children: React
   const tafel = useRef<HTMLDivElement>(null);
   const kopf = useRef<HTMLDivElement>(null);
   const film = useRef<HTMLVideoElement>(null);
+  const reiter = useRef<HTMLSpanElement>(null);
+  const standbild = useRef<HTMLImageElement>(null);
+  const handy = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
-    const W = weg.current!, B = buehne.current!, cv = flaeche.current!, T = traeger.current!, F = tafel.current!, K = kopf.current!, V = film.current!;
+    const W = weg.current!, B = buehne.current!, cv = flaeche.current!, T = traeger.current!, F = tafel.current!, K = kopf.current!, V = film.current!, N = reiter.current!, S = standbild.current!, H = handy.current!;
+    const knoepfe = [...W.querySelectorAll<HTMLButtonElement>("[data-wahl]")], kugel = W.querySelector<HTMLElement>("[data-kugel]")!;
     const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)");
     let seide = Seide.auf(cv);
     let aus = false, da = false, sichtbar = true, spielt = false, bild = 0, vorher = 0, zeit = 0, fort = -1;
+    // Auswahl: `wahl` ist gewünscht, auf der Seide läuft gerade der Wechsel von -> zu.
+    let wahl = 0, von = 0, zu = 0, w = 0, einzel = 0, klein = false;
     const ziel = [0, 0], z = [0, 0];
-    const m = { b: 1, h: 1, kx: 0, ky: 0, r: 200, tx: 0, ty: 0, tb: 1, th: 1, ecke: 28 };
+    const m = { b: 1, h: 1, kx: 0, ky: 0, r: 200, tx: 0, ty: 0, tb: 1, th: 1, fb: 1, ecke: 28 };
 
     /** Orte einmal messen, nicht bei jedem Bild. */
     const messen = () => {
       m.b = B.clientWidth; m.h = B.clientHeight;
-      const w0 = W.getBoundingClientRect(), k = W.querySelector("[data-kugel]")!.getBoundingClientRect();
+      const w0 = W.getBoundingClientRect(), k = kugel.getBoundingClientRect();
       m.r = k.width / 2; m.kx = k.left - w0.left + m.r; m.ky = k.top - w0.top + m.r;
       m.tb = T.offsetWidth; m.th = T.offsetHeight; m.tx = T.offsetLeft + m.tb / 2; m.ty = T.offsetTop + m.th / 2;
+      klein = H.offsetWidth > 0; m.fb = klein ? H.offsetWidth : S.parentElement!.offsetWidth;
       m.ecke = parseFloat(getComputedStyle(T).borderTopLeftRadius) || 0;
       // Höchstens rund 4 Mio. Bildpunkte, damit es auf großen Schirmen flüssig bleibt.
       const d = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4e6 / (m.b * m.h)));
@@ -58,17 +68,43 @@ export default function Verwandlung({ children, titel, aria }: { children: React
       const x = mix(m.kx, m.tx, weich(0, 0.6, v)), y = mix(m.ky, m.ty, weich(0, 0.6, v)) + m.h * 0.04 * Math.sin(Math.PI * auf);
       K.style.opacity = String(1 - weich(0.08, 0.4, v));
       // Das Fenster kommt aus Nellos Mitte nach vorn und richtet sich auf.
-      F.style.opacity = String(klemm((v - 0.2) / 0.1));
-      F.style.transform = `translate3d(${(x - m.tx) * (1 - gross)}px,${(y - m.ty) * (1 - gross)}px,0) perspective(1400px) rotateX(${(1 - gross) * 26}deg) scale(${mix(0.16, 1, gross)})`;
-      const soll = v > 0.7 && sichtbar && !ruhig.matches && V.offsetWidth > 0;
+      // Ist ein Bildschirm gewählt, wächst das Fenster genau aus ihm heraus.
+      const start = mix(0.16, ((klein ? 0.82 : 1.68) * m.r) / m.fb, einzel);
+      F.style.opacity = String(klemm((v - mix(0.2, 0.05, einzel)) / 0.1));
+      F.style.transform = `translate3d(${(x - m.tx) * (1 - gross)}px,${(y - m.ty) * (1 - gross)}px,0) perspective(1400px) rotateX(${(1 - gross) * 26 * (1 - einzel * (1 - auf))}deg) scale(${mix(start, 1, gross)})`;
+      const soll = v > 0.7 && wahl < 2 && sichtbar && !ruhig.matches && V.offsetWidth > 0;
       if (soll !== spielt) { spielt = soll; if (soll) V.play().catch(() => {}); else V.pause(); }
       T.style.opacity = da ? "0" : String(auf); // ohne WebGL trägt der Verlauf aus dem CSS das Fenster
       if (!da || !seide) return;
       seide.malen({
         x, y, t: 8 + zeit, radius: m.r * mix(1, 1.25, auf), ruhe: 1, auf, kraft: mix(1.15, 1, auf),
         halbB: m.tb / 2, halbH: m.th / 2, ecke: m.ecke, bilder: 1 - weich(0.22, 0.52, v),
+        von, zu, wechsel: w * w * (3 - 2 * w), format: klein ? [0.41, 0.888, 0.1, 0.022] : [0.84, 0.525, 0.03, 0],
         bildX: 0.225 + zeit * 0.0042 + z[0] * 0.01, bildY: 0.31 + zeit * 0.0028 - z[1] * 0.014,
       }, m.b, m.h);
+    };
+
+    /** Einen Schritt weiter; wartet schon die nächste Ansicht, läuft die Falte schneller durch. */
+    const wechseln = (dt: number) => {
+      if (zu === von && wahl !== von && seide?.hat(wahl)) { zu = wahl; w = 0; }
+      if (zu !== von) { w += dt * (wahl === zu ? 0.95 : 2.8); if (w >= 1) { von = zu; w = 0; } }
+      einzel += (Number(wahl > 0) - einzel) * (1 - Math.exp(-dt * 5));
+    };
+    const holen = (nr: number) => {
+      const img = new Image();
+      img.onload = () => { if (aus || !seide || seide.hat(nr)) return; seide.bild(nr, img); if (ruhig.matches) sofort(); };
+      img.src = (klein ? HANDY : BILD)[nr];
+    };
+    const sofort = () => { if (seide?.hat(wahl)) { von = zu = wahl; w = 0; } einzel = Number(wahl > 0); zeichnen(Math.max(fort, 0)); };
+    const waehlen = (nr: number) => {
+      if (nr === wahl) return;
+      wahl = nr;
+      knoepfe.forEach((b, i) => b.setAttribute("aria-pressed", String(i === nr)));
+      N.textContent = nr ? knoepfe[nr].textContent : titel;
+      S.hidden = nr < 2; S.src = BILD[nr]; H.src = HANDY[nr];
+      if (!da) kugel.style.background = nr ? `url(${BILD[nr]}) center / cover` : "";
+      if (seide && nr && !seide.hat(nr)) holen(nr);
+      if (ruhig.matches) sofort();
     };
 
     const lauf = (jetzt: number) => {
@@ -77,7 +113,7 @@ export default function Verwandlung({ children, titel, aria }: { children: React
       const f = 1 - Math.exp(-dt * 10), p = stand();
       fort = Math.abs(p - fort) < 0.0004 ? p : fort + (p - fort) * f;
       z[0] += (ziel[0] - z[0]) * f * 0.2; z[1] += (ziel[1] - z[1]) * f * 0.2;
-      zeichnen(fort);
+      wechseln(dt); zeichnen(fort);
       bild = requestAnimationFrame(lauf);
     };
     const schalten = () => {
@@ -93,7 +129,7 @@ export default function Verwandlung({ children, titel, aria }: { children: React
     const laden = () => {
       if (!seide) return;
       const img = new Image();
-      img.onload = () => { if (aus || !seide) return; seide.wand(img); da = true; W.dataset.da = "1"; zeichnen(Math.max(fort, 0)); };
+      img.onload = () => { if (aus || !seide) return; seide.bild(0, img); da = true; W.dataset.da = "1"; for (let nr = 1; nr < BILD.length; nr++) holen(nr); zeichnen(Math.max(fort, 0)); };
       img.src = WAND;
     };
 
@@ -111,6 +147,13 @@ export default function Verwandlung({ children, titel, aria }: { children: React
     const rollen = () => { if (ruhig.matches) { fort = stand(); zeichnen(fort); } };
     const verloren = (e: Event) => { e.preventDefault(); da = false; delete W.dataset.da; };
     const zurueck = () => { seide = Seide.auf(cv); laden(); };
+    // Maus: darüberfahren genügt. Finger und Tastatur: antippen.
+    const aufKnopf = (e: Event) => {
+      const nr = knoepfe.indexOf((e.target as Element).closest<HTMLButtonElement>("[data-wahl]")!);
+      if (nr >= 0 && (e.type === "click" || (e as PointerEvent).pointerType === "mouse")) waehlen(nr);
+    };
+    K.addEventListener("pointerover", aufKnopf);
+    K.addEventListener("click", aufKnopf);
     window.addEventListener("pointermove", zeigen, { passive: true });
     window.addEventListener("scroll", rollen, { passive: true });
     document.addEventListener("visibilitychange", schalten);
@@ -121,6 +164,8 @@ export default function Verwandlung({ children, titel, aria }: { children: React
       aus = true;
       cancelAnimationFrame(bild);
       groesse.disconnect(); blick.disconnect();
+      K.removeEventListener("pointerover", aufKnopf);
+      K.removeEventListener("click", aufKnopf);
       window.removeEventListener("pointermove", zeigen);
       window.removeEventListener("scroll", rollen);
       document.removeEventListener("visibilitychange", schalten);
@@ -129,7 +174,7 @@ export default function Verwandlung({ children, titel, aria }: { children: React
       cv.removeEventListener("webglcontextrestored", zurueck);
       seide?.weg();
     };
-  }, []);
+  }, [titel]);
 
   return (
     <div ref={weg} className={s.weg}>
@@ -142,16 +187,18 @@ export default function Verwandlung({ children, titel, aria }: { children: React
               <span className={s.punkte}><i /><i /><i /></span>
               <span className={s.reiter}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/brand/stundello-s-stahl.png?v=8" alt="" />{titel}
+                <img src="/brand/stundello-s-seide.png?v=1" alt="" /><span ref={reiter}>{titel}</span>
               </span>
               <span className={s.plus}>+</span>
             </div>
             <video ref={film} muted playsInline loop preload="none" poster={`${FILM}schicht-poster.webp?v=11`} aria-hidden>
               <source src={`${FILM}schicht.mp4?v=11`} type="video/mp4" />
             </video>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img ref={standbild} className={s.standbild} src={BILD[1]} alt="" hidden />
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={s.handy} src={HANDY} alt={aria} loading="lazy" />
+          <img ref={handy} className={s.handy} src={HANDY[0]} alt={aria} loading="lazy" />
         </div>
       </div>
       <div ref={kopf} className={s.oben}>{children}</div>

@@ -45,6 +45,15 @@ export const SITE_DE: Dict = {
   "site.cta.docs": "Docs",
 
   // Hero
+  "site.neu.alle": "Alle Ansichten",
+  "site.neu.f.nello": "Nello",
+  "site.neu.f.schicht": "Schicht",
+  "site.neu.f.protokoll": "Protokoll",
+  "site.neu.f.lohn": "Lohn",
+  "site.neu.f.standort": "Standort",
+  "site.neu.f.wechsel": "Wechsel",
+  "site.neu.f.handy": "Handy",
+  "site.neu.f.preise": "Preise",
   "site.neu.h1a": "Reinigung,",
   "site.neu.h1b": "die läuft.",
   "site.neu.p1": "Starte kostenlos mit deinem Team.",

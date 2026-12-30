@@ -47,6 +47,7 @@ export function isSitePath(pathname: string): boolean {
 export type SiteTheme = "hell" | "dunkel" | "company";
 
 export function getSiteTheme(): SiteTheme {
+  if (window.location.pathname === "/neu") return "hell"; // neue Startseite ist immer hell (Stefan, 30.12.2026), gleiche Regel in layout.tsx
   try {
     const v = window.localStorage.getItem(SITE_THEME_KEY);
     return v === "dunkel" || v === "company" ? v : "hell";
