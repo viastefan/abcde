@@ -1,0 +1,30 @@
+{"captureTime": "2026-12-30 00:37:27.9518 +0000", "exception": {"codes": "0x0000000000000001, 0x0000000180196e58", "rawCodes": [1, 6444117592], "type": "EXC_BREAKPOINT", "signal": "SIGTRAP"}, "termination": {"flags": 0, "code": 5, "namespace": "SIGNAL", "indicator": "Trace/BPT trap: 5", "byProc": "exc handler", "byPid": 16447}, "asi": {"libdispatch.dylib": ["Abort Cause 27021760973000961"]}}
+  __DISPATCH_WAIT_FOR_QUEUE__ :
+  _dispatch_sync_f_slow :
+  _dispatch_sync_block_with_privdata :
+  MTLXPCCompilerConnection::tryBoost(std::__1::shared_ptr<MTLSchedulerRequest> const&, std::__1::unique_lock<std::__1::mutex>&) :
+  MTLCompilerScheduler::buildRequest(unsigned int, std::__1::shared_ptr<MTLCompilerRequest>, bool, objc_object*, void (MTLCompilerError, NSObject<OS_dispatch_data>*, char const*) block_pointer) :
+  MTLCompilerScheduler::buildRequest(unsigned int, MTLCompilerRequest*, bool, objc_object*, void (MTLCompilerError, NSObject<OS_dispatch_data>*, char const*) block_pointer) :
+  -[MTLCompiler compileFunctionRequestInternal:frameworkLinking:linkDataSize:reflectionOnly:compilerTask:completionHandler:] :
+  -[MTLCompiler createVertexStageAndLinkPipelineWithFragment:fragmentVariant:vertexFunction:serializedVertexDescriptor:descriptor:airDescriptor:destinationArchive:options:reflection:compileStatistics:fragmentCompileTimeData:pipelineArchiverId:error:compilerTask:completionHandler:] :
+  __141-[MTLCompiler newRenderPipelineStateWithDescriptorInternal:options:reflection:destinationBinaryArchive:error:compilerTask:completionHandler:]_block_invoke_5 :
+  -[MTLCompiler newRenderPipelineStateWithDescriptorInternal:options:reflection:destinationBinaryArchive:error:compilerTask:completionHandler:] :
+  -[MTLCompiler newRenderPipelineStateWithDescriptorInternal:options:reflection:destinationBinaryArchive:error:completionHandler:] :
+  closure #1 in OrbGpu.ready(_:) NelloOrb.swift:63
+  thunk for @escaping @callee_guaranteed @Sendable (@guaranteed MTLLibrary?, @guaranteed Error?) -> () /<compiler-generated>:
+  invocation function for block in MTLLibraryBuilder::newLibraryWithRequestDataAndHash(MTLLibraryRequestData&, MTLUINT256_t const&, objc_object*, void (id<MTLLibrary>, NSError*) block_pointer) :
+  invocation function for block in initLibraryContainerWithRequestToArchive(id<MTLDeviceSPI>, MTLLibraryContainer*, MTLLibraryRequestData const&, MTLHashKey, MTLLibraryCache*, bool, objc_object*, void () block_pointer) :
+  invocation function for block in initLibraryContainerWithRequestToArchive(id<MTLDeviceSPI>, MTLLibraryContainer*, MTLLibraryRequestData const&, MTLHashKey, MTLLibraryCache*, bool, objc_object*, void () block_pointer) :
+  invocation function for block in MTLCompilerScheduler::buildRequest(unsigned int, std::__1::shared_ptr<MTLCompilerRequest>, bool, objc_object*, void (MTLCompilerError, NSObject<OS_dispatch_data>*, char const*) block_pointer) :
+  invocation function for block in MTLSchedulerRequest::generateXPCBlock(qos_class_t, int) :
+  _dispatch_client_callout :
+  _dispatch_block_invoke_direct :
+  invocation function for block in MTLCompilerScheduler::createBlockWithData(std::__1::shared_ptr<MTLSchedulerRequest>) :
+  _dispatch_block_async_invoke2 :
+  _dispatch_client_callout :
+  _dispatch_lane_serial_drain :
+  _dispatch_lane_invoke :
+  _dispatch_root_queue_drain_deferred_wlh :
+  _dispatch_workloop_worker_thread :
+  _pthread_wqthread :
+  start_wqthread :
