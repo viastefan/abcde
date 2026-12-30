@@ -95,6 +95,46 @@ const after = (text: string) => {
   return i >= 0 ? text.slice(i + 1).trim() : "";
 };
 
+/** Alle Tage, die im Satz stehen, in der Reihenfolge des Satzes („vom 3.2. bis 7.2.", „morgen", „Freitag"). */
+export function datesFromText(text: string, today: string): string[] {
+  const out: string[] = [];
+  const parts = text.split(/\b(?:bis|–|-)\b|\bbis zum\b/i);
+  for (const part of parts.length > 1 ? parts : [text]) {
+    const d = dateFromText(part, today);
+    if (d) out.push(d);
+  }
+  return out;
+}
+
+const UNIT = "flaschen?|packungen?|pakete?|rollen?|kanister|stück|liter|l|kartons?|eimer|dosen?|beutel|paar|x";
+
+/** Material aus einem Satz: Artikel mit Menge, Objekt, eilig. null = der Satz ist keine Bestellung. */
+export function orderFromText(text: string, sites: RuleSite[]): { items: { label: string; qty: string }[]; site: RuleSite | null; urgent: boolean } | null {
+  const t = text.toLowerCase().trim();
+  if (/^(notiz|schaden|mangel|übergabe|frage|ansage|neue aufgabe|aufgabe|schreib|sag|frag)\b/.test(t)) return null;
+  const asks = /\b(bestell\w*|nachbestell\w*|material)\b/.test(t) || /\b(ist|sind) (leer|alle|aus|aufgebraucht)\b/.test(t) || /\b(wir|ich) brauch\w* (neue[ns]?|mehr|noch|dringend)\b/.test(t) || /\bgeht (zur neige|aus)\b/.test(t);
+  if (!asks) return null;
+  const site = findSite(text, sites);
+  const urgent = /\b(dringend|eilt|sofort|schnell|heute noch|asap)\b/.test(t);
+  let rest = after(text) || text;
+  if (site) rest = rest.replace(new RegExp(`\\b(für|in|bei|im|an|am|fürs)?\\s*(das objekt|die|der|das)?\\s*${site.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"), " ");
+  rest = rest
+    .replace(/\b(bitte|mal|uns|mir|wir|ich|nello|kannst du|könntest du|brauchen|brauche|braucht|bestellen|bestelle|bestell|nachbestellen|nachbestelle|material|dringend|eilt|sofort|schnell|heute noch|noch|neue[ns]?|mehr|ist|sind|leer|alle|aufgebraucht|geht zur neige|geht aus|es|das|den|die|der|fehlt|fehlen)\b/gi, " ")
+    .replace(/[.!?:]/g, " ");
+  const items = rest
+    .split(/,|\bund\b|\bsowie\b|\+|;/i)
+    .map((raw) => raw.replace(/\s+/g, " ").trim())
+    .filter((raw) => raw.length > 1)
+    .map((raw) => {
+      const m = new RegExp(`^(\\d+(?:[.,]\\d+)?\\s*(?:${UNIT})?)\\s+(.+)$`, "i").exec(raw);
+      const label = (m ? m[2] : raw).trim();
+      return { label: label[0].toUpperCase() + label.slice(1), qty: m ? m[1].replace(/\s+/g, " ").trim() : "" };
+    })
+    .filter((i) => i.label.length > 1)
+    .slice(0, 12);
+  return { items, site, urgent };
+}
+
 export function parseRules(opts: {
   text: string;
   today: string;
@@ -159,7 +199,43 @@ export function parseRules(opts: {
       actions: [{ tool: "schifta_task_create", input: { forEmail: person.email, title, date, ...(site ? { siteName: site.name } : {}) } }],
     };
   }
-  if (opts.isAdmin && /\b(einladen|lade|einladung)\b/.test(t)) return { kind: "none", reply: "Einladen geht auf der Seite „Team“: tippe dort auf „Mitarbeiter einladen“." };
+  // Einladen per Satz: „Lade anna@firma.de ein" (Stefan, 30.12.2026, 22:05: alles per Sprechen auslösen).
+  if (opts.isAdmin && /\b(einladen|lade|einladung|lad)\b/.test(t)) {
+    const mail = /[\w.+-]+@[\w-]+(\.[\w-]+)+/.exec(text)?.[0];
+    if (!mail) return { kind: "none", reply: "Wen soll ich einladen? Nenne die E-Mail-Adresse, zum Beispiel: „Lade anna@beispiel.de ein“." };
+    const site = findSite(text, sites);
+    return {
+      kind: "actions",
+      reply: `Das werde ich tun: ${mail} per E-Mail in deine Firma einladen${site ? `, für ${site.name}` : ""}.`,
+      actions: [{ tool: "schifta_team_invite", input: { email: mail.toLowerCase(), ...(site ? { site: site.name } : {}) } }],
+    };
+  }
+
+  // Material bestellen oder als fehlend melden: „Bestell 3 Flaschen Glasreiniger und Müllsäcke für Praxis Sommer".
+  const order = orderFromText(text, sites);
+  if (order) {
+    if (!order.items.length) return { kind: "none", reply: "Was fehlt? Zum Beispiel: „Bestell 3 Flaschen Glasreiniger für Praxis Sommer“." };
+    if (!opts.isAdmin && !order.site) return { kind: "none", reply: "Für welches Objekt ist das Material?" };
+    const list = order.items.map((i) => (i.qty ? `${i.qty} ${i.label}` : i.label)).join(", ");
+    return {
+      kind: "actions",
+      reply: `Das werde ich tun: Material ${opts.isAdmin ? "bestellen" : "melden"}${order.site ? ` für ${order.site.name}` : ""}: ${list}${order.urgent ? ". Es eilt" : ""}.`,
+      actions: [{ tool: "schifta_material_order", input: { items: order.items, ...(order.site ? { siteName: order.site.name } : {}), ...(order.urgent ? { urgent: true } : {}) } }],
+    };
+  }
+
+  // Urlaub oder frei beantragen: „Ich brauche Urlaub vom 3.2. bis 7.2."
+  if (/\b(urlaub|frei nehmen|freinehmen|frei haben|freien tag|frei bekommen)\b/.test(t) && /\b(ich|mir|mein|brauche|möchte|will|hätte|beantrag\w*|nehme|trag)\b/.test(t)) {
+    const days = datesFromText(text, today);
+    if (!days.length) return { kind: "none", reply: "Von wann bis wann? Zum Beispiel: „Urlaub vom 3.2. bis 7.2.“." };
+    const from = days[0], to = days[1] && days[1] >= from ? days[1] : from;
+    const show = (d: string) => `${d.slice(8, 10)}.${d.slice(5, 7)}.`;
+    return {
+      kind: "actions",
+      reply: `Das werde ich tun: ${/urlaub/.test(t) ? "Urlaub" : "Frei"} ${from === to ? `am ${show(from)}` : `vom ${show(from)} bis ${show(to)}`} beantragen. Die Leitung entscheidet.`,
+      actions: [{ tool: "schifta_absence_request", input: { kind: /urlaub/.test(t) ? "urlaub" : "sonstiges", from, to } }],
+    };
+  }
 
   // Besonderes in der Schicht (Dreck, Kot, Scherben, Schimmel …): wird an die laufende Schicht gehängt, Admin erfährt es sofort.
   const mess = /\b(kot|urin|erbrochen\w*|scherben|blut|spritze|nadel|schimmel|ungeziefer|kakerlake\w*|mäuse|maus|ratte\w*|wasserschaden|überschwemmt|verschmutzt|dreck\w*|schmutz\w*|müll|gestunken|stinkt)\b/;
