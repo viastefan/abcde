@@ -1,3 +1,5 @@
+import SwiftUI
+
 /// „Standort bei Schichten" (Stefan, 29.12.2026: „viel zu viel, zu unübersichtlich"): kurz. Oben der Stand dieses iPhones und wer
 /// den Ort sieht, darunter für die Leitung eine Auswahl, wo eine Schicht starten darf (lib/startgate). Team und Umkreise klappen auf.
 /// `api/location-visibility`, `api/company`.
