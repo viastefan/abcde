@@ -666,3 +666,5 @@ Jedes Feld, in das man frei schreibt (Notiz, Meldung, „was fehlt", Nachricht, 
 - **Sprachen der iPhone-App:** de, en, pl, ru, ar, sq (seit 30.12.2026). Neue Texte mit `scripts/ios_l10n.py` in allen sechs eintragen (Tupel: en, pl, ru, ar, sq); fehlen ar/sq, steht dort vorerst Englisch. Arabisch läuft von rechts nach links (`L10n.rightToLeft`, gesetzt in `RootView`).
 - **Blatt-Höhe immer nach Inhalt** (Stefan, 30.12.2026, 20:04, mehrfach): kein kurzes Blatt in voller Höhe. `presentationDetents` passend zum Inhalt setzen, Griff sichtbar.
 - **Gewählter Zustand:** Kapseln und Gesichter leise getönt (`Palette.picked`, dunkle Schrift). Volle blaue Fläche (`Palette.calm`) nur mit weißer Schrift und weißer Marke. Nie dunkle Schrift oder schwarze Marke auf Blau (Fehler vom 30.12.2026, 20:27).
+
+- Leere Zustände (ein Zeichen, ein Satz) stehen immer senkrecht mittig im sichtbaren Bereich, wenn sonst nichts dort steht; überall gleich (iPhone: `.midScreen()`, steckt in `EmptyState` und `EmptyHead`). Nie oben kleben lassen.

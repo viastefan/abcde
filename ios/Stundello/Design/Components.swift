@@ -678,7 +678,36 @@ struct EmptyState: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 48)
         .padding(.horizontal, 24)
+        .midScreen()
     }
+}
+
+/// Leere Zustände stehen senkrecht mittig im sichtbaren Bereich, überall gleich (Stefan, 30.12.2026, 21:15:
+/// „immer vertikal mittig, wenn nichts bisher dort ist. Das jetzt ist zu hoch").
+struct MidScreen: ViewModifier {
+    private struct Spot: Equatable { var top: CGFloat; var room: CGFloat }
+    @State private var own: CGFloat = 0
+    @State private var spot = Spot(top: 0, room: 0)
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded() } action: { own = $0 }
+            .padding(.top, lift)
+            .onGeometryChange(for: Spot.self) { g in
+                // Im Rollbereich zählt dessen sichtbare Höhe, sonst der Bildschirm.
+                if let b = g.bounds(of: .scrollView) { return Spot(top: (-b.minY).rounded(), room: b.height.rounded()) }
+                return Spot(top: g.frame(in: .global).minY.rounded(), room: UIScreen.main.bounds.height)
+            } action: { spot = $0 }
+    }
+
+    private var lift: CGFloat {
+        guard own > 0, spot.room > 0 else { return 0 }
+        return max(0, spot.room / 2 - own / 2 - spot.top)
+    }
+}
+
+extension View {
+    func midScreen() -> some View { modifier(MidScreen()) }
 }
 
 /// Überschrift eines Abschnitts.

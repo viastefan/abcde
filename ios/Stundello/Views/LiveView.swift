@@ -185,8 +185,10 @@ private struct LiveHero: View {
                 Text(Fmt.dayLong(Date())).font(.pt(15, .medium)).opacity(0.85)
             }
             .foregroundStyle(Palette.ink)
+            // Rechts steht das Zeichen: der Titel bricht davor um und läuft nicht hinein (Stefan, 30.12.2026, 21:16).
+            .padding(.trailing, members.isEmpty ? 76 : 0)
         }
-        .padding(20).frame(maxWidth: .infinity, alignment: .leading)
+        .padding(20).frame(maxWidth: .infinity, minHeight: members.isEmpty ? 104 : nil, alignment: .leading)
         .background {
             SunkGround(tone: members.isEmpty ? PageTone.slate : PageTone.live, radius: 28)
                 .cutMark(112, radius: 28) { if members.isEmpty { SunkIcon(name: "team", size: 112) } }
