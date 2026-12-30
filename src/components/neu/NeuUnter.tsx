@@ -3,6 +3,9 @@ import NeuKopf from "@/components/neu/NeuKopf";
 import NeuFuss from "@/components/neu/NeuFuss";
 import Regie from "@/components/neu/Regie";
 import SiteChat from "@/components/SiteChat";
+import NeuTarife from "./NeuTarife";
+import { SFlach } from "@/components/Logo";
+import StoreBadges from "@/components/StoreBadges";
 import { getServerT } from "@/lib/i18n/server";
 import { unterseite, type UnterName } from "./unterseiten";
 import n from "./neu.module.css";
@@ -28,16 +31,15 @@ export default async function NeuUnter({ name, nurInhalt = false }: { name: Unte
         </div>
         {u.bild && <div className={s.bild}><img src={`/media/neu/app/${u.bild}.webp`} alt="" width={1600} height={1000} /></div>}
       </section>
-      {u.tarife && (
+      {u.tarife && <section className={s.rest}><NeuTarife tarife={u.tarife} hinweis={u.tarifHinweis} wahl={u.tarifWahl} start={t("site.cta.start")} beliebt={t("site.preise.popular")} /></section>}
+      {u.tabelle && (
         <section className={s.rest}>
-          <div className={s.tarife}>
-            {u.tarife.map((x) => (
-              <div key={x.name} className={s.tarif} data-vorn={x.vorn || undefined}>
-                <small>{x.name}</small><strong>{x.preis}</strong><em>{x.je}</em><p>{x.text}</p>
-                <Link prefetch={false} href={`/register?von=neu-${name}`} className={x.vorn ? s.zweite : s.start}>{t("site.cta.start")}</Link>
-              </div>
-            ))}
-          </div>
+          <div className={s.tabelle}>{u.tabelle.map(([a, b, c]) => <div key={a}><b>{a}</b><span>{b}</span><strong>{c}</strong></div>)}</div>
+        </section>
+      )}
+      {u.liste && (
+        <section className={s.rest}>
+          <div className={s.liste}>{u.liste.map(([a, b, href]) => <Link key={href} prefetch={false} href={href}><b>{a}</b><span>{b}</span></Link>)}</div>
         </section>
       )}
       {u.wege && (
@@ -49,6 +51,7 @@ export default async function NeuUnter({ name, nurInhalt = false }: { name: Unte
         <section className={s.rest}>
           {u.titel && <h2>{u.titel}</h2>}
           <ul className={s.punkte}>{u.punkte.map(([a, b]) => <li key={a}><b>{a}</b><span>{b}</span></li>)}</ul>
+          {u.mehr && <div className={s.mehr}>{u.mehr.map(([href, w]) => <Link key={href} prefetch={false} href={href}>{w}</Link>)}</div>}
         </section>
       )}
       {u.fragen && (
@@ -57,9 +60,16 @@ export default async function NeuUnter({ name, nurInhalt = false }: { name: Unte
           <div className={s.fragen}>{u.fragen.map(([f, a]) => <details key={f}><summary>{f}</summary><p>{a}</p></details>)}</div>
         </section>
       )}
+      {/* Schluss wie die Anmeldekarte bei patreon.com (Stefan, 30.12.2026): Foto über die ganze Breite, darauf eine weiße Karte. */}
       <section className={s.ende}>
-        <h2>{t("site.finale.v5")}</h2>
-        <div className={s.tasten}><Link prefetch={false} href={`/register?von=neu-${name}`} className={s.start}>{t("site.cta.start")}</Link></div>
+        <img src="/photos/neu/team-eingang.webp?v=1" alt="" loading="lazy" />
+        <div className={s.karte}>
+          <span className={s.zeichen}><SFlach /></span>
+          <h2>{t("site.finale.v5")}</h2>
+          <Link prefetch={false} href={`/register?von=neu-${name}`} className={s.voll}>{t("site.cta.start")}</Link>
+          <Link prefetch={false} href="/login" className={s.schon}>{t("site.nav.login")}</Link>
+          <StoreBadges ganz />
+        </div>
       </section>
     </>
   );

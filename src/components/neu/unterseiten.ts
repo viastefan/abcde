@@ -1,28 +1,39 @@
 import { KONTAKT_MAIL, WHATSAPP_NUMMER } from "@/lib/kontakt";
-import { STAFFEL_AB, TARIFE, einstieg, euro, proKopf, type TarifId } from "@/lib/tarif";
+import { GARANTIE_EUR, JAHR_BEZAHLTE_MONATE, STAFFEL_AB, TARIFE, einstieg, euro, jahresProMonat, proKopf, type TarifId } from "@/lib/tarif";
+import type { Tarif } from "./NeuTarife";
+import { GARANTIE_TEXT } from "@/lib/garantie-text";
+import { ARTICLES } from "@/lib/wissen";
+import { DOC_GROUPS } from "@/lib/docs";
 
 /** Inhalte der Unterseiten im neuen Stil (Entwurf, 30.12.2026). Bewusst wenig: je Seite ein Satz und wenige Punkte.
  *  Alle Texte stammen von den bisherigen Unterseiten. Wo es dort Schlüssel gibt (KI, Marktplatz, Preise, Kontakt, Funktionen), kommen sie in vier Sprachen;
  *  Reinigung, Unternehmen, Konnektoren, Sicherheit und Fragen sind dort nur deutsch geschrieben und stehen darum auch hier deutsch. */
-export const UNTER = ["funktionen", "ki", "marktplatz", "reinigung", "preise", "unternehmen", "kontakt", "konnektoren", "sicherheit", "faq"] as const;
+export const UNTER = ["funktionen", "ki", "marktplatz", "reinigung", "preise", "unternehmen", "kontakt", "konnektoren", "sicherheit", "faq", "vergleich", "wechsel", "garantie", "gebaeudereinigung", "berufe", "ablauf", "daten", "download", "blog", "docs"] as const;
 export type UnterName = (typeof UNTER)[number];
 type T = (k: string, v?: Record<string, string | number>) => string;
 type Paar = [string, string];
+/** Titel, Satz, Zeichen (Name aus SiteIcon) */
+type Punkt = [string, string, string?];
 export type Unterseite = {
   marke: string; beta?: boolean; h1: [string, string?]; satz: string; zweite?: Paar; bild?: "heute" | "plan" | "team" | "objekte";
-  titel?: string; punkte: Paar[];
-  tarife?: { name: string; preis: string; je: string; text: string; vorn?: boolean }[];
+  titel?: string; punkte: Punkt[];
+  /** Tabelle wie auf der Vergleichsseite: Thema, bisher, mit Stundello */
+  tabelle?: [string, string, string][];
+  /** Verweise als Zeilen: Titel, Satz, Ziel */
+  liste?: [string, string, string][];
+  mehr?: Paar[];
+  tarife?: Tarif[]; tarifHinweis?: string; tarifWahl?: [string, string];
   wege?: [string, string, string][];
   fragenTitel?: string; fragen?: Paar[];
 };
 
 export function unterseite(name: UnterName, t: T, lang = "de"): Unterseite {
-  const paare = (...k: Paar[]): Paar[] => k.map(([a, b]) => [t(a), t(b)]);
+  const paare = (...k: Paar[]): Punkt[] => k.map(([a, b]) => [t(a), t(b)]);
   const plus = euro(proKopf("team") ?? 0), ultra = euro(proKopf("ultra") ?? 0);
   switch (name) {
     case "funktionen": return {
       marke: t("site.nav.funktionen"), h1: [t("site.fs.h")], satz: t("site.fs.plan.p"), bild: "heute", zweite: ["/neu/preise", t("site.nav.preise")],
-      punkte: ["plan", "zeiten", "objekte", "kontrolle", "team", "rechnungen"].map((k) => [t(`site.fs.${k}`), t(`site.fs.${k}.p`)]),
+      punkte: ([["plan", "kalender"], ["zeiten", "uhr"], ["objekte", "objekte"], ["kontrolle", "kontrolle"], ["team", "team"], ["rechnungen", "rechnung"]] as const).map(([k, z]) => [t(`site.fs.${k}`), t(`site.fs.${k}.p`), z]),
     };
     case "ki": return {
       marke: "Nello", h1: [t("site.aven.h1")], satz: t("site.kx.lead"), bild: "plan", zweite: ["/neu/konnektoren", t("site.neu.k3.b")],
@@ -30,7 +41,7 @@ export function unterseite(name: UnterName, t: T, lang = "de"): Unterseite {
     };
     case "marktplatz": return {
       marke: "Marktplatz", beta: true, h1: [t("site.mp.h"), t("site.mp.hp")], satz: t("site.mp.p"),
-      titel: t("site.mp.ab.h"), punkte: [1, 2, 3, 4].map((i) => [t(`site.mp.ab.s${i}`), t(`site.mp.ab.s${i}p`)]),
+      titel: t("site.mp.ab.h"), punkte: [1, 2, 3, 4].map((i) => [t(`site.mp.ab.s${i}`), t(`site.mp.ab.s${i}p`), ["formular", "glocke", "freigabe", "pokal"][i - 1]]),
       fragenTitel: t("site.mp.faq"), fragen: [1, 2, 3].map((i) => [t(`site.mp.q${i}`), t(`site.mp.a${i}`)]),
     };
     case "reinigung": return {
@@ -44,10 +55,18 @@ export function unterseite(name: UnterName, t: T, lang = "de"): Unterseite {
     };
     case "preise": return {
       marke: t("site.nav.preise"), h1: [t("site.price.h2", { p: proKopf("team") ?? "" })], satz: t("site.preise.heroText"),
-      tarife: (["free", "team", "ultra"] as TarifId[]).map((id) => ({
-        name: TARIFE[id].name, preis: euro(proKopf(id) ?? 0), je: id === "free" ? "kostenlos" : "je Mitarbeiter im Monat",
-        text: lang === "de" ? TARIFE[id].claim : t(`site.tarif.${id}.claim`), vorn: id === "team",
-      })),
+      tarifWahl: [t("site.preise.monthly"), t("site.preise.yearly")], tarifHinweis: `${t("site.preise.yearly")}: ${t("site.preise.free2", { n: 12 - JAHR_BEZAHLTE_MONATE })}.`,
+      tarife: (["free", "team", "ultra"] as TarifId[]).map((id) => {
+        const p = proKopf(id);
+        // Merkmale wie auf der bisherigen Preisseite: deutsch aus TARIFE, sonst die Schlüssel f0, f1 … bis einer fehlt.
+        const merkmale: string[] = [];
+        if (lang === "de") merkmale.push(...TARIFE[id].features);
+        else for (let i = 0; i < 12; i++) { const k = `site.tarif.${id}.f${i}`, w = t(k); if (w === k) break; merkmale.push(w); }
+        return {
+          name: TARIFE[id].name, text: lang === "de" ? TARIFE[id].claim : t(`site.tarif.${id}.claim`), monat: euro(p ?? 0), jahr: p ? euro(jahresProMonat(p)) : undefined,
+          je: p ? "je Mitarbeiter im Monat" : "im Monat", merkmale, vorn: id === "team", ziel: `/register?von=neu-preise${id === "free" ? "" : `&tarif=${id}`}`,
+        };
+      }),
       titel: "So rechnen wir.", punkte: [
         ["Nur wer im Einsatz arbeitet", "Inhaber, Disposition und eingeladene Kunden zählen nie. Stundello zählt selbst, du meldest nichts."],
         [`Günstiger ab dem ${STAFFEL_AB}.`, `Ab dem ${STAFFEL_AB}. Mitarbeiter wird es je Mitarbeiter günstiger.`],
@@ -86,6 +105,91 @@ export function unterseite(name: UnterName, t: T, lang = "de"): Unterseite {
         ["Zugriff nach Rollen", "Admins sehen ihre Firma, Kräfte ihre Schichten, Auftraggeber nur ihre Objekte."],
         ["Daten in Deutschland", "Gehostet in Frankfurt, verarbeitet nach DSGVO."],
       ],
+    };
+    case "vergleich": return {
+      marke: "Vergleich", h1: ["Besser als Zettel,", "Excel und Chatgruppe."], satz: "Für die Leitung im Reinigungsbetrieb: was im Alltag bisher hakt und wie Stundello es löst.", zweite: ["/neu/wechsel", t("site.nav.wechsel")],
+      tabelle: [
+        ["Arbeitszeit", "Wird abends aus dem Kopf nachgetragen.", "Startet am Objekt, mit Standort bei Start und Ende."],
+        ["Nachweis", "Ein Stundenzettel lässt sich nachträglich ändern.", "Jeder Eintrag hängt in einer Prüfkette. Jede Änderung bleibt sichtbar."],
+        ["Dienstplan", "Liegt in einer Tabelle. Änderungen laufen über Anrufe und Chatgruppen.", "Ein Satz an Nello, du gibst frei. Das Team sieht den Plan in der App."],
+        ["Ausfall", "Du telefonierst die Liste ab.", "Nello schlägt Ersatz vor und wartet auf dein Ja."],
+        ["Monatsende", "Du suchst Stundenzettel zusammen und tippst sie ab.", "Stundenzettel und Lohn-Export sind vorbereitet, als PDF oder CSV."],
+      ],
+      titel: "Gründe für die Leitung.", punkte: [
+        ["Zeiten, die stimmen", "Die Zeit startet am Objekt. Freigegebene Zeiten lassen sich nicht still ändern.", "uhr"],
+        ["Planen in einem Satz", "Nello legt Schichten an, prüft Konflikte und wartet. Erst deine Freigabe macht einen Plan gültig.", "zauber"],
+        ["Lohn ohne Abtippen", "Der Lohn-Export entsteht aus freigegebenen Zeiten, mit Zuschlägen, als PDF oder CSV fürs Lohnbüro.", "geld"],
+      ],
+      mehr: [["/neu/sicherheit", "Sicherheit"], ["/neu/daten", "Wo deine Daten liegen"], ["/neu/preise", t("site.nav.preise")]],
+      fragenTitel: "Häufige Fragen zum Vergleich.", fragen: [
+        ["Was macht Stundello besser als Stundenzettel auf Papier?", "Die Zeit startet am Objekt, mit Standort bei Start und Ende. Jeder Eintrag hängt in einer Prüfkette, sodass jede nachträgliche Änderung sichtbar bleibt."],
+        ["Reicht nicht eine Excel-Tabelle für den Dienstplan?", "Eine Tabelle zeigt den Plan, verteilt ihn aber nicht. In Stundello sagst du Nello in einem Satz, was sich ändert, gibst frei, und das Team sieht den Plan in der App."],
+        ["Was unterscheidet Stundello von einer reinen Zeiterfassung?", "Stundello verbindet Zeiterfassung mit Dienstplan, Aufgaben, Rundgängen, Chat und Lohn-Export. Nello plant mit, ändert aber nichts ohne deine Bestätigung."],
+      ],
+    };
+    case "wechsel": return {
+      marke: t("site.nav.wechsel"), h1: [t("site.wx.h1")], satz: t("site.wx.lead"), zweite: ["/neu/kontakt", t("site.wx.cta")],
+      titel: t("site.wx.steps.h2"), punkte: [[t("site.wx.steps.1.h"), t("site.wx.steps.1.p"), "chat"], [t("site.wx.steps.2.h"), t("site.wx.steps.2.p"), "wechsel"], [t("site.wx.steps.3.h"), t("site.wx.steps.3.p"), "team"]],
+      fragenTitel: t("site.wx.moves.h2"), fragen: ["employees", "sites", "schedule", "customers"].map((k) => [t(`site.wx.moves.${k}.h`), t(`site.wx.moves.${k}.p`)]),
+      mehr: [["/neu/vergleich", "Vergleich"], ["/neu/faq", t("site.nav.faq")]],
+    };
+    case "garantie": { const g = GARANTIE_TEXT[lang] ?? GARANTIE_TEXT.de; return {
+      marke: g.name, h1: [g.h], satz: g.p,
+      tarife: [{ name: g.name, text: g.rund, monat: euro(GARANTIE_EUR), je: g.einmal, merkmale: g.plus, vorn: true, ziel: "/register?von=neu-garantie" }],
+      titel: g.wegH, punkte: g.weg.map(([a, b], i) => [a, b, ["wunsch", "chat", "sanduhr", "freigabe"][i]]),
+      mehr: [["/neu/preise", t("site.nav.preise")]],
+    }; }
+    case "gebaeudereinigung": return {
+      marke: "Gebäudereinigung", h1: [t("site.gr.h1")], satz: t("site.gr.lead"), bild: "objekte",
+      titel: t("site.gr.blocks.h2"), punkte: [1, 2, 3, 4, 5].map((i) => [t(`site.gr.b${i}.h`), t(`site.gr.b${i}.p`), ["objekte", "kalender", "rundgang", "kontrolle", "geld"][i - 1]]),
+      mehr: [["/neu/reinigung", t("site.nav.reinigung")], ["/neu/berufe", "Alle Berufe"]],
+    };
+    case "berufe": return {
+      marke: "Berufe", h1: ["Für jeden Beruf gemacht.", "Schwerpunkt Reinigung."], satz: "Überall, wo Teams an wechselnden Orten arbeiten. Am tiefsten ausgebaut ist Stundello für Reinigungsbetriebe.", zweite: ["/neu/reinigung", t("site.nav.reinigung")],
+      titel: "Weitere Berufe. Gleiche App.", punkte: [
+        ["Handwerk", "Baustellen und Kundentermine planen, Zeiten je Auftrag festhalten."],
+        ["Pflege", "Touren und Schichten im Blick, Zeiten ohne Zettel."],
+        ["Bau", "Kolonnen einteilen, Start und Ende am Einsatzort."],
+        ["Garten & Landschaft", "Wechselnde Objekte, feste Teams, klare Wochenpläne."],
+        ["Gastronomie", "Schichten planen, Pausen getrennt erfasst."],
+        ["Hausmeister", "Rundgänge je Objekt, Aufgaben mit Foto abhaken."],
+      ],
+    };
+    case "ablauf": return {
+      marke: "Ablauf", h1: ["So funktioniert es."], satz: "Drei Schritte: vom ersten Klick am Einsatzort bis zur Rechnung aus den Stunden.", bild: "heute",
+      punkte: [
+        ["Schicht starten", "Ein Klick am Einsatzort, und Zeit und Standort sind erfasst.", "standort"],
+        ["Arbeiten", "Pausen, Momente und Aufgaben laufen in derselben Schicht mit.", "aufgaben"],
+        ["Fertig", "Dokumentiert und versandbereit. Aus den Stunden wird die Rechnung.", "rechnung"],
+      ],
+      mehr: [["/neu/funktionen", t("site.nav.funktionen")], ["/neu/preise", t("site.nav.preise")]],
+    };
+    case "daten": return {
+      marke: "Daten", h1: ["Wo deine Daten liegen."], satz: "Offen gelegt: Speicherort, Dienstleister, was die KI erhält und wie du alles als PDF herunterlädst.",
+      punkte: [
+        ["Speicher in Frankfurt", "Daten und Dateien liegen in Frankfurt.", "daten"],
+        ["Wer Daten für uns verarbeitet", "Jeder Dienstleister hat eine klare Aufgabe. Einige sitzen in den USA oder können von dort zugreifen. Grundlage sind der Datenschutzrahmen EU-USA oder die Standardvertragsklauseln der EU.", "schloss"],
+        ["Sprachmodell nur mit Erlaubnis", "Nello fragt, bevor ein Sprachmodell genutzt wird. Ohne Erlaubnis antwortet Nello nach festen Regeln auf unserem Server.", "zauber"],
+        ["Alles als PDF. Jederzeit.", "Deine Unterlagen gehören dir. Jede Person lädt ihre eigenen, die Leitung die ihrer Firma.", "dokumente"],
+        ["Löschen", "Du löschst dein Konto selbst. Arbeitszeiten für eine Firma bleiben bei der Firma, solange das Gesetz es verlangt.", "schluessel"],
+      ],
+      mehr: [["/neu/sicherheit", "Sicherheit"], ["/datenschutz", "Datenschutz"]],
+    };
+    case "download": return {
+      marke: "Download", h1: ["Stundello laden."], satz: "Eine App, überall derselbe Stand: am Rechner und in der Hosentasche.",
+      punkte: [
+        ["Mac und Windows", "Stundello läuft als eigene App im Dock und in der Taskleiste, ohne Browser-Leiste.", "geraet"],
+        ["iPhone und Android", "Die Apps für App Store und Google Play kommen bald. Bis dahin liegt Stundello über den Browser als App auf dem Home-Bildschirm.", "home"],
+        ["Ein Konto", "Was du am Rechner planst, sieht dein Team sofort auf dem Handy.", "team"],
+      ],
+    };
+    case "blog": return {
+      marke: "Blog", h1: ["Wissen & Anleitungen."], satz: "Was Inhaber und Disponenten in der Gebäudereinigung wissen sollten: Lohn, Recht, Planung und Qualität.", punkte: [],
+      liste: ARTICLES.slice(0, 6).map((a) => [a.title, a.text, `/blog/${a.slug}`]),
+    };
+    case "docs": return {
+      marke: "Docs", h1: ["Wie können wir helfen?"], satz: `${DOC_GROUPS.reduce((n, g) => n + g.pages.length, 0)} Artikel in ${DOC_GROUPS.length} Kollektionen.`, zweite: ["/neu/faq", t("site.nav.faq")], punkte: [],
+      liste: DOC_GROUPS.map((g) => [g.title, g.blurb, `/docs/kollektion/${g.id}`]),
     };
     case "faq": return {
       marke: t("site.nav.faq"), h1: ["Fragen,", "kurz beantwortet."], satz: "Installation, Kosten, Nachweis und der Wechsel von einem anderen Tool.", zweite: ["/neu/kontakt", t("site.kontakt.h1")], punkte: [],
