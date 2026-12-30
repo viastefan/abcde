@@ -182,7 +182,6 @@ export default function UnternehmenPage() {
           <section className="un-sek un-zwei un-rein">
             <div>
               <h2>Das Unternehmen <span>im Überblick.</span></h2>
-              <p className="un-text">Stundello ist ein Produkt von Forma SI. Wir kommen aus der Auftragsarbeit für Betriebe und haben gesehen, wie viel Zeit Reinigungsfirmen mit Zetteln, Listen und Rückfragen verlieren. Daraus ist Stundello entstanden.</p>
             </div>
             <dl className="un-fakten">
               {FAKTEN.map(([k, v]) => (
