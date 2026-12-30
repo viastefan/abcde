@@ -118,6 +118,8 @@ struct NewsStrip: View {
     @State private var items: [AppNotification] = []
     @State private var hidden: Set<String> = []
     @State private var showAll = false
+    /// Der Stapel ist aufgeklappt.
+    @State private var spread = false
     /// Schichten ohne Auffälligkeit: nur die lassen sich hier mit einem Wisch freigeben.
     @State private var clean: Set<String> = []
     @State private var review = false
@@ -182,8 +184,10 @@ struct NewsStrip: View {
         return out
     }
     private func isChat(_ n: AppNotification) -> Bool { n.kind == "chat.message" }
-    /// Höchstens drei Karten, damit „Heute" nicht nach unten rutscht; der Rest liegt als Stapel dahinter.
-    private var visible: [Pack] { Array(packs.prefix(packs.count > 3 ? 2 : 3)) }
+    /// Ab zwei Karten wird gestapelt (Stefan, 30.12.2026, 05:09): vorn die neueste (Dringendes geht vor), der Rest dahinter.
+    private var visible: [Pack] { spread ? packs : Array(packs.prefix(1)) }
+    /// Karten hinter der vordersten. Die Chat-Zeile zählt mit, wenn schon eine Karte davor liegt.
+    private var behind: Int { packs.isEmpty ? 0 : packs.count - 1 + (chatOnly ? 1 : 0) }
     /// Ungelesenes im Chat, zu dem es keinen Hinweis gibt (älter oder schon weggetippt).
     private var chatOnly: Bool { state.chatUnread > 0 && state.chatUnread != chatGone && !items.contains(where: isChat) }
     /// Bei dieser Zahl ungelesener Nachrichten wurde der Streifen weggetippt oder weggewischt. Kommt eine neue dazu, steht er wieder da
@@ -197,7 +201,7 @@ struct NewsStrip: View {
         VStack(spacing: 8) {
             if let w = waiting { undoBar(w) }
             ForEach(visible) { p in swipeable(p).zIndex(1) }
-            if chatOnly {
+            if chatOnly && (spread || packs.isEmpty) {
                 Button { state.openChat() } label: {
                     row(symbol: "bubble.left.and.bubble.right.fill", tint: Palette.send,
                         title: state.chatUnread == 1 ? T("1 neue Chat-Nachricht") : T("%d neue Chat-Nachrichten", state.chatUnread),
@@ -210,12 +214,13 @@ struct NewsStrip: View {
                     .onEnded { v in if v.translation.width < -70 { hideChat() } else { withAnimation(.schifta) { chatPull = 0 } } })
                 .transition(.move(edge: .leading).combined(with: .opacity))
             }
-            if packs.count > 3 {
-                stackEdge(packs.count - visible.count)
+            if behind > 0 {
+                if spread { fold } else { stackEdge(behind) }
             }
         }
         .padding(.top, hasContent ? 16 : 0)
         .animation(.spring(response: 0.45, dampingFraction: 0.82), value: packs.map(\.id))
+        .onChange(of: behind) { _, n in if n == 0 { spread = false } }
         .sheet(isPresented: $showAll) { NavigationStack { InboxView(closes: true) } }
         .sheet(isPresented: $review, onDismiss: { Task { await load() } }) { NavigationStack { ApprovalsView() } }
         .onDisappear { commit() }
@@ -281,12 +286,28 @@ struct NewsStrip: View {
         }
     }
 
-    /// Der Rest liegt als Stapel hinter der letzten Karte, wie Mitteilungen auf dem iPhone. Keine eigene Taste mehr
-    /// (Stefan, 26.12.2026, 20:16: „Alle 6 ansehen stört"); ein Tipp auf die Kante öffnet alle.
+    /// Unter den aufgeklappten Karten: wieder stapeln oder den Eingang öffnen.
+    private var fold: some View {
+        HStack {
+            Button { Haptics.tap(); withAnimation(.schifta) { spread = false } } label: {
+                Text(T("Weniger zeigen")).font(.pt(15, .semibold)).foregroundStyle(Palette.soft).frame(minHeight: 44).contentShape(Rectangle())
+            }
+            Spacer(minLength: 8)
+            Button { Haptics.tap(); showAll = true } label: {
+                Text(T("Eingang")).font(.pt(15, .semibold)).foregroundStyle(Palette.link).frame(minHeight: 44).contentShape(Rectangle())
+            }
+        }
+        .buttonStyle(PressStyle())
+        .padding(.horizontal, 6)
+        .transition(.opacity)
+    }
+
+    /// Der Rest liegt als Stapel hinter der vordersten Karte, wie Mitteilungen auf dem iPhone. Keine eigene Taste mehr
+    /// (Stefan, 26.12.2026, 20:16: „Alle 6 ansehen stört"); ein Tipp auf die Kante klappt alle auf.
     private func stackEdge(_ more: Int) -> some View {
-        Button { Haptics.tap(); showAll = true } label: {
+        Button { Haptics.tap(); withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) { spread = true } } label: {
             ZStack(alignment: .top) {
-                RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.surface.opacity(0.75)).overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Palette.edge, lineWidth: 0.8) }.frame(height: 50).padding(.horizontal, 30).padding(.top, 7)
+                RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.surface.opacity(0.75)).overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Palette.edge, lineWidth: 0.8) }.frame(height: 50).padding(.horizontal, 30).padding(.top, 7).opacity(more > 1 ? 1 : 0)
                 // Weiß mit feiner Kante wie die Karten darüber: grau auf Sand war die Kante nicht zu sehen und die Zahl schwebte.
                 RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.surface)
                     .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Palette.edge, lineWidth: 0.8) }
@@ -298,7 +319,7 @@ struct NewsStrip: View {
         .buttonStyle(PressStyle())
         // Unter die Karte darüber geschoben: 8 Abstand und 24 verdeckt.
         .padding(.top, -32)
-        .accessibilityLabel(T("Alle %d ansehen", packs.count))
+        .accessibilityLabel(T("Alle %d ansehen", more + 1))
         .transition(.opacity)
     }
 
