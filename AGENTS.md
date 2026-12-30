@@ -654,3 +654,6 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 
 ## Wenig Text (Stefan, 30.12.2026, 03:36)
 „Ab und zu zu viel Text, unübersichtlich." Auf jedem Bildschirm und Blatt gilt: ein Titel, höchstens ein kurzer Satz darunter, sonst Zeilen aus zwei bis fünf Wörtern. Keine Absätze, keine Erklärung, die das Bild schon gibt. In Listen „Das passiert danach" höchstens drei Zeilen. Wer mehr sagen will, legt es hinter ein „Mehr" oder lässt es weg. Vor jeder Abgabe jeden neuen Text einmal halbieren.
+
+## Schreibfelder wachsen mit (Stefan, 30.12.2026, 03:37)
+Jedes Feld, in das man frei schreibt (Notiz, Meldung, „was fehlt", Nachricht, Grund), ist von Anfang an zwei Zeilen hoch und wächst beim Schreiben mit, bis etwa acht Zeilen, dann scrollt es. iPhone: `TextField(…, axis: .vertical).lineLimit(2...8)`. Web: Textfeld mit automatischer Höhe. Android: `minLines = 2, maxLines = 8`. Einzeilig bleiben nur Name, E-Mail, Zahl, Suche.

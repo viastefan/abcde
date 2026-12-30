@@ -158,3 +158,4 @@ Reihenfolge: Server und Web lokal mit Prüfskript, dann iPhone, dann Android.
 - [ ] L5 Live sehen, wenn ein Einsatz beendet wurde, auch wenn jemand früher hinfährt und anfängt; mit Bestätigung der Leitung und der Logik dahinter (03:31).
 - Beobachtet in seinen Bildern: Start 21,6 km vom Objekt war möglich und 1 Minute statt 3 Stunden ohne Nachfrage. Die Sperre „Start nur am Objekt" liegt auf main, ist aber nicht live.
 - [ ] L6 Zu viel Text, unübersichtlich (03:36): Regel „Wenig Text“ in AGENTS.md. Gekürzt: Zeiten freigeben, Pop-up vor der Zustimmung. Offen: alle Bildschirme durchgehen, Schicht-Blatt, Beitritt, Heute.
+- [ ] L7 Schreibfelder höher und mitwachsend, bei allen (03:37): Regel in AGENTS.md. Behoben: Material „Schreib, was fehlt“ am iPhone. Offen: alle einzeiligen Freitext-Felder auf iPhone, Web, Android durchgehen.
