@@ -14,6 +14,8 @@ struct SiteEditorSheet: View {
     var onDone: () -> Void = {}
 
     @State private var telling = false
+    /// „Mit Nello": das Gespräch, in dem Nello Feld für Feld fragt (NelloSite.swift).
+    @State private var talking = false
     @State private var told = ""
     @State private var reading = false
     @State private var hearing = false
@@ -66,7 +68,10 @@ struct SiteEditorSheet: View {
 
     var body: some View {
         ZStack {
-            if added {
+            if talking {
+                NelloSiteSheet(onDone: onDone, back: { withAnimation(.schifta) { talking = false } })
+                    .transition(.opacity)
+            } else if added {
                 SiteAddedView(name: name.trimmingCharacters(in: .whitespaces), fresh: existing == nil, invited: sentTo, links: links)
                     .transition(.opacity.combined(with: .scale(scale: 0.97)))
             } else {
@@ -108,7 +113,7 @@ struct SiteEditorSheet: View {
             if existing == nil, !addressFocus {
                 if telling { avenBox } else {
                     HStack(spacing: 10) {
-                        quick(T("Mit Nello"), nil) { telling = true; tellFocus = true }
+                        quick(T("Mit Nello"), nil) { talking = true }
                         quick(T("Importieren"), "square.and.arrow.down") { importing = true }
                     }
                 }
