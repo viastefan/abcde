@@ -5,6 +5,15 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 30.12.2026, 03:00: Start nur am Objekt, Aufträge 28.–30.12. als Liste (auf main, NICHT live)
+- **Alle offenen Aufträge von Stefan stehen einzeln in `docs/auftraege-2026-12-30.md`.** Dort abhaken, nichts streichen. Reihenfolge: Kosten und Fehler, Schichtstart, Schicht-Ende, Nello, iPhone, Web-App, Website.
+- **Stefan, 29.12., 16:04: nichts mehr über Vercel veröffentlichen, auch kein `live.sh`.** Lokal bauen, Bilder in den Chat. Höchstens 20 € im Monat.
+- Vercel-Kosten: Der Konnektor zeigt keine Rechnung und darf keine Einstellung ändern (403). Belegt sind die Builds (9.–26.12. rund 1.450 Commits auf main, fast jeder gebaut, 175 Builds allein am 26.12.) und die Blob-Zugriffe (seit 28.12. behoben). forma.si baut weiter bei jedem Push. Stefan muss in Vercel selbst: Spend Management, On-Demand Concurrent Builds aus, forma.si Auto-Build aus.
+- Gebaut: Start nur am Objekt (Regeln in AGENTS.md), Blatt „Nicht am Objekt" in Web, iPhone und Android, Freigabe-Karte für die Leitung auf „Heute", „Standort bei Schichten" kurz mit einer Auswahl, Objekt anlegen am Rechner mit „Ich stehe am Objekt" (Punkt und Adresse mit einem Tipp, Name reicht dann).
+- Behoben: Ortsmitte als Objekt-Punkt (2,3 km daneben), iPhone nahm einen bis zu zwei Minuten alten Standort, geplanter Einsatz ließ sich Tage vorher starten, Objekt am Rechner ließ sich ohne volle Adresse nicht speichern.
+- Geprüft: `startgate-check` (45 Schritte) gegen den lokalen Server, Blatt und Freigabe im Browser als Angestellte und Leitung. **Nicht geprüft:** iPhone und Android auf einem Gerät (nur Syntax), Mitteilung bei Ankunft (iPhone), Adresse zum Punkt (Photon ist von hier nicht erreichbar).
+- Die Apps reden mit dem Live-Server: Sperre und Blatt wirken dort erst nach einem Live-Gang.
+
 ## 28.12.2026, 16:15: Betreiber-Bereich, Raum-Schild ausgebaut, Bewertungen (auf main, NICHT live)
 - `/betreiber`, Sterne und Team-Funktionen am Raum-Schild, Bewertungen für Leitung und Auftraggeber (Web, iPhone, Android), Abschnitt auf Startseite und Gebäudereinigung. Regeln in AGENTS.md.
 - Geprüft: `betreiber-check` gegen die lokale Fassung, Schild und Bewertungen im Browser, hell und dunkel, Handy und Rechner. Nicht geprüft: echte Authenticator-App, Lob-Push auf einem echten Handy.

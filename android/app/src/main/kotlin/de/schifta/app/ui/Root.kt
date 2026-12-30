@@ -98,6 +98,7 @@ import de.schifta.app.ui.components.Page
 import de.schifta.app.ui.components.RowGroup
 import de.schifta.app.ui.components.PrimaryButton
 import de.schifta.app.ui.components.ScreenPadding
+import de.schifta.app.ui.home.FarStartSheet
 import de.schifta.app.ui.home.HomeHeader
 import de.schifta.app.ui.home.TodayScreen
 import de.schifta.app.ui.inbox.InboxScreen
@@ -246,6 +247,9 @@ private fun SignedIn(vm: MainViewModel, profile: ProfileResponse, demo: Boolean)
         }
     }
     ShakeForHelp(vm::openProblem)
+    // Nicht am Objekt: das Blatt fragt, was los ist (lib/startgate).
+    val farStart by vm.farStart.collectAsStateWithLifecycle()
+    farStart?.let { info -> FarStartSheet(vm, info, onPickSite = { go(Routes.MAIN) }) }
     val problem by vm.problem.collectAsStateWithLifecycle()
     problem?.let { p ->
         ProblemSheet(vm, p, onNello = { q ->

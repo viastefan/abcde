@@ -12,16 +12,22 @@ Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen
   - Stefan selbst in Vercel: Spend Management setzen, On-Demand Concurrent Builds aus, bei forma.si automatische Builds aus.
 - [ ] A2 „Manchmal werd ich einfach aus der App geworfen" (29.12. 00:17).
 - [ ] A3 „Ich kriege hier keine Mails mehr" beim Code (28.12. 17:38). Im Bild steht die Adresse ohne r: dinbergerstefan8@…
-- [ ] A4 Standort stimmt nicht: steht am Parkplatz vom Injoy, App sagt 2,3 km (29.12. 22:11). Objekt hat nur „Altötting" als Adresse.
+- [x] A4 Standort stimmt nicht: steht am Parkplatz vom Injoy, App sagt 2,3 km (29.12. 22:11). Objekt hat nur „Altötting" als Adresse.
+  - 30.12.: Die Ortsmitte ist kein Punkt mehr, iPhone misst frisch. Auf main, nicht live. Sein Objekt „Injoy" braucht einmal „Punkt hierher setzen".
 - [ ] A5 Objekt-Suche findet „Injoy Altötting" nicht (28.12. 23:36). Ein Tipp auf den Standort füllt alles aus. Nello liest Angaben aus PDFs.
+  - 30.12. teilweise: am Rechner füllt „Ich stehe am Objekt" Punkt und Adresse. Offen: dasselbe am iPhone und Android, Suche nach Firmennamen prüfen (Photon von hier nicht erreichbar), PDF auslesen.
 - [ ] A6 Avatar erstellt, wird nicht angezeigt (29.12. 22:24, Karte „Stefan, Inhaber").
 - [ ] A7 „Zustände" angetippt: plötzlich anderes Konto, anderer Name, nichts mehr klickbar (28.12. 23:39). Zustände besser erklären und zurücksetzen lassen, auch alles Modulare. Später: „Zustände sind schon geil."
-- [ ] A8 Schicht vom 31. lässt sich schon am 29. starten (29.12. 22:22).
+- [x] A8 Schicht vom 31. lässt sich schon am 29. starten (29.12. 22:22).
+  - 30.12.: Server lehnt ab (`not-today`), iPhone zeigt „Startet Do., 31. Dez." und fragt. Android zeigt nur den Satz des Servers. Nicht live.
 
 ## B. Schichtstart am Ort (dreimal verlangt: 28.12. 15:14, 29.12. 16:04, 22:11)
-- [ ] B1 Schicht nur starten, wenn man am Objekt ist: Umkreis 1 km, am besten genau am Standort. Sonst lässt sie sich gar nicht einschalten.
-- [ ] B2 Ist man zu weit weg: anzeigen und fragen, was los ist und warum man nicht vor Ort ist. Standort auswerten.
+- [x] B1 Schicht nur starten, wenn man am Objekt ist: Umkreis 1 km, am besten genau am Standort. Sonst lässt sie sich gar nicht einschalten.
+  - 30.12.: `lib/startgate.ts`, Web, iPhone, Android. Nicht live, iPhone und Android nicht auf dem Gerät geprüft.
+- [x] B2 Ist man zu weit weg: anzeigen und fragen, was los ist und warum man nicht vor Ort ist. Standort auswerten.
+  - 30.12.: Blatt „Nicht am Objekt" mit fertigen Antworten, Freigabe durch die Leitung.
 - [ ] B3 Neues, einfaches Blatt „Standort bei Schichten": aktuell zu viel und unübersichtlich (29.12. 14:33, 22:21).
+  - 30.12.: Web neu (eine Karte für mich, eine für die Firma, Rest klappt auf). Offen: iPhone und Android.
 - [ ] B4 „Zeiten freigeben", „Lohn und Zeiten", „Team live" (Karte leer) schöner und passender (29.12. 22:19–22:21). Thema Stunden besser beleuchten (16:51).
 
 ## C. Schicht: Ende, Erinnerung, Nachgespräch (29.12. 00:15–00:17)
