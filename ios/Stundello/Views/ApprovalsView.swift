@@ -75,6 +75,7 @@ struct ApprovalsView: View {
     private var deck: some View {
         let fine = stack.filter { $0.hints.isEmpty }
         return VStack(spacing: 18) {
+            explain
             SwipeDeck(items: stack, right: T("Freigeben"), left: T("Zurück")) { r in approve(r) } onLeft: { r in back = r } card: { r in face(r) }
             HStack(spacing: 10) {
                 Button { if let r = stack.first { back = r } } label: {
@@ -100,6 +101,34 @@ struct ApprovalsView: View {
         }
     }
 
+    /// Was hier passiert, in zwei Zeilen (Stefan, 30.12.2026, 02:58: „besser darstellen und besser erklären, das Swipen ist geil").
+    private var explain: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(T("Hier bestätigst du die Arbeitszeiten deines Teams. Erst danach zählen sie für Stunden und Lohn."))
+                .font(.pt(16, .regular)).foregroundStyle(Palette.ink).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
+            way("arrow.right", T("Nach rechts wischen: Zeit stimmt, freigeben."))
+            way("arrow.left", T("Nach links wischen: zurückschicken, mit deiner Frage dazu."))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    private func way(_ symbol: String, _ text: String) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: symbol).font(.mark(13, .bold)).foregroundStyle(Spark.blue)
+                .frame(width: 26, height: 26).background(Spark.blue.opacity(0.12), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            Text(text).font(.pt(15, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true).padding(.top, 3)
+        }
+    }
+    /// Urteil der Prüfung als ruhiger Kasten: passt (blau) oder bitte ansehen (warm).
+    private func verdict(_ text: String, fine: Bool) -> some View {
+        let tone = fine ? Spark.blue : Color(light: 0xB86A00, dark: 0xF2B45A)
+        return HStack(alignment: .top, spacing: 10) {
+            Image(systemName: fine ? "checkmark" : "eye").font(.mark(13, .bold)).foregroundStyle(tone).padding(.top, 3)
+            Text(text).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 14).padding(.vertical, 11)
+        .background(tone.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
     private func face(_ r: Row) -> some View {
         let name = (r.label ?? "").trimmingCharacters(in: .whitespaces), tone = name.isEmpty ? Palette.noSite : SiteIconStore.shared.color(for: name)
         return VStack(alignment: .leading, spacing: 0) {
@@ -119,14 +148,14 @@ struct ApprovalsView: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text(when(r)).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
                 DayTrack(from: r.startAt, to: r.endAt, tint: tone)
-                if r.hints.isEmpty, r.note == nil { Text(T("Passt zum Plan")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink) }
-                ForEach(r.hints.prefix(3), id: \.self) { h in Text(Say.point(h)).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(2) }
+                if r.hints.isEmpty, r.note == nil { verdict(T("Passt zum Plan"), fine: true) }
+                ForEach(r.hints.prefix(3), id: \.self) { h in verdict(Say.point(h), fine: false) }
                 if let n = r.note { Text(T("Antwort: %@", n)).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(2) }
                 Spacer(minLength: 0)
             }
             .padding(20).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).background(Palette.surface)
         }
-        .frame(height: stack.prefix(3).contains { $0.hints.count + ($0.note == nil ? 0 : 1) > 1 } ? 350 : 278).clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
+        .frame(height: stack.prefix(3).contains { $0.hints.count + ($0.note == nil ? 0 : 1) > 1 } ? 392 : 296).clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
         .overlay { RoundedRectangle(cornerRadius: 32, style: .continuous).strokeBorder(Palette.edge, lineWidth: 0.8) }
     }
 

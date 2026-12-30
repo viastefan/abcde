@@ -2814,3 +2814,6 @@
 "Mein Standort" = "Моё местоположение";
 "Du verlässt Stundello" = "Вы покидаете Stundello";
 "Die Seite öffnet sich im Browser:" = "Страница откроется в браузере:";
+"Hier bestätigst du die Arbeitszeiten deines Teams. Erst danach zählen sie für Stunden und Lohn." = "Здесь вы подтверждаете рабочее время команды. Только после этого оно идёт в часы и оплату.";
+"Nach rechts wischen: Zeit stimmt, freigeben." = "Смахните вправо: время верное, подтвердить.";
+"Nach links wischen: zurückschicken, mit deiner Frage dazu." = "Смахните влево: вернуть с вашим вопросом.";
