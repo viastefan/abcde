@@ -4,6 +4,7 @@ import WunschGarantie from "@/components/site/WunschGarantie";
 import HeroWelt from "@/components/HeroWelt";
 import HeroBuehne from "@/components/site/HeroBuehne";
 import SiteBento from "@/components/site/SiteBento";
+import SiteBranche from "@/components/site/SiteBranche";
 import SiteLive from "@/components/site/SiteLive";
 import SiteAven from "@/components/site/SiteAven";
 import SiteBanner from "@/components/site/SiteBanner";
@@ -95,6 +96,7 @@ export default function Home() {
         <div className="welt-kasten"><HeroWelt /></div>
 
 
+        <SiteBranche />
         <SiteBento />
         <SiteAven />
         <div className="wg-start-huelle"><WunschGarantie art="start" /></div>

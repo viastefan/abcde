@@ -212,6 +212,20 @@ struct PlanningView: View {
         return week.formatted(.dateTime.day().month(.abbreviated)) + " " + T("bis") + " " + end.formatted(.dateTime.day().month(.abbreviated))
     }
 
+    /// Nur eine blaue Taste: Ausfall zuerst, dann offene Vorschläge, dann der Wochenplan.
+    private var mainKey: String {
+        let today = Fmt.dayKey(Date())
+        if let e = m.live.first(where: { $0.moves.contains { $0.state == "vorschlag" } }) { return "pilot-" + e.id }
+        if state.marketOn {
+            for e in m.live {
+                if let mv = e.moves.first(where: { ($0.entry.date ?? "") >= today && $0.state == "offen" && $0.gigId == nil && $0.entry.startTime != nil && !($0.entry.endTime ?? "").isEmpty }) { return "markt-" + e.id + mv.id }
+            }
+        }
+        guard m.ultra else { return "" }
+        if let row = m.open.first { return "vorschlag-" + row.id }
+        return m.demands.isEmpty ? "ableiten" : "woche"
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Metrics.sectionGap) {
@@ -298,11 +312,15 @@ struct PlanningView: View {
                         Text(mv.state == "markt" ? T("Aus dem Marktplatz") : T("Im Marktplatz angefragt")).font(Typo.small).foregroundStyle(Palette.soft).padding(.leading, 58).padding(.top, -12)
                     } else if state.marketOn, !past, mv.state == "offen" || mv.state == "vorschlag", let day = mv.entry.date, let a = mv.entry.startTime, let b = mv.entry.endTime, !b.isEmpty {
                         // Im Team frei: nur ein Weg daneben. Niemand frei: der Marktplatz sucht gleich mit.
-                        MarketCoverBox(need: CoverNeed(site: mv.entry.place, date: day, start: a, end: b, event: e.id, move: mv.id), auto: mv.state == "offen") { Task { await m.load() } }
+                        MarketCoverBox(need: CoverNeed(site: mv.entry.place, date: day, start: a, end: b, event: e.id, move: mv.id), auto: mv.state == "offen", main: mainKey == "markt-" + e.id + mv.id) { Task { await m.load() } }
                     }
                 }
                 if waiting > 0 {
-                    PrimaryButton(title: waiting == 1 ? T("So einteilen") : T("Alle %d einteilen", waiting), isLoading: m.busy == e.id) { Task { await m.pilot(["action": "confirm", "event": e.id], e.id) } }
+                    if mainKey == "pilot-" + e.id {
+                        PrimaryButton(title: waiting == 1 ? T("So einteilen") : T("Alle %d einteilen", waiting), isLoading: m.busy == e.id) { Task { await m.pilot(["action": "confirm", "event": e.id], e.id) } }
+                    } else {
+                        QuietButton(title: waiting == 1 ? T("So einteilen") : T("Alle %d einteilen", waiting), isLoading: m.busy == e.id) { Task { await m.pilot(["action": "confirm", "event": e.id], e.id) } }
+                    }
                 } else if e.moves.contains(where: { $0.state == "gebucht" && ($0.entry.date ?? "") >= today }) {
                     Button { Haptics.tap(); Task { await m.pilot(["action": "undo", "event": e.id], e.id) } } label: {
                         Text(T("Umplanung zurücknehmen")).font(Typo.strong).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 40)
@@ -383,7 +401,11 @@ struct PlanningView: View {
                     }
                     if !m.note.isEmpty { Text(m.note).font(Typo.strong).foregroundStyle(Palette.ink).multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(14).background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous)).transition(.opacity) }
                     VStack(spacing: 8) {
-                        PrimaryButton(title: T("Woche planen"), isLoading: m.busy == "auto") { Task { await m.plan(from: week, book: true) } }
+                        if mainKey == "woche" {
+                            PrimaryButton(title: T("Woche planen"), isLoading: m.busy == "auto") { Task { await m.plan(from: week, book: true) } }
+                        } else {
+                            QuietButton(title: T("Woche planen"), isLoading: m.busy == "auto") { Task { await m.plan(from: week, book: true) } }
+                        }
                         Button { Haptics.tap(); Task { await m.plan(from: week, book: false) } } label: {
                             Group { if m.busy == "vorschlag" { ProgressView() } else { Text(T("Erst Vorschläge zeigen")) } }
                                 .font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 46)
@@ -431,8 +453,8 @@ struct PlanningView: View {
                         Spacer(minLength: 0)
                         if let best {
                             Button { Haptics.firm(); Task { await m.decide(row.run, p, "bestaetigt", email: best.email) } } label: {
-                                Group { if m.busy == p.id { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "checkmark").font(.fixed(18, .heavy)) } }
-                                    .foregroundStyle(Palette.startGlyph).frame(width: 50, height: 50).background(Palette.calm, in: Circle())
+                                Group { if m.busy == p.id { ProgressView().tint(mainKey == "vorschlag-" + row.id ? Palette.startGlyph : Palette.ink) } else { Image(systemName: "checkmark").font(.fixed(18, .heavy)) } }
+                                    .foregroundStyle(mainKey == "vorschlag-" + row.id ? Palette.startGlyph : Palette.ink).frame(width: 50, height: 50).background(mainKey == "vorschlag-" + row.id ? Palette.calm : Palette.fill, in: Circle())
                             }
                             .buttonStyle(PressStyle()).disabled(!m.busy.isEmpty).accessibilityLabel(T("%@ einteilen", firstName(best.name)))
                         }
@@ -453,7 +475,11 @@ struct PlanningView: View {
                 Card {
                     VStack(alignment: .leading, spacing: 16) {
                         Text(T("Sag einmal, welches Objekt an welchen Tagen wie viele Leute braucht. Danach plant sich die Woche fast von selbst.")).font(Typo.body).foregroundStyle(Palette.soft)
-                        PrimaryButton(title: T("Aus Putzplänen übernehmen"), isLoading: m.busy == "ableiten") { Task { await m.derive() } }
+                        if mainKey == "ableiten" {
+                            PrimaryButton(title: T("Aus Putzplänen übernehmen"), isLoading: m.busy == "ableiten") { Task { await m.derive() } }
+                        } else {
+                            QuietButton(title: T("Aus Putzplänen übernehmen"), isLoading: m.busy == "ableiten") { Task { await m.derive() } }
+                        }
                         Button { Haptics.tap(); sheet = .need } label: { Text(T("Selbst anlegen")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 44) }.buttonStyle(PressStyle())
                     }
                 }

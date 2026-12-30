@@ -30,7 +30,7 @@ struct OwnCompanySheet: View {
                     VStack(alignment: .leading, spacing: 16) {
                         Text(T("Plan, Aufgaben und Chat dort siehst du danach nicht mehr. Deine Arbeitszeiten behält die Firma, das schreibt das Gesetz vor. Sichere dir vorher alles.")).font(Typo.body).foregroundStyle(Palette.soft)
                             .fixedSize(horizontal: false, vertical: true)
-                        AllPdfButton()
+                        AllPdfButton(soft: true)
                         Text(T("Tippe %@ ein, wenn du sicher bist.", word)).font(Typo.strong).foregroundStyle(Palette.danger)
                         TextField(word, text: $typed).textInputAutocapitalization(.characters).autocorrectionDisabled().fieldStyle()
                     }
@@ -77,6 +77,8 @@ struct OwnCompanySheet: View {
 struct AllPdfButton: View {
     /// Als Zeile in „Mehr" statt als Taste.
     var row = false
+    /// Grau, wenn darunter schon die blaue Haupttaste steht.
+    var soft = false
     @EnvironmentObject private var state: AppState
     @State private var busy = false
     @State private var file: URL?
@@ -91,10 +93,10 @@ struct AllPdfButton: View {
                 .padding(.horizontal, 12)
             } else {
                 HStack(spacing: 10) {
-                    if busy { ProgressView().tint(Palette.keyGlyph) } else { Image(systemName: "arrow.down.doc.fill").font(.mark(17, .bold)) }
+                    if busy { ProgressView().tint(soft ? Palette.ink : Palette.keyGlyph) } else { Image(systemName: "arrow.down.doc.fill").font(.mark(17, .bold)) }
                     Text(T("Alles als eine PDF")).font(Typo.strong)
                 }
-                .foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
+                .foregroundStyle(soft ? Palette.ink : Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 48).background(soft ? AnyShapeStyle(Palette.fill) : Palette.key, in: Capsule())
             }
         }
         .buttonStyle(PressStyle()).disabled(busy)

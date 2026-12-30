@@ -196,6 +196,8 @@ struct RoomsSection: View {
     var quiet = false
     /// Als eigenes Blatt: mit Bild und Namen des Objekts darüber.
     var named = false
+    /// Auf der Seite steht schon eine blaue Haupttaste: hier dann alles grau.
+    var soft = false
     @EnvironmentObject private var state: AppState
     @StateObject private var model = RoomsModel()
     @State private var dragging: RoomItem?
@@ -265,10 +267,10 @@ struct RoomsSection: View {
             VStack(spacing: 8) {
                 Button { Haptics.tap(); telling = true } label: {
                     HStack(spacing: 8) {
-                        if model.busy { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "mic.fill").font(.mark(16, .semibold)) }
+                        if model.busy { ProgressView().tint(soft ? Palette.ink : Palette.startGlyph) } else { Image(systemName: "mic.fill").font(.mark(16, .semibold)) }
                         Text(T("Nello erzählen")).font(.pt(17, .semibold))
                     }
-                    .foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.action, in: Capsule())
+                    .foregroundStyle(soft ? Palette.ink : Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 48).background(soft ? Palette.wellKey : Palette.action, in: Capsule())
                 }
                 .buttonStyle(PressStyle()).disabled(model.busy)
                 Button { Haptics.tap(); walk = true } label: {
@@ -333,7 +335,7 @@ struct RoomsSection: View {
                         }
                         .lineLimit(1).minimumScaleFactor(0.85)
                         Spacer(minLength: 0)
-                        Image(systemName: "mic.fill").font(.mark(15, .bold)).foregroundStyle(Palette.startGlyph).frame(width: 38, height: 38).background(Palette.calm, in: Circle())
+                        Image(systemName: "mic.fill").font(.mark(15, .bold)).foregroundStyle(soft ? Palette.ink : Palette.startGlyph).frame(width: 38, height: 38).background(soft ? Palette.fill : Palette.calm, in: Circle())
                     }
                     .padding(.leading, 14).padding(.trailing, 12).padding(.vertical, 11).cardGround(26).contentShape(Rectangle())
                 }
@@ -658,7 +660,7 @@ struct RoomPage: View {
                     }
                     VStack(alignment: .leading, spacing: 14) {
                         if model.canEdit {
-                            TextField(T("Worauf kommt es hier an?"), text: $focusText, axis: .vertical).lineLimit(2...5).font(.pt(17, .medium)).foregroundStyle(Palette.ink)
+                            TextField(T("Worauf kommt es hier an?"), text: $focusText, axis: .vertical).lineLimit(2...8).font(.pt(17, .medium)).foregroundStyle(Palette.ink)
                         } else if let f = r.focus, !f.isEmpty {
                             Text(f).font(.pt(17, .medium)).foregroundStyle(Palette.ink)
                         }

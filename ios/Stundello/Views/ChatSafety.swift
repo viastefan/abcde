@@ -135,7 +135,7 @@ struct ChatReportSheet: View {
             WrapRow(spacing: 8) {
                 ForEach(ChatSafety.reasons, id: \.self) { r in PickChip(ChatSafety.reason(r), on: reason == r) { reason = r } }
             }
-            TextField(T("Was ist passiert? (freiwillig)"), text: $note, axis: .vertical).lineLimit(1...5).fieldStyle()
+            TextField(T("Was ist passiert? (freiwillig)"), text: $note, axis: .vertical).lineLimit(2...8).fieldStyle()
             Toggle(isOn: $block) { Text(T("%@ auch blockieren", first)).font(Typo.strong).foregroundStyle(Palette.ink) }.tint(Palette.switchOn)
             Text(T("Die Leitung sieht die Nachricht, den Grund und deinen Namen. Geht es um die einzige Leitung, sieht es das Stundello-Team. Die gemeldete Person bekommt davon keine Nachricht.")).font(Typo.small).foregroundStyle(Palette.soft)
         }

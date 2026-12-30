@@ -447,7 +447,7 @@ private struct SupplyPickSheet: View {
                     }
                 }.padding(.horizontal, -Metrics.pagePadding).contentMargins(.horizontal, Metrics.pagePadding, for: .scrollContent)
                 TextField(T("Name"), text: $s.name).fieldStyle()
-                TextField(T("Wofür nimmt man es?"), text: opt(\.use)).fieldStyle()
+                TextField(T("Wofür nimmt man es?"), text: opt(\.use), axis: .vertical).lineLimit(2...8).fieldStyle()
                 HStack(spacing: 8) {
                     ForEach(["rot", "gelb", "blau", "gruen"], id: \.self) { c in
                         Button { Haptics.select(); s.cloth = s.cloth == c ? nil : c } label: {
@@ -458,7 +458,7 @@ private struct SupplyPickSheet: View {
                     }
                 }
                 TextField(T("Anleitung, ein Schritt pro Zeile"), text: $how, axis: .vertical).lineLimit(1...9).fieldStyle()
-                TextField(T("Warnung"), text: opt(\.caution), axis: .vertical).fieldStyle()
+                TextField(T("Warnung"), text: opt(\.caution), axis: .vertical).lineLimit(2...8).fieldStyle()
                 TextField(T("Wo steht es?"), text: opt(\.place)).fieldStyle()
             }.padding(Metrics.pagePadding).padding(.top, 16)
         }

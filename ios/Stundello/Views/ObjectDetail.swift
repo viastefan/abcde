@@ -294,7 +294,7 @@ struct ObjectDetailView: View {
                 upcoming
                 if isAdmin, let tasks = detail?.tasks, !tasks.isEmpty { taskSection(tasks) }
                 if isAdmin, let c = detail?.file?.contract, c.startDate != nil || !(c.scope ?? []).isEmpty || !(c.special ?? "").isEmpty { contractCard(c) }
-                RoomsSection(site: row.name)
+                RoomsSection(site: row.name, soft: state.activeShift == nil)
                 OnSiteSection(site: row.name)
                 hintsCard
                 if let docs = detail?.documents, !docs.isEmpty { docsSection(docs) }

@@ -277,6 +277,7 @@ private struct ProfileContent: View {
         return VStack(alignment: .leading, spacing: 10) {
             // Eine echte Karte statt einer Zeile (Stefan, 26.12.2026, 23:50): umdrehen zeigt den Code zum Archiv.
             IdentityCard(name: who, role: role, company: state.company?.company?.name ?? "", tarif: state.lens == .client ? nil : state.company?.company?.mine) { facing = true }
+            CardLookRow(name: who)
             // Statt eines Balkens steht da, was als Nächstes fehlt; ein Tipp öffnet genau diese Stelle (Stefan, 26.12.2026, 22:51).
             if loaded, full < 5, let next = missing.first {
                 Button { Haptics.tap(); if let p = next.part { withAnimation(.schifta) { open = p } } else { facing = true } } label: {
@@ -389,7 +390,7 @@ private struct ProfileContent: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(T("Über dich")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
                 HStack(spacing: 8) {
-                    TextField(T("Ein Satz über dich"), text: bind(.about), axis: .vertical).lineLimit(1...3)
+                    TextField(T("Ein Satz über dich"), text: bind(.about), axis: .vertical).lineLimit(2...8)
                         .font(.pt(17, .medium)).foregroundStyle(Palette.ink)
                         .submitLabel(.done).focused($focus, equals: .about)
                         .onChange(of: text[.about] ?? "") { _, v in

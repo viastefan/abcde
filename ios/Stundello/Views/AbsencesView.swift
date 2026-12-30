@@ -646,7 +646,7 @@ struct NewAbsenceSheet: View {
                     }
                 }
                 if needsNote { sickNotePicker }
-                TextField(T("Notiz (optional)"), text: $note, axis: .vertical).lineLimit(1...4)
+                TextField(T("Notiz (optional)"), text: $note, axis: .vertical).lineLimit(2...8)
                     .font(Typo.body).foregroundStyle(Palette.ink).padding(18)
                     .cardGround(26).environment(\.onCard, true)
                 if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }

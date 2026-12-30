@@ -164,11 +164,11 @@ struct RoomSignSheet: View {
     /// Zettel für die Nächsten in diesem Raum. Kunden sehen ihn nie.
     @ViewBuilder private func note(_ team: SignInfo.Team) -> some View {
         if writing {
-            HStack(spacing: 8) {
-                TextField(T("Zum Beispiel: Seife ist nachbestellt"), text: $noteText).font(Typo.body).focused($noteOn).submitLabel(.done).onSubmit { keep(team) }
+            HStack(alignment: .bottom, spacing: 8) {
+                TextField(T("Zum Beispiel: Seife ist nachbestellt"), text: $noteText, axis: .vertical).lineLimit(2...8).font(Typo.body).focused($noteOn).padding(.vertical, 13)
                 Button { keep(team) } label: { Text(T("Merken")).font(Typo.strong).foregroundStyle(Palette.calm).padding(.horizontal, 10).frame(minHeight: 44) }.buttonStyle(PressStyle()).disabled(!busy.isEmpty)
             }
-            .padding(.leading, 18).padding(.trailing, 8).frame(minHeight: 54).background(Palette.fill, in: Capsule())
+            .padding(.leading, 18).padding(.trailing, 8).frame(minHeight: 54).background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         } else {
             Button { Haptics.tap(); noteText = team.note?.text ?? ""; withAnimation(.schifta) { writing = true }; noteOn = true } label: {
                 VStack(alignment: .leading, spacing: 2) {

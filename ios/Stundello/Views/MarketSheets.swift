@@ -11,6 +11,7 @@ struct GigSheet: View {
     @State private var confirm = false
     @State private var asTeam = false
     @State private var sure = false
+    @State private var asking: ApproveAsk?
 
     private var won: Bool { model.won == gig.id }
     private var isLead: Bool { gig.bookings != nil }
@@ -46,6 +47,16 @@ struct GigSheet: View {
         .scrollDismissesKeyboard(.interactively)
         .pageBackground()
         .animation(.spring(response: 0.5, dampingFraction: 0.75), value: won)
+        .approveSheet($asking)
+    }
+
+    /// Vor dem Zusagen: wer, wann und was der Server danach tut (api/market, „decide").
+    private func ask(_ b: MarketBooking) -> ApproveAsk {
+        let first = b.person.name.components(separatedBy: " ").first ?? b.person.name
+        return ApproveAsk(title: T("Auftrag zusagen?"), name: b.person.name, email: b.person.email, line: b.team?.name,
+                          rows: [(T("Wann"), "\(MarketKind.day(gig.date)), \(gig.start)–\(gig.end)"), (T("Preis"), MarketKind.eur(gig.total))],
+                          effects: [T("%@ bekommt eine Nachricht.", first), T("Adresse und Kontakt werden sichtbar."), T("Ein Beleg zur Zusage entsteht.")],
+                          button: T("Zusagen")) { act(["action": "decide", "email": b.person.email, "yes": true]) }
     }
 
     private var head: some View {
@@ -154,7 +165,9 @@ struct GigSheet: View {
             return x == y ? (a.match?.score ?? 0) > (b.match?.score ?? 0) : x < y
         }
         if all.isEmpty && gig.isLive { Text(T("Noch hat sich niemand gemeldet. Du bekommst sofort Bescheid.")).font(Typo.body).foregroundStyle(Palette.soft) }
-        ForEach(all) { b in applicant(b) }
+        // Blau ist nur beim ersten offenen Gesuch.
+        let first = gig.isLive ? all.first { $0.status == "angefragt" }?.id : nil
+        ForEach(all) { b in applicant(b, main: b.id == first) }
         if gig.isLive { away(T("Auftrag absagen"), T("Wirklich absagen? Alle bekommen Bescheid.")) { act(["action": "cancel"]) } }
     }
 
@@ -162,7 +175,7 @@ struct GigSheet: View {
         let n = p.jobs ?? 0
         return [n == 1 ? T("1 Auftrag") : T("%d Aufträge", n), p.city ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
     }
-    private func applicant(_ b: MarketBooking) -> some View {
+    private func applicant(_ b: MarketBooking, main: Bool) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 13) {
                 Avatar(name: b.person.name, size: 56, email: b.person.email, url: b.person.avatarUrl)
@@ -189,7 +202,7 @@ struct GigSheet: View {
             if let a = b.person.about, !a.isEmpty { Text(a).font(Typo.body).foregroundStyle(Palette.ink) }
             if b.status == "angefragt" && gig.isLive {
                 HStack(spacing: 8) {
-                    half(T("Zusagen"), filled: true) { act(["action": "decide", "email": b.person.email, "yes": true]) }
+                    half(T("Zusagen"), filled: main) { asking = ask(b) }
                     half(T("Ablehnen"), filled: false) { act(["action": "decide", "email": b.person.email, "yes": false]) }
                 }
             }
@@ -485,7 +498,7 @@ struct MarketProfileSheet: View {
                         WrapRow(spacing: 8) { ForEach(MarketSkill.langs, id: \.self) { l in PickChip(MarketSkill.lang(l), on: langs.contains(l)) { flip(&langs, l) } } }
                     }
                     FormRow(id: "about", symbol: "text.quote", title: T("Über dich"), value: about, open: $open) {
-                        TextField(T("Ein Satz über dich, z. B. eigenes Auto und Leitern"), text: $about, axis: .vertical).lineLimit(1...4).fieldStyle()
+                        TextField(T("Ein Satz über dich, z. B. eigenes Auto und Leitern"), text: $about, axis: .vertical).lineLimit(2...8).fieldStyle()
                     }
                 }
 

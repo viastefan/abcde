@@ -230,7 +230,7 @@ struct AgreementSheet: View {
         AgreementAI(text: $draft, templateId: a.templateId)
         TextField(T("Text des Vertrags"), text: $draft, axis: .vertical).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(10...400)
             .padding(20).cardGround(26)
-        TextField(T("Warum? Ein kurzer Satz dazu"), text: $why, axis: .vertical).fieldStyle()
+        TextField(T("Warum? Ein kurzer Satz dazu"), text: $why, axis: .vertical).lineLimit(2...8).fieldStyle()
     }
 
     // MARK: Knöpfe
@@ -335,8 +335,8 @@ struct AgreementAI: View {
                 if let error { Text(error).font(Typo.small).foregroundStyle(Palette.danger) }
                 Spacer(minLength: 8)
                 Button { go() } label: {
-                    Group { if busy { ProgressView().tint(.white) } else { Text(T("Mit KI schreiben")) } }
-                        .font(Typo.strong).foregroundStyle(.white).padding(.horizontal, 20).frame(minHeight: 46).background(Color(hex: 0x4B9BF0), in: Capsule())
+                    Group { if busy { ProgressView().tint(Palette.ink) } else { Text(T("Mit KI schreiben")) } }
+                        .font(Typo.strong).foregroundStyle(Palette.ink).padding(.horizontal, 20).frame(minHeight: 46).background(Palette.surface, in: Capsule())
                 }
                 .buttonStyle(PressStyle()).disabled(busy || ask.trimmingCharacters(in: .whitespaces).isEmpty).opacity(ask.isEmpty ? 0.45 : 1)
             }

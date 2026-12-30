@@ -366,13 +366,16 @@ struct MaterialNativeView: View {
     }
 
     /// Das Häufigste als vier weiße Felder zum Antippen, dann ist das Blatt schon gefüllt; darunter die eine Taste über die ganze Breite.
+    /// Die erste offene Bestellung der Leitung trägt die eine blaue Taste.
+    private var mainOrder: String? { state.lens == .admin ? items.first { $0.status != "erledigt" }?.id : nil }
+
     private var quick: some View {
         VStack(spacing: 10) {
             HStack(spacing: 10) { pick(T("Müllbeutel")); pick(T("Handschuhe")) }
             HStack(spacing: 10) { pick(T("Toilettenpapier")); pick(T("Seife")) }
             Button { Haptics.tap(); start = Start(label: nil) } label: {
-                Text(T("Etwas anderes")).font(.pt(17, .semibold)).foregroundStyle(Palette.keyGlyph)
-                    .frame(maxWidth: .infinity, minHeight: 50).background(Palette.key, in: Capsule())
+                Text(T("Etwas anderes")).font(.pt(17, .semibold)).foregroundStyle(mainOrder == nil ? Palette.keyGlyph : Palette.ink)
+                    .frame(maxWidth: .infinity, minHeight: 50).background(mainOrder == nil ? Palette.key : AnyShapeStyle(Palette.fill), in: Capsule())
             }
             .buttonStyle(PressStyle()).padding(.top, 6)
         }
@@ -427,8 +430,8 @@ struct MaterialNativeView: View {
             if state.lens == .admin, !done {
                 let next = o.status == "bestellt" ? "erledigt" : "bestellt"
                 Button { Haptics.tap(); setStatus(o, next) } label: {
-                    Text(next == "erledigt" ? T("Ist da") : T("Als bestellt markieren")).font(Typo.strong).foregroundStyle(Palette.keyGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
+                    Text(next == "erledigt" ? T("Ist da") : T("Als bestellt markieren")).font(Typo.strong).foregroundStyle(o.id == mainOrder ? Palette.keyGlyph : Palette.ink)
+                        .frame(maxWidth: .infinity, minHeight: 48).background(o.id == mainOrder ? Palette.key : AnyShapeStyle(Palette.fill), in: Capsule())
                 }
                 .buttonStyle(PressStyle())
             }
@@ -642,12 +645,12 @@ struct MaterialNewSheet: View {
                     TextField(T("Schreib, was fehlt: 3 Müllbeutel, Handschuhe"), text: $other, axis: .vertical).lineLimit(2...8).fieldStyle()
                     if !typed.isEmpty {
                         Button(action: addTyped) {
-                            Image(systemName: "plus").font(.mark(18, .bold)).foregroundStyle(Palette.startGlyph).frame(width: 52, height: 52).background(Palette.calm, in: Circle())
+                            Image(systemName: "plus").font(.mark(18, .bold)).foregroundStyle(Palette.ink).frame(width: 52, height: 52).background(Palette.fill, in: Circle())
                         }
                         .buttonStyle(PressStyle()).accessibilityLabel(T("Hinzufügen"))
                     }
                 }
-                TextField(T("Notiz"), text: $note, axis: .vertical).lineLimit(1...4).fieldStyle()
+                TextField(T("Notiz"), text: $note, axis: .vertical).lineLimit(2...8).fieldStyle()
             }
         }
         .onAppear {

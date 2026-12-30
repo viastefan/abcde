@@ -311,7 +311,8 @@ struct TodayContainer: View {
             // wenn es mehr als ein Objekt zur Wahl gibt.
             let counts = countTiles
             let place = placeShown && state.sites.count > 1
-            if counts.isEmpty, placeShown, let onPlace {
+            // Nur die Leitung startet frei noch eine Schicht. Wer nichts mehr geplant hat, sieht die Taste nicht (Stefan, 30.12.2026, 04:13).
+            if counts.isEmpty, placeShown, isLead, let onPlace {
                 // Nichts offen: dann ist die nächste sinnvolle Sache eine weitere Schicht, als ganze Zeile statt allein in der Ecke.
                 Button { Haptics.tap(); onPlace() } label: {
                     HStack(spacing: 8) {
@@ -591,7 +592,7 @@ struct TodayContainer: View {
             } else if entries.isEmpty, allDone, onPlace != nil, !state.sites.isEmpty {
                 // „Noch eine Schicht starten" steht schon in der Tageskarte.
                 EmptyView()
-            } else if entries.isEmpty && state.activeShift == nil && endedToday && !again {
+            } else if entries.isEmpty && state.activeShift == nil && endedToday && !again && isLead {
                 Button { Haptics.tap(); selectedSite = nil; withAnimation(.schifta) { again = true } } label: {
                     HStack(spacing: 10) {
                         Image(systemName: "play.fill").font(.mark(14, .heavy))

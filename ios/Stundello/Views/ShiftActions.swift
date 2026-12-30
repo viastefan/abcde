@@ -52,7 +52,18 @@ final class ShiftInfoModel: ObservableObject {
     func load(_ entry: ScheduleEntry) async {
         let q = Self.query(entry), key = Self.cacheKey(entry)
         if info == nil { info = api.cached(ShiftInfo.self, key: key) }
-        do { let fresh: ShiftInfo = try await api.get("api/schedule/detail", query: q, cacheKey: key); withAnimation(.schifta) { info = fresh } } catch { if info == nil { self.error = error.localizedDescription } }
+        // Frisch geplant und gleich angetippt: der Server kennt den Einsatz manchmal erst einen Moment später (Stefan, 30.12.2026, 05:02).
+        // Darum zweimal still nachfragen, bevor ein Fehler dasteht.
+        for attempt in 0..<3 {
+            do {
+                let fresh: ShiftInfo = try await api.get("api/schedule/detail", query: q, cacheKey: key)
+                withAnimation(.schifta) { info = fresh; self.error = nil }
+                return
+            } catch {
+                if attempt < 2 { try? await Task.sleep(nanoseconds: 1_200_000_000); continue }
+                if info == nil { self.error = T("Die Einzelheiten laden gerade nicht. Zieh den Plan einmal nach unten und tipp noch einmal.") }
+            }
+        }
     }
 
     private static func query(_ e: ScheduleEntry) -> [String: String] {
@@ -340,7 +351,7 @@ struct ShiftRequestForm: View {
     private var box: some View {
         VStack(alignment: .leading, spacing: 8) {
             TextField(action == .frage ? T("Was möchtest du wissen?") : T("Kurzer Grund (wenn du magst)"), text: $note, axis: .vertical)
-                .lineLimit(2...6).focused($typing)
+                .lineLimit(2...8).focused($typing)
                 .font(.pt(17, .medium)).foregroundStyle(Palette.ink)
             HStack {
                 if talk.on { Text(T("Ich höre zu …")).font(.pt(14, .semibold)).foregroundStyle(Palette.link).transition(.opacity) }

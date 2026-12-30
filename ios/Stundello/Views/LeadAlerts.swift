@@ -39,6 +39,8 @@ struct DueCard: View {
     let due: DueService
     @ObservedObject var model: DueModel
     var later = false
+    /// Blau ist in einer Liste nur die erste Karte.
+    var main = true
     @State private var picking = false
     @State private var day = Date()
     @State private var plan = false
@@ -68,11 +70,11 @@ struct DueCard: View {
                 HStack {
                     DatePicker("", selection: $day, in: ...Date(), displayedComponents: .date).labelsHidden().tint(Palette.switchOn)
                     Spacer()
-                    pill(T("Eintragen"), main: true) { Task { await model.send(due, ["action": "done", "date": Fmt.dayKey(day)]) }; picking = false }
+                    pill(T("Eintragen"), main: main) { Task { await model.send(due, ["action": "done", "date": Fmt.dayKey(day)]) }; picking = false }
                 }
             } else {
                 HStack(spacing: 8) {
-                    pill(T("Einplanen"), main: due.state != "ok") { plan = true }
+                    pill(T("Einplanen"), main: main && due.state != "ok") { plan = true }
                     pill(due.last == nil ? T("Letztes Mal eintragen") : T("War schon"), main: false) { withAnimation(.schifta) { picking = true } }
                     if later { pill(T("Später"), main: false) { Task { await model.send(due, ["action": "later", "days": 7]) } } }
                 }
@@ -102,7 +104,7 @@ struct ObjectsWithDue: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 if loaded && model.list.isEmpty { EmptyState(symbol: "calendar.badge.clock", title: T("Noch nichts Wiederkehrendes"), text: T("Gib am Objekt bei der Reinigungsart an, wie oft Fenster oder Grundreinigung dran sind.")) }
-                ForEach(model.list) { DueCard(due: $0, model: model) }
+                ForEach(model.list) { d in DueCard(due: d, model: model, main: d.id == model.list.first { $0.state != "ok" }?.id) }
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 32)
         }
@@ -167,7 +169,7 @@ struct LeadAlerts: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     Text(T("Das ist wieder dran")).sheetTitle()
-                    ForEach(hot) { DueCard(due: $0, model: due, later: true) }
+                    ForEach(hot) { d in DueCard(due: d, model: due, later: true, main: d.id == hot.first?.id) }
                 }
                 .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32)
             }

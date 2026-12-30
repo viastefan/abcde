@@ -134,6 +134,12 @@ export default function InviteLandingPage() {
   async function signInAndJoin(e: React.FormEvent) {
     e.preventDefault();
     if (busy || loginCode.length !== 6 || !info?.invitedEmail) return;
+    // Zwei Mails, zwei Codes (Stefan, 30.12.2026, 04:19): Wer hier den Code aus der Einladung tippt, bekommt gesagt,
+    // welcher gemeint ist, und verbraucht keinen Versuch.
+    if (code && loginCode === code) {
+      setError("Das ist der Code aus der Einladung. Hier gehört der Code aus der zweiten Mail hin, sie kam gerade eben mit dem Betreff „Anmelde-Code“.");
+      return;
+    }
     setBusy(true);
     setError("");
     const res = await fetch("/api/auth/code/verify", {
@@ -283,9 +289,9 @@ export default function InviteLandingPage() {
               ) : info.hasCode && info.invitedEmail && stage === "login" ? (
                 <form onSubmit={signInAndJoin} noValidate className="mt-6">
                   <p className="rounded-2xl bg-fill px-4 py-3 text-center text-[15px] leading-[1.5] text-soft">
-                    Für <strong className="font-semibold text-ink">{info.invitedEmail}</strong> gibt es schon ein Konto. Wir haben dir gerade einen Anmelde-Code geschickt, er gilt 5 Minuten.
+                    Für <strong className="font-semibold text-ink">{info.invitedEmail}</strong> gibt es schon ein Konto. Wir haben dir gerade eine zweite Mail mit einem neuen Code geschickt, er gilt 5 Minuten. Der Code aus der Einladung gilt hier nicht.
                   </p>
-                  <label htmlFor="inv-login-code" className={`${labelCls} mt-5`}>Anmelde-Code aus der neuen Mail</label>
+                  <label htmlFor="inv-login-code" className={`${labelCls} mt-5`}>Code aus der zweiten Mail</label>
                   <input
                     id="inv-login-code"
                     name="one-time-code"
