@@ -155,7 +155,7 @@ struct CompanyNativeView: View {
         }
         Card {
             VStack(alignment: .leading, spacing: 12) {
-                TextField(T("E-Mail des Auftraggebers"), text: $mail).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().fieldStyle()
+                TextField(T("E-Mail des Auftraggebers"), text: $mail).keyboardType(.emailAddress).textContentType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().fieldStyle()
                 BigButton(title: T("Einladen"), busy: busy, go: invite).disabled(SiteGuest.clean(mail) == nil)
             }
         }

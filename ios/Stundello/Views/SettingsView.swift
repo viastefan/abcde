@@ -584,6 +584,7 @@ struct DeleteAccountSheet: View {
                                 .foregroundStyle(Palette.ink)
                             TextField(T("Deine E-Mail"), text: $confirmText)
                                 .keyboardType(.emailAddress)
+                                .textContentType(.emailAddress)
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
                                 .fieldStyle()
