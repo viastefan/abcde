@@ -24,6 +24,7 @@ import { notifyUser } from "@/lib/notify";
 import { clientIp, rateLimitOk } from "@/lib/ratelimit";
 import { healDemoMember } from "@/lib/demo";
 import { currentUser } from "@/lib/session";
+import { endMemberPlan, endSite, memberImpact, siteImpact, type EndPlan } from "@/lib/offboard";
 import { listJson, putJson } from "@/lib/store";
 import { inviteStatus, DEFAULT_SITE_RADIUS_M, type Company, type JobSite } from "@/lib/types";
 
@@ -303,6 +304,21 @@ export async function POST(req: Request) {
     return res;
   }
 
+  // Vor dem Ende steht die Vorschau (Stefan, 30.12.2026, 05:17): was hängt an dem Objekt oder der Person?
+  if (action === "site.impact" || action === "member.impact") {
+    if (user.role !== "lead") return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
+    const company = await adminCompanyOf(me);
+    if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
+    if (action === "site.impact") {
+      const site = (company.sites || []).find((x) => x.id === String(body.siteId || ""));
+      if (!site) return NextResponse.json({ error: "Einsatzort nicht gefunden." }, { status: 404 });
+      return NextResponse.json({ impact: await siteImpact(company, site), others: (company.sites || []).filter((x) => x.id !== site.id).map((x) => x.name) });
+    }
+    const email = String(body.email || "").trim().toLowerCase();
+    if (!(await findMember(email, company.id))) return NextResponse.json({ error: "Diese Person ist kein Mitglied deiner Firma." }, { status: 404 });
+    return NextResponse.json({ impact: await memberImpact(company, email) });
+  }
+
   if (action === "member.remove") {
     // ENTFERNEN durch den Admin: Zugang endet sofort (Sitzungs-Epoche
     // steigt → alte Sitzungen ungültig), Zeiten bleiben dokumentiert.
@@ -325,6 +341,20 @@ export async function POST(req: Request) {
     }
     if (target.memberRole === "admin" && company.ownerEmail.toLowerCase() !== me.email.toLowerCase()) {
       return NextResponse.json({ error: "Admins entfernt nur der Inhaber." }, { status: 403 });
+    }
+    // Erst der Plan, dann der Zugang: geplante Einsätze fallen weg oder gehen an jemand anderen (body.plan).
+    // Ohne Angabe bleibt es beim alten Verhalten, damit ältere App-Stände weiter gehen.
+    const endPlan = planOf(body.plan);
+    let planDone: { changed: number; left: number } | null = null;
+    if (endPlan) {
+      const done = await endMemberPlan(company, email, endPlan, { email: user.email, name: user.name });
+      if (!done.ok) {
+        return NextResponse.json(
+          { error: done.reason === "running" ? `${target.name} hat gerade eine Schicht laufen. Erst wenn sie beendet ist, kannst du den Zugang beenden.` : "Wähle, wer die Einsätze übernimmt.", reason: done.reason },
+          { status: 409 },
+        );
+      }
+      planDone = { changed: done.changed, left: done.left };
     }
     target.companyId = undefined;
     if (target.memberRole === "admin") target.role = "solo";
@@ -350,7 +380,7 @@ export async function POST(req: Request) {
       title: "Zugang beendet",
       body: `Dein Zugang zu „${company.name}" wurde vom Admin beendet. Deine dokumentierten Zeiten bleiben bei der Firma gespeichert.`,
     });
-    return NextResponse.json({ removed: email });
+    return NextResponse.json({ removed: email, ...(planDone ? { plan: planDone } : {}) });
   }
 
   if (action === "cancel" || action === "cancel.undo") {
@@ -816,6 +846,25 @@ export async function POST(req: Request) {
     if (!removed) {
       return NextResponse.json({ error: "Einsatzort nicht gefunden." }, { status: 404 });
     }
+    const sitePlan = planOf(body.plan);
+    let siteDone = 0;
+    if (sitePlan) {
+      const done = await endSite(company, removed, sitePlan, { email: user.email, name: user.name });
+      if (!done.ok) {
+        return NextResponse.json(
+          {
+            error: done.reason === "running" ? `In „${removed.name}" läuft gerade eine Schicht (${(done.running || []).map((r) => r.name).join(", ")}). Erst wenn sie beendet ist, kannst du das Objekt beenden.` : "Wähle das Objekt, an das die Einsätze gehen.",
+            reason: done.reason,
+          },
+          { status: 409 },
+        );
+      }
+      siteDone = done.changed;
+      // Auch die Auftraggeber erfahren es.
+      for (const c of new Set([removed.clientEmail].filter(Boolean).map((x) => String(x).toLowerCase()))) {
+        await notifyUser({ userEmail: c, kind: "invite", title: `„${removed.name}" ist beendet`, body: `${company.name} hat das Objekt beendet. Berichte und Kontrollen bis heute bleiben für dich sichtbar.` }).catch(() => undefined);
+      }
+    }
     // PROJEKT LÖSCHEN = ARCHIVIEREN (Recht/Lebenszyklus, 23:24 Uhr):
     // Nur der Admin (Rollen-Prüfung oben). Der Einsatzort verschwindet
     // aus den aktiven Listen, wird aber NICHT vernichtet: eine
@@ -836,8 +885,17 @@ export async function POST(req: Request) {
       action: "site.remove",
       summary: `Projekt archiviert (nicht gelöscht): „${removed.name}" — Zeiten und Protokolle bleiben erhalten.`,
     });
-    return NextResponse.json({ sites: next });
+    return NextResponse.json({ sites: next, ...(sitePlan ? { changed: siteDone } : {}) });
   }
 
   return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
+}
+
+/** Was mit dem Plan geschieht, wenn etwas endet: absagen oder verlegen. Ohne Angabe nichts (altes Verhalten). */
+function planOf(raw: unknown): EndPlan | null {
+  if (!raw || typeof raw !== "object") return null;
+  const p = raw as { mode?: unknown; to?: unknown };
+  if (p.mode === "cancel") return { mode: "cancel" };
+  if (p.mode === "move" && typeof p.to === "string" && p.to.trim()) return { mode: "move", to: p.to.trim().slice(0, 120) };
+  return null;
 }
