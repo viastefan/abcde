@@ -25,7 +25,12 @@ extension AppState {
         default: break
         }
         if k == "wage.change" { noteTarget = .protection }
-        else if k.hasPrefix("chat") { openChat() }
+        else if k.hasPrefix("chat") {
+            // Auftraggeber: genau mit der Person, die geschrieben hat (Leitung oder Admin).
+            if lens == .client, let mail = n.ref?.email?.lowercased(), mail.contains("@") {
+                leadChat = ChatPerson(name: company?.members?.items.first { $0.email.lowercased() == mail }?.name ?? (mail == leadPerson?.email ? leadPerson?.name : nil), email: mail, role: "lead")
+            } else { openChat() }
+        }
         else if k == "invite" { if lens == .admin { UserDefaults.standard.set(0, forKey: "schifta.team.mode"); selectedTab = 1 } else { selectedTab = 0 } }
         else if k == "assignment" || k.hasPrefix("plan") || k.hasPrefix("cover") || k.hasPrefix("swap") || k.hasPrefix("shift") { route(.plan) }
         else if k.hasPrefix("absence") { route(.absences) }

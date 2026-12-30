@@ -254,6 +254,8 @@ struct ObjectDetailView: View {
     private enum Sheet: String, Identifiable { case edit, task, plan, invite, money; var id: String { rawValue } }
 
     private var isAdmin: Bool { state.lens == .admin }
+    private var isClient: Bool { state.lens == .client }
+    @State private var visits: [ClientVisit] = []
     private var jobSite: JobSite? { state.sites.first { $0.name.lowercased() == row.name.lowercased() } }
     private var coordinate: CLLocationCoordinate2D? {
         let lat = detail?.site?.lat ?? jobSite?.lat, lng = detail?.site?.lng ?? jobSite?.lng
@@ -274,7 +276,7 @@ struct ObjectDetailView: View {
                 if !HereNow.people(row.name, state, known: row.liveNow ?? []).isEmpty {
                     HereNow(site: row.name, known: row.liveNow ?? [], face: 42).padding(16).cardGround(26).environment(\.onCard, true).transition(.opacity)
                 }
-                if state.activeShift == nil {
+                if state.activeShift == nil, !isClient {
                     Button { Haptics.firm(); dismiss(); state.startHere(row.name) } label: {
                         HStack(spacing: 9) {
                             Image(systemName: "play.fill").font(.mark(16, .heavy))
@@ -287,7 +289,7 @@ struct ObjectDetailView: View {
                 // Der Standort steht gleich unter dem Kopf (Stefan, 19.12.2026, 21:07 Uhr), flach; lange halten fährt die Karte aus.
                 mapCard
                 if isAdmin { actionRow }
-                if isAdmin { stats } else { mineCards }
+                if isAdmin { stats } else if isClient { clientCards } else { mineCards }
                 if isAdmin, let e = detail?.economics { EconomicsCard(e: e) { sheet = .money } }
                 if isAdmin { customerCard }
                 if isAdmin { teamSection }
@@ -380,6 +382,22 @@ struct ObjectDetailView: View {
                 state.notice = state.handle(error)
             }
         }
+    }
+
+    // Auftraggeber: die nächsten Termine (ohne Namen) und der Weg zur Leitung.
+    @ViewBuilder private var clientCards: some View {
+        let here = visits.filter { $0.site.lowercased() == row.name.lowercased() }
+        if !here.isEmpty {
+            section(T("Nächste Termine")) {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(here.prefix(4), id: \.self) { v in
+                        Text(v.line).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 18).padding(.vertical, 13)
+                    }
+                }
+                .padding(.vertical, 4).cardGround(26).environment(\.onCard, true)
+            }
+        }
+        if state.leadPerson != nil { ClientMessageKey() }
     }
 
     // Kopf: Bild, Name, Ort
@@ -929,6 +947,10 @@ struct ObjectDetailView: View {
         }
         if isAdmin {
             if let r: ObjectDetailEnvelope = try? await state.api.get("api/objects", query: ["id": row.id]) { withAnimation(.schifta) { detail = r.object } }
+        } else if isClient {
+            if let next = await ClientVisit.load(state.api) { withAnimation(.schifta) { visits = next } }
+            let h: HintsEnvelope? = try? await state.api.get("api/objects", query: ["hints": row.name])
+            hints = h?.hints
         } else {
             async let m: MineEnvelope? = try? await state.api.get("api/objects", query: ["mine": row.name])
             async let h: HintsEnvelope? = try? await state.api.get("api/objects", query: ["hints": row.name])

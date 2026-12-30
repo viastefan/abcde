@@ -282,7 +282,8 @@ struct SitesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 if items.isEmpty {
-                    EmptyState(symbol: "building.2", title: T("Noch keine Objekte"), text: (state.lens == .admin ? T("Tippe oben auf das Plus und leg das erste an.") : T("Deine Leitung legt sie an.")))
+                    if state.lens == .client { ClientNoSite() }
+                    else { EmptyState(symbol: "building.2", title: T("Noch keine Objekte"), text: (state.lens == .admin ? T("Tippe oben auf das Plus und leg das erste an.") : T("Deine Leitung legt sie an."))) }
                 }
                 // Objekte, an denen gerade jemand arbeitet, stehen oben.
                 ForEach(items.enumerated().sorted { a, b in
@@ -296,7 +297,7 @@ struct SitesView: View {
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
-        .avenPullAtEnd(state.lens != .client)
+        .avenPullAtEnd()
         .pageBackground()
         .pageTitle(T("Objekte"))
         .toolbar { if !embedded { MenuToolbar(); PlusToolbar(place: .team) } }
