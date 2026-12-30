@@ -18,8 +18,8 @@
 .text { position: absolute; left: 0; bottom: 0; z-index: 2; box-sizing: border-box; width: calc(var(--w) * .45); height: 100%; padding: 32px 40px 36px 38px; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; opacity: 0; visibility: hidden; transition: opacity .15s, visibility 0s .15s; }
 .feld:has(input:checked) .text { opacity: 1; visibility: visible; transition: opacity .5s .3s, visibility 0s; }
 .text > small { display: none; margin-bottom: auto; font-size: 15px; font-weight: 560; color: var(--blau); }
-.block h3 { margin: 0; font-size: clamp(22px, 1.75vw, 28px); line-height: 1.12; font-weight: 580 !important; letter-spacing: -.036em; color: var(--kopf, #26262b); text-wrap: balance; }
-.text p { max-width: 25em; margin: 10px 0 0; font-size: 15px; line-height: 1.5; font-weight: 520; color: #85858d; }
+.block h3 { margin: 0; font-size: clamp(19px, 1.4vw, 22px); line-height: 1.15; font-weight: 600 !important; letter-spacing: -.036em; color: var(--kopf, #26262b); text-wrap: balance; }
+.text p { max-width: 25em; margin: 8px 0 0; font-size: 15px; line-height: 1.5; font-weight: 570; color: #85858d; }
 .text a { display: inline-flex; align-items: center; height: 34px; margin-top: 16px; padding: 0 14px; border-radius: 99px; background: #f0f1f4; font-size: 14px; font-weight: 600; color: #3a3a40; text-decoration: none; transition: background .2s; } .text a:hover { background: #e7e8ec; }
 .text a::after { content: none; width: 5px; height: 9px; margin-left: 7px; background: currentColor; mask: var(--spitze) center / contain no-repeat; -webkit-mask: var(--spitze) center / contain no-repeat; transition: transform .25s; }
 .text a:hover::after { transform: translateX(3px); }
@@ -103,7 +103,7 @@
 .preise .karte { display: flex; align-items: center; justify-content: space-between; padding: .9em 1.4em; font-size: 1em; }
 .preise .karte span { text-align: right; } .preise strong { font-size: 1.35em; font-weight: 540; letter-spacing: -.035em; }
 
-@media (max-width: 1320px) and (min-width: 1101px) { .text { padding: 26px 16px 28px 26px; } .text p { font-size: 15px; } .block h3 { font-size: 24px; } }
+@media (max-width: 1320px) and (min-width: 1101px) { .text { padding: 26px 16px 28px 26px; } .text p { font-size: 15px; } .block h3 { font-size: 20px; } }
 @media (max-width: 1100px) { .block { --zu: 50px; --luft: 7px; } .text { padding-left: 26px; padding-right: 18px; } .text p { font-size: 16px; } }
 /* Handy: eine ruhige Liste, das offene Feld ist eine ganze Karte. */
 @media (max-width: 1100px) {

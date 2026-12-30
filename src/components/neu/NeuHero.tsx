@@ -39,9 +39,6 @@ export default async function NeuHero() {
         </div>
         <div className={s.kreis}>
         <div className={s.kugel} data-kugel aria-hidden />
-        <div className={s.wahl} role="group" aria-label={t("site.hb.geraet")}>
-          {ANSICHTEN.map((k, i) => <button key={k} type="button" data-wahl aria-pressed={i === 0} aria-label={t(k)}>{t(k)}</button>)}
-        </div>
         </div>
       </div>
 

@@ -84,7 +84,7 @@ export default function Verwandlung({ children, aria, app, locale }: { children:
         spielt = soll;
         for (const Z of [A, H]) { const an = soll && Z.offsetWidth > 0; Z.inert = !an; Z.dispatchEvent(new CustomEvent("neu-an", { detail: an })); if (!an) Z.dispatchEvent(new CustomEvent("neu-wahl", { detail: wahl })); }
       }
-      T.style.opacity = da ? "0" : String(auf); // ohne WebGL trägt der Verlauf aus dem CSS das Fenster
+      T.style.opacity = String(weich(0.45, 0.9, v)); // das gemalte Wellenbild legt sich über den Behälter, sobald er steht (Stefan, 31.12.2026: "editorial wie die Kästen darunter")
       if (!da || !seide) return;
       const r = m.r * mix(1, 1.25, auf), ruhe = 1 - weich(0.02, 0.2, v);
       ort.x = x; ort.y = y; ort.r = r;

@@ -5,6 +5,14 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., 6 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Regeln von Stefan für Formulare im neuen Stil: nie ein Rand um Felder oder Tasten; kein Text über dem Feld, der Platzhalter steht im Feld und wandert beim Antippen klein nach oben links; angetippt wird das Feld nur einen Hauch grauer; flache Tasten (42 px).
+- /neu/login danach umgebaut: Überschrift und Untertitel in einer Zeile, Google und Apple oben (bestehende Wege /api/auth/oauth/…), unten links der Rechtshinweis auth.legalNote mit Verweisen. Googles eigene Taste mit Profilbild ist nicht eingebaut (bräuchte Googles Skript und Client-ID auf der Seite).
+- Kugel flacher (kaum Wölbung, kaum Farbsaum, Bilder laufen weich ins Weiß). Auswahl der Ansichten ganz entfernt.
+- Behälter hinter dem App-Fenster trägt das gemalte Wellenbild fluss.webp (.traeger blendet ab der halben Strecke ein).
+- Streifen: Titel kleiner, Text kräftiger.
+
 ## Stand 31.12., 5 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
 
 - Kugel: Bilderwand aus 16 kleinen Kacheln (Fotos und App-Ansichten). Die Auswahl der Ansichten sitzt jetzt als kleine Leiste unten in der Kugel (NeuHero: .kreis um Kugel und Auswahl).

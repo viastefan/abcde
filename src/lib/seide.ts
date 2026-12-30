@@ -121,13 +121,13 @@ void main(){
       for (int i = 0; i < 9; i++) {
         float k = (float(i) + korn)/9.;
         vec3 w = clamp(vec3(1.5 - abs(4.*k - 1.), 1.5 - abs(4.*k - 2.), 1.5 - abs(4.*k - 3.)), 0., 1.);
-        vec4 z = bild(v*(1. + b*mix(.3, .5, k)), b*1.1);
+        vec4 z = bild(v*(1. + b*mix(.1, .17, k)), b*.45); // flacher und ruhiger: kaum Wölbung, nur ein Hauch Farbsaum (Stefan, 31.12.2026: "mehr 2D, mehr eingebettet")
         farbe += (z.rgb + (1. - z.a)*vec3(1.))*w; g += w; deckung += z.a/9.;
       }
       farbe = max(farbe/g - (1. - deckung), 0.);
     }
     float einer = mix(einzel.x, einzel.y, vorn);
-    float da = bilder*(1. - smoothstep(mix(.93, .95, einer), mix(.999, 1., einer), e))*smoothstep(.06, .3, abs(nz)); // Bilder bis an den Rand, keine leere Stelle oben
+    float da = bilder*(1. - smoothstep(mix(.8, .95, einer), mix(.985, 1., einer), e))*smoothstep(.06, .3, abs(nz)); // Bilder bis an den Rand, keine leere Stelle oben
     farbe *= da; deckung *= da;
     // Der Stoff liegt hauchdünn über den Bildern, in den Falten kräftig.
     // In die Fläche geprägt wie das S in der App (Stefan, 30.12.2026; iOS Pressed): fast farblos, innen ein weicher Schatten von oben, unten eine helle Kante.
