@@ -9,6 +9,9 @@ import CoreImage
 
 /// Eine erkannte Farbe: deutscher Name als Schlüssel für T(…), dazu die Tuchfarbe des Vier-Farben-Systems, wenn sie passt.
 struct ScanColor: Equatable {
+    /// Der erkannte Gegenstand als deutsches Wort (Flasche, Tuch …), wenn Vision einen gefunden hat. Zählt nicht beim Vergleich der Farbe.
+    var thing: String? = nil
+    static func == (a: ScanColor, b: ScanColor) -> Bool { a.name == b.name && abs(a.red - b.red) < 0.02 && abs(a.green - b.green) < 0.02 && abs(a.blue - b.blue) < 0.02 }
     var name: String
     var cloth: String?
     var red: Double, green: Double, blue: Double
@@ -160,7 +163,7 @@ struct LiveScanView: View {
                             }
                             Spacer(minLength: 0)
                         }
-                        Button { Haptics.notify(.success); done(model.snapshot(), model.color); dismiss() } label: {
+                        Button { Haptics.notify(.success); var c = model.color; c?.thing = model.thing; done(model.snapshot(), c); dismiss() } label: {
                             Text(T("Übernehmen")).font(.pt(17, .semibold)).foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 50).background(Palette.calm, in: Capsule())
                         }
                         .buttonStyle(PressStyle())

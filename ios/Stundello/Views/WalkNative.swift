@@ -277,7 +277,15 @@ struct WalkLiveView: View {
         .background(Palette.paper.ignoresSafeArea())
         .overlay(alignment: .top) { head }
         .fullScreenCover(isPresented: $camera) {
-            CameraView { i, _ in withAnimation(.schifta) { shot = i } }.ignoresSafeArea()
+            // Live-Scan (Stefan, 30.12.2026, 19:46: „auch beim Rundgang"): Farbe und Gegenstand stehen schon im Bild. Beim Übernehmen
+            // kommt das Foto mit, und ist die Notiz noch leer, steht darin, was erkannt wurde (z. B. „Tuch, Lila").
+            LiveScanView { i, found in
+                guard let i else { return }
+                withAnimation(.schifta) {
+                    shot = i
+                    if note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let c = found { note = [c.thing.map { T($0) }, T(c.name)].compactMap { $0 }.joined(separator: ", ") }
+                }
+            }
         }
         .confirmationDialog(T("Rundgang beenden?"), isPresented: $ask, titleVisibility: .visible) {
             if !walk.entries.isEmpty { Button(T("Beenden und Bericht ansehen")) { finish() } }
