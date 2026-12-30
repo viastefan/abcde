@@ -77,7 +77,7 @@ struct NoteSheets: ViewModifier {
             Group {
                 switch t {
                 case .site: SiteEditorSheet()
-                case .siteAven: SiteEditorSheet(aven: true)
+                case .siteAven: NelloSiteSheet()
                 case .importSites: ImportFlow()
                 case .connectors: NavigationStack { ConnectorsNativeView() }
                 case .task: NewTaskSheet()

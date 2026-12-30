@@ -126,7 +126,7 @@ final class APIClient {
         #if DEBUG
         // Offene Szene (Views/Szenen.swift): Beispiel-Antworten vom Gerät, sonst nichts. Keine Anfrage verlässt die App.
         if let nr = Szenen.aktiv {
-            guard let data = Szenen.antwort(nr, method, path, query), let url = request.url,
+            guard let data = Szenen.antwort(nr, method, path, query, body), let url = request.url,
                   let ok = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil) else { throw APIError.transport }
             return (data, ok)
         }

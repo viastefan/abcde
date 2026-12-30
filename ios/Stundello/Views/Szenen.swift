@@ -135,7 +135,7 @@ enum Szenen {
 
     // MARK: Antworten statt Server
 
-    nonisolated static func antwort(_ nr: Int, _ method: String, _ path: String, _ query: [String: String]) -> Data? {
+    nonisolated static func antwort(_ nr: Int, _ method: String, _ path: String, _ query: [String: String], _ body: [String: Any]? = nil) -> Data? {
         guard method == "GET" || path == "api/ai/fill" || (path == "api/rooms" && nr >= 30) else { return nil }
         if nr >= 30, method == "POST", path == "api/rooms" { return try? JSONSerialization.data(withJSONObject: SzenenSeiten.raumwunsch) }
         if nr >= 30, let a = SzenenSeiten.antwort(path, query) { return try? JSONSerialization.data(withJSONObject: a) }
@@ -151,6 +151,13 @@ enum Szenen {
             any = ["person": ["name": "Lena Hofer", "email": "lena@beispiel.de", "me": true], "planned": true,
                    "employer": ["id": "beispiel", "name": "Glanzwerk Landshut", "own": false, "contact": ["name": "Stefan Huber", "email": "leitung@beispiel.de"]] as [String: Any]] as [String: Any]
         case "api/ai/fill":
+            // Wer auf die Frage antwortet, ist fertig. Vorher kam dieselbe Frage zurück und es hieß „nicht verstanden".
+            if let asked = body?["asked"] as? String, let said = body?["text"] as? String {
+                var fields = body?["have"] as? [String: Any] ?? [:]
+                fields[asked] = said
+                any = ["fields": fields, "left": 0] as [String: Any]
+                break
+            }
             any = nr == 22
                 ? ["fields": ["kind": "unfall", "siteName": "Praxis Dr. Sommer", "place": "Auf der nassen Treppe", "description": "Auf der nassen Treppe ausgerutscht"],
                    "ask": ["field": "injury", "question": "Was ist verletzt?"], "left": 3] as [String: Any]

@@ -56,7 +56,13 @@ struct CorrectionSheet: View {
 
     var body: some View {
         FormSheet(title: T("Nachtragen"), button: T("Einreichen"), ready: ready, busy: busy, error: error, quiet: hearing, go: send) {
-            NelloFill(topic: "nachtrag", hint: T("Gestern von 8 bis 12 in der Praxis, ich hab das Starten vergessen"), live: $hearing, known: { site.isEmpty ? [:] : ["siteName": site] }) { f in
+            NelloFill(topic: "nachtrag", hint: T("Gestern von 8 bis 12 in der Praxis, ich hab das Starten vergessen"), live: $hearing, known: {
+                // Was im Blatt schon steht, fragt Nello nicht noch einmal.
+                var k: [String: Any] = [:]
+                if !site.isEmpty { k["siteName"] = site }
+                if !reason.trimmingCharacters(in: .whitespaces).isEmpty { k["reason"] = reason }
+                return k
+            }) { f in
                 if let d = f.words("date").flatMap({ Fmt.date(fromDayKey: $0) }) { day = d }
                 if let t = f.words("startTime") { from = CorrectionSheet.clock(t) }
                 if let t = f.words("endTime") { to = CorrectionSheet.clock(t) }
