@@ -610,6 +610,8 @@ html.dark { --color-danger: #ff8378; }
 .pk2::before { content: ""; position: absolute; inset: 34% 0 0; z-index: -1; background: linear-gradient(to top, rgb(12 13 14 / .92) 0%, rgb(12 13 14 / .74) 38%, rgb(12 13 14 / 0) 100%); }
 .pk2.is-avatar::before { inset: 38% 0 0; background: linear-gradient(to top, rgb(12 13 14 / .92) 0%, rgb(12 13 14 / .84) 62%, rgb(12 13 14 / 0) 100%); }
 .pk2.is-plain::before { background: linear-gradient(to top, rgb(12 13 14 / .7), rgb(12 13 14 / 0)); }
+/* Farbwelt (M34): auch auf einem Foto bleibt die Wahl sichtbar, als Ton im unteren Verlauf. */
+.pk2.has-look:not(.is-plain):not(.is-avatar)::before { background: linear-gradient(to top, color-mix(in srgb, var(--pk-look) 34%, rgb(12 13 14 / .92)) 0%, rgb(12 13 14 / .7) 40%, rgb(12 13 14 / 0) 100%); }
 .pk2-in { width: 100%; padding: 0 20px 18px; }
 .pk2-live { display: inline-flex; align-items: center; gap: 7px; height: 28px; margin-bottom: 10px; padding: 0 11px; border-radius: 99px; background: rgb(255 255 255 / .18); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); font-size: 14px; font-weight: var(--w-650); }
 .pk2-live i { width: 8px; height: 8px; border-radius: 50%; background: var(--haupt, #4b9bf0); box-shadow: 0 0 0 4px rgb(75 155 240 / .25); }
@@ -635,7 +637,7 @@ html.dark { --color-danger: #ff8378; }
 .pk2-do :is(button, a):disabled { opacity: .55; }
 @media (prefers-reduced-motion: reduce) { .pk2 { animation: none; } }
 .pm .pk2 { margin-top: 2px; }
-.pf .pk2 { margin-bottom: 18px; }
+.pf .pk2 { margin-bottom: 10px; }
 /* Farbsystem (19.12.2026): PDF-Blätter alle in Tinte, nicht mehr blau, grün, gelb, violett. */
 .pdf-sheet { --tone: var(--color-ink) !important; }
 

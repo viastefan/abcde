@@ -410,7 +410,8 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
     } else {
         SoftCard(Modifier.animateContentSize(), padding = PaddingValues(if (allDone) 0.dp else 9.dp)) {
             when {
-                allDone -> DayDoneCard(doneToday, openTasks, onTasks, onPlace = if (siteNames.isNotEmpty()) ({ pick = true }) else null)
+                // Frei noch eine Schicht starten nur die Leitung (M11, 30.12.2026).
+                allDone -> DayDoneCard(doneToday, openTasks, onTasks, onPlace = if (profile.me?.isLead == true && siteNames.isNotEmpty()) ({ pick = true }) else null)
                 active != null -> ActiveCard(
                     shift = active,
                     busy = busy,

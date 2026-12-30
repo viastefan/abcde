@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import ApprovalDeck from "./ApprovalDeck";
+import ApproveDialog, { type ApproveAsk } from "./ApproveDialog";
 import Avatar from "./Avatar";
 import { usePretty } from "./Protection";
 import ShiftReportBox from "./ShiftReportBox";
@@ -17,6 +18,25 @@ export type OpenTime = {
   netMinutes: number; breakMinutes: number; check?: ShiftReport; note?: string; own?: boolean;
 };
 
+/** Vor „alle passenden" und „Trotzdem freigeben" (I6, wie am iPhone `ApprovalsView.swift`). */
+export function timeAsk(f: ReturnType<typeof usePretty>, rows: OpenTime[], run: () => unknown, anyway = false): ApproveAsk {
+  const people = new Set(rows.map((r) => r.userEmail));
+  const one = people.size === 1 ? rows[0] : undefined;
+  const told = one ? f.t("ok.told", { name: one.userName.split(" ")[0] }) : f.t("ok.allTold");
+  const single = rows.length === 1;
+  return {
+    title: anyway ? f.t("ok.anyway") : single ? f.t("ok.rel1") : f.t("ok.relN", { n: rows.length }),
+    name: one?.userName,
+    email: one?.userEmail,
+    line: anyway ? f.weekday(rows[0].startAt) : undefined,
+    rows: [[f.t("ok.work"), f.dur(rows.reduce((a, r) => a + r.netMinutes, 0))]],
+    effects: [f.t(single ? "ok.fix1" : "ok.fix"), f.t(single ? "ok.pay1" : "ok.pay"), told],
+    warning: anyway ? (rows[0].check?.points || []).filter((p) => p.level === "hinweis").map((p) => f.point(p)) : undefined,
+    button: f.t("zf.ok"),
+    run,
+  };
+}
+
 const quiet = "rounded-full bg-paper px-4 py-2 text-[15px] font-semibold disabled:opacity-50";
 
 function Row({ t, busy, decide }: { t: OpenTime; busy: boolean; decide: (ids: string[], how: "freigegeben" | "zurueck", comment?: string) => void }) {
@@ -24,6 +44,8 @@ function Row({ t, busy, decide }: { t: OpenTime; busy: boolean; decide: (ids: st
   const [back, setBack] = useState(false);
   const [why, setWhy] = useState("");
   const look = t.check?.verdict === "ansehen";
+  const [ask, setAsk] = useState<ApproveAsk | null>(null);
+  const hints = (t.check?.points || []).filter((p) => p.level === "hinweis");
   const time = (iso: string) => new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
   return (
     <li className="rounded-[22px] bg-fill px-5 py-4">
@@ -47,10 +69,11 @@ function Row({ t, busy, decide }: { t: OpenTime; busy: boolean; decide: (ids: st
         </div>
       ) : (
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" disabled={busy} onClick={() => decide([t.id], "freigegeben")} className={quiet}>{f.t(look ? "zf.anyway" : "zf.ok")}</button>
+          <button type="button" disabled={busy} onClick={() => (look || hints.length ? setAsk(timeAsk(f, [t], () => decide([t.id], "freigegeben"), true)) : decide([t.id], "freigegeben"))} className={quiet}>{f.t(look || hints.length ? "zf.anyway" : "zf.ok")}</button>
           <button type="button" disabled={busy} onClick={() => setBack(true)} className={quiet}>{f.t("zf.back")}</button>
         </div>
       )}
+      <ApproveDialog ask={ask} onClose={() => setAsk(null)} />
     </li>
   );
 }
@@ -61,6 +84,7 @@ export default function TimeApprovals({ times, busy, decide }: { times: OpenTime
   // Auf dem Handy der Stapel, sonst die Liste. Beides bleibt erreichbar.
   const [phone, setPhone] = useState(false);
   const [list, setList] = useState(false);
+  const [ask, setAsk] = useState<ApproveAsk | null>(null);
   useEffect(() => {
     const q = window.matchMedia("(max-width: 639px)");
     const on = () => setPhone(q.matches);
@@ -76,6 +100,8 @@ export default function TimeApprovals({ times, busy, decide }: { times: OpenTime
   const both = phone && times.some((t) => !t.own);
   const swap = both && <button type="button" onClick={flip} className="mt-1 w-full py-3 text-[15px] font-semibold text-soft">{f.t(list ? "zf.deck" : "zf.list")}</button>;
   if (both && !list) return <><ApprovalDeck times={times} busy={busy} decide={decide} />{swap}</>;
+  // Nur bei der ersten Person mit passenden Zeiten ist die Taste blau (I9).
+  const main = [...people.entries()].find(([, r]) => !r.some((x) => x.own) && r.some((x) => x.check?.verdict !== "ansehen"))?.[0];
   return (
     <>
     <ul className="mt-5 flex flex-col gap-8">
@@ -92,7 +118,7 @@ export default function TimeApprovals({ times, busy, decide }: { times: OpenTime
                 <p className="text-[15px] font-medium text-soft">{f.t(rows.length === 1 ? "zf.one" : "zf.many", { n: rows.length })}, {f.dur(rows.reduce((a, r) => a + r.netMinutes, 0))}</p>
               </div>
               {!own && fine.length > 0 && (
-                <button type="button" disabled={busy} onClick={() => decide(fine.map((r) => r.id), "freigegeben")} className="rounded-full bg-ink px-5 py-2.5 text-[15px] font-semibold text-paper disabled:opacity-50 max-sm:w-full">
+                <button type="button" disabled={busy} onClick={() => setAsk(timeAsk(f, fine, () => decide(fine.map((r) => r.id), "freigegeben")))} className={`rounded-full px-5 py-2.5 text-[15px] font-semibold disabled:opacity-50 max-sm:w-full ${email === main ? "bg-ink text-paper" : "bg-fill text-ink"}`}>
                   {f.t(look.length ? "zf.fine" : "zf.all", { n: fine.length })}
                 </button>
               )}
@@ -114,6 +140,7 @@ export default function TimeApprovals({ times, busy, decide }: { times: OpenTime
         );
       })}
     </ul>
+    <ApproveDialog ask={ask} onClose={() => setAsk(null)} />
     {swap}
     </>
   );

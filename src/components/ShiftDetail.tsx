@@ -11,6 +11,7 @@
 import PlaceCover, { placeQuery } from "./PlaceCover";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
+import ApproveDialog, { type ApproveAsk } from "./ApproveDialog";
 import { useSiteLook } from "@/lib/site-look";
 import { breakMsTotal, formatDuration, netMs, type ScheduleEntry, type Shift } from "@/lib/types";
 import Avatar from "./Avatar";
@@ -78,6 +79,7 @@ export default function ShiftDetailHost() {
 
 function ShiftDetailSheet({ target, open, onClose }: { target: Ref | null; open: boolean; onClose: () => void }) {
   const { t, locale } = useT();
+  const [ask, setAsk] = useState<ApproveAsk | null>(null);
   const [d, setD] = useState<Detail | null>(null);
   const [error, setError] = useState("");
   const [view, setView] = useState<Act | null>(null);
@@ -172,6 +174,7 @@ function ShiftDetailSheet({ target, open, onClose }: { target: Ref | null; open:
   const mine = Boolean(d?.person.me);
 
   return (
+    <>
     <Sheet open={open} onClose={onClose} label={t("sd.title")} title={name || t("sd.title")} onBack={view ? () => setView(null) : undefined}>
       {!d ? (
         <div className="sd-wait">{error || <span className="sd-skel" />}</div>
@@ -253,7 +256,18 @@ function ShiftDetailSheet({ target, open, onClose }: { target: Ref | null; open:
               </p>
               {d.canDecide ? (
                 <div className="sd-row2">
-                  <button type="button" className="sd-main" disabled={busy} onClick={() => void send("PATCH", { email: d.person.email, decision: "genehmigt" })}>{t("sd.approve")}</button>
+                  <button type="button" className="sd-main" disabled={busy} onClick={() => setAsk({
+                    title: t(req.kind === "absage" ? "ok.cancelTitle" : "ok.moveTitle"),
+                    name: d.person.name,
+                    email: d.person.email,
+                    rows: [
+                      [t("ok.entry"), name],
+                      ...(req.kind === "verschieben" && req.date ? [[t("ok.newTime"), `${dayOf(req.date)}, ${range({ startTime: req.startTime || "", endTime: req.endTime })}`] as [string, string]] : []),
+                      ...(req.note ? [[t("ok.note"), req.note] as [string, string]] : []),
+                    ],
+                    effects: [t(req.kind === "absage" ? "ok.cancelFx" : "ok.moveFx"), t("ok.told", { name: d.person.name.split(" ")[0] })],
+                    run: () => send("PATCH", { email: d.person.email, decision: "genehmigt" }),
+                  })}>{t("sd.approve")}</button>
                   <button type="button" className="sd-sec" disabled={busy} onClick={() => void send("PATCH", { email: d.person.email, decision: "abgelehnt" })}>{t("sd.decline")}</button>
                 </div>
               ) : mine ? (
@@ -365,5 +379,7 @@ function ShiftDetailSheet({ target, open, onClose }: { target: Ref | null; open:
         </div>
       )}
     </Sheet>
+    <ApproveDialog ask={ask} onClose={() => setAsk(null)} />
+    </>
   );
 }

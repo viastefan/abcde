@@ -393,6 +393,7 @@ export default function AiControl({ isAdmin, initial, dock = false }: { isAdmin:
             </div>
           )}
           <textarea
+            data-own-grow=""
             ref={inputRef}
             value={text}
             rows={1}

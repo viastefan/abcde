@@ -8,6 +8,7 @@
  */
 import { useEffect, useState, type ReactNode } from "react";
 import { useT } from "@/lib/i18n/client";
+import { CARD_LOOKS, cardGradient, type CardLookName } from "./CardLook";
 
 export type Card = { email: string; name: string; avatarUrl: string | null; tone?: string | null; role: "owner" | "admin" | "worker"; company: string; since: string | null; monthMinutes: number; shifts: number; sites: number; working: boolean; phone: string | null; self: boolean; about?: string | null; city?: string | null; stars?: number | null; ratings?: number; jobs?: number; hasCard?: boolean };
 
@@ -27,7 +28,7 @@ export function useCard(email: string | undefined, tick = 0): Card | null {
 
 const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || "").join("");
 
-export default function ProfilKarte({ card, name, avatarUrl, children }: { card: Card | null; /** Solange die Karte lädt. */ name?: string; avatarUrl?: string | null; /** Tasten unten auf der Karte. */ children?: ReactNode }) {
+export default function ProfilKarte({ card, name, avatarUrl, look, children }: { card: Card | null; /** Gewählte Farbwelt (nur die eigene Karte). */ look?: CardLookName; /** Solange die Karte lädt. */ name?: string; avatarUrl?: string | null; /** Tasten unten auf der Karte. */ children?: ReactNode }) {
   const { t, locale } = useT();
   const shown = card?.name || name || "";
   const photo = card ? card.avatarUrl : avatarUrl;
@@ -35,7 +36,7 @@ export default function ProfilKarte({ card, name, avatarUrl, children }: { card:
   const since = card?.since ? new Date(card.since).toLocaleDateString(locale, { month: "short", year: "numeric" }) : "–";
   const lead = card && card.role !== "worker";
   return (
-    <article className={`pk2 ${photo ? "" : "is-plain"} ${photo && card?.tone ? "is-avatar" : ""}`} style={photo && card?.tone ? { background: `#${card.tone}` } : undefined}>
+    <article className={`pk2 ${photo ? "" : "is-plain"} ${photo && card?.tone ? "is-avatar" : ""} ${look ? "has-look" : ""}`} style={look ? ({ background: cardGradient(look), "--pk-look": CARD_LOOKS[look][1] } as React.CSSProperties) : photo && card?.tone ? { background: `#${card.tone}` } : undefined}>
       {photo ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img className="pk2-photo" src={photo} alt="" draggable={false} />

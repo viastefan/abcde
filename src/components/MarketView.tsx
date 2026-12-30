@@ -11,6 +11,7 @@ import { WordLoader } from "@/components/Logo";
 import { everyActive } from "@/lib/active";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
+import ApproveDialog, { type ApproveAsk } from "./ApproveDialog";
 import { ALERT_MIN, gigMinutes, gigPay, GIG_COLOR, GIG_KINDS, RADII, TEAM_MAX, type BookingView, type GigKind, type GigView, type MarketData, type Match, type PersonPublic, type Skills } from "@/lib/market-data";
 import { BOND } from "@/lib/market-rules";
 import Avatar from "./Avatar";
@@ -131,6 +132,7 @@ function Safety({ g, email, name, call, busy }: { g: GigView; email?: string; na
 /* ── Ein Auftrag im Ganzen ────────────────────────────────────────────── */
 function Detail({ g, data, call, busy, err, won, onProfile, onPass }: { g: GigView; data: MarketData; call: MarketCall; busy: boolean; err: string; won: boolean; onProfile: () => void; onPass: () => void }) {
   const { t, eur, day, kind, long } = useGigText();
+  const [ask, setAsk] = useState<ApproveAsk | null>(null);
   const [asTeam, setAsTeam] = useState(false);
   const [sure, setSure] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -200,7 +202,7 @@ function Detail({ g, data, call, busy, err, won, onProfile, onPass }: { g: GigVi
               {x.deal && <a className="mk-pdf" href={`/api/market?deal=${g.id}&email=${encodeURIComponent(x.person.email)}`} download>{t("mk.dl.pdf")}</a>}
               <SkillTags p={x.person} />
               {x.person.about && <p className="mk-about">{x.person.about}</p>}
-              {x.status === "angefragt" && live && <div className="mk-yn"><button type="button" className="is-main" disabled={busy} onClick={() => void call({ action: "decide", id: g.id, email: x.person.email, yes: true })}>{t("mk.yes")}</button><button type="button" disabled={busy} onClick={() => void call({ action: "decide", id: g.id, email: x.person.email, yes: false })}>{t("mk.no")}</button></div>}
+              {x.status === "angefragt" && live && <div className="mk-yn"><button type="button" className="is-main" disabled={busy} onClick={() => setAsk({ title: t("ok.gig"), name: x.person.name, email: x.person.email, line: x.team?.name, rows: [[t("ok.when"), `${day(g.date)}, ${g.start}–${g.end}`], [t("ok.price"), eur(gigPay(g))]], effects: [t("ok.told", { name: x.person.name.split(" ")[0] }), t("ok.addr"), t("ok.receipt")], button: t("mk.yes"), run: () => call({ action: "decide", id: g.id, email: x.person.email, yes: true }) })}>{t("mk.yes")}</button><button type="button" disabled={busy} onClick={() => void call({ action: "decide", id: g.id, email: x.person.email, yes: false })}>{t("mk.no")}</button></div>}
               {x.status !== "abgelehnt" && <Talk g={g} b={x} lead me={data.myEmail} call={call} />}
               <Safety g={g} email={x.person.email} name={x.person.name} call={call} busy={busy} />
             </article>
@@ -208,6 +210,7 @@ function Detail({ g, data, call, busy, err, won, onProfile, onPass }: { g: GigVi
           {live && <button type="button" className="mk-out" disabled={busy} onClick={() => (sure ? void call({ action: "cancel", id: g.id }) : setSure(true))}>{t(sure ? "mk.cancelSure" : "mk.cancel")}</button>}
         </div>
       )}
+      <ApproveDialog ask={ask} onClose={() => setAsk(null)} />
     </div>
   );
 }

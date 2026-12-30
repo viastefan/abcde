@@ -8,6 +8,8 @@ import MoneyOverview from "./MoneyOverview";
 import PayrollAdmin from "./PayrollAdmin";
 import ProtocolAdmin from "./ProtocolAdmin";
 import { DateInput, TimeInput } from "./TimeField";
+import ApproveDialog, { absenceAsk, type ApproveAsk } from "./ApproveDialog";
+import { useT } from "@/lib/i18n/client";
 
 const inputCls =
   "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/70";
@@ -60,6 +62,9 @@ function hours(minutes: number): string {
  * + Lohn-Vorbereitung exportieren.
  */
 export default function AdminPlanning() {
+  const { t: tr, locale } = useT();
+  const [ask, setAsk] = useState<ApproveAsk | null>(null);
+  const [me, setMe] = useState("");
   const [absences, setAbsences] = useState<Absence[]>([]);
   const [balances, setBalances] = useState<Balance[]>([]);
   const [members, setMembers] = useState<MemberLite[]>([]);
@@ -111,6 +116,7 @@ export default function AdminPlanning() {
     if (ovRes?.ok) {
       const data = await ovRes.json();
       const list: MemberLite[] = (data.members || []).map((m: MemberLite) => ({ name: m.name, email: m.email }));
+      setMe(data.me?.email || "");
       if (data.me?.email) list.unshift({ name: data.me.name || "Ich", email: data.me.email });
       setMembers(list);
     }
@@ -358,8 +364,8 @@ export default function AdminPlanning() {
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() => decideAbsence(a.id, "genehmigt")}
-                    className="rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
+                    onClick={() => setAsk(absenceAsk(tr, locale, a, me, () => decideAbsence(a.id, "genehmigt")))}
+                    className="rounded-full bg-fill px-4 py-2 text-[14px] font-semibold text-ink transition hover:bg-line disabled:opacity-50"
                   >
                     Genehmigen
                   </button>
@@ -378,6 +384,8 @@ export default function AdminPlanning() {
           ))}
         </ul>
       )}
+
+      <ApproveDialog ask={ask} onClose={() => setAsk(null)} />
 
       {/* Vertretungen für genehmigte Abwesenheiten (Rest-Einsätze) */}
       {approvedUpcoming.length > 0 && (
@@ -413,8 +421,14 @@ export default function AdminPlanning() {
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() => decideSwap(s.id, "genehmigt")}
-                    className="rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
+                    onClick={() => setAsk({
+                      title: tr("ok.swapTitle"),
+                      line: `${s.entryTitle}, ${dateLabel(s.entryDate)}, ${s.entryStartTime}`,
+                      rows: [[tr("ok.swapFrom"), s.fromName], [tr("ok.swapTo"), s.toName]],
+                      effects: [tr("ok.swapFx", { name: s.toName.split(" ")[0] }), tr("ok.others"), tr("ok.both")],
+                      run: () => decideSwap(s.id, "genehmigt"),
+                    })}
+                    className="rounded-full bg-fill px-4 py-2 text-[14px] font-semibold text-ink transition hover:bg-line disabled:opacity-50"
                   >
                     Freigeben
                   </button>

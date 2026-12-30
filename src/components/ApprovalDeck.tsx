@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Avatar from "./Avatar";
 import { usePretty } from "./Protection";
 import ShiftReportBox from "./ShiftReportBox";
+import ApproveDialog, { type ApproveAsk } from "./ApproveDialog";
+import { timeAsk } from "./TimeApprovals";
 import type { OpenTime } from "./TimeApprovals";
 import { useSiteColors } from "@/lib/site-look";
 
@@ -29,6 +31,7 @@ export default function ApprovalDeck({ times, busy, decide }: { times: OpenTime[
   const held = useRef<string[]>([]);
   const latest = useRef(decide);
   useEffect(() => { latest.current = decide; });
+  const [ask, setAsk] = useState<ApproveAsk | null>(null);
 
   const flush = useCallback(async () => {
     if (timer.current) clearTimeout(timer.current);
@@ -77,7 +80,7 @@ export default function ApprovalDeck({ times, busy, decide }: { times: OpenTime[
 
   const bar = waiting.length > 0
     ? <button type="button" onClick={undo} className="ad-link">{f.t("zf.undo")}</button>
-    : fine.length > 1 ? <button type="button" disabled={busy} onClick={() => void decide(fine.map((r) => r.id), "freigegeben")} className="ad-link">{f.t("zf.fine", { n: fine.length })}</button> : null;
+    : fine.length > 1 ? <button type="button" disabled={busy} onClick={() => setAsk(timeAsk(f, fine, () => decide(fine.map((r) => r.id), "freigegeben")))} className="ad-link">{f.t("zf.fine", { n: fine.length })}</button> : null;
 
   if (!top) return waiting.length ? <div className="ad-foot"><span>{f.t("zf.none")}</span>{bar}</div> : <p className="mt-3 text-[15px] font-medium text-soft">{f.t("zf.none")}</p>;
   return (
@@ -139,6 +142,7 @@ export default function ApprovalDeck({ times, busy, decide }: { times: OpenTime[
           <button type="button" data-main disabled={busy} onClick={() => approve(top.id)}>{f.t("zf.ok")}</button>
         </div>
       )}
+      <ApproveDialog ask={ask} onClose={() => setAsk(null)} />
       <div className="ad-foot"><span>{f.t(stack.length === 1 ? "zf.one" : "zf.many", { n: stack.length })}</span>{bar}</div>
       {times.some((t) => t.own) && <p className="ad-own">{f.t("zf.own")}</p>}
     </div>

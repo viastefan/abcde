@@ -1,6 +1,7 @@
 "use client";
 
 import { useT } from "@/lib/i18n/client";
+import ApproveDialog, { type ApproveAsk } from "./ApproveDialog";
 import ChatView from "./ChatView";
 import { useEffect, useState } from "react";
 import { taskProgress, type Source, type Task, type TimeCorrection } from "@/lib/types";
@@ -169,6 +170,8 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
   const [editSite, setEditSite] = useState<SiteInfo | null>(null);
   const [logoEditFile, setLogoEditFile] = useState<File | null>(null);
   const [entryOpen, setEntryOpen] = useState(false);
+  const [entryError, setEntryError] = useState("");
+  const [ask, setAsk] = useState<ApproveAsk | null>(null);
   const [entryDays, setEntryDays] = useState<number[]>([]);
   const [clientEmail, setClientEmail] = useState("");
   const [clientNote, setClientNote] = useState("");
@@ -494,7 +497,9 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ kind: "schedule", forEmail: email, dates, ...payload }),
     }).catch(() => null);
-    return Boolean(res?.ok);
+    if (res?.ok) return "";
+    const data = res ? await res.json().catch(() => ({})) : {};
+    return String(data.error || "Fehlgeschlagen.");
   }
 
   /* ── Zeit-Freigaben (9.4) ─────────────────────────────────────────── */
@@ -616,12 +621,18 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
       exakt diesem Ablauf auf. */
   async function createSingle() {
     if (!memberEmail || !title.trim()) return;
+    // Wie im Kalender (M32): ein Objekt gehört dazu; gibt es nur eins, wird es genommen.
+    const sites = company?.sites || [];
+    const place = label || (sites.length === 1 ? sites[0].name : "");
+    if (!place && sites.length > 1) return setEntryError(tr("cal.whichSite"));
     setBusy(true);
     setHint("");
+    setEntryError("");
     const dates = entryDates();
-    const ok = await assignSchedule(dates, { startTime, endTime: endTime || undefined, title, label }, memberEmail);
-    setHint(ok ? (dates.length > 1 ? `${dates.length} Schichten geplant.` : "Schicht geplant.") : "Fehlgeschlagen.");
-    if (ok) {
+    const error = await assignSchedule(dates, { startTime, endTime: endTime || undefined, title, label: place }, memberEmail);
+    if (error) setEntryError(error);
+    else {
+      setHint(dates.length > 1 ? `${dates.length} Schichten geplant.` : "Schicht geplant.");
       setTitle("");
       setLabel("");
       setEntryDays([]);
@@ -765,7 +776,7 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
               </span>
               <button
                 onClick={copyCode}
-                className="shrink-0 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white transition hover:bg-ink/70"
+                className="shrink-0 rounded-full bg-fill px-5 py-3 text-sm font-semibold text-ink transition hover:bg-line"
               >
                 {copied ? "Kopiert ✓" : "Code kopieren"}
               </button>
@@ -784,7 +795,7 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
             <h3 className="text-base font-semibold tracking-tight">Projekte</h3>
             <button
               onClick={() => setProjectSheetOpen(true)}
-              className="shrink-0 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition hover:opacity-90"
+              className="shrink-0 rounded-full bg-fill px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-line"
             >
               Objekt anlegen
             </button>
@@ -993,7 +1004,7 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
               <h3 className="text-base font-semibold tracking-tight">Schichten</h3>
               <button
                 onClick={() => setEntryOpen(true)}
-                className="shrink-0 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition hover:opacity-90"
+                className="shrink-0 rounded-full bg-fill px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-line"
               >
                 Schicht eintragen
               </button>
@@ -1026,6 +1037,7 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
                         key={s.id}
                         onClick={() => {
                           setLabel(s.name);
+                          setEntryError("");
                           if (!title.trim()) setTitle(s.name);
                         }}
                         className={`rounded-full px-4 py-2.5 text-sm font-semibold transition ${
@@ -1083,6 +1095,7 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
                 <TimeInput value={startTime} onChange={(e) => setStartTime(e.target.value)} className={inputCls} aria-label="Start" />
                 <TimeInput value={endTime} onChange={(e) => setEndTime(e.target.value)} className={inputCls} aria-label="Ende" />
               </div>
+              {entryError && <p className="mt-4 rounded-2xl bg-danger/10 px-4 py-3 text-[14px] font-semibold text-danger" role="alert">{entryError}</p>}
               <button
                 onClick={createSingle}
                 disabled={busy || !memberEmail || !title.trim()}
@@ -1169,9 +1182,17 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
                   />
                   <div className="mt-3 flex gap-2">
                     <button
-                      onClick={() => void decideCorrection(c, "freigegeben")}
+                      onClick={() => setAsk({
+                        title: tr("ok.fixTitle"),
+                        name: c.userName,
+                        email: c.userEmail,
+                        rows: [[tr("te.day"), new Date(`${c.date}T12:00:00`).toLocaleDateString("de-DE", { day: "numeric", month: "long" })], [tr("ok.work"), `${c.startTime}–${c.endTime}`]],
+                        effects: [tr("ok.fixFx"), tr("ok.told", { name: c.userName.split(" ")[0] })],
+                        button: tr("zf.ok"),
+                        run: () => decideCorrection(c, "freigegeben"),
+                      })}
                       disabled={busy}
-                      className="flex-1 rounded-full bg-ink px-5 py-3 text-[15px] font-bold text-paper transition active:scale-[0.98] disabled:opacity-50"
+                      className="flex-1 rounded-full bg-fill px-5 py-3 text-[15px] font-bold text-ink transition active:scale-[0.98] disabled:opacity-50"
                     >
                       Freigeben
                     </button>
@@ -1186,6 +1207,7 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
                 </div>
               ))}
           </div>
+          <ApproveDialog ask={ask} onClose={() => setAsk(null)} />
           {correctionNote && <p className="mt-3 text-[14px] text-soft">{correctionNote}</p>}
         </>
       )}
