@@ -70,3 +70,13 @@ html.dark .site-scope .sg-br { --sg-ink: #f5f6f8; --sg-mut: rgb(255 255 255 / .6
 @media (max-width: 860px) {
   .site-scope .sg-gr { grid-template-columns: minmax(0, 1fr); gap: 24px; }
 }
+
+/* Der Store-Hinweis rückt am Rechner neben die Kugel; solange der Chat offen ist, weicht er. */
+@media (min-width: 1024px) {
+  html:not(#_):not(#__):not(#___) .site-scope:has(.sg-nello) .storebar { right: 112px !important; }
+  html:not(#_):not(#__):not(#___) .site-scope:has(.site-chat__panel) .storebar { display: none !important; }
+}
+/* Handy: das Gerät steht ganz auf dem blauen Grund und läuft nicht über die Kante. */
+@media (max-width: 860px) {
+  html:not(.dark) .site-scope main .hero-fluss { padding-bottom: 92px; }
+}
