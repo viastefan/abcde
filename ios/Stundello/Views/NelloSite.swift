@@ -98,7 +98,8 @@ struct NelloSiteSheet: View {
                 .animation(.schifta, value: asked)
             } foot: {
                 if !hearing {
-                    if finished {
+                    // Antwortet der Server nicht (keine Frage offen), geht es auch von Hand.
+                    if finished || (ready && asked == nil) {
                         PrimaryButton(title: T("Objekt anlegen"), isLoading: busy, isEnabled: ready) { save() }
                     } else if ready, asked != nil {
                         // Die blaue Taste gehört gerade Nellos Frage, darum hier nur still.
@@ -148,10 +149,12 @@ struct NelloSiteSheet: View {
             .padding(.horizontal, 18).padding(.vertical, 14)
             .frame(maxWidth: .infinity, alignment: .leading)
             .cardGround().environment(\.onCard, true)
-            if !services.isEmpty || !rooms.isEmpty || !team.isEmpty || !note.isEmpty {
+            // Die Reinigungsart steht auch leer da, sobald es einen Namen gibt: so lässt sie sich von Hand wählen.
+            let serviceRow = !services.isEmpty || (!clean.isEmpty && asked != "services")
+            if serviceRow || !rooms.isEmpty || !team.isEmpty || !note.isEmpty {
                 FormCard {
-                    if !services.isEmpty, let options {
-                        FormRow(id: "service", symbol: "i3d-putzmittel", title: T("Reinigungsart"), value: services.count == 1 ? serviceText : T("%d gewählt", services.count), open: $open) {
+                    if serviceRow, let options {
+                        FormRow(id: "service", symbol: "i3d-putzmittel", title: T("Reinigungsart"), value: services.isEmpty ? "" : services.count == 1 ? serviceText : T("%d gewählt", services.count), missing: services.isEmpty, open: $open) {
                             ServicePick(options: options, value: $services, plain: true)
                         }
                     }
