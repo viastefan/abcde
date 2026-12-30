@@ -325,6 +325,13 @@ struct InviteSheet: View {
     @State private var result: InviteAnswer?
     @State private var shared: SharedFile?
     @FocusState private var focus: Field?
+    /// Aus der Objekt-Akte: Die Einladung gilt diesem Objekt, ein Auftraggeber hängt dann gleich daran.
+    private let site: String?
+
+    init(site: String? = nil, role: String = "worker") {
+        self.site = site
+        _role = State(initialValue: role)
+    }
 
     private enum Field { case name, email }
     struct InviteAnswer: Decodable, Equatable {
@@ -485,7 +492,7 @@ struct InviteSheet: View {
         Task {
             defer { linking = false }
             do {
-                let a: InviteAnswer = try await state.api.request("POST", "api/company", body: ["action": "invite.link", "role": role])
+                let a: InviteAnswer = try await state.api.request("POST", "api/company", body: ["action": "invite.link", "role": role, "site": site ?? ""])
                 if let p = a.path { open(p) }
             } catch { self.error = error.localizedDescription }
         }
@@ -503,10 +510,10 @@ struct InviteSheet: View {
                         a = try await state.api.request("POST", "api/admin/members", body: ["name": cleanName, "email": cleanEmail])
                     } catch let APIError.server(_, _, status) where status == 409 && !members.contains(where: { $0.email.lowercased() == cleanEmail }) {
                         // Die Person hat schon ein Konto: dann kommt die Firma als weiterer Arbeitgeber dazu.
-                        a = try await state.api.request("POST", "api/company", body: ["action": "invite", "email": cleanEmail, "role": "worker"])
+                        a = try await state.api.request("POST", "api/company", body: ["action": "invite", "email": cleanEmail, "role": "worker", "site": site ?? ""])
                     }
                 } else {
-                    a = try await state.api.request("POST", "api/company", body: ["action": "invite", "email": cleanEmail, "role": role])
+                    a = try await state.api.request("POST", "api/company", body: ["action": "invite", "email": cleanEmail, "role": role, "site": site ?? ""])
                 }
                 Haptics.notify(.success)
                 withAnimation(.schifta) { result = a }

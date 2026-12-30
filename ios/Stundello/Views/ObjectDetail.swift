@@ -251,7 +251,9 @@ struct ObjectDetailView: View {
     /// Kein Bild am Objekt: das Gebäude steht frei, der Name in Tinte darunter.
     @State private var bareHero = false
 
-    private enum Sheet: String, Identifiable { case edit, task, plan, invite, money; var id: String { rawValue } }
+    private enum Sheet: String, Identifiable { case edit, task, plan, invite, money, people; var id: String { rawValue } }
+    /// Vorgewählte Person beim Einteilen aus „Hinzufügen".
+    @State private var planWho = ""
 
     private var isAdmin: Bool { state.lens == .admin }
     private var isClient: Bool { state.lens == .client }
@@ -331,8 +333,14 @@ struct ObjectDetailView: View {
                 switch s {
                 case .edit: SiteEditorSheet(existing: record ?? SiteRecord(name: row.name, address: address), onDone: {})
                 case .task: NewTaskSheet(presetSite: row.name)
-                case .plan: CalendarNewEntrySheet(date: Date(), members: people.map { CalMember(name: $0.display, email: $0.email, role: nil) }, presetSite: row.name) { await state.refreshSchedule() }
-                case .invite: InviteSheet()
+                case .plan: CalendarNewEntrySheet(date: Date(), members: people.map { CalMember(name: $0.display, email: $0.email, role: nil) }, presetSite: row.name, presetWho: planWho) { await state.refreshSchedule() }
+                case .invite: InviteSheet(site: row.name)
+                case .people:
+                    SitePeopleSheet(siteId: row.id, site: row.name, assigned: Set(assigned.map { $0.email.lowercased() }), client: detail?.site?.clientEmail?.lowercased()) { mail in
+                        planWho = mail
+                        sheet = nil
+                        Task { try? await Task.sleep(for: .milliseconds(450)); sheet = .plan }
+                    }
                 case .money: if let detail { EconomicsSheet(siteId: row.id, site: row.name, detail: detail) { await load() } }
                 }
             }
@@ -537,7 +545,7 @@ struct ObjectDetailView: View {
 
     // Team am Objekt
     private var teamSection: some View {
-        section(T("Team am Objekt")) {
+        section(T("Menschen am Objekt")) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 10) {
                     ForEach(assigned) { p in
@@ -549,18 +557,18 @@ struct ObjectDetailView: View {
                         }
                         .frame(width: 76)
                     }
-                    Button { sheet = .plan } label: {
+                    Button { planWho = ""; sheet = .plan } label: {
                         VStack(spacing: 6) {
                             Image(systemName: "calendar.badge.clock").font(.mark(20, .bold)).foregroundStyle(Palette.ink)
                                 .frame(width: 58, height: 58).background(Palette.fill, in: Circle())
                             Text(T("Einteilen")).font(.pt(14, .bold)).foregroundStyle(Palette.ink)
                         }.frame(width: 76)
                     }.buttonStyle(PressStyle())
-                    Button { sheet = .invite } label: {
+                    Button { sheet = .people } label: {
                         VStack(spacing: 6) {
                             Image(systemName: "person.badge.plus").font(.mark(19, .bold)).foregroundStyle(Palette.ink)
                                 .frame(width: 58, height: 58).background(Palette.fill, in: Circle())
-                            Text(T("Einladen")).font(.pt(14, .bold)).foregroundStyle(Palette.ink)
+                            Text(T("Hinzufügen")).font(.pt(14, .bold)).foregroundStyle(Palette.ink)
                         }.frame(width: 76)
                     }.buttonStyle(PressStyle())
                 }
@@ -958,5 +966,101 @@ struct ObjectDetailView: View {
             withAnimation(.schifta) { mine = mm?.mine; hints = hh?.hints }
         }
         loaded = true
+    }
+}
+
+// MARK: - Menschen am Objekt (M24, 30.12.2026): vorhandene Person wählen oder neu einladen
+
+/// Eine Kraft kommt über einen Einsatz ans Objekt, ein Auftraggeber wird dem Objekt direkt zugeordnet (`site.client`).
+struct SitePeopleSheet: View {
+    @EnvironmentObject private var state: AppState
+    @Environment(\.dismiss) private var dismiss
+    let siteId: String
+    let site: String
+    let assigned: Set<String>
+    let client: String?
+    /// Kraft gewählt: Das Planen öffnet sich mit dieser Person.
+    let plan: (String) -> Void
+
+    @State private var role = "worker"
+    @State private var inviting = false
+    @State private var busy = false
+    @State private var error: String?
+
+    private var people: [Member] {
+        (state.company?.members?.items ?? []).filter { ($0.memberRole == "client") == (role == "client") }
+    }
+
+    var body: some View {
+        if inviting {
+            InviteSheet(site: site, role: role)
+                .overlay(alignment: .topLeading) {
+                    Button { Haptics.tap(); withAnimation(.schifta) { inviting = false } } label: { HeadIcon("chevron.left") }
+                        .buttonStyle(.plain).accessibilityLabel(T("Zurück")).padding(.leading, 16).padding(.top, 4)
+                }
+        } else {
+            list
+        }
+    }
+
+    private var list: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("Hinzufügen")).sheetTitle().padding(.bottom, 8)
+                HStack(spacing: 4) {
+                    ForEach([("worker", T("Kraft")), ("client", T("Auftraggeber"))], id: \.0) { r in
+                        let on = role == r.0
+                        Button { Haptics.select(); withAnimation(.schifta) { role = r.0; error = nil } } label: {
+                            Text(r.1).font(.pt(16, .bold)).lineLimit(1).foregroundStyle(on ? Palette.ink : Palette.soft)
+                                .frame(maxWidth: .infinity, minHeight: 46)
+                                .background { if on { Capsule().fill(Palette.lift).shadow(color: .black.opacity(0.06), radius: 5, y: 2) } }
+                                .contentShape(Capsule())
+                        }
+                        .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
+                    }
+                }
+                .padding(4).background(Palette.fill, in: Capsule()).padding(.bottom, 6)
+                if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
+                ForEach(people, id: \.email) { m in
+                    let mail = m.email.lowercased()
+                    let there = role == "client" ? client == mail : assigned.contains(mail)
+                    Button { pick(mail) } label: {
+                        HStack(spacing: 14) {
+                            Avatar(name: m.displayName, size: 46, email: m.email)
+                            Text(m.displayName).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                            Spacer(minLength: 0)
+                            if there { Image(systemName: "checkmark").font(.mark(16, .heavy)).foregroundStyle(Palette.link) }
+                        }
+                        .padding(.horizontal, 14).frame(minHeight: 66).cardGround(22).contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressStyle()).disabled(busy || (role == "client" && there))
+                }
+                if people.isEmpty {
+                    Text(role == "client" ? T("Noch kein Auftraggeber in der Firma.") : T("Noch niemand im Team.")).font(Typo.body).foregroundStyle(Palette.soft).padding(.top, 6)
+                }
+            }
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 16)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            BigButton(title: T("Neu einladen"), busy: false) { withAnimation(.schifta) { inviting = true } }
+                .padding(.horizontal, Metrics.pagePadding).padding(.top, 10).padding(.bottom, 8).sheetGround()
+        }
+        .pageBackground()
+    }
+
+    private func pick(_ mail: String) {
+        if role == "worker" { plan(mail); return }
+        busy = true; error = nil
+        Task {
+            defer { busy = false }
+            do {
+                struct Done: Decodable {}
+                let _: Done = try await state.api.request("POST", "api/company", body: ["action": "site.client", "siteId": siteId, "clientEmail": mail])
+                Haptics.notify(.success)
+                await state.refreshCompany()
+                dismiss()
+            } catch { self.error = state.handle(error) }
+        }
     }
 }
