@@ -30,3 +30,5 @@
 .karte :is(a, button, input):focus-visible { outline: 2px solid var(--taste); outline-offset: 2px; } .karte input:focus-visible { outline: none; }
 @media (max-width: 560px) { .nello { right: 12px; bottom: 12px; width: 64px; height: 64px; } .nello canvas { width: 64px !important; height: 64px !important; } .karte { right: 8px; bottom: auto; top: calc(var(--vtop, 0px) + 8px); width: calc(100vw - 16px); height: calc(var(--vh, 100svh) - 16px); border-radius: 24px; } }
 @media (prefers-reduced-motion: reduce) { .karte, .nello, .lauf p { animation: none; } }
+
+@media (max-width: 820px) { .nello { zoom: .74; } }

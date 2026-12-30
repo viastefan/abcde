@@ -5,6 +5,15 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., 14 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Regeln von Stefan: der graue zweite Satz einer H2 beginnt am Handy immer in einer neuen Zeile; Feldtitel sind immer h3-Schrift; t1/t2 laufen enger; H2 am Handy 22,4 px.
+- Kopf: die zwei kleinen Tropfen tragen Fotos aus wand-fotos.webp mit hellem Rand (gemalt per CSS-Maske, nicht aus dem Shader).
+- Handy: weniger Abstand zwischen Fenster-Behälter und Streifen; Menüzeichen kleiner und weiter rechts; fester Nello kleiner.
+- Streifen: Zeichen grau, Kachel leiser, Pfeil ohne Kreis; Preise in den Tariffarben (Free weiß, Plus #494a4b, Ultra dunkler Verlauf).
+- Nello-Kasten hell (luft.webp), Text dunkel, Stundenzettel als helle Karte. Menü am Rechner ohne Ränder.
+- Erste Karte: Ausschnitt jetzt auch klein und mittig.
+
 ## Stand 31.12., 13 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
 
 - Ortsbild: gezeichneter Empfang in unseren Farben (public/media/neu/app/raum-empfang.svg) statt des Behandlungsstuhls, in Karte und App-Fenster. Offen: die gebackenen Bilder (heute.webp, handy-heute.webp, Kugel, Login) zeigen noch das alte Foto.

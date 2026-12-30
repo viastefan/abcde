@@ -157,3 +157,21 @@
 .laden { display: none; }
 @media (max-width: 820px) { .tasten > .zweite:not(.laden) { display: none; } .tasten > .laden { display: inline-flex; gap: 8px; } }
 @media (max-width: 820px) { .hero { --h1: clamp(30px, 9.4vw, 54px); } .hero::before { margin-bottom: calc(var(--hoch) * -1 - 18px); } }
+
+/* Stand 31.12., 14 Uhr (Stefan). Die zwei kleinen Tropfen sehen aus wie der große: Bilder und App-Ansichten darin, heller weicher Rand, kein blaues Wasser. */
+.tr2, .tr3 { aspect-ratio: 100 / 120; border-radius: 0; rotate: none; box-shadow: none; background: url(/media/neu/wand.webp) 22% 30% / 520%; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 120'%3E%3Cpath d='M50 3C50 3 93 53 93 76a43 43 0 0 1-86 0C7 53 50 3 50 3z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 120'%3E%3Cpath d='M50 3C50 3 93 53 93 76a43 43 0 0 1-86 0C7 53 50 3 50 3z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.tr3 { background-position: 70% 62%; background-size: 640%; }
+.tr2::after, .tr3::after { content: ""; position: absolute; inset: 0; background: radial-gradient(64% 58% at 50% 62%, rgb(255 255 255 / 0) 62%, rgb(240 246 255 / .7) 86%, rgb(255 255 255 / .96) 100%); }
+.tr2 { width: 24%; left: -20%; top: 4%; } .tr3 { width: 16%; right: -12%; bottom: 4%; }
+/* Schrift: t1 und t2 laufen enger. */
+.seite h3 { letter-spacing: -.034em !important; } .seite p { letter-spacing: -.022em; }
+/* Rechner: unter dem Fenster-Behälter etwas mehr Luft. */
+@media (min-width: 821px) { .traeger, .tafel { bottom: 60px; } .fenster { --b: min(960px, 100vw - 2 * var(--rand) - 120px, (100svh - 256px - var(--tt)) * 1.6); } }
+@media (max-width: 820px) {
+  .seite { --h2: 22.4px; }
+  .seite h2 span { display: block; } /* der graue zweite Satz beginnt immer in einer neuen Zeile */
+  .tr2 { width: 62px; margin: 18px 0 0 22px; } .tr3 { width: 44px; margin: 0 26px 30px 0; }
+}
+.tr2, .tr3 { background-image: url(/media/neu/wand-fotos.webp); background-color: #dfe9fa; background-size: 460%; background-position: 31% 36%; } .tr3 { background-size: 560%; background-position: 64% 58%; }
+.tr3 { background-position: 12% 62%; }
+@media (max-width: 820px) { .tr2, .tr3 { left: auto; right: auto; top: auto; bottom: auto; } .tr2 { width: 64px; } .tr3 { width: 46px; } }

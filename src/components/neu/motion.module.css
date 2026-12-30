@@ -119,3 +119,5 @@
 
 /* Stand 31.12., 12 Uhr: Inhalt der mittleren und rechten Karte kleiner und senkrecht mittig. */
 .karten .k2 .bild > div, .karten .k3 .bild > div { inset: 50% auto auto 50%; width: 46%; font-size: 1.84cqw; transform: translate(-50%, -50%); }
+
+.karten .k1 .bild > div { inset: 50% auto auto 50%; width: 46%; font-size: 1.84cqw; transform: translate(-50%, -50%); }
