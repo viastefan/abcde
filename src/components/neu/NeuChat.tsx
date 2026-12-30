@@ -42,7 +42,7 @@ export default function NeuChat() {
   const [entwurf, setEntwurf] = useState("");
   const [name, setName] = useState("");
   const [hinweis, setHinweis] = useState("");
-  const nr = useRef(0), feld = useRef<HTMLInputElement>(null), lauf = useRef<HTMLDivElement>(null), uhr = useRef(0);
+  const nr = useRef(0), feld = useRef<HTMLInputElement>(null), karte = useRef<HTMLElement>(null), lauf = useRef<HTMLDivElement>(null), uhr = useRef(0);
   const fragen = blasen.filter((b) => b.von === "du" && b.id < 1000).length; // nur echte Fragen zählen, nicht Name und Kontakt
   const dazu = (von: Blase["von"], text: string, zaehlt = true) => setBlasen((b) => [...b, { id: zaehlt ? ++nr.current : 1000 + ++nr.current, von, text }]);
 
@@ -53,6 +53,14 @@ export default function NeuChat() {
     const taste = (e: KeyboardEvent) => { if (e.key === "Escape") setOffen(false); };
     window.addEventListener("keydown", taste);
     return () => window.removeEventListener("keydown", taste);
+  }, [offen]);
+  // Am Handy steht die Karte im sichtbaren Bereich: geht die Tastatur auf, rückt die Eingabezeile mit nach oben und bleibt direkt darüber.
+  useEffect(() => {
+    const v = window.visualViewport, el = karte.current;
+    if (!offen || !v || !el) return;
+    const mass = () => { el.style.setProperty("--vh", `${v.height}px`); el.style.setProperty("--vtop", `${v.offsetTop}px`); lauf.current?.scrollTo({ top: lauf.current.scrollHeight }); };
+    mass(); v.addEventListener("resize", mass); v.addEventListener("scroll", mass);
+    return () => { v.removeEventListener("resize", mass); v.removeEventListener("scroll", mass); };
   }, [offen]);
   useEffect(() => () => window.clearTimeout(uhr.current), []);
 
@@ -92,7 +100,7 @@ export default function NeuChat() {
     <>
       {!offen && <button type="button" className={s.nello} onClick={() => setOffen(true)} aria-label={t("site.chat.open")} aria-haspopup="dialog"><NelloSeide size={84} /></button>}
       {offen && (
-        <section className={s.karte} role="dialog" aria-label="Nello">
+        <section ref={karte} className={s.karte} role="dialog" aria-label="Nello">
           <div className={s.kopf}>
             <NelloSeide size={38} ruhe={1} />
             <p><b>Nello</b><small>{x.unter}</small></p>

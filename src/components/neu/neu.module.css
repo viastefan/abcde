@@ -70,7 +70,7 @@
 @keyframes perle { from { opacity: 0; translate: -46px 0; scale: .5; } }
 @media (prefers-reduced-motion: reduce) { .wahl button { animation: none; } }
 .tasten { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 26px; }
-.reihe { display: flex; justify-content: space-between; align-items: center; gap: 28px; list-style: none; margin-block: 0 44px; padding: 0; font-size: 16px; font-weight: 540; color: #37373a; animation: an 1.2s .5s both; }
+.reihe { display: flex; justify-content: space-between; align-items: center; gap: 28px; list-style: none; margin-block: 0 44px; padding: 0; font-size: 16px; font-weight: 500; color: var(--leise); animation: an 1.2s .5s both; }
 .reihe li { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
 .reihe path { fill: currentColor; }
 .nello { display: block; border-radius: 50%; }
@@ -99,7 +99,7 @@
   .hero { --h1: clamp(36px, 10.4vw, 54px); } .hero .reihe { transform: translateY(var(--hoch)); transition: transform .7s cubic-bezier(.3, .9, .25, 1); } .hero::before { margin-bottom: calc(var(--hoch) * -1); transition: margin-bottom .7s cubic-bezier(.3, .9, .25, 1); }
   .links p { width: auto; margin-top: 14px; font-size: 16px; line-height: 1.6; }
   .tasten { display: grid; margin-top: 20px; } .start, .zweite { height: 42px; padding: 0 15px; }
-  .hero .reihe { width: auto; justify-content: flex-start; gap: 12px 20px; font-size: 15px; margin: 30px 24px 26px; }
+  .hero .reihe { display: none; } /* am Handy steht dasselbe schon im Text darüber (Stefan, 31.12.2026) */
   .wort { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .hero *, .buehne * { animation: none !important; transition: none !important; } }

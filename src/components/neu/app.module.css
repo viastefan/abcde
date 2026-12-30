@@ -25,7 +25,7 @@
 .blatt { position: absolute; inset: 0; padding: 1.5em 1.7em; animation: blatt .45s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes blatt { from { opacity: 0; transform: translateY(.5em); } }
 .blatt h2 { margin: 0 0 .6em; font-size: 1.62em; line-height: 1.2; font-weight: 580; letter-spacing: -.032em; } .blatt h2 span { color: #a2a2a9; font-weight: 520; }
-.karte { position: relative; border-radius: 1.1em; background: #fff; box-shadow: 0 0 0 .07em #eeeef1; padding: 1em 1.1em; min-width: 0; }
+.karte { position: relative; border-radius: 1.1em; background: linear-gradient(#fff, #fdfdfe); box-shadow: inset 0 .07em 0 #fff, 0 .07em .12em rgb(22 34 66 / .07), 0 0 0 .04em rgb(22 34 66 / .05), 0 .9em 1.6em -1.3em rgb(22 34 66 / .2); padding: 1em 1.1em; min-width: 0; }
 .karte > header { display: flex; align-items: center; justify-content: space-between; margin-bottom: .7em; } .karte > header > span { font-size: .8em; color: var(--k); font-weight: 520; }
 .karte img { display: block; width: 100%; object-fit: cover; border-radius: .7em; background: var(--g); }
 .haupt, .neben { display: inline-flex; align-items: center; justify-content: center; gap: .5em; height: 2.55em; padding: 0 1.15em !important; border-radius: 99em; font-size: .9em !important; font-weight: 580 !important; white-space: nowrap; transition: background .2s, transform .15s; }

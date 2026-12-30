@@ -5,6 +5,13 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., 1 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- „Verbindet sich mit" im Hero: am Handy ausgeblendet (steht im Text darüber), am Rechner hellgrau wie der Text.
+- Nello-Chat: am Rechner über die ganze Höhe, weißes Glas, Eingabefeld hellgrau ohne Rand. Die Eingabe steht immer ganz unten, die Wege (Starten, Demo, Erstgespräch) als eine Zeile darüber. Am Handy folgt die Karte dem sichtbaren Bereich (visualViewport), die Eingabe bleibt über der Tastatur. Auf einem echten iPhone noch nicht geprüft.
+- Streifen: Grafiken skalieren kleiner mit dem Feld; bis 1100 px Breite stehen die Streifen untereinander (vorher bis 820 px).
+- Weiße Kästen (Streifen, Karten im App-Fenster, Zeilen in den Motion-Karten): kein Strichrand mehr, dafür Lichtkante oben und kurzer weicher Schatten.
+
 ## Stand 31.12., 0:15 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
 
 - Fotoreihen: drei neue Bilder von Stefan (transporter-handy, buero-plan, glasfassade in public/photos/neu) ersetzen einsatz-anfahrt-1, glas-reinigung-1 und fenster-reinigung-1. Die alten Dateien liegen noch da.

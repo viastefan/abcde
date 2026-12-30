@@ -53,7 +53,7 @@
 .ich { align-self: flex-end; max-width: 90%; margin: .1em 0 0; padding: .55em .8em; border-radius: 1.1em 1.1em .35em 1.1em; background: #f1f1f2; font-size: .86em; line-height: 1.35; font-weight: 500; color: var(--tinte); }
 .werkzeug { align-self: flex-start; display: inline-flex; align-items: center; gap: .45em; font-size: .82em; font-weight: 500; color: #8b8b93; } .werkzeug b { font-weight: 580; color: #63636a; } .werkzeug > svg:last-child { width: 1.1em; height: 1.1em; color: #3fb96b; }
 .antwort { display: grid; gap: .5em; } .antwort > p { margin: 0; font-size: .86em; line-height: 1.38; font-weight: 500; color: var(--tinte); } .antwort > small { font-size: .8em; font-weight: 500; color: #8b8b93; }
-.zeile { display: flex; align-items: center; gap: .65em; padding: .55em .7em; border-radius: 1em; box-shadow: inset 0 0 0 1px #ececef; }
+.zeile { display: flex; align-items: center; gap: .65em; padding: .55em .7em; border-radius: 1em; background: #fff; box-shadow: inset 0 1px 0 #fff, 0 1px 1.5px rgb(22 34 66 / .07), 0 0 0 .5px rgb(22 34 66 / .05), 0 12px 22px -18px rgb(22 34 66 / .22); }
 .zeile u { flex: none; display: grid; place-items: center; width: 2.4em; height: 2.4em; border-radius: 50%; background: #f1f1f2; font-size: .74em; font-weight: 600; color: #63636a; }
 .zeile > span { flex: 1; min-width: 0; display: grid; } .zeile b { font-size: .9em; font-weight: 580; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .zeile small { font-size: .8em; color: #8b8b93; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .zeile time { flex: none; font-size: .86em; font-weight: 560; font-variant-numeric: tabular-nums; }

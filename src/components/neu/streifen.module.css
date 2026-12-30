@@ -12,7 +12,7 @@
 .feld label { position: absolute; inset: 0; z-index: 3; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 20px 0 24px; font-size: 16px; font-weight: 560; color: #38383d; transition: opacity .25s .3s, color .2s; }
 .feld label > span:last-child { writing-mode: vertical-rl; transform: rotate(180deg); }
 .feld:has(input:checked) label { opacity: 0; pointer-events: none; transition: opacity .15s; }
-.szene { position: absolute; top: 0; bottom: 0; left: 50%; width: var(--w); transform: translateX(-50%); box-sizing: border-box; font-size: clamp(12px, calc(var(--w) / 74), 15.5px); display: grid; place-items: center; padding: 14px calc(14px + 2.4em) 14px calc(45% + 2.4em); opacity: 0; transition: opacity .3s; }
+.szene { position: absolute; top: 0; bottom: 0; left: 50%; width: var(--w); transform: translateX(-50%); box-sizing: border-box; font-size: clamp(8.5px, calc(var(--w) / 62), 13px); display: grid; place-items: center; padding: 14px calc(14px + 2.4em) 14px calc(45% + 2.4em); opacity: 0; transition: opacity .3s; }
 .feld:has(input:checked) .szene { opacity: 1; transition: opacity .6s .15s; }
 .feld:not(:has(input:checked)) .szene { pointer-events: none; }
 .text { position: absolute; left: 0; bottom: 0; z-index: 2; box-sizing: border-box; width: calc(var(--w) * .45); height: 100%; padding: 32px 40px 36px 38px; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; opacity: 0; visibility: hidden; transition: opacity .15s, visibility 0s .15s; }
@@ -25,7 +25,8 @@
 .text a:hover::after { transform: translateX(3px); }
 
 /* Felder weiß mit feiner Linie; die Grafik sitzt in einem eigenen Feld im Verlauf der Seide, je Posten in einem anderen Ton (Stefan, 30.12.2026, 20 Uhr). */
-.feld { --grund: #fff; box-shadow: inset 0 0 0 1px #e9eaee; }
+/* Weiße Kästen ohne Strichrand: leicht eingebettet, mit feiner Lichtkante oben und einem kurzen weichen Schatten (Stefan, 31.12.2026). */
+.feld { --grund: linear-gradient(#fff, #fbfbfd); box-shadow: inset 0 1px 0 #fff, 0 1px 1.5px rgb(22 34 66 / .07), 0 0 0 .5px rgb(22 34 66 / .05), 0 12px 22px -18px rgb(22 34 66 / .22); }
 .feld:not(:has(input:checked)):hover { --grund: #f6f8fc; }
 .szene::before { content: ""; position: absolute; z-index: -1; inset: 14px 14px 14px 45%; border-radius: 14px; background: var(--ton) center / cover no-repeat; }
 /* Seidenwellen statt glatter Verläufe (Stefan, 30.12.2026, 21 Uhr: "fast kein Gradient und trotzdem diese Wellen, editorial"). */
@@ -85,7 +86,7 @@
 .zone svg { width: 3.5em; margin-top: -2.5em; filter: drop-shadow(0 .3em .35em rgb(10 30 80 / .28)); }
 .zone u { width: 1.25em; height: 1.25em; border-radius: 50%; background: var(--blau); box-shadow: 0 0 0 .2em #fff, 0 0 0 .75em rgb(43 111 224 / .22), 0 .3em .6em rgb(10 30 80 / .4); transform: translate(-1.9em, 1.3em); }
 .ort time u { text-decoration: none; counter-reset: m var(--m); } .ort time u::before { content: counter(m); }
-.stadt > button { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); height: 40px; padding: 0 18px; border: 0; border-radius: 99px; background: var(--tinte); color: #fff; font: inherit; font-size: 15px; font-weight: 580; white-space: nowrap; cursor: pointer; }
+.stadt > button { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); height: 36px; padding: 0 14px; border: 0; border-radius: 99px; background: var(--tinte); color: #fff; font: inherit; font-size: 15px; font-weight: 580; white-space: nowrap; cursor: pointer; }
 .ort { position: absolute; left: 45%; right: 14px; bottom: 14px; margin: 0; box-sizing: border-box; }
 .log { box-sizing: border-box; width: 100%; padding: 1.4em; display: grid; gap: .6em; }
 .spur { display: grid; grid-template-columns: 7fr 1fr 9fr; gap: .3em; margin: .4em 0; }
@@ -102,9 +103,10 @@
 .preise .karte { display: flex; align-items: center; justify-content: space-between; padding: .9em 1.4em; font-size: 1em; }
 .preise .karte span { text-align: right; } .preise strong { font-size: 1.35em; font-weight: 540; letter-spacing: -.035em; }
 
-@media (max-width: 1100px) { .block { --zu: 50px; --luft: 7px; } .text { padding-left: 26px; } .text p { font-size: 16px; } }
+@media (max-width: 1320px) and (min-width: 1101px) { .text { padding: 26px 16px 28px 26px; } .text p { font-size: 15px; } .block h3 { font-size: 24px; } }
+@media (max-width: 1100px) { .block { --zu: 50px; --luft: 7px; } .text { padding-left: 26px; padding-right: 18px; } .text p { font-size: 16px; } }
 /* Handy: eine ruhige Liste, das offene Feld ist eine ganze Karte. */
-@media (max-width: 820px) {
+@media (max-width: 1100px) {
   .block { --zu: 60px; --luft: 8px; --offen: 520px; }
   .reihe { flex-direction: column; height: calc(var(--offen) + (var(--n) - 1) * (var(--zu) + var(--luft))); }
   .feld { --w: 100cqw; border-radius: 18px; }
@@ -120,7 +122,7 @@
   .schicht .push { align-self: start; margin: 212px 0 0; }
   .ort { left: 1.1em; bottom: auto; top: calc(1.1em + 230px); }
   .log { font-size: .84em; gap: .4em; padding: 1.1em; } .log .zeile { padding: .45em .9em; }
-  .handys { left: 0; bottom: auto; height: 296px; overflow: hidden; } .handys img { width: 11.4em; margin-left: -5.7em; top: 1.6em; } .handys img:nth-child(1) { translate: -7.6em 3em; } .handys img:nth-child(3) { translate: 7.6em 3em; }
+  .handys { left: 10px; right: 10px; top: 10px; bottom: 18.45em; height: auto; overflow: hidden; } .handys img { width: 11.4em; margin-left: -5.7em; top: 1.6em; } .handys img:nth-child(1) { translate: -7.6em 3em; } .handys img:nth-child(3) { translate: 7.6em 3em; }
   .preise .karte { padding: .8em 1.2em; font-size: 1.05em; } .preise strong { font-size: 1.45em; } .preise .preise { gap: .5em; }
 }
 /* Standort: jemand kommt an, überschreitet den Kreis, die Meter zählen herunter, der Haken kommt. Läuft nur im offenen Feld. */
