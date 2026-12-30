@@ -8,19 +8,20 @@ enum AppConfig {
     /// true = Seitenmenü mit Hamburger (der frühere Stand, bleibt zum Zurückschalten).
     static let useSidebar = false
 
-    /// Live-Stand der Web-App. Mit www: stundello.de leitet dorthin weiter und verlöre dabei die Anmeldung.
-    static let baseURL = URL(string: "https://www.stundello.de")!
+    /// Live-Stand der Web-App. Seit 28.12.2026 liegt sie unter stundello.com, www.stundello.de leitet dorthin weiter. Eine Weiterleitung
+    /// verliert die Anmeldung (das Cookie gehört zur alten Adresse), darum immer die Adresse, die selbst antwortet.
+    static let baseURL = URL(string: "https://stundello.com")!
 
-    /// Hier lief die App früher (bis 16. und bis 17.12.2026); `APIClient` nimmt die Anmeldung einmal mit.
-    static let oldBaseURLs = ["https://www.schifta.de", "https://cleum.vercel.app"].compactMap { URL(string: $0) }
+    /// Hier lief die App früher (bis 16., bis 17. und bis 28.12.2026); `APIClient` nimmt die Anmeldung einmal mit.
+    static let oldBaseURLs = ["https://www.stundello.de", "https://www.schifta.de", "https://cleum.vercel.app"].compactMap { URL(string: $0) }
 
     /// Produktname, im Web zentral in `src/lib/brand.ts`.
     static let brandName = "Stundello"
 
     /// Rechtliches: in der App und schon vor der Anmeldung erreichbar.
-    static let privacyURL = URL(string: "https://www.stundello.de/datenschutz")!
-    static let termsURL = URL(string: "https://www.stundello.de/agb")!
-    static let imprintURL = URL(string: "https://www.stundello.de/impressum")!
+    static let privacyURL = URL(string: "https://stundello.com/datenschutz")!
+    static let termsURL = URL(string: "https://stundello.com/agb")!
+    static let imprintURL = URL(string: "https://stundello.com/impressum")!
 
     /// Bau für TestFlight und App Store. Nur er trägt die Berechtigung „Mit Apple anmelden“ (`Stundello-Store.entitlements`):
     /// Mit einem kostenlosen Apple-Konto ließe sich die App sonst nicht mehr auf das eigene iPhone bauen.

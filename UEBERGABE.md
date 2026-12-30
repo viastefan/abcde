@@ -5,6 +5,12 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 30.12.2026, 04:30: Apps rufen stundello.com (auf main, NICHT live, Apps neu bauen)
+- In Vercel antwortet seit 28.12., 15:53 stundello.com selbst; www.stundello.de, stundello.de und www.stundello.com leiten (308) dorthin. Der Eintrag vom 28.12., 14:20 weiter unten beschreibt den Stand davor. Wer umgestellt hat, ist nicht bekannt.
+- Folge: iPhone-App flog aus der Anmeldung (Cookie gehört zur Adresse), Android ging gar nicht (`followRedirects(false)`), jeder Aufruf zählte doppelt.
+- Geändert: `AppConfig.baseURL`, `build.gradle.kts`, `desktop/main.js` und `LIVE_APP_URL` auf https://stundello.com; `oldBaseURLs` nimmt die Anmeldung von www.stundello.de mit; Raum-Schild-Leser am iPhone kennt beide Adressen. Gedruckte Schilder behalten www.stundello.de/r/CODE, das geht über die Weiterleitung.
+- OFFEN Stefan: in Vercel `NEXT_PUBLIC_APP_URL` auf https://stundello.com (Links in Mails, Konnektor-Adresse). Alternativ in Vercel → stundello → Domains www.stundello.de wieder direkt mit Production verbinden, dann gehen auch die schon installierten Apps sofort; der Auto-Modus hat mir das Speichern verwehrt.
+
 ## 30.12.2026, 04:00: Vercel-Kosten nachgesehen (im Dashboard, nichts live)
 Gelesen im Abrechnungszeitraum 26.12.–26.01.: fest 40 $ im Monat (Pro 20 $ + „Flat Rate CDN 10M" 20 $). Vom 20-$-Guthaben nach vier Tagen 16,34 $ weg: Vercel Agent 6,03 $ (automatische Code-Prüfung jeder Pull-Anfrage bei forma.si), Deployment-Speicher 3,20 $ + Funktions-Speicher 2,35 $ (alte Stände aller Projekte, 30 Tage Aufbewahrung), Blob 2,49 $, Funktionen 1,90 $, Bauen 0,28 $. Anfragen: 6,0 Mio., davon 5,54 Mio. Stundello, fast alle am 26.–28.12. (3,1 / 2,0 / 0,85 Mio.), seit 29.12. rund 28.000 am Tag über alle Projekte. Woher die Flut kam, lässt sich nicht mehr nachlesen (Protokoll reicht 24 Stunden zurück).
 - Geändert: automatische Code-Prüfung des Vercel Agent aus (Agent → Code Reviews); gleichzeitige Builds für alle Projekte aus (Team → Build and Deployment).

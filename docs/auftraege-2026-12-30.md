@@ -11,6 +11,7 @@ Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen
   - Offen: forma.si baut weiter bei jedem Push (zuletzt 29.12., 23:32, anderer Chat). 20 Projekte haben „On-Demand Concurrent Builds" an.
   - Stefan selbst in Vercel: Spend Management setzen, On-Demand Concurrent Builds aus, bei forma.si automatische Builds aus.
 - [ ] A2 „Manchmal werd ich einfach aus der App geworfen" (29.12. 00:17).
+  - 30.12., 04:30, Ursache gefunden: Seit 28.12., 15:53 antwortet in Vercel stundello.com selbst, www.stundello.de leitet (308) dorthin. Die Apps riefen weiter www.stundello.de. iPhone: das Anmelde-Cookie gehört zur alten Adresse, nach der Weiterleitung fehlt es, also abgemeldet; nach neuem Anmelden lag es unter stundello.com, beim nächsten Start suchte die App es wieder unter der alten Adresse. Android folgt Weiterleitungen gar nicht, dort ging seitdem nichts (darum scheitert auch der Gerätetest bei „Demo ansehen"). Behoben im Code: iPhone, Android und Mac-App rufen jetzt stundello.com, die Anmeldung zieht am iPhone einmal mit. Wirkt erst mit neu gebauter App. Nicht auf einem Gerät geprüft.
   - 30.12.: Zwei Abmeldungen am 28.12. waren gewollt (neuer Schlüssel 13:32, neue Datenbank 15:20, steht in der Übergabe). Dazu gehärtet: die Sitzung wird gezielt gelesen statt über eine Liste, ein fehlender Datensatz wird einmal nachgeprüft. Nicht live. Kommt es danach wieder vor: Uhrzeit nennen, dann im Server-Log nachsehen.
 - [ ] A3 „Ich kriege hier keine Mails mehr" beim Code (28.12. 17:38). Im Bild steht die Adresse ohne r: dinbergerstefan8@…
   - 30.12. Ursache gefunden (Resend): Am 28.12., 17:37 ging der Code an die Adresse ohne r und kam als unzustellbar zurück. Alle Mails an die richtige Adresse sind angekommen. Offen: beim Tippen warnen, wenn die Adresse fast wie die zuletzt benutzte aussieht, und auf der Code-Seite sagen, wenn die Mail unzustellbar war.
@@ -54,6 +55,7 @@ Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen
 - [ ] D7 Fokus-Regeln: wer macht was am besten, an welchen Tagen. Beispiel: Injoy Mo/Di Kursräume, Kerstin Mi/Do die WCs, andere Fr die Sauna (29.12. 23:18).
 - [ ] D8 Konnektor: Text zum Kopieren, damit die fremde KI es gleich versteht. Man soll über den Konnektor in Stundello arbeiten können (29.12. 18:49, 18:51).
 - [ ] D9 Nirgends „schifta" zeigen, auch nicht in den Werkzeug-Namen des Konnektors. Warum geht Gemini nicht? (29.12. 12:11)
+  - 30.12.: Mögliche Ursache für Gemini: die Konnektor-Adresse zeigt auf www.stundello.de und wird weitergeleitet (siehe A2); ein POST übersteht das oft nicht. In Vercel muss NEXT_PUBLIC_APP_URL auf https://stundello.com stehen (Stefans Hand), danach neu verbinden. Nicht geprüft.
 - [ ] D10 Nello-Eingabe im Plan zu breit und unscheinbar (12:14). Nello-Fenster am Rechner größer und breiter (12:15).
 
 ## E. iPhone (und Android gleich)
