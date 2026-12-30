@@ -48,8 +48,7 @@ struct SiteBriefingCard: View {
             if allowed {
                 Card(padding: 20) {
                     VStack(alignment: .leading, spacing: 14) {
-                        (Text(T("Vor Ort bei %@.", site) + " ").foregroundStyle(Palette.ink)
-                            + Text(T("Das solltest du wissen.")).foregroundStyle(Palette.soft))
+                        Text("\(Text(T("Vor Ort bei %@.", site) + " ").foregroundStyle(Palette.ink))\(Text(T("Das solltest du wissen.")).foregroundStyle(Palette.soft))")
                             .font(.pt(22, .heavy))
                             .fixedSize(horizontal: false, vertical: true)
 

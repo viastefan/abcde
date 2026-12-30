@@ -618,7 +618,7 @@ struct PlanHead<Side: View>: View {
     var body: some View {
         HStack(spacing: 8) {
             // „Februar" dunkel, „2027" leise dahinter.
-            (Text(words.0).foregroundStyle(Palette.ink) + Text(words.1).foregroundStyle(Palette.faint)).font(.pt(19, .semibold)).tracking(-0.3)
+            Text("\(Text(words.0).foregroundStyle(Palette.ink))\(Text(words.1).foregroundStyle(Palette.faint))").font(.pt(19, .semibold)).tracking(-0.3)
                 .lineLimit(1).minimumScaleFactor(0.65).contentTransition(.opacity).frame(minHeight: 44).accessibilityAddTraits(.isHeader)
             Spacer(minLength: 4)
             side.layoutPriority(1)

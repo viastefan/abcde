@@ -50,8 +50,7 @@ struct LoginView: View {
                     SunkIcon(name: "logo", size: 54, sweep: loading).id(loading).frame(width: 42, alignment: .leading)
                     .padding(.bottom, 4)
                     if step == .email {
-                        (Text(T("Mit E-Mail anmelden") + ". ").foregroundStyle(Palette.ink)
-                            + Text(T("Wir schicken dir einen Code, ganz ohne Passwort.")).foregroundStyle(Palette.soft))
+                        Text("\(Text(T("Mit E-Mail anmelden") + ". ").foregroundStyle(Palette.ink))\(Text(T("Wir schicken dir einen Code, ganz ohne Passwort.")).foregroundStyle(Palette.soft))")
                             // Genau so groß wie die Begrüßung auf „Heute" (Stefan, 26.12.2026, 12:42).
                             .font(.pt(29, .heavy))
                             .tracking(-0.9)

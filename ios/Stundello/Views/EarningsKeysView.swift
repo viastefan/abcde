@@ -289,7 +289,7 @@ struct KeysView: View {
                     GlowHead(icon: "schluessel", tone: PageTone.keys, iconSize: 136) {
                         VStack(alignment: .leading, spacing: 14) {
                             VStack(alignment: .leading, spacing: 1) {
-                                (Text(verbatim: "\(items.count - out)").font(.fixed(40, .heavy)).tracking(-1) + Text(verbatim: " " + T("von %d im Kasten", items.count)).font(.fixed(20, .semibold))).lineLimit(1).minimumScaleFactor(0.8)
+                                Text("\(Text(verbatim: "\(items.count - out)").font(.fixed(40, .heavy)).tracking(-1))\(Text(verbatim: " " + T("von %d im Kasten", items.count)).font(.fixed(20, .semibold)))").lineLimit(1).minimumScaleFactor(0.8)
                                 Text(out == 0 ? T("Alle sind da.") : out == 1 ? T("1 ist gerade unterwegs.") : T("%d sind gerade unterwegs.", out)).font(.pt(15, .medium)).opacity(0.86)
                             }
                             if items.count <= 24 {

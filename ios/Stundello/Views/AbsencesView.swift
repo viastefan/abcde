@@ -731,7 +731,7 @@ struct NewAbsenceSheet: View {
         case .krank: a = T("Gute Besserung."); b = T("Bis wann bist du krank?")
         case .sonstiges: a = T("Wann bist du weg?"); b = T("Schreib kurz dazu, warum.")
         }
-        return Text(a).foregroundStyle(Palette.ink) + Text(" ") + Text(b).foregroundStyle(Palette.soft)
+        return Text("\(Text(a).foregroundStyle(Palette.ink)) \(Text(b).foregroundStyle(Palette.soft))")
     }
 
     var body: some View {

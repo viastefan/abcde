@@ -759,7 +759,7 @@ struct EveningWalk: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                (Text(ideas == nil ? T("Einmal durchgehen.") : T("Das schlägt Nello vor.")).foregroundStyle(Palette.ink) + Text(" ") + Text(ideas == nil ? T("Nello sagt, was morgen zuerst dran ist.") : T("Du kannst es danach noch verschieben.")).foregroundStyle(Palette.soft))
+                Text("\(Text(ideas == nil ? T("Einmal durchgehen.") : T("Das schlägt Nello vor.")).foregroundStyle(Palette.ink)) \(Text(ideas == nil ? T("Nello sagt, was morgen zuerst dran ist.") : T("Du kannst es danach noch verschieben.")).foregroundStyle(Palette.soft))")
                     .font(.pt(28, .heavy)).tracking(-0.7).fixedSize(horizontal: false, vertical: true)
                 if let ideas { proposal(ideas) } else { capture }
                 if let e = model.error { Text(e).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }

@@ -281,10 +281,7 @@ struct TodayContainer: View {
                         if !list.isEmpty {
                             // Zahl und Wort sind EIN Satz auf einer Grundlinie, mit normalem Wortabstand (Stefan, 26.12.2026, 11:01).
                             // Die Zahl zählt beim Erscheinen einmal hoch (24.12.2026); mit „Bewegung reduzieren" steht sie sofort da.
-                            (Text(shown >= 60 ? String(format: "%d:%02d", shown / 60, shown % 60) : "\(shown)")
-                                .font(.fixed(40, .heavy)).tracking(-1).foregroundStyle(Palette.ink)
-                             + Text(verbatim: " ").font(.fixed(20, .semibold))
-                             + Text(isLead && (state.company?.members?.items.count ?? 0) > 1 ? (shown >= 60 ? T("Std. selbst gearbeitet") : T("Min. selbst gearbeitet")) : (shown >= 60 ? T("Std. gearbeitet") : T("Min. gearbeitet"))).font(.fixed(20, .semibold)).foregroundStyle(Palette.soft))
+                            Text("\(Text(shown >= 60 ? String(format: "%d:%02d", shown / 60, shown % 60) : "\(shown)").font(.fixed(40, .heavy)).tracking(-1).foregroundStyle(Palette.ink))\(Text(verbatim: " ").font(.fixed(20, .semibold)))\(Text(isLead && (state.company?.members?.items.count ?? 0) > 1 ? (shown >= 60 ? T("Std. selbst gearbeitet") : T("Min. selbst gearbeitet")) : (shown >= 60 ? T("Std. gearbeitet") : T("Min. gearbeitet"))).font(.fixed(20, .semibold)).foregroundStyle(Palette.soft))")
                                 .lineLimit(1).minimumScaleFactor(0.8)
                                 .task(id: total) { await countUp(to: total) }
                         }
