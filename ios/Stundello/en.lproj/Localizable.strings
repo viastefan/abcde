@@ -2999,3 +2999,13 @@
 "Du kannst starten." = "You can start.";
 "Deine Leitung schaut drauf." = "Your manager is looking at it.";
 "Sobald sie antwortet, steht es hier und du bekommst eine Mitteilung." = "As soon as they answer you will see it here and get a notification.";
+"Bis 1 km" = "Up to 1 km";
+"Die Schicht startet im Umkreis von einem Kilometer. Wer weiter weg ist, fragt dich nach einer Freigabe." = "Shifts start within one kilometre. Anyone further away asks you for approval.";
+"Die Schicht startet nur direkt am Objekt. Wer weiter weg ist, fragt dich nach einer Freigabe." = "Shifts only start right at the site. Anyone further away asks you for approval.";
+"Die Schicht startet überall. Ein Start weit weg vom Objekt wird nur markiert." = "Shifts start anywhere. A start far from the site is only marked.";
+"Ein Punkt beim Start und einer beim Ende. Dazwischen nur mit Live-Standort. Nie im Hintergrund." = "One point at the start and one at the end. In between only with live location. Never in the background.";
+"Für die ganze Firma" = "For the whole company";
+"Innerhalb gilt ein Start als „am Objekt“. Bei „Am Objekt“ ist das auch die Grenze für den Start." = "Inside, a start counts as “at the site”. With “At the site” this is also the limit for starting.";
+"Was das Team gewählt hat" = "What the team chose";
+"Wo eine Schicht starten darf" = "Where a shift may start";
+"Überall" = "Anywhere";

@@ -532,11 +532,13 @@ struct CompanyInfo: Decodable, Equatable {
     var industry: String?
     /// Die Firma verlangt den Standort beim Schichtstart von Angestellten (Vorgabe: an).
     var locationRequired: Bool?
+    /// Wo eine Schicht starten darf: "objekt", "km" (bis 1 km) oder "frei" (lib/startgate).
+    var startRule: String?
     /// Ob diese Pflicht für mich gilt: nicht für die Leitung, nicht in der Beispiel-Firma.
     var mustLocate: Bool?
 
     static func == (lhs: CompanyInfo, rhs: CompanyInfo) -> Bool {
-        lhs.id == rhs.id && lhs.name == rhs.name && lhs.industry == rhs.industry && lhs.tarif == rhs.tarif && lhs.meinTarif == rhs.meinTarif && lhs.tarifVon == rhs.tarifVon && lhs.locationRequired == rhs.locationRequired && lhs.mustLocate == rhs.mustLocate && (lhs.sites?.items ?? []) == (rhs.sites?.items ?? [])
+        lhs.id == rhs.id && lhs.name == rhs.name && lhs.industry == rhs.industry && lhs.tarif == rhs.tarif && lhs.meinTarif == rhs.meinTarif && lhs.tarifVon == rhs.tarifVon && lhs.locationRequired == rhs.locationRequired && lhs.startRule == rhs.startRule && lhs.mustLocate == rhs.mustLocate && (lhs.sites?.items ?? []) == (rhs.sites?.items ?? [])
     }
 }
 

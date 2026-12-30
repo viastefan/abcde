@@ -44,7 +44,7 @@ export default function StartReleases() {
           <p>{[w.site, w.distanceM ? t("wo.away", { d: farText(w.distanceM) }) : ""].filter(Boolean).join(", ")}</p>
           <h3>{t("weit.l.title", { name: w.userName.split(" ")[0] })}</h3>
           <ul><li>{w.note ? `${w.whyText}: ${w.note}` : w.whyText}</li></ul>
-          <div className="kw-keys">
+          <div className="kw-keys kw-weit">
             <button type="button" disabled={!!busy} onClick={() => void decide(w.id, false)}>{t("weit.l.no")}</button>
             {w.canPin
               ? <button type="button" className="is-main" disabled={!!busy} onClick={() => void decide(w.id, true, true)}>{t("weit.l.pin")}</button>

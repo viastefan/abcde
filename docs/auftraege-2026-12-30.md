@@ -12,6 +12,7 @@ Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen
   - Stefan selbst in Vercel: Spend Management setzen, On-Demand Concurrent Builds aus, bei forma.si automatische Builds aus.
 - [ ] A2 „Manchmal werd ich einfach aus der App geworfen" (29.12. 00:17).
 - [ ] A3 „Ich kriege hier keine Mails mehr" beim Code (28.12. 17:38). Im Bild steht die Adresse ohne r: dinbergerstefan8@…
+  - 30.12. Ursache gefunden (Resend): Am 28.12., 17:37 ging der Code an die Adresse ohne r und kam als unzustellbar zurück. Alle Mails an die richtige Adresse sind angekommen. Offen: beim Tippen warnen, wenn die Adresse fast wie die zuletzt benutzte aussieht, und auf der Code-Seite sagen, wenn die Mail unzustellbar war.
 - [x] A4 Standort stimmt nicht: steht am Parkplatz vom Injoy, App sagt 2,3 km (29.12. 22:11). Objekt hat nur „Altötting" als Adresse.
   - 30.12.: Die Ortsmitte ist kein Punkt mehr, iPhone misst frisch. Auf main, nicht live. Sein Objekt „Injoy" braucht einmal „Punkt hierher setzen".
 - [ ] A5 Objekt-Suche findet „Injoy Altötting" nicht (28.12. 23:36). Ein Tipp auf den Standort füllt alles aus. Nello liest Angaben aus PDFs.
@@ -27,6 +28,7 @@ Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen
 - [x] B2 Ist man zu weit weg: anzeigen und fragen, was los ist und warum man nicht vor Ort ist. Standort auswerten.
   - 30.12.: Blatt „Nicht am Objekt" mit fertigen Antworten, Freigabe durch die Leitung.
 - [ ] B3 Neues, einfaches Blatt „Standort bei Schichten": aktuell zu viel und unübersichtlich (29.12. 14:33, 22:21).
+  - 30.12.: iPhone neu (kein großes Bild mehr, Auswahl statt Absätze, Team und Umkreise klappen auf). Nicht auf dem Gerät geprüft. Offen: Android.
   - 30.12.: Web neu (eine Karte für mich, eine für die Firma, Rest klappt auf). Offen: iPhone und Android.
 - [ ] B4 „Zeiten freigeben", „Lohn und Zeiten", „Team live" (Karte leer) schöner und passender (29.12. 22:19–22:21). Thema Stunden besser beleuchten (16:51).
 

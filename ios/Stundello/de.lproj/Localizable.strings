@@ -2999,3 +2999,13 @@
 "Du kannst starten." = "Du kannst starten.";
 "Deine Leitung schaut drauf." = "Deine Leitung schaut drauf.";
 "Sobald sie antwortet, steht es hier und du bekommst eine Mitteilung." = "Sobald sie antwortet, steht es hier und du bekommst eine Mitteilung.";
+"Bis 1 km" = "Bis 1 km";
+"Die Schicht startet im Umkreis von einem Kilometer. Wer weiter weg ist, fragt dich nach einer Freigabe." = "Die Schicht startet im Umkreis von einem Kilometer. Wer weiter weg ist, fragt dich nach einer Freigabe.";
+"Die Schicht startet nur direkt am Objekt. Wer weiter weg ist, fragt dich nach einer Freigabe." = "Die Schicht startet nur direkt am Objekt. Wer weiter weg ist, fragt dich nach einer Freigabe.";
+"Die Schicht startet überall. Ein Start weit weg vom Objekt wird nur markiert." = "Die Schicht startet überall. Ein Start weit weg vom Objekt wird nur markiert.";
+"Ein Punkt beim Start und einer beim Ende. Dazwischen nur mit Live-Standort. Nie im Hintergrund." = "Ein Punkt beim Start und einer beim Ende. Dazwischen nur mit Live-Standort. Nie im Hintergrund.";
+"Für die ganze Firma" = "Für die ganze Firma";
+"Innerhalb gilt ein Start als „am Objekt“. Bei „Am Objekt“ ist das auch die Grenze für den Start." = "Innerhalb gilt ein Start als „am Objekt“. Bei „Am Objekt“ ist das auch die Grenze für den Start.";
+"Was das Team gewählt hat" = "Was das Team gewählt hat";
+"Wo eine Schicht starten darf" = "Wo eine Schicht starten darf";
+"Überall" = "Überall";

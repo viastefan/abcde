@@ -2801,3 +2801,13 @@
 "Du kannst starten." = "Możesz zacząć.";
 "Deine Leitung schaut drauf." = "Kierownik to sprawdza.";
 "Sobald sie antwortet, steht es hier und du bekommst eine Mitteilung." = "Gdy odpowie, zobaczysz to tutaj i dostaniesz powiadomienie.";
+"Bis 1 km" = "Do 1 km";
+"Die Schicht startet im Umkreis von einem Kilometer. Wer weiter weg ist, fragt dich nach einer Freigabe." = "Zmiana zaczyna się w promieniu kilometra. Kto jest dalej, prosi Cię o zgodę.";
+"Die Schicht startet nur direkt am Objekt. Wer weiter weg ist, fragt dich nach einer Freigabe." = "Zmiana zaczyna się tylko na samym obiekcie. Kto jest dalej, prosi Cię o zgodę.";
+"Die Schicht startet überall. Ein Start weit weg vom Objekt wird nur markiert." = "Zmiana zaczyna się wszędzie. Start daleko od obiektu jest tylko oznaczany.";
+"Ein Punkt beim Start und einer beim Ende. Dazwischen nur mit Live-Standort. Nie im Hintergrund." = "Jeden punkt na starcie i jeden na końcu. Pomiędzy tylko z lokalizacją na żywo. Nigdy w tle.";
+"Für die ganze Firma" = "Dla całej firmy";
+"Innerhalb gilt ein Start als „am Objekt“. Bei „Am Objekt“ ist das auch die Grenze für den Start." = "W tym promieniu start liczy się jako „na obiekcie”. Przy „Na obiekcie” to także granica startu.";
+"Was das Team gewählt hat" = "Co wybrał zespół";
+"Wo eine Schicht starten darf" = "Gdzie może zacząć się zmiana";
+"Überall" = "Wszędzie";
