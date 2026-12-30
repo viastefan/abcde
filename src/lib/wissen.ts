@@ -158,6 +158,19 @@ export type Article = { slug: string; title: string; text: string; img: string; 
 
 export const ARTICLES: Article[] = [
   {
+    slug: "objekt-oder-zugang-beenden", title: "Objekt oder Zugang beenden: Erst sehen, was noch im Plan steht", text: "Ein Kunde kündigt, eine Kollegin geht. In der iPhone-App zeigt Stundello jetzt vor dem Ende, wie viele geplante Einsätze daran hängen. Du sagst sie ab oder verlegst sie.", img: "/screens/kalender.png", tag: "Neu in Stundello", date: "30. Dezember 2026", iso: "2026-12-30",
+    body: [
+      { p: "Ein Kunde kündigt den Reinigungsvertrag. Oder eine Kollegin verlässt die Firma. Im Plan stehen aber noch Einsätze für die nächsten Wochen. Bisher blieben sie dort stehen, und niemand bekam Bescheid. In der iPhone-App zeigt Stundello jetzt vor dem Ende, was noch daran hängt." },
+      { h: "Erst die Vorschau", p: "Die Leitung öffnet das Objekt und wählt im Plus-Menü „Objekt beenden“. Bei einer Person geht es über die Team-Liste: lange auf die Person drücken, dann „Zugang beenden“. Bevor etwas endet, zeigt ein Blatt:", list: ["wie viele geplante Einsätze ab heute daran hängen", "beim Objekt: wer aus dem Team betroffen ist", "ob gerade eine Schicht läuft. Dann geht es erst weiter, wenn sie beendet ist."] },
+      { h: "Absagen oder verlegen", p: "Für die geplanten Einsätze gibt es zwei Wege. „Absagen“ nimmt sie ab heute aus dem Plan. „Verlegen“ gibt sie weiter: beim Objekt an ein anderes Objekt, die Zeiten bleiben gleich. Bei einer Person an eine Kollegin oder einen Kollegen. Überschneidet sich dabei ein Einsatz mit dem Plan der Person, die übernimmt, geht er nicht mit. Schau danach kurz in den Plan." },
+      { h: "Wer Bescheid bekommt", list: ["Endet ein Objekt, bekommt jede betroffene Person einen Hinweis: abgesagt oder an welches Objekt verlegt.", "Ist am Objekt ein Auftraggeber hinterlegt, erfährt auch er vom Ende.", "Wer Einsätze einer anderen Person übernimmt, bekommt einen Hinweis mit der Anzahl.", "Die Person, deren Zugang endet, bekommt den Hinweis „Zugang beendet“."] },
+      { h: "Was bleibt", p: "Gearbeitete Zeiten und Protokolle bleiben bei der Firma. Das steht auch im Blatt. Ein beendetes Objekt verschwindet aus den aktiven Listen, gelöscht wird es nicht. Angefasst wird nur der Plan ab heute." },
+      { h: "Zugang beenden ist keine Kündigung", p: "Das Blatt beendet nur den Zugang zur App. Am Arbeitsvertrag ändert es nichts. In Deutschland braucht die Kündigung eines Arbeitsverhältnisses die Schriftform, also ein Blatt Papier mit eigenhändiger Unterschrift. Eine E-Mail oder SMS reicht dafür nicht. So erklärt es die IHK zu § 623 BGB. Stundello weist beim Beenden darauf hin und kündigt nichts von selbst." },
+      { p: "In Stundello planst du die Einsätze je Objekt, und die Putzfeen sehen sie in der App. Endet ein Objekt oder geht jemand, ist der Plan danach in einem Schritt aufgeräumt. Die Vorschau gibt es zuerst in der iPhone-App." },
+      { link: { label: "IHK Konstanz: Schriftform bei Kündigung und Aufhebungsvertrag", url: "https://www.ihk.de/konstanz/recht-und-steuern/arbeitsrecht/beendigung-von-arbeitsverhaeltnissen/schriftform-1671704" } },
+    ],
+  },
+  {
     slug: "einladung-mit-code", title: "Einladung mit Code: Das Konto entsteht in einem Schritt", text: "In der Einladungs-Mail steht jetzt ein 6-stelliger Code. Name und Code eingeben, und die neue Person ist im Team. Eine zweite Mail braucht es dafür nicht mehr.", img: "/screens/heute.png", tag: "Neu in Stundello", date: "26. Dezember 2026", iso: "2026-12-26",
     body: [
       { p: "Eine neue Kollegin fängt an, und sie soll ihre Schichten am ersten Tag in der App sehen. Bisher lief das so: Einladung öffnen, mit der E-Mail-Adresse anmelden, auf eine zweite Mail mit dem Anmelde-Code warten. Genau an dieser Stelle blieben manche hängen. Jetzt steht der Code gleich in der Einladung." },
