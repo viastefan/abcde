@@ -34,6 +34,8 @@ import { tasksFor } from "@/lib/task-index";
 import { byPriority, withRooms } from "@/lib/task-rooms";
 import { shiftsAt } from "@/lib/workdata";
 import { takeAiCall, usedToday } from "@/lib/ai/usage";
+import { clientFacts, clientPrompt, clientRules } from "@/lib/ai/client-ask";
+import { isClientOf } from "@/lib/client-gate";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
 import { decodeText, readTable } from "@/lib/import/files";
@@ -68,10 +70,9 @@ export async function POST(req: Request) {
   if (!company) {
     return NextResponse.json({ error: "Die KI steuert deine Firma — lege zuerst eine an oder tritt einer bei." }, { status: 400 });
   }
-  if ((me.memberRole || "worker") === "client" && company.ownerEmail !== me.email.toLowerCase()) {
-    return NextResponse.json({ error: "Als Auftraggeber siehst du Kontrollen und Berichte — die KI-Steuerung ist dem Team vorbehalten." }, { status: 403 });
-  }
   const body = await req.json().catch(() => ({}));
+  // Auftraggeber: eigener, reiner Lese-Weg ohne Werkzeuge (M23). Sie kommen nie bis zu den Team-Daten und -Aktionen darunter.
+  if (isClientOf(me, company)) return answerClient(me, company, body);
   const ctx = await contextFromUser(me, company);
   const plan = aiPlanOf(company);
 
@@ -236,6 +237,32 @@ export async function POST(req: Request) {
     messages.push({ role: "user", content: results });
   }
   return NextResponse.json({ error: "Die KI hat zu viele Schritte gebraucht — bitte einfacher formulieren." }, { status: 502 });
+}
+
+async function answerClient(me: StoredUser, company: Company, body: { text?: unknown; history?: unknown }) {
+  const plan = aiPlanOf(company);
+  const typed = typeof body.text === "string" ? body.text.trim().slice(0, 2000) : "";
+  if (!typed) return NextResponse.json({ error: "Bitte etwas eingeben." }, { status: 400 });
+  if (ownHealth(typed)) return NextResponse.json({ mode: "daten", plan: planInfo(plan), reply: "Das gebe ich an kein Sprachmodell weiter. Schreib es bitte direkt deiner Leitung." });
+  const lang = await getServerLang();
+  const facts = await clientFacts(me, company);
+  const plain = () => NextResponse.json({ mode: "daten", plan: planInfo(plan), reply: clientRules(typed, facts, lang) });
+  const resolved = await resolveAiKey(me.email);
+  if (!resolved || !(await takeAiCall(company.id, plan.dailyLimit))) return plain();
+  const messages: AnthropicMessage[] = [];
+  for (const h of Array.isArray(body.history) ? body.history.slice(-12) : []) {
+    const role = h?.role === "assistant" ? "assistant" : h?.role === "user" ? "user" : null;
+    const content = typeof h?.text === "string" ? h.text.trim().slice(0, 2000) : "";
+    const prev = messages[messages.length - 1];
+    if (!role || !content || ownHealth(content) || (!prev && role !== "user")) continue;
+    if (prev && prev.role === role) prev.content = `${prev.content}\n\n${content}`;
+    else messages.push({ role, content });
+  }
+  if (messages[messages.length - 1]?.role === "user") messages.pop();
+  messages.push({ role: "user", content: typed });
+  const res = await callAnthropic({ key: resolved.key, tier: TASK_TIER.ask, meter: { companyId: company.id, kind: "ask" }, body: { max_tokens: 700, system: clientPrompt(me, company, facts, berlinToday()), messages } });
+  const reply = res.ok ? textOf(res.data) : "";
+  return reply ? NextResponse.json({ mode: "ki", source: resolved.source, reply, actions: [], plan: planInfo(plan) }) : plain();
 }
 
 /**

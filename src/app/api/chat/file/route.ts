@@ -6,7 +6,7 @@ export const maxDuration = 60;
 
 /** Ein Stück einer Datei hochladen (lib/chat-files). Antwort `{ file }` erst nach dem letzten Stück. */
 export async function POST(req: Request) {
-  const ctx = await chatContext();
+  const ctx = await chatContext({ clients: true });
   if ("error" in ctx) return ctx.error;
   if (!ctx.company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 400 });
   const b = await req.json().catch(() => ({}));
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
 
 /** Anhang öffnen: nur wer im Gespräch ist. */
 export async function GET(req: Request) {
-  const ctx = await chatContext();
+  const ctx = await chatContext({ clients: true });
   if ("error" in ctx) return ctx.error;
   const q = new URL(req.url).searchParams;
   const id = q.get("id");
