@@ -165,3 +165,35 @@ Reihenfolge: Server und Web lokal mit Prüfskript, dann iPhone, dann Android.
 - [x] L11 Aufgabe anlegen: Taste blieb grau, wenn „Für wen“ fehlte, ohne Hinweis (03:56). Jetzt drückbar, sobald ein Titel steht; fehlt die Person, klappt „Für wen“ auf mit Hinweis. iPhone. Offen: Nello soll die Person mit ausfüllen oder gezielt fragen.
 - 30.12., 03:58: Die Schnellzugriffe oben auf „Heute“ am Rechner (Rundgang, Nachtragen, Abwesenheiten, Material, Aufgaben, Alle anzeigen) gefallen Stefan so. Bleiben, wie sie sind; F5 (Schnellzugriff als Karte rechts) entfällt damit.
 - [ ] L12 Rechner: aus dem Einsatz-Fenster im Plan kam man nicht zurück in den Tag; alle Fenster breiter und schöner (03:58). Web: Pfeil zurück im Plan, Fenster 520/680 px, Regel in AGENTS.md. Typen geprüft, noch nicht im Browser angesehen. Offen: andere Stellen mit Fenster-im-Fenster, „schöner“.
+
+## M. Aufträge 30.12., 03:59 bis 05:01 (alle neu, Stand: offen, wenn nichts dabeisteht)
+
+- [ ] M1 (03:59) Karte der Person: Beim Anmelden schickt oder unterschreibt die Reinigungskraft, was die Leitung verlangt (Vertrag usw.). Auf Papier übergeben geht auch: Foto davon. Alles sammelt sich an ihrer Karte mit QR-Code, als Nachweis. Auf der Website eine Unterseite, mit Code zugänglich (nach Support-Anfrage), jede Person findet dort nur ihre Daten, stark gesichert. Karte für Kraft und Leitung schlauer nutzen, ausbauen.
+- [ ] M2 (04:00) Nachtragen am iPhone: Frage „Warum fehlt die Zeit?" mit den Antworten besser in das Nello-Feld darüber einbauen. Antworten geht nicht: „Das habe ich nicht verstanden".
+- [ ] M3 (04:01) Vertrag schicken (Vorlage mit Lücken) weiterbauen. Verträge und alles, was zum Objekt gehört, immer am Objekt ablegen.
+- [ ] M4 (04:02) Umsatz der Leitung: wie wird er bisher festgelegt? Logischer machen.
+- [ ] M5 (04:03) Fragen: zweite Leitung einladen (zweiter Chef), als Leitung in die Sicht der Kraft wechseln, als Leitung selbst Schichten machen: Logik klären und bauen.
+- [ ] M6 (04:05) Vertrag unterschreiben als Kraft einfacher: ein Tipp und ein Unterschrift-Feld.
+- [ ] M7 (04:06) Widget ist leer und hässlich: je nach Konto mit Logik, aktuelle Schicht, sofort starten, echtes Logo.
+- [ ] M8 (04:07) Dokumente: „Abgelehnt" in Rot.
+- [ ] M9 (04:10) Regel: Steht man auf einer Unterseite von „Mehr", führt ein Tipp auf „Mehr" in der Leiste eine Ebene zurück. Gilt für alle Reiter.
+- [ ] M10 (04:12) Schnellzugriff neu ordnen: Material, Melden (wird Beanstanden), Nachtragen, Plan, Abwesenheit usw.
+- [ ] M11 (04:13) „Noch eine Schicht starten" weg, wenn nichts mehr geplant ist. Nur wer im Marktplatz angemeldet ist, sieht stattdessen „Neue Schicht suchen".
+- [ ] M12 (04:14) Krank melden: Arztschein gleich mitscannen.
+- [ ] M13 (04:14) Alle Bilder und Standorte der Objekte sind ungenau.
+- [ ] M14 (04:16) Material: Verlauf Gemeldet, Bestellt, Ist da schöner animieren. Nach einem Tag „Ist da" in die Historie. Bei der Kraft schön animiert, wenn es da ist.
+- [ ] M15 (04:19) Einladung im Browser: Seite moderner. Der Code 202739 aus der Einladungs-Mail wird als falsch abgelehnt, er will als Leitung zu Hid. Code-Felder: Ränder abgeschnitten.
+- [ ] M16 (04:20) Sieht die Leitung, dass die Einladung angenommen wurde: oben im Blatt kreisen die Bilder des ganzen Teams, nicht nur zwei.
+- [ ] M17 (04:21) Vertrag abgelehnt: neuen Vertrag direkt mit Nello bearbeiten und schicken.
+- [ ] M18 (04:22) E-Mail-Feld: Vorschläge des iPhones zulassen (gespeicherte Adressen).
+- [ ] M19 (04:23) Erinnerungen: nichts abkürzen („Bevor sie be…", „30…"), lieber weniger Text, Erklärung per Tipp im Blatt. Manche standardmäßig aus.
+- [ ] M20 (04:23) Auftraggeber kann auf die Einladung nicht antworten („Der Team-Chat läuft über deine Firma").
+- [ ] M21 (04:25) Auftraggeber: im Browser angenommen, in der App „Noch keine Objekte". Einladung muss in der App noch einmal zum Betreten erscheinen, dann alles live einblenden. Auftraggeber-Sicht ausbauen.
+- [ ] M22 (04:25) Profil und „So sehen dich andere" viel schöner. Dort steht „Teammitglied" statt der echten Rolle (Auftraggeber, Leitung, Position).
+- [ ] M23 (04:26) Auftraggeber dürfen Nello voll nutzen, mit Konnektoren; Suche fehlt bei ihnen.
+- [ ] M24 (04:27) Bei der Leitung ist der Auftraggeber nicht mit dem Objekt verknüpft. Leitung kann jederzeit Kräfte oder Auftraggeber zu einem bestehenden oder neuen Objekt hinzufügen, mit Einladung, und in deren App ist alles fertig eingerichtet.
+- [ ] M25 (04:28) Blatt „Räume nach Priorität": Kopf ist grau und klein, sieht kaputt aus.
+- [ ] M26 (04:29) E-Mails moderner, viel weniger Blau.
+- [ ] M27 (04:31) Zeiten freigeben: Hinweise („2,3 km vom Objekt entfernt angefangen") kleiner, nicht fett, über die ganze Breite, markiert.
+- [ ] M28 (04:31) Profil-Blatt beim Antippen: Inhalt klebt oben, darunter leer; Rolle fehlt.
+- [ ] M29 (04:33) Schicht-Blatt im Plan sieht schlecht aus. Viele Blätter: Griff und Größe falsch.
