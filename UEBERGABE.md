@@ -5,6 +5,12 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., 0:15 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Fotoreihen: drei neue Bilder von Stefan (transporter-handy, buero-plan, glasfassade in public/photos/neu) ersetzen einsatz-anfahrt-1, glas-reinigung-1 und fenster-reinigung-1. Die alten Dateien liegen noch da.
+- Behälter hinter dem App-Fenster: Weiß mit ganz hellem Blau statt kräftigem Blau (lib/seide.ts), die Wellen bleiben.
+- App im Fenster wie die echte neue App: weiße Leiste mit mehr Einträgen (Nachrichten, Zeiten, Bereiche, Aufgaben, Büro, Wissen, KI verbinden sind nur Bild), Schnellwege unter dem Gruß, Inhalt auf zartem Grau mit weißen Karten, Blau für Knopf und Zeitbalken. Texte kommen aus den vorhandenen App-Schlüsseln.
+
 ## Stand 30.12., 23:30 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
 
 - Abstände: alle Abschnitte schmaler (--rand, --breit in neu.module.css), Überschriften etwas heller (--kopf), kleiner und kräftiger.

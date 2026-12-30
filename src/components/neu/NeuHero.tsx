@@ -21,7 +21,7 @@ export default async function NeuHero() {
   const { t, locale } = await getServerT();
   const saetze = [1, 2, 3, 4, 5].map((i) => t(`site.neu.s${i}`)), zeilen = saetze.map((x) => x.split("|").length);
   const [vor, nach] = t("site.hero.with").split("{a}"), wer = KI.filter((k) => k in FARBE);
-  const app = { ...Object.fromEntries(APP.map((k) => [k, t(`site.neu.app.${k}`)])), plan: t("site.hb.plan"), team: t("site.hb.team"), objekte: t("site.hb.objekte"), start: t("site.szene.schicht.btn") };
+  const app = { ...Object.fromEntries(APP.map((k) => [k, t(`site.neu.app.${k}`)])), plan: t("site.hb.plan"), team: t("site.hb.team"), objekte: t("site.hb.objekte"), start: t("site.szene.schicht.btn"), post: t("tab.inbox"), zeiten: t("hub.times"), bereiche: t("nav.areas"), buero: t("hub.office"), wissen: t("section.learn"), rundgang: t("section.walk"), nachtragen: t("hub.nachtrag"), abwesend: t("nav.absences"), material: t("nav.material"), ki: t("nav.connectAi") };
   return (
     <Verwandlung aria={t("site.hb.aria")} app={app} locale={locale}>
     <section className={s.hero} style={{ "--frei": Math.max(...zeilen) - zeilen[0] } as CSSProperties}>

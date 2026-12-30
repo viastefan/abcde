@@ -110,6 +110,8 @@ export default function NeuApp({ t, locale, form }: { t: AppTexte; locale: strin
     <button type="button" key={k} data-ziel={`n-${k}`} aria-current={ansicht === k ? "page" : undefined} onClick={() => setAnsicht(k)}><Z d={ZEICHEN[k]} />{wort}</button>
   );
 
+  const stumm = (d: string, wort: string) => <span className={a.stumm} aria-hidden><Z d={d} />{wort}</span>;
+
   return (
     <div ref={ref} className={a.app} data-form={form} data-neu-app-ansicht={ansicht}>
       <span className={a.status} aria-hidden><b>13:38</b><i /><span><i /><i /><i /></span></span>
@@ -119,10 +121,17 @@ export default function NeuApp({ t, locale, form }: { t: AppTexte; locale: strin
         <span className={a.suche} aria-hidden><Z d="M9 14.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM13 13l3.5 3.5" />{t.suche}<kbd>⌘K</kbd></span>
         <nav>
           {knopf("heute", t.heute)}
+          {stumm("M10 16.5a1.6 1.6 0 0 0 1.6-1.4H8.4A1.6 1.6 0 0 0 10 16.5zM5 13.5h10c-.9-1-1.4-2-1.4-3.6V8.6a3.6 3.6 0 0 0-7.2 0v1.3c0 1.6-.5 2.6-1.4 3.6z", t.post)}
           {knopf("plan", t.plan)}
-          {knopf("team", t.team)}
+          {stumm("M10 16.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM10 6.5V10l2.3 1.5", t.zeiten)}
+          <small>{t.bereiche}</small>
           {knopf("objekte", t.objekte)}
+          {stumm("M5.5 3.5h9a.5.5 0 0 1 .5.5v12a.5.5 0 0 1-.5.5h-9A.5.5 0 0 1 5 16V4a.5.5 0 0 1 .5-.5zM7.5 7.5h5M7.5 10.5h5M7.5 13.5h3", t.aufgaben)}
+          {knopf("team", t.team)}
+          {stumm("M6 3.5h5.5L15 7v9a.5.5 0 0 1-.5.5H6a.5.5 0 0 1-.5-.5V4A.5.5 0 0 1 6 3.5zM11.5 3.5V7H15M8 10.5h4.5M8 13.5h4.5", t.buero)}
+          {stumm("M3.5 6a.5.5 0 0 1 .5-.5h3.6l1.6 1.8H16a.5.5 0 0 1 .5.5V15a.5.5 0 0 1-.5.5H4a.5.5 0 0 1-.5-.5z", t.wissen)}
         </nav>
+        <span className={a.kiZeile} aria-hidden><Z d="M8.5 11.5a3 3 0 0 0 4.2 0l2.6-2.6a3 3 0 0 0-4.2-4.2l-.9.9M11.5 8.5a3 3 0 0 0-4.2 0l-2.6 2.6a3 3 0 0 0 4.2 4.2l.9-.9" />{t.ki}</span>
         <span className={a.ich}>{kopf(2)}<span><b>Petra Beispiel</b><small>Demo Reinigung GmbH</small></span></span>
       </aside>
 
@@ -130,6 +139,7 @@ export default function NeuApp({ t, locale, form }: { t: AppTexte; locale: strin
         {ansicht === "heute" && (
           <div className={a.blatt} key="heute">
             <h2>{t.gruss} <span>{t.gruss2}</span></h2>
+            <p className={a.chips} aria-hidden>{([[t.rundgang], [t.nachtragen], [t.abwesend, "1"], [t.material], [t.aufgaben, "4"]] as [string, string?][]).map(([w, n]) => <span key={w}>{w}{n && <i>{n}</i>}</span>)}</p>
             <div className={a.zwei}>
               <section className={a.karte}>
                 <small>{t.heute}, {datum}</small>
