@@ -10,7 +10,7 @@
   .kopf :global(.neu-start.neu-start) { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 99px; background: var(--taste); color: #fff; font-size: 15px; font-weight: 580; letter-spacing: -.012em; white-space: nowrap; }
   .kopf :global(header .site-burger.site-burger.site-burger) { width: 40px; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--tinte) !important; }
 }
-@media (max-width: 639px) { .kopf :global(.site-brand .wort) { display: none; } .kopf.kopf :global(.site-brand .s-flach.s-flach) { height: 41px !important; /* die alte Kopfzeile verkleinert das Logo am Handy zweimal (zoom .78 und .8): sichtbar bleiben 26 px, so hoch wie das Schild daneben */ } .kopf :global(header .site-nav-in.site-nav-in) { height: 58px !important; padding-top: 0 !important; padding-bottom: 0 !important; } .kopf :global(:is(.scj, .scj-btn, .ist-code)) { display: none !important; } }
+@media (max-width: 639px) { .kopf :global(.site-brand .wort) { display: none; } .kopf.kopf :global(.site-brand .s-flach.s-flach) { height: 36px !important; /* die alte Kopfzeile verkleinert das Logo am Handy zweimal (zoom .78 und .8): sichtbar bleiben gut 22 px */ } .kopf :global(.neu-start.neu-start) { height: 32px; padding: 0 14px; font-size: 14px; } .kopf :global(header .site-nav-in.site-nav-in) { height: 50px !important; padding-top: 0 !important; padding-bottom: 0 !important; } .kopf :global(:is(.scj, .scj-btn, .ist-code)) { display: none !important; } }
 /* Beim Scrollen bleibt der Kopf weiß, als flüssiges Glas (Stefan, 30.12.2026). */
 .kopf:not([data-oben]) :global(header.site-head:not(:has(.site-menu.is-open))) { background: rgb(255 255 255 / .68) !important; -webkit-backdrop-filter: saturate(1.8) blur(22px) !important; backdrop-filter: saturate(1.8) blur(22px) !important; border-bottom-color: rgb(20 30 60 / .05) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), inset 0 -1px 0 rgb(255 255 255 / .5), 0 14px 30px -26px rgb(20 40 100 / .4); }
 /* Schild unter dem Logo: hängt da wie ein Tropfen, beim Scrollen zieht das Logo es ein. */
@@ -18,7 +18,7 @@
 .kopf[data-oben] .neu { opacity: 1; transform: none; transition: opacity .3s .15s, transform .7s .1s cubic-bezier(.2, 1.5, .35, 1); }
 .neu > span + span { display: none; }
 /* Handy: kurz, gleich hoch wie das S und direkt daneben */
-@media (max-width: 639px) { .neu { top: 11px; left: 49px; height: 26px; padding: 0 10px; } .neu > span:first-child { display: none; } .neu > span + span { display: inline; } }
+@media (max-width: 639px) { .neu { top: 13px; left: 45px; height: 24px; padding: 0 9px; } .neu > span:first-child { display: none; } .neu > span + span { display: inline; } }
 @media (max-width: 379px) { .neu { display: none; } }
 
 /* App-Hinweis */

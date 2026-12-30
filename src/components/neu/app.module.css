@@ -4,6 +4,7 @@
 .app button:focus-visible { outline: .14em solid var(--t); outline-offset: .12em; }
 .app b { font-weight: 600; } .app small { font-size: .78em; color: var(--k); font-weight: 470; } .app p { margin: 0; }
 .app svg { display: block; }
+.status { display: none; }
 
 /* Seitenleiste: steht direkt auf dem grauen Grund */
 .seite { display: flex; flex-direction: column; padding: 1.1em .8em .9em 1em; min-width: 0; }
@@ -47,17 +48,17 @@
 .stunden { display: flex; justify-content: space-between; margin: 0 var(--bis) .5em var(--ab); font-size: .72em; color: #a2a2a9; font-variant-numeric: tabular-nums; }
 .reihe { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-columns: 2em 9.4em minmax(0, 1fr) 4.6em; align-items: center; column-gap: .8em; height: 3.35em; }
 .reihe .kopf { font-size: .72em; } .wer { display: grid; min-width: 0; } .wer b, .wer small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .wer b { font-size: .9em; font-weight: 560; }
-.bahn { position: relative; height: 1.9em; border-radius: .55em; background: #f6f6f7; }
-.bahn i { position: absolute; top: 0; bottom: 0; border-radius: .55em; background: #dedee2; transition: background .4s; } .bahn i[data-k=live] { background: var(--t); } .bahn i[data-k=geplant] { background: none; box-shadow: inset 0 0 0 .09em #cfcfd4; }
+.bahn { position: relative; height: .6em; border-radius: 99em; background: #f1f1f3; }
+.bahn i { position: absolute; top: 0; bottom: 0; border-radius: 99em; background: #cfcfd5; transition: background .4s; } .bahn i[data-k=live] { background: var(--t); } .bahn i[data-k=geplant] { background: #fff; box-shadow: inset 0 0 0 .1em #c4c4ca; }
 .dauer { font-size: .82em; font-weight: 520; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.nun { position: absolute; top: 1.1em; bottom: .2em; left: calc(var(--ab) + (100% - var(--ab) - var(--bis)) * .636); width: .09em; background: var(--t); } .nun i { position: absolute; top: -1.75em; left: 50%; transform: translateX(-50%); padding: .12em .5em; border-radius: 99em; background: var(--t); color: #fff; font-size: .68em; font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; }
+.nun { position: absolute; top: 1.1em; bottom: .2em; opacity: .5; left: calc(var(--ab) + (100% - var(--ab) - var(--bis)) * .636); width: .09em; background: var(--t); } .nun i { position: absolute; top: -1.75em; left: 50%; transform: translateX(-50%); padding: .12em .5em; border-radius: 99em; background: var(--t); color: #fff; font-size: .68em; font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; }
 .karte > footer { display: flex; gap: 2.2em; margin-top: .75em; padding-top: .8em; box-shadow: inset 0 .07em 0 #ebebee; font-size: .82em; color: var(--k); } .karte > footer b { margin-left: .55em; font-size: 1.22em; color: var(--t); font-variant-numeric: tabular-nums; }
 .liste { margin-top: 1.1em; padding-bottom: .5em; }
 .liste > button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: .8em; width: 100%; height: 2.7em; box-shadow: inset 0 .07em 0 #f0f0f2; font-size: .9em; }
 .liste > button > i { display: grid; place-items: center; width: 1.3em; height: 1.3em; border-radius: .42em; box-shadow: inset 0 0 0 .1em #c9c9cf; color: transparent; transition: background .2s, box-shadow .2s; } .liste > button > i svg { width: .8em; height: .8em; }
 .liste > button[aria-checked=true] > i { background: var(--t); box-shadow: none; color: #fff; } .liste > button[aria-checked=true] > span { color: #a2a2a9; text-decoration: line-through; }
 .liste > button:hover > i { box-shadow: inset 0 0 0 .1em var(--t); } .liste .kopf { font-size: .62em; }
-.frage { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(255 255 255 / .6); -webkit-backdrop-filter: blur(.35em); backdrop-filter: blur(.35em); animation: blatt .3s both; }
+.frage { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: rgb(255 255 255 / .6); -webkit-backdrop-filter: blur(.35em); backdrop-filter: blur(.35em); animation: blatt .3s both; }
 .frage > div { width: 21em; padding: 1.5em 1.5em 1.2em; border-radius: 1.2em; background: #fff; box-shadow: 0 0 0 .07em #e6e6e9, 0 1.8em 3.5em -1.4em rgb(0 0 0 / .3); text-align: center; }
 .frage b { font-size: 1.12em; } .frage p { margin: .4em 0 1.2em; font-size: .9em; color: #5d5d65; } .frage span { display: grid; grid-template-columns: 1fr 1fr; gap: .5em; }
 
@@ -87,3 +88,43 @@
 .zeiger::before { content: ""; position: absolute; left: .3em; top: .15em; width: 2.2em; height: 2.2em; margin: -1.1em; border-radius: 50%; box-shadow: 0 0 0 .12em rgb(20 20 20 / .5); opacity: 0; transform: scale(.3); } .zeiger[data-klick]::before { animation: ring .45s ease-out; }
 @keyframes ring { from { opacity: .8; transform: scale(.3); } to { opacity: 0; transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .blatt, .frage, .frisch, .mensch, .orte .karte { animation: none; } .marke i, .live i { animation: none; } .zeiger { display: none; } }
+
+/* Am Handy: dieselbe App im Telefonrahmen (form="handy"). Grund zartgrau, Karten weiß, die Leiste liegt als Glas unten, alles steht untereinander. Der Schirm ist rund 22 em breit. */
+.app[data-form=handy] { display: block; font-size: 4.55cqw; }
+[data-form=handy] .status { position: absolute; z-index: 3; inset: 0 0 auto; height: 3.1em; display: flex; align-items: center; justify-content: space-between; padding: .5em 1.9em 0; font-size: .86em; }
+[data-form=handy] .status > i { position: absolute; left: 50%; top: .8em; width: 6.6em; height: 1.95em; margin-left: -3.3em; border-radius: 99em; background: #0c0c0e; }
+[data-form=handy] .status > span { display: flex; align-items: flex-end; gap: .22em; } [data-form=handy] .status > span i { width: .26em; height: .5em; border-radius: .1em; background: var(--t); } [data-form=handy] .status > span i:nth-child(2) { height: .72em; } [data-form=handy] .status > span i:nth-child(3) { width: 1.5em; height: .74em; border-radius: .22em; margin-left: .3em; }
+[data-form=handy] .inhalt { position: absolute; inset: 0; margin: 0; border-radius: 0; box-shadow: none; background: var(--g); }
+[data-form=handy] .blatt { padding: 3.9em 1em 0; }
+[data-form=handy] .blatt h2 { margin: 0 0 .7em; padding: 0 .2em; font-size: 1.36em; } [data-form=handy] .blatt h2 span { display: block; }
+[data-form=handy] .karte { background: #fff; box-shadow: 0 0 0 .06em #e9e9ec; border-radius: 1.15em; padding: .9em 1em; }
+/* Leiste unten */
+[data-form=handy] .seite { position: absolute; z-index: 2; inset: auto .9em .9em; padding: .3em; border-radius: 99em; background: rgb(255 255 255 / .78); -webkit-backdrop-filter: saturate(1.6) blur(1em); backdrop-filter: saturate(1.6) blur(1em); box-shadow: 0 0 0 .06em #e4e4e7, 0 .8em 1.8em -.8em rgb(0 0 0 / .28); }
+[data-form=handy] .seite > :not(nav) { display: none; }
+[data-form=handy] .seite nav { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .1em; margin: 0; }
+[data-form=handy] .seite nav button { flex-direction: column; justify-content: center; gap: .12em; height: 3.25em; padding: 0; border-radius: 99em; font-size: .68em; font-weight: 560; } [data-form=handy] .seite nav svg { width: 1.75em; height: 1.75em; }
+[data-form=handy] .seite nav button[aria-current] { background: #ececef; }
+/* Heute: Schicht, Aufgaben, Team untereinander; was nicht mehr passt, läuft unter die Leiste */
+[data-form=handy] .blatt { display: flex; flex-direction: column; gap: .7em; } [data-form=handy] .blatt > h2 { margin-bottom: 0; }
+[data-form=handy] .zwei { display: contents; } [data-form=handy] .zwei > .karte:first-child { order: 1; } [data-form=handy] .liste { order: 2; margin: 0; padding-bottom: .35em; } [data-form=handy] .zwei > .karte:last-child { order: 3; }
+[data-form=handy] .zwei > .karte:first-child img { height: 6.4em; margin: .5em 0 .65em; } [data-form=handy] .zwei > .karte:first-child > p { margin: .3em 0 .75em; }
+[data-form=handy] .liste > button { grid-template-columns: auto minmax(0, 1fr) auto; height: 2.45em; } [data-form=handy] .liste > button > small { display: none; }
+[data-form=handy] .stunden, [data-form=handy] .bahn, [data-form=handy] .nun, [data-form=handy] .karte > footer { display: none; }
+[data-form=handy] .reihe { grid-template-columns: 2em minmax(0, 1fr) auto; height: 2.9em; }
+[data-form=handy] .frage > div { width: 17.5em; }
+/* Plan: Montag bis Freitag */
+[data-form=handy] .woche { padding: .2em .7em .6em; }
+[data-form=handy] .tage, [data-form=handy] .zeile { grid-template-columns: 2.3em repeat(5, minmax(0, 1fr)); gap: .3em; } [data-form=handy] .tage > :nth-child(n+7), [data-form=handy] .zeile > :nth-child(n+7) { display: none; }
+[data-form=handy] .tage span { flex-direction: column; align-items: center; gap: .15em; padding: 0; } [data-form=handy] .zeile { height: 3.7em; } [data-form=handy] .zeile .wer b { display: none; }
+[data-form=handy] .dienst { padding: 0 !important; justify-items: center; } [data-form=handy] .dienst b { font-size: .7em; } [data-form=handy] .dienst small { display: none; } .app[data-form=handy] .leer { color: #c4c4ca; }
+/* Team und Objekte */
+[data-form=handy] .wahl { margin: 0; align-self: flex-start; } [data-form=handy] .wahl button { padding: 0 .85em; }
+[data-form=handy] .leute { padding: .2em 1em; } [data-form=handy] .spalten { display: none; }
+[data-form=handy] .mensch { grid-template-columns: minmax(0, 1fr) auto; height: auto; padding: .7em 0; row-gap: 0; column-gap: .6em; } [data-form=handy] .mensch:nth-child(2) { box-shadow: none; }
+[data-form=handy] .mensch > :nth-child(2) { grid-area: 2 / 1; padding-left: 2.75em; margin-top: -.55em; font-size: .82em; color: var(--k); } [data-form=handy] .mensch > :nth-child(2) small { display: inline; margin-left: .5em; font-size: 1em; } [data-form=handy] .mensch > :nth-child(3) { grid-area: 1 / 2 / 3 / 3; }
+[data-form=handy] .orte { grid-template-columns: minmax(0, 1fr); gap: .7em; }
+[data-form=handy] .orte .karte { display: grid; grid-template-columns: 5.4em minmax(0, 1fr); column-gap: .9em; padding: .6em; } [data-form=handy] .orte img { grid-row: 1 / 3; height: 5.4em; margin: 0; } [data-form=handy] .orte b { align-self: end; padding: 0; } [data-form=handy] .orte p { align-self: start; margin-top: .35em; padding: 0 .3em 0 0; }
+/* Finger statt Mauszeiger */
+[data-form=handy] .zeiger { width: 2.3em; height: 2.3em; margin: -1.15em 0 0 -1.15em; border-radius: 50%; background: rgb(20 20 20 / .16); box-shadow: inset 0 0 0 .1em rgb(20 20 20 / .22), 0 .2em .5em rgb(0 0 0 / .12); filter: none; transition: left .78s cubic-bezier(.45, .05, .2, 1), top .78s cubic-bezier(.45, .05, .2, 1), opacity .3s, transform .14s; }
+[data-form=handy] .zeiger svg { display: none; } [data-form=handy] .zeiger[data-klick] { transform: scale(.8); } [data-form=handy] .zeiger::before { left: 50%; top: 50%; }
+[data-form=handy] .mensch > :nth-child(2) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } [data-form=handy] .orte p { font-size: .76em; white-space: nowrap; }

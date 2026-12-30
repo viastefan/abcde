@@ -1,8 +1,8 @@
 @property --m { syntax: "<integer>"; inherits: true; initial-value: 12; }
 /* Aufklappende Streifen. --w: Breite des offenen Feldes; die Szene behält sie immer, dadurch bricht beim Auf- und Zuklappen nichts um.
    Gründe bewusst fast weiß (Stefan, 30.12.2026: „dezenter"), Farbe tragen nur Zeichen und Inhalt. */
-.block { --n: 8; --zu: 64px; --luft: 10px; position: relative; background: var(--papier); padding: 130px 0 0; letter-spacing: -.012em; }
-.block h2 { margin: 0 0 56px; text-align: center; font-size: clamp(34px, 4vw, 66px); line-height: 1.08; font-weight: 540 !important; letter-spacing: -.042em; color: var(--tinte); }
+.block { --n: 8; --zu: 64px; --luft: 10px; position: relative; background: var(--papier); padding: var(--ab) 0 0; letter-spacing: -.012em; }
+.block h2 { margin: 0 0 var(--ab-kopf); text-align: center; font-size: var(--h2); line-height: 1.08; font-weight: 540 !important; letter-spacing: -.042em; color: var(--tinte); }
 .block h2 span { color: #97979d; }
 .reihe { width: var(--breit); height: clamp(500px, 36vw, 600px); margin-inline: auto; display: flex; gap: var(--luft); container-type: inline-size; }
 .feld { --w: calc(100cqw - (var(--n) - 1) * (var(--zu) + var(--luft))); position: relative; flex: 0 0 var(--zu); min-width: 0; border-radius: 20px; overflow: hidden; isolation: isolate; background: var(--grund); transition: flex-basis .75s cubic-bezier(.3, .9, .25, 1); }
@@ -57,7 +57,7 @@
 .ort { position: absolute; left: 44%; right: 1.1em; bottom: 1.1em; margin: 0; box-sizing: border-box; }
 .log { box-sizing: border-box; width: 100%; padding: 1.4em; display: grid; gap: .6em; }
 .spur { display: grid; grid-template-columns: 7fr 1fr 9fr; gap: .3em; margin: .4em 0; }
-.spur i { height: .6em; border-radius: 1em; background: #6cb4fb; } .spur i:nth-child(2) { background: var(--rosa); } .spur i:nth-child(3) { background: var(--dunkel); }
+.spur i { height: .6em; border-radius: 1em; background: #6cb4fb; } .spur i:nth-child(2) { background: var(--zart); } .spur i:nth-child(3) { background: var(--dunkel); }
 .zeile { display: flex; align-items: center; padding: .65em .9em; border-radius: .8em; background: #f5f6f9; }
 .lohn .lohn { background: #fff; box-sizing: border-box; width: 100%; padding: 1.8em; }
 .lohn .lohn > b { display: block; margin: .15em 0 .1em; font-size: 4.8em; line-height: 1.15; font-weight: 500; letter-spacing: -.05em; }
@@ -73,8 +73,7 @@
 @media (max-width: 1100px) { .block { --zu: 50px; --luft: 7px; } .text { padding-left: 26px; } .text p { font-size: 16px; } }
 /* Handy: eine ruhige Liste, das offene Feld ist eine ganze Karte. */
 @media (max-width: 820px) {
-  .block { --zu: 60px; --luft: 8px; --offen: 520px; padding: 84px 0 0; }
-  .block h2 { font-size: clamp(34px, 10vw, 46px); margin-bottom: 32px; }
+  .block { --zu: 60px; --luft: 8px; --offen: 520px; }
   .reihe { flex-direction: column; height: calc(var(--offen) + (var(--n) - 1) * (var(--zu) + var(--luft))); }
   .feld { --w: 100cqw; border-radius: 18px; }
   .feld:has(input:checked) { flex-basis: var(--offen); }

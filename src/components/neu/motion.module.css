@@ -2,8 +2,8 @@
 @property --std { syntax: "<integer>"; inherits: true; initial-value: 4; }
 @property --a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @property --min { syntax: "<integer>"; inherits: true; initial-value: 26; }
-.karten { --f: cubic-bezier(.2, 1.35, .35, 1); --d: 9s; padding-top: clamp(96px, 11vw, 170px); letter-spacing: -.012em; }
-.karten h2 { margin: 0 var(--rand) clamp(32px, 4vw, 60px); text-align: center; font-size: clamp(34px, 4vw, 66px); line-height: 1.08; font-weight: 540 !important; letter-spacing: -.042em; color: var(--tinte); text-wrap: balance; } .karten h2 span { color: #97979d; }
+.karten { --f: cubic-bezier(.2, 1.35, .35, 1); --d: 9s; padding-top: var(--ab); letter-spacing: -.012em; }
+.karten h2 { margin: 0 var(--rand) var(--ab-kopf); text-align: center; font-size: var(--h2); line-height: 1.08; font-weight: 540 !important; letter-spacing: -.042em; color: var(--tinte); text-wrap: balance; } .karten h2 span { color: #97979d; }
 .karten > div { width: var(--breit); margin-inline: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 1.7vw, 28px); }
 .karten a { min-width: 0; color: inherit; text-decoration: none; } .karten a:focus-visible { outline: 2px solid var(--blau); outline-offset: 4px; border-radius: 22px; }
 .karten h3 { display: inline; font-size: clamp(19px, 1.5vw, 24px); line-height: 1.3; font-weight: 580 !important; letter-spacing: -.025em; color: var(--tinte); background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .35s; } .karten a:hover h3 { background-size: 100% 1px; }
@@ -13,20 +13,20 @@
 .bild > div { position: absolute; inset: 0; font-size: 4cqw; line-height: 1.3; color: var(--tinte); }
 .k1 .bild::before { background-image: linear-gradient(rgb(110 184 255 / .42), rgb(110 184 255 / .2)), url(/media/gemalt/strom-m.webp); }
 .k2 .bild::before { background-image: linear-gradient(150deg, rgb(24 56 168 / .5), rgb(12 28 104 / .74)), url(/media/gemalt/tinte-m.webp); }
-.k3 .bild::before { background-image: url(/media/gemalt/rose-m.webp); }
+.k3 .bild::before { background-image: linear-gradient(rgb(238 243 252 / .8), rgb(224 234 250 / .7)), url(/media/gemalt/strom-m.webp); }
 
 /* 1: Schicht. Zeiger tippt, der Ort wird bestätigt, die Uhr läuft los, eine Pause in Rosa ist dabei. */
 .uhr { position: absolute; left: 50%; top: 46%; width: 14.6em; height: 14.6em; margin: -7.3em; border-radius: 50%; display: grid; align-content: center; justify-items: center; background: #fff; box-shadow: 0 2.2em 3.6em -1.6em rgb(10 50 130 / .55); }
 .uhr::before { content: ""; position: absolute; inset: -1.25em; z-index: -1; border-radius: 50%; background: rgb(255 255 255 / .2); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .uhr > i { position: absolute; inset: 1.75em; border-radius: 50%; background: repeating-conic-gradient(from -.6deg, #b9c7dc 0 1.2deg, transparent 1.2deg 6deg); -webkit-mask: radial-gradient(closest-side, transparent 90%, #000 91%); mask: radial-gradient(closest-side, transparent 90%, #000 91%); }
 .uhr svg { position: absolute; inset: .35em; transform: rotate(-90deg); fill: none; stroke-width: 11; stroke-linecap: round; }
-.uhr circle { stroke: #e9eff8; } .uhr circle:nth-child(2) { stroke: var(--blau); stroke-dasharray: 74 100; } .uhr circle:nth-child(3) { stroke: #f79fd3; stroke-dasharray: 7 100; stroke-dashoffset: -32; }
+.uhr circle { stroke: #e9eff8; } .uhr circle:nth-child(2) { stroke: var(--blau); stroke-dasharray: 74 100; } .uhr circle:nth-child(3) { stroke: #9cc3fb; stroke-dasharray: 7 100; stroke-dashoffset: -32; }
 .uhr b { display: flex; counter-reset: std var(--std) min var(--min); font-size: 3.2em; line-height: 1.1; font-weight: 520; letter-spacing: -.05em; font-variant-numeric: tabular-nums; } .uhr em { font-style: normal; margin-inline: .03em; }
 .uhr u { text-decoration: none; } .uhr u:first-child::before { content: counter(std, decimal-leading-zero); } .uhr u:last-child::before { content: counter(min, decimal-leading-zero); }
 .uhr small { font-size: max(14px, .85em); font-weight: 500; color: var(--leise); }
 .ortchip, .pausechip { position: absolute; display: flex; align-items: center; gap: .5em; height: 2.7em; padding: 0 1em 0 .55em; border-radius: 99px; background: rgb(255 255 255 / .96); font-size: max(14px, .95em); font-weight: 580; white-space: nowrap; box-shadow: 0 1em 2em -1em rgb(10 50 130 / .55), inset 0 0 0 1px #fff; }
 .ortchip { right: 1.2em; top: 1.3em; } .ortchip svg { box-sizing: border-box; width: 1.9em; height: 1.9em; padding: .2em .15em .05em; border-radius: 50%; background: #d6e8ff; }
-.pausechip { left: .9em; top: 63%; padding-left: .8em; } .pausechip i { width: .7em; height: .7em; border-radius: 50%; background: #f27cc0; } .pausechip b { font-weight: 500; color: var(--leise); font-variant-numeric: tabular-nums; }
+.pausechip { left: .9em; top: 63%; padding-left: .8em; } .pausechip i { width: .7em; height: .7em; border-radius: 50%; background: #8fb8f5; } .pausechip b { font-weight: 500; color: var(--leise); font-variant-numeric: tabular-nums; }
 .taste { position: absolute; left: 50%; bottom: 1.6em; translate: -50% 0; display: grid; place-items: center; min-width: 10.5em; height: 3em; padding: 0 1.6em; box-sizing: border-box; border-radius: 99px; background: var(--dunkel); color: #fff; font-size: max(15px, 1.05em); font-weight: 580; white-space: nowrap; box-shadow: 0 1.2em 2em -1.1em rgb(10 30 110 / .8); }
 .taste > * { grid-area: 1 / 1; } .taste > span { opacity: 0; } .taste svg { width: 1.6em; }
 .z1, .z2 { position: absolute; z-index: 3; width: 2.3em; opacity: 0; filter: drop-shadow(0 .3em .4em rgb(10 20 60 / .3)); } .z1 { left: 60%; bottom: .8em; } .z2 { right: 1.1em; bottom: 1.1em; }
@@ -38,17 +38,17 @@
 .woche > div { flex: 1; margin-top: .7em; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(4, 1fr); gap: .4em; background: repeating-linear-gradient(90deg, #eef2f8 0 1px, transparent 1px 20%); }
 .woche i { position: relative; display: flex; align-items: center; gap: .45em; min-width: 0; padding: 0 .4em; border-radius: .7em; font-style: normal; font-size: max(14px, .92em); font-weight: 560; white-space: nowrap; }
 .woche i u { flex: none; display: grid; place-items: center; width: 1.75em; height: 1.75em; border-radius: 50%; background: currentColor; text-decoration: none; font-size: .78em; font-weight: 650; } .woche i u::first-letter { color: #fff; }
-.woche [data-f=h] { background: #dcedff; color: #2f80dc; } .woche [data-f=d] { background: #d3ddf8; color: #1d45b8; } .woche [data-f=r] { background: #fde2f1; color: #d95fa8; }
+.woche [data-f=h] { background: #dcedff; color: #2f80dc; } .woche [data-f=d] { background: #d3ddf8; color: #1d45b8; } .woche [data-f=r] { background: #e9eef6; color: #55657f; }
 .woche [data-f=neu] { background: var(--blau); color: #fff; box-shadow: 0 .8em 1.4em -.6em rgb(20 70 200 / .8); } .woche [data-f=neu] u { background: #fff; } .woche [data-f=neu] u::first-letter { color: var(--blau); } .woche i b { font-weight: 650; }
 .woche [data-f=neu]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 2px #9cc4ff; opacity: 0; }
-.satz { --a: 0deg; position: absolute; left: 1.9em; right: 1.9em; bottom: 1.6em; display: flex; align-items: center; gap: .6em; height: 3.3em; box-sizing: border-box; padding: 0 .4em 0 .6em; border: 2px solid transparent; border-radius: 99px; background: linear-gradient(#fff, #fff) padding-box, conic-gradient(from var(--a), #7cc4ff, #fff 22%, #fab0de 45%, #7cc4ff 70%, #fff 85%, #7cc4ff) border-box; font-size: max(14px, .94em); font-weight: 540; letter-spacing: -.025em; box-shadow: 0 1.2em 2em -1.2em rgb(2 8 50 / .8); }
+.satz { --a: 0deg; position: absolute; left: 1.9em; right: 1.9em; bottom: 1.6em; display: flex; align-items: center; gap: .6em; height: 3.3em; box-sizing: border-box; padding: 0 .4em 0 .6em; border: 2px solid transparent; border-radius: 99px; background: linear-gradient(#fff, #fff) padding-box, conic-gradient(from var(--a), #7cc4ff, #fff 22%, #b9d3fb 45%, #7cc4ff 70%, #fff 85%, #7cc4ff) border-box; font-size: max(14px, .94em); font-weight: 540; letter-spacing: -.025em; box-shadow: 0 1.2em 2em -1.2em rgb(2 8 50 / .8); }
 .satz > span { flex: none; } .satz em { flex: 1; min-width: 0; font-style: normal; white-space: nowrap; overflow: hidden; } .satz > i { flex: none; display: grid; place-items: center; width: 2.3em; height: 2.3em; border-radius: 50%; background: var(--blau); color: #fff; } .satz > i svg { width: 1.2em; }
 
 /* 3: Konnektoren. Die KIs kreisen um Nello, über die Verbindungen laufen Lichtpunkte zu ihm. */
-.bahn { position: absolute; inset: 0; fill: none; } .bahn circle { stroke: rgb(29 69 184 / .18); stroke-width: 1.4; transform-origin: 200px 200px; } .bahn circle:nth-child(n+3) { stroke: var(--blau); stroke-width: 3.4; stroke-linecap: round; stroke-dasharray: 9 24.33; } .bahn circle:nth-child(4) { stroke: #f27cc0; stroke-dasharray: 5 45; }
+.bahn { position: absolute; inset: 0; fill: none; } .bahn circle { stroke: rgb(29 69 184 / .18); stroke-width: 1.4; transform-origin: 200px 200px; } .bahn circle:nth-child(n+3) { stroke: var(--blau); stroke-width: 3.4; stroke-linecap: round; stroke-dasharray: 9 24.33; } .bahn circle:nth-child(4) { stroke: #9cc3fb; stroke-dasharray: 5 45; }
 .kern { position: absolute; inset: 0; display: grid; place-items: center; } .kern canvas { position: relative; width: 36cqw !important; height: 36cqw !important; }
 .kern::before, .kern::after { content: ""; grid-area: 1 / 1; width: 11em; height: 11em; border-radius: 50%; } .kern > * { grid-area: 1 / 1; }
-.kern::before { background: #fff; box-shadow: 0 0 0 .7em rgb(255 255 255 / .3), 0 1.6em 2.6em -1.4em rgb(120 40 110 / .5); } .kern::after { box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .9); opacity: 0; }
+.kern::before { background: #fff; box-shadow: 0 0 0 .7em rgb(255 255 255 / .3), 0 1.6em 2.6em -1.4em rgb(30 50 120 / .4); } .kern::after { box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .9); opacity: 0; }
 .kreis, .kreis > span { position: absolute; inset: 0; } .kreis > span { rotate: var(--w); }
 .kreis > span::before { content: ""; position: absolute; left: 50%; top: 23.5%; width: 2px; height: 9%; margin-left: -1px; border-radius: 2px; background: linear-gradient(rgb(29 69 184 / .45), rgb(29 69 184 / 0)); }
 .kreis > span::after { content: ""; position: absolute; left: 50%; top: 23%; width: .55em; height: .55em; margin-left: -.275em; border-radius: 50%; background: var(--blau); box-shadow: 0 0 .7em .15em rgb(43 111 224 / .55); opacity: 0; }

@@ -84,20 +84,20 @@ vec4 bild(vec2 x, float unscharf){
 void main(){
   float r = length(m);
   gx = dFdx(m); gy = dFdy(m); gx = gx/max(1., length(gx)*12.); gy = gy/max(1., length(gy)*12.);
-  // Farbband quer über den Stoff: links Hellblau, in der Mitte Dunkelblau, rechts Rosa (Stefan, 30.12.2026). Es wandert und dreht langsam.
+  // Farbband quer über den Stoff, nur Blau: Hellblau, Blau, Dunkelblau, Eisblau. Kein Rosa mehr (Stefan, 30.12.2026: "will diese Farbkombi nicht"). Es wandert und dreht langsam.
   float d = .25*sin(t*.13);
   float x = dot(m, vec2(cos(d), sin(d))), y = dot(m, vec2(-sin(d), cos(d)));
   float u = x + .2*sin(1.9*y + t*.27) + .14*sin(t*.19 + 1.);
   vec3 c = mix(vec3(.36, .74, 1.), vec3(.16, .50, .98), smoothstep(-.24, .04, u));
   c = mix(c, vec3(.07, .20, .68), smoothstep(-.04, .13, u));
-  c = mix(c, vec3(.62, .56, .97), smoothstep(.15, .36, u));
-  c = mix(c, vec3(.98, .67, .87), smoothstep(.32, .64, u));
+  c = mix(c, vec3(.45, .62, .98), smoothstep(.15, .36, u));
+  c = mix(c, vec3(.78, .88, 1.), smoothstep(.32, .64, u));
   float dichte = .05 + .3*exp(-pow((u + .2)/.36, 2.)) + .42*exp(-pow((u - .12)/.17, 2.)) + .17*smoothstep(.1, .6, u);
   dichte *= mix(1., .72 + .28*sin(1.4*y - t*.2), .8);
-  // Als Behälter hinter der App: ein ruhiger Schimmer ohne Farbstreifen (Stefan, 30.12.2026).
+  // Als Behälter hinter der App: neutrales, zartes Grau mit ruhigem Schimmer, ohne Blau und Rosa (Stefan, 30.12.2026: "will diese Farbkombi nicht"). Die Farbe weicht früh, damit auf dem Weg dorthin nichts bunt aufblitzt.
   float flach = smoothstep(.35, .95, auf), weit = smoothstep(-1.1, 1.1, m.x + .3*m.y + .1*sin(1.6*m.y + t*.2));
-  c = mix(c, mix(mix(vec3(.36, .74, 1.), vec3(.52, .66, .99), smoothstep(0., .5, weit)), vec3(.98, .70, .88), smoothstep(.45, 1., weit)), flach);
-  dichte = mix(dichte, .2 + .03*sin(1.4*y - t*.2), flach);
+  c = mix(c, mix(vec3(.835, .845, .865), vec3(.895, .9, .912), weit), smoothstep(.12, .55, auf));
+  dichte = mix(dichte, .7 + .04*sin(1.4*y - t*.2), flach);
   float dicke = min(1./max(abs(nz), .1), 7.);
   float s = 1. - exp(-dichte*kraft*(.55*dicke + .45*dicke*dicke*.5 + .25)*mix(1., 1.25, auf));
   // Haarfeine Lichtkante, damit der Rand auf Weiß steht.
@@ -108,7 +108,7 @@ void main(){
   vorn = wechsel <= 0. ? 0. : 1. - smoothstep(-.07, .07, lauf);
   if (bilder > 0.) {
     // Linse: zum Rand läuft das Bild weiter und zerlegt sich in die drei Farben der Seide.
-    float e = clamp(r, 0., 1.), b = smoothstep(.4, 1.05, e); b = b*b*b;
+    float e = clamp(r, 0., 1.), b = smoothstep(.5, 1.05, e); b = b*b*b;
     vec2 v = vec2(m.x - .22*welle*sign(lauf)*(1. - exp(-abs(lauf)*8.)), -m.y);
     vec3 farbe = vec3(0.); float deckung = 0.;
     float korn = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)))*43758.5453);
@@ -118,7 +118,7 @@ void main(){
       for (int i = 0; i < 9; i++) {
         float k = (float(i) + korn)/9.;
         vec3 w = clamp(vec3(1.5 - abs(4.*k - 1.), 1.5 - abs(4.*k - 2.), 1.5 - abs(4.*k - 3.)), 0., 1.);
-        vec4 z = bild(v*(1. + b*mix(.3, .5, k)), b*1.5);
+        vec4 z = bild(v*(1. + b*mix(.3, .5, k)), b*1.1);
         farbe += (z.rgb + (1. - z.a)*vec3(1.))*w; g += w; deckung += z.a/9.;
       }
       farbe = max(farbe/g - (1. - deckung), 0.);
@@ -132,7 +132,7 @@ void main(){
     vec3 cg = mix(c, vec3(.93, .95, .98), .86*glasig);
     float ueber = s*mix(1., mix(.34, .1, einer), deckung*smoothstep(.45, .95, abs(nz)))*mix(1., .36, glasig);
     f = vec4(cg*ueber + farbe*(1. - ueber), ueber + deckung*(1. - ueber));
-    f += vec4(vec3(.95, .96, .98), 1.)*(.5*smoothstep(.7, .98, e)*glasig*bilder)*(1. - f.a);   // Körper am Rand: fast Weiß
+    f += vec4(vec3(.95, .96, .98), 1.)*(.36*smoothstep(.74, .98, e)*glasig*bilder)*(1. - f.a);   // Körper am Rand: fast Weiß
   }
   // Prägung: Schatten innen an der oberen Kante, Licht an der unteren, dazu ab und zu ein ruhiges Licht, das quer darüber wandert.
   vec2 hin = m/max(r, .001); float klar = bilder*(1. - smoothstep(.2, .7, auf));

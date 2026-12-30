@@ -10,6 +10,7 @@ import a from "./app.module.css";
  * Solange niemand hineingreift, führt ein Zeiger vor, wie eine Schicht startet. Wer die Maus hineinbewegt oder tippt, übernimmt.
  * Alle Maße in em: die Schriftgröße hängt an der Fensterbreite (app.module.css), so bleibt alles im Verhältnis.
  * Die Bilder auf Nellos Seide stammen aus dieser Ansicht: node scripts/neu/app-bilder.cjs
+ * Am Handy steht dieselbe App im Telefonrahmen (form="handy"): die Leiste liegt unten, die Karten stehen untereinander, statt des Mauszeigers tippt ein Finger-Punkt.
  * Verwandlung.tsx meldet am Fenster: `neu-wahl` (Ansicht 0 bis 4) und `neu-an` (Fenster steht groß da).
  */
 export type AppTexte = Record<string, string>;
@@ -30,7 +31,7 @@ const ZEICHEN: Record<Ansicht, string> = {
   objekte: "M4 16.5V4a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 .5.5v12.5M11 8.5h4.5a.5.5 0 0 1 .5.5v7.5M2.5 16.5h15M6.5 7h2M6.5 10h2M6.5 13h2M13.2 11.5h.6M13.2 14h.6",
 };
 
-export default function NeuApp({ t, locale }: { t: AppTexte; locale: string }) {
+export default function NeuApp({ t, locale, form }: { t: AppTexte; locale: string; form?: "handy" }) {
   const ref = useRef<HTMLDivElement>(null), zeiger = useRef<HTMLSpanElement>(null);
   const [ansicht, setAnsicht] = useState<Ansicht>("heute");
   const [schicht, setSchicht] = useState<Schicht>("bereit");
@@ -81,7 +82,13 @@ export default function NeuApp({ t, locale }: { t: AppTexte; locale: string }) {
     const pruefen = () => { window.clearTimeout(wieder); if (an && !hand && !ruhig.matches) void spiel(); else halt(); };
     const aufAn = (e: Event) => { const neuAn = Boolean((e as CustomEvent).detail); if (neuAn !== an) { an = neuAn; pruefen(); } };
     const aufWahl = (e: Event) => { halt(); setAnsicht(ANSICHT[(e as CustomEvent<number>).detail] ?? "heute"); if (an && !hand && !ruhig.matches) wieder = window.setTimeout(pruefen, 4000); };
-    const rein = (e: PointerEvent) => { if (!e.isTrusted || hand) { window.clearTimeout(wieder); return; } hand = true; pruefen(); };
+    const rein = (e: PointerEvent) => {
+      if (!e.isTrusted) return;
+      const neu = !hand; hand = true;
+      if (neu) pruefen(); else window.clearTimeout(wieder);
+      // Finger verlassen die Fläche nicht wie eine Maus: nach zwölf Sekunden Ruhe läuft die Vorführung wieder.
+      if (e.pointerType !== "mouse") wieder = window.setTimeout(() => { hand = false; pruefen(); }, 12000);
+    };
     const raus = (e: PointerEvent) => { if (e.pointerType !== "mouse") return; window.clearTimeout(wieder); wieder = window.setTimeout(() => { hand = false; pruefen(); }, 9000); };
     fenster.addEventListener("neu-an", aufAn); fenster.addEventListener("neu-wahl", aufWahl);
     el.addEventListener("pointermove", rein); el.addEventListener("pointerdown", rein); el.addEventListener("pointerleave", raus);
@@ -104,7 +111,8 @@ export default function NeuApp({ t, locale }: { t: AppTexte; locale: string }) {
   );
 
   return (
-    <div ref={ref} className={a.app} data-neu-app-ansicht={ansicht}>
+    <div ref={ref} className={a.app} data-form={form} data-neu-app-ansicht={ansicht}>
+      <span className={a.status} aria-hidden><b>13:38</b><i /><span><i /><i /><i /></span></span>
       <aside className={a.seite}>
         <span className={a.ampel} aria-hidden><i /><i /><i /></span>
         <span className={a.firma}><SFlach />Stundello</span>
@@ -126,7 +134,7 @@ export default function NeuApp({ t, locale }: { t: AppTexte; locale: string }) {
               <section className={a.karte}>
                 <small>{t.heute}, {datum}</small>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={bild("praxis")} alt="" />
+                <img src={bild("praxis")} alt="" loading="lazy" />
                 <b>{ORTE[0][0]}</b>
                 <p><span className={a.marke} data-k={dran ? "live" : "geplant"}>{dran ? <i /> : null}{dran ? t.laeuft : t.jetzt}</span>{dran ? <time data-steht={schicht === "pause" ? "" : undefined}>{uhr(sek)}</time> : t.uhr}</p>
                 {schicht === "bereit" || schicht === "frage" ? (
@@ -217,7 +225,7 @@ export default function NeuApp({ t, locale }: { t: AppTexte; locale: string }) {
               {ORTE.map(([name, k], i) => (art >= 0 && art !== i ? null : (
                 <section className={a.karte} key={name}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={bild(k)} alt="" />
+                  <img src={bild(k)} alt="" loading="lazy" />
                   <b>{name}</b>
                   <p>{kopf([2, 0, 3][i])}{[zeiten[2], zeiten[0], zeiten[3]][i]}{marke(lage[[2, 0, 3][i]])}</p>
                 </section>
