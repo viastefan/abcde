@@ -82,15 +82,15 @@ final class Push: ObservableObject {
 
     // MARK: Schalter
 
-    struct Group: Identifiable { let id: String; let icon: String; let title: String; let kinds: [String] }
+    struct Group: Identifiable { let id: String; let icon: String; let title: String; let explain: String; let kinds: [String] }
     /// Sechs Gruppen statt dreißig Schalter. Einzeln geht es im Web unter Benachrichtigungen.
     static var groups: [Group] {
-        [Group(id: "team", icon: "i3d-chat", title: T("Nachrichten und Team"), kinds: ["chat.message", "chat.report", "invite", "game.reward"]),
-         Group(id: "plan", icon: "i3d-kalender", title: T("Einsätze und Plan"), kinds: ["assignment", "plan.release", "plan.response", "cover.assigned", "swap.request", "swap.decision", "shift.request", "shift.decision"]),
-         Group(id: "dienst", icon: "i3d-uhr", title: T("Dienst und Zeiten"), kinds: ["shift.start", "shift.done", "task.done", "geo.flag", "wage.paid", "wage.change", "agreement", "time.decision", "staff.data"]),
-         Group(id: "antrag", icon: "i3d-sanduhr", title: T("Anträge"), kinds: ["absence.request", "absence.decision", "correction.request", "correction.decision", "location.request", "location.decision"]),
-         Group(id: "betrieb", icon: "i3d-objekte", title: T("Objekte und Material"), kinds: ["report", "inspection", "handover.note", "material.request", "material.status", "form.submitted", "incident.new", "incident.status", "room.done", "service.due", "device.due", "contract.deadline", "insurance.due"]),
-         Group(id: "markt", icon: "i3d-geld", title: T("Marktplatz"), kinds: ["market.new", "market.booked", "market.decision", "market.message"])]
+        [Group(id: "team", icon: "i3d-chat", title: T("Nachrichten und Team"), explain: T("Neue Nachrichten, Einladungen und Belohnungen."), kinds: ["chat.message", "chat.report", "invite", "game.reward"]),
+         Group(id: "plan", icon: "i3d-kalender", title: T("Einsätze und Plan"), explain: T("Neue Einsätze, der Plan, Vertretung und Tausch."), kinds: ["assignment", "plan.release", "plan.response", "cover.assigned", "swap.request", "swap.decision", "shift.request", "shift.decision"]),
+         Group(id: "dienst", icon: "i3d-uhr", title: T("Dienst und Zeiten"), explain: T("Start und Ende von Schichten, Zeiten, Lohn und Verträge."), kinds: ["shift.start", "shift.done", "task.done", "geo.flag", "wage.paid", "wage.change", "agreement", "time.decision", "staff.data"]),
+         Group(id: "antrag", icon: "i3d-sanduhr", title: T("Anträge"), explain: T("Urlaub, Krankmeldung, Korrekturen und was daraus wird."), kinds: ["absence.request", "absence.decision", "correction.request", "correction.decision", "location.request", "location.decision"]),
+         Group(id: "betrieb", icon: "i3d-objekte", title: T("Objekte und Material"), explain: T("Berichte, Material, Vorfälle und fällige Termine."), kinds: ["report", "inspection", "handover.note", "material.request", "material.status", "form.submitted", "incident.new", "incident.status", "room.done", "service.due", "device.due", "contract.deadline", "insurance.due"]),
+         Group(id: "markt", icon: "i3d-geld", title: T("Marktplatz"), explain: T("Neue Aufträge, Zusagen und Nachrichten dazu."), kinds: ["market.new", "market.booked", "market.decision", "market.message"])]
     }
 
     func isOn(_ g: Group) -> Bool { g.kinds.contains { prefs.kinds?[$0] != false } }
@@ -123,29 +123,37 @@ final class Push: ObservableObject {
 struct PushGroups: View {
     @ObservedObject private var push = Push.shared
     @EnvironmentObject private var state: AppState
+    @State private var info: ReminderInfo?
     var body: some View {
         if push.ready {
             VStack(alignment: .leading, spacing: 10) {
                 Text(T("Aus dem Betrieb")).sectionHead().padding(.top, 14)
                 VStack(spacing: 0) {
                     ForEach(Push.groups.filter { state.marketOn || $0.id != "markt" }) { g in
-                        row(g.icon, g.title, Binding(get: { push.isOn(g) }, set: { push.set(g, $0) }))
+                        row(g.icon, g.title, g.explain, Binding(get: { push.isOn(g) }, set: { push.set(g, $0) }))
                     }
-                    row("i3d-sanduhr", T("Nachts still, 22 bis 6 Uhr"), Binding(get: { push.prefs.quiet }, set: { push.setQuiet($0) }))
+                    row("i3d-sanduhr", T("Nachts still"), T("Von 22 bis 6 Uhr kommt nichts aus dem Betrieb."), Binding(get: { push.prefs.quiet }, set: { push.setQuiet($0) }))
                 }
                 .padding(.vertical, 4).cardGround(24)
             }
             .tint(Palette.switchOn)
+            .reminderInfo($info)
         }
     }
 
-    private func row(_ icon: String, _ title: String, _ value: Binding<Bool>) -> some View {
-        Toggle(isOn: value) {
-            HStack(spacing: 12) {
-                Image(icon).renderingMode(.template).resizable().scaledToFit().frame(width: 21, height: 21).foregroundStyle(value.wrappedValue ? Palette.ink : Palette.faint).frame(width: 26)
-                Text(title).font(.pt(17, .medium)).foregroundStyle(Palette.ink).lineLimit(2)
+    private func row(_ icon: String, _ title: String, _ explain: String, _ value: Binding<Bool>) -> some View {
+        HStack(spacing: 12) {
+            Button { Haptics.tap(); info = ReminderInfo(title: title, text: explain) } label: {
+                HStack(spacing: 12) {
+                    Image(icon).renderingMode(.template).resizable().scaledToFit().frame(width: 21, height: 21).foregroundStyle(value.wrappedValue ? Palette.ink : Palette.faint).frame(width: 26)
+                    Text(title).font(.pt(17, .medium)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 4)
+                }
+                .frame(minHeight: 54).contentShape(Rectangle())
             }
+            .buttonStyle(PressStyle()).accessibilityHint(explain)
+            Toggle(title, isOn: value).labelsHidden()
         }
-        .padding(.horizontal, 18).frame(minHeight: 54)
+        .padding(.horizontal, 18)
     }
 }

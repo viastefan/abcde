@@ -374,10 +374,15 @@ private struct FaceTap: ViewModifier {
         if let m = member {
             content.contentShape(Circle()).onTapGesture {
                 Haptics.tap()
-                let page = NavigationStack { PersonProfileView(member: m) }.environmentObject(state).environmentObject(L10n.shared).tint(Palette.primary)
+                let fit = FaceSheetFit()
+                let page = NavigationStack { PersonProfileView(member: m, fit: fit) }.environmentObject(state).environmentObject(L10n.shared).tint(Palette.primary)
                 let host = UIHostingController(rootView: page)
                 host.modalPresentationStyle = .pageSheet
-                if let sheet = host.sheetPresentationController { sheet.detents = [.large()]; sheet.prefersGrabberVisible = true; sheet.preferredCornerRadius = 34 }
+                if let sheet = host.sheetPresentationController {
+                    // So hoch wie der Inhalt, nicht die ganze Seite mit leerer Fläche darunter (Stefan, 30.12.2026, 04:31).
+                    fit.sheet = sheet
+                    sheet.detents = [fit.detent]; sheet.prefersGrabberVisible = true; sheet.preferredCornerRadius = 34
+                }
                 LeaveApp.top()?.present(host, animated: true)
             }
         } else { content }

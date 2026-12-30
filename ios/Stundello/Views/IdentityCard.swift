@@ -231,13 +231,14 @@ enum CardLook: String, CaseIterable, Identifiable {
 
 /// Sechs Farbpunkte unter der Karte: ein Tipp, und die Karte wechselt ihre Farbwelt.
 struct CardLookRow: View {
+    @EnvironmentObject private var state: AppState
     let name: String
     @AppStorage("karte-farbe") private var lookName = ""
     private var chosen: CardLook { CardLook(rawValue: lookName) ?? CardLook.from(name) }
     var body: some View {
         HStack(spacing: 0) {
             ForEach(CardLook.allCases) { l in
-                Button { Haptics.tap(); withAnimation(.schifta) { lookName = l.rawValue } } label: {
+                Button { Haptics.tap(); withAnimation(.schifta) { lookName = l.rawValue }; save(l) } label: {
                     Circle().fill(LinearGradient(colors: [Color(hex: l.hues.0), Color(hex: l.hues.1), Color(hex: l.hues.2)], startPoint: .topLeading, endPoint: .bottomTrailing))
                         .frame(width: 30, height: 30)
                         .overlay { Circle().strokeBorder(Palette.ink.opacity(chosen == l ? 0.85 : 0), lineWidth: 2).padding(-4) }
@@ -245,6 +246,14 @@ struct CardLookRow: View {
                 }
                 .buttonStyle(PressStyle()).accessibilityLabel(l.title).accessibilityAddTraits(chosen == l ? .isSelected : [])
             }
+        }
+    }
+
+    /// Am Server speichern, damit die anderen dieselbe Farbe sehen.
+    private func save(_ look: CardLook) {
+        Task {
+            do { _ = try await state.api.raw("PATCH", "api/profile", body: ["cardLook": look.rawValue]) }
+            catch { state.notice = state.handle(error) }
         }
     }
 }

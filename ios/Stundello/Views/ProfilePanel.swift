@@ -141,6 +141,8 @@ struct ProfileData: Decodable, Equatable {
     var vacationDays: Int?
     var qualifications: [String]?
     var hourlyRate: Double?
+    /// Farbwelt der Karte; "" = nicht gewählt, nil = der Server kennt das Feld noch nicht.
+    var cardLook: String?
 }
 
 private struct ProfileContent: View {
@@ -168,6 +170,7 @@ private struct ProfileContent: View {
     @State private var open: Part?
     @State private var preview = false
     @State private var cardHeight: CGFloat = 430
+    @AppStorage("karte-farbe") private var lookName = ""
     @FocusState private var focus: Field?
 
     private var leads: Bool { state.me?.role == "lead" }
@@ -312,7 +315,10 @@ private struct ProfileContent: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     Text(T("So sehen dich andere")).sheetTitle()
-                    ProfileCard(name: who, reload: cardTick, industry: state.company?.company?.industry) { _ in EmptyView() }
+                    ProfileCard(name: who, reload: cardTick) { _ in
+                        // So sieht es bei den anderen aus; hier in der Vorschau führt die Taste nirgendwohin.
+                        ProfileCardKey(symbol: "bubble.left", title: T("Nachricht")).opacity(0.55).allowsHitTesting(false).accessibilityHidden(true)
+                    }
                 }
                 .padding(.horizontal, Metrics.pagePadding).padding(.top, 14).padding(.bottom, 24)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardHeight = $0 }
@@ -405,13 +411,7 @@ private struct ProfileContent: View {
         Text(T("Das sehen dein Team und deine Leitung, wenn sie auf dein Profil tippen.")).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
     }
 
-    private var role: String {
-        switch state.lens {
-        case .admin: return state.company?.isOwner == true ? T("Inhaber") : state.company?.company != nil ? T("Admin") : T("Leitung")
-        case .client: return T("Auftraggeber")
-        case .worker: return workerWord(state.company?.company?.industry)
-        }
-    }
+    private var role: String { state.myRoleWord }
 
     @ViewBuilder
     private var workFields: some View {
@@ -563,6 +563,7 @@ private struct ProfileContent: View {
         cardTick += 1
         for f in [Field.name, .about, .phone, .street, .zip, .city, .emergencyName, .emergencyPhone, .hours] where f != focus && !keep.contains(f) { text[f] = value(f) }
         start = Fmt.date(fromDayKey: d.startDate)
+        if let look = d.cardLook { lookName = look }
     }
 
     private func load() async {

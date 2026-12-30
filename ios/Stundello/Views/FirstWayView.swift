@@ -75,6 +75,7 @@ struct FirstWayView: View {
         VStack(alignment: .leading, spacing: 10) {
             TextField(w == .company ? T("Name deines Betriebs") : T("Code eingeben"), text: $text)
                 .textInputAutocapitalization(w == .company ? .words : .characters)
+                .textContentType(w == .company ? .organizationName : .oneTimeCode)
                 .autocorrectionDisabled().focused($typing).submitLabel(.done).onSubmit { send(w) }.fieldStyle()
             if let error { Text(error).font(Typo.strong).foregroundStyle(Palette.danger) }
             BigButton(title: w == .company ? T("Betrieb anlegen") : T("Beitreten"), busy: busy) { send(w) }

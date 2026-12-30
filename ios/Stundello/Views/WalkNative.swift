@@ -518,7 +518,7 @@ struct WalkReportSheet: View {
                                 }
                             }
                         }
-                        TextField(T("E-Mail"), text: $mail).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().fieldStyle()
+                        TextField(T("E-Mail"), text: $mail).keyboardType(.emailAddress).textContentType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().fieldStyle()
                         PrimaryButton(title: T("Senden"), isLoading: busy) { send() }.disabled(!mail.contains("@")).opacity(mail.contains("@") ? 1 : 0.4)
                         if !sent.isEmpty { Text(sent).font(.pt(15, .semibold)).foregroundStyle(Palette.soft) }
                     }

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isClientOf } from "@/lib/client-gate";
+import { isClientOf, ownSites } from "@/lib/client-gate";
 import { companyOfUser, findMember } from "@/lib/company";
 import { findUser } from "@/lib/auth";
 import { marketSide } from "@/lib/demo-room";
@@ -47,11 +47,16 @@ export async function GET(req: Request) {
       // Gestalteter Avatar: seine Hintergrundfarbe. Dann steht das Gesicht oben frei und liegt nicht unter dem Namen.
       tone: (person.avatarDrawn && person.avatarMake?.background) || null,
       role,
+      // Eigenes Feld, damit ältere Apps bei `role` weiter nur owner/admin/worker sehen.
+      client: isClientOf(person, company),
+      cardLook: person.cardLook || null,
       company: company.name,
       since: person.startDate || person.createdAt || null,
       monthMinutes: Math.round(done.reduce((sum, s) => sum + netMs(s), 0) / 60000),
       shifts: shifts.length,
-      sites: new Set(shifts.map((s) => (s.label || "").trim().toLowerCase()).filter(Boolean)).size,
+      sites: isClientOf(person, company)
+        ? ownSites(person, company.sites).length
+        : new Set(shifts.map((s) => (s.label || "").trim().toLowerCase()).filter(Boolean)).size,
       working: shifts.some((s) => !s.endAt),
       about: person.about || market?.about || null,
       city: market?.city || null,

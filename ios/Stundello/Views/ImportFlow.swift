@@ -692,7 +692,7 @@ struct ImportFlow: View {
                         }
                         if chosen == nil {
                             TextField(T("E-Mail"), text: Binding(get: { who[n] ?? "" }, set: { who[n] = $0 }))
-                                .keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().fieldStyle()
+                                .keyboardType(.emailAddress).textContentType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().fieldStyle()
                         }
                     }
                 }
@@ -871,6 +871,7 @@ private struct ImportRowEditor: View {
                             Text(f.label).font(.pt(15, .bold)).foregroundStyle(Palette.soft)
                             TextField(f.label, text: Binding(get: { values[f.key] ?? "" }, set: { values[f.key] = $0 }))
                                 .keyboardType(f.key == "email" ? .emailAddress : (f.key == "zip" ? .numberPad : .default))
+                                .textContentType(f.key == "email" ? .emailAddress : nil)
                                 .textInputAutocapitalization(f.key == "email" ? .never : .words)
                                 .autocorrectionDisabled()
                                 .fieldStyle()

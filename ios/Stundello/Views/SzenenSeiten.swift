@@ -57,8 +57,8 @@ enum SzenenSeiten {
         case 68:
             Blatt { ScrollView { HintCard(rows: [(T("Zugang"), "Schlüssel im Tresor am Empfang, Hintereingang nutzen."), (T("Material"), "Desinfektionsmittel im Abstellraum links."), (T("Wichtig"), "Alarm vor dem Öffnen ausschalten.")]).padding(20).padding(.top, 20) }
                 .sheetGround().presentationDetents(Metrics.tall).schiftaSheet() }
-        case 69: Blatt { ProfileCard(name: "Lena Hofer", industry: "Reinigung") { _ in ProfileCardKey(symbol: "bubble.left", title: T("Nachricht")); ProfileCardKey(symbol: "phone") }
-                .padding(20).padding(.top, 14).sheetGround().presentationDetents([.height(480)]).schiftaSheet() }
+        case 69: Blatt { ProfileCard(name: "Lena Hofer") { _ in ProfileCardKey(symbol: "bubble.left", title: T("Nachricht")); ProfileCardKey(symbol: "phone") }
+                .padding(20).padding(.top, 14).sheetGround().presentationDetents([.height(580)]).schiftaSheet() }
         case 70: NavigationStack { ScrollView { VStack(alignment: .leading, spacing: 34) {
             QuickAccessStrip(isLead: false, asList: true)
             HomeObjectsSection(); EmployerCard(); PointsChip()
