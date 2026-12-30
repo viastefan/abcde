@@ -59,6 +59,8 @@ struct TodayContainer: View {
     private var stageSite: String? { looseShift ? (state.activeShift?.label ?? "") : (state.activeShift == nil ? opened : nil) }
     private func openedCard(_ own: String) -> some View {
         let live = state.activeShift != nil
+        // Folgt die schmale „gearbeitet"-Zeile, rückt sie an die Taste heran statt mit doppeltem Rand darunter zu hängen (M31).
+        let tight = !live && !todayDone.isEmpty && doneSmall && allDone
         return ShiftCard(shift: state.activeShift, overview: isLead ? overview : [], chosen: live ? nil : own, sites: state.sites, selectedSite: $selectedSite, busy: state.busyShift,
                   onStart: { startAt(own) }, onPause: onPause, onResume: onResume, onEnd: onEnd, onPlace: onPlace, onCalendar: openMonth, progress: progress, onClose: allDone ? { close() } : nil)
             .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
@@ -68,6 +70,7 @@ struct TodayContainer: View {
                 else if let e = state.nextShiftEntries.first(where: { name($0).lowercased() == own.lowercased() }) { onOpen(.entry(e)) }
                 else if entries.isEmpty { onOpen(.idle) }
             }
+            .padding(.bottom, tight ? -12 : 0)
             .transition(.asymmetric(insertion: .offset(y: 180).combined(with: .opacity), removal: .offset(y: 120).combined(with: .opacity)))
     }
     private func startAt(_ site: String) {
@@ -375,14 +378,14 @@ struct TodayContainer: View {
         let n = name(e)
         return Button {
             Haptics.tap()
-            guard !n.isEmpty else { onOpen(.entry(e)); return }
+            guard !e.place(state.sites).isEmpty else { onOpen(.entry(e)); return }
             withAnimation(.spring(response: 0.5, dampingFraction: 0.86)) { selectedSite = n; openNext = true }
         } label: {
             coming(e)
         }
         .buttonStyle(PressStyle())
         .accessibilityElement(children: .ignore).accessibilityAddTraits(.isButton)
-        .accessibilityLabel([T("Als Nächstes"), n, day, time].filter { !$0.isEmpty }.joined(separator: ", "))
+        .accessibilityLabel([T("Als Nächstes"), e.place(state.sites).isEmpty ? T("Ohne Objekt") : n, day, time].filter { !$0.isEmpty }.joined(separator: ", "))
     }
 
     /// Kleine Zahl-Kachel unter dem Ausblick.
@@ -520,14 +523,15 @@ struct TodayContainer: View {
     /// Was als Nächstes kommt (Stefan, 26.12.2026, 12:34 und 13:27: „cleaner"): der Tag als Kachel in der Farbe des Objekts, daneben Objekt und
     /// Uhrzeit. Kein „Danach", kein „Als Nächstes": das Datum sagt es schon. Eine eigene ruhige Fläche trennt es von der Schicht darüber.
     private func coming(_ e: ScheduleEntry) -> some View {
-        let d = Fmt.date(fromDayKey: e.date), n = name(e)
+        let d = Fmt.date(fromDayKey: e.date), n = e.place(state.sites)
+        let job = n.isEmpty ? (e.title ?? "") : ""
         let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()).map { Fmt.dayKey($0) }
         let time = e.timeRange.isEmpty ? "" : T("%@ Uhr", e.timeRange)
         return HStack(spacing: 13) {
             DayTile(date: d ?? Date(), size: 50, ground: Palette.surface)
             VStack(alignment: .leading, spacing: 1) {
-                Text(n.isEmpty ? T("Nächster Einsatz") : n).font(Typo.strong).foregroundStyle(Palette.ink)
-                Text([e.date == tomorrow ? T("Morgen") : "", time].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft).minimumScaleFactor(0.9)
+                Text(n.isEmpty ? T("Ohne Objekt") : n).font(Typo.strong).foregroundStyle(Palette.ink)
+                Text([job, e.date == tomorrow ? T("Morgen") : "", time].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft).minimumScaleFactor(0.9)
             }
             .lineLimit(1)
             Spacer(minLength: 4)
@@ -707,20 +711,23 @@ struct TodayContainer: View {
 
     /// Kompakte Zeile je Objekt in seiner Farbe; Tipp wählt es (die Play-Karte klappt dort auf).
     private func row(_ e: ScheduleEntry, _ st: Status) -> some View {
-        let n = name(e)
+        let n = name(e), site = e.place(state.sites)
         return HStack(spacing: 8) { Button {
             guard state.activeShift == nil, st != .done else { onOpen(.entry(e)); return }
             Haptics.tap()
             withAnimation(.schifta) { selectedId = e.id; selectedSite = n }
         } label: {
             HStack(spacing: 12) {
-                SitePhotoBadge(name: n, size: 40)
+                Group {
+                    if site.isEmpty { Image(systemName: "mappin.slash").font(.mark(17, .semibold)).foregroundStyle(Palette.soft).frame(width: 40, height: 40) }
+                    else { SitePhotoBadge(name: site, size: 40) }
+                }
                     .overlay(alignment: .bottomTrailing) {
                         if st == .done { Image(systemName: "checkmark.circle.fill").font(.mark(17, .bold)).foregroundStyle(Palette.startGlyph, Palette.live).offset(x: 5, y: 5) }
                     }
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 7) {
-                        Text(n).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                        Text(site.isEmpty ? T("Ohne Objekt") : site).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
                         if st == .open, e.isNow(now) { NowTag() }
                         if isNew(e) { Text(T("Neu")).font(.pt(14, .heavy)).foregroundStyle(Palette.startGlyph).padding(.horizontal, 9).padding(.vertical, 2).background(Palette.calm, in: Capsule()).fixedSize() }
                     }
@@ -728,7 +735,7 @@ struct TodayContainer: View {
                         Text(T("Abgeschlossen · an die Leitung gemeldet")).font(.pt(14, .semibold)).foregroundStyle(Palette.live).lineLimit(1)
                     } else {
                         // Nur die Zeit: eine abgeschnittene Adresse hilft niemandem, sie steht nach dem Antippen in der Karte (26.12.2026).
-                        Text(e.timeRange.isEmpty ? "" : T("%@ Uhr", e.timeRange)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                        Text([site.isEmpty ? (e.title ?? "") : "", e.timeRange.isEmpty ? "" : T("%@ Uhr", e.timeRange)].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
                     }
                 }
                 .layoutPriority(1)
