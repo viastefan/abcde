@@ -9,6 +9,8 @@ struct SwipeDeck<Item: Identifiable, Face: View>: View {
     let onRight: (Item) -> Void
     /// Links öffnet nur etwas: die Karte bleibt im Stapel.
     let onLeft: (Item) -> Void
+    /// Rechts fragt erst nach: die Karte federt zurück und bleibt, bis die Antwort da ist.
+    var asksRight = false
     @ViewBuilder let card: (Item) -> Face
     @State private var drag: CGSize = .zero
     @State private var armed = false
@@ -17,8 +19,8 @@ struct SwipeDeck<Item: Identifiable, Face: View>: View {
     @GestureState private var held = false
     private let reach: CGFloat = 120
 
-    init(items: [Item], right: String, left: String, onRight: @escaping (Item) -> Void, onLeft: @escaping (Item) -> Void, @ViewBuilder card: @escaping (Item) -> Face) {
-        self.items = items; self.right = right; self.left = left; self.onRight = onRight; self.onLeft = onLeft; self.card = card
+    init(items: [Item], right: String, left: String, asksRight: Bool = false, onRight: @escaping (Item) -> Void, onLeft: @escaping (Item) -> Void, @ViewBuilder card: @escaping (Item) -> Face) {
+        self.items = items; self.right = right; self.left = left; self.asksRight = asksRight; self.onRight = onRight; self.onLeft = onLeft; self.card = card
     }
 
     var body: some View {
@@ -80,6 +82,9 @@ struct SwipeDeck<Item: Identifiable, Face: View>: View {
                 if v.translation.width < 0 {
                     withAnimation(.spring(response: 0.42, dampingFraction: 0.72)) { drag = .zero }
                     onLeft(item)
+                } else if asksRight {
+                    withAnimation(.spring(response: 0.42, dampingFraction: 0.72)) { drag = .zero }
+                    onRight(item)
                 } else {
                     flying = true
                     withAnimation(.easeOut(duration: 0.22)) { drag.width = 620 }

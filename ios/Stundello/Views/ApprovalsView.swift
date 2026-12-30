@@ -28,6 +28,8 @@ struct ApprovalsView: View {
     @State private var busy = false
     @State private var open: String?
     @State private var asking: ApproveAsk?
+    @State private var sure: Row?
+    @AppStorage("freigaben-gewischt") private var swiped = false
     @State private var back: Row?
     /// Stapel oder Liste. Der Stapel ist der schnelle Weg, die Liste zeigt alles nach Person.
     @AppStorage("freigaben-liste-2") private var asList = false
@@ -115,8 +117,16 @@ struct ApprovalsView: View {
     private var deck: some View {
         let fine = stack.filter { !$0.flagged }
         return VStack(spacing: 18) {
-            explain
-            SwipeDeck(items: stack, right: T("Freigeben"), left: T("Zurück")) { r in approve(r) } onLeft: { r in back = r } card: { r in face(r) }
+            // Die Wisch-Hinweise stehen nur, bis einmal gewischt wurde (Stefan, 30.12.2026, 20:04).
+            if !swiped { explain.transition(.opacity) }
+            // Jeder Wisch nach rechts fragt mit dem Fenster des Systems nach (Stefan, 30.12.2026, 20:05: „als Safety").
+            SwipeDeck(items: stack, right: T("Freigeben"), left: T("Zurück"), asksRight: true) { r in Haptics.tap(); sure = r } onLeft: { r in withAnimation(.schifta) { swiped = true }; back = r } card: { r in face(r) }
+                .alert(T("Schicht freigeben?"), isPresented: Binding(get: { sure != nil }, set: { if !$0 { sure = nil } }), presenting: sure) { r in
+                    Button(T("Freigeben")) { withAnimation(.schifta) { swiped = true }; approve(r) }
+                    Button(T("Abbrechen"), role: .cancel) {}
+                } message: { r in
+                    Text(r.userName + ", " + Money.hours(r.netMinutes))
+                }
             HStack(spacing: 10) {
                 Button { if let r = stack.first { back = r } } label: {
                     Text(T("Zurückschicken")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
@@ -143,10 +153,10 @@ struct ApprovalsView: View {
 
     /// Was hier passiert, in zwei Zeilen (Stefan, 30.12.2026, 02:58: „besser darstellen und besser erklären, das Swipen ist geil").
     private var explain: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            // Kurz: zwei Zeilen statt eines Absatzes (Stefan, 30.12.2026, 03:36: „ab und zu zu viel Text").
-            way("arrow.right", T("Rechts: freigeben"))
-            way("arrow.left", T("Links: zurückschicken"))
+        // Links und rechts nebeneinander, so wie man wischt (Stefan, 30.12.2026, 20:04).
+        HStack(alignment: .top, spacing: 10) {
+            way("arrow.left", T("Links: zurück")).frame(maxWidth: .infinity, alignment: .leading)
+            way("arrow.right", T("Rechts: freigeben")).frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
