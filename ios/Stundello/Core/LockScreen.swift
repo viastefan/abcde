@@ -1,3 +1,4 @@
+import WidgetKit
 import ActivityKit
 import SwiftUI
 
@@ -12,8 +13,31 @@ enum LockScreen {
         job = Task {
             try? await Task.sleep(nanoseconds: 700_000_000)
             guard !Task.isCancelled else { return }
+            glance(state)
             await apply(state)
         }
+    }
+
+    /// Stand fürs Widget auf dem Home-Bildschirm: laufende Schicht, sonst der nächste Einsatz, sonst leer.
+    private static func glance(_ state: AppState) {
+        var g: ShiftGlance?
+        let words = (title: T("Nächste Schicht"), start: T("Schicht starten"), empty: T("Nichts geplant"))
+        if state.phase == .signedIn, state.lens != .client {
+            if let shift = state.activeShift {
+                let now = Date(), net = shift.netMs(now: now)
+                g = ShiftGlance(phase: shift.isPaused ? .paused : .running, site: (shift.label ?? "").isEmpty ? T("Schicht") : (shift.label ?? ""), hours: "", day: "",
+                                at: shift.isPaused ? nil : now.addingTimeInterval(-net / 1000), frozen: shift.isPaused ? Fmt.duration(ms: net) : nil,
+                                title: shift.isPaused ? T("Pause") : T("Schicht läuft"), start: words.start, empty: words.empty)
+            } else if let (e, at) = next(state) {
+                let cal = Calendar.current
+                let day = cal.isDateInToday(at) ? T("Heute") : cal.isDateInTomorrow(at) ? T("Morgen") : Fmt.dayShort(at)
+                let site = (e.label ?? e.title ?? "").trimmingCharacters(in: .whitespaces)
+                g = ShiftGlance(phase: .soon, site: site.isEmpty ? T("Schicht") : site, hours: e.timeRange, day: day, at: at, frozen: nil, title: words.title, start: words.start, empty: words.empty)
+            } else {
+                g = ShiftGlance(phase: .none, site: "", hours: "", day: "", at: nil, frozen: nil, title: words.title, start: words.start, empty: words.empty)
+            }
+        }
+        if ShiftGlance.write(g) { WidgetCenter.shared.reloadAllTimelines() }
     }
 
     private static func apply(_ state: AppState) async {

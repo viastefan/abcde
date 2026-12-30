@@ -10,6 +10,7 @@ struct PdfTiles: View {
     var title: String? = nil
     @State private var busy: String?
     @State private var file: URL?
+    @State private var sharing: ShareFile?
 
     private var list: [Kind] {
         [
@@ -37,22 +38,35 @@ struct PdfTiles: View {
                         .padding(16).frame(maxWidth: .infinity, alignment: .leading)
                         .cardGround(30)
                     }
-                    .buttonStyle(PressStyle()).disabled(busy != nil)
+                    .buttonStyle(PressStyle())
+                    .contextMenu {
+                        Button { load(k) } label: { Label(T("Ansehen"), systemImage: "doc.text.magnifyingglass") }
+                        Button { load(k, share: true) } label: { Label(T("Teilen"), systemImage: "square.and.arrow.up") }
+                    }.disabled(busy != nil)
                 }
             }
         }
         .quickLookPreview($file)
+        .sheet(item: $sharing) { ShareSheet(items: [$0.url]).presentationDetents([.medium, .large]) }
     }
 
-    private func load(_ k: Kind) {
+    /// `share`: nicht ansehen, sondern gleich weitergeben (lange auf die Kachel drücken).
+    private func load(_ k: Kind, share: Bool = false) {
         busy = k.id
         Task {
             defer { busy = nil }
-            do { file = try await state.api.download("GET", k.path, query: k.query, fallbackName: "\(k.id).pdf"); Haptics.notify(.success) }
+            do {
+                let url = try await state.api.download("GET", k.path, query: k.query, fallbackName: "\(k.id).pdf")
+                Haptics.notify(.success)
+                if share { sharing = ShareFile(url: url) } else { file = url }
+            }
             catch { state.notice = state.handle(error) }
         }
     }
 }
+
+/// Eine Datei zum Teilen: öffnet das Teilen-Blatt des iPhones (AirDrop, Mail, WhatsApp, in Dateien sichern, drucken).
+struct ShareFile: Identifiable { let url: URL; var id: String { url.path } }
 
 /// Blatt mit Eselsohr in der Farbe des Berichts.
 struct PdfGlyph: View {

@@ -637,8 +637,9 @@ struct MaterialNewSheet: View {
                 }
             }
             VStack(spacing: 10) {
-                HStack(spacing: 8) {
-                    TextField(T("Schreib, was fehlt: 3 Müllbeutel, Handschuhe"), text: $other).submitLabel(.done).onSubmit(addTyped).fieldStyle()
+                // Zwei Zeilen hoch und wächst beim Schreiben mit (Stefan, 30.12.2026, 03:37). Hinzufügen über das Plus daneben.
+                HStack(alignment: .bottom, spacing: 8) {
+                    TextField(T("Schreib, was fehlt: 3 Müllbeutel, Handschuhe"), text: $other, axis: .vertical).lineLimit(2...8).fieldStyle()
                     if !typed.isEmpty {
                         Button(action: addTyped) {
                             Image(systemName: "plus").font(.mark(18, .bold)).foregroundStyle(Palette.startGlyph).frame(width: 52, height: 52).background(Palette.calm, in: Circle())

@@ -10,6 +10,7 @@ struct TimesheetView: View {
     @State private var loadingPDF = false
     @State private var showExport = false
     @State private var pdfURL: URL?
+    @State private var sharing: ShareFile?
     @State private var wages: [WageLine] = []
     /// Die Leitung sieht zuerst ihr Team, daneben die eigenen Zeiten.
     @State private var mine = false
@@ -60,6 +61,7 @@ struct TimesheetView: View {
         .pageBackground()
         .pageTitle(T("Stundenzettel"))
         .quickLookPreview($pdfURL)
+        .sheet(item: $sharing) { ShareSheet(items: [$0.url]).presentationDetents([.medium, .large]) }
         .sheet(isPresented: $showExport) {
             TimesheetExportSheet().presentationDetents(Metrics.tall).schiftaSheet()
         }
@@ -99,6 +101,7 @@ struct TimesheetView: View {
             dots
             Menu {
                 Button { openPDF() } label: { Label(T("Nur diesen Monat als PDF"), systemImage: "doc") }
+                Button { openPDF(share: true) } label: { Label(T("Diesen Monat teilen"), systemImage: "square.and.arrow.up") }
                 Button { showExport = true } label: { Label(T("Zeitraum selbst wählen"), systemImage: "calendar") }
             } label: {
                 HStack(spacing: 8) {
@@ -212,7 +215,7 @@ struct TimesheetView: View {
         }
     }
 
-    private func openPDF() {
+    private func openPDF(share: Bool = false) {
         guard !loadingPDF else { return }
         loadingPDF = true
         let calendar = Calendar.current
@@ -226,7 +229,7 @@ struct TimesheetView: View {
                     query: ["kind": "times", "from": from, "to": to],
                     fallbackName: "stundenzettel-\(from)-bis-\(to).pdf"
                 )
-                pdfURL = url
+                if share { sharing = ShareFile(url: url) } else { pdfURL = url }
             } catch {
                 state.notice = state.handle(error)
             }

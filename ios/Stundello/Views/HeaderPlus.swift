@@ -152,7 +152,9 @@ struct NewTaskSheet: View {
     }
     private var targets: [String] { isLead ? Array(whoSet) : [""] }
     private var total: Int { titles.count * max(1, targets.count) * days }
-    private var canSave: Bool { !titles.isEmpty && (!isLead || !whoSet.isEmpty) }
+    /// Sobald ein Titel steht, lässt sich „Anlegen" drücken. Fehlt noch die Person, klappt „Für wen" auf, statt dass die Taste
+    /// stumm grau bleibt (Stefan, 30.12.2026, 03:56: „Wieso kann ich hier noch nicht anlegen, ist doch ausgefüllt").
+    private var canSave: Bool { !titles.isEmpty }
 
     @State private var newArea = ""
     @State private var areas: [String] = []
@@ -319,6 +321,12 @@ struct NewTaskSheet: View {
 
     private func save() {
         guard canSave, !busy else { return }
+        if isLead, whoSet.isEmpty {
+            Haptics.notify(.warning)
+            error = T("Für wen ist die Aufgabe?")
+            withAnimation(.schifta) { open = "who" }
+            return
+        }
         busy = true
         error = nil
         let n = note.trimmingCharacters(in: .whitespacesAndNewlines)

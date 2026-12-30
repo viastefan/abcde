@@ -96,6 +96,8 @@ export function parseRules(opts: {
   today: string;
   me: RulePerson;
   people: RulePerson[];
+  /** Inhaberin der Firma: an sie gehen „Frag meinen Arbeitgeber …". */
+  lead?: RulePerson | null;
   sites: RuleSite[];
   isAdmin: boolean;
   /** Nellos letzte Antwort: fragte sie nach Name oder Titel, ist der Text die Antwort darauf. */
@@ -210,6 +212,18 @@ export function parseRules(opts: {
     };
   }
 
+  // „Frag meinen Arbeitgeber, ob ich heute zur Schicht muss" (Stefan, 30.12.2026, 03:09): wird eine Nachricht an die Leitung, zum Bestätigen.
+  const boss = /^(?:bitte\s+)?(?:frag|frage|schreib|schreibe|sag|sage)\s+(?:mal\s+)?(?:bitte\s+)?(?:mein(?:e[nmr]?)?|de[nmr]|die|unsere[nmr]?)\s+(arbeitgeber(?:in)?|chef(?:in)?|leitung|inhaber(?:in)?|boss|vorgesetzten?)\b[\s,:]*(.*)$/i.exec(text.trim());
+  if (boss) {
+    const to = opts.lead && opts.lead.email !== opts.me.email.toLowerCase() ? opts.lead : null;
+    if (!to) return { kind: "none", reply: "Du bist selbst die Leitung dieser Firma. Wem soll ich schreiben? Nenne den Vornamen oder „dem Team“." };
+    let ask = boss[2].trim().replace(/[.?!]+$/, "");
+    if (!ask) return { kind: "none", reply: `Was soll ich ${to.name.split(" ")[0]} fragen? Zum Beispiel: „Frag meinen Arbeitgeber, ob ich heute zur Schicht muss“.` };
+    // Aus „ob ich heute zur Schicht muss" wird die Frage in der Ich-Form: „Muss ich heute zur Schicht?"
+    const ob = /^(?:,\s*)?ob\s+ich\s+(.+?)\s+(muss|soll|kann|darf|brauche)$/i.exec(ask);
+    ask = ob ? `${ob[2][0].toUpperCase()}${ob[2].slice(1).toLowerCase()} ich ${ob[1]}?` : `${ask[0].toUpperCase()}${ask.slice(1)}${/^(ob|wann|wo|wie|was|warum|wer|welche)/i.test(ask) ? "?" : ""}`;
+    return { kind: "actions", reply: `Das werde ich tun: ${to.name.split(" ")[0]} im Chat fragen: „${ask}“`, actions: [{ tool: "schifta_chat_send", input: { toEmail: to.email, body: ask } }] };
+  }
   // Nachricht
   if (/^(schreib|schreibe|sag|sage|nachricht|teile)\b/.test(t)) {
     const body = after(text);

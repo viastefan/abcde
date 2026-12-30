@@ -749,7 +749,7 @@ struct AppNotification: Decodable, Identifiable, Equatable {
 
 struct NotificationPlan: Decodable, Equatable { var date: String; var startTime: String?; var endTime: String?; var place: String?; var title: String?; var change: String?; var count: Int? }
 
-struct NotificationRef: Decodable, Equatable { var type: String?; var id: String?; var email: String?; var mine: Bool? }
+struct NotificationRef: Decodable, Equatable { var type: String?; var id: String?; var email: String?; var mine: Bool?; var company: String?; var site: String?; var by: String?; var byName: String?; var name: String? }
 
 struct NotificationsResponse: Decodable {
     var notifications: LossyList<AppNotification>?

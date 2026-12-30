@@ -73,6 +73,10 @@ targets:
       - path: StundelloWidget
       - path: Gemeinsam
     settings:
+      # Die App-Gruppe braucht das bezahlte Apple-Konto, deshalb nur im Bau für TestFlight und App Store. Im Testbau zeigt das Widget „Schicht starten".
+      configs:
+        Release:
+          CODE_SIGN_ENTITLEMENTS: StundelloWidget-Store.entitlements
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.stundello.app.widget
         PRODUCT_NAME: StundelloWidget

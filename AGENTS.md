@@ -651,3 +651,12 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 
 ## Nie zwei blaue Tasten (Stefan, 30.12.2026, 03:04)
 „Niemals zwei blaue Buttons auf einer Unterseite in der App verwenden, immer nur den Main-Button." Gilt für jede Seite und jedes Blatt auf iPhone, Android und Web, auch in Listen: stehen mehrere gleiche Zeilen untereinander (z. B. mehrere Anträge mit „Zustimmen"), ist nur die Taste der ersten Zeile blau, alle anderen grau. Hat eine Seite mehrere mögliche Haupthandlungen, ist die blau, die gerade am meisten zählt (Vorbild `mainAct` in `DevicesNative.swift`). Vor jeder Abgabe die Seite darauf ansehen.
+
+## Wenig Text (Stefan, 30.12.2026, 03:36)
+„Ab und zu zu viel Text, unübersichtlich." Auf jedem Bildschirm und Blatt gilt: ein Titel, höchstens ein kurzer Satz darunter, sonst Zeilen aus zwei bis fünf Wörtern. Keine Absätze, keine Erklärung, die das Bild schon gibt. In Listen „Das passiert danach" höchstens drei Zeilen. Wer mehr sagen will, legt es hinter ein „Mehr" oder lässt es weg. Vor jeder Abgabe jeden neuen Text einmal halbieren.
+
+## Schreibfelder wachsen mit (Stefan, 30.12.2026, 03:37)
+Jedes Feld, in das man frei schreibt (Notiz, Meldung, „was fehlt", Nachricht, Grund), ist von Anfang an zwei Zeilen hoch und wächst beim Schreiben mit, bis etwa acht Zeilen, dann scrollt es. iPhone: `TextField(…, axis: .vertical).lineLimit(2...8)`. Web: Textfeld mit automatischer Höhe. Android: `minLines = 2, maxLines = 8`. Einzeilig bleiben nur Name, E-Mail, Zahl, Suche.
+
+## Aus jedem Fenster zurück (Stefan, 30.12.2026, 03:58)
+Öffnet ein Fenster ein zweites (Tag → Einsatz, Liste → Eintrag), hat das zweite oben links den runden Pfeil zurück (`Sheet onBack`, am iPhone der Zurück-Pfeil). Das X schließt alles, der Pfeil nur eine Ebene. Fenster am Rechner sind breit: 520 px, groß 680 px (`Sheet size="lg"`).

@@ -1573,7 +1573,7 @@ export type AppNotification = {
   ref?:
     | { type: "shift"; id: string; email: string }
     /** Jemand ist dazugekommen: an die Leitung (mine: false) und an die Person selbst. */
-    | { type: "join"; id: string; email: string; mine?: boolean; company?: string }
+    | { type: "join"; id: string; email: string; mine?: boolean; company?: string; site?: string; by?: string; byName?: string; name?: string }
     | { type: "welcome"; id: string; email: string }
     /** Antrag, den die Leitung direkt aus der Nachricht heraus freigeben kann (iPhone: nach rechts wischen). */
     | { type: "time" | "absence" | "swap"; id: string; email: string }

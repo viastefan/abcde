@@ -578,7 +578,7 @@ struct FloatingFaces: View {
                     ForEach(Array(faces.enumerated()), id: \.element.id) { i, m in
                         let spot = place(i + (hasNew ? 1 : 0), core: core)
                         BuildIn(step: i) {
-                            Avatar(name: m.displayName, size: spot.size, email: m.email)
+                            Avatar(name: m.displayName, size: spot.size, email: m.email, opens: false)
                                 .background(Palette.fill, in: Circle())
                                 .padding(3).background(Palette.paper, in: Circle())
                                 .shadow(color: .black.opacity(0.06), radius: 5, y: 2)

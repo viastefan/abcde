@@ -19,7 +19,7 @@ enum LeaveApp {
     }
 
     /// Das oberste Fenster, auch über einem offenen Blatt.
-    @MainActor private static func top() -> UIViewController? {
+    @MainActor static func top() -> UIViewController? {
         let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first { $0.activationState == .foregroundActive }
             ?? UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
         var at = scene?.windows.first { $0.isKeyWindow }?.rootViewController

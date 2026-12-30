@@ -245,9 +245,8 @@ struct ShiftActionsBlock: View {
         var rows: [(String, String)] = [(T("Einsatz"), entry.label ?? entry.title ?? "")]
         if !cancel, let d = Fmt.date(fromDayKey: r.date) { rows.append((T("Neue Zeit"), Fmt.dayLong(d) + ", " + [r.startTime, r.endTime].compactMap { $0 }.joined(separator: "–"))) }
         if let n = r.note, !n.isEmpty { rows.append((T("Notiz"), n)) }
-        let effects = [cancel ? T("Der Einsatz fällt für diese Person aus dem Plan. Besetze ihn neu, wenn er stattfinden soll.") : T("Der Einsatz steht sofort mit der neuen Zeit im Plan."),
-                       T("%@ bekommt sofort eine Nachricht.", who ?? T("Die Person")),
-                       T("Die Entscheidung steht mit deinem Namen im Protokoll.")]
+        let effects = [cancel ? T("Der Einsatz fällt aus dem Plan.") : T("Der Einsatz steht mit der neuen Zeit im Plan."),
+                       T("%@ bekommt eine Nachricht.", (who ?? T("Die Person")).components(separatedBy: " ").first ?? "")]
         return ApproveAsk(title: cancel ? T("Absage bestätigen?") : T("Neue Zeit bestätigen?"), name: who, email: info?.person?.email ?? entry.userEmail, line: nil, rows: rows, effects: effects) { decide("genehmigt") }
     }
 
