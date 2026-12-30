@@ -411,6 +411,7 @@ struct CalendarNativeView: View {
     private func dayPill(_ k: String) -> some View {
         let d = Fmt.date(fromDayKey: k) ?? Date()
         let isSel = cal.isDate(d, inSameDayAs: selected), today = cal.isDateInToday(d), n = items(on: k).count
+        // Der gewählte Tag bleibt die volle blaue Fläche: darauf steht alles weiß (Stefan, 30.12.2026, 20:27).
         let ink = isSel ? Palette.startGlyph : today ? Palette.calm : Palette.ink
         return Button { Haptics.select(); withAnimation(.schifta) { selected = d } } label: {
             VStack(spacing: 3) {
@@ -467,9 +468,9 @@ struct CalendarNativeView: View {
                 Text(String(Fmt.dayShort(d).prefix(2))).font(.pt(14, .medium)).opacity(0.85)
                 Text("\(cal.component(.day, from: d))").font(.pt(20, .heavy)).tracking(-0.4)
             }
-            .foregroundStyle(today ? Palette.startGlyph : Palette.ink)
+            .foregroundStyle(today ? Palette.pickedInk : Palette.ink)
             .frame(width: 48, height: 56)
-            .background(today ? Palette.calm : Palette.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(today ? Palette.picked : Palette.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .accessibilityElement(children: .ignore).accessibilityLabel(Fmt.dayLong(d))
             VStack(alignment: .leading, spacing: 8) { dayThings(key(d)) }.frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -568,17 +569,41 @@ struct CalendarNativeView: View {
         .buttonStyle(PressStyle())
     }
 
+    /// Wer zur selben Zeit im selben Objekt eingeteilt ist: gleicher Tag, gleiches Objekt, die Zeiten überschneiden sich
+    /// (Stefan, 30.12.2026, 21:04: „wenn zwei an einer Schicht arbeiten, dezent kennzeichnen").
+    private func mates(of item: CalItem) -> [CalMember] {
+        guard let me = item.member, let day = item.entry.date else { return [] }
+        let place = (item.entry.label ?? item.entry.title ?? "").lowercased()
+        guard !place.isEmpty, let a = item.entry.startTime, let b = item.entry.endTime else { return [] }
+        return items(on: day).compactMap { other in
+            guard let m = other.member, m.id != me.id, (other.entry.label ?? other.entry.title ?? "").lowercased() == place,
+                  let c = other.entry.startTime, let d = other.entry.endTime, a < d, c < b else { return nil }
+            return m
+        }
+    }
+
     private func row(_ item: CalItem) -> some View {
-        Button { detail = .entry(item.entry) } label: {
+        let team = mates(of: item)
+        return Button { detail = .entry(item.entry) } label: {
             // Dieselbe Karte wie in der Liste (Stefan, 26.12.2026, 08:39); hier kommen Person, Firma und offene Anfrage dazu.
             PlanFace(entry: item.entry) {
                 if item.member != nil || item.entry.employerName != nil || item.entry.request?.status == "offen" {
                     HStack(spacing: 8) {
                         if let m = item.member {
                             Avatar(name: m.displayName, size: 24, email: m.email)
-                            Text(m.displayName).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                            Text(Who.shown(m.displayName, m.email)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
                         }
                         if let c = item.entry.employerName { Text(c).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1) }
+                        // Zu zweit oder mehr: die Gesichter der anderen dicht dahinter, dazu ein ruhiges Wort.
+                        if !team.isEmpty {
+                            HStack(spacing: -7) {
+                                ForEach(team.prefix(3)) { m in Avatar(name: m.displayName, size: 24, email: m.email) }
+                            }
+                            .padding(.leading, 2)
+                            Text(team.count == 1 ? T("zu zweit") : T("zu %d.", team.count + 1)).font(.pt(14, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                                .padding(.horizontal, 9).frame(height: 24).background(Palette.picked, in: Capsule())
+                                .accessibilityLabel(T("Gemeinsam mit %@", team.map { Who.shown($0.displayName, $0.email) }.joined(separator: ", ")))
+                        }
                         Spacer(minLength: 0)
                         if item.entry.request?.status == "offen" {
                             Text(item.entry.request?.kind == "absage" ? T("Absage angefragt") : T("Verschieben angefragt")).font(.pt(14, .semibold)).foregroundStyle(Palette.send).lineLimit(1)
@@ -617,7 +642,7 @@ struct PlanHead<Side: View>: View {
     var body: some View {
         HStack(spacing: 8) {
             // „Februar" dunkel, „2027" leise dahinter.
-            (Text(words.0).foregroundStyle(Palette.ink) + Text(words.1).foregroundStyle(Palette.faint)).font(.pt(19, .semibold)).tracking(-0.3)
+            Text("\(Text(words.0).foregroundStyle(Palette.ink))\(Text(words.1).foregroundStyle(Palette.faint))").font(.pt(19, .semibold)).tracking(-0.3)
                 .lineLimit(1).minimumScaleFactor(0.65).contentTransition(.opacity).frame(minHeight: 44).accessibilityAddTraits(.isHeader)
             Spacer(minLength: 4)
             side.layoutPriority(1)
@@ -699,6 +724,7 @@ struct CalendarNewEntrySheet: View {
     }
 
     @State private var open = ""
+    @State private var hearing = false
 
     private var dayStrip: [Date] {
         let c = Calendar.current, today = c.startOfDay(for: Date()), picked = c.startOfDay(for: day)
@@ -711,7 +737,23 @@ struct CalendarNewEntrySheet: View {
     private var missingWhat: Bool { site.isEmpty && what.trimmingCharacters(in: .whitespaces).isEmpty }
 
     var body: some View {
-        FormSheet(title: T("Einsatz planen"), button: T("Einplanen"), ready: canSave, busy: busy, error: error, go: save) {
+        FormSheet(title: T("Einsatz planen"), button: T("Einplanen"), ready: canSave, busy: busy, error: error, quiet: hearing, go: save) {
+            // Sagen statt tippen (Stefan, 30.12.2026, 14:19): „Kerstin morgen von 6 bis 10 in der Praxis" füllt alles darunter.
+            // Was im Blatt schon gewählt ist, fragt Nello nicht noch einmal. Von Hand geht es weiter wie bisher.
+            if isLead {
+                NelloFill(topic: "einsatz", hint: T("Kerstin morgen von 6 bis 10 in der Praxis"), live: $hearing, known: {
+                    var k: [String: Any] = [:]
+                    if let m = members.first(where: { $0.email == who }) { k["who"] = m.name ?? m.email }
+                    if !site.isEmpty { k["siteName"] = site }
+                    return k
+                }) { f in
+                    if let n = f.words("who"), let m = members.first(where: { ($0.name ?? "") == n }) { who = m.email }
+                    if let d = f.words("date").flatMap({ Fmt.date(fromDayKey: $0) }) { day = d }
+                    let s = f.words("startTime") ?? timeFormat.string(from: start), e = f.words("endTime") ?? timeFormat.string(from: end)
+                    apply(s, e)
+                    if let n = f.words("siteName"), state.sites.contains(where: { $0.name == n }) { site = n }
+                }
+            }
             // Alles auf einen Blick statt hinter Zeilen (Stefan, 26.12.2026, 13:32): wer, wann, wo. Die Zeit steht groß in der Farbe des
             // gewählten Objekts, die Angaben sind die Tasten.
             if isLead { part(T("Wer")) { faces } }
@@ -779,8 +821,8 @@ struct CalendarNewEntrySheet: View {
                 ForEach([2, 3, 4, 6, 8], id: \.self) { h in
                     let on = minutes == h * 60
                     Button { Haptics.select(); withAnimation(.schifta) { end = start.addingTimeInterval(Double(h) * 3600); turning = "" } } label: {
-                        Text(T("%d h", h)).font(.fixed(15, .semibold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
-                            .frame(maxWidth: .infinity, minHeight: 40).background(on ? Palette.calm : Palette.wellKey, in: Capsule())
+                        Text(T("%d h", h)).font(.fixed(15, .semibold)).foregroundStyle(on ? Palette.pickedInk : Palette.ink)
+                            .frame(maxWidth: .infinity, minHeight: 40).background(on ? Palette.picked : Palette.wellKey, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                 }
@@ -789,8 +831,8 @@ struct CalendarNewEntrySheet: View {
                 ForEach(presets, id: \.0) { p in
                     let on = isPreset(p)
                     Button { Haptics.select(); withAnimation(.schifta) { apply(p.1, p.2); turning = "" } } label: {
-                        Text(T(p.0)).font(.pt(15, .semibold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
-                            .frame(maxWidth: .infinity, minHeight: 40).background(on ? Palette.calm : Palette.wellKey, in: Capsule())
+                        Text(T(p.0)).font(.pt(15, .semibold)).foregroundStyle(on ? Palette.pickedInk : Palette.ink)
+                            .frame(maxWidth: .infinity, minHeight: 40).background(on ? Palette.picked : Palette.wellKey, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                 }
@@ -859,11 +901,11 @@ struct CalendarNewEntrySheet: View {
         let on = Calendar.current.isDate(d, inSameDayAs: day)
         return Button { Haptics.select(); withAnimation(.schifta) { day = d } } label: {
             VStack(spacing: 4) {
-                Text(String(Fmt.dayShort(d).prefix(2))).font(.pt(14, .heavy)).foregroundStyle(on ? Palette.startGlyph.opacity(0.75) : Palette.faint)
-                Text("\(Calendar.current.component(.day, from: d))").font(.pt(21, .heavy)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
+                Text(String(Fmt.dayShort(d).prefix(2))).font(.pt(14, .heavy)).foregroundStyle(on ? Palette.pickedInk.opacity(0.75) : Palette.faint)
+                Text("\(Calendar.current.component(.day, from: d))").font(.pt(21, .heavy)).foregroundStyle(on ? Palette.pickedInk : Palette.ink)
             }
             .frame(width: 58, height: 74)
-            .background(on ? Palette.calm : Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .background(on ? Palette.picked : Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }

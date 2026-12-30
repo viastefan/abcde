@@ -73,8 +73,8 @@ struct SurchargeView: View {
                     ForEach(steps, id: \.self) { s in
                         let on = value == s
                         Button { Haptics.select(); withAnimation(.schifta) { pct[key] = s; touched() } } label: {
-                            Text(s == 0 ? T("Aus") : "\(s) %").font(.fixed(15, .semibold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
-                                .padding(.horizontal, 14).frame(minHeight: 40).background(on ? Palette.calm : Palette.wellKey, in: Capsule())
+                            Text(s == 0 ? T("Aus") : "\(s) %").font(.fixed(15, .semibold)).foregroundStyle(on ? Palette.pickedInk : Palette.ink)
+                                .padding(.horizontal, 14).frame(minHeight: 40).background(on ? Palette.picked : Palette.wellKey, in: Capsule())
                         }
                         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                     }

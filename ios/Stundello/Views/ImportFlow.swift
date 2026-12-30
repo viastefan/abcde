@@ -568,7 +568,7 @@ struct ImportFlow: View {
     }
 
     private func headline(_ strong: String, _ soft: String) -> some View {
-        (Text(strong + " ").foregroundStyle(Palette.ink) + Text(soft).foregroundStyle(Palette.soft))
+        Text("\(Text(strong + " ").foregroundStyle(Palette.ink))\(Text(soft).foregroundStyle(Palette.soft))")
             .font(.pt(26, .heavy)).tracking(-0.6)
             .fixedSize(horizontal: false, vertical: true)
     }

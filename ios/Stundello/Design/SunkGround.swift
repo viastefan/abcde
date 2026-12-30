@@ -14,7 +14,8 @@ struct SunkFill<S: InsettableShape>: View {
     var tone: Color? = nil
     let shape: S
     var body: some View {
-        shape.fill(Palette.surface).overlay { shape.strokeBorder(Palette.edge, lineWidth: 0.8) }.accessibilityHidden(true)
+        // Ohne Linie drumherum (Stefan, 30.12.2026, 15:11: „keine Linie allg").
+        shape.fill(Palette.surface).accessibilityHidden(true)
     }
 }
 
@@ -39,9 +40,7 @@ struct DayCard<Content: View>: View {
         VStack(alignment: .leading, spacing: 1) {
             Text(line).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).contentTransition(.opacity)
             // Zahl und Wort sind ein Satz auf einer Grundlinie.
-            (Text(number).font(.fixed(40, .heavy)).tracking(-1).foregroundStyle(Palette.ink)
-             + Text(verbatim: " ").font(.fixed(20, .semibold))
-             + Text(word).font(.fixed(20, .semibold)).foregroundStyle(Palette.soft))
+            Text("\(Text(number).font(.fixed(40, .heavy)).tracking(-1).foregroundStyle(Palette.ink))\(Text(verbatim: " ").font(.fixed(20, .semibold)))\(Text(word).font(.fixed(20, .semibold)).foregroundStyle(Palette.soft))")
                 .lineLimit(1).minimumScaleFactor(0.8).contentTransition(.numericText())
         }
         .padding(.trailing, 74)

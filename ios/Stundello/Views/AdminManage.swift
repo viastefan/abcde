@@ -179,8 +179,8 @@ struct SiteEditorSheet: View {
                     ForEach(SiteIconKind.all.filter { $0.id != "sonst" }) { k in
                         let on = kindNow.id == k.id
                         Button { Haptics.select(); withAnimation(.schifta) { icon = k.id } } label: {
-                            Text(T(k.title)).font(.pt(15, .semibold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
-                                .padding(.horizontal, 15).frame(height: 38).background(on ? Palette.calm : Palette.surface, in: Capsule()).contentShape(Capsule())
+                            Text(T(k.title)).font(.pt(15, .semibold)).foregroundStyle(on ? Palette.pickedInk : Palette.ink)
+                                .padding(.horizontal, 15).frame(height: 38).background(on ? Palette.picked : Palette.surface, in: Capsule()).contentShape(Capsule())
                         }
                         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : []).id(k.id)
                     }
@@ -380,7 +380,8 @@ struct InviteSheet: View {
                 .padding(.top, 14)
                 if !sent { form.padding(.top, 18) }
             }
-            .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 18)
+            // Oben Luft: der weiche Rand des Blatts darf die oberen Gesichter nicht ausblassen (Stefan, 30.12.2026, 20:21).
+            .padding(.horizontal, 24).padding(.top, 28).padding(.bottom, 18)
             .modifier(MiddleWhen(on: sent))
         }
         // Nach dem Senden braucht das Blatt nur noch wenig Platz. Wirkt dort, wo der Aufrufer keine eigene Höhe setzt.
@@ -773,9 +774,9 @@ struct PayrollAdminView: View {
                     ForEach(months, id: \.self) { m in
                         let on = (month ?? res?.month) == m
                         Button { month = m; Task { await load() } } label: {
-                            Text(label(m)).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
+                            Text(label(m)).font(Typo.strong).foregroundStyle(on ? Palette.pickedInk : Palette.ink)
                                 .padding(.horizontal, 16).padding(.vertical, 10)
-                                .background(on ? Palette.calm : Palette.surface, in: Capsule())
+                                .background(on ? Palette.picked : Palette.surface, in: Capsule())
                         }.buttonStyle(PressStyle())
                     }
                 }
@@ -876,8 +877,8 @@ struct PayrollAdminView: View {
 
     private func action(_ t: String, filled: Bool, _ run: @escaping () -> Void) -> some View {
         Button(action: run) {
-            Text(t).font(.pt(15, .heavy)).foregroundStyle(filled ? Palette.startGlyph : Palette.ink)
-                .frame(maxWidth: .infinity, minHeight: 44).background(filled ? Palette.calm : Palette.fill, in: Capsule())
+            Text(t).font(.pt(15, .heavy)).foregroundStyle(filled ? Palette.pickedInk : Palette.ink)
+                .frame(maxWidth: .infinity, minHeight: 44).background(filled ? Palette.picked : Palette.fill, in: Capsule())
         }.buttonStyle(PressStyle()).disabled(busy != nil)
     }
 

@@ -51,4 +51,21 @@ check("ohne Räume im freien Tarif", free.ask?.field === "team", free);
 check("Reinigung unbekannt bleibt offen", talk(["A", "buero", "Weg 1", "irgendwas"]).ask?.field === "services");
 for (const lang of ["de", "en"] as const) for (const o of talk(["Büro"], lang).ask?.options || []) check(`Art-Chip ${lang} ${o.label}`, talk(["Büro", o.value], lang).fields.kind === o.value && talk(["Büro", o.label], lang).fields.kind === o.value, [o, talk(["Büro", o.label], lang).fields.kind]);
 
+/* Name aus einem Satz und Nachfrage (Stefan, 30.12.2026, 20:18) */
+const heard = talk(["Das Projekt heißt 38 Tage"]);
+check("Name aus Satz", heard.fields.name === "38 Tage" && heard.ask?.field === "nameSure" && /38 Tage/.test(heard.ask?.question || ""), heard);
+check("Ja bestätigt", talk(["Das Projekt heißt 38 Tage", "ja"]).ask?.field === "kind", talk(["Das Projekt heißt 38 Tage", "ja"]));
+const wrong = talk(["Das Projekt heißt 38 Tage", "nein"]);
+check("Nein fragt neu", wrong.ask?.field === "name", wrong);
+// Die App schickt den alten Namen als bekannt wieder mit: trotzdem neu fragen.
+const stale = fillForm("objekt", "nein", { sites, lang: "de", now }, { have: { name: "38 Tage", nameGuess: true }, asked: "nameSure" });
+const again = fillForm("objekt", "Studio Nord", { sites, lang: "de", now }, { have: { ...stale.fields, name: "38 Tage" }, asked: "name" });
+check("Alter Name aus der App stört nicht", stale.ask?.field === "name" && again.fields.name === "Studio Nord" && again.ask?.field === "kind", [stale, again]);
+const fixed = talk(["Das Projekt heißt 38 Tage", "nein", "38 Tage Fitness"]);
+check("Neu getippt gilt ohne Nachfrage", fixed.fields.name === "38 Tage Fitness" && fixed.ask?.field === "kind", fixed);
+const direct = talk(["Das Projekt heißt 38 Tage", "39 Tage"]);
+check("Richtiger Name statt Ja", direct.fields.name === "39 Tage" && direct.ask?.field === "kind", direct);
+check("Schlichter Name ohne Nachfrage", talk(["Praxis Sommer"]).ask?.field === "kind", talk(["Praxis Sommer"]));
+check("Neues Objekt: Name", talk(["Neues Objekt: Halle 9"]).fields.name === "Halle 9", talk(["Neues Objekt: Halle 9"]));
+
 console.log(`${ok} richtig, ${bad} falsch`); process.exit(bad ? 1 : 0);

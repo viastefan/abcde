@@ -473,11 +473,11 @@ struct ObjectDetailView: View {
     private func action(_ symbol: String, _ title: String, run: @escaping () -> Void) -> some View {
         Button { Haptics.tap(); run() } label: {
             VStack(spacing: 7) {
-                Image(systemName: symbol).font(.mark(19, .semibold)).foregroundStyle(Palette.link).frame(height: 24)
+                Image(systemName: symbol).font(.mark(19, .semibold)).foregroundStyle(Palette.ink).frame(height: 24)
                 Text(title).font(.pt(14, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
             }
             .frame(maxWidth: .infinity).padding(.top, 13).padding(.bottom, 11).padding(.horizontal, 4)
-            .cardGround(22).environment(\.onCard, true).contentShape(Rectangle())
+            .cardGround(26).environment(\.onCard, true).contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
     }
@@ -491,7 +491,7 @@ struct ObjectDetailView: View {
             tile("\(detail?.numbers?.shifts ?? 0)", T("Einsätze"))
         }
         .padding(.vertical, 14).padding(.horizontal, 6)
-        .cardGround(24).environment(\.onCard, true)
+        .cardGround(26).environment(\.onCard, true)
         .redacted(reason: loaded ? [] : .placeholder)
     }
 
@@ -602,7 +602,7 @@ struct ObjectDetailView: View {
                     }
                 }
                 .padding(.vertical, 4)
-                .cardGround(30).environment(\.onCard, true)
+                .cardGround(26).environment(\.onCard, true)
             }
         }
     }
@@ -619,9 +619,9 @@ struct ObjectDetailView: View {
                     Text(d.map { $0.formatted(.dateTime.weekday(.abbreviated)) } ?? "").font(.pt(14, .semibold)).opacity(0.85)
                     Text(d.map { $0.formatted(.dateTime.day()) } ?? "").font(.pt(20, .heavy)).tracking(-0.4)
                 }
-                .foregroundStyle(today ? Palette.startGlyph : Palette.ink)
+                .foregroundStyle(today ? Palette.pickedInk : Palette.ink)
                 .frame(width: 52, height: 54)
-                .background(today ? Palette.calm : Palette.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(today ? Palette.picked : Palette.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 VStack(alignment: .leading, spacing: 1) {
                     Text([from, to].compactMap { $0 }.joined(separator: "–")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
                     Text([who?.display, moment(date, from, to)].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
@@ -683,7 +683,7 @@ struct ObjectDetailView: View {
                             else { TaskCountChip(done: done, total: total) }
                         }
                         .padding(.leading, 14).padding(.trailing, 16).padding(.vertical, 13).frame(maxWidth: .infinity, alignment: .leading)
-                        .cardGround(24).contentShape(Rectangle())
+                        .cardGround(26).contentShape(Rectangle())
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -729,7 +729,7 @@ struct ObjectDetailView: View {
                         .padding(.horizontal, 14).padding(.vertical, 11)
                     }
                 }
-                .cardGround(30).environment(\.onCard, true)
+                .cardGround(26).environment(\.onCard, true)
             }
         }
     }
@@ -892,7 +892,7 @@ struct ObjectDetailView: View {
                         Spacer(minLength: 0)
                         Image(systemName: "arrow.up.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                     }
-                    .padding(.horizontal, 16).padding(.vertical, 13).cardGround(22).environment(\.onCard, true)
+                    .padding(.horizontal, 16).padding(.vertical, 13).cardGround(26).environment(\.onCard, true)
                 }.buttonStyle(PressStyle())
             }
         }
@@ -1005,11 +1005,11 @@ struct SitePeopleSheet: View {
                     Button { pick(mail) } label: {
                         HStack(spacing: 14) {
                             Avatar(name: m.displayName, size: 46, email: m.email)
-                            Text(m.displayName).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                            Text(Who.shown(m.displayName, m.email)).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
                             Spacer(minLength: 0)
                             if there { Image(systemName: "checkmark").font(.mark(16, .heavy)).foregroundStyle(Palette.link) }
                         }
-                        .padding(.horizontal, 14).frame(minHeight: 66).cardGround(22).contentShape(Rectangle())
+                        .padding(.horizontal, 14).frame(minHeight: 66).cardGround(26).contentShape(Rectangle())
                     }
                     .buttonStyle(PressStyle()).disabled(busy || (role == "client" && there))
                 }

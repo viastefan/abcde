@@ -28,9 +28,14 @@ struct ApprovalsView: View {
     @State private var busy = false
     @State private var open: String?
     @State private var asking: ApproveAsk?
+    @State private var sure: Row?
+    @AppStorage("freigaben-gewischt") private var swiped = false
     @State private var back: Row?
     /// Stapel oder Liste. Der Stapel ist der schnelle Weg, die Liste zeigt alles nach Person.
-    @AppStorage("freigaben-liste") private var asList = false
+    @AppStorage("freigaben-liste-2") private var asList = false
+    /// Als Blatt geöffnet (von „Heute"): mit X oben rechts.
+    var inSheet = false
+    @Environment(\.dismiss) private var dismiss
     /// Gerade freigegeben, aber noch nicht verschickt: so lange lässt es sich zurücknehmen.
     @State private var waiting: [Row] = []
     @State private var sending: Task<Void, Never>?
@@ -82,7 +87,8 @@ struct ApprovalsView: View {
                 if asList || stack.isEmpty { ForEach(people) { p in personSection(p) } } else { deck }
                 if !stack.isEmpty {
                     Button { Haptics.select(); withAnimation(.schifta) { asList.toggle() } } label: {
-                        Text(asList ? T("Als Stapel zeigen") : T("Alle als Liste zeigen")).font(Typo.strong).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 44)
+                        // Klein und leise ganz unten: der Stapel ist der normale Weg.
+                        Text(asList ? T("Als Stapel zeigen") : T("Alle als Liste zeigen")).font(.pt(14, .medium)).foregroundStyle(Palette.faint).frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -91,10 +97,19 @@ struct ApprovalsView: View {
         }
         .pageBackground()
         .pageTitle(T("Zeiten freigeben"))
+        .overlay(alignment: .topTrailing) {
+            if inSheet {
+                Button { Haptics.tap(); dismiss() } label: {
+                    Image(systemName: "xmark").font(.mark(15, .semibold)).foregroundStyle(Palette.ink).frame(width: 44, height: 44).background(Palette.fill, in: Circle())
+                }
+                .buttonStyle(PressStyle()).accessibilityLabel(T("Schließen")).padding(.trailing, Metrics.pagePadding).padding(.top, 10)
+            }
+        }
         .refreshable { await load() }
         .task { await load() }
         .onDisappear { flush() }
-        .sheet(item: $back) { r in SendBackSheet(row: r) { Task { await load() } } }
+        // Höhe nach Inhalt (Regel, Stefan, 30.12.2026, 20:04): das kurze Blatt füllt nicht den ganzen Bildschirm.
+        .sheet(item: $back) { r in SendBackSheet(row: r) { Task { await load() } }.presentationDetents([.height(340), .large]).presentationDragIndicator(.visible) }
         .approveSheet($asking)
     }
 
@@ -102,8 +117,16 @@ struct ApprovalsView: View {
     private var deck: some View {
         let fine = stack.filter { !$0.flagged }
         return VStack(spacing: 18) {
-            explain
-            SwipeDeck(items: stack, right: T("Freigeben"), left: T("Zurück")) { r in approve(r) } onLeft: { r in back = r } card: { r in face(r) }
+            // Die Wisch-Hinweise stehen nur, bis einmal gewischt wurde (Stefan, 30.12.2026, 20:04).
+            if !swiped { explain.transition(.opacity) }
+            // Jeder Wisch nach rechts fragt mit dem Fenster des Systems nach (Stefan, 30.12.2026, 20:05: „als Safety").
+            SwipeDeck(items: stack, right: T("Freigeben"), left: T("Zurück"), asksRight: true) { r in Haptics.tap(); sure = r } onLeft: { r in withAnimation(.schifta) { swiped = true }; back = r } card: { r in face(r) }
+                .alert(T("Schicht freigeben?"), isPresented: Binding(get: { sure != nil }, set: { if !$0 { sure = nil } }), presenting: sure) { r in
+                    Button(T("Freigeben")) { withAnimation(.schifta) { swiped = true }; approve(r) }
+                    Button(T("Abbrechen"), role: .cancel) {}
+                } message: { r in
+                    Text(r.userName + ", " + Money.hours(r.netMinutes))
+                }
             HStack(spacing: 10) {
                 Button { if let r = stack.first { back = r } } label: {
                     Text(T("Zurückschicken")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
@@ -130,10 +153,10 @@ struct ApprovalsView: View {
 
     /// Was hier passiert, in zwei Zeilen (Stefan, 30.12.2026, 02:58: „besser darstellen und besser erklären, das Swipen ist geil").
     private var explain: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            // Kurz: zwei Zeilen statt eines Absatzes (Stefan, 30.12.2026, 03:36: „ab und zu zu viel Text").
-            way("arrow.right", T("Rechts: freigeben"))
-            way("arrow.left", T("Links: zurückschicken"))
+        // Links und rechts nebeneinander, so wie man wischt (Stefan, 30.12.2026, 20:04).
+        HStack(alignment: .top, spacing: 10) {
+            way("arrow.left", T("Links: zurück")).frame(maxWidth: .infinity, alignment: .leading)
+            way("arrow.right", T("Rechts: freigeben")).frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -163,7 +186,7 @@ struct ApprovalsView: View {
                 HStack(spacing: 12) {
                     Avatar(name: r.userName, size: 46, email: r.userEmail, live: false)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(r.userName).font(.pt(17, .semibold)).lineLimit(1)
+                        Text(Who.shown(r.userName, r.userEmail)).font(.pt(17, .semibold)).lineLimit(1)
                         Text(name.isEmpty ? T("Ohne Objekt") : name).font(.pt(15, .medium)).opacity(0.86).lineLimit(1)
                     }
                     Spacer(minLength: 0)
@@ -224,7 +247,7 @@ struct ApprovalsView: View {
             HStack(spacing: 12) {
                 Avatar(name: p.name, size: 46, email: p.id)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(p.name).font(Typo.section).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text(Who.shown(p.name, p.id)).font(Typo.section).foregroundStyle(Palette.ink).lineLimit(1)
                     Text((p.rows.count == 1 ? T("1 Schicht offen") : T("%d Schichten offen", p.rows.count)) + ", " + Money.hours(sum)).font(Typo.small).foregroundStyle(Palette.soft)
                 }
                 Spacer(minLength: 0)
@@ -275,7 +298,7 @@ struct ApprovalsView: View {
 
     @ViewBuilder
     private func choices(_ r: Row, wide: Bool) -> some View {
-        pill(r.hints.isEmpty ? T("Freigeben") : T("Trotzdem freigeben"), wide: wide) { if r.hints.isEmpty { decide([r.id]) } else { asking = askAnyway(r) } }
+        pill(r.hints.isEmpty ? T("Freigeben") : T("Trotzdem freigeben"), wide: wide, main: true) { if r.hints.isEmpty { decide([r.id]) } else { asking = askAnyway(r) } }
         pill(T("Zurückschicken"), wide: wide) { back = r }
     }
 
@@ -284,10 +307,11 @@ struct ApprovalsView: View {
         return Say.weekday(r.startAt) + ", " + Fmt.time(iso: r.startAt) + "–" + Fmt.time(iso: r.endAt) + (pause > 0 ? ", " + T("%d min Pause", pause) : "")
     }
 
-    private func pill(_ t: String, wide: Bool, _ go: @escaping () -> Void) -> some View {
+    /// `main`: die eine gefärbte Taste der Karte (Freigeben), die andere bleibt grau.
+    private func pill(_ t: String, wide: Bool, main: Bool = false, _ go: @escaping () -> Void) -> some View {
         Button(action: go) {
-            Text(t).font(.pt(15, .heavy)).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
-                .padding(.horizontal, 16).frame(maxWidth: wide ? .infinity : nil, minHeight: 44).background(Palette.fill, in: Capsule())
+            Text(t).font(.pt(15, .heavy)).foregroundStyle(main ? Palette.startGlyph : Palette.ink).lineLimit(1).fixedSize()
+                .padding(.horizontal, 16).frame(maxWidth: wide ? .infinity : nil, minHeight: 44).background(main ? Palette.calm : Palette.fill, in: Capsule())
         }.buttonStyle(PressStyle())
     }
 

@@ -586,6 +586,7 @@
     <string name="tasks_n">%1$d Aufgaben</string>
     <string name="connect_sub">Claude, ChatGPT oder Gemini arbeiten über den Konnektor mit Stundello.</string>
     <string name="hub_sub">Verträge, Rechnungen, Löhne und alles zur Firma.</string>
+    <string name="market_look">Marktplatz ansehen</string>
     <string name="market_lead">Fehlt jemand? Aufträge an Selbstständige vergeben.</string>
     <string name="market_worker">Aufträge in deiner Nähe, sofort annehmen.</string>
     <string name="card_view">Meine Karte ansehen</string>

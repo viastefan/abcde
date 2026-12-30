@@ -184,6 +184,11 @@ struct SkyLight: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var still
     var body: some View {
+        // Mit gewählter Farbwelt: Wellen wie die ruhigen Flächen der Website (Stefan, 30.12.2026, 20:03). Ohne: das wandernde Licht.
+        if let look { WaveGround(look: look, strong: strong) } else { mesh }
+    }
+
+    private var mesh: some View {
         TimelineView(.animation(minimumInterval: 1 / 24, paused: still)) { c in
             let t = c.date.timeIntervalSinceReferenceDate, k = Float(0.5 + 0.5 * sin(t * 0.42)), j = Float(0.5 + 0.5 * cos(t * 0.31))
             let dark = scheme == .dark, f = strong ? 1.0 : 0.55
@@ -228,23 +233,105 @@ enum CardLook: String, CaseIterable, Identifiable {
     }
 }
 
-/// Sechs Farbpunkte unter der Karte: ein Tipp, und die Karte wechselt ihre Farbwelt.
+/// Weiche, gefüllte Wellen in den drei Tönen der Farbwelt. Jede Farbwelt hat ihre eigene Wellenform; sie wandern langsam.
+/// Flächen, keine Linien.
+struct WaveGround: View {
+    let look: CardLook
+    var strong = true
+    /// Für die kleinen Vorschauen: steht still.
+    var moving = true
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var still
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 24, paused: still || !moving)) { c in
+            let t = moving && !still ? c.date.timeIntervalSinceReferenceDate : 0
+            Canvas { ctx, size in draw(&ctx, size, t) }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func draw(_ ctx: inout GraphicsContext, _ size: CGSize, _ t: Double) {
+        let dark = scheme == .dark, f = strong ? 1.0 : 0.6
+        let base: Color = dark ? Color(hex: 0x15181C) : .white
+        let sky = Color(hex: look.hues.0), deep = Color(hex: look.hues.1), sand = Color(hex: look.hues.2)
+        let w = size.width, h = size.height
+        ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .linearGradient(
+            Gradient(colors: [base.mix(with: sky, by: (dark ? 0.16 : 0.20) * f), base.mix(with: sand, by: (dark ? 0.08 : 0.26) * f)]),
+            startPoint: .zero, endPoint: CGPoint(x: w, y: h)))
+        let tones: [Color] = [
+            base.mix(with: sky, by: (dark ? 0.26 : 0.34) * f), base.mix(with: deep, by: (dark ? 0.30 : 0.36) * f),
+            base.mix(with: sand, by: (dark ? 0.14 : 0.40) * f), base.mix(with: deep, by: (dark ? 0.42 : 0.52) * f),
+        ]
+        let form = look.form
+        for i in 0..<4 {
+            let n = Double(i)
+            var path = Path()
+            if form.arcs {
+                // Bögen aus einer Ecke, die leise atmen.
+                let r = (form.level + n * form.step) * Double(max(w, h)) * (1 + 0.025 * sin(t * 0.5 + n))
+                path.addEllipse(in: CGRect(x: w - r, y: h - r * 0.9, width: r * 2, height: r * 1.8))
+                ctx.fill(path, with: .color(tones[3 - i].opacity(0.55)))
+                continue
+            }
+            let level = form.level + n * form.step, amp = form.amp * (1 - n * 0.12), phase = n * form.shift + t * form.speed * (i % 2 == 0 ? 1 : -0.7)
+            path.move(to: CGPoint(x: 0, y: h))
+            var x = 0.0
+            while x <= Double(w) + 4 {
+                let u = x / Double(max(w, 1))
+                let y = Double(h) * (level + form.tilt * (u - 0.5)) + Double(h) * amp * (sin(u * .pi * 2 * form.freq + phase) + 0.35 * sin(u * .pi * 2 * form.freq * 2.3 + phase * 1.6))
+                path.addLine(to: CGPoint(x: x, y: y))
+                x += 4
+            }
+            path.addLine(to: CGPoint(x: w, y: h))
+            path.closeSubpath()
+            ctx.fill(path, with: .color(tones[i].opacity(0.82)))
+        }
+    }
+}
+
+/// Eine Wellenform: wie hoch, wie weit, wie schräg.
+struct WaveForm {
+    var level = 0.34, step = 0.17, amp = 0.07, freq = 1.0, tilt = 0.0, shift = 1.3, speed = 0.22
+    var arcs = false
+}
+
+extension CardLook {
+    /// Jede Farbwelt hat ihre eigene Wellenform.
+    var form: WaveForm {
+        switch self {
+        case .himmel: return WaveForm()
+        case .lagune: return WaveForm(level: 0.42, step: 0.14, amp: 0.035, freq: 2.2, shift: 0.9, speed: 0.3)
+        case .flieder: return WaveForm(level: 0.30, step: 0.16, arcs: true)
+        case .koralle: return WaveForm(level: 0.36, step: 0.16, amp: 0.12, freq: 0.6, shift: 2.1, speed: 0.16)
+        case .wiese: return WaveForm(level: 0.46, step: 0.13, amp: 0.06, freq: 1.5, shift: 2.6, speed: 0.2)
+        case .abend: return WaveForm(level: 0.30, step: 0.18, amp: 0.05, freq: 0.9, tilt: 0.42, shift: 1.1, speed: 0.24)
+        }
+    }
+}
+
+/// Sechs kleine Karten unter der Karte, jede mit ihren Wellen: ein Tipp, und die Karte wechselt (statt der Farbpunkte,
+/// Stefan, 30.12.2026, 20:03).
 struct CardLookRow: View {
     @EnvironmentObject private var state: AppState
     let name: String
     @AppStorage("karte-farbe") private var lookName = ""
     private var chosen: CardLook { CardLook(rawValue: lookName) ?? CardLook.from(name) }
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(CardLook.allCases) { l in
-                Button { Haptics.tap(); withAnimation(.schifta) { lookName = l.rawValue }; save(l) } label: {
-                    Circle().fill(LinearGradient(colors: [Color(hex: l.hues.0), Color(hex: l.hues.1), Color(hex: l.hues.2)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                        .frame(width: 30, height: 30)
-                        .overlay { Circle().strokeBorder(Palette.ink.opacity(chosen == l ? 0.85 : 0), lineWidth: 2).padding(-4) }
-                        .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+        VStack(spacing: 6) {
+            HStack(spacing: 8) {
+                ForEach(CardLook.allCases) { l in
+                    Button { Haptics.tap(); withAnimation(.schifta) { lookName = l.rawValue }; save(l) } label: {
+                        WaveGround(look: l, moving: false)
+                            .frame(height: 44).frame(maxWidth: .infinity)
+                            .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+                            .scaleEffect(chosen == l ? 1 : 0.84).opacity(chosen == l ? 1 : 0.62)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressStyle()).accessibilityLabel(l.title).accessibilityAddTraits(chosen == l ? .isSelected : [])
                 }
-                .buttonStyle(PressStyle()).accessibilityLabel(l.title).accessibilityAddTraits(chosen == l ? .isSelected : [])
             }
+            Text(chosen.title).font(Typo.small).foregroundStyle(Palette.soft).frame(maxWidth: .infinity).contentTransition(.opacity)
         }
     }
 

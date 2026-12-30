@@ -1,0 +1,34 @@
+/** Nello löst per Satz aus: Material, Urlaub, Einladen. `npx tsx scripts/nello-auftrag-check.ts` */
+import { parseRules } from "../src/lib/ai/rules";
+const me = { name: "Stefan Dirnberger", email: "chef@x.de" }, people = [me, { name: "Volker Putz", email: "volker@x.de" }];
+const sites = [{ id: "1", name: "Praxis Dr. Sommer" }, { id: "2", name: "Injoy" }];
+let bad = 0, ok = 0;
+const run = (text: string, isAdmin = true) => parseRules({ text, today: "2026-12-30", me: isAdmin ? me : people[1], people, sites, isAdmin });
+const check = (name: string, good: boolean, got: unknown) => { if (good) { ok++; console.log("PASS", name); } else { bad++; console.log("FAIL", name, JSON.stringify(got)); } };
+const act = (r: ReturnType<typeof run>) => (r.kind === "actions" ? r.actions[0] : null);
+
+let r = run("Bestell 3 Flaschen Glasreiniger und Müllsäcke für Injoy");
+let a = act(r);
+check("Material mit Menge und Objekt", a?.tool === "schifta_material_order" && JSON.stringify(a.input.items) === JSON.stringify([{ label: "Glasreiniger", qty: "3 Flaschen" }, { label: "Müllsäcke", qty: "" }]) && a.input.siteName === "Injoy", r);
+r = run("Wir brauchen dringend neue Mikrofasertücher in der Praxis Dr. Sommer"); a = act(r);
+check("Material eilig", a?.tool === "schifta_material_order" && a.input.urgent === true && a.input.siteName === "Praxis Dr. Sommer" && (a.input.items as { label: string }[])[0]?.label === "Mikrofasertücher", r);
+r = run("Seife ist leer", false);
+check("Kraft ohne Objekt wird gefragt", r.kind === "none" && /Objekt/.test(r.reply), r);
+r = run("Notiz an Injoy: Seife fehlt"); a = act(r);
+check("Notiz bleibt Notiz", a?.tool === "schifta_note_create", r);
+r = run("Neue Aufgabe: Material prüfen morgen"); a = act(r);
+check("Aufgabe bleibt Aufgabe", a?.tool === "schifta_task_create", r);
+r = run("Ich brauche Urlaub vom 3.2. bis 7.2.", false); a = act(r);
+check("Urlaub mit Zeitraum", a?.tool === "schifta_absence_request" && a.input.from === "2027-02-03" && a.input.to === "2027-02-07" && a.input.kind === "urlaub", r);
+r = run("Ich möchte morgen frei nehmen", false); a = act(r);
+check("Ein freier Tag", a?.tool === "schifta_absence_request" && a.input.from === "2026-12-31" && a.input.to === "2026-12-31" && a.input.kind === "sonstiges", r);
+r = run("Ich brauche Urlaub", false);
+check("Urlaub ohne Tag wird gefragt", r.kind === "none" && /wann/i.test(r.reply), r);
+r = run("Lade anna.muster@beispiel.de ein für Injoy"); a = act(r);
+check("Einladen mit Adresse", a?.tool === "schifta_team_invite" && a.input.email === "anna.muster@beispiel.de" && a.input.site === "Injoy", r);
+r = run("Lade Anna ein");
+check("Einladen ohne Adresse wird gefragt", r.kind === "none" && /E-Mail/.test(r.reply), r);
+r = run("Plane Volker morgen 8-12 Uhr Injoy"); a = act(r);
+check("Einsatz bleibt Einsatz", a?.tool === "schifta_schedule_create", r);
+console.log(bad ? `${bad} FAIL` : `alle ${ok} PASS`);
+process.exit(bad ? 1 : 0);

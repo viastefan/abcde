@@ -118,7 +118,7 @@ struct TimesheetView: View {
                 arrow("chevron.right", T("Nächster Monat"), off: latest) { turn(1) }
             }
             VStack(alignment: .leading, spacing: 0) {
-                (Text(verbatim: String(format: "%d:%02d", minutes / 60, minutes % 60)).font(.fixed(46, .heavy)).tracking(-1.4) + Text(verbatim: " " + T("Std.")).font(.fixed(20, .semibold)))
+                Text("\(Text(verbatim: String(format: "%d:%02d", minutes / 60, minutes % 60)).font(.fixed(46, .heavy)).tracking(-1.4))\(Text(verbatim: " " + T("Std.")).font(.fixed(20, .semibold)))")
                     .contentTransition(.numericText(value: Double(minutes)))
                 if let e = earned { money(e, shown: minutes) }
                 Text(monthShifts.count == 1 ? T("1 Schicht, Pausen abgezogen") : T("%d Schichten, Pausen abgezogen", monthShifts.count)).font(.pt(15, .medium)).opacity(0.85)

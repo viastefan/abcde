@@ -303,10 +303,8 @@ struct HomeView: View {
         // beieinander (Stefan, 16.12.2026). Der Server schickt nur Sätze, die in eine Zeile passen.
         let count = strong.split(separator: " ").count + 1
         return VStack(alignment: .leading, spacing: -4) {
-            HStack(spacing: 8) {
-                GreetingMark()
-                greetingLine(strong, Palette.ink, 1)
-            }
+            // Ohne Zeichen davor (Stefan, 30.12.2026, 19:17: „das ist cleaner"). Nur bei „Hallo" winkt die Hand wieder (20:22).
+            if strong.hasPrefix(T("Hallo")) { HStack(spacing: 8) { Text("👋"); greetingLine(strong, Palette.ink, 1) } } else { greetingLine(strong, Palette.ink, 1) }
             if !soft.isEmpty { greetingLine(soft, Palette.soft, count) }
         }
         .font(.pt(29, .heavy))
@@ -712,7 +710,28 @@ struct ShiftCard: View {
     /// Die Taste trägt alles (Stefan, 26.12.2026, 22:46: „modularer Live-Button, Zeit und Stand direkt im Button"): vor dem Beginn zählt sie
     /// herunter, während der Schicht zählt die Arbeitszeit darin, in der Pause die Pause. Derselbe Baustein an derselben Stelle, er
     /// wechselt nur Inhalt und Farbe. Blau ist er nur, wenn es losgeht.
-    private func keys(paused: Bool) -> some View {
+    /// Neues Objekt ohne geplante Schicht: zuerst planen, daneben gleich breit „Jetzt starten". Keine große Start-Taste,
+    /// solange nichts geplant ist (Stefan, 30.12.2026, 20:20: „wieso steht da schon Schicht starten?").
+    private var freshKeys: some View {
+        HStack(spacing: 8) {
+            Button { Haptics.tap(); state.noteTarget = .plan } label: {
+                Text(T("Schicht planen")).font(Typo.strong).lineLimit(1).minimumScaleFactor(0.85).foregroundStyle(Palette.startGlyph)
+                    .frame(maxWidth: .infinity, minHeight: 50).background(Palette.calm, in: Capsule())
+            }
+            Button(action: onStart) {
+                Text(T("Jetzt starten")).font(Typo.strong).lineLimit(1).minimumScaleFactor(0.85).foregroundStyle(Palette.ink)
+                    .frame(maxWidth: .infinity, minHeight: 50).background(Palette.fill, in: Capsule())
+            }
+            .disabled(busy)
+        }
+        .buttonStyle(PressStyle())
+    }
+
+    @ViewBuilder private func keys(paused: Bool) -> some View {
+        if shift == nil, fresh != nil, upcoming == nil { freshKeys } else { liveKeys(paused: paused) }
+    }
+
+    private func liveKeys(paused: Bool) -> some View {
         VStack(spacing: 10) {
             HStack(spacing: 8) {
                 if shift != nil, !paused {
@@ -833,9 +852,9 @@ struct StartGround: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         let blue = Palette.isPlain ? [Color(hex: 0x74B7FA), Color(hex: 0x4B9BF0), Color(hex: 0x3585DE)] : [Palette.action.opacity(0.86), Palette.action, Palette.action]
-        shape.fill(LinearGradient(colors: blue, startPoint: .topTrailing, endPoint: .bottomLeading))
-            .overlay { shape.fill(RadialGradient(colors: [.white.opacity(0.26), .white.opacity(0)], center: UnitPoint(x: 0.82, y: -0.3), startRadius: 0, endRadius: 190)) }
-            .overlay { shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.34), .white.opacity(0)], startPoint: .top, endPoint: .center), lineWidth: 1) }
+        // Eine ruhige, glatte Fläche: kein Verlauf, kein Lichtfleck, keine Kante mehr (Stefan, 30.12.2026, 20:47: „das Blau sieht
+        // auch Kacke aus"; dazu „weniger Farbe, moderner", 16:08).
+        shape.fill(Palette.isPlain ? blue[1] : Palette.action)
     }
 }
 

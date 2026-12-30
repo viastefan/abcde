@@ -66,15 +66,18 @@ struct NelloFill: View {
                 else { AvenIris(size: 36, mood: busy ? .thinking : .idle).frame(width: 36, height: 36) }
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                    Text(sub).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                    // Nie abgeschnitten: der Satz darf in die zweite Zeile.
+                    Text(sub).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "mic.fill").font(.mark(15, .bold)).foregroundStyle(Palette.smallKeyGlyph)
                     .frame(width: 38, height: 38).background(Palette.smallKey, in: Circle())
             }
-            .padding(.leading, 14).padding(.trailing, 12).padding(.vertical, 11)
-            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+            // Ganz rund, grau (Stefan, 30.12.2026, 20:28: „Nello hier grau färben besser"; vorher 18:31 hellblau).
+            .padding(.leading, 16).padding(.trailing, 12).padding(.vertical, 11)
+            // Weiche Karte statt Kapsel: mit zwei Zeilen Text wirkte die Kapsel klobig (Stefan, 30.12.2026, 21:11).
+            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
         .buttonStyle(PressStyle()).disabled(busy)
         .transition(.opacity)
@@ -98,7 +101,14 @@ struct NelloFill: View {
             }
             if !a.options.isEmpty || !musts.contains(a.field) {
                 WrapRow(spacing: 8) {
-                    ForEach(a.options) { o in PickChip(o.label, on: false) { send(o.value) } }
+                    // Vorschläge deutlich als Tasten: helle Tönung, dunkle Schrift (Stefan, 30.12.2026, 20:19: „erkennt man gar nicht").
+                    ForEach(a.options) { o in
+                        Button { Haptics.select(); send(o.value) } label: {
+                            Text(o.label).font(.pt(15, .semibold)).lineLimit(1).foregroundStyle(Palette.pickedInk)
+                                .padding(.horizontal, 17).frame(minHeight: 42).background(Palette.picked, in: Capsule())
+                        }
+                        .buttonStyle(PressStyle())
+                    }
                     if !musts.contains(a.field) {
                         Button { Haptics.tap(); skipped.append(a.field); send("") } label: {
                             Text(T("Weiß ich nicht")).font(.pt(15, .bold)).foregroundStyle(Palette.soft).lineLimit(1)

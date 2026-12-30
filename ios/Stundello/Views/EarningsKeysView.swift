@@ -289,7 +289,7 @@ struct KeysView: View {
                     GlowHead(icon: "schluessel", tone: PageTone.keys, iconSize: 136) {
                         VStack(alignment: .leading, spacing: 14) {
                             VStack(alignment: .leading, spacing: 1) {
-                                (Text(verbatim: "\(items.count - out)").font(.fixed(40, .heavy)).tracking(-1) + Text(verbatim: " " + T("von %d im Kasten", items.count)).font(.fixed(20, .semibold))).lineLimit(1).minimumScaleFactor(0.8)
+                                Text("\(Text(verbatim: "\(items.count - out)").font(.fixed(40, .heavy)).tracking(-1))\(Text(verbatim: " " + T("von %d im Kasten", items.count)).font(.fixed(20, .semibold)))").lineLimit(1).minimumScaleFactor(0.8)
                                 Text(out == 0 ? T("Alle sind da.") : out == 1 ? T("1 ist gerade unterwegs.") : T("%d sind gerade unterwegs.", out)).font(.pt(15, .medium)).opacity(0.86)
                             }
                             if items.count <= 24 {
@@ -418,10 +418,10 @@ struct KeyAddSheet: View {
                             Button { site = s.name } label: {
                                 HStack(spacing: 8) {
                                     SitePhotoBadge(name: s.name, size: 26)
-                                    Text(s.name).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
+                                    Text(s.name).font(Typo.strong).foregroundStyle(on ? Palette.pickedInk : Palette.ink)
                                 }
                                 .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 6)
-                                .background(on ? Palette.calm : Palette.fill, in: Capsule())
+                                .background(on ? Palette.picked : Palette.fill, in: Capsule())
                             }.buttonStyle(PressStyle())
                         }
                     }

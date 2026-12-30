@@ -128,9 +128,9 @@ struct MarketMapCard: View {
         let on = data.here.radiusKm == r
         return Button { Haptics.select(); onRadius(r) } label: {
             Text("\(r) km").font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.92)
-                .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
+                .foregroundStyle(on ? Palette.pickedInk : Palette.ink)
                 .frame(maxWidth: .infinity, minHeight: 36)
-                .background(on ? Palette.calm : Color.clear, in: Capsule()).contentShape(Capsule())
+                .background(on ? Palette.picked : Color.clear, in: Capsule()).contentShape(Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }

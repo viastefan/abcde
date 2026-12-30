@@ -340,9 +340,9 @@ struct GigTalk: View {
         let mine = m.by == me
         return HStack {
             if mine { Spacer(minLength: 50) }
-            Text(m.text).font(Typo.body).foregroundStyle(mine ? Palette.startGlyph : Palette.ink)
+            Text(m.text).font(Typo.body).foregroundStyle(mine ? Palette.pickedInk : Palette.ink)
                 .padding(.horizontal, 15).padding(.vertical, 11)
-                .background(mine ? Palette.calm : Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                .background(mine ? Palette.picked : Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             if !mine { Spacer(minLength: 50) }
         }
     }
@@ -562,8 +562,8 @@ struct MarketProfileSheet: View {
                     let on = days.contains(d)
                     Button { Haptics.select(); withAnimation(.schifta) { flip(&days, d) } } label: {
                         Text(MarketSkill.day(d)).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92)
-                            .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
-                            .frame(maxWidth: .infinity, minHeight: 46).background(on ? Palette.calm : Palette.fill, in: Capsule())
+                            .foregroundStyle(on ? Palette.pickedInk : Palette.ink)
+                            .frame(maxWidth: .infinity, minHeight: 46).background(on ? Palette.picked : Palette.fill, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                 }
@@ -639,8 +639,8 @@ struct MarketProfileSheet: View {
     private func radiusKey(_ r: Int) -> some View {
         let on = radius == r
         return Button { Haptics.select(); radius = r } label: {
-            Text("\(r) km").font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
-                .frame(maxWidth: .infinity, minHeight: 46).background(on ? Palette.calm : Palette.surface, in: Capsule())
+            Text("\(r) km").font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92).foregroundStyle(on ? Palette.pickedInk : Palette.ink)
+                .frame(maxWidth: .infinity, minHeight: 46).background(on ? Palette.picked : Palette.surface, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }

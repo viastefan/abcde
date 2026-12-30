@@ -69,7 +69,7 @@ struct LiveView: View {
                                 ForEach(free) { m in
                                     VStack(spacing: 7) {
                                         Avatar(name: m.displayName, size: 58, email: m.email).opacity(0.75)
-                                        Text(m.displayName.components(separatedBy: " ").first ?? "").font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                                        Text(Who.shown(m.displayName, m.email).components(separatedBy: " ").first ?? "").font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
                                     }
                                     .frame(width: 68).accessibilityElement(children: .combine)
                                 }
@@ -185,8 +185,10 @@ private struct LiveHero: View {
                 Text(Fmt.dayLong(Date())).font(.pt(15, .medium)).opacity(0.85)
             }
             .foregroundStyle(Palette.ink)
+            // Rechts steht das Zeichen: der Titel bricht davor um und läuft nicht hinein (Stefan, 30.12.2026, 21:16).
+            .padding(.trailing, members.isEmpty ? 76 : 0)
         }
-        .padding(20).frame(maxWidth: .infinity, alignment: .leading)
+        .padding(20).frame(maxWidth: .infinity, minHeight: members.isEmpty ? 104 : nil, alignment: .leading)
         .background {
             SunkGround(tone: members.isEmpty ? PageTone.slate : PageTone.live, radius: 28)
                 .cutMark(112, radius: 28) { if members.isEmpty { SunkIcon(name: "team", size: 112) } }
@@ -269,7 +271,7 @@ struct LiveMemberCard: View {
                         .background { if member.active != nil && !paused { LiveHalo(size: 52, delay: Double(index) * 0.5) } }
                         .saturation(paused ? 0.2 : 1)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(member.displayName).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                        Text(Who.shown(member.displayName, member.email)).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
                         // Das Objekt mit seinem Zeichen in der Zeile, statt als Plakette auf dem Gesicht.
                         HStack(spacing: 7) {
                             if let place, !place.isEmpty { SiteBadge(name: place, size: 20); Text(place).foregroundStyle(Palette.soft).lineLimit(1) }
@@ -359,7 +361,7 @@ struct PersonMapSheet: View {
             HStack(spacing: 12) {
                 Avatar(name: person.displayName, size: 46, email: person.email)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(person.displayName).font(Typo.section).foregroundStyle(Palette.ink)
+                    Text(Who.shown(person.displayName, person.email)).font(Typo.section).foregroundStyle(Palette.ink)
                     Text(kindLine + (geo?.at.map { ", " + Fmt.time(iso: $0) } ?? ""))
                         .font(Typo.small).foregroundStyle(Palette.soft)
                 }

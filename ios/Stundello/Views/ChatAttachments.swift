@@ -57,11 +57,8 @@ enum ChatFiles {
         defer { try? FileManager.default.removeItem(at: out) }
         var data: Data?
         if let job = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetMediumQuality) {
-            job.outputURL = out
-            job.outputFileType = .mp4
             job.shouldOptimizeForNetworkUse = true
-            await job.export()
-            if job.status == .completed { data = try? Data(contentsOf: out) }
+            if (try? await job.export(to: out, as: .mp4)) != nil { data = try? Data(contentsOf: out) }
         }
         guard let bytes = data else { return nil }
         let maker = AVAssetImageGenerator(asset: asset)
@@ -411,9 +408,10 @@ struct ChatPlaceCard: View {
     private var point: CLLocationCoordinate2D { CLLocationCoordinate2D(latitude: place.lat, longitude: place.lng) }
     var body: some View {
         Button {
-            let item = MKMapItem(placemark: MKPlacemark(coordinate: point))
-            item.name = name
-            item.openInMaps()
+            // Karten über die Adresse öffnen: gleiche Wirkung, ohne die veralteten Karten-Aufrufe.
+            var link = URLComponents(string: "https://maps.apple.com/")
+            link?.queryItems = [URLQueryItem(name: "ll", value: "\(point.latitude),\(point.longitude)"), URLQueryItem(name: "q", value: name)]
+            if let url = link?.url { UIApplication.shared.open(url) }
         } label: {
             Map(initialPosition: .region(MKCoordinateRegion(center: point, latitudinalMeters: 500, longitudinalMeters: 500)), interactionModes: []) {
                 Annotation(name, coordinate: point, anchor: .bottom) { GlassPin() }

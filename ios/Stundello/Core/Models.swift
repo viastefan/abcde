@@ -221,6 +221,8 @@ struct Shift: Decodable, Identifiable, Equatable {
     var note: String?
     var breakMinutesFixed: Double?
     var approval: ShiftApproval?
+    /// Viel früher beendet als geplant: der gewählte Grund (fertig, abgebrochen, abgeloest, anderes).
+    var earlyReason: String?
     var lateEntry: Bool?
     var offline: Bool?
 
@@ -862,4 +864,13 @@ struct PrivacyOverview: Decodable {
     var deletionDueBy: String?
     var counts: PrivacyCounts?
     var isCompanyOwner: Bool?
+}
+
+
+/// Wo der Nutzer selbst angezeigt wird, steht „Ich" statt des eigenen Namens (Regel, Stefan, 30.12.2026, 20:27 und 21:03).
+enum Who {
+    @MainActor static func shown(_ name: String, _ email: String?) -> String {
+        guard let email, let me = AppState.current?.me?.email, email.lowercased() == me.lowercased() else { return name }
+        return T("Ich")
+    }
 }

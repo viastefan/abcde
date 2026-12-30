@@ -585,6 +585,7 @@
     <string name="tasks_n">%1$d tasks</string>
     <string name="connect_sub">Claude, ChatGPT or Gemini work with Stundello through the connector.</string>
     <string name="hub_sub">Contracts, invoices, wages and everything about the company.</string>
+    <string name="market_look">Have a look at the marketplace</string>
     <string name="market_lead">Someone missing? Give jobs to freelancers.</string>
     <string name="market_worker">Jobs near you, accept them right away.</string>
     <string name="card_view">View my card</string>

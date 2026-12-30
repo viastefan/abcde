@@ -648,9 +648,9 @@ struct KindChip: View {
                 if let color { Circle().fill(on ? .white : color).frame(width: 8, height: 8) }
                 Text(title).font(.pt(15, .bold)).lineLimit(1)
             }
-            .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
+            .foregroundStyle(on ? Palette.pickedInk : Palette.ink)
             .padding(.horizontal, 14).frame(minHeight: 38)
-            .background(on ? Palette.calm : Palette.surface, in: Capsule())
+            .background(on ? Palette.picked : Palette.surface, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }

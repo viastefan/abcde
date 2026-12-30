@@ -61,13 +61,15 @@ struct FormsNativeView: View {
             if !active.isEmpty {
                 SectionTitle(text: T("Ausfüllen"))
                 ForEach(active) { t in
-                    Button { Haptics.tap(); fill = t } label: { row(t.name, t.description ?? T("%d Felder", t.fields.count), symbol: "") }.buttonStyle(PressStyle())
+                    Button { Haptics.tap(); fill = t } label: { row(t.name, t.description ?? T("%d Felder", t.fields.count), symbol: "chevron.right") }.buttonStyle(PressStyle())
                 }
             }
             if !fresh.isEmpty {
                 SectionTitle(text: T("Fertige Vorlagen")).padding(.top, 18)
+                // Was ein Tipp bewirkt, steht da (Stefan, 30.12.2026, 20:10: „das checkt keiner").
+                Text(T("Übernimm eine Vorlage. Danach steht sie oben bei „Ausfüllen“, auch für dein Team.")).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
                 ForEach(fresh) { b in
-                    Button { post("POST", ["action": "adopt", "builtinKey": b.key]) } label: { row(b.name, (b.description ?? "").replacingOccurrences(of: " — ", with: ": "), symbol: "plus") }
+                    Button { post("POST", ["action": "adopt", "builtinKey": b.key], done: T("%@ übernommen. Steht jetzt bei „Ausfüllen“.", b.name)) } label: { row(b.name, (b.description ?? "").replacingOccurrences(of: " — ", with: ": "), symbol: "", word: T("Übernehmen")) }
                         .buttonStyle(PressStyle()).disabled(busy)
                 }
             }
@@ -79,7 +81,7 @@ struct FormsNativeView: View {
                             Toggle(isOn: Binding(get: { t.active != false }, set: { on in post("PATCH", ["action": "active", "id": t.id, "active": on]) })) {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(t.name).font(Typo.strong).foregroundStyle(Palette.ink)
-                                    Text(T("%d Felder", t.fields.count)).font(Typo.small).foregroundStyle(Palette.soft)
+                                    Text(t.active != false ? T("Im Team sichtbar") : T("Ausgeblendet")).font(Typo.small).foregroundStyle(Palette.soft).contentTransition(.opacity)
                                 }
                             }
                             .tint(Palette.switchOn).padding(.horizontal, 12).frame(minHeight: 62).disabled(busy)
@@ -113,7 +115,7 @@ struct FormsNativeView: View {
         .task { await load() }
     }
 
-    private func row(_ title: String, _ text: String, symbol: String) -> some View {
+    private func row(_ title: String, _ text: String, symbol: String, word: String? = nil) -> some View {
         Card(padding: 18) {
             HStack(spacing: 14) {
                 Image("i3d-formular").resizable().scaledToFit().frame(width: 40, height: 40)
@@ -123,6 +125,7 @@ struct FormsNativeView: View {
                 }.multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
                 if !symbol.isEmpty { Image(systemName: symbol).font(.mark(15, .bold)).foregroundStyle(Palette.faint) }
+                if let word { Text(word).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).padding(.horizontal, 14).frame(minHeight: 36).background(Palette.fill, in: Capsule()) }
             }
         }
     }
@@ -159,11 +162,11 @@ struct FormsNativeView: View {
         }
     }
 
-    private func post(_ method: String, _ body: [String: Any]) {
+    private func post(_ method: String, _ body: [String: Any], done: String? = nil) {
         guard !busy else { return }
         busy = true
         Task {
-            do { let _: Ok = try await state.api.request(method, "api/forms", body: body); Haptics.notify(.success); await load() }
+            do { let _: Ok = try await state.api.request(method, "api/forms", body: body); Haptics.notify(.success); await load(); if let done { state.notice = done } }
             catch { state.notice = state.handle(error) }
             busy = false
         }
@@ -224,23 +227,37 @@ struct FormFillSheet: View {
                     else if let v = f.words(x.id) { if x.id == siteField?.id { site = v } else { values[x.id] = v } }
                 }
             }
+            if anyMust || siteField?.required == true {
+                HStack(spacing: 7) {
+                    Circle().fill(Palette.calm).frame(width: 7, height: 7)
+                    Text(T("Felder mit Punkt brauchen eine Antwort.")).font(Typo.small).foregroundStyle(Palette.soft)
+                }
+                .accessibilityElement(children: .combine)
+            }
             block(T("Objekt"), must: siteField?.required == true) {
                 if !state.sites.isEmpty { WrapRow(spacing: 8) { ForEach(state.sites) { s in PickChip(s.name, on: site == s.name) { site = site == s.name ? "" : s.name } } } }
                 if state.sites.isEmpty || !(site.isEmpty || state.sites.contains { $0.name == site }) { TextField(T("Name des Objekts"), text: $site).fieldStyle() }
             }
-            ForEach(template.fields.filter { $0.id != siteField?.id }) { f in
-                if f.type == "checkbox" {
-                    Toggle(isOn: Binding(get: { checks.contains(f.id) }, set: { on in if on { checks.insert(f.id) } else { checks.remove(f.id) } })) {
-                        Text(f.label).font(Typo.strong).foregroundStyle(Palette.ink)
-                    }.tint(Palette.switchOn)
-                } else {
+            // Schalter stehen als ruhige Zeilen in einer Fläche, Felder darunter mit Beispieltext (Stefan, 30.12.2026, 21:11).
+            ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
+                if part.first?.type == "checkbox" {
+                    VStack(spacing: 0) {
+                        ForEach(part) { f in
+                            Toggle(isOn: Binding(get: { checks.contains(f.id) }, set: { on in Haptics.select(); if on { checks.insert(f.id) } else { checks.remove(f.id) } })) {
+                                Text(f.label).font(Typo.strong).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                            }
+                            .tint(Palette.switchOn).padding(.horizontal, 16).frame(minHeight: 58)
+                        }
+                    }
+                    .padding(.vertical, 4).cardGround(22)
+                } else if let f = part.first {
                     block(f.label, must: f.required == true) {
                         if f.type == "select" {
                             WrapRow(spacing: 8) { ForEach(f.options ?? [], id: \.self) { o in PickChip(o, on: values[f.id] == o) { values[f.id] = values[f.id] == o ? "" : o } } }
                         } else if f.type == "textarea" {
-                            TextField("", text: text(f.id), axis: .vertical).lineLimit(3...8).fieldStyle().accessibilityLabel(f.label)
+                            TextField(T("Schreib kurz, was war"), text: text(f.id), axis: .vertical).lineLimit(3...8).fieldStyle().accessibilityLabel(f.label)
                         } else {
-                            TextField("", text: text(f.id)).keyboardType(f.type == "number" ? .decimalPad : .default).fieldStyle().accessibilityLabel(f.label)
+                            TextField(f.type == "number" ? "0" : T("Antwort"), text: text(f.id)).keyboardType(f.type == "number" ? .decimalPad : .default).fieldStyle().accessibilityLabel(f.label)
                         }
                     }
                 }
@@ -248,11 +265,22 @@ struct FormFillSheet: View {
         }
     }
 
+    /// Felder in der Reihenfolge der Vorlage; Schalter, die aufeinander folgen, bilden eine Gruppe.
+    private var parts: [[FormTemplateItem.Field]] {
+        var out: [[FormTemplateItem.Field]] = []
+        for f in template.fields where f.id != siteField?.id {
+            if f.type == "checkbox", out.last?.first?.type == "checkbox" { out[out.count - 1].append(f) } else { out.append([f]) }
+        }
+        return out
+    }
+    private var anyMust: Bool { template.fields.contains { $0.required == true && $0.type != "checkbox" } }
+
     private func block<C: View>(_ title: String, must: Bool, @ViewBuilder _ c: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
+            HStack(spacing: 7) {
                 Text(title).font(Typo.strong).foregroundStyle(Palette.ink)
-                if must { Text(T("Pflicht")).font(Typo.small).foregroundStyle(Palette.soft) }
+                // Pflicht steht als kleiner Punkt, erklärt einmal oben.
+                if must { Circle().fill(Palette.calm).frame(width: 7, height: 7).accessibilityLabel(T("Pflicht")) }
             }
             c()
         }

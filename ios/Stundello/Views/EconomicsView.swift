@@ -127,8 +127,7 @@ struct EconomicsSheet: View {
                 let keep = (r - labor) / r * 100
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("Von 100 Euro Umsatz")).font(.pt(15, .medium)).opacity(0.82)
-                    (Text(verbatim: "\(Int(abs(keep).rounded())) €").font(.fixed(40, .heavy)).tracking(-1)
-                     + Text(verbatim: " " + (keep >= 0 ? T("bleiben dir") : T("legst du drauf"))).font(.fixed(20, .semibold))).lineLimit(1).minimumScaleFactor(0.75)
+                    Text("\(Text(verbatim: "\(Int(abs(keep).rounded())) €").font(.fixed(40, .heavy)).tracking(-1))\(Text(verbatim: " " + (keep >= 0 ? T("bleiben dir") : T("legst du drauf"))).font(.fixed(20, .semibold)))").lineLimit(1).minimumScaleFactor(0.75)
                 }
                 VStack(spacing: 9) {
                     band(r)
@@ -331,7 +330,7 @@ private struct WishSheet: View {
             VStack(alignment: .leading, spacing: 26) {
                 Text(T("Was müsstest du verlangen?")).sheetTitle()
                 VStack(alignment: .leading, spacing: 2) {
-                    (Text(Money.eur(price)).font(.fixed(42, .heavy)).tracking(-1.2) + Text(verbatim: " " + unit).font(.fixed(19, .semibold)).foregroundStyle(Palette.soft))
+                    Text("\(Text(Money.eur(price)).font(.fixed(42, .heavy)).tracking(-1.2))\(Text(verbatim: " " + unit).font(.fixed(19, .semibold)).foregroundStyle(Palette.soft))")
                         .foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.65).contentTransition(.numericText(value: price)).animation(.snappy(duration: 0.25), value: price)
                     if let a = e.amount, abs(a - price) >= 0.5 {
                         Text(price > a ? T("%@ mehr als heute", Money.eur(price - a)) : T("%@ weniger als heute", Money.eur(a - price))).font(Typo.body).foregroundStyle(Palette.soft)

@@ -59,6 +59,9 @@ enum Blanks {
         return out
     }
 
+    /// Wie viele Lücken nach dem Ausfüllen noch offen sind.
+    static func open(_ text: String, _ labels: [String]?, _ values: [String: String]) -> Int { gaps(fill(text, labels, values)).count }
+
     /// Name je Lücke. Passt die Liste nicht mehr zum Text, werden sie gezählt.
     static func names(_ text: String, _ labels: [String]?) -> [String] {
         let n = gaps(text).count
@@ -229,10 +232,10 @@ struct AgreementSheet: View {
     @ViewBuilder private func read(_ a: AgreementItem) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(a.title).sheetTitle()
-            Text(T("%@ und %@", a.companyName, a.person.name) + (a.version > 1 ? ", " + T("Fassung %d", a.version) : "")).font(Typo.body).foregroundStyle(Palette.soft)
+            Text(T("%@ und %@", a.companyName, a.mine == "person" ? T("Ich") : a.person.name) + (a.version > 1 ? ", " + T("Fassung %d", a.version) : "")).font(Typo.body).foregroundStyle(Palette.soft)
         }
         if let s = refusal(a) {
-            hint(T("%@ hat abgelehnt", s.name) + ((s.note ?? "").isEmpty ? "" : ": " + s.note!), tint: Palette.danger.opacity(0.1))
+            refused(a, s)
         }
         if a.status == "open" {
             if a.paper != nil { hint(T("Braucht die Unterschrift auf Papier. Ausdrucken und von Hand unterschreiben.")) }
@@ -268,6 +271,27 @@ struct AgreementSheet: View {
         .padding(.top, 6)
     }
 
+    /// Abgelehnt: wer, wann und warum, mit dem Bild der Person (Stefan, 30.12.2026, 21:14).
+    private func refused(_ a: AgreementItem, _ s: AgreementItem.Step) -> some View {
+        let person = s.name == a.person.name
+        let note = (s.note ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 14) {
+                Avatar(name: s.name, size: 48, email: person ? a.person.email : nil)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(T("%@ hat abgelehnt", s.name)).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(Fmt.stamp(iso: s.at)).font(Typo.small).foregroundStyle(Palette.soft)
+                }
+                Spacer(minLength: 0)
+            }
+            Text(note.isEmpty ? T("Ohne Grund abgelehnt. Frag am besten kurz nach.") : "„" + note + "“")
+                .font(Typo.body).foregroundStyle(note.isEmpty ? Palette.soft : Palette.ink).fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(18).background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
     private func hint(_ t: String, tint: Color = Palette.surface) -> some View {
         Text(t).font(Typo.body).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, alignment: .leading)
             .padding(18).background(tint, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
@@ -285,14 +309,19 @@ struct AgreementSheet: View {
 
     // MARK: Unterschreiben und Ablehnen
 
-    private func back(_ go: @escaping () -> Void) -> some View {
-        Button { Haptics.tap(); error = nil; withAnimation(.schifta) { go() } } label: { HeadDisc("chevron.left") }
-            .buttonStyle(.plain).accessibilityLabel(T("Zurück"))
+    /// Zurück und Titel stehen in EINER Zeile dicht unter dem Griff, kein leerer Raum darüber (Stefan, 30.12.2026, 21:14).
+    private func back(_ title: String, _ go: @escaping () -> Void) -> some View {
+        HStack(spacing: 12) {
+            Button { Haptics.tap(); error = nil; withAnimation(.schifta) { go() } } label: { HeadDisc("chevron.left") }
+                .buttonStyle(.plain).accessibilityLabel(T("Zurück"))
+            Text(title).sheetTitle().lineLimit(1).minimumScaleFactor(0.75)
+            Spacer(minLength: 0)
+        }
+        .padding(.top, -8)
     }
 
     @ViewBuilder private func pad(_ a: AgreementItem) -> some View {
-        back { signing = false; strokes = [] }
-        Text(T("Deine Unterschrift")).sheetTitle()
+        back(T("Deine Unterschrift")) { signing = false; strokes = [] }
         SignaturePadView(strokes: $strokes).frame(height: 260)
         HStack {
             Spacer()
@@ -304,8 +333,7 @@ struct AgreementSheet: View {
     }
 
     @ViewBuilder private func refuse(_ a: AgreementItem) -> some View {
-        back { declining = false }
-        Text(T("Warum lehnst du ab?")).sheetTitle()
+        back(T("Warum lehnst du ab?")) { declining = false }
         TextField(T("Ein kurzer Satz"), text: $reason, axis: .vertical).lineLimit(3...8).fieldStyle()
     }
 
@@ -362,8 +390,9 @@ struct AgreementSheet: View {
     // MARK: Ändern
 
     @ViewBuilder private func edit(_ a: AgreementItem) -> some View {
-        back { editing = false }
-        Text(T("Was soll anders sein?")).sheetTitle()
+        back(T("Was soll anders sein?")) { editing = false }
+        // Leere Angaben stehen als Felder oben, statt als Striche im Text (Stefan, 30.12.2026, 21:14).
+        if draft.contains("____") { BlankFields(text: draft, labels: a.blanks, values: $values) }
         AgreementAI(text: $draft, templateId: a.templateId)
         TextField(T("Text des Vertrags"), text: $draft, axis: .vertical).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(10...400)
             .padding(20).cardGround(26)
@@ -377,7 +406,7 @@ struct AgreementSheet: View {
         VStack(spacing: 10) {
             if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).frame(maxWidth: .infinity, alignment: .leading) }
             if editing {
-                BigButton(title: a.status == "declined" ? T("Neu schicken") : T("Änderung schicken"), busy: busy == "change") { patch(a, ["action": "change", "text": draft, "note": why], "change") }
+                BigButton(title: a.status == "declined" ? T("Neu schicken") : T("Änderung schicken"), busy: busy == "change") { patch(a, ["action": "change", "text": Blanks.fill(draft, a.blanks, values), "note": why], "change") }
                     .disabled(a.status != "declined" && draft.trimmingCharacters(in: .whitespacesAndNewlines) == a.text.trimmingCharacters(in: .whitespacesAndNewlines))
             } else if signing {
                 BigButton(title: T("Fertig"), busy: busy == "sign") { patch(a, ["action": "sign", "image": SignaturePadView.png(strokes)], "sign") }
@@ -510,8 +539,12 @@ struct AgreementAI: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Button { Haptics.tap(); withAnimation(.schifta) { open.toggle() } } label: {
-                HStack {
-                    Text(T("Mit Nello ergänzen")).font(Typo.strong).foregroundStyle(Palette.ink)
+                HStack(spacing: 12) {
+                    AvenIris(size: 30).frame(width: 30, height: 30)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(T("Mit Nello ergänzen")).font(Typo.strong).foregroundStyle(Palette.ink)
+                        if !open { Text(T("Sag in einem Satz, was dazu soll")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8) }
+                    }
                     Spacer(minLength: 8)
                     Image(systemName: open ? "chevron.up" : "chevron.down").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                 }
@@ -586,7 +619,17 @@ struct AgreementNewSheet: View {
             }
             TextField(T("Name des Vertrags"), text: $title).fieldStyle()
             SiteChoice(site: $site)
-            if text.contains("____") { BlankFields(text: text, labels: labels, values: $values) }
+            if text.contains("____") {
+                BlankFields(text: text, labels: labels, values: $values)
+                // Vor dem Schicken steht da, was noch leer ist (Stefan, 30.12.2026, 21:14: der Vertrag ging mit Lücken raus).
+                let left = Blanks.open(text, labels, values)
+                if left > 0 {
+                    Text(left == 1 ? T("1 Angabe ist noch leer. Die andere Seite kann sie ausfüllen, sonst trag sie hier ein.") : T("%d Angaben sind noch leer. Die andere Seite kann sie ausfüllen, sonst trag sie hier ein.", left))
+                        .font(Typo.small).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(14)
+                        .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                }
+            }
             AgreementAI(text: $text, templateId: templateId)
             TextField(T("Text des Vertrags"), text: $text, axis: .vertical).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(8...400)
                 .padding(20).cardGround(26)

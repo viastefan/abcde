@@ -24,18 +24,19 @@ struct AdminHubView: View {
                 Row(icon: "i3d-kontrolle", title: T("Kontrollen"), destination: AnyView(InspectionsNativeView())),
                 Row(icon: "i3d-bewertung", title: T("Bewertungen"), destination: AnyView(RatingsNativeView())),
                 Row(icon: "i3d-beanstandung", title: T("Beanstandungen"), destination: AnyView(ComplaintsNativeView())),
-                Row(icon: "i3d-putzmittel", title: T("Material"), destination: AnyView(MaterialNativeView())),
+                // Bestellungen und Geräte an einem Ort (Stefan, 30.12.2026, 21:12/21:13: „zu groß, einiges zusammenführen").
+                Row(icon: "i3d-putzmittel", title: T("Material"), destination: AnyView(HubTabs(key: "material", tabs: [
+                    (T("Bestellungen"), AnyView(MaterialNativeView())), (T("Geräte"), AnyView(DevicesNativeView()))]))),
                 Row(icon: "i3d-formular", title: T("Formulare"), destination: AnyView(FormsNativeView())),
                 Row(icon: "i3d-unfall", title: T("Unfall melden"), destination: AnyView(IncidentsNativeView())),
             ]),
             (T("Team und Zeit"), [
-                Row(icon: "i3d-freigabe", title: T("Zeiten freigeben"), destination: AnyView(ApprovalsView())),
-                Row(icon: "i3d-sanduhr", title: T("Stunden"), destination: AnyView(TimesheetView())),
+                Row(icon: "i3d-freigabe", title: T("Zeiten"), destination: AnyView(HubTabs(key: "zeiten", tabs: [
+                    (T("Freigeben"), AnyView(ApprovalsView())), (T("Stunden"), AnyView(TimesheetView()))]))),
                 Row(icon: "i3d-krank", title: T("Abwesenheiten"), destination: AnyView(AbsencesView())),
-                Row(icon: "i3d-geld", title: T("Löhne"), destination: AnyView(PayrollAdminView())),
-                Row(icon: "i3d-kontrolle", title: T("Versicherung und Lohndaten"), destination: AnyView(StaffView())),
-                Row(icon: "i3d-vertrag", title: T("Lohn und Zeiten geschützt"), destination: AnyView(ProtectionView())),
-                Row(icon: "i3d-preise", title: T("Verdienst"), destination: AnyView(EarningsView())),
+                Row(icon: "i3d-geld", title: T("Lohn"), destination: AnyView(HubTabs(key: "lohn", tabs: [
+                    (T("Löhne"), AnyView(PayrollAdminView())), (T("Verdienst"), AnyView(EarningsView())),
+                    (T("Lohndaten"), AnyView(StaffView())), (T("Geschützt"), AnyView(ProtectionView()))]))),
                 Row(icon: "i3d-schluessel", title: T("Schlüssel"), destination: AnyView(KeysView())),
                 Row(icon: "i3d-wunsch", title: T("Wissen"), destination: AnyView(LearnNativeView())),
                 Row(icon: "i3d-pokal", title: T("Fortschritt"), destination: AnyView(RewardsView())),
@@ -45,7 +46,6 @@ struct AdminHubView: View {
                 Row(icon: "i3d-vertrag", title: T("Verträge"), destination: AnyView(ContractsNativeView())),
                 Row(icon: "i3d-rechnung", title: T("Rechnungen"), destination: AnyView(InvoicesNativeView())),
                 Row(icon: "i3d-dokumente", title: T("Dokumente"), destination: AnyView(DocumentsNativeView())),
-                Row(icon: "i3d-wischmop", title: T("Geräte"), destination: AnyView(DevicesNativeView())),
                 Row(icon: "brands", title: T("KI verbinden"), destination: AnyView(ConnectorsNativeView())),
                 Row(icon: "i3d-einstellungen", title: T("Firma"), destination: AnyView(CompanyNativeView())),
             ]),
@@ -88,5 +88,36 @@ struct AdminHubView: View {
         }
         .pageBackground()
         .pageTitle(T("Verwaltung"))
+    }
+}
+
+
+/// Mehrere Bereiche an einem Ort: oben eine Reihe zum Umschalten, darunter der gewählte Bereich. Die letzte Wahl bleibt.
+struct HubTabs: View {
+    let key: String
+    let tabs: [(String, AnyView)]
+    @State private var at = 0
+
+    var body: some View {
+        tabs[min(at, tabs.count - 1)].1
+            .id(at)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                // Ein Umschalter in einer Fläche, gleich breite Teile: klar anders als Filter-Marken weiter unten.
+                HStack(spacing: 4) {
+                    ForEach(Array(tabs.enumerated()), id: \.offset) { i, t in
+                        Button { Haptics.select(); withAnimation(.schifta) { at = i }; UserDefaults.standard.set(i, forKey: "hub-" + key) } label: {
+                            Text(t.0).font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.8).foregroundStyle(at == i ? Palette.ink : Palette.soft)
+                                .frame(maxWidth: .infinity, minHeight: 38)
+                                .background { if at == i { Capsule().fill(Palette.surface) } }
+                                .contentShape(Capsule())
+                        }
+                        .buttonStyle(.plain).accessibilityAddTraits(at == i ? .isSelected : [])
+                    }
+                }
+                .padding(4).background(Palette.ink.opacity(0.06), in: Capsule())
+                .padding(.horizontal, Metrics.pagePadding).padding(.vertical, 8)
+                .background(Palette.paper.opacity(0.94))
+            }
+            .onAppear { at = min(tabs.count - 1, max(0, UserDefaults.standard.integer(forKey: "hub-" + key))) }
     }
 }

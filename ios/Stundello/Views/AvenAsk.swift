@@ -125,6 +125,17 @@ struct AvenAskSheet: View {
                 Idea(icon: "exclamationmark.circle", title: T("Überfällige Aufgaben"), text: T("Welche Aufgaben sind überfällig?"))]
     }
 
+    /// Was Nello auslösen kann: der Satz kommt ins Feld, man passt ihn an und schickt ihn ab. Immer zwei, damit die Reihe voll ist.
+    private var doing: [Idea] {
+        guard state.lens != .client else { return [] }
+        let site = state.sites.first?.name
+        let order = Idea(icon: "shippingbox", title: T("Material bestellen"), text: site.map { T("Bestell 3 Flaschen Glasreiniger für %@", $0) } ?? T("Bestell 3 Flaschen Glasreiniger"), fill: true)
+        let second = isLead
+            ? Idea(icon: "megaphone", title: T("Dem Team schreiben"), text: T("Schreib dem Team: morgen bitte 15 Minuten früher"), fill: true)
+            : Idea(icon: "sun.max", title: T("Urlaub beantragen"), text: T("Ich brauche Urlaub vom 3.2. bis 7.2."), fill: true)
+        return [order, second]
+    }
+
     private func pick(_ idea: Idea) {
         Haptics.tap()
         if idea.fill { input = idea.text; focused = true } else { send(idea.text) }
@@ -175,7 +186,11 @@ struct AvenAskSheet: View {
         }
         .background(Palette.paper.ignoresSafeArea())
         .overlay { if stage < 3 { entrance } }
-        .task { await enter() }
+        .task {
+            await enter()
+            if let q = AvenGate.shared.first { AvenGate.shared.first = nil; send(q) }
+            if let d = AvenGate.shared.draft { AvenGate.shared.draft = nil; input = d; focused = true }
+        }
         .task {
             if messages.isEmpty { messages = sample.isEmpty ? History.load(state.me?.email) : sample }
             if let q = state.avenDraft { state.avenDraft = nil; send(q) }
@@ -269,11 +284,23 @@ struct AvenAskSheet: View {
                 AvenIris(size: 116, mood: mood).padding(.top, 6).padding(.bottom, 12)
                 Text(state.firstName.isEmpty ? T("Hallo.") : T("Hallo %@.", state.firstName)).font(.pt(28, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
                 Text(T("Was soll ich tun?")).font(.pt(17, .medium)).foregroundStyle(Palette.soft)
+                // Sprechen steht an erster Stelle (Stefan, 30.12.2026, 22:05).
+                if state.lens != .client {
+                    Button { Haptics.tap(); focused = false; talkOpen = true } label: {
+                        HStack(spacing: 10) {
+                            Image(systemName: "waveform").font(.mark(16, .bold))
+                            Text(T("Mit Nello sprechen")).font(Typo.strong)
+                        }
+                        .foregroundStyle(Palette.startGlyph).padding(.horizontal, 24).frame(minHeight: 48).background(Palette.calm, in: Capsule())
+                    }
+                    .buttonStyle(PressStyle()).padding(.top, 14)
+                    Text(T("Sag es in einem Satz. Ich frage nach, bevor etwas rausgeht.")).font(Typo.small).foregroundStyle(Palette.soft).padding(.top, 6)
+                }
             }
             .multilineTextAlignment(.center)
             VStack(spacing: 8) {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 2), spacing: 8) {
-                    ForEach(ideas) { idea in
+                    ForEach(ideas + doing) { idea in
                         Button { pick(idea) } label: {
                             VStack(alignment: .leading, spacing: 14) {
                                 Image(systemName: idea.icon).font(.mark(18, .medium)).foregroundStyle(Palette.ink).frame(height: 22)
@@ -346,15 +373,20 @@ struct AvenAskSheet: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }
-            HStack(spacing: 10) {
+            // Ja, Nein oder Anders: drei gleich breite Tasten; dasselbe geht gesprochen oder getippt (Stefan, 30.12.2026, 22:05).
+            HStack(spacing: 8) {
                 Button { confirm(p, ok: false) } label: {
-                    Text(T("Abbrechen")).font(Typo.strong).foregroundStyle(Palette.ink)
+                    Text(T("Nein")).font(Typo.strong).foregroundStyle(Palette.ink)
                         .frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
                 }.buttonStyle(PressStyle())
+                Button { Haptics.tap(); input = ""; focused = true } label: {
+                    Text(T("Anders")).font(Typo.strong).foregroundStyle(Palette.ink)
+                        .frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
+                }.buttonStyle(PressStyle()).accessibilityHint(T("Sag oder schreib, was anders sein soll."))
                 Button { confirm(p, ok: true) } label: {
-                    Text(p.steps.contains { !$0.warnings.isEmpty } ? T("Trotzdem ausführen") : T("Ausführen"))
-                        .font(Typo.strong).lineLimit(1).minimumScaleFactor(0.92).foregroundStyle(Palette.keyGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
+                    Text(p.steps.contains { !$0.warnings.isEmpty } ? T("Ja, trotzdem") : T("Ja"))
+                        .font(Typo.strong).lineLimit(1).minimumScaleFactor(0.85).foregroundStyle(Palette.startGlyph)
+                        .frame(maxWidth: .infinity, minHeight: 48).background(Palette.calm, in: Capsule())
                 }.buttonStyle(PressStyle())
             }
         }
@@ -574,9 +606,27 @@ struct AvenAskSheet: View {
 
     // MARK: Fragen und Ausführen
 
+    /// „Ja" oder „Nein" in den Sprachen der App; alles andere ist ein neuer Wunsch.
+    static func yesNo(_ text: String) -> Bool? {
+        let t = text.lowercased().trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        guard t.count <= 24 else { return nil }
+        let yes = ["ja", "jep", "ja bitte", "ja mach", "ja mach das", "mach das", "mach es", "okay", "ok", "passt", "genau", "gerne", "ausführen", "bestätigen", "wirklich", "ja wirklich", "yes", "yeah", "sure", "do it", "tak", "dobrze", "да", "хорошо", "نعم", "po"]
+        let no = ["nein", "ne", "nee", "nö", "stopp", "stop", "abbrechen", "lieber nicht", "nicht", "no", "nope", "cancel", "nie", "нет", "لا"]
+        if yes.contains(t) { return true }
+        if no.contains(t) { return false }
+        return nil
+    }
+
     private func send(_ raw: String) {
         var text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !thinking, !text.isEmpty || !images.isEmpty else { return }
+        // Wartet eine Frage auf Antwort, zählt ein getipptes Ja oder Nein wie die Taste.
+        if let p = pending, images.isEmpty, let ok = Self.yesNo(text) {
+            input = ""
+            withAnimation(.schifta) { messages.append(Msg(role: "user", text: text, photos: 0)) }
+            confirm(p, ok: ok)
+            return
+        }
         if text.isEmpty { text = T("Was steht darin?") }
         let history = messages.filter { $0.retry == nil && !$0.text.isEmpty }.suffix(12).map { ["role": $0.role, "text": $0.text] }
         var body: [String: Any] = ["text": text, "history": history]

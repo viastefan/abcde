@@ -11,7 +11,7 @@ import { readIncident } from "./incident-read";
 import { SERVICES } from "./onsite-data";
 import type { Lang } from "./i18n/core";
 
-export const TOPICS = ["unfall", "nachtrag", "abwesenheit", "beanstandung", "material", "formular", "auftrag", "objekt"] as const;
+export const TOPICS = ["unfall", "nachtrag", "abwesenheit", "beanstandung", "material", "formular", "auftrag", "objekt", "einsatz"] as const;
 export type Topic = (typeof TOPICS)[number];
 export type Fields = Record<string, unknown>;
 export type Ask = { field: string; question: string; options?: { label: string; value: string }[] };
@@ -19,7 +19,8 @@ export type Filled = { fields: Fields; ask: Ask | null; left: number };
 /** Felder eines eigenen Formulars der Firma: Nello fragt sie der Reihe nach ab. */
 export type FormSpec = { id: string; label: string; type: string; options?: string[]; required?: boolean };
 /** `rooms`: ob beim neuen Objekt nach Räumen gefragt wird (erst ab Plus lassen sie sich speichern). */
-type Ctx = { sites: string[]; lang: Lang; now?: Date; form?: FormSpec[]; rooms?: boolean };
+/** `people`: Namen im Team, nur für „einsatz" (wer arbeitet). */
+type Ctx = { sites: string[]; lang: Lang; now?: Date; form?: FormSpec[]; rooms?: boolean; people?: string[] };
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
@@ -57,6 +58,12 @@ const ASK: Record<string, Q> = {
   "auftrag.spots": { de: "Wie viele Leute?", en: "How many people?", pl: "Ile osób?", ru: "Сколько человек?" },
   "auftrag.amount": { de: "Was zahlst du je Person für den ganzen Auftrag?", en: "What do you pay per person for the whole job?", pl: "Ile płacisz za osobę za całe zlecenie?", ru: "Сколько платишь на человека за весь заказ?" },
   "auftrag.note": { de: "Was soll am Ende fertig sein?", en: "What should be done at the end?", pl: "Co ma być gotowe na koniec?", ru: "Что должно быть готово в конце?" },
+  // Einsatz planen mit Nello (Stefan, 30.12.2026, 14:19: „mit nello wie besprochen oder manuell").
+  "einsatz.who": { de: "Wer arbeitet?", en: "Who is working?", pl: "Kto pracuje?", ru: "Кто работает?" },
+  "einsatz.date": { de: "An welchem Tag?", en: "Which day?", pl: "Którego dnia?", ru: "В какой день?" },
+  "einsatz.startTime": { de: "Wann geht es los?", en: "When does it start?", pl: "O której start?", ru: "Во сколько начало?" },
+  "einsatz.endTime": { de: "Bis wann?", en: "Until when?", pl: "Do której?", ru: "До скольки?" },
+  "einsatz.siteName": { de: "In welchem Objekt?", en: "At which site?", pl: "W którym obiekcie?", ru: "На каком объекте?" },
   // Neues Objekt im Gespräch mit Nello (Stefan, 30.12.2026, 05:06).
   "objekt.name": { de: "Wie heißt das Objekt?", en: "What is the site called?", pl: "Jak nazywa się obiekt?", ru: "Как называется объект?" },
   "objekt.kind": { de: "Was für ein Objekt ist es?", en: "What kind of site is it?", pl: "Jaki to obiekt?", ru: "Что это за объект?" },
@@ -261,15 +268,28 @@ const has = (f: Fields, k: string) => f[k] !== undefined && f[k] !== null && f[k
 /** Text ohne die Namen der Objekte: „Glashaus" soll keine Glasreinigung werden. */
 const sitesOut = (t: string, sites: string[]) => sites.reduce((x, s) => x.replace(new RegExp(esc(s.toLowerCase()), "g"), " "), t);
 
+/** Wer aus dem Team gemeint ist: voller Name oder Vorname als ganzes Wort. Nennt der Satz zwei Leute, bleibt es offen. */
+export function personIn(text: string, people: string[]): string | undefined {
+  const low = ` ${text.toLowerCase().replace(/[.,!?;:]/g, " ")} `;
+  const hit = people.filter((p) => { const n = p.trim().toLowerCase(); if (!n) return false; const first = n.split(/\s+/)[0]; return low.includes(` ${n} `) || (first.length >= 3 && low.includes(` ${first} `)); });
+  return hit.length === 1 ? hit[0] : undefined;
+}
+
 function read(topic: Topic, text: string, c: Ctx, now: Date): Fields {
   if (topic === "objekt") {
     // Ein erster freier Satz wie „Praxis Sommer, Hauptstraße 5, Landshut": vorne der Name, dahinter die Adresse.
     const [head, ...rest] = text.split(",");
     const address = tidy(rest.join(","));
-    return { name: siteAnswer("name", tidy(head)), address: /\d/.test(address) ? address : undefined };
+    const named = nameIn(tidy(head));
+    return { name: named.name, address: /\d/.test(address) ? address : undefined, ...(named.guess ? { nameGuess: true } : {}) };
   }
   const site = siteIn(text, c.sites);
   if (topic === "unfall") return readIncident(text, c.sites, now).draft as Fields;
+  if (topic === "einsatz") {
+    const { start, end } = timesIn(text);
+    const day = dayIn(text, now, false);
+    return { who: personIn(text, c.people || []), date: day && day >= berlin(now) ? day : undefined, startTime: start, endTime: end, siteName: site };
+  }
   if (topic === "nachtrag") {
     const { start, end } = timesIn(text);
     return { date: dayIn(text, now, true), startTime: start, endTime: end, breakMinutes: pauseIn(text), siteName: site, reason: reasonIn(text, c.lang) };
@@ -337,10 +357,21 @@ function mailsIn(raw: string): string[] {
   return [...new Set(t.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/g) || [])].slice(0, 10);
 }
 
+/** Der Name aus einem gesprochenen Satz: „Das Projekt heißt 38 Tage" → „38 Tage". `guess`: Nello hat ihn herausgelesen und fragt nach
+ *  (Stefan, 30.12.2026, 20:18). */
+export function nameIn(t: string): { name: string | undefined; guess: boolean } {
+  const clean = (x: string) => cap(tidy(x.replace(/^[\s:,„“"']+|[\s.!„“"']+$/g, ""))).slice(0, 80) || undefined;
+  const said = /\b(?:heißt|heisst|nennt sich|namens|lautet|genannt|nennen wir|nenn es|nenne es|is called|named|call it|nazywa się|называется)\s+(.+)$/i.exec(t)
+    || /^(?:der |the )?name(?: ist| is|:)\s+(.+)$/i.exec(t)
+    || /^(?:ein |das )?(?:neues? )?(?:objekt|projekt|gebäude|site|project)\s*[:,]\s*(.+)$/i.exec(t);
+  if (said) return { name: clean(said[1]), guess: true };
+  return { name: clean(t), guess: false };
+}
+
 /** Antwort beim neuen Objekt. „keine" steht als Wort im Feld, damit die Frage als beantwortet gilt. */
 function siteAnswer(field: string, t: string): unknown {
   const low = t.toLowerCase();
-  if (field === "name") return cap(tidy(t.replace(/^(?:das (?:objekt )?heißt|es heißt|der name ist|name ist|it'?s called|nazywa się|называется)\s+/i, ""))).replace(/[.!]$/, "").slice(0, 80) || undefined;
+  if (field === "name") return nameIn(t).name;
   if (field === "kind") return siteKindOf(t) ?? "sonst";
   if (field === "address") return tidy(t).replace(/[.!]$/, "").slice(0, 200) || undefined;
   if (field === "services") { const hit = SERVICES.filter((s) => low === s.id || low.includes(s.name.toLowerCase()) || SERVICE_WORDS[s.id]?.test(low)).map((s) => s.id); return hit.length ? hit : undefined; }
@@ -365,6 +396,10 @@ function answer(field: string, text: string, c: Ctx, now: Date, have: Fields, to
   }
   if (topic === "objekt") return siteAnswer(field, t);
   const no = /^(nein|keine?r?s?|niemand|nichts|no|nope|none|nobody|nie|nikt|нет|никто)\b/.test(low);
+  if (topic === "einsatz") {
+    if (field === "who") return personIn(t, c.people || []);
+    if (field === "date") { const d = dayIn(t, now, false) || (/^\d{1,2}\.?$/.test(low) ? dayIn(`am ${low.replace(".", "")}.`, now, false) : undefined); return d && d >= berlin(now) ? d : undefined; }
+  }
   if (topic === "auftrag") {
     const num = (x: string) => { const n = /\d{1,5}(?:[.,]\d{1,2})?/.exec(x.replace(/\b(ein|eine|einen|einem|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|zwölf)\b/g, (y) => NUMBERS[y] || y)); return n ? Number(n[0].replace(",", ".")) : undefined; };
     if (field === "date") { const d = dayIn(t, now, false) || (/^\d{1,2}\.?$/.test(low) ? dayIn(`am ${low.replace(".", "")}.`, now, false) : undefined); return d && d >= berlin(now) ? d : undefined; }
@@ -402,7 +437,7 @@ const REASONS = ["forgotStart", "forgotEnd", "battery", "net", "cover"] as const
 /** Reihenfolge der Fragen. Was nicht zwingend ist, wird nur einmal gefragt (`skipped`). */
 function gaps(topic: Topic, f: Fields, sites: string[], form?: FormSpec[], rooms = true): string[] {
   if (topic === "formular") return (form || []).map((x) => x.id);
-  if (topic === "objekt") return ["name", "kind", "address", "services", ...(rooms ? ["rooms"] : []), "team"];
+  if (topic === "objekt") return ["name", ...(f.nameGuess === true ? ["nameSure"] : []), "kind", "address", "services", ...(rooms ? ["rooms"] : []), "team"];
   const site = sites.length ? ["siteName"] : [];
   if (topic === "nachtrag") {
     const mins = (x: unknown) => Number(String(x).slice(0, 2)) * 60 + Number(String(x).slice(3));
@@ -410,6 +445,7 @@ function gaps(topic: Topic, f: Fields, sites: string[], form?: FormSpec[], rooms
     return ["date", "startTime", "endTime", ...site, ...(long ? ["breakMinutes"] : []), "reason"];
   }
   if (topic === "auftrag") return [...site, "date", "startTime", "endTime", "kind", "spots", "amount", "note"];
+  if (topic === "einsatz") return ["who", "date", "startTime", "endTime", ...site];
   if (topic === "abwesenheit") return ["kind", "from", "to"];
   if (topic === "beanstandung") return ["text", ...site, "room"];
   if (topic === "material") return ["items", ...site];
@@ -418,6 +454,12 @@ function gaps(topic: Topic, f: Fields, sites: string[], form?: FormSpec[], rooms
 
 function options(topic: Topic, field: string, c: Ctx, f?: Fields): Ask["options"] {
   const l = c.lang, o = (k: string, value: string) => ({ label: w(k, l), value });
+  if (topic === "einsatz") {
+    if (field === "who") return (c.people || []).slice(0, 8).map((p) => ({ label: p.split(/\s+/)[0], value: p }));
+    if (field === "date") return [o("today", "heute"), o("tomorrow", "morgen"), o("overmorrow", "übermorgen")];
+    if (field === "startTime") return ["06:00", "08:00", "14:00", "17:00"].map((x) => ({ label: x, value: x }));
+    if (field === "endTime") { const m = Number(String(f?.startTime || "08:00").slice(0, 2)) * 60 + Number(String(f?.startTime || "08:00").slice(3)); return [2, 3, 4, 6, 8].map((h) => { const x = (m + h * 60) % 1440, t = `${pad(Math.floor(x / 60))}:${pad(x % 60)}`; return { label: t, value: t }; }); }
+  }
   if (topic === "auftrag") {
     if (field === "date") return [o("today", "heute"), o("tomorrow", "morgen"), o("overmorrow", "übermorgen")];
     if (field === "startTime") return ["06:00", "08:00", "13:00", "17:00"].map((x) => ({ label: x, value: x }));
@@ -456,24 +498,39 @@ export function fillForm(topic: Topic, text: string, c: Ctx, step: { have?: Fiel
   const now = c.now || new Date();
   const fields: Fields = { ...(step.have || {}) };
   const got = text.trim() ? read(topic, text, c, now) : {};
-  if (step.asked && text.trim()) {
+  if (topic === "objekt" && step.asked === "nameSure" && text.trim()) {
+    // Stimmt der Name? Ja: weiter. Nein: noch einmal fragen. Alles andere ist der richtige Name.
+    const low = text.trim().toLowerCase().replace(/[.!]+$/, "");
+    if (/^(ja|jep|genau|stimmt|richtig|passt|korrekt|yes|correct|right|tak|да)\b/.test(low)) fields.nameSure = "ja";
+    else if (/^(nein|ne|nö|falsch|stimmt nicht|anders|no|wrong|nie|нет)$/.test(low)) { fields.nameAgain = true; delete fields.nameGuess; delete fields.nameSure; }
+    else { fields.name = nameIn(text.trim()).name; fields.nameSure = "ja"; }
+  } else if (step.asked && text.trim()) {
     // „Praxis Sommer, Hauptstraße 5" auf die Frage nach dem Namen: Name und Adresse.
     const both = topic === "objekt" && step.asked === "name" && Boolean(got.address);
     const v = both ? got.name : answer(step.asked, text, c, now, fields, topic);
     if (v !== undefined) fields[step.asked] = v;
+    if (topic === "objekt" && step.asked === "name" && v !== undefined) delete fields.nameAgain;
+    if (topic === "objekt" && step.asked === "name" && (got.nameGuess || nameIn(text.split(",")[0]).guess)) { fields.nameGuess = true; delete fields.nameSure; }
     // Gefragt war nach dem ganzen Auftrag: eine nackte Zahl ist der Festpreis.
     if (topic === "auftrag" && step.asked === "amount" && v !== undefined) fields.payType = /stunde|\/ ?h\b|std|hour|godzin|час/i.test(text) ? "stunde" : "fest";
     // Mehr gesagt als gefragt: was sonst noch drinsteht, gilt auch, überschreibt aber nichts und nie die freien Texte.
     for (const [k, x] of Object.entries(got)) if (x !== undefined && !has(fields, k) && !["text", "description", "kind", "severity", "items"].includes(k)) fields[k] = x;
   } else for (const [k, x] of Object.entries(got)) if (x !== undefined && x !== "") fields[k] = x;
   if (topic === "abwesenheit" && has(fields, "to") && has(fields, "from") && String(fields.to) < String(fields.from)) fields.to = shift(String(fields.to), 7) >= String(fields.from) ? shift(String(fields.to), 7) : fields.from;
-  const open = gaps(topic, fields, c.sites, c.form, c.rooms !== false).filter((k) => !has(fields, k) && !(step.skipped || []).includes(k));
+  const rest = gaps(topic, fields, c.sites, c.form, c.rooms !== false).filter((k) => !has(fields, k) && !(step.skipped || []).includes(k));
+  // Der Name stimmte nicht: die App kennt den alten noch, deshalb wird hier ausdrücklich neu gefragt.
+  const open = topic === "objekt" && fields.nameAgain === true ? ["name", ...rest.filter((k) => k !== "name")] : rest;
   const next = open[0];
   const own = next ? c.form?.find((f) => f.id === next) : undefined;
   if (own) {
     const yes: Q = { de: "Ja", en: "Yes", pl: "Tak", ru: "Да" }, no: Q = { de: "Nein", en: "No", pl: "Nie", ru: "Нет" };
     const opts = own.type === "checkbox" ? [{ label: yes[c.lang], value: "ja" }, { label: no[c.lang], value: "nein" }] : own.type === "select" ? (own.options || []).map((o) => ({ label: o, value: o })) : undefined;
     return { fields, left: open.length, ask: { field: own.id, question: own.label, options: opts } };
+  }
+  if (topic === "objekt" && next === "nameSure") {
+    const q: Q = { de: `Ich habe „${fields.name}“ als Namen verstanden. Stimmt das?`, en: `I understood the name as “${fields.name}”. Is that right?`, pl: `Zrozumiałem nazwę „${fields.name}”. Zgadza się?`, ru: `Я понял название как «${fields.name}». Верно?` };
+    const yes: Q = { de: "Ja", en: "Yes", pl: "Tak", ru: "Да" }, no: Q = { de: "Nein", en: "No", pl: "Nie", ru: "Нет" };
+    return { fields, left: open.length, ask: { field: "nameSure", question: q[c.lang] || q.de, options: [{ label: yes[c.lang] || yes.de, value: "ja" }, { label: no[c.lang] || no.de, value: "nein" }] } };
   }
   return { fields, left: open.length, ask: next ? { field: next, question: (ASK[`${topic}.${next}`] || ASK[next])[c.lang] || (ASK[`${topic}.${next}`] || ASK[next]).de, options: options(topic, next, c, fields) } : null };
 }

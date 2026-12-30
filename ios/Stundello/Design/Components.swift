@@ -580,6 +580,24 @@ struct RowLabel: View {
         "link.badge.plus": "BrandMark",
         "square.grid.2x2.fill": "i3d-einstellungen",
     ]
+    /// Zeichen aus dem Satz → Linien-Zeichen des Systems.
+    static let lines: [String: String] = [
+        "i3d-team": "person.2", "i3d-aufgaben": "checklist", "i3d-kalender": "calendar", "i3d-glocke": "bell", "i3d-rundgang": "figure.walk",
+        "i3d-kontrolle": "checkmark.shield", "i3d-bewertung": "star", "i3d-beanstandung": "exclamationmark.bubble", "i3d-putzmittel": "shippingbox",
+        "i3d-formular": "list.clipboard", "i3d-unfall": "cross.case", "i3d-freigabe": "checkmark.circle", "i3d-sanduhr": "hourglass", "i3d-krank": "bandage",
+        "i3d-geld": "eurosign.circle", "i3d-vertrag": "signature", "i3d-preise": "chart.bar", "i3d-schluessel": "key", "i3d-wunsch": "lightbulb",
+        "i3d-pokal": "trophy", "i3d-uhr": "clock", "i3d-rechnung": "doc.plaintext", "i3d-dokumente": "doc.text", "i3d-wischmop": "wrench.and.screwdriver",
+        "i3d-einstellungen": "gearshape", "i3d-objekte": "building.2", "i3d-chat": "bubble.left", "i3d-geraet": "iphone", "i3d-home": "house",
+    ]
+    /// Das Linien-Zeichen einer Zeile: aus dem Bildnamen, sonst das System-Symbol ohne Füllung.
+    static func line(symbol: String, image: String?) -> String {
+        if let image, let hit = lines[image] { return hit }
+        let bare = symbol.hasSuffix(".fill") ? String(symbol.dropLast(5)) : symbol.replacingOccurrences(of: ".fill", with: "")
+        if !bare.isEmpty, UIImage(systemName: bare) != nil { return bare }
+        if !symbol.isEmpty, UIImage(systemName: symbol) != nil { return symbol }
+        return "circle"
+    }
+
     let symbol: String
     let title: String
     var value: String? = nil
@@ -595,16 +613,14 @@ struct RowLabel: View {
         HStack(spacing: 10) {
             // 3D-Zeichen wie im Web, wo es eines gibt (14.12.2026);
             // sonst das System-Symbol.
-            if let image = image ?? RowLabel.image3D[symbol] {
-                Image(image)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 27, height: 27)
+            // Schlichte Linien-Zeichen in Schriftfarbe statt der 3D-Bilder (Stefan, 30.12.2026, 23:55: „so Icons auch bei uns bei Mehr").
+            if (image ?? RowLabel.image3D[symbol]) == "BrandMark" {
+                Image("BrandMark").resizable().scaledToFit().frame(width: 27, height: 27)
             } else {
-                Image(systemName: symbol)
-                    .font(.mark(19, .semibold))
+                Image(systemName: RowLabel.line(symbol: symbol, image: image))
+                    .font(.mark(20, .medium))
                     .foregroundStyle(tint)
-                    .frame(width: 27)
+                    .frame(width: 27, height: 27)
             }
             VStack(alignment: .leading, spacing: 1) {
             Text(title)
@@ -678,7 +694,36 @@ struct EmptyState: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 48)
         .padding(.horizontal, 24)
+        .midScreen()
     }
+}
+
+/// Leere Zustände stehen senkrecht mittig im sichtbaren Bereich, überall gleich (Stefan, 30.12.2026, 21:15:
+/// „immer vertikal mittig, wenn nichts bisher dort ist. Das jetzt ist zu hoch").
+struct MidScreen: ViewModifier {
+    private struct Spot: Equatable { var top: CGFloat; var room: CGFloat }
+    @State private var own: CGFloat = 0
+    @State private var spot = Spot(top: 0, room: 0)
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded() } action: { own = $0 }
+            .padding(.top, lift)
+            .onGeometryChange(for: Spot.self) { g in
+                // Im Rollbereich zählt dessen sichtbare Höhe, sonst der Bildschirm.
+                if let b = g.bounds(of: .scrollView) { return Spot(top: (-b.minY).rounded(), room: b.height.rounded()) }
+                return Spot(top: g.frame(in: .global).minY.rounded(), room: UIScreen.main.bounds.height)
+            } action: { spot = $0 }
+    }
+
+    private var lift: CGFloat {
+        guard own > 0, spot.room > 0 else { return 0 }
+        return max(0, spot.room / 2 - own / 2 - spot.top)
+    }
+}
+
+extension View {
+    func midScreen() -> some View { modifier(MidScreen()) }
 }
 
 /// Überschrift eines Abschnitts.
