@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8">
+<!-- Bilderwand in der Glaskugel von /neu. Kachelt nahtlos (6 x 4 Felder à 320 px). Neu erzeugen: node scripts/neu/wand.cjs -->
+<style>
+*{box-sizing:border-box;margin:0}body{width:1920px;height:1280px;background:#000;position:relative;overflow:hidden;font-family:Manrope,"Helvetica Neue",Arial,sans-serif}
+.k{position:absolute;border-radius:20px;overflow:hidden;margin:12px}
+.k>img.voll{width:100%;height:100%;object-fit:cover}
+.h{position:absolute;border-radius:34px;border:7px solid #111;box-shadow:0 30px 60px #0007;display:block}
+.m{position:absolute;border-radius:14px;border:7px solid #151515;box-shadow:0 30px 60px #0006;display:block}
+.feld{position:absolute;left:36px;right:90px;top:52px;height:104px;border-radius:52px;background:#fff;color:#1a1a1a;font-size:29px;font-weight:500;display:flex;align-items:center;padding:0 36px;box-shadow:0 20px 50px #c4502a33}
+.feld b{position:absolute;right:16px;width:72px;height:72px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-size:38px}
+.z{position:absolute;right:62px;top:140px;width:52px}
+</style><body><script>
+const U=320,P='../../public/';
+const k=(x,y,w,h,bg,html='')=>document.body.insertAdjacentHTML('beforeend',`<div class="k" style="left:${x*U}px;top:${y*U}px;width:${w*U-24}px;height:${h*U-24}px;background:${bg}">${html}</div>`);
+const handy=(src,s)=>`<img class="h" src="${P}media/handy/${src}.webp" style="${s}">`, mac=(src,s)=>`<img class="m" src="${P}media/${src}" style="${s}">`, foto=(n,pos='center')=>`<img class="voll" src="${P}photos/m/${n}.webp" style="object-position:${pos}">`;
+k(0,0,2,1,'linear-gradient(120deg,#ffc3b0,#ffad97 60%,#ff9a6b)','<div class="feld">Plane Lena am Freitag ein<b>↑</b></div><svg class="z" viewBox="0 0 24 24"><path d="M4 2l15 11-7 .8L8.5 20z" fill="#fff" stroke="#222" stroke-width="1.3" stroke-linejoin="round"/></svg>');
+k(2,0,1,1,'linear-gradient(140deg,#ff8ad0,#8a5bff)',handy('team','width:190px;left:54px;top:46px;transform:rotate(-9deg)'));
+k(3,0,2,1,'#f5f5f7',mac('buehne/plan.webp','width:640px;left:40px;top:44px'));
+k(5,0,1,1,'linear-gradient(160deg,#5dff4a,#17c93a)',handy('aufgaben','width:200px;left:50px;top:52px;transform:rotate(8deg)'));
+k(1,1,1,1,'linear-gradient(180deg,#ffc44d,#ff7a1f 55%,#e0420a)',mac('mockups/hero-mac.webp','width:330px;left:44px;top:70px;transform:perspective(900px) rotateY(-16deg) rotate(-4deg)'));
+k(2,1,1,1,'linear-gradient(160deg,#ffe9df,#ff9b86)',handy('heute','width:210px;left:52px;top:40px;transform:rotate(12deg)'));
+k(3,1,1,1,'#7f5bff',foto('glas-reinigung-1'));
+k(5,1,1,1,'linear-gradient(160deg,#35d5ff,#1c6bff)',handy('objekte','width:200px;left:44px;top:40px;transform:rotate(-10deg)'));
+k(0,2,2,1,'#fff',mac('buehne/team.webp','width:660px;left:-12px;top:-12px;border:0;box-shadow:none'));
+k(3,2,1,1,'#ffd21f',foto('detail-haende-1'));
+k(4,2,2,1,'linear-gradient(110deg,#ff5b3a,#ff9d2e)',mac('mockups/plan-mac.webp','width:520px;left:56px;top:54px;transform:rotate(-4deg)'));
+k(0,3,1,1,'linear-gradient(160deg,#b9ff3b,#3ddc52)',handy('plan','width:200px;left:48px;top:40px;transform:rotate(9deg)'));
+k(2,3,2,1,'linear-gradient(120deg,#d9c8ff,#ff9fd6)',mac('buehne/objekte.webp','width:540px;left:46px;top:50px'));
+k(4,3,1,1,'#f36',foto('boden-reinigung-1','30% center'));
+</script>

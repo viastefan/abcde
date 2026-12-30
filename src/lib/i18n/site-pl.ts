@@ -34,6 +34,12 @@ export const SITE_PL: Dict = {
   "site.cta.login": "Zaloguj się",
   "site.cta.docs": "Docs",
 
+  "site.neu.h1a": "Sprzątanie,",
+  "site.neu.h1b": "które działa.",
+  "site.neu.p1": "Zacznij za darmo ze swoim zespołem.",
+  "site.neu.p2": "Grafik, zmiany i godziny w jednej aplikacji.",
+  "site.neu.mehr": "Zobacz funkcje",
+  "site.neu.verbindet": "Łączy się z",
   "site.hero.line1": "Czas pracy firm sprzątających",
   "site.hero.line2": "lepiej zorganizowany",
   "site.hero.text": "Planuj zlecenia, rozpoczynaj zmiany na obiekcie, każda kontrola udokumentowana. Ze wsparciem AI.",

@@ -34,6 +34,12 @@ export const SITE_EN: Dict = {
   "site.cta.login": "Sign in",
   "site.cta.docs": "Docs",
 
+  "site.neu.h1a": "Cleaning",
+  "site.neu.h1b": "that runs.",
+  "site.neu.p1": "Start for free with your team.",
+  "site.neu.p2": "Schedule, shifts and hours in one app.",
+  "site.neu.mehr": "See features",
+  "site.neu.verbindet": "Connects with",
   "site.hero.line1": "Working hours for cleaning companies",
   "site.hero.line2": "better orchestrated",
   "site.hero.text": "Plan jobs, start shifts on site, every inspection documented. With AI built in.",

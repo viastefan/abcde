@@ -45,6 +45,12 @@ export const SITE_DE: Dict = {
   "site.cta.docs": "Docs",
 
   // Hero
+  "site.neu.h1a": "Reinigung,",
+  "site.neu.h1b": "die läuft.",
+  "site.neu.p1": "Starte kostenlos mit deinem Team.",
+  "site.neu.p2": "Plan, Schicht und Stunden in einer App.",
+  "site.neu.mehr": "Funktionen ansehen",
+  "site.neu.verbindet": "Verbindet sich mit",
   "site.hero.line1": "Arbeitszeit für Reinigungsfirmen",
   "site.hero.line2": "besser orchestriert",
   "site.hero.text": "Einsätze planen, Schicht am Objekt starten, jede Kontrolle belegt. Die KI ist dabei.",

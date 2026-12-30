@@ -5,6 +5,11 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## 30.12.2026: Neue Startseite im Aufbau unter /neu (nur lokal, nicht live)
+- Die alte Startseite `/` bleibt unverändert. `/neu` ist nicht verlinkt und steht auf noindex. Fertig ist der erste Abschnitt nach Stefans Vorlage (raylight.app, Nachbau laut Stefan erlaubt): `components/neu/NeuHero.tsx`, `Glaskugel.tsx` (WebGL), `neu.module.css`, Texte `site.neu.*`.
+- Bilder in der Kugel: `scripts/neu/wand.html` ändern, dann `node scripts/neu/wand.cjs`.
+- Statt der Kundenlogos der Vorlage stehen die Konnektoren, wir nennen keine fremden Kunden.
+
 ## 30.12.2026: Absturz der iPhone-App behoben, Bilder für den App Store
 - `NelloOrb.swift`: Beim ersten Aufbau der Kugel rief die App im Rückruf von Metal gleich wieder Metal auf und stürzte manchmal ab, gesehen auf dem iPad beim Öffnen eines Objekts. Der zweite Schritt läuft jetzt außerhalb des Rückrufs. OFFEN: Nachweis auf dem iPad fehlt, GitHub hatte in der Nacht keinen Mac. Dafür `store-bilder.yml` starten mit iPad-Szenen `6 38 38 38 38 38 38 38 38 77`; es darf keine `absturz.txt` entstehen.
 - Bilder für den Store (iPhone 6,9 Zoll, iPad 13 Zoll): Ablauf `store-bilder.yml` von Hand auf einem Arbeitszweig starten, er legt sie nach `store-bilder/` in diesen Zweig. Den Ordner nie nach main nehmen. Stürzt die App dabei ab, liegt der Bericht als `absturz.txt` daneben.
