@@ -7,6 +7,7 @@ import { companyMembers, companyOfOwner , adminCompanyOf } from "@/lib/company";
 import { notifyUser } from "@/lib/notify";
 import { conflictWarnings, getAvailability, listAbsences } from "@/lib/planning";
 import { currentUser } from "@/lib/session";
+import { listSites } from "@/lib/sites";
 import { deleteJson, getJson, putJson } from "@/lib/store";
 import type { Contract, ScheduleEntry } from "@/lib/types";
 
@@ -75,6 +76,10 @@ export async function POST(req: Request) {
       getAvailability(company.id, forEmail),
       findUser(forEmail),
     ]);
+    // Neue Einsätze brauchen ein Objekt, sobald die Firma welche hat (M32). Bestehende bleiben änderbar.
+    if (!cleanText(body.label, 80) && ((company.sites || []).length > 0 || (await listSites(company.id)).length > 0)) {
+      return NextResponse.json({ error: "Für welches Objekt ist der Einsatz?" }, { status: 400 });
+    }
     const warnings: string[] = [];
     let created = 0;
     for (const date of dates as string[]) {

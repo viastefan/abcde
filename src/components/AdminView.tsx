@@ -169,6 +169,7 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
   const [editSite, setEditSite] = useState<SiteInfo | null>(null);
   const [logoEditFile, setLogoEditFile] = useState<File | null>(null);
   const [entryOpen, setEntryOpen] = useState(false);
+  const [entryError, setEntryError] = useState("");
   const [entryDays, setEntryDays] = useState<number[]>([]);
   const [clientEmail, setClientEmail] = useState("");
   const [clientNote, setClientNote] = useState("");
@@ -494,7 +495,9 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ kind: "schedule", forEmail: email, dates, ...payload }),
     }).catch(() => null);
-    return Boolean(res?.ok);
+    if (res?.ok) return "";
+    const data = res ? await res.json().catch(() => ({})) : {};
+    return String(data.error || "Fehlgeschlagen.");
   }
 
   /* ── Zeit-Freigaben (9.4) ─────────────────────────────────────────── */
@@ -616,12 +619,18 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
       exakt diesem Ablauf auf. */
   async function createSingle() {
     if (!memberEmail || !title.trim()) return;
+    // Wie im Kalender (M32): ein Objekt gehört dazu; gibt es nur eins, wird es genommen.
+    const sites = company?.sites || [];
+    const place = label || (sites.length === 1 ? sites[0].name : "");
+    if (!place && sites.length > 1) return setEntryError(tr("cal.whichSite"));
     setBusy(true);
     setHint("");
+    setEntryError("");
     const dates = entryDates();
-    const ok = await assignSchedule(dates, { startTime, endTime: endTime || undefined, title, label }, memberEmail);
-    setHint(ok ? (dates.length > 1 ? `${dates.length} Schichten geplant.` : "Schicht geplant.") : "Fehlgeschlagen.");
-    if (ok) {
+    const error = await assignSchedule(dates, { startTime, endTime: endTime || undefined, title, label: place }, memberEmail);
+    if (error) setEntryError(error);
+    else {
+      setHint(dates.length > 1 ? `${dates.length} Schichten geplant.` : "Schicht geplant.");
       setTitle("");
       setLabel("");
       setEntryDays([]);
@@ -1026,6 +1035,7 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
                         key={s.id}
                         onClick={() => {
                           setLabel(s.name);
+                          setEntryError("");
                           if (!title.trim()) setTitle(s.name);
                         }}
                         className={`rounded-full px-4 py-2.5 text-sm font-semibold transition ${
@@ -1083,6 +1093,7 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
                 <TimeInput value={startTime} onChange={(e) => setStartTime(e.target.value)} className={inputCls} aria-label="Start" />
                 <TimeInput value={endTime} onChange={(e) => setEndTime(e.target.value)} className={inputCls} aria-label="Ende" />
               </div>
+              {entryError && <p className="mt-4 rounded-2xl bg-danger/10 px-4 py-3 text-[14px] font-semibold text-danger" role="alert">{entryError}</p>}
               <button
                 onClick={createSingle}
                 disabled={busy || !memberEmail || !title.trim()}

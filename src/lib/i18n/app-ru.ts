@@ -2268,6 +2268,7 @@ export const APP_RU: Dict = {
   "cal.who": "Кто",
   "cal.off": "выходной",
   "cal.where": "Где",
+  "cal.whichSite": "Для какого объекта эта смена?",
   "cal.what": "Что",
   "cal.whatPh": "Что нужно сделать? Например: регулярная уборка",
   "cal.notes": "Особенности",

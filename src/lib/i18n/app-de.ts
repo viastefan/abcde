@@ -2268,6 +2268,7 @@ export const APP_DE: Dict = {
   "cal.who": "Wer",
   "cal.off": "frei",
   "cal.where": "Wo",
+  "cal.whichSite": "Für welches Objekt ist der Einsatz?",
   "cal.what": "Was",
   "cal.whatPh": "Was ist zu tun? z. B. Unterhaltsreinigung",
   "cal.notes": "Besonderheiten",

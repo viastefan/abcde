@@ -2268,6 +2268,7 @@ export const APP_EN: Dict = {
   "cal.who": "Who",
   "cal.off": "off",
   "cal.where": "Where",
+  "cal.whichSite": "Which site is this shift for?",
   "cal.what": "What",
   "cal.whatPh": "What needs doing? e.g. regular cleaning",
   "cal.notes": "Special notes",

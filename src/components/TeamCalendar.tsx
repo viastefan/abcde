@@ -1398,8 +1398,9 @@ function NewEntry({ date, people, me, absent = [], onDone }: { date: string; peo
         seen.add(k);
         list.push({ id: x.id || k, name: x.name.trim() });
       }
-      setSites(list.slice(0, 12));
-      setSite((s) => s || list[0]?.name || "");
+      setSites(list);
+      // Nur ein Objekt: das ist es. Bei mehreren wählt die Leitung selbst (M32, 30.12.2026).
+      setSite((s) => s || (list.length === 1 ? list[0].name : ""));
     });
   }, []);
 
@@ -1429,6 +1430,8 @@ function NewEntry({ date, people, me, absent = [], onDone }: { date: string; peo
   const clashNow = end && start < end ? dayEntries.find((e) => toMin(start) < (e.endTime ? toMin(e.endTime) : toMin(e.startTime) + 60) && toMin(e.startTime) < toMin(end)) : undefined;
 
   async function save() {
+    // Ein Einsatz gehört immer zu einem Objekt. Die Taste bleibt antippbar und sagt, was fehlt.
+    if (sites.length > 0 && !site.trim()) return setError(tr("cal.whichSite"));
     setBusy(true);
     setError("");
     const res = await fetch("/api/admin/assign", {
@@ -1497,7 +1500,7 @@ function NewEntry({ date, people, me, absent = [], onDone }: { date: string; peo
       {sites.length > 0 ? (
         <div className="-mx-1 flex flex-wrap gap-1.5 px-1" role="radiogroup" aria-label={tr("cal.where")}>
           {sites.map((s) => (
-            <button key={s.id} type="button" role="radio" aria-checked={site === s.name} onClick={() => setSite(s.name)} className={`cai-chip ${site === s.name ? "is-on" : ""}`}>
+            <button key={s.id} type="button" role="radio" aria-checked={site === s.name} onClick={() => { setSite(s.name); setError(""); }} className={`cai-chip ${site === s.name ? "is-on" : ""}`}>
               <ObjectIcon name={s.name} size={20} />
               {s.name}
             </button>
@@ -1581,7 +1584,7 @@ function NewEntry({ date, people, me, absent = [], onDone }: { date: string; peo
       )}
 
       {error && <Note tone="err">{error}</Note>}
-      <button className={primaryBtn} disabled={busy || !site.trim() || !who || !day || !start} onClick={() => void save()}>
+      <button className={primaryBtn} disabled={busy || (!site.trim() && sites.length === 0) || !who || !day || !start} onClick={() => void save()}>
         {busy ? tr("cal.assigning") : others ? tr("cal.assignSend", { name: first }) : tr("cal.assign")}
       </button>
     </div>
