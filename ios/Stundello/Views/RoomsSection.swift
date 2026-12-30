@@ -881,7 +881,7 @@ struct RoomChips: View {
             if !list.isEmpty {
                 // Eine Zeile so breit wie die Taste darunter (Stefan, 26.12.2026, 20:16): der erste Raum mit Namen, die anderen als
                 // kleine Marken in ihrer Farbe. Keine Überschrift, kein „+4"; ein Tipp öffnet alle Räume.
-                line
+                line.padding(.top, 16)
             }
         }
         .task(id: "\(site)|\(state.livePulse)") { await load() }

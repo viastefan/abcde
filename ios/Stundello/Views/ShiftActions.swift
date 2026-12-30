@@ -20,6 +20,19 @@ struct ShiftInfo: Decodable, Equatable {
     var absence: Away?
     var planned: Bool?
     var canDecide: Bool?
+    /// Aufgaben, die der Server zu diesem Einsatz kennt: Rückfall, wenn die App sie selbst noch nicht geladen hat.
+    struct Job: Decodable, Equatable, Identifiable { var id: String; var title: String? }
+    var tasks: [Job]?
+}
+
+extension ScheduleEntry {
+    /// Das Objekt des Einsatzes: das Feld `label`, bei alten Einträgen auch ein Titel, der genau ein Objekt ist. Leer = ohne Objekt.
+    func place(_ sites: [JobSite]) -> String {
+        let own = (label ?? "").trimmingCharacters(in: .whitespaces)
+        if !own.isEmpty { return own }
+        let t = (title ?? "").trimmingCharacters(in: .whitespaces).lowercased()
+        return sites.first { $0.name.lowercased() == t }?.name ?? ""
+    }
 }
 
 @MainActor
@@ -51,6 +64,7 @@ final class ShiftInfoModel: ObservableObject {
     /// Erst der gemerkte Stand, dann der frische: die Seite steht sofort da (Stefan, 26.12.2026, 10:58: „viel zu lange Ladezeit").
     func load(_ entry: ScheduleEntry) async {
         let q = Self.query(entry), key = Self.cacheKey(entry)
+        error = nil
         if info == nil { info = api.cached(ShiftInfo.self, key: key) }
         // Frisch geplant und gleich angetippt: der Server kennt den Einsatz manchmal erst einen Moment später (Stefan, 30.12.2026, 05:02).
         // Darum zweimal still nachfragen, bevor ein Fehler dasteht.
@@ -61,7 +75,7 @@ final class ShiftInfoModel: ObservableObject {
                 return
             } catch {
                 if attempt < 2 { try? await Task.sleep(nanoseconds: 1_200_000_000); continue }
-                if info == nil { self.error = T("Die Einzelheiten laden gerade nicht. Zieh den Plan einmal nach unten und tipp noch einmal.") }
+                if info == nil { self.error = T("Die Einzelheiten laden gerade nicht.") }
             }
         }
     }
@@ -158,6 +172,10 @@ struct ShiftActionsBlock: View {
     let entry: ScheduleEntry
     let live: Bool
     @ObservedObject var model: ShiftInfoModel
+    /// Nur für die Leitung gesetzt: Objekt zuweisen oder ändern, Einsatz einer anderen Person löschen.
+    var hasSite = true
+    var assign: (() -> Void)? = nil
+    var remove: (() -> Void)? = nil
 
     private var info: ShiftInfo? { model.info }
     private var mine: Bool { info?.person?.me ?? true }
@@ -165,8 +183,8 @@ struct ShiftActionsBlock: View {
     private var request: ShiftRequestInfo? { info?.entry?.request ?? entry.request }
     @State private var asking: ApproveAsk?
 
-    /// Löschen und Verschieben stehen als Zeichen in der Kopfkarte (Stefan, 26.12.2026, 15:28), hier nur Krank melden und Nachfragen.
-    private var actions: [ShiftAction] { model.actions(entry, live: live).filter { $0 == .krank || $0 == .frage } }
+    /// Alle Aktionen als beschriftete Zeilen (Stefan, 30.12.2026, 05:02: nur Zeichen ohne Text versteht niemand).
+    private var actions: [ShiftAction] { model.actions(entry, live: live) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -191,24 +209,26 @@ struct ShiftActionsBlock: View {
                 .background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             }
             if let r = request, !model.gone { requestCard(r) }
-            if let e = model.error { Text(e).font(Typo.strong).foregroundStyle(Palette.danger) }
-            if !actions.isEmpty {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: min(2, actions.count)), spacing: 8) {
-                    ForEach(actions) { a in
-                        Button { Haptics.tap(); model.error = nil; model.form = a } label: {
-                            // Alle vier gleich: ein Schriftgrad, ein Zeichenmaß, nichts gekürzt (Stefan, 26.12.2026, 09:57).
-                            HStack(spacing: 9) {
-                                Image(a.image).resizable().scaledToFit().frame(width: 24, height: 24)
-                                Text(a.title(planned: info?.planned ?? true)).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
-                                    .lineLimit(1).allowsTightening(true)
-                                Spacer(minLength: 0)
-                            }
-                            .padding(.leading, 16).padding(.trailing, 8).frame(maxWidth: .infinity, minHeight: 48)
-                            .background(Palette.surface, in: Capsule()).environment(\.onCard, true)
-                        }
-                        .buttonStyle(PressStyle())
+            if let e = model.error {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(e).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true)
+                    if model.info == nil {
+                        pill(T("Noch einmal"), main: false) { Task { await model.load(entry) } }
                     }
                 }
+                .padding(16).frame(maxWidth: .infinity, alignment: .leading)
+                .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            }
+            if !actions.isEmpty || assign != nil || remove != nil {
+                VStack(spacing: 0) {
+                    if let assign { row(hasSite ? T("Objekt ändern") : T("Objekt zuweisen"), image: "i3d-objekte", run: assign) }
+                    ForEach(actions) { a in
+                        row(a.title(planned: info?.planned ?? true), image: a.image) { model.error = nil; model.form = a }
+                    }
+                    if let remove { row(T("Einsatz löschen"), image: nil, tone: Palette.danger, run: remove) }
+                }
+                .padding(.vertical, 6)
+                .cardGround(22)
             }
         }
         .sheet(item: $model.form) { a in
@@ -261,6 +281,23 @@ struct ShiftActionsBlock: View {
         return ApproveAsk(title: cancel ? T("Absage bestätigen?") : T("Neue Zeit bestätigen?"), name: who, email: info?.person?.email ?? entry.userEmail, line: nil, rows: rows, effects: effects) { decide("genehmigt") }
     }
 
+    private func row(_ title: String, image: String?, tone: Color = Palette.ink, run: @escaping () -> Void) -> some View {
+        Button { Haptics.tap(); run() } label: {
+            HStack(spacing: 10) {
+                Group {
+                    if let image { Image(image).resizable().scaledToFit() }
+                    else { Image(systemName: "trash").font(.mark(17, .semibold)) }
+                }
+                .frame(width: 27, height: 27)
+                Text(title).font(Typo.row).lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(tone)
+            .padding(.horizontal, 20).frame(minHeight: 52).contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle()).disabled(model.busy)
+    }
+
     private func decide(_ d: String) {
         Task { await model.send("PATCH", entry, ["email": info?.person?.email ?? entry.userEmail ?? "", "decision": d], state) }
     }
@@ -271,6 +308,161 @@ struct ShiftActionsBlock: View {
                 .frame(maxWidth: .infinity, minHeight: 48).background(main ? Palette.action : Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle()).disabled(model.busy)
+    }
+}
+
+/// „Schicht beenden" im Aufbau der neuen Blätter (M36): Griff, Objekt, Zeit, eine blaue Haupttaste. Endet die Schicht viel früher als
+/// geplant (weniger als die Hälfte), fragt es kurz nach dem Grund; er geht als `earlyReason` mit (K6).
+struct EndShiftSheet: View {
+    @EnvironmentObject private var state: AppState
+    @Environment(\.dismiss) private var dismiss
+    let shift: Shift
+    /// Liegt das Blatt über einem anderen, führt ein Pfeil eine Ebene zurück.
+    var back = false
+    let end: (String?) -> Void
+
+    @State private var reason = ""
+    @State private var missing = false
+    @State private var height: CGFloat = 340
+    /// Beim Öffnen festgehalten, damit die Frage nicht mitten im Lesen verschwindet.
+    @State private var opened = Date()
+
+    private var reasons: [(String, String)] { [("fertig", T("Fertig")), ("abgebrochen", T("Abgebrochen")), ("abgeloest", T("Wurde abgelöst")), ("anderes", T("Anderes"))] }
+    private var place: String { (shift.label ?? "").trimmingCharacters(in: .whitespaces) }
+
+    /// Geplante Minuten des Einsatzes, zu dem diese Schicht gehört: gleicher Tag, gleiches Objekt, die nächstliegende Anfangszeit.
+    private var planned: Int? {
+        let start = shift.startDate ?? opened
+        let day = Fmt.dayKey(start)
+        let today = state.schedule.filter { $0.date == day }
+        let same = place.isEmpty ? (today.count == 1 ? today : []) : today.filter { $0.place(state.sites).lowercased() == place.lowercased() }
+        let c = Calendar.current.dateComponents([.hour, .minute], from: start)
+        let at = (c.hour ?? 0) * 60 + (c.minute ?? 0)
+        guard let e = same.min(by: { abs((ShiftCard.minutes($0.startTime) ?? 0) - at) < abs((ShiftCard.minutes($1.startTime) ?? 0) - at) }),
+              let a = ShiftCard.minutes(e.startTime), let b = ShiftCard.minutes(e.endTime), a != b else { return nil }
+        return b > a ? b - a : b - a + 1440
+    }
+    private var early: Bool {
+        guard let p = planned else { return false }
+        return shift.netMs(now: opened) / 60_000 < Double(p) / 2
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                if back {
+                    Button { Haptics.tap(); dismiss() } label: { HeadDisc("chevron.left") }
+                        .buttonStyle(PressStyle()).accessibilityLabel(T("Zurück"))
+                }
+                Text(early ? T("Schon fertig?") : T("Schicht beenden?")).sheetTitle()
+                HStack(spacing: 14) {
+                    if !place.isEmpty { SitePhotoBadge(name: place, size: 52) }
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(place.isEmpty ? T("Ohne Objekt") : place).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(Fmt.duration(ms: shift.netMs(now: opened))).font(.pt(28, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink).monospacedDigit().lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                }
+                if early, let p = planned {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(T("Geplant waren %@.", ShiftCard.brief(p))).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+                        WrapRow(spacing: 8) {
+                            ForEach(reasons, id: \.0) { r in PickChip(r.1, on: reason == r.0) { reason = r.0; missing = false } }
+                        }
+                        if missing {
+                            Text(T("Wähle kurz den Grund.")).font(.pt(15, .semibold)).foregroundStyle(Palette.danger)
+                                .frame(maxWidth: .infinity, alignment: .leading).padding(14)
+                                .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        }
+                    }
+                }
+                VStack(spacing: 10) {
+                    BigButton(title: T("Beenden"), busy: state.busyShift) {
+                        if early && reason.isEmpty { Haptics.notify(.warning); withAnimation(.schifta) { missing = true }; return }
+                        end(early ? reason : nil)
+                        dismiss()
+                    }
+                    Button { Haptics.tap(); dismiss() } label: {
+                        Text(T("Abbrechen")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
+                            .frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
+                    }
+                    .buttonStyle(PressStyle())
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 12)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .sheetGround().presentationDetents([.height(height + Metrics.gripSpace)]).schiftaSheet()
+    }
+}
+
+/// Die Leitung gibt einem Einsatz sein Objekt (M32). Ein Tipp auf ein Objekt speichert. Server: `POST api/admin/assign`.
+struct AssignSiteSheet: View {
+    @EnvironmentObject private var state: AppState
+    @Environment(\.dismiss) private var dismiss
+    let entry: ScheduleEntry
+    var back = false
+    var done: (String) -> Void = { _ in }
+
+    @State private var busy = ""
+    @State private var error: String?
+    @State private var height: CGFloat = 340
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                if back {
+                    Button { Haptics.tap(); dismiss() } label: { HeadDisc("chevron.left") }
+                        .buttonStyle(PressStyle()).accessibilityLabel(T("Zurück"))
+                }
+                Text(T("Objekt zuweisen")).sheetTitle()
+                if let error {
+                    Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(16)
+                        .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                }
+                VStack(spacing: 2) {
+                    ForEach(state.sites) { s in
+                        Button { save(s.name) } label: {
+                            HStack(spacing: 14) {
+                                SitePhotoBadge(name: s.name, size: 48)
+                                Text(s.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                                Spacer(minLength: 8)
+                                if busy == s.name { ProgressView() }
+                            }
+                            .padding(.vertical, 8).contentShape(Rectangle())
+                        }
+                        .buttonStyle(PressStyle()).disabled(!busy.isEmpty)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 16)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .sheetGround().presentationDetents([.height(height + Metrics.gripSpace), .large]).schiftaSheet()
+    }
+
+    private func save(_ name: String) {
+        Haptics.tap()
+        busy = name; error = nil
+        Task {
+            do {
+                let title = (entry.title ?? "").isEmpty ? name : (entry.title ?? name)
+                var body: [String: Any] = ["kind": "schedule.update", "forEmail": entry.userEmail ?? state.me?.email ?? "", "entryId": entry.id,
+                                           "startTime": entry.startTime ?? "", "title": title, "label": name]
+                if let end = entry.endTime, !end.isEmpty { body["endTime"] = end }
+                _ = try await state.api.raw("POST", "api/admin/assign", body: body)
+                Haptics.notify(.success)
+                await state.refreshSchedule()
+                state.planTick += 1
+                done(name)
+                dismiss()
+            } catch { self.error = state.handle(error); busy = "" }
+        }
     }
 }
 

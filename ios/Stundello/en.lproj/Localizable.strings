@@ -3122,3 +3122,13 @@
 "Wird eingeladen" = "Will be invited";
 "Räume" = "Rooms";
 "Aus einem Foto ausfüllen" = "Fill in from a photo";
+"Die Einzelheiten laden gerade nicht." = "Details are not loading right now.";
+"Objekt zuweisen" = "Assign site";
+"Einsatz löschen" = "Delete assignment";
+"Einsatz löschen?" = "Delete assignment?";
+"Abgebrochen" = "Stopped early";
+"Wurde abgelöst" = "Someone took over";
+"Anderes" = "Something else";
+"Schon fertig?" = "Done already?";
+"Geplant waren %@." = "%@ were planned.";
+"Wähle kurz den Grund." = "Please pick a reason.";

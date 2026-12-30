@@ -37,6 +37,13 @@ import type {
 
 const CONDITIONS: ConditionLevel[] = ["leicht", "normal", "stark"];
 
+const EARLY_REASONS = [
+  { id: "fertig", label: "Fertig" },
+  { id: "abgebrochen", label: "Abgebrochen" },
+  { id: "abgeloest", label: "Wurde abgelöst" },
+  { id: "anderes", label: "Anderes" },
+] as const;
+
 /** Firma dieser Schicht (mehrere Arbeitgeber), sonst die gerade gewählte. */
 async function companyOfShift(me: StoredUser | null, shift: Shift): Promise<Company | null> {
   if (!me) return null;
@@ -581,6 +588,10 @@ export async function PATCH(req: Request) {
     // Abschluss direkt beim Schicht beenden mitgeben (Zustand + Kurztext).
     const closeout = cleanCloseout(body, user);
     if (closeout) shift.closeout = closeout;
+    // Weniger als die Hälfte der geplanten Zeit: die App fragt nach dem Grund (Stefan, 30.12.2026, 03:22).
+    const early = EARLY_REASONS.find((r) => r.id === body.earlyReason);
+    if (early) shift.earlyReason = early.id;
+    const why = early ? ` · früher beendet: ${early.label}` : "";
     // Auch der Stopp-Start wird gegen den Orts-Radius geprüft.
     const me = await findUser(user.email);
     const company = await companyOfShift(me, shift);
@@ -592,7 +603,7 @@ export async function PATCH(req: Request) {
         user,
         shift,
         "shift.stop",
-        `Schicht beendet · Ende ${stampAt}${shift.endGeo ? " · Start-Ort erfasst" : ""} · Orts-Hinweis: ${flag.distanceM} m von ${flag.siteName} entfernt (Radius ${flag.radiusM} m)`,
+        `Schicht beendet · Ende ${stampAt}${shift.endGeo ? " · Start-Ort erfasst" : ""} · Orts-Hinweis: ${flag.distanceM} m von ${flag.siteName} entfernt (Radius ${flag.radiusM} m)${why}`,
       );
       await flagAdmin({ me: user, company, flag });
       after(() => logShiftCheck(user, shift));
@@ -609,6 +620,7 @@ export async function PATCH(req: Request) {
   }
   await putJson(shiftPath(user.email, shift.id), shift);
   if (action === "stop") {
+    const why = EARLY_REASONS.find((r) => r.id === shift.earlyReason);
     // Audit-Log und Spiel-Rückmeldung parallel — der Stopp soll schnell
     // antworten (vorher seriell, spürbar langsam auf dem Gerät).
     const [entry, game] = await Promise.all([
@@ -616,7 +628,7 @@ export async function PATCH(req: Request) {
         user,
         shift,
         "shift.stop",
-        `Schicht beendet · Ende ${stampAt}${shift.endGeo ? " · Start-Ort erfasst" : ""}`,
+        `Schicht beendet · Ende ${stampAt}${shift.endGeo ? " · Start-Ort erfasst" : ""}${why ? ` · früher beendet: ${why.label}` : ""}`,
       ),
       gameFeedbackForStop(user, shift),
     ]);

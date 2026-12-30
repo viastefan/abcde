@@ -777,6 +777,8 @@ export type Shift = {
   offline?: boolean;
   /** Schicht-Abschluss der Arbeitskraft (Zustand + optionaler Kurztext). */
   closeout?: ShiftCloseout;
+  /** Grund, wenn die Schicht viel früher als geplant endete: fertig | abgebrochen | abgeloest | anderes. */
+  earlyReason?: string;
   /**
    * Korrektur-Vorgang (Sicherheits-Runde): Diese Schicht ersetzt für
    * Lohn und Export die freigegebene Schicht mit dieser ID. Das Original

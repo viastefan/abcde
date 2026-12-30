@@ -11,7 +11,7 @@ struct HomeView: View {
     /// Steht „2 offene Aufgaben" schon in der Tageskarte, entfällt der Abschnitt darunter.
     @State private var tasksOnTop = false
     @State private var selectedSite: String?
-    @State private var confirmEnd = false
+    @State private var ending: Shift?
     @State private var confirmStart = false
     @State private var startAway: Double?
     @State private var pickSite = false
@@ -97,7 +97,7 @@ struct HomeView: View {
                                 onStart: startTapped,
                                 onPause: { act("pause") },
                                 onResume: { act("resume") },
-                                onEnd: { Haptics.firm(); confirmEnd = true },
+                                onEnd: { Haptics.firm(); ending = state.activeShift },
                                 onOpen: { shiftTarget = $0 },
                                 onPlace: { pickSite = true },
                                 onReveal: {
@@ -120,7 +120,7 @@ struct HomeView: View {
                                 onStart: startTapped,
                                 onPause: { act("pause") },
                                 onResume: { act("resume") },
-                                onEnd: { Haptics.firm(); confirmEnd = true }
+                                onEnd: { Haptics.firm(); ending = state.activeShift }
                             )
                             .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
                             .onTapGesture {
@@ -250,11 +250,12 @@ struct HomeView: View {
             }
             .presentationDetents([.medium, .large]).schiftaSheet()
         }
-        .alert(T("Schicht beenden?"), isPresented: $confirmEnd) {
-            Button(T("Abbrechen"), role: .cancel) {}
-            Button(T("Beenden"), role: .destructive) { act("stop") }
-        } message: {
-            Text(T("Deine Zeit wird gespeichert und an die Leitung gemeldet."))
+        .sheet(item: $ending) { shift in
+            EndShiftSheet(shift: shift) { reason in
+                Haptics.notify(.success)
+                Task { await state.shiftAction("stop", shift: shift, earlyReason: reason) }
+            }
+            .environmentObject(state)
         }
         // Eine Frage für beides (Stefan, 26.12.2026, 23:42): startet die Schicht und klärt den Live-Standort, jedes Mal neu.
         .alert(T("Live-Standort einschalten?"), isPresented: $confirmStart) {
@@ -557,6 +558,7 @@ struct ShiftCard: View {
     @Environment(\.openURL) private var openURL
     @State private var showPlaces = false
     @State private var reportingSpecial = false
+    @State private var assigning: ScheduleEntry?
     let busy: Bool
     let onStart: () -> Void
     let onPause: () -> Void
@@ -598,7 +600,7 @@ struct ShiftCard: View {
     /// ausgeklappten Container alles passend smooth modular anpassen"). Kopf, Haupttaste und Karte bleiben dieselben Teile an derselben
     /// Stelle; nur die Uhrzeit wird zur laufenden Zeit und „Schicht starten" rückt zur Seite und wird zu „Beenden".
     var body: some View {
-        let place = shift.map { $0.label ?? "" } ?? (targetName ?? "")
+        let place = shift.map { $0.label ?? "" } ?? (loose == nil ? (targetName ?? "") : "")
         let paused = shift?.isPaused ?? false
         let site = sites.first { $0.name.lowercased() == place.lowercased() }
         VStack(alignment: .leading, spacing: 16) {
@@ -606,10 +608,21 @@ struct ShiftCard: View {
 
             if shift == nil, let fresh { SiteSetupRows(site: fresh, invitations: invitations) }
 
-            keys(paused: paused)
+            if loose != nil, state.lens == .admin, !state.sites.isEmpty {
+                Button { Haptics.tap(); assigning = loose } label: {
+                    Text(T("Objekt zuweisen")).font(Typo.strong).foregroundStyle(Palette.ink)
+                        .frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
+                }
+                .buttonStyle(PressStyle())
+            }
 
-            // Was zuerst dran ist: eine Zeile unter der Taste, ein Tipp öffnet alle Räume nach Priorität.
-            if shift == nil, !place.isEmpty, fresh == nil, !state.isFree { RoomChips(site: place).transition(.opacity) }
+            // Eine Gruppe ohne eigenen Abstand: ohne Räume bleibt unter der Taste keine Lücke (M31).
+            VStack(alignment: .leading, spacing: 0) {
+                keys(paused: paused)
+
+                // Was zuerst dran ist: eine Zeile unter der Taste, ein Tipp öffnet alle Räume nach Priorität.
+                if shift == nil, !place.isEmpty, fresh == nil, !state.isFree { RoomChips(site: place).transition(.opacity) }
+            }
 
             if !place.isEmpty { OnSiteCrew(site: place, overview: overview, own: shift) }
 
@@ -633,6 +646,7 @@ struct ShiftCard: View {
         .padding(inset ? 14 : 20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background { calm(place.isEmpty ? .clear : tint(place), live: shift != nil, paused: paused) }
+        .sheet(item: $assigning) { e in AssignSiteSheet(entry: e).environmentObject(state) }
         .sheet(isPresented: $reportingSpecial) {
             if let shift { SpecialReportSheet(shift: shift).environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet() }
         }
@@ -648,7 +662,7 @@ struct ShiftCard: View {
             if !place.isEmpty { SitePhotoBadge(name: place, size: 54) }
             VStack(alignment: .leading, spacing: 1) {
                 // Objektnamen stehen immer in einer Zeile.
-                Text(!place.isEmpty ? place : shift != nil ? T("Schicht") : T("Keine Schicht geplant"))
+                Text(!place.isEmpty ? place : shift != nil ? T("Schicht") : loose != nil ? T("Ohne Objekt") : T("Keine Schicht geplant"))
                     .font(.pt(22, .bold)).tracking(-0.5)
                     .foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
                 let line = headLine(place)
@@ -670,7 +684,7 @@ struct ShiftCard: View {
     /// Der Tag, um den es geht: heute oder der des nächsten Einsatzes.
     private var day: Date { shift == nil ? upcoming.flatMap { Fmt.date(fromDayKey: $0.date) } ?? Date() : Date() }
     private func headLine(_ place: String, short: Bool = false) -> String {
-        if place.isEmpty { return shift == nil ? T("Starte trotzdem, du wählst das Objekt.") : "" }
+        if place.isEmpty, loose == nil { return shift == nil ? T("Starte trotzdem, du wählst das Objekt.") : "" }
         if fresh != nil { return T("Neu angelegt") }
         let tomorrow = Calendar.current.isDateInTomorrow(day)
         // Die gemachte Pause steht hier, in der Taste ist nur Platz für die laufende Zeit.
@@ -681,7 +695,7 @@ struct ShiftCard: View {
             plan = [e.startTime, e.endTime].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " – ")
             if !short, let a = Self.minutes(e.startTime), let b = Self.minutes(e.endTime), a != b { plan += ", " + Self.brief(b > a ? b - a : b - a + 1440) }
         }
-        return [shift == nil && tomorrow ? T("Morgen") : "", plan, rest, progress ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
+        return [loose?.title ?? "", shift == nil && tomorrow ? T("Morgen") : "", plan, rest, progress ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
     }
     @ViewBuilder private var headMenu: some View {
         if onPlace != nil || onCalendar != nil || (shift == nil && onClose != nil) {
@@ -741,6 +755,12 @@ struct ShiftCard: View {
         let same: (ScheduleEntry) -> Bool = { ($0.label ?? $0.title ?? "").lowercased() == own.lowercased() }
         if let planned, same(planned) { return planned }
         return state.nextShiftEntries.first(where: same)
+    }
+    /// Geplanter Einsatz ohne Objekt: die Karte sagt das, statt „Reinigung" wie einen Ort zu zeigen.
+    private var loose: ScheduleEntry? {
+        guard shift == nil, fresh == nil, let e = upcoming, e.place(sites).isEmpty else { return nil }
+        if let own = chosen, sites.contains(where: { $0.name.lowercased() == own.lowercased() }) { return nil }
+        return e
     }
     private var targetName: String? {
         if let own = fresh ?? chosen { return own }
@@ -1109,7 +1129,8 @@ struct PlanFace<Extra: View>: View {
     var clash: String? = nil
     @ViewBuilder let extra: Extra
 
-    private var place: String { (entry.label ?? "").trimmingCharacters(in: .whitespaces) }
+    @EnvironmentObject private var state: AppState
+    private var place: String { entry.place(state.sites) }
     private var job: String { (entry.title ?? "").trimmingCharacters(in: .whitespaces) }
 
     /// Bild und Objekt zuerst, die Zeit bündig rechts, der Hinweis als eigene leise Fläche. Kein Farbstrich mehr (Stefan, 26.12.2026, 08:39).
@@ -1117,9 +1138,10 @@ struct PlanFace<Extra: View>: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center, spacing: 12) {
                 if !place.isEmpty { SitePhotoBadge(name: place, size: 52) }
+                else { Image(systemName: "mappin.slash").font(.mark(20, .semibold)).foregroundStyle(Palette.soft).frame(width: 52, height: 52).accessibilityHidden(true) }
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(place.isEmpty ? (job.isEmpty ? T("Einsatz") : job) : place).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(1)
-                    if !place.isEmpty, !job.isEmpty, job != place {
+                    Text(place.isEmpty ? T("Ohne Objekt") : place).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(1)
+                    if !job.isEmpty, job.lowercased() != place.lowercased() {
                         Text(job).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
                     }
                 }

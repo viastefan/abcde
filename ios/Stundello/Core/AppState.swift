@@ -548,7 +548,7 @@ final class AppState: ObservableObject {
         startAsk = name
     }
 
-    func shiftAction(_ action: String, shift: Shift) async {
+    func shiftAction(_ action: String, shift: Shift, earlyReason: String? = nil) async {
         guard !busyShift else { return }
         busyShift = true
         defer { busyShift = false }
@@ -557,6 +557,7 @@ final class AppState: ObservableObject {
         }
         if action == "pause" || action == "resume" { upsert(optimistic(action, shift)) }
         var body: [String: Any] = ["id": shift.id, "action": action]
+        if let earlyReason { body["earlyReason"] = earlyReason }
         if action == "stop", let geo = await location.currentPoint() {
             body["geo"] = geo
         }
@@ -577,7 +578,7 @@ final class AppState: ObservableObject {
             if case APIError.transport = error { Task { await refreshShifts() } } else { await refreshShifts() }
             // Auf einem anderen Gerät schon erledigt: der echte Stand steht jetzt da.
             guard let now = shifts.first(where: { $0.id == shift.id }), now.isActive, now.status == shift.status else { return }
-            trouble(error, action == "stop" ? T("Schicht beenden") : T("Pause")) { [weak self] in Task { await self?.shiftAction(action, shift: now) } }
+            trouble(error, action == "stop" ? T("Schicht beenden") : T("Pause")) { [weak self] in Task { await self?.shiftAction(action, shift: now, earlyReason: earlyReason) } }
         }
     }
 
