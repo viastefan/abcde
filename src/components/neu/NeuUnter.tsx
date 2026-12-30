@@ -5,19 +5,15 @@ import Regie from "@/components/neu/Regie";
 import NeuChat from "@/components/neu/NeuChat";
 import NeuTarife from "./NeuTarife";
 import NeuLogin from "./NeuLogin";
-import KiKarten from "@/components/site/KiKarten";
 import NeuDocs from "./NeuDocs";
+import NeuKi from "./NeuKi";
+import NeuSchluss from "./NeuSchluss";
 import { DOC_GROUPS } from "@/lib/docs";
-import { SeideAn } from "./Kugel";
-import KiRollen from "@/components/site/KiRollen";
-import AvenIntro from "@/components/site/AvenIntro";
-import { KiKopf, KiTag } from "@/components/site/KiNeu";
-import KiMehr from "@/components/site/KiMehr";
 import UnternehmenInhalt from "@/components/site/UnternehmenInhalt";
 import SiteSchild from "@/components/site/SiteSchild";
 import { signQr } from "@/lib/signs-qr";
 import { SITE_URL } from "@/lib/siteurl";
-import { TARIFE, euro, proKopf } from "@/lib/tarif";
+import { TARIFE } from "@/lib/tarif";
 import { SFlach } from "@/components/Logo";
 import StoreBadges from "@/components/StoreBadges";
 import { getServerT } from "@/lib/i18n/server";
@@ -91,21 +87,12 @@ export default async function NeuUnter({ name, nurInhalt = false }: { name: Unte
       </section>
     </>
   );
-  // Die Nello-Seite bleibt wie auf der bisherigen Website (Stefan, 30.12.2026, 20 Uhr: "schon so übernehmen"): dieselben Abschnitte, nur Kopf und Fuß sind neu.
+  // Die Nello-Seite hat seit 30.12.2026 ihren eigenen Aufbau im Stil der Startseite (NeuKi.tsx). „Unternehmen" zeigt weiter die Abschnitte der bisherigen Website.
   const alt = name === "ki" || name === "unternehmen";
   const inhalt = !alt ? kurz : name === "unternehmen" ? (
     <div className={`site-scope bg-paper text-ink ${s.alt}`}><main className="w-full"><UnternehmenInhalt /></main></div>
   ) : (
-    <div className={`site-scope bg-paper text-ink ${s.alt}`}>
-      <main className="w-full"><SeideAn>
-        <KiKopf seide />
-        <KiTag />
-        <KiRollen />
-        <KiKarten />
-        <AvenIntro titel="site.kx.film" />
-        <KiMehr tarif={TARIFE.ultra.name} preise={{ free: TARIFE.free.name, team: TARIFE.team.name, ultra: TARIFE.ultra.name, teamP: euro(proKopf("team") ?? 0), ultraP: euro(proKopf("ultra") ?? 0) }} />
-      </SeideAn></main>
-    </div>
+    <main className="w-full"><NeuKi tarif={TARIFE.ultra.name} /><NeuSchluss /></main>
   );
   if (nurInhalt) return inhalt;
   const Rahmen = alt ? "div" : "main";

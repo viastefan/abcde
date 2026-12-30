@@ -16,6 +16,7 @@ export default async function NeuSchluss(_: { qr?: SignQr }) {
           {/* eslint-disable @next/next/no-img-element */}
           <AgentKopieren className={`${s.zweite} ${s.agent}`} vorn={<span aria-hidden>{["claude-glyph.png", "chatgpt.svg", "gemini.svg"].map((n) => <img key={n} src={`/connectors/${n}`} alt="" />)}</span>} />
         </div>
+        <Link prefetch={false} href="/neu/login" className={s.probier}>{t("site.neu.probier")}</Link>
       </section>
     </>
   );

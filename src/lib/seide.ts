@@ -12,6 +12,7 @@ in vec2 a;
 uniform vec2 res, mitte, halb;      // CSS-Pixel; halb: halbe Größe des Behälters
 uniform float tropfen; // 0: rund, 1: leicht zum Wassertropfen geformt, oben schmal, unten rund (Stefan, 30.12.2026)
 uniform float t, radius, ruhe, auf, wechsel; // wechsel 0 bis 1: eine Falte läuft quer über den Stoff und bringt das nächste Bild mit. ruhe 0: faltet sich frei, 1: atmet nur; auf 0: Kugel, 1: Behälter
+uniform vec3 mund; // Sprechen (Stefan, 30.12.2026): x wie sehr der Stoff Lippen formt, y Öffnung, z Breite (spitz bis breit)
 uniform vec3 maus; // Ort (y nach oben) und Stärke: die Seide gibt unter der Maus nach und schlägt Wellen
 out vec2 m; out vec2 q; out float nz;
 
@@ -39,6 +40,14 @@ vec3 ort3(vec2 g){
   float ring = .30*sin(8.5*lm - t*3.4);
   w1 += gm*(1.1*zm.x + ring*zm.x/(lm + .12)); w2 -= gm*(1.1*zm.y + ring*zm.y/(lm + .12));
   p = dreheX(dreheY(p, w1), w2);
+  // Mund: zwei Lippen mit Winkeln links und rechts, oben eine kleine Mulde. Die Öffnung folgt den Silben.
+  if (mund.x > 0.) {
+    float ex = clamp(abs(s.x), 0., 1.), rand = 1. - .5*pow(ex, 2.2), mulde = 1. - .13*exp(-s.x*s.x*26.)*step(0., s.y);
+    vec3 l = vec3(s.x*mund.z, s.y*rand*mulde*(.40 + .52*mund.y) + .035*sin(3.*s.x + t*1.7)*(1. - ex), 0.);
+    float roll = .5*sin(2.6*s.y + t*.9)*(1. - ex*.6);
+    l = dreheX(dreheY(l, .16*sin(t*.8)), roll*.6);
+    p = mix(p, l, mund.x);
+  }
   vec2 b = g*halb/radius;
   float welle = .16*sin(1.5*b.x + 1.1*b.y + t*.32 + .8*sin(1.3*b.y - t*.21)) + .1*sin(2.3*b.y - .9*b.x - t*.26);
   return mix(p, vec3(b, welle), auf);
@@ -60,6 +69,7 @@ uniform sampler2D wand, schirmA, schirmB;
 uniform vec2 einzel;  // je Bild: 0 Bilderwand, 1 ein einzelner Bildschirm
 uniform vec4 format;  // Bildschirm: halbe Breite, halbe Höhe, Ecke, Rahmen (in Radien)
 uniform vec2 halb, bildort;
+uniform vec3 mund;
 uniform float weite; // wie viel von der Bilderwand zu sehen ist: größer zeigt mehr und kleinere Bilder
 uniform float t, radius, auf, bilder, ecke, kraft, wechsel;
 
@@ -91,6 +101,8 @@ void main(){
   float d = .25*sin(t*.13);
   float x = dot(m, vec2(cos(d), sin(d))), y = dot(m, vec2(-sin(d), cos(d)));
   float u = x + .2*sin(1.9*y + t*.27) + .14*sin(t*.19 + 1.);
+  // Beim Sprechen legt sich das Band quer: hell die Lippen, dazwischen die dunkle Falte.
+  u = mix(u, -m.y*(1.25 - .45*mund.y) + .1*sin(2.4*m.x + t*.9) + .06, mund.x);
   vec3 c = mix(vec3(.36, .74, 1.), vec3(.16, .50, .98), smoothstep(-.24, .04, u));
   c = mix(c, vec3(.07, .20, .68), smoothstep(-.04, .13, u));
   c = mix(c, vec3(.45, .62, .98), smoothstep(.15, .36, u));
@@ -165,7 +177,7 @@ void main(){
   o = f*mix(1., 1. - smoothstep(-.8, .4, sd), smoothstep(.6, .95, auf));
 }`;
 
-const UNI = ["res", "mitte", "halb", "t", "radius", "ruhe", "auf", "wand", "bildort", "bilder", "ecke", "kraft", "wechsel", "tropfen", "schirmA", "schirmB", "einzel", "format", "maus", "weite"] as const;
+const UNI = ["res", "mitte", "halb", "t", "radius", "ruhe", "auf", "wand", "bildort", "bilder", "ecke", "kraft", "wechsel", "tropfen", "schirmA", "schirmB", "einzel", "format", "maus", "weite", "mund"] as const;
 export type SeideStand = {
   /** Mitte in CSS-Pixeln ab links oben der Fläche. */
   x: number; y: number; radius: number; t: number;
@@ -175,6 +187,8 @@ export type SeideStand = {
   von?: number; zu?: number; wechsel?: number; format?: [number, number, number, number];
   /** Maus in Radien, y nach oben, dazu Stärke 0 bis 1. */
   maus?: [number, number, number];
+  /** Sprechen: wie sehr der Stoff Lippen formt, Öffnung 0 bis 1, Breite um 1. */
+  mund?: [number, number, number];
 };
 
 export class Seide {
@@ -233,10 +247,11 @@ export class Seide {
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   }
-  malen(s: SeideStand, breite: number, hoehe: number) {
+  /** `feld`: nur unten links dieses Quadrat bemalen (Bildpunkte), für die gemeinsame Fläche der kleinen Nellos. */
+  malen(s: SeideStand, breite: number, hoehe: number, feld?: number) {
     const { gl, u, cv } = this;
     gl.useProgram(this.pr);
-    gl.viewport(0, 0, cv.width, cv.height);
+    gl.viewport(0, 0, feld ?? cv.width, feld ?? cv.height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(u.res, breite, hoehe);
@@ -255,6 +270,7 @@ export class Seide {
     gl.uniform1f(u.wechsel, s.wechsel ?? 0);
     gl.uniform2f(u.einzel, s.von ? 1 : 0, s.zu ? 1 : 0);
     gl.uniform3fv(u.maus, s.maus ?? [0, 0, 0]);
+    gl.uniform3fv(u.mund, s.mund ?? [0, 0, 1]);
     gl.uniform4fv(u.format, s.format ?? [1, 1, 0, 0]);
     for (const [i, nr] of [0, s.von ?? 0, s.zu ?? 0].entries()) {
       const tex = this.bilder.get(nr);

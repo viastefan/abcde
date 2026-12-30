@@ -10,12 +10,13 @@ import s from "./neu.module.css";
  * Beim Scrollen breitet er sich zum Behälter aus und bleibt immer hinter dem App-Fenster, das vor ihm groß wird. Nie steht das Fenster frei.
  * [data-wahl] neben Nello: Mit der Maus darüber (oder angetippt) wechselt der Bildschirm auf der Seide und im Fenster.
  * Im Fenster, am Handy im Telefonrahmen, steht die App selbst (NeuApp.tsx), kein Video und kein Bild: scharf in jeder Größe und zum Anklicken.
+ * Am Handy überlappt nichts (Stefan, 30.12.2026): Nello steht oben und scrollt mit hinaus, der Satz mit den Tasten bleibt unter der Kopfzeile stehen, erst darunter erscheint die Überschrift und dann öffnet sich der Behälter aus einem Tropfen. Danach scrollt alles normal weiter.
  * [data-kugel] gibt Ort und Größe im Kopf vor, .traeger die Fläche des Behälters.
  */
-const WAND = "/media/neu/wand-fotos.webp?v=3"; // echte Menschen mit der App: scripts/neu/wand-fotos.html, kachelt nahtlos (vorher wand.webp mit den App-Ansichten)
+const WAND = "/media/neu/wand-fotos.webp?v=4"; // echte Menschen mit der App: scripts/neu/wand-fotos.html, kachelt nahtlos (vorher wand.webp mit den App-Ansichten)
 /** Die Ansichten in der Reihenfolge der Auswahl; 0 ist die Bilderwand, das Fenster zeigt dann die Schicht. */
-const BILD = ["heute", "heute", "plan", "team", "objekte"].map((n) => `/media/neu/app/${n}.webp?v=1`); // aus NeuApp, scripts/neu/app-bilder.cjs
-const HANDY = ["heute", "heute", "plan", "team", "objekte"].map((n) => `/media/neu/app/handy-${n}.webp?v=1`); // dieselbe App im Telefon, scripts/neu/app-bilder.cjs
+const BILD = ["heute", "heute", "plan", "team", "objekte"].map((n) => `/media/neu/app/${n}.webp?v=2`); // aus NeuApp, scripts/neu/app-bilder.cjs
+const HANDY = ["heute", "heute", "plan", "team", "objekte"].map((n) => `/media/neu/app/handy-${n}.webp?v=2`); // dieselbe App im Telefon, scripts/neu/app-bilder.cjs
 
 const klemm = (x: number) => Math.max(0, Math.min(1, x));
 const mix = (a: number, b: number, x: number) => a + (b - a) * x;
@@ -25,6 +26,7 @@ const weich = (a: number, b: number, x: number) => { const y = klemm((x - a) / (
 export default function Verwandlung({ children, aria, app, locale, titel }: { children: ReactNode; aria: string; app: AppTexte; locale: string; titel: [string, string] }) {
   const titelRef = useRef<HTMLHeadingElement>(null);
   const weg = useRef<HTMLDivElement>(null);
+  const klebe = useRef<HTMLDivElement>(null);
   const buehne = useRef<HTMLDivElement>(null);
   const flaeche = useRef<HTMLCanvasElement>(null);
   const traeger = useRef<HTMLDivElement>(null);
@@ -34,7 +36,7 @@ export default function Verwandlung({ children, aria, app, locale, titel }: { ch
   const handy = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const W = weg.current!, B = buehne.current!, cv = flaeche.current!, T = traeger.current!, F = tafel.current!, K = kopf.current!, U = titelRef.current!, A = fenster.current!, H = handy.current!;
+    const W = weg.current!, S = klebe.current!, B = buehne.current!, cv = flaeche.current!, T = traeger.current!, F = tafel.current!, K = kopf.current!, U = titelRef.current!, A = fenster.current!, H = handy.current!;
     const knoepfe = [...W.querySelectorAll<HTMLButtonElement>("[data-wahl]")], kugel = W.querySelector<HTMLElement>("[data-kugel]")!;
     const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)");
     let seide = Seide.auf(cv);
@@ -49,11 +51,12 @@ export default function Verwandlung({ children, aria, app, locale, titel }: { ch
 
     /** Orte einmal messen, nicht bei jedem Bild. */
     const messen = () => {
-      m.b = B.clientWidth; m.h = B.clientHeight;
-      const w0 = W.getBoundingClientRect(), k = kugel.getBoundingClientRect();
+      klein = H.offsetWidth > 0;
+      m.b = klein ? cv.clientWidth : B.clientWidth; m.h = klein ? cv.clientHeight : B.clientHeight;
+      const w0 = (klein ? S : W).getBoundingClientRect(), k = kugel.getBoundingClientRect();
       m.r = k.width / 2; m.kx = k.left - w0.left + m.r; m.ky = k.top - w0.top + m.r;
       m.tb = T.offsetWidth; m.th = T.offsetHeight; m.tx = T.offsetLeft + m.tb / 2; m.ty = T.offsetTop + m.th / 2;
-      klein = H.offsetWidth > 0; m.fb = klein ? H.offsetWidth : A.offsetWidth; spielt = null;
+      m.fb = klein ? H.offsetWidth : A.offsetWidth; spielt = null;
       m.ecke = parseFloat(getComputedStyle(T).borderTopLeftRadius) || 0;
       // Höchstens rund 4 Mio. Bildpunkte, damit es auf großen Schirmen flüssig bleibt.
       const d = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4e6 / (m.b * m.h)));
@@ -61,27 +64,48 @@ export default function Verwandlung({ children, aria, app, locale, titel }: { ch
       if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
     };
     const stand = () => {
+      if (klein) { // der Block klebt, sobald Nello oben hinaus ist; auf der Strecke danach öffnet sich der Behälter
+        const strecke = W.offsetHeight - S.offsetHeight, p = klemm((-W.getBoundingClientRect().top + parseFloat(getComputedStyle(S).top)) / Math.max(1, strecke));
+        return ruhig.matches ? 1 : klemm(p / 0.86);
+      }
       const strecke = W.offsetHeight - B.offsetHeight;
-      // Am Handy rutscht der Text beim ersten Scrollen nach oben weg (data-weg), dann beginnt gleich die Verwandlung.
-      const ab = 0;
-      K.removeAttribute("data-weg"); // der Text bleibt vorn auf seinem Grund und schiebt sich über den Tropfen (Stefan, 31.12.2026, 10 Uhr)
-      const p = strecke > ab ? klemm((-W.getBoundingClientRect().top - ab) / (strecke - ab)) : 0;
+      const p = strecke > 0 ? klemm(-W.getBoundingClientRect().top / strecke) : 0;
       // Nach zwei Dritteln der Strecke ist das Fenster ganz offen und bleibt im letzten Drittel stehen: mittig unter der Kopfzeile, alle vier Ecken des Behälters sichtbar (Stefan, 30.12.2026, 19 Uhr).
       return ruhig.matches ? (p < 0.3 ? 0 : 1) : klemm(p / 0.66);
     };
 
+    /** Handy: Nello bleibt oben ein Tropfen. Unter dem Satz blendet erst die Überschrift ein, dann geht der Behälter aus einem kleinen Tropfen auf. */
+    const zeichnenHandy = (v: number) => {
+      const to = weich(0, 0.36, v), auf = weich(0.14, 1, v), b = F.offsetWidth, h = F.offsetHeight;
+      K.style.opacity = cv.style.opacity = T.style.opacity = ""; W.style.setProperty("--himmel", "1");
+      U.style.opacity = String(to); U.style.transform = `translate3d(0,${(1 - to) * 22}px,0)`;
+      const d = 54, seite = ((b - d) / 2) * (1 - auf), unten = (h - d) * (1 - auf);
+      F.style.opacity = String(weich(0.12, 0.26, v)); F.style.transform = "";
+      F.style.clipPath = auf < 1 ? `inset(0px ${seite}px ${unten}px round ${mix(d / 2, 24, auf)}px)` : "";
+      H.style.transform = `translate3d(0,${(1 - auf) * 60}px,0) scale(${mix(0.86, 1, auf)})`;
+      const soll = v > 0.9 && sichtbar;
+      if (soll !== spielt) { spielt = soll; A.inert = true; H.inert = !soll; H.dispatchEvent(new CustomEvent("neu-an", { detail: soll })); }
+      if (!da || !seide || cv.getBoundingClientRect().bottom < 0) return;
+      ort.x = m.kx; ort.y = m.ky; ort.r = m.r;
+      seide.malen({
+        x: m.kx, y: m.ky, t: 8 + zeit, radius: m.r, ruhe: mix(0.92, 0.8, nah), tropfen: 1, maus: [maus.x, -maus.y, nah * 0.55], kraft: 1.15, bilder: 1, weite: 2.7, von, zu, wechsel: w * w * (3 - 2 * w), format: [0.41, 0.888, 0.1, 0.022],
+        bildX: 0.225 + zeit * 0.0042 + dreh.x, bildY: 0.31 + zeit * 0.0028 + dreh.y,
+      }, m.b, m.h);
+    };
+
     const zeichnen = (v: number) => {
+      if (klein) { zeichnenHandy(v); return; }
+      F.style.clipPath = "";
       const auf = weich(0.1, 0.72, v), gross = weich(0.2, 0.84, v);
-      const x = mix(m.kx, m.tx, weich(0, 0.6, v)), y = mix(m.ky, m.ty, weich(0, 0.6, v)) + (klein ? 0 : m.h * 0.04 * Math.sin(Math.PI * auf)); // am Handy ohne Schwung nach oben: gerade und ruhig hinunter
-      W.style.setProperty("--himmel", klein ? String(1 - weich(0, 0.22, v)) : "1"); // am Handy wird der Grund beim Scrollen weiß
-      K.style.opacity = klein ? "" : String(1 - weich(0.02, 0.24, v)); // der Text ist weg, bevor Nello hinter ihn wandert
+      const x = mix(m.kx, m.tx, weich(0, 0.6, v)), y = mix(m.ky, m.ty, weich(0, 0.6, v)) + m.h * 0.04 * Math.sin(Math.PI * auf);
+      K.style.opacity = String(1 - weich(0.02, 0.24, v)); // der Text ist weg, bevor Nello hinter ihn wandert
       // Das Fenster kommt aus Nellos Mitte nach vorn und richtet sich auf.
       // Ist ein Bildschirm gewählt, wächst das Fenster genau aus ihm heraus.
-      const start = mix(0.16, ((klein ? 0.82 : 1.68) * m.r) / m.fb, einzel);
+      const start = mix(0.16, (1.68 * m.r) / m.fb, einzel);
       F.style.opacity = String(klemm((v - mix(0.2, 0.05, einzel)) / 0.1));
       F.style.transform = `translate3d(${(x - m.tx) * (1 - gross)}px,${(y - m.ty) * (1 - gross)}px,0) perspective(1400px) rotateX(${(1 - gross) * 26 * (1 - einzel * (1 - auf))}deg) scale(${mix(start, 1, gross)})`;
       // Steht das Fenster groß da, lässt es sich anklicken und die Vorführung läuft; vorher ist es für Maus und Tastatur nicht da.
-      const soll = v > (klein ? 0.6 : 0.72) && sichtbar;
+      const soll = v > 0.72 && sichtbar;
       if (soll !== spielt) {
         spielt = soll;
         for (const Z of [A, H]) { const an = soll && Z.offsetWidth > 0; Z.inert = !an; Z.dispatchEvent(new CustomEvent("neu-an", { detail: an })); if (!an) Z.dispatchEvent(new CustomEvent("neu-wahl", { detail: wahl })); }
@@ -95,8 +119,8 @@ export default function Verwandlung({ children, aria, app, locale, titel }: { ch
       ort.x = x; ort.y = y; ort.r = r;
       seide.malen({
         x, y, t: 8 + zeit, radius: r, ruhe: mix(mix(0.92, 0.8, nah), 1, Math.max(auf, einzel * 0.55)) /* fast rund wie die echte Kugel, unter der Maus gibt sie nach */, auf, tropfen: (1 - weich(0.05, 0.4, v)) * (1 - einzel * 0.6) /* im Kopf leicht ein Wassertropfen, beim Öffnen und bei einem einzelnen Bildschirm rund */, maus: [maus.x, -maus.y, nah * ruhe * 0.55], kraft: mix(1.15, 1, auf),
-        halbB: m.tb / 2, halbH: m.th / 2, ecke: m.ecke, bilder: 1 - weich(0.22, 0.52, v), weite: klein ? 2.7 : 1.3,
-        von, zu, wechsel: w * w * (3 - 2 * w), format: klein ? [0.41, 0.888, 0.1, 0.022] : [0.84, 0.525, 0.03, 0],
+        halbB: m.tb / 2, halbH: m.th / 2, ecke: m.ecke, bilder: 1 - weich(0.22, 0.52, v), weite: 1.3,
+        von, zu, wechsel: w * w * (3 - 2 * w), format: [0.84, 0.525, 0.03, 0],
         bildX: 0.225 + zeit * 0.0042 + z[0] * 0.01 + dreh.x, bildY: 0.31 + zeit * 0.0028 - z[1] * 0.014 + dreh.y,
       }, m.b, m.h);
     };
@@ -159,7 +183,7 @@ export default function Verwandlung({ children, aria, app, locale, titel }: { ch
     messen(); schalten(); laden();
 
     const groesse = new ResizeObserver(neu);
-    groesse.observe(B); groesse.observe(W);
+    groesse.observe(B); groesse.observe(W); groesse.observe(S);
     const blick = new IntersectionObserver(([e]) => { sichtbar = e.isIntersecting; schalten(); });
     blick.observe(W);
     const zeigen = (e: PointerEvent) => {
@@ -204,6 +228,7 @@ export default function Verwandlung({ children, aria, app, locale, titel }: { ch
     <div ref={weg} className={s.weg}>
       {/* Derselbe hellblaue Himmel wie im Kopf der Unterseiten (Stefan, 30.12.2026); Regeln in styles/web-neu.css und hellblau.css. Liegt hinter Kugel und Text. */}
       <span className="hero-rauch" aria-hidden><i /><i /></span>
+      <div ref={klebe} className={s.klebe}>
       <div ref={buehne} className={s.buehne}>
         <div ref={traeger} className={s.traeger} aria-hidden />
         <canvas ref={flaeche} className={s.flaeche} aria-hidden />
@@ -214,6 +239,7 @@ export default function Verwandlung({ children, aria, app, locale, titel }: { ch
         </div>
       </div>
       <div ref={kopf} className={s.oben}>{children}</div>
+      </div>
     </div>
   );
 }

@@ -40,3 +40,17 @@
 .fein { max-width: 46em; font-size: 13px; line-height: 1.45; }
 .schirm { display: flex; padding: 10px 0 0 10px; border-radius: 22px 0 0; background: rgb(255 255 255 / .26); -webkit-backdrop-filter: blur(18px) saturate(1.7); backdrop-filter: blur(18px) saturate(1.7); box-shadow: inset 1px 1px 0 rgb(255 255 255 / .75), inset 0 0 0 .5px rgb(255 255 255 / .35), 0 30px 80px -30px rgb(10 30 90 / .55); }
 .schirm img { flex: 1; min-height: 0; width: 100%; height: auto; object-fit: cover; object-position: 0 0; border-radius: 13px 0 0; }
+
+/* Zweiter Schritt: sechs eingedrückte Mulden für den Code (Stefan, 30.12.2026). Kein Rand, keine blaue Linie: die Mulde, die dran ist, wird nur einen Hauch grauer. */
+.zwei { animation: rein .5s cubic-bezier(.2, .8, .3, 1) both; } @keyframes rein { from { opacity: 0; transform: translateX(18px); } }
+.zwei h1 span { display: block; overflow: hidden; text-overflow: ellipsis; }
+.pin { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 0 repeat(3, minmax(0, 1fr)); gap: 8px; cursor: text; }
+.pin > i { display: grid; place-items: center; height: 58px; border-radius: 16px; background: #f3f3f5; box-shadow: inset 0 2px 4px rgb(20 20 24 / .11), inset 0 0 0 .5px rgb(20 20 24 / .03), 0 1px 0 #fff; font-style: normal; transition: background .2s; } .pin > i:nth-child(4) { grid-column: 5; }
+.pin[data-fokus] > i[data-dran] { background: #e9e9ed; } .pin[data-fokus] > i[data-dran]:empty::after { content: ""; width: 1.5px; height: 22px; border-radius: 2px; background: #8b8b93; animation: strich 1.1s steps(2) infinite; } @keyframes strich { to { opacity: 0; } }
+.pin b { font-size: 25px; font-weight: 480; letter-spacing: -.03em; font-variant-numeric: tabular-nums; animation: ziffer .28s cubic-bezier(.2, 1.4, .4, 1) both; } @keyframes ziffer { from { opacity: 0; transform: translateY(8px) scale(.8); } }
+.form .pin input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0 !important; outline: 0 !important; box-shadow: none !important; background: none; opacity: 0; font-size: 16px; cursor: text; }
+.pin[data-falsch] { animation: nein .38s; } @keyframes nein { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } } .pin[data-laeuft] b { opacity: .45; }
+.fehler { text-wrap: pretty; margin: 8px 4px 0; font-size: 14px; line-height: 1.4; color: #b3261e; } .fehler:empty { display: none; }
+.form button:disabled { opacity: .5; cursor: default; } .zwei > button[type=submit] { margin-top: 14px; }
+.neben { display: flex; justify-content: space-between; gap: 14px; margin-top: 14px; } .form .neben button { height: auto; margin: 0; padding: 4px; background: none; font-size: 14px; font-weight: 480; color: var(--leise); } .form .neben button:not(:disabled):hover { color: var(--tinte); } .form .neben button:disabled { opacity: 1; color: #a5a5ac; }
+@media (prefers-reduced-motion: reduce) { .zwei, .pin, .pin b, .pin i::after { animation: none !important; } }

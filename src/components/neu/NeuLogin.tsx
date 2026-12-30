@@ -2,12 +2,13 @@ import Link from "next/link";
 import { SFlach } from "@/components/Logo";
 import { BRAND } from "@/lib/brand";
 import { getServerT } from "@/lib/i18n/server";
+import NeuLoginForm from "./NeuLoginForm";
 import s from "./login.module.css";
 
 /**
  * Anmelden im neuen Stil (Entwurf, Stefan, 30. und 31.12.2026): links nur das Nötige, rechts ein ruhiges Feld mit Seide und der App.
  * Regeln von Stefan: nie ein Rand um Felder, kein Text über dem Feld (der Platzhalter steht im Feld und wandert beim Antippen klein nach oben links), flache Tasten, Überschrift und Untertitel in einer Zeile.
- * Das Formular meldet nicht selbst an: es übergibt die Adresse an die bisherige Seite /login (dort als „id" vorbelegt). Google und Apple gehen über die bestehenden Wege /api/auth/oauth/….
+ * Adresse und Code laufen in NeuLoginForm.tsx. Google und Apple gehen über die bestehenden Wege /api/auth/oauth/….
  */
 export default async function NeuLogin() {
   const { t } = await getServerT();
@@ -18,8 +19,7 @@ export default async function NeuLogin() {
     <div className={s.login}>
       <div className={s.links}>
         <Link prefetch={false} href="/neu" className={s.marke} aria-label={BRAND.name}><SFlach /><b>{BRAND.name.toLowerCase()}</b></Link>
-        <form className={s.form} action="/login" method="get">
-          <h1>{t("auth.tWelcomeBack")} <span>{t("auth.tNoPassword")} {t("auth.tCodeOnly")}</span></h1>
+        <NeuLoginForm wege={
           <div className={s.wege}>
             <a href="/api/auth/oauth/google?from=login">
               <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1Z" /><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z" /><path fill="#FBBC05" d="M5.84 14.09a6.6 6.6 0 0 1 0-4.18V7.07H2.18a11 11 0 0 0 0 9.86l3.66-2.84Z" /><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.07l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38Z" /></svg>
@@ -30,17 +30,12 @@ export default async function NeuLogin() {
               <span>{t("auth.apple")}</span><i aria-hidden />
             </a>
           </div>
-          <p className={s.oder}>{t("auth.orEmail")}</p>
-          <label className={s.feld}><input type="email" name="id" autoComplete="email" required placeholder=" " /><span>{t("auth.email")}</span></label>
-          <button type="submit">{t("auth.requestCode")}</button>
-          <Link prefetch={false} href="/register?von=neu-login">{t("auth.newHere")}</Link>
-          <Link prefetch={false} href="/demo-start" className={s.leise}>{t("auth.demoNoAccount")}</Link>
-        </form>
+        } />
         <p className={s.fein}>{fein}</p>
       </div>
       <div className={s.rechts} aria-hidden>
         <p>{t("auth.startSub")}</p>
-        <div className={s.schirm}><img src="/media/neu/app/heute.webp" alt="" width={1600} height={1000} /></div>
+        <div className={s.schirm}><img src="/media/neu/app/heute.webp?v=2" alt="" width={1600} height={1000} /></div>
       </div>
     </div>
   );

@@ -4,13 +4,13 @@
 const { chromium } = require("playwright"), sharp = require("sharp"), path = require("path");
 (async () => {
   const b = await chromium.launch();
-  for (const [breit, hoch, ziel, vor, w, h] of [[1400, 900, "[data-neu-fenster]", "", 1600, 1000], [390, 844, "[data-neu-telefon]", "handy-", 780, 1688]]) {
+  await Promise.all([[1400, 900, "[data-neu-fenster]", "", 1600, 1000], [390, 844, "[data-neu-telefon]", "handy-", 780, 1688]].map(async ([breit, hoch, ziel, vor, w, h]) => {
     // Bewegung aus: die App steht sofort groß da, die Vorführung läuft nicht.
     const c = await b.newContext({ viewport: { width: breit, height: hoch }, deviceScaleFactor: breit < 500 ? 3 : 2, reducedMotion: "reduce", locale: "de-DE" });
     const p = await c.newPage();
-    await p.goto((process.argv[2] || "http://localhost:3000") + "/neu", { waitUntil: "networkidle" });
-    await p.getByRole("button", { name: /Nur notwendige|Alle akzeptieren/ }).first().click().catch(() => {});
-    await p.addStyleTag({ content: `${ziel}{border-radius:0!important} [data-neu-kopf],[data-neu-app],.site-chat{display:none!important}` });
+    await p.addInitScript(() => localStorage.setItem("schifta-consent", JSON.stringify({ v: 1, statistics: false, at: new Date().toISOString() })));
+    await p.goto((process.argv[2] || "http://localhost:3000") + "/neu", { waitUntil: "load" });
+    await p.addStyleTag({ content: `${ziel}{border-radius:0!important} [data-neu-kopf],[data-neu-app],.site-chat{display:none!important} :has(>[data-neu-telefon]){overflow:visible!important;height:auto!important;clip-path:none!important}` });
     await p.evaluate(() => window.scrollTo(0, window.innerHeight * 1.4));
     await p.waitForTimeout(1200);
     const f = p.locator(ziel);
@@ -21,6 +21,6 @@ const { chromium } = require("playwright"), sharp = require("sharp"), path = req
       await sharp(await f.screenshot()).resize(w, h).webp({ quality: 84 }).toFile(path.join(__dirname, `../../public/media/neu/app/${vor}${n}.webp`));
     }
     await c.close();
-  }
+  }));
   await b.close();
 })();

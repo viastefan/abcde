@@ -136,3 +136,45 @@
   .eingabe { gap: 8px; padding: 9px 14px 9px 10px; font-size: 14px !important; } .eingabe em { white-space: nowrap; }
 }
 @media (max-width: 820px) { .drei { grid-template-columns: minmax(0, 1fr) !important; } .drei > article { min-width: 0; } .eingabe { zoom: .84; } }
+
+/* Stand 30.12., 15 Uhr (Stefan). Überall h3 (t1) und t2, auch im großen Kasten und am Handy, gleicher Abstand. */
+.nello.nello h3 { font-size: var(--t1) !important; line-height: 1.25; letter-spacing: -.034em; }
+.nello .gross > p, .nello .drei article > p { margin-top: 3px; font-size: var(--t2) !important; line-height: 1.4; font-weight: 480; color: var(--t2f); }
+/* Drei Kästen: neutrales Grau, kleiner, je eine kleine gemalte Bühne mit einem laufenden Moment aus der App. */
+.drei article { min-height: 0; padding: 26px 26px 14px; background: #f5f5f6; border-radius: 24px; }
+.drei article > p { max-width: 24em; }
+.drei article > div { position: relative; flex: none; display: grid; place-items: center; align-content: center; gap: 8px; height: 176px; margin: auto -12px 0; padding: 0; border-radius: 16px; overflow: hidden; background: url(/media/gemalt/orbit-m.webp) var(--wo, 50% 50%) / 230% auto; }
+.drei article > p + div { margin-top: 24px; } .drei article { justify-content: space-between; } .drei article > h3 + p { margin-bottom: auto; }
+.b1 { --wo: 24% 60%; } .drei article > .b2 { background-image: url(/media/gemalt/sand.webp); background-size: cover; } .b3 { --wo: 96% 34%; }
+.nello .eingabe { zoom: 1; gap: 8px; padding: 6px 14px 6px 7px; font-size: 14px !important; font-weight: 510; box-shadow: 0 8px 20px -12px rgb(22 34 66 / .4); } .eingabe em { display: inline-block; white-space: nowrap; overflow: hidden; } .eingabe u { height: 16px; margin-left: -5px; }
+.schicht { display: flex; align-items: center; gap: 8px; padding: 6px 11px 6px 6px; border-radius: 12px; background: rgb(255 255 255 / .9); box-shadow: 0 8px 20px -12px rgb(22 34 66 / .4); font-size: 14px; } .schicht i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; background: #ececef; font-size: 10px; font-style: normal; font-weight: 600; color: #5d5d65; } .schicht b { font-weight: 510; } .schicht time { color: var(--t2f); font-variant-numeric: tabular-nums; } .schicht svg { width: 13px; height: 13px; color: var(--taste); }
+.b2 > img { position: relative; width: 46px; height: 46px; border-radius: 13px; box-shadow: 0 12px 24px -10px rgb(60 40 30 / .45); }
+.bahn { position: absolute; left: 50%; top: 50%; width: 116px; height: 116px; margin: -58px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .75); } .bahn + .bahn { width: 236px; height: 236px; margin: -118px; }
+.bahn i { position: absolute; left: 50%; top: 0; display: grid; place-items: center; width: 32px; height: 32px; margin: -16px; border-radius: 50%; background: #fff; box-shadow: 0 6px 14px -7px rgb(60 40 30 / .45); } .bahn i + i { top: 100%; } .bahn i img { width: 16px; height: 16px; object-fit: contain; } .bahn i img[src*="chatgpt"] { filter: brightness(0); } .bahn + .bahn i { left: 0; top: 50%; } .bahn + .bahn i + i { left: 100%; }
+.nello .ja { width: 226px; padding: 13px; gap: 0 6px; border-radius: 15px; box-shadow: 0 14px 30px -16px rgb(22 34 66 / .45); } .ja b { font-size: 14px; font-weight: 510; } .ja small { margin: 0 0 10px; font-size: 13px; } .ja em { position: relative; min-height: 30px; border-radius: 99px; font-size: 13px; font-weight: 510; } .ja em svg { position: absolute; width: 15px; height: 15px; }
+.ja em svg path, .schicht svg path { stroke-dasharray: 1; }
+.ja em svg { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .b1 em { animation: b-tippen 7s steps(33) infinite; } .b1 .schicht { animation: b-hoch 7s infinite both; } .b1 .schicht svg path { animation: b-haken 7s infinite both; }
+  .bahn { animation: b-kreis 26s linear infinite; } .bahn i { animation: b-kreis 26s linear infinite reverse; } .bahn + .bahn { animation: b-pendel 13s ease-in-out infinite alternate; } .bahn + .bahn i { animation: b-pendel 13s ease-in-out infinite alternate-reverse; }
+  .ja { animation: b-karte 6s infinite both; } .ja em:first-of-type { animation: b-druck 6s infinite both; } .ja em span { animation: b-wort 6s infinite both; } .ja em:first-of-type svg { opacity: 1; } .ja em svg path { animation: b-ja 6s infinite both; }
+}
+@keyframes b-tippen { 0%, 4% { max-width: 0; } 34%, 92% { max-width: 17em; } 97%, 100% { max-width: 0; } }
+@keyframes b-hoch { 0%, 40% { opacity: 0; transform: translateY(14px) scale(.94); } 47%, 90% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; transform: none; } }
+@keyframes b-haken { 0%, 50% { stroke-dashoffset: 1; } 56%, 100% { stroke-dashoffset: 0; } }
+@keyframes b-kreis { to { transform: rotate(1turn); } }
+@keyframes b-pendel { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+@keyframes b-karte { 0% { opacity: 0; transform: translateY(16px) scale(.95); } 9%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-10px); } }
+@keyframes b-druck { 0%, 38%, 48%, 100% { transform: none; } 43% { transform: scale(.93); } }
+@keyframes b-wort { 0%, 43% { opacity: 1; } 48%, 100% { opacity: 0; } }
+@keyframes b-ja { 0%, 47% { stroke-dashoffset: 1; } 55%, 100% { stroke-dashoffset: 0; } }
+/* Letzter Satz: groß, in Nellos Farben, die langsam durch die Buchstaben ziehen. */
+.schluss { overflow: hidden; }
+.schluss .probier { display: block; width: fit-content; margin: clamp(40px, 5.4vw, 84px) auto calc(-.12em - 1px); padding: 0 .06em .12em; font-size: clamp(54px, 13.4vw, 232px); line-height: 1; font-weight: 500; letter-spacing: -.065em; white-space: nowrap; text-decoration: none; color: transparent; background: linear-gradient(100deg, #6fb4f8, #3f86ea 16%, #2a55c8 30%, #8fa9ee 44%, #efc3cb 57%, #f0d6b4 68%, #a9cffb 84%, #6fb4f8) 0 0 / 260% 100%; -webkit-background-clip: text; background-clip: text; }
+@media (prefers-reduced-motion: no-preference) { .schluss .probier { animation: b-seide 16s linear infinite; } } @keyframes b-seide { to { background-position: -162.5% 0; } }
+.schluss { padding-bottom: clamp(24px, 3vw, 48px); }
+@media (max-width: 820px) {
+  .drei article { padding: 20px 20px 10px; border-radius: 22px; } .drei article > div { height: 146px; margin-inline: -10px; border-radius: 14px; } .drei article > p + div { margin-top: 18px; }
+  .drei article > .b2 { background-position: center; } .bahn { width: 98px; height: 98px; margin: -49px; } .bahn + .bahn { width: 204px; height: 204px; margin: -102px; } .b2 > img { width: 40px; height: 40px; }
+  .schluss .probier { margin: 44px var(--rand) -.1em; font-size: 12.2vw; }
+}

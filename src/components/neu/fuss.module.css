@@ -92,3 +92,17 @@
 @media (max-width: 820px) { .mitte { grid-template-columns: repeat(2, minmax(0, 1fr)); } .insta { margin-left: 0; } .jahr { margin-left: 4px; } }
 .fuss.fuss.fuss nav li, .fuss.fuss.fuss nav li a { font-size: var(--t3) !important; font-weight: 400 !important; }
 .fuss.fuss.fuss .unten :global(.lgs-btn), .fuss.fuss.fuss .unten :global(.lgs-btn) * { font-size: var(--t3) !important; font-weight: 400 !important; }
+
+/* Stand 30.12., 15 Uhr (Stefan): Spalten einen Hauch größer (+0,8 px), überall derselbe Zeilenabstand, Titel dicht über der Liste. Die unterste Zeile kleiner: Läden als zwei weiße Kreise, Apple vorn; Sprache und Ansicht nur als graue Linienzeichen mit der Auswahl des Geräts. */
+.fuss { --t3: 13.8px; --t4: 12.4px; }
+.fuss.fuss.fuss nav > p { margin: 0; padding: 0; font-size: var(--t3) !important; line-height: 26px; font-weight: 540; } .fuss.fuss.fuss nav li { padding: 0; line-height: 26px; } .fuss.fuss.fuss nav li a { display: inline-block; line-height: 20px; }
+.mitte { row-gap: 26px; }
+.unten { gap: 6px 14px; } .fuss.fuss.fuss .unten > *, .fuss.fuss.fuss .unten button { font-size: var(--t4) !important; font-weight: 420 !important; color: #85858d !important; }
+.fuss.fuss.fuss .bald { gap: 0; height: 30px; padding: 0; background: none; } .bald i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #fff; color: #26262b; box-shadow: 0 1px 2px rgb(20 20 24 / .1), 0 0 0 .5px rgb(20 20 24 / .05); } .bald i:first-child { position: relative; z-index: 1; } .bald i + i { margin: 0 9px 0 -9px; } .bald i + i svg { margin-left: 3px; }
+.wahl { position: relative; display: grid; place-items: center; width: 24px; height: 30px; color: #85858d; cursor: pointer; transition: color .2s; } .wahl:hover { color: #26262b !important; } .wahl:focus-within { color: #26262b !important; }
+.wahl + .wahl { margin-left: -6px; }
+.wahl select { position: absolute; inset: -7px -6px; width: calc(100% + 12px); height: calc(100% + 14px); margin: 0; padding: 0; border: 0; opacity: 0; -webkit-appearance: none; appearance: none; font-size: 16px; cursor: pointer; }
+.fuss.fuss.fuss .keks { height: 30px; padding: 0; background: none; } .fuss.fuss.fuss .keks:hover { color: #26262b !important; }
+.insta svg { width: 14px; height: 14px; }
+.fuss.fuss.fuss .fein { margin-top: 10px !important; font-size: var(--t4) !important; line-height: 1.5; color: #97979d; }
+@media (max-width: 820px) { .unten { gap: 4px 14px; } .bald { margin-right: auto; } .insta { order: 2; } .jahr { order: 3; margin-left: 0; } }

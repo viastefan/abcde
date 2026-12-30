@@ -5,6 +5,16 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., 15 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Regeln von Stefan: h3 überall optisch so kräftig wie die H2 (530 zu 510), nie fetter; Texte in Kästen stehen als Stapel (h3 + t2) unten links, die Uhrzeit oben; Symbole grau eingedrückt auf weißer Kachel mit kleinem Schatten; keine blauen Kästen dahinter.
+- /neu/ki neu gebaut (NeuKi.tsx, ki.module.css, Puzzle.tsx): Nello formt beim Sprechen einen Mund (Uniform `mund` in seide.ts), „Nello wartet auf dein Ja. Außer du stellst auf automatisch.", Tag mit mitlaufendem Zeitlineal, Rollen, Konnektoren-Puzzle um das Stundello-Zeichen, fünf Schritte mit neuer Bewegung. „Planen, erledigen, buchen" ist raus.
+- Alle Nello-Flächen einer Seite teilen sich eine WebGL-Fläche (NelloSeide.tsx), vorher gingen dem Browser die Flächen aus.
+- Anmeldung /neu/login (NeuLoginForm.tsx): Adresse, dann sechsstelliger Code in eingedrückten Feldern, neue Adresse fragt nach dem Namen. Nutzt die bestehenden Wege /api/auth/code/request und /verify. /login und /register unverändert. Der echte Mail-Code wurde noch nicht durchgespielt.
+- Startseite: App-Fenster auf grauem Kasten mit gemaltem Orbit-Grund, am Handy bleibt die H1 unter dem Kopf stehen und das Telefon wächst aus dem Tropfen, größere Karten mit echtem Foto, Abschluss „Probier's einfach.", Handymenü kleiner, Fußzeile mit Store-Kreisen und nativer Auswahl für Sprache und Ansicht (NeuWahl.tsx).
+- Bilder: scripts/neu/orbit-bild.py malt orbit*.webp, danach app-bilder.cjs, wand.cjs und wand.cjs fotos. Kein Behandlungsstuhl mehr.
+- Offen: „Automatisch" gehört laut bestehendem Text zum Ultra-Tarif; auf echtem iPhone noch nicht geprüft.
+
 ## Stand 31.12., 14 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
 
 - Regeln von Stefan: der graue zweite Satz einer H2 beginnt am Handy immer in einer neuen Zeile; Feldtitel sind immer h3-Schrift; t1/t2 laufen enger; H2 am Handy 22,4 px.

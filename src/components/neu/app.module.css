@@ -138,3 +138,10 @@
 .kiZeile { display: flex; align-items: center; gap: .65em; margin: auto 0 .5em; padding: 0 .65em; font-size: .88em; font-weight: 520; color: #5d5d65; } .kiZeile svg { width: 1.3em; height: 1.3em; } .kiZeile + .ich { margin-top: 0; background: #f5f5f7; }
 .chips { display: flex; gap: 1.6em; margin: 0 0 1.7em; font-size: .84em; font-weight: 520; color: #5d5d65; white-space: nowrap; } .chips span { display: inline-flex; align-items: center; gap: .45em; } .chips i { display: grid; place-items: center; min-width: 1.5em; height: 1.5em; border-radius: 99em; background: var(--blau); color: #fff; font-size: .82em; font-style: normal; font-weight: 620; }
 [data-form=handy] .seite nav .stumm, [data-form=handy] .seite nav > small, [data-form=handy] .chips { display: none; }
+
+/* Grund der App in Nellos Farben gemalt, der Behälter dahinter ist dafür grau (Stefan, 30.12.2026). Weiß liegt nur leicht darüber, damit die Leiste lesbar bleibt. */
+.app[data-form=fenster], .app:not([data-form=handy]) { background: linear-gradient(90deg, rgb(255 255 255 / .42), rgb(255 255 255 / .3)), url(/media/gemalt/orbit-hoch.webp) 0 50% / 26cqw 100% repeat-x #f8eeea; }
+.app:not([data-form=handy]) :is(.seite nav button, .seite nav .stumm, .kiZeile, .seite nav > small) { color: #41424d; } .app:not([data-form=handy]) .seite nav button:hover { background: rgb(255 255 255 / .45); }
+.app:not([data-form=handy]) .seite nav button[aria-current] { background: rgb(255 255 255 / .82); color: var(--t); } .app:not([data-form=handy]) .suche { background: rgb(255 255 255 / .72); box-shadow: none; } .app:not([data-form=handy]) .ich { background: rgb(255 255 255 / .55); }
+.app:not([data-form=handy]) .ampel i { background: rgb(255 255 255 / .8); } .app:not([data-form=handy]) .inhalt { box-shadow: 0 .4em 1.6em -.6em rgb(22 34 90 / .28); }
+.app.app.app[data-form=handy] .blatt h2 { margin-left: 0 !important; margin-right: 0 !important; }

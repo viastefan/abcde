@@ -19,7 +19,7 @@ import { useInView } from "./useInView";
 
 
 /** Was Nello kann — die Sätze der animierten Kopf-Überschrift (Stefan, 18.12.2026, Umbau 20.12.2026): Nello spricht selbst. */
-const KANN: Record<string, string[]> = {
+export const KANN: Record<string, string[]> = {
   de: ["Ich bin die KI in Stundello: Du sagst es in einem Satz, ich bereite es vor.", "Ich plane deine Woche aus einem Satz.", "Ich achte auf Konflikte, Pausen und Urlaub.", "Ich finde Ersatz, wenn jemand ausfällt.", "Ich bereite Stundenzettel und Lohn-Export vor.", "Ich warte immer auf dein Ja."],
   en: ["I am the AI in Stundello: say it in one sentence, I prepare it.", "I plan your week from one sentence.", "I watch for conflicts, breaks and leave.", "I find cover when someone drops out.", "I prepare timesheets and payroll export.", "I always wait for your yes."],
   pl: ["Jestem AI w Stundello: mówisz jednym zdaniem, ja przygotowuję.", "Planuję tydzień z jednego zdania.", "Pilnuję konfliktów, przerw i urlopów.", "Znajduję zastępstwo, gdy ktoś wypada.", "Przygotowuję karty czasu i eksport płac.", "Zawsze czekam na Twoje tak."],
@@ -82,7 +82,7 @@ export function KiKopf({ seide = false }: { seide?: boolean } = {}) {
 
 /** „Ein Tag mit Nello." (Stefan, 18.12.2026): Zeitleiste, die sich beim Scrollen füllt; jeder Moment blendet ein, wenn die Linie ihn erreicht. */
 type Moment = { zeit: string; art: string; h: string; p: string; du: string; aven: string; frei: string };
-const TAG: Record<string, { marke: string; label: string; h: string; du: string; momente: Moment[] }> = {
+export const TAG: Record<string, { marke: string; label: string; h: string; du: string; momente: Moment[] }> = {
   de: {
     marke: "Nello · die KI in Stundello", label: "Tagesablauf", h: "Ein Tag mit Nello.", du: "Du",
     momente: [

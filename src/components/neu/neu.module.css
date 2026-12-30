@@ -175,3 +175,24 @@
 .tr2, .tr3 { background-image: url(/media/neu/wand-fotos.webp); background-color: #dfe9fa; background-size: 460%; background-position: 31% 36%; } .tr3 { background-size: 560%; background-position: 64% 58%; }
 .tr3 { background-position: 12% 62%; }
 @media (max-width: 820px) { .tr2, .tr3 { left: auto; right: auto; top: auto; bottom: auto; } .tr2 { width: 64px; } .tr3 { width: 46px; } }
+
+/* Stand 30.12., 15 Uhr (Stefan). h3 überall im Gewicht der H2. */
+.seite h3 { font-weight: 530 !important; }
+.klebe { display: contents; }
+/* Rechner: Behälter dezent grau, dafür ist der Grund der App selbst in Nellos Farben gemalt (app.module.css). */
+.traeger { background: #f1f1f3; }
+/* Handy: Nello, Satz, Überschrift, Behälter stehen untereinander und überlappen nie. Der Block klebt mit dem Satz unter der Kopfzeile (--hinaus: Höhe von Nello, die oben hinausläuft), bis der Behälter offen ist. */
+@media (max-width: 820px) {
+  .weg { --nh: min(372px, 47svh); --hinaus: calc(var(--nh) - 74px); display: block; } .weg::after { content: ""; display: block; height: 62svh; }
+  .klebe { position: sticky; top: calc(-1 * var(--hinaus)); display: flex; flex-direction: column; }
+  .oben { order: 1; } .buehne { order: 2; position: static; height: auto; overflow: visible; padding-bottom: 8px; }
+  .flaeche { inset: 0 0 auto; height: calc(var(--nh) + 20px); }
+  .hero { padding-top: 0; min-height: 0; } .hero::before { display: none; }
+  .kugel { margin: 78px 0 0; height: calc(var(--nh) - 78px); width: auto; aspect-ratio: 1; }
+  .links { margin: 0 var(--rand); }
+  .fenstertitel { position: static; margin: 56px var(--rand) 0; } 
+  .tafel { position: relative; inset: auto; height: 430px; margin: 30px var(--rand) 0; background: url(/media/gemalt/orbit-m.webp) 60% 40% / 260% auto; border-radius: 24px; padding-top: 30px; will-change: clip-path; }
+  .traeger { display: none; }
+  .weg::before { top: 30svh; height: 56svh; }
+}
+.seite.seite.seite h3 { font-weight: 530 !important; }
