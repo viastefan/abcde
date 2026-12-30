@@ -831,9 +831,9 @@ struct StartGround: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         let blue = Palette.isPlain ? [Color(hex: 0x74B7FA), Color(hex: 0x4B9BF0), Color(hex: 0x3585DE)] : [Palette.action.opacity(0.86), Palette.action, Palette.action]
-        shape.fill(LinearGradient(colors: blue, startPoint: .topTrailing, endPoint: .bottomLeading))
-            .overlay { shape.fill(RadialGradient(colors: [.white.opacity(0.26), .white.opacity(0)], center: UnitPoint(x: 0.82, y: -0.3), startRadius: 0, endRadius: 190)) }
-            .overlay { shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.34), .white.opacity(0)], startPoint: .top, endPoint: .center), lineWidth: 1) }
+        // Eine ruhige, glatte Fläche: kein Verlauf, kein Lichtfleck, keine Kante mehr (Stefan, 30.12.2026, 20:47: „das Blau sieht
+        // auch Kacke aus"; dazu „weniger Farbe, moderner", 16:08).
+        shape.fill(Palette.isPlain ? blue[1] : Palette.action)
     }
 }
 

@@ -653,7 +653,9 @@ struct TodayContainer: View {
             // Zeigt eine Ruhe-Karte die Taste schon unter ihrem Start, steht sie hier nicht doppelt.
             // Nach einer fertigen Schicht genügt EINE Taste (Stefan, 26.12.2026): „Noch eine Schicht starten" öffnet die
             // Karte, und dort steht „Woanders starten" direkt unter dem Start. Die Wahl des Objekts bleibt also erreichbar.
-            if let onPlace, placeShown, !(allDone && !todayDone.isEmpty) {
+            // Steht oben die Karte eines neu angelegten Objekts, bleibt diese Taste weg: dort sind schon Planen, Start und Karte,
+            // mehr Tasten überladen den Blick (Stefan, 30.12.2026, 20:47: „zu viel buttons"). Der Ort lässt sich über die drei Punkte ändern.
+            if let onPlace, placeShown, fresh.isEmpty, !(allDone && !todayDone.isEmpty) {
                 Button { Haptics.tap(); onPlace() } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "mappin.and.ellipse").font(.mark(15, .bold))
