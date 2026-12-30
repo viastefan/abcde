@@ -2,6 +2,7 @@ import Link from "next/link";
 import BrandLogo, { BRAND_NAME, type BrandId } from "@/components/BrandLogo";
 import { getServerT } from "@/lib/i18n/server";
 import { navKey } from "@/lib/i18n/core";
+import Logo from "@/components/Logo";
 import Verwandlung from "./Verwandlung";
 import s from "./neu.module.css";
 
@@ -17,8 +18,7 @@ export default async function NeuHero() {
     <section className={s.hero}>
       <header className={s.kopf}>
         <Link href="/neu" className={s.marke} aria-label={t("site.nav.home")}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/stundello-s-weiss.svg" alt="" width={18} height={24} />
+          <Logo size={30} />
         </Link>
         <nav className={s.nav} aria-label={t("site.nav.main")}>{links}</nav>
         <Link prefetch={false} href="/login" className={s.login}>{t("site.cta.login")}</Link>

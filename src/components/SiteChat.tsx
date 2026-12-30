@@ -124,7 +124,7 @@ function contactLooksValid(value: string): boolean {
   return v.replace(/\D/g, "").length >= 6;
 }
 
-export default function SiteChat() {
+export default function SiteChat({ neu = false }: { /** Nello aus Seide (Probe auf /neu). */ neu?: boolean }) {
   const [open, setOpen] = useState(false);
   const [teaser, setTeaser] = useState(false);
   const { t: tr, lang } = useT();
@@ -306,7 +306,7 @@ export default function SiteChat() {
 
   return (
     <>
-      {!open && <NelloEcke onClick={() => setOpen(true)} />}
+      {!open && <NelloEcke neu={neu} onClick={() => setOpen(true)} />}
 
       {!open && teaser && (
         <div className="teaser-in fixed bottom-[4.75rem] right-4 z-[60] w-[min(17.5rem,calc(100vw-2rem))] sm:bottom-[5.75rem] sm:right-6">

@@ -7,8 +7,10 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 ## 30.12.2026: Neue Startseite im Aufbau unter /neu (nur lokal, nicht live)
 - Die alte Startseite `/` bleibt unverändert. `/neu` ist nicht verlinkt und steht auf noindex. Zweig `neue-startseite`. Aufbau nach Stefans Vorlage (raylight.app, Nachbau laut Stefan erlaubt): `components/neu/NeuHero.tsx`, `Verwandlung.tsx`, `neu.module.css`, Texte `site.neu.*`.
-- Abschnitt 1: Glaskugel mit App-Ansichten. Abschnitt 2: Beim Scrollen wird aus der Kugel das App-Fenster (Handy: iPhone), der blaue Grund steigt von unten hoch, am Ende läuft der Film aus der alten Bühne.
-- Bilder in der Kugel: `scripts/neu/wand.html` ändern, dann `node scripts/neu/wand.cjs`. Ändert sich das Fenster selbst (Leiste, Film-Standbild), danach `node scripts/neu/fenster.cjs`, sonst springt es beim Übergang.
+- Heller Look als Probe nur auf `/neu` (Stefan, 30.12., 15:00): Papier #FDFDFD, Tinte #141414, dünne Schrift (420), schwarze Hauptknöpfe. Neues Farbsystem kommt aus Nellos Seide: Grün #5CDB29, Orange #FFAB2B, Rosa #FAB0DE, immer durchscheinend, als `--gruen/--orange/--rosa` in `neu.module.css`. App, alte Startseite, iPhone und Android behalten das bisherige Blau und die Glaskugel (`lib/orb.ts`), bis Stefan sich entscheidet.
+- Nello als Seide: `lib/seide.ts` (nach Stefans Aufnahme). Klein und frei gefaltet unten rechts (`NelloSeide`, nur `/neu`, öffnet den Chat), groß und ruhig im Kopf mit den App-Ansichten auf dem Stoff (`Verwandlung.tsx`).
+- Abschnitt 2: Beim Scrollen breitet sich Nello zum Behälter aus, das App-Fenster kommt vor ihm nach vorn. **Regel Stefan: Nello bleibt immer als Behälter hinter dem Fenster, es steht nie frei.**
+- Bilder auf der Seide: `scripts/neu/wand.html` ändern, dann `node scripts/neu/wand.cjs`.
 - Statt der Kundenlogos der Vorlage stehen die Konnektoren, wir nennen keine fremden Kunden.
 
 ## 30.12.2026: Absturz der iPhone-App behoben, Bilder für den App Store
