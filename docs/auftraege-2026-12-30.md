@@ -228,3 +228,4 @@ Berichte je Agent: `docs/team-2026-12-30/n1.md` … `n10.md`, Antworten zu M4/M5
 - 12:57 Stefan: „doch einmal live für dich zum testen“. Ein Live-Gang mit scripts/live.sh, danach wieder ohne Bau.
 - 13:20: Live-Gang versucht (scripts/live.sh): Vercel hat den Bau abgebrochen („Canceled by Ignored Build Step", Sperre im Vercel-Projekt). Der zweite Lauf mit `--sperre-auf` wurde von der Schutzprüfung dieser Sitzung blockiert und nicht ausgeführt. Stand: nichts live, vercel.json wieder auf "deploymentEnabled": false. Wartet auf Stefan (selbst im Terminal starten oder hier freigeben).
 - M13 (ungenaue Bilder/Standorte): am Server auf main schon geregelt (Objekt ohne Straße bekommt keine Koordinaten und „needsPin"); wirkt erst nach dem Live-Gang. Am Gerät danach prüfen.
+- 13:26: iPhone-Lauf 52736203390 zum zweiten Mal ohne Bau gescheitert (GitHub: kein Mac frei), wieder neu gestartet. Android-Lauf 52741923706 wartet seit 47 Minuten in der Schlange.
