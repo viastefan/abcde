@@ -4,7 +4,10 @@ import WidgetKit
 
 @main
 struct StundelloWidgets: WidgetBundle {
-    var body: some Widget { ShiftLiveActivity() }
+    var body: some Widget {
+        ShiftLiveActivity()
+        ShiftGlanceWidget()
+    }
 }
 
 private extension Color {
@@ -116,5 +119,91 @@ private struct LockCard: View {
         }
         .foregroundStyle(.white)
         .padding(.horizontal, 18).padding(.vertical, 16)
+    }
+}
+
+
+// MARK: - Widget auf dem Home-Bildschirm und dem Sperrbildschirm
+
+/// Nächste Schicht oder die laufende Zeit, klein und mittel, dazu eine Zeile für den Sperrbildschirm. Ein Tipp öffnet die App auf „Heute".
+struct ShiftGlanceWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "de.stundello.app.schicht", provider: GlanceProvider()) { entry in
+            GlanceView(entry: entry)
+                .containerBackground(.background, for: .widget)
+                .widgetURL(URL(string: "stundello://schicht"))
+        }
+        .configurationDisplayName("Stundello")
+        .description("Schicht")
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
+    }
+}
+
+struct GlanceEntry: TimelineEntry { let date: Date; let glance: ShiftGlance? }
+
+struct GlanceProvider: TimelineProvider {
+    func placeholder(in context: Context) -> GlanceEntry { GlanceEntry(date: Date(), glance: nil) }
+    func getSnapshot(in context: Context, completion: @escaping (GlanceEntry) -> Void) { completion(GlanceEntry(date: Date(), glance: ShiftGlance.read())) }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<GlanceEntry>) -> Void) {
+        let g = ShiftGlance.read()
+        // Die Uhr im Widget läuft von selbst. Neu gelesen wird, wenn die App etwas ändert, sonst jede halbe Stunde.
+        completion(Timeline(entries: [GlanceEntry(date: Date(), glance: g)], policy: .after(Date().addingTimeInterval(1800))))
+    }
+}
+
+private struct GlanceView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: GlanceEntry
+    private var g: ShiftGlance? { entry.glance }
+    private let blue = Color(0x4B9BF0)
+
+    var body: some View {
+        switch family {
+        case .accessoryRectangular: lock
+        case .systemMedium: HStack(alignment: .center, spacing: 16) { main; Spacer(minLength: 0); mark(size: 44) }
+        default: main
+        }
+    }
+
+    private var main: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(g?.title ?? "Stundello").font(.system(size: 13, weight: .semibold)).foregroundStyle(.secondary).lineLimit(1)
+            if let g, g.phase != .none {
+                Text(g.site).font(.system(size: 17, weight: .bold)).lineLimit(1).minimumScaleFactor(0.8)
+                clock(g).font(.system(size: 28, weight: .heavy)).monospacedDigit().foregroundStyle(g.phase == .soon ? Color.primary : blue).lineLimit(1).minimumScaleFactor(0.6)
+                if g.phase == .soon { Text([g.day, g.hours].filter { !$0.isEmpty }.joined(separator: ", ")).font(.system(size: 13, weight: .medium)).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8) }
+            } else {
+                Text(g?.empty ?? "").font(.system(size: 17, weight: .bold)).lineLimit(2)
+                Spacer(minLength: 0)
+                Text(g?.start ?? "Öffnen").font(.system(size: 14, weight: .semibold)).foregroundStyle(.white).padding(.horizontal, 12).frame(height: 30).background(blue, in: Capsule())
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    @ViewBuilder private func clock(_ g: ShiftGlance) -> some View {
+        switch g.phase {
+        case .running: if let at = g.at { Text(at, style: .timer) } else { Text("0:00") }
+        case .paused: Text(g.frozen ?? "")
+        case .soon: if let at = g.at { Text(at, style: .time) } else { Text(g.hours) }
+        case .none: Text("")
+        }
+    }
+
+    private var lock: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(g?.title ?? "Stundello").font(.system(size: 12, weight: .semibold)).lineLimit(1)
+            if let g, g.phase != .none {
+                Text(g.site).font(.system(size: 15, weight: .bold)).lineLimit(1)
+                if g.phase == .soon { Text([g.day, g.hours].filter { !$0.isEmpty }.joined(separator: ", ")).font(.system(size: 12, weight: .medium)).lineLimit(1) }
+                else { clock(g).font(.system(size: 14, weight: .semibold)).monospacedDigit() }
+            } else { Text(g?.empty ?? "").font(.system(size: 14, weight: .semibold)).lineLimit(1) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func mark(size: CGFloat) -> some View {
+        Text("S").font(.system(size: size * 0.62, weight: .heavy, design: .rounded)).foregroundStyle(.white)
+            .frame(width: size, height: size).background(blue, in: RoundedRectangle(cornerRadius: size * 0.28, style: .continuous))
     }
 }
