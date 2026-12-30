@@ -155,7 +155,7 @@
 
 /* Stand 31.12., 8 Uhr (Stefan): nie eine blaue Linie; geschlossene Felder flach und grau, das offene weiß; Zeichen in die Fläche geprägt wie in der App; Titel und Text in den festen Größen --t1 und --t2. */
 .feld:has(input:focus-visible) { outline: none; }
-.feld:not(:has(input:checked)) { --grund: #f4f5f8; box-shadow: none; } .feld:not(:has(input:checked)):hover { --grund: #eef0f4; }
+.feld:not(:has(input:checked)) { --grund: #f3f4f8; box-shadow: none; } .feld:not(:has(input:checked)):hover { --grund: #eef0f4; }
 .feld label { font-size: 15px; font-weight: 600; color: #44444b; }
 .feld label > :global(.si) { flex: none; display: grid; place-items: center; width: 40px !important; height: 40px !important; border-radius: 13px; background: #e9ecf2; box-shadow: inset 0 1.5px 3px rgb(22 34 66 / .17), inset 0 0 0 .5px rgb(22 34 66 / .05), 0 1px 0 #fff; }
 .feld label svg { width: 21px; height: 21px; } .feld label svg > g { filter: none; } .feld label svg g[fill] { display: none; } .feld label svg g[stroke] { stroke: #47577a; stroke-width: 1.9; }
@@ -176,7 +176,7 @@
 .text p { margin-top: 3px; }
 
 /* Kein Blaustich in Kacheln und Feldern: neutral grau oder weiß, nur das Zeichen selbst im Blau der Tasten (Stefan, 31.12.2026, 10 Uhr). */
-.feld:not(:has(input:checked)) { --grund: #f5f5f6; } .feld:not(:has(input:checked)):hover { --grund: #efeff1; }
+.feld:not(:has(input:checked)) { --grund: #f3f4f8; } .feld:not(:has(input:checked)):hover { --grund: #eceef4; }
 .feld label > :global(.si) { background: #ececee; box-shadow: inset 0 1.5px 3px rgb(20 20 24 / .14), inset 0 0 0 .5px rgb(20 20 24 / .05), 0 1px 0 #fff; }
 .feld label svg g[stroke] { stroke: var(--taste); }
 @media (max-width: 1100px) { .feld label::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.6l3 3 3-3' fill='none' stroke='%230a74e8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); } }
@@ -205,3 +205,7 @@
 /* Stand 30.12., 15 Uhr (Stefan): Kachel hinter dem Zeichen weiß, unten ein Hauch Schatten, oben Licht; das Zeichen selbst grau und hineingedrückt, kein Blau. */
 .feld label > :global(.si) { background: linear-gradient(#fff, #fbfbfc) !important; box-shadow: inset 0 1px 0 #fff, inset 0 -1px 1px rgb(20 20 24 / .035), 0 0 0 .5px rgb(20 20 24 / .05), 0 2px 3px -1px rgb(20 20 24 / .13) !important; }
 .feld label svg g[stroke] { stroke: #8b8b93; } .feld label > :global(.si) svg { filter: drop-shadow(0 1px 0 #fff) drop-shadow(0 -.6px .3px rgb(20 20 24 / .38)); }
+
+/* Stand 31.12., 16 Uhr (Stefan): Linien der Zeichen dünner und zart gefärbt, die Kachel deutlicher plastisch: Licht von oben, weiche Unterkante, ein echter kleiner Schatten; das Zeichen ist hineingeprägt. */
+.feld label > :global(.si) { background: linear-gradient(170deg, #fff 30%, #eff2f9) !important; box-shadow: inset 0 1.5px 0 #fff, inset 0 -2px 3px rgb(70 90 150 / .1), 0 0 0 .5px rgb(40 55 100 / .07), 0 1px 1.5px rgb(40 55 100 / .12), 0 7px 12px -5px rgb(40 55 100 / .24) !important; }
+.feld label svg g[stroke] { stroke: #8d9ab8; stroke-width: 1.35; } .feld label > :global(.si) svg { filter: drop-shadow(0 1px .2px #fff) drop-shadow(0 -.7px .4px rgb(38 54 104 / .5)); }

@@ -13,6 +13,7 @@ uniform vec2 res, mitte, halb;      // CSS-Pixel; halb: halbe Größe des Behäl
 uniform float tropfen; // 0: rund, 1: leicht zum Wassertropfen geformt, oben schmal, unten rund (Stefan, 30.12.2026)
 uniform float t, radius, ruhe, auf, wechsel; // wechsel 0 bis 1: eine Falte läuft quer über den Stoff und bringt das nächste Bild mit. ruhe 0: faltet sich frei, 1: atmet nur; auf 0: Kugel, 1: Behälter
 uniform vec3 mund; // Sprechen (Stefan, 30.12.2026): x wie sehr der Stoff Lippen formt, y Öffnung, z Breite (spitz bis breit)
+uniform vec2 streck; // breit und lang ziehen, für den fallenden Tropfen
 uniform vec3 maus; // Ort (y nach oben) und Stärke: die Seide gibt unter der Maus nach und schlägt Wellen
 out vec2 m; out vec2 q; out float nz;
 
@@ -57,7 +58,7 @@ void main(){
   const float e = .012;
   vec3 n = normalize(cross(ort3(a + vec2(e, 0.)) - ort3(a - vec2(e, 0.)), ort3(a + vec2(0., e)) - ort3(a - vec2(0., e))) + vec3(0., 0., 1e-7));
   m = rund(a); q = a*halb; nz = n.z;
-  vec2 px = mitte + p.xy*vec2(1., -1.)*radius;
+  vec2 px = mitte + p.xy*vec2(1., -1.)*radius*streck;
   gl_Position = vec4(px/res*2. - 1., 0., 1.);
   gl_Position.y *= -1.;
 }`;
@@ -71,7 +72,7 @@ uniform vec4 format;  // Bildschirm: halbe Breite, halbe Höhe, Ecke, Rahmen (in
 uniform vec2 halb, bildort;
 uniform vec3 mund;
 uniform float weite; // wie viel von der Bilderwand zu sehen ist: größer zeigt mehr und kleinere Bilder
-uniform float t, radius, auf, bilder, ecke, kraft, wechsel;
+uniform float t, radius, auf, bilder, ecke, kraft, wechsel, deck;
 
 // Die Größe der Bildpunkte wird einmal vorab bestimmt. In Verzweigungen geriet sie an der Grenze falsch (feiner gepunkteter Kreis in der Kugel).
 vec2 gx, gy;
@@ -174,10 +175,10 @@ void main(){
   // Ecken des Behälters
   vec2 k = abs(q) - halb + ecke;
   float sd = length(max(k, 0.)) + min(max(k.x, k.y), 0.) - ecke;
-  o = f*mix(1., 1. - smoothstep(-.8, .4, sd), smoothstep(.6, .95, auf));
+  o = f*mix(1., 1. - smoothstep(-.8, .4, sd), smoothstep(.6, .95, auf))*deck;
 }`;
 
-const UNI = ["res", "mitte", "halb", "t", "radius", "ruhe", "auf", "wand", "bildort", "bilder", "ecke", "kraft", "wechsel", "tropfen", "schirmA", "schirmB", "einzel", "format", "maus", "weite", "mund"] as const;
+const UNI = ["res", "mitte", "halb", "t", "radius", "ruhe", "auf", "wand", "bildort", "bilder", "ecke", "kraft", "wechsel", "tropfen", "schirmA", "schirmB", "einzel", "format", "maus", "weite", "mund", "deck", "streck"] as const;
 export type SeideStand = {
   /** Mitte in CSS-Pixeln ab links oben der Fläche. */
   x: number; y: number; radius: number; t: number;
@@ -189,6 +190,8 @@ export type SeideStand = {
   maus?: [number, number, number];
   /** Sprechen: wie sehr der Stoff Lippen formt, Öffnung 0 bis 1, Breite um 1. */
   mund?: [number, number, number];
+  /** Deckkraft 0 bis 1 und Streckung in Breite und Höhe. */
+  deck?: number; streck?: [number, number];
 };
 
 export class Seide {
@@ -248,12 +251,11 @@ export class Seide {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   }
   /** `feld`: nur unten links dieses Quadrat bemalen (Bildpunkte), für die gemeinsame Fläche der kleinen Nellos. */
-  malen(s: SeideStand, breite: number, hoehe: number, feld?: number) {
+  malen(s: SeideStand, breite: number, hoehe: number, feld?: number, dazu = false) {
     const { gl, u, cv } = this;
     gl.useProgram(this.pr);
     gl.viewport(0, 0, feld ?? cv.width, feld ?? cv.height);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
+    if (!dazu) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } // `dazu`: ein weiterer Tropfen auf derselben Fläche
     gl.uniform2f(u.res, breite, hoehe);
     gl.uniform2f(u.mitte, s.x, s.y);
     gl.uniform2f(u.halb, s.halbB ?? s.radius, s.halbH ?? s.radius);
@@ -261,6 +263,8 @@ export class Seide {
     gl.uniform1f(u.weite, s.weite ?? 1);
     gl.uniform1f(u.t, s.t);
     gl.uniform1f(u.radius, s.radius);
+    gl.uniform1f(u.deck, s.deck ?? 1);
+    gl.uniform2fv(u.streck, s.streck ?? [1, 1]);
     gl.uniform1f(u.ruhe, s.ruhe ?? 0);
     gl.uniform1f(u.tropfen, s.tropfen ?? 0);
     gl.uniform1f(u.auf, s.auf ?? 0);

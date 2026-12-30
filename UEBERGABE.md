@@ -5,6 +5,12 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., 16 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Regel von Stefan: alle grauen Container und die Fußzeile haben dasselbe Grau `#f3f4f8` (ersetzt das neutrale `#f5f5f6`). In Kastenreihen darf einer ganz blau sein (Startseite: „Eigene KI? Optional.").
+- Kopf: drei fast gleich große Tropfen statt einem großen mit zwei kleinen (Mensch, App, Team). Ort und Größe stehen im CSS (`.kugel > i`), gemalt wird in Verwandlung.tsx (`tropfen`, `FALL`, `MOTIV`), alle auf einer WebGL-Fläche (`malen(..., dazu)`). Am Rechner fließen sie beim Scrollen zusammen und öffnen sich zum App-Fenster, am Handy laufen sie nur nach oben hinaus. Ohne WebGL stehen dieselben drei Tropfen als Bilder da.
+- Zeichen in den Streifen und auf der Nello-Seite: Linie 1,35, zartes Graublau, Kachel plastischer.
+
 ## Stand 31.12., 15 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
 
 - Regeln von Stefan: h3 überall optisch so kräftig wie die H2 (530 zu 510), nie fetter; Texte in Kästen stehen als Stapel (h3 + t2) unten links, die Uhrzeit oben; Symbole grau eingedrückt auf weißer Kachel mit kleinem Schatten; keine blauen Kästen dahinter.

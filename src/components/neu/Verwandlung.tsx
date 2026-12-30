@@ -11,12 +11,26 @@ import s from "./neu.module.css";
  * [data-wahl] neben Nello: Mit der Maus darüber (oder angetippt) wechselt der Bildschirm auf der Seide und im Fenster.
  * Im Fenster, am Handy im Telefonrahmen, steht die App selbst (NeuApp.tsx), kein Video und kein Bild: scharf in jeder Größe und zum Anklicken.
  * Am Handy überlappt nichts (Stefan, 30.12.2026): Nello steht oben und scrollt mit hinaus, der Satz mit den Tasten bleibt unter der Kopfzeile stehen, erst darunter erscheint die Überschrift und dann öffnet sich der Behälter aus einem Tropfen. Danach scrollt alles normal weiter.
- * [data-kugel] gibt Ort und Größe im Kopf vor, .traeger die Fläche des Behälters.
+ * Drei fast gleich große Tropfen (Stefan, 31.12.2026): links ein Mensch, in der Mitte die App, unten das Team. Sie fallen nacheinander; am Rechner fließen beim Scrollen die zwei äußeren in den mittleren, der sich dann zum App-Fenster öffnet.
+ * [data-kugel] gibt den Platz im Kopf vor, [data-tropfen] darin Ort und Größe der drei Tropfen (ohne WebGL stehen sie als Bilder da), .traeger die Fläche des Behälters.
  */
-const WAND = "/media/neu/wand-fotos.webp?v=4"; // echte Menschen mit der App: scripts/neu/wand-fotos.html, kachelt nahtlos (vorher wand.webp mit den App-Ansichten)
+const WAND = "/media/neu/wand-fotos.webp?v=5"; // echte Menschen mit der App: scripts/neu/wand-fotos.html, kachelt nahtlos (vorher wand.webp mit den App-Ansichten)
 /** Die Ansichten in der Reihenfolge der Auswahl; 0 ist die Bilderwand, das Fenster zeigt dann die Schicht. */
 const BILD = ["heute", "heute", "plan", "team", "objekte"].map((n) => `/media/neu/app/${n}.webp?v=2`); // aus NeuApp, scripts/neu/app-bilder.cjs
 const HANDY = ["heute", "heute", "plan", "team", "objekte"].map((n) => `/media/neu/app/handy-${n}.webp?v=2`); // dieselbe App im Telefon, scripts/neu/app-bilder.cjs
+
+/** Was in den drei Tropfen steht: Ort auf der Bilderwand. Der zweite trägt die App und wird zum Fenster. */
+const MOTIV = [[0.107, 0.15], [0.142, 0.372], [0.132, 0.635]] as const, HAUPT = 1;
+/** So viel der Bilderwand (1440 breit) zeigt ein Tropfen von der Mitte bis zum Rand. */
+const BLICK = 176;
+/** Der Fall eines Tropfens: Zeit, Rest des Wegs von oben, Breite, Länge. Er hängt am Rand, wird lang, reißt ab, fällt immer schneller und schwingt nach. */
+const FALL = [[0, 1, 0.34, 0.3], [0.3, 0.93, 0.5, 0.56], [0.42, 0.84, 0.46, 0.82], [0.66, 0, 0.9, 1.12], [0.75, -0.02, 1.08, 0.92], [0.84, 0.01, 0.975, 1.03], [0.93, 0, 1.01, 0.992], [1, 0, 1, 1]];
+const fallen = (p: number) => {
+  if (p >= 1) return [0, 1, 1];
+  const i = Math.max(1, FALL.findIndex((f) => f[0] > p)), a = FALL[i - 1], b = FALL[i];
+  let x = Math.max(0, p - a[0]) / (b[0] - a[0]); x = i === 3 ? x * x : x * x * (3 - 2 * x);
+  return [1, 2, 3].map((k) => a[k] + (b[k] - a[k]) * x);
+};
 
 const klemm = (x: number) => Math.max(0, Math.min(1, x));
 const mix = (a: number, b: number, x: number) => a + (b - a) * x;
@@ -45,8 +59,10 @@ export default function Verwandlung({ children, aria, app, locale, titel }: { ch
     let wahl = 0, von = 0, zu = 0, w = 0, einzel = 0, klein = false;
     const ziel = [0, 0], z = [0, 0];
     // Maus auf Nello, in Radien ab seiner Mitte, y nach unten. `nah` 0 bis 1: wie stark die Seide nachgibt.
-    const maus = { x: 9, y: 9, vx: 0, vy: 0, zx: 9, zy: 9 }, ort = { x: 0, y: 0, r: 1 }, dreh = { x: 0, y: 0 };
-    let nah = 0;
+    const maus = { x: 9, y: 9, vx: 0, vy: 0, zx: 9, zy: 9 }, ort = { x: 0, y: 0, r: 1 };
+    const tr = [0, 1, 2].map(() => ({ x: 0, y: 0, r: 100, jx: 0, jy: 0, jr: 1, nah: 0, dx: 0, dy: 0 })); // Platz im Kopf, jetziger Ort, Nähe der Maus, Drehung
+    const teile = [...W.querySelectorAll<HTMLElement>("[data-tropfen]")];
+    let los = 1e9; // Zeit, zu der die Tropfen zu fallen beginnen
     const m = { b: 1, h: 1, kx: 0, ky: 0, r: 200, tx: 0, ty: 0, tb: 1, th: 1, fb: 1, ecke: 28 };
 
     /** Orte einmal messen, nicht bei jedem Bild. */
@@ -55,6 +71,7 @@ export default function Verwandlung({ children, aria, app, locale, titel }: { ch
       m.b = klein ? cv.clientWidth : B.clientWidth; m.h = klein ? cv.clientHeight : B.clientHeight;
       const w0 = (klein ? S : W).getBoundingClientRect(), k = kugel.getBoundingClientRect();
       m.r = k.width / 2; m.kx = k.left - w0.left + m.r; m.ky = k.top - w0.top + m.r;
+      teile.forEach((e, i) => { const q = e.getBoundingClientRect(); tr[i].r = q.width / 2; tr[i].x = q.left - w0.left + q.width / 2; tr[i].y = q.top - w0.top + q.height / 2; });
       m.tb = T.offsetWidth; m.th = T.offsetHeight; m.tx = T.offsetLeft + m.tb / 2; m.ty = T.offsetTop + m.th / 2;
       m.fb = klein ? H.offsetWidth : A.offsetWidth; spielt = null;
       m.ecke = parseFloat(getComputedStyle(T).borderTopLeftRadius) || 0;
@@ -74,6 +91,20 @@ export default function Verwandlung({ children, aria, app, locale, titel }: { ch
       return ruhig.matches ? (p < 0.3 ? 0 : 1) : klemm(p / 0.66);
     };
 
+    /** Einen der drei Tropfen malen. g: wie weit er schon im mittleren aufgegangen ist (0 bis 1), hx/hy/hr: Ort und Größe des mittleren. */
+    const tropfen = (i: number, g: number, erster: boolean, hx = 0, hy = 0, hr = 0) => {
+      const o = tr[i], still = 1 - g, [rest, sx, sy] = ruhig.matches ? [0, 1, 1] : fallen((zeit - los - i * 0.26) / 2.7);
+      const bogen = Math.sin(Math.PI * g) * o.r * (i ? 0.5 : -0.5);
+      o.jr = mix(o.r * (1 + 0.012 * Math.sin(zeit * 0.9 + i * 2)), hr * 0.42, g);
+      o.jx = mix(o.x + Math.cos(zeit * 0.42 + i * 1.9) * o.r * 0.035 * still, hx, g) + bogen;
+      o.jy = mix(o.y + Math.sin(zeit * 0.6 + i * 2.2) * o.r * 0.06 * still, hy, g) - rest * (o.y + o.r * 0.12);
+      seide!.malen({
+        x: o.jx, y: o.jy, t: 8 + zeit + i * 5.3, radius: o.jr, ruhe: mix(0.97, 0.82, o.nah), tropfen: 1, streck: [sx, sy], deck: 1 - weich(0.72, 1, g),
+        maus: [maus.x * ort.r / o.jr + (ort.x - o.jx) / o.jr, -(maus.y * ort.r / o.jr + (ort.y - o.jy) / o.jr), o.nah * 0.5 * still], kraft: 1.15, bilder: 1, weite: BLICK / o.jr,
+        bildX: MOTIV[i][0] + 0.014 * Math.sin(zeit * 0.2 + i * 2) + o.dx, bildY: MOTIV[i][1] + 0.01 * Math.sin(zeit * 0.16 + i) + o.dy,
+      }, m.b, m.h, undefined, !erster);
+    };
+
     /** Handy: Nello bleibt oben ein Tropfen. Unter dem Satz blendet erst die Überschrift ein, dann geht der Behälter aus einem kleinen Tropfen auf. */
     const zeichnenHandy = (v: number) => {
       const to = weich(0, 0.36, v), auf = weich(0.14, 1, v), b = F.offsetWidth, h = F.offsetHeight;
@@ -86,18 +117,15 @@ export default function Verwandlung({ children, aria, app, locale, titel }: { ch
       const soll = v > 0.9 && sichtbar;
       if (soll !== spielt) { spielt = soll; A.inert = true; H.inert = !soll; H.dispatchEvent(new CustomEvent("neu-an", { detail: soll })); }
       if (!da || !seide || cv.getBoundingClientRect().bottom < 0) return;
-      ort.x = m.kx; ort.y = m.ky; ort.r = m.r;
-      seide.malen({
-        x: m.kx, y: m.ky, t: 8 + zeit, radius: m.r, ruhe: mix(0.92, 0.8, nah), tropfen: 1, maus: [maus.x, -maus.y, nah * 0.55], kraft: 1.15, bilder: 1, weite: 2.7, von, zu, wechsel: w * w * (3 - 2 * w), format: [0.41, 0.888, 0.1, 0.022],
-        bildX: 0.225 + zeit * 0.0042 + dreh.x, bildY: 0.31 + zeit * 0.0028 + dreh.y,
-      }, m.b, m.h);
+      for (const i of [0, 2, HAUPT]) tropfen(i, 0, i === 0);
     };
 
     const zeichnen = (v: number) => {
       if (klein) { zeichnenHandy(v); return; }
       F.style.clipPath = "";
       const auf = weich(0.1, 0.72, v), gross = weich(0.2, 0.84, v);
-      const x = mix(m.kx, m.tx, weich(0, 0.6, v)), y = mix(m.ky, m.ty, weich(0, 0.6, v)) + m.h * 0.04 * Math.sin(Math.PI * auf);
+      const H0 = tr[HAUPT], frei = 1 - weich(0, 0.2, v);
+      const x = mix(H0.x + Math.cos(zeit * 0.42 + 1.9) * H0.r * 0.035 * frei, m.tx, weich(0, 0.6, v)), y = mix(H0.y + Math.sin(zeit * 0.6 + 2.2) * H0.r * 0.06 * frei, m.ty, weich(0, 0.6, v)) + m.h * 0.04 * Math.sin(Math.PI * auf);
       K.style.opacity = String(1 - weich(0.02, 0.24, v)); // der Text ist weg, bevor Nello hinter ihn wandert
       // Das Fenster kommt aus Nellos Mitte nach vorn und richtet sich auf.
       // Ist ein Bildschirm gewählt, wächst das Fenster genau aus ihm heraus.
@@ -115,14 +143,18 @@ export default function Verwandlung({ children, aria, app, locale, titel }: { ch
       cv.style.opacity = v > 0.01 ? String(1 - weich(0.4, 0.66, v)) : "";
       const to = weich(0.6, 0.9, v); U.style.opacity = String(to); U.style.transform = `translate3d(0,${(1 - to) * 26}px,0)`;
       if (!da || !seide) return;
-      const r = m.r * mix(1, 1.25, auf), ruhe = 1 - weich(0.02, 0.2, v);
-      ort.x = x; ort.y = y; ort.r = r;
+      if (v > 0.03) los = Math.min(los, -9); // wer schon scrollt, wartet nicht auf den Fall
+      // Der mittlere Tropfen wird größer, während die beiden anderen in ihn hineinlaufen.
+      const r = mix(H0.r * (1 + 0.012 * Math.sin(zeit * 0.9 + 2)), m.r * 1.15, weich(0.03, 0.42, v)), ruhe = 1 - weich(0.02, 0.2, v), nah = H0.nah;
+      const [rest, sx, sy] = ruhig.matches ? [0, 1, 1] : fallen((zeit - los - HAUPT * 0.26) / 2.7);
+      ort.x = x; ort.y = y; ort.r = r; H0.jx = x; H0.jy = y; H0.jr = r;
+      tropfen(0, weich(0, 0.3, v), true, x, y, r); tropfen(2, weich(0.03, 0.34, v), false, x, y, r);
       seide.malen({
-        x, y, t: 8 + zeit, radius: r, ruhe: mix(mix(0.92, 0.8, nah), 1, Math.max(auf, einzel * 0.55)) /* fast rund wie die echte Kugel, unter der Maus gibt sie nach */, auf, tropfen: (1 - weich(0.05, 0.4, v)) * (1 - einzel * 0.6) /* im Kopf leicht ein Wassertropfen, beim Öffnen und bei einem einzelnen Bildschirm rund */, maus: [maus.x, -maus.y, nah * ruhe * 0.55], kraft: mix(1.15, 1, auf),
-        halbB: m.tb / 2, halbH: m.th / 2, ecke: m.ecke, bilder: 1 - weich(0.22, 0.52, v), weite: 1.3,
+        x, y: y - rest * (H0.y + H0.r * 0.12), streck: [sx, sy], t: 13.3 + zeit, radius: r, ruhe: mix(mix(0.97, 0.82, nah), 1, Math.max(auf, einzel * 0.55)) /* fast rund wie die echte Kugel, unter der Maus gibt sie nach */, auf, tropfen: (1 - weich(0.05, 0.4, v)) * (1 - einzel * 0.6) /* im Kopf leicht ein Wassertropfen, beim Öffnen und bei einem einzelnen Bildschirm rund */, maus: [maus.x, -maus.y, nah * ruhe * 0.55], kraft: mix(1.15, 1, auf),
+        halbB: m.tb / 2, halbH: m.th / 2, ecke: m.ecke, bilder: 1 - weich(0.22, 0.52, v), weite: mix(BLICK, 420, weich(0.03, 0.5, v)) / r,
         von, zu, wechsel: w * w * (3 - 2 * w), format: [0.84, 0.525, 0.03, 0],
-        bildX: 0.225 + zeit * 0.0042 + z[0] * 0.01 + dreh.x, bildY: 0.31 + zeit * 0.0028 - z[1] * 0.014 + dreh.y,
-      }, m.b, m.h);
+        bildX: MOTIV[HAUPT][0] + 0.014 * Math.sin(zeit * 0.2 + 2) + z[0] * 0.01 + H0.dx, bildY: MOTIV[HAUPT][1] + 0.01 * Math.sin(zeit * 0.16 + 1) - z[1] * 0.014 + H0.dy,
+      }, m.b, m.h, undefined, true);
     };
 
     /** Einen Schritt weiter; wartet schon die nächste Ansicht, läuft die Falte schneller durch. */
@@ -157,9 +189,13 @@ export default function Verwandlung({ children, aria, app, locale, titel }: { ch
       const g = 1 - Math.exp(-dt * 14), ax = maus.x, ay = maus.y;
       if (Math.hypot(maus.zx - ax, maus.zy - ay) > 1.2) { maus.x = maus.zx; maus.y = maus.zy; maus.vx = maus.vy = 0; }
       else { maus.x += (maus.zx - ax) * g; maus.y += (maus.zy - ay) * g; if (dt > 0) { maus.vx = (maus.x - ax) / dt; maus.vy = (maus.y - ay) / dt; } }
-      nah += (Number(Math.hypot(maus.x, maus.y) < 1.1) - nah) * (1 - Math.exp(-dt * 4));
-      // Unter der Maus dreht sich die Kugel weiter in die Richtung, in der die Maus von der Mitte steht (Stefan, 30.12.2026).
-      dreh.x += maus.x * nah * dt * 0.07; dreh.y += maus.y * nah * dt * 0.06;
+      // Unter der Maus gibt der Tropfen nach und dreht sich in ihre Richtung (Stefan, 30.12.2026); wer verlassen wird, dreht langsam zurück zu seinem Bild.
+      const px = ort.x + maus.x * ort.r, py = ort.y + maus.y * ort.r;
+      for (const o of tr) {
+        const ex = (px - o.jx) / o.jr, ey = (py - o.jy) / o.jr, k = 1 - Math.exp(-dt * 0.5);
+        o.nah += (Number(Math.hypot(ex, ey) < 1.1) - o.nah) * (1 - Math.exp(-dt * 4));
+        o.dx += klemm((ex + 1) / 2) * 2 * o.nah * dt * 0.06 - o.nah * dt * 0.06 - o.dx * k * (1 - o.nah); o.dy += (klemm((ey + 1) / 2) * 2 - 1) * o.nah * dt * 0.05 - o.dy * k * (1 - o.nah);
+      }
       wechseln(dt); zeichnen(fort);
       bild = requestAnimationFrame(lauf);
     };
@@ -176,7 +212,7 @@ export default function Verwandlung({ children, aria, app, locale, titel }: { ch
     const laden = () => {
       if (!seide) return;
       const img = new Image();
-      img.onload = () => { if (aus || !seide) return; seide.bild(0, img); da = true; W.dataset.da = "1"; for (let nr = 1; nr < BILD.length; nr++) holen(nr); zeichnen(Math.max(fort, 0)); };
+      img.onload = () => { if (aus || !seide) return; seide.bild(0, img); da = true; if (los > 1e8) los = zeit + 0.15; W.dataset.da = "1"; for (let nr = 1; nr < BILD.length; nr++) holen(nr); zeichnen(Math.max(fort, 0)); };
       img.src = WAND;
     };
 

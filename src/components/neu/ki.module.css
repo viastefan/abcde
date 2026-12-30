@@ -20,10 +20,10 @@
 .stimme button > span { left: 50% !important; top: auto !important; bottom: 0; width: 38px !important; height: 38px !important; margin: 0 0 0 -19px !important; color: #8b8b93 !important; box-shadow: 0 1px 2px rgb(20 20 24 / .1), 0 6px 14px -8px rgb(20 20 24 / .25); } .stimme button > span svg { width: 13px; height: 13px; }
 
 /* Dein Ja oder automatisch */
-.freigabe { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 14px; padding: 14px; border-radius: 26px; background: #f5f5f6; }
+.freigabe { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 14px; padding: 14px; border-radius: 26px; background: #f3f4f8; }
 .freigabe > div:first-child { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: 18px 18px 18px 20px; } .freigabe .stapel { animation: herauf .5s cubic-bezier(.2, .8, .3, 1) both; min-height: 7.4em; display: flex; flex-direction: column; justify-content: flex-end; }
 @keyframes herauf { from { opacity: 0; transform: translateY(10px); } }
-.schalter { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-self: flex-start; padding: 3px; border-radius: 99px; background: #e9e9ec; }
+.schalter { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-self: flex-start; padding: 3px; border-radius: 99px; background: #e6e8ef; }
 .schalter::before { content: ""; position: absolute; inset: 3px 50% 3px 3px; border-radius: 99px; background: #fff; box-shadow: 0 1px 2px rgb(20 20 24 / .1); transition: transform .45s cubic-bezier(.3, 1.2, .4, 1); } [data-auto] .schalter::before { transform: translateX(100%); }
 .schalter button { position: relative; height: 34px; padding: 0 16px; font-size: 14px; font-weight: 510; color: #77777e; text-align: center; white-space: nowrap; transition: color .2s; } .schalter button[aria-pressed=true] { color: var(--kopf); }
 .planfeld { display: grid; place-items: center; min-height: 380px; border-radius: 18px; background: url(/media/gemalt/orbit.webp) 0 50% / 165% auto; transition: background-position 1.6s cubic-bezier(.3, .7, .2, 1); } [data-auto] .planfeld { background-position: 100% 50%; }
@@ -41,7 +41,7 @@
 .lineal i { --g: 0; display: block; width: calc(9px + 40px * var(--g)); height: 1.5px; border-radius: 2px; background: color-mix(in srgb, #2f7af0 calc(var(--g) * 100%), #d3d3d8); } .lineal i[data-voll] { width: calc(15px + 34px * var(--g)); }
 .lineal b { position: absolute; left: 62px; top: calc(var(--p, 0) * 100%); translate: 0 -50%; font-size: 30px; line-height: 1; font-weight: 440; letter-spacing: -.045em; font-variant-numeric: tabular-nums; color: var(--kopf); }
 .tag > div:last-child { display: grid; gap: 14px; }
-.moment { position: relative; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); grid-template-rows: auto 1fr; gap: 0 14px; min-height: 392px; box-sizing: border-box; padding: 14px; border-radius: 26px; background: #f5f5f6; }
+.moment { position: relative; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); grid-template-rows: auto 1fr; gap: 0 14px; min-height: 392px; box-sizing: border-box; padding: 14px; border-radius: 26px; background: #f3f4f8; }
 .zeit { margin: 14px 0 0 16px !important; font-size: var(--t2); line-height: 1.25; font-weight: 480; color: var(--t2f); } .zeit time { margin-right: 3px; font-size: var(--t1); font-weight: 510; letter-spacing: -.034em; font-variant-numeric: tabular-nums; color: var(--kopf); }
 .moment > .stapel { grid-area: 2 / 1; align-self: end; margin: 0 0 14px 16px; }
 .moment > .gespraech { grid-area: 1 / 2 / 3 / 3; border-radius: 18px; background: url(/media/gemalt/orbit.webp) 0 40% / 190% auto; } .moment[data-n="1"] > .gespraech { background: url(/media/gemalt/sand.webp) center / cover; } .moment[data-n="2"] > .gespraech { background-position: 100% 60%; } .moment[data-n="3"] > .gespraech { background: linear-gradient(rgb(255 251 247 / .5), rgb(255 251 247 / .38)), url(/media/gemalt/rose.webp) center / cover; }
@@ -53,7 +53,7 @@
 /* Rollen */
 .rollen { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: clamp(20px, 4vw, 64px); }
 .rollen nav { position: sticky; top: 120px; align-self: start; display: grid; gap: 8px; justify-items: start; } .rollen nav button { font-size: var(--t2); line-height: 1.4; font-weight: 490; color: #a5a5ac; transition: color .3s; } .rollen nav button:hover { color: #77777e; } .rollen nav button[aria-current] { color: var(--kopf); }
-.rollen > div { display: grid; gap: 14px; } .rollen article { padding: 30px 14px 14px; border-radius: 26px; background: #f5f5f6; } .rollen article > .stapel { margin: 0 0 26px 16px; }
+.rollen > div { display: grid; gap: 14px; } .rollen article { padding: 30px 14px 14px; border-radius: 26px; background: #f3f4f8; } .rollen article > .stapel { margin: 0 0 26px 16px; }
 .zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .zwei .stapel { padding: 16px 16px 14px; }
 .feld { position: relative; display: grid; place-items: center; align-content: center; height: 270px; border-radius: 18px; overflow: hidden; background: url(/media/gemalt/orbit-m.webp) 0 60% / 240% auto; } .feld[data-ton=orbit2] { background-position: 92% 30%; } .feld[data-ton=sand] { background: url(/media/gemalt/sand.webp) center / cover; } .feld .gespraech { padding: 0 20px; font-size: 14px; }
 .feld[data-ton=karte] { background: linear-gradient(68deg, transparent 47%, #fff 47% 51%, transparent 51%), linear-gradient(-24deg, transparent 40%, #fff 40% 45%, transparent 45%), linear-gradient(-22deg, transparent 72%, #fff 72% 74%, transparent 74%), linear-gradient(70deg, transparent 80%, #fff 80% 82%, transparent 82%), linear-gradient(66deg, transparent 18%, #fff 18% 20%, transparent 20%), #ebebee; }
@@ -67,9 +67,9 @@
 
 /* Was Nello darf, links das Puzzle */
 .darf { display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1fr 1fr; gap: 14px; }
-.darf article, .vier article { display: flex; flex-direction: column; justify-content: space-between; gap: 34px; min-height: 246px; box-sizing: border-box; padding: 24px 24px 26px; border-radius: 26px; background: #f5f5f6; }
-.darf article:first-child { grid-row: 1 / 3; gap: 18px; justify-content: flex-end; padding-top: 0; background: linear-gradient(rgb(245 245 246 / 0) 40%, #f5f5f6 74%), url(/media/gemalt/orbit.webp) 70% 0 / 210% auto #f5f5f6; } .darf article:first-child .zweite { align-self: flex-start; height: 36px; }
-.zeichen { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 13px; background: linear-gradient(#fff, #fbfbfc); box-shadow: inset 0 1px 0 #fff, 0 0 0 .5px rgb(20 20 24 / .05), 0 2px 3px -1px rgb(20 20 24 / .13); } .zeichen > :global(.si) { display: grid; place-items: center; background: none !important; box-shadow: none !important; } .zeichen svg { filter: drop-shadow(0 1px 0 #fff) drop-shadow(0 -.6px .3px rgb(20 20 24 / .38)); } .zeichen svg > g { filter: none; } .zeichen svg g[fill] { display: none; } .zeichen svg g[stroke] { stroke: #8b8b93; stroke-width: 1.8; }
+.darf article, .vier article { display: flex; flex-direction: column; justify-content: space-between; gap: 34px; min-height: 246px; box-sizing: border-box; padding: 24px 24px 26px; border-radius: 26px; background: #f3f4f8; }
+.darf article:first-child { grid-row: 1 / 3; gap: 18px; justify-content: flex-end; padding-top: 0; background: linear-gradient(rgb(243 244 248 / 0) 40%, #f3f4f8 74%), url(/media/gemalt/orbit.webp) 70% 0 / 210% auto #f3f4f8; } .darf article:first-child .zweite { align-self: flex-start; height: 36px; }
+.zeichen { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 13px; background: linear-gradient(170deg, #fff 30%, #eff2f9); box-shadow: inset 0 1.5px 0 #fff, inset 0 -2px 3px rgb(70 90 150 / .1), 0 0 0 .5px rgb(40 55 100 / .07), 0 1px 1.5px rgb(40 55 100 / .12), 0 7px 12px -5px rgb(40 55 100 / .24); } .zeichen > :global(.si) { display: grid; place-items: center; background: none !important; box-shadow: none !important; } .zeichen svg { filter: drop-shadow(0 1px .2px #fff) drop-shadow(0 -.7px .4px rgb(38 54 104 / .5)); } .zeichen svg > g { filter: none; } .zeichen svg g[fill] { display: none; } .zeichen svg g[stroke] { stroke: #8d9ab8; stroke-width: 1.35; }
 .puzzle { position: relative; width: min(318px, 74%); aspect-ratio: 1; margin: 44px auto auto; }
 .puzzle > span { position: absolute; width: 33.333%; height: 33.333%; display: grid; place-items: center; opacity: 0; transform: translate(calc(var(--x) * 46px), calc(var(--y) * 46px)) rotate(calc((var(--x) + var(--y) * .6) * 9deg)); transition: transform .85s cubic-bezier(.25, 1.35, .4, 1), opacity .4s; transition-delay: calc(var(--n) * 95ms); } .puzzle[data-an] > span { opacity: 1; transform: none; }
 .puzzle > span > svg:first-child { position: absolute; left: -30%; top: -30%; width: 160%; height: 160%; overflow: visible; filter: drop-shadow(0 10px 12px rgb(22 34 90 / .16)); } .puzzle > span > svg:first-child > path { fill: #fff; stroke: rgb(22 34 90 / .07); stroke-width: .8; }
@@ -79,7 +79,7 @@
 
 /* Ablauf in fünf Schritten */
 .weit { padding-top: calc(var(--ab) + 40px); padding-bottom: calc(var(--ab) * .7); } .weit h2 { margin-bottom: calc(var(--ab-kopf) + 12px); }
-.film { padding: 14px 14px 26px; border-radius: 26px; background: #f5f5f6; }
+.film { padding: 14px 14px 26px; border-radius: 26px; background: #f3f4f8; }
 .leinwand { position: relative; display: grid; height: clamp(360px, 36vw, 470px); border-radius: 18px; overflow: hidden; background: url(/media/gemalt/orbit.webp) calc(var(--n) * 25%) calc(30% + var(--n) * 12%) / 190% auto; transition: background-position 1.8s cubic-bezier(.4, .1, .15, 1); }
 .leinwand > div { display: grid; place-items: center; animation: szene .8s cubic-bezier(.2, .8, .25, 1) both; } @keyframes szene { from { opacity: 0; transform: translateX(50px) scale(.97); filter: blur(8px); } }
 .reiter { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 26px; padding: 26px 16px 0; } .reiter button { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; }

@@ -10,7 +10,7 @@
 .tasten { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
 .start, .zweite { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 17px; border-radius: 99px; font-size: 14px; font-weight: 580; letter-spacing: -.012em; white-space: nowrap; text-decoration: none; transition: background .2s; }
 .start { background: var(--taste); color: #fff; } .start:hover { background: var(--taste-2); }
-.zweite { background: #efeff1; color: var(--tinte); } .zweite:hover { background: #e5e5e8; }
+.zweite { background: #eceef4; color: var(--tinte); } .zweite:hover { background: #e5e5e8; }
 .kopf a:focus-visible, .rest a:focus-visible, .rest summary:focus-visible { outline: 2px solid var(--blau); outline-offset: 3px; }
 
 /* Bild: eine Ansicht der App im grauen Behälter wie auf der Startseite */
@@ -27,12 +27,12 @@
 /* Tarife wie auf der Preisseite von raylight.app, hell: Karte mit Name oben und Preis unten, Taste darunter, Liste mit Haken */
 .wahl { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 26px; }
 .wahl p { margin: 0; font-size: 16px; font-weight: 470; color: var(--leise); }
-.wahl > div { display: flex; padding: 4px; border-radius: 99px; background: #efeff1; }
+.wahl > div { display: flex; padding: 4px; border-radius: 99px; background: #eceef4; }
 .wahl button { height: 36px; padding: 0 16px; border: 0; border-radius: 99px; background: none; font: inherit; font-size: 14px; font-weight: 580; color: var(--leise); cursor: pointer; }
 .wahl button[aria-pressed=true] { background: #fff; color: var(--tinte); box-shadow: 0 1px 3px rgb(20 24 34 / .14); }
 .wahl button:focus-visible, .spalte a:focus-visible { outline: 2px solid var(--blau); outline-offset: 3px; }
 .tarife { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-.tarif { display: flex; flex-direction: column; min-height: clamp(230px, 20vw, 300px); padding: 26px 28px 24px; border-radius: 22px; background: #f1f1f3; color: var(--tinte); }
+.tarif { display: flex; flex-direction: column; min-height: clamp(230px, 20vw, 300px); padding: 26px 28px 24px; border-radius: 22px; background: #f3f4f8; color: var(--tinte); }
 .tarif[data-vorn] { background: linear-gradient(140deg, #6aa9f7, #2f6fe4 55%, #7fb6fb); color: #fff; }
 .tarif h3 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: clamp(26px, 2.3vw, 34px); line-height: 1.1; font-weight: 470 !important; letter-spacing: -.035em; color: inherit; }
 .tarif h3 i { font-style: normal; padding: 3px 10px; border-radius: 99px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .7); font-size: 14px; font-weight: 560; letter-spacing: -.01em; }
@@ -42,7 +42,7 @@
 .tarif strong span { font-size: 15px; font-weight: 470; letter-spacing: -.01em; color: var(--leise); } .tarif[data-vorn] strong span { color: rgb(255 255 255 / .86); }
 .spalte > a { display: flex; align-items: center; justify-content: center; height: 48px; margin-top: 16px; border-radius: 99px; font-size: 16px; font-weight: 580; letter-spacing: -.012em; text-decoration: none; transition: background .2s; }
 .voll { background: #141414; color: #fff; } .voll:hover { background: #2a2a2e; }
-.rand { box-shadow: inset 0 0 0 1px #d6d6dc; color: var(--tinte); } .rand:hover { background: #f4f4f6; }
+.rand { box-shadow: inset 0 0 0 1px #d6d6dc; color: var(--tinte); } .rand:hover { background: #f3f4f8; }
 .spalte ul { list-style: none; margin: 26px 0 0; padding: 0 6px; display: grid; gap: 14px; }
 .spalte li { position: relative; padding-left: 30px; font-size: 16px; line-height: 1.4; font-weight: 470; color: #38383d; }
 .spalte li::before { content: ""; position: absolute; left: 2px; top: .34em; width: 11px; height: 6px; border: solid #8a8a92; border-width: 0 0 1.8px 1.8px; rotate: -45deg; }
@@ -56,7 +56,7 @@
 .liste a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 6px 40px; padding: 22px 0; border-bottom: 1px solid #e6e6ea; text-decoration: none; color: var(--tinte); }
 .liste b { font-size: 18px; line-height: 1.3; font-weight: 580; letter-spacing: -.022em; } .liste span { font-size: 16px; line-height: 1.55; color: var(--leise); } .liste a:hover b { color: var(--blau); }
 .mehr { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.mehr a { display: inline-flex; align-items: center; height: 38px; padding: 0 15px; border-radius: 99px; background: #efeff1; font-size: 14px; font-weight: 580; text-decoration: none; color: var(--tinte); } .mehr a:hover { background: #e5e5e8; }
+.mehr a { display: inline-flex; align-items: center; height: 38px; padding: 0 15px; border-radius: 99px; background: #eceef4; font-size: 14px; font-weight: 580; text-decoration: none; color: var(--tinte); } .mehr a:hover { background: #e5e5e8; }
 
 /* Fragen */
 .fragen { border-top: 1px solid #e6e6ea; max-width: 920px; }
@@ -69,7 +69,7 @@
 
 /* Kontakt */
 .wege { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.wege a { display: block; padding: 24px 26px; border-radius: 22px; background: #f4f4f6; text-decoration: none; color: var(--tinte); transition: background .2s; } .wege a:hover { background: #ededf0; }
+.wege a { display: block; padding: 24px 26px; border-radius: 22px; background: #f3f4f8; text-decoration: none; color: var(--tinte); transition: background .2s; } .wege a:hover { background: #ededf0; }
 .wege small { display: block; font-size: 15px; font-weight: 560; color: var(--leise); } .wege b { display: block; margin-top: 8px; font-size: 19px; font-weight: 580; letter-spacing: -.022em; overflow-wrap: anywhere; }
 
 .ende { position: relative; display: grid; place-items: center; margin-top: var(--ab); padding: clamp(56px, 9vw, 150px) 16px; overflow: hidden; background: #1c2630; }
