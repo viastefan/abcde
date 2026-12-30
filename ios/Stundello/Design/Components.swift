@@ -366,6 +366,24 @@ struct StatusDot: View {
     }
 }
 
+/// Tipp aufs Gesicht: das Profil der Person als Blatt, über allem, was gerade offen ist.
+private struct FaceTap: ViewModifier {
+    let member: Member?
+    let state: AppState
+    func body(content: Content) -> some View {
+        if let m = member {
+            content.contentShape(Circle()).onTapGesture {
+                Haptics.tap()
+                let page = NavigationStack { PersonProfileView(member: m) }.environmentObject(state).environmentObject(L10n.shared).tint(Palette.primary)
+                let host = UIHostingController(rootView: page)
+                host.modalPresentationStyle = .pageSheet
+                if let sheet = host.sheetPresentationController { sheet.detents = [.large()]; sheet.prefersGrabberVisible = true; sheet.preferredCornerRadius = 34 }
+                LeaveApp.top()?.present(host, animated: true)
+            }
+        } else { content }
+    }
+}
+
 /// Gesicht: Profilbild, wenn die Person eins hat (Web-Regel), sonst Anfangsbuchstaben.
 struct Avatar: View {
     @Environment(\.onCard) private var onCard
@@ -377,6 +395,9 @@ struct Avatar: View {
     var email: String? = nil
     /// Bild-Adresse direkt (z. B. aus Objekt-Crew), sonst Suche über die E-Mail.
     var url: String? = nil
+    /// Ein Tipp aufs Gesicht öffnet das Profil der Person (Stefan, 30.12.2026, 03:16: „egal wo ich ein Profilbild sehe, kann ich immer
+    /// draufklicken"). Aus nur dort, wo das Gesicht reine Zier ist oder sich bewegt.
+    var opens: Bool = true
     /// Plus/Ultra: farbiger, ruhig drehender Ring ums Bild (wie im Web).
     var ring: Bool = false
     /// Grüner „arbeitet gerade“-Punkt: nur im Team (Heute, Team-Liste), nie am eigenen Profilbild im Header.
@@ -409,6 +430,12 @@ struct Avatar: View {
         guard let raw, !raw.isEmpty else { return nil }
         if raw.hasPrefix("http") { return URL(string: raw) }
         return URL(string: raw, relativeTo: AppConfig.baseURL)?.absoluteURL
+    }
+
+    /// Die Person hinter dem Gesicht, wenn sie zur Firma gehört und nicht ich selbst bin: nur dann führt der Tipp ins Profil.
+    private var known: Member? {
+        guard let mail = email?.lowercased(), !mail.isEmpty, mail != state.me?.email.lowercased() else { return nil }
+        return state.company?.members?.items.first { $0.email.lowercased() == mail }
     }
 
     private var fallback: some View {
@@ -447,6 +474,7 @@ struct Avatar: View {
         }
         .animation(.schifta, value: isLive)
         .background { if ring && isPaid { ProRing(size: size, ultra: state.company?.company?.mine == "ultra", url: photoURL) } }
+        .modifier(FaceTap(member: opens ? known : nil, state: state))
         .accessibilityHidden(true)
     }
 }
