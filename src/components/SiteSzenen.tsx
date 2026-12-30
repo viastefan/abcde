@@ -109,7 +109,7 @@ function Block({ themen: THEMEN, k }: { themen: Thema[]; k: "admin" | "worker" }
                       <div>
                         <p className="sz-p">{t(`site.szene.${s.id}.p`).split("**").map((x, j) => (j % 2 ? <b key={j}>{x}</b> : x))}</p>
                         {s.doc && (
-                          <Link href={`/docs/${s.doc}`} className="site-arrow-link" tabIndex={i === aktiv ? 0 : -1}>
+                          <Link prefetch={false} href={`/docs/${s.doc}`} className="site-arrow-link" tabIndex={i === aktiv ? 0 : -1}>
                             {t("site.szene.more")}
                             <span aria-hidden><svg width="6" height="10" viewBox="0 0 6 10" fill="none"><path d="M1 1l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
                           </Link>

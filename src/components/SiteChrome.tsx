@@ -127,7 +127,7 @@ export async function SiteFooter() {
               <ul className="mt-5 flex flex-col gap-3">
                 {col.links.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="transition hover:text-ink">
+                    <Link prefetch={false} href={l.href} className="transition hover:text-ink">
                       {t(l.label)}
                     </Link>
                   </li>
@@ -145,8 +145,8 @@ export async function SiteFooter() {
           <SiteThemeSwitch />
         </div>
         <div className="site-foot-legal flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px] font-medium text-faint">
-          <Link href="/impressum" className="transition-colors hover:text-ink">{t("site.footer.imprint")}</Link>
-          <Link href="/datenschutz" className="transition-colors hover:text-ink">{t("site.footer.privacy")}</Link>
+          <Link prefetch={false} href="/impressum" className="transition-colors hover:text-ink">{t("site.footer.imprint")}</Link>
+          <Link prefetch={false} href="/datenschutz" className="transition-colors hover:text-ink">{t("site.footer.privacy")}</Link>
           <ConsentOpenButton className="transition-colors hover:text-ink" />
         </div>
       </div>

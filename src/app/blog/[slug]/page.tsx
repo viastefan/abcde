@@ -50,7 +50,7 @@ export default async function ArticlePage({ params }: P) {
         {/* Beitrag (Stefan, 23.12.2026): ruhige Lesespalte, Inhaltsverzeichnis daneben, Bilder klein und sauber. Stil: `bga` am Ende von site-head.css. */}
         <article className="bga">
           <header className="bga-kopf">
-            <Link href="/blog" className="bga-zurueck">
+            <Link prefetch={false} href="/blog" className="bga-zurueck">
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden><path d="M8.5 3 4.5 7l4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
               Wissen
             </Link>
@@ -81,7 +81,7 @@ export default async function ArticlePage({ params }: P) {
                         <p className="bga-kasten-l">Kostenlos starten</p>
                         <h3>Schichten, Zeiten und Team in einer App</h3>
                         <p>Stundello hält Beginn, Ende und Pausen am Objekt fest und bereitet den Stundenzettel vor.</p>
-                        <Link href="/register?von=blog-kasten" className="site-btn inline-flex h-11 items-center px-5 text-[15px] font-semibold">Jetzt ausprobieren</Link>
+                        <Link prefetch={false} href="/register?von=blog-kasten" className="site-btn inline-flex h-11 items-center px-5 text-[15px] font-semibold">Jetzt ausprobieren</Link>
                       </div>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <div className="bga-kasten-b" aria-hidden><img src="/media/handy/heute.webp?v=11" alt="" loading="lazy" /></div>
@@ -101,14 +101,14 @@ export default async function ArticlePage({ params }: P) {
               <h2>Stundello ausprobieren</h2>
               <p>Stundello bündelt Schichten, Zeiten und Team für deinen Reinigungsbetrieb in einer App.</p>
             </div>
-            <Link href="/register?von=blog" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Kostenlos starten</Link>
+            <Link prefetch={false} href="/register?von=blog" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Kostenlos starten</Link>
           </section>
           <section className="bga-mehr">
             <h2>Weiterlesen</h2>
             <ul className="bgk">
               {more.map((m) => (
                 <li key={m.slug}>
-                  <Link href={`/blog/${m.slug}`}>
+                  <Link prefetch={false} href={`/blog/${m.slug}`}>
                     <BlogBild src={m.img} />
                     <span className="bgk-tx">
                       <p className="bgl-meta"><span className="bga-tag">{m.tag}</span><time dateTime={m.iso}>{m.date}</time></p>

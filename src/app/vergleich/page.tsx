@@ -62,8 +62,8 @@ export default function VergleichPage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <div className="sbn">
           <SbnKopf h1={<>Besser als Zettel, Excel und Chatgruppe.</>} text="Für die Leitung im Reinigungsbetrieb: was im Alltag bisher hakt und wie Stundello es löst.">
-            <Link href="/register?von=vergleich" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Kostenlos starten</Link>
-            <Link href="/wechsel" className="sbn-link">Wechsel zu Stundello</Link>
+            <Link prefetch={false} href="/register?von=vergleich" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Kostenlos starten</Link>
+            <Link prefetch={false} href="/wechsel" className="sbn-link">Wechsel zu Stundello</Link>
           </SbnKopf>
 
           <SbnRahmen>

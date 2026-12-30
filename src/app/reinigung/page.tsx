@@ -81,8 +81,8 @@ export default function ReinigungPage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <div className="sbn">
           <SbnKopf h1={<>Geplant. Gestartet. Nachgewiesen.</>} text="Putzpläne, Rundgänge und Zeiten: eine App für deinen ganzen Betrieb, vom ersten Objekt bis zum Stundenzettel.">
-            <Link href="/register?von=reinigung" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Kostenlos starten</Link>
-            <Link href="/ablauf" className="sbn-link">So funktioniert es</Link>
+            <Link prefetch={false} href="/register?von=reinigung" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Kostenlos starten</Link>
+            <Link prefetch={false} href="/ablauf" className="sbn-link">So funktioniert es</Link>
           </SbnKopf>
 
           <figure className="rgn-buehne">
@@ -125,8 +125,8 @@ export default function ReinigungPage() {
               <p>Schick uns deinen heutigen Plan. Im Wechsel-Check zeigen wir dir, wie er in Stundello aussieht, und richten die ersten Objekte mit dir ein. Kostenlos.</p>
             </div>
             <div className="sbn-acts">
-              <Link href="/wechsel" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">So läuft der Wechsel</Link>
-              <Link href="/vergleich" className="sbn-link">Zum Vergleich</Link>
+              <Link prefetch={false} href="/wechsel" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">So läuft der Wechsel</Link>
+              <Link prefetch={false} href="/vergleich" className="sbn-link">Zum Vergleich</Link>
             </div>
           </section>
           <SbnMehr links={[["/gebaeudereinigung", "Gebäudereinigung"], ["/sicherheit", "Sicherheit und Garantie"], ["/preise", "Preise"]]} />

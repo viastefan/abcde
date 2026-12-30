@@ -38,12 +38,12 @@ export default async function NewsletterPage({ searchParams }: { searchParams: P
               <h1>{stand ? t(`site.nl.s.${stand}.h`) : t("site.nl.h")}</h1>
               <p className="nls-lead">{stand ? t(`site.nl.s.${stand}.p`) : t("site.nl.p")}</p>
               {fertig ? (
-                <Link href="/" className="site-btn nls-heim inline-flex h-12 items-center px-6 text-[15px] font-semibold transition">{t("site.nl.heim")}</Link>
+                <Link prefetch={false} href="/" className="site-btn nls-heim inline-flex h-12 items-center px-6 text-[15px] font-semibold transition">{t("site.nl.heim")}</Link>
               ) : (
                 <>
                   <NewsletterForm className="nl-gross" />
                   {/* Die Menschen dahinter (Stefan, 26.12.2026: „echte Menschen Bilder einfügen") */}
-                  <Link href="/unternehmen#team" className="nls-leute">
+                  <Link prefetch={false} href="/unternehmen#team" className="nls-leute">
                     <span aria-hidden>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src="/images/stefan-480w.webp" alt="" width={44} height={44} />

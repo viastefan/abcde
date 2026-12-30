@@ -20,7 +20,7 @@ export default function WechselCta({ className = "" }: { className?: string }) {
       >
         {t("site.wx.cta")}
       </button>
-      <Link href="/kontakt" className="inline-flex items-center text-[16px] font-bold text-ink transition hover:opacity-70">
+      <Link prefetch={false} href="/kontakt" className="inline-flex items-center text-[16px] font-bold text-ink transition hover:opacity-70">
         {t("site.wx.ctaKontakt")}<Spitze />
       </Link>
     </div>

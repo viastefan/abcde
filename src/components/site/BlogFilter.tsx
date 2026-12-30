@@ -28,7 +28,7 @@ export default function BlogFilter({ liste }: { liste: BlogKarte[] }) {
         ))}
       </div>
       {erst && (
-        <Link href={`/blog/${erst.slug}`} className="bgl-erst">
+        <Link prefetch={false} href={`/blog/${erst.slug}`} className="bgl-erst">
           <BlogBild src={erst.img} gross />
           <span className="bgl-erst-tx">
             {meta(erst)}
@@ -41,7 +41,7 @@ export default function BlogFilter({ liste }: { liste: BlogKarte[] }) {
       <ul className="bgk">
         {rest.map((a) => (
           <li key={a.slug}>
-            <Link href={`/blog/${a.slug}`}>
+            <Link prefetch={false} href={`/blog/${a.slug}`}>
               <BlogBild src={a.img} />
               <span className="bgk-tx">
                 {meta(a)}

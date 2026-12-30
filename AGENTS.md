@@ -564,6 +564,15 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - Ein geplanter Einsatz startet an seinem Tag. Wer das Objekt selbst wählt, arbeitet heute außer Plan dort.
 - Prüfung: `node scripts/startgate-check.mjs` gegen einen Server mit frischem Datenordner (45 Schritte).
 
+## Anfragen an den Server sparen (Stefan, 30.12.2026: 13 Millionen Anfragen, 85 € Nachzahlung)
+- Jede Anfrage an Vercel zählt, auch Bilder, Programmteile und vorab geladene Seiten. Ziel: höchstens 20 $ im Monat.
+- **Wiederkehrende Abrufe nur über `everyActive` (`src/lib/active.ts`)**, nie `setInterval` mit `fetch`. Normale Abrufe laufen höchstens alle 90 Sekunden und ruhen nach 60 Sekunden ohne Berührung. `live` (dritter Wert `true`) nur, wo das Zusehen der Zweck ist: Team live, offener Chat, wartende Freigabe.
+- Gemessen am 30.12. (lokal, Leitung): vorher 28 Anfragen je Minute im unbenutzten Fenster, jetzt 0. Bei Benutzung 13 je Minute. Nachmessen: `node scripts/anfragen-messen.mjs`.
+- **Links laden nichts vorab: jedes `<Link>` trägt `prefetch={false}`.** Die Startseite lud pro Besuch 27 Seiten vorab.
+- iPhone und Android: „Heute" fragt einmal je Minute, nie schneller. Keine Schleife unter 30 Sekunden außer im offenen Chat und bei einer wartenden Freigabe.
+- Die App wird nie in die Website eingebettet (kein iframe mit `/demo-start`): jedes eingebettete Fenster fragt wie eine offene App.
+- **Getestet wird lokal** (`/tmp/prod.sh`, Port 3415). Die Live-Seite nur ansehen, wenn Stefan es verlangt, und dann einzelne Seiten, keine Durchgänge.
+
 ## Vercel: nichts geht automatisch live (Stefan, 27.12.2026, Kosten)
 
 - Ein Push löst **keinen** Build aus (`git.deploymentEnabled: false` in `vercel.json`). Diese Zeile nie ändern und nichts anderes einbauen, das Builds startet.

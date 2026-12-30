@@ -224,7 +224,7 @@ export default function InviteLandingPage() {
                   >
                     Link kopieren
                   </button>
-                  <Link href="/app" className="mt-2 flex w-full items-center justify-center rounded-full py-3 text-base font-semibold text-soft">
+                  <Link prefetch={false} href="/app" className="mt-2 flex w-full items-center justify-center rounded-full py-3 text-base font-semibold text-soft">
                     Zur App
                   </Link>
                 </>
@@ -233,7 +233,7 @@ export default function InviteLandingPage() {
                   <p className="mt-5 rounded-2xl bg-fill px-4 py-3 text-center text-sm text-soft">
                     Du bist bereits Mitglied dieser Firma.
                   </p>
-                  <Link
+                  <Link prefetch={false}
                     href="/app"
                     className="mt-4 flex w-full items-center justify-center rounded-full bg-ink py-3 text-base font-semibold text-white transition hover:bg-ink/70"
                   >
@@ -308,7 +308,7 @@ export default function InviteLandingPage() {
                   <button type="submit" disabled={busy || loginCode.length !== 6} className={`${mainBtn} mt-5`}>
                     {busy ? <>{spinner}Einen Moment …</> : `Anmelden und „${info.companyName}" beitreten`}
                   </button>
-                  <Link href={mailLoginHref} className="mt-2 flex w-full items-center justify-center rounded-full py-3 text-base font-semibold text-soft">
+                  <Link prefetch={false} href={mailLoginHref} className="mt-2 flex w-full items-center justify-center rounded-full py-3 text-base font-semibold text-soft">
                     Code neu anfordern
                   </Link>
                 </form>
@@ -358,7 +358,7 @@ export default function InviteLandingPage() {
                   <p className="mt-3 text-center text-[14px] leading-[1.5] text-soft">
                     Der Code steht in der Einladung an <strong className="font-semibold text-ink">{info.invitedEmail}</strong>. Damit legst du dein eigenes Konto an und bist gleich im Team. Ein Passwort brauchst du nicht. Du landest nie im Konto von {info.inviterName}.
                   </p>
-                  <Link
+                  <Link prefetch={false}
                     href={mailLoginHref}
                     className={
                       codeDead
@@ -394,7 +394,7 @@ export default function InviteLandingPage() {
                 </>
               ) : (
                 <>
-                  <Link
+                  <Link prefetch={false}
                     href={`/login?invite=${token}${info.invitedEmail ? `&id=${encodeURIComponent(info.invitedEmail)}` : ""}`}
                     className="mt-6 flex w-full items-center justify-center rounded-full bg-ink py-3.5 text-base font-semibold text-white transition hover:bg-ink/70"
                   >
@@ -433,7 +433,7 @@ export default function InviteLandingPage() {
         </div>
 
         <p className="animate-rise mt-8 text-center text-sm text-soft" style={{ animationDelay: "180ms" }}>
-          <Link href="/" className="font-medium text-link underline underline-offset-4">
+          <Link prefetch={false} href="/" className="font-medium text-link underline underline-offset-4">
             Was ist {BRAND.name}?
           </Link>
         </p>

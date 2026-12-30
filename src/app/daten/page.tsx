@@ -70,8 +70,8 @@ export default function DatenPage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <div className="sbn">
           <SbnKopf h1={<>Wo deine Daten liegen.</>} text="Offen gelegt: Speicherort, Dienstleister, was die KI erhält und wie du alles als PDF herunterlädst.">
-            <Link href="/register?von=daten" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Kostenlos starten</Link>
-            <Link href="/datenschutz" className="sbn-link">Datenschutz im Wortlaut</Link>
+            <Link prefetch={false} href="/register?von=daten" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Kostenlos starten</Link>
+            <Link prefetch={false} href="/datenschutz" className="sbn-link">Datenschutz im Wortlaut</Link>
           </SbnKopf>
 
           <SbnRahmen className="dtn-weg">

@@ -197,7 +197,7 @@ function UmzugPopup({ onClose }: { onClose: () => void }) {
           ))}
         </ol>
         <div className="kp-pop-act">
-          <Link href="/register?von=umzug" className="kp-btn">{t("site.uz.btn")}</Link>
+          <Link prefetch={false} href="/register?von=umzug" className="kp-btn">{t("site.uz.btn")}</Link>
           <small>{t("site.uz.note")}</small>
         </div>
       </div>
@@ -236,7 +236,7 @@ export default function SiteKompakt() {
             <h2 className="uzb-h">{t("site.uz.h2a")}</h2>
             <p className="uzb-p">{t("site.uz.band")}</p>
             <div className="uzb-acts">
-              <Link href="/wechsel" prefetch className="kp-btn">{t("site.uz.btn")}</Link>
+              <Link href="/wechsel" prefetch={false} className="kp-btn">{t("site.uz.btn")}</Link>
               <button type="button" className="kp-more" onClick={() => setPop(true)}>{t("site.uz.pop.btn")}</button>
             </div>
           </div>

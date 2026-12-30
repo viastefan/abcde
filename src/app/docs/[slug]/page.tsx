@@ -60,9 +60,9 @@ export default async function DocSlugPage({
         <article className="bga">
           <header className="bga-kopf">
             <nav aria-label="Brotkrumen" className="dh-crumb">
-              <Link href="/docs">Hilfe</Link>
+              <Link prefetch={false} href="/docs">Hilfe</Link>
               <span aria-hidden>›</span>
-              <Link href={`/docs/kollektion/${page.group.id}`}>{page.group.title}</Link>
+              <Link prefetch={false} href={`/docs/kollektion/${page.group.id}`}>{page.group.title}</Link>
             </nav>
             <h1>{page.title}</h1>
             <p className="bga-lead">{page.intro}</p>

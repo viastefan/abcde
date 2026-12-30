@@ -54,7 +54,7 @@ export default function StadtSeite({ s }: { s: Stadt }) {
         {/* Stadt-Seite im selben Bild wie die Wissen-Beiträge (Stefan, 23.12.2026): Lesespalte, Inhaltsverzeichnis, Foto in festem Rahmen. */}
         <article className="bga">
           <header className="bga-kopf">
-            <Link href="/blog" className="bga-zurueck">
+            <Link prefetch={false} href="/blog" className="bga-zurueck">
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden><path d="M8.5 3 4.5 7l4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
               Wissen
             </Link>
@@ -96,13 +96,13 @@ export default function StadtSeite({ s }: { s: Stadt }) {
               <p>Stundello bündelt Schichten, Zeiten und Team für deinen Reinigungsbetrieb in einer App.</p>
             </div>
             <div className="bga-los-acts">
-              <Link href="/demo-start" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Neu testen</Link>
-              <Link href="/preise" className="bga-zweit">Preise ansehen</Link>
+              <Link prefetch={false} href="/demo-start" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Neu testen</Link>
+              <Link prefetch={false} href="/preise" className="bga-zweit">Preise ansehen</Link>
             </div>
           </section>
           <section className="bga-mehr">
             <h2>Auch in diesen Städten</h2>
-            <div className="st-chips">{nah.map((x) => <Link key={x.slug} href={`/blog/${stadtSlug(x)}`}>{x.name}</Link>)}<Link href="/blog#staedte">Alle Städte</Link></div>
+            <div className="st-chips">{nah.map((x) => <Link prefetch={false} key={x.slug} href={`/blog/${stadtSlug(x)}`}>{x.name}</Link>)}<Link prefetch={false} href="/blog#staedte">Alle Städte</Link></div>
           </section>
         </article>
         <SiteFooter />
@@ -119,7 +119,7 @@ export function StadtListe() {
       {COUNTRIES.map((c) => (
         <div key={c.id}>
           <h3>{c.name}</h3>
-          <div className="st-chips">{STAEDTE.filter((s) => s.region.country === c.id).sort((x, y) => x.name.localeCompare(y.name, "de")).map((s) => <Link key={s.slug} href={`/blog/${stadtSlug(s)}`}>{s.name}</Link>)}</div>
+          <div className="st-chips">{STAEDTE.filter((s) => s.region.country === c.id).sort((x, y) => x.name.localeCompare(y.name, "de")).map((s) => <Link prefetch={false} key={s.slug} href={`/blog/${stadtSlug(s)}`}>{s.name}</Link>)}</div>
         </div>
       ))}
     </section>

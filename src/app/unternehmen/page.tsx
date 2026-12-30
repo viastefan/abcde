@@ -98,7 +98,7 @@ export default function UnternehmenPage() {
                 <span className="un-koepfe-tx"><b>Ein Projekt von Forma SI</b>Stefan und Ramon leiten Stundello und sind persönlich ansprechbar für deinen Betrieb.</span>
               </a>
               <div className="un-acts">
-                <Link href="/kontakt" className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[15px] font-bold">Mit uns sprechen</Link>
+                <Link prefetch={false} href="/kontakt" className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[15px] font-bold">Mit uns sprechen</Link>
                 <a href="#team" className="site-arrow-link">Das Team<Spitze /></a>
               </div>
             </div>
@@ -186,7 +186,7 @@ export default function UnternehmenPage() {
               {FAKTEN.map(([k, v]) => (
                 <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
               ))}
-              <div><dt>Kontakt</dt><dd><Link href="/kontakt">Schreib uns</Link></dd></div>
+              <div><dt>Kontakt</dt><dd><Link prefetch={false} href="/kontakt">Schreib uns</Link></dd></div>
             </dl>
           </section>
 
@@ -206,8 +206,8 @@ export default function UnternehmenPage() {
           <section className="un-sek un-ende un-rein">
             <h2>Lern uns kennen. <span>Oder fang einfach an.</span></h2>
             <div className="un-acts">
-              <Link href="/register?von=unternehmen" className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[15px] font-bold">Kostenlos starten</Link>
-              <Link href="/kontakt" className="site-arrow-link">Mit uns sprechen<Spitze /></Link>
+              <Link prefetch={false} href="/register?von=unternehmen" className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[15px] font-bold">Kostenlos starten</Link>
+              <Link prefetch={false} href="/kontakt" className="site-arrow-link">Mit uns sprechen<Spitze /></Link>
             </div>
           </section>
 

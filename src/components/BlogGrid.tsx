@@ -38,7 +38,7 @@ export default function BlogGrid({ limit }: { limit?: number }) {
   return (
     <div className={`blog-grid grid gap-5 sm:grid-cols-2 ${limit ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
       {items.map((g) => (
-        <Link
+        <Link prefetch={false}
           key={g.href}
           href={g.href}
           className="group overflow-hidden rounded-card bg-fill transition duration-300 hover:-translate-y-1 hover:shadow-card"

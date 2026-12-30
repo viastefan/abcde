@@ -325,8 +325,8 @@ function Reise() {
           <h1><span>{t("site.mp.h")}</span> <span>{t("site.mp.hp")}</span></h1>
           <p>{t("site.mp.p")}</p>
           <div className="mz-acts">
-            <Link href="/register?von=marktplatz" className="mf-t is-voll">{t("site.mp.join")}</Link>
-            <Link href="/demo-start?as=free" className="mf-t">{t("site.mp.try")}</Link>
+            <Link prefetch={false} href="/register?von=marktplatz" className="mf-t is-voll">{t("site.mp.join")}</Link>
+            <Link prefetch={false} href="/demo-start?as=free" className="mf-t">{t("site.mp.try")}</Link>
           </div>
         </div>
       </div>

@@ -226,12 +226,12 @@ export default function DatenschutzPage() {
         ))}
         <p className="mt-4 text-[15px] leading-[1.6] text-soft">
           Mehr zur Prüfsicherheit:{" "}
-          <Link href="/sicherheit" className="font-semibold text-primary transition hover:text-primary/75">
+          <Link prefetch={false} href="/sicherheit" className="font-semibold text-primary transition hover:text-primary/75">
             So bleibt dein Nachweis fälschungssicher<Spitze />
           </Link>
           <br />
           Konto loswerden:{" "}
-          <Link href="/konto-loeschen" className="font-semibold text-primary transition hover:text-primary/75">
+          <Link prefetch={false} href="/konto-loeschen" className="font-semibold text-primary transition hover:text-primary/75">
             So löschst du dein Konto<Spitze />
           </Link>
         </p>

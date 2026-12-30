@@ -44,7 +44,7 @@ export default function DocsPage() {
         <h2 className="dn-sec">Alle Kollektionen</h2>
         <div className="dn-cols">
           {DOC_GROUPS.map((g) => (
-            <Link key={g.id} href={`/docs/kollektion/${g.id}`} className="dn-col">
+            <Link prefetch={false} key={g.id} href={`/docs/kollektion/${g.id}`} className="dn-col">
               <span className="dn-col-ic">
                 <SiteIcon name={ICO[g.id] ?? "home"} size={40} />
               </span>

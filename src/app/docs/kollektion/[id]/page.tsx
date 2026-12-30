@@ -56,7 +56,7 @@ export default async function DocsKollektionPage({
       <SiteHeader />
       <main className="dn-koll">
         <nav aria-label="Brotkrumen" className="dh-crumb">
-          <Link href="/docs">Hilfe</Link>
+          <Link prefetch={false} href="/docs">Hilfe</Link>
           <span aria-hidden>›</span>
           <span aria-current="page">{group.title}</span>
         </nav>

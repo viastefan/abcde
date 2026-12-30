@@ -475,7 +475,7 @@ export default function SiteChat() {
               {step === "done" && (
                 <div className="flex flex-col gap-2">
                   {topic === "app-testen" && (
-                    <Link
+                    <Link prefetch={false}
                       href="/register"
                       className="rounded-full bg-ink py-3 text-center text-[15px] font-semibold text-paper transition hover:opacity-90"
                     >

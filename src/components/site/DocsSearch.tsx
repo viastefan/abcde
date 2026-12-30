@@ -121,7 +121,7 @@ export default function DocsSearch({ index }: { index: DocsIndexItem[] }) {
           {hits.length === 0 && <li className="dh-sx-none">Nichts gefunden. Frag uns direkt, wir antworten persönlich.</li>}
           {hits.map((h, i) => (
             <li key={h.slug}>
-              <Link href={`/docs/${h.slug}`} onClick={() => setOpen(false)} onMouseEnter={() => setSel(i)} className={`dh-sx-a${i === sel ? " is-on" : ""}`}>
+              <Link prefetch={false} href={`/docs/${h.slug}`} onClick={() => setOpen(false)} onMouseEnter={() => setSel(i)} className={`dh-sx-a${i === sel ? " is-on" : ""}`}>
                 <b>{h.title}</b>
                 <small>{h.group}</small>
               </Link>

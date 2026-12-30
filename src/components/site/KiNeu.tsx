@@ -289,7 +289,7 @@ export function KiTarife({ preise }: { preise: { free: string; team: string; ult
         ))}
       </div>
       <div className="kx-tf-link">
-        <Link href="/preise" className="site-arrow-link">{t("site.kx.tf.all")}<Spitze /></Link>
+        <Link prefetch={false} href="/preise" className="site-arrow-link">{t("site.kx.tf.all")}<Spitze /></Link>
       </div>
     </section>
   );

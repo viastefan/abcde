@@ -121,13 +121,13 @@ export default function ServiceSection() {
             >
               E-Mail
             </a>
-            <Link
+            <Link prefetch={false}
               href="/kontakt"
               className="rounded-full bg-fill px-4 py-2 text-[14px] font-semibold transition hover:bg-line"
             >
               Rückruf anfragen
             </Link>
-            <Link href="/faq" className="px-2 text-[14px] font-semibold text-primary">
+            <Link prefetch={false} href="/faq" className="px-2 text-[14px] font-semibold text-primary">
               Häufige Fragen →
             </Link>
           </div>
@@ -148,7 +148,7 @@ export default function ServiceSection() {
             Verarbeitung nach DSGVO — deine Daten gehören dir, Löschung jederzeit.
           </p>
         </article>
-        <Link
+        <Link prefetch={false}
           href="/sicherheit"
           className="group rounded-card bg-fill p-7 transition hover:bg-fill"
         >

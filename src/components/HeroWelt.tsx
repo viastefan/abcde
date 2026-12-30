@@ -76,7 +76,7 @@ export default function HeroWelt() {
               })()}
             </p>
             <div className="welt-acts">
-              <Link href="/konnektoren" className="welt-link">{t("site.welt.link")} <span aria-hidden>›</span></Link>
+              <Link prefetch={false} href="/konnektoren" className="welt-link">{t("site.welt.link")} <span aria-hidden>›</span></Link>
               <EinzugsButton />
             </div>
           </div>

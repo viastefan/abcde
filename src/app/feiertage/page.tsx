@@ -84,8 +84,8 @@ export default function FeiertagePage() {
               <p>Stundello führt die Feiertage deines Bundeslands oder Kantons im Dienstplan.</p>
             </div>
             <div className="bga-los-acts">
-              <Link href="/register?von=feiertage" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Kostenlos starten</Link>
-              <Link href="/funktionen" className="bga-zweit">Funktionen ansehen</Link>
+              <Link prefetch={false} href="/register?von=feiertage" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Kostenlos starten</Link>
+              <Link prefetch={false} href="/funktionen" className="bga-zweit">Funktionen ansehen</Link>
             </div>
           </section>
         </article>

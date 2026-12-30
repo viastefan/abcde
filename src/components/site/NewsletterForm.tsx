@@ -31,7 +31,7 @@ export default function NewsletterForm({ className = "" }: { className?: string 
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("site.nl.ph")} aria-label={t("site.nl.ph")} autoComplete="email" inputMode="email" maxLength={254} />
         <button type="submit" disabled={stand === "sendet"}>{t("site.nl.btn")}</button>
       </div>
-      <label className="nl-ja"><input type="checkbox" checked={ja} onChange={(e) => setJa(e.target.checked)} /><span>{t("site.nl.ja")} <Link href="/datenschutz">{t("site.nl.ds")}</Link></span></label>
+      <label className="nl-ja"><input type="checkbox" checked={ja} onChange={(e) => setJa(e.target.checked)} /><span>{t("site.nl.ja")} <Link prefetch={false} href="/datenschutz">{t("site.nl.ds")}</Link></span></label>
       {hinweis && <p className="nl-hinweis" role="alert">{hinweis}</p>}
     </form>
   );
