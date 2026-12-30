@@ -206,3 +206,4 @@ Reihenfolge: Server und Web lokal mit Prüfskript, dann iPhone, dann Android.
 - [x] M34 (05:09) Karte im Profil: sechs Farbwelten (Himmel, Lagune, Flieder, Koralle, Wiese, Abend) zum Antippen unter der Karte; ohne Wahl bekommt jede Person eine aus dem Namen. Wahl bleibt auf dem Gerät. iPhone gebaut, nicht am Gerät gesehen. Offen: Wahl am Server speichern (damit andere sie sehen), Web, Android.
 - [ ] M35 (05:09) Gestapelte Karten oben auf Heute: sind noch drin, erscheinen aber erst ab der vierten Meldung. Stefan fand den Stapel gut: schon ab zwei Meldungen stapeln?
 - [ ] M36 (05:12) Schicht beenden hat noch das alte Design. Alles seit dem 28.12. zusammenführen und abarbeiten (Auftrag an ein Team aus 10 Agenten über Nacht, 05:11).
+- [ ] M37 (05:17) Was passiert, wenn die Leitung ein Objekt kündigt, löscht oder aufgibt, Mitarbeiter umverteilt oder kündigt: im System groß ausarbeiten, auch rechtlich.
