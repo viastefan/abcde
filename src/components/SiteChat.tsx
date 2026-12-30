@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { captureSource } from "@/lib/source";
+import NelloEcke from "@/components/site/NelloEcke";
 import { useT } from "@/lib/i18n/client";
 
 /**
@@ -305,6 +306,8 @@ export default function SiteChat() {
 
   return (
     <>
+      {!open && <NelloEcke onClick={() => setOpen(true)} />}
+
       {!open && teaser && (
         <div className="teaser-in fixed bottom-[4.75rem] right-4 z-[60] w-[min(17.5rem,calc(100vw-2rem))] sm:bottom-[5.75rem] sm:right-6">
           <button

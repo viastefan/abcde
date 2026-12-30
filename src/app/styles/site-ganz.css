@@ -20,8 +20,63 @@ html:not(.dark) .site-scope main .hero-fluss > .fluss-grund {
 html:not(.dark) .site-scope main .hero-fluss .hbn-stage { background: transparent !important; overflow: visible; }
 html:not(.dark) .site-scope main .hero-fluss .hbn-stage > .hbn-bg { display: none !important; }
 @media (max-width: 720px) {
-  html:not(.dark) .site-scope main .hero-fluss > .hero-rauch { display: none !important; }
-html.dark .site-scope main .hero-fluss > .fluss-grund { display: none; }
-html:not(.dark) .site-scope main .hero-fluss > .fluss-grund {
-  position: absolute !important; z-index: 0 !important; display: block; pointer-events: none; border-radius: 0 0 24px 24px; }
+  html:not(.dark) .site-scope main .hero-fluss > .fluss-grund { border-radius: 0 0 24px 24px; }
+}
+
+/* Für Ihre Branche: ein großer und drei kleine Kästen, jeder für sich (.sg-br). */
+.site-scope .sg-br { --sg-ink: #141414; --sg-mut: #666; --sg-karte: #fff; --sg-linie: rgb(0 0 0 / .06); width: min(1200px, 92vw); margin: 0 auto; padding: var(--sec) 0; color: var(--sg-ink); }
+html.dark .site-scope .sg-br { --sg-ink: #f5f6f8; --sg-mut: rgb(255 255 255 / .66); --sg-karte: rgb(255 255 255 / .06); --sg-linie: rgb(255 255 255 / .1); }
+.site-scope main .sg-br h2 { margin: 0 0 28px; font-size: clamp(30px, 4vw, 48px); line-height: 1.08; letter-spacing: -.035em; color: var(--sg-ink); text-wrap: balance; }
+.site-scope .sg-br-raster { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: repeat(3, minmax(160px, auto)); gap: 16px; }
+.site-scope .sg-br-kasten { min-width: 0; overflow: hidden; border-radius: 16px; background: var(--sg-karte); border: 1px solid var(--sg-linie); color: var(--sg-ink); }
+.site-scope .sg-br-gross { grid-row: 1 / -1; display: flex; flex-direction: column; }
+.site-scope .sg-br-gross img { display: block; flex: 1 1 0; width: 100%; min-height: 260px; object-fit: cover; }
+.site-scope .sg-br-fuss { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px 22px; }
+.site-scope main .sg-br h3 { margin: 0; font-size: 20px; line-height: 1.25; letter-spacing: -.02em; color: var(--sg-ink); }
+.site-scope main .sg-br p { margin: 4px 0 0; font-size: 15px; line-height: 1.45; color: var(--sg-mut); }
+.site-scope .sg-br-taste { display: inline-flex; flex: none; align-items: center; justify-content: center; height: 46px; padding: 0 24px; border-radius: 999px; font-size: 15px; font-weight: 650; }
+.site-scope .sg-br-klein { display: grid; grid-template-columns: 42% minmax(0, 1fr); align-items: stretch; transition: transform .35s cubic-bezier(.32, .72, 0, 1); }
+.site-scope .sg-br-klein:hover { transform: translateY(-2px); }
+.site-scope .sg-br-klein img { display: block; width: 100%; height: 100%; min-height: 0; aspect-ratio: 4 / 3; object-fit: cover; }
+.site-scope .sg-br-klein > span { display: flex; flex-direction: column; justify-content: center; padding: 18px 20px; }
+@media (max-width: 860px) {
+  .site-scope .sg-br-raster { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 12px; }
+  .site-scope .sg-br-gross { grid-row: auto; }
+  .site-scope .sg-br-gross img { flex: none; min-height: 0; height: auto; aspect-ratio: 3 / 2; }
+  .site-scope .sg-br-fuss { padding: 18px; }
+  .site-scope .sg-br-klein { grid-template-columns: 38% minmax(0, 1fr); }
+  .site-scope .sg-br-klein img { aspect-ratio: 1; }
+  .site-scope .sg-br-klein > span { padding: 14px 16px; }
+  .site-scope main .sg-br h3 { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .site-scope .sg-br-klein { transition: none; } .site-scope .sg-br-klein:hover { transform: none; } }
+
+/* Nello unten rechts, nur am Rechner (.sg-nello). Frei, ohne Kreis und Kasten dahinter. */
+.site-scope .sg-nello { display: none; }
+@media (min-width: 1024px) {
+  .site-scope .sg-nello { display: grid; place-items: center; position: fixed; right: 26px; bottom: 26px; z-index: 55; width: 68px; height: 68px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; outline: none; filter: drop-shadow(0 10px 18px rgb(31 92 168 / .32)); animation: sg-schweben 5.5s ease-in-out infinite alternate; }
+  .site-scope .sg-nello > * { transition: transform .35s cubic-bezier(.32, .72, 0, 1); }
+  .site-scope .sg-nello:hover > *, .site-scope .sg-nello:focus-visible > * { transform: scale(1.09); }
+}
+@keyframes sg-schweben { from { transform: translateY(0); } to { transform: translateY(-9px); } }
+@media (prefers-reduced-motion: reduce) { .site-scope .sg-nello { animation: none !important; } .site-scope .sg-nello > * { transition: none; } }
+
+/* Unternehmen: ein großes Bild, Namen und Rollen im Text daneben (.sg-gr). */
+.site-scope .sg-gr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: center; }
+.site-scope .sg-gr-bild { display: block; width: 100%; height: auto; border-radius: 16px; }
+.site-scope .sg-gr-namen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 24px 0 0; padding: 0; list-style: none; }
+.site-scope .sg-gr-namen li { display: flex; flex-direction: column; font-size: 13px; line-height: 18px; color: var(--sx-mut); }
+.site-scope .sg-gr-namen b { margin-bottom: 2px; font-size: 16px; line-height: 22px; font-weight: 620; color: var(--sx-ink); }
+@media (max-width: 860px) {
+  .site-scope .sg-gr { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}
+
+/* Der Store-Hinweis rückt am Rechner neben die Kugel; solange der Chat offen ist, weicht er. */
+@media (min-width: 1024px) {
+  html:not(#_):not(#__):not(#___) .site-scope:has(.sg-nello) .storebar { right: 112px !important; }
+  html:not(#_):not(#__):not(#___) .site-scope:has(.site-chat__panel) .storebar { display: none !important; }
+}
+/* Handy: das Gerät steht ganz auf dem blauen Grund und läuft nicht über die Kante. */
+@media (max-width: 860px) {
+  html:not(.dark) .site-scope main .hero-fluss { padding-bottom: 92px; }
 }
