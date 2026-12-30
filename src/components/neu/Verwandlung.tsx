@@ -64,7 +64,8 @@ export default function Verwandlung({ children, aria, app, locale }: { children:
       // Am Handy zieht erst das Glasblatt mit dem Text ganz über Nello weg, dann beginnt die Verwandlung.
       const ab = klein ? K.offsetHeight * 0.6 : 0;
       const p = strecke > ab ? klemm((-W.getBoundingClientRect().top - ab) / (strecke - ab)) : 0;
-      return ruhig.matches ? (p < 0.4 ? 0 : 1) : p;
+      // Nach zwei Dritteln der Strecke ist das Fenster ganz offen und bleibt im letzten Drittel stehen: mittig unter der Kopfzeile, alle vier Ecken des Behälters sichtbar (Stefan, 30.12.2026, 19 Uhr).
+      return ruhig.matches ? (p < 0.3 ? 0 : 1) : klemm(p / 0.66);
     };
 
     const zeichnen = (v: number) => {
