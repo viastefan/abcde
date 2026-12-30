@@ -1,0 +1,27 @@
+/*
+ * Gemeinsame Regeln für die Website (30.12.2026). Eigenes Präfix, nur unter .site-scope, nie mit App-Klassen geteilt.
+ *
+ * .hero-fluss: Kopf und Bühne der Startseite stehen auf EINEM fließenden Grund: oben das helle Papier, in der Mitte ein
+ * dezenter Hauch Rosa, unten unser Blau (#4B9BF0), darüber feine helle Wellenlinien. Das Fenster der Bühne steht direkt
+ * darauf, ohne eigene Karte dahinter. Nur hell; dunkel bleibt der bisherige Kopf.
+ */
+html:not(.dark) .site-scope main .hero-fluss { padding-bottom: clamp(40px, 6vw, 88px); }
+html:not(.dark) .site-scope main .hero-fluss > .hero-rauch { display: none !important; }
+html.dark .site-scope main .hero-fluss > .fluss-grund { display: none; }
+html:not(.dark) .site-scope main .hero-fluss > .fluss-grund {
+  position: absolute !important; z-index: 0 !important; display: block; pointer-events: none;
+  inset: -90px 0 0 !important; height: auto !important; -webkit-mask-image: none !important; mask-image: none !important; border-radius: 0 0 36px 36px;
+  background:
+    url("/media/fluss-linien.svg") center bottom / 100% 78% no-repeat,
+    radial-gradient(46% 20% at 22% 47%, rgb(246 205 226 / .55), transparent 72%),
+    radial-gradient(40% 16% at 84% 43%, rgb(248 214 230 / .42), transparent 72%),
+    linear-gradient(180deg, #f7f7f7 0%, #f7f7f7 27%, #f1ebf4 40%, #d5e2fb 53%, #96c2f8 68%, #5fa6f2 84%, #4b9bf0 100%) !important;
+}
+html:not(.dark) .site-scope main .hero-fluss .hbn-stage { background: transparent !important; overflow: visible; }
+html:not(.dark) .site-scope main .hero-fluss .hbn-stage > .hbn-bg { display: none !important; }
+@media (max-width: 720px) {
+  html:not(.dark) .site-scope main .hero-fluss > .hero-rauch { display: none !important; }
+html.dark .site-scope main .hero-fluss > .fluss-grund { display: none; }
+html:not(.dark) .site-scope main .hero-fluss > .fluss-grund {
+  position: absolute !important; z-index: 0 !important; display: block; pointer-events: none; border-radius: 0 0 24px 24px; }
+}

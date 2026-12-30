@@ -83,13 +83,15 @@ export default function Home() {
         <SiteNav infoBar />
         <ScrollFx />
 
-        <div className="hero-mit-rauch">
+        {/* Ein Grund für Kopf und Bühne: hell oben, ein Hauch Rosa, unten unser Blau (Stefan, 30.12.2026, 03:18). Regeln in styles/site-ganz.css. */}
+        <div className="hero-mit-rauch hero-fluss">
         <span className="hero-rauch" aria-hidden><i /><i /></span>
+        <span className="fluss-grund" aria-hidden />
         <HeroGrow>
           <HeroStory />
         </HeroGrow>
-        </div>
         <HeroBuehne />
+        </div>
         <div className="welt-kasten"><HeroWelt /></div>
 
 

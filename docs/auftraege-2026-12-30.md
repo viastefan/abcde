@@ -139,3 +139,21 @@ Vorhanden: `lib/agreements.ts` (Vereinbarungen mit Unterschrift beider Seiten, F
 - [ ] J4 Schalter der Leitung „Start erst nach Unterschrift": dann lässt sich keine Schicht starten, bis J3 erledigt ist (Antwort 409 mit Grund, Blatt wie „Nicht am Objekt").
 - [ ] J5 Texte von einem Anwalt bestätigen lassen (offen bei Stefan): Unterschrift in der App für unbefristete Verträge, Nachweisgesetz, Mindestlohn-Hinweis.
 Reihenfolge: Server und Web lokal mit Prüfskript, dann iPhone, dann Android.
+- [ ] J6 Dokumente (03:19): Vertrag nicht tippen müssen. Dokument mit der Kamera einscannen (mehrseitig, sauber zugeschnitten) oder PDF wählen, dann zum Unterschreiben schicken. „Mit KI schreiben“ wird Nebenweg. Auf dem Blatt „An deine Leitung“ nur eine blaue Taste.
+
+## K. Neu am 30.12., 03:18–03:24
+- [ ] K1 Website-Kopf: ein fließender Grund für Kopf und Bühne, Rosa dezent, unten unser Blau (03:18). `styles/site-ganz.css`, `.hero-fluss`. Lokal in Arbeit, nur hell.
+- [x] K2 Leere Seiten: kein 3D-Zeichen mehr bei Aufgaben, Kalender, Chat, Schlüssel; eingebettet wie bei Dokumente. Nur Gebäude bleiben 3D (03:23). iPhone.
+- [ ] K3 Alle 3D-Häuser und Grafiken besser machen (03:23).
+- [ ] K4 Stundenzettel: Lohn gleich mitrechnen, Stundenlohn, brutto und netto; auch auf „Heute" und immer nach dem Beenden einer Schicht bei der Reinigungskraft (03:20). Netto braucht Steuerklasse und Abgaben: nur als Schätzung mit Hinweis, Lohndaten nie an ein Sprachmodell.
+- [ ] K5 Material bei der Reinigungskraft je Objekt zeigen: was dort ist (03:21).
+- [ ] K6 Nur 1 Minute statt der 3-Stunden-Schicht gearbeitet: nachfragen, warum (03:22). Ist Punkt C „Früher fertig. Was war los?" im Plan.
+- [ ] K7 Suche und Nello in einem Feld: im Suchfeld erscheint die Nello-Kugel; ein Tipp, und die Eingabe wirkt wie ein Gespräch mit Nello, mit Text, erledigt alles mit einem Klick (03:24).
+
+## L. Neu am 30.12., 03:27–03:31
+- [ ] L1 Schicht-Blatt (Einsatz antippen): die Aufgaben fehlen. Alles, was zur Schicht gehört, muss drinstehen; „Klos" steht in der Vorschau, aber nicht im Blatt (03:27). Dazu K5 Material am Objekt.
+- [ ] L2 „Verdient"-Kennzeichen bei der Reinigungskraft besser, dezent, als Anreiz bei mehr (03:28).
+- [ ] L3 Leitung: Wo gebe ich eine erledigte Schicht frei? Dort auch sehen und nachfragen können: Meldungen, zu früh beendet, Standort passte oder nicht, Zeit passte oder nicht. Eine klare Bestätigung von Nello je Schicht: „alles gepasst" oder was nicht (03:29).
+- [ ] L4 Mit Nello über eine Schicht sprechen: was genau protokolliert ist, ob es Fehler oder Meldungen gab. Als fester Teil des Master-Prompts, sehr wichtig (03:29). Nur Protokoll-Daten, nie Krankheit oder Lohn.
+- [ ] L5 Live sehen, wenn ein Einsatz beendet wurde, auch wenn jemand früher hinfährt und anfängt; mit Bestätigung der Leitung und der Logik dahinter (03:31).
+- Beobachtet in seinen Bildern: Start 21,6 km vom Objekt war möglich und 1 Minute statt 3 Stunden ohne Nachfrage. Die Sperre „Start nur am Objekt" liegt auf main, ist aber nicht live.

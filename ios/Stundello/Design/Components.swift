@@ -639,9 +639,10 @@ struct EmptyState: View {
         "calendar": "i3d-kalender", "calendar.badge.clock": "i3d-kalender", "checklist": "i3d-aufgaben", "bubble.left.and.bubble.right": "i3d-chat", "bubble.left": "i3d-chat", "tray": "i3d-glocke", "wrench.and.screwdriver": "i3d-wischmop", "building.2": "i3d-objekte",
         "checkmark.circle": "i3d-freigabe", "checkmark.shield": "i3d-kontrolle", "person.2": "i3d-team", "clock": "i3d-uhr", "key": "i3d-schluessel",
     ]
+    /// Nur Gebäude stehen als 3D-Form. Alles andere liegt eingebettet im Grund wie bei „Dokumente" (Stefan, 30.12.2026, 03:23:
+    /// „hier kein 3D-Icon, sondern eingebettet wie die anderen").
     static let forms: [String: [DotForm]] = [
-        "calendar": [.calendar], "calendar.badge.clock": [.calendar], "checklist": [.tasks], "key": [.key], "tray": [.chat],
-        "bubble.left.and.bubble.right": [.chat], "bubble.left": [.chat], "building.2": [.tower, .home, .shop, .school],
+        "building.2": [.tower, .home, .shop, .school],
     ]
     let symbol: String
     let title: String
