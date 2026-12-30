@@ -96,17 +96,19 @@ struct NelloFill: View {
                     .contentTransition(.opacity)
                 Spacer(minLength: 0)
             }
-            WrapRow(spacing: 8) {
-                ForEach(a.options) { o in PickChip(o.label, on: false) { send(o.value) } }
-                if !musts.contains(a.field) {
-                    Button { Haptics.tap(); skipped.append(a.field); send("") } label: {
-                        Text(T("Weiß ich nicht")).font(.pt(15, .bold)).foregroundStyle(Palette.soft).lineLimit(1)
-                            .padding(.horizontal, 8).frame(minHeight: 42).contentShape(Rectangle())
+            if !a.options.isEmpty || !musts.contains(a.field) {
+                WrapRow(spacing: 8) {
+                    ForEach(a.options) { o in PickChip(o.label, on: false) { send(o.value) } }
+                    if !musts.contains(a.field) {
+                        Button { Haptics.tap(); skipped.append(a.field); send("") } label: {
+                            Text(T("Weiß ich nicht")).font(.pt(15, .bold)).foregroundStyle(Palette.soft).lineLimit(1)
+                                .padding(.horizontal, 8).frame(minHeight: 42).contentShape(Rectangle())
+                        }
+                        .buttonStyle(PressStyle())
                     }
-                    .buttonStyle(PressStyle())
                 }
+                .disabled(busy)
             }
-            .disabled(busy)
             AvenTalkBox(text: $told, hint: T("Schreib oder sprich"), button: T("Antworten"), busy: busy, live: $live, focus: $typing, go: { send(told) }, startsNow: speakNow, bare: true) { EmptyView() }
         }
         .padding(18).cardGround()
