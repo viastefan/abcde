@@ -50,6 +50,10 @@ export type Workplace = {
   weeklyHours?: number;
 };
 
+/** Die wählbaren Farbwelten der Profilkarte (wie `CardLook` in der iPhone-App). */
+export const CARD_LOOKS = ["himmel", "lagune", "flieder", "koralle", "wiese", "abend"] as const;
+export type CardLook = (typeof CARD_LOOKS)[number];
+
 export type StoredUser = {
   id: string;
   /** Session-Epoche (Abmelde-Widerruf): wird beim Abmelden erhöht. */
@@ -157,6 +161,8 @@ export type StoredUser = {
   emergencyPhone?: string;
   /** Ein Satz über sich, steht auf der Profilkarte (alle in der Firma sehen ihn). */
   about?: string;
+  /** Farbwelt der eigenen Karte (CARD_LOOKS), alle in der Firma sehen sie. */
+  cardLook?: CardLook;
   /** Aus einer Daten-Übernahme angelegt (Charge) — „importiert, noch nicht eingeladen", bis invitedAt gesetzt ist. */
   importBatchId?: string;
   createdAt: string;
