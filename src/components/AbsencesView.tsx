@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ABSENCE_LABELS, type Absence, type AbsenceKind } from "@/lib/types";
 import { useT } from "@/lib/i18n/client";
+import ApproveDialog, { absenceAsk, type ApproveAsk } from "./ApproveDialog";
 import type { Vacation } from "@/lib/vacation";
 import Avatar from "./Avatar";
 import RangeCalendar from "./RangeCalendar";
@@ -26,6 +27,7 @@ function statusChip(status: Absence["status"]) {
 /** Abwesenheiten: Urlaubskonto, Antrag stellen, eigene Anträge verwalten. */
 export default function AbsencesView() {
   const { t: tr, locale } = useT();
+  const [ask, setAsk] = useState<ApproveAsk | null>(null);
   const kindLabel = (k: AbsenceKind) => tr(`absence.kind.${k}`);
   const [hasCompany, setHasCompany] = useState<boolean | null>(null);
   const [absences, setAbsences] = useState<Absence[]>([]);
@@ -261,6 +263,8 @@ export default function AbsencesView() {
         {hint && <p className="mt-3 text-center text-[14px] font-medium text-soft">{hint}</p>}
       </section>
 
+      <ApproveDialog ask={ask} onClose={() => setAsk(null)} />
+
       {open.length > 0 && (
         <section className="ab-list">
           <h3>{tr("ab.waiting")}</h3>
@@ -270,7 +274,7 @@ export default function AbsencesView() {
                 <Avatar name={a.userName} email={a.userEmail} avatarUrl={people.find((p) => p.email.toLowerCase() === a.userEmail.toLowerCase())?.avatarUrl} size={48} />
                 <p className="min-w-0 flex-1"><b>{a.userEmail.toLowerCase() === mail ? tr("absence.me") : a.userName}</b>{kindLabel(a.kind)}, {span(a)}{a.note ? `. „${a.note}"` : ""}</p>
                 <span className="ab-act">
-                  <button type="button" className="is-main" disabled={busy} onClick={() => void patch({ action: "decide", id: a.id, decision: "genehmigt" })}>{tr("sd.approve")}</button>
+                  <button type="button" disabled={busy} onClick={() => setAsk(absenceAsk(tr, locale, a, mail, () => patch({ action: "decide", id: a.id, decision: "genehmigt" })))}>{tr("sd.approve")}</button>
                   <button type="button" disabled={busy} onClick={() => void patch({ action: "decide", id: a.id, decision: "abgelehnt" })}>{tr("sd.decline")}</button>
                 </span>
               </li>
@@ -308,7 +312,7 @@ export default function AbsencesView() {
                     {a.status === "beantragt" ? tr("absence.stOpen") : a.status === "genehmigt" ? tr("absence.stApproved") : tr("absence.stDeclined")}
                   </span>
                   {a.kind === "krank" && a.status !== "abgelehnt" && a.from < iso(new Date()) && a.to >= iso(new Date()) && (
-                    <button type="button" onClick={() => void fitAgain(a.id)} disabled={busy} className="rounded-full bg-ink px-3.5 py-1.5 text-[14px] font-semibold text-paper transition disabled:opacity-50">
+                    <button type="button" onClick={() => void fitAgain(a.id)} disabled={busy} className="rounded-full bg-fill px-3.5 py-1.5 text-[14px] font-semibold text-ink transition disabled:opacity-50">
                       {tr("ap.fit")}
                     </button>
                   )}

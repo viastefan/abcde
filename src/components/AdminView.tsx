@@ -1,6 +1,7 @@
 "use client";
 
 import { useT } from "@/lib/i18n/client";
+import ApproveDialog, { type ApproveAsk } from "./ApproveDialog";
 import ChatView from "./ChatView";
 import { useEffect, useState } from "react";
 import { taskProgress, type Source, type Task, type TimeCorrection } from "@/lib/types";
@@ -170,6 +171,7 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
   const [logoEditFile, setLogoEditFile] = useState<File | null>(null);
   const [entryOpen, setEntryOpen] = useState(false);
   const [entryError, setEntryError] = useState("");
+  const [ask, setAsk] = useState<ApproveAsk | null>(null);
   const [entryDays, setEntryDays] = useState<number[]>([]);
   const [clientEmail, setClientEmail] = useState("");
   const [clientNote, setClientNote] = useState("");
@@ -1180,9 +1182,17 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
                   />
                   <div className="mt-3 flex gap-2">
                     <button
-                      onClick={() => void decideCorrection(c, "freigegeben")}
+                      onClick={() => setAsk({
+                        title: tr("ok.fixTitle"),
+                        name: c.userName,
+                        email: c.userEmail,
+                        rows: [[tr("te.day"), new Date(`${c.date}T12:00:00`).toLocaleDateString("de-DE", { day: "numeric", month: "long" })], [tr("ok.work"), `${c.startTime}–${c.endTime}`]],
+                        effects: [tr("ok.fixFx"), tr("ok.told", { name: c.userName.split(" ")[0] })],
+                        button: tr("zf.ok"),
+                        run: () => decideCorrection(c, "freigegeben"),
+                      })}
                       disabled={busy}
-                      className="flex-1 rounded-full bg-ink px-5 py-3 text-[15px] font-bold text-paper transition active:scale-[0.98] disabled:opacity-50"
+                      className="flex-1 rounded-full bg-fill px-5 py-3 text-[15px] font-bold text-ink transition active:scale-[0.98] disabled:opacity-50"
                     >
                       Freigeben
                     </button>
@@ -1197,6 +1207,7 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
                 </div>
               ))}
           </div>
+          <ApproveDialog ask={ask} onClose={() => setAsk(null)} />
           {correctionNote && <p className="mt-3 text-[14px] text-soft">{correctionNote}</p>}
         </>
       )}
