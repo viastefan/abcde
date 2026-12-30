@@ -120,19 +120,18 @@ struct SiteBriefingCard: View {
                             }
                         }
 
-                        HStack(spacing: 8) {
-                            TextField(T("z. B. Seife im Bad ist alle"), text: $draft)
+                        HStack(alignment: .bottom, spacing: 8) {
+                            TextField(T("z. B. Seife im Bad ist alle"), text: $draft, axis: .vertical)
+                                .lineLimit(2...8)
                                 .fieldStyle()
-                                .submitLabel(.send)
-                                .onSubmit { Task { await send() } }
                             Button {
                                 Task { await send() }
                             } label: {
                                 Image(systemName: "arrow.up")
                                     .font(.mark(17, .bold))
-                                    .foregroundStyle(Palette.startGlyph)
+                                    .foregroundStyle(draft.trimmingCharacters(in: .whitespaces).count < 2 ? Palette.ink : Palette.startGlyph)
                                     .frame(width: 48, height: 48)
-                                    .background(Palette.startKey, in: Circle())
+                                    .background(draft.trimmingCharacters(in: .whitespaces).count < 2 ? Palette.fill : Palette.startKey, in: Circle())
                                     .opacity(draft.trimmingCharacters(in: .whitespaces).count < 2 || sending ? 0.4 : 1)
                             }
                             .buttonStyle(PressStyle())

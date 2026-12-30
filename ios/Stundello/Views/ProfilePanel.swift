@@ -389,7 +389,7 @@ private struct ProfileContent: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(T("Über dich")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
                 HStack(spacing: 8) {
-                    TextField(T("Ein Satz über dich"), text: bind(.about), axis: .vertical).lineLimit(1...3)
+                    TextField(T("Ein Satz über dich"), text: bind(.about), axis: .vertical).lineLimit(2...8)
                         .font(.pt(17, .medium)).foregroundStyle(Palette.ink)
                         .submitLabel(.done).focused($focus, equals: .about)
                         .onChange(of: text[.about] ?? "") { _, v in

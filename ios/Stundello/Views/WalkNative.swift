@@ -345,7 +345,7 @@ struct WalkLiveView: View {
                     .frame(width: 58, height: 58).background(Palette.fill).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }
                 .buttonStyle(PressStyle()).accessibilityLabel(shot == nil ? T("Foto aufnehmen") : T("Foto ersetzen"))
-                TextField(T("Was siehst du?"), text: $note, axis: .vertical).lineLimit(1...4).focused($typing).font(Typo.body).foregroundStyle(Palette.ink)
+                TextField(T("Was siehst du?"), text: $note, axis: .vertical).lineLimit(2...8).focused($typing).font(Typo.body).foregroundStyle(Palette.ink)
                     .padding(.horizontal, 18).padding(.vertical, 17).background(Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                 if canAdd {
                     Button { add() } label: {

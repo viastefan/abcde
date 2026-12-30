@@ -3061,3 +3061,15 @@
 "Wer sieht dich" = "Who sees you";
 "Bis jemand selbst wählt." = "Until someone chooses.";
 "Innerhalb zählt als am Objekt." = "Inside counts as at the site.";
+"%d Schichten freigeben?" = "Approve %d shifts?";
+"1 Schicht freigeben?" = "Approve 1 shift?";
+"Adresse und Kontakt werden sichtbar." = "Address and contact become visible.";
+"Alle bekommen eine Nachricht." = "Everyone gets a message.";
+"Auftrag zusagen?" = "Confirm this job?";
+"Die Zeit ist dann fest." = "The time is then locked.";
+"Die Zeiten sind dann fest." = "The times are then locked.";
+"Ein Beleg zur Zusage entsteht." = "A confirmation receipt is created.";
+"Preis" = "Price";
+"Sie zählen für den Lohn." = "They count towards pay.";
+"Sie zählt für den Lohn." = "It counts towards pay.";
+"Trotzdem freigeben?" = "Approve anyway?";

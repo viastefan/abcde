@@ -253,7 +253,7 @@ struct ComplaintDetailSheet: View {
             if canSet {
                 Text(T("Stand")).font(Typo.strong).foregroundStyle(Palette.ink)
                 WrapRow(spacing: 8) { ForEach(ComplaintText.statuses.filter { lead || $0 != "offen" }, id: \.self) { s in PickChip(ComplaintText.status(s), on: status == s) { status = s } } }
-                TextField(T("Rückmeldung schreiben"), text: $note, axis: .vertical).lineLimit(1...4).fieldStyle()
+                TextField(T("Rückmeldung schreiben"), text: $note, axis: .vertical).lineLimit(2...8).fieldStyle()
                 if lead, !people.isEmpty {
                     Text(T("Wer bessert nach?")).font(Typo.strong).foregroundStyle(Palette.ink)
                     WrapRow(spacing: 8) {

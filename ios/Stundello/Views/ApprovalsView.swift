@@ -23,6 +23,7 @@ struct ApprovalsView: View {
     @State private var failed = false
     @State private var busy = false
     @State private var open: String?
+    @State private var asking: ApproveAsk?
     @State private var back: Row?
     /// Stapel oder Liste. Der Stapel ist der schnelle Weg, die Liste zeigt alles nach Person.
     @AppStorage("freigaben-liste") private var asList = false
@@ -42,6 +43,27 @@ struct ApprovalsView: View {
             map[r.userEmail, default: []].append(r)
         }
         return order.map { Person(id: $0, name: map[$0]?.first?.userName ?? $0, rows: map[$0] ?? []) }
+    }
+
+    /// In der Liste ist nur bei der ersten Person mit passenden Zeiten die Taste blau.
+    private var mainPerson: String? { people.first { p in !p.rows.contains { $0.own == true } && p.rows.contains { $0.hints.isEmpty } }?.id }
+
+    /// Vor „Alle passenden freigeben": wie viele, wie lange und was der Server danach tut (api/admin/times).
+    private func askAll(_ list: [Row], name: String? = nil, email: String? = nil) -> ApproveAsk {
+        let ids = list.map(\.id)
+        let first = name?.components(separatedBy: " ").first ?? ""
+        let told = name == nil ? T("Alle bekommen eine Nachricht.") : T("%@ bekommt eine Nachricht.", first)
+        return ApproveAsk(title: ids.count == 1 ? T("1 Schicht freigeben?") : T("%d Schichten freigeben?", ids.count), name: name, email: email,
+                          rows: [(T("Arbeitszeit"), Money.hours(list.reduce(0) { $0 + $1.netMinutes }))],
+                          effects: [T("Die Zeiten sind dann fest."), T("Sie zählen für den Lohn."), told], button: T("Freigeben")) { decide(ids) }
+    }
+
+    /// Vor „Trotzdem freigeben": dazu, was die Prüfung bemängelt.
+    private func askAnyway(_ r: Row) -> ApproveAsk {
+        ApproveAsk(title: T("Trotzdem freigeben?"), name: r.userName, email: r.userEmail, line: when(r),
+                   rows: [(T("Arbeitszeit"), Money.hours(r.netMinutes))],
+                   effects: [T("Die Zeit ist dann fest."), T("Sie zählt für den Lohn."), T("%@ bekommt eine Nachricht.", r.userName.components(separatedBy: " ").first ?? "")],
+                   warning: r.hints.map { Say.point($0) }.joined(separator: "\n"), button: T("Freigeben")) { decide([r.id]) }
     }
 
     var body: some View {
@@ -69,6 +91,7 @@ struct ApprovalsView: View {
         .task { await load() }
         .onDisappear { flush() }
         .sheet(item: $back) { r in SendBackSheet(row: r) { Task { await load() } } }
+        .approveSheet($asking)
     }
 
     /// Karten zum Wischen (Anregung: beui.dev, MIT): nach rechts freigeben, nach links zurückschicken. Dieselben zwei Wege stehen als Tasten darunter.
@@ -93,7 +116,7 @@ struct ApprovalsView: View {
                     Button { undo() } label: { Text(T("Rückgängig")).font(.pt(15, .semibold)).foregroundStyle(Palette.link).frame(minHeight: 44).contentShape(Rectangle()) }
                         .buttonStyle(PressStyle()).transition(.opacity)
                 } else if fine.count > 1 {
-                    Button { decide(fine.map(\.id)) } label: { Text(T("Alle %d passenden freigeben", fine.count)).font(.pt(15, .semibold)).foregroundStyle(Palette.link).frame(minHeight: 44).contentShape(Rectangle()) }
+                    Button { asking = askAll(fine) } label: { Text(T("Alle %d passenden freigeben", fine.count)).font(.pt(15, .semibold)).foregroundStyle(Palette.link).frame(minHeight: 44).contentShape(Rectangle()) }
                         .buttonStyle(PressStyle()).disabled(busy)
                 }
             }
@@ -205,7 +228,12 @@ struct ApprovalsView: View {
             } else {
                 ForEach(look) { r in card(r) }
                 if !fine.isEmpty {
-                    BigButton(title: look.isEmpty ? T("Alle %d freigeben", fine.count) : T("%d passende freigeben", fine.count), busy: busy) { decide(fine.map(\.id)) }
+                    let title = look.isEmpty ? T("Alle %d freigeben", fine.count) : T("%d passende freigeben", fine.count)
+                    if p.id == mainPerson {
+                        BigButton(title: title, busy: busy) { asking = askAll(fine, name: p.name, email: p.id) }
+                    } else {
+                        QuietButton(title: title, isLoading: busy) { asking = askAll(fine, name: p.name, email: p.id) }
+                    }
                     Button { withAnimation(.schifta) { open = open == p.id ? nil : p.id } } label: {
                         Text(open == p.id ? T("Weniger zeigen") : T("%d passende zeigen", fine.count)).font(Typo.strong).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 44)
                     }.buttonStyle(PressStyle())
@@ -229,7 +257,7 @@ struct ApprovalsView: View {
                     Text(Money.hours(r.netMinutes)).font(Typo.strong).foregroundStyle(Palette.ink)
                 }
                 HStack(spacing: 8) {
-                    pill(r.hints.isEmpty ? T("Freigeben") : T("Trotzdem freigeben")) { decide([r.id]) }
+                    pill(r.hints.isEmpty ? T("Freigeben") : T("Trotzdem freigeben")) { if r.hints.isEmpty { decide([r.id]) } else { asking = askAnyway(r) } }
                     pill(T("Zurückschicken")) { back = r }
                 }.disabled(busy)
             }
@@ -288,7 +316,7 @@ private struct SendBackSheet: View {
     var body: some View {
         FormSheet(title: T("Zurückschicken"), button: T("Senden"), ready: why.trimmingCharacters(in: .whitespaces).count >= 3, busy: busy, error: error, go: send) {
             Text(row.userName + ", " + Say.weekday(row.startAt)).font(Typo.body).foregroundStyle(Palette.soft)
-            TextField(T("Was soll geändert werden?"), text: $why, axis: .vertical).lineLimit(2...5).fieldStyle()
+            TextField(T("Was soll geändert werden?"), text: $why, axis: .vertical).lineLimit(2...8).fieldStyle()
         }
     }
 

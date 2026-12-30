@@ -781,7 +781,7 @@ struct CalendarNewEntrySheet: View {
     private var morePick: some View {
         VStack(spacing: 10) {
             TextField(T("z. B. Grundreinigung"), text: $what).fieldStyle()
-            TextField(T("Notiz"), text: $note, axis: .vertical).lineLimit(1...4).fieldStyle()
+            TextField(T("Notiz"), text: $note, axis: .vertical).lineLimit(2...8).fieldStyle()
             DatePicker(T("Anderer Tag"), selection: $day, displayedComponents: .date).font(Typo.body).foregroundStyle(Palette.ink).padding(.top, 4)
         }
     }

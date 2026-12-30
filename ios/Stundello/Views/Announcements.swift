@@ -22,6 +22,9 @@ struct AnnouncementsView: View {
     private var top: [AnnItem] { live.filter { $0.isNew } + live.filter { !$0.isNew } }
     private var over: [AnnItem] { (data?.list ?? []).filter { $0.over == true } }
 
+    /// Nur eine blaue Taste: die erste Ansage, die noch „Gelesen" braucht, sonst „Ansage schreiben".
+    private var mainRead: String? { (top + over).first { $0.needsMe == true && $0.options == nil && $0.readAt == nil }?.id }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
@@ -75,7 +78,7 @@ struct AnnouncementsView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(T("Alle auf einmal erreichen")).font(.pt(22, .heavy)).tracking(-0.4).fixedSize(horizontal: false, vertical: true)
                     Text(T("Du siehst, wer gelesen hat und was geantwortet wurde.")).font(.pt(15, .medium)).opacity(0.86).fixedSize(horizontal: false, vertical: true)
-                    Text(T("Ansage schreiben")).font(.pt(15, .semibold)).padding(.horizontal, 16).foregroundStyle(Palette.startGlyph).frame(height: 40).background(Palette.calm, in: Capsule()).padding(.top, 10)
+                    Text(T("Ansage schreiben")).font(.pt(15, .semibold)).padding(.horizontal, 16).foregroundStyle(mainRead == nil ? Palette.startGlyph : Palette.ink).frame(height: 40).background(mainRead == nil ? Palette.calm : Palette.fill, in: Capsule()).padding(.top, 10)
                 }
                 .foregroundStyle(Palette.ink).multilineTextAlignment(.leading).layoutPriority(1)
                 Spacer(minLength: 0)
@@ -132,10 +135,10 @@ struct AnnouncementsView: View {
                 } else {
                     Button { confirm(a, nil) } label: {
                         HStack(spacing: 8) {
-                            if busy == a.id { ProgressView().tint(Palette.keyGlyph) } else { Image(systemName: "checkmark").font(.mark(14, .heavy)) }
+                            if busy == a.id { ProgressView().tint(a.id == mainRead ? Palette.keyGlyph : Palette.ink) } else { Image(systemName: "checkmark").font(.mark(14, .heavy)) }
                             Text(T("Gelesen")).font(.pt(17, .semibold))
                         }
-                        .foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
+                        .foregroundStyle(a.id == mainRead ? Palette.keyGlyph : Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(a.id == mainRead ? Palette.key : AnyShapeStyle(Palette.fill), in: Capsule())
                     }
                     .buttonStyle(PressStyle()).disabled(busy != nil)
                 }

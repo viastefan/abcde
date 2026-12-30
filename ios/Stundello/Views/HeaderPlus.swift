@@ -270,12 +270,12 @@ struct NewTaskSheet: View {
                 TextField(T("Bereich hinzufügen"), text: $newArea).submitLabel(.done).onSubmit(addArea).fieldStyle()
                 if !newArea.trimmingCharacters(in: .whitespaces).isEmpty {
                     Button(action: addArea) {
-                        Image(systemName: "plus").font(.mark(18, .bold)).foregroundStyle(Palette.startGlyph).frame(width: 50, height: 50).background(Palette.calm, in: Circle())
+                        Image(systemName: "plus").font(.mark(18, .bold)).foregroundStyle(Palette.ink).frame(width: 50, height: 50).background(Palette.fill, in: Circle())
                     }
                     .buttonStyle(PressStyle()).accessibilityLabel(T("Bereich hinzufügen"))
                 }
             }
-            TextField(T("Notiz"), text: $note, axis: .vertical).lineLimit(1...5).fieldStyle()
+            TextField(T("Notiz"), text: $note, axis: .vertical).lineLimit(2...8).fieldStyle()
         }
     }
 
