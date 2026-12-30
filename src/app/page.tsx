@@ -1,26 +1,17 @@
-import SiteSchild from "@/components/site/SiteSchild";
-import { signQr } from "@/lib/signs-qr";
-import WunschGarantie from "@/components/site/WunschGarantie";
-import HeroWelt from "@/components/HeroWelt";
-import HeroBuehne from "@/components/site/HeroBuehne";
-import SiteBento from "@/components/site/SiteBento";
-import SiteBranche from "@/components/site/SiteBranche";
-import SiteLive from "@/components/site/SiteLive";
-import SiteAven from "@/components/site/SiteAven";
-import SiteBanner from "@/components/site/SiteBanner";
-import SiteDaten from "@/components/site/SiteDaten";
-import SiteVergleich from "@/components/site/SiteVergleich";
-import ScrollFx from "@/components/ScrollFx";
+import NeuHero from "@/components/neu/NeuHero";
+import NeuKarten from "@/components/neu/NeuKarten";
+import NeuNello from "@/components/neu/NeuNello";
+import NeuSchluss from "@/components/neu/NeuSchluss";
+import NeuAppHinweis from "@/components/neu/NeuAppHinweis";
+import NeuKopf from "@/components/neu/NeuKopf";
+import Regie from "@/components/neu/Regie";
+import NeuStreifen from "@/components/neu/NeuStreifen";
+import NeuChat from "@/components/neu/NeuChat";
+import NeuFuss from "@/components/neu/NeuFuss";
 import { BRAND } from "@/lib/brand";
-import HeroStory, { HeroGrow } from "@/components/HeroStory";
-import SiteNav from "@/components/SiteNav";
-import { TARIFE, monatspreis } from "@/lib/tarif";
-import SiteChat from "@/components/SiteChat";
-import AppStoreBar from "@/components/AppStoreBar";
-import { SiteFooter, siteScopeClass } from "@/components/SiteChrome";
 import { SITE_URL } from "@/lib/siteurl";
-
-
+import { TARIFE, monatspreis } from "@/lib/tarif";
+import s from "@/components/neu/neu.module.css";
 
 /**
  * Sichtbarkeits-Prinzip (Bündel 4): Organization + WebSite +
@@ -69,48 +60,20 @@ const jsonLd = {
   ],
 };
 
-/** Echter Code zum Scannen, gerechnet beim Bauen: führt auf das Muster, das nichts speichert. */
-const MUSTER = signQr("https://www.stundello.de/r/muster");
-
+/** Startseite (Stefan, 31.12.2026: „ersetze die aktuelle Startseite durch das Artefakt"). Die Abschnitte stehen in components/neu. Die vorige Fassung liegt im Verlauf von Git (Commit 24add77). */
 export default function Home() {
   return (
-    <div className={siteScopeClass}>
-      <main className="w-full">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-
-        {/* Verkaufskette (Website-Umbau 13.12.2026): Hero → Beweis →
-            Vorteile → Wechsel → Preise → Vertrauen → Finale. Ein Gedanke
-            je Abschnitt, höchstens eine Haupttaste, keine Kicker. */}
-        <SiteNav infoBar />
-        <ScrollFx />
-
-        {/* Ein Grund für Kopf und Bühne: hell oben, ein Hauch Rosa, unten unser Blau (Stefan, 30.12.2026, 03:18). Regeln in styles/site-ganz.css. */}
-        <div className="hero-mit-rauch hero-fluss">
-        <span className="hero-rauch" aria-hidden><i /><i /></span>
-        <span className="fluss-grund" aria-hidden />
-        <HeroGrow>
-          <HeroStory />
-        </HeroGrow>
-        <HeroBuehne />
-        </div>
-        <div className="welt-kasten"><HeroWelt /></div>
-
-
-        <SiteBranche />
-        <SiteBento />
-        <SiteAven />
-        <div className="wg-start-huelle"><WunschGarantie art="start" /></div>
-        <SiteVergleich />
-        <SiteLive />
-        <SiteSchild qr={MUSTER} />
-        <SiteDaten />
-        {/* Zwei Abschnitte weniger (Stefan, 28.12.2026, 14:34): „Für jeden Teil deines Betriebs" steht ausführlich unter /funktionen, das Team-Band unter /marktplatz. */}
-        <SiteBanner />
-
-        <SiteFooter />
-      </main>
-      <SiteChat />
-      <AppStoreBar />
-    </div>
+    <main className={s.seite}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <NeuHero />
+      <NeuStreifen />
+      <NeuKarten />
+      <NeuNello />
+      <NeuSchluss />
+      <NeuKopf />
+      <NeuAppHinweis />
+      <Regie />
+      <div className="site-scope" style={{ display: "contents" }}><NeuFuss /><NeuChat /></div>
+    </main>
   );
 }

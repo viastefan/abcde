@@ -47,7 +47,7 @@ function Kopf() {
       <div>
         <h1 aria-label={saetze[0]}><span key={nr} data-weg={weg || undefined} aria-hidden>{worte.map((w, i) => <i key={i} style={{ animationDelay: `${i * TEMPO}ms` }}>{w} </i>)}</span></h1>
         <p>{t("site.av2.sub")}</p>
-        <Link prefetch={false} href="/neu/login" className={s.start}>{t("site.cta.start")}</Link>
+        <Link prefetch={false} href="/register?von=ki" className={s.start}>{t("site.cta.start")}</Link>
       </div>
       <div className={s.stimme}><NelloHoeren size={420} satz={los ? nr : undefined} dauer={dauer} /></div>
     </section>

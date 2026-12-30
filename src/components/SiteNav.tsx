@@ -261,7 +261,7 @@ export default function SiteNav({ infoBar = false, neu = false }: { infoBar?: bo
               {t("site.cta.docs")}
             </Link>}
             <span className="hidden sm:contents"><SiteAccountButton /></span>
-            {neu && <Link prefetch={false} href="/neu/login" className="neu-start">{t("site.cta.start")}</Link>}
+            {neu && <Link prefetch={false} href="/register?von=menue" className="neu-start">{t("site.cta.start")}</Link>}
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
@@ -342,7 +342,7 @@ export default function SiteNav({ infoBar = false, neu = false }: { infoBar?: bo
           {/* Kleben unten im Menü: auf niedrigen Bildschirmen läuft die Liste darunter durch, die Tasten sind nie abgeschnitten (27.12.2026). */}
           <div className="smx-acts">
             <Link prefetch={false} href="/login" className="smx-b2">{t("site.cta.login")}</Link>
-            <Link prefetch={false} href={neu ? "/neu/login" : "/register?von=menue"} className="site-btn smx-b1">{t("site.cta.start")}</Link>
+            <Link prefetch={false} href="/register?von=menue" className="site-btn smx-b1">{t("site.cta.start")}</Link>
           </div>
         </div>
       </header>

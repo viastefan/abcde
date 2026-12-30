@@ -145,7 +145,7 @@
 .drei article > p { max-width: 24em; }
 .drei article > div { position: relative; flex: none; display: grid; place-items: center; align-content: center; gap: 8px; height: 176px; margin: auto -12px 0; padding: 0; border-radius: 16px; overflow: hidden; background: url(/media/gemalt/orbit-m.webp) var(--wo, 50% 50%) / 230% auto; }
 .drei article > p + div { margin-top: 24px; } .drei article { justify-content: space-between; } .drei article > h3 + p { margin-bottom: auto; }
-.b1 { --wo: 24% 60%; } .drei article > .b2 { background-image: url(/media/gemalt/sand.webp); background-size: cover; } .b3 { --wo: 96% 34%; }
+.b1 { --wo: 24% 60%; } .drei article > .b2 { background-image: url(/media/gemalt/falte-4.webp); background-size: cover; } .b3 { --wo: 96% 34%; }
 .nello .eingabe { zoom: 1; gap: 8px; padding: 6px 14px 6px 7px; font-size: 14px !important; font-weight: 510; box-shadow: 0 8px 20px -12px rgb(22 34 66 / .4); } .eingabe em { display: inline-block; white-space: nowrap; overflow: hidden; } .eingabe u { height: 16px; margin-left: -5px; }
 .schicht { display: flex; align-items: center; gap: 8px; padding: 6px 11px 6px 6px; border-radius: 12px; background: rgb(255 255 255 / .9); box-shadow: 0 8px 20px -12px rgb(22 34 66 / .4); font-size: 14px; } .schicht i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; background: #ececef; font-size: 10px; font-style: normal; font-weight: 600; color: #5d5d65; } .schicht b { font-weight: 510; } .schicht time { color: var(--t2f); font-variant-numeric: tabular-nums; } .schicht svg { width: 13px; height: 13px; color: var(--taste); }
 .b2 > img { position: relative; width: 46px; height: 46px; border-radius: 13px; box-shadow: 0 12px 24px -10px rgb(60 40 30 / .45); }
@@ -168,15 +168,12 @@
 @keyframes b-druck { 0%, 38%, 48%, 100% { transform: none; } 43% { transform: scale(.93); } }
 @keyframes b-wort { 0%, 43% { opacity: 1; } 48%, 100% { opacity: 0; } }
 @keyframes b-ja { 0%, 47% { stroke-dashoffset: 1; } 55%, 100% { stroke-dashoffset: 0; } }
-/* Letzter Satz: groß, in Nellos Farben, die langsam durch die Buchstaben ziehen. */
-.schluss { overflow: hidden; }
-.schluss .probier { display: block; width: fit-content; margin: clamp(40px, 5.4vw, 84px) auto calc(-.12em - 1px); padding: 0 .06em .12em; font-size: clamp(54px, 13.4vw, 232px); line-height: 1; font-weight: 500; letter-spacing: -.065em; white-space: nowrap; text-decoration: none; color: transparent; background: linear-gradient(100deg, #6fb4f8, #3f86ea 16%, #2a55c8 30%, #8fa9ee 44%, #efc3cb 57%, #f0d6b4 68%, #a9cffb 84%, #6fb4f8) 0 0 / 260% 100%; -webkit-background-clip: text; background-clip: text; }
-@media (prefers-reduced-motion: no-preference) { .schluss .probier { animation: b-seide 16s linear infinite; } } @keyframes b-seide { to { background-position: -162.5% 0; } }
-.schluss { padding-bottom: clamp(24px, 3vw, 48px); }
+/* „Probier's einfach." steht am Ende des Satzes selbst, im Blau-Verlauf (Stefan, 31.12.2026). */
+.schluss .probier { white-space: nowrap; text-decoration: none; color: transparent; background: linear-gradient(100deg, #5fb0fb, #2b78ee 45%, #1c4fc9); -webkit-background-clip: text; background-clip: text; padding-bottom: .12em; transition: opacity .2s; } .schluss .probier:hover { opacity: .78; }
+.schluss { padding-bottom: var(--ab); }
 @media (max-width: 820px) {
   .drei article { padding: 20px 20px 10px; border-radius: 22px; } .drei article > div { height: 146px; margin-inline: -10px; border-radius: 14px; } .drei article > p + div { margin-top: 18px; }
   .drei article > .b2 { background-position: center; } .bahn { width: 98px; height: 98px; margin: -49px; } .bahn + .bahn { width: 204px; height: 204px; margin: -102px; } .b2 > img { width: 40px; height: 40px; }
-  .schluss .probier { margin: 44px var(--rand) -.1em; font-size: 12.2vw; }
 }
 
 /* Der mittlere der drei Kästen ganz in Blau (Stefan, 31.12.2026: „färbe hier einen Container blau"): gemalter Grund, Text weiß, die Zeichen kreisen direkt darauf. */

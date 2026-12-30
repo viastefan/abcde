@@ -23,7 +23,7 @@ import s from "./unter.module.css";
 
 /** Eine Unterseite im Stil der neuen Startseite: Kopf mit Himmel, ein Bild aus der App, wenige Punkte, Schluss, Fuß. Inhalte stehen in unterseiten.ts. */
 export default async function NeuUnter({ name, nurInhalt = false }: { name: UnterName; nurInhalt?: boolean }) {
-  if (name === "login") return <NeuLogin />;
+  if (name === "login") return <NeuLogin mode="login" oauth={{ google: true, apple: true }} />;
   const { t, lang } = await getServerT();
   const u = unterseite(name, t, lang);
   /* eslint-disable @next/next/no-img-element */
@@ -38,7 +38,7 @@ export default async function NeuUnter({ name, nurInhalt = false }: { name: Unte
           <h1>{u.h1[0]}{u.h1[1] && <> <span>{u.h1[1]}</span></>}</h1>
           <p>{u.satz}</p>
           <div className={s.tasten}>
-            <Link prefetch={false} href="/neu/login" className={s.start}>{t("site.cta.start")}</Link>
+            <Link prefetch={false} href="/register?von=unterseite" className={s.start}>{t("site.cta.start")}</Link>
             {u.zweite && <Link prefetch={false} href={u.zweite[0]} className={s.zweite}>{u.zweite[1]}</Link>}
           </div>
         </div>
@@ -80,8 +80,8 @@ export default async function NeuUnter({ name, nurInhalt = false }: { name: Unte
         <div className={s.karte}>
           <span className={s.zeichen}><SFlach /></span>
           <h2>{t("site.finale.v5")}</h2>
-          <Link prefetch={false} href="/neu/login" className={s.voll}>{t("site.cta.start")}</Link>
-          <Link prefetch={false} href="/neu/login" className={s.schon}>{t("site.nav.login")}</Link>
+          <Link prefetch={false} href="/register?von=unterseite" className={s.voll}>{t("site.cta.start")}</Link>
+          <Link prefetch={false} href="/login" className={s.schon}>{t("site.nav.login")}</Link>
           <StoreBadges ganz />
         </div>
       </section>

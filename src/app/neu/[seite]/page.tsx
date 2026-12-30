@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import NeuUnter from "@/components/neu/NeuUnter";
 import { UNTER, type UnterName } from "@/components/neu/unterseiten";
 
@@ -9,6 +9,7 @@ export const dynamic = "force-dynamic"; // die Sprache kommt aus dem Cookie
 
 export default async function Seite({ params }: { params: Promise<{ seite: string }> }) {
   const { seite } = await params;
+  if (seite === "login") redirect("/login"); // seit 31.12.2026 die echte Anmeldung
   if (!UNTER.includes(seite as UnterName)) notFound();
   return <NeuUnter name={seite as UnterName} />;
 }

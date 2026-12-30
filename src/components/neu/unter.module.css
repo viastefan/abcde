@@ -63,7 +63,7 @@
 .fragen details { border-bottom: 1px solid #e6e6ea; }
 .fragen summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px 0; cursor: pointer; list-style: none; font-size: 18px; line-height: 1.35; font-weight: 560; letter-spacing: -.02em; color: var(--tinte); }
 .fragen summary::-webkit-details-marker { display: none; }
-.fragen summary::after { content: ""; flex: none; width: 7px; height: 12px; rotate: 90deg; background: #8a8a92; mask: var(--spitze) center / contain no-repeat; -webkit-mask: var(--spitze) center / contain no-repeat; transition: rotate .25s; }
+.fragen summary::after { content: ""; flex: none; width: 5px; height: 9px; margin-right: 2px; rotate: 90deg; background: #8a8a92; mask: var(--spitze) center / contain no-repeat; -webkit-mask: var(--spitze) center / contain no-repeat; transition: rotate .25s; }
 .fragen details[open] summary::after { rotate: -90deg; }
 .fragen details p { max-width: 44em; margin: 0 0 22px; font-size: 16px; line-height: 1.6; font-weight: 460; color: var(--leise); }
 
@@ -101,3 +101,6 @@
 .schild > section a[href="/r/muster"]:not([aria-label]) { height: 46px; padding: 0 22px; border-radius: 99px; background: var(--taste); font-weight: 580; }
 /* Nello aus Seide im Kopf der KI-Seite: sitzt genau im Platz der alten Kugel. */
 .alt :global(.ah-iris) canvas { position: absolute; left: 50%; top: 50%; }
+
+/* Pfeilspitzen in übernommenen Abschnitten so klein und dünn wie überall (Stefan, 31.12.2026). */
+.alt.alt.alt :global(.site-arrow-link) svg { width: 5px; height: auto; } .alt.alt.alt :global(.site-arrow-link) svg path { stroke-width: 1.2; }

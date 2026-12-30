@@ -36,7 +36,7 @@ export default async function NeuHero() {
             {wer.map((id, i) => <Fragment key={id}><span className={s.ki} style={{ "--f": FARBE[id] } as CSSProperties}><BrandLogo id={id} size={19} />{BRAND_NAME[id]}{i < wer.length - 1 ? "," : "."}</span>{" "}</Fragment>)}
           </p>
           <div className={s.tasten} data-neu-tasten>
-            <Link prefetch={false} href="/neu/login" className={s.start}>{t("site.cta.start")}</Link>
+            <Link prefetch={false} href="/register?von=start" className={s.start}>{t("site.cta.start")}</Link>
             <HeroDownload className={s.zweite} />
             <Link prefetch={false} href={APPSTORE_DA ? APPSTORE_URL : "/download"} className={`${s.zweite} ${s.laden}`}><AppleMark size={16} />{t(APPSTORE_DA ? "site.hero.app.ios.store" : "site.stores.bald.apple")}</Link>
           </div>
