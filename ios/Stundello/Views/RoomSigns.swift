@@ -536,11 +536,12 @@ struct SignPreview: View {
     let code: String
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: "Alles sauber?").font(.fixed(28, .semibold)).tracking(-1.1).lineLimit(1).minimumScaleFactor(0.8)
+            // Ausnahme nur auf dem Schild (Stefan, 30.12.2026): die Frage oben und der Raum unten stehen wirklich fett, nicht in der ruhigen App-Stärke.
+            Text(verbatim: "Alles sauber?").font(Font(UIFont.systemFont(ofSize: 28, weight: .heavy))).tracking(-1.1).lineLimit(1).minimumScaleFactor(0.8)
             Text(verbatim: "Fehlt etwas oder passt etwas nicht?\nScann mich, dann kümmern wir uns.").font(.fixed(10, .medium)).padding(.top, 5)
             SignQR(text: "https://www.stundello.de/r/" + code).padding(17).background(.white, in: RoundedRectangle(cornerRadius: 18, style: .continuous)).padding(.top, 13)
             Spacer(minLength: 0)
-            Text(room).font(.fixed(16, .semibold)).tracking(-0.4).lineLimit(1).minimumScaleFactor(0.5)
+            Text(room).font(Font(UIFont.systemFont(ofSize: 16, weight: .heavy))).tracking(-0.4).lineLimit(1).minimumScaleFactor(0.5)
             Text(site).font(.fixed(10, .medium)).lineLimit(1)
         }
         .foregroundStyle(.white)

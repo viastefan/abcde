@@ -98,7 +98,7 @@ export default function LiveOverview({ hoursOnly = false }: { hoursOnly?: boolea
     const t = everyActive(() => {
       void load();
       setTick((x) => x + 1);
-    }, 30000);
+    }, 30000, true);
     return () => {
       alive = false;
       clearInterval(t);

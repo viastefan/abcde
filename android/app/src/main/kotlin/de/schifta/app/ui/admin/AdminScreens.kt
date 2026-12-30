@@ -107,7 +107,7 @@ fun OverviewScreen(
     LaunchedEffect(Unit) {
         while (true) {
             liveRows = vm.adminLive()
-            delay(30_000)
+            delay(60_000)
         }
     }
     var dayDone by rememberSaveable { mutableStateOf(false) }

@@ -313,10 +313,14 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
         // Solange noch kein Objekt da ist und keine Schicht läuft, weiter nachladen — bis etwa
         // drei Minuten: frisch angelegte Daten sind nicht sofort überall lesbar, die Objektliste
         // kann also eine Weile leer zurückkommen und füllt sich dann von selbst.
+        // Mit wachsendem Abstand (5, 10, 20, dann 30 Sekunden): vorher fragte die App drei Minuten lang alle 5 Sekunden,
+        // 36 Anfragen bei jedem Öffnen in einem Konto ohne Objekt (Stefan, 30.12.2026, Vercel-Kosten).
         var waitedMs = 0L
+        var step = 5_000L
         while (waitedMs < 180_000L) {
-            delay(5_000)
-            waitedMs += 5_000
+            delay(step)
+            waitedMs += step
+            step = minOf(step * 2, 30_000L)
             val sitesEmpty = vm.company.data.value?.company?.sites.isNullOrEmpty()
             val shiftRunning = vm.shifts.data.value?.any { it.isActive } == true
             if (sitesEmpty && !shiftRunning) vm.company.refresh() else return@LaunchedEffect

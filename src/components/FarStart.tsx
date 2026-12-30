@@ -67,7 +67,7 @@ export default function FarStart({ info, busy, onClose, onStart, onOther, onNoti
   // Solange die Bitte offen ist und jemand hinsieht, alle 8 Sekunden nachsehen.
   useEffect(() => {
     if (state !== "asked" || !info) return;
-    const id = everyActive(() => void look(), 8000);
+    const id = everyActive(() => void look(), 8000, true);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, info]);

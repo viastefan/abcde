@@ -6,14 +6,20 @@
 import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
 import { S_H, S_PATH, S_W } from "./brand-s";
-import { FETT, MITTEL } from "./signs-font";
+import { EXTRA, FETT, MITTEL } from "./signs-font";
 import { signUrl } from "./signs";
 import { signQr } from "./signs-qr";
 
 const MM = 72 / 25.4, W = 210 * MM, H = 297 * MM;
 const INK = rgb(.078, .078, .078), SOFT = rgb(.38, .4, .43), BLAU = rgb(.294, .608, .941), WEISS = rgb(1, 1, 1);
 export type SignSize = "schild" | "aufkleber";
-type Fonts = { bold: PDFFont; text: PDFFont };
+/** `extra` (800) nur für die Frage oben und den Raum unten (Stefan, 30.12.2026: „Ausnahme, fetter"). */
+type Fonts = { bold: PDFFont; text: PDFFont; extra: PDFFont };
+/** Die fette Schrift kennt kein Kyrillisch: solche Raumnamen bleiben in der bisherigen Stärke, statt Lücken zu zeigen. */
+function fat(f: Fonts, text: string): PDFFont {
+  const known = new Set(f.extra.getCharacterSet());
+  return [...text].every((c) => known.has(c.codePointAt(0)!)) ? f.extra : f.bold;
+}
 
 /** Passt immer in eine Zeile: lange Raumnamen werden kleiner, nie getrennt. */
 function one(text: string, font: PDFFont, size: number, min: number, max: number) {
@@ -54,7 +60,7 @@ export async function signsPdf(o: { company: string; site: string; rooms: { name
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
   doc.setTitle(`Raum-Schilder ${o.site}`); doc.setCreator("Stundello");
-  const f: Fonts = { bold: await doc.embedFont(Buffer.from(FETT, "base64"), { subset: true }), text: await doc.embedFont(Buffer.from(MITTEL, "base64"), { subset: true }) };
+  const f: Fonts = { bold: await doc.embedFont(Buffer.from(FETT, "base64"), { subset: true }), text: await doc.embedFont(Buffer.from(MITTEL, "base64"), { subset: true }), extra: await doc.embedFont(Buffer.from(EXTRA, "base64"), { subset: true }) };
   const hoch = o.size === "schild", rows = hoch ? 2 : 4, per = rows * 2, cw = W / 2, ch = H / rows;
   const rand = 4.5 * MM, bw = cw - 2 * rand, bh = ch - 2 * rand, bild = hoch ? await sky(doc, bw, bh, 7.5 * MM) : null;
   const site = safe(o.site);
@@ -70,15 +76,15 @@ export async function signsPdf(o: { company: string; site: string; rooms: { name
     if (bild) {
       const bx = x + rand, by = top - rand, p = 8 * MM, w = bw - 2 * p, tx = bx + p;
       page.drawImage(bild, { x: bx, y: by - bh, width: bw, height: bh });
-      const q = one("Alles sauber?", f.bold, 36, 20, w);
-      page.drawText(q.text, { x: tx - 1, y: by - p - 25, size: q.size, font: f.bold, color: WEISS });
+      const q = one("Alles sauber?", f.extra, 36, 20, w);
+      page.drawText(q.text, { x: tx - 1, y: by - p - 25, size: q.size, font: f.extra, color: WEISS });
       page.drawText("Fehlt etwas oder passt etwas nicht?", { x: tx, y: by - p - 45, size: 11.6, font: f.text, color: WEISS });
       page.drawText("Scann mich, dann kümmern wir uns.", { x: tx, y: by - p - 60, size: 11.6, font: f.text, color: WEISS });
       const card = w, cx = tx, cy = by - p - 76, pad = 7 * MM;
       round(page, cx, cy, card, card, 7 * MM);
       code(page, signUrl(r.code), cx + pad, cy - pad, card - 2 * pad);
-      const t = one(room, f.bold, 19, 9, w * .98), base = by - bh + p;
-      page.drawText(t.text, { x: tx, y: base + 14.5, size: t.size, font: f.bold, color: WEISS });
+      const rf = fat(f, room), t = one(room, rf, 19, 9, w * .98), base = by - bh + p;
+      page.drawText(t.text, { x: tx, y: base + 14.5, size: t.size, font: rf, color: WEISS });
       const s = one(site, f.text, 10.5, 7, w - 74);
       page.drawText(s.text, { x: tx, y: base, size: s.size, font: f.text, color: WEISS });
       const bb = 11, len = (S_W / S_H) * bb + bb * .3 + f.bold.widthOfTextAtSize("stundello", bb * .92);
@@ -86,11 +92,11 @@ export async function signsPdf(o: { company: string; site: string; rooms: { name
     } else {
       const p = 7 * MM, q = 45 * MM, bottom = top - ch, tx = x + p + q + 6 * MM, w = cw - (tx - x) - p, qy = bottom + (ch + q) / 2;
       code(page, signUrl(r.code), x + p, qy, q);
-      const a = one("Alles sauber?", f.bold, 17, 10, w);
-      page.drawText(a.text, { x: tx, y: qy - 14, size: a.size, font: f.bold, color: INK });
+      const a = one("Alles sauber?", f.extra, 17, 10, w);
+      page.drawText(a.text, { x: tx, y: qy - 14, size: a.size, font: f.extra, color: INK });
       ["Etwas fehlt oder", "passt nicht? Scann", "mich kurz."].forEach((l, k) => page.drawText(l, { x: tx, y: qy - 31 - k * 11.5, size: 9, font: f.text, color: SOFT }));
-      const t = one(room, f.bold, 11.5, 6.5, w), base = qy - q;
-      page.drawText(t.text, { x: tx, y: base + 27, size: t.size, font: f.bold, color: INK });
+      const rf = fat(f, room), t = one(room, rf, 11.5, 6.5, w), base = qy - q;
+      page.drawText(t.text, { x: tx, y: base + 27, size: t.size, font: rf, color: INK });
       brand(page, f, tx, base, 9.5);
     }
   });

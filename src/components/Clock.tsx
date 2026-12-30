@@ -1122,7 +1122,7 @@ export default function Clock({
       }
     };
     void poll();
-    const iv = setInterval(() => void poll(), 30000);
+    const iv = everyActive(() => void poll(), 30000, true);
     return () => {
       alive = false;
       clearInterval(iv);

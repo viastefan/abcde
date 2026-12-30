@@ -22,6 +22,10 @@ Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen
 - [x] A8 Schicht vom 31. lässt sich schon am 29. starten (29.12. 22:22).
   - 30.12.: Server lehnt ab (`not-today`), iPhone zeigt „Startet Do., 31. Dez." und fragt. Android zeigt nur den Satz des Servers. Nicht live.
 
+- [ ] A9 **13 Millionen Anfragen bei Vercel, 85 € nachgezahlt** (30.12., 01:48): „warum fragt die App alle 5 Sekunden beim Server". Nichts mehr über Vercel bauen oder testen, höchstens 20 $ im Monat.
+  - 30.12. gemessen (lokal): offenes, unbenutztes Fenster der Leitung 28 Anfragen je Minute. Geändert: `lib/active.ts` (höchstens alle 90 s, Ruhe nach 60 s ohne Berührung), iPhone „Heute" 60 statt 20 s, Android 5-Sekunden-Schleife mit wachsendem Abstand. Wirkt erst nach einem Live-Gang und neuen App-Fassungen.
+  - Offen: ein gemeinsamer Abruf statt sechzehn einzelner, Push statt Nachfragen.
+
 ## B. Schichtstart am Ort (dreimal verlangt: 28.12. 15:14, 29.12. 16:04, 22:11)
 - [x] B1 Schicht nur starten, wenn man am Objekt ist: Umkreis 1 km, am besten genau am Standort. Sonst lässt sie sich gar nicht einschalten.
   - 30.12.: `lib/startgate.ts`, Web, iPhone, Android. Nicht live, iPhone und Android nicht auf dem Gerät geprüft.
@@ -94,3 +98,11 @@ Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen
 
 ## Erklärt, nicht zu bauen
 - Passwörter sieht niemand, auch er nicht (28.12. erledigt, Betreiber-Bereich steht auf main, nicht live).
+
+## H. Neu am 30.12., 01:48
+- [ ] H1 Website „Unternehmen": Bilder von Stefan und Ramon wie bei Didit, ein großes Bild ohne Namen darin, die Namen stehen im Text daneben.
+- [ ] H2 Startseite: Abschnitt wie bei PlanD „Für Ihre Branche gemacht" mit echten Bildern. Wir sind für Gebäudedienstleister da, mit Schwerpunkt Reinigung.
+- [ ] H3 Nello-Kugel am Rechner unten rechts, fest und animiert.
+- [ ] H4 Einheitliches Gesamtbild auf der ganzen Website nach den Schrift-Änderungen. Website und App von vorn bis hinten gleich, nirgends ein anderes Zeichen, seriöser, weniger kindlich, Richtung Patreon (auch Anmelden).
+- [x] H5 Raum-Schild: Frage oben und Raum unten fetter, als Ausnahme (30.12.). PDF, Vorschau im Web und am iPhone. Kyrillische Raumnamen bleiben in der alten Stärke, die fette Schrift kennt sie nicht.
+

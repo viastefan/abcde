@@ -8,10 +8,10 @@
 .dark .rs-buehne{background:linear-gradient(160deg,#16283d,#101720 70%)}
 .rs-schild{position:relative;overflow:hidden;flex:none;width:212px;height:308px;padding:17px 17px 15px;border-radius:19px;background:radial-gradient(90% 60% at 100% 0,rgb(169 218 255/.62),rgb(124 195 255/.2) 45%,transparent),linear-gradient(160deg,#4d9ff4,#3f91ec 55%,#2f7ddf);color:#fff;box-shadow:0 26px 44px -20px rgb(20 74 140/.55);transform:rotate(-2.5deg)}
 .rs-schild>*{position:relative}.rs-schild .rs-s{position:absolute;right:-58px;bottom:-40px;height:210px;fill:rgb(255 255 255/.1)}
-.rs-schild strong{display:block;font-size:26.5px;font-weight:600;letter-spacing:-.045em;line-height:1.1;white-space:nowrap}
+.rs-schild strong{display:block;font-size:26.5px;font-weight:800;letter-spacing:-.045em;line-height:1.1;white-space:nowrap}
 .rs .rs-schild p{margin:5px 0 0;color:#fff;font-size:9.3px;line-height:1.4;font-weight:500;letter-spacing:-.01em}
 .rs-code{margin:11px 0 0;padding:16px;border-radius:17px;background:#fff}.rs-code>svg{display:block;width:100%}
-.rs-schild footer{position:absolute;left:17px;right:17px;bottom:14px;display:flex;justify-content:space-between;align-items:flex-end;font-size:8.6px;line-height:1.3}.rs-schild footer b{display:block;font-size:min(14.5px,calc(190px/var(--n)));font-weight:600;letter-spacing:-.03em;white-space:nowrap}
+.rs-schild footer{position:absolute;left:17px;right:17px;bottom:14px;display:flex;justify-content:space-between;align-items:flex-end;font-size:8.6px;line-height:1.3}.rs-schild footer b{display:block;font-size:min(14.5px,calc(190px/var(--n)));font-weight:800;letter-spacing:-.03em;white-space:nowrap}
 .rs-schild footer i{display:flex;align-items:center;gap:3px;font-style:normal;font-size:9.5px;font-weight:600;letter-spacing:-.03em}.rs-schild footer i svg{height:10px;fill:#fff}
 .rs-handy{flex:none;width:148px;height:300px;overflow:hidden;border-radius:27px;background:#fff;color:#141414;box-shadow:0 0 0 5px #1b1d20,0 26px 44px -20px rgb(20 40 70/.6);transform:rotate(2.5deg) translateY(10px)}
 .rs-hk{height:92px;padding:26px 14px 0;background:radial-gradient(90% 120% at 100% 0,rgb(169 218 255/.6),transparent),linear-gradient(160deg,#4d9ff4,#3383e4);color:#fff}.rs-hk span{display:block;font-size:8.5px;font-weight:500}.rs-hk b{display:block;font-size:min(23px,calc(190px/var(--n)));font-weight:600;letter-spacing:-.045em;line-height:1.15;white-space:nowrap}

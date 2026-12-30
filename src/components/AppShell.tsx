@@ -1281,7 +1281,8 @@ function LivePill({ visible, onGo }: { visible: boolean; onGo: () => void }) {
       }
     };
     void poll();
-    const iv = setInterval(() => void poll(), 30000);
+    // Nur nachsehen, ob geteilt werden soll: im normalen Takt (lib/active). Das Senden selbst läuft über watchPosition weiter.
+    const iv = everyActive(() => void poll(), 30000);
     return () => {
       alive = false;
       clearInterval(iv);

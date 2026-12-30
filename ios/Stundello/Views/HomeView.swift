@@ -223,9 +223,10 @@ struct HomeView: View {
                     overview = cached.members?.items ?? []
                 }
                 await loadOverview()
-                // Solange die Seite sichtbar ist: alle 20 Sekunden den Stand holen.
+                // Solange die Seite sichtbar ist: jede Minute den Stand holen. Vorher alle 20 Sekunden drei Anfragen,
+                // 540 je Stunde bei offener App (Stefan, 30.12.2026, Vercel-Kosten). Eigene Aktionen laden sofort nach.
                 while !Task.isCancelled {
-                    try? await Task.sleep(nanoseconds: 20_000_000_000)
+                    try? await Task.sleep(nanoseconds: 60_000_000_000)
                     if Task.isCancelled { break }
                     await state.refreshShifts()
                     await state.refreshTasks()
