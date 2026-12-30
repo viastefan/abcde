@@ -215,3 +215,4 @@ Berichte je Agent: `docs/team-2026-12-30/n1.md` … `n10.md`, Antworten zu M4/M5
 - Nicht gebaut: M4 (nur erklärt), M5 (nur erklärt; Wechsel in die Sicht der Kraft gibt es nur in Demo-Konten), M13 (ungenaue Bilder und Standorte), I7 Web.
 - Vom Leiter geändert: Vorlagen mit Nello umschreiben bleibt (Agent 4 hatte es gestrichen); Netto-Schätzung aus; iPhone „Zeiten freigeben" achtet auf die neue Prüfung; Start-Sperre ohne Unterschrift verdrahtet.
 - Zu entscheiden (Stefan): Vertragstexte an Nello ja/nein; Netto-Schätzung; „Offene Aufgaben"-Erinnerung ab Werk aus; ein Objekt hat nur einen Auftraggeber; live.
+- Stand 05:58: iPhone-Bau zum zusammengeführten Stand (71d5096b) ist grün: der Swift-Code aller Agenten kompiliert. Android-Bau zu 636368e1 wartet noch in der Schlange. Am Gerät weiterhin nichts gesehen.
