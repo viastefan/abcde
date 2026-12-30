@@ -207,3 +207,11 @@ Reihenfolge: Server und Web lokal mit Prüfskript, dann iPhone, dann Android.
 - [ ] M35 (05:09) Gestapelte Karten oben auf Heute: sind noch drin, erscheinen aber erst ab der vierten Meldung. Stefan fand den Stapel gut: schon ab zwei Meldungen stapeln?
 - [ ] M36 (05:12) Schicht beenden hat noch das alte Design. Alles seit dem 28.12. zusammenführen und abarbeiten (Auftrag an ein Team aus 10 Agenten über Nacht, 05:11).
 - [ ] M37 (05:17, Server-Teil gebaut: src/lib/offboard.ts, Vorschau und Plan-Aufräumen in api/company, Typen geprüft, nicht mit Daten getestet; Blätter in den Apps und rechtliche Bestätigung offen, siehe docs/recht-ende.md) Was passiert, wenn die Leitung ein Objekt kündigt, löscht oder aufgibt, Mitarbeiter umverteilt oder kündigt: im System groß ausarbeiten, auch rechtlich.
+
+## Stand nach dem Team-Lauf (30.12., 05:40) – alles auf main, nichts live, iPhone nur auf Syntax geprüft
+Berichte je Agent: `docs/team-2026-12-30/n1.md` … `n10.md`, Antworten zu M4/M5: `n7-antworten.md`, Ideen zur Karte: `n8-ideen.md`.
+- Gebaut (Code da, Typen/Syntax geprüft, nicht am Gerät gesehen): M2, M3, M6, M8, M9, M10, M11, M12, M14, M15 (Optik), M16, M17, M18, M19, M20, M21, M23, M24, M25, M26, M27, M29, M30 (Blatt; Ursache am Server offen), M31, M34, M35, M36, K6, L1, L3, L4, L5, L7 (Web), L12, J1 (Server), J4, J6.
+- Teilweise: M1 (Nachweise und /archiv mit Code gebaut; Hochladen-Oberfläche und Support-Knopf fehlen), M22/M28 (Rolle und Blatt; „Position" gibt es als Feld nicht), M32 (PlannedDayCard und Widget zeigen das Objekt noch nicht), M33 (Gespräch gebaut; „Leg eine Aufgabe" nicht gefunden), M7 (Widget gebaut; App-Gruppe im Testbau ungeklärt), K4 (brutto; Netto-Schätzung abgeschaltet, Sätze unbestätigt), I6/I9 (Web teilweise), M37 (nur Server).
+- Nicht gebaut: M4 (nur erklärt), M5 (nur erklärt; Wechsel in die Sicht der Kraft gibt es nur in Demo-Konten), M13 (ungenaue Bilder und Standorte), I7 Web.
+- Vom Leiter geändert: Vorlagen mit Nello umschreiben bleibt (Agent 4 hatte es gestrichen); Netto-Schätzung aus; iPhone „Zeiten freigeben" achtet auf die neue Prüfung; Start-Sperre ohne Unterschrift verdrahtet.
+- Zu entscheiden (Stefan): Vertragstexte an Nello ja/nein; Netto-Schätzung; „Offene Aufgaben"-Erinnerung ab Werk aus; ein Objekt hat nur einen Auftraggeber; live.
