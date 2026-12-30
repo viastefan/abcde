@@ -129,3 +129,13 @@ Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen
 - [ ] I15 „Stefan ist jetzt dabei" sah schlecht aus (03:11): statt großem Kreis und großem Haken zwei kleine Profile, die umeinander kreisen; kleinere Schrift, Objekt als blaue Marke. iPhone, nicht auf einem Gerät gesehen. Offen: Web `JoinOverlay.tsx`.
 - [ ] I16 Konten www.mailsd@gmail.com und cfdtradesd@gmail.com auf Ultra (03:12): nicht gemacht. Geht ohne Bezahlung nur über `SCHIFTA_TARIF_FREI` in Vercel (Stefans Hand) plus Live-Gang, oder über den Betreiber-Bereich nach dem Live-Gang.
 - [ ] I17 Jedes Profilbild lässt sich antippen und öffnet das Profil der Person (03:16). iPhone: zentral im Baustein `Avatar`, für alle aus der eigenen Firma außer mir selbst; aus beim Einladen-Ring und beim Beitritts-Bild. Offen: eigenes Bild überall ins eigene Profil, Web, Android. Nicht auf einem Gerät gesehen.
+
+## J. Anstellung und Vertrag beim Einladen (30.12., 03:16)
+Stefan: beim Einladen ein Hinweis, ob es Verträge gibt und wie die Person angestellt ist; Vertrag gleich mitschicken; die Reinigungskraft unterschreibt digital in ihrem Konto; die Leitung bekommt den Vertrag; rechtlich passend. Heute kann man die Einladung annehmen und sofort eine Schicht starten, ohne dass Lohn oder Anstellung feststehen.
+Vorhanden: `lib/agreements.ts` (Vereinbarungen mit Unterschrift beider Seiten, Fingerbild, Prüfsumme, Verlauf, Hinweis „braucht Papier"), `lib/contracts.ts`, `api/employment`, `api/agreements`, am iPhone `AgreementsNative.swift` und „Passt das für dich?" in `ProtectionView.swift`.
+- [ ] J1 Einladen bekommt einen zweiten Schritt „Anstellung": Art (Minijob, Teilzeit, Vollzeit, Werkstudent, selbstständig), Stunden je Woche, Stundenlohn, Beginn, befristet ja/nein. Wird an der Einladung gespeichert, niemals an ein Sprachmodell gegeben.
+- [ ] J2 Vertrag mitschicken: Vorlage wählen oder eigenes PDF; füllt sich aus Schritt 1. Befristet: nur zum Ausdrucken mit Hinweis (Schriftform, § 14 Abs. 4 TzBfG), nicht in der App unterschreiben.
+- [ ] J3 Nach dem Annehmen sieht die Person „Bevor es losgeht": Anstellung bestätigen, Vertrag lesen und mit dem Finger unterschreiben. Die Leitung bekommt eine Nachricht und das unterschriebene PDF; beides steht im Protokoll.
+- [ ] J4 Schalter der Leitung „Start erst nach Unterschrift": dann lässt sich keine Schicht starten, bis J3 erledigt ist (Antwort 409 mit Grund, Blatt wie „Nicht am Objekt").
+- [ ] J5 Texte von einem Anwalt bestätigen lassen (offen bei Stefan): Unterschrift in der App für unbefristete Verträge, Nachweisgesetz, Mindestlohn-Hinweis.
+Reihenfolge: Server und Web lokal mit Prüfskript, dann iPhone, dann Android.
