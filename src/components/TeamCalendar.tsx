@@ -922,8 +922,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
       )}
 
       {isTeam && (
-        {/* Vertippt? Der Pfeil oben links führt vom Einsatz zurück in den Tag (Stefan, 30.12.2026, 03:58). Am Rechner breit. */}
-        <Sheet open={!!sheet} onClose={() => setSheet(null)} size="lg" label={sheet?.kind === "move" ? tr("cal.moveEntry") : tr("cal.planDay")}
+        <Sheet open={!!sheet} onClose={() => setSheet(null)} size="lg" /* Vertippt? Der Pfeil führt vom Einsatz zurück in den Tag (Stefan, 30.12.2026, 03:58). */ label={sheet?.kind === "move" ? tr("cal.moveEntry") : tr("cal.planDay")}
           onBack={sheet?.kind === "move" && sheet.from ? () => setSheet({ kind: "day", date: sheet.from as string }) : undefined}>
           {sheet?.kind === "day" && (
             <DayPlan
