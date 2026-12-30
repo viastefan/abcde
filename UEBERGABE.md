@@ -5,6 +5,14 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., 3 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Kugel im Kopf zeigt echte Fotos mit der App darauf (public/media/neu/wand-fotos.webp aus scripts/neu/wand-fotos.html, `node scripts/neu/wand.cjs fotos`). Beim Scrollen wird daraus wie bisher das App-Fenster. Die Fotoreihen (NeuFotos) sind von der Startseite genommen, die Datei liegt noch da. Unten im ersten Bildschirm liegt zart ein Wellenbild. Der Glas-Shader selbst ist unverändert.
+- Docs-Start /neu/docs neu (NeuDocs.tsx, docs.module.css): Suchfeld filtert sofort, Kollektionen als Karten, oft gelesen. Artikel und Kollektionen verweisen auf die bestehenden /docs-Seiten. Texte nur deutsch wie die Docs selbst.
+- Chat: breiter, kleinere Ecken, Eingabe weiß mit Schatten, Sendeknopf erst mit Text blau, Wege nur am Anfang und am Ende im Verlauf, beim Überlegen die kleine Figur mit drei Punkten.
+- Motion-Karten und Streifen: Titel kleiner und kräftiger, Text kleiner, kräftiger, grau; „Mehr"-Verweis als kleine graue Pille.
+- Nello-Abschnitt: Überschrift mittig, Figur darunter halb hinter dem Kasten, „Agent verbinden" dort raus. Schluss mit mehr Abstand.
+
 ## Stand 31.12., 2 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
 
 - Tropfen: läuft erst am oberen Rand an (ein Fünftel sichtbar), wird lang, fällt, setzt auf. 3,9 s, Keyframes tropfen in neu.module.css.

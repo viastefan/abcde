@@ -102,15 +102,22 @@ export default function NeuChat() {
       {offen && (
         <section ref={karte} className={s.karte} role="dialog" aria-label="Nello">
           <div className={s.kopf}>
-            <NelloSeide size={38} ruhe={1} />
+            <NelloSeide size={40} />
             <p><b>Nello</b><small>{x.unter}</small></p>
             <button type="button" onClick={() => setOffen(false)} aria-label={t("site.chat.close")}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg></button>
           </div>
           <div className={s.lauf} ref={lauf} aria-live="polite">
             <p className={s.er}>{x.hallo}</p>
             {blasen.length === 0 && <div className={s.vor}>{vorschlaege.map((f) => <button key={f} type="button" onClick={() => frage(f)}>{f}</button>)}</div>}
+            {(blasen.length === 0 || schritt === "fertig") && (
+              <div className={s.wege}>
+                <Link prefetch={false} href="/neu/login" className={s.start}>{t("site.cta.start")}</Link>
+                <Link prefetch={false} href="/demo-start">{x.demo}</Link>
+                {schritt === "fragen" && <button type="button" onClick={() => zumSupport("erstgespraech")}>{x.termin}</button>}
+              </div>
+            )}
             {blasen.map((b) => <p key={b.id} className={b.von === "du" ? s.du : s.er}>{b.text}</p>)}
-            {denkt && <p className={`${s.er} ${s.denkt}`} aria-label="…"><i /><i /><i /></p>}
+            {denkt && <div className={s.denkt} aria-label="…"><NelloSeide size={24} /><i /><i /><i /></div>}
             {schritt === "fragen" && !denkt && blasen.length > 0 && blasen[blasen.length - 1].text === x.nichts && <div className={s.vor}><button type="button" onClick={() => zumSupport("frage")}>{x.support}</button></div>}
           </div>
           <div className={s.fuss}>
@@ -121,11 +128,6 @@ export default function NeuChat() {
               </form>
             )}
             {hinweis ? <small className={s.fehler}>{hinweis}</small> : schritt === "fragen" ? <small>{x.rest.replace("{n}", String(GRENZE - fragen))}</small> : schritt !== "fertig" ? <small>{t("site.chat.privacy")}</small> : null}
-            <div className={s.wege}>
-              <Link prefetch={false} href="/neu/login" className={s.start}>{t("site.cta.start")}</Link>
-              <Link prefetch={false} href="/demo-start">{x.demo}</Link>
-              {schritt === "fragen" && <button type="button" onClick={() => zumSupport("erstgespraech")}>{x.termin}</button>}
-            </div>
           </div>
         </section>
       )}

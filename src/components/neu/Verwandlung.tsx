@@ -12,7 +12,7 @@ import s from "./neu.module.css";
  * Im Fenster, am Handy im Telefonrahmen, steht die App selbst (NeuApp.tsx), kein Video und kein Bild: scharf in jeder Größe und zum Anklicken.
  * [data-kugel] gibt Ort und Größe im Kopf vor, .traeger die Fläche des Behälters.
  */
-const WAND = "/media/neu/wand.webp?v=6"; // scripts/neu/wand.html, kachelt nahtlos
+const WAND = "/media/neu/wand-fotos.webp?v=1"; // echte Menschen mit der App: scripts/neu/wand-fotos.html, kachelt nahtlos (vorher wand.webp mit den App-Ansichten)
 /** Die Ansichten in der Reihenfolge der Auswahl; 0 ist die Bilderwand, das Fenster zeigt dann die Schicht. */
 const BILD = ["heute", "heute", "plan", "team", "objekte"].map((n) => `/media/neu/app/${n}.webp?v=1`); // aus NeuApp, scripts/neu/app-bilder.cjs
 const HANDY = ["heute", "heute", "plan", "team", "objekte"].map((n) => `/media/neu/app/handy-${n}.webp?v=1`); // dieselbe App im Telefon, scripts/neu/app-bilder.cjs

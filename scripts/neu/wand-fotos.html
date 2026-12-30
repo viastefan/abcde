@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8">
+<!-- Bilderwand für Nello im Kopf der neuen Startseite: echte Menschen bei der Arbeit, darauf die App im Telefon oder im Fenster (Stefan, 31.12.2026). Kachelt nahtlos: 2560 x 1600, Ränder je ein halber Abstand. Erzeugen: node scripts/neu/wand.cjs fotos -->
+<style>
+  html, body { margin: 0; background: transparent; }
+  body { width: 2560px; height: 1600px; display: grid; grid-template-rows: 800px 800px; }
+  .r { display: flex; }
+  .k { position: relative; box-sizing: border-box; margin: 22px; border-radius: 44px; overflow: hidden; background: #e9eef6 center / cover no-repeat; box-shadow: 0 30px 60px -40px rgb(20 40 100 / .5); }
+  .h { position: absolute; right: 56px; bottom: -70px; width: 292px; box-sizing: border-box; border: 11px solid #141414; border-radius: 58px; box-shadow: 0 40px 80px -30px rgb(10 20 60 / .6); }
+  .h.l { right: auto; left: 56px; }
+  .f { position: absolute; left: 60px; bottom: 60px; width: 620px; border-radius: 18px; box-shadow: 0 0 0 1px rgb(20 30 60 / .08), 0 40px 80px -30px rgb(10 20 60 / .55); }
+</style>
+<div class="r">
+  <div class="k" style="width:1196px;background-image:url(../../public/photos/neu/transporter-handy.webp);background-position:60% 40%"><img class="h" src="../../public/media/neu/app/handy-heute.webp"></div>
+  <div class="k" style="width:1276px;background-image:url(../../public/photos/neu/buero-plan.webp)"><img class="f" src="../../public/media/neu/app/plan.webp"></div>
+</div>
+<div class="r">
+  <div class="k" style="width:1276px;background-image:url(../../public/photos/neu/schicht-start-mann.webp);background-position:50% 30%"><img class="h l" src="../../public/media/neu/app/handy-plan.webp"></div>
+  <div class="k" style="width:1196px;background-image:url(../../public/photos/neu/glasfassade.webp);background-position:70% 50%"><img class="h l" src="../../public/media/neu/app/handy-objekte.webp"></div>
+</div>

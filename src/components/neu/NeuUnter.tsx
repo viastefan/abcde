@@ -6,6 +6,8 @@ import NeuChat from "@/components/neu/NeuChat";
 import NeuTarife from "./NeuTarife";
 import NeuLogin from "./NeuLogin";
 import KiKarten from "@/components/site/KiKarten";
+import NeuDocs from "./NeuDocs";
+import { DOC_GROUPS } from "@/lib/docs";
 import { SeideAn } from "./Kugel";
 import KiRollen from "@/components/site/KiRollen";
 import AvenIntro from "@/components/site/AvenIntro";
@@ -29,7 +31,9 @@ export default async function NeuUnter({ name, nurInhalt = false }: { name: Unte
   const { t, lang } = await getServerT();
   const u = unterseite(name, t, lang);
   /* eslint-disable @next/next/no-img-element */
-  const kurz = (
+  const kurz = name === "docs" ? (
+    <NeuDocs gruppen={DOC_GROUPS.map((g) => ({ id: g.id, titel: g.title, satz: g.blurb, seiten: g.pages.map((p) => ({ slug: p.slug, titel: p.title, satz: p.intro })) }))} />
+  ) : (
     <>
       <section className={s.kopf}>
         <span className="hero-rauch" aria-hidden><i /><i /></span>

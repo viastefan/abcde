@@ -5,8 +5,8 @@
 .karten h2 { margin: 0 var(--rand) var(--ab-kopf); text-align: center; font-size: var(--h2); line-height: 1.08; font-weight: 510 !important; letter-spacing: -.042em; color: var(--kopf, #26262b); text-wrap: balance; } .karten h2 span { color: #97979d; }
 .karten > div { width: var(--breit); margin-inline: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 1.7vw, 28px); }
 .karten a { min-width: 0; color: inherit; text-decoration: none; } .karten a:focus-visible { outline: 2px solid var(--blau); outline-offset: 4px; border-radius: 22px; }
-.karten h3 { display: inline; font-size: clamp(19px, 1.5vw, 24px); line-height: 1.3; font-weight: 550 !important; letter-spacing: -.025em; color: var(--kopf, #26262b); background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .35s; } .karten a:hover h3 { background-size: 100% 1px; }
-.karten p { margin: 8px 0 0; font-size: 16px; line-height: 1.5; font-weight: 460; color: var(--leise); } .karten p b { margin-right: 12px; font-weight: 580; color: var(--tinte); }
+.karten h3 { display: inline; font-size: clamp(17px, 1.2vw, 19px); line-height: 1.3; font-weight: 620 !important; letter-spacing: -.02em; color: var(--kopf, #26262b); background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .35s; } .karten a:hover h3 { background-size: 100% 1px; }
+.karten p { margin: 5px 0 0; font-size: 15px; line-height: 1.5; font-weight: 520; color: #8a8a92; } .karten p b { margin-right: 10px; font-weight: 600; color: #5d5d65; }
 .bild { position: relative; aspect-ratio: 1; margin-bottom: 20px; border-radius: 22px; overflow: hidden; container-type: inline-size; isolation: isolate; background: #f1f1f2; }
 .bild > div { position: absolute; inset: 0; font-size: 4cqw; line-height: 1.3; color: var(--tinte); }
 /* Die drei Szenen sind Ausschnitte der App in Weiß und Grau wie das App-Fenster oben: grauer Grund, weißes Blatt, Schwarz für das Wichtige. Schrift in em (verkleinerte App-Ansicht). */

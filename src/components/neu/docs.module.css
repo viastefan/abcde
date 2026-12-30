@@ -1,0 +1,24 @@
+/* Docs-Start im Entwurf /neu: Himmel oben, große Frage, Suchfeld als weiße Pille mit weichem Schatten, Karten ohne Strichrand. */
+.docs { position: relative; overflow: hidden; padding: clamp(118px, 12vw, 176px) 0 clamp(64px, 7vw, 110px); letter-spacing: -.012em; color: var(--tinte); }
+.docs > :global(.hero-rauch) { -webkit-mask-image: linear-gradient(#000 20%, transparent 70%) !important; mask-image: linear-gradient(#000 20%, transparent 70%) !important; }
+.kopf, .innen { position: relative; width: min(1080px, 100% - 2 * var(--rand)); margin-inline: auto; }
+.kopf { text-align: center; }
+.kopf h1 { margin: 0; font-size: clamp(36px, 4.6vw, 68px); line-height: 1.05; font-weight: 470 !important; letter-spacing: -.045em; color: var(--kopf, #26262b); }
+.kopf p { margin: 14px 0 0; font-size: 16px; font-weight: 500; color: var(--leise); }
+.suche { display: flex; align-items: center; gap: 12px; width: min(620px, 100%); height: 58px; margin: 32px auto 0; padding: 0 22px; box-sizing: border-box; border-radius: 99px; background: #fff; color: #8a8a92; box-shadow: 0 0 0 1px rgb(22 34 66 / .05), 0 2px 4px rgb(22 34 66 / .05), 0 18px 38px -18px rgb(22 34 66 / .32); transition: box-shadow .25s; }
+.suche:focus-within { box-shadow: 0 0 0 1px rgb(10 116 232 / .35), 0 2px 4px rgb(22 34 66 / .05), 0 18px 38px -18px rgb(10 80 200 / .4); }
+.suche input { flex: 1; min-width: 0; height: 100%; border: 0 !important; outline: 0 !important; box-shadow: none !important; background: none !important; font: inherit; font-size: 17px; font-weight: 480; color: var(--tinte); } .suche input::placeholder { color: #8a8a92; } .suche input::-webkit-search-cancel-button { cursor: pointer; }
+.innen h2 { margin: clamp(44px, 5vw, 72px) 0 18px; font-size: 17px; line-height: 1.3; font-weight: 620 !important; letter-spacing: -.02em; color: var(--kopf, #26262b); }
+.karten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.karte { display: grid; align-content: start; gap: 6px; padding: 22px 22px 20px; border-radius: 20px; background: linear-gradient(#fff, #fbfbfd); box-shadow: inset 0 1px 0 #fff, 0 1px 1.5px rgb(22 34 66 / .07), 0 0 0 .5px rgb(22 34 66 / .05), 0 12px 22px -18px rgb(22 34 66 / .22); color: inherit; text-decoration: none; transition: transform .3s cubic-bezier(.2, .8, .3, 1), box-shadow .3s; }
+.karte:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 #fff, 0 1px 1.5px rgb(22 34 66 / .07), 0 0 0 .5px rgb(22 34 66 / .05), 0 22px 34px -20px rgb(22 34 66 / .32); }
+.bild { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 10px; border-radius: 14px; background: #eef4fd; color: var(--blau); }
+.karte b { font-size: 17px; line-height: 1.3; font-weight: 600; letter-spacing: -.02em; } .karte > span:not(.bild) { font-size: 15px; line-height: 1.5; font-weight: 500; color: #77777e; } .karte small { margin-top: 8px; font-size: 14px; font-weight: 560; color: #9a9aa2; }
+.zeilen { display: grid; gap: 8px; }
+.zeile { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 16px 20px; border-radius: 16px; background: #f5f6f8; color: inherit; text-decoration: none; transition: background .2s; } .zeile:hover { background: #eef0f4; }
+.zeile > span { display: grid; gap: 2px; min-width: 0; } .zeile b { font-size: 16px; font-weight: 600; letter-spacing: -.018em; } .zeile small { font-size: 15px; line-height: 1.45; font-weight: 500; color: #77777e; } .zeile em { flex: none; font-style: normal; font-size: 14px; font-weight: 560; color: #9a9aa2; }
+.leer { margin: 0; font-size: 16px; color: var(--leise); }
+.docs a:focus-visible { outline: 2px solid var(--blau); outline-offset: 3px; }
+@media (max-width: 900px) { .karten { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .karten { grid-template-columns: minmax(0, 1fr); } .zeile em { display: none; } .suche { height: 54px; } }
+@media (prefers-reduced-motion: reduce) { .karte { transition: none; } }
