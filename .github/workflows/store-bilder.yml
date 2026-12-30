@@ -9,7 +9,7 @@ on:
         default: "6 54 41 38 78 75"
       ipad:
         description: Szenen fürs iPad
-        default: "6 54 41 38 78 64 73"
+        default: "6 54 41 38 78 64"
 
 permissions:
   contents: write
@@ -44,6 +44,7 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :UIRequiresFullScreen bool true" "$APP/Info.plist" || true
           # Zeitzone so gewählt, dass es auf den Bildern Vormittag ist: Gruß, Uhr und Schichten passen dann zusammen.
           N=$((10#$(date -u +%H) - 10))
+          [ "$N" -gt 12 ] && N=$((N - 24)) # Etc/GMT+12 ist das Ende, darüber nimmt iOS still UTC
           ZONE="Etc/GMT"; [ "$N" -gt 0 ] && ZONE="Etc/GMT+$N"; [ "$N" -lt 0 ] && ZONE="Etc/GMT$N"
           export SIMCTL_CHILD_TZ="$ZONE"
           for art in "iphone|iPhone 1[67] Pro Max|$IPHONE" "ipad|iPad Pro 13-inch|$IPAD"; do
@@ -55,6 +56,8 @@ jobs:
             # Deutsch auch in der Statusleiste (Datum auf dem iPad), wirkt nach dem Neustart.
             xcrun simctl spawn "$ID" defaults write -g AppleLanguages -array de
             xcrun simctl spawn "$ID" defaults write -g AppleLocale de_DE
+            # Fenster auf dem iPad aus, sonst hängt unten rechts ein Griff im Bild.
+            xcrun simctl spawn "$ID" defaults write com.apple.springboard SBChamoisWindowingEnabled -bool false || true
             xcrun simctl shutdown "$ID"; xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
             xcrun simctl install "$ID" "$APP"
             xcrun simctl privacy "$ID" grant location "$B" || true
