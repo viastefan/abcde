@@ -200,3 +200,6 @@ Reihenfolge: Server und Web lokal mit Prüfskript, dann iPhone, dann Android.
 - [ ] M30 (05:02) Einsatz planen am iPhone: Blatt eines Einsatzes zeigt „Diesen Einsatz gibt es nicht mehr“, kein Mensch, kein Objekt, keine Tasten. Planen insgesamt fehlerhaft.
 - [ ] M31 (05:04) Heute bei der Leitung: zwischen der blauen Zeile „Startet Do. 31. Dez.“ und „Heute, 1 Min. gearbeitet“ klafft eine Lücke, sieht komisch aus.
 - [ ] M32 (05:05) Einsatz ohne Objekt („Reinigung“, „Hi“): man sieht nicht, welches Objekt. Planen muss ein Objekt verlangen; Karte auf Heute zeigt das Objekt.
+- [ ] M33 (05:06) Neues Objekt mit Nello groß ausbauen: im Chat, live animiert, Nello fragt alles ab (schreiben oder sprechen). Im Blatt steht „Leg eine Aufgabe“ abgeschnitten.
+- Reihenfolge (05:04): zuerst alles von oben fertig machen, in der Reihenfolge, in der Stefan schreibt.
+- Stand 05:10: gebaut und auf main (nicht live, nicht am Gerät geprüft): M32 Planen verlangt ein Objekt; M30 Einsatz-Blatt fragt dreimal still nach (Ursache am Server nicht gefunden); M11 freie Schicht nur für die Leitung; M15 Einladungsseite sagt, welcher Code gemeint ist. M2: Regel am Server versteht die Antworten im Test, in der App ungeklärt. Die zwei Agenten wurden um 05:05 von außen beendet; ihr Stand liegt ungeprüft auf ios-30 und web-30.
