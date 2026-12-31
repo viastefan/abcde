@@ -24,7 +24,10 @@ struct RoomScanFlow: View {
         #endif
     }
 
-    var body: some View {
+    var body: some View { CameraGate(.room) { core } }
+
+    /// Die Kamera selbst, erst nach der Nachfrage.
+    private var core: some View {
         ZStack(alignment: .bottom) {
             #if canImport(RoomPlan) && !targetEnvironment(simulator)
             RoomScanController(stop: stop) { url, found in

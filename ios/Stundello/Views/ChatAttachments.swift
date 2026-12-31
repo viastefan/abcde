@@ -247,8 +247,13 @@ struct Movie: Transferable {
     }
 }
 
-/// Dokument mit der Kamera einscannen, alle Seiten werden ein PDF.
-struct DocumentScanner: UIViewControllerRepresentable {
+/// Dokument mit der Kamera einscannen, alle Seiten werden ein PDF. Mit der Nachfrage davor (`CameraGate`).
+struct DocumentScanner: View {
+    let done: (ChatDraftFile?) -> Void
+    var body: some View { CameraGate(.document) { DocumentScannerCore(done: done).ignoresSafeArea() } }
+}
+
+private struct DocumentScannerCore: UIViewControllerRepresentable {
     let done: (ChatDraftFile?) -> Void
     @Environment(\.dismiss) private var dismiss
     func makeCoordinator() -> Coordinator { Coordinator(self) }
@@ -260,8 +265,8 @@ struct DocumentScanner: UIViewControllerRepresentable {
     func updateUIViewController(_ c: VNDocumentCameraViewController, context: Context) {}
 
     final class Coordinator: NSObject, VNDocumentCameraViewControllerDelegate {
-        let parent: DocumentScanner
-        init(_ p: DocumentScanner) { parent = p }
+        let parent: DocumentScannerCore
+        init(_ p: DocumentScannerCore) { parent = p }
         func documentCameraViewController(_ c: VNDocumentCameraViewController, didFinishWith scan: VNDocumentCameraScan) {
             let page = CGRect(x: 0, y: 0, width: 595, height: 842)
             let pdf = UIGraphicsPDFRenderer(bounds: page).pdfData { ctx in

@@ -131,7 +131,10 @@ struct LiveScanView: View {
     @StateObject private var model = LiveScanModel()
     @Environment(\.dismiss) private var dismiss
 
-    var body: some View {
+    var body: some View { CameraGate(.photo) { core } }
+
+    /// Die Kamera selbst, erst nach der Nachfrage.
+    private var core: some View {
         ZStack {
             Color.black.ignoresSafeArea()
             if model.denied {

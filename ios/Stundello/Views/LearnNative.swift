@@ -50,102 +50,161 @@ struct LearnNativeView: View {
         .task { await load() }
     }
 
+    /// Neu gesetzt (Stefan, 31.12.2026, 05:10: „Wissen viel besser darstellen, ausarbeiten"): oben, wie weit man ist und womit es
+    /// weitergeht; Kurse und Feiertage zum Durchschieben; Regeln als Kacheln statt als lange Liste; Region klein beim Titel.
     @ViewBuilder private func content(_ d: LearnResponse) -> some View {
-        Card {
-            HStack(spacing: 14) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(d.region.stateName).font(Typo.strong).foregroundStyle(Palette.ink)
-                    Text(T("Feiertage, Pausen und Regeln gelten für %@.", d.region.countryName)).font(Typo.small).foregroundStyle(Palette.soft)
-                }
-                Spacer(minLength: 0)
-                if d.canEdit == true {
-                    Button { Haptics.tap(); picking = true } label: {
-                        Text(T("Ändern")).font(.pt(15, .heavy)).foregroundStyle(Palette.ink).padding(.horizontal, 18).frame(minHeight: 44).background(Palette.fill, in: Capsule())
-                    }.buttonStyle(PressStyle())
-                }
-            }
+        let courses = d.courses?.items ?? []
+        let done = Set(d.done ?? [])
+        if !courses.isEmpty {
+            progress(courses, done)
+            SectionTitle(text: T("Kurse")).padding(.top, 18)
+            strip { ForEach(courses) { c in courseTile(c, done.contains(c.id)) } }
         }
-        SectionTitle(text: T("Kurse")).padding(.top, 18)
-        ForEach(d.courses?.items ?? []) { c in
-            Button { Haptics.tap(); course = c } label: {
-                Card {
-                    HStack(spacing: 16) {
-                        learnIcon(c.icon, 54)
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(c.title).font(Typo.strong).foregroundStyle(Palette.ink)
-                            Text(c.text).font(Typo.small).foregroundStyle(Palette.soft)
-                            Text(d.done?.contains(c.id) == true ? T("Geschafft") : T("%d Lektionen", c.lessons.count)).font(.pt(15, .bold)).foregroundStyle(Palette.ink).padding(.top, 2)
-                        }.multilineTextAlignment(.leading)
-                        Spacer(minLength: 0)
+        let rules = d.rules?.items ?? []
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(T("Regeln für %@", d.region.countryName)).sectionHead()
+            Spacer(minLength: 0)
+            if d.canEdit == true {
+                Button { Haptics.tap(); picking = true } label: {
+                    HStack(spacing: 5) {
+                        Text(d.region.stateName).lineLimit(1)
+                        Image(systemName: "chevron.down").font(.mark(10, .bold))
                     }
+                    .font(.pt(14, .semibold)).foregroundStyle(Palette.ink).padding(.horizontal, 12).frame(minHeight: 32).background(Palette.fill, in: Capsule())
+                    .frame(minHeight: 44).contentShape(Rectangle())
                 }
-            }.buttonStyle(PressStyle())
-        }
-        SectionTitle(text: T("Regeln für %@", d.region.countryName)).padding(.top, 18)
-        Card(padding: 8) {
-            VStack(spacing: 0) {
-                ForEach(d.rules?.items ?? []) { r in
-                    Button { Haptics.tap(); rule = r } label: {
-                        HStack(spacing: 14) {
-                            learnIcon(r.icon, 38)
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(r.title).font(Typo.small).foregroundStyle(Palette.soft)
-                                Text(r.value).font(Typo.strong).foregroundStyle(Palette.ink)
-                            }.multilineTextAlignment(.leading)
-                            Spacer(minLength: 0)
-                        }.padding(.horizontal, 12).padding(.vertical, 11).contentShape(Rectangle())
-                    }.buttonStyle(PressStyle())
-                }
+                .buttonStyle(PressStyle()).accessibilityLabel(T("Region ändern"))
+            } else {
+                Text(d.region.stateName).font(.pt(14, .semibold)).foregroundStyle(Palette.soft).lineLimit(1)
             }
         }
-        SectionTitle(text: T("Nächste Feiertage")).padding(.top, 18)
-        Card {
-            VStack(spacing: 14) {
-                ForEach(d.holidays?.items ?? [], id: \.date) { h in
-                    HStack {
-                        Text(h.name).font(Typo.strong).foregroundStyle(Palette.ink)
+        .padding(.top, 18)
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10, alignment: .top), GridItem(.flexible(), spacing: 10, alignment: .top)], spacing: 10) {
+            ForEach(rules) { r in
+                Button { Haptics.tap(); rule = r } label: {
+                    VStack(alignment: .leading, spacing: 0) {
+                        learnIcon(r.icon, 34)
+                        Spacer(minLength: 12)
+                        Text(r.value).font(.pt(17, .bold)).foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.8)
+                        Text(r.title).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).padding(.top, 1)
+                    }
+                    .multilineTextAlignment(.leading)
+                    .padding(14).frame(maxWidth: .infinity, minHeight: 126, alignment: .leading).cardGround(22).contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle())
+            }
+        }
+        let holidays = d.holidays?.items ?? []
+        if !holidays.isEmpty {
+            SectionTitle(text: T("Nächste Feiertage")).padding(.top, 18)
+            strip {
+                ForEach(holidays, id: \.date) { h in
+                    let day = Fmt.date(fromDayKey: h.date)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(day.map { Fmt.dayShort($0) } ?? h.date).font(.pt(14, .semibold)).foregroundStyle(Palette.soft).lineLimit(1)
                         Spacer(minLength: 8)
-                        Text(Fmt.date(fromDayKey: h.date).map { Fmt.dayShort($0) } ?? h.date).font(Typo.body).foregroundStyle(Palette.soft)
+                        Text(h.name).font(.pt(16, .bold)).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
                     }
+                    .padding(14).frame(width: 152, height: 96, alignment: .leading).cardGround(22)
                 }
             }
         }
-        SectionTitle(text: T("Gesetze zum Nachlesen")).padding(.top, 18)
-        Card(padding: 8) {
-            VStack(spacing: 0) {
-                ForEach(d.laws?.items ?? [], id: \.url) { l in
-                    if let u = URL(string: l.url) {
-                        Link(destination: u) {
-                            HStack(spacing: 12) {
-                                VStack(alignment: .leading, spacing: 1) {
-                                    Text(l.title).font(Typo.strong).foregroundStyle(Palette.ink)
-                                    Text(l.text).font(Typo.small).foregroundStyle(Palette.soft)
-                                }.multilineTextAlignment(.leading)
-                                Spacer(minLength: 0)
-                                Image(systemName: "arrow.up.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
-                            }.padding(.horizontal, 12).padding(.vertical, 11).contentShape(Rectangle())
+        let laws = d.laws?.items ?? []
+        if !laws.isEmpty {
+            SectionTitle(text: T("Gesetze zum Nachlesen")).padding(.top, 18)
+            Card(padding: 8) {
+                VStack(spacing: 0) {
+                    ForEach(laws, id: \.url) { l in
+                        if let u = URL(string: l.url) {
+                            Link(destination: u) {
+                                HStack(spacing: 12) {
+                                    VStack(alignment: .leading, spacing: 1) {
+                                        Text(l.title).font(Typo.strong).foregroundStyle(Palette.ink)
+                                        Text(l.text).font(Typo.small).foregroundStyle(Palette.soft)
+                                    }.multilineTextAlignment(.leading)
+                                    Spacer(minLength: 0)
+                                    Image(systemName: "arrow.up.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
+                                }.padding(.horizontal, 12).padding(.vertical, 11).contentShape(Rectangle())
+                            }
                         }
                     }
                 }
             }
         }
-        SectionTitle(text: T("Beiträge")).padding(.top, 18)
-        ForEach(d.articles?.items ?? []) { a in
-            if let u = absoluteURL("/blog/" + a.slug) {
-                Link(destination: u) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Color.clear.frame(height: 170).overlay { if let img = absoluteURL(a.img) { SitePicture(url: img) { Palette.fill } } }.clipped()
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(a.title).font(Typo.strong).foregroundStyle(Palette.ink)
-                            Text(a.text).font(Typo.small).foregroundStyle(Palette.soft)
-                        }.multilineTextAlignment(.leading).padding(18)
+        let articles = d.articles?.items ?? []
+        if !articles.isEmpty {
+            SectionTitle(text: T("Beiträge")).padding(.top, 18)
+            strip {
+                ForEach(articles) { a in
+                    if let u = absoluteURL("/blog/" + a.slug) {
+                        Link(destination: u) {
+                            VStack(alignment: .leading, spacing: 0) {
+                                Color.clear.frame(height: 132).overlay { if let img = absoluteURL(a.img) { SitePicture(url: img) { Palette.fill } } }.clipped()
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(a.title).font(.pt(16, .bold)).foregroundStyle(Palette.ink).lineLimit(2)
+                                    Text(a.text).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2)
+                                }
+                                .multilineTextAlignment(.leading).padding(14).frame(maxWidth: .infinity, minHeight: 92, alignment: .topLeading)
+                            }
+                            .frame(width: 248)
+                            .background(Palette.surface).clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        }
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Palette.surface).clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
                 }
             }
         }
         Text(T("Stand %@. Das ist eine Orientierung und ersetzt keine Rechtsberatung.", d.stand ?? "")).font(Typo.small).foregroundStyle(Palette.soft).padding(.top, 8)
+    }
+
+    /// Eine Reihe zum Durchschieben, die bis an den Bildschirmrand läuft.
+    private func strip<C: View>(@ViewBuilder _ items: () -> C) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(alignment: .top, spacing: 10) { items() }.padding(.horizontal, Metrics.pagePadding)
+        }
+        .scrollClipDisabled()
+        .padding(.horizontal, -Metrics.pagePadding)
+    }
+
+    /// Kopf: ein Kreis mit dem Stand und der nächste Kurs, ein Tipp startet ihn.
+    private func progress(_ all: [LearnResponse.Course], _ done: Set<String>) -> some View {
+        let n = all.filter { done.contains($0.id) }.count
+        let next = all.first { !done.contains($0.id) }
+        return Button { if let next { Haptics.tap(); course = next } } label: {
+            HStack(spacing: 16) {
+                ZStack {
+                    Circle().stroke(Palette.ink.opacity(0.08), lineWidth: 6)
+                    Circle().trim(from: 0, to: CGFloat(n) / CGFloat(max(1, all.count))).stroke(Palette.calm, style: StrokeStyle(lineWidth: 6, lineCap: .round)).rotationEffect(.degrees(-90))
+                    Text(verbatim: "\(n)/\(all.count)").font(.fixed(16, .bold)).monospacedDigit().foregroundStyle(Palette.ink)
+                }
+                .frame(width: 64, height: 64)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(n == all.count ? T("Alle Kurse geschafft") : n == 0 ? T("Fang mit einem Kurs an") : T("%d von %d Kursen geschafft", n, all.count))
+                        .font(.pt(19, .bold)).tracking(-0.3).foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.85)
+                    if let next { Text(T("Weiter mit: %@", next.title)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                if next != nil {
+                    Image(systemName: "arrow.right").font(.mark(15, .bold)).foregroundStyle(Palette.ink)
+                        .frame(width: 40, height: 40).background(Palette.fill, in: Circle())
+                }
+            }
+            .padding(18).frame(maxWidth: .infinity, alignment: .leading).cardGround(26).environment(\.onCard, true).contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle()).disabled(next == nil)
+    }
+
+    private func courseTile(_ c: LearnResponse.Course, _ done: Bool) -> some View {
+        Button { Haptics.tap(); course = c } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                learnIcon(c.icon, 58)
+                Spacer(minLength: 10)
+                Text(c.title).font(.pt(16, .bold)).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
+                Text(done ? T("Geschafft") : T("%d Lektionen", c.lessons.count)).font(.pt(14, .semibold)).foregroundStyle(done ? Palette.good : Palette.soft).padding(.top, 3)
+            }
+            .padding(16).frame(width: 158, height: 188, alignment: .leading).cardGround(26).contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle())
     }
 
     private func ruleSheet(_ r: LearnResponse.Rule) -> some View {

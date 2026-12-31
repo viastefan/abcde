@@ -273,7 +273,10 @@ struct SignScanner: View {
     @State private var allowed: Bool?
     @State private var wrong = false
 
-    var body: some View {
+    var body: some View { CameraGate(.code) { core } }
+
+    /// Die Kamera selbst, erst nach der Nachfrage.
+    private var core: some View {
         ZStack {
             Color.black.ignoresSafeArea()
             if allowed == true, DataScannerViewController.isSupported {

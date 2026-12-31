@@ -80,6 +80,7 @@ enum SzenenSeiten {
         case 89: NavigationStack { PlanningView() }
         case 90: NavigationStack { ScrollView { ShiftProtocols().padding(20) }.pageBackground() }
         case 91: NavigationStack { ComplaintsNativeView() }
+        case 93: NavigationStack { LearnNativeView() }
         case 92:
             // Der kunstvolle Code groß auf Weiß: so lässt er sich aus dem Bild heraus prüfen.
             VStack(spacing: 24) {
@@ -277,7 +278,23 @@ enum SzenenSeiten {
         case "api/region": return ["region": ["country": "DE", "state": "BY"], "chosen": true, "holidays": [String(tag(0).prefix(4)) + "-12-25": "1. Weihnachtstag", String(tag(0).prefix(4)) + "-12-26": "2. Weihnachtstag"]] as [String: Any]
         case "api/wissen":
             let l = ["Baden-Württemberg", "Bayern", "Berlin", "Brandenburg", "Bremen", "Hamburg", "Hessen", "Mecklenburg-Vorpommern", "Niedersachsen", "Nordrhein-Westfalen", "Rheinland-Pfalz", "Saarland", "Sachsen", "Sachsen-Anhalt", "Schleswig-Holstein", "Thüringen"]
-            return ["countries": [["id": "DE", "name": "Deutschland", "stateWord": "Bundesland", "states": l.map { ["id": $0 == "Bayern" ? "BY" : $0, "name": $0] }] as [String: Any], ["id": "AT", "name": "Österreich", "stateWord": "Bundesland", "states": [["id": "W", "name": "Wien"]]] as [String: Any], ["id": "CH", "name": "Schweiz", "stateWord": "Kanton", "states": [["id": "ZH", "name": "Zürich"]]] as [String: Any]]]
+            let laender: [[String: Any]] = [["id": "DE", "name": "Deutschland", "stateWord": "Bundesland", "states": l.map { ["id": $0 == "Bayern" ? "BY" : $0, "name": $0] }] as [String: Any], ["id": "AT", "name": "Österreich", "stateWord": "Bundesland", "states": [["id": "W", "name": "Wien"]]] as [String: Any], ["id": "CH", "name": "Schweiz", "stateWord": "Kanton", "states": [["id": "ZH", "name": "Zürich"]]] as [String: Any]]
+            let feiertage: [[String: String]] = [["date": String(tag(0).prefix(4)) + "-12-25", "name": "1. Weihnachtstag"], ["date": String(tag(0).prefix(4)) + "-12-26", "name": "2. Weihnachtstag"], ["date": String(tag(0).prefix(4)) + "-12-31", "name": "Silvester (kein Feiertag)"]]
+            let regeln: [[String: String]] = [["id": "r1", "icon": "sanduhr", "title": "Pause ab 6 Stunden", "value": "30 Minuten", "text": "Wer länger als sechs Stunden arbeitet, macht mindestens 30 Minuten Pause.", "source": "ArbZG § 4", "url": "https://www.gesetze-im-internet.de/arbzg/__4.html"],
+                              ["id": "r2", "icon": "uhr", "title": "Höchstens am Tag", "value": "10 Stunden", "text": "Mehr als zehn Stunden am Tag sind nicht erlaubt.", "source": "ArbZG § 3", "url": "https://www.gesetze-im-internet.de/arbzg/__3.html"],
+                              ["id": "r3", "icon": "kalender", "title": "Ruhezeit", "value": "11 Stunden", "text": "Zwischen zwei Schichten liegen mindestens elf Stunden.", "source": "ArbZG § 5", "url": "https://www.gesetze-im-internet.de/arbzg/__5.html"],
+                              ["id": "r4", "icon": "geld", "title": "Mindestlohn", "value": "Gesetzlich geregelt", "text": "Beispieltext.", "source": "MiLoG", "url": "https://www.gesetze-im-internet.de/milog/"]]
+            let gesetze: [[String: String]] = [["title": "Arbeitszeitgesetz", "text": "Pausen, Ruhezeiten, Höchstzeiten", "url": "https://www.gesetze-im-internet.de/arbzg/"]]
+            let kurse: [[String: Any]] = [["id": "k1", "title": "Vier-Farben-System", "text": "Welches Tuch wohin", "icon": "putzmittel", "tone": "blue", "lessons": [["title": "Rot", "points": ["WC"]], ["title": "Gelb", "points": ["Waschbecken"]]], "quiz": [[String: Any]]()] as [String: Any],
+                                ["id": "k2", "title": "Sicher mit Reinigern", "text": "Dosieren und mischen", "icon": "wischmop", "tone": "teal", "lessons": [["title": "Dosieren", "points": ["Kappe"]]], "quiz": [[String: Any]]()] as [String: Any],
+                                ["id": "k3", "title": "Schlüssel und Zugang", "text": "Was tun, wenn", "icon": "schluessel", "tone": "pink", "lessons": [["title": "Verlust", "points": ["Melden"]], ["title": "Alarm", "points": ["Ruhe"]], ["title": "Abschließen", "points": ["Prüfen"]]], "quiz": [[String: Any]]()] as [String: Any]]
+            var alles: [String: Any] = ["countries": laender, "holidays": feiertage, "rules": regeln, "laws": gesetze, "courses": kurse]
+            alles["region"] = ["country": "DE", "state": "BY", "countryName": "Deutschland", "stateName": "Bayern"]
+            alles["canEdit"] = true
+            alles["stand"] = "Dezember 2026"
+            alles["done"] = ["k1"]
+            alles["articles"] = [[String: Any]]()
+            return alles
         case "api/connectors": return ["mcpUrl": "https://www.stundello.de/api/mcp", "aiMode": "regeln", "masterPrompt": "Du arbeitest mit Stundello.", "tokens": [["id": "1", "label": "Claude", "active": true]]] as [String: Any]
         case "api/connectors/activity": return ["items": [["id": "1", "title": "Einsatz für Montag geplant", "status": "fertig", "client": "Claude", "updatedAt": iso(-60)]]]
         case "api/connectors/wishes": return ["wishes": [], "own": "sofort", "company": "sofort", "lead": true] as [String: Any]
