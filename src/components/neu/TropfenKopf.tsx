@@ -230,8 +230,6 @@ export default function TropfenKopf({ children }: { children: ReactNode }) {
 
   return (
     <div ref={weg} className={s.weg}>
-      {/* Derselbe hellblaue Himmel wie im Kopf der Unterseiten (Stefan, 30.12.2026); Regeln in styles/web-neu.css und hellblau.css. Liegt hinter Kugel und Text. */}
-      <span className="hero-rauch" aria-hidden><i /><i /></span>
       <canvas ref={flaeche} className={s.flaeche} aria-hidden />
       <div className={s.oben}>{children}</div>
     </div>

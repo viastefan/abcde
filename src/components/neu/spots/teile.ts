@@ -1,5 +1,5 @@
 import { gesicht } from "../Gesichter";
-import type { Farben } from "./grund";
+import type { Farben } from "@/lib/korn";
 import type { SpotTexte } from "./texte";
 import s from "./spots.module.css";
 
@@ -15,8 +15,8 @@ export function bau<K extends string>(wurzel: HTMLElement, teile: Record<K, stri
   for (const k of Object.keys(teile) as K[]) { const d = document.createElement("div"); d.className = s.stueck; d.innerHTML = teile[k]; d.style.visibility = "hidden"; wurzel.appendChild(d); o[k] = d; }
   return o;
 }
-export const wort = (v: string, gr = 120, farbe = "#fff") => `<span class="${s.wort}" style="font-size:${gr}px;color:${farbe}">${sicher(v)}</span>`;
-export const klein = (v: string, farbe = "rgb(255 255 255 / .82)") => `<span class="${s.kleintext}" style="color:${farbe}">${sicher(v)}</span>`;
+export const wort = (v: string, gr = 120, farbe = "var(--schrift)") => `<span class="${s.wort}" style="font-size:${gr}px;color:${farbe}">${sicher(v)}</span>`;
+export const klein = (v: string, farbe = "var(--schrift2)") => `<span class="${s.kleintext}" style="color:${farbe}">${sicher(v)}</span>`;
 export const roh = sicher;
 
 const HAKEN = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M2.5 6.4l2.3 2.3 4.7-5"/></svg>';

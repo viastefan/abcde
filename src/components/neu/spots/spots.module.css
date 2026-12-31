@@ -1,5 +1,6 @@
 /* Spots in den Streifen der Startseite (Spot.tsx). Der Kern ist eine Bühne mit festen Maßen (1000 × 650, am Handy 600 breit), die --z auf das Feld vergrößert. Alles darin steht um die Mitte und wird nur bewegt. */
 .spot { position: absolute; inset: 0; overflow: hidden; background: var(--f, #0b1c66); contain: strict; user-select: none; -webkit-user-select: none; }
+.spot { --schrift: #fff; --schrift2: rgb(255 255 255 / .9); } .spot[data-hell] { background: #f6e6dc; --schrift: #26262b; --schrift2: rgb(38 38 43 / .7); }
 .farbe, .hinten { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hinten > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .raum { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: scale(var(--z, 1)); } .kern { position: absolute; left: 0; top: 0; width: 0; height: 0; perspective: 1500px; transform-style: preserve-3d; }
@@ -39,5 +40,5 @@
 .nello { position: relative; width: 420px; height: 509px; } .nello img { position: absolute; display: block; height: auto; }
 .kreis { width: 100px; height: 100px; border-radius: 50%; }
 .schloss { width: 210px; height: 210px; color: #fff; } .schloss svg { width: 100%; height: 100%; overflow: visible; }
-.saeulen { display: flex; align-items: flex-end; gap: 9px; height: 300px; } .saeulen i { width: 24px; border-radius: 9px; background: linear-gradient(#fff, rgb(255 255 255 / .62)); transform-origin: 50% 100%; }
+.saeulen { display: flex; align-items: flex-end; gap: 9px; height: 300px; } .saeulen i { width: 24px; border-radius: 9px; background: linear-gradient(#a9753a, rgb(190 142 86 / .6)); transform-origin: 50% 100%; }
 .preis { box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; width: 280px; height: 380px; padding: 30px 28px; border-radius: 34px; color: #fff; letter-spacing: -.03em; box-shadow: 0 60px 100px -46px rgb(10 0 50 / .9), inset 0 0 0 1px rgb(255 255 255 / .22); } .preis b { font-size: 27px; font-weight: 560; } .preis strong { display: block; font-size: 88px; font-weight: 540; letter-spacing: -.06em; line-height: 1; } .preis small { display: block; margin-top: 12px; font-size: 19px; line-height: 1.3; opacity: .86; }
