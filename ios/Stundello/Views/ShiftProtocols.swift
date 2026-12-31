@@ -84,7 +84,7 @@ struct ShiftProtocols: View {
                 .frame(width: 34)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(place.isEmpty ? T("Ohne Objekt") : place).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                    Text([span, who].compactMap { $0 }.joined(separator: " · ")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                    Text([span, who].compactMap { $0 }.joined(separator: " · ")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 8)
                 Group {

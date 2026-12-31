@@ -1094,7 +1094,6 @@ struct OnSiteCrew: View {
                     if all.count > 4 {
                         Text(verbatim: "+\(all.count - 4)").font(.pt(14, .heavy)).foregroundStyle(Palette.ink)
                             .frame(width: 38, height: 38).background(Palette.surface, in: Circle()).environment(\.onCard, true)
-                            .overlay(Circle().strokeBorder(Palette.surface, lineWidth: 2))
                     }
                 }
                 Text(T("Vor Ort: %@", all.map { $0.paused ? T("%@ (Pause)", $0.label) : $0.label }.joined(separator: ", ")))
@@ -1181,10 +1180,10 @@ struct LocationIntroSheet: View {
             Text(T("Standort nur beim Start und Ende"))
                 .font(Typo.title)
                 .foregroundStyle(Palette.ink)
-            Text(T("Stundello hält deinen Standort nur in dem Moment fest, in dem du eine Schicht startest oder beendest. So steht der Einsatzort bei deiner Arbeitszeit."))
+            Text(T("Ein Punkt beim Start, einer beim Ende. So steht der Einsatzort bei deiner Arbeitszeit."))
                 .font(Typo.body)
                 .foregroundStyle(Palette.soft)
-            Text(T("Dazwischen nur, wenn du beim Start den Live-Standort einschaltest, und nie im Hintergrund. Wenn du ablehnst, läuft deine Schicht trotzdem."))
+            Text(T("Dazwischen nur mit Live-Standort, nie im Hintergrund.") + " " + (AppState.current?.mustLocate == true ? T("Deine Firma verlangt ihn beim Start.") : T("Deine Schicht startet auch ohne.")))
                 .font(Typo.body)
                 .foregroundStyle(Palette.soft)
             Spacer(minLength: 12)
@@ -1212,6 +1211,7 @@ struct PlanCard: View {
         PlanFace(entry: entry, clash: clash) { EmptyView() }
             .contentShape(Rectangle())
             .onTapGesture { detail = .entry(entry) }
+            .accessibilityElement(children: .combine).accessibilityAddTraits(.isButton)
             .sheet(item: $detail) { ShiftDetailSheet(target: $0) }
     }
 
@@ -1238,7 +1238,7 @@ struct PlanFace<Extra: View>: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(place.isEmpty ? T("Ohne Objekt") : place).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(1)
                     if !job.isEmpty, job.lowercased() != place.lowercased() {
-                        Text(job).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                        Text(job).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -1462,7 +1462,7 @@ struct SitePickSheet: View {
                 SitePhotoBadge(name: h.site.name, size: 48)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(h.site.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                    if let a = h.site.addressLine { Text(a).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
+                    if let a = h.site.addressLine { Text(a).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading) }
                 }
                 Spacer(minLength: 8)
                 if isNow {

@@ -47,7 +47,7 @@ struct PhotoViewer: View {
                 Image(systemName: "xmark").font(.mark(16, .bold)).foregroundStyle(.white)
                     .frame(width: 42, height: 42).background(.white.opacity(0.2), in: Circle())
             }
-            .padding(20)
+            .accessibilityLabel(T("Schließen")).padding(20)
         }
     }
 }
@@ -87,7 +87,7 @@ struct TaskDetailView: View {
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 10) {
                                     ForEach(task.allPhotos) { p in
-                                        Button { viewer = p } label: { TaskThumb(photo: p, size: 120) }.buttonStyle(PressStyle())
+                                        Button { viewer = p } label: { TaskThumb(photo: p, size: 120) }.buttonStyle(PressStyle()).accessibilityLabel(T("Bild ansehen"))
                                     }
                                 }
                             }
@@ -228,7 +228,7 @@ struct TaskDetailView: View {
             SitePhotoBadge(name: name, size: 46)
             VStack(alignment: .leading, spacing: 1) {
                 Text(name).font(.pt(16, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                if let line = site?.addressLine { Text(line).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1) }
+                if let line = site?.addressLine { Text(line).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading) }
             }
             Spacer(minLength: 0)
         }
@@ -404,12 +404,13 @@ struct AreaInlineCard: View {
                         }
                         .frame(width: 38, height: 38).background(Palette.fill, in: Circle())
                     }
+                    .accessibilityLabel(T("Foto hinzufügen"))
                     .onChange(of: pick) { _, items in if !items.isEmpty { Task { await upload(items) } } }
                 }
                 if !area.photoList.isEmpty {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 6) {
-                            ForEach(area.photoList) { p in Button { show(p) } label: { TaskThumb(photo: p, size: 58) }.buttonStyle(PressStyle()) }
+                            ForEach(area.photoList) { p in Button { show(p) } label: { TaskThumb(photo: p, size: 58) }.buttonStyle(PressStyle()).accessibilityLabel(T("Bild ansehen")) }
                         }
                     }
                     .padding(.leading, 44)
@@ -518,7 +519,7 @@ struct AreaDetailSheet: View {
                             if !area.photoList.isEmpty {
                                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 10)], spacing: 10) {
                                     ForEach(area.photoList) { p in
-                                        Button { viewer = p } label: { TaskThumb(photo: p, size: 104) }.buttonStyle(PressStyle())
+                                        Button { viewer = p } label: { TaskThumb(photo: p, size: 104) }.buttonStyle(PressStyle()).accessibilityLabel(T("Bild ansehen"))
                                     }
                                 }
                             }

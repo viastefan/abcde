@@ -128,8 +128,8 @@ struct TimesheetView: View {
             HStack(spacing: 4) {
                 Text(Fmt.month(month)).font(.pt(17, .semibold)).contentTransition(.opacity)
                 Spacer(minLength: 0)
-                arrow("chevron.left", T("Voriger Monat"), off: oldest) { turn(-1) }
-                arrow("chevron.right", T("Nächster Monat"), off: latest) { turn(1) }
+                arrow("chevron.backward", T("Voriger Monat"), off: oldest) { turn(-1) }
+                arrow("chevron.forward", T("Nächster Monat"), off: latest) { turn(1) }
             }
             VStack(alignment: .leading, spacing: 0) {
                 Text("\(Text(verbatim: String(format: "%d:%02d", minutes / 60, minutes % 60)).font(.fixed(46, .heavy)).tracking(-1.4))\(Text(verbatim: " " + T("Std.")).font(.fixed(20, .semibold)))")
@@ -224,7 +224,7 @@ struct TimesheetView: View {
 
     private var pay: some View {
         VStack(alignment: .leading, spacing: Metrics.headingGap) {
-            SectionTitle(text: T("Lohn")).padding(.horizontal, 4)
+            SectionTitle(text: T("Lohn"))
             VStack(spacing: 0) {
                 ForEach(visibleWages) { line in
                     HStack(spacing: 14) {

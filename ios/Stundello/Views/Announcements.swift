@@ -95,7 +95,7 @@ struct AnnouncementsView: View {
             HStack(spacing: 14) {
                 Image(systemName: "clock").font(.mark(18, .semibold)).foregroundStyle(Palette.link).frame(width: 44, height: 44).background(Palette.calm.opacity(0.14), in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(a.heading).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text(a.heading).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
                     Text(Fmt.stamp(iso: a.publishAt)).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
                 }
                 Spacer(minLength: 8)
@@ -114,7 +114,7 @@ struct AnnouncementsView: View {
                         Label(T("Wichtig"), systemImage: "exclamationmark").labelStyle(.titleOnly).font(.pt(14, .semibold)).foregroundStyle(Palette.startGlyph)
                             .padding(.horizontal, 10).frame(height: 26).background(Palette.calm, in: Capsule())
                     }
-                    Text([a.mine == true ? T("Du") : (a.fromName ?? ""), Fmt.stamp(iso: a.createdAt)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                    Text([a.mine == true ? T("Ich") : (a.fromName ?? ""), Fmt.stamp(iso: a.createdAt)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
                     Spacer(minLength: 0)
                     if a.isNew { StatusDot(color: Palette.calm, size: 10).accessibilityLabel(T("Noch offen")) }
                 }
@@ -156,11 +156,11 @@ struct AnnouncementsView: View {
                 AnnounceRing(part: total > 0 ? Double(n) / Double(total) : 0).frame(width: 34, height: 34)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(total == 0 ? T("Noch niemand im Team") : n >= total ? T("Alle haben gelesen") : T("%d von %d haben gelesen", n, total)).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
-                    if let to = a.audience, !to.isEmpty { Text(T("An %@", to.joined(separator: ", "))).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1) }
+                    if let to = a.audience, !to.isEmpty { Text(T("An %@", to.joined(separator: ", "))).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading) }
                 }
                 Spacer(minLength: 6)
                 HStack(spacing: -8) {
-                    ForEach((a.open ?? []).prefix(3), id: \.self) { p in Avatar(name: p.name ?? "", size: 26, email: p.email).overlay(Circle().strokeBorder(Palette.fill, lineWidth: 2)) }
+                    ForEach((a.open ?? []).prefix(3), id: \.self) { p in Avatar(name: p.name ?? "", size: 26, email: p.email) }
                 }
                 .accessibilityHidden(true)
                 RowArrow()
@@ -445,12 +445,12 @@ struct AnnounceSheet: View {
         let on = to == me
         return Button { Haptics.select(); withAnimation(.schifta) { to = me } } label: {
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(.pt(17, .semibold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
-                Text(sub).font(.pt(14, .medium)).foregroundStyle(on ? Palette.startGlyph.opacity(0.82) : Palette.soft).contentTransition(.numericText())
+                Text(title).font(.pt(17, .semibold)).foregroundStyle(on ? Palette.pickedInk : Palette.ink)
+                Text(sub).font(.pt(14, .medium)).foregroundStyle(Palette.soft).contentTransition(.numericText())
             }
             .lineLimit(1).minimumScaleFactor(0.85)
             .padding(.horizontal, 14).frame(maxWidth: .infinity, minHeight: 62, alignment: .leading)
-            .background(on ? Palette.calm : Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(on ? Palette.picked : Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }

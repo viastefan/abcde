@@ -77,10 +77,10 @@ struct SiteBriefingCard: View {
                                     } label: {
                                         Text(copied ? T("Kopiert") : T("Kopieren"))
                                             .font(.pt(15, .bold))
-                                            .foregroundStyle(Palette.startGlyph)
+                                            .foregroundStyle(Palette.ink)
                                             .padding(.horizontal, 16)
                                             .frame(height: 40)
-                                            .background(Palette.startKey, in: Capsule())
+                                            .background(Palette.smallKey, in: Capsule())
                                     }
                                     .buttonStyle(PressStyle())
                                 }

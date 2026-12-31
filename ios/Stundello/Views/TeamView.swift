@@ -121,7 +121,7 @@ struct TeamView: View {
         let content = HStack(spacing: 14) {
             Avatar(name: m.displayName, size: 48, email: m.email, live: false).background { if on, !paused { LiveHalo(size: 48) } }
             VStack(alignment: .leading, spacing: 1) {
-                Text(me ? T("%@ (du)", m.displayName) : m.displayName).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
+                Text(me ? T("Ich") : m.displayName).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
                 if on { if !place.isEmpty { Text(place).font(.pt(15, .medium)).foregroundStyle(Palette.soft) } }
                 else if isLead(m) { Text(T("Leitung")).font(.pt(15, .medium)).foregroundStyle(Palette.soft) }
             }
@@ -162,7 +162,7 @@ struct TeamView: View {
                                     .overlay { Circle().strokeBorder(Palette.ink.opacity(0.3), style: StrokeStyle(lineWidth: 1.6, dash: [4, 4])) }
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(i.title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                                    Label(i.line, systemImage: i.symbol).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                                    Label(i.line, systemImage: i.symbol).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                                 }
                                 Spacer(minLength: 8)
                             }

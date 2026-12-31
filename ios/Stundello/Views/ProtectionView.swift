@@ -167,9 +167,9 @@ struct ProtectionView: View {
         .pageTitle(T("Lohn und Zeiten"))
         .refreshable { await load() }
         .task { await load() }
-        .sheet(item: $amend, onDismiss: reload) { AmendSheet(person: $0) }
-        .sheet(item: $answer, onDismiss: reload) { AnswerSheet(change: $0, name: data?.name ?? "") }
-        .sheet(isPresented: $signing, onDismiss: reload) { if let o = data?.offer { OfferSheet(offer: o, name: data?.name ?? "") } }
+        .sheet(item: $amend, onDismiss: reload) { AmendSheet(person: $0).presentationDetents(Metrics.tall).schiftaSheet() }
+        .sheet(item: $answer, onDismiss: reload) { AnswerSheet(change: $0, name: data?.name ?? "").presentationDetents(Metrics.tall).schiftaSheet() }
+        .sheet(isPresented: $signing, onDismiss: reload) { if let o = data?.offer { OfferSheet(offer: o, name: data?.name ?? "").presentationDetents(Metrics.tall).schiftaSheet() } }
     }
 
     private func title(_ t: String, _ sub: String? = nil) -> some View {
@@ -605,7 +605,7 @@ struct ProtectionLink: View {
         NavigationLink { ProtectionView() } label: {
             HStack(spacing: 14) {
                 Image("i3d-vertrag").resizable().scaledToFit().frame(width: 30, height: 30)
-                Text(T("Lohn und Zeiten geschützt")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(T("Lohn und Zeiten geschützt")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 18).frame(minHeight: 60)

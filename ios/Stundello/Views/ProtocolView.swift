@@ -117,7 +117,7 @@ struct ProtocolView: View {
                 }
                 Spacer(minLength: 0)
             }
-            Text(ok ? T("Jeder Eintrag trägt eine Nummer und hängt am Eintrag davor. Ändert jemand etwas nachträglich, fällt es hier auf.") : T("Ein Eintrag wurde nachträglich verändert oder entfernt."))
+            Text(ok ? T("Ändert jemand etwas nachträglich, fällt es hier auf.") : T("Ein Eintrag wurde nachträglich verändert oder entfernt."))
                 .font(Typo.small).foregroundStyle(ok ? Palette.soft : Palette.danger).fixedSize(horizontal: false, vertical: true)
         }
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)

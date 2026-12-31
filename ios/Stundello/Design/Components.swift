@@ -75,7 +75,8 @@ struct Card<Content: View>: View {
     }
 
     var body: some View {
-        content
+        // Der Stapel hält lose Teile zusammen: ohne ihn bekam jedes Teil einer Karte seinen eigenen Kasten (Bewertungen, 31.12.2026).
+        VStack(alignment: .leading, spacing: 0) { content }
             .padding(.horizontal, padding).padding(.vertical, rows ? 2 : padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
@@ -261,8 +262,10 @@ struct HeadIcon: View {
         // Das X in Blättern mit Griff liegt immer im Liquid-Glass-Kreis, ein Stück von der runden Ecke weg (Stefan, 26.12.2026, 10:09 und 12:00), alles andere erst beim Scrollen.
         if name == "xmark" { HeadDisc(name).offset(x: -8) } else { plain }
     }
+    /// Zurück zeigt im Arabischen nach rechts: diese Namen drehen sich mit der Leserichtung, sonst sehen sie gleich aus.
+    static func turned(_ n: String) -> String { n == "chevron.left" ? "chevron.backward" : n == "chevron.right" ? "chevron.forward" : n }
     private var plain: some View {
-        Image(systemName: name).font(.fixed(17, .bold)).foregroundStyle(Palette.ink)
+        Image(systemName: Self.turned(name)).font(.fixed(17, .bold)).foregroundStyle(Palette.ink)
             .frame(width: 44, height: 44)
             .background {
                 // Beim Scrollen echtes Liquid Glass statt der matten Scheibe (Stefan, 31.12.2026, 02:40: „mehr liquid, wie bei Meta").
@@ -325,7 +328,7 @@ struct HeadDisc: View {
     let name: String
     init(_ name: String) { self.name = name }
     var body: some View {
-        let icon = Image(systemName: name).font(.fixed(17, .bold)).foregroundStyle(Palette.ink).frame(width: 44, height: 44).contentShape(Circle())
+        let icon = Image(systemName: HeadIcon.turned(name)).font(.fixed(17, .bold)).foregroundStyle(Palette.ink).frame(width: 44, height: 44).contentShape(Circle())
         if #available(iOS 26.0, *) { icon.glassEffect(.regular.interactive(), in: .circle) }
         else { icon.background(.ultraThinMaterial, in: Circle()) }
     }

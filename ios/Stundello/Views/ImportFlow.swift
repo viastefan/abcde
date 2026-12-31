@@ -210,7 +210,7 @@ final class ImportModel: ObservableObject {
             throw APIError.server(message: T("Darin habe ich keine Listen gefunden. Am besten klappt ein Screenshot, auf dem Namen, Orte oder Zeiten gut lesbar sind."), reason: nil, status: 0)
         }
         if cut { note = T("Ein Bild war sehr voll. Prüfe bitte, ob alles dabei ist, und schick den Rest als eigenen Ausschnitt.") }
-        else if missed > 0 { note = T("%d Bilder konnte ich nicht lesen.", missed) }
+        else if missed > 0 { note = missed == 1 ? T("Ein Bild konnte ich nicht lesen.") : T("%d Bilder konnte ich nicht lesen.", missed) }
         await enter(list)
     }
 

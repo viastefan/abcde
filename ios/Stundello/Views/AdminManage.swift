@@ -638,7 +638,6 @@ struct FloatingFaces: View {
                             // Ohne Rand (Stefan, 30.12.2026, 14:24: Profilbilder nie mit weißem Rand). Tiefe kommt vom Schatten,
                             // Leben von einem ruhigen Schweben, jedes Gesicht in seinem eigenen Takt.
                             Avatar(name: m.displayName, size: spot.size, email: m.email, opens: false, live: false)
-                                .background(Palette.fill, in: Circle())
                                 .shadow(color: .black.opacity(i == 0 && !hasNew ? 0.16 : 0.10), radius: i == 0 && !hasNew ? 14 : 8, y: i == 0 && !hasNew ? 8 : 4)
                                 .scaleEffect(reduceMotion ? 1 : 1 + 0.035 * sin(ctx.date.timeIntervalSinceReferenceDate * 0.9 + Double(i) * 1.7))
                                 // Gesichter bleiben aufrecht, während sich der Ring dreht.
@@ -771,7 +770,7 @@ struct PayrollAdminView: View {
                         Image("i3d-preise").resizable().scaledToFit().frame(width: 26, height: 26)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(T("Zuschläge")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                            Text(T("Nacht, Früh, Sonntag, Feiertag")).font(Typo.body).foregroundStyle(Palette.soft).lineLimit(1)
+                            Text(T("Nacht, Früh, Sonntag, Feiertag")).font(Typo.body).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                         }
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.right").font(.mark(14, .semibold)).foregroundStyle(Palette.faint)

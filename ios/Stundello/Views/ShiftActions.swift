@@ -734,15 +734,15 @@ struct EmployersSection: View {
                         ToneTile(size: 44, ground: Palette.surface) { Text(String(e.name.prefix(1)).uppercased()).font(.fixed(20, .heavy)) }
                         VStack(alignment: .leading, spacing: 2) {
                             Text(e.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                            Text(role(e)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                            Text(role(e)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                         }
                         Spacer(minLength: 0)
                         if busy == e.id { ProgressView() }
                         else if list.count > 1 {
                             Text(e.active == true ? T("Gewählt") : T("Wechseln")).font(.pt(15, .bold))
-                                .foregroundStyle(e.active == true ? Palette.live : Palette.startGlyph)
+                                .foregroundStyle(e.active == true ? Palette.live : Palette.ink)
                                 .padding(.horizontal, e.active == true ? 4 : 14).padding(.vertical, 8)
-                                .background(e.active == true ? Color.clear : Palette.calm, in: Capsule())
+                                .background(e.active == true ? AnyShapeStyle(Color.clear) : Palette.smallKey, in: Capsule())
                         }
                     }
                     .padding(12)

@@ -72,7 +72,7 @@ struct NelloSiteSheet: View {
                     HStack(spacing: 12) {
                         if let back {
                             Button { Haptics.tap(); back() } label: {
-                                Image(systemName: "chevron.left").font(.mark(15, .heavy)).foregroundStyle(Palette.ink)
+                                Image(systemName: "chevron.backward").font(.mark(15, .heavy)).foregroundStyle(Palette.ink)
                                     .frame(width: 44, height: 44).background(Palette.fill, in: Circle())
                             }
                             .buttonStyle(PressStyle()).accessibilityLabel(T("Zurück"))

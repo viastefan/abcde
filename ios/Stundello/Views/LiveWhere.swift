@@ -54,7 +54,7 @@ struct LiveWhereSection: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(e.name).font(.pt(16, .bold)).foregroundStyle(Palette.ink).lineLimit(1)
                     Text([e.site?.name ?? e.label ?? "", e.status == "paused" ? T("in Pause") : T("seit %@ Uhr", Fmt.time(iso: e.startAt))].filter { !$0.isEmpty }.joined(separator: " · "))
-                        .font(.pt(14, .semibold)).foregroundStyle(Palette.soft).lineLimit(1)
+                        .font(.pt(14, .semibold)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 6)
                 if p != nil, !away {

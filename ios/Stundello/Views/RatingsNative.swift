@@ -165,7 +165,7 @@ struct RatingsNativeView: View {
             if let t = i.text, !t.isEmpty { Text(t).font(Typo.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 10) }
             let words = (i.tags ?? []).map(RatingText.tag).filter { !$0.isEmpty }
             if !words.isEmpty { Text(words.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.ink).padding(.top, 8) }
-            Text([site.isEmpty ? i.site : "", i.room ?? "", i.from ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).padding(.top, 8)
+            Text([site.isEmpty ? i.site : "", i.room ?? "", i.from ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading).padding(.top, 8)
             foot(i).padding(.top, 12)
             if let problem, problem.id == i.id {
                 Text(problem.text).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).frame(maxWidth: .infinity, alignment: .leading).padding(14)

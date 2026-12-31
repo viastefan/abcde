@@ -191,7 +191,7 @@ struct ChatVoiceNote: View {
             }
             VStack(alignment: .leading, spacing: 5) {
                 Text(T("Sprachnachricht")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                if foreign { Text(T("Im Browser anhören")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
+                if foreign { Text(T("Im Browser anhören")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading) }
                 else if bad { Text(T("Lässt sich hier nicht abspielen")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2) }
                 else { bar }
             }

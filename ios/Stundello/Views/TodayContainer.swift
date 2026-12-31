@@ -816,10 +816,10 @@ struct TodayContainer: View {
                         if isNew(e) { Text(T("Neu")).font(.pt(14, .heavy)).foregroundStyle(Palette.startGlyph).padding(.horizontal, 9).padding(.vertical, 2).background(Palette.calm, in: Capsule()).fixedSize() }
                     }
                     if st == .done {
-                        Text(T("Abgeschlossen · an die Leitung gemeldet")).font(.pt(14, .semibold)).foregroundStyle(Palette.live).lineLimit(1)
+                        Text(T("Abgeschlossen · an die Leitung gemeldet")).font(.pt(14, .semibold)).foregroundStyle(Palette.live).lineLimit(2).multilineTextAlignment(.leading)
                     } else {
                         // Nur die Zeit: eine abgeschnittene Adresse hilft niemandem, sie steht nach dem Antippen in der Karte (26.12.2026).
-                        Text([site.isEmpty ? (e.title ?? "") : "", e.timeRange.isEmpty ? "" : T("%@ Uhr", e.timeRange)].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                        Text([site.isEmpty ? (e.title ?? "") : "", e.timeRange.isEmpty ? "" : T("%@ Uhr", e.timeRange)].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                     }
                 }
                 .layoutPriority(1)

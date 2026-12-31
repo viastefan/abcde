@@ -328,6 +328,7 @@ struct ObjectDetailView: View {
                     } label: {
                         HeadIcon("plus")
                     }
+                    .accessibilityLabel(T("Mehr"))
                 }
             }
         }
@@ -556,7 +557,7 @@ struct ObjectDetailView: View {
                         VStack(spacing: 6) {
                             Avatar(name: p.display, size: 58, email: p.email, url: p.avatarUrl)
                             Text(p.display.components(separatedBy: " ").first ?? p.display).font(.pt(14, .bold)).foregroundStyle(Palette.ink).lineLimit(1)
-                            Text(String(format: "%.1f h", hours(p.email))).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
+                            Text(worked(hours(p.email))).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
                             if let r = p.hourlyRate { Text(Money.eur(r) + "/h").font(.pt(14, .semibold)).foregroundStyle(Palette.faint) }
                         }
                         .frame(width: 76)
@@ -619,7 +620,7 @@ struct ObjectDetailView: View {
                 DayTile(date: d ?? Date(), size: 52, ground: Palette.surface)
                 VStack(alignment: .leading, spacing: 1) {
                     Text([from, to].compactMap { $0 }.joined(separator: "–")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
-                    Text([who?.display, moment(date, from, to)].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                    Text([who?.display, moment(date, from, to)].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
                 if let w = who { Avatar(name: w.display, size: 34, email: w.email, url: w.avatarUrl) }
@@ -671,7 +672,7 @@ struct ObjectDetailView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(t.title).font(.pt(17, .semibold)).foregroundStyle(full ? Palette.soft : Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
                                 Text([who?.components(separatedBy: " ").first ?? T("Noch niemand"), t.date.map { $0 == Fmt.dayKey(Date()) ? T("Heute") : Fmt.date(fromDayKey: $0).map { Fmt.dayShort($0) } ?? "" } ?? "", t.priority == "hoch" ? T("Wichtig") : ""].filter { !$0.isEmpty }.joined(separator: ", "))
-                                    .font(.pt(15, .medium)).foregroundStyle(t.priority == "hoch" && !full ? Spark.orange : Palette.soft).lineLimit(1)
+                                    .font(.pt(15, .medium)).foregroundStyle(t.priority == "hoch" && !full ? Spark.orange : Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                             }
                             Spacer(minLength: 8)
                             if full { Image(systemName: "checkmark").font(.mark(16, .heavy)).foregroundStyle(Palette.link).accessibilityLabel(T("Erledigt")) }
@@ -840,7 +841,7 @@ struct ObjectDetailView: View {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(e.name ?? e.company ?? "").font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                         Text(T("Dein Arbeitgeber")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
-                        if e.name != nil, let c = e.company { Text(c).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1) }
+                        if e.name != nil, let c = e.company { Text(c).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading) }
                     }
                     Spacer(minLength: 0)
                 }

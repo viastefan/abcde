@@ -271,7 +271,7 @@ private struct CourseTile: View {
                 .overlay(alignment: .bottomTrailing) {
                     HStack(spacing: 5) {
                         if done { Image(systemName: "checkmark").font(.mark(11, .bold)) }
-                        Text(done ? T("Geschafft") : T("%d Lektionen", course.lessons.count))
+                        Text(done ? T("Geschafft") : course.lessons.count == 1 ? T("1 Lektion") : T("%d Lektionen", course.lessons.count))
                     }
                     .font(.pt(14, .semibold)).foregroundStyle(.white).padding(.horizontal, 10).frame(height: 26)
                     .background(.ultraThinMaterial, in: Capsule()).environment(\.colorScheme, .dark).padding(10)

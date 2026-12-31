@@ -46,7 +46,7 @@ struct EconomicsCard: View {
                             }
                             .lineLimit(1).minimumScaleFactor(0.8)
                         } else {
-                            Text(T("Preis im Vertrag fehlt")).font(.pt(20, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink).lineLimit(1)
+                            Text(T("Preis im Vertrag fehlt")).font(.pt(20, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
                         }
                     }
                     Spacer(minLength: 0)
@@ -80,7 +80,7 @@ struct EconomicsSheet: View {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("Wirtschaftlichkeit")).sheetTitle()
-                    Text(site + ", " + T("letzte 30 Tage")).font(Typo.body).foregroundStyle(Palette.soft).lineLimit(1)
+                    Text(site + ", " + T("letzte 30 Tage")).font(Typo.body).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                 }
                 head
                 VStack(spacing: 10) {
@@ -294,7 +294,7 @@ private struct LaborSheet: View {
                                         GeometryReader { g in Capsule().fill(Palette.ink.opacity(0.07)).overlay(alignment: .leading) { Capsule().fill(Palette.calm).frame(width: max(6, g.size.width * c / top)) } }.frame(height: 6)
                                     }
                                     Text(l.rate.map { hours(l.hours) + " × " + Money.eur($0) } ?? hours(l.hours) + ", " + T("Stundenlohn fehlt")).font(.pt(14, .medium))
-                                        .foregroundStyle(l.rate == nil ? Palette.danger : Palette.soft).lineLimit(1)
+                                        .foregroundStyle(l.rate == nil ? Palette.danger : Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                                 }
                             }
                             .padding(.horizontal, 16).padding(.vertical, 13)

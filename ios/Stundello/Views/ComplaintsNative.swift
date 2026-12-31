@@ -61,13 +61,13 @@ private struct ComplaintBy: View {
     var body: some View {
         let name = c.fromName ?? ""
         let more = [Fmt.stamp(iso: c.createdAt), c.assigneeName.map { T("für %@", $0) } ?? "",
-                    photos && (c.photoCount ?? 0) > 0 ? T("%d Fotos", c.photoCount ?? 0) : ""].filter { !$0.isEmpty }.joined(separator: " · ")
+                    photos && (c.photoCount ?? 0) > 0 ? (c.photoCount == 1 ? T("1 Foto") : T("%d Fotos", c.photoCount ?? 0)) : ""].filter { !$0.isEmpty }.joined(separator: " · ")
         HStack(spacing: 8) {
             if !name.isEmpty {
                 Avatar(name: name, size: 24, email: c.fromEmail, opens: false, live: false)
                 Text(Who.shown(name, c.fromEmail)).font(.pt(14, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).layoutPriority(1)
             }
-            Text(more).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+            Text(more).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading).minimumScaleFactor(0.8)
             Spacer(minLength: 0)
         }
     }
