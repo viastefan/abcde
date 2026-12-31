@@ -124,7 +124,7 @@ function contactLooksValid(value: string): boolean {
   return v.replace(/\D/g, "").length >= 6;
 }
 
-export default function SiteChat() {
+export default function SiteChat({ neu = false }: { /** Nello aus Seide (Probe auf /neu). */ neu?: boolean }) {
   const [open, setOpen] = useState(false);
   const [teaser, setTeaser] = useState(false);
   const { t: tr, lang } = useT();
@@ -306,8 +306,9 @@ export default function SiteChat() {
 
   return (
     <>
-      {/* Die Blase unten rechts ist raus (Stefan, 30.12.2026, 17:36). Der Chat öffnet sich weiter über „Kontakt" und alle Stellen,
+{/* Die Blase unten rechts ist auf den alten Seiten raus (Stefan, 30.12.2026, 17:36); im neuen Design steht dort Nello. Der Chat öffnet sich weiter über „Kontakt" und alle Stellen,
           die `schifta:open-chat` senden. */}
+      {neu && !open && <NelloEcke neu={neu} onClick={() => setOpen(true)} />}
 
       {!open && teaser && (
         <div className="teaser-in fixed bottom-[4.75rem] right-4 z-[60] w-[min(17.5rem,calc(100vw-2rem))] sm:bottom-[5.75rem] sm:right-6">

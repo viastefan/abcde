@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 534">
+<defs>
+<linearGradient id="w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef4fd"/><stop offset="1" stop-color="#d6e4fa"/></linearGradient>
+<linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fbdf6"/><stop offset=".7" stop-color="#cfe2fb"/><stop offset="1" stop-color="#f3f8ff"/></linearGradient>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3ecf9"/><stop offset="1" stop-color="#c3d5f2"/></linearGradient>
+<linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3f8bf0"/><stop offset="1" stop-color="#1f62d2"/></linearGradient>
+<linearGradient id="l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="800" height="534" fill="url(#w)"/>
+<path d="M0 372h800v162H0z" fill="url(#b)"/>
+<path d="M0 372h800" stroke="#fff" stroke-width="3" opacity=".8"/>
+<!-- Fenster -->
+<rect x="56" y="62" width="330" height="250" rx="14" fill="url(#h)"/>
+<path d="M56 250c60-34 110-10 160-30s110-52 170-20v112H56z" fill="#fff" opacity=".5"/>
+<circle cx="300" cy="126" r="26" fill="#fff" opacity=".85"/>
+<path d="M221 62v250M56 190h330" stroke="#f7faff" stroke-width="7"/>
+<rect x="56" y="62" width="330" height="250" rx="14" fill="none" stroke="#f7faff" stroke-width="9"/>
+<path d="M56 312h330l150 222H0V420z" fill="url(#l)"/>
+<!-- Lampe -->
+<path d="M592 0v70" stroke="#9db9e6" stroke-width="3"/>
+<path d="M556 104a36 36 0 0 1 72 0z" fill="#fff"/><ellipse cx="592" cy="106" rx="36" ry="5" fill="#bcd3f5"/>
+<!-- Bild an der Wand -->
+<rect x="672" y="104" width="84" height="108" rx="8" fill="#fff"/><path d="M684 190c14-30 26-8 36-28s20-20 24 4v24h-60z" fill="#a9c8f7"/><circle cx="702" cy="136" r="9" fill="#3f8bf0"/>
+<!-- Empfang -->
+<rect x="430" y="286" width="330" height="26" rx="13" fill="#fff"/>
+<rect x="446" y="312" width="298" height="150" rx="10" fill="url(#t)"/>
+<rect x="446" y="312" width="298" height="150" rx="10" fill="#fff" opacity=".08"/>
+<path d="M446 420h298" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>
+<rect x="640" y="238" width="70" height="46" rx="6" fill="#26303f"/><rect x="646" y="244" width="58" height="34" rx="3" fill="#8fbdf6"/><path d="M675 284v6" stroke="#26303f" stroke-width="6"/>
+<!-- Pflanze -->
+<path d="M120 404h76l-10 82h-56z" fill="#fff"/>
+<g fill="#5f9ef2"><ellipse cx="158" cy="352" rx="15" ry="52"/><ellipse cx="124" cy="366" rx="13" ry="46" transform="rotate(-28 124 366)"/><ellipse cx="192" cy="366" rx="13" ry="46" transform="rotate(28 192 366)"/></g>
+<g fill="#2f76de" opacity=".85"><ellipse cx="140" cy="378" rx="9" ry="32" transform="rotate(-14 140 378)"/><ellipse cx="176" cy="378" rx="9" ry="32" transform="rotate(14 176 378)"/></g>
+<!-- Sessel -->
+<rect x="258" y="388" width="112" height="60" rx="20" fill="#fff"/><rect x="252" y="352" width="124" height="64" rx="24" fill="#f4f8ff"/><rect x="262" y="408" width="104" height="34" rx="14" fill="#dbe7fa"/>
+<path d="M274 448v26M354 448v26" stroke="#9db9e6" stroke-width="6" stroke-linecap="round"/>
+<ellipse cx="314" cy="480" rx="74" ry="7" fill="#1f62d2" opacity=".12"/><ellipse cx="595" cy="466" rx="170" ry="8" fill="#1f62d2" opacity=".14"/><ellipse cx="158" cy="488" rx="46" ry="6" fill="#1f62d2" opacity=".12"/>
+</svg>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Iris from "@/components/Iris";
+import Kugel from "@/components/neu/Kugel";
 import BrandLogo, { type BrandId } from "@/components/BrandLogo";
 import { useT } from "@/lib/i18n/client";
 import { splitLead } from "@/lib/splitLead";
@@ -205,7 +205,7 @@ export default function AvenIntro({ titel }: { titel?: string } = {}) {
       <div className="av-in">
         <div className={`av-logo av-p${hand}${knall ? " is-knall" : ""}`} style={{ ["--lg" as string]: `${irisGr}px` }} aria-hidden>
           <span className="av-glow" />
-          <span className="av-core"><Iris state={hand >= 5 ? "idle" : hand >= 4 ? "reasoning" : "generating"} size={irisGr} tone="blau" blast={knall} auftakt /></span>
+          <span className="av-core"><Kugel state={hand >= 5 ? "idle" : hand >= 4 ? "reasoning" : "generating"} size={irisGr} tone="blau" blast={knall} auftakt /></span>
         </div>
         <h2 className="av-h">
           <span className={`av-hallo${hand >= 4 ? " is-da" : ""}`}>{titel ? t(titel) : t("site.aven.h1")}</span>
@@ -279,7 +279,7 @@ export default function AvenIntro({ titel }: { titel?: string } = {}) {
           {szene === 3 && (
             <div className="fb-orb">
               <div className="fb-orb-cam">
-                <span className="fb-orb-ai"><Iris flow state="generating" size={170} tone="blau" /></span>
+                <span className="fb-orb-ai"><Kugel flow state="generating" size={170} tone="blau" /></span>
                 <div className="fb-orb-ring">
                   {KI.map((k, n) => (
                     <span key={k.id} className="fb-orb-slot" style={{ ["--a" as string]: `${n * 72}deg` }}>

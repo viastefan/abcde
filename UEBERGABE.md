@@ -5,6 +5,210 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., 2 Uhr nachts (Startseite und Anmeldung gehen live)
+
+- **Kopf:** sieben Tropfen mit Bildern, drei Perlen. Jeder Tropfen ist eine Kugel mit mehreren Bildern darin (endlose Bilderwand im Shader `src/lib/tropfen.ts`, Bilder aus `tropfen-bilder.py`). Unter der Maus laufen alle zu einem großen Tropfen zusammen, am Handy ab und zu von selbst und beim Antippen.
+- **Scrollen am Rechner:** eine einzige weiche Bewegung (`zeichnen` in Verwandlung.tsx): Tropfen werden flach und weiß, fließen zusammen, werden zum weißen Behälter. Der Grund wird dabei hellgrau. Kein Aufspringen, kein 3D, kein Kippen. Am Handy blendet der Behälter wie klar werdendes Glas ein, er zieht sich nicht mehr auf.
+- **Regel von Stefan (wie bei Apple):** Abschnitte wechseln sich ab, grauer Grund `--grau` mit reinweißen Kästen ohne Rand (`--heben` ist der Schatten), dann weißer Grund mit grauen Kästen. **Papier (`--pappe`) nur auf gefärbten Flächen**, nie auf Weiß oder Grau. Das ersetzt die Papier-Regel darunter.
+- **Schriftstärken** (neu.module.css): H1 `--gh1` 535, H2 `--gh2` 575, h3 `--g3` 600, alle Texte t1/t2 `--g2` 590.
+- **Telefon-Bilder sind echte Aufnahmen der iPhone-App** (`handy-heute`, `handy-plan`, `handy-team`): Zweig `pruefstand-iphone` (06-hell, 54-hell) und `website-bilder-ablage` (plan.png). Ändert sich die App, dort neu holen, auf 780 px Breite bringen, `tropfen-bilder.py` laufen lassen, `?v=` erhöhen.
+- Kalender in „Die Woche plant sich im Gespräch" wie der Monatsplan der App; Überschrift der Streifen in einem Satz mit App-Zeichen und „App" in Blau; Sprache und Ansicht im Fuß als eigenes Glasmenü (NeuWahl.tsx); Chat wieder weißes Glas, Eingabe grau, Vorschläge links im Gespräch; App-Fenster mit weißer Leiste und blauem S; Login-Bild oben dunkler, Sätze wechseln.
+- Der Schluss mit dem Preis-Fächer („Das sieht Mega aus") bleibt genau so. „Probier's einfach.": erster und letzter Buchstabe sind gleich weit angeschnitten, Maße je Sprache in `KANTEN` (NeuSchluss.tsx).
+- **Google und Apple in der Anmeldung:** eingebaut, aber auf stundello.com unsichtbar, weil die Schlüssel in Vercel fehlen (auch die alte Seite meldete beide „aus"). Nötig: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`; Rücksprung-Adressen `/api/auth/oauth/google/callback` und `/api/auth/oauth/apple/callback`.
+- **Falle im Produktions-Build:** `[a.x, a.y] = f()` macht der Verkleinerer kaputt, die ganze Seite startet dann nicht. Vor jedem Ausliefern den Build wirklich öffnen.
+- Ladezeit: das gemeinsame CSS von App und Website (rund 355 KB gepackt) bremst das erste Bild am stärksten. Offen: App- und Website-CSS trennen.
+- Offen: Menü führt noch auf die alten Unterseiten; echter Mail-Code nicht durchgespielt; auf einem echten iPhone nicht geprüft; Fotokarte ist bis zur Cookie-Zustimmung unsere eigene Zeichnung.
+
+## Stand 31.12., 1 Uhr nachts (Zweig neue-startseite, nichts live)
+
+- **`/` ist jetzt die neue Startseite, `/login` und `/register` die neue Anmeldung** (Stefan: „ersetzte die aktuelle Startseite durch das Artefakt und Login Seiten"). `/neu` leitet auf `/`, `/neu/login` auf `/login`. Die übrigen neuen Unterseiten bleiben Entwürfe unter `/neu/...`; das Menü führt noch auf die alten. Alte Startseite: Commit `24add77`, ihre Bauteile und AuthForm.tsx liegen ungenutzt noch da. Am Handy steht vor der Anmeldung weiter MobileGate („Bald im App Store").
+- NeuLogin/NeuLoginForm: Anmelden, Registrieren, Einladung (`?invite`), Team-Code, Google/Apple (nur wenn die Schlüssel gesetzt sind), Hinweise. Der echte Mail-Code wurde noch nicht durchgespielt.
+- Kopf: flüssige Tropfen in eigener Form (`src/lib/tropfen.ts`, eine Fläche für alle: sie laufen ineinander und reißen ab). Liste `TROPFEN` in Verwandlung.tsx: Ort, Form, Bilderfolge. Feld `SEIDE` heißt: kein Bild, Nellos Farben. Bilder aus `scripts/neu/tropfen-bilder.py` (Hand mit Handy, App, Dashboard, Team). Antippen bringt das nächste Bild.
+- Regel von Stefan: alle Container matt wie Pappe. `--pappe` (neu.module.css, login.module.css) liegt als oberste Ebene im Hintergrund: `background: var(--pappe, none), ...`; gemalt von `scripts/neu/pappe.py`. In den blauen Feldern gehört das Dunkelblau des Orbits dazu (`falten.py`, `orbit-bild.py`).
+- Regeln von Stefan: Zeichen-Kacheln weiß und eingelassen, nie mit Schatten nach außen; alle Pfeilspitzen klein und dünn (1,15); geschlossene Streifen weiß und leicht erhaben; Hintergründe als feine Falten in den Farben des Orbits.
+- Chat: schmale Karte, Nello mittig, kleine Vorschläge, Eingabe aus Glas, dahinter fließt der Orbit. Am Handy sitzt er über der Tastatur (visualViewport; im Rahmen der Vorschau ein geschätzter Wert).
+- Vor dem Ausliefern: `main` hineinmischen (Zweig liegt zurück), sw.js hochzählen.
+
+## Stand 31.12., 16 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Regel von Stefan: alle grauen Container und die Fußzeile haben dasselbe Grau `#f3f4f8` (ersetzt das neutrale `#f5f5f6`). In Kastenreihen darf einer ganz blau sein (Startseite: „Eigene KI? Optional.").
+- Kopf: drei fast gleich große Tropfen statt einem großen mit zwei kleinen (Mensch, App, Team). Ort und Größe stehen im CSS (`.kugel > i`), gemalt wird in Verwandlung.tsx (`tropfen`, `FALL`, `MOTIV`), alle auf einer WebGL-Fläche (`malen(..., dazu)`). Am Rechner fließen sie beim Scrollen zusammen und öffnen sich zum App-Fenster, am Handy laufen sie nur nach oben hinaus. Ohne WebGL stehen dieselben drei Tropfen als Bilder da.
+- Zeichen in den Streifen und auf der Nello-Seite: Linie 1,35, zartes Graublau, Kachel plastischer.
+
+## Stand 31.12., 15 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Regeln von Stefan: h3 überall optisch so kräftig wie die H2 (530 zu 510), nie fetter; Texte in Kästen stehen als Stapel (h3 + t2) unten links, die Uhrzeit oben; Symbole grau eingedrückt auf weißer Kachel mit kleinem Schatten; keine blauen Kästen dahinter.
+- /neu/ki neu gebaut (NeuKi.tsx, ki.module.css, Puzzle.tsx): Nello formt beim Sprechen einen Mund (Uniform `mund` in seide.ts), „Nello wartet auf dein Ja. Außer du stellst auf automatisch.", Tag mit mitlaufendem Zeitlineal, Rollen, Konnektoren-Puzzle um das Stundello-Zeichen, fünf Schritte mit neuer Bewegung. „Planen, erledigen, buchen" ist raus.
+- Alle Nello-Flächen einer Seite teilen sich eine WebGL-Fläche (NelloSeide.tsx), vorher gingen dem Browser die Flächen aus.
+- Anmeldung /neu/login (NeuLoginForm.tsx): Adresse, dann sechsstelliger Code in eingedrückten Feldern, neue Adresse fragt nach dem Namen. Nutzt die bestehenden Wege /api/auth/code/request und /verify. /login und /register unverändert. Der echte Mail-Code wurde noch nicht durchgespielt.
+- Startseite: App-Fenster auf grauem Kasten mit gemaltem Orbit-Grund, am Handy bleibt die H1 unter dem Kopf stehen und das Telefon wächst aus dem Tropfen, größere Karten mit echtem Foto, Abschluss „Probier's einfach.", Handymenü kleiner, Fußzeile mit Store-Kreisen und nativer Auswahl für Sprache und Ansicht (NeuWahl.tsx).
+- Bilder: scripts/neu/orbit-bild.py malt orbit*.webp, danach app-bilder.cjs, wand.cjs und wand.cjs fotos. Kein Behandlungsstuhl mehr.
+- Offen: „Automatisch" gehört laut bestehendem Text zum Ultra-Tarif; auf echtem iPhone noch nicht geprüft.
+
+## Stand 31.12., 14 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Regeln von Stefan: der graue zweite Satz einer H2 beginnt am Handy immer in einer neuen Zeile; Feldtitel sind immer h3-Schrift; t1/t2 laufen enger; H2 am Handy 22,4 px.
+- Kopf: die zwei kleinen Tropfen tragen Fotos aus wand-fotos.webp mit hellem Rand (gemalt per CSS-Maske, nicht aus dem Shader).
+- Handy: weniger Abstand zwischen Fenster-Behälter und Streifen; Menüzeichen kleiner und weiter rechts; fester Nello kleiner.
+- Streifen: Zeichen grau, Kachel leiser, Pfeil ohne Kreis; Preise in den Tariffarben (Free weiß, Plus #494a4b, Ultra dunkler Verlauf).
+- Nello-Kasten hell (luft.webp), Text dunkel, Stundenzettel als helle Karte. Menü am Rechner ohne Ränder.
+- Erste Karte: Ausschnitt jetzt auch klein und mittig; Pausen-Marke bleibt im Blatt (Schriftgröße der Ausschnitte hing an t2 der Seite).
+- Handy, Nello-Kasten: Zeichen und Chat ohne Anschnitt, Eingabe einzeilig.
+
+## Stand 31.12., 13 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Ortsbild: gezeichneter Empfang in unseren Farben (public/media/neu/app/raum-empfang.svg) statt des Behandlungsstuhls, in Karte und App-Fenster. Offen: die gebackenen Bilder (heute.webp, handy-heute.webp, Kugel, Login) zeigen noch das alte Foto.
+- Fuß: alles in t3 (13 px, dünn; Stefans ausdrückliche Ausnahme von der 14-px-Regel), volle Breite, niedriger; unten eine Zeile: eine weiße runde Marke mit Apple- und Play-Zeichen und „Bald im App Store und bei Google Play.", Sprache, Hell/Dunkel, Cookies, Instagram mit farbigem Zeichen, Name. Fußtext nennt jetzt Schichtstart mit bestätigtem Standort.
+- Handy-Kopf: zweite Taste mit Apple-Zeichen; „Bald im App Store", wird von selbst zu „Im App Store laden", sobald APPSTORE_DA gesetzt ist. Blatt reicht unter die Tasten.
+
+## Stand 31.12., 12 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Regel von Stefan: Text bricht immer schön um (Überschriften text-wrap balance, Fließtext pretty), gilt auf der ganzen Seite.
+- Gemalter Behälter hinter dem Fenster so breit wie die Abschnitte darunter (--breit).
+- Kopf: drei Tropfen statt einem, der große etwas kleiner, zwei kleine aus Nellos Seide (.tr2, .tr3), auch am Handy.
+- Karten: Inhalt der mittleren und rechten Karte kleiner und senkrecht mittig.
+- Großer Nello-Kasten niedriger, alles kleiner, Text schmaler, Grund fluss.webp; Stundenzettel-Zahl bricht nicht mehr um.
+- Text „Sag es einfach" gekürzt (site.bt.a.p, vier Sprachen).
+
+## Stand 31.12., 11 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Handy, Kopf: kurze Scroll-Strecke (120vh), Tropfen gerade nach unten ohne Schwung, Himmel wird beim Scrollen weiß (--himmel). Menüknopf ohne Grund und Ring.
+- Handy, Fenster-Behälter: so breit wie die Felder, niedriger, Telefon unten angeschnitten.
+- Streifen gestapelt: offenes Feld so hoch wie sein Inhalt (kein fester Wert mehr).
+- Schluss trägt den Satz „für wen" (site.neu.fuer.a/b), der eigene Abschnitt NeuText ist von der Seite genommen (Datei bleibt).
+- Fuß: Hell/Dunkel/Firmenfarbe als Zeichen, Läden ohne Rand und rund, am Handy alles 14 px und dünn.
+
+## Stand 31.12., 10 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Handy: alles linksbündig, H2 höchstens 15.5em breit, Abschnittsabstand überall --ab (104 px), unter der H2 --ab-kopf (36 px). Titel und Text am Handy beide 15 px, Titel im Gewicht der H2 (510), Text dicht darunter.
+- Tropfen im Kopf: kein weißer Rand, kein eigener Körper (derselbe Himmel scheint durch), neues Eintropfen (3.2 s). Am Handy bleibt der Textblock vorn und schiebt sich über den Tropfen.
+- Satz „für wen" (NeuText) steht jetzt direkt vor dem Schluss. Mittlere Karte im beigen Wellenbild.
+- Streifen: Kacheln und Felder neutral grau, Zeichen und Pfeil im Blau der Tasten.
+
+## Stand 31.12., 9 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Fenster-Abschnitt: wieder ein Behälter im gemalten Wellenbild, Fenster kleiner, Überschrift mit mehr Abstand zum Kopf.
+- Karten „Vom Plan bis zum Lohn": H2 nur ein Satz; je Karte ein flaches gemaltes Feld mit kleinem, unten angeschnittenem App-Ausschnitt ohne Bewegung, darunter Titel (eine Zeile) und grauer Text.
+- H2 am Handy überall 21 px. Linie unter dem Kopf beim Scrollen entfernt. Chat-Eingabe ohne Rand.
+- Login: Logo und Hinweis näher an den Ecken, Google und Apple als runde weiße Tasten ohne Pfeil mit innerem Schatten, Taste 36 px, Hinweis 13 px (ausdrücklich von Stefan gewünscht, sonst gilt 14 px), Fenster rechts bis unten in Glas.
+
+## Stand 31.12., 8 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Regeln von Stefan: nie blaue Linien um Felder oder Kästen. Feste Schriftgrößen auf der ganzen Seite: Titel --t1 (18 px), Text --t2 (16 px, Zeilenhöhe 1.4, grau --t2f), gesetzt in neu.module.css. H2 etwas kleiner und enger.
+- Streifen: geschlossene Felder flach und grau, Zeichen in die Fläche geprägt, am Handy runder Pfeil, Text immer unten links.
+- Nello sieht überall aus wie unten rechts (NelloSeide ohne `ruhe`). In der Konnektoren-Karte überlegt Nello statt des Stundello-Zeichens.
+- Kugel im Kopf hellblau wie der Himmel (seide.ts, `koerper`), weiter rechts. Zeile „Verbindet sich mit" blasser.
+- Stundenzettel zählt hoch (nl-hoch). Neuer Satz in der Überschrift: DACH-Raum, Team aus Bayern (site.neu.s6).
+
+## Stand 31.12., 7 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Fenster-Abschnitt: kein Behälter mehr hinter dem App-Fenster. Nello blendet aus, während das Fenster kommt; darüber blendet eine Überschrift ein (site.neu.fenster.a/b, vier Sprachen). Fenster kleiner und tiefer (--tt in neu.module.css ist die Höhe der Überschrift).
+- Karten „Vom Plan bis zum Lohn": graue Kästen wie im Nello-Abschnitt, oben Zeichen und Bereich, Titel, Satz, darunter die Szene.
+- Kugel: neue Größe `weite` im Shader (seide.ts), am Handy 2.7, am Rechner 1.3: mehr und kleinere Bilder.
+- Im Satz des Kopfs steht hinter „Stundellos" klein das App-Zeichen. Nello-Taste unten rechts 60 statt 84 px. „Mehr zu Nello" unter dem Nello-Abschnitt entfernt.
+
+## Stand 31.12., 6 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Regeln von Stefan für Formulare im neuen Stil: nie ein Rand um Felder oder Tasten; kein Text über dem Feld, der Platzhalter steht im Feld und wandert beim Antippen klein nach oben links; angetippt wird das Feld nur einen Hauch grauer; flache Tasten (42 px).
+- /neu/login danach umgebaut: Überschrift und Untertitel in einer Zeile, Google und Apple oben (bestehende Wege /api/auth/oauth/…), unten links der Rechtshinweis auth.legalNote mit Verweisen. Googles eigene Taste mit Profilbild ist nicht eingebaut (bräuchte Googles Skript und Client-ID auf der Seite).
+- Kugel flacher (kaum Wölbung, kaum Farbsaum, Bilder laufen weich ins Weiß). Auswahl der Ansichten ganz entfernt.
+- Behälter hinter dem App-Fenster trägt das gemalte Wellenbild fluss.webp (.traeger blendet ab der halben Strecke ein).
+- Streifen: Titel kleiner, Text kräftiger.
+
+## Stand 31.12., 5 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Kugel: Bilderwand aus 16 kleinen Kacheln (Fotos und App-Ansichten). Die Auswahl der Ansichten sitzt jetzt als kleine Leiste unten in der Kugel (NeuHero: .kreis um Kugel und Auswahl).
+- Handy-Kopf: beim ersten Scrollen rutscht der Text nach oben weg (data-weg an .oben, gesetzt in Verwandlung.tsx), dann beginnt gleich die Verwandlung.
+- Streifen gestapelt (bis 1100 px): Bild oben fest 236 px hoch, Text mit Abstand darunter, Titel 19 px, Text 15 px; kein Pfeil mehr am Verweis.
+- Fuß am Handy kleiner und dünner. Menü im Kopf ohne Pfeile, Schrift etwas kräftiger.
+- Nello-Bühne auf der Startseite läuft als Schleife (Frage, Überlegen, Antwort, Quelle, Zeile im Plan leuchtet).
+
+## Stand 31.12., 4 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Schluss-Überschrift so groß und so kräftig wie alle h2; Tasten überall 40 px hoch, 14 px Schrift.
+- Kopf auf /neu: Code nur noch als Zeichen ohne Fläche, Docs rechts raus (steht im Menü unter Ressourcen). Alte Website unverändert.
+- Neuer Textabschnitt „für wen" (NeuText.tsx, Texte site.neu.fuer.a/b in vier Sprachen) zwischen Karten und Nello.
+- Newsletter aus dem Fuß von /neu genommen.
+- App-Fenster: Team-Einsatz wird erkannt (gleicher Ort, Zeiten überschneiden sich): kleiner Kopf des Partners am Kopf, „mit …" im Ort, Doppelpunkt vorn im Balken. Nur im Schaubild der Website, die echte App ist nicht angefasst.
+
+## Stand 31.12., 3 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Kugel im Kopf zeigt echte Fotos mit der App darauf (public/media/neu/wand-fotos.webp aus scripts/neu/wand-fotos.html, `node scripts/neu/wand.cjs fotos`). Beim Scrollen wird daraus wie bisher das App-Fenster. Die Fotoreihen (NeuFotos) sind von der Startseite genommen, die Datei liegt noch da. Unten im ersten Bildschirm liegt zart ein Wellenbild. Der Glas-Shader selbst ist unverändert.
+- Docs-Start /neu/docs neu (NeuDocs.tsx, docs.module.css): Suchfeld filtert sofort, Kollektionen als Karten, oft gelesen. Artikel und Kollektionen verweisen auf die bestehenden /docs-Seiten. Texte nur deutsch wie die Docs selbst.
+- Chat: breiter, kleinere Ecken, Eingabe weiß mit Schatten, Sendeknopf erst mit Text blau, Wege nur am Anfang und am Ende im Verlauf, beim Überlegen die kleine Figur mit drei Punkten.
+- Motion-Karten und Streifen: Titel kleiner und kräftiger, Text kleiner, kräftiger, grau; „Mehr"-Verweis als kleine graue Pille.
+- Nello-Abschnitt: Überschrift mittig, Figur darunter halb hinter dem Kasten, „Agent verbinden" dort raus. Schluss mit mehr Abstand.
+
+## Stand 31.12., 2 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Tropfen: läuft erst am oberen Rand an (ein Fünftel sichtbar), wird lang, fällt, setzt auf. 3,9 s, Keyframes tropfen in neu.module.css.
+- Auswahl der Ansichten: eine Glasleiste mit weißem Feld für die gewählte Ansicht statt einzelner Perlen.
+- „Kostenlos starten" führt auf den /neu-Seiten zur neuen Login-Seite /neu/login (Kopf, Hero, Schluss, Unterseiten, Chat). SiteNav hat dafür nur im Zweig `neu` einen anderen Verweis. Der Knopf im übernommenen Abschnitt KiMehr zeigt noch auf /register.
+- Nello-Seite: Sätze laufen im Redetempo (250 ms je Wort, kurze Atempause), die Seidenfigur bewegt sich dabei im Takt von Silben (NelloSeide: rede, dauer). Die übernommenen Abschnitte zeichnen ihre Kugel über neu/Kugel.tsx; mit SeideAn ist es die Seidenfigur, sonst die alte Glaskugel.
+- Fuß im Aufbau von patreon.com: fünf Spalten, Store-Marken, Zeile mit Sprache/Ansicht/Cookies, Instagram, Name. Newsletter darunter. Logo und Kurztext sind raus.
+
+## Stand 31.12., 1 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- „Verbindet sich mit" im Hero: am Handy ausgeblendet (steht im Text darüber), am Rechner hellgrau wie der Text.
+- Nello-Chat: am Rechner über die ganze Höhe, weißes Glas, Eingabefeld hellgrau ohne Rand. Die Eingabe steht immer ganz unten, die Wege (Starten, Demo, Erstgespräch) als eine Zeile darüber. Am Handy folgt die Karte dem sichtbaren Bereich (visualViewport), die Eingabe bleibt über der Tastatur. Auf einem echten iPhone noch nicht geprüft.
+- Streifen: Grafiken skalieren kleiner mit dem Feld; bis 1100 px Breite stehen die Streifen untereinander (vorher bis 820 px).
+- Weiße Kästen (Streifen, Karten im App-Fenster, Zeilen in den Motion-Karten): kein Strichrand mehr, dafür Lichtkante oben und kurzer weicher Schatten.
+
+## Stand 31.12., 0:15 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Fotoreihen: drei neue Bilder von Stefan (transporter-handy, buero-plan, glasfassade in public/photos/neu) ersetzen einsatz-anfahrt-1, glas-reinigung-1 und fenster-reinigung-1. Die alten Dateien liegen noch da.
+- Behälter hinter dem App-Fenster: Weiß mit ganz hellem Blau statt kräftigem Blau (lib/seide.ts), die Wellen bleiben.
+- App im Fenster wie die echte neue App: weiße Leiste mit mehr Einträgen (Nachrichten, Zeiten, Bereiche, Aufgaben, Büro, Wissen, KI verbinden sind nur Bild), Schnellwege unter dem Gruß, Inhalt auf zartem Grau mit weißen Karten, Blau für Knopf und Zeitbalken. Texte kommen aus den vorhandenen App-Schlüsseln.
+
+## Stand 30.12., 23:30 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Abstände: alle Abschnitte schmaler (--rand, --breit in neu.module.css), Überschriften etwas heller (--kopf), kleiner und kräftiger.
+- Kugel fällt beim Laden als Tropfen herein (Keyframes tropfen). Die Auswahl der Ansichten sitzt als Glasperlen an ihrer Rundung.
+- Behälter hinter dem App-Fenster kräftiger blau (lib/seide.ts), Schatten des Fensters bleibt im Behälter. Grund im App-Fenster heller grau.
+- Streifen: Inhalt sitzt mittig im Farbfeld, Text hat Abstand zum Feld, Preise kleiner. Zwei Felder tragen das helle Sand und Rosa (sand.webp, rose.webp). Nello-Feld ist ein kleines Gespräch als Bewegung (tippen, senden, Antwort).
+- Nello-Seite: im Kopf die Seidenfigur statt der Glaskugel (AvenHoeren und KiKopf haben dafür die Angabe „seide", Standard bleibt wie bisher).
+- Neuer Chat NeuChat.tsx auf allen /neu-Seiten, ersetzt dort SiteChat mit den Gesichtern. Bis zu fünf Fragen, Antworten fest aus nello-wissen.ts (dieselben wie /neu/faq, kein Sprachmodell). Danach oder ohne Treffer: Name und Kontakt an /api/leads wie bisher. Die alte Website nutzt weiter SiteChat.
+- Offen: Antworten im Chat nur deutsch. Ein echtes Sprachmodell für Besucher wäre eine eigene Entscheidung (Kosten, Missbrauchsschutz, Datenschutzhinweis). Demo-Umbau weiter offen.
+
+## Stand 30.12., 22 Uhr (Entwurf /neu, Zweig neue-startseite, nichts live)
+
+- Streifen: oben im Feld steht nichts mehr, nur Titel und Satz unten; die Grafik sitzt kleiner in einem Feld mit Seidenwellen aus public/media/gemalt (je Posten ein anderes Bild) statt glatter Verläufe.
+- Türschild von der Startseite genommen; es steht kleiner und ohne Schrittliste auf /neu/funktionen.
+- Schlusskarte auf dem Foto: kleiner, S blau, Taste blau, die beiden Läden als ruhige weiße Tasten mit Linie.
+- /neu/unternehmen zeigt die Abschnitte der aktuellen Unternehmensseite. Dafür ist der Inhalt von app/unternehmen/page.tsx unverändert nach components/site/UnternehmenInhalt.tsx gezogen; die alte Seite rendert denselben Baustein.
+- /neu/login: Entwurf der Anmeldeseite (NeuLogin.tsx). Links Formular, rechts Seide mit App-Ansicht. Das Formular übergibt die Adresse nur an die bisherige /login (Feld „id"); Code und Anmeldung laufen weiter über AuthForm. /login und /register selbst sind nicht angefasst.
+- Offen: Demo im neuen Stil (Inhalt als weiße Karte auf grauem Grund) ist nicht begonnen, das wäre Arbeit an der App und war am 30.12. ausdrücklich ausgesetzt.
+
+## 30.12.2026: Neue Startseite im Aufbau unter /neu (nur lokal, nicht live)
+- Die alte Startseite `/` bleibt unverändert. `/neu` ist nicht verlinkt und steht auf noindex. Zweig `neue-startseite`. Aufbau nach Stefans Vorlage (raylight.app, Nachbau laut Stefan erlaubt). Alles liegt in `components/neu/`, Texte `site.neu.*`, Reihenfolge in `app/neu/page.tsx`: NeuHero, NeuStreifen, NeuFotos, NeuKarten, NeuNello, NeuSchluss, dazu NeuKopf, NeuAppHinweis, Regie.
+- Heller Look nur auf `/neu`: Papier #FDFDFD, Tinte #141414. Farben (Stefan, 30.12., abends): Hellblau `--hell`, Blau `--blau` #2B6FE0, Dunkelblau `--dunkel`, Rosa `--rosa`, Tasten blau `--taste` #0A74E8, nie schwarz, nie 3D, Pfeil nur als kleine Spitze. App, alte Startseite, iPhone und Android behalten Blau und Glaskugel (`lib/orb.ts`).
+- Nello als Seide: `lib/seide.ts`. Klein unten rechts (`NelloSeide`, öffnet den Chat), groß im Kopf mit den Rechner-Ansichten (`Verwandlung.tsx`). **Im Kopf fast farblos und in die Fläche geprägt wie das S in der App (iOS `Pressed`), ohne Wassertropfen** (Stefan: „weniger Farben, mehr Liquid Glass, seriöser"). Seit 30.12., abends: fast rund wie eine echte Kugel (`ruhe` 0,92), die Linse am Rand sanfter, darin viele kleine Ansichten (Rechner und Handy). `lib/wasser.ts` gibt es nicht mehr. **Stand 30.12., 18:30 (gilt, ersetzt die Sätze davor zur Form):** im Kopf ganz weiß in die Fläche eingebettet wie das S beim Anmelden in der App (`Pressed` in `ios/Stundello/Design/SunkIcon.swift`): weißer Körper, unten rechts die weiße Kante, **kein dunkler Schatten innen** (Stefan: „gesamt einbetten, kein schwarzer Schatten darin"), und leicht zum Wassertropfen geformt (Uniform `tropfen`, oben schmal; beim Öffnen und bei einem einzelnen Bildschirm rund).
+- Überschrift: `Satz.tsx` wechselt fünf Sätze (`site.neu.s1` bis `s5`, `|` trennt Zeilen, höchstens vier) mit ruhigem Wechsel: der alte Satz blendet aus, der neue kommt Zeile für Zeile weich von unten (Stefan, 30.12.: „nicht so Wasser animieren, alles seriöser", kein Zerfließen mehr). Sie steht oben fest und wächst nach unten; was darunter steht, rückt per `--frei` nach. Am Rechner steht der Block etwas über der Mitte, Überschrift und Absatz sind größer (Stefan: „zu weit unten und zu klein"). Suchmaschinen und Vorleser bekommen den ersten Satz.
+- Kopf: `NeuKopf.tsx` zeigt die Kopfzeile der alten Website (`<SiteNav neu />`: flaches S in Schriftfarbe, am Handy S, blaue Start-Taste und zwei Striche, das Menü fährt aus wie bisher; am Handy seit 30.12. etwas kleiner: Zeile 50 px, Taste 32 px). Beim Scrollen weißes Glas. Schild „Neu im DACH-Raum" unter dem Logo, am Handy kurz und neben dem S, verschwindet beim Scrollen. Stile in `kopf.module.css`, die sich bewusst gegen `site-head.css` durchsetzen (am Handy verkleinert die alte Kopfzeile das Logo per zoom, siehe Kommentar dort). **Stand 30.12., 18:10 (gilt):** am Handy ist es genau die Kopfzeile der Unterseiten (Logo mit Schriftzug, Code, runde Menü-Taste), ohne eigene Start-Taste; das Schild hängt auch dort unter dem Logo. Nur das S bleibt einfarbig. Hinter dem Kopf liegt derselbe hellblaue Himmel wie auf den Unterseiten (`<span class="hero-rauch">` in `Verwandlung.tsx`, Regeln in `styles/web-neu.css` und `hellblau.css`).
+- App-Hinweis `NeuAppHinweis.tsx`: am Rechner unten links als flache Glaskarte, am Handy nach der Verwandlung unten. Sagt „Bald", bis `NEXT_PUBLIC_APPSTORE_URL` gesetzt ist. `Regie.tsx` zeigt ihn am Rechner nur, wenn er auch beim längsten Satz die Tasten nicht berührt.
+- Abschnitt 2: Beim Scrollen breitet sich Nello zum Behälter aus, das App-Fenster kommt vor ihm nach vorn. **Regel Stefan: Nello bleibt immer als Behälter hinter dem Fenster, es steht nie frei.** Im Behälter keine Farbstreifen. **Der Behälter ist neutrales, zartes Grau, kein Blau-Rosa** (Stefan, 30.12.: „will diese Farbkombi nicht").
+- **Kein Rosa mehr auf `/neu`**: die Seide läuft nur noch in Blautönen, `--rosa` heißt jetzt `--zart` (helles Blau), die Karten in Abschnitt 4 und das Türschild sind entsprechend umgestellt.
+- Abstände und Überschriften der Abschnitte kommen aus einer Stelle (`--ab`, `--ab-kopf`, `--h2` an `.seite` in `neu.module.css`, eigene Werte bis 820 px). Neue Abschnitte nutzen diese Werte, keine eigenen Zahlen. Die Überschriften sind etwas kleiner als zuvor.
+- **Das Fenster ist die App selbst, kein Video und kein Bild** (`NeuApp.tsx`, `app.module.css`; Stefan, 30.12.: „kein Video, HD, klicken lassen"): Heute, Plan, Team, Objekte zum Anklicken, Schicht starten mit Nachfrage und laufender Uhr, Aufgaben abhaken, Schicht in den Plan setzen, Filter. Aufbau wie von Stefan gewünscht: ganzer Grund zartgrau, Seitenleiste direkt darauf über die ganze Höhe, Inhalt als weißer Kasten mit runden Ecken und Rand oben, rechts, unten. **Nur Weiß und Grau, Farbe selten** (ein kleiner blauer Punkt für „live", Fotos farbig, Haupttaste in Tinte). Beispieldaten wie auf der alten Startseite (Petra/Marco/Kerstin/Lena Beispiel, Praxis Dr. Sommer, 5 h 47 min, 90,78 €), Texte `site.neu.app.*` in vier Sprachen. Das ist nur die Darstellung auf der Website, die echte App ist unberührt.
+- Solange niemand hineingreift, führt ein Zeiger die Schritte vor; wer die Maus hineinbewegt oder tippt, übernimmt, neun Sekunden nach dem Verlassen läuft die Vorführung wieder. Mit „Bewegung reduzieren" keine Vorführung. Bis das Fenster groß dasteht, ist es `inert` (keine Maus, kein Tab-Halt). `Verwandlung.tsx` meldet am Fenster `neu-an` und `neu-wahl`.
+- Am Handy steht dieselbe App im Telefonrahmen (`<NeuApp form="handy">`, Regeln am Ende von `app.module.css`): Leiste unten, Karten untereinander, Plan nur Montag bis Freitag, statt des Mauszeigers tippt ein Finger-Punkt; nach zwölf Sekunden ohne Berührung läuft die Vorführung wieder. Die alten iOS-Aufnahmen in `public/media/handy/` nutzt `/neu` nicht mehr.
+- Auswahl neben Nello (`data-wahl`, nur am Rechner; am Handy gibt es sie nicht): Reihenfolge in `ANSICHTEN` (NeuHero) und `BILD`/`HANDY` (Verwandlung) muss gleich sein.
+- `/neu` ist immer hell, auch wenn jemand die Website auf Dunkel gestellt hat (`lib/theme.ts` und `THEME_INIT` in `layout.tsx`).
+- Streifen „Alles für deinen Betrieb" (`NeuStreifen.tsx`): Texte und Beispieldaten von der alten Startseite, Preise aus `lib/tarif.ts`. Feld Standort: echte Google-Karte (`NeuOrt.tsx`, lädt erst nach Einwilligung oder Klick, sonst gezeichneter Plan) mit der Glasnadel der App (`GlasNadel.tsx`) und Ankunfts-Szene.
+- Fotos (`NeuFotos.tsx`): zwei laufende Reihen aus `public/photos/neu/`. Die Bilder `studio-putzfee` und `handy-arbeit` zeigen noch den alten Namen Schifta und fehlen deshalb.
+- Abschnitt 4 (`NeuKarten.tsx`, `motion.module.css`): drei Karten mit bewegten Szenen, reines CSS, laufen nur, solange man sie sieht (`data-laeuft` aus Regie), mit „Bewegung reduzieren" steht der Endzustand. Seit 30.12., abends, zeigen die Karten echte Teile der neuen Desktop-App in Weiß und Grau statt gemalter Grafiken (Stefan: „realer", „die Teile von der Desktop-App auf die Seite"): Schichtkarte mit Raumfoto und laufender Zeit, Wochenplan mit Kürzeln und Zeiten, Gespräch über den Konnektor mit einer Zeile aus dem Plan. Texte nur aus vorhandenen Schlüsseln, Beispieldaten wie überall.
+- **Stand 30.12., 19 Uhr (gilt, ersetzt Früheres dazu):** Schild „Neu im DACH-Raum" ist raus. H1 dünner (460). Abschnitte und Fuß-Inhalt schmaler und gleich breit (`--rand` bis 104 px, `--breit` höchstens 1440 px); das graue Band des Fußes bleibt über die volle Breite. Text und Tasten im Kopf kleiner. Der Behälter mit dem App-Fenster beginnt unter der Kopfzeile, alle vier Ecken sind sichtbar; nach zwei Dritteln der Strecke ist das Fenster offen und bleibt im letzten Drittel stehen (`stand()` in `Verwandlung.tsx`, Strecke 215 vh, Handy 230 vh). Der Himmel färbt nur oben, zur Logozeile hin ist der Grund weiß. Handy-Menü ohne runde Ecken (Regel am Ende von `kopf.module.css`). Streifen am Handy öffnen nur durch Antippen, das angetippte Feld bleibt beim Aufklappen an seinem Platz (`Aufklappen.tsx`).
+- **Unterseiten im neuen Stil (Entwurf, 30.12., abends):** `/neu/funktionen`, `/neu/ki`, `/neu/marktplatz`, `/neu/reinigung`, `/neu/preise`, `/neu/unternehmen`, `/neu/kontakt`, `/neu/konnektoren`, `/neu/sicherheit`, `/neu/faq`. Eine Vorlage für alle (`NeuUnter.tsx`, `unter.module.css`), Inhalte in `unterseiten.ts`, Route `app/neu/[seite]`. Stefan: „alles einfach und viel weniger": Kopf mit Himmel, ein Bild aus der App, wenige Punkte, Schluss, Fuß. Alle Texte stammen von den bisherigen Unterseiten; wo es dort Schlüssel gibt, in vier Sprachen, sonst wie dort nur deutsch (Reinigung, Unternehmen, Konnektoren, Sicherheit, Fragen). Preise kommen aus `lib/tarif.ts`. Die bisherigen Unterseiten bleiben unverändert, das Menü zeigt weiter auf sie; nur in der Vorschau (Artifact) führen Menü und Fuß auf die neuen Seiten. Offen: Impressum, Datenschutz, AGB sind nicht umgebaut (voller Wortlaut nötig).
+- **Stand 30.12., 20 Uhr (Stefan, neun Bilder):** Kugel im Kopf ganz weiß (kein Grau zwischen den Bildern), oben deutlicher Tropfen, Bilder bis an den Rand, unter der Maus dreht sie sich weiter (`dreh` in `Verwandlung.tsx`). Behälter hinter dem Fenster nicht mehr grau, sondern helles Blau mit Seidenfalte wie Nellos Orbit. Streifen: Felder weiß mit feiner Linie, die Grafik sitzt in einem eigenen Feld im Verlauf, je Posten ein anderer Blauton (`--ton`, kein Rosa). Alle Überschriften dünner (H1 400, H2 450). S im Kopf und Fuß wieder blau (`--taste`), Logo kleiner, Start-Taste im Kopf im selben Blau wie alle anderen. Überschrift der Streifen klarer: neue Schlüssel `site.neu.st.h2a/b` in vier Sprachen. Fuß: alles 14 px, ruhiger. `/neu/ki` zeigt die Abschnitte der bisherigen Nello-Seite (`KiKopf` bis `KiMehr`) im neuen Rahmen, Stefan: "schon so übernehmen".
+- **Zehn weitere Unterseiten und Aufbau wie raylight.app (30.12., spät):** dazu `/neu/vergleich`, `/neu/wechsel`, `/neu/garantie`, `/neu/gebaeudereinigung`, `/neu/berufe`, `/neu/ablauf`, `/neu/daten`, `/neu/download`, `/neu/blog`, `/neu/docs`. Stefan: Preise „so" wie raylight.app/pricing: `NeuTarife.tsx` zeigt je Tarif eine Karte (Name oben, Preis unten), die Taste darunter, dann die Merkmale mit Haken; oben Umschalter monatlich/jährlich (Jahrespreis aus `jahresProMonat`). Vergleich hat die Tabelle „bisher / mit Stundello", Blog und Docs sind Zeilen mit Verweis auf die bisherigen Artikel. Schluss vor dem Fuß wie die Anmeldekarte bei patreon.com: Foto `team-eingang` über die ganze Breite, darauf weiße Karte mit S, Satz, Taste, Anmelden, Store-Hinweisen. Texte nur von den bisherigen Seiten. Beim Wechsel gilt der Wortlaut von `/wechsel` (kein direkter Anschluss an andere Tools).
+- Fuß: `NeuFuss.tsx` mit `fuss.module.css`, ein ganz hellgraues Band über die volle Breite ohne Rand, Ecken, Bild und Verlauf (Stefan, 30.12.). Oben der Newsletter in einer Zeile, darunter Marke und Verweise (Produkt zweispaltig, Branchen und Rechtliches gestapelt), unten Sprache, Hell/Dunkel, Cookie-Einstellungen und das Kleingedruckte. Bausteine und Inhalte sind die des alten Fußes (`SiteFooter` bleibt für die alte Website unverändert). `NewsletterForm` hat dafür den Schalter `neu` (Klassen `nlf…` statt `nl…`), weil die Regeln der alten Website sich nicht überschreiben lassen. Der Schluss darüber hat weniger Abstand nach unten.
+- Alte App-Aufnahmen sind von `/neu` verschwunden: Streifen „Handy" und der App-Hinweis unten links zeigen die neuen Ansichten (`/media/neu/app/handy-*.webp`). Cookie-Hinweis: dieselbe Karte wie auf den Unterseiten, auf `/neu` mit feinem Rand und Schatten, weil der Grund dort weiß ist (Regel in `neu.module.css`).
+- Danach `NeuNello.tsx` (Inhalt der alten Startseite, mit Stimme) und `NeuSchluss.tsx` (Türschild mit QR-Code, Schlusssatz, Tasten).
+- Bilder auf der Seide stammen aus der App im Fenster: bei laufendem Entwicklungsserver `node scripts/neu/app-bilder.cjs http://localhost:PORT` (schreibt `public/media/neu/app/{heute,plan,team,objekte}.webp` und `handy-…`), dann `node scripts/neu/wand.cjs` für die Bilderwand, danach `?v=` bei `BILD` und `WAND` in `Verwandlung.tsx` hochzählen. Die alten Bilder und das Video in `public/media/buehne/` nutzt nur noch die alte Startseite.
+- Statt der Kundenlogos der Vorlage stehen die Konnektoren, wir nennen keine fremden Kunden. Im Satz oben sind ihre Zeichen nur leicht gefärbt.
+- Gemeinsam mit der alten Website genutzt und um einen Schalter erweitert (Vorgabe aus, alte Seite unverändert): `SiteNav` (`neu`), `Logo` (`flach`, `SFlach`), `AgentKopieren` (`vorn`).
+- OFFEN: Stefans Abnahme; danach verlinken, noindex entfernen und live stellen. Noch nicht auf echtem iPhone, Mac und Safari geprüft.
+
 ## 30.12.2026: Absturz der iPhone-App behoben, Bilder für den App Store
 - `NelloOrb.swift`: Beim ersten Aufbau der Kugel rief die App im Rückruf von Metal gleich wieder Metal auf und stürzte manchmal ab, gesehen auf dem iPad beim Öffnen eines Objekts. Der zweite Schritt läuft jetzt außerhalb des Rückrufs. OFFEN: Nachweis auf dem iPad fehlt, GitHub hatte in der Nacht keinen Mac. Dafür `store-bilder.yml` starten mit iPad-Szenen `6 38 38 38 38 38 38 38 38 77`; es darf keine `absturz.txt` entstehen.
 - Bilder für den Store (iPhone 6,9 Zoll, iPad 13 Zoll): Ablauf `store-bilder.yml` von Hand auf einem Arbeitszweig starten, er legt sie nach `store-bilder/` in diesen Zweig. Den Ordner nie nach main nehmen. Stürzt die App dabei ab, liegt der Bericht als `absturz.txt` daneben.

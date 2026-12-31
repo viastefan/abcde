@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import AvenHoeren from "./AvenHoeren";
 import KiTagBild from "./KiTagBild";
-import Iris from "@/components/Iris";
+import Kugel from "@/components/neu/Kugel";
 import { useT } from "@/lib/i18n/client";
 import { splitLead } from "@/lib/splitLead";
 import { useInView } from "./useInView";
@@ -19,14 +19,17 @@ import { useInView } from "./useInView";
 
 
 /** Was Nello kann — die Sätze der animierten Kopf-Überschrift (Stefan, 18.12.2026, Umbau 20.12.2026): Nello spricht selbst. */
-const KANN: Record<string, string[]> = {
+export const KANN: Record<string, string[]> = {
   de: ["Ich bin die KI in Stundello: Du sagst es in einem Satz, ich bereite es vor.", "Ich plane deine Woche aus einem Satz.", "Ich achte auf Konflikte, Pausen und Urlaub.", "Ich finde Ersatz, wenn jemand ausfällt.", "Ich bereite Stundenzettel und Lohn-Export vor.", "Ich warte immer auf dein Ja."],
   en: ["I am the AI in Stundello: say it in one sentence, I prepare it.", "I plan your week from one sentence.", "I watch for conflicts, breaks and leave.", "I find cover when someone drops out.", "I prepare timesheets and payroll export.", "I always wait for your yes."],
   pl: ["Jestem AI w Stundello: mówisz jednym zdaniem, ja przygotowuję.", "Planuję tydzień z jednego zdania.", "Pilnuję konfliktów, przerw i urlopów.", "Znajduję zastępstwo, gdy ktoś wypada.", "Przygotowuję karty czasu i eksport płac.", "Zawsze czekam na Twoje tak."],
   ru: ["Я ИИ в Stundello: скажи одной фразой, я подготовлю.", "Я планирую неделю по одной фразе.", "Я слежу за конфликтами, перерывами и отпусками.", "Я нахожу замену, если кто-то выпал.", "Я готовлю табели и выгрузку зарплат.", "Я всегда жду твоего «да»."],
 };
 
-export function KiKopf() {
+/** Redetempo im Entwurf /neu: Millisekunden je Wort. */
+const TEMPO = 250;
+
+export function KiKopf({ seide = false }: { seide?: boolean } = {}) {
   const { t, lang } = useT();
   const kann = KANN[lang] ?? KANN.de;
   /* Kopf neu (Stefan, 20.12.2026): keine Kicker-Zeile, keine Glas-Pille mehr — die H1 selbst
@@ -41,23 +44,35 @@ export function KiKopf() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setRuhig(true); return; }
     let t2 = 0;
+    if (seide) {
+      // Entwurf /neu: Nello spricht die Sätze im Redetempo, Wort für Wort, mit nur einer Atempause dazwischen (Stefan, 31.12.2026).
+      let nr = 0, zu = 0;
+      const weiter = () => {
+        zu = window.setTimeout(() => {
+          setWeg(true);
+          t2 = window.setTimeout(() => { nr = (nr + 1) % saetze.length; setI(nr); setWeg(false); weiter(); }, 300);
+        }, saetze[nr].split(" ").length * TEMPO + 650);
+      };
+      weiter();
+      return () => { window.clearTimeout(zu); window.clearTimeout(t2); };
+    }
     const id = window.setInterval(() => {
       setWeg(true);
       t2 = window.setTimeout(() => { setI((x) => (x + 1) % saetze.length); setWeg(false); }, 480);
     }, 3400);
     return () => { window.clearInterval(id); window.clearTimeout(t2); };
-  }, [saetze.length]);
+  }, [saetze.length, seide]); // eslint-disable-line react-hooks/exhaustive-deps
   // Nello anhören: die Kugel im Kopf ist die Taste. Der Satz läuft weiter, kein Transkript (Stefan, 28.12.2026).
   const satz = ruhig ? saetze[0] : saetze[i];
   const worte = satz.split(" ");
   return (
     <section className="kx kx-kopf kx-kopf-neu">
       <span className="hero-rauch" aria-hidden><i /><i /></span>
-      <AvenHoeren kopf />
+      <AvenHoeren kopf seide={seide} rede={seide && !ruhig ? i : undefined} dauer={worte.length * TEMPO + 250} />
       <h1 className="kx-hallo">
         <span className={`kx-hallo-w${weg ? " is-weg" : ""}`} key={i}>
           {worte.map((w, wi) => (
-            <span className="kx-wort" key={wi} style={{ animationDelay: `${wi * 70}ms` }}>{w}{wi < worte.length - 1 ? " " : ""}</span>
+            <span className="kx-wort" key={wi} style={{ animationDelay: `${wi * (seide ? TEMPO : 70)}ms` }}>{w}{wi < worte.length - 1 ? " " : ""}</span>
           ))}
         </span>
       </h1>
@@ -67,7 +82,7 @@ export function KiKopf() {
 
 /** „Ein Tag mit Nello." (Stefan, 18.12.2026): Zeitleiste, die sich beim Scrollen füllt; jeder Moment blendet ein, wenn die Linie ihn erreicht. */
 type Moment = { zeit: string; art: string; h: string; p: string; du: string; aven: string; frei: string };
-const TAG: Record<string, { marke: string; label: string; h: string; du: string; momente: Moment[] }> = {
+export const TAG: Record<string, { marke: string; label: string; h: string; du: string; momente: Moment[] }> = {
   de: {
     marke: "Nello · die KI in Stundello", label: "Tagesablauf", h: "Ein Tag mit Nello.", du: "Du",
     momente: [
@@ -131,7 +146,7 @@ export function KiTag() {
   const n = d.momente.length;
   return (
     <section className="kx kx-sec kt">
-      <span className="kt-kugel" aria-hidden><Iris state="idle" size={44} tone="blau" auftakt /></span>
+      <span className="kt-kugel" aria-hidden><Kugel state="idle" size={44} tone="blau" auftakt /></span>
       <p className="kt-label">{d.label}</p>
       <h2 className="kt-h">{d.h}</h2>
       <div ref={ref} className="kt-liste" style={{ ["--p" as string]: p }}>
@@ -149,7 +164,7 @@ export function KiTag() {
                   <div className="kt-b"><b>{d.du}</b><p>{m.du}</p></div>
                   <KiTagBild n={i} lang={lang} />
                   <div className="kt-b kt-b-aven">
-                    <b><span aria-hidden><Iris state="idle" size={18} tone="blau" /></span>Nello</b>
+                    <b><span aria-hidden><Kugel state="idle" size={18} tone="blau" /></span>Nello</b>
                     <p>{m.aven}</p>
                     <span className="kt-frei">{m.frei}</span>
                   </div>

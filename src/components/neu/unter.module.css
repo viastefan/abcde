@@ -1,0 +1,112 @@
+/* Unterseiten im Stil der neuen Startseite (Stefan, 30.12.2026, abends: „alles einfach und viel weniger"). Eine Vorlage für alle: Kopf mit Himmel, ein Bild aus der App, wenige Punkte, Schluss. */
+.kopf { position: relative; overflow: hidden; padding: clamp(118px, 13vw, 190px) 0 0; letter-spacing: -.012em; }
+.kopf > :global(.hero-rauch) { -webkit-mask-image: linear-gradient(#000 20%, transparent 78%) !important; mask-image: linear-gradient(#000 20%, transparent 78%) !important; }
+.innen { position: relative; z-index: 1; width: var(--breit); margin-inline: auto; }
+.marke { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px; font-size: 15px; font-weight: 560; color: var(--blau); }
+.marke i { font-style: normal; padding: 2px 8px; border-radius: 99px; background: #e7efff; font-size: 14px; }
+.kopf h1 { margin: 0; max-width: 16em; font-size: clamp(38px, 5.2vw, 84px); line-height: 1.04; font-weight: 460 !important; letter-spacing: -.045em; color: var(--kopf, #26262b); text-wrap: balance; }
+.kopf h1 span { color: #97979d; }
+.kopf p { max-width: 34em; margin: 22px 0 0; font-size: clamp(16px, 1.25vw, 19px); line-height: 1.58; font-weight: 470; color: var(--leise); }
+.tasten { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.start, .zweite { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 17px; border-radius: 99px; font-size: 14px; font-weight: 580; letter-spacing: -.012em; white-space: nowrap; text-decoration: none; transition: background .2s; }
+.start { background: var(--taste); color: #fff; } .start:hover { background: var(--taste-2); }
+.zweite { background: #eceef4; color: var(--tinte); } .zweite:hover { background: #e5e5e8; }
+.kopf a:focus-visible, .rest a:focus-visible, .rest summary:focus-visible { outline: 2px solid var(--blau); outline-offset: 3px; }
+
+/* Bild: eine Ansicht der App im grauen Behälter wie auf der Startseite */
+.bild { width: var(--breit); margin: clamp(44px, 5vw, 76px) auto 0; box-sizing: border-box; padding: clamp(14px, 3.4vw, 52px) clamp(14px, 5vw, 84px) 0; border-radius: 28px; background: linear-gradient(100deg, #e9ebee, #f0f1f4); overflow: hidden; }
+.bild img { display: block; width: 100%; height: auto; border-radius: 14px 14px 0 0; box-shadow: 0 30px 70px -30px rgb(20 24 34 / .4), 0 0 0 .5px rgb(20 20 20 / .12); }
+
+.rest { width: var(--breit); margin-inline: auto; padding-top: var(--ab); letter-spacing: -.012em; }
+.rest h2 { margin: 0 0 var(--ab-kopf); font-size: var(--h2); line-height: 1.08; font-weight: 470 !important; letter-spacing: -.05em; color: var(--kopf, #26262b); text-wrap: balance; }
+.punkte { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(24px, 3vw, 56px); }
+.punkte li { padding: 22px 0 30px; border-top: 1px solid #e6e6ea; }
+.punkte b { display: block; font-size: 18px; line-height: 1.3; font-weight: 580; letter-spacing: -.022em; color: var(--tinte); }
+.punkte span { display: block; margin-top: 6px; font-size: 16px; line-height: 1.55; font-weight: 460; color: var(--leise); }
+
+/* Tarife wie auf der Preisseite von raylight.app, hell: Karte mit Name oben und Preis unten, Taste darunter, Liste mit Haken */
+.wahl { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 26px; }
+.wahl p { margin: 0; font-size: 16px; font-weight: 470; color: var(--leise); }
+.wahl > div { display: flex; padding: 4px; border-radius: 99px; background: #eceef4; }
+.wahl button { height: 36px; padding: 0 16px; border: 0; border-radius: 99px; background: none; font: inherit; font-size: 14px; font-weight: 580; color: var(--leise); cursor: pointer; }
+.wahl button[aria-pressed=true] { background: #fff; color: var(--tinte); box-shadow: 0 1px 3px rgb(20 24 34 / .14); }
+.wahl button:focus-visible, .spalte a:focus-visible { outline: 2px solid var(--blau); outline-offset: 3px; }
+.tarife { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.tarif { display: flex; flex-direction: column; min-height: clamp(230px, 20vw, 300px); padding: 26px 28px 24px; border-radius: 22px; background: #f3f4f8; color: var(--tinte); }
+.tarif[data-vorn] { background: linear-gradient(140deg, #6aa9f7, #2f6fe4 55%, #7fb6fb); color: #fff; }
+.tarif h3 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: clamp(26px, 2.3vw, 34px); line-height: 1.1; font-weight: 470 !important; letter-spacing: -.035em; color: inherit; }
+.tarif h3 i { font-style: normal; padding: 3px 10px; border-radius: 99px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .7); font-size: 14px; font-weight: 560; letter-spacing: -.01em; }
+.tarif p { flex: 1; margin: 8px 0 20px; font-size: 16px; line-height: 1.45; font-weight: 460; color: var(--leise); } .tarif[data-vorn] p { color: rgb(255 255 255 / .86); }
+.tarif del { font-size: 15px; color: var(--leise); } .tarif[data-vorn] del { color: rgb(255 255 255 / .8); }
+.tarif strong { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; font-size: clamp(34px, 3.3vw, 48px); line-height: 1.05; font-weight: 520; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.tarif strong span { font-size: 15px; font-weight: 470; letter-spacing: -.01em; color: var(--leise); } .tarif[data-vorn] strong span { color: rgb(255 255 255 / .86); }
+.spalte > a { display: flex; align-items: center; justify-content: center; height: 48px; margin-top: 16px; border-radius: 99px; font-size: 16px; font-weight: 580; letter-spacing: -.012em; text-decoration: none; transition: background .2s; }
+.voll { background: #141414; color: #fff; } .voll:hover { background: #2a2a2e; }
+.rand { box-shadow: inset 0 0 0 1px #d6d6dc; color: var(--tinte); } .rand:hover { background: #f3f4f8; }
+.spalte ul { list-style: none; margin: 26px 0 0; padding: 0 6px; display: grid; gap: 14px; }
+.spalte li { position: relative; padding-left: 30px; font-size: 16px; line-height: 1.4; font-weight: 470; color: #38383d; }
+.spalte li::before { content: ""; position: absolute; left: 2px; top: .34em; width: 11px; height: 6px; border: solid #8a8a92; border-width: 0 0 1.8px 1.8px; rotate: -45deg; }
+
+/* Tabelle der Vergleichsseite: Thema, bisher, mit Stundello */
+.tabelle { display: grid; gap: 6px; }
+.tabelle > div { display: grid; grid-template-columns: 11em minmax(0, 1fr) minmax(0, 1.15fr); gap: 8px 28px; align-items: center; font-size: 16px; line-height: 1.45; }
+.tabelle b { font-weight: 580; letter-spacing: -.02em; } .tabelle span { color: var(--leise); } .tabelle strong { padding: 14px 18px; border-radius: 14px; background: #eef4ff; font-weight: 500; color: var(--tinte); }
+/* Verweise als Zeilen (Blog, Docs) */
+.liste { border-top: 1px solid #e6e6ea; }
+.liste a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 6px 40px; padding: 22px 0; border-bottom: 1px solid #e6e6ea; text-decoration: none; color: var(--tinte); }
+.liste b { font-size: 18px; line-height: 1.3; font-weight: 580; letter-spacing: -.022em; } .liste span { font-size: 16px; line-height: 1.55; color: var(--leise); } .liste a:hover b { color: var(--blau); }
+.mehr { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.mehr a { display: inline-flex; align-items: center; height: 38px; padding: 0 15px; border-radius: 99px; background: #eceef4; font-size: 14px; font-weight: 580; text-decoration: none; color: var(--tinte); } .mehr a:hover { background: #e5e5e8; }
+
+/* Fragen */
+.fragen { border-top: 1px solid #e6e6ea; max-width: 920px; }
+.fragen details { border-bottom: 1px solid #e6e6ea; }
+.fragen summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px 0; cursor: pointer; list-style: none; font-size: 18px; line-height: 1.35; font-weight: 560; letter-spacing: -.02em; color: var(--tinte); }
+.fragen summary::-webkit-details-marker { display: none; }
+.fragen summary::after { content: ""; flex: none; width: 5px; height: 9px; margin-right: 2px; rotate: 90deg; background: #8a8a92; mask: var(--spitze) center / contain no-repeat; -webkit-mask: var(--spitze) center / contain no-repeat; transition: rotate .25s; }
+.fragen details[open] summary::after { rotate: -90deg; }
+.fragen details p { max-width: 44em; margin: 0 0 22px; font-size: 16px; line-height: 1.6; font-weight: 460; color: var(--leise); }
+
+/* Kontakt */
+.wege { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.wege a { display: block; padding: 24px 26px; border-radius: 22px; background: #f3f4f8; text-decoration: none; color: var(--tinte); transition: background .2s; } .wege a:hover { background: #ededf0; }
+.wege small { display: block; font-size: 15px; font-weight: 560; color: var(--leise); } .wege b { display: block; margin-top: 8px; font-size: 19px; font-weight: 580; letter-spacing: -.022em; overflow-wrap: anywhere; }
+
+.ende { position: relative; display: grid; place-items: center; margin-top: var(--ab); padding: clamp(56px, 9vw, 150px) 16px; overflow: hidden; background: #1c2630; }
+.ende > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.karte { position: relative; box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; align-items: center; width: min(400px, 100%); padding: 40px 32px 30px; border-radius: 24px; background: #fff; text-align: center; box-shadow: 0 30px 70px -40px rgb(10 20 50 / .55); }
+.zeichen { display: block; height: 38px; color: var(--taste); } .zeichen :global(svg) { height: 100%; width: auto; display: block; }
+.karte h2 { max-width: 100%; margin: 18px 0 26px; font-size: 24px; line-height: 1.22; font-weight: 510 !important; letter-spacing: -.03em; color: var(--kopf, #26262b); text-wrap: balance; }
+.karte > a { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.karte .voll { width: 100%; height: 48px; border-radius: 12px; font-size: 15px; font-weight: 580; background: var(--taste); color: #fff; } .karte .voll:hover { background: var(--taste-2, #0862c6); }
+.schon { margin: 16px 0 0; font-size: 14px; font-weight: 500; color: var(--leise); } .schon:hover { color: var(--tinte); }
+/* Die beiden Läden ruhig: weiß mit feiner Linie, klein, nebeneinander. */
+.karte > :global(div) { display: grid; grid-template-columns: 1fr; gap: 8px; width: 100%; margin-top: 22px; padding-top: 22px; border-top: 1px solid #ececf0; }
+.karte.karte.karte :global(.store-badge) { display: flex !important; align-items: center !important; justify-content: center !important; gap: 7px !important; min-width: 0 !important; height: 40px !important; padding: 0 8px !important; border-radius: 10px !important; background: #fff !important; box-shadow: inset 0 0 0 1px #dedee4 !important; color: var(--tinte) !important; }
+.karte.karte.karte :global(.store-badge) :is(b, small, span) { font-size: 14px !important; font-weight: 520 !important; letter-spacing: -.01em !important; color: var(--tinte) !important; white-space: nowrap; }
+.karte.karte.karte :global(.store-badge) > svg { width: auto !important; height: 16px !important; flex: none; }
+.karte a:focus-visible { outline: 2px solid var(--blau); outline-offset: 3px; }
+
+@media (max-width: 900px) { .punkte { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tarife, .wege { grid-template-columns: minmax(0, 1fr) !important; gap: 34px; } .tarif { min-height: 0; } .tabelle > div, .liste a { grid-template-columns: minmax(0, 1fr); } .tabelle > div { padding-bottom: 12px; } }
+@media (max-width: 560px) { .punkte { grid-template-columns: minmax(0, 1fr); } .kopf { padding-top: 104px; } .bild { border-radius: 20px; } .bild img { border-radius: 9px 9px 0 0; } .tasten > a { flex: 1; } .ende .tasten { margin-inline: var(--rand); } }
+@media (prefers-reduced-motion: reduce) { .rest *, .kopf * { transition: none !important; animation: none !important; } }
+
+.alt { display: block; }
+
+/* Türschild auf der Funktionen-Seite: kleiner, ruhiger, nur Satz, Taste und Bild (Stefan, 30.12.2026). */
+.schild { width: var(--breit); margin: var(--ab) auto 0; --rs-karte: #f6f7f9; --rs-leise: #51515a; --rs-bild: linear-gradient(rgb(255 255 255 / .35), rgb(255 255 255 / .35)), url(/media/gemalt/nebel.webp); }
+.schild > section { width: 100% !important; margin-top: 0 !important; border-radius: 22px !important; zoom: .78; }
+.schild > section h2 { font-weight: 510 !important; }
+.schild > section :is(ol, [class*="scan"]) { display: none !important; }
+.schild > section a[href="/r/muster"]:not([aria-label]) { height: 46px; padding: 0 22px; border-radius: 99px; background: var(--taste); font-weight: 580; }
+/* Nello aus Seide im Kopf der KI-Seite: sitzt genau im Platz der alten Kugel. */
+.alt :global(.ah-iris) canvas { position: absolute; left: 50%; top: 50%; }
+
+/* Pfeilspitzen in übernommenen Abschnitten so klein und dünn wie überall (Stefan, 31.12.2026). */
+.alt.alt.alt :global(.site-arrow-link) svg { width: 5px; height: auto; } .alt.alt.alt :global(.site-arrow-link) svg path { stroke-width: 1.2; }
+
+/* Tarife in ihren Farben: Free aus Papier, Plus in Blau, Ultra in Glut (Stefan, 31.12.2026, abends). */
+.spalte .tarif[data-vorn] { background: linear-gradient(130deg, rgb(24 74 200 / .4), rgb(24 74 200 / 0)), url(/media/gemalt/tarif-plus.webp) 40% 50% / cover #2f6fe4; }
+.spalte:nth-child(3) .tarif { background: linear-gradient(130deg, rgb(20 10 70 / .55), rgb(20 10 70 / .05) 70%), url(/media/gemalt/tarif-ultra.webp) 60% 50% / cover #3316a8; color: #fff; }
+.spalte:nth-child(3) .tarif.tarif :is(p, del, strong span) { color: rgb(255 255 255 / .9); }
+.spalte > a.voll { background: var(--taste, #0a74e8); color: #fff; } .spalte > a.voll:hover { background: var(--taste-2, #0862c6); } .spalte > a.rand { box-shadow: none; border: 0; background: #eceef4; } .spalte > a.rand:hover { background: #e2e5ec; }
