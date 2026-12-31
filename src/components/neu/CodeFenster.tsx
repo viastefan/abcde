@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import NelloSeide from "./NelloSeide";
+import SchleierLeiste from "./SchleierLeiste";
 import { rememberJoin } from "@/lib/joinCode";
 import { useT } from "@/lib/i18n/client";
 import s from "./code.module.css";
@@ -54,7 +55,7 @@ export default function CodeFenster({ zu }: { zu: () => void }) {
   const fehler = stand.s === "falsch" ? t("site.code.falsch") : stand.s === "viele" ? t("site.code.viele") : "";
   return createPortal(
     <>
-      <div className={s.schleier} onClick={zu} aria-hidden />
+      <div className={s.schleier} onClick={zu} aria-hidden /><SchleierLeiste />
       <div ref={karte} className={s.karte} role="dialog" aria-modal="true" aria-label={t("site.code.open")}>
         <button type="button" className={s.zu} onClick={zu} aria-label={t("site.code.zu")}><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg></button>
         {stand.s === "ok" ? (
