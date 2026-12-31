@@ -35,6 +35,8 @@ export default function InvoicesView() {
   const [sure, setSure] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  /** So viele Schichten fehlen auf der neuen Rechnung, weil sie noch niemand freigegeben hat. */
+  const [waiting, setWaiting] = useState(0);
 
   async function load() {
     const [c, i] = await Promise.all(["/api/contracts", "/api/invoices"].map((u): Promise<{ contracts?: Contract[]; invoices?: Invoice[] }> => fetch(u, { cache: "no-store" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))));
@@ -58,7 +60,7 @@ export default function InvoicesView() {
   const paidYear = of("paid").filter((i) => i.createdAt.slice(0, 4) === String(new Date().getFullYear()));
   const open = rows.find((i) => i.id === openId) || null;
   const contractOf = (i: Invoice) => contracts.find((c) => c.id === i.contractId);
-  const show = (i: Invoice) => { setErr(""); setSure(false); setMaking(false); setMail(i.sentTo || contractOf(i)?.contactEmail || ""); setOpenId(i.id); };
+  const show = (i: Invoice, open = 0) => { setErr(""); setWaiting(open); setSure(false); setMaking(false); setMail(i.sentTo || contractOf(i)?.contactEmail || ""); setOpenId(i.id); };
   const make = () => { setErr(""); setOpenId(null); setDraft({ ...draft, contract: contracts.some((c) => c.id === draft.contract) ? draft.contract : contracts[0]?.id || "" }); setMaking(true); };
 
   async function call(url: string, method: string, body: unknown) {
@@ -89,7 +91,7 @@ export default function InvoicesView() {
         <DateInput className="inv-date" value={draft.to} onChange={(e) => setDraft({ ...draft, to: e.target.value })} aria-label={t("inv.to")} />
       </div>
       {err && <p className="sd-err" role="alert">{err}</p>}
-      <button type="button" className="inv-go" disabled={busy || !draft.contract} onClick={async () => { const d = await call("/api/invoices", "POST", { contractId: draft.contract, from: draft.from, to: draft.to }); if (d?.invoice) show(d.invoice); }}>{t("inv.make")}</button>
+      <button type="button" className="inv-go" disabled={busy || !draft.contract} onClick={async () => { const d = await call("/api/invoices", "POST", { contractId: draft.contract, from: draft.from, to: draft.to }); if (d?.invoice) show(d.invoice, d.waiting || 0); }}>{t("inv.make")}</button>
     </div>
   );
 
@@ -118,6 +120,7 @@ export default function InvoicesView() {
             <button type="button" disabled={busy || !/^\S+@\S+\.\S+$/.test(mail.trim())} onClick={() => void call("/api/invoices/send", "POST", { id: i.id, to: mail.trim() })}>{t(i.sentAt ? "inv.sendAgain" : "inv.send")}</button>
           </div>
         )}
+        {waiting > 0 && <p className="sd-err" role="status">{t("inv.waiting", { n: waiting })}</p>}
         {err && <p className="sd-err" role="alert">{err}</p>}
         <div className="ctr-do">
           {i.status === "open" && <button type="button" className="is-main" disabled={busy} onClick={() => void patch(i.id, { action: "status", status: "paid" })}>{t("inv.markPaid")}</button>}

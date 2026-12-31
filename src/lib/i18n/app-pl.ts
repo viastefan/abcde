@@ -622,6 +622,7 @@ export const APP_PL: Dict = {
   "ctr.withDraft": "ze szkicem umowy",
   "inv.new": "Wystaw fakturę",
   "inv.make": "Wystaw fakturę",
+  "inv.waiting": "Jeszcze niezatwierdzone, więc nieuwzględnione: {n}",
   "inv.first": "Pierwsza faktura",
   "inv.firstSub": "Wybierz umowę i miesiąc, resztę Stundello policzy z zapisanych godzin.",
   "inv.noContract": "Najpierw umowa, potem faktura",

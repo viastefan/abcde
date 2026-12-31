@@ -7,7 +7,8 @@ import { cleanRegion } from "@/lib/region";
 import { regionOf } from "@/lib/region-server";
 import { tarifIdOf, tarifVon } from "@/lib/tarif";
 import { readChurn, recordChurn, churnLabel } from "@/lib/churn";
-import { becomeOwner } from "@/lib/employers";
+import { becomeOwner, endWorkplace } from "@/lib/employers";
+import { rememberFormer } from "@/lib/former";
 import { isClientOf, ownSites } from "@/lib/client-gate";
 import { randomUUID } from "crypto";
 import { billingOn, cancelPlan } from "@/lib/billing";
@@ -200,11 +201,12 @@ export async function POST(req: Request) {
       if (now && mode === "leave" && !["LÖSCHEN", "DELETE", "USUŃ", "УДАЛИТЬ"].includes(String(body.confirm || "").trim().toUpperCase())) {
         return NextResponse.json({ error: "Tippe zur Bestätigung LÖSCHEN ein." }, { status: 400 });
       }
+      if (now && mode === "leave") await rememberFormer(now.id, me, "ausgetreten");
       const next = becomeOwner(me, now?.id || null, mode !== "leave");
       await saveUser(next);
       const own = await createCompany(next, name, { gutschein: await gemerkterGutschein(next) });
       if (now && mode === "leave") {
-        await recordAudit({ actorEmail: user.email, actorName: user.name, targetEmail: now.ownerEmail, action: "company.leave", summary: `${user.name} ist aus der Firma „${now.name}" ausgetreten. Die Zeiten bleiben dokumentiert.` });
+        await recordAudit({ actorEmail: user.email, actorName: user.name, targetEmail: now.ownerEmail, companyId: now.id, action: "company.leave", summary: `${user.name} ist aus der Firma „${now.name}" ausgetreten. Die Zeiten bleiben dokumentiert.` });
         await notifyUser({ userEmail: now.ownerEmail, companyId: now.id, kind: "invite", title: "Mitglied ausgetreten", body: `${user.name} hat „${now.name}" verlassen. Alle Zeiten der Person bleiben im Protokoll erhalten.` });
       }
       await recordAudit({ actorEmail: user.email, actorName: user.name, targetEmail: user.email, action: "company.create", summary: `Firma angelegt: „${own.name}" (Einladungs-Code ${own.inviteCode})` });
@@ -278,7 +280,9 @@ export async function POST(req: Request) {
     if (company.ownerEmail === me.email.toLowerCase()) {
       return NextResponse.json({ error: "Als Inhaber kündigst du das Konto statt auszutreten." }, { status: 400 });
     }
-    me.companyId = undefined;
+    await rememberFormer(company.id, me, "ausgetreten");
+    // Festhalten, zu welcher Firma die alten Zeiten gehören, sonst sähe sie die nächste (lib/employers).
+    Object.assign(me, endWorkplace(me, company.id));
     if (me.memberRole === "admin") me.role = "solo";
     me.memberRole = undefined;
     me.sessionEpoch = (me.sessionEpoch || 0) + 1;
@@ -287,6 +291,7 @@ export async function POST(req: Request) {
       actorEmail: user.email,
       actorName: user.name,
       targetEmail: company.ownerEmail,
+      companyId: company.id,
       action: "company.leave",
       summary: `${user.name} ist aus der Firma „${company.name}" ausgetreten. Die Zeiten bleiben dokumentiert.`,
     });
@@ -357,7 +362,8 @@ export async function POST(req: Request) {
       }
       planDone = { changed: done.changed, left: done.left };
     }
-    target.companyId = undefined;
+    await rememberFormer(company.id, target, "entfernt");
+    Object.assign(target, endWorkplace(target, company.id));
     if (target.memberRole === "admin") target.role = "solo";
     target.memberRole = undefined;
     target.sessionEpoch = (target.sessionEpoch || 0) + 1;

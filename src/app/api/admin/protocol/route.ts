@@ -13,7 +13,7 @@ import { verifyApproval } from "@/lib/approval";
 import { listAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
 import { companyMembers, companyOfUser } from "@/lib/company";
-import { listProtocol, recordDigest, verifyProtocol } from "@/lib/protocol";
+import { listProtocol, recordDigest, shiftChain, verifyProtocol } from "@/lib/protocol";
 import { currentUser } from "@/lib/session";
 import { getVersionedJson, listPaths } from "@/lib/store";
 import { validMonth } from "@/lib/teamstats";
@@ -48,6 +48,7 @@ export async function GET(req: Request) {
     ...members.filter((m) => m.email.toLowerCase() !== company.ownerEmail.toLowerCase()),
   ];
 
+  const all = await listProtocol(company.id, 100_000);
   const shifts: unknown[] = [];
   for (const person of people) {
     const paths = await listPaths(`tmax/shifts/${enc(person.email)}/`);
@@ -79,6 +80,8 @@ export async function GET(req: Request) {
         // Freigabe-Prüfung (Sicherheits-Runde): stimmt der Datensatz noch
         // mit dem freigegebenen Schnappschuss überein?
         approvalCheck: verifyApproval(s),
+        // Steht der jetzige Stand auch in der Kette? Sonst hat jemand am Datensatz vorbei geändert.
+        chainCheck: shiftChain(all, s),
         correctsShiftId: s.correctsShiftId || null,
         employeeSignedAt: s.employeeSignature?.signedAt || null,
         customerSignedAt: s.signature?.signedAt || null,
@@ -88,7 +91,7 @@ export async function GET(req: Request) {
   (shifts as { startAt: string }[]).sort((a, b) => b.startAt.localeCompare(a.startAt));
 
   const chain = await verifyProtocol(company.id);
-  const entries = await listProtocol(company.id, 60);
+  const entries = all.slice(0, 60);
   const audit = (await listAudit({ companyId: company.id, emails: people.map((p) => p.email) }, 200)).filter((a) => a.at.slice(0, 7) === month).slice(0, 60);
 
   return NextResponse.json({ month, company: { id: company.id, name: company.name }, chain, entries, shifts, audit });

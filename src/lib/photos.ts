@@ -11,7 +11,7 @@
  * Route entscheidet, ob der Eintrag dann ohne Foto weiterläuft).
  */
 import { randomUUID } from "crypto";
-import { putFile } from "./store";
+import { deleteJson, listPaths, putFile } from "./store";
 
 const ALLOWED: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -38,4 +38,10 @@ export async function storePhoto(dirPath: string, dataUrl: unknown): Promise<str
   if (buffer.length === 0 || buffer.length > 2_200_000) return undefined;
   const url = await putFile(`${dirPath}/${randomUUID()}.${ext}`, buffer, match[1].toLowerCase());
   return url ?? dataUrl;
+}
+
+/** Alle Profilbilder einer Person entfernen, außer dem, das gerade gilt. */
+export async function dropAvatars(email: string, keepUrl?: string): Promise<void> {
+  const keep = keepUrl ? decodeURIComponent(keepUrl.split("?")[0].split("/").pop() || "") : "";
+  for (const p of await listPaths(`tmax/users/${encodeURIComponent(email.toLowerCase())}/avatar/`)) if (!keep || p.split("/").pop() !== keep) await deleteJson(p);
 }

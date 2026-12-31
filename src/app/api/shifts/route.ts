@@ -4,7 +4,7 @@ import { tellLeadsShiftDone } from "@/lib/shift-check-notify";
 import { plannedFor, REPORT_TOLERANCE_MIN } from "@/lib/shift-check-report";
 import { clientStop } from "@/lib/client-gate";
 import { healSites } from "@/lib/sitelink";
-import { randomUUID } from "crypto";
+import { createHash, randomUUID } from "crypto";
 import { NextResponse, after } from "next/server";
 import { after as runAfter } from "next/server";
 import { findUser } from "@/lib/auth";
@@ -20,7 +20,7 @@ import { currentUser } from "@/lib/session";
 import { employerOf } from "@/lib/shift-request";
 import { storePhoto } from "@/lib/photos";
 import { deleteJson, listJson, putJson } from "@/lib/store";
-import { scopeTo } from "@/lib/employers";
+import { ownView } from "@/lib/employers";
 import { isMonthLocked } from "@/lib/terms";
 import { normalizeShift } from "@/lib/normalize";
 import { formatDuration, netMs } from "@/lib/types";
@@ -155,7 +155,7 @@ export async function GET() {
   // Eine noch laufende Schicht bleibt immer sichtbar, sonst ließe sie sich nach dem Wechsel nicht beenden.
   const me = await findUser(user.email);
   const company = me ? await companyOfUser(me) : null;
-  const mine = me && company ? scopeTo(company.id, me, all) : all;
+  const mine = me && company ? ownView(company.id, me, all) : all;
   const shifts = all.filter((s) => !s.endAt || mine.includes(s));
   shifts.sort((a, b) => b.startAt.localeCompare(a.startAt));
   return NextResponse.json({ shifts });
@@ -383,7 +383,9 @@ export async function PATCH(req: Request) {
     }
     const meUser = await findUser(user.email);
     const comp = meUser ? await companyOfUser(meUser) : null;
-    if (comp && (await isMonthLocked(comp.id, berlinDateStr(shift.startAt).slice(0, 7)))) {
+    // Mehrere Arbeitgeber: gesperrt ist der Monat der Firma, zu der die Schicht gehört.
+    const lockAt = shift.companyId || comp?.id;
+    if (lockAt && (await isMonthLocked(lockAt, berlinDateStr(shift.startAt).slice(0, 7)))) {
       return NextResponse.json(
         { error: "Der Monat ist abgerechnet und gesperrt. Änderungen bitte als Korrektur beantragen." },
         { status: 409 },
@@ -424,9 +426,12 @@ export async function PATCH(req: Request) {
       photoUrl,
       geo: cleanGeo(body.geo),
       at: now,
+      ...(photoUrl && typeof body.photo === "string" ? { photoSha: createHash("sha256").update(Buffer.from(body.photo.split(",")[1] || "", "base64")).digest("hex") } : {}),
     };
     shift.story = [...(shift.story || []), moment];
     await putJson(shiftPath(user.email, shift.id), shift);
+    // In der Kette steht, DASS etwas festgehalten wurde (und der Abdruck), nie der Wortlaut: die Kette lässt sich nicht löschen.
+    await logShiftEvent(user, shift, "shift.note", `${photoUrl && note ? "Foto mit Notiz" : photoUrl ? "Foto" : "Notiz"} festgehalten · ${shift.label || "Ohne Objekt"} · ${now}${moment.photoSha ? ` · Prüfsumme ${moment.photoSha.slice(0, 12)}` : ""}`);
     return NextResponse.json({ shift });
   }
   if (action === "removeStory") {
@@ -436,18 +441,18 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: "Die Session ist schon beendet." }, { status: 400 });
     }
     const momentId = typeof body.momentId === "string" ? body.momentId : "";
-    const before = shift.story?.length || 0;
+    const gone = (shift.story || []).find((m) => m.id === momentId);
+    if (!gone) return NextResponse.json({ error: "Moment nicht gefunden." }, { status: 404 });
     shift.story = (shift.story || []).filter((m) => m.id !== momentId);
-    if (shift.story.length === before) {
-      return NextResponse.json({ error: "Moment nicht gefunden." }, { status: 404 });
-    }
     await putJson(shiftPath(user.email, shift.id), shift);
+    await logShiftEvent(user, shift, "shift.note", `${gone.photoUrl ? "Foto" : "Notiz"} von ${gone.at} wieder entfernt · ${shift.label || "Ohne Objekt"}`);
     return NextResponse.json({ shift });
   }
   if (action === "edit") {
     // Ort/Kunde und Notiz korrigieren (z. B. Tippfehler, vergessene Notiz).
     const label = cleanText(body.label, 80);
     const note = cleanText(body.note, 500);
+    const was = { label: shift.label, note: shift.note };
     if (label !== undefined) shift.label = label;
     if (typeof body.label === "string" && !body.label.trim()) shift.label = undefined;
     if (note !== undefined) shift.note = note;
@@ -456,12 +461,16 @@ export async function PATCH(req: Request) {
     // nicht mehr — der Admin muss erneut entscheiden.
     const hadApproval = Boolean(shift.approval);
     if (shift.approval) delete shift.approval;
+    // Der alte Stand bleibt lesbar (31.12.2026): er steht an der Schicht, der Ort zusätzlich in der Kette.
+    const edits = (["label", "note"] as const).filter((k) => (was[k] || "") !== (shift[k] || "")).map((k) => ({ at: now, by: user.email.toLowerCase(), field: k, from: was[k] || "", to: shift[k] || "" }));
+    if (edits.length) shift.edits = [...(shift.edits || []), ...edits].slice(-40);
+    const said = edits.map((e) => (e.field === "label" ? `Ort: „${e.from || "Ohne Objekt"}“ → „${e.to || "Ohne Objekt"}“` : e.from ? "Notiz geändert, der alte Text steht an der Schicht" : "Notiz ergänzt"));
     await putJson(shiftPath(user.email, shift.id), shift);
     await logShiftEvent(
       user,
       shift,
       "shift.edit",
-      `Schichtdaten geändert (Ort/Notiz)${hadApproval ? " · Freigabe zurückgesetzt" : ""}`,
+      `Schichtdaten geändert (Ort/Notiz)${said.length ? ` · ${said.join(" · ")}` : ""}${hadApproval ? " · Freigabe zurückgesetzt" : ""}`,
     );
     return NextResponse.json({ shift });
   }
@@ -477,6 +486,7 @@ export async function PATCH(req: Request) {
     drives.push({ id: randomUUID(), startAt: now });
     shift.drives = drives;
     await putJson(shiftPath(user.email, shift.id), shift);
+    await logShiftEvent(user, shift, "shift.drive", `Fahrzeit begonnen · ${now}`);
     return NextResponse.json({ shift });
   }
   if (action === "driveStop") {
@@ -484,6 +494,7 @@ export async function PATCH(req: Request) {
     if (!open) return NextResponse.json({ error: "Keine laufende Fahrzeit." }, { status: 400 });
     open.endAt = now;
     await putJson(shiftPath(user.email, shift.id), shift);
+    await logShiftEvent(user, shift, "shift.drive", `Fahrzeit beendet · ${now}`);
     return NextResponse.json({ shift });
   }
   if (action === "addDrive") {
@@ -501,9 +512,16 @@ export async function PATCH(req: Request) {
     if (end.getTime() - start.getTime() > 12 * 3600_000) {
       return NextResponse.json({ error: "Fahrzeit ist zu lang (max. 12 Stunden)." }, { status: 400 });
     }
+    // Dieselbe Zeit nie zweimal abziehen: weder doppelt getippt noch über einer Pause.
+    const covers = (p: { startAt: string; endAt?: string }) => new Date(p.startAt).getTime() < end.getTime() && (p.endAt ? new Date(p.endAt).getTime() : Date.now()) > start.getTime();
+    if ((shift.drives || []).some(covers)) return NextResponse.json({ error: "In dieser Zeit steht schon eine Fahrzeit." }, { status: 409 });
+    if ((shift.breaks || []).some(covers)) return NextResponse.json({ error: "In dieser Zeit steht schon eine Pause." }, { status: 409 });
     const period: DrivePeriod = { id: randomUUID(), startAt: start.toISOString(), endAt: end.toISOString() };
     shift.drives = [...(shift.drives || []), period];
+    // Wie beim Bearbeiten: eine zurückgeschickte Zeit liegt danach wieder zur Entscheidung bereit.
+    if (shift.approval) delete shift.approval;
     await putJson(shiftPath(user.email, shift.id), shift);
+    await logShiftEvent(user, shift, "shift.drive", `Fahrzeit nachgetragen · ${period.startAt} bis ${period.endAt} · Schicht ${shift.startAt}`);
     return NextResponse.json({ shift });
   }
   if (action === "closeout") {
@@ -516,8 +534,10 @@ export async function PATCH(req: Request) {
     if (!closeout) {
       return NextResponse.json({ error: "Bitte einen Zustand wählen (leicht / normal / stark)." }, { status: 400 });
     }
+    const earlier = shift.closeout?.condition;
     shift.closeout = closeout;
     await putJson(shiftPath(user.email, shift.id), shift);
+    await logShiftEvent(user, shift, "shift.closeout", `Abschluss: Zustand ${closeout.condition}${earlier && earlier !== closeout.condition ? ` (vorher ${earlier})` : ""}${closeout.note ? " · mit Notiz" : ""}`);
     return NextResponse.json({ shift });
   }
   if (action === "sign") {
@@ -664,5 +684,6 @@ export async function PATCH(req: Request) {
     });
     return NextResponse.json({ shift, ...sealOf(entry), ...(game ? { game } : {}) });
   }
-  return NextResponse.json({ shift });
+  const entry = await logShiftEvent(user, shift, action === "pause" ? "shift.pause" : "shift.resume", `Pause ${action === "pause" ? "begonnen" : "beendet"} · ${shift.label || "Ohne Objekt"} · ${stampAt}${stamp.offline ? " · offline erfasst" : ""}`);
+  return NextResponse.json({ shift, ...sealOf(entry) });
 }

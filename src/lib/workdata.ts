@@ -5,17 +5,22 @@
  * Die Person selbst liest ihre Daten weiter direkt und sieht alles.
  */
 import { findUser } from "./auth";
-import { homeOf, scopeTo } from "./employers";
+import { homeInfo, homeInfoOf, scopeTo } from "./employers";
+import { formerAt } from "./former";
 import { listJson } from "./store";
 import type { ScheduleEntry, Shift } from "./types";
 
 const enc = (email: string) => encodeURIComponent(email.toLowerCase());
 
-async function scope<T extends { companyId?: string }>(companyId: string, email: string, items: T[]): Promise<T[]> {
+async function scope<T extends { companyId?: string; createdAt?: string }>(companyId: string, email: string, items: T[]): Promise<T[]> {
   if (!items.length) return items;
-  let home = homeOf(email);
-  if (home === undefined) home = (await findUser(email))?.homeCompanyId || null;
-  return scopeTo(companyId, { homeCompanyId: home || undefined }, items);
+  let home = homeInfoOf(email);
+  if (!home) {
+    const u = await findUser(email);
+    // Konto gelöscht: die Firma liest ihre Zeiten weiter. Was wem gehört, steht im Eintrag über Ehemalige; ohne ihn zählt nur der Vermerk am Datensatz.
+    home = u ? homeInfo(u) : (await formerAt(companyId, email)) || { homeCompanyId: "unbekannt" };
+  }
+  return scopeTo(companyId, home, items);
 }
 
 export async function shiftsAt(companyId: string, email: string): Promise<Shift[]> {
@@ -28,6 +33,6 @@ export async function entriesAt(companyId: string, email: string): Promise<Sched
 }
 
 /** Eine einzelne Schicht: gehört sie zu dieser Firma? */
-export async function belongsTo(companyId: string, email: string, item: { companyId?: string }): Promise<boolean> {
+export async function belongsTo(companyId: string, email: string, item: { companyId?: string; createdAt?: string }): Promise<boolean> {
   return (await scope(companyId, email, [item])).length === 1;
 }

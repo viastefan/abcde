@@ -13,6 +13,7 @@ import { approvalSnapshot, shiftTimeDigest } from "./approval";
 import { correctionPath, correctionRange } from "./corrections";
 import { getJson, putJson, updateJson } from "./store";
 import { companyById } from "./company";
+import { recordDigest, recordProtocol } from "./protocol";
 import { isMonthLocked } from "./terms";
 import type { Shift, TimeCorrection } from "./types";
 import { OWN_CASE_TEXT, ownCase } from "./wage-terms";
@@ -84,6 +85,16 @@ export async function decideCorrection(opts: {
       snapshot: approvalSnapshot(shift),
     };
     await putJson(shiftPath(correction.userEmail, shift.id), shift);
+    // Auch in die Prüfkette (31.12.2026, vorher nur im Änderungs-Log): eine spätere Änderung an der neuen Zeit fällt dort auf.
+    await recordProtocol(companyId, {
+      kind: "time.decide", actorEmail: actor.email, actorName: actor.name, refType: "shift", refId: shift.id, digest: recordDigest(shift),
+      summary: `Zeit-Nachtrag freigegeben · ${correction.userName} · ${shift.startAt} bis ${shift.endAt}${shift.correctsShiftId ? ` · ersetzt Schicht ${shift.correctsShiftId}` : ""} · ${shift.approval.snapshot?.netMinutes} Min. netto · Prüfsumme ${shift.approval.digest?.slice(0, 16)}`,
+    }).catch((e) => console.error("[nachtrag] Protokoll", e));
+  } else {
+    await recordProtocol(companyId, {
+      kind: "time.decide", actorEmail: actor.email, actorName: actor.name, refType: "correction", refId: correction.id, digest: recordDigest(updated),
+      summary: `Zeit-Nachtrag abgelehnt · ${correction.userName} · ${correction.date} ${correction.startTime} bis ${correction.endTime} Uhr`,
+    }).catch((e) => console.error("[nachtrag] Protokoll", e));
   }
   return { ok: true, correction: updated, shiftId };
 }
