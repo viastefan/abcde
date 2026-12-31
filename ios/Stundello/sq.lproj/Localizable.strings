@@ -3418,3 +3418,7 @@
 "%@ im Monat" = "%@ në muaj";
 "%@ ist gebucht. Dein ganzes Team ist dabei." = "%@ u rezervua. Gjithë ekipi është brenda.";
 "Das Buchen wird gerade eingerichtet. Bald geht es hier." = "Rezervimi po përgatitet. Së shpejti do të funksionojë këtu.";
+"Meinst du" = "Mos deshe";
+"Ich stehe am Objekt" = "Jam te objekti";
+"Dein Standort kam nicht an. Trag die Adresse ein." = "Vendndodhja nuk erdhi. Shkruaj adresën.";
+"Ohne Standort geht das nicht. Trag die Adresse ein." = "Pa vendndodhje nuk bëhet. Shkruaj adresën.";

@@ -681,4 +681,5 @@
     <string name="leave_title">Du verlässt Stundello</string>
     <string name="leave_text">Die Seite öffnet sich im Browser:</string>
     <string name="leave_go">Weiter</string>
+    <string name="did_you_mean">Meinst du %1$s?</string>
 </resources>

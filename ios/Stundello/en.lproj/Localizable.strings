@@ -3427,3 +3427,7 @@
 "%@ im Monat" = "%@ per month";
 "%@ ist gebucht. Dein ganzes Team ist dabei." = "%@ is booked. Your whole team is in.";
 "Das Buchen wird gerade eingerichtet. Bald geht es hier." = "Booking is being set up. It will work here soon.";
+"Meinst du" = "Did you mean";
+"Ich stehe am Objekt" = "I am at the site";
+"Dein Standort kam nicht an. Trag die Adresse ein." = "Your location did not arrive. Enter the address.";
+"Ohne Standort geht das nicht. Trag die Adresse ein." = "This needs your location. Enter the address.";

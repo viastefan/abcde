@@ -215,6 +215,11 @@ private fun LoginPage(vm: MainViewModel, onClose: () -> Unit) {
     val cleanEmail = email.trim().lowercase()
     val emailOk = cleanEmail.length in 5..254 && cleanEmail.contains("@") && cleanEmail.substringAfterLast("@").contains(".")
 
+    // Die zuletzt benutzte Adresse, wenn die getippte ihr fast gleicht: ein fehlender Buchstabe schickte den Code ins Leere
+    // („Ich kriege hier keine Mails mehr", Stefan, 28.12.2026, 17:38).
+    val lastMail = remember { context.getSharedPreferences("login", android.content.Context.MODE_PRIVATE).getString("mail", null).orEmpty() }
+    val almost = if (lastMail.isNotEmpty() && cleanEmail.contains("@") && cleanEmail != lastMail && editDistance(cleanEmail, lastMail) in 1..2) lastMail else null
+
     val sendCode: () -> Unit = {
         if (emailOk && !busy && (!needName || name.isNotBlank())) {
             busy = true
@@ -240,7 +245,8 @@ private fun LoginPage(vm: MainViewModel, onClose: () -> Unit) {
             error = null
             scope.launch {
                 when (val result = vm.verifyCode(cleanEmail, code, name.trim().ifBlank { null })) {
-                    MainViewModel.VerifyResult.Done -> Unit
+                    MainViewModel.VerifyResult.Done ->
+                        context.getSharedPreferences("login", android.content.Context.MODE_PRIVATE).edit().putString("mail", cleanEmail).apply()
                     is MainViewModel.VerifyResult.NeedName -> {
                         // Neues Konto: der Server braucht den Namen. Der Code ist damit verbraucht —
                         // wie im Web zurück zur E-Mail, Name dazu, neuer Code.
@@ -269,6 +275,10 @@ private fun LoginPage(vm: MainViewModel, onClose: () -> Unit) {
                 keyboardActions = KeyboardActions(onSend = { sendCode() }),
                 enabled = !busy,
             )
+            if (almost != null) {
+                VSpace(10.dp)
+                TextKey(stringResource(R.string.did_you_mean, almost), { email = almost }, color = c.accent)
+            }
             if (needName) {
                 VSpace(12.dp)
                 SchiftaField(
@@ -350,4 +360,21 @@ private fun LegalNote(modifier: Modifier = Modifier) {
         append(raw.substring(at))
     }
     Text(text, modifier = modifier.widthIn(max = 330.dp), style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp, lineHeight = 20.sp), color = c.faint)
+}
+
+/** Wie viele Zeichen man ändern müsste (Levenshtein); bricht bei deutlich anderer Länge früh ab. */
+private fun editDistance(a: String, b: String): Int {
+    if (kotlin.math.abs(a.length - b.length) > 2) return 9
+    if (a.isEmpty() || b.isEmpty()) return maxOf(a.length, b.length)
+    val row = IntArray(b.length + 1) { it }
+    for (i in 1..a.length) {
+        var prev = row[0]
+        row[0] = i
+        for (j in 1..b.length) {
+            val keep = row[j]
+            row[j] = minOf(row[j] + 1, row[j - 1] + 1, prev + if (a[i - 1] == b[j - 1]) 0 else 1)
+            prev = keep
+        }
+    }
+    return row[b.length]
 }

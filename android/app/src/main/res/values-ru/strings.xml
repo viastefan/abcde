@@ -697,4 +697,5 @@
     <string name="leave_title">Вы покидаете Stundello</string>
     <string name="leave_text">Страница откроется в браузере:</string>
     <string name="leave_go">Далее</string>
+    <string name="did_you_mean">Вы имели в виду %1$s?</string>
 </resources>

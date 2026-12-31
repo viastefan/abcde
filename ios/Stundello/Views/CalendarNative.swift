@@ -626,7 +626,8 @@ struct CalendarNativeView: View {
 
     /// „Volker" oder „Volker, Anna +2".
     private func with(_ team: [CalMember]) -> String {
-        let names = team.prefix(2).map { Who.shown($0.displayName, $0.email) }.joined(separator: ", ")
+        let all = team.map(\.displayName)
+        let names = team.prefix(2).map { Who.short($0.displayName, $0.email, among: all) }.joined(separator: ", ")
         return team.count > 2 ? names + " +\(team.count - 2)" : names
     }
 

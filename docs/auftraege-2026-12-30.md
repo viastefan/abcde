@@ -14,13 +14,17 @@ Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen
   - 30.12., 04:30, Ursache gefunden: Seit 28.12., 15:53 antwortet in Vercel stundello.com selbst, www.stundello.de leitet (308) dorthin. Die Apps riefen weiter www.stundello.de. iPhone: das Anmelde-Cookie gehört zur alten Adresse, nach der Weiterleitung fehlt es, also abgemeldet; nach neuem Anmelden lag es unter stundello.com, beim nächsten Start suchte die App es wieder unter der alten Adresse. Android folgt Weiterleitungen gar nicht, dort ging seitdem nichts (darum scheitert auch der Gerätetest bei „Demo ansehen"). Behoben im Code: iPhone, Android und Mac-App rufen jetzt stundello.com, die Anmeldung zieht am iPhone einmal mit. Wirkt erst mit neu gebauter App. Nicht auf einem Gerät geprüft.
   - 30.12.: Zwei Abmeldungen am 28.12. waren gewollt (neuer Schlüssel 13:32, neue Datenbank 15:20, steht in der Übergabe). Dazu gehärtet: die Sitzung wird gezielt gelesen statt über eine Liste, ein fehlender Datensatz wird einmal nachgeprüft. Nicht live. Kommt es danach wieder vor: Uhrzeit nennen, dann im Server-Log nachsehen.
 - [ ] A3 „Ich kriege hier keine Mails mehr" beim Code (28.12. 17:38). Im Bild steht die Adresse ohne r: dinbergerstefan8@…
+  - 31.12.: iPhone und Android bieten beim Anmelden „Meinst du …?" an, wenn die getippte Adresse der zuletzt benutzten fast gleicht (ein oder zwei Zeichen anders). Ungesehen. Offen: auf der Code-Seite sagen, wenn die Mail unzustellbar war.
   - 30.12. Ursache gefunden (Resend): Am 28.12., 17:37 ging der Code an die Adresse ohne r und kam als unzustellbar zurück. Alle Mails an die richtige Adresse sind angekommen. Offen: beim Tippen warnen, wenn die Adresse fast wie die zuletzt benutzte aussieht, und auf der Code-Seite sagen, wenn die Mail unzustellbar war.
 - [x] A4 Standort stimmt nicht: steht am Parkplatz vom Injoy, App sagt 2,3 km (29.12. 22:11). Objekt hat nur „Altötting" als Adresse.
   - 30.12.: Die Ortsmitte ist kein Punkt mehr, iPhone misst frisch. Auf main, nicht live. Sein Objekt „Injoy" braucht einmal „Punkt hierher setzen".
 - [ ] A5 Objekt-Suche findet „Injoy Altötting" nicht (28.12. 23:36). Ein Tipp auf den Standort füllt alles aus. Nello liest Angaben aus PDFs.
+  - 31.12.: iPhone: Taste „Ich stehe am Objekt" im Objekt-Formular (misst frisch, sucht Straße und Ort, Punkt geht mit). Die Suche am iPhone läuft über Apple Karten und kennt Firmennamen. Ungesehen. Offen: Android, PDF auslesen.
   - 30.12. teilweise: am Rechner füllt „Ich stehe am Objekt" Punkt und Adresse. Offen: dasselbe am iPhone und Android, Suche nach Firmennamen prüfen (Photon von hier nicht erreichbar), PDF auslesen.
 - [ ] A6 Avatar erstellt, wird nicht angezeigt (29.12. 22:24, Karte „Stefan, Inhaber").
+  - 31.12. nachgesehen: Die Karte in „Mehr" und die Ausweis-Karte zeigen das eigene Bild (`Avatar` mit E-Mail), nach dem Speichern steht die neue Adresse im Konto. Der Fehler ließ sich aus dem Code nicht mehr herleiten. Tritt er wieder auf: Bildschirm und Uhrzeit nennen.
 - [ ] A7 „Zustände" angetippt: plötzlich anderes Konto, anderer Name, nichts mehr klickbar (28.12. 23:39). Zustände besser erklären und zurücksetzen lassen, auch alles Modulare. Später: „Zustände sind schon geil."
+  - 31.12.: iPhone-Testfassung: Band „Beispiel N: Titel" und Taste „Beispiel schließen" statt nur Nummer und Titel. Ungesehen.
 - [x] A8 Schicht vom 31. lässt sich schon am 29. starten (29.12. 22:22).
   - 30.12.: Server lehnt ab (`not-today`), iPhone zeigt „Startet Do., 31. Dez." und fragt. Android zeigt nur den Satz des Servers. Nicht live.
 
@@ -41,7 +45,7 @@ Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen
 ## C. Schicht: Ende, Erinnerung, Nachgespräch (29.12. 00:15–00:17)
 - [x] C1 10 Minuten vor geplantem Ende erinnern, jedes Mal mit einem passenden Spruch aus einer großen Sammlung. → gebaut 31.12. (Mitteilung zehn Minuten vor dem Ende, 14 Sätze, eigener Schalter).
 - [ ] C2 Nach der Schicht jederzeit bewerten, mit Notizen und Auffälligkeiten. „Mit Nello besprechen": Nello kennt die Schicht schon und fragt nach.
-- [ ] C3 Früher aufhören als geplant: Nello fragt nach, immer mit fertigen Antworten zum Antippen.
+- [~] C3 Früher aufhören als geplant: Nello fragt nach, immer mit fertigen Antworten zum Antippen. → Abgleich 31.12.: am iPhone gebaut (Blatt beim Beenden fragt mit fertigen Antworten, geht als `earlyReason` mit; `ShiftActions.swift`). Server nicht live.
 - [ ] C4 Fertig-Bildschirm ist langweilig. Die Kugel soll eingebettet sein, sich verformen und zum Haken werden. „Protokoll wird gesichert" hängt manchmal oder dauert zu lange.
 - [ ] C5 Was sehen Admin und Mitglieder davon? Logik dafür einbauen.
 
@@ -72,11 +76,11 @@ Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen
 - [x] E11 Abwesenheiten: warum 20 Tage Urlaub? Ohne Eintrag „Keine Abwesenheit" zeigen, ausbauen (29.12. 18:41). → gebaut 31.12. („Keine Abwesenheit eingetragen.").
 - [ ] E12 „An deine Leitung": Leitung mit Profil zeigen, bei mehreren auswählen. Vertrag beim Admin besser (29.12. 18:42).
 - [x] E13 Beanstandungen: großer Knopf weg, das Plus reicht. Im Blatt Schreibfeld höher, Text darin kleiner. Knopf stand zuletzt oben (29.12. 18:43, 22:17). → gebaut 31.12. (große Taste weg, Unfall melden als ruhige Taste).
-- [ ] E14 Marktplatz in Free immer ausblenden (29.12. 18:44).
+- [x] E14 Marktplatz in Free immer ausblenden (29.12. 18:44). → 31.12.: Der Marktplatz ist in den Apps ganz aus (Schalter `marketInApp`), also auch in Free.
 - [ ] E15 Monatsplan: Zeiten in den Tagen zu eng (29.12. 18:45).
 - [ ] E16 Tipp auf einen Tag im Kalender: Termin, Einsatz oder Abwesenheit anlegen (29.12. 22:18).
 - [ ] E17 Marktplatz: Putzkraft legt eigenen Stundenlohn fest. Stundenlohn-Logik auch im Konto besser (29.12. 16:45).
-- [ ] E18 Kündigen-Knopf in der App. Die 30 % gehen an Apple (29.12. 12:14).
+- [~] E18 Kündigen-Knopf in der App. Die 30 % gehen an Apple (29.12. 12:14). → Abgleich 31.12.: iPhone hat „Plus/Ultra kündigen" in Mehr (I7). Offen: Android.
 - [ ] E19 Kunstvolle QR-Codes wie im Beispiel von designbysergio statt der normalen (29.12. 10:06).
 - [ ] E20 Anmelden mit Google, Apple und Enjyn wie bei festag.app, dort im GitHub nachsehen (29.12. 12:09).
 
@@ -114,10 +118,10 @@ Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen
 - [x] I1 Nello-Kugel mehr 3D, Liquid Glass, moderner (02:44). iPhone und Android: Tiefe unten rechts, Lichtband innen am Rand, feine Kante, Glanzfenster oben links. Web hat das Glas seit 27.12. Nur als Standbild nachgerechnet, nicht auf einem Gerät gesehen.
 - [x] I2 Große Karte am Objekt: oben rechts nur das X, „Mein Standort" unten rechts in derselben Glas-Taste (02:44). iPhone. Nicht auf einem Gerät gesehen.
 - [x] I3 Gerät, „So geht es" sah schlecht aus (02:46): Nummern in kleinen blauen Kacheln, Text in normaler Stärke, Warnhinweis in einem Kasten mit 10 % Rot. iPhone. Nicht auf einem Gerät gesehen. Offen: dieselbe Ansicht in Web und Android angleichen.
-- [ ] I4 Sicherheitshinweis vor jedem Sprung in den Browser (02:57), z. B. AGB und Datenschutz: „Du verlässt Stundello", Adresse, „Abbrechen" und „Weiter". iPhone fertig für alle Verweise der App (30.12.), nicht auf einem Gerät gesehen. Offen: Android (`Intents.openUrl`) und Mac-App.
+- [ ] I4 Sicherheitshinweis vor jedem Sprung in den Browser (02:57), z. B. AGB und Datenschutz: „Du verlässt Stundello", Adresse, „Abbrechen" und „Weiter". iPhone fertig für alle Verweise der App (30.12.), nicht auf einem Gerät gesehen. Android seit 31.12. (Dialog in `Intents.openUrl`; Karten-App, Play Store und Anmeldung ohne Frage). Offen: Mac-App.
 - 30.12., 02:55: Vercel, alte Stände: Aufbewahrung für alle Projekte auf 1 Tag gestellt, mit Stefans Ja. stundello.com bleibt die Adresse (Stefan: „passt schon so"), keine Änderung an den Domains.
 - [ ] I5 „Zeiten freigeben" besser darstellen und erklären, das Wischen bleibt (02:58). iPhone fertig (30.12.): zwei Sätze Erklärung mit den beiden Wisch-Richtungen über dem Stapel, Urteil der Prüfung als Kasten (passt: blau mit Haken, auffällig: warm mit Auge). Nicht auf einem Gerät gesehen. Offen: Web (`TimeApprovals.tsx`).
-- [ ] I6 Vor jeder Zustimmung ein Pop-up mit der Logik der Sache (03:00), z. B. Urlaub genehmigen. iPhone: gemeinsamer Baustein `ApproveSheet` (wer, Fakten, „Das passiert danach", Tasten unten). Eingebaut bei Abwesenheit genehmigen und bei Absage/Verschieben eines Einsatzes; die Sätze beschreiben, was der Server wirklich tut. Offen: Zeiten „Trotzdem freigeben" und „Alle passenden", Marktplatz „Zusagen", Start-Freigabe, Web und Android. Nicht auf einem Gerät gesehen.
+- [ ] I6 Vor jeder Zustimmung ein Pop-up mit der Logik der Sache (03:00), z. B. Urlaub genehmigen. iPhone: gemeinsamer Baustein `ApproveSheet` (wer, Fakten, „Das passiert danach", Tasten unten). Eingebaut bei Abwesenheit genehmigen und bei Absage/Verschieben eines Einsatzes; die Sätze beschreiben, was der Server wirklich tut. Abgleich 31.12.: Zeiten „Trotzdem freigeben" und „Alle passenden" und Marktplatz „Zusagen" haben das Blatt. Offen: Start-Freigabe, Web und Android. Nicht auf einem Gerät gesehen.
 - [ ] I7 Kündigen in der App muss gehen (03:01). iPhone: Zeile „Plus/Ultra kündigen" in den Einstellungen, nur Inhaberin mit bezahltem Tarif, mit Pop-up; ruft denselben Weg wie das Web. Offen: Android, Zurücknehmen in der App. Nicht auf einem Gerät gesehen.
 - [x] I8 Streifen „neue Chat-Nachrichten" auf Heute wegtippen (X) oder nach links wischen (03:02). iPhone. Kommt eine neue Nachricht dazu, steht er wieder da. Nicht auf einem Gerät gesehen.
 - [ ] I9 Niemals zwei blaue Tasten auf einer Seite (03:04). Regel steht in AGENTS.md. Behoben: Gerät-Seite, Abwesenheiten „Wartet auf dich“. Offen: alle anderen Seiten auf iPhone, Android und Web durchsehen.
@@ -126,7 +130,7 @@ Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen
 - [x] I12 Nello gab Krankheit/Unfall ungeprüft ans Sprachmodell (aus dem Konzept, im Code bestätigt): jetzt Prüfung vor dem Modell in `api/ai/ask`, eng gefasst (eigene Krankmeldung, eigener Unfall), auch im Verlauf. Offen: `api/ai/task`, Textanhänge, Test.
 - [ ] I13 „Frage meinen Arbeitgeber, ob ich heute zur Schicht muss" verstand Nello nicht (03:09). Neue Regel: wird eine Chat-Nachricht an die Inhaberin, zum Bestätigen („Muss ich heute zur Schicht?"). Typen geprüft, nicht im Chat ausprobiert.
 - [ ] I14 „Willkommen bei Hid" las sich wie der App-Name (03:08). Neu: „Du bist jetzt im Team von Hid", wer eingeladen hat, dass die Firma mit Stundello arbeitet, und das Objekt der Einladung. Offen: Einladungs-Mail mit Taste direkt zu Stundello/App-Download samt Hinweis.
-- [ ] I15 „Stefan ist jetzt dabei" sah schlecht aus (03:11): statt großem Kreis und großem Haken zwei kleine Profile, die umeinander kreisen; kleinere Schrift, Objekt als blaue Marke. iPhone, nicht auf einem Gerät gesehen. Offen: Web `JoinOverlay.tsx`.
+- [~] I15 „Stefan ist jetzt dabei" sah schlecht aus (03:11): statt großem Kreis und großem Haken zwei kleine Profile, die umeinander kreisen; kleinere Schrift, Objekt als blaue Marke. iPhone, nicht auf einem Gerät gesehen. Offen: Web `JoinOverlay.tsx`. → Abgleich 31.12.: am iPhone gebaut (Beleg im Code mit Datum und Uhrzeit des Auftrags), nicht auf einem Gerät gesehen.
 - [ ] I16 Konten www.mailsd@gmail.com und cfdtradesd@gmail.com auf Ultra (03:12): nicht gemacht. Geht ohne Bezahlung nur über `SCHIFTA_TARIF_FREI` in Vercel (Stefans Hand) plus Live-Gang, oder über den Betreiber-Bereich nach dem Live-Gang.
 - [ ] I17 Jedes Profilbild lässt sich antippen und öffnet das Profil der Person (03:16). iPhone: zentral im Baustein `Avatar`, für alle aus der eigenen Firma außer mir selbst; aus beim Einladen-Ring und beim Beitritts-Bild. Offen: eigenes Bild überall ins eigene Profil, Web, Android. Nicht auf einem Gerät gesehen.
 
@@ -139,7 +143,7 @@ Vorhanden: `lib/agreements.ts` (Vereinbarungen mit Unterschrift beider Seiten, F
 - [ ] J4 Schalter der Leitung „Start erst nach Unterschrift": dann lässt sich keine Schicht starten, bis J3 erledigt ist (Antwort 409 mit Grund, Blatt wie „Nicht am Objekt").
 - [ ] J5 Texte von einem Anwalt bestätigen lassen (offen bei Stefan): Unterschrift in der App für unbefristete Verträge, Nachweisgesetz, Mindestlohn-Hinweis.
 Reihenfolge: Server und Web lokal mit Prüfskript, dann iPhone, dann Android.
-- [ ] J6 Dokumente (03:19): Vertrag nicht tippen müssen. Dokument mit der Kamera einscannen (mehrseitig, sauber zugeschnitten) oder PDF wählen, dann zum Unterschreiben schicken. „Mit KI schreiben“ wird Nebenweg. Auf dem Blatt „An deine Leitung“ nur eine blaue Taste.
+- [~] J6 Dokumente (03:19): Vertrag nicht tippen müssen. Dokument mit der Kamera einscannen (mehrseitig, sauber zugeschnitten) oder PDF wählen, dann zum Unterschreiben schicken. „Mit KI schreiben“ wird Nebenweg. Auf dem Blatt „An deine Leitung“ nur eine blaue Taste. → Abgleich 31.12.: am iPhone gebaut (Beleg im Code mit Datum und Uhrzeit des Auftrags), nicht auf einem Gerät gesehen.
 
 ## K. Neu am 30.12., 03:18–03:24
 - [ ] K1 Website-Kopf: ein fließender Grund für Kopf und Bühne, Rosa dezent, unten unser Blau (03:18). `styles/site-ganz.css`, `.hero-fluss`. Lokal in Arbeit, nur hell.
@@ -147,7 +151,7 @@ Reihenfolge: Server und Web lokal mit Prüfskript, dann iPhone, dann Android.
 - [ ] K3 Alle 3D-Häuser und Grafiken besser machen (03:23).
 - [ ] K4 Stundenzettel: Lohn gleich mitrechnen, Stundenlohn, brutto und netto; auch auf „Heute" und immer nach dem Beenden einer Schicht bei der Reinigungskraft (03:20). Netto braucht Steuerklasse und Abgaben: nur als Schätzung mit Hinweis, Lohndaten nie an ein Sprachmodell.
 - [x] K5 Material bei der Reinigungskraft je Objekt zeigen: was dort ist (03:21). → steht im Code (geprüft 31.12.): das Schicht-Blatt zeigt am Objekt Putzmittel und Tücher (`OnSiteSection`).
-- [ ] K6 Nur 1 Minute statt der 3-Stunden-Schicht gearbeitet: nachfragen, warum (03:22). Ist Punkt C „Früher fertig. Was war los?" im Plan.
+- [x] K6 Nur 1 Minute statt der 3-Stunden-Schicht gearbeitet: nachfragen, warum (03:22). Ist Punkt C „Früher fertig. Was war los?" im Plan. → Abgleich 31.12.: gebaut (siehe C3).
 - [x] K7 (siehe M49) Suche und Nello in einem Feld: im Suchfeld erscheint die Nello-Kugel; ein Tipp, und die Eingabe wirkt wie ein Gespräch mit Nello, mit Text, erledigt alles mit einem Klick (03:24).
 
 ## L. Neu am 30.12., 03:27–03:31
@@ -169,44 +173,44 @@ Reihenfolge: Server und Web lokal mit Prüfskript, dann iPhone, dann Android.
 ## M. Aufträge 30.12., 03:59 bis 05:01 (alle neu, Stand: offen, wenn nichts dabeisteht)
 
 - [ ] M1 (03:59) Karte der Person: Beim Anmelden schickt oder unterschreibt die Reinigungskraft, was die Leitung verlangt (Vertrag usw.). Auf Papier übergeben geht auch: Foto davon. Alles sammelt sich an ihrer Karte mit QR-Code, als Nachweis. Auf der Website eine Unterseite, mit Code zugänglich (nach Support-Anfrage), jede Person findet dort nur ihre Daten, stark gesichert. Karte für Kraft und Leitung schlauer nutzen, ausbauen.
-- [ ] M2 (04:00) Nachtragen am iPhone: Frage „Warum fehlt die Zeit?" mit den Antworten besser in das Nello-Feld darüber einbauen. Antworten geht nicht: „Das habe ich nicht verstanden".
+- [~] M2 (04:00) Nachtragen am iPhone: Frage „Warum fehlt die Zeit?" mit den Antworten besser in das Nello-Feld darüber einbauen. Antworten geht nicht: „Das habe ich nicht verstanden". → Abgleich 31.12.: am iPhone gebaut (Beleg im Code mit Datum und Uhrzeit des Auftrags), nicht auf einem Gerät gesehen.
 - [ ] M3 (04:01) Vertrag schicken (Vorlage mit Lücken) weiterbauen. Verträge und alles, was zum Objekt gehört, immer am Objekt ablegen.
 - [ ] M4 (04:02) Umsatz der Leitung: wie wird er bisher festgelegt? Logischer machen.
-- [ ] M5 (04:03) Fragen: zweite Leitung einladen (zweiter Chef), als Leitung in die Sicht der Kraft wechseln, als Leitung selbst Schichten machen: Logik klären und bauen.
+- [~] M5 (04:03) Fragen: zweite Leitung einladen (zweiter Chef), als Leitung in die Sicht der Kraft wechseln, als Leitung selbst Schichten machen: Logik klären und bauen. → Abgleich 31.12.: am iPhone gebaut (Beleg im Code mit Datum und Uhrzeit des Auftrags), nicht auf einem Gerät gesehen.
 - [ ] M6 (04:05) Vertrag unterschreiben als Kraft einfacher: ein Tipp und ein Unterschrift-Feld.
 - [ ] M7 (04:06) Widget ist leer und hässlich: je nach Konto mit Logik, aktuelle Schicht, sofort starten, echtes Logo.
-- [ ] M8 (04:07) Dokumente: „Abgelehnt" in Rot.
-- [ ] M9 (04:10) Regel: Steht man auf einer Unterseite von „Mehr", führt ein Tipp auf „Mehr" in der Leiste eine Ebene zurück. Gilt für alle Reiter.
-- [ ] M10 (04:12) Schnellzugriff neu ordnen: Material, Melden (wird Beanstanden), Nachtragen, Plan, Abwesenheit usw.
-- [ ] M11 (04:13) „Noch eine Schicht starten" weg, wenn nichts mehr geplant ist. Nur wer im Marktplatz angemeldet ist, sieht stattdessen „Neue Schicht suchen".
-- [ ] M12 (04:14) Krank melden: Arztschein gleich mitscannen.
-- [ ] M13 (04:14) Alle Bilder und Standorte der Objekte sind ungenau.
-- [ ] M14 (04:16) Material: Verlauf Gemeldet, Bestellt, Ist da schöner animieren. Nach einem Tag „Ist da" in die Historie. Bei der Kraft schön animiert, wenn es da ist.
+- [x] M8 (04:07) Dokumente: „Abgelehnt" in Rot. → Abgleich 31.12.: „Abgelehnt" steht in Rot (Verträge und Dokumente am Objekt).
+- [~] M9 (04:10) Regel: Steht man auf einer Unterseite von „Mehr", führt ein Tipp auf „Mehr" in der Leiste eine Ebene zurück. Gilt für alle Reiter. → Abgleich 31.12.: am iPhone gebaut (Beleg im Code mit Datum und Uhrzeit des Auftrags), nicht auf einem Gerät gesehen.
+- [~] M10 (04:12) Schnellzugriff neu ordnen: Material, Melden (wird Beanstanden), Nachtragen, Plan, Abwesenheit usw. → Abgleich 31.12.: am iPhone gebaut (Beleg im Code mit Datum und Uhrzeit des Auftrags), nicht auf einem Gerät gesehen.
+- [~] M11 (04:13) „Noch eine Schicht starten" weg, wenn nichts mehr geplant ist. Nur wer im Marktplatz angemeldet ist, sieht stattdessen „Neue Schicht suchen". → Abgleich 31.12.: am iPhone gebaut (Beleg im Code mit Datum und Uhrzeit des Auftrags), nicht auf einem Gerät gesehen.
+- [~] M12 (04:14) Krank melden: Arztschein gleich mitscannen. → Abgleich 31.12.: am iPhone gebaut (Beleg im Code mit Datum und Uhrzeit des Auftrags), nicht auf einem Gerät gesehen.
+- [~] M13 (04:14) Alle Bilder und Standorte der Objekte sind ungenau. → Abgleich 31.12.: am iPhone gebaut (Beleg im Code mit Datum und Uhrzeit des Auftrags), nicht auf einem Gerät gesehen.
+- [~] M14 (04:16) Material: Verlauf Gemeldet, Bestellt, Ist da schöner animieren. Nach einem Tag „Ist da" in die Historie. Bei der Kraft schön animiert, wenn es da ist. → Abgleich 31.12.: am iPhone gebaut (Beleg im Code mit Datum und Uhrzeit des Auftrags), nicht auf einem Gerät gesehen.
 - [ ] M15 (04:19) Einladung im Browser: Seite moderner. Der Code 202739 aus der Einladungs-Mail wird als falsch abgelehnt, er will als Leitung zu Hid. Code-Felder: Ränder abgeschnitten.
 - [ ] M16 (04:20) Sieht die Leitung, dass die Einladung angenommen wurde: oben im Blatt kreisen die Bilder des ganzen Teams, nicht nur zwei.
 - [ ] M17 (04:21) Vertrag abgelehnt: neuen Vertrag direkt mit Nello bearbeiten und schicken.
-- [ ] M18 (04:22) E-Mail-Feld: Vorschläge des iPhones zulassen (gespeicherte Adressen).
+- [x] M18 (04:22) E-Mail-Feld: Vorschläge des iPhones zulassen (gespeicherte Adressen). → Abgleich 31.12.: alle E-Mail-Felder erlauben die Vorschläge des iPhones (`textContentType(.emailAddress)`).
 - [x] M19 (04:23) Erinnerungen: nichts abkürzen („Bevor sie be…", „30…"), lieber weniger Text, Erklärung per Tipp im Blatt. Manche standardmäßig aus. → steht im Code (geprüft 31.12.): Titel brechen um statt abzukürzen, die Erklärung steht per Tipp im Blatt, die Minuten-Wahl hat eine eigene Zeile.
-- [ ] M20 (04:23) Auftraggeber kann auf die Einladung nicht antworten („Der Team-Chat läuft über deine Firma").
-- [ ] M21 (04:25) Auftraggeber: im Browser angenommen, in der App „Noch keine Objekte". Einladung muss in der App noch einmal zum Betreten erscheinen, dann alles live einblenden. Auftraggeber-Sicht ausbauen.
-- [ ] M22 (04:25) Profil und „So sehen dich andere" viel schöner. Dort steht „Teammitglied" statt der echten Rolle (Auftraggeber, Leitung, Position).
+- [~] M20 (04:23) Auftraggeber kann auf die Einladung nicht antworten („Der Team-Chat läuft über deine Firma"). → Abgleich 31.12.: am iPhone gebaut (Beleg im Code mit Datum und Uhrzeit des Auftrags), nicht auf einem Gerät gesehen.
+- [~] M21 (04:25) Auftraggeber: im Browser angenommen, in der App „Noch keine Objekte". Einladung muss in der App noch einmal zum Betreten erscheinen, dann alles live einblenden. Auftraggeber-Sicht ausbauen. → Abgleich 31.12.: am iPhone gebaut (Beleg im Code mit Datum und Uhrzeit des Auftrags), nicht auf einem Gerät gesehen.
+- [~] M22 (04:25) Profil und „So sehen dich andere" viel schöner. Dort steht „Teammitglied" statt der echten Rolle (Auftraggeber, Leitung, Position). → Abgleich 31.12.: am iPhone gebaut (Beleg im Code mit Datum und Uhrzeit des Auftrags), nicht auf einem Gerät gesehen.
 - [ ] M23 (04:26) Auftraggeber dürfen Nello voll nutzen, mit Konnektoren; Suche fehlt bei ihnen.
 - [ ] M24 (04:27) Bei der Leitung ist der Auftraggeber nicht mit dem Objekt verknüpft. Leitung kann jederzeit Kräfte oder Auftraggeber zu einem bestehenden oder neuen Objekt hinzufügen, mit Einladung, und in deren App ist alles fertig eingerichtet.
-- [ ] M25 (04:28) Blatt „Räume nach Priorität": Kopf ist grau und klein, sieht kaputt aus.
+- [~] M25 (04:28) Blatt „Räume nach Priorität": Kopf ist grau und klein, sieht kaputt aus. → Abgleich 31.12.: am iPhone gebaut (Beleg im Code mit Datum und Uhrzeit des Auftrags), nicht auf einem Gerät gesehen.
 - [ ] M26 (04:29) E-Mails moderner, viel weniger Blau.
-- [ ] M27 (04:31) Zeiten freigeben: Hinweise („2,3 km vom Objekt entfernt angefangen") kleiner, nicht fett, über die ganze Breite, markiert.
-- [ ] M28 (04:31) Profil-Blatt beim Antippen: Inhalt klebt oben, darunter leer; Rolle fehlt.
+- [~] M27 (04:31) Zeiten freigeben: Hinweise („2,3 km vom Objekt entfernt angefangen") kleiner, nicht fett, über die ganze Breite, markiert. → Abgleich 31.12.: am iPhone gebaut (Beleg im Code mit Datum und Uhrzeit des Auftrags), nicht auf einem Gerät gesehen.
+- [~] M28 (04:31) Profil-Blatt beim Antippen: Inhalt klebt oben, darunter leer; Rolle fehlt. → Abgleich 31.12.: am iPhone gebaut (Beleg im Code mit Datum und Uhrzeit des Auftrags), nicht auf einem Gerät gesehen.
 - [ ] M29 (04:33) Schicht-Blatt im Plan sieht schlecht aus. Viele Blätter: Griff und Größe falsch.
-- [ ] M30 (05:02) Einsatz planen am iPhone: Blatt eines Einsatzes zeigt „Diesen Einsatz gibt es nicht mehr“, kein Mensch, kein Objekt, keine Tasten. Planen insgesamt fehlerhaft.
+- [~] M30 (05:02) Einsatz planen am iPhone: Blatt eines Einsatzes zeigt „Diesen Einsatz gibt es nicht mehr“, kein Mensch, kein Objekt, keine Tasten. Planen insgesamt fehlerhaft. → Abgleich 31.12.: am iPhone gebaut (Beleg im Code mit Datum und Uhrzeit des Auftrags), nicht auf einem Gerät gesehen.
 - [ ] M31 (05:04) Heute bei der Leitung: zwischen der blauen Zeile „Startet Do. 31. Dez.“ und „Heute, 1 Min. gearbeitet“ klafft eine Lücke, sieht komisch aus.
-- [ ] M32 (05:05) Einsatz ohne Objekt („Reinigung“, „Hi“): man sieht nicht, welches Objekt. Planen muss ein Objekt verlangen; Karte auf Heute zeigt das Objekt.
-- [ ] M33 (05:06) Neues Objekt mit Nello groß ausbauen: im Chat, live animiert, Nello fragt alles ab (schreiben oder sprechen). Im Blatt steht „Leg eine Aufgabe“ abgeschnitten.
+- [~] M32 (05:05) Einsatz ohne Objekt („Reinigung“, „Hi“): man sieht nicht, welches Objekt. Planen muss ein Objekt verlangen; Karte auf Heute zeigt das Objekt. → Abgleich 31.12.: am iPhone gebaut (Beleg im Code mit Datum und Uhrzeit des Auftrags), nicht auf einem Gerät gesehen.
+- [~] M33 (05:06) Neues Objekt mit Nello groß ausbauen: im Chat, live animiert, Nello fragt alles ab (schreiben oder sprechen). Im Blatt steht „Leg eine Aufgabe“ abgeschnitten. → Abgleich 31.12.: am iPhone gebaut (Beleg im Code mit Datum und Uhrzeit des Auftrags), nicht auf einem Gerät gesehen.
 - Reihenfolge (05:04): zuerst alles von oben fertig machen, in der Reihenfolge, in der Stefan schreibt.
 - Stand 05:10: gebaut und auf main (nicht live, nicht am Gerät geprüft): M32 Planen verlangt ein Objekt; M30 Einsatz-Blatt fragt dreimal still nach (Ursache am Server nicht gefunden); M11 freie Schicht nur für die Leitung; M15 Einladungsseite sagt, welcher Code gemeint ist. M2: Regel am Server versteht die Antworten im Test, in der App ungeklärt. Die zwei Agenten wurden um 05:05 von außen beendet; ihr Stand liegt ungeprüft auf ios-30 und web-30.
 - [x] M34 (05:09) Karte im Profil: sechs Farbwelten (Himmel, Lagune, Flieder, Koralle, Wiese, Abend) zum Antippen unter der Karte; ohne Wahl bekommt jede Person eine aus dem Namen. Wahl bleibt auf dem Gerät. iPhone gebaut, nicht am Gerät gesehen. Offen: Wahl am Server speichern (damit andere sie sehen), Web, Android.
-- [ ] M35 (05:09) Gestapelte Karten oben auf Heute: sind noch drin, erscheinen aber erst ab der vierten Meldung. Stefan fand den Stapel gut: schon ab zwei Meldungen stapeln?
+- [~] M35 (05:09) Gestapelte Karten oben auf Heute: sind noch drin, erscheinen aber erst ab der vierten Meldung. Stefan fand den Stapel gut: schon ab zwei Meldungen stapeln? → Abgleich 31.12.: am iPhone gebaut (Beleg im Code mit Datum und Uhrzeit des Auftrags), nicht auf einem Gerät gesehen.
 - [ ] M36 (05:12) Schicht beenden hat noch das alte Design. Alles seit dem 28.12. zusammenführen und abarbeiten (Auftrag an ein Team aus 10 Agenten über Nacht, 05:11).
-- [ ] M37 (05:17, Server-Teil gebaut: src/lib/offboard.ts, Vorschau und Plan-Aufräumen in api/company, Typen geprüft, nicht mit Daten getestet; Blätter in den Apps und rechtliche Bestätigung offen, siehe docs/recht-ende.md) Was passiert, wenn die Leitung ein Objekt kündigt, löscht oder aufgibt, Mitarbeiter umverteilt oder kündigt: im System groß ausarbeiten, auch rechtlich.
+- [~] M37 (05:17, Server-Teil gebaut: src/lib/offboard.ts, Vorschau und Plan-Aufräumen in api/company, Typen geprüft, nicht mit Daten getestet; Blätter in den Apps und rechtliche Bestätigung offen, siehe docs/recht-ende.md) Was passiert, wenn die Leitung ein Objekt kündigt, löscht oder aufgibt, Mitarbeiter umverteilt oder kündigt: im System groß ausarbeiten, auch rechtlich. → Abgleich 31.12.: am iPhone gebaut (Beleg im Code mit Datum und Uhrzeit des Auftrags), nicht auf einem Gerät gesehen.
 
 ## Stand nach dem Team-Lauf (30.12., 05:40) – alles auf main, nichts live, iPhone nur auf Syntax geprüft
 Berichte je Agent: `docs/team-2026-12-30/n1.md` … `n10.md`, Antworten zu M4/M5: `n7-antworten.md`, Ideen zur Karte: `n8-ideen.md`.
@@ -290,7 +294,7 @@ Berichte je Agent: `docs/team-2026-12-30/n1.md` … `n10.md`, Antworten zu M4/M5
 - [x] M79 (iPhone: neuer Abschnitt „Wer fehlt“ für die Leitung, mit Hinweis, wenn niemand fehlt; nicht am Gerät gesehen) (20:48) Abwesenheiten: auf der Seite stehen nirgends die Abwesenheiten selbst (wer wann fehlt, offene Anträge). Müssen oben sichtbar sein.
 - 21:15 iPhone-Bau 52827304649: Übersetzen grün für 458e30c1 (M75, M77, M74, M63 teilweise, M78 teilweise, M79).
 - [x] M80 (21:02) Abwesenheiten: Karte „Krankenschein“ verbessern. → gebaut: Zeichen, Titel, Satz und drei direkt antippbare Möglichkeiten statt Menü.
-- [ ] M81 (21:03) „Team heute“: steht dort man selbst, dann „Ich“ statt „Stefan“ (gehört zu M76). Zwei Konten mit Namen „Stefan“ stehen dort als „Stefan, Stefan“.
+- [~] M81 (21:03) „Team heute“: steht dort man selbst, dann „Ich“ statt „Stefan“ (gehört zu M76). Zwei Konten mit Namen „Stefan“ stehen dort als „Stefan, Stefan“. → 31.12.: „Ich" steht (M76). Neu: tragen zwei denselben Vornamen, kommt der erste Buchstabe des Nachnamens dazu („Stefan D."), in Team live, im Plan und bei „Vor Ort". Ungesehen.
 - [x] M82 (21:04) Team-Einsätze: arbeiten zwei an einer Schicht, das dezent, aber gut erkennbar kennzeichnen, mit sauberer Logik. → gebaut im Kalender der Leitung: gleiches Objekt, gleicher Tag, überlappende Zeit → Gesichter der anderen und „zu zweit" / „zu 3.".
 - Reihenfolge offen (Stand 21:15): M62, M63 Rest, M64, M65, M66, M67, M68, M69, M70, M71, M72 mit M78 Rest, M73, M76 mit M81, M80, M82; davor liegend: Tücher-Blatt mit freien Farben (M61 Rest), Android (Kugel, Scan, Zuschläge, Sprachen), Web-Kugel.
 - [x] M83 (21:05) Xcode zeigt sehr viele Warnungen (38): vor allem „'+' was deprecated in iOS 26.0“ bei zusammengesetzten Texten (Text + Text → Text mit Einfügungen), dazu veraltete Karten-Aufrufe (placemark, MKPlacemark), GoogleSignIn init(), export()/status in ChatAttachments, „captured var 'both'“ in AddressFinder. Alle wegmachen, ohne das Aussehen zu ändern. → gebaut: 18 Text-Verkettungen umgeschrieben, Video-Export, Karten-Link und „both" bereinigt. Bewusst offen: `item.placemark` in AddressFinder (neue Karten-Schnittstelle liefert keine Postleitzahl) und das Ersatz-Fenster in GoogleSignIn.

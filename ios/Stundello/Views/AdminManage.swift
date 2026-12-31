@@ -108,6 +108,36 @@ struct SiteEditorSheet: View {
         addressFocus = false
     }
 
+    @State private var standing = false
+
+    private var hereKey: some View {
+        Button { Haptics.tap(); Task { await standHere() } } label: {
+            HStack(spacing: 8) {
+                if standing { ProgressView().controlSize(.small) } else { Image(systemName: "location.fill").font(.mark(14, .semibold)).foregroundStyle(Palette.ink) }
+                Text(T("Ich stehe am Objekt")).font(Typo.strong).lineLimit(1).foregroundStyle(Palette.ink)
+            }
+            .frame(maxWidth: .infinity, minHeight: 46)
+            .background(Palette.fill, in: Capsule())
+        }
+        .buttonStyle(PressStyle()).disabled(standing)
+        .transition(.opacity)
+    }
+
+    /// Misst frisch und sucht Straße und Ort dazu. Der Punkt geht wie ein Treffer der Suche mit.
+    private func standHere() async {
+        standing = true
+        defer { standing = false }
+        if state.location.isUndecided { await state.location.requestAuthorization() }
+        guard let p = await state.location.currentPoint(fresh: true), let lat = p["lat"] as? Double, let lng = p["lng"] as? Double else {
+            error = state.location.isAllowed ? T("Dein Standort kam nicht an. Trag die Adresse ein.") : T("Ohne Standort geht das nicht. Trag die Adresse ein.")
+            return
+        }
+        error = nil
+        let place = try? await CLGeocoder().reverseGeocodeLocation(CLLocation(latitude: lat, longitude: lng)).first
+        let street = [place?.thoroughfare, place?.subThoroughfare].compactMap { $0 }.joined(separator: " ")
+        take(FoundPlace(name: "", street: street, zip: place?.postalCode ?? "", city: place?.locality ?? "", lat: lat, lng: lng))
+    }
+
     private var form: some View {
         FormSheet(title: existing == nil ? T("Neues Objekt") : T("Objekt bearbeiten"), button: T("Speichern"), ready: ready, busy: busy, error: error, quiet: addressFocus || (telling && (hearing || tellFocus)), go: save) {
             if existing == nil, !addressFocus {
@@ -137,6 +167,8 @@ struct SiteEditorSheet: View {
                 .padding(.horizontal, 18).padding(.vertical, 14)
                 .cardGround().environment(\.onCard, true)
                 addressField
+                // Ein Tipp füllt Punkt und Adresse, wenn man gerade dort steht (Stefan, 28.12.2026, 23:36).
+                if addressFocus, found == nil { hereKey }
                 if addressFocus { FoundPlaces(finder: finder, pick: take) }
             }
             .animation(.schifta, value: addressFocus)

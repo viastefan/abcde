@@ -873,4 +873,16 @@ enum Who {
         guard let email, let me = AppState.current?.me?.email, email.lowercased() == me.lowercased() else { return name }
         return T("Ich")
     }
+
+    /// Vorname für enge Stellen. Tragen zwei im selben Kreis denselben Vornamen, kommt der erste Buchstabe des Nachnamens dazu:
+    /// „Stefan D., Stefan M." statt „Stefan, Stefan" (Stefan, 30.12.2026, 21:03).
+    @MainActor static func short(_ name: String, _ email: String?, among all: [String]) -> String {
+        let own = shown(name, email)
+        if own != name { return own }
+        let parts = name.split(separator: " ").map(String.init)
+        guard let first = parts.first else { return name }
+        let twins = all.filter { ($0.split(separator: " ").first.map(String.init) ?? $0).lowercased() == first.lowercased() }.count
+        guard twins > 1, parts.count > 1, let l = parts.last?.first else { return first }
+        return first + " " + String(l) + "."
+    }
 }

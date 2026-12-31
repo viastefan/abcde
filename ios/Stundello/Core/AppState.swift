@@ -300,6 +300,8 @@ final class AppState: ObservableObject {
 
     /// Abmelden: `POST /api/auth/logout`, danach alles Lokale entfernen.
     func signOut() async {
+        // Für den Hinweis „Meinst du …?" beim nächsten Anmelden (LoginView).
+        if let mail = me?.email.lowercased(), mail.contains("@") { UserDefaults.standard.set(mail, forKey: "loginMail") }
         await Push.shared.leave()
         _ = try? await api.raw("POST", "api/auth/logout")
         clearLocal()

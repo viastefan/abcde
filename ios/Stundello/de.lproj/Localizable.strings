@@ -3427,3 +3427,7 @@
 "%@ im Monat" = "%@ im Monat";
 "%@ ist gebucht. Dein ganzes Team ist dabei." = "%@ ist gebucht. Dein ganzes Team ist dabei.";
 "Das Buchen wird gerade eingerichtet. Bald geht es hier." = "Das Buchen wird gerade eingerichtet. Bald geht es hier.";
+"Meinst du" = "Meinst du";
+"Ich stehe am Objekt" = "Ich stehe am Objekt";
+"Dein Standort kam nicht an. Trag die Adresse ein." = "Dein Standort kam nicht an. Trag die Adresse ein.";
+"Ohne Standort geht das nicht. Trag die Adresse ein." = "Ohne Standort geht das nicht. Trag die Adresse ein.";
