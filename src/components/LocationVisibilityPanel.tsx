@@ -32,7 +32,7 @@ type Stand = {
 const OPTIONS: { id: Vis; title: string; text: string }[] = [
   { id: "team", title: "Mein Team", text: "Das Team sieht während der Schicht, an welchem Objekt du bist." },
   { id: "admin", title: "Nur die Leitung", text: "Nur die Leitung sieht, wo du bist. Das Team sieht „im Einsatz“." },
-  { id: "none", title: "Niemand", text: "Kein Live-Standort. Erfasst wird nur der Punkt beim Start und beim Ende." },
+  { id: "none", title: "Niemand", text: "Kein Live-Standort. Erfasst werden nur einzelne Punkte: Start, Pause, Ende, Fotos und Notizen." },
 ];
 const SHORT: Record<Vis, string> = { team: "Team", admin: "Leitung", none: "Niemand" };
 

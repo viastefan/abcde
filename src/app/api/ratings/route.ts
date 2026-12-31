@@ -66,7 +66,7 @@ export async function POST(req: Request) {
   const old = (await listRatings(company.id)).find((r) => r.source === "kunde" && low(r.byEmail) === low(me.email) && r.site === site && r.day === today);
   if (old && (await changeRating(company.id, old.id, (r) => !r.praised, patch))) return NextResponse.json({ ok: true, id: old.id });
   const r = await newRating({ companyId: company.id, site, source: "kunde", byName: me.name, byEmail: low(me.email), day: today, stars, ...(patch.tags.length ? { tags: patch.tags } : {}), ...(patch.text ? { text: patch.text } : {}) });
-  for (const email of await leadMails(company)) await notifyUser({ userEmail: email, companyId: company.id, kind: "report", title: `${stars} von 5 Sternen: ${site}`, body: patch.text || `${me.name} hat bewertet.` }).catch(() => undefined);
+  for (const email of await leadMails(company)) await notifyUser({ userEmail: email, companyId: company.id, kind: "report", title: `${stars} von 5 Sternen: ${site}`, body: patch.text || `${me.name} hat bewertet.`, ref: { type: "rating", id: r.id, email: low(me.email) } }).catch(() => undefined);
   return NextResponse.json({ ok: true, id: r.id }, { status: 201 });
 }
 

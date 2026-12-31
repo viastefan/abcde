@@ -194,6 +194,8 @@ struct ShiftLogRow: View {
     @EnvironmentObject private var state: AppState
     let shift: Shift
     @State private var open = false
+    @State private var fixing = false
+    private var returned: Bool { shift.approval?.status == "zurueck" }
     private var lost: Bool { (shift.label ?? "").trimmingCharacters(in: .whitespaces).isEmpty }
     private struct Ok: Decodable {}
     var body: some View {
@@ -219,14 +221,26 @@ struct ShiftLogRow: View {
                             Text(Fmt.time(iso: shift.endAt)).fixedSize()
                         }
                         .font(.pt(14, .medium)).foregroundStyle(Palette.soft)
-                        if shift.approval?.status == "zurueck" { Text(T("Zurückgegeben")).font(.pt(14, .semibold)).foregroundStyle(Palette.danger) }
+                        if returned { Text(T("Zurückgegeben")).font(.pt(14, .semibold)).foregroundStyle(Palette.danger) }
                     }
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(PressStyle())
-            // Alte Schichten ohne Objekt: hier gehört sie hin.
-            if lost, shift.approval?.status != "freigegeben", !state.sites.isEmpty {
+            // Zurückgeschickt: der Satz der Leitung und gleich darunter der Weg, es zu richten (Prüfung 31.12.2026, 15.6).
+            if returned {
+                if let c = shift.approval?.comment, !c.isEmpty {
+                    Text("„" + c + "“").font(.pt(15, .medium)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 14).padding(.vertical, 11).frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Palette.danger.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                }
+                Button { Haptics.tap(); fixing = true } label: {
+                    Text(T("Zeit korrigieren")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 42).background(Palette.fill, in: Capsule())
+                }
+                .buttonStyle(PressStyle())
+            }
+            // Alte Schichten ohne Objekt: hier gehört sie hin. Zurückgeschickte ordnet man im Blatt darüber zu.
+            if lost, !returned, shift.approval?.status != "freigegeben", !state.sites.isEmpty {
                 Menu {
                     ForEach(state.sites) { s in Button(s.name) { assign(s.name) } }
                 } label: {
@@ -248,6 +262,7 @@ struct ShiftLogRow: View {
             }
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
+        .sheet(isPresented: $fixing) { TimeFixSheet(shift: shift).presentationDetents([.fraction(0.76), .large]).schiftaSheet() }
     }
 }
 
@@ -303,6 +318,8 @@ struct DayWagesCard: View {
     var team: [OverviewMember] = []
     @State private var day = Calendar.current.startOfDay(for: Date())
     @State private var data: DayRowsResponse?
+    /// Laden ging nicht und für diesen Tag steht nichts da.
+    @State private var failed = false
     @State private var open = ""
     /// Aufgeklappte Person auf „Heute".
     @State private var who = ""
@@ -327,7 +344,7 @@ struct DayWagesCard: View {
                     // Im Stundenzettel ohne eigene Überschrift, der Titel steht schon oben.
                     if home || (data?.total ?? 0) > 0 { HStack(alignment: .firstTextBaseline) {
                         // Die Überschrift selbst führt ins Team; wer gerade arbeitet, sieht man am grünen Schein (Stefan, 26.12.2026, 23:38).
-                        if home { NavigationLink { LiveView(embedded: true) } label: { Text(T("Team heute")).sectionHead().frame(minHeight: 44).contentShape(Rectangle()).padding(.vertical, -11) }.buttonStyle(PressStyle()) }
+                        if home { NavigationLink { LiveView(embedded: true) } label: { Text(T("Team heute")).sectionHead().frame(minHeight: 44).contentShape(Rectangle()).padding(.vertical, -11) }.buttonStyle(PressStyle()).homeHead(.team) }
                         Spacer()
                         if !home, let t = data?.total, t > 0 { Text(Fmt.euro(t)).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).contentTransition(.numericText(value: t)) }
                     } }
@@ -335,7 +352,8 @@ struct DayWagesCard: View {
                     if home { today } else {
                         Card(padding: 8) {
                             VStack(spacing: 0) {
-                                if data == nil { ProgressView().frame(maxWidth: .infinity, minHeight: 90) }
+                                if data == nil, failed { unreachable }
+                                else if data == nil { ProgressView().frame(maxWidth: .infinity, minHeight: 90) }
                                 else if rows.isEmpty { Text(T("An dem Tag hat niemand gearbeitet")).font(Typo.body).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 80) }
                                 ForEach(rows) { row($0) }
                             }
@@ -344,8 +362,6 @@ struct DayWagesCard: View {
                 }
             }
         }
-        // Ohne Inhalt auch kein Abstand auf „Heute".
-        .padding(.top, home && visible ? Metrics.sectionGap : 0)
         // Fängt jemand an oder hört auf, ist die Karte gleich auf dem neuen Stand.
         .task(id: Fmt.dayKey(day) + live.map(\.id).sorted().joined()) { await load() }
     }
@@ -382,7 +398,8 @@ struct DayWagesCard: View {
         let busyNow = max(live.count, people.filter(\.live).count)
         return DayCard(line: busyNow == 0 ? T("Gerade niemand im Einsatz") : T("%d von %d im Einsatz", busyNow, max(team.count, busyNow)),
                        number: worked >= 60 ? String(format: "%d:%02d", worked / 60, worked % 60) : "\(worked)", word: worked >= 60 ? T("Std. gearbeitet") : T("Min. gearbeitet"), icon: "team") {
-            if data == nil { ProgressView().frame(maxWidth: .infinity, minHeight: 64).dayWell() }
+            if data == nil, failed { unreachable.dayWell() }
+            else if data == nil { ProgressView().frame(maxWidth: .infinity, minHeight: 64).dayWell() }
             if !people.isEmpty { VStack(spacing: 0) { ForEach(people) { person($0) } }.padding(.vertical, 4).dayWell() }
             if !rest.isEmpty { others }
             if let t = data?.total, t > 0 { sum(t) }
@@ -424,7 +441,7 @@ struct DayWagesCard: View {
             Spacer(minLength: 8)
             Text(Fmt.euro(t)).font(.pt(17, .semibold)).tracking(-0.3).foregroundStyle(Palette.ink).contentTransition(.numericText(value: t))
         }
-        .lineLimit(1).padding(.leading, 6).padding(.trailing, 16).padding(.top, 6).padding(.bottom, 4)
+        .lineLimit(1).padding(.horizontal, 16).padding(.top, 6).padding(.bottom, 4)
         .accessibilityElement(children: .combine)
     }
 
@@ -451,7 +468,8 @@ struct DayWagesCard: View {
                 HStack(spacing: 6) {
                     ForEach(days, id: \.self) { d in
                         let on = Calendar.current.isDate(d, inSameDayAs: day)
-                        Button { Haptics.select(); open = ""; withAnimation(.schifta) { day = d } } label: {
+                        // Der alte Tag geht sofort weg: seine Zeiten dürfen nie unter dem neuen Datum stehen.
+                        Button { guard !on else { return }; Haptics.select(); open = ""; withAnimation(.schifta) { day = d; data = nil; failed = false } } label: {
                             VStack(spacing: 2) {
                                 Text(d.formatted(.dateTime.weekday(.short))).font(Typo.small)
                                 Text(d.formatted(.dateTime.day())).font(Typo.section)
@@ -482,7 +500,7 @@ struct DayWagesCard: View {
                             Text(Fmt.time(iso: r.startAt) + " – " + (r.endAt == nil ? T("jetzt") : Fmt.time(iso: r.endAt))).font(.pt(14, .medium)).foregroundStyle(r.endAt == nil ? Palette.link : Palette.soft).minimumScaleFactor(0.85)
                         } else {
                             HStack(alignment: .firstTextBaseline, spacing: 7) {
-                                Text(r.name.components(separatedBy: " ").first ?? r.name).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).layoutPriority(1)
+                                Text(Who.short(r.name, r.email, among: rows.map(\.name))).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).layoutPriority(1)
                                 Text(Fmt.time(iso: r.startAt) + " – " + (r.endAt == nil ? T("jetzt") : Fmt.time(iso: r.endAt))).font(.pt(14, .medium)).foregroundStyle(r.endAt == nil ? Palette.link : Palette.soft).minimumScaleFactor(0.85)
                             }
                             if let l = r.label, !l.isEmpty { Text(l).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
@@ -522,7 +540,21 @@ struct DayWagesCard: View {
     }
 
     private func load() async {
-        if let r: DayRowsResponse = try? await state.api.get("api/timesheet", query: ["day": Fmt.dayKey(day)]), !Task.isCancelled { withAnimation(.schifta) { data = r } }
+        let asked = day
+        let r: DayRowsResponse? = try? await state.api.get("api/timesheet", query: ["day": Fmt.dayKey(asked)])
+        guard !Task.isCancelled, asked == day else { return }
+        withAnimation(.schifta) { if let r { data = r }; failed = r == nil }
+    }
+
+    private var unreachable: some View {
+        Button { Haptics.tap(); failed = false; Task { await load() } } label: {
+            VStack(spacing: 2) {
+                Text(T("Gerade nicht erreichbar")).font(Typo.strong).foregroundStyle(Palette.ink)
+                Text(T("Noch einmal")).font(.pt(15, .semibold)).foregroundStyle(Palette.link)
+            }
+            .frame(maxWidth: .infinity, minHeight: 80).contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle())
     }
 
     private func round(_ r: DayRow, _ action: String) {

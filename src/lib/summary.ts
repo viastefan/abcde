@@ -53,12 +53,16 @@ export function buildWalkSummary(walk: Walkthrough): { summary: string; counts: 
     lines.push("");
     lines.push(heading);
     for (const e of items) {
-      lines.push(`– ${e.room ? `${e.room}${e.prio !== undefined ? ` [${"ABCDEF"[e.prio]}]` : ""}: ` : ""}${e.note} (${fmtTime(e.at)} Uhr${e.photoUrl ? ", Foto liegt bei" : ""})`);
+      lines.push(`– ${e.room ? `${e.room}${e.prio !== undefined ? ` [${"ABCDEF"[e.prio]}]` : ""}: ` : ""}${e.note} (${fmtTime(e.at)} Uhr${e.photoUrl ? ", Foto in der App" : ""})`);
     }
   };
   section("dringend", "Dringend:");
   section("mangel", "Zu verbessern:");
   section("ok", "In Ordnung:");
+
+  const signed: [string, Walkthrough["signature"]][] = [["Unterschrieben", walk.signature], ["Unterschrift des Kunden", walk.clientSignature]];
+  const names = signed.flatMap(([word, s]) => (s ? [`${word}: ${s.name}, ${fmtDate(s.signedAt)}, ${fmtTime(s.signedAt)} Uhr`] : []));
+  if (names.length) lines.push("", ...names);
 
   return { summary: lines.join("\n"), counts };
 }

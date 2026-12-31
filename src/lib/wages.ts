@@ -137,7 +137,15 @@ export async function saveEmployment(
   return e;
 }
 
-export async function signEmployment(company: Company, user: StoredUser, typedName: string): Promise<Employment> {
+/** Mit dem Finger gezeichnete Unterschrift zum Angebot; liegt für sich, damit sie nie in Listen mitläuft. Nur der Nachweis (PDF) liest sie. */
+const employmentSignPath = (cid: string, email: string) => `tmax/employment-signs/${cid}/${enc(email)}.json`;
+export const isSignImage = (v: unknown): v is string => typeof v === "string" && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(v) && v.length >= 400 && v.length <= 400_000;
+export const employmentSign = async (e: Employment) => {
+  const s = await getJson<{ image: string; at: string }>(employmentSignPath(e.companyId, e.email));
+  return s && s.at === e.signedAt ? s.image : undefined;
+};
+
+export async function signEmployment(company: Company, user: StoredUser, typedName: string, image?: unknown): Promise<Employment> {
   const cur = await getEmployment(company.id, user.email);
   if (!cur) throw new Error("Für dich liegt noch kein Vertrag vor.");
   if (cur.status !== "angeboten") throw new Error("Dieser Vertrag ist schon gültig.");
@@ -147,7 +155,9 @@ export async function signEmployment(company: Company, user: StoredUser, typedNa
   if (want && name.toLowerCase() !== want) throw new Error(`Bitte genau so schreiben, wie dein Name im Konto steht: ${user.name}.`);
   // Die Bedingungen dürfen sich seit dem Angebot nicht geändert haben.
   if (recordDigest(employmentTerms(cur)) !== cur.termsDigest) throw new Error("Der Vertrag wurde geändert. Bitte neu laden.");
+  if (image !== undefined && !isSignImage(image)) throw new Error("Unterschreibe bitte im Feld.");
   const next: Employment = { ...cur, status: "unterschrieben", signedName: name, signedAt: new Date().toISOString() };
+  if (isSignImage(image)) await putJson(employmentSignPath(company.id, user.email), { image, at: next.signedAt });
   await putJson(employmentPath(company.id, user.email), next);
   await applyToPayroll(next);
   return next;

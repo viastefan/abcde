@@ -81,13 +81,19 @@ struct FaceSheet: View {
             VStack(alignment: .leading, spacing: 24) {
                 Text(T("Dein Bild")).sheetTitle()
                 HStack(spacing: 18) {
-                    Avatar(name: state.me?.name ?? "", size: 104, email: state.me?.email, live: false)
+                    Avatar(name: state.me?.name ?? "", size: 104, email: state.me?.email, opens: false, live: false)
                         .overlay { if busy { Circle().fill(.black.opacity(0.4)); ProgressView().tint(.white) } }
                     VStack(alignment: .leading, spacing: 8) {
                         key(T("Foto wählen"), "photo.on.rectangle") { picking = .photo; choosing = true }
                         // Ohne eigenes Bild steht die Figur zur Rolle da.
-                        if hasPicture { key(T("Bild entfernen"), "arrow.uturn.backward") { Figures.chosen = nil; Task { await save(["avatar": NSNull()]) } } }
+                        if hasPicture { key(T("Bild entfernen"), "arrow.uturn.backward") { Task { if await save(["avatar": NSNull()]) { forget() } } } }
                     }
+                }
+                // Gleich unter dem Bild, nicht ganz unten hinter allen Vorschlägen: dort hat ihn niemand gesehen.
+                if let error {
+                    Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(14)
+                        .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
                 VStack(spacing: 10) {
                     way("zauber", PageTone.ai, T("Avatar aus deinem Foto"), T("Haare, Haut und Kleidung werden erkannt. Das Foto bleibt auf deinem Handy.")) { picking = .twin; choosing = true }
@@ -112,7 +118,6 @@ struct FaceSheet: View {
                         }
                     }
                 }
-                if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true) }
             }
             .padding(.horizontal, 24).padding(.top, 20).padding(.bottom, 32)
         }
@@ -123,7 +128,8 @@ struct FaceSheet: View {
             AvatarEditorSheet(image: e.image) { out in Task { await upload(out) } }.presentationDetents(Metrics.tall).schiftaSheet()
         }
         .sheet(item: $studio) { s in
-            AvatarStudio(make: s.make) { m in await save(["avatarMake": m]) }.presentationDetents(Metrics.tall).schiftaSheet()
+            // Das fertige Bild steht schon hier und geht gleich mit (A6).
+            AvatarStudio(make: s.make) { m in await take(make: m) }.presentationDetents(Metrics.tall).schiftaSheet()
         }
     }
 
@@ -149,17 +155,26 @@ struct FaceSheet: View {
                 ForEach(shown.names, id: \.self) { name in
                     Button { Haptics.tap(); Task { await take(figure: name) } } label: {
                         Image(name).resizable().interpolation(.high).scaledToFit().aspectRatio(1, contentMode: .fit)
+                            .opacity(taking == name ? 0.4 : 1)
+                            .overlay { if taking == name { ProgressView() } }
+                            // Das Bild oben ist hier schon aus dem Blick: ein Haken sagt, welche Figur es jetzt ist.
+                            .overlay(alignment: .topTrailing) { if chosen == name, taking == nil { Image(systemName: "checkmark").font(.mark(15, .heavy)).foregroundStyle(Palette.calm).transition(.opacity) } }
                     }
-                    .buttonStyle(PressStyle()).disabled(busy).accessibilityLabel(T("Figur"))
+                    .buttonStyle(PressStyle()).disabled(busy).accessibilityLabel(T("Figur")).accessibilityAddTraits(chosen == name ? .isSelected : [])
                 }
             }
         }
     }
 
+    /// Welche Figur gerade gespeichert wird und welche es ist.
+    @State private var taking: String?
+    @State private var chosen: String? = Figures.chosen
     private func take(figure name: String) async {
-        guard let url = Figures.picture(name) else { return }
-        Figures.chosen = name
-        await save(["avatar": url])
+        guard let url = Figures.picture(name) else { error = T("Das hat nicht geklappt"); return }
+        taking = name
+        // Gemerkt wird sie erst, wenn der Server sie hat.
+        if await save(["avatar": url], picture: AgreementSheet.picture(url)) { Figures.chosen = name; withAnimation(.schifta) { chosen = name } }
+        taking = nil
     }
 
     private func key(_ title: String, _ symbol: String, _ go: @escaping () -> Void) -> some View {
@@ -192,6 +207,14 @@ struct FaceSheet: View {
         return r?.me?.avatarMake ?? AvatarArt.random()
     }
 
+    /// Aus „Selbst gestalten": nil heißt gespeichert, sonst der Satz für dort. Hier steht er dann nicht noch einmal.
+    private func take(make m: AvatarMake) async -> String? {
+        if await save(["avatarMake": m], picture: PictureStore.now(AvatarArt.url(m, size: 512), side: 512)) { forget(); return nil }
+        let text = error ?? T("Das hat nicht geklappt")
+        error = nil
+        return text
+    }
+
     private func take(_ picked: PhotosPickerItem) async {
         defer { item = nil }
         guard let data = try? await picked.loadTransferable(type: Data.self), let img = UIImage(data: data)?.thumb(1800) else { error = T("Das Foto konnte nicht gelesen werden."); return }
@@ -204,19 +227,31 @@ struct FaceSheet: View {
     }
 
     private func upload(_ img: UIImage) async {
-        guard let data = img.jpegData(compressionQuality: 0.95), let url = PhotoEncoder.dataURL(from: data, maxSide: 1600, quality: 0.9) else { return }
-        await save(["avatar": url])
+        guard let data = img.jpegData(compressionQuality: 0.95), let url = PhotoEncoder.dataURL(from: data, maxSide: 1600, quality: 0.9) else { error = T("Das Foto konnte nicht gelesen werden."); return }
+        if await save(["avatar": url], picture: img) { forget() }
     }
 
-    private func save(_ body: [String: Any]) async {
+    /// Ein anderes Bild als eine Figur: der Haken an der Figur gilt nicht mehr.
+    private func forget() { Figures.chosen = nil; withAnimation(.schifta) { chosen = nil } }
+
+    /// `picture`: das Bild, das gerade gespeichert wird. Es steht damit sofort überall da, ohne auf die Ablage zu warten (A6).
+    @discardableResult private func save(_ body: [String: Any], picture: UIImage? = nil) async -> Bool {
         busy = true; error = nil
         defer { busy = false }
         do {
             let r: ProfileResponse = try await state.api.request("PATCH", "api/profile", body: body)
-            if var me = state.me { me.avatarUrl = r.me?.avatarUrl; state.me = me }
+            let fresh = r.me?.avatarUrl
+            if let picture, let url = absoluteURL(fresh) { PictureStore.keep(picture, for: url) }
+            if var me = state.me { state.savedFace = (mail: me.email, url: fresh, at: Date()); me.avatarUrl = fresh; state.me = me }
             Haptics.notify(.success)
             await state.refreshCompany()
-        } catch { self.error = state.handle(error); Haptics.notify(.error) }
+            return true
+        } catch {
+            let text = state.handle(error)
+            self.error = text.isEmpty ? nil : text
+            Haptics.notify(.error)
+            return false
+        }
     }
 }
 
@@ -225,7 +260,9 @@ struct FaceSheet: View {
 struct AvatarStudio: View {
     @Environment(\.dismiss) private var dismiss
     @State var make: AvatarMake
-    let done: (AvatarMake) async -> Void
+    /// Gibt den Satz zurück, wenn es nicht geklappt hat; sonst nil.
+    let done: (AvatarMake) async -> String?
+    @State private var error: String?
     @State private var past: [AvatarMake] = []
     @State private var tab: Tab = .hair
     @State private var busy = false
@@ -290,9 +327,12 @@ struct AvatarStudio: View {
                 .padding(.horizontal, 20).padding(.bottom, 20)
             }
             .scrollIndicators(.hidden).id(tab).transition(.opacity)
+            if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 20).padding(.top, 8) }
             BigButton(title: T("Übernehmen"), busy: busy) {
-                busy = true
-                Task { await done(make); busy = false; dismiss() }
+                guard !busy else { return }
+                busy = true; error = nil
+                // Ging es nicht, bleibt das Gestaltete stehen, statt mit dem Fenster zu verschwinden.
+                Task { error = await done(make); busy = false; if error == nil { dismiss() } }
             }
             .padding(.horizontal, 20).padding(.top, 10).padding(.bottom, 12)
         }

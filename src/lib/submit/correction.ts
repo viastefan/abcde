@@ -1,8 +1,9 @@
+import { dayDe } from "@/lib/shift-request";
 import { randomUUID } from "crypto";
 import { recordAudit } from "@/lib/audit";
 import { berlinToday, ruleCheck, toCheck } from "@/lib/correction-check";
 import { decideCorrection, KI_ACTOR } from "@/lib/correction-decide";
-import { correctionGrossMinutes, correctionPath, listCorrections } from "@/lib/corrections";
+import { correctionGrossMinutes, correctionPath, correctionRange, listCorrections } from "@/lib/corrections";
 import { judgeCorrectionReason } from "@/lib/ai/correction-reason";
 import { notifyUser } from "@/lib/notify";
 import { schedulePrefix } from "@/lib/planning";
@@ -43,6 +44,10 @@ export async function submitCorrection(me: StoredUser, company: Company, body: R
   const gross = correctionGrossMinutes({ date, startTime, endTime });
   if (gross <= 0) {
     return { status: 400, data: { error: "Das Ende muss nach dem Start liegen." } };
+  }
+  // Heute, aber erst später: diese Zeit ist noch nicht gearbeitet.
+  if (Date.parse(correctionRange({ date, startTime, endTime }).endAt) > Date.now() + 60_000) {
+    return { status: 400, data: { error: "Das Ende liegt in der Zukunft." } };
   }
   if (gross > 16 * 60) {
     return { status: 400, data: { error: "Die Zeit ist zu lang (max. 16 Stunden)." } };
@@ -139,7 +144,7 @@ export async function submitCorrection(me: StoredUser, company: Company, body: R
           companyId: company.id,
           kind: "correction.decision",
           title: `Nachtrag von ${me.name} freigegeben`,
-          body: `${date}: ${startTime}–${endTime} Uhr${correction.label ? `, ${correction.label}` : ""}. Die KI hat geprüft: ${check.reasons[0] || "passt zum Plan"}`,
+          body: `${dayDe(date)}: ${startTime}–${endTime} Uhr${correction.label ? `, ${correction.label}` : ""}. Die KI hat geprüft: ${check.reasons[0] || "passt zum Plan"}`,
         });
       }
       return { status: 201, data: { correction: { ...decided.correction, check }, outcome: "freigegeben" } };

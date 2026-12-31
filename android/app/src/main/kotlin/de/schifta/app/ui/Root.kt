@@ -94,15 +94,21 @@ import de.schifta.app.ui.aven.ConnectScreen
 import de.schifta.app.ui.chat.AnnouncementsPage
 import de.schifta.app.ui.chat.ChatListScreen
 import de.schifta.app.ui.chat.ChatThreadPage
+import de.schifta.app.ui.components.LocalNello
+import de.schifta.app.ui.components.LocalProfileDoor
 import de.schifta.app.ui.components.Page
+import de.schifta.app.ui.components.PersonSheet
 import de.schifta.app.ui.components.RowGroup
 import de.schifta.app.ui.components.PrimaryButton
 import de.schifta.app.ui.components.ScreenPadding
 import de.schifta.app.ui.home.FarStartSheet
 import de.schifta.app.ui.home.HomeHeader
+import de.schifta.app.ui.home.SignFirstSheet
 import de.schifta.app.ui.home.TodayScreen
 import de.schifta.app.ui.inbox.InboxScreen
+import de.schifta.app.ui.inbox.NoteGoal
 import de.schifta.app.ui.plan.PlanScreen
+import de.schifta.app.ui.settings.MyCardSheet
 import de.schifta.app.ui.settings.SettingsPage
 import de.schifta.app.ui.tasks.TasksScreen
 import de.schifta.app.ui.theme.Schifta
@@ -236,9 +242,20 @@ private fun SignedIn(vm: MainViewModel, profile: ProfileResponse, demo: Boolean)
     val go: (String) -> Unit = { route -> nav.navigate(route) { launchSingleTop = true } }
 
     val looks by vm.looks.data.collectAsStateWithLifecycle()
-    CompositionLocalProvider(LocalSites provides remember(looks) { SiteLooks(looks.orEmpty()) }) {
+    // Jedes Bild einer Person führt in ihr Profil, das eigene auf die eigene Karte (Stefan, 30.12.2026, 03:16). Auftraggeber sehen kein Team.
+    var person by remember { mutableStateOf<Triple<String, String, String?>?>(null) }
+    var mine by rememberSaveable { mutableStateOf(false) }
+    val door: (String, String, String?) -> Unit = remember(me.email) {
+        { mail, name, photo ->
+            if (mail.equals(me.email, ignoreCase = true)) { mine = true } else { person = Triple(mail, name, photo) }
+        }
+    }
+    val say: (String) -> Unit = remember(nav) { { text -> vm.suggest(text); nav.navigate(Routes.AVEN) { launchSingleTop = true } } }
+    CompositionLocalProvider(LocalSites provides remember(looks) { SiteLooks(looks.orEmpty()) }, LocalProfileDoor provides (if (me.isClient) null else door), LocalNello provides (if (me.isClient) null else say)) {
         Pages(vm, profile, demo, nav, me, close, go)
     }
+    person?.let { (mail, name, photo) -> PersonSheet(vm, mail, name, photo, onChat = { go(Routes.chat(mail)) }) { person = null } }
+    if (mine) MyCardSheet(vm, profile) { mine = false }
     val sign by vm.sign.collectAsStateWithLifecycle()
     androidx.compose.runtime.LaunchedEffect(sign) {
         sign?.let {
@@ -246,10 +263,18 @@ private fun SignedIn(vm: MainViewModel, profile: ProfileResponse, demo: Boolean)
             vm.signShown()
         }
     }
+    // Kommt der Start von außen, liegt vielleicht noch eine Seite über „Heute".
+    val start by vm.startWanted.collectAsStateWithLifecycle()
+    androidx.compose.runtime.LaunchedEffect(start) { if (start != null && nav.currentDestination != null) nav.popBackStack(Routes.MAIN, inclusive = false) }
     ShakeForHelp(vm::openProblem)
     // Nicht am Objekt: das Blatt fragt, was los ist (lib/startgate).
     val farStart by vm.farStart.collectAsStateWithLifecycle()
-    farStart?.let { info -> FarStartSheet(vm, info, onPickSite = { go(Routes.MAIN) }) }
+    farStart?.let { info -> FarStartSheet(vm, info, onPickSite = {
+        nav.popBackStack(Routes.MAIN, inclusive = false)
+        vm.askSite(true)
+    }) }
+    val signFirst by vm.signFirst.collectAsStateWithLifecycle()
+    if (signFirst) SignFirstSheet(onOpen = { go(Routes.area(Area.EARNINGS)) }, onDismiss = vm::signFirstShown)
     val problem by vm.problem.collectAsStateWithLifecycle()
     problem?.let { p ->
         ProblemSheet(vm, p, onNello = { q ->
@@ -262,13 +287,30 @@ private fun SignedIn(vm: MainViewModel, profile: ProfileResponse, demo: Boolean)
 
 @Composable
 private fun Pages(vm: MainViewModel, profile: ProfileResponse, demo: Boolean, nav: NavHostController, me: Me, close: () -> Unit, go: (String) -> Unit) {
+    // Zu einem Reiter der Leiste unten: alles darüber schließt sich.
+    val tab: (String) -> Unit = { name ->
+        vm.wantTab(name)
+        nav.popBackStack(Routes.MAIN, inclusive = false)
+    }
+    val goal: (NoteGoal) -> Unit = { to ->
+        when (to) {
+            is NoteGoal.Tab -> tab(to.name)
+            is NoteGoal.Chat -> go(Routes.chat(to.email))
+            is NoteGoal.Web -> go(Routes.area(to.area))
+            // Mitarbeitende haben den Chat unten in der Leiste, die Leitung findet ihn im Team.
+            NoteGoal.Chats -> tab(if (me.isLead) "TEAM" else "CHAT")
+            NoteGoal.Tasks -> go(Routes.TASKS)
+            NoteGoal.Times -> go(Routes.TIMES)
+            NoteGoal.Connect -> go(Routes.CONNECT)
+        }
+    }
     NavHost(navController = nav, startDestination = Routes.MAIN, modifier = Modifier.fillMaxSize()) {
         composable(Routes.MAIN) {
             MainTabs(vm, profile, demo, go)
         }
         composable(Routes.INBOX) {
             Page(stringResource(R.string.tab_inbox), onClose = close, scroll = false) {
-                InboxScreen(vm, isLead = me.isLead, page = true, onArea = { area -> go(Routes.area(area)) })
+                InboxScreen(vm, isLead = me.isLead, isClient = me.isClient, page = true, onGo = goal)
             }
         }
         composable(Routes.SITE, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
@@ -289,9 +331,9 @@ private fun Pages(vm: MainViewModel, profile: ProfileResponse, demo: Boolean, na
         composable(Routes.TASKS) {
             Page(stringResource(R.string.tab_tasks), onClose = close, scroll = false) { TasksScreen(vm, isLead = me.isLead, page = true) }
         }
-        composable(Routes.AVEN) { AvenScreen(vm, isLead = me.isLead, onClose = close) }
-        composable(Routes.CONNECT) { ConnectScreen(vm, onClose = close) }
-        composable(Routes.TIMES) { TimesheetPage(vm, onClose = close) }
+        composable(Routes.AVEN) { AvenScreen(vm, isLead = me.isLead, isClient = me.isClient, onTasks = { go(Routes.TASKS) }, onPlan = { tab("PLAN") }, onClose = close) }
+        composable(Routes.CONNECT) { ConnectScreen(vm, isLead = me.isLead, onPlan = { tab("PLAN") }, onTasks = { go(Routes.TASKS) }, onClose = close) }
+        composable(Routes.TIMES) { TimesheetPage(vm, isLead = me.isLead, onClose = close) }
         composable(Routes.CHAT, arguments = listOf(navArgument("email") { type = NavType.StringType })) { entry ->
             val email = entry.arguments?.getString("email").orEmpty()
             ChatThreadPage(vm, email = email, myEmail = me.email, onClose = close)
@@ -308,7 +350,7 @@ private fun Pages(vm: MainViewModel, profile: ProfileResponse, demo: Boolean, na
 
 /** Auftraggeber: nur ihre Kontrollen und freigegebenen Dokumente, keine Schicht, kein Team. */
 @Composable
-private fun ClientHome(vm: MainViewModel, profile: ProfileResponse, onInbox: () -> Unit, onSettings: () -> Unit, onArea: (Area) -> Unit) {
+private fun ClientHome(vm: MainViewModel, profile: ProfileResponse, onInbox: () -> Unit, onSettings: () -> Unit, onAven: () -> Unit, onArea: (Area) -> Unit) {
     Column(
         Modifier
             .fillMaxSize()
@@ -317,7 +359,8 @@ private fun ClientHome(vm: MainViewModel, profile: ProfileResponse, onInbox: () 
             .padding(horizontal = ScreenPadding, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        HomeHeader(vm, profile, onSettings, onInbox)
+        // Auch Auftraggeber fragen Nello (Stefan, 30.12.2026, 04:26); er kennt dort nur ihre eigenen Objekte.
+        HomeHeader(vm, profile, onSettings, onInbox, onAven = onAven)
         RowGroup {
             AreaRow(Area.INSPECTIONS) { onArea(Area.INSPECTIONS) }
             AreaRow(Area.RATINGS) { onArea(Area.RATINGS) }
@@ -345,13 +388,25 @@ private fun MainTabs(vm: MainViewModel, profile: ProfileResponse, demo: Boolean,
     val onInbox = { go(Routes.INBOX) }
     val onChat: (String) -> Unit = { email -> go(Routes.chat(email)) }
     if (me.isClient) {
-        ClientHome(vm, profile, onInbox = onInbox, onSettings = { go(Routes.SETTINGS) }, onArea = onArea)
+        ClientHome(vm, profile, onInbox = onInbox, onSettings = { go(Routes.SETTINGS) }, onAven = { go(Routes.AVEN) }, onArea = onArea)
         return
     }
     val tabs = if (me.isLead) listOf(Tab.TODAY, Tab.TEAM, Tab.SITES, Tab.PLAN, Tab.MORE) else listOf(Tab.TODAY, Tab.TASKS, Tab.PLAN, Tab.CHAT, Tab.MORE)
     var name by rememberSaveable { mutableStateOf(Tab.TODAY.name) }
     val tab = tabs.firstOrNull { it.name == name } ?: Tab.TODAY
     val show: (Tab) -> Unit = { name = it.name }
+    // „Schicht starten" vom Sperrbildschirm oder Widget und „Anderes Objekt wählen": die Frage steht auf „Heute".
+    val wanted by vm.startWanted.collectAsStateWithLifecycle()
+    val asking by vm.siteAsk.collectAsStateWithLifecycle()
+    androidx.compose.runtime.LaunchedEffect(wanted, asking) { if (wanted != null || asking) show(Tab.TODAY) }
+    // Aus einer Nachricht oder aus Nello: gleich der richtige Reiter.
+    val wantedTab by vm.tabWanted.collectAsStateWithLifecycle()
+    LaunchedEffect(wantedTab) {
+        wantedTab?.let { w ->
+            tabs.firstOrNull { it.name == w }?.let(show)
+            vm.tabShown()
+        }
+    }
     BackHandler(enabled = tab != Tab.TODAY) { show(Tab.TODAY) }
     val chats by vm.chats.data.collectAsStateWithLifecycle()
     val inbox by vm.inbox.data.collectAsStateWithLifecycle()
@@ -430,7 +485,7 @@ private fun MainTabs(vm: MainViewModel, profile: ProfileResponse, demo: Boolean,
                     Tab.TASKS -> TasksScreen(vm, isLead = me.isLead)
                     Tab.TEAM -> TeamScreen(vm, myEmail = me.email, onChat = onChat, onAnnouncements = { go(Routes.ANNOUNCEMENTS) }, onInvite = { inviting = true }, plus = { plus(Tab.TEAM) })
                     Tab.SITES -> SitesScreen(vm, myEmail = me.email, plus = { plus(Tab.SITES) }, onSite = { id -> go(Routes.site(id)) }, onAll = { onArea(Area.OBJECTS) }, onNew = { go(Routes.new(New.SITE)) })
-                    Tab.PLAN -> PlanScreen(vm, isLead = me.isLead, plus = { plus(Tab.PLAN) })
+                    Tab.PLAN -> PlanScreen(vm, isLead = me.isLead, onPlanning = { onArea(Area.PLANNING) }, plus = { plus(Tab.PLAN) })
                     Tab.CHAT -> ChatListScreen(vm, isLead = me.isLead, onChat = onChat, onAnnouncements = { go(Routes.ANNOUNCEMENTS) })
                     Tab.MORE -> SettingsPage(vm, profile, demo, onClose = null, onTimes = { go(Routes.TIMES) }, onInbox = onInbox, onArea = onArea, onAven = { go(Routes.AVEN) }, onConnect = { go(Routes.CONNECT) })
                 }

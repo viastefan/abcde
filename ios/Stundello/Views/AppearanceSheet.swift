@@ -8,6 +8,10 @@ struct AppearanceSheet: View {
     @AppStorage(Haptics.key) private var haptics = true
     @AppStorage(IconStyle.key) private var icons3D = false
     @State private var showAccent = false
+    @State private var askReset = false
+    @State private var cleared = false
+    /// So hoch wie der Inhalt, nie leer und nie abgeschnitten.
+    @State private var tall: CGFloat = 640
 
     var body: some View {
         ScrollView {
@@ -38,10 +42,25 @@ struct AppearanceSheet: View {
                 }
                 .padding(.vertical, 6)
                 .cardGround(26)
+                // Umschalter, Filter und weggewischte Karten wie am ersten Tag (A7, Stefan, 28.12.2026: „zurücksetzen lassen, auch alles
+                // Modulare"). Die Reihenfolge auf „Heute" hat ihr eigenes Zurücksetzen, weil sie am Konto hängt.
+                Button { Haptics.tap(); askReset = true } label: {
+                    row(cleared ? T("Ansicht ist zurückgesetzt") : T("Ansicht zurücksetzen")) {
+                        Image(systemName: cleared ? "checkmark" : "arrow.counterclockwise").font(.mark(16, .semibold)).foregroundStyle(Palette.soft).contentTransition(.symbolEffect(.replace))
+                    }
+                }
+                .buttonStyle(PressStyle()).disabled(cleared).cardGround(26)
             }
             .padding(.horizontal, 24).padding(.top, 26).padding(.bottom, 32)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { tall = $0 }
         }
+        .scrollBounceBehavior(.basedOnSize)
         .sheetGround()
+        .presentationDetents([.height(min(tall + Metrics.gripSpace, UIScreen.main.bounds.height * 0.88))])
+        .confirmationDialog(T("Ansicht zurücksetzen?"), isPresented: $askReset, titleVisibility: .visible) {
+            Button(T("Zurücksetzen")) { ViewReset.run(); Haptics.notify(.success); withAnimation(.schifta) { cleared = true } }
+            Button(T("Abbrechen"), role: .cancel) {}
+        } message: { Text(T("Umschalter, Filter und ausgeblendete Karten stehen wieder wie am Anfang. Deine Daten bleiben.")) }
         .sheet(isPresented: $showAccent) { AccentSheet().presentationDetents(Metrics.tall).schiftaSheet() }
     }
 
@@ -52,6 +71,16 @@ struct AppearanceSheet: View {
             value()
         }
         .padding(.horizontal, 18).frame(minHeight: 56).contentShape(Rectangle())
+    }
+}
+
+/// Was die App sich nur für die Ansicht auf diesem iPhone merkt. Nie Daten, nie Erlaubnisse, nie die Darstellung selbst.
+enum ViewReset {
+    private static let starts = ["hub-", "freigaben-"]
+    private static let single = ["schifta.activeSite", "schifta.team.mode", "heute-chat-weg", "heute-abgeschlossen"]
+    static func run() {
+        let store = UserDefaults.standard
+        for key in store.dictionaryRepresentation().keys where single.contains(key) || starts.contains(where: { key.hasPrefix($0) }) { store.removeObject(forKey: key) }
     }
 }
 

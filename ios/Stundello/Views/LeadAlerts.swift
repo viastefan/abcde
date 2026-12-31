@@ -30,7 +30,10 @@ final class DueModel: ObservableObject {
             let r: R = try await api.request("POST", "api/services", body: body.merging(["site": d.siteId, "service": d.service]) { a, _ in a })
             Haptics.notify(.success)
             withAnimation(.schifta) { list = r.due?.items ?? [] }
-        } catch { Haptics.notify(.error) }
+        } catch {
+            Haptics.notify(.error)
+            if let s = AppState.current { s.notice = s.handle(error) }
+        }
     }
 }
 
@@ -156,8 +159,6 @@ struct LeadAlerts: View {
                 .buttonStyle(PressStyle())
             }
         }
-        // Leer nimmt es keinen Platz: der Abstand gehört zum Inhalt, nicht zum Stapel.
-        .padding(.top, live.isEmpty && hot.isEmpty ? 0 : Metrics.sectionGap)
         .task {
             if let r: R = try? await state.api.get("api/autopilot") { withAnimation(.schifta) { events = r.events?.items ?? [] } }
             await due.load()

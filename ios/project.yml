@@ -38,6 +38,8 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         NSCameraUsageDescription: "Stundello braucht die Kamera nur, wenn du einen Moment oder eine Kontrolle mit Foto festhalten oder ein Raum-Schild scannen möchtest."
         NSPhotoLibraryUsageDescription: "Stundello braucht Zugriff auf deine Fotos nur, wenn du ein Bild zu einem Moment oder einer Kontrolle hinzufügen möchtest."
+        # „Bild sichern" im Teilen-Fenster (Chat, Berichte): ohne diesen Satz beendet iOS die App.
+        NSPhotoLibraryAddUsageDescription: "Stundello legt ein Bild nur dann in deinen Fotos ab, wenn du „Bild sichern“ antippst."
         NSLocationWhenInUseUsageDescription: "Stundello nutzt deinen Standort, wenn du eine Schicht startest oder beendest oder ihn selbst teilst, und zeigt dir bei „Heute“ die Entfernung zum Objekt. So steht der Einsatzort bei deiner Arbeitszeit. Es gibt keine Ortung im Hintergrund."
         NSMicrophoneUsageDescription: "Stundello nutzt das Mikrofon nur, wenn du mit Nello sprichst oder im Chat eine Sprachnachricht aufnimmst."
         NSSpeechRecognitionUsageDescription: "Damit Nello versteht, was du sagst, wandelt Apple deine Worte in Text um."

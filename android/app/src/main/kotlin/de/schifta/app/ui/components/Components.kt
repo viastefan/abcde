@@ -1,6 +1,8 @@
 package de.schifta.app.ui.components
 
 import androidx.compose.ui.text.TextStyle
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.focusable
 import android.os.Build
 import androidx.compose.runtime.key
@@ -74,6 +76,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -102,6 +106,8 @@ fun PrimaryButton(
     enabled: Boolean = true,
     loading: Boolean = false,
     danger: Boolean = false,
+    /** Schicht beenden: immer dasselbe volle Rot mit weißer Schrift (Stefan, 31.12.2026, 18:28). */
+    stops: Boolean = false,
 ) {
     val c = Schifta.colors
     Button(
@@ -110,8 +116,8 @@ fun PrimaryButton(
         modifier = modifier.fillMaxWidth().heightIn(min = 50.dp),
         shape = CircleShape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = if (danger) c.danger else c.buttonBg,
-            contentColor = if (danger) c.paper else c.buttonFg,
+            containerColor = if (stops) StopRed else if (danger) c.danger else c.buttonBg,
+            contentColor = if (stops) Color.White else if (danger) c.paper else c.buttonFg,
             disabledContainerColor = c.fill,
             disabledContentColor = c.faint,
         ),
@@ -125,6 +131,9 @@ fun PrimaryButton(
         }
     }
 }
+
+/** „Beenden", auf Hell wie auf Schwarz. */
+val StopRed = Color(0xFFE0342A)
 
 /** Ruhige zweite Taste: Fläche statt Rahmen. */
 @Composable
@@ -192,9 +201,25 @@ fun RoundKey(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Mo
 /** Lädt Profilbilder (Root.kt setzt die Ablage der App ein). */
 val LocalPhotos = staticCompositionLocalOf<ChatImages?> { null }
 
-/** Rundes Profilbild, sonst Namens-Zeichen mit Anfangsbuchstaben. */
+/** Tür zum Profil: jedes Bild einer Person führt dorthin (Stefan, 30.12.2026, 03:16). Root.kt setzt sie, ohne sie tut ein Tipp nichts. */
+val LocalProfileDoor = staticCompositionLocalOf<((email: String, name: String, photo: String?) -> Unit)?> { null }
+
+/**
+ * Rundes Profilbild, sonst Namens-Zeichen mit Anfangsbuchstaben. Mit [email] öffnet ein Tipp das Profil der Person.
+ * [tap] aus, wo das Bild schon zu einer Taste gehört (Filter, „Bild ändern") oder in deren Profil steht.
+ */
 @Composable
-fun Avatar(name: String, modifier: Modifier = Modifier, size: Dp = 48.dp, photo: String? = null, email: String? = null) {
+fun Avatar(name: String, modifier: Modifier = Modifier, size: Dp = 48.dp, photo: String? = null, email: String? = null, tap: Boolean = true) {
+    val door = LocalProfileDoor.current
+    // Winzige Gesichter (Kalender-Tag) trifft kein Daumen: dort gehört der Tipp dem Tag.
+    if (tap && door != null && size >= 26.dp && email != null && email.contains('@')) {
+        val label = stringResource(R.string.pk_open, name)
+        Face(name, modifier.clickable(remember { MutableInteractionSource() }, null, onClickLabel = label, role = Role.Button) { door(email, name, photo) }, size, photo, email)
+    } else Face(name, modifier, size, photo, email)
+}
+
+@Composable
+private fun Face(name: String, modifier: Modifier, size: Dp, photo: String?, email: String?) {
     val c = Schifta.colors
     val photos = LocalPhotos.current
     // Das Bild gehört zur Adresse, nicht zur Zeile: rückt jemand anderes nach, darf nie das alte Gesicht stehen bleiben.
@@ -244,9 +269,10 @@ fun SoftCard(
 }
 
 @Composable
-fun ScreenTitle(text: String, modifier: Modifier = Modifier) {
-    // Namen brechen nie um: lange Titel werden erst kleiner, dann gekürzt.
-    val base = MaterialTheme.typography.headlineLarge
+fun ScreenTitle(text: String, modifier: Modifier = Modifier, sub: Boolean = false) {
+    // Namen brechen nie um: lange Titel werden erst kleiner, dann gekürzt. Auf Unterseiten ([sub], neben dem Zurück-Pfeil) steht jeder
+    // Titel mit 22, egal wie lang (Stefan, 31.12.2026, 03:51: „das muss immer gleich groß sein").
+    val base = MaterialTheme.typography.headlineLarge.let { if (sub) it.copy(fontSize = 22.sp, lineHeight = 28.sp) else it }
     var size by remember(text) { mutableStateOf(base.fontSize) }
     Text(
         text,
@@ -358,7 +384,7 @@ fun RowGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
 }
 
 @Composable
-fun EmptyState(title: String, modifier: Modifier = Modifier, text: String? = null, @DrawableRes icon: Int = R.drawable.i3d_glocke) {
+fun EmptyState(title: String, modifier: Modifier = Modifier, text: String? = null, @DrawableRes icon: Int = R.drawable.i3d_glocke, say: List<String> = emptyList()) {
     val c = Schifta.colors
     Column(
         modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 72.dp),
@@ -381,6 +407,7 @@ fun EmptyState(title: String, modifier: Modifier = Modifier, text: String? = nul
         if (text != null) {
             Text(text, style = MaterialTheme.typography.bodyLarge, color = c.soft, textAlign = TextAlign.Center)
         }
+        if (say.isNotEmpty()) NelloHint(say, Modifier.padding(top = 19.dp))
     }
 }
 
@@ -402,6 +429,10 @@ fun SchiftaField(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     singleLine: Boolean = true,
     enabled: Boolean = true,
+    /** Freier Text beginnt zwei Zeilen hoch und wächst bis acht mit (Stefan, 30.12.2026, 03:37). Nur die Zeile unten im Gespräch beginnt mit einer. */
+    minLines: Int = if (singleLine) 1 else 2,
+    /** Passwort oder Schlüssel: nur Punkte zeigen. */
+    secret: Boolean = false,
 ) {
     val c = Schifta.colors
     TextField(
@@ -412,7 +443,10 @@ fun SchiftaField(
         placeholder = { Text(label, style = MaterialTheme.typography.bodyLarge, color = c.faint) },
         textStyle = MaterialTheme.typography.bodyLarge,
         singleLine = singleLine,
-        maxLines = if (singleLine) 1 else 5,
+        // Freier Text ist von Anfang an zwei Zeilen hoch und wächst mit (Stefan, 30.12.2026, 03:37).
+        minLines = if (singleLine) 1 else maxOf(2, minLines),
+        maxLines = if (singleLine) 1 else 8,
+        visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         shape = RoundedCornerShape(22.dp),
@@ -441,6 +475,10 @@ fun SchiftaField(
 fun SchiftaSheet(
     onDismiss: () -> Unit,
     title: String? = null,
+    /** Eine Ebene zurück im selben Blatt: runder Pfeil links, auch über die Zurück-Geste. Das X schließt alles. */
+    onBack: (() -> Unit)? = null,
+    /** Tasten, die unten haften, auch wenn der Inhalt darüber scrollt. */
+    foot: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = Schifta.colors.onSheet()
@@ -454,34 +492,36 @@ fun SchiftaSheet(
         dragHandle = {
             Box(
                 Modifier
-                    .padding(top = 10.dp, bottom = 6.dp)
-                    .size(width = 36.dp, height = 4.dp)
+                    // Etwas mehr Luft nach oben, der Griff wie auf dem iPhone 40 mal 5 (Stefan, 30.12.2026, 03:51).
+                    .padding(top = 14.dp, bottom = 10.dp)
+                    .size(width = 40.dp, height = 5.dp)
                     .clip(CircleShape)
                     .background(c.ink.copy(alpha = 0.18f)),
             )
         },
     ) { CompositionLocalProvider(LocalSchifta provides c) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                // Tastatur offen: die Taste unten bleibt erreichbar.
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .navigationBarsPadding()
-                .padding(start = ScreenPadding, end = ScreenPadding, bottom = 24.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp)) {
-                Text(
-                    title.orEmpty(),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = c.ink,
-                    // Android 8 setzt den Fokus beim Öffnen auf das erste Feld und klappt die Tastatur auf. Der Titel fängt ihn ab.
-                    modifier = Modifier.weight(1f).semantics { heading() }.then(if (Build.VERSION.SDK_INT < 28) Modifier.focusable() else Modifier),
-                )
-                Spacer(Modifier.width(12.dp))
-                RoundKey(Icons.Filled.Close, stringResource(R.string.close), onDismiss, Modifier.offset(x = 10.dp), plate = false)
+        BackHandler(enabled = onBack != null) { onBack?.invoke() }
+        // Tastatur offen: die Taste unten bleibt erreichbar.
+        Column(Modifier.fillMaxWidth().imePadding().navigationBarsPadding()) {
+            Column(
+                Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState())
+                    .padding(start = ScreenPadding, end = ScreenPadding, bottom = if (foot == null) 24.dp else 8.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp)) {
+                    if (onBack != null) RoundKey(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.back_word), onBack, Modifier.offset(x = (-12).dp), plate = false)
+                    Text(
+                        title.orEmpty(),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = c.ink,
+                        // Android 8 setzt den Fokus beim Öffnen auf das erste Feld und klappt die Tastatur auf. Der Titel fängt ihn ab.
+                        modifier = Modifier.weight(1f).semantics { heading() }.then(if (Build.VERSION.SDK_INT < 28) Modifier.focusable() else Modifier),
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    RoundKey(Icons.Filled.Close, stringResource(R.string.close), onDismiss, Modifier.offset(x = 10.dp), plate = false)
+                }
+                content()
             }
-            content()
+            if (foot != null) Column(Modifier.fillMaxWidth().padding(start = ScreenPadding, end = ScreenPadding, top = 8.dp, bottom = 16.dp), content = foot)
         }
     } }
 }
@@ -506,7 +546,7 @@ fun Page(
                 modifier = Modifier.fillMaxWidth().padding(start = if (onClose == null) ScreenPadding else 8.dp, end = ScreenPadding, top = 10.dp, bottom = 10.dp),
             ) {
                 if (onClose != null) RoundKey(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.close), onClose, plate = false)
-                ScreenTitle(title, Modifier.weight(1f))
+                ScreenTitle(title, Modifier.weight(1f), sub = onClose != null)
             }
             val inner = Modifier.fillMaxWidth().weight(1f)
             Column(

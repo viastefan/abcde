@@ -96,7 +96,7 @@ struct ContractsNativeView: View {
 
     var body: some View {
         AreaShell(title: T("Verträge"), loaded: loaded, isEmpty: items.isEmpty && (signs?.agreements?.items ?? []).isEmpty, failed: failed,
-                  icon: "i3d-vertrag", emptyTitle: T("Noch keine Verträge"), emptyText: T("Neue Verträge legst du am Computer an. Hier siehst du sie unterwegs."), onRefresh: load) {
+                  icon: "i3d-vertrag", emptyTitle: T("Noch keine Verträge"), emptyText: T("Über das Plus schickst du einen Vertrag zum Unterschreiben."), onRefresh: load) {
             if let list = signs?.agreements?.items, !list.isEmpty { AgreementsList(items: list) { signId = $0 }; if !items.isEmpty { SectionTitle(text: T("Laufende Verträge")).padding(.top, 18) } }
             if !items.isEmpty { head }
             ForEach(items) { c in contract(c) }
@@ -354,6 +354,8 @@ struct MaterialNativeView: View {
     @State private var failed = false
     @State private var start: Start?
     @State private var showHistory = false
+    /// Zurückziehen löscht die Meldung: vorher fragen.
+    @State private var taking: MaterialOrderRow?
     private struct Ok: Decodable {}
     private struct Start: Identifiable { let id = UUID(); let label: String? }
 
@@ -371,6 +373,10 @@ struct MaterialNativeView: View {
             NelloHint(say: state.sites.first.map { T("Bestell 3 Flaschen Glasreiniger für %@", $0.name) } ?? T("Bestell 3 Flaschen Glasreiniger")).padding(.top, 14)
         }
         .toolbar { HeadItem(.topBarTrailing) { Button { start = Start(label: nil) } label: { HeadIcon("plus") }.accessibilityLabel(T("Neu")) } }
+        .confirmationDialog(T("Meldung zurückziehen?"), isPresented: Binding(get: { taking != nil }, set: { if !$0 { taking = nil } }), titleVisibility: .visible) {
+            if let o = taking { Button(T("Zurückziehen"), role: .destructive) { cancel(o) } }
+            Button(T("Abbrechen"), role: .cancel) {}
+        }
         .sheet(item: $start) { st in MaterialNewSheet(first: st.label, onDone: { Task { await load() } }).presentationDetents(Metrics.tall).schiftaSheet() }
         .task { await load() }
     }
@@ -450,11 +456,11 @@ struct MaterialNativeView: View {
                 if let site = o.siteName, !site.isEmpty { SitePhotoBadge(name: site, size: 34) }
                 VStack(alignment: .leading, spacing: 1) {
                     Text((o.siteName ?? "").isEmpty ? T("Alle Objekte") : o.siteName ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                    Text([o.userName, dateText(o.createdAt)].compactMap { $0 }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                    Text([o.userName.map { Who.shown($0, o.userEmail) }, dateText(o.createdAt)].compactMap { $0 }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 8)
                 if mine(o) {
-                    Button { Haptics.tap(); cancel(o) } label: {
+                    Button { Haptics.tap(); taking = o } label: {
                         Text(T("Zurückziehen")).font(.pt(15, .bold)).foregroundStyle(Palette.ink)
                             .padding(.horizontal, 18).frame(minHeight: 46).background(Palette.fill, in: Capsule()).fixedSize()
                     }
@@ -777,7 +783,8 @@ struct MaterialNewSheet: View {
 
     private func send() {
         guard !busy else { return }
-        if !typed.isEmpty { add(typed); other = "" }
+        // Was noch im Feld steht, wird genauso gelesen wie über das Plus: „3 Müllbeutel, Handschuhe" sind zwei Zeilen mit Menge.
+        addTyped()
         busy = true; error = nil
         func items(_ l: [Line]) -> [[String: String]] { l.map { ["label": $0.label, "qty": "\($0.n)"] } }
         let targets: [String] = chosen.isEmpty ? [""] : chosen
@@ -814,11 +821,16 @@ struct DocsResponse: Decodable { var documents: LossyList<DocRow>? }
 struct DocumentsNativeView: View {
     @EnvironmentObject private var state: AppState
     @State private var file: URL?
+    /// Wird gerade geladen: große Dateien brauchen einen Moment, vorher sah man davon nichts und tippte zweimal.
     @State private var items: [DocRow] = []
     @State private var signs: AgreementsResponse?
     @State private var signId: String?
     @State private var loaded = false
     @State private var failed = false
+    @State private var loading: String?
+    @State private var sharing: ShareFile?
+    @State private var dropping: DocRow?
+    private struct Ok: Decodable {}
 
     var body: some View {
         AreaShell(title: T("Dokumente"), loaded: loaded, isEmpty: items.isEmpty && (signs?.agreements?.items ?? []).isEmpty, failed: failed, icon: "i3d-dokumente", emptyTitle: T("Noch keine Dokumente"), emptyText: T("Pläne, Anweisungen und Verträge der Firma liegen hier."), onRefresh: load) {
@@ -827,20 +839,27 @@ struct DocumentsNativeView: View {
                 Button { open(d) } label: {
                     Card(padding: 16) {
                         HStack(spacing: 14) {
-                            Image(systemName: SiteFiles.symbol(d.fileName ?? "")).font(.mark(20, .bold)).foregroundStyle(.white).frame(width: 46, height: 46)
-                                .background(Palette.calm, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                            // Zeichen frei, ohne farbige Kachel dahinter (AGENTS.md, „Weiß, ohne Farbe").
+                            Image(systemName: SiteFiles.symbol(d.fileName ?? "")).font(.mark(22, .semibold)).foregroundStyle(Palette.ink).frame(width: 34)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(d.title ?? d.fileName ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
-                                Text([owner(d), d.siteName, d.sizeBytes.map { ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file) }, dateText(d.createdAt)].compactMap { $0 }.joined(separator: " · ")).font(Typo.small).foregroundStyle(Palette.soft)
+                                Text([owner(d), d.siteName, d.sizeBytes.map { ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file) }, dateText(d.createdAt)].compactMap { $0 }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft)
                             }
                             Spacer(minLength: 0)
-                            Image(systemName: "arrow.up.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
+                            if loading == d.id { ProgressView() } else { Image(systemName: "arrow.up.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint) }
                         }
                     }
-                }.buttonStyle(PressStyle())
+                }
+                .buttonStyle(PressStyle()).disabled(loading != nil)
+                .contextMenu { menu(d) }
             }
         }
         .quickLookPreview($file)
+        .sheet(item: $sharing) { ShareSheet(items: [$0.url]).presentationDetents([.medium, .large]) }
+        .confirmationDialog(T("Dokument löschen?"), isPresented: Binding(get: { dropping != nil }, set: { if !$0 { dropping = nil } }), titleVisibility: .visible) {
+            if let d = dropping { Button(T("Löschen"), role: .destructive) { change(d, ["action": "delete"]) } }
+            Button(T("Abbrechen"), role: .cancel) {}
+        } message: { Text(T("Das lässt sich nicht zurückholen.")) }
         .modifier(AgreementsHost(res: $signs, openId: $signId, filed: load))
         .task { await load() }
     }
@@ -849,9 +868,36 @@ struct DocumentsNativeView: View {
         guard let mail = d.ownerEmail, mail != state.me?.email.lowercased() else { return nil }
         return state.company?.members?.items.first { $0.id == mail }?.displayName
     }
-    private func open(_ d: DocRow) {
+    /// Lange drücken: teilen; die Leitung gibt frei und löscht. Persönliches bleibt bei der Person und der Leitung (prüft auch der Server).
+    @ViewBuilder private func menu(_ d: DocRow) -> some View {
+        Button { open(d) } label: { Label(T("Ansehen"), systemImage: "doc.text.magnifyingglass") }
+        Button { open(d, share: true) } label: { Label(T("Teilen"), systemImage: "square.and.arrow.up") }
+        if state.lens == .admin {
+            if d.ownerEmail == nil {
+                let team = d.visibility != "lead"
+                Button { change(d, ["action": "visibility", "visibility": team ? "lead" : "team"]) } label: {
+                    Label(team ? T("Nur für die Leitung") : T("Für das Team freigeben"), systemImage: team ? "lock" : "person.2")
+                }
+            }
+            Button(role: .destructive) { dropping = d } label: { Label(T("Löschen"), systemImage: "trash") }
+        }
+    }
+    private func change(_ d: DocRow, _ body: [String: Any]) {
+        let b = body.merging(["id": d.id]) { a, _ in a }
         Task {
-            do { file = try await SiteFiles.open(d.id, name: d.fileName ?? d.title ?? "", api: state.api) } catch { state.notice = state.handle(error) }
+            do { let _: Ok = try await state.api.request("PATCH", "api/documents", body: b); Haptics.notify(.success); await load() }
+            catch { state.notice = state.handle(error) }
+        }
+    }
+    private func open(_ d: DocRow, share: Bool = false) {
+        guard loading == nil else { return }
+        loading = d.id
+        Task {
+            defer { loading = nil }
+            do {
+                let url = try await SiteFiles.open(d.id, name: d.fileName ?? d.title ?? "", api: state.api)
+                if share { sharing = ShareFile(url: url) } else { file = url }
+            } catch { state.notice = state.handle(error) }
         }
     }
     private func load() async {
@@ -884,6 +930,7 @@ struct InspectionRow: Decodable, Identifiable, Equatable {
     struct Area: Decodable, Equatable { var label: String?; var done: Bool?; var condition: String? }
     var id: String
     var byName: String?
+    var byEmail: String?
     var byRole: String?
     var site: String?
     var at: String?
@@ -891,46 +938,92 @@ struct InspectionRow: Decodable, Identifiable, Equatable {
     var note: String?
     var photo: String?
 }
-struct InspectionsResponse: Decodable { var inspections: LossyList<InspectionRow>? }
+struct InspectionsResponse: Decodable {
+    struct Site: Decodable, Identifiable, Equatable { var id: String; var name: String }
+    var inspections: LossyList<InspectionRow>?
+    var sites: LossyList<Site>?
+    var isOwner: Bool?
+    var isClient: Bool?
+}
 
 struct InspectionsNativeView: View {
+    /// Vom Objekt aus geöffnet: nur, was dort steht.
+    var only: String? = nil
     @EnvironmentObject private var state: AppState
-    @State private var items: [InspectionRow] = []
+    @State private var res: InspectionsResponse?
     @State private var loaded = false
     @State private var failed = false
+    @State private var adding = false
+    @State private var viewer: AreaPhoto?
+
+    private var items: [InspectionRow] { (res?.inspections?.items ?? []).filter { i in only == nil || (i.site ?? "").caseInsensitiveCompare(only ?? "") == .orderedSame } }
+    private var sites: [InspectionsResponse.Site] { res?.sites?.items ?? [] }
 
     var body: some View {
         AreaShell(title: T("Kontrollen"), loaded: loaded, isEmpty: items.isEmpty, failed: failed, icon: "i3d-kontrolle", emptyTitle: T("Noch keine Kontrollen"), emptyText: T("Kontrollen von Leitung und Auftraggebern stehen hier."), onRefresh: load) {
-            ForEach(items) { i in
-                let areas = i.areas ?? []
-                let done = areas.filter { $0.done == true }.count
-                Card {
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(i.site ?? "").font(Typo.strong).foregroundStyle(Palette.ink)
-                                Text([i.byName, i.byRole == "client" ? T("Auftraggeber") : nil, dateText(i.at)].compactMap { $0 }.joined(separator: " · ")).font(Typo.small).foregroundStyle(Palette.soft)
-                            }
-                            Spacer(minLength: 8)
-                            pill("\(done)/\(areas.count)", done == areas.count && !areas.isEmpty ? Palette.live : Palette.faint)
-                        }
-                        ForEach(Array(areas.enumerated()), id: \.offset) { _, a in
-                            HStack(spacing: 10) {
-                                Image(systemName: a.done == true ? "checkmark.circle.fill" : "circle").foregroundStyle(a.done == true ? Palette.live : Palette.faint)
-                                Text(a.label ?? "").font(Typo.body).foregroundStyle(a.done == true ? Palette.ink : Palette.soft)
-                                Spacer(minLength: 0)
-                                if let c = a.condition, !c.isEmpty { Text(c).font(.pt(15, .bold)).foregroundStyle(Palette.soft) }
-                            }
-                        }
-                        if let n = i.note, !n.isEmpty { Text(n).font(Typo.small).foregroundStyle(Palette.soft) }
-                    }
+            ForEach(items) { i in card(i) }
+        }
+        .toolbar {
+            // Eintragen ging am iPhone gar nicht, nur im Browser (31.12.2026).
+            if !sites.isEmpty {
+                HeadItem(.topBarTrailing) {
+                    Button { Haptics.tap(); adding = true } label: { HeadIcon("plus") }.accessibilityLabel(T("Kontrolle eintragen"))
                 }
             }
         }
+        .sheet(isPresented: $adding, onDismiss: { Task { await load() } }) {
+            InspectionNewSheet(sites: sites.map(\.name), lead: res?.isOwner == true).presentationDetents(Metrics.tall).schiftaSheet()
+        }
+        .fullScreenCover(item: $viewer) { PhotoViewer(photo: $0) }
         .task { await load() }
     }
+
+    private func card(_ i: InspectionRow) -> some View {
+        let areas = i.areas ?? []
+        let done = areas.filter { $0.done == true }.count
+        let who = [Who.short(i.byName ?? "", i.byEmail, among: []), i.byRole == "client" ? T("Auftraggeber") : "", dateText(i.at) ?? ""].filter { !$0.isEmpty }
+        return Card {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 12) {
+                    SitePhotoBadge(name: i.site ?? "", size: 40, mark: true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(i.site ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.75)
+                        Text(who.joined(separator: " · ")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                    }
+                    Spacer(minLength: 8)
+                    pill("\(done)/\(areas.count)", done == areas.count && !areas.isEmpty ? Palette.live : Palette.faint)
+                }
+                ForEach(Array(areas.enumerated()), id: \.offset) { _, a in line(a) }
+                if let n = i.note, !n.isEmpty { Text(n).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true) }
+                if let p = i.photo, !p.isEmpty {
+                    Button { viewer = AreaPhoto(id: i.id, url: p) } label: { IncidentPhoto(dataURL: p, size: 120) }
+                        .buttonStyle(PressStyle()).accessibilityLabel(T("Foto ansehen"))
+                }
+            }
+        }
+    }
+
+    private func line(_ a: InspectionRow.Area) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: a.done == true ? "checkmark.circle.fill" : "circle").foregroundStyle(a.done == true ? Palette.live : Palette.faint)
+            Text(a.label ?? "").font(Typo.body).foregroundStyle(a.done == true ? Palette.ink : Palette.soft)
+            Spacer(minLength: 0)
+            // Vom Server kommt das Kürzel („stark"); vorher stand es so auf dem Schirm.
+            if let c = a.condition, !c.isEmpty { Text(InspectionLevel.title(c)).font(.pt(14, .semibold)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8) }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
     private func load() async {
-        do { let r: InspectionsResponse = try await state.api.get("api/inspections"); items = r.inspections?.items ?? []; failed = false } catch { failed = !(error is CancellationError); state.handle(error) }
+        do {
+            let r: InspectionsResponse = try await state.api.get("api/inspections", cacheKey: "inspections")
+            withAnimation(.schifta) { res = r }
+            failed = false
+        } catch {
+            if res == nil { res = state.api.cached(InspectionsResponse.self, key: "inspections") }
+            failed = res == nil && !(error is CancellationError)
+            state.handle(error)
+        }
         loaded = true
     }
 }

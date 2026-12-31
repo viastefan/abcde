@@ -39,6 +39,8 @@ export type Agreement = {
   file?: { id: string; name: string; sha: string };
   /** Beim Scan von Hand angegeben: befristet, also nur auf Papier. */
   limited?: boolean;
+  /** Bedingungen eines Papier-Arbeitsvertrags (J2): gelten für den Lohn, sobald die Leitung ihn als unterschrieben vermerkt. */
+  terms?: { hourlyRate: number; kind: string; hoursPerWeek?: number; startDate?: string };
   createdAt: string;
   updatedAt: string;
 };

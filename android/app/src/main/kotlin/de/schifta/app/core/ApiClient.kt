@@ -28,6 +28,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import java.io.IOException
 import java.net.URLDecoder
+import java.time.Instant
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
@@ -39,6 +40,8 @@ class ApiException(val status: Int, val serverMessage: String?, val needName: Bo
     Exception(serverMessage ?: "HTTP $status") {
     val isNetwork: Boolean get() = status == 0
     val isUnauthorized: Boolean get() = status == 401
+    /** Kam nicht an, oder der Server konnte gerade nicht: merken und später noch einmal, kein Nein. */
+    val later: Boolean get() = status <= 0 || status == 401 || status == 408 || status == 429 || status >= 500
 }
 
 /**
@@ -175,14 +178,32 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
     /** GET /api/profile — wer bin ich, in welcher Firma. */
     suspend fun profile(): ProfileResponse = call(ProfileResponse.serializer(), "GET", "api/profile")
 
-    /** Leitung: Standort beim Schichtstart für Angestellte verlangen oder nicht (POST /api/company, action update). */
-    suspend fun setLocationRequired(on: Boolean) {
-        raw("POST", "api/company", buildJsonObject { put("action", "update"); put("locationRequired", on) }, emptyMap())
+    /** Wer meinen Ort sieht, dazu für die Leitung Vorgabe und Wahl des Teams (GET /api/location-visibility). */
+    suspend fun locationWho(): LocationWho = call(LocationWho.serializer(), "GET", "api/location-visibility")
+
+    /** Eigene Wahl ("team" | "admin" | "none"), mit [preset] die Vorgabe der Firma für alle ohne eigene Wahl. */
+    suspend fun setLocationViewers(value: String, preset: Boolean = false) {
+        raw("POST", "api/location-visibility", buildJsonObject { put(if (preset) "companyDefault" else "visibility", value) })
+    }
+
+    /** Leitung: wo eine Schicht starten darf ("objekt" | "km" | "frei"). */
+    suspend fun setStartRule(rule: String) {
+        raw("POST", "api/company", buildJsonObject { put("action", "update"); put("startRule", rule) })
+    }
+
+    /** Leitung: Umkreis, der als „am Objekt" zählt. */
+    suspend fun setSiteRadius(site: String, meters: Int) {
+        raw("POST", "api/company", buildJsonObject { put("action", "site.radius"); put("site", site); put("radiusM", meters) })
     }
 
     /** Tarif der Firma kündigen (PATCH /api/company/tarif). true: ein bezahlter Zeitraum läuft noch bis zu seinem Ende. */
     suspend fun cancelPlan(): Boolean =
         raw("PATCH", "api/company/tarif", buildJsonObject { put("tarif", "free") }, emptyMap()).contains("\"endet\":true")
+
+    /** Offene Kündigung zurücknehmen (POST /api/company cancel.undo): der Tarif läuft einfach weiter. */
+    suspend fun keepPlan() {
+        raw("POST", "api/company", buildJsonObject { put("action", "cancel.undo") })
+    }
 
     /** Eigene Angaben ändern: Name, Satz über sich, Telefon. Die Antwort wird nicht gebraucht, das Profil lädt danach neu. */
     suspend fun saveProfile(field: String, value: String) {
@@ -210,12 +231,14 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
     /**
      * POST /api/shifts { label?, geo?, far? } — die Zeit setzt der Server.
      * `far`: eigener Grund der Leitung für einen Start weit weg vom Objekt (Grund, Notiz).
+     * `stampId`: Kennung dieses Tipps. Geht die Antwort verloren, erkennt der Server ihn beim Nachreichen wieder (ShiftQueue).
      */
-    suspend fun startShift(label: String?, geo: GeoPoint?, far: Pair<String, String?>? = null): Shift =
+    suspend fun startShift(label: String?, geo: GeoPoint?, far: Pair<String, String?>? = null, stampId: String? = null): Shift =
         call(
             ShiftResponse.serializer(), "POST", "api/shifts",
             buildJsonObject {
                 if (!label.isNullOrBlank()) put("label", label)
+                stampId?.let { put("stampId", it) }
                 geo(geo)
                 if (far != null) putJsonObject("far") {
                     put("why", far.first)
@@ -253,31 +276,116 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
     }
 
     /** PATCH /api/shifts { id, action: pause | resume } */
-    suspend fun shiftAction(id: String, action: String): Shift =
+    suspend fun shiftAction(id: String, action: String, stampId: String? = null): Shift =
         call(
             ShiftResponse.serializer(), "PATCH", "api/shifts",
             buildJsonObject {
                 put("id", id)
                 put("action", action)
+                stampId?.let { put("stampId", it) }
             },
         ).shift ?: throw ApiException(-1, null)
 
-    /** PATCH /api/shifts { id, action: "stop", geo?, closeout?: { condition, note? } } */
-    suspend fun stopShift(id: String, geo: GeoPoint?, condition: String?, note: String?): Shift =
+    /** PATCH /api/shifts { id, action: "stop", geo?, earlyReason?, note? | closeout?: { condition, note? } } */
+    suspend fun stopShift(id: String, geo: GeoPoint?, condition: String?, note: String?, early: String? = null, stampId: String? = null): Shift =
         call(
             ShiftResponse.serializer(), "PATCH", "api/shifts",
             buildJsonObject {
                 put("id", id)
                 put("action", "stop")
+                stampId?.let { put("stampId", it) }
                 geo(geo)
-                if (condition != null) {
-                    putJsonObject("closeout") {
-                        put("condition", condition)
-                        if (!note.isNullOrBlank()) put("note", note)
+                closing(condition, note, early)
+            },
+        ).shift ?: throw ApiException(-1, null)
+
+    /** Abschluss einer Schicht. Eine Notiz ohne Zustand steht an der Schicht selbst, der Abschluss verlangt am Server einen Zustand. */
+    private fun JsonObjectBuilder.closing(condition: String?, note: String?, early: String?) {
+        if (early != null) put("earlyReason", early)
+        val text = note?.trim()?.takeIf { it.isNotEmpty() }
+        if (condition != null) putJsonObject("closeout") {
+            put("condition", condition)
+            if (text != null) put("note", text)
+        } else if (text != null) put("note", text)
+    }
+
+    /** Zustand und Notiz einer schon beendeten eigenen Schicht nachtragen. */
+    suspend fun closeShift(id: String, condition: String?, note: String?) {
+        raw("PATCH", "api/shifts", buildJsonObject {
+            put("id", id)
+            put("action", if (condition != null) "closeout" else "edit")
+            closing(condition, note, null)
+        })
+    }
+
+    /** POST /api/shifts/offline: alles, was ohne Netz getippt wurde, in einer Anfrage und in Reihenfolge. Doppelt schicken schadet nie. */
+    suspend fun sendStamps(stamps: List<Stamp>): StampReply =
+        call(
+            StampReply.serializer(), "POST", "api/shifts/offline",
+            buildJsonObject {
+                put("sentAt", Instant.ofEpochMilli(System.currentTimeMillis()).toString())
+                putJsonArray("stamps") {
+                    stamps.forEach { s ->
+                        add(buildJsonObject {
+                            put("id", s.id)
+                            put("kind", s.kind)
+                            put("at", s.at)
+                            if (s.kind == "start" && !s.label.isNullOrBlank()) put("label", s.label)
+                            s.shiftId?.let { put("shiftId", it) }
+                            s.startId?.let { put("startId", it) }
+                            geo(s.geo)
+                            if (s.kind == "stop") closing(s.condition, s.note, s.earlyReason)
+                        })
                     }
                 }
             },
-        ).shift ?: throw ApiException(-1, null)
+        )
+
+    /**
+     * Dasselbe über den bisherigen Weg, solange ein Server den neuen noch nicht kennt: jeder Tipp einzeln, mit der gemerkten Uhrzeit
+     * (`offlineCapture`, `clientAt`, höchstens 48 Stunden alt). Bricht das Netz mittendrin ab, bleibt der Rest liegen.
+     */
+    suspend fun sendStampsOneByOne(stamps: List<Stamp>): StampReply {
+        val gap = ServerClock.now() - System.currentTimeMillis()
+        val known = mutableMapOf<String, String>()
+        val done = mutableListOf<StampResult>()
+        for (s in stamps) {
+            val at = Fmt.millis(s.at)?.let { Instant.ofEpochMilli(it + gap).toString() } ?: s.at
+            try {
+                if (s.kind == "start") {
+                    val shift = call(ShiftResponse.serializer(), "POST", "api/shifts", buildJsonObject {
+                        if (!s.label.isNullOrBlank()) put("label", s.label)
+                        geo(s.geo)
+                        put("offlineCapture", true)
+                        put("clientAt", at)
+                    }).shift ?: throw ApiException(-1, null)
+                    known[s.id] = shift.id
+                    done += StampResult(s.id, "ok", shift.id)
+                } else {
+                    val id = s.shiftId ?: s.startId?.let { known[it] } ?: shifts().firstOrNull { it.isActive }?.id
+                    if (id != null) raw("PATCH", "api/shifts", buildJsonObject {
+                        put("id", id)
+                        put("action", s.kind)
+                        geo(s.geo)
+                        put("offlineCapture", true)
+                        put("clientAt", at)
+                        if (s.kind == "stop") closing(s.condition, s.note, s.earlyReason)
+                    })
+                    done += StampResult(s.id, "ok", id)
+                }
+            } catch (e: ApiException) {
+                if (e.later) {
+                    if (done.isEmpty()) throw e
+                    break
+                }
+                // Läuft schon eine Schicht oder passt der Stand schon: die Antwort von vorhin war nur verloren gegangen.
+                val running = if (s.kind == "start" && e.status == 409 && startRefusal(e)?.reason == null) runCatching { shifts() }.getOrNull()?.firstOrNull { it.isActive } else null
+                if (running != null) known[s.id] = running.id
+                done += if (running != null || e.status == 400) StampResult(s.id, "already", running?.id) else StampResult(s.id, "refused", error = e.serverMessage)
+            }
+        }
+        return StampReply(done, runCatching { shifts() }.getOrNull())
+    }
 
     // ── Aufgaben (/api/tasks) ───────────────────────────────────────────
 
@@ -406,7 +514,22 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
 
     suspend fun connectors(): Connectors = call(Connectors.serializer(), "GET", "api/connectors")
 
-    suspend fun aiActivity(): List<AiActivity> = call(AiActivities.serializer(), "GET", "api/connectors/activity").items
+    /** Was die eigene KI eingetragen hat, und welche verbunden sind. */
+    suspend fun aiActivity(): AiActivities = call(AiActivities.serializer(), "GET", "api/connectors/activity")
+
+    /** Einträge der eigenen KI, die auf ein Ja warten, dazu die Einstellung „sofort" oder „erst freigeben". */
+    suspend fun aiWishes(): AiWishes = call(AiWishes.serializer(), "GET", "api/connectors/wishes")
+
+    suspend fun decideAiWish(id: String, yes: Boolean): AiWishes = call(AiWishes.serializer(), "POST", "api/connectors/wishes", buildJsonObject {
+        put("action", if (yes) "ja" else "nein")
+        put("id", id)
+    })
+
+    suspend fun setAiMode(ask: Boolean, wholeCompany: Boolean): AiWishes = call(AiWishes.serializer(), "POST", "api/connectors/wishes", buildJsonObject {
+        put("action", "mode")
+        put("mode", if (ask) "freigabe" else "sofort")
+        if (wholeCompany) put("scope", "company")
+    })
 
     /** token.create (label), token.revoke (id), byok.set (key), byok.delete. */
     suspend fun connectorAction(action: String, field: String? = null, value: String? = null): AiTokenMade =
@@ -432,12 +555,12 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
 
     /** GET /api/rooms?today=1&only=<Objekt>: die Räume dieses Objekts nach Priorität (für die Schicht-Karte). */
     suspend fun roomsToday(site: String): RoomsToday =
-        call(RoomsToday.serializer(), "GET", "api/rooms?today=1&only=" + java.net.URLEncoder.encode(site, "UTF-8").replace("+", "%20"))
+        call(RoomsToday.serializer(), "GET", "api/rooms", query = mapOf("today" to "1", "only" to site))
 
     /** GET /api/admin/live: wer läuft gerade und wo, gemessen am Objekt (nur Leitung). */
     suspend fun adminLive(): AdminLive = call(AdminLive.serializer(), "GET", "api/admin/live")
 
-    /** Die Leitung gibt den Live-Standort für eine Person frei; die Person stimmt in ihrer App selbst zu. */
+    /** Die Leitung bestätigt eine Bitte um den Live-Standort. Ohne Bitte der Person lehnt der Server ab (409). */
     suspend fun allowLive(email: String) {
         raw("POST", "api/location-consent", buildJsonObject { put("action", "decide"); put("approve", true); put("email", email) })
     }
@@ -457,6 +580,28 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
     /** Link zum Teilen, ohne E-Mail (POST /api/company invite.link). */
     suspend fun inviteLink(role: String): InviteAnswer =
         call(InviteAnswer.serializer(), "POST", "api/company", buildJsonObject { put("action", "invite.link"); put("role", role) })
+
+    // ── Land und Region (/api/region, Liste aus /api/wissen) ─────────
+
+    suspend fun lands(): List<Land> = call(LandList.serializer(), "GET", "api/wissen").countries
+    suspend fun region(): RegionNow = call(RegionNow.serializer(), "GET", "api/region")
+    suspend fun saveRegion(country: String, state: String) {
+        raw("PATCH", "api/region", buildJsonObject { put("country", country); put("state", state) })
+    }
+
+    // ── Ein Einsatz (/api/schedule/detail, /api/schedule/request) ────
+
+    /** [email] nur, wenn die Leitung den Einsatz einer anderen Person ansieht. */
+    suspend fun entryDetail(id: String, email: String?): EntryDetail =
+        call(EntryDetail.serializer(), "GET", "api/schedule/detail", query = listOfNotNull("id" to id, email?.let { "email" to it }).toMap())
+
+    /** kind: absage, verschieben (date, startTime, endTime), frage (note), zurueckziehen. */
+    suspend fun entryRequest(id: String, kind: String, fields: Map<String, String> = emptyMap()): EntryAnswer =
+        call(EntryAnswer.serializer(), "POST", "api/schedule/request", buildJsonObject { put("id", id); put("kind", kind); fields.forEach { (k, v) -> put(k, v) } })
+
+    /** Leitung: Absage oder neue Zeit einer Person bestätigen oder ablehnen. */
+    suspend fun decideEntry(id: String, email: String, yes: Boolean): EntryAnswer =
+        call(EntryAnswer.serializer(), "PATCH", "api/schedule/request", buildJsonObject { put("id", id); put("email", email); put("decision", if (yes) "genehmigt" else "abgelehnt") })
 
     suspend fun company(): CompanyResponse = call(CompanyResponse.serializer(), "GET", "api/company")
 
@@ -487,6 +632,15 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
             put("decision", decision)
             comesAt?.let { put("comesAt", it) }
             to?.let { put("to", it) }
+        })
+    }
+
+    /** Den eigenen Einsatz absagen. Geplant hat ihn die Leitung, also entscheidet sie (POST /api/schedule/request). */
+    suspend fun cancelEntry(id: String, note: String?) {
+        raw("POST", "api/schedule/request", buildJsonObject {
+            put("id", id)
+            put("kind", "absage")
+            note?.takeIf { it.isNotBlank() }?.let { put("note", it) }
         })
     }
 
@@ -655,7 +809,7 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
 
     /** Datei von Stundello holen. `address` ist die volle Adresse oder ein Pfad; der Name kommt vom Server. */
     suspend fun download(address: String, target: (String) -> File): File = withContext(Dispatchers.IO) {
-        val from = base.resolve(address)?.takeIf { it.host == base.host && it.isHttps } ?: throw ApiException(-1, null)
+        val from = base.resolve(address)?.takeIf { it.host == base.host && it.scheme == base.scheme } ?: throw ApiException(-1, null)
         try {
             http.newCall(Request.Builder().url(from).header("User-Agent", USER_AGENT).build()).execute().use { res ->
                 val body = res.body
@@ -703,13 +857,23 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
     /** POST /api/privacy { action: "export" } — alle eigenen Daten als JSON-Text. */
     suspend fun exportMyData(): String = raw("POST", "api/privacy", buildJsonObject { put("action", "export") })
 
-    /** POST /api/privacy { action: "deleteAccount", confirm: <eigene E-Mail> } */
-    suspend fun deleteAccount(confirmEmail: String) {
-        raw("POST", "api/privacy", buildJsonObject {
+    /** GET /api/privacy: was über mich gespeichert ist und ob ein Lösch-Antrag läuft. */
+    suspend fun privacy(): PrivacyOverview = call(PrivacyOverview.serializer(), "GET", "api/privacy")
+
+    /** POST /api/privacy { action: "deleteAccount", confirm: <eigene E-Mail> }. Wer eine Firma führt, stellt damit nur einen Antrag. */
+    suspend fun deleteAccount(confirmEmail: String): DeleteAnswer =
+        call(DeleteAnswer.serializer(), "POST", "api/privacy", buildJsonObject {
             put("action", "deleteAccount")
             put("confirm", confirmEmail)
         })
+
+    /** Lösch-Antrag zurücknehmen. */
+    suspend fun cancelDeletion() {
+        raw("POST", "api/privacy", buildJsonObject { put("action", "cancelDeletion") })
     }
+
+    /** GET /api/admin/times: alle fertigen Schichten des Teams (nur Leitung). */
+    suspend fun teamTimes(): List<TeamTime> = call(TeamTimes.serializer(), "GET", "api/admin/times").times
 
     companion object {
         val json = Json {

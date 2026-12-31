@@ -18,11 +18,11 @@ import TarifCards from "./TarifCards";
 
 export default function PreiseSheet({ open, onClose, bezahlt = false }: { open: boolean; onClose: () => void; /** Gerade von der Bezahlseite zurück. */ bezahlt?: boolean }) {
   return (
-    <Sheet open={open} onClose={onClose} label="Tarife">
+    <Sheet open={open} onClose={onClose} label="Tarife" size="xl">
       <div className="px-1 pb-2">
         <p className="text-[28px] font-extrabold tracking-[-0.03em]">Tarife</p>
         <div className="mt-4">
-          <TarifCards active={open} bezahlt={bezahlt} />
+          <TarifCards active={open} bezahlt={bezahlt} wide />
         </div>
       </div>
     </Sheet>

@@ -1,15 +1,17 @@
 import { NextResponse } from "next/server";
 import { callAnthropic } from "@/lib/ai/config";
 import { aiPlanOf } from "@/lib/ai/plan";
+import { healthTalk } from "@/lib/ai/health";
 import { takeAiCall } from "@/lib/ai/usage";
 import { findUser } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
 import { resolveAiKey } from "@/lib/connectors";
 import { currentUser } from "@/lib/session";
+import { taskByRules, type TaskDraft } from "@/lib/task-draft";
 
 /**
  * Aufgabe mit Nello (Stefan, 16.12.2026): ein gesprochener oder getippter Satz →
- * Aufgaben, Tag, Objekt, Personen. Gespeichert wird hier nichts, die App füllt
+ * Aufgaben, Tag, Objekt, Personen, Dringlichkeit. Gespeichert wird hier nichts, die App füllt
  * nur die Felder, angelegt wird mit der Taste. Ohne Sprachmodell lesen feste
  * Regeln den Satz (Tag, Objektname, Vorname kommen aus den Listen der App).
  */
@@ -18,34 +20,6 @@ export const maxDuration = 45;
 const clean = (v: unknown, n: number) => (typeof v === "string" ? v.replace(/ [–—] /g, ", ").trim().slice(0, n) : "");
 const names = (v: unknown, n: number): string[] =>
   Array.isArray(v) ? v.map((x) => clean(x, 80)).filter(Boolean).slice(0, n) : [];
-
-type Draft = { titles: string[]; day: "heute" | "morgen" | "übermorgen" | ""; days: number; site: string; who: string[] };
-
-function dayOf(text: string): Draft["day"] {
-  const t = text.toLowerCase();
-  if (/übermorgen/.test(t)) return "übermorgen";
-  if (/\bmorgen\b/.test(t)) return "morgen";
-  if (/\bheute\b/.test(t)) return "heute";
-  return "";
-}
-
-function byRules(text: string, sites: string[], people: string[]): Draft {
-  const lower = text.toLowerCase();
-  const site = sites.filter((s) => lower.includes(s.toLowerCase())).sort((a, b) => b.length - a.length)[0] || "";
-  const who = people.filter((p) => {
-    const first = p.split(" ")[0]?.toLowerCase();
-    return first && first.length > 2 && new RegExp(`\\b${first}\\b`, "i").test(text);
-  });
-  const days = /\b(jeden tag|täglich|die ganze woche|eine woche)\b/i.test(text) ? 5 : 1;
-  let title = text
-    .replace(/\b(bitte|aven|neue aufgabe|aufgabe|leg(e)? (mir )?(eine )?(neue )?(aufgabe )?an|für)\b/gi, " ")
-    .replace(/\b(heute|morgen|übermorgen|jeden tag|täglich)\b/gi, " ");
-  if (site) title = title.replace(new RegExp(site.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig"), " ");
-  for (const p of who) title = title.replace(new RegExp(`\\b${p.split(" ")[0]}\\b`, "ig"), " ");
-  title = title.replace(/\s+/g, " ").replace(/^[\s,.:-]+|[\s,.:-]+$/g, "");
-  const titles = title ? [title.charAt(0).toUpperCase() + title.slice(1)] : [];
-  return { titles, day: dayOf(text), days, site, who };
-}
 
 export async function POST(req: Request) {
   const session = await currentUser();
@@ -59,14 +33,17 @@ export async function POST(req: Request) {
   const sites = names(body.sites, 60);
   const people = names(body.people, 60);
 
-  const rules = byRules(text, sites, people);
-  let draft: Draft | null = null;
-  const key = await resolveAiKey(me.email);
+  const rules = taskByRules(text, sites, people);
+  let draft: TaskDraft | null = null;
+  // Krankheit und Unfall liest nie ein Sprachmodell: dann gelten die festen Regeln.
+  const places = [...sites, ...(company?.sites || []).map((s) => s.name)];
+  const key = healthTalk(text, places) ? null : await resolveAiKey(me.email);
   if (company && key && (await takeAiCall(company.id, aiPlanOf(company).dailyLimit))) {
     const res = await callAnthropic({
       key: key.key,
       tier: "standard",
       timeoutMs: 25_000,
+      guard: { places },
       meter: { companyId: company.id, kind: "sonst" },
       body: {
         max_tokens: 500,
@@ -86,6 +63,7 @@ export async function POST(req: Request) {
           days: [5, 7].includes(Number(j.days)) ? Number(j.days) : 1,
           site: sites.find((s) => s.toLowerCase() === clean(j.site, 120).toLowerCase()) || "",
           who: names(j.who, 10).filter((w) => people.some((p) => p.toLowerCase() === w.toLowerCase())),
+          urgent: rules.urgent,
         };
       } catch { /* dann gelten die Regeln */ }
     }

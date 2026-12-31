@@ -136,7 +136,7 @@ struct NelloHint: View {
     var body: some View {
         NelloPill(symbol: "mic.fill", go: { AvenGate.shared.suggest(line) }) {
             HStack(spacing: 5) {
-                Text(T("Sag")).fontWeight(.semibold).foregroundStyle(Palette.ink)
+                Text(line.hasSuffix("?") || line.hasSuffix("؟") ? T("Frag") : T("Sag")).fontWeight(.semibold).foregroundStyle(Palette.ink)
                 Text(line).foregroundStyle(Palette.soft).id(at)
                     .transition(.asymmetric(insertion: .offset(y: 12).combined(with: .opacity), removal: .offset(y: -12).combined(with: .opacity)))
             }

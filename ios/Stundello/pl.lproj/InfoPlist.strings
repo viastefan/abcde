@@ -3,3 +3,4 @@
 "NSCameraUsageDescription" = "Do zdjęć, które robisz sam: obchody, urządzenia, środki czystości i rachunki. Oraz do skanowania tabliczek. Także do zwolnienia lekarskiego.";
 "NSMicrophoneUsageDescription" = "Stundello używa mikrofonu tylko wtedy, gdy rozmawiasz z Nello lub nagrywasz wiadomość głosową na czacie.";
 "NSSpeechRecognitionUsageDescription" = "Aby Nello cię rozumiała, Apple zamienia twoje słowa na tekst.";
+"NSPhotoLibraryAddUsageDescription" = "Stundello zapisuje obraz w twoich zdjęciach tylko wtedy, gdy wybierzesz „Zachowaj obraz”.";

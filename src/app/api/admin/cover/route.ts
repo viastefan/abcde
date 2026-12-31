@@ -1,5 +1,6 @@
 import { belongsTo } from "@/lib/workdata";
 import { NextResponse } from "next/server";
+import { dayDe } from "@/lib/shift-request";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
 import { companyMembers, companyOfUser } from "@/lib/company";
@@ -93,7 +94,7 @@ export async function POST(req: Request) {
     companyId: ctx.company.id,
     kind: "cover.assigned",
     title: "Vertretung für dich",
-    body: `„${entry.title}" am ${entry.date} · ${entry.startTime}${entry.endTime ? `–${entry.endTime}` : ""} Uhr — du vertrittst ${from.name}.`,
+    body: `„${entry.title}" am ${dayDe(entry.date)} · ${entry.startTime}${entry.endTime ? `–${entry.endTime}` : ""} Uhr — du vertrittst ${from.name}.`,
   });
   if (fromEmail !== ctx.me.email.toLowerCase()) {
     await notifyUser({
@@ -101,7 +102,7 @@ export async function POST(req: Request) {
       companyId: ctx.company.id,
       kind: "assignment",
       title: "Vertretung geregelt",
-      body: `„${entry.title}" am ${entry.date} übernimmt ${to.name} für dich.`,
+      body: `„${entry.title}" am ${dayDe(entry.date)} übernimmt ${to.name} für dich.`,
     });
   }
   return NextResponse.json({ entry: moved, taskMoved });

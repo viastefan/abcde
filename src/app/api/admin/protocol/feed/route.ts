@@ -53,7 +53,8 @@ export async function GET(req: Request) {
   const page = hit.filter((e) => !before || e.at < before).slice(0, 60);
   const last = page[page.length - 1];
   return NextResponse.json({
-    chain: { valid: chain.valid, count: chain.count, since: chain.since },
+    // Bei einem Bruch steht dabei, ab welchem Eintrag (Prüfung 31.12.2026, 6.13).
+    chain: { valid: chain.valid, count: chain.count, since: chain.since, ...(chain.valid ? {} : { brokenSeq: chain.brokenSeq, brokenAt: entries.find((e) => e.seq === chain.brokenSeq)?.at, broken: chain.broken }) },
     total: hit.length,
     counts,
     people: [...people.values()].sort((a, b) => b.n - a.n).slice(0, 12),

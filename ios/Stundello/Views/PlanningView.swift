@@ -406,13 +406,13 @@ struct PlanningView: View {
             Card(padding: 18) {
                 VStack(spacing: 18) {
                     HStack {
-                        arrow("chevron.left", T("Woche davor")) { shift(-1) }
+                        arrow("chevron.backward", T("Woche davor")) { shift(-1) }
                         VStack(spacing: 1) {
                             Text(weekName).font(Typo.title).foregroundStyle(Palette.ink)
                             Text(weekSpan).font(Typo.small).foregroundStyle(Palette.soft)
                         }
                         .frame(maxWidth: .infinity).contentTransition(.opacity)
-                        arrow("chevron.right", T("Woche danach")) { shift(1) }
+                        arrow("chevron.forward", T("Woche danach")) { shift(1) }
                     }
                     if !m.note.isEmpty { Text(m.note).font(Typo.strong).foregroundStyle(Palette.ink).multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(14).background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous)).transition(.opacity) }
                     VStack(spacing: 8) {
@@ -489,7 +489,7 @@ struct PlanningView: View {
             if m.demands.isEmpty {
                 Card {
                     VStack(alignment: .leading, spacing: 16) {
-                        Text(T("Sag einmal, welches Objekt an welchen Tagen wie viele Leute braucht. Danach plant sich die Woche fast von selbst.")).font(Typo.body).foregroundStyle(Palette.soft)
+                        Text(T("Sag einmal, wo wann wie viele Leute nötig sind. Danach plant sich die Woche fast von selbst.")).font(Typo.body).foregroundStyle(Palette.soft)
                         if mainKey == "ableiten" {
                             PrimaryButton(title: T("Aus Putzplänen übernehmen"), isLoading: m.busy == "ableiten") { Task { await m.derive() } }
                         } else {
@@ -609,7 +609,7 @@ private struct PeoplePick: View {
                     ForEach(list) { p in
                         Button { Haptics.firm(); onPick(p.email); dismiss() } label: {
                             HStack(spacing: 14) {
-                                Avatar(name: p.name, size: 46, email: p.email)
+                                Avatar(name: p.name, size: 46, email: p.email, opens: false)
                                 VStack(alignment: .leading, spacing: 1) { Text(p.name).font(Typo.strong).foregroundStyle(Palette.ink); if !p.why.isEmpty { Text(p.why).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) } }
                                 Spacer(minLength: 0)
                             }

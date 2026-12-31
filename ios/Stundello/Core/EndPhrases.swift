@@ -27,6 +27,7 @@ enum EndPhrases {
         var i = Int.random(in: 0..<list.count)
         if i == last { i = (i + 1) % list.count }
         last = i
-        return list[i]
+        // Die deutschen Sätze sind zugleich die Schlüssel für Polnisch, Russisch, Arabisch und Albanisch.
+        return L10n.shared.string(list[i])
     }
 }

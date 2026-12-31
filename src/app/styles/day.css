@@ -829,3 +829,53 @@ html .prob textarea { width: 100%; min-height: 120px; padding: 16px 18px; border
 .prob.is-done svg { color: var(--haupt-text, #4b9bf0); } .dark .prob.is-done svg { color: #9dc8f7; }
 .prob.is-done p { font-size: 16px; color: var(--color-soft); }
 .prob.is-done .prob-foot { width: 100%; }
+
+/* Start mit laufender Uhr (Stefan, 31.12.2026, 18:20): die Uhrzeit steht in der Taste und groß im Fenster davor. StartClock.tsx */
+.sc-key { font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; opacity: .82; margin-left: 2px; }
+.sc-key i { font-style: normal; transition: opacity .35s; } .sc-key i[data-off] { opacity: .28; }
+.sc-back { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 20px; background: rgb(0 0 0 / .34); animation: sc-auf .2s ease-out; }
+.sc { width: min(420px, 100%); padding: 22px; border-radius: 32px; background: var(--color-paper, #fff); color: var(--color-ink); text-align: center; animation: sc-hoch .34s cubic-bezier(.2, .9, .25, 1); }
+.sc header { display: flex; align-items: center; gap: 14px; text-align: left; }
+.sc .sc-who { flex: 1; min-width: 0; font-size: 15px; font-weight: 500; color: var(--color-soft); }
+.sc .sc-who b { display: block; overflow: hidden; font-size: 20px; font-weight: 700; letter-spacing: -.02em; color: var(--color-ink); white-space: nowrap; text-overflow: ellipsis; }
+.sc header button { display: grid; place-items: center; width: 40px; height: 40px; margin-right: -8px; border-radius: 99px; color: var(--color-ink); }
+.sc header button:hover { background: var(--color-fill); }
+.sc-time { display: flex; align-items: baseline; justify-content: center; gap: 6px; margin-top: 26px; font-variant-numeric: tabular-nums; line-height: 1; }
+.sc-time b { font-size: clamp(64px, 20vw, 84px); font-weight: 800; letter-spacing: -.055em; }
+.sc-time span { min-width: 1.3em; font-size: 30px; font-weight: 700; letter-spacing: -.03em; text-align: left; color: var(--color-faint, #9a9ca0); }
+.sc-rule { display: flex; align-items: center; height: 20px; margin-top: 16px; }
+.sc-rule i { flex: 1; display: grid; place-items: center; } .sc-rule i::before { content: ""; width: 2px; height: 9px; border-radius: 2px; background: color-mix(in srgb, var(--color-ink) 13%, transparent); transition: height .25s, background .25s; }
+.sc-rule .is-q::before { height: 14px; } .sc-rule .is-on::before { background: var(--haupt, #1f7af0); } .sc-rule .is-now::before { height: 20px; background: var(--haupt, #1f7af0); }
+.sc-sub { margin-top: 14px; font-size: 16px; color: var(--color-soft); }
+.sc-go { display: grid; place-items: center; width: 100%; height: 50px; margin-top: 22px; border-radius: 99px; background: var(--haupt, #1f7af0); color: #fff; font-size: 17px; font-weight: 650; letter-spacing: -.01em; transition: transform .15s; }
+.sc-go:active { transform: scale(.98); }
+@keyframes sc-auf { from { opacity: 0; } }
+@keyframes sc-hoch { from { opacity: 0; transform: translateY(18px) scale(.98); } }
+@media (max-width: 640px) { .sc-back { place-items: end center; padding: 0; } .sc { width: 100%; border-radius: 32px 32px 0 0; padding-bottom: calc(22px + env(safe-area-inset-bottom)); } @keyframes sc-hoch { from { transform: translateY(60%); } } }
+@media (prefers-reduced-motion: reduce) { .sc, .sc-back { animation: none; } .sc-key i { transition: none; } }
+
+/* „Beenden" ist immer rot mit weißer Schrift (Stefan, 31.12.2026, 18:28), hell wie dunkel, in jeder Ansicht. */
+html:not(#s1):not(#s2):not(#s3) :is(.dc-card .dc-btns button.is-stop, .shift-pill.is-stop, .shift-dock .shift-ico.is-stop, .hv-stop) { background: #e0342a !important; background-image: none !important; color: #fff !important; box-shadow: none !important; }
+html:not(#s1):not(#s2):not(#s3) :is(.dc-card .dc-btns button.is-stop, .shift-pill.is-stop, .shift-dock .shift-ico.is-stop, .hv-stop):hover { background: #c92c23 !important; }
+
+/* Objektseite, während eine Schicht läuft: ruhige Fläche statt Starttaste. */
+.obj-runs { display: inline-flex; align-items: center; gap: 11px; min-height: 48px; margin-top: 16px; padding: 0 22px 0 18px; border-radius: 99px; font-size: 17px; font-weight: var(--w-650); color: var(--color-ink); background: color-mix(in srgb, var(--color-live) 14%, transparent); }
+.obj-runs .dc-bars { color: var(--color-live); }
+
+/* Am Handy zeigt die Karte nur die Balken, das Wort bleibt für die Vorlesehilfe: der Name des Objekts steht so immer ganz da. */
+@media (max-width: 699px) {
+  .dc-top .dc-pill { font-size: 0 !important; gap: 0; padding: 0 !important; width: 36px; height: 36px; min-width: 36px; justify-content: center; border-radius: 99px; }
+  .dc-top { gap: 8px; }
+  .dc-top .dc-obj { gap: 4px; }
+}
+
+/* Schmale Nello-Kapsel auf leeren Seiten (NelloHint.tsx). */
+.nh { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 46px; margin-top: 18px; padding: 0 17px 0 9px; border-radius: 99px; background: var(--color-fill); color: var(--color-ink); font-size: 16px; }
+.nh b { flex: none; margin-left: 2px; font-weight: 650; }
+.nh > span:not(.nello-orb) { min-width: 0; overflow: hidden; margin-right: 4px; margin-left: -3px; color: var(--color-soft); white-space: nowrap; text-overflow: ellipsis; animation: nh-neu .35s ease; }
+.nh > svg { flex: none; }
+@keyframes nh-neu { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .nh > span { animation: none; } }
+
+/* Steht auf einer Seite sonst nichts, sitzt der leere Zustand in der Mitte des Bildschirms. */
+.leer-mitte { display: grid; place-items: center; min-height: min(56vh, 520px); }

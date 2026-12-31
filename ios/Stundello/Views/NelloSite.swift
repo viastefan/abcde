@@ -1,5 +1,8 @@
+import PDFKit
 import PhotosUI
 import SwiftUI
+import UniformTypeIdentifiers
+import Vision
 
 // MARK: - Neues Objekt im Gespräch mit Nello (Stefan, 30.12.2026, 05:06)
 //
@@ -43,6 +46,9 @@ struct NelloSiteSheet: View {
     @State private var sentTo: [String] = []
     @State private var links: [SiteGuestLink] = []
     @State private var added = false
+    /// Vertrag oder Angebot, aus dem Nello gelesen hat: liegt danach gleich am Objekt, nur für die Leitung.
+    @State private var files: [SiteDraftFile] = []
+    @State private var choosing = false
 
     private var clean: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var kind: SiteIconKind { SiteIconKind.by(icon) ?? SiteIconKind.guess(name) }
@@ -72,7 +78,7 @@ struct NelloSiteSheet: View {
                     HStack(spacing: 12) {
                         if let back {
                             Button { Haptics.tap(); back() } label: {
-                                Image(systemName: "chevron.left").font(.mark(15, .heavy)).foregroundStyle(Palette.ink)
+                                Image(systemName: "chevron.backward").font(.mark(15, .heavy)).foregroundStyle(Palette.ink)
                                     .frame(width: 44, height: 44).background(Palette.fill, in: Circle())
                             }
                             .buttonStyle(PressStyle()).accessibilityLabel(T("Zurück"))
@@ -151,7 +157,7 @@ struct NelloSiteSheet: View {
             .cardGround().environment(\.onCard, true)
             // Die Reinigungsart steht auch leer da, sobald es einen Namen gibt: so lässt sie sich von Hand wählen.
             let serviceRow = !services.isEmpty || (!clean.isEmpty && asked != "services")
-            if serviceRow || !rooms.isEmpty || !team.isEmpty || !note.isEmpty {
+            if serviceRow || !rooms.isEmpty || !team.isEmpty || !note.isEmpty || !files.isEmpty {
                 FormCard {
                     if serviceRow, let options {
                         FormRow(id: "service", symbol: "i3d-putzmittel", title: T("Reinigungsart"), value: services.isEmpty ? "" : services.count == 1 ? serviceText : T("%d gewählt", services.count), missing: services.isEmpty, open: $open) {
@@ -160,6 +166,7 @@ struct NelloSiteSheet: View {
                     }
                     if !rooms.isEmpty { list(T("Räume"), rooms) { r in rooms.removeAll { $0 == r } } }
                     if !team.isEmpty { list(T("Wird eingeladen"), team) { m in team.removeAll { $0 == m } } }
+                    if !files.isEmpty { list(T("Kommt ans Objekt"), files.map(\.file.name)) { n in files.removeAll { $0.file.name == n } } }
                     if !note.isEmpty {
                         FormRow(id: "note", symbol: "i3d-schluessel", title: T("Hinweis fürs Team"), value: note, open: $open) {
                             TextField(T("Schlüssel, Zugang, Besonderheiten"), text: $note, axis: .vertical).lineLimit(2...8).fieldStyle()
@@ -229,15 +236,21 @@ struct NelloSiteSheet: View {
 
     // MARK: Aus einem Foto (dasselbe Lesen wie bisher im Blatt)
 
+    /// Foto oder PDF: zwei gleiche Tasten nebeneinander (Stefan, 28.12.2026, 23:36: „Nello liest Angaben aus PDFs").
     private var fromPhoto: some View {
-        PhotosPicker(selection: $photo, matching: .images) {
-            HStack(spacing: 8) {
-                if reading { ProgressView().tint(Palette.ink) } else { Image(systemName: "camera.fill").font(.mark(15, .bold)) }
-                Text(T("Aus einem Foto ausfüllen")).font(Typo.strong).lineLimit(1).minimumScaleFactor(0.85)
-            }
-            .foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule()).contentShape(Capsule())
+        HStack(spacing: 10) {
+            PhotosPicker(selection: $photo, matching: .images) { sourceKey("camera.fill", T("Aus Foto")) }
+                .buttonStyle(PressStyle())
+            Button { Haptics.tap(); error = nil; choosing = true } label: { sourceKey("doc.fill", T("Aus PDF")) }
+                .buttonStyle(PressStyle())
         }
-        .buttonStyle(PressStyle()).disabled(reading || busy)
+        .disabled(reading || busy)
+        .overlay { if reading { ProgressView().tint(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule()) } }
+        .fileImporter(isPresented: $choosing, allowedContentTypes: [.pdf]) { r in
+            guard case .success(let url) = r else { return }
+            guard let f = ChatFiles.file(url) else { error = T("Die Datei konnte nicht gelesen werden."); return }
+            Task { await readDocument(f) }
+        }
         .onChange(of: photo) { _, item in
             guard let item else { return }
             Task {
@@ -248,16 +261,54 @@ struct NelloSiteSheet: View {
         }
     }
 
+    private func sourceKey(_ symbol: String, _ title: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: symbol).font(.mark(15, .bold))
+            Text(title).font(Typo.strong).lineLimit(1).minimumScaleFactor(0.85)
+        }
+        .foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule()).contentShape(Capsule())
+    }
+
+    /// Den Text liest das iPhone selbst heraus, auch aus einem Scan. Nur er geht an unseren Server, nie die Datei: dort sieht die Prüfung,
+    /// ob Lohn oder Krankheit darin steht, bevor ein Sprachmodell etwas davon bekommt.
+    private func readDocument(_ f: ChatDraftFile) async {
+        guard f.data.count <= ChatFiles.limit else { error = T("„%@“ ist zu groß, höchstens 25 MB.", f.name); return }
+        guard let doc = PDFDocument(data: f.data) else { error = T("Die Datei konnte nicht gelesen werden."); return }
+        var text = (doc.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        if text.count < 40, let page = doc.page(at: 0) {
+            reading = true
+            text = await Self.words(in: page.thumbnail(of: CGSize(width: 1800, height: 1800), for: .mediaBox))
+            reading = false
+        }
+        if text.count >= 20 { await fill(["text": String(text.prefix(8000)), "document": true]) }
+        else { error = T("In der Datei steht kein lesbarer Text.") }
+        // Auch wenn Nello nichts gefunden hat, gehört die Datei zum Objekt; ein Tipp nimmt sie wieder heraus.
+        if !files.contains(where: { $0.file.name == f.name }) { withAnimation(.schifta) { files.append(SiteDraftFile(file: f)) } }
+    }
+
+    private static func words(in image: UIImage) async -> String {
+        guard let data = image.jpegData(compressionQuality: 0.85) else { return "" }
+        return await Task.detached(priority: .userInitiated) {
+            let request = VNRecognizeTextRequest()
+            request.recognitionLevel = .accurate
+            request.recognitionLanguages = ["de-DE", "en-US"]
+            try? VNImageRequestHandler(data: data).perform([request])
+            return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: "\n")
+        }.value
+    }
+
     private struct DraftReply: Decodable {
         struct D: Decodable { var name: String?; var address: String?; var note: String?; var services: [String]? }
         var draft: D?
     }
 
-    private func read(_ url: String) async {
+    private func read(_ url: String) async { await fill(["text": "", "photo": url]) }
+
+    private func fill(_ body: [String: Any]) async {
         reading = true; error = nil
         defer { reading = false }
         do {
-            let (data, _) = try await state.api.raw("POST", "api/ai/site", body: ["text": "", "photo": url], timeout: 45)
+            let (data, _) = try await state.api.raw("POST", "api/ai/site", body: body, timeout: 45)
             guard let d = try JSONDecoder().decode(DraftReply.self, from: data).draft else { return }
             withAnimation(.schifta) {
                 if let v = d.name, !v.isEmpty { name = v }
@@ -308,6 +359,11 @@ struct NelloSiteSheet: View {
                 SiteIconStore.shared.set(site, kind.id)
                 SiteIconStore.shared.setColor(site, chosenColor)
                 PlaceImageCache.shared.forget(site)
+                // Was geklappt hat, fällt aus der Liste: ein zweiter Versuch lädt nur den Rest.
+                while let next = files.first {
+                    try await SiteFiles.upload(next, site: site, api: state.api)
+                    files.removeFirst()
+                }
                 // Einladungen gehen zuletzt raus. Was geklappt hat, fällt aus der Liste.
                 while let mail = team.first {
                     let a: InviteSheet.InviteAnswer = try await state.api.request("POST", "api/company", body: ["action": "invite", "email": mail, "role": "worker", "site": site])

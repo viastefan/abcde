@@ -59,14 +59,15 @@ export async function GET(req: Request) {
   }
 
   const me = await findUser(user.email);
-  const memberUsers = await companyMembers(company.id);
-  const people = [
-    ...(me ? [{ name: me.name, email: me.email, role: me.role }] : []),
-    ...memberUsers.map((m) => ({ name: m.name, email: m.email, role: m.role })),
-  ];
+  // Nur das Team, jede Person einmal: Auftraggeber stehen nicht im Plan, und ein eingeladener Admin sieht auch die Inhaberin.
+  const owner = company.ownerEmail.toLowerCase() === user.email.toLowerCase() ? null : await findUser(company.ownerEmail);
+  const people = new Map<string, { name: string; email: string; role: string }>();
+  for (const u of [me, owner, ...(await companyMembers(company.id)).filter((m) => m.memberRole !== "client")]) {
+    if (u && !people.has(u.email.toLowerCase())) people.set(u.email.toLowerCase(), { name: u.name, email: u.email, role: u.role });
+  }
 
   // Alle Kräfte zugleich lesen: nacheinander dauerte der Plan bei jeder weiteren Person länger.
-  const members = await Promise.all(people.map(async (u) => {
+  const members = await Promise.all([...people.values()].map(async (u) => {
     const [plan, worked] = await Promise.all([entriesAt(company.id, u.email), shiftsAt(company.id, u.email)]);
     const entries = plan
       .filter((e) => e.date >= from && e.date <= to)
@@ -155,6 +156,7 @@ export async function PATCH(req: Request) {
   if (!email || !id || !date || !startTime) {
     return NextResponse.json({ error: "Eintrag, Datum und Startzeit werden gebraucht." }, { status: 400 });
   }
+  if (endTime === startTime) return NextResponse.json({ error: "Start und Ende sind gleich." }, { status: 400 });
   const { getJson, putJson } = await import("@/lib/store");
   const path = `${schedulePrefix(email)}${id}.json`;
   const entry = await getJson<ScheduleEntry>(path);
@@ -179,7 +181,8 @@ export async function PATCH(req: Request) {
     // darf der Admin mit Warnung einteilen (so sagt es die Meldung selbst).
     for (const c of conflicts) if (c.type === "availability") c.severity = "warn";
     const blocks = conflicts.filter((c) => c.severity === "block");
-    if (blocks.length) {
+    // `confirmed`: die Leitung hat die Hinweise gesehen und will es trotzdem (Blatt „Einsatz ändern" am iPhone).
+    if (blocks.length && body.confirmed !== true) {
       return NextResponse.json(
         { error: blocks.map((c) => c.message).join(" "), conflicts: blocks },
         { status: 409 },
@@ -199,6 +202,8 @@ export async function PATCH(req: Request) {
   await putJson(path, moved);
   const when = (e: ScheduleEntry) => `${e.date} · ${e.startTime}${e.endTime ? `–${e.endTime}` : ""} Uhr`;
   const { notifyUser } = await import("@/lib/notify");
+  const { dayDe } = await import("@/lib/shift-request");
+  const told = (e: ScheduleEntry) => `${dayDe(e.date)} · ${e.startTime}${e.endTime ? `–${e.endTime}` : ""} Uhr`;
   await recordAudit({
     actorEmail: user.email,
     actorName: user.name,
@@ -214,7 +219,7 @@ export async function PATCH(req: Request) {
       plan: { date: moved.date, startTime: moved.startTime, endTime: moved.endTime, place: moved.label || moved.title, title: moved.title, change: "geaendert" },
       ref: { type: "shift", id: moved.id, email },
       title: "Einsatz verschoben",
-      body: `„${entry.title}": neu am ${when(moved)} (vorher ${when(entry)}) — geändert von ${user.name}.`,
+      body: `„${entry.title}": neu am ${told(moved)} (vorher ${told(entry)}) — geändert von ${user.name}.`,
     });
   }
   return NextResponse.json({ entry: moved });

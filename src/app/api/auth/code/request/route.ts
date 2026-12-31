@@ -40,6 +40,8 @@ export async function POST(req: Request) {
   return NextResponse.json({
     ok: true,
     message: "Code ist unterwegs — schau in dein Postfach.",
+    // Damit fragt die Code-Seite einmal nach, ob die Mail zurückkam (api/auth/code/status).
+    ticket: result.ticket,
     ...(otpDevEcho() && result.devCode ? { devCode: result.devCode } : {}),
   });
 }

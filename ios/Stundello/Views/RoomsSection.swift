@@ -77,7 +77,9 @@ final class RoomsModel: ObservableObject {
         pending?.cancel()
         pending = Task {
             try? await Task.sleep(nanoseconds: 700_000_000)
-            if !Task.isCancelled { await save(payload) }
+            guard !Task.isCancelled else { return }
+            // Nicht gespeichert: die alte Reihenfolge kommt zurück, die Meldung bleibt stehen.
+            if await !save(payload) { let said = error; await load(site); error = said }
         }
     }
 
@@ -315,8 +317,9 @@ struct RoomsSection: View {
             foot()
         }
         .multilineTextAlignment(.leading)
-        .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-        .background { SunkGround(radius: 30) }
+        .padding(18).frame(maxWidth: .infinity, alignment: .leading)
+        // Dieselbe Karte wie alle anderen am Objekt (Stefan, 31.12.2026, 00:03: „alle Container gleich").
+        .cardGround(26).environment(\.onCard, true)
         .contentShape(Rectangle())
     }
 
@@ -820,7 +823,10 @@ struct EveningWalk: View {
                     }
                 }
                 PrimaryButton(title: model.busy ? T("Nello schaut sich um") : T("Auswerten"), isLoading: model.busy) {
-                    Task { let list = shots.compactMap { PhotoEncoder.dataURL(from: $0, maxSide: 900, quality: 0.7) }; let r = await model.scan(list); withAnimation(.schifta) { ideas = r } }
+                    Task { let list = shots.compactMap { PhotoEncoder.dataURL(from: $0, maxSide: 900, quality: 0.7) }; let r = await model.scan(list)
+                        // Nichts erkannt: das sagen, statt eine leere Liste zum Übernehmen zu zeigen. Sie hätte alle Räume gelöscht.
+                        if let r, r.isEmpty { model.error = T("Auf den Bildern war kein Raum zu erkennen. Mach je Raum ein Foto.") }
+                        withAnimation(.schifta) { ideas = r?.isEmpty == false ? r : nil } }
                 }
             }
         }

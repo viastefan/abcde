@@ -1,4 +1,4 @@
-import { breakFor } from "./region";
+import { breakFor, RULES } from "./region";
 import { shiftsAt } from "./workdata";
 import { berlinDateStr } from "./planist";
 import { absencePrefix } from "./planning";
@@ -143,7 +143,8 @@ export function evaluateDay(opts: {
   }
   const flags: DayEval["flags"] = [];
   if (stampedBreakMinutes < required && workMinutes > 0) flags.push("break-too-short");
-  if (net > 600) flags.push("over-10h");
+  // Die Grenze je Tag kommt aus dem Land der Firma (10, 12 oder 12,5 Stunden), der Name der Marke ist älter.
+  if (net > RULES[opts.settings.country || "DE"].dayMax * 60) flags.push("over-10h");
   return {
     date: opts.date,
     userEmail: opts.userEmail,

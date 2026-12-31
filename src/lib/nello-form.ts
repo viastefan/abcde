@@ -406,6 +406,8 @@ function answer(field: string, text: string, c: Ctx, now: Date, have: Fields, to
     if (field === "kind") return (JOB_KINDS as readonly string[]).includes(low) ? low : jobKindIn(low);
     if (field === "spots") { const n = peopleIn(low) ?? num(low); return n && n >= 1 && n <= 20 ? Math.round(n) : undefined; }
     if (field === "amount") { const n = payIn(low).amount ?? num(low); return n && n >= 15 && n <= 20_000 ? n : undefined; }
+    // „nichts" ist eine Antwort, „Keine Haustiere reinlassen" dagegen eine Notiz: nur die nackte Verneinung zählt.
+    if (field === "note" && /^(nein|nö|nichts|nichts besonderes|nothing|no|none|nie|nic|нет|ничего)[.!]?$/u.test(low)) return ({ de: "Nichts Besonderes", en: "Nothing special", pl: "Nic szczególnego", ru: "Ничего особенного" } as Record<string, string>)[c.lang] || "Nichts Besonderes";
     if (field === "note") return tidy(t).length >= RESULT_MIN ? cap(tidy(t)).slice(0, 600) : undefined;
   }
   switch (field) {

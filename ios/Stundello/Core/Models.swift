@@ -175,6 +175,10 @@ struct MeUser: Decodable, Equatable {
     var avatarUrl: String?
     /// "lead" (führt eine Firma) oder "solo".
     var role: String?
+    /// Eigene Ordnung von „Heute" (Views/HomeBoard.swift).
+    var home: HomeLayouts? = nil
+    /// Der erste Avatar, den der Server aus dem Namen macht. Steht er noch da, hat die Person kein eigenes Bild gewählt.
+    var avatarGuess: String?
 }
 
 struct OKResponse: Decodable {
@@ -209,6 +213,8 @@ struct ShiftApproval: Decodable, Equatable {
     var comment: String?
 }
 
+struct ShiftStampRef: Decodable { var id: String }
+
 struct Shift: Decodable, Identifiable, Equatable {
     var id: String
     /// "running" | "paused" | "done"
@@ -225,10 +231,14 @@ struct Shift: Decodable, Identifiable, Equatable {
     var earlyReason: String?
     var lateEntry: Bool?
     var offline: Bool?
+    /// Tipps mit eigener Kennung, die der Server schon kennt (OfflineStamps.swift).
+    var stamps: LossyList<ShiftStampRef>?
 
     static func == (lhs: Shift, rhs: Shift) -> Bool {
         lhs.id == rhs.id && lhs.status == rhs.status && lhs.startAt == rhs.startAt && lhs.endAt == rhs.endAt
             && (lhs.breaks?.items ?? []) == (rhs.breaks?.items ?? []) && lhs.label == rhs.label
+            // Auch der Stand der Freigabe zählt: sonst blieb „Freigegeben" oder „Zurückgegeben" aus, bis sich etwas anderes änderte.
+            && lhs.approval == rhs.approval && lhs.breakMinutesFixed == rhs.breakMinutesFixed && lhs.note == rhs.note
     }
 
     var isRunning: Bool { status == "running" }
@@ -290,6 +300,13 @@ struct StartRefusal: Decodable {
     var limitM: Double?
     var lead: Bool?
     var date: String?
+
+    static func read(_ data: Data, _ http: HTTPURLResponse) -> StartRefusal? {
+        guard http.statusCode == 409 else { return nil }
+        return try? JSONDecoder().decode(StartRefusal.self, from: data)
+    }
+    /// Zu weit weg oder ohne Standort: ein frischer Punkt kann das ändern.
+    var asksForPoint: Bool { reason == "too-far" || reason == "need-location" }
 }
 
 /// Was `FarStartSheet` zeigt: „too-far", „need-location" oder „not-today".
@@ -373,6 +390,11 @@ struct SchiftaTask: Decodable, Identifiable, Equatable {
     var via: String?
     /// Die Leitung verlangt ein Foto (Stefan, 26.12.2026, 22:48).
     var needsPhoto: Bool?
+    /// Wer sie angelegt hat: eigene Aufgaben darf man selbst wieder löschen.
+    var createdBy: String?
+    /// Gemeldete Probleme zu dieser Aufgabe, offene und gelöste.
+    var issues: LossyList<TaskProblem>?
+    var openIssues: [TaskProblem] { (issues?.items ?? []).filter { $0.resolvedAt == nil } }
     /// Ohne Foto nicht abgeben. Soll-Bilder zählen nicht, nach einer Rückgabe nur neue. Gleich wie `photoMissing` auf dem Server.
     var photoMissing: Bool {
         guard needsPhoto == true else { return false }
@@ -398,8 +420,12 @@ struct SchiftaTask: Decodable, Identifiable, Equatable {
     }
 
     static func == (lhs: SchiftaTask, rhs: SchiftaTask) -> Bool {
-        lhs.id == rhs.id && lhs.title == rhs.title && lhs.date == rhs.date && lhs.dueTime == rhs.dueTime
-            && lhs.completedAt == rhs.completedAt && lhs.finishedAt == rhs.finishedAt && lhs.seenAt == rhs.seenAt && lhs.review == rhs.review && lhs.areaList == rhs.areaList && lhs.room == rhs.room && lhs.priority == rhs.priority && lhs.needsPhoto == rhs.needsPhoto
+        // In Stücken: als eine lange Kette rechnet der Übersetzer zu lange daran.
+        guard lhs.id == rhs.id, lhs.title == rhs.title, lhs.date == rhs.date, lhs.dueTime == rhs.dueTime else { return false }
+        guard lhs.note == rhs.note, lhs.forEmail == rhs.forEmail, lhs.siteName == rhs.siteName, lhs.priority == rhs.priority else { return false }
+        guard lhs.completedAt == rhs.completedAt, lhs.finishedAt == rhs.finishedAt, lhs.seenAt == rhs.seenAt, lhs.review == rhs.review else { return false }
+        guard lhs.needsPhoto == rhs.needsPhoto, lhs.room == rhs.room, lhs.issues == rhs.issues else { return false }
+        return lhs.areaList == rhs.areaList
     }
 
     var isHigh: Bool { priority == "hoch" }
@@ -415,10 +441,22 @@ struct SchiftaTask: Decodable, Identifiable, Equatable {
     var isComplete: Bool { totalCount > 0 && doneCount == totalCount }
 }
 
+/// Problem an einer Aufgabe, von der Kraft oder der Leitung gemeldet (`action: "issue"`).
+struct TaskProblem: Decodable, Identifiable, Equatable {
+    var id: String
+    var text: String
+    var areaId: String?
+    var by: String?
+    var byEmail: String?
+    var at: String?
+    var resolvedAt: String?
+}
+
 struct TaskReview: Decodable, Equatable {
     var state: String?
     var at: String?
     var by: String?
+    var byEmail: String?
     var stars: Int?
     var text: String?
     var points: Int?
@@ -537,6 +575,19 @@ extension AppState {
         case .worker: return roleWord(memberRole: company?.myMemberRole)
         }
     }
+
+    /// Darf ich den Zugang dieser Person beenden? Den Inhaber entfernt niemand, andere Admins nur der Inhaber, sich selbst keiner
+    /// (Regel am Server). Sonst stünde da eine Taste, die nie geht.
+    func mayEnd(_ m: Member) -> Bool {
+        let mail = m.email.lowercased()
+        guard lens == .admin, mail != me?.email.lowercased(), mail != company?.company?.ownerEmail?.lowercased() else { return false }
+        return company?.isOwner == true || !(m.memberRole == "admin" || m.role == "lead")
+    }
+
+    /// Wer die geplanten Einsätze einer Person übernehmen kann.
+    func heirs(of m: Member) -> [(email: String, name: String)] {
+        (company?.members?.items ?? []).filter { $0.memberRole != "client" && $0.accessState != "ausstehend" && $0.id != m.id }.map { (email: $0.email, name: $0.displayName) }
+    }
 }
 
 struct CompanyInfo: Decodable, Equatable {
@@ -596,6 +647,18 @@ struct CompanyResponse: Decodable {
     var freelance: Bool?
     /// Schalter auf dem Server (lib/market-switch.ts). Nur ein klares Nein blendet ihn aus.
     var market: Bool?
+    /// Offene Einladungen an meine Adresse, solange ich in keiner Firma bin.
+    var pendingInvites: LossyList<OpenInvite>?
+}
+
+/// Einladung, die auf mich wartet (`GET api/company`). Annehmen: `POST api/invite/<token>`.
+struct OpenInvite: Decodable, Equatable, Identifiable {
+    var token: String
+    var companyName: String
+    var inviterName: String?
+    /// "worker" | "client" | "admin"
+    var role: String?
+    var id: String { token }
 }
 
 /// Objekt-Datensatz aus `/api/sites` (Adresse, Hinweis).
@@ -719,6 +782,9 @@ struct AnnItem: Decodable, Identifiable, Equatable {
     /// Überschrift, sonst die ersten Worte.
     var heading: String { (title?.isEmpty == false ? title : nil) ?? String((body ?? "").prefix(80)) }
 
+    /// Überschrift und Text, zum Kopieren und Weitergeben.
+    var fullText: String { [title ?? "", body ?? ""].filter { !$0.isEmpty }.joined(separator: "\n") }
+
     /// Wartet auf meine Bestätigung.
     var isNew: Bool { needsMe == true && readAt == nil }
 }
@@ -744,7 +810,11 @@ struct ChatThreadResponse: Decodable {
 
 struct ChatSendResponse: Decodable {
     var message: ChatMessage?
+    /// „Ich bin krank" erkannt (feste Regeln am Server, kein Sprachmodell): nur ein Vorschlag an die Person selbst.
+    var sick: ChatSick?
 }
+
+struct ChatSick: Decodable, Equatable { var from: String; var to: String }
 
 // MARK: - Eingang
 
@@ -807,7 +877,7 @@ struct OverviewPlan: Decodable, Equatable {
 }
 
 /// Heute schon gearbeitet: daran sieht die App, ob jemand angetreten ist.
-struct OverviewShift: Decodable, Equatable { var startAt: String?; var endAt: String?; var label: String? }
+struct OverviewShift: Decodable, Equatable { var startAt: String?; var endAt: String?; var label: String?; var breakMinutes: Double? }
 
 struct OverviewOpenTask: Decodable, Equatable {
     var id: String?
@@ -826,6 +896,7 @@ struct OverviewMember: Decodable, Identifiable, Equatable {
     static func == (lhs: OverviewMember, rhs: OverviewMember) -> Bool {
         lhs.email == rhs.email && lhs.name == rhs.name && lhs.active == rhs.active
             && (lhs.todayPlan?.items ?? []) == (rhs.todayPlan?.items ?? [])
+            && (lhs.todayShifts?.items ?? []) == (rhs.todayShifts?.items ?? [])
             && (lhs.openTasks?.items ?? []) == (rhs.openTasks?.items ?? [])
     }
 

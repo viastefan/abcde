@@ -2,10 +2,11 @@ import { logged, von } from "@/lib/logged";
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
-import { companyOfUser } from "@/lib/company";
+import { companyMembers, companyOfUser } from "@/lib/company";
 import { notifyUser } from "@/lib/notify";
 import { companyTasks, listPlans } from "@/lib/plans";
 import { currentUser } from "@/lib/session";
+import { bookedAt, planCrew } from "@/lib/site-crew";
 import { listJson, putJson } from "@/lib/store";
 import type { Company, JobSite, StoredUser } from "@/lib/types";
 
@@ -41,11 +42,10 @@ async function context(siteName: string) {
   const site = company?.sites?.find((s) => norm(s.name) === norm(siteName));
   if (!company || !site) return { error: NextResponse.json({ error: "Objekt nicht gefunden." }, { status: 404 }) } as const;
   const [plans, tasks] = await Promise.all([listPlans(company.id), companyTasks(company.id)]);
-  const crew = new Set<string>();
-  for (const p of plans) if (p.siteId === site.id || norm(p.siteName) === norm(site.name)) crew.add(norm(p.assigneeEmail));
-  for (const t of tasks) if (norm(t.siteName) === norm(site.name) && t.forEmail) crew.add(norm(t.forEmail));
+  const crew = planCrew(site, plans, tasks);
   const isLead = me.role === "lead";
-  if (!isLead && !crew.has(norm(me.email))) return { error: NextResponse.json({ error: "Du bist diesem Objekt nicht zugeordnet." }, { status: 403 }) } as const;
+  // Auch mit einem einzelnen Einsatz gehört man dazu (31.12.2026).
+  if (!isLead && !crew.has(norm(me.email)) && !(await bookedAt(company.id, me.email, site))) return { error: NextResponse.json({ error: "Du bist diesem Objekt nicht zugeordnet." }, { status: 403 }) } as const;
   return { me, company, site, crew, isLead } as { me: StoredUser; company: Company; site: JobSite; crew: Set<string>; isLead: boolean };
 }
 
@@ -75,7 +75,10 @@ async function runPost(req: Request) {
     at: new Date().toISOString(),
   };
   await putJson(`${prefix(ctx.company.id, ctx.site.id)}${note.id}.json`, note);
-  const recipients = new Set<string>([...ctx.crew, norm(ctx.company.ownerEmail)]);
+  // Bescheid bekommen auch die, die hier nur mit einem einzelnen Einsatz stehen.
+  const rest = (await companyMembers(ctx.company.id)).filter((m) => (m.memberRole || "worker") !== "client" && !ctx.crew.has(norm(m.email)));
+  const booked = await Promise.all(rest.map(async (m) => ((await bookedAt(ctx.company.id, m.email, ctx.site).catch(() => false)) ? norm(m.email) : "")));
+  const recipients = new Set<string>([...ctx.crew, ...booked.filter(Boolean), norm(ctx.company.ownerEmail)]);
   recipients.delete(norm(ctx.me.email));
   await Promise.all(
     [...recipients].map((email) =>

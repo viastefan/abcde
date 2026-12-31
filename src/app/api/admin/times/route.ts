@@ -1,6 +1,7 @@
 import { OWN_CASE_TEXT, ownCase } from "@/lib/wage-terms";
 import { reportSource } from "@/lib/shift-check-load";
-import type { ShiftReport } from "@/lib/shift-check-report";
+import { reportLines, type ReportLine, type ShiftReport } from "@/lib/shift-check-report";
+import type { Lang } from "@/lib/i18n/core";
 import { entriesAt, shiftsAt } from "@/lib/workdata";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
@@ -57,6 +58,10 @@ export type TimeRow = {
   approval?: Shift["approval"];
   /** Schicht-Bestätigung (lib/shift-check-report.ts), nur bei offenen Zeiten, Sätze in vier Sprachen. */
   check?: ShiftReport;
+  /** Nur mit ?id=: jede geprüfte Einzelheit als Zeile, für das Blatt der Schicht. */
+  lines?: Record<Lang, ReportLine[]>;
+  /** Stand vor der Korrektur einer zurückgeschickten Zeit (lib/time-fix.ts). */
+  before?: { startAt: string; endAt: string; netMinutes: number };
   /** Erklärung der Person dazu. */
   note?: string;
   /** Eigene Zeit einer eingeladenen Leitung: entscheidet jemand anderes. */
@@ -97,13 +102,15 @@ async function companyShifts(company: Company): Promise<{ email: string; name: s
 /**
  * Zeit-Freigaben (Masterprompt 9.4): Liste aller abgeschlossenen
  * Schichten der Firma mit ihrem Freigabe-Stand. Filter: ?email=,
- * ?from=YYYY-MM-DD, ?to=YYYY-MM-DD (jeweils optional).
+ * ?from=YYYY-MM-DD, ?to=YYYY-MM-DD (jeweils optional). ?id= liefert genau
+ * eine Schicht, dann immer mit Prüfung, auch wenn sie schon entschieden ist.
  */
 export async function GET(req: Request) {
   const gate = await ownCompany();
   if ("error" in gate) return gate.error;
   const params = new URL(req.url).searchParams;
   const emailFilter = (params.get("email") || "").toLowerCase();
+  const only = params.get("id") || "";
   const from = /^\d{4}-\d{2}-\d{2}$/.test(params.get("from") || "") ? params.get("from")! : null;
   const to = /^\d{4}-\d{2}-\d{2}$/.test(params.get("to") || "") ? params.get("to")! : null;
 
@@ -112,11 +119,16 @@ export async function GET(req: Request) {
   const report = await reportSource(gate.company);
   for (const group of groups) {
     if (emailFilter && group.email.toLowerCase() !== emailFilter) continue;
-    const plan = group.shifts.some((s) => !s.approval) ? await entriesAt(gate.company.id, group.email) : [];
+    if (only && !group.shifts.some((s) => s.id === only)) continue;
+    const plan = only || group.shifts.some((s) => !s.approval) ? await entriesAt(gate.company.id, group.email) : [];
     for (const s of group.shifts) {
+      if (only && s.id !== only) continue;
       const day = berlinDateStr(s.startAt);
       if (from && day < from) continue;
       if (to && day > to) continue;
+      const check = only || !s.approval ? report(s, { plan, others: group.shifts }) : undefined;
+      const fix = s.timeFixes?.[s.timeFixes.length - 1];
+      const said = fix && (!s.checkNote || fix.at > s.checkNote.at) ? fix.reason : s.checkNote?.text;
       rows.push({
         id: s.id,
         userEmail: group.email,
@@ -132,8 +144,12 @@ export async function GET(req: Request) {
         offline: s.offline || undefined,
         lateEntry: s.lateEntry || undefined,
         approval: s.approval,
-        ...(s.approval ? {} : { check: report(s, { plan, others: group.shifts }), ...(ownCase(gate.company, gate.user.email, group.email) ? { own: true } : {}) }),
-        ...(s.checkNote ? { note: s.checkNote.text } : {}),
+        ...(check ? { check } : {}),
+        ...(check && only ? { lines: reportLines(check) } : {}),
+        ...((only || !s.approval) && ownCase(gate.company, gate.user.email, group.email) ? { own: true } : {}),
+        // Was die Person zuletzt geschrieben hat: zur Korrektur oder zu einem Hinweis.
+        ...(said ? { note: said } : {}),
+        ...(fix?.changed && !s.approval ? { before: { startAt: fix.startAt, endAt: fix.endAt, netMinutes: Math.max(0, Math.round((Date.parse(fix.endAt) - Date.parse(fix.startAt)) / 60000) - fix.breakMinutes) } } : {}),
         approvalCheck: verifyApproval(s),
         correctsShiftId: s.correctsShiftId,
         correctionReason: s.correctionReason,

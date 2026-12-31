@@ -347,7 +347,7 @@ struct AbsencesView: View {
                 Button { withAnimation(.schifta) { rulesOpen.toggle() } } label: {
                     HStack(spacing: 8) {
                         // Woher die Zahl kommt, steht gleich da (Stefan, 26.12.2026, 11:55).
-                        Text(v.confirmed == false ? T("Gesetzlicher Mindesturlaub") : T("Von der Leitung festgelegt")).font(.pt(15, .medium)).lineLimit(1)
+                        Text(v.confirmed == false ? T("Gesetzlicher Mindesturlaub") : T("Von der Leitung festgelegt")).font(.pt(15, .medium)).lineLimit(2).multilineTextAlignment(.leading)
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.down").font(.mark(12, .bold)).rotationEffect(.degrees(rulesOpen ? 180 : 0))
                     }
@@ -601,7 +601,7 @@ struct AbsenceDetail: View {
                         VStack(alignment: .leading, spacing: 6) {
                             Text(AbsencesView.range(item)).font(Typo.title).foregroundStyle(Palette.ink)
                             Text(AbsencesView.statusLabel(item.status)).font(Typo.strong).foregroundStyle(Palette.soft)
-                            if let note = item.note, !note.isEmpty { Text(note).font(Typo.body).foregroundStyle(Palette.ink).padding(.top, 4) }
+                            if let note = item.note, !note.isEmpty { Text(note).font(Typo.body).foregroundStyle(Palette.ink).textMenu(note).padding(.top, 4) }
                         }
                         Spacer(minLength: 0)
                         Image((AbsenceKindPick(rawValue: item.kind) ?? .sonstiges).image).resizable().scaledToFit().frame(width: 64, height: 64)
@@ -764,10 +764,10 @@ struct NewAbsenceSheet: View {
                                 Image(k.image).renderingMode(.template).resizable().scaledToFit().frame(width: 20, height: 20)
                                 Text(k.title).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92)
                             }
-                            .foregroundStyle(kind == k ? Palette.startGlyph : Palette.ink)
+                            .foregroundStyle(kind == k ? Palette.pickedInk : Palette.ink)
                             .padding(.horizontal, 8)
                             .frame(maxWidth: .infinity, minHeight: 50)
-                            .background(kind == k ? Palette.action : Palette.surface, in: Capsule())
+                            .background(kind == k ? Palette.picked : Palette.surface, in: Capsule())
                         }
                         .buttonStyle(PressStyle()).accessibilityAddTraits(kind == k ? .isSelected : [])
                     }
@@ -881,8 +881,8 @@ struct RangeCalendar: View {
             HStack(spacing: 8) {
                 Text(Fmt.month(month)).font(Typo.section).foregroundStyle(Palette.ink).contentTransition(.opacity)
                 Spacer()
-                step("chevron.left", T("Monat davor"), -1)
-                step("chevron.right", T("Monat danach"), 1)
+                step("chevron.backward", T("Monat davor"), -1)
+                step("chevron.forward", T("Monat danach"), 1)
             }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7), spacing: 4) {
                 ForEach(0..<7, id: \.self) { i in

@@ -15,6 +15,7 @@ import { SetupRows, type FreshData } from "./FreshSite";
 import ObjectIcon from "./ObjectIcon";
 import { WordLoader } from "./Logo";
 import PlaceCover, { type Place } from "./PlaceCover";
+import { KeyClock } from "./StartClock";
 import { useWide } from "@/lib/use-wide";
 
 export type DayCrew = { name: string; email: string; avatarUrl?: string; me?: boolean; paused?: boolean };
@@ -217,7 +218,7 @@ export default function DayCard({
             <div className="dc-obj"><ObjectIcon name={big.name} size={64} onColor mark /><span className="min-w-0"><b>{big.name}</b><span>{t("fs.new")}</span></span></div>
           </div>
           <SetupRows site={big.name} data={added} />
-          <div className="dc-start"><button type="button" onClick={() => onStartSite(big.name)} disabled={busy} className="dc-go">{busy ? <span className="shift-start-spin" aria-hidden /> : <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M8 4.9v14.2a1 1 0 0 0 1.53.85l11.2-7.1a1 1 0 0 0 0-1.7L9.53 4.05A1 1 0 0 0 8 4.9z" /></svg>}{t("plus.shift")}</button></div>
+          <div className="dc-start"><button type="button" onClick={() => onStartSite(big.name)} disabled={busy} className="dc-go">{busy ? <span className="shift-start-spin" aria-hidden /> : <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M8 4.9v14.2a1 1 0 0 0 1.53.85l11.2-7.1a1 1 0 0 0 0-1.7L9.53 4.05A1 1 0 0 0 8 4.9z" /></svg>}{t("plus.shift")}<KeyClock /></button></div>
           {freshMap && <div className="dc-map">{freshMap}</div>}
         </div>
       ) : !shift && !current && !objectName ? (
@@ -267,7 +268,7 @@ export default function DayCard({
                 <button type="button" onClick={() => { setEnding(false); (paused ? onResume : onPause)(); }} disabled={busy} className={paused ? "is-main" : ""}>
                   {paused ? t("day.resume") : t("shift.pause")}
                 </button>
-                <button type="button" onClick={() => { setEnding(true); onEnd(); }} disabled={busy} className={paused ? "" : "is-main"}>
+                <button type="button" onClick={() => { setEnding(true); onEnd(); }} disabled={busy} className="is-stop">
                   {busy && ending ? t("shift.ending") : t("shift.end")}
                 </button>
               </div>
@@ -281,6 +282,7 @@ export default function DayCard({
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M8 4.9v14.2a1 1 0 0 0 1.53.85l11.2-7.1a1 1 0 0 0 0-1.7L9.53 4.05A1 1 0 0 0 8 4.9z" /></svg>
                 )}
                 {t("plus.shift")}
+                <KeyClock />
               </button>
             </div>
           )}

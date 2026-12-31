@@ -2,7 +2,9 @@ import { NextResponse } from "next/server";
 import { readFile } from "fs/promises";
 import { currentUser } from "@/lib/session";
 import { findUser } from "@/lib/auth";
-import { companyOfUser } from "@/lib/company";
+import { isClientOf } from "@/lib/client-gate";
+import { companyOfUser, leadsCompany } from "@/lib/company";
+import { formerAt } from "@/lib/former";
 import { filesInBlob, getJson, localFilePath, readBlobFile } from "@/lib/store";
 import { belongsTo } from "@/lib/workdata";
 import type { Shift, Task } from "@/lib/types";
@@ -32,9 +34,14 @@ async function mayRead(email: string, rel: string): Promise<boolean> {
     if (owner === email.toLowerCase()) return true;
     const other = await findUser(owner);
     const theirs = other ? await companyOfUser(other) : null;
-    if (!myCompany || !other) return false;
+    if (!myCompany || isClientOf(me, myCompany)) return false;
     // Auch wer gerade einen anderen Arbeitgeber gewählt hat, gehört weiter zum Team.
-    if (theirs?.id !== myCompany.id && !other.memberships?.some((m) => m.companyId === myCompany.id)) return false;
+    if (!other || (theirs?.id !== myCompany.id && !other.memberships?.some((m) => m.companyId === myCompany.id))) {
+      // Ausgetreten oder Konto gelöscht: die Schichtfotos bleiben Unterlagen der Firma, lesen darf sie nur noch die Leitung.
+      if (kind !== "shifts" || !leadsCompany(me, myCompany) || !(await formerAt(myCompany.id, owner))) return false;
+      const kept = await getJson<Shift>(`tmax/shifts/${seg[2]}/${seg[3]}.json`);
+      return Boolean(kept) && belongsTo(myCompany.id, owner, kept!);
+    }
     if (kind !== "shifts") return true;
     // Fotos aus Schichten bei einem anderen Arbeitgeber gehen diese Firma nichts an.
     const shift = await getJson<Shift>(`tmax/shifts/${seg[2]}/${seg[3]}.json`);

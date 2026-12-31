@@ -228,6 +228,7 @@ struct DeviceDetailView: View {
     @State var res: DeviceListResponse?
     @State private var device: DeviceItem?
     @State private var missing = false
+    @State private var failed = false
     @State private var sheet: Sheet?
     @State private var askDelete = false
     @State private var estimating: String?
@@ -249,6 +250,7 @@ struct DeviceDetailView: View {
             VStack(alignment: .leading, spacing: 28) {
                 if let d = device { content(d) }
                 else if missing { EmptyState(symbol: "wrench.and.screwdriver", title: T("Dieses Gerät gibt es nicht mehr.")) }
+                else if failed { LoadFailed { Task { await load() } }.padding(.top, 80) }
                 else { SkeletonCards(count: 3, height: 130) }
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 60)
@@ -410,7 +412,7 @@ struct DeviceDetailView: View {
                         SitePicture(url: u) { Palette.fill }.frame(width: 72, height: 72).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                     }
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(x.text).font(Typo.strong).foregroundStyle(x.doneAt == nil ? Palette.ink : Palette.soft)
+                        Text(x.text).font(Typo.strong).foregroundStyle(x.doneAt == nil ? Palette.ink : Palette.soft).textMenu(x.text)
                         Text([x.byName ?? "", Loan.day(x.at)].filter { !$0.isEmpty }.joined(separator: ", ") + (x.doneAt == nil ? "" : ", " + T("repariert am %@", Loan.day(x.doneAt)))).font(Typo.small).foregroundStyle(Palette.soft)
                     }
                 }
@@ -467,7 +469,10 @@ struct DeviceDetailView: View {
     }
 
     private func load() async {
-        guard let r: DeviceListResponse = try? await state.api.get("api/devices", cacheKey: "devices") else { return }
+        // Ohne Netz gilt der gemerkte Stand; gibt es keinen, steht das da statt endlos grauer Karten.
+        let fresh: DeviceListResponse? = try? await state.api.get("api/devices", cacheKey: "devices")
+        guard let r = fresh ?? (res == nil ? state.api.cached(DeviceListResponse.self, key: "devices") : nil) else { failed = device == nil; return }
+        failed = false
         res = r
         let hit = r.devices?.items.first { $0.id == id }
         withAnimation(.schifta) { device = hit; missing = hit == nil }
@@ -571,13 +576,14 @@ struct DefectVideoPick: View {
             Button { choosing = true } label: { Label(T("Aus Fotos wählen"), systemImage: "photo.on.rectangle") }
         } label: {
             VStack(spacing: 10) {
-                if working { ProgressView().tint(.white) } else { Image(systemName: "video.fill").font(.mark(28, .bold)) }
+                if working { ProgressView().tint(Palette.ink) } else { Image(systemName: "video.fill").font(.mark(28, .bold)) }
                 Text(working ? T("Video wird vorbereitet") : T("Video aufnehmen")).font(Typo.strong)
-                Text(T("So sieht die Leitung sofort, was los ist")).font(Typo.small).opacity(0.72)
+                Text(T("So sieht die Leitung sofort, was los ist")).font(Typo.small).foregroundStyle(Palette.soft)
             }
-            .foregroundStyle(.white)
+            // Ruhige Fläche wie beim Foto darunter: blau ist nur die eine Taste unten (Stefan, 30.12.2026, 03:04).
+            .foregroundStyle(Palette.ink)
             .frame(maxWidth: .infinity).frame(height: 150)
-            .background(Palette.calm, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -751,6 +757,8 @@ struct DeviceFormSheet: View {
     @State private var note = ""
     @State private var photo: UIImage?
     @State private var reading = false
+    /// Nello konnte nicht lesen (kein Plus, kein Sprachmodell): kein Fehler, das Foto bleibt und der Rest geht von Hand.
+    @State private var byHand = false
     @State private var open = ""
     @State private var busy = false
     @State private var error: String?
@@ -766,6 +774,7 @@ struct DeviceFormSheet: View {
         FormSheet(title: existing == nil ? T("Neues Gerät") : T("Gerät ändern"), button: T("Speichern"), ready: !name.trimmingCharacters(in: .whitespaces).isEmpty && !reading, busy: busy, error: error, go: save) {
             PhotoPickCard(image: $photo, label: existing?.photoUrl == nil ? T("Foto aufnehmen") : T("Neues Foto"))
             if reading { Text(T("Nello schaut sich das Gerät an")).font(Typo.body).foregroundStyle(Palette.soft) }
+            else if byHand { Text(T("Das Foto ist dabei. Den Rest trägst du kurz selbst ein.")).font(Typo.body).foregroundStyle(Palette.soft) }
             FormHero(hint: T("Name, zum Beispiel Sauger im Keller"), text: $name)
             FormCard {
                 FormRow(id: "kind", symbol: "i3d-wischmop", title: T("Art"), value: kind, open: $open) {
@@ -820,7 +829,7 @@ struct DeviceFormSheet: View {
     /// Aven liest Marke, Modell und Bedienung vom Foto. Klappt das nicht, bleibt das Foto und der Rest von Hand.
     private func read(_ p: UIImage) {
         guard let url = PhotoEncoder.dataURL(from: p, maxSide: 1400, quality: 0.78) else { return }
-        reading = true; error = nil
+        reading = true; error = nil; byHand = false
         Task {
             defer { reading = false }
             do {
@@ -834,7 +843,9 @@ struct DeviceFormSheet: View {
                 if steps.isEmpty { steps = (r.steps ?? []).joined(separator: "\n") }
                 if care.isEmpty { care = (r.care ?? []).joined(separator: "\n") }
                 if safety.isEmpty { safety = r.safety ?? "" }
-            } catch { self.error = state.handle(error) }
+            } catch {
+                if let s = (error as? APIError)?.httpStatus, [402, 422, 429, 502, 503].contains(s) { byHand = true } else { self.error = state.handle(error) }
+            }
         }
     }
 

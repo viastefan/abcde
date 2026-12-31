@@ -46,7 +46,7 @@ struct EconomicsCard: View {
                             }
                             .lineLimit(1).minimumScaleFactor(0.8)
                         } else {
-                            Text(T("Preis im Vertrag fehlt")).font(.pt(20, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink).lineLimit(1)
+                            Text(T("Preis im Vertrag fehlt")).font(.pt(20, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
                         }
                     }
                     Spacer(minLength: 0)
@@ -80,7 +80,7 @@ struct EconomicsSheet: View {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("Wirtschaftlichkeit")).sheetTitle()
-                    Text(site + ", " + T("letzte 30 Tage")).font(Typo.body).foregroundStyle(Palette.soft).lineLimit(1)
+                    Text(site + ", " + T("letzte 30 Tage")).font(Typo.body).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                 }
                 head
                 VStack(spacing: 10) {
@@ -113,7 +113,7 @@ struct EconomicsSheet: View {
                 switch p {
                 case .price: PriceSheet(siteId: siteId, contract: detail.file?.contract, reload: reload)
                 case .labor: LaborSheet(detail: detail)
-                case .wish: WishSheet(e: e, hours: detail.numbers?.hours ?? 0, shifts: detail.numbers?.shifts ?? 0)
+                case .wish: WishSheet(e: e, hours: detail.numbers?.hours ?? 0, shifts: e.visits ?? detail.numbers?.shifts ?? 0)
                 }
             }
             .presentationDetents(p == .labor ? [.medium, .large] : [.fraction(0.66), .large]).schiftaSheet()
@@ -205,7 +205,9 @@ private struct PriceSheet: View {
     private var number: Double? {
         let t = amount.trimmingCharacters(in: .whitespaces)
         // „1.250,50" und „1250.50" meinen dasselbe.
-        let plain = t.contains(",") ? t.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".") : t
+        // Ein Punkt vor genau drei Ziffern trennt Tausender: „1.250" sind 1250 €, nicht 1,25 €.
+        let thousands = t.range(of: #"^\d{1,3}(\.\d{3})+$"#, options: .regularExpression) != nil
+        let plain = t.contains(",") || thousands ? t.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".") : t
         return Double(plain).flatMap { $0 >= 0 ? $0 : nil }
     }
 
@@ -294,7 +296,7 @@ private struct LaborSheet: View {
                                         GeometryReader { g in Capsule().fill(Palette.ink.opacity(0.07)).overlay(alignment: .leading) { Capsule().fill(Palette.calm).frame(width: max(6, g.size.width * c / top)) } }.frame(height: 6)
                                     }
                                     Text(l.rate.map { hours(l.hours) + " × " + Money.eur($0) } ?? hours(l.hours) + ", " + T("Stundenlohn fehlt")).font(.pt(14, .medium))
-                                        .foregroundStyle(l.rate == nil ? Palette.danger : Palette.soft).lineLimit(1)
+                                        .foregroundStyle(l.rate == nil ? Palette.danger : Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                                 }
                             }
                             .padding(.horizontal, 16).padding(.vertical, 13)

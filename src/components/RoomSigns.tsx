@@ -15,7 +15,7 @@ const SMark = ({ className }: { className?: string }) => <svg className={classNa
 /** Die Bühne: das echte Schild (gleicher Aufbau wie signs-pdf.ts) und daneben das Handy, das es gerade gescannt hat. */
 function Buehne({ room, site, code }: { room: string; site: string; code: string }) {
   const { t } = useT();
-  const q = signQr(`https://www.stundello.de/r/${code}`), h = 5.4;
+  const q = signQr(`https://stundello.com/r/${code}`), h = 5.4;
   return (
     <div className="rs-buehne" aria-hidden>
       <div className="rs-schild">

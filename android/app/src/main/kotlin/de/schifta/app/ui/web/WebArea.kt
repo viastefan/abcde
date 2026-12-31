@@ -65,15 +65,21 @@ import de.schifta.app.R
 import de.schifta.app.ui.Intents
 import de.schifta.app.ui.MainViewModel
 import de.schifta.app.ui.UiText
+import de.schifta.app.ui.admin.RegionSheet
+import de.schifta.app.ui.components.BirthSheet
+import de.schifta.app.ui.components.CountrySheet
+import de.schifta.app.ui.components.FileSheet
 import de.schifta.app.ui.components.LoadingBox
 import de.schifta.app.ui.components.Page
 import de.schifta.app.ui.components.PrimaryButton
 import de.schifta.app.ui.components.QuietButton
 import de.schifta.app.ui.components.ScreenPadding
 import de.schifta.app.ui.components.VSpace
+import de.schifta.app.ui.components.mimeOf
 import de.schifta.app.ui.home.appLocale
 import de.schifta.app.ui.home.rememberLocationGate
 import de.schifta.app.ui.theme.Schifta
+import de.schifta.app.ui.toUiText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -102,6 +108,9 @@ fun WebAreaPage(vm: MainViewModel, title: String, query: String, onClose: () -> 
         var failed by remember { mutableStateOf(false) }
         val files = remember { FilePick() }
         var geoAsk by remember { mutableStateOf<((Boolean) -> Unit)?>(null) }
+        // Geladene PDF oder Tabelle: ansehen oder weitergeben (L8). Bilder gehen gleich auf.
+        var got by remember { mutableStateOf<File?>(null) }
+        got?.let { file -> FileSheet(file) { got = null } }
 
         val picker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             files.finish(result.resultCode == Activity.RESULT_OK, result.data)
@@ -111,6 +120,9 @@ fun WebAreaPage(vm: MainViewModel, title: String, query: String, onClose: () -> 
             geoAsk?.invoke(false)
             geoAsk = null
         })
+
+        // Geburtsdatum, Geburtsland und Bundesland: statt der Auswahl des Browsers unsere großen Räder (Stefan, 31.12.2026, 13:33).
+        var wheel by remember { mutableStateOf<WheelAsk?>(null) }
 
         val locale = appLocale().language
         val web = remember {
@@ -124,6 +136,7 @@ fun WebAreaPage(vm: MainViewModel, title: String, query: String, onClose: () -> 
                     onReady = { ready = true },
                     onFailed = { failed = true },
                     onGone = { run++ },
+                    onFile = { file -> if (mimeOf(file).startsWith("image/")) show(context, vm, file) else got = file },
                     onPick = { callback, params ->
                         files.start(context, callback, params) { intent ->
                             try {
@@ -134,6 +147,7 @@ fun WebAreaPage(vm: MainViewModel, title: String, query: String, onClose: () -> 
                             }
                         }
                     },
+                    onWheel = { wheel = it },
                     onGeo = { answer ->
                         geoAsk = answer
                         gate.run { allowed ->
@@ -160,6 +174,20 @@ fun WebAreaPage(vm: MainViewModel, title: String, query: String, onClose: () -> 
                     it.stopLoading()
                     it.destroy()
                 }
+            }
+        }
+
+        wheel?.let { ask ->
+            val put: (String) -> Unit = { v ->
+                wheel = null
+                web?.evaluateJavascript("window.__radSetzen&&window.__radSetzen(" + org.json.JSONObject.quote(v) + ")", null)
+            }
+            when (ask.kind) {
+                "geburt" -> BirthSheet(ask.value, onDismiss = { wheel = null }, onDone = put)
+                "land" -> CountrySheet(stringResource(R.string.wheel_birth_land), ask.value, onDismiss = { wheel = null }, onDone = put)
+                // Die Region gilt für die ganze Seite: nach dem Speichern lädt sie neu.
+                "region" -> RegionSheet(vm, onDismiss = { wheel = null }, onSaved = { web?.reload() })
+                else -> Unit
             }
         }
 
@@ -208,6 +236,9 @@ fun WebAreaPage(vm: MainViewModel, title: String, query: String, onClose: () -> 
     }
 }
 
+/** Ein Feld der Seite möchte ein großes Rad: [kind] „geburt" (1990-05-12), „land" (deutscher Name) oder „region". */
+private data class WheelAsk(val kind: String, val value: String)
+
 /** Die Seiten brauchen eine WebView ab Version 111 (2023). Ältere zeigen nur Bruchstücke, dann lieber ein klarer Hinweis. */
 private fun webIsCurrent(): Boolean {
     val version = runCatching { WebView.getCurrentWebViewPackage()?.versionName }.getOrNull() ?: return true
@@ -220,8 +251,10 @@ private fun webIsCurrent(): Boolean {
  * (Auftrag, Profil, Gewerbe …) schließen, erst dann die eigene Zurück-Taste des Bereichs, sonst den Bereich verlassen.
  */
 private const val BACK_JS =
-    "(function(){var d=[].slice.call(document.querySelectorAll('[role=dialog][aria-modal=true]')).filter(function(x){return x.style.pointerEvents!=='none'});" +
-    "var t=d[d.length-1];if(t){var c=t.querySelector('button[aria-label=\"Eine Ebene zurück\"]')||t.querySelector('button.sheet-x')||t.querySelector('button[aria-label=\"Schließen\"]');if(c){c.click();return 1}}" +
+    "(function(){var d=[].slice.call(document.querySelectorAll('[role=dialog][aria-modal=true],[role=alertdialog][aria-modal=true]')).filter(function(x){return x.style.pointerEvents!=='none'});" +
+    "var t=d[d.length-1];if(t){var c=t.querySelector('button[aria-label=\"Eine Ebene zurück\"]')||t.querySelector('button.sheet-x')||t.querySelector('button[aria-label=\"Schließen\"]');if(c){c.click();return 1}" +
+    // Eine Rückfrage ohne X (NativeConfirm) schließt wie am Rechner mit Escape, nie gleich der ganze Bereich.
+    "document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return 1}" +
     "var b=document.querySelector('.embed-back');if(b){b.click();return 1}return 0})()"
 
 /** Sitzung und Sprache mitgeben, dann laden. */
@@ -250,7 +283,9 @@ private fun build(
     onReady: () -> Unit,
     onFailed: () -> Unit,
     onGone: () -> Unit,
+    onFile: (File) -> Unit,
     onPick: (ValueCallback<Array<Uri>>, WebChromeClient.FileChooserParams) -> Boolean,
+    onWheel: (WheelAsk) -> Unit,
     onGeo: ((Boolean) -> Unit) -> Unit,
 ): WebView {
     val web = WebView(context)
@@ -274,7 +309,7 @@ private fun build(
         scope.launch {
             val result = vm.downloadFile(url)
             val file = result.getOrNull()
-            if (file == null) vm.say(UiText.Res(R.string.file_failed)) else show(context, vm, file)
+            if (file == null) vm.say(result.exceptionOrNull()?.toUiText() ?: UiText.Res(R.string.file_failed)) else onFile(file)
         }
     }
 
@@ -290,12 +325,30 @@ private fun build(
                     val file = runCatching {
                         vm.newSharedFile(name).apply { writeBytes(Base64.decode(data.substringAfter(','), Base64.DEFAULT)) }
                     }.getOrNull()
-                    launch(Dispatchers.Main) { if (file == null) vm.say(UiText.Res(R.string.file_failed)) else show(context, vm, file) }
+                    launch(Dispatchers.Main) { if (file == null) vm.say(UiText.Res(R.string.file_failed)) else onFile(file) }
                 }
             }
         },
         "SchiftaDateien",
     )
+    // Dieselbe Sicherung für die Räder. Angetippte Felder erkennt die Seite an `data-rad`, das Geburtsdatum auch an `autocomplete=bday`.
+    web.addJavascriptInterface(
+        object {
+            @JavascriptInterface
+            fun open(key: String, kind: String, value: String) {
+                if (key == token && kind in listOf("geburt", "land", "region")) web.post { onWheel(WheelAsk(kind, value.take(80))) }
+            }
+        },
+        "StundelloRad",
+    )
+    val wheels = """
+        (function(){if(window.__rad)return;window.__rad=1;var k='$token',now=null;
+        function hit(t){if(!t||!t.closest)return null;var e=t.closest('[data-rad]')||t.closest('input[type=date][autocomplete=bday]');if(!e||e.disabled||e.readOnly)return null;return{e:e,k:e.getAttribute('data-rad')||'geburt'}}
+        function halt(ev){var h=hit(ev.target);if(h&&h.k!=='region')ev.preventDefault()}
+        document.addEventListener('mousedown',halt,true);
+        document.addEventListener('click',function(ev){var h=hit(ev.target);if(!h)return;ev.preventDefault();ev.stopPropagation();now=h.k==='region'?null:h.e;if(h.e.blur)h.e.blur();StundelloRad.open(k,h.k,h.e.value||'')},true);
+        window.__radSetzen=function(v){var f=now;now=null;if(!f)return;Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(f,v);f.dispatchEvent(new Event('input',{bubbles:true}));f.dispatchEvent(new Event('change',{bubbles:true}))};})()
+    """.trimIndent()
     val hook = """
         (function(){if(window.__sd)return;window.__sd=1;var m={},k='$token',o=URL.createObjectURL;
         URL.createObjectURL=function(b){var u=o.call(URL,b);if(b instanceof Blob){m[u]=b;setTimeout(function(){delete m[u]},600000)}return u};
@@ -309,15 +362,18 @@ private fun build(
     web.webViewClient = object : WebViewClient() {
         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
             view.evaluateJavascript(hook, null)
+            view.evaluateJavascript(wheels, null)
         }
 
         override fun onPageCommitVisible(view: WebView, url: String?) {
             view.evaluateJavascript(hook, null)
+            view.evaluateJavascript(wheels, null)
             onReady()
         }
 
         override fun onPageFinished(view: WebView, url: String?) {
             view.evaluateJavascript(hook, null)
+            view.evaluateJavascript(wheels, null)
             onReady()
         }
 
@@ -399,7 +455,7 @@ private fun build(
 }
 
 private fun show(context: Context, vm: MainViewModel, file: File) {
-    val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension.lowercase()) ?: "application/octet-stream"
+    val mime = mimeOf(file)
     if (!Intents.openFile(context, file, mime) && !Intents.shareFile(context, file, mime, file.name)) vm.say(UiText.Res(R.string.file_failed))
 }
 

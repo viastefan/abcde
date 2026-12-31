@@ -13,7 +13,14 @@ struct TasksView: View {
     private var today: [SchiftaTask] { state.tasks.filter { $0.date == todayKey && !(state.lens == .admin && $0.stage == .waiting) } }
     /// Früher abgegeben, aber noch ohne Entscheidung: die Person sieht, dass es noch läuft.
     private var stillWaiting: [SchiftaTask] { state.lens == .admin ? [] : state.tasks.filter { ($0.date ?? "") < todayKey && $0.stage == .waiting && ($0.date ?? "") >= Fmt.dayKey(Date().addingTimeInterval(-7 * 86400)) } }
-    private var overdue: [SchiftaTask] { state.tasks.filter { ($0.date ?? "") < todayKey && !$0.isComplete } }
+    /// Alles abgehakt, aber nie abgegeben, verschwand am nächsten Tag für beide Seiten. Eine Woche lang steht es jetzt hier.
+    private var overdue: [SchiftaTask] {
+        let week = Fmt.dayKey(Date().addingTimeInterval(-7 * 86400))
+        return state.tasks.filter { t in
+            let day = t.date ?? ""
+            return day < todayKey && (!t.isComplete || (t.stage == .ready && day >= week))
+        }
+    }
     private var upcoming: [SchiftaTask] { Array(state.tasks.filter { ($0.date ?? "") > todayKey }.prefix(30)) }
 
     var body: some View {
@@ -31,9 +38,13 @@ struct TasksView: View {
             VStack(alignment: .leading, spacing: 34) {
                 let none = toReview.isEmpty && today.isEmpty && overdue.isEmpty && upcoming.isEmpty && stillWaiting.isEmpty
                 if none {
-                    // Wer Aufgaben vergibt, liest keinen Satz übers Warten: das Beispiel darunter sagt, wie es geht.
-                    EmptyState(symbol: "checklist", title: T("Keine Aufgaben"), text: state.lens == .admin ? nil : T("Sobald dir jemand eine Aufgabe gibt, steht sie hier."),
-                               say: state.lens == .client ? [] : examples)
+                    // Ging das Laden schief, steht das da, nie „Keine Aufgaben".
+                    if state.tasksFailed, state.tasks.isEmpty { LoadFailed { Task { await state.refreshTasks() } }.padding(.top, 60) }
+                    else {
+                        // Wer Aufgaben vergibt, liest keinen Satz übers Warten: das Beispiel darunter sagt, wie es geht.
+                        EmptyState(symbol: "checklist", title: T("Keine Aufgaben"), text: state.lens == .admin ? nil : T("Sobald dir jemand eine Aufgabe gibt, steht sie hier."),
+                                   say: state.lens == .client ? [] : examples)
+                    }
                 }
                 group(T("Zum Abnehmen"), toReview, tone: .today)
                 progress
@@ -55,7 +66,7 @@ struct TasksView: View {
         .refreshable { await state.refreshTasks() }
         .task { await state.refreshTasks() }
         // Ist der gewählte Stand leer geworden, zeigt die Seite wieder alles.
-        .onChange(of: todayShown.isEmpty) { _, empty in if empty { picked = nil } }
+        .onChange(of: pickedEmpty) { _, empty in if empty { picked = nil } }
     }
 
     private enum Pile: Int, CaseIterable { case open, waiting, accepted }
@@ -63,6 +74,12 @@ struct TasksView: View {
     /// Antippen zeigt in „Heute" nur diesen Stand, noch einmal antippen wieder alles.
     @State private var picked: Pile?
     private var todayShown: [SchiftaTask] { picked.map { p in today.filter { pile($0) == p } } ?? today }
+    /// Gezählt wird über den ganzen Tag: bei der Leitung stehen die abgegebenen nicht unter „Heute", sondern unter „Zum Abnehmen".
+    /// Vorher sprang die Kachel „In Prüfung" bei ihr sofort zurück, der Tipp tat nichts.
+    private var pickedEmpty: Bool {
+        guard let p = picked else { return false }
+        return !state.tasks.contains { $0.date == todayKey && pile($0) == p }
+    }
 
     /// Der Tag in drei kleinen Kacheln (Stefan, 26.12.2026, 10:08): offen, in Prüfung, abgenommen. Die, um die es gerade
     /// geht, leuchtet im Verlauf der App; der Balken zeigt ihren Anteil am Tag.
@@ -132,7 +149,8 @@ struct TasksView: View {
     /// Die Leitung sieht alle Aufgaben der Firma, darum steht dabei, wer sie hat.
     private func assigneeName(_ task: SchiftaTask) -> String? {
         guard state.lens == .admin, let email = task.forEmail?.lowercased() else { return nil }
-        return state.company?.members?.items.first { $0.email.lowercased() == email }?.displayName
+        guard let name = state.company?.members?.items.first(where: { $0.email.lowercased() == email })?.displayName else { return nil }
+        return Who.shown(name, email)
     }
 }
 

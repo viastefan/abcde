@@ -8,6 +8,8 @@ import { holidaysOf } from "./holidays";
 import { stateName, STATES, type Country, type Region } from "./region";
 
 export const WISSEN_STAND = "15. Dezember 2026";
+/** Derselbe Tag, für die anderen Sprachen. Immer zusammen ändern. */
+export const WISSEN_STAND_ISO = "2026-12-15";
 
 export type RuleCard = { id: string; icon: string; title: string; value: string; text: string; source: string; url: string };
 

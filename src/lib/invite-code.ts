@@ -4,7 +4,9 @@
  * tritt der Firma bei, ohne zweite Mail.
  *
  * Sicherheit:
- * - Der Code gehört zu genau einer Einladung und zu der Adresse, an die sie ging. Ohne Einladungs-Link gilt er nicht.
+ * - Der Code gehört zu genau einer Einladung und zu der Adresse, an die sie ging. Seit 31.12.2026 (M15) gilt er auch ohne den Link:
+ *   beim Anmelden mit genau dieser Adresse (nur für neue Konten) und bei „Ich bin angestellt" für ein Konto mit dieser Adresse.
+ *   Die Grenzen unten gelten auf allen Wegen zusammen.
  * - Gespeichert wird nur der Hash (HMAC mit AUTH_SECRET über Link, Salz und Code), in einem eigenen Datensatz
  *   neben der Einladung. Keine Schnittstelle gibt ihn aus, auch nicht an die Leitung: sie kennt den Link, aber
  *   nie den Code.
@@ -17,9 +19,11 @@
  *   nie ein bestehendes Konto.
  */
 import { createHmac, randomBytes, randomInt, timingSafeEqual } from "crypto";
+import { recordAudit } from "./audit";
+import { acceptInvite, inviteByToken, pendingInvitesFor } from "./invites";
 import { rateLimitCheck, rateLimitHit } from "./ratelimit";
 import { deleteJson, getJson, putJson } from "./store";
-import type { CompanyInvite } from "./types";
+import type { Company, CompanyInvite, StoredUser } from "./types";
 
 type InviteCodeRecord = {
   email: string;
@@ -97,4 +101,40 @@ export async function checkInviteCode(invite: CompanyInvite, code: string): Prom
 /** Code einlösen: danach gilt er nicht mehr. */
 export async function dropInviteCode(token: string): Promise<void> {
   await deleteJson(path(token)).catch(() => undefined);
+}
+
+/** Zu welcher offenen Einladung an diese Adresse gehört der Code? null: es gibt gar keine Einladung mit Code. */
+export async function openInviteByCode(email: string, code: string): Promise<{ ok: true; token: string } | { ok: false; locked: boolean } | null> {
+  let seen = false, locked = false;
+  for (const p of await pendingInvitesFor(email)) {
+    const invite = await inviteByToken(p.token);
+    if (!invite || !(await inviteHasCode(invite))) continue;
+    seen = true;
+    const check = await checkInviteCode(invite, code);
+    if (check.ok) return { ok: true, token: invite.token };
+    if (check.reason === "locked") locked = true;
+  }
+  return seen ? { ok: false, locked } : null;
+}
+
+/**
+ * Angemeldet und den Code aus der Einladungs-Mail in der App eingetippt (M15): beitreten mit der Rolle der Einladung. Die Adresse ist
+ * durch die Anmeldung schon bewiesen, der Code sagt nur, welche Einladung gemeint ist.
+ */
+export async function joinByMailCode(user: StoredUser, code: string, source?: unknown): Promise<{ ok: true; company: Company } | { ok: false; locked: boolean } | null> {
+  const hit = await openInviteByCode(user.email, code);
+  if (!hit || !hit.ok) return hit;
+  const done = await acceptInvite(user, hit.token, source);
+  if (!done.ok) return { ok: false, locked: false };
+  await dropInviteCode(hit.token);
+  if (!done.alreadyMember) {
+    await recordAudit({
+      actorEmail: user.email,
+      actorName: user.name,
+      targetEmail: done.company.ownerEmail,
+      action: "company.join-link",
+      summary: `${user.name} ist „${done.company.name}" mit dem Code aus der Einladungs-Mail beigetreten (${done.memberRole === "client" ? "Client" : done.memberRole === "admin" ? "Admin" : "Mitarbeiter"}).`,
+    }).catch(() => undefined);
+  }
+  return { ok: true, company: done.company };
 }

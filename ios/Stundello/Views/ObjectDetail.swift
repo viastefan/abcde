@@ -7,7 +7,7 @@ import QuickLook
 struct ObjectDetailEnvelope: Decodable { var object: ObjectDetailResponse? }
 
 struct ObjectDetailResponse: Decodable {
-    struct Site: Decodable { var name: String; var address: String?; var lat: Double?; var lng: Double?; var clientEmail: String? }
+    struct Site: Decodable { var id: String?; var name: String; var address: String?; var lat: Double?; var lng: Double?; var clientEmail: String? }
     struct Person: Decodable, Identifiable, Hashable { var email: String; var name: String?; var avatarUrl: String?; var hourlyRate: Double?; var assigned: Bool?; var id: String { email }; var display: String { (name?.isEmpty == false ? name : nil) ?? email } }
     struct Progress: Decodable, Hashable { var done: Int?; var total: Int? }
     struct TaskItem: Decodable, Identifiable, Hashable { var id: String; var title: String; var date: String?; var forEmail: String?; var priority: String?; var progress: Progress? }
@@ -23,7 +23,15 @@ struct ObjectDetailResponse: Decodable {
     struct Hints: Decodable, Hashable { var access: String?; var alarmHint: String?; var materials: String?; var todo: String?; var wifiName: String?; var wifiPassword: String?; var parking: String?; var onSite: String? }
     struct File: Decodable, Hashable { var customer: Customer?; var contract: Contract?; var hints: Hints?; var demo: Bool? }
     struct Client: Decodable, Hashable { var email: String?; var name: String?; var state: String? }
-    struct Economics: Decodable, Hashable { var revenue: Double?; var labor: Double?; var laborComplete: Bool?; var margin: Double?; var marginPct: Double?; var billing: String?; var amount: Double? }
+    struct Economics: Decodable, Hashable { var revenue: Double?; var labor: Double?; var laborComplete: Bool?; var margin: Double?; var marginPct: Double?; var billing: String?; var amount: Double?
+        /// Einsätze der letzten 30 Tage; zwei Leute beim selben Termin zählen einmal.
+        var visits: Int?
+    }
+    /// Was sonst an diesem Objekt abgelegt ist: Anzahl, davon offen.
+    struct Filed: Decodable, Hashable {
+        struct Part: Decodable, Hashable { var count: Int?; var open: Int?; var at: String? }
+        var inspections: Part?; var complaints: Part?; var forms: Part?; var keys: Part?
+    }
 
     var site: Site?
     var imageUrl: String?
@@ -37,6 +45,7 @@ struct ObjectDetailResponse: Decodable {
     var file: File?
     var client: Client?
     var economics: Economics?
+    var filed: Filed?
 }
 
 struct MineEnvelope: Decodable { var mine: MineObject? }
@@ -236,10 +245,15 @@ struct ObjectDetailView: View {
     @ObservedObject private var inviteLook = InviteLook.shared
     let row: ObjectRow
     @State private var detail: ObjectDetailResponse?
+    /// Kennung am Server. Aus einer Aufgabe oder Schicht heraus ist zuerst nur der Name bekannt.
+    @State private var knownId: String?
+    private var siteId: String { detail?.site?.id ?? knownId ?? row.id }
     @State private var mine: MineObject?
     @State private var hints: ObjectDetailResponse.Hints?
     @State private var record: SiteRecord?
     @State private var loaded = false
+    /// Die Akte kam nicht an: nie Nullen zeigen, sondern sagen, woran es liegt.
+    @State private var failed = false
     @State private var sheet: Sheet?
     @State private var openTask: String?
     private struct IdBox: Identifiable { let id: String }
@@ -251,7 +265,7 @@ struct ObjectDetailView: View {
     /// Kein Bild am Objekt: das Gebäude steht frei, der Name in Tinte darunter.
     @State private var bareHero = false
 
-    private enum Sheet: String, Identifiable { case edit, task, plan, invite, money, people, end; var id: String { rawValue } }
+    private enum Sheet: String, Identifiable { case edit, task, plan, invite, money, people, hints, customer, end; var id: String { rawValue } }
     /// Vorgewählte Person beim Einteilen aus „Hinzufügen".
     @State private var planWho = ""
 
@@ -291,10 +305,11 @@ struct ObjectDetailView: View {
                 // Der Standort steht gleich unter dem Kopf (Stefan, 19.12.2026, 21:07 Uhr), flach; lange halten fährt die Karte aus.
                 mapCard
                 if isAdmin { actionRow }
-                if isAdmin { stats } else if isClient { clientCards } else { mineCards }
+                if failed { retryCard }
+                if isAdmin { if !failed || detail != nil { stats } } else if isClient { clientCards } else { mineCards }
                 if isAdmin, let e = detail?.economics { EconomicsCard(e: e) { sheet = .money } }
                 if isAdmin { customerCard }
-                if isAdmin { teamSection }
+                if isAdmin, detail != nil { teamSection }
                 upcoming
                 if isAdmin, let tasks = detail?.tasks, !tasks.isEmpty { taskSection(tasks) }
                 if isAdmin, let c = detail?.file?.contract, c.startDate != nil || !(c.scope ?? []).isEmpty || !(c.special ?? "").isEmpty { contractCard(c) }
@@ -302,7 +317,8 @@ struct ObjectDetailView: View {
                 if !isClient { FocusSection(site: row.name) }
                 OnSiteSection(site: row.name)
                 hintsCard
-                SiteDocsSection(site: row.name)
+                openLines
+                SiteDocsSection(site: row.name, filed: detail?.filed)
             }
             .padding(.horizontal, Metrics.pagePadding)
             .padding(.top, 4)
@@ -328,10 +344,11 @@ struct ObjectDetailView: View {
                     } label: {
                         HeadIcon("plus")
                     }
+                    .accessibilityLabel(T("Mehr"))
                 }
             }
         }
-        .sheet(item: $sheet, onDismiss: { Task { await load() } }) { s in
+        .sheet(item: $sheet, onDismiss: { if sheet == nil { planWho = "" }; Task { await load() } }) { s in
             Group {
                 switch s {
                 case .edit: SiteEditorSheet(existing: record ?? SiteRecord(name: row.name, address: address), onDone: {})
@@ -339,16 +356,18 @@ struct ObjectDetailView: View {
                 case .plan: CalendarNewEntrySheet(date: Date(), members: people.map { CalMember(name: $0.display, email: $0.email, role: nil) }, presetSite: row.name, presetWho: planWho) { await state.refreshSchedule() }
                 case .invite: InviteSheet(site: row.name)
                 case .people:
-                    SitePeopleSheet(siteId: row.id, site: row.name, assigned: Set(assigned.map { $0.email.lowercased() }), client: detail?.site?.clientEmail?.lowercased()) { mail in
-                        planWho = mail
+                    SitePeopleSheet(siteId: siteId, site: row.name, assigned: Set(assigned.map { $0.email.lowercased() }), client: detail?.site?.clientEmail?.lowercased()) { mail in
                         sheet = nil
-                        Task { try? await Task.sleep(for: .milliseconds(450)); sheet = .plan }
+                        // Erst das eine Blatt schließen lassen. Die Person gilt nur für dieses eine Mal.
+                        Task { try? await Task.sleep(for: .milliseconds(450)); planWho = mail; sheet = .plan }
                     }
-                case .money: if let detail { EconomicsSheet(siteId: row.id, site: row.name, detail: detail) { await load() } }
-                case .end: EndSheet(what: .site(id: row.id, name: row.name)) { dismiss() }
+                case .hints: SiteHintsSheet(siteId: siteId, hints: detail?.file?.hints)
+                case .customer: SiteCustomerSheet(siteId: siteId, customer: detail?.file?.customer)
+                case .money: if let detail { EconomicsSheet(siteId: siteId, site: row.name, detail: detail) { await load() } }
+                case .end: EndSheet(what: .site(id: siteId, name: row.name)) { dismiss() }
                 }
             }
-            .presentationDetents(s == .invite && inviteLook.sent ? [.height(430)] : Metrics.tall).schiftaSheet()
+            .modifier(DetailDetents(low: s == .invite && inviteLook.sent)).schiftaSheet()
         }
         .sheet(isPresented: $looking, onDismiss: saveLook) {
             SiteLookSheet(symbol: looks.kind(for: row.name).symbol, icon: lookIcon, color: lookColor)
@@ -422,7 +441,7 @@ struct ObjectDetailView: View {
             if !bareHero {
                 LinearGradient(stops: [.init(color: .black.opacity(0), location: 0.52), .init(color: .black.opacity(0.42), location: 1)], startPoint: .top, endPoint: .bottom)
             }
-            HStack(alignment: .bottom, spacing: 12) {
+            HStack(alignment: .center, spacing: 12) {
                 if isAdmin {
                     Button { Haptics.tap(); openLook() } label: { SiteBadge(name: row.name, size: 46, onColor: !bareHero).contentShape(Rectangle()) }
                         .buttonStyle(PressStyle()).accessibilityLabel(T("Zeichen und Farbe"))
@@ -432,16 +451,7 @@ struct ObjectDetailView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(row.name).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(bareHero ? Palette.ink : .white).lineLimit(1).minimumScaleFactor(0.7)
                         .shadow(color: .black.opacity(bareHero ? 0 : 0.35), radius: 8)
-                    if let a = address {
-                        Button { openRoute() } label: {
-                            HStack(spacing: 5) {
-                                Text(a).font(.pt(14, .semibold)).lineLimit(1)
-                                Image(systemName: "arrow.up.right").font(.mark(11, .bold))
-                            }
-                            .foregroundStyle(bareHero ? Palette.soft : .white.opacity(0.95)).frame(minHeight: 30).contentShape(Rectangle())
-                        }
-                        .buttonStyle(PressStyle()).accessibilityHint(T("Öffnet Google Maps"))
-                    }
+                    // Die Adresse steht gleich darunter an der Karte, hier nicht noch einmal.
                 }
             }
             .padding(.horizontal, bareHero ? 2 : 18).padding(.bottom, bareHero ? 6 : 18)
@@ -489,7 +499,7 @@ struct ObjectDetailView: View {
             tile("\(assigned.count)", T("Team"))
             tile("\(detail?.tasks?.filter { ($0.progress?.done ?? 0) < ($0.progress?.total ?? 1) }.count ?? row.openTasks ?? 0)", T("Offen"))
             tile(String(format: "%.0f h", detail?.numbers?.hours ?? row.weekHours), T("30 Tage"))
-            tile("\(detail?.numbers?.shifts ?? 0)", T("Einsätze"))
+            tile("\(detail?.economics?.visits ?? detail?.numbers?.shifts ?? 0)", T("Einsätze"))
         }
         .padding(.vertical, 14).padding(.horizontal, 6)
         .cardGround(26).environment(\.onCard, true)
@@ -509,7 +519,7 @@ struct ObjectDetailView: View {
         let c = detail?.file?.customer
         let client = detail?.client
         if c?.company != nil || c?.contactName != nil || client?.email != nil {
-            section(T("Auftraggeber")) {
+            section(T("Auftraggeber"), trailing: (T("Ändern"), { sheet = .customer }, nil)) {
                 Card(padding: 16) {
                     VStack(alignment: .leading, spacing: 12) {
                         HStack(spacing: 12) {
@@ -553,13 +563,10 @@ struct ObjectDetailView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 10) {
                     ForEach(assigned) { p in
-                        VStack(spacing: 6) {
-                            Avatar(name: p.display, size: 58, email: p.email, url: p.avatarUrl)
-                            Text(p.display.components(separatedBy: " ").first ?? p.display).font(.pt(14, .bold)).foregroundStyle(Palette.ink).lineLimit(1)
-                            Text(String(format: "%.1f h", hours(p.email))).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
-                            if let r = p.hourlyRate { Text(Money.eur(r) + "/h").font(.pt(14, .semibold)).foregroundStyle(Palette.faint) }
-                        }
-                        .frame(width: 76)
+                        // Ein Tipp öffnet die Karte der Person, wie überall.
+                        if let m = state.company?.members?.items.first(where: { $0.email.lowercased() == p.email.lowercased() }) {
+                            NavigationLink { PersonProfileView(member: m) } label: { face(p) }.buttonStyle(PressStyle())
+                        } else { face(p) }
                     }
                     Button { planWho = ""; sheet = .plan } label: {
                         VStack(spacing: 6) {
@@ -582,16 +589,28 @@ struct ObjectDetailView: View {
         }
     }
 
+    private func face(_ p: ObjectDetailResponse.Person) -> some View {
+        let h = hours(p.email)
+        return VStack(spacing: 6) {
+            Avatar(name: p.display, size: 58, email: p.email, url: p.avatarUrl)
+            Text(Who.short(p.display, p.email, among: assigned.map(\.display))).font(.pt(14, .bold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+            // Ohne Stunden steht nichts da statt „0,0".
+            if h > 0 { Text(String(format: "%.1f", h).replacingOccurrences(of: ".", with: ",") + " " + T("Std.")).font(.pt(14, .semibold)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8) }
+            if let r = p.hourlyRate { Text(Money.eur(r) + "/h").font(.pt(14, .semibold)).foregroundStyle(Palette.faint).lineLimit(1).minimumScaleFactor(0.8) }
+        }
+        .frame(width: 76).contentShape(Rectangle())
+    }
+
     // Nächste Einsätze
     @ViewBuilder private var upcoming: some View {
         let adminEntries = detail?.entries ?? []
         let mineNext = mine?.next ?? []
         if isAdmin ? !adminEntries.isEmpty : !mineNext.isEmpty {
-            section(isAdmin ? T("Nächste Einsätze") : T("Meine nächsten Einsätze"), trailing: isAdmin ? (T("Planen"), { sheet = .plan }) : nil, all: isAdmin ? nil : { Haptics.tap(); dismiss(); state.selectedTab = 2 }) {
+            section(isAdmin ? T("Nächste Einsätze") : T("Meine nächsten Einsätze"), trailing: isAdmin ? (T("Planen"), { sheet = .plan }, "plus") : nil, all: isAdmin ? nil : { dismiss(); state.selectedTab = 2 }) {
                 VStack(spacing: 8) {
                     if isAdmin {
                         ForEach(Array(adminEntries.prefix(8).enumerated()), id: \.element.key) { i, e in
-                            entryRow(date: e.date, from: e.startTime, to: e.endTime, who: person(e.userEmail))
+                            entryRow(date: e.date, from: e.startTime, to: e.endTime, who: person(e.userEmail), id: e.id, mail: e.userEmail)
                         }
                     } else {
                         // Nur ein Ausblick auf die nächsten sieben Tage; alles Weitere steht im Plan („Alle“).
@@ -603,31 +622,35 @@ struct ObjectDetailView: View {
                     }
                 }
                 .padding(8)
-                .cardGround(28).environment(\.onCard, true)
+                .cardGround(26).environment(\.onCard, true)
             }
         }
     }
 
     /// Ein Einsatz: Tag als Feld, Zeit, darunter was gerade gilt („Läuft bis 09:30", „Beginnt in 40 Min.", „In 3 Tagen").
     /// Ein Tipp öffnet den Einsatz mit allen Einzelheiten.
-    private func entryRow(date: String, from: String?, to: String?, who: ObjectDetailResponse.Person?) -> some View {
+    private func entryRow(date: String, from: String?, to: String?, who: ObjectDetailResponse.Person?, id: String? = nil, mail: String? = nil) -> some View {
         let d = Fmt.date(fromDayKey: date)
         let entry = state.schedule.first { $0.date == date && ($0.startTime ?? "") == (from ?? "") && ($0.label ?? $0.title ?? "").lowercased() == row.name.lowercased() }
-        return Button { if let entry { Haptics.tap(); state.noteTarget = .shift(.entry(entry)) } } label: {
+        return Button {
+            Haptics.tap()
+            // Einsätze anderer stehen nicht im eigenen Plan: die Leitung holt sie über Kennung und Person (31.12.2026, vorher tat der Tipp nichts).
+            if let id, let mail, isAdmin { state.openShift(id, mail) } else if let entry { state.noteTarget = .shift(.entry(entry)) }
+        } label: {
             HStack(spacing: 14) {
                 // Der Tag liegt weiß auf der grauen Zeile, auch heute, wie in der Schichtkarte (Stefan, 31.12.2026, 11:24: „warum ist das blau?").
                 DayTile(date: d ?? Date(), size: 52, ground: Palette.surface)
                 VStack(alignment: .leading, spacing: 1) {
                     Text([from, to].compactMap { $0 }.joined(separator: "–")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
-                    Text([who?.display, moment(date, from, to)].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                    Text([who.map { Who.shown($0.display, $0.email) }, moment(date, from, to)].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
                 }
                 Spacer(minLength: 0)
                 if let w = who { Avatar(name: w.display, size: 34, email: w.email, url: w.avatarUrl) }
                 else if let l = length(from, to) { Text(l).font(.pt(15, .semibold)).foregroundStyle(Palette.soft) }
             }
-            .padding(8).padding(.trailing, 8).background(Palette.fill, in: RoundedRectangle(cornerRadius: 24, style: .continuous)).contentShape(Rectangle())
+            .padding(8).padding(.trailing, 8).background(Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous)).contentShape(Rectangle())
         }
-        .buttonStyle(PressStyle()).disabled(entry == nil)
+        .buttonStyle(PressStyle()).disabled(entry == nil && (id == nil || mail == nil))
     }
 
     private func minutes(_ t: String?) -> Int? {
@@ -659,7 +682,7 @@ struct ObjectDetailView: View {
     /// Jede Aufgabe mit dem Gesicht der Person, Stand als Zahl und einem Tipp in die Aufgabe (Stefan, 26.12.2026, 17:11). Die leeren Ringe
     /// sahen aus wie Kästchen zum Abhaken und waren im Dunkeln kaum zu sehen.
     private func taskSection(_ tasks: [ObjectDetailResponse.TaskItem]) -> some View {
-        section(T("Aufgaben"), trailing: (T("Neu"), { sheet = .task })) {
+        section(T("Aufgaben"), trailing: (T("Neu"), { sheet = .task }, "plus")) {
             VStack(spacing: 10) {
                 ForEach(tasks.prefix(8)) { t in
                     let done = t.progress?.done ?? 0, total = max(1, t.progress?.total ?? 1), full = done >= total
@@ -671,7 +694,7 @@ struct ObjectDetailView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(t.title).font(.pt(17, .semibold)).foregroundStyle(full ? Palette.soft : Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
                                 Text([who?.components(separatedBy: " ").first ?? T("Noch niemand"), t.date.map { $0 == Fmt.dayKey(Date()) ? T("Heute") : Fmt.date(fromDayKey: $0).map { Fmt.dayShort($0) } ?? "" } ?? "", t.priority == "hoch" ? T("Wichtig") : ""].filter { !$0.isEmpty }.joined(separator: ", "))
-                                    .font(.pt(15, .medium)).foregroundStyle(t.priority == "hoch" && !full ? Spark.orange : Palette.soft).lineLimit(1)
+                                    .font(.pt(15, .medium)).foregroundStyle(t.priority == "hoch" && !full ? Spark.orange : Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                             }
                             Spacer(minLength: 8)
                             if full { Image(systemName: "checkmark").font(.mark(16, .heavy)).foregroundStyle(Palette.link).accessibilityLabel(T("Erledigt")) }
@@ -710,23 +733,42 @@ struct ObjectDetailView: View {
     @ViewBuilder private var hintsCard: some View {
         let rows = hintRows
         if !rows.isEmpty {
-            section(T("Vor Ort")) {
+            section(T("Vor Ort"), trailing: isAdmin && detail != nil ? (T("Ändern"), { sheet = .hints }, nil) : nil) {
                 VStack(spacing: 0) {
                     ForEach(Array(rows.enumerated()), id: \.offset) { i, r in
-                        HStack(alignment: .top, spacing: 12) {
-                            Image(systemName: r.0).font(.mark(14, .bold)).foregroundStyle(Palette.live).frame(width: 30, height: 30).background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(r.1).font(.pt(14, .heavy)).foregroundStyle(Palette.faint)
-                                Text(r.2 ?? "").font(Typo.body).foregroundStyle(Palette.ink).textMenu(r.2 ?? "")
+                        HStack(alignment: .firstTextBaseline, spacing: 14) {
+                            Image(systemName: r.0).font(.mark(17, .regular)).foregroundStyle(Palette.ink).frame(width: 26)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(r.1).font(Typo.small).foregroundStyle(Palette.soft)
+                                Text(r.2 ?? "").font(Typo.strong).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).textMenu(r.2 ?? "")
                             }
                             Spacer(minLength: 0)
                         }
-                        .padding(.horizontal, 14).padding(.vertical, 11)
+                        .padding(.horizontal, 16).padding(.vertical, 10)
                     }
                 }
-                .cardGround(26).environment(\.onCard, true)
+                .padding(.vertical, 4).cardGround(26).environment(\.onCard, true)
             }
         }
+    }
+
+    /// Was am Objekt noch niemand eingetragen hat, eng in einer Karte (nur Leitung): Zugang fürs Team und der Auftraggeber.
+    @ViewBuilder private var openLines: some View {
+        if isAdmin, detail != nil {
+            let noHints = detail?.file?.hints == nil
+            let c = detail?.file?.customer
+            let noCustomer = c?.company == nil && c?.contactName == nil && detail?.client?.email == nil
+            if noHints || noCustomer {
+                VStack(spacing: 0) {
+                    if noHints { openLine("key", T("Zugang und Alarm eintragen")) { sheet = .hints } }
+                    if noCustomer { openLine("person.text.rectangle", T("Auftraggeber eintragen")) { sheet = .customer } }
+                }
+                .padding(.vertical, 4).cardGround(26).environment(\.onCard, true)
+            }
+        }
+    }
+    private func openLine(_ symbol: String, _ title: String, _ go: @escaping () -> Void) -> some View {
+        Button { Haptics.tap(); go() } label: { SiteLine(symbol: symbol, title: title) }.buttonStyle(PressStyle())
     }
 
     private var hintRows: [(String, String, String?)] {
@@ -734,17 +776,17 @@ struct ObjectDetailView: View {
         var wifi: String? = nil
         if let n = h?.wifiName {
             let pw: String = h?.wifiPassword ?? ""
-            wifi = pw.isEmpty ? n : n + " · " + pw
+            wifi = pw.isEmpty ? n : n + ", " + pw
         }
         var out: [(String, String, String?)] = []
-        out.append(("key.fill", T("Zugang"), h?.access))
-        out.append(("car.fill", T("Parken"), h?.parking))
+        out.append(("key", T("Zugang"), h?.access))
+        out.append(("car", T("Parken"), h?.parking))
         out.append(("wifi", T("WLAN"), wifi))
-        out.append(("shippingbox.fill", T("Material"), h?.materials))
-        out.append(("person.fill", T("Vor Ort"), h?.onSite))
+        out.append(("shippingbox", T("Material"), h?.materials))
+        out.append(("person", T("Ansprechperson"), h?.onSite))
         out.append(("list.bullet", T("Zu tun"), h?.todo))
-        out.append(("bell.badge.fill", T("Alarm"), h?.alarmHint))
-        out.append(("info.circle.fill", T("Hinweis fürs Team"), record?.note))
+        out.append(("bell.badge", T("Alarm"), h?.alarmHint))
+        out.append(("info.circle", T("Hinweis fürs Team"), record?.note))
         return out.filter { r in !(r.2 ?? "").isEmpty }
     }
 
@@ -840,7 +882,7 @@ struct ObjectDetailView: View {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(e.name ?? e.company ?? "").font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                         Text(T("Dein Arbeitgeber")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
-                        if e.name != nil, let c = e.company { Text(c).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1) }
+                        if e.name != nil, let c = e.company { Text(c).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading) }
                     }
                     Spacer(minLength: 0)
                 }
@@ -867,57 +909,66 @@ struct ObjectDetailView: View {
         .buttonStyle(PressStyle())
     }
 
-    private var mapCard: some View {
-        VStack(spacing: 10) {
-            if let c = coordinate {
-                // Ein Tipp öffnet Google Maps, lange halten fährt die Karte größer aus, mit zwei Fingern lässt sie sich zoomen.
-                Map(initialPosition: .region(MKCoordinateRegion(center: c, latitudinalMeters: 500, longitudinalMeters: 500)), interactionModes: [.zoom]) {
-                    Annotation(row.name, coordinate: c, anchor: .bottom) { GlassPin() }.annotationTitles(.hidden)
+    /// Karte und Adresse sind EINE Kachel wie überall (M119). Ein Tipp öffnet Google Maps, lange halten fährt die Karte aus.
+    @ViewBuilder private var mapCard: some View {
+        if coordinate != nil || address != nil {
+            VStack(spacing: 0) {
+                if let c = coordinate {
+                    Map(initialPosition: .region(MKCoordinateRegion(center: c, latitudinalMeters: 500, longitudinalMeters: 500)), interactionModes: [.zoom]) {
+                        Annotation(row.name, coordinate: c, anchor: .bottom) { GlassPin() }.annotationTitles(.hidden)
+                    }
+                    // Ein neuer Punkt (Adresse geändert) baut die Karte neu, sonst bliebe sie am alten Ort stehen.
+                    .id("\(c.latitude)|\(c.longitude)")
+                    .frame(height: mapBig ? 340 : 132)
+                    .contentShape(Rectangle())
+                    .simultaneousGesture(TapGesture().onEnded { openRoute() })
+                    .simultaneousGesture(LongPressGesture(minimumDuration: 0.4).onEnded { _ in
+                        Haptics.firm()
+                        withAnimation(.schifta) { mapBig.toggle() }
+                    })
+                    .accessibilityLabel(T("Karte"))
+                    .accessibilityHint(T("Öffnet Google Maps"))
                 }
-                .frame(height: mapBig ? 340 : 132)
-                .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
-                .overlay(alignment: .bottomTrailing) {
-                    Text(T("Google Maps")).font(.pt(13, .heavy)).foregroundStyle(Palette.ink)
-                        .padding(.horizontal, 12).padding(.vertical, 7).background(Palette.surface.opacity(0.94), in: Capsule()).padding(10)
-                        .allowsHitTesting(false)
-                }
-                .contentShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
-                .simultaneousGesture(TapGesture().onEnded { openRoute() })
-                .simultaneousGesture(LongPressGesture(minimumDuration: 0.4).onEnded { _ in
-                    Haptics.firm()
-                    withAnimation(.schifta) { mapBig.toggle() }
-                })
-                .accessibilityLabel(T("Karte"))
-                .accessibilityHint(T("Öffnet Google Maps"))
-            }
-            if let address {
                 Button { openRoute() } label: {
-                    HStack(spacing: 12) {
-                        Image(systemName: "location.fill").foregroundStyle(Palette.live)
-                        Text(address).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).lineLimit(2)
+                    HStack(spacing: 14) {
+                        Image(systemName: "location").font(.mark(17, .regular)).foregroundStyle(Palette.ink).frame(width: 26)
+                        Text(address ?? T("Route")).font(Typo.strong).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).lineLimit(2)
                         Spacer(minLength: 0)
                         Image(systemName: "arrow.up.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                     }
-                    .padding(.horizontal, 16).padding(.vertical, 13).cardGround(26).environment(\.onCard, true)
-                }.buttonStyle(PressStyle())
+                    .padding(.horizontal, 16).padding(.vertical, 12).frame(minHeight: 54).contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle()).accessibilityHint(T("Öffnet Google Maps"))
             }
+            .cardGround(26).environment(\.onCard, true)
+            .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        } else if isAdmin {
+            Button { Haptics.tap(); sheet = .edit } label: { SiteLine(symbol: "mappin.and.ellipse", title: T("Adresse eintragen")).cardGround(26).environment(\.onCard, true) }
+                .buttonStyle(PressStyle())
         }
     }
 
-    private func section<C: View>(_ title: String, trailing: (String, () -> Void)? = nil, all: (() -> Void)? = nil, @ViewBuilder content: () -> C) -> some View {
+    /// Kein Netz oder ein Fehler: ruhig sagen und noch einmal versuchen lassen, statt leere Zahlen zu zeigen.
+    private var retryCard: some View {
+        HStack(spacing: 14) {
+            Image(systemName: "wifi.slash").font(.mark(17, .regular)).foregroundStyle(Palette.ink).frame(width: 26)
+            Text(T("Nicht alles geladen")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
+            Spacer(minLength: 8)
+            SectionKey(title: T("Noch einmal")) { Task { await load() } }
+        }
+        .padding(.horizontal, 16).frame(minHeight: 58).cardGround(26).environment(\.onCard, true)
+    }
+
+    private func section<C: View>(_ title: String, trailing: (String, () -> Void, String?)? = nil, all: (() -> Void)? = nil, @ViewBuilder content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text(title).sectionHead()
                 Spacer()
                 if let t = trailing {
-                    Button(action: t.1) { Label(t.0, systemImage: "plus").font(.pt(14, .bold)).foregroundStyle(Palette.link) }
+                    SectionKey(title: t.0, symbol: t.2, go: t.1)
                 }
                 if let all {
-                    Button(action: all) {
-                        Text(T("Alle"))
-                            .font(.pt(15, .bold)).foregroundStyle(Palette.link).frame(minHeight: 36).contentShape(Rectangle())
-                    }
-                    .buttonStyle(PressStyle())
+                    SectionKey(title: T("Alle"), go: all)
                 }
             }
             content()
@@ -933,24 +984,53 @@ struct ObjectDetailView: View {
         if let url = comps?.url { Haptics.tap(); openURL(url) }
     }
 
+    private func findId() async {
+        guard detail == nil, knownId == nil, row.id.lowercased() == row.name.lowercased() else { return }
+        var list = state.api.cached(ObjectsResponse.self, key: "objects")?.objects ?? []
+        let hit: (ObjectRow) -> Bool = { $0.name.lowercased() == row.name.lowercased() }
+        if !list.contains(where: hit), let r: ObjectsResponse = try? await state.api.get("api/objects", cacheKey: "objects") { list = r.objects ?? [] }
+        knownId = list.first(where: hit)?.id
+    }
+
     private func load() async {
         if let s: SitesResponse = try? await state.api.get("api/sites", cacheKey: "sites") {
             record = s.sites?.items.first { $0.name.lowercased() == row.name.lowercased() }
         }
-        if isAdmin {
-            if let r: ObjectDetailEnvelope = try? await state.api.get("api/objects", query: ["id": row.id]) { withAnimation(.schifta) { detail = r.object } }
-        } else if isClient {
-            if let next = await ClientVisit.load(state.api) { withAnimation(.schifta) { visits = next } }
-            let h: HintsEnvelope? = try? await state.api.get("api/objects", query: ["hints": row.name])
-            hints = h?.hints
-        } else {
-            async let m: MineEnvelope? = try? await state.api.get("api/objects", query: ["mine": row.name])
-            async let h: HintsEnvelope? = try? await state.api.get("api/objects", query: ["hints": row.name])
-            let (mm, hh) = await (m, h)
-            withAnimation(.schifta) { mine = mm?.mine; hints = hh?.hints }
+        do {
+            if isAdmin {
+                await findId()
+                let r: ObjectDetailEnvelope = try await state.api.get("api/objects", query: ["id": siteId])
+                withAnimation(.schifta) { detail = r.object; failed = false }
+            } else if isClient {
+                if let next = await ClientVisit.load(state.api) { withAnimation(.schifta) { visits = next } }
+            } else {
+                async let m: MineEnvelope = try await state.api.get("api/objects", query: ["mine": row.name])
+                async let h: HintsEnvelope? = try? await state.api.get("api/objects", query: ["hints": row.name])
+                let hh = await h
+                let mm = try await m
+                withAnimation(.schifta) { mine = mm.mine; hints = hh?.hints ?? hints; failed = false }
+            }
+        } catch {
+            // Wer die Seite verlässt, bekommt keine Fehlermeldung.
+            if !(error is CancellationError) {
+                state.handle(error)
+                withAnimation(.schifta) { failed = true }
+            }
         }
         loaded = true
     }
+}
+
+/// Höhe der Blätter an der Objekt-Seite: groß, nach dem Einladen und Anlegen nach dem Inhalt.
+private struct DetailDetents: ViewModifier {
+    let low: Bool
+    @ObservedObject private var fit = SiteFit.shared
+    private var detents: Set<PresentationDetent> {
+        if low { return [.height(430)] }
+        if let h = fit.height { return [.height(h)] }
+        return Metrics.tall
+    }
+    func body(content: Content) -> some View { content.presentationDetents(detents) }
 }
 
 // MARK: - Menschen am Objekt (M24, 30.12.2026): vorhandene Person wählen oder neu einladen
@@ -1010,7 +1090,7 @@ struct SitePeopleSheet: View {
                     let there = role == "client" ? client == mail : assigned.contains(mail)
                     Button { pick(mail) } label: {
                         HStack(spacing: 14) {
-                            Avatar(name: m.displayName, size: 46, email: m.email)
+                            Avatar(name: m.displayName, size: 46, email: m.email, opens: false)
                             Text(Who.shown(m.displayName, m.email)).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
                             Spacer(minLength: 0)
                             if there { Image(systemName: "checkmark").font(.mark(16, .heavy)).foregroundStyle(Palette.link) }

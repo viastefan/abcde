@@ -50,7 +50,7 @@ final class LiveShare: ObservableObject {
     /// Läuft noch eine Schicht, für die schon zugestimmt ist (App neu geöffnet), geht es ohne neue Frage weiter.
     func follow(_ state: AppState) async {
         guard let shift = state.activeShift else { declined = false; stop(state); return }
-        guard !on, !declined, shift.id != "pending-start", state.location.isAllowed else { return }
+        guard !on, !declined, !shift.isLocal, state.location.isAllowed else { return }
         guard let s: Status = try? await state.api.get("api/shifts/livepos"), s.optIn == true, s.active != nil, !on, !declined else { return }
         approved = s.approved != false
         on = true
@@ -73,7 +73,7 @@ final class LiveShare: ObservableObject {
                 if let shift = state.activeShift {
                     idle = 0
                     let moved = sent.flatMap { s in state.location.here.map { $0.distance(from: s) } } ?? .infinity
-                    if self.approved, shift.id != "pending-start", !shift.isPaused, let h = state.location.here, Date().timeIntervalSince(at) >= (moved > 25 ? 20 : 60) {
+                    if self.approved, !shift.isLocal, !shift.isPaused, let h = state.location.here, Date().timeIntervalSince(at) >= (moved > 25 ? 20 : 60) {
                         at = Date()
                         if (try? await state.api.raw("POST", "api/shifts/livepos", body: ["lat": h.coordinate.latitude, "lng": h.coordinate.longitude])) != nil { sent = h }
                     }

@@ -21,6 +21,8 @@ import { getJson, putJson } from "./store";
 import { ABSENCE_LABELS, type Absence, type AbsenceKind, type ChatMessage, type Company, type ScheduleEntry, type StoredUser } from "./types";
 
 export const dayDe = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" });
+/** Zeitraum in einem Satz: ein Tag steht nur einmal da. */
+export const spanDe = (from: string, to: string) => (from === to || !to ? dayDe(from) : `${dayDe(from)} bis ${dayDe(to)}`);
 export const timeRange = (e: { startTime: string; endTime?: string }) => `${e.startTime}${e.endTime ? `–${e.endTime}` : ""} Uhr`;
 
 /** Vom Arbeitgeber geplant? Dann ändert ihn nur die Leitung. */
@@ -78,7 +80,8 @@ export async function createAbsence(opts: { me: StoredUser; company: Company; ki
       companyId: company.id,
       kind: "absence.request",
       title: kind === "krank" ? `${me.name} ist krank` : `Abwesenheits-Antrag von ${me.name}`,
-      body: `${ABSENCE_LABELS[kind]} · ${from} bis ${to}${absence.note ? ` · „${absence.note}"` : ""} — wartet auf deine Entscheidung.`,
+      // Eine Mitteilung liegt auf dem Sperrbildschirm: was jemand zur Krankheit schreibt, steht nur in der App.
+      body: `${ABSENCE_LABELS[kind]} · ${spanDe(from, to)}${absence.note && kind !== "krank" ? ` · „${absence.note}"` : ""} — wartet auf deine Entscheidung.`,
       ref: { type: "absence", id: absence.id, email: me.email.toLowerCase() },
     });
   }
@@ -103,7 +106,7 @@ export async function askLead(opts: { me: StoredUser; company: Company; entry: S
   const key = convoKey(from, to);
   const message: ChatMessage = { id: randomUUID(), companyId: company.id, convoKey: key, fromEmail: from, fromName: me.name, toEmail: to, body, createdAt: new Date().toISOString() };
   await putJson(chatPath(company.id, key, message.id), message);
-  await notifyUser({ userEmail: to, companyId: company.id, kind: "chat.message", title: `Frage zur Schicht von ${me.name}`, body: body.slice(0, 200) });
+  await notifyUser({ userEmail: to, companyId: company.id, kind: "chat.message", title: `Frage zur Schicht von ${me.name}`, body: body.slice(0, 200), ref: { type: "chat", id: message.id, email: from } });
 }
 
 /** Einsatz lesen, samt Besitzer; null, wenn es ihn nicht gibt. */

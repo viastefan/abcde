@@ -7,6 +7,7 @@
 import { rateOn } from "./wage-terms";
 import { farReasonLabel, farText } from "./startgate";
 import { companyMembers } from "./company";
+import { fixSpan } from "./time-fix";
 import { findUser } from "./auth";
 import { berlinDateStr } from "./planist";
 import { companyTasks } from "./plans";
@@ -112,6 +113,8 @@ export async function shiftEvents(company: Company | null, s: Shift): Promise<Sh
   if (s.employeeSignature) ev.push({ at: s.employeeSignature.signedAt, kind: "unterschrift", title: "Selbst unterschrieben" });
   if (s.signature) ev.push({ at: s.signature.signedAt, kind: "unterschrift", title: "Vom Kunden unterschrieben" });
   if (s.goodwill) ev.push({ at: s.goodwill.at, kind: "kulanz", title: `${s.goodwill.minutes} min aufgerundet`, text: `von ${s.goodwill.byName}` });
+  // Zurückgeschickt und korrigiert: beide Schritte bleiben im Verlauf (lib/time-fix.ts).
+  for (const f of s.timeFixes || []) ev.push({ at: f.at, kind: "hinweis", title: f.changed ? `Zeit korrigiert, vorher ${fixSpan(f)}` : "Zeit bestätigt", text: f.reason });
   if (s.approval) ev.push({ at: s.approval.at, kind: s.approval.status === "freigegeben" ? "freigabe" : "zurueck", title: s.approval.status === "freigegeben" ? "Freigegeben" : "Zurückgeschickt", text: s.approval.comment || (s.approval.byName ? `von ${s.approval.byName}` : undefined) });
   const order = ["start", "hinweis"];
   return ev.sort((a, b) => a.at.localeCompare(b.at) || order.indexOf(b.kind) - order.indexOf(a.kind));

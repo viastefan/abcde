@@ -52,7 +52,9 @@ data class Shift(
     val drives: List<Period>? = null,
     val label: String? = null,
     val note: String? = null,
+    val closeout: ShiftCloseout? = null,
     val geoFlag: GeoFlag? = null,
+    /** Ohne Netz erfasst: gemerkt auf dem Gerät und später nachgereicht. */
     val offline: Boolean? = null,
     val createdAt: String? = null,
 ) {
@@ -81,6 +83,9 @@ data class Shift(
         return (end - start - periodsMs(breaks, nowMs) - periodsMs(drives, nowMs)).coerceAtLeast(0L)
     }
 }
+
+/** Zustand vor Ort beim Beenden: leicht | normal | stark, dazu auf Wunsch ein Satz. */
+@Serializable data class ShiftCloseout(val condition: String = "", val note: String? = null)
 
 @Serializable data class ShiftsResponse(val shifts: List<Shift> = emptyList())
 @Serializable data class ShiftResponse(val shift: Shift? = null)
@@ -211,9 +216,44 @@ data class ScheduleEntry(
     val createdAt: String? = null,
     /** Wer am selben Einsatz mitarbeitet; nur auf Nachfrage des Kalenders dabei. */
     val crew: List<CrewFace> = emptyList(),
+    /** Offene oder entschiedene Anfrage der Person (absagen, verschieben). */
+    val request: EntryRequest? = null,
 ) {
     val place: String get() = (label?.takeIf { it.isNotBlank() } ?: title).trim()
 }
+
+/** Anfrage zu einem Einsatz: kind "absage" | "verschieben", status "offen" | "genehmigt" | "abgelehnt". */
+@Serializable data class EntryRequest(val kind: String = "", val status: String = "", val note: String? = null, val date: String? = null, val startTime: String? = null, val endTime: String? = null, val answer: String? = null)
+
+// ── Einsatz im Detail (GET /api/schedule/detail, dieselbe Quelle wie Web und iPhone) ──
+@Serializable data class EntryDetail(
+    val entry: ScheduleEntry? = null,
+    val person: EntryPerson? = null,
+    val employer: EntryEmployer? = null,
+    val site: EntrySite? = null,
+    val hints: EntryHints? = null,
+    val tasks: List<EntryTask> = emptyList(),
+    val crew: List<EntryCrew> = emptyList(),
+    val absence: EntryAbsence? = null,
+    /** Von der Leitung geplant: absagen und verschieben gehen dann als Anfrage an sie. */
+    val planned: Boolean = false,
+    val canDecide: Boolean = false,
+)
+@Serializable data class EntryPerson(val name: String = "", val email: String = "", val avatarUrl: String? = null, val me: Boolean = true)
+@Serializable data class EntryEmployer(val name: String = "", val own: Boolean = false)
+@Serializable data class EntrySite(val id: String? = null, val name: String = "", val address: String? = null, val lat: Double? = null, val lng: Double? = null, val imageUrl: String? = null)
+@Serializable data class EntryHints(val access: String? = null, val alarmHint: String? = null, val materials: String? = null, val todo: String? = null, val parking: String? = null, val onSite: String? = null)
+@Serializable data class EntryTask(val id: String = "", val title: String = "", val done: Int = 0, val total: Int = 0)
+@Serializable data class EntryCrew(val name: String = "", val email: String = "", val avatarUrl: String? = null, val startTime: String? = null, val endTime: String? = null)
+@Serializable data class EntryAbsence(val kind: String = "", val status: String = "")
+@Serializable data class EntryAnswer(val ok: Boolean = false, val message: String? = null, val deleted: Boolean = false)
+
+// ── Land und Region der Firma (/api/region, Liste aus /api/wissen) ──
+@Serializable data class Land(val id: String = "", val name: String = "", val stateWord: String = "", val states: List<LandState> = emptyList())
+@Serializable data class LandState(val id: String = "", val name: String = "")
+@Serializable data class LandList(val countries: List<Land> = emptyList())
+@Serializable data class RegionPick(val country: String = "", val state: String = "")
+@Serializable data class RegionNow(val region: RegionPick? = null, val suggestion: RegionPick? = null, val chosen: Boolean = false, val canEdit: Boolean = false)
 
 @Serializable data class CrewFace(val name: String = "", val email: String = "", val avatarUrl: String? = null)
 
@@ -257,7 +297,27 @@ data class CompanyInfo(
     val mustLocate: Boolean = false,
     /** Regel der Firma (für den Schalter der Leitung). Fehlt der Wert, gilt die Pflicht. */
     val locationRequired: Boolean = true,
+    /** Wo eine Schicht starten darf: "objekt", "km" (bis 1 km) oder "frei". Fehlt bei älteren Servern. */
+    val startRule: String? = null,
+    /** Gekündigt: bis zu diesem Zeitpunkt gilt der bezahlte Tarif noch. Kennt nur die Inhaberin. */
+    val planEndsAt: String? = null,
+    /** Ältere Kündigung über die Firma (zum Monatsende). */
+    val cancelEffectiveAt: String? = null,
+) {
+    /** Ende des Tarifs, wenn eine Kündigung offen ist. */
+    val planEnds: String? get() = planEndsAt ?: cancelEffectiveAt
+}
+
+/** GET /api/location-visibility: wer meinen Ort sieht ("team" | "admin" | "none"), für die Leitung dazu Vorgabe und Wahl des Teams. */
+@Serializable
+data class LocationWho(
+    val visibility: String = "admin",
+    val companyDefault: String? = null,
+    val solo: Boolean = false,
+    val isAdmin: Boolean = false,
+    val members: List<LocationMember> = emptyList(),
 )
+@Serializable data class LocationMember(val name: String = "", val email: String = "", val visibility: String = "admin")
 
 @Serializable
 data class Member(
@@ -309,6 +369,30 @@ data class ProfileCardData(
     val about: String? = null, val stars: Double? = null,
 )
 @Serializable data class ProfileCardResponse(val card: ProfileCardData? = null)
+
+// ── Datenschutz (/api/privacy) ──────────────────────────────────────────
+
+@Serializable data class PrivacyCounts(val shifts: Int = 0, val tasks: Int = 0, val notifications: Int = 0, val pushDevices: Int = 0)
+@Serializable data class PrivacyAccount(val name: String = "", val email: String = "", val createdAt: String? = null)
+
+/** Was über mich gespeichert ist, und ob ein Lösch-Antrag läuft (nur wer eine Firma führt, bis zu 30 Tage). */
+@Serializable
+data class PrivacyOverview(
+    val account: PrivacyAccount = PrivacyAccount(),
+    val counts: PrivacyCounts = PrivacyCounts(),
+    val isCompanyOwner: Boolean = false,
+    val deletionDueBy: String? = null,
+)
+
+/** Antwort auf „Konto löschen": sofort gelöscht oder (Firma) nur beantragt, dann mit Frist. */
+@Serializable data class DeleteAnswer(val ok: Boolean = false, val pending: Boolean = false, val dueBy: String? = null)
+
+/** Fertige Schicht aus `GET /api/admin/times`, für die Protokolle des Teams. */
+@Serializable
+data class TeamTime(
+    val id: String = "", val userEmail: String = "", val userName: String = "", val startAt: String = "", val endAt: String? = null, val label: String? = null,
+)
+@Serializable data class TeamTimes(val times: List<TeamTime> = emptyList())
 @Serializable data class ProfileResponse(val me: Me? = null, val company: CompanyRef? = null)
 
 // ── Chat (/api/chat) ────────────────────────────────────────────────────
@@ -482,7 +566,11 @@ data class AppNotification(
     /** An wen eine Antwort geht; fehlt, wenn es kein Gegenüber gibt. */
     val replyTo: String? = null,
     val repliedAt: String? = null,
+    /** Worum es geht: Schicht, Vertrag, Zeit … und die Person dazu. */
+    val ref: NoteRef? = null,
 )
+
+@Serializable data class NoteRef(val type: String? = null, val id: String? = null, val email: String? = null)
 
 @Serializable
 data class NotificationsResponse(val notifications: List<AppNotification> = emptyList(), val unread: Int = 0)
@@ -551,10 +639,13 @@ data class DayRow(
 
 @Serializable data class AiPlanInfo(val tarif: String? = null, val name: String? = null, val dailyLimit: Int? = null)
 @Serializable data class AiStatus(val plan: AiPlanInfo? = null, val usedToday: Int? = null, val model: Boolean = false, val askConsent: Boolean = false)
-@Serializable data class AiStep(val label: String = "", val warnings: List<String> = emptyList())
+@Serializable data class AiStep(val label: String = "", val warnings: List<String> = emptyList(), val tool: String? = null)
 @Serializable data class AiReply(
     val reply: String? = null, val pendingId: String? = null, val pending: List<AiStep> = emptyList(),
     val mode: String? = null, val intro: String? = null, val show: NelloShow? = null, val actions: List<String> = emptyList(),
+    /** Der Tarif reicht nicht: ab welchem es geht („team" oder „ultra"). Darunter stehen die Karten. */
+    val upgrade: String? = null,
+    val failed: List<String> = emptyList(),
 )
 
 /** Karte in Nellos Antwort (`lib/ai/show.ts`): Aufgaben, Menschen, eine Schicht oder der Monat. */
@@ -568,17 +659,30 @@ data class DayRow(
     val site: String = "", val day: String = "", val time: String = "", val month: String = "", val days: Map<String, Float> = emptyMap(),
 )
 
-/** Eine Zeile im Gespräch mit Aven. [retry]: Frage, die nicht durchging. */
-@Serializable data class AvenLine(val mine: Boolean, val text: String, val files: Int = 0, val retry: String? = null, val reported: Boolean = false, val show: NelloShow? = null, val intro: String? = null, val saw: List<String> = emptyList())
+/**
+ * Eine Zeile im Gespräch mit Aven. [retry]: Frage, die nicht durchging. [plan]: der Tarif reicht nicht, ab welchem es geht.
+ * [shift]: Karte zur eigenen Schicht. [via]: ging an die eigene KI. [done]: was sie in Stundello eingetragen hat.
+ */
+@Serializable data class AvenLine(
+    val mine: Boolean, val text: String, val files: Int = 0, val retry: String? = null, val reported: Boolean = false, val show: NelloShow? = null, val intro: String? = null,
+    val saw: List<String> = emptyList(), val plan: String? = null, val shift: ShiftWish? = null, val via: String? = null, val done: AiActivity? = null,
+)
 
 // ── KI verbinden (/api/connectors) ──────────────────────────────────
 
-@Serializable data class AiToken(val id: String, val label: String = "", val lastUsedAt: String? = null, val active: Boolean = true)
+@Serializable data class AiToken(val id: String, val label: String = "", val lastUsedAt: String? = null, val active: Boolean = true, val client: String? = null)
 @Serializable data class AiKeyInfo(val set: Boolean = false, val hint: String? = null)
-@Serializable data class Connectors(val mcpUrl: String? = null, val tokens: List<AiToken> = emptyList(), val byok: AiKeyInfo? = null, val masterPrompt: String? = null)
+@Serializable data class Connectors(val mcpUrl: String? = null, val tokens: List<AiToken> = emptyList(), val byok: AiKeyInfo? = null, val masterPrompt: String? = null, val aiMode: String? = null)
 @Serializable data class AiTokenMade(val token: String? = null)
-@Serializable data class AiActivity(val id: String, val client: String? = null, val title: String = "", val text: String? = null, val status: String? = null, val updatedAt: String? = null)
-@Serializable data class AiActivities(val items: List<AiActivity> = emptyList())
+@Serializable data class AiActivity(
+    val id: String, val client: String? = null, val title: String = "", val text: String? = null, val status: String? = null, val updatedAt: String? = null,
+    val kind: String? = null, val clientKey: String? = null, val tool: String? = null, val actorEmail: String? = null, val createdAt: String? = null,
+    val ref: AiRef? = null, val proof: AiProof? = null,
+) {
+    val at: String? get() = createdAt ?: updatedAt
+    val failed: Boolean get() = status == "fehler"
+}
+@Serializable data class AiActivities(val items: List<AiActivity> = emptyList(), val connections: List<AiLink> = emptyList())
 
 /** „Zuerst dran": die wichtigsten Räume eines Objekts für heute (GET /api/rooms?today=1&only=…), wie RoomChips auf dem iPhone. */
 @Serializable

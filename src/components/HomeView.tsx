@@ -1204,7 +1204,7 @@ export default function HomeView({
                   onClick={() => setConfirmStop(true)}
                   disabled={cardBusy !== null}
                   aria-label={tr("shift.endShift")}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-fill px-3 py-1.5 text-[14px] font-bold text-ink transition hover:bg-line/60 active:scale-95 disabled:opacity-50"
+                  className="hv-stop inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[14px] font-bold transition active:scale-95 disabled:opacity-50"
                 >
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                     <rect x="6" y="6" width="12" height="12" rx="2" />

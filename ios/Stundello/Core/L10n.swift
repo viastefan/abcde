@@ -77,11 +77,18 @@ final class L10n: ObservableObject {
     }
 }
 
+/// Bei genau 1 steht die Einzahl, überall von selbst: „1 Foto" statt „1 Fotos" (gesehen am 31.12.2026 bei Beanstandung und Kurs).
+private let einzahl: [String: String] = [
+    "%d Fotos": "1 Foto", "%d Lektionen": "1 Lektion", "%d Einträge": "1 Eintrag", "%d Schritte": "1 Schritt", "%d Stunden": "1 Stunde",
+    "%d Personen": "1 Person", "%d Felder": "1 Feld", "%d Punkte": "1 Punkt", "%d Bilder konnte ich nicht lesen.": "Ein Bild konnte ich nicht lesen.",
+]
+
 /// Übersetzen: `T("Heute")`, mit Platzhaltern `T("Noch %d offen", 3)`.
 func T(_ key: String) -> String {
     L10n.shared.string(key)
 }
 
 func T(_ key: String, _ args: CVarArg...) -> String {
-    String(format: L10n.shared.string(key), locale: Locale(identifier: L10n.shared.localeIdentifier), arguments: args)
+    if args.count == 1, args[0] as? Int == 1, let one = einzahl[key] { return L10n.shared.string(one) }
+    return String(format: L10n.shared.string(key), locale: Locale(identifier: L10n.shared.localeIdentifier), arguments: args)
 }

@@ -40,6 +40,7 @@ struct MiniSearch: View {
             (T("Objekte"), "building.2.fill", "objekt ort adresse standort", { leave { state.selectedTab = 0 } }),
             (T("Eingang"), "tray.fill", "nachrichten hinweise postfach mitteilung", { leave { state.selectedTab = 1 } }),
             (T("Kontrollen"), "checkmark.shield", "kontrolle prüfung sauberkeit mangel", { jump(.inspections) }),
+            (T("Bewerten"), "star", "bewertung sterne zufrieden lob", { jump(.ratings) }),
             (T("Dokumente"), "doc", "dokument bericht rechnung vertrag", { jump(.documents) }),
             (T("Einstellungen"), "gearshape", "einstellungen hilfe profil datenschutz abmelden darstellung sprache", { leave { state.selectedTab = 2 } }),
         ]
@@ -121,7 +122,14 @@ struct MiniSearch: View {
         guard !q.isEmpty else { return [] }
         // Auftraggeber finden aus dem Team nur die Leitung.
         return (state.company?.members?.items ?? []).filter { !isClient || $0.email.lowercased() == state.leadPerson?.email }.filter { $0.displayName.lowercased().contains(q) || $0.email.lowercased().contains(q) }.prefix(4)
-            .map { m in Hit(id: "m-" + m.email, lead: .person(m.displayName, m.email), title: m.displayName, sub: m.email, run: { leave { state.openChat() } }) }
+            .map { m in Hit(id: "m-" + m.email, lead: .person(m.displayName, m.email), title: Who.shown(m.displayName, m.email), sub: m.email, run: { leave { write(to: m) } }) }
+    }
+
+    /// Ein Mensch aus der Suche: gleich das Gespräch mit ihm, nicht erst die Liste. Man selbst: das eigene Profil.
+    private func write(to m: Member) {
+        if m.email.lowercased() == state.me?.email.lowercased() { withAnimation(.schifta) { state.profileOpen = true } }
+        else if isClient { state.openChat() }
+        else { state.noteTarget = .chat(ChatPerson(name: m.displayName, email: m.email, role: m.role)) }
     }
 
     private var groups: [(String, [Hit])] {
@@ -235,7 +243,6 @@ struct MiniSearch: View {
                         Circle().stroke(Palette.fill, lineWidth: 3.5)
                         Circle().trim(from: 0, to: p).stroke(Palette.live, style: StrokeStyle(lineWidth: 3.5, lineCap: .round)).rotationEffect(.degrees(-90))
                     }.frame(width: 22, height: 22)
-                } else {
                 }
             }
             .padding(.horizontal, 16).padding(.vertical, 8).contentShape(Rectangle())

@@ -75,7 +75,10 @@ struct ShiftDetailSheet: View {
     }
 
     /// Starten nur heute und nur für sich selbst.
-    private var canStart: Bool { !foreign && (entry == nil || entry?.date == Fmt.dayKey(Date())) && !info.gone }
+    /// Ist der Einsatz schon erledigt, startet eine Kraft ihn nicht noch einmal.
+    private var canStart: Bool {
+        !foreign && (entry == nil || entry?.date == Fmt.dayKey(Date())) && !info.gone && !(state.lens == .worker && info.info?.shift?.status == "done")
+    }
 
     private var todayShifts: [Shift] {
         state.shifts
@@ -151,7 +154,7 @@ struct ShiftDetailSheet: View {
                         Card(padding: 18) {
                             VStack(alignment: .leading, spacing: 6) {
                                 label(T("Notiz"))
-                                Text(note).font(Typo.body).foregroundStyle(Palette.ink)
+                                Text(note).font(Typo.body).foregroundStyle(Palette.ink).textMenu(note)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }
@@ -247,7 +250,7 @@ struct ShiftDetailSheet: View {
             }
             HStack(spacing: 11) {
                 Avatar(name: person, size: 40, email: mail, url: info.info?.person?.avatarUrl)
-                Text(person).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(foreign ? person : T("Ich")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
                 Spacer(minLength: 0)
             }
         }
@@ -346,7 +349,7 @@ struct ShiftDetailSheet: View {
                         .font(.pt(17, .semibold)).foregroundStyle(Palette.keyGlyph)
                         .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
                 }
-                .buttonStyle(PressStyle())
+                .buttonStyle(PressStyle()).disabled(state.busyShift)
             } else {
                 HStack(spacing: 12) {
                     Button { Haptics.firm(); Task { await state.shiftAction("pause", shift: shift) } } label: {
@@ -354,19 +357,19 @@ struct ShiftDetailSheet: View {
                             .font(Typo.strong).foregroundStyle(Palette.ink)
                             .frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
                     }
-                    .buttonStyle(PressStyle())
+                    .buttonStyle(PressStyle()).disabled(state.busyShift)
                     Button { Haptics.firm(); ending = state.activeShift } label: {
                         Text(T("Beenden"))
-                            .font(Typo.strong).foregroundStyle(Palette.keyGlyph)
-                            .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
+                            .font(Typo.strong).foregroundStyle(Color.white)
+                            .frame(maxWidth: .infinity, minHeight: 48).background(Palette.stop, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
                 }
             }
             if shift.isPaused {
                 Button { Haptics.firm(); ending = state.activeShift } label: {
-                    Text(T("Schicht beenden")).font(Typo.strong).foregroundStyle(Palette.ink)
-                        .frame(maxWidth: .infinity, minHeight: 46).background(Palette.fill, in: Capsule())
+                    Text(T("Schicht beenden")).font(Typo.strong).foregroundStyle(Color.white)
+                        .frame(maxWidth: .infinity, minHeight: 46).background(Palette.stop, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
             }
@@ -383,6 +386,8 @@ struct ShiftDetailSheet: View {
     @ViewBuilder private var startCard: some View {
         if active != nil {
             Text(T("Du hast bereits eine laufende Schicht.")).font(Typo.body).foregroundStyle(Palette.soft)
+        } else if let why = state.tooEarly(siteName) {
+            Text(why).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
         } else {
             Button {
                 Haptics.firm()

@@ -2,7 +2,12 @@
 import { createHash, generateKeyPairSync, sign } from "crypto";
 import { mkdtempSync } from "fs";
 import { tmpdir } from "os";
+import Module from "module";
 import { join } from "path";
+
+// Außerhalb einer Anfrage gibt es keine Cookies (lib/gutschein.ts fragt danach).
+const lader = Module as unknown as { _load: (name: string, ...rest: unknown[]) => unknown }, echt = lader._load;
+lader._load = (name, ...rest) => (name === "next/headers" ? { cookies: async () => ({ get: () => undefined }) } : echt(name, ...rest));
 
 process.env.SCHIFTA_DATA_BACKEND = "local";
 process.env.SCHIFTA_DATA_DIR = mkdtempSync(join(tmpdir(), "apple-check-"));

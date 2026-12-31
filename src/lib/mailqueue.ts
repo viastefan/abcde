@@ -21,7 +21,7 @@
 import { randomUUID } from "crypto";
 import { BRAND, mailFrom } from "./brand";
 import { KONTAKT_MAIL } from "./kontakt";
-import { deleteJson, listJson, putJson, updateJson } from "./store";
+import { deleteJson, getJson, listJson, putJson, updateJson } from "./store";
 import type { MailAttachment } from "./mail";
 
 export type MailJobStatus = "pending" | "sent" | "failed";
@@ -44,6 +44,8 @@ export type MailJob = {
   nextAttemptAt: string;
   createdAt: string;
   sentAt?: string;
+  /** Kennung beim Versender: darüber lässt sich fragen, ob die Mail ankam (`mailState`). */
+  providerId?: string;
   /** Mail mit länger gültigem Code (Einladung): Nach dem Versand wird der Inhalt aus dem Datensatz entfernt. */
   scrub?: boolean;
 };
@@ -81,7 +83,7 @@ export function mailConfigured(): boolean {
 }
 
 /** Der eigentliche Transport (Resend). Ohne Schlüssel ehrlich false. */
-async function deliverNow(job: MailJob): Promise<{ ok: boolean; error?: string }> {
+async function deliverNow(job: MailJob): Promise<{ ok: boolean; error?: string; providerId?: string }> {
   const key = process.env.RESEND_API_KEY;
   if (!key) return { ok: false, error: "RESEND_API_KEY fehlt" };
   const send = (from: string) =>
@@ -109,7 +111,8 @@ async function deliverNow(job: MailJob): Promise<{ ok: boolean; error?: string }
       res = await send(mailFrom(BRAND.mailAddressFallback, job.fromName));
     }
     if (!res.ok) return { ok: false, error: `Resend HTTP ${res.status}` };
-    return { ok: true };
+    const sent = (await res.json().catch(() => null)) as { id?: unknown } | null;
+    return { ok: true, ...(typeof sent?.id === "string" ? { providerId: sent.id } : {}) };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "Netzwerkfehler" };
   }
@@ -142,7 +145,7 @@ async function attemptDelivery(job: MailJob): Promise<boolean> {
     if (!current || current.status === "sent") return current ?? undefined;
     const attempts = current.attempts + 1;
     if (result.ok) {
-      return { ...current, status: "sent", attempts, sentAt: new Date(now).toISOString(), lastError: undefined, ...(current.scrub ? { html: "" } : {}) };
+      return { ...current, status: "sent", attempts, sentAt: new Date(now).toISOString(), lastError: undefined, ...(result.providerId ? { providerId: result.providerId } : {}), ...(current.scrub ? { html: "" } : {}) };
     }
     if (attempts >= MAX_ATTEMPTS) {
       return { ...current, status: "failed", attempts, lastError: result.error };
@@ -165,6 +168,8 @@ async function attemptDelivery(job: MailJob): Promise<boolean> {
  * der Hintergrund-Job versucht es erneut.
  */
 export async function enqueueMail(opts: {
+  /** Eigene Kennung, wenn der Aufrufer später nach dem Verbleib der Mail fragen will (`mailState`). */
+  id?: string;
   to: string;
   subject: string;
   html: string;
@@ -176,7 +181,7 @@ export async function enqueueMail(opts: {
 }): Promise<boolean> {
   const now = new Date().toISOString();
   const job: MailJob = {
-    id: randomUUID(),
+    id: opts.id || randomUUID(),
     to: opts.to,
     subject: opts.subject,
     html: opts.html,
@@ -192,6 +197,37 @@ export async function enqueueMail(opts: {
   };
   await putJson(jobPath(job.id), job);
   return attemptDelivery(job);
+}
+
+/**
+ * Was wurde aus einer Mail? (A3, Stefan, 28.12.2026: Ein Code ging an eine vertippte Adresse, kam zurück, und niemand sagte es.)
+ *   unzustellbar  die Adresse nimmt nichts an (zurückgekommen, gesperrt oder abgelehnt)
+ *   angekommen    im Postfach
+ *   unterwegs     noch keine Rückmeldung
+ *   unbekannt     lässt sich nicht sagen (kein Schlüssel, Schlüssel nur zum Senden, Versender antwortet nicht)
+ * Fragt genau einmal beim Versender nach, nie in einer Schleife.
+ */
+export type MailState = "unzustellbar" | "angekommen" | "unterwegs" | "unbekannt";
+
+export async function mailState(id: string): Promise<MailState> {
+  const job = await getJson<MailJob>(jobPath(id)).catch(() => null);
+  const key = process.env.RESEND_API_KEY;
+  if (!job || !key) return "unbekannt";
+  if (job.status !== "sent") return job.lastError === "Resend HTTP 422" ? "unzustellbar" : "unterwegs";
+  if (!job.providerId) return "unbekannt";
+  try {
+    const res = await fetch(`https://api.resend.com/emails/${encodeURIComponent(job.providerId)}`, {
+      signal: AbortSignal.timeout(6_000),
+      headers: { Authorization: `Bearer ${key}` },
+    });
+    if (!res.ok) return "unbekannt";
+    const event = String(((await res.json()) as { last_event?: unknown }).last_event || "");
+    if (["bounced", "suppressed", "failed"].includes(event)) return "unzustellbar";
+    if (["delivered", "opened", "clicked", "complained"].includes(event)) return "angekommen";
+    return "unterwegs";
+  } catch {
+    return "unbekannt";
+  }
 }
 
 /** Eine gescheiterte Mail noch einmal versuchen (Betreiber-Bereich). */

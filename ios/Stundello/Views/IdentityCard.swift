@@ -43,9 +43,9 @@ struct IdentityCard: View {
             .onEnded { v in
                 let flip = abs(v.translation.width) > 90 && abs(v.translation.width) > abs(v.translation.height)
                 withAnimation(.spring(response: 0.6, dampingFraction: 0.72)) { pull = .zero; if flip { turned.toggle() } }
-                if flip { Haptics.firm() }
+                if flip { Haptics.firm(); if turned, archive == nil { Task { await fetch(loud: true) } } }
             })
-        .task { if let a: ArchiveState = try? await state.api.get("api/archiv") { withAnimation(.schifta) { archive = a } } }
+        .task { await fetch() }
         .alert(T("Neuer Code?"), isPresented: $asking) {
             Button(T("Abbrechen"), role: .cancel) {}
             Button(T("Neuer Code")) { act("new") }
@@ -55,6 +55,17 @@ struct IdentityCard: View {
     private func flip() {
         Haptics.firm()
         withAnimation(still ? .easeInOut(duration: 0.2) : .spring(response: 0.7, dampingFraction: 0.78)) { turned.toggle() }
+        // Kam der Stand vorhin nicht an, jetzt noch einmal: „Einschalten" bliebe sonst grau, ohne zu sagen warum.
+        if turned, archive == nil { Task { await fetch(loud: true) } }
+    }
+
+    private func fetch(loud: Bool = false) async {
+        do {
+            let a: ArchiveState = try await state.api.get("api/archiv")
+            withAnimation(.schifta) { archive = a }
+        } catch {
+            if loud { let text = state.handle(error); if !text.isEmpty { state.notice = text } }
+        }
     }
 
     private func act(_ action: String) {
@@ -76,7 +87,7 @@ struct IdentityCard: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: 16) {
                 Button { Haptics.tap(); onFace() } label: {
-                    Avatar(name: name, size: 92, email: state.me?.email, live: false)
+                    Avatar(name: name, size: 92, email: state.me?.email, opens: false, live: false)
                         .shadow(color: Color(hex: 0x1F7AF0).opacity(0.18), radius: 12, y: 6)
                 }
                 .buttonStyle(PressStyle()).accessibilityLabel(T("Profilfoto ändern"))

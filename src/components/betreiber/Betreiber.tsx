@@ -140,6 +140,14 @@ function Heute({ d, oeffnen, geh }: { d: Uebersicht; oeffnen: (k: KontoZeile) =>
         {karten.map((k) => k.href ? <a key={k.name} href={k.href}><b>{k.zahl}</b><span>{k.name}</span></a> : <button key={k.name} type="button" onClick={() => geh(k.geh!)}><b>{k.zahl}</b><span>{k.name}</span></button>)}
       </div>
       {schlecht.length > 0 && <ul className={s.achtung}>{schlecht.map((t) => <li key={t.name}><b>{t.name}</b>{t.satz}</li>)}</ul>}
+      {d.loeschen.length > 0 && (
+        <>
+          <h2>Löschanträge</h2>
+          <ul className={s.liste}>
+            {d.loeschen.map((r) => <li key={r.email}><div className={s.zeile}><Zeichen name={r.firma} /><span className={s.wer}><b>{r.firma}</b><em>{r.name}, {r.email}</em></span><span className={s.mitte}>Konto und Firma löschen bis {tag(r.frist)}</span><span className={s.marke} data-rot={r.tage <= 7}>{r.tage < 0 ? "Überfällig" : r.tage === 1 ? "Noch 1 Tag" : `Noch ${r.tage} Tage`}</span></div></li>)}
+          </ul>
+        </>
+      )}
       <h2>Zuletzt dazugekommen</h2>
       <Konten liste={d.konten.slice(0, 6)} oeffnen={oeffnen} />
       {!schlecht.length && <p className={s.gut}><Haken />Anmeldung, Speicher, Mails und tägliche Aufgaben laufen.</p>}

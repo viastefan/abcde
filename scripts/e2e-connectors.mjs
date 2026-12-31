@@ -125,7 +125,7 @@ const tokData = await tokRes.json().catch(() => ({}));
 const TOKEN = tokData.token;
 step(
   "Token erzeugen (Klartext genau einmal, Format schifta_)",
-  tokRes.status === 201 && typeof TOKEN === "string" && TOKEN.startsWith("schifta_"),
+  tokRes.status === 201 && typeof TOKEN === "string" && /^stundello_/.test(TOKEN),
 );
 const conn2 = await (await call(adm, "GET", "/api/connectors")).json().catch(() => ({}));
 step(
@@ -141,13 +141,13 @@ step("MCP mit falschem Token → 401", wrongTok.status === 401);
 
 /* 4) MCP: initialize + tools/list */
 const init = await rpc(TOKEN, "initialize", { protocolVersion: "2025-03-26" });
-step("MCP initialize", init.status === 200 && init.json.result?.serverInfo?.name === "schifta");
+step("MCP initialize", init.status === 200 && init.json.result?.serverInfo?.name === "stundello");
 const list = await rpc(TOKEN, "tools/list");
 const toolNames = (list.json.result?.tools || []).map((t) => t.name);
 step(
   "MCP tools/list enthält die Kernwerkzeuge",
   toolNames.length >= 8 &&
-    ["schifta_team_list", "schifta_schedule_list", "schifta_schedule_create", "schifta_tasks_list", "schifta_task_create", "schifta_chat_send", "schifta_times_list", "schifta_report_create"].every((n) => toolNames.includes(n)),
+    ["stundello_team_list", "stundello_schedule_list", "stundello_schedule_create", "stundello_tasks_list", "stundello_task_create", "stundello_chat_send", "stundello_times_list", "stundello_report_create"].every((n) => toolNames.includes(n)),
   toolNames.join(", "),
 );
 
@@ -359,7 +359,9 @@ step("BYOK löschen → zurück im Regel-Modus", byokDel.status === 200 && conn4
 if (DATA_DIR) {
   const protoDir = join(DATA_DIR, "tmax", "protocol");
   const scopes = readdirSync(protoDir);
-  const scopeDir = join(protoDir, scopes[0]);
+  // Die eigene Firma, nicht irgendeine: in der Ablage können mehrere liegen.
+  const firm = (await (await call(adm, "GET", "/api/company")).json().catch(() => ({}))).company?.id;
+  const scopeDir = join(protoDir, scopes.find((s) => firm && s.includes(firm)) || scopes[0]);
   const files = readdirSync(scopeDir).filter((f) => /^\d+\.json$/.test(f)).sort();
   const victim = join(scopeDir, files[0]);
   const entry = JSON.parse(readFileSync(victim, "utf8"));

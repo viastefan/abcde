@@ -1,5 +1,6 @@
 "use client";
 
+import { noteRunning } from "@/lib/running";
 import { isValidElement, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { everyActive } from "@/lib/active";
 import { useRouter } from "next/navigation";
@@ -1882,6 +1883,11 @@ export default function AppShell({
     };
   }, []);
 
+  useEffect(() => noteRunning(shifts), [shifts]);
+  // Wer Nello fragen kann, sieht ihn auch auf leeren Seiten (NelloHint). Auftraggeber und die eingebettete Vorschau nicht.
+  const canAsk = !embed && memberRole !== "client";
+  useEffect(() => { document.documentElement.classList.toggle("kann-nello", canAsk); return () => document.documentElement.classList.remove("kann-nello"); }, [canAsk]);
+
   // Aufgaben-Detail → „Schicht hier starten“ (Stefan, 13.12.2026): Objekt
   // merken, in die Schicht-Ansicht wechseln; Clock liest es beim Öffnen.
   useEffect(() => {
@@ -2632,7 +2638,7 @@ export default function AppShell({
             („KI fragen") und im Kalender („Wer arbeitet wann wo?"). */}
 
         {/* Profil-Einstellungen als schwebendes Bottom-Sheet (Festag-Muster). */}
-        <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} label={t("nav.settings")} tone="paper" onBack={settingsBack ?? undefined}>
+        <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} label={t("nav.settings")} tone="paper" size="xl" onBack={settingsBack ?? undefined}>
           <SettingsView userName={liveUserName} userEmail={userEmail} onLogout={logout} onSheetBack={onSettingsBack} />
         </Sheet>
 

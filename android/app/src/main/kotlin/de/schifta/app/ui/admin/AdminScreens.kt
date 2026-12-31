@@ -46,7 +46,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import de.schifta.app.R
 import de.schifta.app.core.DayRow
 import de.schifta.app.core.DayRows
@@ -64,7 +67,7 @@ import de.schifta.app.ui.chat.ChatListScreen
 import de.schifta.app.ui.components.Avatar
 import de.schifta.app.ui.components.CardShape
 import de.schifta.app.ui.components.EmptyState
-import de.schifta.app.ui.components.PersonSheet
+import de.schifta.app.ui.components.LocalProfileDoor
 import de.schifta.app.ui.components.PrimaryButton
 import de.schifta.app.ui.components.QuietButton
 import de.schifta.app.ui.components.ResourceList
@@ -99,16 +102,18 @@ fun OverviewScreen(
 ) {
     val c = Schifta.colors
     val myEmail = profile.me?.email.orEmpty()
-    var person by remember { mutableStateOf<Triple<String, String, String?>?>(null) }
-    person?.let { (mail, who, photo) -> PersonSheet(vm, mail, who, photo, onChat = { onChat(mail) }) { person = null } }
     // Standort im Einsatz: steht unter jeder laufenden Person (am Objekt, nicht am Objekt, oder was für Live fehlt).
     var liveRows by remember { mutableStateOf(emptyList<de.schifta.app.core.LiveRow>()) }
     var allowed by remember { mutableStateOf(setOf<String>()) }
     val liveScope = rememberCoroutineScope()
+    // Nur solange die App offen ist: im Hintergrund fragte sie sonst jede Minute weiter (Kosten, 30.12.2026).
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(Unit) {
-        while (true) {
-            liveRows = vm.adminLive()
-            delay(60_000)
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                vm.adminLive()?.let { liveRows = it }
+                delay(60_000)
+            }
         }
     }
     var dayDone by rememberSaveable { mutableStateOf(false) }
@@ -118,7 +123,7 @@ fun OverviewScreen(
         }
         // Reihenfolge wie auf dem iPhone: Heute, Aufgaben, Schnellzugriff, wer gerade arbeitet.
         // Wer fehlt oder abgesagt hat, steht vor allem anderen (Stefan, 31.12.2026, 10:48).
-        item(key = "ausfall") { AusfallSection(vm) }
+        item(key = "ausfall") { AusfallSection(vm, onChat) }
         item(key = "shift") { Column { ShiftSection(vm, onAddSite = { onArea(Area.OBJECTS) }, onSpecial = { onArea(Area.SPECIAL) }, onTasks = onTasks, onPlan = onPlan, onDayDone = { dayDone = it }); AvenBar(onAven, Modifier.padding(top = 10.dp)) } }
         if (!dayDone) item(key = "tasks") { Column(Modifier.padding(top = 22.dp)) { TasksPeek(vm, isLead = true, onTasks) } }
         item(key = "quick") {
@@ -131,9 +136,9 @@ fun OverviewScreen(
                 vm, overview.members, liveRows, allowed, myEmail,
                 onAllow = { mail ->
                     allowed = allowed + mail
-                    liveScope.launch { if (!vm.allowLive(mail)) allowed = allowed - mail }
+                    liveScope.launch { if (vm.allowLive(mail)) vm.adminLive()?.let { liveRows = it } else allowed = allowed - mail }
                 },
-                onPerson = { m -> person = Triple(m.email, m.name, m.avatarUrl) },
+                onPerson = { m -> onChat(m.email) },
                 onTeam = onTeam,
             )
         }
@@ -166,10 +171,13 @@ private fun TeamToday(
     val c = Schifta.colors
     val running = members.filter { it.active != null }
     val key = running.map { it.email + it.active?.status }.sorted().joinToString()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     val data by produceState<DayRows?>(null, key) {
-        while (true) {
-            vm.dayRows()?.let { value = it }
-            delay(60_000)
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                vm.dayRows()?.let { value = it }
+                delay(60_000)
+            }
         }
     }
     var now by remember { mutableLongStateOf(ServerClock.now()) }
@@ -214,7 +222,7 @@ private fun TeamToday(
                     Box(Modifier.liveHalo(p.live && !p.paused)) { Avatar(p.name, size = 40.dp, photo = p.photo, email = p.email) }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(p.name, style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(if (p.email.equals(myEmail, ignoreCase = true)) stringResource(R.string.you_word) else p.name, style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         val place = if (p.places.size > 1) stringResource(R.string.places_count, p.places.size) else p.places.firstOrNull()
                         if (place != null) Text(place, style = MaterialTheme.typography.bodySmall, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
@@ -235,6 +243,7 @@ private fun TeamToday(
                             }
                         }
                         p.member?.takeIf { !it.email.equals(myEmail, ignoreCase = true) }?.let { m ->
+                            // Das Bild öffnet das Profil, die Taste gleich das Gespräch.
                             Box(
                                 Modifier.clip(CircleShape).background(c.fill).clickable(role = Role.Button) { onPerson(m) }.heightIn(min = 40.dp).padding(horizontal = 16.dp),
                                 contentAlignment = Alignment.Center,
@@ -278,8 +287,7 @@ fun TeamScreen(vm: MainViewModel, myEmail: String, onChat: (String) -> Unit, onA
     val chats by vm.chats.data.collectAsStateWithLifecycle()
     val news = chats?.totalUnread ?: 0
     var chat by rememberSaveable { mutableStateOf(false) }
-    var person by remember { mutableStateOf<OverviewMember?>(null) }
-    person?.let { m -> PersonSheet(vm, m.email, m.name, m.avatarUrl, onChat = { onChat(m.email) }) { person = null } }
+    val door = LocalProfileDoor.current
     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
         Row(Modifier.fillMaxWidth().padding(start = ScreenPadding, end = ScreenPadding, top = 16.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             ScreenTitle(stringResource(R.string.team_title), Modifier.weight(1f))
@@ -298,7 +306,8 @@ fun TeamScreen(vm: MainViewModel, myEmail: String, onChat: (String) -> Unit, onA
         else ResourceList(vm.overview, title = null, statusBarInset = false, onRefresh = { vm.overview.refresh(); vm.chats.refresh() }) { overview ->
             val busy = overview.members.filter { it.active != null }.sortedWith(compareBy({ if (it.active?.status == "paused") 1 else 0 }, { it.name.lowercase() }))
             val rest = overview.members.filter { it.active == null }.sortedBy { it.name.lowercase() }
-            val open: (OverviewMember) -> (() -> Unit)? = { m -> if (m.email.equals(myEmail, ignoreCase = true)) null else ({ person = m }) }
+            // Ein Tipp öffnet das Profil, auf mich selbst die eigene Karte.
+            val open: (OverviewMember) -> (() -> Unit)? = { m -> door?.let { go -> { go(m.email, m.name.ifBlank { m.email }, m.avatarUrl) } } }
             if (busy.isNotEmpty()) item(key = "busy") {
                 Column(Modifier.padding(top = 14.dp)) {
                     SectionTitle(stringResource(R.string.team_working))
@@ -342,7 +351,7 @@ private fun PersonRow(m: OverviewMember, me: Boolean, onClick: (() -> Unit)?) {
         Box(Modifier.liveHalo(active != null && !paused)) { Avatar(name, size = 48.dp, photo = m.avatarUrl, email = m.email) }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(if (me) stringResource(R.string.you_suffix, name) else name, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(if (me) stringResource(R.string.you_word) else name, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val place = (active?.site?.name ?: active?.label)?.takeIf { it.isNotBlank() }
             val sub = if (active != null) place else if (m.memberRole == "admin" || m.memberRole == "owner" || m.memberRole == "lead") stringResource(R.string.role_lead) else null
             if (sub != null) Text(sub, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -367,7 +376,7 @@ fun SitesScreen(vm: MainViewModel, myEmail: String, plus: @Composable () -> Unit
         val sites = data.company?.sites.orEmpty().filter { it.name.isNotBlank() }.sortedBy { it.name.lowercase() }
         if (sites.isEmpty()) {
             item(key = "empty") {
-                EmptyState(stringResource(R.string.no_site_yet), icon = R.drawable.i3d_objekte)
+                EmptyState(stringResource(R.string.no_site_yet), icon = R.drawable.i3d_objekte, say = listOf(stringResource(R.string.say_site)))
                 PrimaryButton(stringResource(R.string.add_site), onNew)
             }
         }
@@ -383,9 +392,8 @@ fun SitesScreen(vm: MainViewModel, myEmail: String, plus: @Composable () -> Unit
 
 
 /**
- * Standort im Einsatz (wie Web und iPhone, 23.12.2026): am Objekt, nicht am Objekt (10 % Rot) oder der Grund,
- * warum es keinen Live-Standort gibt, mit „Live-Standort freigeben". Live gibt es nur, wenn die Leitung freigibt
- * und die Person in ihrer App zustimmt.
+ * Standort im Einsatz (wie Web und iPhone): am Objekt, nicht am Objekt (10 % Rot) oder der Grund, warum es keinen Live-Standort gibt.
+ * Niemand schaltet ihn für andere an (Stefan, 30.12.2026, 14:21): die Person bittet selbst darum, die Leitung bestätigt nur ("asked").
  */
 @Composable
 private fun LiveWhereNote(row: de.schifta.app.core.LiveRow, allowed: Boolean, onAllow: () -> Unit) {
@@ -395,7 +403,7 @@ private fun LiveWhereNote(row: de.schifta.app.core.LiveRow, allowed: Boolean, on
     val away = p != null && p.within == false && row.status == "running"
     val startAway = p == null && row.site?.within == false
     val here = p?.within == true
-    val why = if (p != null) null else if (allowed && row.liveWhy == "consent") "optin" else row.liveWhy
+    val why = if (p != null) null else if (allowed && row.liveWhy == "asked") "optin" else row.liveWhy
     if (!away && !startAway && !here && why == null) return
     Column(Modifier.padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = 4.dp)) {
         when {
@@ -410,7 +418,8 @@ private fun LiveWhereNote(row: de.schifta.app.core.LiveRow, allowed: Boolean, on
             Text(
                 stringResource(
                     when (why) {
-                        "consent" -> R.string.lw_why_consent
+                        "consent" -> R.string.lw_no_ask
+                        "asked" -> R.string.lw_asked
                         "optin" -> R.string.lw_why_optin
                         "hidden" -> R.string.lw_why_hidden
                         else -> R.string.lw_why_stale
@@ -418,12 +427,12 @@ private fun LiveWhereNote(row: de.schifta.app.core.LiveRow, allowed: Boolean, on
                 ),
                 style = MaterialTheme.typography.bodyMedium, color = c.soft, modifier = Modifier.padding(start = 10.dp, end = 10.dp, top = 4.dp),
             )
-            if (why == "consent") {
+            if (why == "asked") {
                 Row(
                     Modifier.padding(start = 10.dp, top = 8.dp).clip(CircleShape).background(c.fill).clickable(role = Role.Button, onClick = onAllow).heightIn(min = 40.dp).padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(stringResource(R.string.lw_allow), style = MaterialTheme.typography.labelLarge, color = c.ink)
+                    Text(stringResource(R.string.lw_confirm), style = MaterialTheme.typography.labelLarge, color = c.ink)
                 }
             }
         }

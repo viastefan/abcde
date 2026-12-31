@@ -40,6 +40,8 @@ export type JobReport = {
   shiftRemindersSent: number;
   /** Stille Wache: gemeldete nicht angetretene Einsätze und vergessenes Ausstempeln. */
   silentWatch?: { noshow: number; forgot: number };
+  /** Erinnerungen an offene Löschanträge. */
+  deletionsReminded?: number;
   errors: string[];
 };
 
@@ -212,6 +214,9 @@ export async function runBackgroundJobs(): Promise<JobReport> {
   // Stille Wache (19.12.2026): nicht angetretene Einsätze an die Leitung, vergessenes Ausstempeln an die Person.
   const watch = await guard("silent-watch", async () => (await import("./silent-watch")).silentWatch(), { noshow: 0, forgot: 0 });
 
+  // Löschanträge von Inhaberinnen: den Betreiber an die Frist erinnern (31.12.2026, vorher verstrich sie unbemerkt).
+  const deletionsReminded = await guard("loeschantraege", async () => (await import("./konto-loeschen")).remindDeletions(), 0);
+
   const report: JobReport = {
     at: new Date().toISOString(),
     durationMs: Date.now() - started,
@@ -225,6 +230,7 @@ export async function runBackgroundJobs(): Promise<JobReport> {
     deviceDueNotified,
     shiftRemindersSent,
     silentWatch: watch,
+    deletionsReminded,
     errors,
   };
   await putJson(LAST_JOB_PATH, report);

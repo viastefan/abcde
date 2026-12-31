@@ -107,6 +107,9 @@ export type StoredUser = {
   memberships?: Workplace[];
   /** Erster Arbeitgeber: ihm gehören alte Einsätze und Zeiten ohne companyId. */
   homeCompanyId?: string;
+  /** Von wann bis wann Zeiten ohne companyId zum ersten Arbeitgeber gehören. Davor und danach hat die Person für sich gearbeitet. */
+  homeSince?: string;
+  homeUntil?: string;
   /** Seit wann der gewählte Arbeitsplatz gilt. */
   workplaceSince?: string;
   /** Nur im Speicher: Konto aus Sicht dieser Firma gelesen (wird nie gespeichert). */
@@ -153,6 +156,8 @@ export type StoredUser = {
   aiConsentAt?: string;
   /** Wann die Einladungs-Mail zuletzt rausging (Admin-Anlage). */
   invitedAt?: string;
+  /** Objekt, aus dessen Akte die Leitung eingeladen hat, bis zur ersten Anmeldung. */
+  invitedSite?: string;
   /** Daten-Übernahme: Telefon, Eintritt, Vertragsstunden (Stammdaten). */
   phone?: string;
   startDate?: string;
@@ -167,10 +172,19 @@ export type StoredUser = {
   about?: string;
   /** Farbwelt der eigenen Karte (CARD_LOOKS), alle in der Firma sehen sie. */
   cardLook?: CardLook;
+  /** Eigene Ordnung von „Heute" (lib/home-layout), je Sicht. */
+  home?: import("./home-layout").HomeLayouts;
   /** Aus einer Daten-Übernahme angelegt (Charge) — „importiert, noch nicht eingeladen", bis invitedAt gesetzt ist. */
   importBatchId?: string;
   createdAt: string;
 };
+
+/**
+ * War die Person schon einmal selbst da? Wer sich selbst registriert hat, war es immer: nur wer von der Leitung angelegt oder importiert
+ * wurde, wartet auf die erste Anmeldung. Ohne diese Regel standen Registrierte ohne `lastLoginAt` dauerhaft unter „Eingeladen".
+ */
+export const warDa = (u: Pick<StoredUser, "lastLoginAt" | "invitedAt" | "importBatchId">): boolean =>
+  Boolean(u.lastLoginAt) || (!u.invitedAt && !u.importBatchId);
 
 /* ── Firmenbereich ─────────────────────────────────────────────────────── */
 
@@ -738,9 +752,29 @@ export type StoryMoment = {
   /** Standort zum Zeitpunkt des Moments — nur wenn das Gerät ihn freigegeben hat. */
   geo?: GeoPoint;
   at: string; // ISO
+  /** Prüfsumme des Fotos im Moment der Aufnahme: ein später getauschtes Bild fällt auf. */
+  photoSha?: string;
+};
+
+/** Eine spätere Änderung an Ort oder Notiz: der alte Wert bleibt lesbar. */
+export type ShiftFieldEdit = { at: string; by: string; field: "label" | "note"; from: string; to: string };
+export type ShiftStamp = { id: string; kind: "start" | "pause" | "resume" | "stop"; at: string; late?: string };
+/** Stand einer zurückgeschickten Zeit vor der Korrektur durch die Person, mit ihrem Grund und dem Hinweis der Leitung. */
+export type TimeFix = {
+  at: string;
+  startAt: string;
+  endAt: string;
+  breakMinutes: number;
+  label?: string;
+  reason: string;
+  /** Falsch: die Person hat die Zeit bestätigt, statt sie zu ändern. */
+  changed: boolean;
+  /** Was die Leitung beim Zurückschicken geschrieben hat. */
+  asked?: string;
 };
 
 export type Shift = {
+  edits?: ShiftFieldEdit[];
   id: string;
   userEmail: string;
   /** Arbeitgeber dieser Schicht; fehlt = erster Arbeitgeber der Person. */
@@ -776,6 +810,8 @@ export type Shift = {
   checkNote?: { text: string; at: string };
   /** Zeit-Freigabe des Admins (9.4) — fehlt = offen. */
   approval?: ShiftApproval;
+  /** Zurückgeschickt und von der Person korrigiert: je Vorgang der Stand davor (lib/time-fix.ts). */
+  timeFixes?: TimeFix[];
   /** Kulanz: bezahlte Minuten zusätzlich zur Arbeitszeit, von der Leitung (lib/timesheet.ts). */
   goodwill?: { minutes: number; by: string; byName: string; at: string };
   /**
@@ -798,6 +834,11 @@ export type Shift = {
    * angezeigt, nie versteckt.
    */
   offline?: boolean;
+  /**
+   * Tipps mit eigener Kennung vom Gerät (lib/shift-offline): derselbe Tipp zählt nie zweimal, auch wenn die
+   * Antwort verloren ging. `late` = Zeitpunkt, zu dem er nachgereicht wurde.
+   */
+  stamps?: ShiftStamp[];
   /** Schicht-Abschluss der Arbeitskraft (Zustand + optionaler Kurztext). */
   closeout?: ShiftCloseout;
   /** Grund, wenn die Schicht viel früher als geplant endete: fertig | abgebrochen | abgeloest | anderes. */
@@ -1643,8 +1684,14 @@ export type AppNotification = {
     | { type: "rooms"; id: string; email: string }
     /** Vertrag zum Lesen und Unterschreiben. */
     | { type: "agreement"; id: string; email: string }
+    /** Anstellung: an die Person das Angebot, an die Leitung die Unterschrift dieser Person. */
+    | { type: "employment"; id: string; email: string }
     /** Aufgabe: abgegeben, abgenommen oder zurückgegeben. */
     | { type: "task"; id: string; email: string }
+    /** Ansage der Leitung: öffnet die Ansagen, `email` ist, wer sie geschrieben hat. */
+    | { type: "announcement"; id: string; email: string }
+    /** Beanstandung, Rundgang oder Bewertung: öffnet die Seite dazu statt der Dokumente. */
+    | { type: "complaint" | "walk" | "rating"; id: string; email: string }
     /** Gespräch, aus dem die Nachricht kommt. */
     | { type: "chat"; id: string; email: string };
   /** Der Einsatz, um den es geht: „Heute" zeigt daraus Tag, Zeit und Objekt groß an. */
@@ -1688,6 +1735,10 @@ export type Walkthrough = {
   report?: WalkReport;
   /** Unterschrift der Arbeitskraft am Rundgang-Ende (Bündel 8, Arbeitsschein). */
   signature?: ReportSignature;
+  /** Unterschrift des Kunden vor Ort, nach dem Beenden auf dem Gerät der Arbeitskraft. */
+  clientSignature?: ReportSignature;
+  /** Firma, für die gegangen wurde. Fehlt bei Rundgängen vor dem 31.12.2026. */
+  companyId?: string;
   createdAt: string;
 };
 

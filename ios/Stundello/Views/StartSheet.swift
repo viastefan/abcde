@@ -126,7 +126,7 @@ struct KeyClock: View {
         let parts = Fmt.time(now).split(separator: ":").map(String.init)
         HStack(spacing: 1) {
             Text(parts.first ?? "")
-            Text(":").opacity(Calendar.current.component(.second, from: now) % 2 == 0 ? 1 : 0.28).offset(y: -1)
+            Text(":").opacity(Calendar.current.component(.second, from: now) % 2 == 0 ? 1 : 0.4).offset(y: -1)
             Text(parts.last ?? "")
         }
         .font(.pt(17, .bold)).monospacedDigit().tracking(-0.3).fixedSize()

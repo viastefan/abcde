@@ -2,7 +2,7 @@ import { randomBytes, randomUUID } from "crypto";
 import { marketSide, sideOf } from "./demo-room";
 import { distanceMeters } from "./geo";
 import { ALERTS, ALERT_MIN, GEAR, GIG_KINDS, LANGS, PASS_VERSION, POST_KEYS, RADII, SLOTS, TEAM_MAX, gigMinutes, matchGig, matchPerson, overlaps, profileComplete, type Alert, type Match, type Skills, type Wishes, type BookingStatus, type BookingView, type GigKind, type GigView, type MarketMessage, type Pay, type PersonCard, type PersonLite, type PersonView, type Rating, type TeamView } from "./market-data";
-import { BOND, bondDays, noteStops, RESULT_MIN } from "./market-rules";
+import { BOND, bondDays, MIN_RATE, noteStops, RESULT_MIN } from "./market-rules";
 import { notifyUser } from "./notify";
 import { berlinDateStr, berlinWallMs } from "./planist";
 import { nearestPlace, searchPlaces } from "./places";
@@ -51,7 +51,7 @@ function card(p: Person | null, b: PersonLite, all: Gig[]): PersonCard {
   const broken = own.filter(({ x }) => x.late).length;
   return { email: b.email, name: p?.name || b.name, avatarUrl: p?.avatarUrl || b.avatarUrl, city: p?.city || "", about: p?.about, kinds: p?.kinds || [], ...avg(own.map(({ x }) => x.forWorker)), jobs, kept: jobs + broken > 2 ? Math.round((jobs / (jobs + broken)) * 100) : 100, since: p?.createdAt || "", ...skillsOf(p) };
 }
-const skillsOf = (p: Person | null): Skills => (p ? { ...(p.years !== undefined ? { years: p.years } : {}), ...(p.gear?.length ? { gear: p.gear } : {}), ...(p.langs?.length ? { langs: p.langs } : {}), ...(p.insured ? { insured: true } : {}) } : {});
+const skillsOf = (p: Person | null): Skills => (p ? { ...(p.years !== undefined ? { years: p.years } : {}), ...(p.gear?.length ? { gear: p.gear } : {}), ...(p.langs?.length ? { langs: p.langs } : {}), ...(p.insured ? { insured: true } : {}), ...(p.showRate && p.minRate ? { rate: p.minRate } : {}) } : {});
 const kmTo = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => Math.max(1, Math.round(distanceMeters(a, b) / 1000));
 export const cardOf = (p: Person, all: Gig[]) => card(p, p, all);
 /** Einsatztage einer Person für denselben Betrieb in 90 Tagen, dieser Auftrag eingerechnet (Scheinselbstständigkeit, lib/market-rules.ts). */
@@ -68,7 +68,7 @@ export function matchFor(p: Person, g: Gig, all: Gig[], plan: ScheduleEntry[]): 
 }
 
 export function personView(p: Person, all: Gig[]): PersonView {
-  return { ...card(p, p, all), zip: p.zip, lat: p.lat, lng: p.lng, radiusKm: p.radiusKm, active: p.active, findable: p.findable === true, ...(p.days?.length ? { days: p.days } : {}), ...(p.slots?.length ? { slots: p.slots } : {}), ...(p.minRate ? { minRate: p.minRate } : {}), alert: p.alert || "gut", complete: profileComplete(p) };
+  return { ...card(p, p, all), zip: p.zip, lat: p.lat, lng: p.lng, radiusKm: p.radiusKm, active: p.active, findable: p.findable === true, ...(p.days?.length ? { days: p.days } : {}), ...(p.slots?.length ? { slots: p.slots } : {}), ...(p.minRate ? { minRate: p.minRate } : {}), showRate: p.showRate === true, alert: p.alert || "gut", complete: profileComplete(p) };
 }
 
 /** Ein Auftrag aus Sicht einer Person. `full` = der Betrieb selbst. */
@@ -110,10 +110,12 @@ function wishesOf(raw: Record<string, unknown>, old: Person | null): Skills & Wi
   const num = (key: string, max: number, was?: number) => { if (!(key in raw)) return was; const n = Number(String(raw[key] ?? "").replace(",", ".")); return raw[key] !== null && raw[key] !== "" && Number.isFinite(n) && n >= 0 ? Math.min(max, Math.round(n * 100) / 100) : undefined; };
   const gear = pick("gear", GEAR, old?.gear), langs = pick("langs", LANGS, old?.langs), slots = pick("slots", SLOTS, old?.slots);
   const days = Array.isArray(raw.days) ? [0, 1, 2, 3, 4, 5, 6].filter((d) => (raw.days as unknown[]).includes(d)) : old?.days || [];
-  const years = num("years", 60, old?.years), minRate = num("minRate", 500, old?.minRate);
+  const years = num("years", 60, old?.years), ask = num("minRate", 500, old?.minRate), minRate = ask ? Math.max(MIN_RATE, ask) : undefined;
+  // Der eigene Preis: nie unter dem Mindestpreis des Marktplatzes, gezeigt nur auf Wunsch (E17).
+  const showRate = typeof raw.showRate === "boolean" ? raw.showRate : old?.showRate;
   const alert = ALERTS.includes(raw.alert as Alert) ? (raw.alert as Alert) : old?.alert;
   const insured = typeof raw.insured === "boolean" ? raw.insured : old?.insured;
-  return { ...(gear.length ? { gear } : {}), ...(langs.length ? { langs } : {}), ...(slots.length ? { slots } : {}), ...(days.length ? { days } : {}), ...(years !== undefined ? { years: Math.round(years) } : {}), ...(minRate ? { minRate } : {}), ...(insured ? { insured: true } : {}), ...(alert ? { alert } : {}) };
+  return { ...(gear.length ? { gear } : {}), ...(langs.length ? { langs } : {}), ...(slots.length ? { slots } : {}), ...(days.length ? { days } : {}), ...(years !== undefined ? { years: Math.round(years) } : {}), ...(minRate ? { minRate } : {}), ...(showRate ? { showRate: true } : {}), ...(insured ? { insured: true } : {}), ...(alert ? { alert } : {}) };
 }
 
 export async function savePerson(u: StoredUser, side: string, raw: Record<string, unknown>): Promise<Person> {
@@ -151,7 +153,7 @@ export async function postGig(company: Company, u: StoredUser, raw: Record<strin
   const minutes = gigMinutes({ start, end });
   if (minutes > 720) throw new MarketError("Ein Auftrag dauert höchstens 12 Stunden.");
   // Unter dem Mindestlohn der Branche geht nichts raus, auch nicht als Festpreis.
-  if (!Number.isFinite(amount) || amount <= 0 || amount > 20_000 || (type === "stunde" ? amount : amount / (minutes / 60)) < 15) throw new MarketError("Mindestens 15 € je Stunde, weniger ist für Selbstständige nicht fair.");
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 20_000 || (type === "stunde" ? amount : amount / (minutes / 60)) < MIN_RATE) throw new MarketError(`Mindestens ${MIN_RATE} € je Stunde, weniger ist für Selbstständige nicht fair.`);
   const spots = Math.min(20, Math.max(1, Math.round(Number(raw.spots) || 1)));
   const s = (company.sites || []).find((x) => x.id === raw.siteId || (txt(raw.site, 80) && low(x.name) === low(txt(raw.site, 80))));
   const place = s ? null : placeOf(raw.place);

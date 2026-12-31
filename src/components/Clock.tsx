@@ -3,7 +3,7 @@
 
 import { createPortal } from "react-dom";
 import { everyActive } from "@/lib/active";
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { enqueueStamp, flushQueue, loadQueue, type QueuedStamp } from "@/lib/offlinequeue";
 import { patchShiftWithRetry } from "@/lib/shiftaction";
 import { coordsText, distanceMeters, osmPointUrl, siteMatchFor } from "@/lib/geo";
@@ -18,6 +18,8 @@ import ObjectIcon from "./ObjectIcon";
 import ObjectHead from "./ObjectHead";
 import ShiftGlyph, { shiftPart, shiftTitle } from "./ShiftGlyph";
 import ShiftSheet from "./ShiftSheet";
+import StartClock from "./StartClock";
+import TimeFix from "./TimeFix";
 import StartPlace from "./StartPlace";
 import FarStart, { type FarInfo } from "./FarStart";
 import NativeConfirm from "./NativeConfirm";
@@ -745,6 +747,7 @@ export default function Clock({
 
   /** Schicht starten fragt immer kurz nach (Stefan, 18.12.2026): ein Tipp zu viel startet sonst die Zeit. */
   const [askStart, setAskStart] = useState<{ label?: string } | null>(null);
+  const closeStart = useCallback(() => setAskStart(null), []);
   /** Standort-Pflicht nicht erfüllt: Hinweis statt Start. */
   const [locBlock, setLocBlock] = useState(false);
   /** Der Server startet nur am Objekt (lib/startgate): das Blatt fragt nach. */
@@ -1498,15 +1501,13 @@ export default function Clock({
         onCancel={() => setThere(null)}
         onConfirm={() => { const l = there; setThere(null); if (l !== null) void act("start", l); }}
       />
-      <NativeConfirm
+      <StartClock
         open={askStart !== null}
-        title="Schicht starten?"
-        message={(askStart?.label || label).trim() ? `${(askStart?.label || label).trim()}. Deine Zeit läuft ab jetzt.` : "Deine Zeit läuft ab jetzt."}
-        confirmLabel="Starten"
-        cancelLabel="Abbrechen"
+        site={(askStart?.label || label).trim()}
+        range={(() => { const n = (askStart?.label || label).trim().toLowerCase(), e = n ? todayEntries.find((x) => entryName(x).toLowerCase() === n) : undefined; return e ? (e.endTime ? `${e.startTime} – ${e.endTime}` : e.startTime) : undefined; })()}
         busy={busy}
-        onCancel={() => setAskStart(null)}
-        onConfirm={() => {
+        onClose={closeStart}
+        onStart={() => {
           const a = askStart;
           setAskStart(null);
           void act("start", a?.label);
@@ -1696,9 +1697,7 @@ export default function Clock({
                       Start {s.geoFlag.distanceM} m von „{s.geoFlag.siteName}" entfernt (Radius {s.geoFlag.radiusM} m)
                     </p>
                   )}
-                  {s.approval?.status === "zurueck" && s.approval.comment && (
-                    <p className="mt-2 text-[14px] font-semibold leading-snug text-warn">Zurückgeschickt: „{s.approval.comment}"</p>
-                  )}
+                  {s.approval?.status === "zurueck" && <TimeFix shift={s} onDone={onChanged} />}
                 </div>
 
                 {/* Siegel und Standort als Kapseln statt roher Koordinaten. */}

@@ -64,9 +64,8 @@ export function approvedAbsenceOn(absences: Absence[], email: string, date: stri
 }
 
 /**
- * Konflikt-Warnungen für eine geplante Schicht (PlanD prüft das auch —
- * wir zeigen es ehrlich als Warnung statt still zu blockieren):
- * genehmigte Abwesenheit + hinterlegte Nicht-Verfügbarkeit / Zeitfenster.
+ * Kurze Warnungen für den Konnektor (lib/mcp/tools): genehmigte Abwesenheit und hinterlegte Verfügbarkeit.
+ * Beim Planen von Hand gilt die volle Prüfung mit Ruhezeit und Stunden: `planHints` in lib/assignment.
  */
 export function conflictWarnings(opts: {
   absences: Absence[];
@@ -83,7 +82,8 @@ export function conflictWarnings(opts: {
   const absence = approvedAbsenceOn(opts.absences, opts.email, opts.date);
   if (absence) {
     warnings.push(
-      `${opts.name} ist am ${on} genehmigt abwesend (${absence.kind === "urlaub" ? "Urlaub" : absence.kind === "krank" ? "Krank" : "Sonstiges"}).`,
+      // Krankheit nennt dieser Satz nie: er geht auch über den Konnektor hinaus.
+      `${opts.name} ist am ${on} genehmigt abwesend${absence.kind === "urlaub" ? " (Urlaub)" : ""}.`,
     );
   }
   const windows = windowsForDate(opts.availability.week, opts.availability.exceptions, opts.date);
@@ -98,7 +98,8 @@ export function conflictWarnings(opts: {
 /** Einsatz auf einen anderen Mitarbeiter übertragen (Datei wandert mit). */
 export async function moveEntry(entry: ScheduleEntry, toEmail: string, coverFrom?: string): Promise<ScheduleEntry> {
   // coverFrom: Name der Person, für die eingesprungen wird (Belohnung beim Schichtende).
-  const moved: ScheduleEntry = { ...entry, userEmail: toEmail.toLowerCase(), swapOffer: undefined, ...(coverFrom ? { coverFrom, coverAt: new Date().toISOString() } : {}) };
+  // Eine Absage oder ein Zeitwunsch gehört der bisherigen Person und geht nicht mit.
+  const moved: ScheduleEntry = { ...entry, userEmail: toEmail.toLowerCase(), swapOffer: undefined, request: undefined, ...(coverFrom ? { coverFrom, coverAt: new Date().toISOString() } : {}) };
   await deleteJson(schedulePath(entry.userEmail, entry.id));
   await putJson(schedulePath(toEmail, moved.id), moved);
   return moved;

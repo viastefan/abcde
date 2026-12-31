@@ -36,6 +36,11 @@ struct PlusMenu: View {
         if state.lens == .client {
             Menu {
                 Button { state.avenDraft = nil; aven = true } label: { avenLabel(T("Mit Nello besprechen")) }
+                // Was Auftraggeber im Browser schon konnten: kontrollieren und bewerten.
+                if !state.sites.isEmpty {
+                    Button { state.noteTarget = .inspections } label: { Label(T("Kontrollen"), systemImage: "checkmark.seal") }
+                    Button { state.noteTarget = .ratings } label: { Label(T("Bewerten"), systemImage: "star") }
+                }
                 if state.leadPerson != nil {
                     Button { state.writeLead() } label: { Label(T("Nachricht an %@", state.leadFirstName), systemImage: "bubble.left") }
                 }
@@ -71,7 +76,7 @@ struct PlusMenu: View {
                     default: EmptyView()
                     }
                 }
-                .presentationDetents(Metrics.tall).schiftaSheet()
+                .modifier(SiteFitDetents()).schiftaSheet()
             }
         }
     }
@@ -141,6 +146,8 @@ struct NewTaskSheet: View {
     @State private var note = ""
     /// Abgeben geht nur mit Foto (Stefan, 26.12.2026, 22:48).
     @State private var needsPhoto = false
+    /// Zuerst erledigen. Nello setzt es, wenn im Satz „dringend" oder „wichtig" steht.
+    @State private var high = false
     @State private var busy = false
     @State private var error: String?
     // Mit Aven: Satz sprechen oder schreiben, Aven füllt die Felder darunter aus.
@@ -223,6 +230,13 @@ struct NewTaskSheet: View {
                         }
                     }
                     .tint(Palette.switchOn).padding(.horizontal, 22).frame(minHeight: 62)
+                    Toggle(isOn: $high) {
+                        HStack(spacing: 12) {
+                            Image(systemName: "flag").font(.mark(18, .semibold)).foregroundStyle(Palette.ink).frame(width: 28)
+                            Text(T("Wichtig")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                        }
+                    }
+                    .tint(Palette.switchOn).padding(.horizontal, 22).frame(minHeight: 62)
                 }
             }
             }
@@ -254,7 +268,7 @@ struct NewTaskSheet: View {
             ForEach(people) { p in
                 let on = whoSet.contains(p.email)
                 PickChip(title: p.displayName, on: on, go: { if on { whoSet.remove(p.email) } else { whoSet.insert(p.email) } }) {
-                    Avatar(name: p.displayName, size: 28, email: p.email, url: p.avatarUrl).padding(.leading, -8)
+                    Avatar(name: p.displayName, size: 28, email: p.email, url: p.avatarUrl, opens: false).padding(.leading, -8)
                 }
             }
         }
@@ -294,7 +308,7 @@ struct NewTaskSheet: View {
     }
 
     private struct TaskDraft: Decodable {
-        struct D: Decodable { var titles: [String]?; var day: String?; var days: Int?; var site: String?; var who: [String]? }
+        struct D: Decodable { var titles: [String]?; var day: String?; var days: Int?; var site: String?; var who: [String]?; var urgent: Bool? }
         var draft: D?
     }
 
@@ -319,6 +333,7 @@ struct NewTaskSheet: View {
                     case "heute": date = Date()
                     default: break }
                     if let n = d.days, [5, 7].contains(n) { days = n }
+                    if isLead, d.urgent == true { high = true }
                     if let sName = d.site, !sName.isEmpty, state.sites.contains(where: { $0.name == sName }) { site = sName }
                     if isLead, let w = d.who, !w.isEmpty {
                         let mails = people.filter { p in w.contains { $0.lowercased() == p.displayName.lowercased() } }.map(\.email)
@@ -347,6 +362,7 @@ struct NewTaskSheet: View {
         let people = targets
         let dayCount = days
         let proof = needsPhoto && isLead
+        let first = high && isLead
         Task {
             var made = 0
             do {
@@ -363,6 +379,7 @@ struct NewTaskSheet: View {
                             if !site.isEmpty { body["siteName"] = site }
                             if !n.isEmpty { body["note"] = n }
                             if proof { body["needsPhoto"] = true }
+                            if first { body["priority"] = "hoch" }
                             _ = try await state.api.raw("POST", "api/tasks", body: body)
                             made += 1
                         }
@@ -413,7 +430,7 @@ struct AvatarButton: View {
     var body: some View {
         HStack(spacing: -8) {
             Button { Haptics.tap(); state.profileOpen = true } label: {
-                Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 44, email: state.me?.email, ring: true, live: false)
+                Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 44, email: state.me?.email, opens: false, ring: true, live: false)
                     // Genau so groß wie das Plus gegenüber (44 pt).
                     .frame(width: 44, height: 44)
                     .fixedSize()

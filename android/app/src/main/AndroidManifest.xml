@@ -4,6 +4,8 @@
 
     <!-- Nur was die App wirklich braucht. Kein Hintergrund-Standort, keine Medien-Rechte. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Merken, ob das Handy Netz hat: gemerkte Schicht-Tipps gehen raus, sobald es wieder da ist (ShiftQueue). -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <!-- Mikrofon nur für Sprachnachrichten im Chat: gefragt wird beim ersten Antippen, aufgenommen nur im Vordergrund. -->
@@ -86,6 +88,12 @@
                 <data android:scheme="stundello" android:host="raum" />
             </intent-filter>
         </activity>
+
+        <!-- Reicht Start, Pause und Ende nach, die ohne Netz getippt wurden, auch wenn die App dann zu ist. -->
+        <service
+            android:name=".core.ShiftQueueJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <!-- Zeigt den Countdown zehn Minuten vor der Schicht. -->
         <receiver android:name=".core.CountdownReceiver" android:exported="false" />

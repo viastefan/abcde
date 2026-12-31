@@ -335,6 +335,8 @@ struct CountrySheet: View {
 
     var body: some View {
         let list = found
+        // Mit offener Tastatur blieb für das Rad kein Platz: Suchfeld und Taste rutschten aus dem Blatt. Jetzt richtet es sich nach dem Raum.
+        GeometryReader { room in
         VStack(alignment: .leading, spacing: 14) {
             Text(title).sheetTitle()
             TextField(T("Land suchen"), text: $query).autocorrectionDisabled().submitLabel(.done).fieldStyle()
@@ -342,7 +344,7 @@ struct CountrySheet: View {
             if list.isEmpty {
                 Text(T("Dieses Land steht nicht in der Liste.")).font(Typo.body).foregroundStyle(Palette.soft).frame(maxWidth: .infinity)
             } else if !all.isEmpty {
-                BigWheel(ids: list, at: $at, rowHeight: 66, height: 396, bow: 12, arrow: true, say: { WorldPlace.name($0) }) { c in
+                BigWheel(ids: list, at: $at, rowHeight: 66, height: min(396, max(132, room.size.height - 262)), bow: 12, arrow: true, say: { WorldPlace.name($0) }) { c in
                     HStack(spacing: 14) {
                         RoundFlag(code: c, size: 42)
                         Text(WorldPlace.name(c)).font(.fixed(36, .heavy)).tracking(-1.1).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.45)
@@ -358,6 +360,7 @@ struct CountrySheet: View {
             }
         }
         .padding(.horizontal, Metrics.pagePadding).padding(.top, Metrics.gripSpace).padding(.bottom, 12)
+        }
         .pageBackground()
         .onAppear {
             guard all.isEmpty else { return }

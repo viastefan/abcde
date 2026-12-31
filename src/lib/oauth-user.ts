@@ -4,6 +4,12 @@ import { gemerkterGutschein } from "@/lib/gutschein";
 import type { OAuthProvider } from "@/lib/oauth";
 import type { Source, StoredUser } from "@/lib/types";
 
+/** Selbst gewählt oder bewusst entfernt? Der erste Avatar aus dem Namen (`/api/avatar?…`) und frühere Google-Fotos zählen nicht. */
+export function eigenesBild(user: Pick<StoredUser, "avatarUrl" | "avatarAuto">): boolean {
+  if (!user.avatarUrl) return Boolean(user.avatarAuto);
+  return !user.avatarUrl.startsWith("/api/avatar?") && !/^https:\/\/[^/]*\.googleusercontent\.com\//.test(user.avatarUrl);
+}
+
 /** Konto zu einem Anbieter-Profil finden oder anlegen. Eine Stelle für Browser und iPhone-App. */
 export async function oauthUser(profile: { email: string; name: string; avatarUrl?: string; provider: OAuthProvider; source?: Source }): Promise<StoredUser> {
   const cleanEmail = profile.email.trim().toLowerCase();
@@ -34,8 +40,11 @@ export async function oauthUser(profile: { email: string; name: string; avatarUr
     // füllen — Bild übernehmen/aktualisieren (gleicher Anbieter), Name
     // nur, solange er noch der E-Mail-Platzhalter ist.
     let changed = false;
-    if (profile.avatarUrl && user.avatarUrl !== profile.avatarUrl) {
+    // Das eigene Bild gehört der Person: Bisher ersetzte jede Anmeldung mit Google den gestalteten Avatar durch das Google-Foto
+    // (A6, Stefan, 29.12.2026: „Avatar erstellt, wird nicht angezeigt"). Vom Anbieter kommt nur noch, wo keins gewählt ist.
+    if (profile.avatarUrl && user.avatarUrl !== profile.avatarUrl && !eigenesBild(user)) {
       user.avatarUrl = profile.avatarUrl;
+      user.avatarDrawn = undefined;
       changed = true;
     }
     if (!user.oauthProvider) {

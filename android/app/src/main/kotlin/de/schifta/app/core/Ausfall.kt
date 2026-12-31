@@ -23,6 +23,7 @@ data class AusfallItem(
     val decision: String? = null,
     val comesAt: String? = null,
     val toName: String? = null,
+    val byName: String? = null,
     val note: String? = null,
     val lateMin: Int = 0,
     val open: Boolean = false,
@@ -30,8 +31,10 @@ data class AusfallItem(
     val ask: AusfallAsk? = null,
 ) {
     val missing: Boolean get() = state == "fehlt"
-    val said: Boolean get() = state == "angesagt"
+    /** Gelb: abgemeldet oder „kommt später". */
+    val said: Boolean get() = state == "angesagt" || state == "kommt"
     val first: String get() = name.trim().substringBefore(' ')
+    fun mine(me: String): Boolean = email.equals(me, ignoreCase = true)
 }
 
 @Serializable

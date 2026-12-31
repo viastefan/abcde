@@ -230,13 +230,13 @@ struct SiteColorPicker: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 12) {
                 ForEach(SiteIconStore.palette, id: \.self) { hex in
-                    let on = selection == hex
+                    let on = selection == hex, nr = (SiteIconStore.palette.firstIndex(of: hex) ?? 0) + 1
                     Button { withAnimation(.schifta) { selection = hex } } label: {
                         Circle().fill(LinearGradient(colors: [Color(hex: hex).mix(with: .white, by: 0.34), Color(hex: hex), Color(hex: hex).mix(with: Color(hex: 0x1C5FA8), by: 0.22)], startPoint: .topLeading, endPoint: .bottomTrailing)).frame(width: 36, height: 36)
                             .overlay(Circle().stroke(Palette.ink, lineWidth: on ? 2.5 : 0).padding(-4))
                             .overlay { if on { Image(systemName: "checkmark").font(.mark(13, .heavy)).foregroundStyle(.white) } }
                     }
-                    .buttonStyle(PressStyle())
+                    .buttonStyle(PressStyle()).accessibilityLabel(T("Farbe") + " \(nr)").accessibilityAddTraits(on ? .isSelected : [])
                 }
             }
             .padding(.vertical, 6).padding(.horizontal, 4)

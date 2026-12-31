@@ -1,6 +1,7 @@
 import { createHash, createHmac, randomInt, randomUUID, timingSafeEqual } from "crypto";
 import { getJson, putJson, deleteJson } from "./store";
 import { sendLoginCodeMail } from "./mail";
+import { mailState, type MailState } from "./mailqueue";
 
 /**
  * Passwortloser Zugang (Stefan, 11.12.2026): Anmeldung nur per
@@ -26,6 +27,8 @@ export type OtpRecord = {
   sentLog: string[]; // ISO-Zeitpunkte der Versände (letzte Stunde zählt)
   lockedUntil?: string;
   createdAt: string;
+  /** Kennung der Mail mit dem neuesten Code: die Code-Seite fragt damit, ob sie zurückkam (`codeMailState`). */
+  mailId?: string;
   /** Code war richtig, es fehlt nur noch der Name. */
   held?: boolean;
   // Vorgänger-Code (falls kurz hintereinander zwei Codes angefordert
@@ -70,7 +73,7 @@ export function otpDevEcho(): boolean {
 }
 
 export type RequestResult =
-  | { ok: true; devCode?: string }
+  | { ok: true; ticket: string; devCode?: string }
   | { ok: false; reason: "locked" | "rate" };
 
 /**
@@ -103,6 +106,7 @@ export async function requestLoginCode(email: string): Promise<RequestResult> {
 
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
   const salt = randomUUID();
+  const mailId = randomUUID();
   const record: OtpRecord = {
     email: clean,
     salt,
@@ -111,13 +115,20 @@ export async function requestLoginCode(email: string): Promise<RequestResult> {
     attempts: 0,
     sentLog: [...sentLog, new Date(now).toISOString()],
     createdAt: new Date(now).toISOString(),
+    mailId,
     ...(existing && new Date(existing.expiresAt).getTime() > now
       ? { prev: { salt: existing.salt, hash: existing.hash, expiresAt: existing.expiresAt } }
       : {}),
   };
   await putJson(path(clean), record);
-  await sendLoginCodeMail(clean, code);
-  return { ok: true, ...(otpDevEcho() ? { devCode: code } : {}) };
+  await sendLoginCodeMail(clean, code, mailId);
+  return { ok: true, ticket: mailId, ...(otpDevEcho() ? { devCode: code } : {}) };
+}
+
+/** Kam die Mail mit dem neuesten Code an? Nur für den, der den Code angefordert hat (`ticket` aus der Antwort darauf). */
+export async function codeMailState(email: string, ticket: string): Promise<MailState> {
+  const record = await getJson<OtpRecord>(path(email.trim().toLowerCase())).catch(() => null);
+  return record?.mailId && record.mailId === ticket ? mailState(record.mailId) : "unbekannt";
 }
 
 export type VerifyResult =

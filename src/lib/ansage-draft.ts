@@ -17,9 +17,6 @@ const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const tidy = (s: string) => s.replace(/\s+/g, " ").replace(/\s+([,.!?])/g, "$1").replace(/^[\s,.;:–-]+|[\s,;:–-]+$/g, "");
 const cap = (s: string) => s.replace(/^./u, (c) => c.toUpperCase());
 
-/** Krankheit und Unfall gehen nie an ein Sprachmodell (feste Regel). */
-export const HEALTH = /krank|\bau\b|unfall|verletz|arzt|klinik|schwanger|corona|sick|\bill\b|injur|accident|chor[yaoe]|wypadek|болен|болеет|больни|травм/i;
-
 export function draftAnnouncement(raw: string, c: Ctx): AnnounceDraft {
   const now = c.now || new Date(), o = OPTIONS[c.lang] || OPTIONS.de;
   let t = tidy(raw.replace(/ [–—] /g, ", "));

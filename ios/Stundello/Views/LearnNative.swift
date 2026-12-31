@@ -271,7 +271,7 @@ private struct CourseTile: View {
                 .overlay(alignment: .bottomTrailing) {
                     HStack(spacing: 5) {
                         if done { Image(systemName: "checkmark").font(.mark(11, .bold)) }
-                        Text(done ? T("Geschafft") : T("%d Lektionen", course.lessons.count))
+                        Text(done ? T("Geschafft") : course.lessons.count == 1 ? T("1 Lektion") : T("%d Lektionen", course.lessons.count))
                     }
                     .font(.pt(14, .semibold)).foregroundStyle(.white).padding(.horizontal, 10).frame(height: 26)
                     .background(.ultraThinMaterial, in: Capsule()).environment(\.colorScheme, .dark).padding(10)
@@ -343,6 +343,9 @@ private struct CourseRunView: View {
     let onDone: ([String]) -> Void
     @State private var at = 0
     @State private var pick: Int?
+    /// Der Stand am Ende: erst wenn der Server ihn hat, gilt der Kurs als geschafft.
+    @State private var saving = false
+    @State private var problem: String?
     private struct Done: Decodable { var done: [String]? }
 
     private var total: Int { course.lessons.count + course.quiz.count }
@@ -380,7 +383,12 @@ private struct CourseRunView: View {
                     } else {
                         Text(course.title).font(Typo.strong).foregroundStyle(Palette.soft)
                         Text(T("Geschafft")).sheetTitle()
-                        Text(again ? T("Wiederholen geht jederzeit.") : T("Der Kurs steht jetzt in deinem Wissen.")).font(Typo.body).foregroundStyle(Palette.soft)
+                        if let problem {
+                            Text(problem).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, alignment: .leading).padding(16).background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        } else {
+                            Text(again ? T("Wiederholen geht jederzeit.") : T("Der Kurs steht jetzt in deinem Wissen.")).font(Typo.body).foregroundStyle(Palette.soft)
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -393,7 +401,9 @@ private struct CourseRunView: View {
                         Text(T("Zurück")).font(.pt(18, .heavy)).foregroundStyle(Palette.ink).padding(.horizontal, 26).frame(minHeight: 48).background(Palette.fill, in: Capsule())
                     }.buttonStyle(PressStyle())
                 }
-                BigButton(title: end ? T("Fertig") : at == total - 1 ? T("Abschließen") : T("Weiter"), busy: false) { if end { dismiss() } else { step(1) } }
+                BigButton(title: end ? (problem == nil ? T("Fertig") : T("Noch einmal")) : at == total - 1 ? T("Abschließen") : T("Weiter"), busy: saving) {
+                    if !end { step(1) } else if problem != nil { finish() } else { dismiss() }
+                }
                     .disabled(question != nil && pick == nil)
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.bottom, 12)
@@ -420,10 +430,24 @@ private struct CourseRunView: View {
     private func step(_ n: Int) {
         Haptics.tap()
         withAnimation(.schifta) { pick = nil; at = max(0, at + n) }
-        guard at >= total else { return }
+        if at >= total { finish() }
+    }
+
+    private func finish() {
+        guard !saving else { return }
+        saving = true
         Task {
-            do { let r: Done = try await state.api.request("POST", "api/wissen", body: ["course": course.id]); if let d = r.done { onDone(d) } }
-            catch { state.notice = state.handle(error) }
+            defer { saving = false }
+            do {
+                let r: Done = try await state.api.request("POST", "api/wissen", body: ["course": course.id])
+                if let d = r.done { onDone(d) }
+                withAnimation(.schifta) { problem = nil }
+                Haptics.notify(.success)
+            } catch {
+                // Die Meldung der App steht unter diesem Fenster, darum hier selbst.
+                let text = state.handle(error)
+                withAnimation(.schifta) { problem = text.isEmpty ? T("Hat nicht geklappt. Tippe noch einmal.") : text }
+            }
         }
     }
 }

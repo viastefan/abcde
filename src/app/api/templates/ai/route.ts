@@ -7,6 +7,7 @@
  */
 import { NextResponse } from "next/server";
 import { callAnthropic, textOf } from "@/lib/ai/config";
+import { aboutPerson } from "@/lib/ai/health";
 import { makeMask, MASK_RULE } from "@/lib/ai/mask";
 import { companyMembers } from "@/lib/company";
 import { aiPlanOf } from "@/lib/ai/plan";
@@ -59,13 +60,19 @@ export async function POST(req: Request) {
   }
   // Lohn, Konten und Namen verlassen das Haus nicht: das Modell bekommt Marken, die echten Werte kommen danach zurück.
   const people = await companyMembers(company.id).catch(() => []);
-  const mask = makeMask([company.name, me.name, ...people.map((p) => p.name)].filter((n): n is string => !!n));
+  const names = [me.name, ...people.map((p) => p.name)].filter((n): n is string => !!n);
+  const mask = makeMask([company.name, ...names].filter((n): n is string => !!n));
+  // „Im Krankheitsfall …" gehört in jeden Vertrag. Steht aber da, dass ein bestimmter Mensch krank ist oder war, geht nichts hinaus.
+  if (aboutPerson(instruction, names) || aboutPerson(text, names)) {
+    return NextResponse.json({ error: "Darin steht etwas zur Gesundheit einer Person. Das geht an kein Sprachmodell. Ändere den Text bitte direkt im Feld.", text }, { status: 422 });
+  }
   const safeText = mask.put(text);
   const safeInstruction = mask.put(instruction);
   const res = await callAnthropic({
     key: resolved.key,
     tier: "standard",
     timeoutMs: 90_000,
+    guard: { general: names },
     meter: { companyId: company.id, kind: "sonst" },
     body: {
       max_tokens: 8000,

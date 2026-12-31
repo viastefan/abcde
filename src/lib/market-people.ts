@@ -48,7 +48,7 @@ export async function findPeople(o: { side: string; staff: Set<string>; at: { la
       const face = (await findUser(p.email).catch(() => null))?.avatarUrl;
       const view: PersonPublic = {
         key: personKey(p.email), name: rest.length ? `${first} ${rest[rest.length - 1][0]}.` : first, city: p.city, km, kinds: c.kinds, ...(c.about ? { about: c.about } : {}), ...(c.stars ? { stars: c.stars } : {}), ratings: c.ratings, jobs: c.jobs, score: match.score,
-        ...(c.years !== undefined ? { years: c.years } : {}), ...(c.gear ? { gear: c.gear } : {}), ...(c.langs ? { langs: c.langs } : {}), ...(c.insured ? { insured: true } : {}), ...(face ? { avatarUrl: face } : {}),
+        ...(c.years !== undefined ? { years: c.years } : {}), ...(c.gear ? { gear: c.gear } : {}), ...(c.langs ? { langs: c.langs } : {}), ...(c.insured ? { insured: true } : {}), ...(c.rate ? { rate: c.rate } : {}), ...(face ? { avatarUrl: face } : {}),
       };
       return { view, person: p };
     }),

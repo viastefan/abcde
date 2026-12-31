@@ -363,7 +363,6 @@ struct KiWishes: View {
             if !onlyWaiting { setting.opacity(loaded ? 1 : 0.5).disabled(!loaded) }
             if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true) }
         }
-        .padding(.bottom, onlyWaiting && !wishes.isEmpty ? 16 : 0)
         .animation(.schifta, value: wishes)
         .task(id: state.livePulse) { await load() }
     }
@@ -372,7 +371,7 @@ struct KiWishes: View {
         Card(padding: 18) {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(T("%@ möchte eintragen", w.client ?? "KI")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                    Text(T("%@ möchte eintragen", w.client ?? "KI")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                     Text(w.title).font(Typo.title).foregroundStyle(Palette.ink)
                 }
                 if let l = w.lines, !l.isEmpty {
@@ -380,7 +379,7 @@ struct KiWishes: View {
                 }
                 HStack(spacing: 10) {
                     key(T("Verwerfen"), main: false, w) { decide(w, "nein") }
-                    key(T("Eintragen"), main: true, w) { decide(w, "ja") }
+                    key(T("Eintragen"), main: w.id == wishes.first?.id, w) { decide(w, "ja") }
                 }
                 .padding(.top, 2)
             }
@@ -390,7 +389,7 @@ struct KiWishes: View {
 
     private func key(_ t: String, main: Bool, _ w: Wish, _ go: @escaping () -> Void) -> some View {
         Button(action: go) {
-            Group { if main, busy == w.id { ProgressView().tint(Palette.startGlyph) } else { Text(t).font(Typo.strong).lineLimit(1) } }
+            Group { if busy == w.id, main || t == T("Eintragen") { ProgressView().tint(main ? Palette.startGlyph : Palette.ink) } else { Text(t).font(Typo.strong).lineLimit(1) } }
                 .foregroundStyle(main ? Palette.startGlyph : Palette.smallKeyGlyph)
                 .frame(maxWidth: .infinity, minHeight: 46).background(main ? AnyShapeStyle(Palette.action) : Palette.smallKey, in: Capsule())
         }

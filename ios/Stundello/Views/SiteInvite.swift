@@ -84,7 +84,28 @@ struct SiteInviteField: View {
     }
 }
 
+/// Sagt jedem Blatt, in dem ein Objekt entsteht, wie hoch es nach dem Anlegen sein soll (Stefan, 30.12.2026, 20:19: „zu hoch").
+/// Die Höhe setzt das Blatt außen, von innen lässt sie sich nicht überschreiben.
+final class SiteFit: ObservableObject {
+    static let shared = SiteFit()
+    @Published var height: CGFloat?
+    /// „Schicht planen" nach dem Anlegen: der Plan öffnet sich gleich mit diesem Objekt.
+    var planSite = ""
+}
+
+/// Hoch beim Ausfüllen, nach dem Anlegen genau so hoch wie der Inhalt.
+struct SiteFitDetents: ViewModifier {
+    @ObservedObject private var fit = SiteFit.shared
+    private var detents: Set<PresentationDetent> {
+        if let h = fit.height { return [.height(h)] }
+        return Metrics.tall
+    }
+    func body(content: Content) -> some View { content.presentationDetents(detents) }
+}
+
 /// Objekt ist angelegt (Stefan, 16.12.2026): Bild, Name, was schon passiert ist, und der nächste Schritt.
+/// 31.12.2026 (E6: „besser animieren, besser setzen, Höhe nach Inhalt"): alles kommt nacheinander herein, der Haken zeichnet sich
+/// frei neben dem Wort, der Name steht in einer Zeile.
 struct SiteAddedView: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
@@ -94,12 +115,14 @@ struct SiteAddedView: View {
     let invited: [String]
     let links: [SiteGuestLink]
     @State private var shown = false
-    @State private var tall: CGFloat = 420
+    @State private var tall: CGFloat = 0
+    @State private var foot: CGFloat = 0
     @ObservedObject private var looks = SiteIconStore.shared
 
     /// Farbe des Zeichens gleich hier wählen (Stefan, 30.12.2026, 20:19). Sofort überall zu sehen, gespeichert am Server.
     private func paint(_ hex: UInt32) {
         let before = looks.colors[name.lowercased()]
+        guard before != hex else { return }
         Haptics.select()
         withAnimation(.schifta) { looks.setColor(name, hex) }
         Task {
@@ -113,36 +136,35 @@ struct SiteAddedView: View {
         if !links.isEmpty { return T("Die Mail ging nicht raus. Teile den Link direkt.") }
         if invited.count == 1 { return T("Die Einladung an %@ ist unterwegs.", invited[0]) }
         if invited.count > 1 { return T("%d Einladungen sind unterwegs.", invited.count) }
-        return T("Es steht jetzt bei Heute. Du kannst gleich loslegen.")
+        return T("Plane die erste Schicht oder leg gleich los.")
     }
+
+    private func spring(_ delay: Double) -> Animation? { calm ? nil : .spring(response: 0.55, dampingFraction: 0.74).delay(delay) }
 
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
-                SitePhotoBadge(name: name, size: 124, mark: true)
-                    .scaleEffect(shown || calm ? 1 : 0.7).opacity(shown ? 1 : 0)
-                    .overlay(alignment: .topTrailing) {
-                        Image(systemName: "checkmark").font(.mark(17, .heavy)).foregroundStyle(Palette.startGlyph)
-                            .frame(width: 42, height: 42).background(Palette.calm, in: Circle())
-                            .overlay(Circle().stroke(Palette.paper, lineWidth: 4))
-                            .offset(x: 13, y: -13).scaleEffect(shown || calm ? 1 : 0.2).opacity(shown ? 1 : 0)
-                            .animation(calm ? nil : .spring(response: 0.45, dampingFraction: 0.6).delay(0.22), value: shown)
-                    }
-                    .padding(.top, 44)
-                Text(fresh ? T("%@ ist angelegt.", name) : T("Gespeichert.")).font(.pt(30, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
-                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.top, 28).accessibilityAddTraits(.isHeader)
-                Text(line).font(Typo.body).foregroundStyle(Palette.soft).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
-                HStack(spacing: 0) {
-                    ForEach(SiteIconStore.palette.prefix(8), id: \.self) { hex in
-                        let on = looks.colorHex(for: name) == hex
-                        Button { paint(hex) } label: {
-                            Circle().fill(Color(hex: hex)).frame(width: on ? 30 : 24, height: on ? 30 : 24)
-                                .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
-                        }
-                        .buttonStyle(PressStyle()).accessibilityLabel(T("Farbe")).accessibilityAddTraits(on ? .isSelected : [])
+                SitePhotoBadge(name: name, size: 104, mark: true)
+                    .shadow(color: .black.opacity(shown ? 0.10 : 0), radius: 16, y: 10)
+                    .rotationEffect(.degrees(shown || calm ? 0 : -9))
+                    .scaleEffect(shown || calm ? 1 : 0.55).offset(y: shown || calm ? 0 : 26).opacity(shown ? 1 : 0)
+                    .animation(spring(0), value: shown)
+                    .padding(.top, 14)
+                // Der Name bleibt in einer Zeile, darunter der Haken neben dem Wort, nie in einem Kreis.
+                VStack(spacing: 5) {
+                    Text(name).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
+                    HStack(spacing: 7) {
+                        AddedCheck(on: shown).stroke(Palette.calm, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                            .frame(width: 18, height: 14).animation(calm ? nil : .easeOut(duration: 0.42).delay(0.42), value: shown)
+                        Text(fresh ? T("Angelegt") : T("Gespeichert")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
                     }
                 }
-                .padding(.top, 18)
+                .padding(.top, 20)
+                .offset(y: shown || calm ? 0 : 14).opacity(shown ? 1 : 0).animation(spring(0.12), value: shown)
+                .accessibilityElement(children: .ignore).accessibilityLabel(fresh ? T("%@ ist angelegt.", name) : T("Gespeichert.")).accessibilityAddTraits(.isHeader)
+                Text(line).font(Typo.body).foregroundStyle(Palette.soft).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+                    .offset(y: shown || calm ? 0 : 12).opacity(shown ? 1 : 0).animation(spring(0.2), value: shown)
+                colors.padding(.top, 16)
                 if !links.isEmpty {
                     VStack(spacing: 8) {
                         ForEach(links) { l in
@@ -156,33 +178,72 @@ struct SiteAddedView: View {
                             }
                         }
                     }
-                    .padding(.top, 22)
+                    .padding(.top, 18)
                 }
             }
-            .frame(maxWidth: .infinity).padding(.horizontal, 24).padding(.bottom, 16)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded() } action: { tall = $0 }
+            .frame(maxWidth: .infinity).padding(.horizontal, 24).padding(.bottom, 10)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded() } action: { tall = $0; fit() }
         }
         .scrollIndicators(.hidden).scrollBounceBehavior(.basedOnSize)
-        // Höhe nach Inhalt (Regel): Inhalt plus die Tasten unten, nie höher.
-        .presentationDetents([.height(min(760, tall + (fresh ? 150 : 96)))])
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: 2) {
-                BigButton(title: fresh ? T("Zu Heute") : T("Fertig"), busy: false) { if fresh { state.selectedTab = 0 }; dismiss() }
-                if fresh {
-                    Button {
-                        Haptics.tap(); dismiss()
-                        // Erst dieses Fenster schließen lassen, dann das nächste öffnen.
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { state.noteTarget = .plan }
-                    } label: {
-                        Text(T("Schicht planen")).font(.pt(17, .bold)).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 50).contentShape(Rectangle())
-                    }
-                    .buttonStyle(PressStyle())
-                }
-            }
-            .padding(.horizontal, 24).padding(.top, 10).padding(.bottom, 8).sheetGround()
+            buttons.onGeometryChange(for: CGFloat.self) { $0.size.height.rounded() } action: { foot = $0; fit() }
         }
         .pageBackground()
-        .onAppear { withAnimation(calm ? nil : .spring(response: 0.5, dampingFraction: 0.72)) { shown = true } }
+        .onAppear { shown = true }
+        .onDisappear { SiteFit.shared.height = nil }
+    }
+
+    private var colors: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(SiteIconStore.palette.prefix(8).enumerated()), id: \.element) { i, hex in
+                let on = looks.colorHex(for: name) == hex
+                Button { paint(hex) } label: {
+                    Circle().fill(Color(hex: hex)).frame(width: on ? 32 : 22, height: on ? 32 : 22)
+                        .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle()).accessibilityLabel(T("Farbe")).accessibilityAddTraits(on ? .isSelected : [])
+                .scaleEffect(shown || calm ? 1 : 0.2).opacity(shown ? 1 : 0).animation(spring(0.28 + Double(i) * 0.03), value: shown)
+            }
+        }
+    }
+
+    private var buttons: some View {
+        VStack(spacing: 2) {
+            BigButton(title: fresh ? T("Zu Heute") : T("Fertig"), busy: false) { if fresh { state.selectedTab = 0 }; dismiss() }
+            if fresh {
+                Button {
+                    Haptics.tap()
+                    SiteFit.shared.planSite = name
+                    dismiss()
+                    // Erst dieses Fenster schließen lassen, dann das nächste öffnen.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { state.noteTarget = .plan }
+                } label: {
+                    Text(T("Schicht planen")).font(.pt(17, .bold)).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle())
+            }
+        }
+        .padding(.horizontal, 24).padding(.top, 10).padding(.bottom, 6).sheetGround()
+    }
+
+    /// Höhe nach Inhalt (Regel): Griff, Inhalt und Tasten, nie höher.
+    private func fit() {
+        guard tall > 0, foot > 0 else { return }
+        SiteFit.shared.height = min(760, Metrics.gripSpace + tall + foot)
+    }
+}
+
+/// Der Haken, der sich in einem Zug zeichnet.
+private struct AddedCheck: Shape {
+    private var drawn: CGFloat
+    init(on: Bool) { drawn = on ? 1 : 0 }
+    var animatableData: CGFloat { get { drawn } set { drawn = newValue } }
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: r.minX, y: r.minY + r.height * 0.55))
+        p.addLine(to: CGPoint(x: r.minX + r.width * 0.36, y: r.maxY))
+        p.addLine(to: CGPoint(x: r.maxX, y: r.minY))
+        return p.trimmedPath(from: 0, to: drawn)
     }
 }
 
@@ -224,7 +285,7 @@ struct SiteSetupRows: View {
                 Image(systemName: symbol).font(.mark(16, .bold)).foregroundStyle(Palette.ink).frame(width: 40, height: 40).background(Palette.ink.opacity(0.07), in: Circle())
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).truncationMode(.middle)
-                    Text(sub).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                    Text(sub).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 6)
             }

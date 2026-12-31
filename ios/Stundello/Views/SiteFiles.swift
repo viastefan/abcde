@@ -111,7 +111,7 @@ struct SiteFilesField: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).truncationMode(.middle)
                         Text([team ? T("Fürs Team") : T("Nur Leitung"), size.map { ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file) }].compactMap { $0 }.joined(separator: " · "))
-                            .font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                            .font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                     }
                     Spacer(minLength: 0)
                 }

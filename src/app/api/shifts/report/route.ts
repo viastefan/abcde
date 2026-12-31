@@ -5,6 +5,7 @@ import { mailLayout, sendMail } from "@/lib/mail";
 import { notifyUser } from "@/lib/notify";
 import { storyReportPdf } from "@/lib/pdf";
 import { berlinDateStr } from "@/lib/planist";
+import { logShiftEvent } from "@/lib/protocol";
 import { currentUser } from "@/lib/session";
 import { listJson, putJson } from "@/lib/store";
 import { formatDuration, netMs, type Shift } from "@/lib/types";
@@ -87,6 +88,7 @@ export async function POST(req: Request) {
   }
   shift.storyReport = { sentTo: to, sentAt: new Date().toISOString() };
   await putJson(shiftPath(user.email, shift.id), shift);
+  await logShiftEvent(user, shift, "report.create", `Session-Bericht an den Kunden gesendet · ${shift.label || "Ohne Objekt"} · Schicht ${shift.startAt}`);
   // Bericht ist raus → der Admin erfährt es im Benachrichtigungs-Center.
   const me = await findUser(user.email);
   const company = me ? await companyOfUser(me) : null;

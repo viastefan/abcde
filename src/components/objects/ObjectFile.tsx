@@ -1,5 +1,6 @@
 "use client";
 
+import { useRunning } from "@/lib/running";
 import { useT } from "@/lib/i18n/client";
 import PlaceCover, { placeQuery } from "../PlaceCover";
 import { DueList } from "../DuePopup";
@@ -59,6 +60,17 @@ const NOTICE_UNIT: Record<string, [string, string]> = {
 /** Selbst hier anfangen: springt auf Heute und startet sofort (Stefan, 15.12.2026). */
 export function StartHere({ name }: { name: string }) {
   const { t } = useT();
+  const running = useRunning();
+  // Läuft schon eine Schicht, führt die Taste zu ihr: eine zweite nähme der Server nicht an.
+  if (running) {
+    const here = (running.label || "").trim().toLowerCase() === name.trim().toLowerCase();
+    return (
+      <button type="button" className="obj-runs press" onClick={() => window.dispatchEvent(new CustomEvent("schifta:go", { detail: { tab: "home" } }))}>
+        <span className="dc-bars" aria-hidden><i /><i /><i /><i /></span>
+        {here ? t(running.status === "paused" ? "task.pauseHere" : "task.shiftHere") : `${t("day.running")}, ${running.label || t("shift.shift")}`}
+      </button>
+    );
+  }
   return (
     <button type="button" className="obj-go press" onClick={() => window.dispatchEvent(new CustomEvent("schifta:start-at", { detail: { name, now: true } }))}>
       <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M8 4.9v14.2a1 1 0 0 0 1.53.85l11.2-7.1a1 1 0 0 0 0-1.7L9.53 4.05A1 1 0 0 0 8 4.9z" /></svg>

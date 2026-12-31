@@ -21,7 +21,7 @@ struct SetupDock: View {
     private var steps: [Step] {
         var out: [Step] = []
         // Das eigene Bild zuerst, für alle Rollen (Stefan, 31.12.2026, 11:19).
-        if state.me != nil, (state.me?.avatarUrl ?? "").isEmpty { out.append(Step(id: "bild", symbol: "person.crop.circle", title: T("Zeig dein Gesicht"), text: T("Mit einem Bild erkennt dich dein Team sofort."), run: { state.profileOpen = true })) }
+        if state.needsFace { out.append(Step(id: "bild", symbol: "person.crop.circle", title: T("Zeig dein Gesicht"), text: T("Mit einem Bild erkennt dich dein Team sofort."), run: { state.profileOpen = true })) }
         if state.lens == .admin {
             let mine = key
             let team = (state.company?.members?.items ?? []).contains { $0.email.lowercased() != mine }

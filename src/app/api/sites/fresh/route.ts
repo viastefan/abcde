@@ -3,7 +3,7 @@ import { findUser } from "@/lib/auth";
 import { adminCompanyOf, companyMembers } from "@/lib/company";
 import { listCompanyInvites } from "@/lib/invites";
 import { currentUser } from "@/lib/session";
-import { inviteStatus } from "@/lib/types";
+import { inviteStatus, warDa } from "@/lib/types";
 import { entriesAt, shiftsAt } from "@/lib/workdata";
 
 /**
@@ -47,6 +47,6 @@ export async function GET() {
       })
     : [];
   // Angelegt, aber noch nie angemeldet: auch das ist eine offene Einladung.
-  for (const m of members) if (!m.lastLoginAt && m.memberRole !== "client") invites.push({ email: m.name || m.email, site: undefined });
-  return NextResponse.json({ sites, invites, team: members.filter((m) => m.memberRole !== "client" && m.lastLoginAt && low(m.email) !== low(me!.email)).length });
+  for (const m of members) if (!warDa(m) && m.memberRole !== "client") invites.push({ email: m.name || m.email, site: m.invitedSite });
+  return NextResponse.json({ sites, invites, team: members.filter((m) => m.memberRole !== "client" && warDa(m) && low(m.email) !== low(me!.email)).length });
 }

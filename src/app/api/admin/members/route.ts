@@ -41,6 +41,9 @@ export async function POST(req: Request) {
   if (!name || email.length > 254 || !EMAIL_RE.test(email)) {
     return NextResponse.json({ error: "Name und gültige E-Mail werden gebraucht." }, { status: 400 });
   }
+  // Aus der Objekt-Akte eingeladen: nur Objekte, die es in der Firma gibt.
+  const wanted = String(body.site || "").trim().toLowerCase();
+  const site = wanted ? (company.sites || []).find((s) => s.name.trim().toLowerCase() === wanted)?.name : undefined;
   const existing = await findUser(email);
   if (existing) {
     return NextResponse.json(
@@ -61,6 +64,7 @@ export async function POST(req: Request) {
     companyId: company.id,
     memberRole: "worker",
     invitedAt: new Date().toISOString(),
+    ...(site ? { invitedSite: site } : {}),
     createdAt: new Date().toISOString(),
   };
   await saveUser(member);

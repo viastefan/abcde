@@ -9,7 +9,7 @@ import { ownFiles, previewOf } from "@/lib/chat-files";
 import { createAnnouncement } from "@/lib/announcements";
 import { saveCompanyProfile } from "@/lib/company";
 import { chatSettings, talkStop } from "@/lib/chat-safety";
-import { notificationPath, notifyUser } from "@/lib/notify";
+import { notificationPath, notifyUser, settleNotices } from "@/lib/notify";
 import { getJson, putJson, updateJson } from "@/lib/store";
 import type { AppNotification, ChatEffect, ChatMessage } from "@/lib/types";
 
@@ -197,7 +197,8 @@ async function aboutNote(email: string, id: unknown): Promise<ChatMessage["reply
   // Der Pfad enthält die eigene E-Mail: fremde Meldungen sind so nie erreichbar.
   const n = await getJson<AppNotification>(notificationPath(email, id)).catch(() => null);
   // Bei einer Chat-Nachricht steht das Gespräch schon da, dort genügt das Zitat aus dem Gespräch (replyTo).
-  return n && n.kind !== "chat.message" ? { id: n.id, fromName: n.title, text: n.body.slice(0, 140) } : undefined;
+  // Eine Ansage hat dieselbe Art, steht aber in keinem Gespräch: sie wird zitiert.
+  return n && (n.kind !== "chat.message" || n.ref?.type === "announcement") ? { id: n.id, fromName: n.title, text: n.body.slice(0, 140) } : undefined;
 }
 async function answered(email: string, id: unknown) {
   if (typeof id !== "string" || !NOTE.test(id)) return;
@@ -237,6 +238,8 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
   }
   const withWhom = String(body.with || "");
+  // Im Gespräch gelesen heißt auch in den Nachrichten gelesen: vorher blieb derselbe Satz dort und auf „Heute" als neu stehen.
+  await settleNotices(me.email, (ref) => ref.type === "chat" && ref.email.toLowerCase() === withWhom.toLowerCase()).catch(() => 0);
   if (withWhom.startsWith(ROOM)) {
     await markRoomRead(company.id, me.email, withWhom);
     return NextResponse.json({ ok: true, marked: 0 });

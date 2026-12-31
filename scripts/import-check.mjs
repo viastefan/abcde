@@ -110,7 +110,9 @@ async function importFile(cookie, fileName, buf, { kind, defaultDecision = "skip
   check("zweite Übernahme legt nichts doppelt an", ac?.created === 0 && ac?.skipped === 2, JSON.stringify(ac));
 
   // 5 Kalender (.ics)
-  const ics = await importFile(admin, "kalender.ics", file("kalender.ics"));
+  // Die Serie beginnt nächste Woche: Vergangenes wird nicht eingelesen, ein festes Datum läuft ab.
+  const from = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10).replaceAll("-", "");
+  const ics = await importFile(admin, "kalender.ics", Buffer.from(file("kalender.ics").toString("utf8").replaceAll("20261221", from)));
   check(".ics erkannt (Kalender, 3 Termine)", ics.analyze.data.preset === "kalender" && ics.analyze.data.rows.length === 3, `${ics.analyze.data.preset}, ${ics.analyze.data.rows?.length}`);
   check(".ics: 3 Einsätze angelegt", ics.run.data.batch?.counts.created === 3, JSON.stringify(ics.run.data.batch?.counts));
 

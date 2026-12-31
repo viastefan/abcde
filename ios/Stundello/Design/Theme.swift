@@ -133,6 +133,8 @@ enum Palette {
     static let tintSage = Color(light: 0xF2F2F2, dark: 0x121417)
     /// Löschen und Fehler.
     static let danger = Color(light: 0xC62020, dark: 0xF28B82)
+    /// „Beenden" ist immer rot, volle Fläche mit weißer Schrift (Stefan, 31.12.2026, 18:28). Nur für das Ende einer Schicht.
+    static let stop = Color(light: 0xE0342A, dark: 0xD23B30)
     /// Start-Taste: hell Stundello-Blau (nie schwarz), dunkel hell.
     static let startKey = Color(hex: 0x1F7AF0)
     static let startGlyph = Color(hex: 0xFFFFFF)

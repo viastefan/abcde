@@ -144,7 +144,7 @@ struct TaskSiteGroups<Row: View>: View {
             SitePhotoBadge(name: name, size: 54)
             VStack(alignment: .leading, spacing: 1) {
                 Text(name).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                if let l = site?.addressLine { Text(l).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1) }
+                if let l = site?.addressLine { Text(l).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading) }
             }
             Spacer(minLength: 0)
         }
@@ -232,7 +232,7 @@ struct TaskRowView: View {
                     .buttonStyle(PressStyle())
                 }
             }
-            TaskStatus(task: task, sending: sending, large: large) { ask = .submit }
+            TaskStatus(task: task, sending: sending, large: large) { hand() }
                 .padding(.leading, 38)
         }
         .animation(.schifta, value: stage)
@@ -243,10 +243,16 @@ struct TaskRowView: View {
             Button(T("Abbrechen"), role: .cancel) {}
             Button(a == .withdraw ? T("Zurückholen") : isLead ? T("Erledigt") : T("Abgeben")) { a == .withdraw ? withdraw() : submit() }
         } message: { a in
-            Text(a == .withdraw ? T("Deine Leitung kann sie dann noch nicht abnehmen.")
-                 : (task.isComplete || task.totalCount < 2 ? "" : T("%d von %d Bereichen sind noch offen und werden mit abgehakt.", task.totalCount - task.doneCount, task.totalCount) + " ")
-                   + (isLead ? T("Sie gilt damit als abgenommen.") : T("Deine Leitung bekommt sofort Bescheid und nimmt sie ab.")))
+            Text(explain(a))
         }
+    }
+
+    /// Der Satz unter der Frage. In Schritten zusammengesetzt, sonst rechnet der Übersetzer lange an einer einzigen Zeile.
+    private func explain(_ a: Ask) -> String {
+        if a == .withdraw { return isLead ? T("Sie ist dann wieder offen.") : T("Deine Leitung kann sie dann noch nicht abnehmen.") }
+        let then = isLead ? T("Sie gilt damit als abgenommen.") : T("Deine Leitung bekommt sofort Bescheid und nimmt sie ab.")
+        guard !task.isComplete, task.totalCount > 1 else { return then }
+        return T("%d von %d Bereichen sind noch offen und werden mit abgehakt.", task.totalCount - task.doneCount, task.totalCount) + " " + then
     }
 
     private func areaLine(_ a: TaskArea) -> some View {
@@ -254,7 +260,11 @@ struct TaskRowView: View {
             Haptics.select()
             // Der letzte Haken fragt gleich, ob abgegeben werden soll.
             let last = !a.isDone && task.doneCount == task.totalCount - 1
-            Task { await state.toggleArea(taskId: task.id, areaId: a.id); if last { ask = .submit } }
+            Task {
+                await state.toggleArea(taskId: task.id, areaId: a.id)
+                // Nur wenn der Haken wirklich ankam: ohne Netz springt er zurück und es wird nichts gefragt.
+                if last, state.tasks.first(where: { $0.id == task.id })?.isComplete == true { hand() }
+            }
         } label: {
             HStack(spacing: 10) {
                 ZStack {
@@ -324,9 +334,13 @@ struct TaskRowView: View {
         switch stage {
         case .accepted: break
         case .waiting: ask = .withdraw
-        default: if task.photoMissing, !isLead { shooting = true } else { ask = .submit }
+        default: hand()
         }
     }
+
+    /// Abgeben, von jeder Taste aus derselbe Weg: fehlt das verlangte Foto, geht zuerst die Kamera auf. Vorher fragten der letzte
+    /// Haken und „Abgeben" ohne Foto, und der Server lehnte ab.
+    private func hand() { if task.photoMissing, !isLead { shooting = true } else { ask = .submit } }
 
     private func submit(_ photo: UIImage? = nil) {
         withAnimation(.schifta) { sending = true }
@@ -386,12 +400,12 @@ struct TaskStatus: View {
                         Text((task.review?.points ?? 0) > 0 ? T("Abgenommen, +%d Punkte", task.review?.points ?? 0) : T("Abgenommen"))
                             .font(.pt(14, .semibold)).foregroundStyle(Palette.send).lineLimit(1)
                     }
-                    if large, let t = task.review?.text, !t.isEmpty { Text(task.review.map { $0.first + ": " + t } ?? t).font(.pt(14, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true) }
+                    if large, let t = task.review?.text, !t.isEmpty { Text(said(t)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true) }
                 }
             case .back:
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("Bitte noch einmal")).font(.pt(14, .semibold)).foregroundStyle(Palette.danger)
-                    if let t = task.review?.text, !t.isEmpty { Text((task.review?.first ?? "") + ": " + t).font(.pt(14, .medium)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true) }
+                    if let t = task.review?.text, !t.isEmpty { Text(said(t)).font(.pt(14, .medium)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true) }
                 }
                 .padding(.horizontal, 12).padding(.vertical, 9).frame(maxWidth: .infinity, alignment: .leading)
                 .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -399,11 +413,16 @@ struct TaskStatus: View {
         }
     }
 
+    /// Wer es geschrieben hat, dahinter der Satz. Die eigene Rückmeldung steht unter „Ich".
+    private func said(_ t: String) -> String {
+        let who = Who.short(task.review?.by ?? "", task.review?.byEmail, among: [])
+        return who.isEmpty ? t : who + ": " + t
+    }
     private func first(_ s: String?) -> String { (s ?? "").split(separator: " ").first.map(String.init) ?? T("Leitung") }
     private func line(_ symbol: String, _ text: String) -> some View {
         HStack(spacing: 6) {
             Image(systemName: symbol).font(.mark(12, .semibold)).foregroundStyle(Palette.send).contentTransition(.symbolEffect(.replace))
-            Text(text).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(large ? 2 : 1).multilineTextAlignment(.leading)
+            Text(text).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
         }
         .frame(minHeight: 22)
     }
@@ -446,7 +465,7 @@ struct TaskGroupHeader: View {
 
     var body: some View {
         // Klarer (Stefan, 25.12.2026: „was macht das für einen Sinn"): kein Kreis mehr davor, der wie ein Haken-Feld aussah.
-        // Unter „Liegen geblieben" steht, was das ist: Aufgaben früherer Tage, die noch nicht abgehakt sind.
+        // Unter „Liegen geblieben" steht, was das ist: Aufgaben früherer Tage, die noch nicht abgehakt oder noch nicht abgegeben sind.
         VStack(alignment: .leading, spacing: 3) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text(title)
@@ -459,7 +478,7 @@ struct TaskGroupHeader: View {
                 Spacer(minLength: 0)
             }
             if tone == .overdue {
-                Text(T("Von früheren Tagen, noch nicht abgehakt")).font(Typo.small).foregroundStyle(Palette.soft)
+                Text(T("Von früheren Tagen, noch nicht fertig")).font(Typo.small).foregroundStyle(Palette.soft)
             }
         }
         .accessibilityAddTraits(.isHeader)

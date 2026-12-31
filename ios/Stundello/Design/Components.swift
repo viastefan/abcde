@@ -75,7 +75,8 @@ struct Card<Content: View>: View {
     }
 
     var body: some View {
-        content
+        // Der Stapel hält lose Teile zusammen: ohne ihn bekam jedes Teil einer Karte seinen eigenen Kasten (Bewertungen, 31.12.2026).
+        VStack(alignment: .leading, spacing: 0) { content }
             .padding(.horizontal, padding).padding(.vertical, rows ? 2 : padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
@@ -261,8 +262,10 @@ struct HeadIcon: View {
         // Das X in Blättern mit Griff liegt immer im Liquid-Glass-Kreis, ein Stück von der runden Ecke weg (Stefan, 26.12.2026, 10:09 und 12:00), alles andere erst beim Scrollen.
         if name == "xmark" { HeadDisc(name).offset(x: -8) } else { plain }
     }
+    /// Zurück zeigt im Arabischen nach rechts: diese Namen drehen sich mit der Leserichtung, sonst sehen sie gleich aus.
+    static func turned(_ n: String) -> String { n == "chevron.left" ? "chevron.backward" : n == "chevron.right" ? "chevron.forward" : n }
     private var plain: some View {
-        Image(systemName: name).font(.fixed(17, .bold)).foregroundStyle(Palette.ink)
+        Image(systemName: Self.turned(name)).font(.fixed(17, .bold)).foregroundStyle(Palette.ink)
             .frame(width: 44, height: 44)
             .background {
                 // Beim Scrollen echtes Liquid Glass statt der matten Scheibe (Stefan, 31.12.2026, 02:40: „mehr liquid, wie bei Meta").
@@ -325,7 +328,7 @@ struct HeadDisc: View {
     let name: String
     init(_ name: String) { self.name = name }
     var body: some View {
-        let icon = Image(systemName: name).font(.fixed(17, .bold)).foregroundStyle(Palette.ink).frame(width: 44, height: 44).contentShape(Circle())
+        let icon = Image(systemName: HeadIcon.turned(name)).font(.fixed(17, .bold)).foregroundStyle(Palette.ink).frame(width: 44, height: 44).contentShape(Circle())
         if #available(iOS 26.0, *) { icon.glassEffect(.regular.interactive(), in: .circle) }
         else { icon.background(.ultraThinMaterial, in: Circle()) }
     }
@@ -377,9 +380,13 @@ struct StatusDot: View {
 /// Tipp aufs Gesicht: das Profil der Person als Blatt, über allem, was gerade offen ist.
 private struct FaceTap: ViewModifier {
     let member: Member?
+    /// Das eigene Gesicht: führt ins eigene Profil (I17, Stefan, 30.12.2026, 03:16).
+    var own = false
     let state: AppState
     func body(content: Content) -> some View {
-        if let m = member {
+        if own {
+            content.contentShape(Circle()).onTapGesture { Haptics.tap(); OwnProfile.open(state) }
+        } else if let m = member {
             content.contentShape(Circle()).onTapGesture {
                 Haptics.tap()
                 let fit = FaceSheetFit()
@@ -408,8 +415,9 @@ struct Avatar: View {
     var email: String? = nil
     /// Bild-Adresse direkt (z. B. aus Objekt-Crew), sonst Suche über die E-Mail.
     var url: String? = nil
-    /// Ein Tipp aufs Gesicht öffnet das Profil der Person (Stefan, 30.12.2026, 03:16: „egal wo ich ein Profilbild sehe, kann ich immer
-    /// draufklicken"). Aus nur dort, wo das Gesicht reine Zier ist oder sich bewegt.
+    /// Ein Tipp aufs Gesicht öffnet das Profil der Person, beim eigenen das eigene (Stefan, 30.12.2026, 03:16: „egal wo ich ein Profilbild
+    /// sehe, kann ich immer draufklicken"). Aus nur dort, wo das Gesicht reine Zier ist, sich bewegt oder selbst die Taste einer Auswahl
+    /// ist: sonst öffnet sich das Profil, statt dass die Person gewählt wird.
     var opens: Bool = true
     /// Plus/Ultra: farbiger, ruhig drehender Ring ums Bild (wie im Web).
     var ring: Bool = false
@@ -449,6 +457,11 @@ struct Avatar: View {
     private var known: Member? {
         guard let mail = email?.lowercased(), !mail.isEmpty, mail != state.me?.email.lowercased() else { return nil }
         return state.company?.members?.items.first { $0.email.lowercased() == mail }
+    }
+
+    private var isMine: Bool {
+        guard state.phase == .signedIn, let mail = email?.lowercased(), !mail.isEmpty else { return false }
+        return mail == state.me?.email.lowercased()
     }
 
     /// Ohne eigenes Bild steht eine Figur da, passend zur Rolle (Stefan, 31.12.2026, 02:39). Frei, ohne Kreis darum.
@@ -499,7 +512,7 @@ struct Avatar: View {
         }
         .animation(.schifta, value: isLive)
         .background { if ring && isPaid { ProRing(size: size, ultra: state.company?.company?.mine == "ultra", url: photoURL) } }
-        .modifier(FaceTap(member: opens ? known : nil, state: state))
+        .modifier(FaceTap(member: opens ? known : nil, own: opens && isMine, state: state))
         .accessibilityHidden(true)
     }
 }
@@ -1421,27 +1434,77 @@ struct TextMenu: ViewModifier {
     var edit: (() -> Void)? = nil
     @State private var picking = false
 
+    /// Eine leere Angabe („Nicht ausgefüllt") hat nichts zu kopieren: dann öffnet sich auch kein Menü.
+    private var empty: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
     func body(content: Content) -> some View {
         content
+            // Der angehobene Text liegt auf einer weich gerundeten Fläche, wie jede Karte der App.
+            .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 14, style: .continuous))
             .contextMenu {
-                Button { UIPasteboard.general.string = text; Haptics.notify(.success) } label: { Label(T("Kopieren"), systemImage: "doc.on.doc") }
-                ShareLink(item: text) { Label(T("Senden an"), systemImage: "arrowshape.turn.up.right") }
-                Button { picking = true } label: { Label(T("Text auswählen"), systemImage: "text.cursor") }
-                if let edit { Button(action: edit) { Label(T("Bearbeiten"), systemImage: "pencil") } }
+                if !empty {
+                    Button { UIPasteboard.general.string = text; Haptics.notify(.success) } label: { Label(T("Kopieren"), systemImage: "doc.on.doc") }
+                    ShareLink(item: text) { Label(T("Senden an"), systemImage: "arrowshape.turn.up.right") }
+                    Button { picking = true } label: { Label(T("Text auswählen"), systemImage: "text.cursor") }
+                    if let edit { Button(action: edit) { Label(T("Bearbeiten"), systemImage: "pencil") } }
+                }
             }
             .sheet(isPresented: $picking) { TextPickSheet(text: text) }
     }
 }
 
-/// Ein Text zum Markieren, groß und ruhig, im Blatt („Text auswählen" im Menü).
+/// Text mit den Griffen des Systems: ein Wort, ein Satz oder alles lässt sich markieren. Ein SwiftUI-`Text` mit `textSelection`
+/// kopiert auf dem iPhone immer nur den ganzen Text und zeigt wieder die alte schmale Leiste; darum hier das Textfeld des Systems.
+struct SelectableText: UIViewRepresentable {
+    let text: String
+    static let inset = UIEdgeInsets(top: 6, left: 24, bottom: 28, right: 24)
+
+    /// Dieselbe Schrift wie der Fließtext der App (17), sie folgt der Textgröße des Geräts.
+    @MainActor static var look: [NSAttributedString.Key: Any] {
+        let line = NSMutableParagraphStyle()
+        line.lineSpacing = 3
+        let size = min(UIFontMetrics.default.scaledValue(for: 17), 27)
+        return [.font: UIFont.systemFont(ofSize: size, weight: Font.titleWeight(.medium)), .foregroundColor: UIColor(Palette.ink), .paragraphStyle: line]
+    }
+
+    func makeUIView(context: Context) -> UITextView {
+        let v = UITextView()
+        v.isEditable = false
+        v.isSelectable = true
+        v.alwaysBounceVertical = false
+        v.showsVerticalScrollIndicator = false
+        v.backgroundColor = .clear
+        v.tintColor = UIColor(Palette.calm)
+        v.textContainerInset = SelectableText.inset
+        v.textContainer.lineFragmentPadding = 0
+        v.attributedText = NSAttributedString(string: text, attributes: SelectableText.look)
+        return v
+    }
+
+    func updateUIView(_ v: UITextView, context: Context) {
+        // Nur bei neuem Text setzen, sonst wäre die Markierung nach jedem Neuzeichnen weg.
+        if v.text != text { v.attributedText = NSAttributedString(string: text, attributes: SelectableText.look) }
+    }
+}
+
+/// Ein Text zum Markieren, ruhig im Blatt („Text auswählen" im Menü). So hoch wie der Text, lange Texte scrollen.
 struct TextPickSheet: View {
     let text: String
+    @State private var width: CGFloat = 0
+
+    private var height: CGFloat {
+        let side = SelectableText.inset.left + SelectableText.inset.right
+        guard width > side else { return 220 }
+        let box = (text as NSString).boundingRect(with: CGSize(width: width - side, height: .greatestFiniteMagnitude),
+                                                  options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: SelectableText.look, context: nil)
+        return ceil(box.height) + SelectableText.inset.top + SelectableText.inset.bottom + Metrics.gripSpace + 12
+    }
+
     var body: some View {
-        ScrollView {
-            Text(text).font(.pt(18, .medium)).foregroundStyle(Palette.ink).textSelection(.enabled)
-                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 24)
-        }
-        .presentationDetents([.medium, .large]).schiftaSheet()
+        SelectableText(text: text)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .presentationDetents(height > 620 ? [.fraction(0.72), .large] : [.height(max(150, height))]).schiftaSheet()
     }
 }
 

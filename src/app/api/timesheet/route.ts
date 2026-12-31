@@ -9,11 +9,13 @@ import { currentUser } from "@/lib/session";
 import { getJson, updateJson } from "@/lib/store";
 import { dayRows, rangeRows, shiftEvents, shiftPath } from "@/lib/timesheet";
 import type { Shift } from "@/lib/types";
-import { belongsTo } from "@/lib/workdata";
+import { reportSource } from "@/lib/shift-check-load";
+import { reportLines } from "@/lib/shift-check-report";
+import { belongsTo, entriesAt, shiftsAt } from "@/lib/workdata";
 
 /**
  * Stundenzettel: GET ?day= die Schichten eines Tages (Leitung: alle mit Lohn,
- * Team: eigene) · GET ?shift=&email= Verlauf einer Schicht · POST round/unround
+ * Team: eigene) · GET ?shift=&email=[&check=1] Verlauf einer Schicht, auf Wunsch mit Prüfung · POST round/unround
  * rundet auf die volle Stunde auf (Leitung, vor der Freigabe).
  */
 async function who() {
@@ -32,7 +34,14 @@ export async function GET(req: Request) {
     const shift = /^[\w-]{1,80}$/.test(id) ? await getJson<Shift>(shiftPath(email, id)) : null;
     if (!shift || (email !== mine && !(w.lead && (await belongsTo(w.lead.id, email, shift))))) return NextResponse.json({ error: "Diese Schicht gibt es nicht." }, { status: 404 });
     const company = email !== mine ? w.lead : shift.companyId ? await companyById(shift.companyId) : await companyOfUser(w.me);
-    return NextResponse.json({ events: await shiftEvents(company, shift), goodwill: shift.goodwill, label: shift.label });
+    // ?check=1: dazu die Prüfung, im selben Wortlaut wie bei der Leitung (nur fürs Schicht-Blatt, nicht für jede Zeile).
+    let checked = {};
+    if (q.get("check") === "1" && company && shift.status === "done") {
+      const [report, plan, others] = await Promise.all([reportSource(company), entriesAt(company.id, email), shiftsAt(company.id, email)]);
+      const check = report(shift, { plan, others });
+      checked = { check, lines: reportLines(check) };
+    }
+    return NextResponse.json({ events: await shiftEvents(company, shift), goodwill: shift.goodwill, label: shift.label, ...checked });
   }
   const day = /^\d{4}-\d{2}-\d{2}$/.test(q.get("day") || "") ? q.get("day")! : berlinDateStr(new Date());
   const company = w.lead || (await companyOfUser(w.me));

@@ -11,6 +11,7 @@ import { NextResponse } from "next/server";
 import { SCHIFTA_EXTERNAL_MASTER_PROMPT, EXTERNAL_MASTER_PROMPT_VERSION } from "@/lib/ai/external-master-prompt";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
+import { isClientOf } from "@/lib/client-gate";
 import { companyOfUser, leadsCompany } from "@/lib/company";
 import {
   byokStatus,
@@ -21,6 +22,7 @@ import {
   revokeApiToken,
   setByokKey,
 } from "@/lib/connectors";
+import { CLIENT_INSTRUCTIONS } from "@/lib/mcp/kunde";
 import { recordProtocol } from "@/lib/protocol";
 import { currentUser } from "@/lib/session";
 
@@ -59,7 +61,7 @@ export async function GET(req: Request) {
     })),
     byok,
     aiMode: aiKey ? (aiKey.source === "eigen" ? "eigener-schluessel" : "projekt-schluessel") : "regeln",
-    masterPrompt: SCHIFTA_EXTERNAL_MASTER_PROMPT,
+    masterPrompt: company && isClientOf(me, company) ? CLIENT_INSTRUCTIONS : SCHIFTA_EXTERNAL_MASTER_PROMPT,
     masterPromptVersion: EXTERNAL_MASTER_PROMPT_VERSION,
   });
 }

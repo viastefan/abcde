@@ -9,9 +9,14 @@ import de.schifta.app.core.AvenLine
 import de.schifta.app.core.AiTokenMade
 import de.schifta.app.core.AiStatus
 import de.schifta.app.core.AiReply
-import de.schifta.app.core.AiActivity
+import de.schifta.app.core.AiActivities
+import de.schifta.app.core.AiWishes
+import de.schifta.app.core.ApiClient
+import de.schifta.app.ui.aven.planWall
 import de.schifta.app.ui.web.Area
 import android.app.Application
+import android.net.ConnectivityManager
+import android.net.Network
 import android.net.Uri
 import android.webkit.CookieManager
 import android.webkit.WebStorage
@@ -39,6 +44,8 @@ import de.schifta.app.core.ScheduleEntry
 import de.schifta.app.core.ServerClock
 import de.schifta.app.core.Shift
 import de.schifta.app.core.SiteRecord
+import de.schifta.app.core.Stamp
+import de.schifta.app.core.Stamps
 import de.schifta.app.core.Task
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -54,12 +61,16 @@ import de.schifta.app.core.ShiftWidget
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
 import java.io.File
+import java.time.Instant
 import java.time.LocalDate
+import java.util.UUID
 
 /** Text für eine kurze Meldung: Server-Wortlaut oder ein Text der App. */
 sealed interface UiText {
@@ -144,8 +155,9 @@ class Resource<T>(
 class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val container = app as SchiftaApp
     private val api = container.api
+    // Steht ganz oben: schon beim Anlegen der Daten-Stände wird die Merkliste gebraucht.
+    private val queue = container.queue
 
-    /** Standort im Einsatz für die Leitung; leer, wenn niemand läuft oder der Abruf scheitert. */
     /** null: gerade nicht erreichbar, dann bleibt stehen, was da war. */
     suspend fun teamPlan(from: String, to: String): List<de.schifta.app.core.TeamPlanMember>? {
         val kept = keptPlans
@@ -160,13 +172,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private var keptPlans = java.util.concurrent.ConcurrentHashMap<String, List<de.schifta.app.core.TeamPlanMember>>()
     fun keptTeamPlan(from: String, to: String): List<de.schifta.app.core.TeamPlanMember>? = keptPlans["$from/$to"]
 
-    suspend fun adminLive(): List<de.schifta.app.core.LiveRow> = runCatching { api.adminLive().live }.getOrDefault(emptyList())
+    /** Standort im Einsatz für die Leitung; null: gerade nicht erreichbar, dann bleibt stehen, was da war. */
+    suspend fun adminLive(): List<de.schifta.app.core.LiveRow>? = runCatching { api.adminLive().live }.getOrNull()
 
     suspend fun dayRows(): de.schifta.app.core.DayRows? = runCatching { api.dayRows(de.schifta.app.core.Fmt.dayKey(de.schifta.app.core.Fmt.today())) }.getOrNull()
 
     suspend fun archive(action: String? = null): de.schifta.app.core.ArchiveState? = runCatching { api.archive(action) }.getOrNull()
 
-    suspend fun allowLive(email: String): Boolean = runCatching { api.allowLive(email) }.isSuccess
+    suspend fun allowLive(email: String): Boolean = safetyCall { api.allowLive(email) }
 
     /** Vollständige Adresse zu einem Pfad der Website. */
     fun webAddress(path: String): String = if (path.startsWith("http")) path else de.schifta.app.BuildConfig.BASE_URL + (if (path.startsWith("/")) path else "/$path")
@@ -195,6 +208,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val avenBusy: StateFlow<Boolean> = _avenBusy.asStateFlow()
     private val _aiStatus = MutableStateFlow<AiStatus?>(null)
     val aiStatus: StateFlow<AiStatus?> = _aiStatus.asStateFlow()
+    /** Wie [saveProfile], aber auch dann noch, wenn das Blatt schon zu ist. */
+    fun keepProfile(field: String, value: String) {
+        viewModelScope.launch { if (!saveProfile(field, value)) _messages.trySend(UiText.Res(R.string.error_generic)) }
+    }
+    /** Verbundene KIs und was sie eingetragen haben. Geladen wird beim Öffnen und beim Zurückkommen, nie im Takt. */
+    private val _ki = MutableStateFlow<AiActivities?>(null)
+    val ki: StateFlow<AiActivities?> = _ki.asStateFlow()
+    /** Wann zuletzt ein Satz an die eigene KI ging (Uhr des Servers). */
+    private var kiSent: Long? = null
+    /** Laufende Frage; nur sie lässt sich anhalten, nie etwas schon Bestätigtes. */
+    private var avenJob: Job? = null
+
     /** Ein Feld des eigenen Profils speichern; true, wenn es geklappt hat. Danach steht der neue Stand überall. */
     suspend fun saveProfile(field: String, value: String): Boolean =
         runCatching { api.saveProfile(field, value) }.isSuccess && loadProfile(showUnreachable = false)
@@ -247,6 +272,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _session = MutableStateFlow<SessionState>(SessionState.Loading)
     val session: StateFlow<SessionState> = _session.asStateFlow()
+    private val myself get() = (_session.value as? SessionState.SignedIn)?.profile?.me
+    /** Eigene Adresse, um sich selbst in Listen als „Ich" zu zeigen. */
+    val myEmail: String get() = myself?.email.orEmpty()
 
     /** Kurze Meldungen (unten eingeblendet). */
     private val _messages = Channel<UiText>(Channel.BUFFERED)
@@ -287,13 +315,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val mine = shifts.data
         val plan = schedule.data
         countJob = viewModelScope.launch {
-            combine(_session, mine, plan, countOn) { s, a, b, on -> Triple(on && s is SessionState.SignedIn && s.profile.me?.isClient != true, a, b) }.collectLatest { (on, a, b) ->
+            combine(_session, mine, plan, countOn, overview.data) { s, a, b, on, team ->
+                // Die Leitung sieht im Widget, wer gerade arbeitet, alle anderen ihren nächsten Einsatz.
+                val busy = if ((s as? SessionState.SignedIn)?.profile?.me?.isLead == true) team?.members?.filter { it.active != null }?.map { it.name.ifBlank { it.email }.trim().substringBefore(' ') } else null
+                Triple(on && s is SessionState.SignedIn && s.profile.me?.isClient != true, a to b, busy)
+            }.collectLatest { (on, own, busy) ->
+                val (a, b) = own
                 // Kurz sammeln: beim Öffnen kommen mehrere Antworten nacheinander.
                 delay(700)
                 Countdown.sync(container, on, a, b)
                 // Das Widget zeigt denselben Stand, auch wenn der Countdown aus ist.
                 val who = _session.value
-                ShiftWidget.save(container, who is SessionState.SignedIn && who.profile.me?.isClient != true, a, b)
+                ShiftWidget.save(container, who is SessionState.SignedIn && who.profile.me?.isClient != true, a, b, busy)
             }
         }
     }
@@ -308,6 +341,21 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val startWanted: StateFlow<String?> = _startWanted.asStateFlow()
     fun wantStart(site: String?) { if (site != null) _startWanted.value = site.take(120) }
     fun startAsked() { _startWanted.value = null }
+
+    private val _siteAsk = MutableStateFlow(false)
+    /** „Anderes Objekt wählen" im Blatt „Nicht am Objekt": „Heute" öffnet dann die Auswahl. */
+    val siteAsk: StateFlow<Boolean> = _siteAsk.asStateFlow()
+    fun askSite(on: Boolean) { _siteAsk.value = on }
+    private val _avenDraft = MutableStateFlow<String?>(null)
+    /** Beispielsatz von einer Seite: er steht im Feld bereit, geschickt wird erst mit dem Tipp des Nutzers. */
+    val avenDraft: StateFlow<String?> = _avenDraft.asStateFlow()
+    fun suggest(text: String?) { _avenDraft.value = text }
+
+    private val _tabWanted = MutableStateFlow<String?>(null)
+    /** Reiter, der aufgehen soll, etwa aus einer Nachricht. */
+    val tabWanted: StateFlow<String?> = _tabWanted.asStateFlow()
+    fun wantTab(name: String) { _tabWanted.value = name }
+    fun tabShown() { _tabWanted.value = null }
 
     private val _sign = MutableStateFlow<String?>(null)
     /** Gescanntes Raum-Schild (`stundello://raum/CODE`). Von außen kommt nur der Code, nichts anderes wird übernommen. */
@@ -326,7 +374,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun createResources() {
-        shifts = Resource(viewModelScope, cache, "shifts", ListSerializer(Shift.serializer())) { api.shifts() }
+        shifts = Resource(viewModelScope, cache, "shifts", ListSerializer(Shift.serializer())) {
+            // Erst nachreichen, was noch wartet, dann lesen. Was liegen bleibt, steht über dem Stand vom Server.
+            if (queue.stamps.value.isNotEmpty()) queue.lane.withLock { queue.send() }
+            withWaiting(api.shifts())
+        }
         company = Resource(viewModelScope, cache, "company", CompanyResponse.serializer()) { api.company().also { c -> Area.marketOn = c.market; de.schifta.app.ui.components.Figures.leads = c.members.filter { it.memberRole == "admin" }.map { it.email.lowercase() }.toSet() } }
         looks = Resource(viewModelScope, cache, "looks", ListSerializer(SiteRecord.serializer())) { api.sites() }
         schedule = Resource(viewModelScope, cache, "schedule", ListSerializer(ScheduleEntry.serializer())) { api.schedule() }
@@ -356,8 +408,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         val cached = cache.read("profile", ProfileResponse.serializer())
-        if (cached?.me != null) _session.value = SessionState.SignedIn(cached, settings.demo)
+        if (cached?.me != null) enter(cached, settings.demo)
         viewModelScope.launch { loadProfile(showUnreachable = cached?.me == null) }
+    }
+
+    /** Angemeldet: zuerst die Merkliste dieses Kontos aufschlagen, dann die App zeigen. */
+    private fun enter(profile: ProfileResponse, demo: Boolean) {
+        queue.open(profile.me?.email)
+        if (queue.stamps.value.isNotEmpty()) {
+            if (shifts.data.value == null) shifts.set(withWaiting(emptyList()))
+            queue.schedule()
+        }
+        _session.value = SessionState.SignedIn(profile, demo)
     }
 
     private suspend fun loadProfile(showUnreachable: Boolean): Boolean {
@@ -365,7 +427,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val profile = api.profile()
             if (profile.me == null) throw ApiException(-1, null)
             cache.write("profile", ProfileResponse.serializer(), profile)
-            _session.value = SessionState.SignedIn(profile, settings.demo)
+            enter(profile, settings.demo)
             true
         } catch (e: ApiException) {
             if (e.isUnauthorized) {
@@ -412,6 +474,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _thread.value = null
         threadEmail = null
         createResources()
+        queue.open(null)
         _session.value = SessionState.SignedOut
         forgetAven()
         if (message != null) _messages.trySend(UiText.Res(message))
@@ -508,7 +571,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val profile = if (demo) demoProfile() else api.profile()
             if (profile.me == null) throw ApiException(-1, null)
             cache.write("profile", ProfileResponse.serializer(), profile)
-            _session.value = SessionState.SignedIn(profile, demo)
+            enter(profile, demo)
             null
         } catch (e: ApiException) {
             e.toUiText()
@@ -522,14 +585,36 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Konto löschen (POST /api/privacy deleteAccount). Liefert eine Fehlermeldung oder null. */
-    suspend fun deleteAccount(email: String): UiText? = try {
-        api.deleteAccount(email)
-        dropSession(R.string.account_deleted)
-        null
-    } catch (e: ApiException) {
-        e.toUiText()
+    /** Wie „Konto löschen" ausging. */
+    sealed interface DeleteResult {
+        /** Sofort gelöscht und abgemeldet. */
+        data object Gone : DeleteResult
+        /** Wer eine Firma führt: nur beantragt, bis dahin läuft alles weiter (Prüfung 7.8). */
+        data class Pending(val dueBy: String?) : DeleteResult
+        data class Failed(val message: UiText) : DeleteResult
     }
+
+    suspend fun deleteAccount(email: String): DeleteResult = try {
+        val answer = api.deleteAccount(email)
+        if (answer.pending) {
+            DeleteResult.Pending(answer.dueBy)
+        } else {
+            queue.forget(email)
+            dropSession(R.string.account_deleted)
+            DeleteResult.Gone
+        }
+    } catch (e: ApiException) {
+        DeleteResult.Failed(e.toUiText())
+    }
+
+    /** Lösch-Antrag zurücknehmen. true: der Antrag ist weg. */
+    suspend fun cancelDeletion(): Boolean = safetyCall { api.cancelDeletion() }
+
+    /** Was über mich gespeichert ist; bei einem Fehler der Grund. */
+    suspend fun privacy(): Result<de.schifta.app.core.PrivacyOverview> = runCatching { api.privacy() }
+
+    /** Fertige Schichten des Teams für die Protokolle; null, wenn der Abruf scheitert. */
+    suspend fun teamTimes(): List<de.schifta.app.core.TeamTime>? = runCatching { api.teamTimes() }.getOrNull()
 
     private val _greeting = MutableStateFlow<String?>(null)
     val greeting: StateFlow<String?> = _greeting.asStateFlow()
@@ -556,21 +641,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         inbox.refresh()
         chats.refresh()
         flushProblems()
+        // Auch die Kraft sieht, wenn ihr eigener Einsatz längst begonnen haben sollte.
+        ausfall.refresh()
         if (isLead) {
             overview.refresh()
-            ausfall.refresh()
             val (from, to) = de.schifta.app.ui.plan.planMonth(Fmt.today())
             viewModelScope.launch { teamPlan(from, to) }
         }
     }
 
     // ── Schicht ─────────────────────────────────────────────────────────
-
-    private fun replaceShift(shift: Shift) {
-        val list = shifts.data.value ?: emptyList()
-        val next = if (list.any { it.id == shift.id }) list.map { if (it.id == shift.id) shift else it } else listOf(shift) + list
-        shifts.set(next)
-    }
 
     // ── Problem melden ──────────────────────────────────────────────────
 
@@ -618,23 +698,109 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun shiftCall(@StringRes place: Int, again: () -> Unit, block: suspend () -> Shift) {
-        if (_shiftBusy.value) return
-        _shiftBusy.value = true
+    // ── Start, Pause, Ende, auch ohne Netz (ShiftQueue.kt) ──────────────
+
+    val leads: Boolean get() = (_session.value as? SessionState.SignedIn)?.profile?.me?.isLead == true
+
+    /** Tipps, die noch auf dem Gerät liegen. Während einer laufenden Anfrage steht der gerade getippte kurz mit darin. */
+    val waiting: StateFlow<List<Stamp>> get() = queue.stamps
+
+    private fun clockGap(): Long = ServerClock.now() - System.currentTimeMillis()
+    private fun withWaiting(list: List<Shift>): List<Shift> = Stamps.over(list, queue.stamps.value, clockGap())
+
+    /** Reicht Gemerktes nach: beim Öffnen, wenn das Netz wiederkommt, sonst höchstens einmal je Minute. */
+    fun deliverWaiting() {
+        if (queue.stamps.value.isEmpty() || _shiftBusy.value) return
         viewModelScope.launch {
             try {
-                replaceShift(block())
+                val fresh = queue.lane.withLock { queue.send() }
+                if (fresh != null) shifts.set(withWaiting(fresh)) else shifts.refresh()
             } catch (e: ApiException) {
-                // Läuft schon eine Schicht (doppelt getippt, anderes Gerät): einfach zeigen, nicht meckern.
-                // Ohne Netz nicht noch einmal warten: gleich sagen, dass es nicht ging.
-                val fresh = if (e.isNetwork) null else runCatching { api.shifts() }.getOrNull()
-                if (fresh != null) shifts.set(fresh)
-                val settled = fresh != null && (e.status == 409 && fresh.any { it.isActive } || e.status == 400 && e.serverMessage?.startsWith("Aktion passt nicht") == true)
-                if (!settled) _problem.value = Problem(e.toUiText(), getApplication<Application>().getString(place), again)
+                // Immer noch kein Netz: alles bleibt liegen.
+            }
+        }
+    }
+
+    private fun stamp(kind: String, shift: String? = null, label: String? = null, early: String? = null, condition: String? = null, note: String? = null): Stamp {
+        val start = shift?.let(Stamps::startOf)
+        return Stamp(
+            id = UUID.randomUUID().toString(), kind = kind, at = Instant.ofEpochMilli(System.currentTimeMillis()).toString(), label = label,
+            shiftId = shift.takeIf { start == null }, startId = start, earlyReason = early, condition = condition, note = note,
+        )
+    }
+
+    /**
+     * Ein Tipp an der Schicht: erst auf dem Gerät gesichert und sofort gezeigt, dann zum Server. Kommt keine Antwort, bleibt er liegen und
+     * geht später mit seiner echten Uhrzeit raus. Sagt der Server Nein, steht der alte Stand wieder da; [refused] zeigt dann das passende Blatt.
+     */
+    private fun tap(stamp: Stamp, @StringRes place: Int, locate: Boolean, again: () -> Unit, refused: (ApiException) -> Boolean = { false }, send: suspend (Stamp) -> Shift) {
+        if (_shiftBusy.value) return
+        _shiftBusy.value = true
+        val before = shifts.data.value
+        viewModelScope.launch {
+            try {
+                queue.held = stamp.id
+                withContext(Dispatchers.IO) { queue.add(stamp) }
+                shifts.set(Stamps.over(before.orEmpty(), listOf(stamp), clockGap()))
+                val geo = if (locate) location.current() else null
+                val full = if (geo == null) stamp else stamp.copy(geo = geo).also { withContext(Dispatchers.IO) { queue.replace(it) } }
+                queue.lane.withLock {
+                    if (queue.stamps.value.firstOrNull()?.id == full.id) {
+                        val shift = send(full)
+                        queue.settle(full.id, shift.id)
+                        val local = Stamps.localId(full.id)
+                        val rest = shifts.data.value.orEmpty().filter { it.id != local }
+                        shifts.set(if (rest.any { it.id == shift.id }) rest.map { if (it.id == shift.id) shift else it } else listOf(shift) + rest)
+                    } else {
+                        // Es wartet schon etwas: immer hinten anstellen, nie daran vorbei.
+                        queue.held = null
+                        try {
+                            queue.send()?.let { shifts.set(withWaiting(it)) }
+                        } catch (e: ApiException) {
+                            queue.schedule()
+                        }
+                    }
+                }
+            } catch (e: ApiException) {
+                if (e.later) {
+                    // Gemerkt. „Heute" sagt es in einer Zeile, ein Fehler-Fenster gibt es dafür nicht.
+                    queue.schedule()
+                } else {
+                    queue.settle(stamp.id)
+                    val fresh = runCatching { api.shifts() }.getOrNull()
+                    val list = fresh?.let(::withWaiting) ?: before
+                    if (list != null) shifts.set(list)
+                    // Läuft schon eine Schicht (doppelt getippt, anderes Gerät) oder passt der Stand schon: einfach zeigen, nicht meckern.
+                    val settled = fresh != null && (e.status == 409 && fresh.any { it.isActive } || e.status == 400 && e.serverMessage?.startsWith("Aktion passt nicht") == true)
+                    if (!refused(e) && !settled) _problem.value = Problem(e.toUiText(), getApplication<Application>().getString(place), again)
+                }
             } finally {
+                queue.held = null
                 _shiftBusy.value = false
             }
         }
+    }
+
+    private val net = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) { viewModelScope.launch { deliverWaiting() } }
+    }
+
+    private fun watchQueue() {
+        runCatching { container.getSystemService(ConnectivityManager::class.java)?.registerDefaultNetworkCallback(net) }
+        viewModelScope.launch { queue.delivered.collect { shifts.refresh() } }
+        // Was der Server nicht annehmen konnte, sagt die App einmal klar, auch wenn es im Hintergrund passiert ist.
+        viewModelScope.launch {
+            queue.notes.collect { notes ->
+                if (notes.isEmpty()) return@collect
+                _problem.value = Problem(UiText.Plain(notes.joinToString("\n")), getApplication<Application>().getString(R.string.offline_place))
+                queue.clearNotes()
+            }
+        }
+    }
+
+    override fun onCleared() {
+        runCatching { container.getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(net) }
+        super.onCleared()
     }
 
     /** Der Server startet die Schicht nur am Objekt (lib/startgate): das Blatt fragt, was los ist (FarStart.kt). */
@@ -648,31 +814,32 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * `far`: eigener Grund der Leitung (Grund, Notiz).
      */
     fun startShift(label: String?, withLocation: Boolean, far: Pair<String, String?>? = null) {
-        if (_shiftBusy.value) return
-        _shiftBusy.value = true
-        viewModelScope.launch {
-            try {
-                settings.lastLabel = label
-                val geo = if (withLocation) location.current() else null
-                if (withLocation && geo == null) _messages.trySend(UiText.Res(R.string.location_none))
-                replaceShift(api.startShift(label, geo, far))
-                _farStart.value = null
-            } catch (e: ApiException) {
+        settings.lastLabel = label
+        tap(
+            stamp("start", label = label), R.string.start_shift, withLocation, again = { startShift(label, withLocation, far) },
+            refused = { e ->
                 val no = if (e.status == 409) api.startRefusal(e) else null
                 if (no != null && (no.reason == "too-far" || no.reason == "need-location")) {
                     _farStart.value = FarStart(no.reason, label.orEmpty(), no.site, no.distanceM, no.limitM, no.lead)
+                    true
+                } else if (no != null && no.reason == "unterschrift") {
+                    _farStart.value = null
+                    _signFirst.value = true
+                    true
                 } else {
-                    // Läuft schon eine Schicht (doppelt getippt, anderes Gerät): einfach zeigen, nicht meckern.
-                    val fresh = if (e.isNetwork) null else runCatching { api.shifts() }.getOrNull()
-                    if (fresh != null) shifts.set(fresh)
-                    val settled = fresh != null && e.status == 409 && fresh.any { it.isActive }
-                    if (!settled) _problem.value = Problem(e.toUiText(), getApplication<Application>().getString(R.string.start_shift)) { startShift(label, withLocation, far) }
+                    false
                 }
-            } finally {
-                _shiftBusy.value = false
-            }
+            },
+        ) { s ->
+            if (withLocation && s.geo == null) _messages.trySend(UiText.Res(R.string.location_none))
+            api.startShift(label, s.geo, far, s.id).also { _farStart.value = null }
         }
     }
+
+    private val _signFirst = MutableStateFlow(false)
+    /** „Start erst nach Unterschrift" (Schalter der Firma): das Blatt „Erst unterschreiben" führt zum Vertrag. */
+    val signFirst: StateFlow<Boolean> = _signFirst.asStateFlow()
+    fun signFirstShown() { _signFirst.value = false }
 
     /** Stand der eigenen Bitte um Freigabe für dieses Objekt, sonst null. */
     suspend fun releaseFor(site: String): StartRelease? =
@@ -694,14 +861,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         } catch (e: ApiException) { e.toUiText() }
     }
 
-    fun pauseShift(id: String): Unit = shiftCall(R.string.pause, { pauseShift(id) }) { api.shiftAction(id, "pause") }
+    fun pauseShift(id: String): Unit =
+        tap(stamp("pause", id), R.string.pause, locate = false, again = { pauseShift(id) }) { s -> api.shiftAction(id, "pause", s.id) }
 
-    fun resumeShift(id: String): Unit = shiftCall(R.string.pause, { resumeShift(id) }) { api.shiftAction(id, "resume") }
+    fun resumeShift(id: String): Unit =
+        tap(stamp("resume", id), R.string.pause, locate = false, again = { resumeShift(id) }) { s -> api.shiftAction(id, "resume", s.id) }
 
-    fun stopShift(id: String, withLocation: Boolean, condition: String?, note: String?): Unit = shiftCall(R.string.end_shift, { stopShift(id, withLocation, condition, note) }) {
-        val geo = if (withLocation) location.current() else null
-        api.stopShift(id, geo, condition, note)
-    }
+    /** [early]: warum die Schicht viel früher endet als geplant ("fertig" | "abgebrochen" | "abgeloest" | "anderes"). */
+    fun stopShift(id: String, withLocation: Boolean, condition: String?, note: String?, early: String? = null): Unit =
+        tap(stamp("stop", id, early = early, condition = condition, note = note), R.string.end_shift, withLocation, again = { stopShift(id, withLocation, condition, note, early) }) { s ->
+            api.stopShift(id, s.geo, condition, note, early, s.id)
+        }
 
     // ── Aufgaben ────────────────────────────────────────────────────────
 
@@ -724,20 +894,24 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Abgeben, zurückholen, gesehen. */
-    fun taskAction(task: Task, action: String) = updateTask { api.taskAction(task.id, action) }
+    fun taskAction(task: Task, action: String) = updateTask(task.id + action) { api.taskAction(task.id, action) }
 
     /** Mit dem verlangten Foto abgeben. */
     fun finishWithPhoto(task: Task, uri: Uri) {
         viewModelScope.launch {
             val jpeg = withContext(Dispatchers.IO) { runCatching { getApplication<Application>().contentResolver.openInputStream(uri)?.use { it.readBytes() }?.let(Attachments::cover) }.getOrNull() }
-            if (jpeg == null) say(UiText.Res(R.string.file_failed)) else updateTask { api.taskAction(task.id, "finish", jpeg) }
+            if (jpeg == null) say(UiText.Res(R.string.file_failed)) else updateTask(task.id + "finish") { api.taskAction(task.id, "finish", jpeg) }
         }
     }
 
     /** Abnehmen (mit Sternen) oder zurückgeben (stars = null, dann mit Grund). */
-    fun reviewTask(task: Task, stars: Int?, text: String) = updateTask { api.reviewTask(task.id, stars, text) }
+    fun reviewTask(task: Task, stars: Int?, text: String) = updateTask(task.id + "review") { api.reviewTask(task.id, stars, text) }
 
-    private fun updateTask(call: suspend () -> Task) {
+    /** Doppeltes Tippen gibt nicht zweimal ab und nimmt nicht zweimal ab. */
+    private val taskBusy = mutableSetOf<String>()
+
+    private fun updateTask(what: String, call: suspend () -> Task) {
+        if (!taskBusy.add(what)) return
         viewModelScope.launch {
             try {
                 val fresh = call()
@@ -745,6 +919,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: ApiException) {
                 _messages.trySend(e.toUiText())
                 tasks.refresh()
+            } finally {
+                taskBusy.remove(what)
             }
         }
     }
@@ -938,23 +1114,61 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Nächstes Konto auf diesem Gerät: kein Wort aus dem alten Gespräch. */
     private fun forgetAven() {
+        avenJob?.cancel()
+        avenJob = null
         _aven.value = null
         _avenPlan.value = null
         _aiStatus.value = null
+        _ki.value = null
+        kiSent = null
     }
 
     fun clearAven() {
-        _avenPlan.value = null
+        stopAven(say = false)
+        dropPlan()
         avenSay(emptyList())
     }
 
-    fun askAven(text: String, uris: List<Uri> = emptyList()) {
+    /** Offenen Vorschlag verwerfen, auch auf dem Server. */
+    private fun dropPlan() {
+        val old = _avenPlan.value?.pendingId ?: return
+        _avenPlan.value = null
+        viewModelScope.launch { runCatching { api.aiCancel(old) } }
+    }
+
+    /** Denkt Nello gerade über eine Frage nach? Dann lässt er sich anhalten. */
+    val avenStops: Boolean get() = avenJob?.isActive == true
+
+    /** Nello anhalten, solange er denkt. */
+    fun stopAven(say: Boolean = true) {
+        val job = avenJob ?: return
+        avenJob = null
+        if (!job.isActive) return
+        job.cancel()
+        _avenBusy.value = false
+        if (say) avenSay(_aven.value.orEmpty() + AvenLine(mine = false, text = word(R.string.nello_stopped)))
+    }
+
+    private fun word(@StringRes id: Int): String = getApplication<Application>().getString(id)
+
+    /** Die eigene Schicht: Karte zum Antippen, sofort und ohne Server. */
+    fun avenShift(text: String, wish: de.schifta.app.core.ShiftWish, words: String) {
+        dropPlan()
+        avenSay(_aven.value.orEmpty().filter { it.retry == null } + AvenLine(mine = true, text = text) + AvenLine(mine = false, text = words, shift = wish))
+    }
+
+    /** [again]: dieselbe Frage noch einmal, etwa nachdem der Tarif gebucht ist; dann steht sie nicht doppelt da. */
+    fun askAven(text: String, uris: List<Uri> = emptyList(), again: Boolean = false) {
         if (_avenBusy.value) return
         _avenBusy.value = true
-        _avenPlan.value = null
+        // Eine neue Frage verwirft den offenen Vorschlag auch auf dem Server.
+        dropPlan()
         val before = _aven.value.orEmpty().filter { it.retry == null }
-        avenSay(before + AvenLine(mine = true, text = text, files = uris.size))
-        viewModelScope.launch {
+        // „Nochmal versuchen": die Frage steht schon als letzte da.
+        val said = before.lastOrNull()?.let { it.mine && it.text == text && it.files == uris.size } == true
+        avenSay(if (again || said) before else before + AvenLine(mine = true, text = text, files = uris.size))
+        val told = if (said) before.dropLast(1) else before
+        avenJob = viewModelScope.launch {
             try {
                 val files = withContext(Dispatchers.IO) { uris.take(3).mapNotNull { Attachments.read(getApplication(), it) } }
                 // Eine Anfrage darf höchstens 4,5 MB haben.
@@ -963,51 +1177,66 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     avenSay(before)
                     return@launch
                 }
-                avenTake(api.aiAsk(text, before, files))
+                avenTake(api.aiAsk(text, told.filter { it.text.isNotBlank() }, files))
             } catch (e: ApiException) {
-                val why = e.serverMessage?.takeIf { it.isNotBlank() } ?: getApplication<Application>().getString(if (e.status == 0) R.string.error_network else R.string.error_generic)
-                avenSay(_aven.value.orEmpty() + AvenLine(mine = false, text = why, retry = text))
+                if (coroutineContext[Job]?.isCancelled == true) return@launch
+                val why = e.serverMessage?.takeIf { it.isNotBlank() } ?: word(if (e.status == 0) R.string.error_network else R.string.error_generic)
+                // Das Tageskontingent ist leer: mehr gibt es erst im nächsten Tarif, noch einmal fragen hilft heute nicht.
+                val wall = e.raw?.let { raw -> runCatching { ApiClient.json.decodeFromString(AiReply.serializer(), raw).upgrade }.getOrNull() }
+                avenSay(_aven.value.orEmpty() + AvenLine(mine = false, text = why, retry = if (wall == null) text else null, plan = wall.takeIf { myself?.isLead == true }))
             } finally {
-                _avenBusy.value = false
+                // Angehalten: dann hat `stopAven` schon aufgeräumt, und vielleicht läuft längst die nächste Frage.
+                if (coroutineContext[Job]?.isCancelled != true) {
+                    _avenBusy.value = false
+                    avenJob = null
+                }
             }
             runCatching { api.aiStatus() }.onSuccess { _aiStatus.value = it }
         }
     }
 
     private fun avenTake(r: AiReply) {
-        r.reply?.takeIf { it.isNotBlank() }?.let { 
+        r.reply?.takeIf { it.isNotBlank() }?.let { said ->
             // Die Schritte schreibt der Server auf Deutsch.
             val german = getApplication<Application>().resources.configuration.locales[0].language == "de"
-            avenSay(_aven.value.orEmpty() + AvenLine(mine = false, text = it, show = r.show, intro = r.intro, saw = if (german && r.mode == "ki") r.actions else emptyList()))
+            val lead = myself?.isLead == true
+            // Der Tarif reicht nicht: Karten darunter, aber nur für die Leitung. Ältere Server schicken kein `upgrade`, dann zählt der Wortlaut.
+            val wall = (r.upgrade ?: if (r.pendingId == null) planWall(said, company.data.value?.company?.tarif) else null).takeIf { lead }
+            // „Buch es gleich hier" stimmt auf Android nicht, hier wird nichts gebucht: für die Leitung gilt nur der erste Satz.
+            val text = if (wall != null && r.upgrade != null) said.substringBefore(". ").trimEnd('.') + "." else said
+            avenSay(_aven.value.orEmpty() + AvenLine(mine = false, text = text, show = r.show, intro = r.intro, saw = if (german && r.mode == "ki") r.actions else emptyList(), plan = wall))
         }
         _avenPlan.value = r.takeIf { it.pendingId != null && it.pending.isNotEmpty() }
     }
 
-    /** Vorschlag ausführen oder verwerfen. */
-    fun decideAven(yes: Boolean) {
+    /** Vorschlag ausführen oder verwerfen. [said]: das getippte Ja oder Nein, es steht dann im Gespräch. */
+    fun decideAven(yes: Boolean, said: String? = null) {
         val id = _avenPlan.value?.pendingId ?: return
         if (_avenBusy.value) return
+        if (said != null) avenSay(_aven.value.orEmpty() + AvenLine(mine = true, text = said))
         if (!yes) {
-            _avenPlan.value = null
-            viewModelScope.launch { runCatching { api.aiCancel(id) } }
+            dropPlan()
+            avenSay(_aven.value.orEmpty() + AvenLine(mine = false, text = word(R.string.nello_nothing)))
             return
         }
         _avenBusy.value = true
         viewModelScope.launch {
+            // Der Server nimmt jeden Vorschlag nur einmal an. Scheitert die Antwort, darf die Taste nicht noch einmal dastehen.
             try {
-                val done = api.aiConfirm(id)
-                _avenPlan.value = null
-                avenTake(done)
-                // Was Aven angelegt hat, soll sofort überall stehen.
-                schedule.refresh()
-                tasks.refresh()
-                company.refresh()
-                looks.refresh()
+                avenTake(api.aiConfirm(id))
             } catch (e: ApiException) {
-                _messages.trySend(e.toUiText())
+                _avenPlan.value = null
+                avenSay(_aven.value.orEmpty() + AvenLine(mine = false, text = e.serverMessage?.takeIf { it.isNotBlank() } ?: word(if (e.isNetwork) R.string.nello_cut else R.string.error_generic)))
             } finally {
                 _avenBusy.value = false
             }
+            // Was Nello angelegt hat, soll sofort überall stehen, auch wenn nur die Antwort verloren ging.
+            schedule.refresh()
+            tasks.refresh()
+            company.refresh()
+            looks.refresh()
+            chats.refresh()
+            inbox.refresh()
         }
     }
 
@@ -1030,14 +1259,64 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** null: nicht zu laden, die Seite sagt es selbst und bietet „Nochmal versuchen" an. */
     suspend fun loadConnectors(): Connectors? = try {
         api.connectors()
+    } catch (e: ApiException) {
+        null
+    }
+
+    // ── Die eigene KI (Konnektor) ───────────────────────────────────────
+
+    /** false: gerade nicht zu laden, dann bleibt stehen, was da war. */
+    suspend fun loadKi(): Boolean = try {
+        _ki.value = api.aiActivity()
+        kiBack()
+        true
+    } catch (e: ApiException) {
+        false
+    }
+
+    /** Der Satz geht an die eigene KI. Was sie über den Konnektor einträgt, kommt beim Zurückkehren ins Gespräch. */
+    fun sentToKi(key: String, text: String) {
+        dropPlan()
+        kiSent = ServerClock.now()
+        avenSay(_aven.value.orEmpty().filter { it.retry == null } + AvenLine(mine = true, text = text, via = key))
+    }
+
+    private fun kiBack() {
+        val since = kiSent ?: return
+        val known = _aven.value.orEmpty().mapNotNull { it.done?.id }.toSet()
+        val fresh = _ki.value?.items.orEmpty().filter { it.kind != "bericht" && it.id !in known && (de.schifta.app.core.Fmt.millis(it.at) ?: 0L) > since }.sortedBy { it.at }
+        if (fresh.isEmpty()) return
+        avenSay(_aven.value.orEmpty() + fresh.map { AvenLine(mine = false, text = "", done = it) })
+        schedule.refresh()
+        tasks.refresh()
+        company.refresh()
+    }
+
+    suspend fun aiWishes(): AiWishes? = runCatching { api.aiWishes() }.getOrNull()
+
+    /** Eintrag der eigenen KI freigeben oder verwerfen. null: hat nicht geklappt, der Grund steht unten. */
+    suspend fun decideAiWish(id: String, yes: Boolean): AiWishes? = try {
+        api.decideAiWish(id, yes).also {
+            if (yes) {
+                schedule.refresh()
+                tasks.refresh()
+                company.refresh()
+            }
+        }
     } catch (e: ApiException) {
         _messages.trySend(e.toUiText())
         null
     }
 
-    suspend fun aiActivity(): List<AiActivity> = runCatching { api.aiActivity() }.getOrDefault(emptyList())
+    suspend fun setAiMode(ask: Boolean, wholeCompany: Boolean): AiWishes? = try {
+        api.setAiMode(ask, wholeCompany)
+    } catch (e: ApiException) {
+        _messages.trySend(e.toUiText())
+        null
+    }
 
     /** null = hat nicht geklappt (steht dann schon unten). */
     suspend fun connectorAction(action: String, field: String? = null, value: String? = null): AiTokenMade? = try {
@@ -1057,15 +1336,73 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         false
     }
 
+    /** Eigene Adresse, leer ohne Anmeldung. */
+    fun myEmail(): String = (session.value as? SessionState.SignedIn)?.profile?.me?.email.orEmpty()
+
+    // ── Land und Region der Firma ───────────────────────────────────
+
+    suspend fun lands(): List<de.schifta.app.core.Land>? = runCatching { api.lands() }.getOrNull()?.takeIf { it.isNotEmpty() }
+    suspend fun region(): de.schifta.app.core.RegionNow? = runCatching { api.region() }.getOrNull()
+
+    /** null: gespeichert. */
+    suspend fun saveRegion(country: String, state: String): UiText? = try {
+        api.saveRegion(country, state)
+        company.refresh()
+        null
+    } catch (e: ApiException) {
+        e.toUiText()
+    }
+
+    // ── Ein Einsatz im Detail ───────────────────────────────────────
+
+    /** [email] nur für den Einsatz einer anderen Person (Leitung). */
+    suspend fun entryDetail(id: String, email: String?): Result<de.schifta.app.core.EntryDetail> = try {
+        Result.success(api.entryDetail(id, email))
+    } catch (e: ApiException) {
+        Result.failure(e)
+    }
+
+    /** Absagen, verschieben, nachfragen, krank melden, zurückziehen. */
+    suspend fun entryRequest(id: String, kind: String, fields: Map<String, String> = emptyMap()): Result<de.schifta.app.core.EntryAnswer> = try {
+        Result.success(api.entryRequest(id, kind, fields)).also { schedule.refresh() }
+    } catch (e: ApiException) {
+        Result.failure(e)
+    }
+
+    /** Leitung entscheidet über die Anfrage einer Person. null: erledigt. */
+    suspend fun decideEntry(id: String, email: String, yes: Boolean): UiText? = try {
+        api.decideEntry(id, email, yes)
+        schedule.refresh()
+        ausfall.refresh()
+        inbox.refresh()
+        null
+    } catch (e: ApiException) {
+        e.toUiText()
+    }
+
     // ── Nicht angetreten ────────────────────────────────────────────
 
     suspend fun coverChoices(item: de.schifta.app.core.AusfallItem): List<de.schifta.app.core.CoverPerson>? =
         runCatching { api.coverChoices(item.id, item.email) }.getOrNull()
 
-    suspend fun decideAusfall(item: de.schifta.app.core.AusfallItem, decision: String, comesAt: String? = null, to: String? = null): Boolean =
-        safetyCall { api.decideAusfall(item.id, item.email, decision, comesAt, to) }.also { if (it) afterAusfall() }
+    /** null = gesichert, sonst die Meldung: sie gehört ins Blatt, unter ihm sieht sie niemand. */
+    suspend fun decideAusfall(item: de.schifta.app.core.AusfallItem, decision: String, comesAt: String? = null, to: String? = null): UiText? =
+        trouble { api.decideAusfall(item.id, item.email, decision, comesAt, to) }.also { if (it == null) afterAusfall() }
 
-    suspend fun decideAsk(item: de.schifta.app.core.AusfallItem, yes: Boolean): Boolean = safetyCall { api.decideAsk(item, yes) }.also { if (it) afterAusfall() }
+    suspend fun decideAsk(item: de.schifta.app.core.AusfallItem, yes: Boolean): UiText? = trouble { api.decideAsk(item, yes) }.also { if (it == null) afterAusfall() }
+
+    /** Die Person selbst: „Komme später" mit Uhrzeit oder „Kann nicht kommen" mit einem Satz. Die Leitung bekommt sofort Bescheid. */
+    suspend fun comeLater(item: de.schifta.app.core.AusfallItem, at: String): UiText? =
+        trouble { api.decideAusfall(item.id, item.email, "kommt", comesAt = at) }.also { if (it == null) told() }
+
+    suspend fun cancelEntry(id: String, note: String?): UiText? = trouble { api.cancelEntry(id, note) }.also { if (it == null) told() }
+
+    private fun told() {
+        ausfall.refresh()
+        schedule.refresh()
+        // Wer selbst leitet, hat niemanden, der Bescheid bekommt.
+        if (!leads) say(UiText.Res(R.string.au_told))
+    }
 
     private fun afterAusfall() {
         ausfall.refresh()
@@ -1188,32 +1525,45 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Eigene Daten als JSON-Datei (POST /api/privacy export). */
     suspend fun exportMyData(): Result<File> = try {
         val text = api.exportMyData()
-        val file = File(sharedDir(), "schifta-meine-daten.json")
+        val file = File(sharedDir(), "stundello-meine-daten.json")
         withContext(Dispatchers.IO) { file.writeText(text) }
         Result.success(file)
     } catch (e: ApiException) {
         Result.failure(e)
     }
 
-    /** Leitung schaltet die Standort-Pflicht um; danach lädt die Firma neu. */
-    fun setLocationRequired(on: Boolean) {
-        viewModelScope.launch {
-            runCatching { api.setLocationRequired(on) }.onFailure { _messages.trySend(UiText.Res(R.string.error_generic)) }
-            company.refresh()
-        }
-    }
+    // ── Standort bei Schichten (LocationSheet.kt) ───────────────────────
+
+    suspend fun locationWho(): de.schifta.app.core.LocationWho? = runCatching { api.locationWho() }.getOrNull()
+
+    /** null = gesichert, sonst die Meldung für das Blatt. */
+    private suspend fun trouble(block: suspend () -> Unit): UiText? = try {
+        block()
+        null
+    } catch (e: ApiException) { e.toUiText() }
+
+    suspend fun setLocationViewers(value: String): UiText? = trouble { api.setLocationViewers(value) }
+    suspend fun setLocationPreset(value: String): UiText? = trouble { api.setLocationViewers(value, preset = true) }
+    suspend fun setStartRule(rule: String): UiText? = trouble { api.setStartRule(rule); company.refresh() }
+    suspend fun setSiteRadius(site: String, meters: Int): UiText? = trouble { api.setSiteRadius(site, meters); company.refresh() }
 
     /** Kündigen in der App (Stefan, 30.12.2026, 03:01): derselbe Weg wie im Web, nur für die Inhaberin. */
-    fun cancelPlan() {
-        viewModelScope.launch {
-            runCatching { api.cancelPlan() }
-                .onSuccess { ends -> _messages.trySend(UiText.Res(if (ends) R.string.plan_cancelled_end else R.string.plan_cancelled_now)) }
-                .onFailure { _messages.trySend(it.toUiText()) }
-            company.refresh()
-        }
-    }
+    suspend fun cancelPlan(): Boolean = planCall { if (api.cancelPlan()) R.string.plan_cancelled_end else R.string.plan_cancelled_now }
+
+    /** Kündigung zurücknehmen, solange der bezahlte Zeitraum noch läuft. */
+    suspend fun keepPlan(): Boolean = planCall { api.keepPlan(); R.string.mehr_plan_kept }
+
+    /** Läuft auch weiter, wenn man „Mehr" inzwischen verlässt; danach steht überall der neue Stand. */
+    private suspend fun planCall(call: suspend () -> Int): Boolean = viewModelScope.async {
+        val done = safetyCall { _messages.trySend(UiText.Res(call())) }
+        company.refresh()
+        done
+    }.await()
 
     fun say(text: UiText) {
         _messages.trySend(text)
     }
+
+    // Zuletzt: erst hier sind alle Felder da, die gemeldete Antworten anfassen.
+    init { watchQueue() }
 }

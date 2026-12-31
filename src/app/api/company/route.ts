@@ -7,7 +7,8 @@ import { cleanRegion } from "@/lib/region";
 import { regionOf } from "@/lib/region-server";
 import { tarifIdOf, tarifVon } from "@/lib/tarif";
 import { readChurn, recordChurn, churnLabel } from "@/lib/churn";
-import { becomeOwner } from "@/lib/employers";
+import { becomeOwner, endWorkplace } from "@/lib/employers";
+import { rememberFormer } from "@/lib/former";
 import { isClientOf, ownSites } from "@/lib/client-gate";
 import { randomUUID } from "crypto";
 import { billingOn, cancelPlan } from "@/lib/billing";
@@ -17,7 +18,7 @@ import { recordAudit } from "@/lib/audit";
 import { createSessionToken, findUser, saveUser, sessionCookieHeader } from "@/lib/auth";
 import { companyByInviteCode, companyMembers, findMember, companyOfOwner, companyOfUser, createCompany, joinCompany, saveCompanyProfile, adminCompanyOf, mergeCompany, markRemoved, wasRemoved } from "@/lib/company";
 import { revokeTokensOf } from "@/lib/connectors";
-import { issueInviteCode } from "@/lib/invite-code";
+import { issueInviteCode, joinByMailCode } from "@/lib/invite-code";
 import { createInvite, inviteByToken, listCompanyInvites, markInviteSent, renewInvite, revokeInvite, pendingInvitesFor, revokeOpenInvitesTo } from "@/lib/invites";
 import { mailConfigured } from "@/lib/mailqueue";
 import { sendInviteLinkMail } from "@/lib/mail";
@@ -27,7 +28,7 @@ import { healDemoMember } from "@/lib/demo";
 import { currentUser } from "@/lib/session";
 import { endMemberPlan, endSite, memberImpact, siteImpact, type EndPlan } from "@/lib/offboard";
 import { listJson, putJson } from "@/lib/store";
-import { inviteStatus, DEFAULT_SITE_RADIUS_M, type Company, type JobSite } from "@/lib/types";
+import { inviteStatus, warDa, DEFAULT_SITE_RADIUS_M, type Company, type JobSite } from "@/lib/types";
 
 const companyPath = (id: string) => `tmax/companies/${id}.json`;
 
@@ -135,6 +136,8 @@ export async function GET() {
       ultraRabattProzent: company.ultraRabattProzent,
       cancelledAt: company.cancelledAt,
       cancelEffectiveAt: company.cancelEffectiveAt,
+      // Gekündigtes Abo: bis dahin gilt der bezahlte Tarif noch. Die Apps zeigen das Datum und bieten „Kündigung zurücknehmen" an.
+      ...(isOwner && company.billing?.endsAt ? { planEndsAt: company.billing.endsAt } : {}),
       teamSize: company.teamSize,
       logoUrl: company.logoUrl,
       region: regionOf(company),
@@ -158,11 +161,11 @@ export async function GET() {
         avatarUrl: m.avatarUrl,
         // Woher jemand kam (Verweis, Kampagne), geht nur die Leitung etwas an.
         ...(leads ? { source: m.source } : {}),
-        // Zugangs-Stand sieht nur der Inhaber: „ausstehend", bis sich
-        // die Person zum ersten Mal per E-Mail-Code angemeldet hat.
-        ...(isOwner
+        // Zugangs-Stand sieht nur, wer die Firma führt: „ausstehend", bis sich die Person zum ersten Mal per E-Mail-Code
+        // angemeldet hat. Auch weitere Admins, sonst standen dort Eingeladene als fertige Mitglieder (31.12.2026).
+        ...(leads
           ? {
-              accessState: m.lastLoginAt ? ("aktiv" as const) : ("ausstehend" as const),
+              accessState: warDa(m) ? ("aktiv" as const) : ("ausstehend" as const),
             }
           : {}),
       })),
@@ -197,14 +200,15 @@ export async function POST(req: Request) {
       if (now && (await listJson<{ status: string }>(`tmax/shifts/${encodeURIComponent(me.email.toLowerCase())}/`)).some((s) => s.status === "running" || s.status === "paused")) {
         return NextResponse.json({ error: "Deine Schicht läuft noch. Beende sie zuerst." }, { status: 409 });
       }
-      if (now && mode === "leave" && !["LÖSCHEN", "DELETE", "USUŃ", "УДАЛИТЬ"].includes(String(body.confirm || "").trim().toUpperCase())) {
+      if (now && mode === "leave" && !["LÖSCHEN", "DELETE", "USUŃ", "УДАЛИТЬ", "حذف", "FSHI"].includes(String(body.confirm || "").trim().toUpperCase())) {
         return NextResponse.json({ error: "Tippe zur Bestätigung LÖSCHEN ein." }, { status: 400 });
       }
+      if (now && mode === "leave") await rememberFormer(now.id, me, "ausgetreten");
       const next = becomeOwner(me, now?.id || null, mode !== "leave");
       await saveUser(next);
       const own = await createCompany(next, name, { gutschein: await gemerkterGutschein(next) });
       if (now && mode === "leave") {
-        await recordAudit({ actorEmail: user.email, actorName: user.name, targetEmail: now.ownerEmail, action: "company.leave", summary: `${user.name} ist aus der Firma „${now.name}" ausgetreten. Die Zeiten bleiben dokumentiert.` });
+        await recordAudit({ actorEmail: user.email, actorName: user.name, targetEmail: now.ownerEmail, companyId: now.id, action: "company.leave", summary: `${user.name} ist aus der Firma „${now.name}" ausgetreten. Die Zeiten bleiben dokumentiert.` });
         await notifyUser({ userEmail: now.ownerEmail, companyId: now.id, kind: "invite", title: "Mitglied ausgetreten", body: `${user.name} hat „${now.name}" verlassen. Alle Zeiten der Person bleiben im Protokoll erhalten.` });
       }
       await recordAudit({ actorEmail: user.email, actorName: user.name, targetEmail: user.email, action: "company.create", summary: `Firma angelegt: „${own.name}" (Einladungs-Code ${own.inviteCode})` });
@@ -278,7 +282,9 @@ export async function POST(req: Request) {
     if (company.ownerEmail === me.email.toLowerCase()) {
       return NextResponse.json({ error: "Als Inhaber kündigst du das Konto statt auszutreten." }, { status: 400 });
     }
-    me.companyId = undefined;
+    await rememberFormer(company.id, me, "ausgetreten");
+    // Festhalten, zu welcher Firma die alten Zeiten gehören, sonst sähe sie die nächste (lib/employers).
+    Object.assign(me, endWorkplace(me, company.id));
     if (me.memberRole === "admin") me.role = "solo";
     me.memberRole = undefined;
     me.sessionEpoch = (me.sessionEpoch || 0) + 1;
@@ -287,6 +293,7 @@ export async function POST(req: Request) {
       actorEmail: user.email,
       actorName: user.name,
       targetEmail: company.ownerEmail,
+      companyId: company.id,
       action: "company.leave",
       summary: `${user.name} ist aus der Firma „${company.name}" ausgetreten. Die Zeiten bleiben dokumentiert.`,
     });
@@ -357,7 +364,8 @@ export async function POST(req: Request) {
       }
       planDone = { changed: done.changed, left: done.left };
     }
-    target.companyId = undefined;
+    await rememberFormer(company.id, target, "entfernt");
+    Object.assign(target, endWorkplace(target, company.id));
     if (target.memberRole === "admin") target.role = "solo";
     target.memberRole = undefined;
     target.sessionEpoch = (target.sessionEpoch || 0) + 1;
@@ -394,10 +402,18 @@ export async function POST(req: Request) {
     const company = await companyOfOwner(me.email);
     if (!company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 404 });
     if (action === "cancel.undo") {
-      if (!company.cancelledAt) return NextResponse.json({ error: "Keine Kündigung offen." }, { status: 400 });
-      const updated: Company = { ...company, cancelledAt: undefined, cancelEffectiveAt: undefined };
-      await mergeCompany(company, updated);
-      if (billingOn()) await cancelPlan(company, false);
+      // Gekündigt wird auch direkt am Tarif (PATCH /api/company/tarif, so machen es die Apps): dann steht das Ende nur am Abo.
+      if (!company.cancelledAt && !company.billing?.endsAt) return NextResponse.json({ error: "Keine Kündigung offen." }, { status: 400 });
+      // Erst das Abo, dann die Firma: scheitert die Zahlungsseite, bleibt die Kündigung sichtbar offen.
+      if (billingOn()) {
+        try {
+          await cancelPlan(company, false);
+        } catch (e) {
+          console.error("[billing]", e instanceof Error ? e.message : e);
+          return NextResponse.json({ error: "Das hat gerade nicht geklappt. Bitte gleich noch einmal." }, { status: 502 });
+        }
+      }
+      if (company.cancelledAt) await mergeCompany(company, { ...company, cancelledAt: undefined, cancelEffectiveAt: undefined });
       await recordAudit({
         actorEmail: user.email,
         actorName: user.name,
@@ -433,9 +449,19 @@ export async function POST(req: Request) {
     if (!(await rateLimitOk(`join:${clientIp(req)}`, 20, 10 * 60 * 1000))) {
       return NextResponse.json({ error: "Zu viele Versuche. Bitte kurz warten." }, { status: 429 });
     }
-    const code = String(body.code || "");
+    const code = String(body.code || "").replace(/[\s-]/g, "");
     const wanted = await companyByInviteCode(code);
     if (!wanted) {
+      // Sechs Ziffern stehen in der Einladungs-Mail, sechs Zeichen im Firmen-Code. In der App tippten Eingeladene die Ziffern hier ein und
+      // bekamen „falsch" (Stefan, 30.12.2026, 04:19, M15). Jetzt gilt der Code auch hier, mit der Rolle aus der Einladung.
+      const personal = /^\d{6}$/.test(code) ? await joinByMailCode(me, code, body.source) : null;
+      if (personal?.ok) {
+        const fresh = await findUser(user.email);
+        const res = NextResponse.json({ company: { id: personal.company.id, name: personal.company.name } });
+        if (fresh && fresh.role !== user.role) res.headers.set("Set-Cookie", sessionCookieHeader(createSessionToken({ id: fresh.id, email: fresh.email, name: fresh.name, role: fresh.role, epoch: fresh.sessionEpoch || 0, demo: user.demo, sid: user.sid })));
+        return res;
+      }
+      if (personal) return NextResponse.json({ error: personal.locked ? "Der Code wurde zu oft eingegeben und gilt nicht mehr. Bitte deine Leitung, die Einladung noch einmal zu senden." : "Der Code stimmt nicht. Bitte prüfe die Ziffern in deiner Einladungs-Mail." }, { status: 404 });
       return NextResponse.json({ error: "Dieser Code gehört zu keiner Firma." }, { status: 404 });
     }
     // Von der Leitung entfernt: der alte Code öffnet die Tür nicht wieder (Konten-Prüfung, 22.12.2026).

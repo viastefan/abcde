@@ -7,6 +7,8 @@ struct StockView: View {
     @State private var stock: [String: OnSiteResponse] = [:]
     @State private var devices: [DeviceRow] = []
     @State private var loaded = false
+    /// Gar nichts kam an und nichts lag auf dem Gerät: dann sagt es die Seite, statt „Noch nichts eingetragen" zu behaupten.
+    @State private var failed = false
 
     private var names: [String] { state.sites.map(\.name) }
 
@@ -16,12 +18,17 @@ struct StockView: View {
                 if names.isEmpty {
                     EmptyState(symbol: "building.2", title: T("Noch keine Objekte"), text: T("Sobald es ein Objekt gibt, steht hier, was dort vorhanden ist."))
                 }
-                ForEach(names, id: \.self) { name in card(name) }
+                if failed && stock.isEmpty && !names.isEmpty {
+                    LoadFailed { failed = false; Task { await load() } }.padding(.top, 60)
+                } else {
+                    ForEach(names, id: \.self) { name in card(name) }
+                }
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 40)
         }
         .pageBackground()
         .pageTitle(T("Material"))
+        .refreshable { await load() }
         .task { await load() }
     }
 
@@ -38,8 +45,8 @@ struct StockView: View {
                 Text(name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.75)
                 Spacer(minLength: 0)
             }
-            if data == nil && !loaded {
-                Text(T("Wird geladen …")).font(Typo.small).foregroundStyle(Palette.soft)
+            if data == nil {
+                if loaded { Text(T("Gerade nicht zu laden.")).font(Typo.small).foregroundStyle(Palette.soft) } else { ProgressView().frame(maxWidth: .infinity, minHeight: 30) }
             } else if nothing {
                 Text(T("Noch nichts eingetragen. Das geht am Objekt.")).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
             } else {
@@ -81,12 +88,15 @@ struct StockView: View {
             if let c = state.api.cached(OnSiteResponse.self, key: "vorort-" + name.lowercased()) { stock[name.lowercased()] = c }
         }
         if let d: DevicesResponse = try? await state.api.get("api/devices") { devices = d.devices?.items ?? [] }
+        var missed = 0
         for name in names {
             if Task.isCancelled { return }
             if let o: OnSiteResponse = try? await state.api.get("api/onsite", query: ["site": name], cacheKey: "vorort-" + name.lowercased()) {
                 withAnimation(.schifta) { stock[name.lowercased()] = o }
-            }
+            } else { missed += 1 }
         }
+        if Task.isCancelled { return }
+        failed = missed == names.count && !names.isEmpty
         loaded = true
     }
 }

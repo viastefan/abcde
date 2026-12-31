@@ -73,6 +73,7 @@ import de.schifta.app.ui.MainViewModel
 import de.schifta.app.ui.UiText
 import de.schifta.app.ui.components.Avatar
 import de.schifta.app.ui.components.LocalPhotos
+import de.schifta.app.ui.components.NameLine
 import de.schifta.app.ui.components.NavRow
 import de.schifta.app.ui.components.QuietButton
 import de.schifta.app.ui.components.RowGroup
@@ -124,7 +125,7 @@ fun SiteCard(site: JobSite, live: List<OverviewMember>, tasks: List<Task>, myEma
         }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f).fillMaxHeight().padding(vertical = 7.dp)) {
-            Text(site.name, style = MaterialTheme.typography.titleLarge, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            NameLine(site.name, MaterialTheme.typography.titleLarge, c.ink)
             Text(
                 site.address?.takeIf { it.isNotBlank() }?.replaceFirst(", ", "\n") ?: stringResource(R.string.address_missing),
                 style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp),
@@ -139,7 +140,7 @@ fun SiteCard(site: JobSite, live: List<OverviewMember>, tasks: List<Task>, myEma
                             val r = size.minDimension * 0.76f
                             drawCircle(Brush.radialGradient(listOf(green.copy(alpha = 0.6f), green.copy(alpha = 0.4f), green.copy(alpha = 0f)), radius = r), radius = r)
                         }
-                    }) { Avatar(name, size = 28.dp, photo = first.avatarUrl) }
+                    }) { Avatar(name, size = 28.dp, photo = first.avatarUrl, email = first.email) }
                     Spacer(Modifier.width(10.dp))
                     Text(
                         if (live.size > 1) stringResource(R.string.n_here, live.size) else if (first.email.equals(myEmail, ignoreCase = true)) stringResource(R.string.you_here) else stringResource(R.string.is_here, name.trim().substringBefore(' ')),
@@ -248,12 +249,14 @@ fun SitePhotoSheet(vm: MainViewModel, name: String, onDismiss: () -> Unit) {
                             .weight(1f)
                             .aspectRatio(1f)
                             .clip(RoundedCornerShape(22.dp))
-                            .background(if (on) c.ink else c.card)
+                            .background(if (on) c.buttonBg else c.card)
                             .clickable(enabled = !busy, role = Role.Button) { save(image = "stock:$key") }
                             .semantics { contentDescription = "Bild $key" }
                             .padding(if (on) 4.dp else 0.dp),
                     ) { Picture(address, Modifier.fillMaxSize().clip(RoundedCornerShape(if (on) 18.dp else 22.dp))) }
                 }
+                // Die letzte Reihe hat dieselben Kacheln wie die anderen.
+                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
         VSpace(8.dp)

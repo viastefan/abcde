@@ -783,7 +783,7 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
       {company && (
         <div id="start-objekte" className="mt-6 scroll-mt-24 rounded-card p-5 ring-1 ring-line">
           <div className="flex items-center justify-between gap-3">
-            <h3 className="text-base font-semibold tracking-tight">Projekte</h3>
+            <h3 className="text-base font-semibold tracking-tight">Objekte</h3>
             <button
               onClick={() => setProjectSheetOpen(true)}
               className="shrink-0 rounded-full bg-fill px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-line"
@@ -795,10 +795,10 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
             <ul className="mt-4 flex flex-col gap-2">
               {(company.sites || []).map((s) => (
                 <li key={s.id} className="rounded-2xl bg-fill px-4 py-3">
-                  <div className="flex items-center justify-between gap-3">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <span className="min-w-0">
-                      <span className="block truncate text-[15px] font-semibold">{s.name}</span>
-                      {s.address && <span className="block truncate text-[14px] text-soft">{s.address}</span>}
+                      <span className="block text-[16px] font-semibold">{s.name}</span>
+                      {s.address && <span className="block text-[14px] text-soft">{s.address}</span>}
                       {!s.address && (
                         <span className="block text-[14px] font-semibold text-danger">
                           Adresse fehlt — über „Bearbeiten" vervollständigen
@@ -843,7 +843,7 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
                     </select>
                   </label>
                   {clientMembers.length === 0 && (
-                    <p className="mt-1.5 text-[14px] text-faint">Noch keine Clients.</p>
+                    <p className="mt-1.5 text-[14px] text-faint">Noch kein Auftraggeber eingeladen.</p>
                   )}
                 </li>
               ))}
@@ -884,7 +884,7 @@ export default function AdminView({ start = "team" }: { start?: TeamViewId }) {
       {/* ── Clients (Auftraggeber) ────────────────────────────────── */}
       {company && (
         <div className="mt-6 rounded-card p-5 ring-1 ring-line">
-          <h3 className="text-base font-semibold tracking-tight">Clients — Auftraggeber</h3>
+          <h3 className="text-base font-semibold tracking-tight">Auftraggeber</h3>
           <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
             <input
               value={clientEmail}

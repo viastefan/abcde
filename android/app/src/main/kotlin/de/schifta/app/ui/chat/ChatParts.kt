@@ -272,7 +272,7 @@ fun ReportSheet(vm: MainViewModel, message: ChatMessage, with: String, name: Str
 
 /** Offene Meldung, nur für die Leitung. */
 @Composable
-fun ReportCard(report: ChatReport, onDecide: (Boolean) -> Unit) {
+fun ReportCard(report: ChatReport, main: Boolean = true, onDecide: (Boolean) -> Unit) {
     val c = Schifta.colors
     SoftCard {
         Text(report.fromName + ": " + stringResource(reasonLabel(report.reason)), style = MaterialTheme.typography.titleMedium, color = c.ink)
@@ -285,7 +285,9 @@ fun ReportCard(report: ChatReport, onDecide: (Boolean) -> Unit) {
             color = c.soft,
         )
         Spacer(Modifier.height(14.dp))
-        PrimaryButton(stringResource(R.string.report_remove), { onDecide(true) })
+        // Mehrere Meldungen untereinander: nur die erste trägt die blaue Taste.
+        if (main) PrimaryButton(stringResource(R.string.report_remove), { onDecide(true) })
+        else QuietButton(stringResource(R.string.report_remove), { onDecide(true) }, Modifier.fillMaxWidth())
         VSpace(8.dp)
         QuietButton(stringResource(R.string.report_keep), { onDecide(false) }, Modifier.fillMaxWidth())
     }

@@ -18,12 +18,12 @@ const FLAG_LABEL: Record<Flag, string> = {
   "rest-under-11h": "Ruhezeit zu kurz",
 };
 
-function flagText(day: FlagDay, flag: Flag): string {
+function flagText(day: FlagDay, flag: Flag, dayMax: number): string {
   if (flag === "break-too-short") {
     return `Pause zu kurz (${day.stampedBreakMinutes} von ${day.requiredBreakMinutes} Min.)`;
   }
   if (flag === "over-10h") {
-    return `Über 10 Std. gearbeitet (${Math.floor(day.netMinutes / 60)}:${String(day.netMinutes % 60).padStart(2, "0")} Std.)`;
+    return `Über ${String(dayMax).replace(".", ",")} Std. gearbeitet (${Math.floor(day.netMinutes / 60)}:${String(day.netMinutes % 60).padStart(2, "0")} Std.)`;
   }
   return FLAG_LABEL[flag];
 }
@@ -38,6 +38,7 @@ function flagText(day: FlagDay, flag: Flag): string {
 export default function ComplianceHints() {
   const [people, setPeople] = useState<Person[]>([]);
   const [restHours, setRestHours] = useState(11);
+  const [dayMax, setDayMax] = useState(10);
 
   useEffect(() => {
     void (async () => {
@@ -46,6 +47,7 @@ export default function ComplianceHints() {
       const d = await res.json();
       setPeople((d.people || []) as Person[]);
       if (typeof d.restHours === "number") setRestHours(d.restHours);
+      if (typeof d.dayMax === "number") setDayMax(d.dayMax);
     })();
   }, []);
 
@@ -70,7 +72,7 @@ export default function ComplianceHints() {
                   <span className="w-16 shrink-0 whitespace-nowrap font-semibold tabular-nums text-ink">
                     {new Date(`${d.date}T12:00:00`).toLocaleDateString("de-DE", { day: "numeric", month: "short" })}
                   </span>
-                  <span className="min-w-0">{d.flags.map((f) => flagText(d, f)).join(", ")}</span>
+                  <span className="min-w-0">{d.flags.map((f) => flagText(d, f, dayMax)).join(", ")}</span>
                 </li>
               ))}
               {p.days.length > 3 && <li className="text-[14px] text-faint">und {p.days.length - 3} weitere</li>}

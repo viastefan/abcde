@@ -8,6 +8,7 @@
  * (Auftraggeber) haben keinen MCP-Zugriff.
  */
 import { randomUUID } from "crypto";
+import { withoutHealth } from "../ai/health";
 import { aiPlanOf, tarifForTool } from "../ai/plan";
 import { TARIFE } from "../tarif";
 import { findUser } from "../auth";
@@ -576,6 +577,7 @@ export const MCP_TOOLS: ToolDef[] = [
         kind: "chat.message",
         title: `Nachricht von ${ctx.user.name}`,
         body: text.length > 140 ? `${text.slice(0, 140)}…` : text,
+        ref: { type: "chat", id: message.id, email: myEmail },
       });
       return {
         ok: true,
@@ -705,7 +707,7 @@ export const MCP_TOOLS: ToolDef[] = [
       const list = (await listAbsences(ctx.company.id))
         .filter((a) => a.to >= from)
         .filter((a) => (ctx.isAdmin ? !wanted || a.userEmail.toLowerCase() === wanted : a.userEmail.toLowerCase() === me))
-        .map((a) => ({ id: a.id, name: a.userName, email: a.userEmail, kind: a.kind, from: a.from, to: a.to, status: a.status }));
+        .map((a) => ({ id: a.id, name: a.userName, email: a.userEmail, kind: a.kind === "urlaub" ? "urlaub" : "abwesend", from: a.from, to: a.to, status: a.status })); // krank und sonstiges sehen gleich aus
       return { ok: true, data: { absences: list }, summary: `Abwesenheiten gelesen (${list.length})` };
     },
   },
@@ -881,8 +883,8 @@ export const MCP_TOOLS: ToolDef[] = [
         startTime,
         endTime,
       });
-      const was = `${found.entry.date} ${found.entry.startTime} Uhr`;
-      const neu = `${date} ${startTime} Uhr`;
+      const was = `${dayDe(found.entry.date)} ${found.entry.startTime} Uhr`;
+      const neu = `${dayDe(date)} ${startTime} Uhr`;
       for (const who of new Set([found.entry.userEmail.toLowerCase(), toEmail])) {
         if (who === ctx.user.email.toLowerCase()) continue;
         await notifyUser({
@@ -1085,6 +1087,8 @@ export const MCP_TOOLS: ToolDef[] = [
       } else if (typeof args.forEmail === "string" && args.forEmail.trim()) {
         rows = rows.filter((r) => r.email === (args.forEmail as string).trim().toLowerCase());
       }
+      // Krankentage sind Gesundheitsdaten: nach außen gibt es nur „abwesend" (krank und sonstiges zusammen, 31.12.2026).
+      rows = rows.map(({ sickDays, otherDays, ...r }) => ({ ...r, absentDays: Number(sickDays || 0) + Number(otherDays || 0) }));
       return {
         ok: true,
         data: { month, rows },
@@ -1107,7 +1111,7 @@ export const MCP_TOOLS: ToolDef[] = [
       const asked = typeof args.since === "string" ? Date.parse(args.since) : NaN;
       const since = new Date(Number.isFinite(asked) ? asked : Date.now() - 86_400_000).toISOString();
       const list = (await listNotifications(ctx.user.email, { box: "inbox", limit: 200 }))
-        .filter((n) => n.createdAt >= since && (!n.companyId || n.companyId === ctx.company.id) && (args.unreadOnly !== true || !n.readAt))
+        .filter((n) => n.createdAt >= since && (!n.companyId || n.companyId === ctx.company.id) && !PRIVATE_NEWS.test(n.kind) && (args.unreadOnly !== true || !n.readAt))
         .slice(0, 50);
       return {
         ok: true,
@@ -1445,15 +1449,12 @@ MCP_TOOLS.push({
 
 export const toolByName = (name: string) => MCP_TOOLS.find((t) => t.name === name);
 
-/** Werkzeug ausführen — wirft nie; Fehler kommen als ToolResult zurück. */
-/** Ersetzt Krankheits-Wörter in allem, was ein Werkzeug zurückgibt. „Krankenhaus" (ein Objekt) bleibt stehen. */
-export function withoutHealth(v: unknown): unknown {
-  if (typeof v === "string") return v.replace(/\bkrank[- ]?gemeldet\b/gi, "abwesend gemeldet").replace(/\bKrank(?:meldung|heit|schreibung)(?:en)?\b/g, "Abwesenheit").replace(/\bkrank(?:e[rnms]?)?\b/gi, "abwesend");
-  if (Array.isArray(v)) return v.map(withoutHealth);
-  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, withoutHealth(x)]));
-  return v;
-}
+export { withoutHealth };
 
+/** Mitteilungen, die nie an eine KI gehen: Unfälle, Lohn, Lohndaten, gemeldete Nachrichten. */
+const PRIVATE_NEWS = /^(?:incident|wage|staff|chat\.report)(?:\.|$)/;
+
+/** Werkzeug ausführen — wirft nie; Fehler kommen als ToolResult zurück. */
 export async function runTool(
   ctx: McpContext,
   name: string,
@@ -1476,7 +1477,7 @@ export async function runTool(
   try {
     const r = await tool.run(ctx, args || {});
     // Krankheit geht nie an ein Sprachmodell, auch nicht als Wort in einem Hinweis (28.12.2026): Wer krank ist, ist hier nur „abwesend".
-    return { ...r, data: withoutHealth(r.data) as ToolResult["data"] };
+    return { ...r, data: withoutHealth(r.data, (ctx.company.sites || []).map((s) => s.name)) as ToolResult["data"] };
   } catch (err) {
     const error = err instanceof Error ? err.message : "Unbekannter Fehler.";
     return { ok: false, data: { error }, summary: `Fehler bei ${name}: ${error}` };

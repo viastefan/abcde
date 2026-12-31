@@ -1,6 +1,8 @@
 import { belongsTo } from "@/lib/workdata";
 import { clientStop } from "@/lib/client-gate";
 import { entriesAt } from "@/lib/workdata";
+import { loadPerson, planHints, planningSettings } from "@/lib/assignment";
+import { berlinDateStr } from "@/lib/planist";
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
@@ -15,8 +17,9 @@ import {
   swapPath,
 } from "@/lib/planning";
 import { currentUser } from "@/lib/session";
+import { dayDe, leadsOf } from "@/lib/shift-request";
 import { getJson, putJson } from "@/lib/store";
-import type { ScheduleEntry, SwapRequest } from "@/lib/types";
+import type { Company, ScheduleEntry, StoredUser, SwapRequest } from "@/lib/types";
 
 async function context() {
   const session = await currentUser();
@@ -28,28 +31,52 @@ async function context() {
   return { session, me, company };
 }
 
+/** Alle, die tauschen können: das Team mit der Inhaberin, nie Auftraggeber. */
+async function teamOf(me: StoredUser, company: Company): Promise<StoredUser[]> {
+  const owner = await findUser(company.ownerEmail);
+  const all = [me, ...(owner ? [owner] : []), ...(await companyMembers(company.id)).filter((m) => m.memberRole !== "client")];
+  return all.filter((p, i) => all.findIndex((x) => x.email.toLowerCase() === p.email.toLowerCase()) === i);
+}
+
 /** Börse: angebotene Einsätze der Firma, eigene Anfragen, offene Entscheidungen (Admin). */
 export async function GET() {
   const ctx = await context();
   if ("error" in ctx) return ctx.error;
   const { me, company } = ctx;
-  const members = await companyMembers(company.id);
-  const people = [me, ...members.filter((m) => m.email.toLowerCase() !== me.email.toLowerCase())];
+  // Auftraggeber gehören nicht zum Team (lib/client-gate).
+  const stop = clientStop(me, company);
+  if (stop) return stop;
+  const people = await teamOf(me, company);
+  const today = berlinDateStr(new Date());
   const offers: (ScheduleEntry & { ownerName: string })[] = [];
-  for (const person of people) {
-    const entries = await entriesAt(company.id, person.email);
+  const plans = await Promise.all(people.map(async (person) => ({ person, entries: await entriesAt(company.id, person.email) })));
+  for (const { person, entries } of plans) {
     for (const e of entries) {
-      if (e.swapOffer) offers.push({ ...e, ownerName: person.name });
+      // Vorbei ist vorbei: ein altes Angebot steht nicht mehr da.
+      if (!e.swapOffer || e.date < today) continue;
+      // Eine Absage oder ein Zeitwunsch mit Begründung geht nur die Leitung etwas an.
+      const { request, autopilot, ...open } = e;
+      void request;
+      void autopilot;
+      offers.push({ ...open, ownerName: person.name });
     }
   }
   offers.sort((a, b) => `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`));
   const swaps = await listSwaps(company.id);
   const myEmail = me.email.toLowerCase();
+  // Vor der Freigabe sieht die Leitung, was dagegen spricht: Urlaub, Ruhezeit, schon eingeteilt.
+  const settings = planningSettings(company);
+  const open = me.role === "lead" ? swaps.filter((s) => s.status === "offen" && s.entryDate >= today) : [];
+  const openRequests = await Promise.all(open.map(async (s) => {
+    const to = people.find((p) => p.email.toLowerCase() === s.toEmail);
+    const now = offers.find((o) => o.id === s.entryId);
+    return { ...s, hints: to ? planHints(await loadPerson(company.id, to), [now || { date: s.entryDate, startTime: s.entryStartTime, endTime: s.entryEndTime }], settings) : [] };
+  }));
   return NextResponse.json({
     me: { email: myEmail, name: me.name },
     offers,
     myRequests: swaps.filter((s) => s.fromEmail === myEmail || s.toEmail === myEmail),
-    openRequests: me.role === "lead" ? swaps.filter((s) => s.status === "offen") : [],
+    openRequests,
     allRequests: me.role === "lead" ? swaps : [],
   });
 }
@@ -71,6 +98,7 @@ export async function POST(req: Request) {
     const entry = await getJson<ScheduleEntry>(schedulePath(me.email, entryId));
     if (!entry) return NextResponse.json({ error: "Einsatz nicht gefunden." }, { status: 404 });
     if (action === "offer") {
+      if (entry.date < berlinDateStr(new Date())) return NextResponse.json({ error: "Dieser Einsatz ist schon vorbei." }, { status: 400 });
       const note = typeof body.note === "string" ? body.note.trim().slice(0, 200) : undefined;
       const updated: ScheduleEntry = { ...entry, swapOffer: { offeredAt: new Date().toISOString(), note } };
       await putJson(schedulePath(me.email, entryId), updated);
@@ -92,12 +120,12 @@ export async function POST(req: Request) {
     if (!entryId || !ownerEmail || ownerEmail === myEmail) {
       return NextResponse.json({ error: "Angebot fehlt oder ist dein eigenes." }, { status: 400 });
     }
-    const members = await companyMembers(company.id);
-    const owner = [me, ...members].find((p) => p.email.toLowerCase() === ownerEmail);
+    const owner = (await teamOf(me, company)).find((p) => p.email.toLowerCase() === ownerEmail);
     if (!owner) return NextResponse.json({ error: "Die Person gehört nicht zu deiner Firma." }, { status: 403 });
     const entry = await getJson<ScheduleEntry>(schedulePath(ownerEmail, entryId));
     if (!entry?.swapOffer) return NextResponse.json({ error: "Dieses Angebot gibt es nicht mehr." }, { status: 404 });
     if (!(await belongsTo(company.id, ownerEmail, entry))) return NextResponse.json({ error: "Einsatz nicht gefunden." }, { status: 404 });
+    if (entry.date < berlinDateStr(new Date())) return NextResponse.json({ error: "Dieser Einsatz ist schon vorbei." }, { status: 400 });
     entry.companyId = company.id;
     const swaps = await listSwaps(company.id);
     if (swaps.some((s) => s.entryId === entryId && s.toEmail === myEmail && s.status === "offen")) {
@@ -126,14 +154,15 @@ export async function POST(req: Request) {
       action: "swap.request",
       summary: `Tausch-Anfrage: ${me.name} will „${entry.title}" am ${entry.date} von ${owner.name} übernehmen`,
     });
-    // Der Admin gibt Tausche frei — er und der Einsatz-Besitzer erfahren von der Anfrage.
-    if (company.ownerEmail !== myEmail) {
+    // Die Leitung gibt Tausche frei: Inhaberin und Admins erfahren von der Anfrage, dazu die Person, der der Einsatz gehört.
+    for (const lead of await leadsOf(company)) {
+      if (lead === myEmail) continue;
       await notifyUser({
-        userEmail: company.ownerEmail,
+        userEmail: lead,
         companyId: company.id,
         kind: "swap.request",
         title: "Tausch-Anfrage wartet auf Freigabe",
-        body: `${me.name} will „${entry.title}" am ${entry.date} von ${owner.name} übernehmen.`,
+        body: `${me.name} will „${entry.title}" am ${dayDe(entry.date)} von ${owner.name} übernehmen.`,
         ref: { type: "swap", id: swap.id, email: myEmail },
       });
     }
@@ -143,7 +172,7 @@ export async function POST(req: Request) {
         companyId: company.id,
         kind: "swap.request",
         title: "Jemand will deinen Einsatz übernehmen",
-        body: `${me.name} fragt an, „${entry.title}" am ${entry.date} von dir zu übernehmen — die Freigabe macht der Admin.`,
+        body: `${me.name} fragt an, „${entry.title}" am ${dayDe(entry.date)} von dir zu übernehmen — die Freigabe macht der Admin.`,
       });
     }
     return NextResponse.json({ swap }, { status: 201 });
@@ -184,7 +213,7 @@ export async function POST(req: Request) {
           companyId: company.id,
           kind: "swap.decision",
           title: decision === "genehmigt" ? "Tausch freigegeben" : "Tausch abgelehnt",
-          body: `„${swap.entryTitle}" am ${swap.entryDate} von ${swap.fromName} an ${swap.toName} wurde von ${me.name} ${decision}.`,
+          body: `„${swap.entryTitle}" am ${dayDe(swap.entryDate)} von ${swap.fromName} an ${swap.toName} wurde von ${me.name} ${decision}.`,
         });
       }
     }

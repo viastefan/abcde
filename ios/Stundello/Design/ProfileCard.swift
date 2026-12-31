@@ -46,15 +46,11 @@ struct ProfileCard<Actions: View>: View {
 
     @State private var game: GameMe?
     @State private var counted = false
+    @State private var failed = false
     private var mine: Bool { email == nil || email?.lowercased() == state.me?.email.lowercased() }
 
     private var shown: String { card?.name ?? name }
-    private var photo: URL? { absoluteURL(card?.avatarUrl ?? avatarUrl) }
     private var leads: Bool { card.map { $0.role != "worker" } ?? false }
-
-    private var initials: String {
-        shown.split(separator: " ").prefix(2).compactMap { $0.first.map { String($0).uppercased() } }.joined()
-    }
 
     private var roleLine: String {
         guard let c = card else { return " " }
@@ -119,6 +115,14 @@ struct ProfileCard<Actions: View>: View {
             .padding(.top, 20)
             // Punkte und Erfolge der eigenen Karte: die Zahl zählt hoch, die Erfolge leuchten nacheinander auf (Stefan, 30.12.2026, 20:06).
             if mine, let g = game, g.enabled != false { prizes(g).padding(.top, 8).transition(.opacity) }
+            // Ohne Antwort des Servers stehen oben nur Striche: sagen, woran es liegt, und noch einmal versuchen lassen.
+            if failed, card == nil {
+                Text(T("Das hat nicht geklappt")).font(.pt(15, .medium)).foregroundStyle(Palette.soft).padding(.top, 14)
+                Button { Haptics.tap(); Task { await load() } } label: {
+                    Text(T("Noch einmal")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).padding(.horizontal, 18).frame(height: 40).background(Palette.fill, in: Capsule())
+                }
+                .buttonStyle(PressStyle()).padding(.top, 8)
+            }
             HStack(spacing: 8) { actions(card) }.padding(.top, 10)
         }
         .multilineTextAlignment(.center)
@@ -126,16 +130,10 @@ struct ProfileCard<Actions: View>: View {
         .task(id: "\(email ?? "")|\(reload)") { await load() }
     }
 
+    /// Derselbe Baustein wie überall: Fotos rund, eine Figur frei ohne Kreis und Scheibe, ohne Bild die Figur zur Rolle. Vorher stand
+    /// die Figur hier in einem grauen Kreis und ohne Bild nur Buchstaben.
     private var face: some View {
-        ZStack {
-            if let tone = card?.tone.map({ AvatarArt.color($0) }) { tone } else { Palette.fill }
-            if let photo {
-                SitePicture(url: photo) { Color.clear }
-            } else {
-                Text(initials).font(.fixed(42, .bold)).tracking(-1).foregroundStyle(Palette.ink)
-            }
-        }
-        .frame(width: 116, height: 116).clipShape(Circle()).accessibilityHidden(true)
+        Avatar(name: shown, size: 116, email: card?.email ?? email ?? state.me?.email, url: card?.avatarUrl ?? avatarUrl, opens: false, live: false)
     }
 
     private func prizes(_ g: GameMe) -> some View {
@@ -179,9 +177,11 @@ struct ProfileCard<Actions: View>: View {
 
     private func load() async {
         let query: [String: String] = email.map { ["email": $0] } ?? [:]
-        if let r: Envelope = try? await state.api.get("api/profile/card", query: query), let c = r.card {
-            withAnimation(.schifta) { card = c }
-        }
+        do {
+            let r: Envelope = try await state.api.get("api/profile/card", query: query)
+            if let c = r.card { withAnimation(.schifta) { card = c; failed = false } }
+        } catch is CancellationError {
+        } catch { withAnimation(.schifta) { failed = true } }
         if mine, state.lens != .client, let g: GameMe = try? await state.api.get("api/game/me", cacheKey: "game") { withAnimation(.schifta) { game = g } }
     }
 }
@@ -235,23 +235,39 @@ struct PersonProfileView: View {
     let member: Member
     /// Nur im Blatt (Tipp aufs Gesicht): ohne Leiste oben, die Höhe folgt dem Inhalt.
     var fit: FaceSheetFit? = nil
+    @Environment(\.dismiss) private var dismiss
+    @State private var ending = false
+    @State private var ended = false
 
     var body: some View {
         ScrollView {
-            ProfileCard(email: member.email, name: member.displayName, avatarUrl: member.avatarUrl) { card in
-                NavigationLink {
-                    ChatThreadView(person: ChatPerson(name: member.name, email: member.email, role: member.role))
-                        .onAppear { fit?.chat(true) }
-                        .onDisappear { fit?.chat(false) }
-                } label: { ProfileCardKey(symbol: "bubble.left", title: T("Nachricht")) }
-                .buttonStyle(PressStyle())
-                if let phone = card?.phone, let url = URL(string: "tel:" + phone.filter { $0.isNumber || $0 == "+" }) {
-                    Button { openURL(url) } label: { ProfileCardKey(symbol: "phone") }
-                        .buttonStyle(PressStyle()).accessibilityLabel(T("Anrufen"))
+            VStack(spacing: 12) {
+                ProfileCard(email: member.email, name: member.displayName, avatarUrl: member.avatarUrl) { card in
+                    NavigationLink {
+                        ChatThreadView(person: ChatPerson(name: member.name, email: member.email, role: member.role))
+                            .onAppear { fit?.chat(true) }
+                            .onDisappear { fit?.chat(false) }
+                    } label: { ProfileCardKey(symbol: "bubble.left", title: T("Nachricht")) }
+                    .buttonStyle(PressStyle())
+                    if let phone = card?.phone, let url = URL(string: "tel:" + phone.filter { $0.isNumber || $0 == "+" }) {
+                        Button { openURL(url) } label: { ProfileCardKey(symbol: "phone") }
+                            .buttonStyle(PressStyle()).accessibilityLabel(T("Anrufen"))
+                    }
+                }
+                .padding(18)
+                .cardGround(28).environment(\.onCard, true)
+                // Die Leitung sieht und ergänzt hier, was an der Karte der Person liegt (M1).
+                if state.lens == .admin, member.memberRole != "client", member.email.lowercased() != state.me?.email.lowercased() {
+                    ProofsRow(person: member.email, name: member.displayName)
+                }
+                // Bisher nur über langes Halten in der Team-Liste zu finden. Der Tipp zeigt erst die Vorschau, beendet wird dort.
+                if fit == nil, state.mayEnd(member) {
+                    Button { Haptics.tap(); ending = true } label: {
+                        Text(T("Zugang beenden")).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressStyle())
                 }
             }
-            .padding(18)
-            .cardGround(28).environment(\.onCard, true)
             .padding(.horizontal, Metrics.pagePadding)
             .padding(.top, fit == nil ? 8 : Metrics.gripSpace)
             .padding(.bottom, fit == nil ? 30 : 8)
@@ -261,5 +277,9 @@ struct PersonProfileView: View {
         .pageBackground()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(fit == nil ? .automatic : .hidden, for: .navigationBar)
+        .sheet(isPresented: $ending, onDismiss: { if ended { dismiss() } }) {
+            EndSheet(what: .member(email: member.email, name: member.displayName), heirs: state.heirs(of: member)) { ended = true }
+                .environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet()
+        }
     }
 }

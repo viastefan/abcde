@@ -4,7 +4,7 @@ import { tellLeadsShiftDone } from "@/lib/shift-check-notify";
 import { plannedFor, REPORT_TOLERANCE_MIN } from "@/lib/shift-check-report";
 import { clientStop } from "@/lib/client-gate";
 import { healSites } from "@/lib/sitelink";
-import { randomUUID } from "crypto";
+import { createHash, randomUUID } from "crypto";
 import { NextResponse, after } from "next/server";
 import { after as runAfter } from "next/server";
 import { findUser } from "@/lib/auth";
@@ -16,11 +16,13 @@ import { berlinDateStr } from "@/lib/planist";
 import { listEntries } from "@/lib/planning";
 import { notifyUser } from "@/lib/notify";
 import { logShiftEvent, sealOf } from "@/lib/protocol";
+import { cleanStampId, freeEnd, freeStart, hasStamp, lateText, noteStamp, stampTime, TOO_OLD } from "@/lib/shift-offline";
 import { currentUser } from "@/lib/session";
-import { employerOf } from "@/lib/shift-request";
+import { employerOf, leadsOf } from "@/lib/shift-request";
 import { storePhoto } from "@/lib/photos";
-import { deleteJson, listJson, putJson } from "@/lib/store";
-import { scopeTo } from "@/lib/employers";
+import { deleteJson, getJson, listJson, putJson, updateJson } from "@/lib/store";
+import { applyTimeFix, fixSpan, fixSummary, type TimeFixResult } from "@/lib/time-fix";
+import { ownView } from "@/lib/employers";
 import { isMonthLocked } from "@/lib/terms";
 import { normalizeShift } from "@/lib/normalize";
 import { formatDuration, netMs } from "@/lib/types";
@@ -98,7 +100,7 @@ const shiftPath = (email: string, id: string) =>
   `tmax/shifts/${encodeURIComponent(email.toLowerCase())}/${id}.json`;
 const shiftPrefix = (email: string) => `tmax/shifts/${encodeURIComponent(email.toLowerCase())}/`;
 
-function cleanGeo(input: unknown): GeoPoint | undefined {
+function cleanGeo(input: unknown, at = new Date().toISOString()): GeoPoint | undefined {
   if (!input || typeof input !== "object") return undefined;
   const g = input as { lat?: unknown; lng?: unknown; accuracy?: unknown };
   if (typeof g.lat !== "number" || typeof g.lng !== "number") return undefined;
@@ -109,32 +111,24 @@ function cleanGeo(input: unknown): GeoPoint | undefined {
     typeof g.accuracy === "number" && Number.isFinite(g.accuracy) && g.accuracy >= 0 && g.accuracy <= 100000
       ? g.accuracy
       : undefined;
-  return { lat: g.lat, lng: g.lng, accuracy, ...((input as { simulated?: unknown }).simulated === true ? { simulated: true } : {}), at: new Date().toISOString() };
+  return { lat: g.lat, lng: g.lng, accuracy, ...((input as { simulated?: unknown }).simulated === true ? { simulated: true } : {}), at };
 }
 
 /**
- * Zeitstempel eines Stempels — SERVER-ZEIT IST DIE WAHRHEIT
- * (Timer-Logik, Stefan, 12.12.2026, 19:26 Uhr): Online-Start/Pause/
- * Stopp bekommen ausnahmslos die Server-Zeit. Die Geräte-Zeit wird
- * EINZIG für echt offline erfasste Stempel übernommen (Phase H): Die
- * Offline-Schlange markiert ihre Einträge ausdrücklich mit
- * `offlineCapture: true` und schickt die damals erfasste Geräte-Zeit
- * als clientAt mit; plausibel muss sie trotzdem sein (nicht in der
- * Zukunft, nicht älter als 48 Stunden). Vorher übernahm der Server
- * die Geräte-Zeit bei JEDEM Stempel, sobald ein clientAt im plausi-
- * blen Fenster lag — eine falsch gestellte Handy-Uhr (bis zu 48 h
- * daneben, bis 60 s sogar ohne Offline-Markierung) wurde so still
- * zur offiziellen Start-/Stopp-Zeit.
+ * Uhrzeit eines Tipps — SERVER-ZEIT IST DIE WAHRHEIT (Stefan, 12.12.2026, 19:26 Uhr): Mit Netz gilt ausnahmslos die
+ * Server-Zeit, eine falsch gestellte Handy-Uhr ändert nichts. Nur was ausdrücklich ohne Netz erfasst wurde
+ * (`offlineCapture: true`), bringt seine eigene Uhrzeit mit (`clientAt`); `sentAt` gleicht eine falsche Uhr aus.
+ * Älter als sieben Tage oder aus der Zukunft: nie still übernehmen (lib/shift-offline).
  */
-function clientTime(body: Record<string, unknown>): { at: string; offline: boolean } {
-  const serverNow = new Date();
-  if (body.offlineCapture !== true) return { at: serverNow.toISOString(), offline: false };
-  const raw = typeof body.clientAt === "string" ? new Date(body.clientAt) : null;
-  if (!raw || Number.isNaN(raw.getTime())) return { at: serverNow.toISOString(), offline: false };
-  const diff = serverNow.getTime() - raw.getTime();
-  if (diff < -5 * 60_000 || diff > 48 * 3600_000) return { at: serverNow.toISOString(), offline: false };
-  return { at: raw.toISOString(), offline: diff > 60_000 };
+function clientTime(body: Record<string, unknown>): { at: string; offline: boolean; driftMin?: number; tooOld?: boolean } {
+  const serverNow = new Date().toISOString();
+  if (body.offlineCapture !== true) return { at: serverNow, offline: false };
+  const t = stampTime(body.clientAt, body.sentAt);
+  if (!t.ok) return { at: serverNow, offline: false, tooOld: t.reason === "too-old" };
+  return { at: t.at, offline: t.late, driftMin: t.driftMin };
 }
+
+const tooOld = () => NextResponse.json({ error: TOO_OLD, reason: "too-old" }, { status: 409 });
 
 function cleanText(value: unknown, max: number): string | undefined {
   if (typeof value !== "string") return undefined;
@@ -155,7 +149,7 @@ export async function GET() {
   // Eine noch laufende Schicht bleibt immer sichtbar, sonst ließe sie sich nach dem Wechsel nicht beenden.
   const me = await findUser(user.email);
   const company = me ? await companyOfUser(me) : null;
-  const mine = me && company ? scopeTo(company.id, me, all) : all;
+  const mine = me && company ? ownView(company.id, me, all) : all;
   const shifts = all.filter((s) => !s.endAt || mine.includes(s));
   shifts.sort((a, b) => b.startAt.localeCompare(a.startAt));
   return NextResponse.json({ shifts });
@@ -230,33 +224,34 @@ export async function POST(req: Request) {
   if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
   const existing = await listJson<Shift>(shiftPrefix(user.email));
+  // Derselbe Tipp noch einmal, weil die Antwort verloren ging: die Schicht gibt es schon.
+  const stampId = cleanStampId(body.stampId);
+  const again = stampId ? existing.find((s) => hasStamp(s, stampId)) : undefined;
+  if (again) return NextResponse.json({ shift: normalizeShift(again), already: true });
   if (existing.some((s) => s.status === "running" || s.status === "paused")) {
     return NextResponse.json({ error: "Es läuft schon eine Schicht." }, { status: 409 });
   }
   const now = new Date().toISOString();
   // Offline erfasster Start (Phase H): Geräte-Zeit zählt, ehrlich markiert.
   const start = clientTime(body);
+  if (start.tooOld) return tooOld();
   // Keine Überschneidung (Sicherheits-Runde, 13.12.2026): Ein spät
   // nachgereichter Offline-Start darf nie in eine schon beendete Schicht
-  // derselben Person fallen — sonst zählte dieselbe Zeit doppelt.
-  const lastEnd = existing
-    .map((s) => s.endAt || "")
-    .filter(Boolean)
-    .sort()
-    .pop();
-  if (lastEnd && start.at < lastEnd) start.at = lastEnd;
+  // derselben Person fallen, sonst zählte dieselbe Zeit doppelt.
+  start.at = freeStart(start.at, existing);
   const shift: Shift = {
     id: randomUUID(),
     userEmail: user.email,
     status: "running",
     startAt: start.at,
-    startGeo: cleanGeo(body.geo),
+    startGeo: cleanGeo(body.geo, start.at),
     breaks: [],
     drives: [],
     label: typeof body.label === "string" && body.label.trim() ? body.label.trim().slice(0, 80) : undefined,
     offline: start.offline || undefined,
     createdAt: now,
   };
+  if (stampId) noteStamp(shift, { id: stampId, kind: "start", at: start.at, ...(start.offline ? { late: now } : {}) });
   // Standort-Radius: passt ein Einsatzort zum Label, wird der Start-Start
   // geprüft — außerhalb gibt es nur eine Markierung, kein Blocken.
   const me = await findUser(user.email);
@@ -330,13 +325,14 @@ export async function POST(req: Request) {
     user,
     shift,
     "shift.start",
-    `Schicht gestartet · ${shift.label || "Ohne Objekt"} · Start ${shift.startAt}${shift.startGeo ? " · Start-Ort erfasst" : ""}${shift.offline ? " · offline erfasst" : ""}${shift.farStart ? ` · ${farText(shift.farStart.distanceM || 0)} entfernt, Grund: ${farReasonLabel(shift.farStart.why)}${shift.farStart.self ? " (selbst freigegeben)" : ` (freigegeben von ${shift.farStart.byName || shift.farStart.by})`}` : ""}`,
+    `Schicht gestartet · ${shift.label || "Ohne Objekt"} · Start ${shift.startAt}${shift.startGeo ? " · Start-Ort erfasst" : ""}${shift.offline ? ` · ${lateText(now, start.driftMin)}` : ""}${shift.farStart ? ` · ${farText(shift.farStart.distanceM || 0)} entfernt, Grund: ${farReasonLabel(shift.farStart.why)}${shift.farStart.self ? " (selbst freigegeben)" : ` (freigegeben von ${shift.farStart.byName || shift.farStart.by})`}` : ""}`,
   );
   if (flag) await flagAdmin({ me: user, company, flag });
   // Start-Meldung an den Admin (Stefan, 14.12.2026): Wer startet, erscheint
   // live bei der Leitung — als Eintrag in den Hinweisen und als Push.
   // Alle mit Leitung bekommen genau eine; wer sie nicht will, schaltet die Art aus.
-  if (company) {
+  // Kommt das Ende in derselben Nachreichung gleich mit, reicht der Leitung die eine Nachricht vom Ende.
+  if (company && !(shift.offline && body.endFollows === true)) {
     const mine = user.email.toLowerCase();
     runAfter(async () => {
       const admins = (await companyMembers(company.id).catch(() => [])).filter((m) => m.memberRole === "admin").map((m) => m.email.toLowerCase());
@@ -351,7 +347,7 @@ export async function POST(req: Request) {
           companyId: company.id,
           kind: "shift.start",
           title: `${(user.name || user.email).split(" ")[0]} hat den Dienst begonnen`,
-          body: `${shift.label || "Ohne Objekt"}, seit ${at} Uhr${hint}`,
+          body: `${shift.label || "Ohne Objekt"}, seit ${at} Uhr${shift.offline ? ", ohne Netz erfasst" : ""}${hint}`,
         }).catch(() => undefined);
       }
     });
@@ -359,7 +355,7 @@ export async function POST(req: Request) {
   return NextResponse.json({ shift }, { status: 201 });
 }
 
-/** pause | resume | stop | edit | delete | addStory | driveStart | driveStop | addDrive | sign */
+/** pause | resume | stop | edit | fixTime | delete | addStory | driveStart | driveStop | addDrive | sign */
 export async function PATCH(req: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
@@ -367,7 +363,8 @@ export async function PATCH(req: Request) {
   const id = String(body.id || "");
   const action = String(body.action || "");
   const shifts = await listJson<Shift>(shiftPrefix(user.email));
-  const shift = shifts.find((s) => s.id === id);
+  // Gerade erst angelegt und in der Liste der Ablage noch nicht zu sehen: dann direkt lesen.
+  const shift = shifts.find((s) => s.id === id) || (/^[\w-]{8,64}$/.test(id) ? await getJson<Shift>(shiftPath(user.email, id)) : null);
   if (!shift) return NextResponse.json({ error: "Schicht nicht gefunden." }, { status: 404 });
   const now = new Date().toISOString();
 
@@ -383,7 +380,9 @@ export async function PATCH(req: Request) {
     }
     const meUser = await findUser(user.email);
     const comp = meUser ? await companyOfUser(meUser) : null;
-    if (comp && (await isMonthLocked(comp.id, berlinDateStr(shift.startAt).slice(0, 7)))) {
+    // Mehrere Arbeitgeber: gesperrt ist der Monat der Firma, zu der die Schicht gehört.
+    const lockAt = shift.companyId || comp?.id;
+    if (lockAt && (await isMonthLocked(lockAt, berlinDateStr(shift.startAt).slice(0, 7)))) {
       return NextResponse.json(
         { error: "Der Monat ist abgerechnet und gesperrt. Änderungen bitte als Korrektur beantragen." },
         { status: 409 },
@@ -424,9 +423,12 @@ export async function PATCH(req: Request) {
       photoUrl,
       geo: cleanGeo(body.geo),
       at: now,
+      ...(photoUrl && typeof body.photo === "string" ? { photoSha: createHash("sha256").update(Buffer.from(body.photo.split(",")[1] || "", "base64")).digest("hex") } : {}),
     };
     shift.story = [...(shift.story || []), moment];
     await putJson(shiftPath(user.email, shift.id), shift);
+    // In der Kette steht, DASS etwas festgehalten wurde (und der Abdruck), nie der Wortlaut: die Kette lässt sich nicht löschen.
+    await logShiftEvent(user, shift, "shift.note", `${photoUrl && note ? "Foto mit Notiz" : photoUrl ? "Foto" : "Notiz"} festgehalten · ${shift.label || "Ohne Objekt"} · ${now}${moment.photoSha ? ` · Prüfsumme ${moment.photoSha.slice(0, 12)}` : ""}`);
     return NextResponse.json({ shift });
   }
   if (action === "removeStory") {
@@ -436,18 +438,18 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: "Die Session ist schon beendet." }, { status: 400 });
     }
     const momentId = typeof body.momentId === "string" ? body.momentId : "";
-    const before = shift.story?.length || 0;
+    const gone = (shift.story || []).find((m) => m.id === momentId);
+    if (!gone) return NextResponse.json({ error: "Moment nicht gefunden." }, { status: 404 });
     shift.story = (shift.story || []).filter((m) => m.id !== momentId);
-    if (shift.story.length === before) {
-      return NextResponse.json({ error: "Moment nicht gefunden." }, { status: 404 });
-    }
     await putJson(shiftPath(user.email, shift.id), shift);
+    await logShiftEvent(user, shift, "shift.note", `${gone.photoUrl ? "Foto" : "Notiz"} von ${gone.at} wieder entfernt · ${shift.label || "Ohne Objekt"}`);
     return NextResponse.json({ shift });
   }
   if (action === "edit") {
     // Ort/Kunde und Notiz korrigieren (z. B. Tippfehler, vergessene Notiz).
     const label = cleanText(body.label, 80);
     const note = cleanText(body.note, 500);
+    const was = { label: shift.label, note: shift.note };
     if (label !== undefined) shift.label = label;
     if (typeof body.label === "string" && !body.label.trim()) shift.label = undefined;
     if (note !== undefined) shift.note = note;
@@ -456,14 +458,58 @@ export async function PATCH(req: Request) {
     // nicht mehr — der Admin muss erneut entscheiden.
     const hadApproval = Boolean(shift.approval);
     if (shift.approval) delete shift.approval;
+    // Der alte Stand bleibt lesbar (31.12.2026): er steht an der Schicht, der Ort zusätzlich in der Kette.
+    const edits = (["label", "note"] as const).filter((k) => (was[k] || "") !== (shift[k] || "")).map((k) => ({ at: now, by: user.email.toLowerCase(), field: k, from: was[k] || "", to: shift[k] || "" }));
+    if (edits.length) shift.edits = [...(shift.edits || []), ...edits].slice(-40);
+    const said = edits.map((e) => (e.field === "label" ? `Ort: „${e.from || "Ohne Objekt"}“ → „${e.to || "Ohne Objekt"}“` : e.from ? "Notiz geändert, der alte Text steht an der Schicht" : "Notiz ergänzt"));
     await putJson(shiftPath(user.email, shift.id), shift);
     await logShiftEvent(
       user,
       shift,
       "shift.edit",
-      `Schichtdaten geändert (Ort/Notiz)${hadApproval ? " · Freigabe zurückgesetzt" : ""}`,
+      `Schichtdaten geändert (Ort/Notiz)${said.length ? ` · ${said.join(" · ")}` : ""}${hadApproval ? " · Freigabe zurückgesetzt" : ""}`,
     );
     return NextResponse.json({ shift });
+  }
+  if (action === "fixTime") {
+    // Zurückgeschickte Zeit korrigieren (15.6): neue Zeiten mit Grund, danach liegt sie wieder bei der Leitung.
+    const first = applyTimeFix(shift, body);
+    if (!first.ok) return NextResponse.json({ error: first.error }, { status: first.status });
+    const meUser = await findUser(user.email);
+    const comp = await companyOfShift(meUser, shift);
+    if (comp) {
+      for (const m of new Set(first.months.map((d) => berlinDateStr(d).slice(0, 7)))) {
+        if (await isMonthLocked(comp.id, m)) return NextResponse.json({ error: "Der Monat ist abgerechnet und gesperrt. Sprich deine Leitung an." }, { status: 409 });
+      }
+    }
+    // Am gespeicherten Stand rechnen: hat die Leitung inzwischen entschieden, gewinnt ihre Entscheidung.
+    const out: { r: TimeFixResult } = { r: first };
+    const saved = await updateJson<Shift>(shiftPath(user.email, shift.id), (cur) => {
+      if (!cur) return undefined;
+      out.r = applyTimeFix(cur, body);
+      return out.r.ok ? out.r.shift : undefined;
+    });
+    const done = out.r;
+    if (!done.ok) return NextResponse.json({ error: done.error }, { status: done.status });
+    if (!saved) return NextResponse.json({ error: "Schicht nicht gefunden." }, { status: 404 });
+    const { fix, shift: next } = done;
+    const entry = await logShiftEvent(user, next, "shift.edit", fixSummary(fix, next));
+    if (comp) {
+      const mine = user.email.toLowerCase();
+      const name = (user.name || user.email).split(" ")[0];
+      const jetzt = fixSpan({ startAt: next.startAt, endAt: next.endAt });
+      for (const to of (await leadsOf(comp).catch(() => [comp.ownerEmail.toLowerCase()])).filter((e) => e !== mine)) {
+        await notifyUser({
+          userEmail: to,
+          companyId: comp.id,
+          kind: "correction.request",
+          title: fix.changed ? `${name} hat die Zeit korrigiert` : `${name} hat die Zeit bestätigt`,
+          body: `${next.label || "Ohne Objekt"}, ${berlinDateStr(next.startAt).split("-").reverse().join(".")}: ${jetzt}${fix.changed ? `, vorher ${fixSpan({ startAt: fix.startAt, endAt: fix.endAt })}` : ""}. Wartet auf deine Freigabe.`,
+          ref: { type: "time", id: next.id, email: mine },
+        }).catch(() => undefined);
+      }
+    }
+    return NextResponse.json({ shift: next, ...sealOf(entry) });
   }
   if (action === "driveStart") {
     // Fahrzeit starten: nur in der laufenden Schicht, nicht parallel zu Pause/Fahrt.
@@ -477,6 +523,7 @@ export async function PATCH(req: Request) {
     drives.push({ id: randomUUID(), startAt: now });
     shift.drives = drives;
     await putJson(shiftPath(user.email, shift.id), shift);
+    await logShiftEvent(user, shift, "shift.drive", `Fahrzeit begonnen · ${now}`);
     return NextResponse.json({ shift });
   }
   if (action === "driveStop") {
@@ -484,6 +531,7 @@ export async function PATCH(req: Request) {
     if (!open) return NextResponse.json({ error: "Keine laufende Fahrzeit." }, { status: 400 });
     open.endAt = now;
     await putJson(shiftPath(user.email, shift.id), shift);
+    await logShiftEvent(user, shift, "shift.drive", `Fahrzeit beendet · ${now}`);
     return NextResponse.json({ shift });
   }
   if (action === "addDrive") {
@@ -501,9 +549,16 @@ export async function PATCH(req: Request) {
     if (end.getTime() - start.getTime() > 12 * 3600_000) {
       return NextResponse.json({ error: "Fahrzeit ist zu lang (max. 12 Stunden)." }, { status: 400 });
     }
+    // Dieselbe Zeit nie zweimal abziehen: weder doppelt getippt noch über einer Pause.
+    const covers = (p: { startAt: string; endAt?: string }) => new Date(p.startAt).getTime() < end.getTime() && (p.endAt ? new Date(p.endAt).getTime() : Date.now()) > start.getTime();
+    if ((shift.drives || []).some(covers)) return NextResponse.json({ error: "In dieser Zeit steht schon eine Fahrzeit." }, { status: 409 });
+    if ((shift.breaks || []).some(covers)) return NextResponse.json({ error: "In dieser Zeit steht schon eine Pause." }, { status: 409 });
     const period: DrivePeriod = { id: randomUUID(), startAt: start.toISOString(), endAt: end.toISOString() };
     shift.drives = [...(shift.drives || []), period];
+    // Wie beim Bearbeiten: eine zurückgeschickte Zeit liegt danach wieder zur Entscheidung bereit.
+    if (shift.approval) delete shift.approval;
     await putJson(shiftPath(user.email, shift.id), shift);
+    await logShiftEvent(user, shift, "shift.drive", `Fahrzeit nachgetragen · ${period.startAt} bis ${period.endAt} · Schicht ${shift.startAt}`);
     return NextResponse.json({ shift });
   }
   if (action === "closeout") {
@@ -516,8 +571,10 @@ export async function PATCH(req: Request) {
     if (!closeout) {
       return NextResponse.json({ error: "Bitte einen Zustand wählen (leicht / normal / stark)." }, { status: 400 });
     }
+    const earlier = shift.closeout?.condition;
     shift.closeout = closeout;
     await putJson(shiftPath(user.email, shift.id), shift);
+    await logShiftEvent(user, shift, "shift.closeout", `Abschluss: Zustand ${closeout.condition}${earlier && earlier !== closeout.condition ? ` (vorher ${earlier})` : ""}${closeout.note ? " · mit Notiz" : ""}`);
     return NextResponse.json({ shift });
   }
   if (action === "sign") {
@@ -555,6 +612,10 @@ export async function PATCH(req: Request) {
   // offline erfassten Stempeln (Phase H) deren Geräte-Zeit. clientTime
   // liefert in beiden Fällen den fertigen Wert in `at`.
   const stamp = clientTime(body);
+  const stampId = cleanStampId(body.stampId);
+  // Derselbe Tipp noch einmal, weil die Antwort verloren ging: schon eingetragen.
+  if (hasStamp(shift, stampId)) return NextResponse.json({ shift, already: true });
+  if (stamp.tooOld) return tooOld();
   // Reihenfolge erzwingen (Sicherheits-Prüfung, 13.12.2026): Ein spät
   // nachgereichter Offline-Stempel darf nie vor dem Schichtstart oder dem
   // letzten Ereignis liegen — sonst entstünden negative Pausen oder
@@ -567,8 +628,14 @@ export async function PATCH(req: Request) {
     .filter(Boolean)
     .sort()
     .pop() as string;
-  const stampAt = stamp.at < lastEvent ? lastEvent : stamp.at;
+  const inOrder = stamp.at < lastEvent ? lastEvent : stamp.at;
+  // Ein nachgereichtes Ende reicht nie in die nächste Schicht hinein.
+  const stampAt = stamp.offline && action === "stop" ? freeEnd(inOrder, shift, shifts) : inOrder;
   if (stamp.offline) shift.offline = true;
+  const late = stamp.offline ? ` · ${lateText(now, stamp.driftMin)}` : "";
+  if (stampId && (action === "pause" || action === "resume" || action === "stop")) {
+    noteStamp(shift, { id: stampId, kind: action, at: stampAt, ...(stamp.offline ? { late: now } : {}) });
+  }
 
   if (action === "pause" && shift.status === "running") {
     shift.status = "paused";
@@ -578,25 +645,25 @@ export async function PATCH(req: Request) {
     if (openDriveP) openDriveP.endAt = stampAt;
     // Auch der Pausen-Start hält seinen Standort fest (Bündel 11) —
     // Standort gibt es nur an Starten, nie als Verlauf.
-    shift.breaks.push({ id: randomUUID(), startAt: stampAt, startGeo: cleanGeo(body.geo) });
+    shift.breaks.push({ id: randomUUID(), startAt: stampAt, startGeo: cleanGeo(body.geo, stampAt) });
   } else if (action === "resume" && shift.status === "paused") {
     shift.status = "running";
     const open = (shift.breaks || []).find((b) => !b.endAt);
     if (open) {
       open.endAt = stampAt;
-      open.endGeo = cleanGeo(body.geo);
+      open.endGeo = cleanGeo(body.geo, stampAt);
     }
   } else if (action === "stop" && (shift.status === "running" || shift.status === "paused")) {
     const open = (shift.breaks || []).find((b) => !b.endAt);
     if (open) {
       open.endAt = stampAt;
-      open.endGeo = cleanGeo(body.geo);
+      open.endGeo = cleanGeo(body.geo, stampAt);
     }
     const openDrive = (shift.drives || []).find((d) => !d.endAt);
     if (openDrive) openDrive.endAt = stampAt;
     shift.status = "done";
     shift.endAt = stampAt;
-    shift.endGeo = cleanGeo(body.geo);
+    shift.endGeo = cleanGeo(body.geo, stampAt);
     // Live-Standort endet automatisch mit dem Schichtende.
     await deleteJson(`tmax/livepos/${encodeURIComponent(user.email.toLowerCase())}.json`).catch(() => undefined);
     if (typeof body.note === "string" && body.note.trim()) shift.note = body.note.trim().slice(0, 500);
@@ -618,7 +685,7 @@ export async function PATCH(req: Request) {
         user,
         shift,
         "shift.stop",
-        `Schicht beendet · Ende ${stampAt}${shift.endGeo ? " · Start-Ort erfasst" : ""} · Orts-Hinweis: ${flag.distanceM} m von ${flag.siteName} entfernt (Radius ${flag.radiusM} m)${why}`,
+        `Schicht beendet · Ende ${stampAt}${shift.endGeo ? " · Start-Ort erfasst" : ""} · Orts-Hinweis: ${flag.distanceM} m von ${flag.siteName} entfernt (Radius ${flag.radiusM} m)${why}${late}`,
       );
       await flagAdmin({ me: user, company, flag });
       after(() => logShiftCheck(user, shift));
@@ -644,7 +711,7 @@ export async function PATCH(req: Request) {
         user,
         shift,
         "shift.stop",
-        `Schicht beendet · Ende ${stampAt}${shift.endGeo ? " · Start-Ort erfasst" : ""}${why ? ` · früher beendet: ${why.label}` : ""}`,
+        `Schicht beendet · Ende ${stampAt}${shift.endGeo ? " · Start-Ort erfasst" : ""}${why ? ` · früher beendet: ${why.label}` : ""}${late}`,
       ),
       gameFeedbackForStop(user, shift),
     ]);
@@ -664,5 +731,6 @@ export async function PATCH(req: Request) {
     });
     return NextResponse.json({ shift, ...sealOf(entry), ...(game ? { game } : {}) });
   }
-  return NextResponse.json({ shift });
+  const entry = await logShiftEvent(user, shift, action === "pause" ? "shift.pause" : "shift.resume", `Pause ${action === "pause" ? "begonnen" : "beendet"} · ${shift.label || "Ohne Objekt"} · ${stampAt}${late}`);
+  return NextResponse.json({ shift, ...sealOf(entry) });
 }

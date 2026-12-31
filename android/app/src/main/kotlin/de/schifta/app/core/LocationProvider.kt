@@ -32,6 +32,10 @@ class LocationProvider(private val context: Context) {
         ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
+    /** Ist der Standort am Handy überhaupt eingeschaltet? Die Erlaubnis allein reicht dafür nicht. */
+    fun isOn(): Boolean =
+        (context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager)?.let(LocationManagerCompat::isLocationEnabled) ?: false
+
     private fun point(loc: Location): GeoPoint {
         // Ein künstlicher Standort (Fake-GPS) geht mit, aber gekennzeichnet: die Leitung sieht es im Protokoll.
         @Suppress("DEPRECATION")

@@ -5,6 +5,8 @@
  */
 /** Es zählen nur Tage aus Marktplatz-Aufträgen. Schichten von Angestellten zählen nie (Stefan, 28.12.2026). */
 export const BOND = { days: 90, hint: 4, stop: 8 };
+/** Mindestpreis je Stunde im Marktplatz: für Aufträge und für den eigenen Preis im Profil. */
+export const MIN_RATE = 15;
 /** Darunter liegt ein Preis nahe an dem, was Angestellte den Betrieb kosten (rund 15 € Lohn plus Abgaben, Urlaub, Feiertage: rund 21 €). */
 export const NEAR_WAGE = 21;
 /** So viel muss mindestens dastehen, damit ein Ergebnis beschrieben ist. */

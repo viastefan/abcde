@@ -52,6 +52,8 @@ struct ProfilePanel: View {
             // Erst unten anlegen, dann hochfahren.
             DispatchQueue.main.async { go(.half) }
         }
+        // War der Wunsch schon da, bevor diese Seite stand: sonst läge unsichtbar eine Fläche über der App, die jeden Tipp schluckt.
+        .onAppear { if state.profileOpen, stop == .closed { DispatchQueue.main.async { go(.half) } } }
     }
 
     // MARK: Bewegung
@@ -123,6 +125,35 @@ struct ProfilePanel: View {
     }
 }
 
+/// Ins eigene Profil, egal von wo (I17): auf den Seiten der App das Blatt wie immer, aus einem offenen Fenster heraus als Fenster darüber.
+@MainActor enum OwnProfile {
+    static func open(_ state: AppState) {
+        guard let top = LeaveApp.top(), top.presentingViewController != nil else { state.profileOpen = true; return }
+        let page = OwnProfileSheet().environmentObject(state).environmentObject(L10n.shared).tint(Palette.primary)
+        let host = UIHostingController(rootView: page)
+        host.modalPresentationStyle = .pageSheet
+        if let sheet = host.sheetPresentationController { sheet.prefersGrabberVisible = true; sheet.preferredCornerRadius = 34 }
+        top.present(host, animated: true)
+    }
+}
+
+/// Dasselbe Profil als Fenster über einem anderen Fenster.
+private struct OwnProfileSheet: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                Text(T("Dein Profil")).sheetTitle()
+                Spacer(minLength: 8)
+                Button { Haptics.tap(); LeaveApp.top()?.dismiss(animated: true) } label: { HeadDisc("xmark") }
+                    .buttonStyle(PressStyle()).accessibilityLabel(T("Schließen"))
+            }
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 26).padding(.bottom, 6)
+            ProfileContent(locked: false, bottom: 0, expand: {}, overPull: .constant(0)) {}
+        }
+        .background(Palette.paper.ignoresSafeArea())
+    }
+}
+
 // MARK: - Inhalt
 
 struct ProfileData: Decodable, Equatable {
@@ -163,6 +194,8 @@ private struct ProfileContent: View {
     @State private var text: [Field: String] = [:]
     @State private var start: Date?
     @State private var loaded = false
+    /// Nichts da, auch nicht vom letzten Mal: dann nie leere Felder zeigen, als wäre nichts eingetragen.
+    @State private var failed = false
     @State private var error: (Field?, String)?
     @State private var tick: Field?
     @State private var facing = false
@@ -193,35 +226,37 @@ private struct ProfileContent: View {
                 identity
                 // Vier Zeilen statt vier langer Formulare (Stefan, 26.12.2026, 13:17: „alles moderner, neuartiger"): jede zeigt, was drinsteht,
                 // und klappt beim Antippen auf. So passt das ganze Profil auf einen Blick, und nichts fällt weg.
-                VStack(spacing: 0) {
-                    fold(.me, "formular", PageTone.ai, T("Name und über dich"), saved.about ?? "") { aboutFields }
-                    fold(.contact, "chat", PageTone.messages, T("Kontakt"), [saved.phone ?? "", state.me?.email ?? saved.email ?? ""].first { !$0.isEmpty } ?? "") {
-                        phoneRow(.phone)
-                        fixed(T("E-Mail"), state.me?.email ?? saved.email ?? "")
-                    }
-                    fold(.address, "home", PageTone.live, T("Anschrift"), addressLine) {
-                        row(.street, T("Straße"), T("Straße und Hausnummer"), .default, .fullStreetAddress)
-                        HStack(alignment: .top, spacing: 10) {
-                            row(.zip, T("PLZ"), "", .numberPad, .postalCode).frame(width: 112)
-                            row(.city, T("Ort"), "", .default, .addressCity)
+                if failed { LoadFailed { failed = false; Task { await load() } }.padding(.vertical, 24) } else {
+                    VStack(spacing: 0) {
+                        fold(.me, "formular", PageTone.ai, T("Name und über dich"), saved.about ?? "") { aboutFields }
+                        fold(.contact, "chat", PageTone.messages, T("Kontakt"), [saved.phone ?? "", state.me?.email ?? saved.email ?? ""].first { !$0.isEmpty } ?? "") {
+                            phoneRow(.phone)
+                            fixed(T("E-Mail"), state.me?.email ?? saved.email ?? "")
                         }
+                        fold(.address, "home", PageTone.live, T("Anschrift"), addressLine) {
+                            row(.street, T("Straße"), T("Straße und Hausnummer"), .default, .fullStreetAddress)
+                            HStack(alignment: .top, spacing: 10) {
+                                row(.zip, T("PLZ"), "", .numberPad, .postalCode).frame(width: 112)
+                                row(.city, T("Ort"), "", .default, .addressCity)
+                            }
+                        }
+                        fold(.emergency, "unfall", Color(hex: 0xD4462B), T("Im Notfall"), [saved.emergencyName ?? "", saved.emergencyPhone ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")) {
+                            row(.emergencyName, T("Wen rufen wir an?"), T("Name"), .default, .name)
+                            phoneRow(.emergencyPhone)
+                        }
+                        if hasWork { fold(.work, "uhr", PageTone.keys, T("Arbeit"), workLine) { workFields } }
                     }
-                    fold(.emergency, "unfall", Color(hex: 0xD4462B), T("Im Notfall"), [saved.emergencyName ?? "", saved.emergencyPhone ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")) {
-                        row(.emergencyName, T("Wen rufen wir an?"), T("Name"), .default, .name)
-                        phoneRow(.emergencyPhone)
-                    }
-                    if hasWork { fold(.work, "uhr", PageTone.keys, T("Arbeit"), workLine) { workFields } }
+                    .padding(.vertical, 6)
+                    .cardGround(28).environment(\.onCard, true)
                 }
-                .padding(.vertical, 6)
-                .cardGround(28).environment(\.onCard, true)
                 EmployersSection()
                 if state.lens != .client { links }
-                if let e = error, e.0 == nil { Text(e.1).font(Typo.strong).foregroundStyle(Palette.danger) }
+                if let e = error, e.0 == nil, !e.1.isEmpty { Text(e.1).font(Typo.strong).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true) }
             }
             .padding(.horizontal, Metrics.pagePadding)
             .padding(.top, 14)
             .padding(.bottom, 40 + bottom)
-            .opacity(loaded ? 1 : 0.55)
+            .opacity(loaded || failed ? 1 : 0.55)
         }
         // Oben läuft der Inhalt weich unter den Kopf, statt hart abgeschnitten zu werden.
         .mask { VStack(spacing: 0) { LinearGradient(colors: [.black.opacity(0), .black], startPoint: .top, endPoint: .bottom).frame(height: 12); Color.black } }
@@ -284,7 +319,7 @@ private struct ProfileContent: View {
             IdentityCard(name: who, role: role, company: state.company?.company?.name ?? "", tarif: state.lens == .client ? nil : state.company?.company?.mine) { facing = true }
             // Die Reihe zur Wahl des Hintergrunds ist raus (Stefan, 31.12.2026, 01:09). Die Karte behält ihre Farbwelt.
             // Statt eines Balkens steht da, was als Nächstes fehlt; ein Tipp öffnet genau diese Stelle (Stefan, 26.12.2026, 22:51).
-            if loaded, full < 5, let next = missing.first {
+            if loaded, !failed, full < 5, let next = missing.first {
                 Button { Haptics.tap(); if let p = next.part { withAnimation(.schifta) { open = p } } else { facing = true } } label: {
                     HStack(spacing: 12) {
                         ZStack {
@@ -295,7 +330,7 @@ private struct ProfileContent: View {
                         .frame(width: 38, height: 38).animation(.schifta, value: full)
                         VStack(alignment: .leading, spacing: 0) {
                             Text(T("%@ ergänzen", next.name)).font(.pt(16, .semibold)).lineLimit(1).contentTransition(.opacity)
-                            Text(missing.count == 1 ? T("Dann ist dein Profil fertig") : T("Noch %d Angaben fehlen", missing.count)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                            Text(missing.count == 1 ? T("Dann ist dein Profil fertig") : T("Noch %d Angaben fehlen", missing.count)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                         }
                         Spacer(minLength: 0)
                     }
@@ -304,6 +339,8 @@ private struct ProfileContent: View {
                 .buttonStyle(PressStyle()).transition(.opacity)
                 .accessibilityLabel(T("%d von 5 Angaben fertig", full) + ", " + T("%@ ergänzen", next.name))
             }
+            // Alles, was an der Karte liegt: Verträge, Stundenzettel, Belehrungen, dazu ein Foto vom Papier (M1).
+            if state.lens != .client, state.company?.company?.id != nil { ProofsRow() }
             HStack(spacing: 8) {
                 key("eye", T("Vorschau")) { preview = true }.accessibilityHint(T("So sehen dich andere"))
                 if state.marketOn, state.lens != .client, !state.isFree, !state.needsWay { key("storefront", T("Marktplatz")) { place = .card } }
@@ -376,7 +413,8 @@ private struct ProfileContent: View {
         return VStack(alignment: .leading, spacing: 0) {
             Button {
                 Haptics.tap()
-                if let f = focus { save(f); focus = nil }
+                // Verlässt das Feld; gespeichert wird dabei genau einmal (onChange unten).
+                if focus != nil { focus = nil }
                 if locked { expand() }
                 withAnimation(.schifta) { open = on ? nil : p }
             } label: {
@@ -438,6 +476,8 @@ private struct ProfileContent: View {
             }
         }
         .id(Field.about)
+        // Ging das Speichern hier schief, stand das bisher nirgends.
+        if let e = error, e.0 == .about { Text(e.1).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true) }
         Text(T("Das sehen dein Team und deine Leitung, wenn sie auf dein Profil tippen.")).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
     }
 
@@ -605,11 +645,17 @@ private struct ProfileContent: View {
 
     private func load() async {
         if saved.name == nil { saved.name = state.me?.name; text[.name] = state.me?.name ?? "" }
+        // Erst der letzte Stand vom Gerät, dann der frische: ohne Netz steht das Profil trotzdem da.
+        if !loaded, let d = state.api.cached(Envelope.self, key: "profile")?.me { take(d); loaded = true }
         do {
             let r: Envelope = try await state.api.get("api/profile", cacheKey: "profile")
             if let d = r.me { take(d) }
-        } catch { self.error = (nil, state.handle(error)) }
-        withAnimation(.schifta) { loaded = true }
+            withAnimation(.schifta) { loaded = true; failed = false }
+        } catch {
+            let text = state.handle(error)
+            if text.isEmpty { return }
+            withAnimation(.schifta) { if loaded { self.error = (nil, text) } else { failed = true } }
+        }
     }
 
     private func save(_ f: Field) {

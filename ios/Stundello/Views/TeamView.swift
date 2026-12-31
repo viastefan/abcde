@@ -22,7 +22,7 @@ struct TeamView: View {
     private var present: [Member] { members.filter { $0.accessState != "ausstehend" } }
     private var busy: [Member] { present.filter(works) }
     private var rest: [Member] { present.filter { !works($0) }.sorted { (isLead($0) ? 0 : 1, $0.displayName) < (isLead($1) ? 0 : 1, $1.displayName) } }
-    private var pending: [Member] { members.filter { !isLead($0) && $0.accessState == "ausstehend" } }
+    private var pending: [Member] { members.filter { $0.accessState == "ausstehend" } }
 
     /// Alle offenen Einladungen: angelegte Personen und reine Mail-Einladungen.
     private var waiting: [Invitation] {
@@ -31,8 +31,11 @@ struct TeamView: View {
         return people + invitations.filter { !known.contains($0.id) }
     }
 
+    /// Auch vom letzten Mal nichts da und kein Netz.
+    @State private var failed = false
     private func reload() async {
         await state.refreshCompany()
+        withAnimation(.schifta) { failed = state.company == nil }
         guard state.lens == .admin else { return }
         if let r: InvitationsResponse = try? await state.api.get("api/admin/invitations") { withAnimation(.schifta) { invitations = r.invitations?.items ?? [] } }
     }
@@ -57,9 +60,12 @@ struct TeamView: View {
     private var teamPage: some View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 26) {
-                    if members.isEmpty { EmptyState(symbol: "person.2", title: T("Noch niemand im Team"), say: state.lens == .admin ? [T("Lade Anna ins Team ein")] : []) }
+                    // Solange nichts geladen ist, wird nichts behauptet.
+                    if state.company == nil, failed { LoadFailed { failed = false; Task { await reload() } }.padding(.top, 80) }
+                    else if state.company == nil { SkeletonCards(count: 2, height: 160) }
+                    else if members.isEmpty { EmptyState(symbol: "person.2", title: T("Noch niemand im Team"), say: state.lens == .admin ? [T("Lade Anna ins Team ein")] : []) }
                     if !busy.isEmpty { people(T("Arbeitet gerade"), busy, map: state.lens == .admin) }
-                    if !rest.isEmpty || state.lens == .admin { people(busy.isEmpty ? (present.count == 1 ? T("1 Person") : T("%d Leute", present.count)) : T("Nicht im Einsatz"), rest, invite: state.lens == .admin) }
+                    if state.company != nil, !rest.isEmpty || state.lens == .admin { people(busy.isEmpty ? (present.count == 1 ? T("1 Person") : T("%d Leute", present.count)) : T("Nicht im Einsatz"), rest, invite: state.lens == .admin) }
                     if state.lens == .admin { invited } else if !pending.isEmpty { people(T("Eingeladen"), pending) }
                 }
                 .padding(.horizontal, Metrics.pagePadding)
@@ -72,8 +78,7 @@ struct TeamView: View {
             .task { await reload() }
             .onChange(of: showInvite) { _, on in if !on { Task { await reload() } } }
             .sheet(item: $ending) { m in
-                EndSheet(what: .member(email: m.email, name: m.displayName),
-                         heirs: present.filter { $0.email.lowercased() != m.email.lowercased() }.map { (email: $0.email, name: $0.displayName) }) { await reload() }
+                EndSheet(what: .member(email: m.email, name: m.displayName), heirs: state.heirs(of: m)) { await reload() }
                     .environmentObject(state)
                     .presentationDetents(Metrics.tall).schiftaSheet()
             }
@@ -119,9 +124,9 @@ struct TeamView: View {
         let place = me ? state.activeShift?.label ?? "" : w?.site ?? "", since = me ? state.activeShift?.startAt : w?.since
         let paused = me ? state.activeShift?.isPaused == true : w?.paused == true
         let content = HStack(spacing: 14) {
-            Avatar(name: m.displayName, size: 48, email: m.email, live: false).background { if on, !paused { LiveHalo(size: 48) } }
+            Avatar(name: m.displayName, size: 48, email: m.email, opens: false, live: false).background { if on, !paused { LiveHalo(size: 48) } }
             VStack(alignment: .leading, spacing: 1) {
-                Text(me ? T("%@ (du)", m.displayName) : m.displayName).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
+                Text(Who.shown(m.displayName, m.email)).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
                 if on { if !place.isEmpty { Text(place).font(.pt(15, .medium)).foregroundStyle(Palette.soft) } }
                 else if isLead(m) { Text(T("Leitung")).font(.pt(15, .medium)).foregroundStyle(Palette.soft) }
             }
@@ -137,7 +142,7 @@ struct TeamView: View {
             NavigationLink { PersonProfileView(member: m) } label: { content }.buttonStyle(PressStyle())
                 // Lange halten (nur Leitung): Zugang beenden, mit Vorschau auf die geplanten Einsätze (Stefan, 30.12.2026, 05:17).
                 .contextMenu {
-                    if state.lens == .admin {
+                    if state.mayEnd(m) {
                         Button(role: .destructive) { ending = m } label: { Label(T("Zugang beenden"), systemImage: "person.badge.minus") }
                     }
                 }
@@ -157,12 +162,12 @@ struct TeamView: View {
                     ForEach(waiting) { i in
                         Button { Haptics.tap(); opened = i } label: {
                             HStack(spacing: 14) {
-                                Avatar(name: i.title, size: 46, email: i.email)
+                                Avatar(name: i.title, size: 46, email: i.email, opens: false)
                                     .opacity(0.55)
                                     .overlay { Circle().strokeBorder(Palette.ink.opacity(0.3), style: StrokeStyle(lineWidth: 1.6, dash: [4, 4])) }
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(i.title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                                    Label(i.line, systemImage: i.symbol).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                                    Label(i.line, systemImage: i.symbol).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                                 }
                                 Spacer(minLength: 8)
                             }
@@ -311,8 +316,8 @@ struct SitesView: View {
         .task { await load() }
         .navigationDestination(item: $selected) { ObjectDetailView(row: $0) }
         .onChange(of: state.sites.count) { _, _ in Task { await load() } }
-        .sheet(isPresented: $creating) { SiteEditorSheet(onDone: { Task { await load() } }).presentationDetents(Metrics.tall).schiftaSheet() }
-        .sheet(item: $editing) { rec in SiteEditorSheet(existing: rec, onDone: { Task { await load() } }).presentationDetents(Metrics.tall).schiftaSheet() }
+        .sheet(isPresented: $creating) { SiteEditorSheet(onDone: { Task { await load() } }).modifier(SiteFitDetents()).schiftaSheet() }
+        .sheet(item: $editing) { rec in SiteEditorSheet(existing: rec, onDone: { Task { await load() } }).modifier(SiteFitDetents()).schiftaSheet() }
     }
 
     private func row(for item: Item) -> ObjectRow {

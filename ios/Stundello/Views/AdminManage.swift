@@ -42,11 +42,21 @@ struct SiteEditorSheet: View {
     @State private var looking = false
     @State private var busy = false
     @State private var error: String?
+    /// Schon beim Server: ein zweiter Versuch nach einem Fehler ist dann kein doppelter Name.
+    @State private var stored = false
+    /// Firmen neben dem eigenen Standort, als Vorschlag für den Namen.
+    @State private var nearby: [String] = []
+    /// Gleicher Name hieße: das vorhandene Objekt überschreiben.
+    private var taken: Bool {
+        guard existing == nil, !stored else { return false }
+        let n = name.trimmingCharacters(in: .whitespaces)
+        return state.sites.contains { $0.name.caseInsensitiveCompare(n) == .orderedSame }
+    }
 
     /// Neues Objekt: ohne Reinigungsart geht es nicht weiter (Stefan, 15.12.2026).
     @State private var services: [OnSiteResponse.Service] = []
     @State private var options: OnSiteResponse.Options?
-    private var ready: Bool { !name.trimmingCharacters(in: .whitespaces).isEmpty && (existing != nil || !services.isEmpty || options == nil) }
+    private var ready: Bool { !name.trimmingCharacters(in: .whitespaces).isEmpty && !taken && (existing != nil || !services.isEmpty || options == nil) }
 
     private struct Ignore: Decodable {}
     @State private var open = ""
@@ -90,7 +100,7 @@ struct SiteEditorSheet: View {
             .onChange(of: address) { _, now in
                 // Die Eingabetaste schließt die Tastatur, statt eine Zeile anzufangen.
                 if now.contains("\n") { address = now.replacingOccurrences(of: "\n", with: ""); addressFocus = false }
-                if let f = found, f.line != address { found = nil }
+                if let f = found, !f.here, f.line != address { found = nil }
             }
             .task(id: "\(addressFocus)|\(address)") {
                 guard addressFocus, found == nil else { finder.clear(); return }
@@ -101,7 +111,7 @@ struct SiteEditorSheet: View {
     private func take(_ p: FoundPlace) {
         withAnimation(.schifta) {
             found = p
-            address = p.line
+            if !p.line.isEmpty { address = p.line }
             if existing == nil, name.trimmingCharacters(in: .whitespaces).isEmpty, !p.name.isEmpty { name = p.name }
             finder.clear()
         }
@@ -109,6 +119,33 @@ struct SiteEditorSheet: View {
     }
 
     @State private var standing = false
+
+    /// „Welches davon?": die Firmen am eigenen Standort, ein Tipp setzt den Namen.
+    private var nearbyNames: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(nearby, id: \.self) { n in
+                    Button { Haptics.select(); withAnimation(.schifta) { name = n; nearby = [] } } label: {
+                        Text(n).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                            .padding(.horizontal, 15).frame(height: 40).background(Palette.picked, in: Capsule()).contentShape(Capsule())
+                    }
+                    .buttonStyle(PressStyle())
+                }
+            }
+        }
+        .scrollClipDisabled().transition(.opacity)
+    }
+
+    private var takenNote: some View {
+        Text(T("Ein Objekt mit diesem Namen gibt es schon. Ändere oben den Namen.")).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading).padding(16)
+            .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous)).transition(.opacity)
+    }
+    /// Ohne Straße sähe man sonst nicht, dass der Punkt gesetzt ist.
+    private var pinNote: some View {
+        Label(T("Punkt sitzt genau hier"), systemImage: "location.fill").font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+            .frame(maxWidth: .infinity, alignment: .leading).transition(.opacity)
+    }
 
     private var hereKey: some View {
         Button { Haptics.tap(); Task { await standHere() } } label: {
@@ -135,7 +172,11 @@ struct SiteEditorSheet: View {
         error = nil
         let place = try? await CLGeocoder().reverseGeocodeLocation(CLLocation(latitude: lat, longitude: lng)).first
         let street = [place?.thoroughfare, place?.subThoroughfare].compactMap { $0 }.joined(separator: " ")
-        take(FoundPlace(name: "", street: street, zip: place?.postalCode ?? "", city: place?.locality ?? "", lat: lat, lng: lng))
+        take(FoundPlace(name: "", street: street, zip: place?.postalCode ?? "", city: place?.locality ?? "", lat: lat, lng: lng, here: true))
+        Haptics.notify(.success)
+        guard existing == nil, name.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        let names = await AddressFinder.names(at: CLLocationCoordinate2D(latitude: lat, longitude: lng))
+        withAnimation(.schifta) { nearby = names }
     }
 
     private var form: some View {
@@ -162,11 +203,14 @@ struct SiteEditorSheet: View {
                     .buttonStyle(PressStyle()).accessibilityLabel(T("Zeichen und Farbe")).animation(.schifta, value: kindNow.id)
                     TextField(T("Name"), text: $name, prompt: Text(T("Name")).foregroundStyle(Palette.faint))
                         .font(.pt(24, .bold)).tracking(-0.4).foregroundStyle(Palette.ink)
-                        .disabled(existing != nil).opacity(existing != nil ? 0.6 : 1)
+                        .disabled(existing != nil || stored).opacity(existing != nil || stored ? 0.6 : 1)
                 }
                 .padding(.horizontal, 18).padding(.vertical, 14)
                 .cardGround().environment(\.onCard, true)
+                if taken { takenNote }
+                if !addressFocus, !nearby.isEmpty, name.trimmingCharacters(in: .whitespaces).isEmpty { nearbyNames }
                 addressField
+                if !addressFocus, found?.here == true { pinNote }
                 // Ein Tipp füllt Punkt und Adresse, wenn man gerade dort steht (Stefan, 28.12.2026, 23:36).
                 if addressFocus, found == nil { hereKey }
                 if addressFocus { FoundPlaces(finder: finder, pick: take) }
@@ -301,7 +345,8 @@ struct SiteEditorSheet: View {
             var body: [String: Any] = ["name": name.trimmingCharacters(in: .whitespaces)]
             if !address.trimmingCharacters(in: .whitespaces).isEmpty { body["address"] = address.trimmingCharacters(in: .whitespaces) }
             if let found { body["spot"] = found.spot }
-            if !note.trimmingCharacters(in: .whitespaces).isEmpty { body["note"] = note.trimmingCharacters(in: .whitespaces) }
+            // Beim Bearbeiten geht auch ein leerer Hinweis mit, sonst ließe er sich nie löschen.
+            if existing != nil || !note.trimmingCharacters(in: .whitespaces).isEmpty { body["note"] = note.trimmingCharacters(in: .whitespaces) }
             switch cover {
             case .own(let ui): if let url = PhotoEncoder.dataURL(from: ui, maxSide: 1600, quality: 0.78) { body["imageDataUrl"] = url }
             case .off: body["image"] = "none"
@@ -317,8 +362,9 @@ struct SiteEditorSheet: View {
             body["color"] = SiteIconStore.hexString(chosenColor)
             do {
                 let _: Ignore = try await state.api.request("POST", "api/sites", body: body)
+                stored = true
                 if existing == nil, !services.isEmpty {
-                    let _: Ignore? = try? await state.api.request("PUT", "api/onsite", body: ["site": name.trimmingCharacters(in: .whitespaces), "services": ServicePick.payload(services)])
+                    let _: Ignore = try await state.api.request("PUT", "api/onsite", body: ["site": name.trimmingCharacters(in: .whitespaces), "services": ServicePick.payload(services)])
                 }
                 if known { SiteIconStore.shared.set(name.trimmingCharacters(in: .whitespaces), chosen) }
                 SiteIconStore.shared.setColor(name.trimmingCharacters(in: .whitespaces), chosenColor)
@@ -503,8 +549,9 @@ struct InviteSheet: View {
     private var actions: some View {
         VStack(spacing: 4) {
             if let result {
-                if result.mailSent == false, let p = result.invitePath ?? result.path {
-                    main(T("Link teilen"), busy: false) { open(p) }
+                if result.mailSent == false {
+                    // Neue Leute kommen ohne Link zurück (`api/admin/members`): dann holt die Taste einen. Vorher stand da nur „Fertig".
+                    main(T("Link teilen"), busy: linking) { if let p = result.invitePath ?? result.path { open(p) } else { link() } }
                 } else {
                     main(T("Fertig"), busy: false) { dismiss() }
                 }
@@ -544,7 +591,10 @@ struct InviteSheet: View {
             do {
                 let a: InviteAnswer = try await state.api.request("POST", "api/company", body: ["action": "invite.link", "role": role, "site": site ?? ""])
                 if let p = a.path { open(p) }
-            } catch { self.error = error.localizedDescription }
+            } catch {
+                // Nach dem Einladen gibt es das Feld mit der Fehlerzeile nicht mehr, dann meldet es sich oben im Blatt.
+                if sent { state.notice = state.handle(error) } else { self.error = state.handle(error) }
+            }
         }
     }
 
@@ -557,7 +607,7 @@ struct InviteSheet: View {
                 let a: InviteAnswer
                 if role == "worker" {
                     do {
-                        a = try await state.api.request("POST", "api/admin/members", body: ["name": cleanName, "email": cleanEmail])
+                        a = try await state.api.request("POST", "api/admin/members", body: ["name": cleanName, "email": cleanEmail, "site": site ?? ""])
                     } catch let APIError.server(_, _, status) where status == 409 && !members.contains(where: { $0.email.lowercased() == cleanEmail }) {
                         // Die Person hat schon ein Konto: dann kommt die Firma als weiterer Arbeitgeber dazu.
                         a = try await state.api.request("POST", "api/company", body: ["action": "invite", "email": cleanEmail, "role": "worker", "site": site ?? ""])
@@ -570,7 +620,7 @@ struct InviteSheet: View {
                 await state.refreshCompany()
             } catch {
                 Haptics.notify(.error)
-                self.error = error.localizedDescription
+                self.error = state.handle(error)
             }
         }
     }
@@ -638,7 +688,6 @@ struct FloatingFaces: View {
                             // Ohne Rand (Stefan, 30.12.2026, 14:24: Profilbilder nie mit weißem Rand). Tiefe kommt vom Schatten,
                             // Leben von einem ruhigen Schweben, jedes Gesicht in seinem eigenen Takt.
                             Avatar(name: m.displayName, size: spot.size, email: m.email, opens: false, live: false)
-                                .background(Palette.fill, in: Circle())
                                 .shadow(color: .black.opacity(i == 0 && !hasNew ? 0.16 : 0.10), radius: i == 0 && !hasNew ? 14 : 8, y: i == 0 && !hasNew ? 8 : 4)
                                 .scaleEffect(reduceMotion ? 1 : 1 + 0.035 * sin(ctx.date.timeIntervalSinceReferenceDate * 0.9 + Double(i) * 1.7))
                                 // Gesichter bleiben aufrecht, während sich der Ring dreht.
@@ -743,10 +792,12 @@ struct PayrollAdminView: View {
     @State private var month: String?
     @State private var loaded = false
     @State private var busy: String?
-    @State private var confirmApprove: WageLineItem?
     @State private var payFor: WageLineItem?
+    @State private var failed = false
     @State private var exportURL: URL?
     @State private var message: String?
+    @State private var exporting: String?
+    @State private var asking: ApproveAsk?
 
     private struct Ok: Decodable {}
     private var lines: [WageLineItem] { res?.lines?.items ?? [] }
@@ -757,11 +808,12 @@ struct PayrollAdminView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 monthBar
-                sumCard
+                if !failed { sumCard }
 
                 if let message { Text(message).font(.pt(15, .semibold)).foregroundStyle(Palette.live) }
 
                 if !loaded { SkeletonCards(count: 3, height: 110) }
+                else if failed { LoadFailed { Task { await load() } }.padding(.vertical, 40) }
                 else if lines.isEmpty { Card { Text(T("Für diesen Monat gibt es noch keine Zeiten.")).font(Typo.body).foregroundStyle(Palette.soft) } }
                 ForEach(lines) { l in lineCard(l) }
                 ProtectionLink()
@@ -771,7 +823,7 @@ struct PayrollAdminView: View {
                         Image("i3d-preise").resizable().scaledToFit().frame(width: 26, height: 26)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(T("Zuschläge")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                            Text(T("Nacht, Früh, Sonntag, Feiertag")).font(Typo.body).foregroundStyle(Palette.soft).lineLimit(1)
+                            Text(T("Nacht, Früh, Sonntag, Feiertag")).font(Typo.body).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                         }
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.right").font(.mark(14, .semibold)).foregroundStyle(Palette.faint)
@@ -796,10 +848,7 @@ struct PayrollAdminView: View {
         .pageTitle(T("Löhne"))
         .refreshable { await load() }
         .task { await load() }
-        .confirmationDialog(T("Lohn freigeben?"), isPresented: Binding(get: { confirmApprove != nil }, set: { if !$0 { confirmApprove = nil } }), titleVisibility: .visible) {
-            if let l = confirmApprove { Button("\(l.name ?? l.email): \(Money.eur(l.amount)) " + T("freigeben")) { act("approve", l) } }
-            Button(T("Abbrechen"), role: .cancel) {}
-        } message: { Text(T("Der Betrag wird eingefroren und die Person benachrichtigt.")) }
+        .approveSheet($asking)
         .confirmationDialog(T("Als ausgezahlt vermerken"), isPresented: Binding(get: { payFor != nil }, set: { if !$0 { payFor = nil } }), titleVisibility: .visible) {
             if let l = payFor {
                 Button(T("Überweisung")) { act("pay", l, method: "ueberweisung") }
@@ -843,11 +892,19 @@ struct PayrollAdminView: View {
         .background { SunkGround(radius: Metrics.cardRadius) }
     }
 
+    /// Kurzer Monat in der Sprache der App („Dez. 26"). Vorher standen hier feste deutsche Kürzel.
     private func label(_ m: String) -> String {
-        let p = m.split(separator: "-")
-        guard p.count == 2, let mo = Int(p[1]) else { return m }
-        let names = ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"]
-        return "\(names[max(0, min(11, mo - 1))]) \(p[0].suffix(2))"
+        guard let d = Fmt.date(fromDayKey: m + "-01") else { return m }
+        return d.formatted(.dateTime.month(.abbreviated).locale(Locale(identifier: L10n.shared.localeIdentifier))) + " " + String(m.prefix(4).suffix(2))
+    }
+
+    /// Vor der Freigabe steht da, was eingefroren wird (Regel: ein Blatt vor jeder Zustimmung).
+    private func approve(_ l: WageLineItem) -> ApproveAsk {
+        let m = month ?? res?.month ?? l.month ?? ""
+        return ApproveAsk(title: T("Lohn freigeben?"), name: l.name ?? l.email, email: l.email, line: Say.month(m),
+                          rows: [(T("Arbeitszeit"), hours(l.minutes ?? 0)), (T("Betrag"), Money.eur(l.amount))],
+                          effects: [T("Der Betrag wird eingefroren."), T("%@ bekommt Bescheid.", l.name ?? l.email)],
+                          warning: (l.shiftsOpen ?? 0) > 0 ? T("Noch nicht alle Schichten sind geprüft.") : nil, button: T("Freigeben")) { act("approve", l) }
     }
 
     private func statusPill(_ s: String?) -> some View {
@@ -873,7 +930,7 @@ struct PayrollAdminView: View {
                 Avatar(name: l.name ?? l.email, size: 44, email: l.email)
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(l.name ?? l.email).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                        Text(Who.shown(l.name ?? l.email, l.email)).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
                         Spacer(minLength: 0)
                         if !noRate { Text(Money.eur(l.amount)).font(.pt(20, .heavy)).foregroundStyle(Palette.ink).lineLimit(1).fixedSize() }
                     }
@@ -896,7 +953,7 @@ struct PayrollAdminView: View {
                 HStack(spacing: 8) {
                     switch l.status {
                     case "offen":
-                        action(T("Freigeben"), filled: n == 0 && l.id == mainLine) { confirmApprove = l }
+                        action(T("Freigeben"), filled: n == 0 && l.id == mainLine) { asking = approve(l) }
                         if n > 0 { action(T("Ausgezahlt"), filled: l.id == mainLine) { payFor = l } }
                     default:
                         action(T("Zurücknehmen"), filled: false) { act("revoke", l) }
@@ -928,14 +985,16 @@ struct PayrollAdminView: View {
 
     private func exportButton(_ t: String, _ format: String) -> some View {
         Button {
+            Haptics.tap(); exporting = format
             Task {
+                defer { exporting = nil }
                 do { exportURL = try await state.api.download("GET", "api/admin/payroll/export", query: ["month": month ?? res?.month ?? "", "format": format], fallbackName: "lohn-export.\(format)") }
                 catch { state.notice = state.handle(error) }
             }
         } label: {
-            Text(t).font(.pt(15, .semibold)).foregroundStyle(Palette.smallKeyGlyph)
-                .padding(.horizontal, 15).frame(height: 38).background(Palette.smallKey, in: Capsule())
-        }.buttonStyle(PressStyle()).accessibilityLabel(T("Lohn-Export") + " " + t)
+            Group { if exporting == format { ProgressView().tint(Palette.ink) } else { Text(t) } }.font(.pt(15, .semibold)).foregroundStyle(Palette.smallKeyGlyph)
+                .padding(.horizontal, 15).frame(minWidth: 56).frame(height: 38).background(Palette.smallKey, in: Capsule())
+        }.buttonStyle(PressStyle()).disabled(exporting != nil).accessibilityLabel(T("Lohn-Export") + " " + t)
     }
 
     private func act(_ action: String, _ l: WageLineItem, method: String? = nil) {
@@ -955,7 +1014,19 @@ struct PayrollAdminView: View {
     private func load() async {
         var q: [String: String] = [:]
         if let month { q["month"] = month }
-        if let r: PayrollResponse = try? await state.api.get("api/wages", query: q) { res = r; if month == nil { month = r.month } }
+        let asked = month
+        do {
+            let r: PayrollResponse = try await state.api.get("api/wages", query: q)
+            // Inzwischen ein anderer Monat gewählt: diese Antwort gehört nicht mehr hierher.
+            guard asked == month else { return }
+            res = r; failed = false
+            if month == nil { month = r.month }
+        } catch is CancellationError { return }
+        catch {
+            guard asked == month else { return }
+            failed = true
+            if res != nil { state.notice = state.handle(error) }
+        }
         loaded = true
     }
 }

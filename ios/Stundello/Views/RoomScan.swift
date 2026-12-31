@@ -15,6 +15,8 @@ struct RoomScanFlow: View {
     @State private var model: URL?
     @State private var names: [String] = []
     @State private var look: URL?
+    /// Der Scan ist vorbei, auch wenn kein Modell entstanden ist: sonst stünde „Das Modell entsteht" für immer da.
+    @State private var over = false
 
     static var supported: Bool {
         #if canImport(RoomPlan) && !targetEnvironment(simulator)
@@ -33,15 +35,18 @@ struct RoomScanFlow: View {
             RoomScanController(stop: stop) { url, found in
                 model = url
                 names = found
+                over = true
             }
             .ignoresSafeArea()
             #endif
             VStack(spacing: 10) {
-                if model == nil {
+                if over, model == nil, names.isEmpty {
+                    Text(T("Zu wenig zu erkennen. Geh beim nächsten Mal einmal ganz herum.")).font(Typo.strong).foregroundStyle(.white).multilineTextAlignment(.center).shadow(radius: 6)
+                } else if !over {
                     Text(stop ? T("Das Modell entsteht") : T("Geh langsam an den Wänden entlang")).font(Typo.strong).foregroundStyle(.white).shadow(radius: 6)
                     PrimaryButton(title: T("Fertig"), isLoading: stop) { stop = true }.disabled(stop)
                 } else {
-                    QuietButton(title: T("3D-Modell ansehen"), systemImage: "cube.transparent") { look = model }
+                    if model != nil { QuietButton(title: T("3D-Modell ansehen"), systemImage: "cube.transparent") { look = model } }
                     PrimaryButton(title: T("Räume übernehmen")) { done(names.isEmpty ? [T("Raum")] : names); dismiss() }
                 }
                 Button { dismiss() } label: { Text(T("Abbrechen")).font(Typo.strong).foregroundStyle(.white).frame(minHeight: 44).shadow(radius: 6) }
@@ -98,7 +103,11 @@ final class RoomScanViewController: UIViewController, RoomCaptureViewDelegate, R
         capture?.captureSession.stop()
     }
 
-    func captureView(shouldPresent roomDataForProcessing: CapturedRoomData, error: Error?) -> Bool { true }
+    func captureView(shouldPresent roomDataForProcessing: CapturedRoomData, error: Error?) -> Bool {
+        // Abgebrochen oder zu wenig gesehen: es kommt kein Ergebnis mehr, also gleich Bescheid geben.
+        if error != nil { ready?(nil, []); return false }
+        return true
+    }
 
     func captureView(didPresent processedResult: CapturedRoom, error: Error?) {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("Objekt-Scan.usdz")

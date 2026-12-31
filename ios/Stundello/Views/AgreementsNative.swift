@@ -161,7 +161,7 @@ struct AgreementsList: View {
         case "signed": return T("Unterschrieben")
         case "declined": return T("Abgelehnt")
         case "withdrawn": return T("Zurückgezogen")
-        default: return a.myTurn ? T("Du bist dran") : T("Wartet auf %@", a.other)
+        default: return a.paper != nil ? T("Auf Papier unterschreiben") : a.myTurn ? T("Du bist dran") : T("Wartet auf %@", a.other)
         }
     }
 }
@@ -216,7 +216,10 @@ struct AgreementSheet: View {
         }
         .sheet(isPresented: $filing) {
             if let a = item {
-                DocScanSheet(lead: a.mine == "company", people: [AgreementsResponse.Person(email: a.person.email, name: a.person.name)], to: a.person.email, title: a.title, site: a.siteName ?? "", onlyFile: true, back: true) { _ in }
+                // Das Foto des unterschriebenen Papiers schließt einen Papier-Vertrag ab; das vermerkt nur die Leitung.
+                DocScanSheet(lead: a.mine == "company", people: [AgreementsResponse.Person(email: a.person.email, name: a.person.name)], to: a.person.email, title: a.title, site: a.siteName ?? "", onlyFile: true, back: true) { _ in
+                    if a.paper != nil, a.status == "open", a.mine == "company" { patch(a, ["action": "paper"], "paper") }
+                }
                     .presentationDetents(Metrics.tall).schiftaSheet()
             }
         }
@@ -238,7 +241,10 @@ struct AgreementSheet: View {
             refused(a, s)
         }
         if a.status == "open" {
-            if a.paper != nil { hint(T("Braucht die Unterschrift auf Papier. Ausdrucken und von Hand unterschreiben.")) }
+            if a.paper != nil {
+                hint(T("Braucht die Unterschrift auf Papier. Ausdrucken und von Hand unterschreiben."))
+                if a.mine == "company" { QuietButton(title: T("Unterschrieben, Foto ablegen"), isLoading: busy == "paper") { Haptics.tap(); filing = true } }
+            }
             if a.version > 1, let s = a.steps?.last(where: { $0.what == "changed" }) {
                 hint(T("%@ hat etwas geändert.", s.name) + " " + ((s.note ?? "").isEmpty ? T("Neues ist blau markiert.") : s.note!), tint: Color(hex: 0x1F7AF0).opacity(0.14))
             }
@@ -407,7 +413,7 @@ struct AgreementSheet: View {
             if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).frame(maxWidth: .infinity, alignment: .leading) }
             if editing {
                 BigButton(title: a.status == "declined" ? T("Neu schicken") : T("Änderung schicken"), busy: busy == "change") { patch(a, ["action": "change", "text": Blanks.fill(draft, a.blanks, values), "note": why], "change") }
-                    .disabled(a.status != "declined" && draft.trimmingCharacters(in: .whitespacesAndNewlines) == a.text.trimmingCharacters(in: .whitespacesAndNewlines))
+                    .disabled(a.status != "declined" && Blanks.fill(draft, a.blanks, values).trimmingCharacters(in: .whitespacesAndNewlines) == a.text.trimmingCharacters(in: .whitespacesAndNewlines))
             } else if signing {
                 BigButton(title: T("Fertig"), busy: busy == "sign") { patch(a, ["action": "sign", "image": SignaturePadView.png(strokes)], "sign") }
                     .disabled(SignaturePadView.length(strokes) < 40)
@@ -593,6 +599,8 @@ struct AgreementNewSheet: View {
     let templates: [AgreementsResponse.Template]
     let lead: Bool
     var company: String? = nil
+    /// Vom Objekt aus geschrieben: der Vertrag liegt danach dort.
+    var preset = ""
     let done: (String) -> Void
     @State private var to = ""
     @State private var site = ""
@@ -612,11 +620,12 @@ struct AgreementNewSheet: View {
         FormSheet(title: lead ? T("Wer soll unterschreiben?") : T("An deine Leitung"), button: T("Zum Unterschreiben schicken"), ready: ready, busy: busy, error: error, go: send) {
             if lead {
                 if people.isEmpty { Text(T("Lade zuerst jemanden in deine Firma ein.")).font(Typo.body).foregroundStyle(Palette.soft) }
-                WrapRow(spacing: 8) { ForEach(people) { p in PickChip(p.name, on: to == p.email) { to = p.email } } }
+                WrapRow(spacing: 8) { ForEach(people) { p in FaceChip(name: p.name, email: p.email, on: to == p.email, label: Who.short(p.name, p.email, among: people.map(\.name))) { to = p.email } } }
                 if text.isEmpty {
                     WrapRow(spacing: 8) { ForEach(templates) { t in PickChip(t.title, on: false) { use(t) } } }
                 }
             }
+            if !lead { LeadPick(to: $to) }
             TextField(T("Name des Vertrags"), text: $title).fieldStyle()
             SiteChoice(site: $site)
             if text.contains("____") {
@@ -634,7 +643,8 @@ struct AgreementNewSheet: View {
             TextField(T("Text des Vertrags"), text: $text, axis: .vertical).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(8...400)
                 .padding(20).cardGround(26)
         }
-        .onChange(of: to) { _, _ in prefill(replace: true) }
+        .onAppear { if site.isEmpty, !preset.isEmpty { site = preset } }
+        .onChange(of: to) { _, _ in if lead { prefill(replace: true) } }
         .onChange(of: site) { _, _ in prefill(replace: true) }
     }
 
@@ -659,7 +669,7 @@ struct AgreementNewSheet: View {
         error = nil
         Task {
             do {
-                var body: [String: Any] = ["to": to, "title": title, "text": Blanks.fill(text, labels, values)]
+                var body: [String: Any] = ["to": lead ? to : LeadPick.valid(to, state), "title": title, "text": Blanks.fill(text, labels, values)]
                 if !site.isEmpty { body["siteName"] = site }
                 if let templateId { body["templateId"] = templateId }
                 let r: Done = try await state.api.request("POST", "api/agreements", body: body)
@@ -669,6 +679,50 @@ struct AgreementNewSheet: View {
             } catch { self.error = state.handle(error) }
             busy = false
         }
+    }
+}
+
+/// „An deine Leitung": wer es bekommt, mit Gesicht und Rolle. Gibt es mehrere, wählt ein Tipp (E12, Stefan, 29.12.2026, 18:42).
+struct LeadPick: View {
+    @EnvironmentObject private var state: AppState
+    @Binding var to: String
+
+    /// Inhaber zuerst, dann die übrige Leitung. Mich selbst nicht.
+    @MainActor static func all(_ state: AppState) -> [Member] {
+        let owner = state.company?.company?.ownerEmail?.lowercased() ?? "", me = state.me?.email.lowercased() ?? ""
+        let leads = (state.company?.members?.items ?? []).filter { $0.memberRole == "admin" && $0.id != me }
+        return leads.filter { $0.id == owner } + leads.filter { $0.id != owner }.sorted { $0.displayName < $1.displayName }
+    }
+    /// Nur wer wirklich zur Leitung gehört; leer heißt: der Server nimmt den Inhaber.
+    @MainActor static func valid(_ to: String, _ state: AppState) -> String { all(state).contains { $0.id == to.lowercased() } ? to : "" }
+
+    var body: some View {
+        let leads = Self.all(state), chosen = Self.valid(to, state).isEmpty ? leads.first?.id ?? "" : to.lowercased()
+        VStack(spacing: 6) {
+            ForEach(leads) { m in
+                if leads.count == 1 { row(m, on: false) } else {
+                    Button { Haptics.select(); withAnimation(.schifta) { to = m.id } } label: { row(m, on: m.id == chosen, pick: true) }
+                        .buttonStyle(PressStyle()).accessibilityAddTraits(m.id == chosen ? .isSelected : [])
+                }
+            }
+        }
+    }
+
+    private func row(_ m: Member, on: Bool, pick: Bool = false) -> some View {
+        let owner = m.id == state.company?.company?.ownerEmail?.lowercased()
+        return HStack(spacing: 14) {
+            Avatar(name: m.displayName, size: 48, email: m.email, opens: !pick, live: false)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(m.displayName).font(.pt(17, .semibold)).foregroundStyle(on ? Palette.pickedInk : Palette.ink)
+                Text(roleWord(owner: owner, memberRole: "admin")).font(.pt(15, .medium)).foregroundStyle(on ? Palette.pickedInk.opacity(0.75) : Palette.soft)
+            }
+            .lineLimit(1)
+            Spacer(minLength: 8)
+            if on { Image(systemName: "checkmark").font(.mark(16, .heavy)).foregroundStyle(Palette.pickedInk) }
+        }
+        .padding(.horizontal, 12).padding(.vertical, 9).frame(maxWidth: .infinity, alignment: .leading)
+        .background(on ? Palette.picked : Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .contentShape(Rectangle()).accessibilityElement(children: .combine)
     }
 }
 

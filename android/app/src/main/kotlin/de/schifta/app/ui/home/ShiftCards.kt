@@ -119,7 +119,7 @@ private fun CardKey(text: String, tint: Color, onClick: () -> Unit, modifier: Mo
 
 /** Bild vom Objekt, ein Tipp auf „Route" öffnet die Karten-App. Ohne Bild bleibt nur die Route. */
 @Composable
-private fun SitePlace(name: String, site: JobSite?, distanceM: Double? = null) {
+internal fun SitePlace(name: String, site: JobSite?, distanceM: Double? = null, picture: Boolean = true) {
     // Entfernung zum Objekt („Route · 850 m" oder „Am Objekt"): nur auf dem Gerät gerechnet, nie gesendet.
     val there = distanceM != null && distanceM <= (site?.radiusM ?: 150.0) + 50
     val far = distanceM?.let { m ->
@@ -130,9 +130,9 @@ private fun SitePlace(name: String, site: JobSite?, distanceM: Double? = null) {
     val photos = LocalPhotos.current
     val address = LocalSites.current.photo(name)
     // Das Bild gehört zur Adresse, nicht zur Zeile: rückt jemand anderes nach, darf nie das alte Gesicht stehen bleiben.
-    val picture = key(address) { produceState(address?.let { photos?.now(it) }, address) { value = address?.let { photos?.load(it) } }.value }
+    val loaded = key(address) { produceState(address?.let { photos?.now(it) }, address) { value = address?.let { photos?.load(it) } }.value }
     val goal = site?.address?.takeIf { it.isNotBlank() } ?: site?.takeIf { it.lat != null && it.lng != null }?.let { "${it.lat},${it.lng}" }
-    val shot = picture
+    val shot = loaded.takeIf { picture }
     if (shot != null) {
         Image(
             shot.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop,
@@ -143,7 +143,7 @@ private fun SitePlace(name: String, site: JobSite?, distanceM: Double? = null) {
     val line = site?.address?.takeIf { it.isNotBlank() }
     val c = Schifta.colors
     if (line != null || goal != null) {
-        Row(Modifier.padding(top = 12.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(top = if (picture) 12.dp else 0.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 if (line != null) Text(line, style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val where = if (there) stringResource(R.string.lw_here) else far?.let { stringResource(R.string.meters_away, it) }
@@ -205,7 +205,7 @@ private fun HeadMenu(onPlace: (() -> Unit)?, onPlan: (() -> Unit)?, onClose: (()
 
 /** Die nächste Schicht: Kopf, blaue Taste mit dem Tag, der erste Raum, darunter Bild, Adresse und Route. */
 @Composable
-fun NextShiftCard(name: String, entry: ScheduleEntry?, site: JobSite?, busy: Boolean, rooms: de.schifta.app.core.RoomsTodaySite? = null, onRooms: (() -> Unit)? = null, distanceM: Double? = null, onPlace: (() -> Unit)? = null, onPlan: (() -> Unit)? = null, onClose: (() -> Unit)? = null, onStart: () -> Unit) {
+fun NextShiftCard(name: String, entry: ScheduleEntry?, site: JobSite?, busy: Boolean, rooms: de.schifta.app.core.RoomsTodaySite? = null, onRooms: (() -> Unit)? = null, distanceM: Double? = null, onPlace: (() -> Unit)? = null, onPlan: (() -> Unit)? = null, onClose: (() -> Unit)? = null, late: (@Composable () -> Unit)? = null, onStart: () -> Unit) {
     ColorCard {
         val total = entry?.let { minutesBetween(it.startTime, it.endTime) }
         val line = entry?.let { e ->
@@ -218,6 +218,8 @@ fun NextShiftCard(name: String, entry: ScheduleEntry?, site: JobSite?, busy: Boo
         CardHead(name, line ?: stringResource(R.string.ready), onPlace, onPlan, onClose)
         Spacer(Modifier.size(16.dp))
         StartKey(entry, busy, onStart)
+        // Schon zu spät: hier sagt die Person mit einem Tipp Bescheid.
+        late?.invoke()
         rooms?.let { RoomChips(it, onRooms) }
         SitePlace(name, site, distanceM)
     }
@@ -236,10 +238,10 @@ private fun ActiveRing(paused: Boolean, content: @Composable ColumnScope.() -> U
             val move = size.height * (at - 0.5f)
             drawRoundRect(
                 Brush.linearGradient(tones, start = Offset(0f, move), end = Offset(size.width, size.height + move)),
-                topLeft = Offset(w / 2, w / 2), size = Size(size.width - w, size.height - w), cornerRadius = CornerRadius(20.dp.toPx()),
+                topLeft = Offset(w / 2, w / 2), size = Size(size.width - w, size.height - w), cornerRadius = CornerRadius(27.dp.toPx()),
                 style = Stroke(w), alpha = if (paused) 0.4f else 1f,
             )
-        }.padding(14.dp),
+        }.padding(18.dp),
         content = content,
     )
 }
@@ -266,7 +268,7 @@ fun ScheduleEntry.span(): String =
 
 /** Ein Einsatz: links Tag oder Bild, Name einzeilig, die Zeit darunter (wie `DayTile`-Zeile auf dem iPhone). [onStart]: startet genau diesen Einsatz, [onOpen]: holt ihn in die große Karte. */
 @Composable
-fun PlanCard(entry: ScheduleEntry, onStart: (() -> Unit)? = null, onOpen: (() -> Unit)? = null, plate: Color = Schifta.colors.card, who: String? = null, photo: String? = null, crew: List<CrewFace> = emptyList(), day: Boolean = false) {
+fun PlanCard(entry: ScheduleEntry, onStart: (() -> Unit)? = null, onOpen: (() -> Unit)? = null, plate: Color = Schifta.colors.card, who: String? = null, photo: String? = null, crew: List<CrewFace> = emptyList(), day: Boolean = false, email: String? = null) {
     val c = Schifta.colors
     val inner = if (plate == c.fill) c.card else c.fill
     Column(
@@ -295,7 +297,7 @@ fun PlanCard(entry: ScheduleEntry, onStart: (() -> Unit)? = null, onOpen: (() ->
         }
         if (who != null) {
             Row(Modifier.padding(top = 10.dp, start = 6.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Avatar(who, size = 26.dp, photo = photo)
+                Avatar(who, size = 26.dp, photo = photo, email = email)
                 Spacer(Modifier.width(9.dp))
                 Text(who, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -303,7 +305,7 @@ fun PlanCard(entry: ScheduleEntry, onStart: (() -> Unit)? = null, onOpen: (() ->
         // Mit wem ich dort bin (Stefan, 31.12.2026, 12:06).
         if (crew.isNotEmpty()) {
             Row(Modifier.padding(top = 10.dp, start = 6.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) { crew.take(3).forEach { Avatar(it.name.ifBlank { it.email }, size = 26.dp, photo = it.avatarUrl) } }
+                Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) { crew.take(3).forEach { Avatar(it.name.ifBlank { it.email }, size = 26.dp, photo = it.avatarUrl, email = it.email) } }
                 Spacer(Modifier.width(9.dp))
                 Text(stringResource(R.string.plan_with, crew.joinToString(", ") { it.name.ifBlank { it.email }.substringBefore(' ') }), style = MaterialTheme.typography.bodyMedium, color = c.soft)
             }

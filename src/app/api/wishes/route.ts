@@ -10,7 +10,7 @@ import { rateLimitOk } from "@/lib/ratelimit";
 import { currentUser } from "@/lib/session";
 import { listJson } from "@/lib/store";
 import { tarifIdOf } from "@/lib/tarif";
-import { neuerWunsch, wunschErgaenzen, wunschNr, wunschPrefix, type AppWish } from "@/lib/wuensche";
+import { neuerWunsch, OHNE_FIRMA, wunschErgaenzen, wunschNr, wunschPrefix, type AppWish } from "@/lib/wuensche";
 
 /**
  * Wünsche an Stundello: schreiben, sofort eine Antwort bekommen, jederzeit sehen, wo der Wunsch steht.
@@ -21,23 +21,23 @@ async function ctx() {
   if (!s) return null;
   const me = await findUser(s.email);
   if (!me) return null;
-  const company = await companyOfUser(me);
-  if (!company) return null;
-  return { me, company };
+  // Auch ohne Firma: Wer beim Beitreten hängt, schreibt uns genau dann. Vorher stand da „Bitte melde dich neu an.“ (31.12.2026).
+  return { me, company: await companyOfUser(me) };
 }
 
 export async function GET() {
   const c = await ctx();
   if (!c) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
-  const all = await listJson<AppWish>(wunschPrefix(c.company.id));
+  // Was vor dem Beitritt geschrieben wurde, bleibt nach dem Beitritt stehen.
+  const all = (await Promise.all([...new Set([c.company?.id || OHNE_FIRMA, OHNE_FIRMA])].map((id) => listJson<AppWish>(wunschPrefix(id))))).flat();
   const mine = all
     .filter((w) => w.email === c.me.email.toLowerCase())
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .slice(0, 20)
     .map((w) => ({ ...w, nr: w.nr || wunschNr(w.id) }));
   return NextResponse.json({
-    wishes: mine, tarif: tarifIdOf(c.company), garantie: garantieAktiv(c.company) ? c.company.garantie!.bis : null,
-    inhaber: c.company.ownerEmail === c.me.email.toLowerCase(),
+    wishes: mine, tarif: tarifIdOf(c.company), garantie: garantieAktiv(c.company) ? c.company!.garantie!.bis : null,
+    inhaber: c.company?.ownerEmail === c.me.email.toLowerCase(),
   });
 }
 
@@ -63,7 +63,7 @@ export async function POST(req: Request) {
       subject: `${was}: ${wish.shape?.titel || text.slice(0, 50)} (${wish.nr})`,
       html: mailLayout({
         headline: wish.shape?.titel || "Neuer Wunsch",
-        leadHtml: `<p><b>${esc(c.company.name)}</b>, ${esc(c.me.name)}, ${esc(wish.tarif)}${wish.garantie ? ", mit Wunsch-Garantie" : ""}</p><p>${esc(wish.text)}</p>${wish.shape ? `<p>Auftrag: ${esc(wish.shape.satz)} (${esc(wish.shape.bereich)})</p>` : ""}`,
+        leadHtml: `<p><b>${esc(c.company?.name || "Ohne Firma")}</b>, ${esc(c.me.name)}, ${esc(wish.tarif)}${wish.garantie ? ", mit Wunsch-Garantie" : ""}</p><p>${esc(wish.text)}</p>${wish.shape ? `<p>Auftrag: ${esc(wish.shape.satz)} (${esc(wish.shape.bereich)})</p>` : ""}`,
         ctaLabel: "Zur Wunschliste",
         ctaHref: `${appBaseUrl()}/wunschliste`,
       }),

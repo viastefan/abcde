@@ -2,7 +2,10 @@ import { logged, txt, von } from "@/lib/logged";
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
+import { effectiveApproved } from "@/lib/approval";
 import { adminCompanyOf, companyMembers } from "@/lib/company";
+import { withFormer } from "@/lib/former";
+import { berlinDateStr } from "@/lib/planist";
 import { currentUser } from "@/lib/session";
 import { shiftsAt } from "@/lib/workdata";
 import { deleteJson, listJson, putJson, updateJson } from "@/lib/store";
@@ -67,24 +70,34 @@ async function runPost(req: Request) {
         })()
       : null;
 
-  const fromMs = new Date(`${from}T00:00:00`).getTime();
-  const toMs = new Date(`${to}T23:59:59`).getTime();
   // Die Leitung rechnet ab, was das Team am Objekt des Vertrags gearbeitet hat,
   // nicht nur die eigenen Schichten (Fehler bis 15.12.2026).
   const me = await findUser(user.email);
   const company = me ? await adminCompanyOf(me) : null;
   const at = (contract.site || contract.client).trim().toLowerCase();
-  const all = company
-    ? (await Promise.all((await companyMembers(company.id)).filter((m) => m.memberRole !== "client").map((m) => shiftsAt(company.id, m.email)))).flat().filter((s) => (s.label || "").trim().toLowerCase() === at)
-    : await listJson<Shift>(shiftPrefix(user.email));
-  const shifts = [...new Map(all.map((s) => [s.id, s])).values()]
-    .filter((s) => s.status === "done" && !s.correctsShiftId && netMs(s) >= 60_000)
-    .filter((s) => {
-      const t = new Date(s.startAt).getTime();
-      return t >= fromMs && t <= toMs;
-    })
+  // Zum Kunden kommen nur Stunden, die die Leitung freigegeben hat (31.12.2026), eine Korrektur ersetzt dabei ihr Original.
+  // Wer die Firma führt, hat auch selbst gearbeitet; wer inzwischen gegangen ist, ebenso (lib/former).
+  const owner = company ? await findUser(company.ownerEmail) : null;
+  const people = company
+    ? await withFormer(company.id, [...(owner ? [owner] : []), ...(await companyMembers(company.id)).filter((m) => m.memberRole !== "client" && m.email.toLowerCase() !== company.ownerEmail.toLowerCase())])
+    : [];
+  const perPerson = company ? await Promise.all(people.map((p) => shiftsAt(company.id, p.email))) : [await listJson<Shift>(shiftPrefix(user.email))];
+  // Tage nach Berliner Zeit: der Server läuft in UTC, sonst rutscht eine Schicht nach Mitternacht in den falschen Monat.
+  const inTime = (s: Shift) => netMs(s) >= 60_000 && berlinDateStr(s.startAt) >= from && berlinDateStr(s.startAt) <= to;
+  const here = (s: Shift) => (!company || (s.label || "").trim().toLowerCase() === at) && inTime(s);
+  // Ohne Firma gibt es niemanden, der freigibt: dort zählt jede beendete Schicht.
+  const shifts = perPerson
+    .flatMap((list) => (company ? effectiveApproved(list) : list.filter((s) => s.status === "done" && !s.correctsShiftId)))
+    .filter(here)
     .sort((a, b) => a.startAt.localeCompare(b.startAt));
+  const waiting = company && !pauschalItems ? perPerson.flat().filter((s) => s.status === "done" && s.approval?.status !== "freigegeben" && !s.importBatchId && here(s)).length : 0;
   if (!pauschalItems && !shifts.length) {
+    if (waiting) {
+      return NextResponse.json(
+        { error: `${waiting === 1 ? "Eine Schicht ist" : `${waiting} Schichten sind`} noch nicht freigegeben. Gib die Zeiten zuerst frei, dann entsteht die Rechnung.`, reason: "not-approved", waiting },
+        { status: 422 },
+      );
+    }
     return NextResponse.json(
       { error: company ? `Am Objekt „${contract.site || contract.client}" gibt es in diesem Zeitraum keine fertigen Schichten.` : "Keine abgeschlossenen Schichten in diesem Zeitraum." },
       { status: 422 },
@@ -144,7 +157,7 @@ async function runPost(req: Request) {
     createdAt: new Date().toISOString(),
   };
   await putJson(invoicePath(user.email, invoice.id), invoice);
-  return NextResponse.json({ invoice }, { status: 201 });
+  return NextResponse.json({ invoice, ...(waiting ? { waiting } : {}) }, { status: 201 });
 }
 
 /** status | delete | dueDate */

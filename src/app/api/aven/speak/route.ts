@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
+import { healthTalk } from "@/lib/ai/health";
 import { rateLimitOk } from "@/lib/ratelimit";
 import { currentUser } from "@/lib/session";
 import { BRAND_VOICE } from "@/lib/voice";
@@ -46,6 +47,8 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => ({}))) as { text?: unknown };
   const text = typeof body.text === "string" ? body.text.replace(/\s+/g, " ").trim().slice(0, 700) : "";
   if (!text) return NextResponse.json({ error: "Kein Text." }, { status: 400 });
+  // Wer krank ist, spricht nur die Stimme des Geräts aus: die App fällt bei jeder Absage von selbst darauf zurück.
+  if (healthTalk(text, ((await companyOfUser(me))?.sites || []).map((s) => s.name))) return NextResponse.json({ error: "Das spricht dein Gerät selbst." }, { status: 409 });
   if (!(await rateLimitOk(`speak:${user.email.toLowerCase()}`, 30, 10 * 60_000))) {
     return NextResponse.json({ error: "Gerade zu viele Ansagen. Bitte kurz warten." }, { status: 429 });
   }

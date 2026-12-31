@@ -11,10 +11,13 @@
  *  2. Modelle — drei Stufen, serverseitig konfiguriert statt verstreut:
  *     standard (Alltag, Fragen, Befehle), leicht (kurze Deutungen),
  *     tief (Planung, Berichte). Per Env überschreibbar.
+ *  Krankheit, Unfall und Schwangerschaft gehen nie hinaus: `callAnthropic` prüft jede Nachricht noch einmal (lib/ai/health.ts).
  *  3. Aufruf — `callAnthropic` ist der eine Weg zur API (Zeitlimit,
  *     Workspace-Kopf, ehrliche Fehler). Kein Modellaufruf außerhalb von
  *     src/lib/ai/ (Ausnahme: der ältere Bon-Scan nutzt hier die Modell-ID).
  */
+
+import { carriesHealth, type HealthGuard } from "./health";
 
 const KEY_NAMES = [
   "ANTHROPIC_API_KEY",
@@ -171,7 +174,11 @@ export async function callAnthropic(opts: {
   timeoutMs?: number;
   /** Messen: wem und wofür der Aufruf gezählt wird (Tokens, Kosten). */
   meter?: { companyId: string; kind: import("./usage").UsageKind };
+  /** Objektnamen der Firma und, bei allgemeinen Texten, die Namen im Team (lib/ai/health.ts). Ohne Angabe gilt die strengste Prüfung. */
+  guard?: HealthGuard;
 }): Promise<AnthropicResult> {
+  // Letzte Sperre vor dem Netz. Die Wege davor antworten schon freundlicher; hier geht einfach nichts hinaus.
+  if (carriesHealth(opts.body.messages, opts.guard)) return { ok: false, status: 451, error: "Darin steht etwas zu Krankheit oder Unfall. Das geht an kein Sprachmodell." };
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), opts.timeoutMs ?? 45_000);
   try {

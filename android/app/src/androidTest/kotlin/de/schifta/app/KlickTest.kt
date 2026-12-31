@@ -33,6 +33,8 @@ class KlickTest {
     private var taps = 0
     private val done = sortedSetOf<String>()
     private val screens = mutableSetOf<String>()
+    private val walked = mutableSetOf<String>()
+    private var tabs = emptyList<String>()
     private val found = mutableListOf<String>()
 
     private val never = listOf("Abmelden", "Konto löschen", "Demo beenden", "Demo verlassen", "Anrufen")
@@ -45,8 +47,9 @@ class KlickTest {
     @Test fun leitung() = run("leitung", "Als Leitung ansehen", listOf("Heute", "Team", "Objekte", "Plan", "Mehr"))
     @Test fun mitarbeit() = run("mitarbeit", "Als Mitarbeiter ansehen", listOf("Heute", "Aufgaben", "Plan", "Chat", "Mehr"))
 
-    private fun run(name: String, door: String, tabs: List<String>) {
+    private fun run(name: String, door: String, all: List<String>) {
         role = name
+        tabs = all
         if (Build.VERSION.SDK_INT >= 33) context.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList.forLanguageTags("de-DE")
         Thread.sleep(1_500)
         launch()
@@ -122,50 +125,74 @@ class KlickTest {
     // Gehen
 
     private fun walk(path: List<String>, depth: Int) {
-        var here = page() ?: return
-        val start = here.sign
+        val start = page()?.sign ?: return
         if (screens.add(start.take(160))) shot(path.joinToString(" › "))
-        check(here, path)
-        repeat(if (depth == 0) 7 else 4) {
-            for (k in here.keys) {
-                if (System.currentTimeMillis() > stop) return
-                val id = path.joinToString("/") + "/" + k.label.filter { !it.isDigit() }
-                if (never.any { k.label.contains(it) } || k.label in back || !done.add(id)) continue
-                if (depth == 0 && k.at.centerY() > device.displayHeight * 0.9) continue
-                tap(k); taps++
-                Thread.sleep(1_000); system()
-                val way = path + k.label
-                if (!alive(way)) { tab(path[0]); return }
+        page()?.let { check(it, path) }
+        var scrolls = 0
+        while (System.currentTimeMillis() < stop) {
+            val here = page() ?: return
+            // Immer frisch lesen: nach einem Weg hin und zurück liegen die Tasten woanders.
+            val k = here.keys.firstOrNull { k ->
+                never.none { k.label.contains(it) } && k.label !in back && !(k.at.centerY() > device.displayHeight * 0.88 && bar(here)) && id(path, k) !in done
+            }
+            if (k == null) {
+                if (scrolls++ >= (if (depth == 0) 7 else 4)) return
+                val before = here.keys.map { it.label }
+                val x = device.displayWidth / 2
+                device.swipe(x, device.displayHeight * 72 / 100, x, device.displayHeight * 28 / 100, 20)
+                Thread.sleep(700)
+                if (!alive(path) || page()?.keys?.map { it.label } == before) return
+                continue
+            }
+            done.add(id(path, k)); tap(k); taps++
+            Thread.sleep(1_000); system()
+            val way = path + k.label
+            if (alive(way)) {
                 val now = page() ?: continue
                 check(now, way)
                 if (same(now.sign, start)) continue
-                if (depth < 3) walk(way, depth + 1) else if (screens.add(now.sign.take(160))) shot(way.joinToString(" › "))
-                if (!returnHome(start, path)) return
+                // Dieselbe Seite über einen anderen Weg: einmal ansehen genügt.
+                if (depth < 3 && walked.add(now.sign.take(160))) walk(way, depth + 1) else if (screens.add(now.sign.take(160))) shot(way.joinToString(" › "))
             }
-            if (System.currentTimeMillis() > stop) return
-            val before = here.keys.map { it.label }
-            val x = device.displayWidth / 2
-            device.swipe(x, device.displayHeight * 72 / 100, x, device.displayHeight * 28 / 100, 20)
-            Thread.sleep(700)
-            if (!alive(path)) return
-            val next = page() ?: return
-            if (next.keys.map { it.label } == before) return
-            here = next
+            if (!returnHome(start, path)) return
         }
     }
 
+    private fun id(path: List<String>, k: Key) = path.joinToString("/") + "/" + k.label.filter { !it.isDigit() }
+
+    /** Die Leiste unten ist zu sehen: Hauptseite oder Unterseite, von hier kommt man überall hin. */
+    private fun bar(p: Page) = p.keys.count { k -> k.at.centerY() > device.displayHeight * 0.88 && tabs.any { k.label.startsWith(it) } } >= 3
+
+    /** Zurück dorthin, woher der Tipp kam. Ohne die Leiste unten muss die Zurück-Taste aus der Seite führen, sonst ist es eine Sackgasse. */
     private fun returnHome(sign: String, path: List<String>): Boolean {
-        repeat(5) {
-            if (!alive(path)) return false
+        repeat(6) {
+            if (!alive(path)) return reopen(path)
             val p = page() ?: return false
             if (same(p.sign, sign)) return true
+            if (bar(p)) return reopen(path)
             device.pressBack()
             Thread.sleep(900); system()
         }
-        if (page()?.let { same(it.sign, sign) } == true) return true
+        if (page()?.let { bar(it) } == true) return reopen(path)
         note("KEIN WEG ZURÜCK", page()?.words?.take(4)?.joinToString(", ").orEmpty(), path); shot("kein-zurueck")
-        launch(); tab(path[0])
-        return false
+        launch()
+        return reopen(path)
+    }
+
+    /** Den Weg noch einmal gehen. */
+    private fun reopen(path: List<String>): Boolean {
+        if (!tab(path[0])) return false
+        for (label in path.drop(1)) {
+            var k = page()?.keys?.firstOrNull { it.label == label }
+            var i = 0
+            while (k == null && i++ < 4) {
+                val x = device.displayWidth / 2
+                device.swipe(x, device.displayHeight * 72 / 100, x, device.displayHeight * 28 / 100, 20); Thread.sleep(700)
+                k = page()?.keys?.firstOrNull { it.label == label }
+            }
+            tap(k ?: return false); Thread.sleep(1_200); system()
+        }
+        return true
     }
 
     private fun tab(name: String): Boolean {

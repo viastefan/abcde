@@ -120,5 +120,12 @@ export function withinWindows(
 ): boolean {
   if (!windows || windows === "off" || windows.length === 0) return false;
   const end = endTime || startTime;
-  return windows.some((w) => startTime >= w.from && end <= w.to);
+  // Über Mitternacht (22:00 bis 06:00): das Fenster muss bis zum Ende des Tages reichen oder selbst über die Nacht gehen.
+  const night = Boolean(endTime) && end <= startTime;
+  return windows.some((w) => {
+    const late = w.to <= w.from;
+    if (startTime < w.from) return false;
+    if (night) return late ? end <= w.to : w.to >= "23:59";
+    return late || end <= w.to;
+  });
 }

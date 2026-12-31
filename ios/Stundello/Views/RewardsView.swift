@@ -84,7 +84,9 @@ struct RewardsView: View {
     @State private var me: GameMe?
     @State private var loaded = false
     @State private var busyId: String?
-    @State private var message: String?
+    @State private var failed = false
+    /// Fenster vor dem Einlösen: was es kostet und was dann passiert.
+    @State private var asking: ApproveAsk?
     @State private var burst = 0
     @State private var trophy: GameTrophy?
     @State private var allEntries = false
@@ -95,17 +97,19 @@ struct RewardsView: View {
                 if let me {
                     if me.enabled == false {
                         Card { Text(T("Belohnungen sind in deiner Firma ausgeschaltet.")).font(Typo.body).foregroundStyle(Palette.soft) }
+                        if leads { RewardsLead(changed: { await load() }) }
                     } else {
                         film(me)
-                        if let m = message { Text(m).font(.pt(15, .semibold)).foregroundStyle(Palette.live) }
                         if let st = me.stations?.items, !st.isEmpty { path(st) }
-                        rewardsSection(me)
+                        // Die Leitung legt Prämien an und entscheidet Anfragen hier; einlösen kann, wem die Firma nicht gehört.
+                        if leads { RewardsLead(changed: { await load() }) }
+                        if state.company?.company?.id != nil, !leads || (state.company?.isOwner != true && !(me.rewards?.items ?? []).isEmpty) { rewardsSection(me) }
                         trophiesSection(me)
                         if let b = me.bonuses?.items, !b.isEmpty { bonusSection(b) }
                         ledgerSection(me)
                     }
-                } else if loaded {
-                    Card { Text(T("Gerade nicht erreichbar. Zieh zum Aktualisieren.")).font(Typo.body).foregroundStyle(Palette.soft) }
+                } else if loaded, failed {
+                    LoadFailed { Task { await load() } }.containerRelativeFrame(.vertical, alignment: .center) { h, _ in h * 0.8 }
                 } else {
                     SkeletonCards(count: 3, height: 130)
                 }
@@ -121,11 +125,15 @@ struct RewardsView: View {
             await load()
         }
         .sensoryFeedback(.success, trigger: burst)
+        .approveSheet($asking)
         .sheet(item: $trophy) { TrophySheet(trophy: $0).presentationDetents([.height(380)]).schiftaSheet() }
     }
 
+    private var leads: Bool { state.lens == .admin && state.company?.company != nil }
+
     private func load() async {
-        if let r: GameMe = try? await state.api.get("api/game/me", cacheKey: "game") { withAnimation(.schifta) { me = r } }
+        do { let r: GameMe = try await state.api.get("api/game/me", cacheKey: "game"); withAnimation(.schifta) { me = r }; failed = false }
+        catch { failed = me == nil && !(error is CancellationError); state.handle(error) }
         loaded = true
     }
 
@@ -208,7 +216,10 @@ struct RewardsView: View {
                 }
                 .padding(18).cardGround(26)
             }
-            ForEach(rewards) { r in ticket(r, have: have, pending: mine.contains { $0.title == r.title && $0.status == "angefragt" }) }
+            // Nur die erste einlösbare Prämie trägt die blaue Taste, die anderen sind grau.
+            let open = rewards.filter { r in !mine.contains { $0.title == r.title && $0.status == "angefragt" } }
+            let first = open.first { have >= ($0.cost ?? 0) }?.id
+            ForEach(rewards) { r in ticket(r, have: have, pending: !open.contains { $0.id == r.id }, main: r.id == first) }
             if !mine.isEmpty {
                 VStack(spacing: 0) {
                     ForEach(mine) { r in
@@ -227,7 +238,7 @@ struct RewardsView: View {
     }
 
     /// Eine Prämie als Gutschein: links der Preis auf Farbe, rechts, was man bekommt, dazwischen die Abrisskante.
-    private func ticket(_ r: GameReward, have: Int, pending: Bool) -> some View {
+    private func ticket(_ r: GameReward, have: Int, pending: Bool, main: Bool) -> some View {
         let cost = r.cost ?? 0, can = have >= cost && !pending
         return HStack(spacing: 0) {
             VStack(spacing: -1) {
@@ -243,9 +254,10 @@ struct RewardsView: View {
                 }
                 .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 if can {
-                    Button { redeem(r) } label: {
-                        Group { if busyId == r.id { ProgressView().tint(.white) } else { Text(T("Einlösen")) } }
-                            .font(.pt(15, .semibold)).foregroundStyle(.white).padding(.horizontal, 18).frame(minWidth: 96).frame(height: 38).background(PageTone.points.gradient, in: Capsule())
+                    Button { Haptics.tap(); asking = ask(r, have: have) } label: {
+                        Group { if busyId == r.id { ProgressView().tint(main ? Palette.startGlyph : Palette.ink) } else { Text(T("Einlösen")) } }
+                            .font(.pt(15, .semibold)).foregroundStyle(main ? Palette.startGlyph : Palette.ink).padding(.horizontal, 18).frame(minWidth: 96).frame(height: 38)
+                            .background(main ? Palette.key : AnyShapeStyle(Palette.fill), in: Capsule())
                     }
                     .buttonStyle(PressStyle()).disabled(busyId != nil)
                 } else if pending {
@@ -345,14 +357,21 @@ struct RewardsView: View {
 
     private func sectionTitle(_ t: String) -> some View { Text(t).sectionHead() }
 
+    /// Vor dem Einlösen steht da, was es kostet. Abgebucht wird erst, wenn die Leitung zustimmt (so macht es der Server).
+    private func ask(_ r: GameReward, have: Int) -> ApproveAsk {
+        let cost = r.cost ?? 0
+        return ApproveAsk(title: T("„%@“ einlösen?", r.title ?? ""), rows: [(T("Kostet"), T("%d Punkte", cost)), (T("Danach hast du"), T("%d Punkte", max(0, have - cost)))],
+                          effects: [T("Deine Leitung bekommt Bescheid."), T("Stimmt sie zu, gehen die Punkte ab.")], button: T("Einlösen")) { redeem(r) }
+    }
+
     private func redeem(_ r: GameReward) {
+        guard busyId == nil else { return }
         busyId = r.id
         Task {
             defer { busyId = nil }
             do {
                 struct Res: Decodable { var available: Int? }
                 let _: Res = try await state.api.request("POST", "api/game/redeem", body: ["rewardId": r.id])
-                message = T("Angefragt. Dein Chef bestätigt es.")
                 burst += 1
                 await load()
             } catch { state.notice = state.handle(error) }
@@ -516,7 +535,7 @@ struct PointsChip: View {
         }
     }
 
-    /// Die Zahl groß, darunter die Stufe und was bis zur nächsten fehlt, rechts der Pokal in die Karte geprägt.
+    /// Die Zahl groß, darunter die Stufe und was bis zur nächsten fehlt, oben rechts der Pokal, angeschnitten.
     /// Ohne Balken und ohne Farbe (Stefan, 26.12.2026, 22:38: „viel geiler, Linie raus").
     private var card: some View {
         let lv = me?.level
@@ -531,13 +550,12 @@ struct PointsChip: View {
                 }
             }
             Spacer(minLength: 0)
-            SunkIcon(name: "pokal", size: 84)
         }
         .animation(.schifta, value: points)
-        .padding(.horizontal, 4)
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardGround(22)
+        .padding(.leading, 20).padding(.vertical, 16).padding(.trailing, 92)
+        .frame(maxWidth: .infinity, minHeight: 112, alignment: .leading)
+        // Der Pokal ragt oben rechts zu einem Viertel über den Rand wie auf allen großen Karten (E1, Stefan, 28.12.2026, 15:35).
+        .background { SunkGround().cutMark(112, radius: Metrics.cardRadius) { SunkIcon(name: "pokal", size: 112) } }
         .contentShape(Rectangle())
     }
 }

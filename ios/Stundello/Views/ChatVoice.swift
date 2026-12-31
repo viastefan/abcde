@@ -69,7 +69,8 @@ final class VoiceRecorder: ObservableObject {
     /// Beendet die Aufnahme. Mit `keep` kommt die Datei samt Dauer zurück, sonst wird sie verworfen.
     func stop(keep: Bool) -> (file: ChatDraftFile, secs: Int)? {
         guard on, let r = recorder else { return nil }
-        let length = r.currentTime
+        // Hat ein Anruf die Aufnahme angehalten, meldet das System 0: dann gilt die zuletzt gezeigte Dauer, sonst ginge sie verloren.
+        let length = max(r.currentTime, Double(secs))
         r.stop()
         release()
         defer { try? FileManager.default.removeItem(at: url) }
@@ -191,7 +192,7 @@ struct ChatVoiceNote: View {
             }
             VStack(alignment: .leading, spacing: 5) {
                 Text(T("Sprachnachricht")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                if foreign { Text(T("Im Browser anhören")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
+                if foreign { Text(T("Im Browser anhören")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading) }
                 else if bad { Text(T("Lässt sich hier nicht abspielen")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2) }
                 else { bar }
             }

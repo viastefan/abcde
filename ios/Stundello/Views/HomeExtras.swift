@@ -386,7 +386,7 @@ struct NewsStrip: View {
         guard state.lens == .admin, items.contains(where: { $0.ref?.type == "time" }) else { return }
         struct Times: Decodable { var times: LossyList<ApprovalsView.Row>? }
         if let r: Times = try? await state.api.get("api/admin/times") {
-            clean = Set((r.times?.items ?? []).filter { $0.approval == nil && $0.endAt != nil && $0.own != true && $0.check != nil && $0.hints.isEmpty }.map(\.id))
+            clean = Set((r.times?.items ?? []).filter { $0.approval == nil && $0.endAt != nil && $0.own != true && $0.check != nil && !$0.flagged }.map(\.id))
             var why: [String: String] = [:]
             for t in r.times?.items ?? [] where t.approval == nil && t.flagged { why[t.id] = t.check?.findings.first ?? "" }
             odd = why
@@ -472,7 +472,7 @@ struct PlanNews: View {
                 }
                 .font(.pt(14, .semibold)).lineLimit(1)
                 Text(plan.place ?? plan.title ?? title).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(1)
-                Text(time).font(.pt(15, .medium)).foregroundStyle(Palette.soft).strikethrough(gone).lineLimit(1)
+                Text(time).font(.pt(15, .medium)).foregroundStyle(Palette.soft).strikethrough(gone).lineLimit(2).multilineTextAlignment(.leading)
             }
             Spacer(minLength: 0)
             if let p = plan.place, !p.isEmpty, !gone { SitePhotoBadge(name: p, size: 44) }
@@ -631,7 +631,7 @@ struct EmployerCard: View {
         if let name = state.company?.company?.name, !name.isEmpty {
             // Überschrift wie bei „Objekte", darunter eine flache Karte: Firma, dann wer erreichbar ist (Stefan, 26.12.2026, 08:30).
             VStack(alignment: .leading, spacing: Metrics.headingGap) {
-                Text(state.lens == .admin ? T("Leitung") : T("Arbeitgeber")).sectionHead()
+                Text(state.lens == .admin ? T("Leitung") : T("Arbeitgeber")).sectionHead().homeHead(.firma)
                 VStack(alignment: .leading, spacing: 16) {
                     if leads.isEmpty { Text(name).font(.pt(20, .semibold)).foregroundStyle(Palette.ink).lineLimit(1) }
                     ForEach(leads) { m in person(m, m.id == leads.first?.id ? name : nil) }

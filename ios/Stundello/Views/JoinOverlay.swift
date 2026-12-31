@@ -54,10 +54,10 @@ struct JoinOverlay: View {
     private var pair: some View {
         let otherMail = mine ? item.ref?.by : item.ref?.email
         let otherName = mine ? (item.ref?.byName ?? item.ref?.company ?? "") : (item.ref?.name ?? (item.body ?? "").components(separatedBy: " hat ").first ?? "")
-        return TimelineView(.animation(minimumInterval: 1 / 60)) { ctx in
-            let a = ctx.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3600) * 0.55
+        return TimelineView(.animation(minimumInterval: 1 / 60, paused: calm)) { ctx in
+            let a = calm ? 0 : ctx.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3600) * 0.55
             ZStack {
-                disc(Avatar(name: state.me?.name ?? "", size: 62, email: state.me?.email, live: false))
+                disc(Avatar(name: state.me?.name ?? "", size: 62, email: state.me?.email, opens: false, live: false))
                     .offset(x: CGFloat(cos(a)) * 30, y: CGFloat(sin(a)) * 12).zIndex(sin(a) > 0 ? 2 : 1)
                 disc(Avatar(name: otherName, size: 62, email: otherMail, opens: false, live: false))
                     .offset(x: CGFloat(cos(a + .pi)) * 30, y: CGFloat(sin(a + .pi)) * 12).zIndex(sin(a) > 0 ? 1 : 2)
@@ -96,7 +96,7 @@ struct JoinOverlay: View {
                 }
                 if f.more > 0 {
                     let a = turn + Double(f.shown.count) / Double(count) * 2 * Double.pi - Double.pi / 2
-                    disc(Text(verbatim: "+\(f.more)").font(.fixed(17, .bold)).foregroundStyle(Palette.soft).frame(width: size, height: size))
+                    disc(Text(verbatim: "+\(f.more)").font(.fixed(17, .bold)).foregroundStyle(Palette.soft).frame(width: size, height: size).background(Palette.fill, in: Circle()))
                         .offset(x: CGFloat(cos(a)) * radius, y: CGFloat(sin(a)) * radius)
                 }
             }
@@ -107,15 +107,21 @@ struct JoinOverlay: View {
     }
 
     private func disc<V: View>(_ v: V) -> some View {
-        v.background(Palette.fill, in: Circle()).padding(3).background(Palette.paper, in: Circle()).shadow(color: .black.opacity(0.08), radius: 6, y: 3)
+        // Bilder nie mit hellem Rand, Figuren stehen frei (Stefan, 30.12.2026, 14:24 und 31.12.2026, 05:15). Tiefe nur über den Schatten.
+        v.shadow(color: .black.opacity(0.10), radius: 6, y: 3)
     }
 
     private func close() {
-        let id = item.id
+        let id = item.id, welcome = mine
         withAnimation(.schifta) { state.joinNews = nil }
         Task {
             _ = try? await state.api.raw("PATCH", "api/notifications", body: ["action": "read", "ids": [id]])
             await state.refreshBadges()
+            // Frisch dabei: gleich zeigen, was noch zu unterschreiben ist (J3).
+            if welcome {
+                await StartPapersStore.shared.load(state, force: true)
+                if (StartPapersStore.shared.data?.open ?? 0) > 0, state.noteTarget == nil { state.noteTarget = .before }
+            }
         }
     }
 }

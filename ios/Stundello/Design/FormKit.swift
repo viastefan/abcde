@@ -149,13 +149,15 @@ struct FaceChip: View {
     let name: String
     let email: String
     let on: Bool
+    /// Statt des Vornamens, wenn zwei gleich heißen („Stefan D.").
+    var label: String? = nil
     let go: () -> Void
     var body: some View {
         Button { Haptics.select(); withAnimation(.schifta) { go() } } label: {
             HStack(spacing: 8) {
-                // Weißer Rand, damit das Gesicht auch auf der gefüllten Kapsel steht. Oben, unten und links gleich viel Luft.
-                Avatar(name: name, size: 34, email: email)
-                Text(name.split(separator: " ").first.map(String.init) ?? name).font(Typo.strong).foregroundStyle(on ? Palette.pickedInk : Palette.ink).lineLimit(1)
+                // Oben, unten und links gleich viel Luft. Der Tipp wählt, auch auf dem Gesicht: er öffnet hier nie das Profil.
+                Avatar(name: name, size: 34, email: email, opens: false)
+                Text(label ?? name.split(separator: " ").first.map(String.init) ?? name).font(Typo.strong).foregroundStyle(on ? Palette.pickedInk : Palette.ink).lineLimit(1)
             }
             .padding(.leading, 4).padding(.trailing, 16).frame(height: 46)
             .background(on ? Palette.picked : Palette.fill, in: Capsule())
@@ -185,4 +187,23 @@ struct PickChip<Lead: View>: View {
 }
 extension PickChip where Lead == EmptyView {
     init(_ title: String, on: Bool, go: @escaping () -> Void) { self.init(title: title, on: on, go: go) { EmptyView() } }
+}
+
+// MARK: - Angefangenes behalten
+
+/// Blätter mit vielen Feldern: wischt man eines aus Versehen weg, steht beim nächsten Öffnen alles wieder da (eine Stunde lang).
+/// Nur im Arbeitsspeicher und je Konto, nie auf der Platte: Unfall und Formulare sind persönlich.
+@MainActor
+enum Unsent {
+    private static var box: [String: (at: Date, value: Any)] = [:]
+    private static func key(_ what: String) -> String { (AppState.current?.me?.email.lowercased() ?? "") + "|" + what }
+
+    static func keep<T>(_ what: String, _ value: T?) {
+        if let value { box[key(what)] = (at: Date(), value: value) } else { box[key(what)] = nil }
+    }
+
+    static func take<T>(_ what: String, as type: T.Type) -> T? {
+        guard let hit = box[key(what)], Date().timeIntervalSince(hit.at) < 3600 else { return nil }
+        return hit.value as? T
+    }
 }

@@ -11,7 +11,7 @@ import { useT } from "@/lib/i18n/client";
  * Daten: GET /api/admin/protocol/feed.
  */
 type Item = { id: string; at: string; area: string; text: string; name: string; email: string; no?: number; seal?: string };
-type Feed = { chain: { valid: boolean; count: number; since: string | null }; counts: Record<string, number>; people: { email: string; name: string; n: number }[]; items: Item[]; next: string | null };
+type Feed = { chain: { valid: boolean; count: number; since: string | null; brokenSeq?: number; brokenAt?: string }; counts: Record<string, number>; people: { email: string; name: string; n: number }[]; items: Item[]; next: string | null };
 
 const P = (d: ReactNode) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{d}</svg>;
 const AREAS: { id: string; color: string; icon: ReactNode }[] = [
@@ -93,7 +93,7 @@ export default function ProtocolFeed() {
           <h3>{t(ok ? "pr.ok" : "pr.bad")}</h3>
           <p>{t("pr.count", { n: feed.chain.count })}{feed.chain.since ? `, ${t("pr.since", { d: new Date(feed.chain.since).toLocaleDateString(loc, { day: "numeric", month: "long", year: "numeric" }) })}` : ""}</p>
         </div>
-        <p className="prf-why">{t(ok ? "pr.why" : "pr.whyBad")}</p>
+        <p className="prf-why">{t(ok ? "pr.why" : "pr.whyBad")}{!ok && feed.chain.brokenSeq ? ` ${t("pr.from", { n: feed.chain.brokenSeq, d: feed.chain.brokenAt ? new Date(feed.chain.brokenAt).toLocaleString(loc, { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "" })}.` : ""}</p>
       </div>
 
       <div className="prf-bar">

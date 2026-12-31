@@ -161,7 +161,8 @@ struct GlanceProvider: TimelineProvider {
         var dates = [now]
         if let g, g.phase == .soon {
             let night = Calendar.current.startOfDay(for: now).addingTimeInterval(86_400)
-            dates += [night, night.addingTimeInterval(86_400), g.until].compactMap { $0 }.filter { $0 > now }.sorted()
+            // Und zehn Minuten vor dem Beginn: ab da steht „Schicht starten" da.
+            dates += [night, night.addingTimeInterval(86_400), g.at?.addingTimeInterval(-600), g.until].compactMap { $0 }.filter { $0 > now }.sorted()
         }
         completion(Timeline(entries: dates.map { GlanceEntry(date: $0, glance: g) }, policy: .after(now.addingTimeInterval(1800))))
     }
@@ -183,10 +184,10 @@ private struct GlanceView: View {
         if let next = cal.date(byAdding: .day, value: 1, to: entry.date), cal.isDate(at, inSameDayAs: next) { return g.tomorrow ?? g.day }
         return g.date ?? g.day
     }
-    /// Die Taste „Schicht starten" nur für Kräfte und nur am Tag des Einsatzes.
+    /// Die Taste „Schicht starten" nur für Kräfte und erst, wenn der Einsatz wirklich starten darf: ab zehn Minuten vorher, wie in der App.
     private var canStart: Bool {
         guard let g, kind == .worker, g.phase == .soon, !old, let at = g.at else { return false }
-        return Calendar.current.isDate(at, inSameDayAs: entry.date)
+        return at.timeIntervalSince(entry.date) <= 600
     }
     private var link: URL {
         var c = URLComponents(string: "stundello://schicht")!

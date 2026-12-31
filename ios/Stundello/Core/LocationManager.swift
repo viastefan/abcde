@@ -143,7 +143,7 @@ extension View {
             }
             Button(T("Abbrechen"), role: .cancel) {}
         } message: {
-            Text(T("Ohne Standort startet keine Schicht. Deine Firma verlangt ihn beim Start. Erfasst wird ein Punkt beim Start und einer beim Ende."))
+            Text(T("Ohne Standort startet keine Schicht. Deine Firma verlangt ihn beim Start."))
         }
     }
 }

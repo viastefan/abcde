@@ -1,4 +1,5 @@
 import AVFoundation
+import PhotosUI
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
@@ -48,6 +49,40 @@ private struct CameraPicker: UIViewControllerRepresentable {
             parent.dismiss()
         }
         func imagePickerControllerDidCancel(_ picker: UIImagePickerController) { parent.dismiss() }
+    }
+}
+
+/// Taste mit eigenem Aussehen für ein Bild: aufnehmen oder aus den Fotos wählen. Vorher öffnete die Kamera-Taste an Aufgaben und
+/// Beanstandungen nur die Mediathek, vor Ort ließ sich dort kein Foto machen (31.12.2026).
+struct PhotoMenu<Face: View>: View {
+    /// So viele Bilder dürfen höchstens noch dazu.
+    var most = 4
+    let take: ([UIImage]) -> Void
+    @ViewBuilder let face: () -> Face
+    @State private var camera = false
+    @State private var choosing = false
+    @State private var picks: [PhotosPickerItem] = []
+
+    var body: some View {
+        Menu {
+            Button { camera = true } label: { Label(T("Foto aufnehmen"), systemImage: "camera") }
+            Button { choosing = true } label: { Label(T("Aus Fotos wählen"), systemImage: "photo.on.rectangle") }
+        } label: { face() }
+        .buttonStyle(.plain)
+        .menuOrder(.fixed)
+        .accessibilityLabel(T("Foto hinzufügen"))
+        .photosPicker(isPresented: $choosing, selection: $picks, maxSelectionCount: max(1, most), matching: .images)
+        .onChange(of: picks) { _, items in if !items.isEmpty { Task { await load(items) } } }
+        .fullScreenCover(isPresented: $camera) { CameraView { image, _ in if let image { take([image]) } }.ignoresSafeArea() }
+    }
+
+    private func load(_ items: [PhotosPickerItem]) async {
+        var out: [UIImage] = []
+        for item in items {
+            if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) { out.append(image) }
+        }
+        picks = []
+        if !out.isEmpty { take(out) }
     }
 }
 
