@@ -90,3 +90,8 @@
 - [ ] M145 (11:08, zwei Bilder Apple-Developer-App „Discover") „Lass so wie hier die Wissens-Seite aussehen."
 - [ ] M146 (11:11, Bild Objekt „Tücher und Wischbezüge" / „Putzmittel") „Hier hast du nichts geändert. Außerdem will ich auch Tücher usw. zu Putzmittel rein packen, und da alle dargestellt, dann auch diese mit Foto scannen."
 - [ ] M147 (11:12, Bild Anmelden) „Login davor fand ich smoother irgendwie. Du solltest auch beide Buttons nebeneinander, nicht untereinander machen und nur mit Logo."
+- [ ] M148 (11:14, Bild Dein Profil, Feld Name) „Name lässt sich nicht löschen. Dann wichtig: nur alle 2 Wochen änderbar."
+- [ ] M149 (11:15, Bild Karte im Profil) „Karte im Free-Tarif grau färben. Je nach Tarif färben."
+- [ ] M150 (11:16, Bild Plan, „Ich, mit Volker" / „Volker, mit Ich") „Hier beim zweiten nie ‚mit' schreiben, sondern immer ‚und'."
+- [ ] M151 (11:16, Bild Suche über Nachrichten und Plan) „Suche buggt noch. Manchmal wird die Suchleiste nicht angezeigt. Immer wenn ich auf einen Vorschlag tippe, bleibt das Such-Ding kurz da und ruckelt. Es geht nicht smooth einfach raus."
+- [ ] M152 (11:18, Bild Team, Umschalter Team / Chat) „Die Tabs oben sind überall immer noch zu hoch, die waren davor kleiner. Liquid Glass darin wie ganz am Anfang, wie bei WhatsApp: konnte man ziehen, wurde geil animiert, ein bisschen größer. Jetzt sind sie grau, das darf nirgendwo grau sein in der gesamten App. Alle gleich machen."
