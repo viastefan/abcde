@@ -14,7 +14,7 @@ import s from "./docs.module.css";
  * die Kollektionen als weiße Karten auf Grau mit ihren Artikeln zum direkten Anklicken; drei oft gelesene Artikel mit Bild; am Ende die Support-Anfrage. Inhalt und Ziele sind die der bestehenden Docs (lib/docs.ts); die Artikel selbst bleiben die alten Seiten.
  * Die Anfrage geht an dieselbe Stelle wie Chat und Kontaktformular (/api/leads, Anliegen „support").
  */
-export type DocsGruppe = { id: string; titel: string; satz: string; seiten: { slug: string; titel: string; satz: string }[] };
+export type DocsGruppe = { id: string; titel: string; satz: string; seiten: { slug: string; titel: string; satz: string; /** ganzer Text, klein geschrieben, für die Suche */ text: string }[] };
 const ICO: Record<string, string> = { start: "home", umzug: "dokumente", alltag: "aufgaben", planung: "kalender", marktplatz: "objekte", betrieb: "team", technik: "schluessel", hilfe: "glocke" };
 const OFT: [string, string][] = [["erste-schritte", "falte-1"], ["schicht-starten", "falte-3"], ["plaene-mit-aven", "falte-2"]];
 const WORTE = ["Schicht", "Standort", "Code", "Stundenzettel", "Excel"];
@@ -86,7 +86,7 @@ export default function NeuDocs({ gruppen }: { gruppen: DocsGruppe[] }) {
   const [q, setQ] = useState("");
   const alle = useMemo(() => gruppen.flatMap((g) => g.seiten.map((p) => ({ ...p, gruppe: g.titel }))), [gruppen]);
   const wort = q.trim().toLowerCase();
-  const treffer = wort ? alle.filter((p) => `${p.titel} ${p.satz} ${p.gruppe}`.toLowerCase().includes(wort)).slice(0, 12) : [];
+  const treffer = wort ? alle.filter((p) => `${p.titel} ${p.satz} ${p.gruppe} ${p.text}`.toLowerCase().includes(wort)).slice(0, 12) : [];
   const oft = OFT.flatMap(([x, bild]) => { const p = alle.find((a) => a.slug === x); return p ? [{ ...p, bild }] : []; });
   return (
     <section className={s.docs}>

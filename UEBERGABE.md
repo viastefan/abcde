@@ -5,6 +5,15 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., vormittags (alle öffentlichen Unterseiten im neuen Stil; NICHT live)
+
+- **Alle Unterseiten der Website** liegen unter ihren echten Adressen im neuen Stil: preise, garantie, faq, konnektoren, sicherheit, vergleich, daten, ablauf, marktplatz, berufe, reinigung, gebaeudereinigung, wechsel, unternehmen, kontakt, download, newsletter, stundenzettel, feiertage, konto-loeschen, impressum, agb, datenschutz, blog (mit Beiträgen und Städten), docs (mit Kollektionen und Artikeln). Metadaten, strukturierte Daten, Anker und Schnittstellen sind geblieben. `/neu/x` leitet auf `/x` weiter.
+- **Baukasten:** `src/components/neu/Seite.tsx` (Kopf, Bühne, Abschnitt, Karten, Fragen), `Film.tsx` (Szenen mit Reitern statt klebender Scrollstrecken), `Lesen.tsx` (Verzeichnis, Lesespalte, Bilder, Beitragskarten). Jede Seite hat ihre eigene Szene: Rechner für den Preis, Prüfkette zum Kaputtmachen, Schieber alt/neu, Datenweg mit Schalter, Scheibe zum Wischen, Marktplatz mit Karte, Umzug aus Excel, Stundenzettel zum Ausfüllen, Feiertage nach Bundesland.
+- **Formulare:** Kontakt und Support gehen an `/api/leads`, Newsletter an `/api/newsletter`, wie bisher. Links auf `/kontakt` öffnen weiter das Fenster „Anfrage"; wer die Adresse direkt aufruft, bekommt das Formular auf der Seite. `/kontakt?thema=wechsel-check` wählt das Anliegen vor.
+- **Drucken** (`Zettel.tsx`): die alten Druckregeln der Website blenden alles außer `.szt-blatt` aus, die Klasse muss am Blatt bleiben. Muss auf eine Seite A4 passen, auch mit 31 Tagen.
+- **Nicht angefasst:** App, Betreiber-Bereich, `/r/…` (nur Aussehen), Demo. Die abgelösten alten Bausteine unter `src/components/site` und in den alten Stil-Dateien liegen noch da; aufräumen, wenn die neue Seite live ist.
+- **Offen:** live stellen (Sperre in Vercel, braucht Stefans Freigabe: `bash scripts/live.sh --sperre-auf`).
+
 ## Stand 31.12., morgens (Nello in 3D, KI-Seite, Funktionen, Handy-Menü; NICHT live)
 
 - **Nello ist eine bewegte 3D-Figur** (`src/lib/nello3d.ts`, Bauteil `NelloRaum.tsx`). Netze und Bilder liegen in `public/media/nello` und kommen aus den freigestellten Bildern über `python3 scripts/nello-netz.py`. Fünf Figuren: weiß, Anzug, Hut, Schürze, Wagen. Regeln von Stefan: genau zwei schwarze Augen, **nie ein Mund**, kein Kasten um die Figur, ruhig schweben. Spricht, hört oder lädt er, ist das Zeichen die blaue Welle (`NelloSeide`), in Beispielgesprächen steht nur die Welle. Laden: `NelloDenkt` („Schaut in den Plan", Welle wird zu drei Punkten, Silber läuft durch).
