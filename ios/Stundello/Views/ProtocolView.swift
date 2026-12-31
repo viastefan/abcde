@@ -6,7 +6,8 @@ import UIKit
 // und Suche. Server: GET /api/admin/protocol/feed. Web: ProtocolFeed.tsx.
 
 struct ProtocolFeed: Decodable {
-    struct Chain: Decodable { var valid: Bool?; var count: Int?; var since: String? }
+    /// Bei einem Bruch: ab welchem Eintrag, wann der war und ob davor etwas fehlt („luecke") oder er selbst geändert wurde („inhalt").
+    struct Chain: Decodable { var valid: Bool?; var count: Int?; var since: String?; var brokenSeq: Int?; var brokenAt: String?; var broken: String? }
     struct Person: Decodable, Identifiable, Equatable { var email: String; var name: String; var n: Int?; var id: String { email } }
     struct Item: Decodable, Identifiable, Equatable {
         var id: String
@@ -40,6 +41,8 @@ struct ProtocolView: View {
     @State private var person = ""
     @State private var word = ""
     @State private var shown = false
+    /// Sprung zum gebrochenen Eintrag: die Liste beginnt dort.
+    @State private var from: String?
     @State private var sharing: ShareFile?
 
     private struct Area { var id: String; var name: String; var symbol: String; var color: Color }
@@ -92,7 +95,7 @@ struct ProtocolView: View {
         }
         .sheet(item: $sharing) { ShareSheet(items: [$0.url]).presentationDetents([.medium, .large]) }
         .refreshable { await load() }
-        .task(id: area + "|" + person + "|" + word) {
+        .task(id: area + "|" + person + "|" + word + "|" + (from ?? "")) {
             if !word.isEmpty { try? await Task.sleep(nanoseconds: 300_000_000) }
             if !Task.isCancelled { await load() }
         }
@@ -102,27 +105,56 @@ struct ProtocolView: View {
 
     /// Weiß und in den Grund eingelassen statt der dunklen Karte (Stefan, 31.12.2026, 03:46). Farbe trägt nur das Schild.
     private var sealCard: some View {
-        let ok = chain?.valid ?? true
-        let tone = ok ? Palette.link : Palette.danger
+        // Solange nichts geladen ist, wird auch nichts behauptet.
+        let known = chain != nil, ok = chain?.valid ?? true
+        let tone = !known ? Palette.soft : ok ? Palette.link : Palette.danger
         return VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 14) {
-                Image(systemName: ok ? "checkmark.shield.fill" : "exclamationmark.shield.fill")
+                Image(systemName: !known ? "shield" : ok ? "checkmark.shield.fill" : "exclamationmark.shield.fill")
                     .font(.mark(28, .bold)).foregroundStyle(tone)
                     .frame(width: 58, height: 58).background(tone.opacity(0.1), in: Circle())
                     .scaleEffect(shown ? 1 : 0.7).animation(.spring(response: 0.5, dampingFraction: 0.6), value: shown)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(ok ? T("Lückenlos geprüft") : T("Hier stimmt etwas nicht")).font(.pt(22, .heavy)).tracking(-0.5).foregroundStyle(Palette.ink)
+                    Text(!known ? (failed ? T("Gerade nicht erreichbar") : T("Wird geprüft")) : ok ? T("Lückenlos geprüft") : T("Hier stimmt etwas nicht")).font(.pt(22, .heavy)).tracking(-0.5).foregroundStyle(Palette.ink)
                         .lineLimit(1).minimumScaleFactor(0.8)
-                    Text(sealLine).font(Typo.small).foregroundStyle(Palette.soft).contentTransition(.numericText())
+                    if known { Text(sealLine).font(Typo.small).foregroundStyle(Palette.soft).contentTransition(.numericText()) }
                 }
                 Spacer(minLength: 0)
             }
+            if known, !ok { breach } else {
             Text(ok ? T("Jeder Eintrag trägt eine Nummer und hängt am Eintrag davor. Ändert jemand etwas nachträglich, fällt es hier auf.") : T("Ein Eintrag wurde nachträglich verändert oder entfernt."))
                 .font(Typo.small).foregroundStyle(ok ? Palette.soft : Palette.danger).fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)
         .cardGround(26).environment(\.onCard, true)
         .onAppear { shown = true }
+    }
+    /// Ab welchem Eintrag es nicht mehr stimmt (Prüfung 31.12.2026, 6.13), mit dem Weg dorthin.
+    private var breach: some View {
+        let why = chain?.broken == "luecke" ? T("Davor fehlt ein Eintrag oder die Reihenfolge wurde geändert.") : chain?.broken == "inhalt" ? T("Dieser Eintrag wurde nachträglich geändert.") : T("Ein Eintrag wurde nachträglich verändert oder entfernt.")
+        return VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                if let no = chain?.brokenSeq {
+                    Text(T("Ab Eintrag Nr. %d", no) + (chain?.brokenAt.map { ", " + Say.stamp($0) } ?? "")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                }
+                Text(why).font(Typo.small).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.danger.opacity(0.10), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            if chain?.brokenAt != nil {
+                Button { Haptics.tap(); jump() } label: {
+                    Text(from == nil ? T("Zum Eintrag") : T("Alles zeigen")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+                        .frame(maxWidth: .infinity, minHeight: 44).background(Palette.fill, in: Capsule())
+                }
+                .buttonStyle(PressStyle())
+            }
+        }
+    }
+    /// Der Server liefert, was vor einem Zeitpunkt liegt: eine Sekunde nach dem Eintrag steht er ganz oben.
+    private func jump() {
+        guard from == nil, let at = ISODate.parse(chain?.brokenAt) else { withAnimation(.schifta) { from = nil }; return }
+        withAnimation(.schifta) { area = ""; person = ""; word = ""; from = ISODate.string(at.addingTimeInterval(1)) }
     }
     private var sealLine: String {
         let n = T("%d Einträge", chain?.count ?? 0)
@@ -201,8 +233,12 @@ struct ProtocolView: View {
         }
         .transition(.opacity)
     }
+    private func numberLine(_ no: Int, _ seal: String, _ cut: Bool) -> String {
+        let base = T("Nr. %d", no) + " · " + String(seal.prefix(6))
+        return cut ? base + " · " + T("ab hier unterbrochen") : base
+    }
     private func row(_ e: ProtocolFeed.Item, last: Bool) -> some View {
-        let a = look(e.area)
+        let a = look(e.area), cut = chain?.valid == false && e.no != nil && e.no == chain?.brokenSeq
         return HStack(alignment: .top, spacing: 14) {
             // Ruhiger: Zeichen auf zarter Fläche statt buntem Kreis, Text in normaler Stärke, Uhrzeit rechts, Nummer klein darunter (Stefan, 30.12.2026, 03:49).
             Image(systemName: a.symbol).font(.mark(14, .semibold)).foregroundStyle(a.color)
@@ -215,7 +251,8 @@ struct ProtocolView: View {
                 }
                 Text(e.text).font(.pt(15, .regular)).foregroundStyle(Palette.ink).lineSpacing(2).fixedSize(horizontal: false, vertical: true).textMenu(e.text)
                 if let no = e.no, let seal = e.seal {
-                    Text(T("Nr. %d", no) + " · " + String(seal.prefix(6))).font(.pt(14, .medium)).monospaced().foregroundStyle(Palette.faint)
+                    Text(numberLine(no, seal, cut)).font(.pt(14, cut ? .bold : .medium)).monospaced().foregroundStyle(cut ? Palette.danger : Palette.faint)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             Spacer(minLength: 0)
@@ -235,7 +272,7 @@ struct ProtocolView: View {
         if !area.isEmpty { q["area"] = area }
         if !person.isEmpty { q["person"] = person }
         if !word.isEmpty { q["q"] = word }
-        if let before { q["before"] = before }
+        if let before = before ?? from { q["before"] = before }
         return q
     }
     private func load() async {
@@ -248,14 +285,22 @@ struct ProtocolView: View {
             }
         } catch {
             if Task.isCancelled { return }
-            failed = true; loaded = true
+            withAnimation(.schifta) { failed = true; loaded = true }
+            // Steht schon etwas da, sagt eine Meldung, dass es der letzte Stand ist.
+            if !items.isEmpty { state.notice = state.handle(error) }
         }
     }
     private func loadMore() async {
         guard let n = next, !more else { return }
         more = true
         defer { more = false }
-        guard let r: ProtocolFeed = try? await state.api.get("api/admin/protocol/feed", query: query(n)) else { next = nil; return }
+        let r: ProtocolFeed
+        do { r = try await state.api.get("api/admin/protocol/feed", query: query(n)) }
+        catch {
+            // Beim Scrollen abgebrochen heißt nicht zu Ende: dann bleibt der Weg zum Rest offen.
+            if !Task.isCancelled { let text = state.handle(error); if !text.isEmpty { state.notice = text; next = nil } }
+            return
+        }
         let have = Set(items.map(\.id))
         items += (r.items?.items ?? []).filter { !have.contains($0.id) }
         next = r.next

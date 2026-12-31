@@ -34,7 +34,8 @@ struct NoteMark: Equatable {
     }
 }
 
-/// Eine beendete Schicht: wer, wo, wie lange, was die Prüfung sagt, das Protokoll. Die Leitung gibt sie von hier frei.
+/// Eine beendete Schicht: wer, wo, wie lange, was die Prüfung sagt, das Protokoll. Die Leitung gibt sie von hier frei, schickt sie zurück
+/// oder fragt nach (Stefan, 30.12.2026, 03:29); die Person selbst korrigiert eine zurückgeschickte Zeit (`TimeFixSheet`).
 struct ShiftProofSheet: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
@@ -49,17 +50,25 @@ struct ShiftProofSheet: View {
         var netMinutes: Int?; var breakMinutes: Int?
         var breaks: LossyList<Pause>?
         var approval: Approval?; var check: ProtectionData.Check?; var note: String?; var own: Bool?
-        static func == (a: Row, b: Row) -> Bool { a.id == b.id && a.approval == b.approval && a.endAt == b.endAt && a.netMinutes == b.netMinutes }
+        var lines: [String: [Line]]? = nil
+        static func == (a: Row, b: Row) -> Bool { a.id == b.id && a.approval == b.approval && a.startAt == b.startAt && a.endAt == b.endAt && a.netMinutes == b.netMinutes && a.check == b.check }
     }
+    /// Eine geprüfte Einzelheit: Ort, Zeit, Pause, Aufgaben oder Meldung.
+    struct Line: Decodable, Hashable { var area: String?; var level: String?; var text: String }
     private struct Listing: Decodable { var times: LossyList<Row>? }
+    private struct Checked: Decodable { var check: ProtectionData.Check?; var lines: [String: [Line]]? }
+    private enum Mode { case rest, back, ask }
     private struct Ok: Decodable {}
 
     @State private var row: Row?
     @State private var loaded = false
+    @State private var offline = false
     @State private var busy = false
     @State private var error: String?
-    @State private var back = false
+    @State private var mode: Mode = .rest
     @State private var why = ""
+    @State private var question = ""
+    @State private var fixing: Shift?
     @State private var height: CGFloat = 460
 
     private var released: Bool { row?.approval?.status == "freigegeben" }
@@ -72,11 +81,21 @@ struct ShiftProofSheet: View {
     private var tone: TagTone { released ? .blue : returned || !findings.isEmpty ? .yellow : .green }
     private var word: String { released ? T("Freigegeben") : returned ? T("Zurückgegeben") : findings.isEmpty ? T("Erledigt") : T("Bitte ansehen") }
     private var canDecide: Bool { state.lens == .admin && row != nil && row?.approval == nil && row?.own != true && row?.endAt != nil }
+    private var mine: Bool { row?.userEmail.map { $0.lowercased() == (state.me?.email ?? "").lowercased() } ?? true }
+    private var canAsk: Bool { state.lens == .admin && row != nil && !mine }
+    /// Die eigene, zurückgeschickte Zeit: hier lässt sie sich ändern.
+    private var fixable: Shift? {
+        guard returned, mine, let r = row else { return nil }
+        return state.shifts.first { $0.id == r.id }
+    }
+    private func filled(_ t: String) -> Bool { t.trimmingCharacters(in: .whitespaces).count >= 3 }
+    private var footHeight: CGFloat { mode != .rest ? 110 : canDecide ? 170 : canAsk || fixable != nil ? 110 : 40 }
 
     var body: some View {
         FootScroll {
             VStack(alignment: .leading, spacing: 16) {
                 if let r = row { content(r) }
+                else if loaded, offline { EmptyState(symbol: "wifi.slash", title: T("Gerade nicht erreichbar"), text: T("Schließ das Blatt und versuch es gleich noch einmal.")) }
                 else if loaded { EmptyState(symbol: "clock", title: T("Schicht nicht gefunden"), text: T("Sie wurde vielleicht gelöscht oder korrigiert.")) }
                 else { ProgressView().frame(maxWidth: .infinity, minHeight: 200) }
                 if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Palette.danger.opacity(0.10), in: RoundedRectangle(cornerRadius: 18, style: .continuous)) }
@@ -84,18 +103,35 @@ struct ShiftProofSheet: View {
             .padding(.horizontal, Metrics.pagePadding).padding(.top, Metrics.gripSpace).padding(.bottom, 12)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         } foot: {
-            if canDecide {
-                if back {
-                    PrimaryButton(title: T("Zurückschicken"), isLoading: busy, isEnabled: why.trimmingCharacters(in: .whitespaces).count >= 3, solid: true) { decide("zurueck") }
-                } else {
-                    PrimaryButton(title: T("Zeit freigeben"), isLoading: busy, solid: true) { decide("freigegeben") }
-                    QuietButton(title: T("Zurückschicken")) { withAnimation(.schifta) { back = true } }
+            switch mode {
+            case .back:
+                HStack(spacing: 10) {
+                    QuietButton(title: T("Abbrechen")) { turn(.rest) }
+                    PrimaryButton(title: T("Senden"), isLoading: busy, isEnabled: filled(why), solid: true) { decide("zurueck") }
+                }
+            case .ask:
+                HStack(spacing: 10) {
+                    QuietButton(title: T("Abbrechen")) { turn(.rest) }
+                    PrimaryButton(title: T("Senden"), isLoading: busy, isEnabled: filled(question), solid: true) { ask() }
+                }
+            case .rest:
+                if canDecide {
+                    PrimaryButton(title: findings.isEmpty ? T("Zeit freigeben") : T("Trotzdem freigeben"), isLoading: busy, solid: true) { decide("freigegeben") }
+                    HStack(spacing: 10) {
+                        if canAsk { QuietButton(title: T("Nachfragen")) { turn(.ask) } }
+                        QuietButton(title: T("Zurückschicken")) { turn(.back) }
+                    }
+                } else if let s = fixable {
+                    PrimaryButton(title: T("Zeit korrigieren"), solid: true) { fixing = s }
+                } else if canAsk {
+                    QuietButton(title: T("Nachfragen")) { turn(.ask) }
                 }
             }
         }
         .sheetGround()
-        .presentationDetents([.height(min(780, height + (canDecide ? (back ? 110 : 170) : 40)))])
+        .presentationDetents([.height(min(780, height + footHeight))])
         .task { await load() }
+        .sheet(item: $fixing, onDismiss: { Task { await load() } }) { s in TimeFixSheet(shift: s).presentationDetents([.fraction(0.76), .large]).schiftaSheet() }
     }
 
     @ViewBuilder private func content(_ r: Row) -> some View {
@@ -125,12 +161,14 @@ struct ShiftProofSheet: View {
         if let b = r.breakMinutes, b > 0 { line("cup.and.saucer.fill", T("Pause"), ShiftCard.brief(b)) }
         if released, let by = r.approval?.byName { line("checkmark", T("Freigegeben von"), by) }
         if returned, let c = r.approval?.comment, !c.isEmpty { block([c], .yellow) }
-        if !released {
-            if findings.isEmpty { line("checkmark", T("Prüfung"), T("Passt zum Plan")) } else { block(findings, .yellow) }
-        }
         if let n = r.note, !n.isEmpty { Text("„" + n + "“").font(Typo.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4) }
-        if back {
-            TextField(T("Was soll geändert werden?"), text: $why, axis: .vertical).lineLimit(2...6).fieldStyle().transition(.opacity)
+        // Nur sagen, was wirklich geprüft wurde: ohne Prüfung steht hier nichts.
+        if let c = r.check { checked(c, ProtectionData.Check.pick(r.lines) ?? []) }
+        if mode == .back {
+            TextField(T("Was soll geändert werden?"), text: $why, axis: .vertical).lineLimit(2...8).fieldStyle().transition(.opacity)
+        }
+        if mode == .ask {
+            TextField(T("Frage an %@", (r.userName ?? "").components(separatedBy: " ").first ?? ""), text: $question, axis: .vertical).lineLimit(2...8).fieldStyle().transition(.opacity)
         }
         if r.endAt != nil {
             ProtocolKey(id: r.id, email: r.userEmail, day: String(r.startAt.prefix(10))) { loading in
@@ -145,6 +183,33 @@ struct ShiftProofSheet: View {
                 .foregroundStyle(Palette.ink).padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: 64).background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous)).contentShape(Rectangle())
             }
         }
+    }
+
+    /// Nellos Urteil: „Alles passt" oder wie viel auffällt, darunter jede geprüfte Einzelheit in einer Zeile, Auffälliges zuerst.
+    @ViewBuilder private func checked(_ c: ProtectionData.Check, _ list: [Line]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                AvenIris(size: 30, mood: .idle, morphs: false).frame(width: 34, height: 34)
+                Text(c.title ?? (findings.isEmpty ? T("Passt zum Plan") : T("Bitte ansehen"))).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
+                Spacer(minLength: 0)
+            }
+            if list.isEmpty {
+                ForEach(findings, id: \.self) { detail($0, "finding") }
+            } else {
+                ForEach(Array(list.prefix(10).enumerated()), id: \.offset) { _, l in detail(l.text, l.level ?? "fact") }
+            }
+        }
+        .padding(16).frame(maxWidth: .infinity, alignment: .leading).background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+    }
+    private func detail(_ text: String, _ level: String) -> some View {
+        let odd = level == "finding"
+        return HStack(alignment: .top, spacing: 12) {
+            Image(systemName: odd ? "eye" : level == "note" ? "minus" : "checkmark").font(.mark(14, .semibold))
+                .foregroundStyle(odd ? Palette.danger : level == "note" ? Palette.soft : Spark.blue).frame(width: 34).padding(.top, 2)
+            Text(text).font(.pt(15, odd ? .semibold : .medium)).foregroundStyle(odd ? Palette.ink : Palette.soft).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private func line(_ symbol: String, _ title: String, _ value: String) -> some View {
@@ -162,7 +227,15 @@ struct ShiftProofSheet: View {
     }
 
     private func load() async {
-        if state.lens == .admin, let r: Listing = try? await state.api.get("api/admin/times"), let hit = r.times?.items.first(where: { $0.id == id }) {
+        var hit: Row?
+        if state.lens == .admin, !id.isEmpty {
+            do {
+                let r: Listing = try await state.api.get("api/admin/times", query: ["id": id])
+                hit = r.times?.items.first { $0.id == id }
+                offline = false
+            } catch { offline = true }
+        }
+        if let hit {
             withAnimation(.schifta) { row = hit }
         } else {
             // Die eigene Schicht: was das Gerät schon weiß, frisch geholt.
@@ -171,6 +244,11 @@ struct ShiftProofSheet: View {
                 withAnimation(.schifta) {
                     row = Row(id: s.id, userEmail: state.me?.email, userName: state.me?.name, startAt: s.startAt, endAt: s.endAt, label: s.label, netMinutes: Int(s.netMs() / 60_000), breakMinutes: Int(s.breakMs() / 60_000),
                               approval: s.approval?.status.map { Row.Approval(status: $0, byName: nil, at: nil, comment: s.approval?.comment) }, note: s.note)
+                    loaded = true
+                }
+                // Dieselbe Prüfung, die auch die Leitung sieht. Kommt sie nicht, fehlt nur der Abschnitt.
+                if s.isDone, let c: Checked = try? await state.api.get("api/timesheet", query: ["shift": s.id, "check": "1"]), c.check != nil {
+                    withAnimation(.schifta) { row?.check = c.check; row?.lines = c.lines }
                 }
             }
         }
@@ -180,14 +258,34 @@ struct ShiftProofSheet: View {
     private func decide(_ d: String) {
         guard !busy else { return }
         busy = true; error = nil
-        var b: [String: Any] = ["decision": d, "ids": [id]]
+        var b: [String: Any] = ["decision": d, "ids": [row?.id ?? id]]
         if d == "zurueck" { b["comment"] = why.trimmingCharacters(in: .whitespaces) }
+        let payload = b
         Task {
             do {
-                let _: Ok = try await state.api.request("PATCH", "api/admin/times", body: b)
-                Haptics.notify(.success); back = false
+                let _: Ok = try await state.api.request("PATCH", "api/admin/times", body: payload)
+                Haptics.notify(.success); mode = .rest; why = ""
                 await load()
                 state.livePulse += 1
+            } catch { Haptics.notify(.error); self.error = state.handle(error) }
+            busy = false
+        }
+    }
+
+    private func turn(_ m: Mode) { Haptics.select(); error = nil; withAnimation(.schifta) { mode = m } }
+
+    /// Nachfragen geht als Nachricht im Chat raus, mit der Schicht davor. Die Zeit bleibt dabei offen.
+    private func ask() {
+        guard !busy, let r = row, let to = r.userEmail else { return }
+        busy = true; error = nil
+        let about = [(r.label ?? ""), ISODate.parse(r.startAt).map { Fmt.dayShort($0) } ?? "", Fmt.time(iso: r.startAt) + "–" + Fmt.time(iso: r.endAt)].filter { !$0.isEmpty }.joined(separator: ", ")
+        let payload: [String: Any] = ["toEmail": to, "body": about + "\n" + question.trimmingCharacters(in: .whitespacesAndNewlines)]
+        Task {
+            do {
+                let _: Ok = try await state.api.request("POST", "api/chat", body: payload)
+                Haptics.notify(.success); question = ""
+                withAnimation(.schifta) { mode = .rest }
+                state.notice = T("Deine Frage steht im Chat.")
             } catch { Haptics.notify(.error); self.error = state.handle(error) }
             busy = false
         }

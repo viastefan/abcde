@@ -126,7 +126,7 @@ struct TimesheetExportSheet: View {
                                 HStack(spacing: 8) {
                                     chip(T("Ich"), who == "me") { who = "me" }
                                     chip(T("Ganzes Team"), who == "all") { who = "all" }
-                                    ForEach(members) { m in
+                                    ForEach(members.filter { $0.email.lowercased() != (state.me?.email ?? "").lowercased() }) { m in
                                         chip(m.displayName.split(separator: " ").first.map(String.init) ?? m.displayName, who == m.email.lowercased()) { who = m.email.lowercased() }
                                     }
                                 }
