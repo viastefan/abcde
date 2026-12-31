@@ -714,4 +714,7 @@
     <string name="widget_since">с %1$s</string>
     <string name="protocol_pdf">Протокол с сертификатом</string>
     <string name="protocol_later">Протокол появится со следующей версией сервера.</string>
+    <string name="camera_ask_title">Открыть камеру?</string>
+    <string name="camera_ask_text">Для фото того, о чём вы сообщаете или что отправляете. Сохраняется только после отправки. Не фотографируйте людей без их согласия.</string>
+    <string name="camera_ask_go">Открыть камеру</string>
 </resources>

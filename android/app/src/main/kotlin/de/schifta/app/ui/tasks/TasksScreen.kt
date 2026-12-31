@@ -288,7 +288,7 @@ private fun Handover(vm: MainViewModel, isLead: Boolean, task: Task) {
                     runCatching {
                         val uri = Intents.uriFor(context, vm.cameraFile())
                         shot = uri.toString()
-                        camera.launch(uri)
+                        Intents.askCamera(context) { camera.launch(uri) }
                     }.onFailure { vm.say(UiText.Res(R.string.error_generic)) }
                 })
             }

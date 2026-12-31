@@ -697,4 +697,7 @@
     <string name="widget_since">since %1$s</string>
     <string name="protocol_pdf">Report with certificate</string>
     <string name="protocol_later">The report comes with the next server version.</string>
+    <string name="camera_ask_title">Open the camera?</string>
+    <string name="camera_ask_text">For a photo of what you are reporting or sending. It is only stored once you send it. Please do not photograph people without their consent.</string>
+    <string name="camera_ask_go">Open camera</string>
 </resources>

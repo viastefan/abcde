@@ -222,7 +222,7 @@ fun SitePhotoSheet(vm: MainViewModel, name: String, onDismiss: () -> Unit) {
                     runCatching {
                         val uri = Intents.uriFor(context, vm.cameraFile())
                         target = uri.toString()
-                        camera.launch(uri)
+                        Intents.askCamera(context) { camera.launch(uri) }
                     }.onFailure { vm.say(UiText.Res(R.string.error_generic)) }
                 },
                 Modifier.weight(1f).heightIn(min = 48.dp),

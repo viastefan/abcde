@@ -713,4 +713,7 @@
     <string name="widget_since">od %1$s</string>
     <string name="protocol_pdf">Protokół z certyfikatem</string>
     <string name="protocol_later">Protokół będzie dostępny w następnej wersji serwera.</string>
+    <string name="camera_ask_title">Otworzyć aparat?</string>
+    <string name="camera_ask_text">Do zdjęcia tego, co właśnie zgłaszasz lub wysyłasz. Zapisuje się dopiero po wysłaniu. Nie fotografuj osób bez ich zgody.</string>
+    <string name="camera_ask_go">Otwórz aparat</string>
 </resources>

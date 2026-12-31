@@ -698,4 +698,7 @@
     <string name="widget_since">seit %1$s</string>
     <string name="protocol_pdf">Protokoll mit Zertifikat</string>
     <string name="protocol_later">Das Protokoll gibt es mit dem nächsten Stand des Servers.</string>
+    <string name="camera_ask_title">Kamera öffnen?</string>
+    <string name="camera_ask_text">Für ein Foto zu dem, was du gerade meldest oder schickst. Gespeichert wird es erst, wenn du es abschickst. Bitte keine Personen ohne ihre Zustimmung fotografieren.</string>
+    <string name="camera_ask_go">Kamera öffnen</string>
 </resources>
