@@ -81,6 +81,7 @@ export type ProtocolKind =
   | "agreement.close"
   | "shift.check"
   | "shift.explain"
+  | "shift.late" // Pause oder Weiter ohne Netz getippt und nachgereicht (lib/shift-offline)
   | "shift.missed" // nicht angetreten: Entscheidung der Leitung oder „komme später" der Person (lib/ausfall)
   | "time.answer"
   | "wage.receipt"

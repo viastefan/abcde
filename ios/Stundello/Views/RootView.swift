@@ -60,6 +60,8 @@ struct RootView: View {
             if newPhase == .active, state.phase == .signedIn {
                 Task { await state.refreshAll() }
             }
+            // Wartet noch etwas auf Netz, schickt das System es selbst, auch bei geschlossener App.
+            if newPhase == .background { state.handOver() }
         }
     }
 }

@@ -368,6 +368,12 @@ struct HomeView: View {
             pickSite = true
             return
         }
+        // Auch über das Widget, das Objekt oder das Blatt der Schicht geht es erst zehn Minuten vorher los.
+        if let why = state.tooEarly(selectedSite) {
+            Haptics.notify(.warning)
+            state.notice = why
+            return
+        }
         // Ein geplanter Einsatz startet an seinem Tag (Stefan, 29.12.2026: der Einsatz vom 31. ließ sich am 29. starten).
         // Wer das Objekt selbst gewählt hat oder „heute außer Plan" sagt, arbeitet heute ohne Plan dort.
         let wanted = (selectedSite ?? "").lowercased()
@@ -757,7 +763,7 @@ struct ShiftCard: View {
                         Image(systemName: "pause.fill").font(.mark(19, .bold)).foregroundStyle(Palette.ink)
                             .frame(width: 60, height: 60).background(Palette.fill, in: Circle())
                     }
-                    .buttonStyle(PressStyle()).accessibilityLabel(T("Pause"))
+                    .buttonStyle(PressStyle()).disabled(busy).accessibilityLabel(T("Pause"))
                     .transition(.scale(scale: 0.6).combined(with: .opacity))
                 }
                 LiveKey(shift: shift, entry: upcoming, day: day, busy: busy, run: shift == nil ? onStart : paused ? onResume : onEnd)
@@ -1178,32 +1184,24 @@ struct ShiftStatusPill: View {
 /// Erklärung vor der System-Frage: wozu, wann, und dass Ablehnen in Ordnung ist.
 struct LocationIntroSheet: View {
     let onContinue: () -> Void
+    /// Das Blatt ist genau so hoch wie sein Inhalt.
+    @State private var height: CGFloat = 300
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Image(systemName: "location.fill")
-                .font(.mark(34, .bold))
-                .foregroundStyle(Palette.primary)
-                .padding(.top, 8)
-            Text(T("Standort nur beim Start und Ende"))
-                .font(Typo.title)
-                .foregroundStyle(Palette.ink)
-            Text(T("Stundello hält deinen Standort nur in dem Moment fest, in dem du eine Schicht startest oder beendest. So steht der Einsatzort bei deiner Arbeitszeit."))
-                .font(Typo.body)
-                .foregroundStyle(Palette.soft)
-            Text(T("Dazwischen nur, wenn du beim Start den Live-Standort einschaltest, und nie im Hintergrund. Wenn du ablehnst, läuft deine Schicht trotzdem."))
-                .font(Typo.body)
-                .foregroundStyle(Palette.soft)
-            Spacer(minLength: 12)
-            PrimaryButton(title: T("Weiter"), action: onContinue)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Image(systemName: "location.fill").font(.mark(34, .bold)).foregroundStyle(Palette.primary)
+                Text(T("Standort nur beim Start und Ende")).sheetTitle().fixedSize(horizontal: false, vertical: true)
+                Text(T("So steht der Einsatzort bei deiner Arbeitszeit. Nie im Hintergrund.")).font(Typo.body).foregroundStyle(Palette.soft)
+                    .fixedSize(horizontal: false, vertical: true)
+                PrimaryButton(title: T("Weiter"), action: onContinue).padding(.top, 10)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 14).padding(.bottom, 16)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         }
-        .padding(.horizontal, Metrics.pagePadding)
-        .padding(.top, 24)
-        .padding(.bottom, 16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .pageBackground()
-        .presentationDetents([.medium, .large])
-        .schiftaSheet()
+        .scrollBounceBehavior(.basedOnSize)
+        .sheetGround().presentationDetents([.height(height + Metrics.gripSpace)]).schiftaSheet()
     }
 }
 

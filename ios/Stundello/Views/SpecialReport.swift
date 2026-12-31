@@ -50,15 +50,21 @@ struct SpecialReportSheet: View {
         guard !busy else { return }
         busy = true; error = nil; progress = nil
         var ref: [String: Any] = ["type": "schicht", "id": shift.id]
+        let waits = shift.isLocal
         if let l = shift.label, !l.isEmpty { ref["label"] = l; ref["siteName"] = l }
         var base: [String: Any] = ["kind": "besonderheit", "topic": topic, "text": text, "ref": ref]
         if let photo, let url = PhotoEncoder.dataURL(from: photo, maxSide: 1400, quality: 0.78) { base["photo"] = url }
         let clip = video
-        let head = base
+        let start = base, info = ref
         Task {
             defer { busy = false; progress = nil }
             do {
-                var body = head
+                var body = start
+                // Ohne Netz begonnen: erst die Schicht nachreichen, dann hängt die Meldung an der richtigen.
+                if waits {
+                    await state.sendWaiting()
+                    if let own = state.activeShift, !own.isLocal { body["ref"] = info.merging(["id": own.id]) { _, new in new } }
+                }
                 if let clip {
                     progress = 0
                     let up = try await ChatFiles.upload(clip, to: "besonderes", path: "api/devices/video", extra: ["mark": "note"], api: state.api) { progress = $0 }
