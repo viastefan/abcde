@@ -100,7 +100,7 @@ struct WalkNativeView: View {
         .pageBackground()
         .pageTitle(T("Rundgang"))
         .refreshable { await load() }
-        .task { await load(); await locate(); openWanted() }
+        .task { await load(); openWanted(); await locate() }
         .onChange(of: state.walkWanted) { _, _ in openWanted() }
         .fullScreenCover(item: $live, onDismiss: { Task { await load() } }) { w in
             WalkLiveView(walk: w) { done in
@@ -542,11 +542,16 @@ struct WalkPath: View {
 
 struct WalkEntryCard: View {
     let entry: WalkItem.Entry
+    @State private var viewer: AreaPhoto?
     var body: some View {
         let g = WalkGrade(rawValue: entry.category) ?? .ok
         VStack(alignment: .leading, spacing: 0) {
-            if let u = absoluteURL(entry.photoUrl) {
-                Color.clear.frame(height: 210).overlay { AsyncImage(url: u) { $0.image?.resizable().scaledToFill() } }.background(Palette.fill).clipped()
+            if let u = entry.photoUrl, !u.isEmpty {
+                // Zugeschnitten in der Karte, ein Tipp zeigt das ganze Bild.
+                Button { Haptics.tap(); viewer = AreaPhoto(id: entry.id, url: u) } label: {
+                    Color.clear.frame(height: 210).overlay { LinkPhoto(url: u) }.background(Palette.fill).clipped().contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle()).accessibilityLabel(T("Foto ansehen"))
             }
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: g.symbol).font(.mark(14, .heavy)).foregroundStyle(.white).frame(width: 34, height: 34).background(Color(hex: g.hex), in: Circle()).accessibilityLabel(g.title)
@@ -557,10 +562,11 @@ struct WalkEntryCard: View {
                 Spacer(minLength: 0)
                 if let p = entry.prio { PrioTag(index: p, size: 28) }
             }
+            .accessibilityElement(children: .combine)
             .padding(16)
         }
         .background(Palette.surface).clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
-        .accessibilityElement(children: .combine)
+        .fullScreenCover(item: $viewer) { PhotoViewer(photo: $0) }
     }
 }
 

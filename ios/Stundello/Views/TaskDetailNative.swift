@@ -320,7 +320,7 @@ struct TaskDetailView: View {
         }
         if let time = task.dueTime, !time.isEmpty { parts.append(T("%@ Uhr", time)) }
         if isLead, let mail = task.forEmail?.lowercased(), let m = state.company?.members?.items.first(where: { $0.email.lowercased() == mail }) {
-            parts.append(T("für %@", Who.shown(m.displayName, mail)))
+            parts.append(Who.shown(m.displayName, mail) == m.displayName ? T("für %@", m.displayName) : T("für mich"))
         }
         return parts.joined(separator: " · ")
     }

@@ -243,10 +243,16 @@ struct TaskRowView: View {
             Button(T("Abbrechen"), role: .cancel) {}
             Button(a == .withdraw ? T("Zurückholen") : isLead ? T("Erledigt") : T("Abgeben")) { a == .withdraw ? withdraw() : submit() }
         } message: { a in
-            Text(a == .withdraw ? (isLead ? T("Sie ist dann wieder offen.") : T("Deine Leitung kann sie dann noch nicht abnehmen."))
-                 : (task.isComplete || task.totalCount < 2 ? "" : T("%d von %d Bereichen sind noch offen und werden mit abgehakt.", task.totalCount - task.doneCount, task.totalCount) + " ")
-                   + (isLead ? T("Sie gilt damit als abgenommen.") : T("Deine Leitung bekommt sofort Bescheid und nimmt sie ab.")))
+            Text(explain(a))
         }
+    }
+
+    /// Der Satz unter der Frage. In Schritten zusammengesetzt, sonst rechnet der Übersetzer lange an einer einzigen Zeile.
+    private func explain(_ a: Ask) -> String {
+        if a == .withdraw { return isLead ? T("Sie ist dann wieder offen.") : T("Deine Leitung kann sie dann noch nicht abnehmen.") }
+        let then = isLead ? T("Sie gilt damit als abgenommen.") : T("Deine Leitung bekommt sofort Bescheid und nimmt sie ab.")
+        guard !task.isComplete, task.totalCount > 1 else { return then }
+        return T("%d von %d Bereichen sind noch offen und werden mit abgehakt.", task.totalCount - task.doneCount, task.totalCount) + " " + then
     }
 
     private func areaLine(_ a: TaskArea) -> some View {
