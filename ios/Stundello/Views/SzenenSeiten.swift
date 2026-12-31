@@ -5,7 +5,7 @@ import SwiftUI
 // Mit `-lang` steht die Seite doppelt so lang auf halber Größe da, dann passt auch das untere Ende ins Bild.
 
 enum SzenenSeiten {
-    static let nummern = 30...80
+    static let nummern = 30...99
     static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71, 74, 75].contains(nr) }
 
     @MainActor @ViewBuilder
@@ -69,6 +69,24 @@ enum SzenenSeiten {
         case 67: MainTabView().onAppear { state.selectedTab = 0 }
         case 60: MainTabView().onAppear { state.selectedTab = 1 }
         case 59: HStack(spacing: 20) { ForEach([AvenIris.Mood.listening, .thinking, .speaking], id: \.self) { m in AvenIris(size: 100, mood: m) } }.frame(maxWidth: .infinity, maxHeight: .infinity).background(Palette.paper)
+        // Seiten und Fenster vom 31.12.2026: gebaut ohne Gerät, hier zum Ansehen.
+        case 82: Blatt { PlanBookSheet() }
+        case 83: Blatt { EmploymentOfferSheet(email: "anna@beispiel.de", name: "Anna Berger") }
+        case 84: Blatt { FocusEditSheet(site: "Praxis Dr. Sommer", rule: FocusRule(id: "f2", site: "Praxis Dr. Sommer", days: [3, 4], what: "WCs", who: "anna@beispiel.de", whoName: "Anna Berger"), all: []) { _ in } }
+        case 85: NavigationStack { ProtocolView() }
+        case 86: NavigationStack { CompanyNativeView() }
+        case 87: Blatt { SignFirstSheet() }
+        case 88: NavigationStack { NelloModelPage() }
+        case 89: NavigationStack { PlanningView() }
+        case 90: NavigationStack { ScrollView { ShiftProtocols().padding(20) }.pageBackground() }
+        case 91: NavigationStack { ComplaintsNativeView() }
+        case 92:
+            // Der kunstvolle Code groß auf Weiß: so lässt er sich aus dem Bild heraus prüfen.
+            VStack(spacing: 24) {
+                QRArt(text: "https://stundello.com/archiv/BEISPIEL-2026-1234").frame(width: 300, height: 300).padding(18).background(.white, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                QRArt(text: "https://stundello.com/archiv/BEISPIEL-2026-1234").frame(width: 120, height: 120).padding(13).background(.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity).background(Palette.paper)
         default: Blatt { AppearanceSheet().presentationDetents([.fraction(0.72), .large]).schiftaSheet() }
         }
     }
@@ -157,6 +175,32 @@ enum SzenenSeiten {
 
     nonisolated static func antwort(_ path: String, _ query: [String: String]) -> Any? {
         switch path {
+        case "api/company/tarif": return ["tarif": "free", "mitarbeiter": 6, "buchbar": true, "preise": ["free": 0, "team": 288, "ultra": 699]] as [String: Any]
+        case "api/focus":
+            let regeln: [[String: Any]] = [["id": "f1", "site": "Praxis Dr. Sommer", "days": [1, 2], "what": "Behandlungsräume"],
+                                           ["id": "f2", "site": "Praxis Dr. Sommer", "days": [3, 4], "what": "WCs", "who": "anna@beispiel.de", "whoName": "Anna Berger"],
+                                           ["id": "f3", "site": "Praxis Dr. Sommer", "days": [5], "what": "Wartezimmer und Fenster"]]
+            return ["lead": true, "rules": regeln, "today": [regeln[0]]] as [String: Any]
+        case "api/admin/protocol/feed":
+            let zeilen: [[String: Any]] = [
+                ["id": "p1", "at": iso(-35), "area": "zeiten", "text": "Schicht beendet · Ende 09:42 · Praxis Dr. Sommer", "name": "Anna Berger", "email": "anna@beispiel.de", "no": 128, "seal": "9f2c41ab"],
+                ["id": "p2", "at": iso(-250), "area": "zeiten", "text": "Schicht gestartet · 06:01 · Praxis Dr. Sommer · am Objekt", "name": "Anna Berger", "email": "anna@beispiel.de", "no": 127, "seal": "51d07c3e"],
+                ["id": "p3", "at": iso(-1500), "area": "plan", "text": "Einsatz geplant: Kita Sonnenhof, Mo 06:00 bis 09:30", "name": "Stefan Huber", "email": "leitung@beispiel.de", "no": 126, "seal": "c07a9e12"],
+                ["id": "p4", "at": iso(-1700), "area": "team", "text": "Marco Weiß ist dem Team beigetreten", "name": "Marco Weiß", "email": "marco@beispiel.de", "no": 125, "seal": "0be4d7f9"]]
+            return ["chain": ["valid": true, "count": 128, "since": iso(-60 * 24 * 40)] as [String: Any], "total": 128, "counts": ["zeiten": 80, "plan": 30, "team": 18],
+                    "people": [["email": "anna@beispiel.de", "name": "Anna Berger", "n": 60] as [String: Any], ["email": "leitung@beispiel.de", "name": "Stefan Huber", "n": 40] as [String: Any]], "items": zeilen] as [String: Any]
+        case "api/company":
+            return ["company": ["name": "Glanzwerk Landshut", "inviteCode": "GLANZ-4821", "ownerEmail": "leitung@beispiel.de",
+                                "sites": [["id": "o1", "name": "Praxis Dr. Sommer"], ["id": "o2", "name": "Büro am Stadtpark"], ["id": "o3", "name": "Kita Sonnenhof"]]] as [String: Any],
+                    "isOwner": true, "members": leute.map { $0.merging(["memberRole": "worker"]) { a, _ in a } }] as [String: Any]
+        case "api/automations": return ["automations": ["shiftReminder": true, "weeklyReport": true, "invoiceReminder": false, "correctionAutoCheck": true], "isAdmin": true] as [String: Any]
+        case "api/employment": return ["role": "lead", "startNachUnterschrift": false] as [String: Any]
+        case "api/autopilot": return ["mode": "vorschlag", "weekPlan": false, "tarif": "ultra", "canSet": true, "today": tag(0), "events": [[String: Any]](), "people": leute] as [String: Any]
+        case "api/admin/demands": return ["demands": [["id": "d1", "siteName": "Praxis Dr. Sommer", "weekdays": [1, 2, 3, 4, 5], "startTime": "06:00", "endTime": "09:30", "headcount": 2, "active": true] as [String: Any]]]
+        case "api/complaints":
+            return ["me": ["email": "leitung@beispiel.de", "lead": true] as [String: Any], "sites": ["Praxis Dr. Sommer", "Büro am Stadtpark"], "people": leute,
+                    "complaints": [["id": "c1", "fromName": "Dr. Sommer", "fromEmail": "kunde@beispiel.de", "siteName": "Praxis Dr. Sommer", "room": "WC", "text": "Der Spiegel im WC hat Streifen.", "assigneeEmail": "anna@beispiel.de", "assigneeName": "Anna Berger", "status": "in_arbeit", "createdAt": iso(-300), "photoCount": 1] as [String: Any],
+                                   ["id": "c2", "fromName": "Lena Hofer", "fromEmail": "lena@beispiel.de", "siteName": "Büro am Stadtpark", "text": "Im Flur fehlt seit Montag der Mopp.", "status": "offen", "createdAt": iso(-1500)] as [String: Any]]] as [String: Any]
         case "api/ai/ask":
             return ["plan": ["tarif": "ultra", "name": "Ultra", "abilities": [] as [String], "dailyLimit": 1000] as [String: Any], "usedToday": 2, "model": true, "askConsent": false] as [String: Any]
         case "api/staff":
