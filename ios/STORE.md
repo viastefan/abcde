@@ -246,3 +246,13 @@ so schnell bearbeitet werden. Sonst den Satz anpassen.
   nicht, dass die Prüfung bestanden ist.
 - **Privacy-Manifest:** Ob Xcode weitere geschützte APIs meldet, zeigt erst
   der Bericht nach dem Hochladen.
+
+## Tarif buchen aus der App (Stand 31.12.2026, nicht anwaltlich geprüft)
+
+Frage von Stefan (31.12.2026, 05:00): Gilt ein im Web über Stripe gebuchter Tarif auch in der App, und geht es billiger als über den Store?
+
+- **Ja, er gilt in der App.** Der Tarif hängt an der Firma auf dem Server, nicht am Gerät. Die App liest ihn mit `api/company`.
+- **Was der Store kostet (EU, laut Apple, Mitteilung vom 18.08.2026, gültig seit 01.10.2026):** Kauf in der App 26 % (15 % im Programm für kleine Firmen), eigene Bezahlung in der App 20 % (10 %), Verweis aus der App auf die Bezahlseite im Web 15 % (10 %). Über die Website ohne Verweis aus der App: nur die Gebühr von Stripe (laut Stripe 1,5 % + 0,25 € für Standardkarten aus dem EWR, 2,8 % + 0,25 € für Premiumkarten).
+- **Gebaut:** `Views/PlanBooking.swift`. Die Inhaberin sieht in „Mehr" die Zeile „Tarif", wählt Plus oder Ultra, monatlich oder jährlich, und bezahlt im Browser über Stripe (`GET`/`PATCH api/company/tarif`, gibt es schon live). Zurück in der App ist die Firma freigeschaltet.
+- **Schalter:** `AppConfig.planBooking`. In Bauten aus Xcode an, in Bauten für den Store aus. Vor dem Einschalten im Store braucht es Apples Bedingungen für Verweise zum Kauf im Web (Stefans Entwickler-Konto) und Apples Abfrage vor dem Sprung (`ExternalPurchaseLink` aus StoreKit) samt Meldung der Umsätze an Apple. Ohne das bleibt die App bei Abschnitt 3, Punkt 8 (kein Preis, kein Hinweis) und stützt sich auf 3.1.3(c).
+- **Kauf in der App (StoreKit) ist nicht gebaut.** Unser Preis rechnet je Mitarbeiter mit Mindestpreis; ein Abo im Store hat einen festen Preis. Dafür bräuchte es feste Pakete (z. B. „Plus bis 3", „Plus bis 5") als Produkte in App Store Connect, einen Server-Weg, der Apples Kaufbelege prüft, und eine Entscheidung, was passiert, wenn eine Firma im Web und im Store zugleich bucht. Produkte, Verträge und Schlüssel sind Stefans Hand.

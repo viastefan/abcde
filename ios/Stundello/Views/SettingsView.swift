@@ -51,6 +51,7 @@ struct SettingsView: View {
 
                     SectionTitle(text: T("Standort")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
                     LocationSettingCard(location: state.location)
+                    PlanBookCard()
                     PlanCancelCard()
 
                     SectionTitle(text: T("Rechtliches und Hilfe")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
