@@ -10,7 +10,7 @@ export default function Regie() {
     const ab = new AbortController(), o = { signal: ab.signal };
     let start = 0, bereit = false, zu = false;
     try { zu = sessionStorage.getItem("schifta-storebar") === "x"; } catch { /* egal */ }
-    // App-Hinweis: am Rechner im Kopfbereich unten links, am Handy erst nach der Verwandlung, damit er nichts verdeckt. Kommt nach der Cookie-Wahl.
+    // App-Hinweis: am Rechner im Kopfbereich unten links, am Handy erst weiter unten, damit er nichts verdeckt. Kommt nach der Cookie-Wahl.
     // Am Rechner sitzt der Hinweis unten links unter den Tasten. Der längste Satz schiebt die Tasten am weitesten nach unten: nur zeigen, wenn selbst dann Luft bleibt.
     const tasten = document.querySelector<HTMLElement>("[data-neu-tasten]");
     const platz = () => {

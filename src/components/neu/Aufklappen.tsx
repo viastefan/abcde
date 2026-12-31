@@ -15,7 +15,8 @@ export default function Aufklappen({ className, children }: { className: string;
     const r = reihe.current, mq = window.matchMedia(SCHMAL);
     if (!r) return;
     const knoepfe = [...r.querySelectorAll<HTMLInputElement>("[data-feld] > input")];
-    const nur = (an?: HTMLInputElement) => { for (const k of knoepfe) k.checked = k === an; };
+    const melden = () => r.dispatchEvent(new Event("streifen")); // Spot.tsx läuft nur im offenen Feld
+    const nur = (an?: HTMLInputElement) => { for (const k of knoepfe) k.checked = k === an; melden(); };
     const art = () => { if (!mq.matches) nur(knoepfe.find((k) => k.checked) ?? knoepfe[0]); };
     const drueber = (e: PointerEvent) => {
       if (e.pointerType !== "mouse" || mq.matches) return;
@@ -30,7 +31,7 @@ export default function Aufklappen({ className, children }: { className: string;
       let von = feld.offsetHeight; // läuft noch eine Bewegung, geht es von dort weiter
       const nach = ruhehoehe(feld);
       if (von === nach) { k.checked = !an; von = feld.offsetHeight; k.checked = an; }
-      falten(feld, von, nach);
+      falten(feld, von, nach); melden();
     };
     art();
     mq.addEventListener("change", art); r.addEventListener("pointerover", drueber); r.addEventListener("change", wechsel);

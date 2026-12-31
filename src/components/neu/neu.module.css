@@ -3,28 +3,16 @@
 .seite { --pappe: url(/media/gemalt/pappe.webp?v=2) 0 0 / 300px; --h2: clamp(27px, 2.8vw, 45px); --t1: 18px; --t2: 16px; --t2f: #7f7f87; --grau: #f5f5f7; --ruht: 0 0 0 .5px rgb(20 40 100 / .05), 0 1.4em 2.4em -1.5em rgb(16 36 96 / .2); --heben: 0 1px 2px rgb(0 0 0 / .035), 0 12px 32px -16px rgb(0 0 0 / .11); --kopf: #26262b; --sand: #f3e9e4; --ab: clamp(84px, 9.5vw, 144px); --halb: calc(var(--ab) / 2); --ab-kopf: clamp(24px, 2.6vw, 40px); --papier: #fdfdfd; --tinte: #141414; --leise: #63636a; --hell: #7cc4ff; --blau: #2b6fe0; --dunkel: #1d45b8; --zart: #b9d3fb; --taste: #0a74e8; --taste-2: #0862c6;
   --rand: clamp(18px, 8vw, 176px); --breit: min(1320px, 100% - 2 * var(--rand)); --saum: var(--rand); --text: var(--breit); --ruck: 0px; --spitze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 10'%3E%3Cpath d='M1 1l4 4-4 4' fill='none' stroke='%23000' stroke-width='1.15' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); color: var(--tinte); background: var(--papier); }
 /* Unten im ersten Bildschirm liegt ganz zart dasselbe Wellenbild wie in den Kästen darunter (Stefan, 31.12.2026). */
-.weg::before { content: ""; position: absolute; left: 0; right: 0; top: 44svh; height: 60svh; background: url(/media/gemalt/luft.webp) center / cover no-repeat; opacity: calc(.75 * var(--himmel, 1)); -webkit-mask-image: linear-gradient(transparent, #000 55%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 55%, #000 80%, transparent); pointer-events: none; }
-.weg { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--papier); color: var(--tinte); }
+.weg::before { content: ""; position: absolute; left: 0; right: 0; top: 44svh; height: 56svh; background: url(/media/gemalt/luft.webp) center / cover no-repeat; opacity: .75; -webkit-mask-image: linear-gradient(transparent, #000 55%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 55%, #000 80%, transparent); pointer-events: none; }
+.weg { position: relative; overflow: clip; background: var(--papier); color: var(--tinte); }
 :global(html):has(.weg), :global(body):has(.weg) { background: #fdfdfd !important; }
-.weg::after { content: ""; grid-area: 2 / 1; height: 104vh; } /* Strecke der Verwandlung. Bühne und Kopf liegen im selben Rasterfeld übereinander, so wandert die Bühne am Ende mit nach oben. */
 
-/* Bühne: klebt über die ganze Strecke, liegt hinter dem Kopf */
-.buehne { position: sticky; top: 0; z-index: 0; height: 100vh; height: 100svh; grid-area: 1 / 1 / 3 / 2; align-self: start; overflow: hidden; pointer-events: none; }
-.oben { position: relative; z-index: 1; grid-area: 1 / 1; min-width: 0; }
-/* Die Tropfen fallen einzeln: der Fall steht in Verwandlung.tsx (FALL). */
-.flaeche { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.oben { position: relative; z-index: 1; min-width: 0; }
+/* Die Tropfen fallen einzeln: der Fall steht in TropfenKopf.tsx (FALL). */
+.flaeche { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
 .weg[data-da] .flaeche { opacity: 1; }
-/* Über dem Fenster steht eine Überschrift, die mit dem Fenster einblendet; das Fenster sitzt darunter und ist entsprechend kleiner. */
-.buehne { --tt: calc(var(--h2) * 2.16 + 40px); }
-.fenstertitel { position: absolute; left: 50%; top: 116px; width: min(27em, 100% - 2 * var(--rand)); margin: 0 0 0 calc(min(27em, 100% - 2 * var(--rand)) / -2); text-align: center; font-size: var(--h2); line-height: 1.08; font-weight: 510 !important; letter-spacing: -.05em; color: var(--kopf, #26262b); text-wrap: balance; opacity: 0; } .fenstertitel span { color: #97979d; }
+
 .appzeichen { display: inline-block; width: 20px; height: 20px; margin: 0 2px 0 6px; vertical-align: -4px; border-radius: 5.5px; box-shadow: 0 0 0 .5px rgb(20 30 60 / .12), 0 2px 5px -2px rgb(20 40 120 / .35); }
-.traeger { position: absolute; inset: calc(116px + var(--tt)) max(24px, (100vw - 1320px) / 2) 28px; border-radius: 28px; opacity: 0; }
-.tafel { position: absolute; inset: calc(116px + var(--tt)) 24px 28px; display: grid; place-items: center; opacity: 0; will-change: transform; }
-/* Fenster 16 : 10, darin die App selbst (NeuApp.tsx, app.module.css) */
-.fenster { position: relative; --b: min(960px, 100vw - 240px, (100svh - 224px - var(--tt)) * 1.6); width: var(--b); height: calc(var(--b) / 1.6); border-radius: calc(var(--b) * .0135); overflow: hidden; background: #f7f7f8; container-type: inline-size; pointer-events: auto; box-shadow: 0 16px 34px -22px rgb(14 40 120 / .32), 0 0 0 .5px rgb(20 20 20 / .12); }
-.handy { display: none; }
-/* Ohne WebGL: ruhiger Verlauf in denselben Farben */
-.traeger { background: url(/media/gemalt/fluss.webp) center / cover; }
 
 .hero { position: relative; min-height: 100svh; display: flex; flex-direction: column; box-sizing: border-box; padding-top: 64px; font-size: 16px; letter-spacing: -.01em; }
 .hero a { color: inherit; text-decoration: none; }
@@ -74,16 +62,11 @@
 }
 @media (max-width: 820px) {
   .seite { --h2: 21px; --ab: 104px; --ab-kopf: 28px; --t1: 15px; --t2: 15px; }
-  .buehne { --tt: 104px; } .fenstertitel { top: 86px; width: calc(100% - 48px); margin-left: calc(-50% + 24px); } .traeger, .tafel { inset: calc(86px + var(--tt)) var(--saum) 10px; }
-  .fenster { display: none; }
-  .handy { --b: min(60vw, (100svh - 150px - var(--tt)) * .462); display: block; position: relative; width: var(--b); height: calc(var(--b) / .462); border-radius: calc(var(--b) * .13); overflow: hidden; background: #f1f1f2; container-type: inline-size; pointer-events: auto; box-shadow: 0 0 0 6px #101114, 0 0 0 7px #3a3d44, 0 36px 70px -24px rgb(20 24 34 / .45); }
+
   /* Alles unter Nello liegt auf einem Blatt aus Glas: beim Scrollen bleibt der Text lesbar, Nello schimmert nur leicht durch. */
   .hero { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; min-height: 0; padding-top: 88px; }
   .hero::before { content: ""; grid-area: 2 / 1 / 4 / 2; margin: 0 8px; border-radius: 28px; background: linear-gradient(rgb(253 253 253 / .82), rgb(253 253 253 / .9)); backdrop-filter: blur(26px) saturate(1.5); -webkit-backdrop-filter: blur(26px) saturate(1.5); }
   .mitte, .kreis { display: contents; }
-  /* Sobald man scrollt, rutscht der Text nach oben weg und Nello wird frei zum Fenster (Stefan, 31.12.2026). */
-  .links, .hero::before { transition: opacity .35s, translate .55s cubic-bezier(.3, .9, .25, 1); }
-  .oben[data-weg] .links { animation: none; opacity: 0; translate: 0 -44px; pointer-events: none; } .oben[data-weg] .hero::before { opacity: 0; translate: 0 -44px; }
   .kugel { grid-area: 1 / 1; width: min(330px, 82vw, 42svh); justify-self: center; margin-bottom: 4px; }
   .links { grid-area: 2 / 1; } .reihe { grid-area: 3 / 1; }
   .wahl { display: none; } /* Am Handy zeigt Nello alle Ansichten; die Auswahl gibt es nur am Rechner (Stefan, 30.12.2026). */
@@ -94,35 +77,23 @@
   .hero .reihe { display: none; } /* am Handy steht dasselbe schon im Text darüber (Stefan, 31.12.2026) */
   .wort { width: 100%; }
 }
-@media (prefers-reduced-motion: reduce) { .hero *, .buehne * { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .hero *{ animation: none !important; transition: none !important; } }
 
 /* Der Himmel färbt nur oben: zur Logozeile hin ist der Grund wieder weiß (Stefan, 30.12.2026, 19 Uhr: „unten nicht so einfärben"). */
 .weg > :global(.hero-rauch) { -webkit-mask-image: linear-gradient(#000 22%, transparent 62%) !important; mask-image: linear-gradient(#000 22%, transparent 62%) !important; }
 
 /* Handy (Stefan, 31.12.2026, 10 Uhr): alles linksbündig und nie über die ganze Breite; Abstände zwischen den Abschnitten überall gleich (--ab), unter der H2 mehr Luft (--ab-kopf). */
 @media (max-width: 820px) {
-  .seite h2:not(.fenstertitel) { text-align: left !important; width: auto !important; max-width: 15.5em; margin-left: var(--rand) !important; margin-right: var(--rand) !important; }
-  .fenstertitel { left: 0; width: auto; max-width: 15.5em; margin: 0 var(--rand); text-align: left; }
+  .seite h2 { text-align: left !important; width: auto !important; max-width: 15.5em; margin-left: var(--rand) !important; margin-right: var(--rand) !important; }
 }
 
 @media (max-width: 820px) {
-  .weg::before { opacity: calc(.75 * var(--himmel, 1)); } .weg > :global(.hero-rauch) { opacity: var(--himmel, 1); }
   .hero::before { background: rgb(253 253 253 / .94); }
-}
-/* Handy: der Behälter mit dem Telefon ist so breit wie die Felder darunter und niedriger; das Telefon läuft unten über den Rand und wird dort abgeschnitten (Stefan, 31.12.2026, 11 Uhr). */
-@media (max-width: 820px) {
-  .traeger, .tafel { inset: calc(86px + var(--tt)) var(--saum) auto; height: min(430px, 100svh - 196px - var(--tt)); border-radius: 24px; }
-  .tafel { overflow: hidden; place-items: start center; box-sizing: border-box; padding-top: 30px; }
-  .handy { --b: min(58vw, 236px); }
 }
 
 /* Stand 31.12., 12 Uhr (Stefan). Regel: Text bricht immer schön um, Überschriften ausgewogen, Fließtext ohne einzelnes Wort in der letzten Zeile. */
 .seite :is(h1, h2, h3) { text-wrap: balance; } .seite :is(p, li, small, figcaption) { text-wrap: pretty; }
-/* Der gemalte Behälter hinter dem Fenster ist genau so breit wie die Abschnitte darunter. */
-@media (min-width: 821px) {
-  .traeger { left: calc((100% - var(--breit)) / 2); right: calc((100% - var(--breit)) / 2); }
-  .fenster { --b: min(960px, 100vw - 2 * var(--rand) - 120px, (100svh - 224px - var(--tt)) * 1.6); }
-}
+
 .kugel { width: min(620px, 62svh, 100vw - 35vw - 2 * var(--rand) - 176px); }
 @media (max-width: 820px) {
   .kugel { width: min(290px, 72vw, 38svh); }
@@ -135,8 +106,7 @@
 
 /* Schrift: t1 und t2 laufen enger. */
 .seite h3 { letter-spacing: -.034em !important; } .seite p { letter-spacing: -.022em; }
-/* Rechner: unter dem Fenster-Behälter etwas mehr Luft. */
-@media (min-width: 821px) { .traeger, .tafel { bottom: 60px; } .fenster { --b: min(960px, 100vw - 2 * var(--rand) - 120px, (100svh - 256px - var(--tt)) * 1.6); } }
+
 @media (max-width: 820px) {
   .seite { --h2: 22.4px; }
   .seite h2 span { display: block; } /* der graue zweite Satz beginnt immer in einer neuen Zeile */
@@ -144,26 +114,21 @@
 
 /* Stand 30.12., 15 Uhr (Stefan). h3 überall im Gewicht der H2. */
 .seite h3 { font-weight: 530 !important; }
-.klebe { display: contents; }
-/* Behälter weiß mit leisem Schatten, wie die kleinen Kästen darunter; der Grund dahinter wird beim Scrollen hellgrau (Stefan, 31.12.2026). */
-.traeger { background: #fff; box-shadow: var(--heben); }
-/* Handy: Nello, Satz, Überschrift, Behälter stehen untereinander und überlappen nie. Nichts klebt: die Seite läuft beim Wischen durch (Stefan, 31.12.2026). */
+
+/* Handy: Nello und Satz stehen untereinander und überlappen nie. Nichts klebt: die Seite läuft beim Wischen durch (Stefan, 31.12.2026). */
 @media (max-width: 820px) {
-  .weg { --nh: min(372px, 47svh); display: block; } .weg::after { display: none; }
-  .klebe { display: flex; flex-direction: column; }
-  .oben { order: 1; } .buehne { order: 2; position: static; height: auto; overflow: visible; padding-bottom: 8px; }
+  .weg { --nh: min(372px, 47svh); }
+
   .flaeche { inset: 0 0 auto; height: calc(var(--nh) + 70px); }
   .hero { padding-top: 0; min-height: 0; } .hero::before { display: none; }
   .kugel { margin: 78px 0 0; height: calc(var(--nh) - 78px); width: auto; aspect-ratio: 1; }
   .links { margin: 20px var(--rand) 0; }
-  .fenstertitel { position: static; margin: 56px var(--rand) 0; } 
-  .tafel { position: relative; inset: auto; height: 430px; margin: 30px var(--saum) 0; background: #fff; box-shadow: var(--heben); border-radius: 26px; padding-top: 30px; will-change: opacity, transform, filter; }
-  .traeger { display: none; }
-  .weg::before { top: 30svh; height: 56svh; }
+
+  .weg::before { --aus: linear-gradient(transparent, #000 45%, #000 58%, transparent calc(100% - 64px)); top: 30svh; bottom: 0; height: auto; -webkit-mask-image: var(--aus); mask-image: var(--aus); } /* läuft aus, bevor der nächste Abschnitt beginnt */
 }
 .seite.seite.seite h3 { font-weight: 530 !important; }
 
-/* Drei fast gleich große Tropfen (Stefan, 31.12.2026: „eher an drei, die annähernd gleich groß sind"). --x/--y: Mitte, --d: Breite, je in Teilen des Platzes. Gemalt werden sie in Verwandlung.tsx, die Bilder hier stehen nur da, wenn es kein WebGL gibt. */
+/* Drei fast gleich große Tropfen (Stefan, 31.12.2026: „eher an drei, die annähernd gleich groß sind"). --x/--y: Mitte, --d: Breite, je in Teilen des Platzes. Gemalt werden sie in TropfenKopf.tsx, die Bilder hier stehen nur da, wenn es kein WebGL gibt. */
 .kugel { position: relative; }
 .kugel > i { --x: 24%; --y: 30%; --d: 49%; position: absolute; left: calc(var(--x) - var(--d) / 2); top: calc(var(--y) - var(--d) / 2); width: var(--d); aspect-ratio: 1; opacity: 0; }
 .kugel > i:nth-child(2) { --x: 78%; --y: 42%; --d: 48%; } .kugel > i:nth-child(3) { --x: 44%; --y: 81%; --d: 47%; }
@@ -175,9 +140,8 @@
 
 /* ===== Stand 31.12.2026, abends (Stefan): h3 etwas kräftiger, damit sie neben der großen H2 nicht dünn wirkt, Text etwas dicker, dazwischen überall 12px. ===== */
 .seite.seite.seite h3 { font-weight: var(--g3) !important; } .seite.seite.seite h3 + p { margin-top: 12px !important; font-weight: var(--g2) !important; }
-/* Das App-Fenster ist breiter als hoch (1,75 statt 1,6) und nutzt den Behälter weiter aus. */
-@media (min-width: 821px) { .traeger, .tafel { bottom: 40px; } .fenster { --b: min(1120px, 100vw - 2 * var(--rand) - 96px, (100svh - 206px - var(--tt)) * 1.75); height: calc(var(--b) / 1.75); } }
-@media (min-width: 821px) { .kugel > i::before { background-image: url(/media/neu/tropfen-m.webp?v=8); } } /* dieselbe Datei wie in Verwandlung.tsx: nur einmal laden */
+
+@media (min-width: 821px) { .kugel > i::before { background-image: url(/media/neu/tropfen-m.webp?v=8); } } /* dieselbe Datei wie in TropfenKopf.tsx: nur einmal laden */
 /* Notbild ohne WebGL: dieselben sechs Tropfen an denselben Orten, mit Licht und Schatten aus dem CSS. */
 .kugel > i { --x: 79%; --y: 43%; --d: 42%; filter: drop-shadow(5px 12px 12px rgb(26 62 160 / .3)); } .kugel > i:nth-child(2) { --x: 19%; --y: 27%; --d: 38%; } .kugel > i:nth-child(3) { --x: 41%; --y: 81%; --d: 36%; } .kugel > i:nth-child(4) { --x: 52%; --y: 8%; --d: 24%; } .kugel > i:nth-child(5) { --x: 87%; --y: 85%; --d: 27%; } .kugel > i:nth-child(6) { --x: 5%; --y: 65%; --d: 24%; }
 .kugel > i:nth-child(4)::before { background-position: 66.6% 100%; } .kugel > i:nth-child(5)::before { background-position: 0 100%; } .kugel > i:nth-child(6)::before { background-position: 100% 100%; }
@@ -185,49 +149,17 @@
 
 /* ===== Stand 31.12.2026, nachts (Stefan) ===== */
 /* Schriftstärken: H1 und H2 deutlich dicker, h3 so dick wie die H2, alle Texte (t1 und t2) zehn weniger als h3. */
-.hero.hero .satz { font-weight: var(--gh1) !important; } .seite.seite.seite :is(h2, .fenstertitel) { font-weight: var(--gh2) !important; }
+.hero.hero .satz { font-weight: var(--gh1) !important; } .seite.seite.seite h2 { font-weight: var(--gh2) !important; }
 .hero .links p { font-weight: var(--g2); color: #74747c; }
-.weg > :global(.hero-rauch) { opacity: var(--himmel, 1); }
-.weg { transition: none; }
-/* Telefon mit den echten Bildschirmen der iPhone-App (1206 × 2622): sie wechseln weich, solange der Behälter offen ist. */
-@media (max-width: 820px) {
-  .handy { height: calc(var(--b) / .46); background: #f7f7f8; pointer-events: none; border-radius: calc(var(--b) * .145);  }
-  .handy img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; opacity: 0; } .handy img:first-child { opacity: 1; }
-}
-@media (prefers-reduced-motion: no-preference) { .handy[data-an] img { animation: schirm 15s infinite both; } .handy[data-an] img:nth-child(2) { animation-delay: 5s; } .handy[data-an] img:nth-child(3) { animation-delay: 10s; } }
-@keyframes schirm { 0% { opacity: 1; z-index: 1; } 30% { opacity: 1; } 38%, 94% { opacity: 0; } 100% { opacity: 1; } }
-/* Handy (Stefan, 31.12.2026, nachts): kein Telefon mehr, nur der Bildschirm der App mit seinem Rand: ohne Kamera, ohne Statusleiste. Jede Aufnahme ist um ihren oberen Teil gekürzt (--weg, in Teilen der Bildhöhe). Der Behälter ist niedriger. */
-@media (max-width: 820px) {
-  .traeger, .tafel { height: min(356px, 100svh - 196px - var(--tt)); } .tafel { padding-top: 24px; }
-  .handy { --b: min(77vw, 306px); height: 480px; border-radius: 30px; background: #f7f7f7; box-shadow: 0 0 0 5px #fff, 0 0 0 5.5px rgb(16 34 96 / .12), 0 24px 44px -26px rgb(10 30 100 / .45); }
-  .handy img { --weg: 5.4%; clip-path: inset(6.4% 0 0); inset: 0 0 auto; height: auto; aspect-ratio: 780 / 1696; transform: translateY(calc(var(--weg) * -1)); }
-}
+
 
 /* ===== Stand 31.12.2026, letzte Runde (Stefan) ===== */
 /* Regel: Zwischen zwei Abschnitten liegt überall genau --ab, auch wo Weiß und Grau aneinanderstoßen. Darum gibt jeder Abschnitt oben und unten die Hälfte (--halb).
    Regel: Bildflächen in einem Kasten haben oben, links und rechts nur 6px Rand; Titel und Text darunter bleiben eingerückt. */
-/* Der Behälter um die App ist zart gefärbt: Hellblau, Blau, Dunkelblau, Weiß, nie nur weiß. */
-.traeger.traeger { background: var(--pappe, none), linear-gradient(rgb(255 255 255 / .16), rgb(255 255 255 / .16)), var(--farbe); }
+
 .seite { --farbe: url(/media/gemalt/seide.webp) center / cover no-repeat #7fb2f5; }
-@media (min-width: 821px) {
-  .fenster { --b: min(1120px, 100vw - 2 * var(--rand) - 208px, (100svh - 206px - var(--tt)) * 1.75); box-shadow: 0 30px 60px -28px rgb(10 34 110 / .6), 0 0 0 .5px rgb(12 30 90 / .16); }
-  .fenster, .handy { transition: opacity .5s, transform .8s cubic-bezier(.3, .9, .25, 1), filter .5s; } .tafel > :is(.fenster, .handy) { grid-area: 1 / 1; }
-  .tafel[data-ansicht=handy] .fenster { opacity: 0; transform: scale(.72); filter: blur(10px); }
-  /* Drei Telefone nebeneinander, das mittlere vorn; sie gleiten aus der Mitte auseinander. Wie am Handy ohne Statusleiste. */
-  .handy { --t: min(540px, 100svh - 206px - var(--tt) - 24px); display: block; position: relative; width: calc(var(--t) * .5); height: var(--t); }
-  .handy > img { --x: 0; position: absolute; inset: 0; box-sizing: border-box; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; border: 5px solid #fff; border-radius: calc(var(--t) * .062); background: #f7f7f7; box-shadow: 0 0 0 .5px rgb(16 34 96 / .14), 0 36px 70px -30px rgb(8 24 90 / .6); opacity: 0; transform: scale(.8); transition: opacity .5s, transform .9s cubic-bezier(.3, 1, .3, 1); }
-  .handy > img:nth-child(2) { --x: -1; } .handy > img:nth-child(3) { --x: 1; } .handy > img:nth-child(1) { z-index: 1; }
-  .tafel[data-ansicht=handy] .handy > img { opacity: 1; transform: translateX(calc(var(--x) * 112%)) scale(.88); } .tafel[data-ansicht=handy] .handy > img:nth-child(1) { transform: none; }
-  .tafel:not([data-ansicht=handy]) .handy { pointer-events: none; }
-}
-.schalter { position: absolute; z-index: 3; top: 14px; right: calc(max((100% - 1272px) / 2, var(--rand)) - 10px); display: flex; padding: 3px; border-radius: 99px; background: rgb(255 255 255 / .42); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); box-shadow: inset 0 1px 0 rgb(255 255 255 / .7), inset 0 0 0 .5px rgb(255 255 255 / .5); pointer-events: auto; }
-.schalter button { display: grid; place-items: center; width: 34px; height: 28px; padding: 0; border: 0; border-radius: 99px; background: none; color: rgb(16 34 96 / .72); cursor: pointer; transition: background .25s, color .25s; } .schalter svg { width: 17px; height: 17px; } .schalter button:hover { color: #12246b; }
-.schalter button[aria-pressed=true] { background: #fff; color: #17171a; box-shadow: 0 1px 2px rgb(10 30 100 / .16), 0 5px 12px -7px rgb(10 30 100 / .5); } .schalter button:focus-visible { outline: 2px solid var(--tinte); outline-offset: 2px; }
+
 @media (max-width: 820px) {
-  .schalter { display: none; }
-  .tafel.tafel { background: var(--pappe, none), linear-gradient(rgb(255 255 255 / .16), rgb(255 255 255 / .16)), var(--farbe); }
-  /* Von den Tasten zur Überschrift ist es genau so weit wie zwischen allen Abschnitten. */
-  .fenstertitel.fenstertitel { margin-top: var(--ab); } .buehne { padding-bottom: var(--halb); }
   /* Der Platz für den längsten Satz zählt nicht mit: was unter dem Kopf kommt, rückt beim kürzeren Satz nach. */
   .hero.hero { margin-bottom: var(--hoch); transition: margin-bottom .7s cubic-bezier(.3, .9, .25, 1); }
 }
@@ -235,18 +167,7 @@
 @media (max-width: 820px) { .seite.seite.seite h3 + p { margin-top: 4px !important; } }
 
 /* ===== Stand 31.12.2026, dritte Runde (Stefan) ===== */
-/* Der Behälter um die App ist reinweiß; gefärbt ist nur noch die Leiste im Fenster (app.module.css). Steht der Umschalter auf Handy, zieht das gemalte Blau weich ein. */
-.traeger.traeger { background: #fff; box-shadow: var(--heben); overflow: hidden; }
-.traeger::before { content: ""; position: absolute; inset: 0; background: var(--pappe, none), var(--farbe); opacity: 0; transition: opacity .7s; } .buehne:has(.tafel[data-ansicht=handy]) .traeger::before { opacity: 1; }
-/* Regel: kein Gerät hat einen schwarzen Rand, nur einen feinen weißen. */
-@media (min-width: 821px) {
-  .fenster { box-shadow: 0 0 0 .5px rgb(20 34 80 / .1), 0 34px 70px -38px rgb(20 40 110 / .34); }
-  .handy > img { border: 4px solid #fff; box-shadow: 0 0 0 .5px rgb(20 34 80 / .12), 0 34px 60px -30px rgb(8 24 90 / .6); }
-  /* Die beiden äußeren stehen zu drei Zehnteln hinter dem mittleren. */
-  .tafel[data-ansicht=handy] .handy > img { transform: translateX(calc(var(--x) * 68%)) scale(.88); }
-  .tafel[data-ansicht=handy] .handy > img:nth-child(1) { transform: none; box-shadow: 0 0 0 .5px rgb(20 34 80 / .12), 0 0 44px -6px rgb(8 24 90 / .42), 0 40px 70px -30px rgb(8 24 90 / .7); }
-}
-@media (max-width: 820px) { .handy { box-shadow: 0 0 0 4px #fff, 0 0 0 4.5px rgb(20 34 80 / .1), 0 26px 46px -26px rgb(8 24 90 / .5); } }
+
 /* Ton des Kopfs am Handy läuft auf Unterseiten in die Seite aus, damit Uhr und Akku nie auf Weiß stehen (Stefan, 31.12.2026); gehört zu Leiste.tsx. „darken" färbt nur Weiß und Hellgrau, Schrift und Bilder bleiben, wie sie sind. */
 @media (max-width: 820px), (hover: none) { .seite:not(:has([data-start])) { position: relative; } .seite:not(:has([data-start]))::before { content: ""; position: absolute; z-index: 5; inset: 0 0 auto; height: 190px; background: linear-gradient(#dfecfd 9px, #fff); mix-blend-mode: darken; pointer-events: none; } }
 
