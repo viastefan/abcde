@@ -7,7 +7,6 @@ import de.schifta.app.ui.web.Area
 import de.schifta.app.ui.web.AreaRow
 import de.schifta.app.ui.web.IconRow
 import android.Manifest
-import android.app.Activity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,7 +35,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import de.schifta.app.ui.web.LineMark
-import androidx.core.app.ActivityCompat
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import de.schifta.app.BuildConfig
@@ -61,7 +59,7 @@ import de.schifta.app.ui.components.SchiftaSheet
 import de.schifta.app.ui.components.TextKey
 import de.schifta.app.ui.components.VSpace
 import de.schifta.app.ui.components.text
-import de.schifta.app.ui.home.rememberLocationGate
+import de.schifta.app.ui.home.LocationSheet
 import de.schifta.app.ui.theme.Schifta
 import de.schifta.app.ui.toUiText
 import kotlinx.coroutines.launch
@@ -90,12 +88,12 @@ fun SettingsPage(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val me = profile.me ?: return
-    val gate = rememberLocationGate(vm)
 
     var languageSheet by rememberSaveable { mutableStateOf(false) }
     var cardSheet by rememberSaveable { mutableStateOf(false) }
     var themeSheet by rememberSaveable { mutableStateOf(false) }
     var deleteSheet by rememberSaveable { mutableStateOf(false) }
+    var locationSheet by rememberSaveable { mutableStateOf(false) }
     var exporting by remember { mutableStateOf(false) }
     // Nach der Rückkehr aus den Android-Einstellungen den Standort-Stand neu lesen.
     var tick by remember { mutableIntStateOf(0) }
@@ -119,8 +117,6 @@ fun SettingsPage(
         vm.setCountdown(ok)
     }
     var icons3d by remember { mutableStateOf(vm.settings.icons3d) }
-    val companyInfo = vm.company.data.collectAsStateWithLifecycle().value?.company
-    var locationRequired by remember(companyInfo?.locationRequired) { mutableStateOf(companyInfo?.locationRequired ?: true) }
 
     // Verwaltung: alle Bereiche der Firma nach Gruppen, eine Ebene tiefer (wie `AdminHubView` auf dem iPhone).
     var hub by rememberSaveable { mutableStateOf(false) }
@@ -210,14 +206,6 @@ fun SettingsPage(
                     },
                 ),
             )
-            // Leitung: Standort beim Schichtstart von Angestellten verlangen (Vorgabe an).
-            if (me.isLead && companyInfo != null) {
-                NavRow(
-                    stringResource(R.string.location_required_setting),
-                    { locationRequired = !locationRequired; vm.setLocationRequired(locationRequired) },
-                    value = stringResource(if (locationRequired) R.string.setting_on else R.string.setting_off),
-                )
-            }
             if (!me.isClient) {
                 NavRow(
                     stringResource(R.string.count_setting),
@@ -245,35 +233,9 @@ fun SettingsPage(
                 { icons3d = !icons3d; vm.settings.icons3d = icons3d },
                 value = stringResource(if (icons3d) R.string.icons_3d else R.string.icons_line),
             )
-            NavRow(
-                stringResource(R.string.location_setting),
-                {
-                    if (locationOn) {
-                        // Ausschalten geht nur in den Android-Einstellungen der App.
-                        Intents.openAppSettings(context)
-                    } else {
-                        gate.explain { granted ->
-                            tick++
-                            val activity = context as? Activity
-                            val canAskAgain = activity != null &&
-                                ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.ACCESS_FINE_LOCATION)
-                            if (!granted && vm.settings.locationChoice == "yes" && !canAskAgain) {
-                                // Android fragt nicht mehr von selbst: direkt zu den Einstellungen der App.
-                                Intents.openAppSettings(context)
-                            }
-                        }
-                    }
-                },
-                value = stringResource(if (locationOn) R.string.on else R.string.off),
-            )
+            // Alles zum Standort steht in einem eigenen Blatt (LocationSheet.kt), für die Leitung mit den Regeln der Firma.
+            if (!me.isClient) NavRow(stringResource(R.string.loc_title), { locationSheet = true }, value = stringResource(if (locationOn) R.string.on else R.string.off))
         }
-        VSpace(8.dp)
-        Text(
-            stringResource(R.string.location_setting_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = c.soft,
-            modifier = Modifier.padding(horizontal = 20.dp),
-        )
         // Kündigen in der App: nur die Inhaberin einer Firma mit Plus oder Ultra (Stefan, 30.12.2026, 03:01).
         val firmNow = vm.company.data.collectAsStateWithLifecycle().value
         val paid = firmNow?.company?.tarif?.takeIf { it == "team" || it == "ultra" }
@@ -370,6 +332,11 @@ fun SettingsPage(
                 }
             }
         }
+    }
+
+    if (locationSheet) LocationSheet(vm, lead = me.isLead) {
+        locationSheet = false
+        tick++
     }
 
     if (deleteSheet) {

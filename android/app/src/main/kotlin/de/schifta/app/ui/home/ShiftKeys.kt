@@ -35,11 +35,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
@@ -75,13 +73,11 @@ import kotlin.math.sin
 // Die modulare Taste der Schichtkarte, gebaut wie `LiveKey` auf dem iPhone (Stefan, 27.12.2026, 01:02: „alles auf Android wie iOS").
 
 private val Ink = Color(0xFF141414)
-private val DeepBlue = Color(0xFF2F83DA)
+private val DeepBlue = Color(0xFF1F7AF0)
 
-/** Grund der einen blauen Taste: Hellblau, das nach oben heller wird, mit einem ruhigen Licht in der Ecke. Ohne Schatten. */
-fun Modifier.startGround(shape: Shape): Modifier = clip(shape).drawBehind {
-    drawRect(Brush.linearGradient(listOf(Color(0xFF74B7FA), Color(0xFF1F7AF0), Color(0xFF3585DE)), start = Offset(size.width, 0f), end = Offset(0f, size.height)))
-    drawRect(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.26f), Color.White.copy(alpha = 0f)), center = Offset(size.width * 0.82f, -size.height * 0.3f), radius = 190.dp.toPx()))
-}
+/** Grund der einen blauen Taste: eine ruhige, glatte Fläche, kein Verlauf und kein Lichtfleck (Stefan, 30.12.2026, 20:47: „das Blau sieht auch Kacke aus"). */
+@Composable
+fun Modifier.startGround(shape: Shape): Modifier = clip(shape).background(Schifta.colors.buttonBg)
 
 /** Datums-Kachel: klein der Wochentag, darunter groß der Tag. In der Schichtkarte und in „Als Nächstes" dieselbe. */
 @Composable

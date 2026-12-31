@@ -2,10 +2,12 @@ package de.schifta.app.ui.home
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Notifications
@@ -138,12 +141,12 @@ fun HomeHeader(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Un
         val today = Fmt.dayKey(Fmt.today())
         val open = tasks.orEmpty().count { it.date <= today && it.completedAt == null && !it.isComplete }
         val line = greeting
-        val mark = remember { seasonMark(Fmt.today()) }
         val strong = line?.substringBefore(',')?.plus(if (line.contains(',')) "," else "") ?: (stringResource(R.string.hello_name, first) + ".")
         val soft = if (line != null) line.substringAfter(',', "").trim() else if (profile.me?.isClient == true || tasks == null) "" else if (open > 0) stringResource(R.string.open_count, open) else stringResource(R.string.all_done)
         Text(
             buildAnnotatedString {
-                append("$mark $strong")
+                // Ohne Zeichen davor (Stefan, 30.12.2026, 19:17: „das ist cleaner"), nur bei „Hallo" winkt die Hand.
+                append(if (line == null) "👋 $strong" else strong)
                 if (soft.isNotEmpty()) withStyle(SpanStyle(color = c.soft)) { append("\n$soft") }
             },
             style = MaterialTheme.typography.headlineLarge.copy(fontSize = 28.sp, lineHeight = 34.sp),
@@ -151,27 +154,6 @@ fun HomeHeader(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Un
             modifier = Modifier.semantics { heading() },
         )
         if (onAven != null) AvenBar(onAven, Modifier.padding(top = 18.dp))
-    }
-}
-
-/** Zur Jahreszeit ein passendes Zeichen, sonst die winkende Hand (wie `Season` auf dem iPhone). */
-internal fun seasonMark(day: java.time.LocalDate): String {
-    val m = day.monthValue
-    val d = day.dayOfMonth
-    val y = day.year
-    // Gaußsche Osterformel.
-    val a = y % 19
-    val b = y / 100
-    val e = y % 100
-    val h = (19 * a + b - b / 4 - (b - (b + 8) / 25 + 1) / 3 + 15) % 30
-    val l = (32 + 2 * (b % 4) + 2 * (e / 4) - h - e % 4) % 7
-    val n = h + l - 7 * ((a + 11 * h + 22 * l) / 451) + 114
-    val easter = java.time.LocalDate.of(y, n / 31, n % 31 + 1)
-    return when {
-        !day.isBefore(easter.minusDays(7)) && !day.isAfter(easter.plusDays(1)) -> "🐰"
-        (m == 12 && d >= 27) || (m == 1 && d <= 2) -> "🎆"
-        m == 10 && d >= 24 -> "🎃"
-        else -> "👋"
     }
 }
 
@@ -391,13 +373,24 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
             start(it)
         }
     }
+    // „Anderes Objekt wählen" im Blatt „Nicht am Objekt".
+    val siteAsk by vm.siteAsk.collectAsStateWithLifecycle()
+    LaunchedEffect(siteAsk, ready) {
+        if (!siteAsk || !ready) return@LaunchedEffect
+        vm.askSite(false)
+        if (active == null && siteNames.isNotEmpty()) pick = true
+    }
     var stopSheet by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(active?.id) {
-        if (active != null) {
+    LaunchedEffect(active?.id, busy) {
+        // Erst wenn der Start gilt: lehnt der Server ihn ab, bleibt die eigene Wahl stehen.
+        if (active != null && !busy) {
             picked = null
             opened = null
         }
     }
+    // Die eigene Schicht, die längst begonnen haben sollte: später kommen oder absagen.
+    val ausfall by vm.ausfall.data.collectAsStateWithLifecycle()
+    val waiting by vm.waiting.collectAsStateWithLifecycle()
 
     if (shifts == null && error != null) {
         SoftCard {
@@ -434,6 +427,9 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
                     onPlace = if (siteNames.size > 1) ({ pick = true }) else null,
                     onPlan = onPlan,
                     onClose = if (opened != null && next?.id == opened) ({ opened = null }) else null,
+                    late = next?.takeIf { it.date == Fmt.dayKey(today) }?.let { e -> ausfall?.items?.firstOrNull { it.id == e.id && it.mine(vm.myEmail) && it.state != "wartet" } }?.let { item ->
+                        { LateKeys(vm, item) }
+                    },
                     onStart = { start(chosen) },
                 )
                 else -> PrimaryButton(stringResource(R.string.choose_site), { pick = true })
@@ -453,6 +449,19 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
                 )
             }
         }
+    }
+
+    // Ohne Netz getippt: liegt auf dem Gerät und geht von selbst raus.
+    if (waiting.isNotEmpty() && !busy) {
+        LaunchedEffect(Unit) {
+            lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+                while (true) {
+                    delay(60_000)
+                    vm.deliverWaiting()
+                }
+            }
+        }
+        Text(stringResource(R.string.offline_kept), style = MaterialTheme.typography.bodyMedium, color = c.soft, modifier = Modifier.padding(top = 10.dp))
     }
 
     if (doneToday.isNotEmpty() && !allDone) {
@@ -495,7 +504,7 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
         AlertDialog(
             onDismissRequest = { locationBlocked = false },
             title = { Text(stringResource(R.string.location_required_title)) },
-            text = { Text(stringResource(R.string.location_required_text)) },
+            text = { Text(stringResource(R.string.loc_block_text)) },
             confirmButton = {
                 TextButton(onClick = {
                     locationBlocked = false
@@ -510,7 +519,11 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
         AlertDialog(
             onDismissRequest = { askStart = null },
             title = { Text(stringResource(R.string.start_confirm_title)) },
-            text = { Text(stringResource(R.string.start_confirm_message, site)) },
+            text = {
+                // Wer weit weg steht, liest es schon in der Frage.
+                val far = distanceM?.takeIf { it > 300 && chosenSite?.name?.trim().equals(site.trim(), ignoreCase = true) }
+                Text(stringResource(R.string.start_confirm_message, site) + (far?.let { " " + stringResource(R.string.start_away, farText(it)) } ?: ""))
+            },
             confirmButton = {
                 TextButton(onClick = {
                     askStart = null
@@ -528,9 +541,10 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
         StopSheet(
             shift = active,
             onDismiss = { stopSheet = false },
-            onConfirm = { condition, note ->
+            planned = plannedMinutes(active, schedule.orEmpty()),
+            onConfirm = { condition, note, early ->
                 stopSheet = false
-                gate.run { withLocation -> vm.stopShift(active.id, withLocation, condition, note) }
+                gate.run { withLocation -> vm.stopShift(active.id, withLocation, condition, note, early) }
             },
         )
     }
@@ -556,22 +570,64 @@ private fun NoSiteCard(onAddSite: (() -> Unit)?) {
     }
 }
 
+/** Geplante Minuten des Einsatzes, zu dem diese Schicht gehört: gleicher Tag, gleiches Objekt, die nächstliegende Anfangszeit. */
+internal fun plannedMinutes(shift: Shift, plan: List<de.schifta.app.core.ScheduleEntry>): Int? {
+    val begun = Fmt.instant(shift.startAt)?.atZone(java.time.ZoneId.systemDefault()) ?: return null
+    val place = shift.label.orEmpty().trim()
+    val day = plan.filter { it.date == Fmt.dayKey(begun.toLocalDate()) }
+    val same = if (place.isEmpty()) day.takeIf { it.size == 1 }.orEmpty() else day.filter { it.place.equals(place, ignoreCase = true) }
+    val at = begun.hour * 60 + begun.minute
+    val entry = same.minByOrNull { kotlin.math.abs((dayMinutes(it.startTime) ?: 0) - at) } ?: return null
+    val from = dayMinutes(entry.startTime) ?: return null
+    val to = dayMinutes(entry.endTime) ?: return null
+    return if (from == to) null else if (to > from) to - from else to - from + 1440
+}
+
+private fun dayMinutes(hm: String?): Int? = hm?.split(":")?.mapNotNull { it.toIntOrNull() }?.takeIf { it.size == 2 }?.let { it[0] * 60 + it[1] }
+
+/**
+ * „Schicht beenden": Zeit, Zustand und Notiz (beides freiwillig). Endet die Schicht viel früher als geplant (weniger als die Hälfte), fragt
+ * das Blatt wie auf dem iPhone kurz nach dem Grund, er geht als `earlyReason` mit.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun StopSheet(shift: Shift, onDismiss: () -> Unit, onConfirm: (String?, String?) -> Unit) {
+private fun StopSheet(shift: Shift, planned: Int?, onDismiss: () -> Unit, onConfirm: (String?, String?, String?) -> Unit) {
     val c = Schifta.colors
     var condition by rememberSaveable { mutableStateOf<String?>(null) }
     var note by rememberSaveable { mutableStateOf("") }
-    SchiftaSheet(onDismiss = onDismiss, title = stringResource(R.string.end_shift_title)) {
+    var reason by rememberSaveable { mutableStateOf<String?>(null) }
+    var missing by rememberSaveable { mutableStateOf(false) }
+    // Beim Öffnen festgehalten, damit die Frage nicht mitten im Lesen verschwindet.
+    val worked = rememberSaveable { shift.netMs() }
+    val early = planned != null && worked / 60_000.0 < planned / 2.0
+    SchiftaSheet(onDismiss = onDismiss, title = stringResource(if (early) R.string.end_early_title else R.string.end_shift_title)) {
         Text(
-            stringResource(R.string.worked_so_far, Fmt.duration(shift.netMs())),
+            stringResource(R.string.worked_so_far, Fmt.duration(worked)),
             style = MaterialTheme.typography.bodyLarge,
             color = c.soft,
         )
+        if (early && planned != null) {
+            VSpace(18.dp)
+            Text(stringResource(R.string.end_early_ask, briefSpan(planned)), style = MaterialTheme.typography.titleMedium, color = c.ink)
+            VSpace(10.dp)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("fertig" to R.string.end_why_done, "abgebrochen" to R.string.end_why_stopped, "abgeloest" to R.string.end_why_relieved, "anderes" to R.string.end_why_other).forEach { (value, text) ->
+                    Pill(stringResource(text), selected = reason == value, onClick = { reason = value; missing = false })
+                }
+            }
+            if (missing) {
+                VSpace(10.dp)
+                Text(
+                    stringResource(R.string.end_why_missing), style = MaterialTheme.typography.bodyMedium, color = c.danger,
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.danger.copy(alpha = 0.1f)).padding(14.dp),
+                )
+            }
+        }
         VSpace(20.dp)
         Text(stringResource(R.string.condition_question), style = MaterialTheme.typography.titleMedium, color = c.ink)
         VSpace(10.dp)
-        // Werte wie im Web (`CONDITIONS`): leicht · normal · stark. Die Angabe ist freiwillig.
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Werte wie im Web (`CONDITIONS`): leicht · normal · stark. Die Angabe ist freiwillig. Nichts läuft über den Rand hinaus.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(
                 "leicht" to R.string.condition_light,
                 "normal" to R.string.condition_normal,
@@ -583,6 +639,9 @@ private fun StopSheet(shift: Shift, onDismiss: () -> Unit, onConfirm: (String?, 
         VSpace(16.dp)
         SchiftaField(note, { note = it.take(300) }, stringResource(R.string.note_optional), singleLine = false)
         VSpace(24.dp)
-        PrimaryButton(stringResource(R.string.end_now), { onConfirm(condition, note.trim().ifBlank { null }) })
+        PrimaryButton(stringResource(R.string.end_now), {
+            if (early && reason == null) missing = true
+            else onConfirm(condition, note.trim().ifBlank { null }, reason.takeIf { early })
+        })
     }
 }

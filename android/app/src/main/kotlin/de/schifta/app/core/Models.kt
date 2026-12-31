@@ -52,7 +52,9 @@ data class Shift(
     val drives: List<Period>? = null,
     val label: String? = null,
     val note: String? = null,
+    val closeout: ShiftCloseout? = null,
     val geoFlag: GeoFlag? = null,
+    /** Ohne Netz erfasst: gemerkt auf dem Gerät und später nachgereicht. */
     val offline: Boolean? = null,
     val createdAt: String? = null,
 ) {
@@ -81,6 +83,9 @@ data class Shift(
         return (end - start - periodsMs(breaks, nowMs) - periodsMs(drives, nowMs)).coerceAtLeast(0L)
     }
 }
+
+/** Zustand vor Ort beim Beenden: leicht | normal | stark, dazu auf Wunsch ein Satz. */
+@Serializable data class ShiftCloseout(val condition: String = "", val note: String? = null)
 
 @Serializable data class ShiftsResponse(val shifts: List<Shift> = emptyList())
 @Serializable data class ShiftResponse(val shift: Shift? = null)
@@ -257,7 +262,20 @@ data class CompanyInfo(
     val mustLocate: Boolean = false,
     /** Regel der Firma (für den Schalter der Leitung). Fehlt der Wert, gilt die Pflicht. */
     val locationRequired: Boolean = true,
+    /** Wo eine Schicht starten darf: "objekt", "km" (bis 1 km) oder "frei". Fehlt bei älteren Servern. */
+    val startRule: String? = null,
 )
+
+/** GET /api/location-visibility: wer meinen Ort sieht ("team" | "admin" | "none"), für die Leitung dazu Vorgabe und Wahl des Teams. */
+@Serializable
+data class LocationWho(
+    val visibility: String = "admin",
+    val companyDefault: String? = null,
+    val solo: Boolean = false,
+    val isAdmin: Boolean = false,
+    val members: List<LocationMember> = emptyList(),
+)
+@Serializable data class LocationMember(val name: String = "", val email: String = "", val visibility: String = "admin")
 
 @Serializable
 data class Member(

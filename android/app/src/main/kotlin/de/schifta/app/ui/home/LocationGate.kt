@@ -3,6 +3,7 @@ package de.schifta.app.ui.home
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -58,13 +59,14 @@ import de.schifta.app.ui.theme.Schifta
  */
 class LocationGate internal constructor(
     private val vm: MainViewModel,
-    private val ask: ((Boolean) -> Unit) -> Unit,
+    /** Erklär-Seite zeigen: verlangt die Firma den Standort, danach geht es mit der Antwort weiter. */
+    private val ask: (Boolean, (Boolean) -> Unit) -> Unit,
 ) {
     /** Führt `action(mitStandort)` aus — sofort oder nach der Erklär-Seite. */
     fun run(action: (Boolean) -> Unit) {
         when {
             vm.location.hasPermission() -> action(true)
-            vm.settings.locationChoice == "unset" -> ask(action)
+            vm.settings.locationChoice == "unset" -> ask(false, action)
             else -> action(false)
         }
     }
@@ -78,18 +80,19 @@ class LocationGate internal constructor(
         if (!required) return run(action)
         when {
             vm.location.hasPermission() -> action(true)
-            else -> ask { granted -> if (granted) action(true) else blocked() }
+            else -> ask(true) { granted -> if (granted) action(true) else blocked() }
         }
     }
 
     /** Erklär-Seite ausdrücklich öffnen (aus den Einstellungen). */
-    fun explain(after: (Boolean) -> Unit) = ask(after)
+    fun explain(required: Boolean = false, after: (Boolean) -> Unit) = ask(required, after)
 }
 
 @Composable
 fun rememberLocationGate(vm: MainViewModel, onClosed: () -> Unit = {}): LocationGate {
     var pending by remember { mutableStateOf<((Boolean) -> Unit)?>(null) }
     var disclosure by remember { mutableStateOf(false) }
+    var needed by remember { mutableStateOf(false) }
 
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         val granted = result.values.any { it }
@@ -100,6 +103,7 @@ fun rememberLocationGate(vm: MainViewModel, onClosed: () -> Unit = {}): Location
 
     if (disclosure) {
         LocationDisclosure(
+            required = needed,
             onAllow = {
                 disclosure = false
                 vm.settings.locationChoice = "yes"
@@ -122,8 +126,9 @@ fun rememberLocationGate(vm: MainViewModel, onClosed: () -> Unit = {}): Location
     }
 
     return remember(vm) {
-        LocationGate(vm) { action ->
+        LocationGate(vm) { required, action ->
             pending = action
+            needed = required
             disclosure = true
         }
     }
@@ -131,7 +136,7 @@ fun rememberLocationGate(vm: MainViewModel, onClosed: () -> Unit = {}): Location
 
 /** Die Erklär-Seite: was erfasst wird, wann, wozu, wer es sieht — vor dem System-Dialog. */
 @Composable
-private fun LocationDisclosure(onAllow: () -> Unit, onDecline: () -> Unit, onClose: () -> Unit) {
+private fun LocationDisclosure(required: Boolean, onAllow: () -> Unit, onDecline: () -> Unit, onClose: () -> Unit) {
     val c = Schifta.colors
     val context = LocalContext.current
     Dialog(
@@ -149,35 +154,29 @@ private fun LocationDisclosure(onAllow: () -> Unit, onDecline: () -> Unit, onClo
             }
         }
         Surface(color = c.paper, contentColor = c.ink, modifier = Modifier.fillMaxSize()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.safeDrawing)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = ScreenPadding, vertical = 16.dp),
-            ) {
+            // Kurz und einfach (Stefan, 30.12.2026, 03:51: „viel zu viel Text"): was, wozu, was nie. Die Tasten stehen fest unten.
+            Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = ScreenPadding, vertical = 16.dp)) {
                 RoundKey(Icons.Filled.Close, stringResource(R.string.close), onClose, Modifier.align(Alignment.End))
-                VSpace(20.dp)
-                Icon(Icons.Filled.LocationOn, contentDescription = null, tint = c.accent, modifier = Modifier.size(56.dp))
+                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.Center) {
+                    Icon(Icons.Filled.LocationOn, contentDescription = null, tint = c.accent, modifier = Modifier.size(48.dp))
+                    VSpace(14.dp)
+                    Text(
+                        stringResource(R.string.location_title),
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = c.ink,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    VSpace(12.dp)
+                    Text(stringResource(R.string.loc_ask_what), style = MaterialTheme.typography.bodyLarge, color = c.ink)
+                    VSpace(10.dp)
+                    Text(stringResource(R.string.loc_ask_never), style = MaterialTheme.typography.bodyLarge, color = c.ink)
+                    VSpace(10.dp)
+                    Text(stringResource(if (required) R.string.loc_ask_needed else R.string.loc_ask_free), style = MaterialTheme.typography.bodyLarge, color = c.soft)
+                }
                 VSpace(16.dp)
-                Text(
-                    stringResource(R.string.location_title),
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = c.ink,
-                    modifier = Modifier.semantics { heading() },
-                )
-                VSpace(16.dp)
-                Text(stringResource(R.string.location_what), style = MaterialTheme.typography.bodyLarge, color = c.ink)
-                VSpace(14.dp)
-                Text(stringResource(R.string.location_why), style = MaterialTheme.typography.bodyLarge, color = c.ink)
-                VSpace(14.dp)
-                Text(stringResource(R.string.location_never), style = MaterialTheme.typography.bodyLarge, color = c.ink)
-                VSpace(14.dp)
-                Text(stringResource(R.string.location_optional), style = MaterialTheme.typography.bodyLarge, color = c.soft)
-                VSpace(28.dp)
                 PrimaryButton(stringResource(R.string.location_allow), onAllow)
                 VSpace(4.dp)
-                TextKey(stringResource(R.string.location_decline), onDecline, Modifier.fillMaxWidth())
+                TextKey(stringResource(if (required) R.string.loc_not_now else R.string.location_decline), onDecline, Modifier.fillMaxWidth())
                 TextKey(
                     stringResource(R.string.privacy),
                     { Intents.openUrl(context, Intents.PRIVACY_URL) },
