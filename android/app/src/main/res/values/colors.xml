@@ -5,4 +5,7 @@
     <color name="icon_top">#FFFFFF</color>
     <color name="icon_bottom">#FFFFFF</color>
     <bool name="light_bars">true</bool>
+    <color name="widget_ground">#FFFFFF</color>
+    <color name="widget_ink">#14171C</color>
+    <color name="widget_soft">#6B7280</color>
 </resources>

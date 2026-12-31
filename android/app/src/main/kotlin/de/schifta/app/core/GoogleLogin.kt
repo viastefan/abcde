@@ -37,7 +37,7 @@ object GoogleLogin {
             .appendQueryParameter("from", "app")
             .appendQueryParameter("ch", challenge)
             .build()
-        return Intents.openUrl(context, url.toString())
+        return Intents.openUrl(context, url.toString(), ask = false)
     }
 
     /** Rückweg aus dem Browser (`schifta://auth?code=…`). Liefert true, wenn die Adresse dazugehört. */

@@ -116,7 +116,9 @@ struct IdentityCard: View {
         HStack(alignment: .center, spacing: 18) {
             ZStack {
                 RoundedRectangle(cornerRadius: 24, style: .continuous).fill(.white)
-                if let u = archive?.url, let img = Self.qr(u) {
+                if let u = archive?.url, AppConfig.qrArt, QRArt.grid(u) != nil {
+                    QRArt(text: u).padding(12).transition(.opacity.combined(with: .scale(scale: 0.9)))
+                } else if let u = archive?.url, let img = Self.qr(u) {
                     Image(uiImage: img).interpolation(.none).resizable().scaledToFit().padding(13).transition(.opacity.combined(with: .scale(scale: 0.9)))
                 } else {
                     Image(systemName: "lock.fill").font(.mark(30, .medium)).foregroundStyle(Color(hex: 0xB6BCC5))

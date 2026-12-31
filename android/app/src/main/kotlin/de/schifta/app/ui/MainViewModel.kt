@@ -50,6 +50,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import de.schifta.app.core.Countdown
+import de.schifta.app.core.ShiftWidget
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.delay
@@ -207,6 +208,25 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
         return face { api.saveFace(photo = "data:image/jpeg;base64," + android.util.Base64.encodeToString(jpeg, android.util.Base64.NO_WRAP)) }
     }
+    /** Eine Figur als eigenes Bild (Stefan, 31.12.2026, 02:39): frei, ohne Grund dahinter, wie am iPhone 512 Punkte mit etwas Rand. */
+    suspend fun setAvatarFigure(res: Int): Boolean {
+        val png = withContext(Dispatchers.Default) {
+            runCatching {
+                val src = android.graphics.BitmapFactory.decodeResource(getApplication<android.app.Application>().resources, res) ?: return@runCatching null
+                val side = 512
+                val inner = (side * 0.9f).toInt()
+                val out = android.graphics.Bitmap.createBitmap(side, side, android.graphics.Bitmap.Config.ARGB_8888)
+                val at = (side - inner) / 2
+                android.graphics.Canvas(out).drawBitmap(src, null, android.graphics.Rect(at, at, at + inner, at + inner), android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+                java.io.ByteArrayOutputStream().also { out.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+            }.getOrNull()
+        }
+        if (png == null) {
+            say(UiText.Res(R.string.file_failed))
+            return false
+        }
+        return face { api.saveFace(photo = "data:image/png;base64," + android.util.Base64.encodeToString(png, android.util.Base64.NO_WRAP)) }
+    }
     suspend fun saveAvatar(make: Map<String, String>): Boolean = face { api.saveFace(make = make) }
     suspend fun clearAvatar(): Boolean = face { api.saveFace() }
     suspend fun avatarMake(): Map<String, String>? = runCatching { api.avatarMake() }.getOrNull()
@@ -267,6 +287,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 // Kurz sammeln: beim Öffnen kommen mehrere Antworten nacheinander.
                 delay(700)
                 Countdown.sync(container, on, a, b)
+                // Das Widget zeigt denselben Stand, auch wenn der Countdown aus ist.
+                val who = _session.value
+                ShiftWidget.save(container, who is SessionState.SignedIn && who.profile.me?.isClient != true, a, b)
             }
         }
     }
@@ -300,7 +323,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun createResources() {
         shifts = Resource(viewModelScope, cache, "shifts", ListSerializer(Shift.serializer())) { api.shifts() }
-        company = Resource(viewModelScope, cache, "company", CompanyResponse.serializer()) { api.company().also { Area.marketOn = it.market } }
+        company = Resource(viewModelScope, cache, "company", CompanyResponse.serializer()) { api.company().also { c -> Area.marketOn = c.market; de.schifta.app.ui.components.Figures.leads = c.members.filter { it.memberRole == "admin" }.map { it.email.lowercase() }.toSet() } }
         looks = Resource(viewModelScope, cache, "looks", ListSerializer(SiteRecord.serializer())) { api.sites() }
         schedule = Resource(viewModelScope, cache, "schedule", ListSerializer(ScheduleEntry.serializer())) { api.schedule() }
         tasks = Resource(viewModelScope, cache, "tasks", ListSerializer(Task.serializer())) { api.tasks() }
@@ -1153,6 +1176,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun setLocationRequired(on: Boolean) {
         viewModelScope.launch {
             runCatching { api.setLocationRequired(on) }.onFailure { _messages.trySend(UiText.Res(R.string.error_generic)) }
+            company.refresh()
+        }
+    }
+
+    /** Kündigen in der App (Stefan, 30.12.2026, 03:01): derselbe Weg wie im Web, nur für die Inhaberin. */
+    fun cancelPlan() {
+        viewModelScope.launch {
+            runCatching { api.cancelPlan() }
+                .onSuccess { ends -> _messages.trySend(UiText.Res(if (ends) R.string.plan_cancelled_end else R.string.plan_cancelled_now)) }
+                .onFailure { _messages.trySend(it.toUiText()) }
             company.refresh()
         }
     }

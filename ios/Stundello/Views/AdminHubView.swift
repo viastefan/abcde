@@ -106,7 +106,9 @@ struct HubTabs: View {
             .id(at)
             .safeAreaInset(edge: .top, spacing: 0) {
                 SegmentBar(titles: tabs.map { $0.0 }, at: Binding(get: { at }, set: { i in at = i; UserDefaults.standard.set(i, forKey: "hub-" + key) }))
-                    .padding(.horizontal, Metrics.pagePadding).padding(.vertical, 8)
+                    .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 10)
+                    // Derselbe weiche Glas-Grund wie über Plan und Team: Inhalt darunter bleibt zu erkennen, steht aber nicht im Schalter.
+                    .background { HeadTabsGlass() }
             }
             .onAppear { at = min(tabs.count - 1, max(0, UserDefaults.standard.integer(forKey: "hub-" + key))) }
     }

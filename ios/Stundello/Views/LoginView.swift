@@ -33,6 +33,32 @@ struct LoginView: View {
     private var cleanEmail: String { email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
     private var cleanCode: String { code.filter { $0.isNumber } }
 
+    /// Die zuletzt benutzte Adresse, wenn die getippte ihr fast gleicht (ein oder zwei Zeichen anders). Ein fehlender Buchstabe schickte den
+    /// Code ins Leere: „Ich kriege hier keine Mails mehr" (Stefan, 28.12.2026, 17:38).
+    private var almost: String? {
+        guard step == .email, let last = UserDefaults.standard.string(forKey: "loginMail"), !last.isEmpty,
+              cleanEmail.contains("@"), cleanEmail != last else { return nil }
+        let d = Self.distance(Array(cleanEmail), Array(last))
+        return d >= 1 && d <= 2 ? last : nil
+    }
+
+    /// Wie viele Zeichen man ändern müsste (Levenshtein), für kurze Adressen schnell genug.
+    private static func distance(_ a: [Character], _ b: [Character]) -> Int {
+        if abs(a.count - b.count) > 2 { return 9 }
+        guard !a.isEmpty, !b.isEmpty else { return max(a.count, b.count) }
+        var row = Array(0...b.count)
+        for i in 1...a.count {
+            var prev = row[0]
+            row[0] = i
+            for j in 1...b.count {
+                let keep = row[j]
+                row[j] = min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] == b[j - 1] ? 0 : 1))
+                prev = keep
+            }
+        }
+        return row[b.count]
+    }
+
     private var canSubmit: Bool {
         switch step {
         case .email:
@@ -128,6 +154,15 @@ struct LoginView: View {
                         }
                     }
 
+                    if let almost {
+                        Button { Haptics.select(); email = almost } label: {
+                            (Text(T("Meinst du")) + Text(verbatim: " ") + Text(verbatim: almost).foregroundColor(Palette.link) + Text(verbatim: "?"))
+                                .font(.pt(15, .semibold)).foregroundStyle(Palette.soft)
+                                .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .transition(.opacity)
+                    }
                     if let error {
                         Text(error)
                             .font(.pt(15, .semibold))
@@ -236,6 +271,7 @@ struct LoginView: View {
                     focus = .code
                 case .code:
                     try await state.verifyCode(email: cleanEmail, code: cleanCode, name: name)
+                    UserDefaults.standard.set(cleanEmail, forKey: "loginMail")
                 }
             } catch let apiError as APIError {
                 if apiError.reason == "name" {

@@ -677,4 +677,22 @@
     <string name="far_again">Try again</string>
     <string name="far_open_settings">Open settings</string>
     <string name="nello_other">Change it</string>
+    <string name="leave_title">You are leaving Stundello</string>
+    <string name="leave_text">The page opens in your browser:</string>
+    <string name="leave_go">Continue</string>
+    <string name="did_you_mean">Did you mean %1$s?</string>
+    <string name="plan_cancel">Cancel %1$s</string>
+    <string name="plan_cancel_ask">Cancel %1$s?</string>
+    <string name="plan_cancel_text">This cancels the plan for the whole company. A period already paid runs to its end and nothing more is charged. After that, Free applies to you and your whole team.</string>
+    <string name="plan_cancel_go">Cancel plan</string>
+    <string name="plan_cancelled_end">Cancelled. Your plan runs until the end of the paid period.</string>
+    <string name="plan_cancelled_now">Cancelled. Free applies from now on.</string>
+    <string name="av_figures">Figures</string>
+    <string name="widget_name">Shift</string>
+    <string name="widget_text">Shows the running shift or the next job.</string>
+    <string name="widget_free">Nothing planned</string>
+    <string name="widget_open">Open</string>
+    <string name="widget_today">Today, %1$s</string>
+    <string name="widget_day">%1$s, %2$s</string>
+    <string name="widget_since">since %1$s</string>
 </resources>

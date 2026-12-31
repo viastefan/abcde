@@ -142,7 +142,7 @@ struct ShiftDetailSheet: View {
                     if site != nil { ShiftMapPreview(site: site, showsDistance: true, onRoute: { if let site { route(site) } }) }
                     if let s = site { toSite(s) }
                     if let i = info.info { ShiftPeopleBlock(info: i) }
-                    if let n = siteName, !n.isEmpty { RoomsSection(site: n, quiet: true, soft: true); OnSiteSection(site: n, quiet: true) }
+                    if let n = siteName, !n.isEmpty { FocusSection(site: n, quiet: true, day: entry?.date); RoomsSection(site: n, quiet: true, soft: true); OnSiteSection(site: n, quiet: true) }
                     if !foreign, !todayShifts.isEmpty, entry == nil || entry?.date == Fmt.dayKey(Date()) { timesheetCard }
                     if detailEntry == nil { EmployerCard() }
                     if let note = entry?.note, !note.isEmpty {

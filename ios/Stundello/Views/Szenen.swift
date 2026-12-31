@@ -269,11 +269,21 @@ struct SzenenListe: View {
         .fullScreenCover(item: $offen, onDismiss: { Szenen.aktiv = nil; Task { await SiteIconStore.shared.load(state, force: true) } }) { s in
             SzenenBuehne(nr: s.id)
                 .overlay(alignment: .bottom) {
-                    Button { offen = nil } label: {
-                        Text(verbatim: "\(s.id) · \(s.titel)").font(.pt(15, .bold)).foregroundStyle(Palette.startGlyph).lineLimit(1)
-                            .padding(.horizontal, 18).frame(height: 44).background(Palette.calm, in: Capsule())
+                    // Klar als Beispiel erkennbar und mit einem Wort zu schließen (Stefan, 28.12.2026, 23:39: „plötzlich anderes Konto,
+                    // anderer Name, nichts mehr klickbar"). Vorher stand hier nur Nummer und Titel.
+                    VStack(spacing: 8) {
+                        Text(verbatim: "Beispiel \(s.id): \(s.titel)").font(.pt(14, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                            .padding(.horizontal, 14).frame(height: 32).background(.ultraThinMaterial, in: Capsule())
+                        Button { Haptics.tap(); offen = nil } label: {
+                            HStack(spacing: 8) {
+                                Image(systemName: "xmark").font(.mark(13, .bold))
+                                Text(verbatim: "Beispiel schließen").font(.pt(15, .bold)).lineLimit(1)
+                            }
+                            .foregroundStyle(Palette.startGlyph).padding(.horizontal, 20).frame(height: 44).background(Palette.calm, in: Capsule())
+                        }
+                        .buttonStyle(PressStyle())
                     }
-                    .padding(.bottom, 12).accessibilityLabel(T("Schließen"))
+                    .padding(.bottom, 12)
                 }
         }
     }

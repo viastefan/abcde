@@ -180,6 +180,10 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
         raw("POST", "api/company", buildJsonObject { put("action", "update"); put("locationRequired", on) }, emptyMap())
     }
 
+    /** Tarif der Firma kündigen (PATCH /api/company/tarif). true: ein bezahlter Zeitraum läuft noch bis zu seinem Ende. */
+    suspend fun cancelPlan(): Boolean =
+        raw("PATCH", "api/company/tarif", buildJsonObject { put("tarif", "free") }, emptyMap()).contains("\"endet\":true")
+
     /** Eigene Angaben ändern: Name, Satz über sich, Telefon. Die Antwort wird nicht gebraucht, das Profil lädt danach neu. */
     suspend fun saveProfile(field: String, value: String) {
         raw("PATCH", "api/profile", buildJsonObject { put(field, value) }, emptyMap())

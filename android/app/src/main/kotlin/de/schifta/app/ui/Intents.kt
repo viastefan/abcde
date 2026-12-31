@@ -1,13 +1,17 @@
 package de.schifta.app.ui
 
+import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.FileProvider
 import de.schifta.app.BuildConfig
+import de.schifta.app.R
 import java.io.File
 
 /** Wege aus der App hinaus: Browser, PDF-Anzeige, Teilen, Mail, System-Einstellungen. */
@@ -26,13 +30,36 @@ object Intents {
         false
     }
 
-    fun openUrl(context: Context, url: String): Boolean =
-        start(context, Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+    /**
+     * Jeder Verweis ins Internet fragt erst nach (Stefan, 30.12.2026, 02:57): „Du verlässt Stundello", Adresse,
+     * „Abbrechen" und „Weiter". Karten-App, Play Store und die Anmeldung öffnen wie bisher ohne Frage (`ask = false`).
+     */
+    fun openUrl(context: Context, url: String, ask: Boolean = true): Boolean {
+        val uri = Uri.parse(url)
+        val web = uri.scheme.equals("http", true) || uri.scheme.equals("https", true)
+        val activity = activityOf(context)
+        if (!ask || !web || activity == null || activity.isFinishing) return start(context, Intent(Intent.ACTION_VIEW, uri))
+        val host = uri.host.orEmpty().removePrefix("www.")
+        val path = uri.path.orEmpty().let { if (it == "/") "" else it }
+        AlertDialog.Builder(activity)
+            .setTitle(R.string.leave_title)
+            .setMessage(activity.getString(R.string.leave_text) + "\n" + host + path)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.leave_go) { _, _ -> start(activity, Intent(Intent.ACTION_VIEW, uri)) }
+            .show()
+        return true
+    }
+
+    private tailrec fun activityOf(context: Context?): Activity? = when (context) {
+        is Activity -> context
+        is ContextWrapper -> activityOf(context.baseContext)
+        else -> null
+    }
 
     /** Ziel in der Karten-App zeigen, ohne Karten-App im Browser. */
     fun route(context: Context, goal: String): Boolean =
         start(context, Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(goal)))) ||
-            openUrl(context, "https://www.google.com/maps/dir/?api=1&destination=" + Uri.encode(goal))
+            openUrl(context, "https://www.google.com/maps/dir/?api=1&destination=" + Uri.encode(goal), ask = false)
 
     fun uriFor(context: Context, file: File): Uri =
         FileProvider.getUriForFile(context, context.packageName + ".files", file)

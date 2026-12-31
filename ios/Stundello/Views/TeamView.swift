@@ -48,13 +48,8 @@ struct TeamView: View {
 
     /// Unter der Kopfleiste, damit Profil und Plus frei bleiben; unten läuft der Grund weich aus.
     private var switcher: some View {
-        Picker("", selection: $mode) {
-            Text(T("Team")).tag(0)
-            Text(state.chatUnread > 0 ? T("Chat (%d)", state.chatUnread) : T("Chat")).tag(1)
-        }
-        .pickerStyle(.segmented)
-        // Fester Grund: Schrift, die darunter durchläuft, stand sonst im Schalter (26.12.2026, 15:22).
-        .background(Palette.paper, in: Capsule())
+        // Der eine Umschalter der App: niedrig, als Glas (Stefan, 31.12.2026, 03:50).
+        SegmentBar(titles: [T("Team"), state.chatUnread > 0 ? T("Chat (%d)", state.chatUnread) : T("Chat")], at: $mode)
         .padding(.horizontal, Metrics.pagePadding).padding(.top, 4).padding(.bottom, 8)
         .background { HeadTabsGlass() }
     }

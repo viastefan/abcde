@@ -191,6 +191,7 @@ struct ChatThreadView: View {
     /// Fortschritt beim Hochladen, 0 bis 1.
     @State private var progress: Double = 0
     @State private var reporting: ChatMessage?
+    @State private var picked: PickedText?
     @State private var askBlock: ChatPerson?
     /// Gruppe benennen (nur Leitung).
     @State private var naming = false
@@ -269,6 +270,7 @@ struct ChatThreadView: View {
             }
         }
         .blockDialog($askBlock)
+        .sheet(item: $picked) { TextPickSheet(text: $0.text) }
         .sheet(item: $reporting, onDismiss: { Task { await load() } }) { m in
             ChatReportSheet(message: m, with: person.email, name: m.fromName ?? person.displayName).presentationDetents(Metrics.tall).schiftaSheet()
         }
@@ -303,6 +305,8 @@ struct ChatThreadView: View {
         if let t = message.body, !t.isEmpty {
             Button { UIPasteboard.general.string = t } label: { Label(T("Kopieren"), systemImage: "doc.on.doc") }
             ShareLink(item: t) { Label(T("Senden an"), systemImage: "arrowshape.turn.up.right") }
+            // Wie im Nello-Gespräch (Stefan, 31.12.2026, 01:06).
+            Button { picked = PickedText(text: t) } label: { Label(T("Text auswählen"), systemImage: "text.cursor") }
         }
         if !mine {
             Button(role: .destructive) { reporting = message } label: { Label(T("Nachricht melden"), systemImage: "exclamationmark.bubble") }

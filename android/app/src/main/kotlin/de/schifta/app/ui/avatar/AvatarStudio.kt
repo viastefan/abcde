@@ -55,6 +55,8 @@ import de.schifta.app.ui.components.Avatar
 import de.schifta.app.ui.components.LocalPhotos
 import de.schifta.app.ui.components.NavRow
 import de.schifta.app.ui.components.Pill
+import androidx.compose.ui.res.painterResource
+import de.schifta.app.ui.components.Figures
 import de.schifta.app.ui.components.PrimaryButton
 import de.schifta.app.ui.components.RowGroup
 import de.schifta.app.ui.components.SchiftaSheet
@@ -104,7 +106,7 @@ private fun AvatarFace(make: Make, modifier: Modifier = Modifier, size: Int = 51
 
 /** Das eigene Bild: Foto, eigener Avatar, Avatar aus dem Foto oder nur die Anfangsbuchstaben (Stefan, 26.12.2026, 13:52). */
 @Composable
-fun FaceSheet(vm: MainViewModel, name: String, photo: String?, onDismiss: () -> Unit) {
+fun FaceSheet(vm: MainViewModel, name: String, photo: String?, lead: Boolean = false, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var studio by remember { mutableStateOf<Make?>(null) }
@@ -148,6 +150,29 @@ fun FaceSheet(vm: MainViewModel, name: String, photo: String?, onDismiss: () -> 
                     busy = false
                 }
             }, showArrow = false)
+        }
+        // Figuren als Bild (Stefan, 31.12.2026, 02:39), frei ohne Kreis darum. Ein Tipp nimmt die Figur.
+        SectionTitle(stringResource(R.string.av_figures), Modifier.padding(top = 20.dp, bottom = 10.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Figures.choice(lead).chunked(4).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    row.forEach { res ->
+                        Box(
+                            Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(22.dp)).background(Schifta.colors.fill)
+                                .clickable(role = Role.Button, enabled = !busy) {
+                                    scope.launch {
+                                        busy = true
+                                        val ok = vm.setAvatarFigure(res)
+                                        busy = false
+                                        if (ok) onDismiss()
+                                    }
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) { Image(painterResource(res), null, Modifier.fillMaxSize().padding(8.dp), contentScale = ContentScale.Fit) }
+                    }
+                    repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
         }
         Row(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             SectionTitle(stringResource(R.string.av_ideas), Modifier.weight(1f))

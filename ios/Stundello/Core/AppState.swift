@@ -92,6 +92,8 @@ final class AppState: ObservableObject {
     @Published var locationBlocked = false
     /// Der Server startet die Schicht nur am Objekt (lib/startgate): das Blatt fragt, was los ist (`FarStartSheet`).
     @Published var farStart: FarStart?
+    /// Die Firma verlangt den unterschriebenen Vertrag vor der ersten Schicht (J4): Blatt „Erst unterschreiben".
+    @Published var signFirst = false
     /// „Heute außer Plan hier arbeiten": dieses Objekt darf heute ohne den geplanten Einsatz starten.
     var unplannedOK: String?
     /// Gilt die Standort-Pflicht für mich? Die Firma verlangt ihn beim Start von Angestellten (Stefan, 22.12.2026).
@@ -300,6 +302,8 @@ final class AppState: ObservableObject {
 
     /// Abmelden: `POST /api/auth/logout`, danach alles Lokale entfernen.
     func signOut() async {
+        // Für den Hinweis „Meinst du …?" beim nächsten Anmelden (LoginView).
+        if let mail = me?.email.lowercased(), mail.contains("@") { UserDefaults.standard.set(mail, forKey: "loginMail") }
         await Push.shared.leave()
         _ = try? await api.raw("POST", "api/auth/logout")
         clearLocal()
@@ -502,6 +506,11 @@ final class AppState: ObservableObject {
                     }
                     Haptics.notify(.warning)
                     farStart = FarStart(reason: reason, label: label ?? "", site: no.site, distanceM: no.distanceM, limitM: no.limitM, lead: no.lead ?? false)
+                    return
+                }
+                if no?.reason == "unterschrift" {
+                    Haptics.notify(.warning)
+                    signFirst = true
                     return
                 }
                 throw APIError.server(message: no?.error ?? T("Es läuft schon eine Schicht."), reason: no?.reason, status: 409)

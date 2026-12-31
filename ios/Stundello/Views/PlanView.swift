@@ -46,11 +46,11 @@ struct PlanView: View {
     }
 
     private var tabs: some View {
-        Picker(T("Ansicht"), selection: $mode.animation(.soft)) {
-            ForEach(CalendarNativeView.Mode.allCases, id: \.self) { m in Text(m.title).tag(m) }
-        }
-        .pickerStyle(.segmented)
-        .background(Palette.paper, in: Capsule())
+        // Der eine Umschalter der App: niedrig, als Glas (Stefan, 31.12.2026, 03:50).
+        SegmentBar(titles: CalendarNativeView.Mode.allCases.map(\.title),
+                   at: Binding(get: { CalendarNativeView.Mode.allCases.firstIndex(of: mode) ?? 0 },
+                               set: { i in withAnimation(.soft) { mode = CalendarNativeView.Mode.allCases[min(i, CalendarNativeView.Mode.allCases.count - 1)] } }))
+        .accessibilityLabel(T("Ansicht"))
         .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 10)
         .background { HeadTabsGlass() }
     }

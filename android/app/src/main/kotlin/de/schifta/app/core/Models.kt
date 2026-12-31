@@ -244,6 +244,8 @@ data class CompanyInfo(
     val name: String = "",
     val ownerEmail: String? = null,
     val meinTarif: String? = null,
+    /** Tarif der Firma selbst: "free" | "team" | "ultra". */
+    val tarif: String? = null,
     /** "firma" = der Tarif kommt von der Firma, man zahlt nichts. */
     val tarifVon: String? = null,
     val sites: List<JobSite>? = null,

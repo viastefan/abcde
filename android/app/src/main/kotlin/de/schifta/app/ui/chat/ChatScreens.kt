@@ -150,7 +150,7 @@ private fun ConversationRow(convo: Conversation, locale: Locale, onClick: () -> 
     val unread = convo.unread > 0
     SoftCard(onClick = onClick, padding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Avatar(convo.person.name.ifBlank { convo.person.email }, photo = convo.person.avatarUrl)
+            Avatar(convo.person.name.ifBlank { convo.person.email }, photo = convo.person.avatarUrl, email = convo.person.email)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(

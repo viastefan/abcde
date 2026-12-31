@@ -191,7 +191,7 @@ fun WebAreaPage(vm: MainViewModel, title: String, query: String, onClose: () -> 
                         if (web == null) {
                             PrimaryButton(stringResource(R.string.open_play), {
                                 val id = "com.google.android.webview"
-                                if (!Intents.openUrl(context, "market://details?id=$id")) Intents.openUrl(context, "https://play.google.com/store/apps/details?id=$id")
+                                if (!Intents.openUrl(context, "market://details?id=$id")) Intents.openUrl(context, "https://play.google.com/store/apps/details?id=$id", ask = false)
                             })
                             VSpace(8.dp)
                             QuietButton(stringResource(R.string.retry), { run++ }, Modifier.fillMaxWidth())

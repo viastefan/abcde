@@ -1050,8 +1050,7 @@ struct OnSiteCrew: View {
         }
         for m in overview where m.id != me {
             guard let a = m.active, (a.label ?? "").lowercased() == key || (a.site?.name ?? "").lowercased() == key else { continue }
-            let first = m.displayName.split(separator: " ").first.map(String.init) ?? m.displayName
-            list.append(Person(id: m.id, name: m.displayName, label: first, paused: a.status == "paused"))
+            list.append(Person(id: m.id, name: m.displayName, label: Who.short(m.displayName, m.id, among: overview.map(\.displayName)), paused: a.status == "paused"))
         }
         return list
     }

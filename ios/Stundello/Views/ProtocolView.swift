@@ -100,23 +100,28 @@ struct ProtocolView: View {
 
     // MARK: Siegel
 
+    /// Weiß und in den Grund eingelassen statt der dunklen Karte (Stefan, 31.12.2026, 03:46). Farbe trägt nur das Schild.
     private var sealCard: some View {
         let ok = chain?.valid ?? true
-        return VStack(alignment: .leading, spacing: 18) {
+        let tone = ok ? Palette.link : Palette.danger
+        return VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 14) {
                 Image(systemName: ok ? "checkmark.shield.fill" : "exclamationmark.shield.fill")
-                    .font(.mark(30, .bold)).foregroundStyle(ok ? Color(hex: 0x4B9BF0) : Color(hex: 0xFF8A7A))
-                    .frame(width: 60, height: 60).background(.white.opacity(0.1), in: Circle())
+                    .font(.mark(28, .bold)).foregroundStyle(tone)
+                    .frame(width: 58, height: 58).background(tone.opacity(0.1), in: Circle())
                     .scaleEffect(shown ? 1 : 0.7).animation(.spring(response: 0.5, dampingFraction: 0.6), value: shown)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(ok ? T("Lückenlos geprüft") : T("Hier stimmt etwas nicht")).font(.pt(22, .heavy)).tracking(-0.5).foregroundStyle(.white)
-                    Text(sealLine).font(Typo.small).foregroundStyle(.white.opacity(0.7)).contentTransition(.numericText())
+                    Text(ok ? T("Lückenlos geprüft") : T("Hier stimmt etwas nicht")).font(.pt(22, .heavy)).tracking(-0.5).foregroundStyle(Palette.ink)
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                    Text(sealLine).font(Typo.small).foregroundStyle(Palette.soft).contentTransition(.numericText())
                 }
+                Spacer(minLength: 0)
             }
-            Text(ok ? T("Jeder Eintrag trägt eine Nummer und hängt am Eintrag davor. Ändert jemand etwas nachträglich, fällt es hier auf.") : T("Ein Eintrag wurde nachträglich verändert oder entfernt.")).font(Typo.small).foregroundStyle(.white.opacity(0.75))
+            Text(ok ? T("Jeder Eintrag trägt eine Nummer und hängt am Eintrag davor. Ändert jemand etwas nachträglich, fällt es hier auf.") : T("Ein Eintrag wurde nachträglich verändert oder entfernt."))
+                .font(Typo.small).foregroundStyle(ok ? Palette.soft : Palette.danger).fixedSize(horizontal: false, vertical: true)
         }
-        .padding(22).frame(maxWidth: .infinity, alignment: .leading)
-        .background(LinearGradient(colors: [Color(hex: 0x24221F), Color(hex: 0x121110)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .padding(20).frame(maxWidth: .infinity, alignment: .leading)
+        .cardGround(26).environment(\.onCard, true)
         .onAppear { shown = true }
     }
     private var sealLine: String {

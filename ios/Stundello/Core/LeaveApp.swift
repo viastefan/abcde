@@ -5,9 +5,10 @@ import UIKit
 /// ein Sicherheitshinweis mit Weiterleitung stehen"). Gilt für AGB, Datenschutz, Impressum, Hilfe und jeden anderen Link der App.
 /// Telefon, Mail, Karten-App und die Einstellungen öffnen wie bisher ohne Frage.
 enum LeaveApp {
-    @MainActor static func ask(_ url: URL) {
+    /// `hostOnly`: nur den Namen der Seite zeigen (Bezahlseiten haben lange, nichtssagende Adressen).
+    @MainActor static func ask(_ url: URL, hostOnly: Bool = false) {
         let host = (url.host ?? "").replacingOccurrences(of: "www.", with: "")
-        let path = url.path == "/" ? "" : url.path
+        let path = hostOnly || url.path == "/" ? "" : url.path
         let alert = UIAlertController(title: T("Du verlässt Stundello"),
                                       message: T("Die Seite öffnet sich im Browser:") + "\n" + host + path,
                                       preferredStyle: .alert)

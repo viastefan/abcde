@@ -70,6 +70,21 @@ struct CompanyNativeView: View {
                 .padding(.vertical, 4).cardGround(26).environment(\.onCard, true)
                 if !autosMine { Text(T("Nur wem die Firma gehört, kann das ändern.")).font(Typo.small).foregroundStyle(Palette.soft) }
             }
+            // Regel der Firma (Stefan, 30.12.2026, J4): ohne unterschriebenen Vertrag startet keine Schicht. Steht nur da, wenn der Server sie kennt.
+            if let on = signRule {
+                SectionTitle(text: T("Regeln")).padding(.top, 18)
+                Toggle(isOn: Binding(get: { on }, set: { setSignRule($0) })) {
+                    HStack(spacing: 14) {
+                        Image(systemName: "signature").font(.mark(18, .regular)).foregroundStyle(Palette.ink).frame(width: 27, height: 27)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(T("Start erst nach Unterschrift")).font(Typo.row).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                            Text(T("Ohne unterschriebenen Vertrag startet keine Schicht")).font(Typo.rowSmall).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                .tint(Palette.switchOn).padding(.horizontal, 16).padding(.vertical, 11).frame(minHeight: 64)
+                .padding(.vertical, 4).cardGround(26).environment(\.onCard, true)
+            }
             clientSection
         }
         .photosPicker(isPresented: $choosingLogo, selection: $logoItem, matching: .images)
@@ -224,6 +239,20 @@ struct CompanyNativeView: View {
         }
     }
 
+    @State private var signRule: Bool?
+    private struct SignRule: Decodable { var role: String?; var startNachUnterschrift: Bool? }
+
+    private func setSignRule(_ on: Bool) {
+        let old = signRule
+        signRule = on
+        Task {
+            do {
+                let r: SignRule = try await state.api.request("POST", "api/employment", body: ["action": "startRule", "startNachUnterschrift": on])
+                if let now = r.startNachUnterschrift { signRule = now; Haptics.select() } else { signRule = old }
+            } catch { signRule = old; state.notice = state.handle(error) }
+        }
+    }
+
     private func flip(_ key: String, _ on: Bool) {
         let old = autos[key]
         autos[key] = on
@@ -251,6 +280,7 @@ struct CompanyNativeView: View {
             autos = ["shiftReminder": v.shiftReminder ?? false, "weeklyReport": v.weeklyReport ?? false, "invoiceReminder": v.invoiceReminder ?? false, "correctionAutoCheck": v.correctionAutoCheck ?? false]
             autosMine = a.isAdmin == true
         }
+        if let r: SignRule = try? await state.api.get("api/employment"), r.role == "lead" { signRule = r.startNachUnterschrift }
         loaded = true
     }
 }

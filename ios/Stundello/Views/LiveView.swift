@@ -69,7 +69,7 @@ struct LiveView: View {
                                 ForEach(free) { m in
                                     VStack(spacing: 7) {
                                         Avatar(name: m.displayName, size: 58, email: m.email).opacity(0.75)
-                                        Text(Who.shown(m.displayName, m.email).components(separatedBy: " ").first ?? "").font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                                        Text(Who.short(m.displayName, m.email, among: free.map(\.displayName))).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
                                     }
                                     .frame(width: 68).accessibilityElement(children: .combine)
                                 }

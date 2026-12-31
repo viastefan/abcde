@@ -60,6 +60,7 @@ struct CalendarNativeView: View {
     @State private var absences: [AbsenceEntry] = []
     @State private var filter: String?
     @State private var showNew = false
+    @State private var awayNew = false
     @State private var quickPlanning = false
     @State private var detail: ShiftTarget?
     /// Wochenband: der Tag ganz links. Es läuft stufenlos weiter, statt Woche für Woche zu blättern (Stefan, 26.12.2026, 11:07).
@@ -207,6 +208,9 @@ struct CalendarNativeView: View {
         .sheet(isPresented: $showNew, onDismiss: { quickPlanning = false }) {
             CalendarNewEntrySheet(date: selected, members: members.isEmpty ? [] : members) { await load(); await state.refreshSchedule() }
                 .presentationDetents(Metrics.tall).schiftaSheet()
+        }
+        .sheet(isPresented: $awayNew) {
+            NewAbsenceSheet(day: selected) { await load() }.presentationDetents(Metrics.tall).schiftaSheet()
         }
         .sheet(item: $detail) { ShiftDetailSheet(target: $0) }
     }
@@ -581,6 +585,7 @@ struct CalendarNativeView: View {
                 Text(cal.isDateInToday(d) ? T("Heute") + ", " + Fmt.dayShort(d) : Fmt.dayLong(d)).sectionHead().contentTransition(.opacity)
                 if !items(on: k).isEmpty { CountPill(cards(on: k).count) }
                 Spacer(minLength: 0)
+                dayAdd
             }
             // An einem freien Feiertag genügt eine Karte: was für ein Tag es ist, und daneben die Taste zum Planen (Stefan, 26.12.2026, 12:37).
             dayThings(k, plan: free && isLead)
@@ -598,6 +603,18 @@ struct CalendarNativeView: View {
             }
         }
         .id(k).transition(.opacity)
+    }
+
+    /// Am gewählten Tag gleich etwas anlegen (Stefan, 29.12.2026, 22:18): die Leitung einen Einsatz, jede Person eine Abwesenheit.
+    private var dayAdd: some View {
+        Menu {
+            if isLead { Button { showNew = true } label: { Label(T("Einsatz planen"), systemImage: "calendar.badge.plus") } }
+            Button { awayNew = true } label: { Label(T("Abwesenheit eintragen"), systemImage: "airplane") }
+        } label: {
+            Image(systemName: "plus").font(.mark(14, .bold)).foregroundStyle(Palette.ink)
+                .frame(width: 34, height: 34).background(Palette.fill, in: Circle()).frame(width: 44, height: 44).contentShape(Rectangle())
+        }
+        .accessibilityLabel(T("Anlegen"))
     }
 
     private var planKey: some View {
@@ -626,7 +643,8 @@ struct CalendarNativeView: View {
 
     /// „Volker" oder „Volker, Anna +2".
     private func with(_ team: [CalMember]) -> String {
-        let names = team.prefix(2).map { Who.shown($0.displayName, $0.email) }.joined(separator: ", ")
+        let all = team.map(\.displayName)
+        let names = team.prefix(2).map { Who.short($0.displayName, $0.email, among: all) }.joined(separator: ", ")
         return team.count > 2 ? names + " +\(team.count - 2)" : names
     }
 

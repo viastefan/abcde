@@ -693,4 +693,22 @@
     <string name="far_again">Spróbuj ponownie</string>
     <string name="far_open_settings">Otwórz ustawienia</string>
     <string name="nello_other">Inaczej</string>
+    <string name="leave_title">Opuszczasz Stundello</string>
+    <string name="leave_text">Strona otworzy się w przeglądarce:</string>
+    <string name="leave_go">Dalej</string>
+    <string name="did_you_mean">Czy chodziło o %1$s?</string>
+    <string name="plan_cancel">Wypowiedz %1$s</string>
+    <string name="plan_cancel_ask">Wypowiedzieć %1$s?</string>
+    <string name="plan_cancel_text">Wypowiedzenie dotyczy całej firmy. Opłacony okres trwa do końca, nic więcej nie zostanie pobrane. Potem dla ciebie i całego zespołu obowiązuje Free.</string>
+    <string name="plan_cancel_go">Wypowiedz</string>
+    <string name="plan_cancelled_end">Wypowiedziano. Plan działa do końca opłaconego okresu.</string>
+    <string name="plan_cancelled_now">Wypowiedziano. Od teraz obowiązuje Free.</string>
+    <string name="av_figures">Figurki</string>
+    <string name="widget_name">Zmiana</string>
+    <string name="widget_text">Pokazuje trwającą zmianę lub następne zlecenie.</string>
+    <string name="widget_free">Nic nie zaplanowano</string>
+    <string name="widget_open">Otwórz</string>
+    <string name="widget_today">Dziś, %1$s</string>
+    <string name="widget_day">%1$s, %2$s</string>
+    <string name="widget_since">od %1$s</string>
 </resources>

@@ -63,7 +63,8 @@ struct IncidentsNativeView: View {
     var body: some View {
         AreaShell(title: T("Unfall melden"), loaded: loaded, isEmpty: items.isEmpty, failed: failed, icon: "i3d-unfall",
                   emptyTitle: T("Noch keine Meldung"), emptyText: T("Verletzt oder fast passiert? Melde es mit Fotos. Die Leitung sieht es sofort."),
-                  emptyMore: AnyView(QuietButton(title: T("Unfall melden")) { Haptics.tap(); reporting = true }.padding(.top, 18)), onRefresh: load) {
+                  // Leere Seite: keine blaue Taste, dafür Nello (Stefan, 31.12.2026, 03:46). Das Blatt füllt sich aus dem, was man ihm erzählt.
+                  emptyMore: AnyView(NelloKey(title: T("Mit Nello melden"), symbol: "mic.fill") { reporting = true }.padding(.top, 18)), onRefresh: load) {
             // Ruhige Taste statt der blauen: Melden bleibt mit einem Tipp erreichbar, das Plus oben tut dasselbe (Stefan, 30.12.2026, 21:13).
             QuietButton(title: T("Unfall melden")) { Haptics.tap(); reporting = true }
             Text(T("Bei einem Notfall zuerst die 112 rufen. Danach meldest du es hier.")).font(Typo.small).foregroundStyle(Palette.soft).padding(.vertical, 4)

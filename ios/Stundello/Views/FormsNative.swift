@@ -324,7 +324,7 @@ private struct FormBuildSheet: View {
                 Card(padding: 18) {
                     VStack(alignment: .leading, spacing: 12) {
                         HStack(spacing: 10) {
-                            TextField(T("Was soll gefragt werden?"), text: $f.label).fieldStyle()
+                            TextField(T("Was soll gefragt werden?"), text: $f.label, axis: .vertical).lineLimit(1...4).fieldStyle()
                             if fields.count > 1 {
                                 Button { Haptics.tap(); let id = f.id; withAnimation(.schifta) { fields.removeAll { $0.id == id } } } label: {
                                     Image(systemName: "xmark").font(.mark(14, .bold)).foregroundStyle(Palette.soft).frame(width: 44, height: 44)

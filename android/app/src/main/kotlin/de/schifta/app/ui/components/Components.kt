@@ -194,13 +194,19 @@ val LocalPhotos = staticCompositionLocalOf<ChatImages?> { null }
 
 /** Rundes Profilbild, sonst Namens-Zeichen mit Anfangsbuchstaben. */
 @Composable
-fun Avatar(name: String, modifier: Modifier = Modifier, size: Dp = 48.dp, photo: String? = null) {
+fun Avatar(name: String, modifier: Modifier = Modifier, size: Dp = 48.dp, photo: String? = null, email: String? = null) {
     val c = Schifta.colors
     val photos = LocalPhotos.current
     // Das Bild gehört zur Adresse, nicht zur Zeile: rückt jemand anderes nach, darf nie das alte Gesicht stehen bleiben.
     val picture = key(photo) { produceState(photo?.let { photos?.now(it) }, photo) { if (value == null && photo != null) value = photos?.load(photo) }.value }
     picture?.let {
         Image(it.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = modifier.size(size).clip(CircleShape))
+        return
+    }
+    // Ohne eigenes Bild steht die Figur zur Rolle da, frei ohne Kreis (Stefan, 31.12.2026, 02:39). Solange ein Foto noch lädt, nicht.
+    // Nur echte Adressen: eine Gruppe im Chat ist keine Person.
+    if (photo.isNullOrBlank() && !email.isNullOrBlank() && email.contains('@')) {
+        Image(painterResource(Figures.standard(email)), contentDescription = null, contentScale = ContentScale.Fit, modifier = modifier.size(size))
         return
     }
     Box(

@@ -90,6 +90,19 @@
         <!-- Zeigt den Countdown zehn Minuten vor der Schicht. -->
         <receiver android:name=".core.CountdownReceiver" android:exported="false" />
 
+        <!-- Widget „Schicht" für den Startbildschirm. -->
+        <receiver
+            android:name=".core.ShiftWidget"
+            android:exported="false"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_shift_info" />
+        </receiver>
+
         <!-- PDF und Daten-Export teilen, ohne Speicher-Rechte. -->
         <provider
             android:name="androidx.core.content.FileProvider"

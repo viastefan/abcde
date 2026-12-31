@@ -134,6 +134,9 @@ extension View {
         sheet(item: Binding(get: { far ? state.farStart : nil }, set: { if far { state.farStart = $0 } })) { info in
             FarStartSheet(info: info).environmentObject(state)
         }
+        .sheet(isPresented: Binding(get: { far && state.signFirst }, set: { if far { state.signFirst = $0 } })) {
+            SignFirstSheet().environmentObject(state)
+        }
         .alert(T("Standort einschalten"), isPresented: Binding(get: { state.locationBlocked }, set: { state.locationBlocked = $0 })) {
             Button(T("Einstellungen öffnen")) {
                 if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }

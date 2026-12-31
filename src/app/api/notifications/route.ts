@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { findUser } from "@/lib/auth";
+import { companyOfUser } from "@/lib/company";
 import { levelOf } from "@/lib/notify-level";
 import { boxOf, countBoxes, listNotifications, notificationPath } from "@/lib/notify";
 import { currentUser } from "@/lib/session";
@@ -36,7 +38,19 @@ export async function GET(req: Request) {
   const limitRaw = Number(url.searchParams.get("limit"));
   const limit = Number.isFinite(limitRaw) && limitRaw > 0 ? Math.min(500, Math.floor(limitRaw)) : 200;
 
-  const all = await listNotifications(user.email, { box: "all", limit: 5000 });
+  let all = await listNotifications(user.email, { box: "all", limit: 5000 });
+  // Die Begrüßung („Lege deine Firma und das erste Objekt an") wandert ins Archiv, sobald es ein Objekt gibt
+  // (Stefan, 28.12.2026, 23:38). Gelöscht wird nichts; die Firma wird nur gelesen, solange die Begrüßung noch im Eingang liegt.
+  const hello = all.filter((n) => n.ref?.type === "welcome" && boxOf(n) === "inbox");
+  if (hello.length) {
+    const me = await findUser(user.email);
+    const company = me ? await companyOfUser(me) : null;
+    if (company?.sites?.length) {
+      const now = new Date().toISOString();
+      for (const n of hello) await updateJson<AppNotification>(notificationPath(user.email, n.id), (cur) => (cur ? apply(cur, "archive", now) : undefined));
+      all = all.map((n) => (hello.some((h) => h.id === n.id) ? apply(n, "archive", now) || n : n));
+    }
+  }
   const counts = countBoxes(all);
   const notifications = (box === "all" ? all : all.filter((n) => boxOf(n) === box)).slice(0, limit).map((n) => ({ ...n, level: levelOf(n), replyTo: replyTarget(n) }));
   return NextResponse.json({
