@@ -4,7 +4,7 @@
 .gesicht img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: atmen 7s ease-in-out infinite alternate; }
 .gesicht[data-beide] img { animation: atmen 7s ease-in-out infinite alternate, dran 9s ease-in-out infinite; } .gesicht[data-beide] img + img { animation-delay: 0s, -4.5s; }
 .gesicht > i { position: absolute; right: 2%; bottom: 2%; width: max(9px, 21%); height: max(9px, 21%); box-sizing: border-box; border: 2px solid #fff; border-radius: 50%; background: #35c26b; } .gesicht > i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: puls 2.6s ease-out infinite; }
-@keyframes atmen { from { transform: scale(1.02); } to { transform: scale(1.12) translate(1.5%, -1.5%); } }
+@keyframes atmen { to { transform: scale(1.05); } } /* bleibt genau in der Mitte */
 @keyframes dran { 0%, 44% { opacity: 1; } 50%, 94% { opacity: 0; } 100% { opacity: 1; } }
 @keyframes puls { from { transform: scale(1); opacity: .6; } 70%, to { transform: scale(2.3); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .gesicht img, .gesicht > i::after { animation: none !important; } .gesicht[data-beide] img + img { opacity: 0; } }

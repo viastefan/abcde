@@ -19,7 +19,7 @@ export default function Ausweise({ leute }: { leute: Mensch[] }) {
     if (!h || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const teile = [...h.children] as HTMLElement[];
     const winkel = teile.map(() => 0), tempo = teile.map(() => 0);
-    let rahmen = 0, zeit = 0, sicht = false, oben = window.scrollY;
+    let rahmen = 0, zeit = 0, sicht = false, oben = window.scrollY, platz = 2;
     const lauf = (jetzt: number) => {
       const dt = Math.min(0.032, (jetzt - zeit) / 1000 || 0.016);
       zeit = jetzt;
@@ -31,12 +31,15 @@ export default function Ausweise({ leute }: { leute: Mensch[] }) {
         el.style.setProperty("--w", `${winkel[i].toFixed(3)}deg`);
         if (Math.abs(winkel[i]) > 0.03 || Math.abs(tempo[i]) > 0.06) ruhe = false;
       });
+      // Kommen sie sich zu nah, stoßen sie weich aneinander und tauschen den Schwung, statt sich zu überdecken.
+      const eng = winkel[1] - winkel[0] - platz;
+      if (eng > 0) { winkel[0] += eng / 2; winkel[1] -= eng / 2; if (tempo[1] > tempo[0]) { const v = tempo[0]; tempo[0] = tempo[1] * 0.6; tempo[1] = v * 0.6; } }
       rahmen = ruhe || !sicht ? 0 : requestAnimationFrame(lauf);
     };
     const an = () => { if (!rahmen && sicht) { zeit = performance.now(); rahmen = requestAnimationFrame(lauf); } };
     stoss.current = (i, kraft) => { tempo[i] = Math.max(-44, Math.min(44, tempo[i] + kraft)); an(); };
     const blick = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !sicht) { sicht = true; oben = window.scrollY; tempo.forEach((_, i) => { tempo[i] += i ? -19 : 24; }); an(); }
+      if (e.isIntersecting && !sicht) { sicht = true; platz = (Math.atan((teile[1].offsetLeft - teile[0].offsetLeft - teile[0].offsetWidth - 5) / (teile[0].offsetHeight + 40)) * 180) / Math.PI; oben = window.scrollY; tempo.forEach((_, i) => { tempo[i] += i ? -19 : 24; }); an(); }
       else if (!e.isIntersecting) sicht = false;
     }, { threshold: 0.25 });
     blick.observe(h);

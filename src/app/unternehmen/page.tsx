@@ -57,8 +57,8 @@ const ABLAUF = [
 const FAKTEN: [string, string][] = [["Produkt", "Stundello"], ["Anbieter", "Forma SI"], ["Gründer", "Stefan Dirnberger"], ["Erfahrung", "seit 2018 in Web und Software"], ["Sitz", "Bayern"], ["Für wen", "Reinigungsfirmen und Betriebe mit wechselnden Einsatzorten"], ["Hosting", "Frankfurt, Deutschland"]];
 const BAND: [string, string][] = [["Bayern", "Sitz und Team"], ["Seit 2018", "Web und Software"], ["Frankfurt am Main", "Daten in Deutschland"], ["Inhabergeführt", "Entwicklung und Betreuung"]];
 const LEUTE = [
-  { vor: "Stefan", nach: "Dirnberger", rolle: "Gründer und Inhaber,", dazu: "Konzeption und Produktentwicklung", bild: "/images/stefan-480w.webp", lage: "50% 18%" },
-  { vor: "Ramon", nach: "Dehner", rolle: "Leitung Kundenbetreuung", dazu: "und technischer Support", bild: "/images/team-hardware-480w.webp", lage: "50% 20%" },
+  { vor: "Stefan", nach: "Dirnberger", rolle: "Gründer und Inhaber,", dazu: "Konzeption und Produktentwicklung", bild: "/images/gesicht-stefan.webp" },
+  { vor: "Ramon", nach: "Dehner", rolle: "Leitung Kundenbetreuung", dazu: "und technischer Support", bild: "/images/gesicht-ramon.webp" },
 ];
 
 export default function UnternehmenPage() {

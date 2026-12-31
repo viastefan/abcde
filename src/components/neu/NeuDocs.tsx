@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState, type FormEvent } from "react";
+import { WhatsApp } from "./Zeichen";
 import SiteIcon from "@/components/site/SiteIcon";
 import { useT } from "@/lib/i18n/client";
 import { captureSource } from "@/lib/source";
@@ -51,7 +52,7 @@ function Support({ gesucht }: { gesucht: string }) {
         </div>
         <div className={s.wege}>
           <button type="button" onClick={() => window.dispatchEvent(new Event("neu-chat"))}><SiteIcon name="chat" size={34} flach />Nello fragen</button>
-          <a href={`https://wa.me/${WHATSAPP_NUMMER}`} target="_blank" rel="noopener noreferrer"><SiteIcon name="geraet" size={34} flach />WhatsApp</a>
+          <a href={`https://wa.me/${WHATSAPP_NUMMER}`} target="_blank" rel="noopener noreferrer"><WhatsApp size={24} />&nbsp;WhatsApp</a>
           <a href={`mailto:${KONTAKT_MAIL}`}><SiteIcon name="formular" size={34} flach />{KONTAKT_MAIL}</a>
         </div>
       </div>

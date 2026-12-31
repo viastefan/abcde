@@ -1,16 +1,17 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
-import SiteIcon from "@/components/site/SiteIcon";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { captureSource } from "@/lib/source";
 import { KONTAKT_MAIL, WHATSAPP_NUMMER } from "@/lib/kontakt";
 import { useT } from "@/lib/i18n/client";
 import Gesicht, { LEUTE, TEAM, useDa } from "./Gesicht";
+import { Brief, WhatsApp } from "./Zeichen";
 import d from "./docs.module.css";
 import s from "./kontakt.module.css";
 
 const THEMEN = ["erstgespraech", "wechsel-check", "app-testen", "frage", "support"] as const;
 type Thema = (typeof THEMEN)[number];
+const useSicher = typeof window === "undefined" ? useEffect : useLayoutEffect;
 const erreichbar = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || (/^[\d\s+()/-]+$/.test(v) && v.replace(/\D/g, "").length >= 7);
 
 /** Kontakt (Stefan, 31.12.2026): links die beiden Menschen, klein und jeder für sich (ein Klick öffnet den Chat mit genau dieser Person), dazu die schnellen Wege, rechts das Formular. Die Anfrage geht wie bisher an /api/leads. `?thema=` wählt das Anliegen vor. */
@@ -32,25 +33,27 @@ export default function Kontakt() {
     const r = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: thema, name: wert.name.trim(), contact: wert.kontakt.trim(), page: window.location.pathname, source: captureSource(), lang, booking: { ...(wert.firma.trim() ? { company: wert.firma.trim() } : {}), ...(wert.text.trim() ? { note: wert.text.trim() } : {}) } }) }).catch(() => null);
     if (r?.ok) setStand("fertig"); else { setStand(""); setHinweis(t("site.chat.failed")); }
   };
+  // Der blaue Tropfen gleitet zum gewählten Anliegen.
+  const wahl = useRef<HTMLDivElement>(null), tropfen = useRef<HTMLElement>(null);
+  useSicher(() => {
+    const f = wahl.current, u = tropfen.current;
+    if (!f || !u) return;
+    const setzen = () => { const b = f.querySelector<HTMLElement>("[aria-pressed=true]"); if (b) Object.assign(u.style, { width: `${b.offsetWidth}px`, height: `${b.offsetHeight}px`, transform: `translate(${b.offsetLeft}px, ${b.offsetTop}px)`, opacity: "1" }); };
+    setzen(); const o = new ResizeObserver(setzen); o.observe(f); return () => o.disconnect();
+  }, [thema, lang, stand]);
   const name = (x: Thema) => t(x === "support" ? "site.kf.support" : `site.kontakt.a.${x}.title`);
   return (
     <div className={`${d.docs} ${s.kontakt}`}>
       <div className={s.menschen}>
-        <div className={s.zwei}>
-          {LEUTE.map((w) => (
-            <button key={w} type="button" onClick={() => window.dispatchEvent(new CustomEvent("neu-chat", { detail: { wer: w } }))}>
-              <Gesicht wer={w} size={62} punkt={da} />
-              <span><b>{TEAM[w].vor} {TEAM[w].nach}</b>{t(`site.kf.r.${w}`)}</span>
-              <em>{t("site.kf.schreiben")}</em>
-            </button>
-          ))}
-        </div>
-        <div>
-          <div className={d.wege}>
-            <a href={`https://wa.me/${WHATSAPP_NUMMER}`} target="_blank" rel="noopener noreferrer"><SiteIcon name="geraet" size={34} flach />WhatsApp</a>
-            <a href={`mailto:${KONTAKT_MAIL}`}><SiteIcon name="formular" size={34} flach />{KONTAKT_MAIL}</a>
-          </div>
-        </div>
+        {LEUTE.map((w) => (
+          <button key={w} type="button" onClick={() => window.dispatchEvent(new CustomEvent("neu-chat", { detail: { wer: w } }))}>
+            <Gesicht wer={w} size={72} punkt={da} />
+            <span><b>{TEAM[w].vor} {TEAM[w].nach}</b>{t(`site.kf.r.${w}`)}</span>
+            <em>{t("site.kf.schreiben")}</em>
+          </button>
+        ))}
+        <a href={`https://wa.me/${WHATSAPP_NUMMER}`} target="_blank" rel="noopener noreferrer"><WhatsApp /><span>WhatsApp</span></a>
+        <a href={`mailto:${KONTAKT_MAIL}`}><Brief /><span>{KONTAKT_MAIL}</span></a>
       </div>
       {stand === "fertig" ? (
         <div className={`${d.form} ${d.fertig}`} role="status">
@@ -59,16 +62,20 @@ export default function Kontakt() {
         </div>
       ) : (
         <form className={d.form} onSubmit={senden} noValidate>
-          <fieldset><legend>{t("site.kontakt.anliegenH2")}</legend>{THEMEN.map((x) => <button key={x} type="button" aria-pressed={x === thema} onClick={() => { setThema(x); setHinweis(""); }}>{name(x)}</button>)}</fieldset>
-          <p className={s.dazu} key={thema}>{thema === "support" ? t("site.kf.supportP") : t(`site.kontakt.a.${thema}.text`)}</p>
-          <label className={d.feld}><textarea rows={4} maxLength={1000} placeholder=" " value={wert.text} onChange={an("text")} /><span>{t(pflicht ? "site.kf.textPflicht" : "site.kf.text")}</span></label>
-          <div className={d.zwei}>
+          <div className={s.worum}>
+            <fieldset><legend>{t("site.kontakt.anliegenH2")}</legend><div ref={wahl}><i ref={tropfen} aria-hidden />{THEMEN.map((x) => <button key={x} type="button" aria-pressed={x === thema} onClick={() => { setThema(x); setHinweis(""); }}>{name(x)}</button>)}</div></fieldset>
+            <p key={thema}>{thema === "support" ? t("site.kf.supportP") : t(`site.kontakt.a.${thema}.text`)}</p>
+          </div>
+          <div className={s.block}>
             <label className={d.feld}><input autoComplete="name" maxLength={80} placeholder=" " value={wert.name} onChange={an("name")} /><span>{t("site.kf.name")}</span></label>
             <label className={d.feld}><input autoComplete="organization" maxLength={80} placeholder=" " value={wert.firma} onChange={an("firma")} /><span>{t("site.kf.firma")}</span></label>
+            <label className={d.feld}><input autoComplete="email" inputMode="email" autoCapitalize="none" maxLength={120} placeholder=" " value={wert.kontakt} onChange={an("kontakt")} /><span>{t("site.kf.kontakt")}</span></label>
+            <div className={s.schreiben}>
+              <label className={d.feld}><textarea rows={4} maxLength={1000} placeholder=" " value={wert.text} onChange={an("text")} /><span>{t(pflicht ? "site.kf.textPflicht" : "site.kf.text")}</span></label>
+              <div><small>{t("site.kf.klein")}</small><button type="submit" disabled={stand === "sendet"}>{stand === "sendet" ? t("site.kf.sendet") : t("site.kf.senden")}<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" /></svg></button></div>
+            </div>
           </div>
-          <label className={d.feld}><input autoComplete="email" inputMode="email" autoCapitalize="none" maxLength={120} placeholder=" " value={wert.kontakt} onChange={an("kontakt")} /><span>{t("site.kf.kontakt")}</span></label>
           <p className={d.hinweis} role="alert">{hinweis}</p>
-          <div className={d.unten}><button type="submit" disabled={stand === "sendet"}>{stand === "sendet" ? t("site.kf.sendet") : t("site.kf.senden")}</button><small>{t("site.kf.klein")}</small></div>
         </form>
       )}
     </div>
