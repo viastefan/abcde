@@ -8,14 +8,14 @@ import s from "./abschluss.module.css";
 
 /**
  * Schluss aller Unterseiten (Stefan, 31.12.2026: „generell mit Bild, ganz, das hier ist gut, aber das Pop-up muss geiler werden"; „Probier's einfach." bleibt der Startseite):
- * Foto über die volle Breite, davor ein Fenster aus klarem Glas. Darin kommt das Team gerade an: erst Lena, dann Marco, beide mit bestätigtem Ort, dann zählt die Uhr. Reines CSS.
+ * blauer Verlauf über die volle Breite, genau in der Mitte ein Fenster aus klarem Glas (Foto am 31.12. nachmittags entfernt). Darin kommt das Team gerade an: erst Lena, dann Marco, beide mit bestätigtem Ort, dann zählt die Uhr. Reines CSS.
  */
 export default async function NeuAbschluss() {
   const { t } = await getServerT();
   const ganz = t("site.finale.v5"), i = ganz.indexOf(". ") + 1;
   const da: [string, string, string][] = [["Lena", "Praxis Dr. Sommer", "06:02"], ["Marco", "Büro am Stadtpark", "06:05"]];
   return (
-    <section className={s.schluss} aria-labelledby="abschluss">
+    <section className={s.schluss} data-satt aria-labelledby="abschluss">
       <div className={s.fenster}>
         <div className={s.live} aria-hidden>
           <header><SFlach /><b>Stundello</b><span><u />{t("site.neu.z.live")}</span></header>
