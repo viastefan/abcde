@@ -1,7 +1,18 @@
-/* Die eingebetteten Bereiche der Android-App (`/app?embed=1`, AppShell.tsx) sehen aus wie die App selbst: unser Blau #1F7AF0, 20 Rand wie
-   dort (Components.kt, ScreenPadding), die Umschalter hell statt blau, eine blaue Taste je Seite, Karten mit 26 Radius. Steht als letzte
-   Datei in globals.css. Gilt nur mit der Klasse `embed` am <html>, also nie für Website oder Web-App im Browser. */
-html.embed {
-  --haupt: #1f7af0; --haupt-text: #1f7af0; --color-live: #1f7af0; --color-live-hi: #1f7af0; --color-link: #1f7af0;
+/* Die eingebetteten Bereiche der Android-App (`/app?embed=1`, AppShell.tsx) sehen aus wie die App selbst: unser Blau #1F7AF0, die Umschalter hell statt
+   blau. Letzte Datei in globals.css. Gilt nur mit der Klasse `embed` am <html>, also nie für Website oder Web-App im Browser.
+   --bb und --bbd setzt scripts/app-blau.cjs beim Bauen überall dort ein, wo das helle Blau fest im Code steht. */
+html.embed.embed { --bb: #1f7af0; --bbd: #3d8bf2; --haupt: #1f7af0; --haupt-text: #1f7af0; --color-live: #1f7af0; --color-live-hi: #1f7af0; --color-link: #1f7af0; }
+html.embed.embed.dark { --bb: #3d8bf2; --haupt: #3d8bf2; --haupt-text: #7db9f7; --color-live: #3d8bf2; --color-live-hi: #7db9f7; --color-link: #7db9f7; }
+
+/* Ausgewählt heißt wie in der App: helle Fläche, dunkle Schrift. Blau bleibt für die eine Haupttaste. */
+html.embed:not(#e0):not(#e1):not(#e2):not(#e3):not(#e4):not(#e5):not(#e6):not(#e7):not(#e8):not(#e9):not(#e10):not(#e11):not(#e12):not(#e13):not(#e14):not(#e15):not(#e16):not(#e17):not(#e18):not(#e19):not(#e20):not(#e21):not(#e22):not(#e23) {
+  & button:is([aria-pressed="true"], [role="radio"][aria-checked="true"]):not([role="switch"]):not([data-main]) { background: color-mix(in srgb, var(--bb) 16%, transparent) !important; color: var(--color-ink) !important; box-shadow: none !important; }
+  & button:is([aria-pressed="true"], [role="radio"][aria-checked="true"]):not([role="switch"]):not([data-main]) :is(b, span, small, em, svg) { color: inherit !important; }
+  /* Zeichen waren weiß für die blaue Fläche. */
+  &:not(.dark) button:is([aria-pressed="true"], [aria-checked="true"]) img[src*="/icons3d/"] { filter: none !important; }
+  & .hub-rail > i { background: color-mix(in srgb, var(--bb) 16%, transparent) !important; box-shadow: none !important; }
+  & .hub-rail button[aria-current], & .hub-rail button[aria-current] *:not(b) { color: var(--color-ink) !important; }
 }
-html.embed.dark { --haupt: #3d8bf2; --haupt-text: #7db9f7; --color-live: #3d8bf2; --color-live-hi: #7db9f7; --color-link: #7db9f7; }
+/* Objektnamen in einer Zeile. */
+.ctr-list b { white-space: nowrap; }
+@media (max-width: 640px) { .ctr-list b { font-size: 16px; } .ctr-list button { gap: 12px; } .ctr-val { max-width: none; } }
