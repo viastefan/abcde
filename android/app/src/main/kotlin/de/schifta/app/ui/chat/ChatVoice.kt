@@ -90,6 +90,7 @@ object ChatIcons {
 
     val Mic: ImageVector by lazy { line("M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z", "M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3") }
     val Megaphone: ImageVector by lazy { line("M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z", "M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13") }
+    val Pen: ImageVector by lazy { line("M12 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6", "M17.6 3.6a2 2 0 0 1 2.8 2.8L12 14.8l-3.6.8.8-3.6z") }
     val Trash: ImageVector by lazy { line("M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3") }
 }
 
@@ -318,7 +319,7 @@ fun VoiceNote(vm: MainViewModel, file: ChatFile, mine: Boolean, onLong: () -> Un
 
 /** Zitat über einer Antwort: wer es geschrieben hat und zwei Zeilen davon. Tipp springt zum Original. */
 @Composable
-fun QuoteChip(quote: ChatReply, mine: Boolean, onClick: () -> Unit) {
+fun QuoteChip(quote: ChatReply, mine: Boolean, self: Boolean = false, onClick: () -> Unit) {
     val c = Schifta.colors
     Row(
         Modifier
@@ -332,7 +333,7 @@ fun QuoteChip(quote: ChatReply, mine: Boolean, onClick: () -> Unit) {
         Box(Modifier.width(3.dp).fillMaxHeight().clip(CircleShape).background(c.ink.copy(alpha = 0.5f)))
         Spacer(Modifier.width(10.dp))
         Column {
-            Text(quote.fromName.substringBefore(' '), style = MaterialTheme.typography.labelMedium, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(if (self) stringResource(R.string.nello_me) else quote.fromName.substringBefore(' '), style = MaterialTheme.typography.labelMedium, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(quote.text, style = MaterialTheme.typography.bodySmall, color = c.soft, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }

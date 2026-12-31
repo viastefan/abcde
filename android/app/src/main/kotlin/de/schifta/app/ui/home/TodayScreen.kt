@@ -591,7 +591,7 @@ private fun dayMinutes(hm: String?): Int? = hm?.split(":")?.mapNotNull { it.toIn
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun StopSheet(shift: Shift, planned: Int?, onDismiss: () -> Unit, onConfirm: (String?, String?, String?) -> Unit) {
+internal fun StopSheet(shift: Shift, planned: Int?, onDismiss: () -> Unit, onConfirm: (String?, String?, String?) -> Unit) {
     val c = Schifta.colors
     var condition by rememberSaveable { mutableStateOf<String?>(null) }
     var note by rememberSaveable { mutableStateOf("") }

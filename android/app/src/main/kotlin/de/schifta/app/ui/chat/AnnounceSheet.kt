@@ -106,17 +106,17 @@ fun AnnounceSheet(vm: MainViewModel, sites: List<AnnSite>, people: List<AnnMate>
     }
 
     SchiftaSheet(onDismiss = onDismiss, title = stringResource(R.string.ann_new)) {
-        // Nello: tippen oder sprechen, sie schreibt die Ansage.
+        // Nello: tippen oder sprechen, er schreibt die Ansage. Die eine blaue Taste des Blatts ist „Senden" unten.
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(c.fill).padding(start = 14.dp, end = 10.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             AvenIris(38.dp)
             SchiftaField(
-                value = told, onValueChange = { told = it.take(1500) }, label = stringResource(R.string.ann_tell), modifier = Modifier.weight(1f), singleLine = false, enabled = !asking,
+                value = told, onValueChange = { told = it.take(1500) }, label = stringResource(R.string.ann_tell), modifier = Modifier.weight(1f), singleLine = false, minLines = 1, enabled = !asking,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             )
             val ready = told.isNotBlank()
             val label = stringResource(if (ready) R.string.ann_write_it else R.string.aven_speak)
             Box(
-                Modifier.size(48.dp).clip(CircleShape).background(c.buttonBg).clickable(enabled = !asking, role = Role.Button) {
+                Modifier.size(48.dp).clip(CircleShape).background(c.card).clickable(enabled = !asking, role = Role.Button) {
                     if (ready) ask(told)
                     else runCatching {
                         speech.launch(
@@ -128,9 +128,9 @@ fun AnnounceSheet(vm: MainViewModel, sites: List<AnnSite>, people: List<AnnMate>
                 }.semantics { contentDescription = label },
                 contentAlignment = Alignment.Center,
             ) {
-                if (asking) CircularProgressIndicator(color = c.buttonFg, strokeWidth = 2.5.dp, modifier = Modifier.size(22.dp))
-                else if (ready) Text(stringResource(R.string.ann_ok), style = MaterialTheme.typography.titleSmall, color = c.buttonFg)
-                else Icon(painterResource(R.drawable.ic_mic), contentDescription = null, tint = c.buttonFg, modifier = Modifier.size(22.dp))
+                if (asking) CircularProgressIndicator(color = c.ink, strokeWidth = 2.5.dp, modifier = Modifier.size(22.dp))
+                else if (ready) Text(stringResource(R.string.ann_ok), style = MaterialTheme.typography.titleSmall, color = c.ink)
+                else Icon(painterResource(R.drawable.ic_mic), contentDescription = null, tint = c.ink, modifier = Modifier.size(22.dp))
             }
         }
         VSpace(14.dp)

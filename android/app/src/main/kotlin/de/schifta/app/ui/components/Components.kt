@@ -76,6 +76,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -420,6 +422,10 @@ fun SchiftaField(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     singleLine: Boolean = true,
     enabled: Boolean = true,
+    /** Freier Text beginnt zwei Zeilen hoch und wächst bis acht mit (Stefan, 30.12.2026, 03:37). Nur die Zeile unten im Gespräch beginnt mit einer. */
+    minLines: Int = if (singleLine) 1 else 2,
+    /** Passwort oder Schlüssel: nur Punkte zeigen. */
+    secret: Boolean = false,
 ) {
     val c = Schifta.colors
     TextField(
@@ -431,8 +437,9 @@ fun SchiftaField(
         textStyle = MaterialTheme.typography.bodyLarge,
         singleLine = singleLine,
         // Freier Text ist von Anfang an zwei Zeilen hoch und wächst mit (Stefan, 30.12.2026, 03:37).
-        minLines = if (singleLine) 1 else 2,
+        minLines = if (singleLine) 1 else maxOf(2, minLines),
         maxLines = if (singleLine) 1 else 8,
+        visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         shape = RoundedCornerShape(22.dp),

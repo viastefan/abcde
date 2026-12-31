@@ -105,6 +105,7 @@ import de.schifta.app.ui.home.HomeHeader
 import de.schifta.app.ui.home.SignFirstSheet
 import de.schifta.app.ui.home.TodayScreen
 import de.schifta.app.ui.inbox.InboxScreen
+import de.schifta.app.ui.inbox.NoteGoal
 import de.schifta.app.ui.plan.PlanScreen
 import de.schifta.app.ui.settings.MyCardSheet
 import de.schifta.app.ui.settings.SettingsPage
@@ -284,13 +285,30 @@ private fun SignedIn(vm: MainViewModel, profile: ProfileResponse, demo: Boolean)
 
 @Composable
 private fun Pages(vm: MainViewModel, profile: ProfileResponse, demo: Boolean, nav: NavHostController, me: Me, close: () -> Unit, go: (String) -> Unit) {
+    // Zu einem Reiter der Leiste unten: alles darüber schließt sich.
+    val tab: (String) -> Unit = { name ->
+        vm.wantTab(name)
+        nav.popBackStack(Routes.MAIN, inclusive = false)
+    }
+    val goal: (NoteGoal) -> Unit = { to ->
+        when (to) {
+            is NoteGoal.Tab -> tab(to.name)
+            is NoteGoal.Chat -> go(Routes.chat(to.email))
+            is NoteGoal.Web -> go(Routes.area(to.area))
+            // Mitarbeitende haben den Chat unten in der Leiste, die Leitung findet ihn im Team.
+            NoteGoal.Chats -> tab(if (me.isLead) "TEAM" else "CHAT")
+            NoteGoal.Tasks -> go(Routes.TASKS)
+            NoteGoal.Times -> go(Routes.TIMES)
+            NoteGoal.Connect -> go(Routes.CONNECT)
+        }
+    }
     NavHost(navController = nav, startDestination = Routes.MAIN, modifier = Modifier.fillMaxSize()) {
         composable(Routes.MAIN) {
             MainTabs(vm, profile, demo, go)
         }
         composable(Routes.INBOX) {
             Page(stringResource(R.string.tab_inbox), onClose = close, scroll = false) {
-                InboxScreen(vm, isLead = me.isLead, page = true, onArea = { area -> go(Routes.area(area)) })
+                InboxScreen(vm, isLead = me.isLead, isClient = me.isClient, page = true, onGo = goal)
             }
         }
         composable(Routes.SITE, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
@@ -311,8 +329,8 @@ private fun Pages(vm: MainViewModel, profile: ProfileResponse, demo: Boolean, na
         composable(Routes.TASKS) {
             Page(stringResource(R.string.tab_tasks), onClose = close, scroll = false) { TasksScreen(vm, isLead = me.isLead, page = true) }
         }
-        composable(Routes.AVEN) { AvenScreen(vm, isLead = me.isLead, onClose = close) }
-        composable(Routes.CONNECT) { ConnectScreen(vm, onClose = close) }
+        composable(Routes.AVEN) { AvenScreen(vm, isLead = me.isLead, isClient = me.isClient, onTasks = { go(Routes.TASKS) }, onPlan = { tab("PLAN") }, onClose = close) }
+        composable(Routes.CONNECT) { ConnectScreen(vm, isLead = me.isLead, onPlan = { tab("PLAN") }, onTasks = { go(Routes.TASKS) }, onClose = close) }
         composable(Routes.TIMES) { TimesheetPage(vm, onClose = close) }
         composable(Routes.CHAT, arguments = listOf(navArgument("email") { type = NavType.StringType })) { entry ->
             val email = entry.arguments?.getString("email").orEmpty()
@@ -330,7 +348,7 @@ private fun Pages(vm: MainViewModel, profile: ProfileResponse, demo: Boolean, na
 
 /** Auftraggeber: nur ihre Kontrollen und freigegebenen Dokumente, keine Schicht, kein Team. */
 @Composable
-private fun ClientHome(vm: MainViewModel, profile: ProfileResponse, onInbox: () -> Unit, onSettings: () -> Unit, onArea: (Area) -> Unit) {
+private fun ClientHome(vm: MainViewModel, profile: ProfileResponse, onInbox: () -> Unit, onSettings: () -> Unit, onAven: () -> Unit, onArea: (Area) -> Unit) {
     Column(
         Modifier
             .fillMaxSize()
@@ -339,7 +357,8 @@ private fun ClientHome(vm: MainViewModel, profile: ProfileResponse, onInbox: () 
             .padding(horizontal = ScreenPadding, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        HomeHeader(vm, profile, onSettings, onInbox)
+        // Auch Auftraggeber fragen Nello (Stefan, 30.12.2026, 04:26); er kennt dort nur ihre eigenen Objekte.
+        HomeHeader(vm, profile, onSettings, onInbox, onAven = onAven)
         RowGroup {
             AreaRow(Area.INSPECTIONS) { onArea(Area.INSPECTIONS) }
             AreaRow(Area.RATINGS) { onArea(Area.RATINGS) }
@@ -367,7 +386,7 @@ private fun MainTabs(vm: MainViewModel, profile: ProfileResponse, demo: Boolean,
     val onInbox = { go(Routes.INBOX) }
     val onChat: (String) -> Unit = { email -> go(Routes.chat(email)) }
     if (me.isClient) {
-        ClientHome(vm, profile, onInbox = onInbox, onSettings = { go(Routes.SETTINGS) }, onArea = onArea)
+        ClientHome(vm, profile, onInbox = onInbox, onSettings = { go(Routes.SETTINGS) }, onAven = { go(Routes.AVEN) }, onArea = onArea)
         return
     }
     val tabs = if (me.isLead) listOf(Tab.TODAY, Tab.TEAM, Tab.SITES, Tab.PLAN, Tab.MORE) else listOf(Tab.TODAY, Tab.TASKS, Tab.PLAN, Tab.CHAT, Tab.MORE)
@@ -378,6 +397,14 @@ private fun MainTabs(vm: MainViewModel, profile: ProfileResponse, demo: Boolean,
     val wanted by vm.startWanted.collectAsStateWithLifecycle()
     val asking by vm.siteAsk.collectAsStateWithLifecycle()
     androidx.compose.runtime.LaunchedEffect(wanted, asking) { if (wanted != null || asking) show(Tab.TODAY) }
+    // Aus einer Nachricht oder aus Nello: gleich der richtige Reiter.
+    val wantedTab by vm.tabWanted.collectAsStateWithLifecycle()
+    LaunchedEffect(wantedTab) {
+        wantedTab?.let { w ->
+            tabs.firstOrNull { it.name == w }?.let(show)
+            vm.tabShown()
+        }
+    }
     BackHandler(enabled = tab != Tab.TODAY) { show(Tab.TODAY) }
     val chats by vm.chats.data.collectAsStateWithLifecycle()
     val inbox by vm.inbox.data.collectAsStateWithLifecycle()

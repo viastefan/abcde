@@ -509,7 +509,22 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
 
     suspend fun connectors(): Connectors = call(Connectors.serializer(), "GET", "api/connectors")
 
-    suspend fun aiActivity(): List<AiActivity> = call(AiActivities.serializer(), "GET", "api/connectors/activity").items
+    /** Was die eigene KI eingetragen hat, und welche verbunden sind. */
+    suspend fun aiActivity(): AiActivities = call(AiActivities.serializer(), "GET", "api/connectors/activity")
+
+    /** Einträge der eigenen KI, die auf ein Ja warten, dazu die Einstellung „sofort" oder „erst freigeben". */
+    suspend fun aiWishes(): AiWishes = call(AiWishes.serializer(), "GET", "api/connectors/wishes")
+
+    suspend fun decideAiWish(id: String, yes: Boolean): AiWishes = call(AiWishes.serializer(), "POST", "api/connectors/wishes", buildJsonObject {
+        put("action", if (yes) "ja" else "nein")
+        put("id", id)
+    })
+
+    suspend fun setAiMode(ask: Boolean, wholeCompany: Boolean): AiWishes = call(AiWishes.serializer(), "POST", "api/connectors/wishes", buildJsonObject {
+        put("action", "mode")
+        put("mode", if (ask) "freigabe" else "sofort")
+        if (wholeCompany) put("scope", "company")
+    })
 
     /** token.create (label), token.revoke (id), byok.set (key), byok.delete. */
     suspend fun connectorAction(action: String, field: String? = null, value: String? = null): AiTokenMade =
