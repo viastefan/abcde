@@ -53,7 +53,7 @@ export function buildWalkSummary(walk: Walkthrough): { summary: string; counts: 
     lines.push("");
     lines.push(heading);
     for (const e of items) {
-      lines.push(`– ${e.room ? `${e.room}${e.prio !== undefined ? ` [${"ABCDEF"[e.prio]}]` : ""}: ` : ""}${e.note} (${fmtTime(e.at)} Uhr${e.photoUrl ? ", Foto liegt bei" : ""})`);
+      lines.push(`– ${e.room ? `${e.room}${e.prio !== undefined ? ` [${"ABCDEF"[e.prio]}]` : ""}: ` : ""}${e.note} (${fmtTime(e.at)} Uhr${e.photoUrl ? ", Foto in der App" : ""})`);
     }
   };
   section("dringend", "Dringend:");

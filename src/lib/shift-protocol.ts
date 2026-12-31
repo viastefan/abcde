@@ -7,7 +7,7 @@
  * Krankheit oder Unfall: der Bericht lässt das schon weg.
  *
  * Was das Zertifikat sagt: Diese Zeiten wurden zu diesem Zeitpunkt in Stundello erfasst und nach diesen Regeln geprüft, und die
- * Datei ist unverändert (stundello.de/pruefen). Es ist keine amtliche Beglaubigung, deshalb steht das dabei.
+ * Datei ist unverändert (stundello.com/pruefen). Es ist keine amtliche Beglaubigung, deshalb steht das dabei.
  */
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { BRAND } from "./brand";
@@ -132,7 +132,7 @@ export async function shiftProtocolPdf(input: ProtocolInput): Promise<Buffer> {
     `Hiermit wird bestätigt, dass die oben genannten Zeiten am ${day(shift.startAt).replace(/^[^,]+, /, "")} in Stundello erfasst und nach festen Regeln geprüft wurden: Plan, Ort, Pausen, Material und Aufgaben.`,
     regular, 8.5, textW,
   );
-  const small = wrapText("Echtheit dieser Datei: stundello.de/pruefen mit der Prüfnummer unten auf der Seite. Keine amtliche Beglaubigung.", regular, 7.5, textW);
+  const small = wrapText("Echtheit dieser Datei: stundello.com/pruefen mit der Prüfnummer unten auf der Seite. Keine amtliche Beglaubigung.", regular, 7.5, textW);
   const boxH = 14 + 9 + 13 + body.length * 11.5 + 3 + small.length * 10 + 8 + 10 + 12;
   room(boxH + 20);
   y -= 20;

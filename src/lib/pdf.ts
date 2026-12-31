@@ -191,9 +191,9 @@ export async function shiftsPdf(shifts: Shift[], fromIso: string, toIso: string,
     // Session-Story: die während der Session festgehaltenen Momente gehören
     // zur Dokumentation dieser Schicht und stehen damit auch im Bericht.
     if (s.story && s.story.length > 0) {
-      line(ctx, "Session-Story:", 10, ctx.bold, GREY, 4);
+      line(ctx, "Unterwegs festgehalten:", 10, ctx.bold, GREY, 4);
       for (const m of s.story) {
-        const text = `${timeDe(m.at)} Uhr: ${m.note || "Foto festgehalten"}${m.photoUrl ? " (Foto liegt bei)" : ""}${m.geo ? ` · ${coordsText(m.geo)}` : ""}`;
+        const text = `${timeDe(m.at)} Uhr: ${m.note || "Foto festgehalten"}${m.photoUrl ? " (Foto in der App)" : ""}${m.geo ? ` · ${coordsText(m.geo)}` : ""}`;
         for (const part of wrapText(text, 92)) {
           line(ctx, part, 10, ctx.regular, GREY, 3);
         }

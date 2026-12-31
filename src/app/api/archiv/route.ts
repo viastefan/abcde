@@ -3,14 +3,14 @@ import { NextResponse } from "next/server";
 import { archivFor, codeOf, saveArchiv, showCode, showNumber, type Archiv } from "@/lib/archiv";
 import { recordAudit } from "@/lib/audit";
 import { currentUser } from "@/lib/session";
+import { SITE_URL } from "@/lib/siteurl";
 
-const SITE = "https://www.stundello.de";
 const view = (a: Archiv) => {
   const code = a.on ? codeOf(a) : "";
   return {
     number: showNumber(a.number), on: a.on, lastAt: a.lastAt, opens: a.opens || 0,
     // Hinter der Raute: der Code steht damit in keinem Server-Protokoll.
-    ...(code ? { code: showCode(code), url: `${SITE}/archiv#${a.number}.${code}` } : {}),
+    ...(code ? { code: showCode(code), url: `${SITE_URL}/archiv#${a.number}.${code}` } : {}),
   };
 };
 
