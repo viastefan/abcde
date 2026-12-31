@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "crypto";
-import { CLOTHS, DEFAULT_CLOTHS, EMPTY_ONSITE, RHYTHMS, SERVICES, SUPPLY_TEMPLATES, type ClothColor, type OnSite, type Service, type Supply } from "./onsite-data";
+import { CLOTHS, DEFAULT_CLOTHS, EMPTY_ONSITE, MORE_CLOTHS, RHYTHMS, SERVICES, SUPPLY_TEMPLATES, type ClothColor, type OnSite, type Service, type Supply } from "./onsite-data";
 import { storePhoto } from "./photos";
 import { getJson, putJson } from "./store";
 
@@ -29,7 +29,8 @@ export async function saveOnSite(companyId: string, siteId: string, raw: Record<
   if ("services" in raw) next.services = cleanServices(raw.services);
   if (raw.cloths && typeof raw.cloths === "object") {
     const c = raw.cloths as Record<string, unknown>;
-    next.cloths = Object.fromEntries(CLOTHS.map(({ id }) => [id, text(c[id], 120) || DEFAULT_CLOTHS[id]])) as Record<ClothColor, string>;
+    const extra = MORE_CLOTHS.flatMap(({ id }) => { const t = text(c[id], 120); return t ? [[id, t] as const] : []; });
+    next.cloths = { ...(Object.fromEntries(CLOTHS.map(({ id }) => [id, text(c[id], 120) || DEFAULT_CLOTHS[id]])) as Record<ClothColor, string>), ...Object.fromEntries(extra) };
   }
   if (Array.isArray(raw.supplies)) {
     const list: Supply[] = [];

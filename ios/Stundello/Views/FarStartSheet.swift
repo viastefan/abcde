@@ -75,8 +75,26 @@ struct FarStartSheet: View {
 
     // MARK: Zu weit weg
 
+    /// Das Objekt aus der Liste, für Karte und Weg.
+    private var target: JobSite? { state.sites.first { $0.name.lowercased() == info.place.lowercased() } }
+    private func route() {
+        guard let site = target else { return }
+        var comps = URLComponents(string: "https://maps.apple.com/")
+        if let lat = site.lat, let lng = site.lng, lat != 0 || lng != 0 {
+            comps?.queryItems = [URLQueryItem(name: "daddr", value: "\(lat),\(lng)"), URLQueryItem(name: "dirflg", value: "d")]
+        } else if let line = site.addressLine {
+            comps?.queryItems = [URLQueryItem(name: "daddr", value: line), URLQueryItem(name: "dirflg", value: "d")]
+        }
+        if let url = comps?.url { UIApplication.shared.open(url) }
+    }
+
     @ViewBuilder private var tooFar: some View {
         way
+        // Wo das Objekt liegt und wie man hinkommt, gleich hier (Stefan, 31.12.2026, 01:02: „fett ausbauen"). Solange noch
+        // keine Antwort gewählt ist: danach gehört der Platz der gewählten Antwort.
+        if why == nil, !settled, let site = target, (site.lat ?? 0) != 0 || site.addressLine != nil {
+            ShiftMapPreview(site: site, showsDistance: false, onRoute: { route() }).transition(.opacity)
+        }
         VStack(alignment: .leading, spacing: 4) {
             Text(stage == .free || stage == .pinned ? T("Du kannst starten.") : stage == .asked ? T("Deine Leitung schaut drauf.")
                  : (info.limitM ?? 1000) < 1000 ? T("Die Schicht startet nur direkt am Objekt.") : T("Die Schicht startet erst am Objekt.")).sheetTitle()

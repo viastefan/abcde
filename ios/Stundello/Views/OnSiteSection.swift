@@ -28,7 +28,7 @@ struct OnSiteResponse: Decodable {
     struct Data: Decodable { var services: LossyList<Service>?; var supplies: LossyList<Supply>?; var cloths: [String: String]? }
     struct ServiceOption: Decodable, Identifiable { var id: String; var name: String; var text: String; var icon: String }
     struct Cloth: Decodable, Identifiable { var id: String; var name: String; var hex: String }
-    struct Options: Decodable { var services: LossyList<ServiceOption>?; var rhythms: [String]?; var cloths: LossyList<Cloth>?; var supplies: LossyList<Supply>? }
+    struct Options: Decodable { var services: LossyList<ServiceOption>?; var rhythms: [String]?; var cloths: LossyList<Cloth>?; var moreCloths: LossyList<Cloth>?; var supplies: LossyList<Supply>? }
     var onsite: Data
     var canEdit: Bool?
     var options: Options?
@@ -44,6 +44,14 @@ struct ClothView: View {
         case "gelb": return Color(hex: 0xEFB52A)
         case "blau": return Color(hex: 0x3478E5)
         case "gruen": return Color(hex: 0x35A35F)
+        case "lila": return Color(hex: 0x8E5CE6)
+        case "orange": return Color(hex: 0xF08A24)
+        case "pink": return Color(hex: 0xE25C9B)
+        case "tuerkis": return Color(hex: 0x18A3A3)
+        case "braun": return Color(hex: 0x8A6240)
+        case "grau": return Color(hex: 0x8A929C)
+        case "weiss": return Color(hex: 0xE9EBEE)
+        case "schwarz": return Color(hex: 0x2A2D33)
         default: return Color(hex: 0xB7ACA2)
         }
     }
@@ -93,7 +101,11 @@ struct OnSiteSection: View {
     private var canEdit: Bool { data?.canEdit == true && !quiet }
     private var services: [OnSiteResponse.Service] { data?.onsite.services?.items ?? [] }
     private var supplies: [OnSiteResponse.Supply] { data?.onsite.supplies?.items ?? [] }
-    private var cloths: [OnSiteResponse.Cloth] { data?.options?.cloths?.items ?? [] }
+    /// Die vier festen Farben, dazu jede weitere, für die eine Aufgabe eingetragen ist (Lila, Orange …).
+    private var cloths: [OnSiteResponse.Cloth] {
+        (data?.options?.cloths?.items ?? []) + more.filter { !(data?.onsite.cloths?[$0.id] ?? "").isEmpty }
+    }
+    private var more: [OnSiteResponse.Cloth] { data?.options?.moreCloths?.items ?? [] }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
@@ -147,7 +159,7 @@ struct OnSiteSection: View {
             Group {
                 switch p {
                 case .services: ServiceSheet(options: data?.options, value: services) { await put(["services": $0]) }
-                case .cloths: ClothSheet(cloths: cloths, value: data?.onsite.cloths ?? [:]) { await put(["cloths": $0]) }
+                case .cloths: ClothSheet(cloths: data?.options?.cloths?.items ?? [], more: more, value: data?.onsite.cloths ?? [:]) { await put(["cloths": $0]) }
                 case .supplies: SupplyPickSheet(templates: (data?.options?.supplies?.items ?? []).filter { t in !supplies.contains { $0.name == t.name } }) { new in await put(["supplies": (supplies + [new]).map(\.body)]) }
                 }
             }
@@ -413,14 +425,43 @@ private struct ServiceSheet: View {
 
 private struct ClothSheet: View {
     let cloths: [OnSiteResponse.Cloth]
+    /// Weitere Farben zur Wahl (vom Server; ein älterer Server kennt sie nicht, dann fehlt die Reihe).
+    var more: [OnSiteResponse.Cloth] = []
     @State var value: [String: String]
+    @State private var added: [String] = []
     let save: ([String: String]) async -> Bool
+
+    private var shown: [OnSiteResponse.Cloth] { cloths + more.filter { added.contains($0.id) || !(value[$0.id] ?? "").isEmpty } }
+    private var free: [OnSiteResponse.Cloth] { more.filter { c in !shown.contains { $0.id == c.id } } }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text(T("Welche Farbe wofür?")).font(Typo.title).foregroundStyle(Palette.ink)
-                ForEach(cloths) { c in
+                ForEach(shown) { c in
                     HStack(spacing: 14) { ClothView(color: c.id); TextField(c.name, text: Binding(get: { value[c.id] ?? "" }, set: { value[c.id] = $0 })).fieldStyle() }
+                }
+                // Eigene Farben dazu, etwa ein lila Tuch (Stefan, 30.12.2026, 19:46). Ein Tipp fügt die Farbe an, der Text dazu sagt, wofür.
+                if !free.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(T("Weitere Farbe")).sectionHead().padding(.top, 8)
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 14) {
+                                ForEach(free) { c in
+                                    Button { Haptics.select(); withAnimation(.schifta) { added.append(c.id) } } label: {
+                                        VStack(spacing: 8) {
+                                            ClothView(color: c.id, size: 38)
+                                            Text(c.name).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                                        }
+                                        .frame(minWidth: 56, minHeight: 72).contentShape(Rectangle())
+                                    }
+                                    .buttonStyle(PressStyle())
+                                }
+                            }
+                            .padding(.horizontal, 4).padding(.vertical, 6)
+                        }
+                        .scrollClipDisabled()
+                    }
                 }
             }.padding(Metrics.pagePadding).padding(.top, 16)
         }
