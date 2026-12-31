@@ -47,7 +47,7 @@ export default function SiteSchild({ qr }: { qr: SignQr }) {
         </div>
         {/* Echte Hand mit echtem Telefon, freigestellt; auf dem Display steht die wirkliche Seite hinter dem Schild (Stefan, 31.12.2026). Bild: public/photos/HAND-CREDIT.md */}
         <div className={s.hand} aria-hidden data-i={visible ? i : -1}>
-          {["", "-s1", "-s2", "-s3"].map((n) => <img key={n} src={`/media/neu/geraete/hand${n}.webp`} alt="" width={1500} height={1354} loading="lazy" decoding="async" draggable={false} />)}
+          {["", "-s1", "-s2", "-s3"].map((n) => <img key={n} src={`/media/neu/geraete/hand${n}.webp?v=3`} alt="" width={1500} height={1354} loading="lazy" decoding="async" draggable={false} />)}
         </div>
       </div>
     </section>

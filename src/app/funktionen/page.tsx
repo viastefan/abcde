@@ -1,9 +1,10 @@
-import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import FunktionenIndex from "@/components/neu/FunktionenIndex";
+import Gesichter from "@/components/neu/Gesichter";
 import { Buehne, Karten, Kopf, Seite, Teil, seite as s } from "@/components/neu/Seite";
 import Tagesfilm from "@/components/neu/Tagesfilm";
 import NeuRechner from "@/components/neu/NeuRechner";
+import Iphone from "@/components/site/Iphone";
 import SiteSchild from "@/components/site/SiteSchild";
 import { BRAND } from "@/lib/brand";
 import { getServerT } from "@/lib/i18n/server";
@@ -254,8 +255,9 @@ const jsonLd = {
   about: { "@id": `${SITE_URL}/#app` },
 };
 
-/** Was im Arbeitstag oben nicht vorkommt, als echte Bildschirme der iPhone-App: Schlüssel in site.fs, Bild, Grund. */
-const REST = [["geraete", "falte-1"], ["wissen", "falte-4"], ["vertraege", "falte-2"], ...(MARKET_ON ? [["markt", "falte-3"]] : [])];
+/** Was im Arbeitstag oben nicht vorkommt: der Akku-Sauger, dann echte Bildschirme der iPhone-App (31.12.2026) mit Überschrift und Satz. */
+const REGAL: [bild: string, h: string, p: string][] = [["", "site.fs.geraete", "site.fs.geraete.p"], ["aufgaben", "site.vid.4.tab", "site.vid.4.t"], ["freigaben", "site.nz.zeit.h", "site.film.4.text"], ["stunden", "site.vid.3.tab", "site.vid.3.t"]];
+const REST = ["wissen", "vertraege", ...(MARKET_ON ? ["markt"] : [])];
 const SPIEL = [
   { z: "geld", h: "Coins für echte Leistung", p: "Für jede Schicht, automatisch gezählt." },
   { z: "pokal", h: "Pokale & Level", p: "Meilensteine, die man sieht." },
@@ -273,8 +275,9 @@ export default async function FunktionenPage() {
       <Tagesfilm />
       <Teil h={t("site.neu.fk.rest")} hell={t("site.neu.fk.rest2")} grau>
         <div className={s.regal}>
-          {REST.map(([k, b]) => <article key={k}><div style={{ "--bild": `url(/media/gemalt/${b}.webp)` } as CSSProperties}>{k === "geraete" ? <img data-frei src="/media/neu/geraete/geraete.webp" width={1040} height={1040} alt="" loading="lazy" draggable={false} /> : <img src={`/media/funktionen/${k}-h.jpg?v=11`} alt="" loading="lazy" draggable={false} />}</div><h3>{t(`site.fs.${k}`)}</h3><p>{t(`site.fs.${k}.p`)}</p></article>)}
+          {REGAL.map(([b, h, p]) => <article key={h}><h3>{t(h)}</h3><p>{t(p)}</p><div aria-hidden>{!b ? <><img data-frei src="/media/neu/geraete/sauger.webp" width={875} height={1655} alt="" loading="lazy" draggable={false} /><span data-schild><Gesichter wer={["Lena"]} size={34} /><span><b>Akku-Sauger</b>Lena · Praxis Dr. Sommer</span></span></> : <Iphone src={`/media/neu/app/handy-${b}.webp?v=6`} />}</div></article>)}
         </div>
+        <Karten karten={REST.map((k) => ({ h: t(`site.fs.${k}`), p: t(`site.fs.${k}.p`) }))} />
       </Teil>
       <Teil h={t("site.neu.fk.buero")} hell={t("site.neu.fk.buero2")}>
         {/* Das Video der alten Seite bleibt (Stefan, 31.12.2026), darunter das Fenster zum Ansehen. */}
@@ -282,7 +285,7 @@ export default async function FunktionenPage() {
           <source src="/media/buero/buero-desktop-m.mp4?v=11" type="video/mp4" media="(max-width: 860px)" />
           <source src="/media/buero/buero-desktop.mp4?v=11" type="video/mp4" />
         </video>
-        <Buehne bild="orbit" lage="70% 40%" hoch>
+        <Buehne hoch>
           <NeuRechner titel={t("site.neu.fk.buero")} />
         </Buehne>
       </Teil>

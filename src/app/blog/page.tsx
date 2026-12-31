@@ -19,7 +19,7 @@ export default function BlogPage() {
     <Seite>
       <SeitenLd pfad="/blog" name="Blog" typ="Blog" />
       <Kopf h1="Wissen und Anleitungen." satz="Was Inhaber und Disponenten in der Gebäudereinigung wissen sollten: Lohn, Recht, Planung und Qualität. Jeden Tag ein neuer Beitrag, mit Quelle."><Erster a={erster} /></Kopf>
-      <Teil h="Alle Beiträge" grau><Wissen liste={liste} /></Teil>
+      <Teil h="Alle Beiträge." hell="Nach Thema." grau><Wissen liste={liste} /></Teil>
       <Teil h="Stundello in deiner Stadt" id="staedte"><StadtListe /></Teil>
     </Seite>
   );

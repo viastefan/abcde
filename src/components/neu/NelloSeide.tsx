@@ -54,7 +54,7 @@ export default function NelloSeide({ size = 72, ruhe = 0, rede, dauer = 0 }: { s
   useEffect(() => {
     const c = cv.current!, ctx = c.getContext("2d");
     if (!ctx) return;
-    c.width = c.height = Math.min(MAX, Math.round(size * Math.min(window.devicePixelRatio || 1, 2)));
+    c.width = c.height = Math.min(MAX, Math.round(size * Math.min(window.devicePixelRatio || 1, size > 140 && size < 290 ? 3 : 2)));
     const x: Stelle = { c, ctx, size, ruhe, t: 5.2, laut: 0, form: 0, da: true, ab: 0, bis: 0 };
     stelle.current = x; stellen.add(x);
     ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -65,5 +65,5 @@ export default function NelloSeide({ size = 72, ruhe = 0, rede, dauer = 0 }: { s
     return () => { blick.disconnect(); stellen.delete(x); stelle.current = null; if (!stellen.size) { cancelAnimationFrame(uhr); uhr = 0; } };
   }, [size, ruhe]);
   useEffect(() => { const x = stelle.current; if (!x || rede === undefined) return; const n = performance.now(); if (dauer > 0) { x.ab = n; x.bis = n + dauer; } else x.bis = Math.min(x.bis, n + 260); }, [rede, dauer]);
-  return <canvas ref={cv} className={s.nello} style={{ width: size, height: size }} aria-hidden />;
+  return <canvas ref={cv} className={s.nello} style={{ width: size, height: size }} data-gross={size > 90 || undefined} aria-hidden />;
 }

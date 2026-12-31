@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
 import { PROVIDER } from "@/lib/anbieter";
-import { Kopf, Mehr, Seite, seite as s } from "@/components/neu/Seite";
+import { Kopf, Mehr, Seite, seite as s, Teil } from "@/components/neu/Seite";
+import Lupe from "@/components/neu/Lupe";
+import Mosaik from "@/components/neu/Motive";
 import { anker, Lesen } from "@/components/neu/Lesen";
 import SeitenLd from "@/components/site/SeitenLd";
 
@@ -195,9 +197,19 @@ export default function DatenschutzPage() {
   return (
     <Seite schluss={false}>
       <SeitenLd pfad="/datenschutz" name="Datenschutz" />
-      <Kopf h1="Datenschutz" satz="Was Stundello speichert, wo es liegt und wofür es genutzt wird. Stand: 30. Dezember 2026." />
+      <Kopf h1="Datenschutz" satz="Was Stundello speichert, wo es liegt und wofür es genutzt wird. Stand: 30. Dezember 2026.">
+        <Lupe worte={["Zeiten,", "Standort,", "Fotos,", "Lohn,", "Nachrichten,", "Pläne,", "Schlüssel."]} satz="Wer was sieht, regeln Rollen." />
+      </Kopf>
+      <Teil h="Kurz gesagt." hell="Den ganzen Text findest du darunter." grau>
+        <Mosaik steine={[
+          { m: "frankfurt", b: 3, h: "Es liegt in Frankfurt.", p: "Datensätze und Dateien bleiben in der EU, die Verbindung ist immer verschlüsselt." },
+          { m: "standort", b: 3, h: "Standort nur bei Start und Ende.", p: "Im Hintergrund ortet die App nicht. Ohne Erlaubnis funktioniert sie genauso." },
+          { m: "frage", b: 3, h: "Nello fragt vorher.", p: "Ohne deine Erlaubnis geht nichts an ein Sprachmodell." },
+          { m: "loeschen", b: 3, h: "Du kannst jederzeit gehen.", p: "In den Einstellungen lädst du deine Daten herunter und löschst dein Konto." },
+        ]} />
+      </Teil>
       <section className={s.text}>
-        <Lesen kapitel={sections.map((x) => ({ id: anker(x.title), h: x.title }))}>
+        <Lesen gross kapitel={sections.map((x) => ({ id: anker(x.title), h: x.title }))}>
           {sections.map((x) => (
             <section key={x.title} id={anker(x.title)}>
               {x.title.startsWith("Raum-Schild") && <span id="raum-schild" className={s.sprung} />}<h2>{x.title}</h2>

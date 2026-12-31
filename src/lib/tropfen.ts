@@ -18,7 +18,7 @@ uniform float dpr, t, k; // k: ab welchem Abstand sich zwei Tropfen anziehen
 uniform vec4 ort[N];    // x, y, Radius, Phase
 uniform vec4 form[N];   // Breite, Höhe, Drehung, Spitze nach oben
 uniform vec4 lage[N];   // Unruhe des Rands, Streckung x, Streckung y, Anteil Bild (0: Seide)
-uniform vec4 bild[N];   // Ort auf der Bilderwand (in Feldern), Felder je Radius
+uniform vec4 bild[N];   // Ort auf der Bilderwand (in Feldern), Felder je Radius, Handschuh erlaubt
 uniform float flach;    // 0: Wasser mit Bildern, 1: flache weiße Fläche
 uniform vec4 kasten;    // der erste Tropfen wird zum Behälter: halbe Breite, halbe Höhe, Ecke, wie weit
 uniform sampler2D wand;
@@ -27,6 +27,7 @@ float einer(int i, vec2 px, out vec2 v){
   vec2 p = (px - ort[i].xy)/ort[i].z; v = p/lage[i].yz;
   float c = cos(form[i].z), s = sin(form[i].z), ph = ort[i].w;
   vec2 q = vec2(c*v.x + s*v.y, c*v.y - s*v.x)/form[i].xy;
+  // Eine Blase, oben nur einen Hauch schmaler (Stefan, 31.12.2026, morgens: „wieder wie die Bubbles davor, aber minimal oben geformt").
   float h = smoothstep(-.2, 1.2, -q.y), tip = form[i].w; h *= h;
   q.y += tip*(.24*h - .05); q.x /= 1. - min(tip*.42*h, .7);
   float l = length(q), w = atan(q.y, q.x);
@@ -54,9 +55,10 @@ vec3 seide(vec2 m, float ph){
   c = mix(c, vec3(.94, .965, .99), .58);
   return c*(1. + .013*sin(u*64. + 3.*sin(y*3. + z*.2)) + .011*sin(u*151. + 2.*y));
 }
+float hs = 0.; // 1: dieser Tropfen darf den Gummihandschuh zeigen
 // Die Bilderwand: vier Spalten, drei Reihen, endlos wiederholt, jede zweite Spalte um ein halbes Feld versetzt. Keine Fugen: an den Rändern laufen die Bilder weich ineinander wie im Wasser (Stefan, 31.12.2026: „sieht nicht aus wie ein Tropfen Wasser").
 vec3 feldbild(vec2 z, vec2 l, float gr){
-  const vec2 n = vec2(4., 3.); vec2 f = vec2(mod(z.x, 4.), mod(z.y, 3.));
+  const vec2 n = vec2(4., 3.); vec2 f = vec2(mod(z.x, 4.), mod(z.y, 3.)); if (hs < .5 && f.x > 1.5 && f.x < 2.5 && f.y > 1.5) f.x = 0.; // der Gummihandschuh nur in einem Tropfen
   return textureGrad(wand, (f + .5 + clamp(l*.86, -.492, .492))/n, vec2(gr*.86/n.x, 0.), vec2(0., gr*.86/n.y)).rgb;
 }
 vec3 hol(vec2 g, float gr){
@@ -94,10 +96,10 @@ void main(){
   vec3 farbe = vec3(0.);
   for (int i = 0; i < N; i++) {
     if (e[i] < .004) continue;
-    float ph = ort[i].w; vec3 st = seide(v[i] - n*rand*.33, ph), c = st;
+    hs = bild[i].w; float ph = ort[i].w; vec3 st = seide(v[i] - n*rand*.33, ph), c = st;
     if (lage[i].w > 0.) {
       // auf die Kugel gelegt: in der Mitte groß, zum Rand hin rücken die Nachbarbilder zusammen
-      vec2 m = v[i]; m.y -= .08*form[i].w; float l = min(length(m), .985); m *= asin(l)/max(l, .001);
+      vec2 m = v[i]; m.y -= .06*form[i].w; float l = min(length(m), .985); m *= asin(l)/max(l, .001);
       float gr = bild[i].z/ort[i].z/dpr*(.72 + rand*2.8);
       vec2 q = m - n*(rand*.44 + hang*hang*.16); c = hol(bild[i].xy + q*bild[i].z, gr);
       if (rand > .04) { vec2 f = n*rand*.011*bild[i].z; c.r = hol(bild[i].xy + q*bild[i].z + f, gr).r; c.b = hol(bild[i].xy + q*bild[i].z - f, gr).b; } // ein Hauch Farbe nur ganz außen, kein Regenbogen
@@ -129,7 +131,7 @@ void main(){
 
 const UNI = ["res", "dpr", "t", "k", "ort", "form", "lage", "bild", "kasten", "wand", "flach"] as const;
 /** Ein Tropfen: Mitte und Radius in CSS-Pixeln, `form` Breite/Höhe/Drehung/Spitze, `anteil` 1 Bilder bis 0 Seide, `wx`/`wy` Ort auf der Bilderwand, `felder` wie viele Bilder auf einen Radius kommen. */
-export type Tropfen = { x: number; y: number; r: number; phase: number; form: readonly [number, number, number, number]; unruhe: number; sx: number; sy: number; anteil: number; wx: number; wy: number; felder: number };
+export type Tropfen = { x: number; y: number; r: number; phase: number; form: readonly [number, number, number, number]; unruhe: number; sx: number; sy: number; anteil: number; wx: number; wy: number; felder: number; handschuh?: boolean };
 
 export class Tropfenbild {
   private u = {} as Record<(typeof UNI)[number], WebGLUniformLocation | null>;
@@ -167,8 +169,8 @@ export class Tropfenbild {
     ort.fill(0);
     tr.slice(0, HOECHSTENS).forEach((o, i) => {
       if (o.r < 0.5) return;
-      ort.set([o.x, o.y, o.r, o.phase], i * 4); form.set(o.form, i * 4); lage.set([o.unruhe, o.sx, o.sy, o.anteil], i * 4); bild.set([o.wx, o.wy, o.felder, 0], i * 4);
-      const w = o.r * 1.4 * Math.max(o.form[0], o.form[1]) + k * 2.6, b = i ? 0 : kasten[3];
+      ort.set([o.x, o.y, o.r, o.phase], i * 4); form.set(o.form, i * 4); lage.set([o.unruhe, o.sx, o.sy, o.anteil], i * 4); bild.set([o.wx, o.wy, o.felder, o.handschuh ? 1 : 0], i * 4);
+      const w = o.r * (1.3 + 0.5 * o.form[3]) * Math.max(o.form[0], o.form[1]) + k * 2.6, b = i ? 0 : kasten[3];
       const bx = Math.max(w * o.sx, b && kasten[0] + k), by = Math.max(w * o.sy, b && kasten[1] + k);
       x0 = Math.min(x0, o.x - bx); x1 = Math.max(x1, o.x + bx); y0 = Math.min(y0, o.y - by); y1 = Math.max(y1, o.y + by);
     });

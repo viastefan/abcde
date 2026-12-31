@@ -1,10 +1,12 @@
-import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
-import DachMap from "@/components/DachMap";
 import { SITE_URL } from "@/lib/siteurl";
 import Ausweise from "@/components/neu/Ausweise";
-import { Buehne, Karten, Kopf, Seite, Tasten, Teil, seite as s } from "@/components/neu/Seite";
+import { Kopf, Seite, Tasten, Teil, seite as s } from "@/components/neu/Seite";
+import Heimat from "@/components/neu/Heimat";
+import h from "@/components/neu/heimat.module.css";
+import Mosaik, { type Stein } from "@/components/neu/Motive";
+import Reihen from "@/components/neu/Reihen";
 
 /**
  * Unternehmen (Stefan, 17.12.2026): wer Stundello baut, wie wir arbeiten, woher wir kommen.
@@ -37,25 +39,25 @@ const jsonLd = {
   about: { "@id": `${SITE_URL}/#organization` },
 };
 
-const GRUND = [
-  { z: "team", h: "Persönliche Betreuung", p: "Entwicklung und Betreuung verantworten Stefan Dirnberger und Ramon Dehner persönlich. Anfragen landen nicht im Callcenter, sondern direkt bei den Verantwortlichen." },
-  { z: "freigabe", h: "Nichts ohne dein Ja", p: "Nello schlägt vor, prüft Konflikte und wartet. Erst deine Freigabe macht einen Plan gültig." },
-  { z: "schluessel", h: "Daten in Deutschland", p: "Gehostet in Frankfurt, verarbeitet nach DSGVO. Löschen geht jederzeit." },
-  { z: "zauber", h: "Kostenlos anfangen", p: "Der Einstieg ist kostenlos und ohne Demo-Termin möglich. Berechnet wird nur, wer im Einsatz arbeitet." },
+const GRUND: Stein[] = [
+  { m: "zwei", b: 3, h: "Persönliche Betreuung", p: "Entwicklung und Betreuung verantworten Stefan Dirnberger und Ramon Dehner persönlich. Anfragen landen nicht im Callcenter, sondern direkt bei den Verantwortlichen." },
+  { m: "frage", b: 3, h: "Nichts ohne dein Ja", p: "Nello schlägt vor, prüft Konflikte und wartet. Erst deine Freigabe macht einen Plan gültig." },
+  { m: "frankfurt", b: 3, h: "Daten in Deutschland", p: "Gehostet in Frankfurt, verarbeitet nach DSGVO. Löschen geht jederzeit." },
+  { m: "code", b: 3, h: "Kostenlos anfangen", p: "Der Einstieg ist kostenlos und ohne Demo-Termin möglich. Berechnet wird nur, wer im Einsatz arbeitet." },
 ];
-const WEG: [jahr: string, bild: string, h: string, p: string][] = [
-  ["2018", "falte-1", "Entdecken", "Die ersten Websites und Software-Projekte für Betriebe."],
-  ["2026", "rose", "Gründen", "Aus den Projekten wird Forma SI, gegründet am 1. Oktober 2026 in Bayern."],
-  ["Heute", "orbit", "Stundello", "Schichtplanung, Zeiten und Kontrolle für Reinigungsfirmen, als Web-App und als App fürs Handy."],
+const WEG: [jahr: string, h: string, p: string][] = [
+  ["2018", "Entdecken", "Die ersten Websites und Software-Projekte für Betriebe."],
+  ["2026", "Gründen", "Aus den Projekten wird Forma SI, gegründet am 1. Oktober 2026 in Bayern."],
+  ["Heute", "Stundello", "Schichtplanung, Zeiten und Kontrolle für Reinigungsfirmen, als Web-App und als App fürs Handy."],
 ];
-const ABLAUF = [
-  { z: "home", h: "Starten", p: "Konto anlegen und das erste Objekt eintragen." },
-  { z: "wechsel", h: "Mitnehmen", p: "Team, Objekte und Pläne aus der alten App oder aus Excel einlesen lassen." },
-  { z: "kalender", h: "Planen", p: "Ein Satz an Nello genügt. Der Plan steht, sobald du freigibst." },
-  { z: "pokal", h: "Bleiben", p: "Wir entwickeln weiter. Updates sind in jedem Tarif enthalten." },
+const ABLAUF: [string, string, string][] = [
+  ["Starten", "", "Konto anlegen und das erste Objekt eintragen."],
+  ["Mitnehmen", "", "Team, Objekte und Pläne aus der alten App oder aus Excel einlesen lassen."],
+  ["Planen", "", "Ein Satz an Nello genügt. Der Plan steht, sobald du freigibst."],
+  ["Bleiben", "", "Wir entwickeln weiter. Updates sind in jedem Tarif enthalten."],
 ];
 const FAKTEN: [string, string][] = [["Produkt", "Stundello"], ["Anbieter", "Forma SI"], ["Gründer", "Stefan Dirnberger"], ["Erfahrung", "seit 2018 in Web und Software"], ["Sitz", "Bayern"], ["Für wen", "Reinigungsfirmen und Betriebe mit wechselnden Einsatzorten"], ["Hosting", "Frankfurt, Deutschland"]];
-const BAND: [string, string][] = [["Bayern", "Sitz und Team"], ["Seit 2018", "Web und Software"], ["Frankfurt am Main", "Daten in Deutschland"], ["Inhabergeführt", "Entwicklung und Betreuung"]];
+const BAND: [string, string, "bayern" | "frankfurt"][] = [["Bayern", "Sitz und Team", "bayern"], ["Seit 2018", "Web und Software", "bayern"], ["Frankfurt", "Daten in Deutschland", "frankfurt"], ["Inhabergeführt", "Entwicklung und Betreuung", "bayern"]];
 const LEUTE = [
   { vor: "Stefan", nach: "Dirnberger", rolle: "Gründer und Inhaber,", dazu: "Konzeption und Produktentwicklung", bild: "/images/gesicht-stefan.webp" },
   { vor: "Ramon", nach: "Dehner", rolle: "Leitung Kundenbetreuung", dazu: "und technischer Support", bild: "/images/gesicht-ramon.webp" },
@@ -65,10 +67,9 @@ export default function UnternehmenPage() {
   return (
     <Seite ld={jsonLd}>
       <Kopf h1="Das Unternehmen hinter Stundello." grau="Aus Bayern." satz="Stundello ist die Software für Schichtplanung, Zeiterfassung und Kontrolle in der Gebäudereinigung. Entwickelt und betreut von einem festen Team in Bayern, mit einem persönlichen Ansprechpartner für deinen Betrieb." tasten={[["/kontakt", "Mit uns sprechen"], ["#team", "Das Team"]]}>
-        <Buehne bild="perle"><div className={`site-scope ${s.dach}`}><DachMap /></div></Buehne>
-        <div className={s.zahlen} data-paare>{BAND.map(([a, b]) => <p key={a}><b>{a}</b><span>{b}</span></p>)}</div>
+        <Heimat worte={BAND} />
       </Kopf>
-      <Teil h="Wie wir arbeiten." hell="Vier Grundsätze." grau><Karten spalten={4} karten={GRUND} /></Teil>
+      <Teil h="Wie wir arbeiten." hell="Vier Grundsätze." grau><Mosaik steine={GRUND} /></Teil>
       <Teil id="team">
         <div className={s.team}>
           <div>
@@ -80,9 +81,9 @@ export default function UnternehmenPage() {
           <Ausweise leute={LEUTE} />
         </div>
       </Teil>
-      <Teil h="Unsere Reise bisher." hell="Vom ersten Kundenprojekt bis zur eigenen Software." grau><ol className={s.reise}>{WEG.map(([j, bild, h, p]) => <li key={j}><b style={{ "--bild": `url(/media/gemalt/${bild}.webp)` } as CSSProperties}>{j}</b><h3>{h}</h3><p>{p}</p></li>)}</ol></Teil>
-      <Teil h="Das Unternehmen" hell="im Überblick."><div className={s.tabelle} data-zwei data-halb>{FAKTEN.map(([a, b]) => <div key={a}><b>{a}</b><span>{b}</span></div>)}</div></Teil>
-      <Teil h="So läuft es ab." hell="Vom Start bis zum Alltag." grau><Karten spalten={4} karten={ABLAUF} /></Teil>
+      <Teil h="Unsere Reise bisher." hell="Vom ersten Kundenprojekt bis zur eigenen Software." grau><ol className={h.reise}>{WEG.map(([j, k, p]) => <li key={j}><div><h3>{k}</h3><p>{p}</p></div><b>{j}</b></li>)}</ol></Teil>
+      <Teil h="Das Unternehmen" hell="im Überblick."><dl className={h.fakten}>{FAKTEN.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl></Teil>
+      <Teil h="So läuft es ab." hell="Vom Start bis zum Alltag." grau><Reihen zeilen={ABLAUF} /></Teil>
     </Seite>
   );
 }

@@ -3,12 +3,11 @@ import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
 import { getServerT } from "@/lib/i18n/server";
 import { SITE_URL } from "@/lib/siteurl";
-import { Buehne, Fragen, Karten, Kopf, Mehr, Seite, Teil, seite as s } from "@/components/neu/Seite";
-import Film from "@/components/neu/Film";
-import NeuRechner from "@/components/neu/NeuRechner";
-import { Objekte, Plan, Rechnung, Rundgang, Schicht, TeamLive } from "@/components/neu/Szenen";
-import b from "@/components/neu/buehnen.module.css";
-import Iphone from "@/components/site/Iphone";
+import { Fragen, Kopf, Mehr, Seite, Teil, seite as s } from "@/components/neu/Seite";
+import Grafik from "@/components/neu/Grafiken";
+import Haus from "@/components/neu/Haus";
+import h from "@/components/neu/haus.module.css";
+import Mosaik, { type Stein } from "@/components/neu/Motive";
 import SiteSchild from "@/components/site/SiteSchild";
 
 const OG_LOCALE = { de: "de_DE", en: "en_GB", pl: "pl_PL", ru: "ru_RU" } as const;
@@ -32,26 +31,18 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Bausteine für die Gebäudereinigung — nur, was im Produkt gebaut ist. */
-const BLOCKS = [
-  { k: "1", icon: "objekte" },
-  { k: "2", icon: "aufgaben" },
-  { k: "3", icon: "rundgang" },
-  { k: "4", icon: "kontrolle" },
-  { k: "5", icon: "uhr" },
-  { k: "6", icon: "chat" },
+const BLOCKS: Omit<Stein, "h">[] = [
+  { m: "objekte", b: 3 },
+  { m: "plan", b: 3 },
+  { m: "rundgang" },
+  { m: "kunde" },
+  { m: "zettel" },
+  { m: "sprachen", b: 6, quer: true },
 ];
 
 /** Uhrzeiten eines echten Ablaufs, Texte in site.gr.d1 bis d6. */
-const DAY = [
-  { k: 1, at: "05:40", icon: "team" },
-  { k: 2, at: "06:00", icon: "uhr" },
-  { k: 3, at: "07:20", icon: "preise" },
-  { k: 4, at: "09:45", icon: "aufgaben" },
-  { k: 5, at: "13:00", icon: "rundgang" },
-  { k: 6, at: "16:30", icon: "rechnung" },
-];
+const DAY = ["05:40", "06:00", "07:20", "09:45", "13:00", "16:30"];
 
-const ARTS = [{ k: 1, icon: "wischmop" }, { k: 2, icon: "putzmittel" }, { k: 3, icon: "krank" }, { k: 4, icon: "objekte" }, { k: 5, icon: "schluessel" }, { k: 6, icon: "foto" }];
 
 /** Pflichten in Deutschland, geprüft am 15.12.2026. Neue Zahlen nur mit Quelle eintragen. */
 const LAW = [
@@ -84,27 +75,25 @@ const jsonLd = {
   ],
 };
 
-const SZENE = [<TeamLive key="1" />, <Schicht key="2" />, <Objekte key="3" />, <Rundgang key="4" />, <Plan key="5" />, <Rechnung key="6" />];
-const LICHT = ["fluss", "rose", "luft", "licht", "sand", "tarif-plus"];
 
-/** Gebäudereinigung im neuen Stil (Stefan, 31.12.2026): Büro und Telefon zusammen, ein Dienstag als Film, Bausteine, Türschild, Objektarten, Auftraggeber, Regeln, Fragen. */
+/** Gebäudereinigung im neuen Stil (Stefan, 31.12.2026): ein Dienstag am Modellhaus, Bausteine als Mosaik, Türschild, Objektarten als Fotowand, Regeln mit großen Zahlen, Fragen. */
 export default async function GebaeudereinigungPage() {
   const { t } = await getServerT();
   const titel = t("site.gr.h1"), komma = titel.indexOf(",") + 1;
   return (
     <Seite ld={jsonLd}>
       <Kopf h1={komma ? titel.slice(0, komma) : titel} grau={komma ? titel.slice(komma + 1) : undefined} satz={t("site.gr.lead")} tasten={[["/register?von=gebaeudereinigung", t("site.cta.start")], ["/wechsel", t("site.gr.switchLink")]]}>
-        <Buehne bild="fluss" lage="50% 60%" hoch><div className={b.geraete} style={{ display: "contents" }}><NeuRechner titel={t("site.gr.metaTitle")} /></div><div className={b.davor} aria-hidden><Iphone src="/media/neu/app/handy-heute.webp?v=4" /></div></Buehne>
-        <div className={s.zahlen}>{[1, 2, 3].map((n) => <p key={n}><b>{t(`site.gr.f${n}.b`)}</b><span>{t(`site.gr.f${n}.t`)}</span></p>)}</div>
+        <Haus name={t("site.gr.d.h")} karten={(["vertretung", "schicht", "material", "rundgang", "kunde", "zettel"] as const).map((n) => <Grafik key={n} n={n} frei />)} tag={DAY.map((um, i) => ({ um, h: t(`site.gr.d${i + 1}.h`), p: t(`site.gr.d${i + 1}.p`) }))} />
+        <div className={s.spalten}>{[1, 2, 3].map((n) => <p key={n}><b>{t(`site.gr.f${n}.b`)}</b>{t(`site.gr.f${n}.t`)}</p>)}</div>
       </Kopf>
-      <Teil h={t("site.gr.d.h")} p={t("site.gr.d.p")} grau>
-        <Film name={t("site.gr.d.h")} teile={DAY.map((d, i) => ({ k: d.at, h: `${d.at} ${t(`site.gr.d${d.k}.h`)}`, p: t(`site.gr.d${d.k}.p`), bild: LICHT[i], szene: SZENE[i] }))} />
-      </Teil>
-      <Teil h={t("site.gr.blocks.h2")}><Karten karten={BLOCKS.map((x) => ({ z: x.icon, h: t(`site.gr.b${x.k}.h`), p: t(`site.gr.b${x.k}.p`) }))} /></Teil>
+      <Teil h={t("site.gr.blocks.h2")} grau><Mosaik steine={BLOCKS.map((x, i) => ({ ...x, h: t(`site.gr.b${i + 1}.h`), p: t(`site.gr.b${i + 1}.p`) }))} /></Teil>
       <div className={s.schild}><SiteSchild qr={signQr("https://www.stundello.de/r/muster")} /></div>
-      <Teil h={t("site.gr.a.h")} grau><Karten karten={ARTS.map((x) => ({ z: x.icon, h: t(`site.gr.a${x.k}.h`), p: t(`site.gr.a${x.k}.p`) }))} /></Teil>
+      <Teil h={t("site.gr.a.h")} grau>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <div className={h.wand}>{[1, 2, 3, 4, 5, 6].map((n) => <article key={n}><img src={`/media/neu/arten/art-${n}.webp`} width={860} height={1200} alt="" loading="lazy" draggable={false} /><div><h3>{t(`site.gr.a${n}.h`)}</h3><p>{t(`site.gr.a${n}.p`)}</p></div></article>)}</div>
+      </Teil>
       <Teil h={t("site.gr.l.h")} p={t("site.gr.l.p")}>
-        <div className={s.regeln}>{LAW.map((l) => <article key={l.k}><b>{t(`site.gr.l${l.k}.b`)}</b><h3>{t(`site.gr.l${l.k}.h`)}</h3><p>{t(`site.gr.l${l.k}.p`)}</p><a href={l.url} target="_blank" rel="noreferrer">{l.src}</a></article>)}</div>
+        <div className={h.regeln}>{LAW.map((l) => <article key={l.k}><h3>{t(`site.gr.l${l.k}.h`)}</h3><p>{t(`site.gr.l${l.k}.p`)}</p><div><b>{t(`site.gr.l${l.k}.b`)}</b><a href={l.url} target="_blank" rel="noreferrer">{l.src}</a></div></article>)}</div>
         <p className={s.fussnote}>{t("site.gr.l.note")}</p>
       </Teil>
       <Fragen h={t("site.gr.faq.h")} fragen={[1, 2, 3, 4, 5].map((n) => [t(`site.gr.q${n}.q`), t(`site.gr.q${n}.a`)])} grau><Mehr links={[["/preise", t("site.nav.preise")], ["/reinigung", t("site.nav.reinigung")]]} /></Fragen>

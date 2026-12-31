@@ -1,20 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import Gleiter from "@/components/site/Gleiter";
+import { prefersReducedMotion, useInView } from "@/components/site/useInView";
 import { useT } from "@/lib/i18n/client";
 import { PREIS_TX, type PreisSprache } from "@/lib/preis-texte";
 import { JAHR_BEZAHLTE_MONATE, STAFFEL_AB, TARIFE, einstieg, euro, jahresProMonat, monatspreis, proKopf, type TarifId } from "@/lib/tarif";
-import { Haken } from "./Szenen";
+import { gesicht } from "./Gesichter";
+import UltraGrund from "./UltraGrund";
+import Ziffern from "./Ziffern";
 import g from "./seite.module.css";
 import s from "./preise.module.css";
 
 /**
- * Preise im neuen Stil (Stefan, 31.12.2026): drei Karten, je mit farbigem Feld (Ultra in den Farben des Orbits), darunter der Rechner als Bühne. Alle Zahlen aus lib/tarif.ts.
+ * Preise im neuen Stil (Stefan, 31.12.2026): drei Karten, die ganz in ihrer Farbe stehen (Free hell, Plus flach blau ohne Verlauf, Ultra mit lebendigem Grund), darin ein eigenes Feld mit den Merkmalen; die Ziffern rollen beim Wechsel. Darunter der Rechner auf ruhigem Grau: oben Zahl, Regler und Summen, darunter die Leute. Alle Zahlen aus lib/tarif.ts.
  */
 const MAX = 120;
 const FOLGE: TarifId[] = ["free", "team", "ultra"];
+
+/** Haken als Marke: runde Fläche, der Strich zeichnet sich beim Hineinscrollen. */
+export const Marke = () => <i data-marke aria-hidden><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path pathLength={1} d="M2.8 6.3l2.2 2.2 4.3-4.7" /></svg></i>;
 
 export default function Preise() {
   const { t, lang } = useT();
@@ -44,15 +50,14 @@ export default function Preise() {
         <div className={s.karten}>
           {FOLGE.map((id) => (
             <article key={id} data-tarif={id}>
+              {id === "ultra" && <UltraGrund />}
               <div className={s.feld}>
                 <h3>{TARIFE[id].name}</h3>
-                <p className={s.preis}><b>{id === "free" ? "0 €" : euro(kopf(id))}</b><span>{id === "free" ? tx("frei") : `${tx("pro")}${jahr ? `, ${tx("jahrHin")}` : ""}`}</span></p>
-              </div>
-              <div className={s.drin}>
                 <p className={s.satz}>{lang === "de" ? TARIFE[id].claim : t(`site.tarif.${id}.claim`)}</p>
-                <Link prefetch={false} href={id === "free" ? "/register?von=preise" : `/register?von=preise&tarif=${id}`} className={id === "team" ? g.start : g.zweite}>{id === "free" ? tx("start") : tx("waehle", { n: TARIFE[id].name })}</Link>
-                <ul>{merkmale(id).map((m) => <li key={m}><Haken /><span>{m}</span></li>)}</ul>
+                <p className={s.preis}><Ziffern wert={id === "free" ? "0 €" : euro(kopf(id))} /><span>{id === "free" ? tx("frei") : `${tx("pro")}${jahr ? `, ${tx("jahrHin")}` : ""}`}</span></p>
+                <Link prefetch={false} href={id === "free" ? "/register?von=preise" : `/register?von=preise&tarif=${id}`}>{id === "free" ? tx("start") : tx("waehle", { n: TARIFE[id].name })}</Link>
               </div>
+              <ul>{merkmale(id).map((m, i) => <li key={m} style={{ "--i": i } as CSSProperties}><Marke /><span>{m}</span></li>)}</ul>
             </article>
           ))}
         </div>
@@ -61,7 +66,15 @@ export default function Preise() {
 
       <section className={g.teil}>
         <h2>{tx("wie")}</h2>
-        <div className={`${g.buehne} ${s.rechner}`} style={{ "--bild": "url(/media/gemalt/strom.webp)", "--lage": "60% 50%" } as React.CSSProperties}>
+        <div className={`${g.buehne} ${s.rechner}`}>
+          <div className={s.werte}>
+            <label className={s.regler}>
+              <b aria-live="polite">{n}</b>
+              <input type="range" min={1} max={MAX} value={n} onChange={(e) => setN(Number(e.target.value))} style={{ "--p": `${((n - 1) / (MAX - 1)) * 100}%` } as CSSProperties} aria-label={tx("wie")} />
+              <small data-an={n >= STAFFEL_AB || undefined}>{tx("r2h", { n: STAFFEL_AB })}</small>
+            </label>
+            {(["team", "ultra"] as const).map((id) => <p key={id} className={s.summe} data-tarif={id}>{id === "ultra" && <UltraGrund />}<span>{TARIFE[id].name}</span><b><Ziffern wert={euro(summe(id))} /></b><small>{n <= bisFest(id) ? tx("fest", { n: bisFest(id) }) : tx("monat")}</small></p>)}
+          </div>
           <div className={s.leute} aria-hidden>
             {Array.from({ length: MAX }, (_, i) => (
               <i key={i} data-da={i < n || undefined} data-ab={i >= STAFFEL_AB - 1 || undefined}>
@@ -70,16 +83,39 @@ export default function Preise() {
               </i>
             ))}
           </div>
-          <div className={s.unten}>
-            <label className={s.regler}>
-              <b aria-live="polite">{n}</b>
-              <input type="range" min={1} max={MAX} value={n} onChange={(e) => setN(Number(e.target.value))} style={{ "--p": `${((n - 1) / (MAX - 1)) * 100}%` } as React.CSSProperties} aria-label={tx("wie")} />
-              <small data-an={n >= STAFFEL_AB || undefined}>{tx("r2h", { n: STAFFEL_AB })}</small>
-            </label>
-            {(["team", "ultra"] as const).map((id) => <p key={id} className={s.summe}><span>{TARIFE[id].name}</span><b>{euro(summe(id))}</b><small>{n <= bisFest(id) ? tx("fest", { n: bisFest(id) }) : tx("monat")}</small></p>)}
-          </div>
         </div>
       </section>
     </>
+  );
+}
+
+/** Achtzehn Plätze im Team: Beispielnamen aus Gesichter.tsx, dazu Bilder mit Kopfmitte (x, y) und Vergrößerung. */
+const bild = (n: string, x: number, y: number, k: number): CSSProperties => { const l = (v: number) => `${Math.min(1, Math.max(0, (v * k - 0.5) / (k - 1))) * 100}%`; return { backgroundImage: `url(/kugel/p${n}.webp)`, backgroundPosition: `${l(x)} ${l(y)}`, backgroundSize: `${k * 100}%` }; };
+const LEUTE = [gesicht("Lena"), gesicht("Marco"), gesicht("Anna"), bild("04", 0.5, 0.38, 1.3), bild("06", 0.71, 0.27, 2.1), gesicht("Amir"), bild("07", 0.67, 0.26, 2), bild("15", 0.45, 0.5, 1.7), gesicht("Kerstin"), bild("12", 0.48, 0.55, 1.6), bild("11", 0.46, 0.24, 2), gesicht("Jonas"), bild("16", 0.5, 0.32, 1.6), bild("21", 0.57, 0.25, 1.9), bild("05", 0.52, 0.45, 1.2), bild("02", 0.55, 0.26, 2.1), bild("10", 0.46, 0.28, 2), bild("23", 0.55, 0.45, 2)];
+const LAUF = [15, 16, 17, 18, 17, 16];
+/**
+ * Wer zahlt, wer nutzt (Stefan, 31.12.2026: „moderner, neuartiger, einfacher"): ein Gesicht und der Monatspreis, daneben das ganze Team und 0 €. Von selbst kommt jemand dazu und geht wieder, der Preis rollt mit; den Regler dazu hat der Rechner oben.
+ */
+export function Rechnung({ x }: { x: { ch: string; cl: string[]; th: string; tl: string[]; rech: string; fuer: string; netto: string; frei: string } }) {
+  const { ref, visible } = useInView<HTMLDivElement>(0.4), [k, setK] = useState(0);
+  useEffect(() => { if (!visible || prefersReducedMotion()) return; const w = setTimeout(() => setK((v) => v + 1), k ? 2300 : 1200); return () => clearTimeout(w); }, [visible, k]);
+  const n = LAUF[k % 6], mehr = n - LAUF[(k + 5) % 6], zeilen = (l: string[]) => <ul>{l.map((y) => <li key={y}>{y}</li>)}</ul>;
+  return (
+    <div ref={ref} className={s.rechnung}>
+      <article>
+        <h3>{x.ch}</h3>
+        <p className={s.betrag}><Ziffern wert={euro(monatspreis("team", n))} />{k > 0 && <em key={k} data-weg={mehr < 0 || undefined} aria-hidden>{mehr < 0 ? "−" : "+"}{euro(proKopf("team") ?? 0)}</em>}</p>
+        <p className={s.zusatz}>{x.rech}, {x.netto}. <span>{x.fuer.replace("{n}", String(n))}.</span></p>
+        <div className={s.eins} aria-hidden><i style={gesicht("Petra")} /></div>
+        {zeilen(x.cl)}
+      </article>
+      <article>
+        <h3>{x.th}</h3>
+        <p className={s.betrag}><Ziffern wert={euro(0)} /></p>
+        <p className={s.zusatz}>{x.frei}.</p>
+        <div className={s.viele} aria-hidden>{LEUTE.map((g, i) => <i key={i} data-da={i < n || undefined}><u style={g} /></i>)}</div>
+        {zeilen(x.tl)}
+      </article>
+    </div>
   );
 }

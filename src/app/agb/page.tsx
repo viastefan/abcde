@@ -103,7 +103,7 @@ export default function AgbPage() {
       <SeitenLd pfad="/agb" name="AGB" />
       <Kopf h1="AGB" satz="Die Bedingungen für die Nutzung von Stundello, kurz und in klaren Worten. Stand: 21. Dezember 2026." />
       <section className={s.text}>
-        <Lesen kapitel={sections.map((x) => ({ id: anker(x.title), h: x.title }))}>
+        <Lesen gross kapitel={sections.map((x) => ({ id: anker(x.title), h: x.title }))}>
           {sections.map((x) => (
             <section key={x.title} id={anker(x.title)}>
               <h2>{x.title}</h2>

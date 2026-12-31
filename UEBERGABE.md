@@ -5,6 +5,22 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., dritte Runde (ruhiger, ohne gemalte Hintergründe; auf main, NICHT live)
+
+- **WICHTIG, live kaputt:** Auf stundello.com (v536) lässt sich das Handy-Menü nicht bedienen: Eine unsichtbare Ebene liegt darüber, jedes Tippen schließt es. Hier behoben, live erst mit der nächsten Auslieferung. Die braucht ein neues Ja von Stefan, dann `bash scripts/live.sh --sperre-auf`.
+- **Neue Grundregel (Stefan: „ohne so viel Hintergründe ruhiger, besser"):** Eine Karte ist EINE Fläche, hellgrau auf Weiß oder weiß auf Grau. Kein gefärbtes Feld darin. Überschrift und Satz stehen oben links (Innenabstand 26px, Handy 22px), die Grafik darunter, unten angeschnitten. Kleine Karten in der Grafik sind weiß mit `--ruht`; auf weißen Karten werden Zettel hellgrau (`--z` in motive.module.css). Je Seite höchstens ein gemalter oder blauer Moment.
+- **Keine 3D-Icons.** Statt Zeichen zeigen die Karten kleine laufende App-Szenen: `Grafiken.tsx` (`<Grafik n="schicht" />` …) und `Motive.tsx`; `Szene` wählt selbst. Zeichen, wo es sie noch gibt: blau in weißer eingelassener Kachel, unter dem Text.
+- **Leiste mit Uhr und Akku am Handy ist nie weiß,** immer im Ton des Kopfs: `Leiste.tsx` (Kopf, `NeuRahmen`, `/r/…`), Farbe `--leiste` in kopf.module.css. iPhone ab iOS 26 liest den schmalen festen Streifen, ältere und Android lesen `theme-color`; ThemeSync.tsx lässt `[data-leiste]` stehen. Auf einem echten iPhone noch nicht geprüft.
+- **Tropfen im Kopf:** Form wieder wie die Kugeln davor, oben nur ein Hauch von Spitze. Sie fallen sofort und sind nach rund einer Sekunde da (`DAUER`, `WARTET` in Verwandlung.tsx). Bilderwand: `python3 scripts/neu/tropfen-bilder.py`, danach `?v=` erhöhen.
+- **Nie ein schwarzer Geräterand, nie Statusleiste oder Kamera.** App-Bilder: `python3 scripts/neu/app-schirme.py <Ordner>` macht aus den Aufnahmen (`website-bilder-ablage`, Stand `6c5d6e94`) 15 Bilder `public/media/neu/app/handy-*.webp` und nimmt Uhr und Kamera heraus. Telefon in der Hand: `scripts/neu/hand-weiss.py`.
+- **Ultra färbt sich live um:** `UltraGrund.tsx`, sechs Farben laufen wie Tinte ineinander, Finger und Maus setzen einen Klecks. Links bleibt es dunkel genug für weiße Schrift.
+- **„Eigene KI? Optional.":** `KiOrbit.tsx` zeigt Nellos eigene Seide (`NelloSeide`), die Logos kreisen darum.
+- **Laden ohne halbe Bilder:** Nello wird erst sichtbar, wenn Körper, Augen und Arme alle da sind (`NelloHuelle.tsx`). Bis die blaue Welle rechnet, steht ihr erstes Bild da (`public/media/neu/seide.webp`, `seide-s.webp`), nie ein Kreis; ändert sich `src/lib/seide.ts`, beide neu machen. Der Ladezustand der Unterseiten (`SiteLaden.tsx`) hat den neuen Kopf. „Kostenlos starten" steht sofort im Kopf und wartet nicht mehr auf die Anmelde-Prüfung (`SiteAccountButton.tsx`).
+- **Preise, Leitung und Team:** eine Karte, zwei große Beträge, die Gesichter zählen mit. Gekürzte Texte in `src/lib/preis-texte.ts`; Polnisch und Russisch bitte einmal gegenlesen lassen.
+- **Akku-Sauger auf `/funktionen`** ist von Stefan gewünscht und bleibt (`scripts/neu/sauger.py`).
+- **Wunsch für die iPhone-App (nicht gebaut, gehört in die App-Sitzung):** Bei der Zeit weniger drumherum; Stunde und Minute direkt am nativen Rad wählen, schnell.
+- **Offen:** live stellen (Stefans Ja); Schlüssel für Google und Apple in Vercel; Prüfung auf einem echten iPhone. Unter `src/components/site` liegen 38 alte Bausteine, die keine Seite mehr nutzt; vor dem Löschen Stefan fragen.
+
 ## Stand 31.12., nachmittags (Website ist LIVE; zweite Runde liegt auf main, noch nicht live)
 
 - **Live seit 31.12.** auf stundello.com (`dpl_CGTcL27JBCqyuX2gdL5x45KaPV3A`, sw v536). Stefans Freigabe galt für genau einen Build und ist verbraucht, die Sperre ist wieder zu. Jede weitere Auslieferung braucht ein neues Ja von ihm, dann `bash scripts/live.sh --sperre-auf`.

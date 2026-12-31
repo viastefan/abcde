@@ -11,9 +11,9 @@ export const metadata: Metadata = {
 /** PDF prüfen im neuen Stil (31.12.2026): das Formular liegt auf der Bühne, darunter steht, was geprüft wird und was nicht. */
 export default function Page() {
   return (
-    <Seite ohneFacher>
+    <Seite>
       <Kopf h1="PDF prüfen." satz="Jede PDF aus Stundello trägt unten eine Nummer. Hier siehst du, ob sie aus Stundello stammt und ob die Datei seitdem unverändert ist.">
-        <Buehne bild="morgen"><PruefenForm /></Buehne>
+        <Buehne><PruefenForm /></Buehne>
       </Kopf>
       <Teil h="Was geprüft wird." hell="Und was nicht." grau>
         <Karten karten={[

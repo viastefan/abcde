@@ -155,3 +155,13 @@
 .app:not([data-form=handy]) .firma svg { color: #0a74e8; } .app.app:not([data-form=handy]) .ampel i { background: #e3e3e7; }
 .app.app:not([data-form=handy]) .suche { background: #f3f3f5; } .app.app:not([data-form=handy]) :is(.seite nav button, .seite nav .stumm, .kiZeile) { color: #55555d; }
 .app.app:not([data-form=handy]) .seite nav button:hover { background: #f6f6f8; } .app.app:not([data-form=handy]) .seite nav button[aria-current] { background: #eff5fe; color: #0a62c9; } .app.app:not([data-form=handy]) .ich { background: #f5f5f7; }
+
+/* Stand 31.12.2026, dritte Runde (Stefan): Die Leiste trägt zart das gemalte Bild, das Inhaltsblatt ist weiß, die Karten darauf sind hellgrau. */
+.app.app.app:not([data-form=handy]) { background: linear-gradient(90deg, rgb(227 236 251 / 0) 13%, #e6eefb 24%), linear-gradient(rgb(255 255 255 / .5), rgb(255 255 255 / .4)), url(/media/gemalt/orbit-hoch.webp?v=3) 0 50% / 40cqw 100% no-repeat #e6eefb; }
+.app.app.app:not([data-form=handy]) .inhalt { background: #fff; box-shadow: 0 .1em .3em rgb(22 34 90 / .06), 0 .6em 2em -.8em rgb(22 34 90 / .24); }
+.app.app.app:not([data-form=handy]) .karte { background: #f6f6f8; box-shadow: none; } .app.app.app:not([data-form=handy]) :is(.bahn, .wahl, .dienst) { background-color: #ebebef; } .app.app.app:not([data-form=handy]) .wahl button[aria-pressed=true] { box-shadow: 0 .06em .16em rgb(22 34 66 / .12); }
+.app.app.app:not([data-form=handy]) .neben { background: #fff !important; }
+.app.app.app:not([data-form=handy]) :is(.seite nav button, .seite nav .stumm, .kiZeile, .seite nav > small) { color: #33384a; } .app.app.app:not([data-form=handy]) .seite nav button:hover { background: rgb(255 255 255 / .5); } .app.app.app:not([data-form=handy]) .seite nav button[aria-current] { background: rgb(255 255 255 / .92); color: #0a62c9; }
+.app.app.app:not([data-form=handy]) .suche { background: rgb(255 255 255 / .7); } .app.app.app:not([data-form=handy]) .ich { background: rgb(255 255 255 / .62); } .app.app.app:not([data-form=handy]) .ampel i { background: rgb(255 255 255 / .85); }
+/* Runde Profilbilder statt Kürzel, wie im Plan der App. */
+.app.app .kopf, .app.app .inhalt .kopf, .app.app .duo > i { background-color: #dfe5ee; } .duo > i { box-shadow: 0 0 0 .18em #f6f6f8; }

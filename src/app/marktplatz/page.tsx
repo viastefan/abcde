@@ -15,7 +15,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${t("site.mp.metaTitle")} | ${BRAND.name}`, description: t("site.mp.metaDesc"), alternates: { canonical: "/marktplatz" } };
 }
 
-const BILD = ["quelle", "fluegel", "morgen", "seide"];
 
 /**
  * Marktplatz im neuen Stil (Stefan, 31.12.2026): die vier Schritte als Film (keine klebende Kamerafahrt mehr, das Scrollen bleibt frei), eine Ansicht zum Anklicken, beide Seiten nebeneinander, Team, Fragen.
@@ -28,7 +27,7 @@ export default async function MarktplatzPage() {
   return (
     <Seite ld={faqLd(fragen)}>
       <Kopf h1={t("site.mp.h")} grau={t("site.mp.hp")} satz={<>{t("site.mp.p")} <b>{t("site.mp.beta")}.</b></>} tasten={[["/register?von=marktplatz", t("site.mp.join")], ["/demo-start?as=free", t("site.mp.try")]]}>
-        <Film name={t("site.mp.ab.h")} teile={[1, 2, 3, 4].map((n) => ({ k: `s${n}`, h: t(`site.mp.ab.s${n}`), p: t(`site.mp.ab.s${n}p`), bild: BILD[n - 1], szene: [<Einstellen key="1" />, <Benachrichtigen key="2" />, <Zusagen key="3" />, <Bewerten key="4" />][n - 1] }))} />
+        <Film name={t("site.mp.ab.h")} teile={[1, 2, 3, 4].map((n) => ({ k: `s${n}`, h: t(`site.mp.ab.s${n}`), p: t(`site.mp.ab.s${n}p`), szene: [<Einstellen key="1" />, <Benachrichtigen key="2" />, <Zusagen key="3" />, <Bewerten key="4" />][n - 1] }))} />
       </Kopf>
       <Teil h={t("site.mp.example")} grau id="marktplatz"><MarktAnsicht /></Teil>
       <Teil>

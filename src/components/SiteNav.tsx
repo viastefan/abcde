@@ -19,7 +19,7 @@ const PlayMono = () => (
     <path d="M3.6 2.4c-.3.3-.5.8-.5 1.4v16.4c0 .6.2 1.1.5 1.4l9.3-9.3v-.2L3.6 2.4Zm12.4 12.9-3.1-3.1v-.2l3.1-3.1 3.8 2.2c1 .6 1 1.6 0 2.2l-3.8 2Zm.1-.1-3.2-3.2-9.3 9.3c.3.4.9.4 1.5.1l11-6.2Zm0-6.4L5.1 2.6c-.6-.3-1.2-.3-1.5.1l9.3 9.3 3.2-3.2Z" />
   </svg>
 );
-import { FUNKTIONEN_SUB, RES_BILD, RES_ICON, RES_LINK, SITE_NAV } from "@/lib/sitenav";
+import { FUNKTIONEN_SUB, KI_SUB, RES_BILD, RES_ICON, RES_LINK, SITE_NAV } from "@/lib/sitenav";
 import { useT } from "@/lib/i18n/client";
 import { navKey } from "@/lib/i18n/core";
 import SiteLangSwitch from "@/components/SiteLangSwitch";
@@ -202,7 +202,7 @@ export default function SiteNav({ infoBar = false, neu = false }: { infoBar?: bo
                         <p className="nav-mg-l">{t(`site.dd.g${g}`)}</p>
                         {FUNKTIONEN_SUB.filter((u) => u.g === g).map((u) => (
                           <Link key={u.href} href={u.href} prefetch={false} role="menuitem" onClick={() => setDdOffen(false)} className={pathname === u.href ? "is-hier" : ""}>
-                            <i className="dd-si"><SiteIcon name={u.ico} size={neu ? 40 : 32} flach={neu} /></i>
+                            <i className="dd-si"><SiteIcon name={u.ico} size={neu ? 36 : 32} flach={neu} /></i>
                             <span><b>{t(u.key)}</b><small>{t(u.d)}</small></span>
                           </Link>
                         ))}
@@ -228,9 +228,10 @@ export default function SiteNav({ infoBar = false, neu = false }: { infoBar?: bo
                     <div className="nav-mg-sp">
                       <p className="nav-mg-l">{t("site.rs.g1")}</p>
                       {RES_BILD.map((u) => (
-                        <Link key={u.href} href={u.href} prefetch={false} role="menuitem" onClick={() => setResOffen(false)} className={`nav-rs-b${pathname === u.href ? " is-hier" : ""}`}>
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={bilder ? u.img : undefined} alt="" width={96} height={64} loading="lazy" decoding="async" draggable={false} />
+                        <Link key={u.href} href={u.href} prefetch={false} role="menuitem" onClick={() => setResOffen(false)} className={`${neu ? "" : "nav-rs-b"}${pathname === u.href ? " is-hier" : ""}`}>
+                          {neu ? <i className="dd-si"><SiteIcon name={RES_ZEICHEN[u.href]} size={36} flach /></i>
+                            // eslint-disable-next-line @next/next/no-img-element
+                            : <img src={bilder ? u.img : undefined} alt="" width={96} height={64} loading="lazy" decoding="async" draggable={false} />}
                           <span><b>{t(u.k)}</b><small>{t(u.d)}</small></span>
                         </Link>
                       ))}
@@ -245,7 +246,7 @@ export default function SiteNav({ infoBar = false, neu = false }: { infoBar?: bo
                       <p className="nav-mg-l">{t("site.rs.g3")}</p>
                       {RES_ICON.map((u) => (
                         <Link key={u.href} href={u.href} prefetch={false} role="menuitem" onClick={() => setResOffen(false)} className={pathname === u.href ? "is-hier" : ""}>
-                          <i className="dd-si"><SiteIcon name={u.ico} size={32} /></i>
+                          <i className="dd-si"><SiteIcon name={u.ico} size={neu ? 36 : 32} flach={neu} /></i>
                           <span><b>{t(u.k)}</b><small>{t(u.d)}</small></span>
                         </Link>
                       ))}
@@ -293,9 +294,10 @@ export default function SiteNav({ infoBar = false, neu = false }: { infoBar?: bo
           <NeuMenue
             offen={open}
             zu={() => setOpen(false)}
-            zeilen={[...SITE_NAV.filter((n) => (n.href as string) !== "/ki").map((n) => ({ href: n.href as string, t: (n.href as string) === "/faq" ? t("site.rs.t") : t(navKey(n.href)), gruppe: ({ "/funktionen": "f", "/faq": "r" } as Record<string, "f" | "r">)[n.href] })), { href: "/kontakt", t: t("site.nav.kontakt") }]}
+            zeilen={[...SITE_NAV.map((n) => ({ href: n.href as string, t: (n.href as string) === "/faq" ? t("site.rs.t") : t(navKey(n.href)), gruppe: ({ "/funktionen": "f", "/ki": "k", "/faq": "r" } as Record<string, "f" | "k" | "r">)[n.href] })), { href: "/kontakt", t: t("site.nav.kontakt") }]}
             gruppen={{
               f: { titel: t(navKey("/funktionen")), teile: [1, 2].map((g) => ({ l: t(`site.dd.g${g}`), p: FUNKTIONEN_SUB.filter((u) => u.g === g).map((u) => ({ href: u.href, t: t(u.key), d: t(u.d), ico: u.ico })) })) },
+              k: { titel: t(navKey("/ki")), teile: [{ l: t("site.neu.menue.ki"), p: KI_SUB.map((u) => ({ href: u.href, t: t(u.t), d: t(u.d), ico: u.ico })) }] },
               r: { titel: t("site.rs.t"), teile: [
                 { l: t("site.rs.g1"), p: RES_BILD.map((u) => ({ href: u.href, t: t(u.k), d: t(u.d), ico: RES_ZEICHEN[u.href] ?? "dokumente" })) },
                 { l: t("site.rs.g2"), p: RES_LINK.map((u) => ({ href: u.href, t: t(u.k), ico: RES_ZEICHEN[u.href] ?? "dokumente" })) },
@@ -374,13 +376,14 @@ export default function SiteNav({ infoBar = false, neu = false }: { infoBar?: bo
       </header>
       {/* Verdunkelung hinter dem Menü — bewusst AUSSERHALB des
           Headers (sein backdrop-blur würde fixed sonst verbiegen). */}
-      <div
+      {/* Nur beim alten Menü: Das neue füllt den ganzen Schirm, diese Fläche läge darüber und finge jeden Tipp ab (gefunden 31.12.2026). */}
+      {!neu && <div
         aria-hidden={!open}
         className={`fixed inset-0 z-40 bg-transparent transition-opacity duration-300 ${
           open ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
         onClick={() => setOpen(false)}
-      />
+      />}
     </>
   );
 }

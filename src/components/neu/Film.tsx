@@ -6,9 +6,9 @@ import f from "./film.module.css";
 
 /**
  * Film: eine Bühne, darunter die Schritte mit Laufbalken (Stefan, 31.12.2026). Läuft von selbst, solange man die Bühne sieht; ein Tipp auf einen Schritt oder ein Wisch übernimmt und hält an. Hält das Scrollen nicht auf.
- * `bild` ist ein gemaltes Bild (public/media/gemalt), `foto` ein Foto über die ganze Bühne.
+ * Die Bühne ist ruhig grau; `foto` legt ein Foto über die ganze Bühne.
  */
-export type FilmTeil = { k: string; h: string; p?: string; bild?: string; lage?: string; foto?: string; szene?: ReactNode };
+export type FilmTeil = { k: string; h: string; p?: string; lage?: string; foto?: string; szene?: ReactNode };
 
 export default function Film({ teile, name, dauer = 5.4, hoch }: { teile: FilmTeil[]; name: string; dauer?: number; hoch?: boolean }) {
   const raum = useRef<HTMLDivElement>(null), wisch = useRef<[number, number] | null>(null), N = teile.length;
@@ -25,7 +25,7 @@ export default function Film({ teile, name, dauer = 5.4, hoch }: { teile: FilmTe
         onPointerDown={(e) => { wisch.current = [e.clientX, e.clientY]; }}
         onPointerUp={(e) => { const w = wisch.current; wisch.current = null; if (!w) return; const dx = e.clientX - w[0]; if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(e.clientY - w[1]) * 1.4) zu(n + (dx < 0 ? 1 : -1)); }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {teile.map((x, k) => x.foto ? <img key={x.k} className={f.foto} data-an={k === n || undefined} src={x.foto} alt="" loading="lazy" decoding="async" draggable={false} style={{ objectPosition: x.lage }} /> : <span key={x.k} className={f.grund} data-an={k === n || undefined} style={{ "--bild": `url(/media/gemalt/${x.bild}.webp)`, "--lage": x.lage } as CSSProperties} aria-hidden />)}
+        {teile.map((x, k) => x.foto && <img key={x.k} className={f.foto} data-an={k === n || undefined} src={x.foto} alt="" loading="lazy" decoding="async" draggable={false} style={{ objectPosition: x.lage }} />)}
         {teile.map((x, k) => <div key={x.k} className={f.szene} data-an={(da && k === n) || undefined} data-vorbei={k < n || undefined} aria-hidden>{x.szene}</div>)}
       </div>
       <div className={f.reiter}>

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
 import { getServerT } from "@/lib/i18n/server";
 import { SITE_URL } from "@/lib/siteurl";
-import { Karten, Kopf, Mehr, Seite, Teil } from "@/components/neu/Seite";
+import { Kopf, Mehr, Seite, Teil } from "@/components/neu/Seite";
+import Mosaik, { type Stein } from "@/components/neu/Motive";
 import Kontakt from "@/components/neu/Kontakt";
 
 const OG_LOCALE = { de: "de_DE", en: "en_GB", pl: "pl_PL", ru: "ru_RU" } as const;
@@ -43,7 +44,7 @@ export default async function KontaktPage() {
     <Seite ld={jsonLd}>
       <Kopf h1={t("site.kontakt.h1")} satz={t("site.kontakt.text")}><Kontakt /></Kopf>
       <Teil h={t("site.kontakt.faktenH2")} grau>
-        <Karten karten={[["schluessel", "f1"], ["team", "f2"], ["schloss", "f3"]].map(([z, k]) => ({ z, h: t(`site.kontakt.${k}.title`), p: t(`site.kontakt.${k}.text`) }))} />
+        <Mosaik steine={(["frankfurt", "zwei", "pruefid"] as Stein["m"][]).map((m, i) => ({ m, h: t(`site.kontakt.f${i + 1}.title`), p: t(`site.kontakt.f${i + 1}.text`) }))} />
         <Mehr links={[["/sicherheit", t("site.kontakt.f3.link")], ["/faq", t("site.nav.faq")], ["/docs", t("site.nav.docs")]]} />
       </Teil>
     </Seite>

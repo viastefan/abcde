@@ -1,15 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { LEUTE, TEAM, type Wer } from "@/lib/menschen";
 import s from "./gesicht.module.css";
 
-/** Wer hinter Stundello steht. Bilder: je ein quadratischer Ausschnitt (440 px), der Kopf genau in der Mitte und bei beiden gleich groß, gut die halbe Höhe. Nie groß zeigen (Stefan, 31.12.2026: „niemals so groß und jeden einzeln"). */
-export const TEAM = {
-  stefan: { vor: "Stefan", nach: "Dirnberger", bild: "/images/gesicht-stefan.webp" },
-  ramon: { vor: "Ramon", nach: "Dehner", bild: "/images/gesicht-ramon.webp" },
-} as const;
-export type Wer = keyof typeof TEAM;
-export const LEUTE = Object.keys(TEAM) as Wer[];
+export { LEUTE, TEAM, type Wer };
 
 /** Werktags zwischen 8 und 18 Uhr deutscher Zeit leuchtet der Punkt, sonst fehlt er: nachts behauptet niemand, da zu sein. */
 export function useDa() {

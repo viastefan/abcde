@@ -70,7 +70,7 @@ export default function Home() {
       <NeuKarten />
       <NeuNello />
       <NeuSchluss />
-      <NeuKopf />
+      <NeuKopf start />
       <NeuAppHinweis />
       <Regie />
       <div className="site-scope" style={{ display: "contents" }}><NeuFuss /><NeuChat /></div>
