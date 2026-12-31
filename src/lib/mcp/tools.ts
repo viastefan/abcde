@@ -20,7 +20,7 @@ import { documentPath, storeDocument } from "../documents";
 import { listNotifications, notifyUser } from "../notify";
 import { conflictWarnings, getAvailability, listAbsences, listEntries, schedulePath } from "../planning";
 import { recordProtocol, shortChecksum } from "../protocol";
-import { createAbsence } from "../shift-request";
+import { createAbsence, dayDe } from "../shift-request";
 import { shiftsPdf } from "../pdf";
 import { getJson, listJson, putJson } from "../store";
 import { suggestTaskIcon, TASK_ICON_KEYS } from "../taskicons";
@@ -340,9 +340,22 @@ export const MCP_TOOLS: ToolDef[] = [
           target.person.email !== ctx.user.email.toLowerCase()
             ? ctx.user.email.toLowerCase()
             : undefined,
+        ...(ctx.client ? { via: ctx.client.key } : {}),
         createdAt: new Date().toISOString(),
       };
       await putJson(schedulePath(target.person.email, entry.id), entry);
+      // Die Person erfährt es sofort, genau wie beim Planen in der App (Stefan, 31.12.2026: „verschickt worden").
+      const told = entry.userEmail.toLowerCase() !== ctx.user.email.toLowerCase();
+      if (told)
+        await notifyUser({
+          userEmail: entry.userEmail,
+          companyId: ctx.company.id,
+          kind: "assignment",
+          title: "Neuer Einsatz",
+          body: `${entry.label || title}, ${dayDe(date)}, ab ${startTime} Uhr. Geplant von ${ctx.user.name}.`,
+          ref: { type: "shift", id: entry.id, email: entry.userEmail.toLowerCase() },
+          plan: { date, startTime, endTime: entry.endTime, place: entry.label || title, title, change: "neu", count: 1 },
+        }).catch(() => undefined);
       const warnings = conflictWarnings({
         absences: await listAbsences(ctx.company.id),
         availability: await getAvailability(ctx.company.id, target.person.email),
@@ -354,7 +367,7 @@ export const MCP_TOOLS: ToolDef[] = [
       });
       return {
         ok: true,
-        data: { entry, warnings },
+        data: { entry, warnings, benachrichtigt: told },
         summary: `Einsatz angelegt: ${target.person.name} · ${date} ${startTime} Uhr · „${title}"${warnings.length ? ` (Warnung: ${warnings.join(" ")})` : ""}`,
         targetEmail: target.person.email,
       };
@@ -480,6 +493,7 @@ export const MCP_TOOLS: ToolDef[] = [
         ...(site ? { siteName: site.name } : {}),
         ...(ctx.isAdmin && args.priority === "hoch" ? { priority: "hoch" as const } : {}),
         areas,
+        ...(ctx.client ? { via: ctx.client.key } : {}),
         createdAt: new Date().toISOString(),
       };
       await putJson(taskPath(task.id), task);

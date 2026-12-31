@@ -12,7 +12,7 @@
  *
  * Die Entscheidung ist eine reine Funktion (`watchDecisions`), damit sie sich prüfen lässt.
  */
-import { ausfallPath, FEHLT_AB, type AusfallRecord } from "./ausfall";
+import { ausfallPath, dueMs, FEHLT_AB, type AusfallRecord } from "./ausfall";
 import { isDemoMail } from "./demo-room";
 import type { ScheduleEntry, Shift } from "./types";
 
@@ -46,7 +46,8 @@ export function watchDecisions(now: WatchNow, entries: ScheduleEntry[], shifts: 
   for (const e of todays) {
     const start = min(e.startTime);
     if (!Number.isFinite(start)) continue;
-    const late = now.minutes - start;
+    // Wer erst nach Beginn eingesprungen ist, bekommt den Weg dazu.
+    const late = now.minutes - start - (e.coverAt ? Math.round((dueMs(e) - dueMs({ ...e, coverAt: undefined })) / 60_000) : 0);
     if (late < 5 || late > 90) continue;
     if (e.request?.kind === "absage" && e.request.status === "offen") continue;
     // Angetreten ist, wer gerade arbeitet oder seit einer Stunde vor Beginn irgendeine Schicht gestartet hat.

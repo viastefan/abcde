@@ -17,6 +17,13 @@ import type { Absence, ScheduleEntry, Shift } from "./types";
 export const FEHLT_AB = 20;
 /** Nach der genannten Zeit bei „kommt später" noch so viele Minuten Geduld. */
 export const KULANZ = 10;
+/** Wer erst nach Beginn eingesprungen ist, bekommt so viele Minuten für den Weg, bevor die Zeit läuft. */
+export const WEG = 30;
+/** Ab wann die Person da sein muss: der Beginn, bei einer späten Vertretung die Zusage plus Weg. */
+export const dueMs = (e: Pick<ScheduleEntry, "date" | "startTime" | "coverAt">): number => {
+  const from = berlinWallMs(e.date, e.startTime), said = e.coverAt ? new Date(e.coverAt).getTime() : NaN;
+  return Number.isFinite(said) && said + WEG * 60_000 > from && berlinDateStr(new Date(said)) === e.date ? said + WEG * 60_000 : from;
+};
 
 export type AusfallArt = "ohne" | "absage" | "krank" | "abwesend" | "tausch";
 export type AusfallState = "wartet" | "fehlt" | "kommt" | "angesagt";
@@ -94,7 +101,7 @@ export function ausfallOf(opts: {
   const { entry: e, person, shifts, record: r } = opts;
   const now = opts.now ?? Date.now();
   if (started(e, shifts, now)) return null;
-  const { from } = span(e);
+  const from = dueMs(e);
   const lateMin = Math.max(0, Math.floor((now - from) / 60_000));
   const base = {
     id: e.id, companyId: opts.companyId, email: low(person.email), name: person.name, date: e.date, startTime: e.startTime, endTime: e.endTime,

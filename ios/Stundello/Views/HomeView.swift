@@ -145,6 +145,9 @@ struct HomeView: View {
                             }
                         }
 
+                        // Was die eigene KI heute eingetragen hat, mit Nachweis (Stefan, 31.12.2026, 10:54).
+                        if state.lens != .client { KiToday() }
+
                         // Fällt jemand aus oder ist etwas wieder dran, steht das gleich unter „Heute".
                         if isLead { LeadAlerts() }
 
@@ -1253,6 +1256,7 @@ struct PlanFace<Extra: View>: View {
             }
             extra
             if let mark { StateTag(text: mark.tag, tone: mark.tone) }
+            ViaMark(via: entry.via)
             if let note = entry.note, !note.isEmpty {
                 Text(note).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(3).multilineTextAlignment(.leading)
                     .padding(.horizontal, 13).padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)

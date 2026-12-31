@@ -180,7 +180,7 @@ final class AusfallStore: ObservableObject {
     private static func local(_ state: AppState, _ overview: [OverviewMember]) -> [AusfallItem] {
         let today = Fmt.dayKey(Date()), now = Date(), me = (state.me?.email ?? "").lowercased()
         var out: [AusfallItem] = []
-        func add(_ id: String, _ email: String, _ name: String, _ site: String, _ from: String, _ to: String?, _ q: ShiftRequestInfo?, worked: [(Date, Date)]) {
+        func add(_ id: String, _ email: String, _ name: String, _ site: String, _ from: String, _ to: String?, _ q: ShiftRequestInfo?, worked: [(Date, Date)], cover: String? = nil) {
             guard let a = ShiftCard.minutes(from) else { return }
             let start = Calendar.current.startOfDay(for: now).addingTimeInterval(Double(a) * 60)
             var end = start.addingTimeInterval(4 * 3600)
@@ -188,12 +188,12 @@ final class AusfallStore: ObservableObject {
             if worked.contains(where: { ($0.0 >= start.addingTimeInterval(-3600) && $0.0 < end) || ($0.0 < start && $0.1 > start.addingTimeInterval(300)) }) { return }
             var i = AusfallItem(id: id, email: email, name: name, date: today, startTime: from, endTime: to, site: site, art: "ohne", state: "fehlt", open: true, planned: true)
             if q?.kind == "absage", q?.status == "offen" { i.art = "absage"; i.status = "offen"; i.state = "angesagt"; i.note = q?.note }
-            else if now.timeIntervalSince(start) < 20 * 60 { return }
+            else if now.timeIntervalSince(max(start, ISODate.parse(cover).map { $0.addingTimeInterval(1800) } ?? start)) < 20 * 60 { return }
             out.append(i)
         }
         let mine = state.shifts.compactMap { s -> (Date, Date)? in s.startDate.map { ($0, s.endDate ?? now) } }
         for e in state.schedule where e.date == today {
-            add(e.id, me, state.me?.name ?? "", (e.label ?? e.title ?? ""), e.startTime ?? "", e.endTime, e.request, worked: mine)
+            add(e.id, me, state.me?.name ?? "", (e.label ?? e.title ?? ""), e.startTime ?? "", e.endTime, e.request, worked: mine, cover: e.coverAt)
         }
         if state.lens == .admin {
             for m in overview where m.id != me && m.active == nil {
@@ -382,10 +382,10 @@ struct AusfallSheet: View {
                 VStack(alignment: .leading, spacing: 6) {
                     StateTag(text: i.tag, tone: i.tone, onFull: full)
                     Text(i.name).font(.pt(22, .heavy)).tracking(-0.5).lineLimit(1).minimumScaleFactor(0.8)
-                    Text([i.site, Fmt.date(fromDayKey: i.date).map { Fmt.dayShort($0) } ?? "", [i.startTime, i.endTime ?? ""].filter { !$0.isEmpty }.joined(separator: " – ")].filter { !$0.isEmpty }.joined(separator: ", "))
+                    Text(i.site + "\n" + [i.isToday ? T("Heute") : Fmt.date(fromDayKey: i.date).map { Fmt.dayShort($0) } ?? "", [i.startTime, i.endTime ?? ""].filter { !$0.isEmpty }.joined(separator: " – ")].filter { !$0.isEmpty }.joined(separator: ", "))
                         .font(.pt(15, .medium)).opacity(0.86).fixedSize(horizontal: false, vertical: true)
                     if full, i.isToday, i.decision == nil { Text(T("Seit %@ nicht da", ShiftCard.brief(i.late(c.date)))).font(.pt(17, .semibold)).monospacedDigit().padding(.top, 2) }
-                    else if let d = ISODate.parse(i.saidAt) { Text(T("%@, gesagt am %@", i.reason, Fmt.dayShort(d) + " " + Fmt.time(d))).font(.pt(15, .semibold)).padding(.top, 2).fixedSize(horizontal: false, vertical: true) }
+                    else if let d = ISODate.parse(i.saidAt) { Text(T("%@, gesagt %@", i.reason, (Calendar.current.isDateInToday(d) ? "" : Fmt.dayShort(d) + ", ") + Fmt.time(d))).font(.pt(15, .semibold)).padding(.top, 2).fixedSize(horizontal: false, vertical: true) }
                 }
                 Spacer(minLength: 0)
             }

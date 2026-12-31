@@ -245,7 +245,7 @@ export async function undoEvent(company: Company, eventId: string, by: { email: 
     if (m.state !== "gebucht" || !m.toEmail || m.entry.date < today() || (after && m.entry.date <= after)) continue;
     const live = (await entriesAt(company.id, m.toEmail)).find((e) => e.id === m.entry.id);
     if (!live) continue;
-    const { autopilot: _a, coverFrom: _c, ...rest } = live;
+    const { autopilot: _a, coverFrom: _c, coverAt: _t, ...rest } = live;
     void _a;
     void _c;
     m.entry = await moveEntry(rest, event.personEmail);

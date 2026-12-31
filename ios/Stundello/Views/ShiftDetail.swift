@@ -146,6 +146,7 @@ struct ShiftDetailSheet: View {
                     if let n = siteName, !n.isEmpty { FocusSection(site: n, quiet: true, day: entry?.date); RoomsSection(site: n, quiet: true, soft: true); OnSiteSection(site: n, quiet: true) }
                     if !foreign, !todayShifts.isEmpty, entry == nil || entry?.date == Fmt.dayKey(Date()) { timesheetCard }
                     if detailEntry == nil { EmployerCard() }
+                    if let v = entry?.via, !v.isEmpty { ViaMark(via: v).padding(.horizontal, 4) }
                     if let note = entry?.note, !note.isEmpty {
                         Card(padding: 18) {
                             VStack(alignment: .leading, spacing: 6) {

@@ -84,6 +84,13 @@ struct BottleView: View {
     }
 }
 
+/// Die Tuchfarbe aus dem Live-Bild; die acht weiteren Farben hat das Vier-Farben-System nicht.
+extension ScanColor {
+    var clothId: String? { ["Rot": "rot", "Gelb": "gelb", "Blau": "blau", "Grün": "gruen", "Lila": "lila", "Orange": "orange", "Pink": "pink", "Türkis": "tuerkis", "Braun": "braun", "Grau": "grau", "Weiß": "weiss", "Schwarz": "schwarz"][name] }
+    /// Ein Tuch im Bild, keine Flasche.
+    var isCloth: Bool { thing == "Tuch" || thing == "Schwamm" || thing == "Wischmopp" }
+}
+
 /// Reinigungsart, Tuchfarben, Putzmittel und Geräte eines Objekts. Das Team liest,
 /// die Leitung legt fest. Steht am Objekt und im Einsatz (Stefan, 15.12.2026).
 struct OnSiteSection: View {
@@ -95,6 +102,11 @@ struct OnSiteSection: View {
     @State private var devices: [DeviceRow] = []
     @State private var panel: Panel?
     @State private var supply: OnSiteResponse.Supply?
+
+    /// Gescanntes für das Blatt „Neu dazu".
+    @State private var found: ScanFound?
+    @State private var camera = false
+    struct ScanFound: Equatable { var image: UIImage?; var color: ScanColor? }
 
     private enum Panel: String, Identifiable { case services, cloths, supplies; var id: String { rawValue } }
 
@@ -122,26 +134,8 @@ struct OnSiteSection: View {
                         }
                     }
                 } }
-                block(T("Tücher und Wischbezüge"), T("Ändern"), .cloths) {
-                    // Eine Karte, vier Farben nebeneinander: die Farbe zeigt das Tuch, darunter steht, wofür (Stefan, 26.12.2026, 10:57).
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                        ForEach(cloths) { c in clothTile(c) }
-                    }
-                }
-                if canEdit || !supplies.isEmpty { block(T("Putzmittel"), supplies.isEmpty ? nil : T("Hinzufügen"), .supplies) {
-                    if supplies.isEmpty {
-                        starter(["putzmittel"], T("Welche Mittel stehen hier?"), T("Putzmittel hinzufügen"), .supplies)
-                    } else {
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(alignment: .top, spacing: 10) {
-                                ForEach(supplies, id: \.key) { s in
-                                    Button { Haptics.tap(); supply = s } label: { supplyTile(s) }.buttonStyle(PressStyle())
-                                }
-                            }
-                        }
-                        .scrollClipDisabled()
-                    }
-                } }
+                // Mittel und Tücher gehören zusammen und stehen alle da, nichts versteckt sich rechts am Rand (Stefan, 31.12.2026, 11:11).
+                shelf
             }
             if !devices.isEmpty {
                 block(T("Geräte"), nil, nil) {
@@ -154,13 +148,24 @@ struct OnSiteSection: View {
             }
         }
         .task(id: site) { await load() }
+        .fullScreenCover(isPresented: $camera) {
+            LiveScanView { image, color in
+                camera = false
+                guard image != nil || color != nil else { return }
+                found = ScanFound(image: image, color: color)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { panel = .supplies }
+            }
+        }
         .sheet(item: $supply) { s in SupplySheet(supply: s, canEdit: canEdit) { remove(s) }.presentationDetents([.medium, .large]).schiftaSheet() }
-        .sheet(item: $panel) { p in
+        .sheet(item: $panel, onDismiss: { found = nil }) { p in
             Group {
                 switch p {
                 case .services: ServiceSheet(options: data?.options, value: services) { await put(["services": $0]) }
                 case .cloths: ClothSheet(cloths: data?.options?.cloths?.items ?? [], more: more, value: data?.onsite.cloths ?? [:]) { await put(["cloths": $0]) }
-                case .supplies: SupplyPickSheet(templates: (data?.options?.supplies?.items ?? []).filter { t in !supplies.contains { $0.name == t.name } }) { new in await put(["supplies": (supplies + [new]).map(\.body)]) }
+                case .supplies:
+                    SupplyPickSheet(templates: (data?.options?.supplies?.items ?? []).filter { t in !supplies.contains { $0.name == t.name } },
+                                    cloths: (data?.options?.cloths?.items ?? []) + more, value: data?.onsite.cloths ?? [:], found: found,
+                                    saveCloth: { id, text in var v = data?.onsite.cloths ?? [:]; v[id] = text; return await put(["cloths": v]) }) { new in await put(["supplies": (supplies + [new]).map(\.body)]) }
                 }
             }
             .presentationDetents(Metrics.tall).schiftaSheet()
@@ -212,35 +217,62 @@ struct OnSiteSection: View {
         .cardGround(26)
         .accessibilityElement(children: .combine)
     }
-    private func clothTile(_ c: OnSiteResponse.Cloth) -> some View {
-        let tint = ClothView.tint(c.id)
-        return VStack(alignment: .leading, spacing: 12) {
-            ClothView(color: c.id, size: 46).padding(.leading, 2)
+    /// Das Regal: erst die Mittel, dann die Tücher, alle gleich groß. Ein Tipp öffnet Anleitung oder Farben.
+    private var shelf: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Text(T("Putzmittel und Tücher")).sectionHead()
+                Spacer(minLength: 8)
+                if canEdit {
+                    Button { Haptics.tap(); found = nil; panel = .supplies } label: {
+                        Image(systemName: "plus").font(.mark(15, .bold)).foregroundStyle(Palette.ink).frame(width: 36, height: 36).background(Palette.fill, in: Circle()).frame(width: 44, height: 44).contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressStyle()).accessibilityLabel(T("Hinzufügen"))
+                }
+            }
+            if canEdit {
+                Button { Haptics.tap(); camera = true } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "camera.fill").font(.mark(17, .semibold)).foregroundStyle(Palette.ink).frame(width: 26)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(T("Mit Foto erfassen")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
+                            Text(T("Flasche oder Tuch ins Bild halten")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+                        }
+                        .lineLimit(1).minimumScaleFactor(0.85)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 18).frame(maxWidth: .infinity, minHeight: 64).background(Palette.picked, in: RoundedRectangle(cornerRadius: 24, style: .continuous)).contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle())
+            }
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10, alignment: .top), GridItem(.flexible(), spacing: 10, alignment: .top)], spacing: 10) {
+                ForEach(supplies, id: \.key) { s in
+                    Button { Haptics.tap(); supply = s } label: {
+                        shelfTile(s.name, s.use ?? "") { BottleView(supply: s, scale: 1.1) } corner: { if let c = s.cloth { ClothView(color: c, size: 24) } }
+                    }
+                    .buttonStyle(PressStyle())
+                }
+                ForEach(cloths) { c in
+                    Button { Haptics.tap(); panel = .cloths } label: {
+                        shelfTile(T("Tuch %@", c.name), data?.onsite.cloths?[c.id] ?? "") { ClothView(color: c.id, size: 46).padding(.vertical, 5) } corner: { EmptyView() }
+                    }
+                    .buttonStyle(PressStyle()).disabled(!canEdit)
+                }
+            }
+        }
+    }
+    private func shelfTile<P: View, C: View>(_ name: String, _ use: String, @ViewBuilder _ picture: () -> P, @ViewBuilder corner: () -> C) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top) { picture(); Spacer(minLength: 0); corner() }
             VStack(alignment: .leading, spacing: 2) {
-                Text(c.name).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                Text(data?.onsite.cloths?[c.id] ?? "").font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(2, reservesSpace: true).multilineTextAlignment(.leading)
+                Text(name).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                Text(use).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(2, reservesSpace: true).multilineTextAlignment(.leading)
             }
         }
         .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-        // Wie jede andere Karte der Seite: weiß, gleiche Ecke. Die Farbe trägt das Tuch selbst (Stefan, 31.12.2026, 00:03:
-        // „jeder Container gleich").
-        .cardGround(26)
+        // Wie jede andere Karte der Seite: weiß, gleiche Ecke. Die Farbe trägt das Tuch selbst (Stefan, 31.12.2026, 00:03: „jeder Container gleich").
+        .cardGround(26).contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-    }
-    private func supplyTile(_ s: OnSiteResponse.Supply) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .bottom) {
-                BottleView(supply: s, scale: 1.35)
-                Spacer(minLength: 0)
-                if let c = s.cloth { ClothView(color: c, size: 28) }
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(s.name).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                Text(s.use ?? "").font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(2, reservesSpace: true).multilineTextAlignment(.leading)
-            }
-        }
-        .padding(16).frame(width: 164, alignment: .leading)
-        .cardGround(26)
     }
     private func empty(_ t: String) -> some View { Text(t).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true) }
     private func row<I: View>(title: String, text: String, trailing: String? = nil, @ViewBuilder icon: () -> I) -> some View {
@@ -472,7 +504,17 @@ private struct ClothSheet: View {
 /// Neues Putzmittel: übliche Mittel antippen oder selbst eintragen.
 private struct SupplyPickSheet: View {
     let templates: [OnSiteResponse.Supply]
+    var cloths: [OnSiteResponse.Cloth] = []
+    /// Wofür die Tücher heute schon da sind.
+    var value: [String: String] = [:]
+    var found: OnSiteSection.ScanFound? = nil
+    var saveCloth: (String, String) async -> Bool = { _, _ in false }
     let save: (OnSiteResponse.Supply) async -> Bool
+    /// 0 Mittel, 1 Tuch.
+    @State private var kind = 0
+    @State private var cloth: String?
+    @State private var purpose = ""
+    @State private var started = false
     @State private var s = OnSiteResponse.Supply(name: "")
     @State private var how = ""
     // Nello erkennt das Mittel (Stefan, 30.12.2026, 18:28): Foto der Flasche oder der Name, daraus Art, Tuchfarbe, Schritte, Warnung.
@@ -517,13 +559,14 @@ private struct SupplyPickSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                Text(T("Neues Putzmittel")).font(Typo.title).foregroundStyle(Palette.ink)
+                Text(T("Neu dazu")).font(Typo.title).foregroundStyle(Palette.ink)
+                if !cloths.isEmpty { SegmentBar(titles: [T("Putzmittel"), T("Tuch")], at: $kind).padding(.bottom, 4) }
                 Button { Haptics.tap(); camera = true } label: {
                     HStack(spacing: 12) {
                         AvenIris(size: 36, mood: reading ? .thinking : .idle).frame(width: 36, height: 36)
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(reading ? T("Nello liest das Etikett") : T("Flasche scannen")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                            Text(T("Nello trägt Name, Tuchfarbe und Hinweise ein.")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
+                            Text(reading ? T("Nello liest das Etikett") : kind == 1 ? T("Tuch scannen") : T("Flasche scannen")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                            Text(kind == 1 ? T("Die Farbe wird gleich erkannt.") : T("Nello trägt Name, Tuchfarbe und Hinweise ein.")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
                         }
                         Spacer(minLength: 0)
                         Image(systemName: "camera.fill").font(.mark(15, .bold)).foregroundStyle(Palette.smallKeyGlyph).frame(width: 38, height: 38).background(Palette.smallKey, in: Circle())
@@ -537,6 +580,7 @@ private struct SupplyPickSheet: View {
                 } else if let told {
                     Text(told).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 6)
                 }
+                if kind == 1 { clothForm } else {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(templates, id: \.name) { t in
@@ -568,25 +612,56 @@ private struct SupplyPickSheet: View {
                 TextField(T("Anleitung, ein Schritt pro Zeile"), text: $how, axis: .vertical).lineLimit(1...9).fieldStyle()
                 TextField(T("Warnung"), text: opt(\.caution), axis: .vertical).lineLimit(2...8).fieldStyle()
                 TextField(T("Wo steht es?"), text: opt(\.place)).fieldStyle()
+                }
             }.padding(Metrics.pagePadding).padding(.top, 16)
         }
         .pageBackground().scrollDismissesKeyboard(.interactively)
+        .onAppear { if !started { started = true; if let f = found { take(f.image, f.color) } } }
         // Live-Scan statt nur Foto: die Farbe steht schon im Bild; passt sie zu einer Tuchfarbe, ist sie gleich gewählt.
         .fullScreenCover(isPresented: $camera) {
             LiveScanView { image, found in
                 camera = false
-                if let c = found?.cloth { s.cloth = c }
-                if let image { read(image) }
+                take(image, found)
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            SaveBar(enabled: !s.name.trimmingCharacters(in: .whitespaces).isEmpty) {
+            SaveBar(enabled: kind == 1 ? cloth != nil && !purpose.trimmingCharacters(in: .whitespaces).isEmpty : !s.name.trimmingCharacters(in: .whitespaces).isEmpty) {
+                if kind == 1 { return await saveCloth(cloth ?? "", purpose.trimmingCharacters(in: .whitespacesAndNewlines)) }
                 var out = s
                 out.how = how.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
                 return await save(out)
             }
         }
     }
+    /// Ein Tuch im Bild wird gleich zum Tuch, sonst liest Nello das Etikett.
+    private func take(_ image: UIImage?, _ color: ScanColor?) {
+        if let color, color.isCloth, !cloths.isEmpty { kind = 1; if let id = color.clothId { choose(id) }; return }
+        if kind == 1 { if let id = color?.clothId { choose(id) }; return }
+        if let c = color?.cloth { s.cloth = c }
+        if let image { read(image) }
+    }
+    private func choose(_ id: String) { withAnimation(.schifta) { cloth = id; purpose = value[id] ?? "" } }
+
+    /// Farbe antippen, dazu ein Satz, wofür.
+    private var clothForm: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
+                ForEach(cloths) { c in
+                    let on = cloth == c.id
+                    Button { Haptics.select(); choose(c.id) } label: {
+                        VStack(spacing: 8) {
+                            ClothView(color: c.id, size: 34)
+                            Text(c.name).font(.pt(14, .semibold)).foregroundStyle(on ? Palette.pickedInk : Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 84).background(on ? Palette.picked : Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous)).contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
+            if cloth != nil { TextField(T("Wofür ist dieses Tuch?"), text: $purpose, axis: .vertical).lineLimit(1...4).fieldStyle().transition(.opacity) }
+        }
+    }
+
     private func opt(_ k: WritableKeyPath<OnSiteResponse.Supply, String?>) -> Binding<String> { Binding(get: { s[keyPath: k] ?? "" }, set: { s[keyPath: k] = $0 }) }
 }
 

@@ -9,11 +9,12 @@
  */
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
-import { clientOf, READ_ONLY_TOOLS, recordActivity } from "@/lib/ai-activity";
+import { clientOf, READ_ONLY_TOOLS, recordActivity, refOf } from "@/lib/ai-activity";
+import { findUser } from "@/lib/auth";
 import { noteTokenClient, resolveApiToken } from "@/lib/connectors";
 import { contextFromToken, MCP_TOOLS, runTool } from "@/lib/mcp/tools";
 import { addWish, kiModes } from "@/lib/ki-freigabe";
-import { recordProtocol } from "@/lib/protocol";
+import { recordProtocol, shortChecksum } from "@/lib/protocol";
 
 type RpcRequest = {
   jsonrpc?: string;
@@ -133,9 +134,27 @@ export async function POST(req: Request) {
         });
       }
       const result = await runTool(ctx, name, args);
-      // Jede verändernde Aktion erscheint als Meldung im Dashboard
+      // Jede Aktion sichtbar machen: Audit-Log + Protokoll-Kette.
+      await recordAudit({
+        actorEmail: token.userEmail,
+        actorName: `${token.userName} (KI-Verbindung)`,
+        targetEmail: result.targetEmail || token.userEmail,
+        action: "mcp.call",
+        summary: result.summary,
+      }).catch(() => undefined);
+      const kept = await recordProtocol(ctx.company.id, {
+        kind: "mcp.call",
+        actorEmail: token.userEmail,
+        actorName: `${token.userName} (KI-Verbindung)`,
+        summary: result.summary,
+        refType: "tool",
+        refId: name,
+      }).catch(() => undefined);
+      // Jede verändernde Aktion erscheint als Meldung im Dashboard, mit Einsatz oder Aufgabe und der Prüfnummer aus dem Protokoll
       // (Berichte legt das Werkzeug selbst an).
       if (name !== "schifta_report" && !READ_ONLY_TOOLS.has(name)) {
+        const ref = result.ok ? refOf(result.data) : undefined;
+        const who = ref ? await findUser(ref.email).catch(() => null) : null;
         await recordActivity({
           companyId: ctx.company.id,
           kind: "aktion",
@@ -146,25 +165,11 @@ export async function POST(req: Request) {
           actorName: token.userName,
           tool: name,
           title: result.summary,
+          ...(ref ? { ref: { ...ref, name: who?.name } } : {}),
+          ...(kept ? { proof: { no: kept.seq, sum: shortChecksum(kept.checksum) } } : {}),
           status: result.ok ? "abgeschlossen" : "fehler",
         }).catch(() => undefined);
       }
-      // Jede Aktion sichtbar machen: Audit-Log + Protokoll-Kette.
-      await recordAudit({
-        actorEmail: token.userEmail,
-        actorName: `${token.userName} (KI-Verbindung)`,
-        targetEmail: result.targetEmail || token.userEmail,
-        action: "mcp.call",
-        summary: result.summary,
-      }).catch(() => undefined);
-      await recordProtocol(ctx.company.id, {
-        kind: "mcp.call",
-        actorEmail: token.userEmail,
-        actorName: `${token.userName} (KI-Verbindung)`,
-        summary: result.summary,
-        refType: "tool",
-        refId: name,
-      }).catch(() => undefined);
       return rpcResult(id, {
         content: [{ type: "text", text: JSON.stringify(result.data) }],
         isError: !result.ok,

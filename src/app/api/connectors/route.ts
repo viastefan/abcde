@@ -42,7 +42,9 @@ export async function GET(req: Request) {
   const tokens = company ? (await listApiTokens(company.id)).filter((t) => lead || t.userEmail.toLowerCase() === me.email.toLowerCase()) : [];
   const byok = await byokStatus(me.email);
   const aiKey = await resolveAiKey(me.email);
-  const origin = appBaseUrl();
+  // Die Adresse, die gerade selbst geantwortet hat: eine Weiterleitung verliert unterwegs den Zugang, dann „geht der Konnektor nicht".
+  const here = new URL(req.url).origin;
+  const origin = /^https:\/\//.test(here) && !/\.vercel\.app$/i.test(here) && !/^https:\/\/(www\.|localhost)/i.test(here) ? here : appBaseUrl();
   return NextResponse.json({
     company: company ? { id: company.id, name: company.name } : null,
     mcpUrl: `${origin.replace(/\/$/, "")}/api/mcp`,

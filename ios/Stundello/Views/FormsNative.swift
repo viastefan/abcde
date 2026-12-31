@@ -45,7 +45,7 @@ struct FormsNativeView: View {
     @State private var fill: FormTemplateItem?
     @State private var building = false
     @State private var filter = ""
-    @State private var openId: String?
+    @State private var shown: FormsResponse.Submission?
     @State private var busy = false
     private struct Ok: Decodable {}
 
@@ -89,19 +89,7 @@ struct FormsNativeView: View {
                     }
                 }
             }
-            if loaded, !templates.isEmpty || !sent.isEmpty || !filter.isEmpty {
-                SectionTitle(text: lead ? T("Eingereicht") : T("Von dir eingereicht")).padding(.top, 18)
-                if lead, templates.count > 1 {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            PickChip(T("Alle"), on: filter.isEmpty) { filter = "" }
-                            ForEach(templates) { t in PickChip(t.name, on: filter == t.id) { filter = t.id } }
-                        }.padding(.horizontal, Metrics.pagePadding)
-                    }.padding(.horizontal, -Metrics.pagePadding)
-                }
-                if sent.isEmpty { Text(T("Noch keine.")).font(Typo.body).foregroundStyle(Palette.soft) }
-                ForEach(sent) { s in submission(s) }
-            }
+            if loaded, !templates.isEmpty || !sent.isEmpty { inbox }
         }
         .toolbar {
             if lead {
@@ -110,6 +98,7 @@ struct FormsNativeView: View {
                 }
             }
         }
+        .sheet(item: $shown) { s in SubmissionSheet(item: s, fields: templates.first { $0.id == s.templateId }?.fields ?? [], lead: lead).schiftaSheet() }
         .sheet(item: $fill, onDismiss: { Task { await load() } }) { t in FormFillSheet(template: t).presentationDetents(Metrics.tall).schiftaSheet() }
         .sheet(isPresented: $building, onDismiss: { Task { await load() } }) { FormBuildSheet().presentationDetents(Metrics.tall).schiftaSheet() }
         .task { await load() }
@@ -130,36 +119,78 @@ struct FormsNativeView: View {
         }
     }
 
-    private func submission(_ s: FormsResponse.Submission) -> some View {
-        let on = openId == s.id
-        let fields = templates.first { $0.id == s.templateId }?.fields ?? []
-        return Card(padding: 18) {
-            VStack(alignment: .leading, spacing: 12) {
-                Button { Haptics.select(); withAnimation(.schifta) { openId = on ? nil : s.id } } label: {
-                    HStack(alignment: .top) {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(s.templateName).font(Typo.strong).foregroundStyle(Palette.ink)
-                            Text([lead ? s.byName ?? "" : "", s.site ?? "", Fmt.stamp(iso: s.createdAt)].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft)
-                        }.multilineTextAlignment(.leading)
-                        Spacer(minLength: 8)
-                        Image(systemName: "chevron.down").font(.mark(13, .bold)).foregroundStyle(Palette.faint).rotationEffect(.degrees(on ? 180 : 0)).padding(.top, 4)
-                    }.contentShape(Rectangle())
-                }.buttonStyle(PressStyle())
-                if on {
-                    VStack(alignment: .leading, spacing: 10) {
-                        ForEach(fields) { f in answer(f.label, s.values[f.id] ?? "") }
-                        // Die Vorlage ist weg oder geändert: die Antworten bleiben lesbar.
-                        if fields.isEmpty { ForEach(s.values.keys.sorted(), id: \.self) { k in answer(T("Antwort"), s.values[k] ?? "") } }
+    // MARK: Eingereicht
+
+    private var received: [FormsResponse.Submission] { res?.submissions?.items ?? [] }
+    /// Neueste zuerst, nach Tagen getrennt.
+    private var days: [(String, [FormsResponse.Submission])] {
+        let sorted = sent.sorted { $0.createdAt > $1.createdAt }
+        var out: [(String, [FormsResponse.Submission])] = []
+        for s in sorted {
+            let d = ISODate.parse(s.createdAt)
+            let title = d.map { Calendar.current.isDateInToday($0) ? T("Heute") : Calendar.current.isDateInYesterday($0) ? T("Gestern") : Fmt.dayShort($0) } ?? ""
+            if out.last?.0 == title { out[out.count - 1].1.append(s) } else { out.append((title, [s])) }
+        }
+        return out
+    }
+
+    /// Neu (Stefan, 31.12.2026, 11:21: „das sieht kacke aus"): keine Reihe aus Chips mehr, die Auswahl sitzt klein neben der Überschrift und
+    /// nur, wenn es etwas zu filtern gibt. Darunter eine Karte je Tag mit Gesicht, Formular, Ort und Uhrzeit; ein Tipp zeigt die Antworten.
+    @ViewBuilder private var inbox: some View {
+        HStack(alignment: .center, spacing: 8) {
+            Text(lead ? T("Eingereicht") : T("Von dir eingereicht")).sectionHead()
+            Spacer(minLength: 8)
+            if lead, Set(received.map(\.templateId)).count > 1 {
+                Menu {
+                    Picker("", selection: $filter.animation(.schifta)) {
+                        Text(T("Alle")).tag("")
+                        ForEach(templates.filter { t in received.contains { $0.templateId == t.id } }) { Text($0.name).tag($0.id) }
                     }
+                } label: {
+                    HStack(spacing: 5) {
+                        Text(templates.first { $0.id == filter }?.name ?? T("Alle")).lineLimit(1)
+                        Image(systemName: "chevron.down").font(.mark(10, .bold))
+                    }
+                    .font(.pt(14, .semibold)).foregroundStyle(Palette.ink).padding(.horizontal, 12).frame(minHeight: 32).background(Palette.fill, in: Capsule())
+                    .frame(minHeight: 44).contentShape(Rectangle())
                 }
             }
         }
-    }
-    private func answer(_ k: String, _ v: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(k).font(Typo.small).foregroundStyle(Palette.soft)
-            Text(v.isEmpty ? "–" : v).font(Typo.body).foregroundStyle(Palette.ink)
+        .frame(minHeight: 44).padding(.top, 14)
+        if received.isEmpty {
+            HStack(spacing: 16) {
+                SunkIcon(name: "formular", size: 52)
+                Text(lead ? T("Was dein Team ausfüllt, landet hier.") : T("Was du ausfüllst, steht danach hier.")).font(.pt(17, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            .padding(20).frame(maxWidth: .infinity, alignment: .leading).cardGround(26)
         }
+        ForEach(days, id: \.0) { day in
+            VStack(alignment: .leading, spacing: 0) {
+                Text(day.0).font(.pt(14, .semibold)).foregroundStyle(Palette.soft).padding(.horizontal, 10).padding(.top, 8).padding(.bottom, 2)
+                ForEach(day.1) { s in
+                    Button { Haptics.tap(); shown = s } label: { entryRow(s) }.buttonStyle(PressStyle())
+                }
+            }
+            .padding(8).cardGround(26).environment(\.onCard, true)
+        }
+    }
+
+    private func entryRow(_ s: FormsResponse.Submission) -> some View {
+        HStack(spacing: 12) {
+            if lead { Avatar(name: s.byName ?? "?", size: 44, email: state.company?.members?.items.first { $0.displayName == s.byName }?.email, opens: false, live: false) }
+            else { Image(systemName: "list.clipboard").font(.mark(18, .regular)).foregroundStyle(Palette.ink).frame(width: 44, height: 44) }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(s.templateName).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink)
+                let sub = [lead ? s.byName ?? "" : "", s.site ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
+                if !sub.isEmpty { Text(sub).font(.pt(15, .medium)).foregroundStyle(Palette.soft) }
+            }
+            .lineLimit(1).minimumScaleFactor(0.85)
+            Spacer(minLength: 6)
+            Text(Fmt.time(iso: s.createdAt)).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft).fixedSize()
+        }
+        .padding(.horizontal, 10).frame(minHeight: 62).contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 
     private func post(_ method: String, _ body: [String: Any], done: String? = nil) {
@@ -179,6 +210,47 @@ struct FormsNativeView: View {
             state.handle(error)
         }
         loaded = true
+    }
+}
+
+/// Ein eingereichtes Formular: wer, wo, wann, darunter jede Antwort mit ihrer Frage. So hoch wie der Inhalt.
+private struct SubmissionSheet: View {
+    let item: FormsResponse.Submission
+    let fields: [FormTemplateItem.Field]
+    let lead: Bool
+    @State private var height: CGFloat = 420
+    /// Die Vorlage ist weg oder geändert: die Antworten bleiben lesbar.
+    private var answers: [(String, String)] {
+        fields.isEmpty ? item.values.keys.sorted().map { (T("Antwort"), item.values[$0] ?? "") } : fields.map { ($0.label, item.values[$0.id] ?? "") }
+    }
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                HStack(spacing: 14) {
+                    if lead { Avatar(name: item.byName ?? "?", size: 52, opens: false, live: false) }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.templateName).font(.pt(22, .bold)).tracking(-0.5).foregroundStyle(Palette.ink).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                        Text([lead ? item.byName ?? "" : "", item.site ?? "", Fmt.stamp(iso: item.createdAt)].filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(15, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                }
+                VStack(alignment: .leading, spacing: 16) {
+                    ForEach(Array(answers.enumerated()), id: \.offset) { _, a in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(a.0).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+                            Text(a.1.isEmpty ? T("Nicht ausgefüllt") : a.1).font(.pt(17, .semibold)).foregroundStyle(a.1.isEmpty ? Palette.faint : Palette.ink).textMenu(a.1)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+                .padding(18).frame(maxWidth: .infinity, alignment: .leading).background(Palette.fill, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            }
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, Metrics.gripSpace).padding(.bottom, 24)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .sheetGround().presentationDetents([.height(min(760, height + 24))])
     }
 }
 

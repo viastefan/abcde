@@ -70,26 +70,25 @@ struct LoginView: View {
 
     var body: some View {
         NavigationStack {
-            // Kleiner und mittig (Stefan, 31.12.2026, 05:41): eine schmale Spalte in der Mitte des Bildschirms, Titel und Zeichen mittig.
-            GeometryReader { room in
+            // Wieder wie zuvor, links und oben beginnend (Stefan, 31.12.2026, 11:12: „Logik davor fand ich smoother").
             ScrollView {
-                VStack(alignment: .center, spacing: 14) {
+                VStack(alignment: .leading, spacing: 18) {
                     // Das S liegt wie auf dem ersten Bildschirm im Grund; solange etwas lädt, wandert ein Licht darüber.
-                    SunkIcon(name: "logo", size: 46, sweep: loading).id(loading)
-                    .padding(.bottom, 2)
+                    SunkIcon(name: "logo", size: 54, sweep: loading).id(loading).frame(width: 42, alignment: .leading)
+                    .padding(.bottom, 4)
                     if step == .email {
                         Text("\(Text(T("Mit E-Mail anmelden") + ". ").foregroundStyle(Palette.ink))\(Text(T("Wir schicken dir einen Code, ganz ohne Passwort.")).foregroundStyle(Palette.soft))")
-                            .font(.pt(23, .heavy))
-                            .tracking(-0.6)
-                            .multilineTextAlignment(.center)
+                            // Genau so groß wie die Begrüßung auf „Heute" (Stefan, 26.12.2026, 12:42).
+                            .font(.pt(29, .heavy))
+                            .tracking(-0.9)
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
                         // Kurze Überschrift, die Adresse steht klein und ganz in einer Zeile (Stefan, 17.12.2026, 21:45 Uhr).
-                        VStack(alignment: .center, spacing: 8) {
+                        VStack(alignment: .leading, spacing: 10) {
                             Text(T("Code eingeben"))
-                                .font(.pt(23, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
+                                .font(.pt(29, .heavy)).tracking(-0.9).foregroundStyle(Palette.ink)
                             Text(T("Wir haben dir einen 6-stelligen Code geschickt an"))
-                                .font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.center)
+                                .font(Typo.body).foregroundStyle(Palette.soft)
                                 .fixedSize(horizontal: false, vertical: true)
                             Text(cleanEmail)
                                 .font(Typo.strong).foregroundStyle(Palette.ink)
@@ -97,20 +96,15 @@ struct LoginView: View {
                         }
                     }
 
-                    if step == .email, hasApple {
-                        AppleSignInKey(done: withApple).disabled(loading).padding(.top, 6)
-                    }
-                    if step == .email, hasGoogle {
-                        Button { withGoogle() } label: {
-                            HStack(spacing: 11) {
-                                Image("brand-google").resizable().frame(width: 22, height: 22)
-                                Text(T("Mit Google anmelden")).font(Typo.strong).foregroundStyle(Palette.ink)
-                            }
-                            .frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
-                        }
-                        .buttonStyle(PressStyle()).disabled(loading)
-                    }
+                    // Apple und Google nebeneinander, gleich breit, nur mit Zeichen (Stefan, 31.12.2026, 11:12).
                     if step == .email, hasGoogle || hasApple {
+                        HStack(spacing: 10) {
+                            if hasApple { AppleSignInKey(done: withApple).disabled(loading) }
+                            if hasGoogle {
+                                Button { withGoogle() } label: { ProviderFace { Image("brand-google").resizable().frame(width: 24, height: 24) } }
+                                    .buttonStyle(PressStyle()).disabled(loading).accessibilityLabel(T("Mit Google anmelden"))
+                            }
+                        }
                         Text(T("oder mit E-Mail")).font(Typo.small).foregroundStyle(Palette.soft).frame(maxWidth: .infinity)
                     }
                     if step == .email {
@@ -160,7 +154,7 @@ struct LoginView: View {
                         Button { Haptics.select(); email = almost } label: {
                             (Text(T("Meinst du")) + Text(verbatim: " ") + Text(verbatim: almost).foregroundColor(Palette.link) + Text(verbatim: "?"))
                                 .font(.pt(15, .semibold)).foregroundStyle(Palette.soft)
-                                .frame(maxWidth: .infinity, alignment: .center).contentShape(Rectangle())
+                                .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .transition(.opacity)
@@ -168,11 +162,11 @@ struct LoginView: View {
                     if let error {
                         Text(error)
                             .font(.pt(15, .semibold))
-                            .foregroundStyle(Palette.danger).multilineTextAlignment(.center)
+                            .foregroundStyle(Palette.danger)
                     } else if let hint {
                         Text(hint)
                             .font(Typo.small)
-                            .foregroundStyle(Palette.soft).multilineTextAlignment(.center)
+                            .foregroundStyle(Palette.soft)
                     }
 
                     PrimaryButton(
@@ -199,14 +193,12 @@ struct LoginView: View {
                         .disabled(loading)
                     }
 
-                    LegalNote(centered: true)
-                    .padding(.top, 8)
+                    LegalNote()
+                    .padding(.top, 10)
                 }
-                .frame(maxWidth: 360)
                 .padding(.horizontal, Metrics.pagePadding)
-                .padding(.vertical, 20)
-                .frame(maxWidth: .infinity, minHeight: room.size.height, alignment: .center)
-            }
+                .padding(.top, 12)
+                .padding(.bottom, 32)
             }
             .scrollDismissesKeyboard(.interactively)
             .scrollContentBackground(.hidden)

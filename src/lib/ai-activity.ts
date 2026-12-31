@@ -13,6 +13,9 @@ import { getJson, listJson, putJson } from "./store";
 export type AiClientKey = "claude" | "codex" | "muse" | "chatgpt" | "cursor" | "gemini" | "ki";
 export type AiActivityStatus = "laeuft" | "abgeschlossen" | "hinweis" | "fehler";
 
+/** Woran die Meldung hängt: der Einsatz oder die Aufgabe, zum Öffnen und als Nachweis (Stefan, 31.12.2026: „als Beweis, dass das auch funktioniert hat"). */
+export type AiRef = { type: "shift" | "task"; id: string; email: string; name?: string; date?: string; startTime?: string; endTime?: string; place?: string; told?: boolean };
+
 export type AiActivity = {
   id: string;
   companyId: string;
@@ -26,6 +29,9 @@ export type AiActivity = {
   title: string;
   text?: string;
   items?: { text: string; done: boolean }[];
+  ref?: AiRef;
+  /** Prüfnummer aus der Protokoll-Kette. */
+  proof?: { no: number; sum: string };
   status: AiActivityStatus;
   createdAt: string;
   updatedAt: string;
@@ -61,6 +67,16 @@ export function clientOf(...hints: (string | undefined | null)[]): { key: AiClie
   return { key, name: CLIENT_NAMES[key] };
 }
 
+/** Liest aus der Antwort eines Werkzeugs, was angelegt oder geändert wurde. */
+export function refOf(data: unknown): AiRef | undefined {
+  const d = (data || {}) as { entry?: Record<string, unknown>; task?: Record<string, unknown>; benachrichtigt?: boolean };
+  const s = (v: unknown) => (typeof v === "string" && v ? v : undefined);
+  const x = d.entry || d.task;
+  const id = s(x?.id), email = s(d.entry ? x?.userEmail : x?.forEmail)?.toLowerCase();
+  if (!x || !id || !email) return undefined;
+  return { type: d.entry ? "shift" : "task", id, email, date: s(x.date), startTime: s(x.startTime), endTime: s(x.endTime), place: s(x.label) || s(x.title), ...(typeof d.benachrichtigt === "boolean" ? { told: d.benachrichtigt } : {}) };
+}
+
 const dir = (companyId: string) => `tmax/aiactivity/${companyId}/`;
 const path = (companyId: string, id: string) => `${dir(companyId)}${id}.json`;
 
@@ -78,6 +94,8 @@ export async function recordActivity(input: {
   title: string;
   text?: string;
   items?: { text: string; done: boolean }[];
+  ref?: AiRef;
+  proof?: { no: number; sum: string };
   status: AiActivityStatus;
 }): Promise<AiActivity> {
   const now = new Date().toISOString();

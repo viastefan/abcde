@@ -8,6 +8,8 @@ struct MiniSearch: View {
     @State private var open: Bool
     init(open: Bool = false) { _open = State(initialValue: open) }
     @State private var query = ""
+    /// Ein Vorschlag ist angetippt, die Suche blendet gerade aus.
+    @State private var leaving = false
     @State private var openTask: String?
     @FocusState private var focused: Bool
     @StateObject private var talk = AvenDictation()
@@ -30,19 +32,16 @@ struct MiniSearch: View {
 
     private var q: String { query.trimmingCharacters(in: .whitespaces).lowercased() }
 
-    private func jump(_ target: NoteTarget) {
-        close()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { state.noteTarget = target }
-    }
+    private func jump(_ target: NoteTarget) { leave { state.noteTarget = target } }
 
     /// Auftraggeber sehen nur ihre drei Reiter, Kontrollen und Dokumente.
     private var clientSections: [Hit] {
         let list: [(String, String, String, () -> Void)] = [
-            (T("Objekte"), "building.2.fill", "objekt ort adresse standort", { close(); state.selectedTab = 0 }),
-            (T("Eingang"), "tray.fill", "nachrichten hinweise postfach mitteilung", { close(); state.selectedTab = 1 }),
+            (T("Objekte"), "building.2.fill", "objekt ort adresse standort", { leave { state.selectedTab = 0 } }),
+            (T("Eingang"), "tray.fill", "nachrichten hinweise postfach mitteilung", { leave { state.selectedTab = 1 } }),
             (T("Kontrollen"), "checkmark.shield", "kontrolle prüfung sauberkeit mangel", { jump(.inspections) }),
             (T("Dokumente"), "doc", "dokument bericht rechnung vertrag", { jump(.documents) }),
-            (T("Einstellungen"), "gearshape", "einstellungen hilfe profil datenschutz abmelden darstellung sprache", { close(); state.selectedTab = 2 }),
+            (T("Einstellungen"), "gearshape", "einstellungen hilfe profil datenschutz abmelden darstellung sprache", { leave { state.selectedTab = 2 } }),
         ]
         return list.filter { q.isEmpty || $0.0.lowercased().contains(q) || $0.2.contains(q) }
             .map { s in Hit(id: "c-" + s.0, lead: .symbol(s.1), title: s.0, sub: nil, run: s.3) }
@@ -66,7 +65,7 @@ struct MiniSearch: View {
         if let r: DocsResponse = try? await state.api.get("api/documents") { docs = r.documents?.items ?? [] }
     }
 
-    private func go(_ r: HomeRoute) { close(); if r == .plan { state.openPlan() } else { state.selectedTab = 0; state.homeRoute = r } }
+    private func go(_ r: HomeRoute) { leave { if r == .plan { state.openPlan() } else { state.selectedTab = 0; state.homeRoute = r } } }
 
     /// Alles muss findbar sein (Stefan, 26.12.2026: „wenn ich Hilfe eingebe, finde ich nichts"): jeder Bereich hat
     /// Suchwörter, und die Punkte aus „Mehr" (Hilfe, Profil, Einstellungen, Datenschutz …) stehen mit in der Suche.
@@ -94,7 +93,7 @@ struct MiniSearch: View {
         let a = list.filter { hit($0.0, $0.3) }
             .map { s in Hit(id: "s-" + s.0, lead: .symbol(s.1), title: s.0, sub: nil, run: { go(s.2) }) }
         let b = q.isEmpty ? [] : more.filter { hit($0.0, $0.2) }
-            .map { m in Hit(id: "x-" + m.0, lead: .symbol(m.1), title: m.0, sub: T("In Mehr"), run: { close(); state.selectedTab = 4 }) }
+            .map { m in Hit(id: "x-" + m.0, lead: .symbol(m.1), title: m.0, sub: T("In Mehr"), run: { leave { state.selectedTab = 4 } }) }
         return a + b
     }
 
@@ -108,21 +107,21 @@ struct MiniSearch: View {
             Hit(id: "t-" + t.id, lead: t.siteName.map { .site($0) } ?? .symbol("checklist"), title: t.title ?? T("Aufgabe"),
                 sub: [t.siteName, t.isHigh ? T("Wichtig") : nil].compactMap { $0 }.joined(separator: " · "),
                 progress: t.totalCount > 0 ? Double(t.doneCount) / Double(t.totalCount) : nil,
-                run: { focused = false; openTask = t.id })
+                run: { leave { openTask = t.id } })
         }
     }
 
     private var siteHits: [Hit] {
         guard !q.isEmpty else { return [] }
         return state.sites.filter { $0.name.lowercased().contains(q) || ($0.addressLine ?? "").lowercased().contains(q) }.prefix(4)
-            .map { s in Hit(id: "o-" + s.name, lead: .site(s.name), title: s.name, sub: s.addressLine, run: { if isClient { close(); state.selectedTab = 0 } else { go(.sites) } }) }
+            .map { s in Hit(id: "o-" + s.name, lead: .site(s.name), title: s.name, sub: s.addressLine, run: { if isClient { leave { state.selectedTab = 0 } } else { go(.sites) } }) }
     }
 
     private var peopleHits: [Hit] {
         guard !q.isEmpty else { return [] }
         // Auftraggeber finden aus dem Team nur die Leitung.
         return (state.company?.members?.items ?? []).filter { !isClient || $0.email.lowercased() == state.leadPerson?.email }.filter { $0.displayName.lowercased().contains(q) || $0.email.lowercased().contains(q) }.prefix(4)
-            .map { m in Hit(id: "m-" + m.email, lead: .person(m.displayName, m.email), title: m.displayName, sub: m.email, run: { close(); state.openChat() }) }
+            .map { m in Hit(id: "m-" + m.email, lead: .person(m.displayName, m.email), title: m.displayName, sub: m.email, run: { leave { state.openChat() } }) }
     }
 
     private var groups: [(String, [Hit])] {
@@ -141,12 +140,17 @@ struct MiniSearch: View {
                     results
                     field
                 }
-                .padding(.horizontal, 14).padding(.bottom, 8)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+                // Ohne Tastatur steht das Feld über der Leiste, nie hinter ihr.
+                .padding(.horizontal, 14).padding(.bottom, focused ? 8 : 62)
+                // Hinein gleitet es, hinaus blendet es nur kurz aus: so ruckelt nichts, während die nächste Seite kommt.
+                .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
+                .allowsHitTesting(!leaving)
             } else {
                 VStack(spacing: 0) {
                 Spacer(minLength: 0)
-                Button { withAnimation(.schifta) { open = true }; DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { focused = true } } label: {
+                Button { withAnimation(.schifta) { open = true }; leaving = false
+                    // Kommt der erste Griff nach der Tastatur zu früh, holt der zweite sie.
+                    for d in [0.05, 0.4] { DispatchQueue.main.asyncAfter(deadline: .now() + d) { if open, !focused, !leaving { focused = true } } } } label: {
                     HStack(spacing: 5) {
                         Image(systemName: "magnifyingglass").font(.mark(12, .bold))
                         Text(T("Suchen")).font(.pt(14, .bold))
@@ -166,13 +170,11 @@ struct MiniSearch: View {
                 .transition(.opacity)
             }
         }
-        .animation(.schifta, value: open)
         .animation(.snappy(duration: 0.22), value: query)
         .task(id: open) { if open { await loadClient() } }
         .sheet(item: Binding(get: { openTask.map { IdBox(id: $0) } }, set: { openTask = $0?.id })) { box in
             NavigationStack { TaskDetailView(taskId: box.id) }
                 .schiftaSheet()
-                .onDisappear { close() }
         }
     }
 
@@ -317,22 +319,27 @@ struct MiniSearch: View {
         if q.count >= 2 { for (key, ask) in common where key.hasPrefix(q) || q.hasPrefix(key) { if !out.contains(ask) { out.append(ask) } } }
         return Array(out.prefix(3))
     }
-    private func ask(_ text: String) {
-        close()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { AvenGate.shared.ask(text) }
-    }
+    private func ask(_ text: String) { leave { AvenGate.shared.ask(text) } }
 
     /// Ein ganzer Satz oder eine Frage ist für Nello, ein Wort für die Suche.
     private var looksLikeAsk: Bool { q.contains("?") || q.split(separator: " ").count >= 3 }
     private func askNello() {
         let text = query.trimmingCharacters(in: .whitespaces)
-        close()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { if text.isEmpty { AvenGate.shared.open = true } else { AvenGate.shared.ask(text) } }
+        leave { if text.isEmpty { AvenGate.shared.open = true } else { AvenGate.shared.ask(text) } }
     }
 
-    private func close() {
+    private func close() { leave {} }
+
+    /// Erst ist die Suche ganz weg, dann öffnet sich das Ziel. Beides zugleich ruckelte (Stefan, 31.12.2026, 11:16).
+    private func leave(_ then: @escaping () -> Void) {
+        guard open, !leaving else { return }
+        leaving = true
+        talk.stop()
         focused = false
-        withAnimation(.schifta) { open = false }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { query = "" }
+        withAnimation(.easeOut(duration: 0.14)) { open = false }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.17) {
+            query = ""; leaving = false
+            then()
+        }
     }
 }

@@ -369,6 +369,8 @@ struct SchiftaTask: Decodable, Identifiable, Equatable {
     var seenBy: String?
     /// Entscheidung der Leitung: abgenommen mit Sternen oder zurückgegeben mit Grund.
     var review: TaskReview?
+    /// Über welche KI angelegt, z. B. „claude".
+    var via: String?
     /// Die Leitung verlangt ein Foto (Stefan, 26.12.2026, 22:48).
     var needsPhoto: Bool?
     /// Ohne Foto nicht abgeben. Soll-Bilder zählen nicht, nach einer Rückgabe nur neue. Gleich wie `photoMissing` auf dem Server.
@@ -446,6 +448,9 @@ struct ScheduleEntry: Decodable, Identifiable, Equatable {
     var label: String?
     var note: String?
     var coverFrom: String?
+    /// Seit wann eingesprungen (ISO) und über welche KI geplant, z. B. „claude".
+    var coverAt: String?
+    var via: String?
     /// Von Aven als Ersatz eingeteilt: damit kann die Person „Geht nicht" sagen.
     struct Autopilot: Decodable, Equatable { var event: String; var move: String }
     var autopilot: Autopilot?

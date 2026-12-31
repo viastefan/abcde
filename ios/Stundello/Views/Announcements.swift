@@ -52,8 +52,7 @@ struct AnnouncementsView: View {
         }
         .pageBackground()
         .pageTitle(T("Ansagen"))
-        .onAppear { state.hideSearch = true }
-        .onDisappear { state.hideSearch = false }
+        .modifier(HidesBar())
         .refreshable { await load() }
         .onChange(of: state.livePulse) { _, _ in Task { await load() } }
         .task {

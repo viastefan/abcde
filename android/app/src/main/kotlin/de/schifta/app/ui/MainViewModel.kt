@@ -262,6 +262,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     lateinit var chats: Resource<ChatOverview> private set
     lateinit var inbox: Resource<NotificationsResponse> private set
     lateinit var overview: Resource<AdminOverview> private set
+    lateinit var ausfall: Resource<de.schifta.app.core.AusfallResponse> private set
     lateinit var safety: Resource<ChatSafety> private set
     lateinit var announcements: Resource<Announcements> private set
 
@@ -330,6 +331,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         chats = Resource(viewModelScope, cache, "chats", ChatOverview.serializer()) { api.conversations() }
         inbox = Resource(viewModelScope, cache, "inbox", NotificationsResponse.serializer()) { api.notifications() }
         overview = Resource(viewModelScope, cache, "overview", AdminOverview.serializer()) { api.overview() }
+        ausfall = Resource(viewModelScope, cache, "ausfall", de.schifta.app.core.AusfallResponse.serializer()) { api.ausfall() }
         safety = Resource(viewModelScope, cache, "safety", ChatSafety.serializer()) { api.chatSafety() }
         announcements = Resource(viewModelScope, cache, "ansagen", Announcements.serializer()) {
             // Kein Zutritt (Auftraggeber sehen keine Team-Ansagen): kein Fehler, es gibt für sie nur keine.
@@ -553,6 +555,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         flushProblems()
         if (isLead) {
             overview.refresh()
+            ausfall.refresh()
             val (from, to) = de.schifta.app.ui.plan.planMonth(Fmt.today())
             viewModelScope.launch { teamPlan(from, to) }
         }
@@ -1049,6 +1052,23 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     } catch (e: ApiException) {
         _messages.trySend(e.toUiText())
         false
+    }
+
+    // ── Nicht angetreten ────────────────────────────────────────────
+
+    suspend fun coverChoices(item: de.schifta.app.core.AusfallItem): List<de.schifta.app.core.CoverPerson>? =
+        runCatching { api.coverChoices(item.id, item.email) }.getOrNull()
+
+    suspend fun decideAusfall(item: de.schifta.app.core.AusfallItem, decision: String, comesAt: String? = null, to: String? = null): Boolean =
+        safetyCall { api.decideAusfall(item.id, item.email, decision, comesAt, to) }.also { if (it) afterAusfall() }
+
+    suspend fun decideAsk(item: de.schifta.app.core.AusfallItem, yes: Boolean): Boolean = safetyCall { api.decideAsk(item, yes) }.also { if (it) afterAusfall() }
+
+    private fun afterAusfall() {
+        ausfall.refresh()
+        schedule.refresh()
+        overview.refresh()
+        inbox.refresh()
     }
 
     suspend fun acceptChatRules(): Boolean = safetyCall {

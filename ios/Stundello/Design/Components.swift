@@ -607,7 +607,7 @@ struct RowLabel: View {
         "i3d-formular": "list.clipboard", "i3d-unfall": "cross.case", "i3d-freigabe": "checkmark.circle", "i3d-sanduhr": "hourglass", "i3d-krank": "bandage",
         "i3d-geld": "eurosign.circle", "i3d-vertrag": "signature", "i3d-preise": "chart.bar", "i3d-schluessel": "key", "i3d-wunsch": "lightbulb",
         "i3d-pokal": "trophy", "i3d-uhr": "clock", "i3d-rechnung": "doc.plaintext", "i3d-dokumente": "doc.text", "i3d-wischmop": "wrench.and.screwdriver",
-        "i3d-einstellungen": "gearshape", "i3d-objekte": "building.2", "i3d-chat": "bubble.left", "i3d-geraet": "iphone", "i3d-home": "house",
+        "i3d-schild": "qrcode.viewfinder", "i3d-zauber": "sparkles", "i3d-markt": "storefront", "i3d-einstellungen": "gearshape", "i3d-objekte": "building.2", "i3d-chat": "bubble.left", "i3d-geraet": "iphone", "i3d-home": "house",
     ]
     /// Das Linien-Zeichen einer Zeile: aus dem Bildnamen, sonst das System-Symbol ohne Füllung.
     static func line(symbol: String, image: String?) -> String {

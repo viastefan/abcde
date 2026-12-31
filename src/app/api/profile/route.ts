@@ -5,6 +5,7 @@ import { createSessionToken, findUser, saveUser, sessionCookieHeader } from "@/l
 import { cleanMake, pngOf } from "@/lib/avatar/make";
 import { companyOfUser } from "@/lib/company";
 import { storePhoto } from "@/lib/photos";
+import { NAME_FIX_MIN, nameOpensAt } from "@/lib/name-wait";
 import { currentUser } from "@/lib/session";
 import { CARD_LOOKS, type StoredUser } from "@/lib/types";
 
@@ -40,6 +41,8 @@ const OWN = [
 function profileOf(me: StoredUser) {
   return {
     name: me.name,
+    /** Gesetzt, solange der Name nicht änderbar ist: ab wann es wieder geht. */
+    nameOpensAt: nameOpensAt(me.nameChangedAt),
     email: me.email,
     avatarUrl: me.avatarUrl,
     avatarMake: me.avatarMake || null,
@@ -87,7 +90,16 @@ export async function PATCH(req: Request) {
   const changed: string[] = [];
 
   const name = cleanText(body.name, 80);
+  if (typeof body.name === "string" && !name) return NextResponse.json({ error: "Ohne Namen geht es nicht. Trag bitte deinen Namen ein.", field: "name" }, { status: 400 });
   if (name && name !== me.name) {
+    const free = nameOpensAt(me.nameChangedAt);
+    if (free) {
+      const day = new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", day: "numeric", month: "long" }).format(new Date(free));
+      return NextResponse.json({ error: `Deinen Namen kannst du ab ${day} wieder ändern.`, field: "name", nameOpensAt: free }, { status: 409 });
+    }
+    // Die zehn Minuten für Tippfehler zählen ab der ersten Änderung, sonst ließe sich die Frist beliebig schieben.
+    const at = new Date(me.nameChangedAt || 0).getTime();
+    if (!(Date.now() < at + NAME_FIX_MIN * 60_000)) me.nameChangedAt = new Date().toISOString();
     me.name = name;
     changed.push("Name");
   }

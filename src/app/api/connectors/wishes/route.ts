@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { recordActivity } from "@/lib/ai-activity";
+import { recordActivity, refOf } from "@/lib/ai-activity";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
 import { companyOfUser, leadsCompany } from "@/lib/company";
@@ -48,10 +48,12 @@ export async function POST(req: Request) {
   if (!yes) return NextResponse.json({ ...(await state(company.id, me.email, lead)), message: "Verworfen." });
   // Erst jetzt, mit den Rechten der Person, die freigibt.
   const tool = await contextFromUser(me, company);
+  tool.client = { key: wish.clientKey as never, name: wish.client };
   tool.viaLabel = ` (${wish.client}, freigegeben)`;
   const result = await runTool(tool, wish.tool, wish.args);
   await noteWish(wish, result.ok, result.summary);
-  await recordActivity({ companyId: company.id, kind: "aktion", clientKey: wish.clientKey as never, client: wish.client, tokenId: wish.tokenId, actorEmail: me.email, actorName: me.name, tool: wish.tool, title: result.summary, status: result.ok ? "abgeschlossen" : "fehler" }).catch(() => undefined);
+  const ref = result.ok ? refOf(result.data) : undefined;
+  await recordActivity({ companyId: company.id, kind: "aktion", clientKey: wish.clientKey as never, client: wish.client, tokenId: wish.tokenId, actorEmail: me.email, actorName: me.name, tool: wish.tool, title: result.summary, ...(ref ? { ref: { ...ref, name: (await findUser(ref.email).catch(() => null))?.name } } : {}), status: result.ok ? "abgeschlossen" : "fehler" }).catch(() => undefined);
   await recordAudit({ actorEmail: me.email, actorName: me.name, targetEmail: result.targetEmail || me.email, action: "mcp.freigegeben", summary: result.summary }).catch(() => undefined);
   if (!result.ok) return NextResponse.json({ error: result.summary, ...(await state(company.id, me.email, lead)) }, { status: 400 });
   return NextResponse.json({ ...(await state(company.id, me.email, lead)), message: result.summary });

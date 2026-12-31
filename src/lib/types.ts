@@ -83,6 +83,8 @@ export type StoredUser = {
   avatarMake?: Record<string, string>;
   /** Das aktuelle Bild ist der gestaltete Avatar und kein Foto. */
   avatarDrawn?: boolean;
+  /** Letzte Änderung des eigenen Namens (ISO), siehe lib/name-wait.ts. */
+  nameChangedAt?: string;
   /** Der erste Avatar aus dem Namen wurde schon einmal gesetzt (lib/avatar/byname). Wer sein Bild danach entfernt, bleibt bei Buchstaben. */
   avatarAuto?: boolean;
   /** Anbieter, über den dieses Konto angelegt/angemeldet wurde (Social Login). */
@@ -597,6 +599,8 @@ export type Task = {
   /** Wichtigster offener Raum dieser Aufgabe, beim Lesen ergänzt (lib/task-rooms), nie gespeichert. */
   room?: TaskRoom;
   areas: TaskArea[];
+  /** Über die eigene KI angelegt (Konnektor), z. B. „claude". */
+  via?: string;
   createdAt: string;
   /** Gesetzt, sobald alle Bereiche abgehakt sind. */
   completedAt?: string;
@@ -1303,8 +1307,12 @@ export type ScheduleEntry = {
   historic?: boolean;
   /** Eingesprungen für diese Person (Name) — per Vertretung oder Tausch. */
   coverFrom?: string;
+  /** Seit wann diese Person einspringt (ISO): wer nach Beginn gerufen wird, braucht den Weg (lib/ausfall.ts). */
+  coverAt?: string;
   /** Von Nello umgeplant: damit kann die Person „Geht nicht" sagen (lib/autopilot.ts). */
   autopilot?: { event: string; move: string };
+  /** Über die eigene KI geplant (Konnektor): welche es war, z. B. „claude". Steht als Nachweis an Einsatz und Aufgabe. */
+  via?: string;
   createdAt: string;
 };
 
