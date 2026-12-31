@@ -90,9 +90,9 @@
   "values-ru": "Ты ведёшь компанию. Аккаунт и компанию мы удалим в течение 30 дней, до этого запрос можно отозвать. Рабочее время хранится столько, сколько требует закон."
  },
  "mehr_del_worker": {
-  "values": "Konto, Profil und Nachrichten sind sofort weg. Arbeitszeiten für eine Firma bleiben dort, das Gesetz verlangt es.",
+  "values": "Konto, Profil und Hinweise sind sofort weg. Arbeitszeiten für eine Firma bleiben dort, das Gesetz verlangt es.",
   "values-en": "Your account, profile and notices are gone at once. Working times for a company stay there, the law requires it.",
-  "values-pl": "Konto, profil i wiadomości znikają od razu. Czas pracy dla firmy zostaje w firmie, wymaga tego prawo.",
+  "values-pl": "Konto, profil i powiadomienia znikają od razu. Czas pracy dla firmy zostaje w firmie, wymaga tego prawo.",
   "values-ru": "Аккаунт, профиль и уведомления удаляются сразу. Рабочее время для компании остаётся у неё, так требует закон."
  },
  "mehr_del_type": {

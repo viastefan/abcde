@@ -135,6 +135,8 @@ export async function GET() {
       ultraRabattProzent: company.ultraRabattProzent,
       cancelledAt: company.cancelledAt,
       cancelEffectiveAt: company.cancelEffectiveAt,
+      // Gekündigtes Abo: bis dahin gilt der bezahlte Tarif noch. Die Apps zeigen das Datum und bieten „Kündigung zurücknehmen" an.
+      ...(isOwner && company.billing?.endsAt ? { planEndsAt: company.billing.endsAt } : {}),
       teamSize: company.teamSize,
       logoUrl: company.logoUrl,
       region: regionOf(company),
@@ -394,10 +396,18 @@ export async function POST(req: Request) {
     const company = await companyOfOwner(me.email);
     if (!company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 404 });
     if (action === "cancel.undo") {
-      if (!company.cancelledAt) return NextResponse.json({ error: "Keine Kündigung offen." }, { status: 400 });
-      const updated: Company = { ...company, cancelledAt: undefined, cancelEffectiveAt: undefined };
-      await mergeCompany(company, updated);
-      if (billingOn()) await cancelPlan(company, false);
+      // Gekündigt wird auch direkt am Tarif (PATCH /api/company/tarif, so machen es die Apps): dann steht das Ende nur am Abo.
+      if (!company.cancelledAt && !company.billing?.endsAt) return NextResponse.json({ error: "Keine Kündigung offen." }, { status: 400 });
+      // Erst das Abo, dann die Firma: scheitert die Zahlungsseite, bleibt die Kündigung sichtbar offen.
+      if (billingOn()) {
+        try {
+          await cancelPlan(company, false);
+        } catch (e) {
+          console.error("[billing]", e instanceof Error ? e.message : e);
+          return NextResponse.json({ error: "Das hat gerade nicht geklappt. Bitte gleich noch einmal." }, { status: 502 });
+        }
+      }
+      if (company.cancelledAt) await mergeCompany(company, { ...company, cancelledAt: undefined, cancelEffectiveAt: undefined });
       await recordAudit({
         actorEmail: user.email,
         actorName: user.name,
