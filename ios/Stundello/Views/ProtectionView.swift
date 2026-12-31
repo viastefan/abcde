@@ -167,7 +167,7 @@ struct ProtectionView: View {
                     timeSection(d)
                     logSection(d)
                 } else if failed {
-                    EmptyState(symbol: "wifi.slash", title: T("Gerade nicht erreichbar"), text: T("Zieh nach unten, um es noch einmal zu versuchen."))
+                    EmptyState(title: T("Gerade nicht erreichbar"), text: T("Zieh nach unten, um es noch einmal zu versuchen."))
                 } else {
                     SkeletonCards(count: 3, height: 130)
                 }

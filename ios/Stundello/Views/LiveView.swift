@@ -63,7 +63,7 @@ struct LiveView: View {
                 if failed && members.isEmpty { LoadFailed { Task { await load() } }.midScreen() }
                 if !onMap.isEmpty { LiveMap(people: onMap, geos: geos) { mapPerson = $0 } }
                 if alone {
-                    EmptyState(symbol: "person.2", title: T("Noch niemand im Team"), text: T("Sobald Menschen deiner Firma beitreten, siehst du hier, wer gerade arbeitet."))
+                    EmptyState(title: T("Noch niemand im Team"), text: T("Sobald Menschen deiner Firma beitreten, siehst du hier, wer gerade arbeitet."))
                 }
                 section(T("Im Einsatz"), groups[.works] ?? [])
                 section(T("Pause"), groups[.pause] ?? [])

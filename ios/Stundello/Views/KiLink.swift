@@ -387,7 +387,7 @@ struct KiHistory: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text(T("Von deiner KI")).sheetTitle()
-                if store.entries.isEmpty { EmptyState(symbol: "powerplug", title: T("Noch keine Einträge"), text: T("Was deine KI einträgt, steht hier mit Nachweis.")).frame(minHeight: 360) }
+                if store.entries.isEmpty { EmptyState(title: T("Noch keine Einträge"), text: T("Was deine KI einträgt, steht hier mit Nachweis.")).frame(minHeight: 360) }
                 VStack(spacing: 4) { ForEach(store.entries) { e in Button { Haptics.tap(); shown = e } label: { KiRow(entry: e, day: true) }.buttonStyle(PressStyle()) } }
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 26).padding(.bottom, 32)

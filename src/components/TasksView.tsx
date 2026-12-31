@@ -477,7 +477,10 @@ export default function TasksView({
       <section className="mt-6">
         {heading && <h3 className="text-section font-bold tracking-tight">{tr("section.tasks")}</h3>}
         {top}
-        <div className="leer-mitte"><EmptyState title={tr("tasks.emptyTitle")} sub={tr("tasks.emptySub")} say={[tr("say.task1"), tr("say.task2")]} /></div>
+        <div className="leer-mitte"><EmptyState title={tr("tasks.emptyTitle")} ways={[
+          { label: tr("way.task"), go: () => window.dispatchEvent(new CustomEvent("schifta:create-menu", { detail: "create:task" })) },
+          { label: tr("way.nello"), nello: true, go: () => window.dispatchEvent(new CustomEvent("schifta:create-menu", { detail: `say:${tr("say.task1")}` })) },
+        ]} /></div>
       </section>
     );
   }

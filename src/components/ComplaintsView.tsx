@@ -176,7 +176,7 @@ export default function ComplaintsView() {
 
         <h3 className="mt-6 px-1 text-[17px] font-extrabold">{t(lead ? "bst.listLead" : "bst.list")}</h3>
         {loaded && rows.length === 0 ? (
-          <EmptyState title={t("bst.emptyTitle")} sub={t("bst.emptySub")} icon="beanstandung" />
+          <EmptyState title={t("bst.emptyTitle")} sub={t("bst.emptySub")} />
         ) : (
           <ul className="mt-2 flex flex-col gap-2">
             {rows.map((r) => {

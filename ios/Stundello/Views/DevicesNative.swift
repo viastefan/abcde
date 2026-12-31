@@ -141,12 +141,9 @@ struct DevicesNativeView: View {
     private var shown: [DeviceItem] { site.isEmpty ? all : all.filter { $0.siteName == site } }
 
     var body: some View {
-        AreaShell(title: T("Geräte"), loaded: loaded, isEmpty: all.isEmpty, failed: failed, icon: "i3d-wischmop",
-                  emptyTitle: lead ? T("Das erste Gerät") : T("Noch keine Geräte"),
+        AreaShell(title: T("Geräte"), loaded: loaded, isEmpty: all.isEmpty, failed: failed, emptyTitle: T("Noch keine Geräte"),
                   emptyText: lead ? T("Ein Foto reicht. Dein Team sieht dann vor Ort, was da ist und wie man es bedient.") : T("Für deine Objekte ist noch nichts hinterlegt."),
-                  // Keine blaue Taste: Nello liest das Gerät aus dem Foto (Stefan, 31.12.2026, 03:49).
-                  emptyKey: lead ? AnyView(NelloKey(title: T("Mit Nello anlegen"), symbol: "camera.fill") { adding = true }) : AnyView(QuietButton(title: T("Defekt melden")) { Haptics.tap(); reporting = true }),
-                  onRefresh: load) {
+                  ways: lead ? [NelloWay(T("Gerät anlegen")) { adding = true }, NelloWay(T("Defekt melden")) { reporting = true }] : [NelloWay(T("Defekt melden")) { reporting = true }], onRefresh: load) {
             if names.count > 1 {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
@@ -255,7 +252,7 @@ struct DeviceDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
                 if let d = device { content(d) }
-                else if missing { EmptyState(symbol: "wrench.and.screwdriver", title: T("Dieses Gerät gibt es nicht mehr.")) }
+                else if missing { EmptyState(title: T("Dieses Gerät gibt es nicht mehr.")) }
                 else if failed { LoadFailed { Task { await load() } }.midScreen() }
                 else { SkeletonCards(count: 3, height: 130) }
             }

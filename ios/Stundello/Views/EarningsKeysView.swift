@@ -70,9 +70,9 @@ struct EarningsView: View {
                     SkeletonCards(count: 3, height: 150)
                 } else if res == nil, failed {
                     // Nicht geladen heißt nicht „kein Verdienst".
-                    EmptyState(symbol: "wifi.slash", title: T("Gerade nicht erreichbar"), text: T("Zieh nach unten, um es noch einmal zu versuchen."))
+                    EmptyState(title: T("Gerade nicht erreichbar"), text: T("Zieh nach unten, um es noch einmal zu versuchen."))
                 } else if rows.isEmpty {
-                    EmptyState(symbol: "eurosign.circle", title: T("Noch kein Verdienst"), text: T("Sobald Schichten freigegeben sind, steht er hier."))
+                    EmptyState(title: T("Noch kein Verdienst"), text: T("Sobald Schichten freigegeben sind, steht er hier."))
                     ProtectionLink()
                 } else {
                     hero
@@ -290,7 +290,7 @@ struct KeysView: View {
                 if !loaded && items.isEmpty {
                     SkeletonCards(count: 3, height: 84)
                 } else if items.isEmpty {
-                    EmptyState(symbol: "key", title: T("Keine Schlüssel"), text: isAdmin ? T("Lege den ersten Schlüssel an – oben mit Plus.") : T("Dir sind keine Schlüssel zugeordnet."))
+                    EmptyState(title: T("Keine Schlüssel"), text: T("Dir sind keine Schlüssel zugeordnet."), ways: isAdmin ? [NelloWay(T("Schlüssel anlegen")) { adding = true }] : [])
                 } else {
                     // Ein Brett statt drei Kästchen (Stefan, 26.12.2026, 12:46): die Zahl groß, darunter jeder Schlüssel als Haken,
                     // hell, wenn er im Kasten hängt, leer, wenn ihn gerade jemand hat.

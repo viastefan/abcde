@@ -121,9 +121,9 @@ struct ApprovalsView: View {
             VStack(alignment: .leading, spacing: 30) {
                 if !loaded { SkeletonCards(count: 3, height: 110) }
                 else if failed && rows.isEmpty {
-                    EmptyState(symbol: "wifi.slash", title: T("Gerade nicht erreichbar"), text: T("Zieh nach unten, um es noch einmal zu versuchen."))
+                    EmptyState(title: T("Gerade nicht erreichbar"), text: T("Zieh nach unten, um es noch einmal zu versuchen."))
                 } else if rows.isEmpty && late.isEmpty {
-                    EmptyState(symbol: "checkmark.circle", title: T("Alles freigegeben"), text: T("Neue Zeiten stehen hier, sobald jemand eine Schicht beendet."))
+                    EmptyState(title: T("Alles freigegeben"), text: T("Neue Zeiten stehen hier, sobald jemand eine Schicht beendet."))
                 }
                 if asList || stack.isEmpty { ForEach(people) { p in personSection(p) } } else { deck }
                 if !late.isEmpty { lateSection }

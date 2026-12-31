@@ -95,8 +95,8 @@ struct ShiftProofSheet: View {
         FootScroll {
             VStack(alignment: .leading, spacing: 16) {
                 if let r = row { content(r) }
-                else if loaded, offline { EmptyState(symbol: "wifi.slash", title: T("Gerade nicht erreichbar"), text: T("Schließ das Blatt und versuch es gleich noch einmal.")) }
-                else if loaded { EmptyState(symbol: "clock", title: T("Schicht nicht gefunden"), text: T("Sie wurde vielleicht gelöscht oder korrigiert.")) }
+                else if loaded, offline { EmptyState(title: T("Gerade nicht erreichbar"), text: T("Schließ das Blatt und versuch es gleich noch einmal.")) }
+                else if loaded { EmptyState(title: T("Schicht nicht gefunden"), text: T("Sie wurde vielleicht gelöscht oder korrigiert.")) }
                 else { ProgressView().frame(maxWidth: .infinity, minHeight: 200) }
                 if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Palette.danger.opacity(0.10), in: RoundedRectangle(cornerRadius: 18, style: .continuous)) }
             }

@@ -790,14 +790,26 @@ struct AgreementsHost: ViewModifier {
     @EnvironmentObject private var state: AppState
     @Binding var res: AgreementsResponse?
     @Binding var openId: String?
+    /// Wunsch der leeren Seite: „write" oder „scan".
+    @Binding var ask: String
     /// Nach dem Ablegen lädt die Seite ihre Dateien neu.
     var filed: () async -> Void = {}
     @State private var writing = false
     @State private var scanning = false
     private struct Pick: Identifiable { var id: String }
 
+    static func ways(_ ask: Binding<String>, scanFirst: Bool) -> [NelloWay] {
+        let scan = NelloWay(T("Dokument einscannen")) { ask.wrappedValue = "scan" }, write = NelloWay(T("Vertrag schreiben")) { ask.wrappedValue = "write" }
+        return scanFirst ? [scan, write] : [write, scan]
+    }
+
     func body(content: Content) -> some View {
         content
+            .onChange(of: ask) { _, a in
+                guard !a.isEmpty else { return }
+                if a == "scan" { scanning = true } else { writing = true }
+                ask = ""
+            }
             .toolbar {
                 HeadItem(.topBarTrailing) {
                     Menu {

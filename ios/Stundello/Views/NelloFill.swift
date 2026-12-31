@@ -8,6 +8,9 @@ struct NelloFill: View {
     @EnvironmentObject private var state: AppState
     /// unfall, nachtrag, abwesenheit, beanstandung, material oder formular.
     let topic: String
+    /// Die Frage groß neben der Kugel. Sie ist zugleich der Titel des Blatts (Stefan, 31.12.2026, 23:07, Entwurf „Nach dem Tipp").
+    let ask: String
+    var sub = T("Erzähl es einfach, ich fülle alles aus.")
     /// Beispielsatz, wie man es sagen kann.
     let hint: String
     /// Nello hört gerade zu: das Blatt nimmt seine Taste solange weg.
@@ -39,8 +42,10 @@ struct NelloFill: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             switch step {
-            case .closed: starter(T("Erzähl es Nello"), T("Die Felder füllen sich von selbst."))
-            case .first: talk(T("Ausfüllen"))
+            case .closed: starter(ask, sub)
+            case .first:
+                Text(ask).sheetTitle().fixedSize(horizontal: false, vertical: true)
+                talk(T("Ausfüllen"))
             case .asking(let a): question(a)
             case .done: starter(T("Alles ausgefüllt"), T("Schau kurz drüber. Noch etwas? Einfach sagen."), check: true)
             }
@@ -54,33 +59,28 @@ struct NelloFill: View {
         .onDisappear { live = false }
     }
 
-    /// Zugeklappt: eine ruhige Zeile. Ein Tipp, und Nello hört zu.
+    /// Zugeklappt: Kugel, Frage und ein Satz, ohne Kasten. Ein Tipp, und Nello hört zu.
     private func starter(_ title: String, _ sub: String, check: Bool = false) -> some View {
         Button {
             Haptics.tap(); problem = nil
             // Ein eigenes Formular fragt Nello Feld für Feld ab, da braucht es keinen ersten Satz.
             if form != nil, !check { send("") } else { speakNow = true; step = .first }
         } label: {
-            HStack(spacing: 12) {
-                if check { Image(systemName: "checkmark").font(.mark(17, .bold)).foregroundStyle(Palette.link).frame(width: 36, height: 36) }
-                else { AvenIris(size: 36, mood: busy ? .thinking : .idle).frame(width: 36, height: 36) }
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                    // Nie abgeschnitten: der Satz darf in die zweite Zeile.
-                    Text(sub).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
+            HStack(spacing: 14) {
+                if check { Image(systemName: "checkmark").font(.mark(26, .heavy)).foregroundStyle(Palette.calm).frame(width: 50, height: 50) }
+                else { AvenIris(size: 50, mood: busy ? .thinking : .idle).allowsHitTesting(false).frame(width: 50, height: 50) }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).sheetTitle()
+                    Text(sub).font(.pt(16, .medium)).foregroundStyle(Palette.soft)
                 }
-                Spacer(minLength: 0)
-                Image(systemName: "mic.fill").font(.mark(15, .bold)).foregroundStyle(Palette.smallKeyGlyph)
-                    .frame(width: 38, height: 38).background(Palette.smallKey, in: Circle())
+                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 4)
+                Image(systemName: "mic.fill").font(.mark(16, .bold)).foregroundStyle(Palette.smallKeyGlyph)
+                    .frame(width: 44, height: 44).background(Palette.smallKey, in: Circle())
             }
-            // Ganz rund, grau (Stefan, 30.12.2026, 20:28: „Nello hier grau färben besser"; vorher 18:31 hellblau).
-            .padding(.leading, 16).padding(.trailing, 12).padding(.vertical, 11)
-            // Weiche Karte statt Kapsel: mit zwei Zeilen Text wirkte die Kapsel klobig (Stefan, 30.12.2026, 21:11).
-            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .contentShape(Rectangle())
         }
-        .buttonStyle(PressStyle()).disabled(busy)
-        .transition(.opacity)
+        .buttonStyle(PressStyle()).disabled(busy).transition(.opacity)
     }
 
     private func talk(_ button: String) -> some View {

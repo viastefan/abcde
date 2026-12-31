@@ -18,7 +18,8 @@ struct FormSheet<Content: View>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                Text(title).sheetTitle()
+                // Fragt Nello oben (NelloFill), ist seine Frage der Titel.
+                if !title.isEmpty { Text(title).sheetTitle() }
                 content
                 if let error {
                     Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger)
@@ -249,6 +250,69 @@ struct TimeBlock: View {
             .formTile(on: on).contentShape(Rectangle())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+struct FormCell { var id: String; var label: String; var value: String; var big = false }
+
+/// Zwei Angaben nebeneinander: klein der Name, groß der Wert. Was offen ist, steht breit darunter (Stefan, 31.12.2026, 23:07).
+struct FormPair<Extra: View>: View {
+    let left: FormCell
+    var right: FormCell?
+    @Binding var open: String
+    @ViewBuilder let extra: (String) -> Extra
+
+    var body: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 8) { tile(left); if let right { tile(right) } }
+            if open == left.id || open == right?.id { extra(open).id(open).padding(8).formTile().transition(.opacity) }
+        }
+    }
+
+    private func tile(_ c: FormCell) -> some View {
+        let on = open == c.id
+        return Button { Haptics.select(); withAnimation(.schifta) { open = on ? "" : c.id } } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(c.label).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                Text(c.value).font(.pt(c.big ? 30 : 18, c.big ? .heavy : .bold)).tracking(c.big ? -1 : -0.3).monospacedDigit().foregroundStyle(Palette.ink)
+                    .lineLimit(1).minimumScaleFactor(0.7).contentTransition(.numericText())
+            }
+            .padding(.horizontal, 16).padding(.vertical, 12).frame(maxWidth: .infinity, minHeight: 68, alignment: .leading)
+            .formTile(on: on).contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// Auswahl in einer offenen Kachel: gleich breite Felder statt Kapseln, die zufällig umbrechen.
+struct TileChoices: View {
+    let items: [(id: String, name: String)]
+    let at: String
+    var columns = 3
+    let pick: (String) -> Void
+    var body: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: columns), spacing: 6) {
+            ForEach(items, id: \.id) { i in
+                let on = at == i.id
+                Button { Haptics.select(); withAnimation(.schifta) { pick(i.id) } } label: {
+                    Text(i.name).font(.pt(16, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 6)
+                        .frame(maxWidth: .infinity, minHeight: 46)
+                        .background(on ? AnyShapeStyle(Palette.picked) : AnyShapeStyle(SoftFill()), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+    }
+}
+
+/// Schalter als Kachel.
+struct FormToggle: View {
+    let title: String
+    @Binding var on: Bool
+    var body: some View {
+        Toggle(isOn: $on) { Text(title).font(Typo.strong).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true) }.tint(Palette.switchOn)
+            .padding(.horizontal, 16).padding(.vertical, 12).frame(minHeight: 60).formTile()
     }
 }
 

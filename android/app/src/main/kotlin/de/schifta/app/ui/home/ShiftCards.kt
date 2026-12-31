@@ -396,10 +396,10 @@ fun spanText(minutes: Int): String {
 
 /**
  * Alles erledigt, wie auf dem iPhone (26.12.2026, 12:15): der blaue Teil füllt die Karte bis an den Rand, der Haken ist groß in
- * den Verlauf eingelassen, und die Objekte des Tages stehen als Glas-Zeilen im selben Bild. Darunter, was noch offen ist.
+ * den Verlauf eingelassen, und die Objekte des Tages stehen als Glas-Zeilen im selben Bild. Darunter kommt keine Taste (31.12.2026, 23:10).
  */
 @Composable
-fun DayDoneCard(shifts: List<Shift>, openTasks: Int, onTasks: () -> Unit, onPlace: (() -> Unit)?) {
+fun DayDoneCard(shifts: List<Shift>) {
     val c = Schifta.colors
     val now = ServerClock.now()
     val total = ((shifts.sumOf { it.netMs(now) } + 30_000L) / 60_000L).toInt().coerceAtLeast(1)
@@ -448,36 +448,6 @@ fun DayDoneCard(shifts: List<Shift>, openTasks: Int, onTasks: () -> Unit, onPlac
                                 )
                             }
                         }
-                    }
-                }
-            }
-        }
-        if (openTasks > 0 || onPlace != null) {
-            Row(Modifier.padding(9.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (openTasks > 0) {
-                    Row(
-                        Modifier.weight(1f).clip(CircleShape).background(c.fill).clickable(role = Role.Button, onClick = onTasks).heightIn(min = 48.dp).padding(start = 8.dp, end = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        // Die Zahl weiß im farbigen Kreis ganz links, wie auf dem iPhone.
-                        Box(
-                            Modifier.defaultMinSize(minWidth = 32.dp, minHeight = 32.dp).clip(CircleShape).background(c.buttonBg).padding(horizontal = 8.dp),
-                            contentAlignment = Alignment.Center,
-                        ) { Text("$openTasks", style = MaterialTheme.typography.titleSmall, color = c.buttonFg, maxLines = 1) }
-                        Spacer(Modifier.width(10.dp))
-                        Text(pluralStringResource(R.plurals.open_tasks, openTasks), style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                } else {
-                    Spacer(Modifier.weight(1f))
-                }
-                if (onPlace != null) {
-                    Row(
-                        Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onPlace).heightIn(min = 48.dp).padding(horizontal = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(Icons.Filled.LocationOn, contentDescription = null, tint = c.ink, modifier = Modifier.size(17.dp))
-                        Spacer(Modifier.width(5.dp))
-                        Text(stringResource(R.string.start_elsewhere), style = MaterialTheme.typography.labelMedium, color = c.ink, maxLines = 1)
                     }
                 }
             }

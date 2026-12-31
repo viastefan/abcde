@@ -167,13 +167,19 @@ struct NewsStrip: View {
     /// Rot vor Gelb vor allem anderen.
     private func rank(_ n: AppNotification) -> Int { switch NoteMark.of(n)?.tone { case .red: return 0; case .yellow: return 1; default: return tone(n) == .urgent ? 1 : 2 } }
 
+    /// „Läuft deine Schicht noch?" ist vorbei, sobald keine mehr läuft, „hat begonnen", sobald eine läuft (Bild vom 31.12.2026, 23:09).
+    private func past(_ n: AppNotification) -> Bool {
+        guard n.kind == "shift.reminder" else { return false }
+        return (n.title ?? "").hasPrefix("Läuft deine Schicht") ? state.activeShift == nil : (n.title ?? "").hasPrefix("Deine Schicht hat begonnen") && state.activeShift != nil
+    }
+
     /// Dringendes zuerst, dann nach Zeit.
     private var sorted: [AppNotification] {
         // Belohnungen erst, wenn es ein Objekt und damit Arbeit gibt.
         // Was die eigene KI eintragen möchte, steht schon als Karte darunter.
         // „Volker hat noch nicht begonnen" steht schon als rote Karte darunter: nie dieselbe Sache zweimal.
         let red = state.lens == .admin && missing.items.contains { $0.isToday && $0.missing && $0.needsMe && $0.email != (state.me?.email ?? "").lowercased() }
-        let list = items.filter { $0.kind != "ki.wartet" && !(red && NoteMark.isMissing($0)) && !hidden.contains($0.id) && !(state.sites.isEmpty && tone($0) == .reward) }
+        let list = items.filter { $0.kind != "ki.wartet" && !(red && NoteMark.isMissing($0)) && !hidden.contains($0.id) && !(state.sites.isEmpty && tone($0) == .reward) && !past($0) }
         return list.enumerated().sorted { a, b in
             let ua = rank(a.element), ub = rank(b.element)
             if ua != ub { return ua < ub }

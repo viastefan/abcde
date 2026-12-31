@@ -70,7 +70,7 @@ export default function KeysPanel({ site }: { site?: string }) {
 
   if (data.role === "member") {
     return keys.length === 0 ? (
-      <EmptyState title="Du hast gerade keinen Schlüssel." sub="Gibt dir die Leitung einen, steht er hier." icon="schluessel" />
+      <EmptyState title="Du hast gerade keinen Schlüssel." sub="Gibt dir die Leitung einen, steht er hier." />
     ) : (
       <ul className="">
         {keys.map((k) => (

@@ -41,9 +41,9 @@ struct TasksView: View {
                     // Ging das Laden schief, steht das da, nie „Keine Aufgaben".
                     if state.tasksFailed, state.tasks.isEmpty { LoadFailed { Task { await state.refreshTasks() } }.midScreen() }
                     else {
-                        // Wer Aufgaben vergibt, liest keinen Satz übers Warten: das Beispiel darunter sagt, wie es geht.
-                        EmptyState(symbol: "checklist", title: T("Keine Aufgaben"), text: state.lens == .admin ? nil : T("Sobald dir jemand eine Aufgabe gibt, steht sie hier."),
-                                   say: state.lens == .client ? [] : examples)
+                        EmptyState(title: T("Keine Aufgaben"), text: T("Sobald dir jemand eine Aufgabe gibt, steht sie hier."),
+                                   ways: state.lens == .client ? [] : [NelloWay(T("Aufgabe anlegen")) { state.noteTarget = .task }, NelloWay(T("Material melden")) { state.noteTarget = .material },
+                                                                         NelloWay(T("Mit Nello anlegen")) { AvenGate.shared.suggest(examples[0]) }])
                     }
                 }
                 group(T("Zum Abnehmen"), toReview, tone: .today)

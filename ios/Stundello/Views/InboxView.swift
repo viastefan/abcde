@@ -55,8 +55,8 @@ struct InboxView: View {
             if loaded && items.isEmpty {
                 Group {
                     if failed { LoadFailed { loaded = false; Task { await load() } }.midScreen() }
-                    else if shelf { EmptyState(symbol: "archivebox", title: T("Archiv ist leer")) }
-                    else { EmptyState(symbol: "tray", title: T("Alles gelesen"), text: T("Neue Hinweise zu Schichten, Aufgaben und Nachrichten stehen hier.")) }
+                    else if shelf { EmptyState(title: T("Archiv ist leer")) }
+                    else { EmptyState(title: T("Alles gelesen"), text: T("Neue Hinweise zu Schichten, Aufgaben und Nachrichten stehen hier.")) }
                 }
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)

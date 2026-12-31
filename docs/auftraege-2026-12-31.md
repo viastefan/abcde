@@ -138,3 +138,8 @@
 
 - [ ] **M172 22:50** (Bild: Blatt „Nachtragen" am iPhone, untere Hälfte umkreist) „Das besser muss aussehen alles hier sieht Kacke aus allg solche eingabefelder besser machen modnerer"
 - [ ] **M173 22:55** (Bild: „Unfall melden" leer am iPhone, geprägtes Zeichen, Text und Zeile „Mit Nello melden" umkreist) „Hier nello direkt irgendwie unter das Icon einbauen oder alle icons raus mal und testen wie es nurmit nello aussieht sowas wie Aufgabe anlegen mittig dann vertikal irgendwie aber ohne Container nur Orbit und Text daneben undbei Klick dann gelangt man in Ansicht dafür nach Ma Plan und Ansicht wie das aussieht"
+- [ ] **M174 23:03** „Mach dann das scroll bewegen das ist geil die Auswahl aber immer mittig und auch eine curve nach außen bei der Auswahl und verblassend nach oben unten"
+- [ ] **M175 23:04** (Bild: Entwurf, Variante C mit geprägtem Koffer rot durchgestrichen) „Das sieht Kacke aus lasss das eingebettet raus den Screen überall nur noch nello nehmen"
+- [ ] **M176 23:07** (Bild: Entwurf mit A, B, C, „Nach dem Tipp") „Aber die anderen sind gut mach die rein Bau das aus mit Logik überall"
+- [ ] **M177 23:09** „Schicht beenden geht immernoch nicht und hat alles nello und sieht Kacke aus"
+- [ ] **M178 23:10** (Bild: Heute, Karte „4:48 Std. gearbeitet", Taste „Noch eine Schicht" umkreist) „Niemals ein Button hier unten noch einfügen. Dann macht noch eine Schicht kein Sinn weil erstens keins Einsatz geplant ist für mich zweitens sowieso um die Uhrzeit heute wahrscheinlich keine Schicht mehr läuft. Wenn ja dann ist sie unter dem Container wie die anderen mit Datum grauer Container Objekt nahmen Uhrzeit"

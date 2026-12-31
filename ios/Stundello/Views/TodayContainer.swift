@@ -19,8 +19,6 @@ struct TodayContainer: View {
     var onPlace: (() -> Void)? = nil
     /// Holt die eben geöffnete Schicht oben ins Bild.
     var onReveal: () -> Void = {}
-    /// Meldet der Seite, dass die offenen Aufgaben schon hier stehen.
-    var tasksOnTop: Binding<Bool> = .constant(false)
 
     @State private var selectedId: String?
     @State private var invitations: [Invitation] = []
@@ -178,9 +176,6 @@ struct TodayContainer: View {
             .filter { $0.isDone && ($0.endDate.map { now.timeIntervalSince($0) < 300 } ?? false) }
             .sorted { ($0.endDate ?? .distantPast) > ($1.endDate ?? .distantPast) }
     }
-    private var endedToday: Bool {
-        state.shifts.contains { $0.isDone && ($0.endDate.map { Calendar.current.isDateInToday($0) } ?? false) }
-    }
 
     private var doneCount: Int { entries.filter { status($0) == .done }.count }
 
@@ -188,7 +183,7 @@ struct TodayContainer: View {
     private var allDone: Bool {
         guard state.activeShift == nil else { return false }
         // Auch ohne Plan zählt, was heute gearbeitet wurde: vorher stand dann nur „Noch eine Schicht starten" da (Szene 13).
-        if entries.isEmpty { return !todayDone.isEmpty && !again && fresh.isEmpty }
+        if entries.isEmpty { return !todayDone.isEmpty && fresh.isEmpty }
         return doneCount == entries.count
     }
 
@@ -376,115 +371,9 @@ struct TodayContainer: View {
                     // Im Kern des Behälters sitzt der Verlauf bündig, ohne weißen Rahmen darum.
                     .padding(.horizontal, -8).padding(.top, -8)
             }
-            // Ist genau diese Schicht oben schon geöffnet, steht sie hier nicht noch einmal (Stefan, 26.12.2026, 10:14).
-            if let e = after, opened?.lowercased() != name(e).lowercased() { nextTile(e) }
-            // Offene Aufgaben und „Ort ändern" teilen sich eine Zeile (Stefan, 26.12.2026, 08:15). „Ort ändern" steht nur da,
-            // wenn es mehr als ein Objekt zur Wahl gibt.
-            let counts = countTiles
-            let place = placeShown && state.sites.count > 1
-            // Nur die Leitung startet frei noch eine Schicht. Wer nichts mehr geplant hat, sieht die Taste nicht (Stefan, 30.12.2026, 04:13).
-            if counts.isEmpty, placeShown, isLead, let onPlace {
-                // Nichts offen: dann ist die nächste sinnvolle Sache eine weitere Schicht, als ganze Zeile statt allein in der Ecke.
-                Button { Haptics.tap(); onPlace() } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: "play.fill").font(.mark(13, .bold))
-                        Text(T("Noch eine Schicht starten")).font(.pt(15, .semibold)).lineLimit(1)
-                    }
-                    .foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule()).contentShape(Capsule())
-                }
-                .buttonStyle(PressStyle())
-            } else if !counts.isEmpty || place {
-                HStack(spacing: 8) {
-                    if let first = counts.first { countButton(first) } else { Spacer(minLength: 0) }
-                    if place, let onPlace {
-                        Button { Haptics.tap(); onPlace() } label: {
-                            HStack(spacing: 6) {
-                                Image(systemName: "play.fill").font(.mark(12, .bold))
-                                Text(T("Noch eine Schicht")).font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.9)
-                            }
-                            // Beide Tasten der Zeile gleich breit und gleich gebaut (Stefan, 30.12.2026, 15:11).
-                            .foregroundStyle(Palette.ink)
-                            .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 48)
-                            .background(Palette.fill, in: Capsule())
-                            .contentShape(Capsule())
-                        }
-                        .buttonStyle(PressStyle())
-                    }
-                }
-                ForEach(counts.dropFirst()) { c in countButton(c) }
-            }
+            // Hier unten kommt nie wieder eine Taste hin (Stefan, 31.12.2026, 23:10). Der nächste Einsatz steht unter dem Container (`nextBelow`),
+            // Aufgaben stehen in ihrem eigenen Abschnitt, frei startet man eine Schicht am Objekt oder mit Nello.
         }
-    }
-
-    /// Die Zahl weiß im farbigen Kreis ganz links, dahinter ausgeschrieben, was offen ist (Stefan, 26.12.2026, 09:54).
-    private func countButton(_ c: CountTile) -> some View {
-        Button { Haptics.tap(); c.run() } label: {
-            HStack(spacing: 10) {
-                Text(c.title).font(.pt(15, .heavy)).foregroundStyle(Palette.startGlyph).contentTransition(.numericText())
-                    .padding(.horizontal, 8).frame(minWidth: 32, minHeight: 32).background(Palette.calm, in: Capsule())
-                // Reicht der Platz nicht, steht nur das Hauptwort da („Aufgaben") statt eines abgeschnittenen Satzes (Bild 26.12.2026, 22:19).
-                ViewThatFits(in: .horizontal) {
-                    Text(c.sub).fixedSize()
-                    Text(c.sub.split(separator: " ").last.map(String.init) ?? c.sub).lineLimit(1)
-                }
-                .font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
-                Spacer(minLength: 0)
-            }
-            .lineLimit(1).padding(.leading, 8).padding(.trailing, 14)
-            .frame(maxWidth: .infinity, minHeight: 48)
-            .background(Palette.fill, in: Capsule())
-            .contentShape(Capsule())
-        }
-        .buttonStyle(PressStyle())
-        .accessibilityElement(children: .combine)
-    }
-
-    /// Der nächste Einsatz als ruhige Kachel.
-    private func nextTile(_ e: ScheduleEntry) -> some View {
-        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()).map { Fmt.dayKey($0) }
-        let day = e.date == tomorrow ? T("Morgen") : (e.date.flatMap { Fmt.date(fromDayKey: $0) }.map { Fmt.dayShort($0) } ?? "")
-        let time = e.startTime ?? ""
-        let n = name(e)
-        return Button {
-            Haptics.tap()
-            guard !e.place(state.sites).isEmpty else { onOpen(.entry(e)); return }
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.86)) { selectedSite = n; openNext = true }
-        } label: {
-            coming(e)
-        }
-        .buttonStyle(PressStyle())
-        .accessibilityElement(children: .ignore).accessibilityAddTraits(.isButton)
-        .accessibilityLabel([T("Als Nächstes"), e.place(state.sites).isEmpty ? T("Ohne Objekt") : n, day, time].filter { !$0.isEmpty }.joined(separator: ", "))
-    }
-
-    /// Kleine Zahl-Kachel unter dem Ausblick.
-    private struct CountTile: Identifiable {
-        let id: String
-        let title: String
-        let sub: String
-        let run: () -> Void
-    }
-
-    private var tasksShown: Bool { allDone && !doneSmall && countTiles.contains { $0.id == "aufgaben" } }
-
-    private var countTiles: [CountTile] {
-        var out: [CountTile] = []
-        // Die Zeile bleibt stehen, wenn alles abgegeben ist (Stefan, 26.12.2026, 08:57: „wo ist der Button hin"):
-        // erst offene Aufgaben, dann was auf die Abnahme wartet, zuletzt „abgenommen".
-        let open = state.tasks.filter(\.needsWork).count
-        let waiting = state.tasks.filter { $0.stage == .waiting }.count
-        let today = state.tasks.filter { $0.date == Fmt.dayKey(Date()) && $0.stage == .accepted }.count
-        if isLead, waiting > 0 {
-            out.append(CountTile(id: "aufgaben", title: "\(waiting)", sub: T("zum Abnehmen"), run: { state.homeRoute = .tasks }))
-        } else if open == 0, waiting > 0 {
-            out.append(CountTile(id: "aufgaben", title: "\(waiting)", sub: waiting == 1 ? T("wartet auf Abnahme") : T("warten auf Abnahme"), run: { state.homeRoute = .tasks }))
-        } else if open == 0, today > 0 {
-            out.append(CountTile(id: "aufgaben", title: "\(today)", sub: today == 1 ? T("Aufgabe abgenommen") : T("Aufgaben abgenommen"), run: { state.homeRoute = .tasks }))
-        } else if open > 0 {
-            out.append(CountTile(id: "aufgaben", title: "\(open)", sub: open == 1 ? T("offene Aufgabe") : T("offene Aufgaben"), run: { state.homeRoute = .tasks }))
-        }
-        // Nachrichten und Neues stehen schon weiter oben auf der Seite: nichts steht zweimal (Regel, Stefan, 26.12.2026, 10:44).
-        return out
     }
 
     /// Erledigte Schichten eines Objekts als eine Zeile.
@@ -520,47 +409,6 @@ struct TodayContainer: View {
         }
     }
 
-    /// Eine Zeile unter „Als Nächstes".
-    private struct NextItem: Identifiable {
-        let id: String
-        var site: String? = nil
-        var symbol: String = ""
-        let title: String
-        let sub: String
-        let run: () -> Void
-    }
-
-    private var nextItems: [NextItem] {
-        var out: [NextItem] = []
-        if let e = after {
-            let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()).map { Fmt.dayKey($0) }
-            let day = e.date == tomorrow ? T("Morgen") : (e.date.flatMap { Fmt.date(fromDayKey: $0) }.map { Fmt.dayShort($0) } ?? "")
-            let time = [e.startTime ?? "", e.endTime ?? ""].filter { !$0.isEmpty }.joined(separator: " – ")
-            let n = name(e)
-            out.append(NextItem(id: "einsatz", site: n.isEmpty ? nil : n, symbol: "calendar", title: n.isEmpty ? T("Nächster Einsatz") : n,
-                                sub: [day, time].filter { !$0.isEmpty }.joined(separator: " · "), run: { onOpen(.entry(e)) }))
-        }
-        let open = state.tasks.filter { !$0.isComplete }
-        if !open.isEmpty {
-            let first = open.first(where: { $0.isHigh }) ?? open[0]
-            out.append(NextItem(id: "aufgaben", symbol: "checklist",
-                                title: open.count == 1 ? T("1 offene Aufgabe") : T("%@ offene Aufgaben", "\(open.count)"),
-                                sub: first.title ?? "", run: { state.homeRoute = .tasks }))
-        }
-        if state.chatUnread > 0 {
-            out.append(NextItem(id: "chat", symbol: "bubble.left.and.bubble.right",
-                                title: state.chatUnread == 1 ? T("1 neue Nachricht") : T("%@ neue Nachrichten", "\(state.chatUnread)"),
-                                sub: T("Im Chat"), run: { state.selectedTab = state.lens == .admin ? 1 : 3 }))
-        }
-        if let n = state.inboxLatest {
-            let more = state.inboxUnread > 1 ? T("und %@ weitere", "\(state.inboxUnread - 1)") : ""
-            let body = (n.body ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-            out.append(NextItem(id: "neues", symbol: "megaphone", title: (n.title ?? "").isEmpty ? T("Neues von der Leitung") : (n.title ?? ""),
-                                sub: [body, more].filter { !$0.isEmpty }.joined(separator: " · "), run: { state.homeRoute = .inbox }))
-        }
-        return out
-    }
-
     /// „04:47 – 08:17"
     private func clock(_ s: Shift) -> String {
         guard let a = s.startDate, let b = s.endDate else { return "" }
@@ -579,7 +427,7 @@ struct TodayContainer: View {
         if state.activeShift != nil { return true }
         guard !state.needsFirstSite else { return false }
         if opened != nil { return true }
-        if entries.isEmpty { return fresh.isEmpty && !(endedToday && !again) }
+        if entries.isEmpty { return fresh.isEmpty }
         return entries.contains { current?.id == $0.id && status($0) != .done }
     }
 
@@ -605,21 +453,26 @@ struct TodayContainer: View {
             .lineLimit(1)
             Spacer(minLength: 4)
         }
-        .padding(.leading, 8).padding(.trailing, 16).padding(.vertical, 8)
+        .padding(.leading, 13).padding(.trailing, 16).padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        // Wie jeder zweite Container unter der großen Karte: dezentes Grau.
+        .background(Palette.ink.opacity(0.045), in: RoundedRectangle(cornerRadius: 30, style: .continuous))
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
-    private func afterRow(_ e: ScheduleEntry) -> some View {
-        Button { Haptics.tap(); onOpen(.entry(e)) } label: { coming(e) }.buttonStyle(PressStyle())
+    /// Der nächste Einsatz nach heute steht unter dem Container wie die weiteren von heute: Tag, Objekt, Uhrzeit (Stefan, 31.12.2026, 23:10).
+    private var nextBelow: ScheduleEntry? {
+        guard !state.needsFirstSite, let e = after else { return nil }
+        // Oben schon geöffnet: dann nicht zweimal.
+        return state.activeShift == nil && opened?.lowercased() == name(e).lowercased() ? nil : e
+    }
+    private func nextRow(_ e: ScheduleEntry) -> some View {
+        Button { Haptics.tap(); onOpen(.entry(e)) } label: { coming(e) }.buttonStyle(PressStyle()).transition(.opacity)
     }
 
     @ObservedObject private var siteColors = SiteIconStore.shared
     @State private var now = Date()
-    /// Nach Feierabend ohne Plan: erst ein Tipp öffnet wieder die große Karte.
-    @State private var again = false
     private let tick = Timer.publish(every: 10, on: .main, in: .common).autoconnect()
 
     /// Neue Objekte ohne Schicht stehen als eigene Zeilen UNTER dem großen Container, eng daran (Stefan, 31.12.2026, 00:02).
@@ -680,19 +533,9 @@ struct TodayContainer: View {
                 EmptyView()
             } else if entries.isEmpty, let s = fresh.first {
                 freshCard(s)
-            } else if entries.isEmpty, allDone, onPlace != nil, !state.sites.isEmpty {
-                // „Noch eine Schicht starten" steht schon in der Tageskarte.
+            } else if entries.isEmpty, allDone {
+                // Was heute gelaufen ist, steht schon in der Karte darüber.
                 EmptyView()
-            } else if entries.isEmpty && state.activeShift == nil && endedToday && !again && isLead {
-                Button { Haptics.tap(); selectedSite = nil; withAnimation(.schifta) { again = true } } label: {
-                    HStack(spacing: 10) {
-                        Image(systemName: "play.fill").font(.mark(14, .heavy))
-                        Text(T("Noch eine Schicht starten")).font(Typo.strong)
-                    }
-                    .foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48)
-                    .background(Palette.fill, in: Capsule())
-                }
-                .buttonStyle(PressStyle())
             } else if entries.isEmpty, stageSite == nil {
                 ShiftCard(shift: nil, next: nil, more: 0, overview: isLead ? overview : [], sites: state.sites, selectedSite: $selectedSite, busy: state.busyShift,
                           onStart: onStart, onPause: onPause, onResume: onResume, onEnd: onEnd, onPlace: onPlace, onCalendar: openMonth)
@@ -729,19 +572,15 @@ struct TodayContainer: View {
                 }
                 .buttonStyle(PressStyle()).frame(maxWidth: .infinity, alignment: allDone ? .leading : .center)
             }
-            // Was nach heute kommt, in einer leisen Zeile am Fuß. Im Erledigt-Zustand steht es schon in der Karte unter „Als Nächstes".
-            if !allDone || doneSmall, let e = after, stageSite?.lowercased() != name(e).lowercased() || state.activeShift != nil { afterRow(e).padding(.horizontal, 14).padding(.bottom, 14) }
         }
         .environment(\.shiftCardInset, true)
-        .onAppear { tasksOnTop.wrappedValue = tasksShown }
-        .onChange(of: tasksShown) { _, now in withAnimation(.schifta) { tasksOnTop.wrappedValue = now } }
-        .onDisappear { tasksOnTop.wrappedValue = false }
         .padding(10)
         .background {
             Color.clear.cardGround(40)
         }
         if !state.waiting.isEmpty { WaitingRow().transition(.opacity) }
         ForEach(rowsBelow) { e in row(e, status(e)) }
+        if let e = nextBelow { nextRow(e) }
         ForEach(freshBelow) { freshRow($0) }
         }
         .onChange(of: current?.id) { _, _ in if let c = current, state.activeShift == nil { selectedSite = name(c) } }
@@ -764,7 +603,7 @@ struct TodayContainer: View {
         .animation(.spring(response: 0.55, dampingFraction: 0.82), value: ended.map(\.id))
         .onReceive(tick) { now = $0 }
         .onChange(of: state.activeShift?.id) { _, id in
-            now = Date(); again = false; openNext = false
+            now = Date(); openNext = false
             // Nach dem Ende steht wieder der Plan da, nicht das zuletzt gewählte Objekt.
             if id == nil { selectedSite = current.map { name($0) } }
         }

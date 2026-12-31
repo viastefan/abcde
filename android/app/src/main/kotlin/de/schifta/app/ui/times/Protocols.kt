@@ -52,7 +52,7 @@ fun Protocols(vm: MainViewModel, own: List<Shift>, isLead: Boolean, loadingId: S
     val mine = own.filter { !it.isActive && it.endAt != null }.map { TeamTime(id = it.id, startAt = it.startAt, endAt = it.endAt, label = it.label) }
     val lines = (if (isLead && team.isNotEmpty()) team.filter { it.endAt != null } else mine).sortedByDescending { it.startAt }.take(120)
     if (lines.isEmpty()) {
-        EmptyState(stringResource(R.string.mehr_log_none), icon = R.drawable.i3d_dokumente)
+        EmptyState(stringResource(R.string.mehr_log_none))
         return
     }
     val months = lines.groupBy { line -> Fmt.localDate(line.startAt)?.let { YearMonth.from(it) } }

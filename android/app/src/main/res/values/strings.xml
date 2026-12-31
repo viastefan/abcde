@@ -273,7 +273,7 @@
     <string name="reply_to">Antwort an %1$s</string>
     <string name="reply_self">Antwort an dich</string>
     <string name="reply_cancel">Antwort verwerfen</string>
-    <string name="you">Du</string>
+    <string name="you">Ich</string>
     <string name="voice_record">Sprachnachricht aufnehmen</string>
     <string name="voice_message">Sprachnachricht</string>
     <string name="voice_on">Aufnahme läuft</string>
@@ -645,7 +645,7 @@
     <string name="far_t_go">Du kannst starten.</string>
     <string name="far_t_wait">Deine Leitung schaut drauf.</string>
     <string name="far_ask">Was ist los?</string>
-    <string name="far_you">Du</string>
+    <string name="far_you">Ich</string>
     <string name="far_lead">Deine Leitung</string>
     <string name="far_change">Ändern</string>
     <string name="far_a_way">Ich bin noch unterwegs</string>
@@ -1070,4 +1070,7 @@
     <string name="say_site">Leg das Objekt Praxis Sommer an</string>
     <string name="land_by_n">Zum Beispiel Nürnberg, Fürth, Erlangen</string>
     <string name="land_by_a">Mit dem Friedensfest am 8. August</string>
+    <string name="way_task">Aufgabe anlegen</string>
+    <string name="way_stock">Material melden</string>
+    <string name="way_nello">Mit Nello anlegen</string>
 </resources>

@@ -55,7 +55,7 @@ struct ShiftProtocols: View {
                     .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             }
             if months.isEmpty, failed {
-                EmptyState(symbol: "wifi.slash", title: T("Gerade nicht erreichbar"), text: T("Zieh nach unten, um es noch einmal zu versuchen."))
+                EmptyState(title: T("Gerade nicht erreichbar"), text: T("Zieh nach unten, um es noch einmal zu versuchen."))
             } else if months.isEmpty, !ready {
                 SkeletonCards(count: 3, height: 90)
             } else if months.isEmpty {

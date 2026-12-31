@@ -931,11 +931,11 @@ struct CalendarNewEntrySheet: View {
     private var missingWhat: Bool { site.isEmpty && what.trimmingCharacters(in: .whitespaces).isEmpty }
 
     var body: some View {
-        FormSheet(title: T("Einsatz planen"), button: T("Einplanen"), ready: canSave, busy: busy, error: error, quiet: hearing, go: save) {
+        FormSheet(title: isLead ? "" : T("Einsatz planen"), button: T("Einplanen"), ready: canSave, busy: busy, error: error, quiet: hearing, go: save) {
             // Sagen statt tippen (Stefan, 30.12.2026, 14:19): „Kerstin morgen von 6 bis 10 in der Praxis" füllt alles darunter.
             // Was im Blatt schon gewählt ist, fragt Nello nicht noch einmal. Von Hand geht es weiter wie bisher.
             if isLead {
-                NelloFill(topic: "einsatz", hint: T("Kerstin morgen von 6 bis 10 in der Praxis"), live: $hearing, known: {
+                NelloFill(topic: "einsatz", ask: T("Wer kommt wann?"), hint: T("Kerstin morgen von 6 bis 10 in der Praxis"), live: $hearing, known: {
                     var k: [String: Any] = [:]
                     if let m = members.first(where: { $0.email == who }) { k["who"] = m.name ?? m.email }
                     if !site.isEmpty { k["siteName"] = site }

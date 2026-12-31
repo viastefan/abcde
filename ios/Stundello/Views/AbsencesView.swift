@@ -735,22 +735,13 @@ struct NewAbsenceSheet: View {
         _to = State(initialValue: first)
     }
 
-    private var question: Text {
-        let a: String, b: String
-        switch kind {
-        case .urlaub: a = T("Wann hast du frei?"); b = T("Erster Tag, letzter Tag.")
-        case .krank: a = T("Gute Besserung."); b = T("Bis wann bist du krank?")
-        case .sonstiges: a = T("Wann bist du weg?"); b = T("Schreib kurz dazu, warum.")
-        }
-        return Text("\(Text(a).foregroundStyle(Palette.ink)) \(Text(b).foregroundStyle(Palette.soft))")
-    }
+    private var question: String { kind == .urlaub ? T("Wann hast du frei?") : kind == .krank ? T("Bis wann bist du krank?") : T("Wann bist du weg?") }
+    private var follow: String { kind == .krank ? T("Gute Besserung.") + " " + T("Erzähl es einfach, ich fülle alles aus.") : T("Erzähl es einfach, ich fülle alles aus.") }
 
     var body: some View {
         FootScroll {
             VStack(alignment: .leading, spacing: 18) {
-                question.font(.pt(28, .heavy)).tracking(-0.7).fixedSize(horizontal: false, vertical: true)
-                    .contentTransition(.opacity)
-                NelloFill(topic: "abwesenheit", hint: T("Urlaub vom 12. bis 16. Januar"), live: $hearing) { f in
+                NelloFill(topic: "abwesenheit", ask: question, sub: follow, hint: T("Urlaub vom 12. bis 16. Januar"), live: $hearing) { f in
                     if let k = f.words("kind").flatMap({ AbsenceKindPick(rawValue: $0) }) { kind = k }
                     if let d = f.words("from").flatMap({ Fmt.date(fromDayKey: $0) }) { from = d; if to == nil || (to ?? d) < d { to = d } }
                     if let d = f.words("to").flatMap({ Fmt.date(fromDayKey: $0) }) { to = d }

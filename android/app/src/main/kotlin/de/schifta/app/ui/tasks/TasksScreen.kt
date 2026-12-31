@@ -56,6 +56,8 @@ import de.schifta.app.ui.MainViewModel
 import de.schifta.app.ui.SessionState
 import de.schifta.app.ui.UiText
 import de.schifta.app.ui.admin.TaskRing
+import de.schifta.app.ui.components.LocalNello
+import de.schifta.app.ui.components.NelloWay
 import de.schifta.app.ui.components.CardShape
 import de.schifta.app.ui.components.EmptyState
 import de.schifta.app.ui.components.PrimaryButton
@@ -94,7 +96,13 @@ fun TasksScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false) {
 
         if (today.isEmpty() && earlier.isEmpty() && upcoming.isEmpty()) {
             item(key = "empty") {
-                EmptyState(stringResource(R.string.tasks_empty_title), text = if (isLead) null else stringResource(R.string.tasks_empty_text), icon = R.drawable.i3d_aufgaben, say = listOf(stringResource(R.string.say_task_1), stringResource(R.string.say_task_2)))
+                val nello = LocalNello.current
+                val task = stringResource(R.string.say_task_1)
+                val stock = stringResource(R.string.say_task_2)
+                EmptyState(
+                    stringResource(R.string.tasks_empty_title), text = if (isLead) null else stringResource(R.string.tasks_empty_text),
+                    ways = nello?.let { open -> listOf(NelloWay(stringResource(R.string.way_task)) { open(task) }, NelloWay(stringResource(R.string.way_stock)) { open(stock) }) }.orEmpty(),
+                )
             }
         }
         if (today.isNotEmpty()) {

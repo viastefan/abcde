@@ -46,9 +46,7 @@ struct ChatListView: View {
                     if loaded && failed && conversations.isEmpty {
                         LoadFailed { loaded = false; failed = false; Task { await load() } }.midScreen()
                     } else if loaded && conversations.isEmpty {
-                        EmptyState(
-                            symbol: "bubble.left.and.bubble.right",
-                            title: T("Noch niemand zum Schreiben"),
+                        EmptyState(title: T("Noch niemand zum Schreiben"),
                             text: T("Der Chat verbindet dich mit den Menschen in deiner Firma.")
                         )
                     }

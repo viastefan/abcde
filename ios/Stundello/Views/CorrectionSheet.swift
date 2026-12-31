@@ -67,8 +67,8 @@ struct CorrectionSheet: View {
     private var verdict: String { timeOK ? worked + " " + T("Std.") : gross > 960 ? T("Höchstens 16 Stunden") : ahead ? T("Liegt in der Zukunft") : T("Zeit prüfen") }
 
     var body: some View {
-        FormSheet(title: T("Nachtragen"), button: T("Einreichen"), ready: ready, busy: busy, error: error, quiet: hearing, go: send) {
-            NelloFill(topic: "nachtrag", hint: T("Gestern von 8 bis 12 in der Praxis, ich hab das Starten vergessen"), live: $hearing, known: {
+        FormSheet(title: "", button: T("Einreichen"), ready: ready, busy: busy, error: error, quiet: hearing, go: send) {
+            NelloFill(topic: "nachtrag", ask: T("Wann hast du gearbeitet?"), hint: T("Gestern von 8 bis 12 in der Praxis, ich hab das Starten vergessen"), live: $hearing, known: {
                 // Was im Blatt schon steht, fragt Nello nicht noch einmal.
                 var k: [String: Any] = [:]
                 if !site.isEmpty { k["siteName"] = site }

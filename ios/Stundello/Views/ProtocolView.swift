@@ -100,8 +100,8 @@ struct ProtocolView: View {
 
     @ViewBuilder private var nothing: some View {
         if !loaded { SkeletonCards(count: 3, height: 110) }
-        else if failed && items.isEmpty { EmptyState(symbol: "wifi.slash", title: T("Das hat nicht geklappt"), text: T("Zieh nach unten, um es noch einmal zu versuchen.")) }
-        else if items.isEmpty { EmptyState(symbol: "checkmark.shield", title: T("Hier steht noch nichts"), text: T("Sobald etwas passiert, erscheint es hier.")) }
+        else if failed && items.isEmpty { EmptyState(title: T("Das hat nicht geklappt"), text: T("Zieh nach unten, um es noch einmal zu versuchen.")) }
+        else if items.isEmpty { EmptyState(title: T("Hier steht noch nichts"), text: T("Sobald etwas passiert, erscheint es hier.")) }
     }
 
     private func share() {

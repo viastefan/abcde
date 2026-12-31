@@ -43,7 +43,7 @@ function LeadView({ d, load, locale }: { d: Lead; load: () => Promise<void>; loc
   const { t } = useT();
   const [site, setSite] = useState("");
   const [busy, setBusy] = useState(""), [err, setErr] = useState<{ id: string; text: string } | null>(null), [more, setMore] = useState(12);
-  if (!d.items.length) return <EmptyState icon="bewertung" title={t("bw.emptyTitle")} sub={t("bw.emptySub")} actionLabel={t("bw.emptyDo")} onAction={() => { window.location.href = "/app?section=objects"; }} />;
+  if (!d.items.length) return <EmptyState title={t("bw.emptyTitle")} sub={t("bw.emptySub")} actionLabel={t("bw.emptyDo")} onAction={() => { window.location.href = "/app?section=objects"; }} />;
   const act = async (it: Item, body: Record<string, string>) => {
     setBusy(it.id); setErr(null);
     const r = await fetch("/api/ratings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
@@ -110,7 +110,7 @@ function ClientView({ d, load, locale }: { d: Client; load: () => Promise<void>;
     const now = d.items.find((i) => i.site === site && i.today);
     setStars(now?.stars || 0); setTags(now?.tags || []); setText(now?.text || "");
   }, [site, d.items]);
-  if (!d.sites.length) return <EmptyState icon="bewertung" title={t("bw.noSite")} sub={t("bw.noSiteSub")} />;
+  if (!d.sites.length) return <EmptyState title={t("bw.noSite")} sub={t("bw.noSiteSub")} />;
   async function send() {
     setBusy(true); setErr("");
     const r = await fetch("/api/ratings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ site, stars, tags, text }) }).catch(() => null), j = await r?.json().catch(() => null);

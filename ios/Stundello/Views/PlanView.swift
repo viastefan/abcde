@@ -60,7 +60,8 @@ struct PlanView: View {
             VStack(alignment: .leading, spacing: 24) {
                 PlanHead(text: T("Meine Einsätze")) { EmptyView() }
                 if days.isEmpty {
-                    EmptyState(symbol: "calendar", title: T("Noch nichts geplant"), text: T("Sobald du für einen Einsatz eingeteilt bist, steht er hier."), say: [T("Wann arbeite ich wieder?")])
+                    EmptyState(title: T("Noch nichts geplant"), text: T("Sobald du für einen Einsatz eingeteilt bist, steht er hier."), 
+                               ways: [NelloWay(T("Abwesenheit eintragen")) { state.selectedTab = 0; state.homeRoute = .absences }, NelloWay(T("Nello fragen")) { AvenGate.shared.suggest(T("Wann arbeite ich wieder?")) }])
                 }
                 ForEach(days) { day in
                     VStack(spacing: 8) {

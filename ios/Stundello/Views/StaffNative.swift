@@ -134,7 +134,7 @@ struct StaffView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 26) {
                         if let d = data { lead(d) }
-                        else if model.failed { EmptyState(symbol: "wifi.slash", title: T("Gerade nicht erreichbar"), text: T("Zieh nach unten, um es noch einmal zu versuchen.")) }
+                        else if model.failed { EmptyState(title: T("Gerade nicht erreichbar"), text: T("Zieh nach unten, um es noch einmal zu versuchen.")) }
                         else { SkeletonCards(count: 3, height: 130) }
                     }
                     .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 60)

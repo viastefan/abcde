@@ -766,7 +766,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
           </h3>
           {weekCells.every((d) => itemsFor(d).length === 0) ? (
             <div className="mt-3">
-              <EmptyState icon="kalender"
+              <EmptyState
                 title={tr("cal.weekEmpty")}
                 compact
                 {...(isTeam ? { actionLabel: tr("cal.assignShift"), onAction: () => setSheet({ kind: "day", date: selectedDay }) } : {})}
@@ -794,7 +794,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
           )}
           {itemsFor(selectedDay).length === 0 ? (
             <div className="mt-3">
-              <EmptyState icon="kalender"
+              <EmptyState
                 title={tr("cal.nothingPlanned")}
                 compact
                 {...(isTeam ? { actionLabel: tr("cal.assignShift"), onAction: () => setSheet({ kind: "day", date: selectedDay }) } : {})}

@@ -149,7 +149,7 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
     return false;
   }
 
-  if (!me && failed) return <EmptyState icon="pokal" title="Dein Fortschritt ist gerade nicht da." sub="Prüf dein Netz und versuch es noch einmal." actionLabel="Noch einmal" onAction={() => { setFailed(false); void load(); }} />;
+  if (!me && failed) return <EmptyState title="Dein Fortschritt ist gerade nicht da." sub="Prüf dein Netz und versuch es noch einmal." actionLabel="Noch einmal" onAction={() => { setFailed(false); void load(); }} />;
   if (!me) return <WordLoader again={() => void load()} className="py-16" text="Dein Fortschritt lädt …" />;
 
   const open = admin?.redemptions.filter((r) => r.status === "angefragt") || [];

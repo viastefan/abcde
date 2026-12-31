@@ -194,7 +194,7 @@ struct TaskDetailView: View {
                 .padding(.bottom, 32)
                 .animation(.schifta, value: task.doneCount)
             } else {
-                EmptyState(symbol: "checklist", title: T("Diese Aufgabe gibt es nicht mehr"))
+                EmptyState(title: T("Diese Aufgabe gibt es nicht mehr"))
             }
         }
         .scrollDismissesKeyboard(.interactively)

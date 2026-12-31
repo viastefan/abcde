@@ -30,7 +30,7 @@ struct AnnouncementsView: View {
             VStack(alignment: .leading, spacing: 12) {
                 if let data {
                     if lead { hero }
-                    else if data.list.isEmpty { EmptyState(symbol: "megaphone", title: T("Noch keine Ansage von der Leitung"), text: nil) }
+                    else if data.list.isEmpty { EmptyState(title: T("Noch keine Ansage von der Leitung"), text: nil) }
                     if !planned.isEmpty {
                         head(T("Geplant"))
                         ForEach(planned) { plannedCard($0) }

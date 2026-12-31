@@ -314,7 +314,7 @@ struct ShiftActionsBlock: View {
 }
 
 /// „Schicht beenden" als Fenster in der Mitte (Stefan, 31.12.2026, 22:16): Objekt, Zeit groß, wie viel vom Geplanten das ist, zwei Tasten.
-/// Endet die Schicht viel früher als geplant (weniger als die Hälfte), fragt es kurz nach dem Grund; er geht als `earlyReason` mit (K6).
+/// Endet die Schicht viel früher als geplant (weniger als die Hälfte), bietet es vier Gründe an; der gewählte geht als `earlyReason` mit (K6). Beenden geht auch ohne.
 /// Aufrufen mit `.centerPopup(item:)`.
 struct EndShiftPopup: View {
     @EnvironmentObject private var state: AppState
@@ -323,7 +323,6 @@ struct EndShiftPopup: View {
     let end: (String?) -> Void
 
     @State private var reason = ""
-    @State private var missing = false
     /// Beim Öffnen festgehalten, damit die Frage nicht mitten im Lesen verschwindet.
     @State private var opened = Date()
 
@@ -361,8 +360,8 @@ struct EndShiftPopup: View {
             }
             if early { why.padding(.top, 20) }
             PopupKeys(title: T("Beenden"), tone: .stop, busy: state.busyShift) {
-                if early && reason.isEmpty { Haptics.notify(.warning); withAnimation(.schifta) { missing = true }; return }
-                end(early ? reason : nil)
+                // Der Grund ist freiwillig: „Beenden" beendet immer beim ersten Tipp (Stefan, 31.12.2026, 23:09: „geht immer noch nicht").
+                end(early && !reason.isEmpty ? reason : nil)
                 close()
             }
             .padding(.top, early ? 14 : 22)
@@ -370,14 +369,13 @@ struct EndShiftPopup: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// Warum früher: vier gleich große Felder. Fehlt der Grund, steht das in Rot darüber.
+    /// Warum früher, freiwillig: vier gleich große Felder, noch ein Tipp nimmt die Wahl zurück.
     private var why: some View {
         VStack(spacing: 8) {
-            if missing { Text(T("Wähle kurz den Grund.")).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).padding(.bottom, 2).transition(.opacity) }
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                 ForEach(reasons, id: \.0) { r in
                     let on = reason == r.0
-                    Button { Haptics.select(); withAnimation(.schifta) { reason = r.0; missing = false } } label: {
+                    Button { Haptics.select(); withAnimation(.schifta) { reason = on ? "" : r.0 } } label: {
                         HStack(spacing: 6) {
                             if on { Image(systemName: "checkmark").font(.mark(12, .heavy)).transition(.scale.combined(with: .opacity)) }
                             Text(r.1).font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.7)

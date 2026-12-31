@@ -244,7 +244,7 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("chat.search")} aria-label={tr("chat.search")} />
           </label>
-          {conversations.length === 0 && <EmptyState title={tr("chat.noMembers")} icon="chat" />}
+          {conversations.length === 0 && <EmptyState title={tr("chat.noMembers")} />}
           <OpenReports s={safety} />
           {ann && (ann.lead || ann.items.length > 0) && !q && (
             <ul>

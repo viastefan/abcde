@@ -183,7 +183,7 @@ fun TimesheetPage(vm: MainViewModel, isLead: Boolean = false, onClose: () -> Uni
                     }
                 }
                 VSpace(12.dp)
-                if (inMonth.isEmpty()) EmptyState(stringResource(R.string.timesheet_empty), icon = R.drawable.i3d_uhr)
+                if (inMonth.isEmpty()) EmptyState(stringResource(R.string.timesheet_empty))
                 else Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     inMonth.forEach { s ->
                         // Ein Tipp öffnet die Schicht: darunter das Protokoll mit Prüfzeichen als PDF (Stefan, 31.12.2026, 02:39), wie am iPhone.

@@ -64,6 +64,8 @@ import de.schifta.app.ui.home.PlannedDayCard
 import de.schifta.app.ui.MainViewModel
 import de.schifta.app.ui.aven.AvenBar
 import de.schifta.app.ui.chat.ChatListScreen
+import de.schifta.app.ui.components.LocalNello
+import de.schifta.app.ui.components.NelloWay
 import de.schifta.app.ui.components.Avatar
 import de.schifta.app.ui.components.CardShape
 import de.schifta.app.ui.components.EmptyState
@@ -116,7 +118,6 @@ fun OverviewScreen(
             }
         }
     }
-    var dayDone by rememberSaveable { mutableStateOf(false) }
     ResourceList(vm.overview, title = null, onRefresh = { vm.refreshHome(isLead = true) }) { overview ->
         item(key = "head") {
             Column(Modifier.padding(top = 12.dp, bottom = 12.dp)) { HomeHeader(vm, profile, onSettings, onInbox, plus = plus) }
@@ -124,8 +125,8 @@ fun OverviewScreen(
         // Reihenfolge wie auf dem iPhone: Heute, Aufgaben, Schnellzugriff, wer gerade arbeitet.
         // Wer fehlt oder abgesagt hat, steht vor allem anderen (Stefan, 31.12.2026, 10:48).
         item(key = "ausfall") { AusfallSection(vm, onChat) }
-        item(key = "shift") { Column { ShiftSection(vm, onAddSite = { onArea(Area.OBJECTS) }, onSpecial = { onArea(Area.SPECIAL) }, onTasks = onTasks, onPlan = onPlan, onDayDone = { dayDone = it }); AvenBar(onAven, Modifier.padding(top = 10.dp)) } }
-        if (!dayDone) item(key = "tasks") { Column(Modifier.padding(top = 22.dp)) { TasksPeek(vm, isLead = true, onTasks) } }
+        item(key = "shift") { Column { ShiftSection(vm, onAddSite = { onArea(Area.OBJECTS) }, onSpecial = { onArea(Area.SPECIAL) }, onPlan = onPlan); AvenBar(onAven, Modifier.padding(top = 10.dp)) } }
+        item(key = "tasks") { Column(Modifier.padding(top = 22.dp)) { TasksPeek(vm, isLead = true, onTasks) } }
         item(key = "quick") {
             Column(Modifier.padding(top = 22.dp)) {
                 QuickAccess(listOf(Area.WALK, Area.ABSENCES, Area.MATERIALS, Area.INCIDENTS, Area.COMPLAINTS, Area.FORMS, Area.PLANNING, Area.APPROVALS, Area.CONTRACTS, Area.INVOICES, Area.DOCUMENTS, Area.EARNINGS, Area.INSPECTIONS, Area.KEYS), onArea)
@@ -376,8 +377,12 @@ fun SitesScreen(vm: MainViewModel, myEmail: String, plus: @Composable () -> Unit
         val sites = data.company?.sites.orEmpty().filter { it.name.isNotBlank() }.sortedBy { it.name.lowercase() }
         if (sites.isEmpty()) {
             item(key = "empty") {
-                EmptyState(stringResource(R.string.no_site_yet), icon = R.drawable.i3d_objekte, say = listOf(stringResource(R.string.say_site)))
-                PrimaryButton(stringResource(R.string.add_site), onNew)
+                val nello = LocalNello.current
+                val say = stringResource(R.string.say_site)
+                EmptyState(
+                    stringResource(R.string.no_site_yet),
+                    ways = listOfNotNull(NelloWay(stringResource(R.string.add_site), onNew), nello?.let { open -> NelloWay(stringResource(R.string.way_nello)) { open(say) } }),
+                )
             }
         }
         items(sites.size, key = { "s-" + (sites[it].id ?: sites[it].name) }) { i ->

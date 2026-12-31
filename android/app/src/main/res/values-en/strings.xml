@@ -272,7 +272,7 @@
     <string name="reply_to">Replying to %1$s</string>
     <string name="reply_self">Replying to yourself</string>
     <string name="reply_cancel">Cancel reply</string>
-    <string name="you">You</string>
+    <string name="you">Me</string>
     <string name="voice_record">Record a voice message</string>
     <string name="voice_message">Voice message</string>
     <string name="voice_on">Recording</string>
@@ -644,7 +644,7 @@
     <string name="far_t_go">You can start.</string>
     <string name="far_t_wait">Your manager is looking at it.</string>
     <string name="far_ask">What is going on?</string>
-    <string name="far_you">You</string>
+    <string name="far_you">Me</string>
     <string name="far_lead">Your manager</string>
     <string name="far_change">Change</string>
     <string name="far_a_way">I am still on my way</string>
@@ -1069,4 +1069,7 @@
     <string name="say_site">Add the site Sommer Practice</string>
     <string name="land_by_n">For example Nuremberg, Fürth, Erlangen</string>
     <string name="land_by_a">With the Peace Festival on 8 August</string>
+    <string name="way_task">Create a task</string>
+    <string name="way_stock">Report supplies</string>
+    <string name="way_nello">Create with Nello</string>
 </resources>

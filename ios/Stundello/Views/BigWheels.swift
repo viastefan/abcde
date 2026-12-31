@@ -71,16 +71,17 @@ struct BigWheel<ID: Hashable, Row: View>: View {
     let say: (ID) -> String
     @ViewBuilder let row: (ID) -> Row
 
-    /// Platz links, in den sich die Nachbarn zurückziehen; dort steht auch der Pfeil.
+    /// Platz links, in den sich die Nachbarn zurückziehen; dort steht auch der Pfeil (oder Nello, siehe NelloEmpty).
     static var lead: CGFloat { 38 }
+    var lead: CGFloat
 
     @State private var needle = WheelNeedle()
     @Environment(\.accessibilityReduceMotion) private var still
     @Environment(\.layoutDirection) private var direction
 
-    init(ids: [ID], at: Binding<ID>, rowHeight: CGFloat = 64, height: CGFloat = 384, bow: CGFloat = 14, tilt: Double = 0, arrow: Bool = false,
+    init(ids: [ID], at: Binding<ID>, rowHeight: CGFloat = 64, height: CGFloat = 384, bow: CGFloat = 14, tilt: Double = 0, arrow: Bool = false, lead: CGFloat = BigWheel.lead,
          tap: ((ID) -> Void)? = nil, say: @escaping (ID) -> String, @ViewBuilder row: @escaping (ID) -> Row) {
-        self.ids = ids; _at = at; self.rowHeight = rowHeight; self.height = height; self.bow = bow; self.tilt = tilt; self.arrow = arrow
+        self.ids = ids; _at = at; self.rowHeight = rowHeight; self.height = height; self.bow = bow; self.tilt = tilt; self.arrow = arrow; self.lead = lead
         self.tap = tap; self.say = say; self.row = row
     }
 
@@ -90,7 +91,7 @@ struct BigWheel<ID: Hashable, Row: View>: View {
             LazyVStack(spacing: 0) {
                 ForEach(ids, id: \.self) { id in
                     row(id)
-                        .padding(.leading, Self.lead)
+                        .padding(.leading, lead)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .frame(height: step)
                         .contentShape(Rectangle())
