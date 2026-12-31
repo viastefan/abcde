@@ -8,6 +8,7 @@ import { recordProtocol, type ProtocolKind } from "@/lib/protocol";
 import { currentUser } from "@/lib/session";
 import { TEMPLATES, fillTemplate, prefillValues } from "@/lib/templates";
 import type { Company, StoredUser } from "@/lib/types";
+import { saveEmployment } from "@/lib/wages";
 
 type Ctx = { me: StoredUser; company: Company; lead: boolean };
 const no = (error: string, status = 400) => NextResponse.json({ error }, { status });
@@ -87,7 +88,7 @@ export async function POST(req: Request) {
   return NextResponse.json({ agreement: await view(a, mine) }, { status: 201 });
 }
 
-/** sign | change | decline | withdraw. Immer mit der Fassung, die man gerade liest. */
+/** sign | paper | change | decline | withdraw. Immer mit der Fassung, die man gerade liest. */
 export async function PATCH(req: Request) {
   const c = await context();
   if (c instanceof Response) return c;
@@ -126,6 +127,20 @@ export async function PATCH(req: Request) {
     await saveAgreement(a);
     await log(c, a, "agreement.sign", `Unterschrieben: ${a.title}, Fassung ${a.version}, ${name}`);
     await tell(c, a, other, done ? "Vertrag ist fertig unterschrieben" : `${name} hat unterschrieben`, done ? `${a.title}. Das PDF mit beiden Unterschriften liegt in deinen Dokumenten.` : `${a.title}. Jetzt fehlt noch deine Unterschrift.`);
+  } else if (body.action === "paper") {
+    // Von Hand unterschrieben: das vermerkt nur die Leitung, und nur bei Verträgen, die Papier brauchen (J2).
+    if (mine !== "company") return no("Das vermerkt deine Leitung.", 403);
+    if (!paperNote(a.title, a.text, a.limited)) return no("Dieser Vertrag wird in der App unterschrieben.");
+    a.status = "signed";
+    step("signed", "Auf Papier");
+    await saveAgreement(a);
+    await log(c, a, "agreement.sign", `Auf Papier unterschrieben: ${a.title}`);
+    if (a.terms && a.person.role === "worker") {
+      // Gilt schon ein Vertrag oder ein anderer Satz, bleibt alles, wie es ist: das ändert nur eine Vertragsänderung.
+      const e = await saveEmployment(c.company, c.me, { email: a.person.email, ...a.terms, mode: "manuell" }).catch(() => null);
+      if (e) await recordProtocol(a.companyId, { kind: "employment.manual", actorEmail: c.me.email, actorName: c.me.name, summary: `Arbeitsvertrag für ${e.email} vom Papier übernommen: ${e.hourlyRate.toLocaleString("de-DE", { style: "currency", currency: "EUR" })} je Stunde, ${e.kind}`, refType: "employment", refId: e.email, digest: e.termsDigest });
+    }
+    await tell(c, a, other, "Dein Vertrag ist unterschrieben", `${a.title}, auf Papier.`);
   } else if (body.action === "change") {
     const text = withoutSignLines(typeof body.text === "string" ? body.text.slice(0, 40_000) : "");
     const note = str(body.note, 500);

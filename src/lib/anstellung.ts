@@ -94,6 +94,7 @@ async function losschicken(companyId: string, mail: string, token: string, a: An
     await meldeAngebot(e, !draft);
   }
   const id = vertragId(token);
+  if (draft && a.befristet && a.stundenlohn) draft.terms = { hourlyRate: a.stundenlohn, kind: ART_NAME[a.art], ...(a.stundenJeWoche ? { hoursPerWeek: a.stundenJeWoche } : {}), ...(a.beginn ? { startDate: a.beginn } : {}) };
   if (draft && !(await readAgreement(companyId, id))) await sendAgreement({ id, company, from: "company", sender: von, boss: von, person: { email: mail, name: account.name || mail, role: "worker" }, draft });
 }
 

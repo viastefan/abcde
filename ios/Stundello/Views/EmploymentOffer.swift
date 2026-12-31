@@ -255,6 +255,13 @@ struct EmploymentOfferSheet: View {
             b = ["title": "Arbeitsvertrag " + kind + " " + name + (limited ? ", befristet" : ""), "fileId": uploaded?.id ?? ""]
         }
         b["limited"] = limited
+        // Befristet: gilt für den Lohn, sobald die Leitung die Unterschrift auf Papier vermerkt.
+        if limited, let r = rateValue {
+            var t: [String: Any] = ["hourlyRate": r, "kind": kind]
+            if let h = hoursValue { t["hoursPerWeek"] = h }
+            if starts { t["startDate"] = Fmt.dayKey(start) }
+            b["terms"] = t
+        }
         if paper == .template, !site.isEmpty { b["siteName"] = site }
         return b
     }

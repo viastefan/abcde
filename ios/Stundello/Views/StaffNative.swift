@@ -270,7 +270,10 @@ struct StaffView: View {
     }
     private func remind() {
         loading = "erinnern"
-        Task { if await model.call(state, ["action": "remind"]) != nil { state.notice = T("Erinnerung ist raus.") }; loading = nil }
+        Task {
+            if let r = await model.call(state, ["action": "remind"]) { state.notice = r.sent == 0 ? T("Es gibt gerade niemanden zu erinnern.") : T("Erinnerung ist raus.") }
+            loading = nil
+        }
     }
     private func export() {
         loading = "csv"
@@ -488,6 +491,7 @@ private struct StaffPolicySheet: View {
     @State private var phone = ""
     @State private var ends = false
     @State private var until = Calendar.current.date(byAdding: .year, value: 1, to: Date()) ?? Date()
+    @State private var sure = false
 
     var body: some View {
         FootScroll {
@@ -513,7 +517,12 @@ private struct StaffPolicySheet: View {
             }
             .disabled(name.trimmingCharacters(in: .whitespaces).count < 2)
             if let id = draft.policy?.id {
-                Button { Task { if await model.call(state, ["action": "policyDrop", "id": id]) != nil { dismiss() } } } label: { Text(T("Entfernen")).font(Typo.strong).foregroundStyle(Palette.danger).frame(minHeight: 40) }.buttonStyle(PressStyle())
+                Button { Haptics.tap(); sure = true } label: { Text(T("Entfernen")).font(Typo.strong).foregroundStyle(Palette.danger).frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle()) }
+                    .buttonStyle(PressStyle()).disabled(model.busy)
+                    .confirmationDialog(T("Versicherung entfernen?"), isPresented: $sure, titleVisibility: .visible) {
+                        Button(T("Entfernen"), role: .destructive) { Task { if await model.call(state, ["action": "policyDrop", "id": id]) != nil { dismiss() } } }
+                        Button(T("Abbrechen"), role: .cancel) {}
+                    }
             }
         }
         .scrollDismissesKeyboard(.interactively)

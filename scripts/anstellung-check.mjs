@@ -102,6 +102,16 @@ step("Befristet: kein Angebot zum Tippen, Vertrag nur auf Papier", b3.status ===
 const nein = await call("PATCH", "/api/agreements", cemC, { id: c1.vertraege[0].id, version: 1, action: "sign", image: png });
 step("Befristet lässt sich nicht online unterschreiben", nein.status === 409, nein.data);
 
+const cv = c1.vertraege[0].id;
+step("Kraft kann Papier nicht selbst abhaken", (await call("PATCH", "/api/agreements", cemC, { id: cv, version: 1, action: "paper" })).status === 403);
+step("Ohne Papier-Unterschrift startet nichts", (await call("POST", "/api/shifts", cemC, { label: "Praxis Sommer" })).status === 409);
+const pp = await call("PATCH", "/api/agreements", chef, { id: cv, version: 1, action: "paper" });
+step("Leitung vermerkt die Unterschrift auf Papier", pp.status === 200 && pp.data.agreement.status === "signed", pp.data);
+const c2 = (await call("GET", "/api/employment", cemC)).data;
+step("Danach gilt der Lohn aus dem Papiervertrag", c2.employment?.status === "manuell" && c2.employment.hourlyRate === 15 && c2.fertig === true, c2);
+step("Und die Schicht startet", [200, 201].includes((await call("POST", "/api/shifts", cemC, { label: "Praxis Sommer" })).status));
+step("Normaler Vertrag geht nicht als Papier durch", (await call("PATCH", "/api/agreements", chef, { id: b1.data.vertraege[0].id, version: 1, action: "paper" })).status === 400);
+
 /* 4. Eigenes PDF */
 const dana = mail("dana");
 await call("POST", "/api/admin/members", chef, { name: "Dana Wolf", email: dana });
@@ -114,6 +124,8 @@ const d1 = await call("POST", "/api/agreements", chef, { to: dana, title: "Arbei
 step("PDF geht zum Unterschreiben raus", d1.status === 201 && d1.data.agreement.file?.name === "Vertrag.pdf", d1.data);
 step("Fremde Datei geht nicht", (await call("POST", "/api/agreements", chef, { to: dana, title: "X", fileId: crypto.randomUUID(), limited: false })).status === 400);
 await call("PATCH", "/api/agreements", danaC, { id: d1.data.agreement.id, version: 1, action: "sign", image: png });
+const danaNach = (await call("GET", `/api/agreements/pdf?id=${d1.data.agreement.id}`, danaC));
+step("PDF enthält Vertrag und Unterschriftenblatt", danaNach.data.length > pdfBytes.length * 0.75, String(danaNach.data.length));
 const wartet = await call("POST", "/api/shifts", danaC, { label: "Praxis Sommer" });
 step("Person hat unterschrieben: Sperre nennt die Leitung", wartet.status === 409 && /deiner Leitung/.test(wartet.data.error), wartet.data);
 

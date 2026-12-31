@@ -301,7 +301,7 @@ struct SiteDocsSection: View {
         case "signed": return T("Unterschrieben")
         case "declined": return T("Abgelehnt")
         case "withdrawn": return T("Zurückgezogen")
-        default: return a.myTurn ? T("Du bist dran") : T("Offen")
+        default: return a.paper != nil ? T("Auf Papier unterschreiben") : a.myTurn ? T("Du bist dran") : T("Offen")
         }
     }
 
