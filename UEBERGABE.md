@@ -5,6 +5,16 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., morgens (Nello in 3D, KI-Seite, Funktionen, Handy-Menü; NICHT live)
+
+- **Nello ist eine bewegte 3D-Figur** (`src/lib/nello3d.ts`, Bauteil `NelloRaum.tsx`). Netze und Bilder liegen in `public/media/nello` und kommen aus den freigestellten Bildern über `python3 scripts/nello-netz.py`. Fünf Figuren: weiß, Anzug, Hut, Schürze, Wagen. Regeln von Stefan: genau zwei schwarze Augen, **nie ein Mund**, kein Kasten um die Figur, ruhig schweben. Spricht, hört oder lädt er, ist das Zeichen die blaue Welle (`NelloSeide`), in Beispielgesprächen steht nur die Welle. Laden: `NelloDenkt` („Schaut in den Plan", Welle wird zu drei Punkten, Silber läuft durch).
+- **KI-Seite:** mit jedem Satz im Kopf dreht Nello sich in ein anderes Kostüm; im Film ab Schritt zwei und bei den drei Rollen stehen die Kostüme. Play-Taste klein rechts unten.
+- **Funktionen:** echte freigestellte Geräte, am Türschild eine echte Hand mit Telefon (`public/media/neu/geraete`, auf dem Display die wirkliche Seite `/r/muster`), „Im Büro am Rechner" als großes Fenster, links und oben Luft, rechts und unten angeschnitten (`NeuRechner.tsx`). Ändert sich `/r/…`, die Bilder `hand*.webp` neu machen.
+- **Handy-Menü** neu und bildschirmfüllend (`NeuMenue.tsx`), Unterseiten schieben sich herein, Sprachen direkt zum Tippen. Die Seite hinter dem Raum-Schild ist ohne Blau.
+- **Regeln dazu:** kein Schildchen über der H1; keine harten weißen Kanten zwischen Kopf und nächstem Abschnitt, sie fließen; Abstand zwischen allen Abschnitten gleich (`--ab`); Bildfelder in Kästen 6px Rand; h3 zu Text am Handy 4px; Zeichen grau und eingelassen; nichts hält das Scrollen fest; Größen nie über CSS `zoom` (iPhone ignoriert es im Kopf); echte Geräte statt Zeichnungen.
+- **Vor main oder live:** Produktions-Build und Bilder vom Nello-Bereich (1440 und 390 px) an Stefan. Am 31.12. geschickt.
+- **Offen:** die übrigen Unterseiten im neuen Stil (Baukasten `Seite.tsx`), danach `/neu/x` auf die echten Adressen umleiten; ElevenLabs-Guthaben ist leer, neue Bilder daher nur aus eigenen Fotos.
+
 ## Stand 31.12., später in der Nacht (Tropfen, Docs, Logo, Handy-Bildschirm; NICHT live)
 
 - **Tropfen** (`src/lib/tropfen.ts`): Farbe zurückgenommen (Bilder leicht entsättigt, Rand kühles Grau statt Blau, Schatten grau), dafür mehr Körper: Licht über die ganze Wölbung (`kugel`), gebogenes Fensterlicht oben links, gebündeltes Licht unten rechts, stärkere Brechung.
