@@ -1,0 +1,473 @@
+   ▲ Next.js 15.5.29
+   - Local:        http://localhost:3113
+   - Network:      http://0.0.0.0:3113
+   - Experiments (use with caution):
+     · staleTimes
+
+ ✓ Starting...
+ ✓ Ready in 1493ms
+ ○ Compiling /middleware ...
+ ✓ Compiled /middleware in 578ms (117 modules)
+ ○ Compiling /api/version ...
+ ✓ Compiled /api/version in 1518ms (312 modules)
+ GET /api/version 200 in 1690ms
+ ○ Compiling /api/auth/demo ...
+ ✓ Compiled /api/auth/demo in 2.1s (691 modules)
+ POST /api/auth/demo 200 in 2660ms
+ ○ Compiling /api/company ...
+ ✓ Compiled /api/company in 1582ms (937 modules)
+ GET /api/company 200 in 2142ms
+ ○ Compiling /api/profile ...
+ ✓ Compiled /api/profile in 574ms (981 modules)
+ GET /api/profile 200 in 819ms
+ ○ Compiling /api/shifts ...
+ ✓ Compiled /api/shifts in 1307ms (1193 modules)
+ GET /api/shifts 200 in 1677ms
+ ✓ Compiled /api/tasks in 444ms (1205 modules)
+ GET /api/tasks 200 in 665ms
+ ✓ Compiled /api/schedule in 278ms (1208 modules)
+ GET /api/schedule 200 in 444ms
+ ○ Compiling /api/sites ...
+ ✓ Compiled /api/sites in 567ms (1212 modules)
+ GET /api/sites 200 in 815ms
+ ✓ Compiled /api/notifications in 235ms (1215 modules)
+ GET /api/notifications 200 in 350ms
+ GET /api/notifications?box=inbox 200 in 58ms
+ ✓ Compiled /api/admin/overview in 245ms (1217 modules)
+ GET /api/admin/overview 200 in 538ms
+ ✓ Compiled /api/admin/calendar in 257ms (1219 modules)
+ GET /api/admin/calendar 200 in 479ms
+ ✓ Compiled /api/ausfall in 287ms (1223 modules)
+ GET /api/ausfall 200 in 596ms
+ ✓ Compiled /api/greeting in 307ms (1226 modules)
+ GET /api/greeting 200 in 618ms
+ ✓ Compiled /api/wissen in 308ms (1229 modules)
+ GET /api/wissen 200 in 665ms
+ ✓ Compiled /api/region in 354ms (1231 modules)
+ GET /api/region 200 in 530ms
+ ✓ Compiled /api/chat in 404ms (1237 modules)
+ GET /api/chat 200 in 644ms
+ ○ Compiling /api/ai/ask ...
+ ✓ Compiled /api/ai/ask in 864ms (1284 modules)
+ GET /api/ai/ask 200 in 1305ms
+ ✓ Compiled /api/connectors in 317ms (1287 modules)
+ GET /api/connectors 200 in 438ms
+ ✓ Compiled /api/connectors/activity in 298ms (1289 modules)
+ GET /api/connectors/activity 200 in 411ms
+ ✓ Compiled /api/company/tarif in 305ms (1293 modules)
+ GET /api/company/tarif 200 in 452ms
+ ✓ Compiled /api/staff in 382ms (1300 modules)
+ GET /api/staff 200 in 799ms
+ ✓ Compiled /api/keys in 321ms (1302 modules)
+ GET /api/keys 200 in 472ms
+ ✓ Compiled /api/devices in 337ms (1306 modules)
+ GET /api/devices 200 in 473ms
+ ✓ Compiled /api/materials in 322ms (1308 modules)
+ GET /api/materials 200 in 430ms
+ ✓ Compiled /api/forms in 327ms (1310 modules)
+ GET /api/forms 200 in 456ms
+ ✓ Compiled /api/incidents in 377ms (1313 modules)
+ GET /api/incidents 200 in 501ms
+ ✓ Compiled /api/complaints in 371ms (1315 modules)
+ GET /api/complaints 200 in 498ms
+ ✓ Compiled /api/absences in 361ms (1318 modules)
+ GET /api/absences 200 in 566ms
+ ✓ Compiled /api/corrections in 358ms (1320 modules)
+ GET /api/corrections 200 in 535ms
+ ✓ Compiled /api/admin/corrections in 465ms (1322 modules)
+ GET /api/admin/corrections 200 in 642ms
+ ✓ Compiled /api/services in 470ms (1326 modules)
+ GET /api/services 200 in 652ms
+ ✓ Compiled /api/onsite in 485ms (1328 modules)
+ GET /api/onsite?site=Praxis%20Dr.%20Sommer 200 in 636ms
+ ✓ Compiled /api/rooms in 469ms (1330 modules)
+ GET /api/rooms?only=Praxis%20Dr.%20Sommer 404 in 622ms
+ ○ Compiling /api/ratings ...
+ ✓ Compiled /api/ratings in 531ms (1334 modules)
+ GET /api/ratings 200 in 716ms
+ ✓ Compiled /api/documents in 497ms (1336 modules)
+ GET /api/documents 200 in 630ms
+ ✓ Compiled /api/contracts in 479ms (1338 modules)
+ GET /api/contracts 200 in 614ms
+ ✓ Compiled /api/invoices in 483ms (1340 modules)
+ GET /api/invoices 200 in 587ms
+ ✓ Compiled /api/timesheet in 483ms (1342 modules)
+ GET /api/timesheet 200 in 798ms
+ ○ Compiling /api/agreements ...
+ ✓ Compiled /api/agreements in 550ms (1344 modules)
+ GET /api/agreements 200 in 686ms
+ ○ Compiling /api/employment ...
+ ✓ Compiled /api/employment in 675ms (1346 modules)
+ GET /api/employment 200 in 930ms
+ ○ Compiling /api/protection ...
+ ✓ Compiled /api/protection in 665ms (1348 modules)
+ GET /api/protection 200 in 1254ms
+ ○ Compiling /api/autopilot ...
+ ✓ Compiled /api/autopilot in 1260ms (1350 modules)
+ GET /api/autopilot 200 in 1473ms
+ ○ Compiling /api/live ...
+ ✓ Compiled /api/live in 517ms (1352 modules)
+ GET /api/live 200 in 600ms
+ ○ Compiling /api/object-icon ...
+ ✓ Compiled /api/object-icon in 597ms (1357 modules)
+ GET /api/object-icon 200 in 694ms
+ ○ Compiling /api/walkthroughs ...
+ ✓ Compiled /api/walkthroughs in 543ms (1360 modules)
+ GET /api/walkthroughs 200 in 669ms
+ ○ Compiling /api/focus ...
+ ✓ Compiled /api/focus in 646ms (1363 modules)
+ GET /api/focus 200 in 757ms
+ ○ Compiling /api/wages ...
+ ✓ Compiled /api/wages in 838ms (1365 modules)
+ GET /api/wages 200 in 1203ms
+ POST /api/auth/demo 200 in 3236ms
+ ○ Compiling /api/auth/me ...
+ ✓ Compiled /api/auth/me in 17.5s (691 modules)
+ GET /api/auth/me 200 in 18381ms
+ ○ Compiling /api/company ...
+ ✓ Compiled /api/company in 17.6s (743 modules)
+ GET /api/company 200 in 21411ms
+ ○ Compiling /api/live ...
+ ✓ Compiled /api/timesheet in 24.8s (745 modules)
+ ✓ Compiled (771 modules)
+ GET /api/timesheet?day=2026-12-31 200 in 27517ms
+ GET /api/sites 200 in 27518ms
+ GET /api/connectors 200 in 27518ms
+ GET /api/admin/overview 200 in 27519ms
+ ○ Compiling /api/tasks ...
+ ✓ Compiled /api/connectors/wishes in 46.2s (772 modules)
+ ✓ Compiled in 1864ms (1230 modules)
+ GET /api/sites/fresh 200 in 25879ms
+ GET /api/connectors/activity 200 in 17835ms
+ GET /api/connectors/wishes 200 in 17857ms
+ GET /api/rooms?today=1 200 in 26283ms
+ GET /api/rooms?only=B%C3%BCro%20am%20Stadtpark&today=1 200 in 17971ms
+ GET /api/notifications?box=inbox&limit=12 200 in 517ms
+ ○ Compiling /api/admin/times ...
+ ✓ Compiled /api/admin/times in 1094ms (1232 modules)
+ GET /api/chat 200 in 1532ms
+ GET /api/admin/overview 200 in 9550ms
+ GET /api/admin/times 200 in 1876ms
+ GET /api/timesheet?day=2026-12-31 200 in 23596ms
+ GET /api/ausfall 200 in 23777ms
+ GET /api/company 200 in 6170ms
+ GET /api/schedule 200 in 6184ms
+ GET /api/notifications?box=inbox&limit=20 200 in 6185ms
+ GET /api/tasks 200 in 8152ms
+ GET /api/shifts 200 in 8161ms
+ GET /api/admin/overview 200 in 13143ms
+ GET /api/shifts 200 in 25804ms
+ GET /api/notifications?box=inbox&limit=12 200 in 2141ms
+ GET /api/chat 200 in 22076ms
+ GET /api/live?who=1 200 in 6054ms
+ GET /api/company 200 in 6897ms
+ ○ Compiling /api/admin/invitations ...
+ GET /api/chat 200 in 6575ms
+ GET /api/ausfall 200 in 10040ms
+ GET /api/admin/overview 200 in 10142ms
+ GET /api/admin/times 200 in 4441ms
+ ✓ Compiled /api/admin/invitations in 14s (1184 modules)
+ ○ Compiling /api/auth/me ...
+ ✓ Compiled /api/auth/me in 4.9s (990 modules)
+ GET /api/auth/me 200 in 10183ms
+ ○ Compiling /api/rooms ...
+ ✓ Compiled /api/connectors/activity in 7.6s (994 modules)
+ ✓ Compiled (822 modules)
+ GET /api/auth/me 200 in 13381ms
+ ○ Compiling /api/sites/fresh ...
+ GET /api/connectors/activity 200 in 16714ms
+ GET /api/rooms?at=Praxis%20Dr.%20Sommer&today=1 200 in 19337ms
+ GET /api/connectors 200 in 19339ms
+ GET /api/admin/overview 200 in 19365ms
+ GET /api/sites 200 in 19344ms
+ ✓ Compiled /api/sites/fresh in 6.3s (553 modules)
+ GET /api/auth/me 200 in 8395ms
+ ○ Compiling /api/connectors/wishes ...
+ GET /api/sites/fresh 200 in 11681ms
+ GET /api/autopilot 200 in 19173ms
+ GET /api/timesheet?day=2026-12-31 200 in 19132ms
+ GET /api/connectors 200 in 19182ms
+ GET /api/admin/overview 200 in 19177ms
+ GET /api/sites 200 in 19183ms
+ ✓ Compiled /api/connectors/wishes in 8.4s (766 modules)
+ ✓ Compiled /api/company in 5ms (766 modules)
+ ✓ Compiled in 1ms (1027 modules)
+ ○ Compiling /api/admin/invitations ...
+ ✓ Compiled /api/admin/invitations in 5.7s (1022 modules)
+ ✓ Compiled (1051 modules)
+ GET /api/chat 200 in 16922ms
+ POST /api/ai/ask 200 in 16534ms
+ GET /api/admin/invitations 200 in 18677ms
+ GET /api/shifts 200 in 7182ms
+ GET /api/notifications?box=inbox&limit=20 200 in 10832ms
+ GET /api/schedule 200 in 10835ms
+ GET /api/tasks 200 in 26332ms
+ GET /api/company 200 in 27645ms
+ GET /api/live?who=1 200 in 27665ms
+ GET /api/auth/me 200 in 10222ms
+ GET /api/connectors/activity 200 in 1830ms
+ GET /api/autopilot 200 in 2298ms
+ GET /api/timesheet?day=2026-12-31 200 in 1830ms
+ GET /api/connectors 200 in 2299ms
+ GET /api/admin/overview 200 in 2300ms
+ GET /api/sites 200 in 2303ms
+ GET /api/notifications?box=inbox&limit=20 200 in 6315ms
+ GET /api/schedule 200 in 6928ms
+ GET /api/company 200 in 19728ms
+ GET /api/live?who=1 200 in 19730ms
+ GET /api/shifts 200 in 19698ms
+ GET /api/tasks 200 in 19838ms
+ GET /api/tasks 200 in 3098ms
+ GET /api/notifications?box=inbox&limit=20 200 in 3096ms
+ GET /api/company 200 in 3097ms
+ GET /api/shifts 200 in 15439ms
+ GET /api/company 200 in 15613ms
+ GET /api/schedule 200 in 3099ms
+ GET /api/auth/me 200 in 653ms
+ GET /api/connectors/activity 200 in 10952ms
+ GET /api/autopilot 200 in 10965ms
+ GET /api/connectors 200 in 10966ms
+ GET /api/admin/overview 200 in 12249ms
+ GET /api/sites 200 in 12251ms
+ GET /api/notifications?box=inbox&limit=20 200 in 9590ms
+ GET /api/schedule 200 in 11063ms
+ GET /api/shifts 200 in 11700ms
+ GET /api/tasks 200 in 11780ms
+ GET /api/live?who=1 200 in 13273ms
+ GET /api/company 200 in 13182ms
+ GET /api/shifts 200 in 2448ms
+ GET /api/schedule 200 in 1830ms
+ GET /api/notifications?box=inbox&limit=20 200 in 1522ms
+ ○ Compiling /api/schedule/detail ...
+ GET /api/company 200 in 4517ms
+ GET /api/tasks 200 in 3213ms
+ GET /api/company 200 in 4177ms
+ GET /api/chat 200 in 3683ms
+ GET /api/chat 200 in 3616ms
+ ✓ Compiled /api/schedule/detail in 33s (1195 modules)
+ GET /api/auth/me 200 in 2978ms
+ GET /api/schedule 200 in 8411ms
+ GET /api/notifications?box=inbox&limit=20 200 in 7175ms
+ GET /api/tasks 200 in 11207ms
+ GET /api/shifts 200 in 11283ms
+ GET /api/live?who=1 200 in 14807ms
+ GET /api/company 200 in 14796ms
+ GET /api/live?who=1 200 in 6157ms
+ GET /api/notifications?box=inbox&limit=20 200 in 5150ms
+ GET /api/schedule 200 in 5186ms
+ GET /api/shifts 200 in 7038ms
+ ○ Compiling /api/chat/safety ...
+ GET /api/tasks 200 in 4909ms
+ ✓ Compiled /api/chat/safety in 4.2s (1179 modules)
+ GET /api/company 200 in 6157ms
+ GET /api/chat 200 in 5586ms
+ GET /api/schedule/detail?email=demo-admin.l@beispiel.de&id=demo-plan-2026-12-31-1930 200 in 7587ms
+ ○ Compiling /api/rooms ...
+ GET /api/chat/safety 200 in 13883ms
+ ✓ Compiled /api/profile/card in 21.7s (993 modules)
+ GET /api/live?who=1 200 in 28959ms
+ GET /api/chat 200 in 25773ms
+ ○ Compiling /api/admin/times ...
+ ✓ Compiled /api/admin/times in 6.8s (1193 modules)
+ GET /api/auth/me 200 in 968ms
+ ○ Compiling /api/timesheet ...
+ ✓ Compiled /api/sites/fresh in 12s (1003 modules)
+ ✓ Compiled in 0ms (1017 modules)
+ ✓ Compiled in 0ms (1017 modules)
+ ✓ Compiled in 1ms (1017 modules)
+ GET /api/notifications?box=inbox&limit=20 200 in 6849ms
+ GET /api/schedule 200 in 7219ms
+ GET /api/shifts 200 in 8039ms
+ GET /api/tasks 200 in 8567ms
+ GET /api/schedule 200 in 1484ms
+ GET /api/company 200 in 9691ms
+ GET /api/live?who=1 200 in 9665ms
+ GET /api/notifications?box=inbox&limit=20 200 in 1524ms
+ GET /api/company 200 in 4077ms
+ GET /api/tasks 200 in 2864ms
+ GET /api/shifts 200 in 3701ms
+ GET /api/company 200 in 6057ms
+ GET /api/chat 200 in 7313ms
+ ○ Compiling /api/admin/invitations ...
+ GET /api/live?who=1 200 in 6141ms
+ GET /api/schedule/detail?email=demo-admin.l@beispiel.de&id=demo-plan-2026-12-31-1930 200 in 7874ms
+ GET /api/chat 200 in 6494ms
+ ✓ Compiled /api/admin/invitations in 52.2s (1017 modules)
+ ✓ Compiled in 1ms (1017 modules)
+ GET /api/company 200 in 3338ms
+ ✓ Compiled in 2ms (1017 modules)
+ ✓ Compiled in 1ms (1017 modules)
+ ✓ Compiled in 1ms (1017 modules)
+ ✓ Compiled (984 modules)
+ GET /api/auth/me 200 in 11615ms
+ GET /api/notifications?box=inbox&limit=20 200 in 14855ms
+ GET /api/schedule 200 in 15053ms
+ ○ Compiling /api/sites ...
+ GET /api/shifts 200 in 16890ms
+ GET /api/company 200 in 9363ms
+ GET /api/tasks 200 in 20830ms
+ GET /api/live?who=1 200 in 20903ms
+ GET /api/live?who=1 200 in 6006ms
+ ✓ Compiled /api/sites in 8.5s (988 modules)
+ GET /api/notifications?box=inbox&limit=20 200 in 7177ms
+ GET /api/schedule 200 in 7347ms
+ GET /api/sites 200 in 16305ms
+ GET /api/tasks 200 in 8824ms
+ GET /api/company 200 in 10994ms
+ ○ Compiling /api/schedule/detail ...
+ GET /api/shifts 200 in 16851ms
+ GET /api/company 200 in 24465ms
+ GET /api/chat 200 in 19112ms
+ ✓ Compiled /api/ai/fill in 21.6s (991 modules)
+ ○ Compiling /api/objects ...
+ ✓ Compiled /api/objects in 35.9s (1211 modules)
+ GET /api/onsite?site=Praxis%20Dr.%20Sommer 200 in 13985ms
+ GET /api/company 200 in 3102ms
+ GET /api/sites 200 in 3114ms
+ ○ Compiling /api/documents ...
+ GET /api/sites 200 in 1579ms
+ GET /api/onsite?site=Kita%20Sonnenhof 200 in 1579ms
+ GET /api/rooms?site=Kita%20Sonnenhof 200 in 1578ms
+ ✓ Compiled /api/documents in 2.3s (802 modules)
+ ○ Compiling /api/auth/me ...
+ ✓ Compiled /api/auth/me in 7.4s (804 modules)
+ GET /api/auth/me 200 in 9506ms
+ ○ Compiling /api/sites/fresh ...
+ ✓ Compiled /api/sites/fresh in 1526ms (807 modules)
+ ✓ Compiled (816 modules)
+ GET /api/sites/fresh 200 in 4161ms
+ GET /api/connectors/activity 200 in 4592ms
+ GET /api/autopilot 200 in 5741ms
+ GET /api/rooms?today=1 200 in 4592ms
+ GET /api/connectors 200 in 5742ms
+ GET /api/admin/overview 200 in 5742ms
+ GET /api/sites 200 in 5744ms
+ ○ Compiling /api/schedule ...
+ ✓ Compiled /api/schedule in 870ms (787 modules)
+ ✓ Compiled (1002 modules)
+ GET /api/notifications?box=inbox&limit=20 200 in 16704ms
+ GET /api/schedule 200 in 16977ms
+ GET /api/live?who=1 200 in 17251ms
+ GET /api/tasks 200 in 17252ms
+ GET /api/shifts 200 in 17255ms
+ GET /api/company 200 in 17256ms
+ GET /api/auth/me 200 in 950ms
+ ○ Compiling /api/timesheet ...
+ GET /api/autopilot 200 in 13387ms
+ GET /api/connectors 200 in 13389ms
+ GET /api/admin/overview 200 in 13388ms
+ GET /api/sites 200 in 13653ms
+ ✓ Compiled /api/timesheet in 26.7s (1004 modules)
+ ✓ Compiled (1002 modules)
+ GET /api/auth/me 200 in 774ms
+ GET /api/sites/fresh 200 in 4823ms
+ GET /api/connectors/activity 200 in 5249ms
+ GET /api/autopilot 200 in 10816ms
+ GET /api/timesheet?day=2026-12-31 200 in 4831ms
+ GET /api/connectors 200 in 10820ms
+ GET /api/admin/overview 200 in 10816ms
+ GET /api/sites 200 in 11352ms
+ GET /api/company 200 in 21272ms
+ GET /api/shifts 200 in 21295ms
+ GET /api/notifications?box=inbox&limit=20 200 in 21351ms
+ GET /api/schedule 200 in 21353ms
+ GET /api/tasks 200 in 21355ms
+ GET /api/live?who=1 200 in 21357ms
+ GET /api/auth/me 200 in 2064ms
+ GET /api/company 200 in 339ms
+ GET /api/live?who=1 200 in 4337ms
+ GET /api/tasks 200 in 4130ms
+ GET /api/schedule 200 in 4129ms
+ GET /api/notifications?box=inbox&limit=20 200 in 4129ms
+ GET /api/shifts 200 in 4128ms
+ GET /api/auth/me 200 in 274ms
+ GET /api/sites 200 in 15942ms
+ GET /api/auth/me 200 in 9186ms
+ GET /api/sites/fresh 200 in 3223ms
+ GET /api/connectors/activity 200 in 4404ms
+ GET /api/autopilot 200 in 4405ms
+ GET /api/rooms?today=1 200 in 4459ms
+ GET /api/connectors 200 in 4460ms
+ GET /api/admin/overview 200 in 4537ms
+ GET /api/sites 200 in 4543ms
+ GET /api/notifications?box=inbox&limit=20 200 in 2105ms
+ GET /api/schedule 200 in 2259ms
+ GET /api/shifts 200 in 11781ms
+ GET /api/tasks 200 in 13090ms
+ GET /api/live?who=1 200 in 19959ms
+ GET /api/company 200 in 20038ms
+ GET /api/live?who=1 200 in 18938ms
+ GET /api/shifts 200 in 12136ms
+ GET /api/tasks 200 in 27139ms
+ GET /api/auth/me 200 in 798ms
+ GET /api/autopilot 200 in 12285ms
+ GET /api/connectors 200 in 12740ms
+ GET /api/admin/overview 200 in 12741ms
+ GET /api/sites 200 in 13049ms
+ GET /api/notifications?box=inbox&limit=20 200 in 14858ms
+ GET /api/schedule 200 in 15191ms
+ GET /api/shifts 200 in 15424ms
+ GET /api/tasks 200 in 15426ms
+ GET /api/company 200 in 15467ms
+ GET /api/live?who=1 200 in 15478ms
+ GET /api/auth/me 200 in 7852ms
+ GET /api/live?who=1 200 in 17019ms
+ GET /api/tasks 200 in 17022ms
+ GET /api/schedule 200 in 17023ms
+ GET /api/company 200 in 17036ms
+ GET /api/shifts 200 in 17038ms
+ GET /api/notifications?box=inbox&limit=20 200 in 17040ms
+ GET /api/connectors/activity 200 in 4414ms
+ GET /api/autopilot 200 in 4418ms
+ GET /api/connectors 200 in 4417ms
+ GET /api/admin/overview 200 in 5187ms
+ GET /api/sites 200 in 5187ms
+ GET /api/auth/me 200 in 6336ms
+ GET /api/notifications?box=inbox&limit=20 200 in 1419ms
+ GET /api/schedule 200 in 1582ms
+ GET /api/shifts 200 in 3439ms
+ GET /api/tasks 200 in 3544ms
+ ○ Compiling /api/admin/calendar ...
+ GET /api/schedule 200 in 6488ms
+ GET /api/live?who=1 200 in 20238ms
+ GET /api/company 200 in 22044ms
+ GET /api/live?who=1 200 in 22074ms
+ ✓ Compiled /api/region in 66.9s (992 modules)
+ ✓ Compiled (994 modules)
+ GET /api/auth/me 200 in 3085ms
+ ○ Compiling /api/rooms ...
+ GET /api/autopilot 200 in 13373ms
+ GET /api/connectors 200 in 13375ms
+ GET /api/admin/overview 200 in 13376ms
+ GET /api/sites 200 in 13379ms
+ ✓ Compiled /api/rooms in 22.1s (1002 modules)
+ ✓ Compiled (999 modules)
+ GET /api/notifications?box=inbox&limit=20 200 in 16407ms
+ GET /api/schedule 200 in 16735ms
+ GET /api/tasks 200 in 16748ms
+ GET /api/company 200 in 16749ms
+ GET /api/shifts 200 in 16748ms
+ GET /api/live?who=1 200 in 16553ms
+ GET /api/auth/me 200 in 507ms
+ ○ Compiling /api/sites/fresh ...
+ ✓ Compiled /api/sites/fresh in 2.2s (1002 modules)
+ GET /api/autopilot 200 in 11366ms
+ GET /api/connectors 200 in 11368ms
+ GET /api/admin/overview 200 in 11370ms
+ GET /api/sites 200 in 11391ms
+ ✓ Compiled in 2ms (1004 modules)
+ GET /api/connectors/activity 200 in 2776ms
+ GET /api/timesheet?day=2026-12-31 200 in 2740ms
+ ✓ Compiled in 1ms (1004 modules)
+ ✓ Compiled in 2ms (1004 modules)
+ ✓ Compiled in 1ms (1004 modules)
+ GET /api/auth/me 200 in 22163ms
+ GET /api/live?who=1 200 in 20627ms
+ GET /api/notifications?box=inbox&limit=20 200 in 20726ms
+ GET /api/schedule 200 in 20727ms
+ GET /api/tasks 200 in 20728ms
+ GET /api/shifts 200 in 20728ms
+ ✓ Compiled in 3ms (1004 modules)
+ ✓ Compiled /api/chat in 1ms (1004 modules)
+ GET /api/company 200 in 13939ms
+ ✓ Compiled in 26.9s (1248 modules)
