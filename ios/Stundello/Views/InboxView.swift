@@ -123,17 +123,7 @@ struct InboxView: View {
                 }
             }
             HeadItem(.topBarTrailing) {
-                // Ein Menü statt einer einzelnen Taste: so steht auch der Weg zum Archivierten da.
-                Menu {
-                    if shelf {
-                        Button { flip(false) } label: { Label(T("Zurück zu den Nachrichten"), systemImage: "tray") }
-                    } else {
-                        if unreadCount > 0 { Button { asking = true } label: { Label(T("Alle gelesen"), systemImage: "envelope.open") } }
-                        if items.contains(where: { !$0.isUnread }) { Button { archiveRead() } label: { Label(T("Gelesene archivieren"), systemImage: "archivebox") } }
-                        Button { flip(true) } label: { Label(T("Archiv"), systemImage: "tray.full") }
-                    }
-                } label: { HeadIcon("ellipsis") }
-                .menuOrder(.fixed).accessibilityLabel(T("Mehr"))
+                boxMenu
             }
         }
         .alert(T("Alles als gelesen markieren?"), isPresented: $asking) {
@@ -148,6 +138,20 @@ struct InboxView: View {
             }
             .environmentObject(state).presentationDetents([.medium, .large]).schiftaSheet()
         }
+    }
+
+    /// Ein Menü statt einer einzelnen Taste: so steht auch der Weg zum Archivierten da.
+    private var boxMenu: some View {
+        Menu {
+            if shelf {
+                Button { flip(false) } label: { Label(T("Zurück zu den Nachrichten"), systemImage: "tray") }
+            } else {
+                if unreadCount > 0 { Button { asking = true } label: { Label(T("Alle gelesen"), systemImage: "envelope.open") } }
+                if items.contains(where: { !$0.isUnread }) { Button { archiveRead() } label: { Label(T("Gelesene archivieren"), systemImage: "archivebox") } }
+                Button { flip(true) } label: { Label(T("Archiv"), systemImage: "tray.full") }
+            }
+        } label: { HeadIcon("ellipsis") }
+        .menuOrder(.fixed).accessibilityLabel(T("Mehr"))
     }
 
     /// „1 ganz wichtig" in Rot, „2 dringend" in Gelb, solange davon etwas ungelesen ist.

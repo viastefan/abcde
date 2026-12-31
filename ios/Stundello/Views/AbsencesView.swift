@@ -601,7 +601,7 @@ struct AbsenceDetail: View {
                         VStack(alignment: .leading, spacing: 6) {
                             Text(AbsencesView.range(item)).font(Typo.title).foregroundStyle(Palette.ink)
                             Text(AbsencesView.statusLabel(item.status)).font(Typo.strong).foregroundStyle(Palette.soft)
-                            if let note = item.note, !note.isEmpty { Text(note).font(Typo.body).foregroundStyle(Palette.ink).padding(.top, 4) }
+                            if let note = item.note, !note.isEmpty { Text(note).font(Typo.body).foregroundStyle(Palette.ink).textMenu(note).padding(.top, 4) }
                         }
                         Spacer(minLength: 0)
                         Image((AbsenceKindPick(rawValue: item.kind) ?? .sonstiges).image).resizable().scaledToFit().frame(width: 64, height: 64)

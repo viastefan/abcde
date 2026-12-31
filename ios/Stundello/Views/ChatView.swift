@@ -251,7 +251,8 @@ struct ChatThreadView: View {
     private var canSend: Bool { hasDraft && tooLong == 0 }
     private var trimmedDraft: String { draft.trimmingCharacters(in: .whitespacesAndNewlines) }
 
-    var body: some View {
+    /// Verlauf, Konfetti und Eingabe; Kopf, Blätter und Laden hängen in `body` daran.
+    private var thread: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(spacing: 10) {
@@ -282,6 +283,10 @@ struct ChatThreadView: View {
         .pageBackground()
         .overlay { if let party { ConfettiRain(start: party).ignoresSafeArea().task(id: party) { try? await Task.sleep(for: .seconds(4)); self.party = nil } } }
         .safeAreaInset(edge: .bottom) { foot }
+    }
+
+    var body: some View {
+        thread
         .navigationTitle("")
         .modifier(PageTitleModifier(title: "", fold: AnyView(head)))
         .modifier(RoomNaming(room: person, on: $naming, text: $newName) { named = $0 })

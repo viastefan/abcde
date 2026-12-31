@@ -91,8 +91,8 @@ struct IdeasView: View {
                         Text(T("Deine Nachrichten")).sectionHead()
                         ForEach(items) { w in
                             VStack(alignment: .leading, spacing: 12) {
-                                Text(w.text).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(4).frame(maxWidth: .infinity, alignment: .leading)
-                                if let a = w.antwort, !a.isEmpty { Text(a).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true) }
+                                Text(w.text).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(4).textMenu(w.text).frame(maxWidth: .infinity, alignment: .leading)
+                                if let a = w.antwort, !a.isEmpty { Text(a).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true).textMenu(a) }
                                 if w.status == "abgelehnt" { Text(statusText(w.status)).font(.pt(14, .semibold)).foregroundStyle(Palette.soft) }
                                 else { stages(w.status) }
                             }

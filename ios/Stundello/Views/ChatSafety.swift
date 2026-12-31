@@ -166,7 +166,7 @@ struct ChatReportsSection: View {
                 Card(padding: 18) {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(r.fromName + ": " + ChatSafety.reason(r.reason)).font(Typo.strong).foregroundStyle(Palette.ink)
-                        Text(r.text).font(Typo.body).foregroundStyle(Palette.ink)
+                        Text(r.text).font(Typo.body).foregroundStyle(Palette.ink).textMenu(r.text)
                         Text(T("Gemeldet von %@", r.byName) + (r.note.map { ": " + $0 } ?? "")).font(Typo.small).foregroundStyle(Palette.soft)
                         HStack(spacing: 8) {
                             smallPill(T("Nachricht entfernen"), filled: true) { decide(r, true) }

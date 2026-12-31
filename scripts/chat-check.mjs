@@ -71,6 +71,9 @@ r = await call(chef, "GET", "/api/chat");
 step("Leitung: 1 ungelesen", r.d.conversations.find((c) => c.person.email === M.lena)?.unread === 1);
 r = await call(chef, "PATCH", "/api/chat", { action: "read", with: M.lena });
 step("gelesen gemeldet", r.s === 200 && r.d.marked === 1);
+r = await call(chef, "GET", "/api/notifications?box=inbox&limit=200");
+let hint = (r.d.notifications || []).find((n) => n.kind === "chat.message" && n.ref?.email === M.lena);
+step("Hinweis zum gelesenen Gespräch gilt als gelesen", Boolean(hint?.readAt));
 r = await call(chef, "POST", "/api/chat", { toEmail: M.lena, body: "Ich schaue es mir an.", replyTo: first.id, effect: "konfetti" });
 const answer = r.d.message;
 step("Antwort mit Zitat und Effekt", r.s === 201 && answer.replyTo?.id === first.id && answer.effect === "konfetti");
@@ -137,6 +140,8 @@ step("Blockierter schreibt nicht direkt", (await call(omar, "POST", "/api/chat",
 step("Blockierter fehlt in der Gruppe", !(await call(lena, "GET", "/api/chat?with=room:team")).d.messages.some((m) => m.fromEmail === M.omar));
 r = await call(lena, "POST", "/api/chat/safety", { action: "unblock", email: M.omar });
 step("entsperrt", r.s === 200 && !r.d.blocked?.length);
+const quoting = (await call(chef, "POST", "/api/chat", { toEmail: "room:team", body: "Bitte nicht so.", replyTo: inRoom.id })).d.message;
+step("Antwort auf eine Nachricht der Gruppe", quoting?.replyTo?.text === "Moin zusammen");
 r = await call(lena, "POST", "/api/chat/safety", { action: "report", with: "room:team", messageId: inRoom.id, reason: "unpassend", note: "Test" });
 step("gemeldet, Leitung entscheidet", r.s === 200 && r.d.support === false);
 r = await call(chef, "GET", "/api/chat/safety");
@@ -147,6 +152,7 @@ step("Kraft entscheidet nicht", (await call(lena, "POST", "/api/chat/safety", { 
 r = await call(chef, "POST", "/api/chat/safety", { action: "decide", id: rep.id, remove: true });
 step("Leitung entfernt", r.s === 200);
 r = await call(omar, "GET", "/api/chat?with=room:team");
+step("Zitat der entfernten Nachricht nennt den Wortlaut nicht mehr", r.d.messages.find((m) => m.id === quoting.id)?.replyTo?.text === "Nachricht entfernt", r.d.messages.find((m) => m.id === quoting.id)?.replyTo?.text);
 step("Nachricht ist bei allen entfernt", r.d.messages.find((m) => m.id === inRoom.id)?.removedAt && r.d.messages.find((m) => m.id === inRoom.id)?.body === "");
 
 // ── Ansagen
@@ -160,8 +166,12 @@ step("Ansage gesendet", r.s === 201 && r.d.recipients >= 2, r.d.recipients);
 r = await call(lena, "GET", "/api/chat/ansagen");
 let a = r.d.items?.find((x) => x.id === annId);
 step("Ansage bei Lena, offen, mit Antworten", a?.needsMe === true && !a.readAt && a.options?.length === 2 && a.read === undefined);
+const annNote = async () => (await call(lena, "GET", "/api/notifications?box=inbox&limit=200")).d.notifications?.find((n) => n.ref?.type === "announcement" && n.ref.id === annId);
+hint = await annNote();
+step("Hinweis zur Ansage führt zur Ansage und ist neu", Boolean(hint) && !hint.readAt);
 r = await call(lena, "POST", "/api/chat/ansagen", { id: annId, choice: 0 });
 step("beantwortet", r.s === 200);
+step("Hinweis zur bestätigten Ansage gilt als gelesen", Boolean((await annNote())?.readAt));
 a = (await call(chef, "GET", "/api/chat/ansagen")).d.items.find((x) => x.id === annId);
 step("Leitung sieht Antwort und Offene", a.read?.some((x) => x.email === M.lena && x.choice === 0) && a.open?.some((x) => x.email === M.omar));
 r = await call(chef, "POST", "/api/chat/ansagen", { action: "erinnern", id: annId });
