@@ -200,6 +200,11 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
     suspend fun cancelPlan(): Boolean =
         raw("PATCH", "api/company/tarif", buildJsonObject { put("tarif", "free") }, emptyMap()).contains("\"endet\":true")
 
+    /** Offene Kündigung zurücknehmen (POST /api/company cancel.undo): der Tarif läuft einfach weiter. */
+    suspend fun keepPlan() {
+        raw("POST", "api/company", buildJsonObject { put("action", "cancel.undo") })
+    }
+
     /** Eigene Angaben ändern: Name, Satz über sich, Telefon. Die Antwort wird nicht gebraucht, das Profil lädt danach neu. */
     suspend fun saveProfile(field: String, value: String) {
         raw("PATCH", "api/profile", buildJsonObject { put(field, value) }, emptyMap())
@@ -804,7 +809,7 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
 
     /** Datei von Stundello holen. `address` ist die volle Adresse oder ein Pfad; der Name kommt vom Server. */
     suspend fun download(address: String, target: (String) -> File): File = withContext(Dispatchers.IO) {
-        val from = base.resolve(address)?.takeIf { it.host == base.host && it.isHttps } ?: throw ApiException(-1, null)
+        val from = base.resolve(address)?.takeIf { it.host == base.host && it.scheme == base.scheme } ?: throw ApiException(-1, null)
         try {
             http.newCall(Request.Builder().url(from).header("User-Agent", USER_AGENT).build()).execute().use { res ->
                 val body = res.body
@@ -852,13 +857,23 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
     /** POST /api/privacy { action: "export" } — alle eigenen Daten als JSON-Text. */
     suspend fun exportMyData(): String = raw("POST", "api/privacy", buildJsonObject { put("action", "export") })
 
-    /** POST /api/privacy { action: "deleteAccount", confirm: <eigene E-Mail> } */
-    suspend fun deleteAccount(confirmEmail: String) {
-        raw("POST", "api/privacy", buildJsonObject {
+    /** GET /api/privacy: was über mich gespeichert ist und ob ein Lösch-Antrag läuft. */
+    suspend fun privacy(): PrivacyOverview = call(PrivacyOverview.serializer(), "GET", "api/privacy")
+
+    /** POST /api/privacy { action: "deleteAccount", confirm: <eigene E-Mail> }. Wer eine Firma führt, stellt damit nur einen Antrag. */
+    suspend fun deleteAccount(confirmEmail: String): DeleteAnswer =
+        call(DeleteAnswer.serializer(), "POST", "api/privacy", buildJsonObject {
             put("action", "deleteAccount")
             put("confirm", confirmEmail)
         })
+
+    /** Lösch-Antrag zurücknehmen. */
+    suspend fun cancelDeletion() {
+        raw("POST", "api/privacy", buildJsonObject { put("action", "cancelDeletion") })
     }
+
+    /** GET /api/admin/times: alle fertigen Schichten des Teams (nur Leitung). */
+    suspend fun teamTimes(): List<TeamTime> = call(TeamTimes.serializer(), "GET", "api/admin/times").times
 
     companion object {
         val json = Json {

@@ -61,6 +61,7 @@ import de.schifta.app.core.ShiftWidget
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -579,15 +580,36 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Konto löschen (POST /api/privacy deleteAccount). Liefert eine Fehlermeldung oder null. */
-    suspend fun deleteAccount(email: String): UiText? = try {
-        api.deleteAccount(email)
-        queue.forget(email)
-        dropSession(R.string.account_deleted)
-        null
-    } catch (e: ApiException) {
-        e.toUiText()
+    /** Wie „Konto löschen" ausging. */
+    sealed interface DeleteResult {
+        /** Sofort gelöscht und abgemeldet. */
+        data object Gone : DeleteResult
+        /** Wer eine Firma führt: nur beantragt, bis dahin läuft alles weiter (Prüfung 7.8). */
+        data class Pending(val dueBy: String?) : DeleteResult
+        data class Failed(val message: UiText) : DeleteResult
     }
+
+    suspend fun deleteAccount(email: String): DeleteResult = try {
+        val answer = api.deleteAccount(email)
+        if (answer.pending) {
+            DeleteResult.Pending(answer.dueBy)
+        } else {
+            queue.forget(email)
+            dropSession(R.string.account_deleted)
+            DeleteResult.Gone
+        }
+    } catch (e: ApiException) {
+        DeleteResult.Failed(e.toUiText())
+    }
+
+    /** Lösch-Antrag zurücknehmen. true: der Antrag ist weg. */
+    suspend fun cancelDeletion(): Boolean = safetyCall { api.cancelDeletion() }
+
+    /** Was über mich gespeichert ist; bei einem Fehler der Grund. */
+    suspend fun privacy(): Result<de.schifta.app.core.PrivacyOverview> = runCatching { api.privacy() }
+
+    /** Fertige Schichten des Teams für die Protokolle; null, wenn der Abruf scheitert. */
+    suspend fun teamTimes(): List<de.schifta.app.core.TeamTime>? = runCatching { api.teamTimes() }.getOrNull()
 
     private val _greeting = MutableStateFlow<String?>(null)
     val greeting: StateFlow<String?> = _greeting.asStateFlow()
@@ -870,20 +892,24 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Abgeben, zurückholen, gesehen. */
-    fun taskAction(task: Task, action: String) = updateTask { api.taskAction(task.id, action) }
+    fun taskAction(task: Task, action: String) = updateTask(task.id + action) { api.taskAction(task.id, action) }
 
     /** Mit dem verlangten Foto abgeben. */
     fun finishWithPhoto(task: Task, uri: Uri) {
         viewModelScope.launch {
             val jpeg = withContext(Dispatchers.IO) { runCatching { getApplication<Application>().contentResolver.openInputStream(uri)?.use { it.readBytes() }?.let(Attachments::cover) }.getOrNull() }
-            if (jpeg == null) say(UiText.Res(R.string.file_failed)) else updateTask { api.taskAction(task.id, "finish", jpeg) }
+            if (jpeg == null) say(UiText.Res(R.string.file_failed)) else updateTask(task.id + "finish") { api.taskAction(task.id, "finish", jpeg) }
         }
     }
 
     /** Abnehmen (mit Sternen) oder zurückgeben (stars = null, dann mit Grund). */
-    fun reviewTask(task: Task, stars: Int?, text: String) = updateTask { api.reviewTask(task.id, stars, text) }
+    fun reviewTask(task: Task, stars: Int?, text: String) = updateTask(task.id + "review") { api.reviewTask(task.id, stars, text) }
 
-    private fun updateTask(call: suspend () -> Task) {
+    /** Doppeltes Tippen gibt nicht zweimal ab und nimmt nicht zweimal ab. */
+    private val taskBusy = mutableSetOf<String>()
+
+    private fun updateTask(what: String, call: suspend () -> Task) {
+        if (!taskBusy.add(what)) return
         viewModelScope.launch {
             try {
                 val fresh = call()
@@ -891,6 +917,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: ApiException) {
                 _messages.trySend(e.toUiText())
                 tasks.refresh()
+            } finally {
+                taskBusy.remove(what)
             }
         }
     }
@@ -1495,7 +1523,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Eigene Daten als JSON-Datei (POST /api/privacy export). */
     suspend fun exportMyData(): Result<File> = try {
         val text = api.exportMyData()
-        val file = File(sharedDir(), "schifta-meine-daten.json")
+        val file = File(sharedDir(), "stundello-meine-daten.json")
         withContext(Dispatchers.IO) { file.writeText(text) }
         Result.success(file)
     } catch (e: ApiException) {
@@ -1518,14 +1546,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun setSiteRadius(site: String, meters: Int): UiText? = trouble { api.setSiteRadius(site, meters); company.refresh() }
 
     /** Kündigen in der App (Stefan, 30.12.2026, 03:01): derselbe Weg wie im Web, nur für die Inhaberin. */
-    fun cancelPlan() {
-        viewModelScope.launch {
-            runCatching { api.cancelPlan() }
-                .onSuccess { ends -> _messages.trySend(UiText.Res(if (ends) R.string.plan_cancelled_end else R.string.plan_cancelled_now)) }
-                .onFailure { _messages.trySend(it.toUiText()) }
-            company.refresh()
-        }
-    }
+    suspend fun cancelPlan(): Boolean = planCall { if (api.cancelPlan()) R.string.plan_cancelled_end else R.string.plan_cancelled_now }
+
+    /** Kündigung zurücknehmen, solange der bezahlte Zeitraum noch läuft. */
+    suspend fun keepPlan(): Boolean = planCall { api.keepPlan(); R.string.mehr_plan_kept }
+
+    /** Läuft auch weiter, wenn man „Mehr" inzwischen verlässt; danach steht überall der neue Stand. */
+    private suspend fun planCall(call: suspend () -> Int): Boolean = viewModelScope.async {
+        val done = safetyCall { _messages.trySend(UiText.Res(call())) }
+        company.refresh()
+        done
+    }.await()
 
     fun say(text: UiText) {
         _messages.trySend(text)

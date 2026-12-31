@@ -299,7 +299,14 @@ data class CompanyInfo(
     val locationRequired: Boolean = true,
     /** Wo eine Schicht starten darf: "objekt", "km" (bis 1 km) oder "frei". Fehlt bei älteren Servern. */
     val startRule: String? = null,
-)
+    /** Gekündigt: bis zu diesem Zeitpunkt gilt der bezahlte Tarif noch. Kennt nur die Inhaberin. */
+    val planEndsAt: String? = null,
+    /** Ältere Kündigung über die Firma (zum Monatsende). */
+    val cancelEffectiveAt: String? = null,
+) {
+    /** Ende des Tarifs, wenn eine Kündigung offen ist. */
+    val planEnds: String? get() = planEndsAt ?: cancelEffectiveAt
+}
 
 /** GET /api/location-visibility: wer meinen Ort sieht ("team" | "admin" | "none"), für die Leitung dazu Vorgabe und Wahl des Teams. */
 @Serializable
@@ -362,6 +369,30 @@ data class ProfileCardData(
     val about: String? = null, val stars: Double? = null,
 )
 @Serializable data class ProfileCardResponse(val card: ProfileCardData? = null)
+
+// ── Datenschutz (/api/privacy) ──────────────────────────────────────────
+
+@Serializable data class PrivacyCounts(val shifts: Int = 0, val tasks: Int = 0, val notifications: Int = 0, val pushDevices: Int = 0)
+@Serializable data class PrivacyAccount(val name: String = "", val email: String = "", val createdAt: String? = null)
+
+/** Was über mich gespeichert ist, und ob ein Lösch-Antrag läuft (nur wer eine Firma führt, bis zu 30 Tage). */
+@Serializable
+data class PrivacyOverview(
+    val account: PrivacyAccount = PrivacyAccount(),
+    val counts: PrivacyCounts = PrivacyCounts(),
+    val isCompanyOwner: Boolean = false,
+    val deletionDueBy: String? = null,
+)
+
+/** Antwort auf „Konto löschen": sofort gelöscht oder (Firma) nur beantragt, dann mit Frist. */
+@Serializable data class DeleteAnswer(val ok: Boolean = false, val pending: Boolean = false, val dueBy: String? = null)
+
+/** Fertige Schicht aus `GET /api/admin/times`, für die Protokolle des Teams. */
+@Serializable
+data class TeamTime(
+    val id: String = "", val userEmail: String = "", val userName: String = "", val startAt: String = "", val endAt: String? = null, val label: String? = null,
+)
+@Serializable data class TeamTimes(val times: List<TeamTime> = emptyList())
 @Serializable data class ProfileResponse(val me: Me? = null, val company: CompanyRef? = null)
 
 // ── Chat (/api/chat) ────────────────────────────────────────────────────

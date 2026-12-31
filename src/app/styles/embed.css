@@ -1,0 +1,7 @@
+/* Die eingebetteten Bereiche der Android-App (`/app?embed=1`, AppShell.tsx) sehen aus wie die App selbst: unser Blau #1F7AF0, 20 Rand wie
+   dort (Components.kt, ScreenPadding), die Umschalter hell statt blau, eine blaue Taste je Seite, Karten mit 26 Radius. Steht als letzte
+   Datei in globals.css. Gilt nur mit der Klasse `embed` am <html>, also nie für Website oder Web-App im Browser. */
+html.embed {
+  --haupt: #1f7af0; --haupt-text: #1f7af0; --color-live: #1f7af0; --color-live-hi: #1f7af0; --color-link: #1f7af0;
+}
+html.embed.dark { --haupt: #3d8bf2; --haupt-text: #7db9f7; --color-live: #3d8bf2; --color-live-hi: #7db9f7; --color-link: #7db9f7; }

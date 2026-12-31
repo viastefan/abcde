@@ -53,6 +53,7 @@ import de.schifta.app.core.Task
 import de.schifta.app.core.TaskArea
 import de.schifta.app.ui.Intents
 import de.schifta.app.ui.MainViewModel
+import de.schifta.app.ui.SessionState
 import de.schifta.app.ui.UiText
 import de.schifta.app.ui.admin.TaskRing
 import de.schifta.app.ui.components.CardShape
@@ -73,7 +74,14 @@ import de.schifta.app.ui.theme.cardGround
 @Composable
 fun TasksScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false) {
     val company by vm.company.data.collectAsStateWithLifecycle()
+    val session by vm.session.collectAsStateWithLifecycle()
+    val myEmail = (session as? SessionState.SignedIn)?.profile?.me?.email.orEmpty().lowercase()
+    val me = stringResource(R.string.you_word)
     val names = company?.members.orEmpty().associate { it.email.lowercase() to it.name }
+    // Die Leitung sieht, für wen eine Aufgabe ist; sie selbst heißt „Ich".
+    val person: (Task) -> String? = { t -> if (!isLead) null else if (t.forEmail.lowercase() == myEmail) me else names[t.forEmail.lowercase()] }
+    // Nie zwei blaue Tasten auf einem Bildschirm (Stefan, 30.12.2026, 03:04): blau ist die Karte, die man zuletzt aufgeklappt hat, sonst die erste offene.
+    var front by rememberSaveable { mutableStateOf<String?>(null) }
     val locale = appLocale()
     val todayKey = Fmt.dayKey(Fmt.today())
     val horizon = Fmt.dayKey(Fmt.today().plusDays(14))
@@ -82,6 +90,7 @@ fun TasksScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false) {
         val today = all.filter { it.date == todayKey }.sortedBy { it.dueTime ?: "99" }
         val earlier = all.filter { it.date < todayKey && (it.waiting || (!it.isComplete && it.completedAt == null)) }.sortedBy { it.date }
         val upcoming = all.filter { it.date > todayKey && it.date <= horizon }.sortedWith(compareBy({ it.date }, { it.dueTime ?: "99" }))
+        val main = front?.takeIf { id -> all.any { it.id == id && !it.accepted } } ?: today.firstOrNull { !it.accepted && !it.waiting }?.id
 
         if (today.isEmpty() && earlier.isEmpty() && upcoming.isEmpty()) {
             item(key = "empty") {
@@ -91,7 +100,7 @@ fun TasksScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false) {
         if (today.isNotEmpty()) {
             item(key = "h-today") { SectionTitle(stringResource(R.string.today), Modifier.padding(top = 8.dp, bottom = 2.dp)) }
             items(today.size, key = { "t-" + today[it].id }) { i ->
-                TaskCard(vm, isLead, today[i], startOpen = true, dayText = null, person = if (isLead) names[today[i].forEmail.lowercase()] else null) { area, done ->
+                TaskCard(vm, isLead, today[i], startOpen = true, dayText = null, person = person(today[i]), blue = main == today[i].id, onFront = { front = it }) { area, done ->
                     vm.toggleArea(today[i], area.id, done)
                 }
             }
@@ -100,7 +109,7 @@ fun TasksScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false) {
             item(key = "h-earlier") { SectionTitle(stringResource(R.string.tasks_earlier), Modifier.padding(top = 16.dp, bottom = 2.dp)) }
             items(earlier.size, key = { "e-" + earlier[it].id }) { i ->
                 val t = earlier[i]
-                TaskCard(vm, isLead, t, startOpen = false, dayText = Fmt.parseDay(t.date)?.let { Fmt.dayShort(it, locale) }, person = if (isLead) names[t.forEmail.lowercase()] else null) { area, done ->
+                TaskCard(vm, isLead, t, startOpen = false, dayText = Fmt.parseDay(t.date)?.let { Fmt.dayShort(it, locale) }, person = person(t), blue = main == t.id, onFront = { front = it }) { area, done ->
                     vm.toggleArea(t, area.id, done)
                 }
             }
@@ -109,7 +118,7 @@ fun TasksScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false) {
             item(key = "h-upcoming") { SectionTitle(stringResource(R.string.tasks_upcoming), Modifier.padding(top = 16.dp, bottom = 2.dp)) }
             items(upcoming.size, key = { "u-" + upcoming[it].id }) { i ->
                 val t = upcoming[i]
-                TaskCard(vm, isLead, t, startOpen = false, dayText = Fmt.parseDay(t.date)?.let { Fmt.dayShort(it, locale) }, person = if (isLead) names[t.forEmail.lowercase()] else null) { area, done ->
+                TaskCard(vm, isLead, t, startOpen = false, dayText = Fmt.parseDay(t.date)?.let { Fmt.dayShort(it, locale) }, person = person(t), blue = main == t.id, onFront = { front = it }) { area, done ->
                     vm.toggleArea(t, area.id, done)
                 }
             }
@@ -125,6 +134,9 @@ private fun TaskCard(
     startOpen: Boolean,
     dayText: String?,
     person: String?,
+    /** Trägt diese Karte die eine blaue Taste der Seite? */
+    blue: Boolean,
+    onFront: (String?) -> Unit,
     onToggle: (TaskArea, Boolean) -> Unit,
 ) {
     val c = Schifta.colors
@@ -135,7 +147,7 @@ private fun TaskCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(role = Role.Button, onClick = { open = !open })
+                .clickable(role = Role.Button, onClick = { open = !open; onFront(if (open) task.id else null) })
                 .padding(start = 20.dp, end = 16.dp, top = 18.dp, bottom = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -179,7 +191,7 @@ private fun TaskCard(
                     Text(it, style = MaterialTheme.typography.bodyMedium, color = c.soft, modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp))
                 }
                 task.areas.forEach { area -> AreaRow(area, enabled = isLead || !task.accepted) { onToggle(area, !area.done) } }
-                Handover(vm, isLead, task)
+                Handover(vm, isLead, task, blue) { onFront(task.id) }
             }
         }
         if (!open) Spacer(Modifier.height(4.dp))
@@ -220,7 +232,7 @@ private fun AreaRow(area: TaskArea, enabled: Boolean, onToggle: () -> Unit) {
  * oder gibt mit Grund zurück.
  */
 @Composable
-private fun Handover(vm: MainViewModel, isLead: Boolean, task: Task) {
+private fun Handover(vm: MainViewModel, isLead: Boolean, task: Task, blue: Boolean, onFront: () -> Unit) {
     val c = Schifta.colors
     var ask by rememberSaveable(task.id) { mutableStateOf("") }
     var stars by rememberSaveable(task.id) { mutableStateOf(0) }
@@ -271,10 +283,10 @@ private fun Handover(vm: MainViewModel, isLead: Boolean, task: Task) {
                 )
                 if (isLead) {
                     Text(stringResource(R.string.task_how), style = MaterialTheme.typography.titleMedium, color = c.ink, modifier = Modifier.padding(top = 8.dp))
-                    StarRow(stars, 34.dp) { stars = it }
+                    StarRow(stars, 34.dp) { stars = it; onFront() }
                     if (stars > 0) {
                         SchiftaField(text, { text = it.take(400) }, stringResource(R.string.task_feedback), singleLine = false)
-                        PrimaryButton(stringResource(R.string.task_accept), { vm.reviewTask(task, stars, text.trim()) })
+                        MainKey(stringResource(R.string.task_accept), blue) { vm.reviewTask(task, stars, text.trim()) }
                     }
                     QuietButton(stringResource(R.string.task_not_good), { ask = "back" }, Modifier.fillMaxWidth())
                 } else {
@@ -284,18 +296,15 @@ private fun Handover(vm: MainViewModel, isLead: Boolean, task: Task) {
             // Foto-Pflicht: der Knopf öffnet gleich die Kamera, mit dem Foto ist abgegeben (Stefan, 26.12.2026, 22:48).
             !isLead && task.photoMissing -> {
                 Text(stringResource(R.string.task_need_photo), style = MaterialTheme.typography.bodyMedium, color = c.soft)
-                PrimaryButton(stringResource(R.string.task_shoot), {
+                MainKey(stringResource(R.string.task_shoot), blue) {
                     runCatching {
                         val uri = Intents.uriFor(context, vm.cameraFile())
                         shot = uri.toString()
                         Intents.askCamera(context) { camera.launch(uri) }
                     }.onFailure { vm.say(UiText.Res(R.string.error_generic)) }
-                })
+                }
             }
-            task.areas.isNotEmpty() -> PrimaryButton(
-                stringResource(if (task.isComplete) R.string.task_give else R.string.task_all_give),
-                { ask = "finish" },
-            )
+            task.areas.isNotEmpty() -> MainKey(stringResource(if (task.isComplete) R.string.task_give else R.string.task_all_give), blue) { ask = "finish" }
         }
     }
 
@@ -333,6 +342,12 @@ private fun Handover(vm: MainViewModel, isLead: Boolean, task: Task) {
             }
         }
     }
+}
+
+/** Die Haupttaste einer Karte: blau nur auf der einen, die gerade dran ist, sonst grau. */
+@Composable
+private fun MainKey(text: String, blue: Boolean, onClick: () -> Unit) {
+    if (blue) PrimaryButton(text, onClick) else QuietButton(text, onClick, Modifier.fillMaxWidth())
 }
 
 @Composable
