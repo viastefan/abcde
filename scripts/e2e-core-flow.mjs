@@ -181,7 +181,7 @@ let pdfText = "";
 }
 step(
   "Bericht (Zeiten-PDF) mit Session-Story",
-  pdfRes.status === 200 && pdfBuf.subarray(0, 5).toString() === "%PDF-" && pdfText.includes("Session-Story") && pdfText.includes("Spiegel"),
+  pdfRes.status === 200 && pdfBuf.subarray(0, 5).toString() === "%PDF-" && pdfText.includes("Unterwegs festgehalten") && pdfText.includes("Spiegel"),
 );
 
 /* 7) Vertrag anlegen */
@@ -569,7 +569,7 @@ step(
   reportRes.status === 200 &&
     reportBuf.subarray(0, 5).toString() === "%PDF-" &&
     reportText.includes("Session-Bericht") &&
-    reportText.includes("Session-Story") &&
+    reportText.includes("Unterwegs festgehalten") &&
     reportText.includes("Spiegel"),
 );
 const reportSendRes = await call(emp, "POST", "/api/shifts/report", { id: shiftId, to: "kunde@test.local" });

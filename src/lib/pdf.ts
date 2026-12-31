@@ -280,7 +280,7 @@ export async function storyReportPdf(shift: Shift, userName: string): Promise<Bu
   }
 
   const moments = [...(shift.story || [])].sort((a, b) => a.at.localeCompare(b.at));
-  line(ctx, "Session-Story", 15, ctx.bold, INK, 10);
+  line(ctx, "Unterwegs festgehalten", 15, ctx.bold, INK, 10);
   if (moments.length === 0) {
     line(ctx, "Keine Momente festgehalten.", 11.5, ctx.regular, GREY, 10);
   }
