@@ -53,8 +53,8 @@ Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen
 - [ ] D1 Mit Sprache steuern: Kugel antippen, „ich starte jetzt hier in …", daraus wird ein Chat mit Schicht-Karte, live gestartet, manchmal mit Rückfrage, immer mit Freigabe oder auf „automatisch" gestellt (28.12. 15:45).
 - [ ] D2 Für jedes Konto eigenes Gedächtnis und Verlauf, alle Szenarien üben.
 - [x] D3 Beim ersten Mal fragen „Darf Nello mitdenken?" direkt im Chat, nicht erst in den Einstellungen suchen lassen (29.12. 16:43). → steht im Code: die Karte „Darf Nello mitdenken?" kommt im Gespräch (`AvenConsentCard` in `AvenAsk`).
-- [ ] D4 Fragt jemand, ob Claude oder Anthropic dahintersteckt: darauf keine Antwort. Antworten mit Karten und Bildern, Chat groß ausbauen (29.12. 16:44).
-- [ ] D5 Putzmittel und Geräte von Nello ausfüllen lassen: schreiben, sprechen oder Foto (29.12. 22:13).
+- [~] D4 Fragt jemand, ob Claude oder Anthropic dahintersteckt: darauf keine Antwort. Antworten mit Karten und Bildern, Chat groß ausbauen (29.12. 16:44). → 31.12.: Nello nennt keinen Anbieter und kein Modell, sagt aber, dass ein Sprachmodell dahinter arbeitet, und gibt sich nie als Mensch aus. Als Regel ohne Modell (`rules.ts`) und in der Grundanweisung (v1.5.1). Nicht live. Offen: Antworten mit Karten und Bildern.
+- [~] D5 Putzmittel und Geräte von Nello ausfüllen lassen: schreiben, sprechen oder Foto (29.12. 22:13). → Abgleich 31.12.: iPhone: Material füllt Nello aus Text und Sprache (`NelloFill`), ein Gerät liest die App aus einem Foto. Offen: Putzmittel aus Foto.
 - [ ] D6 Nello erkennt aus der Eingabe Objekt, Aufgabe, Person und Dringlichkeit und schreibt es klar und verständlich auf. Aufgaben an Mitglieder zuteilen (29.12. 22:17).
 - [ ] D7 Fokus-Regeln: wer macht was am besten, an welchen Tagen. Beispiel: Injoy Mo/Di Kursräume, Kerstin Mi/Do die WCs, andere Fr die Sauna (29.12. 23:18).
 - [ ] D8 Konnektor: Text zum Kopieren, damit die fremde KI es gleich versteht. Man soll über den Konnektor in Stundello arbeiten können (29.12. 18:49, 18:51).
@@ -187,7 +187,7 @@ Reihenfolge: Server und Web lokal mit Prüfskript, dann iPhone, dann Android.
 - [~] M13 (04:14) Alle Bilder und Standorte der Objekte sind ungenau. → Abgleich 31.12.: am iPhone gebaut (Beleg im Code mit Datum und Uhrzeit des Auftrags), nicht auf einem Gerät gesehen.
 - [~] M14 (04:16) Material: Verlauf Gemeldet, Bestellt, Ist da schöner animieren. Nach einem Tag „Ist da" in die Historie. Bei der Kraft schön animiert, wenn es da ist. → Abgleich 31.12.: am iPhone gebaut (Beleg im Code mit Datum und Uhrzeit des Auftrags), nicht auf einem Gerät gesehen.
 - [ ] M15 (04:19) Einladung im Browser: Seite moderner. Der Code 202739 aus der Einladungs-Mail wird als falsch abgelehnt, er will als Leitung zu Hid. Code-Felder: Ränder abgeschnitten.
-- [ ] M16 (04:20) Sieht die Leitung, dass die Einladung angenommen wurde: oben im Blatt kreisen die Bilder des ganzen Teams, nicht nur zwei.
+- [x] M16 (04:20) Sieht die Leitung, dass die Einladung angenommen wurde: oben im Blatt kreisen die Bilder des ganzen Teams, nicht nur zwei. → Abgleich 31.12.: gebaut (`JoinOverlay.swift`: die Leitung sieht bis zu sieben Gesichter kreisen, darüber „+n").
 - [ ] M17 (04:21) Vertrag abgelehnt: neuen Vertrag direkt mit Nello bearbeiten und schicken.
 - [x] M18 (04:22) E-Mail-Feld: Vorschläge des iPhones zulassen (gespeicherte Adressen). → Abgleich 31.12.: alle E-Mail-Felder erlauben die Vorschläge des iPhones (`textContentType(.emailAddress)`).
 - [x] M19 (04:23) Erinnerungen: nichts abkürzen („Bevor sie be…", „30…"), lieber weniger Text, Erklärung per Tipp im Blatt. Manche standardmäßig aus. → steht im Code (geprüft 31.12.): Titel brechen um statt abzukürzen, die Erklärung steht per Tipp im Blatt, die Minuten-Wahl hat eine eigene Zeile.

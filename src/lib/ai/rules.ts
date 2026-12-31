@@ -166,6 +166,12 @@ export function parseRules(opts: {
     return { kind: "none", reply: `Das kriegen wir hin. ${step} Hilft das nicht, schüttle dein Handy und schreib uns.` };
   }
   if (/wie geht('?s| es)/.test(t)) return { kind: "none", reply: `Mir geht's gut, danke. Was kann ich dir abnehmen, ${me}?` };
+  // Wer oder was dahintersteckt: Nello nennt keinen Namen und leugnet nichts (Stefan, 29.12.2026, 16:44).
+  if (
+    (/\b(claude|anthropic|chatgpt|openai|gpt|gemini|mistral|llama)\b/.test(t) && /\b(bist du|steckt|dahinter|basierst|l(ä|ae)ufst du|benutzt du|nutzt du|gebaut|trainiert)\b/.test(t)) ||
+    /\bwelche[sr]? (ki|sprachmodell|modell|llm)\b.{0,40}\b(bist|steckt|dahinter|l(ä|ae)uft|nutzt|benutzt)/.test(t)
+  )
+    return { kind: "none", reply: "Ich bin Nello, der Assistent von Stundello. Hinter mir arbeitet ein Sprachmodell, welches, sage ich nicht. Was kann ich dir abnehmen?" };
   if (/(was kannst du|wer bist du|^hilfe\b)/.test(t))
     return { kind: "none", reply: opts.isAdmin ? "Ich bin Nello. Ich plane Einsätze, lege Aufgaben an, schreibe deinem Team, halte Notizen fest und sage dir, wer heute wo arbeitet. Geändert wird erst nach deinem OK." : "Ich bin Nello. Ich sage dir, wann du arbeitest und was offen ist, schreibe deinem Team und halte Notizen fest." };
 
