@@ -37,6 +37,9 @@ const APP_PATHS = /^\/(app|login|register|einladung|demo-start|passwort-setzen)(
 /** Anmelden und Registrieren sind immer hell (neue Seiten, Stefan, 31.12.2026). Gleiche Regel in layout.tsx. */
 const AUTH_PATHS = /^\/(login|register)(\/|$)/;
 
+/** Der neue Stil der Website ist nur hell gebaut (31.12.2026). Eine früher gewählte Ansicht (Dunkel, Company) gilt darum nur noch auf den Seiten im alten Stil. Gleiche Liste in layout.tsx. */
+const WAHL_PATHS = /^\/(r|anfragen|archiv|betreiber|pruefen|start2|verbinden|wunschliste)(\/|$)/;
+
 export function isSitePath(pathname: string): boolean {
   return !APP_PATHS.test(pathname);
 }
@@ -46,7 +49,7 @@ export function isSitePath(pathname: string): boolean {
 export type SiteTheme = "hell" | "dunkel" | "company";
 
 export function getSiteTheme(): SiteTheme {
-  if (window.location.pathname === "/") return "hell"; // die Startseite ist immer hell (Stefan, 30.12.2026), gleiche Regel in layout.tsx
+  if (!WAHL_PATHS.test(window.location.pathname)) return "hell";
   try {
     const v = window.localStorage.getItem(SITE_THEME_KEY);
     return v === "dunkel" || v === "company" ? v : "hell";

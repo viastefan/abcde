@@ -12,6 +12,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - **Formulare:** Kontakt und Support gehen an `/api/leads`, Newsletter an `/api/newsletter`, wie bisher. Links auf `/kontakt` öffnen weiter das Fenster „Anfrage"; wer die Adresse direkt aufruft, bekommt das Formular auf der Seite. `/kontakt?thema=wechsel-check` wählt das Anliegen vor.
 - **Drucken** (`Zettel.tsx`): die alten Druckregeln der Website blenden alles außer `.szt-blatt` aus, die Klasse muss am Blatt bleiben. Muss auf eine Seite A4 passen, auch mit 31 Tagen.
 - **Regel (Stefan, 31.12.): kein Gerät liegt über Text, Tasten oder Codes.** Wird es eng, wird der Behälter höher, das Gerät steht ganz unten rechts und wird dort angeschnitten. Am Handy steht es deshalb im Fluss unter dem Text, nie absolut darüber. Bei jeder neuen Seite selbst prüfen (jeden sichtbaren Text mit `elementFromPoint` abfragen), nicht auf seinen Hinweis warten.
+- **Ansicht:** der neue Stil ist nur hell gebaut. Eine gewählte Ansicht (Dunkel, Company) gilt nur noch auf den Seiten im alten Stil (`WAHL_PATHS` in `src/lib/theme.ts`, gleiche Liste in `layout.tsx`), die Wahl im neuen Fuß ist entfallen. Dunkel für den neuen Stil wäre eine eigene Aufgabe.
 - **Nicht angefasst:** App, Betreiber-Bereich, `/r/…` (nur Aussehen), Demo. Die abgelösten alten Bausteine unter `src/components/site` und in den alten Stil-Dateien liegen noch da; aufräumen, wenn die neue Seite live ist.
 - **Offen:** live stellen (Sperre in Vercel, braucht Stefans Freigabe: `bash scripts/live.sh --sperre-auf`).
 

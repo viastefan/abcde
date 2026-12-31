@@ -25,7 +25,7 @@ export default async function NewsletterPage({ searchParams }: { searchParams: P
     <Seite schluss={!fertig}>
       <SeitenLd pfad="/newsletter" name="Newsletter" />
       <Kopf h1={stand ? t(`site.nl.s.${stand}.h`) : t("site.nl.h")} satz={stand ? t(`site.nl.s.${stand}.p`) : t("site.nl.p")} tasten={fertig ? [["/", t("site.nl.heim")]] : undefined}
-        mehr={fertig ? undefined : <Link prefetch={false} href="/unternehmen#team" className={k.leute}><span aria-hidden><img src="/images/stefan-480w.webp" alt="" width={42} height={42} /><img src="/images/ramon-960w.webp" alt="" width={42} height={42} /></span><span><b>Stefan und Ramon</b>{t("site.nl.leute")}</span></Link>}>
+        mehr={fertig ? undefined : <Link prefetch={false} href="/unternehmen#team" className={k.leute}><span aria-hidden><img src="/images/stefan-480w.webp" alt="" width={42} height={42} /><img src="/images/ramon-960w.webp" alt="" width={42} height={42} /></span><span><b>Stefan &amp; Ramon</b>{t("site.nl.leute")}</span></Link>}>
         {!fertig && <Buehne bild="morgen"><div className={k.brief}><NewsletterForm neu /></div></Buehne>}
       </Kopf>
       {!fertig && (
