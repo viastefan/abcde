@@ -229,11 +229,13 @@ class RundgangTest {
     }
 
     private fun finish(shot: String? = null) {
-        tapUntil(s(R.string.end_shift), s(R.string.end_shift_title))
+        tapUntil(s(R.string.end_shift), s(R.string.end_now))
         // Das Fenster fährt noch hoch: ein Tipp jetzt träfe das Notizfeld.
         Thread.sleep(1_500)
         if (shot != null) photo(shot)
         if (device.executeShellCommand("dumpsys input_method").contains("mInputShown=true")) device.pressBack()
+        // Viel früher als geplant: dann fragt das Blatt nach dem Grund.
+        if (find(s(R.string.end_early_title), 500) != null) find(s(R.string.end_why_done), 2_000)?.click()
         (reach(s(R.string.end_now)) ?: need(s(R.string.end_now))).click()
         if (find(s(R.string.location_title), 2_500) != null) reach(s(R.string.location_decline))?.click()
     }

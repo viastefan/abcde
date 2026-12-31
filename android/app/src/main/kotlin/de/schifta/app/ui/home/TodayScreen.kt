@@ -401,7 +401,7 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
     } else if (shifts == null || (active == null && company == null)) {
         SoftCard { LoadingBox() }
     } else {
-        SoftCard(Modifier.animateContentSize(), padding = PaddingValues(if (allDone) 0.dp else 9.dp)) {
+        SoftCard(Modifier.animateContentSize(), padding = PaddingValues(if (allDone || active != null) 0.dp else 9.dp)) {
             when {
                 allDone -> DayDoneCard(doneToday, openTasks, onTasks, onPlace = if (siteNames.isNotEmpty()) ({ pick = true }) else null)
                 active != null -> ActiveCard(
@@ -602,7 +602,7 @@ internal fun StopSheet(shift: Shift, planned: Int?, onDismiss: () -> Unit, onCon
         )
         if (early && planned != null) {
             VSpace(18.dp)
-            Text(stringResource(R.string.end_early_ask, briefSpan(planned)), style = MaterialTheme.typography.titleMedium, color = c.ink)
+            Text(stringResource(R.string.end_early_ask, briefSpan(planned).removeSuffix(".")), style = MaterialTheme.typography.titleMedium, color = c.ink)
             VSpace(10.dp)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("fertig" to R.string.end_why_done, "abgebrochen" to R.string.end_why_stopped, "abgeloest" to R.string.end_why_relieved, "anderes" to R.string.end_why_other).forEach { (value, text) ->

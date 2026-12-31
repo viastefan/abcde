@@ -238,10 +238,10 @@ private fun ActiveRing(paused: Boolean, content: @Composable ColumnScope.() -> U
             val move = size.height * (at - 0.5f)
             drawRoundRect(
                 Brush.linearGradient(tones, start = Offset(0f, move), end = Offset(size.width, size.height + move)),
-                topLeft = Offset(w / 2, w / 2), size = Size(size.width - w, size.height - w), cornerRadius = CornerRadius(20.dp.toPx()),
+                topLeft = Offset(w / 2, w / 2), size = Size(size.width - w, size.height - w), cornerRadius = CornerRadius(27.dp.toPx()),
                 style = Stroke(w), alpha = if (paused) 0.4f else 1f,
             )
-        }.padding(14.dp),
+        }.padding(18.dp),
         content = content,
     )
 }

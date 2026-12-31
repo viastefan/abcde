@@ -367,7 +367,7 @@ struct EndShiftSheet: View {
                 }
                 if early, let p = planned {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(T("Geplant waren %@.", ShiftCard.brief(p))).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+                        Text(T("Geplant waren %@.", String(ShiftCard.brief(p).reversed().drop(while: { $0 == "." }).reversed()))).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
                         WrapRow(spacing: 8) {
                             ForEach(reasons, id: \.0) { r in PickChip(r.1, on: reason == r.0) { reason = r.0; missing = false } }
                         }
