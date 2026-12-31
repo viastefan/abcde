@@ -1,6 +1,7 @@
 package de.schifta.app.ui.times
 
 import androidx.compose.foundation.layout.Box
+import de.schifta.app.ui.components.QuietButton
 import androidx.compose.foundation.shape.CircleShape
 import de.schifta.app.ui.theme.SunkGround
 import androidx.compose.material3.Icon
@@ -101,6 +102,26 @@ fun TimesheetPage(vm: MainViewModel, onClose: () -> Unit) {
         }
     }
 
+    var opened by rememberSaveable { mutableStateOf<String?>(null) }
+    var loadingId by remember { mutableStateOf<String?>(null) }
+    val protocol: (String) -> Unit = { id ->
+        if (loadingId == null) {
+            loadingId = id
+            scope.launch {
+                val result = vm.downloadFile("api/shifts/protocol?id=" + android.net.Uri.encode(id))
+                loadingId = null
+                val file = result.getOrNull()
+                val status = (result.exceptionOrNull() as? de.schifta.app.core.ApiException)?.status
+                when {
+                    // Alter Stand des Servers: den Weg gibt es dort noch nicht.
+                    file == null && (status == 404 || status == 405) -> vm.say(UiText.Res(R.string.protocol_later))
+                    file == null -> vm.say(result.exceptionOrNull()?.toUiText() ?: UiText.Res(R.string.error_generic))
+                    !Intents.openFile(context, file, PDF) -> Intents.shareFile(context, file, PDF, context.getString(R.string.share_pdf))
+                }
+            }
+        }
+    }
+
     Page(stringResource(R.string.timesheet_title), onClose = onClose) {
         // Ein Kopf, weiß eingelassen, wie auf dem iPhone (26.12.2026, 12:51): blättern, die Summe groß, jeder Tag als Spalte aus Punkten.
         val c = Schifta.colors
@@ -127,7 +148,15 @@ fun TimesheetPage(vm: MainViewModel, onClose: () -> Unit) {
             inMonth.isEmpty() -> EmptyState(stringResource(R.string.timesheet_empty), icon = R.drawable.i3d_uhr)
             else -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 inMonth.forEach { s ->
-                    ShiftCard(s, showDay = Fmt.localDate(s.startAt)?.let { Fmt.dayShort(it, locale) })
+                    // Ein Tipp öffnet die Schicht: darunter das Protokoll mit Prüfzeichen als PDF (Stefan, 31.12.2026, 02:39), wie am iPhone.
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Box(Modifier.clip(RoundedCornerShape(22.dp)).clickable(role = Role.Button) { opened = if (opened == s.id) null else s.id }) {
+                            ShiftCard(s, showDay = Fmt.localDate(s.startAt)?.let { Fmt.dayShort(it, locale) })
+                        }
+                        if (opened == s.id) {
+                            QuietButton(stringResource(R.string.protocol_pdf), { protocol(s.id) }, Modifier.fillMaxWidth(), enabled = loadingId == null)
+                        }
+                    }
                 }
             }
         }

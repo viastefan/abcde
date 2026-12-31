@@ -711,4 +711,6 @@
     <string name="widget_today">Dziś, %1$s</string>
     <string name="widget_day">%1$s, %2$s</string>
     <string name="widget_since">od %1$s</string>
+    <string name="protocol_pdf">Protokół z certyfikatem</string>
+    <string name="protocol_later">Protokół będzie dostępny w następnej wersji serwera.</string>
 </resources>

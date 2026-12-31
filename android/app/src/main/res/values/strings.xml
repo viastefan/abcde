@@ -696,4 +696,6 @@
     <string name="widget_today">Heute, %1$s</string>
     <string name="widget_day">%1$s, %2$s</string>
     <string name="widget_since">seit %1$s</string>
+    <string name="protocol_pdf">Protokoll mit Zertifikat</string>
+    <string name="protocol_later">Das Protokoll gibt es mit dem nächsten Stand des Servers.</string>
 </resources>

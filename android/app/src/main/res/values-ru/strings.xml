@@ -712,4 +712,6 @@
     <string name="widget_today">Сегодня, %1$s</string>
     <string name="widget_day">%1$s, %2$s</string>
     <string name="widget_since">с %1$s</string>
+    <string name="protocol_pdf">Протокол с сертификатом</string>
+    <string name="protocol_later">Протокол появится со следующей версией сервера.</string>
 </resources>
