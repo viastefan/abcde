@@ -46,10 +46,10 @@ export default function Kontakt() {
     <div className={`${d.docs} ${s.kontakt}`}>
       <div className={s.menschen}>
         {LEUTE.map((w) => (
-          <button key={w} type="button" onClick={() => window.dispatchEvent(new CustomEvent("neu-chat", { detail: { wer: w } }))}>
-            <Gesicht wer={w} size={72} punkt={da} />
+          <button key={w} type="button" title={t("site.kf.schreiben")} onClick={() => window.dispatchEvent(new CustomEvent("neu-chat", { detail: { wer: w } }))}>
+            <Gesicht wer={w} size={64} punkt={da} />
+            <em aria-hidden><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M20.5 11.6c0 4.2-3.8 7.4-8.5 7.4-1 0-2-.15-2.9-.42L4.6 20.3l1.3-3.7A7 7 0 0 1 3.5 11.6c0-4.2 3.8-7.6 8.5-7.6s8.5 3.4 8.5 7.6Z" /></svg></em>
             <span><b>{TEAM[w].vor} {TEAM[w].nach}</b>{t(`site.kf.r.${w}`)}</span>
-            <em>{t("site.kf.schreiben")}</em>
           </button>
         ))}
         <a href={`https://wa.me/${WHATSAPP_NUMMER}`} target="_blank" rel="noopener noreferrer"><WhatsApp /><span>WhatsApp</span></a>
