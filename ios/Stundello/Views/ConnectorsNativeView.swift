@@ -38,6 +38,7 @@ struct ConnectorsNativeView: View {
     @State private var dropKey = false
     @ObservedObject private var ki = KiStore.shared
     @State private var waiting: Task<Void, Never>?
+    @State private var how: KiBrand?
     /// Planen, Aufgaben und Nachrichten über die KI gibt es ab Plus (lib/ai/plan.ts). Das steht hier, bevor jemand es dort vergeblich versucht.
     private var readsOnly: Bool { state.lens == .admin && (state.company?.company?.tarif ?? "free") == "free" }
 
@@ -69,6 +70,13 @@ struct ConnectorsNativeView: View {
         .refreshable { await load() }
         .animation(.schifta, value: ki.linked)
         .onDisappear { waiting?.cancel() }
+        .sheet(item: $how) { b in
+            KiHowSheet(brand: b, address: data?.mcpUrl ?? AppConfig.baseURL.appendingPathComponent("api/mcp").absoluteString) { u in
+                waiting?.cancel(); waiting = Task { await ki.watch(b.key, state) }
+                openURL(u)
+            }
+            .environmentObject(state).schiftaSheet()
+        }
         .sheet(item: $open) { f in
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
@@ -132,32 +140,13 @@ struct ConnectorsNativeView: View {
                 }
                 .padding(16).frame(maxWidth: .infinity, alignment: .leading).background(TagTone.yellow.wash, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             }
-            if ki.linked.isEmpty { VStack(alignment: .leading, spacing: 14) {
-                step(1, T("Tippe oben auf deine KI. Die Adresse ist dann schon kopiert."))
-                step(2, T("Füge sie dort als Konnektor ein."))
-                step(3, T("Melde dich bei Stundello an und erlaube den Zugriff."))
-            } }
         }
     }
 
-    private func step(_ n: Int, _ title: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 14) {
-            Text(verbatim: "\(n)").font(.fixed(20, .bold)).foregroundStyle(Palette.faint).frame(width: 14, alignment: .leading)
-            Text(title).font(.pt(17, .medium)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    /// Adresse kopieren, die richtige Seite öffnen, und beim Zurückkommen ist das Zeichen farbig.
+    /// Verbunden: gleich ins Gespräch. Sonst das Blatt mit dem Weg für genau diese KI; beim Zurückkommen ist das Zeichen farbig.
     private func connect(_ b: KiBrand) {
-        let on = ki.linked.contains(b.key)
-        if on { Haptics.tap(); if let u = URL(string: b.chat) { openURL(u) }; return }
-        Haptics.notify(.success)
-        if let u = data?.mcpUrl { copy(u, key: "url"); state.notice = T("Adresse kopiert") }
-        waiting?.cancel()
-        waiting = Task { await ki.watch(b.key, state) }
-        // Einen Moment warten, damit man sieht, dass kopiert wurde.
-        Task { try? await Task.sleep(for: .milliseconds(650)); if let u = URL(string: b.setup) { openURL(u) } }
+        Haptics.tap()
+        if ki.linked.contains(b.key) { if let u = URL(string: b.chat) { openURL(u) } } else { how = b }
     }
 
     // MARK: Bei Bedarf

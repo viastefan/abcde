@@ -19,10 +19,10 @@ struct KiBrand: Identifiable, Equatable {
     var id: String { key }
 
     static let all: [KiBrand] = [
-        KiBrand(key: "claude", name: "Claude", image: "brand-claude", setup: "https://claude.ai/settings/connectors", chat: "https://claude.ai/new", takesText: true),
-        KiBrand(key: "chatgpt", name: "ChatGPT", image: "brand-openai", setup: "https://chatgpt.com/#settings/Connectors", chat: "https://chatgpt.com/", takesText: true),
+        KiBrand(key: "claude", name: "Claude", image: "brand-claude", setup: "https://claude.ai/customize/connectors", chat: "https://claude.ai/new", takesText: true),
+        KiBrand(key: "chatgpt", name: "ChatGPT", image: "brand-openai", setup: "https://chatgpt.com/plugins", chat: "https://chatgpt.com/", takesText: true),
         KiBrand(key: "gemini", name: "Gemini", image: "brand-gemini", setup: "https://gemini.google.com/", chat: "https://gemini.google.com/app", takesText: false),
-        KiBrand(key: "muse", name: "Muse", image: "brand-meta", setup: "https://www.meta.ai/", chat: "https://www.meta.ai/", takesText: false),
+        KiBrand(key: "muse", name: "Muse", image: "brand-meta", setup: "https://muse.ai/", chat: "https://muse.ai/", takesText: false),
         KiBrand(key: "cursor", name: "Cursor", image: "brand-cursor", setup: "https://cursor.com/settings", chat: "https://cursor.com/", takesText: false)
     ]
     static func of(_ key: String?) -> KiBrand? {
@@ -236,6 +236,87 @@ struct KiDot: View {
             .opacity(big && !calm ? 0.45 : 1)
             .onAppear { withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) { big = true } }
             .accessibilityHidden(true)
+    }
+}
+
+// MARK: - So geht es, je KI
+
+/// Jede KI hat ihren eigenen Weg, und nicht jede lässt es überall zu. Das steht hier in drei Schritten, bevor jemand vergeblich sucht
+/// (Stand der Anbieter: 31.12.2026). Die Adresse wird beim Öffnen kopiert, bei Muse ein fertiger Satz.
+struct KiHowSheet: View {
+    @EnvironmentObject private var state: AppState
+    @Environment(\.dismiss) private var dismiss
+    let brand: KiBrand
+    let address: String
+    let open: (URL) -> Void
+    @State private var height: CGFloat = 420
+
+    /// ChatGPT und Gemini nehmen eigene Verbindungen nur im Browser am Rechner an.
+    private var atDesk: Bool { ["chatgpt", "gemini", "cursor"].contains(brand.key) }
+    private var steps: [String] {
+        let last = T("Bei Stundello anmelden und erlauben.")
+        switch brand.key {
+        case "claude": return [T("Auf „Hinzufügen“ tippen, dann auf den eigenen Konnektor."), T("Name Stundello, die Adresse einfügen."), last]
+        case "chatgpt": return [T("Am Rechner chatgpt.com/plugins öffnen. In der Handy-App geht es nicht."), T("Plus-Zeichen, „Add custom MCP server“, die Adresse einfügen."), last]
+        case "gemini": return [T("Am Rechner gemini.google.com öffnen: Einstellungen, verbundene Apps."), T("Eine eigene App hinzufügen und die Adresse einfügen."), last]
+        case "muse": return [T("Den kopierten Satz in ein neues Gespräch mit Muse einfügen."), T("Muse baut die Verbindung und zeigt dir die Anmeldung."), last]
+        default: return [T("In den Einstellungen einen MCP-Server hinzufügen."), T("Die Adresse einfügen."), last]
+        }
+    }
+    private var note: String? {
+        switch brand.key {
+        case "claude": return T("Geht mit jedem Claude-Konto, auch kostenlos.")
+        case "chatgpt": return T("Welche Konten das dürfen, legt OpenAI fest. Eintragen geht bisher vor allem mit Business.")
+        case "gemini": return T("Google schaltet das bisher vor allem für Konten in den USA frei.")
+        default: return nil
+        }
+    }
+    private var words: String { brand.key == "muse" ? T("Erstelle einen eigenen Konnektor zu Stundello. Der MCP-Server ist %@, Anmeldung über OAuth.", address) : address }
+
+    var body: some View {
+        FootScroll {
+            VStack(alignment: .leading, spacing: 20) {
+                HStack(spacing: 14) {
+                    KiLogo(key: brand.key, size: 30).frame(width: 56, height: 56).background(Palette.fill, in: Circle())
+                    Text(T("%@ verbinden", brand.name)).sheetTitle()
+                    Spacer(minLength: 0)
+                }
+                VStack(alignment: .leading, spacing: 14) {
+                    ForEach(Array(steps.enumerated()), id: \.offset) { i, s in
+                        HStack(alignment: .firstTextBaseline, spacing: 14) {
+                            Text(verbatim: "\(i + 1)").font(.fixed(20, .bold)).foregroundStyle(Palette.faint).frame(width: 14, alignment: .leading)
+                            Text(s).font(.pt(17, .medium)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+                if let note { Text(note).font(.pt(15, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true) }
+            }
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, Metrics.gripSpace).padding(.bottom, 12)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        } foot: {
+            if atDesk {
+                ShareLink(item: address) {
+                    Text(T("Adresse an mich schicken")).font(.pt(17, .semibold)).foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 50).background(Palette.action, in: Capsule()).contentShape(Capsule())
+                }
+                .buttonStyle(PressStyle())
+                QuietButton(title: T("Adresse kopieren")) { copy(); dismiss() }
+            } else {
+                PrimaryButton(title: brand.key == "muse" ? T("Satz kopieren und öffnen") : T("Adresse kopieren und öffnen"), solid: true) {
+                    copy()
+                    if let u = URL(string: brand.setup) { open(u) }
+                    dismiss()
+                }
+            }
+        }
+        .sheetGround()
+        .presentationDetents([.height(min(780, height + (atDesk ? 170 : 110)))])
+    }
+
+    private func copy() {
+        UIPasteboard.general.string = words
+        Haptics.notify(.success)
+        state.notice = T("Kopiert")
     }
 }
 

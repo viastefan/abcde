@@ -23,6 +23,10 @@ type RpcRequest = {
   params?: Record<string, unknown>;
 };
 
+/** Nach außen heißen die Werkzeuge „stundello_…" (D9: „nirgends schifta zeigen"). Innen bleibt der alte Name, und wer ihn noch kennt, darf ihn weiter benutzen. */
+const outward = (text: string) => text.replace(/schifta_/g, "stundello_");
+const inward = (name: string) => name.replace(/^stundello_/, "schifta_");
+
 const rpcError = (id: RpcRequest["id"], code: number, message: string) =>
   NextResponse.json({ jsonrpc: "2.0", id: id ?? null, error: { code, message } });
 
@@ -102,9 +106,10 @@ export async function POST(req: Request) {
       return rpcResult(id, {
         protocolVersion: requested,
         capabilities: { tools: {} },
-        serverInfo: { name: "schifta", version: "1.0.0" },
-        instructions:
+        serverInfo: { name: "stundello", title: "Stundello", version: "1.1.0" },
+        instructions: outward(
           "Stundello: Dienstpläne, Aufgaben, Team-Chat, Zeiten und Kunden-Berichte. Antworte dem Nutzer auf Deutsch, kurz und ohne Erfindungen. Vor Nachrichten und Berichten Rückfrage halten. Halte jede Arbeit mit schifta_report im Dashboard fest: zu Beginn status laeuft, mit derselben reportId fortschreiben, am Ende abgeschlossen.",
+        ),
       });
     }
     case "ping":
@@ -112,14 +117,14 @@ export async function POST(req: Request) {
     case "tools/list":
       return rpcResult(id, {
         tools: MCP_TOOLS.map((t) => ({
-          name: t.name,
-          description: t.description,
-          inputSchema: t.inputSchema,
+          name: outward(t.name),
+          description: outward(t.description),
+          inputSchema: JSON.parse(outward(JSON.stringify(t.inputSchema))) as typeof t.inputSchema,
           annotations: { readOnlyHint: READ_ONLY_TOOLS.has(t.name), openWorldHint: false },
         })),
       });
     case "tools/call": {
-      const name = typeof params?.name === "string" ? params.name : "";
+      const name = typeof params?.name === "string" ? inward(params.name) : "";
       const args =
         params?.arguments && typeof params.arguments === "object"
           ? (params.arguments as Record<string, unknown>)
@@ -171,7 +176,7 @@ export async function POST(req: Request) {
         }).catch(() => undefined);
       }
       return rpcResult(id, {
-        content: [{ type: "text", text: JSON.stringify(result.data) }],
+        content: [{ type: "text", text: outward(JSON.stringify(result.data)) }],
         isError: !result.ok,
       });
     }

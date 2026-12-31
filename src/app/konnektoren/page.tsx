@@ -44,14 +44,14 @@ const steps = [
 ];
 
 const tools = [
-  { name: "schifta_team_list", text: "Team ansehen: Wer gehört zur Firma — Namen, Rollen, Kontakte." },
-  { name: "schifta_schedule_list", text: "Einsätze lesen: Wer arbeitet wann und wo." },
-  { name: "schifta_schedule_create", text: "Einsätze anlegen: Person, Objekt, Datum und Zeit — direkt im Plan." },
-  { name: "schifta_tasks_list", text: "Aufgaben lesen: Was ist offen, was ist erledigt." },
-  { name: "schifta_task_create", text: "Aufgaben anlegen: Titel, Objekt, Termin — zugewiesen ans Team." },
-  { name: "schifta_chat_send", text: "Nachrichten senden: Ansagen ans Team über den Stundello-Chat." },
-  { name: "schifta_times_list", text: "Zeiten lesen: Erfasste Arbeitszeiten je Person und Zeitraum." },
-  { name: "schifta_report_create", text: "Berichte erstellen: Kunden-Bericht aus dem Protokoll erzeugen." },
+  { name: "stundello_team_list", text: "Team ansehen: Wer gehört zur Firma — Namen, Rollen, Kontakte." },
+  { name: "stundello_schedule_list", text: "Einsätze lesen: Wer arbeitet wann und wo." },
+  { name: "stundello_schedule_create", text: "Einsätze anlegen: Person, Objekt, Datum und Zeit — direkt im Plan." },
+  { name: "stundello_tasks_list", text: "Aufgaben lesen: Was ist offen, was ist erledigt." },
+  { name: "stundello_task_create", text: "Aufgaben anlegen: Titel, Objekt, Termin — zugewiesen ans Team." },
+  { name: "stundello_chat_send", text: "Nachrichten senden: Ansagen ans Team über den Stundello-Chat." },
+  { name: "stundello_times_list", text: "Zeiten lesen: Erfasste Arbeitszeiten je Person und Zeitraum." },
+  { name: "stundello_report_create", text: "Berichte erstellen: Kunden-Bericht aus dem Protokoll erzeugen." },
 ];
 
 const configSnippet = `{

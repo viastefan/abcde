@@ -68,6 +68,7 @@ const rpc = async (method, p) => { const r = await post("/api/mcp", { jsonrpc: "
 const init = await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "Claude", version: "1" } });
 step("Verbindung steht", init.result?.serverInfo?.name !== undefined, init.result?.protocolVersion);
 const tools = (await rpc("tools/list", {})).result?.tools || [];
+step("nirgends der alte Name", !JSON.stringify(tools).includes("schifta"));
 step("Werkzeuge da", tools.length > 15, String(tools.length));
 const run = async (name, args) => { const r = await rpc("tools/call", { name, arguments: args }); let d = null; try { d = JSON.parse(r.result?.content?.[0]?.text); } catch { /* leer */ } return { data: d, error: Boolean(r.result?.isError) }; };
 const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date(Date.now() + 86_400_000));
@@ -84,7 +85,7 @@ step("Lena sieht den Einsatz im Plan", (own.entries || []).some((e) => e.date ==
 step("Am Einsatz steht, dass er über Claude kam", (own.entries || []).some((e) => e.via === "claude"));
 const note = await json(await fetch(`${BASE}/api/notifications?box=inbox&limit=20`, { headers: { Cookie: lena } }));
 step("Lena hat eine Nachricht bekommen", (note.notifications || []).some((x) => x.plan?.date === day), (note.notifications || []).map((x) => x.title).join(" | "));
-const task = await run("schifta_task_create", { forEmail: mate, title: "Fenster", areas: ["Praxis"], date: day });
+const task = await run("stundello_task_create", { forEmail: mate, title: "Fenster", areas: ["Praxis"], date: day });
 step("Aufgabe angelegt", !task.error, JSON.stringify(task.data).slice(0, 120));
 const act = await json(await fetch(`${BASE}/api/connectors/activity`, { headers: { Cookie: chef } }));
 step("Meldung in der App, mit Namen der KI", (act.items || []).some((i) => i.client === "Claude"), (act.items || []).map((i) => i.title).join(" | "));
