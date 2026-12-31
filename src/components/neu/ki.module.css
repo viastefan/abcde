@@ -108,7 +108,7 @@
   .reiter { grid-template-columns: repeat(5, 1fr); gap: 0 8px; } .reiter button { display: contents; } .reiter button:focus-visible u { outline: 2px solid #26262b; } /* 26 px hoch zum Tippen, sichtbar bleibt die feine Linie */ .reiter u { grid-row: 1; display: grid; align-items: center; height: 26px; margin: -12px 0 4px; border-radius: 0; background: linear-gradient(#e2e2e6, #e2e2e6) center / 100% 2px no-repeat; } .reiter u i { height: 2px; } .reiter b, .reiter span { grid-column: 1 / -1; visibility: hidden; } .reiter b { grid-row: 2; } .reiter span { grid-row: 3; } .reiter [aria-pressed=true] :is(b, span) { visibility: visible; }
 }
 @media (max-width: 820px) {
-  .teil.teil h2 { margin: 0 0 var(--ab-kopf) !important; text-align: left; } .stapel p { margin-top: 4px; }
+  .teil.teil.teil h2 { margin: 0 0 var(--ab-kopf) !important; text-align: left; } .stapel p { margin-top: 4px; }
   .freigabe, .moment, .zwei > div, .darf article, .film, .vier article { border-radius: 26px; } .freigabe, .zwei > div, .film { clip-path: inset(0 round 26px); }
   .kopf { display: block; min-height: 0; padding: 66px var(--rand) 54px; } .kopf > div:first-of-type { width: auto; } .kopf > .stimme { position: relative; right: auto; bottom: auto; width: auto; margin-top: 44px; }
   .kopf h1 { min-height: 3.18em; font-size: clamp(30px, 9.4vw, 54px); } .kopf p { margin: 10px 0 18px; } .kopf .start { display: flex; }
