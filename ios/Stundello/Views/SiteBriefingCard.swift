@@ -77,7 +77,7 @@ struct SiteBriefingCard: View {
                                     } label: {
                                         Text(copied ? T("Kopiert") : T("Kopieren"))
                                             .font(.pt(15, .bold))
-                                            .foregroundStyle(Palette.ink)
+                                            .foregroundStyle(Palette.smallKeyGlyph)
                                             .padding(.horizontal, 16)
                                             .frame(height: 40)
                                             .background(Palette.smallKey, in: Capsule())

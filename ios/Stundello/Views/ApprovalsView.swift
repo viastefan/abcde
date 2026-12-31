@@ -57,9 +57,6 @@ struct ApprovalsView: View {
     /// In der Liste ist nur bei der ersten Person mit passenden Zeiten die Taste blau.
     private var mainPerson: String? { people.first { p in !p.rows.contains { $0.own == true } && p.rows.contains { $0.hints.isEmpty } }?.id }
 
-    /// Steht oben keine blaue Sammeltaste, ist nur die erste Karte der Liste blau.
-    private var mainRow: String? { mainPerson == nil ? rows.first { $0.own != true }?.id : nil }
-
     /// Vor „Alle passenden freigeben": wie viele, wie lange und was der Server danach tut (api/admin/times).
     private func askAll(_ list: [Row], name: String? = nil, email: String? = nil) -> ApproveAsk {
         let ids = list.map(\.id)
@@ -301,7 +298,7 @@ struct ApprovalsView: View {
 
     @ViewBuilder
     private func choices(_ r: Row, wide: Bool) -> some View {
-        pill(r.hints.isEmpty ? T("Freigeben") : T("Trotzdem freigeben"), wide: wide, main: r.id == mainRow) { if r.hints.isEmpty { decide([r.id]) } else { asking = askAnyway(r) } }
+        pill(r.hints.isEmpty ? T("Freigeben") : T("Trotzdem freigeben"), wide: wide, main: true) { if r.hints.isEmpty { decide([r.id]) } else { asking = askAnyway(r) } }
         pill(T("Zurückschicken"), wide: wide) { back = r }
     }
 

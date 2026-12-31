@@ -75,7 +75,7 @@ struct IncidentsNativeView: View {
                         HStack(alignment: .top, spacing: 12) {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(Incident.kind(i.kind) + (lead ? " · " + (i.userName ?? "") : "")).font(Typo.strong).foregroundStyle(Palette.ink)
-                                Text([Fmt.stamp(iso: i.occurredAt), i.siteName ?? "", (i.photoCount ?? 0) > 0 ? (i.photoCount == 1 ? T("1 Foto") : T("%d Fotos", i.photoCount ?? 0)) : ""].filter { !$0.isEmpty }.joined(separator: ", "))
+                                Text([Fmt.stamp(iso: i.occurredAt), i.siteName ?? "", (i.photoCount ?? 0) > 0 ? T("%d Fotos", i.photoCount ?? 0) : ""].filter { !$0.isEmpty }.joined(separator: ", "))
                                     .font(Typo.small).foregroundStyle(Palette.soft)
                             }.multilineTextAlignment(.leading)
                             Spacer(minLength: 8)

@@ -61,7 +61,7 @@ private struct ComplaintBy: View {
     var body: some View {
         let name = c.fromName ?? ""
         let more = [Fmt.stamp(iso: c.createdAt), c.assigneeName.map { T("für %@", $0) } ?? "",
-                    photos && (c.photoCount ?? 0) > 0 ? (c.photoCount == 1 ? T("1 Foto") : T("%d Fotos", c.photoCount ?? 0)) : ""].filter { !$0.isEmpty }.joined(separator: " · ")
+                    photos && (c.photoCount ?? 0) > 0 ? T("%d Fotos", c.photoCount ?? 0) : ""].filter { !$0.isEmpty }.joined(separator: " · ")
         HStack(spacing: 8) {
             if !name.isEmpty {
                 Avatar(name: name, size: 24, email: c.fromEmail, opens: false, live: false)

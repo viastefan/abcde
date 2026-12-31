@@ -824,8 +824,8 @@ struct DocumentsNativeView: View {
                 Button { open(d) } label: {
                     Card(padding: 16) {
                         HStack(spacing: 14) {
-                            Image(systemName: SiteFiles.symbol(d.fileName ?? "")).font(.mark(20, .bold)).foregroundStyle(Palette.ink).frame(width: 46, height: 46)
-                                .background(Palette.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            Image(systemName: SiteFiles.symbol(d.fileName ?? "")).font(.mark(20, .bold)).foregroundStyle(.white).frame(width: 46, height: 46)
+                                .background(Palette.calm, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(d.title ?? d.fileName ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
                                 Text([owner(d), d.siteName, d.sizeBytes.map { ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file) }, dateText(d.createdAt)].compactMap { $0 }.joined(separator: " · ")).font(Typo.small).foregroundStyle(Palette.soft)

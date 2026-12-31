@@ -557,7 +557,7 @@ struct ObjectDetailView: View {
                         VStack(spacing: 6) {
                             Avatar(name: p.display, size: 58, email: p.email, url: p.avatarUrl)
                             Text(p.display.components(separatedBy: " ").first ?? p.display).font(.pt(14, .bold)).foregroundStyle(Palette.ink).lineLimit(1)
-                            Text(worked(hours(p.email))).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
+                            Text(String(format: "%.1f h", hours(p.email))).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
                             if let r = p.hourlyRate { Text(Money.eur(r) + "/h").font(.pt(14, .semibold)).foregroundStyle(Palette.faint) }
                         }
                         .frame(width: 76)
@@ -620,7 +620,7 @@ struct ObjectDetailView: View {
                 DayTile(date: d ?? Date(), size: 52, ground: Palette.surface)
                 VStack(alignment: .leading, spacing: 1) {
                     Text([from, to].compactMap { $0 }.joined(separator: "–")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
-                    Text([who?.display, moment(date, from, to)].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
+                    Text([who?.display, moment(date, from, to)].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
                 }
                 Spacer(minLength: 0)
                 if let w = who { Avatar(name: w.display, size: 34, email: w.email, url: w.avatarUrl) }

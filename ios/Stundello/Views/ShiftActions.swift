@@ -740,6 +740,7 @@ struct EmployersSection: View {
                         if busy == e.id { ProgressView() }
                         else if list.count > 1 {
                             Text(e.active == true ? T("Gewählt") : T("Wechseln")).font(.pt(15, .bold))
+                                // Grau: bei drei Firmen standen sonst zwei blaue Tasten untereinander.
                                 .foregroundStyle(e.active == true ? Palette.live : Palette.ink)
                                 .padding(.horizontal, e.active == true ? 4 : 14).padding(.vertical, 8)
                                 .background(e.active == true ? AnyShapeStyle(Color.clear) : Palette.smallKey, in: Capsule())

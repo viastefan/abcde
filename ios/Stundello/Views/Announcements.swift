@@ -114,7 +114,7 @@ struct AnnouncementsView: View {
                         Label(T("Wichtig"), systemImage: "exclamationmark").labelStyle(.titleOnly).font(.pt(14, .semibold)).foregroundStyle(Palette.startGlyph)
                             .padding(.horizontal, 10).frame(height: 26).background(Palette.calm, in: Capsule())
                     }
-                    Text([a.mine == true ? T("Ich") : (a.fromName ?? ""), Fmt.stamp(iso: a.createdAt)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                    Text([a.mine == true ? T("Du") : (a.fromName ?? ""), Fmt.stamp(iso: a.createdAt)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
                     Spacer(minLength: 0)
                     if a.isNew { StatusDot(color: Palette.calm, size: 10).accessibilityLabel(T("Noch offen")) }
                 }

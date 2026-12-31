@@ -47,7 +47,7 @@ struct PhotoViewer: View {
                 Image(systemName: "xmark").font(.mark(16, .bold)).foregroundStyle(.white)
                     .frame(width: 42, height: 42).background(.white.opacity(0.2), in: Circle())
             }
-            .accessibilityLabel(T("Schließen")).padding(20)
+            .padding(20)
         }
     }
 }
@@ -402,9 +402,8 @@ struct AreaInlineCard: View {
                         Group {
                             if busy { ProgressView() } else { Image(systemName: "camera.fill").font(.mark(14, .bold)).foregroundStyle(Palette.ink) }
                         }
-                        .frame(width: 38, height: 38).background(Palette.fill, in: Circle())
+                        .frame(width: 38, height: 38).background(Palette.fill, in: Circle()).accessibilityLabel(T("Foto hinzufügen"))
                     }
-                    .accessibilityLabel(T("Foto hinzufügen"))
                     .onChange(of: pick) { _, items in if !items.isEmpty { Task { await upload(items) } } }
                 }
                 if !area.photoList.isEmpty {

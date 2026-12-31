@@ -167,9 +167,9 @@ struct ProtectionView: View {
         .pageTitle(T("Lohn und Zeiten"))
         .refreshable { await load() }
         .task { await load() }
-        .sheet(item: $amend, onDismiss: reload) { AmendSheet(person: $0).presentationDetents(Metrics.tall).schiftaSheet() }
-        .sheet(item: $answer, onDismiss: reload) { AnswerSheet(change: $0, name: data?.name ?? "").presentationDetents(Metrics.tall).schiftaSheet() }
-        .sheet(isPresented: $signing, onDismiss: reload) { if let o = data?.offer { OfferSheet(offer: o, name: data?.name ?? "").presentationDetents(Metrics.tall).schiftaSheet() } }
+        .sheet(item: $amend, onDismiss: reload) { AmendSheet(person: $0) }
+        .sheet(item: $answer, onDismiss: reload) { AnswerSheet(change: $0, name: data?.name ?? "") }
+        .sheet(isPresented: $signing, onDismiss: reload) { if let o = data?.offer { OfferSheet(offer: o, name: data?.name ?? "") } }
     }
 
     private func title(_ t: String, _ sub: String? = nil) -> some View {
@@ -473,6 +473,8 @@ struct AmendSheet: View {
                 }
             }
         }
+        // Mit Griff und Rundung wie jedes Fenster: vorher füllte es den Bildschirm, ohne sichtbaren Weg zurück.
+        .presentationDetents(Metrics.tall).schiftaSheet()
     }
 
     private func send() {
@@ -547,6 +549,8 @@ struct AnswerSheet: View {
                 Text(declining ? T("Zurück") : T("Ablehnen")).font(Typo.strong).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 44)
             }.buttonStyle(PressStyle())
         }
+        // Mit Griff und Rundung wie jedes Fenster: vorher füllte es den Bildschirm, ohne sichtbaren Weg zurück.
+        .presentationDetents(Metrics.tall).schiftaSheet()
     }
 
     private func send() {
@@ -585,6 +589,8 @@ struct OfferSheet: View {
             FactRows(rows: rows)
             TextField(T("Zum Unterschreiben: %@", name), text: $typed).textContentType(.name).autocorrectionDisabled().fieldStyle()
         }
+        // Mit Griff und Rundung wie jedes Fenster: vorher füllte es den Bildschirm, ohne sichtbaren Weg zurück.
+        .presentationDetents(Metrics.tall).schiftaSheet()
     }
 
     private func send() {
