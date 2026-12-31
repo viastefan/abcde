@@ -1,0 +1,102 @@
+name: Klick-Prüfung
+
+# Tippt beide Apps ganz durch, gegen einen Prüf-Server auf demselben Rechner. Kein Vercel, keine echten Daten. Nur von Hand.
+on:
+  workflow_dispatch:
+    inputs:
+      geraete: { description: "iphone, android oder beide", default: "beide" }
+      minuten: { description: "Minuten je Rolle", default: "20" }
+
+permissions:
+  contents: write
+
+jobs:
+  iphone:
+    if: inputs.geraete != 'android'
+    runs-on: macos-26
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: { rolle: [Leitung, Mitarbeit] }
+    env: { KLICK_DIR: /tmp/klick }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: bash scripts/pruefserver.sh 3113
+      - name: Bauen
+        run: |
+          set -o pipefail
+          brew install xcodegen >/dev/null
+          (cd ios && xcodegen generate --spec klick.yml)
+          ID=$(xcrun simctl list devices available | grep -E "iPhone 1[67] \(" | tail -1 | grep -oE "[0-9A-F-]{36}"); echo "ID=$ID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$ID" || true; xcrun simctl bootstatus "$ID" -b
+          xcodebuild build-for-testing -project ios/Stundello.xcodeproj -scheme Stundello -destination "id=$ID" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO 2>&1 | tee build.log | grep -E "error:|TEST BUILD|BUILD" | sort -u | head -60
+      - name: Klicken
+        run: |
+          mkdir -p "$KLICK_DIR"
+          for w in location microphone photos camera; do xcrun simctl privacy "$ID" grant $w de.stundello.app || true; done
+          xcrun simctl location "$ID" set 48.5500,12.1400 || true
+          TEST_RUNNER_KLICK_DIR="$KLICK_DIR" TEST_RUNNER_KLICK_MINUTEN="${{ inputs.minuten }}" TEST_RUNNER_STUNDELLO_SERVER=http://localhost:3113 \
+          xcodebuild test-without-building -project ios/Stundello.xcodeproj -scheme Stundello -destination "id=$ID" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO \
+            -only-testing:StundelloKlick/KlickTest/test${{ matrix.rolle }} 2>&1 | tee test.log | grep -E "error:|Test Case|passed|failed" | head -60 || true
+          ls "$KLICK_DIR" | wc -l; cp /tmp/pruefserver.log "$KLICK_DIR/server.log" || true
+          ls -t ~/Library/Logs/DiagnosticReports/Stundello* 2>/dev/null | head -5 | while read f; do head -c 6000 "$f" > "$KLICK_DIR/absturz-$(basename "$f").txt"; done
+      - name: Ablegen
+        if: always()
+        run: |
+          B=klick-iphone-$(echo ${{ matrix.rolle }} | tr 'A-Z' 'a-z'); cd "$KLICK_DIR"
+          grep -E " (4[0-9][0-9]|5[0-9][0-9]) in " server.log | sed 's/ in .*//' | sort | uniq -c | sort -rn | head -80 > server-fehler.txt || true
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json
+          git init -q -b "$B"; git config user.name Pruefstand; git config user.email pruefstand@users.noreply.github.com
+          git add -A; git commit -qm "Klick-Prüfung zu $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
+
+  android:
+    if: inputs.geraete != 'iphone'
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci --no-audit --no-fund
+      - name: Bauen
+        working-directory: android
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon --console=plain assembleDebug assembleDebugAndroidTest -PschiftaBaseUrl=http://10.0.2.2:3113 2>&1 | tee bau.txt | grep -E "^e: |BUILD|error:"
+      - run: ADRESSE=http://10.0.2.2:3113 bash scripts/pruefserver.sh 3113
+      - name: Virtualisierung erlauben
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        env: { MINUTEN: "${{ inputs.minuten }}" }
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 3
+          ram-size: 4096M
+          disk-size: 6G
+          emulator-options: -no-window -gpu guest -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash .github/klick.sh
+      - name: Ablegen
+        if: always()
+        run: |
+          sudo apt-get install -y -qq imagemagick >/dev/null
+          mkdir -p klick && cd klick; cp /tmp/pruefserver.log server.log || true
+          for f in *.png; do [ -f "$f" ] && convert "$f" -quality 74 "${f%.png}.jpg" && rm "$f"; done
+          grep -E " (4[0-9][0-9]|5[0-9][0-9]) in " server.log | sed 's/ in .*//' | sort | uniq -c | sort -rn | head -80 > server-fehler.txt || true
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json
+          git init -q -b klick-android; git config user.name Pruefstand; git config user.email pruefstand@users.noreply.github.com
+          git add -A; git commit -qm "Klick-Prüfung zu $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" klick-android

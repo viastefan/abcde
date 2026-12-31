@@ -1,0 +1,32 @@
+# Nur für die Klick-Prüfung (.github/workflows/klick.yml): dasselbe Projekt, dazu das Prüf-Programm.
+include:
+  - project.yml
+name: Stundello
+targets:
+  Stundello:
+    info:
+      properties:
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+  StundelloKlick:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: StundelloKlick
+    dependencies:
+      - target: Stundello
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.stundello.app.klick
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Stundello
+schemes:
+  Stundello:
+    build:
+      targets:
+        Stundello: all
+        StundelloKlick: [test]
+    test:
+      config: Debug
+      targets:
+        - StundelloKlick

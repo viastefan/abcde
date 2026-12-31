@@ -81,6 +81,8 @@ import java.io.File
 import java.util.UUID
 
 private val HOST: String? = Uri.parse(BuildConfig.BASE_URL).host
+/** Im Betrieb immer https; nur der Testbau spricht mit einem Prüf-Server ohne TLS. */
+private val SCHEME: String? = Uri.parse(BuildConfig.BASE_URL).scheme
 
 /**
  * Was der Browser sonst selbst macht, muss hier von Hand geregelt sein: Rückfragen,
@@ -322,7 +324,7 @@ private fun build(
             if (!request.isForMainFrame) return false
             val url = request.url
             val path = url.path.orEmpty()
-            val ours = url.scheme == "https" && url.host == HOST
+            val ours = url.scheme == SCHEME && url.host == HOST
             return when {
                 ours && path.startsWith("/login") -> {
                     // Anmeldung abgelaufen: nie die Login-Seite der Website in der App zeigen.
@@ -389,7 +391,7 @@ private fun build(
     }
 
     web.setDownloadListener { url, _, _, _, _ ->
-        if (Uri.parse(url).let { it.scheme == "https" && it.host == HOST }) openFile(url)
+        if (Uri.parse(url).let { it.scheme == SCHEME && it.host == HOST }) openFile(url)
     }
     return web
 }
