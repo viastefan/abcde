@@ -617,8 +617,9 @@ struct RowLabel: View {
             if (image ?? RowLabel.image3D[symbol]) == "BrandMark" {
                 Image("BrandMark").resizable().scaledToFit().frame(width: 27, height: 27)
             } else {
+                // Etwas kleiner und dünner, wie die Zeichen der Menüleiste unten (Stefan, 31.12.2026, 00:46).
                 Image(systemName: RowLabel.line(symbol: symbol, image: image))
-                    .font(.mark(20, .medium))
+                    .font(.mark(18, .regular))
                     .foregroundStyle(tint)
                     .frame(width: 27, height: 27)
             }

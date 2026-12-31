@@ -47,7 +47,7 @@ struct AvenAskSheet: View {
         var saw: [String]? = nil
     }
 
-    struct Step: Equatable { let label: String; let warnings: [String] }
+    struct Step: Equatable { let label: String; let warnings: [String]; var tool: String? = nil }
     struct Pending: Equatable { let id: String; let steps: [Step] }
     /// Anhang: Foto (mit Vorschau), PDF oder Tabelle. `url` liegt im Zwischenspeicher der App,
     /// damit derselbe Anhang auch in die Übernahme gehen kann.
@@ -65,7 +65,7 @@ struct AvenAskSheet: View {
     private struct PlanInfo: Decodable { var tarif: String?; var name: String?; var abilities: [String]?; var dailyLimit: Int? }
     private struct Status: Decodable { var plan: PlanInfo?; var usedToday: Int?; var model: Bool?; var askConsent: Bool? }
     private struct Reply: Decodable {
-        struct P: Decodable { var label: String?; var warnings: [String]? }
+        struct P: Decodable { var label: String?; var warnings: [String]?; var tool: String? }
         var mode: String?
         var reply: String?
         var error: String?
@@ -661,8 +661,15 @@ struct AvenAskSheet: View {
                 // Die Schritte schreibt der Server auf Deutsch.
                 say(answer, show: r.show, intro: r.intro, saw: r.mode == "ki" && L10n.shared.localeIdentifier.hasPrefix("de") ? r.actions : nil)
                 if let id = r.pendingId {
-                    let steps = (r.pending ?? []).compactMap { p in p.label.map { Step(label: $0, warnings: p.warnings ?? []) } }
-                    withAnimation(.schifta) { pending = Pending(id: id, steps: steps) }
+                    let steps = (r.pending ?? []).compactMap { p in p.label.map { Step(label: $0, warnings: p.warnings ?? [], tool: p.tool) } }
+                    let plan = Pending(id: id, steps: steps)
+                    // Was der Nutzer in „Nello und Sprachmodell" freigegeben hat, läuft ohne Nachfrage; mit Warnung fragt Nello immer.
+                    if NelloFree.all(steps.map { ($0.tool, $0.warnings.isEmpty) }) {
+                        say(T("Mache ich gleich, wie du es eingestellt hast."))
+                        confirm(plan, ok: true)
+                    } else {
+                        withAnimation(.schifta) { pending = plan }
+                    }
                 }
                 await loadStatus()
             } catch {

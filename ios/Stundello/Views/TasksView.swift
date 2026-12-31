@@ -27,7 +27,6 @@ struct TasksView: View {
     private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 34) {
-                if state.lens != .client { NelloHint(say: T("Neue Aufgabe: Fenster putzen morgen")) }
                 if toReview.isEmpty && today.isEmpty && overdue.isEmpty && upcoming.isEmpty && stillWaiting.isEmpty {
                     EmptyState(symbol: "checklist", title: T("Keine Aufgaben"), text: T("Sobald dir jemand eine Aufgabe gibt, steht sie hier."))
                 }
@@ -37,6 +36,8 @@ struct TasksView: View {
                 group(T("Wartet auf Abnahme"), stillWaiting, tone: .upcoming)
                 group(T("Liegen geblieben"), overdue, tone: .overdue)
                 group(T("Demnächst"), upcoming, tone: .upcoming)
+                // Nello steht unter dem Inhalt, nicht darüber (Stefan, 31.12.2026, 00:59: „unter dem Stapel eingliedern").
+                if state.lens != .client { NelloHint(say: T("Neue Aufgabe: Fenster putzen morgen")) }
             }
             .padding(.horizontal, Metrics.pagePadding)
             .padding(.top, 8)

@@ -512,6 +512,12 @@ final class AppState: ObservableObject {
         } catch {
             shiftVersion += 1
             shifts.removeAll { $0.id == "pending-start" }
+            // Kurzer Aussetzer im Netz: einmal leise neu versuchen, bevor ein Fehler-Blatt aufgeht (Stefan, 31.12.2026, 01:02).
+            if case APIError.transport = error, !fresh {
+                try? await Task.sleep(nanoseconds: 900_000_000)
+                await startShift(label: label, far: far, fresh: true)
+                return
+            }
             // Ohne Netz nicht noch einmal warten: gleich sagen, dass es nicht ging.
             if case APIError.transport = error { Task { await refreshShifts() } } else { await refreshShifts() }
             // Läuft schon eine Schicht (doppelt getippt, anderes Gerät): einfach zeigen, nicht meckern.

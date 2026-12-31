@@ -880,6 +880,25 @@ struct DayTile: View {
 
 /// Die modulare Taste der Schichtkarte, gebaut wie die graue Zeile „Als Nächstes" (Stefan, 26.12.2026, 22:57): gleiche Form, gleiche Höhe,
 /// links die Kachel mit dem Tag. Läuft die Schicht, wird sie zur runden Taste mit schwingenden Balken und Uhr (22:59: „sieht geil aus").
+/// Ein Licht, das langsam um eine Taste läuft: zeigt „bereit" (blau) oder „läuft" (grün), ohne die Fläche zu färben.
+struct RunLine: View {
+    var tone: Color
+    var radius: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var still
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: still)) { c in
+            let turn = still ? 40 : c.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 5) / 5 * 360
+            let sweep = AngularGradient(stops: [
+                .init(color: tone.opacity(0.10), location: 0), .init(color: tone, location: 0.20), .init(color: tone.opacity(0.10), location: 0.45),
+                .init(color: tone.opacity(0.10), location: 0.55), .init(color: tone.opacity(0.85), location: 0.75), .init(color: tone.opacity(0.10), location: 1),
+            ], center: .center, angle: .degrees(turn))
+            RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(sweep, lineWidth: 2.5)
+                .shadow(color: tone.opacity(0.28), radius: 5)
+        }
+        .allowsHitTesting(false).accessibilityHidden(true)
+    }
+}
+
 struct LiveKey: View {
     static let tall: CGFloat = 66
     let shift: Shift?
@@ -892,6 +911,9 @@ struct LiveKey: View {
         var icon = "play.fill", title = "", sub = "", side = "", spoken = ""
         /// Die Zeile links ist eine laufende Uhr.
         var clock = false, down = false
+        /// Die geplante Schicht ist noch nicht dran: kein Start-Zeichen, die Taste zählt herunter (Stefan, 31.12.2026, 01:01:
+        /// „man kann die Schicht nicht früher starten, als man sie einplant").
+        var locked = false, why = "", ask = ""
         /// Der Einsatz ist zeitlich vorbei: die Uhrzeit wird leise.
         var over = false
     }
@@ -899,15 +921,14 @@ struct LiveKey: View {
     /// Schrift und Zeichen auf den weißen Teilen der blauen Taste.
     static let deep = Color(hex: 0x2C7DD8)
     private var running: Bool { shift != nil && shift?.isPaused == false }
-    private var blue: Bool { !running }
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
             let f = face(ctx.date)
-            Button(action: run) {
+            Button { if f.locked { blocked(f) } else { run() } } label: {
                 HStack(spacing: shift == nil ? 14 : 11) {
                     Group {
-                        if shift == nil { DayTile(date: day, size: 50, ground: blue ? Color.white : Palette.surface, onBlue: true) }
+                        if shift == nil { DayTile(date: day, size: 50, ground: Palette.surface) }
                         else if running { LiveBars(color: Palette.on, height: 18).frame(width: 20) }
                         else { Image(systemName: f.icon).font(.mark(18, .bold)).frame(width: 24) }
                     }
@@ -920,25 +941,42 @@ struct LiveKey: View {
                     Spacer(minLength: 4)
                     if shift == nil {
                         // Das Zeichen steht frei, ohne Kreis dahinter (Stefan, 26.12.2026, 23:22).
-                        Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "play.fill").font(.mark(21, .bold)) } }.frame(width: 34).padding(.trailing, 5)
+                        if !f.locked { Group { if busy { ProgressView().tint(Palette.calm) } else { Image(systemName: "play.fill").font(.mark(21, .bold)).foregroundStyle(Palette.calm) } }.frame(width: 34).padding(.trailing, 5) }
                     } else {
                         // Was der Tipp tut, als Wort in der Taste.
                         Group { if busy { ProgressView().tint(running ? Palette.ink : Self.deep) } else { Text(f.side).font(.pt(15, .semibold)).minimumScaleFactor(1).fixedSize() } }
-                            .foregroundStyle(running ? Palette.ink : Self.deep)
-                            .padding(.horizontal, 14).frame(height: 40).background(running ? Palette.lift : Color.white, in: Capsule()).layoutPriority(1)
+                            .foregroundStyle(Palette.ink)
+                            .padding(.horizontal, 14).frame(height: 40).background(Palette.lift, in: Capsule()).layoutPriority(1)
                     }
                 }
                 .lineLimit(1).minimumScaleFactor(0.75)
-                .foregroundStyle(blue ? Palette.startGlyph : Palette.ink)
+                .foregroundStyle(Palette.ink)
                 .padding(.leading, shift == nil ? 8 : 17).padding(.trailing, shift == nil ? 13 : 11)
                 .frame(maxWidth: .infinity, minHeight: shift == nil ? Self.tall : 60)
-                .background { if blue { StartGround(radius: shift == nil ? 24 : 30) } else { Capsule().fill(Palette.fill) } }
+                // Keine blaue Fläche mehr (Stefan, 31.12.2026, 00:45): ruhiger Grund, und um die Taste läuft ein Licht. Blau, solange
+                // sie bereit ist, grün, wenn die Schicht läuft; in der Pause steht es still.
+                .background {
+                    let r: CGFloat = shift == nil ? 24 : 30
+                    RoundedRectangle(cornerRadius: r, style: .continuous).fill(Palette.fill)
+                        .overlay { if (shift == nil && !f.locked) || running { RunLine(tone: running ? Palette.on : Palette.calm, radius: r) } }
+                }
                 .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             }
             .buttonStyle(PressStyle()).disabled(busy)
             .accessibilityElement(children: .ignore).accessibilityLabel(f.spoken).accessibilityAddTraits(.isButton)
         }
         .animation(.spring(response: 0.5, dampingFraction: 0.86), value: shift?.status)
+        .confirmationDialog(T("Früher starten?"), isPresented: Binding(get: { !early.isEmpty }, set: { if !$0 { early = "" } }), titleVisibility: .visible) {
+            Button(T("Jetzt starten")) { run() }
+            Button(T("Abbrechen"), role: .cancel) {}
+        } message: { Text(early) }
+    }
+
+    @State private var early = ""
+    /// Zu früh getippt: die Kraft liest, ab wann es geht. Die Leitung plant selbst und darf nach einer Rückfrage früher starten.
+    private func blocked(_ f: Face) {
+        Haptics.tap()
+        if AppState.current?.lens == .admin { early = f.ask } else { AppState.current?.notice = f.why }
     }
 
     private func face(_ now: Date) -> Face {
@@ -961,11 +999,24 @@ struct LiveKey: View {
             f.title = T("Startet %@", Fmt.dayShort(day))
             f.sub = e.timeRange
             f.spoken = f.title + ", " + T("%@ Uhr", e.timeRange)
+            f.locked = true
+            f.why = T("Die Schicht ist für %@ geplant. Vorher lässt sie sich nicht starten.", Fmt.dayShort(day))
+            f.ask = T("Geplant ist %@, %@ Uhr.", Fmt.dayShort(day), e.timeRange)
             return f
         }
         guard e.date == Fmt.dayKey(now) else { return f }
         let left = Calendar.current.startOfDay(for: now).addingTimeInterval(Double(a) * 60).timeIntervalSince(now), past = Int(-left / 60)
-        if left > 0, left <= 12 * 3600 {
+        // Bis zehn Minuten vor dem geplanten Beginn zählt die Taste nur herunter: groß die Zeit, darunter der Beginn.
+        if left > 600 {
+            let from = Calendar.current.startOfDay(for: now).addingTimeInterval(Double(a) * 60)
+            f.title = left <= 24 * 3600 ? ShiftCard.countdown(left) : T("Startet %@", Fmt.time(from))
+            f.clock = left <= 24 * 3600; f.down = true
+            f.sub = T("bis zum Start um %@ Uhr", Fmt.time(from))
+            f.spoken = T("Beginnt in %@", ShiftCard.span(max(1, Int((left / 60).rounded(.up)))))
+            f.locked = true
+            f.why = T("Die Schicht beginnt um %@ Uhr. Starten geht ab %@ Uhr.", Fmt.time(from), Fmt.time(from.addingTimeInterval(-600)))
+            f.ask = T("Geplant ist %@ Uhr.", e.timeRange)
+        } else if left > 0 {
             f.sub = T("Beginnt in %@", ShiftCard.countdown(left)); f.down = true
             f.spoken += ", " + T("Beginnt in %@", ShiftCard.span(max(1, Int((left / 60).rounded(.up)))))
         } else if past >= 1, past < length { f.sub = T("Geplant vor %@", ShiftCard.brief(past)) }

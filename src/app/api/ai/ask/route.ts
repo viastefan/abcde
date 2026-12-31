@@ -227,7 +227,7 @@ export async function POST(req: Request) {
         actions,
         plan: planInfo(plan),
         pendingId: stored.id,
-        pending: stored.actions.map((a) => ({ label: a.label, warnings: a.warnings })),
+        pending: stored.actions.map((a) => ({ label: a.label, warnings: a.warnings, tool: a.tool })),
       });
     }
     const results: unknown[] = [];
@@ -406,7 +406,7 @@ async function rulesAnswer(ctx: McpContext, plan: AiPlan, text: string, why: str
     ...base,
     reply: lang === "de" ? prefix + parsed.reply : SAY[lang].doing,
     pendingId: stored.id,
-    pending: stored.actions.map((a) => ({ label: a.label, warnings: a.warnings })),
+    pending: stored.actions.map((a) => ({ label: a.label, warnings: a.warnings, tool: a.tool })),
   });
 }
 

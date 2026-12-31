@@ -26,7 +26,7 @@ struct AdminHubView: View {
                 Row(icon: "i3d-beanstandung", title: T("Beanstandungen"), destination: AnyView(ComplaintsNativeView())),
                 // Bestellungen und Geräte an einem Ort (Stefan, 30.12.2026, 21:12/21:13: „zu groß, einiges zusammenführen").
                 Row(icon: "i3d-putzmittel", title: T("Material"), destination: AnyView(HubTabs(key: "material", tabs: [
-                    (T("Bestellungen"), AnyView(MaterialNativeView())), (T("Geräte"), AnyView(DevicesNativeView()))]))),
+                    (T("Bestellungen"), AnyView(MaterialNativeView())), (T("Vorhanden"), AnyView(StockView())), (T("Geräte"), AnyView(DevicesNativeView()))]))),
                 Row(icon: "i3d-formular", title: T("Formulare"), destination: AnyView(FormsNativeView())),
                 Row(icon: "i3d-unfall", title: T("Unfall melden"), destination: AnyView(IncidentsNativeView())),
             ]),
