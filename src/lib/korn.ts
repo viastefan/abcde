@@ -3,23 +3,25 @@
  * Alle Stellen einer Seite teilen sich eine Grafikfläche; gerechnet wird nur, was gerade zu sehen ist. Die Bewegung ist nach 15 Sekunden genau wieder am Anfang.
  * Lebendig: Korn.tsx und die Spots (components/neu/spots). Als Bild: /media/neu/korn, gerendert aus KORN mit scripts/neu/korn.cjs.
  */
-export type Farben = { c: [string, string, string, string]; /** Richtung, Dichte, Lage */ r?: number; k?: number; s?: number; korn?: number };
+export type Farben = { c: [string, string, string, string]; /** Richtung, Dichte, Lage */ r?: number; k?: number; s?: number; korn?: number; /** Der Verlauf pendelt um diesen Augenblick (0 bis 15) und höchstens so weit davon weg. So bleibt das tiefe Blau mit dem starken Korn immer im Bild (Stefan, 31.12.2026: „der geile neue"). */ um?: [number, number] };
 
 /** Die Paletten. Je Fläche genau eine Farbe, von hell bis dunkel: meistens Blau, dazu Sand und Rosa („nicht so viel Farben"). `himmel`, `leiste` und `zart` sind für dunkle Schrift. */
 export const KORN = {
-  blau: { c: ["#00a6ff", "#0c8bff", "#0a1f8f", "#6ea8ea"], r: 0.35, k: 2.1, s: 0.4, korn: 0.62 },
-  tief: { c: ["#1a3fd0", "#2f62f0", "#071040", "#7fa6ff"], r: 1.1, k: 2.2, s: 2.2, korn: 0.66 },
+  blau: { c: ["#00a6ff", "#0c8bff", "#0a1f8f", "#6ea8ea"], r: 0.35, k: 2.1, s: 0.4, korn: 0.62, um: [0.7, 1.3] },
+  tief: { c: ["#1a3fd0", "#2f62f0", "#071040", "#7fa6ff"], r: 1.1, k: 2.2, s: 2.2, korn: 0.66, um: [5.4, 2.6] },
   himmel: { c: ["#cfe3fd", "#e8f2ff", "#a5ccfa", "#fbfdff"], r: 1.2, k: 2.4, s: 1.4, korn: 0.62 },
   leiste: { c: ["#d3e4fd", "#eaf2ff", "#8fbdf8", "#f6faff"], r: 1.4, k: 2.2, s: 0.9, korn: 0.6 },
   zart: { c: ["#c8defc", "#e2eefe", "#93c0f8", "#f3f8ff"], r: 0.5, k: 2.2, s: 2.6, korn: 0.6 },
-  sand: { c: ["#f4e4ca", "#ecd2a9", "#d8ae78", "#fdf7ec"], r: 0.9, k: 2.3, s: 3.6, korn: 0.6 },
-  rosa: { c: ["#f6d6dc", "#efbcc7", "#dc8fa2", "#fdeff1"], r: 2.1, k: 2.3, s: 5.1, korn: 0.6 },
+  sand: { c: ["#f7ead4", "#f2dfbf", "#e6c898", "#fef9f0"], r: 0.9, k: 2.3, s: 3.6, korn: 0.64, um: [12.8, 1.9] },
+  rosa: { c: ["#f9dde2", "#f3c3cd", "#df8fa3", "#fdeef0"], r: 3.6, k: 2.1, s: 1.6, korn: 0.62, um: [5.4, 1.9] },
 } satisfies Record<string, Farben>;
+/** Dasselbe Blau in anderer Lage, damit nebeneinander nicht zweimal dasselbe Bild steht. */
+export const blau = (r: number, s: number, mitte: number, weit: number): Farben => ({ ...KORN.blau, r, s, um: [mitte, weit] });
 const FRAG = `#version 300 es
-precision highp float; uniform vec2 g; uniform float t, r, k, s, korn; uniform vec3 c[4]; out vec4 o;
+precision highp float; uniform vec2 g; uniform float t, a, r, k, s, korn; uniform vec3 c[4]; out vec4 o;
 float h(vec2 p, float z){ uvec3 v = uvec3(uint(p.x), uint(p.y), uint(z)); v = v*1664525u + 1013904223u; v.x += v.y*v.z; v.y += v.z*v.x; v.z += v.x*v.y; v ^= v >> 16u; v.x += v.y*v.z; return float(v.x >> 8u)/16777215.; }
 void main(){
-  vec2 p = (gl_FragCoord.xy - .5*g)/min(g.x, g.y)*.9; float a = t*.41888; // 2 Pi in 15 Sekunden
+  vec2 p = (gl_FragCoord.xy - .5*g)/min(g.x, g.y)*.9; // a: Lage im Lauf, 2 Pi sind 15 Sekunden
   vec2 w = p + .20*vec2(sin(2.3*p.y + a + s), cos(1.9*p.x - a + s*2.1)) + .06*vec2(cos(4.1*p.y - 2.*a), sin(3.7*p.x + a));
   float rau = h(gl_FragCoord.xy, floor(t*12.) + 7.) - .5;
   float f = .5 + .5*sin(dot(w, vec2(cos(r), sin(r)))*k + s + .5*sin(a) + .9*sin(w.x*1.4 - w.y*1.2 + s));
@@ -39,7 +41,7 @@ function bereit() {
   if (!x.getProgramParameter(pr, x.LINK_STATUS)) { tot = true; return null; }
   x.useProgram(pr); x.bindBuffer(x.ARRAY_BUFFER, x.createBuffer()); x.bufferData(x.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), x.STATIC_DRAW);
   const a = x.getAttribLocation(pr, "a"); x.enableVertexAttribArray(a); x.vertexAttribPointer(a, 2, x.FLOAT, false, 0, 0);
-  ort = Object.fromEntries(["g", "t", "r", "k", "s", "korn", "c[0]"].map((n) => [n, x.getUniformLocation(pr, n)]));
+  ort = Object.fromEntries(["g", "t", "a", "r", "k", "s", "korn", "c[0]"].map((n) => [n, x.getUniformLocation(pr, n)]));
   return (gl = x);
 }
 const zahl = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -49,7 +51,7 @@ export function grund(ziel: HTMLCanvasElement, f: Farben, t: number): boolean {
   const x = bereit(), ctx = ziel.getContext("2d"); if (!x || !ctx || !flaeche) return false;
   const b = ziel.width, h = ziel.height; if (!b || !h) return true;
   if (flaeche.width < b || flaeche.height < h) { flaeche.width = Math.max(flaeche.width, b); flaeche.height = Math.max(flaeche.height, h); }
-  x.viewport(0, 0, b, h); x.uniform2f(ort.g, b, h); x.uniform1f(ort.t, t); x.uniform1f(ort.r, f.r ?? 0.4); x.uniform1f(ort.k, f.k ?? 2.4); x.uniform1f(ort.s, f.s ?? 0); x.uniform1f(ort.korn, f.korn ?? 0.5);
+  x.viewport(0, 0, b, h); x.uniform2f(ort.g, b, h); x.uniform1f(ort.t, t); x.uniform1f(ort.a, (f.um ? f.um[0] + f.um[1] * Math.sin((t / 7.5) * Math.PI) : t) * 0.41888); x.uniform1f(ort.r, f.r ?? 0.4); x.uniform1f(ort.k, f.k ?? 2.4); x.uniform1f(ort.s, f.s ?? 0); x.uniform1f(ort.korn, f.korn ?? 0.5);
   x.uniform3fv(ort["c[0]"], new Float32Array(f.c.flatMap(zahl))); x.drawArrays(x.TRIANGLES, 0, 3);
   ctx.drawImage(flaeche, 0, flaeche.height - h, b, h, 0, 0, b, h);
   return true;
