@@ -19,6 +19,7 @@ import ObjectHead from "./ObjectHead";
 import ShiftGlyph, { shiftPart, shiftTitle } from "./ShiftGlyph";
 import ShiftSheet from "./ShiftSheet";
 import StartClock from "./StartClock";
+import TimeFix from "./TimeFix";
 import StartPlace from "./StartPlace";
 import FarStart, { type FarInfo } from "./FarStart";
 import NativeConfirm from "./NativeConfirm";
@@ -1696,9 +1697,7 @@ export default function Clock({
                       Start {s.geoFlag.distanceM} m von „{s.geoFlag.siteName}" entfernt (Radius {s.geoFlag.radiusM} m)
                     </p>
                   )}
-                  {s.approval?.status === "zurueck" && s.approval.comment && (
-                    <p className="mt-2 text-[14px] font-semibold leading-snug text-warn">Zurückgeschickt: „{s.approval.comment}"</p>
-                  )}
+                  {s.approval?.status === "zurueck" && <TimeFix shift={s} onDone={onChanged} />}
                 </div>
 
                 {/* Siegel und Standort als Kapseln statt roher Koordinaten. */}

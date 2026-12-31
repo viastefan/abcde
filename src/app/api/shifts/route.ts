@@ -18,9 +18,10 @@ import { notifyUser } from "@/lib/notify";
 import { logShiftEvent, sealOf } from "@/lib/protocol";
 import { cleanStampId, freeEnd, freeStart, hasStamp, lateText, noteStamp, stampTime, TOO_OLD } from "@/lib/shift-offline";
 import { currentUser } from "@/lib/session";
-import { employerOf } from "@/lib/shift-request";
+import { employerOf, leadsOf } from "@/lib/shift-request";
 import { storePhoto } from "@/lib/photos";
-import { deleteJson, getJson, listJson, putJson } from "@/lib/store";
+import { deleteJson, getJson, listJson, putJson, updateJson } from "@/lib/store";
+import { applyTimeFix, fixSpan, fixSummary, type TimeFixResult } from "@/lib/time-fix";
 import { ownView } from "@/lib/employers";
 import { isMonthLocked } from "@/lib/terms";
 import { normalizeShift } from "@/lib/normalize";
@@ -354,7 +355,7 @@ export async function POST(req: Request) {
   return NextResponse.json({ shift }, { status: 201 });
 }
 
-/** pause | resume | stop | edit | delete | addStory | driveStart | driveStop | addDrive | sign */
+/** pause | resume | stop | edit | fixTime | delete | addStory | driveStart | driveStop | addDrive | sign */
 export async function PATCH(req: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
@@ -469,6 +470,46 @@ export async function PATCH(req: Request) {
       `Schichtdaten geändert (Ort/Notiz)${said.length ? ` · ${said.join(" · ")}` : ""}${hadApproval ? " · Freigabe zurückgesetzt" : ""}`,
     );
     return NextResponse.json({ shift });
+  }
+  if (action === "fixTime") {
+    // Zurückgeschickte Zeit korrigieren (15.6): neue Zeiten mit Grund, danach liegt sie wieder bei der Leitung.
+    const first = applyTimeFix(shift, body);
+    if (!first.ok) return NextResponse.json({ error: first.error }, { status: first.status });
+    const meUser = await findUser(user.email);
+    const comp = await companyOfShift(meUser, shift);
+    if (comp) {
+      for (const m of new Set(first.months.map((d) => berlinDateStr(d).slice(0, 7)))) {
+        if (await isMonthLocked(comp.id, m)) return NextResponse.json({ error: "Der Monat ist abgerechnet und gesperrt. Sprich deine Leitung an." }, { status: 409 });
+      }
+    }
+    // Am gespeicherten Stand rechnen: hat die Leitung inzwischen entschieden, gewinnt ihre Entscheidung.
+    const out: { r: TimeFixResult } = { r: first };
+    const saved = await updateJson<Shift>(shiftPath(user.email, shift.id), (cur) => {
+      if (!cur) return undefined;
+      out.r = applyTimeFix(cur, body);
+      return out.r.ok ? out.r.shift : undefined;
+    });
+    const done = out.r;
+    if (!done.ok) return NextResponse.json({ error: done.error }, { status: done.status });
+    if (!saved) return NextResponse.json({ error: "Schicht nicht gefunden." }, { status: 404 });
+    const { fix, shift: next } = done;
+    const entry = await logShiftEvent(user, next, "shift.edit", fixSummary(fix, next));
+    if (comp) {
+      const mine = user.email.toLowerCase();
+      const name = (user.name || user.email).split(" ")[0];
+      const jetzt = fixSpan({ startAt: next.startAt, endAt: next.endAt });
+      for (const to of (await leadsOf(comp).catch(() => [comp.ownerEmail.toLowerCase()])).filter((e) => e !== mine)) {
+        await notifyUser({
+          userEmail: to,
+          companyId: comp.id,
+          kind: "correction.request",
+          title: fix.changed ? `${name} hat die Zeit korrigiert` : `${name} hat die Zeit bestätigt`,
+          body: `${next.label || "Ohne Objekt"}, ${berlinDateStr(next.startAt).split("-").reverse().join(".")}: ${jetzt}${fix.changed ? `, vorher ${fixSpan({ startAt: fix.startAt, endAt: fix.endAt })}` : ""}. Wartet auf deine Freigabe.`,
+          ref: { type: "time", id: next.id, email: mine },
+        }).catch(() => undefined);
+      }
+    }
+    return NextResponse.json({ shift: next, ...sealOf(entry) });
   }
   if (action === "driveStart") {
     // Fahrzeit starten: nur in der laufenden Schicht, nicht parallel zu Pause/Fahrt.

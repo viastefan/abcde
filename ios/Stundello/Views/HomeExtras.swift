@@ -386,7 +386,7 @@ struct NewsStrip: View {
         guard state.lens == .admin, items.contains(where: { $0.ref?.type == "time" }) else { return }
         struct Times: Decodable { var times: LossyList<ApprovalsView.Row>? }
         if let r: Times = try? await state.api.get("api/admin/times") {
-            clean = Set((r.times?.items ?? []).filter { $0.approval == nil && $0.endAt != nil && $0.own != true && $0.check != nil && $0.hints.isEmpty }.map(\.id))
+            clean = Set((r.times?.items ?? []).filter { $0.approval == nil && $0.endAt != nil && $0.own != true && $0.check != nil && !$0.flagged }.map(\.id))
             var why: [String: String] = [:]
             for t in r.times?.items ?? [] where t.approval == nil && t.flagged { why[t.id] = t.check?.findings.first ?? "" }
             odd = why

@@ -748,6 +748,19 @@ export type StoryMoment = {
 /** Eine spätere Änderung an Ort oder Notiz: der alte Wert bleibt lesbar. */
 export type ShiftFieldEdit = { at: string; by: string; field: "label" | "note"; from: string; to: string };
 export type ShiftStamp = { id: string; kind: "start" | "pause" | "resume" | "stop"; at: string; late?: string };
+/** Stand einer zurückgeschickten Zeit vor der Korrektur durch die Person, mit ihrem Grund und dem Hinweis der Leitung. */
+export type TimeFix = {
+  at: string;
+  startAt: string;
+  endAt: string;
+  breakMinutes: number;
+  label?: string;
+  reason: string;
+  /** Falsch: die Person hat die Zeit bestätigt, statt sie zu ändern. */
+  changed: boolean;
+  /** Was die Leitung beim Zurückschicken geschrieben hat. */
+  asked?: string;
+};
 
 export type Shift = {
   edits?: ShiftFieldEdit[];
@@ -786,6 +799,8 @@ export type Shift = {
   checkNote?: { text: string; at: string };
   /** Zeit-Freigabe des Admins (9.4) — fehlt = offen. */
   approval?: ShiftApproval;
+  /** Zurückgeschickt und von der Person korrigiert: je Vorgang der Stand davor (lib/time-fix.ts). */
+  timeFixes?: TimeFix[];
   /** Kulanz: bezahlte Minuten zusätzlich zur Arbeitszeit, von der Leitung (lib/timesheet.ts). */
   goodwill?: { minutes: number; by: string; byName: string; at: string };
   /**

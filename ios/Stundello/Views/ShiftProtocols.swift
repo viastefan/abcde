@@ -8,6 +8,9 @@ struct ShiftProtocols: View {
     @EnvironmentObject private var state: AppState
     @State private var team: [Line] = []
     @State private var loading: String?
+    /// Erst wenn wirklich geladen wurde, heißt leer auch leer.
+    @State private var ready = false
+    @State private var failed = false
     @State private var pdf: URL?
     @State private var problem: String?
 
@@ -51,7 +54,11 @@ struct ShiftProtocols: View {
                     .padding(14).frame(maxWidth: .infinity, alignment: .leading)
                     .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             }
-            if months.isEmpty {
+            if months.isEmpty, failed {
+                EmptyState(symbol: "wifi.slash", title: T("Gerade nicht erreichbar"), text: T("Zieh nach unten, um es noch einmal zu versuchen."))
+            } else if months.isEmpty, !ready {
+                SkeletonCards(count: 3, height: 90)
+            } else if months.isEmpty {
                 HStack(spacing: 14) {
                     SunkIcon(name: "dokumente", size: 44)
                     Text(T("Nach deiner ersten Schicht liegt hier das Protokoll.")).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
@@ -112,8 +119,13 @@ struct ShiftProtocols: View {
 
     private func load() async {
         await state.refreshShifts()
-        guard isLead else { return }
-        if let r: Times = try? await state.api.get("api/admin/times") { team = r.times?.items ?? [] }
+        guard isLead else { ready = true; return }
+        do {
+            let r: Times = try await state.api.get("api/admin/times")
+            team = r.times?.items ?? []; failed = false
+        } catch is CancellationError { return }
+        catch { failed = true }
+        ready = true
     }
 }
 

@@ -3,7 +3,7 @@ import SwiftUI
 /// Wohin eine Nachricht führt (Stefan, 16.12.2026): ein Tipp bringt dich genau dorthin, wo es
 /// etwas zu tun gibt, aus den Nachrichten, von „Heute" und aus einer Push-Mitteilung.
 enum NoteTarget: Identifiable {
-    case site, siteAven, importSites, connectors, task, invite, plan, material, contracts, protection, forms, incidents, devices, inspections, documents, autopilot, objects, staff
+    case site, siteAven, importSites, connectors, task, invite, approvals, plan, material, contracts, protection, forms, incidents, devices, inspections, documents, autopilot, objects, staff
     case shift(ShiftTarget)
     case agreement(String)
     /// Eine beendete Schicht mit Prüfung und Protokoll: Schicht und Person.
@@ -42,6 +42,8 @@ extension AppState {
         if lens == .admin, NoteMark.isMissing(n), let hit = AusfallStore.shared.items.first(where: { $0.missing && (n.title ?? "").hasPrefix($0.name.components(separatedBy: " ").first ?? $0.name) }) { noteTarget = .missing(hit); return }
         // Zeit freigegeben: die Kraft sieht ihre Schicht mit dem blauen Schild.
         if k == "time.decision", lens != .admin, (n.title ?? "").lowercased().contains("zeiten") { noteTarget = .worked("", nil); return }
+        // Ein Nachtrag wartet: gleich dorthin, wo die Leitung entscheidet.
+        if k == "correction.request", lens == .admin { noteTarget = .approvals; return }
         if k == "wage.change" { noteTarget = .protection }
         else if k.hasPrefix("chat") {
             // Auftraggeber: genau mit der Person, die geschrieben hat (Leitung oder Admin).
@@ -124,6 +126,7 @@ struct NoteSheets: ViewModifier {
                 case .connectors: NavigationStack { ConnectorsNativeView() }
                 case .task: NewTaskSheet()
                 case .invite: InviteSheet()
+                case .approvals: NavigationStack { ApprovalsView(inSheet: true) }
                 case .plan: CalendarNewEntrySheet(date: Date(), members: people) { await state.refreshSchedule(); state.planTick += 1 }
                 case .shift(let s): ShiftDetailSheet(target: s)
                 case .agreement(let id): AgreementSheet(id: id)

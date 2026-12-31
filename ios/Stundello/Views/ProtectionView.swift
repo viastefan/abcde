@@ -16,21 +16,29 @@ struct ProtectionData: Decodable {
     struct Point: Decodable, Hashable { var code: String; var level: String; var n: Double?; var name: String? }
     /// `ok` und `texts` kommen seit der Schicht-Bestätigung (30.12.2026) dazu: was der Server zusätzlich gefunden hat
     /// (Beanstandung, offene Aufgaben, früher beendet), in fertigen Sätzen je Sprache.
-    struct Words: Decodable, Hashable { var findings: [String]?; var sentence: String? }
+    struct Words: Decodable, Hashable { var title: String?; var findings: [String]?; var sentence: String? }
+    /// Welche Regel es war, ohne Text (`start.far`, `early.end` …).
+    struct Item: Decodable, Hashable { var code: String; var level: String }
     struct Check: Decodable, Hashable {
-        var verdict: String; var points: [Point]; var ok: Bool?; var texts: [String: Words]?
-        /// Sätze der Auffälligkeiten in der Sprache der App, sonst deutsch.
-        var findings: [String] {
+        var verdict: String; var points: [Point]; var ok: Bool?; var texts: [String: Words]?; var items: [Item]?
+        /// Der Server schreibt deutsch, englisch, polnisch und russisch. Arabisch und Albanisch bekommen Englisch.
+        static func pick<V>(_ all: [String: V]?) -> V? {
             let lang = String(L10n.shared.localeIdentifier.prefix(2))
-            return (texts?[lang] ?? texts?["de"])?.findings ?? []
+            return all?[lang] ?? (lang == "de" ? nil : all?["en"]) ?? all?["de"]
         }
+        /// „Alles passt" oder „2 Auffälligkeiten".
+        var title: String? { Check.pick(texts)?.title }
+        /// Sätze der Auffälligkeiten in der Sprache der App.
+        var findings: [String] { Check.pick(texts)?.findings ?? [] }
         var flagged: Bool { ok == false || verdict == "ansehen" || points.contains { $0.level == "hinweis" } }
     }
     struct Note: Decodable, Hashable { var text: String }
     struct CheckedShift: Decodable, Identifiable, Hashable {
         var id: String; var email: String; var name: String; var startAt: String; var label: String?
         var check: Check; var note: Note?
-        var hints: [Point] { check.points.filter { $0.level == "hinweis" } }
+        /// Was auffällt, als fertiger Satz; ältere Server kennen nur die Hinweise.
+        var says: [String] { check.findings.isEmpty ? check.points.filter { $0.level == "hinweis" }.map { Say.point($0) } : check.findings }
+        var flagged: Bool { check.flagged || !says.isEmpty }
     }
     struct Span: Decodable, Hashable { var startAt: String; var endAt: String?; var minutes: Int }
     struct Reply: Decodable, Hashable { var ok: Bool; var text: String? }
@@ -125,6 +133,8 @@ struct ProtectionView: View {
     @State private var answer: ProtectionData.Change?
     @State private var signing = false
     @State private var openShift: String?
+    /// Leitung: die Schicht mit allem, was geprüft wurde.
+    @State private var look: ProtectionData.CheckedShift?
     @State private var explain = ""
     @State private var all = false
     private struct Ok: Decodable {}
@@ -151,6 +161,7 @@ struct ProtectionView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 30) {
                 if let d = data {
+                    overview(d)
                     if d.offer != nil || !waiting.isEmpty || !fixes.isEmpty || !receipts.isEmpty { openSection(d) }
                     wageSection(d)
                     timeSection(d)
@@ -169,7 +180,40 @@ struct ProtectionView: View {
         .task { await load() }
         .sheet(item: $amend, onDismiss: reload) { AmendSheet(person: $0) }
         .sheet(item: $answer, onDismiss: reload) { AnswerSheet(change: $0, name: data?.name ?? "") }
+        .sheet(item: $look, onDismiss: reload) { s in ShiftProofSheet(id: s.id, email: s.email).schiftaSheet() }
         .sheet(isPresented: $signing, onDismiss: reload) { if let o = data?.offer { OfferSheet(offer: o, name: data?.name ?? "") } }
+    }
+
+    /// Oben auf einen Blick (neu 31.12.2026, Auftrag B4): Lohn, Zeiten, Protokoll. Vorher begann die Seite mit drei erklärenden Absätzen.
+    private func overview(_ d: ProtectionData) -> some View {
+        let odd = shifts.filter(\.flagged).count
+        let missing = (d.people?.items ?? []).filter { $0.terms.rate == nil }.count
+        let wageOK = lead ? missing == 0 : d.terms?.rate != nil
+        let wage = wageLine(d, missing)
+        let hours = odd == 0 ? T("Alles passt") : T("%d ansehen", odd)
+        let log = d.chain.ok ? T("Lückenlos") : T("Lücke")
+        return HStack(spacing: 10) {
+            fact("lock", T("Lohn"), wage, wageOK ? Spark.blue : Palette.soft)
+            fact(odd == 0 ? "checkmark" : "eye", T("Zeiten"), hours, odd == 0 ? Spark.blue : Palette.danger)
+            fact(d.chain.ok ? "checkmark.shield" : "exclamationmark.shield", T("Protokoll"), log, d.chain.ok ? Spark.blue : Palette.danger)
+        }
+    }
+    private func wageLine(_ d: ProtectionData, _ missing: Int) -> String {
+        guard lead else { return d.terms?.rate.map { Money.eur($0) } ?? T("Noch offen") }
+        if missing == 0 { return T("Festgeschrieben") }
+        return missing == 1 ? T("1 ohne Vertrag") : T("%d ohne Vertrag", missing)
+    }
+    private func fact(_ symbol: String, _ word: String, _ value: String, _ tone: Color) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Image(systemName: symbol).font(.mark(18, .semibold)).foregroundStyle(tone).frame(height: 22)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(word).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+                Text(value).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.75).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(14).frame(maxWidth: .infinity, minHeight: 112, alignment: .topLeading).cardGround(22)
+        .accessibilityElement(children: .combine)
     }
 
     private func title(_ t: String, _ sub: String? = nil) -> some View {
@@ -260,7 +304,7 @@ struct ProtectionView: View {
     // Lohn festgeschrieben
     private func wageSection(_ d: ProtectionData) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            title(T("Lohn festgeschrieben"), lead ? T("Löhne ändern sich nur im Vertrag. Es gilt, sobald die Person zustimmt. Arbeit von davor behält ihren Lohn.") : T("Niemand kann deinen Lohn ohne dich ändern. Weniger Lohn rückwirkend gibt es nicht."))
+            title(T("Lohn festgeschrieben"), lead ? T("Ein neuer Lohn gilt erst, wenn die Person zustimmt.") : T("Niemand ändert deinen Lohn ohne dich."))
             if lead {
                 Card(padding: 8) {
                     VStack(spacing: 0) {
@@ -314,7 +358,7 @@ struct ProtectionView: View {
     // Ort und Zeit geprüft
     private func timeSection(_ d: ProtectionData) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            title(T("Ort und Zeit geprüft"), lead ? T("Stundello prüft jede Schicht. Hier steht nur, was du dir ansehen solltest. Entscheiden tust immer du.") : T("Das sieht auch deine Leitung, im selben Wortlaut. Ein Hinweis ändert nichts an deiner Zeit."))
+            title(T("Ort und Zeit geprüft"), lead ? T("Ein Hinweis kürzt nichts. Du entscheidest.") : T("Deine Leitung sieht dasselbe. Ein Hinweis kürzt nichts."))
             if shifts.isEmpty {
                 Card { Text(lead && (d.checked ?? 0) > 0 ? T("Alle %d Schichten der letzten 30 Tage passen.", d.checked ?? 0) : T("Noch keine beendeten Schichten in den letzten 30 Tagen.")).font(Typo.strong).foregroundStyle(Palette.ink) }
             }
@@ -329,30 +373,39 @@ struct ProtectionView: View {
 
     private func shiftCard(_ s: ProtectionData.CheckedShift) -> some View {
         let on = openShift == s.id
-        let hints = s.hints
+        let says = s.says, odd = s.flagged, place = (s.label ?? "").trimmingCharacters(in: .whitespaces)
         return Card {
             VStack(alignment: .leading, spacing: 12) {
-                Button { Haptics.select(); explain = ""; withAnimation(.schifta) { openShift = on ? nil : s.id } } label: {
+                Button {
+                    Haptics.select(); explain = ""
+                    // Die Leitung bekommt das ganze Blatt mit Nachfragen und Freigeben, die Person klappt auf und erklärt.
+                    if lead { look = s } else { withAnimation(.schifta) { openShift = on ? nil : s.id } }
+                } label: {
                     HStack(alignment: .top, spacing: 12) {
+                        if lead { Avatar(name: s.name, size: 42, email: s.email, opens: false) } else if !place.isEmpty { SitePhotoBadge(name: place, size: 42) }
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(lead ? s.name : (s.label ?? T("Ohne Objekt"))).font(Typo.strong).foregroundStyle(Palette.ink)
-                            Text((lead ? (s.label.map { $0 + ", " } ?? "") : "") + Say.stamp(s.startAt)).font(Typo.small).foregroundStyle(Palette.soft)
-                            if !on, let h = hints.first { Text(Say.point(h)).font(.pt(17, .semibold)).foregroundStyle(Palette.ink) }
+                            Text(lead ? Who.shown(s.name, s.email) : (place.isEmpty ? T("Ohne Objekt") : place)).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
+                            Text((lead && !place.isEmpty ? place + ", " : "") + Say.stamp(s.startAt)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
                         }
                         .multilineTextAlignment(.leading)
                         Spacer(minLength: 0)
-                        Text(hints.isEmpty ? T("Passt") : T("Ansehen")).font(.pt(14, .heavy)).foregroundStyle(hints.isEmpty ? Palette.soft : Palette.ink)
-                            .padding(.horizontal, 12).padding(.vertical, 6).background(Palette.fill, in: Capsule())
+                        Image(systemName: odd ? "eye" : "checkmark").font(.mark(15, .semibold)).foregroundStyle(odd ? Palette.danger : Spark.blue).frame(width: 24, height: 24)
+                            .accessibilityLabel(odd ? T("Bitte ansehen") : T("Passt"))
                     }.contentShape(Rectangle())
                 }.buttonStyle(PressStyle())
-                if on {
-                    VStack(alignment: .leading, spacing: 6) {
-                        ForEach(s.check.points, id: \.self) { p in
-                            Text(Say.point(p)).font(p.level == "hinweis" ? Typo.body.weight(.semibold) : Typo.body).foregroundStyle(p.level == "hinweis" ? Palette.ink : Palette.soft)
+                if odd {
+                    VStack(alignment: .leading, spacing: 4) {
+                        ForEach(on ? says : Array(says.prefix(1)), id: \.self) { t in
+                            Text(t).font(.pt(15, .medium)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                         }
-                        if let n = s.note { Text(T("Antwort: %@", n.text)).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).padding(.top, 4) }
                     }
-                    if !lead && !hints.isEmpty && s.note == nil {
+                    .padding(.horizontal, 14).padding(.vertical, 11).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Palette.danger.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                }
+                if on {
+                    CheckMarks(check: s.check)
+                    if let n = s.note { Text(T("Antwort: %@", n.text)).font(.pt(17, .semibold)).foregroundStyle(Palette.ink) }
+                    if !lead && odd && s.note == nil {
                         TextField(T("Was war los?"), text: $explain, axis: .vertical).lineLimit(2...8).fieldStyle()
                         pill(T("Senden"), filled: mainKey == "erklaeren") { post(["action": "explain", "shiftId": s.id, "text": explain]) }
                             .disabled(explain.trimmingCharacters(in: .whitespaces).count < 3)
@@ -365,7 +418,7 @@ struct ProtectionView: View {
     // Protokoll
     private func logSection(_ d: ProtectionData) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            title(T("Protokoll"), d.chain.count == 0 ? T("Hier steht ab jetzt, wer wann etwas am Lohn oder an Zeiten getan hat.") : d.chain.ok ? T("Lückenlos. %d Einträge, jeder mit Prüfsumme. Eine spätere Änderung würde auffallen.", d.chain.count) : T("Die Kette hat eine Lücke. Deine Leitung sollte das Protokoll prüfen."))
+            title(T("Protokoll"), d.chain.count == 0 ? T("Hier steht ab jetzt, wer wann etwas am Lohn oder an Zeiten getan hat.") : d.chain.ok ? (d.chain.count == 1 ? T("1 Eintrag, mit Prüfsumme.") : T("%d Einträge, jeder mit Prüfsumme.", d.chain.count)) : T("Die Kette hat eine Lücke. Deine Leitung sollte das Protokoll prüfen."))
             let entries = Array((d.log?.items ?? []).prefix(6))
             if !entries.isEmpty {
                 Card {

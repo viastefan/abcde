@@ -239,6 +239,8 @@ export type ProtocolVerification = {
   /** Zeitpunkt des ersten Eintrags — „lückenlos seit …". */
   since: string | null;
   brokenSeq?: number;
+  /** Was nicht stimmt: davor fehlt etwas, oder der Eintrag selbst wurde geändert. */
+  broken?: "luecke" | "inhalt";
   reason?: string;
 };
 
@@ -262,6 +264,7 @@ async function verifyOnce(scopeId: string): Promise<ProtocolVerification> {
         count: entries.length,
         since: entries[0]?.at || null,
         brokenSeq: e.seq,
+        broken: "luecke",
         reason: "Der Anschluss an den vorherigen Eintrag fehlt — ein Eintrag wurde entfernt oder umgeordnet.",
       };
     }
@@ -271,6 +274,7 @@ async function verifyOnce(scopeId: string): Promise<ProtocolVerification> {
         count: entries.length,
         since: entries[0]?.at || null,
         brokenSeq: e.seq,
+        broken: "inhalt",
         reason: "Die Prüfsumme dieses Eintrags stimmt nicht mehr — sein Inhalt wurde nachträglich verändert.",
       };
     }

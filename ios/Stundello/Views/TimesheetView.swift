@@ -80,6 +80,8 @@ struct TimesheetView: View {
                     ShiftProtocols()
                 } else if state.lens == .admin, !mine {
                     DayWagesCard()
+                    // Die Zeiten des Teams ließen sich nur über die eigenen Zeiten laden, hier gehört es hin.
+                    QuietButton(title: T("Stundenzettel laden"), systemImage: "arrow.down.doc") { showExport = true }
                 } else {
                     monthHead
                     if monthShifts.isEmpty { empty } else { ForEach(weeks) { week($0) } }
@@ -99,7 +101,7 @@ struct TimesheetView: View {
         .quickLookPreview($pdfURL)
         .sheet(item: $sharing) { ShareSheet(items: [$0.url]).presentationDetents([.medium, .large]) }
         .sheet(isPresented: $showExport) {
-            TimesheetExportSheet().presentationDetents(Metrics.tall).schiftaSheet()
+            TimesheetExportSheet(team: state.lens == .admin && !mine).presentationDetents(Metrics.tall).schiftaSheet()
         }
         .refreshable {
             await state.refreshShifts()

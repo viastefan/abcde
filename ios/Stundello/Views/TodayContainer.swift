@@ -198,9 +198,16 @@ struct TodayContainer: View {
         guard !done.isEmpty else { return nil }
         if let back = done.first(where: { $0.approval?.status == "zurueck" }) {
             let why = (back.approval?.comment ?? "").trimmingCharacters(in: .whitespaces)
-            return AnyView(Text(why.isEmpty ? T("Die Leitung hat die Zeit zurückgegeben.") : T("Zurückgegeben: %@", why)).font(.pt(15, .medium)).foregroundStyle(Palette.danger)
-                .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 14).padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)
-                .background(Palette.danger.opacity(0.10), in: RoundedRectangle(cornerRadius: 18, style: .continuous)))
+            // Ein Tipp öffnet die Schicht, dort lässt sich die Zeit korrigieren.
+            return AnyView(Button { Haptics.tap(); state.noteTarget = .worked(back.id, nil) } label: {
+                HStack(spacing: 10) {
+                    Text(why.isEmpty ? T("Die Leitung hat die Zeit zurückgegeben.") : T("Zurückgegeben: %@", why)).font(.pt(15, .medium)).foregroundStyle(Palette.danger)
+                        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "chevron.right").font(.mark(13, .semibold)).foregroundStyle(Palette.danger)
+                }
+                .padding(.horizontal, 14).padding(.vertical, 10)
+                .background(Palette.danger.opacity(0.10), in: RoundedRectangle(cornerRadius: 18, style: .continuous)).contentShape(Rectangle())
+            }.buttonStyle(PressStyle()))
         }
         let early: String? = done.compactMap { s -> String? in
             switch s.earlyReason { case "fertig": return T("Fertig"); case "abgebrochen": return T("Abgebrochen"); case "abgeloest": return T("Wurde abgelöst"); case "anderes": return T("Anderes"); default: return nil }

@@ -50,6 +50,7 @@ struct EarningsView: View {
     @EnvironmentObject private var state: AppState
     @State private var res: WageSummaryResponse?
     @State private var loaded = false
+    @State private var failed = false
 
     private var rows: [WageRow] { res?.rows ?? [] }
     private var isLead: Bool { res?.role == "lead" }
@@ -67,6 +68,9 @@ struct EarningsView: View {
             VStack(alignment: .leading, spacing: 22) {
                 if !loaded && res == nil {
                     SkeletonCards(count: 3, height: 150)
+                } else if res == nil, failed {
+                    // Nicht geladen heißt nicht „kein Verdienst".
+                    EmptyState(symbol: "wifi.slash", title: T("Gerade nicht erreichbar"), text: T("Zieh nach unten, um es noch einmal zu versuchen."))
                 } else if rows.isEmpty {
                     EmptyState(symbol: "eurosign.circle", title: T("Noch kein Verdienst"), text: T("Sobald Schichten freigegeben sind, steht er hier."))
                     ProtectionLink()
@@ -110,8 +114,9 @@ struct EarningsView: View {
                     Text(Money.hours(minutes).replacingOccurrences(of: " h", with: " ") + T("Std.") + ", " + (approved == 1 ? T("1 Schicht freigegeben") : T("%d Schichten freigegeben", approved))).font(.pt(15, .medium)).opacity(0.85).lineLimit(1).minimumScaleFactor(0.85)
                 }
                 if isLead, total > 0, rows.filter({ ($0.totalAmount ?? 0) > 0 }).count > 1 { shares }
-                if open > 0 {
-                    NavigationLink { if isLead { ApprovalsView() } else { TimesheetView() } } label: {
+                // Bei der Kraft steht dieselbe Zahl schon unter „Zusammensetzung", mit dem Weg zum Stundenzettel.
+                if open > 0, isLead {
+                    NavigationLink { ApprovalsView() } label: {
                         HStack(spacing: 10) {
                             Text(open == 1 ? T("1 Schicht wartet auf Freigabe") : T("%d Schichten warten auf Freigabe", open)).font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.85)
                             Spacer(minLength: 4)
@@ -202,7 +207,7 @@ struct EarningsView: View {
             Avatar(name: r.name ?? r.email, size: 46, email: r.email)
             VStack(alignment: .leading, spacing: 5) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(r.name ?? r.email).font(Typo.strong).foregroundStyle(Palette.ink)
+                    Text(Who.shown(r.name ?? r.email, r.email)).font(Typo.strong).foregroundStyle(Palette.ink)
                     Spacer(minLength: 8)
                     Text(Money.eur(r.totalAmount)).font(Typo.strong).foregroundStyle((r.totalAmount ?? 0) > 0 ? Palette.ink : Palette.faint)
                 }
@@ -232,7 +237,8 @@ struct EarningsView: View {
 
     private func load() async {
         if res == nil, let cached = state.api.cached(WageSummaryResponse.self, key: "wages") { res = cached }
-        do { res = try await state.api.get("api/wages/summary", cacheKey: "wages") } catch { state.notice = state.handle(error) }
+        do { res = try await state.api.get("api/wages/summary", cacheKey: "wages"); failed = false }
+        catch { failed = true; if res != nil { state.notice = state.handle(error) } }
         loaded = true
     }
 }

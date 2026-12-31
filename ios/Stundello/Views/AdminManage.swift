@@ -745,6 +745,7 @@ struct PayrollAdminView: View {
     @State private var busy: String?
     @State private var confirmApprove: WageLineItem?
     @State private var payFor: WageLineItem?
+    @State private var failed = false
     @State private var exportURL: URL?
     @State private var message: String?
 
@@ -762,6 +763,7 @@ struct PayrollAdminView: View {
                 if let message { Text(message).font(.pt(15, .semibold)).foregroundStyle(Palette.live) }
 
                 if !loaded { SkeletonCards(count: 3, height: 110) }
+                else if failed, lines.isEmpty { Card { Text(T("Gerade nicht erreichbar") + ". " + T("Zieh nach unten, um es noch einmal zu versuchen.")).font(Typo.body).foregroundStyle(Palette.soft) } }
                 else if lines.isEmpty { Card { Text(T("Für diesen Monat gibt es noch keine Zeiten.")).font(Typo.body).foregroundStyle(Palette.soft) } }
                 ForEach(lines) { l in lineCard(l) }
                 ProtectionLink()
@@ -844,10 +846,9 @@ struct PayrollAdminView: View {
     }
 
     private func label(_ m: String) -> String {
-        let p = m.split(separator: "-")
-        guard p.count == 2, let mo = Int(p[1]) else { return m }
-        let names = ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"]
-        return "\(names[max(0, min(11, mo - 1))]) \(p[0].suffix(2))"
+        // In der Sprache der App, vorher standen die Monate immer deutsch da.
+        guard let d = Fmt.date(fromDayKey: m + "-01") else { return m }
+        return d.formatted(.dateTime.month(.abbreviated).year(.twoDigits).locale(Locale(identifier: L10n.shared.localeIdentifier)))
     }
 
     private func statusPill(_ s: String?) -> some View {
@@ -873,7 +874,7 @@ struct PayrollAdminView: View {
                 Avatar(name: l.name ?? l.email, size: 44, email: l.email)
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(l.name ?? l.email).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                        Text(Who.shown(l.name ?? l.email, l.email)).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
                         Spacer(minLength: 0)
                         if !noRate { Text(Money.eur(l.amount)).font(.pt(20, .heavy)).foregroundStyle(Palette.ink).lineLimit(1).fixedSize() }
                     }
@@ -955,7 +956,19 @@ struct PayrollAdminView: View {
     private func load() async {
         var q: [String: String] = [:]
         if let month { q["month"] = month }
-        if let r: PayrollResponse = try? await state.api.get("api/wages", query: q) { res = r; if month == nil { month = r.month } }
+        let asked = month
+        do {
+            let r: PayrollResponse = try await state.api.get("api/wages", query: q)
+            // Inzwischen ein anderer Monat gewählt: diese Antwort gehört nicht mehr hierher.
+            guard asked == month else { return }
+            res = r; failed = false
+            if month == nil { month = r.month }
+        } catch is CancellationError { return }
+        catch {
+            guard asked == month else { return }
+            failed = true
+            if res != nil { state.notice = state.handle(error) }
+        }
         loaded = true
     }
 }
