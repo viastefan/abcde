@@ -10,6 +10,8 @@ struct AppearanceSheet: View {
     @State private var showAccent = false
     @State private var askReset = false
     @State private var cleared = false
+    /// So hoch wie der Inhalt, nie leer und nie abgeschnitten.
+    @State private var tall: CGFloat = 640
 
     var body: some View {
         ScrollView {
@@ -50,8 +52,11 @@ struct AppearanceSheet: View {
                 .buttonStyle(PressStyle()).disabled(cleared).cardGround(26)
             }
             .padding(.horizontal, 24).padding(.top, 26).padding(.bottom, 32)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { tall = $0 }
         }
+        .scrollBounceBehavior(.basedOnSize)
         .sheetGround()
+        .presentationDetents([.height(min(tall + Metrics.gripSpace, UIScreen.main.bounds.height * 0.88))])
         .confirmationDialog(T("Ansicht zurücksetzen?"), isPresented: $askReset, titleVisibility: .visible) {
             Button(T("Zurücksetzen")) { ViewReset.run(); Haptics.notify(.success); withAnimation(.schifta) { cleared = true } }
             Button(T("Abbrechen"), role: .cancel) {}

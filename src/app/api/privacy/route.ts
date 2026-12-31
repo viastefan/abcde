@@ -73,11 +73,19 @@ async function moreCounts(user: StoredUser) {
 export async function GET(req: Request) {
   const session = await currentUser();
   if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
+  const ask = new URL(req.url).searchParams;
+  // „Mehr“ in den Apps braucht nur Löschantrag und Einwilligung. Die Zähler lesen alle Schichten und Aufgaben und kosten jedes Mal.
+  if (ask.get("kurz") === "1") {
+    const [me, firm] = await Promise.all([findUser(session.email), companyOfOwner(session.email)]);
+    if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
+    const open = firm ? await getJson<DeletionRequest>(deletionPath(session.email)).catch(() => null) : null;
+    return NextResponse.json({ deletionDueBy: open?.dueBy, aiConsentAt: me.aiConsentAt || null, isCompanyOwner: Boolean(firm) });
+  }
   const [{ user, shifts, tasks, notifications }, ios, web, market] = await Promise.all([ownData(session.email), listIosDevices(session.email), listSubscriptions(session.email), getJson<Person>(marketPath(session.email))]);
   if (!user) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const company = await companyOfOwner(session.email);
   const deletion = company ? await getJson<DeletionRequest>(deletionPath(session.email)).catch(() => null) : null;
-  const more = new URL(req.url).searchParams.get("all") === "1" ? await moreCounts(user) : undefined;
+  const more = ask.get("all") === "1" ? await moreCounts(user) : undefined;
   return NextResponse.json({
     deletionDueBy: deletion?.dueBy,
     account: { name: user.name, email: user.email, createdAt: user.createdAt },

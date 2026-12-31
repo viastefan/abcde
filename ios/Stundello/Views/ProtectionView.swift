@@ -167,9 +167,9 @@ struct ProtectionView: View {
         .pageTitle(T("Lohn und Zeiten"))
         .refreshable { await load() }
         .task { await load() }
-        .sheet(item: $amend, onDismiss: reload) { AmendSheet(person: $0) }
-        .sheet(item: $answer, onDismiss: reload) { AnswerSheet(change: $0, name: data?.name ?? "") }
-        .sheet(isPresented: $signing, onDismiss: reload) { if let o = data?.offer { OfferSheet(offer: o, name: data?.name ?? "") } }
+        .sheet(item: $amend, onDismiss: reload) { AmendSheet(person: $0).presentationDetents(Metrics.tall).schiftaSheet() }
+        .sheet(item: $answer, onDismiss: reload) { AnswerSheet(change: $0, name: data?.name ?? "").presentationDetents(Metrics.tall).schiftaSheet() }
+        .sheet(isPresented: $signing, onDismiss: reload) { if let o = data?.offer { OfferSheet(offer: o, name: data?.name ?? "").presentationDetents(Metrics.tall).schiftaSheet() } }
     }
 
     private func title(_ t: String, _ sub: String? = nil) -> some View {
