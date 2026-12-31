@@ -141,7 +141,7 @@ struct OnSiteSection: View {
                 block(T("Geräte"), nil, nil) {
                     ForEach(devices) { d in
                         NavigationLink { DeviceDetailView(id: d.id) } label: {
-                            row(title: d.name ?? "", text: d.line) { DeviceArt(kind: d.kind, photo: d.photoUrl) }
+                            row(title: d.name ?? "", text: d.line) { DeviceArt(kind: d.kind, name: d.name, photo: d.photoUrl) }
                         }.buttonStyle(PressStyle())
                     }
                 }
@@ -664,19 +664,3 @@ private struct SupplyPickSheet: View {
 private extension String { var nilIfEmpty: String? { isEmpty ? nil : self } }
 
 // MARK: - Geräte
-
-/// Foto oder Zeichnung der Geräteart (Dateien unter /geraete auf dem Server).
-struct DeviceArt: View {
-    let kind: String?
-    var photo: String? = nil
-    private var file: String {
-        let k = (kind ?? "").lowercased()
-        if k == "reinigungsmaschine" { return "scheuersaugmaschine" }
-        if k.contains("bohner") || k.contains("einscheib") { return "einscheibenmaschine" }
-        return ["staubsauger", "scheuersaugmaschine", "hochdruckreiniger", "dampfreiniger", "leiter", "fahrzeug"].first { k.contains($0) } ?? "sonstiges"
-    }
-    var body: some View {
-        AsyncImage(url: absoluteURL(photo?.hasPrefix("data:") == true ? nil : photo) ?? absoluteURL("/geraete/\(file).png?v=2")) { $0.image?.resizable().scaledToFit() }
-            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous)).accessibilityHidden(true)
-    }
-}

@@ -313,19 +313,17 @@ struct ShiftActionsBlock: View {
     }
 }
 
-/// „Schicht beenden" im Aufbau der neuen Blätter (M36): Griff, Objekt, Zeit, eine blaue Haupttaste. Endet die Schicht viel früher als
-/// geplant (weniger als die Hälfte), fragt es kurz nach dem Grund; er geht als `earlyReason` mit (K6).
-struct EndShiftSheet: View {
+/// „Schicht beenden" als Fenster in der Mitte (Stefan, 31.12.2026, 22:16): Objekt, Zeit groß, wie viel vom Geplanten das ist, zwei Tasten.
+/// Endet die Schicht viel früher als geplant (weniger als die Hälfte), fragt es kurz nach dem Grund; er geht als `earlyReason` mit (K6).
+/// Aufrufen mit `.centerPopup(item:)`.
+struct EndShiftPopup: View {
     @EnvironmentObject private var state: AppState
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.closePopup) private var close
     let shift: Shift
-    /// Liegt das Blatt über einem anderen, führt ein Pfeil eine Ebene zurück.
-    var back = false
     let end: (String?) -> Void
 
     @State private var reason = ""
     @State private var missing = false
-    @State private var height: CGFloat = 340
     /// Beim Öffnen festgehalten, damit die Frage nicht mitten im Lesen verschwindet.
     @State private var opened = Date()
 
@@ -350,53 +348,48 @@ struct EndShiftSheet: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                if back {
-                    Button { Haptics.tap(); dismiss() } label: { HeadDisc("chevron.left") }
-                        .buttonStyle(PressStyle()).accessibilityLabel(T("Zurück"))
-                }
-                Text(early ? T("Schon fertig?") : T("Schicht beenden?")).sheetTitle()
-                HStack(spacing: 14) {
-                    if !place.isEmpty { SitePhotoBadge(name: place, size: 52) }
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(place.isEmpty ? T("Ohne Objekt") : place).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
-                        Text(Fmt.duration(ms: shift.netMs(now: opened))).font(.pt(28, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink).monospacedDigit().lineLimit(1)
-                    }
-                    Spacer(minLength: 0)
-                }
-                if early, let p = planned {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(T("Geplant waren %@.", String(ShiftCard.brief(p).reversed().drop(while: { $0 == "." }).reversed()))).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
-                        WrapRow(spacing: 8) {
-                            ForEach(reasons, id: \.0) { r in PickChip(r.1, on: reason == r.0) { reason = r.0; missing = false } }
+        VStack(spacing: 0) {
+            if !place.isEmpty { SitePhotoBadge(name: place, size: 64) }
+            Text(early ? T("Schon fertig?") : T("Schicht beenden?")).font(.pt(21, .bold)).tracking(-0.4).foregroundStyle(Palette.ink).padding(.top, 14).accessibilityAddTraits(.isHeader)
+            Text(place.isEmpty ? T("Ohne Objekt") : place).font(.pt(16, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.75).padding(.top, 2)
+            Text(Fmt.duration(ms: shift.netMs(now: opened))).font(.pt(44, .heavy)).tracking(-1.6).foregroundStyle(Palette.ink).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6).padding(.top, 14)
+            if let p = planned {
+                let part = min(1, shift.netMs(now: opened) / 60_000 / Double(max(p, 1)))
+                Capsule().fill(Palette.popupKey).frame(width: 168, height: 6)
+                    .overlay(alignment: .leading) { Capsule().fill(Palette.go).frame(width: max(6, 168 * part)) }.padding(.top, 8).accessibilityHidden(true)
+                Text(T("von %@ geplant", ShiftCard.brief(p))).font(.pt(15, .medium)).foregroundStyle(Palette.soft).padding(.top, 9)
+            }
+            if early { why.padding(.top, 20) }
+            PopupKeys(title: T("Beenden"), tone: .stop, busy: state.busyShift) {
+                if early && reason.isEmpty { Haptics.notify(.warning); withAnimation(.schifta) { missing = true }; return }
+                end(early ? reason : nil)
+                close()
+            }
+            .padding(.top, early ? 14 : 22)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    /// Warum früher: vier gleich große Felder. Fehlt der Grund, steht das in Rot darüber.
+    private var why: some View {
+        VStack(spacing: 8) {
+            if missing { Text(T("Wähle kurz den Grund.")).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).padding(.bottom, 2).transition(.opacity) }
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+                ForEach(reasons, id: \.0) { r in
+                    let on = reason == r.0
+                    Button { Haptics.select(); withAnimation(.schifta) { reason = r.0; missing = false } } label: {
+                        HStack(spacing: 6) {
+                            if on { Image(systemName: "checkmark").font(.mark(12, .heavy)).transition(.scale.combined(with: .opacity)) }
+                            Text(r.1).font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.7)
                         }
-                        if missing {
-                            Text(T("Wähle kurz den Grund.")).font(.pt(15, .semibold)).foregroundStyle(Palette.danger)
-                                .frame(maxWidth: .infinity, alignment: .leading).padding(14)
-                                .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        }
+                        .foregroundStyle(Palette.ink).padding(.horizontal, 8).frame(maxWidth: .infinity, minHeight: 46)
+                        .background(on ? Palette.ink.opacity(0.17) : Palette.popupKey, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .contentShape(Rectangle())
                     }
-                }
-                VStack(spacing: 10) {
-                    BigButton(title: T("Beenden"), busy: state.busyShift, stops: true) {
-                        if early && reason.isEmpty { Haptics.notify(.warning); withAnimation(.schifta) { missing = true }; return }
-                        end(early ? reason : nil)
-                        dismiss()
-                    }
-                    Button { Haptics.tap(); dismiss() } label: {
-                        Text(T("Abbrechen")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
-                            .frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
-                    }
-                    .buttonStyle(PressStyle())
+                    .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 12)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .sheetGround().presentationDetents([.height(height + Metrics.gripSpace)]).schiftaSheet()
     }
 }
 

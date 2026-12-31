@@ -119,9 +119,7 @@ export default function OnSite({ site }: { site: string }) {
             {devices.map((x) => (
               <li key={x.id}>
                 <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("schifta:device", { detail: { id: x.id } }))}>
-                  <span className="os-dev">{x.photoUrl
-                    // eslint-disable-next-line @next/next/no-img-element
-                    ? <img src={x.photoUrl} alt="" /> : <DeviceArt kind={x.kind} />}</span>
+                  <span className="os-dev"><DeviceArt kind={x.kind} name={x.name} photo={x.photoUrl} /></span>
                   <span><b>{x.name}</b>{x.loan && !x.loan.returnedAt ? `Geliehen, zurück am ${new Date(`${x.loan.until}T12:00:00`).toLocaleDateString("de-DE", { day: "numeric", month: "short" })}` : (x.count || 1) > 1 ? `${x.count} Stück` : x.kind}</span>
                 </button>
               </li>

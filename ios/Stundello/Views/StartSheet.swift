@@ -1,12 +1,12 @@
 import SwiftUI
 
 /// Vor dem Start (Stefan, 31.12.2026, 18:20: „im Pop-up auch nochmal sichtbar zeigen, wie viel Uhr es jetzt genau ist, live, und mit Start,
-/// ab dann startet es"). Oben das Objekt, groß die laufende Uhr mit Sekunden, darunter der Schalter für den Live-Standort und EINE Taste.
-/// Der Live-Standort ist jedes Mal aus, bis die Person ihn selbst einschaltet. Ersetzt die Systemfrage mit drei Tasten: die konnte keine
-/// laufende Uhr zeigen. Web: StartClock.tsx, Android: StartSheet.kt.
-struct StartSheet: View {
+/// ab dann startet es"). Seit 22:16 ein Fenster in der Mitte wie die Hinweise des Systems, ohne blaue Taste: grün startet, rot beendet.
+/// Oben das Objekt, groß die laufende Uhr mit Sekunden, darunter der Schalter für den Live-Standort. Der ist jedes Mal aus, bis die Person
+/// ihn selbst einschaltet. Aufrufen mit `.centerPopup(isPresented:)`. Web: StartClock.tsx, Android: StartSheet.kt.
+struct StartPopup: View {
     @EnvironmentObject private var state: AppState
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.closePopup) private var close
     let site: String
     /// Entfernung zum Objekt in Metern, wenn die Person weiter weg steht.
     var away: Double? = nil
@@ -14,7 +14,6 @@ struct StartSheet: View {
     let choose: (_ live: Bool) -> Void
 
     @State private var live = false
-    @State private var height: CGFloat = 430
 
     private var plan: ScheduleEntry? {
         let today = Fmt.dayKey(Date()), key = site.lowercased()
@@ -22,42 +21,24 @@ struct StartSheet: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 0) {
-                head
-                NowClock().padding(.top, 26)
-                SecondRuler().padding(.top, 14)
-                Text(T("Deine Zeit läuft ab jetzt.")).font(Typo.body).foregroundStyle(Palette.soft).padding(.top, 14)
-                if let away {
-                    Text(T("Du bist gerade %@ vom Objekt entfernt.", FarStartSheet.far(away)))
-                        .font(.pt(15, .semibold)).foregroundStyle(TagTone.yellow.ink).multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 16).padding(.vertical, 10)
-                        .background(TagTone.yellow.wash, in: RoundedRectangle(cornerRadius: 18, style: .continuous)).padding(.top, 14)
-                }
-                share.padding(.top, 24)
-                BigButton(title: T("Jetzt starten"), busy: state.busyShift) { Haptics.notify(.success); choose(live); dismiss() }.padding(.top, 12)
+        VStack(spacing: 0) {
+            if !site.isEmpty { SitePhotoBadge(name: site, size: 64) }
+            Text(site.isEmpty ? T("Schicht starten") : site).font(.pt(21, .bold)).tracking(-0.4).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7).padding(.top, 14).accessibilityAddTraits(.isHeader)
+            Text(plan.map { T("Heute geplant, %@", $0.timeRange) } ?? T("Heute nicht geplant")).font(.pt(16, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8).padding(.top, 2)
+            NowClock().padding(.top, 10)
+            SecondRuler(tone: Palette.go).padding(.top, 8)
+            Text(T("Deine Zeit läuft ab jetzt.")).font(.pt(15, .medium)).foregroundStyle(Palette.soft).padding(.top, 10)
+            if let away {
+                Text(T("Du bist gerade %@ vom Objekt entfernt.", FarStartSheet.far(away)))
+                    .font(.pt(15, .semibold)).foregroundStyle(TagTone.yellow.ink).multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 16).padding(.vertical, 10)
+                    .background(TagTone.yellow.wash, in: RoundedRectangle(cornerRadius: 18, style: .continuous)).padding(.top, 12)
             }
-            .padding(.horizontal, Metrics.pagePadding).padding(.top, 14).padding(.bottom, 16)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+            share.padding(.top, 18)
+            PopupKeys(title: T("Jetzt starten"), tone: .go, busy: state.busyShift) { Haptics.notify(.success); choose(live); close() }.padding(.top, 14)
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .sheetGround().presentationDetents([.height(height + Metrics.gripSpace)]).schiftaSheet()
-    }
-
-    private var head: some View {
-        HStack(spacing: 14) {
-            if !site.isEmpty { SitePhotoBadge(name: site, size: 48) }
-            VStack(alignment: .leading, spacing: 1) {
-                Text(site.isEmpty ? T("Schicht starten") : site).font(.pt(20, .bold)).tracking(-0.4).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.75)
-                Text(plan.map { T("Heute geplant, %@", $0.timeRange) } ?? T("Heute nicht geplant")).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
-            }
-            Spacer(minLength: 8)
-            Button { Haptics.tap(); dismiss() } label: {
-                Image(systemName: "xmark").font(.mark(15, .bold)).foregroundStyle(Palette.ink).frame(width: 40, height: 40).contentShape(Rectangle())
-            }
-            .buttonStyle(PressStyle()).accessibilityLabel(T("Abbrechen"))
-        }
+        .frame(maxWidth: .infinity)
     }
 
     private var share: some View {
@@ -68,10 +49,10 @@ struct StartSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .tint(Palette.calm)
+        .tint(Palette.go)
         .onChange(of: live) { _, _ in Haptics.select() }
-        .padding(.leading, 18).padding(.trailing, 14).padding(.vertical, 14)
-        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .padding(.leading, 16).padding(.trailing, 12).padding(.vertical, 12)
+        .background(Palette.popupKey, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }
 
@@ -102,12 +83,13 @@ struct NowClock: View {
 
 /// Sechzig feine Marken, eine je Sekunde: so sieht man, dass die Uhr wirklich läuft.
 struct SecondRuler: View {
+    var tone: Color = Palette.calm
     var body: some View {
         EverySecond { now in
             let s = Calendar.current.component(.second, from: now)
             HStack(spacing: 0) {
                 ForEach(0..<60, id: \.self) { i in
-                    Capsule().fill(i <= s ? Palette.calm : Palette.ink.opacity(0.12))
+                    Capsule().fill(i <= s ? tone : Palette.ink.opacity(0.12))
                         .frame(width: 2, height: i == s ? 20 : i % 15 == 0 ? 14 : 9)
                         .frame(maxWidth: .infinity)
                 }

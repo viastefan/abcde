@@ -218,8 +218,8 @@ struct HomeView: View {
             }
             .presentationDetents([.medium, .large]).schiftaSheet()
         }
-        .sheet(item: $ending) { shift in
-            EndShiftSheet(shift: shift) { reason in
+        .centerPopup(item: $ending) { shift in
+            EndShiftPopup(shift: shift) { reason in
                 Haptics.notify(.success)
                 Task { await state.shiftAction("stop", shift: shift, earlyReason: reason) }
             }
@@ -227,8 +227,8 @@ struct HomeView: View {
         }
         // Eine Frage für beides (Stefan, 26.12.2026, 23:42): startet die Schicht und klärt den Live-Standort, jedes Mal neu. Mit laufender
         // Uhr (31.12.2026, 18:20). Gestartet wird erst, wenn das Blatt zu ist: sonst verschluckt das System Hinweise wie „nicht am Objekt".
-        .sheet(isPresented: $confirmStart, onDismiss: { if let live = startWith { startWith = nil; beginShift(live: live) } }) {
-            StartSheet(site: selectedSite ?? "", away: startAway) { startWith = $0 }.environmentObject(state)
+        .centerPopup(isPresented: $confirmStart, onDismiss: { if let live = startWith { startWith = nil; beginShift(live: live) } }) {
+            StartPopup(site: selectedSite ?? "", away: startAway) { startWith = $0 }.environmentObject(state)
         }
         .onChange(of: state.startAsk, initial: true) { _, name in
             guard let name else { return }

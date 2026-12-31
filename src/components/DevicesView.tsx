@@ -17,7 +17,7 @@ import PageHero from "./PageHero";
 import Sheet from "./Sheet";
 import { EmptyState, ErrorNote, SkeletonRows } from "./UiStates";
 import { useDetailLevel } from "@/lib/detail-nav";
-import { DEVICE_GUIDES, guideFor } from "@/lib/device-guides";
+import { DEVICE_GUIDES, deviceArt, deviceKnown, guideFor } from "@/lib/device-guides";
 import { DEVICE_KINDS } from "@/lib/devices";
 import { downscale } from "@/lib/photo";
 import { LOAN_BACK, type Device, type DeviceDefect, type DeviceDueState, type DeviceLoan, type JobSite } from "@/lib/types";
@@ -98,19 +98,11 @@ export default function DevicesView() {
                   <li key={d.id}>
                     <button type="button" className="dv" onClick={() => setOpenId(d.id)}>
                       <span className="dv-pic">
-                        {d.photoUrl
-                          // eslint-disable-next-line @next/next/no-img-element
-                          ? <img src={d.photoUrl} alt="" /> : <DeviceArt kind={d.kind} />}
+                        <DeviceArt kind={d.kind} name={d.name} photo={d.photoUrl} />
                         {(d.count || 1) > 1 && <em>{d.count} Stück</em>}
-                        {(bad || d.due !== "ok") && <i className={bad || d.due === "faellig" ? "is-bad" : ""}>{bad ? "Defekt" : d.due === "faellig" ? "Wartung fällig" : "Wartung bald"}</i>}
+                        {bad || d.due !== "ok" ? <i className={bad || d.due === "faellig" ? "is-bad" : ""}>{bad ? "Defekt" : d.due === "faellig" ? "Wartung fällig" : "Wartung bald"}</i> : d.loan ? <i>bis {day(d.loan.until)}</i> : null}
                       </span>
-                      <b>{d.name}</b>
-                      <span className="dv-s">{[d.brand, d.model].filter(Boolean).join(" ") || d.kind}</span>
-                      {d.loan ? (
-                        <><span className="dv-site is-away"><ObjectIcon name={d.loan.siteName} size={26} plain />{d.loan.siteName}</span><span className="dv-back">Zurück bis {day(d.loan.until)}</span></>
-                      ) : d.siteName ? (
-                        <span className="dv-site"><ObjectIcon name={d.siteName} size={26} plain />{d.siteName}</span>
-                      ) : null}
+                      <span className="dv-chip"><span><b>{d.name}</b><small>{d.loan?.siteName || d.siteName || [d.brand, d.model].filter(Boolean).join(" ") || d.kind}</small></span></span>
                     </button>
                   </li>
                 );
@@ -143,17 +135,13 @@ function Detail({ d, lead, sites, onEdit, onChange, onGone }: { d: Row; lead: bo
   return (
     <div className="dv-de">
       <section className="dv-head">
-        <div className="dv-pic is-big">
-          {d.photoUrl
-            // eslint-disable-next-line @next/next/no-img-element
-            ? <img src={d.photoUrl} alt={d.name} /> : <DeviceArt kind={d.kind} />}
-        </div>
+        <Stage d={d} />
         <div className="min-w-0">
           <h2>{d.name}</h2>
           <p>{[[d.brand, d.model].filter(Boolean).join(" "), d.kind].filter(Boolean).join(", ")}</p>
           <dl>
             <div><dt>Anzahl</dt><dd>{d.count || 1}</dd></div>
-            {d.siteName && <div><dt>Objekt</dt><dd>{d.siteName}</dd></div>}
+            {d.siteName && d.loan && <div><dt>Objekt</dt><dd>{d.siteName}</dd></div>}
             {d.maintenanceDate && <div><dt>Wartung</dt><dd className={d.due === "faellig" ? "text-danger" : ""}>{day(d.maintenanceDate)}</dd></div>}
             {d.note && <div><dt>Notiz</dt><dd>{d.note}</dd></div>}
           </dl>
@@ -215,6 +203,30 @@ function Detail({ d, lead, sites, onEdit, onChange, onGone }: { d: Row; lead: bo
       <Sheet open={report} onClose={() => setReport(false)} label="Defekt melden">
         <ReportForm d={d} onSent={() => { setReport(false); onChange(); }} />
       </Sheet>
+    </div>
+  );
+}
+
+/** Das Gerät groß, darunter wo es steht und wer es hat. Gibt es ein eigenes Foto, steht es klein in der Ecke; ein Tipp tauscht beide. */
+function Stage({ d }: { d: Row }) {
+  const [real, setReal] = useState(false);
+  const known = deviceKnown(d.kind, d.name);
+  const at = d.loan?.siteName || d.siteName;
+  return (
+    <div className="dv-stage">
+      <div className="dv-pic is-big">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {real && d.photoUrl ? <img src={d.photoUrl} alt={d.name} className="dv-foto" /> : <DeviceArt kind={d.kind} name={d.name} photo={d.photoUrl} />}
+        {known && d.photoUrl && (
+          <button type="button" className="dv-thumb press" aria-label={real ? "3D-Bild zeigen" : "Dein Foto zeigen"} onClick={() => setReal(!real)}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {real ? <DeviceArt kind={d.kind} name={d.name} /> : <img src={d.photoUrl} alt="" className="dv-foto" />}
+          </button>
+        )}
+      </div>
+      {at && (
+        <div className="dv-chip"><ObjectIcon name={at} size={38} mark /><span><b>{at}</b><small>{d.loan ? `${d.loan.byName.split(" ")[0]}, bis ${day(d.loan.until)}` : [d.brand, d.model].filter(Boolean).join(" ") || d.kind}</small></span></div>
+      )}
     </div>
   );
 }
@@ -313,6 +325,28 @@ function PhotoPick({ src, onPick, label }: { src: string; onPick: (dataUrl: stri
   );
 }
 
+/** Fotografieren, die Linie läuft über das Bild, dann steht das erkannte Gerät als 3D-Bild da und das Foto klein in der Ecke. */
+function Scan({ src, kind, name, reading, onPick, label }: { src: string; kind: string; name: string; reading: boolean; onPick: (dataUrl: string) => void; label: string }) {
+  const ref = useRef<HTMLInputElement>(null);
+  const foto = Boolean(src) && (reading || !deviceKnown(kind, name));
+  return (
+    <div className="dv-scan">
+      <div className="dv-pic is-big" key={foto ? "foto" : deviceArt(kind, name)}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {foto ? <img src={src} alt="" className="dv-foto" /> : <DeviceArt kind={kind} name={name} />}
+        {reading && <u aria-hidden />}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {src && !foto && <span className="dv-thumb"><img src={src} alt="Dein Foto" className="dv-foto" /></span>}
+      </div>
+      <button type="button" className="press" disabled={reading} onClick={() => ref.current?.click()}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" /></svg>
+        {reading ? "Wird erkannt" : src ? "Neu scannen" : label}
+      </button>
+      <input ref={ref} type="file" accept="image/*" className="sr-only" aria-label={label} onChange={async (e) => { const x = e.target.files?.[0]; if (x) onPick(await downscale(x).catch(() => "")); e.target.value = ""; }} />
+    </div>
+  );
+}
+
 function ReportForm({ d, site, onSent }: { d: Row | null; site?: string; onSent: () => void }) {
   const [name, setName] = useState("");
   const [text, setText] = useState("");
@@ -401,8 +435,7 @@ function DeviceForm({ id, start, sites, hasPhoto, onSaved }: { id?: string; star
   return (
     <div className="dv-f">
       <h2>{id ? "Gerät ändern" : "Neues Gerät"}</h2>
-      <PhotoPick src={f.photo} onPick={(p) => void read(p)} label={hasPhoto ? "Neues Foto" : "Foto aufnehmen"} />
-      {busy === "read" && <p>Nello schaut sich das Gerät an …</p>}
+      <Scan src={f.photo} kind={f.kind} name={f.name} reading={busy === "read"} onPick={(p) => void read(p)} label={hasPhoto ? "Neu scannen" : "Gerät scannen"} />
       <input value={f.name} onChange={(e) => set({ name: e.target.value })} placeholder="Name, zum Beispiel Sauger im Keller" aria-label="Name" />
       <div className="dv-kinds" role="radiogroup" aria-label="Art">
         {[...new Set([...DEVICE_KINDS, f.kind])].map((k) => <button key={k} type="button" role="radio" aria-checked={f.kind === k} onClick={() => set({ kind: k })}>{k}</button>)}

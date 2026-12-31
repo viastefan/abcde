@@ -776,6 +776,7 @@
     <string name="sign_title">Sign first</string>
     <string name="sign_text">Your company only starts shifts once the contract is signed. It takes a minute.</string>
     <string name="sign_open">Open contract</string>
+    <string name="end_planned_of">of %1$s planned</string>
     <string name="end_early_title">Done already?</string>
     <string name="end_early_ask">%1$s were planned. Why earlier?</string>
     <string name="end_why_done">Done</string>

@@ -155,7 +155,8 @@ struct DevicesNativeView: View {
                     }.padding(.horizontal, Metrics.pagePadding)
                 }.padding(.horizontal, -Metrics.pagePadding)
             }
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+            // Ein einzelnes Gerät bekommt die ganze Breite.
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: shown.count == 1 ? 1 : 2), spacing: 12) {
                 ForEach(shown) { d in
                     NavigationLink { DeviceDetailView(id: d.id, start: d, res: res) } label: { tile(d) }.buttonStyle(PressStyle())
                 }
@@ -183,28 +184,33 @@ struct DevicesNativeView: View {
     }
 
     private func tile(_ d: DeviceItem) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Color.clear.frame(height: 118)
-                .overlay { DeviceArt(kind: d.kind, photo: d.photoUrl).padding(d.photoUrl == nil ? 10 : 0) }
+        // Wie auf der Website (31.12.2026, 21:55): das Gerät groß auf der weißen Karte, Name und Ort darunter in der ruhigen Zeile.
+        VStack(spacing: 10) {
+            Color.clear.frame(height: shown.count == 1 ? 230 : 148)
+                .overlay { DeviceArt(kind: d.kind, name: d.name, photo: d.photoUrl).padding(6) }
                 .frame(maxWidth: .infinity)
+                .overlay(alignment: .topTrailing) {
+                    if let n = d.count, n > 1 {
+                        Text("\(n)×").font(.pt(14, .heavy)).foregroundStyle(Palette.ink).padding(.horizontal, 10).padding(.vertical, 5).background(Palette.fill, in: Capsule()).accessibilityLabel(T("%d Stück", n))
+                    }
+                }
                 .overlay(alignment: .topLeading) {
                     if let f = d.flag {
                         Text(f).font(.pt(14, .heavy)).foregroundStyle(.white).padding(.horizontal, 10).padding(.vertical, 5)
                             .background(d.due == "bald" && d.openDefects.isEmpty ? Palette.soft : Palette.danger, in: Capsule())
+                    } else if let l = d.loan {
+                        Text(T("bis %@", Loan.day(l.until))).font(.pt(14, .heavy)).foregroundStyle(Palette.ink).padding(.horizontal, 10).padding(.vertical, 5).background(Palette.fill, in: Capsule())
                     }
                 }
-            Text(d.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
-            Text(sub(d)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
-            Spacer(minLength: 0)
+            DeviceChip(title: d.name, sub: sub(d), site: shown.count == 1 ? d.loan?.siteName ?? d.siteName : nil)
         }
-        .padding(14).frame(maxWidth: .infinity, minHeight: 216, alignment: .topLeading)
-        .cardGround(30)
+        .padding(8).padding(.top, 4).frame(maxWidth: .infinity)
+        .cardGround(28)
     }
 
     private func sub(_ d: DeviceItem) -> String {
-        if let l = d.loan { return l.siteName + ", " + T("bis %@", Loan.day(l.until)) }
-        let n = (d.count ?? 1) > 1 ? T("%d Stück", d.count ?? 1) : ""
-        return [d.siteName ?? (d.maker.isEmpty ? d.kind : d.maker), n].filter { !$0.isEmpty }.joined(separator: ", ")
+        if let l = d.loan { return l.siteName }
+        return d.siteName ?? (d.maker.isEmpty ? T(d.kind) : d.maker)
     }
 
     private func load() async {
@@ -296,9 +302,7 @@ struct DeviceDetailView: View {
 
     @ViewBuilder private func content(_ d: DeviceItem) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            Color.clear.frame(height: 210).overlay { DeviceArt(kind: d.kind, photo: d.photoUrl).padding(d.photoUrl == nil ? 18 : 0) }
-                .frame(maxWidth: .infinity)
-                .background(Palette.surface).clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+            DeviceStage(device: d)
             HStack(spacing: 8) {
                 actPill(T("Defekt melden"), filled: mainAct == "melden") { sheet = .defect }
                 if d.loan == nil { actPill(T("Ausleihen")) { sheet = .loan } }
@@ -368,8 +372,9 @@ struct DeviceDetailView: View {
     }
 
     private func facts(_ d: DeviceItem) -> some View {
-        var rows: [(String, String)] = [(T("Art"), d.maker.isEmpty ? d.kind : d.maker + ", " + d.kind), (T("Anzahl"), "\(d.count ?? 1)")]
-        if let s = d.siteName { rows.append((T("Objekt"), s)) }
+        var rows: [(String, String)] = [(T("Art"), d.maker.isEmpty ? T(d.kind) : d.maker + ", " + T(d.kind)), (T("Anzahl"), "\(d.count ?? 1)")]
+        // Steht es an seinem Platz, sagt das schon die Zeile unter dem Bild.
+        if let s = d.siteName, d.loan != nil { rows.append((T("Objekt"), s)) }
         if let m = d.maintenanceDate { rows.append((T("Nächste Wartung"), Loan.day(m))) }
         if let n = d.note, !n.isEmpty { rows.append((T("Notiz"), n)) }
         return FormCard {
@@ -766,19 +771,20 @@ struct DeviceFormSheet: View {
     private struct Read: Decodable { var name: String?; var kind: String?; var brand: String?; var model: String?; var steps: [String]?; var care: [String]?; var safety: String? }
 
     private var sites: [SiteRef] { res?.company?.sites?.items ?? [] }
-    private var kinds: [String] { var k = res?.kinds ?? ["Staubsauger", "Sonstiges"]; if !k.contains(kind) { k.append(kind) }; return k }
+    /// Jede Art, die ein Bild hat, dazu was die Firma selbst eingetragen hat.
+    private var kinds: [String] { DeviceLook.kinds + (DeviceLook.kinds.contains(kind) ? [] : [kind]) }
     private var siteName: String { sites.first { $0.id == siteId }?.name ?? T("Kein Objekt") }
     private func lines(_ s: String) -> [String] { s.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty } }
 
     var body: some View {
         FormSheet(title: existing == nil ? T("Neues Gerät") : T("Gerät ändern"), button: T("Speichern"), ready: !name.trimmingCharacters(in: .whitespaces).isEmpty && !reading, busy: busy, error: error, go: save) {
-            PhotoPickCard(image: $photo, label: existing?.photoUrl == nil ? T("Foto aufnehmen") : T("Neues Foto"))
+            DeviceScanCard(image: $photo, kind: kind, name: name, saved: existing?.photoUrl, reading: reading)
             if reading { Text(T("Nello schaut sich das Gerät an")).font(Typo.body).foregroundStyle(Palette.soft) }
             else if byHand { Text(T("Das Foto ist dabei. Den Rest trägst du kurz selbst ein.")).font(Typo.body).foregroundStyle(Palette.soft) }
             FormHero(hint: T("Name, zum Beispiel Sauger im Keller"), text: $name)
             FormCard {
-                FormRow(id: "kind", symbol: "i3d-wischmop", title: T("Art"), value: kind, open: $open) {
-                    WrapRow(spacing: 8) { ForEach(kinds, id: \.self) { k in PickChip(k, on: kind == k) { kind = k } } }
+                FormRow(id: "kind", symbol: "i3d-wischmop", title: T("Art"), value: T(kind), open: $open) {
+                    WrapRow(spacing: 8) { ForEach(kinds, id: \.self) { k in PickChip(T(k), on: kind == k) { kind = k } } }
                 }
                 FormRow(id: "site", symbol: "i3d-objekte", title: T("Objekt"), value: siteName, open: $open) {
                     WrapRow(spacing: 8) {
@@ -826,25 +832,33 @@ struct DeviceFormSheet: View {
         safety = d.safety ?? ""; manual = d.manualUrl ?? ""; note = d.note ?? ""
     }
 
-    /// Aven liest Marke, Modell und Bedienung vom Foto. Klappt das nicht, bleibt das Foto und der Rest von Hand.
+    /// Erst schaut das iPhone selbst (sofort, kostenlos, ohne Netz), dann liest Nello Marke, Modell und Bedienung vom Foto.
+    /// Klappt das zweite nicht, bleibt, was das iPhone erkannt hat, und der Rest geht von Hand.
     private func read(_ p: UIImage) {
         guard let url = PhotoEncoder.dataURL(from: p, maxSide: 1400, quality: 0.78) else { return }
         reading = true; error = nil; byHand = false
         Task {
             defer { reading = false }
+            let seen = await DeviceEye.look(p)
+            if existing == nil, let k = seen.kind { kind = k }
+            if brand.isEmpty, let b = seen.brand { brand = b }
             do {
                 let (data, _) = try await state.api.raw("POST", "api/devices/ai", body: ["action": "read", "photo": url], timeout: 90)
                 let r = try JSONDecoder().decode(Read.self, from: data)
                 // Schon Getipptes bleibt stehen.
                 if name.isEmpty, let n = r.name { name = n }
-                if existing == nil, let k = r.kind, !k.isEmpty { kind = k }
+                if existing == nil, let k = r.kind, !k.isEmpty, k != "Sonstiges" || seen.kind == nil { kind = k }
+                Haptics.notify(.success)
                 if brand.isEmpty { brand = r.brand ?? "" }
                 if model.isEmpty { model = r.model ?? "" }
                 if steps.isEmpty { steps = (r.steps ?? []).joined(separator: "\n") }
                 if care.isEmpty { care = (r.care ?? []).joined(separator: "\n") }
                 if safety.isEmpty { safety = r.safety ?? "" }
             } catch {
-                if let s = (error as? APIError)?.httpStatus, [402, 422, 429, 502, 503].contains(s) { byHand = true } else { self.error = state.handle(error) }
+                if seen.kind != nil {
+                    if name.isEmpty { name = [brand, kind].filter { !$0.isEmpty }.joined(separator: " ") }
+                    byHand = true; Haptics.notify(.success)
+                } else if let s = (error as? APIError)?.httpStatus, [402, 422, 429, 502, 503].contains(s) { byHand = true } else { self.error = state.handle(error) }
             }
         }
     }

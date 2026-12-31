@@ -67,7 +67,7 @@ export async function POST(req: Request) {
       meter: { companyId: company.id, kind: "sonst" },
       body: {
         max_tokens: 900,
-        messages: [{ role: "user", content: [img, { type: "text", text: 'Das ist ein Gerät einer Reinigungsfirma. Antworte nur mit JSON: {"name":"kurzer deutscher Name","kind":"Staubsauger|Scheuersaugmaschine|Einscheibenmaschine|Hochdruckreiniger|Dampfreiniger|Leiter|Fahrzeug|Sonstiges","brand":"Marke oder leer","model":"Modell oder leer","steps":["bis zu 6 kurze Schritte zur Bedienung, einfache Sprache, du-Form"],"care":["bis zu 3 Pflegehinweise"],"safety":"ein Satz Warnung"}. Marke und Modell nur, wenn du sie auf dem Foto lesen kannst, sonst leer. Keine Gedankenstriche.' }] }],
+        messages: [{ role: "user", content: [img, { type: "text", text: 'Das ist ein Gerät einer Reinigungsfirma. Antworte nur mit JSON: {"name":"kurzer deutscher Name","kind":"Akku-Sauger|Staubsauger|Nass-/Trockensauger|Scheuersaugmaschine|Einscheibenmaschine|Kehrmaschine|Saugroboter|Hochdruckreiniger|Dampfreiniger|Reinigungswagen|Leiter|Fahrzeug|Sonstiges","brand":"Marke oder leer","model":"Modell oder leer","steps":["bis zu 6 kurze Schritte zur Bedienung, einfache Sprache, du-Form"],"care":["bis zu 3 Pflegehinweise"],"safety":"ein Satz Warnung"}. kind genau eines aus der Liste: ein Stielsauger ohne Kabel ist ein Akku-Sauger, eine Bohnermaschine eine Einscheibenmaschine, Sonstiges nur, wenn nichts passt. Marke und Modell nur, wenn du sie auf dem Foto lesen kannst, sonst leer. Keine Gedankenstriche.' }] }],
       },
     });
     if (!res.ok) return NextResponse.json({ error: res.error }, { status: 502 });

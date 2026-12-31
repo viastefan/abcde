@@ -5,8 +5,8 @@ import SwiftUI
 // Mit `-lang` steht die Seite doppelt so lang auf halber Größe da, dann passt auch das untere Ende ins Bild.
 
 enum SzenenSeiten {
-    static let nummern = 30...120
-    static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71, 74, 75, 101, 102, 106, 109, 111, 112, 117, 119, 120].contains(nr) }
+    static let nummern = 30...126
+    static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71, 74, 75, 101, 102, 106, 109, 111, 112, 117, 119, 120, 125, 126].contains(nr) }
 
     @MainActor @ViewBuilder
     static func seite(_ nr: Int, _ state: AppState) -> some View {
@@ -53,7 +53,9 @@ enum SzenenSeiten {
         case 116: Blatt { CountrySheet(title: T("Geburtsland"), country: .constant("Polen")).presentationDetents([.large]).schiftaSheet() }
         case 110: AvenVoiceView()
         // 31.12.2026, 18:20 und 16:43: Start mit laufender Uhr, leere Seiten mit Nello.
-        case 117: Blatt { StartSheet(site: "Praxis Dr. Sommer") { _ in } }
+        case 117: Mitte { StartPopup(site: "Praxis Dr. Sommer", away: 1700) { _ in } }
+        // 31.12.2026, 22:16: Beenden in der Mitte, viel zu früh und ganz normal.
+        case 125, 126: Mitte { EndShiftPopup(shift: beendet(nr == 125 ? 62 : 171)) { _ in } }
         case 118, 119: TasksView()
         case 120: PlanView()
         case 111: AvenAskSheet(sample: [.init(role: "user", text: "Ich starte jetzt hier in der Praxis"), .init(role: "assistant", text: "Alles bereit. Ein Tipp, und deine Zeit läuft.", shift: ShiftWish(kind: .start, site: "Praxis Dr. Sommer", day: Fmt.dayKey(Date())))])
@@ -117,6 +119,15 @@ enum SzenenSeiten {
         case 103: NavigationStack { ScrollView { OnSiteSection(site: "Praxis Dr. Sommer").padding(20) }.pageBackground() }
         case 104: NavigationStack { FormsNativeView() }
         case 105: Blatt { FaceAskSheet {}.schiftaSheet() }
+        // 31.12.2026, 21:55: Geräte als 3D-Bild, eines im Ganzen, ein neues, das Foto wird gelesen.
+        case 121: NavigationStack { DevicesNativeView() }
+        case 122: NavigationStack { DeviceDetailView(id: "g2") }
+        case 123: Blatt { DeviceFormSheet(existing: nil, res: nil).presentationDetents(Metrics.tall).schiftaSheet() }
+        case 124: NavigationStack { ScrollView { VStack(spacing: 16) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) { ForEach(DeviceLook.kinds, id: \.self) { k in VStack(spacing: 4) { DeviceArt(kind: k).frame(height: 84); Text(T(k)).font(Typo.small).lineLimit(1).minimumScaleFactor(0.6) }.padding(8).cardGround(22) } }
+            DeviceScanCard(image: .constant(UIImage(named: "geraet3d-leiter")), kind: "Leiter", name: "", reading: true)
+            DeviceScanCard(image: .constant(UIImage(named: "geraet3d-akkusauger")), kind: "Staubsauger", name: "Akku-Sauger", reading: false)
+        }.padding(20) }.pageBackground() }
         case 92:
             // Der kunstvolle Code groß auf Weiß: so lässt er sich aus dem Bild heraus prüfen.
             VStack(spacing: 24) {
@@ -137,6 +148,11 @@ enum SzenenSeiten {
          .init(role: "assistant", text: "Für **Praxis Dr. Sommer** fehlt ab 14 Uhr noch jemand:\n- Lena ist frei\n- Marco hat bis 13 Uhr zu tun\n\nSoll ich Lena einteilen?", show: NelloShow(kind: "people", items: [
             .init(name: "Lena Hofer", email: "lena@beispiel.de", text: "Frei ab 12 Uhr", value: "18 h"), .init(name: "Marco Weiß", email: "marco@beispiel.de", text: "Kita Sonnenhof", value: "08–13")], more: 0), saw: ["Dienstplan gelesen (3 Einsätze)"])]
     }
+    /// Eine Schicht, die seit so vielen Minuten läuft.
+    private static func beendet(_ minuten: Double) -> Shift {
+        let raw: [String: Any] = ["id": "s1", "status": "running", "startAt": iso(-Int(minuten)), "label": "Praxis Dr. Sommer"]
+        return try! JSONDecoder().decode(Shift.self, from: JSONSerialization.data(withJSONObject: raw))
+    }
     private static let personen = [("Lena Hofer", "lena@beispiel.de"), ("Anna Berger", "anna@beispiel.de"), ("Marco Weiß", "marco@beispiel.de")]
     private static func lies<T: Decodable>(_ pfad: String, _ feld: String) -> T? {
         guard let o = antwort(pfad, [:]) as? [String: Any], let l = o[feld], let d = try? JSONSerialization.data(withJSONObject: l) else { return nil }
@@ -154,6 +170,12 @@ enum SzenenSeiten {
         @ViewBuilder let inhalt: () -> C
         @State private var offen = false
         var body: some View { WelcomeView().sheet(isPresented: $offen) { inhalt() }.onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { offen = true } } }
+    }
+
+    private struct Mitte<C: View>: View {
+        @ViewBuilder let inhalt: () -> C
+        @State private var offen = false
+        var body: some View { MainTabView().centerPopup(isPresented: $offen) { inhalt() }.onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { offen = true } } }
     }
 
     private struct KiNachweis: View {
@@ -321,6 +343,14 @@ enum SzenenSeiten {
             guard query["day"] != nil else { return ["events": []] }
             return ["day": tag(0), "lead": true, "total": 118.52, "rows": [["id": "a", "email": "anna@beispiel.de", "name": "Anna Berger", "label": "Büro am Stadtpark", "status": "done", "startAt": iso(-330), "endAt": iso(-120), "minutes": 210, "wage": 54.25] as [String: Any],
                                                                             ["id": "b", "email": "lena@beispiel.de", "name": "Lena Hofer", "label": "Praxis Dr. Sommer", "status": "running", "startAt": iso(-95), "minutes": 95, "wage": 64.27] as [String: Any]]] as [String: Any]
+        case "api/devices":
+            return ["company": ["sites": [["id": "o1", "name": "Praxis Dr. Sommer"], ["id": "o2", "name": "Büro am Stadtpark"]]] as [String: Any], "me": ["role": "lead"], "guides": [["kind": "Scheuersaugmaschine", "steps": ["Warnschild aufstellen und Akku prüfen.", "Frischwasser einfüllen, Mittel mit wenig Schaum dosieren."], "care": ["Tanks leeren und offen trocknen lassen"], "safety": "Nie ohne Warnschild fahren."] as [String: Any]], "devices": [
+                ["id": "g1", "name": "Akku-Sauger", "kind": "Akku-Sauger", "siteId": "o1", "siteName": "Praxis Dr. Sommer", "count": 2, "due": "ok"] as [String: Any],
+                ["id": "g2", "name": "Große Bodenmaschine", "kind": "Scheuersaugmaschine", "brand": "Kärcher", "model": "BD 50/50", "siteId": "o2", "siteName": "Büro am Stadtpark", "due": "bald", "maintenanceDate": tag(9), "defects": [["id": "d1", "text": "Saugt das Wasser nicht mehr richtig auf", "byName": "Anna", "at": iso(-900)]]] as [String: Any],
+                ["id": "g3", "name": "Bohnermaschine", "kind": "Bohnermaschine", "siteId": "o1", "siteName": "Praxis Dr. Sommer", "due": "ok", "loan": ["siteName": "Kita Sonnenhof", "from": tag(-1), "until": tag(3), "byName": "Lena Hofer", "back": "fahrer"]] as [String: Any],
+                ["id": "g4", "name": "Stehleiter, 6 Stufen", "kind": "Leiter", "siteId": "o2", "siteName": "Büro am Stadtpark", "due": "ok"] as [String: Any],
+                ["id": "g5", "name": "Transporter LA-GW 210", "kind": "Fahrzeug", "due": "faellig"] as [String: Any],
+                ["id": "g6", "name": "Wagen mit Eimern", "kind": "Reinigungswagen", "siteId": "o1", "siteName": "Praxis Dr. Sommer", "due": "ok"] as [String: Any]]] as [String: Any]
         case "api/keys":
             return ["role": "lead", "keys": [["id": "1", "siteName": "Praxis Dr. Sommer", "label": "Haupteingang", "holderName": "Lena Hofer", "holderEmail": "lena@beispiel.de"], ["id": "2", "siteName": "Praxis Dr. Sommer", "label": "Keller"], ["id": "3", "siteName": "Kita Sonnenhof", "label": "Tor", "note": "Klemmt etwas, fest drehen"]]] as [String: Any]
         case "api/signs/BEISPIEL22":

@@ -24,3 +24,7 @@ html.embed:not(#e0):not(#e1):not(#e2):not(#e3):not(#e4):not(#e5):not(#e6):not(#e
 .netz-weg p { margin-top: 8px; font-size: 16px; color: var(--color-soft); }
 .netz-weg button { margin-top: 22px; border-radius: 999px; padding: 12px 28px; background: #1F7AF0; color: #fff; font-size: 16px; font-weight: 650; }
 .dark .netz-weg button { background: #3D8BF2; }
+
+/* Aktion der Seite, unten rechts am Daumen (EmbedPlus.tsx). */
+.embed-plus { position: fixed; right: 18px; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 40; display: grid; width: 58px; height: 58px; place-items: center; border-radius: 50%; background: #1F7AF0; color: #fff; box-shadow: 0 10px 24px -8px rgb(16 60 150 / .55); }
+.dark .embed-plus { background: #3D8BF2; }

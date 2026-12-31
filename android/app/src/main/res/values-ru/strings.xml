@@ -793,6 +793,7 @@
     <string name="sign_title">Сначала подпиши</string>
     <string name="sign_text">Твоя фирма начинает смены только после подписания договора. Это займёт минуту.</string>
     <string name="sign_open">Открыть договор</string>
+    <string name="end_planned_of">из %1$s по плану</string>
     <string name="end_early_title">Уже всё?</string>
     <string name="end_early_ask">Было запланировано %1$s. Почему раньше?</string>
     <string name="end_why_done">Готово</string>
