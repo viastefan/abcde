@@ -266,10 +266,11 @@ struct OnSiteSection: View {
             HStack(alignment: .top) { picture(); Spacer(minLength: 0); corner() }
             VStack(alignment: .leading, spacing: 2) {
                 Text(name).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
-                Text(use).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(2, reservesSpace: true).multilineTextAlignment(.leading)
+                Text(use).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(4).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(16).frame(maxWidth: .infinity, alignment: .leading)
+        // Der Satz steht ganz da; beide Kacheln einer Reihe sind gleich hoch.
+        .padding(16).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         // Wie jede andere Karte der Seite: weiß, gleiche Ecke. Die Farbe trägt das Tuch selbst (Stefan, 31.12.2026, 00:03: „jeder Container gleich").
         .cardGround(26).contentShape(Rectangle())
         .accessibilityElement(children: .combine)

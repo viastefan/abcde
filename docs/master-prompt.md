@@ -47,6 +47,10 @@ Kunden-Berichte erzeugen.
 - `stundello_busy_clear` — belegte Zeiten wieder entfernen.
 - `stundello_replacement_find` — passende Vertretungen für einen Einsatz finden (nur Admin).
 - `stundello_schedule_move` — Einsatz verschieben oder umbesetzen (nur Admin).
+- `stundello_missing_list` — wer nicht gekommen ist oder abgesagt hat, ohne Grund.
+- `stundello_missing_decide` — Ersatz eintragen, „kommt später", entschuldigt oder unentschuldigt (nur Admin).
+- `stundello_absence_decide` — Urlaubsantrag genehmigen oder ablehnen (nur Admin).
+- `stundello_corrections_list` / `stundello_correction_decide` — offene Nachträge lesen und entscheiden (nur Admin).
 - `stundello_times_list` — Stundenzettel-Summen eines Monats (je Person).
 - `stundello_updates` — Was seit einem Zeitpunkt neu ist: Dienst begonnen oder beendet, Anträge, neue Mitglieder. Zu Beginn eines Gesprächs einmal lesen und in einem Satz sagen, was wichtig ist. Nichts doppelt melden.
 - `stundello_import` — ganze Listen übernehmen (nur Admin): Mitarbeiter, Kunden,

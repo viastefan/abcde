@@ -933,6 +933,134 @@ export const MCP_TOOLS: ToolDef[] = [
     },
   },
   {
+    name: "schifta_missing_list",
+    description:
+      "Wer ist nicht zur Schicht gekommen oder hat abgesagt? Mit Stand: fehlt (nicht da, keine Absage), wartet, kommt später, angesagt. Admins sehen das Team, Arbeitskräfte sich selbst. Gründe stehen nie dabei. Ideal, wenn jemand fragt, was gerade brennt.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        from: { type: "string", description: "Ab diesem Tag, YYYY-MM-DD (Standard: gestern)" },
+        to: { type: "string", description: "Bis zu diesem Tag (Standard: in 7 Tagen)" },
+        openOnly: { type: "boolean", description: "Nur, was noch entschieden werden muss (Standard: ja)" },
+      },
+    },
+    async run(ctx, args) {
+      const { ausfallList } = await import("../ausfall-do");
+      const { addDays } = await import("../assignment");
+      const today = berlinDate(new Date().toISOString());
+      const day = (v: unknown, or: string) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : or);
+      const from = day(args.from, addDays(today, -1)), to = day(args.to, addDays(today, 7));
+      if (to < from || addDays(from, 62) < to) return failed({ error: "Bitte einen Zeitraum von höchstens 62 Tagen wählen." });
+      const all = await ausfallList(ctx.user, ctx.company, ctx.isAdmin, from, to);
+      const list = args.openOnly === false ? all : all.filter((i) => i.open);
+      return {
+        ok: true,
+        // Der Grund (krank, Notiz) bleibt in Stundello: er geht an kein Sprachmodell.
+        data: { missing: list.slice(0, 40).map((i) => ({ entryId: i.id, name: i.name, email: i.email, date: i.date, startTime: i.startTime, endTime: i.endTime, site: i.site, stand: i.state, offen: i.open, entscheidung: i.decision, kommtUm: i.comesAt, ersatz: i.toName })) },
+        summary: list.length ? `${list.length} ${list.length === 1 ? "Ausfall" : "Ausfälle"} gelesen` : "Niemand fehlt",
+      };
+    },
+  },
+  {
+    name: "schifta_missing_decide",
+    description:
+      "Entscheiden, was mit einer nicht angetretenen Schicht passiert (nur Admin): ersatz (jemand springt ein, vorher schifta_replacement_find), kommt (kommt später, mit Uhrzeit), entschuldigt oder unentschuldigt. Die Person bekommt sofort Bescheid, es steht im Schichtprotokoll. entryId, forEmail und date kommen aus schifta_missing_list.",
+    inputSchema: {
+      type: "object",
+      required: ["entryId", "forEmail", "date", "decision"],
+      properties: {
+        entryId: { type: "string" },
+        forEmail: { type: "string", description: "Wer fehlt" },
+        date: { type: "string", description: "Tag der Schicht, YYYY-MM-DD" },
+        decision: { type: "string", enum: ["ersatz", "kommt", "entschuldigt", "unentschuldigt"] },
+        toEmail: { type: "string", description: "Bei ersatz: wer einspringt" },
+        comesAt: { type: "string", description: "Bei kommt: ab wann, HH:MM" },
+      },
+    },
+    async run(ctx, args) {
+      if (!ctx.isAdmin) return failed({ error: "Das entscheidet die Leitung." });
+      const { ausfallDecide } = await import("../ausfall-do");
+      const r = await ausfallDecide(ctx.user, ctx.company, true, { id: args.entryId, email: args.forEmail, decision: args.decision, to: args.toEmail, comesAt: args.comesAt });
+      if (!r.body.ok || !r.body.record) return failed(r.body);
+      const k = r.body.record;
+      const words = k.decision === "ersatz" ? `${k.toName} springt für ${k.name} ein` : k.decision === "kommt" ? `${k.name} kommt um ${k.comesAt} Uhr` : `${k.name}: ${k.decision}`;
+      return { ok: true, data: { entryId: k.id, forEmail: k.email, decision: k.decision, ersatz: k.toName, kommtUm: k.comesAt }, summary: `${words}, ${k.site}, ${k.date}` };
+    },
+  },
+  {
+    name: "schifta_absence_decide",
+    description: "Einen Urlaubsantrag genehmigen oder ablehnen (nur Admin). absenceId, forEmail, from und to kommen aus schifta_absences_list, Stand muss beantragt sein. Die Person bekommt sofort Bescheid.",
+    inputSchema: {
+      type: "object",
+      required: ["absenceId", "forEmail", "decision"],
+      properties: {
+        absenceId: { type: "string" },
+        forEmail: { type: "string", description: "Wer den Antrag gestellt hat" },
+        from: { type: "string", description: "YYYY-MM-DD" },
+        to: { type: "string", description: "YYYY-MM-DD" },
+        decision: { type: "string", enum: ["genehmigt", "abgelehnt"] },
+      },
+    },
+    async run(ctx, args) {
+      if (!ctx.isAdmin) return failed({ error: "Anträge entscheidet die Leitung." });
+      const decision = args.decision === "genehmigt" || args.decision === "abgelehnt" ? args.decision : null;
+      const absence = (await listAbsences(ctx.company.id)).find((a) => a.id === String(args.absenceId || ""));
+      if (!decision || !absence || absence.userEmail.toLowerCase() !== String(args.forEmail || "").trim().toLowerCase()) return failed({ error: "Diesen Antrag gibt es nicht." });
+      // Krankmeldungen brauchen Nachweis und Ersatz: das entscheidet die Leitung nur in der App.
+      if (absence.kind === "krank") return failed({ error: "Diese Abwesenheit entscheidest du bitte in der App unter Freigaben." });
+      if (absence.status !== "beantragt") return failed({ error: "Dieser Antrag ist schon entschieden." });
+      const { decideAbsence } = await import("../absence-decide");
+      await decideAbsence(ctx.company, ctx.user, absence, decision);
+      return { ok: true, data: { absenceId: absence.id, forEmail: absence.userEmail, status: decision }, summary: `Abwesenheit von ${absence.userName} (${absence.from} bis ${absence.to}) ${decision}` };
+    },
+  },
+  {
+    name: "schifta_corrections_list",
+    description: "Offene Nachträge lesen: vergessene Arbeitszeiten, die auf eine Entscheidung warten. Admins sehen alle, Arbeitskräfte ihre eigenen.",
+    inputSchema: { type: "object", properties: {} },
+    async run(ctx) {
+      const { listCorrections } = await import("../corrections");
+      const mine = ctx.user.email.toLowerCase();
+      const list = (await listCorrections(ctx.company.id)).filter((c) => c.status === "ausstehend" && (ctx.isAdmin || c.userEmail.toLowerCase() === mine));
+      return {
+        ok: true,
+        data: { corrections: list.slice(0, 40).map((c) => ({ id: c.id, name: c.userName, email: c.userEmail, date: c.date, startTime: c.startTime, endTime: c.endTime, breakMinutes: c.breakMinutes, site: c.label })) },
+        summary: `${list.length} ${list.length === 1 ? "offener Nachtrag" : "offene Nachträge"} gelesen`,
+      };
+    },
+  },
+  {
+    name: "schifta_correction_decide",
+    description: "Einen Nachtrag freigeben oder ablehnen (nur Admin). correctionId, forEmail und date kommen aus schifta_corrections_list. Beim Ablehnen gehört ein kurzer Hinweis dazu. Die Person bekommt sofort Bescheid.",
+    inputSchema: {
+      type: "object",
+      required: ["correctionId", "forEmail", "date", "decision"],
+      properties: {
+        correctionId: { type: "string" },
+        forEmail: { type: "string", description: "Wer den Nachtrag gestellt hat" },
+        date: { type: "string", description: "Tag der Arbeit, YYYY-MM-DD" },
+        decision: { type: "string", enum: ["freigegeben", "abgelehnt"] },
+        note: { type: "string", description: "Beim Ablehnen: warum, ein Satz" },
+      },
+    },
+    async run(ctx, args) {
+      if (!ctx.isAdmin) return failed({ error: "Nachträge entscheidet die Leitung." });
+      const decision = args.decision === "freigegeben" || args.decision === "abgelehnt" ? args.decision : null;
+      const note = typeof args.note === "string" && args.note.trim() ? args.note.trim().slice(0, 300) : undefined;
+      if (!decision) return failed({ error: "Entscheidung fehlt." });
+      if (decision === "abgelehnt" && !note) return failed({ error: "Bei Ablehnung bitte einen kurzen Hinweis angeben." });
+      const { decideCorrection, tellCorrection } = await import("../correction-decide");
+      const { getJson } = await import("../store");
+      const { correctionPath } = await import("../corrections");
+      const had = await getJson<{ userEmail?: string }>(correctionPath(ctx.company.id, String(args.correctionId || "")));
+      if (!had || had.userEmail?.toLowerCase() !== String(args.forEmail || "").trim().toLowerCase()) return failed({ error: "Diesen Nachtrag gibt es nicht." });
+      const r = await decideCorrection({ companyId: ctx.company.id, id: String(args.correctionId), decision, note, actor: { email: ctx.user.email, name: ctx.user.name } });
+      if (!r.ok) return failed({ error: r.error });
+      await tellCorrection(ctx.company, ctx.user, r.correction, decision, note);
+      return { ok: true, data: { correctionId: r.correction.id, status: decision, shiftId: r.shiftId }, summary: `Nachtrag von ${r.correction.userName} (${r.correction.date}, ${r.correction.startTime}–${r.correction.endTime} Uhr) ${decision}` };
+    },
+  },
+  {
     name: "schifta_times_list",
     description: "Stundenzettel-Summen eines Monats je Person: geplante/geararbeitete Minuten, Abwesenheiten. Nur Admins sehen alle; Arbeitskräfte nur ihre eigene Zeile.",
     inputSchema: {

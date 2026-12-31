@@ -54,6 +54,8 @@ struct AvenAskSheet: View {
         /// Ging über die eigene KI: ihr Kürzel. Und was sie in Stundello eingetragen hat.
         var via: String? = nil
         var done: KiEntry? = nil
+        /// Der Tarif reicht nicht: ab welchem es geht. Darunter stehen die Karten zum Buchen.
+        var plan: String? = nil
     }
 
     struct Step: Equatable { let label: String; let warnings: [String]; var tool: String? = nil }
@@ -84,8 +86,10 @@ struct AvenAskSheet: View {
         var intro: String?
         var show: NelloShow?
         var actions: [String]?
+        var upgrade: String?
     }
 
+    @ObservedObject private var shop = PlanShop.shared
     @AppStorage("schifta.ai.spaeter") private var later = false
     /// Gerade erlaubt: die Karte geht sofort weg, ohne auf den nächsten Stand zu warten.
     @State private var allowed = false
@@ -310,6 +314,7 @@ struct AvenAskSheet: View {
                 }
             }
             .multilineTextAlignment(.center)
+            NelloSees { send($0) }
             VStack(spacing: 8) {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 2), spacing: 8) {
                     ForEach(ideas + doing) { idea in
@@ -505,8 +510,11 @@ struct AvenAskSheet: View {
                     }
                 }
                 if let c = m.show { NelloCard(show: c).padding(.top, 2) }
+                if let need = m.plan, sellsHere, m.id == messages.last(where: { $0.plan != nil })?.id, !Self.covers(plan, need) {
+                    PlanChatCards(need: need) { got in goOn(after: m, got) }.padding(.top, 6)
+                }
                 if let steps = m.saw, !steps.isEmpty { NelloLooked(steps: steps) }
-                if !mine, m.done == nil, m.retry == nil, m.id == messages.last?.id, !thinking, pending == nil, let q = messages.dropLast().last, q.role == "user" {
+                if !mine, m.done == nil, m.retry == nil, m.plan == nil, m.id == messages.last?.id, !thinking, pending == nil, let q = messages.dropLast().last, q.role == "user" {
                     NelloAnswerBar(question: q.text, answer: m.text, again: q.photos == 0 ? { send(q.text) } : nil)
                 }
                 if let q = m.retry {
@@ -526,8 +534,8 @@ struct AvenAskSheet: View {
         .transition(.opacity.combined(with: .move(edge: .bottom)))
     }
 
-    private func say(_ text: String, retry: String? = nil, show: NelloShow? = nil, intro: String? = nil, saw: [String]? = nil) {
-        let m = Msg(role: "assistant", text: text, retry: retry, show: show, intro: intro, saw: saw)
+    private func say(_ text: String, retry: String? = nil, show: NelloShow? = nil, intro: String? = nil, saw: [String]? = nil, plan: String? = nil) {
+        let m = Msg(role: "assistant", text: text, retry: retry, show: show, intro: intro, saw: saw, plan: plan)
         fresh = m.id
         withAnimation(.schifta) { messages.append(m) }
         if retry == nil { Haptics.tick(0.6) } else { Haptics.notify(.warning) }
@@ -636,7 +644,30 @@ struct AvenAskSheet: View {
         return nil
     }
 
-    private func send(_ raw: String) {
+    // MARK: Tarif im Chat
+
+    private var plan: String { state.company?.company?.tarif ?? status?.plan?.tarif ?? "free" }
+    /// Buchen darf nur, wem die Firma gehört; im App Store nur, wenn es dort etwas zu kaufen gibt.
+    private var sellsHere: Bool { state.company?.isOwner == true && isLead && shop.sells }
+    static func covers(_ have: String, _ need: String) -> Bool { have == "ultra" || have == need }
+    /// Sagt die Antwort „geht erst ab Plus", ohne dass der Server die Karte mitschickt? Nur dieser feste Wortlaut zählt.
+    static func wall(_ answer: String, have: String) -> String? {
+        guard have != "ultra", let hit = answer.range(of: #"(?i)\b(ab|from|od|с|nga|من)\b( dem| the)?( tarif| plan| planu| тарифа| planit)? ?(plus|ultra)\b"#, options: .regularExpression) else { return nil }
+        let need = answer[hit].lowercased().hasSuffix("ultra") ? "ultra" : "team"
+        return covers(have, need) ? nil : need
+    }
+
+    /// Gebucht: der Wunsch von eben läuft gleich weiter.
+    private func goOn(after m: Msg, _ got: String) {
+        let wish = messages.prefix { $0.id != m.id }.last { $0.role == "user" }
+        say(T("%@ ist gebucht. Dein ganzes Team ist dabei.", TarifTag.word(got)))
+        Task {
+            await loadStatus()
+            if let wish, wish.photos == 0 { try? await Task.sleep(for: .milliseconds(700)); send(wish.text, again: true) }
+        }
+    }
+
+    private func send(_ raw: String, again: Bool = false) {
         var text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !thinking, !text.isEmpty || !images.isEmpty else { return }
         // Wartet eine Frage auf Antwort, zählt ein getipptes Ja oder Nein wie die Taste.
@@ -658,7 +689,7 @@ struct AvenAskSheet: View {
         let old = pending
         withAnimation(.schifta) {
             messages.removeAll { $0.retry == text }
-            if messages.last?.role != "user" || messages.last?.text != text {
+            if !again, messages.last?.role != "user" || messages.last?.text != text {
                 messages.append(Msg(role: "user", text: text, photos: images.count))
             }
             pending = nil
@@ -679,7 +710,7 @@ struct AvenAskSheet: View {
                 if Task.isCancelled { return }
                 thinking = false
                 // Die Schritte schreibt der Server auf Deutsch.
-                say(answer, show: r.show, intro: r.intro, saw: r.mode == "ki" && L10n.shared.localeIdentifier.hasPrefix("de") ? r.actions : nil)
+                say(answer, show: r.show, intro: r.intro, saw: r.mode == "ki" && L10n.shared.localeIdentifier.hasPrefix("de") ? r.actions : nil, plan: r.upgrade ?? (r.pendingId == nil ? Self.wall(answer, have: plan) : nil))
                 if let id = r.pendingId {
                     let steps = (r.pending ?? []).compactMap { p in p.label.map { Step(label: $0, warnings: p.warnings ?? [], tool: p.tool) } }
                     let plan = Pending(id: id, steps: steps)

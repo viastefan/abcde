@@ -87,6 +87,7 @@ export async function runBackgroundJobs(): Promise<JobReport> {
     await guard(`versicherung:${company.id}`, async () => (await import("./staff")).policyDue(company), 0);
     if (company.garantie) await guard(`garantie:${company.id}`, async () => (await import("./garantie")).garantieHinweis(company), false);
     if (company.billing?.subscriptionId) await guard(`seats:${company.id}`, () => syncSeats(company.id), undefined);
+    if (company.appstore && !company.appstore.ended) await guard(`appstore-ende:${company.id}`, async () => { const a = await import("./appstore"); return a.appAktiv(company) ? false : a.appEnde(company); }, false);
     if (company.cancelEffectiveAt) await guard(`tarif-ende:${company.id}`, () => endExpired(company), false);
   }
 

@@ -184,8 +184,11 @@ export async function saveCompanySickNote(company: Company, fromDay: number): Pr
 export async function saveCompanyTarif(
   company: Company,
   tarif: "free" | "team" | "ultra",
+  /** Was im selben Zug mitgeschrieben wird (App-Store-Abo). */
+  dazu: Partial<Company> = {},
 ): Promise<Company> {
-  const tarifSeit = new Date().toISOString();
+  // Nur verlängert, nicht gewechselt: das Datum bleibt.
+  const tarifSeit = dazu.appstore && company.tarif === tarif && company.tarifSeit ? company.tarifSeit : new Date().toISOString();
   // Neukunden-Aktion Ultra: beim ersten Wechsel den Rabatt an der Firma sichern.
   const extra = (base: Company): Partial<Company> =>
     tarif === "ultra" && !base.ultraJemals
@@ -194,9 +197,9 @@ export async function saveCompanyTarif(
   const updated = await updateJson<Company>(companyPath(company.id), (current) => {
     const base = current || company;
     // Wer neu bucht, hat nicht mehr gekündigt.
-    return { ...base, tarif, tarifSeit, ...extra(base), ...(tarif === "free" ? {} : { cancelledAt: undefined, cancelEffectiveAt: undefined }) };
+    return { ...base, tarif, tarifSeit, ...extra(base), ...dazu, ...(tarif === "free" ? {} : { cancelledAt: undefined, cancelEffectiveAt: undefined }) };
   });
-  return updated || { ...company, tarif, tarifSeit, ...extra(company) };
+  return updated || { ...company, tarif, tarifSeit, ...extra(company), ...dazu };
 }
 
 /** Ranglisten-Einstellung der Gamification speichern (nur Admin). */

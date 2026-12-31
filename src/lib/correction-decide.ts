@@ -7,6 +7,8 @@
  * Prüfsumme wie jede andere freigegebene Schicht.
  */
 import { randomUUID } from "crypto";
+import { recordAudit } from "./audit";
+import { notifyUser } from "./notify";
 import { approvalSnapshot, shiftTimeDigest } from "./approval";
 import { correctionPath, correctionRange } from "./corrections";
 import { getJson, putJson, updateJson } from "./store";
@@ -84,4 +86,27 @@ export async function decideCorrection(opts: {
     await putJson(shiftPath(correction.userEmail, shift.id), shift);
   }
   return { ok: true, correction: updated, shiftId };
+}
+
+/** Der Person Bescheid geben und den Vorgang festhalten: gleich, ob in der App oder über Nello entschieden. */
+export async function tellCorrection(company: { id: string }, user: { email: string; name: string }, correction: TimeCorrection, decision: "freigegeben" | "abgelehnt", note?: string): Promise<void> {
+  await recordAudit({
+    actorEmail: user.email,
+    actorName: user.name,
+    targetEmail: correction.userEmail,
+    action: "correction.decide",
+    summary: `Zeit-Nachtrag von ${correction.userName} (${correction.date} ${correction.startTime}–${correction.endTime} Uhr) ${decision}${note ? ` — „${note}"` : ""}.`,
+  });
+  if (correction.userEmail.toLowerCase() !== user.email.toLowerCase()) {
+    await notifyUser({
+      userEmail: correction.userEmail,
+      companyId: company.id,
+      kind: "correction.decision",
+      title: decision === "freigegeben" ? "Nachtrag freigegeben" : "Nachtrag abgelehnt",
+      body:
+        decision === "freigegeben"
+          ? `Deine Zeit vom ${correction.date} (${correction.startTime}–${correction.endTime} Uhr) steht jetzt im Stundenzettel.`
+          : `Dein Nachtrag vom ${correction.date} wurde abgelehnt: „${note}"`,
+    });
+  }
 }

@@ -4,17 +4,15 @@ import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser, saveUser } from "@/lib/auth";
 import { companyMembers, companyOfUser, findMember, saveCompanySickNote } from "@/lib/company";
-import { notifyUser } from "@/lib/notify";
+import { decideAbsence } from "@/lib/absence-decide";
 import { absencePath, listAbsences } from "@/lib/planning";
 import { createAbsence } from "@/lib/shift-request";
-import { removeAbsenceOccurrences } from "@/lib/plans";
 import { currentUser } from "@/lib/session";
-import { deleteJson, getJson, putJson } from "@/lib/store";
+import { deleteJson, getJson } from "@/lib/store";
 import {
   companyWorkdays,
   eachDate,
   vacationEntitlement,
-  ABSENCE_LABELS,
   type Absence,
   type AbsenceKind,
   type Company,
@@ -224,37 +222,7 @@ export async function PATCH(req: Request) {
     if (absence.status !== "beantragt") {
       return NextResponse.json({ error: "Dieser Antrag ist bereits entschieden." }, { status: 400 });
     }
-    const updated: Absence = {
-      ...absence,
-      status: decision,
-      decidedBy: me.email,
-      decidedAt: new Date().toISOString(),
-    };
-    await putJson(absencePath(company.id, id), updated);
-    if (decision === "genehmigt") {
-      // Krank: erst Ersatz suchen (lib/autopilot), die Einsätze bleiben stehen, bis
-      // sie besetzt sind. Sonst nehmen wir die Putzplan-Einsätze aus dem Plan.
-      const { handleSick, listEvents } = await import("@/lib/autopilot");
-      if (updated.kind === "krank") await handleSick(company, updated).catch(() => null);
-      const covered = updated.kind === "krank" && (await listEvents(company.id)).some((e) => e.absenceId === updated.id);
-      if (!covered) await removeAbsenceOccurrences(company.id, absence.userEmail, absence.from, absence.to).catch(() => undefined);
-    }
-    await recordAudit({
-      actorEmail: me.email,
-      actorName: me.name,
-      targetEmail: absence.userEmail,
-      action: "absence.decide",
-      summary: `Abwesenheit ${decision}: ${ABSENCE_LABELS[absence.kind]} von ${absence.userName} · ${absence.from} bis ${absence.to}`,
-    });
-    if (absence.userEmail.toLowerCase() !== me.email.toLowerCase()) {
-      await notifyUser({
-        userEmail: absence.userEmail,
-        companyId: company.id,
-        kind: "absence.decision",
-        title: decision === "genehmigt" ? "Abwesenheit genehmigt" : "Abwesenheit abgelehnt",
-        body: `${ABSENCE_LABELS[absence.kind]} · ${absence.from} bis ${absence.to} wurde von ${me.name} ${decision}.`,
-      });
-    }
+    const updated = await decideAbsence(company, me, absence, decision);
     return NextResponse.json({ absence: updated });
   }
 

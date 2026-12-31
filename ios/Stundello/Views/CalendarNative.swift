@@ -59,6 +59,8 @@ struct CalendarNativeView: View {
     @State private var selected = Date()
     @State private var members: [CalMember] = []
     @State private var absences: [AbsenceEntry] = []
+    /// Sicht der Kraft: wer am selben Einsatz mit dabei ist, je Einsatz (Stefan, 31.12.2026, 12:06).
+    @State private var crews: [String: [CalMember]] = [:]
     @State private var filter: String?
     @State private var showNew = false
     @State private var awayNew = false
@@ -315,11 +317,11 @@ struct CalendarNativeView: View {
                 }
             }
             let days = monthDays
-            VStack(spacing: 8) {
+            VStack(spacing: 5) {
             ForEach(0..<(days.count / 7), id: \.self) { row in
                 HStack(spacing: 4) {
                     ForEach(0..<7, id: \.self) { col in
-                        if let d = days[row * 7 + col] { dayCell(d) } else { Color.clear.frame(minWidth: 0, maxWidth: .infinity, minHeight: 58) }
+                        if let d = days[row * 7 + col] { dayCell(d) } else { Color.clear.frame(minWidth: 0, maxWidth: .infinity, minHeight: 60) }
                     }
                 }
             }
@@ -346,19 +348,33 @@ struct CalendarNativeView: View {
         let done = doneOn(k), away = !absences(on: k).isEmpty, feast = holidays[k] != nil
         // Genau EIN Zeichen je Tag. Seit 26.12.2026, 15:29 („man sieht fast nie, wenn jemand dran ist") sind es Gesichter statt farbiger Linien, und
         // für eine gewählte Person füllt sich der Tag mit der Uhrzeit. Abwesend färbt den Tag zart rot, ein Feiertag die Zahl.
-        let list = items(on: k), one = isLead && filter == nil ? nil : list.first
-        let people: [CalMember] = isLead && filter == nil ? Array(list.compactMap(\.member).reduce(into: [CalMember]()) { out, m in if !out.contains(where: { $0.id == m.id }) { out.append(m) } }) : []
-        return VStack(spacing: 3) {
-            Text("\(cal.component(.day, from: d))")
-                .font(.pt(18, isSel || isToday ? .bold : .semibold)).tracking(-0.3)
-                .foregroundStyle(isSel ? Palette.startGlyph : feast ? Spark.orange : isToday ? Palette.link : Palette.ink)
-            dayMark(one, people, done: done, selected: isSel).frame(height: 21)
+        let list = items(on: k), solo = !isLead || filter != nil, one = solo ? list.first : nil
+        let past = k < key(Date())
+        // Leitung: alle, die an dem Tag dran sind. Kraft oder eine gewählte Person: wer mit ihr zusammen putzt.
+        var people: [CalMember] = []
+        for item in list {
+            let here: [CalMember] = solo ? mates(of: item) : (item.member.map { [$0] } ?? [])
+            for m in here where !people.contains(where: { $0.id == m.id }) { people.append(m) }
         }
-        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 58)
-        // Nur der gewählte Tag trägt eine volle Fläche und der heutige eine zarte; alles andere steht frei.
-        .background { if isSel { RoundedRectangle(cornerRadius: 19, style: .continuous).fill(Palette.calm.gradient) } else if missed(k) { RoundedRectangle(cornerRadius: 19, style: .continuous).fill(TagTone.red.fill) } else if away { RoundedRectangle(cornerRadius: 19, style: .continuous).fill(TagTone.yellow.fill.opacity(0.7)) } else if one != nil { RoundedRectangle(cornerRadius: 19, style: .continuous).fill(Palette.calm.opacity(0.18)) } else if isToday { RoundedRectangle(cornerRadius: 19, style: .continuous).fill(Palette.link.opacity(0.12)) } }
+        let busy = !list.isEmpty || done
+        return VStack(spacing: 2) {
+            Text("\(cal.component(.day, from: d))")
+                .font(.pt(17, isSel || isToday ? .bold : .semibold)).tracking(-0.3)
+                .foregroundStyle(isSel ? Palette.startGlyph : feast ? Spark.orange : isToday ? Palette.link : past && !busy ? Palette.faint : Palette.ink)
+            if hasFaces {
+                Group { if people.isEmpty, done, !solo { Image(systemName: "checkmark").font(.fixed(12, .heavy)).foregroundStyle(isSel ? Palette.startGlyph : Self.doneInk) } else { faces(people, selected: isSel) } }.frame(height: 22)
+            }
+            if solo || !hasFaces { timeMark(one, done: done, selected: isSel).frame(height: 18) }
+        }
+        .frame(minWidth: 0, maxWidth: .infinity, minHeight: hasFaces && solo ? 76 : 60)
+        // Ein Tag mit Arbeit liegt auf einer leisen Fläche, freie Tage stehen frei: so sieht man den Monat auf einen Blick. Voll blau ist nur
+        // der gewählte Tag, rot heißt gefehlt, gelb abwesend.
+        .background {
+            let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+            if isSel { shape.fill(Palette.calm.gradient) } else if missed(k) { shape.fill(TagTone.red.fill) } else if away { shape.fill(TagTone.yellow.fill) } else if !list.isEmpty { shape.fill(past ? Palette.fill : Palette.picked) } else if isToday { shape.fill(Palette.fill) }
+        }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Fmt.dayLong(d) + (holidays[k].map { ", " + $0 } ?? "") + (items(on: k).isEmpty ? (done ? ", " + T("Erledigt") : "") : ", " + (cards(on: k).count == 1 ? T("1 Einsatz") : T("%d Einsätze", cards(on: k).count))))
+        .accessibilityLabel(spoken(d, k, list, one, people, done: done, away: away))
         .accessibilityAddTraits(isSel ? [.isButton, .isSelected] : .isButton)
         .contentShape(Rectangle())
         .onTapGesture { withAnimation(.schifta) { selected = d } }
@@ -370,24 +386,56 @@ struct CalendarNativeView: View {
         .sensoryFeedback(.impact(weight: .medium), trigger: quickPlanning)
     }
 
-    /// Das eine Zeichen eines Tages: Gesichter fürs ganze Team, die Uhrzeit für eine einzelne Person, sonst der Haken.
-    @ViewBuilder private func dayMark(_ one: CalItem?, _ people: [CalMember], done: Bool, selected: Bool) -> some View {
-        if let from = one?.entry.startTime, !from.isEmpty {
-            Text(from).font(.pt(14, .semibold)).tracking(-0.4).lineLimit(1).minimumScaleFactor(0.8).foregroundStyle(selected ? Palette.startGlyph : Palette.link)
-        } else if one != nil {
-            Capsule().fill(selected ? Palette.startGlyph : Palette.link).frame(width: 20, height: 5)
-        } else if !people.isEmpty {
-            // Höchstens zwei runde Zeichen, damit nichts über die Spalte läuft: zwei Gesichter, oder eines und wie viele noch.
+    /// Der Tag in Worten, für VoiceOver.
+    private func spoken(_ d: Date, _ k: String, _ list: [CalItem], _ one: CalItem?, _ people: [CalMember], done: Bool, away: Bool) -> String {
+        var words = [Fmt.dayLong(d)]
+        if let h = holidays[k] { words.append(h) }
+        if list.isEmpty { if done { words.append(T("Erledigt")) } } else {
+            let n = cards(on: k).count
+            words.append(n == 1 ? T("1 Einsatz") : T("%d Einsätze", n))
+        }
+        if let one { words.append(one.entry.timeRange) }
+        words += people.map(\.displayName)
+        if away { words.append(T("Abwesend")) }
+        return words.joined(separator: ", ")
+    }
+
+    /// Gibt es Gesichter zu zeigen? Nur dann bekommen alle Tage die Zeile dafür, sonst bliebe sie überall leer.
+    private var hasFaces: Bool {
+        if isLead { return filter == nil || members.count > 1 }
+        return state.schedule.contains { crews[$0.id] != nil }
+    }
+
+    /// Höchstens zwei runde Zeichen, damit nichts über die Spalte läuft: zwei Gesichter, oder eines und wie viele noch.
+    @ViewBuilder private func faces(_ people: [CalMember], selected: Bool) -> some View {
+        if people.isEmpty { Color.clear } else {
             HStack(spacing: -6) {
-                ForEach(Array(people.prefix(people.count > 2 ? 1 : 2).enumerated()), id: \.element.id) { i, m in Avatar(name: m.displayName, size: 21, email: m.email, live: false).zIndex(Double(3 - i)) }
+                ForEach(Array(people.prefix(people.count > 2 ? 1 : 2).enumerated()), id: \.element.id) { i, m in Avatar(name: m.displayName, size: 22, email: m.email, live: false).zIndex(Double(3 - i)) }
                 if people.count > 2 {
                     Text(verbatim: "+\(people.count - 1)").font(.fixed(11, .bold)).tracking(-0.4).foregroundStyle(selected ? Palette.startGlyph : Palette.ink)
-                        .frame(width: 21, height: 21).background(selected ? Color.white.opacity(0.26) : Palette.fill, in: Circle())
+                        .frame(width: 21, height: 21).background(selected ? Color.white.opacity(0.26) : Palette.surface, in: Circle())
                 }
             }
-        } else if done {
+        }
+    }
+
+    /// Die Zeit, so kurz wie möglich, damit sie mit Luft in die Spalte passt: „8–11", sonst der Beginn „8:30"; bei mehreren Einsätzen
+    /// zählt der erste. War sie schon da, steht der Haken.
+    @ViewBuilder private func timeMark(_ one: CalItem?, done: Bool, selected: Bool) -> some View {
+        if done {
             Image(systemName: "checkmark").font(.fixed(12, .heavy)).foregroundStyle(selected ? Palette.startGlyph : Self.doneInk)
+        } else if let e = one?.entry, let t = Self.short(e.startTime, e.endTime) {
+            Text(t).font(.pt(14, .medium)).tracking(-0.5).monospacedDigit().lineLimit(1).minimumScaleFactor(0.75).foregroundStyle(selected ? Palette.startGlyph : Palette.soft).padding(.horizontal, 3)
+        } else if one != nil {
+            Capsule().fill(selected ? Palette.startGlyph : Palette.link).frame(width: 16, height: 4)
         } else { Color.clear }
+    }
+
+    static func short(_ from: String?, _ to: String?) -> String? {
+        guard let a = ShiftCard.minutes(from) else { return nil }
+        func word(_ m: Int) -> String { m % 60 == 0 ? "\(m / 60)" : "\(m / 60):" + String(format: "%02d", m % 60) }
+        guard let b = ShiftCard.minutes(to), a % 60 == 0, b % 60 == 0 else { return word(a) }
+        return word(a) + "–" + word(b)
     }
 
     /// Für eine gewählte Person: wie oft sie in diesem Monat dran ist und wann das nächste Mal. Ein Tipp springt zu diesem Tag.
@@ -425,7 +473,7 @@ struct CalendarNativeView: View {
             legendItem(T("Einsatz")) {
                 HStack(spacing: 2) {
                     if isLead, members.count > 1 { HStack(spacing: -7) { ForEach(members.prefix(2)) { m in Avatar(name: m.displayName, size: 20, email: m.email, live: false) } } }
-                    else { Text("08:00").font(.pt(14, .semibold)).tracking(-0.4).foregroundStyle(Palette.link) }
+                    else { Text(verbatim: "8–11").font(.pt(14, .medium)).tracking(-0.5).foregroundStyle(Palette.soft).padding(.horizontal, 6).frame(height: 22).background(Palette.picked, in: RoundedRectangle(cornerRadius: 7, style: .continuous)) }
                 }
             }
             Spacer(minLength: 6)
@@ -654,7 +702,8 @@ struct CalendarNativeView: View {
     /// Wer zur selben Zeit im selben Objekt eingeteilt ist: gleicher Tag, gleiches Objekt, die Zeiten überschneiden sich
     /// (Stefan, 30.12.2026, 21:04: „wenn zwei an einer Schicht arbeiten, dezent kennzeichnen").
     private func mates(of item: CalItem) -> [CalMember] {
-        guard let me = item.member, let day = item.entry.date else { return [] }
+        guard let day = item.entry.date else { return [] }
+        guard let me = item.member else { return crews[item.entry.id] ?? [] }
         let place = (item.entry.label ?? item.entry.title ?? "").lowercased()
         guard !place.isEmpty, let a = item.entry.startTime, let b = item.entry.endTime else { return [] }
         return items(on: day).compactMap { other in
@@ -708,9 +757,9 @@ struct CalendarNativeView: View {
         return Button { if let mark, isLead, mark.email != (state.me?.email ?? "").lowercased() { Haptics.tap(); decide = mark } else { detail = .entry(item.entry) } } label: {
             // Dieselbe Karte wie in der Liste (Stefan, 26.12.2026, 08:39); hier kommen Person, Firma und offene Anfrage dazu.
             PlanFace(entry: item.entry, mark: mark) {
-                if item.member != nil || item.entry.employerName != nil || item.entry.request?.status == "offen" {
+                if item.member != nil || !team.isEmpty || item.entry.employerName != nil || item.entry.request?.status == "offen" {
                     HStack(spacing: 8) {
-                        if let m = item.member {
+                        if let m = item.member ?? (team.isEmpty ? nil : CalMember(name: state.me?.name, email: state.me?.email ?? "")) {
                             // Zu zweit oder mehr: die Gesichter dicht beieinander, ich zuerst, dahinter „Ich und Volker"
                             // (Stefan, 31.12.2026, 11:16: nie „mit", immer „und").
                             let mail = (state.me?.email ?? "").lowercased(), crew = ([m] + team).filter { $0.id == mail } + ([m] + team).filter { $0.id != mail }
@@ -738,9 +787,25 @@ struct CalendarNativeView: View {
             if let res: CalResponse = try? await state.api.get("api/admin/calendar", query: ["from": Fmt.dayKey(start), "to": Fmt.dayKey(end)]) {
                 members = res.members ?? []
             }
+        } else if state.lens == .worker {
+            await loadCrews()
         }
         if let res: AbsencesList = try? await state.api.get("api/absences") { absences = res.absences ?? [] }
         await missing.load(state)
+    }
+
+    private func loadCrews() async {
+        struct One: Decodable { var id: String; var crew: LossyList<ShiftInfo.Crew>? }
+        struct Answer: Decodable { var entries: LossyList<One>? }
+        var out: [String: [CalMember]] = [:]
+        // Erst, was das Gerät von den nächsten Einsätzen schon weiß: so steht das Bild sofort da und auch, wenn der Server den Weg noch nicht kennt.
+        for e in state.schedule {
+            if let i = ShiftInfoModel.known(e), let c = i.crew, !c.isEmpty { out[e.id] = c.map { CalMember(name: $0.name, email: $0.email) } }
+        }
+        if !out.isEmpty { withAnimation(.schifta) { crews = out } }
+        guard let r: Answer = try? await state.api.get("api/schedule", query: ["crew": "1"]) else { return }
+        for one in r.entries?.items ?? [] { if let c = one.crew?.items, !c.isEmpty { out[one.id] = c.map { CalMember(name: $0.name, email: $0.email) } } }
+        withAnimation(.schifta) { crews = out }
     }
 }
 

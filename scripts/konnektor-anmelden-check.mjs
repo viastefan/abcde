@@ -100,6 +100,51 @@ const conn = await json(await fetch(`${BASE}/api/connectors`, { headers: { Cooki
 step("Verbindung steht in den Einstellungen", (conn.tokens || []).some((t) => t.active !== false), JSON.stringify((conn.tokens || []).map((t) => [t.label, t.client, t.active])));
 step("Adresse in der App ist diese Adresse", conn.mcpUrl === `${BASE}/api/mcp`, conn.mcpUrl);
 
+// 6b. Ausfall, Urlaub und Nachtrag entscheiden, dazu der Kalender mit Kollegen und Nellos Antwort, wenn der Tarif nicht reicht
+const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
+const kalle = `kalle-${stamp}@test.local`, kalleKey = await person("Kalle Neu", kalle);
+await post("/api/company", { action: "join", code: firma.company?.inviteCode }, { Cookie: kalleKey });
+const assign = (forEmail, date, startTime, endTime, label = "Kita Sonnenhof") => post("/api/admin/assign", { kind: "schedule", forEmail, date, dates: [date], startTime, endTime, title: "Reinigung", label }, { Cookie: chef });
+await assign(mate, today, "00:00", "23:59"); // Lena fehlt heute seit Mitternacht
+await assign(kalle, day, "07:00", "09:00", "Praxis Dr. Sommer"); // morgen mit Lena zusammen
+const withCrew = (await json(await fetch(`${BASE}/api/schedule?crew=1`, { headers: { Cookie: lena } }))).entries || [];
+step("Kalender: Kalle steht bei Lenas Einsatz morgen", withCrew.find((e) => e.date === day)?.crew?.[0]?.name === "Kalle Neu", JSON.stringify(withCrew.find((e) => e.date === day)?.crew));
+step("Kalender: heute ist sie allein", !withCrew.find((e) => e.date === today)?.crew);
+step("Kalender: ohne Nachfrage bleibt die Antwort wie bisher", !((await json(await fetch(`${BASE}/api/schedule`, { headers: { Cookie: lena } }))).entries || []).some((e) => e.crew));
+const missing = await run("stundello_missing_list", {});
+const gone = (missing.data?.missing || []).find((m) => m.email === mate);
+step("KI sieht, dass Lena fehlt", gone?.stand === "fehlt", JSON.stringify(gone || missing.data));
+const cover = await run("stundello_missing_decide", { entryId: gone?.entryId, forEmail: mate, date: today, decision: "ersatz", toEmail: kalle });
+step("KI trägt Kalle als Ersatz ein", !cover.error && cover.data?.ersatz === "Kalle Neu", JSON.stringify(cover.data));
+step("Kalle hat die Schicht", ((await json(await fetch(`${BASE}/api/schedule`, { headers: { Cookie: kalleKey } }))).entries || []).some((e) => e.date === today));
+const plus = (n) => new Date(Date.parse(`${today}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+await post("/api/absences", { kind: "urlaub", from: plus(20), to: plus(22) }, { Cookie: lena });
+await post("/api/absences", { kind: "krank", from: plus(5), to: plus(6) }, { Cookie: kalleKey });
+const abs = (await run("stundello_absences_list", {})).data;
+step("Krank steht nirgends", !/krank/i.test(JSON.stringify(abs)), JSON.stringify(abs).slice(0, 200));
+const trip = (abs?.absences || []).find((x) => x.email === mate), ill = (abs?.absences || []).find((x) => x.email === kalle);
+const yes = await run("stundello_absence_decide", { absenceId: trip?.id, forEmail: mate, decision: "genehmigt" });
+step("KI genehmigt den Urlaub", !yes.error && yes.data?.status === "genehmigt", JSON.stringify(yes.data));
+if (ill) step("Krankmeldung entscheidet sie nicht", (await run("stundello_absence_decide", { absenceId: ill.id, forEmail: kalle, decision: "genehmigt" })).error === true);
+const late = await post("/api/corrections", { date: plus(-2), startTime: "09:00", endTime: "11:00", label: "Kita Sonnenhof", reason: "Vergessen zu starten" }, { Cookie: lena });
+const open = (await run("stundello_corrections_list", {})).data?.corrections || [];
+step("KI sieht den offenen Nachtrag", open.length === 1, `${late.status} ${JSON.stringify(open)}`);
+const okay = await run("stundello_correction_decide", { correctionId: open[0]?.id, forEmail: mate, date: open[0]?.date, decision: "freigegeben" });
+step("KI gibt ihn frei", !okay.error, JSON.stringify(okay.data));
+step("Lena weiß Bescheid", ((await json(await fetch(`${BASE}/api/notifications?box=inbox&limit=30`, { headers: { Cookie: lena } }))).notifications || []).filter((x) => /genehmigt|freigegeben|springt/.test(x.title)).length >= 3);
+tarif("free");
+const nello = async (text, key = chef) => json(await post("/api/ai/ask", { text }, { Cookie: key }));
+const wall = await nello("Lege eine Aufgabe für Lena an: Fenster putzen morgen");
+step("Free: Nello nennt Plus und schickt die Karten", wall.upgrade === "team" && /geht ab Plus/.test(wall.reply || ""), wall.reply);
+const wall2 = await nello("Finde Ersatz für Lena heute");
+step("Free: auch beim Ersatz", wall2.upgrade === "team", wall2.reply);
+const offer = await json(await fetch(`${BASE}/api/company/tarif`, { headers: { Cookie: chef } }));
+step("Regal für den App Store: passende Größe", offer.appstore?.month?.team?.id === "de.stundello.plus.3.monat" && offer.appstore?.year?.ultra?.id === "de.stundello.ultra.10.jahr" && offer.appstore?.aktiv === null, JSON.stringify(offer.appstore));
+step("Falscher Beleg schaltet nichts frei", (await post("/api/company/appstore", { beleg: "a.b.c" }, { Cookie: chef })).status === 400);
+step("Mitarbeitende dürfen keinen Beleg einreichen", (await post("/api/company/appstore", { beleg: "a.b.c" }, { Cookie: lena })).status === 403);
+step("Falsche Meldung an Apples Adresse fällt durch", (await post("/api/billing/appstore", { signedPayload: "x" })).status === 400);
+tarif("team");
+
 // 7. Erneuern und trennen
 const next = await token({ grant_type: "refresh_token", refresh_token: grant.refresh_token, client_id: reg.client_id });
 step("Schlüssel erneuert", Boolean(next.access_token));

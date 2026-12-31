@@ -3,6 +3,8 @@ import { clientStop } from "@/lib/client-gate";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { companyOfUser, employersOf } from "@/lib/company";
+import { withCrew } from "@/lib/crew";
+import { berlinDateStr } from "@/lib/planist";
 import { currentUser } from "@/lib/session";
 import { deleteJson, getJson, listJson, putJson } from "@/lib/store";
 import type { ScheduleEntry } from "@/lib/types";
@@ -27,13 +29,15 @@ function cleanTime(value: unknown): string | undefined {
   return /^([01]\d|2[0-3]):[0-5]\d$/.test(value) ? value : undefined;
 }
 
-export async function GET() {
+/** ?crew=1: dazu, wer am selben Einsatz mit mir arbeitet (nur der Kalender fragt danach). */
+export async function GET(req: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
-  const entries = await listJson<ScheduleEntry>(entryPrefix(user.email));
+  let entries = await listJson<ScheduleEntry>(entryPrefix(user.email));
   entries.sort((a, b) => `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`));
   // Bei mehreren Arbeitgebern steht am Einsatz, für wen er ist.
   const me = await findUser(user.email);
+  if (me && me.memberRole !== "client" && new URL(req.url).searchParams.get("crew") === "1") entries = await withCrew(me, entries, berlinDateStr(new Date())).catch(() => entries);
   if (me?.memberships?.length) {
     const names = new Map((await employersOf(me)).map((c) => [c.id, c.name]));
     return NextResponse.json({ entries: entries.map((e) => ({ ...e, employerName: names.get(e.companyId || me.homeCompanyId || "") })) });

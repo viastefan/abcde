@@ -6,7 +6,7 @@ import SwiftUI
 
 enum SzenenSeiten {
     static let nummern = 30...120
-    static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71, 74, 75, 101, 102].contains(nr) }
+    static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71, 74, 75, 101, 102, 106, 109].contains(nr) }
 
     @MainActor @ViewBuilder
     static func seite(_ nr: Int, _ state: AppState) -> some View {
@@ -41,7 +41,11 @@ enum SzenenSeiten {
         case 73, 74: NavigationStack { StaffView() }
         case 75: Blatt { RoomSignSheet(code: "BEISPIEL22").presentationDetents(Metrics.tall).schiftaSheet() }
         case 76: Blatt { RoomSignsSheet(site: "Praxis Dr. Sommer").presentationDetents(Metrics.tall).schiftaSheet() }
-        case 77: AvenAskSheet()
+        case 77, 108: AvenAskSheet().task { await AusfallStore.shared.load(state) }
+        // 31.12.2026, ab 12:04: Monat einer Kraft mit Kollegen, Tarife im Chat, was Nello gerade sieht.
+        case 106: PlanView()
+        case 107: AvenAskSheet(sample: [.init(role: "user", text: "Lege eine Aufgabe für Lena an"), .init(role: "assistant", text: "Aufgaben anlegen geht ab Plus. Buch es gleich hier, dann lege ich los.", plan: "team")])
+        case 109: AvenAskSheet()
         case 78: AvenAskSheet(sample: Szenen.schalter("-laden") ? Array(gespraech.suffix(2)) : gespraech)
         case 79: Blatt { InviteSheet().schiftaSheet() }
         case 81: NavigationStack { RatingsNativeView() }
@@ -217,6 +221,9 @@ enum SzenenSeiten {
 
     nonisolated static func antwort(_ path: String, _ query: [String: String]) -> Any? {
         switch path {
+        case "api/schedule" where query["crew"] != nil:
+            let lena: [String: Any] = ["name": "Anna Berger", "email": "anna@beispiel.de"], marco: [String: Any] = ["name": "Marco Weiß", "email": "marco@beispiel.de"], stefan: [String: Any] = ["name": "Stefan Huber", "email": "leitung@beispiel.de"]
+            return ["entries": [["id": "n-9", "crew": [lena]] as [String: Any], ["id": "n-3", "crew": [lena, marco]] as [String: Any], ["id": "n0", "crew": [marco]] as [String: Any], ["id": "n1", "crew": [lena, marco, stefan]] as [String: Any]]] as [String: Any]
         case "api/company/tarif": return ["tarif": "free", "mitarbeiter": 6, "buchbar": true, "preise": ["free": 0, "team": 288, "ultra": 699]] as [String: Any]
         case "api/onsite":
             let farben: [[String: String]] = [["id": "rot", "name": "Rot", "hex": "#d9413a"], ["id": "gelb", "name": "Gelb", "hex": "#efb52a"], ["id": "blau", "name": "Blau", "hex": "#3478e5"], ["id": "gruen", "name": "Grün", "hex": "#35a35f"]]

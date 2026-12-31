@@ -291,6 +291,8 @@ export type Company = {
   garantie?: { seit: string; bis: string; belege?: string[]; hinweisAm?: string };
   /** Stripe-Abo (lib/billing.ts). Fehlt, solange nichts über Stripe gebucht ist. */
   billing?: { customerId?: string; subscriptionId?: string; status?: string; seats?: number; interval?: "month" | "year"; endsAt?: string };
+  /** Abo über den App Store (lib/appstore.ts). `ended` heißt: abgelaufen, erstattet oder widerrufen. */
+  appstore?: { originalTransactionId: string; productId: string; interval: "month" | "year"; seats: number; expiresAt: string; environment: string; updatedAt: string; ended?: string };
   /** Kündigung des Abos (Recht/Lebenszyklus, 11.12.2026): Zeitpunkt der
       Kündigung in der App + Wirksamkeitsdatum (Frist: Monatsende).
       Gesetzt = gekündigt; die Daten bleiben erhalten (Aufbewahrung). */

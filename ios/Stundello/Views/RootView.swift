@@ -26,6 +26,8 @@ struct RootView: View {
                 MainTabView()
                     .modifier(NoteSheets())
                     .modifier(SignSheets())
+                    // Käufe aus dem App Store: Verlängerung oder Kauf auf einem anderen Gerät kommt so von selbst an.
+                    .task(id: state.company?.isOwner == true) { if state.company?.isOwner == true { PlanShop.shared.watch(state) } }
                     .transition(.opacity)
                     .fullScreenCover(isPresented: Binding(get: { !seenOnboarding }, set: { _ in })) {
                         OnboardingView { markOnboarded() }

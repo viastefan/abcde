@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 
 /// Tarif buchen aus der App heraus (Stefan, 31.12.2026, 05:00: „über Stripe über die Website … geht das dann mit der App auch?
@@ -5,20 +6,21 @@ import SwiftUI
 ///
 /// So läuft es: Die Inhaberin sieht hier Plus und Ultra mit dem Preis für ihre Teamgröße (`GET api/company/tarif`), wählt monatlich
 /// oder jährlich und tippt „Im Browser buchen". Der Server legt die Bezahlseite bei Stripe an (`PATCH api/company/tarif`), die App
-/// öffnet sie im Browser. Nach der Zahlung schaltet der Server die ganze Firma frei; die App liest den neuen Stand, sobald sie wieder
+/// öffnet sie im Browser. Gibt es den Tarif im App Store, kauft man gleich in der App (`Core/PlanShop.swift`). Nach der Zahlung schaltet der Server die ganze Firma frei; die App liest den neuen Stand, sobald sie wieder
 /// vorn ist. Bezahlt wird nie in der App selbst.
 ///
 /// Nur sichtbar, wenn `AppConfig.planBooking` es erlaubt (ios/STORE.md, Abschnitt Tarif): ein Verweis zum Kauf im Web braucht in der
 /// EU Apples Bedingungen für solche Verweise, sonst lehnt die Prüfung die App ab.
 struct PlanBookCard: View {
     @EnvironmentObject private var state: AppState
+    @ObservedObject private var shop = PlanShop.shared
     @State private var open = false
 
     private var plan: String { state.company?.company?.tarif ?? "free" }
-    private var show: Bool { AppConfig.planBooking && state.company?.isOwner == true && state.lens == .admin }
+    private var show: Bool { shop.sells && state.company?.isOwner == true && state.lens == .admin }
 
     var body: some View {
-        if show {
+        Group { if show {
             Card(rows: true) {
                 Button { Haptics.tap(); open = true } label: {
                     RowLabel(symbol: "sparkles", title: T("Tarif"), value: TarifTag.word(plan), showsChevron: true).padding(.horizontal, 12)
@@ -28,7 +30,8 @@ struct PlanBookCard: View {
             .sheet(isPresented: $open, onDismiss: { Task { await state.refreshCompany() } }) {
                 PlanBookSheet().presentationDetents(Metrics.tall).schiftaSheet()
             }
-        }
+        } }
+        .task { await shop.prepare(state) }
     }
 }
 
@@ -37,35 +40,21 @@ struct PlanBookSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var phase
 
-    private struct Offer: Decodable {
-        struct Prices: Decodable { var team: Double?; var ultra: Double? }
-        var tarif: String?
-        var mitarbeiter: Int?
-        var buchbar: Bool?
-        var preise: Prices?
-    }
-    private struct Answer: Decodable { var url: String?; var tarif: String?; var unchanged: Bool? }
-
-    @State private var offer: Offer?
+    @ObservedObject private var shop = PlanShop.shared
     @State private var pick = "team"
     @State private var yearly = 0
     /// Mitarbeitende am Regler. Am Anfang die echte Zahl der Firma.
     @State private var people = 1.0
-    @State private var busy = false
     @State private var problem: String?
     /// Die Bezahlseite ist offen: beim Zurückkommen neu nachsehen.
     @State private var away = false
 
-    private var current: String { offer?.tarif ?? state.company?.company?.tarif ?? "free" }
-    private var real: Int { offer?.mitarbeiter ?? 0 }
+    private var current: String { state.company?.company?.tarif ?? shop.offer?.tarif ?? "free" }
+    private var real: Int { shop.offer?.mitarbeiter ?? 0 }
     private var count: Int { Int(people.rounded()) }
-    private var soon: Bool { offer?.buchbar == false }
+    private var way: PlanShop.Way { shop.way(pick, yearly: yearly == 1) }
 
-    /// Für die echte Teamgröße gilt der Preis vom Server, beim Schieben rechnet die App mit denselben Zahlen.
-    private func month(_ id: String) -> Double {
-        if count == max(1, real), let p = id == "ultra" ? offer?.preise?.ultra : offer?.preise?.team, p > 0 { return p }
-        return PlanPrice.month(id, count)
-    }
+    private func month(_ id: String) -> Double { PlanSum.month(id, count) }
     private func total(_ id: String) -> Double { yearly == 1 ? PlanPrice.year(month(id)) : month(id) }
 
     var body: some View {
@@ -89,10 +78,15 @@ struct PlanBookSheet: View {
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, Metrics.gripSpace).padding(.bottom, 20)
         } foot: {
-            BigButton(title: pick == current ? T("Das ist dein Tarif") : soon ? T("Buchen geht bald") : T("%@ im Browser buchen", TarifTag.word(pick)), busy: busy, go: book)
-                .disabled(offer == nil || soon || pick == current || busy)
-            Text(T("Ohne Umsatzsteuer. Der Tarif gilt für dein ganzes Team."))
-                .font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            if shop.inStore {
+                // Läuft über den App Store: dort wird gewechselt und gekündigt.
+                BigButton(title: T("Abo verwalten"), busy: false, go: { Task { await manage() } })
+                Text(T("Dein Tarif läuft über den App Store. Dort wechselst und kündigst du ihn.")).font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            } else {
+                BigButton(title: pick == current ? T("Das ist dein Tarif") : way == .soon ? T("Buchen geht bald") : way == .store ? T("%@ buchen", TarifTag.word(pick)) : T("%@ im Browser buchen", TarifTag.word(pick)), busy: shop.busy, go: book)
+                    .disabled(shop.offer == nil || way == .soon || pick == current || shop.busy)
+                PlanFine(tarif: pick, yearly: yearly == 1)
+            }
         }
         .pageBackground()
         .task { await load() }
@@ -134,10 +128,7 @@ struct PlanBookSheet: View {
                     Circle().strokeBorder(.white.opacity(on ? 1 : 0.55), lineWidth: on ? 7 : 2).frame(width: 22, height: 22)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .firstTextBaseline, spacing: 7) {
-                        Text(PlanPrice.euro(whole)).font(.fixed(36, .heavy)).tracking(-1.3).monospacedDigit().contentTransition(.numericText(value: whole))
-                        Text(yearly == 1 ? T("im Jahr") : T("im Monat")).font(.pt(17, .medium)).opacity(0.86)
-                    }
+                    PlanSum(tarif: id, yearly: yearly == 1, people: count)
                     Text(yearly == 1 ? T("%@ im Monat, du sparst %@", PlanPrice.euro((whole / 12 * 100).rounded() / 100), PlanPrice.euro(m * 2))
                                      : T("%@ je Person", PlanPrice.euro((m / Double(max(1, count)) * 100).rounded() / 100)))
                         .font(.pt(15, .medium)).opacity(0.86).contentTransition(.numericText()).fixedSize(horizontal: false, vertical: true)
@@ -163,9 +154,9 @@ struct PlanBookSheet: View {
 
     private func load() async {
         do {
-            let o: Offer = try await state.api.get("api/company/tarif")
-            let first = offer == nil
-            withAnimation(.schifta) { offer = o; if first { people = Double(min(100, max(1, o.mitarbeiter ?? 1))) } }
+            let first = shop.offer == nil || people == 1
+            let o = try await shop.load(state)
+            withAnimation(.schifta) { if first { people = Double(min(100, max(1, o.mitarbeiter ?? 1))) } }
             if o.tarif == "team" { pick = "ultra" }
         } catch {
             let text = state.handle(error)
@@ -174,31 +165,28 @@ struct PlanBookSheet: View {
     }
 
     private func book() {
-        guard !busy else { return }
-        busy = true; problem = nil
-        Haptics.tap()
+        problem = nil; Haptics.tap()
+        let before = current
         Task {
-            defer { busy = false }
-            do {
-                let r: Answer = try await state.api.request("PATCH", "api/company/tarif", body: ["tarif": pick, "interval": yearly == 1 ? "year" : "month"])
-                if let u = r.url.flatMap({ URL(string: $0) }) {
-                    away = true
-                    LeaveApp.ask(u, hostOnly: true)
-                } else {
-                    // Ohne Bezahlseite sofort umgestellt (Beispiel-Firma, freigegebene Adressen).
-                    await back()
-                }
-            } catch {
-                let text = state.handle(error)
-                withAnimation(.schifta) { problem = text.isEmpty ? T("Hat nicht geklappt. Tippe noch einmal.") : text }
-                Haptics.notify(.error)
+            switch await shop.buy(pick, yearly: yearly == 1, state: state) {
+            case .booked: await back(from: before)
+            case .browser(let u): away = true; LeaveApp.ask(u, hostOnly: true)
+            case .waiting: state.notice = T("Wartet auf Freigabe. Sobald sie da ist, geht es los.")
+            case .cancelled: break
+            case .failed(let text): withAnimation(.schifta) { problem = text }; Haptics.notify(.error)
             }
         }
     }
 
+    private func manage() async {
+        guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else { return }
+        try? await AppStore.showManageSubscriptions(in: scene)
+        await back(from: current)
+    }
+
     /// Zurück aus dem Browser: Stand neu lesen. Hat sich der Tarif geändert, freut sich Nello.
-    private func back() async {
-        let before = current
+    private func back(from old: String? = nil) async {
+        let before = old ?? current
         await state.refreshCompany()
         await load()
         if current != before, current != "free" {

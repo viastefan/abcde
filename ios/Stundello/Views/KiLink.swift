@@ -122,6 +122,12 @@ struct KiEntry: Codable, Identifiable, Equatable {
         }
     }
     /// Die Zeile darunter: wer, wo, wann. Ohne Verweis der Satz des Servers.
+    /// Für eine Zeile auf dem Handy: Vorname und Ort, der Rest steht im Nachweis.
+    @MainActor var brief: String {
+        guard let r = ref else { return title }
+        let who = r.name.map { Who.shown($0, r.email) }.map { $0.components(separatedBy: " ").first ?? $0 } ?? ""
+        return [who, r.place ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
+    }
     @MainActor var line: String {
         guard let r = ref else { return title }
         let who = r.name.map { Who.shown($0, r.email) } ?? ""
@@ -362,7 +368,7 @@ struct KiRow: View {
             KiLogo(key: entry.clientKey, size: 24).frame(width: 40, height: 40).background(Palette.fill, in: Circle())
             VStack(alignment: .leading, spacing: 1) {
                 Text(entry.did).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(entry.failed ? TagTone.red.ink : Palette.ink)
-                Text(entry.line).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+                Text(entry.brief.isEmpty ? entry.line : entry.brief).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
             }
             .lineLimit(1).minimumScaleFactor(0.88)
             Spacer(minLength: 6)

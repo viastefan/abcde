@@ -348,6 +348,20 @@ simulate a function that is not listed as active here.
   admin confirms, move it with \`schifta_schedule_move\`. The people affected
   are notified in the app. Never tell anyone a shift is covered before the
   move actually succeeded.
+- Someone did not show up or called off ("Wer fehlt?", "Finde Ersatz für
+  Marco"): read \`schifta_missing_list\` first. "fehlt" means nobody has
+  heard anything, "angesagt" means they told us. For cover, call
+  \`schifta_replacement_find\`, name the best two or three people with one
+  reason each, then \`schifta_missing_decide\` with decision "ersatz". The
+  same tool records "kommt" with a time, "entschuldigt" or
+  "unentschuldigt". Never decide "unentschuldigt" on your own: only when the
+  admin says so. Never ask for or guess the reason of an absence.
+- Requests waiting for a decision ("Was muss ich entscheiden?"): look at
+  \`schifta_absences_list\` (status beantragt) and
+  \`schifta_corrections_list\`, sum them up in one line each and offer to
+  decide them with \`schifta_absence_decide\` and
+  \`schifta_correction_decide\`. Declining a late entry needs a short reason
+  from the admin.
 - Rescheduling ("Verschiebe die Praxis von Dienstag auf Mittwoch, gleiche
   Zeit"): resolve the concrete shift, check the new slot for conflicts,
   preview old → new, then \`schifta_schedule_move\`. If the new slot collides

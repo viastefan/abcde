@@ -24,7 +24,7 @@ import { NextResponse } from "next/server";
 import { addDays, entryConflicts, loadPeople, planningSettings } from "@/lib/assignment";
 import { platformKey, callAnthropic, TASK_TIER, textOf } from "@/lib/ai/config";
 import { SCHIFTA_MASTER_PROMPT } from "@/lib/ai/master-prompt";
-import { aiPlanOf, type AiPlan } from "@/lib/ai/plan";
+import { aiPlanOf, tarifForTool, type AiPlan } from "@/lib/ai/plan";
 import { dateFromText, onlyOwnShifts, parseRules, shiftAnswer, shiftQuestion, type AskedShift, type PendingAction } from "@/lib/ai/rules";
 import { reportSource } from "@/lib/shift-check-load";
 import { askIntent, SAY, smallTalk, toRuleText, type Ask } from "@/lib/ai/rule-lang";
@@ -147,15 +147,23 @@ export async function POST(req: Request) {
           ? `Das Tageskontingent der KI (${plan.dailyLimit} Fragen) ist aufgebraucht. Mit ${TARIFE[plan.next.tarif].name} gibt es mehr.`
           : `Das Tageskontingent der KI (${plan.dailyLimit} Fragen) ist für heute aufgebraucht.`,
         plan: planInfo(plan),
+        upgrade: plan.next?.tarif || null,
       },
       { status: 429 },
     );
   }
-  const tools = MCP_TOOLS.filter((t) => plan.tools.includes(t.name)).map((t) => ({
+  const tools: { name: string; description: string; input_schema: unknown }[] = MCP_TOOLS.filter((t) => plan.tools.includes(t.name)).map((t) => ({
     name: t.name,
     description: t.description,
     input_schema: t.inputSchema,
   }));
+  if (plan.next) {
+    tools.push({
+      name: PLAN_TOOL,
+      description: "Zeigt der Person die Tarife als Karten im Chat. Rufe es auf, wenn sie etwas will, das ihr Tarif nicht kann. Ohne eigenen Text dazu, die App schreibt den Satz.",
+      input_schema: { type: "object", properties: { tarif: { type: "string", enum: ["team", "ultra"], description: "Kleinster Tarif, der den Wunsch kann. team heißt Plus." }, wunsch: { type: "string", description: "Was sie wollte, zwei bis vier Wörter, z. B. Aufgaben anlegen" } }, required: ["tarif"] },
+    });
+  }
   // Der feste Teil (Werkzeuge + Anweisung) liegt im Zwischenspeicher des
   // Modells: Folgefragen kosten dort nur noch einen Bruchteil.
   const system = [
@@ -217,6 +225,9 @@ export async function POST(req: Request) {
       if (actions.length) await logActions(me, company, actions, false);
       return NextResponse.json({ mode: "ki", source: resolved.source, reply: reply || "Erledigt.", actions, plan: planInfo(plan) });
     }
+    // Der Tarif reicht nicht: Satz und Karten, ohne eine weitere Runde beim Modell.
+    const wall = toolUses.find((u) => u.name === PLAN_TOOL);
+    if (wall) return NextResponse.json({ mode: "ki", source: resolved.source, actions, plan: planInfo(plan), ...(await planWall(plan, (wall.input || {}) as { tarif?: string; wunsch?: string }, ctx.isAdmin)) });
     const mutating = toolUses.filter((u) => !READ_ONLY_TOOLS.has(u.name || ""));
     if (mutating.length) {
       const stored = await storePending(ctx, mutating.map((u) => ({ tool: u.name || "", input: u.input || {} })));
@@ -391,15 +402,15 @@ async function rulesAnswer(ctx: McpContext, plan: AiPlan, text: string, why: str
     isAdmin: ctx.isAdmin,
     last,
   });
+  // Ersatz finden, Urlaub oder Nachtrag entscheiden kann nur Nello ab Plus: dann die Karten statt „nicht verstanden".
+  if (parsed.kind === "none" && plan.tarif === "free" && ctx.isAdmin && /\b(ersatz|vertretung|einspring|genehmig|freigeb|cover|replacement|approve|zastęp|zatwierd)|замен|одобр/i.test(text)) return NextResponse.json({ ...base, ...(await planWall(plan, { tarif: "team" }, true)) });
   if (parsed.kind === "none") return NextResponse.json({ ...base, reply: lang === "de" ? prefix + parsed.reply : SAY[lang].lost.join("\n\n") });
   if (parsed.kind === "read") return NextResponse.json({ ...base, ...((await factAnswer(ctx, parsed.question, lang, text)) || { reply: SAY[lang].taskFailed }) });
   const allowed = parsed.actions.filter((a) => plan.tools.includes(a.tool));
   if (!allowed.length) {
-    return NextResponse.json({
-      ...base,
-      reply: prefix + (plan.next ? `Das kann die KI ab ${TARIFE[plan.next.tarif].name}.` : "Das ist hier nicht möglich."),
-      upgrade: plan.next?.tarif || null,
-    });
+    if (!plan.next) return NextResponse.json({ ...base, reply: prefix + "Das ist hier nicht möglich.", upgrade: null });
+    const need = parsed.actions.map((a) => tarifForTool(a.tool)).includes("ultra") ? "ultra" : "team";
+    return NextResponse.json({ ...base, ...(await planWall(plan, { tarif: need }, ctx.isAdmin)) });
   }
   const stored = await storePending(ctx, allowed);
   return NextResponse.json({
@@ -413,9 +424,9 @@ async function rulesAnswer(ctx: McpContext, plan: AiPlan, text: string, why: str
 /* ── Vorschläge speichern + Konflikte VOR dem Speichern ──────────────── */
 
 const TOOL_LABEL_LANG: Partial<Record<Lang, Record<string, string>>> = {
-  en: { schifta_schedule_create: "Add shift", schifta_task_create: "Create task", schifta_site_create: "Add site", schifta_chat_send: "Send message", schifta_rooms_set: "Reorder rooms", schifta_announcement_create: "Send announcement", schifta_plan_propose: "Suggest rota", schifta_note_create: "Save note", schifta_report_create: "Create report", schifta_plan_auto: "Fill the rota", schifta_team_invite: "Invite", schifta_absence_request: "Request absence", schifta_busy_set: "Add busy time", schifta_busy_clear: "Remove busy time", schifta_correction_create: "Add missing hours", schifta_complaint_create: "Report an issue", schifta_material_order: "Order supplies", schifta_form_submit: "Submit form", schifta_schedule_move: "Move shift", schifta_import: "Import data" },
-  pl: { schifta_schedule_create: "Dodaj zmianę", schifta_task_create: "Utwórz zadanie", schifta_site_create: "Dodaj obiekt", schifta_chat_send: "Wyślij wiadomość", schifta_rooms_set: "Ułóż pomieszczenia", schifta_announcement_create: "Wyślij ogłoszenie", schifta_plan_propose: "Zaproponuj grafik", schifta_note_create: "Zapisz notatkę", schifta_report_create: "Utwórz raport", schifta_plan_auto: "Ułóż grafik", schifta_team_invite: "Zaproś", schifta_absence_request: "Zgłoś nieobecność", schifta_busy_set: "Dodaj zajęty czas", schifta_busy_clear: "Usuń zajęty czas", schifta_correction_create: "Uzupełnij godziny", schifta_complaint_create: "Zgłoś problem", schifta_material_order: "Zamów materiały", schifta_form_submit: "Wyślij formularz", schifta_schedule_move: "Przesuń zmianę", schifta_import: "Przejmij dane" },
-  ru: { schifta_rooms_set: "Упорядочить помещения", schifta_schedule_create: "Добавить смену", schifta_task_create: "Создать задачу", schifta_site_create: "Добавить объект", schifta_chat_send: "Отправить сообщение", schifta_announcement_create: "Отправить объявление", schifta_plan_propose: "Предложить график", schifta_note_create: "Сохранить заметку", schifta_report_create: "Создать отчёт", schifta_plan_auto: "Составить график", schifta_team_invite: "Пригласить", schifta_absence_request: "Запросить отсутствие", schifta_busy_set: "Добавить занятое время", schifta_busy_clear: "Убрать занятое время", schifta_correction_create: "Внести часы", schifta_complaint_create: "Сообщить о проблеме", schifta_material_order: "Заказать материалы", schifta_form_submit: "Отправить форму", schifta_schedule_move: "Перенести смену", schifta_import: "Перенести данные" },
+  en: { schifta_missing_decide: "Handle absence", schifta_absence_decide: "Decide time off", schifta_correction_decide: "Decide late entry", schifta_schedule_create: "Add shift", schifta_task_create: "Create task", schifta_site_create: "Add site", schifta_chat_send: "Send message", schifta_rooms_set: "Reorder rooms", schifta_announcement_create: "Send announcement", schifta_plan_propose: "Suggest rota", schifta_note_create: "Save note", schifta_report_create: "Create report", schifta_plan_auto: "Fill the rota", schifta_team_invite: "Invite", schifta_absence_request: "Request absence", schifta_busy_set: "Add busy time", schifta_busy_clear: "Remove busy time", schifta_correction_create: "Add missing hours", schifta_complaint_create: "Report an issue", schifta_material_order: "Order supplies", schifta_form_submit: "Submit form", schifta_schedule_move: "Move shift", schifta_import: "Import data" },
+  pl: { schifta_missing_decide: "Rozstrzygnij nieobecność", schifta_absence_decide: "Rozpatrz urlop", schifta_correction_decide: "Rozpatrz dopisany czas", schifta_schedule_create: "Dodaj zmianę", schifta_task_create: "Utwórz zadanie", schifta_site_create: "Dodaj obiekt", schifta_chat_send: "Wyślij wiadomość", schifta_rooms_set: "Ułóż pomieszczenia", schifta_announcement_create: "Wyślij ogłoszenie", schifta_plan_propose: "Zaproponuj grafik", schifta_note_create: "Zapisz notatkę", schifta_report_create: "Utwórz raport", schifta_plan_auto: "Ułóż grafik", schifta_team_invite: "Zaproś", schifta_absence_request: "Zgłoś nieobecność", schifta_busy_set: "Dodaj zajęty czas", schifta_busy_clear: "Usuń zajęty czas", schifta_correction_create: "Uzupełnij godziny", schifta_complaint_create: "Zgłoś problem", schifta_material_order: "Zamów materiały", schifta_form_submit: "Wyślij formularz", schifta_schedule_move: "Przesuń zmianę", schifta_import: "Przejmij dane" },
+  ru: { schifta_missing_decide: "Решить по неявке", schifta_absence_decide: "Решить по отпуску", schifta_correction_decide: "Решить по дополнению времени", schifta_rooms_set: "Упорядочить помещения", schifta_schedule_create: "Добавить смену", schifta_task_create: "Создать задачу", schifta_site_create: "Добавить объект", schifta_chat_send: "Отправить сообщение", schifta_announcement_create: "Отправить объявление", schifta_plan_propose: "Предложить график", schifta_note_create: "Сохранить заметку", schifta_report_create: "Создать отчёт", schifta_plan_auto: "Составить график", schifta_team_invite: "Пригласить", schifta_absence_request: "Запросить отсутствие", schifta_busy_set: "Добавить занятое время", schifta_busy_clear: "Убрать занятое время", schifta_correction_create: "Внести часы", schifta_complaint_create: "Сообщить о проблеме", schifta_material_order: "Заказать материалы", schifta_form_submit: "Отправить форму", schifta_schedule_move: "Перенести смену", schifta_import: "Перенести данные" },
 };
 const TOOL_LABEL: Record<string, string> = {
   schifta_schedule_create: "Einsatz anlegen",
@@ -438,6 +449,9 @@ const TOOL_LABEL: Record<string, string> = {
   schifta_form_submit: "Formular einreichen",
   schifta_schedule_move: "Einsatz verschieben",
   schifta_import: "Daten übernehmen",
+  schifta_missing_decide: "Ausfall entscheiden",
+  schifta_absence_decide: "Urlaub entscheiden",
+  schifta_correction_decide: "Nachtrag entscheiden",
 };
 
 async function storePending(ctx: McpContext, list: PendingAction[]): Promise<StoredPending> {
@@ -458,6 +472,20 @@ async function storePending(ctx: McpContext, list: PendingAction[]): Promise<Sto
     for (const k of ["title", "name", "address", "siteName", "wish", "body", "text"]) {
       const v = inp[k];
       if (typeof v === "string" && v.trim()) bits.push(v.length > 60 ? `${v.slice(0, 60)}…` : v);
+    }
+    // Bei einer Entscheidung steht vor dem Bestätigen, welche es ist und wer einspringt.
+    if (typeof inp.decision === "string") {
+      const say: Record<string, Record<Lang, string>> = {
+        ersatz: { de: `${nameOf(inp.toEmail) || "Ersatz"} springt ein`, en: `${nameOf(inp.toEmail) || "Cover"} steps in`, pl: `${nameOf(inp.toEmail) || "Zastępstwo"} zastąpi`, ru: `Замена: ${nameOf(inp.toEmail) || ""}` },
+        kommt: { de: `kommt um ${inp.comesAt || "?"} Uhr`, en: `arrives at ${inp.comesAt || "?"}`, pl: `przyjdzie o ${inp.comesAt || "?"}`, ru: `придёт в ${inp.comesAt || "?"}` },
+        entschuldigt: { de: "entschuldigt", en: "excused", pl: "usprawiedliwione", ru: "по уважительной причине" },
+        unentschuldigt: { de: "unentschuldigt", en: "unexcused", pl: "nieusprawiedliwione", ru: "без уважительной причины" },
+        genehmigt: { de: "genehmigen", en: "approve", pl: "zatwierdź", ru: "одобрить" },
+        freigegeben: { de: "freigeben", en: "approve", pl: "zatwierdź", ru: "одобрить" },
+        abgelehnt: { de: "ablehnen", en: "decline", pl: "odrzuć", ru: "отклонить" },
+      };
+      const w = say[inp.decision]?.[lang];
+      if (w) bits.push(w);
     }
     // Bei einer Ansage gehört vor das Bestätigen, wer sie bekommt und was man antworten kann.
     if (a.tool === "schifta_announcement_create") {
@@ -545,6 +573,22 @@ function planInfo(plan: AiPlan) {
   };
 }
 
+const PLAN_TOOL = "tarif_zeigen";
+
+/** Der Satz über den Karten, in der Sprache der Person. `upgrade` sagt der App, welche Karte vorn steht. */
+async function planWall(plan: AiPlan, want: { tarif?: string; wunsch?: string }, lead: boolean) {
+  const tarif = want.tarif === "ultra" || plan.tarif === "team" ? "ultra" : "team";
+  const name = TARIFE[tarif].name, lang = await getServerLang();
+  const wish = lang === "de" && typeof want.wunsch === "string" ? want.wunsch.trim().replace(/[.!?„“"]/g, "").slice(0, 60) : "";
+  const say: Record<Lang, [string, string]> = {
+    de: [`${wish ? `${wish[0].toUpperCase()}${wish.slice(1)}` : "Das"} geht ab ${name}. Buch es gleich hier, dann lege ich los.`, `Das geht ab ${name}. Frag deine Leitung, sie kann es freischalten.`],
+    en: [`I can do that from ${name}. Book it right here and I'll get going.`, `I can do that from ${name}. Ask your manager, they can unlock it.`],
+    pl: [`Zrobię to od planu ${name}. Zamów tutaj, a od razu zaczynam.`, `Zrobię to od planu ${name}. Poproś kierownictwo o odblokowanie.`],
+    ru: [`Это я делаю с тарифа ${name}. Оформите прямо здесь, и я начну.`, `Это я делаю с тарифа ${name}. Попросите руководство подключить его.`],
+  };
+  return { reply: (say[lang] || say.de)[lead ? 0 : 1], upgrade: tarif };
+}
+
 const VOICE_PROMPT =
   "Die Person SPRICHT mit dir, deine Antwort wird vorgelesen. Antworte in ein bis zwei kurzen, natürlichen Sätzen, ohne Listen, Überschriften, Sternchen oder Klammern. Uhrzeiten sagst du wie im Gespräch (acht bis zwölf Uhr). Namen können falsch erkannt sein: nimm den ähnlichsten Namen aus Team und Objekten, frag nur bei echtem Zweifel nach.";
 
@@ -554,7 +598,7 @@ function planPrompt(plan: AiPlan): string {
     "Nutze nur die Werkzeuge, die du bekommst. Verändernde Schritte werden der Person zur Bestätigung gezeigt — formuliere sie kurz und konkret (wer, was, wann).",
   ];
   if (plan.next) {
-    lines.push(`Verlangt jemand etwas, das erst ab ${TARIFE[plan.next.tarif].name} geht (${plan.next.abilities.join("; ")}), sag das in einem freundlichen Satz, ohne zu drängen.`);
+    lines.push(`Verlangt jemand etwas, das erst ab ${TARIFE[plan.next.tarif].name} geht (${plan.next.abilities.join("; ")}), rufe sofort ${PLAN_TOOL} auf. Nenne keine Preise und schreibe nicht, dass du es nicht kannst.`);
   }
   return lines.join("\n");
 }

@@ -86,6 +86,8 @@ final class ShiftInfoModel: ObservableObject {
         return q
     }
     private static func cacheKey(_ e: ScheduleEntry) -> String { "einsatz-" + e.id }
+    /// Was von diesem Einsatz schon auf dem Gerät liegt.
+    static func known(_ e: ScheduleEntry) -> ShiftInfo? { APIClient.shared.cached(ShiftInfo.self, key: cacheKey(e)) }
     private static var warmed: Set<String> = []
     /// Lädt die nächsten Einsätze still vor, damit ein Tipp auf „Heute" sofort alles zeigt.
     static func warm(_ entries: [ScheduleEntry]) async {

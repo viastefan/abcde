@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
-import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
 import { adminCompanyOf } from "@/lib/company";
 import { listCorrections } from "@/lib/corrections";
-import { decideCorrection } from "@/lib/correction-decide";
-import { notifyUser } from "@/lib/notify";
+import { decideCorrection, tellCorrection } from "@/lib/correction-decide";
 import { currentUser } from "@/lib/session";
 import type { Company } from "@/lib/types";
 
@@ -66,24 +64,6 @@ export async function PATCH(req: Request) {
   const updated = result.correction;
   const shiftId = result.shiftId;
 
-  await recordAudit({
-    actorEmail: user.email,
-    actorName: user.name,
-    targetEmail: correction.userEmail,
-    action: "correction.decide",
-    summary: `Zeit-Nachtrag von ${correction.userName} (${correction.date} ${correction.startTime}–${correction.endTime} Uhr) ${decision}${note ? ` — „${note}"` : ""}.`,
-  });
-  if (correction.userEmail.toLowerCase() !== user.email.toLowerCase()) {
-    await notifyUser({
-      userEmail: correction.userEmail,
-      companyId: company.id,
-      kind: "correction.decision",
-      title: decision === "freigegeben" ? "Nachtrag freigegeben" : "Nachtrag abgelehnt",
-      body:
-        decision === "freigegeben"
-          ? `Deine Zeit vom ${correction.date} (${correction.startTime}–${correction.endTime} Uhr) steht jetzt im Stundenzettel.`
-          : `Dein Nachtrag vom ${correction.date} wurde abgelehnt: „${note}"`,
-    });
-  }
+  await tellCorrection(company, user, correction, decision, note);
   return NextResponse.json({ correction: updated, shiftId });
 }

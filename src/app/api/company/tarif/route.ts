@@ -1,3 +1,4 @@
+import { appAktiv, appRegal } from "@/lib/appstore";
 import { readChurn, recordChurn, churnLabel } from "@/lib/churn";
 import { NextResponse } from "next/server";
 import { appBaseUrl } from "@/lib/appurl";
@@ -49,6 +50,8 @@ export async function GET() {
     garantie: { aktiv: garantieAktiv(company), bis: company.garantie?.bis ?? null, preis: GARANTIE_EUR, monate: GARANTIE_MONATE },
     // Gemerkter Start-Gutschein: gilt für das erste Abo bei monatlicher Zahlung.
     gutschein: startRabattFuer(user.demo ? company : await gutscheinAnFirma(company, me)) ? { ...START_GUTSCHEIN } : null,
+    // Kaufen in der iPhone-App: passende Größe je Tarif, und ob schon eines darüber läuft.
+    appstore: user.demo ? null : appRegal(company, mitarbeiter),
     preise: {
       free: 0,
       team: monatspreis("team", mitarbeiter),
@@ -72,6 +75,10 @@ export async function PATCH(req: Request) {
   const vorher: TarifId = tarifIdOf(company);
   if (vorher === ziel) {
     return NextResponse.json({ ok: true, tarif: ziel, unchanged: true });
+  }
+  // Läuft das Abo über den App Store, kann nur Apple es ändern: sonst zahlt die Firma doppelt oder kündigt ins Leere.
+  if (appAktiv(company)) {
+    return NextResponse.json({ error: "Dein Tarif läuft über den App Store. Ändern und kündigen kannst du ihn dort unter Abos.", appstore: true }, { status: 409 });
   }
   // Mit Stripe: Buchen geht über die Bezahlseite, Kündigen zum Ende des Zeitraums.
   // Beispiel-Firma und freigegebene Adressen schalten frei um, außer es läuft schon ein bezahltes Abo.

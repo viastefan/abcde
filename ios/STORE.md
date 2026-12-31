@@ -251,6 +251,7 @@ so schnell bearbeitet werden. Sonst den Satz anpassen.
 
 Frage von Stefan (31.12.2026, 05:00): Gilt ein im Web über Stripe gebuchter Tarif auch in der App, und geht es billiger als über den Store?
 
+- **Neu am 31.12.2026, 12:04: kaufen über den App Store.** Fertig gebaut, wartet auf die Produkte in App Store Connect. Alles dazu: `docs/app-store-tarife.md`. Mit Produkten braucht die App im Store keinen Verweis zum Bezahlen im Web.
 - **Ja, er gilt in der App.** Der Tarif hängt an der Firma auf dem Server, nicht am Gerät. Die App liest ihn mit `api/company`.
 - **Was der Store kostet (EU, laut Apple, Mitteilung vom 18.08.2026, gültig seit 01.10.2026):** Kauf in der App 26 % (15 % im Programm für kleine Firmen), eigene Bezahlung in der App 20 % (10 %), Verweis aus der App auf die Bezahlseite im Web 15 % (10 %). Über die Website ohne Verweis aus der App: nur die Gebühr von Stripe (laut Stripe 1,5 % + 0,25 € für Standardkarten aus dem EWR, 2,8 % + 0,25 € für Premiumkarten).
 - **Gebaut:** `Views/PlanBooking.swift`. Die Inhaberin sieht in „Mehr" die Zeile „Tarif", wählt Plus oder Ultra, monatlich oder jährlich, und bezahlt im Browser über Stripe (`GET`/`PATCH api/company/tarif`, gibt es schon live). Zurück in der App ist die Firma freigeschaltet.

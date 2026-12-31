@@ -98,7 +98,7 @@ enum Szenen {
         var orte = objekte
         if nr == 16 { orte.append(["name": hotel, "street": "Seligenthaler Straße 60", "zip": "84034", "city": "Landshut", "lat": 48.5450, "lng": 12.1450, "addedAt": iso(-5)]) }
         if nr == 17 { orte = [] }
-        s.company = json(["company": ["id": "beispiel", "name": "Glanzwerk Landshut", "ownerEmail": "leitung@beispiel.de", "tarif": "ultra", "industry": "Reinigung", "sites": orte],
+        s.company = json(["company": ["id": "beispiel", "name": "Glanzwerk Landshut", "ownerEmail": "leitung@beispiel.de", "tarif": nr == 107 ? "free" : "ultra", "industry": "Reinigung", "sites": orte],
                           "isOwner": leitung, "myMemberRole": leitung ? "admin" : "worker",
                           "members": [["name": "Lena Hofer", "email": "lena@beispiel.de", "memberRole": "worker"], ["name": "Anna Berger", "email": "anna@beispiel.de", "memberRole": "worker"], ["name": "Stefan Huber", "email": "leitung@beispiel.de", "memberRole": "admin"]]])
         var plan: [[String: Any]] = [], schichten: [[String: Any]] = [], aufgaben: [[String: Any]] = []
@@ -123,6 +123,11 @@ enum Szenen {
         case 15: schichten = [laeuft(nil, seit: 34)]
         case 36, 42: schichten = [fertig("x", praxis, -420, -210), fertig("y", buero, -180, -62), fertig("z", kita, -60 * 25, -60 * 21), fertig("w", nil, -60 * 170, -60 * 167)]
         case 41, 61: s.planAsMonth = true
+        case 106:
+            // Monat einer Kraft: allein, zu zweit, zu dritt, volle und halbe Stunden, vergangen und kommend.
+            s.planAsMonth = true
+            plan = [spaeter(-9, praxis, "08:00", "11:00"), spaeter(-7, buero, "07:30", "10:00"), spaeter(-3, praxis, "14:00", "18:00"), spaeter(0, praxis, "08:00", "11:00"), spaeter(1, kita, "06:00", "09:30"), spaeter(4, praxis, "08:00", "11:00")]
+        case 109: plan = [spaeter(0, praxis, "23:00", "23:59")]
         case 18:
             plan = [heute("a", praxis, -420, -210)]; schichten = [fertig("x", praxis, -420, -210)]
             aufgaben = [aufgabe("t1", "Fenster im Wartezimmer", praxis, abgegeben: true), aufgabe("t2", "Küche gründlich", buero, abgegeben: true)]

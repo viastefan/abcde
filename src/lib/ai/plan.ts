@@ -26,6 +26,8 @@ export const READ_TOOLS = [
   "schifta_live",
   "schifta_absences_list",
   "schifta_forms_list",
+  "schifta_missing_list",
+  "schifta_corrections_list",
 ] as const;
 /** Geht in jedem Tarif: von Hand ist es das auch. */
 // Einladen gehört zum Grundumfang: ohne Team geht nichts (17.12.2026, vorher stand es in keiner Stufe und lief nie).
@@ -42,6 +44,9 @@ const TEAM_TOOLS = [
   "schifta_replacement_find",
   "schifta_import",
   "schifta_note_create",
+  "schifta_missing_decide",
+  "schifta_absence_decide",
+  "schifta_correction_decide",
 ] as const;
 const ULTRA_TOOLS = ["schifta_plan_auto"] as const;
 
@@ -62,6 +67,7 @@ const ABILITIES: Record<TarifId, string[]> = {
     "Einsätze und Aufgaben anlegen",
     "Nachrichten und Ansagen ans Team schicken",
     "Berichte erstellen",
+    "Ersatz finden und einteilen, Urlaub und Nachträge entscheiden",
     "Notizen und Schäden an Objekten festhalten",
     "Plan-Vorschläge aus den Verfügbarkeiten machen",
     "Live mit Nello sprechen",

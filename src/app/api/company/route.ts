@@ -413,6 +413,7 @@ export async function POST(req: Request) {
     const now = new Date();
     const effective = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0, 23, 59, 59)).toISOString();
     const updated: Company = { ...company, cancelledAt: now.toISOString(), cancelEffectiveAt: effective };
+    // Ein Abo über den App Store kann nur die Person selbst bei Apple beenden: das sagt die Antwort (appstore: true).
     // Läuft ein Stripe-Abo, endet es mit: sonst würde weiter abgebucht. Ohne Abo stuft der Zeit-Job zurück (endExpired).
     if (billingOn()) await cancelPlan(company);
     await mergeCompany(company, updated);
@@ -425,7 +426,7 @@ export async function POST(req: Request) {
       action: "company.cancel",
       summary: `Abo für „${company.name}" gekündigt — wirksam zum ${new Date(effective).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin" })}. Grund: ${churnLabel(churn.reason)}. Alle Daten und Zeiten bleiben erhalten.`,
     });
-    return NextResponse.json({ cancelled: true, effectiveAt: effective });
+    return NextResponse.json({ cancelled: true, effectiveAt: effective, ...(company.appstore && !company.appstore.ended ? { appstore: true } : {}) });
   }
 
   if (action === "join") {
