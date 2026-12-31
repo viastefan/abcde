@@ -653,6 +653,14 @@ final class AppState: ObservableObject {
         OfflineCourier.hand(waiting, baseURL: api.baseURL)
     }
 
+    #if DEBUG
+    /// Für die Szenen: zeigt gemerkte Tipps, ohne sie abzulegen oder zu senden.
+    func preview(waiting list: [OfflineStamp]) {
+        waiting = list
+        shifts = OfflineStamp.merge(shifts, list)
+    }
+    #endif
+
     /// Pause/Weiter sofort anzeigen, bevor der Server antwortet.
     private func optimistic(_ action: String, _ shift: Shift, _ at: Date) -> Shift {
         var copy = shift

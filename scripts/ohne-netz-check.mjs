@@ -123,5 +123,24 @@ ok("ganze Schicht nachgereicht: nur die Nachricht vom Ende", !notes.some((x) => 
 r = await send(cleo, [{ id: randomUUID(), kind: "stop", at: min(5), startId: farId }]);
 ok("Ende Tage später über startId allein", states(r) === "ok" && near(r.data.shifts[0].endAt, min(5), 10));
 
+// 7. L5: die Leitung erfährt Start und Ende, auch wenn jemand früher anfängt
+const soon = new Date(Date.now() + 45 * 60_000);
+const local = (d, o) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin", ...o }).format(d);
+const dayOf = (d) => local(d, { year: "numeric", month: "2-digit", day: "2-digit" }), hm = (d) => local(d, { hour: "2-digit", minute: "2-digit" });
+if (dayOf(soon) === dayOf(new Date())) {
+  const dora = await person("Doranetz"), mail = `doranetz-03-${tag}@test.local`;
+  await call(dora, "POST", "/api/company", { action: "join", code: firm?.inviteCode });
+  const plan = await call(chef, "POST", "/api/admin/assign", { kind: "schedule", forEmail: mail, title: "Reinigung", label: "Injoy", startTime: hm(soon), endTime: "23:59", dates: [dayOf(soon)] });
+  const go = await call(dora, "POST", "/api/shifts", { label: "Injoy", geo: { ...SITE, accuracy: 10 }, stampId: randomUUID() });
+  await new Promise((d) => setTimeout(d, 1500));
+  const told = async () => ((await call(chef, "GET", "/api/notifications?box=inbox&limit=50")).data.notifications || []).map((x) => `${x.title} | ${x.body}`).filter((x) => x.includes("Doranetz"));
+  let mine = await told();
+  ok("früher angefangen: die Leitung soll es bestätigen", plan.status === 201 && go.status === 201 && mine.some((x) => /früher als geplant, bitte bei der Freigabe bestätigen/.test(x)), mine.find((x) => x.includes("begonnen")));
+  await call(dora, "PATCH", "/api/shifts", { id: go.data.shift?.id, action: "stop", earlyReason: "abgeloest", geo: { ...SITE, accuracy: 10 }, stampId: randomUUID() });
+  await new Promise((d) => setTimeout(d, 1500));
+  mine = await told();
+  ok("Ende kommt mit dem, was auffällt", mine.some((x) => /hat Injoy beendet/.test(x)), mine.find((x) => x.includes("beendet")));
+}
+
 console.log(bad ? `\n${bad} Schritte rot` : "\nAlle Schritte grün");
 process.exit(bad ? 1 : 0);
