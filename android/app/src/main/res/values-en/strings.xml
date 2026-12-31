@@ -695,4 +695,6 @@
     <string name="widget_today">Today, %1$s</string>
     <string name="widget_day">%1$s, %2$s</string>
     <string name="widget_since">since %1$s</string>
+    <string name="protocol_pdf">Report with certificate</string>
+    <string name="protocol_later">The report comes with the next server version.</string>
 </resources>

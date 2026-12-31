@@ -130,7 +130,8 @@ struct IdentityCard: View {
                 Text(T("Archiv")).font(.pt(20, .bold)).tracking(-0.5).foregroundStyle(Palette.ink)
                 if let a = archive, a.on, let code = a.code {
                     Text(a.number).font(.system(size: 15, weight: .semibold, design: .monospaced)).foregroundStyle(Palette.ink).padding(.top, 5)
-                    Text(code.count > 10 ? String(code.prefix(9)) + "\n" + String(code.dropFirst(10)) : code).font(.system(size: 15, weight: .semibold, design: .monospaced)).foregroundStyle(Palette.soft).lineLimit(2).padding(.top, 2).textSelection(.enabled)
+                    Text(code.count > 10 ? String(code.prefix(9)) + "\n" + String(code.dropFirst(10)) : code).font(.system(size: 15, weight: .semibold, design: .monospaced)).foregroundStyle(Palette.soft).lineLimit(2).padding(.top, 2)
+                        .contextMenu { Button { UIPasteboard.general.string = code; Haptics.notify(.success) } label: { Label(T("Kopieren"), systemImage: "doc.on.doc") } }
                     Spacer(minLength: 8)
                     HStack(spacing: 8) {
                         small(copied ? "checkmark" : "doc.on.doc", T("Kopieren")) {

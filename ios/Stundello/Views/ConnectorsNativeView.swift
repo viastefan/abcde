@@ -227,8 +227,10 @@ struct ConnectorsNativeView: View {
                 if let freshToken {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(T("Neuer Token – wird nur jetzt angezeigt:")).font(Typo.small).foregroundStyle(Palette.soft)
+                        // Geheim: im Menü steht nur „Kopieren", kein „Senden an" (Menüs wie im System, Stefan, 31.12.2026, 01:06).
                         Text(freshToken).font(.system(size: 14, weight: .medium, design: .monospaced))
-                            .foregroundStyle(Palette.ink).textSelection(.enabled)
+                            .foregroundStyle(Palette.ink)
+                            .contextMenu { Button { UIPasteboard.general.string = freshToken; Haptics.notify(.success) } label: { Label(T("Kopieren"), systemImage: "doc.on.doc") } }
                         pill(T("Token kopieren"), key: "token", text: freshToken)
                     }
                     .padding(14).frame(maxWidth: .infinity, alignment: .leading)
@@ -279,9 +281,10 @@ struct ConnectorsNativeView: View {
                 }
                 if showPrompt, let prompt = data?.masterPrompt {
                     Text(prompt).font(.system(size: 13, weight: .regular, design: .monospaced))
-                        .foregroundStyle(Palette.soft).textSelection(.enabled)
+                        .foregroundStyle(Palette.soft)
                         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
                         .background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .textMenu(prompt)
                 }
             }
     }
