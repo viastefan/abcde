@@ -18,7 +18,9 @@ export default function Regie() {
       const unten = tasten.getBoundingClientRect().bottom - new DOMMatrixReadOnly(getComputedStyle(tasten).transform).m42 + window.scrollY;
       return karte.offsetTop >= unten + 14;
     };
+    const satt = () => [...document.querySelectorAll<HTMLElement>("[data-satt]")].some((x) => { const q = x.getBoundingClientRect(); return q.top < 84 && q.bottom > 64; });
     const lage = () => {
+      kopf.toggleAttribute("data-klar", satt()); // über einer satten Fläche hat das Glas eine klare Kante und nebelt den Abschnitt nicht ein
       const y = window.scrollY, h = window.innerHeight, breit = window.innerWidth > 820;
       // Abstand des Kopfs zum Seitenanfang statt scrollY: Chrome, Google-App und Bing am iPhone haben oben eine eigene Leiste und melden scrollY dort nicht immer ab null.
       kopf.toggleAttribute("data-oben", kopf.getBoundingClientRect().top - document.documentElement.getBoundingClientRect().top < 16);
