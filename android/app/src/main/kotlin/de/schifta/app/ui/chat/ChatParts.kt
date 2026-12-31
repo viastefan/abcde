@@ -97,7 +97,7 @@ fun MessageFiles(vm: MainViewModel, files: List<ChatFile>, place: GeoPoint?, min
         if (place != null) {
             FileRow(stringResource(R.string.place_shared), onLong) {
                 val at = String.format(Locale.ROOT, "%.6f,%.6f", place.lat, place.lng)
-                if (!Intents.openUrl(context, "geo:$at?q=$at")) Intents.openUrl(context, "https://www.google.com/maps/search/?api=1&query=$at")
+                if (!Intents.openUrl(context, "geo:$at?q=$at")) Intents.openUrl(context, "https://www.google.com/maps/search/?api=1&query=$at", ask = false)
             }
         }
         if (opening) CircularProgressIndicator(color = c.faint, strokeWidth = 2.5.dp, modifier = Modifier.size(20.dp))

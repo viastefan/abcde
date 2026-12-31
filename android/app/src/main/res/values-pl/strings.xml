@@ -693,4 +693,7 @@
     <string name="far_again">Spróbuj ponownie</string>
     <string name="far_open_settings">Otwórz ustawienia</string>
     <string name="nello_other">Inaczej</string>
+    <string name="leave_title">Opuszczasz Stundello</string>
+    <string name="leave_text">Strona otworzy się w przeglądarce:</string>
+    <string name="leave_go">Dalej</string>
 </resources>

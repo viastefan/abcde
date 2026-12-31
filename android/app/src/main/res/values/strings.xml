@@ -678,4 +678,7 @@
     <string name="far_again">Noch einmal versuchen</string>
     <string name="far_open_settings">Einstellungen öffnen</string>
     <string name="nello_other">Anders</string>
+    <string name="leave_title">Du verlässt Stundello</string>
+    <string name="leave_text">Die Seite öffnet sich im Browser:</string>
+    <string name="leave_go">Weiter</string>
 </resources>
