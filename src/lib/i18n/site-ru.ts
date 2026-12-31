@@ -928,7 +928,7 @@ export const SITE_RU: Dict = {
   "site.kontakt.h1": "Напишите нам. Отвечаем сами.",
   "site.kf.h2": "Ваш запрос.",
   "site.kf.name": "Имя",
-  "site.kf.firma": "Компания (необязательно)",
+  "site.kf.firma": "Компания, если есть",
   "site.kf.kontakt": "E-mail или телефон",
   "site.kf.team": "Сколько человек убирает у вас? (необязательно)",
   "site.kf.text": "Сообщение (необязательно)",
