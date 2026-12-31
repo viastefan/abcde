@@ -17,6 +17,9 @@ enum AppConfig {
     /// (ios/STORE.md, Abschnitt Tarif). Beim Bauen und Testen aus Xcode ist es an.
     static var planBooking: Bool { !isStoreBuild }
 
+    /// Kunstvolle QR-Codes (runde Punkte, Zeichen in der Mitte) statt der eckigen. Liest eine Kamera sie einmal schlecht: hier auf false.
+    static let qrArt = true
+
     /// Live-Stand der Web-App. Seit 28.12.2026 liegt sie unter stundello.com, www.stundello.de leitet dorthin weiter. Eine Weiterleitung
     /// verliert die Anmeldung (das Cookie gehört zur alten Adresse), darum immer die Adresse, die selbst antwortet.
     static let baseURL = URL(string: "https://stundello.com")!

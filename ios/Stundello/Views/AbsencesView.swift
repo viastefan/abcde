@@ -724,13 +724,15 @@ struct NewAbsenceSheet: View {
         return n >= sickFrom
     }
 
-    init(initialKind: String = "urlaub", sickFrom: Int = 0, onDone: @escaping () async -> Void) {
+    /// `day`: aus dem Kalender heraus steht der angetippte Tag schon drin (Stefan, 29.12.2026, 22:18).
+    init(initialKind: String = "urlaub", sickFrom: Int = 0, day: Date? = nil, onDone: @escaping () async -> Void) {
         self.onDone = onDone
         self.sickFrom = sickFrom
         _kind = State(initialValue: AbsenceKindPick(rawValue: initialKind) ?? .urlaub)
         // Krank heißt fast immer: ab heute.
-        _from = State(initialValue: initialKind == "krank" ? Calendar.current.startOfDay(for: Date()) : nil)
-        _to = State(initialValue: initialKind == "krank" ? Calendar.current.startOfDay(for: Date()) : nil)
+        let first = day.map { Calendar.current.startOfDay(for: $0) } ?? (initialKind == "krank" ? Calendar.current.startOfDay(for: Date()) : nil)
+        _from = State(initialValue: first)
+        _to = State(initialValue: first)
     }
 
     private var question: Text {

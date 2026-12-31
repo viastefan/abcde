@@ -44,9 +44,9 @@ Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen
 
 ## C. Schicht: Ende, Erinnerung, Nachgespräch (29.12. 00:15–00:17)
 - [x] C1 10 Minuten vor geplantem Ende erinnern, jedes Mal mit einem passenden Spruch aus einer großen Sammlung. → gebaut 31.12. (Mitteilung zehn Minuten vor dem Ende, 14 Sätze, eigener Schalter).
-- [ ] C2 Nach der Schicht jederzeit bewerten, mit Notizen und Auffälligkeiten. „Mit Nello besprechen": Nello kennt die Schicht schon und fragt nach.
+- [~] C2 Nach der Schicht jederzeit bewerten, mit Notizen und Auffälligkeiten. „Mit Nello besprechen": Nello kennt die Schicht schon und fragt nach. → Abgleich 31.12.: Am iPhone steht nach der Schicht „Abschließen" in der Tageskarte (Zustand und kurzer Text), „Mit Nello besprechen" im Plus-Menü. Offen: Nello kennt die Schicht und fragt von sich aus nach (Server, nicht live).
 - [~] C3 Früher aufhören als geplant: Nello fragt nach, immer mit fertigen Antworten zum Antippen. → Abgleich 31.12.: am iPhone gebaut (Blatt beim Beenden fragt mit fertigen Antworten, geht als `earlyReason` mit; `ShiftActions.swift`). Server nicht live.
-- [ ] C4 Fertig-Bildschirm ist langweilig. Die Kugel soll eingebettet sein, sich verformen und zum Haken werden. „Protokoll wird gesichert" hängt manchmal oder dauert zu lange.
+- [~] C4 Fertig-Bildschirm ist langweilig. Die Kugel soll eingebettet sein, sich verformen und zum Haken werden. „Protokoll wird gesichert" hängt manchmal oder dauert zu lange. → Abgleich 31.12.: Am iPhone fließt Nellos Kugel zum Haken (seit 26.12.). Offen: „Protokoll wird gesichert" hängt manchmal, am Gerät prüfen.
 - [ ] C5 Was sehen Admin und Mitglieder davon? Logik dafür einbauen.
 
 ## D. Nello
@@ -78,10 +78,10 @@ Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen
 - [x] E13 Beanstandungen: großer Knopf weg, das Plus reicht. Im Blatt Schreibfeld höher, Text darin kleiner. Knopf stand zuletzt oben (29.12. 18:43, 22:17). → gebaut 31.12. (große Taste weg, Unfall melden als ruhige Taste).
 - [x] E14 Marktplatz in Free immer ausblenden (29.12. 18:44). → 31.12.: Der Marktplatz ist in den Apps ganz aus (Schalter `marketInApp`), also auch in Free.
 - [ ] E15 Monatsplan: Zeiten in den Tagen zu eng (29.12. 18:45).
-- [ ] E16 Tipp auf einen Tag im Kalender: Termin, Einsatz oder Abwesenheit anlegen (29.12. 22:18).
+- [~] E16 Tipp auf einen Tag im Kalender: Termin, Einsatz oder Abwesenheit anlegen (29.12. 22:18). → 31.12.: iPhone: am gewählten Tag ein Plus mit „Einsatz planen" (Leitung) und „Abwesenheit eintragen" (alle), der Tag steht schon drin. Langes Drücken auf einen Tag plant wie bisher. „Termin" als eigene Art gibt es nicht. Ungesehen.
 - [ ] E17 Marktplatz: Putzkraft legt eigenen Stundenlohn fest. Stundenlohn-Logik auch im Konto besser (29.12. 16:45).
 - [~] E18 Kündigen-Knopf in der App. Die 30 % gehen an Apple (29.12. 12:14). → Abgleich 31.12.: iPhone hat „Plus/Ultra kündigen" in Mehr (I7). Offen: Android.
-- [ ] E19 Kunstvolle QR-Codes wie im Beispiel von designbysergio statt der normalen (29.12. 10:06).
+- [~] E19 Kunstvolle QR-Codes wie im Beispiel von designbysergio statt der normalen (29.12. 10:06). → 31.12.: iPhone: Ausweis-Karte zeigt den Code mit runden Punkten, weichen Augen und dem S in der Mitte (`QRArt`, Schalter `AppConfig.qrArt`). Die Raum-Schilder hatten das schon. Nicht mit einer Kamera getestet.
 - [ ] E20 Anmelden mit Google, Apple und Enjyn wie bei festag.app, dort im GitHub nachsehen (29.12. 12:09).
 
 ## F. Web-App am Rechner
@@ -149,14 +149,14 @@ Reihenfolge: Server und Web lokal mit Prüfskript, dann iPhone, dann Android.
 - [ ] K1 Website-Kopf: ein fließender Grund für Kopf und Bühne, Rosa dezent, unten unser Blau (03:18). `styles/site-ganz.css`, `.hero-fluss`. Lokal in Arbeit, nur hell.
 - [x] K2 Leere Seiten: kein 3D-Zeichen mehr bei Aufgaben, Kalender, Chat, Schlüssel; eingebettet wie bei Dokumente. Nur Gebäude bleiben 3D (03:23). iPhone.
 - [ ] K3 Alle 3D-Häuser und Grafiken besser machen (03:23).
-- [ ] K4 Stundenzettel: Lohn gleich mitrechnen, Stundenlohn, brutto und netto; auch auf „Heute" und immer nach dem Beenden einer Schicht bei der Reinigungskraft (03:20). Netto braucht Steuerklasse und Abgaben: nur als Schätzung mit Hinweis, Lohndaten nie an ein Sprachmodell.
+- [~] K4 Stundenzettel: Lohn gleich mitrechnen, Stundenlohn, brutto und netto; auch auf „Heute" und immer nach dem Beenden einer Schicht bei der Reinigungskraft (03:20). Netto braucht Steuerklasse und Abgaben: nur als Schätzung mit Hinweis, Lohndaten nie an ein Sprachmodell. → Abgleich 31.12.: iPhone zeigt brutto im Stundenzettel, auf „Heute" und nach dem Beenden. Netto ist gebaut, aber abgeschaltet, bis die Sätze bestätigt sind (eine falsche Lohnzahl ist schlimmer als keine).
 - [x] K5 Material bei der Reinigungskraft je Objekt zeigen: was dort ist (03:21). → steht im Code (geprüft 31.12.): das Schicht-Blatt zeigt am Objekt Putzmittel und Tücher (`OnSiteSection`).
 - [x] K6 Nur 1 Minute statt der 3-Stunden-Schicht gearbeitet: nachfragen, warum (03:22). Ist Punkt C „Früher fertig. Was war los?" im Plan. → Abgleich 31.12.: gebaut (siehe C3).
 - [x] K7 (siehe M49) Suche und Nello in einem Feld: im Suchfeld erscheint die Nello-Kugel; ein Tipp, und die Eingabe wirkt wie ein Gespräch mit Nello, mit Text, erledigt alles mit einem Klick (03:24).
 
 ## L. Neu am 30.12., 03:27–03:31
 - [x] L1 Schicht-Blatt (Einsatz antippen): die Aufgaben fehlen. Alles, was zur Schicht gehört, muss drinstehen; „Klos" steht in der Vorschau, aber nicht im Blatt (03:27). Dazu K5 Material am Objekt. → steht im Code (geprüft 31.12.): das Schicht-Blatt hat die Karte „Aufgaben" (`tasksCard`), auch mit dem, was nur der Server kennt.
-- [ ] L2 „Verdient"-Kennzeichen bei der Reinigungskraft besser, dezent, als Anreiz bei mehr (03:28).
+- [~] L2 „Verdient"-Kennzeichen bei der Reinigungskraft besser, dezent, als Anreiz bei mehr (03:28). → Abgleich 31.12.: „brutto verdient" steht dezent unter dem Betrag (Fertig-Bildschirm, Heute). Offen: Anreiz bei mehr.
 - [ ] L3 Leitung: Wo gebe ich eine erledigte Schicht frei? Dort auch sehen und nachfragen können: Meldungen, zu früh beendet, Standort passte oder nicht, Zeit passte oder nicht. Eine klare Bestätigung von Nello je Schicht: „alles gepasst" oder was nicht (03:29).
 - [ ] L4 Mit Nello über eine Schicht sprechen: was genau protokolliert ist, ob es Fehler oder Meldungen gab. Als fester Teil des Master-Prompts, sehr wichtig (03:29). Nur Protokoll-Daten, nie Krankheit oder Lohn.
 - [ ] L5 Live sehen, wenn ein Einsatz beendet wurde, auch wenn jemand früher hinfährt und anfängt; mit Bestätigung der Leitung und der Logik dahinter (03:31).
