@@ -467,6 +467,32 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
 
     suspend fun overview(): AdminOverview = call(AdminOverview.serializer(), "GET", "api/admin/overview")
 
+    // ── Nicht angetreten (/api/ausfall) ──────────────────────────────
+
+    suspend fun ausfall(): AusfallResponse = call(AusfallResponse.serializer(), "GET", "api/ausfall")
+
+    /** Wer jetzt einspringen könnte, beste Wahl zuerst. */
+    suspend fun coverChoices(id: String, email: String): List<CoverPerson> =
+        call(CoverResponse.serializer(), "GET", "api/ausfall", query = mapOf("ersatz" to id, "email" to email)).people
+
+    /** kommt | ersatz | entschuldigt | unentschuldigt | offen */
+    suspend fun decideAusfall(id: String, email: String, decision: String, comesAt: String? = null, to: String? = null) {
+        raw("PATCH", "api/ausfall", buildJsonObject {
+            put("id", id)
+            put("email", email)
+            put("decision", decision)
+            comesAt?.let { put("comesAt", it) }
+            to?.let { put("to", it) }
+        })
+    }
+
+    /** Eine Absage oder Abwesenheit genehmigen oder ablehnen, dort, wo sie gestellt wurde. */
+    suspend fun decideAsk(item: AusfallItem, yes: Boolean) {
+        val word = if (yes) "genehmigt" else "abgelehnt"
+        if (item.ask?.type == "absence") raw("PATCH", "api/absences", buildJsonObject { put("action", "decide"); put("id", item.ask.id); put("decision", word) })
+        else raw("PATCH", "api/schedule/request", buildJsonObject { put("id", item.id); put("email", item.email); put("decision", word) })
+    }
+
     // ── Chat (/api/chat) ────────────────────────────────────────────────
 
     suspend fun conversations(): ChatOverview = call(ChatOverview.serializer(), "GET", "api/chat")

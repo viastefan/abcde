@@ -122,7 +122,7 @@ struct KiEntry: Codable, Identifiable, Equatable {
         }
     }
     /// Die Zeile darunter: wer, wo, wann. Ohne Verweis der Satz des Servers.
-    var line: String {
+    @MainActor var line: String {
         guard let r = ref else { return title }
         let who = r.name.map { Who.shown($0, r.email) } ?? ""
         let day = r.date.flatMap { Fmt.date(fromDayKey: $0) }.map { Fmt.dayShort($0) } ?? ""

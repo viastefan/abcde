@@ -54,6 +54,7 @@ import de.schifta.app.core.Fmt
 import de.schifta.app.core.OverviewMember
 import de.schifta.app.core.ProfileResponse
 import de.schifta.app.core.ServerClock
+import de.schifta.app.ui.home.AusfallSection
 import de.schifta.app.ui.home.DayCard
 import de.schifta.app.ui.home.DayWell
 import de.schifta.app.ui.home.PlannedDayCard
@@ -116,6 +117,8 @@ fun OverviewScreen(
             Column(Modifier.padding(top = 12.dp, bottom = 12.dp)) { HomeHeader(vm, profile, onSettings, onInbox, plus = plus) }
         }
         // Reihenfolge wie auf dem iPhone: Heute, Aufgaben, Schnellzugriff, wer gerade arbeitet.
+        // Wer fehlt oder abgesagt hat, steht vor allem anderen (Stefan, 31.12.2026, 10:48).
+        item(key = "ausfall") { AusfallSection(vm) }
         item(key = "shift") { Column { ShiftSection(vm, onAddSite = { onArea(Area.OBJECTS) }, onSpecial = { onArea(Area.SPECIAL) }, onTasks = onTasks, onPlan = onPlan, onDayDone = { dayDone = it }); AvenBar(onAven, Modifier.padding(top = 10.dp)) } }
         if (!dayDone) item(key = "tasks") { Column(Modifier.padding(top = 22.dp)) { TasksPeek(vm, isLead = true, onTasks) } }
         item(key = "quick") {

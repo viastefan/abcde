@@ -49,6 +49,8 @@ import de.schifta.app.ui.components.CountBadge
 import de.schifta.app.ui.components.StatusDot
 import de.schifta.app.ui.components.TextKey
 import de.schifta.app.ui.components.VSpace
+import de.schifta.app.ui.home.StateTag
+import de.schifta.app.ui.home.TagTone
 import de.schifta.app.ui.home.appLocale
 import de.schifta.app.ui.theme.SunkGround
 import de.schifta.app.ui.theme.SunkMark
@@ -104,7 +106,7 @@ fun InboxScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false, onAre
         title = if (page) null else stringResource(R.string.tab_inbox),
         statusBarInset = !page,
     ) { inbox ->
-        if (inbox.notifications.isNotEmpty()) item(key = "head") { InboxHead(unread) }
+        if (inbox.notifications.isNotEmpty()) item(key = "head") { InboxHead(unread, inbox.notifications.filter { it.readAt == null }.mapNotNull { markOf(it)?.second }) }
         // „Alle gelesen" erscheint nur, wenn es etwas zu tun gibt.
         if (unread > 0) item(key = "all") { TextKey(stringResource(R.string.mark_all_read), { asking = true }) }
         if (inbox.notifications.isEmpty()) {
@@ -252,7 +254,7 @@ private fun NotificationRow(pack: List<AppNotification>, locale: Locale, onClick
             Icon(painterResource(icon), contentDescription = null, tint = c.ink, modifier = Modifier.padding(top = 1.dp).size(24.dp).alpha(if (unread) 1f else 0.55f))
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                n.level?.let { LevelTag(it) }
+                markOf(n)?.let { (text, tone) -> StateTag(stringResource(text), tone, Modifier.padding(bottom = 5.dp)) }
                 Row {
                     Text(n.title, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                     Spacer(Modifier.width(10.dp))
@@ -274,15 +276,29 @@ private fun NotificationRow(pack: List<AppNotification>, locale: Locale, onClick
     }
 }
 
-/** „Dringend" oder „Wichtig" über der Nachricht (Stefan, 26.12.2026, 17:13). */
-@Composable
-private fun LevelTag(level: String) {
-    val hot = level == "dringend"
-    val tone = if (hot) Schifta.colors.danger else Color(0xFFD9622B)
-    Text(
-        stringResource(if (hot) R.string.level_urgent else R.string.level_important), style = MaterialTheme.typography.labelLarge, color = tone, maxLines = 1,
-        modifier = Modifier.padding(bottom = 5.dp).clip(CircleShape).background(tone.copy(alpha = 0.13f)).padding(horizontal = 10.dp, vertical = 3.dp),
-    )
+/** Das farbige Wort über der Nachricht, dieselben Regeln wie `NoteMark` auf dem iPhone (Stefan, 31.12.2026, 11:20). Gelesen werden Art und Titel, die deutsch vom Server kommen. */
+private fun markOf(n: AppNotification): Pair<Int, TagTone>? {
+    val k = n.kind.orEmpty()
+    val head = n.title.lowercase()
+    if (k == "time.decision") when {
+        "freigegeben" in head -> return R.string.nm_released to TagTone.BLUE
+        "zurück" in head -> return R.string.nm_returned to TagTone.YELLOW
+        "korrigiert" in head -> return R.string.nm_corrected to TagTone.YELLOW
+    }
+    if (k in setOf("shift.done", "task.done", "room.done")) return R.string.nm_done to TagTone.GREEN
+    if (k == "shift.decision" && "nicht angetreten" in head) return R.string.au_missing to TagTone.RED
+    if (k.endsWith(".decision")) {
+        if ("abgelehnt" in head) return R.string.nm_rejected to TagTone.RED
+        if (listOf("genehmigt", "bestätigt", "verschoben", "freigegeben", "entschuldigt", "eingetragen", "angenommen").any { it in head }) return R.string.nm_approved to TagTone.BLUE
+    }
+    if (n.readAt != null && n.level == null) return null
+    if (k == "shift.start" && "noch nicht begonnen" in head) return R.string.nm_missing to TagTone.RED
+    if (k == "incident.new" || k == "note.damage" || "zahlung hat nicht geklappt" in (head + " " + n.body.lowercase())) return R.string.nm_risk to TagTone.RED
+    return when (n.level) {
+        "dringend" -> R.string.level_urgent to TagTone.YELLOW
+        "wichtig" -> R.string.level_important to TagTone.YELLOW
+        else -> null
+    }
 }
 
 /** Zeichen je Art, damit man auf einen Blick sieht, worum es geht (wie InboxView.swift). */
@@ -304,7 +320,7 @@ private fun face(kind: String?): Int {
 
 /** Kopf, weiß in die Seite eingelassen: wie viele neue es gibt, daneben das Zeichen in seiner Farbe geprägt. */
 @Composable
-private fun InboxHead(unread: Int) {
+private fun InboxHead(unread: Int, marks: List<TagTone> = emptyList()) {
     val c = Schifta.colors
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))) {
         SunkGround(Modifier.matchParentSize())
@@ -314,7 +330,13 @@ private fun InboxHead(unread: Int) {
                 if (unread == 0) stringResource(R.string.inbox_all_read) else pluralStringResource(R.plurals.inbox_new, unread, unread),
                 style = MaterialTheme.typography.headlineMedium, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
-            Text(stringResource(if (unread == 0) R.string.inbox_up_to_date else R.string.inbox_tap_hint), style = MaterialTheme.typography.bodyLarge, color = c.soft)
+            // Was wichtig ist, steht leicht gefärbt gleich im Kopf (Stefan, 31.12.2026, 10:49).
+            val red = marks.count { it == TagTone.RED }
+            val yellow = marks.count { it == TagTone.YELLOW }
+            if (red + yellow > 0) Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (red > 0) StateTag(stringResource(R.string.inbox_red, red), TagTone.RED)
+                if (yellow > 0) StateTag(stringResource(R.string.inbox_yellow, yellow), TagTone.YELLOW)
+            } else Text(stringResource(if (unread == 0) R.string.inbox_up_to_date else R.string.inbox_tap_hint), style = MaterialTheme.typography.bodyLarge, color = c.soft)
         }
     }
 }
