@@ -23,11 +23,6 @@ struct TeamView: View {
     private var busy: [Member] { present.filter(works) }
     private var rest: [Member] { present.filter { !works($0) }.sorted { (isLead($0) ? 0 : 1, $0.displayName) < (isLead($1) ? 0 : 1, $1.displayName) } }
     private var pending: [Member] { members.filter { $0.accessState == "ausstehend" } }
-    /// Den Inhaber entfernt niemand, andere Admins nur der Inhaber (Regel am Server): sonst stünde da eine Taste, die nie geht.
-    private func canEnd(_ m: Member) -> Bool {
-        guard state.lens == .admin, m.email.lowercased() != state.company?.company?.ownerEmail?.lowercased() else { return false }
-        return state.company?.isOwner == true || !isLead(m)
-    }
 
     /// Alle offenen Einladungen: angelegte Personen und reine Mail-Einladungen.
     private var waiting: [Invitation] {
@@ -83,8 +78,7 @@ struct TeamView: View {
             .task { await reload() }
             .onChange(of: showInvite) { _, on in if !on { Task { await reload() } } }
             .sheet(item: $ending) { m in
-                EndSheet(what: .member(email: m.email, name: m.displayName),
-                         heirs: present.filter { $0.email.lowercased() != m.email.lowercased() }.map { (email: $0.email, name: $0.displayName) }) { await reload() }
+                EndSheet(what: .member(email: m.email, name: m.displayName), heirs: state.heirs(of: m)) { await reload() }
                     .environmentObject(state)
                     .presentationDetents(Metrics.tall).schiftaSheet()
             }
@@ -148,7 +142,7 @@ struct TeamView: View {
             NavigationLink { PersonProfileView(member: m) } label: { content }.buttonStyle(PressStyle())
                 // Lange halten (nur Leitung): Zugang beenden, mit Vorschau auf die geplanten Einsätze (Stefan, 30.12.2026, 05:17).
                 .contextMenu {
-                    if canEnd(m) {
+                    if state.mayEnd(m) {
                         Button(role: .destructive) { ending = m } label: { Label(T("Zugang beenden"), systemImage: "person.badge.minus") }
                     }
                 }

@@ -132,7 +132,7 @@ struct ProofsSheet: View {
                     Text(T("Nachweise")).sheetTitle()
                     if !name.isEmpty { Text(name).font(Typo.body).foregroundStyle(Palette.soft).lineLimit(1) }
                 }
-                if let error {
+                if let error, !error.isEmpty {
                     Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(14)
                         .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -311,7 +311,7 @@ struct ProofAddSheet: View {
                     WrapRow(spacing: 8) { ForEach(arts, id: \.0) { a in PickChip(a.title, on: art == a.id) { pick(a.id) } } }
                     TextField(T("Name der Unterlage"), text: $title).submitLabel(.done).fieldStyle()
                 }
-                if let error {
+                if let error, !error.isEmpty {
                     Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(14)
                         .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))

@@ -129,7 +129,7 @@ struct FaceSheet: View {
         }
         .sheet(item: $studio) { s in
             // Das fertige Bild steht schon hier und geht gleich mit (A6).
-            AvatarStudio(make: s.make) { m in await save(["avatarMake": m], picture: PictureStore.now(AvatarArt.url(m, size: 512), side: 512)) ? nil : error ?? T("Das hat nicht geklappt") }.presentationDetents(Metrics.tall).schiftaSheet()
+            AvatarStudio(make: s.make) { m in await take(make: m) }.presentationDetents(Metrics.tall).schiftaSheet()
         }
     }
 
@@ -207,6 +207,14 @@ struct FaceSheet: View {
         return r?.me?.avatarMake ?? AvatarArt.random()
     }
 
+    /// Aus „Selbst gestalten": nil heißt gespeichert, sonst der Satz für dort. Hier steht er dann nicht noch einmal.
+    private func take(make m: AvatarMake) async -> String? {
+        if await save(["avatarMake": m], picture: PictureStore.now(AvatarArt.url(m, size: 512), side: 512)) { forget(); return nil }
+        let text = error ?? T("Das hat nicht geklappt")
+        error = nil
+        return text
+    }
+
     private func take(_ picked: PhotosPickerItem) async {
         defer { item = nil }
         guard let data = try? await picked.loadTransferable(type: Data.self), let img = UIImage(data: data)?.thumb(1800) else { error = T("Das Foto konnte nicht gelesen werden."); return }
@@ -238,7 +246,12 @@ struct FaceSheet: View {
             Haptics.notify(.success)
             await state.refreshCompany()
             return true
-        } catch { self.error = state.handle(error); Haptics.notify(.error); return false }
+        } catch {
+            let text = state.handle(error)
+            self.error = text.isEmpty ? nil : text
+            Haptics.notify(.error)
+            return false
+        }
     }
 }
 

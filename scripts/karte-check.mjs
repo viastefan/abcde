@@ -203,6 +203,29 @@ r = await post("zoe", "/api/archiv/nachweise", { action: "upload", art: "unterla
 r = await get("zoe", "/api/archiv/nachweise");
 step("Nach dem Foto ist sie da", r.data.verlangt?.[0]?.da === true);
 
+// ── Archiv mit Code per E-Mail (LOG = Protokoll des Prüf-Servers, dort steht der Code)
+if (process.env.LOG) {
+  const { readFileSync } = await import("node:fs");
+  const nummer = (await get("zoe", "/api/archiv")).data.number;
+  r = await post(null, "/api/archiv/offen", { action: "code", number: nummer });
+  step("Archiv: Code anfordern", r.status === 200);
+  let hit = null;
+  for (let i = 0; i < 20 && !hit; i++) { await new Promise((ok) => setTimeout(ok, 500)); hit = [...readFileSync(process.env.LOG, "utf8").matchAll(new RegExp(`\\[archiv\\] Prüfstand-Code für ${zoe}: (\\d{6})`, "g"))].pop(); }
+  step("Archiv: Code kommt an", Boolean(hit));
+  r = await post(null, "/api/archiv/offen", { action: "pruefen", number: nummer, code: "000000" });
+  step("Archiv: falscher Code abgelehnt", r.status === 403, r.data.error);
+  r = await post(null, "/api/archiv/offen", { action: "pruefen", number: nummer, code: hit?.[1] });
+  const ticket = r.data.ticket;
+  step("Archiv: richtiger Code öffnet", r.status === 200 && Boolean(ticket));
+  r = await post(null, "/api/archiv/offen", { ticket });
+  const n1 = r.data.nachweise?.find((x) => x.titel === "Gesundheitszeugnis");
+  step("Archiv zeigt den fotografierten Nachweis", Boolean(n1), r.data.nachweise?.map((x) => x.titel).join(", "));
+  r = await post(null, "/api/archiv/offen", { ticket, nachweis: n1?.id });
+  step("Archiv: Nachweis lädt als PDF", r.status === 200 && r.type.includes("pdf"));
+  r = await post(null, "/api/archiv/offen", { action: "pruefen", number: nummer, code: hit?.[1] });
+  step("Archiv: Code gilt nur einmal", r.status === 403);
+}
+
 // ── An deine Leitung (E12)
 r = await post("lena", "/api/agreements", { title: "Mein Wunsch", text: "Ich möchte künftig zwanzig Stunden arbeiten.", to: ada });
 step("Kraft wählt die Leitung", r.status === 201 && r.data.agreement.company.email === ada, r.data.agreement?.company?.email);

@@ -235,6 +235,9 @@ struct PersonProfileView: View {
     let member: Member
     /// Nur im Blatt (Tipp aufs Gesicht): ohne Leiste oben, die Höhe folgt dem Inhalt.
     var fit: FaceSheetFit? = nil
+    @Environment(\.dismiss) private var dismiss
+    @State private var ending = false
+    @State private var ended = false
 
     var body: some View {
         ScrollView {
@@ -257,6 +260,13 @@ struct PersonProfileView: View {
                 if state.lens == .admin, member.memberRole != "client", member.email.lowercased() != state.me?.email.lowercased() {
                     ProofsRow(person: member.email, name: member.displayName)
                 }
+                // Bisher nur über langes Halten in der Team-Liste zu finden. Der Tipp zeigt erst die Vorschau, beendet wird dort.
+                if fit == nil, state.mayEnd(member) {
+                    Button { Haptics.tap(); ending = true } label: {
+                        Text(T("Zugang beenden")).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressStyle())
+                }
             }
             .padding(.horizontal, Metrics.pagePadding)
             .padding(.top, fit == nil ? 8 : Metrics.gripSpace)
@@ -267,5 +277,9 @@ struct PersonProfileView: View {
         .pageBackground()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(fit == nil ? .automatic : .hidden, for: .navigationBar)
+        .sheet(isPresented: $ending, onDismiss: { if ended { dismiss() } }) {
+            EndSheet(what: .member(email: member.email, name: member.displayName), heirs: state.heirs(of: member)) { ended = true }
+                .environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet()
+        }
     }
 }
