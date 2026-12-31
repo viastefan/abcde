@@ -49,10 +49,12 @@ struct SettingsView: View {
                     appearanceRow
                     PushSettingsRow()
 
-                    SectionTitle(text: T("Standort")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
-                    LocationSettingCard(location: state.location)
-                    PlanBookCard()
-                    PlanCancelCard()
+                    // Auftraggeber haben keine Schichten, also auch keinen Standort dabei.
+                    if state.lens != .client {
+                        SectionTitle(text: T("Standort")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
+                        LocationSettingCard(location: state.location)
+                    }
+                    if state.company?.isOwner == true, state.lens == .admin { PlanSection() }
 
                     SectionTitle(text: T("Rechtliches und Hilfe")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
                     legalCard
@@ -378,6 +380,11 @@ struct SettingsView: View {
                     RowLabel(symbol: "checkmark.shield", title: T("Nello und Sprachmodell"), showsChevron: true).padding(.horizontal, 12)
                 }
                 .buttonStyle(PressStyle())
+                // Was über mich gespeichert ist, gab es nur im Browser (Prüfung 31.12.2026, 7.11).
+                NavigationLink { MyDataPage() } label: {
+                    RowLabel(symbol: "list.bullet.rectangle", title: T("Gespeicherte Daten"), showsChevron: true).padding(.horizontal, 12)
+                }
+                .buttonStyle(PressStyle())
                 AllPdfButton(row: true)
                 Button {
                     exportData()
@@ -487,9 +494,15 @@ struct LocationSettingCard: View {
     @EnvironmentObject private var state: AppState
     @State private var required = true
 
+    /// Scheitert das Speichern, springt der Schalter zurück und es steht da, warum. Vorher blieb er still auf dem falschen Stand.
     private func save(_ on: Bool) async {
-        _ = try? await state.api.raw("POST", "api/company", body: ["action": "update", "locationRequired": on])
-        await state.refreshCompany()
+        do {
+            _ = try await state.api.raw("POST", "api/company", body: ["action": "update", "locationRequired": on])
+            await state.refreshCompany()
+        } catch {
+            required = !on
+            state.notice = state.handle(error)
+        }
     }
 
     private var value: String {
@@ -515,10 +528,21 @@ struct LocationSettingCard: View {
     }
 }
 
-/// Konto löschen, in der App: Erklärung, Bestätigung mit der eigenen
-/// E-Mail, dann `POST /api/privacy` mit `action: "deleteAccount"`, `confirm`.
-/// Wer eine Firma führt, stellt einen Antrag (30 Tage, zurücknehmbar),
-/// alle anderen werden sofort gelöscht und abgemeldet.
+/// Tarif steht unter seiner eigenen Überschrift; vorher hingen Buchen und Kündigen unter „Standort" (31.12.2026).
+struct PlanSection: View {
+    @EnvironmentObject private var state: AppState
+    @ObservedObject private var shop = PlanShop.shared
+    private var paid: Bool { (state.company?.company?.tarif ?? "free") != "free" }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Metrics.headingGap) {
+            if shop.sells || paid { SectionTitle(text: T("Tarif")).padding(.top, Metrics.sectionGap - Metrics.headingGap) }
+            PlanBookCard()
+            PlanCancelCard()
+        }
+    }
+}
+
 /// Tarif kündigen direkt in der App (Stefan, 30.12.2026, 03:01: „Kündigen in der App muss gehen"). Nur für die Inhaberin einer Firma mit
 /// Plus oder Ultra. Gebucht wird in der App weiterhin nichts, gekündigt über denselben Weg wie im Web (`PATCH api/company/tarif`).
 struct PlanCancelCard: View {
@@ -564,6 +588,10 @@ struct PlanCancelCard: View {
     }
 }
 
+/// Konto löschen, in der App: Erklärung, Bestätigung mit der eigenen
+/// E-Mail, dann `POST /api/privacy` mit `action: "deleteAccount"`, `confirm`.
+/// Wer eine Firma führt, stellt einen Antrag (30 Tage, zurücknehmbar),
+/// alle anderen werden sofort gelöscht und abgemeldet.
 struct DeleteAccountSheet: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss

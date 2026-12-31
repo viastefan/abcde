@@ -3,7 +3,7 @@ import SwiftUI
 /// Wohin eine Nachricht führt (Stefan, 16.12.2026): ein Tipp bringt dich genau dorthin, wo es
 /// etwas zu tun gibt, aus den Nachrichten, von „Heute" und aus einer Push-Mitteilung.
 enum NoteTarget: Identifiable {
-    case site, siteAven, importSites, connectors, task, invite, plan, material, contracts, protection, forms, incidents, devices, inspections, documents, autopilot, objects, staff
+    case site, siteAven, importSites, connectors, task, invite, plan, material, contracts, protection, forms, incidents, devices, inspections, documents, autopilot, objects, staff, rewards, ideas
     case shift(ShiftTarget)
     case agreement(String)
     /// Eine beendete Schicht mit Prüfung und Protokoll: Schicht und Person.
@@ -61,6 +61,9 @@ extension AppState {
         else if k == "device.due" { noteTarget = .devices }
         else if k == "room.done" || k == "service.due" || k == "handover.note" { noteTarget = .objects }
         else if k.hasPrefix("ki.") { noteTarget = .connectors }
+        // Prämie angefragt oder bestätigt, Antwort auf einen Wunsch: vorher landete man nur in der Liste der Nachrichten.
+        else if k.hasPrefix("game") { noteTarget = .rewards }
+        else if k.hasPrefix("wish") || k == "team.reply" { noteTarget = .ideas }
         else if k.hasPrefix("market") { selectedTab = 0 }
         else { route(.inbox) }
     }
@@ -118,6 +121,8 @@ struct NoteSheets: ViewModifier {
                 case .autopilot: NavigationStack { PlanningView() }
                 case .objects: NavigationStack { ObjectsWithDue() }
                 case .staff: NavigationStack { StaffView() }
+                case .rewards: NavigationStack { RewardsView() }
+                case .ideas: NavigationStack { IdeasView() }
                 }
             }
             .environmentObject(state)

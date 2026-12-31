@@ -23,7 +23,7 @@ struct PlanBookCard: View {
         Group { if show {
             Card(rows: true) {
                 Button { Haptics.tap(); open = true } label: {
-                    RowLabel(symbol: "sparkles", title: T("Tarif"), value: TarifTag.word(plan), showsChevron: true).padding(.horizontal, 12)
+                    RowLabel(symbol: "creditcard", title: T("Tarif"), value: TarifTag.word(plan), showsChevron: true).padding(.horizontal, 12)
                 }
                 .buttonStyle(PressStyle())
             }

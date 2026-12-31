@@ -25,6 +25,10 @@ struct CompanyNativeView: View {
     @State private var mail = ""
     @State private var busy = false
     @State private var copied = false
+    /// Einladungs-Link des Auftraggebers, wenn die Mail nicht rausging.
+    @State private var shared: SharedFile?
+    /// Rechte ändern oder Zugang beenden fragt immer vorher.
+    @State private var asking: ApproveAsk?
     private struct Logo: Identifiable { let id = UUID(); let image: UIImage }
     private struct Ok: Decodable {}
     private struct Sent: Decodable { var mailSent: Bool?; var invitePath: String? }
@@ -101,6 +105,8 @@ struct CompanyNativeView: View {
                 post(["action": "update", "logoUrl": url])
             }.presentationDetents(Metrics.tall).schiftaSheet()
         }
+        .sheet(item: $shared) { ShareSheet(items: [$0.url]).presentationDetents([.medium, .large]) }
+        .approveSheet($asking)
         .task { await load() }
     }
 
@@ -199,7 +205,8 @@ struct CompanyNativeView: View {
                         }
                         Spacer(minLength: 0)
                         Menu {
-                            Button(T("Als Mitarbeiter führen")) { post(["action": "member.role", "email": c.email, "memberRole": "worker"]) }
+                            Button { asking = toTeam(c) } label: { Label(T("Als Mitarbeiter führen"), systemImage: "person.2") }
+                            Button(role: .destructive) { asking = goodbye(c) } label: { Label(T("Zugang beenden"), systemImage: "xmark.circle") }
                         } label: { Image(systemName: "ellipsis").font(.mark(16, .bold)).foregroundStyle(Palette.soft).frame(width: 44, height: 44) }.accessibilityLabel(T("Mehr"))
                     }
                     WrapRow(spacing: 8) {
@@ -225,6 +232,19 @@ struct CompanyNativeView: View {
         }.buttonStyle(PressStyle())
     }
 
+    private func toTeam(_ c: Member) -> ApproveAsk {
+        ApproveAsk(title: T("Als Mitarbeiter führen?"), name: c.displayName, email: c.email, line: T("Auftraggeber"),
+                   effects: [T("Sieht danach Team, Plan und Chat."), T("Die Objekte als Auftraggeber fallen weg.")], button: T("Ändern")) {
+            post(["action": "member.role", "email": c.email, "memberRole": "worker"])
+        }
+    }
+    private func goodbye(_ c: Member) -> ApproveAsk {
+        ApproveAsk(title: T("Zugang beenden?"), name: c.displayName, email: c.email, line: T("Auftraggeber"),
+                   effects: [T("Sieht ab sofort nichts mehr von deiner Firma."), T("Zurück geht es nur mit einer neuen Einladung.")], button: T("Zugang beenden")) {
+            post(["action": "member.remove", "email": c.email, "plan": ["mode": "cancel"]])
+        }
+    }
+
     private func invite() {
         guard let address = SiteGuest.clean(mail), !busy else { return }
         busy = true
@@ -232,7 +252,8 @@ struct CompanyNativeView: View {
             do {
                 let s: Sent = try await state.api.request("POST", "api/company", body: ["action": "invite", "email": address, "client": true])
                 Haptics.notify(.success)
-                state.notice = s.mailSent == true ? T("Einladung an %@ ist raus.", address) : T("Keine Mail verschickt. Teile den Beitritts-Code direkt.")
+                // Ohne Mail den Link teilen, nie den Beitritts-Code: mit dem käme der Auftraggeber als Mitarbeiter ins Team.
+                if s.mailSent != true, let u = absoluteURL(s.invitePath) { shared = SharedFile(url: u) } else { state.notice = T("Einladung an %@ ist raus.", address) }
                 mail = ""
                 await load()
             } catch { state.notice = state.handle(error) }

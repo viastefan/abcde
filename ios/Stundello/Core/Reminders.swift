@@ -286,7 +286,7 @@ struct PushSettingsRow: View {
     @State private var open = false
     var body: some View {
         Button { Haptics.tap(); open = true } label: {
-            Card(padding: 8) {
+            Card(rows: true) {
                 // Dieselbe Zeile wie alle anderen in „Mehr", nichts größer.
                 RowLabel(symbol: "bell.fill", title: T("Benachrichtigungen"), value: reminders.prefs.on && !reminders.denied ? T("An") : T("Aus"), showsChevron: true)
                     .padding(.horizontal, 12)

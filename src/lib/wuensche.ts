@@ -45,6 +45,8 @@ export type AppWish = {
 };
 
 const WURZEL = "tmax/app-wishes/";
+/** Ablage für Leute, die noch in keiner Firma sind. */
+export const OHNE_FIRMA = "frei";
 export const wunschPrefix = (cid: string) => `${WURZEL}${cid}/`;
 const pfad = (w: Pick<AppWish, "companyId" | "id">) => `${wunschPrefix(w.companyId)}${w.id}.json`;
 
@@ -65,11 +67,11 @@ export function schrittFuer(shape: WishShape | null, garantie: boolean): { schri
   return { schritt: garantie ? "angenommen" : "gesammelt" };
 }
 
-export async function neuerWunsch(company: Company, me: StoredUser, text: string, id: string): Promise<AppWish> {
+export async function neuerWunsch(company: Company | null, me: StoredUser, text: string, id: string): Promise<AppWish> {
   const garantie = garantieAktiv(company) && tarifIdOf(company) !== "free";
-  const shape = me.aiConsentAt ? await shapeWish(company.id, text) : null;
+  const shape = company && me.aiConsentAt ? await shapeWish(company.id, text) : null;
   const wish: AppWish = {
-    id, nr: wunschNr(id), companyId: company.id, email: me.email.toLowerCase(), name: me.name, text, shape,
+    id, nr: wunschNr(id), companyId: company?.id || OHNE_FIRMA, email: me.email.toLowerCase(), name: me.name, text, shape,
     tarif: tarifIdOf(company), garantie, status: "eingegangen", ...schrittFuer(shape, garantie), createdAt: new Date().toISOString(),
   };
   await putJson(pfad(wish), wish);
@@ -82,7 +84,7 @@ export async function neuerWunsch(company: Company, me: StoredUser, text: string
  */
 export async function neuesProblem(company: Company | null, me: StoredUser, text: string, technik: string, id: string): Promise<AppWish> {
   const wish: AppWish = {
-    id, nr: wunschNr(id), companyId: company?.id || "frei", email: me.email.toLowerCase(), name: me.name, text, art: "problem", technik: technik || undefined,
+    id, nr: wunschNr(id), companyId: company?.id || OHNE_FIRMA, email: me.email.toLowerCase(), name: me.name, text, art: "problem", technik: technik || undefined,
     shape: null, tarif: tarifIdOf(company), status: "eingegangen", schritt: "pruefung", createdAt: new Date().toISOString(),
   };
   await putJson(pfad(wish), wish);
@@ -90,13 +92,13 @@ export async function neuesProblem(company: Company | null, me: StoredUser, text
 }
 
 /** Antwort auf eine Rückfrage: anhängen und noch einmal prüfen. */
-export async function wunschErgaenzen(company: Company, me: StoredUser, id: string, text: string): Promise<AppWish | null> {
+export async function wunschErgaenzen(company: Company | null, me: StoredUser, id: string, text: string): Promise<AppWish | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
-  const alt = await getJson<AppWish>(`${wunschPrefix(company.id)}${id}.json`);
+  const alt = await getJson<AppWish>(`${wunschPrefix(company?.id || OHNE_FIRMA)}${id}.json`);
   if (!alt || alt.email !== me.email.toLowerCase() || alt.schritt !== "frage" || alt.status !== "eingegangen") return null;
   const ganz = `${alt.text}\n\nRückfrage: ${alt.antwort || ""}\nAntwort: ${text}`.slice(0, 4000);
   const garantie = garantieAktiv(company) && tarifIdOf(company) !== "free";
-  let shape = me.aiConsentAt ? await shapeWish(company.id, ganz) : null;
+  let shape = company && me.aiConsentAt ? await shapeWish(company.id, ganz) : null;
   // Höchstens eine Rückfrage: danach schaut ein Mensch.
   if (shape?.urteil === "frage") shape = { ...shape, urteil: "pruefen", antwort: undefined };
   return (await updateJson<AppWish>(pfad(alt), (cur) => (cur && cur.schritt === "frage"

@@ -2589,7 +2589,7 @@ export const APP_PL: Dict = {
   "tarif.free.f1": "Zadania, obchody i raporty",
   "tarif.free.f2": "Karty godzin i czat zespołu",
   "tarif.free.f3": "Monety, puchary i kamienie milowe",
-  "tarif.team.f0": "Wszystko z Free — bez ograniczeń",
+  "tarif.team.f0": "Wszystko z Free",
   "tarif.team.f1": "AI w cenie: zlecenia, zadania i wiadomości jednym zdaniem",
   "tarif.team.f2": "Życzenia wysyłasz prosto z aplikacji, AI odpowiada",
   "tarif.team.f3": "Dostępność i planowanie zleceń",

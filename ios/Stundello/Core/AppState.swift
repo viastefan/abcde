@@ -219,6 +219,10 @@ final class AppState: ObservableObject {
     }
 
     private func clearLocal() {
+        #if DEBUG
+        // Im Beispiel („Zustände") abmelden heißt nie, das echte Konto abmelden: beide teilen sich Anmeldung und Speicher.
+        if Szenen.aktiv != nil { return }
+        #endif
         api.clearCookies()
         ResponseCache.clear()
         Push.shared.forget()

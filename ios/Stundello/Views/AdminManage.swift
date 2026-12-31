@@ -503,8 +503,9 @@ struct InviteSheet: View {
     private var actions: some View {
         VStack(spacing: 4) {
             if let result {
-                if result.mailSent == false, let p = result.invitePath ?? result.path {
-                    main(T("Link teilen"), busy: false) { open(p) }
+                if result.mailSent == false {
+                    // Neue Leute kommen ohne Link zurück (`api/admin/members`): dann holt die Taste einen. Vorher stand da nur „Fertig".
+                    main(T("Link teilen"), busy: linking) { if let p = result.invitePath ?? result.path { open(p) } else { link() } }
                 } else {
                     main(T("Fertig"), busy: false) { dismiss() }
                 }
@@ -544,7 +545,10 @@ struct InviteSheet: View {
             do {
                 let a: InviteAnswer = try await state.api.request("POST", "api/company", body: ["action": "invite.link", "role": role, "site": site ?? ""])
                 if let p = a.path { open(p) }
-            } catch { self.error = error.localizedDescription }
+            } catch {
+                // Nach dem Einladen gibt es das Feld mit der Fehlerzeile nicht mehr, dann meldet es sich oben im Blatt.
+                if sent { state.notice = state.handle(error) } else { self.error = error.localizedDescription }
+            }
         }
     }
 
@@ -743,10 +747,12 @@ struct PayrollAdminView: View {
     @State private var month: String?
     @State private var loaded = false
     @State private var busy: String?
-    @State private var confirmApprove: WageLineItem?
     @State private var payFor: WageLineItem?
     @State private var exportURL: URL?
     @State private var message: String?
+    @State private var failed = false
+    @State private var exporting: String?
+    @State private var asking: ApproveAsk?
 
     private struct Ok: Decodable {}
     private var lines: [WageLineItem] { res?.lines?.items ?? [] }
@@ -757,11 +763,12 @@ struct PayrollAdminView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 monthBar
-                sumCard
+                if !failed { sumCard }
 
                 if let message { Text(message).font(.pt(15, .semibold)).foregroundStyle(Palette.live) }
 
                 if !loaded { SkeletonCards(count: 3, height: 110) }
+                else if failed { LoadFailed { Task { await load() } }.padding(.vertical, 40) }
                 else if lines.isEmpty { Card { Text(T("Für diesen Monat gibt es noch keine Zeiten.")).font(Typo.body).foregroundStyle(Palette.soft) } }
                 ForEach(lines) { l in lineCard(l) }
                 ProtectionLink()
@@ -796,10 +803,7 @@ struct PayrollAdminView: View {
         .pageTitle(T("Löhne"))
         .refreshable { await load() }
         .task { await load() }
-        .confirmationDialog(T("Lohn freigeben?"), isPresented: Binding(get: { confirmApprove != nil }, set: { if !$0 { confirmApprove = nil } }), titleVisibility: .visible) {
-            if let l = confirmApprove { Button("\(l.name ?? l.email): \(Money.eur(l.amount)) " + T("freigeben")) { act("approve", l) } }
-            Button(T("Abbrechen"), role: .cancel) {}
-        } message: { Text(T("Der Betrag wird eingefroren und die Person benachrichtigt.")) }
+        .approveSheet($asking)
         .confirmationDialog(T("Als ausgezahlt vermerken"), isPresented: Binding(get: { payFor != nil }, set: { if !$0 { payFor = nil } }), titleVisibility: .visible) {
             if let l = payFor {
                 Button(T("Überweisung")) { act("pay", l, method: "ueberweisung") }
@@ -843,11 +847,19 @@ struct PayrollAdminView: View {
         .background { SunkGround(radius: Metrics.cardRadius) }
     }
 
+    /// Kurzer Monat in der Sprache der App („Dez. 26"). Vorher standen hier feste deutsche Kürzel.
     private func label(_ m: String) -> String {
-        let p = m.split(separator: "-")
-        guard p.count == 2, let mo = Int(p[1]) else { return m }
-        let names = ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"]
-        return "\(names[max(0, min(11, mo - 1))]) \(p[0].suffix(2))"
+        guard let d = Fmt.date(fromDayKey: m + "-01") else { return m }
+        return d.formatted(.dateTime.month(.abbreviated).locale(Locale(identifier: L10n.shared.localeIdentifier))) + " " + String(m.prefix(4).suffix(2))
+    }
+
+    /// Vor der Freigabe steht da, was eingefroren wird (Regel: ein Blatt vor jeder Zustimmung).
+    private func approve(_ l: WageLineItem) -> ApproveAsk {
+        let m = month ?? res?.month ?? l.month ?? ""
+        return ApproveAsk(title: T("Lohn freigeben?"), name: l.name ?? l.email, email: l.email, line: Say.month(m),
+                          rows: [(T("Arbeitszeit"), hours(l.minutes ?? 0)), (T("Betrag"), Money.eur(l.amount))],
+                          effects: [T("Der Betrag wird eingefroren."), T("%@ bekommt Bescheid.", l.name ?? l.email)],
+                          warning: (l.shiftsOpen ?? 0) > 0 ? T("Noch nicht alle Schichten sind geprüft.") : nil, button: T("Freigeben")) { act("approve", l) }
     }
 
     private func statusPill(_ s: String?) -> some View {
@@ -896,7 +908,7 @@ struct PayrollAdminView: View {
                 HStack(spacing: 8) {
                     switch l.status {
                     case "offen":
-                        action(T("Freigeben"), filled: n == 0 && l.id == mainLine) { confirmApprove = l }
+                        action(T("Freigeben"), filled: n == 0 && l.id == mainLine) { asking = approve(l) }
                         if n > 0 { action(T("Ausgezahlt"), filled: l.id == mainLine) { payFor = l } }
                     default:
                         action(T("Zurücknehmen"), filled: false) { act("revoke", l) }
@@ -928,14 +940,16 @@ struct PayrollAdminView: View {
 
     private func exportButton(_ t: String, _ format: String) -> some View {
         Button {
+            Haptics.tap(); exporting = format
             Task {
+                defer { exporting = nil }
                 do { exportURL = try await state.api.download("GET", "api/admin/payroll/export", query: ["month": month ?? res?.month ?? "", "format": format], fallbackName: "lohn-export.\(format)") }
                 catch { state.notice = state.handle(error) }
             }
         } label: {
-            Text(t).font(.pt(15, .semibold)).foregroundStyle(Palette.smallKeyGlyph)
-                .padding(.horizontal, 15).frame(height: 38).background(Palette.smallKey, in: Capsule())
-        }.buttonStyle(PressStyle()).accessibilityLabel(T("Lohn-Export") + " " + t)
+            Group { if exporting == format { ProgressView().tint(Palette.ink) } else { Text(t) } }.font(.pt(15, .semibold)).foregroundStyle(Palette.smallKeyGlyph)
+                .padding(.horizontal, 15).frame(minWidth: 56).frame(height: 38).background(Palette.smallKey, in: Capsule())
+        }.buttonStyle(PressStyle()).disabled(exporting != nil).accessibilityLabel(T("Lohn-Export") + " " + t)
     }
 
     private func act(_ action: String, _ l: WageLineItem, method: String? = nil) {
@@ -955,7 +969,9 @@ struct PayrollAdminView: View {
     private func load() async {
         var q: [String: String] = [:]
         if let month { q["month"] = month }
-        if let r: PayrollResponse = try? await state.api.get("api/wages", query: q) { res = r; if month == nil { month = r.month } }
+        // Scheitert das Laden, nie „noch keine Zeiten" behaupten.
+        do { let r: PayrollResponse = try await state.api.get("api/wages", query: q); res = r; if month == nil { month = r.month }; failed = false }
+        catch { if !(error is CancellationError) { failed = true; state.handle(error) } }
         loaded = true
     }
 }
