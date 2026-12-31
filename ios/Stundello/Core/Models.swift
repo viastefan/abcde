@@ -798,6 +798,9 @@ struct OverviewPlan: Decodable, Equatable {
     var label: String?
 }
 
+/// Heute schon gearbeitet: daran sieht die App, ob jemand angetreten ist.
+struct OverviewShift: Decodable, Equatable { var startAt: String?; var endAt: String?; var label: String? }
+
 struct OverviewOpenTask: Decodable, Equatable {
     var id: String?
     var title: String?
@@ -809,6 +812,7 @@ struct OverviewMember: Decodable, Identifiable, Equatable {
     var memberRole: String?
     var active: OverviewActive?
     var todayPlan: LossyList<OverviewPlan>?
+    var todayShifts: LossyList<OverviewShift>?
     var openTasks: LossyList<OverviewOpenTask>?
 
     static func == (lhs: OverviewMember, rhs: OverviewMember) -> Bool {

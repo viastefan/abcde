@@ -17,7 +17,7 @@ import { belongsTo, entriesAt, shiftsAt } from "@/lib/workdata";
 
 /**
  * Nicht angetreten (lib/ausfall): rot ohne Absage, gelb mit Ansage.
- *   GET ?from&to            { lead, items, open }   Leitung: alle, sonst nur die eigenen
+ *   GET ?from&to            { lead, items, open }   Leitung: alle, sonst nur die eigenen (sonst: sieben Tage zurück, 45 voraus)
  *   GET ?ersatz=ID&email=   { people }              wer einspringen könnte (nur Leitung)
  *   PATCH { id, email, decision, comesAt?, to?, note? }
  *        Leitung: kommt | ersatz | entschuldigt | unentschuldigt | offen (Entscheidung zurücknehmen)
@@ -56,7 +56,7 @@ export async function GET(req: Request) {
 
   const today = berlinDateStr(new Date());
   const from = DATE.test(q.get("from") || "") ? q.get("from")! : addDays(today, -7);
-  const to = DATE.test(q.get("to") || "") ? q.get("to")! : today;
+  const to = DATE.test(q.get("to") || "") ? q.get("to")! : addDays(today, 45);
   if (to < from || addDays(from, 62) < to) return json({ error: "Bitte wähle einen gültigen Zeitraum (höchstens 62 Tage)." }, 400);
 
   let people: StoredUser[] = [me];

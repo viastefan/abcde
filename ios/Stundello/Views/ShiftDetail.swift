@@ -132,6 +132,7 @@ struct ShiftDetailSheet: View {
                     // Aufbau (Stefan, 26.12.2026, 10:58: „sieht wirklich alles kacke aus"): oben in einer blauen Karte Objekt, Zeit und Tag,
                     // darunter die eine Taste, dann was man tun kann, der Weg, wer dabei ist und was hier zählt.
                     if let e = entry { entryHeader(e) } else { header }
+                    if let e = entry { AusfallBanner(entry: e) }
                     if isLive, let active { liveCard(active) } else if canStart { startCard }
                     if !tasksHere.isEmpty || !serverTasks.isEmpty || (entry != nil && job != nil) { tasksCard }
                     if let e = detailEntry {

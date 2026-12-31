@@ -46,6 +46,7 @@ private struct AbsencesList: Decodable { var absences: [AbsenceEntry]? }
 /// eigenen Plan. Abwesenheiten stehen mit drin.
 struct CalendarNativeView: View {
     @EnvironmentObject private var state: AppState
+    @ObservedObject private var missing = AusfallStore.shared
     enum Mode: Int, CaseIterable {
         case list, day, week, month
         var title: String { switch self { case .list: return T("Liste"); case .day: return T("Tag"); case .week: return T("Woche"); case .month: return T("Monat") } }
@@ -63,6 +64,7 @@ struct CalendarNativeView: View {
     @State private var awayNew = false
     @State private var quickPlanning = false
     @State private var detail: ShiftTarget?
+    @State private var decide: AusfallItem?
     /// Wochenband: der Tag ganz links. Es läuft stufenlos weiter, statt Woche für Woche zu blättern (Stefan, 26.12.2026, 11:07).
     @State private var lead: String?
     /// Feiertage der Region (Tag → Name), je Jahr geladen.
@@ -105,10 +107,20 @@ struct CalendarNativeView: View {
         guard let m = a.member, let n = b.member, m.id != n.id else { return false }
         let x = a.entry, y = b.entry
         if x.request?.status == "offen" || y.request?.status == "offen" { return false }
+        // Fehlt nur einer von beiden, braucht er seine eigene Karte mit seiner Farbe.
+        if missing.item(x, m.email)?.tag != missing.item(y, n.email)?.tag { return false }
         let place = (x.label ?? x.title ?? "").lowercased()
         if place.isEmpty || place != (y.label ?? y.title ?? "").lowercased() { return false }
         if x.startTime != y.startTime || x.endTime != y.endTime { return false }
-        return (x.title ?? "") == (y.title ?? "") && (x.note ?? "") == (y.note ?? "") && (x.employerName ?? "") == (y.employerName ?? "")
+        // Steht die Arbeit nur bei einem dabei, ist es trotzdem dieselbe Schicht (Stefan, 31.12.2026, 11:16: zweimal Injoy untereinander).
+        func fits(_ a: String, _ b: String) -> Bool { a.isEmpty || b.isEmpty || a == b }
+        return fits(work(x), work(y)) && fits(x.note ?? "", y.note ?? "") && (x.employerName ?? "") == (y.employerName ?? "")
+    }
+
+    /// Was zu tun ist; steht dort nur das Objekt selbst, ist es leer.
+    private func work(_ e: ScheduleEntry) -> String {
+        let t = (e.title ?? "").trimmingCharacters(in: .whitespaces)
+        return t.lowercased() == (e.label ?? "").trimmingCharacters(in: .whitespaces).lowercased() ? "" : t
     }
 
     private func absences(on key: String) -> [AbsenceEntry] {
@@ -213,6 +225,7 @@ struct CalendarNativeView: View {
             NewAbsenceSheet(day: selected) { await load() }.presentationDetents(Metrics.tall).schiftaSheet()
         }
         .sheet(item: $detail) { ShiftDetailSheet(target: $0) }
+        .sheet(item: $decide, onDismiss: { Task { await load() } }) { AusfallSheet(item: $0).environmentObject(state).schiftaSheet() }
     }
 
     /// Welcher Zeitraum geladen ist: der Monat um das, was zu sehen ist.
@@ -343,7 +356,7 @@ struct CalendarNativeView: View {
         }
         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 58)
         // Nur der gewählte Tag trägt eine volle Fläche und der heutige eine zarte; alles andere steht frei.
-        .background { if isSel { RoundedRectangle(cornerRadius: 19, style: .continuous).fill(Palette.calm.gradient) } else if away { RoundedRectangle(cornerRadius: 19, style: .continuous).fill(Palette.danger.opacity(0.13)) } else if one != nil { RoundedRectangle(cornerRadius: 19, style: .continuous).fill(Palette.calm.opacity(0.18)) } else if isToday { RoundedRectangle(cornerRadius: 19, style: .continuous).fill(Palette.link.opacity(0.12)) } }
+        .background { if isSel { RoundedRectangle(cornerRadius: 19, style: .continuous).fill(Palette.calm.gradient) } else if missed(k) { RoundedRectangle(cornerRadius: 19, style: .continuous).fill(TagTone.red.fill) } else if away { RoundedRectangle(cornerRadius: 19, style: .continuous).fill(TagTone.yellow.fill.opacity(0.7)) } else if one != nil { RoundedRectangle(cornerRadius: 19, style: .continuous).fill(Palette.calm.opacity(0.18)) } else if isToday { RoundedRectangle(cornerRadius: 19, style: .continuous).fill(Palette.link.opacity(0.12)) } }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Fmt.dayLong(d) + (holidays[k].map { ", " + $0 } ?? "") + (items(on: k).isEmpty ? (done ? ", " + T("Erledigt") : "") : ", " + (cards(on: k).count == 1 ? T("1 Einsatz") : T("%d Einsätze", cards(on: k).count))))
         .accessibilityAddTraits(isSel ? [.isButton, .isSelected] : .isButton)
@@ -400,7 +413,10 @@ struct CalendarNativeView: View {
         .buttonStyle(PressStyle())
     }
 
-    private var awayMark: some View { RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Palette.danger.opacity(0.26)).frame(width: 18, height: 18) }
+    private var awayMark: some View { RoundedRectangle(cornerRadius: 6, style: .continuous).fill(TagTone.yellow.fill).frame(width: 18, height: 18) }
+    /// Rot heißt im ganzen Plan nur eines: ohne Absage nicht gekommen.
+    private var missMark: some View { RoundedRectangle(cornerRadius: 6, style: .continuous).fill(TagTone.red.ground.opacity(0.5)).frame(width: 18, height: 18) }
+    private func missed(_ k: String) -> Bool { missing.items.contains { $0.date == k && $0.missing && (filter == nil || $0.email == filter) } }
 
     /// Legende mit genau den Zeichen aus dem Raster. Wer welche Farbe hat, zeigen die Ringe oben
     /// in der Personen-Auswahl, darum hier keine zweite Namensreihe (Stefan, 15.12.2026).
@@ -416,6 +432,11 @@ struct CalendarNativeView: View {
             legendItem(T("Erledigt")) { Image(systemName: "checkmark").font(.mark(11, .black)).foregroundStyle(Self.doneInk) }
             Spacer(minLength: 6)
             legendItem(T("Abwesend")) { awayMark }
+            // Nur wenn im gezeigten Monat wirklich jemand gefehlt hat.
+            if monthDays.contains(where: { $0.map { missed(key($0)) } ?? false }) {
+                Spacer(minLength: 6)
+                legendItem(T("Gefehlt")) { missMark }
+            }
         }
         .padding(.horizontal, 12).frame(minHeight: 34)
     }
@@ -537,15 +558,17 @@ struct CalendarNativeView: View {
         ForEach(absences(on: k)) { a in
             HStack(spacing: 12) {
                 Image(systemName: a.kind == "krank" ? "cross.case.fill" : "airplane").font(.mark(16, .semibold)).foregroundStyle(Palette.link)
-                    .frame(width: 40, height: 40).background(Palette.calm.opacity(0.14), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                    .frame(width: 40, height: 40)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(AbsencesView.who(a, me: state.me?.email)).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                    Text(a.status == "offen" || a.status == "beantragt" ? T("Beantragt") : T("Abwesend")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+                    Text(T("Abwesend")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
                 }
                 Spacer(minLength: 0)
+                StateTag(text: a.status == "offen" || a.status == "beantragt" ? T("Ausstehend") : T("Genehmigt"), tone: .yellow)
             }
             .padding(8).padding(.trailing, 8)
-            .cardGround(20)
+            // Abwesend ist mit Ansage, also gelb.
+            .background(TagTone.yellow.wash, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
         ForEach(cards(on: k)) { g in
             if g.items.count > 1 { together(g.items) } else { row(g.items[0]) }
@@ -641,11 +664,11 @@ struct CalendarNativeView: View {
         }
     }
 
-    /// „Volker" oder „Volker, Anna +2".
+    /// „Volker", „Ich und Volker" oder „Ich, Volker +2".
     private func with(_ team: [CalMember]) -> String {
         let all = team.map(\.displayName)
-        let names = team.prefix(2).map { Who.short($0.displayName, $0.email, among: all) }.joined(separator: ", ")
-        return team.count > 2 ? names + " +\(team.count - 2)" : names
+        let names = team.prefix(2).map { Who.short($0.displayName, $0.email, among: all) }
+        return team.count > 2 ? names.joined(separator: ", ") + " +\(team.count - 2)" : names.joined(separator: " " + T("und") + " ")
     }
 
     /// Eine Karte für alle mit derselben Schicht. Jeder Name öffnet den Einsatz dieser Person, ein Tipp daneben den eigenen
@@ -654,7 +677,10 @@ struct CalendarNativeView: View {
         let me = (state.me?.email ?? "").lowercased()
         let mine = group.first { $0.member?.id == me } ?? group[0]
         let people = [mine] + group.filter { $0.id != mine.id }
-        return PlanFace(entry: mine.entry) {
+        var face = mine.entry
+        if work(face).isEmpty, let t = group.map({ work($0.entry) }).first(where: { !$0.isEmpty }) { face.title = t }
+        if (face.note ?? "").isEmpty { face.note = group.compactMap(\.entry.note).first { !$0.isEmpty } }
+        return PlanFace(entry: face, mark: missing.item(mine.entry, mine.member?.email)) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(people) { one in
@@ -678,29 +704,22 @@ struct CalendarNativeView: View {
 
     private func row(_ item: CalItem) -> some View {
         let team = mates(of: item)
-        return Button { detail = .entry(item.entry) } label: {
+        let mark = missing.item(item.entry, item.member?.email)
+        return Button { if let mark, isLead, mark.email != (state.me?.email ?? "").lowercased() { Haptics.tap(); decide = mark } else { detail = .entry(item.entry) } } label: {
             // Dieselbe Karte wie in der Liste (Stefan, 26.12.2026, 08:39); hier kommen Person, Firma und offene Anfrage dazu.
-            PlanFace(entry: item.entry) {
+            PlanFace(entry: item.entry, mark: mark) {
                 if item.member != nil || item.entry.employerName != nil || item.entry.request?.status == "offen" {
                     HStack(spacing: 8) {
                         if let m = item.member {
-                            Avatar(name: m.displayName, size: 24, email: m.email)
-                            Text(Who.shown(m.displayName, m.email)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                            // Zu zweit oder mehr: die Gesichter dicht beieinander, ich zuerst, dahinter „Ich und Volker"
+                            // (Stefan, 31.12.2026, 11:16: nie „mit", immer „und").
+                            let mail = (state.me?.email ?? "").lowercased(), crew = ([m] + team).filter { $0.id == mail } + ([m] + team).filter { $0.id != mail }
+                            HStack(spacing: -7) { ForEach(crew.prefix(3)) { p in Avatar(name: p.displayName, size: 24, email: p.email) } }
+                            Text(with(crew)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
                         }
                         if let c = item.entry.employerName { Text(c).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1) }
-                        // Zu zweit oder mehr: die Gesichter der anderen dicht dahinter, dazu ein ruhiges Wort.
-                        if !team.isEmpty {
-                            HStack(spacing: -7) {
-                                ForEach(team.prefix(3)) { m in Avatar(name: m.displayName, size: 24, email: m.email) }
-                            }
-                            .padding(.leading, 2)
-                            // Der Name statt „zu zweit": so steht da, mit wem (Stefan, 31.12.2026, 02:21).
-                            Text(T("mit %@", with(team))).font(.pt(14, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                                .padding(.horizontal, 9).frame(height: 24).background(Palette.picked, in: Capsule())
-                                .accessibilityLabel(T("Gemeinsam mit %@", team.map { Who.shown($0.displayName, $0.email) }.joined(separator: ", ")))
-                        }
                         Spacer(minLength: 0)
-                        if item.entry.request?.status == "offen" {
+                        if item.entry.request?.status == "offen", mark == nil {
                             Text(item.entry.request?.kind == "absage" ? T("Absage angefragt") : T("Verschieben angefragt")).font(.pt(14, .semibold)).foregroundStyle(Palette.send).lineLimit(1)
                         }
                     }
@@ -721,6 +740,7 @@ struct CalendarNativeView: View {
             }
         }
         if let res: AbsencesList = try? await state.api.get("api/absences") { absences = res.absences ?? [] }
+        await missing.load(state)
     }
 }
 

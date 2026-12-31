@@ -179,7 +179,7 @@ export async function PATCH(req: Request) {
   let decided = 0;
   let locked = 0;
   let own = 0;
-  const perPerson = new Map<string, { name: string; count: number }>();
+  const perPerson = new Map<string, { name: string; count: number; last?: string }>();
   for (const group of groups) {
     for (const shift of group.shifts) {
       if (!wanted.has(shift.id)) continue;
@@ -214,8 +214,9 @@ export async function PATCH(req: Request) {
           shift.approval.snapshot ? ` · ${shift.approval.snapshot.netMinutes} Min. netto · Prüfsumme ${shift.approval.digest?.slice(0, 16)}` : ""
         }${comment ? ` · Hinweis: ${comment}` : ""}`,
       );
-      const agg = perPerson.get(group.email) || { name: group.name, count: 0 };
+      const agg: { name: string; count: number; last?: string } = perPerson.get(group.email) || { name: group.name, count: 0 };
       agg.count += 1;
+      agg.last = shift.id;
       perPerson.set(group.email, agg);
     }
   }
@@ -249,6 +250,8 @@ export async function PATCH(req: Request) {
           decision === "freigegeben"
             ? `${user.name} hat ${agg.count} ${agg.count === 1 ? "Schicht" : "Schichten"} von dir freigegeben.`
             : `${user.name} hat ${agg.count} ${agg.count === 1 ? "Schicht" : "Schichten"} zurückgeschickt: „${comment}" Bitte ansehen und korrigieren.`,
+        // Ein Tipp öffnet die Schicht mit ihrem Stand und dem Protokoll.
+        ...(agg.last ? { ref: { type: "time" as const, id: agg.last, email: email.toLowerCase() } } : {}),
       });
     }
   }
