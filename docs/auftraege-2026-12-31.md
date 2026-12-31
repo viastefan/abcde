@@ -76,3 +76,6 @@
 - Aus den Bildern gesehen und gleich behoben: In „Wissen" war „Weiter mit: Sicher mit R…" abgeschnitten, der Satz bricht jetzt um. In „Team heute" stand der eigene Name, jetzt „Ich"; bei „Noch nicht im Einsatz" bekommen gleiche Vornamen den Buchstaben des Nachnamens.
 - Gesehen in hell und dunkel (zweiter Lauf): 93 Wissen, 54 Heute geplant (gleiche Zeit zusammengelegt), 36 Stundenzettel im neuen Blau, 67 Mehr, 30 Heute, 86 Firma mit der Regel „Start erst nach Unterschrift", 42 Profil mit Kreis statt Pfeil.
 - Live: Die Stände von 03:52 und 10:16 hat eine andere Sitzung veröffentlicht, nicht diese. Nach meinem Hochladen um 10:20 hat Vercel nichts gebaut (geprüft: letzter Bau ist cde53bed).
+- Anmelden, zweiter Blick (Szene 46, hell und dunkel): Die Apple-Fassung mit Kante zeigte in der Kapsel schwarze Striche. Jetzt weiße Taste, im Hellen mit weichem Schatten; Rechtshinweis mittig. So gesehen, passt.
+- Android: „Heute geplant" legt gleiches Objekt zur gleichen Zeit zu einer Zeile zusammen („Ich und Volker", ab drei „+n"), „Ich" statt „Du". Gebaut, Lint grün; kein Bild.
+- Nächster Durchgang „weniger ist mehr": Szenen 34 43 60 72 73 74 75 76 ansehen.
