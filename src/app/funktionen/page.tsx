@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
 import FunktionenIndex from "@/components/neu/FunktionenIndex";
 import Gesichter from "@/components/neu/Gesichter";
-import { Buehne, Karten, Kopf, Seite, Teil, seite as s } from "@/components/neu/Seite";
+import { Karten, Kopf, Seite, Teil, seite as s } from "@/components/neu/Seite";
 import Tagesfilm from "@/components/neu/Tagesfilm";
-import NeuRechner from "@/components/neu/NeuRechner";
 import Iphone from "@/components/site/Iphone";
-import SiteSchild from "@/components/site/SiteSchild";
 import { BRAND } from "@/lib/brand";
 import { getServerT } from "@/lib/i18n/server";
 import { MARKT_WEBSITE } from "@/lib/market-switch";
-import { signQr } from "@/lib/signs-qr";
 import { SITE_URL } from "@/lib/siteurl";
 
 export const metadata: Metadata = {
@@ -277,21 +274,17 @@ export default async function FunktionenPage() {
         <div className={s.regal}>
           {REGAL.map(([b, h, p]) => <article key={h}><h3>{t(h)}</h3><p>{t(p)}</p><div aria-hidden>{!b ? <><img data-frei src="/media/neu/geraete/sauger.webp" width={875} height={1655} alt="" loading="lazy" draggable={false} /><span data-schild><Gesichter wer={["Lena"]} size={34} /><span><b>Akku-Sauger</b>Lena · Praxis Dr. Sommer</span></span></> : <Iphone src={`/media/neu/app/handy-${b}.webp?v=6`} />}</div></article>)}
         </div>
-        <Karten karten={REST.map((k) => ({ h: t(`site.fs.${k}`), p: t(`site.fs.${k}.p`) }))} />
+        <Karten spalten={2} karten={REST.map((k) => ({ h: t(`site.fs.${k}`), p: t(`site.fs.${k}.p`) }))} />
       </Teil>
       <Teil h={t("site.neu.fk.buero")} hell={t("site.neu.fk.buero2")}>
-        {/* Das Video der alten Seite bleibt (Stefan, 31.12.2026), darunter das Fenster zum Ansehen. */}
+        {/* Das Video der alten Seite bleibt (Stefan, 31.12.2026). */}
         <video className={s.video} autoPlay muted loop playsInline preload="metadata" width={1600} height={900} poster="/media/buero/buero-desktop-poster.webp?v=11" aria-label="Stundello am Rechner im Büro: Heute, Plan, Team und Objekte">
           <source src="/media/buero/buero-desktop-m.mp4?v=11" type="video/mp4" media="(max-width: 860px)" />
           <source src="/media/buero/buero-desktop.mp4?v=11" type="video/mp4" />
         </video>
-        <Buehne hoch>
-          <NeuRechner titel={t("site.neu.fk.buero")} />
-        </Buehne>
       </Teil>
       <Teil h="Alle Funktionen." hell="Zehn Gruppen, je Funktion ein Satz." grau id="ki-steuerung"><FunktionenIndex gruppen={groups} /></Teil>
       <Teil h="Motivation, die man sieht." hell="Coins für gute Arbeit, dazu Pokale, Level und echte Prämien." id="spiel"><Karten spalten={4} karten={SPIEL} /></Teil>
-      <div className={s.schild}><SiteSchild qr={signQr(`${SITE_URL}/r/muster`)} /></div>
     </Seite>
   );
 }

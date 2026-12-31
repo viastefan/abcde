@@ -35,3 +35,8 @@
 @media (prefers-reduced-motion: no-preference) { .gespraech header::before { animation: m-feld 14s infinite cubic-bezier(.35, 1.15, .4, 1) both; } .gespraech header i { animation: m-farbe 14s calc((var(--n) - 4) * 3.5s) infinite both; } }
 @keyframes m-feld { 0%, 21% { transform: none; } 25%, 46% { transform: translateX(3.05em); } 50%, 71% { transform: translateX(6.1em); } 75%, 96% { transform: translateX(9.15em); } 100% { transform: none; } }
 @keyframes m-farbe { 0%, 21% { color: var(--f); } 25%, 96% { color: #b9b9c0; } 100% { color: var(--f); } }
+/* Kasten im Kasten (Stefan, 31.12.2026: „bei allen Containern das Margin verringern, die Texte darüber bleiben eingeschoben"): ringsum 6px, die Ecke innen ist um 6px kleiner als außen. */
+.bild { --rund: 22px; } .bild.bild > div { inset: 0 6px 6px; } .bild > div > div { height: 100%; border-radius: var(--rund); } .bild > div > :is(.monat, .gespraech) { overflow: hidden; } @media (max-width: 820px) { .bild { --rund: 20px; } }
+/* Unten nichts halb abgeschnitten: zwei ganze Zeilen in der Antwort, etwas mehr Höhe für den Kalender. */
+.bild.bild { aspect-ratio: 1.26; } .bild .gespraech { padding: 1.05em 1.15em .9em; } .bild .gespraech > p { margin-top: .75em; } .bild .karteAntwort { margin-top: .75em; } .bild .karteAntwort > div:last-child { display: none; }
+.bild > div > div:not(.monat, .gespraech) { display: flex; flex-direction: column; } .bild > div > div:not(.monat, .gespraech) > div:last-child { flex: 1; min-height: 0; height: auto; }

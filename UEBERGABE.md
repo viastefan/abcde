@@ -7,6 +7,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 ## Stand 31.12., mittags (fünfte Runde: Leiste, Gutschein, Reinigung, Kontakt, Tropfen; auf main, NICHT live)
 
+- **Kasten im Kasten (Regel, Stefan 31.12. mittags):** jeder innere Kasten hat ringsum nur **6px** zum äußeren, auch unten, Ecke innen 6px kleiner als außen (Handy 26/20, Rechner 28/22). Texte darüber bleiben eingerückt (26px, Handy 22px). Ausnahmen: Sprechblasen, Geräte, Eingabefelder, Nachbau der App-Schichtkarte. Unten keine halb abgeschnittenen Zeilen.
 - **Ganz oben blau, beim Scrollen weiß** (Stefan: „weiß, Liquid Glass wie der Header, nicht blau, blau nur oben, damit man den Übergang nicht sieht"). Das ersetzt die alte Regel „nie weiß". Der Kopf ist beim Scrollen am Handy weißes Glas (`#fff` oben, darunter 74 % mit Weichzeichner), die Leiste hat dasselbe Weiß. Menü offen: blau wie dessen Kopf.
 - **Ursache, warum es auf dem iPhone blau blieb** (WebKit-Quellcode, `LocalFrameView::fixedContainerEdges`, `Page::updateFixedContainerEdges`): Safari ab 26 liest die Farbe nur von festen Elementen über 10px Höhe, unser Streifen hatte 9px; und es liest nur neu, wenn ein festes Element dazukommt oder verschwindet, nie bei einem reinen Farbwechsel. Jetzt ist er 14px hoch (gemalt 9px) und wird bei jedem neuen Ton kurz aus- und eingehängt (`Leiste.tsx`).
 - **„Docs & Hilfe" steht nur noch unter Ressourcen** (Stefan): aus dem KI-Untermenü am Handy heraus (`KI_SUB`), im Fuß von „Hilfe" zu „Ressourcen" (`NeuFuss.tsx`).
@@ -20,6 +21,8 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - **Handy-Menü:** Suchfeld 36px, ganz rund, weißes Glas.
 - **Tropfen auf der Startseite** (`Verwandlung.tsx`): Reihum wächst einer groß, kleine Tropfen lösen sich und gehen in ihm auf, die anderen weichen aus. Nie zwei gleiche Fotos.
 - **Nello-Kasten:** alle Spalten ringsum rund, unten derselbe Abstand wie an den Seiten.
+- **Unterseiten gekürzt** (Stefan: „mit den Unterseiten weitermachen, teilweise weniger Inhalt"). Grundsatz: Dieselbe Karte steht nur noch auf einer Seite. KI ohne Rollen und Sicherheitskarten, „Ein Tag" am Handy zum Wischen; Sicherheit mit drei statt sechs Karten, Klauseln zum Aufklappen; Unternehmen ohne Grundsätze und Ablauf, Fakten zweispaltig; Vergleich ohne „Sechs Gründe"; Wechsel und Gebäudereinigung mit kompakten Karten; Garantie, Daten, Ablauf, Funktionen und Preise ohne doppelte Abschnitte. Das Video auf `/funktionen` bleibt.
+- **Karten mit Zeichen** liegen am Handy flach: Text links, Zeichen rechts (`seite.module.css`, `.karte:has(> .zeichen)`). Preise zeigen am Handy vier Punkte je Tarif, der Rest kommt mit „Alles ansehen".
 - **Safari hier prüfen:** `apt-get install gir1.2-webkit2-4.1 python3-gi python3-gi-cairo xvfb`, dann mit `python3.12` und WebKit2 eine Seite laden, messen und fotografieren. Damit war der Formularfehler genau nachzustellen.
 - **Offen:** auf Stefans iPhone ansehen, sobald es live ist. Live braucht ein neues Ja.
 

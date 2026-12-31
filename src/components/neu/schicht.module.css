@@ -1,7 +1,7 @@
 /* Schichtkarte der iPhone-App (SchichtKarte.tsx). 1em gibt die Umgebung vor. */
 @property --sek { syntax: "<integer>"; inherits: true; initial-value: 8; }
-.karte.karte { position: relative; box-sizing: border-box; width: 100%; padding: 1.25em; border-radius: 2.1em; background: #fff; box-shadow: var(--ruht, 0 2.4em 3.6em -2.2em rgb(20 40 110 / .5)); color: #141416; letter-spacing: -.02em; }
-.karte::before { content: ""; position: absolute; inset: .5em; border-radius: 1.65em; padding: .16em; background: linear-gradient(120deg, #a9e8bd, #dff6e5 30%, #7fdc9d 62%, #d3f3dc); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.karte.karte { position: relative; box-sizing: border-box; width: 100%; padding: 1.25em; border-radius: var(--rund, 2.1em); background: #fff; box-shadow: var(--ruht, 0 2.4em 3.6em -2.2em rgb(20 40 110 / .5)); color: #141416; letter-spacing: -.02em; }
+.karte::before { content: ""; position: absolute; inset: .5em; border-radius: calc(var(--rund, 2.1em) - .45em); padding: .16em; background: linear-gradient(120deg, #a9e8bd, #dff6e5 30%, #7fdc9d 62%, #d3f3dc); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 .karte > * { position: relative; }
 .karte header { display: flex; align-items: center; gap: .8em; } .karte header img { width: 2.9em; height: 2.9em; border-radius: .85em; object-fit: cover; } .karte header b { flex: 1; font-size: 1.22em; font-weight: 540; }
 .karte header i { width: .26em; height: .26em; margin-right: .75em; border-radius: 50%; background: #6d6d72; box-shadow: -.42em 0 #6d6d72, .42em 0 #6d6d72; }

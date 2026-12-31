@@ -5,12 +5,12 @@ import { SFlach } from "@/components/Logo";
 import g from "./seite.module.css";
 import s from "./sicher.module.css";
 
-/** Die Garantie als Urkunde: ein weißes Blatt, vier Klauseln, oben rechts das Siegel, das sich zuzieht. */
+/** Die Garantie als Urkunde: ein weißes Blatt, vier Klauseln zum Aufklappen (Stefan, 31.12.2026: „weniger Inhalt"), oben rechts das Siegel, das sich zuzieht. */
 export function Urkunde() {
   return (
     <article className={s.urkunde}>
       <h3>Dein Arbeitsprotokoll ist fälschungssicher.</h3>
-      <div>{GARANTIE_PARAGRAPHEN.map((x) => <section key={x.nr}><h4><span>{x.nr}</span> {x.title}</h4><p>{x.text}</p></section>)}</div>
+      <div>{GARANTIE_PARAGRAPHEN.map((x) => <details key={x.nr}><summary><h4><span>{x.nr}</span> {x.title}</h4><i aria-hidden /></summary><p>{x.text}</p></details>)}</div>
       <i className={s.siegel} aria-hidden><svg viewBox="0 0 120 120" fill="none"><circle cx="60" cy="60" r="60" /><circle data-lauf pathLength={1} cx="60" cy="60" r="30" transform="rotate(-90 60 60)" /></svg><SFlach /></i>
     </article>
   );

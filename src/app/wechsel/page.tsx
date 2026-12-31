@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
 import { getServerT } from "@/lib/i18n/server";
 import { SITE_URL } from "@/lib/siteurl";
-import { Kopf, Seite, Teil, seite as s } from "@/components/neu/Seite";
-import Mosaik, { type Stein } from "@/components/neu/Motive";
+import { Karten, Kopf, Seite, Teil, seite as s } from "@/components/neu/Seite";
 import Probe from "@/components/neu/Probe";
 import Zwanzig from "@/components/neu/Zwanzig";
 import Umzug from "@/components/neu/Umzug";
@@ -30,14 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Was mitkommt — die Arten des Import-Assistenten (ImportWizard.tsx). */
-const MOVES: ({ k: string } & Omit<Stein, "h">)[] = [
-  { k: "employees", m: "team", b: 3 },
-  { k: "sites", m: "objekte", b: 3 },
-  { k: "schedule", m: "monat" },
-  { k: "customers", m: "akte" },
-  { k: "tasks", m: "rundgang" },
-  { k: "times", m: "schicht", b: 6, quer: true },
-];
+const MOVES: [k: string, z: string][] = [["employees", "team"], ["sites", "objekte"], ["schedule", "kalender"], ["customers", "dokumente"], ["tasks", "aufgaben"], ["times", "uhr"]];
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -58,13 +50,13 @@ export default async function WechselPage() {
     <Seite ld={jsonLd}>
       <Kopf h1={h} grau={h2} satz={t("site.wx.lead")} mehr={<WechselTasten />}><Umzug /></Kopf>
       <Probe />
-      <Teil h={t("site.wx.moves.h2")} p={t("site.wx.moves.text")} grau><Mosaik steine={MOVES.map(({ k, ...m }) => ({ ...m, h: t(`site.wx.moves.${k}.h`), p: t(`site.wx.moves.${k}.p`) }))} /></Teil>
+      <Teil h={t("site.wx.moves.h2")} p={t("site.wx.moves.text")} grau><Karten karten={MOVES.map(([k, z]) => ({ z, h: t(`site.wx.moves.${k}.h`), p: t(`site.wx.moves.${k}.p`) }))} /></Teil>
       <Teil h={c} hell={c2 ? t("site.wx.check.h2").slice(c.length + 1) : undefined}>
         <Zwanzig><p>{t("site.wx.check.p1")} <span>{t("site.wx.check.p2")}</span></p></Zwanzig>
         <div className={s.spalten}>{[1, 2, 3].map((n) => <p key={n}><b>{t(`site.wx.steps.${n}.h`)}</b>{t(`site.wx.steps.${n}.p`)}</p>)}</div>
       </Teil>
       <Teil h={t("site.wx.honest.h2")} grau>
-        <Mosaik steine={(["laden", "spalten", "rueckweg"] as const).map((m, i) => ({ m, h: t(`site.wx.honest.${i + 1}.h`), p: t(`site.wx.honest.${i + 1}.p`) }))} />
+        <Karten karten={["dokumente", "wechsel", "freigabe"].map((z, i) => ({ z, h: t(`site.wx.honest.${i + 1}.h`), p: t(`site.wx.honest.${i + 1}.p`) }))} />
         <div className={`${s.mitte} ${s.tasten}`}><WechselTasten /></div>
       </Teil>
     </Seite>

@@ -31,14 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Bausteine für die Gebäudereinigung — nur, was im Produkt gebaut ist. */
-const BLOCKS: Omit<Stein, "h">[] = [
-  { m: "objekte", b: 3 },
-  { m: "plan", b: 3 },
-  { m: "rundgang" },
-  { m: "kunde" },
-  { m: "zettel" },
-  { m: "sprachen", b: 6, quer: true },
-];
+const BLOCKS: [n: number, m: Stein["m"]][] = [[2, "plan"], [4, "kunde"], [6, "sprachen"]];
 
 /** Uhrzeiten eines echten Ablaufs, Texte in site.gr.d1 bis d6. */
 const DAY = ["05:40", "06:00", "07:20", "09:45", "13:00", "16:30"];
@@ -86,7 +79,7 @@ export default async function GebaeudereinigungPage() {
         <Haus name={t("site.gr.d.h")} karten={(["vertretung", "schicht", "material", "rundgang", "kunde", "zettel"] as const).map((n) => <Grafik key={n} n={n} frei />)} tag={DAY.map((um, i) => ({ um, h: t(`site.gr.d${i + 1}.h`), p: t(`site.gr.d${i + 1}.p`) }))} />
         <div className={s.spalten}>{[1, 2, 3].map((n) => <p key={n}><b>{t(`site.gr.f${n}.b`)}</b>{t(`site.gr.f${n}.t`)}</p>)}</div>
       </Kopf>
-      <Teil h={t("site.gr.blocks.h2")} grau><Mosaik steine={BLOCKS.map((x, i) => ({ ...x, h: t(`site.gr.b${i + 1}.h`), p: t(`site.gr.b${i + 1}.p`) }))} /></Teil>
+      <Teil h={t("site.gr.blocks.h2")} grau><Mosaik steine={BLOCKS.map(([n, m]) => ({ m, h: t(`site.gr.b${n}.h`), p: t(`site.gr.b${n}.p`) }))} /></Teil>
       <div className={s.schild}><SiteSchild qr={signQr("https://www.stundello.de/r/muster")} /></div>
       <Teil h={t("site.gr.a.h")} grau>
         {/* eslint-disable-next-line @next/next/no-img-element */}

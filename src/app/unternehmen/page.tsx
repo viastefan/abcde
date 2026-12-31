@@ -5,8 +5,6 @@ import Ausweise from "@/components/neu/Ausweise";
 import { Kopf, Seite, Tasten, Teil, seite as s } from "@/components/neu/Seite";
 import Heimat, { type Halt } from "@/components/neu/Heimat";
 import h from "@/components/neu/heimat.module.css";
-import Mosaik, { type Stein } from "@/components/neu/Motive";
-import Reihen from "@/components/neu/Reihen";
 
 /**
  * Unternehmen (Stefan, 17.12.2026): wer Stundello baut, wie wir arbeiten, woher wir kommen.
@@ -39,24 +37,12 @@ const jsonLd = {
   about: { "@id": `${SITE_URL}/#organization` },
 };
 
-const GRUND: Stein[] = [
-  { m: "zwei", b: 3, h: "Persönliche Betreuung", p: "Entwicklung und Betreuung verantworten Stefan Dirnberger und Ramon Dehner persönlich. Anfragen landen nicht im Callcenter, sondern direkt bei den Verantwortlichen." },
-  { m: "frage", b: 3, h: "Nichts ohne dein Ja", p: "Nello schlägt vor, prüft Konflikte und wartet. Erst deine Freigabe macht einen Plan gültig." },
-  { m: "frankfurt", b: 3, h: "Daten in Deutschland", p: "Gehostet in Frankfurt, verarbeitet nach DSGVO. Löschen geht jederzeit." },
-  { m: "code", b: 3, h: "Kostenlos anfangen", p: "Der Einstieg ist kostenlos und ohne Demo-Termin möglich. Berechnet wird nur, wer im Einsatz arbeitet." },
-];
 const WEG: [jahr: string, h: string, p: string][] = [
   ["2018", "Entdecken", "Die ersten Websites und Software-Projekte für Betriebe."],
   ["2026", "Gründen", "Aus den Projekten wird Forma SI, gegründet am 1. Oktober 2026 in Bayern."],
   ["Heute", "Stundello", "Schichtplanung, Zeiten und Kontrolle für Reinigungsfirmen, als Web-App und als App fürs Handy."],
 ];
-const ABLAUF: [string, string, string][] = [
-  ["Starten", "", "Konto anlegen und das erste Objekt eintragen."],
-  ["Mitnehmen", "", "Team, Objekte und Pläne aus der alten App oder aus Excel einlesen lassen."],
-  ["Planen", "", "Ein Satz an Nello genügt. Der Plan steht, sobald du freigibst."],
-  ["Bleiben", "", "Wir entwickeln weiter. Updates sind in jedem Tarif enthalten."],
-];
-const FAKTEN: [string, string][] = [["Produkt", "Stundello"], ["Anbieter", "Forma SI"], ["Gründer", "Stefan Dirnberger"], ["Erfahrung", "seit 2018 in Web und Software"], ["Sitz", "Bayern"], ["Für wen", "Reinigungsfirmen und Betriebe mit wechselnden Einsatzorten"], ["Hosting", "Frankfurt, Deutschland"]];
+const FAKTEN: [string, string][] = [["Produkt", "Stundello"], ["Anbieter", "Forma SI"], ["Gründer", "Stefan Dirnberger"], ["Erfahrung", "seit 2018 in Web und Software"], ["Sitz", "Bayern"], ["Hosting", "Frankfurt, Deutschland"], ["Für wen", "Reinigungsfirmen und Betriebe mit wechselnden Einsatzorten"]];
 const HALTE: Halt[] = [
   { art: "bayern", wort: "Bayern", dazu: "Sitz und Team" },
   { art: "dach", wort: "DACH-Raum", dazu: "Deutschland, Österreich und die Schweiz sind unser Einzugsgebiet" },
@@ -75,8 +61,7 @@ export default function UnternehmenPage() {
       <Kopf h1="Das Unternehmen hinter Stundello." grau="Aus Bayern." satz="Stundello ist die Software für Schichtplanung, Zeiterfassung und Kontrolle in der Gebäudereinigung. Entwickelt und betreut von einem festen Team in Bayern, mit einem persönlichen Ansprechpartner für deinen Betrieb." tasten={[["/kontakt", "Mit uns sprechen"], ["#team", "Das Team"]]}>
         <Heimat halte={HALTE} />
       </Kopf>
-      <Teil h="Wie wir arbeiten." hell="Vier Grundsätze." grau><Mosaik steine={GRUND} /></Teil>
-      <Teil id="team">
+      <Teil id="team" grau>
         <div className={s.team}>
           <div>
             <h2>Hallo, wir sind Stundello.</h2>
@@ -87,9 +72,8 @@ export default function UnternehmenPage() {
           <Ausweise leute={LEUTE} />
         </div>
       </Teil>
-      <Teil h="Unsere Reise bisher." hell="Vom ersten Kundenprojekt bis zur eigenen Software." grau><ol className={h.reise}>{WEG.map(([j, k, p]) => <li key={j}><div><h3>{k}</h3><p>{p}</p></div><b>{j}</b></li>)}</ol></Teil>
-      <Teil h="Das Unternehmen" hell="im Überblick."><dl className={h.fakten}>{FAKTEN.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl></Teil>
-      <Teil h="So läuft es ab." hell="Vom Start bis zum Alltag." grau><Reihen zeilen={ABLAUF} /></Teil>
+      <Teil h="Unsere Reise bisher." hell="Vom ersten Kundenprojekt bis zur eigenen Software."><ol className={h.reise}>{WEG.map(([j, k, p]) => <li key={j}><div><h3>{k}</h3><p>{p}</p></div><b>{j}</b></li>)}</ol></Teil>
+      <Teil h="Das Unternehmen" hell="im Überblick." grau><dl className={h.fakten}>{FAKTEN.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl></Teil>
     </Seite>
   );
 }

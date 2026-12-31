@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
-import { Fragen, Karten, Kopf, Mehr, Seite, Teil } from "@/components/neu/Seite";
+import { Fragen, Karten, Kopf, Seite, Teil } from "@/components/neu/Seite";
 import Preise, { Rechnung } from "@/components/neu/Preise";
-import Wunsch from "@/components/neu/Wunsch";
 import { ABRECHNUNG_TX, PREIS_TX } from "@/lib/preis-texte";
 import { GARANTIE_TEXT } from "@/lib/garantie-text";
 import { GARANTIE_EUR, JAHR_BEZAHLTE_MONATE, STAFFEL_AB, TEAM_STAFFEL_EUR, ULTRA_STAFFEL_EUR, einstieg, euro } from "@/lib/tarif";
@@ -52,21 +51,18 @@ export default async function PreisePage() {
     <Seite ld={jsonLd}>
       <Kopf h1={punkt ? titel.slice(0, punkt) : titel} grau={punkt ? titel.slice(punkt + 1) : undefined} satz={t("site.preise.heroText")} />
       <Preise />
-      <Teil h={w.h.split(/(?<=\?) /)[0]} hell={w.h.split(/(?<=\?) /)[1]} p={`${w.p} ${euro(GARANTIE_EUR)} ${w.einmal}.`} grau>
-        <Wunsch />
-        <Mehr links={[["/garantie", w.mehr]]} />
-      </Teil>
-      <Teil h={tx("rH")}>
-        <Karten karten={[
+      <Teil h={tx("rH")} grau>
+        <Karten spalten={2} karten={[
           { z: "team", h: tx("r1h"), p: tx("r1") },
           { z: "geld", h: tx("r2h", { n: STAFFEL_AB }), p: tx("r2", { n: STAFFEL_AB, a: euro(TEAM_STAFFEL_EUR), b: euro(ULTRA_STAFFEL_EUR) }) },
           { z: "kalender", h: tx("r3h"), p: tx("r3", { a: euro(einstieg("team")), b: euro(einstieg("ultra")), m: JAHR_BEZAHLTE_MONATE }) },
+          { z: "wunsch", h: w.h, p: `${w.p} ${euro(GARANTIE_EUR)} ${w.einmal}.`, href: "/garantie" },
         ]} />
       </Teil>
-      <Teil h={x.h} p={x.p} grau id="abrechnung">
+      <Teil h={x.h} p={x.p} id="abrechnung">
         <Rechnung x={x} />
       </Teil>
-      <Fragen h={x.fh} fragen={x.f} />
+      <Fragen h={x.fh} fragen={x.f} grau />
     </Seite>
   );
 }

@@ -34,12 +34,12 @@ const steps = [
   {
     nr: "2",
     title: "In deiner KI eintragen",
-    text: "Als eigenen Konnektor in Claude oder ChatGPT. In Gemini unter Connected Apps, Custom apps: Google schaltet das gerade nach und nach frei, offiziell bisher nur in den USA.",
+    text: "Als eigenen Konnektor in Claude oder ChatGPT. In Gemini unter Custom apps, offiziell bisher nur in den USA.",
   },
   {
     nr: "3",
     title: "Anmelden und erlauben",
-    text: "Stundello öffnet sich, du meldest dich an und klickst auf Erlauben. Deine KI arbeitet direkt in deiner Firma: Einsätze planen, Aufgaben anlegen, Berichte erstellen. Jede Aktion läuft mit deinen Rechten und steht im Protokoll.",
+    text: "Stundello öffnet sich, du meldest dich an und klickst auf Erlauben. Fertig.",
   },
 ];
 
@@ -82,8 +82,8 @@ export default function KonnektorenPage() {
       </Teil>
       <Teil h="Deine Regeln." hell="Deine Schlüssel." grau>
         <Karten spalten={2} karten={[
-          { z: "schluessel", h: "Eigener KI-Schlüssel (BYOK)", p: "Für den eingebauten Assistenten kannst du in den Einstellungen deinen eigenen Anthropic-Schlüssel hinterlegen. Dann läuft die App-KI über dein Konto. Der Schlüssel wird serverseitig verwahrt und nie im Klartext angezeigt." },
-          { z: "kontrolle", h: "Sicher per Design", p: "Deine KI darf, was du darfst, nicht mehr. Widerruf mit einem Klick in den Einstellungen, ab dann ist die Verbindung getrennt. Jede Werkzeug-Aktion wird protokolliert und ist fälschungssicher verkettet." },
+          { z: "schluessel", h: "Eigener KI-Schlüssel (BYOK)", p: "Hinterlege deinen Anthropic-Schlüssel in den Einstellungen, dann läuft die App-KI über dein Konto. Er wird nie im Klartext angezeigt." },
+          { z: "kontrolle", h: "Sicher per Design", p: "Deine KI darf, was du darfst, nicht mehr. Ein Klick in den Einstellungen trennt die Verbindung." },
         ]} />
         <Mehr links={[["/sicherheit", "Sicherheit und Garantie"], ["/ki", "Nello"], ["/daten", "Wo deine Daten liegen"]]} />
       </Teil>
