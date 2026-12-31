@@ -658,9 +658,9 @@ html.dark { --color-danger: #ff8378; }
 /* Läuft: der Rand trägt die Farbe, die Fläche bleibt einfarbig. */
 .dc-card:not(.is-idle) {
   background: var(--dc-surface);
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--obj) 72%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, #1e9e55 72%, transparent); /* grün wie am iPhone, nie blau */
 }
-.dc-card.is-paused { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--obj) 30%, transparent); }
+.dc-card.is-paused { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-ink) 14%, transparent); }
 .dc-waves { display: none !important; }
 .dc-card .dc-go, .dc-card .dc-btns button.is-main, .dc-card .dc-chips button.is-on { background: var(--haupt, #4b9bf0); color: #fff; box-shadow: none; }
 .dc-card .dc-btns button, .dc-card .dc-chips button, .dc-card .dc-setup button { color: var(--color-ink); background: color-mix(in srgb, var(--color-ink) 7%, transparent); }
@@ -834,25 +834,36 @@ html .prob textarea { width: 100%; min-height: 120px; padding: 16px 18px; border
 .sc-key { font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; opacity: .82; margin-left: 2px; }
 .sc-key i { font-style: normal; transition: opacity .35s; } .sc-key i[data-off] { opacity: .28; }
 .sc-back { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 20px; background: rgb(0 0 0 / .34); animation: sc-auf .2s ease-out; }
-.sc { width: min(420px, 100%); padding: 22px; border-radius: 32px; background: var(--color-paper, #fff); color: var(--color-ink); text-align: center; animation: sc-hoch .34s cubic-bezier(.2, .9, .25, 1); }
-.sc header { display: flex; align-items: center; gap: 14px; text-align: left; }
-.sc .sc-who { flex: 1; min-width: 0; font-size: 15px; font-weight: 500; color: var(--color-soft); }
-.sc .sc-who b { display: block; overflow: hidden; font-size: 20px; font-weight: 700; letter-spacing: -.02em; color: var(--color-ink); white-space: nowrap; text-overflow: ellipsis; }
-.sc header button { display: grid; place-items: center; width: 40px; height: 40px; margin-right: -8px; border-radius: 99px; color: var(--color-ink); }
-.sc header button:hover { background: var(--color-fill); }
+.sc { width: min(380px, 100%); padding: 22px; border-radius: 32px; background: var(--color-paper, #fff); color: var(--color-ink); text-align: center; animation: nf-auf .34s cubic-bezier(.2, 1.2, .35, 1); }
+.dark :is(.sc, .nf) { background: #1b1c1f; }
+.sc header { display: grid; justify-items: center; gap: 2px; font-size: 15.5px; font-weight: 500; color: var(--color-soft); }
+.sc header b { max-width: 100%; margin-top: 12px; font-size: 21px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; color: var(--color-ink); }
 .sc-time { display: flex; align-items: baseline; justify-content: center; gap: 6px; margin-top: 26px; font-variant-numeric: tabular-nums; line-height: 1; }
 .sc-time b { font-size: clamp(64px, 20vw, 84px); font-weight: 800; letter-spacing: -.055em; }
 .sc-time span { min-width: 1.3em; font-size: 30px; font-weight: 700; letter-spacing: -.03em; text-align: left; color: var(--color-faint, #9a9ca0); }
 .sc-rule { display: flex; align-items: center; height: 20px; margin-top: 16px; }
 .sc-rule i { flex: 1; display: grid; place-items: center; } .sc-rule i::before { content: ""; width: 2px; height: 9px; border-radius: 2px; background: color-mix(in srgb, var(--color-ink) 13%, transparent); transition: height .25s, background .25s; }
-.sc-rule .is-q::before { height: 14px; } .sc-rule .is-on::before { background: var(--haupt, #1f7af0); } .sc-rule .is-now::before { height: 20px; background: var(--haupt, #1f7af0); }
+.sc-rule .is-q::before { height: 14px; } .sc-rule .is-on::before { background: #1e9e55; } .sc-rule .is-now::before { height: 20px; background: #1e9e55; }
 .sc-sub { margin-top: 14px; font-size: 16px; color: var(--color-soft); }
-.sc-go { display: grid; place-items: center; width: 100%; height: 50px; margin-top: 22px; border-radius: 99px; background: var(--haupt, #1f7af0); color: #fff; font-size: 17px; font-weight: 650; letter-spacing: -.01em; transition: transform .15s; }
-.sc-go:active { transform: scale(.98); }
+/* Beenden (EndClock): gleiche Karte, Zeit groß, Balken bis zum Geplanten, bei sehr kurzer Schicht vier Gründe. */
+.ec-time { margin-top: 20px; font-size: 44px; font-weight: 800; letter-spacing: -.045em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ec-bar { width: 168px; height: 6px; margin: 12px auto 0; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, var(--color-ink) 9%, transparent); } .ec-bar i { display: block; height: 100%; border-radius: 99px; background: #1e9e55; }
+.ec .sc-sub { margin-top: 10px; }
+.ec-why { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px; } .ec-why p { grid-column: 1 / -1; font-size: 15px; font-weight: 600; color: var(--color-danger); }
+.ec-why button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 6px 8px; border-radius: 16px; background: color-mix(in srgb, var(--color-ink) 7%, transparent); color: var(--color-ink); font-size: 15px; font-weight: 600; line-height: 1.15; transition: background .2s, transform .15s; }
+.ec-why button[aria-pressed="true"] { background: color-mix(in srgb, var(--color-ink) 17%, transparent); } .ec-why button:active { transform: scale(.97); } .ec-why svg { flex: none; }
+.ec-why + .nf-keys { margin-top: 14px; }
+/* Fenster in der Mitte: NativeConfirm.tsx und StartClock.tsx teilen sich die Tasten. */
+.nf-back { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 24px; background: rgb(0 0 0 / .34); animation: sc-auf .2s ease-out; }
+.nf { width: min(342px, 100%); padding: 26px 20px 20px; border-radius: 36px; background: color-mix(in srgb, var(--pg-card, #fff) 92%, transparent); -webkit-backdrop-filter: blur(26px) saturate(1.6); backdrop-filter: blur(26px) saturate(1.6); color: var(--color-ink); text-align: center; box-shadow: 0 24px 60px -18px rgb(0 0 0 / .4); animation: nf-auf .34s cubic-bezier(.2, 1.2, .35, 1); }
+.nf.is-android { border-radius: 30px; background: var(--pg-card, #fff); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.nf h2 { font-size: 20px; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; } .nf p { margin-top: 8px; font-size: 15.5px; font-weight: 500; line-height: 1.4; color: var(--color-soft); text-wrap: balance; }
+.nf-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 22px; }
+.nf-keys button { display: grid; place-items: center; min-height: 50px; padding: 6px 10px; border-radius: 99px; background: color-mix(in srgb, var(--color-ink) 8%, transparent); color: var(--color-ink); font-size: 16.5px; font-weight: 650; letter-spacing: -.01em; line-height: 1.15; transition: transform .15s; }
+.nf-keys button:active { transform: scale(.97); } .nf-keys button:disabled { opacity: .7; } .nf-keys .is-stop { background: #e0342a; color: #fff; } .nf-keys .is-go { background: #1e9e55; color: #fff; }
+@keyframes nf-auf { from { opacity: 0; transform: scale(1.1); } }
 @keyframes sc-auf { from { opacity: 0; } }
-@keyframes sc-hoch { from { opacity: 0; transform: translateY(18px) scale(.98); } }
-@media (max-width: 640px) { .sc-back { place-items: end center; padding: 0; } .sc { width: 100%; border-radius: 32px 32px 0 0; padding-bottom: calc(22px + env(safe-area-inset-bottom)); } @keyframes sc-hoch { from { transform: translateY(60%); } } }
-@media (prefers-reduced-motion: reduce) { .sc, .sc-back { animation: none; } .sc-key i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .sc, .sc-back, .nf, .nf-back { animation: none; } .sc-key i { transition: none; } }
 
 /* „Beenden" ist immer rot mit weißer Schrift (Stefan, 31.12.2026, 18:28), hell wie dunkel, in jeder Ansicht. */
 html:not(#s1):not(#s2):not(#s3) :is(.dc-card .dc-btns button.is-stop, .shift-pill.is-stop, .shift-dock .shift-ico.is-stop, .hv-stop) { background: #e0342a !important; background-image: none !important; color: #fff !important; box-shadow: none !important; }

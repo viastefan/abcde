@@ -408,7 +408,7 @@ private struct FormBuildSheet: View {
 
     var body: some View {
         FormSheet(title: T("Eigene Vorlage"), button: T("Anlegen"), ready: ready, busy: busy, error: error, go: send) {
-            FormHero(hint: T("Name, zum Beispiel Schlüssel-Übergabe"), text: $name)
+            FormHero(hint: T("Name"), text: $name)
             ForEach($fields) { $f in
                 Card(padding: 18) {
                     VStack(alignment: .leading, spacing: 12) {

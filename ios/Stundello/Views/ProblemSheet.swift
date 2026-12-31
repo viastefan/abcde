@@ -114,8 +114,7 @@ struct ProblemSheet: View {
                         .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                     }
                     TextField(problem.error == nil ? T("Schreib kurz, was passiert ist.") : T("Willst du etwas dazu sagen?"), text: $text, axis: .vertical)
-                        .lineLimit(4...10).font(.pt(17, .medium)).foregroundStyle(Palette.ink)
-                        .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading).padding(18).cardGround(26)
+                        .lineLimit(4...10).fieldStyle()
                     if let failed { Text(failed).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
                     Text(T("Mitgeschickt: Meldung, Version, Gerät.")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
                 }

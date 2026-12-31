@@ -787,15 +787,41 @@ struct CountPill: View {
     }
 }
 
-/// Eingabefeld: Fläche statt Rahmen.
+private struct OnTileKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    /// Der Inhalt liegt auf einer grauen Kachel (FormCard): Felder und Kapseln darauf sind dann weiß.
+    var onTile: Bool { get { self[OnTileKey.self] } set { self[OnTileKey.self] = newValue } }
+}
+
+/// Fläche für Felder und Kapseln: auf dem Grund grau, auf einer grauen Kachel weiß. So steht nie Grau auf Grau
+/// (Stefan, 31.12.2026, 22:50: „sieht Kacke aus, allgemein solche Eingabefelder besser machen, moderner").
+struct SoftFill: ShapeStyle {
+    func resolve(in environment: EnvironmentValues) -> Color { environment.onTile ? Palette.lift : Palette.fill }
+}
+
+/// Eingabefeld: Fläche statt Rahmen. Beim Schreiben hebt es sich hell mit einem weichen Schatten ab, nie mit einem blauen Rahmen.
+/// Ein Tipp irgendwo ins Feld setzt die Schreibmarke.
 struct FieldBackground: ViewModifier {
+    @FocusState private var writing: Bool
     func body(content: Content) -> some View {
         content
-            .font(Typo.body)
-            .foregroundStyle(Palette.ink)
-            .padding(.horizontal, 18)
-            .padding(.vertical, 16)
-            .background(Palette.fill, in: RoundedRectangle(cornerRadius: Metrics.fieldRadius, style: .continuous))
+            .font(.pt(17, .medium)).foregroundStyle(Palette.ink).tint(Palette.calm)
+            .focused($writing)
+            .padding(.horizontal, 18).padding(.vertical, 17)
+            .fieldGround(writing, radius: 20)
+            .onTapGesture { writing = true }
+    }
+}
+
+extension View {
+    /// Fläche eines Feldes, ruhig oder beim Schreiben angehoben.
+    func fieldGround(_ writing: Bool, radius: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        return background {
+            shape.fill(SoftFill()).overlay { shape.fill(Palette.lift).opacity(writing ? 1 : 0) }
+                .shadow(color: .black.opacity(writing ? 0.11 : 0), radius: 14, y: 5)
+        }
+        .contentShape(shape).animation(.easeOut(duration: 0.18), value: writing)
     }
 }
 

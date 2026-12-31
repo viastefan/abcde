@@ -44,7 +44,7 @@ import TeamDay from "./TeamDay";
 import { useWide } from "@/lib/use-wide";
 import { getActiveSite, setActiveSite, SITE_EVENT } from "@/lib/site-context";
 import Sheet from "./Sheet";
-import NativeConfirm from "./NativeConfirm";
+import EndClock from "./EndClock";
 import TwoLineHeading from "./TwoLineHeading";
 import TeamLive, { type TeamPerson } from "./TeamLive";
 import InfoChip, { ChipIcon } from "./InfoChip";
@@ -668,6 +668,7 @@ export default function HomeView({
      Server-Zeit, Offline-Warteschlange, Feierabend-Overlay). ─────── */
   const [cardBusy, setCardBusy] = useState<ShiftActionKind | null>(null);
   const [confirmStop, setConfirmStop] = useState(false);
+  const closeStop = useCallback(() => setConfirmStop(false), []);
   const [cardHint, setCardHint] = useState("");
   const [queueTick, setQueueTick] = useState(0);
   useEffect(() => {
@@ -701,11 +702,11 @@ export default function HomeView({
     return s.status === "done" ? null : s;
   }, [active, queueTick]);
 
-  async function cardAct(kind: ShiftActionKind) {
+  async function cardAct(kind: ShiftActionKind, early?: string) {
     if (!displayActive || cardBusy) return;
     setCardBusy(kind);
     setCardHint("");
-    const result = await runShiftAction(displayActive, kind);
+    const result = await runShiftAction(displayActive, kind, early);
     setCardBusy(null);
     if (!result.ok) setCardHint(result.error);
   }
@@ -1164,8 +1165,8 @@ export default function HomeView({
             {/* Statuszeile + DIREKTE AKTIONEN oben rechts (Stefan,
                 12.12.2026, 19:46 Uhr): Pause/Fortsetzen und Beenden
                 sitzen direkt in der Karte — ohne die Uhr-Ansicht zu
-                öffnen. Beenden öffnet erst den nativen Bestätigungs-
-                Dialog (NativeConfirm); Abbruch lässt die Schicht
+                öffnen. Beenden öffnet erst das Fenster in der
+                Mitte (EndClock); Abbruch lässt die Schicht
                 unverändert weiterlaufen. */}
             <span className="flex items-center gap-2 text-[14px] font-semibold tracking-tight text-soft">
               <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${displayActive.status === "paused" ? "bg-pause" : "animate-pulse bg-live"}`} aria-hidden />
@@ -1261,20 +1262,7 @@ export default function HomeView({
               <span className="mt-3 block text-[14px] font-semibold text-[#c81e1e]">{cardHint}</span>
             )}
           </span>
-          <NativeConfirm
-            open={confirmStop}
-            title="Schicht beenden?"
-            message="Die laufende Schicht wird beendet und gespeichert."
-            confirmLabel="Beenden"
-            cancelLabel="Abbrechen"
-            destructive
-            busy={cardBusy === "stop"}
-            onCancel={() => setConfirmStop(false)}
-            onConfirm={() => {
-              setConfirmStop(false);
-              void cardAct("stop");
-            }}
-          />
+          <EndClock open={confirmStop} shift={displayActive} plan={plan} onClose={closeStop} onEnd={(early) => { setConfirmStop(false); void cardAct("stop", early); }} />
         </section>
       )}
       {/* Paket ki: Übergabe vom letzten Einsatz am selben Objekt, bis gelesen. */}

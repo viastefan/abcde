@@ -93,10 +93,9 @@ struct SiteEditorSheet: View {
 
     private var addressField: some View {
         TextField(T("Adresse"), text: $address, prompt: Text(T("Adresse oder Firma suchen")).foregroundStyle(Palette.faint), axis: .vertical)
-            .font(Typo.body).foregroundStyle(Palette.ink).lineLimit(1...3).autocorrectionDisabled().submitLabel(.done)
+            .lineLimit(1...3).autocorrectionDisabled().submitLabel(.done)
             .focused($addressFocus)
-            .padding(.horizontal, 22).padding(.vertical, 21)
-            .cardGround().environment(\.onCard, true)
+            .fieldStyle()
             .onChange(of: address) { _, now in
                 // Die Eingabetaste schließt die Tastatur, statt eine Zeile anzufangen.
                 if now.contains("\n") { address = now.replacingOccurrences(of: "\n", with: ""); addressFocus = false }

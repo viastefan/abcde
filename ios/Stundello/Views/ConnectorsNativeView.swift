@@ -238,9 +238,7 @@ struct ConnectorsNativeView: View {
                     }
                 }
                 HStack(spacing: 10) {
-                    TextField(T("Name, z. B. Claude"), text: $newLabel)
-                        .padding(.horizontal, 14).padding(.vertical, 12)
-                        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    TextField(T("Name, z. B. Claude"), text: $newLabel).fieldStyle()
                     Button { Task { await createToken() } } label: {
                         Text(T("Erzeugen")).font(Typo.strong).foregroundStyle(Palette.smallKeyGlyph)
                             .padding(.horizontal, 16).padding(.vertical, 12)
@@ -285,9 +283,7 @@ struct ConnectorsNativeView: View {
                     }
                 } else {
                     SecureField(T("Anthropic-API-Schlüssel"), text: $byokKey)
-                        .textInputAutocapitalization(.never).autocorrectionDisabled()
-                        .padding(.horizontal, 14).padding(.vertical, 12)
-                        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .textInputAutocapitalization(.never).autocorrectionDisabled().fieldStyle()
                     Button { Task { await saveKey() } } label: {
                         Text(T("Speichern")).font(Typo.strong).foregroundStyle(Palette.smallKeyGlyph)
                             .padding(.horizontal, 18).padding(.vertical, 11)

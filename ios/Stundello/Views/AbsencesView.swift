@@ -782,9 +782,7 @@ struct NewAbsenceSheet: View {
                     }
                 }
                 if kind == .krank { sickNoteCard }
-                TextField(T("Notiz (optional)"), text: $note, axis: .vertical).lineLimit(2...8)
-                    .font(Typo.body).foregroundStyle(Palette.ink).padding(18)
-                    .cardGround(26).environment(\.onCard, true)
+                TextField(T("Notiz (optional)"), text: $note, axis: .vertical).lineLimit(1...8).fieldStyle()
                 if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 30).padding(.bottom, 8)

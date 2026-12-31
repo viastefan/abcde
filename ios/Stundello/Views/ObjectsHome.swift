@@ -360,7 +360,7 @@ struct ShiftMapPreview: View {
         // Der Name steht schon über der Karte, an der Nadel fehlt er deshalb. Während der Fahrt ist die Nadel in der Luft (`flying`).
         if let c = coordinate, !aloft { Annotation(site?.name ?? "", coordinate: c, anchor: .bottom) { GlassPin() }.annotationTitles(.hidden) }
         if live.on, stage != .rest || coordinate == nil {
-            if !aloft, let h = here { Annotation(T("Du"), coordinate: h.coordinate, anchor: .bottom) { me }.annotationTitles(.hidden) }
+            if !aloft, let h = here { Annotation(T("Ich"), coordinate: h.coordinate, anchor: .bottom) { me }.annotationTitles(.hidden) }
         } else if !aloft { UserAnnotation() }
     }
     private var me: some View {

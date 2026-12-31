@@ -128,6 +128,7 @@ enum Szenen {
             s.planAsMonth = true
             plan = [spaeter(-9, praxis, "08:00", "11:00"), spaeter(-7, buero, "07:30", "10:00"), spaeter(-3, praxis, "14:00", "18:00"), spaeter(0, praxis, "08:00", "11:00"), spaeter(1, kita, "06:00", "09:30"), spaeter(4, praxis, "08:00", "11:00")]
         case 117: plan = [heute("a", praxis, -4, 236)]
+        case 125, 126: plan = [heute("a", praxis, nr == 125 ? -62 : -171, nr == 125 ? 178 : 9)]
         case 111: plan = [spaeter(0, praxis, "08:00", "11:00")]
         case 112: plan = [spaeter(0, praxis, "08:00", "11:00")]; schichten = [laeuft(praxis, seit: 84)]
         case 109: plan = [spaeter(0, praxis, "23:00", "23:59")]

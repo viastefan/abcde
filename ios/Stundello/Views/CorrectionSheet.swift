@@ -6,6 +6,9 @@ struct CorrectionSheet: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
 
+    /// Welche Kachel gleich offen ist, für den Prüfstand.
+    var startOpen = ""
+
     private struct Gap: Decodable, Identifiable, Equatable {
         var date: String; var startTime: String; var endTime: String?; var label: String?
         var id: String { date + startTime + (label ?? "") }
@@ -60,7 +63,8 @@ struct CorrectionSheet: View {
     }
     private var worked: String { let m = max(0, gross - pause); return String(format: "%d:%02d", m / 60, m % 60) }
     private var ready: Bool { !reason.trimmingCharacters(in: .whitespaces).isEmpty && timeOK }
-    private func back(_ n: Int) -> Date { Calendar.current.date(byAdding: .day, value: -n, to: Date()) ?? Date() }
+    /// Was unter „Arbeitszeit" steht: die Stunden oder kurz, was nicht passt.
+    private var verdict: String { timeOK ? worked + " " + T("Std.") : gross > 960 ? T("Höchstens 16 Stunden") : ahead ? T("Liegt in der Zukunft") : T("Zeit prüfen") }
 
     var body: some View {
         FormSheet(title: T("Nachtragen"), button: T("Einreichen"), ready: ready, busy: busy, error: error, quiet: hearing, go: send) {
@@ -79,62 +83,35 @@ struct CorrectionSheet: View {
                 if let r = f.words("reason") { reason = r }
             }
             if !gaps.isEmpty {
-                WrapRow(spacing: 9) {
+                WrapRow(spacing: 8) {
                     ForEach(gaps) { g in
                         PickChip([Fmt.date(fromDayKey: g.date).map(name) ?? g.date, g.startTime, g.label ?? ""].filter { !$0.isEmpty }.joined(separator: " "), on: false) { take(g) }
                     }
                 }
             }
-            FormCard {
-                FormRow(id: "day", symbol: "i3d-kalender", title: T("Tag"), value: name(day), open: $open) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        WrapRow(spacing: 8) {
-                            ForEach(0..<3, id: \.self) { n in
-                                PickChip(n == 0 ? T("Heute") : n == 1 ? T("Gestern") : T("Vorgestern"), on: Calendar.current.isDate(day, inSameDayAs: back(n))) { day = back(n) }
+            VStack(spacing: 8) {
+                DayPick(day: $day, open: $open)
+                TimeBlock(from: $from, to: $to, pause: $pause, worked: verdict, fits: timeOK, open: $open)
+                if !state.sites.isEmpty {
+                    FormCard {
+                        FormRow(id: "site", symbol: "i3d-objekte", title: T("Objekt"), value: site.isEmpty ? T("Ohne") : site, open: $open) {
+                            WrapRow(spacing: 8) {
+                                PickChip(T("Ohne"), on: site.isEmpty) { site = "" }
+                                ForEach(state.sites) { s in PickChip(title: s.name, on: site == s.name, go: { site = s.name }) { SitePhotoBadge(name: s.name, size: 28).padding(.leading, -8) } }
                             }
                         }
-                        // Feste Höhe und keine Mitbewegung: der Kalender rechnete beim Aufklappen in jedem Bild neu und ruckelte.
-                        DatePicker("", selection: $day, in: ...Date(), displayedComponents: .date).datePickerStyle(.graphical).labelsHidden().tint(Palette.switchOn)
-                            .frame(maxWidth: .infinity).frame(height: 340, alignment: .top)
-                            .transaction { $0.animation = nil }
                     }
                 }
-                FormRow(id: "time", symbol: "i3d-uhr", title: T("Uhrzeit"), value: CorrectionSheet.text(from) + "–" + CorrectionSheet.text(to), open: $open) {
-                    HStack(spacing: 12) {
-                        DatePicker("", selection: $from, displayedComponents: .hourAndMinute).labelsHidden()
-                        Text(T("bis")).font(Typo.body).foregroundStyle(Palette.soft)
-                        DatePicker("", selection: $to, displayedComponents: .hourAndMinute).labelsHidden()
-                    }
-                }
-                FormRow(id: "pause", symbol: "i3d-sanduhr", title: T("Pause"), value: pause == 0 ? T("Ohne") : "\(pause) min", open: $open) {
-                    WrapRow(spacing: 8) { ForEach([0, 15, 30, 45, 60], id: \.self) { p in PickChip(p == 0 ? T("Ohne") : "\(p) min", on: pause == p) { pause = p } } }
-                }
-                if !state.sites.isEmpty {
-                    FormRow(id: "site", symbol: "i3d-objekte", title: T("Objekt"), value: site.isEmpty ? T("Ohne") : site, open: $open) {
-                        WrapRow(spacing: 8) {
-                            PickChip(T("Ohne"), on: site.isEmpty) { site = "" }
-                            ForEach(state.sites) { s in PickChip(title: s.name, on: site == s.name, go: { site = s.name }) { SitePhotoBadge(name: s.name, size: 28).padding(.leading, -8) } }
-                        }
-                    }
-                }
-                HStack {
-                    Text(T("Arbeitszeit")).font(Typo.strong).foregroundStyle(Palette.ink)
-                    Spacer(minLength: 8)
-                    Text(timeOK ? worked + " " + T("Std.") : gross > 960 ? T("Höchstens 16 Stunden") : ahead ? T("Liegt in der Zukunft") : T("Zeit prüfen"))
-                        .font(Typo.strong).foregroundStyle(timeOK ? Palette.ink : Palette.danger)
-                }
-                .padding(.horizontal, 22).frame(minHeight: 56)
-                FormRow(id: "why", symbol: "i3d-chat", title: T("Grund"), value: reason, missing: reason.isEmpty, open: $open) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        WrapRow(spacing: 8) { ForEach(reasons, id: \.self) { r in PickChip(r, on: reason == r) { reason = r } } }
-                        TextField(T("Eigener Grund"), text: $reason, axis: .vertical).lineLimit(2...8).fieldStyle()
-                    }
-                }
+            }
+            VStack(alignment: .leading, spacing: 12) {
+                Text(T("Grund")).sectionHead()
+                WrapRow(spacing: 8) { ForEach(reasons, id: \.self) { r in PickChip(r, on: reason == r) { reason = r } } }
+                TextField(T("Eigener Grund"), text: $reason, axis: .vertical).lineLimit(1...8).fieldStyle()
             }
             if !sent.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(T("Deine Nachträge")).sectionHead()
-                    FormCard {
+                    FormList {
                         ForEach(sent) { c in
                             HStack(spacing: 12) {
                                 VStack(alignment: .leading, spacing: 2) {
@@ -152,6 +129,7 @@ struct CorrectionSheet: View {
                 }
             }
         }
+        .onAppear { if !startOpen.isEmpty { open = startOpen } }
         .task {
             guard let r: Listing = try? await state.api.get("api/corrections") else { return }
             let me = (state.me?.email ?? "").lowercased()
@@ -165,7 +143,7 @@ struct CorrectionSheet: View {
         from = CorrectionSheet.clock(g.startTime)
         if let e = g.endTime, !e.isEmpty { to = CorrectionSheet.clock(e) }
         site = state.sites.first { $0.name.caseInsensitiveCompare(g.label ?? "") == .orderedSame }?.name ?? ""
-        open = "why"
+        open = ""
     }
 
     private func send() {
@@ -193,6 +171,8 @@ struct TimeFixSheet: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
     let shift: Shift
+    /// Welche Kachel gleich offen ist, für den Prüfstand.
+    private let startOpen: String
     private struct Ok: Decodable {}
 
     @State private var from: Date
@@ -200,12 +180,13 @@ struct TimeFixSheet: View {
     @State private var pause: Int
     @State private var site: String
     @State private var reason = ""
-    @State private var open = "time"
+    @State private var open: String
     @State private var busy = false
     @State private var error: String?
 
-    init(shift: Shift) {
-        self.shift = shift
+    init(shift: Shift, startOpen: String = "") {
+        self.shift = shift; self.startOpen = startOpen
+        _open = State(initialValue: startOpen)
         _from = State(initialValue: shift.startDate ?? Date())
         _to = State(initialValue: shift.endDate ?? Date())
         _pause = State(initialValue: TimeFixSheet.minutes(shift.breakMs()))
@@ -242,6 +223,7 @@ struct TimeFixSheet: View {
         return begin != TimeFixSheet.floor(a) || end != TimeFixSheet.floor(b) || pause != TimeFixSheet.minutes(shift.breakMs()) || site != (shift.label ?? "")
     }
     private var ready: Bool { reason.trimmingCharacters(in: .whitespaces).count >= 3 && timeOK }
+    private var verdict: String { timeOK ? Money.hours(net) : gross > 960 ? T("Höchstens 16 Stunden") : ahead ? T("Liegt in der Zukunft") : T("Zeit prüfen") }
     private var pauses: [Int] { Array(Set([0, 15, 30, 45, 60, TimeFixSheet.minutes(shift.breakMs())])).sorted() }
     private var reasons: [String] { [T("Beenden vergessen"), T("Starten vergessen"), T("Akku leer"), T("Kein Netz")] }
     private var place: String { [(shift.label ?? "").isEmpty ? T("Ohne Objekt") : shift.label ?? "", shift.startDate.map { Fmt.dayShort($0) } ?? ""].filter { !$0.isEmpty }.joined(separator: ", ") }
@@ -257,35 +239,21 @@ struct TimeFixSheet: View {
                         .background(TagTone.yellow.wash, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
             }
-            FormCard {
-                FormRow(id: "time", symbol: "i3d-uhr", title: T("Uhrzeit"), value: CorrectionSheet.text(from) + "–" + CorrectionSheet.text(to), open: $open) {
-                    HStack(spacing: 12) {
-                        DatePicker("", selection: $from, displayedComponents: .hourAndMinute).labelsHidden().accessibilityLabel(T("Anfang"))
-                        Text(T("bis")).font(Typo.body).foregroundStyle(Palette.soft)
-                        DatePicker("", selection: $to, displayedComponents: .hourAndMinute).labelsHidden().accessibilityLabel(T("Ende"))
-                    }
-                }
-                FormRow(id: "pause", symbol: "i3d-sanduhr", title: T("Pause"), value: pause == 0 ? T("Ohne") : "\(pause) min", open: $open) {
-                    WrapRow(spacing: 8) { ForEach(pauses, id: \.self) { p in PickChip(p == 0 ? T("Ohne") : "\(p) min", on: pause == p) { pause = p } } }
-                }
+            VStack(spacing: 8) {
+                TimeBlock(from: $from, to: $to, pause: $pause, pauses: pauses, worked: verdict, fits: timeOK, open: $open)
                 if !state.sites.isEmpty {
-                    FormRow(id: "site", symbol: "i3d-objekte", title: T("Objekt"), value: site.isEmpty ? T("Ohne") : site, open: $open) {
-                        WrapRow(spacing: 8) {
-                            ForEach(state.sites) { s in PickChip(title: s.name, on: site == s.name, go: { site = s.name }) { SitePhotoBadge(name: s.name, size: 28).padding(.leading, -8) } }
+                    FormCard {
+                        FormRow(id: "site", symbol: "i3d-objekte", title: T("Objekt"), value: site.isEmpty ? T("Ohne") : site, open: $open) {
+                            WrapRow(spacing: 8) {
+                                ForEach(state.sites) { s in PickChip(title: s.name, on: site == s.name, go: { site = s.name }) { SitePhotoBadge(name: s.name, size: 28).padding(.leading, -8) } }
+                            }
                         }
                     }
                 }
-                HStack {
-                    Text(T("Arbeitszeit")).font(Typo.strong).foregroundStyle(Palette.ink)
-                    Spacer(minLength: 8)
-                    Text(timeOK ? Money.hours(net) : gross > 960 ? T("Höchstens 16 Stunden") : ahead ? T("Liegt in der Zukunft") : T("Zeit prüfen"))
-                        .font(Typo.strong).foregroundStyle(timeOK ? Palette.ink : Palette.danger).contentTransition(.numericText())
-                }
-                .padding(.horizontal, 22).frame(minHeight: 56)
             }
             VStack(alignment: .leading, spacing: 10) {
                 WrapRow(spacing: 8) { ForEach(reasons, id: \.self) { r in PickChip(r, on: reason == r) { reason = r } } }
-                TextField(T("Was war los?"), text: $reason, axis: .vertical).lineLimit(2...8).fieldStyle()
+                TextField(T("Was war los?"), text: $reason, axis: .vertical).lineLimit(1...8).fieldStyle()
             }
         }
     }

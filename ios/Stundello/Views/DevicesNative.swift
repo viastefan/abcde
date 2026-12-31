@@ -377,7 +377,7 @@ struct DeviceDetailView: View {
         if let s = d.siteName, d.loan != nil { rows.append((T("Objekt"), s)) }
         if let m = d.maintenanceDate { rows.append((T("Nächste Wartung"), Loan.day(m))) }
         if let n = d.note, !n.isEmpty { rows.append((T("Notiz"), n)) }
-        return FormCard {
+        return FormList {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, r in
                 HStack(alignment: .firstTextBaseline, spacing: 14) {
                     Text(r.0).font(Typo.body).foregroundStyle(Palette.soft)
@@ -781,7 +781,7 @@ struct DeviceFormSheet: View {
             DeviceScanCard(image: $photo, kind: kind, name: name, saved: existing?.photoUrl, reading: reading)
             if reading { Text(T("Nello schaut sich das Gerät an")).font(Typo.body).foregroundStyle(Palette.soft) }
             else if byHand { Text(T("Das Foto ist dabei. Den Rest trägst du kurz selbst ein.")).font(Typo.body).foregroundStyle(Palette.soft) }
-            FormHero(hint: T("Name, zum Beispiel Sauger im Keller"), text: $name)
+            FormHero(hint: T("Name"), text: $name)
             FormCard {
                 FormRow(id: "kind", symbol: "i3d-wischmop", title: T("Art"), value: T(kind), open: $open) {
                     WrapRow(spacing: 8) { ForEach(kinds, id: \.self) { k in PickChip(T(k), on: kind == k) { kind = k } } }

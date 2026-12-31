@@ -92,15 +92,16 @@ export type ShiftActionResult =
 export async function runShiftAction(
   shift: Shift,
   kind: ShiftActionKind,
+  earlyReason?: string,
 ): Promise<ShiftActionResult> {
   // Pause/Weiter sofort (max. 0,4 s Standort), Stopp wie bisher bis 2,2 s.
   const geo = kind === "stop" ? await getGeoFast() : await getGeoFast(400);
-  const res = await patchShiftWithRetry({ id: shift.id, action: kind, geo });
+  const res = await patchShiftWithRetry({ id: shift.id, action: kind, geo, ...(earlyReason ? { earlyReason } : {}) });
 
   if (!res) {
     // Offline: Stempel in die Warteschlange — Sync folgt automatisch
     // (flushQueue in der Uhr-Ansicht / beim nächsten Öffnen).
-    enqueueStamp({ kind, at: new Date().toISOString(), geo, shiftId: shift.id });
+    enqueueStamp({ kind, at: new Date().toISOString(), geo, earlyReason, shiftId: shift.id });
     if (kind === "stop") {
       window.dispatchEvent(
         new CustomEvent("schifta:schichtende", {

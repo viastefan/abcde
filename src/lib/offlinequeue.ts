@@ -24,6 +24,8 @@ export type QueuedStamp = {
   shiftId?: string;
   /** qid des Start-Eintrags, wenn die Schicht offline begonnen hat. */
   startQid?: string;
+  /** Warum früher als geplant beendet wurde (EndClock). */
+  earlyReason?: string;
 };
 
 const KEY = "schifta:offline-stamps";
@@ -132,7 +134,7 @@ export async function flushQueue(): Promise<{ flushed: number; remaining: number
           const res = await fetch("/api/shifts", {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ id: targetId, action: entry.kind, geo: entry.geo, clientAt: entry.at, offlineCapture: true, stampId: entry.qid, sentAt: new Date().toISOString() }),
+            body: JSON.stringify({ id: targetId, action: entry.kind, geo: entry.geo, ...(entry.earlyReason ? { earlyReason: entry.earlyReason } : {}), clientAt: entry.at, offlineCapture: true, stampId: entry.qid, sentAt: new Date().toISOString() }),
           });
           if (!res.ok && !isFinal(res.status)) break;
           done.add(entry.qid);

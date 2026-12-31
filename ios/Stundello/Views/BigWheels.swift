@@ -170,7 +170,7 @@ struct WheelField: View {
                 Spacer(minLength: 8)
                 Image(systemName: "chevron.up.chevron.down").font(.mark(12, .bold)).foregroundStyle(Palette.faint)
             }
-            .padding(.horizontal, card ? 20 : 16).padding(.vertical, 8).frame(minHeight: 60)
+            .padding(.horizontal, card ? 20 : 18).padding(.vertical, 8).frame(minHeight: 60)
             .modifier(FieldGround(card: card)).contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
@@ -178,7 +178,7 @@ struct WheelField: View {
     private struct FieldGround: ViewModifier {
         let card: Bool
         func body(content: Content) -> some View {
-            if card { content.cardGround(22) } else { content.background(Palette.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous)) }
+            if card { content.cardGround(22) } else { content.background(SoftFill(), in: RoundedRectangle(cornerRadius: 20, style: .continuous)) }
         }
     }
 }

@@ -571,7 +571,7 @@ struct MarketProfileSheet: View {
                     Button { Haptics.select(); withAnimation(.schifta) { flip(&days, d) } } label: {
                         Text(MarketSkill.day(d)).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92)
                             .foregroundStyle(on ? Palette.pickedInk : Palette.ink)
-                            .frame(maxWidth: .infinity, minHeight: 46).background(on ? Palette.picked : Palette.fill, in: Capsule())
+                            .frame(maxWidth: .infinity, minHeight: 46).background(on ? AnyShapeStyle(Palette.picked) : AnyShapeStyle(SoftFill()), in: Capsule())
                     }
                     .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                 }
@@ -613,7 +613,7 @@ struct MarketProfileSheet: View {
     }
     private func round(_ symbol: String, _ label: String, _ go: @escaping () -> Void) -> some View {
         Button { Haptics.select(); withAnimation(.schifta) { go() } } label: {
-            Image(systemName: symbol).font(.mark(15, .bold)).foregroundStyle(Palette.ink).frame(width: 44, height: 44).background(Palette.fill, in: Circle())
+            Image(systemName: symbol).font(.mark(15, .bold)).foregroundStyle(Palette.ink).frame(width: 44, height: 44).background(SoftFill(), in: Circle())
         }
         .buttonStyle(PressStyle()).accessibilityLabel(label)
     }
@@ -622,7 +622,7 @@ struct MarketProfileSheet: View {
             Text(T("Profil zu %d %% fertig", c)).font(Typo.strong).foregroundStyle(Palette.ink)
             GeometryReader { g in
                 let share: CGFloat = CGFloat(c) / 100
-                Capsule().fill(Palette.fill).overlay(alignment: .leading) { Capsule().fill(Palette.good).frame(width: g.size.width * share) }
+                Capsule().fill(SoftFill()).overlay(alignment: .leading) { Capsule().fill(Palette.good).frame(width: g.size.width * share) }
             }
             .frame(height: 8)
         }

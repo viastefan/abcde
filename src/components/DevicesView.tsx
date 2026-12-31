@@ -225,7 +225,7 @@ function Stage({ d }: { d: Row }) {
         )}
       </div>
       {at && (
-        <div className="dv-chip"><ObjectIcon name={at} size={38} mark /><span><b>{at}</b><small>{d.loan ? `${d.loan.byName.split(" ")[0]}, bis ${day(d.loan.until)}` : [d.brand, d.model].filter(Boolean).join(" ") || d.kind}</small></span></div>
+        <div className="dv-chip"><ObjectIcon name={at} size={38} mark /><span><b>{at}</b>{d.loan && <small>{d.loan.byName.split(" ")[0]}, bis {day(d.loan.until)}</small>}</span></div>
       )}
     </div>
   );

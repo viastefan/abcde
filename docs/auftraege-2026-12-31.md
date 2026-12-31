@@ -135,3 +135,6 @@
 ## 22:16 (Bild: iPhone, Fenster „Schon fertig?“ beim Beenden)
 
 - [ ] **M171** „Das hier nativ je nach Gerät mittig darstellen richtig so sieht Scheiße altmodisch aus keneblauen buttons mehr“
+
+- [ ] **M172 22:50** (Bild: Blatt „Nachtragen" am iPhone, untere Hälfte umkreist) „Das besser muss aussehen alles hier sieht Kacke aus allg solche eingabefelder besser machen modnerer"
+- [ ] **M173 22:55** (Bild: „Unfall melden" leer am iPhone, geprägtes Zeichen, Text und Zeile „Mit Nello melden" umkreist) „Hier nello direkt irgendwie unter das Icon einbauen oder alle icons raus mal und testen wie es nurmit nello aussieht sowas wie Aufgabe anlegen mittig dann vertikal irgendwie aber ohne Container nur Orbit und Text daneben undbei Klick dann gelangt man in Ansicht dafür nach Ma Plan und Ansicht wie das aussieht"

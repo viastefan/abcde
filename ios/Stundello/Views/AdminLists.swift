@@ -714,7 +714,7 @@ struct MaterialNewSheet: View {
                 }
                 label(T("Was fehlt?"))
                 if !lines.isEmpty {
-                    FormCard { ForEach(lines) { l in row(l) } }
+                    FormList { ForEach(lines) { l in row(l) } }
                         .transition(.opacity.combined(with: .scale(scale: 0.97)))
                 }
                 WrapRow(spacing: 9) {

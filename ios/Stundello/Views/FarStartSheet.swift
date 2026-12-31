@@ -106,8 +106,7 @@ struct FarStartSheet: View {
             }
         }
         if why == .woanders, !settled {
-            TextField(T("Kurz, wo du bist (freiwillig)"), text: $note, axis: .vertical).lineLimit(2...8).font(Typo.body)
-                .padding(.horizontal, 16).padding(.vertical, 13).background(Palette.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            TextField(T("Kurz, wo du bist (freiwillig)"), text: $note, axis: .vertical).lineLimit(1...8).fieldStyle()
         }
         if let line = hint {
             Text(line).font(Typo.body).foregroundStyle(stage == .free || stage == .pinned ? Spark.blue : Palette.soft)
@@ -123,7 +122,7 @@ struct FarStartSheet: View {
     /// Der Weg: du, die Strecke, das Objekt.
     private var way: some View {
         HStack(spacing: 10) {
-            HStack(spacing: 8) { Circle().fill(Palette.ink).frame(width: 12, height: 12); Text(T("Du")).font(.pt(15, .semibold)) }
+            HStack(spacing: 8) { Circle().fill(Palette.ink).frame(width: 12, height: 12); Text(T("Ich")).font(.pt(15, .semibold)) }
             ZStack {
                 Line().stroke(Palette.ink.opacity(0.3), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [5, 5])).frame(height: 2)
                 Text(Self.far(info.distanceM ?? 0)).font(.pt(14, .semibold)).monospacedDigit().foregroundStyle(Palette.page)

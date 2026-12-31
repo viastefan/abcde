@@ -214,7 +214,7 @@ struct MemberCard: View {
     private var roleLabel: String {
         var parts: [String] = []
         parts.append(roleWord(memberRole: member.memberRole, role: member.role))
-        if isMe { parts.append(T("Du")) }
+        if isMe { parts.append(T("Ich")) }
         if member.accessState == "ausstehend" { parts.append(T("Einladung offen")) }
         return parts.joined(separator: ", ")
     }

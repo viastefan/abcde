@@ -18,6 +18,7 @@ import ObjectIcon from "./ObjectIcon";
 import ObjectHead from "./ObjectHead";
 import ShiftGlyph, { shiftPart, shiftTitle } from "./ShiftGlyph";
 import ShiftSheet from "./ShiftSheet";
+import EndClock from "./EndClock";
 import StartClock from "./StartClock";
 import TimeFix from "./TimeFix";
 import StartPlace from "./StartPlace";
@@ -687,7 +688,7 @@ export default function Clock({
   }, [showRecent, lastEndMs]);
 
   /** Start in die Offline-Schlange legen (Netzfehler) und ehrlich melden. */
-  function queueOffline(kind: "start" | "pause" | "resume" | "stop", geo: Geo | undefined, startLabel?: string) {
+  function queueOffline(kind: "start" | "pause" | "resume" | "stop", geo: Geo | undefined, startLabel?: string, early?: string) {
     const at = new Date().toISOString();
     if (kind === "start") {
       enqueueStamp({ kind, at, label: (startLabel ?? label) || undefined, geo });
@@ -697,6 +698,7 @@ export default function Clock({
         kind,
         at,
         geo,
+        earlyReason: early,
         shiftId: active.id.startsWith("offline-") ? undefined : active.id,
         startQid: active.id.startsWith("offline-") ? active.id.slice("offline-".length) : undefined,
       });
@@ -748,6 +750,9 @@ export default function Clock({
   /** Schicht starten fragt immer kurz nach (Stefan, 18.12.2026): ein Tipp zu viel startet sonst die Zeit. */
   const [askStart, setAskStart] = useState<{ label?: string } | null>(null);
   const closeStart = useCallback(() => setAskStart(null), []);
+  /** Beenden fragt überall gleich nach (EndClock), auch am Rechner. */
+  const [askEnd, setAskEnd] = useState(false);
+  const closeEnd = useCallback(() => setAskEnd(false), []);
   /** Standort-Pflicht nicht erfüllt: Hinweis statt Start. */
   const [locBlock, setLocBlock] = useState(false);
   /** Der Server startet nur am Objekt (lib/startgate): das Blatt fragt nach. */
@@ -776,7 +781,7 @@ export default function Clock({
     setAskStart({ label: startLabel });
   }
 
-  async function act(kind: "start" | "pause" | "resume" | "stop", startLabel?: string, extra?: { far?: { why: string; note?: string }; unplanned?: boolean }) {
+  async function act(kind: "start" | "pause" | "resume" | "stop", startLabel?: string, extra?: { far?: { why: string; note?: string }; unplanned?: boolean; early?: string }) {
     const useLabel = startLabel !== undefined ? startLabel : label;
     setBusy(true);
     setHint("");
@@ -828,17 +833,17 @@ export default function Clock({
         } else if (active) {
           if (active.id.startsWith("offline-")) {
             // Schicht existiert nur auf dem Gerät — direkt in die Schlange.
-            queueOffline(kind, geo, useLabel);
+            queueOffline(kind, geo, useLabel, extra?.early);
             return;
           }
-          res = await patchShiftWithRetry({ id: active.id, action: kind, geo });
+          res = await patchShiftWithRetry({ id: active.id, action: kind, geo, ...(kind === "stop" && extra?.early ? { earlyReason: extra.early } : {}) });
           if (!res) networkFail = true;
         }
       } catch {
         networkFail = true;
       }
       if (networkFail) {
-        queueOffline(kind, geo, useLabel);
+        queueOffline(kind, geo, useLabel, extra?.early);
       } else if (res && !res.ok) {
         const errData = (await res.json().catch(() => null)) as { error?: string; reason?: string; site?: string; distanceM?: number; limitM?: number; lead?: boolean; date?: string } | null;
         // Nicht am Objekt, kein Standort, Einsatz an einem anderen Tag: das Blatt fragt nach (FarStart).
@@ -1237,7 +1242,7 @@ export default function Clock({
             id: "me",
             lat: ownPos.lat,
             lng: ownPos.lng,
-            label: "Du",
+            label: tr("weit.you"),
             sub: liveOptIn && livePos ? "Live-Standort" : "Start-Standort",
             live: Boolean(liveOptIn && livePos),
             href: osmPointUrl(ownPos.lat, ownPos.lng),
@@ -1367,7 +1372,7 @@ export default function Clock({
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden><rect x="6" y="5" width="4.2" height="14" rx="1.4" /><rect x="13.8" y="5" width="4.2" height="14" rx="1.4" /></svg>
               )}
             </button>
-            <button onClick={() => act("stop")} disabled={busy} aria-label={busy ? tr("shift.ending") : tr("shift.end")} className="shift-pill shift-ico is-stop">
+            <button onClick={() => setAskEnd(true)} disabled={busy} aria-label={busy ? tr("shift.ending") : tr("shift.end")} className="shift-pill shift-ico is-stop">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden><rect x="5.5" y="5.5" width="13" height="13" rx="3.2" /></svg>
             </button>
           </div>,
@@ -1439,7 +1444,7 @@ export default function Clock({
           isAdmin={isAdminUser}
           onPause={() => void act("pause")}
           onResume={() => void act("resume")}
-          onEnd={() => void act("stop")}
+          onEnd={() => setAskEnd(true)}
         />
         {cheer && (
           <p className="mt-3 rounded-2xl bg-primary-faint px-4 py-3 text-[14px] font-semibold text-primary">
@@ -1501,6 +1506,7 @@ export default function Clock({
         onCancel={() => setThere(null)}
         onConfirm={() => { const l = there; setThere(null); if (l !== null) void act("start", l); }}
       />
+      <EndClock open={askEnd} shift={active || null} plan={planEntries} onClose={closeEnd} onEnd={(early) => { setAskEnd(false); void act("stop", undefined, { early }); }} />
       <StartClock
         open={askStart !== null}
         site={(askStart?.label || label).trim()}
@@ -1525,7 +1531,7 @@ export default function Clock({
         }}
         onStop={() => {
           setSheetShiftId(null);
-          void act("stop");
+          setAskEnd(true);
         }}
       />
 

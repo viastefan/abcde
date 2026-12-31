@@ -6,7 +6,7 @@ import SwiftUI
 
 enum SzenenSeiten {
     static let nummern = 30...126
-    static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71, 74, 75, 101, 102, 106, 109, 111, 112, 117, 119, 120, 125, 126].contains(nr) }
+    static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71, 74, 75, 101, 102, 106, 109, 111, 112, 117, 119, 120, 125, 126, 127, 128].contains(nr) }
 
     @MainActor @ViewBuilder
     static func seite(_ nr: Int, _ state: AppState) -> some View {
@@ -56,6 +56,9 @@ enum SzenenSeiten {
         case 117: Mitte { StartPopup(site: "Praxis Dr. Sommer", away: 1700) { _ in } }
         // 31.12.2026, 22:16: Beenden in der Mitte, viel zu früh und ganz normal.
         case 125, 126: Mitte { EndShiftPopup(shift: beendet(nr == 125 ? 62 : 171)) { _ in } }
+        // 31.12.2026, 22:50: Formulare mit einzelnen Kacheln, Von und Bis groß.
+        case 127: Blatt { CorrectionSheet(startOpen: "from").presentationDetents([.large]).schiftaSheet() }
+        case 128: Blatt { TimeFixSheet(shift: beendet(240), startOpen: "pause").presentationDetents(Metrics.tall).schiftaSheet() }
         case 118, 119: TasksView()
         case 120: PlanView()
         case 111: AvenAskSheet(sample: [.init(role: "user", text: "Ich starte jetzt hier in der Praxis"), .init(role: "assistant", text: "Alles bereit. Ein Tipp, und deine Zeit läuft.", shift: ShiftWish(kind: .start, site: "Praxis Dr. Sommer", day: Fmt.dayKey(Date())))])

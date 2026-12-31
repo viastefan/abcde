@@ -554,7 +554,7 @@ struct AmendSheet: View {
 private struct FactRows: View {
     let rows: [(String, String)]
     var body: some View {
-        FormCard {
+        FormList {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, r in
                 HStack(alignment: .firstTextBaseline, spacing: 14) {
                     Text(r.0).font(Typo.body).foregroundStyle(Palette.soft)

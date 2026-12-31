@@ -298,7 +298,7 @@ struct NewTaskSheet: View {
                 TextField(T("Bereich hinzufügen"), text: $newArea).submitLabel(.done).onSubmit(addArea).fieldStyle()
                 if !newArea.trimmingCharacters(in: .whitespaces).isEmpty {
                     Button(action: addArea) {
-                        Image(systemName: "plus").font(.mark(18, .bold)).foregroundStyle(Palette.ink).frame(width: 50, height: 50).background(Palette.fill, in: Circle())
+                        Image(systemName: "plus").font(.mark(18, .bold)).foregroundStyle(Palette.ink).frame(width: 50, height: 50).background(SoftFill(), in: Circle())
                     }
                     .buttonStyle(PressStyle()).accessibilityLabel(T("Bereich hinzufügen"))
                 }

@@ -478,7 +478,7 @@ struct ChatThreadView: View {
     }
 
     private func replyName(_ m: ChatMessage) -> String {
-        if m.fromEmail?.lowercased() == myEmail { return T("Du") }
+        if m.fromEmail?.lowercased() == myEmail { return T("Ich") }
         return m.fromName?.split(separator: " ").first.map(String.init) ?? person.displayName
     }
 

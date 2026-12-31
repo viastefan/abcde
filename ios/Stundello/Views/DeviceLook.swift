@@ -55,7 +55,8 @@ struct DeviceChip: View {
         HStack(spacing: 12) {
             if let site { SitePhotoBadge(name: site, size: 38) }
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.75)
+                // Gerätenamen dürfen umbrechen, Objektnamen (mit Bild) bleiben in einer Zeile. Nichts wird abgeschnitten.
+                Text(title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(site == nil ? 2 : 1).minimumScaleFactor(0.75).fixedSize(horizontal: false, vertical: true)
                 if !sub.isEmpty { Text(sub).font(Typo.small).foregroundStyle(late ? Palette.danger : Palette.soft).lineLimit(1).minimumScaleFactor(0.8) }
             }
             Spacer(minLength: 0)
@@ -78,7 +79,8 @@ struct DeviceStage: View {
             let who = l.byName?.split(separator: " ").first.map(String.init) ?? ""
             return (l.siteName, [who, T("bis %@", Fmt.date(fromDayKey: String(l.until.prefix(10))).map { Fmt.dayMonth($0) } ?? l.until)].filter { !$0.isEmpty }.joined(separator: ", "), l.until < Fmt.dayKey(Date()))
         }
-        return device.siteName.map { ($0, device.maker.isEmpty ? T(device.kind) : device.maker, false) }
+        // Art und Marke stehen gleich darunter, hier reicht der Ort.
+        return device.siteName.map { ($0, "", false) }
     }
 
     var body: some View {
@@ -221,7 +223,7 @@ struct DeviceScanCard: View {
     /// Eine helle Linie läuft über das Foto, solange gelesen wird.
     private var scan: some View {
         GeometryReader { g in
-            LinearGradient(colors: [Spark.blue.opacity(0), Spark.blue.opacity(0.28), .white.opacity(0.9)], startPoint: .top, endPoint: .bottom)
+            LinearGradient(stops: [.init(color: Spark.blue.opacity(0), location: 0), .init(color: Spark.blue.opacity(0.22), location: 0.96), .init(color: Spark.blue.opacity(0.75), location: 0.965), .init(color: Spark.blue.opacity(0.75), location: 1)], startPoint: .top, endPoint: .bottom)
                 .frame(height: 84).offset(y: calm ? g.size.height / 2 - 84 : sweep ? g.size.height - 40 : -84)
                 .onAppear { guard !calm else { return }; withAnimation(.easeInOut(duration: 1.25).repeatForever(autoreverses: true)) { sweep = true } }
                 .onDisappear { sweep = false }
