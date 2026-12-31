@@ -59,6 +59,9 @@ enum SzenenSeiten {
         // 31.12.2026, 22:50: Formulare mit einzelnen Kacheln, Von und Bis groß.
         case 127: Blatt { CorrectionSheet(startOpen: "from").presentationDetents([.large]).schiftaSheet() }
         case 128: Blatt { TimeFixSheet(shift: beendet(240), startOpen: "pause").presentationDetents(Metrics.tall).schiftaSheet() }
+        case 129: NavigationStack { IncidentsNativeView() }
+        case 130: NavigationStack { DevicesNativeView() }
+        case 131: NavigationStack { InboxView() }
         case 118, 119: TasksView()
         case 120: PlanView()
         case 111: AvenAskSheet(sample: [.init(role: "user", text: "Ich starte jetzt hier in der Praxis"), .init(role: "assistant", text: "Alles bereit. Ein Tipp, und deine Zeit läuft.", shift: ShiftWish(kind: .start, site: "Praxis Dr. Sommer", day: Fmt.dayKey(Date())))])

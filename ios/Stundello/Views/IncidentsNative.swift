@@ -56,19 +56,20 @@ struct IncidentsNativeView: View {
     @State private var res: IncidentsResponse?
     @State private var loaded = false
     @State private var failed = false
-    @State private var reporting = false
+    /// Offenes Blatt mit der Art, mit der es anfängt.
+    @State private var reporting: Report?
+    private struct Report: Identifiable { var id: String }
     @State private var shown: IncidentItem?
 
     private var lead: Bool { res?.me?.role == "lead" }
     private var items: [IncidentItem] { res?.incidents?.items ?? [] }
 
     var body: some View {
-        AreaShell(title: T("Unfall melden"), loaded: loaded, isEmpty: items.isEmpty, failed: failed, icon: "i3d-unfall",
-                  emptyTitle: T("Noch keine Meldung"), emptyText: T("Verletzt oder fast passiert? Melde es mit Fotos. Die Leitung sieht es sofort."),
-                  // Leere Seite: keine blaue Taste, dafür Nello (Stefan, 31.12.2026, 03:46). Das Blatt füllt sich aus dem, was man ihm erzählt.
-                  emptyKey: AnyView(NelloKey(title: T("Mit Nello melden"), symbol: "mic.fill") { reporting = true }), onRefresh: load) {
+        AreaShell(title: T("Unfall melden"), loaded: loaded, isEmpty: items.isEmpty, failed: failed, emptyTitle: T("Noch keine Meldung"), emptyText: T("Verletzt oder fast passiert? Melde es mit Fotos. Die Leitung sieht es sofort."),
+                  ways: [NelloWay(T("Unfall melden")) { reporting = Report(id: "unfall") }, NelloWay(T("Beinahe-Unfall")) { reporting = Report(id: "beinahe") },
+                         NelloWay(T("Wegeunfall")) { reporting = Report(id: "wegeunfall") }], onRefresh: load) {
             // Ruhige Taste statt der blauen: Melden bleibt mit einem Tipp erreichbar, das Plus oben tut dasselbe (Stefan, 30.12.2026, 21:13).
-            QuietButton(title: T("Unfall melden")) { Haptics.tap(); reporting = true }
+            QuietButton(title: T("Unfall melden")) { Haptics.tap(); reporting = Report(id: "unfall") }
             Text(T("Bei einem Notfall zuerst die 112 rufen. Danach meldest du es hier.")).font(Typo.small).foregroundStyle(Palette.soft).padding(.vertical, 4)
             SectionTitle(text: lead ? T("Meldungen der Firma") : T("Deine Meldungen")).padding(.top, 8)
             ForEach(items) { i in
@@ -90,10 +91,10 @@ struct IncidentsNativeView: View {
         }
         .toolbar {
             HeadItem(.topBarTrailing) {
-                Button { Haptics.tap(); reporting = true } label: { HeadIcon("plus") }.accessibilityLabel(T("Unfall melden"))
+                Button { Haptics.tap(); reporting = Report(id: "unfall") } label: { HeadIcon("plus") }.accessibilityLabel(T("Unfall melden"))
             }
         }
-        .sheet(isPresented: $reporting, onDismiss: { Task { await load() } }) { IncidentReportSheet().presentationDetents(Metrics.tall).schiftaSheet() }
+        .sheet(item: $reporting, onDismiss: { Task { await load() } }) { r in IncidentReportSheet(start: r.id).presentationDetents(Metrics.tall).schiftaSheet() }
         .sheet(item: $shown, onDismiss: { Task { await load() } }) { i in IncidentDetailSheet(item: i, lead: lead).presentationDetents(Metrics.tall).schiftaSheet() }
         .task { await load() }
     }
@@ -114,6 +115,8 @@ struct IncidentsNativeView: View {
 struct IncidentReportSheet: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
+    /// Mit welcher Art das Blatt anfängt.
+    var start = "unfall"
     @State private var kind = "unfall"
     @State private var when = Date()
     @State private var site = ""
@@ -134,6 +137,7 @@ struct IncidentReportSheet: View {
     @State private var sent = false
     @State private var camera = false
     @State private var library = false
+    @State private var open = ""
     private struct Ok: Decodable {}
     /// Angefangenes überlebt ein weggewischtes Blatt, nur im Arbeitsspeicher.
     private struct Kept {
@@ -143,11 +147,11 @@ struct IncidentReportSheet: View {
 
     private var ready: Bool { !what.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     private var injured: Bool { kind != "beinahe" }
+    private var dayName: String { Calendar.current.isDateInToday(when) ? T("Heute") : Calendar.current.isDateInYesterday(when) ? T("Gestern") : Fmt.dayShort(when) }
 
     var body: some View {
-        FormSheet(title: T("Unfall melden"), button: T("Melden"), ready: ready, busy: busy, error: error, quiet: hearing, go: send) {
-            Text(T("Bei einem Notfall zuerst die 112 rufen. Danach meldest du es hier.")).font(Typo.body).foregroundStyle(Palette.soft)
-            NelloFill(topic: "unfall", hint: T("Um 8 in der Praxis auf der nassen Treppe ausgerutscht, Handgelenk verstaucht, Kerstin war dabei"), live: $hearing, known: { site.isEmpty ? [:] : ["siteName": site] }) { f in
+        FormSheet(title: "", button: T("Melden"), ready: ready, busy: busy, error: error, quiet: hearing, go: send) {
+            NelloFill(topic: "unfall", ask: T("Was ist passiert?"), hint: T("Um 8 in der Praxis auf der nassen Treppe ausgerutscht, Handgelenk verstaucht, Kerstin war dabei"), live: $hearing, known: { site.isEmpty ? [:] : ["siteName": site] }) { f in
                 if let k = f.words("kind") { kind = k }
                 if let t = f.words("occurredAt").flatMap({ ISODate.parse($0) }), t <= Date() { when = t }
                 if let n = f.words("siteName") { site = n }
@@ -160,24 +164,49 @@ struct IncidentReportSheet: View {
                 if let x = f.yes("unfit") { unfit = x }
                 if let x = f.words("witnesses") { witnesses = x }
             }
-            block(T("Art")) { WrapRow(spacing: 8) { ForEach(Incident.kinds, id: \.self) { k in PickChip(Incident.kind(k), on: kind == k) { kind = k } } } }
-            block(T("Wann")) { DatePicker("", selection: $when, in: ...Date(), displayedComponents: [.date, .hourAndMinute]).labelsHidden().tint(Palette.ink) }
-            block(T("Objekt")) {
-                if !state.sites.isEmpty { WrapRow(spacing: 8) { ForEach(state.sites) { s in PickChip(s.name, on: site == s.name) { site = site == s.name ? "" : s.name } } } }
-                TextField(T("Wo genau? (Treppe, Raum, Straße …)"), text: $place).fieldStyle()
-            }
-            block(T("Was ist passiert?")) { FormHero(hint: T("Beschreibe kurz, was passiert ist"), text: $what) }
-            if injured {
-                block(T("Verletzung")) { TextField(T("Zum Beispiel Handgelenk verstaucht"), text: $injury, axis: .vertical).lineLimit(2...8).fieldStyle() }
-                block(T("Wie schlimm?")) { WrapRow(spacing: 8) { ForEach(["leicht", "mittel", "schwer"], id: \.self) { s in PickChip(Incident.severity(s), on: severity == s) { severity = s } } } }
-                block(T("Versorgung")) {
-                    WrapRow(spacing: 8) { ForEach(["keine", "erstehilfe", "arzt", "krankenhaus"], id: \.self) { c in PickChip(Incident.care(c), on: care == c) { care = c } } }
-                    if care == "arzt" || care == "krankenhaus" { TextField(T("Name von Arzt oder Klinik"), text: $careName).fieldStyle() }
+            Text(T("Bei einem Notfall zuerst die 112 rufen. Danach meldest du es hier.")).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 8) {
+                FormPair(left: FormCell(id: "kind", label: T("Art"), value: Incident.kind(kind)), right: injured ? FormCell(id: "bad", label: T("Wie schlimm?"), value: Incident.severity(severity)) : nil, open: $open) { o in
+                    if o == "kind" { TileChoices(items: Incident.kinds.map { ($0, Incident.kind($0)) }, at: kind, columns: 1) { kind = $0; open = "" } }
+                    else { TileChoices(items: ["leicht", "mittel", "schwer"].map { ($0, Incident.severity($0)) }, at: severity) { severity = $0; open = "" } }
                 }
-                Toggle(isOn: $unfit) { Text(T("Ich bin deswegen arbeitsunfähig")).font(Typo.strong).foregroundStyle(Palette.ink) }.tint(Palette.switchOn)
-                block(T("Versicherung")) { TextField(T("Krankenkasse oder Berufsgenossenschaft, wenn bekannt"), text: $insurance).fieldStyle() }
+                FormPair(left: FormCell(id: "time", label: T("Uhrzeit"), value: Fmt.time(when), big: true), right: FormCell(id: "day", label: T("Tag"), value: dayName), open: $open) { o in
+                    if o == "time" {
+                        DatePicker("", selection: $when, in: ...Date(), displayedComponents: .hourAndMinute).datePickerStyle(.wheel).labelsHidden().frame(maxWidth: .infinity).frame(height: 160).clipped()
+                    } else {
+                        DatePicker("", selection: $when, in: ...Date(), displayedComponents: .date).datePickerStyle(.graphical).labelsHidden().tint(Palette.switchOn).frame(height: 340, alignment: .top).transaction { $0.animation = nil }
+                    }
+                }
+                if !state.sites.isEmpty {
+                    FormCard {
+                        FormRow(id: "site", symbol: "i3d-objekte", title: T("Objekt"), value: site, open: $open) {
+                            WrapRow(spacing: 8) { ForEach(state.sites) { s in PickChip(title: s.name, on: site == s.name, go: { site = site == s.name ? "" : s.name; open = "" }) { SitePhotoBadge(name: s.name, size: 28).padding(.leading, -8) } } }
+                        }
+                    }
+                }
+                TextField(T("Wo genau? (Treppe, Raum, Straße …)"), text: $place).fieldStyle()
+                TextField(T("Beschreibe kurz, was passiert ist"), text: $what, axis: .vertical).lineLimit(3...10).fieldStyle()
             }
-            block(T("Zeugen")) { TextField(T("Name, wenn jemand dabei war"), text: $witnesses).fieldStyle() }
+            if injured {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(T("Verletzung")).sectionHead()
+                    VStack(spacing: 8) {
+                        TextField(T("Zum Beispiel Handgelenk verstaucht"), text: $injury, axis: .vertical).lineLimit(1...8).fieldStyle()
+                        FormCard {
+                            FormRow(id: "care", symbol: "i3d-unfall", title: T("Versorgung"), value: Incident.care(care), open: $open) {
+                                TileChoices(items: ["keine", "erstehilfe", "arzt", "krankenhaus"].map { ($0, Incident.care($0)) }, at: care, columns: 2) { care = $0; open = "" }
+                            }
+                        }
+                        if care == "arzt" || care == "krankenhaus" { TextField(T("Name von Arzt oder Klinik"), text: $careName).fieldStyle().transition(.opacity) }
+                        FormToggle(title: T("Ich bin deswegen arbeitsunfähig"), on: $unfit)
+                        TextField(T("Krankenkasse oder Berufsgenossenschaft, wenn bekannt"), text: $insurance, axis: .vertical).lineLimit(1...3).fieldStyle()
+                    }
+                }
+            }
+            VStack(alignment: .leading, spacing: 12) {
+                Text(T("Zeugen")).sectionHead()
+                TextField(T("Name, wenn jemand dabei war"), text: $witnesses).fieldStyle()
+            }
             block(T("Fotos")) {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
@@ -196,7 +225,7 @@ struct IncidentReportSheet: View {
                                 Button { library = true } label: { Label(T("Foto wählen"), systemImage: "photo.on.rectangle") }
                             } label: {
                                 Image(systemName: "camera.fill").font(.mark(20, .bold)).foregroundStyle(Palette.ink)
-                                    .frame(width: 84, height: 84).background(Palette.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous)).contentShape(Rectangle())
+                                    .frame(width: 84, height: 84).background(Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous)).contentShape(Rectangle())
                             }
                             .buttonStyle(.plain).menuOrder(.fixed).accessibilityLabel(T("Foto hinzufügen"))
                         }
@@ -214,7 +243,7 @@ struct IncidentReportSheet: View {
             }
             .ignoresSafeArea()
         }
-        .onAppear(perform: recall)
+        .onAppear { kind = start; recall() }
         .onDisappear {
             Unsent.keep("unfall", sent || (what.isEmpty && injury.isEmpty && place.isEmpty && photos.isEmpty) ? nil
                         : Kept(kind: kind, site: site, place: place, what: what, injury: injury, severity: severity, care: care, careName: careName, witnesses: witnesses, insurance: insurance, when: when, unfit: unfit, photos: photos))
@@ -229,7 +258,7 @@ struct IncidentReportSheet: View {
 
     private func block<C: View>(_ title: String, @ViewBuilder _ c: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(Typo.strong).foregroundStyle(Palette.ink)
+            Text(title).sectionHead()
             c()
         }
     }

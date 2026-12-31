@@ -40,7 +40,7 @@ struct LearnNativeView: View {
     @State private var all = false
 
     var body: some View {
-        AreaShell(title: T("Wissen"), loaded: loaded, isEmpty: data == nil, failed: failed, icon: "i3d-wunsch", emptyTitle: T("Gerade nichts da"), emptyText: "", onRefresh: load) {
+        AreaShell(title: T("Wissen"), loaded: loaded, isEmpty: data == nil, failed: failed, emptyTitle: T("Gerade nichts da"), emptyText: "", onRefresh: load) {
             if let d = data { content(d) }
         }
         .sheet(item: $rule) { r in ruleSheet(r).presentationDetents([.medium, .large]).schiftaSheet() }

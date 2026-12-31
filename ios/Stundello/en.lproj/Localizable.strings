@@ -4032,3 +4032,12 @@
 "Reinigungswagen" = "Cleaning trolley";
 "Reinigungsmaschine" = "Cleaning machine";
 "von %@ geplant" = "of %@ planned";
+"Beanstandung melden" = "Report a complaint";
+"Formular anlegen" = "Create a form";
+"Aus Excel übernehmen" = "Import from Excel";
+"Erzähl es einfach, ich fülle alles aus." = "Just tell me, I’ll fill everything in.";
+"Wann hast du gearbeitet?" = "When did you work?";
+"Wer kommt wann?" = "Who comes when?";
+"Ich frage, du antwortest." = "I ask, you answer.";
+"Schicht wird beendet" = "Ending the shift";
+"%@ brutto verdient" = "%@ gross earned";

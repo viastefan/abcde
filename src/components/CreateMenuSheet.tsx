@@ -82,7 +82,7 @@ export default function CreateMenuSheet({ place = "home" }: { /** Bereich, in de
         window.dispatchEvent(new CustomEvent<CreateKind>(CREATE_EVENT, { detail: d.slice(7) as CreateKind }));
         return;
       }
-      // „Nello fragen" aus dem Problem-Pop-up: der Satz wird gleich gestellt. „say:" steht nur im Feld bereit (NelloHint).
+      // „Nello fragen" aus dem Problem-Pop-up: der Satz wird gleich gestellt. „say:" steht nur im Feld bereit.
       if (typeof d === "string" && /^(ask|say):/.test(d)) {
         setDraft(d.startsWith("say:"));
         setHub(false);

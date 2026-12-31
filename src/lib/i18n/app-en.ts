@@ -1161,6 +1161,8 @@ export const APP_EN: Dict = {
   "plus.title": "What would you like to do?",
   "nello.sayWord": "Say",
   "nello.askWord": "Ask",
+  "way.task": "Create a task",
+  "way.nello": "Create with Nello",
   "say.task1": "Clean the windows tomorrow",
   "say.task2": "Refill bin bags",
   "start.now": "Start now",

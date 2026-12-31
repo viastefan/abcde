@@ -524,7 +524,7 @@ export default function InboxView() {
           <SkeletonRows rows={4} />
         </div>
       ) : items.length === 0 ? (
-        <EmptyState title={empty[box].title} sub={empty[box].sub} icon="chat" />
+        <EmptyState title={empty[box].title} sub={empty[box].sub} />
       ) : (
         <div className="nb">
           <div className="nb-side">

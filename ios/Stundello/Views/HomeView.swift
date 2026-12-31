@@ -9,7 +9,6 @@ import MapKit
 struct HomeView: View {
     @EnvironmentObject private var state: AppState
     /// Steht „2 offene Aufgaben" schon in der Tageskarte, entfällt der Abschnitt darunter.
-    @State private var tasksOnTop = false
     @State private var selectedSite: String?
     @State private var ending: Shift?
     @State private var confirmStart = false
@@ -267,8 +266,7 @@ struct HomeView: View {
                     onReveal: {
                         // Die geöffnete Schicht steht ganz oben im Bild (Stefan, 26.12.2026, 10:14).
                         DispatchQueue.main.async { withAnimation(.spring(response: 0.5, dampingFraction: 0.88)) { reader.scrollTo("heute", anchor: .top) } }
-                    },
-                    tasksOnTop: $tasksOnTop
+                    }
                 )
                 .padding(.horizontal, -10)
                 .id("heute")
@@ -276,7 +274,7 @@ struct HomeView: View {
             }
         // Was die eigene KI heute eingetragen hat, mit Nachweis (Stefan, 31.12.2026, 10:54).
         case .ki: KiToday().gapBefore(16)
-        case .aufgaben: TasksCard(due: dueTasks, open: openTasks, isLead: isLead, site: selectedSite ?? state.sites.first?.name, shown: selectedSite, onTop: tasksOnTop)
+        case .aufgaben: TasksCard(due: dueTasks, open: openTasks, isLead: isLead, site: selectedSite ?? state.sites.first?.name, shown: selectedSite)
         case .schnell:
             VStack(alignment: .leading, spacing: Metrics.headingGap) {
                 Text(T("Schnellzugriff")).sectionHead().homeHead(.schnell)
@@ -501,15 +499,13 @@ struct TasksCard: View {
     var site: String? = nil
     /// Das Objekt, das die Schicht-Karte gerade zeigt (dort stehen seine Räume schon).
     var shown: String? = nil
-    /// Die offenen Aufgaben stehen schon oben in der Tageskarte (Stefan, 26.12.2026, 08:10): dann hier nicht noch einmal.
-    var onTop = false
     @StateObject private var now = RoomsNow()
     @State private var opened: RoomsNow.Site?
     private var rooms: Int { now.sites.count }
     private var roomsAt: String? { state.activeShift == nil && shown != nil ? nil : site }
     private var roomsHide: String? { state.activeShift == nil ? shown : nil }
     /// Jeder Abschnitt auf „Heute" steht nur da, wenn er etwas zu zeigen hat (Stefan, 16.12.2026).
-    private var visible: Bool { (!due.isEmpty && !onTop) || rooms > 0 }
+    private var visible: Bool { !due.isEmpty || rooms > 0 }
 
     private var allOpen: Int { state.tasks.filter { !$0.isComplete }.count }
     private var done: Int { due.count - open.count }
@@ -541,8 +537,8 @@ struct TasksCard: View {
             // Erledigtes bleibt durchgestrichen am Ende seines Objekts stehen, ohne eigene Überschrift: der Haken sagt es schon (16.12.2026).
             let listed = Array(open.prefix(10)) + Array(due.filter { !$0.needsWork && $0.date == Fmt.dayKey(Date()) }.prefix(5))
             // Vor dem Start stehen die Räume des gezeigten Objekts in der Schicht-Karte; hier dann nur die der anderen.
-            if (!onTop && !listed.isEmpty) || rooms > 0 {
-                TaskSiteGroups(tasks: onTop ? [] : listed, rooms: now.sites, openRooms: { n in opened = now.sites.first { $0.site == n } }) { TaskRowView(task: $0, hideSite: true) }
+            if !listed.isEmpty || rooms > 0 {
+                TaskSiteGroups(tasks: listed, rooms: now.sites, openRooms: { n in opened = now.sites.first { $0.site == n } }) { TaskRowView(task: $0, hideSite: true) }
             }
         }
         .task(id: "\(roomsAt ?? "")|\(roomsHide ?? "")|\(state.activeShift?.id ?? "")|\(state.livePulse)") { await now.load(state.api, at: roomsAt, hide: roomsHide) }

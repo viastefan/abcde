@@ -881,12 +881,14 @@ html:not(#s1):not(#s2):not(#s3) :is(.dc-card .dc-btns button.is-stop, .shift-pil
 }
 
 /* Schmale Nello-Kapsel auf leeren Seiten (NelloHint.tsx). */
-.nh { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 46px; margin-top: 18px; padding: 0 17px 0 9px; border-radius: 99px; background: var(--color-fill); color: var(--color-ink); font-size: 16px; }
-.nh b { flex: none; margin-left: 2px; font-weight: 650; }
-.nh > span:not(.nello-orb) { min-width: 0; overflow: hidden; margin-right: 4px; margin-left: -3px; color: var(--color-soft); white-space: nowrap; text-overflow: ellipsis; animation: nh-neu .35s ease; }
-.nh > svg { flex: none; }
-@keyframes nh-neu { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .nh > span { animation: none; } }
 
 /* Steht auf einer Seite sonst nichts, sitzt der leere Zustand in der Mitte des Bildschirms. */
+/* Leere Stellen: nur Nello und Text (EmptyState in UiStates.tsx). */
+.ne { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 40px 12px; color: var(--color-ink); } .ne > .nello-orb { flex: none; }
+.ne > div { min-width: 0; display: grid; justify-items: start; text-align: left; }
+.ne b { font-size: 23px; font-weight: 800; letter-spacing: -.035em; line-height: 1.18; text-wrap: balance; } .ne p { max-width: 300px; margin-top: 4px; font-size: 16px; font-weight: 500; line-height: 1.35; color: var(--color-soft); } .ne small { font-size: 16px; font-weight: 500; color: var(--color-soft); }
+.ne button { min-height: 42px; margin-left: -8px; padding: 0 8px; border-radius: 14px; font-size: 22px; font-weight: 800; letter-spacing: -.035em; text-align: left; color: var(--color-soft); transition: color .2s, transform .15s; } .ne button:first-of-type { font-size: 29px; letter-spacing: -.045em; line-height: 1.15; color: var(--color-ink); } .ne button:hover { color: var(--color-ink); transform: translateX(3px); }
+.ne.is-viele { align-items: flex-start; } .ne.is-viele > .nello-orb { margin-top: 12px; }
+.ne.is-klein { gap: 12px; padding: 16px 8px; } .ne.is-klein b { font-size: 17px; letter-spacing: -.02em; } .ne.is-klein small, .ne.is-klein p { font-size: 15px; } .ne.is-klein button:first-of-type { min-height: 34px; font-size: 21px; }
 .leer-mitte { display: grid; place-items: center; min-height: min(56vh, 520px); }

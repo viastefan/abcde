@@ -50,7 +50,7 @@ struct ClientNoSite: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            EmptyState(symbol: "building.2", title: state.firmName.isEmpty ? T("Noch kein Objekt zugeteilt") : T("%@ hat dir noch kein Objekt zugeteilt", state.firmName))
+            EmptyState(title: state.firmName.isEmpty ? T("Noch kein Objekt zugeteilt") : T("%@ hat dir noch kein Objekt zugeteilt", state.firmName))
             if state.leadPerson != nil {
                 ClientMessageKey()
             }
@@ -84,7 +84,7 @@ struct ClientWelcome: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text(T("Du bist bei %@ dabei", state.firmName)).sheetTitle().fixedSize(horizontal: false, vertical: true).padding(.bottom, 12)
                 if state.sites.isEmpty {
-                    EmptyState(symbol: "building.2", title: T("%@ hat dir noch kein Objekt zugeteilt", state.firmName))
+                    EmptyState(title: T("%@ hat dir noch kein Objekt zugeteilt", state.firmName))
                 }
                 ForEach(Array(state.sites.enumerated()), id: \.element.name) { i, site in
                     HStack(spacing: 14) {

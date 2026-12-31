@@ -51,7 +51,7 @@ struct CompanyNativeView: View {
     private var team: [Member] { (res?.members?.items ?? []).filter { $0.memberRole != "client" } }
 
     var body: some View {
-        AreaShell(title: T("Firma"), loaded: loaded, isEmpty: firm == nil, failed: failed, icon: "i3d-einstellungen", emptyTitle: T("Noch keine Firma"), emptyText: T("Leg zuerst deine Firma an."), onRefresh: load) {
+        AreaShell(title: T("Firma"), loaded: loaded, isEmpty: firm == nil, failed: failed, emptyTitle: T("Noch keine Firma"), emptyText: T("Leg zuerst deine Firma an."), onRefresh: load) {
             head
             if let code = firm?.inviteCode, !code.isEmpty { codeCard(code) }
             if !autos.isEmpty {

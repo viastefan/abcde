@@ -1,59 +1,44 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import Iris from "./Iris";
 import { WordLoader } from "./Logo";
-import NelloHint from "./NelloHint";
+
+/** Ein Weg von einer leeren Stelle aus: was man hier tun kann und was der Klick öffnet. */
+export interface EmptyWay { label: string; go: () => void; /** Nur zeigen, wenn die Person Nello fragen kann (AppShell setzt die Klasse). */ nello?: boolean }
 
 /**
- * Gemeinsame Zustände der ganzen App (Bündel 5 · UI-Ausbau):
- * Leerzustand, Lade-Gerüst und Fehler-Hinweis in einer Sprache —
- * ein Zeichen, ein Satz, eine Aktion. Die Iris gehört nur Nello.
+ * Leere Stellen in der ganzen App: nur Nello und Text, kein Zeichen, kein Kasten (Stefan, 31.12.2026, 22:55: „alle Icons raus … nur Orbit und Text
+ * daneben, und bei Klick gelangt man in die Ansicht dafür"). Gibt es etwas zu tun, steht das groß da und darüber klein, was fehlt; mehrere Wege
+ * stehen untereinander. Sonst Titel und ein kurzer Satz. Vorbild: NelloEmpty.swift.
  */
-
 export function EmptyState({
   title,
   sub,
   compact = false,
   actionLabel,
   onAction,
-  icon = "aufgaben",
-  say,
+  ways,
 }: {
-  /** Beispielsätze für Nello, darunter als schmale Kapsel. */
-  say?: string[];
-  /** Zeichen des Satzes („chat", „schluessel" …). */
-  icon?: string;
-  /** Kurzer, positiver Satz — was hier stehen wird / dass alles gut ist. */
+  /** Kurzer Satz: was fehlt oder dass alles gut ist. */
   title: string;
-  /** Optionaler zweiter, leiser Satz. */
+  /** Leiser zweiter Satz, nur wenn es hier nichts zu tun gibt. */
   sub?: string;
   compact?: boolean;
   actionLabel?: string;
   onAction?: () => void;
+  ways?: EmptyWay[];
 }) {
+  const [asks, setAsks] = useState(false);
+  useEffect(() => { const id = window.setTimeout(() => setAsks(document.documentElement.classList.contains("kann-nello")), 0); return () => window.clearTimeout(id); }, []);
+  const list = (ways ?? (actionLabel && onAction ? [{ label: actionLabel, go: onAction }] : [])).filter((w: EmptyWay) => !w.nello || asks);
   return (
-    <div
-      className={`flex flex-col items-center text-center ${compact ? "px-4 py-5" : "px-6 py-10"}`}
-      role="status"
-    >
-      {/* Schlichtes Zeichen statt Punkt-Figur (Stefan, 25.12.2026: „diese Dinger überall wegmachen"). */}
-      <span className="plain-sign" style={{ width: compact ? 44 : 56, height: compact ? 44 : 56 }}><img src={`/icons3d/${icon}.png`} alt="" className="plain-sign-hell" /><img src={`/icons3d/dunkel/${icon}.png`} alt="" className="plain-sign-dunkel" /></span>
-      <p className={`font-bold tracking-tight ${compact ? "mt-2 text-[15px]" : "mt-3 text-[17px]"}`}>
-        {title}
-      </p>
-      {sub && (
-        <p className={`mt-1 max-w-[280px] leading-snug text-soft ${compact ? "text-[14px]" : "text-[14px]"}`}>
-          {sub}
-        </p>
-      )}
-      {say && <NelloHint say={say} />}
-      {actionLabel && onAction && (
-        <button
-          onClick={onAction}
-          className="press mt-5 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper hover:opacity-90"
-        >
-          {actionLabel}
-        </button>
-      )}
+    <div className={`ne ${compact ? "is-klein" : ""} ${list.length > 1 ? "is-viele" : ""}`} role="status">
+      <Iris size={compact ? 42 : 62} />
+      <div>
+        {list.length ? <small>{title}</small> : <><b>{title}</b>{sub && <p>{sub}</p>}</>}
+        {list.map((w) => <button key={w.label} type="button" onClick={w.go}>{w.label}</button>)}
+      </div>
     </div>
   );
 }

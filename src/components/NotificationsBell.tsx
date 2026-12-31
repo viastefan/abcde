@@ -189,7 +189,7 @@ export default function NotificationsBell({
           {!loaded ? (
             <WordLoader size={26} />
           ) : items.length === 0 ? (
-            <EmptyState icon="glocke" compact title="Alles ruhig." sub="Neue Hinweise erscheinen hier — du bist auf dem neuesten Stand." />
+            <EmptyState compact title="Alles ruhig." sub="Neue Hinweise erscheinen hier — du bist auf dem neuesten Stand." />
           ) : (
             <ul className="max-h-[55vh] overflow-y-auto">
               {items.map((n) => (

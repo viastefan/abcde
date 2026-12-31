@@ -95,10 +95,9 @@ struct ComplaintsNativeView: View {
     }
 
     var body: some View {
-        AreaShell(title: T("Beanstandungen"), loaded: loaded, isEmpty: items.isEmpty, failed: failed, icon: "i3d-beanstandung",
-                  emptyTitle: T("Keine Beanstandung"),
+        AreaShell(title: T("Beanstandungen"), loaded: loaded, isEmpty: items.isEmpty, failed: failed, emptyTitle: T("Keine Beanstandung"),
                   emptyText: lead ? T("Halte fest, was nicht in Ordnung ist, und gib es jemandem zum Nachbessern.") : T("Etwas ist nicht in Ordnung? Melde es der Leitung, mit Foto."),
-                  emptyKey: AnyView(NelloKey(title: lead ? T("Mit Nello anlegen") : T("Mit Nello melden"), symbol: "mic.fill") { reporting = true }), onRefresh: load) {
+                  ways: [NelloWay(lead ? T("Beanstandung anlegen") : T("Beanstandung melden")) { reporting = true }], onRefresh: load) {
             // Kein großer blauer Knopf über der Liste: das Plus oben reicht (Stefan, 29.12.2026, 18:43 und 30.12.2026, 21:13).
             SectionTitle(text: lead ? T("Beanstandungen der Firma") : T("Deine Beanstandungen")).padding(.top, 8)
             ForEach(items) { c in
@@ -160,6 +159,7 @@ struct ComplaintReportSheet: View {
     @State private var what = ""
     @State private var who = ""
     @State private var photos: [String] = []
+    @State private var open = ""
     @State private var guessed = false
     @State private var hearing = false
     @State private var busy = false
@@ -174,24 +174,30 @@ struct ComplaintReportSheet: View {
     private var ready: Bool { !what.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     var body: some View {
-        FormSheet(title: T("Beanstandung"), button: lead ? T("Anlegen") : T("Melden"), ready: ready, busy: busy, error: error, quiet: hearing, go: send) {
-            NelloFill(topic: "beanstandung", hint: T("In der Kita klebt der Boden in der Küche"), live: $hearing, known: { site.isEmpty ? [:] : ["siteName": site] }) { f in
+        FormSheet(title: "", button: lead ? T("Anlegen") : T("Melden"), ready: ready, busy: busy, error: error, quiet: hearing, go: send) {
+            NelloFill(topic: "beanstandung", ask: T("Was stimmt nicht?"), hint: T("In der Kita klebt der Boden in der Küche"), live: $hearing, known: { site.isEmpty ? [:] : ["siteName": site] }) { f in
                 if let x = f.words("text") { what = x }
                 if let x = f.words("siteName"), sites.contains(x) { site = x }
                 if let x = f.words("room") { room = x }
             }
-            block(T("Was ist nicht in Ordnung?")) { FormHero(hint: T("Beschreibe kurz, was nicht passt"), text: $what) }
-            block(T("Objekt")) {
-                if !sites.isEmpty { WrapRow(spacing: 8) { ForEach(sites, id: \.self) { s in PickChip(s, on: site == s) { site = site == s ? "" : s } } } }
-                TextField(T("Raum oder Stelle"), text: $room).fieldStyle()
-            }
-            if lead, !people.isEmpty {
-                block(T("Wer bessert nach?")) {
-                    WrapRow(spacing: 8) {
-                        PickChip(T("Noch offen"), on: who.isEmpty) { who = "" }
-                        ForEach(people) { p in PickChip(p.name, on: who == p.email) { who = p.email } }
+            VStack(spacing: 8) {
+                TextField(T("Beschreibe kurz, was nicht passt"), text: $what, axis: .vertical).lineLimit(3...10).fieldStyle()
+                FormCard {
+                    if !sites.isEmpty {
+                        FormRow(id: "site", symbol: "i3d-objekte", title: T("Objekt"), value: site, open: $open) {
+                            WrapRow(spacing: 8) { ForEach(sites, id: \.self) { s in PickChip(title: s, on: site == s, go: { site = site == s ? "" : s; open = "" }) { SitePhotoBadge(name: s, size: 28).padding(.leading, -8) } } }
+                        }
+                    }
+                    if lead, !people.isEmpty {
+                        FormRow(id: "who", symbol: "i3d-team", title: T("Wer bessert nach?"), value: people.first { $0.email == who }?.name ?? T("Noch offen"), open: $open) {
+                            WrapRow(spacing: 8) {
+                                PickChip(T("Noch offen"), on: who.isEmpty) { who = ""; open = "" }
+                                ForEach(people) { p in FaceChip(name: p.name, email: p.email, on: who == p.email) { who = p.email; open = "" } }
+                            }
+                        }
                     }
                 }
+                TextField(T("Raum oder Stelle"), text: $room).fieldStyle()
             }
             block(T("Fotos")) {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -224,7 +230,7 @@ struct ComplaintReportSheet: View {
 
     private func block<C: View>(_ title: String, @ViewBuilder _ c: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(Typo.strong).foregroundStyle(Palette.ink)
+            Text(title).sectionHead()
             c()
         }
     }

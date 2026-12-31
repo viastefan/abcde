@@ -78,8 +78,7 @@ struct RatingsNativeView: View {
     }
 
     private var overview: some View {
-        AreaShell(title: T("Bewertungen"), loaded: loaded, isEmpty: (res?.items?.items ?? []).isEmpty, failed: failed, icon: "i3d-bewertung",
-                  emptyTitle: T("Noch keine Bewertungen"),
+        AreaShell(title: T("Bewertungen"), loaded: loaded, isEmpty: (res?.items?.items ?? []).isEmpty, failed: failed, emptyTitle: T("Noch keine Bewertungen"),
                   emptyText: T("Häng ein Raum-Schild auf. Wer es scannt, gibt mit einem Tipp Sterne, ganz ohne Konto."), onRefresh: load) {
             if let res {
                 head(res)
@@ -244,8 +243,7 @@ struct ClientRatingView: View {
     private var items: [ClientRatings.Item] { res?.items?.items ?? [] }
 
     var body: some View {
-        AreaShell(title: T("Bewerten"), loaded: loaded, isEmpty: sites.isEmpty, failed: failed, icon: "i3d-bewertung",
-                  emptyTitle: T("Noch kein Objekt zugeteilt"), emptyText: T("Sobald dir eines zugeordnet ist, kannst du es hier bewerten."), onRefresh: load) {
+        AreaShell(title: T("Bewerten"), loaded: loaded, isEmpty: sites.isEmpty, failed: failed, emptyTitle: T("Noch kein Objekt zugeteilt"), emptyText: T("Sobald dir eines zugeordnet ist, kannst du es hier bewerten."), onRefresh: load) {
             form
             if !items.isEmpty {
                 SectionTitle(text: T("Deine Bewertungen")).padding(.top, 10)

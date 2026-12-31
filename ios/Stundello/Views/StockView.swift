@@ -16,7 +16,7 @@ struct StockView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 if names.isEmpty {
-                    EmptyState(symbol: "building.2", title: T("Noch keine Objekte"), text: T("Sobald es ein Objekt gibt, steht hier, was dort vorhanden ist."))
+                    EmptyState(title: T("Noch keine Objekte"), text: T("Sobald es ein Objekt gibt, steht hier, was dort vorhanden ist."))
                 }
                 if failed && stock.isEmpty && !names.isEmpty {
                     LoadFailed { failed = false; Task { await load() } }.midScreen()

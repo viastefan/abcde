@@ -63,7 +63,7 @@ struct TeamView: View {
                     // Solange nichts geladen ist, wird nichts behauptet.
                     if state.company == nil, failed { LoadFailed { failed = false; Task { await reload() } }.midScreen() }
                     else if state.company == nil { SkeletonCards(count: 2, height: 160) }
-                    else if members.isEmpty { EmptyState(symbol: "person.2", title: T("Noch niemand im Team"), say: state.lens == .admin ? [T("Lade Anna ins Team ein")] : []) }
+                    else if members.isEmpty { EmptyState(title: T("Noch niemand im Team"), ways: state.lens == .admin ? [NelloWay(T("Mitarbeiter einladen")) { showInvite = true }] : []) }
                     if !busy.isEmpty { people(T("Arbeitet gerade"), busy, map: state.lens == .admin) }
                     if state.company != nil, !rest.isEmpty || state.lens == .admin { people(busy.isEmpty ? (present.count == 1 ? T("1 Person") : T("%d Leute", present.count)) : T("Nicht im Einsatz"), rest, invite: state.lens == .admin) }
                     if state.lens == .admin { invited } else if !pending.isEmpty { people(T("Eingeladen"), pending) }
@@ -294,7 +294,9 @@ struct SitesView: View {
             VStack(alignment: .leading, spacing: 12) {
                 if items.isEmpty {
                     if state.lens == .client { ClientNoSite() }
-                    else { EmptyState(symbol: "building.2", title: T("Noch keine Objekte"), text: (state.lens == .admin ? T("Tippe oben auf das Plus und leg das erste an.") : T("Deine Leitung legt sie an.")), say: state.lens == .admin ? [T("Leg das Objekt Praxis Sommer an")] : []) }
+                    else { EmptyState(title: T("Noch keine Objekte"), text: T("Deine Leitung legt sie an."),
+                                      ways: state.lens == .admin ? [NelloWay(T("Objekt anlegen")) { state.noteTarget = .site }, NelloWay(T("Mit Nello anlegen")) { state.noteTarget = .siteAven },
+                                                                           NelloWay(T("Aus Excel übernehmen")) { state.noteTarget = .importSites }] : []) }
                 }
                 // Objekte, an denen gerade jemand arbeitet, stehen oben.
                 ForEach(items.enumerated().sorted { a, b in

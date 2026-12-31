@@ -687,52 +687,14 @@ struct RowLabel: View {
     }
 }
 
-/// Leerer Ort: ein Zeichen, ein Satz, höchstens eine Erklärung.
+/// Leerer Ort: nur Nello, was fehlt und was man tun kann (`NelloEmpty`, Stefan, 31.12.2026, 22:55). Kein Zeichen, kein Kasten.
 struct EmptyState: View {
-    /// Jede leere Stelle zeigt ihr Zeichen aus dem Satz.
-    static let images: [String: String] = [
-        "calendar": "i3d-kalender", "calendar.badge.clock": "i3d-kalender", "checklist": "i3d-aufgaben", "bubble.left.and.bubble.right": "i3d-chat", "bubble.left": "i3d-chat", "tray": "i3d-glocke", "wrench.and.screwdriver": "i3d-wischmop", "building.2": "i3d-objekte",
-        "checkmark.circle": "i3d-freigabe", "checkmark.shield": "i3d-kontrolle", "person.2": "i3d-team", "clock": "i3d-uhr", "key": "i3d-schluessel",
-    ]
-    /// Nur Gebäude stehen als 3D-Form. Alles andere liegt eingebettet im Grund wie bei „Dokumente" (Stefan, 30.12.2026, 03:23:
-    /// „hier kein 3D-Icon, sondern eingebettet wie die anderen").
-    static let forms: [String: [DotForm]] = [
-        "building.2": [.tower, .home, .shop, .school],
-    ]
-    let symbol: String
     let title: String
     var text: String? = nil
-    /// Sätze, mit denen Nello die leere Seite füllt: eine schmale Kapsel direkt unter dem Satz, alles ein Block in der Mitte
-    /// (Stefan, 31.12.2026, 16:43: „überall bei diesen leeren Seiten besser einbauen, cleaner").
-    var say: [String] = []
+    var ways: [NelloWay] = []
 
     var body: some View {
-        // Titel und Satz stehen als EIN Block dicht beieinander, der Satz ruhig (Stefan, 26.12.2026, 11:59, wie die Texte auf „Heute").
-        VStack(spacing: 3) {
-            if let form = EmptyState.forms[symbol] {
-                DotHouse(size: 100, forms: form).padding(.bottom, 16)
-            } else if let image = EmptyState.images[symbol] ?? RowLabel.image3D[symbol] {
-                SunkIcon(name: image.replacingOccurrences(of: "i3d-", with: ""), size: 124).padding(.bottom, 20)
-            } else {
-                SunkIcon(name: "sf:" + symbol, size: 96).padding(.bottom, 20)
-            }
-            Text(title)
-                .font(Typo.section)
-                .foregroundStyle(Palette.ink)
-                .multilineTextAlignment(.center)
-            if let text {
-                Text(text)
-                    .font(Typo.body)
-                    .foregroundStyle(Palette.soft)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if !say.isEmpty { NelloHint(say: say).padding(.top, 22).padding(.horizontal, -14) }
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 48)
-        .padding(.horizontal, 24)
-        .midScreen()
+        NelloEmpty(title: title, text: text, ways: ways).padding(.vertical, 48).midScreen()
     }
 }
 

@@ -28,3 +28,13 @@ html.embed:not(#e0):not(#e1):not(#e2):not(#e3):not(#e4):not(#e5):not(#e6):not(#e
 /* Aktion der Seite, unten rechts am Daumen (EmbedPlus.tsx). */
 .embed-plus { position: fixed; right: 18px; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 40; display: grid; width: 58px; height: 58px; place-items: center; border-radius: 50%; background: #1F7AF0; color: #fff; box-shadow: 0 10px 24px -8px rgb(16 60 150 / .55); }
 .dark .embed-plus { background: #3D8BF2; }
+
+/* Felder am Handy und in den Apps: beim Schreiben hebt sich das Feld hell ab, ohne Rand (Stefan, 31.12.2026, 22:50). Am Rechner: desk-hell.css. */
+:is(input, textarea, select):is(.mat-row, .qt-title, .qt-note, .ab-note, .ivs-input, .nt-in, .agr-in, .agr-text, .scj-sheet-in, .fs-input, .churn-note, [class*="bg-fill"], [class*="focus:ring-ink"]):focus,
+:is(.pf-field, .tel) > input:focus, :is(.pf-join, .tsf-two, .ad-why, .mk-two, .mk-search, .ab-year, .dv-f, .rm-add, .inv-mail) input:focus, :is(.sd-form, .prob, .mk-form, .dv-f, .rm-one, .ko-note, .th-f) textarea:focus {
+  outline: none; background-color: #fff !important; box-shadow: 0 7px 22px rgb(0 0 0 / .13) !important; transition: background-color .18s, box-shadow .18s;
+}
+.dark :is(input, textarea, select):is(.mat-row, .qt-title, .qt-note, .ab-note, .ivs-input, .nt-in, .agr-in, .agr-text, .scj-sheet-in, .fs-input, .churn-note, [class*="bg-fill"], [class*="focus:ring-ink"]):focus,
+.dark :is(.pf-field, .tel) > input:focus, .dark :is(.pf-join, .tsf-two, .ad-why, .mk-two, .mk-search, .ab-year, .dv-f, .rm-add, .inv-mail) input:focus, .dark :is(.sd-form, .prob, .mk-form, .dv-f, .rm-one, .ko-note, .th-f) textarea:focus {
+  background-color: #2c3036 !important; box-shadow: 0 7px 22px rgb(0 0 0 / .4) !important;
+}

@@ -9,14 +9,12 @@ struct AreaShell<Content: View>: View {
     var isEmpty: Bool
     /// Laden ging schief und es gibt nichts Gemerktes: dann nie so tun, als wäre es leer.
     var failed = false
-    /// 3D-Zeichen der leeren Seite, dieselbe Familie wie in „Mehr".
-    var icon: String
     var emptyTitle: String
     var emptyText: String
-    /// Unter dem Text der leeren Seite, zum Beispiel ein Knopf.
+    /// Unten am Daumen auf der leeren Seite, zum Beispiel eine schnelle Auswahl.
     var emptyMore: AnyView? = nil
-    /// Eine einzelne Kapsel direkt unter dem Satz, ein Block mit ihm in der Mitte (31.12.2026, 16:43).
-    var emptyKey: AnyView? = nil
+    /// Was man von der leeren Seite aus tun kann, steht groß neben Nello.
+    var ways: [NelloWay] = []
     var onRefresh: () async -> Void
     @ViewBuilder var content: () -> Content
 
@@ -35,18 +33,17 @@ struct AreaShell<Content: View>: View {
         .refreshable { await onRefresh() }
     }
 
-    /// Leere Seite: das Zeichen groß in der Mitte, was man tun kann unten am Daumen (Stefan, 26.12.2026, 22:24).
+    /// Leere Seite: nur Nello in der Mitte, daneben was man tun kann (Stefan, 31.12.2026, 22:55).
     private var empty: some View {
         VStack(spacing: 0) {
             Spacer(minLength: 24)
-            EmptyHead(icon: icon.replacingOccurrences(of: "i3d-", with: ""), title: emptyTitle, text: emptyText)
-            if let emptyKey { emptyKey.padding(.top, 22) }
+            NelloEmpty(title: emptyTitle, text: emptyText, ways: ways)
             Spacer(minLength: 24)
             if let emptyMore { emptyMore }
         }
         .frame(maxWidth: .infinity)
         // Senkrecht mittig im sichtbaren Bereich (Regel, Stefan, 30.12.2026, 21:15: „das jetzt ist zu hoch"): die Fläche füllt die
-        // Seite bis auf die Ränder, das Zeichen steht in ihrer Mitte. Vorher war sie nur 80 % hoch, die Mitte saß zu weit oben.
+        // Seite bis auf die Ränder, Nello steht in ihrer Mitte. Vorher war sie nur 80 % hoch, die Mitte saß zu weit oben.
         .containerRelativeFrame(.vertical, alignment: .center) { h, _ in emptyMore == nil ? max(320, h - 56) : max(380, h - 24) }
     }
 }
@@ -90,18 +87,18 @@ struct ContractsNativeView: View {
     @State private var failed = false
     @State private var signs: AgreementsResponse?
     @State private var signId: String?
+    @State private var ask = ""
     @State private var open: String?
 
     private static let services = ["unterhalt": "Unterhaltsreinigung", "glas": "Glasreinigung", "grund": "Grundreinigung", "bau": "Bauendreinigung", "treppenhaus": "Treppenhaus", "sonder": "Sonderreinigung"]
 
     var body: some View {
-        AreaShell(title: T("Verträge"), loaded: loaded, isEmpty: items.isEmpty && (signs?.agreements?.items ?? []).isEmpty, failed: failed,
-                  icon: "i3d-vertrag", emptyTitle: T("Noch keine Verträge"), emptyText: T("Über das Plus schickst du einen Vertrag zum Unterschreiben."), onRefresh: load) {
+        AreaShell(title: T("Verträge"), loaded: loaded, isEmpty: items.isEmpty && (signs?.agreements?.items ?? []).isEmpty, failed: failed, emptyTitle: T("Noch keine Verträge"), emptyText: "", ways: AgreementsHost.ways($ask, scanFirst: false), onRefresh: load) {
             if let list = signs?.agreements?.items, !list.isEmpty { AgreementsList(items: list) { signId = $0 }; if !items.isEmpty { SectionTitle(text: T("Laufende Verträge")).padding(.top, 18) } }
             if !items.isEmpty { head }
             ForEach(items) { c in contract(c) }
         }
-        .modifier(AgreementsHost(res: $signs, openId: $signId))
+        .modifier(AgreementsHost(res: $signs, openId: $signId, ask: $ask))
         .task { if let c = state.api.cached(ContractsResponse.self, key: "contracts") { items = c.contracts?.items ?? []; loaded = true }; await load() }
     }
 
@@ -237,8 +234,7 @@ struct InvoicesNativeView: View {
     private var paidSum: Double { items.filter { $0.status == "paid" }.reduce(0) { $0 + ($1.totalGross ?? 0) } }
 
     var body: some View {
-        AreaShell(title: T("Rechnungen"), loaded: loaded, isEmpty: items.isEmpty, failed: failed,
-                  icon: "i3d-rechnung", emptyTitle: T("Noch keine Rechnungen"), emptyText: T("Rechnungen entstehen aus den erfassten Zeiten und Verträgen."), onRefresh: load) {
+        AreaShell(title: T("Rechnungen"), loaded: loaded, isEmpty: items.isEmpty, failed: failed, emptyTitle: T("Noch keine Rechnungen"), emptyText: T("Rechnungen entstehen aus den erfassten Zeiten und Verträgen."), onRefresh: load) {
             // Neu (Stefan, 26.12.2026, 23:07: „geht auf jeden Fall schöner"): oben groß, was noch kommt, mit einem Balken, wie viel davon schon
             // bezahlt ist. Darunter je Rechnung das Objekt mit Bild, der Betrag und in einem Satz, wie es steht.
             summary
@@ -360,8 +356,7 @@ struct MaterialNativeView: View {
     private struct Start: Identifiable { let id = UUID(); let label: String? }
 
     var body: some View {
-        AreaShell(title: T("Material"), loaded: loaded, isEmpty: items.isEmpty, failed: failed,
-                  icon: "i3d-putzmittel", emptyTitle: T("Alles da?"), emptyText: T("Tippe an, was fehlt."), emptyMore: AnyView(quick), onRefresh: load) {
+        AreaShell(title: T("Material"), loaded: loaded, isEmpty: items.isEmpty, failed: failed, emptyTitle: T("Alles da?"), emptyText: T("Tippe an, was fehlt."), emptyMore: AnyView(quick), onRefresh: load) {
             ForEach(items.filter { !isOld($0) }) { o in order(o) }
             history
             VStack(alignment: .leading, spacing: 14) {
@@ -665,9 +660,8 @@ struct MaterialNewSheet: View {
     }
 
     var body: some View {
-        FormSheet(title: T("Was fehlt?"), button: T("Absenden"), ready: filled && placed, busy: busy, error: error, quiet: hearing, go: send) {
-            Text(receiver).font(Typo.body).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, alignment: .leading).padding(.top, -12)
-            NelloFill(topic: "material", hint: T("Zwei Flaschen Glasreiniger und Müllbeutel für die Praxis, dringend"), live: $hearing,
+        FormSheet(title: "", button: T("Absenden"), ready: filled && placed, busy: busy, error: error, quiet: hearing, go: send) {
+            NelloFill(topic: "material", ask: T("Was fehlt?"), hint: T("Zwei Flaschen Glasreiniger und Müllbeutel für die Praxis, dringend"), live: $hearing,
                       // Die Leitung darf für alle Objekte bestellen: dann fragt Nello nicht nach.
                       known: { chosen.isEmpty ? (isLead ? ["siteName": T("Alle Objekte")] : [:]) : ["siteName": chosen[0]] }) { f in
                 if let n = f.words("siteName"), siteNames.contains(n) { if !chosen.contains(n) { chosen = [n] } }
@@ -825,6 +819,7 @@ struct DocumentsNativeView: View {
     @State private var items: [DocRow] = []
     @State private var signs: AgreementsResponse?
     @State private var signId: String?
+    @State private var ask = ""
     @State private var loaded = false
     @State private var failed = false
     @State private var loading: String?
@@ -833,7 +828,7 @@ struct DocumentsNativeView: View {
     private struct Ok: Decodable {}
 
     var body: some View {
-        AreaShell(title: T("Dokumente"), loaded: loaded, isEmpty: items.isEmpty && (signs?.agreements?.items ?? []).isEmpty, failed: failed, icon: "i3d-dokumente", emptyTitle: T("Noch keine Dokumente"), emptyText: T("Pläne, Anweisungen und Verträge der Firma liegen hier."), onRefresh: load) {
+        AreaShell(title: T("Dokumente"), loaded: loaded, isEmpty: items.isEmpty && (signs?.agreements?.items ?? []).isEmpty, failed: failed, emptyTitle: T("Noch keine Dokumente"), emptyText: "", ways: AgreementsHost.ways($ask, scanFirst: true), onRefresh: load) {
             if let list = signs?.agreements?.items, !list.isEmpty { AgreementsList(items: list) { signId = $0 }; if !items.isEmpty { SectionTitle(text: T("Dokumente")).padding(.top, 18) } }
             ForEach(items) { d in
                 Button { open(d) } label: {
@@ -860,7 +855,7 @@ struct DocumentsNativeView: View {
             if let d = dropping { Button(T("Löschen"), role: .destructive) { change(d, ["action": "delete"]) } }
             Button(T("Abbrechen"), role: .cancel) {}
         } message: { Text(T("Das lässt sich nicht zurückholen.")) }
-        .modifier(AgreementsHost(res: $signs, openId: $signId, filed: load))
+        .modifier(AgreementsHost(res: $signs, openId: $signId, ask: $ask, filed: load))
         .task { await load() }
     }
     /// Bei persönlichen Dokumenten steht, wem sie gehören.
@@ -960,7 +955,7 @@ struct InspectionsNativeView: View {
     private var sites: [InspectionsResponse.Site] { res?.sites?.items ?? [] }
 
     var body: some View {
-        AreaShell(title: T("Kontrollen"), loaded: loaded, isEmpty: items.isEmpty, failed: failed, icon: "i3d-kontrolle", emptyTitle: T("Noch keine Kontrollen"), emptyText: T("Kontrollen von Leitung und Auftraggebern stehen hier."), onRefresh: load) {
+        AreaShell(title: T("Kontrollen"), loaded: loaded, isEmpty: items.isEmpty, failed: failed, emptyTitle: T("Noch keine Kontrollen"), emptyText: T("Kontrollen von Leitung und Auftraggebern stehen hier."), ways: sites.isEmpty ? [] : [NelloWay(T("Kontrolle eintragen")) { adding = true }], onRefresh: load) {
             ForEach(items) { i in card(i) }
         }
         .toolbar {

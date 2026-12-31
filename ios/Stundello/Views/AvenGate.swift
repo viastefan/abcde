@@ -124,7 +124,7 @@ extension View {
 /// Auf den Seiten steht, dass es auch per Sprechen oder mit einem Satz geht (Stefan, 30.12.2026, 22:05: „immer angezeigt werden,
 /// dass man das machen soll"). Eine schmale Kapsel in einer Zeile: Nello, „Sag" und ein Beispiel, das ab und zu wechselt (31.12.2026, 16:43:
 /// „besser einbauen, cleaner"; vorher ein grauer Kasten mit Überschrift, Satz und rundem Mikrofon). Ein Tipp öffnet Nello, das gezeigte
-/// Beispiel steht schon im Feld. Auf leeren Seiten gehört sie direkt unter den Satz (`EmptyState(say:)`).
+/// Beispiel steht schon im Feld. Leere Seiten haben stattdessen `NelloEmpty`.
 struct NelloHint: View {
     let say: [String]
     @State private var at = 0
@@ -150,17 +150,6 @@ struct NelloHint: View {
                 withAnimation(.spring(response: 0.5, dampingFraction: 0.9)) { at += 1 }
             }
         }
-    }
-}
-
-/// Ruhige Taste mit Nello für Wege, bei denen Nello mithilft: statt einer blauen Taste auf leeren Seiten
-/// (Stefan, 31.12.2026, 03:49: „hier auch Logik mit Nello drin statt blauem Button"). Dieselbe Kapsel wie `NelloHint`.
-struct NelloKey: View {
-    let title: String
-    var symbol = "chevron.right"
-    let go: () -> Void
-    var body: some View {
-        NelloPill(symbol: symbol, go: go) { Text(title).fontWeight(.semibold).foregroundStyle(Palette.ink) }
     }
 }
 

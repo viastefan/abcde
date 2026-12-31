@@ -3911,3 +3911,13 @@
 "Reinigungswagen" = "Уборочная тележка";
 "Reinigungsmaschine" = "Уборочная машина";
 "von %@ geplant" = "из %@ по плану";
+"Beanstandung melden" = "Сообщить о замечании";
+"Formular anlegen" = "Создать форму";
+"Material melden" = "Сообщить о материалах";
+"Aus Excel übernehmen" = "Импорт из Excel";
+"Erzähl es einfach, ich fülle alles aus." = "Просто расскажи, я всё заполню.";
+"Wann hast du gearbeitet?" = "Когда ты работал?";
+"Wer kommt wann?" = "Кто и когда приходит?";
+"Ich frage, du antwortest." = "Я спрашиваю, ты отвечаешь.";
+"Schicht wird beendet" = "Завершаем смену";
+"%@ brutto verdient" = "%@ заработано брутто";

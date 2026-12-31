@@ -39,8 +39,7 @@ struct MyDataPage: View {
     private var total: Int { kinds.reduce(0) { $0 + $1.count } }
 
     var body: some View {
-        AreaShell(title: T("Gespeicherte Daten"), loaded: loaded, isEmpty: data == nil, failed: failed, icon: "i3d-dokumente",
-                  emptyTitle: T("Gerade nichts da"), emptyText: "", onRefresh: load) {
+        AreaShell(title: T("Gespeicherte Daten"), loaded: loaded, isEmpty: data == nil, failed: failed, emptyTitle: T("Gerade nichts da"), emptyText: "", onRefresh: load) {
             head
             if !kinds.isEmpty { counts }
             place

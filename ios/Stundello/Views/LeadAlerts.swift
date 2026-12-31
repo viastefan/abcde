@@ -106,7 +106,7 @@ struct ObjectsWithDue: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                if loaded && model.list.isEmpty { EmptyState(symbol: "calendar.badge.clock", title: T("Noch nichts Wiederkehrendes"), text: T("Gib am Objekt bei der Reinigungsart an, wie oft Fenster oder Grundreinigung dran sind.")) }
+                if loaded && model.list.isEmpty { EmptyState(title: T("Noch nichts Wiederkehrendes"), text: T("Gib am Objekt bei der Reinigungsart an, wie oft Fenster oder Grundreinigung dran sind.")) }
                 ForEach(model.list) { d in DueCard(due: d, model: model, main: d.id == model.list.first { $0.state != "ok" }?.id) }
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 32)

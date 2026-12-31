@@ -88,7 +88,7 @@ struct NelloSiteSheet: View {
                     }
                     building
                     if !finished {
-                        NelloFill(topic: "objekt", hint: T("Praxis Sommer, Hauptstr. 5, Landshut"), live: $hearing, known: { known }, startsAsking: true,
+                        NelloFill(topic: "objekt", ask: T("Neues Objekt"), hint: T("Praxis Sommer, Hauptstr. 5, Landshut"), live: $hearing, known: { known }, startsAsking: true,
                                   musts: ["name", "services"], onAsk: { f in
                                       withAnimation(.schifta) { asked = f; finished = f == nil }
                                       DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { withAnimation(.schifta) { proxy.scrollTo("nello", anchor: .bottom) } }

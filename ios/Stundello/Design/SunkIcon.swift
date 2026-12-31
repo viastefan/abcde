@@ -68,22 +68,6 @@ struct SunkIcon: View {
     }
 }
 
-/// Leere Seite: das Zeichen groß und weiß geprägt, darunter Titel und Satz dicht beieinander (Stefan, 26.12.2026, 22:24).
-struct EmptyHead: View {
-    let icon: String
-    let title: String
-    var text: String? = nil
-    var body: some View {
-        VStack(spacing: 0) {
-            SunkIcon(name: icon, size: 148).padding(.bottom, 24)
-            Text(title).font(.pt(28, .bold)).tracking(-0.7).foregroundStyle(Palette.ink)
-            if let text { Text(text).font(Typo.body).foregroundStyle(Palette.soft).frame(maxWidth: 300).padding(.top, 4) }
-        }
-        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity)
-    }
-}
-
 /// Zwei Kacheln nebeneinander, die erste oder die zweite breiter.
 struct UnevenPair: Layout {
     var wide: CGFloat = 0.56

@@ -62,8 +62,7 @@ struct FormsNativeView: View {
     } }
 
     var body: some View {
-        AreaShell(title: T("Formulare"), loaded: loaded, isEmpty: (lead ? templates : active).isEmpty && fresh.isEmpty && received.isEmpty, failed: failed, icon: "i3d-formular",
-                  emptyTitle: T("Noch keine Formulare"), emptyText: T("Sobald die Leitung eins anlegt, füllst du es hier aus."), onRefresh: load) {
+        AreaShell(title: T("Formulare"), loaded: loaded, isEmpty: (lead ? templates : active).isEmpty && fresh.isEmpty && received.isEmpty, failed: failed, emptyTitle: T("Noch keine Formulare"), emptyText: T("Sobald die Leitung eins anlegt, füllst du es hier aus."), ways: lead ? [NelloWay(T("Formular anlegen")) { building = true }] : [], onRefresh: load) {
             if !active.isEmpty {
                 SectionTitle(text: T("Ausfüllen"))
                 ForEach(active) { t in
@@ -304,10 +303,10 @@ struct FormFillSheet: View {
     private func text(_ id: String) -> Binding<String> { Binding(get: { values[id] ?? "" }, set: { values[id] = $0 }) }
 
     var body: some View {
-        FormSheet(title: template.name, button: T("Einreichen"), ready: ready, busy: busy, error: error, quiet: hearing, go: send) {
+        FormSheet(title: "", button: T("Einreichen"), ready: ready, busy: busy, error: error, quiet: hearing, go: send) {
             if let d = template.description, !d.isEmpty { Text(d.replacingOccurrences(of: " — ", with: ": ")).font(Typo.body).foregroundStyle(Palette.soft) }
             // Nello liest die Felder der Vorlage vor und fragt sie der Reihe nach ab.
-            NelloFill(topic: "formular", hint: T("Deine Antwort"), live: $hearing, known: { asked }, form: spec) { f in
+            NelloFill(topic: "formular", ask: template.name, sub: T("Ich frage, du antwortest."), hint: T("Deine Antwort"), live: $hearing, known: { asked }, form: spec) { f in
                 for x in template.fields {
                     if x.type == "checkbox" { if let on = f.yes(x.id) { if on { checks.insert(x.id) } else { checks.remove(x.id) } } }
                     else if let v = f.words(x.id) { if x.id == siteField?.id { site = v } else { values[x.id] = v } }
