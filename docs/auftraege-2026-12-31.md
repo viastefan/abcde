@@ -124,4 +124,4 @@
 
 ## 21:35 (Bild: stundello.com am iPhone, Nello-Abschnitt)
 
-- [ ] **M167** „Die Container sind mir jetzt doch überall zu breit mach die ein wenig kleiner schmaler wieder“
+- [x] **M167** „Die Container sind mir jetzt doch überall zu breit mach die ein wenig kleiner schmaler wieder“ → am Handy 18 statt 10 Punkte Rand auf allen Seiten der Website, zentral in `neu.module.css` (`--saum`). Noch nicht live.

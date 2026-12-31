@@ -19,7 +19,7 @@
 @keyframes zug { 0%, 18% { stroke-dashoffset: 1; } 24%, 100% { stroke-dashoffset: 0; } }
 @keyframes zug-2 { 0%, 38% { stroke-dashoffset: 1; } 44%, 100% { stroke-dashoffset: 0; } }
 @keyframes puls { 0% { box-shadow: 0 0 0 0 rgb(48 196 99 / .5); } 80%, 100% { box-shadow: 0 0 0 9px rgb(48 196 99 / 0); } }
-/* Handy: derselbe Abschnitt, der Kasten bis auf 10px an den Rand. */
+/* Handy: derselbe Abschnitt, der Kasten bis auf --saum an den Rand. */
 @media (max-width: 820px) {
   .schluss { min-height: 500px; padding: 56px var(--saum); }
   .fenster { width: 100%; max-width: 440px; padding: 6px 6px 16px; border-radius: 26px; }
