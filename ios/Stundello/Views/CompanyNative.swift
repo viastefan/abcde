@@ -126,11 +126,11 @@ struct CompanyNativeView: View {
                 }
                 .buttonStyle(PressStyle()).accessibilityLabel(T("Logo ändern"))
                 Spacer(minLength: 0)
-                if plan != "free" { TarifTag(tarif: plan) }
+                if plan != "free" { TarifTag(tarif: plan, onCard: true) }
             }
             VStack(alignment: .leading, spacing: 4) {
-                TextField(T("Firmenname"), text: $name).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink).submitLabel(.done).onSubmit(rename)
-                Text(facts.joined(separator: " · ")).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                TextField(T("Firmenname"), text: $name).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(PlanGround.ink(plan)).tint(PlanGround.ink(plan)).submitLabel(.done).onSubmit(rename)
+                Text(facts.joined(separator: " · ")).font(.pt(15, .medium)).foregroundStyle(PlanGround.soft(plan)).lineLimit(1)
                 if changed { small(T("Speichern"), rename).padding(.top, 6) }
             }
             if team.count > 1 {
@@ -144,7 +144,8 @@ struct CompanyNativeView: View {
             }
         }
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)
-        .background { FigureGround(figure: Figures.standard((firm?.ownerEmail ?? state.me?.email ?? "").lowercased(), lead: true)) }
+        // Dieselbe Farbe wie die Karte: Free grau, Plus blau, Ultra lebendig.
+        .background { PlanGround(tarif: plan) }
         .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
     }
     private var changed: Bool { let n = name.trimmingCharacters(in: .whitespaces); return !n.isEmpty && n != firm?.name }

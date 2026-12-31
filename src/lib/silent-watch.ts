@@ -1,21 +1,24 @@
 /**
  * Stille Wache (Stefan, 19.12.2026): die App passt im Hintergrund auf, ohne dass jemand fragt.
- * Läuft mit den Hintergrund-Aufgaben alle 15 Minuten und meldet genau zwei Dinge, je einmal:
+ * Läuft mit den Hintergrund-Aufgaben alle 15 Minuten und meldet genau diese Dinge, je einmal:
  *
  *  1. NICHT ANGETRETEN: Ein Einsatz hat vor 20 bis 90 Minuten begonnen, die Person hat aber
  *     keine Schicht gestartet und ist nicht abwesend. Die Leitung bekommt einen Hinweis, solange
- *     sich noch Ersatz finden lässt.
+ *     sich noch Ersatz finden lässt. Davor, ab 5 Minuten nach Beginn, bekommt die Person selbst
+ *     eine Erinnerung. Wer abgesagt hat oder „komme später" gesagt hat, wird nicht gemeldet.
  *  2. AUSSTEMPELN VERGESSEN: Eine Schicht läuft noch, obwohl das geplante Ende 30 Minuten her
  *     ist (ohne Plan: seit mehr als 10 Stunden). Die Person selbst bekommt eine Frage, nicht
  *     die Leitung, und die Zeit wird nie von selbst beendet: gestempelt wird nur von Menschen.
  *
  * Die Entscheidung ist eine reine Funktion (`watchDecisions`), damit sie sich prüfen lässt.
  */
+import { ausfallPath, FEHLT_AB, type AusfallRecord } from "./ausfall";
 import { isDemoMail } from "./demo-room";
 import type { ScheduleEntry, Shift } from "./types";
 
 export type WatchNow = { today: string; minutes: number; ms: number };
 export type WatchHit =
+  | { kind: "nudge"; entry: ScheduleEntry; lateMin: number }
   | { kind: "noshow"; entry: ScheduleEntry; lateMin: number }
   | { kind: "forgot"; shift: Shift; entry?: ScheduleEntry; overMin: number };
 
@@ -44,11 +47,12 @@ export function watchDecisions(now: WatchNow, entries: ScheduleEntry[], shifts: 
     const start = min(e.startTime);
     if (!Number.isFinite(start)) continue;
     const late = now.minutes - start;
-    if (late < 20 || late > 90) continue;
+    if (late < 5 || late > 90) continue;
+    if (e.request?.kind === "absage" && e.request.status === "offen") continue;
     // Angetreten ist, wer gerade arbeitet oder seit einer Stunde vor Beginn irgendeine Schicht gestartet hat.
     const startedAround = recent.some((s) => (now.ms - new Date(s.startAt).getTime()) / 60_000 <= late + 60);
     if (active || startedAround) continue;
-    hits.push({ kind: "noshow", entry: e, lateMin: late });
+    hits.push({ kind: late < FEHLT_AB ? "nudge" : "noshow", entry: e, lateMin: late });
   }
 
   if (active) {
@@ -82,19 +86,28 @@ export async function silentWatch(date = new Date()): Promise<{ noshow: number; 
     const shifts = await listJson<Shift>(`tmax/shifts/${encodeURIComponent(user.email.toLowerCase())}/`).catch(() => []);
     if (!entries.length && !shifts.some((s) => s.status === "running" || s.status === "paused")) continue;
     for (const hit of watchDecisions(now, entries, shifts)) {
-      const marker = hit.kind === "noshow" ? `tmax/meta/watch-noshow-${hit.entry.id}.json` : `tmax/meta/watch-forgot-${hit.shift.id}.json`;
+      const marker = hit.kind === "forgot" ? `tmax/meta/watch-forgot-${hit.shift.id}.json` : `tmax/meta/watch-${hit.kind}-${hit.entry.id}.json`;
       if (await getJson<{ at: string }>(marker).catch(() => null)) continue;
-      const companyId = hit.kind === "noshow" ? hit.entry.companyId : hit.shift.companyId || hit.entry?.companyId;
+      const companyId = hit.kind === "forgot" ? hit.shift.companyId || hit.entry?.companyId : hit.entry.companyId;
       const company = (companyId ? await companyById(companyId).catch(() => null) : null) || (await companyOfUser(user).catch(() => null));
       // Beispiel-Firmen bleiben still: dort sitzt niemand, den ein Hinweis erreichen soll.
       if (!company || (company as { demo?: boolean }).demo) continue;
-      if (hit.kind === "noshow") {
+      if (hit.kind !== "forgot") {
+        // „Komme später" oder schon entschieden: Ruhe, bis die genannte Zeit vorbei ist (das zeigt die App von selbst).
+        const said = await getJson<AusfallRecord>(ausfallPath(company.id, hit.entry.id)).catch(() => null);
+        if (said?.decision) continue;
         const away = (await listAbsences(company.id).catch(() => [])).some((a) => a.userEmail.toLowerCase() === user.email.toLowerCase() && a.status !== "abgelehnt" && a.from <= now.today && a.to >= now.today);
         if (away) continue;
         const where = placeOf(hit.entry);
+        const ref = { type: "shift" as const, id: hit.entry.id, email: user.email.toLowerCase() };
+        if (hit.kind === "nudge") {
+          await notifyUser({ userEmail: user.email, companyId: company.id, kind: "shift.reminder", title: "Deine Schicht hat begonnen", body: `${where ? `${where}, ` : ""}geplant ab ${hit.entry.startTime} Uhr. Starte sie oder sag kurz Bescheid, wenn du später kommst.`, ref });
+          await putJson(marker, { at: new Date().toISOString() });
+          continue;
+        }
         const leads = (await leadsOf(company)).filter((m) => m !== user.email.toLowerCase());
         for (const lead of leads) {
-          await notifyUser({ userEmail: lead, companyId: company.id, kind: "shift.start", title: `${user.name} hat noch nicht begonnen`, body: `${where ? `${where}, ` : ""}geplant ab ${hit.entry.startTime} Uhr. Seit ${hit.lateMin} Minuten ohne Start.` });
+          await notifyUser({ userEmail: lead, companyId: company.id, kind: "shift.start", title: `${user.name} hat noch nicht begonnen`, body: `${where ? `${where}, ` : ""}geplant ab ${hit.entry.startTime} Uhr. Seit ${hit.lateMin} Minuten ohne Start.`, ref });
         }
         if (leads.length) out.noshow += 1;
       } else {

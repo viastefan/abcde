@@ -5,7 +5,7 @@ import SwiftUI
 // Mit `-lang` steht die Seite doppelt so lang auf halber Größe da, dann passt auch das untere Ende ins Bild.
 
 enum SzenenSeiten {
-    static let nummern = 30...99
+    static let nummern = 30...120
     static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71, 74, 75].contains(nr) }
 
     @MainActor @ViewBuilder
@@ -81,6 +81,17 @@ enum SzenenSeiten {
         case 90: NavigationStack { ScrollView { ShiftProtocols().padding(20) }.pageBackground() }
         case 91: NavigationStack { ComplaintsNativeView() }
         case 93: NavigationStack { LearnNativeView() }
+        // 31.12.2026, ab 10:48: nicht angetreten, Nachweis einer Schicht, Karten je Tarif.
+        case 94: NavigationStack { ScrollView { VStack(alignment: .leading, spacing: 26) {
+            AusfallToday(overview: uebersicht)
+            VStack(alignment: .leading, spacing: Metrics.headingGap) { Text(T("Heute geplant")).sectionHead(); PlannedDayCard(own: eigenerTag, team: uebersicht) }
+        }.padding(20) }.pageBackground().task { await AusfallStore.shared.load(state) } }
+        case 95, 96: Blatt { AusfallBlatt(nr: nr == 95 ? 0 : 1) }
+        case 97: Blatt { ShiftProofSheet(id: "1", email: "anna@beispiel.de") }
+        case 98: ScrollView { VStack(spacing: 18) {
+            ForEach(["free", "team", "ultra"], id: \.self) { t in IdentityCard(name: "Lena Hofer", role: T("Leitung"), company: "Glanzwerk Landshut", tarif: t) {} }
+            HStack(spacing: 8) { ForEach(["free", "team", "ultra"], id: \.self) { TarifTag(tarif: $0) } }
+        }.padding(20) }.pageBackground()
         case 92:
             // Der kunstvolle Code groß auf Weiß: so lässt er sich aus dem Bild heraus prüfen.
             VStack(spacing: 24) {
@@ -118,6 +129,16 @@ enum SzenenSeiten {
         @ViewBuilder let inhalt: () -> C
         @State private var offen = false
         var body: some View { WelcomeView().sheet(isPresented: $offen) { inhalt() }.onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { offen = true } } }
+    }
+
+    /// Rot (jemand fehlt) oder gelb (jemand hat abgesagt), erst wenn die Beispieldaten da sind.
+    private struct AusfallBlatt: View {
+        let nr: Int
+        @EnvironmentObject private var state: AppState
+        @ObservedObject private var store = AusfallStore.shared
+        var body: some View {
+            Group { if store.items.count > nr { AusfallSheet(item: store.items[nr]) } else { Color.clear } }.task { await store.load(state) }
+        }
     }
 
     private struct Raumblatt: View {
@@ -167,6 +188,11 @@ enum SzenenSeiten {
 
     // MARK: Antworten
 
+    /// Uhrzeit von jetzt aus, für Einsätze von heute.
+    nonisolated private static func uhr(_ minuten: Int) -> String {
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "HH:mm"
+        return f.string(from: Date().addingTimeInterval(Double(minuten) * 60))
+    }
     nonisolated private static func iso(_ minuten: Int) -> String { ISO8601DateFormatter().string(from: Date().addingTimeInterval(Double(minuten) * 60)) }
     nonisolated private static func tag(_ plus: Int) -> String {
         let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
@@ -177,6 +203,15 @@ enum SzenenSeiten {
     nonisolated static func antwort(_ path: String, _ query: [String: String]) -> Any? {
         switch path {
         case "api/company/tarif": return ["tarif": "free", "mitarbeiter": 6, "buchbar": true, "preise": ["free": 0, "team": 288, "ultra": 699]] as [String: Any]
+        case "api/ausfall":
+            if query["ersatz"] != nil {
+                return ["people": [["email": "anna@beispiel.de", "name": "Anna Berger", "reasons": ["Kennt das Objekt", "Heute frei"]] as [String: Any]]] as [String: Any]
+            }
+            let fehlt: [String: Any] = ["id": "20", "email": "marco@beispiel.de", "name": "Marco Weiß", "date": tag(0), "startTime": uhr(-167), "endTime": uhr(240), "site": "Kita Sonnenhof", "art": "ohne", "state": "fehlt", "open": true, "planned": true]
+            let absage: [String: Any] = ["id": "10", "email": "anna@beispiel.de", "name": "Anna Berger", "date": tag(0), "startTime": uhr(60), "endTime": uhr(240), "site": "Büro am Stadtpark", "art": "absage", "status": "offen",
+                                         "saidAt": iso(-95), "note": "Mein Kind ist krank, ich finde keine Betreuung.", "state": "angesagt", "open": true, "planned": true, "ask": ["type": "request", "id": "r1"]]
+            let frueher: [String: Any] = ["id": "x1", "email": "lena@beispiel.de", "name": "Lena Hofer", "date": tag(-2), "startTime": "08:00", "endTime": "12:00", "site": "Praxis Dr. Sommer", "art": "ohne", "state": "fehlt", "open": true]
+            return ["lead": true, "today": tag(0), "items": [fehlt, absage, frueher], "open": 3] as [String: Any]
         case "api/focus":
             let regeln: [[String: Any]] = [["id": "f1", "site": "Praxis Dr. Sommer", "days": [1, 2], "what": "Behandlungsräume"],
                                            ["id": "f2", "site": "Praxis Dr. Sommer", "days": [3, 4], "what": "WCs", "who": "anna@beispiel.de", "whoName": "Anna Berger"],

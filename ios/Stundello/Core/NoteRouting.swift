@@ -6,7 +6,14 @@ enum NoteTarget: Identifiable {
     case site, siteAven, importSites, connectors, task, invite, plan, material, contracts, protection, forms, incidents, devices, inspections, documents, autopilot, objects, staff
     case shift(ShiftTarget)
     case agreement(String)
-    var id: String { if case .shift(let s) = self { return "shift-\(s.id)" }; if case .agreement(let a) = self { return "agreement-\(a)" }; return "\(self)" }
+    /// Eine beendete Schicht mit Prüfung und Protokoll: Schicht und Person.
+    case worked(String, String?)
+    /// Alles, was nicht angetreten wurde.
+    case missed
+    case missing(AusfallItem)
+    /// Setzt seine Höhe selbst nach dem Inhalt.
+    var fits: Bool { switch self { case .worked, .missing: return true; default: return false } }
+    var id: String { if case .shift(let s) = self { return "shift-\(s.id)" }; if case .agreement(let a) = self { return "agreement-\(a)" }; if case .worked(let w, _) = self { return "worked-\(w)" }; if case .missing(let m) = self { return "missing-\(m.email)-\(m.id)" }; return "\(self)" }
 }
 
 extension AppState {
@@ -17,13 +24,20 @@ extension AppState {
         let k = n.kind ?? ""
         switch n.ref?.type {
         case "welcome": nextSetupStep(); return
-        case "shift": if let id = n.ref?.id { openShift(id, n.ref?.email); return }
+        case "shift":
+            // Jemand fehlt oder kommt später: gleich dorthin, wo die Leitung entscheidet.
+            if lens == .admin, k == "shift.start", let hit = AusfallStore.shared.items.first(where: { $0.id == n.ref?.id }) { noteTarget = .missing(hit); return }
+            if let id = n.ref?.id { openShift(id, n.ref?.email); return }
         case "agreement": if let id = n.ref?.id { noteTarget = .agreement(id) } else { noteTarget = .documents }; return
-        case "time": route(.hours); return
+        case "time": if let id = n.ref?.id { noteTarget = .worked(id, n.ref?.email) } else { route(.hours) }; return
         case "autopilot": noteTarget = .autopilot; return
         case "rooms", "service": noteTarget = .objects; return
         default: break
         }
+        // Ohne Verweis (Stand vor dem 31.12.2026): über den Namen im Titel zur fehlenden Person.
+        if lens == .admin, NoteMark.isMissing(n), let hit = AusfallStore.shared.items.first(where: { $0.missing && (n.title ?? "").hasPrefix($0.name.components(separatedBy: " ").first ?? $0.name) }) { noteTarget = .missing(hit); return }
+        // Zeit freigegeben: die Kraft sieht ihre Schicht mit dem blauen Schild.
+        if k == "time.decision", lens != .admin, (n.title ?? "").lowercased().contains("zeiten") { noteTarget = .worked("", nil); return }
         if k == "wage.change" { noteTarget = .protection }
         else if k.hasPrefix("chat") {
             // Auftraggeber: genau mit der Person, die geschrieben hat (Leitung oder Admin).
@@ -90,6 +104,9 @@ struct NoteSheets: ViewModifier {
                 case .plan: CalendarNewEntrySheet(date: Date(), members: people) { await state.refreshSchedule(); state.planTick += 1 }
                 case .shift(let s): ShiftDetailSheet(target: s)
                 case .agreement(let id): AgreementSheet(id: id)
+                case .worked(let id, let mail): ShiftProofSheet(id: id, email: mail)
+                case .missing(let i): AusfallSheet(item: i)
+                case .missed: AusfallList()
                 case .material: NavigationStack { MaterialNativeView() }
                 case .contracts: NavigationStack { ContractsNativeView() }
                 case .forms: NavigationStack { FormsNativeView() }
@@ -104,8 +121,15 @@ struct NoteSheets: ViewModifier {
                 }
             }
             .environmentObject(state)
-            .presentationDetents(Metrics.tall).schiftaSheet()
+            .modifier(OwnHeight(on: t.fits))
+            .schiftaSheet()
         }
+    }
+
+    /// Blätter, die ihre Höhe selbst nach dem Inhalt setzen, bekommen keine feste dazu.
+    private struct OwnHeight: ViewModifier {
+        let on: Bool
+        func body(content: Content) -> some View { if on { content } else { content.presentationDetents(Metrics.tall) } }
     }
 
     private var people: [CalMember] {

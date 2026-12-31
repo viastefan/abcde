@@ -49,55 +49,49 @@ struct PlanBookSheet: View {
     @State private var offer: Offer?
     @State private var pick = "team"
     @State private var yearly = 0
+    /// Mitarbeitende am Regler. Am Anfang die echte Zahl der Firma.
+    @State private var people = 1.0
     @State private var busy = false
     @State private var problem: String?
     /// Die Bezahlseite ist offen: beim Zurückkommen neu nachsehen.
     @State private var away = false
-    @State private var cheer = 0
 
     private var current: String { offer?.tarif ?? state.company?.company?.tarif ?? "free" }
-    private var people: Int { offer?.mitarbeiter ?? 0 }
+    private var real: Int { offer?.mitarbeiter ?? 0 }
+    private var count: Int { Int(people.rounded()) }
+    private var soon: Bool { offer?.buchbar == false }
 
-    private func month(_ id: String) -> Double { (id == "ultra" ? offer?.preise?.ultra : offer?.preise?.team) ?? 0 }
-    /// Jährlich: zwölf Monate nutzen, zehn bezahlen (lib/tarif.ts).
-    private func price(_ id: String) -> String {
-        let m = month(id)
-        return yearly == 1 ? T("%@ im Jahr", Fmt.euro(m * 10)) : T("%@ im Monat", Fmt.euro(m))
+    /// Für die echte Teamgröße gilt der Preis vom Server, beim Schieben rechnet die App mit denselben Zahlen.
+    private func month(_ id: String) -> Double {
+        if count == max(1, real), let p = id == "ultra" ? offer?.preise?.ultra : offer?.preise?.team, p > 0 { return p }
+        return PlanPrice.month(id, count)
     }
+    private func total(_ id: String) -> Double { yearly == 1 ? PlanPrice.year(month(id)) : month(id) }
 
     var body: some View {
         FootScroll {
             VStack(alignment: .leading, spacing: 18) {
-                HStack(alignment: .center, spacing: 12) {
-                    NelloFigure(size: 76, cheer: cheer)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(T("Tarif")).sheetTitle()
-                        Text(current == "free" ? T("Deine Firma nutzt Free") : T("Deine Firma nutzt %@", TarifTag.word(current)))
-                            .font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: 0)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("Tarif")).sheetTitle()
+                    Text(current == "free" ? T("Deine Firma nutzt Free") : T("Deine Firma nutzt %@", TarifTag.word(current))).font(Typo.body).foregroundStyle(Palette.soft)
                 }
                 SegmentBar(titles: [T("Monatlich"), T("Jährlich")], at: $yearly)
-                VStack(spacing: 8) {
+                VStack(spacing: 10) {
                     tier("team", T("Dienstplan, Aufgaben, Stundenzettel, Chat"))
                     tier("ultra", T("Dazu Nello und die Verbindung zu anderen KIs"))
                 }
-                if people > 0 {
-                    Text((people == 1 ? T("Preis für 1 Mitarbeitenden, ohne Umsatzsteuer.") : T("Preis für %d Mitarbeitende, ohne Umsatzsteuer.", people))
-                         + (yearly == 1 ? " " + T("Bei jährlicher Zahlung sind zwei Monate gratis.") : ""))
-                        .font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
-                }
+                slider
                 if let problem {
                     Text(problem).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true)
                         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
                         .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
             }
-            .padding(.horizontal, Metrics.pagePadding).padding(.top, 10).padding(.bottom, 20)
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, Metrics.gripSpace).padding(.bottom, 20)
         } foot: {
-            BigButton(title: pick == current ? T("Das ist dein Tarif") : T("Im Browser buchen"), busy: busy, go: book)
-                .disabled(offer == nil || offer?.buchbar == false || pick == current || busy)
-            Text(T("Bezahlt wird im Browser. Danach gilt der Tarif für dein ganzes Team."))
+            BigButton(title: pick == current ? T("Das ist dein Tarif") : soon ? T("Buchen geht bald") : T("%@ im Browser buchen", TarifTag.word(pick)), busy: busy, go: book)
+                .disabled(offer == nil || soon || pick == current || busy)
+            Text(T("Ohne Umsatzsteuer. Der Tarif gilt für dein ganzes Team."))
                 .font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
         }
         .pageBackground()
@@ -105,37 +99,73 @@ struct PlanBookSheet: View {
         .onChange(of: phase) { _, now in if now == .active, away { away = false; Task { await back() } } }
     }
 
-    private func tier(_ id: String, _ line: String) -> some View {
-        let on = pick == id, mine = current == id
-        return Button { Haptics.select(); withAnimation(.schifta) { pick = id } } label: {
-            HStack(spacing: 14) {
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: 8) {
-                        Text(TarifTag.word(id)).font(.pt(20, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
-                        if mine { Text(T("Aktiv")).font(.pt(14, .semibold)).foregroundStyle(Palette.ink).padding(.horizontal, 9).frame(height: 24).background(Palette.surface, in: Capsule()) }
-                    }
-                    Text(line).font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                    Text(offer == nil ? " " : price(id)).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).contentTransition(.numericText()).padding(.top, 4)
+    /// Wie viele arbeiten mit? Der Preis läuft beim Schieben mit (Stefan, 31.12.2026, 10:50: „live rechnen, mit Schieberegler").
+    private var slider: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(T("Mitarbeitende")).font(Typo.strong).foregroundStyle(Palette.ink)
+                Spacer(minLength: 8)
+                Text(verbatim: "\(count)").font(.fixed(28, .heavy)).tracking(-0.8).monospacedDigit().foregroundStyle(Palette.ink).contentTransition(.numericText(value: people))
+            }
+            Slider(value: $people, in: 1...100, step: 1).tint(Palette.calm)
+                .sensoryFeedback(.selection, trigger: count)
+                .accessibilityLabel(T("Mitarbeitende")).accessibilityValue("\(count)")
+            if real > 0, count != real {
+                Button { withAnimation(.schifta) { people = Double(max(1, real)) } } label: {
+                    Text(T("Gerade sind es %d. Bezahlt wird nach der echten Zahl.", real)).font(.pt(15, .medium)).foregroundStyle(Palette.soft).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 }
-                Spacer(minLength: 4)
-                // Gewählt: voller Punkt. Kein Haken.
-                Circle().strokeBorder(on ? Palette.calm : Palette.ink.opacity(0.22), lineWidth: on ? 7 : 2).frame(width: 22, height: 22)
+                .buttonStyle(PressStyle()).transition(.opacity)
             }
-            .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                if on { RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Palette.picked) } else { Color.clear.cardGround(24) }
+        }
+        .padding(18).cardGround(26).environment(\.onCard, true)
+        .animation(.snappy(duration: 0.25), value: count)
+    }
+
+    /// Plus in unserem Blau, Ultra lebendig, wie die Karten auf der Website. Die gewählte steht vorn und voll, die andere tritt zurück.
+    private func tier(_ id: String, _ line: String) -> some View {
+        let on = pick == id, mine = current == id, whole = total(id), m = month(id)
+        return Button { Haptics.select(); withAnimation(.spring(response: 0.42, dampingFraction: 0.8)) { pick = id } } label: {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 8) {
+                    Text(TarifTag.word(id)).font(.pt(22, .heavy)).tracking(-0.5)
+                    if mine { pill(T("Aktiv")) }
+                    Spacer(minLength: 0)
+                    // Gewählt: voller weißer Punkt, sonst nur der Ring.
+                    Circle().strokeBorder(.white.opacity(on ? 1 : 0.55), lineWidth: on ? 7 : 2).frame(width: 22, height: 22)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(alignment: .firstTextBaseline, spacing: 7) {
+                        Text(PlanPrice.euro(whole)).font(.fixed(36, .heavy)).tracking(-1.3).monospacedDigit().contentTransition(.numericText(value: whole))
+                        Text(yearly == 1 ? T("im Jahr") : T("im Monat")).font(.pt(17, .medium)).opacity(0.86)
+                    }
+                    Text(yearly == 1 ? T("%@ im Monat, du sparst %@", PlanPrice.euro((whole / 12 * 100).rounded() / 100), PlanPrice.euro(m * 2))
+                                     : T("%@ je Person", PlanPrice.euro((m / Double(max(1, count)) * 100).rounded() / 100)))
+                        .font(.pt(15, .medium)).opacity(0.86).contentTransition(.numericText()).fixedSize(horizontal: false, vertical: true)
+                }
+                .lineLimit(1).minimumScaleFactor(0.8)
+                Text(line).font(.pt(15, .medium)).opacity(0.92).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
             }
-            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .foregroundStyle(.white)
+            .padding(18).frame(maxWidth: .infinity, alignment: .leading)
+            .background { PlanGround(tarif: id) }
+            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .opacity(on ? 1 : 0.62).scaleEffect(on ? 1 : 0.965)
+            .shadow(color: Palette.startKey.opacity(on ? 0.22 : 0), radius: 16, y: 8)
+            .contentShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
+        .animation(.snappy(duration: 0.3), value: whole)
+    }
+    private func pill(_ t: String) -> some View {
+        Text(t).font(.pt(14, .semibold)).padding(.horizontal, 9).frame(height: 24).background(.white.opacity(0.22), in: Capsule())
     }
 
     private func load() async {
         do {
             let o: Offer = try await state.api.get("api/company/tarif")
-            withAnimation(.schifta) { offer = o }
+            let first = offer == nil
+            withAnimation(.schifta) { offer = o; if first { people = Double(min(100, max(1, o.mitarbeiter ?? 1))) } }
             if o.tarif == "team" { pick = "ultra" }
-            if o.buchbar == false { problem = T("Das Buchen wird gerade eingerichtet. Bald geht es hier.") }
         } catch {
             let text = state.handle(error)
             problem = text.isEmpty ? T("Hat nicht geklappt. Tippe noch einmal.") : text
@@ -172,7 +202,6 @@ struct PlanBookSheet: View {
         await load()
         if current != before, current != "free" {
             Haptics.notify(.success)
-            cheer += 1
             state.notice = T("%@ ist gebucht. Dein ganzes Team ist dabei.", TarifTag.word(current))
         }
     }

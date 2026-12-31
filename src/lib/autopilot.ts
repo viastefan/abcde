@@ -181,6 +181,23 @@ export async function confirmMoves(company: Company, eventId: string, by: { emai
   return event;
 }
 
+/** Wer könnte einen einzelnen Einsatz übernehmen, den jemand nicht angetreten hat (lib/ausfall)? */
+export async function coverChoices(company: Company, entry: ScheduleEntry, notEmail: string) {
+  return candidates(company, await loadPeople(company), entry, [low(notEmail)], new Map());
+}
+
+/** Einen einzelnen Einsatz gleich umbuchen. Er steht danach wie jeder andere Ausfall im Verlauf und lässt sich zurücknehmen. */
+export async function coverOne(company: Company, from: { email: string; name: string }, entry: ScheduleEntry, to: { email: string; name: string }, by: { email: string; name: string }): Promise<AutopilotEvent> {
+  const others = await coverChoices(company, entry, from.email);
+  const reasons = others.find((o) => low(o.email) === low(to.email))?.reasons || ["Von dir gewählt"];
+  const event: AutopilotEvent = { id: randomUUID(), companyId: company.id, absenceId: `ausfall-${entry.id}`, personEmail: low(from.email), personName: from.name, from: entry.date, to: entry.date, mode: "vorschlag", moves: [], createdAt: new Date().toISOString() };
+  const move: Move = { id: randomUUID(), entry, fromName: from.name, state: "offen", others, declined: [] };
+  event.moves.push(await book(company, event, move, { ...to, reasons }));
+  await putJson(path(company.id, event.id), event);
+  await recordAudit({ actorEmail: by.email, actorName: by.name, targetEmail: low(from.email), action: "autopilot.confirm", summary: `${first(to.name)} springt ein für ${from.name}: „${place(entry)}" am ${entry.date}` }).catch(() => undefined);
+  return event;
+}
+
 /** „Geht nicht" der einspringenden Person: der Nächste rückt nach, sonst ist es offen. */
 export async function declineMove(company: Company, me: { email: string; name: string }, eventId: string, moveId: string): Promise<{ next?: string } | null> {
   const event = await getJson<AutopilotEvent>(path(company.id, eventId));

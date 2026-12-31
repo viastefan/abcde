@@ -73,6 +73,7 @@ export type ProtocolKind =
   | "agreement.close"
   | "shift.check"
   | "shift.explain"
+  | "shift.missed" // nicht angetreten: Entscheidung der Leitung oder „komme später" der Person (lib/ausfall)
   | "time.answer"
   | "wage.receipt"
   // Alles, was Wege über lib/logged.ts melden; refType = Bereich.

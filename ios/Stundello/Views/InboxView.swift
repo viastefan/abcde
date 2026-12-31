@@ -62,7 +62,9 @@ struct InboxView: View {
                             Text("\(Text(verbatim: "\(unreadCount)").font(.fixed(40, .heavy)).tracking(-1))\(Text(verbatim: " " + (unreadCount == 1 ? T("neue Nachricht") : T("neue Nachrichten"))).font(.fixed(20, .semibold)))")
                                 .lineLimit(1).minimumScaleFactor(0.8).contentTransition(.numericText(value: Double(unreadCount)))
                         }
-                        Text(unreadCount == 0 ? T("Du bist auf dem neuesten Stand.") : weight.isEmpty ? T("Ein Tipp führt direkt dorthin.") : weight).font(.pt(15, .medium)).opacity(0.86)
+                        // Was drängt, steht farbig da (Stefan, 31.12.2026, 10:49): rot ganz wichtig, gelb dringend.
+                        if weight.isEmpty { Text(unreadCount == 0 ? T("Du bist auf dem neuesten Stand.") : T("Ein Tipp führt direkt dorthin.")).font(.pt(15, .medium)).opacity(0.86) }
+                        else { HStack(spacing: 6) { ForEach(weight, id: \.text) { StateTag(text: $0.text, tone: $0.tone) } }.padding(.top, 5) }
                     }
                     .padding(.trailing, 60)
                 }
@@ -131,10 +133,11 @@ struct InboxView: View {
         }
     }
 
-    /// „1 dringend, 2 wichtig" im Kopf, solange davon etwas ungelesen ist.
-    private var weight: String {
-        let open = items.filter(\.isUnread), hot = open.filter { $0.level == "dringend" }.count, big = open.filter { $0.level == "wichtig" }.count
-        return [hot > 0 ? T("%d dringend", hot) : "", big > 0 ? T("%d wichtig", big) : ""].filter { !$0.isEmpty }.joined(separator: ", ")
+    /// „1 ganz wichtig" in Rot, „2 dringend" in Gelb, solange davon etwas ungelesen ist.
+    private var weight: [NoteMark] {
+        let marks = items.filter(\.isUnread).compactMap { NoteMark.of($0) }
+        let red = marks.filter { $0.tone == .red }.count, yellow = marks.filter { $0.tone == .yellow }.count
+        return [red > 0 ? NoteMark(text: T("%d ganz wichtig", red), tone: .red) : nil, yellow > 0 ? NoteMark(text: T("%d dringend", yellow), tone: .yellow) : nil].compactMap { $0 }
     }
 
     /// „Heute", „Gestern", „Früher" über der ersten Nachricht des jeweiligen Tages.
@@ -185,7 +188,7 @@ struct InboxView: View {
         let card = HStack(alignment: .top, spacing: 14) {
             GlowIcon(name: icon, tone: Self.tone(icon), size: 44).saturation(fresh > 0 ? 1 : 0.35).opacity(fresh > 0 ? 1 : 0.8)
             VStack(alignment: .leading, spacing: 3) {
-                if let level = item.level { LevelTag(level: level).padding(.bottom, 2) }
+                if let mark = NoteMark.of(item) { StateTag(text: mark.text, tone: mark.tone).padding(.bottom, 2) }
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(item.kind == "chat.message" ? ChatTitle(item, state).line : item.title ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
@@ -294,15 +297,5 @@ struct InboxView: View {
                 await load()
             }
         }
-    }
-}
-
-/// „Dringend" und „Wichtig" über einer Nachricht. Was es ist, entscheidet der Server nach der Art (notify-level.ts) oder die Person selbst.
-struct LevelTag: View {
-    let level: String
-    var body: some View {
-        let hot = level == "dringend", tone = hot ? Palette.danger : Spark.orange
-        Text(hot ? T("Dringend") : T("Wichtig")).font(.pt(14, .semibold)).foregroundStyle(tone)
-            .padding(.horizontal, 10).frame(height: 25).background(tone.opacity(0.13), in: Capsule())
     }
 }

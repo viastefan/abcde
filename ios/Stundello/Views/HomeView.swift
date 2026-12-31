@@ -102,6 +102,8 @@ struct HomeView: View {
                     // Im selben Stapel wie „Heute": ohne wartenden Eintrag bleibt kein leerer Abstand.
                     VStack(alignment: .leading, spacing: 0) {
                         if state.lens != .client { KiWishes(onlyWaiting: true) }
+                        // Wer fehlt (rot) oder sich abgemeldet hat (gelb), steht vor allem anderen (Stefan, 31.12.2026, 10:48).
+                        if isLead { AusfallToday(overview: overview) }
                         if state.lens != .client {
                             TodayContainer(
                                 isLead: isLead,
@@ -353,10 +355,10 @@ struct HomeView: View {
     }
 
     private func loadOverview() async {
-        guard isLead else { return }
-        if let res: AdminOverview = try? await state.api.get("api/admin/overview", cacheKey: "overview") {
+        if isLead, let res: AdminOverview = try? await state.api.get("api/admin/overview", cacheKey: "overview") {
             overview = res.members?.items ?? []
         }
+        if state.lens != .client { await AusfallStore.shared.load(state, overview: overview) }
     }
 
     /// Start: beim ersten Mal erst erklären, dann fragt das System nach dem Standort.
@@ -760,6 +762,7 @@ struct ShiftCard: View {
                 }
                 LiveKey(shift: shift, entry: upcoming, day: day, busy: busy, run: shift == nil ? onStart : paused ? onResume : onEnd)
             }
+            if shift == nil, let e = upcoming, e.date == Fmt.dayKey(Date()) { LateKeys(entry: e).padding(.top, -10) }
             if paused, let shift {
                 // Klar getrennt: oben geht es weiter, hier ist Schluss.
                 Button(action: onEnd) {
@@ -932,6 +935,8 @@ struct LiveKey: View {
         var locked = false, why = "", ask = ""
         /// Der Einsatz ist zeitlich vorbei: die Uhrzeit wird leise.
         var over = false
+        /// Seit mindestens 20 Minuten überfällig: Rand, Zeichen und Zeile werden rot.
+        var late = false
     }
 
     /// Schrift und Zeichen auf den weißen Teilen der blauen Taste.
@@ -952,12 +957,12 @@ struct LiveKey: View {
                         Text(f.title).font(f.clock ? .fixed(21, .bold) : .pt(18, .semibold)).tracking(f.clock ? -0.7 : -0.2).monospacedDigit()
                             .contentTransition(.numericText()).animation(.snappy(duration: 0.3), value: f.title)
                         // Uhrzeit und Dauer stehen oben beim Objekt; hier nur, was gerade zählt: „in 1:20 Std." oder „vor 10 Min."
-                        if !f.sub.isEmpty { Text(f.sub).font(.pt(14, .medium)).monospacedDigit().contentTransition(.numericText(countsDown: f.down)).animation(.snappy(duration: 0.3), value: f.sub).opacity(0.86) }
+                        if !f.sub.isEmpty { Text(f.sub).font(.pt(14, f.late ? .semibold : .medium)).foregroundStyle(f.late ? TagTone.red.ink : Palette.ink).monospacedDigit().contentTransition(.numericText(countsDown: f.down)).animation(.snappy(duration: 0.3), value: f.sub).opacity(0.86) }
                     }
                     Spacer(minLength: 4)
                     if shift == nil {
                         // Das Zeichen steht frei, ohne Kreis dahinter (Stefan, 26.12.2026, 23:22).
-                        if !f.locked { Group { if busy { ProgressView().tint(Palette.calm) } else { Image(systemName: "play.fill").font(.mark(21, .bold)).foregroundStyle(Palette.calm) } }.frame(width: 34).padding(.trailing, 5) }
+                        if !f.locked { Group { if busy { ProgressView().tint(Palette.calm) } else { Image(systemName: "play.fill").font(.mark(21, .bold)).foregroundStyle(f.late ? TagTone.red.ground : Palette.calm) } }.frame(width: 34).padding(.trailing, 5) }
                     } else {
                         // Was der Tipp tut, als Wort in der Taste.
                         Group { if busy { ProgressView().tint(running ? Palette.ink : Self.deep) } else { Text(f.side).font(.pt(15, .semibold)).minimumScaleFactor(1).fixedSize() } }
@@ -973,8 +978,8 @@ struct LiveKey: View {
                 // sie bereit ist, grün, wenn die Schicht läuft; in der Pause steht es still.
                 .background {
                     let r: CGFloat = shift == nil ? 24 : 30
-                    RoundedRectangle(cornerRadius: r, style: .continuous).fill(Palette.fill)
-                        .overlay { if (shift == nil && !f.locked) || running { RunLine(tone: running ? Palette.on : Palette.calm, radius: r) } }
+                    RoundedRectangle(cornerRadius: r, style: .continuous).fill(f.late ? TagTone.red.wash : Palette.fill)
+                        .overlay { if (shift == nil && !f.locked) || running { RunLine(tone: running ? Palette.on : f.late ? TagTone.red.ground : Palette.calm, radius: r) } }
                 }
                 .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             }
@@ -1035,6 +1040,8 @@ struct LiveKey: View {
         } else if left > 0 {
             f.sub = T("Beginnt in %@", ShiftCard.countdown(left)); f.down = true
             f.spoken += ", " + T("Beginnt in %@", ShiftCard.span(max(1, Int((left / 60).rounded(.up)))))
+        } else if past >= 20, past < length, e.request?.status != "offen" {
+            f.sub = T("Seit %@ überfällig", ShiftCard.brief(past)); f.late = true
         } else if past >= 1, past < length { f.sub = T("Geplant vor %@", ShiftCard.brief(past)) }
         return f
     }
@@ -1211,6 +1218,8 @@ struct PlanCard: View {
 struct PlanFace<Extra: View>: View {
     let entry: ScheduleEntry
     var clash: String? = nil
+    /// Nicht angetreten (rot) oder mit Ansage (gelb): die ganze Zeile trägt die Farbe, dazu das Schild.
+    var mark: AusfallItem? = nil
     @ViewBuilder let extra: Extra
 
     @EnvironmentObject private var state: AppState
@@ -1243,6 +1252,7 @@ struct PlanFace<Extra: View>: View {
                 }
             }
             extra
+            if let mark { StateTag(text: mark.tag, tone: mark.tone) }
             if let note = entry.note, !note.isEmpty {
                 Text(note).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(3).multilineTextAlignment(.leading)
                     .padding(.horizontal, 13).padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)
@@ -1256,7 +1266,7 @@ struct PlanFace<Extra: View>: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cardGround(22)
+        .background { if let mark { RoundedRectangle(cornerRadius: 22, style: .continuous).fill(mark.tone.wash) } else { Color.clear.cardGround(22) } }
         .environment(\.onCard, true)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)

@@ -43,15 +43,10 @@ struct ProfileCard<Actions: View>: View {
     @ViewBuilder var actions: (ProfileCardData?) -> Actions
 
     @State private var card: ProfileCardData?
-    @AppStorage("karte-farbe") private var ownLook = ""
 
     @State private var game: GameMe?
     @State private var counted = false
     private var mine: Bool { email == nil || email?.lowercased() == state.me?.email.lowercased() }
-    /// Dieselbe Farbwelt wie auf der Karte der Person: ihre Wahl, sonst die aus dem Namen.
-    private var look: CardLook {
-        CardLook(rawValue: mine && !ownLook.isEmpty ? ownLook : card?.cardLook ?? "") ?? CardLook.from(shown)
-    }
 
     private var shown: String { card?.name ?? name }
     private var photo: URL? { absoluteURL(card?.avatarUrl ?? avatarUrl) }
@@ -83,8 +78,8 @@ struct ProfileCard<Actions: View>: View {
     /// darunter drei einzelne Kästen und die Tasten. Kein Foto mehr über die ganze Fläche, kein dunkler Verlauf.
     var body: some View {
         VStack(spacing: 0) {
-            // Die Farbwelt der Karte als Akzent hinter dem Gesicht.
-            SkyLight(strong: true, look: look)
+            // Dieselbe Farbe wie die Karte: Free grau, Plus blau, Ultra lebendig (Stefan, 31.12.2026, 11:15).
+            PlanGround(tarif: state.company?.company?.mine)
                 .frame(height: 96).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .padding(.bottom, 58)
                 // Kein Ring ums Bild (Regel).

@@ -1,6 +1,7 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
+import { ausfallPath, siteOf, type AusfallRecord } from "@/lib/ausfall";
 import { findUser } from "@/lib/auth";
 import { adminCompanyOf } from "@/lib/company";
 import { notifyUser } from "@/lib/notify";
@@ -130,6 +131,9 @@ export async function PATCH(req: Request) {
   let next: ScheduleEntry | null = { ...entry, companyId: company.id, request: done };
   if (decision === "genehmigt") {
     if (r.kind === "absage") {
+      // Der Einsatz geht aus dem Plan, die Absage bleibt als gelber Beleg stehen (lib/ausfall).
+      const kept: AusfallRecord = { id: entry.id, companyId: company.id, email, name: person.name, date: entry.date, startTime: entry.startTime, endTime: entry.endTime, site: siteOf(entry), art: "absage", status: "genehmigt", saidAt: r.createdAt, note: r.note, by: done.decidedBy, byName: me.name, at: done.decidedAt };
+      await putJson(ausfallPath(company.id, entry.id), kept);
       await deleteJson(schedulePath(email, entry.id));
       next = null;
     } else {

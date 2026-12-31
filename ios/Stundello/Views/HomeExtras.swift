@@ -115,6 +115,7 @@ struct UpcomingShiftsCard: View {
 
 struct NewsStrip: View {
     @EnvironmentObject private var state: AppState
+    @ObservedObject private var missing = AusfallStore.shared
     @State private var items: [AppNotification] = []
     @State private var hidden: Set<String> = []
     @State private var showAll = false
@@ -163,14 +164,19 @@ struct NewsStrip: View {
         }
     }
 
+    /// Rot vor Gelb vor allem anderen.
+    private func rank(_ n: AppNotification) -> Int { switch NoteMark.of(n)?.tone { case .red: return 0; case .yellow: return 1; default: return tone(n) == .urgent ? 1 : 2 } }
+
     /// Dringendes zuerst, dann nach Zeit.
     private var sorted: [AppNotification] {
         // Belohnungen erst, wenn es ein Objekt und damit Arbeit gibt.
         // Was die eigene KI eintragen möchte, steht schon als Karte darunter.
-        let list = items.filter { $0.kind != "ki.wartet" && !hidden.contains($0.id) && !(state.sites.isEmpty && tone($0) == .reward) }
+        // „Volker hat noch nicht begonnen" steht schon als rote Karte darunter: nie dieselbe Sache zweimal.
+        let red = state.lens == .admin && missing.items.contains { $0.isToday && $0.missing && $0.needsMe && $0.email != (state.me?.email ?? "").lowercased() }
+        let list = items.filter { $0.kind != "ki.wartet" && !(red && NoteMark.isMissing($0)) && !hidden.contains($0.id) && !(state.sites.isEmpty && tone($0) == .reward) }
         return list.enumerated().sorted { a, b in
-            let ua = tone(a.element) == .urgent, ub = tone(b.element) == .urgent
-            if ua != ub { return ua }
+            let ua = rank(a.element), ub = rank(b.element)
+            if ua != ub { return ua < ub }
             return a.offset < b.offset
         }.map(\.element)
     }
@@ -337,13 +343,13 @@ struct NewsStrip: View {
             }
             else {
                 let t = tone(n)
-                row(icon: t == .urgent ? nil : InboxView.icon(n.kind), symbol: symbol(t), tint: color(t), title: n.title ?? T("Nachricht"), text: n.body, urgent: t == .urgent) { dismiss(n) }
+                row(icon: t == .urgent ? nil : InboxView.icon(n.kind), symbol: symbol(t), tint: color(t), title: n.title ?? T("Nachricht"), text: n.body, urgent: t == .urgent, mark: NoteMark.of(n)) { dismiss(n) }
             }
         }
         .buttonStyle(PressStyle())
     }
 
-    private func row(icon: String? = nil, symbol: String, tint: Color, title: String, text: String?, urgent: Bool, dismiss: (() -> Void)?) -> some View {
+    private func row(icon: String? = nil, symbol: String, tint: Color, title: String, text: String?, urgent: Bool, mark: NoteMark? = nil, dismiss: (() -> Void)?) -> some View {
         // Derselbe Bau wie die Chat-Karte: Zeichen 44, eine Schriftgröße, das X immer oben rechts (Stefan, 26.12.2026, 20:56: „Gehen die X gleicher?").
         HStack(alignment: .center, spacing: 12) {
             // Frei stehend, fein und ohne Fläche dahinter, wie unter „Mehr" (Stefan, 26.12.2026, 23:03).
@@ -352,7 +358,9 @@ struct NewsStrip: View {
             }
             .frame(width: 44, height: 44)
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.pt(15, .semibold)).foregroundStyle(urgent ? tint : Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
+                // Ganz klein und rund: dringend gelb, Risiko rot, erledigt grün, freigegeben blau (Stefan, 31.12.2026, 11:20).
+                if let mark { StateTag(text: mark.text, tone: mark.tone).padding(.bottom, 2) }
+                Text(title).font(.pt(15, .semibold)).foregroundStyle(urgent && mark == nil ? tint : Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
                 if let text, !text.isEmpty {
                     Text(text).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                 }
@@ -361,7 +369,7 @@ struct NewsStrip: View {
         }
         .padding(12).padding(.trailing, dismiss == nil ? 4 : 22)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background { if urgent { RoundedRectangle(cornerRadius: 24, style: .continuous).fill(tint.opacity(0.10)) } }
+        .background { if let mark, mark.tone == .red { RoundedRectangle(cornerRadius: 24, style: .continuous).fill(TagTone.red.wash) } else if urgent, mark == nil { RoundedRectangle(cornerRadius: 24, style: .continuous).fill(tint.opacity(0.10)) } }
         .cardGround(24)
         .overlay(alignment: .topTrailing) { if let dismiss { NewsClose(action: dismiss) } }
     }
@@ -400,6 +408,7 @@ struct ShiftNews: View {
             HStack(alignment: .center, spacing: 12) {
                 Avatar(name: who.isEmpty ? T("Team") : who, size: 44, email: note.ref?.email, opens: false, live: false)
                 VStack(alignment: .leading, spacing: 3) {
+                    StateTag(text: why == nil ? T("Erledigt") : T("Bitte ansehen"), tone: why == nil ? .green : .yellow).padding(.bottom, 2)
                     Text(note.title ?? T("Schicht beendet")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
                     if let b = note.body, !b.isEmpty { Text(b).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading) }
                 }
@@ -407,9 +416,9 @@ struct ShiftNews: View {
             }
             .padding(.trailing, 22)
             if let why, !why.isEmpty {
-                Text(why).font(.pt(15, .medium)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true)
+                Text(why).font(.pt(15, .medium)).foregroundStyle(TagTone.yellow.ink).fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 14).padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Palette.danger.opacity(0.10), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .background(TagTone.yellow.wash, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
             if fits || why != nil {
                 Button { Haptics.tap(); approve() } label: {
@@ -642,6 +651,7 @@ struct EmployerCard: View {
 /// schon in der Schichtkarte.
 struct PlannedDayCard: View {
     @EnvironmentObject private var state: AppState
+    @ObservedObject private var missing = AusfallStore.shared
     let own: [ScheduleEntry]
     let team: [OverviewMember]
     @State private var detail: ShiftTarget?
@@ -727,8 +737,16 @@ struct PlannedDayCard: View {
         }
     }
 
+    /// Wer von dieser Zeile fehlt oder abgesagt hat; rot geht vor gelb.
+    private func mark(_ i: Item) -> AusfallItem? {
+        let mails = Set(i.who.map { $0.email.lowercased() })
+        let hits = missing.items.filter { $0.isToday && $0.state != "wartet" && mails.contains($0.email) && $0.site.lowercased() == i.site.lowercased() && $0.startTime == i.start }
+        return hits.first(where: \.missing) ?? hits.first
+    }
+
     private func row(_ i: Item, _ gone: Bool) -> some View {
-        HStack(alignment: .center, spacing: 12) {
+        let mark = mark(i)
+        return HStack(alignment: .center, spacing: 12) {
             SitePhotoBadge(name: i.site, size: 40)
             VStack(alignment: .leading, spacing: 3) {
                 Text(i.site).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
@@ -742,6 +760,7 @@ struct PlannedDayCard: View {
                 if !i.sub.isEmpty {
                     Text(i.sub).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(3).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 }
+                if let mark { StateTag(text: i.who.count > 1 ? (mark.name.components(separatedBy: " ").first ?? "") + ": " + mark.tag : mark.tag, tone: mark.tone).padding(.top, 1) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .trailing, spacing: 1) {

@@ -37,6 +37,7 @@ export type AuditEntry = {
     | "market.change"
     | "chat.announcement"
     | "autopilot.run"
+    | "shift.missed"
     | "autopilot.confirm"
     | "autopilot.undo"
     | "company.join"
