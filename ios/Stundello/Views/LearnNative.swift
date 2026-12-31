@@ -5,7 +5,7 @@ import SwiftUI
 struct LearnResponse: Decodable {
     struct Region: Decodable, Hashable { var country: String; var state: String?; var countryName: String; var stateName: String }
     struct Land: Decodable, Hashable, Identifiable { var id: String; var name: String }
-    struct Country: Decodable, Hashable, Identifiable { var id: String; var name: String; var states: [Land] }
+    struct Country: Decodable, Hashable, Identifiable { var id: String; var name: String; var stateWord: String?; var states: [Land] }
     struct Holiday: Decodable, Hashable { var date: String; var name: String }
     struct Rule: Decodable, Hashable, Identifiable { var id: String; var icon: String; var title: String; var value: String; var text: String; var source: String; var url: String }
     struct Law: Decodable, Hashable { var title: String; var text: String; var url: String }
@@ -312,12 +312,13 @@ private struct RegionSheet: View {
     @State private var busy = false
     @State private var error: String?
     private struct Ok: Decodable {}
-    private var states: [LearnResponse.Land] { data.countries?.first { $0.id == country }?.states ?? [] }
+    private var lands: [RegionLand] {
+        (data.countries ?? []).map { c in RegionLand(id: c.id, name: c.name, word: c.stateWord ?? (c.id == "CH" ? T("Kanton") : T("Bundesland")), states: c.states.map { .init(id: $0.id, name: $0.name) }) }
+    }
 
     var body: some View {
         FormSheet(title: T("Wo arbeitet ihr?"), button: T("Übernehmen"), ready: !region.isEmpty, busy: busy, error: error, go: save) {
-            WrapRow(spacing: 8) { ForEach(data.countries ?? []) { c in PickChip(c.name, on: country == c.id) { if country != c.id { country = c.id; region = "" } } } }
-            WrapRow(spacing: 8) { ForEach(states) { s in PickChip(s.name, on: region == s.id) { region = s.id } } }
+            if !country.isEmpty { RegionWheel(lands: lands, country: $country, region: $region) }
         }
         .onAppear { country = data.region.country; region = data.region.state ?? "" }
     }

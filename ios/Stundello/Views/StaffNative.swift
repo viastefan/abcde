@@ -342,7 +342,6 @@ private struct StaffFields: View {
     var top: AnyView? = nil
     /// Gibt zurück, was danach noch fehlt; nil = hat nicht geklappt.
     let save: (StaffForm) async -> [String]?
-    @State private var birth = Calendar.current.date(byAdding: .year, value: -30, to: Date()) ?? Date()
     @State private var pickingInsurer = false
     @State private var done: String?
 
@@ -377,7 +376,6 @@ private struct StaffFields: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .pageBackground()
-        .onAppear { if let d = Fmt.date(fromDayKey: form.birth) { birth = d } }
     }
 
     private func head(_ t: String) -> some View { Text(t).sectionHead().padding(.top, 18) }
@@ -393,9 +391,7 @@ private struct StaffFields: View {
 
     @ViewBuilder private var person: some View {
         head(own ? T("Zu dir") : T("Zur Person"))
-        DatePicker(T("Geburtsdatum"), selection: Binding(get: { birth }, set: { birth = $0; form.birth = Fmt.dayKey($0) }), in: ...Date(), displayedComponents: .date)
-            .font(Typo.body).foregroundStyle(form.birth.isEmpty ? Palette.soft : Palette.ink)
-            .padding(.horizontal, 18).frame(minHeight: 56).background(Palette.fill, in: RoundedRectangle(cornerRadius: Metrics.fieldRadius, style: .continuous))
+        BirthField(day: $form.birth)
         StaffField(T("Straße und Hausnummer"), text: $form.street).textContentType(own ? .fullStreetAddress : nil)
         HStack(spacing: 8) {
             StaffField(T("PLZ"), text: $form.zip).textContentType(own ? .postalCode : nil).keyboardType(.numberPad).frame(width: 112)
@@ -441,7 +437,7 @@ private struct StaffFields: View {
             hint(T("Dann braucht deine Leitung diese Angaben, um dich anzumelden."))
             StaffField(T("Geburtsname, falls anders"), text: $form.birthName).autocorrectionDisabled()
             StaffField(T("Geburtsort"), text: $form.birthPlace).autocorrectionDisabled()
-            StaffField(T("Geburtsland"), text: $form.birthCountry).autocorrectionDisabled()
+            CountryField(label: T("Geburtsland"), country: $form.birthCountry)
         }
         if de {
             head(T("Noch eine andere Arbeit?"))

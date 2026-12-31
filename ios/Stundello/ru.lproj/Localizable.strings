@@ -3454,3 +3454,16 @@
 "Heute nicht geplant" = "Сегодня не в плане";
 "Hier ist deine Schicht. Tippe auf Pause." = "Вот ваша смена. Нажмите «Пауза».";
 "Schön. Tippe auf Weiter, dann zählt die Zeit wieder." = "Хорошо. Нажмите «Дальше», и время пойдёт снова.";
+"%d Jahre alt" = "Возраст: %d";
+"1 Jahr alt" = "Возраст: 1 год";
+"Bundesland" = "Федеральная земля";
+"Dieses Land steht nicht in der Liste." = "Этой страны нет в списке.";
+"Hauptort %@" = "Столица: %@";
+"Hauptstadt %@" = "Столица: %@";
+"Jahr" = "Год";
+"Kanton" = "Кантон";
+"Land" = "Страна";
+"Land suchen" = "Найти страну";
+"Liegt in der Zukunft" = "Эта дата в будущем";
+"Stadt und Land in einem" = "Город и земля в одном";
+"„%@“ so eintragen" = "Записать «%@»";

@@ -43,7 +43,7 @@ const APP_URL = appBaseUrl();
 const MAIL_LOGO = `${APP_URL || "https://www.stundello.de"}/brand/mail-logo-klar.png`;
 const MAIL_LOGO_DARK = `${APP_URL || "https://www.stundello.de"}/brand/mail-logo-klar-hell.png`;
 /** Farben (Stefan, 30.12.2026, 04:29: viel weniger Blau): Blau trägt nur die eine Haupttaste, alles andere ist Tinte und Grau. */
-const MAIL_BLUE = "#4b9bf0";
+const MAIL_BLUE = "#1f7af0";
 const MAIL_INK = "#141414";
 
 const FONT =
@@ -123,7 +123,7 @@ export function mailLayout(opts: {
         ${greeting}${leadHtml}
         ${opts.extra || ""}${more}
         ${cta}${opts.after || ""}${signoff}${securityNote}
-        <p class="m-s" style="font-family:${FONT};font-size:14px;color:#707070;margin:36px 0 0;">${esc(BRAND.name)} — ${esc(BRAND.tagline)}</p>
+        <p class="m-s" style="font-family:${FONT};font-size:14px;color:#707070;margin:36px 0 0;">${esc(BRAND.name)}. ${esc(BRAND.tagline)}</p>
       </td></tr>
     </table>
   </td></tr></table>
@@ -141,7 +141,7 @@ export type MailAttachment = { filename: string; contentBase64: string };
 /** Sicherheits-Hinweis für alle Mails mit Code oder Zugangs-Link
  *  (Festag-Muster: steht auf jeder solchen Mail, immer gleich). */
 export const MAIL_SECURITY_NOTE =
-  "Sicherheit: Stundello fragt dich nie per E-Mail nach deinem Anmelde-Code oder anderen Zugangsdaten — gib den Code an niemanden weiter.";
+  "Sicherheit: Stundello fragt dich nie per E-Mail nach deinem Anmelde-Code oder anderen Zugangsdaten. Gib den Code nie weiter.";
 
 /** Läuft die aktuelle Anfrage in einer Demo-Sitzung? (ausserhalb einer
  *  Anfrage, z. B. Cron, gibt es keine Sitzung → false) */
@@ -198,7 +198,7 @@ export function loginCodeMail(code: string): { subject: string; html: string } {
     html: mailLayout({
       headline: "Dein Anmelde-Code",
       preheader: "Dein Code ist 5 Minuten gültig und funktioniert nur einmal.",
-      lead: "Gib diesen Code in der App ein. Er gilt 5 Minuten und nur einmal. Du hast keinen Code angefordert? Dann ignoriere diese Mail.",
+      lead: "Gib diesen Code in der App ein. Er gilt 5 Minuten und nur einmal. Warst du das nicht, ignoriere die Mail.",
       securityNote: MAIL_SECURITY_NOTE,
       extra: `<div style="margin-top:14px;">${mailCode(code)}</div>`,
     }),

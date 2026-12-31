@@ -66,6 +66,7 @@ Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen
 ## E. iPhone (und Android gleich)
 - [ ] E1 Zeichen in Karten (Pokal bei Punkte): oben rechts leicht herausragen lassen, nicht so in der Karte stehen (28.12. 15:35).
 - [ ] E2 Konto neu anlegen wie im Instagram-Beispiel „Simply sliders" (große Schrift, Räder zum Drehen) mit unserer Logik (28.12. 17:16, instagram.com/p/DhIx9P6FAUU).
+  - 31.12., 13:33 noch einmal gefragt (Geburtsdatum, Land wählen). Gebaut am iPhone: `Views/BigWheels.swift` (Szenen 113 bis 116). Geburtsdatum in Personalangaben und Marktplatz-Nachweis, Geburtsland (alle Länder, mit Suche), Land und Bundesland in der Einrichtung und unter Wissen. Statt Fotos stehen die Landesfarben. Offen: Android, Web, Rest der Einrichtung in großer Schrift.
 - [ ] E3 Alles anpinnbar und verschiebbar bei „Heute", eigenes UI bauen können (28.12. 17:37).
 - [~] E4 Code-Feld: keine grüne oder blaue Füllung, höchstens zart umrandet (28.12. 17:38, 29.12. 18:47). → Abgleich 31.12.: iPhone-Anmeldung: sechs Felder ohne Rahmen und ohne Farbe, das nächste nur leicht dunkler (seit 30.12.). Offen: andere Code-Felder, Android, Web.
 - [ ] E5 „Wie arbeitest du?": Inhalt etwas höher. 3D-Bilder zu blau und nicht neuartig genug (28.12. 17:40).
@@ -198,7 +199,7 @@ Reihenfolge: Server und Web lokal mit Prüfskript, dann iPhone, dann Android.
 - [ ] M23 (04:26) Auftraggeber dürfen Nello voll nutzen, mit Konnektoren; Suche fehlt bei ihnen.
 - [~] M24 (04:27) Bei der Leitung ist der Auftraggeber nicht mit dem Objekt verknüpft. Leitung kann jederzeit Kräfte oder Auftraggeber zu einem bestehenden oder neuen Objekt hinzufügen, mit Einladung, und in deren App ist alles fertig eingerichtet. → Abgleich 31.12.: Einladen aus der Objekt-Akte gilt dem Objekt (Kraft oder Auftraggeber), beim Anlegen eines Objekts lassen sich Leute gleich einladen. Offen: am Gerät prüfen, ob der Auftraggeber danach am Objekt steht.
 - [~] M25 (04:28) Blatt „Räume nach Priorität": Kopf ist grau und klein, sieht kaputt aus. → Abgleich 31.12.: am iPhone gebaut (Beleg im Code mit Datum und Uhrzeit des Auftrags), nicht auf einem Gerät gesehen.
-- [ ] M26 (04:29) E-Mails moderner, viel weniger Blau.
+- [x] M26 (04:29) E-Mails moderner, viel weniger Blau. → 31.12.: angesehen in hell und dunkel, Blau trägt nur noch die eine Taste, jetzt in unserem Blau. Gilt nach „live".
 - [~] M27 (04:31) Zeiten freigeben: Hinweise („2,3 km vom Objekt entfernt angefangen") kleiner, nicht fett, über die ganze Breite, markiert. → Abgleich 31.12.: am iPhone gebaut (Beleg im Code mit Datum und Uhrzeit des Auftrags), nicht auf einem Gerät gesehen.
 - [~] M28 (04:31) Profil-Blatt beim Antippen: Inhalt klebt oben, darunter leer; Rolle fehlt. → Abgleich 31.12.: am iPhone gebaut (Beleg im Code mit Datum und Uhrzeit des Auftrags), nicht auf einem Gerät gesehen.
 - [ ] M29 (04:33) Schicht-Blatt im Plan sieht schlecht aus. Viele Blätter: Griff und Größe falsch.

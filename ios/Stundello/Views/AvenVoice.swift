@@ -16,6 +16,8 @@ final class VoiceTalk: NSObject, ObservableObject {
     @Published var said = ""
     @Published var level: Double = 0
     @Published var steps: [Step] = []
+    /// „Ich starte jetzt hier in der Praxis": die Schicht-Karte zum Antippen (`NelloShift`).
+    @Published var wish: ShiftWish?
 
     private weak var state: AppState?
     private let engine = AVAudioEngine()
@@ -185,6 +187,14 @@ final class VoiceTalk: NSObject, ObservableObject {
             withAnimation(.schifta) { steps = [] }
             Task { _ = await post(["cancel": true, "pendingId": id]) }
         }
+        // Die eigene Schicht bleibt auf dem Gerät: Karte zeigen, tippen muss der Mensch selbst.
+        let shift = state.flatMap { ShiftWish.read(text, $0) }
+        withAnimation(.schifta) { wish = shift }
+        if let shift, let state {
+            log.append(["role": "user", "text": text])
+            speak(shift.words(state))
+            return
+        }
         turn += 1
         let mine = turn
         let history = Array(log.suffix(12))
@@ -309,6 +319,7 @@ struct AvenVoiceView: View {
             .accessibilityLabel(status)
             if talk.phase == .locked { locked } else { words }
             Spacer(minLength: 0)
+            if let w = talk.wish, talk.phase != .locked { NelloShiftCard(wish: w) { dismiss() }.id(w.kind.rawValue + (w.site ?? "")).transition(.move(edge: .bottom).combined(with: .opacity)) }
             if !talk.steps.isEmpty { pending.transition(.move(edge: .bottom).combined(with: .opacity)) }
             Text(T("Stundello speichert keine Aufnahme.")).font(Typo.small).foregroundStyle(Palette.faint).padding(.top, 14)
         }

@@ -3637,3 +3637,16 @@
 "Heute nicht geplant" = "غير مخطط اليوم";
 "Hier ist deine Schicht. Tippe auf Pause." = "هذه نوبتك. اضغط على استراحة.";
 "Schön. Tippe auf Weiter, dann zählt die Zeit wieder." = "جميل. اضغط متابعة ليُحتسب الوقت من جديد.";
+"%d Jahre alt" = "العمر %d";
+"1 Jahr alt" = "العمر سنة واحدة";
+"Bundesland" = "الولاية";
+"Dieses Land steht nicht in der Liste." = "هذا البلد غير موجود في القائمة.";
+"Hauptort %@" = "العاصمة %@";
+"Hauptstadt %@" = "العاصمة %@";
+"Jahr" = "السنة";
+"Kanton" = "الكانتون";
+"Land" = "البلد";
+"Land suchen" = "ابحث عن بلد";
+"Liegt in der Zukunft" = "هذا التاريخ في المستقبل";
+"Stadt und Land in einem" = "مدينة وولاية معًا";
+"„%@“ so eintragen" = "أدخل «%@» كما هو";
