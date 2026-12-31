@@ -33,6 +33,12 @@ private struct CalItem: Identifiable {
     let member: CalMember?
 }
 
+/// Eine Karte im Tag: ein Einsatz oder dieselbe Schicht für mehrere.
+private struct CalGroup: Identifiable {
+    let items: [CalItem]
+    var id: String { items[0].id }
+}
+
 private struct AbsencesList: Decodable { var absences: [AbsenceEntry]? }
 
 /// Kalender nativ (Mitarbeit und Leitung): Monat, Woche, Tag. Die Leitung sieht das
@@ -82,6 +88,26 @@ struct CalendarNativeView: View {
 
     private func items(on key: String) -> [CalItem] {
         items.filter { $0.entry.date == key }.sorted { ($0.entry.startTime ?? "") < ($1.entry.startTime ?? "") }
+    }
+
+    /// Dieselbe Schicht für mehrere (gleicher Tag, gleiches Objekt, gleiche Arbeit, gleiche Zeit) ist EINE Karte mit allen Namen
+    /// (Stefan, 31.12.2026, 02:21: zwei gleiche Karten mit „zu zweit" versteht man nicht).
+    private func cards(on key: String) -> [CalGroup] {
+        var out: [[CalItem]] = []
+        for item in items(on: key) {
+            if let at = out.firstIndex(where: { same($0[0], item) }) { out[at].append(item) } else { out.append([item]) }
+        }
+        return out.map { CalGroup(items: $0) }
+    }
+
+    private func same(_ a: CalItem, _ b: CalItem) -> Bool {
+        guard let m = a.member, let n = b.member, m.id != n.id else { return false }
+        let x = a.entry, y = b.entry
+        if x.request?.status == "offen" || y.request?.status == "offen" { return false }
+        let place = (x.label ?? x.title ?? "").lowercased()
+        if place.isEmpty || place != (y.label ?? y.title ?? "").lowercased() { return false }
+        if x.startTime != y.startTime || x.endTime != y.endTime { return false }
+        return (x.title ?? "") == (y.title ?? "") && (x.note ?? "") == (y.note ?? "") && (x.employerName ?? "") == (y.employerName ?? "")
     }
 
     private func absences(on key: String) -> [AbsenceEntry] {
@@ -304,7 +330,7 @@ struct CalendarNativeView: View {
         // Nur der gewählte Tag trägt eine volle Fläche und der heutige eine zarte; alles andere steht frei.
         .background { if isSel { RoundedRectangle(cornerRadius: 19, style: .continuous).fill(Palette.calm.gradient) } else if away { RoundedRectangle(cornerRadius: 19, style: .continuous).fill(Palette.danger.opacity(0.13)) } else if one != nil { RoundedRectangle(cornerRadius: 19, style: .continuous).fill(Palette.calm.opacity(0.18)) } else if isToday { RoundedRectangle(cornerRadius: 19, style: .continuous).fill(Palette.link.opacity(0.12)) } }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Fmt.dayLong(d) + (holidays[k].map { ", " + $0 } ?? "") + (items(on: k).isEmpty ? (done ? ", " + T("Erledigt") : "") : ", " + (items(on: k).count == 1 ? T("1 Einsatz") : T("%d Einsätze", items(on: k).count))))
+        .accessibilityLabel(Fmt.dayLong(d) + (holidays[k].map { ", " + $0 } ?? "") + (items(on: k).isEmpty ? (done ? ", " + T("Erledigt") : "") : ", " + (cards(on: k).count == 1 ? T("1 Einsatz") : T("%d Einsätze", cards(on: k).count))))
         .accessibilityAddTraits(isSel ? [.isButton, .isSelected] : .isButton)
         .contentShape(Rectangle())
         .onTapGesture { withAnimation(.schifta) { selected = d } }
@@ -410,7 +436,7 @@ struct CalendarNativeView: View {
 
     private func dayPill(_ k: String) -> some View {
         let d = Fmt.date(fromDayKey: k) ?? Date()
-        let isSel = cal.isDate(d, inSameDayAs: selected), today = cal.isDateInToday(d), n = items(on: k).count
+        let isSel = cal.isDate(d, inSameDayAs: selected), today = cal.isDateInToday(d), n = cards(on: k).count
         // Der gewählte Tag bleibt die volle blaue Fläche: darauf steht alles weiß (Stefan, 30.12.2026, 20:27).
         let ink = isSel ? Palette.startGlyph : today ? Palette.calm : Palette.ink
         return Button { Haptics.select(); withAnimation(.schifta) { selected = d } } label: {
@@ -506,12 +532,16 @@ struct CalendarNativeView: View {
             .padding(8).padding(.trailing, 8)
             .cardGround(20)
         }
-        ForEach(items(on: k)) { row($0) }
+        ForEach(cards(on: k)) { g in
+            if g.items.count > 1 { together(g.items) } else { row(g.items[0]) }
+        }
     }
 
     /// Ein ganzer Tag: oben in einer Zeile, wie viele Einsätze und Stunden es sind, darunter alles der Reihe nach.
     private var dayPage: some View {
         let k = key(selected), list = items(on: k)
+        let shown = cards(on: k).count
+        let people = Set(list.compactMap { $0.member?.id }).count
         let minutes = list.reduce(0) { sum, i in
             guard let a = ShiftCard.minutes(i.entry.startTime), let b = ShiftCard.minutes(i.entry.endTime) else { return sum }
             return sum + (b > a ? b - a : b - a + 1440)
@@ -519,7 +549,8 @@ struct CalendarNativeView: View {
         return VStack(alignment: .leading, spacing: 10) {
             if !list.isEmpty {
                 HStack(spacing: 6) {
-                    Text(list.count == 1 ? T("1 Einsatz") : T("%d Einsätze", list.count)).foregroundStyle(Palette.ink)
+                    Text(shown == 1 ? T("1 Einsatz") : T("%d Einsätze", shown)).foregroundStyle(Palette.ink)
+                    if shown < list.count, people > 1 { Text("· " + T("%d Personen", people)).foregroundStyle(Palette.soft) }
                     if minutes > 0 { Text("· " + ShiftCard.span(minutes)).foregroundStyle(Palette.soft) }
                 }
                 .font(.pt(17, .semibold)).padding(.horizontal, 4)
@@ -537,7 +568,7 @@ struct CalendarNativeView: View {
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
                 Text(cal.isDateInToday(d) ? T("Heute") + ", " + Fmt.dayShort(d) : Fmt.dayLong(d)).sectionHead().contentTransition(.opacity)
-                if !items(on: k).isEmpty { CountPill(items(on: k).count) }
+                if !items(on: k).isEmpty { CountPill(cards(on: k).count) }
                 Spacer(minLength: 0)
             }
             // An einem freien Feiertag genügt eine Karte: was für ein Tag es ist, und daneben die Taste zum Planen (Stefan, 26.12.2026, 12:37).
@@ -582,6 +613,40 @@ struct CalendarNativeView: View {
         }
     }
 
+    /// „Volker" oder „Volker, Anna +2".
+    private func with(_ team: [CalMember]) -> String {
+        let names = team.prefix(2).map { Who.shown($0.displayName, $0.email) }.joined(separator: ", ")
+        return team.count > 2 ? names + " +\(team.count - 2)" : names
+    }
+
+    /// Eine Karte für alle mit derselben Schicht. Jeder Name öffnet den Einsatz dieser Person, ein Tipp daneben den eigenen
+    /// oder den ersten.
+    private func together(_ group: [CalItem]) -> some View {
+        let me = (state.me?.email ?? "").lowercased()
+        let mine = group.first { $0.member?.id == me } ?? group[0]
+        let people = [mine] + group.filter { $0.id != mine.id }
+        return PlanFace(entry: mine.entry) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(people) { one in
+                        if let m = one.member {
+                            Button { Haptics.tap(); detail = .entry(one.entry) } label: {
+                                HStack(spacing: 7) {
+                                    Avatar(name: m.displayName, size: 24, email: m.email)
+                                    Text(Who.shown(m.displayName, m.email)).font(.pt(14, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                                }
+                                .padding(.leading, 4).padding(.trailing, 11).frame(height: 32).background(Palette.fill, in: Capsule())
+                            }
+                            .buttonStyle(PressStyle())
+                        }
+                    }
+                }
+            }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { Haptics.tap(); detail = .entry(mine.entry) }
+    }
+
     private func row(_ item: CalItem) -> some View {
         let team = mates(of: item)
         return Button { detail = .entry(item.entry) } label: {
@@ -600,7 +665,8 @@ struct CalendarNativeView: View {
                                 ForEach(team.prefix(3)) { m in Avatar(name: m.displayName, size: 24, email: m.email) }
                             }
                             .padding(.leading, 2)
-                            Text(team.count == 1 ? T("zu zweit") : T("zu %d.", team.count + 1)).font(.pt(14, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                            // Der Name statt „zu zweit": so steht da, mit wem (Stefan, 31.12.2026, 02:21).
+                            Text(T("mit %@", with(team))).font(.pt(14, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                                 .padding(.horizontal, 9).frame(height: 24).background(Palette.picked, in: Capsule())
                                 .accessibilityLabel(T("Gemeinsam mit %@", team.map { Who.shown($0.displayName, $0.email) }.joined(separator: ", ")))
                         }

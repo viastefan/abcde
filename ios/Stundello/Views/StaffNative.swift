@@ -343,6 +343,7 @@ private struct StaffFields: View {
     /// Gibt zurück, was danach noch fehlt; nil = hat nicht geklappt.
     let save: (StaffForm) async -> [String]?
     @State private var birth = Calendar.current.date(byAdding: .year, value: -30, to: Date()) ?? Date()
+    @State private var pickingInsurer = false
     @State private var done: String?
 
     private var de: Bool { country == "DE" }
@@ -406,7 +407,26 @@ private struct StaffFields: View {
         head(T("Versicherung"))
         if de {
             HStack(spacing: 8) { pick("gesetzlich", T("Gesetzlich"), $form.healthKind); pick("familie", T("Familie"), $form.healthKind); pick("privat", T("Privat"), $form.healthKind) }
-            StaffField(T("Name der Krankenkasse"), text: $form.healthName).autocorrectionDisabled()
+            // Gesetzlich: aus der Liste wählen, die Kassen der Region stehen oben (Stefan, 30.12.2026, 21:16). Sonst frei eintragen.
+            if form.healthKind == "gesetzlich" {
+                Button { Haptics.tap(); pickingInsurer = true } label: {
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(T("Krankenkasse")).font(Typo.small).foregroundStyle(Palette.soft)
+                            Text(form.healthName.isEmpty ? T("Aus der Liste wählen") : form.healthName).font(Typo.strong).foregroundStyle(form.healthName.isEmpty ? Palette.soft : Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
+                        }
+                        Spacer(minLength: 8)
+                        Image(systemName: "chevron.up.chevron.down").font(.mark(12, .bold)).foregroundStyle(Palette.faint)
+                    }
+                    .padding(.horizontal, 16).frame(minHeight: 60).background(Palette.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous)).contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle())
+                .sheet(isPresented: $pickingInsurer) {
+                    InsurerPickSheet(name: $form.healthName, zip: form.zip).presentationDetents([.large]).schiftaSheet()
+                }
+            } else {
+                StaffField(T("Name der Krankenkasse"), text: $form.healthName).autocorrectionDisabled()
+            }
         }
         if !form.socialNone {
             StaffField(de ? T("Sozialversicherungsnummer") : country == "AT" ? T("Versicherungsnummer, 10 Ziffern") : T("AHV-Nummer, 756…"), text: $form.social, end: ends?.social)
