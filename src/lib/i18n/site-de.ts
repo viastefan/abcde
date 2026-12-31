@@ -113,6 +113,7 @@ export const SITE_DE: Dict = {
   "site.neu.fenster.b": "Schichten, Zeiten und Aufgaben in einem Fenster.",
   "site.neu.probier": "Probier’s einfach.",
   "site.neu.rechner": "Rechner",
+  "site.neu.schaut": "Schaut in den Plan",
   "site.neu.sz.woche": "Diese Woche",
   "site.neu.sz.foto": "Foto dazu",
   "site.neu.sz.raum1": "Empfang",

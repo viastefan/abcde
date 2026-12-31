@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Ein gescanntes Raum-Schild (neu seit 28.12.2026, 12:26: „viel moderner"). Oben der Raum auf Himmelblau, darunter ein weißes Blatt.
+ * Ein gescanntes Raum-Schild (Aussehen neu seit 31.12.2026: kein Blau, weiße Karten auf Hellgrau, Zeichen in weißen Mulden). Oben der Raum, darunter eine Karte je Sache.
  * Es fragt immer nur eine Sache: erst was los ist, nach dem Tipp klappen die anderen Kacheln weg und die Einzelheiten kommen.
  */
 import { useCallback, useEffect, useState } from "react";
@@ -174,7 +174,7 @@ export default function RaumSchild({ code, first, texts, locale, probe = false }
               <div className={s.arten} data-offen={!kind} role="radiogroup" aria-label={t("rs.ask")}>
                 {KINDS.map((k) => (
                   <button key={k.id} type="button" role="radio" aria-checked={kind === k.id} tabIndex={kind && kind !== k.id ? -1 : 0} data-weg={Boolean(kind) && kind !== k.id} onClick={() => { setKind(kind === k.id ? null : k.id); setErr(""); }}>
-                    <span className={s.bild}><Icon d={k.d} size={78} w={1.5} /></span><b>{t(`rs.${k.id}`)}</b><em>{t("rs.change")}</em>
+                    <span className={s.bild}><Icon d={k.d} size={23} w={1.7} /></span><b>{t(`rs.${k.id}`)}</b><em>{t("rs.change")}</em>
                   </button>
                 ))}
               </div>

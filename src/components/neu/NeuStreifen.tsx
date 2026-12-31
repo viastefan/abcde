@@ -5,7 +5,7 @@ import { TARIFE, TEAM_PREIS_EUR_PRO_PERSON, ULTRA_PREIS_EUR_PRO_PERSON, euro } f
 import SiteIcon from "@/components/site/SiteIcon";
 import Aufklappen from "./Aufklappen";
 import NeuOrt from "./NeuOrt";
-import { NelloBild } from "./NelloFigur";
+import { NelloBild, NelloDenkt } from "./NelloFigur";
 import NelloSeide from "./NelloSeide";
 import s from "./streifen.module.css";
 
@@ -34,8 +34,7 @@ export default async function NeuStreifen() {
       <div className={`${s.karte} ${s.chat}`}>
         <header><NelloBild size={34} /><b>Nello</b><span className={s.stimme}><NelloSeide size={24} /></span></header>
         <p className={s.du}>{t("site.bt.a.q")}</p>
-        <div className={s.antwort}><span className={s.tippt}><i /><i /><i /></span><p className={s.er}>{t("site.bt.a.a")}</p></div>
-        <small className={s.quelle}>{t("site.av2.ok")}</small>
+        <div className={s.verlauf}>{[0, 1].map((i) => <div key={i} data-platz={!i || undefined}><span className={s.antwort}><span><p className={s.er}>{t("site.bt.a.a")}</p></span></span><small className={s.quelle}>{i ? <NelloDenkt text={t("site.neu.schaut")} /> : "\u00a0"}</small></div>)}</div>
         <footer className={s.eingabe}><span><b>{t("site.bt.a.q")}</b></span><i><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" /></svg></i></footer>
       </div>) },
     { k: "schicht", titel: t("site.bt.b.t"), text: t("site.bt.b.p"), bild: (

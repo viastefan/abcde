@@ -7,7 +7,6 @@ import { KANN, TAG } from "@/components/site/KiNeu";
 import { useT } from "@/lib/i18n/client";
 import GlasNadel from "./GlasNadel";
 import NelloHoeren from "./NelloHoeren";
-import { NelloSpricht } from "./NelloFigur";
 import NelloSeide from "./NelloSeide";
 import Puzzle from "./Puzzle";
 import s from "./ki.module.css";
@@ -81,7 +80,7 @@ function Freigabe({ tarif }: { tarif: string }) {
         </div>
         <div className={s.planfeld}>
           <div className={s.plan}>
-            <header><NelloSpricht size={32} rede={ist + (auto ? 10 : 0)} dauer={700} /><span>{t(auto ? "site.neu.auto.fertig" : "site.av2.bereit")}</span></header>
+            <header><NelloSeide size={30} rede={ist + (auto ? 10 : 0)} dauer={700} /><span>{t(auto ? "site.neu.auto.fertig" : "site.av2.bereit")}</span></header>
             {PLAN.map(([wer, ort, zeit], i) => {
               const offen = i === 3, fertig = !offen && ist > i;
               return (
@@ -143,7 +142,7 @@ function Tag() {
               <p className={s.zeit}><time>{m.zeit}</time> {m.art}</p>
               <div className={s.gespraech} aria-hidden>
                 <p>{m.du}</p>
-                <p><NelloSpricht size={26} /><span>{m.aven}</span></p>
+                <p><NelloSeide size={24} /><span>{m.aven}</span></p>
                 <small>{m.frei}</small>
               </div>
               <Stapel h={m.h} p={m.p} />
@@ -168,7 +167,7 @@ function Rollen() {
   const kachel = (feld: ReactNode, h: string, p: string, ton: string) => <div><div className={s.feld} data-ton={ton} aria-hidden>{feld}</div><Stapel h={h} p={p} /></div>;
   const rollen: [string, ReactNode, ReactNode][] = [
     ["b1", kachel(<span className={s.satz}><NelloSeide size={26} />{t("site.av2.s1.ex")}<u /></span>, t("site.kr.b1.a.t"), t("site.kr.b1.a.p"), "orbit"),
-      kachel(<div className={s.gespraech}><p>{t("site.bt.a.q")}</p><p><NelloSpricht size={26} /><span>{t("site.bt.a.a")}</span></p></div>, t("site.kr.b1.b.t"), t("site.kr.b1.b.p"), "sand")],
+      kachel(<div className={s.gespraech}><p>{t("site.bt.a.q")}</p><p><NelloSeide size={24} /><span>{t("site.bt.a.a")}</span></p></div>, t("site.kr.b1.b.t"), t("site.kr.b1.b.p"), "sand")],
     ["b2", kachel(<><span className={s.ort}><i /><GlasNadel /></span><span className={s.chip}><Haken />{t("site.schutz.g.ok")} · 12 m</span></>, t("site.kr.b2.a.t"), t("site.schutz.s1p"), "karte"),
       kachel(<div className={s.liste}>{[["06:02", "start"], ["09:30", "pause"], ["14:02", "ende"]].map(([z, k]) => <span key={z}><time>{z}</time>{t(`site.schutz.g.${k}`)}<Haken /></span>)}</div>, t("site.schutz.s2t"), t("site.schutz.s2p"), "orbit2")],
     ["b3", kachel(<div className={s.frage}><b>{t("site.av2.s3.q")}</b><small>Büro am Stadtpark · 06–10</small><em>{t("site.av2.s3.ja")}</em><em>{t("site.av2.s3.nein")}</em></div>, t("site.av2.s3.t"), t("site.av2.s3.p"), "sand"),
@@ -210,7 +209,7 @@ function Ablauf() {
   const [n, setN] = useState(0), [ref, da] = useSicht<HTMLElement>(0.35);
   useEffect(() => { if (!da || ruhig()) return; const id = window.setTimeout(() => setN((x) => (x + 1) % 5), SCHRITT); return () => window.clearTimeout(id); }, [da, n]);
   const szene = [
-    <div key="0" className={s.hoert}><NelloSpricht size={132} rede={n} dauer={3800} /><p>{t("site.aven.s.q").split(" ").map((w, i) => <i key={i} style={{ "--i": i } as CSSProperties}>{w} </i>)}</p></div>,
+    <div key="0" className={s.hoert}><NelloSeide size={132} ruhe={0.3} rede={n} dauer={3800} /><p>{t("site.aven.s.q").split(" ").map((w, i) => <i key={i} style={{ "--i": i } as CSSProperties}>{w} </i>)}</p></div>,
     <div key="1" className={s.liste}>{[1, 2, 3].map((i) => <span key={i} style={{ "--i": i } as CSSProperties}>{t(`site.aven.s.c${i}`)}<Haken /></span>)}</div>,
     <div key="2" className={s.frage} data-laeuft><b>{t("site.aven.s.pl2")}</b><small>{t("site.aven.s.pl")}</small><em><span>{t("site.aven.s.ok")}</span><Haken /></em><em>{t("site.av2.s3.nein")}</em></div>,
     <div key="3" className={s.verbund}><div className={s.logos}>{LOGOS.map((l, i) => <span key={l} style={{ "--i": i } as CSSProperties}><Logo n={l} /></span>)}</div><span className={s.chip}><Haken />{t("site.aven.s.angelegt")}</span></div>,

@@ -102,6 +102,7 @@ export const SITE_EN: Dict = {
   "site.neu.fenster.b": "Shifts, hours and tasks in one window.",
   "site.neu.probier": "Just try it.",
   "site.neu.rechner": "Computer",
+  "site.neu.schaut": "Checking the schedule",
   "site.neu.sz.woche": "This week",
   "site.neu.sz.foto": "Photo added",
   "site.neu.sz.raum1": "Reception",

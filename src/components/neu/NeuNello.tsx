@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { getServerT } from "@/lib/i18n/server";
 import { SFlach } from "@/components/Logo";
-import { NelloBild, NelloSpricht } from "./NelloFigur";
+import { NelloBild, NelloDenkt } from "./NelloFigur";
 import NelloHoeren from "./NelloHoeren";
 import NelloSeide from "./NelloSeide";
 import s from "./abschnitte.module.css";
@@ -30,9 +30,8 @@ export default async function NeuNello() {
           <div className={s.chat}>
             <div><NelloBild size={38} /><b>Nello</b><span className={s.stimme}><NelloSeide size={24} /></span></div>
             <p className={s.ich}>{t("site.bt.a.q")}</p>
-            <i className={s.denkt}><NelloSpricht size={26} /></i>
-            <p>{t("site.bt.a.a")}</p>
-            <small>{t("site.av2.ok")}</small>
+            <span className={s.auf}><span><p>{t("site.bt.a.a")}</p></span></span>
+            <small><NelloDenkt text={t("site.neu.schaut")} /></small>
           </div>
           <div className={s.zettel}><small>{t("site.av2.zettel")}</small><b>142,5 h</b><span>{t("site.av2.bereit")}</span></div>
         </div>

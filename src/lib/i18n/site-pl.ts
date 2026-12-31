@@ -102,6 +102,7 @@ export const SITE_PL: Dict = {
   "site.neu.fenster.b": "Zmiany, godziny i zadania w jednym oknie.",
   "site.neu.probier": "Po prostu spróbuj.",
   "site.neu.rechner": "Komputer",
+  "site.neu.schaut": "Zagląda do grafiku",
   "site.neu.sz.woche": "Ten tydzień",
   "site.neu.sz.foto": "Zdjęcie dodane",
   "site.neu.sz.raum1": "Recepcja",

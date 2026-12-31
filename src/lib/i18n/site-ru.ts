@@ -102,6 +102,7 @@ export const SITE_RU: Dict = {
   "site.neu.fenster.b": "Смены, часы и задачи в одном окне.",
   "site.neu.probier": "Просто попробуй.",
   "site.neu.rechner": "Компьютер",
+  "site.neu.schaut": "Смотрит в график",
   "site.neu.sz.woche": "Эта неделя",
   "site.neu.sz.foto": "Фото добавлено",
   "site.neu.sz.raum1": "Ресепшен",

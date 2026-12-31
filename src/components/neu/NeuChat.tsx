@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { captureSource } from "@/lib/source";
 import { useT } from "@/lib/i18n/client";
-import { NelloBild, NelloFigur, NelloSpricht } from "./NelloFigur";
+import { NelloBild, NelloDenkt, NelloFigur } from "./NelloFigur";
 import NelloSeide from "./NelloSeide";
 import { faqNeu, nelloAntwort } from "./nello-wissen";
 import s from "./chat.module.css";
@@ -20,10 +20,10 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const kontaktOk = (v: string) => EMAIL_RE.test(v.trim()) || v.replace(/\D/g, "").length >= 6;
 
 const TEXTE = {
-  de: { hallo: "Hallo, ich bin Nello.", feld: "Frag Nello", rest: "Noch {n} von 5 Fragen", nichts: "Dazu habe ich keine fertige Antwort. Ich gebe deine Frage gern an den Support weiter.", voll: "Ab hier übernimmt der Support persönlich.", support: "Mit dem Support sprechen", termin: "Erstgespräch buchen", demo: "Demo ansehen" },
-  en: { hallo: "Hi, I'm Nello.", feld: "Ask Nello", rest: "{n} of 5 questions left", nichts: "I don't have a ready answer for that. I'm happy to pass your question on to support.", voll: "From here, support takes over in person.", support: "Talk to support", termin: "Book a first call", demo: "View the demo" },
-  pl: { hallo: "Cześć, jestem Nello.", feld: "Zapytaj Nello", rest: "Zostało {n} z 5 pytań", nichts: "Nie mam na to gotowej odpowiedzi. Chętnie przekażę pytanie do wsparcia.", voll: "Dalej zajmie się tym osobiście wsparcie.", support: "Porozmawiaj ze wsparciem", termin: "Umów pierwszą rozmowę", demo: "Zobacz demo" },
-  ru: { hallo: "Привет, я Nello.", feld: "Спроси Nello", rest: "Осталось {n} из 5 вопросов", nichts: "У меня нет готового ответа. С радостью передам вопрос в поддержку.", voll: "Дальше лично подключится поддержка.", support: "Написать в поддержку", termin: "Записаться на первый разговор", demo: "Посмотреть демо" },
+  de: { hallo: "Hallo, ich bin Nello.", feld: "Frag Nello", sucht: "Schaut nach", rest: "Noch {n} von 5 Fragen", nichts: "Dazu habe ich keine fertige Antwort. Ich gebe deine Frage gern an den Support weiter.", voll: "Ab hier übernimmt der Support persönlich.", support: "Mit dem Support sprechen", termin: "Erstgespräch buchen", demo: "Demo ansehen" },
+  en: { hallo: "Hi, I'm Nello.", feld: "Ask Nello", sucht: "Looking it up", rest: "{n} of 5 questions left", nichts: "I don't have a ready answer for that. I'm happy to pass your question on to support.", voll: "From here, support takes over in person.", support: "Talk to support", termin: "Book a first call", demo: "View the demo" },
+  pl: { hallo: "Cześć, jestem Nello.", feld: "Zapytaj Nello", sucht: "Sprawdza", rest: "Zostało {n} z 5 pytań", nichts: "Nie mam na to gotowej odpowiedzi. Chętnie przekażę pytanie do wsparcia.", voll: "Dalej zajmie się tym osobiście wsparcie.", support: "Porozmawiaj ze wsparciem", termin: "Umów pierwszą rozmowę", demo: "Zobacz demo" },
+  ru: { hallo: "Привет, я Nello.", feld: "Спроси Nello", sucht: "Смотрит", rest: "Осталось {n} из 5 вопросов", nichts: "У меня нет готового ответа. С радостью передам вопрос в поддержку.", voll: "Дальше лично подключится поддержка.", support: "Написать в поддержку", termin: "Записаться на первый разговор", demo: "Посмотреть демо" },
 } as const;
 
 type Blase = { id: number; von: "nello" | "du"; text: string };
@@ -141,7 +141,7 @@ export default function NeuChat() {
           <div className={s.lauf} ref={lauf} aria-live="polite">
             {leer && <div className={s.start}><span className={s.gruss}><NelloFigur hoehe={112} winkt={winkt} /><span data-an={winkt || undefined}><NelloSeide size={52} rede={winkt ? 1 : 0} dauer={winkt ? 2400 : 0} /></span></span><h2>{x.hallo}</h2></div>}
             {blasen.map((b) => <p key={b.id} className={b.von === "du" ? s.du : s.er}>{b.von === "du" ? b.text : <Worte text={b.text} />}</p>)}
-            {denkt && <div className={s.denkt} aria-label="…"><NelloSpricht size={30} rede={blasen.length} dauer={60_000} /></div>}
+            {denkt && <div className={s.denkt}><NelloDenkt text={x.sucht} /></div>}
             {((schritt === "fragen" && !denkt) || schritt === "fertig") && (
               <div className={s.vor}>
                 {ratlos && <button type="button" onClick={() => zumSupport("frage")}>{x.support}</button>}
