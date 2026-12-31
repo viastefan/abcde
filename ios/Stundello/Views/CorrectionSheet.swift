@@ -223,7 +223,7 @@ struct TimeFixSheet: View {
         return begin != TimeFixSheet.floor(a) || end != TimeFixSheet.floor(b) || pause != TimeFixSheet.minutes(shift.breakMs()) || site != (shift.label ?? "")
     }
     private var ready: Bool { reason.trimmingCharacters(in: .whitespaces).count >= 3 && timeOK }
-    private var verdict: String { timeOK ? Money.hours(net) : gross > 960 ? T("Höchstens 16 Stunden") : ahead ? T("Liegt in der Zukunft") : T("Zeit prüfen") }
+    private var verdict: String { timeOK ? String(format: "%d:%02d", max(0, net) / 60, max(0, net) % 60) + " " + T("Std.") : gross > 960 ? T("Höchstens 16 Stunden") : ahead ? T("Liegt in der Zukunft") : T("Zeit prüfen") }
     private var pauses: [Int] { Array(Set([0, 15, 30, 45, 60, TimeFixSheet.minutes(shift.breakMs())])).sorted() }
     private var reasons: [String] { [T("Beenden vergessen"), T("Starten vergessen"), T("Akku leer"), T("Kein Netz")] }
     private var place: String { [(shift.label ?? "").isEmpty ? T("Ohne Objekt") : shift.label ?? "", shift.startDate.map { Fmt.dayShort($0) } ?? ""].filter { !$0.isEmpty }.joined(separator: ", ") }

@@ -5,6 +5,14 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., 23:55 Uhr: App (auf main, NICHT live)
+
+- **Leere Seiten:** nur noch Nello mit Text daneben, mittig, ohne Kasten und ohne Icon. Ein Weg: groß neben der Kugel. Ab zwei Wegen ein Rad (`NelloEmpty.swift`, `NelloEmpty.kt`, `WayWheel.tsx`). Neue leere Seite = `EmptyState` mit `ways`, nie ein Zeichen.
+- **Formulare:** jede Angabe eine eigene Kachel (`FormKit.swift`), Felder ohne Linien, beim Schreiben hell mit weichem Schatten. Die große Frage steht neben Nello (`NelloFill`, iPhone `ask`, Web `title`).
+- **Beenden:** Karte in der Mitte (`EndShiftPopup`, `EndClock.tsx`, `StopDialog`), Grund freiwillig. Danach Karte mit gezeichnetem Haken (`ShiftEndOverlay`).
+- **Heute:** unter der fertigen Karte nie eine Taste, nur der nächste Einsatz als graue Zeile.
+- **Geräte:** 3D-Bild je Art und Bild-Scan. Seiten in der Android-App haben ihr Plus unten rechts (`EmbedPlus.tsx`).
+
 ## Stand 31.12., 21 Uhr: App, Arbeit der 20 Tester zusammengeführt (auf main, NICHT live)
 
 - Die 20 Tester (Auftrag 14:29) liefen gegen 15:15 ins Nutzungslimit. Ihre Arbeit ist vollständig zusammengeführt, alle drei Apps bauen. Berichte (`docs/test-2026-12-31/`) hat keiner mehr geschrieben.
