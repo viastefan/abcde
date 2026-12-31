@@ -7,7 +7,8 @@ import SwiftUI
 
 struct WalkItem: Decodable, Identifiable, Equatable {
     struct Entry: Decodable, Identifiable, Equatable { var id: String; var note: String; var category: String; var photoUrl: String?; var at: String?; var room: String?; var prio: Int? }
-    struct Report: Decodable, Equatable { struct Counts: Decodable, Equatable { var ok: Int?; var mangel: Int?; var dringend: Int? }; var summary: String?; var counts: Counts? }
+    struct Report: Decodable, Equatable { struct Counts: Decodable, Equatable { var ok: Int?; var mangel: Int?; var dringend: Int? }; var summary: String?; var counts: Counts?; var sentTo: String? }
+    struct Signed: Decodable, Equatable { var name: String?; var imageUrl: String?; var signedAt: String? }
     var id: String
     var title: String
     var status: String?
@@ -15,6 +16,12 @@ struct WalkItem: Decodable, Identifiable, Equatable {
     var endedAt: String?
     var entries: [Entry]
     var report: Report?
+    /// Unterschrift der Arbeitskraft und des Kunden, beide nach dem Beenden.
+    var signature: Signed?
+    var clientSignature: Signed?
+    /// Nur in der Team-Liste der Leitung: wer gegangen ist.
+    var byName: String?
+    var byEmail: String?
     var isLive: Bool { status != "done" }
 }
 
@@ -31,7 +38,10 @@ enum WalkGrade: String, CaseIterable, Identifiable {
 struct WalkNativeView: View {
     @EnvironmentObject private var state: AppState
     @State private var walks: [WalkItem] = []
+    /// Beendete Rundgänge des Teams, nur bei der Leitung.
+    @State private var team: [WalkItem] = []
     @State private var loaded = false
+    @State private var failed = false
     @State private var site = ""
     @State private var found = false
     @State private var busy = false
@@ -47,12 +57,23 @@ struct WalkNativeView: View {
 
     private var running: WalkItem? { walks.first { $0.isLive } }
     private var past: [WalkItem] { walks.filter { !$0.isLive } }
+    /// Objekt, das das Haus zeigt. Beim Tippen eines eigenen Namens bleibt es stehen, statt sich je Buchstabe neu zu bauen.
+    private var shownSite: String { running?.title ?? (state.sites.isEmpty ? "" : site) }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 start
-                if past.isEmpty, loaded {
+                // Ohne Netz und ohne gemerkten Stand: das sagen, statt so zu tun, als gäbe es keine Rundgänge.
+                if failed, past.isEmpty {
+                    VStack(spacing: 12) {
+                        Text(T("Keine Verbindung. Bitte prüfe dein Netz.")).font(.pt(15, .semibold)).foregroundStyle(Palette.danger)
+                            .frame(maxWidth: .infinity, alignment: .leading).padding(14)
+                            .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        QuietButton(title: T("Noch einmal")) { Task { await load() } }
+                    }
+                }
+                else if past.isEmpty, team.isEmpty, loaded {
                     Text(T("Beendete Rundgänge stehen danach hier als Bericht. Dann kannst du auch einen neuen starten."))
                         .font(.pt(15, .medium)).foregroundStyle(Palette.soft).multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.horizontal, 12)
                 }
@@ -64,13 +85,23 @@ struct WalkNativeView: View {
                         }
                     }
                 }
+                // Was das Team gefunden hat: bis zum 31.12.2026 kam davon bei der Leitung nur eine kurze Meldung an.
+                if !team.isEmpty {
+                    SectionTitle(text: T("Rundgänge im Team"))
+                    VStack(spacing: 10) {
+                        ForEach(team.prefix(20)) { w in
+                            Button { Haptics.tap(); report = w } label: { row(w) }.buttonStyle(PressStyle())
+                        }
+                    }
+                }
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 32)
         }
         .pageBackground()
         .pageTitle(T("Rundgang"))
         .refreshable { await load() }
-        .task { await load(); await locate() }
+        .task { await load(); await locate(); openWanted() }
+        .onChange(of: state.walkWanted) { _, _ in openWanted() }
         .fullScreenCover(item: $live, onDismiss: { Task { await load() } }) { w in
             WalkLiveView(walk: w) { done in
                 live = nil
@@ -78,7 +109,7 @@ struct WalkNativeView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) { report = done }
             }
         }
-        .sheet(item: $report) { w in
+        .sheet(item: $report, onDismiss: { Task { await load() } }) { w in
             WalkReportSheet(walk: w).presentationDetents(Metrics.tall).schiftaSheet()
         }
         .confirmationDialog(T("Rundgang beenden?"), isPresented: $askEnd, titleVisibility: .visible) {
@@ -89,7 +120,7 @@ struct WalkNativeView: View {
 
     private var start: some View {
         VStack(spacing: 18) {
-            HouseScene(name: running?.title ?? site, color: UIColor(SiteIconStore.shared.color(for: running?.title ?? site)), grades: (running?.entries ?? []).compactMap { WalkGrade(rawValue: $0.category) })
+            HouseScene(name: shownSite, color: UIColor(SiteIconStore.shared.color(for: shownSite)), grades: (running?.entries ?? []).compactMap { WalkGrade(rawValue: $0.category) })
                 .frame(height: 250).accessibilityHidden(true)
             if let r = running {
                 Text(r.title).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
@@ -114,11 +145,14 @@ struct WalkNativeView: View {
                 } message: { Text(r.entries.isEmpty ? T("Es ist noch nichts aufgenommen.") : T("Alle Punkte und Fotos dieses Rundgangs werden gelöscht.")) }
             } else {
                 VStack(spacing: 4) {
-                    Text(site.isEmpty ? T("Wo gehst du durch?") : site).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
-                        .contentTransition(.opacity)
+                    Text(state.sites.isEmpty || site.isEmpty ? T("Wo gehst du durch?") : site).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
+                        .lineLimit(1).minimumScaleFactor(0.6).contentTransition(.opacity)
                     if found { Label(T("Du bist hier"), systemImage: "location.fill").font(.pt(15, .bold)).foregroundStyle(Palette.live) }
                 }
-                if state.sites.count > 1 || site.isEmpty {
+                // Noch kein Objekt angelegt: der Name genügt. Vorher blieb „Losgehen" dann für immer grau.
+                if state.sites.isEmpty {
+                    TextField(T("Name des Objekts"), text: $site).submitLabel(.done).fieldStyle()
+                } else if state.sites.count > 1 || site.isEmpty {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             ForEach(state.sites) { s in
@@ -129,7 +163,7 @@ struct WalkNativeView: View {
                                     }
                                     .padding(.leading, 7).padding(.trailing, 16).frame(height: 48).background(site == s.name ? Palette.picked : Palette.fill, in: Capsule())
                                 }
-                                .buttonStyle(PressStyle())
+                                .buttonStyle(PressStyle()).accessibilityAddTraits(site == s.name ? .isSelected : [])
                             }
                         }
                         .padding(.horizontal, 22)
@@ -137,12 +171,12 @@ struct WalkNativeView: View {
                     .padding(.horizontal, -22)
                 }
                 if !site.isEmpty, plan.site == site, !plan.rooms.isEmpty { WalkPath(rooms: plan.rooms, seen: [], now: nil).transition(.opacity) }
-                PrimaryButton(title: T("Losgehen"), isLoading: busy, isEnabled: !site.isEmpty) { begin() }
+                PrimaryButton(title: T("Losgehen"), isLoading: busy, isEnabled: !site.trimmingCharacters(in: .whitespaces).isEmpty) { begin() }
             }
         }
         .padding(22)
         .cardGround(26).environment(\.onCard, true)
-        .task(id: running?.title ?? site) { let s = running?.title ?? site; if !s.isEmpty { plan.info = nil; plan.rooms = []; await plan.load(s) } }
+        .task(id: running?.title ?? site) { let s = running?.title ?? site; if !s.isEmpty, state.sites.contains(where: { $0.name == s }) { plan.info = nil; plan.rooms = []; await plan.load(s) } }
     }
 
     private func side(_ title: String, danger: Bool, go: @escaping () -> Void) -> some View {
@@ -189,7 +223,8 @@ struct WalkNativeView: View {
                 SitePhotoBadge(name: w.title, size: 52, mark: true)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(w.title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                    Text(Fmt.stamp(iso: w.startedAt)).font(Typo.small).foregroundStyle(Palette.soft)
+                    Text([w.byName.map { Who.short($0, w.byEmail, among: team.compactMap(\.byName)) } ?? "", Fmt.stamp(iso: w.startedAt)].filter { !$0.isEmpty }.joined(separator: ", "))
+                        .font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
                 }
                 Spacer(minLength: 0)
                 HStack(spacing: 5) {
@@ -203,8 +238,28 @@ struct WalkNativeView: View {
     }
 
     private func load() async {
-        if let r: R = try? await state.api.get("api/walkthroughs", cacheKey: "walks") { withAnimation(.schifta) { walks = r.walks?.items ?? [] } }
+        do {
+            let r: R = try await state.api.get("api/walkthroughs", cacheKey: "walks")
+            withAnimation(.schifta) { walks = r.walks?.items ?? [] }
+            failed = false
+        } catch {
+            guard !(error is CancellationError) else { return }
+            if walks.isEmpty, let r = state.api.cached(R.self, key: "walks") { walks = r.walks?.items ?? [] }
+            failed = walks.isEmpty
+            state.handle(error)
+        }
+        // Der ältere Server kennt `team` nicht und schickt die eigenen: die stehen schon darüber.
+        if state.lens == .admin, let r: R = try? await state.api.get("api/walkthroughs", query: ["team": "1"]) {
+            withAnimation(.schifta) { team = (r.walks?.items ?? []).filter { $0.byEmail != nil } }
+        }
         loaded = true
+    }
+
+    /// Aus einer Mitteilung gekommen: genau diesen Bericht öffnen.
+    private func openWanted() {
+        guard let id = state.walkWanted, let w = (team + walks).first(where: { $0.id == id && !$0.isLive }) else { return }
+        state.walkWanted = nil
+        report = w
     }
 
     /// Das nächste Objekt ist schon gewählt, wenn man davorsteht.
@@ -225,7 +280,7 @@ struct WalkNativeView: View {
         busy = true
         Task {
             do {
-                let r: One = try await state.api.request("POST", "api/walkthroughs", body: ["title": site])
+                let r: One = try await state.api.request("POST", "api/walkthroughs", body: ["title": site.trimmingCharacters(in: .whitespaces)])
                 Haptics.notify(.success)
                 live = r.walk
             } catch { state.notice = state.handle(error) }
@@ -246,6 +301,7 @@ struct WalkLiveView: View {
     @State private var camera = false
     @State private var busy = false
     @State private var ask = false
+    @State private var askDrop = false
     @State private var error: String?
     @FocusState private var typing: Bool
     private struct One: Decodable { var walk: WalkItem }
@@ -267,7 +323,6 @@ struct WalkLiveView: View {
                         Text(T("Geh los. Mach ein Foto von allem, was auffällt, auch von dem, was gut ist.")).font(Typo.section).foregroundStyle(Palette.soft).multilineTextAlignment(.center).frame(maxWidth: .infinity)
                     }
                     ForEach(walk.entries.reversed()) { e in WalkEntryCard(entry: e).transition(.move(edge: .bottom).combined(with: .opacity)) }
-                    if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
                 }
                 .padding(.horizontal, Metrics.pagePadding).padding(.top, 70).padding(.bottom, 260)
             }
@@ -279,7 +334,7 @@ struct WalkLiveView: View {
         .fullScreenCover(isPresented: $camera) {
             // Live-Scan (Stefan, 30.12.2026, 19:46: „auch beim Rundgang"): Farbe und Gegenstand stehen schon im Bild. Beim Übernehmen
             // kommt das Foto mit, und ist die Notiz noch leer, steht darin, was erkannt wurde (z. B. „Tuch, Lila").
-            LiveScanView { i, found in
+            LiveScanView(hint: T("Dann übernehmen.")) { i, found in
                 guard let i else { return }
                 withAnimation(.schifta) {
                     shot = i
@@ -288,9 +343,12 @@ struct WalkLiveView: View {
             }
         }
         .confirmationDialog(T("Rundgang beenden?"), isPresented: $ask, titleVisibility: .visible) {
-            if !walk.entries.isEmpty { Button(T("Beenden und Bericht ansehen")) { finish() } }
-            Button(T("Später weitermachen")) { dismiss() }
-            Button(T("Rundgang verwerfen"), role: .destructive) { drop() }
+            if !walk.entries.isEmpty || canAdd { Button(T("Beenden und Bericht ansehen")) { finish() } }
+            Button(T("Später weitermachen")) { leave() }
+            // Mit Punkten fragt die App noch einmal: weg heißt hier wirklich weg.
+            Button(T("Rundgang verwerfen"), role: .destructive) {
+                if walk.entries.isEmpty { drop() } else { DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { askDrop = true } }
+            }
             Button(T("Weitergehen"), role: .cancel) {}
         } message: {
             // Wer etwas ausgelassen hat, erfährt es vor dem Bericht, das Wichtigste zuerst.
@@ -301,11 +359,21 @@ struct WalkLiveView: View {
             withAnimation(.schifta) { room = missing.first?.name }
         }
         .interactiveDismissDisabled()
+        .alert(T("Rundgang verwerfen?"), isPresented: $askDrop) {
+            Button(T("Abbrechen"), role: .cancel) {}
+            Button(T("Verwerfen"), role: .destructive) { drop() }
+        } message: { Text(T("Alle Punkte und Fotos dieses Rundgangs werden gelöscht.")) }
+    }
+
+    /// Kurz weglegen: was schon im Feld steht, wird vorher als Punkt gespeichert, sonst wäre es weg.
+    private func leave() {
+        guard canAdd else { dismiss(); return }
+        Task { if await save() { dismiss() } }
     }
 
     private var head: some View {
         HStack(spacing: 12) {
-            Button { dismiss() } label: { HeadDisc("chevron.down") }.buttonStyle(PressStyle()).accessibilityLabel(T("Kurz weglegen"))
+            Button { leave() } label: { HeadDisc("chevron.down") }.buttonStyle(PressStyle()).accessibilityLabel(T("Kurz weglegen"))
             VStack(alignment: .leading, spacing: 0) {
                 Text(walk.title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
                 HStack(spacing: 6) {
@@ -327,6 +395,12 @@ struct WalkLiveView: View {
 
     private var composer: some View {
         VStack(spacing: 12) {
+            // Direkt über dem Feld: in der Liste darüber stand die Meldung oft unter dem Rand.
+            if let error, !error.isEmpty {
+                Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(12)
+                    .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
             if !plan.rooms.isEmpty {
                 WalkPath(rooms: plan.rooms, seen: seen, now: room) { r in Haptics.select(); withAnimation(.schifta) { room = room == r.name ? nil : r.name } }
             }
@@ -370,26 +444,35 @@ struct WalkLiveView: View {
         .padding(.horizontal, 10).padding(.bottom, 6)
     }
 
-    private func add() {
-        guard !busy, canAdd else { return }
+    private func add() { Task { await save() } }
+
+    /// Speichert den Punkt im Feld. `false`: ging nicht, Text und Foto bleiben stehen.
+    @discardableResult
+    private func save() async -> Bool {
+        guard !busy, canAdd else { return false }
         busy = true; error = nil
+        defer { busy = false }
         let text = note.trimmingCharacters(in: .whitespacesAndNewlines)
-        let image = shot
-        Task {
-            var body: [String: Any] = ["id": walk.id, "action": "addEntry", "note": text.isEmpty ? grade.title : text, "category": grade.rawValue]
-            if let image, let u = PhotoEncoder.dataURL(from: image, maxSide: 1280) { body["photo"] = u }
-            if let p = await state.location.currentPoint() { body["geo"] = p }
-            if let room, let i = plan.rooms.firstIndex(where: { $0.name == room }) { body["room"] = room; body["prio"] = min(i, 5) }
-            do {
-                let r: One = try await state.api.request("PATCH", "api/walkthroughs", body: body)
-                Haptics.notify(.success)
-                // War hier alles in Ordnung, geht es von selbst zum nächsten offenen Raum. Bei einem Mangel bleibt man, oft folgt noch einer.
-                let onward = grade == .ok
-                withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { walk = r.walk; note = ""; shot = nil; grade = .ok }
-                if onward, room != nil, let next = missing.first { withAnimation(.schifta) { room = next.name } }
-                typing = false
-            } catch { self.error = state.handle(error); Haptics.notify(.error) }
-            busy = false
+        var body: [String: Any] = ["id": walk.id, "action": "addEntry", "note": text.isEmpty ? grade.title : text, "category": grade.rawValue]
+        if let shot {
+            guard let u = PhotoEncoder.dataURL(from: shot, maxSide: 1280) else { error = T("Das Foto ließ sich nicht speichern."); return false }
+            body["photo"] = u
+        }
+        if let p = await state.location.currentPoint() { body["geo"] = p }
+        if let room, let i = plan.rooms.firstIndex(where: { $0.name == room }) { body["room"] = room; body["prio"] = min(i, 5) }
+        do {
+            let r: One = try await state.api.request("PATCH", "api/walkthroughs", body: body)
+            Haptics.notify(.success)
+            // War hier alles in Ordnung, geht es von selbst zum nächsten offenen Raum. Bei einem Mangel bleibt man, oft folgt noch einer.
+            let onward = grade == .ok
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { walk = r.walk; note = ""; shot = nil; grade = .ok }
+            if onward, room != nil, let next = missing.first { withAnimation(.schifta) { room = next.name } }
+            typing = false
+            return true
+        } catch {
+            self.error = state.handle(error)
+            Haptics.notify(.error)
+            return false
         }
     }
 
@@ -410,8 +493,10 @@ struct WalkLiveView: View {
 
     private func finish() {
         guard !busy else { return }
-        busy = true
         Task {
+            // Steht noch ein Punkt im Feld, geht er mit in den Bericht.
+            if canAdd { guard await save() else { return } }
+            busy = true
             do {
                 let r: One = try await state.api.request("PATCH", "api/walkthroughs", body: ["id": walk.id, "action": "finish"])
                 Haptics.notify(.success)
@@ -479,77 +564,220 @@ struct WalkEntryCard: View {
     }
 }
 
-/// Der Bericht: Zahlen, Text, alle Punkte. Senden an Kunde oder Team, teilen.
+/// Der Bericht: Zahlen, alle Punkte, Unterschriften. Senden an Kunde oder Team, teilen, löschen.
 struct WalkReportSheet: View {
     @EnvironmentObject private var state: AppState
-    let walk: WalkItem
+    @Environment(\.dismiss) private var dismiss
+    @State var walk: WalkItem
     @State private var mail = ""
     @State private var sent = ""
+    @State private var problem = ""
     @State private var busy = false
+    @State private var signing: Signer?
+    @State private var askDelete = false
+
+    enum Signer: String, Identifiable { case me, client; var id: String { rawValue } }
+
+    /// Rundgang aus dem Team: die Leitung liest ihn, ändern kann ihn nur, wer gegangen ist.
+    private var foreign: Bool { walk.byEmail != nil }
+    private var people: [Member] { (state.company?.members?.items ?? []).filter { !$0.email.isEmpty } }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                HStack(spacing: 16) {
-                    SitePhotoBadge(name: walk.title, size: 66, mark: true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(walk.title).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
-                        Text(Fmt.stamp(iso: walk.startedAt)).font(Typo.body).foregroundStyle(Palette.soft)
-                    }
-                }
-                HStack(spacing: 8) {
-                    ForEach(WalkGrade.allCases) { g in
-                        let n = walk.entries.filter { $0.category == g.rawValue }.count
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("\(n)").font(.pt(32, .heavy)).foregroundStyle(Color(hex: g.hex))
-                            Text(g.title).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.92)
-                        }
-                        .padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Color(hex: g.hex).opacity(0.11), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-                        .accessibilityElement(children: .combine)
-                    }
-                }
+                head
+                counts
                 ForEach(walk.entries) { WalkEntryCard(entry: $0) }
-                Card(padding: 18) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text(T("Bericht senden")).font(Typo.section).foregroundStyle(Palette.ink)
-                        let people = (state.company?.members?.items ?? []).filter { !$0.email.isEmpty }
-                        if !people.isEmpty {
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 8) {
-                                    ForEach(people) { p in
-                                        Button { Haptics.select(); mail = p.email } label: {
-                                            HStack(spacing: 8) { Avatar(name: p.name ?? p.email, size: 32, email: p.email); Text((p.name ?? p.email).components(separatedBy: " ").first ?? "").font(.pt(15, .bold)) }
-                                                .foregroundStyle(mail == p.email ? Palette.pickedInk : Palette.ink).padding(.leading, 6).padding(.trailing, 14).frame(height: 44).background(mail == p.email ? Palette.picked : Palette.fill, in: Capsule())
-                                        }
-                                        .buttonStyle(PressStyle())
-                                    }
-                                }
-                            }
-                        }
-                        TextField(T("E-Mail"), text: $mail).keyboardType(.emailAddress).textContentType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().fieldStyle()
-                        PrimaryButton(title: T("Senden"), isLoading: busy) { send() }.disabled(!mail.contains("@")).opacity(mail.contains("@") ? 1 : 0.4)
-                        if !sent.isEmpty { Text(sent).font(.pt(15, .semibold)).foregroundStyle(Palette.soft) }
-                    }
-                }
+                if !foreign || walk.signature != nil || walk.clientSignature != nil { signatures }
+                if !foreign { sending }
                 if let s = walk.report?.summary {
-                    ShareLink(item: s) { Label(T("Als Text teilen"), systemImage: "square.and.arrow.up").font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 52) }
+                    ShareLink(item: s) { Label(T("Als Text teilen"), systemImage: "square.and.arrow.up").font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.smallKey, in: Capsule()) }
+                }
+                if !foreign {
+                    Button { Haptics.tap(); askDelete = true } label: {
+                        Text(T("Rundgang löschen")).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressStyle()).disabled(busy)
                 }
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32)
         }
         .sheetGround()
         .scrollDismissesKeyboard(.interactively)
+        .sheet(item: $signing) { who in
+            WalkSignSheet(walk: walk, client: who == .client) { new in withAnimation(.schifta) { walk = new } }
+                .presentationDetents([.height(600)]).schiftaSheet()
+        }
+        .alert(T("Rundgang löschen?"), isPresented: $askDelete) {
+            Button(T("Abbrechen"), role: .cancel) {}
+            Button(T("Löschen"), role: .destructive) { remove() }
+        } message: { Text(T("Alle Punkte und Fotos dieses Rundgangs werden gelöscht.")) }
+    }
+
+    private var head: some View {
+        HStack(spacing: 16) {
+            SitePhotoBadge(name: walk.title, size: 66, mark: true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(walk.title).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
+                Text([walk.byName ?? "", Fmt.stamp(iso: walk.startedAt)].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.body).foregroundStyle(Palette.soft)
+            }
+        }
+    }
+
+    private var counts: some View {
+        HStack(spacing: 8) {
+            ForEach(WalkGrade.allCases) { g in
+                let n = walk.entries.filter { $0.category == g.rawValue }.count
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(n)").font(.pt(32, .heavy)).foregroundStyle(Color(hex: g.hex))
+                    Text(g.short).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+                }
+                .padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Color(hex: g.hex).opacity(0.11), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                .accessibilityElement(children: .ignore).accessibilityLabel("\(n) " + g.title)
+            }
+        }
+    }
+
+    /// Beide Unterschriften auf einen Blick. Wer noch nicht unterschrieben hat, bekommt eine ruhige Taste.
+    private var signatures: some View {
+        Card(padding: 18) {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(T("Unterschriften")).font(Typo.section).foregroundStyle(Palette.ink)
+                signLine(foreign ? walk.byName ?? T("Arbeitskraft") : T("Ich"), walk.signature, .me)
+                signLine(T("Kunde"), walk.clientSignature, .client)
+            }
+        }
+    }
+
+    @ViewBuilder private func signLine(_ title: String, _ s: WalkItem.Signed?, _ who: Signer) -> some View {
+        if let s {
+            HStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(s.name ?? title).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(title + ", " + Fmt.stamp(iso: s.signedAt)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(2)
+                }
+                Spacer(minLength: 0)
+                // Die Tinte ist dunkel: das Feld bleibt auch im Dunkeln hell wie Papier.
+                LinkPhoto(url: s.imageUrl ?? "", fill: false).frame(width: 104, height: 46).padding(6)
+                    .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .accessibilityLabel(T("Unterschrift von %@", s.name ?? title))
+            }
+        } else if !foreign {
+            HStack(spacing: 14) {
+                Text(title).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+                Spacer(minLength: 0)
+                Button { Haptics.tap(); signing = who } label: {
+                    Text(T("Unterschreiben")).font(.pt(15, .semibold)).foregroundStyle(Palette.smallKeyGlyph).lineLimit(1).fixedSize()
+                        .padding(.horizontal, 18).frame(height: 40).background(Palette.smallKey, in: Capsule())
+                }
+                .buttonStyle(PressStyle())
+                .accessibilityLabel(title + ", " + T("Unterschreiben"))
+            }
+        }
+    }
+
+    private var sending: some View {
+        Card(padding: 18) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(T("Bericht senden")).font(Typo.section).foregroundStyle(Palette.ink)
+                if !people.isEmpty {
+                    let names = people.map(\.displayName)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(people) { p in
+                                Button { Haptics.select(); mail = p.email } label: {
+                                    HStack(spacing: 8) { Avatar(name: p.displayName, size: 32, email: p.email, opens: false, live: false); Text(Who.short(p.displayName, p.email, among: names)).font(.pt(15, .bold)) }
+                                        .foregroundStyle(mail == p.email ? Palette.pickedInk : Palette.ink).padding(.leading, 6).padding(.trailing, 14).frame(height: 44).background(mail == p.email ? Palette.picked : Palette.fill, in: Capsule())
+                                }
+                                .buttonStyle(PressStyle()).accessibilityAddTraits(mail == p.email ? .isSelected : [])
+                            }
+                        }
+                    }
+                }
+                TextField(T("E-Mail"), text: $mail).keyboardType(.emailAddress).textContentType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().fieldStyle()
+                PrimaryButton(title: T("Senden"), isLoading: busy, isEnabled: mail.contains("@")) { send() }
+                if !problem.isEmpty {
+                    Text(problem).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(14)
+                        .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                } else if !sent.isEmpty { Text(sent).font(.pt(15, .semibold)).foregroundStyle(Palette.soft) }
+                else if let to = walk.report?.sentTo { Text(T("An %@ verschickt", to)).font(.pt(15, .medium)).foregroundStyle(Palette.soft) }
+            }
+        }
     }
 
     private func send() {
         guard !busy else { return }
+        busy = true; problem = ""; sent = ""
+        let to = mail.trimmingCharacters(in: .whitespacesAndNewlines)
+        Task {
+            do {
+                _ = try await state.api.raw("POST", "api/walkthroughs/send", body: ["id": walk.id, "to": to])
+                sent = T("An %@ verschickt", to)
+                Haptics.notify(.success)
+            } catch { problem = state.handle(error); Haptics.notify(.error) }
+            busy = false
+        }
+    }
+
+    private func remove() {
+        guard !busy else { return }
         busy = true
         Task {
             do {
-                _ = try await state.api.raw("POST", "api/walkthroughs/send", body: ["id": walk.id, "to": mail])
-                sent = T("Ist unterwegs.")
+                _ = try await state.api.raw("PATCH", "api/walkthroughs", body: ["id": walk.id, "action": "delete"])
                 Haptics.notify(.success)
-            } catch { sent = state.handle(error) }
+                dismiss()
+            } catch { state.notice = state.handle(error) }
+            busy = false
+        }
+    }
+}
+
+/// Unterschreiben nach dem Rundgang (Prüfung 31.12.2026, 5.7): wer gegangen ist oder der Kunde vor Ort, mit dem Finger auf diesem iPhone.
+/// Der Bericht steht fest, bevor jemand unterschreibt, und jede Unterschrift gibt es nur einmal.
+private struct WalkSignSheet: View {
+    @EnvironmentObject private var state: AppState
+    @Environment(\.dismiss) private var dismiss
+    let walk: WalkItem
+    let client: Bool
+    let done: (WalkItem) -> Void
+    @State private var name = ""
+    @State private var strokes: [[CGPoint]] = []
+    @State private var busy = false
+    @State private var error: String?
+    private struct One: Decodable { var walk: WalkItem }
+
+    private var ready: Bool { !name.trimmingCharacters(in: .whitespaces).isEmpty && SignaturePadView.length(strokes) > 60 }
+
+    var body: some View {
+        FormSheet(title: client ? T("Unterschrift des Kunden") : T("Deine Unterschrift"), button: T("Unterschreiben"), ready: ready, busy: busy, error: error, go: send) {
+            TextField(client ? T("Name des Kunden") : T("Dein Name"), text: $name).textContentType(.name).submitLabel(.done).fieldStyle()
+            SignaturePadView(strokes: $strokes).frame(height: 210)
+            HStack {
+                Spacer()
+                Button { Haptics.tap(); strokes = [] } label: {
+                    Text(T("Neu")).font(Typo.strong).foregroundStyle(Palette.ink).padding(.horizontal, 22).frame(minHeight: 40).background(Palette.fill, in: Capsule())
+                }
+                .buttonStyle(PressStyle()).disabled(strokes.isEmpty).opacity(strokes.isEmpty ? 0.45 : 1)
+            }
+            .padding(.top, -10)
+        }
+        .onAppear { if !client, name.isEmpty { name = state.me?.name ?? "" } }
+    }
+
+    private func send() {
+        guard ready, !busy else { return }
+        busy = true; error = nil
+        let body: [String: Any] = ["id": walk.id, "action": "sign", "who": client ? "kunde" : "selbst",
+                                   "name": name.trimmingCharacters(in: .whitespaces), "image": SignaturePadView.png(strokes)]
+        Task {
+            do {
+                let r: One = try await state.api.request("PATCH", "api/walkthroughs", body: body)
+                Haptics.notify(.success)
+                done(r.walk)
+                dismiss()
+            } catch { self.error = state.handle(error); Haptics.notify(.error) }
             busy = false
         }
     }

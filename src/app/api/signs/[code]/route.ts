@@ -92,7 +92,7 @@ export async function POST(req: Request, { params }: Ctx) {
   const title = `${label}: ${room.name}, ${sheet.siteName}`;
   const tell = new Map((await leadMails(company)).map((e) => [e, who ? `${who.name.split(" ")[0]} ist gerade dort und hat es bekommen.` : "Über das Raum-Schild gemeldet."]));
   if (who) tell.set(who.email.toLowerCase(), "Gerade über das Raum-Schild gemeldet, du bist vor Ort.");
-  for (const [email, line] of tell) await notifyUser({ userEmail: email, companyId: company.id, kind: "report", title, body: text ? `${text.slice(0, 160)} ${line}` : line }).catch(() => undefined);
+  for (const [email, line] of tell) await notifyUser({ userEmail: email, companyId: company.id, kind: "report", title, body: text ? `${text.slice(0, 160)} ${line}` : line, ref: { type: "complaint", id: complaint.id, email: "" } }).catch(() => undefined);
   return NextResponse.json({ ok: true, ticket: await newTicket(company.id, complaint.id) }, { status: 201, headers: head });
 }
 
@@ -110,7 +110,7 @@ async function rate(req: Request, hit: SignHit, b: Record<string, unknown>) {
   if (!(await rateLimitOk(`schild:stern-neu:${sign.code}:${ip}`, 8, 24 * HOUR)) || !(await rateLimitOk(`schild:stern-raum:${sign.code}`, 80, 24 * HOUR))) return NextResponse.json({ error: "slow" }, { status: 429, headers: head });
   const r = await newRating({ companyId: company.id, site: sheet.siteName, room: room.name, source: "schild", day, stars, ...(patch.tags.length ? { tags: patch.tags } : {}), ...(patch.text ? { text: patch.text } : {}) });
   if (stars <= 2 && (await rateLimitOk(`schild:stern-ruf:${company.id}:${sign.siteId}`, 3, 24 * HOUR))) {
-    for (const email of await leadMails(company)) await notifyUser({ userEmail: email, companyId: company.id, kind: "report", title: `${stars} von 5 Sternen: ${room.name}, ${sheet.siteName}`, body: "Gerade über das Raum-Schild bewertet." }).catch(() => undefined);
+    for (const email of await leadMails(company)) await notifyUser({ userEmail: email, companyId: company.id, kind: "report", title: `${stars} von 5 Sternen: ${room.name}, ${sheet.siteName}`, body: "Gerade über das Raum-Schild bewertet.", ref: { type: "rating", id: r.id, email: "" } }).catch(() => undefined);
   }
   return NextResponse.json({ ok: true, id: r.id }, { status: 201, headers: head });
 }
@@ -125,6 +125,6 @@ async function solved(hit: SignHit, id: string) {
     first = Boolean(cur && cur.status !== "erledigt");
     return cur && first ? { ...cur, status: "erledigt", statusBy: session.email.toLowerCase(), statusByName: session.name, statusAt: new Date().toISOString() } : undefined;
   });
-  if (first && c && !team.lead) for (const email of await leadMails(hit.company)) await notifyUser({ userEmail: email, companyId: hit.company.id, kind: "report", title: `Erledigt: ${hit.room.name}, ${hit.sheet.siteName}`, body: `${session.name.split(" ")[0]} hat es gleich vor Ort behoben: ${c.text.slice(0, 140)}` }).catch(() => undefined);
+  if (first && c && !team.lead) for (const email of await leadMails(hit.company)) await notifyUser({ userEmail: email, companyId: hit.company.id, kind: "report", title: `Erledigt: ${hit.room.name}, ${hit.sheet.siteName}`, body: `${session.name.split(" ")[0]} hat es gleich vor Ort behoben: ${c.text.slice(0, 140)}`, ref: { type: "complaint", id: c.id, email: "" } }).catch(() => undefined);
   return NextResponse.json({ ok: true }, { headers: head });
 }

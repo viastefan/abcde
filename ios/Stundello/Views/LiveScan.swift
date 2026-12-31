@@ -126,6 +126,8 @@ private struct ScanPreview: UIViewRepresentable {
 }
 
 struct LiveScanView: View {
+    /// Zweite Zeile, solange noch kein Gegenstand erkannt ist. Beim Rundgang liest niemand ein Etikett.
+    var hint = T("Nello liest danach das Etikett.")
     /// Standbild und erkannte Farbe; beides `nil`, wenn nur geschlossen wurde.
     let done: (UIImage?, ScanColor?) -> Void
     @StateObject private var model = LiveScanModel()
@@ -162,7 +164,7 @@ struct LiveScanView: View {
                             RoundedRectangle(cornerRadius: 16, style: .continuous).fill(model.color?.color ?? Color.gray.opacity(0.4)).frame(width: 52, height: 52)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(model.color.map { T($0.name) } ?? T("Halte es ins Feld")).font(.pt(22, .heavy)).foregroundStyle(Palette.ink).contentTransition(.opacity)
-                                Text(model.thing.map { T($0) } ?? T("Nello liest danach das Etikett.")).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                                Text(model.thing.map { T($0) } ?? hint).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                             }
                             Spacer(minLength: 0)
                         }

@@ -373,6 +373,11 @@ struct SchiftaTask: Decodable, Identifiable, Equatable {
     var via: String?
     /// Die Leitung verlangt ein Foto (Stefan, 26.12.2026, 22:48).
     var needsPhoto: Bool?
+    /// Wer sie angelegt hat: eigene Aufgaben darf man selbst wieder löschen.
+    var createdBy: String?
+    /// Gemeldete Probleme zu dieser Aufgabe, offene und gelöste.
+    var issues: LossyList<TaskProblem>?
+    var openIssues: [TaskProblem] { (issues?.items ?? []).filter { $0.resolvedAt == nil } }
     /// Ohne Foto nicht abgeben. Soll-Bilder zählen nicht, nach einer Rückgabe nur neue. Gleich wie `photoMissing` auf dem Server.
     var photoMissing: Bool {
         guard needsPhoto == true else { return false }
@@ -398,8 +403,12 @@ struct SchiftaTask: Decodable, Identifiable, Equatable {
     }
 
     static func == (lhs: SchiftaTask, rhs: SchiftaTask) -> Bool {
-        lhs.id == rhs.id && lhs.title == rhs.title && lhs.date == rhs.date && lhs.dueTime == rhs.dueTime
-            && lhs.completedAt == rhs.completedAt && lhs.finishedAt == rhs.finishedAt && lhs.seenAt == rhs.seenAt && lhs.review == rhs.review && lhs.areaList == rhs.areaList && lhs.room == rhs.room && lhs.priority == rhs.priority && lhs.needsPhoto == rhs.needsPhoto
+        // In Stücken: als eine lange Kette rechnet der Übersetzer zu lange daran.
+        guard lhs.id == rhs.id, lhs.title == rhs.title, lhs.date == rhs.date, lhs.dueTime == rhs.dueTime else { return false }
+        guard lhs.note == rhs.note, lhs.forEmail == rhs.forEmail, lhs.siteName == rhs.siteName, lhs.priority == rhs.priority else { return false }
+        guard lhs.completedAt == rhs.completedAt, lhs.finishedAt == rhs.finishedAt, lhs.seenAt == rhs.seenAt, lhs.review == rhs.review else { return false }
+        guard lhs.needsPhoto == rhs.needsPhoto, lhs.room == rhs.room, lhs.issues == rhs.issues else { return false }
+        return lhs.areaList == rhs.areaList
     }
 
     var isHigh: Bool { priority == "hoch" }
@@ -415,10 +424,22 @@ struct SchiftaTask: Decodable, Identifiable, Equatable {
     var isComplete: Bool { totalCount > 0 && doneCount == totalCount }
 }
 
+/// Problem an einer Aufgabe, von der Kraft oder der Leitung gemeldet (`action: "issue"`).
+struct TaskProblem: Decodable, Identifiable, Equatable {
+    var id: String
+    var text: String
+    var areaId: String?
+    var by: String?
+    var byEmail: String?
+    var at: String?
+    var resolvedAt: String?
+}
+
 struct TaskReview: Decodable, Equatable {
     var state: String?
     var at: String?
     var by: String?
+    var byEmail: String?
     var stars: Int?
     var text: String?
     var points: Int?

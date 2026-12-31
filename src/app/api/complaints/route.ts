@@ -124,10 +124,11 @@ export async function PATCH(req: Request) {
       kind: "report",
       title: `Beanstandung ${status === "offen" ? "wieder offen" : status === "in_arbeit" ? "in Arbeit" : "erledigt"}${where ? `: ${where}` : ""}`,
       body: `${me.name}: ${note || found.text.slice(0, 160)}`,
+      ref: { type: "complaint", id: found.id, email: me.email.toLowerCase() },
     }).catch(() => undefined);
   }
   if (moved && assignee && !same(assignee.email, me.email)) {
-    await notifyUser({ userEmail: assignee.email, companyId: company.id, kind: "report", title: `Beanstandung für dich${where ? `: ${where}` : ""}`, body: found.text.slice(0, 200) }).catch(() => undefined);
+    await notifyUser({ userEmail: assignee.email, companyId: company.id, kind: "report", title: `Beanstandung für dich${where ? `: ${where}` : ""}`, body: found.text.slice(0, 200), ref: { type: "complaint", id: found.id, email: me.email.toLowerCase() } }).catch(() => undefined);
   }
   return NextResponse.json({ complaint: lean(updated) });
 }

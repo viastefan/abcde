@@ -60,5 +60,9 @@ export function buildWalkSummary(walk: Walkthrough): { summary: string; counts: 
   section("mangel", "Zu verbessern:");
   section("ok", "In Ordnung:");
 
+  const signed: [string, Walkthrough["signature"]][] = [["Unterschrieben", walk.signature], ["Unterschrift des Kunden", walk.clientSignature]];
+  const names = signed.flatMap(([word, s]) => (s ? [`${word}: ${s.name}, ${fmtDate(s.signedAt)}, ${fmtTime(s.signedAt)} Uhr`] : []));
+  if (names.length) lines.push("", ...names);
+
   return { summary: lines.join("\n"), counts };
 }

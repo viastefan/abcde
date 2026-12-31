@@ -40,6 +40,7 @@ struct MiniSearch: View {
             (T("Objekte"), "building.2.fill", "objekt ort adresse standort", { leave { state.selectedTab = 0 } }),
             (T("Eingang"), "tray.fill", "nachrichten hinweise postfach mitteilung", { leave { state.selectedTab = 1 } }),
             (T("Kontrollen"), "checkmark.shield", "kontrolle prüfung sauberkeit mangel", { jump(.inspections) }),
+            (T("Bewerten"), "star", "bewertung sterne zufrieden lob", { jump(.ratings) }),
             (T("Dokumente"), "doc", "dokument bericht rechnung vertrag", { jump(.documents) }),
             (T("Einstellungen"), "gearshape", "einstellungen hilfe profil datenschutz abmelden darstellung sprache", { leave { state.selectedTab = 2 } }),
         ]

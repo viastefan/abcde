@@ -3,7 +3,7 @@ import SwiftUI
 /// Wohin eine Nachricht führt (Stefan, 16.12.2026): ein Tipp bringt dich genau dorthin, wo es
 /// etwas zu tun gibt, aus den Nachrichten, von „Heute" und aus einer Push-Mitteilung.
 enum NoteTarget: Identifiable {
-    case site, siteAven, importSites, connectors, task, invite, plan, material, contracts, protection, forms, incidents, devices, inspections, documents, autopilot, objects, staff
+    case site, siteAven, importSites, connectors, task, invite, plan, material, contracts, protection, forms, incidents, devices, inspections, documents, autopilot, objects, staff, complaints, walks, ratings
     case shift(ShiftTarget)
     case agreement(String)
     /// Eine beendete Schicht mit Prüfung und Protokoll: Schicht und Person.
@@ -32,6 +32,10 @@ extension AppState {
         case "time": if let id = n.ref?.id { noteTarget = .worked(id, n.ref?.email) } else { route(.hours) }; return
         case "autopilot": noteTarget = .autopilot; return
         case "rooms", "service": noteTarget = .objects; return
+        case "complaint": noteTarget = .complaints; return
+        case "rating": noteTarget = .ratings; return
+        case "walk": walkWanted = n.ref?.id; noteTarget = .walks; return
+        case "task": if lens == .worker { selectedTab = 1 } else { route(.tasks) }; return
         default: break
         }
         // Ohne Verweis (Stand vor dem 31.12.2026): über den Namen im Titel zur fehlenden Person.
@@ -57,12 +61,20 @@ extension AppState {
         else if k == "inspection" { noteTarget = .inspections }
         else if k == "form.submitted" { noteTarget = .forms }
         else if k.hasPrefix("incident") { noteTarget = .incidents }
-        else if k == "report" { noteTarget = .documents }
+        else if k == "report" { openReport(n.title ?? "") }
         else if k == "device.due" { noteTarget = .devices }
         else if k == "room.done" || k == "service.due" || k == "handover.note" { noteTarget = .objects }
         else if k.hasPrefix("ki.") { noteTarget = .connectors }
         else if k.hasPrefix("market") { selectedTab = 0 }
         else { route(.inbox) }
+    }
+
+    /// Meldungen ohne Verweis (Stand vor dem 31.12.2026): Beanstandung, Rundgang und Sterne führten alle zu den Dokumenten.
+    private func openReport(_ title: String) {
+        if title.contains("Beanstandung") { noteTarget = .complaints }
+        else if title.contains("Rundgang"), lens == .admin { noteTarget = .walks }
+        else if title.contains("Sterne") { if lens == .admin { noteTarget = .ratings } else { route(.inbox) } }
+        else { noteTarget = .documents }
     }
 
     /// Nach der Anmeldung: gleich das Fenster für den nächsten fehlenden Schritt.
@@ -118,6 +130,9 @@ struct NoteSheets: ViewModifier {
                 case .autopilot: NavigationStack { PlanningView() }
                 case .objects: NavigationStack { ObjectsWithDue() }
                 case .staff: NavigationStack { StaffView() }
+                case .complaints: NavigationStack { ComplaintsNativeView() }
+                case .walks: NavigationStack { WalkNativeView() }
+                case .ratings: NavigationStack { RatingsNativeView() }
                 }
             }
             .environmentObject(state)

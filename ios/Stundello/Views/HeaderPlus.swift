@@ -36,6 +36,11 @@ struct PlusMenu: View {
         if state.lens == .client {
             Menu {
                 Button { state.avenDraft = nil; aven = true } label: { avenLabel(T("Mit Nello besprechen")) }
+                // Was Auftraggeber im Browser schon konnten: kontrollieren und bewerten.
+                if !state.sites.isEmpty {
+                    Button { state.noteTarget = .inspections } label: { Label(T("Kontrollen"), systemImage: "checkmark.seal") }
+                    Button { state.noteTarget = .ratings } label: { Label(T("Bewerten"), systemImage: "star") }
+                }
                 if state.leadPerson != nil {
                     Button { state.writeLead() } label: { Label(T("Nachricht an %@", state.leadFirstName), systemImage: "bubble.left") }
                 }

@@ -1,4 +1,3 @@
-import PhotosUI
 import SwiftUI
 
 // MARK: - Bild-Helfer
@@ -11,24 +10,53 @@ enum PhotoLink {
     }
 }
 
+/// Bild von der Adresse oder direkt aus einer Data-URL. Kommt es nicht an, steht ein ruhiges Zeichen da statt eines Ladekreises ohne Ende.
+struct LinkPhoto: View {
+    let url: String
+    var fill = true
+    var tone: Color = Palette.soft
+
+    private var inline: UIImage? {
+        guard url.hasPrefix("data:"), let comma = url.firstIndex(of: ","),
+              let data = Data(base64Encoded: String(url[url.index(after: comma)...])) else { return nil }
+        return UIImage(data: data)
+    }
+
+    var body: some View {
+        if let inline { shown(Image(uiImage: inline)) }
+        else {
+            AsyncImage(url: PhotoLink.url(url)) { phase in
+                if let image = phase.image { shown(image) }
+                else if phase.error != nil { Image(systemName: "photo").font(.mark(22, .semibold)).foregroundStyle(tone).accessibilityLabel(T("Das Bild ließ sich nicht laden.")) }
+                else { ProgressView().tint(tone) }
+            }
+        }
+    }
+
+    @ViewBuilder private func shown(_ image: Image) -> some View {
+        if fill { image.resizable().scaledToFill() } else { image.resizable().scaledToFit() }
+    }
+}
+
 struct TaskThumb: View {
     let photo: AreaPhoto
     var size: CGFloat = 96
     var body: some View {
-        AsyncImage(url: PhotoLink.url(photo.url)) { phase in
-            if let image = phase.image { image.resizable().scaledToFill() }
-            else { Rectangle().fill(Palette.fill).overlay(ProgressView()) }
-        }
-        .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(alignment: .topLeading) {
-            if photo.kind == "soll" {
-                Text(T("So soll es sein")).font(.pt(14, .heavy)).foregroundStyle(Palette.startGlyph)
-                    .padding(.horizontal, 8).padding(.vertical, 4).background(Palette.live, in: Capsule()).padding(6)
-            } else if photo.kind == "schaden" {
-                Text(T("Schaden")).font(.pt(14, .heavy)).foregroundStyle(.white)
-                    .padding(.horizontal, 8).padding(.vertical, 4).background(Palette.danger, in: Capsule()).padding(6)
-            }
+        LinkPhoto(url: photo.url)
+            .frame(width: size, height: size)
+            .background(Palette.fill)
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay(alignment: .topLeading) { if size > 80 { mark } }
+    }
+
+    /// Nur auf großen Bildern: auf den kleinen in der Zeile lief das Wort über den Rand.
+    @ViewBuilder private var mark: some View {
+        if photo.kind == "soll" {
+            Text(T("So soll es sein")).font(.pt(14, .heavy)).foregroundStyle(Palette.startGlyph).lineLimit(1).minimumScaleFactor(0.7)
+                .padding(.horizontal, 8).padding(.vertical, 4).background(Palette.live, in: Capsule()).padding(6)
+        } else if photo.kind == "schaden" {
+            Text(T("Schaden")).font(.pt(14, .heavy)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+                .padding(.horizontal, 8).padding(.vertical, 4).background(Palette.danger, in: Capsule()).padding(6)
         }
     }
 }
@@ -39,14 +67,13 @@ struct PhotoViewer: View {
     var body: some View {
         ZStack(alignment: .topTrailing) {
             Color.black.ignoresSafeArea()
-            AsyncImage(url: PhotoLink.url(photo.url)) { phase in
-                if let image = phase.image { image.resizable().scaledToFit() } else { ProgressView().tint(.white) }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            LinkPhoto(url: photo.url, fill: false, tone: .white)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             Button { dismiss() } label: {
                 Image(systemName: "xmark").font(.mark(16, .bold)).foregroundStyle(.white)
                     .frame(width: 42, height: 42).background(.white.opacity(0.2), in: Circle())
             }
+            .accessibilityLabel(T("Schließen"))
             .padding(20)
         }
     }
@@ -66,20 +93,75 @@ struct TaskDetailView: View {
     @State private var askBack = false
     /// Foto-Pflicht: „Abgeben" öffnet gleich die Kamera, das Bild geht mit der Abgabe raus.
     @State private var shooting = false
+    /// Bereich, den die Leitung nach Abgabe oder Abnahme wieder öffnen will.
+    @State private var reopen: String?
+    @State private var askDelete = false
+    @State private var telling = false
+    @State private var problem = ""
     @Environment(\.dismiss) private var dismiss
 
     private var task: SchiftaTask? { state.tasks.first { $0.id == taskId } }
     private var isLead: Bool { state.lens == .admin }
+    /// Löschen darf die Leitung, die Kraft nur ihre selbst angelegte Aufgabe (so prüft es auch der Server).
+    private func canDelete(_ task: SchiftaTask) -> Bool {
+        let me = state.me?.email.lowercased() ?? ""
+        return isLead || (!me.isEmpty && task.createdBy?.lowercased() == me && task.forEmail?.lowercased() == me)
+    }
 
     private func sorted(_ areas: [TaskArea]) -> [TaskArea] {
         areas.filter { $0.isHigh && !$0.isDone } + areas.filter { !$0.isHigh && !$0.isDone } + areas.filter { $0.isDone }
     }
 
     var body: some View {
+        page
+            .alert(T("Wieder öffnen?"), isPresented: Binding(get: { reopen != nil }, set: { if !$0 { reopen = nil } }), presenting: reopen) { area in
+                Button(T("Abbrechen"), role: .cancel) {}
+                Button(T("Wieder öffnen")) { Task { await state.toggleArea(taskId: taskId, areaId: area) } }
+            } message: { _ in Text(T("Die Abgabe gilt dann nicht mehr.")) }
+            .alert(T("Aufgabe löschen?"), isPresented: $askDelete) {
+                Button(T("Abbrechen"), role: .cancel) {}
+                Button(T("Löschen"), role: .destructive) { remove() }
+            } message: { Text(T("Bereiche und Fotos sind dann weg.")) }
+            .alert(T("Was ist das Problem?"), isPresented: $telling) {
+                TextField(T("Kurz beschreiben"), text: $problem)
+                Button(T("Abbrechen"), role: .cancel) { problem = "" }
+                Button(T("Melden")) { tell() }
+            }
+    }
+
+    private func remove() {
+        Task {
+            guard await TaskEdit.delete(state, id: taskId) else { return }
+            Haptics.notify(.success)
+            dismiss()
+            // Erst schließt die Seite, dann verschwindet die Zeile: sonst blitzt „gibt es nicht mehr" auf.
+            try? await Task.sleep(for: .milliseconds(400))
+            withAnimation(.schifta) { state.tasks.removeAll { $0.id == taskId } }
+        }
+    }
+
+    private func tell() {
+        let text = problem.trimmingCharacters(in: .whitespacesAndNewlines)
+        problem = ""
+        guard !text.isEmpty else { return }
+        Task { if await TaskEdit.report(state, taskId: taskId, text: text) { Haptics.notify(.success); state.notice = T("Gemeldet") } }
+    }
+
+    /// Haken an einem Bereich. Ist die Aufgabe schon abgegeben oder abgenommen, fragt die App vorher: ein einziger Tipp nahm die
+    /// Abgabe der Kraft oder die Abnahme der Leitung sonst ohne ein Wort zurück.
+    private func toggle(_ task: SchiftaTask, _ area: TaskArea) {
+        let sent = task.stage == .waiting || task.stage == .accepted
+        if !sent { Task { await state.toggleArea(taskId: task.id, areaId: area.id) } }
+        else if isLead { reopen = area.id }
+        else if task.stage == .waiting { askBack = true }
+    }
+
+    private var page: some View {
         ScrollView {
             if let task {
                 VStack(alignment: .leading, spacing: 22) {
                     header(task)
+                    if !task.openIssues.isEmpty { problems(task) }
 
                     if !task.allPhotos.isEmpty {
                         VStack(alignment: .leading, spacing: 10) {
@@ -115,17 +197,24 @@ struct TaskDetailView: View {
                 EmptyState(symbol: "checklist", title: T("Diese Aufgabe gibt es nicht mehr"))
             }
         }
+        .scrollDismissesKeyboard(.interactively)
         .pageBackground()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if isLead, let task {
+            if let task {
                 HeadItem(.topBarTrailing) {
                     Menu {
-                        Button { Task { await TaskEdit.setPriority(state, task: task, high: !task.isHigh) } } label: {
-                            Label(task.isHigh ? T("Nicht mehr wichtig") : T("Als wichtig markieren"), systemImage: task.isHigh ? "flag.slash" : "flag.fill")
+                        if isLead {
+                            Button { Task { await TaskEdit.setPriority(state, task: task, high: !task.isHigh) } } label: {
+                                Label(task.isHigh ? T("Nicht mehr wichtig") : T("Als wichtig markieren"), systemImage: task.isHigh ? "flag.slash" : "flag.fill")
+                            }
+                            Button { Task { await TaskEdit.setPhoto(state, task: task, on: task.needsPhoto != true) } } label: {
+                                Label(task.needsPhoto == true ? T("Kein Foto mehr verlangen") : T("Foto verlangen"), systemImage: "camera")
+                            }
                         }
-                        Button { Task { await TaskEdit.setPhoto(state, task: task, on: task.needsPhoto != true) } } label: {
-                            Label(task.needsPhoto == true ? T("Kein Foto mehr verlangen") : T("Foto verlangen"), systemImage: "camera")
+                        Button { telling = true } label: { Label(T("Problem melden"), systemImage: "exclamationmark.bubble") }
+                        if canDelete(task) {
+                            Button(role: .destructive) { askDelete = true } label: { Label(T("Aufgabe löschen"), systemImage: "trash") }
                         }
                     } label: { HeadIcon("ellipsis") }.accessibilityLabel(T("Mehr"))
                 }
@@ -209,6 +298,8 @@ struct TaskDetailView: View {
                     .padding(.horizontal, 12).padding(.vertical, 6).background(Palette.live, in: Capsule())
             }
             Text(task.title ?? T("Aufgabe")).sheetTitle()
+            // Wann und für wen: das stand auf der Aufgabe selbst nirgends.
+            if !whenWho(task).isEmpty { Text(whenWho(task)).font(.pt(15, .medium)).foregroundStyle(Palette.soft) }
             if let site = task.siteName, !site.isEmpty { siteCard(site) }
             if let note = task.note, !note.isEmpty { Text(note).font(Typo.body).foregroundStyle(Palette.soft) }
             if task.needsPhoto == true {
@@ -217,6 +308,42 @@ struct TaskDetailView: View {
                     Text(task.photoMissing ? T("Zum Abgeben braucht es ein Foto.") : T("Foto ist dabei.")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
                 }
                 .padding(.top, 4).accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    private func whenWho(_ task: SchiftaTask) -> String {
+        var parts: [String] = []
+        if let d = Fmt.date(fromDayKey: task.date) {
+            let c = Calendar.current
+            parts.append(c.isDateInToday(d) ? T("Heute") : c.isDateInTomorrow(d) ? T("Morgen") : Fmt.dayShort(d))
+        }
+        if let time = task.dueTime, !time.isEmpty { parts.append(T("%@ Uhr", time)) }
+        if isLead, let mail = task.forEmail?.lowercased(), let m = state.company?.members?.items.first(where: { $0.email.lowercased() == mail }) {
+            parts.append(T("für %@", Who.shown(m.displayName, mail)))
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    /// Offene Meldungen zu dieser Aufgabe. Kamen bisher nur als Nachricht an, auf der Aufgabe war nichts davon zu sehen.
+    private func problems(_ task: SchiftaTask) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(task.openIssues) { p in
+                HStack(alignment: .top, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(p.text).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                        Text([Who.short(p.by ?? "", p.byEmail, among: []), Fmt.stamp(iso: p.at)].filter { !$0.isEmpty }.joined(separator: " · "))
+                            .font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+                    }
+                    Spacer(minLength: 8)
+                    Button { Haptics.tap(); Task { await TaskEdit.solve(state, taskId: task.id, issue: p.id) } } label: {
+                        Text(T("Behoben")).font(.pt(14, .semibold)).foregroundStyle(Palette.smallKeyGlyph).lineLimit(1).fixedSize()
+                            .padding(.horizontal, 14).frame(height: 36).background(Palette.smallKey, in: Capsule())
+                    }
+                    .buttonStyle(PressStyle())
+                }
+                .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+                .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
         }
     }
@@ -243,7 +370,7 @@ struct TaskDetailView: View {
     }
 
     private func areaCard(_ task: SchiftaTask, _ area: TaskArea) -> some View {
-        AreaInlineCard(task: task, area: area, isLead: isLead, open: { areaSheet = area.id }, show: { viewer = $0 })
+        AreaInlineCard(task: task, area: area, isLead: isLead, open: { areaSheet = area.id }, show: { viewer = $0 }, toggle: { toggle(task, area) })
     }
 }
 
@@ -258,7 +385,7 @@ struct TaskTimeline: View {
             Step(title: T("Abgegeben"), sub: [(task.finishedBy ?? "").split(separator: " ").first.map(String.init), at(task.finishedAt)].compactMap { $0 }.joined(separator: ", "), done: true),
             Step(title: T("Bei der Leitung angekommen"), sub: at(task.finishedAt), done: true),
             Step(title: T("Gesehen"), sub: task.seenAt == nil ? T("Noch nicht geöffnet") : [(task.seenBy ?? "").split(separator: " ").first.map(String.init), at(task.seenAt)].compactMap { $0 }.joined(separator: ", "), done: task.seenAt != nil),
-            Step(title: ok ? T("Abgenommen") : T("Abnahme"), sub: ok ? [task.review?.first, at(task.review?.at)].compactMap { $0 }.joined(separator: ", ") : T("Wartet auf die Leitung"), done: ok),
+            Step(title: ok ? T("Abgenommen") : T("Abnahme"), sub: ok ? [task.review.map { Who.short($0.by ?? "", $0.byEmail, among: []) }, at(task.review?.at)].compactMap { $0 }.joined(separator: ", ") : T("Wartet auf die Leitung"), done: ok),
         ]
     }
     var body: some View {
@@ -373,17 +500,16 @@ struct AreaInlineCard: View {
     let isLead: Bool
     let open: () -> Void
     let show: (AreaPhoto) -> Void
-    @State private var pick: [PhotosPickerItem] = []
+    let toggle: () -> Void
     @State private var busy = false
     @State private var hint = ""
-    @State private var editing = false
     @FocusState private var focused: Bool
 
     var body: some View {
         Card(padding: 14) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .center, spacing: 14) {
-                    TaskCheck(done: area.isDone) { if task.stage != .accepted || isLead { Task { await state.toggleArea(taskId: task.id, areaId: area.id) } } }
+                    TaskCheck(done: area.isDone, action: toggle)
                     Button(action: open) {
                         HStack(spacing: 8) {
                             Text(area.label ?? T("Bereich"))
@@ -398,13 +524,13 @@ struct AreaInlineCard: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(PressStyle())
-                    PhotosPicker(selection: $pick, maxSelectionCount: 4, matching: .images) {
+                    PhotoMenu(take: { images in Task { busy = true; await TaskEdit.addPhotos(state, taskId: task.id, areaId: area.id, images: images); busy = false } }) {
                         Group {
                             if busy { ProgressView() } else { Image(systemName: "camera.fill").font(.mark(14, .bold)).foregroundStyle(Palette.ink) }
                         }
                         .frame(width: 38, height: 38).background(Palette.fill, in: Circle())
                     }
-                    .onChange(of: pick) { _, items in if !items.isEmpty { Task { await upload(items) } } }
+                    .disabled(busy)
                 }
                 if !area.photoList.isEmpty {
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -418,7 +544,7 @@ struct AreaInlineCard: View {
                     HStack(spacing: 8) {
                         Image(systemName: "text.bubble.fill").font(.mark(13, .regular)).foregroundStyle(Palette.faint)
                         TextField(T("Hinweis fürs Team …"), text: $hint, axis: .vertical)
-                            .font(Typo.small).lineLimit(1...3).focused($focused).submitLabel(.done)
+                            .font(Typo.small).lineLimit(1...8).focused($focused).submitLabel(.done)
                             .onSubmit { save() }
                             .onChange(of: focused) { _, f in if !f { save() } }
                     }
@@ -429,28 +555,14 @@ struct AreaInlineCard: View {
             }
         }
         .onAppear { hint = area.hint ?? "" }
+        // Zurück getippt, während die Tastatur noch offen war: der Hinweis geht trotzdem raus.
+        .onDisappear { if isLead { save() } }
     }
 
     private func save() {
         let h = hint.trimmingCharacters(in: .whitespacesAndNewlines)
         guard h != (area.hint ?? "") else { return }
         Task { await TaskEdit.setHint(state, task: task, areaId: area.id, hint: h) }
-    }
-
-    private func upload(_ items: [PhotosPickerItem]) async {
-        busy = true
-        defer { busy = false; pick = [] }
-        for item in items {
-            guard let data = try? await item.loadTransferable(type: Data.self),
-                  let url = PhotoEncoder.dataURL(from: data, maxSide: 1400, quality: 0.75) else { continue }
-            do {
-                let res: TaskResponse = try await state.api.request("PATCH", "api/tasks", body: [
-                    "id": task.id, "action": "areaPhoto", "areaId": area.id, "photo": url, "kind": isLead ? "soll" : "kontrolle",
-                ])
-                if let t = res.task, let i = state.tasks.firstIndex(where: { $0.id == task.id }) { state.tasks[i] = t }
-                Haptics.tap()
-            } catch { state.notice = state.handle(error) }
-        }
     }
 }
 
@@ -461,7 +573,6 @@ struct AreaDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
     let taskId: String
     let areaId: String
-    @State private var pick: [PhotosPickerItem] = []
     @State private var busy = false
     @State private var hintDraft = ""
     @State private var editingHint = false
@@ -473,7 +584,7 @@ struct AreaDetailSheet: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
+            FootScroll {
                 if let task, let area {
                     VStack(alignment: .leading, spacing: 22) {
                         VStack(alignment: .leading, spacing: 6) {
@@ -522,7 +633,7 @@ struct AreaDetailSheet: View {
                                     }
                                 }
                             }
-                            PhotosPicker(selection: $pick, maxSelectionCount: 4, matching: .images) {
+                            PhotoMenu(take: { images in Task { busy = true; await TaskEdit.addPhotos(state, taskId: taskId, areaId: areaId, images: images); busy = false } }) {
                                 HStack(spacing: 8) {
                                     if busy { ProgressView() } else { Image(systemName: "camera.fill") }
                                     Text(isLead ? T("Bild hinzufügen (zeigt, wie es sein soll)") : T("Foto hinzufügen"))
@@ -530,21 +641,14 @@ struct AreaDetailSheet: View {
                                 .font(Typo.strong).foregroundStyle(Palette.ink)
                                 .frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
                             }
-                            .onChange(of: pick) { _, items in
-                                guard !items.isEmpty else { return }
-                                Task { await upload(items) }
-                            }
+                            .disabled(busy)
                         }
-
-                        Button { Task { await state.toggleArea(taskId: task.id, areaId: area.id) } } label: {
-                            Label(area.isDone ? T("Wieder öffnen") : T("Als erledigt markieren"), systemImage: area.isDone ? "arrow.uturn.backward" : "checkmark")
-                                .font(.pt(18, .heavy)).foregroundStyle(Palette.keyGlyph)
-                                .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
-                        }
-                        .buttonStyle(PressStyle())
                     }
                     .padding(.horizontal, Metrics.pagePadding).padding(.top, 20).padding(.bottom, 30)
                 }
+            } foot: {
+                // Abgegeben oder abgenommen: hier lässt sich nichts mehr abhaken, also steht auch keine Taste da.
+                if let task, let area, task.stage != .waiting, task.stage != .accepted { check(area) }
             }
             .pageBackground()
             .toolbar { HeadItem(.topBarTrailing) { Button { dismiss() } label: { HeadIcon("xmark") }.accessibilityLabel(T("Schließen")) } }
@@ -556,19 +660,14 @@ struct AreaDetailSheet: View {
         Text(t).font(.pt(14, .heavy)).foregroundStyle(Palette.faint)
     }
 
-    private func upload(_ items: [PhotosPickerItem]) async {
-        busy = true
-        defer { busy = false; pick = [] }
-        for item in items {
-            guard let data = try? await item.loadTransferable(type: Data.self),
-                  let url = PhotoEncoder.dataURL(from: data, maxSide: 1400, quality: 0.75) else { continue }
-            do {
-                let res: TaskResponse = try await state.api.request("PATCH", "api/tasks", body: [
-                    "id": taskId, "action": "areaPhoto", "areaId": areaId, "photo": url, "kind": isLead ? "soll" : "kontrolle",
-                ])
-                if let t = res.task, let i = state.tasks.firstIndex(where: { $0.id == taskId }) { state.tasks[i] = t }
-            } catch { state.notice = state.handle(error) }
+    private func check(_ area: TaskArea) -> some View {
+        Button { Task { await state.toggleArea(taskId: taskId, areaId: areaId) } } label: {
+            Label(area.isDone ? T("Wieder öffnen") : T("Als erledigt markieren"), systemImage: area.isDone ? "arrow.uturn.backward" : "checkmark")
+                .font(.pt(17, .bold)).foregroundStyle(area.isDone ? Palette.smallKeyGlyph : Palette.keyGlyph)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .background(area.isDone ? Palette.smallKey : Palette.key, in: Capsule())
         }
+        .buttonStyle(PressStyle())
     }
 }
 
@@ -602,6 +701,35 @@ enum TaskEdit {
         let areas = areaBody(task) { d, a in if a.id == areaId { d["priority"] = high ? "hoch" : "normal" } }
         await send(state, taskId: task.id, body: ["areas": areas])
     }
+
+    /// Bilder an einen Bereich: von der Leitung als Vorbild, von der Kraft als Nachweis.
+    static func addPhotos(_ state: AppState, taskId: String, areaId: String, images: [UIImage]) async {
+        let kind = state.lens == .admin ? "soll" : "kontrolle"
+        for image in images {
+            guard let url = PhotoEncoder.dataURL(from: image, maxSide: 1400, quality: 0.75) else { state.notice = T("Das Foto ließ sich nicht speichern."); continue }
+            do {
+                let res: TaskResponse = try await state.api.request("PATCH", "api/tasks", body: [
+                    "id": taskId, "action": "areaPhoto", "areaId": areaId, "photo": url, "kind": kind,
+                ])
+                if let t = res.task, let i = state.tasks.firstIndex(where: { $0.id == taskId }) { state.tasks[i] = t }
+                Haptics.tap()
+            } catch { state.notice = state.handle(error) }
+        }
+    }
+
+    private static func act(_ state: AppState, taskId: String, body: [String: Any]) async -> Bool {
+        var b = body; b["id"] = taskId
+        do {
+            let res: TaskResponse = try await state.api.request("PATCH", "api/tasks", body: b)
+            if let t = res.task, let i = state.tasks.firstIndex(where: { $0.id == taskId }) { withAnimation(.schifta) { state.tasks[i] = t } }
+            return true
+        } catch { state.notice = state.handle(error); return false }
+    }
+
+    static func delete(_ state: AppState, id: String) async -> Bool { await act(state, taskId: id, body: ["action": "delete"]) }
+    /// Problem an die Gegenseite: von der Kraft an die Leitung oder umgekehrt.
+    static func report(_ state: AppState, taskId: String, text: String) async -> Bool { await act(state, taskId: taskId, body: ["action": "issue", "text": text]) }
+    static func solve(_ state: AppState, taskId: String, issue: String) async { _ = await act(state, taskId: taskId, body: ["action": "resolveIssue", "issueId": issue]) }
 
     static func setHint(_ state: AppState, task: SchiftaTask, areaId: String, hint: String) async {
         let areas = areaBody(task) { d, a in if a.id == areaId { d["hint"] = hint } }

@@ -1645,6 +1645,8 @@ export type AppNotification = {
     | { type: "agreement"; id: string; email: string }
     /** Aufgabe: abgegeben, abgenommen oder zurückgegeben. */
     | { type: "task"; id: string; email: string }
+    /** Beanstandung, Rundgang oder Bewertung: öffnet die Seite dazu statt der Dokumente. */
+    | { type: "complaint" | "walk" | "rating"; id: string; email: string }
     /** Gespräch, aus dem die Nachricht kommt. */
     | { type: "chat"; id: string; email: string };
   /** Der Einsatz, um den es geht: „Heute" zeigt daraus Tag, Zeit und Objekt groß an. */
@@ -1688,6 +1690,10 @@ export type Walkthrough = {
   report?: WalkReport;
   /** Unterschrift der Arbeitskraft am Rundgang-Ende (Bündel 8, Arbeitsschein). */
   signature?: ReportSignature;
+  /** Unterschrift des Kunden vor Ort, nach dem Beenden auf dem Gerät der Arbeitskraft. */
+  clientSignature?: ReportSignature;
+  /** Firma, für die gegangen wurde. Fehlt bei Rundgängen vor dem 31.12.2026. */
+  companyId?: string;
   createdAt: string;
 };
 
