@@ -2,7 +2,7 @@
  * Aus einem Satz eine Aufgabe lesen, mit festen Regeln und ohne Sprachmodell (`api/ai/task`, Prüfung `scripts/aufgabe-satz-check.ts`).
  * Tag, Objekt und Vorname kommen aus den Listen der App, die Dringlichkeit aus wenigen klaren Wörtern (D6, 29.12.2026, 22:17).
  */
-import { HEALTH } from "./ansage-draft";
+import { healthTalk } from "./ai/health";
 
 export type TaskDraft = { titles: string[]; day: "heute" | "morgen" | "übermorgen" | ""; days: number; site: string; who: string[]; urgent: boolean };
 
@@ -24,9 +24,7 @@ export function dayOf(text: string): TaskDraft["day"] {
 
 /** Geht es um Krankheit oder Unfall, bleibt der Satz bei uns. Namen der Objekte zählen nicht („Arztpraxis Sommer"). */
 export function healthIn(text: string, sites: string[]): boolean {
-  let t = text;
-  for (const s of sites) if (s) t = t.replace(new RegExp(safe(s), "giu"), " ");
-  return HEALTH.test(t);
+  return healthTalk(text, sites);
 }
 
 export function taskByRules(text: string, sites: string[], people: string[]): TaskDraft {

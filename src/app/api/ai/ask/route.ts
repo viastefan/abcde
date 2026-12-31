@@ -144,8 +144,8 @@ export async function POST(req: Request) {
     const known = await factAnswer(ctx, quick, await getServerLang(), typed).catch(() => null);
     if (known) return NextResponse.json({ mode: "daten", plan: planInfo(plan), ...known });
   }
-  const places = !voice && !body.files && !body.images ? await sitesAnswer(ctx, typed, await getServerLang(), Number(body.cards) >= 2).catch(() => null) : null;
-  if (places) return NextResponse.json({ mode: "daten", plan: planInfo(plan), ...places });
+  const spots = !voice && !body.files && !body.images ? await sitesAnswer(ctx, typed, await getServerLang(), Number(body.cards) >= 2).catch(() => null) : null;
+  if (spots) return NextResponse.json({ mode: "daten", plan: planInfo(plan), ...spots });
   const resolved = await resolveAiKey(me.email);
   if (!resolved) return rulesAnswer(ctx, plan, typed, null, last);
 

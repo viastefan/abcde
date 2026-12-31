@@ -7,7 +7,7 @@ import { companyOfOwner } from "@/lib/company";
 import { cancelDeletion, deleteAccount as deleteAccountData, DELETION_DAYS, deletionPath, requestDeletion, type DeletionRequest } from "@/lib/konto-loeschen";
 import { listMemos } from "@/lib/nello-memory";
 import { currentUser } from "@/lib/session";
-import { getJson, listJson } from "@/lib/store";
+import { getJson, listJson, listPaths } from "@/lib/store";
 import { listIosDevices, listSubscriptions } from "@/lib/push";
 import type { Person } from "@/lib/market";
 import type {

@@ -36,7 +36,8 @@ export async function POST(req: Request) {
 
   const rules = text ? (isDoc ? draftFromDocument(text) : draftFromText(text)) : null;
   // Krankheit, Unfall und Lohn gehen nie an ein Sprachmodell; Beträge, Konten, Telefon und Mail nur als Marken.
-  const shut = isDoc ? PRIVATE_DOC.test(text) : PRIVATE_TEXT.test(text) || healthTalk(text, (company.sites || []).map((s) => s.name));
+  const places = (company.sites || []).map((s) => s.name);
+  const shut = isDoc ? PRIVATE_DOC.test(text) : PRIVATE_TEXT.test(text) || healthTalk(text, places);
   const mask = makeMask();
   const key = shut ? null : await resolveAiKey(me.email);
   let draft: SiteDraft | null = null;

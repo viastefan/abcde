@@ -7,7 +7,7 @@ import { findUser } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
 import { resolveAiKey } from "@/lib/connectors";
 import { currentUser } from "@/lib/session";
-import { healthIn, taskByRules, type TaskDraft } from "@/lib/task-draft";
+import { taskByRules, type TaskDraft } from "@/lib/task-draft";
 
 /**
  * Aufgabe mit Nello (Stefan, 16.12.2026): ein gesprochener oder getippter Satz →
