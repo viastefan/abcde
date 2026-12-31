@@ -7,30 +7,25 @@ import BrandLogo, { BRAND_NAME, type BrandId } from "@/components/BrandLogo";
 import HeroDownload from "@/components/HeroDownload";
 import { getServerT } from "@/lib/i18n/server";
 import NelloSeide from "./NelloSeide";
-import Verwandlung from "./Verwandlung";
+import TropfenKopf from "./TropfenKopf";
 import Satz from "./Satz";
 import s from "./neu.module.css";
 
 const KI: BrandId[] = ["claude", "openai", "meta", "cursor", "gemini", "mcp"];
 /** Farbe der Zeichen im Satz unter der Überschrift, wie auf der alten Startseite. */
 const FARBE: Partial<Record<BrandId, string>> = { claude: "#d97757", openai: "#141414", meta: "#0866ff", cursor: "#141414", gemini: "#7d6bd6" };
-/** Reihenfolge wie BILD in Verwandlung.tsx */
-/** Texte der App im Fenster (NeuApp.tsx) */
-const APP = ["suche", "heute", "gruss", "gruss2", "jetzt", "uhr", "frage", "frage2", "abbrechen", "starten", "laeuft", "pause", "weiter", "beenden", "beendet", "zurueck", "teamheute", "live", "fertig", "geplant", "einsatz", "gearbeitet", "lohn", "aufgaben", "a1", "a2", "a3", "alle", "praxis", "buero", "kita", "person", "status", "seit", "mit"] as const;
-const ANSICHTEN = ["site.neu.alle", "site.hb.schicht", "site.hb.plan", "site.hb.team", "site.hb.objekte"] as const;
 
-/** Erster und zweiter Abschnitt der neuen Startseite (beim Scrollen wird aus der Kugel das App-Fenster, siehe Verwandlung): Satz und Start links, Nello mit der App in der Mitte, rechts an seiner Rundung die Auswahl der Ansichten. Aufbau nach Stefans Vorlage (30.12.2026). Am Handy liegt der Text unter Nello auf einem Blatt aus Glas, die Auswahl entfällt dort. */
+/** Kopf der neuen Startseite: Satz und Start links, rechts die Tropfen (TropfenKopf.tsx). Am Handy stehen die Tropfen oben und der Text darunter. Das App-Fenster ist ein eigener Abschnitt (NeuEinblick.tsx). */
 /* eslint-disable @next/next/no-img-element */
 export default async function NeuHero() {
-  const { t, locale } = await getServerT();
+  const { t } = await getServerT();
   // Zweite Taste am Handy: der Server kennt das Gerät schon, so steht sofort der richtige Laden da und nichts springt.
   const android = /android/i.test((await headers()).get("user-agent") ?? "");
   const laden = android ? { url: PLAY_URL, wort: PLAY_DA ? "site.hero.app.android.store" : "site.stores.bald.play" } : { url: APPSTORE_URL, wort: APPSTORE_DA ? "site.hero.app.ios.store" : "site.stores.bald.apple" };
   const saetze = [1, 6, 2, 3, 4, 5].map((i) => t(`site.neu.s${i}`)), zeilen = saetze.map((x) => x.split("|").length);
   const [vor, nach] = t("site.hero.with").split("{a}"), wer = KI.filter((k) => k in FARBE);
-  const app = { ...Object.fromEntries(APP.map((k) => [k, t(`site.neu.app.${k}`)])), plan: t("site.hb.plan"), team: t("site.hb.team"), objekte: t("site.hb.objekte"), start: t("site.szene.schicht.btn"), post: t("tab.inbox"), zeiten: t("hub.times"), bereiche: t("nav.areas"), buero: t("hub.office"), wissen: t("section.learn"), rundgang: t("section.walk"), nachtragen: t("hub.nachtrag"), abwesend: t("nav.absences"), material: t("nav.material"), ki: t("nav.connectAi") };
   return (
-    <Verwandlung aria={t("site.hb.aria")} app={app} locale={locale} titel={[t("site.neu.fenster.a"), t("site.neu.fenster.b")]} geraete={[t("site.neu.rechner"), t("site.neu.f.handy")]}>
+    <TropfenKopf>
     <section className={s.hero} style={{ "--frei": Math.max(...zeilen) - zeilen[0] } as CSSProperties}>
       <div className={s.mitte}>
         <div className={s.links}>
@@ -55,6 +50,6 @@ export default async function NeuHero() {
         {KI.map((id) => <li key={id}><BrandLogo id={id} size={19} />{BRAND_NAME[id]}</li>)}
       </ul>
     </section>
-    </Verwandlung>
+    </TropfenKopf>
   );
 }

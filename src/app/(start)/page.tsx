@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import NeuHero from "@/components/neu/NeuHero";
+import NeuEinblick from "@/components/neu/NeuEinblick";
 import NeuKarten from "@/components/neu/NeuKarten";
 import NeuNello from "@/components/neu/NeuNello";
 import NeuSchluss from "@/components/neu/NeuSchluss";
@@ -69,6 +70,7 @@ export default function Home() {
       {/* Jeder Abschnitt wird für sich zum Leben erweckt (Suspense), der Kopfbereich zuerst: so fallen die Tropfen sofort und nicht erst, wenn die ganze Seite bereit ist. */}
       <NeuHero />
       <Regie />
+      <Suspense><NeuEinblick /></Suspense>
       <Suspense><NeuStreifen /></Suspense>
       <Suspense><NeuKarten /></Suspense>
       <Suspense><NeuNello /></Suspense>
