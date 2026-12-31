@@ -1,0 +1,416 @@
+{
+ "wheel_day": {
+  "values": "Tag",
+  "values-en": "Day",
+  "values-pl": "Dzień",
+  "values-ru": "День"
+ },
+ "wheel_month": {
+  "values": "Monat",
+  "values-en": "Month",
+  "values-pl": "Miesiąc",
+  "values-ru": "Месяц"
+ },
+ "wheel_year": {
+  "values": "Jahr",
+  "values-en": "Year",
+  "values-pl": "Rok",
+  "values-ru": "Год"
+ },
+ "wheel_birth": {
+  "values": "Geburtsdatum",
+  "values-en": "Date of birth",
+  "values-pl": "Data urodzenia",
+  "values-ru": "Дата рождения"
+ },
+ "wheel_birth_land": {
+  "values": "Geburtsland",
+  "values-en": "Country of birth",
+  "values-pl": "Kraj urodzenia",
+  "values-ru": "Страна рождения"
+ },
+ "wheel_next": {
+  "values": "Weiter",
+  "values-en": "Next",
+  "values-pl": "Dalej",
+  "values-ru": "Далее"
+ },
+ "wheel_take": {
+  "values": "Übernehmen",
+  "values-en": "Apply",
+  "values-pl": "Zastosuj",
+  "values-ru": "Применить"
+ },
+ "wheel_age": {
+  "values": "%1$d Jahre alt",
+  "values-en": "%1$d years old",
+  "values-pl": "Wiek: %1$d",
+  "values-ru": "Возраст: %1$d"
+ },
+ "wheel_age_one": {
+  "values": "1 Jahr alt",
+  "values-en": "1 year old",
+  "values-pl": "Wiek: 1 rok",
+  "values-ru": "Возраст: 1 год"
+ },
+ "wheel_future": {
+  "values": "Liegt in der Zukunft",
+  "values-en": "Is in the future",
+  "values-pl": "To data z przyszłości",
+  "values-ru": "Дата в будущем"
+ },
+ "wheel_search": {
+  "values": "Land suchen",
+  "values-en": "Search country",
+  "values-pl": "Szukaj kraju",
+  "values-ru": "Найти страну"
+ },
+ "wheel_unknown": {
+  "values": "Dieses Land steht nicht in der Liste.",
+  "values-en": "This country is not in the list.",
+  "values-pl": "Tego kraju nie ma na liście.",
+  "values-ru": "Этой страны нет в списке."
+ },
+ "wheel_own": {
+  "values": "„%1$s“ so eintragen",
+  "values-en": "Enter “%1$s” as is",
+  "values-pl": "Wpisz „%1$s”",
+  "values-ru": "Записать как «%1$s»"
+ },
+ "wheel_land": {
+  "values": "Land",
+  "values-en": "Country",
+  "values-pl": "Kraj",
+  "values-ru": "Страна"
+ },
+ "wheel_change": {
+  "values": "Ändern",
+  "values-en": "Change",
+  "values-pl": "Zmień",
+  "values-ru": "Изменить"
+ },
+ "wheel_city_state": {
+  "values": "Stadt und Land in einem",
+  "values-en": "City and state in one",
+  "values-pl": "Miasto i land w jednym",
+  "values-ru": "Город и земля в одном"
+ },
+ "wheel_capital": {
+  "values": "Hauptstadt %1$s",
+  "values-en": "Capital %1$s",
+  "values-pl": "Stolica: %1$s",
+  "values-ru": "Столица: %1$s"
+ },
+ "wheel_main_town": {
+  "values": "Hauptort %1$s",
+  "values-en": "Capital %1$s",
+  "values-pl": "Stolica kantonu: %1$s",
+  "values-ru": "Главный город: %1$s"
+ },
+ "region_title": {
+  "values": "Wo arbeitet ihr?",
+  "values-en": "Where do you work?",
+  "values-pl": "Gdzie pracujecie?",
+  "values-ru": "Где вы работаете?"
+ },
+ "region_text": {
+  "values": "Danach richten sich Feiertage, Pausen und Regeln.",
+  "values-en": "Public holidays, breaks and rules depend on it.",
+  "values-pl": "Od tego zależą święta, przerwy i zasady.",
+  "values-ru": "От этого зависят праздники, перерывы и правила."
+ },
+ "region_row": {
+  "values": "Land und Bundesland",
+  "values-en": "Country and state",
+  "values-pl": "Kraj i land",
+  "values-ru": "Страна и земля"
+ },
+ "ap_after": {
+  "values": "Das passiert danach",
+  "values-en": "What happens next",
+  "values-pl": "Co stanie się potem",
+  "values-ru": "Что будет дальше"
+ },
+ "pk_open": {
+  "values": "Profil von %1$s",
+  "values-en": "%1$s’s profile",
+  "values-pl": "Profil: %1$s",
+  "values-ru": "Профиль: %1$s"
+ },
+ "back_word": {
+  "values": "Zurück",
+  "values-en": "Back",
+  "values-pl": "Wstecz",
+  "values-ru": "Назад"
+ },
+ "av_private": {
+  "values": "Dein Foto bleibt dafür auf dem Handy.",
+  "values-en": "Your photo stays on your phone.",
+  "values-pl": "Zdjęcie zostaje na telefonie.",
+  "values-ru": "Фото остаётся на телефоне."
+ },
+ "es_ask": {
+  "values": "Nachfragen",
+  "values-en": "Ask a question",
+  "values-pl": "Zapytaj",
+  "values-ru": "Задать вопрос"
+ },
+ "es_ask_text": {
+  "values": "Deine Frage landet im Chat bei der Leitung.",
+  "values-en": "Your question goes to your manager in the chat.",
+  "values-pl": "Pytanie trafi do kierownictwa na czacie.",
+  "values-ru": "Вопрос придёт руководству в чат."
+ },
+ "es_ask_hint": {
+  "values": "Was möchtest du wissen?",
+  "values-en": "What would you like to know?",
+  "values-pl": "Co chcesz wiedzieć?",
+  "values-ru": "Что ты хочешь узнать?"
+ },
+ "es_send": {
+  "values": "Senden",
+  "values-en": "Send",
+  "values-pl": "Wyślij",
+  "values-ru": "Отправить"
+ },
+ "es_sent": {
+  "values": "Gesendet.",
+  "values-en": "Sent.",
+  "values-pl": "Wysłano.",
+  "values-ru": "Отправлено."
+ },
+ "es_move": {
+  "values": "Verschieben",
+  "values-en": "Reschedule",
+  "values-pl": "Przełóż",
+  "values-ru": "Перенести"
+ },
+ "es_move_text": {
+  "values": "Schlag eine neue Zeit vor, deine Leitung entscheidet.",
+  "values-en": "Suggest a new time, your manager decides.",
+  "values-pl": "Zaproponuj nowy termin, kierownictwo zdecyduje.",
+  "values-ru": "Предложи новое время, решает руководство."
+ },
+ "es_move_own": {
+  "values": "Gilt sofort.",
+  "values-en": "Takes effect right away.",
+  "values-pl": "Obowiązuje od razu.",
+  "values-ru": "Действует сразу."
+ },
+ "es_sick": {
+  "values": "Krank melden",
+  "values-en": "Report sick",
+  "values-pl": "Zgłoś chorobę",
+  "values-ru": "Сообщить о болезни"
+ },
+ "es_sick_text": {
+  "values": "Deine Leitung erfährt es sofort.",
+  "values-en": "Your manager is told right away.",
+  "values-pl": "Kierownictwo dowie się od razu.",
+  "values-ru": "Руководство узнает сразу."
+ },
+ "es_sick_until": {
+  "values": "Krank bis einschließlich",
+  "values-en": "Sick until and including",
+  "values-pl": "Chory do dnia (włącznie)",
+  "values-ru": "Болею до (включительно)"
+ },
+ "es_cancel": {
+  "values": "Absagen",
+  "values-en": "Cancel shift",
+  "values-pl": "Odwołaj",
+  "values-ru": "Отказаться"
+ },
+ "es_cancel_text": {
+  "values": "Deine Leitung entscheidet, bis dahin gilt der Einsatz.",
+  "values-en": "Your manager decides, until then the shift stands.",
+  "values-pl": "Decyduje kierownictwo, do tego czasu zmiana obowiązuje.",
+  "values-ru": "Решает руководство, до этого смена остаётся."
+ },
+ "es_delete": {
+  "values": "Löschen",
+  "values-en": "Delete",
+  "values-pl": "Usuń",
+  "values-ru": "Удалить"
+ },
+ "es_delete_text": {
+  "values": "Du hast ihn selbst eingetragen, er wird gelöscht.",
+  "values-en": "You added it yourself, it will be deleted.",
+  "values-pl": "Dodano samodzielnie, zostanie usunięte.",
+  "values-ru": "Ты добавил это сам, запись будет удалена."
+ },
+ "es_request": {
+  "values": "Anfragen",
+  "values-en": "Send request",
+  "values-pl": "Wyślij prośbę",
+  "values-ru": "Отправить запрос"
+ },
+ "es_reason": {
+  "values": "Kurzer Grund (wenn du magst)",
+  "values-en": "Short reason (optional)",
+  "values-pl": "Krótki powód (opcjonalnie)",
+  "values-ru": "Короткая причина (по желанию)"
+ },
+ "es_start": {
+  "values": "Beginn",
+  "values-en": "Start",
+  "values-pl": "Początek",
+  "values-ru": "Начало"
+ },
+ "es_withdraw": {
+  "values": "Anfrage zurückziehen",
+  "values-en": "Withdraw request",
+  "values-pl": "Wycofaj prośbę",
+  "values-ru": "Отозвать запрос"
+ },
+ "es_agree": {
+  "values": "Zustimmen",
+  "values-en": "Approve",
+  "values-pl": "Zatwierdź",
+  "values-ru": "Одобрить"
+ },
+ "es_asked_cancel": {
+  "values": "Absage angefragt.",
+  "values-en": "Cancellation requested.",
+  "values-pl": "Poproszono o odwołanie.",
+  "values-ru": "Запрошена отмена."
+ },
+ "es_asked_move": {
+  "values": "Neue Zeit angefragt: %1$s",
+  "values-en": "New time requested: %1$s",
+  "values-pl": "Poproszono o nowy termin: %1$s",
+  "values-ru": "Запрошено новое время: %1$s"
+ },
+ "es_wants_cancel": {
+  "values": "%1$s möchte absagen.",
+  "values-en": "%1$s wants to cancel.",
+  "values-pl": "%1$s chce odwołać.",
+  "values-ru": "%1$s хочет отказаться."
+ },
+ "es_wants_move": {
+  "values": "%1$s möchte verschieben: %2$s",
+  "values-en": "%1$s wants to reschedule: %2$s",
+  "values-pl": "%1$s chce przełożyć: %2$s",
+  "values-ru": "%1$s хочет перенести: %2$s"
+ },
+ "es_refused": {
+  "values": "Anfrage abgelehnt.",
+  "values-en": "Request declined.",
+  "values-pl": "Prośba odrzucona.",
+  "values-ru": "Запрос отклонён."
+ },
+ "es_approved": {
+  "values": "Anfrage bestätigt.",
+  "values-en": "Request approved.",
+  "values-pl": "Prośba zatwierdzona.",
+  "values-ru": "Запрос одобрен."
+ },
+ "es_ok_cancel": {
+  "values": "Absage bestätigen?",
+  "values-en": "Confirm cancellation?",
+  "values-pl": "Zatwierdzić odwołanie?",
+  "values-ru": "Подтвердить отмену?"
+ },
+ "es_ok_move": {
+  "values": "Neue Zeit bestätigen?",
+  "values-en": "Confirm new time?",
+  "values-pl": "Zatwierdzić nowy termin?",
+  "values-ru": "Подтвердить новое время?"
+ },
+ "es_shift": {
+  "values": "Einsatz",
+  "values-en": "Shift",
+  "values-pl": "Zmiana",
+  "values-ru": "Смена"
+ },
+ "es_when": {
+  "values": "Geplant",
+  "values-en": "Planned",
+  "values-pl": "Plan",
+  "values-ru": "По плану"
+ },
+ "es_new_time": {
+  "values": "Neue Zeit",
+  "values-en": "New time",
+  "values-pl": "Nowy termin",
+  "values-ru": "Новое время"
+ },
+ "es_note": {
+  "values": "Notiz",
+  "values-en": "Note",
+  "values-pl": "Notatka",
+  "values-ru": "Заметка"
+ },
+ "es_then_cancel": {
+  "values": "Der Einsatz fällt aus dem Plan.",
+  "values-en": "The shift is removed from the plan.",
+  "values-pl": "Zmiana znika z planu.",
+  "values-ru": "Смена исчезнет из плана."
+ },
+ "es_then_move": {
+  "values": "Der Einsatz steht mit der neuen Zeit im Plan.",
+  "values-en": "The shift is planned at the new time.",
+  "values-pl": "Zmiana jest w planie z nowym terminem.",
+  "values-ru": "Смена стоит в плане с новым временем."
+ },
+ "es_then_note": {
+  "values": "%1$s bekommt eine Nachricht.",
+  "values-en": "%1$s gets a message.",
+  "values-pl": "%1$s dostanie wiadomość.",
+  "values-ru": "%1$s получит сообщение."
+ },
+ "es_gone": {
+  "values": "Absage bestätigt.",
+  "values-en": "Cancellation confirmed.",
+  "values-pl": "Odwołanie zatwierdzone.",
+  "values-ru": "Отмена подтверждена."
+ },
+ "es_with": {
+  "values": "Mit dabei",
+  "values-en": "Also there",
+  "values-pl": "Razem z",
+  "values-ru": "Вместе с"
+ },
+ "es_good": {
+  "values": "Gut zu wissen",
+  "values-en": "Good to know",
+  "values-pl": "Warto wiedzieć",
+  "values-ru": "Полезно знать"
+ },
+ "es_todo": {
+  "values": "Wichtig",
+  "values-en": "Important",
+  "values-pl": "Ważne",
+  "values-ru": "Важно"
+ },
+ "es_access": {
+  "values": "Zugang",
+  "values-en": "Access",
+  "values-pl": "Dostęp",
+  "values-ru": "Доступ"
+ },
+ "es_alarm": {
+  "values": "Alarm",
+  "values-en": "Alarm",
+  "values-pl": "Alarm",
+  "values-ru": "Сигнализация"
+ },
+ "es_parking": {
+  "values": "Parken",
+  "values-en": "Parking",
+  "values-pl": "Parking",
+  "values-ru": "Парковка"
+ },
+ "es_onsite": {
+  "values": "Vor Ort",
+  "values-en": "On site",
+  "values-pl": "Na miejscu",
+  "values-ru": "На месте"
+ },
+ "es_planning": {
+  "values": "Im Plan bearbeiten",
+  "values-en": "Edit in the plan",
+  "values-pl": "Edytuj w planie",
+  "values-ru": "Изменить в плане"
+ }
+}

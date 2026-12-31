@@ -458,6 +458,28 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
     suspend fun inviteLink(role: String): InviteAnswer =
         call(InviteAnswer.serializer(), "POST", "api/company", buildJsonObject { put("action", "invite.link"); put("role", role) })
 
+    // ── Land und Region (/api/region, Liste aus /api/wissen) ─────────
+
+    suspend fun lands(): List<Land> = call(LandList.serializer(), "GET", "api/wissen").countries
+    suspend fun region(): RegionNow = call(RegionNow.serializer(), "GET", "api/region")
+    suspend fun saveRegion(country: String, state: String) {
+        raw("PATCH", "api/region", buildJsonObject { put("country", country); put("state", state) })
+    }
+
+    // ── Ein Einsatz (/api/schedule/detail, /api/schedule/request) ────
+
+    /** [email] nur, wenn die Leitung den Einsatz einer anderen Person ansieht. */
+    suspend fun entryDetail(id: String, email: String?): EntryDetail =
+        call(EntryDetail.serializer(), "GET", "api/schedule/detail", query = listOfNotNull("id" to id, email?.let { "email" to it }).toMap())
+
+    /** kind: absage, verschieben (date, startTime, endTime), frage (note), zurueckziehen. */
+    suspend fun entryRequest(id: String, kind: String, fields: Map<String, String> = emptyMap()): EntryAnswer =
+        call(EntryAnswer.serializer(), "POST", "api/schedule/request", buildJsonObject { put("id", id); put("kind", kind); fields.forEach { (k, v) -> put(k, v) } })
+
+    /** Leitung: Absage oder neue Zeit einer Person bestätigen oder ablehnen. */
+    suspend fun decideEntry(id: String, email: String, yes: Boolean): EntryAnswer =
+        call(EntryAnswer.serializer(), "PATCH", "api/schedule/request", buildJsonObject { put("id", id); put("email", email); put("decision", if (yes) "genehmigt" else "abgelehnt") })
+
     suspend fun company(): CompanyResponse = call(CompanyResponse.serializer(), "GET", "api/company")
 
     /** GET /api/admin/overview — nur Leitung. */

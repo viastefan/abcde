@@ -211,9 +211,44 @@ data class ScheduleEntry(
     val createdAt: String? = null,
     /** Wer am selben Einsatz mitarbeitet; nur auf Nachfrage des Kalenders dabei. */
     val crew: List<CrewFace> = emptyList(),
+    /** Offene oder entschiedene Anfrage der Person (absagen, verschieben). */
+    val request: EntryRequest? = null,
 ) {
     val place: String get() = (label?.takeIf { it.isNotBlank() } ?: title).trim()
 }
+
+/** Anfrage zu einem Einsatz: kind "absage" | "verschieben", status "offen" | "genehmigt" | "abgelehnt". */
+@Serializable data class EntryRequest(val kind: String = "", val status: String = "", val note: String? = null, val date: String? = null, val startTime: String? = null, val endTime: String? = null, val answer: String? = null)
+
+// ── Einsatz im Detail (GET /api/schedule/detail, dieselbe Quelle wie Web und iPhone) ──
+@Serializable data class EntryDetail(
+    val entry: ScheduleEntry? = null,
+    val person: EntryPerson? = null,
+    val employer: EntryEmployer? = null,
+    val site: EntrySite? = null,
+    val hints: EntryHints? = null,
+    val tasks: List<EntryTask> = emptyList(),
+    val crew: List<EntryCrew> = emptyList(),
+    val absence: EntryAbsence? = null,
+    /** Von der Leitung geplant: absagen und verschieben gehen dann als Anfrage an sie. */
+    val planned: Boolean = false,
+    val canDecide: Boolean = false,
+)
+@Serializable data class EntryPerson(val name: String = "", val email: String = "", val avatarUrl: String? = null, val me: Boolean = true)
+@Serializable data class EntryEmployer(val name: String = "", val own: Boolean = false)
+@Serializable data class EntrySite(val id: String? = null, val name: String = "", val address: String? = null, val lat: Double? = null, val lng: Double? = null, val imageUrl: String? = null)
+@Serializable data class EntryHints(val access: String? = null, val alarmHint: String? = null, val materials: String? = null, val todo: String? = null, val parking: String? = null, val onSite: String? = null)
+@Serializable data class EntryTask(val id: String = "", val title: String = "", val done: Int = 0, val total: Int = 0)
+@Serializable data class EntryCrew(val name: String = "", val email: String = "", val avatarUrl: String? = null, val startTime: String? = null, val endTime: String? = null)
+@Serializable data class EntryAbsence(val kind: String = "", val status: String = "")
+@Serializable data class EntryAnswer(val ok: Boolean = false, val message: String? = null, val deleted: Boolean = false)
+
+// ── Land und Region der Firma (/api/region, Liste aus /api/wissen) ──
+@Serializable data class Land(val id: String = "", val name: String = "", val stateWord: String = "", val states: List<LandState> = emptyList())
+@Serializable data class LandState(val id: String = "", val name: String = "")
+@Serializable data class LandList(val countries: List<Land> = emptyList())
+@Serializable data class RegionPick(val country: String = "", val state: String = "")
+@Serializable data class RegionNow(val region: RegionPick? = null, val suggestion: RegionPick? = null, val chosen: Boolean = false, val canEdit: Boolean = false)
 
 @Serializable data class CrewFace(val name: String = "", val email: String = "", val avatarUrl: String? = null)
 

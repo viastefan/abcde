@@ -1,6 +1,8 @@
 package de.schifta.app.ui.components
 
 import androidx.compose.runtime.key
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberUpdatedState
 import kotlinx.coroutines.launch
 import de.schifta.app.ui.theme.Schifta
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -24,7 +26,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
-import de.schifta.app.core.Fmt
 import de.schifta.app.ui.theme.LiveDot
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -64,7 +65,6 @@ import androidx.compose.ui.unit.sp
 import de.schifta.app.R
 import de.schifta.app.core.ProfileCardData
 import de.schifta.app.ui.MainViewModel
-import de.schifta.app.ui.avatar.FaceSheet
 import java.time.OffsetDateTime
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -101,10 +101,10 @@ fun ProfileCard(
     Column(modifier.fillMaxWidth().widthIn(max = 440.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         val bitmap = picture
         val tone = card?.tone?.toLongOrNull(16)
-        Box(Modifier.size(116.dp).clip(CircleShape).background(if (tone != null) Color(0xFF000000 or tone) else c.fill), contentAlignment = Alignment.Center) {
-            if (bitmap != null) Image(bitmap.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            else Text(Fmt.initials(shown), color = c.ink, fontSize = 42.sp, lineHeight = 48.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-        }
+        // Ohne eigenes Bild die Figur zur Rolle, frei ohne Kreis; nur ein gestalteter Avatar bringt seine Farbe als Grund mit.
+        if (bitmap != null && tone != null) Box(Modifier.size(116.dp).clip(CircleShape).background(Color(0xFF000000 or tone)), contentAlignment = Alignment.Center) {
+            Image(bitmap.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        } else Avatar(shown, size = 116.dp, photo = url, email = card?.email ?: email, tap = false)
         Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(shown, color = c.ink, fontSize = 26.sp, lineHeight = 31.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
             if (lead) {
@@ -190,7 +190,7 @@ fun PersonSheet(vm: MainViewModel, email: String, name: String, photo: String?, 
  * Verlassen des Feldes oder mit „Fertig"; die Karte darüber zeigt sofort, wie andere einen sehen.
  */
 @Composable
-fun ProfileEdit(vm: MainViewModel, name: String, about: String, photo: String? = null) {
+fun ProfileEdit(vm: MainViewModel, name: String, about: String, quiet: Boolean = false, onFace: () -> Unit) {
     val c = Schifta.colors
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
@@ -202,9 +202,16 @@ fun ProfileEdit(vm: MainViewModel, name: String, about: String, photo: String? =
         if (value == before.trim() || (field == "name" && value.isEmpty())) return
         scope.launch { failed = !vm.saveProfile(field, value) }
     }
-    var facing by remember { mutableStateOf(false) }
-    if (facing) FaceSheet(vm, name, photo, onDismiss = { facing = false })
-    PrimaryButton(stringResource(R.string.av_change), { facing = true })
+    // Blatt gleich mit dem X geschlossen: der Cursor stand noch im Feld, gespeichert wird trotzdem.
+    val last by rememberUpdatedState(Triple(nameNow.trim(), aboutNow.trim(), name.trim() to about.trim()))
+    DisposableEffect(Unit) {
+        onDispose {
+            val (n, a, old) = last
+            if (n.isNotEmpty() && n != old.first) vm.keepProfile("name", n)
+            if (a != old.second) vm.keepProfile("about", a)
+        }
+    }
+    if (quiet) QuietButton(stringResource(R.string.av_change), onFace, Modifier.fillMaxWidth()) else PrimaryButton(stringResource(R.string.av_change), onFace)
     VSpace(12.dp)
     SoftCard {
         SchiftaField(
@@ -215,7 +222,7 @@ fun ProfileEdit(vm: MainViewModel, name: String, about: String, photo: String? =
         )
         VSpace(10.dp)
         SchiftaField(
-            aboutNow, { aboutNow = it.take(140).replace("\n", "") }, stringResource(R.string.pk_about),
+            aboutNow, { aboutNow = it.take(140).replace("\n", "") }, stringResource(R.string.pk_about), singleLine = false,
             modifier = Modifier.onFocusChanged { if (!it.isFocused) save("about", aboutNow, about) },
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),

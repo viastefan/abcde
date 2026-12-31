@@ -65,6 +65,9 @@ import de.schifta.app.R
 import de.schifta.app.ui.Intents
 import de.schifta.app.ui.MainViewModel
 import de.schifta.app.ui.UiText
+import de.schifta.app.ui.admin.RegionSheet
+import de.schifta.app.ui.components.BirthSheet
+import de.schifta.app.ui.components.CountrySheet
 import de.schifta.app.ui.components.LoadingBox
 import de.schifta.app.ui.components.Page
 import de.schifta.app.ui.components.PrimaryButton
@@ -112,6 +115,9 @@ fun WebAreaPage(vm: MainViewModel, title: String, query: String, onClose: () -> 
             geoAsk = null
         })
 
+        // Geburtsdatum, Geburtsland und Bundesland: statt der Auswahl des Browsers unsere großen Räder (Stefan, 31.12.2026, 13:33).
+        var wheel by remember { mutableStateOf<WheelAsk?>(null) }
+
         val locale = appLocale().language
         val web = remember {
             // Auf manchen Geräten fehlt die System-WebView, ist veraltet oder wird gerade aktualisiert.
@@ -134,6 +140,7 @@ fun WebAreaPage(vm: MainViewModel, title: String, query: String, onClose: () -> 
                             }
                         }
                     },
+                    onWheel = { wheel = it },
                     onGeo = { answer ->
                         geoAsk = answer
                         gate.run { allowed ->
@@ -160,6 +167,20 @@ fun WebAreaPage(vm: MainViewModel, title: String, query: String, onClose: () -> 
                     it.stopLoading()
                     it.destroy()
                 }
+            }
+        }
+
+        wheel?.let { ask ->
+            val put: (String) -> Unit = { v ->
+                wheel = null
+                web?.evaluateJavascript("window.__radSetzen&&window.__radSetzen(" + org.json.JSONObject.quote(v) + ")", null)
+            }
+            when (ask.kind) {
+                "geburt" -> BirthSheet(ask.value, onDismiss = { wheel = null }, onDone = put)
+                "land" -> CountrySheet(stringResource(R.string.wheel_birth_land), ask.value, onDismiss = { wheel = null }, onDone = put)
+                // Die Region gilt für die ganze Seite: nach dem Speichern lädt sie neu.
+                "region" -> RegionSheet(vm, onDismiss = { wheel = null }, onSaved = { web?.reload() })
+                else -> Unit
             }
         }
 
@@ -208,6 +229,9 @@ fun WebAreaPage(vm: MainViewModel, title: String, query: String, onClose: () -> 
     }
 }
 
+/** Ein Feld der Seite möchte ein großes Rad: [kind] „geburt" (1990-05-12), „land" (deutscher Name) oder „region". */
+private data class WheelAsk(val kind: String, val value: String)
+
 /** Die Seiten brauchen eine WebView ab Version 111 (2023). Ältere zeigen nur Bruchstücke, dann lieber ein klarer Hinweis. */
 private fun webIsCurrent(): Boolean {
     val version = runCatching { WebView.getCurrentWebViewPackage()?.versionName }.getOrNull() ?: return true
@@ -249,6 +273,7 @@ private fun build(
     onFailed: () -> Unit,
     onGone: () -> Unit,
     onPick: (ValueCallback<Array<Uri>>, WebChromeClient.FileChooserParams) -> Boolean,
+    onWheel: (WheelAsk) -> Unit,
     onGeo: ((Boolean) -> Unit) -> Unit,
 ): WebView {
     val web = WebView(context)
@@ -294,6 +319,24 @@ private fun build(
         },
         "SchiftaDateien",
     )
+    // Dieselbe Sicherung für die Räder. Angetippte Felder erkennt die Seite an `data-rad`, das Geburtsdatum auch an `autocomplete=bday`.
+    web.addJavascriptInterface(
+        object {
+            @JavascriptInterface
+            fun open(key: String, kind: String, value: String) {
+                if (key == token && kind in listOf("geburt", "land", "region")) web.post { onWheel(WheelAsk(kind, value.take(80))) }
+            }
+        },
+        "StundelloRad",
+    )
+    val wheels = """
+        (function(){if(window.__rad)return;window.__rad=1;var k='$token',now=null;
+        function hit(t){if(!t||!t.closest)return null;var e=t.closest('[data-rad]')||t.closest('input[type=date][autocomplete=bday]');if(!e||e.disabled||e.readOnly)return null;return{e:e,k:e.getAttribute('data-rad')||'geburt'}}
+        function halt(ev){var h=hit(ev.target);if(h&&h.k!=='region')ev.preventDefault()}
+        document.addEventListener('mousedown',halt,true);
+        document.addEventListener('click',function(ev){var h=hit(ev.target);if(!h)return;ev.preventDefault();ev.stopPropagation();now=h.k==='region'?null:h.e;if(h.e.blur)h.e.blur();StundelloRad.open(k,h.k,h.e.value||'')},true);
+        window.__radSetzen=function(v){var f=now;now=null;if(!f)return;Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(f,v);f.dispatchEvent(new Event('input',{bubbles:true}));f.dispatchEvent(new Event('change',{bubbles:true}))};})()
+    """.trimIndent()
     val hook = """
         (function(){if(window.__sd)return;window.__sd=1;var m={},k='$token',o=URL.createObjectURL;
         URL.createObjectURL=function(b){var u=o.call(URL,b);if(b instanceof Blob){m[u]=b;setTimeout(function(){delete m[u]},600000)}return u};
@@ -307,15 +350,18 @@ private fun build(
     web.webViewClient = object : WebViewClient() {
         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
             view.evaluateJavascript(hook, null)
+            view.evaluateJavascript(wheels, null)
         }
 
         override fun onPageCommitVisible(view: WebView, url: String?) {
             view.evaluateJavascript(hook, null)
+            view.evaluateJavascript(wheels, null)
             onReady()
         }
 
         override fun onPageFinished(view: WebView, url: String?) {
             view.evaluateJavascript(hook, null)
+            view.evaluateJavascript(wheels, null)
             onReady()
         }
 

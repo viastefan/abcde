@@ -17,6 +17,9 @@ type Person = { email: string; name: string; form: StaffForm; missing: StaffFiel
 type Ends = { social?: string; taxId?: string; iban?: string };
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
 
+/** Felder, die in der Android-App ein großes Rad öffnen (ui/web/WebArea.kt). Im Browser ohne Wirkung. */
+const RAD: Record<string, string | undefined> = { birth: "geburt", birthCountry: "land" };
+
 export default function StaffView() {
   const { t, locale } = useT();
   const [data, setData] = useState<StaffData | null>(null);
@@ -145,7 +148,7 @@ function StaffFields({ form, ends, idNoteAt, data, busy, err, note, self, onSave
   const de = data.country === "DE";
   const set = <K extends keyof StaffForm>(k: K, v: StaffForm[K]) => setF((x) => ({ ...x, [k]: v }));
   const field = (k: "birth" | "street" | "zip" | "city" | "healthName" | "social" | "birthName" | "birthPlace" | "birthCountry" | "taxId" | "iban", label: string, more: React.InputHTMLAttributes<HTMLInputElement> = {}, end?: string) =>
-    <label className="vl-f"><span>{label}</span><input value={f[k]} onChange={(e) => set(k, e.target.value)} placeholder={end ? t("vl.saved", { n: end }) : ""} maxLength={120} autoComplete="off" {...more} /></label>;
+    <label className="vl-f"><span>{label}</span><input value={f[k]} onChange={(e) => set(k, e.target.value)} placeholder={end ? t("vl.saved", { n: end }) : ""} maxLength={120} autoComplete="off" data-rad={RAD[k]} {...more} /></label>;
   const chips = <T extends string>(all: readonly T[], on: string, key: string, go: (v: T) => void, label: string) =>
     <div className="nb-chips" role="radiogroup" aria-label={label}>{all.map((v) => <button key={v} type="button" role="radio" aria-checked={on === v} aria-pressed={on === v} onClick={() => go(v)}>{t(`${key}.${v}`)}</button>)}</div>;
   return (

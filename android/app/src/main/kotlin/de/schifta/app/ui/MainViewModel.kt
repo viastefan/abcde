@@ -195,6 +195,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val avenBusy: StateFlow<Boolean> = _avenBusy.asStateFlow()
     private val _aiStatus = MutableStateFlow<AiStatus?>(null)
     val aiStatus: StateFlow<AiStatus?> = _aiStatus.asStateFlow()
+    /** Wie [saveProfile], aber auch dann noch, wenn das Blatt schon zu ist. */
+    fun keepProfile(field: String, value: String) {
+        viewModelScope.launch { if (!saveProfile(field, value)) _messages.trySend(UiText.Res(R.string.error_generic)) }
+    }
+
     /** Ein Feld des eigenen Profils speichern; true, wenn es geklappt hat. Danach steht der neue Stand überall. */
     suspend fun saveProfile(field: String, value: String): Boolean =
         runCatching { api.saveProfile(field, value) }.isSuccess && loadProfile(showUnreachable = false)
@@ -1055,6 +1060,50 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     } catch (e: ApiException) {
         _messages.trySend(e.toUiText())
         false
+    }
+
+    /** Eigene Adresse, leer ohne Anmeldung. */
+    fun myEmail(): String = (session.value as? SessionState.SignedIn)?.profile?.me?.email.orEmpty()
+
+    // ── Land und Region der Firma ───────────────────────────────────
+
+    suspend fun lands(): List<de.schifta.app.core.Land>? = runCatching { api.lands() }.getOrNull()?.takeIf { it.isNotEmpty() }
+    suspend fun region(): de.schifta.app.core.RegionNow? = runCatching { api.region() }.getOrNull()
+
+    /** null: gespeichert. */
+    suspend fun saveRegion(country: String, state: String): UiText? = try {
+        api.saveRegion(country, state)
+        company.refresh()
+        null
+    } catch (e: ApiException) {
+        e.toUiText()
+    }
+
+    // ── Ein Einsatz im Detail ───────────────────────────────────────
+
+    /** [email] nur für den Einsatz einer anderen Person (Leitung). */
+    suspend fun entryDetail(id: String, email: String?): Result<de.schifta.app.core.EntryDetail> = try {
+        Result.success(api.entryDetail(id, email))
+    } catch (e: ApiException) {
+        Result.failure(e)
+    }
+
+    /** Absagen, verschieben, nachfragen, krank melden, zurückziehen. */
+    suspend fun entryRequest(id: String, kind: String, fields: Map<String, String> = emptyMap()): Result<de.schifta.app.core.EntryAnswer> = try {
+        Result.success(api.entryRequest(id, kind, fields)).also { schedule.refresh() }
+    } catch (e: ApiException) {
+        Result.failure(e)
+    }
+
+    /** Leitung entscheidet über die Anfrage einer Person. null: erledigt. */
+    suspend fun decideEntry(id: String, email: String, yes: Boolean): UiText? = try {
+        api.decideEntry(id, email, yes)
+        schedule.refresh()
+        ausfall.refresh()
+        inbox.refresh()
+        null
+    } catch (e: ApiException) {
+        e.toUiText()
     }
 
     // ── Nicht angetreten ────────────────────────────────────────────

@@ -41,8 +41,6 @@ import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import de.schifta.app.BuildConfig
 import de.schifta.app.R
-import de.schifta.app.ui.components.ProfileCard
-import de.schifta.app.ui.components.ProfileEdit
 import de.schifta.app.core.ProfileResponse
 import de.schifta.app.core.Countdown
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -132,6 +130,11 @@ fun SettingsPage(
                 SectionTitle(stringResource(title), Modifier.padding(top = if (i == 0) 4.dp else 24.dp, bottom = 10.dp))
                 RowGroup { areas.filter { it.query(true) != null }.forEach { area -> AreaRow(area) { onArea(area) } } }
             }
+            // Land und Bundesland: danach richten sich Feiertage, Pausen und Regeln (große Räder wie am iPhone).
+            var region by rememberSaveable { mutableStateOf(false) }
+            VSpace(24.dp)
+            RowGroup { NavRow(stringResource(R.string.region_row), { region = true }) }
+            if (region) de.schifta.app.ui.admin.RegionSheet(vm, onDismiss = { region = false })
         }
         return
     }
@@ -140,7 +143,6 @@ fun SettingsPage(
         val firm by vm.company.data.collectAsStateWithLifecycle()
         val tarif = firm?.company?.takeIf { !me.isClient }?.let { it.meinTarif ?: "free" }
         val role = stringResource(if (me.isClient) R.string.role_client else if (firm?.isOwner == true) R.string.role_owner else if (me.isLead) R.string.role_lead else R.string.role_worker)
-        val house = profile.company?.name?.takeIf { it.isNotBlank() }
         ProfileHero(
             name = me.name.ifBlank { me.email }, photo = me.avatarUrl, role = role, tarif = tarif, email = me.email,
             company = if (plan(firm?.company?.meinTarif) != null && firm?.company?.tarifVon == "firma") stringResource(R.string.plan_via_company, plan(firm?.company?.meinTarif).orEmpty()) else null,
@@ -148,21 +150,7 @@ fun SettingsPage(
             onCard = { cardSheet = true },
         )
         // Die Karte wie ein Ausweis mit Archiv, darunter wie andere sie sehen und das Bearbeiten.
-        if (cardSheet) {
-            var preview by rememberSaveable { mutableStateOf(false) }
-            var facing by remember { mutableStateOf(false) }
-            if (facing) de.schifta.app.ui.avatar.FaceSheet(vm, me.name, me.avatarUrl, lead = me.isLead, onDismiss = { facing = false })
-            SchiftaSheet(onDismiss = { cardSheet = false }, title = stringResource(R.string.pk_mine)) {
-                IdentityCard(vm, me.name.ifBlank { me.email }, role, house, tarif, me.avatarUrl) { facing = true }
-                VSpace(12.dp)
-                QuietButton(stringResource(R.string.preview), { preview = !preview }, Modifier.fillMaxWidth())
-                androidx.compose.animation.AnimatedVisibility(preview) {
-                    androidx.compose.foundation.layout.Column { VSpace(12.dp); ProfileCard(vm, null, me.name.ifBlank { me.email }, photo = me.avatarUrl) }
-                }
-                VSpace(12.dp)
-                ProfileEdit(vm, me.name, me.about, me.avatarUrl)
-            }
-        }
+        if (cardSheet) MyCardSheet(vm, profile) { cardSheet = false }
         VSpace(10.dp)
         if (me.isLead) {
             ConnectCard(onConnect)
