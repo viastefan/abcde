@@ -19,8 +19,8 @@
 /* Nello überlegt: links die kleine Figur, daneben die blaue Welle, ohne Blase. */
 .denkt { align-self: flex-start; display: flex; margin-left: -3px; }
 /* Oben steht Nello, beim Antworten mit der Welle daneben; zur Begrüßung winkt die ganze Figur. */
-.ich, .gruss { position: relative; display: block; } .ich > span, .gruss > span:last-child { position: absolute; opacity: 0; transform: translateX(-10px) scale(.4); transition: opacity .3s, transform .5s cubic-bezier(.2, .9, .3, 1); }
-.ich > span { left: calc(100% + 1px); top: 7px; } .gruss > span:last-child { right: calc(100% - 4px); top: 4px; transform: translateX(14px) scale(.4); } .ich[data-spricht] > span, .gruss > span[data-an] { opacity: 1; transform: none; }
+.ich, .gruss { position: relative; display: block; } .ich > span { position: absolute; opacity: 0; transform: translateX(-10px) scale(.4); transition: opacity .3s, transform .5s cubic-bezier(.2, .9, .3, 1); }
+.ich > span { left: calc(100% + 1px); top: 7px; } .ich[data-spricht] > span { opacity: 1; transform: none; }
 .fuss { flex: none; display: grid; gap: 12px; padding: 0 14px 14px; }
 /* Vorschläge: kleine Glasplättchen, mittig, alle gleich. */
 .vor { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; animation: rein .5s .2s cubic-bezier(.2, .8, .3, 1) both; }
@@ -69,3 +69,7 @@
 .karte .vor button.mensch { height: 40px; gap: 9px; padding: 0 16px 0 7px; }
 @media (max-width: 560px) { .karte.karte { z-index: 62; } .schleier { z-index: 61; background: rgb(12 18 42 / .17); -webkit-backdrop-filter: none; backdrop-filter: none; } .karte.karte { width: min(360px, 100vw - 24px); } }
 @media (prefers-reduced-transparency: reduce) { .karte.karte { background: #fafbfe; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+/* Die blaue Welle liegt groß direkt hinter Nello, wie auf der KI-Seite (Stefan, 31.12.2026). */
+.karte .gruss { isolation: isolate; margin: 38px 0 28px; } .gruss > span:first-child { position: absolute; z-index: -1; left: 50%; top: calc(50% - 8px); width: 232px; height: 232px; translate: -50% -50%; } .gruss > span:first-child canvas { display: block; }
+/* Zur Begrüßung reicht der Verlauf bis unter die Schließen-Taste, sonst schneidet seine weiche Oberkante die Welle ab. */
+.kopf.kopf { z-index: 3; } .lauf:has(.gruss) { margin-top: -48px; padding-top: 60px; }

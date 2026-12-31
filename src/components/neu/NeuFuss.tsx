@@ -1,5 +1,5 @@
+import Falten from "./Falten";
 import Link from "next/link";
-import Anfrage from "@/components/site/Anfrage";
 import StoreBadges, { AppleMark, PlayMark } from "@/components/StoreBadges";
 import { APPSTORE_DA, PLAY_DA } from "@/lib/stores";
 import { ConsentOpenButton } from "@/components/CookieBanner";
@@ -28,7 +28,7 @@ export default async function NeuFuss() {
   const halb = Math.ceil(produkt.links.length / 2);
   return (
     <>
-      <Anfrage />
+      <Falten />
       <footer className={s.fuss}>
         <div className={s.karte}>
           <div className={s.mitte}>

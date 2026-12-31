@@ -268,3 +268,13 @@
 .meldung > img { flex: none; width: 3em; height: 3em; border-radius: .78em; box-shadow: 0 .25em .6em -.2em rgb(20 70 190 / .5); } .meldung > span { flex: 1; min-width: 0; } .meldung b { display: flex; gap: .8em; font-weight: 620; letter-spacing: -.02em; color: #17171a; } .meldung b time { font-weight: 480; color: rgb(30 30 34 / .55); } .meldung small { margin-top: .1em; font-size: 1em; color: rgb(24 24 28 / .82); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (prefers-reduced-motion: no-preference) { .feld:has(input:checked) .meldung { animation: meldung .9s .55s cubic-bezier(.2, 1.15, .3, 1) both; } }
 @keyframes meldung { from { opacity: 0; transform: translateY(1.6em) scale(.93); } }
+
+/* ===== Stand 31.12.2026, 5 Uhr (Stefan: „ruckelt beim Aufmachen und Einklappen, smooth"). Untereinander ist jedes Feld ein eigenes Kästchen: die Kopfzeile steht fest, darunter klappt der Inhalt auf. Alles liegt schon an seinem Platz, nur die Höhe wandert (lib/falten.ts). ===== */
+@media (max-width: 1100px) {
+  .feld.feld, .feld.feld:has(input:checked) { flex: none; height: var(--zu); contain: layout paint; transition: none; } .feld.feld:has(input:checked) { height: auto; }
+  .feld.feld label, .feld.feld:has(input:checked) label { inset: 0 0 auto; height: var(--zu); box-sizing: border-box; opacity: 1; pointer-events: auto; transition: none; -webkit-tap-highlight-color: transparent; }
+  .feld.feld label::after { transition: rotate .42s cubic-bezier(.32, .72, 0, 1); } .feld.feld:has(input:checked) label::after { rotate: 180deg; }
+  .feld.feld .szene.szene { position: relative; top: auto; margin-top: calc(var(--zu) - 6px); opacity: 1; transition: none; }
+  .feld.feld .text.text { position: relative; inset: auto; width: auto; height: auto; padding: 16px 22px 24px; opacity: 1; visibility: hidden; transition: visibility 0s .56s; } .feld.feld:has(input:checked) .text.text { visibility: visible; transition: none; }
+  .feld.feld .text > small { display: none; }
+}

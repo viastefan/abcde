@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useT } from "@/lib/i18n/client";
 import s from "./seite.module.css";
@@ -47,7 +48,7 @@ export default function FragenListe({ groups }: { groups: FaqGruppe[] }) {
       {!sicht.length && (
         <div className={f.leer}>
           <h2>{tx("nichts")} <span>{tx("nichts2")}</span></h2>
-          <button type="button" className={s.start} onClick={() => window.dispatchEvent(new CustomEvent("stundello:anfrage", { detail: { modus: "kontakt", thema: "frage" } }))}>{tx("stellen")}</button>
+          <Link prefetch={false} href="/kontakt?thema=frage" className={s.start}>{tx("stellen")}</Link>
         </div>
       )}
     </div>

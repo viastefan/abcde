@@ -1,27 +1,40 @@
 "use client";
 
-import type { FormEvent, PointerEvent, ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { falten, ruhehoehe } from "@/lib/falten";
 
-/** Mit der Maus genügt das Darüberfahren, Antippen und Pfeiltasten macht der Radioknopf im Feld selbst.
- *  Schmal (Felder untereinander) öffnet nur das Antippen. Dabei klappt das Feld darüber zu und alles rutscht nach oben:
- *  damit das angetippte Feld nicht wegspringt, hält die Seite es während des Aufklappens an seinem Platz (Stefan, 30.12.2026: „schießt auf einmal auf"). */
+const SCHMAL = "(max-width: 1100px)";
+
+/**
+ * Breit liegt immer genau ein Feld offen: Darüberfahren, Antippen oder Leertaste öffnet es, das vorige geht zu.
+ * Schmal (Felder untereinander) ist jedes Feld für sich: Antippen klappt es weich auf oder zu, die anderen bleiben, wie sie sind, und die Seite springt nicht (Stefan, 31.12.2026).
+ */
 export default function Aufklappen({ className, children }: { className: string; children: ReactNode }) {
-  const schmal = () => window.innerWidth <= 820;
-  const oeffnen = (e: PointerEvent) => {
-    if (e.pointerType !== "mouse" || schmal()) return;
-    const r = (e.target as Element).closest("[data-feld]")?.querySelector("input");
-    if (r) r.checked = true;
-  };
-  const halten = (e: FormEvent) => {
-    const feld = (e.target as Element).closest<HTMLElement>("[data-feld]");
-    if (!feld || !schmal()) return;
-    const soll = Math.max(feld.getBoundingClientRect().top, 70), ende = performance.now() + 900;
-    const schritt = () => {
-      const d = feld.getBoundingClientRect().top - soll;
-      if (Math.abs(d) > 0.5) window.scrollBy(0, d);
-      if (performance.now() < ende) requestAnimationFrame(schritt);
+  const reihe = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const r = reihe.current, mq = window.matchMedia(SCHMAL);
+    if (!r) return;
+    const knoepfe = [...r.querySelectorAll<HTMLInputElement>("[data-feld] > input")];
+    const nur = (an?: HTMLInputElement) => { for (const k of knoepfe) k.checked = k === an; };
+    const art = () => { if (!mq.matches) nur(knoepfe.find((k) => k.checked) ?? knoepfe[0]); };
+    const drueber = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || mq.matches) return;
+      const k = (e.target as Element).closest("[data-feld]")?.querySelector("input");
+      if (k && !k.checked) nur(k);
     };
-    requestAnimationFrame(schritt);
-  };
-  return <div className={className} onPointerOver={oeffnen} onChange={halten}>{children}</div>;
+    const wechsel = (e: Event) => {
+      const k = e.target as HTMLInputElement, feld = k.closest<HTMLElement>("[data-feld]");
+      if (!feld) return;
+      if (!mq.matches) { nur(k); return; }
+      const an = k.checked;
+      let von = feld.offsetHeight; // läuft noch eine Bewegung, geht es von dort weiter
+      const nach = ruhehoehe(feld);
+      if (von === nach) { k.checked = !an; von = feld.offsetHeight; k.checked = an; }
+      falten(feld, von, nach);
+    };
+    art();
+    mq.addEventListener("change", art); r.addEventListener("pointerover", drueber); r.addEventListener("change", wechsel);
+    return () => { mq.removeEventListener("change", art); r.removeEventListener("pointerover", drueber); r.removeEventListener("change", wechsel); };
+  }, []);
+  return <div ref={reihe} className={className}>{children}</div>;
 }

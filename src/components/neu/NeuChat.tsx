@@ -161,7 +161,7 @@ export default function NeuChat() {
             <button type="button" onClick={() => setOffen(false)} aria-label={t("site.chat.close")}><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg></button>
           </div>
           <div className={s.lauf} ref={lauf} aria-live="polite">
-            {leer && <div className={s.start}><span className={s.gruss}><NelloFigur hoehe={112} winkt={winkt} /><span data-an={winkt || undefined}><NelloSeide size={52} rede={winkt ? 1 : 0} dauer={winkt ? 2400 : 0} /></span></span><h2>{x.hallo}</h2></div>}
+            {leer && <div className={s.start}><span className={s.gruss}><span><NelloSeide size={232} rede={winkt ? 1 : 0} dauer={winkt ? 2400 : 0} /></span><NelloFigur hoehe={124} winkt={winkt} /></span><h2>{x.hallo}</h2></div>}
             {frisch && <div className={`${s.start} ${s.brief}`} key={wer}><Gesicht wer={wer} size={92} punkt={da} /><h2>{x.schreib.replace("{name}", TEAM[wer].vor)}</h2><p>{x.wann}</p></div>}
             {!frisch && blasen.map((b) => <p key={b.id} className={b.von === "du" ? s.du : s.er}>{b.von === "du" ? b.text : <Worte text={b.text} />}</p>)}
             {denkt && <div className={s.denkt}><NelloDenkt text={x.sucht} /></div>}

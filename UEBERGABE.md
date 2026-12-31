@@ -5,11 +5,21 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
-## Stand 31.12., vormittags (alle öffentlichen Unterseiten im neuen Stil; NICHT live)
+## Stand 31.12., nachmittags (Website ist LIVE; zweite Runde liegt auf main, noch nicht live)
+
+- **Live seit 31.12.** auf stundello.com (`dpl_CGTcL27JBCqyuX2gdL5x45KaPV3A`, sw v536). Stefans Freigabe galt für genau einen Build und ist verbraucht, die Sperre ist wieder zu. Jede weitere Auslieferung braucht ein neues Ja von ihm, dann `bash scripts/live.sh --sperre-auf`.
+- **Altes Anfrage-Fenster ist raus** (`site/Anfrage.tsx`). Es hat jeden Link auf `/kontakt` abgefangen, die neue Kontaktseite war dadurch nie zu sehen (Stefan: „sieht Kacke aus"). Alle Kontakt-Links gehen jetzt auf `/kontakt`, `?thema=` wählt das Anliegen vor.
+- **Auf- und Zuklappen** (`src/lib/falten.ts`): es bewegt sich nur die Höhe, in einem Zug, beide Richtungen gleich. **Nie die Seite nachschieben** (`scrollBy` in der Bewegung hat am iPhone geruckelt). Untereinander ist jedes Feld ein eigenes Kästchen und die anderen bleiben, wie sie sind; am Rechner ist genau eins offen (`Aufklappen.tsx`). Die Häkchen sind echte Kästchen, weil React den Typ eines Knopfes nach jedem Klick zurücksetzt. `<details>` klappt überall weich, `Falten.tsx` steht einmal im Fuß.
+- **Einladungs-Code** (`CodeFenster.tsx`): ein Fenster für Handy (Karte über der Tastatur) und Rechner (unter dem Kopf rechts), ruhige Schrift, prüft beim Tippen über `/api/code-check`.
+- **Begrüßung im Chat:** die blaue Welle liegt groß direkt hinter Nello, wie auf der KI-Seite.
+- **Letzte alte Seiten umgebaut:** `/einladung/<Token>` und `/verbinden` stehen im Rahmen der Anmeldung (`NeuRahmen.tsx`, Teile in `NeuFelder.tsx`), `/pruefen` auf der Bühne, dazu eine eigene Seite für falsche Adressen (`NichtDa.tsx`; `not-found.tsx` darf nur den Lader enthalten, sonst reist der Inhalt mit jeder Seite mit). Schnittstellen und Abläufe sind unverändert.
+- **Offen:** zweite Runde live stellen (Stefans Ja nötig); Schlüssel für Google und Apple fehlen in Vercel, bis dahin zeigt die Anmeldung nur den Code per Mail.
+
+## Stand 31.12., vormittags (alle öffentlichen Unterseiten im neuen Stil)
 
 - **Alle Unterseiten der Website** liegen unter ihren echten Adressen im neuen Stil: preise, garantie, faq, konnektoren, sicherheit, vergleich, daten, ablauf, marktplatz, berufe, reinigung, gebaeudereinigung, wechsel, unternehmen, kontakt, download, newsletter, stundenzettel, feiertage, konto-loeschen, impressum, agb, datenschutz, blog (mit Beiträgen und Städten), docs (mit Kollektionen und Artikeln). Metadaten, strukturierte Daten, Anker und Schnittstellen sind geblieben. `/neu/x` leitet auf `/x` weiter.
 - **Baukasten:** `src/components/neu/Seite.tsx` (Kopf, Bühne, Abschnitt, Karten, Fragen), `Film.tsx` (Szenen mit Reitern statt klebender Scrollstrecken), `Lesen.tsx` (Verzeichnis, Lesespalte, Bilder, Beitragskarten). Jede Seite hat ihre eigene Szene: Rechner für den Preis, Prüfkette zum Kaputtmachen, Schieber alt/neu, Datenweg mit Schalter, Scheibe zum Wischen, Marktplatz mit Karte, Umzug aus Excel, Stundenzettel zum Ausfüllen, Feiertage nach Bundesland.
-- **Formulare:** Kontakt und Support gehen an `/api/leads`, Newsletter an `/api/newsletter`, wie bisher. Links auf `/kontakt` öffnen weiter das Fenster „Anfrage"; wer die Adresse direkt aufruft, bekommt das Formular auf der Seite. `/kontakt?thema=wechsel-check` wählt das Anliegen vor.
+- **Formulare:** Kontakt und Support gehen an `/api/leads`, Newsletter an `/api/newsletter`, wie bisher. `/kontakt?thema=wechsel-check` wählt das Anliegen vor.
 - **Drucken** (`Zettel.tsx`): die alten Druckregeln der Website blenden alles außer `.szt-blatt` aus, die Klasse muss am Blatt bleiben. Muss auf eine Seite A4 passen, auch mit 31 Tagen.
 - **Regel (Stefan, 31.12.): Bilder von Stefan und Ramon nie groß und nie als gemeinsames Foto.** Immer klein und jeder für sich, am Handy und am Rechner nebeneinander. `/unternehmen`: kleine Ausweise am Band (`Ausweise.tsx`, pendeln beim Scrollen und Antippen). `/kontakt` und Chat: `Gesicht.tsx`, runde Ausschnitte `public/images/gesicht-*.webp`; der grüne Punkt leuchtet nur werktags 8 bis 18 Uhr deutscher Zeit.
 - **Chat mit einem Menschen:** „Mit jemandem aus dem Team schreiben" oder die Kacheln auf `/kontakt` (Ereignis `neu-chat` mit `{ wer }`). Oben steht dann die Person statt Nello. Nachricht, Name und Kontakt gehen an `/api/leads`, die Notiz beginnt mit „An Ramon: …". Es ist kein Live-Chat, das sagen die Texte auch so.

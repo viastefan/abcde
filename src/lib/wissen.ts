@@ -180,7 +180,7 @@ export const ARTICLES: Article[] = [
       { h: "Wenn es zur Adresse schon ein Konto gibt", p: "Der Code aus der Einladung legt nur neue Konten an. Gibt es zur Adresse schon ein Konto, meldet er dort niemanden an. Stattdessen geht ein normaler Anmelde-Code raus, der 5 Minuten gilt. Erst damit tritt die Person bei. So öffnet ein Code, der tagelang im Postfach liegt, kein bestehendes Konto." },
       { h: "Wenn der Code nicht zur Hand ist", p: "Unter dem Feld steht „Kein Code zur Hand? Code per Mail“. Darüber meldet sich die Person mit ihrer E-Mail-Adresse an, so wie bisher. Wurde der Code zu oft falsch eingegeben, gilt er nicht mehr. Dann hilft derselbe Weg, oder du sendest die Einladung erneut." },
       { p: "In Stundello lädst du dein Team per E-Mail oder per Link ein. Nach dem Beitritt sehen die Putzfeen ihre Schichten und Aufgaben in der App und starten ihre Schicht am Objekt." },
-      { link: { label: "Hilfe: Mit Code beitreten", url: "https://www.stundello.de/docs/mit-code-beitreten" } },
+      { link: { label: "Hilfe: Mit Code beitreten", url: "https://stundello.com/docs/mit-code-beitreten" } },
     ],
   },
   {
@@ -207,7 +207,7 @@ export const ARTICLES: Article[] = [
       { h: "Wo du den Bereich findest", p: "Im Browser steht „Beanstandungen“ im Bereich Objekte. In der iPhone-App liegt der Bereich im Schnellzugriff und in der Übersicht der Leitung, in der Android-App ebenfalls im Schnellzugriff. Alle drei greifen auf dieselbe Liste zu. Was am Handy gemeldet wird, steht auch am Desktop." },
       { h: "Was du deinem Team sagen kannst", list: ["Eine Beanstandung ist kein Vorwurf. Sie hält fest, was nachzubessern ist, damit es nicht untergeht.", "Ein Foto spart die Rückfrage. In die Rückmeldung gehört kurz, was gemacht wurde.", "Erst auf „Erledigt“ stellen, wenn es wirklich erledigt ist. Die Leitung sieht den Wechsel."] },
       { p: "In Stundello haben die Putzfeen ihre Objekte und Aufgaben in der App. Mit den Beanstandungen steht jetzt auch dort, was nachzubessern ist, wer es übernimmt und wann es erledigt wurde." },
-      { link: { label: "Objekte, Aufgaben und Kontrolle: alle Funktionen im Überblick", url: "https://www.stundello.de/funktionen" } },
+      { link: { label: "Objekte, Aufgaben und Kontrolle: alle Funktionen im Überblick", url: "https://stundello.com/funktionen" } },
     ],
   },
   {
@@ -221,7 +221,7 @@ export const ARTICLES: Article[] = [
       { h: "Was gleich bleibt", list: ["Der Live-Standort läuft nur während der Schicht. Mit dem Beenden wird er gelöscht.", "Gespeichert ist immer nur die letzte Position, kein Verlauf.", "Übertragen wird er derzeit, solange Stundello im Browser geöffnet ist.", "Ohne Zustimmung bleibt es bei einem Punkt beim Start und einem beim Ende."] },
       { h: "Was du deinem Team sagen kannst", list: ["Der Live-Standort ist freiwillig und lässt sich jederzeit wieder ausschalten.", "Er zeigt der Leitung, ob du am Objekt bist, und endet mit der Schicht.", "Musst du während der Schicht weg, etwa zum Lager: kurz Bescheid geben. Dann erklärt sich der Hinweis von selbst."] },
       { p: "In Stundello starten und beenden die Putzfeen ihre Schicht mit einem Klick am Einsatzort. Die Leitung sieht auf der Team-Seite, wer gerade arbeitet und in welchem Objekt, und die Zeiten stehen danach im Stundenzettel." },
-      { link: { label: "Start, Standort und Zeiten: alle Funktionen im Überblick", url: "https://www.stundello.de/funktionen" } },
+      { link: { label: "Start, Standort und Zeiten: alle Funktionen im Überblick", url: "https://stundello.com/funktionen" } },
     ],
   },
   {
@@ -235,7 +235,7 @@ export const ARTICLES: Article[] = [
       { h: "Was gleich bleibt", list: ["Erfasst wird ein Punkt beim Start und einer beim Ende, kein Verlauf.", "Dazwischen, in Pausen und nach Feierabend zählt der Standort nicht.", "Die Prüfung nennt nur die Entfernung zum Objekt.", "Vor dem Start fragt Stundello weiter kurz nach, für welches Objekt die Zeit läuft."] },
       { h: "Was du deinem Team sagen kannst", list: ["Stundello braucht den Standort nur in dem Moment, in dem die Schicht startet oder endet.", "Wer ihn abgelehnt hat, erlaubt ihn einmal in den Einstellungen des Handys.", "Wer unsicher ist, liest den Hinweis in der App. Dort steht, was erfasst wird und was nicht."] },
       { p: "In Stundello starten und beenden die Putzfeen ihre Schicht mit einem Klick am Einsatzort. Zeit und Standort stehen danach im Protokoll und im Stundenzettel, und du siehst am selben Tag, wer wann in welchem Objekt war." },
-      { link: { label: "Start, Standort und Zeiten: alle Funktionen im Überblick", url: "https://www.stundello.de/funktionen" } },
+      { link: { label: "Start, Standort und Zeiten: alle Funktionen im Überblick", url: "https://stundello.com/funktionen" } },
     ],
   },
   {
@@ -249,7 +249,7 @@ export const ARTICLES: Article[] = [
       { h: "Was gleich bleibt", list: ["Der Standort wird nur im Moment des Starts erfasst, nicht dauerhaft.", "„Woanders starten“ bleibt für den Fall, dass heute ein anderes Objekt dran ist.", "Wer den Start vergessen hat, trägt die Zeit nach. Passt sie zum Plan, steht sie im Stundenzettel. Weicht sie ab, entscheidet die Leitung."] },
       { h: "Was du deinem Team sagen kannst", list: ["Erst am Objekt ankommen, dann starten.", "Den Namen im Pop-up lesen. Er zeigt, für welches Objekt die Zeit läuft.", "Stimmt das Objekt nicht: abbrechen und „Woanders starten“ wählen."] },
       { p: "In Stundello starten und beenden die Putzfeen ihre Schicht mit einem Klick am Einsatzort. Pausen stehen als eigene Zeile im Stundenzettel, und du siehst am selben Tag, wer wann in welchem Objekt war." },
-      { link: { label: "Start und Zeiten: alle Funktionen im Überblick", url: "https://www.stundello.de/funktionen" } },
+      { link: { label: "Start und Zeiten: alle Funktionen im Überblick", url: "https://stundello.com/funktionen" } },
     ],
   },
   {

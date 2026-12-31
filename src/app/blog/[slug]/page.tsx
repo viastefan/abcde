@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/siteurl";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -31,7 +32,7 @@ export default async function ArticlePage({ params }: P) {
   const kapitel = a.body.map((b, i) => (b.h ? { id: `abschnitt-${i}`, h: b.h } : null)).filter((x): x is { id: string; h: string } => !!x);
   const mitInhalt = kapitel.length >= 3;
   // Teilen (Stefan, 25.12.2026, Vorbild Superchat): vier ruhige Knöpfe, nur Links, kein Skript eines Netzwerks.
-  const adresse = encodeURIComponent(`https://www.stundello.de/blog/${a.slug}`);
+  const adresse = encodeURIComponent(`${SITE_URL}/blog/${a.slug}`);
   const titel = encodeURIComponent(a.title);
   const teilen = (
     <div className={s.teilen} aria-label="Beitrag teilen">

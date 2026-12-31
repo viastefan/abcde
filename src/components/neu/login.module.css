@@ -78,3 +78,13 @@
 @media (prefers-reduced-motion: no-preference) { .rechts .saetze span { opacity: 0; animation: satz 25s calc(var(--i) * 5s) infinite both; } }
 @keyframes satz { 0% { opacity: 0; transform: translateY(.35em); filter: blur(6px); } 3.5%, 18.5% { opacity: 1; transform: none; filter: none; } 21.5%, 100% { opacity: 0; transform: translateY(-.3em); filter: blur(6px); } }
 @media (max-width: 820px) { .marke.marke { margin: -3px 0 0 -1px; } .marke.marke :global(.wordmark) { font-size: 16.5px !important; } }
+
+/* ===== 31.12.2026: Einladung und KI verbinden stehen im selben Rahmen (NeuRahmen.tsx). ===== */
+.form .haupt { align-self: stretch; box-sizing: border-box; display: grid; place-items: center; min-height: 36px; margin-top: 8px; padding: 6px 18px; border-radius: 99px; background: var(--taste); color: #fff; font-size: 14px; font-weight: 580; text-align: center; overflow-wrap: anywhere; transition: background .2s; } .form .haupt:hover { background: var(--taste-2); text-decoration: none; }
+.form > button { padding-inline: 18px; } .form .still { background: none; color: var(--leise); font-weight: 480; } .form .still:hover { background: #f3f4f8; }
+.hinweis + .hinweis { margin-top: -8px; } .zeile { margin: 20px 4px 10px; font-size: 14px; line-height: 1.4; color: var(--leise); } .klein { margin: 20px 4px 0; font-size: 14px; line-height: 1.5; color: #85858d; text-wrap: pretty; }
+.laedt, .warten { display: grid; place-items: center; } .warten { min-height: 100svh; background: #fff; }
+.paar { display: flex; margin-bottom: 22px; } .paar i { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 17px; background: linear-gradient(#fff, #fbfbfc); box-shadow: 0 0 0 .5px rgb(20 20 24 / .07), 0 1px 2px rgb(20 20 24 / .08), 0 12px 22px -12px rgb(20 20 24 / .25); font-style: normal; color: var(--taste); } .paar i:not(:last-child) { color: var(--tinte); } .paar i + i { margin-left: -8px; } .paar :global(.s-flach) { width: auto; height: 27px; }
+.punkte { display: grid; gap: 6px; list-style: none; margin: 0 0 16px; padding: 0; } .punkte li { padding: 13px 18px 14px; border-radius: 18px; background: #f3f4f8; font-size: 15px; line-height: 1.4; letter-spacing: -.02em; color: #44444b; text-wrap: pretty; }
+.ziel { margin: 0 4px 10px; font-size: 14px; line-height: 1.5; color: var(--leise); text-wrap: pretty; } .ziel[data-warnt] { margin-inline: 0; padding: 13px 18px 14px; border-radius: 18px; background: #fff3e2; color: #7a4a06; }
+@media (max-width: 860px) { .links > .form { margin-block: auto; } }
