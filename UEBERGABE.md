@@ -5,6 +5,17 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., 21 Uhr: App, Arbeit der 20 Tester zusammengeführt (auf main, NICHT live)
+
+- Die 20 Tester (Auftrag 14:29) liefen gegen 15:15 ins Nutzungslimit. Ihre Arbeit ist vollständig zusammengeführt, alle drei Apps bauen. Berichte (`docs/test-2026-12-31/`) hat keiner mehr geschrieben.
+- **Neu durch sie:** Start, Pause und Ende ohne Netz (iPhone `Core`, Android `core/ShiftQueue.kt`, Server `lib/shift-offline`), Abschnitte auf „Heute" anpinnen und verschieben (`Views/HomeBoard.swift`), Hinweise vor dem Speichern eines Einsatzes, zurückgeschickte Zeit korrigieren (`lib/time-fix`), Gedächtnis von Nello (`lib/nello-memory`), Krankheit nie ans Modell in allen Sprachen (`lib/ai/health.ts`), Konto löschen (`lib/konto-loeschen`), Räder auf Android.
+- **Lokal fertig bauen geht jetzt:** `NEXT_FONT_GOOGLE_MOCKED_RESPONSES=<Datei>.js npx next build` (die Datei gibt für jede Adresse eine `@font-face`-Regel zurück), danach `npx next start`. Viel schneller und stabiler für die Prüfskripte als `next dev`.
+- **Prüfskripte:** alle in `scripts/` laufen grün gegen einen Server mit `SCHIFTA_OTP_DEV_ECHO=1 SCHIFTA_RATELIMIT_MULTIPLIER=1000 SCHIFTA_DATA_BACKEND=file SCHIFTA_DATA_DIR=… CRON_SECRET=…`, dazu `BASE`, `DATA`, `E2E_DATA_DIR`. Skripte mit `src/lib/taskicons` brauchen `NODE_OPTIONS="--require <Datei>"` mit `globalThis.React = require("react")`. `anfragen-check` braucht einen eigenen Server ohne Bremsen-Faktor und mit VAPID-Schlüsseln (steht im Kopf), heute nicht gelaufen.
+- **Klick-Prüfung** (`KlickTest` iPhone und Android) findet jetzt zurück und macht weiter. Android: 275 Tasten, 123 Bildschirme, kein Absturz, keine Sackgasse.
+- **Web-Bereiche in der Android-App:** Farbe über `scripts/app-blau.cjs` (setzt beim Bauen Platzhalter `--bb` ein) und `styles/embed.css`. Neue feste `#4b9bf0` in App-Dateien bekommen den Platzhalter von selbst.
+- **Feiertage:** „Bayern ohne 15. August" (`BY-N`) und „Bayern, Stadt Augsburg" (`BY-A`) sind wählbar (`lib/region.ts`, `choicesOf`). Offen: Feiertage je Objekt in einem anderen Bundesland.
+- **Stefan entscheidet:** Zeit-Nachträge, die zum Plan passen, gibt die Prüfung ab Werk selbst frei (`DEFAULT_AUTOMATIONS.correctionAutoCheck`); Fahrzeit wird beim Lohn abgezogen (3.3); was in Free wirklich gesperrt ist (12.2).
+
 ## Stand 31.12., 14:30 Uhr: Desktop-App für Mac und Windows (auf main, noch nicht freigegeben)
 
 - Ordner `desktop/`, Version 1.1.0, neu geschrieben: Mitteilungen vom System (fragt alle 75 Sekunden `/api/notifications`, Web-Push geht in Electron nicht), Zahl am Symbol, deutsches Menü mit Kürzeln (nutzt das Ereignis `schifta:go`), gemerktes Fenster, Offline-Seite im neuen Aussehen, Stripe-Kasse im Fenster, alles andere Fremde im Browser, `stundello://`-Links. Am Mac rückt die Seitenleiste für die drei Fensterknöpfe (`MAC_STIL` in main.js, hängt an `aside.sticky`, `login_links`, `data-neu-kopf`: ändert sich das in der Web-App, dort nachziehen).
