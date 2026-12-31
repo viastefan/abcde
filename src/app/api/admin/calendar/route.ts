@@ -83,6 +83,8 @@ export async function GET(req: Request) {
         planId: e.planId,
         seriesId: e.seriesId,
         demandId: e.demandId,
+        // Absage oder neue Zeit angefragt: das zeigt der Plan der Leitung in Gelb.
+        request: e.request,
       }));
     const shifts = worked
       .filter((s) => {

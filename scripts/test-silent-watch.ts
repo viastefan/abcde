@@ -4,7 +4,9 @@ const e = (o: any) => ({ id: "e1", userEmail: "a@b.de", date: "2026-12-21", star
 const s = (o: any) => ({ id: "s1", userEmail: "a@b.de", status: "running", startAt: "2026-12-21T16:00:00Z", label: "Praxis", ...o });
 const t = (n: string, got: any, want: string) => console.log(JSON.stringify(got.map((h: any) => h.kind)) === want ? "PASS" : "FAIL", n, JSON.stringify(got.map((h: any) => h.kind)));
 t("30 Min zu spät, keine Schicht → nicht angetreten", watchDecisions(now, [e({})], []), '["noshow"]');
-t("10 Min zu spät → still", watchDecisions({ ...now, minutes: 17 * 60 + 10 }, [e({})], []), "[]");
+t("3 Min zu spät → still", watchDecisions({ ...now, minutes: 17 * 60 + 3 }, [e({})], []), "[]");
+t("10 Min zu spät → Erinnerung an die Person", watchDecisions({ ...now, minutes: 17 * 60 + 10 }, [e({})], []), '["nudge"]');
+t("Absage läuft → still", watchDecisions(now, [e({ request: { id: "r", kind: "absage", status: "offen", createdAt: "" } })], []), "[]");
 t("2 h zu spät → still (Fenster vorbei)", watchDecisions({ ...now, minutes: 19 * 60 }, [e({})], []), "[]");
 t("arbeitet gerade → still", watchDecisions(now, [e({})], [s({})]), "[]");
 t("heute früh gearbeitet (vor 5 h beendet), neue Schicht nicht begonnen → nicht angetreten", watchDecisions(now, [e({})], [s({ status: "done", startAt: "2026-12-21T09:00:00Z" })]), '["noshow"]');
