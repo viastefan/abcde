@@ -6,7 +6,7 @@ const NELLO = `<div class="${s.nello}"><img src="/media/nello/hand.webp" alt="" 
 
 /** Nello: eine Frage, drei Leute, eine Antwort. */
 export const nello: Bau = ({ kern, x, hoch }) => {
-  const m = hoch ? 0.86 : 1, y0 = hoch ? -70 : -44, W = hoch ? 118 : 164, PL = hoch ? 536 : 840;
+  const m = hoch ? 0.838 : 1, y0 = hoch ? -70 : -44, W = hoch ? 118 : 164, PL = hoch ? 536 : 840;
   const e = bau(kern, {
     huelle: `<div class="${s.huelle}" data-h style="overflow:hidden"><div style="padding:12px"><div class="${s.eingabe}">${S}<path d="M12 5v14M5 12h14"/></svg><span><em data-tipp style="font-style:normal"></em><u data-strich></u></span><i data-los>${S}<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></i></div></div><div style="padding:14px 34px 16px"><span class="${s.denkt}" data-denkt>${roh(x.schaut)}</span></div><div style="display:grid;gap:10px;padding:0 12px 14px">${([["Marco", x.nein1], ["Anna", x.nein2], ["Lena", x.ja]] as const).map(([n, g], i) => `<div class="${s.reihe}" data-r${i === 2 ? " data-ja" : ""}>${kopf(n, 58)}<b>${n}</b><small>${roh(g)}</small>${i === 2 ? `<span data-ok>${haken(42)}</span>` : ""}</div>`).join("")}</div></div>`,
     kreis: `<div class="${s.kreis}" style="background:#f4f7fd"></div>`,
@@ -62,7 +62,7 @@ export const schicht: Bau = ({ kern, hinten, x, hoch }) => {
       const zu = teil(t, 6.0, 6.7, weich), auf = teil(t, 14.35, 15, weich), bild = t < 10 ? 1 - zu : auf;
       stil(hinten, "opacity", bild.toFixed(3)); stil(foto, "transform", `scale(${(1.06 + 0.09 * Math.min(1, t / 6.7) + (t > 10 ? -0.09 : 0) + 0.3 * zu * (t < 10 ? 1 : 0)).toFixed(4)})`); stil(foto, "filter", `blur(${bahn(t, [[0, 0], [1.9, 0], [2.7, 9], [4.1, 9], [5, 0]]).toFixed(1)}px)`);
       const X = hoch ? 0 : 205, an = teil(t, 0.1, 1.5), nah = bahn(t, [[1.9, 0], [2.85, 1, weich], [4.15, 1], [5.05, 0, weich]]), zweit = teil(t, 4.15, 5.1, weich), geht = teil(t, 5.85, 6.55, ein), Z = hoch ? 1.62 : 1.95, wieder = teil(t, 11.5, 12.7), raus = teil(t, 14.2, 14.85, ein);
-      if (t < 8) setz(e.tel, { x: (X * (1 - zweit) - (hoch ? 0 : 215) * zweit) * (1 - nah) + (1 - an) * 330 - geht * 620, y: (y0 + 46 + (hoch ? 70 : 0)) * (1 - nah) - 23 * Z * nah + (1 - an) * 420, rx: (10 + (1 - an) * 26) * (1 - nah), ry: ((-24 + 48 * zweit) - (1 - an) * 40) * (1 - nah) + geht * 60, rz: ((5 - 9 * zweit) + (1 - an) * 14) * (1 - nah), s: (hoch ? 0.94 : 0.98) * (1 - nah) + Z * nah });
+      if (t < 8) setz(e.tel, { x: (X * (1 - zweit) - (hoch ? 0 : 215) * zweit) * (1 - nah) + (1 - an) * 330, y: (y0 + 46 + (hoch ? 70 : 0)) * (1 - nah) - 23 * Z * nah + (1 - an) * 420 + geht * 760, /* geht nach unten: links steht der Name */ rx: (10 + (1 - an) * 26) * (1 - nah), ry: ((-24 + 48 * zweit) - (1 - an) * 40) * (1 - nah) + geht * 30, rz: ((5 - 9 * zweit) + (1 - an) * 14) * (1 - nah), s: (hoch ? 0.94 : 0.98) * (1 - nah) + Z * nah });
       else setz(e.tel, { x: hoch ? 0 : 10, y: (hoch ? 60 : 88) + (1 - wieder) * 640 + raus * 700, rx: 14 - 10 * wieder, ry: -30 + 44 * teil(t, 11.5, 14.6, gerade), rz: 5 - 8 * teil(t, 11.5, 14.6, gerade), s: hoch ? 1.02 : 1.14, o: t > 11.4 ? 1 : 0 });
       schirm(e.tel, t > 8 ? 1 : teil(t, 3.55, 4.15, weich), bahn(t, [[0, 0], [1.9, 1, gerade], [4, 0], [6.4, 1, gerade], [11.5, 0], [14.6, 1, gerade]]));
       setz(e.tipp, { x: 60, y: 8 + (1 - teil(t, 2.75, 3.15)) * 120, s: bahn(t, [[2.7, 1], [3.2, 1], [3.36, 0.72], [3.6, 1]]), o: da(t, 2.75, 3.05, 3.5, 3.75) });
