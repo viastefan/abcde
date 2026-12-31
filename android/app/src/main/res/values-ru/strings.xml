@@ -698,4 +698,10 @@
     <string name="leave_text">Страница откроется в браузере:</string>
     <string name="leave_go">Далее</string>
     <string name="did_you_mean">Вы имели в виду %1$s?</string>
+    <string name="plan_cancel">Отменить %1$s</string>
+    <string name="plan_cancel_ask">Отменить %1$s?</string>
+    <string name="plan_cancel_text">Отмена действует для всей фирмы. Оплаченный период идёт до конца, больше ничего не списывается. Затем для вас и всей команды действует Free.</string>
+    <string name="plan_cancel_go">Отменить</string>
+    <string name="plan_cancelled_end">Отменено. Тариф действует до конца оплаченного периода.</string>
+    <string name="plan_cancelled_now">Отменено. Теперь действует Free.</string>
 </resources>

@@ -1157,6 +1157,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Kündigen in der App (Stefan, 30.12.2026, 03:01): derselbe Weg wie im Web, nur für die Inhaberin. */
+    fun cancelPlan() {
+        viewModelScope.launch {
+            runCatching { api.cancelPlan() }
+                .onSuccess { ends -> _messages.trySend(UiText.Res(if (ends) R.string.plan_cancelled_end else R.string.plan_cancelled_now)) }
+                .onFailure { _messages.trySend(it.toUiText()) }
+            company.refresh()
+        }
+    }
+
     fun say(text: UiText) {
         _messages.trySend(text)
     }

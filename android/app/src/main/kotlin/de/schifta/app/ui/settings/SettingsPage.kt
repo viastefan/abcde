@@ -17,6 +17,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -273,6 +274,22 @@ fun SettingsPage(
             color = c.soft,
             modifier = Modifier.padding(horizontal = 20.dp),
         )
+        // Kündigen in der App: nur die Inhaberin einer Firma mit Plus oder Ultra (Stefan, 30.12.2026, 03:01).
+        val firmNow = vm.company.data.collectAsStateWithLifecycle().value
+        val paid = firmNow?.company?.tarif?.takeIf { it == "team" || it == "ultra" }
+        var askCancel by remember { mutableStateOf(false) }
+        if (firmNow?.isOwner == true && paid != null && me.isLead) {
+            val planName = if (paid == "ultra") "Ultra" else "Plus"
+            VSpace(14.dp)
+            RowGroup { NavRow(stringResource(R.string.plan_cancel, planName), { askCancel = true }) }
+            if (askCancel) AlertDialog(
+                onDismissRequest = { askCancel = false }, containerColor = c.card,
+                title = { Text(stringResource(R.string.plan_cancel_ask, planName), color = c.ink) },
+                text = { Text(stringResource(R.string.plan_cancel_text), color = c.soft) },
+                confirmButton = { TextKey(stringResource(R.string.plan_cancel_go), { askCancel = false; vm.cancelPlan() }, color = c.danger) },
+                dismissButton = { TextKey(stringResource(R.string.cancel), { askCancel = false }) },
+            )
+        }
         VSpace(14.dp)
         RowGroup {
             NavRow(

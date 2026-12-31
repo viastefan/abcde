@@ -682,4 +682,10 @@
     <string name="leave_text">Die Seite öffnet sich im Browser:</string>
     <string name="leave_go">Weiter</string>
     <string name="did_you_mean">Meinst du %1$s?</string>
+    <string name="plan_cancel">%1$s kündigen</string>
+    <string name="plan_cancel_ask">%1$s kündigen?</string>
+    <string name="plan_cancel_text">Die Kündigung gilt für die ganze Firma. Ein bezahlter Zeitraum läuft noch bis zu seinem Ende, es wird nichts mehr abgebucht. Danach gilt Free für dich und dein ganzes Team.</string>
+    <string name="plan_cancel_go">Kündigen</string>
+    <string name="plan_cancelled_end">Gekündigt. Dein Tarif läuft bis zum Ende des bezahlten Zeitraums.</string>
+    <string name="plan_cancelled_now">Gekündigt. Ab jetzt gilt Free.</string>
 </resources>
