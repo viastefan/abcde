@@ -3384,3 +3384,7 @@
 "Bundesweit" = "على مستوى البلاد";
 "„%@“ eintragen" = "أدخل «%@»";
 "Aus der Liste wählen" = "اختر من القائمة";
+"Ich frage, bevor etwas rausgeht." = "أسأل قبل أن يُرسل أي شيء.";
+"Sprachmodell nutzen" = "استخدام النموذج اللغوي";
+"Was heißt das?" = "ماذا يعني ذلك؟";
+"Bei Warnungen fragt Nello trotzdem. Gilt nur auf diesem Gerät." = "عند وجود تحذير يسأل Nello على أي حال. يسري على هذا الجهاز فقط.";

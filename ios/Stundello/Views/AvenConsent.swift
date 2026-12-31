@@ -8,32 +8,41 @@ private var consentText: String {
 /// Erst fragen, dann schicken (16.12.2026): einmal erlauben, bevor das Sprachmodell etwas bekommt.
 struct AvenConsentCard: View {
     let done: (Bool) -> Void
+    /// Im Blatt: ohne eigene Karte darum.
+    var bare = false
+    /// Die Erlaubnis steht schon: nur der Satz, keine Tasten.
+    var readOnly = false
     @EnvironmentObject private var state: AppState
     @State private var busy = false
     @State private var problem: String?
 
     var body: some View {
+        if bare { core } else { core.padding(22).cardGround(26) }
+    }
+
+    private var core: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(T("Darf Nello mitdenken?")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+            Text(readOnly ? T("Nello und Sprachmodell") : T("Darf Nello mitdenken?")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
             Text(consentText).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
             Link(T("Datenschutz lesen"), destination: AppConfig.privacyURL).font(Typo.strong).foregroundStyle(Palette.link)
                 .frame(minHeight: 44)
             if let problem { Text(problem).font(Typo.strong).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true) }
-            HStack(spacing: 10) {
-                Button { allow() } label: {
-                    Group {
-                        if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(T("Erlauben")).font(Typo.strong).foregroundStyle(Palette.keyGlyph) }
+            if !readOnly {
+                HStack(spacing: 10) {
+                    Button { allow() } label: {
+                        Group {
+                            if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(T("Erlauben")).font(Typo.strong).foregroundStyle(Palette.keyGlyph) }
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
                     }
-                    .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
+                    Button { Haptics.tap(); done(false) } label: {
+                        Text(T("Nicht jetzt")).font(Typo.strong).foregroundStyle(Palette.soft).padding(.horizontal, 16).frame(minHeight: 52)
+                    }
                 }
-                Button { Haptics.tap(); done(false) } label: {
-                    Text(T("Nicht jetzt")).font(Typo.strong).foregroundStyle(Palette.soft).padding(.horizontal, 16).frame(minHeight: 52)
-                }
+                .buttonStyle(PressStyle()).disabled(busy)
             }
-            .buttonStyle(PressStyle()).disabled(busy)
         }
-        .padding(22).frame(maxWidth: .infinity, alignment: .leading)
-        .cardGround(26)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func allow() {
@@ -53,28 +62,52 @@ struct AvenConsentCard: View {
 
 /// Derselbe Schalter in „Mehr", damit man die Erlaubnis jederzeit zurücknehmen kann.
 struct AvenConsentToggle: View {
+    /// Kurz (Stefan, 31.12.2026, 02:10: „viel zu viel Text"): nur der Schalter. Der Satz steht im Blatt, das beim Einschalten
+    /// und hinter „Was heißt das?" aufgeht. Eingeschaltet wird erst dort, mit dem Satz vor Augen.
+    var brief = false
     @EnvironmentObject private var state: AppState
     @State private var on = false
     @State private var loaded = false
+    @State private var telling = false
+    @State private var tall: CGFloat = 300
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: brief ? 0 : 8) {
             Toggle(isOn: Binding(get: { on }, set: { set($0) })) {
                 HStack(spacing: 14) {
                     Image("i3d-kontrolle").resizable().scaledToFit().frame(width: 30, height: 30)
-                    Text(T("Nello darf das Sprachmodell nutzen")).font(Typo.row).foregroundStyle(Palette.ink)
+                    Text(brief ? T("Sprachmodell nutzen") : T("Nello darf das Sprachmodell nutzen")).font(Typo.row).foregroundStyle(Palette.ink)
                 }
             }
             .tint(Palette.switchOn).disabled(!loaded)
-            Text(consentText).font(Typo.rowSmall).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+            if brief {
+                Button { Haptics.tap(); telling = true } label: {
+                    Text(T("Was heißt das?")).font(Typo.rowSmall).foregroundStyle(Palette.link).frame(minHeight: 40).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain).padding(.leading, 44)
+            } else {
+                Text(consentText).font(Typo.rowSmall).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+            }
         }
-        .padding(.horizontal, 12).padding(.vertical, 12)
+        .padding(.horizontal, 12).padding(.top, 12).padding(.bottom, brief ? 2 : 12)
         .task {
             if let p: PrivacyOverview = try? await state.api.get("api/privacy") { on = p.aiConsentAt != nil; loaded = true }
+        }
+        .sheet(isPresented: $telling) {
+            AvenConsentCard(done: { yes in
+                if yes { on = true }
+                telling = false
+            }, bare: true, readOnly: on)
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 14).padding(.bottom, 20)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { tall = $0 }
+            .frame(maxHeight: .infinity, alignment: .top)
+            .sheetGround().presentationDetents([.height(tall + Metrics.gripSpace)]).schiftaSheet()
         }
     }
 
     private func set(_ value: Bool) {
+        // Kurze Form: eingeschaltet wird im Blatt, dort steht, was das Sprachmodell bekommt.
+        if brief, value { Haptics.tap(); telling = true; return }
         let before = on
         on = value
         Haptics.select()
@@ -120,42 +153,40 @@ enum NelloFree {
 struct NelloModelPage: View {
     @EnvironmentObject private var state: AppState
     @State private var free = NelloFree.on
+    @State private var cheer = 0
 
     private var deeds: [NelloFree.Deed] { NelloFree.deeds.filter { !$0.leadOnly || state.lens == .admin } }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                HStack(spacing: 14) {
-                    AvenIris(size: 54, mood: .idle, morphs: false).frame(width: 60, height: 60)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(T("Das darf Nello")).font(.pt(24, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
-                        Text(T("Nello bereitet vor und fragt, bevor etwas rausgeht. Was ohne Nachfrage laufen darf, bestimmst du.")).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
-                    }
+                // Figur statt Erklärtext (Stefan, 31.12.2026, 02:10): ein Satz, der Rest steht hinter „Was heißt das?".
+                VStack(spacing: 8) {
+                    NelloFigure(size: 148, cheer: cheer)
+                    Text(T("Ich frage, bevor etwas rausgeht.")).font(Typo.body).foregroundStyle(Palette.soft).multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                Card(padding: 8) { AvenConsentToggle() }
+                .frame(maxWidth: .infinity)
+                Card(padding: 8) { AvenConsentToggle(brief: true) }
                 VStack(alignment: .leading, spacing: 10) {
                     Text(T("Ohne Nachfrage")).sectionHead()
                     VStack(spacing: 0) {
                         ForEach(deeds) { d in
                             Toggle(isOn: Binding(get: { free.contains(d.id) }, set: { on in
                                 Haptics.select()
-                                if on { free.insert(d.id) } else { free.remove(d.id) }
+                                if on { free.insert(d.id); cheer += 1 } else { free.remove(d.id) }
                                 NelloFree.on = free
                             })) {
                                 HStack(spacing: 14) {
                                     Image(systemName: d.symbol).font(.mark(18, .regular)).foregroundStyle(Palette.ink).frame(width: 27, height: 27)
-                                    VStack(alignment: .leading, spacing: 1) {
-                                        Text(d.title).font(Typo.row).foregroundStyle(Palette.ink)
-                                        Text(free.contains(d.id) ? T("Nello macht es sofort.") : T("Nello fragt vorher: Ja, Nein oder Anders.")).font(Typo.rowSmall).foregroundStyle(Palette.soft).contentTransition(.opacity)
-                                    }
+                                    Text(d.title).font(Typo.row).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                                 }
                             }
-                            .tint(Palette.switchOn).padding(.horizontal, 12).frame(minHeight: 64)
+                            .tint(Palette.switchOn).padding(.horizontal, 12).frame(minHeight: 56)
                         }
                     }
                     .padding(.vertical, 4).cardGround(26).environment(\.onCard, true)
-                    Text(T("Steht eine Warnung dabei, etwa eine Überschneidung im Plan, fragt Nello immer. Gilt auf diesem Gerät.")).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                    Text(T("Bei Warnungen fragt Nello trotzdem. Gilt nur auf diesem Gerät.")).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
                 }
                 VStack(alignment: .leading, spacing: 10) {
                     Text(T("Bleibt immer bei dir")).sectionHead()
@@ -168,7 +199,7 @@ struct NelloModelPage: View {
                     .padding(16).frame(maxWidth: .infinity, alignment: .leading).cardGround(26)
                 }
             }
-            .padding(.horizontal, Metrics.pagePadding).padding(.top, 12).padding(.bottom, 40)
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 4).padding(.bottom, 40)
         }
         .pageBackground()
         .navigationTitle(T("Nello und Sprachmodell"))

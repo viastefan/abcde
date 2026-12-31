@@ -3201,3 +3201,7 @@
 "Bundesweit" = "По всей стране";
 "„%@“ eintragen" = "Внести «%@»";
 "Aus der Liste wählen" = "Выбрать из списка";
+"Ich frage, bevor etwas rausgeht." = "Я спрашиваю, прежде чем что-то отправить.";
+"Sprachmodell nutzen" = "Использовать языковую модель";
+"Was heißt das?" = "Что это значит?";
+"Bei Warnungen fragt Nello trotzdem. Gilt nur auf diesem Gerät." = "При предупреждениях Nello всё равно спрашивает. Действует только на этом устройстве.";

@@ -3393,3 +3393,7 @@
 "Bundesweit" = "Nationwide";
 "„%@“ eintragen" = "Enter “%@”";
 "Aus der Liste wählen" = "Choose from the list";
+"Ich frage, bevor etwas rausgeht." = "I ask before anything goes out.";
+"Sprachmodell nutzen" = "Use the language model";
+"Was heißt das?" = "What does that mean?";
+"Bei Warnungen fragt Nello trotzdem. Gilt nur auf diesem Gerät." = "If there is a warning, Nello still asks. Applies to this device only.";
