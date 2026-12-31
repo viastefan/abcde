@@ -46,6 +46,7 @@ enum SzenenSeiten {
         case 106: PlanView()
         case 107: AvenAskSheet(sample: [.init(role: "user", text: "Lege eine Aufgabe für Lena an"), .init(role: "assistant", text: "Aufgaben anlegen geht ab Plus. Buch es gleich hier, dann lege ich los.", plan: "team")])
         case 109: AvenAskSheet()
+        case 110: AvenVoiceView()
         case 78: AvenAskSheet(sample: Szenen.schalter("-laden") ? Array(gespraech.suffix(2)) : gespraech)
         case 79: Blatt { InviteSheet().schiftaSheet() }
         case 81: NavigationStack { RatingsNativeView() }

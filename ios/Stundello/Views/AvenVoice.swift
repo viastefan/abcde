@@ -299,11 +299,11 @@ struct AvenVoiceView: View {
             Spacer(minLength: 0)
             Button { talk.tap() } label: {
                 // Immer freistehend, nie in einem Kreis (Stefan, 26.12.2026, 22:54).
-                AvenIris(size: 190, mood: talk.phase == .think ? .thinking : talk.phase == .speak ? .speaking : talk.phase == .listen ? .listening : .idle, level: talk.phase == .speak || talk.phase == .listen ? talk.level : nil)
+                AvenIris(size: talk.phase == .locked ? 110 : 190, mood: talk.phase == .think ? .thinking : talk.phase == .speak ? .speaking : talk.phase == .listen ? .listening : .idle, level: talk.phase == .speak || talk.phase == .listen ? talk.level : nil)
                     .allowsHitTesting(false)
                     .scaleEffect(1 + 0.12 * talk.level)
                     .animation(.easeOut(duration: 0.12), value: talk.level)
-                .frame(width: 280, height: 280).contentShape(Circle())
+                .frame(width: talk.phase == .locked ? 150 : 280, height: talk.phase == .locked ? 150 : 280).contentShape(Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(status)
@@ -347,6 +347,8 @@ struct AvenVoiceView: View {
             Text(T("Sprechen statt tippen")).font(.pt(30, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
             Text(T("Frag nach dem Plan, lass Einsätze anlegen und schreib dem Team, alles per Stimme. Ab Plus dabei."))
                 .font(Typo.body).foregroundStyle(Palette.soft).multilineTextAlignment(.center)
+            // Gleich hier buchen, danach hört Nello sofort zu.
+            if PlanDoor.allowed(state) { PlanChatCards(need: "team") { _ in Task { await talk.start(state) } }.padding(.top, 14) }
         }
         .padding(.top, 18)
     }

@@ -13,6 +13,7 @@ struct NelloSees: View {
         var symbol = "checklist"
         let title: String
         let text: String
+        var when = ""
         let key: String
         let wish: String
         var alarm = false
@@ -34,10 +35,10 @@ struct NelloSees: View {
                 let when = i.isToday ? T("heute") : Fmt.date(fromDayKey: i.date).map { Fmt.dayShort($0) } ?? ""
                 let time = [i.startTime, i.endTime].compactMap { $0 }.joined(separator: "–")
                 out.append(Sight(id: "a" + i.id + i.email, face: (i.name, i.email), title: i.missing ? T("%@ fehlt", first) : T("%@ kann nicht", first),
-                                 text: "\(i.site), \(when) \(i.startTime)", key: T("Ersatz finden"), wish: T("Finde Ersatz für %@: %@, %@ %@", i.name, i.site, when, time), alarm: i.missing))
+                                 text: i.site, when: "\(when), \(i.startTime)", key: T("Ersatz finden"), wish: T("Finde Ersatz für %@: %@, %@ %@", i.name, i.site, when, time), alarm: i.missing))
             }
         } else if state.lens == .worker, let next = nextToday {
-            out.append(Sight(id: "s" + next.id, symbol: "clock", title: T("Heute um %@", next.startTime ?? ""), text: next.place(state.sites), key: T("Was ist zu tun?"), wish: T("Was muss ich heute erledigen?")))
+            out.append(Sight(id: "s" + next.id, symbol: "clock", title: next.place(state.sites), text: T("Heute um %@", next.startTime ?? ""), key: T("Aufgaben"), wish: T("Was muss ich heute erledigen?")))
         }
         let late = state.tasks.filter { t in t.completedAt == nil && !t.isComplete && (t.date ?? "9") < today }.count
         if late > 0 {
@@ -71,8 +72,10 @@ struct NelloSees: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(s.title).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(s.alarm ? TagTone.red.ink : Palette.ink)
                 Text(s.text).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+                if !s.when.isEmpty { Text(s.when.prefix(1).uppercased() + s.when.dropFirst()).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft) }
             }
-            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+            // Objektnamen stehen immer in einer Zeile.
+            .lineLimit(1).minimumScaleFactor(0.85)
             Spacer(minLength: 6)
             Text(s.key).font(.pt(15, .semibold)).foregroundStyle(Palette.pickedInk).lineLimit(1).fixedSize()
                 .padding(.horizontal, 13).frame(height: 36).background(Palette.picked, in: Capsule())

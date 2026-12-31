@@ -319,9 +319,11 @@ struct CalendarNativeView: View {
             let days = monthDays
             VStack(spacing: 5) {
             ForEach(0..<(days.count / 7), id: \.self) { row in
+                let week = days[(row * 7)..<(row * 7 + 7)].compactMap { $0 }
+                let shape = weekShape(week)
                 HStack(spacing: 4) {
                     ForEach(0..<7, id: \.self) { col in
-                        if let d = days[row * 7 + col] { dayCell(d) } else { Color.clear.frame(minWidth: 0, maxWidth: .infinity, minHeight: 60) }
+                        if let d = days[row * 7 + col] { dayCell(d, shape) } else { Color.clear.frame(minWidth: 0, maxWidth: .infinity, minHeight: shape.height) }
                     }
                 }
             }
@@ -341,7 +343,22 @@ struct CalendarNativeView: View {
         return state.shifts.contains { $0.isDone && ($0.startDate.map { Fmt.dayKey($0) } ?? "") == k }
     }
 
-    private func dayCell(_ d: Date) -> some View {
+    /// Jede Woche ist so hoch, wie sie es braucht: eine leere niedrig, eine mit Kollegen hoch. Sonst klafft der Monat (Bild vom 31.12.2026, 12:41).
+    private enum WeekShape {
+        case empty, times, faces, both
+        var height: CGFloat { switch self { case .empty: return 46; case .times: return 58; case .faces: return 60; case .both: return 80 } }
+        var showsFaces: Bool { self == .faces || self == .both }
+        var showsTimes: Bool { self == .times || self == .both }
+    }
+    private func weekShape(_ week: [Date]) -> WeekShape {
+        // Leitung mit allen: Gesichter in jeder Woche, damit das Raster ruhig bleibt.
+        if isLead, filter == nil { return .faces }
+        let keys = week.map { key($0) }, list = keys.flatMap { items(on: $0) }
+        if list.contains(where: { !mates(of: $0).isEmpty }) { return .both }
+        return list.isEmpty && !keys.contains(where: { doneOn($0) }) ? .empty : .times
+    }
+
+    private func dayCell(_ d: Date, _ shape: WeekShape) -> some View {
         let k = key(d)
         let isSel = cal.isDate(d, inSameDayAs: selected)
         let isToday = cal.isDateInToday(d)
@@ -360,13 +377,15 @@ struct CalendarNativeView: View {
         return VStack(spacing: 2) {
             Text("\(cal.component(.day, from: d))")
                 .font(.pt(17, isSel || isToday ? .bold : .semibold)).tracking(-0.3)
-                .foregroundStyle(isSel ? Palette.startGlyph : feast ? Spark.orange : isToday ? Palette.link : past && !busy ? Palette.faint : Palette.ink)
-            if hasFaces {
+                .foregroundStyle(isSel ? Palette.startGlyph : feast ? Spark.orange : isToday ? Palette.link : missed(k) ? TagTone.red.ink : past && !busy ? Palette.faint : Palette.ink)
+            if shape.showsFaces, !(solo && people.isEmpty) {
                 Group { if people.isEmpty, done, !solo { Image(systemName: "checkmark").font(.fixed(12, .heavy)).foregroundStyle(isSel ? Palette.startGlyph : Self.doneInk) } else { faces(people, selected: isSel) } }.frame(height: 22)
             }
-            if solo || !hasFaces { timeMark(one, done: done, selected: isSel).frame(height: 18) }
+            if shape.showsTimes { timeMark(one, done: done, selected: isSel).frame(height: 18) }
         }
-        .frame(minWidth: 0, maxWidth: .infinity, minHeight: hasFaces && solo ? 76 : 60)
+        // Die Zahlen einer Woche stehen auf einer Linie, auch wenn nur ein Tag Kollegen hat.
+        .padding(.top, shape == .both ? 8 : 0)
+        .frame(minWidth: 0, maxWidth: .infinity, minHeight: shape.height, alignment: shape == .both ? .top : .center)
         // Ein Tag mit Arbeit liegt auf einer leisen Fläche, freie Tage stehen frei: so sieht man den Monat auf einen Blick. Voll blau ist nur
         // der gewählte Tag, rot heißt gefehlt, gelb abwesend.
         .background {
@@ -398,12 +417,6 @@ struct CalendarNativeView: View {
         words += people.map(\.displayName)
         if away { words.append(T("Abwesend")) }
         return words.joined(separator: ", ")
-    }
-
-    /// Gibt es Gesichter zu zeigen? Nur dann bekommen alle Tage die Zeile dafür, sonst bliebe sie überall leer.
-    private var hasFaces: Bool {
-        if isLead { return filter == nil || members.count > 1 }
-        return state.schedule.contains { crews[$0.id] != nil }
     }
 
     /// Höchstens zwei runde Zeichen, damit nichts über die Spalte läuft: zwei Gesichter, oder eines und wie viele noch.
@@ -473,7 +486,7 @@ struct CalendarNativeView: View {
             legendItem(T("Einsatz")) {
                 HStack(spacing: 2) {
                     if isLead, members.count > 1 { HStack(spacing: -7) { ForEach(members.prefix(2)) { m in Avatar(name: m.displayName, size: 20, email: m.email, live: false) } } }
-                    else { Text(verbatim: "8–11").font(.pt(14, .medium)).tracking(-0.5).foregroundStyle(Palette.soft).padding(.horizontal, 6).frame(height: 22).background(Palette.picked, in: RoundedRectangle(cornerRadius: 7, style: .continuous)) }
+                    else { RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Palette.picked).frame(width: 18, height: 18) }
                 }
             }
             Spacer(minLength: 6)

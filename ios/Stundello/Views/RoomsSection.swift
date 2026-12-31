@@ -171,6 +171,7 @@ struct RoomsHow: View {
                 }
                 Text(T("Ab Plus dabei."))
                     .font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                PlanDoor()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32)

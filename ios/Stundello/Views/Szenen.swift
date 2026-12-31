@@ -98,7 +98,7 @@ enum Szenen {
         var orte = objekte
         if nr == 16 { orte.append(["name": hotel, "street": "Seligenthaler Straße 60", "zip": "84034", "city": "Landshut", "lat": 48.5450, "lng": 12.1450, "addedAt": iso(-5)]) }
         if nr == 17 { orte = [] }
-        s.company = json(["company": ["id": "beispiel", "name": "Glanzwerk Landshut", "ownerEmail": "leitung@beispiel.de", "tarif": nr == 107 ? "free" : "ultra", "industry": "Reinigung", "sites": orte],
+        s.company = json(["company": ["id": "beispiel", "name": "Glanzwerk Landshut", "ownerEmail": "leitung@beispiel.de", "tarif": [82, 107, 110].contains(nr) ? "free" : "ultra", "industry": "Reinigung", "sites": orte],
                           "isOwner": leitung, "myMemberRole": leitung ? "admin" : "worker",
                           "members": [["name": "Lena Hofer", "email": "lena@beispiel.de", "memberRole": "worker"], ["name": "Anna Berger", "email": "anna@beispiel.de", "memberRole": "worker"], ["name": "Stefan Huber", "email": "leitung@beispiel.de", "memberRole": "admin"]]])
         var plan: [[String: Any]] = [], schichten: [[String: Any]] = [], aufgaben: [[String: Any]] = []
@@ -143,6 +143,7 @@ enum Szenen {
     nonisolated static func antwort(_ nr: Int, _ method: String, _ path: String, _ query: [String: String], _ body: [String: Any]? = nil) -> Data? {
         guard method == "GET" || path == "api/ai/fill" || (path == "api/rooms" && nr >= 30) else { return nil }
         if nr >= 30, method == "POST", path == "api/rooms" { return try? JSONSerialization.data(withJSONObject: SzenenSeiten.raumwunsch) }
+        if nr == 110, path == "api/ai/ask" { return try? JSONSerialization.data(withJSONObject: ["plan": ["tarif": "free", "name": "Free"], "model": true] as [String: Any]) }
         if nr >= 30, let a = SzenenSeiten.antwort(path, query) { return try? JSONSerialization.data(withJSONObject: a) }
         let any: Any
         switch path {

@@ -92,6 +92,8 @@ struct PlanSum: View {
     var size: CGFloat = 36
     /// Zahl am Regler; ohne sie gilt die echte Teamgröße.
     var people: Int? = nil
+    /// Zeitraum neben dem Preis statt darunter.
+    var beside = false
     @ObservedObject private var shop = PlanShop.shared
 
     static func month(_ tarif: String, _ n: Int) -> Double {
@@ -103,9 +105,10 @@ struct PlanSum: View {
     var body: some View {
         let n = people ?? shop.people, m = Self.month(tarif, n), whole = yearly ? PlanPrice.year(m) : m
         let store = people == nil || people == shop.people ? shop.way(tarif, yearly: yearly) == .store ? shop.product(tarif, yearly: yearly)?.displayPrice : nil : nil
-        VStack(alignment: .leading, spacing: 1) {
+        let lay = beside ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 7)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 1))
+        lay {
             Text(store ?? PlanPrice.euro(whole)).font(.fixed(size, .heavy)).tracking(-1.1).monospacedDigit().contentTransition(.numericText(value: whole))
-            Text(yearly ? T("im Jahr") : T("im Monat")).font(.pt(15, .medium)).opacity(0.88)
+            Text(yearly ? T("im Jahr") : T("im Monat")).font(.pt(beside ? 17 : 15, .medium)).opacity(0.88)
         }
         .lineLimit(1).minimumScaleFactor(0.7)
         .animation(.snappy(duration: 0.3), value: whole)
@@ -134,5 +137,23 @@ struct PlanFine: View {
         }
         .font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// Tür zum Tarif, wo eine Funktion erst ab Plus geht: ein ruhiger Knopf, der das Tarif-Blatt öffnet. Nur für die Inhaberin, sonst unsichtbar.
+struct PlanDoor: View {
+    @EnvironmentObject private var state: AppState
+    @ObservedObject private var shop = PlanShop.shared
+    @State private var open = false
+    static func allowed(_ state: AppState) -> Bool { state.company?.isOwner == true && state.lens == .admin && PlanShop.shared.sells }
+
+    var body: some View {
+        Group {
+            if Self.allowed(state) {
+                QuietButton(title: T("Tarif ansehen")) { Haptics.tap(); open = true }
+                    .sheet(isPresented: $open, onDismiss: { Task { await state.refreshCompany() } }) { PlanBookSheet().presentationDetents(Metrics.tall).schiftaSheet() }
+            }
+        }
+        .task { await shop.prepare(state) }
     }
 }

@@ -128,7 +128,7 @@ struct PlanBookSheet: View {
                     Circle().strokeBorder(.white.opacity(on ? 1 : 0.55), lineWidth: on ? 7 : 2).frame(width: 22, height: 22)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    PlanSum(tarif: id, yearly: yearly == 1, people: count)
+                    PlanSum(tarif: id, yearly: yearly == 1, people: count, beside: true)
                     Text(yearly == 1 ? T("%@ im Monat, du sparst %@", PlanPrice.euro((whole / 12 * 100).rounded() / 100), PlanPrice.euro(m * 2))
                                      : T("%@ je Person", PlanPrice.euro((m / Double(max(1, count)) * 100).rounded() / 100)))
                         .font(.pt(15, .medium)).opacity(0.86).contentTransition(.numericText()).fixedSize(horizontal: false, vertical: true)
@@ -157,7 +157,7 @@ struct PlanBookSheet: View {
             let first = shop.offer == nil || people == 1
             let o = try await shop.load(state)
             withAnimation(.schifta) { if first { people = Double(min(100, max(1, o.mitarbeiter ?? 1))) } }
-            if o.tarif == "team" { pick = "ultra" }
+            if current != "free" { pick = "ultra" }
         } catch {
             let text = state.handle(error)
             problem = text.isEmpty ? T("Hat nicht geklappt. Tippe noch einmal.") : text

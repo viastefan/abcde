@@ -137,6 +137,7 @@ struct ConnectorsNativeView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     StateTag(text: T("Im Tarif Free nur lesen"), tone: .yellow)
                     Text(T("Deine KI beantwortet Fragen zu Team, Plan und Aufgaben. Eintragen und planen kann sie ab Plus.")).font(.pt(15, .medium)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                    PlanDoor().padding(.top, 6)
                 }
                 .padding(16).frame(maxWidth: .infinity, alignment: .leading).background(TagTone.yellow.wash, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             }
