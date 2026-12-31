@@ -8,7 +8,7 @@ import { Haken } from "./Szenen";
 import g from "./seite.module.css";
 import s from "./wechsel.module.css";
 
-/** Umzug (Stefan, 31.12.2026): links die alte Datei, ein Lichtstreifen liest sie Zeile für Zeile, rechts stehen dieselben Einträge in Stundello. Doppelte bleiben zur Entscheidung stehen, genau wie im Import der App. Beispieldaten, kein Upload. */
+/** Umzug (Stefan, 31.12.2026): links die alte Datei, ein Lichtstreifen liest sie Zeile für Zeile, rechts stehen dieselben Einträge in Stundello. Doppelte Zeilen werden übersprungen, genau wie im Import der App. Beispieldaten, kein Upload. */
 type Art = "employees" | "sites" | "schedule";
 const DATEI: Record<Art, string> = { employees: "mitarbeiter.csv", sites: "objekte.xlsx", schedule: "plan.ics" };
 const ZEILEN: Record<Art, [string, string, boolean?][]> = {
@@ -40,7 +40,7 @@ export default function Umzug() {
         </div>
         <div className={s.liste}>
           <header><SFlach /><b>{t(`site.wx.import.${art}`)}</b><small>{Math.min(k, zeilen.length)}/{zeilen.length}</small></header>
-          {zeilen.map(([a, b, dup], i) => <div key={`${art}${i}`} data-da={i < k || undefined} data-dup={dup || undefined}><i>{a.slice(0, 1)}</i><span><b>{a}</b><small>{dup ? t("site.wx.import.dup") : b}</small></span><em>{dup ? "?" : <Haken />}</em></div>)}
+          {zeilen.map(([a, b, dup], i) => <div key={`${art}${i}`} data-da={i < k || undefined} data-dup={dup || undefined}><i>{a.slice(0, 1)}</i><span><b>{a}</b><small>{dup ? t("site.wx.import.dup") : b}</small></span><em>{dup ? "–" : <Haken />}</em></div>)}
         </div>
       </div>
       <p className={s.stand} role="status">{fertig ? t(doppelt ? "site.wx.import.doneDup" : "site.wx.import.done", { n: zeilen.length - doppelt, d: doppelt }) : t("site.wx.import.note")}</p>

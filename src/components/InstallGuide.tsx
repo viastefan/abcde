@@ -1,6 +1,5 @@
 "use client";
 
-import LeadHeading from "./LeadHeading";
 import Image from "next/image";
 import Link from "next/link";
 import Sheet from "./Sheet";
@@ -76,7 +75,7 @@ const STEPS: Record<GuidePlatform, Step[]> = {
       glyph: <GlyphShare />,
       text: (
         <>
-          Tippe unten in Safari auf das <strong>Teilen-Symbol</strong>.
+          Tippe in Safari auf das <strong>Teilen-Symbol</strong>. Du siehst es nicht? Dann zuerst auf die drei Punkte neben der Adresse.
         </>
       ),
     },
@@ -174,7 +173,11 @@ export default function InstallGuide({
           className="rounded-[14px] ring-1 ring-line"
         />
         <div>
-          <LeadHeading as="h2" size="md" strong={`${BRAND.name} als App.`} soft="Auf den Startbildschirm, startet ohne Browser-Leiste." />
+          {/* Wie LeadHeading, aber als Block: Am Rechner macht das Fenster aus der Überschrift sonst zwei Spalten (day.css, .sheet-title-up). */}
+          <h2 className="lead-h lead-h-md" style={{ display: "block" }}>
+            <span className="lead-h-strong">{BRAND.name} als App.</span>
+            <span className="lead-h-soft"> {platform === "mac" ? "Liegt im Dock" : "Auf dem Home-Bildschirm"}, startet ohne Browser-Leiste.</span>
+          </h2>
         </div>
       </div>
 

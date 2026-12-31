@@ -34,7 +34,9 @@ export async function generateMetadata(): Promise<Metadata> {
 const BLOCKS: [n: number, m: Stein["m"]][] = [[2, "plan"], [4, "kunde"], [6, "sprachen"]];
 
 /** Uhrzeiten eines echten Ablaufs, Texte in site.gr.d1 bis d6. */
-const DAY = ["05:40", "06:00", "07:20", "09:45", "13:00", "16:30"];
+const DAY = ["05:40", "06:00", "07:20", "10:05", "13:00", "16:30"];
+/** Texte des Raum-Schilds (site.rs.*), auf dem Server übersetzt. */
+const SCHILD = ["h", "p", "try", "scan", "signH", "signP", "room", "site", "step1", "step2", "step3"];
 
 
 /** Pflichten in Deutschland, geprüft am 15.12.2026. Neue Zahlen nur mit Quelle eintragen. */
@@ -62,7 +64,7 @@ const jsonLd = {
       name: "Zeiterfassung und Schichtplanung für die Gebäudereinigung",
       serviceType: "BusinessApplication",
       provider: { "@id": `${SITE_URL}/#organization` },
-      areaServed: "DE",
+      areaServed: ["DE", "AT", "CH"],
       audience: { "@type": "BusinessAudience", audienceType: "Gebäudereinigung" },
     },
   ],
@@ -76,11 +78,11 @@ export default async function GebaeudereinigungPage() {
   return (
     <Seite ld={jsonLd}>
       <Kopf h1={komma ? titel.slice(0, komma) : titel} grau={komma ? titel.slice(komma + 1) : undefined} satz={t("site.gr.lead")} tasten={[["/register?von=gebaeudereinigung", t("site.cta.start")], ["/wechsel", t("site.gr.switchLink")]]}>
-        <Haus name={t("site.gr.d.h")} karten={(["vertretung", "schicht", "material", "rundgang", "kunde", "zettel"] as const).map((n) => <Grafik key={n} n={n} frei />)} tag={DAY.map((um, i) => ({ um, h: t(`site.gr.d${i + 1}.h`), p: t(`site.gr.d${i + 1}.p`) }))} />
+        <Haus name={t("site.gr.d.h")} karten={(["vertretung", "schicht", "material", "rundgang", "kunde", "zettel"] as const).map((n) => <Grafik key={n} n={n} frei start={DAY[1]} />)} tag={DAY.map((um, i) => ({ um, h: t(`site.gr.d${i + 1}.h`), p: t(`site.gr.d${i + 1}.p`) }))} />
         <div className={s.spalten}>{[1, 2, 3].map((n) => <p key={n}><b>{t(`site.gr.f${n}.b`)}</b>{t(`site.gr.f${n}.t`)}</p>)}</div>
       </Kopf>
       <Teil h={t("site.gr.blocks.h2")} grau><Mosaik steine={BLOCKS.map(([n, m]) => ({ m, h: t(`site.gr.b${n}.h`), p: t(`site.gr.b${n}.p`) }))} /></Teil>
-      <div className={s.schild}><SiteSchild qr={signQr("https://www.stundello.de/r/muster")} /></div>
+      <div className={s.schild}><SiteSchild qr={signQr(`${SITE_URL}/r/muster`)} texte={Object.fromEntries(SCHILD.map((k) => [k, t(`site.rs.${k}`)]))} /></div>
       <Teil h={t("site.gr.a.h")} grau>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <div className={h.wand}>{[1, 2, 3, 4, 5, 6].map((n) => <article key={n}><img src={`/media/neu/arten/art-${n}.webp`} width={860} height={1200} alt="" loading="lazy" draggable={false} /><div><h3>{t(`site.gr.a${n}.h`)}</h3><p>{t(`site.gr.a${n}.p`)}</p></div></article>)}</div>

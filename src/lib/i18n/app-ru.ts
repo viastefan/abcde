@@ -2485,7 +2485,7 @@ export const APP_RU: Dict = {
   "auth.invitesYouBy": "приглашает тебя как: {role}, от {name}.",
   "auth.inviteActive": "Твоё приглашение активно. После кода ты в команде.",
   "auth.gutschein": "{n} % на первые {m} месяца",
-  "auth.gutscheinSatz": "сохранены за вами. При помесячной оплате мы вычтем их автоматически.",
+  "auth.gutscheinSatz": "сохранены за тобой. При помесячной оплате мы вычтем их автоматически.",
   "auth.google": "Продолжить с Google",
   "auth.apple": "Продолжить с Apple",
   "auth.last": "В прошлый раз",

@@ -39,16 +39,25 @@ import { WHATSAPP_NUMMER } from "@/components/KontaktActions";
  * immer voll kontrastiert. Keine Linien: Gliederung nur über Fläche
  * und Abstand.
  */
-/** Such-Index des Menüs: Hauptnavigation + die wichtigsten Ziele. */
-const MENU_SEARCH: { href: string }[] = [
-  ...SITE_NAV,
-  { href: "/konnektoren" },
-  { href: "/blog" },
-  { href: "/sicherheit" },
-  { href: "/docs" },
-  { href: "/kontakt" },
-  { href: "/login" },
-  { href: "/register" },
+/**
+ * Such-Index des Menüs: alles aus den Menüs, aus dem Fuß und die Werkzeug-Seiten. Steht ein Ziel mehrmals da, zählt der erste Name;
+ * darum kommen die ausführlichen zuerst („Fragen & Antworten" vor „Fragen"). Der Fuß liegt in SiteChrome, das diese Datei lädt, deshalb stehen seine Seiten hier noch einmal.
+ */
+const SUCHE: { href: string; k: string }[] = [
+  { href: "/blog", k: navKey("/blog") },
+  ...FUNKTIONEN_SUB.map((u) => ({ href: u.href, k: u.key })),
+  ...[...RES_LINK, ...RES_BILD, ...RES_ICON].map((u) => ({ href: u.href, k: u.k })),
+  ...SITE_NAV.map((n) => ({ href: n.href, k: navKey(n.href) })),
+  { href: "/garantie", k: "site.footer.garantie" },
+  { href: "/daten", k: "site.nav.daten" },
+  { href: "/stundenzettel", k: "site.nav.stundenzettel" },
+  { href: "/feiertage", k: "site.nav.feiertage" },
+  { href: "/login", k: "site.nav.loginSuche" },
+  { href: "/register", k: "site.footer.register" },
+  { href: "/konto-loeschen", k: "site.nav.kontoLoeschen" },
+  { href: "/impressum", k: "site.footer.impressum" },
+  { href: "/datenschutz", k: "site.footer.datenschutz" },
+  { href: "/agb", k: "site.footer.agb" },
 ];
 
 /**
@@ -159,9 +168,9 @@ export default function SiteNav({ infoBar = false, neu = false }: { infoBar?: bo
     };
   }, [open ]);
 
-  const results = query.trim()
-    ? MENU_SEARCH.filter((n) => t(navKey(n.href)).toLowerCase().includes(query.trim().toLowerCase()))
-    : null;
+  // „KI" und „Nello" führen beide auf dieselbe Seite.
+  const suche = [{ href: "/ki", t: `${t(navKey("/ki"))}: ${t("site.neu.ki.nello")}` }, ...SUCHE.map((x) => ({ href: x.href, t: t(x.k) }))].filter((x, i, alle) => alle.findIndex((y) => y.href === x.href) === i);
+  const q = query.trim().toLowerCase(), results = q ? suche.filter((x) => x.t.toLowerCase().includes(q)) : null;
 
   return (
     <>
@@ -304,7 +313,7 @@ export default function SiteNav({ infoBar = false, neu = false }: { infoBar?: bo
                 { l: t("site.rs.g3"), p: RES_ICON.filter((u) => u.href !== "/kontakt").map((u) => ({ href: u.href, t: t(u.k), d: u.d ? t(u.d) : undefined, ico: u.ico })) },
               ] },
             }}
-            suche={[...MENU_SEARCH.map((n) => ({ href: n.href, t: t(navKey(n.href)) })), ...FUNKTIONEN_SUB.map((u) => ({ href: u.href, t: t(u.key) })), ...RES_BILD.map((u) => ({ href: u.href, t: t(u.k) })), ...RES_LINK.map((u) => ({ href: u.href, t: t(u.k) }))]}
+            suche={suche}
           />
         ) : (<>
         {open && <button type="button" tabIndex={-1} aria-hidden className="sm-shade" onClick={() => setOpen(false)} />}
@@ -341,7 +350,7 @@ export default function SiteNav({ infoBar = false, neu = false }: { infoBar?: bo
               )}
               {results.map((n) => (
                 <Link prefetch={false} key={n.href} href={n.href} className="smx-z">
-                  {t(navKey(n.href))}
+                  {n.t}
                 </Link>
               ))}
             </nav>

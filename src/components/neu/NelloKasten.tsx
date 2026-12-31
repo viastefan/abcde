@@ -12,7 +12,7 @@ import s from "./kasten.module.css";
 const WORT: Record<string, { wahl: string; von: string; plan: string; verbunden: string }> = {
   de: { wahl: "Wer antwortet", von: "Von {ki}, aus deinem Plan", plan: "In Stundello eingebaut", verbunden: "Mit Stundello verbunden" },
   en: { wahl: "Who answers", von: "From {ki}, using your schedule", plan: "Built into Stundello", verbunden: "Connected to Stundello" },
-  ru: { wahl: "Кто отвечает", von: "{ki}, по вашему плану", plan: "Встроен в Stundello", verbunden: "Подключено к Stundello" },
+  ru: { wahl: "Кто отвечает", von: "{ki}, по твоему плану", plan: "Встроен в Stundello", verbunden: "Подключено к Stundello" },
   pl: { wahl: "Kto odpowiada", von: "{ki}, z Twojego planu", plan: "Wbudowany w Stundello", verbunden: "Połączono ze Stundello" },
 };
 const PLAN: [string, string, string[], string?][] = [["06:00", "Praxis Dr. Sommer", ["Petra", "Lena"], "Lena"], ["08:00", "Büro am Stadtpark", ["Marco"]], ["14:00", "Kita Sonnenhof", ["Kerstin", "Jonas", "Amir"]], ["17:30", "Autohaus Isartal", ["Anna", "Marco"]]];
@@ -33,7 +33,7 @@ export default async function NelloKasten() {
         <header><Gesichter wer={["Lena"]} size={34} /><span><b>Lena Beispiel</b><small>{t("site.av2.zettel")} · {t("site.neu.z.monat")}</small></span></header>
         <div className={s.stunden}><b><Rollen zahl="142,5" /><span>&nbsp;h</span></b><div>{TAGE.map((h, i) => <i key={i} style={{ "--h": h / 8, "--i": i } as CSSProperties} />)}</div></div>
         <div className={s.wert}><small>{t("site.neu.z.wert")}</small><b><Rollen zahl="2.565,00 €" /></b></div>
-        <p className={s.stand}><span>{t("site.av2.bereit")}</span><span><Haken />{t("site.neu.z.frei")}</span></p>
+        <p className={s.stand}><span>{t("site.neu.z.offen")}</span><span><Haken />{t("site.neu.z.frei")}</span></p>
       </div>} />
   );
 }

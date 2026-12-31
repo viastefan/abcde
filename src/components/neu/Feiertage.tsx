@@ -8,14 +8,14 @@ const MON = ["Jan", "Feb", "März", "Apr", "Mai", "Juni", "Juli", "Aug", "Sep", 
 const D = (d: string) => new Date(`${d}T12:00:00Z`);
 const we = (d: string) => D(d).getUTCDay() % 6 === 0;
 
-/** Feiertage eines Landes: alle Tage offen, mit einem Klick nur die eines Bundeslands oder Kantons. */
+/** Feiertage eines Landes: alle Tage offen, mit einem Klick nur die eines Bundeslands oder Kantons. Gilt jeder Tag überall (Österreich), gibt es keine Auswahl. */
 export default function Feiertage({ tage, orte, wort }: { tage: Tag[]; orte: string[]; wort: string }) {
   const [ort, setOrt] = useState("");
   const sicht = ort ? tage.filter((t) => !t.states || t.states.includes(ort)) : tage, frei = sicht.filter((t) => we(t.date)).length;
   return (
     <div className={s.land}>
       <div className={s.kopf}>
-        <label className={s.wahl}><select value={ort} onChange={(e) => setOrt(e.target.value)} aria-label={`${wort} wählen`}><option value="">{wort === "Kanton" ? "Alle Kantone" : "Alle Bundesländer"}</option>{orte.map((o) => <option key={o}>{o}</option>)}</select></label>
+        {tage.some((t) => t.states) && <label className={s.wahl}><select value={ort} onChange={(e) => setOrt(e.target.value)} aria-label={`${wort} wählen`}><option value="">{wort === "Kanton" ? "Alle Kantone" : "Alle Bundesländer"}</option>{orte.map((o) => <option key={o}>{o}</option>)}</select></label>}
         <p><b>{sicht.length}</b> Feiertage, <b>{sicht.length - frei}</b> von Montag bis Freitag</p>
       </div>
       <ul>

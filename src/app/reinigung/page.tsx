@@ -11,7 +11,7 @@ import { START_GUTSCHEIN } from "@/lib/tarif";
 export const metadata: Metadata = {
   title: `Für Reinigungsbetriebe — ${BRAND.name}`,
   description:
-    "Stundello für Reinigungsbetriebe: Putzpläne je Objekt, Rundgänge mit Foto-Bericht, Kontrollen durch Auftraggeber, Stundenzettel ohne Zettelwirtschaft. Kostenlos starten.",
+    "Stundello für Reinigungsbetriebe: Putzpläne je Objekt, Rundgänge mit Fotos, Kontrollen durch Auftraggeber, Stundenzettel ohne Zettelwirtschaft. Kostenlos starten.",
   alternates: { canonical: "/reinigung" },
   openGraph: {
     type: "website",
@@ -32,9 +32,9 @@ const GUTSCHEIN: Gutschein = {
 };
 
 const BAUSTEINE: Stein[] = [
-  { m: "rundgang", h: "Rundgang mit Fotos", p: "Bereich abhaken, Foto dazu. Der Bericht geht an dich und auf Wunsch an den Kunden." },
+  { m: "rundgang", h: "Rundgang mit Fotos", p: "Bereich abhaken, Foto dazu. Am Ende steht der Bericht." },
   { m: "schicht", h: "Fast ohne Text", p: "Ein Hinweis zum Schichtstart, eine Taste zum Starten." },
-  { m: "zettel", h: "Stundenzettel und Lohn-Export", p: "Zeiten stehen von selbst im Stundenzettel, fertig fürs Lohnbüro." },
+  { m: "zettel", h: "Stundenzettel und Lohn-Export", p: "Zeiten stehen von selbst im Stundenzettel. Du gibst sie frei, dann sind sie fertig fürs Lohnbüro." },
 ];
 
 const jsonLd = {
@@ -54,7 +54,7 @@ const jsonLd = {
       name: "Schichtplanung und Zeitnachweis für Reinigungsbetriebe",
       serviceType: "BusinessApplication",
       provider: { "@id": `${SITE_URL}/#organization` },
-      areaServed: "DE",
+      areaServed: ["DE", "AT", "CH"],
       audience: { "@type": "BusinessAudience", audienceType: "Gebäudereinigung" },
     },
   ],
@@ -68,11 +68,11 @@ export default function ReinigungPage() {
         <Wisch foto="/photos/gross/fenster-reinigung-1.webp" texte={["Fenster fertig", "Kita Sonnenhof, 10:04, Foto dazu"]} gutschein={GUTSCHEIN} />
       </Kopf>
       <Teil h="Gebaut für" hell="den Reinigungs-Alltag." grau>
-        <Mosaik steine={BAUSTEINE} />
+        <Mosaik steine={BAUSTEINE} lang="de" />
       </Teil>
-      <Teil h="Was dein Team sieht." hell="Nicht mehr, als es braucht.">
+      <Teil h="Die App am Handy." hell="Nicht mehr, als es braucht.">
         <div className={s.regal} data-weiss>
-          {[["schicht", "Heute", "Der nächste Einsatz mit Weg, Uhrzeit und einer großen Taste."], ["tag", "Plan", "Wer wann wo arbeitet, auch ohne Rückfrage im Büro."], ["objekte", "Objekte", "Zugang, Bereiche und Besonderheiten je Objekt."], ["zettel", "Meine Stunden", "Alle Zeiten des Monats, Pausen schon abgezogen."]].map(([k, h, p]) => (
+          {[["schicht", "Heute", "Die laufende Schicht mit Zeit, Weg und Pause."], ["tag", "Plan", "Einsätze mit Ort und Zeit, auch ohne Rückfrage im Büro."], ["objekte", "Objekte", "Zugang, Bereiche und Besonderheiten je Objekt."], ["zettel", "Meine Stunden", "Alle Zeiten des Monats, Pausen schon abgezogen."]].map(([k, h, p]) => (
             <article key={k}><h3>{h}</h3><p>{p}</p><div aria-hidden><Iphone src={`/media/neu/app/handy-${k}.webp?v=6`} /></div></article>
           ))}
         </div>

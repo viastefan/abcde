@@ -25,5 +25,5 @@ export default function Leiste() {
     setzen();
     return () => { blick.disconnect(); meta.remove(); };
   }, []);
-  return <><i ref={el} className={s.leiste} data-leiste-ton aria-hidden /><i className={s.verlauf} aria-hidden /></>;
+  return <><i ref={el} className={s.leiste} data-leiste-ton aria-hidden /><i className={s.verlauf} aria-hidden /><i className={s.glas} aria-hidden /></>;
 }

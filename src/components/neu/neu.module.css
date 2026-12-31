@@ -1,7 +1,7 @@
 /* Neue Startseite, heller Look (Stefan, 30.12.2026). Papier #FDFDFD, Tinte #141414, Akzente aus Nellos Seide: Hellblau, Dunkelblau, Rosa.
    --breit: Breite aller Abschnitte, nutzt den ganzen Schirm. --spitze: der kleine Pfeil hinter Links. */
 .seite { --pappe: url(/media/gemalt/pappe.webp?v=2) 0 0 / 300px; --h2: clamp(27px, 2.8vw, 45px); --t1: 18px; --t2: 16px; --t2f: #7f7f87; --grau: #f5f5f7; --ruht: 0 0 0 .5px rgb(20 40 100 / .05), 0 1.4em 2.4em -1.5em rgb(16 36 96 / .2); --heben: 0 1px 2px rgb(0 0 0 / .035), 0 12px 32px -16px rgb(0 0 0 / .11); --kopf: #26262b; --sand: #f3e9e4; --ab: clamp(84px, 9.5vw, 144px); --halb: calc(var(--ab) / 2); --ab-kopf: clamp(24px, 2.6vw, 40px); --papier: #fdfdfd; --tinte: #141414; --leise: #63636a; --hell: #7cc4ff; --blau: #2b6fe0; --dunkel: #1d45b8; --zart: #b9d3fb; --taste: #0a74e8; --taste-2: #0862c6;
-  --rand: clamp(18px, 8vw, 176px); --breit: min(1320px, 100% - 2 * var(--rand)); --spitze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 10'%3E%3Cpath d='M1 1l4 4-4 4' fill='none' stroke='%23000' stroke-width='1.15' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); color: var(--tinte); background: var(--papier); }
+  --rand: clamp(18px, 8vw, 176px); --breit: min(1320px, 100% - 2 * var(--rand)); --saum: var(--rand); --text: var(--breit); --ruck: 0px; --spitze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 10'%3E%3Cpath d='M1 1l4 4-4 4' fill='none' stroke='%23000' stroke-width='1.15' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); color: var(--tinte); background: var(--papier); }
 /* Unten im ersten Bildschirm liegt ganz zart dasselbe Wellenbild wie in den Kästen darunter (Stefan, 31.12.2026). */
 .weg::before { content: ""; position: absolute; left: 0; right: 0; top: 44svh; height: 60svh; background: url(/media/gemalt/luft.webp) center / cover no-repeat; opacity: calc(.75 * var(--himmel, 1)); -webkit-mask-image: linear-gradient(transparent, #000 55%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 55%, #000 80%, transparent); pointer-events: none; }
 .weg { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--papier); color: var(--tinte); }
@@ -111,7 +111,7 @@
 }
 /* Handy: der Behälter mit dem Telefon ist so breit wie die Felder darunter und niedriger; das Telefon läuft unten über den Rand und wird dort abgeschnitten (Stefan, 31.12.2026, 11 Uhr). */
 @media (max-width: 820px) {
-  .traeger, .tafel { inset: calc(86px + var(--tt)) var(--rand) auto; height: min(430px, 100svh - 196px - var(--tt)); border-radius: 24px; }
+  .traeger, .tafel { inset: calc(86px + var(--tt)) var(--saum) auto; height: min(430px, 100svh - 196px - var(--tt)); border-radius: 24px; }
   .tafel { overflow: hidden; place-items: start center; box-sizing: border-box; padding-top: 30px; }
   .handy { --b: min(58vw, 236px); }
 }
@@ -157,7 +157,7 @@
   .kugel { margin: 78px 0 0; height: calc(var(--nh) - 78px); width: auto; aspect-ratio: 1; }
   .links { margin: 20px var(--rand) 0; }
   .fenstertitel { position: static; margin: 56px var(--rand) 0; } 
-  .tafel { position: relative; inset: auto; height: 430px; margin: 30px var(--rand) 0; background: #fff; box-shadow: var(--heben); border-radius: 26px; padding-top: 30px; will-change: opacity, transform, filter; }
+  .tafel { position: relative; inset: auto; height: 430px; margin: 30px var(--saum) 0; background: #fff; box-shadow: var(--heben); border-radius: 26px; padding-top: 30px; will-change: opacity, transform, filter; }
   .traeger { display: none; }
   .weg::before { top: 30svh; height: 56svh; }
 }
@@ -167,7 +167,7 @@
 .kugel { position: relative; }
 .kugel > i { --x: 24%; --y: 30%; --d: 49%; position: absolute; left: calc(var(--x) - var(--d) / 2); top: calc(var(--y) - var(--d) / 2); width: var(--d); aspect-ratio: 1; opacity: 0; }
 .kugel > i:nth-child(2) { --x: 78%; --y: 42%; --d: 48%; } .kugel > i:nth-child(3) { --x: 44%; --y: 81%; --d: 47%; }
-.kugel > i::before { content: ""; position: absolute; inset: -12% 0 4%; background: url(/media/neu/tropfen-m.webp?v=6) 0 0 / 400% 300%; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 108' preserveAspectRatio='none'%3E%3Cpath d='M50 0C62 0 100 34 100 62a50 46 0 0 1-100 0C0 34 38 0 50 0z'/%3E%3C/svg%3E") center / 100% 100%; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 108' preserveAspectRatio='none'%3E%3Cpath d='M50 0C62 0 100 34 100 62a50 46 0 0 1-100 0C0 34 38 0 50 0z'/%3E%3C/svg%3E") center / 100% 100%; }
+.kugel > i::before { content: ""; position: absolute; inset: -12% 0 4%; background: url(/media/neu/tropfen-m.webp?v=8) 0 0 / 400% 300%; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 108' preserveAspectRatio='none'%3E%3Cpath d='M50 0C62 0 100 34 100 62a50 46 0 0 1-100 0C0 34 38 0 50 0z'/%3E%3C/svg%3E") center / 100% 100%; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 108' preserveAspectRatio='none'%3E%3Cpath d='M50 0C62 0 100 34 100 62a50 46 0 0 1-100 0C0 34 38 0 50 0z'/%3E%3C/svg%3E") center / 100% 100%; }
 .kugel > i:nth-child(2)::before { background-position: 66.6% 0; } .kugel > i:nth-child(3)::before { background-position: 100% 0; }
 .weg:not([data-da]) .kugel > i { animation: ersatz .8s 2s both; } @keyframes ersatz { to { opacity: 1; } }
 @media (max-width: 820px) { .kugel > i { --x: 16%; --y: 25%; --d: 45%; } .kugel > i:nth-child(2) { --x: 84%; --y: 32%; --d: 44%; } .kugel > i:nth-child(3) { --x: 49%; --y: 68%; --d: 43%; } }
@@ -177,7 +177,7 @@
 .seite.seite.seite h3 { font-weight: var(--g3) !important; } .seite.seite.seite h3 + p { margin-top: 12px !important; font-weight: var(--g2) !important; }
 /* Das App-Fenster ist breiter als hoch (1,75 statt 1,6) und nutzt den Behälter weiter aus. */
 @media (min-width: 821px) { .traeger, .tafel { bottom: 40px; } .fenster { --b: min(1120px, 100vw - 2 * var(--rand) - 96px, (100svh - 206px - var(--tt)) * 1.75); height: calc(var(--b) / 1.75); } }
-@media (min-width: 821px) { .kugel > i::before { background-image: url(/media/neu/tropfen-m.webp?v=6); } } /* dieselbe Datei wie in Verwandlung.tsx: nur einmal laden */
+@media (min-width: 821px) { .kugel > i::before { background-image: url(/media/neu/tropfen-m.webp?v=8); } } /* dieselbe Datei wie in Verwandlung.tsx: nur einmal laden */
 /* Notbild ohne WebGL: dieselben sechs Tropfen an denselben Orten, mit Licht und Schatten aus dem CSS. */
 .kugel > i { --x: 79%; --y: 43%; --d: 42%; filter: drop-shadow(5px 12px 12px rgb(26 62 160 / .3)); } .kugel > i:nth-child(2) { --x: 19%; --y: 27%; --d: 38%; } .kugel > i:nth-child(3) { --x: 41%; --y: 81%; --d: 36%; } .kugel > i:nth-child(4) { --x: 52%; --y: 8%; --d: 24%; } .kugel > i:nth-child(5) { --x: 87%; --y: 85%; --d: 27%; } .kugel > i:nth-child(6) { --x: 5%; --y: 65%; --d: 24%; }
 .kugel > i:nth-child(4)::before { background-position: 66.6% 100%; } .kugel > i:nth-child(5)::before { background-position: 0 100%; } .kugel > i:nth-child(6)::before { background-position: 100% 100%; }
@@ -199,7 +199,7 @@
 /* Handy (Stefan, 31.12.2026, nachts): kein Telefon mehr, nur der Bildschirm der App mit seinem Rand: ohne Kamera, ohne Statusleiste. Jede Aufnahme ist um ihren oberen Teil gekürzt (--weg, in Teilen der Bildhöhe). Der Behälter ist niedriger. */
 @media (max-width: 820px) {
   .traeger, .tafel { height: min(356px, 100svh - 196px - var(--tt)); } .tafel { padding-top: 24px; }
-  .handy { --b: min(64vw, 262px); height: 420px; border-radius: 30px; background: #f7f7f7; box-shadow: 0 0 0 5px #fff, 0 0 0 5.5px rgb(16 34 96 / .12), 0 24px 44px -26px rgb(10 30 100 / .45); }
+  .handy { --b: min(77vw, 306px); height: 480px; border-radius: 30px; background: #f7f7f7; box-shadow: 0 0 0 5px #fff, 0 0 0 5.5px rgb(16 34 96 / .12), 0 24px 44px -26px rgb(10 30 100 / .45); }
   .handy img { --weg: 5.4%; clip-path: inset(6.4% 0 0); inset: 0 0 auto; height: auto; aspect-ratio: 780 / 1696; transform: translateY(calc(var(--weg) * -1)); }
 }
 
@@ -255,3 +255,6 @@
 .laedt :is(i, u) { display: block; width: min(430px, 82%); height: 44px; border-radius: 14px; background: #f1f2f5; } .laedt i + i { width: min(300px, 60%); } .laedt u { width: min(360px, 74%); height: 16px; margin-top: 8px; border-radius: 8px; }
 @keyframes laedt { to { opacity: 1; } }
 @media (max-width: 820px) { .laedt { width: calc(100% - 64px); padding-top: 106px; } .laedt i { height: 34px; } }
+
+/* Handy (Stefan, 31.12.2026: „alle Container breiter, weniger Rand links und rechts, die Texte darüber stehen dann weiter eingerückt"): Kästen haben nur 10px zum Bildschirmrand (--saum, --breit), Überschriften und freie Texte stehen bei 32px (--rand, --text). Das ist dieselbe Linie wie der Text in den Kästen (10 + 22). --ruck: so weit rückt ein Text ein, der in einem Behälter von Kastenbreite steht. */
+@media (max-width: 820px) { .seite { --rand: 32px; --saum: 10px; --ruck: 22px; --breit: calc(100% - 20px); --text: calc(100% - 64px); } }

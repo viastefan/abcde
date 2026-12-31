@@ -12,7 +12,7 @@ const MCP_URL = `${SITE_URL}/api/mcp`;
 export const metadata: Metadata = {
   title: `Konnektoren & MCP — deine KI mit Stundello verbinden — ${BRAND.name}`,
   description:
-    "Verbinde Claude, ChatGPT, Gemini oder Muse mit Stundello: Adresse eintragen, bei Stundello anmelden, erlauben. Deine Rechte, jederzeit trennbar.",
+    "Verbinde Claude oder ChatGPT mit Stundello: Adresse eintragen, bei Stundello anmelden, erlauben. Deine Rechte, jederzeit trennbar.",
   alternates: { canonical: "/konnektoren" },
   openGraph: {
     type: "website",
@@ -34,7 +34,7 @@ const steps = [
   {
     nr: "2",
     title: "In deiner KI eintragen",
-    text: "Als eigenen Konnektor in Claude oder ChatGPT. In Gemini unter Custom apps, offiziell bisher nur in den USA.",
+    text: "Als eigenen Konnektor in Claude oder ChatGPT (dort im Browser und je nach Tarif). In Gemini unter Custom apps, offiziell bisher nur in den USA.",
   },
   {
     nr: "3",
@@ -44,19 +44,19 @@ const steps = [
 ];
 
 const tools = [
-  { name: "stundello_team_list", text: "Team ansehen: Wer gehört zur Firma — Namen, Rollen, Kontakte." },
+  { name: "stundello_team_list", text: "Team ansehen: Wer gehört zur Firma, mit Name, Rolle und E-Mail." },
   { name: "stundello_schedule_list", text: "Einsätze lesen: Wer arbeitet wann und wo." },
-  { name: "stundello_schedule_create", text: "Einsätze anlegen: Person, Objekt, Datum und Zeit — direkt im Plan." },
+  { name: "stundello_schedule_create", text: "Einsätze anlegen: Person, Objekt, Datum und Zeit, direkt im Plan." },
   { name: "stundello_tasks_list", text: "Aufgaben lesen: Was ist offen, was ist erledigt." },
-  { name: "stundello_task_create", text: "Aufgaben anlegen: Titel, Objekt, Termin — zugewiesen ans Team." },
-  { name: "stundello_chat_send", text: "Nachrichten senden: Ansagen ans Team über den Stundello-Chat." },
-  { name: "stundello_times_list", text: "Zeiten lesen: Erfasste Arbeitszeiten je Person und Zeitraum." },
-  { name: "stundello_report_create", text: "Berichte erstellen: Kunden-Bericht aus dem Protokoll erzeugen." },
+  { name: "stundello_task_create", text: "Aufgaben anlegen: Titel, Objekt und Termin, für eine Person im Team." },
+  { name: "stundello_chat_send", text: "Nachrichten senden: An eine Person aus dem Team, im Stundello-Chat." },
+  { name: "stundello_times_list", text: "Zeiten lesen: Arbeitszeiten je Person und Monat." },
+  { name: "stundello_report_create", text: "Berichte erstellen: Kunden-Bericht als PDF aus den Schichten eines Monats." },
 ];
 
 const configSnippet = `{
   "mcpServers": {
-    "schifta": {
+    "stundello": {
       "url": "${MCP_URL}",
       "headers": {
         "Authorization": "Bearer DEIN-TOKEN"
@@ -65,7 +65,7 @@ const configSnippet = `{
   }
 }`;
 
-/** Konnektoren im neuen Stil (Stefan, 31.12.2026): eine Szene mit der eigenen KI, drei Schritte samt Adresse zum Kopieren, die acht Werkzeuge, die Regeln. */
+/** Konnektoren im neuen Stil (Stefan, 31.12.2026): eine Szene mit der eigenen KI, drei Schritte samt Adresse zum Kopieren, die acht wichtigsten von 37 Werkzeugen (lib/mcp/tools.ts), die Regeln. */
 export default function KonnektorenPage() {
   return (
     <Seite>
@@ -75,7 +75,7 @@ export default function KonnektorenPage() {
         <Karten karten={steps.map((x, i) => ({ z: ["dokumente", "zauber", "freigabe"][i], h: x.title, p: x.text }))} />
         <Adresse url={MCP_URL} code={configSnippet} />
       </Teil>
-      <Teil h="Acht Werkzeuge" hell="für deine KI." p="Kein Vollzugriff, keine Hintertür: Deine KI bekommt genau diese Werkzeuge. Jede Aktion läuft mit deinen Rechten und steht im Protokoll.">
+      <Teil h="Das kann deine KI" hell="in Stundello." p="Kein Vollzugriff, keine Hintertür: Deine KI bekommt feste Werkzeuge, hier die wichtigsten. Lesen geht in jedem Tarif, planen und schreiben ab Plus. Jede Aktion läuft mit deinen Rechten und steht im Protokoll.">
         <div className={s.werkzeuge}>
           {tools.map((x) => { const [kurz, ...rest] = x.text.split(": "); return <article key={x.name}><h3>{kurz}</h3><p>{rest.join(": ")}</p><code>{x.name}</code></article>; })}
         </div>

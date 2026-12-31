@@ -25,7 +25,8 @@
 .inhalt { position: relative; margin: .6em .6em .6em 0; border-radius: 1.1em; background: #fbfbfc; box-shadow: 0 0 0 .07em rgb(22 34 66 / .06), 0 .1em .25em rgb(22 34 66 / .05); overflow: hidden; }
 .blatt { position: absolute; inset: 0; padding: 1.5em 1.7em; animation: blatt .45s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes blatt { from { opacity: 0; transform: translateY(.5em); } }
-.blatt h2 { margin: 0 0 .6em; font-size: 1.62em; line-height: 1.2; font-weight: 580; letter-spacing: -.032em; } .blatt h2 span { color: #a2a2a9; font-weight: 520; }
+/* .titel ist mit Absicht keine Überschrift: Es ist nur Beispieltext der App (31.12.2026). */
+.blatt .titel { margin: 0 0 .6em; font-size: 1.62em; line-height: 1.2; font-weight: var(--gh2) !important; letter-spacing: -.04em !important; text-wrap: balance; } .blatt .titel span { color: #a2a2a9; font-weight: 520; }
 .karte { position: relative; border-radius: 1.1em; background: linear-gradient(#fff, #fdfdfe); box-shadow: inset 0 .07em 0 #fff, 0 .07em .12em rgb(22 34 66 / .07), 0 0 0 .04em rgb(22 34 66 / .05), 0 .9em 1.6em -1.3em rgb(22 34 66 / .2); padding: 1em 1.1em; min-width: 0; }
 .karte > header { display: flex; align-items: center; justify-content: space-between; margin-bottom: .7em; } .karte > header > span { font-size: .8em; color: var(--k); font-weight: 520; }
 .karte img { display: block; width: 100%; object-fit: cover; border-radius: .7em; background: var(--g); }
@@ -45,8 +46,8 @@
 .laeuft { display: grid; grid-template-columns: 1fr 1fr; gap: .45em; } .zwei p time { font-size: 1.16em; font-weight: 600; color: var(--t); letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .zwei p time[data-steht] { color: #a2a2a9; }
 .ende { display: flex; align-items: center; justify-content: space-between; gap: .6em; } .ende > span { display: flex; align-items: center; gap: .45em; font-size: .92em; font-weight: 580; } .ende svg { width: 1.1em; height: 1.1em; } .ende i { font-style: normal; color: var(--k); font-weight: 500; font-variant-numeric: tabular-nums; }
 .live { display: flex; align-items: center; gap: .45em; }
-.zeit { position: relative; --ab: 12.2em; --bis: 5.4em; }
-.stunden { display: flex; justify-content: space-between; margin: 0 var(--bis) .5em var(--ab); font-size: .72em; color: #a2a2a9; font-variant-numeric: tabular-nums; }
+.zeit { position: relative; --ab: 15.6em; --bis: 5.4em; } /* --ab: Bild, Name und beide Abstände aus .reihe, --bis: Dauer und Abstand */
+.stunden { display: flex; justify-content: space-between; margin: 0 calc(var(--bis) / .72) .5em calc(var(--ab) / .72); font-size: .72em; color: #a2a2a9; font-variant-numeric: tabular-nums; } .stunden span:nth-child(4) { visibility: hidden; } /* dort liegt die Uhrzeit von jetzt */
 .reihe { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-columns: 2em 12em minmax(0, 1fr) 4.6em; align-items: center; column-gap: .8em; height: 3.35em; }
 .reihe .kopf { font-size: .72em; } .wer { display: grid; min-width: 0; } .wer b, .wer small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .wer b { font-size: .9em; font-weight: 560; }
 /* Team-Einsatz: der Kopf des Partners liegt halb dahinter, im Ort steht leise „mit …", und beide Balken tragen vorn denselben kleinen Doppelpunkt. */
@@ -55,7 +56,7 @@
 .bahn { position: relative; height: .6em; border-radius: 99em; background: #f1f1f3; }
 .bahn i { position: absolute; top: 0; bottom: 0; border-radius: 99em; background: #bfdcfc; transition: background .4s; } .bahn i[data-k=live] { background: var(--blau); } .bahn i[data-k=geplant] { background: #e3f0fe; box-shadow: inset 0 0 0 .1em #a9cffa; }
 .dauer { font-size: .82em; font-weight: 520; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.nun { position: absolute; top: 1.1em; bottom: .2em; opacity: 1; left: calc(var(--ab) + (100% - var(--ab) - var(--bis)) * .636); width: .09em; background: var(--blau); } .nun i { position: absolute; top: -1.75em; left: 50%; transform: translateX(-50%); padding: .12em .5em; border-radius: 99em; background: var(--blau); color: #fff; font-size: .68em; font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; }
+.nun { position: absolute; top: 1.1em; bottom: .2em; opacity: 1; left: calc(var(--ab) + (100% - var(--ab) - var(--bis)) * .636); width: .09em; background: var(--blau); } .nun i { position: absolute; top: -1.75em; left: 50%; transform: translateX(-46%); padding: .12em .42em; border-radius: 99em; background: var(--blau); color: #fff; font-size: .68em; font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; }
 .karte > footer { display: flex; gap: 2.2em; margin-top: .75em; padding-top: .8em; box-shadow: inset 0 .07em 0 #ebebee; font-size: .82em; color: var(--k); } .karte > footer b { margin-left: .55em; font-size: 1.22em; color: var(--t); font-variant-numeric: tabular-nums; }
 .liste { margin-top: 1.1em; padding-bottom: .5em; }
 .liste > button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: .8em; width: 100%; height: 2.7em; box-shadow: inset 0 .07em 0 #f5f5f7; font-size: .9em; }
@@ -100,7 +101,7 @@
 [data-form=handy] .status > span { display: flex; align-items: flex-end; gap: .22em; } [data-form=handy] .status > span i { width: .26em; height: .5em; border-radius: .1em; background: var(--t); } [data-form=handy] .status > span i:nth-child(2) { height: .72em; } [data-form=handy] .status > span i:nth-child(3) { width: 1.5em; height: .74em; border-radius: .22em; margin-left: .3em; }
 [data-form=handy] .inhalt { position: absolute; inset: 0; margin: 0; border-radius: 0; box-shadow: none; background: #f7f7f8; }
 [data-form=handy] .blatt { padding: 3.9em 1em 0; }
-[data-form=handy] .blatt h2 { margin: 0 0 .7em; padding: 0 .2em; font-size: 1.36em; } [data-form=handy] .blatt h2 span { display: block; }
+[data-form=handy] .blatt .titel { margin: 0 0 .7em; padding: 0 .2em; font-size: 1.36em; } [data-form=handy] .blatt .titel span { display: block; }
 [data-form=handy] .karte { background: #fff; box-shadow: 0 0 0 .06em #e9e9ec; border-radius: 1.15em; padding: .9em 1em; }
 /* Leiste unten */
 [data-form=handy] .seite { position: absolute; z-index: 2; inset: auto .9em .9em; padding: .3em; border-radius: 99em; background: rgb(255 255 255 / .78); -webkit-backdrop-filter: saturate(1.6) blur(1em); backdrop-filter: saturate(1.6) blur(1em); box-shadow: 0 0 0 .06em #e4e4e7, 0 .8em 1.8em -.8em rgb(0 0 0 / .28); }
@@ -109,7 +110,7 @@
 [data-form=handy] .seite nav button { flex-direction: column; justify-content: center; gap: .12em; height: 3.25em; padding: 0; border-radius: 99em; font-size: .68em; font-weight: 560; } [data-form=handy] .seite nav svg { width: 1.75em; height: 1.75em; }
 [data-form=handy] .seite nav button[aria-current] { background: #ececef; }
 /* Heute: Schicht, Aufgaben, Team untereinander; was nicht mehr passt, läuft unter die Leiste */
-[data-form=handy] .blatt { display: flex; flex-direction: column; gap: .7em; } [data-form=handy] .blatt > h2 { margin-bottom: 0; }
+[data-form=handy] .blatt { display: flex; flex-direction: column; gap: .7em; } [data-form=handy] .blatt > .titel { margin-bottom: 0; }
 [data-form=handy] .zwei { display: contents; } [data-form=handy] .zwei > .karte:first-child { order: 1; } [data-form=handy] .liste { order: 2; margin: 0; padding-bottom: .35em; } [data-form=handy] .zwei > .karte:last-child { order: 3; }
 [data-form=handy] .zwei > .karte:first-child img { height: 6.4em; margin: .5em 0 .65em; } [data-form=handy] .zwei > .karte:first-child > p { margin: .3em 0 .75em; }
 [data-form=handy] .liste > button { grid-template-columns: auto minmax(0, 1fr) auto; height: 2.45em; } [data-form=handy] .liste > button > small { display: none; }
@@ -144,7 +145,6 @@
 .app:not([data-form=handy]) :is(.seite nav button, .seite nav .stumm, .kiZeile, .seite nav > small) { color: #41424d; } .app:not([data-form=handy]) .seite nav button:hover { background: rgb(255 255 255 / .45); }
 .app:not([data-form=handy]) .seite nav button[aria-current] { background: rgb(255 255 255 / .82); color: var(--t); } .app:not([data-form=handy]) .suche { background: rgb(255 255 255 / .72); box-shadow: none; } .app:not([data-form=handy]) .ich { background: rgb(255 255 255 / .55); }
 .app:not([data-form=handy]) .ampel i { background: rgb(255 255 255 / .8); } .app:not([data-form=handy]) .inhalt { box-shadow: 0 .4em 1.6em -.6em rgb(22 34 90 / .28); }
-.app.app.app[data-form=handy] .blatt h2 { margin-left: 0 !important; margin-right: 0 !important; }
 
 /* Grund der App nur in Weiß, Hellblau und unten dem Blau des Kopfs, kein Rosé, kein Beige (Stefan, 31.12.2026, abends). Schnellwege mit Abstand zu den Karten. */
 .app[data-form=fenster], .app:not([data-form=handy]) { background: linear-gradient(90deg, rgb(255 255 255 / .16), rgb(255 255 255 / .1)), url(/media/gemalt/orbit-hoch.webp?v=3) 0 50% / 52cqw 100% repeat-x #eaf4ff; }

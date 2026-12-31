@@ -18,12 +18,12 @@ import { useInView } from "./useInView";
  */
 
 
-/** Was Nello kann — die Sätze der animierten Kopf-Überschrift (Stefan, 18.12.2026, Umbau 20.12.2026): Nello spricht selbst. */
+/** Was Nello kann — die Sätze der animierten Kopf-Überschrift (Stefan, 18.12.2026, Umbau 20.12.2026): Nello spricht selbst. Stundenzettel und Lohn-Export bereitet Nello nicht vor, das steht darum nirgends (31.12.2026). */
 export const KANN: Record<string, string[]> = {
-  de: ["Ich bin die KI in Stundello: Du sagst es in einem Satz, ich bereite es vor.", "Ich plane deine Woche aus einem Satz.", "Ich achte auf Konflikte, Pausen und Urlaub.", "Ich finde Ersatz, wenn jemand ausfällt.", "Ich bereite Stundenzettel und Lohn-Export vor.", "Ich warte immer auf dein Ja."],
-  en: ["I am the AI in Stundello: say it in one sentence, I prepare it.", "I plan your week from one sentence.", "I watch for conflicts, breaks and leave.", "I find cover when someone drops out.", "I prepare timesheets and payroll export.", "I always wait for your yes."],
-  pl: ["Jestem AI w Stundello: mówisz jednym zdaniem, ja przygotowuję.", "Planuję tydzień z jednego zdania.", "Pilnuję konfliktów, przerw i urlopów.", "Znajduję zastępstwo, gdy ktoś wypada.", "Przygotowuję karty czasu i eksport płac.", "Zawsze czekam na Twoje tak."],
-  ru: ["Я ИИ в Stundello: скажи одной фразой, я подготовлю.", "Я планирую неделю по одной фразе.", "Я слежу за конфликтами, перерывами и отпусками.", "Я нахожу замену, если кто-то выпал.", "Я готовлю табели и выгрузку зарплат.", "Я всегда жду твоего «да»."],
+  de: ["Ich bin die KI in Stundello: Du sagst es in einem Satz, ich bereite es vor.", "Ich plane deine Woche aus einem Satz.", "Ich achte auf Konflikte, Ruhezeiten und Urlaub.", "Ich finde Ersatz, wenn jemand ausfällt.", "Ich warte auf dein Ja."],
+  en: ["I am the AI in Stundello: say it in one sentence, I prepare it.", "I plan your week from one sentence.", "I watch for conflicts, rest periods and leave.", "I find cover when someone drops out.", "I wait for your yes."],
+  pl: ["Jestem AI w Stundello: mówisz jednym zdaniem, ja przygotowuję.", "Planuję tydzień z jednego zdania.", "Pilnuję konfliktów, odpoczynku i urlopów.", "Znajduję zastępstwo, gdy ktoś wypada.", "Czekam na Twoje tak."],
+  ru: ["Я ИИ в Stundello: скажи одной фразой, я подготовлю.", "Я планирую неделю по одной фразе.", "Я слежу за конфликтами, временем отдыха и отпусками.", "Я нахожу замену, если кто-то выпал.", "Я жду твоего «да»."],
 };
 
 /** Redetempo im Entwurf /neu: Millisekunden je Wort. */
@@ -33,11 +33,11 @@ export function KiKopf({ seide = false }: { seide?: boolean } = {}) {
   const { t, lang } = useT();
   const kann = KANN[lang] ?? KANN.de;
   /* Kopf neu (Stefan, 20.12.2026): keine Kicker-Zeile, keine Glas-Pille mehr — die H1 selbst
-     wechselt ruhig durch vier echte Sätze der Seite (Begrüßung, Stundenzettel/Lohn-Export,
-     Konflikte/Pausen/Urlaub, Warten aufs Ja). Worte blenden weich mit leichtem Blur ein,
+     wechselt ruhig durch vier echte Sätze der Seite (Begrüßung, Ersatz finden,
+     Konflikte/Ruhezeiten/Urlaub, Warten aufs Ja). Worte blenden weich mit leichtem Blur ein,
      der Satz blendet mit Blur aus (Liquid Clear). Feste Mindesthöhe per CSS, kein Springen.
      Bei „Bewegung reduzieren" steht statisch der erste Satz. */
-  const saetze = [t("site.aven.h1"), kann[4], kann[2], kann[5]];
+  const saetze = [t("site.aven.h1"), kann[3], kann[2], kann[4]];
   const [i, setI] = useState(0);
   const [weg, setWeg] = useState(false);
   const [ruhig, setRuhig] = useState(false);
@@ -86,37 +86,33 @@ export const TAG: Record<string, { marke: string; label: string; h: string; du: 
   de: {
     marke: "Nello · die KI in Stundello", label: "Tagesablauf", h: "Ein Tag mit Nello.", du: "Du",
     momente: [
-      { zeit: "06:40", art: "Ausfall", h: "Jemand fällt aus. Nello findet Ersatz.", p: "Die Schicht ist wieder besetzt, bevor du im Büro bist.", du: "Lena ist krank und schafft die Frühschicht heute nicht.", aven: "Marco ist frei und war schon im Objekt. Soll Marco die Schicht übernehmen?", frei: "Wartet auf dein Ja" },
-      { zeit: "09:15", art: "Planung", h: "Ein Satz. Nello plant die Schicht.", p: "Nello achtet auf Konflikte, Pausen und Urlaub, bevor etwas im Plan landet.", du: "Plane Lena am Freitag 17–19 Uhr ins Büro am Stadtpark.", aven: "Passt: kein Konflikt, kein Urlaub. Schicht ist vorbereitet.", frei: "Wartet auf dein Ja" },
-      { zeit: "14:00", art: "Frage", h: "Frag einfach. Die Antwort kommt aus deinem Plan.", p: "Nello liest Objekte, Schichten und Zeiten, die schon in Stundello stehen.", du: "Wer putzt morgen früh die Praxis Dr. Sommer?", aven: "Lena, 6:00 bis 8:00 Uhr. Die Aufgaben für die Praxis sind hinterlegt.", frei: "Aus deinem Plan" },
-      { zeit: "17:30", art: "Monatsende", h: "Stundenzettel und Lohn-Export stehen bereit.", p: "Aus den erfassten Schichten bereitet Nello alles fürs Lohnbüro vor.", du: "Mach die Stundenzettel für diesen Monat fertig.", aven: "Stundenzettel und Lohn-Export sind vorbereitet. Du prüfst und gibst frei.", frei: "Wartet auf dein Ja" },
+      { zeit: "06:40", art: "Ausfall", h: "Jemand fällt aus. Nello findet Ersatz.", p: "Nello sucht, wer frei ist und das Objekt kennt. Du bestätigst.", du: "Lena fällt heute früh aus. Wer kann übernehmen?", aven: "Marco ist frei und war schon im Objekt. Soll Marco die Schicht übernehmen?", frei: "Wartet auf dein Ja" },
+      { zeit: "09:15", art: "Planung", h: "Ein Satz. Nello plant die Schicht.", p: "Nello achtet auf Konflikte, Ruhezeiten und Urlaub, bevor etwas im Plan landet.", du: "Plane Lena am Freitag 17–19 Uhr ins Büro am Stadtpark.", aven: "Passt: kein Konflikt, kein Urlaub. Schicht ist vorbereitet.", frei: "Wartet auf dein Ja" },
+      { zeit: "14:00", art: "Frage", h: "Frag einfach. Die Antwort kommt aus deinem Plan.", p: "Nello liest Objekte, Schichten und Zeiten, die schon in Stundello stehen.", du: "Wer arbeitet morgen früh in der Praxis Dr. Sommer?", aven: "Lena, 6:00 bis 8:00 Uhr. Die Aufgaben für die Praxis sind hinterlegt.", frei: "Aus deinem Plan" },
     ],
   },
   en: {
     marke: "Nello · the AI in Stundello", label: "A day", h: "A day with Nello.", du: "You",
     momente: [
-      { zeit: "06:40", art: "Absence", h: "Someone drops out. Nello finds cover.", p: "The shift is staffed again before you are in the office.", du: "Lena is ill and can't do the early shift today.", aven: "Marco is free and knows the site. Should Marco take the shift?", frei: "Waiting for your yes" },
-      { zeit: "09:15", art: "Planning", h: "One sentence. Nello plans the shift.", p: "Nello checks conflicts, breaks and leave before anything lands in the plan.", du: "Plan Lena on Friday 5–7 pm at the Stadtpark office.", aven: "Fits: no conflict, no leave. The shift is prepared.", frei: "Waiting for your yes" },
-      { zeit: "14:00", art: "Question", h: "Just ask. The answer comes from your plan.", p: "Nello reads the sites, shifts and times already in Stundello.", du: "Who cleans Dr. Sommer's practice tomorrow morning?", aven: "Lena, 6:00 to 8:00 am. The tasks for the practice are on file.", frei: "From your plan" },
-      { zeit: "17:30", art: "Month end", h: "Timesheets and payroll export are ready.", p: "From the recorded shifts Nello prepares everything for payroll.", du: "Get this month's timesheets ready.", aven: "Timesheets and payroll export are prepared. You check and approve.", frei: "Waiting for your yes" },
+      { zeit: "06:40", art: "Absence", h: "Someone drops out. Nello finds cover.", p: "Nello looks for someone who is free and knows the site. You confirm.", du: "Lena is out this morning. Who can take over?", aven: "Marco is free and knows the site. Should Marco take the shift?", frei: "Waiting for your yes" },
+      { zeit: "09:15", art: "Planning", h: "One sentence. Nello plans the shift.", p: "Nello checks conflicts, rest periods and leave before anything lands in the plan.", du: "Plan Lena on Friday 5–7 pm at the Stadtpark office.", aven: "Fits: no conflict, no leave. The shift is prepared.", frei: "Waiting for your yes" },
+      { zeit: "14:00", art: "Question", h: "Just ask. The answer comes from your plan.", p: "Nello reads the sites, shifts and times already in Stundello.", du: "Who works at Dr. Sommer's practice tomorrow morning?", aven: "Lena, 6:00 to 8:00 am. The tasks for the practice are on file.", frei: "From your plan" },
     ],
   },
   pl: {
     marke: "Nello · AI w Stundello", label: "Przebieg dnia", h: "Dzień z Nello.", du: "Ty",
     momente: [
-      { zeit: "06:40", art: "Nieobecność", h: "Ktoś wypada. Nello znajduje zastępstwo.", p: "Zmiana jest obsadzona, zanim dotrzesz do biura.", du: "Lena jest chora i nie da rady dziś rano.", aven: "Marco jest wolny i zna obiekt. Czy Marco ma przejąć zmianę?", frei: "Czeka na Twoje tak" },
-      { zeit: "09:15", art: "Planowanie", h: "Jedno zdanie. Nello planuje zmianę.", p: "Nello sprawdza konflikty, przerwy i urlopy, zanim coś trafi do planu.", du: "Zaplanuj Lenę w piątek 17–19 w biurze przy Stadtpark.", aven: "Pasuje: bez konfliktu, bez urlopu. Zmiana jest przygotowana.", frei: "Czeka na Twoje tak" },
-      { zeit: "14:00", art: "Pytanie", h: "Po prostu zapytaj. Odpowiedź pochodzi z Twojego planu.", p: "Nello czyta obiekty, zmiany i czasy zapisane w Stundello.", du: "Kto jutro rano sprząta gabinet dr. Sommera?", aven: "Lena, 6:00–8:00. Zadania dla gabinetu są zapisane.", frei: "Z Twojego planu" },
-      { zeit: "17:30", art: "Koniec miesiąca", h: "Karty czasu i eksport płac są gotowe.", p: "Z zapisanych zmian Nello przygotowuje wszystko dla działu płac.", du: "Przygotuj karty czasu za ten miesiąc.", aven: "Karty czasu i eksport płac są przygotowane. Sprawdzasz i zatwierdzasz.", frei: "Czeka na Twoje tak" },
+      { zeit: "06:40", art: "Nieobecność", h: "Ktoś wypada. Nello znajduje zastępstwo.", p: "Nello szuka osoby, która jest wolna i zna obiekt. Ty potwierdzasz.", du: "Lena dziś rano wypada. Kto może przejąć?", aven: "Marco jest wolny i zna obiekt. Czy Marco ma przejąć zmianę?", frei: "Czeka na Twoje tak" },
+      { zeit: "09:15", art: "Planowanie", h: "Jedno zdanie. Nello planuje zmianę.", p: "Nello sprawdza konflikty, odpoczynek i urlopy, zanim coś trafi do planu.", du: "Zaplanuj Lenę w piątek 17–19 w biurze przy Stadtpark.", aven: "Pasuje: bez konfliktu, bez urlopu. Zmiana jest przygotowana.", frei: "Czeka na Twoje tak" },
+      { zeit: "14:00", art: "Pytanie", h: "Po prostu zapytaj. Odpowiedź pochodzi z Twojego planu.", p: "Nello czyta obiekty, zmiany i czasy zapisane w Stundello.", du: "Kto jutro rano pracuje w gabinecie dr. Sommera?", aven: "Lena, 6:00–8:00. Zadania dla gabinetu są zapisane.", frei: "Z Twojego planu" },
     ],
   },
   ru: {
     marke: "Nello · ИИ в Stundello", label: "Ход дня", h: "День с Nello.", du: "Ты",
     momente: [
-      { zeit: "06:40", art: "Замена", h: "Кто-то выпал. Nello находит замену.", p: "Смена снова закрыта, пока ты ещё не в офисе.", du: "Лена заболела и не выйдет в утреннюю смену.", aven: "Марко свободен и знает объект. Передать смену Марко?", frei: "Ждёт твоего «да»" },
-      { zeit: "09:15", art: "Планирование", h: "Одна фраза. Nello планирует смену.", p: "Nello проверяет конфликты, перерывы и отпуска, прежде чем что-то попадёт в план.", du: "Поставь Лену в пятницу 17–19 в офис у Штадтпарка.", aven: "Подходит: нет конфликта, нет отпуска. Смена подготовлена.", frei: "Ждёт твоего «да»" },
-      { zeit: "14:00", art: "Вопрос", h: "Просто спроси. Ответ берётся из твоего плана.", p: "Nello читает объекты, смены и время, которые уже есть в Stundello.", du: "Кто завтра утром убирает практику д-ра Зоммера?", aven: "Лена, с 6:00 до 8:00. Задачи для практики записаны.", frei: "Из твоего плана" },
-      { zeit: "17:30", art: "Конец месяца", h: "Табели и выгрузка зарплат готовы.", p: "Из учтённых смен Nello готовит всё для расчёта зарплаты.", du: "Подготовь табели за этот месяц.", aven: "Табели и выгрузка зарплат подготовлены. Ты проверяешь и подтверждаешь.", frei: "Ждёт твоего «да»" },
+      { zeit: "06:40", art: "Замена", h: "Кто-то выпал. Nello находит замену.", p: "Nello ищет того, кто свободен и знает объект. Ты подтверждаешь.", du: "Лена сегодня утром не выйдет. Кто может заменить?", aven: "Марко свободен и знает объект. Передать смену Марко?", frei: "Ждёт твоего «да»" },
+      { zeit: "09:15", art: "Планирование", h: "Одна фраза. Nello планирует смену.", p: "Nello проверяет конфликты, время отдыха и отпуска, прежде чем что-то попадёт в план.", du: "Поставь Лену в пятницу 17–19 в офис у Штадтпарка.", aven: "Подходит: нет конфликта, нет отпуска. Смена подготовлена.", frei: "Ждёт твоего «да»" },
+      { zeit: "14:00", art: "Вопрос", h: "Просто спроси. Ответ берётся из твоего плана.", p: "Nello читает объекты, смены и время, которые уже есть в Stundello.", du: "Кто завтра утром работает в практике д-ра Зоммера?", aven: "Лена, с 6:00 до 8:00. Задачи для практики записаны.", frei: "Из твоего плана" },
     ],
   },
 };

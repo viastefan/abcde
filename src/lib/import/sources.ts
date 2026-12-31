@@ -119,6 +119,6 @@ export const IMPORT_SOURCES: ImportSource[] = [
     way: "schifta",
     status: "bereit",
     data: "Mitarbeiter, Kunden, Objekte, Pläne, Aufgaben",
-    how: "Deine KI spielt Listen über das Werkzeug „schifta_import“ ein — mit derselben Prüfung wie hier.",
+    how: "Deine KI spielt Listen über das Werkzeug „stundello_import“ ein, mit derselben Prüfung wie hier.",
   },
 ];

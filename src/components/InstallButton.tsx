@@ -20,8 +20,7 @@ import { useT } from "@/lib/i18n/client";
 type Variant = "website" | "card" | "login" | "nav";
 
 const STYLES: Record<Variant, string> = {
-  website:
-    "rounded-full bg-ink px-9 py-4 text-base font-semibold text-white transition hover:bg-ink/85",
+  website: "", // Aussehen kommt von der Seite (className)
   card: "rounded-full bg-primary px-7 py-3.5 text-[15px] font-semibold text-white transition hover:bg-primary/85",
   nav: "site-dl inline-flex h-9 items-center gap-1.5 px-1 text-[15px] font-bold leading-none text-ink transition active:scale-95",
   login:
@@ -37,9 +36,12 @@ function guidePlatform(platform: InstallPlatform, macSafari: boolean): GuidePlat
 export default function InstallButton({
   variant = "website",
   className = "",
+  nur,
 }: {
   variant?: Variant;
   className?: string;
+  /** Nur auf diesem Gerät zeigen, wenn es für Handy und Rechner eigene Karten gibt. */
+  nur?: "handy" | "rechner";
 }) {
   const { ready, standalone, platform, canPrompt, macSafari, promptInstall } = useInstall();
   const [guideOpen, setGuideOpen] = useState(false);
@@ -48,8 +50,9 @@ export default function InstallButton({
 
   // Vor dem Mount und in der installierten App: kein Knopf.
   if (!ready || standalone) return null;
+  if (nur && (platform === "desktop") !== (nur === "rechner")) return null;
 
-  const cls = className ? `${STYLES[variant]} ${className}` : STYLES[variant];
+  const cls = `${STYLES[variant]} ${className}`.trim();
   const needsGuide = !canPrompt && (platform !== "desktop" || macSafari);
 
   // Desktop ohne nativen Dialog und ohne Dock-Weg: die Web-App ist der

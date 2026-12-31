@@ -79,8 +79,12 @@ function ensureListening() {
 
 /* ---------- Erkennung ---------- */
 
+/** Läuft in der Desktop-App für Mac oder Windows (Ordner desktop/). */
+export const istDesktopApp = () => typeof navigator !== "undefined" && /Stundello-Desktop\//.test(navigator.userAgent);
+
 export function detectStandalone(): boolean {
   if (typeof window === "undefined") return false;
+  if (istDesktopApp()) return true;
   if (window.matchMedia?.("(display-mode: standalone)").matches) return true;
   // iOS kennt kein display-mode im Browser — eigenes Flag der installierten Web-App.
   return Boolean((navigator as Navigator & { standalone?: boolean }).standalone);

@@ -32,7 +32,7 @@ export default function Rad({ berufe, name }: { berufe: Beruf[]; name: string })
           {b.schritte.map((x, y) => <p key={x} style={{ "--i": y } as CSSProperties}><i><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path pathLength={1} d="M2.8 6.3l2.2 2.2 4.3-4.7" /></svg></i>{x}</p>)}
         </div> : null))}
       </div>
-      <div className={s.walze} data-zug={zug !== null || undefined} onPointerDown={ab} onPointerMove={ziehen} onPointerUp={los} onPointerCancel={los} onKeyDown={(e) => { const d = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0; if (d) { e.preventDefault(); zu(an + d); } }}>
+      <div className={s.walze} data-zug={zug !== null || undefined} onPointerDown={ab} onPointerMove={ziehen} onPointerUp={los} onPointerCancel={los} onFocus={() => setHand(true)} onKeyDown={(e) => { const d = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0; if (d) { e.preventDefault(); zu(an + d); (e.currentTarget.children[(an + d + n) % n] as HTMLElement).focus({ preventScroll: true }); /* der alte Knopf dreht sich weg und wird unsichtbar, der Fokus geht mit */ } }}>
         {berufe.map((b, i) => { const d = ((((i - lage) % n) + n + n / 2) % n) - n / 2; return <button key={b.k} type="button" aria-pressed={i === an} tabIndex={i === an ? 0 : -1} onClick={() => { if (!start.current?.bewegt) zu(i); }} style={{ "--g": `${-d * GRAD}deg`, "--o": Math.max(0, 1 - Math.abs(d) * 0.27), visibility: Math.abs(d) > 3.7 ? "hidden" : undefined } as CSSProperties}>{b.h}</button>; })}
       </div>
       <div className={s.satz}>{berufe.map((b, i) => <p key={b.k} data-an={i === an || undefined}><span className="sr-only">{b.h}: </span>{b.p}</p>)}</div>

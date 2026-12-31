@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { getServerT } from "@/lib/i18n/server";
-import { TARIFE, TEAM_PREIS_EUR_PRO_PERSON, ULTRA_PREIS_EUR_PRO_PERSON, euro } from "@/lib/tarif";
+import { TARIFE, TEAM_PREIS_EUR_PRO_PERSON, ULTRA_PREIS_EUR_PRO_PERSON, einstieg, euro } from "@/lib/tarif";
 import SiteIcon from "@/components/site/SiteIcon";
 import Aufklappen from "./Aufklappen";
 import NeuOrt from "./NeuOrt";
@@ -61,7 +61,7 @@ export default async function NeuStreifen() {
     { k: "wechsel", titel: t("site.bt.f.t"), text: t("site.uz.band"), link: ["/wechsel", t("site.uz.btn")], bild: (
       <div className={`${s.karte} ${s.dateien}`}>{["Team.xlsx", "Objekte.pdf", "Dienstplan.jpg"].map((f, i) => <div key={f} style={{ "--i": i } as CSSProperties}><em>{f.split(".")[1].toUpperCase()}</em><span><b>{f}</b><u><i /></u></span><i className={s.fertig}><Haken /></i></div>)}</div>) },
     { k: "handy", titel: t("site.bt.h.t"), text: t("site.bt.h.p"), link: ["/download", t("site.bt.h.link")], bild: <div className={s.handys}><Handy n="plan" /><Handy n="heute" /><Handy n="team" /></div> },
-    { k: "preise", titel: t("site.bt.g.t"), text: t("site.bt.g.p"), link: ["/preise", t("site.bt.g.link")], bild: (
+    { k: "preise", titel: t("site.bt.g.t"), text: `${t("site.bt.g.p")} ${t("site.bt.g.netto", { plus: euro(einstieg("team")), ultra: euro(einstieg("ultra")) })}`, link: ["/preise", t("site.bt.g.link")], bild: (
       <div className={s.stufen}>{preise.map(([n, p, z], i) => <div key={n} className={s.karte}>{i === 2 ? <UltraGrund /> : null}<b>{n}</b><span><strong>{p == null ? "" : euro(p)}</strong><small>{z}</small></span></div>)}</div>) },
   ];
   return (

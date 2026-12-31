@@ -4,7 +4,7 @@ import s from "./schicht.module.css";
 /** Die laufende Schicht, nachgebaut wie die Karte in der iPhone-App (public/media/neu/app/handy-heute.webp; Stefan, 31.12.2026: „hier besser wie in der App aussehen lassen"):
  *  weiße Karte mit grünem Schein, Bild des Objekts, Pause, laufende Uhr mit Pegel, Beenden, darunter die Karte mit der Glas-Nadel. Alle Maße in em. Bilder und Namen sind Beispiele. */
 /* eslint-disable @next/next/no-img-element */
-export default function SchichtKarte({ seit, beenden, ok }: { seit: string; beenden: string; ok: string }) {
+export default function SchichtKarte({ seit, beenden, ok, start }: { seit: string; beenden: string; ok: string; /** die Schicht beginnt gerade: Uhr bei 00:00, „Seit" mit dieser Uhrzeit */ start?: string }) {
   return (
     <div className={s.karte}>
       <header><img src="/media/neu/app/raum-empfang.webp?v=2" alt="" loading="lazy" draggable={false} /><b>Praxis Dr. Sommer</b><i /></header>
@@ -12,7 +12,7 @@ export default function SchichtKarte({ seit, beenden, ok }: { seit: string; been
         <span className={s.pause}><i /><i /></span>
         <span className={s.lauf}>
           <span className={s.pegel}><i /><i /><i /><i /></span>
-          <span><b className={s.uhr}>01:36:<u /></b><small>{seit.charAt(0).toUpperCase() + seit.slice(1)} 06:02</small></span>
+          <span><b className={s.uhr}>{start ? "00:00" : "01:36"}:<u /></b><small>{seit.charAt(0).toUpperCase() + seit.slice(1)} {start ?? "06:02"}</small></span>
           <em>{beenden}</em>
         </span>
       </div>

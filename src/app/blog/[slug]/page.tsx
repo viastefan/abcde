@@ -60,12 +60,12 @@ export default async function ArticlePage({ params }: P) {
                   <h3>Schichten, Zeiten und Team in einer App</h3>
                   <p>Stundello hält Beginn, Ende und Pausen am Objekt fest und bereitet den Stundenzettel vor.</p>
                   <Link prefetch={false} href="/register?von=blog-kasten">Jetzt ausprobieren</Link>
-                  <span className={s.geraet} aria-hidden><Iphone src="/media/neu/app/handy-schicht.webp?v=6" /></span>
+                  <span className={s.geraet} aria-hidden><Iphone src="/media/neu/app/handy-zettel.webp?v=6" /></span>
                 </aside>
               )}
             </section>
           ))}
-          <p className={s.hinweis}>Stand {a.date}. Das ist eine Orientierung und ersetzt keine Rechtsberatung.</p>
+          <p className={s.hinweis}>Stand {a.stand || a.date}. Das ist eine Orientierung und ersetzt keine Rechtsberatung.</p>
           {teilen}
         </Lesen>
       </section>

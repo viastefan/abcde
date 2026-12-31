@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
-import { getServerT } from "@/lib/i18n/server";
+import type { Lang } from "@/lib/i18n/core";
+import { getServerLang } from "@/lib/i18n/server";
 import Grafik, { GRAFIKEN, type GrafikName } from "./Grafiken";
 import Gesichter from "./Gesichter";
 import Ziffern from "./Ziffern";
@@ -18,14 +19,14 @@ import k3 from "./nachher.module.css";
  */
 type W = [de: string, en: string, ru: string, pl: string];
 const WORT = {
-  start: ["Start", "Start", "Начало", "Start"], ende: ["Ende", "End", "Конец", "Koniec"], dazwischen: ["Dazwischen nichts", "Nothing in between", "Между ними ничего", "Pomiędzy nic"],
+  start: ["Start", "Start", "Начало", "Start"], ende: ["Ende", "End", "Конец", "Koniec"], dazwischen: ["Keine Ortung im Hintergrund", "No tracking in the background", "Без отслеживания в фоне", "Bez lokalizacji w tle"],
   zettel: ["Stundenzettel", "Timesheet", "Табель", "Karta czasu"], grund: ["Bus verpasst", "Missed the bus", "Опоздал автобус", "Spóźniony autobus"], frei: ["Freigegeben", "Approved", "Подтверждено", "Zatwierdzone"], offen: ["Offen", "Open", "Открыто", "Otwarte"],
   leitung: ["Leitung", "Manager", "Руководство", "Kierownictwo"], kraft: ["Kraft", "Cleaner", "Сотрудник", "Pracownik"], kunde: ["Auftraggeber", "Client", "Заказчик", "Zleceniodawca"], firma: ["Die ganze Firma", "The whole company", "Вся компания", "Cała firma"], eigene: ["Eigene Schichten", "Own shifts", "Свои смены", "Własne zmiany"], eigeneO: ["Eigene Objekte", "Own sites", "Свои объекты", "Własne obiekty"],
   satz: ["Lena morgen 6 bis 10 Uhr", "Lena tomorrow 6 to 10", "Лена завтра с 6 до 10", "Lena jutro od 6 do 10"], faellt: ["Petra fällt heute aus", "Petra is out today", "Петры сегодня не будет", "Petry dziś nie ma"], springt: ["Lena übernimmt", "Lena takes over", "Лена подменит", "Lena przejmuje"], dein: ["Dein Ja genügt", "Your yes is enough", "Достаточно вашего «да»", "Wystarczy Twoje „tak”"],
   bad: ["Bad", "Bathroom", "Ванная", "Łazienka"], kueche: ["Küche", "Kitchen", "Кухня", "Kuchnia"], flur: ["Flur", "Hallway", "Коридор", "Korytarz"], empfang: ["Empfang", "Reception", "Ресепшен", "Recepcja"], sauber: ["Sauber", "Clean", "Чисто", "Czysto"],
   doppelt: ["Doppelt", "Duplicate", "Дубль", "Duplikat"], zurueck: ["Import zurückgenommen", "Import undone", "Импорт отменён", "Import cofnięty"], lohn: ["Lohn", "Pay", "Зарплата", "Płaca"], gespeichert: ["Gespeichert", "Stored", "Сохранено", "Zapisane"], willkommen: ["ist dabei", "has joined", "в команде", "dołącza"],
   anfrage: ["Neue Anfrage", "New request", "Новый запрос", "Nowe zapytanie"], vonDir: ["Von dir, gerade eben", "From you, just now", "От вас, только что", "Od Ciebie, przed chwilą"], hallo: ["Hallo! Wann passt es dir?", "Hello! When suits you?", "Здравствуйте! Когда вам удобно?", "Cześć! Kiedy Ci pasuje?"], startklar: ["Startklar", "Ready to go", "Всё готово", "Gotowe"],
-  nachricht: ["Bitte heute auch die Fenster im Flur.", "Please do the hallway windows today too.", "Сегодня, пожалуйста, и окна в коридоре.", "Dziś proszę też okna na korytarzu."],
+  taste: ["Schicht starten", "Start shift", "Начать смену", "Rozpocznij zmianę"],
 } satisfies Record<string, W>;
 type Wort = keyof typeof WORT;
 export type MotivName = "standort" | "pruefid" | "historie" | "sperre" | "rollen" | "laden" | "glieder" | "satz" | "team" | "sprachen" | "objekte" | "spalten" | "rueckweg" | "code" | "akte" | "loeschen" | "gespraech" | "zwei" | "eingang" | "termin" | "startklar";
@@ -35,8 +36,8 @@ const Schloss = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 const i = (n: number) => ({ "--i": n }) as CSSProperties;
 
 /* eslint-disable @next/next/no-img-element */
-export async function Motiv({ n }: { n: MotivName }) {
-  const { lang } = await getServerT(), k = Math.max(0, ["de", "en", "ru", "pl"].indexOf(lang)), w = (x: Wort) => WORT[x][k];
+export async function Motiv({ n, lang: fest }: { n: MotivName; /** feste Sprache auf rein deutschen Seiten, sonst die des Besuchers */ lang?: Lang }) {
+  const lang = fest ?? (await getServerLang()), k = Math.max(0, ["de", "en", "ru", "pl"].indexOf(lang)), w = (x: Wort) => WORT[x][k];
   const teile: Record<MotivName, () => ReactNode> = {
     standort: () => <div className={s.ort}><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" fill="none"><path d="M-10 52h140l46 40h160M60-10v90l40 40v80M210-10v70l-34 32-20 100M-10 130h110M250 200l-20-60 100-30" stroke="#fff" strokeWidth="9" /><path data-bahn pathLength={1} d="M76 118C130 60 190 150 246 70" /></svg><i style={{ left: "24%", top: "65%" }}><u /></i><i data-b style={{ left: "77%", top: "39%" }}><u /></i><span style={{ left: "24%", top: "65%" }}>{w("start")} 06:02</span><span data-b style={{ left: "77%", top: "39%" }}>{w("ende")} 10:04</span><b>{w("dazwischen")}</b></div>,
     pruefid: () => <div className={s.blatt}><b>{w("zettel")}</b><i /><i /><i /><i /><code>ID 7F3A 91C2 04E8</code><u /></div>,
@@ -47,7 +48,7 @@ export async function Motiv({ n }: { n: MotivName }) {
     glieder: () => <div className={s.glieder}>{["d86573", "6254ae", "75a928"].map((x, y) => <i key={x} style={i(y)}><code>{x}</code></i>)}</div>,
     satz: () => <div className={s.satz}><p><span style={{ "--n": w("satz").length } as CSSProperties}>{w("satz")}</span></p><div><Gesichter wer={["Lena"]} size={26} /><b>06:00 – 10:00</b><i><Strich /></i></div></div>,
     team: () => <div className={s.team}>{["Petra", "Marco", "Lena", "Jonas", "Anna"].map((x, y) => <i key={x} style={{ ...gesicht(x), ...i(y) }} />)}<b>Anna {w("willkommen")}</b></div>,
-    sprachen: () => <div className={s.sprachen}><Gesichter wer={["Petra"]} size={34} /><div>{WORT.nachricht.map((x, y) => <p key={y} style={i(y)}>{x}</p>)}</div></div>,
+    sprachen: () => <div className={s.sprachen}>{WORT.taste.map((x, y) => <p key={y} style={i(y)}>{x}<svg viewBox="0 0 12 12" fill="currentColor" aria-hidden><path d="M3.2 1.9v8.2a.6.6 0 0 0 .9.5l6.4-4.1a.6.6 0 0 0 0-1L4.1 1.4a.6.6 0 0 0-.9.5Z" /></svg></p>)}</div>,
     objekte: () => <div className={s.objekte}>{([["glasfassade", "Stadtpark 4"], ["buero-plan", "Praxis Dr. Sommer"], ["hotel-reinigung-1", "Hotel Lindenhof"]] as const).map(([b, x], y) => <i key={b} style={{ ...i(y), backgroundImage: `url(/photos/neu/${b}.webp)` }}><b>{x}</b></i>)}</div>,
     spalten: () => <div className={s.spalten}><p>{["Vorname", "Tel_1", "Std/Wo"].map((x) => <i key={x}>{x}</i>)}</p><svg viewBox="0 0 100 100" preserveAspectRatio="none" fill="none"><path pathLength={1} style={i(0)} d="M0 17C50 17 50 50 100 50" /><path pathLength={1} style={i(1)} d="M0 50C50 50 50 83 100 83" /><path pathLength={1} style={i(2)} d="M0 83C50 83 50 17 100 17" /></svg><p data-neu>{["30 h", "Ana", "+49 170"].map((x) => <i key={x}>{x}</i>)}</p></div>,
     rueckweg: () => <div className={s.rueckweg}>{[0, 1, 2].map((x) => <p key={x} style={i(x)}><i /><u /></p>)}<b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" /></svg>{w("zurueck")}</b></div>,
@@ -65,14 +66,14 @@ export async function Motiv({ n }: { n: MotivName }) {
 }
 
 /** Eine Szene nach Namen: Teile der App (Grafiken.tsx) oder kleine Motive. */
-export const Szene = ({ m }: { m: MotivName | GrafikName }) => ((GRAFIKEN as string[]).includes(m) ? <Grafik n={m as GrafikName} /> : <Motiv n={m as MotivName} />);
+export const Szene = ({ m, lang }: { m: MotivName | GrafikName; lang?: Lang }) => ((GRAFIKEN as string[]).includes(m) ? <Grafik n={m as GrafikName} lang={lang} /> : <Motiv n={m as MotivName} lang={lang} />);
 export type Stein = { m: MotivName | GrafikName; h: string; p?: ReactNode; /** Breite in Sechsteln */ b?: 2 | 3 | 4 | 6; /** Text neben der Szene statt darunter */ quer?: boolean; href?: string };
 /** Mosaik: Karten verschiedener Breite, oben links Überschrift und Satz, darunter ohne eigenen Grund die Szene, unten von der Karte angeschnitten (Stefan, 31.12.2026: „cleaner, wirkt ruhiger"). */
-export default function Mosaik({ steine, children }: { steine: Stein[]; children?: ReactNode }) {
+export default function Mosaik({ steine, lang, children }: { steine: Stein[]; /** feste Sprache der Szenen, zum Beispiel "de" auf rein deutschen Seiten */ lang?: Lang; children?: ReactNode }) {
   return (
     <div className={s.mosaik}>
       {steine.map((x) => {
-        const drin = <><div className={s.text}><h3>{x.h}</h3>{x.p && <p>{x.p}</p>}</div><div className={s.fenster} aria-hidden><Szene m={x.m} /></div></>, a = { className: `${g.karte} ${s.stein}`, "data-b": x.b ?? 2, "data-quer": x.quer || undefined };
+        const drin = <><div className={s.text}><h3>{x.h}</h3>{x.p && <p>{x.p}</p>}</div><div className={s.fenster} aria-hidden><Szene m={x.m} lang={lang} /></div></>, a = { className: `${g.karte} ${s.stein}`, "data-b": x.b ?? 2, "data-quer": x.quer || undefined };
         return x.href ? <Link key={x.h} prefetch={false} href={x.href} {...a}>{drin}</Link> : <article key={x.h} {...a}>{drin}</article>;
       })}
       {children}

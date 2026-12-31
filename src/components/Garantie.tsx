@@ -39,33 +39,38 @@ export function Marker({ children }: { children: React.ReactNode }) {
   );
 }
 
-export const GARANTIE_PARAGRAPHEN = [
-  {
-    nr: "§ 1",
-    title: "Gegenstand",
-    text: "Jeder Eintrag deines Arbeitsprotokolls — Schichtstart, Pause, Rundgang, Feierabend — erhält bei seiner Erstellung eine Prüfsumme (Hash). Jede Prüfsumme leitet sich aus dem vorherigen Eintrag ab. So entsteht eine lückenlose Kette, die dein Protokoll fälschungssicher macht.",
-  },
-  {
-    nr: "§ 2",
-    title: "Was als Änderung gilt",
-    text: "Als Änderung gilt jede nachträgliche Korrektur von Zeiten, Pausen oder Angaben. Änderungen löschen nichts: Sie werden als neue Einträge mit Grund und Zeitpunkt angehängt und durchlaufen die Freigabe deiner Firma. Original und Änderung bleiben beide dauerhaft sichtbar.",
-  },
-  {
-    nr: "§ 3",
-    title: "Nachweis & Prüf-ID",
-    text: "Jeder Bericht und jeder Export trägt Prüfvermerk und Prüf-ID. Die Kette lässt sich jederzeit in der App prüfen — das Ergebnis lautet „Kette geprüft — lückenlos“ oder zeigt exakt die Stelle, an der sie unterbrochen ist.",
-  },
-  {
-    nr: "§ 4",
-    title: "Grenzen — ehrlich gesagt",
-    text: "Die Kette beweist die Unversehrtheit deiner Einträge ab dem Moment ihrer Erstellung in Stundello. Sie ist ein technischer Nachweis, keine behördliche Zertifizierung, und ersetzt keine steuerliche Prüfung. Zeiten und Standorte beruhen auf den Angaben des jeweiligen Geräts im Moment der Erfassung.",
-  },
-];
+/** Die Garantie im Wortlaut, je Sprache. Nur, was die App wirklich tut (geprüft am 31.12.2026: api/shifts, lib/protocol, lib/pdf-proof). */
+export const GARANTIE_PARAGRAPHEN: Record<string, { nr: string; title: string; text: string }[]> = {
+  de: [
+    { nr: "§ 1", title: "Gegenstand", text: "Jeder Eintrag deines Arbeitsprotokolls, etwa Schichtstart, Schichtende, Rundgang oder Freigabe, erhält eine Prüfsumme (Hash). Sie leitet sich aus dem vorherigen Eintrag ab. So entsteht eine Kette, die dein Protokoll fälschungssicher macht." },
+    { nr: "§ 2", title: "Was als Änderung gilt", text: "Eine freigegebene Zeit wird nie überschrieben. Eine Korrektur ist ein neuer Eintrag mit Grund und Zeitpunkt, das Original bleibt lesbar." },
+    { nr: "§ 3", title: "Nachweis & Prüfnummer", text: "Berichte und Stundenzettel als PDF tragen eine Prüfnummer, Lohn- und Steuer-Exporte einen Prüfvermerk mit Prüf-ID. Ob die Kette stimmt, zeigt die App: „Lückenlos geprüft“ oder „Hier stimmt etwas nicht“." },
+    { nr: "§ 4", title: "Grenzen, ehrlich gesagt", text: "Die Kette beweist die Unversehrtheit deiner Einträge ab dem Moment ihrer Erstellung in Stundello. Sie ist ein technischer Nachweis, keine behördliche Zertifizierung, und ersetzt keine steuerliche Prüfung. Die Uhrzeit kommt vom Server, nur ohne Netz vom Gerät. Der Standort kommt immer vom Gerät." },
+  ],
+  en: [
+    { nr: "§ 1", title: "What it covers", text: "Every entry in your work log, such as shift start, shift end, round or approval, gets a checksum (hash). It is derived from the entry before it. This creates a chain that makes your log tamper-proof." },
+    { nr: "§ 2", title: "What counts as a change", text: "An approved time is never overwritten. A correction is a new entry with a reason and a time, and the original stays readable." },
+    { nr: "§ 3", title: "Proof & check number", text: "Reports and timesheets as PDF carry a check number, payroll and tax exports a verification note with a check ID. The app shows whether the chain is intact: “Checked, no gaps” or “Something is wrong here”." },
+    { nr: "§ 4", title: "Limits, honestly", text: "The chain proves that your entries are intact from the moment they are created in Stundello. It is technical proof, not an official certification, and does not replace a tax audit. The time comes from the server, and from the device only when there is no connection. The location always comes from the device." },
+  ],
+  pl: [
+    { nr: "§ 1", title: "Przedmiot", text: "Każdy wpis w twoim protokole pracy, na przykład start zmiany, koniec zmiany, obchód lub zatwierdzenie, dostaje sumę kontrolną (hash). Wynika ona z poprzedniego wpisu. Tak powstaje łańcuch, który chroni protokół przed fałszerstwem." },
+    { nr: "§ 2", title: "Co jest zmianą", text: "Zatwierdzony czas nigdy nie jest nadpisywany. Korekta to nowy wpis z powodem i godziną, a oryginał pozostaje czytelny." },
+    { nr: "§ 3", title: "Dowód i numer kontrolny", text: "Raporty i karty czasu w PDF mają numer kontrolny, a eksporty płac i podatków adnotację z identyfikatorem kontrolnym. Czy łańcuch jest cały, pokazuje aplikacja: „Sprawdzone, bez luk” albo „Coś się tu nie zgadza”." },
+    { nr: "§ 4", title: "Granice, mówiąc uczciwie", text: "Łańcuch dowodzi, że twoje wpisy są nienaruszone od chwili utworzenia w Stundello. To dowód techniczny, a nie urzędowy certyfikat, i nie zastępuje kontroli podatkowej. Godzina pochodzi z serwera, a z urządzenia tylko bez sieci. Lokalizacja zawsze pochodzi z urządzenia." },
+  ],
+  ru: [
+    { nr: "§ 1", title: "Предмет", text: "Каждая запись твоего рабочего журнала, например начало смены, конец смены, обход или подтверждение, получает контрольную сумму (хеш). Она выводится из предыдущей записи. Так возникает цепочка, которая защищает журнал от подделки." },
+    { nr: "§ 2", title: "Что считается изменением", text: "Подтверждённое время никогда не перезаписывается. Исправление — это новая запись с причиной и временем, а оригинал остаётся доступным." },
+    { nr: "§ 3", title: "Подтверждение и проверочный номер", text: "Отчёты и табели в PDF имеют проверочный номер, а выгрузки по зарплате и налогам отметку о проверке с ID. Цела ли цепочка, показывает приложение: «Проверено, без пробелов» или «Здесь что-то не так»." },
+    { nr: "§ 4", title: "Границы, честно", text: "Цепочка доказывает, что твои записи не изменены с момента создания в Stundello. Это техническое подтверждение, а не государственный сертификат, и оно не заменяет налоговую проверку. Время берётся с сервера, а с устройства только без сети. Геолокация всегда приходит с устройства." },
+  ],
+};
 
 export function GarantieParagraphen() {
   return (
     <div className="gp">
-      {GARANTIE_PARAGRAPHEN.map((p) => (
+      {GARANTIE_PARAGRAPHEN.de.map((p) => (
         <article key={p.nr} className="sbn-karte gp-karte">
           <span className="gp-nr">{p.nr}</span>
           <h3>{p.title}</h3>

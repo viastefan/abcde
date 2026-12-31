@@ -33,7 +33,7 @@ export interface DocGroup {
   pages: DocPage[];
 }
 
-export const DOCS_UPDATED = "2026-12-26";
+export const DOCS_UPDATED = "2026-12-31";
 
 const GROUPS: DocGroup[] = [
   {
@@ -44,20 +44,19 @@ const GROUPS: DocGroup[] = [
       {
         slug: "erste-schritte",
         title: "Erste Schritte",
-        intro: "Konto anlegen, Firma einrichten, Team einladen — in wenigen Minuten startklar.",
+        intro: "Konto anlegen, Firma einrichten, Team einladen. In wenigen Minuten bist du startklar.",
         blocks: [
           {
             heading: "So geht's",
             list: [
-              "Registrieren und einloggen — auf Wunsch direkt mit Google oder Apple.",
-              "Firma anlegen: Name genügt für den Start, Objekte (Einsatzorte) legst du danach an.",
-              "Team einladen: Link teilen oder per Code — jede Person bekommt ihr eigenes Konto.",
-              "Die Demo zeigt dir alles mit Beispieldaten, ohne dass du etwas einrichten musst.",
+              "Registrieren: E-Mail-Adresse eingeben, Code aus der Mail eintippen, fertig.",
+              "Firma anlegen: Land, Name und Branche genügen. Objekte (Einsatzorte) legst du danach an.",
+              "Team einladen: per E-Mail, mit einem Link oder mit dem Code deiner Firma. Jede Person bekommt ihr eigenes Konto.",
             ],
           },
           {
             heading: "Rollen",
-            text: "Admins sehen den ganzen Betrieb, Mitarbeiter nur ihre Schichten und Aufgaben. Auftraggeber bekommen auf Einladung eine eigene Kontroll-Ansicht.",
+            text: "Admins sehen den ganzen Betrieb, Mitarbeiter ihre eigenen Schichten und Aufgaben. Auftraggeber bekommen auf Einladung eine eigene Ansicht.",
           },
         ],
       },
@@ -69,64 +68,61 @@ const GROUPS: DocGroup[] = [
           {
             heading: "Auf der Website",
             list: [
-              "Oben im Kopf auf „Code“ klicken und den Code eintragen, z. B. K7P2QX.",
-              "Mit dem Pfeil weiter: Du landest beim Anmelden. Neu bei Stundello? Dann legst du dort dein Konto an.",
+              "Oben auf den Schlüssel klicken und den Code eintragen, z. B. K7P2QX.",
+              "Stimmt der Code, geht es von selbst weiter zum Konto anlegen. Hast du schon eins, klick dort auf „Ich habe schon ein Konto“.",
               "Nach dem Anmelden steht die Code-Eingabe schon bereit, der Code ist eingetragen.",
               "„Beitreten“ klicken. Ab jetzt siehst du deine Schichten und Aufgaben in diesem Betrieb.",
             ],
           },
           {
-            heading: "In der App",
-            list: [
-              "Wer schon ein Konto hat: Nach dem Anmelden „Als Mitarbeiter“ wählen und den Code eingeben.",
-              "Hast du einen Einladungs-Link per E-Mail bekommen, genügt ein Klick darauf. Ein Code ist dann nicht nötig.",
-            ],
+            heading: "Schon angemeldet?",
+            text: "Hast du ein Konto, aber noch keinen Betrieb, wähl nach dem Anmelden „Als Mitarbeiter“ und gib den Code ein.",
           },
           {
             heading: "Einladung per E-Mail",
             list: [
-              "In der Einladung steht ein 6-stelliger Code, nur für dich.",
-              "Auf „Einladung annehmen“ klicken, deinen Namen und den Code eingeben.",
+              "In der Einladung steht ein eigener 6-stelliger Code, nur für dich. Den Code des Betriebs brauchst du dann nicht.",
+              "Auf den Link in der Mail klicken und deinen Namen eingeben. Der Code ist schon eingetragen.",
               "Dein Konto ist damit angelegt und du bist im Team. Ein Passwort brauchst du nicht.",
-              "Hast du schon ein Konto, schicken wir dir danach einen kurzen Anmelde-Code. Der Code aus der Einladung gilt so lange wie der Link.",
+              "Hast du schon ein Konto, schicken wir dir danach einen kurzen Anmelde-Code.",
             ],
           },
           {
             heading: "Code passt nicht?",
-            text: "Codes gehören immer zu genau einem Betrieb. Steht „Dieser Code gehört zu keiner Firma“, frag deinen Admin nach dem aktuellen Code. Er steht in seiner App unter Team.",
+            text: "Codes gehören immer zu genau einem Betrieb. Steht „Dieser Code gehört zu keiner Firma“, frag deinen Admin nach dem aktuellen Code. Er findet ihn unter „Team“ im Reiter „Firma“.",
           },
         ],
       },
       {
         slug: "schicht-starten",
         title: "Schicht starten & beenden",
-        intro: "Ein Klick startet die Schicht, ein Klick beendet sie. Alles andere läuft im Hintergrund.",
+        intro: "Schicht starten, kurz bestätigen, fertig. Beenden geht genauso schnell.",
         blocks: [
           {
             list: [
-              "Auf der Startseite „Schicht starten“ klicken — Ort oder Kunde vorher kurz eintragen.",
-              "Der Standort wird nur am Start erfasst (und nur, wenn du es erlaubst).",
-              "Während der Schicht: Pause und Fahrzeit direkt an der Uhr.",
-              "„Schicht beenden“ — danach ein kurzer Abschluss: Wie war es? Fertig.",
+              "Auf der Startseite „Schicht starten“ klicken und bestätigen. Steht nichts im Plan, wählst du vorher das Objekt.",
+              "Beim Start und am Ende prüft Stundello, ob du am Objekt bist.",
+              "Während der Schicht: Pause direkt an der Uhr.",
+              "„Schicht beenden“, danach ein kurzer Abschluss: Wie war es? Fertig.",
             ],
           },
           {
-            heading: "Offline?",
-            text: "Starts ohne Netz werden auf dem Gerät vorgemerkt und später automatisch synchronisiert — nichts geht verloren.",
+            heading: "Kein Netz?",
+            text: "Startest du im Browser ohne Netz, merkt sich dein Gerät den Start und sendet ihn später von selbst.",
           },
         ],
       },
       {
         slug: "standort",
         title: "Standort & Objekte",
-        intro: "Objekte sind deine Einsatzorte — mit Adresse und Radius. So sieht jeder sofort, ob ein Start am richtigen Ort war.",
+        intro: "Objekte sind deine Einsatzorte, mit Adresse und Radius. So startet jede Schicht am richtigen Ort.",
         blocks: [
           {
+            heading: "Objekt und Standort",
             list: [
-              "Admins legen Objekte mit Adresse und Radius an (Verwaltung → Objekte).",
-              "Am Schichtstart gleicht Stundello den Standort mit dem Objekt ab: im Bereich oder außerhalb.",
-              "Die Karte oben in der Schicht-Ansicht zeigt Start-Standort und Objekt.",
-              "Live-Standort während der Schicht gibt es nur, wenn die Person ihn ausdrücklich teilt — und nur während der Schicht.",
+              "Admins legen Objekte mit Adresse und Radius unter „Objekte“ an.",
+              "Beim Start und am Ende prüft Stundello, ob du am Objekt bist. Ab Werk darfst du beim Start höchstens 1 km entfernt sein.",
+              "Die Karte in der laufenden Schicht zeigt Start-Standort und Objekt.",
             ],
           },
         ],
@@ -141,43 +137,43 @@ const GROUPS: DocGroup[] = [
       {
         slug: "was-ist-aven",
         title: "Was ist Nello?",
-        intro: "Nello ist die KI in Stundello. Du sprichst oder schreibst, Nello prüft mit, und nichts passiert ohne dein Ja.",
+        intro: "Nello ist die KI in Stundello. Du sprichst oder schreibst, Nello prüft mit, und du entscheidest.",
         blocks: [
           {
             heading: "Was Nello macht",
             list: [
               "Zuhören: Du sagst es so, wie du es einem Kollegen sagen würdest, zum Beispiel „Plane Lena am Freitag 17–19 Uhr ins Büro am Stadtpark.“",
-              "Mitdenken: Nello achtet auf Konflikte, Pausen und Urlaub, bevor etwas im Plan landet.",
-              "Bestätigen: Du siehst den Vorschlag und sagst Ja. Erst dann ist er gespeichert, und alle im Team sehen den Plan.",
+              "Mitdenken: Nello achtet auf Konflikte, Ruhezeit und Urlaub, bevor etwas im Plan landet.",
+              "Warten: Du siehst den Vorschlag und sagst Ja. Erst dann ist er gespeichert.",
             ],
           },
           {
-            heading: "Was Nello nicht macht",
-            text: "Nello ändert nichts im Hintergrund. Pläne und Daten ändern sich erst, wenn du bestätigst, und jeder Schritt bleibt im Protokoll nachvollziehbar.",
+            heading: "Was von selbst läuft",
+            text: "Zeit-Nachträge, die zum Plan passen, gibt die KI von selbst frei. Das kannst du abschalten. In Ultra teilt Nello auch selbst ein, aber nur, wenn du es einschaltest.",
           },
           {
             heading: "Mit deiner eigenen KI",
-            text: "Du kannst Claude, ChatGPT und andere KI-Programme per MCP mit Stundello verbinden. Wie das geht, steht unter „Stundello in Claude öffnen“.",
+            text: "Du kannst Claude, ChatGPT und andere KI-Programme mit Stundello verbinden. Wie das geht, steht unter „Stundello in Claude öffnen“.",
           },
         ],
       },
       {
         slug: "plaene-mit-aven",
         title: "Pläne mit Nello erstellen",
-        intro: "Einen Einsatz einteilen, indem du ihn einfach sagst.",
+        intro: "Einen Einsatz einteilen, indem du ihn einfach sagst. Das geht ab Plus.",
         blocks: [
           {
             heading: "So geht's",
             list: [
               "Schreib oder sprich, was du brauchst, zum Beispiel „Plane Lena am Freitag 17–19 Uhr ins Büro am Stadtpark.“",
-              "Nello prüft, ob alles passt: keine Konflikte, Pausen passen, Urlaub beachtet.",
-              "Du siehst den Vorschlag, etwa „Fr 18.12. · Büro am Stadtpark, 17:00 Lena“, und klickst auf „Bestätigen“.",
-              "Danach steht der Plan, und alle im Team sehen ihn.",
+              "Nello prüft, ob alles passt: keine Konflikte, Ruhezeit eingehalten, Urlaub beachtet.",
+              "Du siehst den Vorschlag, etwa „Fr 18.12. · Büro am Stadtpark, 17:00 Lena“, und klickst auf „Ausführen“.",
+              "Danach steht der Einsatz im Plan, und Lena bekommt Bescheid.",
             ],
           },
           {
             heading: "Ganze Wochen von selbst",
-            text: "Im Ultra-Plan plant die Auto-Einteilung ganze Wochen auf einmal. Mehr dazu unter „Auto-Einteilung (Ultra)“.",
+            text: "In Ultra plant die Auto-Einteilung ganze Wochen auf einmal. Mehr dazu unter „Auto-Einteilung (Ultra)“.",
           },
         ],
       },
@@ -196,15 +192,12 @@ const GROUPS: DocGroup[] = [
           {
             heading: "So läuft der Umzug",
             list: [
+              "Öffnen: In den Einstellungen „Daten übernehmen“ wählen. Das sieht nur der Inhaber.",
               "Reinwerfen: Screenshots, Fotos, PDF, Excel oder ein kopierter Text.",
               "Lesen: Nello liest Team, Objekte, Pläne und Zeiten ab.",
               "Prüfen: Was fehlt oder doppelt ist, fragt Stundello kurz nach, zum Beispiel eine fehlende E-Mail-Adresse.",
-              "Fertig: Erst dein Ja speichert. Und alles lässt sich zurücknehmen.",
+              "Speichern: Erst dein Ja speichert. Was neu angelegt wurde, kannst du wieder entfernen.",
             ],
-          },
-          {
-            heading: "Gut zu wissen",
-            text: "Neue Mitarbeiter werden erst eingeladen, wenn du es willst. Den Umzug startest du auf der Seite „Wechsel“ der Website.",
           },
         ],
       },
@@ -219,7 +212,7 @@ const GROUPS: DocGroup[] = [
               "Screenshots, Fotos und PDF: Alles, was lesbar ist. Bildschirmfoto machen, hineinziehen, kurz prüfen.",
               "Excel oder CSV: Listen exportieren und hochladen, oder Screenshots schicken. Das gilt zum Beispiel für Pland.",
               "Kalender (Google, Outlook, Apple): Die private iCal-Adresse einfügen oder die .ics-Datei hochladen. Aus Terminen werden Einsätze.",
-              "Deine KI per MCP: Sie spielt Listen über das Werkzeug „schifta_import“ ein, mit derselben Prüfung wie im Umzug.",
+              "Deine eigene KI, ab Plus: Sie spielt Listen über das Werkzeug „stundello_import“ ein, mit derselben Prüfung wie im Umzug.",
             ],
           },
           {
@@ -241,11 +234,11 @@ const GROUPS: DocGroup[] = [
         intro: "Aufgaben haben Bereiche zum Abhaken, Rundgänge dokumentieren jeden Raum mit Foto und Notiz.",
         blocks: [
           {
+            heading: "Abhaken und dokumentieren",
             list: [
-              "Aufgabe öffnen, Bereiche der Reihe nach erledigen und abhaken.",
-              "Rundgang: je Raum ein Foto, eine kurze Notiz, ein Zustand (gut / auffällig / Problem).",
-              "Die KI fasst den Rundgang zu einem sauberen Bericht zusammen.",
-              "Momente während der Schicht (Foto, Notiz, Standort) landen in der Session-Story und im Bericht.",
+              "Aufgabe: Bereiche der Reihe nach erledigen und abhaken.",
+              "Rundgang: je Raum ein Foto, eine kurze Notiz, ein Zustand (In Ordnung, Zu verbessern, Dringend). Am Ende entsteht daraus von selbst ein Bericht, Dringendes steht oben.",
+              "Schicht: Fotos und Notizen von unterwegs stehen an der Schicht und im Bericht.",
             ],
           },
         ],
@@ -253,14 +246,15 @@ const GROUPS: DocGroup[] = [
       {
         slug: "stundenzettel",
         title: "Stundenzettel & Freigaben",
-        intro: "Aus den Schichten entsteht der Stundenzettel — als PDF, zum Versenden und Unterschreiben.",
+        intro: "Aus den Schichten entsteht der Stundenzettel, fertig als PDF.",
         blocks: [
           {
+            heading: "Ansehen, laden, freigeben",
             list: [
-              "Stundenzettel je Monat ansehen, als PDF laden oder direkt versenden.",
-              "Unterschrift direkt auf dem Gerät — von der Person und auf Wunsch vom Auftraggeber.",
-              "Admins geben Zeiten frei oder fordern eine Korrektur an; jede Änderung bleibt sichtbar.",
-              "Abweichungen (fehlender Start, Geo-Hinweis) stehen offen im Protokoll — nicht versteckt.",
+              "Stundenzettel je Monat ansehen und als PDF laden.",
+              "Für jede Schicht gibt es im Browser einen Arbeitsschein, zum Senden und Unterschreiben.",
+              "Admins geben Zeiten frei oder schicken sie mit einem Hinweis zurück. Jede spätere Korrektur bleibt sichtbar.",
+              "Abweichungen, zum Beispiel ein Start weit weg vom Objekt, stehen offen dabei.",
             ],
           },
         ],
@@ -275,13 +269,14 @@ const GROUPS: DocGroup[] = [
       {
         slug: "verfuegbarkeiten",
         title: "Verfügbarkeiten & Pensum",
-        intro: "Jede Person pflegt selbst, wann sie kann — im Kalender per Klick, dazu das eigene Pensum.",
+        intro: "Jede Person pflegt selbst, wann sie kann: im Kalender per Klick, dazu das eigene Pensum.",
         blocks: [
           {
+            heading: "Das trägst du ein",
             list: [
               "Wochenregel: Für jeden Wochentag Zeitfenster setzen oder den Tag sperren.",
               "Kalender: Einzelne Tage anklicken, an denen es nicht geht. Ein zweiter Klick gibt den Tag wieder frei.",
-              "Pensum: Wie viele Einsätze im Monat passen, z. B. 15. Die Planung rechnet damit.",
+              "Pensum: Wie viele Einsätze im Monat passen, z. B. 15. Die Planung achtet darauf.",
               "Ausnahmen mit eigener Zeit (z. B. nur vormittags) gehen über das Formular darunter.",
             ],
           },
@@ -290,15 +285,15 @@ const GROUPS: DocGroup[] = [
       {
         slug: "auto-einteilung",
         title: "Auto-Einteilung (Ultra)",
-        intro: "Im Ultra-Plan erstellt Stundello den Einsatzplan von selbst — der Admin muss nichts zusammenstellen.",
+        intro: "In Ultra erstellt Stundello den Einsatzplan von selbst. Du musst nichts zusammenstellen.",
         blocks: [
           {
             heading: "So plant die Auto-Einteilung",
             list: [
-              "Sie mischt die Verfügbarkeiten aller Mitarbeiter und prüft Abwesenheiten, Ruhezeiten, Wochenstunden und das Pensum.",
-              "„Plan automatisch erstellen“ bucht jeden Einsatz direkt bei der Person, die am besten passt — die Person bekommt eine Nachricht in der App.",
+              "Sie nimmt die Verfügbarkeiten aller Mitarbeiter und prüft Abwesenheiten, Ruhezeiten, Wochenstunden und das Pensum.",
+              "„Plan automatisch erstellen“ gibt jeden Einsatz der Person, die am besten passt. Sie bekommt eine Nachricht in der App.",
               "Wer lieber prüft: „Nur Vorschläge erstellen“ zeigt die Einteilung erst zur Bestätigung.",
-              "In Plus und Free zeigt die Auto-Einteilung eine Upgrade-Fläche statt der Funktion.",
+              "Der automatische Wochenplan gehört zu Ultra. Den Ersatz bei Ausfall gibt es im selben Bereich schon ab Plus.",
             ],
           },
         ],
@@ -306,14 +301,13 @@ const GROUPS: DocGroup[] = [
       {
         slug: "ausfall-ersatz",
         title: "Ausfall & Ersatz",
-        intro: "Jemand fällt krank aus? Im Ultra-Plan wird der Ersatz automatisch nachgeschoben.",
+        intro: "Jemand fällt krank aus? Ab Plus sucht Stundello sofort Ersatz, in Ultra auf Wunsch ganz von selbst.",
         blocks: [
           {
             list: [
-              "Die Krankmeldung wird genehmigt — Stundello sucht sofort den Nächsten, der an dem Tag kann.",
-              "Der Ersatz wird automatisch eingeteilt und bekommt die Aufgabe als Nachricht in der App.",
-              "Der Admin erhält eine Meldung im Admin-Bereich: Wer wurde ersetzt, durch wen.",
-              "Ohne Ultra liegt der Ersatz als Vorschlag in der Auto-Einteilung bereit.",
+              "Sobald die Krankmeldung da ist, sucht Stundello, wer an dem Tag kann.",
+              "Du bestätigst den Vorschlag. In Ultra kannst du „Selbst umplanen“ einschalten, dann wird direkt eingeteilt.",
+              "Der Ersatz bekommt den Einsatz als Nachricht in der App, und du siehst, wer für wen einspringt.",
             ],
           },
         ],
@@ -382,25 +376,25 @@ const GROUPS: DocGroup[] = [
         intro: "Vom Solo-Betrieb bis zum Team mit Auftraggeber-Ansicht.",
         blocks: [
           {
+            heading: "Den Betrieb im Blick",
             list: [
-              "„Team heute“ zeigt, wer gerade da ist — gezählt wird je Zeitpunkt: Nur laufende Schichten sind „da“.",
-              "Die Kopfzeile wechselt per Klick das Projekt — dann gelten alle Zahlen und Listen nur für dieses Projekt.",
-              "Mit Auto-Switch wechselt die Anzeige automatisch ins Projekt, sobald dort ein Einsatz beginnt.",
-              "Auftraggeber sehen auf Einladung Kontrollen und Abnahmen ihrer Objekte — keine internen Daten.",
+              "„Team heute“ zeigt, wer gerade da ist. Es zählen nur laufende Schichten.",
+              "Oben wechselst du per Klick das Projekt. Startseite und Objekte zeigen dann nur dieses.",
+              "Mit „Automatisch wechseln“ springt die Anzeige mit, sobald deine Schicht an einem anderen Objekt beginnt.",
             ],
           },
         ],
       },
       {
         slug: "berichte",
-        title: "Berichte & Tagesbericht",
-        intro: "Alles Dokumentierte wird zum Bericht — lesbar, hörbar und teilbar.",
+        title: "Berichte",
+        intro: "Alles Dokumentierte wird zum Bericht, lesbar und teilbar.",
         blocks: [
           {
+            heading: "Zwei Berichte",
             list: [
-              "„Tagesbericht anhören“ liest den Tag vor — der Text läuft live mit, Nello bewegt sich dazu.",
-              "Berichte fassen Schichten, Rundgänge und Momente je Objekt und Tag zusammen.",
-              "Versand direkt aus der App an den Auftraggeber oder ins eigene Postfach.",
+              "Kunden-Bericht: Du wählst Objekt und Zeitraum. Er geht an die E-Mail-Adresse des Kunden, die am Objekt steht, und liegt in seinem Zugang.",
+              "Rundgang-Bericht: Er entsteht am Ende des Rundgangs. Du liest ihn und sendest ihn, an wen du willst.",
             ],
           },
         ],
@@ -408,15 +402,17 @@ const GROUPS: DocGroup[] = [
       {
         slug: "lohn-steuer",
         title: "Lohn-Export & Steuer",
-        intro: "Stundello bereitet die Lohn- und Steuer-Unterlagen vor — die Abrechnung selbst bleibt beim Lohnbüro und Steuerberater.",
+        intro: "Stundello bereitet die Unterlagen für Lohn und Steuer vor. Die Abrechnung bleibt beim Lohnbüro und Steuerberater.",
         blocks: [
           {
+            heading: "Was im Export steht",
             list: [
-              "Der Lohn-Export (CSV oder PDF) enthält die freigegebenen Zeiten je Mitarbeiter — Nacht-, Sonntags- und Feiertags-Zuschläge nach den Regeln deiner Firma aufgeschlüsselt, Pausen und Fahrzeit abgezogen.",
-              "Jeder Export trägt einen Prüfvermerk mit Prüf-ID und ist gegen das fälschungssichere Arbeitsprotokoll nachprüfbar.",
-              "Wichtig und ehrlich: Der Export ist eine Vorbereitung für dein Lohnbüro — keine DATEV-zertifizierte Lohnabrechnung und kein DATEV-Originalformat. Stundello gibt keine Steuer-Aussagen und erstellt keine Steuererklärung.",
-              "Die eigentliche Lohnabrechnung, alle Meldungen und die Steuer macht dein Lohnbüro bzw. Steuerberater aus dieser Vorbereitung — dort liegt auch die Verantwortung für Fristen und Richtigkeit.",
-              "Die Steuer-Datei aus den Einstellungen ist ebenfalls eine Vorbereitung für den Steuerberater, keine Steuererklärung.",
+              "Der Lohn-Export (CSV oder PDF) enthält die freigegebenen Zeiten je Mitarbeiter, Pausen und Fahrzeit sind abgezogen.",
+              "Nacht-, Sonntags- und Feiertags-Zuschläge stehen getrennt da, nach den Regeln deiner Firma.",
+              "Jeder Export trägt eine Prüf-ID und lässt sich gegen das Protokoll prüfen.",
+              "Er ist keine DATEV-zertifizierte Lohnabrechnung und kein DATEV-Originalformat.",
+              "Die Steuer-Vorbereitung liegt gleich neben dem Lohn-Export. Sie ist keine Steuererklärung.",
+              "Lohnabrechnung, Meldungen und Steuer macht dein Lohnbüro oder Steuerberater. Dort liegt auch die Verantwortung für Fristen und Richtigkeit.",
             ],
           },
         ],
@@ -426,34 +422,37 @@ const GROUPS: DocGroup[] = [
   {
     id: "technik",
     title: "Technik & Vertrauen",
-    blurb: "Claude per MCP, Sicherheit und Preise.",
+    blurb: "Claude verbinden, Sicherheit und Preise.",
     pages: [
       {
         slug: "claude-mcp",
         title: "Stundello in Claude öffnen",
-        intro: "Stundello spricht MCP: Verbinde deinen Claude-Chat und arbeite mit deinen Betriebsdaten im Gespräch.",
+        intro: "Verbinde Claude mit Stundello und arbeite mit deinen Betriebsdaten im Gespräch.",
         blocks: [
           {
             list: [
-              "In den Einstellungen unter „Konnektoren & MCP“ einen persönlichen Zugang erstellen.",
-              "Den Zugang in Claude hinterlegen — danach liest Claude auf Wunsch Schichten, Berichte und Pläne.",
-              "Ändernde Aktionen führt Claude nie direkt aus: Sie kommen als Vorschlag zurück und werden erst nach deiner Bestätigung in der App wirksam.",
-              "Eigener Claude-Schlüssel (BYOK) möglich — dann läuft die KI über dein eigenes Konto.",
+              "In Stundello „KI verbinden“ öffnen und die Adresse kopieren. Am Handy steht es in den Einstellungen unter „Konnektoren“.",
+              "In Claude in den Einstellungen unter „Connectors“ als eigenen Connector eintragen.",
+              "Bei Stundello anmelden und „Erlauben“ klicken.",
             ],
+          },
+          {
+            heading: "Was Claude einträgt",
+            text: "Einträge gelten sofort. Willst du vorher prüfen, stell unter „Was deine KI einträgt“ auf „Erst freigeben“.",
           },
         ],
       },
       {
         slug: "sicherheit-garantie",
         title: "Sicherheit & Garantie",
-        intro: "Dein Arbeitsprotokoll ist fälschungssicher: Jede nachträgliche Änderung bleibt für immer sichtbar.",
+        intro: "Start, Ende und Freigabe jeder Schicht stehen mit Uhrzeit und Person im Protokoll. Jede spätere Korrektur bleibt sichtbar.",
         blocks: [
           {
+            heading: "Was dich schützt",
             list: [
-              "Jeder Eintrag hängt an einer Hash-Kette — nachträgliche Änderungen fallen sofort auf.",
-              "Verarbeitung in Deutschland, keine US-Tracker.",
-              "Die Garantie im Wortlaut (§ 1 bis § 4) steht auf der Sicherheits-Seite der Website.",
-              "Lohn-Exporte tragen einen Prüfvermerk mit Prüf-ID — sie sind bewusst nicht als DATEV-zertifiziert ausgewiesen.",
+              "Diese Einträge hängen in einer Prüfkette. Ändert jemand nachträglich etwas daran, fällt es auf.",
+              "Daten und Dateien liegen in Frankfurt am Main. Werbe-Tracker gibt es nicht.",
+              "Die Garantie im Wortlaut (§ 1 bis § 4) steht auf der Seite „Sicherheit“.",
             ],
           },
         ],
@@ -464,11 +463,12 @@ const GROUPS: DocGroup[] = [
         intro: "Free, Plus und Ultra. Die Auto-Einteilung ist Teil von Ultra.",
         blocks: [
           {
+            heading: "Die drei Tarife",
             list: [
-              "Free: Zeiterfassung, Aufgaben, Rundgänge, Stundenzettel und Chat — kostenlos.",
-              "Plus: Dazu Nello, Verfügbarkeiten, Konnektoren & MCP und die Kunden-Rolle.",
-              "Ultra: Dazu die Auto-Einteilung, automatischer Ausfall-Ersatz und Auto-Switch.",
-              "Die aktuellen Preise stehen im Preise-Pop-up der App (Seitenleiste) und auf der Preise-Seite. Solange ein Preis nicht feststeht, steht das ehrlich dort — abgebucht wird nichts.",
+              "Free: Zeiterfassung, Aufgaben, Rundgänge, Stundenzettel und Chat, kostenlos. Nello beantwortet deine Fragen.",
+              "Plus: Nello plant mit und spricht live mit dir. Deine eigene KI darf planen und schreiben.",
+              "Ultra: Dazu die Auto-Einteilung und auf Wunsch automatischer Ersatz bei Ausfall.",
+              "Die aktuellen Preise stehen auf der Seite „Preise“ und in der App unter „Tarife“.",
             ],
           },
         ],
@@ -483,19 +483,19 @@ const GROUPS: DocGroup[] = [
       {
         slug: "standort-nicht-erkannt",
         title: "Der Standort wird nicht erkannt",
-        intro: "Der Start meldet „außerhalb“ oder es kommt gar kein Standort an.",
+        intro: "Die Schicht startet nicht, weil kein Standort ankommt oder du zu weit weg bist.",
         blocks: [
           {
             heading: "Das hilft",
             list: [
-              "Prüfe in den Einstellungen deines Geräts, ob Stundello den Standort nutzen darf. Erfasst wird er nur am Schichtstart, und nur, wenn du es erlaubst.",
-              "Steh beim Start am Objekt. Stundello gleicht deinen Standort mit dem Objekt ab: im Bereich oder außerhalb.",
-              "Das Objekt braucht eine Adresse und einen Radius. Admins prüfen das unter Verwaltung → Objekte.",
+              "Prüfe in den Einstellungen deines Geräts und im Browser, ob Stundello den Standort nutzen darf.",
+              "Steh beim Start am Objekt. Ab Werk darfst du höchstens 1 km entfernt sein.",
+              "Das Objekt braucht eine genaue Adresse und einen Radius. Admins prüfen das unter „Objekte“.",
             ],
           },
           {
-            heading: "Und wenn es trotzdem abweicht?",
-            text: "Eine Abweichung steht offen im Protokoll, sie wird nicht versteckt. Dein Admin kann sie ansehen und klären.",
+            heading: "Und wenn du zu weit weg bist?",
+            text: "Dann startet die Schicht nicht. Wähl im Fenster den Grund. Deine Leitung gibt den Start einmal frei oder setzt den Punkt richtig.",
           },
         ],
       },
@@ -506,9 +506,9 @@ const GROUPS: DocGroup[] = [
         blocks: [
           {
             list: [
-              "Starts ohne Netz werden auf dem Gerät vorgemerkt und später automatisch synchronisiert. Nichts geht verloren.",
-              "Sobald dein Gerät wieder Netz hat, landet der Start im Protokoll.",
-              "Fehlt ein Start trotzdem, steht das offen im Protokoll. Dein Admin fordert eine Korrektur an, und jede Änderung bleibt sichtbar.",
+              "Startest du im Browser ohne Netz, merkt sich dein Gerät den Start.",
+              "Sobald du wieder Netz hast, sendet es den Start von selbst.",
+              "Fehlt ein Start trotzdem, trag die Zeit nach.",
             ],
           },
         ],
@@ -516,18 +516,18 @@ const GROUPS: DocGroup[] = [
       {
         slug: "konto-loeschen",
         title: "Konto löschen",
-        intro: "Du kannst dein Konto jederzeit selbst löschen, in der App oder per Nachricht.",
+        intro: "Du kannst dein Konto jederzeit selbst löschen, in den Einstellungen oder per Nachricht an uns.",
         blocks: [
           {
-            heading: "So geht's",
+            heading: "Zwei Wege",
             list: [
-              "In der App: Einstellungen, dann Datenschutz, dann „Konto löschen“. Zur Bestätigung gibst du deine E-Mail-Adresse ein.",
+              "Im Browser: In den Einstellungen „Datenschutz“ öffnen, dann „Konto löschen“. Zur Bestätigung gibst du deine E-Mail-Adresse ein.",
               "Kommst du nicht mehr in dein Konto, schreib uns von der Adresse, mit der du angemeldet bist. Wir löschen innerhalb von 30 Tagen und bestätigen es dir.",
             ],
           },
           {
             heading: "Was bleiben muss",
-            text: "Arbeitest du für eine Firma, sind deine Arbeitszeiten deren Unterlagen. Sie bleiben bei der Firma, solange das Gesetz es verlangt, und werden danach gelöscht. Löschst du als Inhaber, wird auch die Firma mit ihren Daten gelöscht. Alle Einzelheiten stehen auf der Seite „Konto löschen“.",
+            text: "Arbeitest du für eine Firma, sind deine Arbeitszeiten deren Unterlagen. Sie bleiben bei der Firma, solange das Gesetz es verlangt. Löschst du als Inhaber, löschen wir auch die Firma, innerhalb von 30 Tagen. Die Arbeitszeiten deiner Mitarbeiter bleiben, solange das Gesetz es verlangt. Alle Einzelheiten stehen auf der Seite „Konto löschen“.",
           },
         ],
       },

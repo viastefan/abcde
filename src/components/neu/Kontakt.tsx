@@ -13,7 +13,8 @@ const THEMEN = ["erstgespraech", "wechsel-check", "app-testen", "frage", "suppor
 type Thema = (typeof THEMEN)[number];
 type Wert = { text: string; name: string; kontakt: string; firma: string };
 const useSicher = typeof window === "undefined" ? useEffect : useLayoutEffect;
-const erreichbar = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || (/^[\d\s+()/-]+$/.test(v) && v.replace(/\D/g, "").length >= 7);
+/** E-Mail oder Nummer; die Regel für Nummern ist dieselbe wie auf dem Server (lib/leads.ts). */
+const erreichbar = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || (/^[+(\s]*\d[\d\s()./-]{4,}$/.test(v) && /^.{6,15}$/.test(v.replace(/\D/g, "")));
 /** Der Satz zum Ausfüllen: Stücke um die Felder herum. */
 const SATZ: Record<string, [string, string, string, string]> = {
   de: ["Hallo, ich bin", "von", "Ihr erreicht mich unter", "Uhrzeit bei uns in Bayern"],
@@ -76,8 +77,8 @@ export default function Kontakt() {
       <form className={s.brief} onSubmit={senden} noValidate inert={fertig}>
         <fieldset><legend className="sr-only">{t("site.kontakt.anliegenH2")}</legend><div ref={wahl}><i ref={tropfen} aria-hidden />{THEMEN.map((x) => <button key={x} type="button" aria-pressed={x === thema} onClick={() => { setThema(x); setHinweis(""); }}>{name(x)}</button>)}</div></fieldset>
         <div className={s.satz}>
-          {satz[0]} <Luecke v={wert.name} h={t("site.kf.name")} setzen={an("name")} autoComplete="name" maxLength={80} /> {satz[1]} <Luecke v={wert.firma} h={t("site.kf.firma")} setzen={an("firma")} autoComplete="organization" maxLength={80} />.{" "}
-          {satz[2]} <Luecke v={wert.kontakt} h={t("site.kf.kontakt")} setzen={an("kontakt")} autoComplete="email" inputMode="email" autoCapitalize="none" maxLength={120} />.
+          {satz[0]} <Luecke v={wert.name} h={t("site.kf.name")} setzen={an("name")} autoComplete="name" maxLength={80} /> {satz[1]} <span className={s.paar}><Luecke v={wert.firma} h={t("site.kf.firma")} setzen={an("firma")} autoComplete="organization" maxLength={80} />.</span>{" "}
+          {satz[2]} <span className={s.paar}><Luecke v={wert.kontakt} h={t("site.kf.kontakt")} setzen={an("kontakt")} autoComplete="email" inputMode="email" autoCapitalize="none" maxLength={120} />.</span>
         </div>
         <div className={s.unten}>
           <label className={s.text}><textarea rows={2} maxLength={1000} placeholder=" " value={wert.text} onChange={(e) => an("text")(e.target.value)} /><span>{t(pflicht ? "site.kf.textPflicht" : "site.kf.text")}</span></label>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { nello3d, type Haltung, type Wer } from "@/lib/nello3d";
+import { nahe } from "@/lib/nahe";
 import s from "./nello.module.css";
 
 const HALB: [number, number] = [0.66, 0.66];
@@ -71,11 +72,11 @@ export default function NelloRaum({ winkt, redet, satz, wandert, wer = "weiss", 
       n = neu; los();
     };
     c.addEventListener("webglcontextlost", () => { delete c.dataset.da; n = null; });
-    const io = new IntersectionObserver(([e]) => { da = e.isIntersecting; if (da) { laden(); los(); } }, { rootMargin: "240px" }), ro = new ResizeObserver(groesse);
-    io.observe(c); ro.observe(c);
+    const weg = nahe(c, (nah) => { da = nah; if (da) { laden(); los(); } }, "600px"), ro = new ResizeObserver(groesse);
+    ro.observe(c);
     const zeiger = (e: PointerEvent) => { if (!da || (e.pointerType !== "mouse" && !(e.target as Element).closest?.("button")?.contains(c))) return; const r = c.getBoundingClientRect(); maus.x = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / 520)); maus.y = Math.max(-1, Math.min(1, (e.clientY - r.top - r.height * 0.38) / 460)); maus.ab = performance.now(); };
     window.addEventListener("pointermove", zeiger, { passive: true }); document.addEventListener("visibilitychange", los);
-    return () => { aus = true; cancelAnimationFrame(uhr); io.disconnect(); ro.disconnect(); window.removeEventListener("pointermove", zeiger); document.removeEventListener("visibilitychange", los); };
+    return () => { aus = true; cancelAnimationFrame(uhr); weg(); ro.disconnect(); window.removeEventListener("pointermove", zeiger); document.removeEventListener("visibilitychange", los); };
   }, [wandert]);
   return <canvas ref={cv} className={s.raum} aria-hidden />;
 }

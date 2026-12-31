@@ -62,7 +62,7 @@ export default function Preise() {
                 <p className={s.satz}>{lang === "de" ? TARIFE[id].claim : t(`site.tarif.${id}.claim`)}</p>
                 <p className={s.preis}><Ziffern wert={id === "free" ? "0 €" : euro(kopf(id))} /><span>{id === "free" ? tx("frei") : `${tx("pro")}${jahr ? `, ${tx("jahrHin")}` : ""}`}</span>{id !== "free" && <span key={String(jahr)} className={s.kuendbar}><Marke />{jahr ? ix.jahrKuendbar : ix.monatlichKuendbar}</span>}</p>
                 <div className={s.tasten}>
-                <Link prefetch={false} href={id === "free" ? "/register?von=preise" : `/register?von=preise&tarif=${id}`}>{id === "free" ? tx("start") : tx("waehle", { n: TARIFE[id].name })}</Link>
+                <Link prefetch={false} href={id === "free" ? "/register?von=preise" : `/register?von=preise&tarif=${id}${jahr ? "&zahlung=jahr" : ""}`}>{id === "free" ? tx("start") : tx("waehle", { n: TARIFE[id].name })}</Link>
                   {id !== "free" && <button type="button" onClick={() => setInfo(id)} aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden><circle cx="12" cy="12" r="9" /><path d="M12 11.2v5M12 7.7v.1" /></svg>{ix.auf}</button>}
                 </div>
               </div>
@@ -84,13 +84,13 @@ export default function Preise() {
               <input type="range" min={1} max={MAX} value={n} onChange={(e) => setN(Number(e.target.value))} style={{ "--p": `${((n - 1) / (MAX - 1)) * 100}%` } as CSSProperties} aria-label={tx("wie")} />
               <small data-an={n >= STAFFEL_AB || undefined}>{tx("r2h", { n: STAFFEL_AB })}</small>
             </label>
-            {(["team", "ultra"] as const).map((id) => <p key={id} className={s.summe} data-tarif={id}>{id === "ultra" && <UltraGrund />}<span>{TARIFE[id].name}</span><b><Ziffern wert={euro(summe(id))} /></b><small>{n <= bisFest(id) ? tx("fest", { n: bisFest(id) }) : tx("monat")}</small></p>)}
+            {(["team", "ultra"] as const).map((id) => <p key={id} className={s.summe} data-tarif={id}>{id === "ultra" && <UltraGrund />}<span>{TARIFE[id].name}</span><b><Ziffern wert={euro(summe(id))} /></b><small>{[tx("monat"), jahr && tx("jahrHin"), n <= bisFest(id) && tx("fest", { n: bisFest(id) })].filter(Boolean).join(", ")}</small></p>)}
           </div>
           <div className={s.leute} aria-hidden>
             {Array.from({ length: MAX }, (_, i) => (
               <i key={i} data-da={i < n || undefined} data-ab={i >= STAFFEL_AB - 1 || undefined}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {i < 24 ? <img src={`/kugel/p${String(i + 1).padStart(2, "0")}.webp`} alt="" width={44} height={44} loading="lazy" /> : null}
+                {i < STAFFEL_AB - 1 ? <img src={`/kugel/${i < 24 ? `p${String(i + 1).padStart(2, "0")}` : "mp-team-1"}.webp`} alt="" width={44} height={44} loading="lazy" /> : null}
               </i>
             ))}
           </div>

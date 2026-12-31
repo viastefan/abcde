@@ -49,7 +49,13 @@ const nextConfig = {
     ];
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    // Bilder und Töne der Website: ohne Fassung einen Tag, mit ?v=… für immer. Vorher fragte der Browser jedes Bild bei jedem Besuch neu an.
+    const ruhig = (v) => [{ key: "Cache-Control", value: v }], ordner = "/:ordner(media|photos|images|kugel|geraete|screens|preis|brand|fonts)/:datei*";
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      { source: ordner, headers: ruhig("public, max-age=86400, stale-while-revalidate=604800") },
+      { source: ordner, has: [{ type: "query", key: "v" }], headers: ruhig("public, max-age=31536000, immutable") },
+    ];
   },
 };
 

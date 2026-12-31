@@ -5,8 +5,27 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., 14:30 Uhr: Desktop-App für Mac und Windows (auf main, noch nicht freigegeben)
+
+- Ordner `desktop/`, Version 1.1.0, neu geschrieben: Mitteilungen vom System (fragt alle 75 Sekunden `/api/notifications`, Web-Push geht in Electron nicht), Zahl am Symbol, deutsches Menü mit Kürzeln (nutzt das Ereignis `schifta:go`), gemerktes Fenster, Offline-Seite im neuen Aussehen, Stripe-Kasse im Fenster, alles andere Fremde im Browser, `stundello://`-Links. Am Mac rückt die Seitenleiste für die drei Fensterknöpfe (`MAC_STIL` in main.js, hängt an `aside.sticky`, `login_links`, `data-neu-kopf`: ändert sich das in der Web-App, dort nachziehen).
+- Web-App erkennt sie an `Stundello-Desktop/` im Namen des Browsers (`istDesktopApp` in `lib/install.ts`).
+- Hier unter Linux gestartet und durchgeklickt, Windows-Programm gebaut. **Nicht getestet:** echter Mac, echtes Windows, Signatur. Dafür fehlen Stefans Zertifikate (README im Ordner).
+- `/download` zeigt „Für Mac laden" und „Für Windows laden", sobald `NEXT_PUBLIC_DESKTOP_DMG_URL` und `NEXT_PUBLIC_DESKTOP_EXE_URL` in Vercel stehen.
+
+## Stand 31.12., nachmittags (sechste Runde: alles geprüft, schneller, Kopf ohne Kante; auf main, NICHT live)
+
+- **Prüfung mit 20 Prüfern:** jede Seite einzeln gegen den Code, 284 Befunde. Alles, was die Website betrifft, ist behoben (Aussagen, vier Sprachen, Anzeige, Technik). Was in der App offen ist und welche Sätze in AGB, Datenschutz und Garantie geändert wurden, steht in `docs/pruefung-2026-12-31.md`. **Stefan soll die Rechtstexte gegenlesen.**
+- **So heißt es überall gleich:** Standort nur in einzelnen Momenten (Start, Pause, Ende, Fotos, Notizen, Rundgang), keine Ortung im Hintergrund. Jede spätere Korrektur bleibt sichtbar (nie „für immer", nie „geht nicht"). Nello antwortet in jedem Tarif, plant ab Plus, teilt in Ultra auf Wunsch selbst ein. Konnektoren: lesen in jedem Tarif, schreiben ab Plus. Preise immer mit „netto" und Mindestpreis. Gezählt wird jeder Mitarbeiter mit Zugang.
+- **Eigene Gestaltung für die Website:** `src/app/website.css` ist globals.css, beim Bauen auf das gekürzt, was die Website braucht (`scripts/website-css.cjs`, 74 statt 357 KB). Jeder Ordner in `src/app` hat ein `layout.tsx` mit seiner Gestaltung: App-Ordner `../globals.css`, Website `../website.css`. **Neuer Ordner = neues layout.tsx**, sonst bricht das Bauen mit Hinweis ab (`scripts/stil-check.mjs`). App-Ordner stehen dort unter `APP` und in `src/components/Zonen.tsx`. Die Startseite liegt in `src/app/(start)/page.tsx`.
+- **Kopfbereich zuerst:** Abschnitte der Startseite stehen in `<Suspense>`, Szenen rechnen erst in der Nähe (`src/lib/nahe.ts`). Bilder mit `?v=` werden für immer gemerkt, andere einen Tag (`next.config.mjs`): **geändertes Bild = neue Nummer**.
+- **Kopf:** nie eine Fläche an der Kopfzeile selbst. Das weiße Glas ist eine eigene Schicht (`.glas`), die unten weich ausläuft. „Ganz oben" misst Regie.tsx am Abstand zum Seitenanfang, nicht an scrollY (Chrome, Google-App und Bing am iPhone).
+- **KI-Seite:** „Automatisch" füllt eine ganze Woche (`WOCHE` in NeuKi.tsx). Kasten bleibt beim Umschalten gleich hoch.
+- Vor Anmelden und Registrieren am Handy: `NeuTor.tsx` statt MobileGate. Cookie-Hinweis hat zwei Tasten.
+- Geprüft: Chrome, echter Firefox 162 und der Safari-Kern (WebKit), 41 Seiten Element für Element alt gegen neu verglichen.
+
 ## Stand 31.12., mittags (fünfte Runde: Leiste, Gutschein, Reinigung, Kontakt, Tropfen; auf main, NICHT live)
 
+- **Kästen breit, Texte eingerückt (Regel, Stefan 31.12. nachmittags):** am Handy hat jeder Kasten links und rechts nur **10px** zum Bildschirmrand (`--breit`, `--saum`), Überschriften und freie Texte stehen bei **32px** (`--text`, `--rand`), auf derselben Linie wie der Text in den Kästen. Steht ein Text in einem Behälter von Kastenbreite, rückt er um `--ruck` (22px) ein. Reihen zum Wischen beginnen auch bei 10px. Am Rechner sind `--saum` = `--rand`, `--text` = `--breit`, `--ruck` = 0, dort ändert sich nichts.
 - **Kasten im Kasten (Regel, Stefan 31.12. mittags):** jeder innere Kasten hat ringsum nur **6px** zum äußeren, auch unten, Ecke innen 6px kleiner als außen (Handy 26/20, Rechner 28/22). Texte darüber bleiben eingerückt (26px, Handy 22px). Ausnahmen: Sprechblasen, Geräte, Eingabefelder, Nachbau der App-Schichtkarte. Unten keine halb abgeschnittenen Zeilen.
 - **Ganz oben blau, beim Scrollen weiß** (Stefan: „weiß, Liquid Glass wie der Header, nicht blau, blau nur oben, damit man den Übergang nicht sieht"). Das ersetzt die alte Regel „nie weiß". Der Kopf ist beim Scrollen am Handy weißes Glas (`#fff` oben, darunter 74 % mit Weichzeichner), die Leiste hat dasselbe Weiß. Menü offen: blau wie dessen Kopf.
 - **Ursache, warum es auf dem iPhone blau blieb** (WebKit-Quellcode, `LocalFrameView::fixedContainerEdges`, `Page::updateFixedContainerEdges`): Safari ab 26 liest die Farbe nur von festen Elementen über 10px Höhe, unser Streifen hatte 9px; und es liest nur neu, wenn ein festes Element dazukommt oder verschwindet, nie bei einem reinen Farbwechsel. Jetzt ist er 14px hoch (gemalt 9px) und wird bei jedem neuen Ton kurz aus- und eingehängt (`Leiste.tsx`).

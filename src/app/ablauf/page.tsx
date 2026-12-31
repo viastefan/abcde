@@ -27,7 +27,7 @@ const steps = [
   {
     nr: "1",
     title: "Schicht starten",
-    text: "Ein Klick am Einsatzort, und Zeit und Standort sind erfasst.",
+    text: "Am Einsatzort auf „Schicht starten“ klicken, und Zeit und Standort sind erfasst.",
   },
   {
     nr: "2",

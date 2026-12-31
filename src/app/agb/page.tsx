@@ -31,7 +31,7 @@ const sections: Section[] = [
     title: "Leistungsbeschreibung",
     paragraphs: [
       "Stundello ist eine Software für Dienstplanung, Arbeitszeiten und Teamorganisation in Betrieben. Sie läuft als Web-Anwendung und als App. Dazu gehören je nach Tarif unter anderem Schichtpläne, Arbeitszeiten, Abwesenheiten, Aufgaben, Team-Chat und Berichte.",
-      "Der Assistent Nello ist Teil der Software und unterstützt bei Planung und Auswertung. Vorschläge von Nello werden erst wirksam, wenn ein Mensch sie bestätigt.",
+      "Der Assistent Nello ist Teil der Software und unterstützt bei Planung und Auswertung. Vorschläge von Nello werden erst wirksam, wenn ein Mensch sie bestätigt. Ausgenommen sind Automationen, die die Firma jederzeit ein- und ausschalten kann.",
       "Wir entwickeln Stundello laufend weiter. Funktionen können sich ändern, dazukommen oder entfallen, solange der vereinbarte Zweck für bestehende Kunden im Kern erhalten bleibt.",
     ],
   },
@@ -45,8 +45,8 @@ const sections: Section[] = [
   {
     title: "Tarife und Zahlung",
     paragraphs: [
-      "Stundello gibt es in einem kostenlosen und in kostenpflichtigen Tarifen. Es gelten die Preise, die auf der Seite Preise stehen. Kostenpflichtige Tarife werden je Beschäftigten und Monat abgerechnet, die Abrechnung erfolgt über den dort genannten Zahlungsdienstleister.",
-      "Ein Tarifwechsel wirkt ab dem nächsten Abrechnungszeitraum, wenn im Tarif nichts anderes steht. Die kostenlose Nutzung kann jederzeit ohne Angabe von Gründen beendet werden, von beiden Seiten.",
+      "Stundello gibt es in einem kostenlosen und in kostenpflichtigen Tarifen. Es gelten die Preise, die auf der Seite Preise stehen. Kostenpflichtige Tarife werden je Beschäftigten monatlich oder jährlich im Voraus abgerechnet, die Abrechnung erfolgt über den dort genannten Zahlungsdienstleister.",
+      "Ein Wechsel zwischen den kostenpflichtigen Tarifen gilt sofort und wird anteilig verrechnet. Der Wechsel zum kostenlosen Tarif gilt ab dem Ende des bezahlten Zeitraums. Die kostenlose Nutzung kann jederzeit ohne Angabe von Gründen beendet werden, von beiden Seiten.",
       "Zu einem kostenpflichtigen Tarif kann die Wunsch-Garantie dazugebucht werden. Sie wird einmalig bezahlt, gilt zwölf Monate ab Zahlung und verlängert sich nicht. In dieser Zeit bauen wir Änderungswünsche der Firma in Stundello ein, wenn sie in den Rahmen passen, der auf der Seite Wunsch-Garantie beschrieben ist. Angenommene Wünsche setzen wir auch nach Ablauf noch um. Ein fester Termin ist damit nicht zugesagt. Eingebaute Funktionen können allen Kunden zur Verfügung stehen. Gesetzliche Rechte bleiben unberührt.",
     ],
   },
@@ -74,7 +74,7 @@ const sections: Section[] = [
     title: "Haftung",
     paragraphs: [
       "Wir haften nach den gesetzlichen Vorschriften. Bei einfacher Fahrlässigkeit haften wir nur für Schäden aus der Verletzung wesentlicher Vertragspflichten und begrenzt auf den vertragstypisch vorhersehbaren Schaden. Die Haftung für Vorsatz, grobe Fahrlässigkeit und für Schäden an Leben, Körper und Gesundheit bleibt unberührt.",
-      "Für Entscheidungen, die eine Firma auf Grundlage von Plänen, Zeiten oder Auswertungen in Stundello trifft, bleibt die Firma verantwortlich. Nello bereitet vor, ein Mensch entscheidet.",
+      "Für Entscheidungen, die eine Firma auf Grundlage von Plänen, Zeiten oder Auswertungen in Stundello trifft, bleibt die Firma verantwortlich. Nello bereitet vor, ein Mensch entscheidet, außer die Firma nutzt eine Automation.",
     ],
   },
   {
@@ -92,7 +92,7 @@ const sections: Section[] = [
   {
     title: "Schlussbestimmungen",
     paragraphs: [
-      "Es gilt deutsches Recht. Sollten einzelne Bestimmungen unwirksam sein, bleibt der Rest wirksam. Stand: 21. Dezember 2026.",
+      "Es gilt deutsches Recht. Sollten einzelne Bestimmungen unwirksam sein, bleibt der Rest wirksam. Stand: 31. Dezember 2026.",
     ],
   },
 ];
@@ -101,7 +101,7 @@ export default function AgbPage() {
   return (
     <Seite schluss={false}>
       <SeitenLd pfad="/agb" name="AGB" />
-      <Kopf h1="AGB" satz="Die Bedingungen für die Nutzung von Stundello, kurz und in klaren Worten. Stand: 21. Dezember 2026." />
+      <Kopf h1="AGB" satz="Die Bedingungen für die Nutzung von Stundello, kurz und in klaren Worten. Stand: 31. Dezember 2026." />
       <section className={s.text}>
         <Lesen gross kapitel={sections.map((x) => ({ id: anker(x.title), h: x.title }))}>
           {sections.map((x) => (

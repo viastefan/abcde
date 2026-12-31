@@ -154,6 +154,7 @@ die Quelle, Polnisch und Russisch duzen wie das Deutsche.
 ## CSS
 
 Globale Regeln in `src/app/globals.css` (Tailwind 4; späte Regeln gewinnen).
+Jeder Ordner in `src/app` braucht ein `layout.tsx` mit `import "../globals.css"` (App) oder `import "../website.css"` (Website, automatisch gekürzt); geprüft von `scripts/stil-check.mjs` vor jedem Bauen.
 Eigene Blöcke großer Bereiche in `src/app/styles/*.css` (oben importiert),
 damit parallel arbeitende KIs sich nicht in die Quere kommen.
 
