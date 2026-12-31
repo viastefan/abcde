@@ -3384,3 +3384,12 @@
 "Noch kurz durchatmen, dann die letzte Runde." = "Take a short breath, then the last round.";
 "Keine Abwesenheit eingetragen." = "No absence entered.";
 "Weitere Farbe" = "Another colour";
+"Deine Krankenkasse" = "Your health insurer";
+"Zuerst die Kassen für %@." = "First the insurers for %@.";
+"Trag die Postleitzahl ein, dann stehen die Kassen deiner Region oben." = "Enter your postcode and the insurers for your region appear first.";
+"Kasse suchen" = "Search insurer";
+"In deiner Region" = "In your region";
+"Krankenkassen" = "Health insurers";
+"Bundesweit" = "Nationwide";
+"„%@“ eintragen" = "Enter “%@”";
+"Aus der Liste wählen" = "Choose from the list";
