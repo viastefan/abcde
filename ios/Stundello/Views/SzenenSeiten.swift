@@ -47,7 +47,7 @@ enum SzenenSeiten {
         case 107: AvenAskSheet(sample: [.init(role: "user", text: "Lege eine Aufgabe für Lena an"), .init(role: "assistant", text: "Aufgaben anlegen geht ab Plus. Buch es gleich hier, dann lege ich los.", plan: "team")])
         case 109: AvenAskSheet()
         // 31.12.2026, 13:33: Geburtsdatum, Land und Bundesland mit den großen Rädern.
-        case 113: Blatt { BirthSheet(day: .constant("1990-05-12")).presentationDetents([.height(624)]).schiftaSheet() }
+        case 113: Blatt { BirthSheet(day: .constant("1990-05-12")).presentationDetents([.height(588)]).schiftaSheet() }
         case 114: RegionPage().pageBackground()
         case 115: RegionPage(choosing: true).pageBackground()
         case 116: Blatt { CountrySheet(title: T("Geburtsland"), country: .constant("Polen")).presentationDetents([.large]).schiftaSheet() }

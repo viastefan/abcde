@@ -7,6 +7,56 @@ import SwiftUI
 /// Stand des Rades in Punkten. Eigene Klasse, damit beim Drehen nur der Zeiger neu zeichnet und nicht jede Zeile.
 @Observable final class WheelNeedle { var at: CGFloat = 0 }
 
+/// Hält immer genau auf einem Eintrag.
+private struct StepSnap: ScrollTargetBehavior {
+    let step: CGFloat
+    let axis: Axis
+    func updateTarget(_ target: inout ScrollTarget, context: TargetContext) {
+        if axis == .vertical { target.rect.origin.y = (target.rect.origin.y / step).rounded() * step }
+        else { target.rect.origin.x = (target.rect.origin.x / step).rounded() * step }
+    }
+}
+
+/// Verbindet Rad und Auswahl über die Strecke in Punkten: Eintrag Nummer n steht genau bei n mal `step`. Über Kennungen (`scrollPosition(id:)`)
+/// stand das Rad beim Öffnen drei Zeilen daneben, weil iOS den Rand oben doppelt abzog (Bild vom 31.12.2026).
+private struct WheelDrive<ID: Hashable>: ViewModifier {
+    let ids: [ID]
+    let step: CGFloat
+    let axis: Axis
+    @Binding var at: ID
+    let needle: WheelNeedle
+    @State private var spot = ScrollPosition(edge: .top)
+    /// Der Finger dreht oder das Rad läuft davon noch aus: dann bestimmt das Rad die Auswahl, sonst umgekehrt.
+    @State private var hand = false
+
+    private var goal: CGFloat { CGFloat(ids.firstIndex(of: at) ?? 0) * step }
+    private func jump() { if axis == .vertical { spot.scrollTo(y: goal) } else { spot.scrollTo(x: goal) } }
+
+    func body(content: Content) -> some View {
+        content
+            .scrollPosition($spot)
+            .scrollTargetBehavior(StepSnap(step: step, axis: axis))
+            .onScrollPhaseChange { _, now in hand = now == .tracking || now == .interacting || now == .decelerating }
+            .onScrollGeometryChange(for: CGFloat.self) { g in axis == .vertical ? g.contentOffset.y + g.contentInsets.top : g.contentOffset.x + g.contentInsets.leading } action: { _, v in
+                needle.at = v
+                guard hand, !ids.isEmpty else { return }
+                let id = ids[min(max(Int((v / step).rounded()), 0), ids.count - 1)]
+                if id != at { at = id }
+            }
+            .onAppear { jump() }
+            .task {
+                // Falls die Fläche beim ersten Mal noch keine Größe hatte: nachstellen, bis es stimmt.
+                for _ in 0..<8 {
+                    try? await Task.sleep(for: .milliseconds(40))
+                    if hand || abs(needle.at - goal) < 0.5 { return }
+                    jump()
+                }
+            }
+            .onChange(of: at) { _, _ in if !hand { withAnimation(.snappy(duration: 0.38)) { jump() } } }
+            .sensoryFeedback(.selection, trigger: at)
+    }
+}
+
 struct BigWheel<ID: Hashable, Row: View>: View {
     let ids: [ID]
     @Binding var at: ID
@@ -21,7 +71,9 @@ struct BigWheel<ID: Hashable, Row: View>: View {
     let say: (ID) -> String
     @ViewBuilder let row: (ID) -> Row
 
-    @State private var place: ID?
+    /// Platz links, in den sich die Nachbarn zurückziehen; dort steht auch der Pfeil.
+    static var lead: CGFloat { 38 }
+
     @State private var needle = WheelNeedle()
     @Environment(\.accessibilityReduceMotion) private var still
     @Environment(\.layoutDirection) private var direction
@@ -30,7 +82,6 @@ struct BigWheel<ID: Hashable, Row: View>: View {
          tap: ((ID) -> Void)? = nil, say: @escaping (ID) -> String, @ViewBuilder row: @escaping (ID) -> Row) {
         self.ids = ids; _at = at; self.rowHeight = rowHeight; self.height = height; self.bow = bow; self.tilt = tilt; self.arrow = arrow
         self.tap = tap; self.say = say; self.row = row
-        _place = State(initialValue: at.wrappedValue)
     }
 
     var body: some View {
@@ -39,10 +90,11 @@ struct BigWheel<ID: Hashable, Row: View>: View {
             LazyVStack(spacing: 0) {
                 ForEach(ids, id: \.self) { id in
                     row(id)
+                        .padding(.leading, Self.lead)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .frame(height: step)
                         .contentShape(Rectangle())
-                        .onTapGesture { withAnimation(.snappy(duration: 0.35)) { place = id }; tap?(id) }
+                        .onTapGesture { at = id; tap?(id) }
                         .visualEffect { content, g in
                             let d = (g.frame(in: .named("rad")).midY - high / 2) / step
                             let far = min(abs(d), 4)
@@ -50,30 +102,24 @@ struct BigWheel<ID: Hashable, Row: View>: View {
                                 .scaleEffect(1 - far * 0.07, anchor: .leading)
                                 .rotationEffect(.degrees(Double(max(-3, min(3, d))) * turn), anchor: .leading)
                                 .offset(x: -far * far * back * 0.32)
-                                .blur(radius: soft ? max(0, far - 0.6) * 1.7 : 0)
-                                .opacity(max(0, 1 - Double(far) * 0.36))
+                                .blur(radius: soft ? max(0, far - 0.8) * 1.3 : 0)
+                                .opacity(max(0, 1 - Double(far) * 0.3))
                         }
                 }
             }
-            .scrollTargetLayout()
+            .padding(.vertical, (high - step) / 2)
         }
         .scrollIndicators(.hidden)
-        .scrollTargetBehavior(.viewAligned)
-        .scrollPosition(id: $place, anchor: .center)
-        .safeAreaPadding(.vertical, (high - step) / 2)
+        .modifier(WheelDrive(ids: ids, step: step, axis: .vertical, at: $at, needle: needle))
         .frame(height: high)
         .coordinateSpace(.named("rad"))
-        .onScrollGeometryChange(for: CGFloat.self) { g in g.contentOffset.y + g.contentInsets.top } action: { _, y in needle.at = y }
-        .overlay(alignment: .leading) { if arrow { WheelArrow(needle: needle, step: step).offset(x: -30) } }
-        .onChange(of: place) { _, p in if let p, p != at { at = p } }
-        .onChange(of: at) { _, a in if place != a { withAnimation(.snappy(duration: 0.35)) { place = a } } }
-        .sensoryFeedback(.selection, trigger: place)
+        .overlay(alignment: .leading) { if arrow { WheelArrow(needle: needle, step: step) } }
         .accessibilityElement(children: .ignore)
         .accessibilityValue(say(at))
         .accessibilityAdjustableAction { way in
             guard let i = ids.firstIndex(of: at) else { return }
             let n = way == .increment ? i + 1 : i - 1
-            if ids.indices.contains(n) { place = ids[n] }
+            if ids.indices.contains(n) { at = ids[n] }
         }
     }
 }
@@ -101,7 +147,7 @@ struct BirthField: View {
 
     var body: some View {
         WheelField(label: T("Geburtsdatum"), value: day.isEmpty ? T("Auswählen") : Say.day(day), empty: day.isEmpty, card: card) { open = true }
-            .sheet(isPresented: $open) { BirthSheet(day: $day).presentationDetents([.height(624)]).presentationContentInteraction(.scrolls).schiftaSheet() }
+            .sheet(isPresented: $open) { BirthSheet(day: $day).presentationDetents([.height(588)]).presentationContentInteraction(.scrolls).schiftaSheet() }
     }
 }
 
@@ -190,10 +236,10 @@ struct BirthSheet: View {
                 }
                 .animation(.snappy(duration: 0.25), value: key)
                 .animation(.snappy(duration: 0.25), value: part)
-                if ready { wheel.frame(width: 132).id(part).transition(.blurReplace) }
+                if ready { wheel.frame(width: 162).id(part).transition(.blurReplace) }
             }
-            .frame(height: 384)
-            Spacer(minLength: 8)
+            .frame(height: 372)
+            Spacer(minLength: 0)
             BigButton(title: missing == nil ? T("Übernehmen") : T("Weiter"), busy: false) {
                 if let next = missing { show(next) } else { day = key; Haptics.notify(.success); dismiss() }
             }
@@ -213,7 +259,7 @@ struct BirthSheet: View {
         }
     }
     private func ring(_ ids: [Int], _ at: Binding<Int>, _ say: @escaping (Int) -> String) -> some View {
-        BigWheel(ids: ids, at: at, rowHeight: 60, height: 384, bow: 12, tilt: 5, say: say) { i in
+        BigWheel(ids: ids, at: at, rowHeight: 58, height: 372, bow: 12, tilt: 5, say: say) { i in
             Text(say(i)).font(.fixed(38, .heavy)).tracking(-1.2).monospacedDigit().foregroundStyle(Palette.link).lineLimit(1).minimumScaleFactor(0.6)
         }
         .accessibilityLabel(name(part))
@@ -301,7 +347,7 @@ struct CountrySheet: View {
                     }
                     .padding(.trailing, 6)
                 }
-                .padding(.leading, 34).id(query).accessibilityLabel(title)
+                .padding(.leading, -6).id(query).accessibilityLabel(title)
             }
             Spacer(minLength: 0)
             BigButton(title: list.isEmpty ? T("„%@“ so eintragen", query) : T("Übernehmen"), busy: false) {
@@ -330,7 +376,7 @@ struct RoundFlag: View {
             if flat, let s = LandTones.of(code) { LandDisc(stripes: s) }
             else if flat, code == "CH" {
                 Color(hex: 0xC8313D).overlay { ZStack { Rectangle().frame(width: size * 0.56, height: size * 0.18); Rectangle().frame(width: size * 0.18, height: size * 0.56) }.foregroundStyle(.white) }
-            } else { Text(WorldPlace.flag(code)).font(.system(size: size * 1.42)).fixedSize() }
+            } else { Text(WorldPlace.flag(code)).font(.system(size: size * 1.62)).fixedSize() }
         }
         .frame(width: size, height: size).clipShape(Circle())
         .overlay { Circle().strokeBorder(.black.opacity(0.08), lineWidth: 1) }
@@ -422,7 +468,7 @@ struct RegionWheel: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack { Text(T("Land")).font(.pt(17, .medium)).foregroundStyle(Palette.soft); Spacer(); key(T("Fertig")) { take(turning) } }.frame(minHeight: 48)
             if !turning.isEmpty {
-                BigWheel(ids: lands.map(\.id), at: $turning, rowHeight: 76, height: 340, bow: 16, arrow: true, tap: { id in
+                BigWheel(ids: lands.map(\.id), at: $turning, rowHeight: 78, height: 262, bow: 12, arrow: true, tap: { id in
                     Task { try? await Task.sleep(for: .milliseconds(320)); take(id) }
                 }, say: { id in lands.first { $0.id == id }?.name ?? id }) { id in
                     HStack(spacing: 16) {
@@ -430,7 +476,7 @@ struct RegionWheel: View {
                         Text(lands.first { $0.id == id }?.name ?? id).font(.fixed(42, .heavy)).tracking(-1.4).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
                     }
                 }
-                .padding(.leading, 34).accessibilityLabel(T("Land"))
+                .padding(.leading, -6).accessibilityLabel(T("Land"))
             }
         }
     }
@@ -486,14 +532,10 @@ private struct StateDial: View {
     let country: String
     let states: [RegionLand.State]
     @Binding var at: String
-    @State private var place: String?
     @State private var needle = WheelNeedle()
     private let step: CGFloat = 122, disc: CGFloat = 104
 
-    init(country: String, states: [RegionLand.State], at: Binding<String>) {
-        self.country = country; self.states = states; _at = at
-        _place = State(initialValue: at.wrappedValue)
-    }
+    init(country: String, states: [RegionLand.State], at: Binding<String>) { self.country = country; self.states = states; _at = at }
 
     var body: some View {
         GeometryReader { room in
@@ -513,7 +555,7 @@ private struct StateDial: View {
                                     .visualEffect { c, g in c.opacity(min(1, max(0, Double(abs(g.frame(in: .named("bogen")).midX - wide / 2) / step) * 2 - 0.6))) }
                             }
                             .frame(width: step).padding(.top, 10).contentShape(Rectangle())
-                            .onTapGesture { withAnimation(.snappy(duration: 0.4)) { place = s.id } }
+                            .onTapGesture { at = s.id }
                             .visualEffect { c, g in
                                 let d = (g.frame(in: .named("bogen")).midX - wide / 2) / step, far = min(abs(d), 2.4)
                                 return c.scaleEffect(1 - min(far, 1) * 0.2)
@@ -523,15 +565,12 @@ private struct StateDial: View {
                             }
                         }
                     }
-                    .scrollTargetLayout()
+                    .padding(.horizontal, max(0, (wide - step) / 2))
                 }
                 .scrollIndicators(.hidden).scrollClipDisabled()
-                .scrollTargetBehavior(.viewAligned)
-                .scrollPosition(id: $place, anchor: .center)
-                .safeAreaPadding(.horizontal, max(0, (wide - step) / 2))
+                .modifier(WheelDrive(ids: states.map(\.id), step: step, axis: .horizontal, at: $at, needle: needle))
                 .frame(height: 176)
                 .coordinateSpace(.named("bogen"))
-                .onScrollGeometryChange(for: CGFloat.self) { g in g.contentOffset.x + g.contentInsets.leading } action: { _, x in needle.at = x }
                 DialRuler(needle: needle, step: step, count: states.count).frame(height: 44)
                     .overlay { Capsule().fill(Palette.link).frame(width: 3, height: 44) }
             }
@@ -539,15 +578,12 @@ private struct StateDial: View {
         .frame(height: 246)
         // Der Bogen läuft in jeder Sprache von links nach rechts.
         .environment(\.layoutDirection, .leftToRight)
-        .onChange(of: place) { _, p in if let p, p != at { at = p } }
-        .onChange(of: at) { _, a in if place != a { withAnimation(.snappy(duration: 0.4)) { place = a } } }
-        .sensoryFeedback(.selection, trigger: place)
         .accessibilityElement(children: .ignore)
         .accessibilityValue(states.first { $0.id == at }?.name ?? "")
         .accessibilityAdjustableAction { way in
             guard let i = states.firstIndex(where: { $0.id == at }) else { return }
             let n = way == .increment ? i + 1 : i - 1
-            if states.indices.contains(n) { place = states[n].id }
+            if states.indices.contains(n) { at = states[n].id }
         }
     }
 }
