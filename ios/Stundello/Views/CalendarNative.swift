@@ -154,6 +154,15 @@ struct CalendarNativeView: View {
         }
     }
 
+    /// Beispielsatz mit einem echten Namen und Objekt der Firma.
+    private var planSentence: String? {
+        let me = (state.me?.email ?? "").lowercased()
+        guard let site = state.sites.first?.name else { return nil }
+        let other = members.first { $0.id != me } ?? members.first
+        guard let first = other?.displayName.split(separator: " ").first else { return nil }
+        return T("Plane %@ morgen von 8 bis 12 in %@ ein", String(first), site)
+    }
+
     // MARK: Aufbau
 
     var body: some View {
@@ -169,6 +178,8 @@ struct CalendarNativeView: View {
                     }
                 }
                 .id(mode).transition(.opacity)
+                // Unter dem Plan: ein Satz genügt, Nello plant ein (Stefan, 30.12.2026, 22:05 und 31.12., 00:59: „unter dem Inhalt").
+                if isLead, let say = planSentence { NelloHint(say: say) }
             }
             .animation(.soft, value: mode)
             .padding(.horizontal, Metrics.pagePadding)

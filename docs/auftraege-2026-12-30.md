@@ -146,12 +146,12 @@ Reihenfolge: Server und Web lokal mit Prüfskript, dann iPhone, dann Android.
 - [x] K2 Leere Seiten: kein 3D-Zeichen mehr bei Aufgaben, Kalender, Chat, Schlüssel; eingebettet wie bei Dokumente. Nur Gebäude bleiben 3D (03:23). iPhone.
 - [ ] K3 Alle 3D-Häuser und Grafiken besser machen (03:23).
 - [ ] K4 Stundenzettel: Lohn gleich mitrechnen, Stundenlohn, brutto und netto; auch auf „Heute" und immer nach dem Beenden einer Schicht bei der Reinigungskraft (03:20). Netto braucht Steuerklasse und Abgaben: nur als Schätzung mit Hinweis, Lohndaten nie an ein Sprachmodell.
-- [ ] K5 Material bei der Reinigungskraft je Objekt zeigen: was dort ist (03:21).
+- [x] K5 Material bei der Reinigungskraft je Objekt zeigen: was dort ist (03:21). → steht im Code (geprüft 31.12.): das Schicht-Blatt zeigt am Objekt Putzmittel und Tücher (`OnSiteSection`).
 - [ ] K6 Nur 1 Minute statt der 3-Stunden-Schicht gearbeitet: nachfragen, warum (03:22). Ist Punkt C „Früher fertig. Was war los?" im Plan.
 - [x] K7 (siehe M49) Suche und Nello in einem Feld: im Suchfeld erscheint die Nello-Kugel; ein Tipp, und die Eingabe wirkt wie ein Gespräch mit Nello, mit Text, erledigt alles mit einem Klick (03:24).
 
 ## L. Neu am 30.12., 03:27–03:31
-- [ ] L1 Schicht-Blatt (Einsatz antippen): die Aufgaben fehlen. Alles, was zur Schicht gehört, muss drinstehen; „Klos" steht in der Vorschau, aber nicht im Blatt (03:27). Dazu K5 Material am Objekt.
+- [x] L1 Schicht-Blatt (Einsatz antippen): die Aufgaben fehlen. Alles, was zur Schicht gehört, muss drinstehen; „Klos" steht in der Vorschau, aber nicht im Blatt (03:27). Dazu K5 Material am Objekt. → steht im Code (geprüft 31.12.): das Schicht-Blatt hat die Karte „Aufgaben" (`tasksCard`), auch mit dem, was nur der Server kennt.
 - [ ] L2 „Verdient"-Kennzeichen bei der Reinigungskraft besser, dezent, als Anreiz bei mehr (03:28).
 - [ ] L3 Leitung: Wo gebe ich eine erledigte Schicht frei? Dort auch sehen und nachfragen können: Meldungen, zu früh beendet, Standort passte oder nicht, Zeit passte oder nicht. Eine klare Bestätigung von Nello je Schicht: „alles gepasst" oder was nicht (03:29).
 - [ ] L4 Mit Nello über eine Schicht sprechen: was genau protokolliert ist, ob es Fehler oder Meldungen gab. Als fester Teil des Master-Prompts, sehr wichtig (03:29). Nur Protokoll-Daten, nie Krankheit oder Lohn.
@@ -186,7 +186,7 @@ Reihenfolge: Server und Web lokal mit Prüfskript, dann iPhone, dann Android.
 - [ ] M16 (04:20) Sieht die Leitung, dass die Einladung angenommen wurde: oben im Blatt kreisen die Bilder des ganzen Teams, nicht nur zwei.
 - [ ] M17 (04:21) Vertrag abgelehnt: neuen Vertrag direkt mit Nello bearbeiten und schicken.
 - [ ] M18 (04:22) E-Mail-Feld: Vorschläge des iPhones zulassen (gespeicherte Adressen).
-- [ ] M19 (04:23) Erinnerungen: nichts abkürzen („Bevor sie be…", „30…"), lieber weniger Text, Erklärung per Tipp im Blatt. Manche standardmäßig aus.
+- [x] M19 (04:23) Erinnerungen: nichts abkürzen („Bevor sie be…", „30…"), lieber weniger Text, Erklärung per Tipp im Blatt. Manche standardmäßig aus. → steht im Code (geprüft 31.12.): Titel brechen um statt abzukürzen, die Erklärung steht per Tipp im Blatt, die Minuten-Wahl hat eine eigene Zeile.
 - [ ] M20 (04:23) Auftraggeber kann auf die Einladung nicht antworten („Der Team-Chat läuft über deine Firma").
 - [ ] M21 (04:25) Auftraggeber: im Browser angenommen, in der App „Noch keine Objekte". Einladung muss in der App noch einmal zum Betreten erscheinen, dann alles live einblenden. Auftraggeber-Sicht ausbauen.
 - [ ] M22 (04:25) Profil und „So sehen dich andere" viel schöner. Dort steht „Teammitglied" statt der echten Rolle (Auftraggeber, Leitung, Position).
