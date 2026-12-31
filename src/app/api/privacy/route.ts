@@ -5,6 +5,7 @@ import { recordAudit } from "@/lib/audit";
 import { clearCookieHeader, findUser, patchUser } from "@/lib/auth";
 import { companyOfOwner } from "@/lib/company";
 import { cancelDeletion, deleteAccount as deleteAccountData, DELETION_DAYS, deletionPath, requestDeletion, type DeletionRequest } from "@/lib/konto-loeschen";
+import { listMemos } from "@/lib/nello-memory";
 import { currentUser } from "@/lib/session";
 import { getJson, listJson } from "@/lib/store";
 import { listIosDevices, listSubscriptions } from "@/lib/push";
@@ -123,6 +124,7 @@ export async function POST(req: Request) {
       marketProfile: market,
       marketPass: await getPass(me.email),
       staffData: await ownStaff(me),
+      nelloMemory: (await listMemos(me.email)).map((m) => ({ text: m.text, at: m.at })),
       pushDevices: devices.map((d) => ({ type: "iPhone", createdAt: d.createdAt })),
     };
     return new NextResponse(JSON.stringify(payload, null, 2), {

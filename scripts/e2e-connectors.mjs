@@ -125,7 +125,7 @@ const tokData = await tokRes.json().catch(() => ({}));
 const TOKEN = tokData.token;
 step(
   "Token erzeugen (Klartext genau einmal, Format schifta_)",
-  tokRes.status === 201 && typeof TOKEN === "string" && TOKEN.startsWith("schifta_"),
+  tokRes.status === 201 && typeof TOKEN === "string" && /^stundello_/.test(TOKEN),
 );
 const conn2 = await (await call(adm, "GET", "/api/connectors")).json().catch(() => ({}));
 step(

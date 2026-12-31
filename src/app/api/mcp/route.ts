@@ -13,6 +13,8 @@ import { clientOf, READ_ONLY_TOOLS, recordActivity, refOf } from "@/lib/ai-activ
 import { findUser } from "@/lib/auth";
 import { noteTokenClient, resolveApiToken } from "@/lib/connectors";
 import { contextFromToken, MCP_TOOLS, runTool } from "@/lib/mcp/tools";
+import { MCP_INSTRUCTIONS, MCP_PROMPTS, mcpPrompt } from "@/lib/mcp/anleitung";
+import { clientFromToken, clientRpc } from "@/lib/mcp/kunde";
 import { addWish, kiModes } from "@/lib/ki-freigabe";
 import { recordProtocol, shortChecksum } from "@/lib/protocol";
 
@@ -63,7 +65,7 @@ export async function GET(req: Request) {
       guide: `${origin}/konnektoren`,
     },
     auth: "Anmeldung über Stundello (OAuth 2.1) oder Zugriffs-Token aus „KI verbinden“",
-    methods: ["initialize", "tools/list", "tools/call", "ping"],
+    methods: ["initialize", "tools/list", "tools/call", "prompts/list", "prompts/get", "ping"],
   });
 }
 
@@ -78,6 +80,9 @@ export async function POST(req: Request) {
   }
   const ctx = await contextFromToken(token);
   if (!ctx) {
+    // Auftraggeber: eigener Lese-Weg (M23), die Werkzeuge des Teams darunter erreichen sie nie.
+    const kunde = await clientFromToken(token);
+    if (kunde) return clientRpc(kunde, token, await req.json().catch(() => null));
     return NextResponse.json(
       { jsonrpc: "2.0", id: null, error: { code: -32001, message: "Token gehört zu keiner aktiven Firma." } },
       { status: 403 },
@@ -105,15 +110,19 @@ export async function POST(req: Request) {
       const requested = typeof params?.protocolVersion === "string" ? params.protocolVersion : "2025-03-26";
       return rpcResult(id, {
         protocolVersion: requested,
-        capabilities: { tools: {} },
-        serverInfo: { name: "stundello", title: "Stundello", version: "1.1.0" },
-        instructions: outward(
-          "Stundello: Dienstpläne, Aufgaben, Team-Chat, Zeiten und Kunden-Berichte. Antworte dem Nutzer auf Deutsch, kurz und ohne Erfindungen. Vor Nachrichten und Berichten Rückfrage halten. Halte jede Arbeit mit schifta_report im Dashboard fest: zu Beginn status laeuft, mit derselben reportId fortschreiben, am Ende abgeschlossen.",
-        ),
+        capabilities: { tools: {}, prompts: {} },
+        serverInfo: { name: "stundello", title: "Stundello", version: "1.2.0" },
+        instructions: MCP_INSTRUCTIONS,
       });
     }
     case "ping":
       return rpcResult(id, {});
+    case "prompts/list":
+      return rpcResult(id, { prompts: MCP_PROMPTS });
+    case "prompts/get": {
+      const prompt = mcpPrompt(params?.name);
+      return prompt ? rpcResult(id, prompt) : rpcError(id, -32602, "Diese Vorlage gibt es nicht.");
+    }
     case "tools/list":
       return rpcResult(id, {
         tools: MCP_TOOLS.map((t) => ({

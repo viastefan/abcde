@@ -14,7 +14,7 @@ export async function POST(req: Request) {
   const me = session && !session.demo ? await findUser(session.email) : null;
   if (!me) return NextResponse.json({ error: "Melde dich zuerst an." }, { status: 401 });
   const company = await companyOfUser(me);
-  if (!company || me.memberRole === "client") return NextResponse.json({ error: "Dafür brauchst du eine Firma in Stundello." }, { status: 403 });
+  if (!company) return NextResponse.json({ error: "Dafür brauchst du eine Firma in Stundello." }, { status: 403 });
   const body = (await req.json().catch(() => ({}))) as { params?: Record<string, unknown>; allow?: unknown };
   const r = await checkRequest(body.params || {}, origin);
   if ("fatal" in r) return NextResponse.json({ error: r.fatal }, { status: 400 });
