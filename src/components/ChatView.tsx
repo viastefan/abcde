@@ -1,6 +1,7 @@
 "use client";
 
 import { useT } from "@/lib/i18n/client";
+import { everyActive } from "@/lib/active";
 import { useCallback, useRef, useEffect, useState } from "react";
 import type { ChatMessage } from "@/lib/types";
 import { EmptyState } from "./UiStates";
@@ -98,7 +99,7 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
   }, []);
   useEffect(() => {
     void loadAnn();
-    const t = setInterval(() => void loadAnn(), 60_000);
+    const t = everyActive(() => void loadAnn(), 60_000);
     return () => clearInterval(t);
   }, [loadAnn]);
 
@@ -129,7 +130,7 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
 
   useEffect(() => {
     void loadFirst();
-    const t = setInterval(() => void loadOverview(), 30_000);
+    const t = everyActive(() => void loadOverview(), 30_000);
     return () => clearInterval(t);
   }, [loadFirst, loadOverview]);
 
@@ -150,7 +151,7 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "read", with: openEmail }),
     }).then(() => void loadOverview());
-    const t = setInterval(() => void loadThread(openEmail), 15_000);
+    const t = everyActive(() => void loadThread(openEmail), 15_000, true);
     return () => clearInterval(t);
   }, [openEmail, loadThread, loadOverview, loadAnn]);
 

@@ -86,7 +86,7 @@ export default function SiteAven() {
               <span key={k.n} className="av2-ki"><img src={k.src} alt="" width={28} height={28} draggable={false} /></span>
             ))}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <span className="av2-ki av2-ki-s"><img src="/icons/icon-192.png?v=98" alt="" width={56} height={56} draggable={false} /></span>
+            <span className="av2-ki av2-ki-s"><img src="/icons/icon-192.png?v=101" alt="" width={56} height={56} draggable={false} /></span>
           </div>
         </article>
         <article className="av2-sp">
@@ -101,7 +101,7 @@ export default function SiteAven() {
           </div>
         </article>
       </div>
-      <p className="av2-mehr"><AgentKopieren /><Link href="/ki">{t("site.bt.a.link")}<svg width="6" height="10" viewBox="0 0 6 10" fill="none" aria-hidden><path d="M1 1l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></Link></p>
+      <p className="av2-mehr"><AgentKopieren /><Link prefetch={false} href="/ki">{t("site.bt.a.link")}<svg width="6" height="10" viewBox="0 0 6 10" fill="none" aria-hidden><path d="M1 1l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></Link></p>
     </section>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 /**
@@ -41,6 +41,9 @@ const BTN = 44;
    Rand (20 px), Inhalt beginnt knapp darunter. */
 const HEAD = EDGE + BTN + 8; // 72
 
+/** Liegt dieses Fenster in einem anderen? Dann führt von selbst ein Pfeil eine Ebene zurück (30.12.2026). */
+const InSheet = createContext(false);
+
 function useIsMobile() {
   const [m, setM] = useState<boolean | null>(null);
   useEffect(() => {
@@ -61,7 +64,7 @@ export default function Sheet({
   children,
   size,
   tone,
-  onBack,
+  onBack: onBackProp,
 }: {
   open: boolean;
   onClose: () => void;
@@ -76,6 +79,8 @@ export default function Sheet({
   /** Eine Ebene zurück im Sheet: runder Pfeil-Knopf oben links (nie Text). */
   onBack?: () => void;
 }) {
+  const nested = useContext(InSheet);
+  const onBack = onBackProp ?? (nested ? onClose : undefined);
   const mobile = useIsMobile();
   const card = useRef<HTMLDivElement | null>(null);
   const [full, setFull] = useState(false);
@@ -366,7 +371,7 @@ export default function Sheet({
           style={{ opacity: shown ? 1 : 0, transition: "opacity 300ms ease" }}
         />
         <div
-          className={`relative flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-[20px] shadow-pop ${surface} ${size === "lg" ? "max-w-[600px]" : "max-w-[460px]"}`}
+          className={`relative flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-[20px] shadow-pop ${surface} ${size === "lg" ? "max-w-[680px]" : "max-w-[520px]"}`}
           style={{
             transform: shown ? "none" : "translateY(16px) scale(.98)",
             opacity: shown ? 1 : 0,
@@ -375,7 +380,7 @@ export default function Sheet({
         >
           {backBtn && <div className="absolute left-4 top-4 z-10">{backBtn}</div>}
           <div className="absolute right-4 top-4 z-10">{closeBtn}</div>
-          <div ref={deskBody} data-back={backBtn ? "1" : undefined} className="sheet-dbody min-h-0 flex-1 overflow-y-auto px-6 pb-6 pt-4">{body}</div>
+          <div ref={deskBody} data-back={backBtn ? "1" : undefined} className="sheet-dbody min-h-0 flex-1 overflow-y-auto px-6 pb-6 pt-4"><InSheet.Provider value={true}>{body}</InSheet.Provider></div>
         </div>
       </div>,
       document.body,
@@ -449,7 +454,7 @@ export default function Sheet({
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6"
           style={{ paddingBottom: "max(24px, calc(env(safe-area-inset-bottom) + 8px))" }}
         >
-          {body}
+          <InSheet.Provider value={true}>{body}</InSheet.Provider>
         </div>
       </div>
     </div>,

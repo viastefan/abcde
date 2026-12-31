@@ -422,7 +422,7 @@ const sysData = await sysRes.json().catch(() => ({}));
 step(
   "System-Status ehrlich",
   sysRes.status === 200 &&
-    ["memory", "blob", "file"].includes(sysData.dataBackend) &&
+    ["memory", "blob", "file", "postgres"].includes(sysData.dataBackend) &&
     typeof sysData.dataDurable === "boolean" &&
     typeof sysData.appUrlSet === "boolean" &&
     typeof sysData.festagConfigured === "boolean" &&
@@ -599,20 +599,30 @@ const absRes = await call(emp, "POST", "/api/absences", { kind: "urlaub", from: 
 const absData = await absRes.json().catch(() => ({}));
 step("Urlaubsantrag gestellt", absRes.status === 201 && absData.absence?.status === "beantragt");
 const absenceId = absData.absence?.id;
+// Der Urlaub liegt „nächste Woche", Ende Dezember also schon im neuen Jahr. Das Konto zeigt das laufende Jahr, die
+// Vorschau rechnet mit dem Jahr des Zeitraums. Feiertage kosten nichts. Ohne Festlegung gilt der gesetzliche
+// Mindesturlaub: 4 Wochen mal 6 Arbeitstage = 24 (Stefan, 26.12.2026).
+const vorschau = async (von, bis) => (await (await call(emp, "GET", `/api/absences?kind=urlaub&from=${von}&to=${bis}`)).json().catch(() => ({}))).preview || {};
+let imKonto = 0; // Urlaubstage, die im laufenden Jahr zählen
+for (let i = 0; i < 3; i++) {
+  const d = new Date(absFromD);
+  d.setDate(absFromD.getDate() + i);
+  if (d.getFullYear() === today.getFullYear() && (await vorschau(day(d), day(d))).holidays?.length === 0) imKonto += 1;
+}
 const kontoOpenRes = await call(emp, "GET", "/api/absences");
 const kontoOpen = await kontoOpenRes.json().catch(() => ({}));
 step(
-  "Urlaubskonto zeigt 3 offene Tage",
-  kontoOpenRes.status === 200 && kontoOpen.vacation?.pendingDays === 3 && kontoOpen.vacation?.entitlement === 30,
-  `offen=${kontoOpen.vacation?.pendingDays}`,
+  "Urlaubskonto zeigt die offenen Tage des laufenden Jahres",
+  kontoOpenRes.status === 200 && kontoOpen.vacation?.pendingDays === imKonto && kontoOpen.vacation?.entitlement === 24,
+  `offen=${kontoOpen.vacation?.pendingDays} erwartet=${imKonto} Anspruch=${kontoOpen.vacation?.entitlement}`,
 );
 const decideRes = await call(adm, "PATCH", "/api/absences", { action: "decide", id: absenceId, decision: "genehmigt" });
 step("Admin genehmigt den Urlaub", decideRes.status === 200);
 const kontoRes = await call(emp, "GET", "/api/absences");
 const konto = await kontoRes.json().catch(() => ({}));
 step(
-  "Urlaubskonto gebucht (3 genehmigt, 27 übrig)",
-  konto.vacation?.approvedDays === 3 && konto.vacation?.remaining === 27,
+  "Urlaubskonto gebucht (genehmigte Tage gehen von 24 ab)",
+  konto.vacation?.approvedDays === imKonto && konto.vacation?.remaining === 24 - imKonto,
   `genehmigt=${konto.vacation?.approvedDays} übrig=${konto.vacation?.remaining}`,
 );
 const empDecideDenied = await call(emp, "PATCH", "/api/absences", { action: "decide", id: absenceId, decision: "abgelehnt" });
@@ -633,6 +643,26 @@ step(
   conflictRes.status === 201 && (conflictData.warnings || []).some((w) => w.includes("abwesend")),
   (conflictData.warnings || [])[0] || "keine Warnung",
 );
+// Verfügbarkeit aus 18): montags 07:00 bis 15:00, sonntags nie. Dazu eine Ausnahme für einen einzelnen Dienstag.
+const inTagen = (n) => { const d = new Date(absFromD); d.setDate(absFromD.getDate() + n); return day(d); };
+const warnungen = async (date, startTime, endTime) => {
+  const res = await call(adm, "POST", "/api/admin/assign", { kind: "schedule", forEmail: EMP.email, dates: [date], startTime, endTime, title: "Verfügbarkeits-Probe" });
+  return res.status === 201 ? ((await res.json().catch(() => ({}))).warnings || []).join(" ") : `Status ${res.status}`;
+};
+await call(emp, "POST", "/api/availability", { date: inTagen(8), kind: "off" });
+const wSonntag = await warnungen(inTagen(13), "08:00", "12:00");
+const wSpaet = await warnungen(inTagen(7), "14:00", "18:00");
+const wAusnahme = await warnungen(inTagen(8), "08:00", "12:00");
+const wPasst = await warnungen(inTagen(7), "08:00", "12:00");
+step("Zuweisung warnt am nicht verfügbaren Wochentag", wSonntag.includes("nicht verfügbar"), wSonntag);
+step("Warnung nennt das Datum auf Deutsch", / am \d{1,2}\. [A-ZÄ][a-zä]+ als /.test(wSonntag), wSonntag);
+step("Zuweisung warnt außerhalb der verfügbaren Zeit", wSpaet.includes("nur 07:00–15:00"), wSpaet);
+step("Zuweisung warnt bei einer Ausnahme für einen einzelnen Tag", wAusnahme.includes("nicht verfügbar"), wAusnahme);
+step("Zuweisung in der verfügbaren Zeit bleibt ohne Warnung", wPasst === "", wPasst);
+// Die Proben wieder entfernen, damit die folgenden Schritte einen leeren Plan vorfinden.
+for (const e of ((await (await call(emp, "GET", "/api/schedule")).json().catch(() => ({}))).entries || []).filter((x) => x.title === "Verfügbarkeits-Probe")) {
+  await call(adm, "POST", "/api/admin/assign", { kind: "schedule.delete", forEmail: EMP.email, entryId: e.id });
+}
 const swapDateD = new Date(absFromD);
 swapDateD.setDate(absFromD.getDate() + 11); // Freitag der Folgewoche
 const swapDate = day(swapDateD);
@@ -728,7 +758,16 @@ const setDaysRes = await call(adm, "PATCH", "/api/absences", { action: "vacation
 step("Admin setzt Urlaubsanspruch auf 25", setDaysRes.status === 200);
 const konto2Res = await call(emp, "GET", "/api/absences");
 const konto2 = await konto2Res.json().catch(() => ({}));
-step("Urlaubskonto rechnet mit 25 (22 übrig)", konto2.vacation?.entitlement === 25 && konto2.vacation?.remaining === 22);
+step("Urlaubskonto rechnet mit 25", konto2.vacation?.entitlement === 25 && konto2.vacation?.remaining === 25 - imKonto);
+// Urlaub im nächsten Jahr geht vom Anspruch des nächsten Jahres ab, nicht vom Rest des laufenden.
+const naechstes = today.getFullYear() + 1;
+const imNeuen = 3 - imKonto - ((await vorschau(absFrom, absTo)).holidays?.length || 0);
+const vorNeu = await vorschau(`${naechstes}-07-05`, `${naechstes}-07-05`);
+step(
+  "Urlaub im nächsten Jahr rechnet mit dem Konto des nächsten Jahres",
+  vorNeu.left === 25 - vorNeu.days - (absTo.startsWith(String(naechstes)) ? imNeuen : 0),
+  `bleibt=${vorNeu.left} kostet=${vorNeu.days}`,
+);
 const sickRes = await call(emp, "POST", "/api/absences", { kind: "krank", from: swapDate, to: swapDate });
 const sickData = await sickRes.json().catch(() => ({}));
 const cancelRes = await call(emp, "PATCH", "/api/absences", { action: "cancel", id: sickData.absence?.id });
@@ -1713,7 +1752,7 @@ const health = await healthRes.json().catch(() => ({}));
 step("Backend: Gesundheits-Endpunkt antwortet", healthRes.status === 200 && health.ok === true && health.app === "schifta");
 step(
   "Backend: Gesundheit zeigt Modi statt Geheimnisse",
-  ["memory", "blob", "file"].includes(health.data?.backend) &&
+  ["memory", "blob", "file", "postgres"].includes(health.data?.backend) &&
     typeof health.data?.durable === "boolean" &&
     typeof health.mail?.configured === "boolean" &&
     !JSON.stringify(health).includes("RESEND_API_KEY") &&
@@ -1737,7 +1776,7 @@ step(
     typeof sys7.mailQueue?.pending === "number" &&
     typeof sys7.authSecretStrong === "boolean" &&
     typeof sys7.cronConfigured === "boolean" &&
-    ["memory", "blob", "file"].includes(sys7.dataBackend),
+    ["memory", "blob", "file", "postgres"].includes(sys7.dataBackend),
 );
 
 /* 47) Bündel 7 — Mail-Warteschlange: Willkommens-Mail des neuen Zugangs
@@ -2196,6 +2235,15 @@ const docDenied = await call(emp, "POST", "/api/documents", {
   title: "X", fileName: "x.pdf", file: DOC_FILE, visibility: "team",
 });
 step("Dokumente: Kraft darf nicht hochladen (403)", docDenied.status === 403);
+const docOwn = await call(emp, "POST", "/api/documents", { title: "Mein Papier-Vertrag", fileName: "vertrag.pdf", file: DOC_FILE, personal: true, visibility: "team" });
+const docOwnJson = await docOwn.json().catch(() => ({}));
+const docOwnItem = docOwnJson.document || (docOwnJson.documents?.items || docOwnJson.documents || []).find?.((d) => d.title === "Mein Papier-Vertrag");
+step("Dokumente: Kraft legt ein persönliches Dokument ab, es bleibt bei ihr und der Leitung", docOwn.status < 300 && (!docOwnItem || docOwnItem.visibility === "lead"), `Status ${docOwn.status}`);
+// Dasselbe Dokument steht bei den Nachweisen ihrer Karte und lässt sich als PDF laden (30.12.2026).
+const nwOwn = await (await call(emp, "GET", "/api/archiv/nachweise")).json().catch(() => ({}));
+const nwItem = (nwOwn.nachweise || []).find((n) => n.titel === "Mein Papier-Vertrag");
+const nwPdf = nwItem ? await call(emp, "GET", `/api/archiv/nachweise?id=${encodeURIComponent(nwItem.id)}`) : null;
+step("Karte: das abgelegte Dokument steht bei den Nachweisen und lädt als PDF", Boolean(nwItem) && nwItem.art === "papiervertrag" && nwPdf?.status === 200 && (nwPdf.headers.get("content-type") || "").includes("pdf"), `${nwItem?.id || "fehlt"} ${nwPdf?.status || ""}`);
 const docBad = await call(adm, "POST", "/api/documents", {
   title: "X", fileName: "x.html", file: "data:text/html;base64,PGI+", visibility: "team",
 });
@@ -2561,6 +2609,12 @@ const lpOff = await call(emp, "POST", "/api/shifts/livepos", { lat: 48.5443, lng
 step("Live-Standort: Ohne Opt-in abgelehnt (403)", lpOff.status === 403);
 await call(emp, "PATCH", "/api/profile", { liveLocationOptIn: true });
 // Seit Dezember Pflicht: die Leitung gibt den Live-Standort je Person frei.
+{
+  // Die Leitung schaltet den Live-Standort nicht von sich aus an (Stefan, 30.12.2026, 14:21).
+  const vor = await call(adm, "POST", "/api/location-consent", { action: "decide", email: EMP.email, approve: true });
+  const fuer = await call(adm, "POST", "/api/location-consent", { action: "request", email: EMP.email });
+  step("Live-Standort: ohne Bitte der Kraft kann die Leitung nichts freigeben oder anfragen", vor.status === 409 && fuer.status === 403, `${vor.status} ${fuer.status}`);
+}
 await call(emp, "POST", "/api/location-consent", { action: "request" });
 await call(adm, "POST", "/api/location-consent", { action: "decide", email: EMP.email, approve: true });
 const lpState0 = await (await call(emp, "GET", "/api/shifts/livepos")).json().catch(() => ({}));
@@ -2642,6 +2696,8 @@ const availPut = await call(emp, "PUT", "/api/availability", {
 });
 step("Einteilung: Verfügbarkeit v2 (Fenster je Tag) speichert", availPut.status === 200);
 const assignDay = new Date(Date.now() + 9 * 24 * 3600 * 1000);
+// Montags fällt das in den genehmigten Urlaub von oben, dann wird die Mitarbeiterin zu Recht nicht vorgeschlagen.
+while (day(assignDay) >= absFrom && day(assignDay) <= absTo) assignDay.setDate(assignDay.getDate() + 1);
 const assignDayStr = `${assignDay.getFullYear()}-${String(assignDay.getMonth() + 1).padStart(2, "0")}-${String(assignDay.getDate()).padStart(2, "0")}`;
 const assignWeekday = (assignDay.getDay() + 6) % 7;
 const demandRes = await call(adm, "POST", "/api/admin/demands", {
@@ -2669,6 +2725,15 @@ step("Einteilung: Admin bestätigt den Vorschlag", Boolean(decideAssign) && deci
 const calCheck = await (await call(adm, "GET", `/api/admin/calendar?from=${assignDayStr}&to=${assignDayStr}`)).json().catch(() => ({}));
 const calHit = (calCheck.members || []).some((m) => (m.entries || []).some((e) => e.date === assignDayStr && (e.label === "E2E Einteilungs-Objekt" || e.title === "E2E Einteilungs-Objekt")));
 step("Einteilung: Bestätigter Einsatz steht im Team-Kalender", calHit);
+
+// Gegenprobe: am genehmigten Urlaubstag darf die Mitarbeiterin nicht vorgeschlagen werden.
+await call(adm, "POST", "/api/admin/demands", { siteName: "E2E Urlaubs-Objekt", weekdays: [0], validFrom: absFrom, validTo: absFrom, startTime: "09:00", endTime: "11:00", headcount: 1 });
+const urlaubLauf = await (await call(adm, "POST", "/api/admin/assignment-runs", { from: absFrom, to: absFrom })).json().catch(() => ({}));
+const urlaubVorschlag = (urlaubLauf.run?.proposals || []).find((p) => p.siteName === "E2E Urlaubs-Objekt");
+step(
+  "Einteilung: Wer im Urlaub ist, wird nicht vorgeschlagen",
+  Boolean(urlaubVorschlag) && !(urlaubVorschlag.candidates || []).some((c) => c.email.toLowerCase() === EMP.email.toLowerCase()),
+);
 
 /* 74) Vertrags-Soll + Monats-Lock (Integrationsplan Phase 5):
    Soll setzen → Monat abschließen → Nachtrag im Lock wird mit 409
@@ -2862,7 +2927,7 @@ step("Monatsabschluss: Monat lässt sich wieder öffnen", reopenRes.status === 2
   const chatListCA = await (await call(c.CA, "GET", "/api/chat")).text();
   const chatRoomCA = await (await call(c.CA, "GET", "/api/chat?with=room:team")).text();
   const chatDmCA = await (await call(c.CA, "GET", `/api/chat?with=${enc(U.OA.email)}`)).text();
-  step("Kunde: liest den Team-Chat nicht mit", !chatRoomCA.includes("K75 Geheim Teamnachricht") && !chatListCA.includes(U.WA.email) && !chatDmCA.includes("K75 Geheim"));
+  step("Kunde: liest den Team-Chat nicht mit", !chatRoomCA.includes("K75 Geheim Teamnachricht") && !chatListCA.includes(U.WA.email) && !chatDmCA.includes("K75 Geheim Direktnachricht") && !chatDmCA.includes("K75 Geheim Teamnachricht") && !chatDmCA.includes("K75 Geheim Ansage"));
   const chatPostRoom = await call(c.CA, "POST", "/api/chat", { toEmail: "room:team", body: "Kunde im Teamchat" });
   const chatPostDm = await call(c.CA, "POST", "/api/chat", { toEmail: U.WA.email, body: "Kunde an Mitarbeiterin" });
   const annCA = await js(await call(c.CA, "GET", "/api/chat/ansagen"));
@@ -3153,14 +3218,31 @@ step("Monatsabschluss: Monat lässt sich wieder öffnen", reopenRes.status === 2
   step("Tarif: Funktionen höherer Tarife sperrt der Server (402 in Free)", gateAuto.status === 402 && gateWeek.status === 402);
   await call(c.X, "POST", "/api/company", { action: "member.remove", email: mk("kraft3").email });
   step("Tarif: wer entfernt ist, zählt nicht mehr mit", (await js(await call(c.X, "GET", "/api/company/tarif"))).mitarbeiter === 2);
-  const up = await js(await call(c.X, "PATCH", "/api/company/tarif", { tarif: "team" }));
+  const up = [];
+  for (const ziel of ["team", "ultra"]) up.push((await call(c.X, "PATCH", "/api/company/tarif", { tarif: ziel })).status);
   const tarifUp = await js(await call(c.X, "GET", "/api/company/tarif"));
-  step("Tarif: ohne Bezahl-Schlüssel wird der Wechsel nur gemerkt (bekannter Stand: abrechnung aus)", tarifUp.abrechnung === false && up.tarif === "team" && tarifUp.tarif === "team");
+  step("Tarif: ohne Bezahl-Schlüssel gibt es weder Plus noch Ultra geschenkt", up.every((n) => n === 503) && tarifUp.tarif === "free" && tarifUp.buchbar === false && tarifUp.abrechnung === false);
   const cancel = await js(await call(c.X, "POST", "/api/company", { action: "cancel", reason: "test" }));
   const afterCancel = await js(await call(c.X, "GET", "/api/company"));
   step("Tarif: Kündigung setzt ein Datum, Team und Daten bleiben", cancel.cancelled === true && Boolean(cancel.effectiveAt) && (afterCancel.members || []).length === 3 && Boolean(afterCancel.company?.cancelledAt));
   const undo = await js(await call(c.X, "POST", "/api/company", { action: "cancel.undo" }));
   step("Tarif: die Kündigung lässt sich zurücknehmen", undo.cancelled === false && !(await js(await call(c.X, "GET", "/api/company"))).company?.cancelledAt);
+  // Plus gilt nur über die Firma: für sich allein bucht niemand, ein altes eigenes Plus zählt nicht mehr.
+  const WC = mk("WC");
+  c.WC = (await register(WC)).cookie;
+  { const r = await call(c.WC, "POST", "/api/company", { action: "join", code: kC?.inviteCode }); c.WC = keep(r, c.WC); }
+  const own = await call(c.WC, "POST", "/api/me/plan", { on: true });
+  const askOk = await call(c.WC, "POST", "/api/me/plan", { ask: true });
+  step("Tarif: niemand bucht Plus für sich allein, um Plus bitten geht", own.status === 403 && askOk.status === 200, `Status ${own.status}/${askOk.status}`);
+  if (file) {
+    const patch = (path, extra) => file.writeFileSync(`${process.env.E2E_DATA_DIR}/${path}`, JSON.stringify({ ...stored(path), ...extra }));
+    const mine = async () => (await js(await call(c.WC, "GET", "/api/company"))).company;
+    patch(`tmax/users/${enc(WC.email)}.json`, { eigenerTarif: "team" });
+    const inFree = await mine();
+    patch(`tmax/companies/${kC.id}.json`, { tarif: "ultra" });
+    const inUltra = await mine();
+    step("Tarif: der Tarif der Firma gilt fürs ganze Team, ein altes eigenes Plus nicht", inFree?.meinTarif === "free" && !inFree?.tarifVon && inUltra?.meinTarif === "ultra" && inUltra?.tarifVon === "firma", `${inFree?.meinTarif}/${inUltra?.meinTarif}`);
+  }
 }
 
 console.log(failures === 0 ? "\nALLE SCHRITTE BESTANDEN" : `\n${failures} SCHRITT(E) FEHLGESCHLAGEN`);

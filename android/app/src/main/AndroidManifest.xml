@@ -78,6 +78,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="schifta" android:host="auth" />
             </intent-filter>
+            <!-- Raum-Schild: die Seite nach dem Scannen gibt ans Team weiter („In der App öffnen"). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="stundello" android:host="raum" />
+            </intent-filter>
         </activity>
 
         <!-- Zeigt den Countdown zehn Minuten vor der Schicht. -->

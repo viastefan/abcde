@@ -128,9 +128,9 @@ struct MarketMapCard: View {
         let on = data.here.radiusKm == r
         return Button { Haptics.select(); onRadius(r) } label: {
             Text("\(r) km").font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.92)
-                .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
+                .foregroundStyle(on ? Palette.pickedInk : Palette.ink)
                 .frame(maxWidth: .infinity, minHeight: 36)
-                .background(on ? Palette.calm : Color.clear, in: Capsule()).contentShape(Capsule())
+                .background(on ? Palette.picked : Color.clear, in: Capsule()).contentShape(Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }
@@ -141,6 +141,10 @@ struct MarketMapCard: View {
 struct MatchRing: View {
     let score: Int
     var size: CGFloat = 76
+    /// Mit Namen steht das Gesicht der Person im Ring, die Zahl als kleine Marke daran (Stefan, 30.12.2026, 14:13).
+    var name: String? = nil
+    var email: String? = nil
+    var url: String? = nil
     @State private var shown: CGFloat = 0
 
     static func tint(_ s: Int) -> Color { s >= 75 ? Palette.good : s >= 50 ? Palette.link : Palette.faint }
@@ -150,7 +154,17 @@ struct MatchRing: View {
         ZStack {
             Circle().stroke(c.opacity(0.18), lineWidth: size * 0.08)
             Circle().trim(from: 0, to: shown).stroke(c, style: StrokeStyle(lineWidth: size * 0.08, lineCap: .round)).rotationEffect(.degrees(-90))
-            Text("\(score)").font(.fixed(size * 0.32, .heavy)).foregroundStyle(Palette.ink)
+            if let name {
+                Avatar(name: name, size: size * 0.78, email: email, url: url, opens: false, live: false)
+            } else {
+                Text("\(score)").font(.fixed(size * 0.32, .heavy)).foregroundStyle(Palette.ink)
+            }
+        }
+        .overlay(alignment: .bottomTrailing) {
+            if name != nil {
+                Text("\(score)").font(.fixed(max(14, size * 0.2), .heavy)).foregroundStyle(.white)
+                    .padding(.horizontal, 6).padding(.vertical, 2).background(c, in: Capsule()).offset(x: size * 0.1, y: size * 0.06)
+            }
         }
         .padding(size * 0.04).frame(width: size, height: size)
         .onAppear { withAnimation(.easeOut(duration: 0.7)) { shown = CGFloat(score) / 100 } }

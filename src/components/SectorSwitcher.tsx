@@ -70,8 +70,8 @@ export default function SectorSwitcher() {
               role="tab"
               aria-selected={i === active}
               onClick={() => setActive(i)}
-              className={`rounded-full px-4 py-2 text-[14.5px] font-semibold transition ${
-                i === active ? "bg-inkfix text-paperfix" : "bg-fill text-ink hover:bg-line"
+              className={`inline-flex h-9 items-center rounded-[10px] px-3.5 text-[15px] font-semibold transition ${
+                i === active ? "bg-[#4b9bf0] text-white" : "bg-white text-ink shadow-[0_0_0_1px_rgb(22_48_84_/_.06)] hover:bg-[#eaf3fe] dark:bg-white/10 dark:shadow-none dark:hover:bg-white/15"
               }`}
             >
               {x.label}
@@ -105,7 +105,7 @@ export default function SectorSwitcher() {
             >
               <Image src={x.img} alt={isFront ? x.alt : ""} width={1120} height={840} className="h-full w-full object-cover" />
               {isFront && (
-                <figcaption className="absolute bottom-4 left-4 rounded-full bg-inkfix/80 px-4 py-2 text-[14px] font-bold text-paperfix">
+                <figcaption className="absolute bottom-4 left-4 rounded-[9px] bg-white px-3 py-1.5 text-[14px] font-semibold text-[#141414]">
                   {x.label}
                 </figcaption>
               )}

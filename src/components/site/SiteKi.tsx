@@ -21,7 +21,7 @@ import Iris from "../Iris";
  * fertiger Wochenplan beim Team). Handy: Karussell zum Wischen mit
  * Punkten; Desktop: drei Spalten, die beim Sichtbarwerden aufsteigen.
  */
-const SHOTS = ["/media/mockups/ki-sagen.webp?v=8", "/media/mockups/ki-pruefen.webp?v=8", "/media/mockups/ki-fertig.webp?v=8"];
+const SHOTS = ["/media/mockups/ki-sagen.webp?v=11", "/media/mockups/ki-pruefen.webp?v=11", "/media/mockups/ki-fertig.webp?v=11"];
 /** Welcher Teil der Aufnahme im Rahmen steht: Eingabe unten, Rückfrage unten, Plan oben. */
 const FOCUS = ["50% 100%", "50% 92%", "50% 0%"];
 
@@ -99,7 +99,7 @@ export default function SiteKi({ more = true }: { more?: boolean }) {
         </div>
 
         {more && (
-          <Link href="/ki" className="site-arrow-link kx-more">
+          <Link prefetch={false} href="/ki" className="site-arrow-link kx-more">
             {t("site.ki.more")}<Spitze />
           </Link>
         )}

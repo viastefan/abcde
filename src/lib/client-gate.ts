@@ -2,7 +2,8 @@
  * Auftraggeber (Kunde) einer Firma: eigene Ansicht mit seinen Objekten, Kontrollen und den
  * für Kunden freigegebenen Dokumenten. Alles, was zum Team gehört (Chat, Schichten, Plan,
  * Anträge, fremde Objekte, Kollegen), sperrt der Server und nicht nur die Oberfläche
- * (Konten-Prüfung, 22.12.2026). Neue Team-Routen rufen `clientStop`, neue Antworten mit
+ * (Konten-Prüfung, 22.12.2026). Seit 30.12.2026 darf er der Leitung direkt schreiben (lib/chat-people, `clients: true`)
+ * und Nello lesend fragen (lib/ai/client-ask). Neue Team-Routen rufen `clientStop`, neue Antworten mit
  * Objekten filtern mit `ownSites`.
  */
 import { NextResponse } from "next/server";

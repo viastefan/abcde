@@ -11,22 +11,28 @@ struct SiteDraftFile: Identifiable, Equatable {
 }
 
 enum SiteFiles {
-    private struct Up: Decodable { var ok: Bool? }
+    private struct Up: Decodable { var ok: Bool?; var fileId: String? }
+
+    /// Eine Datei in Stücken an `api/documents`; die Antwort des letzten Stücks trägt bei `forSign` die Datei-Kennung.
+    @MainActor
+    @discardableResult
+    static func send(_ f: ChatDraftFile, extra: [String: Any], api: APIClient) async throws -> String? {
+        let total = max(1, Int((Double(f.data.count) / Double(ChatFiles.chunk)).rounded(.up)))
+        let id = UUID().uuidString.lowercased()
+        var fileId: String?
+        for i in 0..<total {
+            let part = f.data.subdata(in: (i * ChatFiles.chunk)..<min(f.data.count, (i + 1) * ChatFiles.chunk))
+            let body: [String: Any] = ["upload": id, "index": i, "total": total, "fileName": f.name, "type": f.type, "data": part.base64EncodedString()]
+            let (data, _) = try await api.raw("POST", "api/documents", body: body.merging(extra) { a, _ in a }, timeout: 120)
+            if i == total - 1 { fileId = (try? JSONDecoder().decode(Up.self, from: data))?.fileId }
+        }
+        return fileId
+    }
 
     /// In Stücken hochladen (bis 25 MB), das letzte Stück legt das Dokument an.
     @MainActor
     static func upload(_ d: SiteDraftFile, site: String, api: APIClient) async throws {
-        let f = d.file
-        let total = max(1, Int((Double(f.data.count) / Double(ChatFiles.chunk)).rounded(.up)))
-        let id = UUID().uuidString.lowercased()
-        for i in 0..<total {
-            let part = f.data.subdata(in: (i * ChatFiles.chunk)..<min(f.data.count, (i + 1) * ChatFiles.chunk))
-            let body: [String: Any] = [
-                "upload": id, "index": i, "total": total, "fileName": f.name, "type": f.type,
-                "data": part.base64EncodedString(), "siteName": site, "visibility": d.team ? "team" : "lead",
-            ]
-            _ = try await api.raw("POST", "api/documents", body: body, timeout: 120)
-        }
+        try await send(d.file, extra: ["siteName": site, "visibility": d.team ? "team" : "lead"], api: api)
     }
 
     /// Zum Ansehen laden. Über die App, nicht über Safari: dort fehlt die Anmeldung.

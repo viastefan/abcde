@@ -16,6 +16,12 @@ struct NelloFill: View {
     var known: () -> [String: Any] = { [:] }
     /// Nur für eigene Formulare: die Felder, die Nello abfragt.
     var form: [[String: Any]]? = nil
+    /// Nello fragt gleich beim Öffnen die erste Frage (neues Objekt).
+    var startsAsking = false
+    /// Fragen ohne „Weiß ich nicht": ohne die Antwort geht es nicht weiter.
+    var musts: Set<String> = []
+    /// Welches Feld gerade gefragt wird, `nil` = alles beantwortet.
+    var onAsk: (String?) -> Void = { _ in }
     let apply: ([String: Any]) -> Void
 
     private struct Ask: Equatable { struct Option: Equatable, Identifiable { let label: String; let value: String; var id: String { value } }; let field: String; let question: String; let options: [Option] }
@@ -41,6 +47,7 @@ struct NelloFill: View {
             if let problem { Text(problem).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true) }
         }
         .animation(.schifta, value: step)
+        .task { if startsAsking, step == .closed { send("") } }
         #if DEBUG
         .task { if let n = Szenen.aktiv, n == 21 || n == 22, step == .closed { try? await Task.sleep(nanoseconds: 700_000_000); send("Beispiel") } }
         #endif
@@ -59,15 +66,18 @@ struct NelloFill: View {
                 else { AvenIris(size: 36, mood: busy ? .thinking : .idle).frame(width: 36, height: 36) }
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                    Text(sub).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                    // Nie abgeschnitten: der Satz darf in die zweite Zeile.
+                    Text(sub).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "mic.fill").font(.mark(15, .bold)).foregroundStyle(Palette.smallKeyGlyph)
                     .frame(width: 38, height: 38).background(Palette.smallKey, in: Circle())
             }
-            .padding(.leading, 14).padding(.trailing, 12).padding(.vertical, 11)
-            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+            // Ganz rund, grau (Stefan, 30.12.2026, 20:28: „Nello hier grau färben besser"; vorher 18:31 hellblau).
+            .padding(.leading, 16).padding(.trailing, 12).padding(.vertical, 11)
+            // Weiche Karte statt Kapsel: mit zwei Zeilen Text wirkte die Kapsel klobig (Stefan, 30.12.2026, 21:11).
+            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
         .buttonStyle(PressStyle()).disabled(busy)
         .transition(.opacity)
@@ -78,24 +88,40 @@ struct NelloFill: View {
             .transition(.opacity.combined(with: .scale(scale: 0.98, anchor: .top)))
     }
 
-    /// Eine Frage nach der anderen, mit den üblichen Antworten zum Antippen.
+    /// Eine Frage nach der anderen, alles in einem Kasten (Stefan, 30.12.2026, 04:00): oben Nello und die Frage,
+    /// darunter die üblichen Antworten zum Antippen, darunter das Feld mit dem Mikrofon.
     private func question(_ a: Ask) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
+        VStack(alignment: .leading, spacing: 14) {
+            // Hört Nello zu, steht die große Kugel darunter: dann hier keine zweite.
+            HStack(alignment: .center, spacing: 12) {
+                if !live { AvenIris(size: 40, mood: busy ? .thinking : .idle).allowsHitTesting(false).frame(width: 40, height: 40) }
                 Text(a.question).font(.pt(20, .heavy)).tracking(-0.3).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                     .contentTransition(.opacity)
                 Spacer(minLength: 0)
-                Button { Haptics.tap(); skipped.append(a.field); send("") } label: {
-                    Text(T("Weiß ich nicht")).font(.pt(14, .bold)).foregroundStyle(Palette.soft).lineLimit(1).fixedSize()
-                        .padding(.vertical, 12).contentShape(Rectangle()).padding(.vertical, -12)
+            }
+            if !a.options.isEmpty || !musts.contains(a.field) {
+                WrapRow(spacing: 8) {
+                    // Vorschläge deutlich als Tasten: helle Tönung, dunkle Schrift (Stefan, 30.12.2026, 20:19: „erkennt man gar nicht").
+                    ForEach(a.options) { o in
+                        Button { Haptics.select(); send(o.value) } label: {
+                            Text(o.label).font(.pt(15, .semibold)).lineLimit(1).foregroundStyle(Palette.pickedInk)
+                                .padding(.horizontal, 17).frame(minHeight: 42).background(Palette.picked, in: Capsule())
+                        }
+                        .buttonStyle(PressStyle())
+                    }
+                    if !musts.contains(a.field) {
+                        Button { Haptics.tap(); skipped.append(a.field); send("") } label: {
+                            Text(T("Weiß ich nicht")).font(.pt(15, .bold)).foregroundStyle(Palette.soft).lineLimit(1)
+                                .padding(.horizontal, 8).frame(minHeight: 42).contentShape(Rectangle())
+                        }
+                        .buttonStyle(PressStyle())
+                    }
                 }
-                .buttonStyle(PressStyle()).disabled(busy)
+                .disabled(busy)
             }
-            if !a.options.isEmpty {
-                WrapRow(spacing: 8) { ForEach(a.options) { o in PickChip(o.label, on: false) { send(o.value) } } }.disabled(busy)
-            }
-            talk(T("Antworten"))
+            AvenTalkBox(text: $told, hint: T("Schreib oder sprich"), button: T("Antworten"), busy: busy, live: $live, focus: $typing, go: { send(told) }, startsNow: speakNow, bare: true) { EmptyView() }
         }
+        .padding(18).cardGround()
         .id(a.field)
         .transition(.asymmetric(insertion: .offset(y: 14).combined(with: .opacity), removal: .opacity))
     }
@@ -108,6 +134,7 @@ struct NelloFill: View {
         var body: [String: Any] = ["topic": topic, "text": said, "skipped": skipped]
         body["have"] = known().merging(have) { mine, _ in mine }
         if case .asking(let a) = step, !said.isEmpty { body["asked"] = a.field }
+        let had = (body["have"] as? [String: Any]) ?? [:]
         if let form { body["form"] = form }
         let send = body
         Task {
@@ -127,9 +154,11 @@ struct NelloFill: View {
                         }
                         let next = Ask(field: f, question: text, options: opts)
                         // Dieselbe Frage noch einmal: die Antwort war nicht zu verstehen.
-                        if case .asking(let before) = step, before.field == f, !said.isEmpty { problem = T("Das habe ich nicht verstanden. Tipp eine Antwort an oder sag es anders.") }
+                        // Kam trotzdem etwas Neues an (zum Beispiel der Grund statt der Pause), ist das kein Fehler.
+                        if case .asking(let before) = step, before.field == f, !said.isEmpty, NSDictionary(dictionary: fields).isEqual(to: had) { problem = T("Das habe ich nicht verstanden. Tipp eine Antwort an oder sag es anders.") }
                         step = .asking(next)
-                    } else { step = .done }
+                        onAsk(f)
+                    } else { step = .done; onAsk(nil) }
                 }
                 Haptics.notify(.success)
             } catch { problem = state.handle(error) }

@@ -32,7 +32,7 @@ export default function DocsSide({ groups, active }: { groups: DocsSideGroup[]; 
                   <ul className="dh-g-l">
                     {g.pages.map((p) => (
                       <li key={p.slug}>
-                        <Link href={`/docs/${p.slug}`} aria-current={p.slug === active ? "page" : undefined} className={`dh-a${p.slug === active ? " is-on" : ""}`}>{p.title}</Link>
+                        <Link prefetch={false} href={`/docs/${p.slug}`} aria-current={p.slug === active ? "page" : undefined} className={`dh-a${p.slug === active ? " is-on" : ""}`}>{p.title}</Link>
                       </li>
                     ))}
                   </ul>

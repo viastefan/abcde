@@ -98,6 +98,7 @@ import de.schifta.app.ui.components.Page
 import de.schifta.app.ui.components.RowGroup
 import de.schifta.app.ui.components.PrimaryButton
 import de.schifta.app.ui.components.ScreenPadding
+import de.schifta.app.ui.home.FarStartSheet
 import de.schifta.app.ui.home.HomeHeader
 import de.schifta.app.ui.home.TodayScreen
 import de.schifta.app.ui.inbox.InboxScreen
@@ -214,6 +215,8 @@ private object Routes {
     const val NEW = "neu/{kind}"
     fun new(kind: New) = "neu/" + kind.name
     const val ANNOUNCEMENTS = "ansagen"
+    const val SIGN = "raum/{code}"
+    fun sign(code: String) = "raum/$code"
 }
 
 /** Was das Plus direkt anlegt: die Web-Seite öffnet dabei gleich ihr Formular (`neu=` in AppShell.tsx). */
@@ -236,7 +239,17 @@ private fun SignedIn(vm: MainViewModel, profile: ProfileResponse, demo: Boolean)
     CompositionLocalProvider(LocalSites provides remember(looks) { SiteLooks(looks.orEmpty()) }) {
         Pages(vm, profile, demo, nav, me, close, go)
     }
+    val sign by vm.sign.collectAsStateWithLifecycle()
+    androidx.compose.runtime.LaunchedEffect(sign) {
+        sign?.let {
+            go(Routes.sign(it))
+            vm.signShown()
+        }
+    }
     ShakeForHelp(vm::openProblem)
+    // Nicht am Objekt: das Blatt fragt, was los ist (lib/startgate).
+    val farStart by vm.farStart.collectAsStateWithLifecycle()
+    farStart?.let { info -> FarStartSheet(vm, info, onPickSite = { go(Routes.MAIN) }) }
     val problem by vm.problem.collectAsStateWithLifecycle()
     problem?.let { p ->
         ProblemSheet(vm, p, onNello = { q ->
@@ -286,6 +299,9 @@ private fun Pages(vm: MainViewModel, profile: ProfileResponse, demo: Boolean, na
         composable(Routes.NEW, arguments = listOf(navArgument("kind") { type = NavType.StringType })) { entry ->
             New.entries.firstOrNull { it.name == entry.arguments?.getString("kind") }?.let { WebAreaPage(vm, stringResource(it.title), it.query, onClose = close) }
         }
+        composable(Routes.SIGN, arguments = listOf(navArgument("code") { type = NavType.StringType })) { entry ->
+            WebAreaPage(vm, stringResource(R.string.room_sign), "schild=" + entry.arguments?.getString("code").orEmpty(), onClose = close)
+        }
         composable(Routes.ANNOUNCEMENTS) { AnnouncementsPage(vm, onClose = close) }
     }
 }
@@ -304,6 +320,7 @@ private fun ClientHome(vm: MainViewModel, profile: ProfileResponse, onInbox: () 
         HomeHeader(vm, profile, onSettings, onInbox)
         RowGroup {
             AreaRow(Area.INSPECTIONS) { onArea(Area.INSPECTIONS) }
+            AreaRow(Area.RATINGS) { onArea(Area.RATINGS) }
             AreaRow(Area.DOCUMENTS) { onArea(Area.DOCUMENTS) }
         }
     }

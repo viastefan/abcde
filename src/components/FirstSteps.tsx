@@ -18,6 +18,7 @@ type Props = { sites: number; workers: number };
 
 const primary =
   "inline-flex h-10 shrink-0 items-center justify-center rounded-full bg-ink px-4 text-[14.5px] font-semibold text-paper transition active:scale-[0.98] disabled:opacity-40";
+const quiet = primary.replace("bg-ink", "bg-fill").replace("text-paper", "text-ink");
 const input =
   "h-11 w-full rounded-2xl bg-fill px-4 text-[15.5px] outline-none placeholder:text-faint focus:ring-2 focus:ring-primary/50";
 
@@ -61,6 +62,8 @@ export default function FirstSteps({ sites, workers }: Props) {
     { key: "import" as const, icon: "/icons3d/dokumente.png", title: "Daten übernehmen", done: imports > 0 },
   ];
   if (steps.every((s) => s.done)) return null;
+  // Nur der nächste Schritt ist blau, die anderen bleiben ruhig.
+  const next = steps.find((s) => !s.done);
 
   async function submit() {
     if (busy) return;
@@ -83,7 +86,7 @@ export default function FirstSteps({ sites, workers }: Props) {
 
   if (!cardOn) return null;
   return (
-    <section className="mt-6 rounded-card bg-white p-5 card-soft" aria-label="Erste Schritte">
+    <section className="fst mt-6 rounded-card bg-white p-5 card-soft" aria-label="Erste Schritte">
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-section font-bold tracking-tight">Erste Schritte</h3>
         <button type="button" onClick={() => setCardOn(false)} aria-label="Erste Schritte ausblenden" title="Ausblenden (in den Einstellungen wieder an)" className="home-x">
@@ -100,18 +103,18 @@ export default function FirstSteps({ sites, workers }: Props) {
               <img src={s.icon} alt="" aria-hidden className={`h-9 w-9 shrink-0 object-contain ${s.done ? "opacity-50" : ""}`} />
               <span className={`min-w-0 flex-1 text-[16px] font-semibold ${s.done ? "text-ink/55 line-through decoration-2" : ""}`}>{s.title}</span>
               {s.done ? (
-                <span aria-label="Erledigt" className="grid h-8 w-8 place-items-center rounded-full bg-live/15 text-live">
+                <span aria-label="Erledigt" className="grid h-8 w-8 place-items-center text-live">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                     <path d="M5 12.5l4.5 4.5L19 7.5" />
                   </svg>
                 </span>
               ) : s.key === "import" ? (
-                <button className={primary} onClick={() => window.dispatchEvent(new CustomEvent("schifta:open-import"))}>
+                <button className={s === next ? primary : quiet} onClick={() => window.dispatchEvent(new CustomEvent("schifta:open-import"))}>
                   Starten
                 </button>
               ) : openStep === s.key ? null : (
                 <button
-                  className={primary}
+                  className={s === next ? primary : quiet}
                   onClick={() => {
                     setOpenStep(s.key as "site" | "person");
                     setA("");

@@ -269,7 +269,7 @@ export default function AssignView() {
                                 <span key={r} className="rounded-full bg-white px-2 py-0.5 text-[14px] font-semibold text-soft">{r}</span>
                               ))}
                             </span>
-                            <button type="button" disabled={busy} onClick={() => void decide(run.id, p.id, "bestaetigt", c.email)} className="ml-auto rounded-full bg-ink px-4 py-1.5 text-[14px] font-semibold text-paper transition disabled:opacity-50">
+                            <button type="button" disabled={busy} onClick={() => void decide(run.id, p.id, "bestaetigt", c.email)} className="ml-auto rounded-full bg-fill px-4 py-1.5 text-[14px] font-semibold text-ink transition disabled:opacity-50">
                               Übernehmen
                             </button>
                           </div>

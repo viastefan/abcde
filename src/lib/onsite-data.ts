@@ -3,11 +3,14 @@
  * Anleitung und das Farbsystem der Tücher. Ohne Server-Importe.
  */
 export type ClothColor = "rot" | "gelb" | "blau" | "gruen";
+/** Weitere Farben, die ein Betrieb zusätzlich vergeben kann (Stefan, 30.12.2026: „wenn der Putzlappen lila ist"). Sie zählen nur, wenn
+ *  eine Aufgabe dabeisteht. */
+export type ExtraCloth = "lila" | "orange" | "pink" | "tuerkis" | "braun" | "grau" | "weiss" | "schwarz";
 export type ServiceId = "unterhalt" | "grund" | "fenster" | "treppenhaus" | "sanitaer" | "praxis" | "kueche" | "teppich" | "bau" | "fassade" | "aussen" | "sonder";
 /** lastDone: zuletzt gemacht, snooze: bis dahin nicht erinnern (lib/service-due.ts). */
 export type Service = { id: ServiceId; rhythm?: string; lastDone?: string; snooze?: string };
 export type Supply = { id: string; name: string; use: string; how: string[]; ph?: "sauer" | "neutral" | "alkalisch"; cloth?: ClothColor; caution?: string; place?: string; photoUrl?: string };
-export type OnSite = { services: Service[]; supplies: Supply[]; cloths: Record<ClothColor, string>; updatedAt?: string; updatedBy?: string };
+export type OnSite = { services: Service[]; supplies: Supply[]; cloths: Record<ClothColor, string> & Partial<Record<ExtraCloth, string>>; updatedAt?: string; updatedBy?: string };
 
 export const SERVICES: { id: ServiceId; name: string; text: string; icon: string }[] = [
   { id: "unterhalt", name: "Unterhaltsreinigung", text: "Regelmäßig: Böden, Flächen, Sanitär, Müll", icon: "aufgaben" },
@@ -27,9 +30,14 @@ export const RHYTHMS = ["täglich", "mehrmals pro Woche", "wöchentlich", "alle 
 
 export const CLOTHS: { id: ClothColor; name: string; hex: string; text: string }[] = [
   { id: "rot", name: "Rot", hex: "#d9413a", text: "Toilette und Urinal" },
-  { id: "gelb", name: "Gelb", hex: "#4497ef", text: "Waschbecken, Fliesen, Armaturen" },
-  { id: "blau", name: "Blau", hex: "#2b89ed", text: "Tische, Türen, Oberflächen" },
-  { id: "gruen", name: "Grün", hex: "#3c93ef", text: "Küche, in Praxen Patientenbereich" },
+  { id: "gelb", name: "Gelb", hex: "#efb52a", text: "Waschbecken, Fliesen, Armaturen" },
+  { id: "blau", name: "Blau", hex: "#3478e5", text: "Tische, Türen, Oberflächen" },
+  { id: "gruen", name: "Grün", hex: "#35a35f", text: "Küche, in Praxen Patientenbereich" },
+];
+export const MORE_CLOTHS: { id: ExtraCloth; name: string; hex: string }[] = [
+  { id: "lila", name: "Lila", hex: "#8e5ce6" }, { id: "orange", name: "Orange", hex: "#f08a24" }, { id: "pink", name: "Pink", hex: "#e25c9b" },
+  { id: "tuerkis", name: "Türkis", hex: "#18a3a3" }, { id: "braun", name: "Braun", hex: "#8a6240" }, { id: "grau", name: "Grau", hex: "#8a929c" },
+  { id: "weiss", name: "Weiß", hex: "#e9ebee" }, { id: "schwarz", name: "Schwarz", hex: "#2a2d33" },
 ];
 export const DEFAULT_CLOTHS = Object.fromEntries(CLOTHS.map((c) => [c.id, c.text])) as Record<ClothColor, string>;
 export const EMPTY_ONSITE: OnSite = { services: [], supplies: [], cloths: DEFAULT_CLOTHS };

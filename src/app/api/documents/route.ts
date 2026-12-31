@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
 import { isClientOf, ownSites } from "@/lib/client-gate";
-import { companyOfUser } from "@/lib/company";
+import { companyMembers, companyOfUser } from "@/lib/company";
 import { dropFile, isId, MAX_PARTS, takePart } from "@/lib/chat-files";
 import { documentPath, listDocuments, storeDocument, visibleDocuments } from "@/lib/documents";
 import { currentUser } from "@/lib/session";
@@ -50,14 +50,25 @@ export async function GET() {
   });
 }
 
-/** Dokument hochladen (nur Admin). */
+/**
+ * Dokument hochladen. Die Leitung legt alles ab; alle anderen nur ein eigenes
+ * Dokument (z. B. Foto des auf Papier übergebenen Vertrags), sichtbar für sie und die Leitung.
+ * `forSign`: nur die Datei für einen Vertrag zum Unterschreiben, ohne Eintrag in der Liste.
+ */
 export async function POST(req: Request) {
   const ctx = await context();
   if ("error" in ctx) return ctx.error;
   const { me, company } = ctx;
   if (!company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 400 });
-  if (me.role !== "lead") return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
   const body = await req.json().catch(() => ({}));
+  const lead = me.role === "lead";
+  const forSign = body.forSign === true;
+  // Hochladen bleibt Sache der Leitung. Die eine Ausnahme: eine Kraft legt ausdrücklich ein persönliches Dokument ab
+  // (`personal: true`, z. B. das Foto des Papier-Vertrags). Auftraggeber laden nie hoch, und Dateien zum
+  // Unterschreiben schickt nur die Leitung. So bleibt jede andere Anfrage von außen bei 403 (Rechte-Prüfung im Kernfluss-Test).
+  if (!lead && (isClientOf(me, company) || forSign || body.personal !== true)) {
+    return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
+  }
   const fileName = cleanText(body.fileName, 160);
   const title = cleanText(body.title, 120) || fileName;
   if (!title || !fileName) {
@@ -72,13 +83,16 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Die Datei kam nicht richtig an." }, { status: 400 });
     if (total > MAX_PARTS) return NextResponse.json({ error: "Die Datei ist zu groß, höchstens 25 MB." }, { status: 413 });
     try {
-      const file = await takePart({ companyId: company.id, owner: me.email.toLowerCase(), toEmail: "document", upload: body.upload, index, total, name: fileName, type: body.type, data: body.data });
+      const file = await takePart({ companyId: company.id, owner: me.email.toLowerCase(), toEmail: forSign ? "agreement" : "document", upload: body.upload, index, total, name: fileName, type: body.type, data: body.data });
       if (!file) return NextResponse.json({ ok: true });
+      if (forSign) return NextResponse.json({ fileId: file.id });
       fileId = file.id;
       stored = { fileUrl: "", contentType: file.type, sizeBytes: file.size };
     } catch (e) {
       return NextResponse.json({ error: e instanceof Error ? e.message : "Das Hochladen hat nicht geklappt." }, { status: 400 });
     }
+  } else if (forSign) {
+    return NextResponse.json({ error: "Die Datei kam nicht richtig an." }, { status: 400 });
   } else stored = await storeDocument(company.id, body.file);
   if (!stored) {
     return NextResponse.json(
@@ -86,11 +100,14 @@ export async function POST(req: Request) {
       { status: 400 },
     );
   }
-  const visibility: DocumentVisibility = VISIBILITIES.includes(
-    body.visibility,
-  )
-    ? body.visibility
-    : "team";
+  // Persönlich: immer bei allen außer der Leitung, bei ihr nur mit gewählter Person.
+  let ownerEmail: string | undefined = lead ? undefined : me.email.toLowerCase();
+  const person = cleanText(body.person, 200)?.toLowerCase();
+  if (lead && person) {
+    if (!(await companyMembers(company.id)).some((m) => m.email.toLowerCase() === person)) return NextResponse.json({ error: "Diese Person ist nicht in deiner Firma." }, { status: 404 });
+    ownerEmail = person;
+  }
+  const visibility: DocumentVisibility = ownerEmail ? "lead" : VISIBILITIES.includes(body.visibility) ? body.visibility : "team";
   const siteId = cleanText(body.siteId, 80);
   const siteName = cleanText(body.siteName, 80)?.toLowerCase();
   const site = (company.sites || []).find((s) => (siteId ? s.id === siteId : Boolean(siteName) && s.name.trim().toLowerCase() === siteName));
@@ -107,6 +124,7 @@ export async function POST(req: Request) {
     sizeBytes: stored.sizeBytes,
     siteId: site?.id,
     siteName: site?.name,
+    ownerEmail,
     visibility,
     uploadedBy: me.email,
     uploadedByName: me.name,
@@ -140,6 +158,9 @@ export async function PATCH(req: Request) {
   }
   const existing = await getJson<CompanyDocument>(documentPath(company.id, id));
   if (!existing) return NextResponse.json({ error: "Dokument nicht gefunden." }, { status: 404 });
+  if (action === "visibility" && existing.ownerEmail && body.visibility !== "lead") {
+    return NextResponse.json({ error: "Das ist ein persönliches Dokument, es bleibt bei der Person und der Leitung." }, { status: 400 });
+  }
   if (action === "visibility") {
     const document: CompanyDocument = { ...existing, visibility: body.visibility };
     await putJson(documentPath(company.id, id), document);

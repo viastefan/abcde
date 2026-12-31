@@ -110,7 +110,7 @@ export default function SwapBoard() {
                     type="button"
                     disabled={busy}
                     onClick={() => act({ action: "offer", entryId: e.id }, "Angeboten.")}
-                    className="shrink-0 rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
+                    className="shrink-0 rounded-full bg-fill px-4 py-2 text-[14px] font-semibold text-ink transition hover:bg-line disabled:opacity-50"
                   >
                     Anbieten
                   </button>
@@ -152,7 +152,7 @@ export default function SwapBoard() {
                             "Übernahme angefragt.",
                           )
                         }
-                        className="shrink-0 rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
+                        className="shrink-0 rounded-full bg-fill px-4 py-2 text-[14px] font-semibold text-ink transition hover:bg-line disabled:opacity-50"
                       >
                         Übernehmen
                       </button>

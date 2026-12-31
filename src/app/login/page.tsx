@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import MobileGate from "@/components/MobileGate";
 import { mobileGate } from "@/lib/mobile-gate";
-import AuthForm from "@/components/AuthForm";
+import NeuLogin from "@/components/neu/NeuLogin";
 import { isInviteToken } from "@/lib/invites";
 import { oauthEnabled, oauthNoticeFor } from "@/lib/oauth";
 
@@ -22,7 +22,7 @@ export default async function LoginPage({
   const gate = invite || oauth || fehler ? null : await mobileGate({});
   if (gate) return <MobileGate {...gate} />;
   return (
-    <AuthForm
+    <NeuLogin
       mode="login"
       oauth={{ google: oauthEnabled("google"), apple: oauthEnabled("apple") }}
       oauthNotice={

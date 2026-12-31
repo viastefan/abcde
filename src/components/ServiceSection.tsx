@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import KiFigur from "@/components/KiFigur";
+import { KONTAKT_MAIL } from "@/lib/kontakt";
 
 /**
  * Sektion „Service & Vertrauen" (11.12.2026 Startseite, seit dem
@@ -16,14 +17,7 @@ import KiFigur from "@/components/KiFigur";
  * sich über das Fenster-Ereignis „schifta:open-chat" (der Knopf trägt
  * zusätzlich data-open-chat). Trägt der Chat beim Merge ein anderes
  * Öffnungs-API, ist nur openChat() hier anzupassen.
- *
- * OFFEN — SERVICE_MAIL: Es gibt im Produkt noch keine bestätigte
- * öffentliche Kontakt-Adresse (Bündel 4: Impressum/Kontakt steht aus).
- * Eingesetzt ist Stefans echte Geschäfts-Adresse von der geparkten
- * Reinigungs-Site — vor dem Livegang von Stefan bestätigen lassen;
- * die Adresse steht NUR an dieser einen Stelle.
  */
-const SERVICE_MAIL = "dirnbergerstefan8@gmail.com";
 
 function openChat() {
   window.dispatchEvent(new CustomEvent("schifta:open-chat"));
@@ -62,7 +56,7 @@ export default function ServiceSection() {
                 Im Chat fragen
               </button>
               <a
-                href={`mailto:${SERVICE_MAIL}`}
+                href={`mailto:${KONTAKT_MAIL}`}
                 className="rounded-full bg-fill px-4 py-2 text-[15px] font-semibold text-ink transition hover:bg-line"
               >
                 E-Mail schreiben
@@ -122,18 +116,18 @@ export default function ServiceSection() {
               Chat starten
             </button>
             <a
-              href={`mailto:${SERVICE_MAIL}`}
+              href={`mailto:${KONTAKT_MAIL}`}
               className="rounded-full bg-fill px-4 py-2 text-[14px] font-semibold transition hover:bg-line"
             >
               E-Mail
             </a>
-            <Link
+            <Link prefetch={false}
               href="/kontakt"
               className="rounded-full bg-fill px-4 py-2 text-[14px] font-semibold transition hover:bg-line"
             >
               Rückruf anfragen
             </Link>
-            <Link href="/faq" className="px-2 text-[14px] font-semibold text-primary">
+            <Link prefetch={false} href="/faq" className="px-2 text-[14px] font-semibold text-primary">
               Häufige Fragen →
             </Link>
           </div>
@@ -145,7 +139,7 @@ export default function ServiceSection() {
         <article className="rounded-card bg-fill p-7">
           <h3 className="text-section font-bold tracking-tight">Hosting in Deutschland</h3>
           <p className="mt-2 text-[15px] leading-[1.55] text-soft">
-            Deine Daten: Hosting in Deutschland (Frankfurt oder Nürnberg).
+            Deine Daten: Hosting in Deutschland (Frankfurt).
           </p>
         </article>
         <article className="rounded-card bg-fill p-7">
@@ -154,7 +148,7 @@ export default function ServiceSection() {
             Verarbeitung nach DSGVO — deine Daten gehören dir, Löschung jederzeit.
           </p>
         </article>
-        <Link
+        <Link prefetch={false}
           href="/sicherheit"
           className="group rounded-card bg-fill p-7 transition hover:bg-fill"
         >

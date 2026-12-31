@@ -134,20 +134,6 @@ async function shrink(file: File): Promise<{ data: string; preview: string }> {
   }
 }
 
-function BackButton({ onClick }: { onClick: () => void }) {
-  return (
-    <button
-      onClick={onClick}
-      aria-label="Einen Schritt zurück"
-      className="grid h-10 w-10 place-items-center rounded-full bg-fill text-ink transition hover:bg-line/70 active:scale-95"
-    >
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M15 18l-6-6 6-6" />
-      </svg>
-    </button>
-  );
-}
-
 function Count({ n, word, tone }: { n: number; word: string; tone: "ok" | "warn" | "bad" | "plain" }) {
   const color = tone === "ok" ? "text-live" : tone === "bad" ? "text-danger" : tone === "warn" ? "text-[#2f83da]" : "text-ink";
   return (
@@ -575,15 +561,20 @@ export default function ImportWizard({ open, onClose, startKind, source = "", fi
   const pending = (ov?.pendingInvites || []).filter((p) => invited[p.email] !== "ok");
   const pendingOfResult = result ? pending.filter((p) => p.batchId === result.batchId) : [];
 
-  const header = (title: string, back?: () => void) => (
+  const header = (title: string) => (
     <div className="flex items-center gap-3">
-      {back && <BackButton onClick={back} />}
       <h2 className="min-w-0 flex-1 text-[24px] font-bold leading-tight tracking-[-0.02em]">{title}</h2>
     </div>
   );
 
   return (
-    <Sheet open={open} onClose={onClose} label="Daten übernehmen" size="lg">
+    <Sheet
+      open={open}
+      onClose={onClose}
+      label="Daten übernehmen"
+      size="lg"
+      onBack={view === "file" || view === "done" ? () => setView("start") : view === "map" ? () => setView("file") : view === "check" ? () => setView("map") : undefined}
+    >
       <div className="pb-6 pt-1">
         {error && view !== "run" && (
           <p role="alert" className="mb-4 rounded-2xl bg-danger/10 px-4 py-3 text-[15px] font-semibold text-danger">
@@ -807,7 +798,7 @@ export default function ImportWizard({ open, onClose, startKind, source = "", fi
 
         {view === "file" && (
           <div className="animate-rise">
-            {header(kindLabel || "Datei", () => setView("start"))}
+            {header(kindLabel || "Datei")}
             <p className="mt-2 text-[16px] font-medium leading-snug text-ink/80">{SENTENCE[kind]}</p>
             <label
               className={`${tile} mt-5 flex cursor-pointer flex-col items-center gap-3 px-5 py-9 text-center transition active:scale-[0.99]`}
@@ -864,7 +855,7 @@ export default function ImportWizard({ open, onClose, startKind, source = "", fi
 
         {view === "map" && file && (
           <div className="animate-rise">
-            {header("Spalten zuordnen", () => setView("file"))}
+            {header("Spalten zuordnen")}
             <p className="mt-2 text-[16px] font-medium leading-snug text-ink/80">
               {file.rows.length} {file.rows.length === 1 ? "Zeile" : "Zeilen"} aus „{file.name}“.
               {preset && preset.id !== "excel" ? ` Erkannt: ${preset.label}. ${preset.note}` : ""}
@@ -929,7 +920,7 @@ export default function ImportWizard({ open, onClose, startKind, source = "", fi
 
         {view === "check" && (
           <div className="animate-rise">
-            {header(checks.length === 1 ? `1 Eintrag, ${kindLabel}` : `${checks.length} ${kindLabel}`, () => setView("map"))}
+            {header(checks.length === 1 ? `1 Eintrag, ${kindLabel}` : `${checks.length} ${kindLabel}`)}
             {note && <p className="mt-4 rounded-2xl bg-fill px-4 py-3 text-[15px] font-semibold">{note}</p>}
             <div className="mt-5 flex gap-2.5">
               <Count n={okRows} word="bereit" tone="ok" />
@@ -1131,7 +1122,7 @@ export default function ImportWizard({ open, onClose, startKind, source = "", fi
 
         {view === "done" && (
           <div className="animate-rise">
-            {header(result ? "Übernommen" : "Noch nicht eingeladen", () => setView("start"))}
+            {header(result ? "Übernommen" : "Noch nicht eingeladen")}
             {error && <p className="mt-3 text-[15px] font-semibold text-danger">{error}</p>}
             {result && (
               <>

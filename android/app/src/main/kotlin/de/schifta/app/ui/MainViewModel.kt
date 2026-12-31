@@ -1,6 +1,8 @@
 package de.schifta.app.ui
 
 import de.schifta.app.core.AnnDraft
+import de.schifta.app.core.FarStart
+import de.schifta.app.core.StartRelease
 import de.schifta.app.core.Connectors
 import de.schifta.app.core.GoogleLogin
 import de.schifta.app.core.AvenLine
@@ -8,6 +10,7 @@ import de.schifta.app.core.AiTokenMade
 import de.schifta.app.core.AiStatus
 import de.schifta.app.core.AiReply
 import de.schifta.app.core.AiActivity
+import de.schifta.app.ui.web.Area
 import android.app.Application
 import android.net.Uri
 import android.webkit.CookieManager
@@ -279,6 +282,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun wantStart(site: String?) { if (site != null) _startWanted.value = site.take(120) }
     fun startAsked() { _startWanted.value = null }
 
+    private val _sign = MutableStateFlow<String?>(null)
+    /** Gescanntes Raum-Schild (`stundello://raum/CODE`). Von außen kommt nur der Code, nichts anderes wird übernommen. */
+    val sign: StateFlow<String?> = _sign.asStateFlow()
+    fun wantSign(data: android.net.Uri?) {
+        if (data?.scheme != "stundello" || data.host != "raum") return
+        val code = data.lastPathSegment.orEmpty().uppercase()
+        if (Regex("[0-9A-Z]{10}").matches(code)) _sign.value = code
+    }
+    fun signShown() { _sign.value = null }
+
     init {
         createResources()
         api.onSessionLost = { viewModelScope.launch { confirmLost() } }
@@ -287,7 +300,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun createResources() {
         shifts = Resource(viewModelScope, cache, "shifts", ListSerializer(Shift.serializer())) { api.shifts() }
-        company = Resource(viewModelScope, cache, "company", CompanyResponse.serializer()) { api.company() }
+        company = Resource(viewModelScope, cache, "company", CompanyResponse.serializer()) { api.company().also { c -> Area.marketOn = c.market; de.schifta.app.ui.components.Figures.leads = c.members.filter { it.memberRole == "admin" }.map { it.email.lowercase() }.toSet() } }
         looks = Resource(viewModelScope, cache, "looks", ListSerializer(SiteRecord.serializer())) { api.sites() }
         schedule = Resource(viewModelScope, cache, "schedule", ListSerializer(ScheduleEntry.serializer())) { api.schedule() }
         tasks = Resource(viewModelScope, cache, "tasks", ListSerializer(Task.serializer())) { api.tasks() }
@@ -444,6 +457,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         return if (error == null) VerifyResult.Done else VerifyResult.Failed(error)
     }
 
+    private suspend fun demoProfile(): ProfileResponse {
+        repeat(3) {
+            try {
+                return api.profile()
+            } catch (e: ApiException) {
+                if (e.status != 404) throw e
+            }
+            delay(1500)
+        }
+        return api.profile()
+    }
+
     private suspend fun signIn(demo: Boolean, login: suspend () -> Unit): UiText? {
         return try {
             login()
@@ -451,7 +476,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             keptPlans = java.util.concurrent.ConcurrentHashMap()
             createResources()
             settings.demo = demo
-            val profile = api.profile()
+            // Das Beispiel-Konto ist direkt nach dem Anlegen manchmal einen Moment nicht lesbar: dann kurz warten und noch einmal fragen.
+            val profile = if (demo) demoProfile() else api.profile()
             if (profile.me == null) throw ApiException(-1, null)
             cache.write("profile", ProfileResponse.serializer(), profile)
             _session.value = SessionState.SignedIn(profile, demo)
@@ -582,12 +608,61 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Start: Standort nur, wenn erlaubt — sonst wird ohne Standort erfasst. */
-    fun startShift(label: String?, withLocation: Boolean): Unit = shiftCall(R.string.start_shift, { startShift(label, withLocation) }) {
-        settings.lastLabel = label
-        val geo = if (withLocation) location.current() else null
-        if (withLocation && geo == null) _messages.trySend(UiText.Res(R.string.location_none))
-        api.startShift(label, geo)
+    /** Der Server startet die Schicht nur am Objekt (lib/startgate): das Blatt fragt, was los ist (FarStart.kt). */
+    private val _farStart = MutableStateFlow<FarStart?>(null)
+    val farStart: StateFlow<FarStart?> = _farStart.asStateFlow()
+    fun closeFarStart() { _farStart.value = null }
+
+    /**
+     * Start: Standort nur, wenn erlaubt — sonst wird ohne Standort erfasst.
+     * Sagt der Server „zu weit weg" oder „kein Standort", geht statt einer Fehlermeldung das Blatt auf.
+     * `far`: eigener Grund der Leitung (Grund, Notiz).
+     */
+    fun startShift(label: String?, withLocation: Boolean, far: Pair<String, String?>? = null) {
+        if (_shiftBusy.value) return
+        _shiftBusy.value = true
+        viewModelScope.launch {
+            try {
+                settings.lastLabel = label
+                val geo = if (withLocation) location.current() else null
+                if (withLocation && geo == null) _messages.trySend(UiText.Res(R.string.location_none))
+                replaceShift(api.startShift(label, geo, far))
+                _farStart.value = null
+            } catch (e: ApiException) {
+                val no = if (e.status == 409) api.startRefusal(e) else null
+                if (no != null && (no.reason == "too-far" || no.reason == "need-location")) {
+                    _farStart.value = FarStart(no.reason, label.orEmpty(), no.site, no.distanceM, no.limitM, no.lead)
+                } else {
+                    // Läuft schon eine Schicht (doppelt getippt, anderes Gerät): einfach zeigen, nicht meckern.
+                    val fresh = if (e.isNetwork) null else runCatching { api.shifts() }.getOrNull()
+                    if (fresh != null) shifts.set(fresh)
+                    val settled = fresh != null && e.status == 409 && fresh.any { it.isActive }
+                    if (!settled) _problem.value = Problem(e.toUiText(), getApplication<Application>().getString(R.string.start_shift)) { startShift(label, withLocation, far) }
+                }
+            } finally {
+                _shiftBusy.value = false
+            }
+        }
+    }
+
+    /** Stand der eigenen Bitte um Freigabe für dieses Objekt, sonst null. */
+    suspend fun releaseFor(site: String): StartRelease? =
+        runCatching { api.releaseMine() }.getOrNull()?.takeIf { it.usedAt == null && it.site.equals(site, ignoreCase = true) }
+
+    /** Leitung fragen. Gibt die Fehlermeldung zurück oder null, wenn es geklappt hat. */
+    suspend fun askRelease(site: String, why: String, note: String?): UiText? = try {
+        api.askRelease(site, why, note, location.current())
+        null
+    } catch (e: ApiException) { e.toUiText() }
+
+    /** Leitung am Objekt: Punkt hierher setzen. Gibt die Fehlermeldung zurück oder null. */
+    suspend fun pinSiteHere(site: String): UiText? {
+        val geo = location.current() ?: return UiText.Res(R.string.far_need_geo)
+        return try {
+            api.pinSite(site, geo)
+            company.refresh()
+            null
+        } catch (e: ApiException) { e.toUiText() }
     }
 
     fun pauseShift(id: String): Unit = shiftCall(R.string.pause, { pauseShift(id) }) { api.shiftAction(id, "pause") }
@@ -871,7 +946,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun avenTake(r: AiReply) {
-        r.reply?.takeIf { it.isNotBlank() }?.let { avenSay(_aven.value.orEmpty() + AvenLine(mine = false, text = it)) }
+        r.reply?.takeIf { it.isNotBlank() }?.let { 
+            // Die Schritte schreibt der Server auf Deutsch.
+            val german = getApplication<Application>().resources.configuration.locales[0].language == "de"
+            avenSay(_aven.value.orEmpty() + AvenLine(mine = false, text = it, show = r.show, intro = r.intro, saw = if (german && r.mode == "ki") r.actions else emptyList()))
+        }
         _avenPlan.value = r.takeIf { it.pendingId != null && it.pending.isNotEmpty() }
     }
 

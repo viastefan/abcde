@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8">
+<!-- Bilderwand für Nello im Kopf der neuen Startseite: viele kleine, scharfe Bilder von der Arbeit, dazwischen die App (Stefan, 31.12.2026: „mehrere kleine Bilder, nicht so groß, HD"). Kachelt nahtlos: 2560 x 1600, vier Reihen. Erzeugen: node scripts/neu/wand.cjs fotos -->
+<style>
+  html, body { margin: 0; background: transparent; }
+  body { width: 2560px; height: 1600px; display: grid; grid-template-rows: repeat(4, 400px); }
+  .r { display: flex; }
+  .k { position: relative; box-sizing: border-box; margin: 11px; border-radius: 30px; overflow: hidden; background: #eef3fa center / cover no-repeat; box-shadow: 0 0 0 1px rgb(20 40 100 / .06), 0 24px 44px -30px rgb(20 40 100 / .5); }
+  /* Fotos nur leicht gekühlt, damit sie zum Hellblau passen und trotzdem klar bleiben. */
+  .k.f { filter: saturate(.86) brightness(1.04); } .k.f::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgb(214 232 255 / .34), rgb(170 205 255 / .16)); mix-blend-mode: soft-light; }
+  .k.a { background-color: #fff; background-size: cover; background-position: 0 0; }
+</style>
+<div class="r"><div class="k f" style="width:538px;background-image:url(../../public/photos/neu/schicht-start-mann.webp);background-position:50% 25%"></div><div class="k a" style="width:698px;background-image:url(../../public/media/neu/app/plan.webp);"></div><div class="k f" style="width:578px;background-image:url(../../public/photos/neu/hotel-reinigung-1.webp);background-position:60% 50%"></div><div class="k f" style="width:658px;background-image:url(../../public/photos/neu/kueche-reinigung-1.webp);"></div></div>
+<div class="r"><div class="k a" style="width:698px;background-image:url(../../public/media/neu/app/heute.webp);"></div><div class="k f" style="width:618px;background-image:url(../../public/photos/neu/team-ruecken-1.webp);"></div><div class="k f" style="width:538px;background-image:url(../../public/photos/neu/glasfassade.webp);background-position:70% 50%"></div><div class="k f" style="width:618px;background-image:url(../../public/photos/neu/buero-plan.webp);"></div></div>
+<div class="r"><div class="k f" style="width:618px;background-image:url(../../public/photos/neu/team-eingang.webp);background-position:50% 30%"></div><div class="k f" style="width:458px;background-image:url(../../public/photos/neu/hotel-reinigung-2.webp);background-position:50% 20%"></div><div class="k a" style="width:698px;background-image:url(../../public/media/neu/app/team.webp);"></div><div class="k f" style="width:698px;background-image:url(../../public/photos/neu/transporter-handy.webp);background-position:60% 40%"></div></div>
+<div class="r"><div class="k f" style="width:578px;background-image:url(../../public/photos/neu/fenster-reinigung-1.webp);"></div><div class="k a" style="width:698px;background-image:url(../../public/media/neu/app/objekte.webp);"></div><div class="k f" style="width:618px;background-image:url(../../public/photos/neu/team-einsatz-1.webp);"></div><div class="k f" style="width:578px;background-image:url(../../public/photos/neu/glas-reinigung-1.webp);background-position:60% 30%"></div></div>

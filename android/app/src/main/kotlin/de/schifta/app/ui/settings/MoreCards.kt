@@ -110,7 +110,7 @@ fun ProfileHero(name: String, photo: String?, role: String, tarif: String?, emai
             }
         }
         Spacer(Modifier.width(12.dp))
-        Avatar(name, size = 88.dp, photo = photo)
+        Avatar(name, size = 88.dp, photo = photo, email = email)
     }
 }
 

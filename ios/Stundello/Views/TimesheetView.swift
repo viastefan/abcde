@@ -10,9 +10,22 @@ struct TimesheetView: View {
     @State private var loadingPDF = false
     @State private var showExport = false
     @State private var pdfURL: URL?
+    @State private var sharing: ShareFile?
     @State private var wages: [WageLine] = []
-    /// Die Leitung sieht zuerst ihr Team, daneben die eigenen Zeiten.
-    @State private var mine = false
+    /// Die Schichten des gezeigten Monats mit Stundenlohn und Betrag (`GET /api/timesheet`).
+    @State private var priced: [DayRow] = []
+    @State private var pricedMonth: Date?
+    /// Die Leitung sieht zuerst ihr Team, daneben die eigenen Zeiten. Dazu für alle: die Protokolle je Schicht
+    /// (Stefan, 31.12.2026, 02:39: „unter Filter Protokolle").
+    enum Part: Hashable { case team, mine, logs }
+    /// In der Verwaltung gibt der Umschalter darüber den Teil vor; dann steht hier keiner (nie zwei Reihen).
+    var fixed: Part? = nil
+    @State private var chosen: Part = .team
+    private var part: Part { fixed ?? chosen }
+    private var mine: Bool { part != .team }
+    private var shownPart: Binding<Part> {
+        Binding(get: { state.lens == .admin || part == .logs ? part : .mine }, set: { chosen = $0 })
+    }
 
     private static func startOfMonth(_ date: Date) -> Date {
         let calendar = Calendar.current
@@ -31,7 +44,26 @@ struct TimesheetView: View {
     private var totalMs: Double { monthShifts.reduce(0) { $0 + $1.netMs() } }
 
     private var visibleWages: [WageLine] {
-        wages.filter { $0.amount != nil && $0.status != "ohne-vertrag" }
+        // Der gezeigte Monat steht schon oben mit Betrag und Stand, unten also nicht noch einmal.
+        wages.filter { $0.amount != nil && $0.status != "ohne-vertrag" && !(earned != nil && $0.month == monthKey) }
+    }
+
+    private var monthKey: String { String(Fmt.dayKey(month).prefix(7)) }
+
+    private struct Earned { var gross: Double; var rate: Double?; var paidMinutes: Int; var status: String? }
+    /// Stunden mal Stundenlohn. Ist der Monat schon freigegeben, gilt der Betrag der Abrechnung (mit Zuschlägen).
+    /// Ohne hinterlegten Stundenlohn: nichts.
+    private var earned: Earned? {
+        guard pricedMonth == month else { return nil }
+        let line = wages.first { $0.month == monthKey && $0.status != "ohne-vertrag" }
+        if let line, line.status == "freigegeben" || line.status == "ausgezahlt", let a = line.amount, a > 0 {
+            return Earned(gross: a, rate: nil, paidMinutes: 0, status: line.status)
+        }
+        let rows = priced.filter { $0.status == "done" && ($0.wage ?? 0) > 0 }
+        guard !rows.isEmpty else { return nil }
+        let rates = Set(rows.compactMap(\.rate))
+        return Earned(gross: rows.reduce(0) { $0 + ($1.wage ?? 0) }, rate: rates.count == 1 ? rates.first : nil,
+                      paidMinutes: rows.reduce(0) { $0 + $1.minutes + ($1.goodwill?.minutes ?? 0) }, status: line?.status)
     }
 
     var body: some View {
@@ -39,10 +71,14 @@ struct TimesheetView: View {
             // Komplett neu (Stefan, 26.12.2026, 12:51: „übersichtlich machen"): vorher standen Tag, Monat, Summe, zwei Tasten und alle Schichten
             // übereinander. Jetzt wählt die Leitung oben Team oder die eigenen Zeiten; der Monat blättert im Kopf und zeigt jeden Tag als Balken.
             VStack(alignment: .leading, spacing: 20) {
-                if state.lens == .admin {
-                    Picker("", selection: $mine) { Text(T("Team")).tag(false); Text(T("Meine Zeiten")).tag(true) }.pickerStyle(.segmented)
+                if fixed == nil {
+                    let parts: [Part] = state.lens == .admin ? [.team, .mine, .logs] : [.mine, .logs]
+                    let names = parts.map { $0 == .team ? T("Team") : $0 == .logs ? T("Protokolle") : (state.lens == .admin ? T("Meine Zeiten") : T("Zeiten")) }
+                    SegmentBar(titles: names, at: Binding(get: { parts.firstIndex(of: shownPart.wrappedValue) ?? 0 }, set: { chosen = parts[min($0, parts.count - 1)] }))
                 }
-                if state.lens == .admin, !mine {
+                if part == .logs {
+                    ShiftProtocols()
+                } else if state.lens == .admin, !mine {
                     DayWagesCard()
                 } else {
                     monthHead
@@ -50,7 +86,8 @@ struct TimesheetView: View {
                     if !visibleWages.isEmpty { pay }
                 }
                 // Der Stundenzettel selbst steckt schon in der Taste oben.
-                if state.lens == .admin, !mine { PdfTiles(kinds: ["times", "plan", "history", "all"]).padding(.top, 14) }
+                if part == .logs { EmptyView() }
+                else if state.lens == .admin, !mine { PdfTiles(kinds: ["times", "plan", "history", "all"]).padding(.top, 14) }
                 else { PdfTiles(kinds: state.lens == .admin ? ["plan", "history", "all"] : ["plan", "history", "pay", "all"], title: T("Weitere PDFs")).padding(.top, 14) }
             }
             .padding(.horizontal, Metrics.pagePadding)
@@ -60,13 +97,16 @@ struct TimesheetView: View {
         .pageBackground()
         .pageTitle(T("Stundenzettel"))
         .quickLookPreview($pdfURL)
+        .sheet(item: $sharing) { ShareSheet(items: [$0.url]).presentationDetents([.medium, .large]) }
         .sheet(isPresented: $showExport) {
             TimesheetExportSheet().presentationDetents(Metrics.tall).schiftaSheet()
         }
         .refreshable {
             await state.refreshShifts()
             await loadWages()
+            await loadPriced()
         }
+        .task(id: month) { await loadPriced() }
         .task {
             await state.refreshShifts()
             await loadWages()
@@ -92,13 +132,15 @@ struct TimesheetView: View {
                 arrow("chevron.right", T("Nächster Monat"), off: latest) { turn(1) }
             }
             VStack(alignment: .leading, spacing: 0) {
-                (Text(verbatim: String(format: "%d:%02d", minutes / 60, minutes % 60)).font(.fixed(46, .heavy)).tracking(-1.4) + Text(verbatim: " " + T("Std.")).font(.fixed(20, .semibold)))
+                Text("\(Text(verbatim: String(format: "%d:%02d", minutes / 60, minutes % 60)).font(.fixed(46, .heavy)).tracking(-1.4))\(Text(verbatim: " " + T("Std.")).font(.fixed(20, .semibold)))")
                     .contentTransition(.numericText(value: Double(minutes)))
+                if let e = earned { money(e, shown: minutes) }
                 Text(monthShifts.count == 1 ? T("1 Schicht, Pausen abgezogen") : T("%d Schichten, Pausen abgezogen", monthShifts.count)).font(.pt(15, .medium)).opacity(0.85)
             }
             dots
             Menu {
                 Button { openPDF() } label: { Label(T("Nur diesen Monat als PDF"), systemImage: "doc") }
+                Button { openPDF(share: true) } label: { Label(T("Diesen Monat teilen"), systemImage: "square.and.arrow.up") }
                 Button { showExport = true } label: { Label(T("Zeitraum selbst wählen"), systemImage: "calendar") }
             } label: {
                 HStack(spacing: 8) {
@@ -112,6 +154,21 @@ struct TimesheetView: View {
         .foregroundStyle(Palette.ink)
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)
         .background { SunkGround(tone: PageTone.hours, radius: 28) }
+    }
+
+    /// „× 14,00 € = 175,00 € brutto" liest sich als Fortsetzung der großen Stundenzahl. Weicht die bezahlte Zeit ab,
+    /// stehen die bezahlten Stunden davor.
+    private func money(_ e: Earned, shown: Int) -> some View {
+        let gross = T("%@ brutto", Fmt.euro(e.gross))
+        let hours = abs(e.paidMinutes - shown) > 1 ? String(format: "%d:%02d", e.paidMinutes / 60, e.paidMinutes % 60) + " " + T("Std.") + " " : ""
+        let top = max(e.gross, wages.compactMap(\.amount).max() ?? 0)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(e.rate.map { "\(hours)× \(Fmt.euro($0)) = \(gross)" } ?? gross)
+                .font(.pt(20, .heavy)).tracking(-0.4).lineLimit(1).minimumScaleFactor(0.75)
+            NetAbout(net: PayGuess.net(e.gross, monthly: top))
+            if let s = e.status { Text(wageStatus(s)).font(.pt(15, .medium)).foregroundStyle(Palette.soft) }
+        }
+        .padding(.vertical, 6)
     }
 
     private func arrow(_ symbol: String, _ label: String, off: Bool, _ run: @escaping () -> Void) -> some View {
@@ -147,7 +204,6 @@ struct TimesheetView: View {
                 Spacer(minLength: 8)
                 Text(Fmt.duration(ms: w.shifts.reduce(0) { $0 + $1.netMs() })).font(Typo.heading).foregroundStyle(Palette.faint)
             }
-            .padding(.horizontal, 4)
             VStack(spacing: 0) { ForEach(w.shifts) { ShiftLogRow(shift: $0) } }
                 .padding(.vertical, 6).cardGround(26).environment(\.onCard, true)
         }
@@ -213,7 +269,17 @@ struct TimesheetView: View {
         }
     }
 
-    private func openPDF() {
+    private func loadPriced() async {
+        let asked = month
+        let last = Calendar.current.date(byAdding: DateComponents(month: 1, day: -1), to: asked) ?? asked
+        // Ohne Firma oder ohne Netz bleibt nur die Stundenzahl stehen.
+        let r: DayRowsResponse? = try? await state.api.get("api/timesheet", query: ["from": Fmt.dayKey(asked), "to": Fmt.dayKey(last), "mine": "1"])
+        guard asked == month else { return }
+        priced = r?.rows?.items ?? []
+        pricedMonth = asked
+    }
+
+    private func openPDF(share: Bool = false) {
         guard !loadingPDF else { return }
         loadingPDF = true
         let calendar = Calendar.current
@@ -227,7 +293,7 @@ struct TimesheetView: View {
                     query: ["kind": "times", "from": from, "to": to],
                     fallbackName: "stundenzettel-\(from)-bis-\(to).pdf"
                 )
-                pdfURL = url
+                if share { sharing = ShareFile(url: url) } else { pdfURL = url }
             } catch {
                 state.notice = state.handle(error)
             }

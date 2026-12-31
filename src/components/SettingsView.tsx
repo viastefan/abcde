@@ -14,6 +14,7 @@
  * Cache löschen (lokale Daten zurücksetzen, mit Bestätigung) und
  * Abmelden. Textarm, ruhig, eine Ebene pro Thema.
  */
+import { MARKET_ON } from "@/lib/market-switch";
 import HomeCardSwitch from "./HomeCardSwitch";
 import { ChoiceTiles, LangFlag, LANG_SAMPLE, ThemePreview } from "./OptionVisuals";
 import AiUsagePanel from "./AiUsagePanel";
@@ -36,6 +37,7 @@ import { ProfileContent } from "./ProfileSheet";
 import ConnectorsView from "./ConnectorsView";
 import LocationConsentPanel from "./LocationConsentPanel";
 import LocationVisibilityPanel from "./LocationVisibilityPanel";
+import { meldeProblem } from "./ProblemHost";
 import PushPanel, { Toggle } from "./PushPanel";
 import { saveAiConsent } from "./AiConsent";
 import { savePdf } from "./PdfTiles";
@@ -47,6 +49,7 @@ import { ErrorNote } from "./UiStates";
 
 import { WordLoader } from "./Logo";
 import ChurnAsk, { type ChurnValue } from "./ChurnAsk";
+import EndDialog, { type EndWhat } from "./EndDialog";
 type Panel = "main" | "downloads" | "profil" | "verfuegbarkeit" | "datenschutz" | "lizenzen" | "sprache" | "konnektoren" | "geraete" | "tarif" | "erscheinungsbild" | "standort" | "benachrichtigungen" | "kinutzung" | "loehne" | "adminwechsel";
 
 const inputCls =
@@ -80,6 +83,11 @@ const SETTINGS_ICONS: Record<string, React.ReactNode> = {
     <>
       <circle cx="12" cy="8" r="3.6" />
       <path d="M5 20c.8-3.4 3.6-5 7-5s6.2 1.6 7 5" />
+    </>
+  ),
+  hilfe: (
+    <>
+      <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.3 0-2.6-.3-3.7-.8L3 20l.9-5.3A8.5 8.5 0 1 1 21 11.5Z" />
     </>
   ),
   plug: (
@@ -190,6 +198,7 @@ const SETTINGS_3D: Record<string, string> = {
   brush: "/icons3d/einstellungen.png",
   globe: "/icons3d/chat.png",
   file: "/icons3d/vertrag.png",
+  hilfe: "/icons3d/beanstandung.png",
   book: "/icons3d/dokumente.png",
   send: "/icons3d/rundgang.png",
   kinutzung: "/icons3d/uhr.png",
@@ -723,7 +732,7 @@ export default function SettingsView({
               <button
                 onClick={() => void cancelDeletion()}
                 disabled={busy}
-                className="mt-4 w-full rounded-full bg-ink py-3 text-base font-semibold text-paper transition disabled:opacity-40"
+                className="mt-4 w-full rounded-full bg-fill py-3 text-base font-semibold text-ink transition disabled:opacity-40"
               >
                 {t("st.deleteCancel")}
               </button>
@@ -1050,8 +1059,8 @@ export default function SettingsView({
           {tarifStand?.companyName && (
             <GroupRow icon="loehne" title={tarifStand.isOwner ? t("settings.wages") : t("settings.earnings")} onClick={() => setPanel("loehne")} />
           )}
-          <GroupRow icon="profil" title={t("pk.mine")} onClick={() => { try { sessionStorage.setItem("schifta:market-card", "1"); } catch { /* ohne Speicher öffnet sich nur der Marktplatz */ } window.dispatchEvent(new Event("schifta:close-settings")); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "market" } })); window.dispatchEvent(new Event("schifta:market-card")); }} />
-          <GroupRow icon="loehne" title={t("section.market")} onClick={() => { window.dispatchEvent(new Event("schifta:close-settings")); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "market" } })); }} />
+          {MARKET_ON && <GroupRow icon="profil" title={t("pk.mine")} onClick={() => { try { sessionStorage.setItem("schifta:market-card", "1"); } catch { /* ohne Speicher öffnet sich nur der Marktplatz */ } window.dispatchEvent(new Event("schifta:close-settings")); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "market" } })); window.dispatchEvent(new Event("schifta:market-card")); }} />}
+          {MARKET_ON && <GroupRow icon="loehne" title={t("section.market")} onClick={() => { window.dispatchEvent(new Event("schifta:close-settings")); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "market" } })); }} />}
           <GroupRow icon="plug" title={t("settings.konnektoren")} onClick={() => setPanel("konnektoren")} control={<span className="st-ki" aria-hidden>{(["claude", "openai", "meta", "cursor"] as const).map((b) => <i key={b}><BrandLogo id={b} size={17} /></i>)}<i className="is-plus">+</i></span>} />
           {tarifStand?.isOwner && (
             <GroupRow icon="kinutzung" title={t("settings.aiUsage")} onClick={() => setPanel("kinutzung")} />
@@ -1082,6 +1091,8 @@ export default function SettingsView({
           )}
           <GroupRow icon="globe" title={t("settings.sprache")} onClick={() => setPanel("sprache")} control={<span className="flex shrink-0 items-center gap-1.5 text-[14px] font-semibold text-soft">{LANG_NAMES[lang]}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="text-faint"><path d="M9 5l7 7-7 7" /></svg></span>} />
           <GroupRow icon="file" title={t("settings.licenses")} onClick={() => setPanel("lizenzen")} />
+          {/* Hilfe geht mit einem Tipp an uns: dasselbe Fenster wie beim Schütteln (ProblemHost). */}
+          <GroupRow icon="hilfe" title={t("settings.help")} onClick={() => meldeProblem()} />
           {/* Docs-Zugang: die Stundello-Docs auf der Website. */}
           <GroupRow icon="book" title={t("settings.docs")} href="/docs" />
           <GroupRow
@@ -1130,12 +1141,9 @@ export default function SettingsView({
 }
 
 /**
- * Tarif-Bereich der Einstellungen (Stefan, 11.12.2026): aktueller
- * Tarif groß, Team als Upgrade-Fläche, Wechsel Ende-zu-Ende über
- * PATCH /api/company/tarif. Der Preis steht in EINER Config-Zeile
- * (TEAM_PREIS_EUR_PRO_PERSON in lib/tarif.ts) — solange er nicht
- * gesetzt ist, zeigt die Fläche ehrlich „Preis folgt" und es wird
- * nichts abgebucht. Nur der Inhaber kann wechseln.
+ * Tarif-Bereich der Einstellungen (Stefan, 11.12.2026): Wechsel über
+ * PATCH /api/company/tarif, Preise aus lib/tarif.ts. Nur der Inhaber
+ * bucht, und zwar für die ganze Firma.
  */
 function TarifPanel() {
   return (
@@ -1166,6 +1174,8 @@ function LifecyclePanel({ userEmail, onLogout }: { userEmail: string; onLogout: 
   const [churn, setChurn] = useState<ChurnValue>({ reason: "", note: "" });
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
+  // Zugang beenden: erst die Vorschau auf die geplanten Einsätze (EndDialog), dann das Ende.
+  const [ending, setEnding] = useState<EndWhat | null>(null);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
@@ -1247,7 +1257,7 @@ function LifecyclePanel({ userEmail, onLogout }: { userEmail: string; onLogout: 
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() => setConfirm(confirm === `remove:${m.email}` ? "" : `remove:${m.email}`)}
+                    onClick={() => setEnding({ kind: "member", email: m.email, name: m.name })}
                     className="shrink-0 rounded-full bg-white px-3.5 py-1.5 text-[14px] font-bold text-danger shadow-sm transition disabled:opacity-50"
                   >
                     {t("st.remove")}
@@ -1271,6 +1281,12 @@ function LifecyclePanel({ userEmail, onLogout }: { userEmail: string; onLogout: 
               </li>
             ))}
           </ul>
+          <EndDialog
+            what={ending}
+            heirs={stand.members.filter((x) => x.memberRole !== "client" && x.email !== (ending?.kind === "member" ? ending.email : "")).map((x) => ({ email: x.email, name: x.name }))}
+            onClose={() => setEnding(null)}
+            onDone={() => { setNote(t("st.doneLogged")); void load(); }}
+          />
         </div>
       )}
 

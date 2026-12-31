@@ -1,4 +1,7 @@
+import { startSperre } from "@/lib/anstellung";
 import { logShiftCheck } from "@/lib/protection";
+import { tellLeadsShiftDone } from "@/lib/shift-check-notify";
+import { plannedFor, REPORT_TOLERANCE_MIN } from "@/lib/shift-check-report";
 import { clientStop } from "@/lib/client-gate";
 import { healSites } from "@/lib/sitelink";
 import { randomUUID } from "crypto";
@@ -6,7 +9,8 @@ import { NextResponse, after } from "next/server";
 import { after as runAfter } from "next/server";
 import { findUser } from "@/lib/auth";
 import { companyMembers, companyOfUser } from "@/lib/company";
-import { evaluateGeoFlag } from "@/lib/geo";
+import { evaluateGeoFlag, matchSite } from "@/lib/geo";
+import { checkStart, farReasonLabel, farText, freeRelease, isFarReason, useRelease } from "@/lib/startgate";
 import { awardSafe, awardShiftDone, type AwardFeedback } from "@/lib/game";
 import { berlinDateStr } from "@/lib/planist";
 import { listEntries } from "@/lib/planning";
@@ -36,6 +40,13 @@ import type {
 
 const CONDITIONS: ConditionLevel[] = ["leicht", "normal", "stark"];
 
+const EARLY_REASONS = [
+  { id: "fertig", label: "Fertig" },
+  { id: "abgebrochen", label: "Abgebrochen" },
+  { id: "abgeloest", label: "Wurde abgelöst" },
+  { id: "anderes", label: "Anderes" },
+] as const;
+
 /** Firma dieser Schicht (mehrere Arbeitgeber), sonst die gerade gewählte. */
 async function companyOfShift(me: StoredUser | null, shift: Shift): Promise<Company | null> {
   if (!me) return null;
@@ -57,6 +68,12 @@ function cleanCloseout(
     byName: user.name,
     at: new Date().toISOString(),
   };
+}
+
+async function tellLeads(user: SessionUser, shift: Shift): Promise<void> {
+  const me = await findUser(user.email).catch(() => null);
+  const company = await companyOfShift(me, shift).catch(() => null);
+  if (company) await tellLeadsShiftDone(company, user, shift).catch(() => undefined);
 }
 
 /** Hinweis an den Admin, wenn ein Start außerhalb des Orts-Radius lag. */
@@ -253,6 +270,9 @@ export async function POST(req: Request) {
   // Auftraggeber starten keine Schichten: sie arbeiten nicht für die Firma (lib/client-gate).
   const stop = clientStop(me, me ? await companyOfUser(me) : null);
   if (stop) return stop;
+  // „Start erst nach Unterschrift" (Schalter der Firma, lib/anstellung): ohne unterschriebenen Vertrag startet nichts.
+  const sperre = shift.offline ? null : await startSperre(company, me);
+  if (sperre) return NextResponse.json(sperre, { status: 409 });
   // Erst das Objekt, dann die Schicht (Stefan, 16.12.2026). Offline Erfasstes
   // geht nie verloren: das wird trotzdem angenommen.
   if (company && !shift.offline && !(company.sites || []).length && !(await healSites(company)).sites?.length) {
@@ -266,6 +286,32 @@ export async function POST(req: Request) {
     else if (names.length && !shift.offline) return NextResponse.json({ error: "Wähle zuerst das Objekt, an dem du arbeitest.", reason: "pick-site" }, { status: 409 });
   }
   if (company) shift.companyId = company.id;
+  // Ein geplanter Einsatz startet an seinem Tag (Stefan, 29.12.2026: der Einsatz vom 31. ließ sich am 29. starten).
+  if (typeof body.entryId === "string" && body.entryId && !shift.offline) {
+    const entry = (await listEntries(user.email).catch(() => [])).find((e) => e.id === body.entryId);
+    if (entry && entry.date !== berlinDateStr(new Date(shift.startAt))) {
+      const day = new Date(`${entry.date}T12:00:00Z`).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+      return NextResponse.json({ error: `Dieser Einsatz ist für ${day} geplant. Er startet an seinem Tag.`, reason: "not-today", date: entry.date }, { status: 409 });
+    }
+  }
+  // Start nur am Objekt (lib/startgate): zu weit weg startet nichts. Die App fragt nach dem Grund.
+  const site = matchSite(company?.sites, shift.label);
+  const gate = checkStart({ company, site, geo: shift.startGeo, offline: shift.offline });
+  if (!gate.ok && company && site) {
+    const leads = company.ownerEmail === user.email.toLowerCase() || me?.memberRole === "admin";
+    const base = { site: site.name, distanceM: gate.distanceM, limitM: gate.limitM, lead: leads };
+    if (gate.reason === "need-location") {
+      return NextResponse.json({ error: "Schalte den Standort ein. Die Schicht startet nur am Objekt.", reason: "need-location", ...base }, { status: 409 });
+    }
+    // Wer die Firma führt, gibt sich mit einem Grund selbst frei. Alle anderen brauchen die Freigabe der Leitung.
+    const own = leads && isFarReason(body.far?.why) && body.far.why !== "unterwegs" && body.far.why !== "objekt" ? { why: body.far.why as string, note: typeof body.far.note === "string" ? body.far.note.trim().slice(0, 200) || undefined : undefined } : null;
+    const free = own ? null : await freeRelease(company.id, user.email, site.name);
+    if (own) shift.farStart = { distanceM: gate.distanceM, limitM: gate.limitM, why: own.why, note: own.note, by: user.email.toLowerCase(), byName: user.name, self: true };
+    else if (free && (await useRelease(free))) shift.farStart = { distanceM: gate.distanceM, limitM: gate.limitM, why: free.why, note: free.note, by: free.by || "", byName: free.byName };
+    else {
+      return NextResponse.json({ error: `Du bist ${farText(gate.distanceM || 0)} von „${site.name}" entfernt. Die Schicht startet nur am Objekt.`, reason: "too-far", ...base }, { status: 409 });
+    }
+  }
   const flag = evaluateGeoFlag({ sites: company?.sites, label: shift.label, geo: shift.startGeo, at: "start" });
   if (flag) shift.geoFlag = flag;
   await putJson(shiftPath(user.email, shift.id), shift);
@@ -284,7 +330,7 @@ export async function POST(req: Request) {
     user,
     shift,
     "shift.start",
-    `Schicht gestartet · ${shift.label || "Ohne Objekt"} · Start ${shift.startAt}${shift.startGeo ? " · Start-Ort erfasst" : ""}${shift.offline ? " · offline erfasst" : ""}`,
+    `Schicht gestartet · ${shift.label || "Ohne Objekt"} · Start ${shift.startAt}${shift.startGeo ? " · Start-Ort erfasst" : ""}${shift.offline ? " · offline erfasst" : ""}${shift.farStart ? ` · ${farText(shift.farStart.distanceM || 0)} entfernt, Grund: ${farReasonLabel(shift.farStart.why)}${shift.farStart.self ? " (selbst freigegeben)" : ` (freigegeben von ${shift.farStart.byName || shift.farStart.by})`}` : ""}`,
   );
   if (flag) await flagAdmin({ me: user, company, flag });
   // Start-Meldung an den Admin (Stefan, 14.12.2026): Wer startet, erscheint
@@ -295,6 +341,9 @@ export async function POST(req: Request) {
     runAfter(async () => {
       const admins = (await companyMembers(company.id).catch(() => [])).filter((m) => m.memberRole === "admin").map((m) => m.email.toLowerCase());
       const at = new Date(shift.startAt).toLocaleTimeString("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" });
+      const planned = plannedFor(shift, await listEntries(user.email).catch(() => []));
+      const early = planned ? Math.round((planned.from - Date.parse(shift.startAt)) / 60_000) : 0;
+      const hint = early > REPORT_TOLERANCE_MIN ? `. ${early} min früher als geplant, bitte bei der Freigabe bestätigen` : "";
       for (const to of new Set([company.ownerEmail.toLowerCase(), ...admins])) {
         if (to === mine) continue;
         await notifyUser({
@@ -302,7 +351,7 @@ export async function POST(req: Request) {
           companyId: company.id,
           kind: "shift.start",
           title: `${(user.name || user.email).split(" ")[0]} hat den Dienst begonnen`,
-          body: `${shift.label || "Ohne Objekt"}, seit ${at} Uhr`,
+          body: `${shift.label || "Ohne Objekt"}, seit ${at} Uhr${hint}`,
         }).catch(() => undefined);
       }
     });
@@ -554,6 +603,10 @@ export async function PATCH(req: Request) {
     // Abschluss direkt beim Schicht beenden mitgeben (Zustand + Kurztext).
     const closeout = cleanCloseout(body, user);
     if (closeout) shift.closeout = closeout;
+    // Weniger als die Hälfte der geplanten Zeit: die App fragt nach dem Grund (Stefan, 30.12.2026, 03:22).
+    const early = EARLY_REASONS.find((r) => r.id === body.earlyReason);
+    if (early) shift.earlyReason = early.id;
+    const why = early ? ` · früher beendet: ${early.label}` : "";
     // Auch der Stopp-Start wird gegen den Orts-Radius geprüft.
     const me = await findUser(user.email);
     const company = await companyOfShift(me, shift);
@@ -565,10 +618,11 @@ export async function PATCH(req: Request) {
         user,
         shift,
         "shift.stop",
-        `Schicht beendet · Ende ${stampAt}${shift.endGeo ? " · Start-Ort erfasst" : ""} · Orts-Hinweis: ${flag.distanceM} m von ${flag.siteName} entfernt (Radius ${flag.radiusM} m)`,
+        `Schicht beendet · Ende ${stampAt}${shift.endGeo ? " · Start-Ort erfasst" : ""} · Orts-Hinweis: ${flag.distanceM} m von ${flag.siteName} entfernt (Radius ${flag.radiusM} m)${why}`,
       );
       await flagAdmin({ me: user, company, flag });
       after(() => logShiftCheck(user, shift));
+      after(() => tellLeads(user, shift));
       const game = await gameFeedbackForStop(user, shift);
       return NextResponse.json({ shift, ...sealOf(entry), ...(game ? { game } : {}) });
     }
@@ -582,6 +636,7 @@ export async function PATCH(req: Request) {
   }
   await putJson(shiftPath(user.email, shift.id), shift);
   if (action === "stop") {
+    const why = EARLY_REASONS.find((r) => r.id === shift.earlyReason);
     // Audit-Log und Spiel-Rückmeldung parallel — der Stopp soll schnell
     // antworten (vorher seriell, spürbar langsam auf dem Gerät).
     const [entry, game] = await Promise.all([
@@ -589,7 +644,7 @@ export async function PATCH(req: Request) {
         user,
         shift,
         "shift.stop",
-        `Schicht beendet · Ende ${stampAt}${shift.endGeo ? " · Start-Ort erfasst" : ""}`,
+        `Schicht beendet · Ende ${stampAt}${shift.endGeo ? " · Start-Ort erfasst" : ""}${why ? ` · früher beendet: ${why.label}` : ""}`,
       ),
       gameFeedbackForStop(user, shift),
     ]);
@@ -605,23 +660,7 @@ export async function PATCH(req: Request) {
       const where = shift.label ? `, ${shift.label}` : "";
       const { pushToUser } = await import("@/lib/push");
       await pushToUser({ userEmail: user.email, kind: "shift.done", title: "Schicht beendet", body: `${dur} gearbeitet${where}` }).catch(() => 0);
-      const meRec = await findUser(user.email).catch(() => null);
-      const company = await companyOfShift(meRec, shift).catch(() => null);
-      const owner = company?.ownerEmail?.toLowerCase();
-      if (owner && owner !== user.email.toLowerCase()) {
-        // Was die Leitung gleich wissen will: früher fertig, Lohn der Schicht.
-        const { dayRows } = await import("@/lib/timesheet");
-        const row = (await dayRows(company!, berlinDateStr(shift.startAt), user.email).catch(() => [])).find((r) => r.id === shift.id);
-        const extra = `${row?.early ? `, ${row.early} min früher fertig` : ""}${row?.wage ? `. Lohn ${row.wage.toLocaleString("de-DE", { style: "currency", currency: "EUR" })}` : ""}`;
-        await notifyUser({
-          userEmail: owner,
-          companyId: company!.id,
-          kind: "shift.done",
-          title: `${(user.name || user.email).split(" ")[0]} hat die Schicht beendet`,
-          body: `${dur}${where}${extra}`,
-          ref: { type: "time", id: shift.id, email: user.email.toLowerCase() },
-        }).catch(() => undefined);
-      }
+      await tellLeads(user, shift);
     });
     return NextResponse.json({ shift, ...sealOf(entry), ...(game ? { game } : {}) });
   }

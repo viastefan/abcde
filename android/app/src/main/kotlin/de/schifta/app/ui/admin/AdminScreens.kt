@@ -107,7 +107,7 @@ fun OverviewScreen(
     LaunchedEffect(Unit) {
         while (true) {
             liveRows = vm.adminLive()
-            delay(30_000)
+            delay(60_000)
         }
     }
     var dayDone by rememberSaveable { mutableStateOf(false) }
@@ -208,7 +208,7 @@ private fun TeamToday(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable(role = Role.Button) { open = if (on) "" else p.email }.padding(start = 10.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(Modifier.liveHalo(p.live && !p.paused)) { Avatar(p.name, size = 40.dp, photo = p.photo) }
+                    Box(Modifier.liveHalo(p.live && !p.paused)) { Avatar(p.name, size = 40.dp, photo = p.photo, email = p.email) }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(p.name, style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -250,7 +250,7 @@ private fun TeamToday(
                         Text(stringResource(R.string.not_yet_working), style = MaterialTheme.typography.bodySmall, color = c.soft, maxLines = 1)
                     }
                     Spacer(Modifier.width(12.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy((-9).dp)) { rest.take(3).forEach { m -> Avatar(m.name.ifBlank { m.email }, size = 34.dp, photo = m.avatarUrl) } }
+                    Row(horizontalArrangement = Arrangement.spacedBy((-9).dp)) { rest.take(3).forEach { m -> Avatar(m.name.ifBlank { m.email }, size = 34.dp, photo = m.avatarUrl, email = m.email) } }
                 }
             }
             data?.total?.takeIf { it > 0 }?.let { total ->
@@ -336,7 +336,7 @@ private fun PersonRow(m: OverviewMember, me: Boolean, onClick: (() -> Unit)?) {
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier).padding(horizontal = 12.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.liveHalo(active != null && !paused)) { Avatar(name, size = 48.dp, photo = m.avatarUrl) }
+        Box(Modifier.liveHalo(active != null && !paused)) { Avatar(name, size = 48.dp, photo = m.avatarUrl, email = m.email) }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(if (me) stringResource(R.string.you_suffix, name) else name, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)

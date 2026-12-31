@@ -221,6 +221,8 @@ struct Shift: Decodable, Identifiable, Equatable {
     var note: String?
     var breakMinutesFixed: Double?
     var approval: ShiftApproval?
+    /// Viel früher beendet als geplant: der gewählte Grund (fertig, abgebrochen, abgeloest, anderes).
+    var earlyReason: String?
     var lateEntry: Bool?
     var offline: Bool?
 
@@ -277,6 +279,31 @@ struct ProtocolSeal: Decodable, Equatable { var no: Int; var checksum: String }
 struct ShiftResponse: Decodable {
     var shift: Shift?
     var seal: ProtocolSeal?
+}
+
+/// Absage beim Schichtstart (409): Grund und, bei „zu weit weg", Objekt, Entfernung und Grenze (lib/startgate).
+struct StartRefusal: Decodable {
+    var error: String?
+    var reason: String?
+    var site: String?
+    var distanceM: Double?
+    var limitM: Double?
+    var lead: Bool?
+    var date: String?
+}
+
+/// Was `FarStartSheet` zeigt: „too-far", „need-location" oder „not-today".
+struct FarStart: Identifiable, Equatable {
+    var reason: String
+    var label: String
+    var site: String?
+    var distanceM: Double?
+    var limitM: Double?
+    var lead = false
+    /// Tag des geplanten Einsatzes (not-today), „2026-12-31".
+    var date: String?
+    var id: String { reason + "|" + label }
+    var place: String { (site ?? "").isEmpty ? label : (site ?? "") }
 }
 
 // MARK: - Aufgaben
@@ -486,9 +513,25 @@ struct JobSite: Decodable, Identifiable, Equatable {
     }
 }
 
-/// So heißt, wer im Einsatz arbeitet: in der Reinigung „Putzfee“, sonst „Teammitglied“ (wie `lib/rolebadge.ts`).
-func workerWord(_ industry: String?) -> String {
-    (industry ?? "").trimmingCharacters(in: .whitespaces).lowercased() == "reinigung" ? T("Putzfee") : T("Teammitglied")
+/// Die echte Rolle einer Person, überall gleich (Stefan, 30.12.2026, 04:25): Inhaber, Leitung, Auftraggeber, sonst die Position
+/// (falls eine gesetzt ist) oder „Reinigungskraft“.
+func roleWord(owner: Bool = false, memberRole: String?, role: String? = nil, position: String? = nil) -> String {
+    if owner { return T("Inhaber") }
+    if memberRole == "client" { return T("Auftraggeber") }
+    if memberRole == "admin" || role == "lead" { return T("Leitung") }
+    let own = (position ?? "").trimmingCharacters(in: .whitespaces)
+    return own.isEmpty ? T("Reinigungskraft") : own
+}
+
+extension AppState {
+    /// Meine eigene Rolle aus meiner Sicht (`lens`).
+    var myRoleWord: String {
+        switch lens {
+        case .admin: return roleWord(owner: company?.isOwner == true, memberRole: "admin")
+        case .client: return roleWord(memberRole: "client")
+        case .worker: return roleWord(memberRole: company?.myMemberRole)
+        }
+    }
 }
 
 struct CompanyInfo: Decodable, Equatable {
@@ -507,11 +550,13 @@ struct CompanyInfo: Decodable, Equatable {
     var industry: String?
     /// Die Firma verlangt den Standort beim Schichtstart von Angestellten (Vorgabe: an).
     var locationRequired: Bool?
+    /// Wo eine Schicht starten darf: "objekt", "km" (bis 1 km) oder "frei" (lib/startgate).
+    var startRule: String?
     /// Ob diese Pflicht für mich gilt: nicht für die Leitung, nicht in der Beispiel-Firma.
     var mustLocate: Bool?
 
     static func == (lhs: CompanyInfo, rhs: CompanyInfo) -> Bool {
-        lhs.id == rhs.id && lhs.name == rhs.name && lhs.industry == rhs.industry && lhs.tarif == rhs.tarif && lhs.meinTarif == rhs.meinTarif && lhs.tarifVon == rhs.tarifVon && lhs.locationRequired == rhs.locationRequired && lhs.mustLocate == rhs.mustLocate && (lhs.sites?.items ?? []) == (rhs.sites?.items ?? [])
+        lhs.id == rhs.id && lhs.name == rhs.name && lhs.industry == rhs.industry && lhs.tarif == rhs.tarif && lhs.meinTarif == rhs.meinTarif && lhs.tarifVon == rhs.tarifVon && lhs.locationRequired == rhs.locationRequired && lhs.startRule == rhs.startRule && lhs.mustLocate == rhs.mustLocate && (lhs.sites?.items ?? []) == (rhs.sites?.items ?? [])
     }
 }
 
@@ -544,6 +589,8 @@ struct CompanyResponse: Decodable {
     var myMemberRole: String?
     /// Arbeitet auf eigene Rechnung, ohne Firma: „Heute" ist der Marktplatz.
     var freelance: Bool?
+    /// Schalter auf dem Server (lib/market-switch.ts). Nur ein klares Nein blendet ihn aus.
+    var market: Bool?
 }
 
 /// Objekt-Datensatz aus `/api/sites` (Adresse, Hinweis).
@@ -720,7 +767,7 @@ struct AppNotification: Decodable, Identifiable, Equatable {
 
 struct NotificationPlan: Decodable, Equatable { var date: String; var startTime: String?; var endTime: String?; var place: String?; var title: String?; var change: String?; var count: Int? }
 
-struct NotificationRef: Decodable, Equatable { var type: String?; var id: String?; var email: String?; var mine: Bool? }
+struct NotificationRef: Decodable, Equatable { var type: String?; var id: String?; var email: String?; var mine: Bool?; var company: String?; var site: String?; var by: String?; var byName: String?; var name: String? }
 
 struct NotificationsResponse: Decodable {
     var notifications: LossyList<AppNotification>?
@@ -817,4 +864,25 @@ struct PrivacyOverview: Decodable {
     var deletionDueBy: String?
     var counts: PrivacyCounts?
     var isCompanyOwner: Bool?
+}
+
+
+/// Wo der Nutzer selbst angezeigt wird, steht „Ich" statt des eigenen Namens (Regel, Stefan, 30.12.2026, 20:27 und 21:03).
+enum Who {
+    @MainActor static func shown(_ name: String, _ email: String?) -> String {
+        guard let email, let me = AppState.current?.me?.email, email.lowercased() == me.lowercased() else { return name }
+        return T("Ich")
+    }
+
+    /// Vorname für enge Stellen. Tragen zwei im selben Kreis denselben Vornamen, kommt der erste Buchstabe des Nachnamens dazu:
+    /// „Stefan D., Stefan M." statt „Stefan, Stefan" (Stefan, 30.12.2026, 21:03).
+    @MainActor static func short(_ name: String, _ email: String?, among all: [String]) -> String {
+        let own = shown(name, email)
+        if own != name { return own }
+        let parts = name.split(separator: " ").map(String.init)
+        guard let first = parts.first else { return name }
+        let twins = all.filter { ($0.split(separator: " ").first.map(String.init) ?? $0).lowercased() == first.lowercased() }.count
+        guard twins > 1, parts.count > 1, let l = parts.last?.first else { return first }
+        return first + " " + String(l) + "."
+    }
 }

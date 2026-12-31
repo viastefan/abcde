@@ -21,7 +21,6 @@ struct TeamSwarm: View {
                         ForEach(Array(faces.enumerated()), id: \.offset) { i, m in
                             let s = faces.count < 5 ? close(i, t) : flow(i, t)
                             Avatar(name: m.name ?? m.email, size: s.base, email: m.email)
-                                .overlay(Circle().strokeBorder(Palette.surface, lineWidth: 1.5))
                                 .scaleEffect(s.scale).opacity(s.alpha)
                                 .offset(x: s.x, y: s.y).zIndex(s.z)
                         }

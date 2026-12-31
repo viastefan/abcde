@@ -32,5 +32,6 @@ struct StundelloApp: App {
             .id(icons3D) // anderer Zeichen-Stil: alles einmal neu zeichnen
             .environmentObject(state)
             .environmentObject(language)
+            .asksBeforeLeaving()
     }
 }

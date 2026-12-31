@@ -3,6 +3,14 @@ package de.schifta.app.ui.aven
 import android.content.Intent
 import android.net.Uri
 import android.speech.RecognizerIntent
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -53,17 +61,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import de.schifta.app.ui.theme.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.schifta.app.R
@@ -117,11 +124,15 @@ fun AvenScreen(vm: MainViewModel, isLead: Boolean, onClose: () -> Unit) {
     val busy by vm.avenBusy.collectAsStateWithLifecycle()
     val status by vm.aiStatus.collectAsStateWithLifecycle()
     var draft by rememberSaveable { mutableStateOf("") }
+    // „Anders" auf Nellos Nachfrage setzt den Cursor ins Feld (Stefan, 30.12.2026, 22:05).
+    val focus = remember { FocusRequester() }
     var later by rememberSaveable { mutableStateOf(false) }
     var attach by rememberSaveable { mutableStateOf(false) }
     var fresh by rememberSaveable { mutableStateOf(false) }
     var files by remember { mutableStateOf(emptyList<Uri>()) }
     val list = rememberLazyListState()
+    val team by vm.company.data.collectAsStateWithLifecycle()
+    val faces = remember(team) { team?.members.orEmpty().associate { it.email.lowercase() to it.avatarUrl } }
     LaunchedEffect(Unit) { vm.openAven() }
 
     val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(3)) { files = (files + it).take(3) }
@@ -133,7 +144,17 @@ fun AvenScreen(vm: MainViewModel, isLead: Boolean, onClose: () -> Unit) {
     val readThis = stringResource(R.string.aven_read_this)
     val send: (String) -> Unit = { text ->
         val t = text.trim().ifBlank { if (files.isNotEmpty()) readThis else "" }
-        if (t.isNotEmpty() && !busy) {
+        // Wartet Nello auf eine Antwort, zählt ein getipptes Ja oder Nein wie die Taste.
+        val word = t.lowercase().trim(' ', '.', '!', '?')
+        val sure = if (plan != null && files.isEmpty()) when (word) {
+            "ja", "jep", "ja bitte", "mach das", "mach es", "okay", "ok", "passt", "genau", "yes", "sure", "tak", "да" -> true
+            "nein", "ne", "nee", "nö", "stopp", "abbrechen", "no", "cancel", "nie", "нет" -> false
+            else -> null
+        } else null
+        if (sure != null && !busy) {
+            vm.decideAven(sure)
+            draft = ""
+        } else if (t.isNotEmpty() && !busy) {
             vm.askAven(t, files)
             draft = ""
             files = emptyList()
@@ -161,10 +182,19 @@ fun AvenScreen(vm: MainViewModel, isLead: Boolean, onClose: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 if (ask) item(key = "ask") { ConsentCard(vm) { later = true } }
-                if (lines != null && shown.isEmpty()) item(key = "hello") { Hello(ask, isLead, firstSite(vm), send) }
-                items(shown.size) { i -> Line(shown[i], onRetry = send, onReport = { vm.reportAven(i) }) }
-                plan?.let { p -> item(key = "plan") { PlanProposal(p, busy, vm::decideAven) } }
-                if (busy) item(key = "busy") { AvenIris(44.dp, thinking = true) }
+                if (lines != null && shown.isEmpty()) item(key = "hello") { Hello(ask, isLead, firstSite(vm), onFill = { draft = it }, onAsk = send) }
+                items(shown.size) { i ->
+                    val asked = shown.getOrNull(i - 1)?.takeIf { it.mine }
+                    val last = i == shown.size - 1 && !busy && plan == null && asked != null
+                    Line(shown[i], photo = { faces[it.lowercase()] }, last = last, onRetry = send, onAgain = if (last && asked?.files == 0) ({ send(asked.text) }) else null, onReport = { vm.reportAven(i) })
+                }
+                plan?.let { p -> item(key = "plan") { PlanProposal(p, busy, vm::decideAven) { runCatching { focus.requestFocus() } } } }
+                if (busy) item(key = "busy") {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        AvenIris(32.dp, thinking = true)
+                        Text(stringResource(R.string.nello_thinks), style = MaterialTheme.typography.titleSmall, color = c.soft)
+                    }
+                }
             }
             if (files.isNotEmpty()) {
                 Row(Modifier.padding(horizontal = ScreenPadding, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -179,7 +209,7 @@ fun AvenScreen(vm: MainViewModel, isLead: Boolean, onClose: () -> Unit) {
                     value = draft,
                     onValueChange = { draft = it.take(2000) },
                     label = stringResource(R.string.aven_placeholder),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).focusRequester(focus),
                     singleLine = false,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 )
@@ -250,51 +280,65 @@ private fun firstSite(vm: MainViewModel): String? {
     return company?.company?.sites.orEmpty().firstOrNull { it.name.isNotBlank() }?.name
 }
 
+/** Eine Kachel: `fill` legt den Satz erst ins Feld, damit man ihn vor dem Senden anpassen kann. */
+private data class Idea(@param:DrawableRes val icon: Int, val title: String, val text: String, val fill: Boolean = false)
+
+/** Die Kugel mit ihrem Licht, eine Frage, vier Kacheln (Stefan, 28.12.2026, 13:21). Immer vier, damit nie eine allein in der Reihe steht. */
 @Composable
-private fun Hello(compact: Boolean, isLead: Boolean, site: String?, onAsk: (String) -> Unit) {
+private fun Hello(compact: Boolean, isLead: Boolean, site: String?, onFill: (String) -> Unit, onAsk: (String) -> Unit) {
     val c = Schifta.colors
-    val ideas = buildList {
-        if (isLead) {
-            add(stringResource(R.string.aven_idea_who))
-            add(stringResource(R.string.aven_idea_open))
-            if (site != null) add(stringResource(R.string.aven_idea_task, site))
-        } else {
-            add(stringResource(R.string.aven_idea_next))
-            add(stringResource(R.string.aven_idea_todo))
-            add(stringResource(R.string.aven_idea_hours))
-        }
-    }
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        VSpace(12.dp)
+    val week = Idea(R.drawable.ic_tasks, stringResource(R.string.nello_t_open), stringResource(R.string.aven_idea_open))
+    val ideas = if (isLead) listOf(
+        Idea(R.drawable.ic_people, stringResource(R.string.nello_t_who), stringResource(R.string.aven_idea_who)),
+        week,
+        Idea(R.drawable.ic_clock, stringResource(R.string.nello_t_team), stringResource(R.string.nello_idea_team)),
+        if (site != null) Idea(R.drawable.ic_note, stringResource(R.string.nello_t_task), stringResource(R.string.aven_idea_task, site), fill = true)
+        else Idea(R.drawable.ic_plan, stringResource(R.string.nello_t_next), stringResource(R.string.aven_idea_next)),
+    ) else listOf(
+        Idea(R.drawable.ic_plan, stringResource(R.string.nello_t_next), stringResource(R.string.aven_idea_next)),
+        Idea(R.drawable.tab_sun, stringResource(R.string.nello_t_todo), stringResource(R.string.aven_idea_todo)),
+        Idea(R.drawable.ic_clock, stringResource(R.string.nello_t_hours), stringResource(R.string.aven_idea_hours)),
+        week,
+    )
+    val glow = Color(0xFF6CB2FA).copy(alpha = if (c.isDark) 0.26f else 0.30f)
+    Column(
+        Modifier.fillMaxWidth().drawBehind {
+            val at = Offset(size.width / 2, 84.dp.toPx())
+            drawCircle(Brush.radialGradient(listOf(glow, Color.Transparent), at, 230.dp.toPx()), 230.dp.toPx(), at)
+        },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        VSpace(14.dp)
         // Solange die Erlaubnis offen ist, bleibt Platz für die Vorschläge.
-        AvenIris(if (compact) 120.dp else 210.dp)
-        VSpace(if (compact) 10.dp else 18.dp)
-        Text(
-            buildAnnotatedString {
-                append(stringResource(R.string.aven_hello) + " ")
-                withStyle(SpanStyle(color = c.ink.copy(alpha = 0.42f))) { append(stringResource(R.string.aven_hello_2)) }
-            },
-            style = MaterialTheme.typography.headlineMedium,
-            color = c.ink,
-            textAlign = TextAlign.Center,
-        )
+        AvenIris(if (compact) 100.dp else 124.dp)
+        VSpace(18.dp)
+        Text(stringResource(R.string.aven_hello), style = MaterialTheme.typography.headlineLarge, color = c.ink, textAlign = TextAlign.Center)
+        VSpace(4.dp)
+        Text(stringResource(R.string.aven_hello_2), style = MaterialTheme.typography.bodyLarge, color = c.soft, textAlign = TextAlign.Center)
         VSpace(26.dp)
-        ideas.forEach { idea ->
-            Box(
-                Modifier.padding(bottom = 8.dp).fillMaxWidth().cardGround(RoundedCornerShape(22.dp)).clickable(role = Role.Button) { onAsk(idea) }.heightIn(min = 52.dp).padding(horizontal = 18.dp, vertical = 12.dp),
-                contentAlignment = Alignment.CenterStart,
-            ) { Text(idea, style = MaterialTheme.typography.titleSmall, color = c.ink) }
+        ideas.chunked(2).forEach { pair ->
+            Row(Modifier.padding(bottom = 8.dp).fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pair.forEach { idea ->
+                    Column(
+                        Modifier.weight(1f).fillMaxHeight().cardGround(RoundedCornerShape(22.dp)).clickable(role = Role.Button) { if (idea.fill) onFill(idea.text) else onAsk(idea.text) }.heightIn(min = 94.dp).padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        Icon(painterResource(idea.icon), contentDescription = null, tint = c.ink, modifier = Modifier.size(22.dp))
+                        Text(idea.title, style = MaterialTheme.typography.titleSmall, color = c.ink)
+                    }
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun Line(line: AvenLine, onRetry: (String) -> Unit, onReport: () -> Unit) {
+private fun Line(line: AvenLine, photo: (String) -> String?, last: Boolean, onRetry: (String) -> Unit, onAgain: (() -> Unit)?, onReport: () -> Unit) {
     val c = Schifta.colors
     if (line.mine) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End) {
-            Box(Modifier.widthIn(max = 320.dp).clip(RoundedCornerShape(26.dp)).background(c.accentSoft).padding(horizontal = 18.dp, vertical = 13.dp)) {
-                Text(line.text, style = MaterialTheme.typography.bodyLarge, color = c.ink)
+            Box(Modifier.widthIn(max = 320.dp).clip(RoundedCornerShape(22.dp, 22.dp, 7.dp, 22.dp)).background(c.buttonBg).padding(horizontal = 17.dp, vertical = 11.dp)) {
+                Text(line.text, style = MaterialTheme.typography.bodyLarge, color = c.buttonFg)
             }
             if (line.files > 0) Text(stringResource(R.string.aven_attached, line.files), style = MaterialTheme.typography.bodyMedium, color = c.soft, modifier = Modifier.padding(6.dp))
         }
@@ -302,38 +346,46 @@ private fun Line(line: AvenLine, onRetry: (String) -> Unit, onReport: () -> Unit
     }
     Column(Modifier.fillMaxWidth().animateContentSize()) {
         // Antworten stehen frei auf der Seite, ohne Kasten.
-        SelectionContainer { Text(plain(line.text), style = MaterialTheme.typography.bodyLarge, color = c.ink) }
+        val words = if (line.show == null) line.text else line.intro ?: line.text
+        if (words.isNotBlank()) SelectionContainer { NelloAnswerText(words) }
+        line.show?.let {
+            VSpace(12.dp)
+            NelloCard(it, photo)
+        }
+        if (line.saw.isNotEmpty()) {
+            VSpace(6.dp)
+            NelloLooked(line.saw)
+        }
         if (line.retry != null) {
             VSpace(10.dp)
             QuietButton(stringResource(R.string.retry), { onRetry(line.retry) })
-        } else {
-            Text(
-                stringResource(if (line.reported) R.string.aven_reported_short else R.string.aven_report),
-                style = MaterialTheme.typography.labelMedium,
-                color = c.faint,
-                modifier = Modifier.clip(CircleShape).clickable(enabled = !line.reported, role = Role.Button, onClick = onReport).padding(vertical = 10.dp, horizontal = 2.dp),
-            )
+        } else if (last) {
+            NelloAnswerBar(line.text, line.reported, onAgain, onReport)
         }
     }
 }
 
-/** Sternchen und Rauten aus der Antwort nehmen, Aufzählungen bleiben lesbar. */
-private fun plain(text: String): String =
-    text.replace("**", "").lines().joinToString("\n") { it.replace(Regex("^#{1,4}\\s+"), "").replace(Regex("^(\\s*)[-*]\\s+"), "$1• ") }.trim()
-
 @Composable
-private fun PlanProposal(plan: AiReply, busy: Boolean, onDecide: (Boolean) -> Unit) {
+private fun PlanProposal(plan: AiReply, busy: Boolean, onDecide: (Boolean) -> Unit, onOther: () -> Unit) {
     val c = Schifta.colors
     SoftCard {
+        Text(stringResource(R.string.nello_doq), style = MaterialTheme.typography.titleLarge, color = c.ink)
         plan.pending.forEachIndexed { i, step ->
-            if (i > 0) VSpace(14.dp)
-            Text(step.label, style = MaterialTheme.typography.titleMedium, color = c.ink)
-            step.warnings.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = c.danger, modifier = Modifier.padding(top = 4.dp)) }
+            VSpace(14.dp)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.size(26.dp).clip(CircleShape).background(c.fill), contentAlignment = Alignment.Center) { Text("${i + 1}", style = MaterialTheme.typography.labelMedium, color = c.ink) }
+                Column(Modifier.weight(1f).padding(top = 2.dp)) {
+                    Text(step.label, style = MaterialTheme.typography.titleMedium, color = c.ink)
+                    step.warnings.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = c.danger, modifier = Modifier.padding(top = 4.dp)) }
+                }
+            }
         }
         VSpace(18.dp)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { PrimaryButton(stringResource(R.string.aven_do), { onDecide(true) }, loading = busy) }
-            TextKey(stringResource(R.string.cancel), { if (!busy) onDecide(false) }, color = c.soft)
+        // Nein, Anders, Ja: drei gleich breite Tasten wie am iPhone.
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            QuietButton(stringResource(R.string.ann_no), { if (!busy) onDecide(false) }, Modifier.weight(1f))
+            QuietButton(stringResource(R.string.nello_other), { if (!busy) onOther() }, Modifier.weight(1f))
+            Box(Modifier.weight(1f)) { PrimaryButton(stringResource(R.string.yes), { onDecide(true) }, loading = busy) }
         }
     }
 }

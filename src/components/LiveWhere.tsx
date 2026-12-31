@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { everyActive } from "@/lib/active";
 import { useT } from "@/lib/i18n/client";
 import Avatar from "./Avatar";
 
@@ -20,7 +21,7 @@ type Row = {
   startGeo?: unknown;
   site?: { name: string; distanceM: number; radiusM: number; within: boolean };
   livePos?: { at: string; distanceM?: number; within?: boolean; awaySince?: string };
-  liveWhy?: "consent" | "optin" | "hidden" | "stale";
+  liveWhy?: "consent" | "asked" | "optin" | "hidden" | "stale";
 };
 
 export default function LiveWhere() {
@@ -31,7 +32,7 @@ export default function LiveWhere() {
     let off = false;
     const load = () => void fetch("/api/admin/live", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (!off && j) setRows(j.live || []); }).catch(() => undefined);
     load();
-    const id = window.setInterval(load, 30_000);
+    const id = everyActive(load, 30_000, true);
     window.addEventListener("schifta:live-tick", load);
     return () => { off = true; window.clearInterval(id); window.removeEventListener("schifta:live-tick", load); };
   }, []);
@@ -51,7 +52,7 @@ export default function LiveWhere() {
         {rows.map((e) => {
           const p = e.livePos;
           const away = p && p.within === false && e.status === "running";
-          const why = !p ? (done.includes(e.email) && e.liveWhy === "consent" ? "optin" : e.liveWhy) : undefined;
+          const why = !p ? (done.includes(e.email) && e.liveWhy === "asked" ? "optin" : e.liveWhy) : undefined;
           return (
             <li key={e.email} className="lw-row">
               <div className="lw-head">
@@ -67,7 +68,7 @@ export default function LiveWhere() {
               {why && (
                 <p className="lw-why">
                   <span>{t(`lw.why.${why}`)}</span>
-                  {why === "consent" && <button type="button" className="lv-ask" onClick={() => allow(e.email)}>{t("lw.allow")}</button>}
+                  {why === "asked" && <button type="button" className="lv-ask" onClick={() => allow(e.email)}>{t("lw.allow")}</button>}
                 </p>
               )}
             </li>

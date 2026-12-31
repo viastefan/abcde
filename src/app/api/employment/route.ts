@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
+import { anstellungVon, companyInvitesAll, hatUnterschrieben } from "@/lib/anstellung";
 import { findUser } from "@/lib/auth";
-import { adminCompanyOf, companyMembers, companyOfUser } from "@/lib/company";
+import { adminCompanyOf, companyMembers, companyOfUser, mergeCompany } from "@/lib/company";
 import { notifyUser } from "@/lib/notify";
 import { recordProtocol } from "@/lib/protocol";
 import { currentUser } from "@/lib/session";
@@ -23,15 +24,29 @@ export async function GET() {
   const admin = await adminCompanyOf(me);
   if (admin) {
     const members = await companyMembers(admin.id);
-    const list = await listEmployments(admin.id);
+    const [list, invites] = await Promise.all([listEmployments(admin.id), companyInvitesAll()]);
     return NextResponse.json({
       role: "lead",
-      people: members.map((m) => ({ email: m.email, name: m.name, employment: list.find((e) => e.email === m.email.toLowerCase()) || null })),
+      startNachUnterschrift: Boolean(admin.startNachUnterschrift),
+      people: await Promise.all(members.map(async (m) => ({
+        email: m.email,
+        name: m.name,
+        employment: list.find((e) => e.email === m.email.toLowerCase()) || null,
+        anstellung: await anstellungVon(admin.id, m.email, invites),
+        // Für den Schalter „Start erst nach Unterschrift": wen er gerade sperren würde.
+        ohneUnterschrift: m.memberRole !== "admin" && m.memberRole !== "client" && m.email.toLowerCase() !== admin.ownerEmail && !(await hatUnterschrieben(admin.id, m.email)),
+      }))),
     });
   }
   const company = await companyOfUser(me);
   if (!company) return NextResponse.json({ role: "member", employment: null });
-  return NextResponse.json({ role: "member", employment: await getEmployment(company.id, me.email), companyName: company.name });
+  return NextResponse.json({
+    role: "member",
+    employment: await getEmployment(company.id, me.email),
+    anstellung: await anstellungVon(company.id, me.email),
+    startNachUnterschrift: Boolean(company.startNachUnterschrift),
+    companyName: company.name,
+  });
 }
 
 export async function POST(req: Request) {
@@ -61,6 +76,13 @@ export async function POST(req: Request) {
 
     const company = await adminCompanyOf(me);
     if (!company) return NextResponse.json({ error: "Nur die Leitung legt Verträge an." }, { status: 403 });
+    // J4: Schalter „Start erst nach Unterschrift" (Prüfung: lib/anstellung `startSperre`).
+    if (body.action === "startRule") {
+      const on = body.startNachUnterschrift === true;
+      await mergeCompany(company, { ...company, startNachUnterschrift: on });
+      await recordProtocol(company.id, { kind: "log", actorEmail: me.email, actorName: me.name, summary: `Start erst nach Unterschrift ${on ? "eingeschaltet" : "ausgeschaltet"}`, refType: "employment" });
+      return NextResponse.json({ ok: true, startNachUnterschrift: on });
+    }
     const email = typeof body.email === "string" ? body.email.toLowerCase() : "";
     const members = await companyMembers(company.id);
     if (!members.some((m) => m.email.toLowerCase() === email)) return NextResponse.json({ error: "Diese Person gehört nicht zur Firma." }, { status: 403 });

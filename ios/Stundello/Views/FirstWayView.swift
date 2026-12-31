@@ -19,13 +19,11 @@ struct FirstWayView: View {
             // Passt auf eine Seite (Stefan, 25.12.2026): kleinere Zeichen und Schrift, engere Karten. Die drei Zeichen
             // haben eine Farbe statt drei verschiedener.
             VStack(alignment: .leading, spacing: 10) {
-                (Text(Image(systemName: "hand.wave.fill")).foregroundStyle(Palette.sun) + Text(" ")
-                    + Text((state.firstName.isEmpty ? T("Hallo") : T("Hallo %@", state.firstName)) + ". ").foregroundStyle(Palette.ink)
-                    + Text(T("Wie arbeitest du?")).foregroundStyle(Palette.soft))
+                Text("\(Text(Image(systemName: "hand.wave.fill")).foregroundStyle(Palette.sun)) \(Text((state.firstName.isEmpty ? T("Hallo") : T("Hallo %@", state.firstName)) + ". ").foregroundStyle(Palette.ink))\(Text(T("Wie arbeitest du?")).foregroundStyle(Palette.soft))")
                     .font(.pt(28, .heavy)).tracking(-0.8).fixedSize(horizontal: false, vertical: true).padding(.bottom, 4)
                 card(.company, "i3d-rolle-betrieb", T("Ich führe einen Betrieb"), T("Team, Schichten und Objekte an einem Ort."))
                 card(.join, "i3d-rolle-team", T("Ich bin angestellt"), T("Mit dem Code deiner Leitung beitreten."))
-                card(.free, "i3d-rolle-frei", T("Auf eigene Rechnung"), T("Aufträge in deiner Nähe annehmen, allein oder als Team."))
+                if state.marketOn { card(.free, "i3d-rolle-frei", T("Auf eigene Rechnung"), T("Aufträge in deiner Nähe annehmen, allein oder als Team.")) }
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 20).padding(.bottom, 40)
         }
@@ -75,6 +73,7 @@ struct FirstWayView: View {
         VStack(alignment: .leading, spacing: 10) {
             TextField(w == .company ? T("Name deines Betriebs") : T("Code eingeben"), text: $text)
                 .textInputAutocapitalization(w == .company ? .words : .characters)
+                .textContentType(w == .company ? .organizationName : .oneTimeCode)
                 .autocorrectionDisabled().focused($typing).submitLabel(.done).onSubmit { send(w) }.fieldStyle()
             if let error { Text(error).font(Typo.strong).foregroundStyle(Palette.danger) }
             BigButton(title: w == .company ? T("Betrieb anlegen") : T("Beitreten"), busy: busy) { send(w) }

@@ -1185,6 +1185,8 @@ html.hero-on .site-head { -webkit-backdrop-filter: none !important; backdrop-fil
 .store-badges { display: flex; gap: 8px; }
 .store-badge { display: inline-flex; align-items: center; gap: 9px; height: 46px; padding: 0 16px 0 13px; border-radius: 13px; background: #000; color: #fff; text-decoration: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.28); outline: none !important; transition: transform .2s ease, background .2s ease; }
 .store-badge:hover { background: #0f1011; } .store-badge:active { transform: scale(.97); }
+.store-badge.ist-bald { cursor: default; }
+.store-badge.ist-bald:active { transform: none; }
 .store-badge span { display: flex; flex-direction: column; line-height: 1; text-align: left; }
 .store-badge small { font-size: 9.5px; font-weight: 620; letter-spacing: .01em; opacity: .85; }
 .store-badge b { margin-top: 3px; font-size: 17px; font-weight: 720; letter-spacing: -.02em; white-space: nowrap; }
@@ -4401,7 +4403,7 @@ html.dark .site-scope.site-scope main .kp-more { color: #7db9f7; }
 
 /* "Stundello App" im Satz: nur das Logo (Punktkugel in Textfarbe), größer, auf der Zeile */
 html .site-scope.site-scope.site-scope main .pt .pt-app { display: inline; white-space: nowrap; gap: 0; margin: 0 0 0 .04em; }
-html .site-scope.site-scope.site-scope main .pt .pt-app .pt-logo { display: inline-block; width: 1.36em; height: 1.36em; margin: 0 .1em 0 0; vertical-align: -.3em; background: currentColor; -webkit-mask: url(/icons/fav-site-dm-192.png?v=91) center / contain no-repeat; mask: url(/icons/fav-site-dm-192.png?v=91) center / contain no-repeat; transform: none; box-shadow: none; }
+html .site-scope.site-scope.site-scope main .pt .pt-app .pt-logo { display: inline-block; width: 1.36em; height: 1.36em; margin: 0 .1em 0 0; vertical-align: -.3em; background: currentColor; -webkit-mask: url(/icons/fav-site-dm-192.png?v=101) center / contain no-repeat; mask: url(/icons/fav-site-dm-192.png?v=91) center / contain no-repeat; transform: none; box-shadow: none; }
 html .site-scope.site-scope.site-scope main .pt .pt-app > span { display: inline; }
 
 /* Nello-Film: Chat mit Eingabefeld unten */
@@ -5370,7 +5372,7 @@ html:not(.dark):not(.company) .site-scope.site-scope.site-scope.site-scope.site-
 html:not(.dark):not(.company) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt, html:not(.dark):not(.company) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-text, html:not(.dark):not(.company) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt p, html:not(.dark):not(.company) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-tok, html:not(.dark):not(.company) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-chip, html:not(.dark):not(.company) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-chip.is-link { color: #121314 !important; }
 html:not(.dark):not(.company) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-tok { background: rgba(18, 19, 20, .08) !important; box-shadow: inset 0 0 0 1px rgba(18, 19, 20, .14) !important; }
 html:not(.dark):not(.company) .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt::after { background: none !important; }
-html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-app .pt-logo { background: url(/icons/icon-192.png?v=98) center / cover no-repeat !important; -webkit-mask: none !important; mask: none !important; border-radius: 24%; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-app .pt-logo { background: url(/icons/icon-192.png?v=101) center / cover no-repeat !important; -webkit-mask: none !important; mask: none !important; border-radius: 24%; }
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .av .av-h { margin-top: 18px !important; }
 /* Einrichtung/Garantie (Stefan, 17.12. 13:38): bleibt unten, als feine kleine Zeile, dünn, weiß auf dem Foto. */
 html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-chips { flex-wrap: nowrap; align-items: center !important; gap: 0 !important; }

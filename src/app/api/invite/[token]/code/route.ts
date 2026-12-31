@@ -1,5 +1,6 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
+import { anstellungVon } from "@/lib/anstellung";
 import { recordAudit } from "@/lib/audit";
 import { findUser, saveUser } from "@/lib/auth";
 import { companyById } from "@/lib/company";
@@ -125,6 +126,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ token: string 
     }).catch(() => undefined);
   }
   await dropInviteCode(token);
+  if (result?.ok) await anstellungVon(company.id, email).catch(() => null);
 
   user = { ...user, lastLoginAt: new Date().toISOString() };
   await saveUser(user);

@@ -9,6 +9,7 @@ struct TeamView: View {
 
     @State private var showInvite = false
     @State private var opened: Invitation?
+    @State private var ending: Member?
     /// Einladungen an Adressen, die noch kein Konto in der Firma haben (Link per Mail).
     @State private var invitations: [Invitation] = []
     @AppStorage("schifta.team.mode") private var mode = 0
@@ -47,13 +48,8 @@ struct TeamView: View {
 
     /// Unter der Kopfleiste, damit Profil und Plus frei bleiben; unten läuft der Grund weich aus.
     private var switcher: some View {
-        Picker("", selection: $mode) {
-            Text(T("Team")).tag(0)
-            Text(state.chatUnread > 0 ? T("Chat (%d)", state.chatUnread) : T("Chat")).tag(1)
-        }
-        .pickerStyle(.segmented)
-        // Fester Grund: Schrift, die darunter durchläuft, stand sonst im Schalter (26.12.2026, 15:22).
-        .background(Palette.paper, in: Capsule())
+        // Der eine Umschalter der App: niedrig, als Glas (Stefan, 31.12.2026, 03:50).
+        SegmentBar(titles: [T("Team"), state.chatUnread > 0 ? T("Chat (%d)", state.chatUnread) : T("Chat")], at: $mode)
         .padding(.horizontal, Metrics.pagePadding).padding(.top, 4).padding(.bottom, 8)
         .background { HeadTabsGlass() }
     }
@@ -75,12 +71,18 @@ struct TeamView: View {
             .refreshable { await reload() }
             .task { await reload() }
             .onChange(of: showInvite) { _, on in if !on { Task { await reload() } } }
+            .sheet(item: $ending) { m in
+                EndSheet(what: .member(email: m.email, name: m.displayName),
+                         heirs: present.filter { $0.email.lowercased() != m.email.lowercased() }.map { (email: $0.email, name: $0.displayName) }) { await reload() }
+                    .environmentObject(state)
+                    .presentationDetents(Metrics.tall).schiftaSheet()
+            }
             .sheet(item: $opened) { i in
                 InvitationSheet(invitation: i) { await reload() }
                     .environmentObject(state)
                     .presentationDetents(Metrics.tall).schiftaSheet()
             }
-            .sheet(isPresented: $showInvite) { InviteSheet().presentationDetents(Metrics.tall).schiftaSheet() }
+            .sheet(isPresented: $showInvite) { InviteSheet().schiftaSheet() }
     }
 
     private func people(_ title: String, _ list: [Member], map: Bool = false, invite: Bool = false) -> some View {
@@ -131,7 +133,15 @@ struct TeamView: View {
         .accessibilityElement(children: .combine)
         // Die eigene Zeile führt zum eigenen Profil (Stefan, 26.12.2026, 11:01).
         if me { Button { Haptics.tap(); state.profileOpen = true } label: { content }.buttonStyle(PressStyle()) }
-        else { NavigationLink { PersonProfileView(member: m) } label: { content }.buttonStyle(PressStyle()) }
+        else {
+            NavigationLink { PersonProfileView(member: m) } label: { content }.buttonStyle(PressStyle())
+                // Lange halten (nur Leitung): Zugang beenden, mit Vorschau auf die geplanten Einsätze (Stefan, 30.12.2026, 05:17).
+                .contextMenu {
+                    if state.lens == .admin {
+                        Button(role: .destructive) { ending = m } label: { Label(T("Zugang beenden"), systemImage: "person.badge.minus") }
+                    }
+                }
+        }
     }
 
     /// Offene Einladungen: jede eine eigene runde Box. Antippen zeigt alle Einzelheiten.
@@ -198,11 +208,7 @@ struct MemberCard: View {
 
     private var roleLabel: String {
         var parts: [String] = []
-        switch member.memberRole {
-        case "admin": parts.append(T("Leitung"))
-        case "client": parts.append(T("Auftraggeber"))
-        default: parts.append(member.role == "lead" ? T("Leitung") : workerWord(industry))
-        }
+        parts.append(roleWord(memberRole: member.memberRole, role: member.role))
         if isMe { parts.append(T("Du")) }
         if member.accessState == "ausstehend" { parts.append(T("Einladung offen")) }
         return parts.joined(separator: ", ")
@@ -213,7 +219,7 @@ struct MemberCard: View {
             HStack(spacing: 14) {
                 Avatar(name: member.displayName, email: member.email)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(member.displayName)
+                    Text(Who.shown(member.displayName, member.email))
                         .font(Typo.strong)
                         .foregroundStyle(Palette.ink)
                         .multilineTextAlignment(.leading)
@@ -282,7 +288,8 @@ struct SitesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 if items.isEmpty {
-                    EmptyState(symbol: "building.2", title: T("Noch keine Objekte"), text: (state.lens == .admin ? T("Tippe oben auf das Plus und leg das erste an.") : T("Deine Leitung legt sie an.")))
+                    if state.lens == .client { ClientNoSite() }
+                    else { EmptyState(symbol: "building.2", title: T("Noch keine Objekte"), text: (state.lens == .admin ? T("Tippe oben auf das Plus und leg das erste an.") : T("Deine Leitung legt sie an."))) }
                 }
                 // Objekte, an denen gerade jemand arbeitet, stehen oben.
                 ForEach(items.enumerated().sorted { a, b in
@@ -296,7 +303,7 @@ struct SitesView: View {
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
-        .avenPullAtEnd(state.lens != .client)
+        .avenPullAtEnd()
         .pageBackground()
         .pageTitle(T("Objekte"))
         .toolbar { if !embedded { MenuToolbar(); PlusToolbar(place: .team) } }
@@ -342,7 +349,7 @@ struct SitesView: View {
                             Text(here.count > 1 ? T("%d sind da", here.count) : p.email.lowercased() == state.me?.email.lowercased() ? T("Du bist da") : T("%@ ist da", p.name.components(separatedBy: " ").first ?? p.name)).foregroundStyle(Palette.ink)
                         }
                     } else if !crew.isEmpty {
-                        HStack(spacing: -7) { ForEach(crew.prefix(4)) { p in Avatar(name: p.name, size: 28, email: p.email, url: p.avatarUrl, live: false).padding(1.5).background(Palette.surface, in: Circle()) } }.padding(.leading, -1.5)
+                        HStack(spacing: -7) { ForEach(crew.prefix(4)) { p in Avatar(name: p.name, size: 28, email: p.email, url: p.avatarUrl, live: false) } }.padding(.leading, -1.5)
                     } else if state.lens == .admin { Text(T("Noch niemand eingeteilt")).foregroundStyle(Palette.faint) }
                     if open > 0 {
                         // Derselbe Ring wie an der Aufgabe selbst: er füllt sich mit dem, was heute geschafft ist.

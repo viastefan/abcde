@@ -27,12 +27,22 @@ export default function MobileGate({ ios, store }: { ios: boolean; store: string
   return (
     <main className={`mg ${show ? "is-in" : ""}`}>
       <div className="mg-iris" aria-hidden>{show && <LogoLoader size={190} once />}</div>
-      <h1>{t("mg.title")} <span>{t("mg.sub")}</span></h1>
-      <a href={store || "/download"} className="mg-main">
-        {store ? ios ? <AppleMark size={21} /> : <PlayMark size={19} /> : null}
-        <span>{t(store ? (ios ? "mg.ios" : "mg.android") : "mg.get")}</span>
-      </a>
-      <button type="button" onClick={pass}>{t("mg.pass")}</button>
+      {store ? (
+        <>
+          <h1>{t("mg.title")} <span>{t("mg.sub")}</span></h1>
+          <a href={store} className="mg-main">
+            {ios ? <AppleMark size={21} /> : <PlayMark size={19} />}
+            <span>{t(ios ? "mg.ios" : "mg.android")}</span>
+          </a>
+          <button type="button" onClick={pass}>{t("mg.pass")}</button>
+        </>
+      ) : (
+        // Noch keine App im Store (Stefan, 28.12.2026: „Bald"): der Browser ist der normale Weg, nicht der Notfall.
+        <>
+          <h1>{t("mg.bald.title")} <span>{t("mg.bald.sub")}</span></h1>
+          <button type="button" className="mg-main" onClick={pass}><span>{t("mg.bald.go")}</span></button>
+        </>
+      )}
     </main>
   );
 }

@@ -1,0 +1,73 @@
+/* Docs-Start im Entwurf /neu (Stefan, 31.12.2026, nachts neu): Himmel oben, große Frage, reinweißes Suchfeld ohne Rand mit einem Hauch Schatten nach unten. Darunter im Wechsel wie auf der Startseite: Grau mit weißen Karten, Weiß mit grauen Karten, am Ende das Dunkelblau des Orbits. Papier nur dort, wo Farbe ist. */
+.docs { position: relative; overflow: hidden; padding: clamp(118px, 12vw, 168px) 0 clamp(56px, 6vw, 96px); letter-spacing: -.012em; color: var(--tinte); }
+.kopf, .innen { position: relative; box-sizing: border-box; width: var(--breit); max-width: none; margin-inline: auto; }
+.docs.nur { padding: var(--halb) 0; overflow: visible; } .nur .innen { max-width: none; } .nur .support { margin-top: 0; }
+.kopf { text-align: center; padding-bottom: clamp(52px, 5.4vw, 84px); }
+.kopf h1 { max-width: none; margin: 0 auto; font-size: clamp(34px, 4.6vw, 66px); line-height: 1.05; font-weight: var(--gh1) !important; letter-spacing: -.045em; color: var(--kopf); }
+.kopf p { margin: 14px 0 0; font-size: var(--t2); font-weight: var(--g2); color: var(--t2f); }
+.suche { display: flex; align-items: center; gap: 12px; width: min(600px, 100%); height: 56px; margin: 30px auto 0; padding: 0 22px; box-sizing: border-box; border-radius: 99px; background: var(--grau); color: #9a9aa2; transition: background .2s; cursor: text; } .suche:focus-within { background: #eeeef1; }
+.docs .suche input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0 !important; outline: 0 !important; box-shadow: none !important; background: none !important; font: inherit; font-size: 17px; font-weight: 500; color: var(--tinte); } .suche input::placeholder { color: #9a9aa2; opacity: 1; transition: opacity .2s; } .suche input:focus::placeholder { opacity: .55; } .suche input::-webkit-search-cancel-button { cursor: pointer; }
+.worte { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 16px; }
+.worte button, .form fieldset button { height: 32px; padding: 0 13px; border: 0; border-radius: 99px; background: var(--grau); font: inherit; font-size: 14px; font-weight: 560; letter-spacing: -.02em; color: #5f5f67; cursor: pointer; transition: background .2s, color .2s; } .worte button:hover { background: #ebebee; } .worte button[aria-pressed=true] { background: var(--taste); color: #fff; }
+.grau { padding: clamp(56px, 6vw, 92px) 0; background: var(--grau); }
+.innen h2 { margin: 0 0 clamp(22px, 2.4vw, 34px); font-size: var(--h2); line-height: 1.14; letter-spacing: -.04em; color: var(--kopf); }
+.docs h3 { margin: 0; font-size: var(--t1); line-height: 1.4; font-weight: var(--g3); letter-spacing: -.028em; color: var(--kopf); }
+.titel p, .oft p { margin: 4px 0 0; font-size: var(--t2); line-height: 1.4; font-weight: var(--g2); letter-spacing: -.02em; color: var(--t2f); }
+.docs a { color: inherit; text-decoration: none; }
+
+/* Kollektionen: weiße Karten, Zeichen eingelassen wie auf der Startseite, darunter gleich die Artikel. */
+.karten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.karten article { display: flex; flex-direction: column; padding: 24px 24px 14px; border-radius: 24px; background: #fff; box-shadow: var(--heben); }
+.titel { display: block; }
+.bild { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 18px; border-radius: 13px; color: #7d8494; background: linear-gradient(#e6e8ee, #f4f5f8 45%, #fbfbfd); box-shadow: inset 0 2px 4px rgb(30 40 80 / .2), inset 0 0 0 .5px rgb(30 40 80 / .07), 0 1px 0 #fff; }
+.bild > :global(.si) { display: grid; place-items: center; } .bild svg { filter: drop-shadow(0 1px 0 #fff); }
+.karten ul { flex: 1; margin: 18px 0 0; padding: 0; list-style: none; }
+.karten li a { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 -10px; padding: 8px 10px; border-radius: 11px; font-size: 15px; line-height: 1.4; font-weight: 560; letter-spacing: -.02em; color: #3c3c43; transition: background .2s; }
+.karten li a::after { content: ""; flex: none; width: 5px; height: 9px; background: #b4b4bc; -webkit-mask: var(--spitze) center / contain no-repeat; mask: var(--spitze) center / contain no-repeat; } .karten li a:hover { background: var(--grau); }
+
+/* Suchtreffer: eine weiße Karte je Artikel. */
+.zeilen { display: grid; gap: 8px; }
+.zeilen a { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 17px 22px; border-radius: 18px; background: #fff; box-shadow: var(--heben); }
+.zeilen span { display: grid; gap: 2px; min-width: 0; } .zeilen b { font-size: var(--t1); font-weight: var(--g3); letter-spacing: -.028em; color: var(--kopf); } .zeilen small { font-size: 15px; line-height: 1.4; font-weight: var(--g2); color: var(--t2f); } .zeilen em { flex: none; font-style: normal; font-size: 14px; font-weight: 560; color: #9a9aa2; }
+.leer { margin: 0; font-size: var(--t2); font-weight: var(--g2); color: var(--t2f); }
+
+/* Oft gelesen: graue Karten mit gemaltem Bild. */
+.grau + .innen { padding-top: clamp(56px, 6vw, 92px); }
+.oft { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.oft a { padding: 10px 10px 24px; border-radius: 24px; background: var(--grau); } .oft a > :not(i) { margin-inline: 14px; }
+.oft i { display: block; height: clamp(120px, 11vw, 168px); margin-bottom: 20px; border-radius: 16px; background: center / cover; }
+
+/* Support-Anfrage: das Dunkelblau des Orbits mit Papier, darauf die weiße Karte. Felder ohne Rand, der Platzhalter wandert klein nach oben. */
+.support { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: 12px; margin-top: clamp(56px, 6vw, 92px); padding: 12px; border-radius: 30px; background: var(--pappe), linear-gradient(170deg, rgb(28 66 184 / .5), rgb(16 42 140 / .82) 62%), url(/media/gemalt/orbit-hoch.webp) 30% 40% / cover, #2348b4; color: #fff; }
+.frage { display: flex; flex-direction: column; padding: 24px 22px 18px; }
+.nello { display: block; width: 92px; height: 92px; margin: -4px 0 auto -8px; filter: brightness(1.12) drop-shadow(0 10px 18px rgb(6 20 80 / .35)); }
+.support .frage h2 { margin: 40px 0 0; font-size: var(--h2); line-height: 1.12; color: #fff; } .frage p { max-width: 24em; margin: 12px 0 0; font-size: var(--t2); line-height: 1.4; font-weight: var(--g2); letter-spacing: -.02em; color: rgb(255 255 255 / .86); }
+.wege { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 24px; }
+.wege > * { display: inline-flex; align-items: center; gap: 2px; height: 38px; padding: 0 15px 0 6px; border: 0; border-radius: 99px; background: rgb(255 255 255 / .17); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); font: inherit; font-size: 14px; font-weight: 570; letter-spacing: -.018em; color: #fff !important; cursor: pointer; transition: background .2s; } .wege > *:hover { background: rgb(255 255 255 / .27); }
+.wege :global(.si) { display: grid; place-items: center; }
+.form { display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; min-height: 440px; padding: 24px; border-radius: 20px; background: #fff; color: var(--tinte); }
+.form fieldset { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; margin: 0 0 12px; padding: 0; border: 0; } .form legend { margin-bottom: 14px; padding: 0; font-size: var(--t1); line-height: 1.4; font-weight: var(--g3); letter-spacing: -.028em; color: var(--kopf); }
+.form fieldset button { background: #f1f1f4; } .form fieldset button:hover { background: #e9e9ed; } .form fieldset button[aria-pressed=true] { background: var(--taste); color: #fff; }
+.feld { position: relative; display: block; } .feld:has(textarea) { flex: 1; display: grid; }
+.docs .feld :is(input, textarea) { display: block; box-sizing: border-box; width: 100%; height: 52px; padding: 19px 18px 4px; border: 0 !important; outline: 0 !important; box-shadow: none !important; border-radius: 16px; background: #f5f5f7; font: inherit; font-size: 16px; line-height: 1.4; color: var(--tinte); resize: none; transition: background .2s; } .docs .feld textarea { height: 100%; min-height: 128px; padding-top: 26px; }
+.docs .feld :is(input, textarea):focus { background: #eeeef1; }
+.feld span { position: absolute; left: 18px; top: 16px; font-size: 16px; line-height: 20px; font-weight: 500; color: #8f8f97; pointer-events: none; transform-origin: 0 0; transition: transform .2s cubic-bezier(.3, .8, .3, 1), color .2s; }
+.feld :is(input, textarea):focus + span, .feld :is(input, textarea):not(:placeholder-shown) + span { transform: translateY(-9px) scale(.75); color: #77777e; }
+.zwei { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.docs .hinweis { margin: 2px 4px 0; font-size: 14px; line-height: 1.4; font-weight: 500; color: #c22b20; } .hinweis:empty { display: none; }
+.unten { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 8px; } .unten small { font-size: 14px; font-weight: 500; color: #9a9aa2; }
+.unten button { height: 40px; padding: 0 20px; border: 0; border-radius: 99px; background: var(--taste); font: inherit; font-size: 15px; font-weight: 570; letter-spacing: -.018em; color: #fff; cursor: pointer; transition: background .2s; } .unten button:hover { background: var(--taste-2, #0862c6); } .unten button:disabled { opacity: .55; }
+.fertig { justify-content: center; align-items: center; gap: 6px; text-align: center; animation: da .6s cubic-bezier(.2, .8, .3, 1) both; } .fertig p { max-width: 22em; margin: 0; font-size: var(--t2); line-height: 1.4; font-weight: var(--g2); color: var(--t2f); }
+.fertig svg { margin-bottom: 12px; } .fertig circle { fill: var(--taste); } .fertig path { stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 30; animation: haken .5s .25s cubic-bezier(.4, 0, .2, 1) both; }
+@keyframes da { from { opacity: 0; transform: translateY(10px); } } @keyframes haken { from { stroke-dashoffset: 30; } }
+.docs :is(a, button):focus-visible { outline: 2px solid #26262b; outline-offset: 2px; } .support .frage :is(a, button):focus-visible { outline-color: #fff; }
+
+@media (max-width: 980px) { .karten { grid-template-columns: repeat(2, minmax(0, 1fr)); } .support { grid-template-columns: minmax(0, 1fr); } .nello { margin-bottom: 0; } .support .frage h2 { margin-top: 18px; } }
+@media (max-width: 820px) {
+  .docs { padding-top: 104px; } .kopf { text-align: left; padding-bottom: 44px; } .worte { justify-content: flex-start; } .suche { height: 52px; margin-top: 22px; padding: 0 18px; }
+  .docs .innen h2 { margin-inline: 0 !important; } .docs .innen .support h2 { max-width: none; }
+  .karten, .oft { grid-template-columns: minmax(0, 1fr); gap: 10px; } .oft i { height: 132px; }
+  .zeilen em { display: none; } .support { width: auto; margin-inline: -8px; padding: 8px; border-radius: 28px; } .frage { padding: 18px 16px 20px; } .form { min-height: 0; padding: 20px 16px 18px; }
+}
+@media (max-width: 480px) { .zwei { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .docs * { animation: none !important; transition: none !important; } }

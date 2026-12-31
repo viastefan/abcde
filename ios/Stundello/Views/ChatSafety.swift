@@ -48,12 +48,16 @@ final class ChatSafety: ObservableObject {
     }
 
     static let reasons = ["beleidigung", "belaestigung", "bedrohung", "unpassend", "anderes"]
+    /// Auf dem Marktplatz kommen zwei Gründe dazu, wie `lib/market-safety.ts`.
+    static let marketReasons = ["beleidigung", "belaestigung", "bedrohung", "unpassend", "schwarzarbeit", "scheinselbst", "anderes"]
     static func reason(_ r: String) -> String {
         switch r {
         case "beleidigung": return T("Beleidigung")
         case "belaestigung": return T("Belästigung")
         case "bedrohung": return T("Drohung oder Gewalt")
         case "unpassend": return T("Unpassender Inhalt")
+        case "schwarzarbeit": return T("Schwarzarbeit oder zu wenig Lohn")
+        case "scheinselbst": return T("Arbeit wie Angestellte")
         default: return T("Etwas anderes")
         }
     }
@@ -61,8 +65,8 @@ final class ChatSafety: ObservableObject {
 
 private func smallPill(_ t: String, filled: Bool, _ go: @escaping () -> Void) -> some View {
     Button(action: go) {
-        Text(t).font(.pt(15, .heavy)).foregroundStyle(filled ? Palette.startGlyph : Palette.ink)
-            .padding(.horizontal, 18).frame(minHeight: 44).background(filled ? Palette.calm : Palette.fill, in: Capsule())
+        Text(t).font(.pt(15, .heavy)).foregroundStyle(filled ? Palette.pickedInk : Palette.ink)
+            .padding(.horizontal, 18).frame(minHeight: 44).background(filled ? Palette.picked : Palette.fill, in: Capsule())
     }.buttonStyle(PressStyle())
 }
 
@@ -131,7 +135,7 @@ struct ChatReportSheet: View {
             WrapRow(spacing: 8) {
                 ForEach(ChatSafety.reasons, id: \.self) { r in PickChip(ChatSafety.reason(r), on: reason == r) { reason = r } }
             }
-            TextField(T("Was ist passiert? (freiwillig)"), text: $note, axis: .vertical).lineLimit(1...5).fieldStyle()
+            TextField(T("Was ist passiert? (freiwillig)"), text: $note, axis: .vertical).lineLimit(2...8).fieldStyle()
             Toggle(isOn: $block) { Text(T("%@ auch blockieren", first)).font(Typo.strong).foregroundStyle(Palette.ink) }.tint(Palette.switchOn)
             Text(T("Die Leitung sieht die Nachricht, den Grund und deinen Namen. Geht es um die einzige Leitung, sieht es das Stundello-Team. Die gemeldete Person bekommt davon keine Nachricht.")).font(Typo.small).foregroundStyle(Palette.soft)
         }

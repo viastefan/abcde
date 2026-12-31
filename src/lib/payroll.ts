@@ -132,7 +132,17 @@ export function workedIntervals(shift: Shift): Interval[] {
 
 /* ── Kategorisierung ─────────────────────────────────────────────────── */
 
-export type MinuteSplit = { total: number; night: number; sunday: number; holiday: number };
+export type MinuteSplit = { total: number; night: number; sunday: number; holiday: number; early: number };
+
+/** Im Früh-Fenster? Nur wenn die Firma einen Früh-Zuschlag eingestellt hat. */
+function isEarlyMinute(minuteOfDay: number, settings: PayrollSettings): boolean {
+  if (!(settings.earlyPct > 0)) return false;
+  const from = timeToMin(settings.earlyFrom);
+  const to = timeToMin(settings.earlyTo);
+  if (from === to) return false;
+  if (from < to) return minuteOfDay >= from && minuteOfDay < to;
+  return minuteOfDay >= from || minuteOfDay < to;
+}
 
 /**
  * Minuten je Kategorie für eine Menge Arbeits-Intervalle. Läuft in
@@ -140,8 +150,8 @@ export type MinuteSplit = { total: number; night: number; sunday: number; holida
  * minute-für-minute — schnell auch für ganze Monate.
  */
 export function categorizeIntervals(intervals: Interval[], settings: PayrollSettings, region: Region = DEFAULT_REGION): MinuteSplit {
-  const split: MinuteSplit = { total: 0, night: 0, sunday: 0, holiday: 0 };
-  const bounds = [timeToMin(settings.nightFrom), timeToMin(settings.nightTo), 1440];
+  const split: MinuteSplit = { total: 0, night: 0, sunday: 0, holiday: 0, early: 0 };
+  const bounds = [timeToMin(settings.nightFrom), timeToMin(settings.nightTo), ...(settings.earlyPct > 0 ? [timeToMin(settings.earlyFrom), timeToMin(settings.earlyTo)] : []), 1440];
   for (const [a, b] of intervals) {
     let cursor = a;
     while (cursor < b) {
@@ -156,13 +166,15 @@ export function categorizeIntervals(intervals: Interval[], settings: PayrollSett
       let wallMin = p.minutesOfDay;
       let cur = cursor;
       while (cur < segEnd) {
-        const night = isNightMinute(wallMin, settings);
+        const early = isEarlyMinute(wallMin, settings);
+        const night = !early && isNightMinute(wallMin, settings);
         const nextBound = bounds.filter((x) => x > wallMin).sort((x, y) => x - y)[0];
         const stepEnd = nextBound === undefined ? segEnd : Math.min(segEnd, cur + (nextBound - wallMin) * 60000);
         const mins = (stepEnd - cur) / 60000;
         if (mins > 0) {
           split.total += mins;
           if (night) split.night += mins;
+          if (early) split.early += mins;
           if (isSunday) split.sunday += mins;
           if (isHoliday) split.holiday += mins;
         }
@@ -176,6 +188,7 @@ export function categorizeIntervals(intervals: Interval[], settings: PayrollSett
   }
   split.total = Math.round(split.total);
   split.night = Math.round(split.night);
+  split.early = Math.round(split.early);
   split.sunday = Math.round(split.sunday);
   split.holiday = Math.round(split.holiday);
   return split;
@@ -203,6 +216,9 @@ export type PayrollRow = {
   /** Beträge nur, wenn ein Stundenlohn hinterlegt ist. */
   baseAmount?: number;
   nightAmount?: number;
+  /** Frühschicht: Minuten im Früh-Fenster und ihr Zuschlag (nur wenn eingestellt). */
+  earlyMinutes?: number;
+  earlyAmount?: number;
   sundayAmount?: number;
   holidayAmount?: number;
   totalAmount?: number;
@@ -281,7 +297,7 @@ export async function payrollMonth(
     const today = berlinDay();
     const rate = rateOn(person.payroll, end < today ? end : today);
     const hasRate = !!rate && unrated === 0;
-    const sums = { base: 0, night: 0, sunday: 0, holiday: 0 };
+    const sums = { base: 0, night: 0, sunday: 0, holiday: 0, early: 0 };
     const rates: { rate: number; minutes: number }[] = [];
     for (const [r, list] of byRate) {
       const part = byRate.size === 1 ? split : categorizeIntervals(list.flatMap(workedIntervals), settings, region);
@@ -289,13 +305,14 @@ export async function payrollMonth(
       rates.push({ rate: r, minutes });
       sums.base += (minutes / 60) * r;
       sums.night += ((part.night / 60) * r * settings.nightPct) / 100;
+      sums.early += ((part.early / 60) * r * settings.earlyPct) / 100;
       sums.sunday += ((part.sunday / 60) * r * settings.sundayPct) / 100;
       sums.holiday += ((part.holiday / 60) * r * settings.holidayPct) / 100;
     }
     const amounts = hasRate
-      ? { baseAmount: round2(sums.base), nightAmount: round2(sums.night), sundayAmount: round2(sums.sunday), holidayAmount: round2(sums.holiday) }
+      ? { baseAmount: round2(sums.base), nightAmount: round2(sums.night), ...(sums.early > 0 ? { earlyAmount: round2(sums.early) } : {}), sundayAmount: round2(sums.sunday), holidayAmount: round2(sums.holiday) }
       : {};
-    const totalAmount = hasRate ? round2(round2(sums.base) + round2(sums.night) + round2(sums.sunday) + round2(sums.holiday)) : undefined;
+    const totalAmount = hasRate ? round2(round2(sums.base) + round2(sums.night) + round2(sums.early) + round2(sums.sunday) + round2(sums.holiday)) : undefined;
 
     rows.push({
       email: person.email,
@@ -310,6 +327,7 @@ export async function payrollMonth(
       breakMinutes,
       driveMinutes,
       nightMinutes: split.night,
+      ...(split.early > 0 ? { earlyMinutes: split.early } : {}),
       sundayMinutes: split.sunday,
       holidayMinutes: split.holiday,
       ...amounts,

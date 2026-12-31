@@ -1,10 +1,12 @@
+import { MARKET_ON } from "./market-switch";
+
 /** Haupt-Navigation der Website — eigenes Modul ohne Abhängigkeiten,
  *  damit SiteChrome und SiteNav sie beide nutzen können, ohne sich
  *  gegenseitig zu importieren. */
 export const SITE_NAV = [
   { href: "/funktionen", label: "Funktionen" },
   { href: "/ki", label: "KI" },
-  { href: "/marktplatz", label: "Marktplatz" },
+  ...(MARKET_ON ? ([{ href: "/marktplatz", label: "Marktplatz" }] as const) : []),
   { href: "/reinigung", label: "Reinigung" },
   { href: "/preise", label: "Preise" },
   { href: "/faq", label: "Fragen" },
@@ -21,4 +23,23 @@ export const FUNKTIONEN_SUB = [
   { href: "/wechsel", key: "site.nav.wechsel", d: "site.dd.wechsel", ico: "freigabe", g: 2 },
   { href: "/gebaeudereinigung", key: "site.nav.gebaeudereinigung", d: "site.dd.gebaeude", ico: "objekte", g: 2 },
   { href: "/ablauf", key: "site.dd.ablauf.t", d: "site.dd.ablauf", ico: "uhr", g: 1 },
+] as const;
+
+/** Ressourcen-Menü (Stefan, 22.12.2026): Bildzeilen, Linkliste, Icon-Liste. */
+export const RES_BILD = [
+  { href: "/blog", img: "/media/buehne/team.webp?v=11", k: "site.rs.blog", d: "site.rs.blog.d" },
+  { href: "/docs", img: "/media/buehne/plan.webp?v=11", k: "site.rs.docs", d: "site.rs.docs.d" },
+  { href: "/ablauf", img: "/media/buehne/objekte.webp?v=11", k: "site.dd.ablauf.t", d: "site.dd.ablauf" },
+] as const;
+export const RES_LINK = [
+  { href: "/faq", k: "site.rs.faq" },
+  { href: "/vergleich", k: "site.nav.vergleich" },
+  { href: "/daten", k: "site.nav.daten" },
+  { href: "/wechsel", k: "site.nav.wechsel" },
+  { href: "/berufe", k: "site.rs.berufe" },
+] as const;
+export const RES_ICON = [
+  { href: "/download", ico: "geraet", k: "site.rs.app", d: "site.rs.app.d" },
+  { href: "/kontakt", ico: "chat", k: "site.rs.kontakt", d: "site.rs.kontakt.d" },
+  { href: "/newsletter", ico: "glocke", k: "site.rs.news", d: "site.rs.news.d" },
 ] as const;

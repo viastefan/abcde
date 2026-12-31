@@ -1,3 +1,4 @@
+import Spitze from "@/components/site/Spitze";
 import Link from "next/link";
 import { getServerT } from "@/lib/i18n/server";
 
@@ -22,8 +23,8 @@ export default async function SiteVertrauen() {
           </div>
         ))}
       </div>
-      <Link href="/faq" className="site-link mt-12 inline-block text-[18px] font-bold">
-        {t("site.vertrauen.link")}
+      <Link prefetch={false} href="/faq" className="site-link mt-12 inline-block text-[18px] font-bold">
+        {t("site.vertrauen.link")}<Spitze />
       </Link>
     </section>
   );

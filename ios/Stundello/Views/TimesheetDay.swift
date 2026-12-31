@@ -233,7 +233,19 @@ struct ShiftLogRow: View {
                     Text(T("Objekt zuordnen")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 42).background(Palette.fill, in: Capsule())
                 }
             }
-            if open { ShiftEventsList(id: shift.id, label: shift.label).transition(.opacity) }
+            if open {
+                ShiftEventsList(id: shift.id, label: shift.label).transition(.opacity)
+                if shift.isDone {
+                    ProtocolKey(id: shift.id, day: String(shift.startAt.prefix(10))) { busy in
+                        HStack(spacing: 7) {
+                            if busy { ProgressView().tint(Palette.ink) } else { Image(systemName: "arrow.down.doc").font(.mark(14, .semibold)) }
+                            Text(T("Protokoll mit Zertifikat")).font(.pt(15, .semibold))
+                        }
+                        .foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 42).background(Palette.fill, in: Capsule()).contentShape(Capsule())
+                    }
+                    .transition(.opacity)
+                }
+            }
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
     }
@@ -442,8 +454,8 @@ struct DayWagesCard: View {
                                 Text(d.formatted(.dateTime.weekday(.short))).font(Typo.small)
                                 Text(d.formatted(.dateTime.day())).font(Typo.section)
                             }
-                            .foregroundStyle(on ? Palette.startGlyph : Palette.ink).frame(width: 52, height: 64)
-                            .background(on ? Palette.calm : Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                            .foregroundStyle(on ? Palette.pickedInk : Palette.ink).frame(width: 52, height: 64)
+                            .background(on ? Palette.picked : Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                         }
                         .buttonStyle(PressStyle()).id(d).accessibilityLabel(Fmt.dayLong(d)).accessibilityAddTraits(on ? .isSelected : [])
                     }

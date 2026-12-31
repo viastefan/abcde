@@ -47,7 +47,7 @@
 .nb-chips button { height: 42px; padding: 0 17px; border-radius: 99px; font-size: 15.5px; font-weight: var(--w-700); color: var(--color-soft); background: var(--color-fill); transition: transform .2s, background .2s, color .2s; }
 .nb-chips button[aria-pressed="true"] { color: #fff; background: var(--haupt, #4b9bf0); }
 .nb-chips button:active { transform: scale(.95); }
-.nb-side h3 { margin: 22px 0 8px; padding-left: 6px; font-size: 20px; font-weight: var(--w-790); letter-spacing: -.03em; }
+.nb-side h3 { margin: 22px 0 8px; padding-left: 0; font-size: 20px; font-weight: var(--w-790); letter-spacing: -.03em; }
 .nb-row { position: relative; display: flex; align-items: center; gap: 15px; width: 100%; padding: 12px 16px 12px 12px; border-radius: 26px; text-align: left; transition: background .2s, transform .2s; }
 .nb-side li + li { margin-top: 6px; }
 .nb-row { background: var(--pg-card); box-shadow: var(--pg-shadow); }
@@ -1050,20 +1050,6 @@ html .th[data-bare] { padding: 0; background: none; }
 .cf-err { padding: 0 6px 8px; font-size: 15px; font-weight: var(--w-650); color: var(--color-danger); }
 .ivc-face { box-shadow: 0 0 0 3px var(--color-paper); }
 
-/* KI verbinden: die Erlaubnis-Seite (/verbinden) */
-.vb { min-height: 100svh; display: grid; place-items: center; padding: 32px 20px; background: var(--color-paper); color: var(--color-ink); }
-.vb-box { width: min(440px, 100%); display: flex; flex-direction: column; align-items: center; text-align: center; }
-.vb-pair { display: flex; align-items: center; gap: 18px; min-height: 84px; }
-.vb h1 { margin-top: 22px; font-size: 32px; font-weight: var(--w-800); letter-spacing: -.035em; line-height: 1.1; text-wrap: balance; }
-.vb-sub { margin-top: 10px; font-size: 16px; line-height: 1.45; color: var(--color-soft); overflow-wrap: anywhere; }
-.vb-list { width: 100%; margin-top: 26px; padding: 6px 22px; border-radius: 28px; background: color-mix(in srgb, var(--color-ink) 4%, var(--color-paper)); text-align: left; }
-.vb-list li { padding: 14px 0; font-size: 16px; font-weight: var(--w-560); line-height: 1.4; }
-.vb-note { margin-top: 18px; font-size: 15px; line-height: 1.45; color: var(--color-soft); }
-.vb-note.is-warn { padding: 14px 18px; border-radius: 20px; background: color-mix(in srgb, var(--color-danger) 10%, var(--color-paper)); color: var(--color-ink); font-weight: var(--w-600); }
-.vb-err { margin-top: 14px; font-size: 15px; font-weight: var(--w-600); color: var(--color-danger); }
-.vb-btn { width: 100%; min-height: 58px; margin-top: 20px; display: grid; place-items: center; border-radius: 999px; background: var(--color-ink); color: var(--color-paper); font-size: 18px; font-weight: var(--w-750); outline: none; transition: transform .2s, opacity .2s; }
-.vb-btn:active { transform: scale(.98); } .vb-btn:disabled { opacity: .55; }
-.vb-btn.is-quiet { margin-top: 8px; background: transparent; color: var(--color-soft); }
 
 /* Zurück innerhalb einer eingebetteten Seite (iPhone-App): der Kopf der Website fehlt dort. */
 .embed-back { display: inline-flex; align-items: center; gap: 9px; height: 44px; margin: 0 0 12px; padding: 0 18px 0 15px; border-radius: 99px; background: var(--color-fill); color: var(--color-ink); font-size: 16px; font-weight: var(--w-700); }
@@ -1096,8 +1082,6 @@ html .th[data-bare] { padding: 0; background: none; }
 .mt2-ready button{font-size:15px;font-weight: var(--w-600);color:var(--color-soft);min-height:44px}
 .mt2-next{margin-top:14px;min-height:44px;font-size:16px;font-weight: var(--w-600);color:var(--color-ink);text-decoration:underline;text-underline-offset:4px}
 
-.vb-in { width: 100%; height: 58px; margin-top: 26px; padding: 0 22px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--color-ink) 6%, var(--color-paper)); color: var(--color-ink); font: inherit; font-size: 17px; font-weight: var(--w-620); outline: none !important; box-shadow: none !important; }
-.vb-in::placeholder { color: var(--color-soft); }
 /* Defekt mit Video (Stefan, 17.12.2026) */
 .dv-cam-video{height:150px;background:var(--color-ink);color:#fff}
 .dv-cam-video small{font-size:13px;font-weight: var(--w-500);opacity:.72}
@@ -1428,6 +1412,8 @@ html .nf-box textarea{width:100%;resize:none;border:0;outline:0;box-shadow:none;
 .kw-keys{display:flex;gap:10px;margin-top:16px}
 .kw-keys button{flex:1;border-radius:999px;padding:11px 16px;font-size:16px;font-weight:600;background:rgba(18,19,20,.06);color:#121314}
 .kw-keys .is-main{background:var(--haupt, #4b9bf0);color:#fff}.kw-keys button:disabled{opacity:.5}
+.kw-weit button{white-space:nowrap}.kw-weit button:first-child{flex:0 0 auto;min-width:96px}
+.kw-mehr{display:block;margin-top:12px;font-size:15px;font-weight:600;color:#1f6fc0;text-align:left}html.dark .kw-mehr{color:#8cc0f8}
 .kw-all{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px;font-weight:600;color:#121314}
 .kw-all input{width:20px;height:20px;accent-color:var(--haupt, #4b9bf0)}
 .dark .kw-card{background:#131518}.dark .kw-card h3,.dark .kw-card ul,.dark .kw-all{color:#eff6fe}.dark .kw-card p{color:#77b6f8}
@@ -1452,5 +1438,38 @@ html .nf-box textarea{width:100%;resize:none;border:0;outline:0;box-shadow:none;
 .wl-kopf { display: flex; justify-content: space-between; gap: 12px; } .wl-kopf b { font-size: 19px; font-weight: 600; } .wl-kopf code { font-size: 14px; opacity: .7; } .wl li p { font-size: 16px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; } .wl .wl-auftrag { padding: 12px 14px; border-radius: 10px; background: color-mix(in srgb, #4b9bf0 11%, transparent); } .wl small { font-size: 14px; opacity: .72; }
 .wl-akt, .wl-nein { display: flex; flex-wrap: wrap; gap: 8px; } :is(.wl-akt, .wl-nein) button { height: 40px; padding: 0 16px; border-radius: 10px; background: var(--haupt, #4b9bf0); color: #fff; font-size: 15px; font-weight: 600; } :is(.wl-akt, .wl-nein) button:disabled { opacity: .45; } :is(.wl-akt, .wl-nein) .is-leise { background: color-mix(in srgb, var(--color-ink) 7%, transparent); color: var(--color-ink); }
 .wl-nein textarea { flex: 1 1 100%; padding: 12px 14px; border-radius: 10px; background: color-mix(in srgb, var(--color-ink) 6%, transparent); font-size: 16px; outline: none; } .wl-fehler { margin-bottom: 14px; padding: 12px 16px; border-radius: 10px; background: rgb(200 50 40 / .1); } .wl-leer { opacity: .7; }
+/* Anfragen fürs Team (/anfragen), am iPhone vom Home-Bildschirm */
+.anf { padding-top: max(40px, calc(env(safe-area-inset-top) + 20px)); } .anf .wl-kopf { align-items: baseline; } .anf .wl-kopf span { flex: none; font-size: 15px; opacity: .72; } .anf .anf-thema { font-weight: 600; }
+.anf-an { display: grid; gap: 12px; margin-top: 26px; max-width: 420px; } .anf-an input { height: 54px; padding: 0 16px; border-radius: 14px; background: color-mix(in srgb, var(--color-ink) 6%, transparent); font-size: 18px; outline: none; }
+:is(.anf-an, .anf-push) button { height: 50px; padding: 0 20px; border-radius: 14px; background: var(--haupt, #4b9bf0); color: #fff; font-size: 16px; font-weight: 600; } :is(.anf-an, .anf-push) button:disabled { opacity: .45; }
+.anf-push { display: grid; gap: 14px; margin-top: 22px; padding: 20px; border-radius: 16px; background: color-mix(in srgb, #4b9bf0 11%, transparent); } .anf-push p { font-size: 18px; font-weight: 600; line-height: 1.35; } .anf-ok { margin-bottom: 14px; padding: 12px 16px; border-radius: 10px; background: color-mix(in srgb, #4b9bf0 11%, transparent); }
+.anf :is(.wl-akt, .wl-nein) :is(button, a) { display: inline-flex; align-items: center; height: 46px; padding: 0 16px; border-radius: 12px; font-size: 15px; font-weight: 600; } .anf .anf-haupt { background: var(--haupt, #4b9bf0); color: #fff; } .anf .anf-leise { background: color-mix(in srgb, var(--color-ink) 7%, transparent); }
 .wsh-reihe { display: flex; align-items: center; gap: 12px; width: 100%; height: 38px; margin-bottom: 8px; padding: 0 12px; border-radius: 10px; color: var(--color-soft); font-size: 15px; font-weight: 500; transition: background .15s, color .15s; } .wsh-reihe:hover { background: color-mix(in srgb, var(--color-ink) 5%, transparent); color: var(--color-ink); } .wsh-reihe svg { flex: none; width: 17px; height: 17px; }
 .tc2.tc2.tc-free .tc-badge { background: var(--haupt, #4b9bf0) !important; color: #fff !important; }
+
+/* Versicherung und Lohndaten (StaffView.tsx, 27.12.2026) */
+.vl{display:grid;gap:14px;max-width:760px}.vl>*{margin:0;min-width:0}
+.vl .phero-do{display:flex;flex-wrap:wrap;gap:8px}html .vl.vl .phero-do :is(a,button){height:44px;min-height:0;margin:0;padding:0 18px;font-size:15px}
+.vl-soft,.vl-add,.vl-do button,.vl-num button,.vl-gone button{display:inline-flex;align-items:center;height:42px;padding:0 18px;border-radius:99px;background:var(--color-fill);color:var(--color-ink);font-size:15px;font-weight:600;white-space:nowrap}
+.vl-add{margin-top:14px}
+.vl-sub{margin-top:6px;font-size:15px;font-weight:500;line-height:1.4;color:var(--color-soft)}
+.vl-note{padding:12px 16px;border-radius:16px;background:color-mix(in srgb,var(--haupt, #4b9bf0) 12%,transparent);font-size:15px;font-weight:600;color:var(--color-ink)}
+.vl-rows{display:grid;gap:4px;margin:12px -10px 0;padding:0;list-style:none}
+.vl-rows li>button:only-child{display:flex;align-items:center;gap:13px;width:100%;padding:10px;border-radius:20px;text-align:left}
+@media (hover:hover){.vl-rows li>button:only-child:hover{background:var(--color-fill)}}
+.vl-who{display:grid;min-width:0;flex:1;gap:1px}.vl-who b{font-size:17px;font-weight:600;letter-spacing:-.015em}.vl-who>span,.vl-who em{font-size:15px;font-style:normal;font-weight:500;line-height:1.35;color:var(--color-soft)}
+.vl-who .is-soon{color:var(--color-danger)}
+.vl-gone{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 10px}.vl-gone b{font-size:17px;font-weight:600}.vl-gone .is-sure{background:color-mix(in srgb,var(--color-danger) 10%,transparent);color:var(--color-danger)}
+.vl-num{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:22px}.vl-num label{display:grid;gap:6px;flex:1;min-width:0;max-width:260px}.vl-num label span,.vl-f>span{font-size:14px;font-weight:600;color:var(--color-soft)}.vl-num .vl-sub{flex-basis:100%;margin-top:0}
+.vl-num input,.vl-f input{width:100%;min-width:0;height:52px;padding:0 16px;border-radius:18px;border:0;outline:0;background:var(--color-fill);font-size:17px;font-weight:500;color:var(--color-ink);-webkit-appearance:none;appearance:none}
+.vl-num input{height:46px}.vl-num button{height:46px}
+.vl-form{display:grid;gap:10px}.vl-form>*{min-width:0}
+.vl-form h3{margin:18px 0 0!important;font-size:19px;font-weight:600;letter-spacing:-.02em}.vl-form>h3:first-child{margin-top:0!important}.mk-form .vl-form>h3:first-child{margin-top:18px!important}
+.vl-f{display:grid;gap:6px}.vl-pair{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px}
+.vl-form .vl-sub{margin-top:0}
+html .vl-go.vl-go{height:52px;margin-top:10px;font-size:17px}
+.vl-drop{height:44px;border-radius:99px;color:var(--color-danger);font-size:16px;font-weight:600}
+.vl-sofort{margin-top:18px;padding:18px;border-radius:24px;background:var(--color-fill)}.vl-sofort h3{margin:0!important}
+.vl-do{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.vl-do button{background:#fff}.dark .vl-do button{background:rgb(255 255 255 / .1)}
+.vl .vl-do [aria-pressed=true],.vl-sofort .vl-do [aria-pressed=true]{background:var(--haupt, #4b9bf0);color:#fff}
+.vl-wait{min-height:180px}

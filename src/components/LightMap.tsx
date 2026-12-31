@@ -187,7 +187,7 @@ export default function LightMap({
             style={{ left: p.left, top: p.top }}
           >
             {m.avatar ? (
-              <span className={`relative block rounded-full ring-2 ${isSel ? "ring-primary" : "ring-white"} shadow-md`}>
+              <span className={`relative block rounded-full ${isSel ? "ring-2 ring-primary" : ""} shadow-md`}>
                 {m.avatar}
                 {m.live && (
                   <span className="absolute -bottom-1 -right-1 scale-[0.66]">

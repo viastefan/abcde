@@ -15,3 +15,7 @@ Namensnennung freiwillig). Sie zeigen keine Kunden von Stundello.
 * Die Fenster-Datei wurde aus der Pexels-Bündel-9-Serie übernommen;
   der Nachweis der übrigen Website-Fotos steht in BUENDEL-9-WEBSITE.md.
 - `buero-raum-1.jpg`: Ausschnitt (linker Teil, ohne Personen) aus `team-buero-neu.jpg`, gleiche Herkunft und Lizenz wie dort.
+
+## Freigestellte Geräte (public/media/neu/geraete, 31.12.2026)
+- `geraete.webp`: Leiter und Bürstsauger aus `einsatz-anfahrt-1.jpg`, Trockensauger aus `boden-saugen-1.jpg` (Quellen siehe README.md).
+- `hand.webp`, `hand-s1.webp` bis `hand-s3.webp`: Hand mit Telefon aus `hand-phone.jpg` (Quelle siehe HAND-CREDIT.md), auf dem Display die Seite hinter dem Raum-Schild.

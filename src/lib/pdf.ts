@@ -8,6 +8,7 @@ import { BRAND } from "./brand";
 import { coordsText } from "./geo";
 import type { PayrollRow } from "./payroll";
 import { breakMsTotal, driveMsTotal, formatDuration, formatEuro, netMs, type Invoice, type PayrollSettings, type Shift } from "./types";
+import { storedFile } from "./stored-file";
 
 import { sealPdf } from "./pdf-proof";
 const PAGE_W = 595.28; // A4
@@ -333,23 +334,12 @@ async function signatureBlock(
   );
 }
 
-/** Unterschrifts-Bild (PNG/JPG als Data-URL oder http-URL) ins PDF einbetten — Fehler bleiben still. */
+/** Unterschrifts-Bild (PNG/JPG, Data-URL oder Adresse aus der Ablage) ins PDF einbetten — Fehler bleiben still. */
 async function signatureImage(doc: PDFDocument, imageUrl: string) {
   try {
-    let bytes: Uint8Array | null = null;
-    let isPng = false;
-    if (imageUrl.startsWith("data:image/")) {
-      const match = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/.exec(imageUrl);
-      if (!match) return null;
-      bytes = new Uint8Array(Buffer.from(match[2], "base64"));
-      isPng = match[1].includes("png");
-    } else if (imageUrl.startsWith("http")) {
-      const res = await fetch(imageUrl, { signal: AbortSignal.timeout(15_000) });
-      if (!res.ok) return null;
-      bytes = new Uint8Array(await res.arrayBuffer());
-      isPng = (res.headers.get("content-type") || "").includes("png");
-    }
+    const bytes = await storedFile(imageUrl);
     if (!bytes) return null;
+    const isPng = bytes[0] === 0x89;
     return isPng ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
   } catch {
     return null;
@@ -418,6 +408,7 @@ export async function payrollPdf(
     if (r.totalAmount !== undefined) {
       columns(ctx, "Grundlohn (aus hinterlegtem Stundenlohn)", formatEuro(r.baseAmount || 0), 11.5, ctx.regular, INK, 5);
       columns(ctx, "Zuschlag Nacht", formatEuro(r.nightAmount || 0), 11.5, ctx.regular, INK, 5);
+      if (r.earlyAmount) columns(ctx, `Zuschlag Früh (${hours(r.earlyMinutes || 0)})`, formatEuro(r.earlyAmount), 11.5, ctx.regular, INK, 5);
       columns(ctx, "Zuschlag Sonntag", formatEuro(r.sundayAmount || 0), 11.5, ctx.regular, INK, 5);
       columns(ctx, "Zuschlag Feiertag", formatEuro(r.holidayAmount || 0), 11.5, ctx.regular, INK, 5);
       columns(ctx, "Summe (vor Lohnbüro-Prüfung)", formatEuro(r.totalAmount), 12.5, ctx.bold, INK, 5);
@@ -588,7 +579,7 @@ export async function listPdf(input: {
         if (i === 0 && right) columns(ctx, p, right, 10.5, ctx.bold, INK, 2);
         else line(ctx, p, 10.5, i === 0 ? ctx.bold : ctx.regular, INK, 2);
       });
-      if (r.sub) for (const s of wrapLong(pdfSafe(r.sub), 100)) line(ctx, s, 9.5, ctx.regular, GREY, 1.5);
+      if (r.sub) for (const s of r.sub.split("\n").flatMap((x) => wrapLong(pdfSafe(x), 100))) line(ctx, s, 9.5, ctx.regular, GREY, 1.5);
       ctx.y -= 7;
     }
   }

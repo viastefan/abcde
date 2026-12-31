@@ -14,6 +14,8 @@ struct SiteEditorSheet: View {
     var onDone: () -> Void = {}
 
     @State private var telling = false
+    /// „Mit Nello": das Gespräch, in dem Nello Feld für Feld fragt (NelloSite.swift).
+    @State private var talking = false
     @State private var told = ""
     @State private var reading = false
     @State private var hearing = false
@@ -66,7 +68,10 @@ struct SiteEditorSheet: View {
 
     var body: some View {
         ZStack {
-            if added {
+            if talking {
+                NelloSiteSheet(onDone: onDone, back: { withAnimation(.schifta) { talking = false } })
+                    .transition(.opacity)
+            } else if added {
                 SiteAddedView(name: name.trimmingCharacters(in: .whitespaces), fresh: existing == nil, invited: sentTo, links: links)
                     .transition(.opacity.combined(with: .scale(scale: 0.97)))
             } else {
@@ -103,12 +108,42 @@ struct SiteEditorSheet: View {
         addressFocus = false
     }
 
+    @State private var standing = false
+
+    private var hereKey: some View {
+        Button { Haptics.tap(); Task { await standHere() } } label: {
+            HStack(spacing: 8) {
+                if standing { ProgressView().controlSize(.small) } else { Image(systemName: "location.fill").font(.mark(14, .semibold)).foregroundStyle(Palette.ink) }
+                Text(T("Ich stehe am Objekt")).font(Typo.strong).lineLimit(1).foregroundStyle(Palette.ink)
+            }
+            .frame(maxWidth: .infinity, minHeight: 46)
+            .background(Palette.fill, in: Capsule())
+        }
+        .buttonStyle(PressStyle()).disabled(standing)
+        .transition(.opacity)
+    }
+
+    /// Misst frisch und sucht Straße und Ort dazu. Der Punkt geht wie ein Treffer der Suche mit.
+    private func standHere() async {
+        standing = true
+        defer { standing = false }
+        if state.location.isUndecided { await state.location.requestAuthorization() }
+        guard let p = await state.location.currentPoint(fresh: true), let lat = p["lat"] as? Double, let lng = p["lng"] as? Double else {
+            error = state.location.isAllowed ? T("Dein Standort kam nicht an. Trag die Adresse ein.") : T("Ohne Standort geht das nicht. Trag die Adresse ein.")
+            return
+        }
+        error = nil
+        let place = try? await CLGeocoder().reverseGeocodeLocation(CLLocation(latitude: lat, longitude: lng)).first
+        let street = [place?.thoroughfare, place?.subThoroughfare].compactMap { $0 }.joined(separator: " ")
+        take(FoundPlace(name: "", street: street, zip: place?.postalCode ?? "", city: place?.locality ?? "", lat: lat, lng: lng))
+    }
+
     private var form: some View {
         FormSheet(title: existing == nil ? T("Neues Objekt") : T("Objekt bearbeiten"), button: T("Speichern"), ready: ready, busy: busy, error: error, quiet: addressFocus || (telling && (hearing || tellFocus)), go: save) {
             if existing == nil, !addressFocus {
                 if telling { avenBox } else {
                     HStack(spacing: 10) {
-                        quick(T("Mit Nello"), nil) { telling = true; tellFocus = true }
+                        quick(T("Mit Nello"), nil) { talking = true }
                         quick(T("Importieren"), "square.and.arrow.down") { importing = true }
                     }
                 }
@@ -132,6 +167,8 @@ struct SiteEditorSheet: View {
                 .padding(.horizontal, 18).padding(.vertical, 14)
                 .cardGround().environment(\.onCard, true)
                 addressField
+                // Ein Tipp füllt Punkt und Adresse, wenn man gerade dort steht (Stefan, 28.12.2026, 23:36).
+                if addressFocus, found == nil { hereKey }
                 if addressFocus { FoundPlaces(finder: finder, pick: take) }
             }
             .animation(.schifta, value: addressFocus)
@@ -146,7 +183,7 @@ struct SiteEditorSheet: View {
                 }
                 SiteFilesField(site: existing?.name ?? "", drafts: $files)
                 FormRow(id: "note", symbol: "i3d-schluessel", title: T("Hinweis fürs Team"), value: note, open: $open) {
-                    TextField(T("Schlüssel, Zugang, Besonderheiten"), text: $note, axis: .vertical).lineLimit(1...6).fieldStyle()
+                    TextField(T("Schlüssel, Zugang, Besonderheiten"), text: $note, axis: .vertical).lineLimit(2...8).fieldStyle()
                 }
             }
         }
@@ -174,13 +211,12 @@ struct SiteEditorSheet: View {
                     ForEach(SiteIconKind.all.filter { $0.id != "sonst" }) { k in
                         let on = kindNow.id == k.id
                         Button { Haptics.select(); withAnimation(.schifta) { icon = k.id } } label: {
-                            Text(T(k.title)).font(.pt(15, .semibold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
-                                .padding(.horizontal, 15).frame(height: 38).background(on ? Palette.calm : Palette.surface, in: Capsule()).contentShape(Capsule())
+                            Text(T(k.title)).font(.pt(15, .semibold)).foregroundStyle(on ? Palette.pickedInk : Palette.ink)
+                                .padding(.horizontal, 15).frame(height: 38).background(on ? Palette.picked : Palette.surface, in: Capsule()).contentShape(Capsule())
                         }
                         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : []).id(k.id)
                     }
                 }
-                .padding(.horizontal, 2)
             }
             .scrollClipDisabled()
             .onChange(of: kindNow.id) { _, id in withAnimation(.schifta) { proxy.scrollTo(id, anchor: .center) } }
@@ -326,6 +362,13 @@ struct InviteSheet: View {
     @State private var result: InviteAnswer?
     @State private var shared: SharedFile?
     @FocusState private var focus: Field?
+    /// Aus der Objekt-Akte: Die Einladung gilt diesem Objekt, ein Auftraggeber hängt dann gleich daran.
+    private let site: String?
+
+    init(site: String? = nil, role: String = "worker") {
+        self.site = site
+        _role = State(initialValue: role)
+    }
 
     private enum Field { case name, email }
     struct InviteAnswer: Decodable, Equatable {
@@ -357,17 +400,26 @@ struct InviteSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 FloatingFaces(members: members, newName: cleanName.isEmpty ? cleanEmail : cleanName, done: sent)
-                    .frame(height: focus == nil ? 132 : 92)
-                VStack(alignment: .leading, spacing: 6) {
+                    .frame(height: focus == nil ? 124 : 92)
+                // Ist die Einladung raus, steht alles mittig: Gesichter, Titel und Satz (Stefan, 30.12.2026, 03:06: „vertikal mittiger").
+                VStack(alignment: sent ? .center : .leading, spacing: 6) {
                     Text(title).sheetTitle().lineLimit(2).minimumScaleFactor(0.75)
                         .contentTransition(.opacity)
                     Text(subtitle).id(subtitle).transition(.opacity).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                        .multilineTextAlignment(sent ? .center : .leading)
                 }
+                .frame(maxWidth: .infinity, alignment: sent ? .center : .leading)
                 .padding(.top, 14)
                 if !sent { form.padding(.top, 18) }
             }
-            .padding(.horizontal, 24).padding(.top, 26).padding(.bottom, 12)
+            // Oben Luft: der weiche Rand des Blatts darf die oberen Gesichter nicht ausblassen (Stefan, 30.12.2026, 20:21).
+            .padding(.horizontal, 24).padding(.top, 28).padding(.bottom, 18)
+            .modifier(MiddleWhen(on: sent))
         }
+        // Nach dem Senden braucht das Blatt nur noch wenig Platz. Wirkt dort, wo der Aufrufer keine eigene Höhe setzt.
+        .presentationDetents(sent ? [.height(430)] : Metrics.tall)
+        .onChange(of: sent) { _, now in InviteLook.shared.sent = now }
+        .onDisappear { InviteLook.shared.sent = false }
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
@@ -418,11 +470,11 @@ struct InviteSheet: View {
                     .fieldStyle()
             }
             .padding(.top, 18)
-            if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).padding(.top, 10).padding(.horizontal, 6) }
+            if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).padding(.top, 10) }
             // Der Link ist ein eigener Weg und steht als ganze Zeile da, nicht als blasser Text unter der Taste (Stefan, 26.12.2026, 12:12).
             // Admin-Zugang geht nur an eine genaue Adresse, nie über einen offenen Link.
             if role != "admin", focus == nil {
-                Text(T("Ohne E-Mail")).sectionHead().padding(.leading, 4).padding(.top, 24)
+                Text(T("Ohne E-Mail")).sectionHead().padding(.top, 20)
                 Button { Haptics.tap(); link() } label: {
                     HStack(spacing: 14) {
                         Image(systemName: "link").font(.mark(18, .medium)).foregroundStyle(Spark.blue).frame(width: 28)
@@ -455,7 +507,7 @@ struct InviteSheet: View {
                 PrimaryButton(title: T("Einladung senden"), isLoading: busy, isEnabled: valid, solid: true) { send() }
             }
         }
-        .padding(.horizontal, 24).padding(.top, 10).padding(.bottom, 8)
+        .padding(.horizontal, 24).padding(.top, 14).padding(.bottom, 8)
     }
 
     private func main(_ t: String, busy: Bool, _ go: @escaping () -> Void) -> some View {
@@ -478,7 +530,7 @@ struct InviteSheet: View {
         Task {
             defer { linking = false }
             do {
-                let a: InviteAnswer = try await state.api.request("POST", "api/company", body: ["action": "invite.link", "role": role])
+                let a: InviteAnswer = try await state.api.request("POST", "api/company", body: ["action": "invite.link", "role": role, "site": site ?? ""])
                 if let p = a.path { open(p) }
             } catch { self.error = error.localizedDescription }
         }
@@ -496,10 +548,10 @@ struct InviteSheet: View {
                         a = try await state.api.request("POST", "api/admin/members", body: ["name": cleanName, "email": cleanEmail])
                     } catch let APIError.server(_, _, status) where status == 409 && !members.contains(where: { $0.email.lowercased() == cleanEmail }) {
                         // Die Person hat schon ein Konto: dann kommt die Firma als weiterer Arbeitgeber dazu.
-                        a = try await state.api.request("POST", "api/company", body: ["action": "invite", "email": cleanEmail, "role": "worker"])
+                        a = try await state.api.request("POST", "api/company", body: ["action": "invite", "email": cleanEmail, "role": "worker", "site": site ?? ""])
                     }
                 } else {
-                    a = try await state.api.request("POST", "api/company", body: ["action": "invite", "email": cleanEmail, "role": role])
+                    a = try await state.api.request("POST", "api/company", body: ["action": "invite", "email": cleanEmail, "role": role, "site": site ?? ""])
                 }
                 Haptics.notify(.success)
                 withAnimation(.schifta) { result = a }
@@ -515,6 +567,38 @@ struct InviteSheet: View {
 /// Das Team als enge Gruppe (Stefan, 15.12.2026, 21:57 Uhr): eine Person in der Mitte, die anderen
 /// dicht darum, leicht überlappend. Baut sich von innen nach außen auf und dreht sich ganz ruhig,
 /// folgt dem Finger. Nur Menschen, die schon dabei sind. Die neue Person nimmt die Mitte ein.
+/// Sagt Blättern, die die Einladung in einer Auswahl zeigen und die Höhe selbst setzen, dass sie jetzt niedrig sein dürfen.
+final class InviteLook: ObservableObject {
+    static let shared = InviteLook()
+    @Published var sent = false
+}
+
+/// Stellt den Inhalt senkrecht in die Mitte des Blatts.
+private struct MiddleWhen: ViewModifier {
+    let on: Bool
+    func body(content: Content) -> some View {
+        if on { content.containerRelativeFrame(.vertical, alignment: .center) { h, _ in max(0, h - 24) } } else { content }
+    }
+}
+
+/// Haken, der sich zeichnet. Klein, im Markenblau, auf Glas (Stefan, 30.12.2026, 03:06).
+private struct DrawnCheck: View {
+    let size: CGFloat
+    @State private var shown: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var calm
+    var body: some View {
+        Path { p in
+            p.move(to: CGPoint(x: size * 0.18, y: size * 0.54))
+            p.addLine(to: CGPoint(x: size * 0.42, y: size * 0.76))
+            p.addLine(to: CGPoint(x: size * 0.84, y: size * 0.26))
+        }
+        .trim(from: 0, to: calm ? 1 : shown)
+        .stroke(Spark.blue, style: StrokeStyle(lineWidth: max(2.5, size * 0.13), lineCap: .round, lineJoin: .round))
+        .frame(width: size, height: size)
+        .onAppear { withAnimation(.easeOut(duration: 0.45).delay(0.15)) { shown = 1 } }
+    }
+}
+
 struct FloatingFaces: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let members: [Member]
@@ -532,17 +616,19 @@ struct FloatingFaces: View {
 
     var body: some View {
         GeometryReader { g in
-            let core: CGFloat = g.size.height * 0.46
+            let core: CGFloat = g.size.height * 0.5
             TimelineView(.animation(minimumInterval: 1 / 60, paused: reduceMotion)) { ctx in
                 let a: Double = angle(at: ctx.date)
                 ZStack {
                     ForEach(Array(faces.enumerated()), id: \.element.id) { i, m in
                         let spot = place(i + (hasNew ? 1 : 0), core: core)
                         BuildIn(step: i) {
-                            Avatar(name: m.displayName, size: spot.size, email: m.email)
+                            // Ohne Rand (Stefan, 30.12.2026, 14:24: Profilbilder nie mit weißem Rand). Tiefe kommt vom Schatten,
+                            // Leben von einem ruhigen Schweben, jedes Gesicht in seinem eigenen Takt.
+                            Avatar(name: m.displayName, size: spot.size, email: m.email, opens: false, live: false)
                                 .background(Palette.fill, in: Circle())
-                                .padding(3).background(Palette.paper, in: Circle())
-                                .shadow(color: .black.opacity(0.06), radius: 5, y: 2)
+                                .shadow(color: .black.opacity(i == 0 && !hasNew ? 0.16 : 0.10), radius: i == 0 && !hasNew ? 14 : 8, y: i == 0 && !hasNew ? 8 : 4)
+                                .scaleEffect(reduceMotion ? 1 : 1 + 0.035 * sin(ctx.date.timeIntervalSinceReferenceDate * 0.9 + Double(i) * 1.7))
                                 // Gesichter bleiben aufrecht, während sich der Ring dreht.
                                 .rotationEffect(.radians(-a))
                         }
@@ -578,7 +664,7 @@ struct FloatingFaces: View {
         if slot == 0 { return Spot(x: 0, y: 0, z: 2, size: core) }
         let ring: Int = max(1, faces.count + (hasNew ? 1 : 0) - 1)
         let size: CGFloat = core * (ring > 6 ? 0.56 : 0.68)
-        let reach: CGFloat = (core + size) / 2 - 3
+        let reach: CGFloat = (core + size) / 2 + 4
         let t: Double = Double(slot - 1) / Double(ring) * 2 * Double.pi
         return Spot(x: CGFloat(cos(t)) * reach, y: CGFloat(sin(t)) * reach, z: 1 - Double(slot) * 0.01, size: size)
     }
@@ -597,15 +683,23 @@ struct FloatingFaces: View {
     }
 
     private func newcomer(_ core: CGFloat) -> some View {
+        // Buchstaben kleiner und leichter, passend zur Größe des Kreises (Stefan, 30.12.2026, 03:05). Fertig: Glas statt blauer Fläche,
+        // darin ein kleiner Haken, der sich zeichnet.
         ZStack {
-            Circle().fill(Palette.calm)
-            if done { Image(systemName: "checkmark").font(.mark(34, .heavy)).foregroundStyle(Palette.startGlyph).transition(.scale.combined(with: .opacity)) }
-            else { Text(initials).font(.pt(32, .heavy)).foregroundStyle(Palette.startGlyph).contentTransition(.numericText()) }
+            if done {
+                Group {
+                    if #available(iOS 26.0, *) { Color.clear.glassEffect(.regular, in: .circle) }
+                    else { Circle().fill(.ultraThinMaterial) }
+                }
+                DrawnCheck(size: core * 0.42).transition(.opacity)
+            } else {
+                Circle().fill(Palette.calm)
+                Text(initials).font(.pt(max(15, core * 0.34), .semibold)).foregroundStyle(Palette.startGlyph).contentTransition(.numericText())
+            }
         }
         .frame(width: core, height: core)
-        .padding(3).background(Palette.paper, in: Circle())
+        .padding(done ? 0 : 3).background(done ? Color.clear : Palette.paper, in: Circle())
         .shadow(color: Color.black.opacity(0.06), radius: 5, y: 2)
-        .scaleEffect(done ? 1.06 : 1)
     }
 }
 
@@ -653,12 +747,26 @@ struct PayrollAdminView: View {
                 monthBar
                 sumCard
 
-                if let message { Text(message).font(.pt(15, .semibold)).foregroundStyle(Palette.live).padding(.horizontal, 4) }
+                if let message { Text(message).font(.pt(15, .semibold)).foregroundStyle(Palette.live) }
 
                 if !loaded { SkeletonCards(count: 3, height: 110) }
                 else if lines.isEmpty { Card { Text(T("Für diesen Monat gibt es noch keine Zeiten.")).font(Typo.body).foregroundStyle(Palette.soft) } }
                 ForEach(lines) { l in lineCard(l) }
                 ProtectionLink()
+
+                NavigationLink { SurchargeView() } label: {
+                    HStack(spacing: 10) {
+                        Image("i3d-preise").resizable().scaledToFit().frame(width: 26, height: 26)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(T("Zuschläge")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                            Text(T("Nacht, Früh, Sonntag, Feiertag")).font(Typo.body).foregroundStyle(Palette.soft).lineLimit(1)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.mark(14, .semibold)).foregroundStyle(Palette.faint)
+                    }
+                    .padding(.leading, 20).padding(.trailing, 18).frame(minHeight: 68).cardGround().contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle())
 
                 HStack(spacing: 10) {
                     Image("i3d-dokumente").resizable().scaledToFit().frame(width: 26, height: 26)
@@ -668,7 +776,7 @@ struct PayrollAdminView: View {
                     exportButton("CSV", "csv")
                 }
                 .padding(.leading, 20).padding(.trailing, 12).frame(minHeight: 62).cardGround()
-                Text(T("Freigeben friert den Betrag ein. „Ausgezahlt“ ist nur der Vermerk, dass du gezahlt hast. Die App überweist nichts.")).font(Typo.small).foregroundStyle(Palette.faint).padding(.horizontal, 4)
+                Text(T("Freigeben friert den Betrag ein. „Ausgezahlt“ ist nur der Vermerk, dass du gezahlt hast. Die App überweist nichts.")).font(Typo.small).foregroundStyle(Palette.faint)
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 40)
         }
@@ -698,9 +806,9 @@ struct PayrollAdminView: View {
                     ForEach(months, id: \.self) { m in
                         let on = (month ?? res?.month) == m
                         Button { month = m; Task { await load() } } label: {
-                            Text(label(m)).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
+                            Text(label(m)).font(Typo.strong).foregroundStyle(on ? Palette.pickedInk : Palette.ink)
                                 .padding(.horizontal, 16).padding(.vertical, 10)
-                                .background(on ? Palette.calm : Palette.surface, in: Capsule())
+                                .background(on ? Palette.picked : Palette.surface, in: Capsule())
                         }.buttonStyle(PressStyle())
                     }
                 }
@@ -744,6 +852,7 @@ struct PayrollAdminView: View {
 
     /// Eine Person je Karte (neu 26.12.2026, 12:05): Name und Betrag stehen auf einer Linie, Zeiten und Stand darunter. Was noch
     /// fehlt, ist je eine Zeile zum Antippen und führt genau dorthin. Kein Umbruch in einer Marke, kein Strich statt eines Betrags.
+    private var mainLine: String? { lines.first { $0.status == "offen" || $0.status == "freigegeben" }?.id }
     private func lineCard(_ l: WageLineItem) -> some View {
         let noRate = l.status == "ohne-vertrag", n = l.shifts ?? 0, open = l.shiftsOpen ?? 0
         let facts = [hours(l.minutes ?? 0), n == 1 ? T("1 Schicht") : "\(n) \(T("Schichten"))"] + (l.hourlyRate.map { [Money.eur($0) + "/h"] } ?? [])
@@ -775,11 +884,11 @@ struct PayrollAdminView: View {
                 HStack(spacing: 8) {
                     switch l.status {
                     case "offen":
-                        action(T("Freigeben"), filled: n == 0) { confirmApprove = l }
-                        if n > 0 { action(T("Ausgezahlt"), filled: true) { payFor = l } }
+                        action(T("Freigeben"), filled: n == 0 && l.id == mainLine) { confirmApprove = l }
+                        if n > 0 { action(T("Ausgezahlt"), filled: l.id == mainLine) { payFor = l } }
                     default:
                         action(T("Zurücknehmen"), filled: false) { act("revoke", l) }
-                        action(T("Als ausgezahlt"), filled: true) { payFor = l }
+                        action(T("Als ausgezahlt"), filled: l.id == mainLine) { payFor = l }
                     }
                 }
             }
@@ -800,8 +909,8 @@ struct PayrollAdminView: View {
 
     private func action(_ t: String, filled: Bool, _ run: @escaping () -> Void) -> some View {
         Button(action: run) {
-            Text(t).font(.pt(15, .heavy)).foregroundStyle(filled ? Palette.startGlyph : Palette.ink)
-                .frame(maxWidth: .infinity, minHeight: 44).background(filled ? Palette.calm : Palette.fill, in: Capsule())
+            Text(t).font(.pt(15, .heavy)).foregroundStyle(filled ? Palette.pickedInk : Palette.ink)
+                .frame(maxWidth: .infinity, minHeight: 44).background(filled ? Palette.picked : Palette.fill, in: Capsule())
         }.buttonStyle(PressStyle()).disabled(busy != nil)
     }
 

@@ -265,11 +265,19 @@ struct HeadIcon: View {
         Image(systemName: name).font(.fixed(17, .bold)).foregroundStyle(Palette.ink)
             .frame(width: 44, height: 44)
             .background {
-                Circle().fill(.ultraThinMaterial).overlay(Circle().fill(Palette.surface.opacity(0.72)))
+                // Beim Scrollen echtes Liquid Glass statt der matten Scheibe (Stefan, 31.12.2026, 02:40: „mehr liquid, wie bei Meta").
+                glass
                     .opacity(head.scrolled ? 1 : 0)
                     .animation(.easeOut(duration: 0.28), value: head.scrolled)
             }
             .contentShape(Circle())
+    }
+    @ViewBuilder private var glass: some View {
+        if #available(iOS 26.0, *) {
+            Color.clear.frame(width: 44, height: 44).glassEffect(.regular, in: .circle)
+        } else {
+            Circle().fill(.ultraThinMaterial).overlay(Circle().fill(Palette.surface.opacity(0.72)))
+        }
     }
 }
 
@@ -366,6 +374,29 @@ struct StatusDot: View {
     }
 }
 
+/// Tipp aufs Gesicht: das Profil der Person als Blatt, über allem, was gerade offen ist.
+private struct FaceTap: ViewModifier {
+    let member: Member?
+    let state: AppState
+    func body(content: Content) -> some View {
+        if let m = member {
+            content.contentShape(Circle()).onTapGesture {
+                Haptics.tap()
+                let fit = FaceSheetFit()
+                let page = NavigationStack { PersonProfileView(member: m, fit: fit) }.environmentObject(state).environmentObject(L10n.shared).tint(Palette.primary)
+                let host = UIHostingController(rootView: page)
+                host.modalPresentationStyle = .pageSheet
+                if let sheet = host.sheetPresentationController {
+                    // So hoch wie der Inhalt, nicht die ganze Seite mit leerer Fläche darunter (Stefan, 30.12.2026, 04:31).
+                    fit.sheet = sheet
+                    sheet.detents = [fit.detent]; sheet.prefersGrabberVisible = true; sheet.preferredCornerRadius = 34
+                }
+                LeaveApp.top()?.present(host, animated: true)
+            }
+        } else { content }
+    }
+}
+
 /// Gesicht: Profilbild, wenn die Person eins hat (Web-Regel), sonst Anfangsbuchstaben.
 struct Avatar: View {
     @Environment(\.onCard) private var onCard
@@ -377,6 +408,9 @@ struct Avatar: View {
     var email: String? = nil
     /// Bild-Adresse direkt (z. B. aus Objekt-Crew), sonst Suche über die E-Mail.
     var url: String? = nil
+    /// Ein Tipp aufs Gesicht öffnet das Profil der Person (Stefan, 30.12.2026, 03:16: „egal wo ich ein Profilbild sehe, kann ich immer
+    /// draufklicken"). Aus nur dort, wo das Gesicht reine Zier ist oder sich bewegt.
+    var opens: Bool = true
     /// Plus/Ultra: farbiger, ruhig drehender Ring ums Bild (wie im Web).
     var ring: Bool = false
     /// Grüner „arbeitet gerade“-Punkt: nur im Team (Heute, Team-Liste), nie am eigenen Profilbild im Header.
@@ -411,6 +445,22 @@ struct Avatar: View {
         return URL(string: raw, relativeTo: AppConfig.baseURL)?.absoluteURL
     }
 
+    /// Die Person hinter dem Gesicht, wenn sie zur Firma gehört und nicht ich selbst bin: nur dann führt der Tipp ins Profil.
+    private var known: Member? {
+        guard let mail = email?.lowercased(), !mail.isEmpty, mail != state.me?.email.lowercased() else { return nil }
+        return state.company?.members?.items.first { $0.email.lowercased() == mail }
+    }
+
+    /// Ohne eigenes Bild steht eine Figur da, passend zur Rolle (Stefan, 31.12.2026, 02:39). Frei, ohne Kreis darum.
+    private var figure: String? {
+        // Nur echte Adressen: eine Gruppe im Chat ist keine Person.
+        guard showPhoto, let mail = email?.lowercased(), mail.contains("@") else { return nil }
+        let member = state.company?.members?.items.first { $0.email.lowercased() == mail }
+        let mine = mail == state.me?.email.lowercased()
+        let lead = member.map { $0.memberRole == "admin" } ?? (mine && state.me?.role == "lead")
+        return Figures.standard(mail, lead: lead)
+    }
+
     private var fallback: some View {
         // Kleine Kreise zeigen einen Buchstaben, zwei liefen über den Rand.
         Text(size < 34 ? String(initials.prefix(1)) : initials)
@@ -430,6 +480,8 @@ struct Avatar: View {
                 SitePicture(url: url, side: size > 110 ? PictureStore.large : PictureStore.face) { fallback }
                 .frame(width: size, height: size)
                 .clipShape(Circle())
+            } else if let figure {
+                Image(figure).resizable().interpolation(.high).scaledToFit().frame(width: size, height: size)
             } else {
                 fallback
             }
@@ -447,6 +499,7 @@ struct Avatar: View {
         }
         .animation(.schifta, value: isLive)
         .background { if ring && isPaid { ProRing(size: size, ultra: state.company?.company?.mine == "ultra", url: photoURL) } }
+        .modifier(FaceTap(member: opens ? known : nil, state: state))
         .accessibilityHidden(true)
     }
 }
@@ -547,6 +600,24 @@ struct RowLabel: View {
         "link.badge.plus": "BrandMark",
         "square.grid.2x2.fill": "i3d-einstellungen",
     ]
+    /// Zeichen aus dem Satz → Linien-Zeichen des Systems.
+    static let lines: [String: String] = [
+        "i3d-team": "person.2", "i3d-aufgaben": "checklist", "i3d-kalender": "calendar", "i3d-glocke": "bell", "i3d-rundgang": "figure.walk",
+        "i3d-kontrolle": "checkmark.shield", "i3d-bewertung": "star", "i3d-beanstandung": "exclamationmark.bubble", "i3d-putzmittel": "shippingbox",
+        "i3d-formular": "list.clipboard", "i3d-unfall": "cross.case", "i3d-freigabe": "checkmark.circle", "i3d-sanduhr": "hourglass", "i3d-krank": "bandage",
+        "i3d-geld": "eurosign.circle", "i3d-vertrag": "signature", "i3d-preise": "chart.bar", "i3d-schluessel": "key", "i3d-wunsch": "lightbulb",
+        "i3d-pokal": "trophy", "i3d-uhr": "clock", "i3d-rechnung": "doc.plaintext", "i3d-dokumente": "doc.text", "i3d-wischmop": "wrench.and.screwdriver",
+        "i3d-einstellungen": "gearshape", "i3d-objekte": "building.2", "i3d-chat": "bubble.left", "i3d-geraet": "iphone", "i3d-home": "house",
+    ]
+    /// Das Linien-Zeichen einer Zeile: aus dem Bildnamen, sonst das System-Symbol ohne Füllung.
+    static func line(symbol: String, image: String?) -> String {
+        if let image, let hit = lines[image] { return hit }
+        let bare = symbol.hasSuffix(".fill") ? String(symbol.dropLast(5)) : symbol.replacingOccurrences(of: ".fill", with: "")
+        if !bare.isEmpty, UIImage(systemName: bare) != nil { return bare }
+        if !symbol.isEmpty, UIImage(systemName: symbol) != nil { return symbol }
+        return "circle"
+    }
+
     let symbol: String
     let title: String
     var value: String? = nil
@@ -562,16 +633,15 @@ struct RowLabel: View {
         HStack(spacing: 10) {
             // 3D-Zeichen wie im Web, wo es eines gibt (14.12.2026);
             // sonst das System-Symbol.
-            if let image = image ?? RowLabel.image3D[symbol] {
-                Image(image)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 27, height: 27)
+            // Schlichte Linien-Zeichen in Schriftfarbe statt der 3D-Bilder (Stefan, 30.12.2026, 23:55: „so Icons auch bei uns bei Mehr").
+            if (image ?? RowLabel.image3D[symbol]) == "BrandMark" {
+                Image("BrandMark").resizable().scaledToFit().frame(width: 27, height: 27)
             } else {
-                Image(systemName: symbol)
-                    .font(.mark(19, .semibold))
+                // Etwas kleiner und dünner, wie die Zeichen der Menüleiste unten (Stefan, 31.12.2026, 00:46).
+                Image(systemName: RowLabel.line(symbol: symbol, image: image))
+                    .font(.mark(18, .regular))
                     .foregroundStyle(tint)
-                    .frame(width: 27)
+                    .frame(width: 27, height: 27)
             }
             VStack(alignment: .leading, spacing: 1) {
             Text(title)
@@ -611,9 +681,10 @@ struct EmptyState: View {
         "calendar": "i3d-kalender", "calendar.badge.clock": "i3d-kalender", "checklist": "i3d-aufgaben", "bubble.left.and.bubble.right": "i3d-chat", "bubble.left": "i3d-chat", "tray": "i3d-glocke", "wrench.and.screwdriver": "i3d-wischmop", "building.2": "i3d-objekte",
         "checkmark.circle": "i3d-freigabe", "checkmark.shield": "i3d-kontrolle", "person.2": "i3d-team", "clock": "i3d-uhr", "key": "i3d-schluessel",
     ]
+    /// Nur Gebäude stehen als 3D-Form. Alles andere liegt eingebettet im Grund wie bei „Dokumente" (Stefan, 30.12.2026, 03:23:
+    /// „hier kein 3D-Icon, sondern eingebettet wie die anderen").
     static let forms: [String: [DotForm]] = [
-        "calendar": [.calendar], "calendar.badge.clock": [.calendar], "checklist": [.tasks], "key": [.key], "tray": [.chat],
-        "bubble.left.and.bubble.right": [.chat], "bubble.left": [.chat], "building.2": [.tower, .home, .shop, .school],
+        "building.2": [.tower, .home, .shop, .school],
     ]
     let symbol: String
     let title: String
@@ -644,7 +715,36 @@ struct EmptyState: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 48)
         .padding(.horizontal, 24)
+        .midScreen()
     }
+}
+
+/// Leere Zustände stehen senkrecht mittig im sichtbaren Bereich, überall gleich (Stefan, 30.12.2026, 21:15:
+/// „immer vertikal mittig, wenn nichts bisher dort ist. Das jetzt ist zu hoch").
+struct MidScreen: ViewModifier {
+    private struct Spot: Equatable { var top: CGFloat; var room: CGFloat }
+    @State private var own: CGFloat = 0
+    @State private var spot = Spot(top: 0, room: 0)
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded() } action: { own = $0 }
+            .padding(.top, lift)
+            .onGeometryChange(for: Spot.self) { g in
+                // Im Rollbereich zählt dessen sichtbare Höhe, sonst der Bildschirm.
+                if let b = g.bounds(of: .scrollView) { return Spot(top: (-b.minY).rounded(), room: b.height.rounded()) }
+                return Spot(top: g.frame(in: .global).minY.rounded(), room: UIScreen.main.bounds.height)
+            } action: { spot = $0 }
+    }
+
+    private var lift: CGFloat {
+        guard own > 0, spot.room > 0 else { return 0 }
+        return max(0, spot.room / 2 - own / 2 - spot.top)
+    }
+}
+
+extension View {
+    func midScreen() -> some View { modifier(MidScreen()) }
 }
 
 /// Überschrift eines Abschnitts.
@@ -1024,8 +1124,10 @@ struct PageTitleText: View {
     var small = false
     var body: some View {
         Text(text)
-            // Überall groß, auch im Fenster und neben dem Zurück-Pfeil; nur sehr lange Titel kleiner (Stefan, 16.12.2026).
-            .font(.pt(text.count <= 15 ? 27 : 22, .heavy))
+            // Auf Unterseiten (neben dem Zurück-Pfeil) immer dieselbe Größe, egal wie lang der Titel ist: vorher stand „Kontrollen" mit
+            // 27 und „Zeiten freigeben" mit 22 da (Stefan, 31.12.2026, 03:51: „verheerender Fehler, muss immer gleich groß sein").
+            // Maß ist „Zeiten freigeben". Die Reiter-Seiten ganz oben behalten ihren großen Titel.
+            .font(.pt(small ? 22 : (text.count <= 15 ? 27 : 22), .heavy))
             .tracking(-0.8)
             .foregroundStyle(Palette.ink)
             .lineLimit(1)
@@ -1262,8 +1364,8 @@ private final class ClearBlurView: UIVisualEffectView {
 struct SheetGrip: View {
     var body: some View {
         Capsule(style: .circular).fill(Palette.ink.opacity(0.18))
-            .frame(width: 36, height: 4)
-            .padding(.top, 10)
+            .frame(width: 40, height: 5)
+            .padding(.top, 12)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
@@ -1317,4 +1419,37 @@ struct SwipeStep: ViewModifier {
 
 extension View {
     func swipeStep(_ step: @escaping (Int) -> Void) -> some View { modifier(SwipeStep(step: step)) }
+}
+
+
+// MARK: - Menü eines Textes
+
+/// Langes Drücken auf einen Text öffnet das Menü des Systems mit Zeichen: Kopieren, Teilen, Text auswählen, bei eigenen Nachrichten
+/// Bearbeiten (Stefan, 31.12.2026, 01:06: „Pop-ups überall nativ machen, die sind noch zu alt"). Ersetzt die schmale Leiste
+/// „Kopieren | Teilen" der reinen Textauswahl.
+struct TextMenu: ViewModifier {
+    let text: String
+    var edit: (() -> Void)? = nil
+    @State private var picking = false
+
+    func body(content: Content) -> some View {
+        content
+            .contextMenu {
+                Button { UIPasteboard.general.string = text; Haptics.notify(.success) } label: { Label(T("Kopieren"), systemImage: "doc.on.doc") }
+                ShareLink(item: text) { Label(T("Senden an"), systemImage: "arrowshape.turn.up.right") }
+                Button { picking = true } label: { Label(T("Text auswählen"), systemImage: "text.cursor") }
+                if let edit { Button(action: edit) { Label(T("Bearbeiten"), systemImage: "pencil") } }
+            }
+            .sheet(isPresented: $picking) {
+                ScrollView {
+                    Text(text).font(.pt(18, .medium)).foregroundStyle(Palette.ink).textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 24)
+                }
+                .presentationDetents([.medium, .large]).schiftaSheet()
+            }
+    }
+}
+
+extension View {
+    func textMenu(_ text: String, edit: (() -> Void)? = nil) -> some View { modifier(TextMenu(text: text, edit: edit)) }
 }

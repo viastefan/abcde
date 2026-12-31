@@ -5,10 +5,12 @@
  *
  *   memory — Server-Speicher (flüchtig, lokale Entwicklung/Vorschau)
  *   blob   — Vercel Blob (dauerhaft, produktiv auf Vercel)
+ *   postgres — Datenbank (seit 28.12.2026 vorgesehen für live, siehe docs/speicher-datenbank.md):
+ *            alle Datensätze in EINER Tabelle, Dateien (Fotos, PDFs) bleiben im Blob
  *   file   — lokale JSON-Dateien (dauerhaft, Selbst-Hosting + Tests;
  *            Verzeichnis über SCHIFTA_DATA_DIR, Standard: ./.data)
  *
- * Der Wechsel ist EINE Env-Variable: SCHIFTA_DATA_BACKEND=memory|blob|file.
+ * Der Wechsel ist EINE Env-Variable: SCHIFTA_DATA_BACKEND=memory|blob|file|postgres.
  * Ohne Angabe gilt automatisch: blob, sobald ein BLOB_READ_WRITE_TOKEN
  * gesetzt ist, sonst memory. Erzwingt man blob ohne Token, startet die App
  * nicht mit falschen Versprechen, sondern fällt sichtbar auf memory zurück
@@ -29,14 +31,22 @@
  * Schreibzugriff bzw. gesammelt über migrateRecordVersions() (Job-Lauf).
  */
 import { BlobNotFoundError, del, get, list, put } from "@vercel/blob";
+import { databaseUrl, dbContents, dbDelete, dbGet, dbKind, dbMarkFile, dbPaths, dbPut, dbSwap } from "./store-db";
 
-export type DataBackend = "memory" | "blob" | "file";
+export type DataBackend = "memory" | "blob" | "file" | "postgres";
 
-const blobConfigured = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+/**
+ * Schlüssel der Blob-Ablage. SCHIFTA_BLOB_PRIVATE_TOKEN (privater Store) gilt vor BLOB_READ_WRITE_TOKEN und
+ * schaltet zugleich auf privaten Zugriff: ein Schalter, Entfernen führt zurück. Er wird bei jedem Aufruf
+ * mitgegeben (PRIVAT_READ_WRITE_TOKEN legt Vercel an, wenn der Store mit dem Präfix PRIVAT verbunden wird), sonst nähme der Blob-Baustein die BLOB_STORE_ID, die Vercel beim Verbinden eines Stores setzt.
+ */
+const privateToken = () => process.env.SCHIFTA_BLOB_PRIVATE_TOKEN?.trim() || process.env.PRIVAT_READ_WRITE_TOKEN?.trim() || undefined;
+const blobToken = () => privateToken() || process.env.BLOB_READ_WRITE_TOKEN;
+const blobConfigured = () => Boolean(blobToken());
 
 function forcedBackend(): DataBackend | null {
   const v = (process.env.SCHIFTA_DATA_BACKEND || "").toLowerCase();
-  return v === "memory" || v === "blob" || v === "file" ? v : null;
+  return v === "memory" || v === "blob" || v === "file" || v === "postgres" ? v : null;
 }
 
 /** Welcher Adapter läuft wirklich (nach Fallback-Regeln)? */
@@ -44,6 +54,11 @@ export function activeBackend(): DataBackend {
   const forced = forcedBackend();
   if (forced === "memory") return "memory";
   if (forced === "file") return "file";
+  // Ausdrücklich verlangt, aber ohne Adresse: lieber ein klarer Fehler als still in einen anderen Speicher schreiben.
+  if (forced === "postgres") {
+    if (!databaseUrl()) throw new Error("SCHIFTA_DATA_BACKEND=postgres braucht STUNDELLO_DATABASE_URL.");
+    return "postgres";
+  }
   if (forced === "blob" && blobConfigured()) return "blob";
   return blobConfigured() ? "blob" : "memory";
 }
@@ -64,24 +79,26 @@ export function storeStatus(): {
   };
 }
 
-const useBlob = () => activeBackend() === "blob";
+/** Liegen Dateien (Fotos, PDFs) im Blob? Gilt auch, wenn die Datensätze in der Datenbank stehen. */
+export const filesInBlob = () => activeBackend() === "blob" || (activeBackend() === "postgres" && blobConfigured());
 
 /**
  * Zugriffsart der Blob-Ablage (Sicherheits-Runde, 13.12.2026).
  * „public" (Bestand) legt jeden Datensatz unter einer festen Adresse in
  * einem ÖFFENTLICHEN Blob-Store ab — wer die Store-Adresse und einen
  * Pfad kennt (z. B. tmax/users/<mail>.json), kann ihn ohne Login lesen.
- * „private" (SCHIFTA_BLOB_ACCESS=private, braucht einen PRIVATEN
- * Blob-Store in Vercel) liest und schreibt nur noch mit dem Server-
+ * „private" (SCHIFTA_BLOB_PRIVATE_TOKEN gesetzt, Schlüssel eines PRIVATEN
+ * Blob-Stores; Ablauf: docs/speicher-umzug.md) liest und schreibt nur noch mit dem Server-
  * Schlüssel; Dateien kommen dann ausschließlich über /api/files.
  */
 export function blobAccess(): "public" | "private" {
+  if (privateToken()) return "private";
   return (process.env.SCHIFTA_BLOB_ACCESS || "").toLowerCase() === "private" ? "private" : "public";
 }
 
 /** Datei/Datensatz aus Blob über den Server-Schlüssel lesen (beide Zugriffsarten). */
 export async function readBlobFile(path: string): Promise<{ data: Buffer; contentType: string } | null> {
-  if (activeBackend() !== "blob") return null;
+  if (!filesInBlob()) return null;
   return readBlob(path).catch(() => null);
 }
 
@@ -119,8 +136,12 @@ async function patiently<T>(read: (signal: AbortSignal) => Promise<T>, kind: key
 }
 
 async function readBlob(path: string): Promise<{ data: Buffer; contentType: string } | null> {
+  // Immer über die Adresse aus der Ablage: get() setzt einen Pfad unkodiert ein, aus „a%40b.de" würde „a@b.de"
+  // und jeder Datensatz mit E-Mail im Pfad (alle Konten) gälte als nicht vorhanden.
+  const hit = await blobHit(path);
+  if (!hit) return null;
   return patiently(async (abortSignal) => {
-    const res = await get(path, { access: blobAccess(), useCache: false, abortSignal }).catch((e: unknown) => {
+    const res = await get(hit.url, { access: blobAccess(), token: blobToken(), useCache: false, abortSignal }).catch((e: unknown) => {
       if (e instanceof BlobNotFoundError) return null;
       throw e;
     });
@@ -139,6 +160,10 @@ type RawAdapter = {
   deleteRaw(path: string): Promise<void>;
   listPaths(prefix: string): Promise<string[]>;
   putFile(path: string, data: Buffer, contentType: string): Promise<string | null>;
+  /** Alle Inhalte unter einem Präfix in EINEM Zugriff (nur Datenbank). */
+  listRaw?(prefix: string): Promise<string[]>;
+  /** Nur schreiben, wenn der Stand noch `before` ist (nur Datenbank): echtes Entweder-oder statt zweimal lesen. */
+  swapRaw?(path: string, before: string | null, raw: string): Promise<boolean>;
 };
 
 /* ── Adapter: Server-Speicher ──────────────────────────────────────────── */
@@ -269,7 +294,7 @@ const blobUrlCache = new Map<string, string>();
 async function blobHit(path: string): Promise<{ url: string } | null> {
   const cached = blobUrlCache.get(path);
   if (cached) return { url: cached };
-  const { blobs } = await patiently((abortSignal) => list({ prefix: path, limit: 1, abortSignal }));
+  const { blobs } = await patiently((abortSignal) => list({ prefix: path, limit: 1, token: blobToken(), abortSignal }));
   const hit = blobs.find((b) => b.pathname === path) || null;
   if (hit) blobUrlCache.set(path, hit.url);
   return hit;
@@ -297,6 +322,7 @@ const blobRaw: RawAdapter = {
   async putRaw(path, raw) {
     const blob = await patiently((abortSignal) => put(path, raw, {
       abortSignal,
+      token: blobToken(),
       access: blobAccess(),
       addRandomSuffix: false,
       allowOverwrite: true,
@@ -314,7 +340,7 @@ const blobRaw: RawAdapter = {
   },
   async deleteRaw(path) {
     const hit = await blobHit(path);
-    if (hit) await patiently((abortSignal) => del(hit.url, { abortSignal }), "write");
+    if (hit) await patiently((abortSignal) => del(hit.url, { token: blobToken(), abortSignal }), "write");
     blobUrlCache.delete(path);
   },
   async listPaths(prefix) {
@@ -324,7 +350,7 @@ const blobRaw: RawAdapter = {
     const out: string[] = [];
     let cursor: string | undefined;
     for (let page = 0; page < 50; page += 1) {
-      const res = await patiently((abortSignal) => list({ prefix, limit: 1000, cursor, abortSignal }));
+      const res = await patiently((abortSignal) => list({ prefix, limit: 1000, cursor, token: blobToken(), abortSignal }));
       for (const b of res.blobs) {
         blobUrlCache.set(b.pathname, b.url);
         out.push(b.pathname);
@@ -337,6 +363,7 @@ const blobRaw: RawAdapter = {
   async putFile(path, data, contentType) {
     const blob = await patiently((abortSignal) => put(path, data, {
       abortSignal,
+      token: blobToken(),
       access: blobAccess(),
       addRandomSuffix: false,
       allowOverwrite: true,
@@ -352,8 +379,30 @@ const blobRaw: RawAdapter = {
   },
 };
 
+/* ── Adapter: Datenbank (Datensätze in einer Tabelle, Dateien weiter im Blob) ──
+   Eine Datei steht zusätzlich als Zeile ohne Inhalt (raw = NULL) in der Tabelle. So finden Auskunft,
+   Konto löschen und das Leeren der Demo-Räume sie weiter über denselben Pfad. */
+
+const postgresRaw: RawAdapter = {
+  getRaw: dbGet,
+  putRaw: dbPut,
+  listPaths: dbPaths,
+  listRaw: dbContents,
+  swapRaw: dbSwap,
+  async deleteRaw(path) {
+    if ((await dbKind(path)) === "file" && blobConfigured()) await blobRaw.deleteRaw(path);
+    await dbDelete(path);
+  },
+  async putFile(path, data, contentType) {
+    if (!blobConfigured()) return null; // Aufrufer legt die Datei als Data-URL in den Datensatz
+    await dbMarkFile(path);
+    return blobRaw.putFile(path, data, contentType);
+  },
+};
+
 function rawAdapter(): RawAdapter {
   const backend = activeBackend();
+  if (backend === "postgres") return postgresRaw;
   return backend === "blob" ? blobRaw : backend === "file" ? fileRaw : memoryRaw;
 }
 
@@ -420,6 +469,9 @@ export async function deleteJson(path: string): Promise<void> {
 
 export async function listJson<T>(prefix: string): Promise<T[]> {
   const adapter = rawAdapter();
+  if (adapter.listRaw) {
+    return (await adapter.listRaw(prefix)).map((raw) => parseRaw<T>(raw).data).filter((d) => d !== null && d !== undefined) as T[];
+  }
   const paths = await adapter.listPaths(prefix);
   // Parallel statt nacheinander (Demo-/Listen-Performance, 11.12.2026):
   // jeder Datensatz ist ein eigener Roundtrip — sequenziell summierte
@@ -479,9 +531,15 @@ export async function updateJson<T>(
   return withPathLock(path, async () => {
     const adapter = rawAdapter();
     for (let attempt = 0; attempt < 6; attempt += 1) {
-      const { data, version } = parseRaw<T>(await adapter.getRaw(path));
+      const before = await adapter.getRaw(path);
+      const { data, version } = parseRaw<T>(before);
       const next = await fn(data);
       if (next === undefined) return data;
+      if (adapter.swapRaw) {
+        if (await adapter.swapRaw(path, before, withMeta(next, version + 1))) return next;
+        await sleep(15 * (attempt + 1));
+        continue;
+      }
       // Vor dem Schreiben erneut lesen: Hat jemand anderes (andere
       // Instanz) dazwischen geschrieben, nicht überschreiben, sondern
       // auf dem frischen Stand erneut anwenden.

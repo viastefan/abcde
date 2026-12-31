@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { APPSTORE_URL, PLAY_URL } from "@/lib/stores";
+import { APPSTORE_DA, APPSTORE_URL, PLAY_DA, PLAY_URL } from "@/lib/stores";
 import { useT } from "@/lib/i18n/client";
 
 export const AppleMark = ({ size = 20 }: { size?: number }) => (
@@ -19,19 +19,21 @@ export const PlayMark = ({ size = 20 }: { size?: number }) => (
   </svg>
 );
 
-/** Zwei Store-Knöpfe (eigene Gestaltung, schwarz mit Zeichen). */
-export default function StoreBadges({ className = "" }: { className?: string }) {
+/** Zwei Store-Knöpfe (eigene Gestaltung, schwarz mit Zeichen). Ohne Store-Adresse steht dort „Bald", ohne Link. `ganz`: für Stellen, die nur die fette Zeile zeigen (Seitenfuß). */
+export default function StoreBadges({ className = "", ganz = false }: { className?: string; ganz?: boolean }) {
   const { t } = useT();
+  const stores = [
+    { k: "apple", da: APPSTORE_DA, url: APPSTORE_URL, mark: <AppleMark size={22} /> },
+    { k: "play", da: PLAY_DA, url: PLAY_URL, mark: <PlayMark size={20} /> },
+  ] as const;
   return (
     <div className={`store-badges ${className}`}>
-      <Link href={APPSTORE_URL} className="store-badge" aria-label={`${t("site.stores.apple.s")} ${t("site.stores.apple.b")}`}>
-        <AppleMark size={22} />
-        <span><small>{t("site.stores.apple.s")}</small><b>{t("site.stores.apple.b")}</b></span>
-      </Link>
-      <Link href={PLAY_URL} className="store-badge" aria-label={`${t("site.stores.play.s")} ${t("site.stores.play.b")}`}>
-        <PlayMark size={20} />
-        <span><small>{t("site.stores.play.s")}</small><b>{t("site.stores.play.b")}</b></span>
-      </Link>
+      {stores.map(({ k, da, url, mark }) => {
+        const inhalt = !da && ganz ? <>{mark}<span><b>{t(`site.stores.bald.${k}`)}</b></span></> : <>{mark}<span><small>{t(da ? `site.stores.${k}.s` : `site.stores.${k}.bald`)}</small><b>{t(`site.stores.${k}.b`)}</b></span></>;
+        return da
+          ? <Link prefetch={false} key={k} href={url} className="store-badge" aria-label={`${t(`site.stores.${k}.s`)} ${t(`site.stores.${k}.b`)}`}>{inhalt}</Link>
+          : <span key={k} className="store-badge ist-bald">{inhalt}</span>;
+      })}
     </div>
   );
 }

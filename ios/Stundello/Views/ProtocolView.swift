@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // Protokoll der Firma (Stefan, 15.12.2026): alles, was passiert ist, als ein
 // Verlauf. Oben das Siegel der Prüfsummen-Kette, darunter Bereiche, Personen
@@ -39,6 +40,7 @@ struct ProtocolView: View {
     @State private var person = ""
     @State private var word = ""
     @State private var shown = false
+    @State private var sharing: ShareFile?
 
     private struct Area { var id: String; var name: String; var symbol: String; var color: Color }
     private var areas: [Area] {
@@ -80,6 +82,15 @@ struct ProtocolView: View {
         .scrollDismissesKeyboard(.immediately)
         .pageBackground()
         .pageTitle(T("Protokoll"))
+        .toolbar {
+            if !items.isEmpty {
+                HeadItem(.topBarTrailing) {
+                    Button { Haptics.tap(); if let u = ProtocolPaper.make(items: items, firm: state.company?.company?.name ?? "", ok: chain?.valid != false) { sharing = ShareFile(url: u) } } label: { HeadIcon("square.and.arrow.up") }
+                        .accessibilityLabel(T("Als PDF teilen"))
+                }
+            }
+        }
+        .sheet(item: $sharing) { ShareSheet(items: [$0.url]).presentationDetents([.medium, .large]) }
         .refreshable { await load() }
         .task(id: area + "|" + person + "|" + word) {
             if !word.isEmpty { try? await Task.sleep(nanoseconds: 300_000_000) }
@@ -158,10 +169,10 @@ struct ProtocolView: View {
     private func chip(_ t: String, on: Bool, symbol: String? = nil, color: Color = Palette.ink, _ go: @escaping () -> Void) -> some View {
         Button { Haptics.select(); withAnimation(.schifta) { go() } } label: {
             HStack(spacing: 7) {
-                if let symbol { Image(systemName: symbol).font(.mark(13, .bold)).foregroundStyle(on ? Palette.startGlyph : color) }
-                Text(t).font(.pt(16, .bold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
+                if let symbol { Image(systemName: symbol).font(.mark(13, .bold)).foregroundStyle(on ? Palette.pickedInk : color) }
+                Text(t).font(.pt(16, .bold)).foregroundStyle(on ? Palette.pickedInk : Palette.ink)
             }
-            .padding(.horizontal, 16).frame(height: 42).background(on ? Palette.calm : Palette.surface, in: Capsule())
+            .padding(.horizontal, 16).frame(height: 42).background(on ? Palette.picked : Palette.surface, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }
@@ -188,13 +199,18 @@ struct ProtocolView: View {
     private func row(_ e: ProtocolFeed.Item, last: Bool) -> some View {
         let a = look(e.area)
         return HStack(alignment: .top, spacing: 14) {
-            Image(systemName: a.symbol).font(.mark(15, .bold)).foregroundStyle(.white)
-                .frame(width: 38, height: 38).background(a.color.gradient, in: Circle())
-            VStack(alignment: .leading, spacing: 4) {
-                Text(e.text).font(Typo.strong).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-                Text(e.name + ", " + Fmt.time(iso: e.at)).font(Typo.small).foregroundStyle(Palette.soft)
+            // Ruhiger: Zeichen auf zarter Fläche statt buntem Kreis, Text in normaler Stärke, Uhrzeit rechts, Nummer klein darunter (Stefan, 30.12.2026, 03:49).
+            Image(systemName: a.symbol).font(.mark(14, .semibold)).foregroundStyle(a.color)
+                .frame(width: 34, height: 34).background(a.color.opacity(0.12), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(e.name).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                    Spacer(minLength: 4)
+                    Text(Fmt.time(iso: e.at)).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft)
+                }
+                Text(e.text).font(.pt(15, .regular)).foregroundStyle(Palette.ink).lineSpacing(2).fixedSize(horizontal: false, vertical: true).textMenu(e.text)
                 if let no = e.no, let seal = e.seal {
-                    Label(T("Nr. %d", no) + " · " + String(seal.prefix(6)), systemImage: "checkmark.seal.fill").font(.pt(14, .semibold)).monospaced().foregroundStyle(Palette.faint)
+                    Text(T("Nr. %d", no) + " · " + String(seal.prefix(6))).font(.pt(14, .medium)).monospaced().foregroundStyle(Palette.faint)
                 }
             }
             Spacer(minLength: 0)
@@ -238,5 +254,42 @@ struct ProtocolView: View {
         let have = Set(items.map(\.id))
         items += (r.items?.items ?? []).filter { !have.contains($0.id) }
         next = r.next
+    }
+}
+
+
+/// Das Protokoll als PDF, auf dem Gerät gesetzt: genau die Einträge, die gerade zu sehen sind (mit Filter und Suche).
+enum ProtocolPaper {
+    static func make(items: [ProtocolFeed.Item], firm: String, ok: Bool) -> URL? {
+        let page = CGRect(x: 0, y: 0, width: 595, height: 842), left: CGFloat = 48, width: CGFloat = 595 - 96
+        let head = UIFont.systemFont(ofSize: 20, weight: .bold), strong = UIFont.systemFont(ofSize: 10.5, weight: .semibold)
+        let plain = UIFont.systemFont(ofSize: 10.5, weight: .regular), small = UIFont.monospacedSystemFont(ofSize: 8.5, weight: .regular)
+        let ink = UIColor.black, soft = UIColor(white: 0.42, alpha: 1)
+        let day = DateFormatter(); day.locale = Locale.current; day.dateFormat = "EEEE, d. MMMM yyyy"
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Protokoll.pdf")
+        let renderer = UIGraphicsPDFRenderer(bounds: page)
+        do {
+            try renderer.writePDF(to: url) { ctx in
+                var y: CGFloat = 0, lastDay = ""
+                func draw(_ text: String, _ font: UIFont, _ color: UIColor, gap: CGFloat) {
+                    let attr: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: color]
+                    let box = (text as NSString).boundingRect(with: CGSize(width: width, height: 2000), options: [.usesLineFragmentOrigin], attributes: attr, context: nil)
+                    if y + box.height > 842 - 54 { ctx.beginPage(); y = 54 }
+                    (text as NSString).draw(with: CGRect(x: left, y: y, width: width, height: box.height + 2), options: [.usesLineFragmentOrigin], attributes: attr, context: nil)
+                    y += box.height + gap
+                }
+                ctx.beginPage(); y = 54
+                draw(T("Protokoll"), head, ink, gap: 4)
+                draw([firm, ok ? T("Lückenlos geprüft") : T("Hier stimmt etwas nicht"), T("%d Einträge", items.count)].filter { !$0.isEmpty }.joined(separator: " · "), plain, soft, gap: 16)
+                for e in items {
+                    let d = ISODate.parse(e.at).map { day.string(from: $0) } ?? ""
+                    if d != lastDay { lastDay = d; y += 6; draw(d, strong, ink, gap: 6) }
+                    draw(Fmt.time(iso: e.at) + "  " + e.name, strong, ink, gap: 1)
+                    draw(e.text, plain, ink, gap: 1)
+                    if let no = e.no, let seal = e.seal { draw(T("Nr. %d", no) + " · " + seal, small, soft, gap: 8) } else { y += 8 }
+                }
+            }
+            return url
+        } catch { return nil }
     }
 }

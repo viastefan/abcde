@@ -34,9 +34,11 @@ export function isDarkActive(mode: ThemeMode): boolean {
 export const SITE_THEME_KEY = "schifta-site-theme";
 const APP_PATHS = /^\/(app|login|register|einladung|demo-start|passwort-setzen)(\/|$)/;
 
-/** Anmelden trägt dasselbe Dunkel wie die App (Stefan, 16.12.2026): eine Wahl auf
- *  der Website gilt, sonst die der App bzw. des Geräts. Gleiche Regel in layout.tsx. */
+/** Anmelden und Registrieren sind immer hell (neue Seiten, Stefan, 31.12.2026). Gleiche Regel in layout.tsx. */
 const AUTH_PATHS = /^\/(login|register)(\/|$)/;
+
+/** Der neue Stil der Website ist nur hell gebaut (31.12.2026). Eine früher gewählte Ansicht (Dunkel, Company) gilt darum nur noch auf den Seiten im alten Stil. Gleiche Liste in layout.tsx. */
+const WAHL_PATHS = /^\/(r|anfragen|archiv|betreiber|pruefen|start2|verbinden|wunschliste)(\/|$)/;
 
 export function isSitePath(pathname: string): boolean {
   return !APP_PATHS.test(pathname);
@@ -47,6 +49,7 @@ export function isSitePath(pathname: string): boolean {
 export type SiteTheme = "hell" | "dunkel" | "company";
 
 export function getSiteTheme(): SiteTheme {
+  if (!WAHL_PATHS.test(window.location.pathname)) return "hell";
   try {
     const v = window.localStorage.getItem(SITE_THEME_KEY);
     return v === "dunkel" || v === "company" ? v : "hell";
@@ -57,12 +60,6 @@ export function getSiteTheme(): SiteTheme {
 
 export function isSiteDark(): boolean {
   return getSiteTheme() === "dunkel";
-}
-
-function isAuthDark(mode: ThemeMode): boolean {
-  let site: string | null = null;
-  try { site = window.localStorage.getItem(SITE_THEME_KEY); } catch { /* ohne Speicher gilt das Gerät */ }
-  return site ? site === "dunkel" : isDarkActive(mode);
 }
 
 export function setSiteTheme(theme: SiteTheme): void {
@@ -81,7 +78,7 @@ export function setSiteDark(dark: boolean): void {
 
 export function applyTheme(mode: ThemeMode): void {
   const path = window.location.pathname;
-  const dark = AUTH_PATHS.test(path) ? isAuthDark(mode) : isSitePath(path) ? isSiteDark() : isDarkActive(mode);
+  const dark = AUTH_PATHS.test(path) ? false : isSitePath(path) ? isSiteDark() : isDarkActive(mode);
   setSchemeNow(dark, isSitePath(path) && getSiteTheme() === "company");
   applyAccent(!isSitePath(path) && !AUTH_PATHS.test(path));
 }

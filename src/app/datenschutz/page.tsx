@@ -1,15 +1,14 @@
-import SeitenLd from "@/components/site/SeitenLd";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { PROVIDER } from "@/lib/anbieter";
-import { PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
-import SiteChat from "@/components/SiteChat";
+import { Kopf, Mehr, Seite, seite as s } from "@/components/neu/Seite";
+import { anker, Lesen } from "@/components/neu/Lesen";
+import SeitenLd from "@/components/site/SeitenLd";
 
 export const metadata: Metadata = {
   title: `Datenschutz — ${BRAND.name}`,
   description:
-    "Wie Stundello mit deinen Daten umgeht: was gespeichert wird, wo es liegt (Frankfurt oder Nürnberg, EU), wofür es genutzt wird und wie du alles einsiehst, herunterlädst oder löschst.",
+    "Wie Stundello mit deinen Daten umgeht: was gespeichert wird, wo es liegt (Frankfurt, EU), wofür es genutzt wird und wie du alles einsiehst, herunterlädst oder löschst.",
   alternates: { canonical: "/datenschutz" },
   robots: { index: true, follow: true },
 };
@@ -22,8 +21,7 @@ export const metadata: Metadata = {
  * Ergänzt am 23.12.2026 (Stefan: „alles rein, was ich brauche"): Verantwortlicher mit Anschrift, Website und
  * Kontakt (Chat, Formular, WhatsApp, Herkunft des Besuchs), Anmeldung mit Google und Apple, Nellos Stimme
  * (ElevenLabs), Bezahlung im Einzelnen, Länder der Dienstleister, Sicherheit, Widerruf und Widerspruch,
- * Änderungen. Der Anbieter für den Speicher in Nürnberg ist die Enjyn Gruppe mit ihrer Hosting-Marke Nytrix
- * (Stefan, 23.12.2026; Firmenangaben laut enjyn.de: Inhaber Ramon Dehner, Bahnhofstraße 15, 84079 Bruckberg).
+ * Änderungen. Speicher: Datensätze bei Supabase, Dateien bei Vercel Blob, beides Frankfurt; gilt erst mit SCHIFTA_DATA_BACKEND=postgres (Stefan, 28.12.2026: bei Enjyn in Nürnberg läuft nichts).
  */
 type Section = { title: string; paragraphs: string[]; list?: [string, string][] };
 const sections: Section[] = [
@@ -42,6 +40,7 @@ const sections: Section[] = [
       ["Anmeldung", "Per Code an deine E-Mail-Adresse oder mit Google oder Apple. Von Google und Apple bekommen wir dabei deine E-Mail-Adresse und, wenn du ihn freigibst, deinen Namen. Dein Passwort dort sehen wir nie."],
       ["Chat", "Nachrichten und Anhänge, wen du blockiert hast und Meldungen mit Wortlaut, Grund und deinem Namen. Eine Meldung sieht deine Leitung. Betrifft sie die einzige Leitung, sieht sie das Stundello-Team."],
       ["Arbeit", "Zeiten, Pausen, Fahrten, Pläne, Aufgaben, Abwesenheiten und Verfügbarkeit. Je nach Firma auch Stundenlohn, Löhne, Verträge und Vertragsänderungen mit deiner Antwort."],
+      ["Lohndaten", "Nutzt deine Firma das: Geburtsdatum, Anschrift, Krankenkasse, Sozialversicherungsnummer, Steuer-ID, IBAN, ob du noch woanders arbeitest und deine Bestätigung zum Ausweis. Das liegt verschlüsselt. Sehen können es nur du und deine Leitung, und jedes Öffnen durch die Leitung steht im Protokoll. Deine Firma gibt es an ihr Lohnbüro. An ein Sprachmodell oder eine verbundene KI geht davon nichts. Verlässt du die Firma, löscht sie es, sobald sie es nicht mehr aufbewahren muss."],
       ["Abwesenheit", "Bei einer Krankmeldung nur, dass und wie lange du fehlst. Trag bitte keine Diagnose ein."],
       ["Unfall", "Meldest du einen Unfall: Zeit, Ort, Hergang, Verletzung, Versorgung, Zeugen und Fotos. Das sehen nur du und deine Leitung."],
       ["Standort", "Beim Start und Ende einer Schicht und wenn du ihn selbst teilst."],
@@ -50,6 +49,15 @@ const sections: Section[] = [
       ["Abnahme", "Wer eine Aufgabe abgegeben und wer sie abgenommen hat, mit Sternen, Rückmeldung und Punkten."],
       ["Firma", "Objekte, Kunden, Ansprechpartner, Geräte, Material, Angebote, Rechnungen und Schlüssel."],
       ["Technik", "IP-Adresse und Zeitpunkt deiner Zugriffe beim Hosting, zum Schutz vor Missbrauch und zur Fehlersuche."],
+    ],
+  },
+  {
+    title: "Raum-Schild gescannt",
+    paragraphs: [
+      "An manchen Türen hängt ein Schild mit einem QR-Code. Scannst du es, siehst du den Raum, die Reinigungsfirma und, wenn sie das eingeschaltet hat, den Tag der letzten Reinigung. Namen und Uhrzeiten zeigt die Seite nicht. Dafür brauchst du kein Konto.",
+      "Meldest du etwas, speichern wir die Art der Meldung, deinen Text und dein Foto für die Reinigungsfirma. Ort und Gerätedaten entfernen wir aus dem Foto. Deinen Namen fragen wir nicht. Verantwortlich ist die Reinigungsfirma, wir verarbeiten die Meldung in ihrem Auftrag. Bitte fotografiere keine Personen.",
+      "Gibst du Sterne, speichern wir die Zahl, deine Auswahl und deinen Satz zu diesem Raum, ohne Namen und höchstens 13 Monate. Bewertet wird der Raum, keine Person. Nur die Reinigungsfirma sieht das.",
+      "Damit niemand das Schild missbraucht, zählen wir Meldungen und Bewertungen je Anschluss für höchstens einen Tag, gespeichert nur als Prüfwert statt der IP-Adresse. Den Stand deiner letzten Meldung merkt sich dein Browser, nicht wir.",
     ],
   },
   {
@@ -86,8 +94,8 @@ const sections: Section[] = [
     title: "Marktplatz",
     paragraphs: [
       "Dein Profil auf dem Marktplatz ist freiwillig: Ort, Umkreis, Arbeiten, Erfahrung, Sprachen, Ausrüstung, freie Tage und Wunschlohn. Firmen sehen es, wenn du dich auf einen Auftrag meldest. Erlaubst du „Betriebe dürfen mich finden“, sehen sie auch beim Suchen deinen Vornamen mit Anfangsbuchstabe, Ort, Entfernung, Arbeiten, Erfahrung, Sprachen und Sterne, aber keine E-Mail, keinen Nachnamen und kein Foto. Das schaltest du im Profil jederzeit ab. Die genaue Adresse eines Auftrags siehst du erst nach der Zusage.",
-      "Willst du Aufträge annehmen, fragen wir einmal Name, Geburtsdatum, Anschrift, Steuernummer, Steuer-ID, Versicherung und deine Gewerbeanmeldung ab. Das liegt verschlüsselt bei uns. Firmen sehen davon nur, dass du freigeschaltet bist, und nach einer Zusage Name und Anschrift in der Auftragsbestätigung. Verlangt das Gesetz eine Meldung an die Finanzverwaltung, geben wir die nötigen Angaben und Umsätze weiter.",
-      "Zu jeder Zusage speichern wir einen Beleg: wer, was, wann, zu welchem Preis und was beide Seiten bestätigt haben.",
+      "Willst du Aufträge annehmen, fragen wir einmal Name, Geburtsdatum, Anschrift, Steuernummer, Steuer-ID, Versicherung und deine Gewerbeanmeldung ab. Das liegt verschlüsselt bei uns. Firmen sehen davon nur, dass du freigeschaltet bist, und nach einer Zusage Name und Anschrift in der Auftragsbestätigung. Die Freischaltung gilt ein Jahr, danach bestätigst du deine Angaben neu. Verlangt das Plattformen-Steuertransparenzgesetz eine Meldung, geben wir Name, Anschrift, Geburtsdatum, Steuernummern sowie Zahl und Summe deiner Aufträge je Quartal an das Bundeszentralamt für Steuern. Du bekommst vorher Bescheid.",
+      "Zu jeder Zusage speichern wir einen Beleg: wer, was, wann, zu welchem Preis und was beide Seiten bestätigt haben. Deine Steuerangaben liegen verschlüsselt dabei, der Betrieb sieht sie nicht. Wir zählen auch, an wie vielen Tagen du in 90 Tagen für denselben Betrieb arbeitest. Werden es viele, warnen wir euch beide, danach stoppen wir weitere Zusagen.",
       "Du kannst Aufträge und Personen melden und blockieren. Eine Meldung mit Grund, den letzten Nachrichten und deinem Namen geht an das Stundello-Team, nicht an die gemeldete Seite.",
       "Die Prozentzahl zeigt, wie gut Auftrag und Profil zusammenpassen. Sie rechnet mit Entfernung, Arbeit, Zeit, Lohn und Erfahrung. Sie sortiert nur vor, die Entscheidung trifft immer ein Mensch.",
     ],
@@ -97,7 +105,7 @@ const sections: Section[] = [
     paragraphs: ["Wir nutzen deine Daten nicht für Werbung und verkaufen sie nicht."],
     list: [
       ["Vertrag", "Konto, Anmeldung, Zeiterfassung, Planung, Chat, Marktplatz, Bezahlung und Antworten auf deine Anfragen (Art. 6 Abs. 1 b DSGVO)."],
-      ["Gesetz", "Aufbewahrung von Arbeitszeiten, Löhnen und Rechnungen (Art. 6 Abs. 1 c DSGVO)."],
+      ["Gesetz", "Aufbewahrung von Arbeitszeiten, Löhnen und Rechnungen, steuerliche Meldung zum Marktplatz (Art. 6 Abs. 1 c DSGVO)."],
       ["Einwilligung", "Sprachmodell für Nello, Live-Standort, Push, Website-Statistik und Newsletter (Art. 6 Abs. 1 a DSGVO). Du kannst sie jederzeit widerrufen."],
       ["Berechtigtes Interesse", "Sicherheit, Schutz vor Missbrauch, Fehlersuche und die Frage, über welchen Weg Anmeldungen und Anfragen zu uns kommen (Art. 6 Abs. 1 f DSGVO). Dem kannst du widersprechen."],
     ],
@@ -105,14 +113,15 @@ const sections: Section[] = [
   {
     title: "Wer Daten für uns verarbeitet",
     paragraphs: [
-      "Daten und Dateien liegen in Deutschland: in Frankfurt am Main oder Nürnberg. Einige Dienste sitzen in den USA oder können von dort zugreifen. Grundlage dafür sind der Datenschutzrahmen EU-USA oder die Standardvertragsklauseln der EU.",
+      "Daten und Dateien liegen in Frankfurt am Main: die Daten bei Supabase, Fotos und Dokumente bei Vercel. Supabase sitzt in Singapur und den USA, Vercel in den USA. Beide können von dort zugreifen. Auch andere Dienste sitzen in den USA oder können von dort zugreifen. Grundlage dafür sind der Datenschutzrahmen EU-USA oder die Standardvertragsklauseln der EU.",
     ],
     list: [
-      ["Vercel (USA)", "Hosting, Speicher in Frankfurt am Main, Weiterleitung an das Sprachmodell und, mit deiner Zustimmung, Website-Statistik."],
-      ["Enjyn Gruppe, Nytrix Hosting (Deutschland)", "Hosting und Speicher auf Servern in Nürnberg. Sitz in Bruckberg, Bayern."],
+      ["Supabase (Singapur, USA)", "Datenbank in Frankfurt am Main."],
+      ["Vercel (USA)", "Hosting, Speicher für Fotos und Dokumente in Frankfurt am Main, Weiterleitung an das Sprachmodell und, mit deiner Zustimmung, Website-Statistik."],
       ["Anthropic (USA)", "Sprachmodell für Nello, nur mit deiner Erlaubnis."],
       ["ElevenLabs (USA)", "Nellos Stimme beim Vorlesen, wenn sie eingerichtet ist. Übertragen wird nur der Text, der vorgelesen wird."],
-      ["Resend (USA)", "Versand von Anmelde-Codes, Einladungen, Berichten und deinen Anfragen an uns per E-Mail und, mit deiner Einwilligung, des Newsletters."],
+      ["Resend (USA)", "Versand von Anmelde-Codes, Einladungen, Berichten, deinen Anfragen an uns, unserer Bestätigung und Antwort per E-Mail und, mit deiner Einwilligung, des Newsletters."],
+      ["IONOS (Deutschland)", "Unser E-Mail-Postfach. Schreibst du uns eine Mail, liegt sie dort."],
       ["Stripe (Irland, USA)", "Bezahlung der Tarife. Stripe bekommt Firmenname, E-Mail-Adresse, Tarif und die Rechnungsanschrift, die du dort einträgst. Kartendaten gehen direkt an Stripe, wir sehen sie nicht."],
       ["Google (Irland, USA)", "Karten und Ortssuche, und die Anmeldung, wenn du „Mit Google“ wählst. Beim Laden einer Karte erfährt Google deine IP-Adresse. Auf der Website lädt die echte Karte erst, wenn du auf „Echte Karte laden“ klickst."],
       ["OpenStreetMap und Photon", "Kartenbilder und Adress-Suche."],
@@ -143,8 +152,10 @@ const sections: Section[] = [
     title: "Wie lange",
     paragraphs: [
       "Wir speichern deine Daten, solange dein Konto besteht. Löschst du es, sind Konto, Profilbild, Hinweise, Marktplatz-Profil und Push-Kennungen sofort weg. Was du im Team-Chat geschrieben hast, bleibt für die anderen sichtbar.",
+      "Belege zu Marktplatz-Aufträgen mit den Steuerangaben bleiben zehn Jahre, soweit das Gesetz es verlangt, auch wenn du dein Konto löschst.",
       "Arbeitszeiten für eine Firma bleiben bei der Firma, solange das Gesetz es verlangt: nach dem Mindestlohngesetz zwei Jahre, für Steuer und Lohn länger. Löscht ein Inhaber seine Firma, erledigen wir das innerhalb von 30 Tagen. Bis dahin lässt es sich zurücknehmen.",
       "Anfragen über Chat, Formular oder WhatsApp behalten wir, solange wir sie für die Antwort und das weitere Gespräch brauchen. Du kannst jederzeit verlangen, dass wir sie löschen.",
+      "Gelöschtes bleibt noch etwa 30 Tage in unserer Sicherung. Sie ist verschlüsselt und dient nur dazu, Daten nach einem Ausfall wiederherzustellen. Danach verschwindet es auch dort.",
     ],
   },
   {
@@ -158,6 +169,8 @@ const sections: Section[] = [
     title: "Sicherheit",
     paragraphs: [
       "Die Verbindung zu Stundello ist immer verschlüsselt. Wer was sieht, regeln Rollen. Die Angaben für den Marktplatz liegen zusätzlich verschlüsselt bei uns. Das Arbeitsprotokoll ist gegen nachträgliche Änderungen gesichert, wie auf der Seite Sicherheit beschrieben.",
+      "Damit bei einem Ausfall nichts verloren geht, sichern wir Daten und Dateien täglich. Die Kopie liegt verschlüsselt auf einem Gerät des Verantwortlichen, getrennt von Supabase und Vercel.",
+      "Als Betreiber sehen wir, welche Konten und Firmen es gibt, wann sie angelegt wurden und ob unsere Mails rausgehen. Dieser Bereich öffnet sich nur mit einem zweiten Schutz, und jeder Blick hinein wird protokolliert. Passwörter, Codes, Lohn- und Gesundheitsdaten zeigt er nicht.",
     ],
   },
   {
@@ -180,55 +193,21 @@ const sections: Section[] = [
 
 export default function DatenschutzPage() {
   return (
-    <div className={siteScopeClass}>
-      <SiteHeader />
-    <main className="legal-main mx-auto w-full max-w-3xl px-4 sm:px-6">
-        <SeitenLd pfad="/datenschutz" name="Datenschutz" />
-
-      <PageHero
-        title="Datenschutz"
-        text="Was Stundello speichert, wo es liegt und wofür es genutzt wird. Stand: 26. Dezember 2026."
-      />
-
-      <section className="mt-10 w-full sm:mt-14">
-        {sections.map((s) => (
-          <article key={s.title} className="py-8 first:pt-0">
-            <h2 className="text-2xl font-bold tracking-tight">{s.title}</h2>
-            {s.paragraphs.map((p, i) => (
-              <p key={i} className="mt-3 text-[16px] leading-[1.65] text-soft">
-                {p}
-              </p>
-            ))}
-            {s.list && (
-              <dl className="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-[11rem_1fr]">
-                {s.list.map(([k, v]) => (
-                  <div key={k} className="sm:contents">
-                    <dt className="text-[16px] font-bold leading-[1.65]">{k}</dt>
-                    <dd className="text-[16px] leading-[1.65] text-soft">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </article>
-        ))}
-        <p className="mt-4 text-[15px] leading-[1.6] text-soft">
-          Mehr zur Prüfsicherheit:{" "}
-          <Link href="/sicherheit" className="font-semibold text-primary transition hover:text-primary/75">
-            So bleibt dein Nachweis fälschungssicher →
-          </Link>
-          <br />
-          Konto loswerden:{" "}
-          <Link href="/konto-loeschen" className="font-semibold text-primary transition hover:text-primary/75">
-            So löschst du dein Konto →
-          </Link>
-        </p>
+    <Seite schluss={false}>
+      <SeitenLd pfad="/datenschutz" name="Datenschutz" />
+      <Kopf h1="Datenschutz" satz="Was Stundello speichert, wo es liegt und wofür es genutzt wird. Stand: 30. Dezember 2026." />
+      <section className={s.text}>
+        <Lesen kapitel={sections.map((x) => ({ id: anker(x.title), h: x.title }))}>
+          {sections.map((x) => (
+            <section key={x.title} id={anker(x.title)}>
+              {x.title.startsWith("Raum-Schild") && <span id="raum-schild" className={s.sprung} />}<h2>{x.title}</h2>
+              {x.paragraphs.map((p) => <p key={p}>{p}</p>)}
+              {x.list && <dl>{x.list.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+            </section>
+          ))}
+          <Mehr links={[["/sicherheit", "So bleibt dein Nachweis fälschungssicher"], ["/konto-loeschen", "So löschst du dein Konto"]]} />
+        </Lesen>
       </section>
-
-      <div className="mt-20">
-        <SiteFooter />
-      </div>
-    </main>
-    <SiteChat />
-    </div>
+    </Seite>
   );
 }

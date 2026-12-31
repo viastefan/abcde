@@ -10,6 +10,12 @@ struct MiniSearch: View {
     @State private var query = ""
     @State private var openTask: String?
     @FocusState private var focused: Bool
+    @StateObject private var talk = AvenDictation()
+    @State private var voice = false
+    /// Auftraggeber: ihre Kontrollen und Dokumente, erst beim Öffnen der Suche geholt.
+    @State private var checks: [InspectionRow] = []
+    @State private var docs: [DocRow] = []
+    private var isClient: Bool { state.lens == .client }
 
     private enum Lead { case symbol(String), site(String), person(String, String?) }
 
@@ -23,6 +29,42 @@ struct MiniSearch: View {
     }
 
     private var q: String { query.trimmingCharacters(in: .whitespaces).lowercased() }
+
+    private func jump(_ target: NoteTarget) {
+        close()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { state.noteTarget = target }
+    }
+
+    /// Auftraggeber sehen nur ihre drei Reiter, Kontrollen und Dokumente.
+    private var clientSections: [Hit] {
+        let list: [(String, String, String, () -> Void)] = [
+            (T("Objekte"), "building.2.fill", "objekt ort adresse standort", { close(); state.selectedTab = 0 }),
+            (T("Eingang"), "tray.fill", "nachrichten hinweise postfach mitteilung", { close(); state.selectedTab = 1 }),
+            (T("Kontrollen"), "checkmark.shield", "kontrolle prüfung sauberkeit mangel", { jump(.inspections) }),
+            (T("Dokumente"), "doc", "dokument bericht rechnung vertrag", { jump(.documents) }),
+            (T("Einstellungen"), "gearshape", "einstellungen hilfe profil datenschutz abmelden darstellung sprache", { close(); state.selectedTab = 2 }),
+        ]
+        return list.filter { q.isEmpty || $0.0.lowercased().contains(q) || $0.2.contains(q) }
+            .map { s in Hit(id: "c-" + s.0, lead: .symbol(s.1), title: s.0, sub: nil, run: s.3) }
+    }
+
+    private var checkHits: [Hit] {
+        guard isClient, !q.isEmpty else { return [] }
+        return checks.filter { ($0.site ?? "").lowercased().contains(q) || ($0.note ?? "").lowercased().contains(q) || ($0.areas ?? []).contains { ($0.label ?? "").lowercased().contains(q) } }.prefix(4)
+            .map { c in Hit(id: "k-" + c.id, lead: .site(c.site ?? ""), title: c.site ?? T("Kontrolle"), sub: ISODate.parse(c.at ?? "").map { Fmt.dayShort($0) }, run: { jump(.inspections) }) }
+    }
+
+    private var docHits: [Hit] {
+        guard isClient, !q.isEmpty else { return [] }
+        return docs.filter { ($0.title ?? "").lowercased().contains(q) || ($0.fileName ?? "").lowercased().contains(q) }.prefix(4)
+            .map { d in Hit(id: "d-" + d.id, lead: .symbol("doc"), title: d.title ?? d.fileName ?? T("Dokument"), sub: d.siteName, run: { jump(.documents) }) }
+    }
+
+    private func loadClient() async {
+        guard isClient else { return }
+        if let r: InspectionsResponse = try? await state.api.get("api/inspections") { checks = r.inspections?.items ?? [] }
+        if let r: DocsResponse = try? await state.api.get("api/documents") { docs = r.documents?.items ?? [] }
+    }
 
     private func go(_ r: HomeRoute) { close(); if r == .plan { state.openPlan() } else { state.selectedTab = 0; state.homeRoute = r } }
 
@@ -73,17 +115,21 @@ struct MiniSearch: View {
     private var siteHits: [Hit] {
         guard !q.isEmpty else { return [] }
         return state.sites.filter { $0.name.lowercased().contains(q) || ($0.addressLine ?? "").lowercased().contains(q) }.prefix(4)
-            .map { s in Hit(id: "o-" + s.name, lead: .site(s.name), title: s.name, sub: s.addressLine, run: { go(.sites) }) }
+            .map { s in Hit(id: "o-" + s.name, lead: .site(s.name), title: s.name, sub: s.addressLine, run: { if isClient { close(); state.selectedTab = 0 } else { go(.sites) } }) }
     }
 
     private var peopleHits: [Hit] {
         guard !q.isEmpty else { return [] }
-        return (state.company?.members?.items ?? []).filter { $0.displayName.lowercased().contains(q) || $0.email.lowercased().contains(q) }.prefix(4)
+        // Auftraggeber finden aus dem Team nur die Leitung.
+        return (state.company?.members?.items ?? []).filter { !isClient || $0.email.lowercased() == state.leadPerson?.email }.filter { $0.displayName.lowercased().contains(q) || $0.email.lowercased().contains(q) }.prefix(4)
             .map { m in Hit(id: "m-" + m.email, lead: .person(m.displayName, m.email), title: m.displayName, sub: m.email, run: { close(); state.openChat() }) }
     }
 
     private var groups: [(String, [Hit])] {
-        [(T("Aufgaben"), taskHits), (T("Objekte"), siteHits), (T("Personen"), peopleHits), (T("Bereiche"), Array(sections.prefix(q.isEmpty ? 4 : 8)))]
+        if isClient {
+            return [(T("Objekte"), siteHits), (T("Kontrollen"), checkHits), (T("Dokumente"), docHits), (T("Personen"), peopleHits), (T("Bereiche"), clientSections)].filter { !$0.1.isEmpty }
+        }
+        return [(T("Aufgaben"), taskHits), (T("Objekte"), siteHits), (T("Personen"), peopleHits), (T("Bereiche"), Array(sections.prefix(q.isEmpty ? 4 : 8)))]
             .filter { !$0.1.isEmpty }
     }
 
@@ -122,6 +168,7 @@ struct MiniSearch: View {
         }
         .animation(.schifta, value: open)
         .animation(.snappy(duration: 0.22), value: query)
+        .task(id: open) { if open { await loadClient() } }
         .sheet(item: Binding(get: { openTask.map { IdBox(id: $0) } }, set: { openTask = $0?.id })) { box in
             NavigationStack { TaskDetailView(taskId: box.id) }
                 .schiftaSheet()
@@ -134,8 +181,21 @@ struct MiniSearch: View {
     private var results: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 4) {
-                if groups.isEmpty {
-                    Text(T("Nichts gefunden für „%@“", query)).font(Typo.body).foregroundStyle(Palette.soft).padding(16)
+                // Oben stehen sinnvolle Fragen an Nello, passend zu dem, was getippt ist. Nur Buchstaben wie „St" stehen dort nicht
+                // mehr als Frage (Stefan, 31.12.2026, 01:06). Ein ganzer Satz bleibt, wie er ist.
+                ForEach(nelloIdeas, id: \.self) { idea in
+                    Button { Haptics.tap(); ask(idea) } label: {
+                        HStack(spacing: 12) {
+                            AvenIris(size: 30, mood: .idle, morphs: false).frame(width: 40, height: 40)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(T("Nello fragen")).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
+                                Text(idea).font(.pt(16, .semibold)).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
+                            }
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.horizontal, 16).padding(.vertical, 8).contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressStyle())
                 }
                 ForEach(groups, id: \.0) { g in
                     Text(g.0).font(.pt(14, .heavy)).foregroundStyle(Palette.faint)
@@ -194,15 +254,80 @@ struct MiniSearch: View {
     }
 
     private var input: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "magnifyingglass").font(.mark(15, .bold)).foregroundStyle(Palette.soft)
-            TextField(T("Aufgaben, Objekte, Personen …"), text: $query).focused($focused).submitLabel(.search)
-                .font(.pt(17, .semibold))
-                .onSubmit { groups.first?.1.first?.run() }
-            if !query.isEmpty { Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.faint) }.accessibilityLabel(T("Löschen")) }
+        HStack(alignment: .bottom, spacing: 10) {
+            // Suche und Nello in einem Feld: vorne die Kugel statt der Lupe. Steht nichts da, öffnet sie das Gespräch mit Nello
+            // (Stefan, 30.12.2026, 20:09); mit Text geht die Eingabe als Frage an Nello.
+            Button { Haptics.tap(); if q.isEmpty { speak() } else { askNello() } } label: { AvenIris(size: 26, mood: talk.on ? .listening : q.isEmpty ? .idle : .thinking, morphs: false).frame(width: 30, height: 30).contentShape(Circle()) }
+                .buttonStyle(PressStyle()).accessibilityLabel(q.isEmpty ? T("Mit Nello sprechen") : T("Nello fragen")).padding(.bottom, 10)
+            // Das Feld wächst mit dem Text, höchstens vier Zeilen.
+            TextField(T("Suchen oder Nello fragen"), text: $query, axis: .vertical).lineLimit(1...4).focused($focused).submitLabel(.search)
+                .font(.pt(17, .semibold)).padding(.vertical, 13)
+                .onChange(of: query) { _, now in
+                    // Mehrzeilig gibt es kein „Senden": der Zeilenumbruch ist das Senden.
+                    guard now.contains("\n") else { return }
+                    query = now.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespaces)
+                    submit()
+                }
+            if !query.isEmpty && !talk.on { Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.faint).frame(width: 30, height: 30) }.accessibilityLabel(T("Löschen")).padding(.bottom, 10) }
+            // Live hineinsprechen: der Text läuft im Feld mit.
+            Button { Haptics.tap(); dictate() } label: {
+                Image(systemName: talk.on ? "stop.fill" : "mic.fill").font(.mark(15, .bold))
+                    .foregroundStyle(talk.on ? Palette.startGlyph : Palette.ink)
+                    .frame(width: 34, height: 34).background(talk.on ? AnyShapeStyle(Palette.calm) : AnyShapeStyle(Palette.fill), in: Circle())
+                    .scaleEffect(talk.on ? 1 + min(0.14, talk.level * 0.2) : 1).animation(.easeOut(duration: 0.15), value: talk.level)
+            }
+            .buttonStyle(PressStyle()).accessibilityLabel(talk.on ? T("Lieber tippen") : T("Sprechen")).padding(.bottom, 8)
         }
-        .padding(.horizontal, 17).frame(height: 50)
-        .modifier(GlassSurface(shape: Capsule()))
+        .padding(.leading, 17).padding(.trailing, 9).frame(minHeight: 50)
+        .modifier(GlassSurface(shape: RoundedRectangle(cornerRadius: 25, style: .continuous)))
+        .animation(.schifta, value: query.count > 30)
+        .fullScreenCover(isPresented: $voice) { AvenVoiceView().environmentObject(state).preferredColorScheme(state.theme.scheme) }
+        .onDisappear { talk.stop() }
+    }
+
+    private func submit() {
+        talk.stop()
+        if let hit = groups.first?.1.first, !looksLikeAsk { hit.run() } else { askNello() }
+    }
+    private func dictate() {
+        if talk.on { talk.stop(); return }
+        talk.start(from: query, hints: state.sites.map(\.name)) { query = $0 } send: { submit() }
+    }
+    /// Das Gespräch mit Nello: die Suche schließt, die Kugel steht groß in der Mitte.
+    private func speak() {
+        talk.stop()
+        focused = false
+        voice = true
+    }
+
+    /// Fragen an Nello aus dem Getippten: ein ganzer Satz so, wie er dasteht; bei wenigen Buchstaben Vorschläge aus den Treffern
+    /// (Person, Objekt) und aus den häufigsten Fragen. Höchstens drei.
+    private var nelloIdeas: [String] {
+        let typed = query.trimmingCharacters(in: .whitespaces)
+        guard !typed.isEmpty, !isClient else { return typed.isEmpty ? [] : [typed] }
+        if looksLikeAsk { return [typed] }
+        var out: [String] = []
+        if let p = peopleHits.first?.title.components(separatedBy: " ").first, !p.isEmpty { out.append(T("Wann arbeitet %@ als Nächstes?", p)) }
+        if let o = siteHits.first?.title { out.append(T("Was ist offen in %@?", o)) }
+        let common: [(String, String)] = [
+            ("stunden", T("Wie viele Stunden habe ich diesen Monat?")), ("urlaub", T("Wie viele Urlaubstage habe ich noch?")),
+            ("aufgaben", T("Welche Aufgaben sind offen?")), ("plan", T("Was steht diese Woche im Plan?")),
+            ("wer", T("Wer arbeitet heute wo?")), ("heute", T("Wer arbeitet heute wo?")), ("material", T("Was fehlt an Material?")),
+        ]
+        if q.count >= 2 { for (key, ask) in common where key.hasPrefix(q) || q.hasPrefix(key) { if !out.contains(ask) { out.append(ask) } } }
+        return Array(out.prefix(3))
+    }
+    private func ask(_ text: String) {
+        close()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { AvenGate.shared.ask(text) }
+    }
+
+    /// Ein ganzer Satz oder eine Frage ist für Nello, ein Wort für die Suche.
+    private var looksLikeAsk: Bool { q.contains("?") || q.split(separator: " ").count >= 3 }
+    private func askNello() {
+        let text = query.trimmingCharacters(in: .whitespaces)
+        close()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { if text.isEmpty { AvenGate.shared.open = true } else { AvenGate.shared.ask(text) } }
     }
 
     private func close() {

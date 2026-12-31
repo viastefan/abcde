@@ -1,12 +1,12 @@
 #if DEBUG
 import SwiftUI
 
-// Ganze Seiten für den Prüfstand (26.12.2026): `-szene 30` bis `72`. Alles Beispieldaten auf dem Gerät, keine Anfrage verlässt die App.
+// Ganze Seiten für den Prüfstand (26.12.2026): `-szene 30` bis `80`. Alles Beispieldaten auf dem Gerät, keine Anfrage verlässt die App.
 // Mit `-lang` steht die Seite doppelt so lang auf halber Größe da, dann passt auch das untere Ende ins Bild.
 
 enum SzenenSeiten {
-    static let nummern = 30...72
-    static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71].contains(nr) }
+    static let nummern = 30...80
+    static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71, 74, 75].contains(nr) }
 
     @MainActor @ViewBuilder
     static func seite(_ nr: Int, _ state: AppState) -> some View {
@@ -32,11 +32,19 @@ enum SzenenSeiten {
         case 47, 48, 49, 50: OnboardingView(startPage: nr == 47 ? 0 : nr == 48 ? 1 : nr == 49 ? 3 : 5) {}
         case 52: Blatt { AnnounceSheet(sites: [.init(name: "Praxis Dr. Sommer", count: 2), .init(name: "Büro am Stadtpark", count: 1)], people: personen.map { .init(name: $0.0, email: $0.1) }) {}.presentationDetents(Metrics.tall).schiftaSheet() }
         case 53: Blatt { CalendarNewEntrySheet(date: Date().addingTimeInterval(62 * 86_400), members: kalender, presetSite: "Praxis Dr. Sommer") {}.presentationDetents(Metrics.tall).schiftaSheet() }
+        case 80: Blatt { CalendarNewEntrySheet(date: Date().addingTimeInterval(86_400), members: kalender, presetSite: "Praxis Dr. Sommer", hints: ["Lena Hofer ist am \(tag(1)) als nicht verfügbar eingetragen."]) {}.presentationDetents(Metrics.tall).schiftaSheet() }
         case 54: NavigationStack { ScrollView { VStack(alignment: .leading, spacing: 34) {
             DayWagesCard(home: true, team: uebersicht)
             VStack(alignment: .leading, spacing: Metrics.headingGap) { Text(T("Heute geplant")).sectionHead(); PlannedDayCard(own: eigenerTag, team: uebersicht) }
         }.padding(20) }.pageBackground() }
         case 72: NavigationStack { MarketView() }
+        case 73, 74: NavigationStack { StaffView() }
+        case 75: Blatt { RoomSignSheet(code: "BEISPIEL22").presentationDetents(Metrics.tall).schiftaSheet() }
+        case 76: Blatt { RoomSignsSheet(site: "Praxis Dr. Sommer").presentationDetents(Metrics.tall).schiftaSheet() }
+        case 77: AvenAskSheet()
+        case 78: AvenAskSheet(sample: Szenen.schalter("-laden") ? Array(gespraech.suffix(2)) : gespraech)
+        case 79: Blatt { InviteSheet().schiftaSheet() }
+        case 81: NavigationStack { RatingsNativeView() }
         case 55: Blatt { FaceSheet().presentationDetents(Metrics.tall).schiftaSheet() }
         case 56: Blatt { AvatarStudio(make: AvatarLists.start) { _ in }.presentationDetents(Metrics.tall).schiftaSheet() }
         case 57: Abgleich()
@@ -49,8 +57,8 @@ enum SzenenSeiten {
         case 68:
             Blatt { ScrollView { HintCard(rows: [(T("Zugang"), "Schlüssel im Tresor am Empfang, Hintereingang nutzen."), (T("Material"), "Desinfektionsmittel im Abstellraum links."), (T("Wichtig"), "Alarm vor dem Öffnen ausschalten.")]).padding(20).padding(.top, 20) }
                 .sheetGround().presentationDetents(Metrics.tall).schiftaSheet() }
-        case 69: Blatt { ProfileCard(name: "Lena Hofer", industry: "Reinigung") { _ in ProfileCardKey(symbol: "bubble.left", title: T("Nachricht")); ProfileCardKey(symbol: "phone") }
-                .padding(20).padding(.top, 14).sheetGround().presentationDetents([.height(480)]).schiftaSheet() }
+        case 69: Blatt { ProfileCard(name: "Lena Hofer") { _ in ProfileCardKey(symbol: "bubble.left", title: T("Nachricht")); ProfileCardKey(symbol: "phone") }
+                .padding(20).padding(.top, 14).sheetGround().presentationDetents([.height(580)]).schiftaSheet() }
         case 70: NavigationStack { ScrollView { VStack(alignment: .leading, spacing: 34) {
             QuickAccessStrip(isLead: false, asList: true)
             HomeObjectsSection(); EmployerCard(); PointsChip()
@@ -65,6 +73,15 @@ enum SzenenSeiten {
         }
     }
 
+    private static var gespraech: [AvenAskSheet.Msg] {
+        [.init(role: "user", text: "Was ist heute offen?"),
+         .init(role: "assistant", text: "Zwei Aufgaben sind offen.", show: NelloShow(kind: "tasks", items: [
+            .init(id: "a", title: "Behandlungsräume wischen", site: "Praxis Dr. Sommer", day: "Heute", done: 1, total: 3, room: .init(index: 0)),
+            .init(id: "b", title: "Flur saugen", site: "Büro am Stadtpark", day: "Gestern", late: true, done: 0, total: 1)], more: 0), saw: ["Aufgaben gelesen (2)"]),
+         .init(role: "user", text: "Wer kann heute Nachmittag aushelfen?"),
+         .init(role: "assistant", text: "Für **Praxis Dr. Sommer** fehlt ab 14 Uhr noch jemand:\n- Lena ist frei\n- Marco hat bis 13 Uhr zu tun\n\nSoll ich Lena einteilen?", show: NelloShow(kind: "people", items: [
+            .init(name: "Lena Hofer", email: "lena@beispiel.de", text: "Frei ab 12 Uhr", value: "18 h"), .init(name: "Marco Weiß", email: "marco@beispiel.de", text: "Kita Sonnenhof", value: "08–13")], more: 0), saw: ["Dienstplan gelesen (3 Einsätze)"])]
+    }
     private static let personen = [("Lena Hofer", "lena@beispiel.de"), ("Anna Berger", "anna@beispiel.de"), ("Marco Weiß", "marco@beispiel.de")]
     private static func lies<T: Decodable>(_ pfad: String, _ feld: String) -> T? {
         guard let o = antwort(pfad, [:]) as? [String: Any], let l = o[feld], let d = try? JSONSerialization.data(withJSONObject: l) else { return nil }
@@ -140,6 +157,18 @@ enum SzenenSeiten {
 
     nonisolated static func antwort(_ path: String, _ query: [String: String]) -> Any? {
         switch path {
+        case "api/ai/ask":
+            return ["plan": ["tarif": "ultra", "name": "Ultra", "abilities": [] as [String], "dailyLimit": 1000] as [String: Any], "usedToday": 2, "model": true, "askConsent": false] as [String: Any]
+        case "api/staff":
+            let leer: [String: Any] = ["birth": "1990-05-12", "street": "Altstadt 10", "zip": "84028", "city": "Landshut", "healthKind": "gesetzlich", "healthName": "AOK Bayern", "social": "", "socialNone": false,
+                                       "birthName": "", "birthPlace": "", "birthCountry": "", "other": "nein", "taxId": "", "iban": "", "idNote": false]
+            if ProcessInfo.processInfo.arguments.contains("74") {
+                return ["role": "member", "country": "DE", "me": ["form": leer, "missing": ["iban", "idNote"], "at": iso(-90), "ends": ["social": "•••• 103", "taxId": "•••• 719"]] as [String: Any]] as [String: Any]
+            }
+            return ["role": "lead", "country": "DE", "people": [["email": "lena@beispiel.de", "name": "Lena Hofer", "missing": ["healthName", "iban"], "at": iso(-900), "sofort": ["at": iso(-900), "by": "Petra"]] as [String: Any],
+                                                                 ["email": "marco@beispiel.de", "name": "Marco Weiß", "missing": ["birth", "address", "social", "taxId", "iban"]] as [String: Any],
+                                                                 ["email": "anna@beispiel.de", "name": "Anna Berger", "missing": [] as [String], "at": iso(-4000), "sofort": ["at": iso(-4000), "by": "Petra"]] as [String: Any]],
+                    "firm": ["betriebsnummer": "12345678", "policies": [["id": "1", "kind": "haftpflicht", "name": "Beispiel Versicherung", "until": tag(12)], ["id": "2", "kind": "unfall", "name": "BG BAU", "number": "12345678"]]] as [String: Any]] as [String: Any]
         case "api/profile/card":
             return ["card": ["email": "lena@beispiel.de", "name": "Lena Hofer", "role": "worker", "company": "Glanzwerk Landshut", "since": "2024-04-01", "monthMinutes": 4260, "shifts": 26, "working": true, "about": "Ich mag es, wenn es glänzt."] as [String: Any]]
         case "api/game/me":
@@ -165,13 +194,22 @@ enum SzenenSeiten {
                                                                             ["id": "b", "email": "lena@beispiel.de", "name": "Lena Hofer", "label": "Praxis Dr. Sommer", "status": "running", "startAt": iso(-95), "minutes": 95, "wage": 64.27] as [String: Any]]] as [String: Any]
         case "api/keys":
             return ["role": "lead", "keys": [["id": "1", "siteName": "Praxis Dr. Sommer", "label": "Haupteingang", "holderName": "Lena Hofer", "holderEmail": "lena@beispiel.de"], ["id": "2", "siteName": "Praxis Dr. Sommer", "label": "Keller"], ["id": "3", "siteName": "Kita Sonnenhof", "label": "Tor", "note": "Klemmt etwas, fest drehen"]]] as [String: Any]
+        case "api/signs/BEISPIEL22":
+            return ["company": "Sauber GmbH", "site": "Praxis Dr. Sommer", "room": "Empfang", "team": ["lead": false, "site": "Praxis Dr. Sommer", "room": "3", "index": 2, "focus": "Glastür innen und außen", "reports": [["id": "r1", "text": "Seife oder Papier fehlt", "again": 2]] as [[String: Any]], "note": ["text": "Schlüssel für den Spender liegt in der Küche", "name": "Marco"], "items": [
+                ["task": "a", "area": "1", "title": "Tresen und Telefone abwischen", "done": true], ["task": "a", "area": "2", "title": "Boden wischen", "hint": "Hinter dem Tresen steht der Eimer", "done": false], ["task": "b", "area": "3", "title": "Papierkörbe leeren", "done": false]] as [[String: Any]]] as [String: Any]]
+        case "api/ratings":
+            return ["lead": true, "avg": 4.4, "count": 38, "before": 4.1, "dist": [21, 11, 4, 2, 0], "weeks": [3.8, 4.0, 3.9, 4.2, 4.1, 4.3, 4.0, 4.4, 4.5, 4.3, 4.6, 4.7],
+                    "sites": [["name": "Kita Sonnenhof", "avg": 3.9, "count": 11, "rooms": [["name": "WC", "avg": 3.4, "count": 5], ["name": "Gruppenraum", "avg": 4.3, "count": 6]]] as [String: Any], ["name": "Praxis Dr. Sommer", "avg": 4.7, "count": 27, "rooms": [["name": "Empfang", "avg": 4.8, "count": 16]]] as [String: Any]],
+                    "items": [["id": "1", "site": "Praxis Dr. Sommer", "room": "Empfang", "stars": 5, "tags": ["frisch", "ordentlich"], "text": "Heute richtig schön hier. Danke!", "at": iso(-90)] as [String: Any], ["id": "2", "site": "Kita Sonnenhof", "room": "WC", "stars": 2, "tags": ["muell"], "text": "Der Eimer war seit gestern voll.", "at": iso(-900)] as [String: Any], ["id": "3", "site": "Praxis Dr. Sommer", "room": "WC", "stars": 4, "tags": ["voll"], "text": "", "at": iso(-2800), "praised": 2] as [String: Any]]] as [String: Any]
+        case "api/signs":
+            return ["on": true, "show": true, "rooms": ["Behandlungsraum 1", "WC", "Empfang", "Küche"].enumerated().map { i, n in ["id": "\(i)", "name": n, "code": "BEISPIEL2\(i)"] }]
         case "api/rooms" where query["site"] != nil:
             return ["rooms": [["id": "1", "name": "Behandlungsraum 1", "focus": "Griffe und Lichtschalter"], ["id": "2", "name": "WC", "focus": "Armaturen und Fugen"], ["id": "3", "name": "Empfang"], ["id": "4", "name": "Küche"], ["id": "5", "name": "Flur"]], "today": tag(0), "canEdit": true, "tarif": "ultra", "starter": ["WC", "Küche", "Empfang", "Flur"]] as [String: Any]
         case "api/notifications":
             return ["unread": 6, "notifications": [["id": "8", "kind": "shift.start", "title": "Marco hat noch nicht begonnen", "body": "Kita Sonnenhof, geplant ab 07:00 Uhr", "level": "dringend", "createdAt": iso(-12)], ["id": "9", "kind": "contract.deadline", "title": "Frist am Objekt Praxis Dr. Sommer", "body": "Kündigen geht noch bis 15.01.2027.", "level": "wichtig", "createdAt": iso(-20)], ["id": "1", "kind": "chat.message", "title": "Anna Berger", "body": "Danke euch, bis morgen", "createdAt": iso(-30)], ["id": "12", "kind": "chat.message", "title": "Anna Berger", "body": "Schlüssel liegt im Kasten", "createdAt": iso(-32)], ["id": "14", "kind": "chat.message", "title": "Anna Berger", "body": "Bin fertig", "createdAt": iso(-34)], ["id": "2", "kind": "shift.end", "title": "Anna hat die Schicht beendet", "body": "2:30 Std., Büro am Stadtpark", "createdAt": iso(-90)], ["id": "3", "kind": "material", "title": "Material bestellt", "body": "Glasreiniger, 4 Flaschen", "createdAt": iso(-60 * 40), "readAt": iso(-60 * 30)]]] as [String: Any]
         case "api/wishes": return ["wishes": [["id": "1", "text": "Bitte eine Karte mit allen Objekten.", "status": "in_arbeit"], ["id": "2", "text": "Dunkler Modus wäre schön.", "status": "live"]]]
         case "api/admin/overview":
-            return ["members": [["name": "Lena Hofer", "email": "lena@beispiel.de", "active": ["status": "running", "startAt": iso(-95), "label": "Praxis Dr. Sommer"], "todayPlan": [["label": "Praxis Dr. Sommer", "startTime": "08:00", "endTime": "23:00"]]] as [String: Any],
+            return ["members": [["name": "Lena Hofer", "email": "lena@beispiel.de", "active": ["status": "running", "startAt": iso(-95), "label": "Praxis Dr. Sommer"], "todayPlan": [["label": "Praxis Dr. Sommer", "startTime": "08:00", "endTime": Szenen.schalter("-laden") ? "12:00" : "23:00"]]] as [String: Any],
                                 ["name": "Anna Berger", "email": "anna@beispiel.de", "active": ["status": "paused", "startAt": iso(-200), "breakStartedAt": iso(-9), "label": "Büro am Stadtpark"]] as [String: Any],
                                 ["name": "Marco Weiß", "email": "marco@beispiel.de", "todayPlan": [["label": "Kita Sonnenhof", "startTime": "14:00", "endTime": "16:30"]]] as [String: Any]]]
         case "api/objects":
@@ -213,7 +251,7 @@ enum SzenenSeiten {
         case "api/employers": return ["employers": [["id": "beispiel", "name": "Glanzwerk Landshut", "role": "worker", "active": true, "contactName": "Stefan Huber"] as [String: Any]]]
         case "api/wages": return ["lines": [["month": "2026-11", "status": "ausgezahlt", "amount": 1240.5]]]
         case "api/privacy": return ["isCompanyOwner": true]
-        case "api/auth/providers": return ["google": true]
+        case "api/auth/providers": return ["google": true, "appleApp": true]
         default: return nil
         }
     }

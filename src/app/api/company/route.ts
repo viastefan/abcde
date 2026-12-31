@@ -1,8 +1,10 @@
+import { MARKET_ON } from "@/lib/market-switch";
+import { sitePrecise, startRuleOf } from "@/lib/startgate";
 import { healSites } from "@/lib/sitelink";
 import { getSite, NEW_SITE_COLOR, renameSite, upsertSite } from "@/lib/sites";
 import { cleanRegion } from "@/lib/region";
 import { regionOf } from "@/lib/region-server";
-import { tarifFuer, tarifIdOf, tarifVon } from "@/lib/tarif";
+import { tarifIdOf, tarifVon } from "@/lib/tarif";
 import { readChurn, recordChurn, churnLabel } from "@/lib/churn";
 import { becomeOwner } from "@/lib/employers";
 import { isClientOf, ownSites } from "@/lib/client-gate";
@@ -22,6 +24,7 @@ import { notifyUser } from "@/lib/notify";
 import { clientIp, rateLimitOk } from "@/lib/ratelimit";
 import { healDemoMember } from "@/lib/demo";
 import { currentUser } from "@/lib/session";
+import { endMemberPlan, endSite, memberImpact, siteImpact, type EndPlan } from "@/lib/offboard";
 import { listJson, putJson } from "@/lib/store";
 import { inviteStatus, DEFAULT_SITE_RADIUS_M, type Company, type JobSite } from "@/lib/types";
 
@@ -75,7 +78,7 @@ export async function GET() {
     // Noch ohne Firma: offene Einladungen an dieses Konto gleich mitgeben —
     // die Home bietet sie mit einem Tipp an (kein Code, kein Mail-Umweg).
     const pendingInvites = await pendingInvitesFor(me.email);
-    return NextResponse.json({ company: null, members: [], isOwner: false, pendingInvites, freelance: me.freelance === true });
+    return NextResponse.json({ company: null, members: [], isOwner: false, pendingInvites, freelance: MARKET_ON && me.freelance === true, market: MARKET_ON });
   }
   const members = await companyMembers(company.id);
   const owner = await findUser(company.ownerEmail);
@@ -109,15 +112,22 @@ export async function GET() {
       name: company.name,
       inviteCode: leads ? company.inviteCode : "",
       ownerEmail: company.ownerEmail,
-      sites: leads ? company.sites || [] : (client ? ownSites(me, company.sites) : company.sites || []).map(({ clientEmail: _c, ...rest }) => rest),
+      // Ein Objekt ohne genauen Punkt (nur der Ort) gibt keine Koordinaten heraus: sonst rechnen die Apps
+      // die Entfernung zur Ortsmitte (lib/startgate). `needsPin` sagt der Leitung, dass der Punkt fehlt.
+      sites: (leads ? company.sites || [] : (client ? ownSites(me, company.sites) : company.sites || []).map(({ clientEmail: _c, ...rest }) => rest)).map((s) =>
+        sitePrecise(s) ? s : { ...s, lat: 0, lng: 0, ...((s.lat || s.lng || s.city || s.address) ? { needsPin: true } : {}) },
+      ),
+      // Wo eine Schicht starten darf: "objekt", "km" (bis 1 km) oder "frei".
+      startRule: startRuleOf(company),
+      startLimitKm: 1,
       industry: company.industry,
       // Standort beim Schichtstart (Stefan, 22.12.2026): Regel der Firma und ob sie für mich gilt.
       // Pflicht nur für Angestellte; wer die Firma führt und Beispiel-Firmen bleiben frei.
       locationRequired: company.locationRequired !== false,
       mustLocate: company.locationRequired !== false && !company.demo && !leads,
       tarif: tarifIdOf(company),
-      // Was für mich selbst gilt (eigenes Plus zählt nur für mich).
-      meinTarif: tarifFuer(me, company),
+      // Der Tarif der Firma gilt für alle im Team. Das Feld bleibt, weil die Apps es lesen.
+      meinTarif: tarifIdOf(company),
       tarifVon: tarifVon(me, company),
       tarifSeit: company.tarifSeit,
       ultraJemals: company.ultraJemals,
@@ -233,8 +243,11 @@ export async function POST(req: Request) {
     }
     const own = await adminCompanyOf(me);
     if (!own) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 404 });
-    const patch: { name?: string; industry?: string; teamSize?: string; logoUrl?: string; locationRequired?: boolean } = {};
+    const patch: { name?: string; industry?: string; teamSize?: string; logoUrl?: string; locationRequired?: boolean; startRule?: "objekt" | "km" } = {};
     if (typeof body.locationRequired === "boolean") patch.locationRequired = body.locationRequired;
+    // Eine Wahl statt zwei Schalter: "objekt" | "km" | "frei" (lib/startgate).
+    if (body.startRule === "objekt" || body.startRule === "km") Object.assign(patch, { startRule: body.startRule, locationRequired: true });
+    else if (body.startRule === "frei") patch.locationRequired = false;
     const name = cleanText(body.name, 80);
     if (name) patch.name = name;
     const industry = cleanText(body.industry, 40);
@@ -248,7 +261,7 @@ export async function POST(req: Request) {
       patch.logoUrl = body.logoUrl;
     }
     const company = await saveCompanyProfile(own, patch);
-    return NextResponse.json({ company: { id: company.id, name: company.name, industry: company.industry, teamSize: company.teamSize, logoUrl: company.logoUrl, locationRequired: company.locationRequired !== false } });
+    return NextResponse.json({ company: { id: company.id, name: company.name, industry: company.industry, teamSize: company.teamSize, logoUrl: company.logoUrl, locationRequired: company.locationRequired !== false, startRule: startRuleOf(company) } });
   }
 
   // ── Recht & Lebenszyklus (Stefan, 23:24 Uhr) ─────────────────────
@@ -291,6 +304,21 @@ export async function POST(req: Request) {
     return res;
   }
 
+  // Vor dem Ende steht die Vorschau (Stefan, 30.12.2026, 05:17): was hängt an dem Objekt oder der Person?
+  if (action === "site.impact" || action === "member.impact") {
+    if (user.role !== "lead") return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
+    const company = await adminCompanyOf(me);
+    if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
+    if (action === "site.impact") {
+      const site = (company.sites || []).find((x) => x.id === String(body.siteId || ""));
+      if (!site) return NextResponse.json({ error: "Einsatzort nicht gefunden." }, { status: 404 });
+      return NextResponse.json({ impact: await siteImpact(company, site), others: (company.sites || []).filter((x) => x.id !== site.id).map((x) => x.name) });
+    }
+    const email = String(body.email || "").trim().toLowerCase();
+    if (!(await findMember(email, company.id))) return NextResponse.json({ error: "Diese Person ist kein Mitglied deiner Firma." }, { status: 404 });
+    return NextResponse.json({ impact: await memberImpact(company, email) });
+  }
+
   if (action === "member.remove") {
     // ENTFERNEN durch den Admin: Zugang endet sofort (Sitzungs-Epoche
     // steigt → alte Sitzungen ungültig), Zeiten bleiben dokumentiert.
@@ -313,6 +341,20 @@ export async function POST(req: Request) {
     }
     if (target.memberRole === "admin" && company.ownerEmail.toLowerCase() !== me.email.toLowerCase()) {
       return NextResponse.json({ error: "Admins entfernt nur der Inhaber." }, { status: 403 });
+    }
+    // Erst der Plan, dann der Zugang: geplante Einsätze fallen weg oder gehen an jemand anderen (body.plan).
+    // Ohne Angabe bleibt es beim alten Verhalten, damit ältere App-Stände weiter gehen.
+    const endPlan = planOf(body.plan);
+    let planDone: { changed: number; left: number } | null = null;
+    if (endPlan) {
+      const done = await endMemberPlan(company, email, endPlan, { email: user.email, name: user.name });
+      if (!done.ok) {
+        return NextResponse.json(
+          { error: done.reason === "running" ? `${target.name} hat gerade eine Schicht laufen. Erst wenn sie beendet ist, kannst du den Zugang beenden.` : "Wähle, wer die Einsätze übernimmt.", reason: done.reason },
+          { status: 409 },
+        );
+      }
+      planDone = { changed: done.changed, left: done.left };
     }
     target.companyId = undefined;
     if (target.memberRole === "admin") target.role = "solo";
@@ -338,7 +380,7 @@ export async function POST(req: Request) {
       title: "Zugang beendet",
       body: `Dein Zugang zu „${company.name}" wurde vom Admin beendet. Deine dokumentierten Zeiten bleiben bei der Firma gespeichert.`,
     });
-    return NextResponse.json({ removed: email });
+    return NextResponse.json({ removed: email, ...(planDone ? { plan: planDone } : {}) });
   }
 
   if (action === "cancel" || action === "cancel.undo") {
@@ -353,8 +395,8 @@ export async function POST(req: Request) {
     if (action === "cancel.undo") {
       if (!company.cancelledAt) return NextResponse.json({ error: "Keine Kündigung offen." }, { status: 400 });
       const updated: Company = { ...company, cancelledAt: undefined, cancelEffectiveAt: undefined };
-      if (billingOn()) await cancelPlan(company, false);
       await mergeCompany(company, updated);
+      if (billingOn()) await cancelPlan(company, false);
       await recordAudit({
         actorEmail: user.email,
         actorName: user.name,
@@ -370,7 +412,7 @@ export async function POST(req: Request) {
     const now = new Date();
     const effective = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0, 23, 59, 59)).toISOString();
     const updated: Company = { ...company, cancelledAt: now.toISOString(), cancelEffectiveAt: effective };
-    // Läuft ein Stripe-Abo, endet es mit: sonst würde weiter abgebucht.
+    // Läuft ein Stripe-Abo, endet es mit: sonst würde weiter abgebucht. Ohne Abo stuft der Zeit-Job zurück (endExpired).
     if (billingOn()) await cancelPlan(company);
     await mergeCompany(company, updated);
     const churn = readChurn(body);
@@ -466,8 +508,11 @@ export async function POST(req: Request) {
       const clientEmails = [...new Set([...(company.clientEmails || []), to])];
       // Aus der Objekt-Akte: das Objekt gleich diesem Auftraggeber zuordnen.
       const siteId = typeof body.siteId === "string" ? body.siteId : "";
-      const sites = siteId ? (company.sites || []).map((s) => (s.id === siteId ? { ...s, clientEmail: to } : s)) : company.sites;
-      await mergeCompany(company, { ...company, clientEmails, ...(siteId ? { sites } : {}) });
+      // Die Apps schicken teils nur den Objektnamen (`site`): dann zählt der Name (M24).
+      const siteName = (cleanText(body.site, 80) || "").toLowerCase();
+      const target = (company.sites || []).find((s) => (siteId ? s.id === siteId : Boolean(siteName) && s.name.trim().toLowerCase() === siteName));
+      const sites = target ? (company.sites || []).map((s) => (s === target ? { ...s, clientEmail: to } : s)) : company.sites;
+      await mergeCompany(company, { ...company, clientEmails, ...(target ? { sites } : {}) });
       await recordAudit({
         actorEmail: user.email,
         actorName: user.name,
@@ -526,7 +571,7 @@ export async function POST(req: Request) {
     if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
     const role = body.role === "client" ? "client" : body.role === "worker" ? "worker" : null;
     if (!role) return NextResponse.json({ error: "Rolle (worker/client) wird gebraucht." }, { status: 400 });
-    const invite = await createInvite(company, role, { email: user.email, name: user.name });
+    const invite = await createInvite(company, role, { email: user.email, name: user.name }, undefined, cleanText(body.site, 80) || undefined);
     await recordAudit({
       actorEmail: user.email,
       actorName: user.name,
@@ -711,6 +756,9 @@ export async function POST(req: Request) {
     const composed = composeAddress({ street, zip, city }) || cleanText(body.address, 160);
     const oldName = site.name;
     site.name = name;
+    // „Ich stehe am Objekt" setzt den Punkt genau. Ein neuer Punkt aus der Suche hebt das wieder auf (lib/startgate).
+    if (body.pinned === true) site.pinned = true;
+    else if (Math.abs(site.lat - lat) > 1e-6 || Math.abs(site.lng - lng) > 1e-6) delete site.pinned;
     site.lat = lat;
     site.lng = lng;
     site.radiusM = cleanRadius(body.radiusM);
@@ -778,6 +826,8 @@ export async function POST(req: Request) {
         ...(clientMail ? { clientEmail: clientMail.toLowerCase() } : {}),
         lat,
         lng,
+        // Am Objekt gesetzter Punkt gilt als genau, auch ohne Straße (lib/startgate).
+        ...(body.pinned === true ? { pinned: true } : {}),
         radiusM: cleanRadius(body.radiusM),
       };
       sites.push(site);
@@ -799,6 +849,25 @@ export async function POST(req: Request) {
     if (!removed) {
       return NextResponse.json({ error: "Einsatzort nicht gefunden." }, { status: 404 });
     }
+    const sitePlan = planOf(body.plan);
+    let siteDone = 0;
+    if (sitePlan) {
+      const done = await endSite(company, removed, sitePlan, { email: user.email, name: user.name });
+      if (!done.ok) {
+        return NextResponse.json(
+          {
+            error: done.reason === "running" ? `In „${removed.name}" läuft gerade eine Schicht (${(done.running || []).map((r) => r.name).join(", ")}). Erst wenn sie beendet ist, kannst du das Objekt beenden.` : "Wähle das Objekt, an das die Einsätze gehen.",
+            reason: done.reason,
+          },
+          { status: 409 },
+        );
+      }
+      siteDone = done.changed;
+      // Auch die Auftraggeber erfahren es.
+      for (const c of new Set([removed.clientEmail].filter(Boolean).map((x) => String(x).toLowerCase()))) {
+        await notifyUser({ userEmail: c, kind: "invite", title: `„${removed.name}" ist beendet`, body: `${company.name} hat das Objekt beendet. Berichte und Kontrollen bis heute bleiben für dich sichtbar.` }).catch(() => undefined);
+      }
+    }
     // PROJEKT LÖSCHEN = ARCHIVIEREN (Recht/Lebenszyklus, 23:24 Uhr):
     // Nur der Admin (Rollen-Prüfung oben). Der Einsatzort verschwindet
     // aus den aktiven Listen, wird aber NICHT vernichtet: eine
@@ -819,8 +888,17 @@ export async function POST(req: Request) {
       action: "site.remove",
       summary: `Projekt archiviert (nicht gelöscht): „${removed.name}" — Zeiten und Protokolle bleiben erhalten.`,
     });
-    return NextResponse.json({ sites: next });
+    return NextResponse.json({ sites: next, ...(sitePlan ? { changed: siteDone } : {}) });
   }
 
   return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
+}
+
+/** Was mit dem Plan geschieht, wenn etwas endet: absagen oder verlegen. Ohne Angabe nichts (altes Verhalten). */
+function planOf(raw: unknown): EndPlan | null {
+  if (!raw || typeof raw !== "object") return null;
+  const p = raw as { mode?: unknown; to?: unknown };
+  if (p.mode === "cancel") return { mode: "cancel" };
+  if (p.mode === "move" && typeof p.to === "string" && p.to.trim()) return { mode: "move", to: p.to.trim().slice(0, 120) };
+  return null;
 }

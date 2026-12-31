@@ -63,8 +63,9 @@ struct IncidentsNativeView: View {
     var body: some View {
         AreaShell(title: T("Unfall melden"), loaded: loaded, isEmpty: items.isEmpty, failed: failed, icon: "i3d-unfall",
                   emptyTitle: T("Noch keine Meldung"), emptyText: T("Verletzt oder fast passiert? Melde es mit Fotos. Die Leitung sieht es sofort."),
-                  emptyMore: AnyView(BigButton(title: T("Unfall melden"), busy: false) { reporting = true }.padding(.top, 18)), onRefresh: load) {
-            BigButton(title: T("Unfall melden"), busy: false) { Haptics.tap(); reporting = true }
+                  emptyMore: AnyView(QuietButton(title: T("Unfall melden")) { Haptics.tap(); reporting = true }.padding(.top, 18)), onRefresh: load) {
+            // Ruhige Taste statt der blauen: Melden bleibt mit einem Tipp erreichbar, das Plus oben tut dasselbe (Stefan, 30.12.2026, 21:13).
+            QuietButton(title: T("Unfall melden")) { Haptics.tap(); reporting = true }
             Text(T("Bei einem Notfall zuerst die 112 rufen. Danach meldest du es hier.")).font(Typo.small).foregroundStyle(Palette.soft).padding(.vertical, 4)
             SectionTitle(text: lead ? T("Meldungen der Firma") : T("Deine Meldungen")).padding(.top, 8)
             ForEach(items) { i in
@@ -156,7 +157,7 @@ struct IncidentReportSheet: View {
             }
             block(T("Was ist passiert?")) { FormHero(hint: T("Beschreibe kurz, was passiert ist"), text: $what) }
             if injured {
-                block(T("Verletzung")) { TextField(T("Zum Beispiel Handgelenk verstaucht"), text: $injury).fieldStyle() }
+                block(T("Verletzung")) { TextField(T("Zum Beispiel Handgelenk verstaucht"), text: $injury, axis: .vertical).lineLimit(2...8).fieldStyle() }
                 block(T("Wie schlimm?")) { WrapRow(spacing: 8) { ForEach(["leicht", "mittel", "schwer"], id: \.self) { s in PickChip(Incident.severity(s), on: severity == s) { severity = s } } } }
                 block(T("Versorgung")) {
                     WrapRow(spacing: 8) { ForEach(["keine", "erstehilfe", "arzt", "krankenhaus"], id: \.self) { c in PickChip(Incident.care(c), on: care == c) { care = c } } }
@@ -278,7 +279,7 @@ struct IncidentDetailSheet: View {
             if lead {
                 Text(T("Stand")).font(Typo.strong).foregroundStyle(Palette.ink)
                 WrapRow(spacing: 8) { ForEach(Incident.statuses, id: \.self) { s in PickChip(Incident.status(s), on: status == s) { status = s } } }
-                TextField(T("Notiz, zum Beispiel Aktenzeichen der Versicherung"), text: $note, axis: .vertical).lineLimit(1...4).fieldStyle()
+                TextField(T("Notiz, zum Beispiel Aktenzeichen der Versicherung"), text: $note, axis: .vertical).lineLimit(2...8).fieldStyle()
             } else {
                 row(T("Stand"), Incident.status(i.status))
             }

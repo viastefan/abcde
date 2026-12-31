@@ -1,0 +1,91 @@
+/* Die Seite hinter dem Raum-Schild. Stand 31.12.2026 (Stefan: „Kein Blau hier. Icon weiß eingebettet machen! Alles besser machen"):
+   hellgrauer Grund, weiße Karten ohne Rand, Flächen darin mit 6px Abstand, Zeichen in weißen Mulden, Sterne und Tasten in Tinte. Farben nur über die Variablen. */
+.page {
+  --grund: #f5f5f7; --karte: #fff; --feld: #f4f4f6; --feld2: #ebebee; --text: #1d1d1f; --leise: #6e6e76; --tinte: #1d1d1f; --auf: #fff; --stern: #e8e8ec; --rot: #b3372b; --rotfeld: #fbefed;
+  --mulde: linear-gradient(#f3f3f6, #fff 62%); --mulde-schatten: inset 0 1.5px 3px rgb(20 20 40 / .13), inset 0 0 0 .5px rgb(20 20 40 / .05), 0 1px 0 #fff; --heben: 0 1px 2px rgb(20 20 40 / .03), 0 18px 40px -30px rgb(20 20 40 / .22);
+  --rand: max(12px, calc((100vw - 480px) / 2)); --ein: 18px;
+  box-sizing: border-box; display: flex; flex-direction: column; width: 100%; min-height: 100dvh; background: var(--grund); color: var(--text); font-size: 16px; letter-spacing: -.014em; -webkit-font-smoothing: antialiased;
+}
+:global(html):has(.page) { background: #f5f5f7; }
+.page * { box-sizing: border-box; }
+.page h1, .page h2, .page p, .page ul, .page ol { margin: 0; padding: 0; list-style: none; }
+.page button { border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.page a { outline: none; } .page button:focus-visible, .page a:focus-visible { box-shadow: 0 0 0 3px rgb(120 120 128 / .32); }
+
+/* Kopf: nur Worte auf dem Grund, dahinter das S weiß in die Fläche geprägt */
+.kopf { position: relative; overflow: hidden; padding: max(46px, calc(env(safe-area-inset-top) + 26px)) calc(var(--rand) + var(--ein)) 26px; }
+.kopf > *:not(svg) { position: relative; }
+.grossS { position: absolute; right: max(-34px, calc((100vw - 560px) / 2)); top: 8px; height: 214px; fill: #fafafb; filter: drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 1px rgb(20 20 40 / .09)); }
+.ort { font-size: 16px; font-weight: 500; color: var(--leise); }
+.kopf h1 { margin-top: 2px; font-size: clamp(20px, calc((min(100vw, 504px) - 60px) * 1.6 / var(--n, 7)), 46px); font-weight: 560 !important; letter-spacing: -.05em; line-height: 1.1; white-space: nowrap; }
+.unter { margin-top: 6px !important; font-size: 16px; line-height: 1.4; color: var(--leise); }
+.last { display: inline-flex; align-items: center; gap: 9px; margin-top: 14px; font-size: 15px; font-weight: 520; } .last svg { width: 24px; height: 24px; padding: 6px; border-radius: 50%; background: var(--mulde); box-shadow: var(--mulde-schatten); }
+
+/* Blatt: eine Karte je Sache */
+.blatt { position: relative; flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 0 var(--rand) max(24px, env(safe-area-inset-bottom)); }
+.teil, .blatt > .weg { display: grid; gap: 14px; padding: 22px 6px 6px; border-radius: 28px; background: var(--karte); box-shadow: var(--heben); }
+.teil h2 { margin: 0 var(--ein); font-size: 21px; font-weight: 560 !important; letter-spacing: -.04em; line-height: 1.2; }
+.leise { margin: -9px var(--ein) 0 !important; color: var(--leise); line-height: 1.4; } .klein { margin: 0 var(--ein) 14px !important; color: var(--leise); font-size: 14px; line-height: 1.4; }
+.zeile { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: 12px; }
+.prio { flex: none; padding: 5px 12px; border-radius: 99px; background: var(--feld); font-size: 14px; font-weight: 540; } .prio[data-a=true] { background: var(--tinte); color: var(--auf); }
+.liste { display: grid; gap: 6px; }
+.liste button { display: flex; width: 100%; align-items: flex-start; gap: 13px; min-height: 56px; padding: 14px 15px; border-radius: 22px; background: var(--feld); text-align: left; transition: background .2s; }
+.liste i { display: grid; flex: none; place-items: center; width: 26px; height: 26px; border-radius: 9px; background: var(--mulde); box-shadow: var(--mulde-schatten); color: var(--auf); transition: background .2s, box-shadow .2s; }
+.liste button[aria-checked=true] i { background: var(--tinte); box-shadow: none; } .liste button[aria-checked=true] b { color: var(--leise); }
+.liste b { display: block; font-size: 16px; font-weight: 540; line-height: 1.6; } .liste em { display: block; font-style: normal; font-size: 15px; line-height: 1.4; color: var(--leise); }
+.haupt, .ruhig { width: 100%; min-height: 50px; padding: 0 20px !important; border-radius: 22px; font-size: 16px !important; font-weight: 560 !important; transition: transform .15s, opacity .2s; }
+.haupt { background: var(--tinte) !important; color: var(--auf) !important; } .ruhig { background: var(--feld) !important; } .haupt:active, .ruhig:active { transform: scale(.985); } .haupt:disabled { opacity: .3; }
+.fertig { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 6px 6px 6px 16px; border-radius: 22px; background: var(--feld); } .fertig span { display: flex; align-items: center; gap: 10px; font-weight: 540; white-space: nowrap; } .fertig svg { flex: none; } .fertig button { flex: none; min-height: 40px; padding: 0 12px; color: var(--leise); font-size: 15px; font-weight: 520; }
+.link { align-self: center; justify-self: center; padding: 8px 14px 12px; border-radius: 99px; color: var(--leise); font-size: 15px; font-weight: 520; text-align: center; text-decoration: none; }
+
+/* Vier Kacheln: Zeichen in der weißen Mulde, Wort unten links. Nach dem Tipp bleibt nur die gewählte als Zeile stehen. */
+.arten { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.arten button { position: relative; overflow: hidden; display: block; height: 126px; padding: 0; border-radius: 22px; background: var(--feld); text-align: left; transition: height .42s cubic-bezier(.22, .9, .24, 1), background .25s, opacity .22s, transform .2s; }
+.arten button:active { transform: scale(.98); background: var(--feld2); }
+.arten b { position: absolute; left: 15px; right: 12px; bottom: 14px; font-size: 16px; font-weight: 540; letter-spacing: -.026em; line-height: 1.2; }
+.bild { position: absolute; left: 13px; top: 13px; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 15px; background: var(--mulde); box-shadow: var(--mulde-schatten); color: #7c7c85; transition: color .25s; }
+.arten em { position: absolute; right: 16px; top: 0; bottom: 0; display: grid; place-items: center; font-style: normal; font-size: 15px; font-weight: 520; color: var(--leise); opacity: 0; }
+.arten[data-offen=false] { gap: 0; grid-template-columns: 1fr; }
+.arten button[data-weg=true] { height: 0; opacity: 0; pointer-events: none; }
+.arten button[aria-checked=true] { height: 72px; } .arten button[aria-checked=true] em { opacity: 1; transition: opacity .3s .16s; }
+.arten button[aria-checked=true] .bild { color: var(--text); }
+.arten button[aria-checked=true] b { left: 72px; right: 86px; bottom: 0; top: 0; display: flex; align-items: center; }
+
+.mehr { display: grid; gap: 6px; animation: auf .42s .08s cubic-bezier(.22, .9, .24, 1) both; } @keyframes auf { from { opacity: 0; transform: translateY(18px); } }
+.arten + .mehr { margin-top: -8px; }
+.mehr textarea { width: 100%; min-height: 112px; padding: 16px 17px; border: 0; border-radius: 22px; outline: 0; background: var(--feld); color: inherit; font: inherit; font-size: 16px; line-height: 1.42; resize: none; transition: background .2s; } .mehr textarea:focus { background: var(--feld2); } .mehr textarea::placeholder { color: #85858d; }
+.falle { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.kamera { display: flex; align-items: center; gap: 13px; min-height: 72px; padding: 12px 13px; border-radius: 22px; background: var(--feld); cursor: pointer; } .kamera > svg { flex: none; width: 46px; height: 46px; padding: 11px; border-radius: 15px; background: var(--mulde); box-shadow: var(--mulde-schatten); color: #7c7c85; } .kamera input { position: absolute; width: 1px; height: 1px; opacity: 0; } .kamera b, .kamera em { display: block; } .kamera b { font-size: 16px; font-weight: 540; letter-spacing: -.02em; } .kamera em { font-style: normal; font-size: 14px; color: var(--leise); }
+.foto { position: relative; } .foto img { display: block; width: 100%; height: 210px; border-radius: 22px; object-fit: cover; } .foto button { position: absolute; right: 10px; bottom: 10px; min-height: 38px; padding: 0 15px; border-radius: 99px; background: rgb(255 255 255 / .92); color: #1d1d1f; font-size: 15px; font-weight: 540; }
+/* Die Haupttaste sitzt fest unten, unter dem Daumen */
+.unten { position: sticky; bottom: 0; padding: 14px calc(var(--rand) + 6px) max(18px, env(safe-area-inset-bottom)); background: linear-gradient(180deg, transparent, var(--grund) 34%); }
+
+/* Sterne: groß genug für den Daumen, leer in die Karte eingelassen, voll in Tinte. Sie füllen sich nacheinander. */
+.sterne { display: flex; justify-content: space-between; gap: 2px; margin: -4px 10px 14px; }
+.sterne button { flex: 1; max-width: 72px; padding: 6px; border-radius: 22px; transition: transform .2s cubic-bezier(.3, 1.6, .5, 1); } .sterne button:active { transform: scale(.88); }
+.sterne svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 1px 0 #fff) drop-shadow(0 -.6px .6px rgb(20 20 40 / .16)); } .sterne path { fill: var(--stern); transition: fill .22s calc(var(--i) * 42ms); }
+.sterne button[data-voll=true] path { fill: var(--tinte); } .sterne button[data-voll=true] svg { filter: none; animation: hupf .46s calc(var(--i) * 42ms) cubic-bezier(.3, 1.5, .5, 1) both; } @keyframes hupf { 40% { transform: scale(1.12) rotate(-4deg); } }
+.sterne + .mehr { margin-top: -8px; gap: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px; } .chips button { min-height: 38px; padding: 0 15px; border-radius: 99px; background: var(--feld); font-size: 15px; font-weight: 520; transition: background .2s, color .2s; } .chips button[aria-pressed=true] { background: var(--tinte); color: var(--auf); }
+.satz { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 6px 6px 6px 17px; border-radius: 22px; background: var(--feld); transition: background .2s; } .satz:focus-within { background: var(--feld2); } .satz input { flex: 1; min-width: 0; height: 40px; border: 0; outline: 0; background: none; color: inherit; font: inherit; } .satz input::placeholder { color: #7b7b84; opacity: 1; }
+.satz button { min-height: 40px; padding: 0 16px; border-radius: 17px; background: var(--tinte); color: var(--auf); font-size: 15px; font-weight: 540; }
+
+/* Fürs Team: was gemeldet wurde, wie es weitergeht, Zettel */
+.offen { display: grid; gap: 6px; } .offen li { display: flex; align-items: center; gap: 14px; padding: 12px 12px 12px 17px; border-radius: 22px; background: var(--rotfeld); } .offen span { flex: 1; min-width: 0; } .offen em { display: block; color: var(--rot); font-size: 14px; font-style: normal; } .offen b { display: block; font-weight: 540; line-height: 1.35; overflow-wrap: anywhere; }
+.offen button { flex: none; min-height: 38px; padding: 0 15px; border-radius: 99px; background: var(--karte); font-size: 15px; font-weight: 540; }
+.weiter { display: flex; align-items: center; gap: 8px; margin: 0 var(--ein) !important; } .weiter span, .weiter em { color: var(--leise); font-style: normal; } .weiter b { overflow: hidden; font-weight: 540; text-overflow: ellipsis; white-space: nowrap; } .weiter em { margin-left: auto; font-size: 15px; white-space: nowrap; }
+.page .zettel { display: block; width: 100%; padding: 14px 17px; border-radius: 22px; background: var(--feld); text-align: left; } .zettel em { display: block; color: var(--leise); font-size: 14px; font-style: normal; } .zettel b { display: block; font-weight: 540; line-height: 1.35; overflow-wrap: anywhere; }
+
+/* Weg der Meldung */
+.weg { display: grid; gap: 14px; } .blatt > .weg { padding: 20px 24px 22px; } .weg > span { font-size: 15px; color: var(--leise); }
+.weg ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .weg li { display: grid; gap: 9px; font-size: 14px; font-weight: 520; color: #8a8a92; text-align: left; } .weg li i { height: 5px; border-radius: 9px; background: var(--stern); transition: background .4s; } .weg li[data-an=true] i { background: var(--tinte); } .weg li[aria-current] { color: var(--text); }
+.danke { justify-items: center; padding-top: 30px; text-align: center; } .danke > svg { width: 78px; height: 78px; padding: 22px; border-radius: 26px; background: var(--mulde); box-shadow: var(--mulde-schatten); } .danke > p { max-width: 31ch; margin-top: -9px; color: var(--leise); line-height: 1.4; } .danke h2 { font-size: 24px; } .danke .weg { width: 100%; margin: 12px 0 8px; padding: 0 var(--ein); }
+.zug path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: zug .55s .12s cubic-bezier(.3, .7, .2, 1) forwards; } @keyframes zug { to { stroke-dashoffset: 0; } }
+.err { padding: 14px 18px !important; border-radius: 22px; background: var(--rotfeld); color: var(--rot); font-size: 15px; }
+.fuss { display: flex; justify-content: center; gap: 22px; margin-top: auto !important; padding-top: 16px !important; font-size: 14px; } .fuss a { color: var(--leise); text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { .page *, .page *::before { animation: none !important; transition: none !important; } .zug path { stroke-dashoffset: 0; } }
+@media (prefers-color-scheme: dark) {
+  :global(html):has(.page) { background: #0b0b0c; }
+  .page { --grund: #0b0b0c; --karte: #161618; --feld: #1f1f22; --feld2: #29292d; --text: #f2f2f4; --leise: #a2a2aa; --tinte: #f2f2f4; --auf: #161618; --stern: #2c2c31; --rot: #ff9c92; --rotfeld: #2b1b1a; --mulde: linear-gradient(#141416, #29292d 70%); --mulde-schatten: inset 0 1.5px 3px rgb(0 0 0 / .6), 0 1px 0 rgb(255 255 255 / .05); --heben: none; }
+  .grossS { fill: #0f0f11; filter: drop-shadow(0 1px 0 rgb(255 255 255 / .06)); } .bild, .kamera > svg { color: #b9b9c1; } .sterne svg { filter: none; }
+}

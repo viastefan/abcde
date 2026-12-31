@@ -212,6 +212,17 @@ export async function acceptInvite(user: StoredUser, token: string, rawSource?: 
     const clientEmails = [...new Set([...(company.clientEmails || []), fresh.email.toLowerCase()])];
     await mergeCompany(company, { ...company, clientEmails });
   }
+  // Galt die Einladung einem Objekt, hängt der Auftraggeber jetzt daran (M24). Eine spätere Zuordnung
+  // durch die Leitung bleibt: ein schon belegtes Objekt wird nicht überschrieben.
+  if (memberRole === "client" && invite.site) {
+    const now = (await companyById(company.id)) || company;
+    const wanted = invite.site.trim().toLowerCase();
+    const site = (now.sites || []).find((s) => s.name.trim().toLowerCase() === wanted);
+    if (site && !site.clientEmail) {
+      const sites = (now.sites || []).map((s) => (s === site ? { ...s, clientEmail: fresh.email.toLowerCase() } : s));
+      await mergeCompany(now, { ...now, sites });
+    }
+  }
 
   if (!invite.usedBy.some((u) => u.email === fresh.email.toLowerCase())) {
     invite.usedBy = [
@@ -225,6 +236,6 @@ export async function acceptInvite(user: StoredUser, token: string, rawSource?: 
     ];
     await putJson(invitePath(invite.token), invite);
   }
-  if (!alreadyMember) await announceJoin(company, fresh);
+  if (!alreadyMember) await announceJoin(company, fresh, { site: invite.site, byName: invite.createdByName, byEmail: invite.createdBy });
   return { ok: true, company, invite, alreadyMember, memberRole };
 }

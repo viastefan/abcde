@@ -14,7 +14,8 @@ struct SunkFill<S: InsettableShape>: View {
     var tone: Color? = nil
     let shape: S
     var body: some View {
-        shape.fill(Palette.surface).overlay { shape.strokeBorder(Palette.edge, lineWidth: 0.8) }.accessibilityHidden(true)
+        // Ohne Linie drumherum (Stefan, 30.12.2026, 15:11: „keine Linie allg").
+        shape.fill(Palette.surface).accessibilityHidden(true)
     }
 }
 
@@ -39,12 +40,10 @@ struct DayCard<Content: View>: View {
         VStack(alignment: .leading, spacing: 1) {
             Text(line).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).contentTransition(.opacity)
             // Zahl und Wort sind ein Satz auf einer Grundlinie.
-            (Text(number).font(.fixed(40, .heavy)).tracking(-1).foregroundStyle(Palette.ink)
-             + Text(verbatim: " ").font(.fixed(20, .semibold))
-             + Text(word).font(.fixed(20, .semibold)).foregroundStyle(Palette.soft))
+            Text("\(Text(number).font(.fixed(40, .heavy)).tracking(-1).foregroundStyle(Palette.ink))\(Text(verbatim: " ").font(.fixed(20, .semibold)))\(Text(word).font(.fixed(20, .semibold)).foregroundStyle(Palette.soft))")
                 .lineLimit(1).minimumScaleFactor(0.8).contentTransition(.numericText())
         }
-        .padding(.leading, 6).padding(.trailing, 74)
+        .padding(.trailing, 74)
         .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -54,7 +53,7 @@ struct DayCard<Content: View>: View {
             Group { if let action { Button { Haptics.tap(); action() } label: { head }.buttonStyle(PressStyle()) } else { head } }.padding(.bottom, 8)
             content
         }
-        .padding(.horizontal, 14).padding(.top, 20).padding(.bottom, 14)
+        .padding(.horizontal, 16).padding(.top, 20).padding(.bottom, 16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background { SunkGround().cutMark(112, radius: Metrics.cardRadius) { SunkIcon(name: icon, size: 112) } }
         .environment(\.onCard, true)

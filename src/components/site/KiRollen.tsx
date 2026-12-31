@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Iris from "@/components/Iris";
+import Kugel from "@/components/neu/Kugel";
 import MapArt from "./MapArt";
 import { useT } from "@/lib/i18n/client";
 
@@ -59,7 +59,7 @@ export default function KiRollen() {
             <p className="kr-p">{t("site.kr.b1.p")}</p>
             <div className="kr-zwei">
               <div className="kr-k">
-                <div className="kr-f"><i className="mu mu-himmel" aria-hidden /><span className="av2-feld"><Iris size={22} tone="blau" /><em>{t("site.av2.s1.ex")}</em><u /></span></div>
+                <div className="kr-f"><i className="mu mu-himmel" aria-hidden /><span className="av2-feld"><Kugel size={22} tone="blau" /><em>{t("site.av2.s1.ex")}</em><u /></span></div>
                 <b>{t("site.kr.b1.a.t")}</b><p>{t("site.kr.b1.a.p")}</p>
               </div>
               <div className="kr-k">

@@ -568,7 +568,7 @@ struct ImportFlow: View {
     }
 
     private func headline(_ strong: String, _ soft: String) -> some View {
-        (Text(strong + " ").foregroundStyle(Palette.ink) + Text(soft).foregroundStyle(Palette.soft))
+        Text("\(Text(strong + " ").foregroundStyle(Palette.ink))\(Text(soft).foregroundStyle(Palette.soft))")
             .font(.pt(26, .heavy)).tracking(-0.6)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -602,7 +602,7 @@ struct ImportFlow: View {
             headline(model.source?.name ?? T("Deine Daten"), T("Schick mir, was du hast. Ich trage es für dich ein."))
                 .padding(.bottom, 8)
             PhotosPicker(selection: $picks, maxSelectionCount: 10, matching: .images) {
-                way("photo.on.rectangle.angled", T("Screenshots"), T("Team, Orte, Pläne oder Zeiten abfotografieren, bis zu 10 Bilder"), main: true)
+                way("photo.on.rectangle.angled", T("Screenshots"), T("Team, Orte, Pläne oder Zeiten abfotografieren, bis zu 10 Bilder"), main: model.source?.id != "kalender")
             }
             .buttonStyle(PressStyle())
             Button { choosingFile = true } label: { way("tablecells", T("Datei"), T("PDF, Excel, CSV oder Kalender aus der alten App")) }
@@ -692,7 +692,7 @@ struct ImportFlow: View {
                         }
                         if chosen == nil {
                             TextField(T("E-Mail"), text: Binding(get: { who[n] ?? "" }, set: { who[n] = $0 }))
-                                .keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().fieldStyle()
+                                .keyboardType(.emailAddress).textContentType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().fieldStyle()
                         }
                     }
                 }
@@ -700,8 +700,8 @@ struct ImportFlow: View {
                     Button {
                         model.assign(who.filter { model.strangers.contains($0.key) }, known: Set(team.map(\.email)), state)
                     } label: {
-                        Text(T("Zuordnen")).font(Typo.strong).foregroundStyle(Palette.keyGlyph)
-                            .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
+                        Text(T("Zuordnen")).font(Typo.strong).foregroundStyle(Palette.ink)
+                            .frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).disabled(model.busy)
                 }
@@ -871,6 +871,7 @@ private struct ImportRowEditor: View {
                             Text(f.label).font(.pt(15, .bold)).foregroundStyle(Palette.soft)
                             TextField(f.label, text: Binding(get: { values[f.key] ?? "" }, set: { values[f.key] = $0 }))
                                 .keyboardType(f.key == "email" ? .emailAddress : (f.key == "zip" ? .numberPad : .default))
+                                .textContentType(f.key == "email" ? .emailAddress : nil)
                                 .textInputAutocapitalization(f.key == "email" ? .never : .words)
                                 .autocorrectionDisabled()
                                 .fieldStyle()

@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { adminCompanyOf, companyById, companyOfUser } from "@/lib/company";
 import { loadOnSite, onSiteNameKey, saveOnSite } from "@/lib/onsite";
-import { CLOTHS, RHYTHMS, SERVICES, SUPPLY_TEMPLATES } from "@/lib/onsite-data";
+import { CLOTHS, MORE_CLOTHS, RHYTHMS, SERVICES, SUPPLY_TEMPLATES } from "@/lib/onsite-data";
 import { currentUser } from "@/lib/session";
 import { getSite } from "@/lib/sites";
 import type { Company } from "@/lib/types";
@@ -27,7 +27,7 @@ export async function GET(req: Request) {
   const session = await currentUser();
   const me = session ? await findUser(session.email) : null;
   if (!me) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
-  const options = { services: SERVICES, rhythms: RHYTHMS, cloths: CLOTHS, supplies: SUPPLY_TEMPLATES };
+  const options = { services: SERVICES, rhythms: RHYTHMS, cloths: CLOTHS, moreCloths: MORE_CLOTHS, supplies: SUPPLY_TEMPLATES };
   const params = new URL(req.url).searchParams;
   if (params.get("options")) return NextResponse.json({ options });
   const q = params.get("site") || "";

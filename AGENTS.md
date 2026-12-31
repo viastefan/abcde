@@ -250,6 +250,10 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - Reinigung ist ein **Gewerbe**, kein freier Beruf: nie „Freiberufler" schreiben.
 - Steuer- und Gewerbedaten nur verschlüsselt (`lib/secretbox.ts`), zur Person nur die letzten Stellen. `AUTH_SECRET` nie wechseln, sonst sind sie unlesbar.
 - Erklärungen: deutscher Wortlaut in `PASS_POINTS`/`DEAL_POINTS` gilt. Text geändert → `PASS_VERSION` hochzählen.
+- **Schalter (28.12.2026, `lib/market-switch.ts`):** Der Marktplatz ist an. `NEXT_PUBLIC_MARKTPLATZ=aus` beim Bauen schaltet ihn überall ab, auch in der Demo, die Apps lesen `market` aus `GET /api/company`. Neue Stellen, die ihn zeigen oder bewerben, hängen am selben Schalter.
+- **Leitplanken (28.12.2026, `lib/market-rules.ts`, Begründung in `docs/recht/marktplatz.md`):** Der Marktplatz vergibt Aufträge, er ersetzt kein Personal; nie mit „Ersatz für Mitarbeiter“ werben. Ergebnis ist Pflicht, Festpreis und eigenes Material sind vorgewählt, der Betrieb hakt drei Punkte einzeln ab (`POST_KEYS`).
+  Hinweis ab 4 Einsatztagen in 90 Tagen beim selben Betrieb, Stopp nach 8, auch bei GmbH und UG. Die Freischaltung gilt ein Jahr. Wer hier annimmt, bekommt nie einen Eintrag im Dienstplan und keine Zeiterfassung.
+  Meldungen, Entfernen mit Begründung und die Steuerliste nach dem PStTG: `api/market/betreiber` (nur mit `CRON_SECRET`), Rechnung in `lib/market-tax.ts`, Prüfung `scripts/markt-check.mjs`.
 - Beleg je Zusage (`recordDeal`) wird einmal geschrieben, PDF über `/api/market?deal=`. Texte sind noch nicht anwaltlich geprüft.
 - **App-Dunkel = Website-Dunkel** (16.12.2026): Grund `#0b0b0a`, Karten `#151413`/`#161514`, nächste Stufe `#1e1c1a`, Linien `#262421`. Kein warmes Braungrau (`#161513`, `#262420`) mehr als Fläche. Hell = `styles/light.css` (Weiß, `#f5f5f7`).
 - iOS zieht mit: `Palette.paper` dunkel `0x0B0B0A`, `surface` `0x161514`, `fill` `0x22201E`, `lift` `0x2B2926`.
@@ -416,6 +420,7 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
   Dunkel bleibt, wie es war. Die Website behält ihr eigenes Farbsystem.
 - **Karte:** immer `.cardGround()` (iPhone) oder `Modifier.cardGround()` (Android), nie Fläche und Linie einzeln.
 - **Überschrift über einem Abschnitt:** klein (17), grau, nicht fett: `.sectionHead()` / `SectionTitle`. Titel in Fenstern: `.sheetTitle()`.
+- **Eine linke Kante (Stefan, 28.12.2026, 13:33: „beides immer gleiche linke Achse"):** Titel, Unterzeile, Hinweise, Fehler, Reiter, Felder und Karten beginnen auf derselben linken Linie. Freier Text bekommt nie einen eigenen Einzug (`.padding(.leading, 4)` und Ähnliches), auf iPhone, Android und Web. Nur Text IN einer Karte oder Taste hat Innenabstand.
 - **Kacheln** (Schnellzugriff, Plus): zwei nebeneinander, oben ein farbiges Strichzeichen (`Spark`), darunter ein Wort. Farbe haben nur diese Zeichen.
 - **Plus oben rechts:** ein Feld mit Nello als breiter Taste und Kacheln darunter (`PlusPanel` / `PlusMenu`), nie eine Systemliste. Je Seite nur, was dort hingehört.
   Android öffnet zum Anlegen die Web-Seite mit `?neu=project|task|shift|import` (`AppShell.tsx`).
@@ -442,7 +447,7 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Ein Blau überall (Stefan, 27.12.2026, 00:12: „Hellblau überall"):** `#4B9BF0` (dunkel `#4B93E2`, als Schrift `#2F83DA`, dunkel `#7DB9F7`) auf Website, Web-App, iPhone, Android und Mac. Stahlblau `#3F6FAE`, Graublau `#5D7A98` und Marine gibt es nicht mehr. Nach jedem Zusammenführen `python3 scripts/web-hellblau.py src` (mehrfach ausführbar, nach den erzeugten CSS-Dateien zuletzt); neue Bilder und Filme mit altem Blau einmal durch `scripts/hellblau-bilder.py`. Avatar-Listen bleiben, gespeicherte Avatare verweisen auf ihre Werte.
 - **Flächen und Muster der Website:** nur `src/app/styles/hellblau.css` (letzte Datei). `--voll` (kräftig, weiße Schrift), `--himmel` und `--himmel-tief` (hell, dunkle Schrift), dazu genau fünf Muster aus der Arbeit der Kunden (`scripts/muster.py`): Wischbahn, Fensterlicht, Zeitkranz, Wasser, Fliesen. Nie dasselbe Muster nebeneinander, nie ein Muster hinter kleiner Schrift, kein Punktraster.
 - **Umschalter und Auswahl-Kapseln:** Liquid Glass, volle Rundung, gewählt weiß mit Lichtkante (Stefan, 26.12.2026, 23:51: „alle Tab buttons immer Liquid Glass").
-- **App-Symbol „Zwei Bänder" (Stefan, 27.12.2026, 00:47: „Aurora ein wenig zu liquid, Hintergrund minimal zu weiß"):** Grund oben weiß, unten ein Hauch Grau `#E9EBEE`, darauf das S aus zwei klaren Bändern in Hellblau und Azur mit harter Kante, 72 % der Höhe. Dasselbe S steht neben dem Schriftzug der Website und im Browser-Tab. Lade- und Anmeldezeichen bleiben weiß eingelassen. Nur über `scripts/app-symbol.py` erzeugen, danach `?v=` in layout.tsx und manifest.ts erhöhen. Das Vorschaubild für geteilte Links kommt aus `scripts/logo/vorschaubild.html` (Hellblau, weißes S).
+- **App-Symbol „Leuchtender Verlauf" (Stefan, 28.12.2026, 13:25: „noch geiler machen und weniger so stark 3d"):** ersetzt „Himmel". Flaches weißes S mit zartem hellblauem Schimmer unten rechts, 70 % der Höhe, **keine Wölbung und nie eine harte Kante im S**. Dahinter leuchtendes Blau: hell oben links, Cyan unten links, Azur rechts. Dunkler Modus: dasselbe S auf Abendblau, nie blau auf Schwarz (12:25 Uhr: „Darkmode Logo find ich scheiße"). Auf hellen Flächen (Website, Browser-Tab, Mails) dasselbe S mit dem Verlauf gefüllt, Logo mit Schriftzug auf dunklem Grund ganz weiß. Für iPhone dazu eine getönte Fassung. Profilbild: `scripts/logo/profilbild-instagram.png`. Lade- und Anmeldezeichen bleiben weiß eingelassen. Nur über `scripts/app-symbol.py` erzeugen, danach `?v=` in layout.tsx und manifest.ts erhöhen. Das Vorschaubild für geteilte Links kommt aus `scripts/logo/vorschaubild.html` (Hellblau, weißes S).
 - **Start (Stefan, 27.12.2026, 00:25: „Ladescreen ist zu langsam"):** nie künstlich warten. Der Startbildschirm geht weg, sobald die App da ist.
 - **Avatar statt Foto:** Merkmale in `src/lib/avatar/lists.ts` (danach `npx tsx scripts/avatar-listen.ts` für die Apps), gezeichnet mit DiceBear (MIT),
   Stil „Jonna" (CC0), Bild unter `/api/avatar`, gespeichert mit `PATCH /api/profile { avatarMake }`. „Avatar aus dem Foto" liest Farben nur auf dem Gerät.
@@ -511,7 +516,15 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Farbe:** Haupttasten, Auswahl, Zähler und Haken `#4B9BF0` (dunkel `#4B93E2`), in der Web-App `var(--haupt)`. Das alte Stahlblau `#3F6FAE` und Graphit `#5B6068` kommen in der App nicht mehr vor.
 - **Dunkel:** neutral und sehr dunkel (`#050607`, Karten `#131518`, angehoben `#1C1F23`), kein Marine. Ersetzt die alte Regel „immer Blau-Schwarz".
 - **Nello-Kugel (Stefan, 27.12.2026, 00:02: „komplett Liquid Glass"):** durchsichtiges Glas, der Grund scheint durch. Innen hellblaue Schleier und ein Hauch Sand, zum Rand hin gebrochen; blauer Saum unten, Lichtkante oben links und unten rechts, weiche Sichel statt hartem Glanzfleck. Steht immer frei, nie in einem Kreis oder Kasten. Vorlage ist `src/lib/orb.ts`; `NelloOrb.swift` und `NelloOrb.kt` müssen dieselbe Rechnung noch übernehmen. Erfolg: die Kugel fließt in einen hellblauen Haken (`morph`), senkrecht mittig.
+- **Nello als Figur (Stefan, 31.12.2026, 02:09):** das weiche S aus Stoff mit zwei Augen, Bilder `nello-*` (deckungsgleich, darum übereinanderlegbar), Baustein `NelloFigure` (`Design/NelloFigure.swift`): atmet, blinzelt, winkt, zeigt den Daumen (`cheer` hochzählen). Sie steht nur dort, wo sonst viel Erklärtext stünde (zuerst „Nello und Sprachmodell"), immer frei, nie in Kreis oder Kasten. Im Gespräch und überall sonst bleibt die Kugel Nellos Zeichen. Neue Haltungen: Quelle freistellen, mit demselben Ausschnitt zuschneiden, sonst springt die Figur beim Wechsel.
+- **Figuren als Profilbild (Stefan, 31.12.2026, 02:39):** `Design/Figures.swift`, Bilder `fig-*` in `Assets.xcassets/Figuren`. Ohne eigenes Bild zeigt `Avatar` die Figur zur Rolle (Mitarbeit: Reinigung, Leitung: Büro; die Adresse entscheidet, welche), frei ohne Kreis. Wählt jemand eine Figur, geht sie als normales Profilbild auf den Server. Der eine echte Nello ist der weiße. Eigene Karte: `FigureGround` (weißes Liquid, Figur weiß eingelassen).
+- **Schichtprotokoll mit Zertifikat (31.12.2026, 02:39):** `lib/shift-protocol.ts`, `GET api/shifts/protocol`, Test `scripts/protokoll-check.ts`; iPhone `ShiftProtocols` im Stundenzettel unter „Protokolle". Feste Regeln, kein Sprachmodell, keine Koordinaten. Nie „beglaubigt" schreiben, nie das Wort mit „St…pel": es heißt Prüfzeichen.
+- **Marktplatz ist aus den Apps heraus (Stefan, 31.12.2026, 03:33: „gehört raus, aber speichern"):** kein Einstieg mehr auf iPhone und Android. Der Code bleibt vollständig. Wieder an: `AppConfig.marketInApp` (iPhone) und `Area.MARKET_IN_APP` (Android) auf true. Nichts davon löschen.
+- **Ein Umschalter, nie zwei (Stefan, 31.12.2026, 03:50):** `SegmentBar` (iPhone, `AdminHubView.swift`): niedrig, Liquid Glass, gleich breite Teile. Braucht eine Seite unter einem Umschalter noch eine Wahl, kommt sie als weiterer Teil in dieselbe Reihe (Beispiel „Zeiten": Freigeben, Team, Meine, Protokolle).
+- **Titel auf Unterseiten immer gleich groß (Stefan, 31.12.2026, 03:51):** neben dem Zurück-Pfeil steht jeder Titel mit 22, egal wie lang (`PageTitleText`). Nie wieder nach Länge staffeln.
+- **Leere Seiten ohne blaue Taste (31.12.2026, 03:49):** wo Nello mithilft, steht `NelloKey` (Kugel, ein Wort, Zeichen rechts), sonst eine ruhige graue Taste. Das Plus oben bleibt.
 - **Vorschläge von Nello** liegen in weißen Karten, ohne Farbton.
+- **Nello-Ansicht (Stefan, 28.12.2026, 13:21):** Die Kugel wirft ihr Licht auf die Seite (`.nl-licht`, `NelloGlow`), es wandert nur, solange er denkt. Sonst ruhig: weiße Kacheln mit Haarlinie, Blau nur für die eigene Frage und die eine Haupttaste. Antworten stehen frei auf der Seite. Web in `styles/nello.css`, Klassen `nl-*`. Was er liest, läuft ohne Rückfrage; neue Lese-Werkzeuge in `READ_ONLY_TOOLS` eintragen. Krankheit geht nie an ein Sprachmodell (`withoutHealth`).
 - **Zeichen:** in Listen und Benachrichtigungen frei, ohne Kachel dahinter, feine Linie. In Kacheln groß, weiß geprägt, zu einem Viertel über den Rand hinaus; Kacheln einer Reihe gleich hoch.
 - **Schichtkarte:** Bild, Objekt, darunter Uhrzeit und Dauer. Die Taste trägt links die Tageskachel, rechts das freie Zeichen; Uhrzeit steht nicht noch einmal darin.
   Darunter der erste Raum und leise „und 4 weitere", kein Pfeil. Unter der Karte die Adresse und die Entfernung, auf der Karte liegt nichts.
@@ -523,6 +536,15 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Marktplatz ist Beta (27.12.2026, 12:09):** `BetaTag` auf der Karte in „Mehr" und oben auf der Seite, auch im Web (`.mk-beta`). Der Marktstand ist fast weiß mit feinen Teilen (`fein.html`, `markt()`).
 - **Grafiken im Dunkeln sind dunkel (27.12.2026, 14:27: „eingebettet und dunkel"):** Gebäude und Marktstand haben eine eigene Nachtfassung aus Graphit mit klarem Blau,
   nur Fenster und Lichterkette leuchten warm (`fein.html`, `C` und `m2`). Nie eine helle Figur auf dunkler Karte. Angeschnittene Figuren laufen im Dunkeln weich in die Karte aus.
+- **Versicherung und Lohndaten (27.12.2026, 15:20):** `lib/staff.ts`, `lib/staff-data.ts`, `/api/staff`, `StaffView.tsx`, `StaffNative.swift`, Android über `section=staff`.
+  Jede Person füllt einmal selbst aus (Anschrift, Krankenkasse, Versicherungsnummer, Steuer-ID, IBAN …), die Leitung sieht nur, was fehlt, erinnert, vermerkt die Sofortmeldung und lädt
+  die Tabelle fürs Lohnbüro. Dazu die Versicherungen der Firma mit Erinnerung 30 Tage vor dem Ende (`policyDue` in jobs.ts). Verschlüsselt (secretbox „personal"), nur Person und Leitung,
+  jedes Öffnen und jede Ausgabe im Protokoll ohne Werte, nie an ein Sprachmodell oder über den Konnektor, am iPhone nie zwischengespeichert. Die App meldet selbst nichts an Behörden.
+  Konfession, Steuerklasse und Kinder werden bewusst nicht gefragt (kommt über ELStAM). Land der Firma bestimmt die Felder (DE, AT, CH).
+- **Maßstab für die Schrift (28.12.2026, 10:09: „perfekte Schrift weight"):** die Anmeldung am iPhone, „Willkommen bei Stundello" mit grauer Zeile darunter. Diese leichten Stärken (`Font.pt`, `tone` in
+  Theme.swift) gelten überall und werden nicht mehr kräftiger gemacht.
+- **Kartennadel klein (28.12.2026, 10:01: „Pin zu groß"):** `GlassPin` 30 pt, mit Gesicht 46 pt. Schwarze Logos (ChatGPT, Cursor) nehmen überall die Schriftfarbe an, im Dunkeln also hell.
+  Adressen enden nie mit „…": passt sie nicht in eine Zeile, stehen Straße und Ort untereinander.
 - **Foto-Pflicht:** `needsPhoto` an der Aufgabe, geprüft in `lib/task-photo.ts` und in den Apps (`photoMissing`). Ohne Foto nimmt der Server die Abgabe nicht an (409).
 - **Antworten:** jede Benachrichtigung mit `replyTo` lässt sich beantworten (iPhone `NoteReplySheet`, Web `NoteReply`, Android `NoteReply`), auf Wunsch mit Wirkung (`wumms`, `laut`, `sanft`, `konfetti`).
 - **3D-Figuren:** Gebäude und Marktstand ausführlich (`scripts/figuren/fein.html`), Schlüssel, Chat, Kalender und Aufgaben schlicht (`szene.html`). Weiß, Hellblau, Sand, kein Podest, kein Dunkelblau.
@@ -538,6 +560,26 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Kopfzeile:** Bild und Plus werden über `HeadPin` an fester Stelle gehalten, damit sie beim Wechseln nicht springen.
 - **Kein Text abgeschnitten:** Titel in Listen höchstens zwei Zeilen; Objektnamen bleiben einzeilig.
 
+## Start nur am Objekt (Stefan, 28. und 29.12.2026)
+- Regel und Rechnung: `src/lib/startgate.ts`. Die Firma wählt „Am Objekt" (Radius des Objekts), „Bis 1 km" (Standard) oder „Überall" (nur markieren). Der **Server** lehnt den Start ab (409 mit `reason`: `too-far`, `need-location`, `not-today`), die Apps zeigen dann das Blatt „Nicht am Objekt" (Web `FarStart.tsx`, iPhone `FarStartSheet.swift`, Android `FarStart.kt`).
+- Gesperrt wird nur gegen einen **genauen Punkt** (`sitePrecise`: Straße, Hausnummer im Adresstext oder `pinned`). Ein Objekt, das nur den Ort kennt, sperrt niemanden aus und gibt keine Koordinaten heraus (`needsPin`). Die Ortsmitte ist nie ein Punkt: daher kam „am Parkplatz und 2,3 km entfernt".
+- Zu weit weg: nichts startet. Fertige Antworten, je Antwort ein Weg. Angestellte bitten die Leitung um eine **einmalige** Freigabe (`/api/shifts/release`, gilt 12 Stunden, nur für dieses Objekt). Wer die Firma führt, gibt sich mit Grund selbst frei. Beides steht an der Schicht (`farStart`) und im Verlauf.
+- „Der Punkt stimmt nicht": die Leitung setzt ihn auf ihren Standort oder übernimmt den der Person. Nur bei höchstens 150 m Messfehler.
+- Der Messfehler des Handys zählt zugunsten der Person, höchstens 250 m. Vor dem Blatt misst die App einmal frisch und fragt noch einmal.
+- Beispiel-Firmen bleiben frei. Offline Erfasstes geht nie verloren und wird nur markiert.
+- **Der Start bleibt ein Tipp eines Menschen.** Auch bei der Ankunft startet nichts von selbst: die App meldet sich, die Person tippt.
+- Ein geplanter Einsatz startet an seinem Tag. Wer das Objekt selbst wählt, arbeitet heute außer Plan dort.
+- Prüfung: `node scripts/startgate-check.mjs` gegen einen Server mit frischem Datenordner (45 Schritte).
+
+## Anfragen an den Server sparen (Stefan, 30.12.2026: 13 Millionen Anfragen, 85 € Nachzahlung)
+- Jede Anfrage an Vercel zählt, auch Bilder, Programmteile und vorab geladene Seiten. Ziel: höchstens 20 $ im Monat.
+- **Wiederkehrende Abrufe nur über `everyActive` (`src/lib/active.ts`)**, nie `setInterval` mit `fetch`. Normale Abrufe laufen höchstens alle 90 Sekunden und ruhen nach 60 Sekunden ohne Berührung. `live` (dritter Wert `true`) nur, wo das Zusehen der Zweck ist: Team live, offener Chat, wartende Freigabe.
+- Gemessen am 30.12. (lokal, Leitung): vorher 28 Anfragen je Minute im unbenutzten Fenster, jetzt 0. Bei Benutzung 13 je Minute. Nachmessen: `node scripts/anfragen-messen.mjs`.
+- **Links laden nichts vorab: jedes `<Link>` trägt `prefetch={false}`.** Die Startseite lud pro Besuch 27 Seiten vorab.
+- iPhone und Android: „Heute" fragt einmal je Minute, nie schneller. Keine Schleife unter 30 Sekunden außer im offenen Chat und bei einer wartenden Freigabe.
+- Die App wird nie in die Website eingebettet (kein iframe mit `/demo-start`): jedes eingebettete Fenster fragt wie eine offene App.
+- **Getestet wird lokal** (`/tmp/prod.sh`, Port 3415). Die Live-Seite nur ansehen, wenn Stefan es verlangt, und dann einzelne Seiten, keine Durchgänge.
+
 ## Vercel: nichts geht automatisch live (Stefan, 27.12.2026, Kosten)
 
 - Ein Push löst **keinen** Build aus (`git.deploymentEnabled: false` in `vercel.json`). Diese Zeile nie ändern und nichts anderes einbauen, das Builds startet.
@@ -545,3 +587,91 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - Live nur, wenn Stefan ausdrücklich „live“ sagt: einmal `bash scripts/live.sh`. Das macht genau einen Build. Reine App-Änderungen (iOS, Android, Desktop) brauchen das nie.
 - Ältere Sätze wie „Push auf main geht live“ gelten nicht mehr.
 - **Kein Sekunden-Puls** (Stefan, 27.12.2026: „stell das unbedingt aus“): Der Puls (`/api/live` ohne `who`) ist in Web und iPhone weg und kommt nicht wieder. Aktuell wird beim Öffnen, beim Zurückkehren, nach eigenen Aktionen und in den langsameren Takten einzelner Ansichten. Keine neuen Abfragen im Sekundentakt bauen.
+
+## Laden, Desktop-Bilder, gebaute Szenen (Stefan, 27.12.2026, 15:08 bis 15:34, gilt vor Älterem)
+- **Laden im Web:** durch das S läuft das flüssige Licht (`ShaderLogo.tsx`, Shader von Paper). Nicht wieder ruhigstellen.
+- **Rechner-Ansicht am Handy:** das Fenster beginnt links ganz (mit Rand) und darf nur nach rechts hinauslaufen. Nie links anschneiden.
+- **App-Bilder auf der Website** zeigen immer den aktuellen Stand der App. Ändert sich die App sichtbar, Bilder und Filme neu aufnehmen und `?v=` erhöhen.
+- **Gebaute Szenen** (Marktplatz, Wunsch-Garantie): eine Familie, Weiß, Hellblau, ein Hauch Sand, Licht von links oben. Werkzeug in `scripts/viertel.py`, neue Szenen holen es sich dort.
+- **Abstände am Handy:** zwischen zwei Abschnitten höchstens 72 px, keine leere Farbfläche am Ende eines Kastens.
+
+## Gemalte Hintergründe statt Muster (Stefan, 28.12.2026, 10:51 und 11:08, gilt vor allem Älteren zu Mustern und Linien)
+- **Keine Linienmuster mehr auf der Website:** keine Bögen, Wellen, Streifen, Ringe, Raster, auch nicht im Fuß. Stattdessen gemalte Seidenschwünge in unseren Farben, nach dem Vorbild großer Produktseiten.
+- Bilder in `public/media/gemalt`, gerechnet mit `scripts/malen.c` und `scripts/malen.py`. Vier Reihen: kräftig (hinter App-Fenstern), hell (dunkle Schrift), tief (durchgehend blau, für weiße Schrift), rose (nur die eine Kachel „Wechsel ohne Neuanfang").
+- Zuweisung über `--bild` je Kasten in `reise.css`, Schalter am Ende der Datei. Nie zweimal dasselbe Bild nebeneinander. Weiße Schrift nur auf `meer`, `strom`, `tinte` oder mit blauem Verlauf darunter.
+- **App am Rechner immer im Fenster mit Tab-Leiste** (`FensterLeiste.tsx`), drei neutrale Punkte, links so breit wie die Seitenleiste der App.
+- **Gebaute Szenen sind gemalt** (12:17: „den ruhigen Notion-Stil in die Grafiken einbauen"): dieselben Pinselstriche wie in den Hintergründen liegen auf Dächern und Boden, wenig Kleinkram, keine Ballon-Bäume, keine Mittelstreifen. Werkzeug und Farben in `scripts/viertel.py`, auch für `scripts/wunsch.py`. Nach neuem Rechnen `?v=` erhöhen.
+- **Umschalter auf der Website** (14:01: „noch cleaner"): zartgraue Bahn, darauf gleitet eine flache weiße Fläche (`Gleiter.tsx`, Regeln in `hellblau.css`). 34 px hoch, 12 außen, 9 innen. Kein Glanz, kein 3D, kein Balken. Löst Liquid Glass auf der Website ab.
+- **Menü im Kopf:** alle Wörter 13 px und auf einer Linie (`.nav-haupt` in `reise.css`), auch neben „Beta".
+- **Überschriften:** Gewicht 512 (h1, h2) und 572 (kleine h3), Regel in `reise.css`. Nicht einzeln anders setzen.
+- **Wunsch-Garantie** liegt auf gemaltem Sand (14:33: „kannst hier auch mal anders als blau nehmen"), dunkle Schrift, weiße Kacheln. Nur dieser Bereich ist sandfarben. Am Rechner lädt der Kran aus `media/wunsch/gross` (1200 px).
+- **Startseite:** zehn Abschnitte sind das Höchste, zwei sind am 28.12. raus (`SiteNutzen`, `TeamBand`). Neues ersetzt etwas, es kommt nicht dazu.
+- **App und Website teilen sich nie eine CSS-Klasse.** Nellos `.nz` und `.nl` haben am 28.12. einen Abschnitt und den Fuß zerlegt, live. Vor jedem Push mit neuem CSS: `python3 scripts/css-doppelt.py` (leer heißt gut).
+- **Auf der Website nie:** Text am Kastenrand, Fragen als Linienliste (immer Karten), schwarze Balken, Punkte oder Schatten, Pfeile als Zeichen (immer `Spitze`), schwarze Verläufe über Fotos (immer unser Blau). Der Abstand vor dem Fuß ist überall gleich.
+- **Beta** auf dem Marktplatz steht als kleines weißes Schild über der Überschrift. Kein Siegel, kein Glas-Schild.
+- **Marktplatz-Bühne:** ein Programmfenster, die Reiter in der Leiste sind die zwei Ansichten (`MarktBuehne.tsx`), rechts die gemalte Karte (`viertel.py k0`).
+- **Nello zum Anhören:** kein mitlaufender Text, nirgends. Auf der Startseite steckt die Kugel zu einem Viertel hinter dem Kasten darunter.
+
+## Desktop und Prüfliste (Stefan, 28.12.2026, 10:58 und 11:10)
+- **Rechner-Ansicht:** Regeln in `styles/desk-neu.css` (steht als letzte in `globals.css`). „Heute" steht in `styles/desk-tag.css`, siehe nächster Punkt.
+- **„Heute" am breiten Rechner (28.12.2026, 11:32: „wie würde es Notion machen", 11:38: „Container cleaner"), ab 1260 px (`useWide`, `.heute-w`):** Schnellzugriff als eine Zeile, der Rest unter „Alle anzeigen". Eigene Schicht als EINE Fläche mit dem Foto des Objekts oben, nie Kasten im Kasten; Landkarte erst nach „Karte zeigen". Daneben der Tag des Teams als Zeitleiste (`TeamDay.tsx`), jeder Mensch einmal, mit Jetzt-Linie. Aufgaben mit Ansichten Liste, Nach Objekt, Nach Person (`TasksBoard wide`), die Wahl bleibt gemerkt. Darunter und am Handy gilt die alte Reihenfolge.
+- **Reiter** sind ruhig (helle Fläche auf Grau), nie eine blaue Pille. Karten außen 16 px Radius, innen 12.
+- **KI verbinden:** `ConnectorWelcomeSheet` kommt einmal nach der Einführung und jederzeit über „KI verbinden" unten in der Leiste. Kein Takt im Hintergrund, geprüft wird beim Zurückkehren.
+- **Vor jeder Oberfläche fragen:** Was sieht man zuerst (genau eine blaue Haupttaste)? Gibt es das Teil schon, und sieht Gleiches gleich aus? Kommt der Daumen hin, ist es in der Sonne lesbar? Ist das Wahrscheinliche schon gewählt? Was passiert nach dem Tippen?
+
+## Raum-Schild (Stefan, 28.12.2026, 11:30: „QR-Code … die App muss Probleme lösen und vereinfachen")
+- **Was:** ein QR-Code je Tür. Kunden sehen ohne Anmeldung den Tag der letzten Reinigung und melden mit Foto, das Team sieht Priorität und Aufgaben genau dieses Raums, die Leitung druckt, tauscht und sperrt. Ab Plus, wie die Räume.
+- **Wo:** `lib/signs.ts` (Regeln und Codes), `signs-team.ts`, `signs-pdf.ts` (A6 oder Aufkleber 105 × 74 mm), `api/signs` (Leitung), `api/signs/[code]` (offen), Seite `app/r/[code]`, `RoomSigns.tsx`, iPhone `RoomSigns.swift` („Raum scannen" im Schnellzugriff), Android öffnet die Seite in der App (`stundello://raum/CODE`).
+- **Nie:** Namen, Uhrzeiten, Fotos oder Adressen auf der offenen Seite. Kein Schichtstart durch den Scan, kein Nachweis (ein Code lässt sich abfotografieren). Neues Schild oder Abschalten macht alte Codes sofort ungültig.
+- **Meldung:** wird eine Beanstandung (`source: "schild"`, ohne Absender). Arbeitet gerade genau eine Person am Objekt, ist sie zuständig, die Leitung kann es ändern. Dieselbe Meldung am selben Tag zählt nur hoch (`again`). Fotos werden neu gespeichert, Ort und Gerät fallen weg. Bremsen je Anschluss, Raum und Firma.
+- **Aussehen (28.12.2026, 12:26: „viel moderner"):** Schild himmelblau mit „Alles sauber?" und dem Code auf weißer Karte, Aufkleber weiß. Code nur aus `lib/signs-qr.ts`: weiche Punkte, S in der Mitte, Korrektur H, die Augen außen **nie runder als 0,85** (sonst lesen ältere Geräte ihn nicht). Änderungen daran immer mit zwei Lesern prüfen. Seite nach dem Scan: blauer Kopf, weißes Blatt, eine Frage nach der anderen, Haupttaste fest unten. iPhone: `SignSky`, `SignQR`, `SignPreview`.
+- Den Stand sieht, wer gemeldet hat, beim nächsten Scan (Zettel im Browser, kein Name, keine Adresse).
+
+## Anfragen und Support (Stefan, 28.12.2026, 14:25: „kunden nachrichten automatisieren, Push aufs Handy, total easy")
+- **Ein Weg für alles:** Website (`Anfrage.tsx`, Chat, Buchung → `api/leads`) und App (`ProblemHost`, „Hilfe holen" in den Einstellungen → `api/problems`). Danach in `lib/anfragen.ts`: Push ans Team, Bestätigung an die Person, Kopie an `KONTAKT_MAIL`.
+- **Drei Schritte, nicht mehr:** Thema, Nachricht, Name und Kontakt. Keine weiteren Pflichtfelder.
+- **Antworten gehen nie von selbst raus.** `/anfragen` legt einen fertigen Text vor, abgeschickt wird mit einem Tipp, Absender info@stundello.com.
+- **„Stefan von Stundello schreibt mit dir"** (Stefan, 28.12.2026, 15:23): Foto mit kleinem S (`public/brand/mail-stefan.png`), Absendername und dieser Satz stehen nur über Antworten, die er selbst abschickt (`mailLayout({ foto })`, Hinweis `team.reply` in der App). Automatische Mails kommen immer von „Stundello", ohne Gesicht.
+- **Im Push nie Name, Kontakt oder Wortlaut.** In der Bestätigung nie eingetippter Text (die Adresse kann jemand anderem gehören).
+- **Bremsen:** 40 automatische Mails am Tag, zwei Bestätigungen je Adresse am Tag, 30 Push je Stunde. Resend ist gratis (100 am Tag) und muss für Anmelde-Codes reichen. Gespeichert wird immer.
+- **Team** (`lib/team.ts`): `KONTAKT_MAIL` immer, weitere über `SCHIFTA_LEADS_TO`. Mails ans Team immer an `KONTAKT_MAIL`.
+- Prüfung: `scripts/anfragen-check.mjs`.
+
+## Plus und Ultra bucht nur die Firma (28.12.2026)
+
+- Die Inhaberin bucht im Web, das ganze Team ist automatisch dabei. Niemand bucht für sich allein, ein eigenes Plus gibt es nicht mehr. Es gilt überall `tarifIdOf(company)`. Grund ist auch Apples Regel 3.1.3(c): Die iPhone-App darf einen im Web gekauften Tarif nur freischalten, wenn er an Firmen für ihre Beschäftigten verkauft wird.
+- Freigeschaltet wird nur nach einer Zahlung (`applySubscription` in `lib/billing.ts`). Ohne `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` und eine Steuer-Angabe (`docs/stripe.md`) lässt sich nichts buchen, und es gibt dann auch keine Buchen-Taste. Ausnahmen: Beispiel-Firma und Inhaber aus `SCHIFTA_TARIF_FREI`.
+- Prüfung: `npx tsx scripts/abrechnung-check.ts` (Attrappe, kein Netz).
+
+## Betreiber-Bereich (Stefan, 28.12.2026, 14:26: „alle Neuanmeldungen … ultra ultra sicher")
+- **Wo:** `/betreiber`, `lib/betreiber.ts` (Zugang, Regeln), `lib/betreiber-daten.ts` (was gezeigt wird), `lib/totp.ts`, `api/betreiber`, `components/betreiber/*`. Prüfung: `npx tsx scripts/betreiber-check.ts http://localhost:3415` (36 Angriffe und Wege, muss vor jeder Änderung hier grün sein).
+- **Wer:** nur `info@stundello.com` und `BETREIBER_EMAILS`. Das übrige Team (`SCHIFTA_LEADS_TO`) kommt nur nach `/anfragen`. Alle anderen bekommen 404 oder die normale Anmeldung, nie einen Grund.
+- **Wie:** Anmeldung per Mail-Code UND Code aus der Authenticator-App. Eigene Sitzung, 30 Minuten ohne Tun, höchstens 4 Stunden, an genau dieses Gerät gebunden, immer nur eine. Export, Sperren und Abmelden anderer verlangen einen frischen Code. Fünf falsche Codes: 15 Minuten zu, Mail an den Betreiber.
+- **Nie zeigen:** Passwörter (gibt es nicht im Klartext), Codes, Schlüssel, IBAN, Lohn, Krankheit, Standort, Chats, Mail-Inhalte. Neue Felder nur einzeln in `kontoZeile`, nie ein ganzer Datensatz.
+- **Alles steht im Protokoll**, auch der Blick in ein Konto. Gesperrte Konten (`StoredUser.blockedAt`) kommen nirgends hinein: Sitzung, Code, KI-Verbindung.
+
+## Bewertungen (Stefan, 28.12.2026, 14:26)
+- **Regeln in `lib/ratings.ts`:** bewertet wird ein Raum oder Objekt, nie eine Person. Keine Rangliste, kein öffentlicher Schnitt. Lob und Punkte gibt nur die Leitung weiter, von selbst passiert nichts (sonst bewertet sich jemand am eigenen Schild selbst). Nach 13 Monaten weg.
+- **Quellen:** Sterne nach dem Scannen (`app/r/[code]/Sterne.tsx`, ein Tipp ist schon gespeichert) und Auftraggeber in ihrer Ansicht. **Leitung:** `RatingsView.tsx`, iPhone `RatingsNative.swift`, Android `Area.RATINGS`. Gerechnet wird nur am Server (`ratingSummary`), damit alle dasselbe zeigen.
+- **Nach dem Scannen fürs Team:** offene Meldungen mit „Behoben", Zettel für die Nächsten, der nächste offene Raum. Kunden sehen davon nichts.
+- **Muster für die Website:** `/r/muster` (`probe`) speichert nichts. Abschnitt `components/site/SiteSchild.tsx`, Startseite und Gebäudereinigung, mit echtem Code.
+
+## Nie zwei blaue Tasten (Stefan, 30.12.2026, 03:04)
+„Niemals zwei blaue Buttons auf einer Unterseite in der App verwenden, immer nur den Main-Button." Gilt für jede Seite und jedes Blatt auf iPhone, Android und Web, auch in Listen: stehen mehrere gleiche Zeilen untereinander (z. B. mehrere Anträge mit „Zustimmen"), ist nur die Taste der ersten Zeile blau, alle anderen grau. Hat eine Seite mehrere mögliche Haupthandlungen, ist die blau, die gerade am meisten zählt (Vorbild `mainAct` in `DevicesNative.swift`). Vor jeder Abgabe die Seite darauf ansehen.
+
+## Wenig Text (Stefan, 30.12.2026, 03:36)
+„Ab und zu zu viel Text, unübersichtlich." Auf jedem Bildschirm und Blatt gilt: ein Titel, höchstens ein kurzer Satz darunter, sonst Zeilen aus zwei bis fünf Wörtern. Keine Absätze, keine Erklärung, die das Bild schon gibt. In Listen „Das passiert danach" höchstens drei Zeilen. Wer mehr sagen will, legt es hinter ein „Mehr" oder lässt es weg. Vor jeder Abgabe jeden neuen Text einmal halbieren.
+
+## Schreibfelder wachsen mit (Stefan, 30.12.2026, 03:37)
+Jedes Feld, in das man frei schreibt (Notiz, Meldung, „was fehlt", Nachricht, Grund), ist von Anfang an zwei Zeilen hoch und wächst beim Schreiben mit, bis etwa acht Zeilen, dann scrollt es. iPhone: `TextField(…, axis: .vertical).lineLimit(2...8)`. Web: Textfeld mit automatischer Höhe. Android: `minLines = 2, maxLines = 8`. Einzeilig bleiben nur Name, E-Mail, Zahl, Suche.
+
+## Aus jedem Fenster zurück (Stefan, 30.12.2026, 03:58)
+Öffnet ein Fenster ein zweites (Tag → Einsatz, Liste → Eintrag), hat das zweite oben links den runden Pfeil zurück (`Sheet onBack`, am iPhone der Zurück-Pfeil). Das X schließt alles, der Pfeil nur eine Ebene. Fenster am Rechner sind breit: 520 px, groß 680 px (`Sheet size="lg"`).
+- **Profilbilder nie mit weißem Rand** (Stefan, 30.12.2026, 14:24: „in gesamter app profilbilder nie mit weisen Rand machen immer ohne Rand"). Kein Ring, kein heller Kreis dahinter, auch nicht bei gestapelten Gesichtern. Tiefe nur über Schatten.
+- **Live-Standort** (Stefan, 30.12.2026, 14:21): Niemand schaltet ihn für andere an, auch die Leitung nicht. Die Kraft bittet in ihrer App als Ausnahme darum, die Leitung bekommt eine Push-Nachricht und bestätigt (`api/location-consent`: `request` nur für sich selbst, `decide approve` nur auf eine offene Bitte).
+- **Marktplatz** (Stefan, 30.12.2026, 14:12): in der App erst einmal draußen. In „Mehr" eine Zeile „Marktplatz ansehen" ohne Zeichen, dahinter die Einführung; einschalten nur mit bezahltem Tarif (`AppState.marketOn`, `marketChosen`).
+- **Sprachen der iPhone-App:** de, en, pl, ru, ar, sq (seit 30.12.2026). Neue Texte mit `scripts/ios_l10n.py` in allen sechs eintragen (Tupel: en, pl, ru, ar, sq); fehlen ar/sq, steht dort vorerst Englisch. Arabisch läuft von rechts nach links (`L10n.rightToLeft`, gesetzt in `RootView`).
+- **Blatt-Höhe immer nach Inhalt** (Stefan, 30.12.2026, 20:04, mehrfach): kein kurzes Blatt in voller Höhe. `presentationDetents` passend zum Inhalt setzen, Griff sichtbar.
+- **Gewählter Zustand:** Kapseln und Gesichter leise getönt (`Palette.picked`, dunkle Schrift). Volle blaue Fläche (`Palette.calm`) nur mit weißer Schrift und weißer Marke. Nie dunkle Schrift oder schwarze Marke auf Blau (Fehler vom 30.12.2026, 20:27).
+
+- Leere Zustände (ein Zeichen, ein Satz) stehen immer senkrecht mittig im sichtbaren Bereich, wenn sonst nichts dort steht; überall gleich (iPhone: `.midScreen()`, steckt in `EmptyState` und `EmptyHead`). Nie oben kleben lassen.

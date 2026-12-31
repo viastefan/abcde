@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { blocks, plainText, type Run } from "@/lib/ai/md";
+import Iris from "./Iris";
 import type { Show } from "@/lib/ai/show";
 import { useFace } from "@/lib/admin-ring";
 import { useT } from "@/lib/i18n/client";
@@ -11,7 +13,7 @@ import { Prio } from "./RoomsPanel";
 /**
  * Nellos Antwort (Stefan, 26.12.2026, 22:32: „für KI-Antworten geile Sachen raus, um unser Nello auszubauen"): der Satz schreibt sich, darunter
  * steht eine Karte mit den echten Daten zum Antippen, zuletzt eine leise Leiste zum Kopieren, Vorlesen, Nochmalfragen und Melden.
- * Gleich wie `NelloCards.swift` auf dem iPhone.
+ * Gleich wie `NelloCards.swift` auf dem iPhone und `NelloCards.kt` auf Android.
  */
 export function openTask(id: string) {
   try { sessionStorage.setItem("schifta:open-task", id); } catch { /* Privatmodus */ }
@@ -69,17 +71,56 @@ export function NelloShow({ show }: { show: Show }) {
   );
 }
 
-/** Wort für Wort, höchstens anderthalb Sekunden; der Platz steht von Anfang an fest, nichts springt. */
+/** Wort für Wort, höchstens anderthalb Sekunden; der Platz steht von Anfang an fest, nichts springt. Fettdruck, Listen und kleine Tabellen sehen auch so aus (lib/ai/md.ts). */
 export function Reveal({ text, live }: { text: string; live: boolean }) {
-  const [n, setN] = useState(live ? 0 : text.length);
+  const parts = useMemo(() => blocks(text), [text]);
+  const total = useMemo(() => plainText(text).length, [text]);
+  const [n, setN] = useState(live ? 0 : Infinity);
   useEffect(() => {
-    if (!live || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setN(text.length); return; }
-    const frames = Math.max(8, Math.min(45, Math.round(6 + text.length * 0.33)));
+    if (!live || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setN(Infinity); return; }
+    const frames = Math.max(8, Math.min(45, Math.round(6 + total * 0.33)));
     let f = 0;
-    const id = window.setInterval(() => { f += 1; setN(Math.ceil((text.length * f) / frames)); if (f >= frames) window.clearInterval(id); }, 33);
+    const id = window.setInterval(() => { f += 1; setN(f >= frames ? Infinity : Math.ceil((total * f) / frames)); if (f >= frames) window.clearInterval(id); }, 33);
     return () => window.clearInterval(id);
-  }, [text, live]);
-  return <p aria-label={text}><span aria-hidden>{text.slice(0, n)}<span className="nr-off">{text.slice(n)}</span></span></p>;
+  }, [text, live, total]);
+  let at = 0;
+  const line = (rs: Run[]) => rs.map((r, i) => {
+    const seen = Math.max(0, Math.min(r.text.length, n - at));
+    at += r.text.length;
+    const body = seen >= r.text.length ? r.text : <>{r.text.slice(0, seen)}<span className="nr-off">{r.text.slice(seen)}</span></>;
+    if (r.href) return <a key={i} href={r.href} target="_blank" rel="noreferrer">{body}</a>;
+    return r.bold ? <strong key={i}>{body}</strong> : r.code ? <code key={i}>{body}</code> : <Fragment key={i}>{body}</Fragment>;
+  });
+  return (
+    <div className="nt">
+      {parts.map((b, i) => {
+        if (b.kind === "table") return (
+          <div key={i} className="nt-tab"><table>
+            <thead><tr>{b.head.map((c, k) => <th key={k}>{line(c)}</th>)}</tr></thead>
+            <tbody>{b.rows.map((r, k) => <tr key={k}>{r.map((c, x) => <td key={x}>{line(c)}</td>)}</tr>)}</tbody>
+          </table></div>
+        );
+        if (b.kind === "li") return <div key={i} role="listitem" className={`nl-li ${b.depth ? "is-in" : ""} ${n <= at ? "nr-off" : ""}`}><i aria-hidden={!b.mark}>{b.mark}</i><span>{line(b.runs)}</span></div>;
+        return b.kind === "h" ? <h4 key={i}>{line(b.runs)}</h4> : <p key={i}>{line(b.runs)}</p>;
+      })}
+    </div>
+  );
+}
+
+/** Wo Nello nachgesehen hat: die echten Schritte aus der Antwort, leise und aufklappbar. */
+export function Looked({ steps }: { steps: string[] }) {
+  const { t } = useT();
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="nq">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4 4" /></svg>
+        {t("av.looked")}
+        <svg className="nq-v" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6 9l6 6 6-6" /></svg>
+      </button>
+      {open && <ul>{steps.map((s, i) => <li key={i}>{s}</li>)}</ul>}
+    </div>
+  );
 }
 
 /** So lange denkt Nello schon. Die ersten zwei Sekunden bleibt die Zahl weg, meist ist die Antwort schneller da. */
@@ -87,7 +128,7 @@ export function Thinking() {
   const { t } = useT();
   const [s, setS] = useState(0);
   useEffect(() => { const id = window.setInterval(() => setS((x) => x + 1), 1000); return () => window.clearInterval(id); }, []);
-  return <p className="nw" role="status"><span>{t("av.think")}</span>{s > 2 && <em>{s} s</em>}</p>;
+  return <p className="nw" role="status"><Iris size={30} state="thinking" /><span>{t("av.think")}</span>{s > 2 && <em>{s} s</em>}</p>;
 }
 
 const Svg = ({ d }: { d: string }) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
@@ -101,7 +142,7 @@ export function AnswerBar({ question, answer, onAgain }: { question: string; ans
   useEffect(() => () => { window.clearTimeout(timer.current); window.speechSynthesis?.cancel(); }, []);
   const read = () => {
     if (voice) { window.speechSynthesis.cancel(); setVoice(false); return; }
-    const u = new SpeechSynthesisUtterance(answer.replace(/[*_#`•]/g, " ").replace(/(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})/g, "$1 bis $2"));
+    const u = new SpeechSynthesisUtterance(plainText(answer).replace(/•/g, " ").replace(/(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})/g, "$1 bis $2"));
     u.lang = locale; u.onend = u.onerror = () => setVoice(false);
     window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); setVoice(true);
   };
@@ -112,7 +153,7 @@ export function AnswerBar({ question, answer, onAgain }: { question: string; ans
   return (
     <div className="nb">
       <div className="nb-k">
-        <button type="button" aria-label={t("av.copy")} title={t("av.copy")} onClick={() => { void navigator.clipboard?.writeText(answer).then(() => { setCopied(true); timer.current = window.setTimeout(() => setCopied(false), 1600); }).catch(() => undefined); }}>
+        <button type="button" aria-label={t("av.copy")} title={t("av.copy")} onClick={() => { void navigator.clipboard?.writeText(plainText(answer)).then(() => { setCopied(true); timer.current = window.setTimeout(() => setCopied(false), 1600); }).catch(() => undefined); }}>
           <Svg d={copied ? "M5 12.5l4.5 4.5L19 7.5" : "M9 9h9a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2zM5 15a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 1"} />
         </button>
         {typeof window !== "undefined" && "speechSynthesis" in window && (

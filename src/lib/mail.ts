@@ -3,10 +3,9 @@
  * 05:38 Uhr: „Mails gleich branden auf Stundello"): Kopf mit Iris-Zeichen
  * + Produktname, Akzent Stundello-Blau (#121314), ruhiges einspaltiges
  * Layout, eine Aktion, Fußzeile mit Produktname. Absender steht in der
- * zentralen Marken-Stelle (lib/brand): „Stundello <noreply@festag.app>" —
- * die Festag-Domain ist nur der Übergang im Hintergrund (eigene Domain
- * noch nicht verifiziert) und taucht in Betreff, Text und Gestaltung
- * nicht auf. Ohne RESEND_API_KEY wird nicht gesendet — Key nie erfinden.
+ * zentralen Marken-Stelle (lib/brand): noreply@stundello.com. festag.app
+ * ist nur der Ersatz, falls Resend ablehnt, und taucht in Betreff, Text
+ * und Gestaltung nicht auf. Ohne RESEND_API_KEY wird nicht gesendet — Key nie erfinden.
  * Anhänge (Rechnungs-/Berichts-PDF) werden als Base64 übergeben.
  *
  * Detail-Stand nach dem Festag-Vorbild (Nr. 125): Jede Mail trägt einen
@@ -21,8 +20,9 @@
  * bleibt ehrlich: true heißt wirklich versendet.
  *
  * Mail-Regeln (Stefan, 13.12.2026 — gelten für JEDE Mail aus Stundello):
- *  - Absender fest „Stundello <noreply@festag.app>", nie eine
- *    @schifta.app-Adresse (Domain bei Resend nicht verifiziert).
+ *  - Absender aus lib/brand (MAIL_ADDRESS), nie eine Domain, die bei
+ *    Resend nicht bestätigt ist. Antworten gehen an die Kontaktadresse,
+ *    außer bei Mails einer Firma an ihre Kunden (replyTo: null).
  *  - Wenig Text, kurze Sätze, ehrlicher Betreff, keine erfundenen
  *    Fakten, korrekte Umlaute (ä, ö, ü, ß — kein ae/oe/ue).
  *  - Schlichte Anrede („Hallo Kerstin,") und schlichter Gruß
@@ -34,6 +34,7 @@
 import { BRAND, mailFrom } from "./brand";
 import { enqueueMail } from "./mailqueue";
 import { appBaseUrl } from "./appurl";
+import { APPSTORE_DA, APPSTORE_URL, PLAY_DA, PLAY_URL } from "./stores";
 
 export const MAIL_FROM = mailFrom();
 
@@ -41,7 +42,7 @@ const APP_URL = appBaseUrl();
 /** Neues Stundello-Logo (S-Zeichen + Wortmarke) als PNG, weil Mailprogramme kein SVG zeigen (18.12.2026). */
 const MAIL_LOGO = `${APP_URL || "https://www.stundello.de"}/brand/mail-logo-klar.png`;
 const MAIL_LOGO_DARK = `${APP_URL || "https://www.stundello.de"}/brand/mail-logo-klar-hell.png`;
-/** Farben wie in der App (Stefan, 26.12.2026, 11:21): neutraler Grund, weiße Karte mit Haarlinie, Graublau für Tasten, Tinte für Text. */
+/** Farben (Stefan, 30.12.2026, 04:29: viel weniger Blau): Blau trägt nur die eine Haupttaste, alles andere ist Tinte und Grau. */
 const MAIL_BLUE = "#4b9bf0";
 const MAIL_INK = "#141414";
 
@@ -59,6 +60,10 @@ export function mailLayout(opts: {
   /** Gruß am Ende (Mail-Regeln: „Viele Grüße" + Absender). Standard:
    *  der Produktname; Kunden-Mails setzen den Firmennamen. */
   signoff?: string;
+  /** Grußformel in der Sprache der Mail, sonst „Viele Grüße". */
+  greet?: string;
+  /** Ein ganzer Brief mit eigener Anrede und eigenem Gruß (Antwort des Teams): Klartext, wird escaped, Umbrüche bleiben. */
+  brief?: string;
   /** Vorschau-Zeile im Postfach (unsichtbar im Mail-Text selbst). */
   preheader?: string;
   /** Klartext-Lead — wird escaped. Entweder lead oder leadHtml setzen. */
@@ -71,14 +76,18 @@ export function mailLayout(opts: {
   more?: string[];
   /** Rohes HTML unter dem Lead (z. B. der große Anmelde-Code). */
   extra?: string;
+  /** Rohes HTML unter der Taste (z. B. „App laden“ und die Schritte). */
+  after?: string;
   /** Sicherheits-Hinweis am Fuß (Code-/Einladungs-Mails, Festag-Muster). */
   securityNote?: string;
   ctaLabel?: string;
   ctaHref?: string;
+  /** Persönliche Antwort: rundes Foto neben der Überschrift (absolute Adresse, PNG). Nur wenn wirklich ein Mensch schreibt. */
+  foto?: string;
 }): string {
   const cta =
     opts.ctaLabel && opts.ctaHref
-      ? `<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:separate;margin-top:28px;"><tr><td align="center" style="border-radius:999px;background:${MAIL_BLUE};"><a href="${esc(opts.ctaHref)}" style="display:inline-block;padding:12px 26px;color:#ffffff;text-decoration:none;border-radius:999px;font-family:${FONT};font-weight:600;font-size:15px;">${esc(opts.ctaLabel)}</a></td></tr></table>`
+      ? `<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:separate;margin-top:24px;"><tr><td align="center" style="border-radius:999px;background:${MAIL_BLUE};"><a href="${esc(opts.ctaHref)}" style="display:inline-block;padding:13px 28px;color:#ffffff;text-decoration:none;white-space:nowrap;border-radius:999px;font-family:${FONT};font-weight:700;font-size:16px;line-height:20px;">${esc(opts.ctaLabel)}</a></td></tr></table>`
       : "";
   const more = (opts.more || [])
     .map(
@@ -89,31 +98,42 @@ export function mailLayout(opts: {
   const preheader = opts.preheader
     ? `<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;opacity:0;">${esc(opts.preheader)}</div>`
     : "";
-  const leadHtml = opts.leadHtml
-    ? `<div class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#4a4a4a;margin:0;">${opts.leadHtml}</div>`
+  const lead = opts.brief ? esc(opts.brief).replace(/\n/g, "<br>") : opts.leadHtml;
+  const leadHtml = lead
+    ? `<div class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#4a4a4a;margin:0;">${lead}</div>`
     : `<p class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#4a4a4a;margin:0;">${esc(opts.lead || "")}</p>`;
   const greeting = opts.greetName
     ? `<p class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#4a4a4a;margin:0 0 14px;">Hallo ${esc(opts.greetName)},</p>`
     : "";
-  const signoff = `<p class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#4a4a4a;margin:28px 0 0;">Viele Grüße<br>${esc(opts.signoff || BRAND.name)}</p>`;
+  const signoff = opts.brief ? "" : `<p class="m-t" style="font-family:${FONT};font-size:16px;line-height:1.55;color:#4a4a4a;margin:28px 0 0;">${esc(opts.greet || "Viele Grüße")}<br>${esc(opts.signoff || BRAND.name)}</p>`;
   const securityNote = opts.securityNote
-    ? `<p class="m-s" style="font-family:${FONT};font-size:12.5px;line-height:1.5;color:#7a7a7a;margin:28px 0 0;">${esc(opts.securityNote)}</p>`
+    ? `<p class="m-s" style="font-family:${FONT};font-size:14px;line-height:1.5;color:#707070;margin:28px 0 0;">${esc(opts.securityNote)}</p>`
     : "";
+  const h1 = (margin: string, size: number) => `<h1 class="m-h" style="font-family:${FONT};font-size:${size}px;line-height:1.2;font-weight:700;letter-spacing:-0.02em;color:#141414;margin:${margin};">${esc(opts.headline)}</h1>`;
+  const kopf = opts.foto
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0 22px;"><tr><td width="72" style="width:72px;vertical-align:middle;"><img src="${esc(opts.foto)}" width="72" height="72" alt="" style="display:block;border:0;width:72px;height:72px;"></td><td style="padding-left:16px;vertical-align:middle;">${h1("0", 21)}</td></tr></table>`
+    : h1("24px 0 12px", 24);
   // Kopf: S und Schriftzug, dasselbe Logo wie auf der Website.
-  return `<!doctype html><html><head><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><style>@media (prefers-color-scheme: dark){.m-bg{background:#050607!important}.m-card{background:#191a1b!important;border-color:#191a1b!important}.m-h,.m-t strong{color:#f1f3f8!important}.m-t{color:#aad1fb!important}.m-s{color:#909192!important}.m-code{background:#2284ec!important}.m-code span{color:#f1f3f8!important}.m-step{background:#212223!important}.m-light{display:none!important;max-height:0!important}.m-darkimg{display:block!important;max-height:none!important}}.m-darkimg{display:none;max-height:0}</style></head><body class="m-bg" style="margin:0;padding:0;background:#f7f7f7;">${preheader}
+  return `<!doctype html><html><head><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><style>@media (prefers-color-scheme: dark){.m-bg{background:#050607!important}.m-card{background:#191a1b!important;border-color:#191a1b!important}.m-h,.m-t strong{color:#f1f3f8!important}.m-t{color:#c6c8ca!important}.m-s{color:#909192!important}.m-code{background:#212223!important}.m-code span{color:#f1f3f8!important}.m-num{background:#34363a!important;color:#e4e5e7!important}.m-step{background:#212223!important}.m-light{display:none!important;max-height:0!important}.m-darkimg{display:block!important;max-height:none!important}}.m-darkimg{display:none;max-height:0}</style></head><body class="m-bg" style="margin:0;padding:0;background:#f7f7f7;">${preheader}
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 10px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="m-card" style="width:100%;max-width:560px;background:#ffffff;border:1px solid #ebebeb;border-radius:24px;">
       <tr><td style="padding:28px 22px;word-break:break-word;overflow-wrap:anywhere;">
         <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="font-family:${FONT};font-size:21px;font-weight:800;color:#141414;letter-spacing:-0.02em;"><img class="m-light" src="${MAIL_LOGO}" width="134" height="28" alt="${esc(BRAND.name)}" style="display:block;border:0;outline:none;text-decoration:none;height:28px;width:134px;"><img class="m-darkimg" src="${MAIL_LOGO_DARK}" width="134" height="28" alt="" style="border:0;outline:none;text-decoration:none;height:28px;width:134px;"></td></tr></table>
-        <h1 class="m-h" style="font-family:${FONT};font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-0.02em;color:#141414;margin:24px 0 12px;">${esc(opts.headline)}</h1>
+        ${kopf}
         ${greeting}${leadHtml}
         ${opts.extra || ""}${more}
-        ${cta}${signoff}${securityNote}
-        <p class="m-s" style="font-family:${FONT};font-size:12.5px;color:#7a7a7a;margin:36px 0 0;">${esc(BRAND.name)} — ${esc(BRAND.tagline)}</p>
+        ${cta}${opts.after || ""}${signoff}${securityNote}
+        <p class="m-s" style="font-family:${FONT};font-size:14px;color:#707070;margin:36px 0 0;">${esc(BRAND.name)} — ${esc(BRAND.tagline)}</p>
       </td></tr>
     </table>
   </td></tr></table>
 </body></html>`;
+}
+
+/** Der Code: groß, in einem ruhigen grauen Kasten über die ganze Breite, in zwei Gruppen lesbar, kopiert bleiben es sechs Ziffern. */
+function mailCode(code: string): string {
+  const a = code.slice(0, 3), b = code.slice(3);
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 0;"><tr><td align="center" class="m-code" style="background:#f4f4f5;border-radius:18px;padding:20px 8px;"><span style="font-family:${FONT};font-size:40px;line-height:48px;font-weight:700;letter-spacing:6px;color:#141414;white-space:nowrap;"><span style="margin-right:10px;">${esc(a)}</span>${esc(b)}</span></td></tr></table>`;
 }
 
 export type MailAttachment = { filename: string; contentBase64: string };
@@ -145,6 +165,12 @@ export async function sendMail(opts: {
   allowInDemo?: boolean;
   /** Mail trägt einen länger gültigen Code: Nach dem Versand bleibt ihr Inhalt nicht in der Warteschlange liegen. */
   scrubAfterSend?: boolean;
+  /** Wohin Antworten gehen. Ohne Angabe: Kontaktadresse von Stundello; null: keine Antwortadresse (Mails einer Firma an ihre Kunden). */
+  replyTo?: string | null;
+  /** Andere Absenderadresse auf stundello.com, z. B. info@ für persönliche Antworten. */
+  from?: string;
+  /** Anderer Anzeigename im Absender, z. B. „Stefan von Stundello". */
+  fromName?: string;
 }): Promise<boolean> {
   // Demo-Schutz (serverseitig): An Beispiel-Adressen (beispiel.de) wird
   // NIE eine echte Mail verschickt — der Demo-Zugang bleibt folgenlos.
@@ -160,33 +186,32 @@ export async function sendMail(opts: {
 /**
  * Einmal-Code für die passwortlose Anmeldung (Stefan, 11.12.2026):
  * Der Code steht groß und klar in der Mail, 5 Minuten gültig.
- * Absender wie immer: Stundello <noreply@festag.app> (über sendMail).
+ * Absender wie immer aus lib/brand (über sendMail).
  */
 export async function sendLoginCodeMail(email: string, code: string): Promise<void> {
-  await sendMail({
-    allowInDemo: true,
-    to: email,
+  await sendMail({ allowInDemo: true, to: email, ...loginCodeMail(code) });
+}
+
+export function loginCodeMail(code: string): { subject: string; html: string } {
+  return {
     subject: `Dein Anmelde-Code: ${code}`,
     html: mailLayout({
       headline: "Dein Anmelde-Code",
       preheader: "Dein Code ist 5 Minuten gültig und funktioniert nur einmal.",
       lead: "Gib diesen Code in der App ein. Er gilt 5 Minuten und nur einmal. Du hast keinen Code angefordert? Dann ignoriere diese Mail.",
       securityNote: MAIL_SECURITY_NOTE,
-      ctaLabel: undefined,
-      ctaHref: undefined,
-      // Code-Design (Stefan, 16:20 Uhr): Der Code als ruhige, große
-      // Ziffern-Gruppe in einer weichen Blau-Fläche — auf einen Blick
-      // ablesbar und in die App übertragbar (dort 6 Ziffern-Felder).
-      extra: `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 6px;"><tr><td align="center" class="m-code" style="background:#f2f2f2;border-radius:18px;padding:18px 24px;"><span style="font-family:${FONT};font-size:38px;font-weight:700;letter-spacing:8px;color:#141414;">${code}</span></td></tr></table>`,
+      extra: `<div style="margin-top:14px;">${mailCode(code)}</div>`,
     }),
-  });
+  };
 }
 
 export async function sendWelcomeMail(name: string, email: string): Promise<void> {
+  await sendMail({ allowInDemo: true, to: email, ...welcomeMail(name) });
+}
+
+export function welcomeMail(name: string): { subject: string; html: string } {
   const first = name.split(" ")[0] || name;
-  await sendMail({
-    allowInDemo: true,
-    to: email,
+  return {
     subject: `Willkommen bei ${BRAND.name}`,
     html: mailLayout({
       headline: "Dein Konto ist bereit.",
@@ -195,8 +220,9 @@ export async function sendWelcomeMail(name: string, email: string): Promise<void
       lead: "Ab jetzt erfasst du deine Arbeitszeit mit einem Tipp: Start, Pause, Ende.",
       ctaLabel: APP_URL ? `${BRAND.name} öffnen` : undefined,
       ctaHref: APP_URL ? `${APP_URL}/app` : undefined,
+      after: mailAppLinks(),
     }),
-  });
+  };
 }
 
 /**
@@ -208,26 +234,34 @@ export async function sendWelcomeMail(name: string, email: string): Promise<void
  * ganz ohne Code-Eintippen von Hand.
  */
 /**
- * Schritt-für-Schritt-Block für Einladungs-Mails (Stefan, 13.12.2026,
- * 19:35 Uhr): drei kleine Karten wie Ausschnitte der App, Nummer links,
- * darunter ein Link zur Anleitung in den Docs.
+ * Schritt-für-Schritt-Block für Einladungs-Mails: ruhige graue Kästen, Nummer
+ * in Grau, keine zweite Taste (30.12.2026: eine blaue Taste je Mail).
  */
-function mailSteps(steps: { title: string; mock: string; href?: string }[]): string {
+function mailSteps(steps: string[], mitAnleitung = false): string {
   const rows = steps
     .map(
-      (st, i) => `<tr><td style="padding:0 0 10px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="m-step" style="background:#f7f7f7;border-radius:16px;"><tr>
-<td width="44" valign="top" style="padding:14px 0 14px 14px;"><div style="width:28px;height:28px;border-radius:14px;background:#4b9bf0;color:#ffffff;font-family:${FONT};font-size:14px;font-weight:800;line-height:28px;text-align:center;">${i + 1}</div></td>
-<td style="padding:14px 14px 14px 10px;font-family:${FONT};"><div class="m-h" style="font-size:15px;font-weight:700;color:#141414;line-height:1.35;">${esc(st.title)}</div>${st.href ? `<a href="${esc(st.href)}" style="margin-top:8px;display:inline-block;padding:10px 16px;border-radius:999px;background:#4b9bf0;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;">${esc(st.mock)}</a>` : `<div style="margin-top:8px;display:inline-block;padding:8px 12px;border-radius:10px;background:#ffffff;font-size:14px;font-weight:700;color:#141414;">${esc(st.mock)}</div>`}</td>
+      (title, i) => `<tr><td style="padding:0 0 8px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="m-step" style="background:#f7f7f7;border-radius:16px;"><tr>
+<td width="28" valign="top" style="padding:12px 0 12px 14px;"><div class="m-num" style="width:28px;height:28px;border-radius:14px;background:#e9e9eb;color:#4a4a4a;font-family:${FONT};font-size:14px;font-weight:700;line-height:28px;text-align:center;">${i + 1}</div></td>
+<td valign="middle" style="padding:14px 14px 14px 12px;font-family:${FONT};"><div class="m-h" style="font-size:15px;font-weight:600;color:#141414;line-height:1.4;">${esc(title)}</div></td>
 </tr></table></td></tr>`,
     )
     .join("");
-  const docs = APP_URL
-    ? `<p style="font-family:${FONT};font-size:14px;color:#666666;margin:6px 0 0;">Ausführlich mit Bildern: <a href="${APP_URL}/docs/mit-code-beitreten" class="m-h" style="color:#141414;font-weight:700;">Anleitung in den Docs</a></p>`
+  const docs = mitAnleitung && APP_URL
+    ? `<p class="m-s" style="font-family:${FONT};font-size:14px;color:#707070;margin:6px 0 0;">Ausführlich mit Bildern: <a href="${APP_URL}/docs/mit-code-beitreten" class="m-h" style="color:#141414;font-weight:700;">Anleitung in den Docs</a></p>`
     : "";
-  return `<p class="m-h" style="font-family:${FONT};font-size:17px;font-weight:800;color:#141414;margin:26px 0 12px;">So geht's</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>${docs}`;
+  return `<p class="m-h" style="font-family:${FONT};font-size:17px;font-weight:800;color:#141414;margin:28px 0 12px;">So geht's</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>${docs}`;
 }
 
-export async function sendInviteLinkMail(opts: {
+/** „App laden“, ruhig unter der Taste. Nur mit hinterlegten Store-Adressen (lib/stores), sonst nichts. */
+function mailAppLinks(): string {
+  const link = (href: string, label: string) => `<a href="${esc(href)}" class="m-h" style="color:#141414;font-weight:700;text-decoration:underline;white-space:nowrap;">${label}</a>`;
+  const links = [APPSTORE_DA ? link(APPSTORE_URL, "App Store") : "", PLAY_DA ? link(PLAY_URL, "Google Play") : ""].filter(Boolean);
+  return links.length
+    ? `<p class="m-s" style="font-family:${FONT};font-size:14px;line-height:1.6;color:#707070;margin:16px 0 0;">App laden: ${links.join(" &nbsp;·&nbsp; ")}</p>`
+    : "";
+}
+
+type InviteMailOpts = {
   to: string;
   companyName: string;
   inviterName: string;
@@ -238,21 +272,23 @@ export async function sendInviteLinkMail(opts: {
   role?: "worker" | "client" | "admin";
   /** Code der Einladung (lib/invite-code.ts): steht groß in der Mail, das Konto entsteht bei der Eingabe. */
   code?: string | null;
-}): Promise<boolean> {
+};
+
+export async function sendInviteLinkMail(opts: InviteMailOpts): Promise<boolean> {
+  return sendMail({ scrubAfterSend: /^\d{6}$/.test(opts.code || ""), to: opts.to, ...inviteLinkMail(opts) });
+}
+
+export function inviteLinkMail(opts: InviteMailOpts): { subject: string; html: string } {
   const admin = opts.role === "admin";
   const code = opts.code && /^\d{6}$/.test(opts.code) ? opts.code : "";
-  // Zum Ablesen in zwei Gruppen: „482 917".
-  const shown = code ? `${code.slice(0, 3)} ${code.slice(3)}` : "";
   // Der Knopf trägt den Code hinter der Raute mit: Die Seite füllt ihn dann schon aus. Was hinter der Raute
   // steht, schickt der Browser nicht an den Server, es landet also in keinem Protokoll.
   const url = code ? `${opts.url}#code=${code}` : opts.url;
   const days = admin ? 7 : 14;
   const codeBox = code
-    ? `<p class="m-h" style="font-family:${FONT};font-size:15px;font-weight:700;color:#141414;margin:22px 0 8px;">Dein Code</p><table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 6px;"><tr><td align="center" class="m-code" style="background:#f2f2f2;border-radius:18px;padding:18px 24px;"><span style="font-family:${FONT};font-size:38px;font-weight:700;letter-spacing:8px;color:#141414;">${code}</span></td></tr></table>`
+    ? `<p class="m-h" style="font-family:${FONT};font-size:15px;font-weight:700;color:#141414;margin:22px 0 0;">Dein Code</p>${mailCode(code)}`
     : "";
-  return sendMail({
-    scrubAfterSend: Boolean(code),
-    to: opts.to,
+  return {
     subject: admin ? `Admin-Einladung zu ${opts.companyName}` : `Einladung zu ${opts.companyName}`,
     html: mailLayout({
       headline: admin
@@ -260,27 +296,25 @@ export async function sendInviteLinkMail(opts: {
         : `${opts.inviterName} lädt dich zu ${opts.companyName} ein.`,
       greetName: opts.greetName,
       preheader: `Einladung zu ${opts.companyName} auf ${BRAND.name}.`,
-      lead: code
-        ? admin
-          ? `Als Admin verwaltest du Objekte, Team und Zeiten mit. Tippe auf „Einladung annehmen" und gib dort deinen Code ein. Damit ist dein Konto sofort angelegt, ein Passwort brauchst du nicht. Link und Code gelten ${days} Tage und nur für diese Adresse.`
-          : `Tippe auf „Einladung annehmen" und gib dort deinen Code ein. Damit ist dein Konto sofort angelegt, ein Passwort brauchst du nicht. Link und Code gelten ${days} Tage.`
-        : admin
-          ? `Als Admin verwaltest du Objekte, Team und Zeiten mit. Tippe auf „Einladung annehmen" und melde dich mit genau dieser E-Mail-Adresse an, ein Passwort brauchst du nicht. Der Link gilt 7 Tage und nur für diese Adresse.`
-          : `Tippe auf „Einladung annehmen". Du meldest dich mit deiner E-Mail-Adresse an, ein Passwort brauchst du nicht. Der Link gilt 14 Tage.`,
+      lead: admin
+        ? `Als Admin verwaltest du Objekte, Team und Zeiten mit. Ein Passwort brauchst du nicht. ${code ? "Link und Code gelten" : "Der Link gilt"} ${days} Tage und nur für diese Adresse.`
+        : `Ein Passwort brauchst du nicht. ${code ? "Link und Code gelten" : "Der Link gilt"} ${days} Tage.`,
       securityNote: MAIL_SECURITY_NOTE,
       ctaLabel: "Einladung annehmen",
       ctaHref: url,
-      extra:
-        codeBox +
-        mailSteps([
-          { title: "Auf „Einladung annehmen“ tippen.", mock: "Einladung annehmen →", href: url },
-          code
-            ? { title: "Deinen Namen und den Code eingeben. Dein Konto wird dabei gleich angelegt.", mock: `Code: ${shown}` }
-            : { title: "Mit dieser E-Mail-Adresse anmelden. Den Code schicken wir dir.", mock: "Code: • • • • • •" },
-          { title: "Fertig. Deine Schichten und Aufgaben stehen in der App.", mock: "✓ Willkommen im Team" },
-        ]),
+      extra: codeBox,
+      after:
+        mailAppLinks() +
+        mailSteps(
+          [
+            "Auf „Einladung annehmen“ tippen.",
+            code ? "Deinen Namen und den Code eingeben, dein Konto ist dann fertig." : "Mit dieser E-Mail-Adresse anmelden. Den Code schicken wir dir.",
+            "Fertig. Deine Schichten und Aufgaben stehen in der App.",
+          ],
+          Boolean(code),
+        ),
     }),
-  });
+  };
 }
 
 /**
@@ -295,9 +329,12 @@ export async function sendMemberInviteMail(opts: {
   name: string;
   companyName: string;
 }): Promise<boolean> {
+  return sendMail({ to: opts.to, ...memberInviteMail(opts) });
+}
+
+export function memberInviteMail(opts: { name: string; companyName: string }): { subject: string; html: string } {
   const first = opts.name.split(" ")[0] || opts.name;
-  return sendMail({
-    to: opts.to,
+  return {
     subject: `Dein Zugang zu ${opts.companyName}`,
     html: mailLayout({
       headline: "Dein Zugang ist bereit.",
@@ -307,11 +344,9 @@ export async function sendMemberInviteMail(opts: {
       securityNote: MAIL_SECURITY_NOTE,
       ctaLabel: APP_URL ? `${BRAND.name} öffnen` : undefined,
       ctaHref: APP_URL ? `${APP_URL}/login` : undefined,
-      extra: mailSteps([
-        { title: `${BRAND.name} öffnen und „Anmelden“ wählen.`, mock: "Anmelden" },
-        { title: "Diese E-Mail-Adresse eingeben. Den Code schicken wir dir per Mail.", mock: "Code: • • • • • •" },
-        { title: `Fertig. Du bist im Team von ${opts.companyName}.`, mock: "✓ Willkommen im Team" },
-      ]),
+      after:
+        mailAppLinks() +
+        mailSteps([`${BRAND.name} öffnen und „Anmelden“ wählen.`, "Diese E-Mail-Adresse eingeben. Den Code schicken wir dir per Mail.", `Fertig. Du bist im Team von ${opts.companyName}.`]),
     }),
-  });
+  };
 }

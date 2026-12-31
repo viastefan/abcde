@@ -1,0 +1,75 @@
+/* Chat mit Nello: schwebende Karte, ohne Ränder und Linien, Weiß auf zartem Grau. Begrüßung groß und linksbündig, Vorschläge direkt über dem Feld, Nellos Antworten ohne Kasten (Stefan, 31.12.2026: "den geiler machen, alles top notch"). */
+.nello { position: fixed; right: 22px; bottom: 22px; z-index: 55; display: grid; place-items: center; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; filter: drop-shadow(0 10px 18px rgb(30 60 150 / .22)); transition: transform .35s cubic-bezier(.32, .72, 0, 1); animation: da .6s 1.6s both; }
+.nello:hover, .nello:focus-visible { transform: scale(1.08); outline: none; }
+.schleier { display: none; }
+.karte { --tinte: #141414; --leise: #8a8a92; --taste: #0a74e8; --kissen: #f3f4f8; position: fixed; right: 22px; bottom: 22px; z-index: 60; display: flex; flex-direction: column; box-sizing: border-box; width: min(360px, 100vw - 44px); min-height: min(480px, 100svh - 44px); max-height: min(760px, 100svh - 44px); border-radius: 28px; overflow: hidden; isolation: isolate; background: rgb(255 255 255 / .9); -webkit-backdrop-filter: saturate(1.6) blur(30px); backdrop-filter: saturate(1.6) blur(30px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .8), 0 40px 90px -34px rgb(16 28 70 / .4), 0 8px 24px -14px rgb(16 28 70 / .16); letter-spacing: -.014em; color: var(--tinte); transform-origin: 100% 100%; animation: hoch .5s cubic-bezier(.2, .9, .25, 1.04) both; }
+@keyframes hoch { from { opacity: 0; transform: translateY(48px) scale(.94); } }
+@keyframes da { from { opacity: 0; transform: scale(.6); } }
+@keyframes rein { from { opacity: 0; transform: translateY(12px); } }
+.kopf { flex: none; position: relative; display: grid; place-items: center; min-height: 40px; padding: 14px 14px 4px; }
+.kopf button { position: absolute; right: 12px; top: 12px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: rgb(240 242 248 / .8); color: #55555d; cursor: pointer; transition: background .2s; } .kopf button:hover { background: #e6e9f1; }
+.lauf { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding: 12px 20px 18px; scrollbar-width: none; -webkit-mask: linear-gradient(transparent, #000 12px calc(100% - 18px), transparent); mask: linear-gradient(transparent, #000 12px calc(100% - 18px), transparent); }
+.lauf > :first-child { margin-top: auto; } /* das Gespräch sitzt unten, gleich über dem Feld */
+.start { margin-bottom: auto; display: grid; justify-items: center; gap: 12px; animation: rein .6s .08s cubic-bezier(.2, .8, .3, 1) both; }
+.karte .start h2 { width: auto; margin: 0; text-align: center; font-size: 22.4px; line-height: 1.16; font-weight: 510 !important; letter-spacing: -.045em; color: #26262b; }
+.lauf p { margin: 0; font-size: 15px; line-height: 1.42; text-wrap: pretty; }
+.er { align-self: flex-start; max-width: 94%; color: #26262b; } .er i { font-style: normal; animation: wort .42s cubic-bezier(.2, .8, .3, 1) both; } @keyframes wort { from { opacity: 0; filter: blur(3px); } }
+.still { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.du { align-self: flex-end; max-width: 84%; padding: 8px 14px; border-radius: 18px 18px 6px 18px; background: linear-gradient(150deg, #5ea6f8, #2f74ec); color: #fff; animation: rein .4s cubic-bezier(.2, .9, .3, 1) both; }
+/* Nello überlegt: links die kleine Figur, daneben die blaue Welle, ohne Blase. */
+.denkt { align-self: flex-start; display: flex; margin-left: -3px; }
+/* Oben steht Nello, beim Antworten mit der Welle daneben; zur Begrüßung winkt die ganze Figur. */
+.ich, .gruss { position: relative; display: block; } .ich > span { position: absolute; opacity: 0; transform: translateX(-10px) scale(.4); transition: opacity .3s, transform .5s cubic-bezier(.2, .9, .3, 1); }
+.ich > span { left: calc(100% + 1px); top: 7px; } .ich[data-spricht] > span { opacity: 1; transform: none; }
+.fuss { flex: none; display: grid; gap: 12px; padding: 0 14px 14px; }
+/* Vorschläge: kleine Glasplättchen, mittig, alle gleich. */
+.vor { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; animation: rein .5s .2s cubic-bezier(.2, .8, .3, 1) both; }
+.vor :is(a, button) { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border: 0; border-radius: 99px; background: rgb(255 255 255 / .62); -webkit-backdrop-filter: blur(10px) saturate(1.5); backdrop-filter: blur(10px) saturate(1.5); box-shadow: inset 0 1px 0 rgb(255 255 255 / .95), inset 0 0 0 .5px rgb(255 255 255 / .7), 0 1px 2px rgb(30 50 110 / .08); font: inherit; font-size: 14px; font-weight: 480; letter-spacing: -.02em; color: #35353b; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background .2s, transform .2s; } .vor :is(a, button):hover { background: rgb(255 255 255 / .85); } .vor :is(a, button):active { transform: scale(.96); }
+.fuss > small { text-align: center; font-size: 14px; line-height: 1.35; color: #2f3a58; } .fuss > small.fehler { color: #b3261e; }
+/* Eingabe: ein Tropfen aus klarem Glas auf der Seide, kein Rand. */
+.karte form { position: relative; display: flex; align-items: center; height: 54px; padding: 0 7px 0 20px; border-radius: 99px; background: linear-gradient(rgb(255 255 255 / .62), rgb(255 255 255 / .82)); -webkit-backdrop-filter: blur(18px) saturate(1.9); backdrop-filter: blur(18px) saturate(1.9); box-shadow: inset 0 1.5px 1px #fff, inset 0 -7px 12px -8px rgb(70 120 235 / .3), inset 0 0 12px rgb(255 255 255 / .7), 0 14px 26px -14px rgb(30 60 160 / .42), 0 2px 5px -2px rgb(30 60 160 / .16); transition: background .25s; } .karte form:focus-within { background: linear-gradient(rgb(255 255 255 / .8), rgb(255 255 255 / .94)); }
+.karte form input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0 !important; outline: 0 !important; box-shadow: none !important; background: none !important; font: inherit; font-size: 16px; color: var(--tinte); } .karte input::placeholder { color: #747a8a; opacity: 1; }
+.karte form button { flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: radial-gradient(circle at 32% 24%, #a9d4ff, #4a93f5 46%, #2a5fdc); box-shadow: inset 0 1px 1px rgb(255 255 255 / .7), 0 5px 10px -4px rgb(30 80 210 / .6); color: #fff; cursor: pointer; transition: opacity .2s, transform .35s cubic-bezier(.2, 1.4, .4, 1); } .karte form button:disabled { opacity: 0; transform: scale(.4); pointer-events: none; } .karte form button:not(:disabled):active { transform: scale(.9); }
+.karte :is(a, button):focus-visible { outline: 2px solid var(--taste); outline-offset: 2px; }
+@media (max-width: 820px) { .nello { zoom: .74; } }
+/* Handy: Karte unten, so hoch wie nötig. --unten und --hoch kommen aus NeuChat.tsx, sobald die Tastatur aufgeht. */
+@media (max-width: 560px) {
+  .nello { right: 12px; bottom: 12px; width: 64px; height: 64px; } .nello canvas { width: 64px !important; height: 64px !important; }
+  .schleier { position: fixed; inset: 0; z-index: 59; display: block; padding: 0; border: 0; background: rgb(236 239 247 / .62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); animation: schleier .35s both; } @keyframes schleier { from { opacity: 0; } }
+  .karte { right: 0; left: 0; margin-inline: auto; bottom: calc(var(--unten, 0px) + 14px + env(safe-area-inset-bottom) * .4); width: min(340px, 100vw - 36px); min-height: min(430px, calc(var(--hoch, 100svh) - 16px)); max-height: calc(var(--hoch, 100svh) - 16px); background: rgb(255 255 255 / .95); transition: bottom .28s cubic-bezier(.2, .8, .3, 1); transform-origin: 50% 100%; }
+  .karte[data-tippt] { bottom: calc(var(--unten, 0px) + 8px); min-height: 0; } .karte[data-tippt] .vor > a { display: none; }
+  .karte[data-tippt] .gruss { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .karte, .schleier, .nello, .start, .vor, .du, .er i { animation: none; } .karte { transition: none; } }
+.lauf::-webkit-scrollbar { display: none; }
+
+/* ===== Stand 31.12.2026, nachts (Stefan): wieder weißes flüssiges Glas ohne Verlauf, Eingabe grau, Vorschläge links wie von Nello geschrieben. ===== */
+.karte.karte { background: rgb(255 255 255 / .8); -webkit-backdrop-filter: blur(34px) saturate(1.9); backdrop-filter: blur(34px) saturate(1.9); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 .5px rgb(255 255 255 / .9), 0 0 0 .5px rgb(20 24 40 / .07), 0 40px 90px -34px rgb(16 20 40 / .36), 0 8px 24px -14px rgb(16 20 40 / .14); }
+.karte.karte form, .karte.karte form:focus-within { height: 48px; padding: 0 5px 0 18px; background: #f0f0f3; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; } .karte.karte form:focus-within { background: #ebebef; }
+.karte.karte form button { width: 38px; height: 38px; background: var(--taste); box-shadow: none; } .karte.karte input::placeholder { color: #8a8a92; }
+.karte .vor { align-self: stretch; justify-content: flex-start; gap: 5px; } .karte .vor :is(a, button) { height: 28px; padding: 0 10px; border-radius: 10px; background: #f0f0f3; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; font-weight: 500; color: #2c2c31; } .karte .vor :is(a, button):hover { background: #e7e7eb; }
+.fuss > small { color: var(--leise); } .karte .start h2 { font-weight: 575 !important; }
+@media (max-width: 560px) { .karte.karte { background: rgb(255 255 255 / .86); } }
+
+/* ===== Stand 31.12.2026, 4 Uhr (Stefan): der Hintergrund wird nur leicht abgedunkelt, die Karte ist klares flüssiges Glas ohne jeden Farbschleier (kein Verlauf im Hintergrund, die Seite dahinter wird entfärbt), Schrift und Tasten größer und ruhiger. ===== */
+.karte.karte { width: min(384px, 100vw - 44px); border-radius: 34px; background: rgb(255 255 255 / .74); -webkit-backdrop-filter: blur(32px) saturate(.15) brightness(1.16); backdrop-filter: blur(32px) saturate(.15) brightness(1.16); box-shadow: inset 0 1.5px 1px rgb(255 255 255 / .95), inset 1.5px 0 1px -.5px rgb(255 255 255 / .8), inset -1.5px 0 1px -.5px rgb(255 255 255 / .55), inset 0 -1.5px 2px rgb(255 255 255 / .85), 0 44px 90px -30px rgb(8 16 50 / .5), 0 10px 26px -12px rgb(8 16 50 / .22); }
+/* Lichtbrechung am Rand: ein schmaler heller Bogen oben links und unten rechts, wie bei einer Linse. */
+.karte.karte::after { content: ""; position: absolute; z-index: 3; inset: 0; border-radius: inherit; padding: 1.4px; pointer-events: none; background: conic-gradient(from 210deg, rgb(255 255 255 / .1), #fff 18%, rgb(255 255 255 / .25) 36%, rgb(190 194 204 / .3) 50%, #fff 68%, rgb(255 255 255 / .2) 86%, rgb(255 255 255 / .1)); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.karte .kopf { padding: 16px 16px 4px; } .karte .kopf button { top: 14px; right: 14px; width: 36px; height: 36px; background: rgb(255 255 255 / .55); box-shadow: inset 0 1px 1px #fff, inset 0 -2px 5px -2px rgb(40 44 60 / .1), 0 2px 6px -2px rgb(20 40 100 / .18); color: #2b2f3c; } .karte .kopf button:hover { background: rgb(255 255 255 / .85); } .karte .kopf button.zurueck { right: auto; left: 14px; }
+.karte .lauf { gap: 12px; padding: 12px 18px 16px; } .karte .lauf p { font-size: 16px; line-height: 1.36; font-weight: 520; letter-spacing: -.026em; } .karte .er { max-width: 90%; padding: 0 4px; color: #1d1e22; }
+.karte .du { max-width: 82%; padding: 9px 15px 10px; border-radius: 21px 21px 7px 21px; background: var(--taste); box-shadow: none; }
+.karte .start h2 { font-size: 25px; letter-spacing: -.05em; color: #1a1b1f; }
+.karte .vor { gap: 6px; } .karte .vor :is(a, button) { height: 36px; padding: 0 14px; border-radius: 99px; background: rgb(255 255 255 / .58); box-shadow: inset 0 1px 1px #fff, inset 0 -3px 6px -3px rgb(40 44 60 / .07), 0 1px 3px rgb(20 40 100 / .08); font-size: 14.5px; font-weight: 560; letter-spacing: -.026em; color: #26272c; transition: background .2s, transform .3s cubic-bezier(.2, 1.4, .4, 1); } .karte .vor :is(a, button):hover { background: rgb(255 255 255 / .92); } .karte .vor :is(a, button):active { transform: scale(.96); }
+.karte .fuss { gap: 10px; padding: 0 12px 12px; } .karte .fuss > small { font-size: 14px; letter-spacing: -.02em; color: #676b76; }
+.karte.karte form, .karte.karte form:focus-within { height: 54px; padding: 0 6px 0 20px; background: rgb(255 255 255 / .6); box-shadow: inset 0 1px 1px #fff, inset 0 -4px 9px -4px rgb(40 44 60 / .08), 0 2px 8px -3px rgb(20 40 100 / .14); } .karte.karte form:focus-within { background: rgb(236 236 240 / .85); }
+.karte.karte form input { font-size: 16.5px; font-weight: 520; letter-spacing: -.026em; } .karte.karte input::placeholder { color: #74777f; } .karte.karte form button { width: 42px; height: 42px; background: var(--taste); box-shadow: none; }
+/* Ein Mensch aus dem Team: erst sein Gesicht und eine Zeile, im Gespräch klein in der Mitte des Kopfs. */
+.karte .brief { gap: 0; justify-items: center; text-align: center; } .karte .brief h2 { margin-top: 18px; } .karte .brief p { max-width: 17em; margin-top: 7px; font-size: 15.5px; line-height: 1.4; color: #676b76; text-wrap: balance; } .karte .brief + .vor { justify-content: center; }
+.wer { display: grid; justify-items: center; gap: 5px; animation: rein .5s cubic-bezier(.2, .9, .3, 1) both; } .wer b { font-size: 14px; line-height: 1.2; font-weight: 600; letter-spacing: -.028em; color: #1d1e22; }
+.karte .vor button.mensch { height: 40px; gap: 9px; padding: 0 16px 0 7px; }
+@media (max-width: 560px) { .karte.karte { z-index: 62; } .schleier { z-index: 61; background: rgb(12 18 42 / .17); -webkit-backdrop-filter: none; backdrop-filter: none; } .karte.karte { width: min(360px, 100vw - 24px); } }
+@media (prefers-reduced-transparency: reduce) { .karte.karte { background: #fafbfe; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+/* Die blaue Welle liegt groß direkt hinter Nello, wie auf der KI-Seite (Stefan, 31.12.2026). */
+.karte .gruss { isolation: isolate; margin: 38px 0 28px; } .gruss > span:first-child { position: absolute; z-index: -1; left: 50%; top: calc(50% - 8px); width: 232px; height: 232px; translate: -50% -50%; } .gruss > span:first-child canvas { display: block; }
+/* Zur Begrüßung reicht der Verlauf bis unter die Schließen-Taste, sonst schneidet seine weiche Oberkante die Welle ab. */
+.kopf.kopf { z-index: 3; } .lauf:has(.gruss) { margin-top: -48px; padding-top: 60px; }

@@ -18,6 +18,8 @@ type Row = {
   holidayMinutes: number;
   baseAmount: number | null;
   nightAmount: number | null;
+  earlyMinutes?: number;
+  earlyAmount?: number | null;
   sundayAmount: number | null;
   holidayAmount: number | null;
   totalAmount: number | null;
@@ -42,6 +44,7 @@ function Lines({ r }: { r: Row }) {
   const items: [string, string][] = [];
   if (r.baseAmount !== null) items.push([`Arbeitszeit ${hrs(r.minutes)}`, euro(r.baseAmount)]);
   if (r.nightMinutes > 0 && r.nightAmount !== null) items.push([`Nachtzuschlag ${hrs(r.nightMinutes)}`, euro(r.nightAmount)]);
+  if ((r.earlyMinutes || 0) > 0 && r.earlyAmount) items.push([`Frühzuschlag ${hrs(r.earlyMinutes || 0)}`, euro(r.earlyAmount)]);
   if (r.sundayMinutes > 0 && r.sundayAmount !== null) items.push([`Sonntagszuschlag ${hrs(r.sundayMinutes)}`, euro(r.sundayAmount)]);
   if (r.holidayMinutes > 0 && r.holidayAmount !== null) items.push([`Feiertagszuschlag ${hrs(r.holidayMinutes)}`, euro(r.holidayAmount)]);
   if (r.bonusAmount && r.bonusPct) items.push([`Bonus ${String(r.bonusPct).replace(".", ",")} %`, euro(r.bonusAmount)]);

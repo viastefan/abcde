@@ -141,6 +141,8 @@ struct ProfileData: Decodable, Equatable {
     var vacationDays: Int?
     var qualifications: [String]?
     var hourlyRate: Double?
+    /// Farbwelt der Karte; "" = nicht gewählt, nil = der Server kennt das Feld noch nicht.
+    var cardLook: String?
 }
 
 private struct ProfileContent: View {
@@ -168,6 +170,7 @@ private struct ProfileContent: View {
     @State private var open: Part?
     @State private var preview = false
     @State private var cardHeight: CGFloat = 430
+    @AppStorage("karte-farbe") private var lookName = ""
     @FocusState private var focus: Field?
 
     private var leads: Bool { state.me?.role == "lead" }
@@ -211,7 +214,7 @@ private struct ProfileContent: View {
                 .cardGround(28).environment(\.onCard, true)
                 EmployersSection()
                 if state.lens != .client { links }
-                if let e = error, e.0 == nil { Text(e.1).font(Typo.strong).foregroundStyle(Palette.danger).padding(.horizontal, 4) }
+                if let e = error, e.0 == nil { Text(e.1).font(Typo.strong).foregroundStyle(Palette.danger) }
             }
             .padding(.horizontal, Metrics.pagePadding)
             .padding(.top, 14)
@@ -277,6 +280,7 @@ private struct ProfileContent: View {
         return VStack(alignment: .leading, spacing: 10) {
             // Eine echte Karte statt einer Zeile (Stefan, 26.12.2026, 23:50): umdrehen zeigt den Code zum Archiv.
             IdentityCard(name: who, role: role, company: state.company?.company?.name ?? "", tarif: state.lens == .client ? nil : state.company?.company?.mine) { facing = true }
+            // Die Reihe zur Wahl des Hintergrunds ist raus (Stefan, 31.12.2026, 01:09). Die Karte behält ihre Farbwelt.
             // Statt eines Balkens steht da, was als Nächstes fehlt; ein Tipp öffnet genau diese Stelle (Stefan, 26.12.2026, 22:51).
             if loaded, full < 5, let next = missing.first {
                 Button { Haptics.tap(); if let p = next.part { withAnimation(.schifta) { open = p } } else { facing = true } } label: {
@@ -300,7 +304,7 @@ private struct ProfileContent: View {
             }
             HStack(spacing: 8) {
                 key("eye", T("Vorschau")) { preview = true }.accessibilityHint(T("So sehen dich andere"))
-                if state.lens != .client, !state.isFree, !state.needsWay { key("storefront", T("Marktplatz")) { place = .card } }
+                if state.marketOn, state.lens != .client, !state.isFree, !state.needsWay { key("storefront", T("Marktplatz")) { place = .card } }
             }
         }
         .foregroundStyle(Palette.ink)
@@ -311,7 +315,10 @@ private struct ProfileContent: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     Text(T("So sehen dich andere")).sheetTitle()
-                    ProfileCard(name: who, reload: cardTick, industry: state.company?.company?.industry) { _ in EmptyView() }
+                    ProfileCard(name: who, reload: cardTick) { _ in
+                        // So sieht es bei den anderen aus; hier in der Vorschau führt die Taste nirgendwohin.
+                        ProfileCardKey(symbol: "bubble.left", title: T("Nachricht")).opacity(0.55).allowsHitTesting(false).accessibilityHidden(true)
+                    }
                 }
                 .padding(.horizontal, Metrics.pagePadding).padding(.top, 14).padding(.bottom, 24)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardHeight = $0 }
@@ -389,7 +396,7 @@ private struct ProfileContent: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(T("Über dich")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
                 HStack(spacing: 8) {
-                    TextField(T("Ein Satz über dich"), text: bind(.about), axis: .vertical).lineLimit(1...3)
+                    TextField(T("Ein Satz über dich"), text: bind(.about), axis: .vertical).lineLimit(2...8)
                         .font(.pt(17, .medium)).foregroundStyle(Palette.ink)
                         .submitLabel(.done).focused($focus, equals: .about)
                         .onChange(of: text[.about] ?? "") { _, v in
@@ -401,16 +408,10 @@ private struct ProfileContent: View {
             }
         }
         .id(Field.about)
-        Text(T("Das sehen dein Team und deine Leitung, wenn sie auf dein Profil tippen.")).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
+        Text(T("Das sehen dein Team und deine Leitung, wenn sie auf dein Profil tippen.")).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
     }
 
-    private var role: String {
-        switch state.lens {
-        case .admin: return state.company?.isOwner == true ? T("Inhaber") : state.company?.company != nil ? T("Admin") : T("Leitung")
-        case .client: return T("Auftraggeber")
-        case .worker: return workerWord(state.company?.company?.industry)
-        }
-    }
+    private var role: String { state.myRoleWord }
 
     @ViewBuilder
     private var workFields: some View {
@@ -443,7 +444,7 @@ private struct ProfileContent: View {
             }
             if let r = saved.hourlyRate { fixed(T("Stundenlohn"), r.formatted(.currency(code: "EUR"))) }
             if !skills.isEmpty { fixed(T("Fähigkeiten"), skills) }
-            Text(T("Das trägt deine Leitung ein.")).font(Typo.small).foregroundStyle(Palette.soft).padding(.horizontal, 4)
+            Text(T("Das trägt deine Leitung ein.")).font(Typo.small).foregroundStyle(Palette.soft)
         }
     }
 
@@ -480,7 +481,7 @@ private struct ProfileContent: View {
                     }
                 }
             }
-            if let e = error, e.0 == field { Text(e.1).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).padding(.horizontal, 4) }
+            if let e = error, e.0 == field { Text(e.1).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
         }
         .contentShape(Rectangle())
         .onTapGesture { focus = field }
@@ -498,7 +499,7 @@ private struct ProfileContent: View {
                     }
                 }
             }
-            if let e = error, e.0 == field { Text(e.1).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).padding(.horizontal, 4) }
+            if let e = error, e.0 == field { Text(e.1).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
         }
         .id(field)
     }
@@ -507,7 +508,7 @@ private struct ProfileContent: View {
         box {
             VStack(alignment: .leading, spacing: 1) {
                 Text(label).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
-                Text(value).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).textSelection(.enabled)
+                Text(value).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).textMenu(value)
             }
         }
     }
@@ -562,6 +563,7 @@ private struct ProfileContent: View {
         cardTick += 1
         for f in [Field.name, .about, .phone, .street, .zip, .city, .emergencyName, .emergencyPhone, .hours] where f != focus && !keep.contains(f) { text[f] = value(f) }
         start = Fmt.date(fromDayKey: d.startDate)
+        if let look = d.cardLook { lookName = look }
     }
 
     private func load() async {

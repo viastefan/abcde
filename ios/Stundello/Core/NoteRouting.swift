@@ -3,7 +3,7 @@ import SwiftUI
 /// Wohin eine Nachricht führt (Stefan, 16.12.2026): ein Tipp bringt dich genau dorthin, wo es
 /// etwas zu tun gibt, aus den Nachrichten, von „Heute" und aus einer Push-Mitteilung.
 enum NoteTarget: Identifiable {
-    case site, siteAven, importSites, connectors, task, invite, plan, material, contracts, protection, forms, incidents, devices, inspections, documents, autopilot, objects
+    case site, siteAven, importSites, connectors, task, invite, plan, material, contracts, protection, forms, incidents, devices, inspections, documents, autopilot, objects, staff
     case shift(ShiftTarget)
     case agreement(String)
     var id: String { if case .shift(let s) = self { return "shift-\(s.id)" }; if case .agreement(let a) = self { return "agreement-\(a)" }; return "\(self)" }
@@ -25,7 +25,12 @@ extension AppState {
         default: break
         }
         if k == "wage.change" { noteTarget = .protection }
-        else if k.hasPrefix("chat") { openChat() }
+        else if k.hasPrefix("chat") {
+            // Auftraggeber: genau mit der Person, die geschrieben hat (Leitung oder Admin).
+            if lens == .client, let mail = n.ref?.email?.lowercased(), mail.contains("@") {
+                leadChat = ChatPerson(name: company?.members?.items.first { $0.email.lowercased() == mail }?.name ?? (mail == leadPerson?.email ? leadPerson?.name : nil), email: mail, role: "lead")
+            } else { openChat() }
+        }
         else if k == "invite" { if lens == .admin { UserDefaults.standard.set(0, forKey: "schifta.team.mode"); selectedTab = 1 } else { selectedTab = 0 } }
         else if k == "assignment" || k.hasPrefix("plan") || k.hasPrefix("cover") || k.hasPrefix("swap") || k.hasPrefix("shift") { route(.plan) }
         else if k.hasPrefix("absence") { route(.absences) }
@@ -33,6 +38,7 @@ extension AppState {
         else if k == "task.done" || k == "task.review" { if lens == .worker { selectedTab = 1 } else { route(.tasks) } }
         else if k.hasPrefix("material") { noteTarget = .material }
         else if k == "agreement" { noteTarget = .documents }
+        else if k == "staff.data" || k == "insurance.due" { noteTarget = .staff }
         else if k == "contract.deadline" { noteTarget = .contracts }
         else if k == "inspection" { noteTarget = .inspections }
         else if k == "form.submitted" { noteTarget = .forms }
@@ -76,7 +82,7 @@ struct NoteSheets: ViewModifier {
             Group {
                 switch t {
                 case .site: SiteEditorSheet()
-                case .siteAven: SiteEditorSheet(aven: true)
+                case .siteAven: NelloSiteSheet()
                 case .importSites: ImportFlow()
                 case .connectors: NavigationStack { ConnectorsNativeView() }
                 case .task: NewTaskSheet()
@@ -94,6 +100,7 @@ struct NoteSheets: ViewModifier {
                 case .documents: NavigationStack { DocumentsNativeView() }
                 case .autopilot: NavigationStack { PlanningView() }
                 case .objects: NavigationStack { ObjectsWithDue() }
+                case .staff: NavigationStack { StaffView() }
                 }
             }
             .environmentObject(state)

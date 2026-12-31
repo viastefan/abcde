@@ -236,10 +236,12 @@ function LeadSheet({ line, month, onClose, onDone }: { line: Line | null; month:
   const [method, setMethod] = useState<"ueberweisung" | "bar" | "lohnbuero">("ueberweisung");
   const [reference, setReference] = useState("");
   const [contract, setContract] = useState(false);
+  const [amend, setAmend] = useState(false);
   useEffect(() => {
     setError("");
     setReference(line ? f.t("wages.refDefault", { month: f.monthName(month) }) : "");
     setContract(false);
+    setAmend(false);
   }, [line, month]);
 
   const act = async (body: Record<string, unknown>) => {
@@ -256,7 +258,7 @@ function LeadSheet({ line, month, onClose, onDone }: { line: Line | null; month:
   // Auszahlen geht auch ohne Freigabe vorab, sobald es freigegebene Zeiten gibt.
   const canPay = !!l && (l.status === "freigegeben" || (l.status === "offen" && l.shifts > 0));
   return (
-    <Sheet open={!!l} onClose={onClose} label={l ? l.name : f.t("wages.wage")}>
+    <Sheet open={!!l} onClose={onClose} label={l ? l.name : f.t("wages.wage")} onBack={contract ? () => (amend ? setAmend(false) : setContract(false)) : undefined}>
       {l && !contract && (
         <div className="pb-4">
           <p className="pr-12 text-[16px] font-semibold text-soft">{f.monthName(month)}</p>
@@ -333,7 +335,7 @@ function LeadSheet({ line, month, onClose, onDone }: { line: Line | null; month:
           </div>
         </div>
       )}
-      {l && contract && <ContractForm line={l} onSaved={onDone} onBack={() => setContract(false)} />}
+      {l && contract && <ContractForm line={l} onSaved={onDone} onBack={() => setContract(false)} amend={amend} setAmend={setAmend} />}
     </Sheet>
   );
 }
@@ -354,10 +356,9 @@ function Row({ k, v, mono }: { k: string; v: string; mono?: boolean }) {
   );
 }
 
-function ContractForm({ line, onSaved, onBack }: { line: Line; onSaved: () => Promise<void>; onBack: () => void }) {
+function ContractForm({ line, onSaved, onBack, amend, setAmend }: { line: Line; onSaved: () => Promise<void>; onBack: () => void; amend: boolean; setAmend: (v: boolean) => void }) {
   const f = useFmt();
   const e = line.employment;
-  const [amend, setAmend] = useState(false);
   const [rate, setRate] = useState(e ? String(e.hourlyRate).replace(".", ",") : line.hourlyRate ? String(line.hourlyRate).replace(".", ",") : "");
   const [kind, setKind] = useState(e?.kind || "Minijob");
   const [hpw, setHpw] = useState(e?.hoursPerWeek ? String(e.hoursPerWeek) : "");

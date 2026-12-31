@@ -19,7 +19,7 @@ struct SetupDock: View {
     private var gone: Set<String> { Set(skipped.split(separator: ",").map(String.init)) }
 
     private var steps: [Step] {
-        if ProcessInfo.processInfo.arguments.contains("-bild") { return [] }
+        if ProcessInfo.processInfo.arguments.contains("-bild") || ProcessInfo.processInfo.arguments.contains("-rein") { return [] }
         var out: [Step] = []
         if state.lens == .admin {
             let mine = key

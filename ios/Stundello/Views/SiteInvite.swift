@@ -94,6 +94,20 @@ struct SiteAddedView: View {
     let invited: [String]
     let links: [SiteGuestLink]
     @State private var shown = false
+    @State private var tall: CGFloat = 420
+    @ObservedObject private var looks = SiteIconStore.shared
+
+    /// Farbe des Zeichens gleich hier wählen (Stefan, 30.12.2026, 20:19). Sofort überall zu sehen, gespeichert am Server.
+    private func paint(_ hex: UInt32) {
+        let before = looks.colors[name.lowercased()]
+        Haptics.select()
+        withAnimation(.schifta) { looks.setColor(name, hex) }
+        Task {
+            struct Ignore: Decodable {}
+            do { let _: Ignore = try await state.api.request("POST", "api/sites", body: ["name": name, "color": SiteIconStore.hexString(hex)]) }
+            catch { looks.colors[name.lowercased()] = before; state.notice = state.handle(error) }
+        }
+    }
 
     private var line: String {
         if !links.isEmpty { return T("Die Mail ging nicht raus. Teile den Link direkt.") }
@@ -114,10 +128,21 @@ struct SiteAddedView: View {
                             .offset(x: 13, y: -13).scaleEffect(shown || calm ? 1 : 0.2).opacity(shown ? 1 : 0)
                             .animation(calm ? nil : .spring(response: 0.45, dampingFraction: 0.6).delay(0.22), value: shown)
                     }
-                    .padding(.top, 54)
+                    .padding(.top, 44)
                 Text(fresh ? T("%@ ist angelegt.", name) : T("Gespeichert.")).font(.pt(30, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.top, 28).accessibilityAddTraits(.isHeader)
                 Text(line).font(Typo.body).foregroundStyle(Palette.soft).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+                HStack(spacing: 0) {
+                    ForEach(SiteIconStore.palette.prefix(8), id: \.self) { hex in
+                        let on = looks.colorHex(for: name) == hex
+                        Button { paint(hex) } label: {
+                            Circle().fill(Color(hex: hex)).frame(width: on ? 30 : 24, height: on ? 30 : 24)
+                                .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                        }
+                        .buttonStyle(PressStyle()).accessibilityLabel(T("Farbe")).accessibilityAddTraits(on ? .isSelected : [])
+                    }
+                }
+                .padding(.top, 18)
                 if !links.isEmpty {
                     VStack(spacing: 8) {
                         ForEach(links) { l in
@@ -135,8 +160,11 @@ struct SiteAddedView: View {
                 }
             }
             .frame(maxWidth: .infinity).padding(.horizontal, 24).padding(.bottom, 16)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded() } action: { tall = $0 }
         }
         .scrollIndicators(.hidden).scrollBounceBehavior(.basedOnSize)
+        // Höhe nach Inhalt (Regel): Inhalt plus die Tasten unten, nie höher.
+        .presentationDetents([.height(min(760, tall + (fresh ? 150 : 96)))])
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 2) {
                 BigButton(title: fresh ? T("Zu Heute") : T("Fertig"), busy: false) { if fresh { state.selectedTab = 0 }; dismiss() }
@@ -185,7 +213,8 @@ struct SiteSetupRows: View {
             } else if mates.isEmpty {
                 row("person.fill", T("Mitarbeiter einladen"), T("Noch arbeitest du allein")) { state.noteTarget = .invite }
             }
-            row("calendar", T("Schicht planen"), T("Noch keine Schicht")) { state.noteTarget = .plan }
+            // „Schicht planen" steht nicht mehr hier: Planen und Starten sind EINE Reihe mit zwei Tasten auf der Karte
+            // (Stefan, 30.12.2026, 20:20 und 20:47: „zu viele Buttons").
         }
     }
 

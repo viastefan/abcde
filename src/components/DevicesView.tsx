@@ -158,7 +158,7 @@ function Detail({ d, lead, sites, onEdit, onChange, onGone }: { d: Row; lead: bo
             {d.note && <div><dt>Notiz</dt><dd>{d.note}</dd></div>}
           </dl>
           <div className="dv-acts">
-            <button type="button" className="is-main" onClick={() => setReport(true)}>Defekt melden</button>
+            <button type="button" className={d.loan ? "" : "is-main"} onClick={() => setReport(true)}>Defekt melden</button>
             {!d.loan && <button type="button" onClick={() => setLend(true)}>Ausleihen</button>}
             {lead && <button type="button" onClick={onEdit}>Ändern</button>}
             {lead && <button type="button" className="is-quiet" onClick={async () => { if (!window.confirm(`„${d.name}“ entfernen?`)) return; await send("/api/devices", "PATCH", { action: "delete", id: d.id }); onGone(); }}>Entfernen</button>}

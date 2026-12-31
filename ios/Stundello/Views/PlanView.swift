@@ -39,18 +39,18 @@ struct PlanView: View {
             .pageTitle(T("Plan"))
             .toolbar { if !embedded { MenuToolbar(); PlusToolbar(place: .plan) } }
             // Die Liste zeigt nur die eigenen Einsätze. Die Leitung will zuerst alle sehen.
-            .onAppear { if !chosen { chosen = true; if state.lens == .admin { mode = .month } } }
+            .onAppear { if !chosen { chosen = true; if state.lens == .admin { mode = .month } }; if let m = CalendarNativeView.Mode(rawValue: UserDefaults.standard.integer(forKey: "modus")), m != .list { mode = m } }
             // Der Kalender-Knopf auf „Heute" führt direkt in den Monat (Stefan, 26.12.2026, 07:43).
             .onChange(of: state.planAsMonth) { _, want in if want { mode = .month; state.planAsMonth = false } }
             .task { if state.planAsMonth { mode = .month; state.planAsMonth = false } }
     }
 
     private var tabs: some View {
-        Picker(T("Ansicht"), selection: $mode.animation(.soft)) {
-            ForEach(CalendarNativeView.Mode.allCases, id: \.self) { m in Text(m.title).tag(m) }
-        }
-        .pickerStyle(.segmented)
-        .background(Palette.paper, in: Capsule())
+        // Der eine Umschalter der App: niedrig, als Glas (Stefan, 31.12.2026, 03:50).
+        SegmentBar(titles: CalendarNativeView.Mode.allCases.map(\.title),
+                   at: Binding(get: { CalendarNativeView.Mode.allCases.firstIndex(of: mode) ?? 0 },
+                               set: { i in withAnimation(.soft) { mode = CalendarNativeView.Mode.allCases[min(i, CalendarNativeView.Mode.allCases.count - 1)] } }))
+        .accessibilityLabel(T("Ansicht"))
         .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 10)
         .background { HeadTabsGlass() }
     }

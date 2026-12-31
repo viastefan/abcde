@@ -46,6 +46,8 @@ final class AppState: ObservableObject {
     /// Seitenmenü (15.12.2026): offen/zu, gewählter Tab und Ziel, das das Dashboard öffnen soll.
     @Published var menuOpen = false
     @Published var selectedTab = 0
+    /// Gescanntes Raum-Schild, öffnet sein Fenster (RoomSigns.swift).
+    @Published var sign: SignCode?
     /// Der Plan soll sich im Monat öffnen (Kalender-Knopf auf „Heute").
     @Published var planAsMonth = false
     @Published var homeRoute: HomeRoute?
@@ -58,6 +60,8 @@ final class AppState: ObservableObject {
     /// Langes Drücken aufs Profilbild: Foto ändern bzw. Konto bearbeiten in „Mehr“.
     @Published var pickAvatarRequest = false
     @Published var editAccountRequest = false
+    /// Auftraggeber: offenes Gespräch mit der Leitung (ClientHome.swift).
+    @Published var leadChat: ChatPerson?
     /// Profil-Blatt mit allen eigenen Daten (Tipp auf Bild oder Name).
     @Published var profileOpen = false
     /// Frage aus dem Plus-Blatt, die Aven beim Öffnen gleich beantwortet.
@@ -73,11 +77,23 @@ final class AppState: ObservableObject {
     @Published var hideSearch = false
     @Published var isDemo: Bool
     @Published var theme: AppTheme
+    /// Marktplatz eingeschaltet (auf diesem Gerät). Wirkt nur zusammen mit einem bezahlten Tarif.
+    @Published var marketChosen: Bool = UserDefaults.standard.bool(forKey: "schifta.markt-an") {
+        didSet { UserDefaults.standard.set(marketChosen, forKey: "schifta.markt-an") }
+    }
+    /// Die Leitung sieht die App wie eine Kraft. Bleibt über Neustarts, gilt nur auf diesem Gerät.
+    @Published var staffView: Bool = UserDefaults.standard.bool(forKey: "schifta.sicht-kraft") {
+        didSet { UserDefaults.standard.set(staffView, forKey: "schifta.sicht-kraft") }
+    }
     @Published var busyShift: Bool = false
     /// Kurze Meldung für die Person (Fehler der API im Wortlaut).
     @Published var notice: String?
     /// Standort-Pflicht der Firma nicht erfüllt: Hinweis mit Weg in die Einstellungen (`locationBlockAlert`).
     @Published var locationBlocked = false
+    /// Der Server startet die Schicht nur am Objekt (lib/startgate): das Blatt fragt, was los ist (`FarStartSheet`).
+    @Published var farStart: FarStart?
+    /// „Heute außer Plan hier arbeiten": dieses Objekt darf heute ohne den geplanten Einsatz starten.
+    var unplannedOK: String?
     /// Gilt die Standort-Pflicht für mich? Die Firma verlangt ihn beim Start von Angestellten (Stefan, 22.12.2026).
     var mustLocate: Bool { !isDemo && (company?.company?.mustLocate ?? false) }
 
@@ -100,16 +116,29 @@ final class AppState: ObservableObject {
 
     // MARK: Abgeleitetes
 
+    /// Leitet diese Person wirklich eine Firma? Unabhängig davon, welche Sicht sie gerade gewählt hat.
+    var leads: Bool { me?.role == "lead" && company?.company != nil }
+
     var lens: Lens {
-        if me?.role == "lead", company?.company != nil { return .admin }
+        // Die Leitung kann sich die App aus der Sicht der Kraft ansehen (Stefan, 30.12.2026, 04:03): dieselbe Person,
+        // dieselben eigenen Daten, nur die Ansicht der Kraft. Der Server prüft Rechte weiter selbst.
+        if leads { return staffView ? .worker : .admin }
         if company?.myMemberRole == "client" { return .client }
         return .worker
     }
 
     /// Ohne Firma und auf eigene Rechnung unterwegs: Der Marktplatz ist die Startseite.
-    var isFree: Bool { company != nil && company?.company == nil && company?.freelance == true }
+    /// Der Marktplatz ist erst einmal draußen (Stefan, 30.12.2026, 14:12): es bleibt eine Zeile „Marktplatz ansehen" mit
+    /// Einführung. Eingeschaltet wird er dort, und nur mit einem bezahlten Tarif. Erst dann steht er überall in der App.
+    /// Wer ohne Firma auf eigene Rechnung arbeitet, hat ihn wie bisher: für diese Konten ist er die Startseite.
+    /// 31.12.2026, 03:33: ganz heraus, auch die Zeile (`AppConfig.marketInApp`). Der Code bleibt.
+    var marketAllowed: Bool { AppConfig.marketInApp && company?.market != false }
+    private var freeAccount: Bool { company != nil && company?.company == nil && company?.freelance == true }
+    var paidPlan: Bool { (company?.company?.mine ?? "free") != "free" }
+    var marketOn: Bool { marketAllowed && (freeAccount || (marketChosen && paidPlan)) }
+    var isFree: Bool { freeAccount && marketAllowed }
     /// Ohne Firma und noch keinen Weg gewählt.
-    var needsWay: Bool { company != nil && company?.company == nil && company?.freelance != true }
+    var needsWay: Bool { company != nil && company?.company == nil && !isFree }
 
     var firstName: String {
         let full = (me?.name ?? "").trimmingCharacters(in: .whitespaces)
@@ -199,6 +228,7 @@ final class AppState: ObservableObject {
         inboxUnread = 0
         chatUnread = 0
         profileOpen = false
+        leadChat = nil
     }
 
     // MARK: Anmelden und Abmelden
@@ -206,7 +236,8 @@ final class AppState: ObservableObject {
     /// Demo-Zugang: `POST /api/auth/demo` mit `{ "as": "admin" | "worker" }`.
     func signInDemo(asWorker: Bool) async throws {
         let _: OKResponse = try await api.request("POST", "api/auth/demo", body: ["as": asWorker ? "worker" : "admin"])
-        try await enter(demo: true)
+        // Das Beispiel-Konto ist direkt nach dem Anlegen manchmal einen Moment nicht lesbar: dann kurz warten und noch einmal.
+        do { try await enter(demo: true) } catch { try await Task.sleep(nanoseconds: 1_500_000_000); try await enter(demo: true) }
         // Sicherheitsnetz (22.12.2026): Liefert die Ablage kurz noch den alten Stand, steht die Demo-Firma nicht da und
         // die App zeigte „Wie arbeitest du?". Dann ein paar Mal nachfragen und alles neu laden, statt so stehen zu bleiben.
         guard company?.company == nil else { return }
@@ -239,6 +270,12 @@ final class AppState: ObservableObject {
         try await enter(demo: false)
     }
 
+    /// Anmelden mit Apple: Der Server prüft Apples Unterschrift und gibt eine Sitzung.
+    func signInApple(_ proof: AppleSignInKey.Proof) async throws {
+        let _: OKResponse = try await api.request("POST", "api/auth/native/apple", body: ["idToken": proof.idToken, "code": proof.code, "nonce": proof.nonce, "name": proof.name])
+        try await enter(demo: false)
+    }
+
     private func enter(demo: Bool) async throws {
         ResponseCache.clear()
         let res: MeResponse = try await api.get("api/auth/me", cacheKey: "me")
@@ -263,6 +300,8 @@ final class AppState: ObservableObject {
 
     /// Abmelden: `POST /api/auth/logout`, danach alles Lokale entfernen.
     func signOut() async {
+        // Für den Hinweis „Meinst du …?" beim nächsten Anmelden (LoginView).
+        if let mail = me?.email.lowercased(), mail.contains("@") { UserDefaults.standard.set(mail, forKey: "loginMail") }
         await Push.shared.leave()
         _ = try? await api.raw("POST", "api/auth/logout")
         clearLocal()
@@ -395,7 +434,7 @@ final class AppState: ObservableObject {
             inboxLatest = res.notifications?.items.first(where: { $0.isUnread })
             let key = "schifta.beitritt.gesehen"
             let seen = UserDefaults.standard.stringArray(forKey: key) ?? []
-            if joinNews == nil, let n = res.notifications?.items.first(where: { $0.ref?.type == "join" && $0.isUnread && !seen.contains($0.id) }) {
+            if joinNews == nil, let n = res.notifications?.items.first(where: { $0.ref?.type == "join" && $0.isUnread && !seen.contains($0.id) && !(lens == .client && $0.ref?.mine == true) }) {
                 UserDefaults.standard.set(Array(([n.id] + seen).prefix(60)), forKey: key)
                 withAnimation(.schifta) { joinNews = n }
             }
@@ -420,8 +459,10 @@ final class AppState: ObservableObject {
     var needsFirstSite: Bool { company?.company != nil && sites.isEmpty && activeShift == nil }
 
     /// Schicht starten: `POST /api/shifts` mit Objekt und, falls erlaubt, Standort.
-    func startShift(label: String?) async {
-        guard !busyShift else { return }
+    /// Sagt der Server „zu weit weg" oder „kein Standort", wird einmal frisch gemessen und noch einmal gefragt.
+    /// Bleibt es dabei, geht das Blatt `FarStartSheet` auf. `far`: eigener Grund der Leitung.
+    func startShift(label: String?, far: [String: Any]? = nil, fresh: Bool = false) async {
+        guard !busyShift || fresh else { return }
         // Ohne ein einziges Objekt gibt es nichts zu starten.
         if needsFirstSite {
             if lens == .admin { noteTarget = .site } else { notice = T("Deine Leitung legt zuerst ein Objekt an.") }
@@ -439,22 +480,47 @@ final class AppState: ObservableObject {
         }
         busyShift = true
         defer { busyShift = false }
-        // Sofort laufen lassen, der Server bestätigt gleich danach.
-        let temp = Shift(id: "pending-start", status: "running", startAt: ISODate.string(Date()), label: label)
-        Haptics.start()
-        upsert(temp)
-        let geo = await location.currentPoint()
+        // Sofort laufen lassen, der Server bestätigt gleich danach. Beim zweiten Anlauf nicht: da hat er schon einmal Nein gesagt.
+        if !fresh {
+            let temp = Shift(id: "pending-start", status: "running", startAt: ISODate.string(Date()), label: label)
+            Haptics.start()
+            upsert(temp)
+        }
+        let geo = await location.currentPoint(fresh: fresh)
         var body: [String: Any] = [:]
         if let label, !label.isEmpty { body["label"] = label }
         if let geo { body["geo"] = geo }
+        if let far { body["far"] = far }
         do {
-            let res: ShiftResponse = try await api.request("POST", "api/shifts", body: body)
+            let (data, http) = try await api.raw("POST", "api/shifts", body: body, accept: [409])
             shiftVersion += 1
             shifts.removeAll { $0.id == "pending-start" }
-            if let shift = res.shift { upsert(shift) }
+            if http.statusCode == 409 {
+                let no = try? JSONDecoder().decode(StartRefusal.self, from: data)
+                if let no, let reason = no.reason, reason == "too-far" || reason == "need-location" {
+                    if !fresh, location.isAllowed {
+                        await startShift(label: label, far: far, fresh: true)
+                        return
+                    }
+                    Haptics.notify(.warning)
+                    farStart = FarStart(reason: reason, label: label ?? "", site: no.site, distanceM: no.distanceM, limitM: no.limitM, lead: no.lead ?? false)
+                    return
+                }
+                throw APIError.server(message: no?.error ?? T("Es läuft schon eine Schicht."), reason: no?.reason, status: 409)
+            }
+            if let shift = (try? JSONDecoder().decode(ShiftResponse.self, from: data))?.shift { upsert(shift) }
+            farStart = nil
+            unplannedOK = nil
+            ArrivalNote.cancel()
         } catch {
             shiftVersion += 1
             shifts.removeAll { $0.id == "pending-start" }
+            // Kurzer Aussetzer im Netz: einmal leise neu versuchen, bevor ein Fehler-Blatt aufgeht (Stefan, 31.12.2026, 01:02).
+            if case APIError.transport = error, !fresh {
+                try? await Task.sleep(nanoseconds: 900_000_000)
+                await startShift(label: label, far: far, fresh: true)
+                return
+            }
             // Ohne Netz nicht noch einmal warten: gleich sagen, dass es nicht ging.
             if case APIError.transport = error { Task { await refreshShifts() } } else { await refreshShifts() }
             // Läuft schon eine Schicht (doppelt getippt, anderes Gerät): einfach zeigen, nicht meckern.
@@ -503,6 +569,8 @@ final class AppState: ObservableObject {
 
     /// Objekt, für das „Heute" gleich fragen und starten soll.
     @Published var startAsk: String?
+    /// „Anderes Objekt wählen" aus dem Blatt „Nicht am Objekt": „Heute" öffnet die Auswahl.
+    @Published var pickSiteAsk = false
 
     /// „Schicht hier starten" am Objekt: zu Heute springen, dort kommt die Frage.
     func startHere(_ name: String) {
@@ -511,7 +579,7 @@ final class AppState: ObservableObject {
         startAsk = name
     }
 
-    func shiftAction(_ action: String, shift: Shift) async {
+    func shiftAction(_ action: String, shift: Shift, earlyReason: String? = nil) async {
         guard !busyShift else { return }
         busyShift = true
         defer { busyShift = false }
@@ -520,6 +588,7 @@ final class AppState: ObservableObject {
         }
         if action == "pause" || action == "resume" { upsert(optimistic(action, shift)) }
         var body: [String: Any] = ["id": shift.id, "action": action]
+        if let earlyReason { body["earlyReason"] = earlyReason }
         if action == "stop", let geo = await location.currentPoint() {
             body["geo"] = geo
         }
@@ -540,7 +609,7 @@ final class AppState: ObservableObject {
             if case APIError.transport = error { Task { await refreshShifts() } } else { await refreshShifts() }
             // Auf einem anderen Gerät schon erledigt: der echte Stand steht jetzt da.
             guard let now = shifts.first(where: { $0.id == shift.id }), now.isActive, now.status == shift.status else { return }
-            trouble(error, action == "stop" ? T("Schicht beenden") : T("Pause")) { [weak self] in Task { await self?.shiftAction(action, shift: now) } }
+            trouble(error, action == "stop" ? T("Schicht beenden") : T("Pause")) { [weak self] in Task { await self?.shiftAction(action, shift: now, earlyReason: earlyReason) } }
         }
     }
 

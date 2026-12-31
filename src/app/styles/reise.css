@@ -1,0 +1,293 @@
+/* Marktplatz als Kamerafahrt (Stefan, 27.12.2026, 12:59). Gehört zu MarktReise.tsx, steht nach hellblau.css.
+   Die Bühne klebt über den ganzen Bildschirm, alle Bewegung kommt aus dem Scrollweg. Texte liegen im Fluss darüber. */
+html { --mz-h: 100vh; }
+@supports (height: 100lvh) { html { --mz-h: 100lvh; } }
+html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) {
+  /* Der Streifen hinter Uhr und Browserleiste nimmt die Farbe der Szene an */
+  &[data-kopf], &[data-kopf] body { background-color: var(--film-oben, #f7f7f7) !important; } &.dark[data-kopf] .site-scope { background-color: #08090a !important; }
+
+  & .site-scope .mz { position: relative; width: calc(100vw - var(--sbw, 0px)); margin: calc(var(--kopf-h, 72px) * -1) 0 clamp(72px, 9vw, 128px) calc(50% - (100vw - var(--sbw, 0px)) / 2); padding: 0; color: #fff; }
+  & .site-scope .mz-buehne { position: sticky; top: 0; height: var(--mz-h); min-height: 560px; overflow: hidden; background: #d4e7fb; contain: paint; }
+  & .site-scope .mz-l { position: absolute; inset: 0; overflow: hidden; isolation: isolate; } & .site-scope .mz-l3 { visibility: hidden; z-index: 6; } & .site-scope .mz-l2 { display: none; } & .site-scope .mz-l4 { display: none; z-index: 7; }
+  & .site-scope .mz img { width: 100% !important; height: 100% !important; max-width: none !important; margin: 0 !important; object-fit: cover; border-radius: 0 !important; display: block; }
+  & .site-scope .mz :is(.mz-karte, .mz-kopf, .mz-ring, .mz-in3, .mz-in4, .mz-profil, .mz-muster) { will-change: transform; backface-visibility: hidden; }
+
+  /* 0 und 1: das 3D-Viertel, der Tauchflug, der Raum. Die Leinwand liegt frei auf dem Blau. */
+  & .site-scope .mz-blauwelt { position: absolute; inset: 0; background: var(--bahn-l) left -80px bottom -120px / auto 130% no-repeat, radial-gradient(60% 56% at 72% 46%, rgb(214 236 255 / .72) 0%, rgb(160 208 254 / .34) 46%, rgb(125 189 252 / 0) 100%), linear-gradient(160deg, #4b9bf0, #3789e5); }
+  & .site-scope .mz-3d { position: absolute; z-index: 2; left: 0; top: 0; width: 800px; height: 800px; transform-origin: 50% 50%; will-change: transform; } & .site-scope .mz-3d :is(canvas, img) { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; } & .site-scope .mz-3d.ist-da img { display: none; }
+  & .site-scope .mz-3d > i { position: absolute; left: 5%; right: 5%; top: 66%; height: 30%; border-radius: 50%; background: radial-gradient(closest-side, rgb(16 74 146 / .46), rgb(16 74 146 / .2) 56%, rgb(16 74 146 / 0)); }
+  & .site-scope .mz-schilder { position: absolute; z-index: 3; inset: 0; } & .site-scope .mz-schilder span { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+  & .site-scope .mz-schilder em { position: absolute; left: 0; bottom: 6px; height: 32px; padding: 0 11px; display: flex; align-items: center; border-radius: 11px; background: #fff; color: #141414; font-style: normal; font-size: 15px; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; translate: -50% 0; box-shadow: 0 12px 22px -10px rgb(14 66 128 / .6); animation: mz-schwebt 3.6s ease-in-out calc(var(--i) * -.77s) infinite; }
+  & .site-scope .mz-schilder em::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 12px; height: 12px; margin-left: -6px; border-radius: 3px; background: inherit; transform: rotate(45deg); }
+  & .site-scope .mz :is(.mz-karte, .mz-profil) { position: absolute; z-index: 5; display: grid; background: #fff; color: #141414; border-radius: 16px; box-shadow: 0 40px 80px -40px rgb(14 66 128 / .5), 0 0 0 1px rgb(20 60 110 / .04); transform-origin: 50% 60%; }
+  & .site-scope .mz :is(.mz-karte, .mz-profil) :is(b, small, em, u, i) { font-style: normal; text-decoration: none; }
+  & .site-scope .mz-buehne { perspective: 1300px; }
+  & .site-scope .mz-karte { --n: 0; --w: 0; --g: 0; --u: 0; visibility: hidden; left: 70%; bottom: calc(var(--mz-h) - 100svh + clamp(48px, 8vh, 84px)); width: 380px; margin-left: -190px; grid-template-columns: 1fr auto; padding: 16px; }
+  & .site-scope .mz-karte :is(b, small) { grid-column: 1; overflow: hidden; padding-left: 4px; white-space: nowrap; } & .site-scope .mz-karte :is(b, small) > span { display: block; color: inherit; }
+  & .site-scope .mz-karte b { font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -.02em; } & .site-scope .mz-karte b > span { transform: translateY(calc((1 - var(--n)) * 105%)); }
+  & .site-scope .mz-karte small { font-size: 15px; line-height: 22px; color: #5f5f5f; font-variant-numeric: tabular-nums; } & .site-scope .mz-karte small > span { transform: translateY(calc((1 - var(--w)) * 105%)); }
+  & .site-scope .mz-karte em { grid-column: 2; grid-row: 1 / 3; align-self: center; padding: 0 4px 0 12px; font-size: 34px; line-height: 44px; font-weight: 600; letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: #2f83da; opacity: var(--g); }
+  & .site-scope .mz :is(.mz-karte, .mz-profil) > u { position: relative; display: grid; place-items: center; height: 40px; border-radius: 10px; background: #4b9bf0; color: #fff; font-size: 16px; font-weight: 560; overflow: hidden; }
+  & .site-scope .mz-karte > u { grid-column: 1 / -1; margin-top: 14px; opacity: calc(.35 + .65 * var(--u)); }
+
+  /* 2: Benachrichtigen */
+  & .site-scope .mz-vorn { z-index: 4; } & .site-scope .mz-l2:not(.mz-vorn) { background: radial-gradient(100% 90% at 100% 0%, #9ccdfd 0%, rgb(156 205 253 / 0) 66%), radial-gradient(80% 60% at 100% 100%, #f1e4ca 0%, rgb(241 228 202 / 0) 66%), linear-gradient(130deg, #dcecfd, #cbe3fc); }
+  & .site-scope .mz-muster { position: absolute; left: 50%; top: 40%; width: 84vmax; height: 84vmax; margin: -42vmax 0 0 -42vmax; background: var(--kranz-b) center / 86% no-repeat; opacity: .8; }
+  & .site-scope .mz-ring { position: absolute; left: -25vmax; top: -25vmax; width: 50vmax; height: 50vmax; border-radius: 50%; opacity: 0; background: radial-gradient(closest-side, rgb(255 255 255 / 0) 52%, rgb(255 255 255 / .55) 84%, rgb(75 155 240 / .34) 100%); }
+  & .site-scope .mz-kopf { --k: clamp(92px, 9vw, 140px); position: absolute; left: calc(var(--k) / -2); top: calc(var(--k) / -2); width: var(--k); height: var(--k); visibility: hidden; }
+  & .site-scope .mz .mz-kopf img { border-radius: 27% !important; box-shadow: 0 18px 34px -18px rgb(20 74 138 / .7); }
+  & .site-scope .mz-kopf u { position: absolute; right: -10%; top: -10%; display: grid; place-items: center; min-width: 40%; height: 40%; padding: 0; border-radius: 34% / 34%; background: var(--haupt, #4b9bf0); color: #fff; text-decoration: none; transform: scale(var(--an, 0)) rotate(calc((1 - var(--an, 0)) * -40deg)); transform-origin: 20% 90%; box-shadow: 0 6px 14px -6px rgb(20 74 138 / .6); } & .site-scope .mz-kopf u svg { width: 60%; height: 60%; }
+  & .site-scope .mz-kopf u.ist-geld { right: -22%; height: 32%; padding: 0 9px; border-radius: 10px; background: #fff; color: #141414; font-size: 15px; font-weight: 600; letter-spacing: -.03em; white-space: nowrap; }
+
+  & .site-scope .mz-vorn::after { content: ""; opacity: var(--k, 0); position: absolute; z-index: 999; inset: 0 0 auto; height: calc(var(--kopf-h, 72px) * 1.7); background: linear-gradient(180deg, #cfe5fc 20%, rgb(207 229 252 / .8) 56%, rgb(207 229 252 / 0)); }
+
+  /* 3: Zusagen */
+  & .site-scope .mz-l3 { perspective: 1300px; background: #d3d6d5; }
+  & .site-scope .mz-in3 { position: absolute; inset: 0; background: linear-gradient(90deg, #dbe9f9 0%, #d6dfe8 46%, #cfd2d1 60%); } & .site-scope .mz-kraft { position: absolute; top: 0; right: 0; bottom: 0; width: 56%; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%); mask-image: linear-gradient(90deg, transparent, #000 26%); } & .site-scope .mz-kraft img { object-position: 40% 16%; }
+  & .site-scope .mz-licht3 { display: none; }
+  & .site-scope .mz-profil { --s: 0; right: clamp(24px, 6vw, 104px); bottom: calc(var(--mz-h) - 100svh + clamp(72px, 12vh, 130px)); width: clamp(250px, 21vw, 310px); padding: 20px; }
+  & .site-scope .mz-profil b { font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: -.03em; } & .site-scope .mz-profil small { font-size: 15px; line-height: 22px; color: #5f5f5f; }
+  & .site-scope .mz-st { display: flex; gap: 4px; width: max-content; margin: 12px 0 16px; color: var(--haupt, #4b9bf0); } & .site-scope .mz-st i { width: 26px; height: 26px; transform: scale(clamp(0, var(--s) - var(--i), 1)) rotate(calc((1 - clamp(0, var(--s) - var(--i), 1)) * -70deg)); } & .site-scope .mz-st svg { width: 100%; height: 100%; display: block; }
+  & .site-scope .mz-profil > u > * { grid-area: 1 / 1; transition: transform .4s cubic-bezier(.2, 1, .3, 1), opacity .25s ease; } & .site-scope .mz-profil > u svg { width: 22px; height: 22px; transform: translateY(26px); opacity: 0; }
+  & .site-scope .mz-profil.ist-ja > u span { transform: translateY(-26px); opacity: 0; } & .site-scope .mz-profil.ist-ja > u svg { transform: none; opacity: 1; }
+
+  /* 4: Bewerten */
+  & .site-scope .mz-l4 { background: #4b9bf0; } & .site-scope .mz-in4 { position: absolute; inset: 0; transform-origin: 54% 0; } & .site-scope .mz-in4 img { object-position: 58% 30%; }
+  & .site-scope .mz-l4 .mz-schleier::before { content: ""; position: absolute; inset: 0 0 auto; height: 150px; background: linear-gradient(180deg, rgb(46 112 200 / .78), rgb(46 112 200 / .4) 46%, transparent); }
+  & .site-scope .mz-l4 .mz-schleier { position: absolute; inset: 0; background: linear-gradient(20deg, rgb(60 143 235 / .96) 0%, rgb(66 149 239 / .74) 34%, rgb(75 155 240 / .08) 68%, transparent 84%); }
+  & .site-scope .mz-blau { position: absolute; inset: 0; background: var(--haupt, #4b9bf0); }
+  & .site-scope .mz-sterne { --s: 0; position: absolute; right: clamp(22px, 5.4vw, 88px); bottom: calc(var(--mz-h) - 100svh + clamp(72px, 12vh, 130px)); display: flex; gap: clamp(4px, .8vw, 12px); color: #fff; }
+  & .site-scope .mz-sterne i { --d: clamp(0, var(--s) - var(--i), 1); width: clamp(46px, 5.6vw, 92px); aspect-ratio: 1; opacity: calc(.28 + .72 * var(--d)); transform: translateY(calc((1 - var(--d)) * 26px)) scale(calc(.66 + .34 * var(--d))) rotate(calc((1 - var(--d)) * -50deg)); } & .site-scope .mz-sterne svg { width: 100%; height: 100%; display: block; }
+
+  /* Texte im Fluss */
+  & .site-scope .mz-auftakt { position: absolute; top: 0; left: 0; right: 0; height: 100vh; height: 100svh; }
+  & .site-scope .mz-bahn { position: absolute; left: 0; right: 0; pointer-events: none; } & .site-scope .mz-halt { position: sticky; top: 0; height: 100vh; height: 100svh; }
+  & .site-scope main .mz-tx { position: absolute; left: clamp(22px, 5.4vw, 88px); bottom: clamp(64px, 11vh, 120px); max-width: min(880px, 56%); margin: 0; padding: 0; text-align: left; color: #fff; }
+  & .site-scope main .mz-tx :is(h1, h2) { margin: 0 !important; max-width: none !important; font-size: clamp(44px, min(7.2vw, 13.4vh), 124px) !important; line-height: 1 !important; letter-spacing: -.05em !important; font-weight: 512 !important; text-align: left !important; color: inherit !important; text-wrap: balance; }
+  & .site-scope main .mz-tx h1, & .site-scope main .ist-2 .mz-tx h2 { font-size: clamp(44px, min(6vw, 12vh), 108px) !important; }
+  & .site-scope main .mz-tx h1 span { display: block; } & .site-scope main .mz-tx h1 span + span { margin-top: .14em; font-size: .5em; line-height: 1.08; letter-spacing: -.04em; opacity: .88; }
+  & .site-scope main .mz-tx p { margin: clamp(14px, 2.2vh, 24px) 0 0 !important; max-width: 34ch !important; font-size: clamp(17px, 1.5vw, 22px) !important; line-height: 1.42 !important; font-weight: 500 !important; text-align: left !important; color: inherit !important; opacity: .96; }
+  & .site-scope main .mz-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: clamp(18px, 3vh, 30px); }
+  & .site-scope main .mz-acts .mf-t.is-voll { background: #fff !important; color: #1c4e84 !important; box-shadow: 0 14px 30px -18px rgb(14 52 96 / .7) !important; }
+  & .site-scope main .mz-acts .mf-t:not(.is-voll) { background: linear-gradient(180deg, rgb(255 255 255 / .3), rgb(255 255 255 / .16)) !important; color: #fff !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: inset 0 1px 1px rgb(255 255 255 / .6), inset 0 0 0 1px rgb(255 255 255 / .22) !important; }
+  & .site-scope main .mz-nr { display: inline-grid; place-items: center; width: 32px; height: 32px; margin-bottom: clamp(12px, 2vh, 18px); border-radius: 9px; font-size: 16px; font-weight: 600; background: rgb(255 255 255 / .22); color: inherit; }
+  & .site-scope main :is(.ist-2, .ist-3) .mz-tx { color: #141414; } & .site-scope main :is(.ist-2, .ist-3) .mz-nr { background: #fff; }
+  /* Jeder Buchstabe hängt mit etwas Verzug am Finger */
+  & .site-scope main .mz-t { --e: 0; } & .site-scope main .mz-t h2 > span { display: block; overflow: hidden; padding: .06em .08em .16em 0; margin: -.06em 0 -.16em; white-space: nowrap; }
+  & .site-scope main .mz-t h2 i { display: inline-block; font-style: normal; transform: translateY(calc((1 - clamp(0, (var(--e) - var(--i) / var(--n) * .44) * 1.8, 1)) * 112%)) rotate(calc((1 - clamp(0, (var(--e) - var(--i) / var(--n) * .44) * 1.8, 1)) * 9deg)); transform-origin: 0 100%; }
+
+  @media (max-width: 860px) {
+    & .site-scope main .mz-tx { left: 20px; right: 20px; max-width: none; bottom: 40px; } & .site-scope main .mz-tx :is(h1, h2) { font-size: clamp(38px, 12.4vw, 60px) !important; } & .site-scope main .ist-2 .mz-tx h2 { font-size: clamp(34px, 11.4vw, 56px) !important; }
+    & .site-scope main .mz-acts { flex-direction: column; } & .site-scope main .mz-acts .mf-t { width: 100%; }
+    & .site-scope .mz-blauwelt { background: linear-gradient(0deg, rgb(52 134 228 / .96) 24%, rgb(52 134 228 / 0) 52%), var(--bahn-l) left -120px bottom -160px / 560px no-repeat, radial-gradient(90% 44% at 50% 28%, rgb(214 236 255 / .78) 0%, rgb(160 208 254 / .36) 50%, rgb(125 189 252 / 0) 100%), linear-gradient(160deg, #4b9bf0, #3789e5); }
+    & .site-scope .mz-karte { left: 20px; right: 20px; width: auto; max-width: 400px; margin: 0 auto; bottom: calc(var(--mz-h) - 100svh + 40px + clamp(196px, 28svh, 236px)); } & .site-scope .mz-karte em { font-size: 30px; }
+    & .site-scope .mz-schilder em { height: 28px; padding: 0 9px; border-radius: 10px; font-size: 13px; }
+    & .site-scope .mz-in3 { background: #d3d6d5; } & .site-scope .mz-kraft { width: 100%; -webkit-mask-image: none; mask-image: none; } & .site-scope .mz-kraft img { object-position: 40% 0%; }
+    & .site-scope .mz-licht3 { display: block; position: absolute; inset: auto 0 0; height: 56%; background: linear-gradient(0deg, #dbe9f9 34%, rgb(219 233 249 / .92) 52%, rgb(219 233 249 / 0)); }
+    & .site-scope .mz-profil { right: 20px; bottom: calc(var(--mz-h) - 100svh + 40px + clamp(206px, 29svh, 250px)); width: 214px; padding: 16px; } & .site-scope .mz-st i { width: 24px; height: 24px; }
+    & .site-scope .mz-in4 img { object-position: 51% 20%; } & .site-scope .mz-l4 .mz-schleier { background: linear-gradient(0deg, rgb(60 143 235 / .98) 0%, rgb(66 149 239 / .9) 36%, rgb(75 155 240 / .1) 70%, transparent); }
+    & .site-scope .mz-sterne { left: 18px; right: auto; bottom: calc(var(--mz-h) - 100svh + 40px + clamp(214px, 30svh, 258px)); }
+   
+  }
+
+  /* ── Wunsch-Garantie: gebaute 3D-Szene auf gemaltem Sand (Stefan, 28.12.2026, 14:33: „kannst hier auch mal anders als blau nehmen"). Flach: weiße Kacheln, kein Glas.
+     --wt Schrift, --ws leise Schrift, --wk Kachel. Im Dunkeln bleibt der Grund blau mit weißer Schrift. ── */
+  & .site-scope main .wg { --wt: #141414; --ws: #5b564b; --wk: #fff; --wz: #2f83da; } &.dark .site-scope main .wg { --wt: #fff; --ws: rgb(255 255 255 / .82); --wk: rgb(255 255 255 / .1); --wz: #b6d6f9; }
+  & .site-scope main .wg { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); gap: 0 clamp(16px, 2.4vw, 36px); align-items: center; padding: clamp(28px, 4.4vw, 64px); border-radius: 20px; color: var(--wt); overflow: hidden; scroll-margin-top: 90px; }
+  & .site-scope main .wg-preise { margin-top: clamp(56px, 7vw, 96px); } & .site-scope main .wg-seite { margin-top: 24px; }
+  & .site-scope main .wg::before { display: none; }
+  & .site-scope main .wg > * { position: relative; }
+  & .site-scope main .wg-name { display: inline-flex; align-items: center; height: 30px; margin: 0 0 22px !important; padding: 0 11px; border-radius: 9px; background: var(--wk); font-size: 15px !important; line-height: 20px !important; font-weight: 640 !important; letter-spacing: -.01em; color: var(--wz) !important; }
+  & .site-scope main .wg :is(h1, h2) { margin: 0 !important; max-width: none !important; font-size: clamp(40px, 5.3vw, 76px) !important; line-height: .98 !important; letter-spacing: -.05em !important; font-weight: 512 !important; color: var(--wt) !important; text-align: left !important; text-wrap: balance; }
+  & .site-scope main .wg-seite h1, & .site-scope main .wg-start h2, & .site-scope main .wg-preise h2 { font-size: clamp(38px, 4.3vw, 62px) !important; } & .site-scope main .wg :is(h1, h2) span { display: inline-block; }
+  & .site-scope main .wg-p { margin: 20px 0 0 !important; max-width: 40ch !important; font-size: 18px !important; line-height: 1.46 !important; font-weight: 500 !important; color: var(--ws) !important; text-align: left !important; }
+  & .site-scope main .wg-preis { display: flex; align-items: center; gap: 16px; margin: 30px 0 0 !important; max-width: none !important; color: var(--wt) !important; } & .site-scope main .wg-preis b { font-size: clamp(52px, 5vw, 68px); line-height: 1; font-weight: 500; letter-spacing: -.055em; white-space: nowrap; } & .site-scope main .wg-preis span { font-size: 15px; line-height: 1.4; font-weight: 500; text-align: left; color: var(--ws); }
+  & .site-scope main .wg-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 26px; } & .site-scope main .wg-los { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 18px; border-radius: 10px; background: var(--haupt, #4b9bf0); color: #fff !important; font-size: 16px; font-weight: 560; text-decoration: none; } & .site-scope main .wg-mehr { display: inline-flex; align-items: center; color: var(--wt) !important; font-size: 16px; font-weight: 560; text-decoration: none; }
+  & .site-scope main .wg-start-huelle { width: min(1232px, calc(100% - 80px)) !important; max-width: none !important; margin: clamp(72px, 8vw, 112px) auto 0 !important; } @media (max-width: 860px) { & .site-scope main .wg-start-huelle { width: calc(100% - 16px) !important; } }
+  /* Szene: der Kran setzt die Kachel ein, davor liegt das Wunsch-Feld aus Glas */
+  & .site-scope main .wg-szene { position: relative; min-width: 0; padding: 80% 6% 0; } & .site-scope main .wg-bild { position: absolute; left: -4%; top: -5%; width: 108%; aspect-ratio: 1; } & .site-scope main .wg-kran { position: relative; display: block; width: 100%; height: 100%; } & .site-scope main .wg-bild::before { content: ""; position: absolute; left: 6%; right: 6%; top: 58%; height: 36%; border-radius: 50%; background: radial-gradient(closest-side, rgb(122 96 48 / .3), rgb(122 96 48 / .12) 58%, transparent); } &.dark .site-scope main .wg-bild::before { background: radial-gradient(closest-side, rgb(2 10 24 / .5), transparent); }
+  & .site-scope main .wg-feld { position: relative; padding: 18px 20px 17px; border-radius: 14px; background: #fff; box-shadow: 0 34px 64px -36px rgb(96 74 34 / .5), 0 0 0 1px rgb(96 74 34 / .05); color: #141414; }
+  & .site-scope main .wg-szene small { display: block; font-size: 14px; line-height: 20px; font-weight: 500; color: #55606e; }
+  & .site-scope main .wg-feld p { margin: 4px 0 0 !important; max-width: none !important; min-height: 2.6em; font-size: 19px !important; line-height: 1.3 !important; font-weight: 500 !important; letter-spacing: -.02em; color: #141414 !important; text-align: left !important; } & .site-scope main .wg-feld p span { visibility: hidden; } & .site-scope main .wg-feld p i { display: inline-block; width: 2px; height: 1.05em; margin-right: -2px; vertical-align: -3px; background: var(--haupt, #4b9bf0); animation: kt-warte 1s step-end infinite; }
+  & .site-scope main .wg-weg { display: flex; gap: 6px; margin-top: 12px; } & .site-scope main .wg-weg i { position: relative; flex: 1; height: 6px; border-radius: 6px; background: rgb(75 155 240 / .2); overflow: hidden; } & .site-scope main .wg-weg i::after { content: ""; position: absolute; inset: 0; border-radius: 6px; background: var(--haupt, #4b9bf0); transform: translateX(-101%); transition: transform .8s cubic-bezier(.3, .8, .3, 1); } & .site-scope main .wg-weg i.ist-an::after { transform: none; }
+  & .site-scope main .wg-stand { position: relative; height: 22px; margin-top: 10px; } & .site-scope main .wg-stand b { position: absolute; inset: 0; display: flex; align-items: center; gap: 7px; font-size: 16px; font-weight: 600; white-space: nowrap; opacity: 0; transform: translateY(8px); transition: opacity .25s ease, transform .45s cubic-bezier(.2, 1.2, .4, 1); } & .site-scope main .wg-stand b.ist-da { opacity: 1; transform: none; } & .site-scope main .wg-stand svg { width: 16px; height: 16px; color: var(--haupt-text, #4b9bf0); }
+  & .site-scope main .wg-neu { position: absolute; left: 50%; top: 50%; margin: 0 !important; max-width: none !important; padding: 10px 15px 11px; border-radius: 12px; background: #fff; box-shadow: 0 22px 44px -22px rgb(60 60 80 / .5); color: #141414 !important; text-align: left !important; white-space: nowrap; opacity: 0; transform: translate(-30px, 22px) scale(.7); transform-origin: 0 100%; transition: opacity .25s ease, transform .6s cubic-bezier(.2, 1.35, .4, 1); } & .site-scope main .wg-neu.ist-da { opacity: 1; transform: none; transition-delay: .45s; } & .site-scope main .wg-neu b { display: block; font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -.015em; }
+  /* Vier Zusagen als Glasreihe */
+  & .site-scope main .wg-plus { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: clamp(24px, 3vw, 40px) 0 0; padding: 0; list-style: none; }
+  & .site-scope main .wg-plus li { display: grid; align-content: start; gap: 14px; padding: 18px 18px 17px; border-radius: 12px; background: var(--wk); font-size: 16px; line-height: 1.36; font-weight: 500; color: var(--wt); text-wrap: pretty; } & .site-scope main .wg-plus svg { width: 24px; height: 24px; color: var(--wz); }
+  &.dark .site-scope main .wg-feld, &.dark .site-scope main .wg-neu { background: #10233c; box-shadow: 0 30px 60px -30px rgb(0 0 0 / .8); color: #fff !important; } &.dark .site-scope main .wg-szene small { color: rgb(255 255 255 / .74); } &.dark .site-scope main .wg-feld p { color: #fff !important; } &.dark .site-scope main .wg-weg i { background: rgb(255 255 255 / .16); } &.dark .site-scope main .wg-weg i::after { background: #92c2f6; } &.dark .site-scope main .wg-stand svg { color: #b6d6f9; } &.dark .site-scope main .wg-kran { filter: brightness(.86) saturate(1.08); }
+  @media (max-width: 1080px) { & .site-scope main .wg-plus { grid-template-columns: 1fr 1fr; } & .site-scope main .wg-plus li { min-height: 0; grid-template-columns: 26px 1fr; align-items: center; gap: 12px; } }
+  @media (max-width: 860px) {
+    & .site-scope main .wg { grid-template-columns: minmax(0, 1fr); border-radius: 18px; padding: 26px 16px 16px; } & .site-scope main .wg :is(h1, h2) { font-size: clamp(34px, 10.8vw, 56px) !important; }
+    & .site-scope main .wg-tx { display: contents; } & .site-scope main .wg-name { justify-self: start; } & .site-scope main .wg-szene { order: 1; margin: 4px 0 0; padding: 94% 0 0; } & .site-scope main .wg-bild { left: -9%; width: 118%; top: 0; }
+    & .site-scope main .wg-plus { order: 2; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 12px; } & .site-scope main .wg-plus li { padding: 12px 14px; font-size: 16px; }
+    & .site-scope main .wg-preis { order: 3; margin-top: 24px !important; flex-direction: column; align-items: flex-start; gap: 10px; } & .site-scope main .wg-preis b { font-size: 60px; } & .site-scope main .wg-acts { order: 4; margin-top: 18px; } & .site-scope main :is(.wg-los, .wg-mehr) { width: 100%; justify-content: center; } & .site-scope main .wg-mehr { height: 34px; }
+  }
+  @media (prefers-reduced-motion: reduce) { & .site-scope main .wg-szene :is(*, *::after) { transition: none !important; animation: none !important; } }
+
+  /* ── Bühne am Handy: das Rechner-Fenster beginnt links ganz und läuft nur nach rechts hinaus (Stefan, 27.12.2026, 15:08) ── */
+  @media (max-width: 860px) {
+    & .site-scope .hbn-stage:not(.is-tel) { padding: 72px 0 36px 16px !important; } & .site-scope .hbn-stage:not(.is-tel) .hbn-win { width: 640px !important; max-width: none !important; height: 400px !important; aspect-ratio: auto !important; border-radius: 12px !important; } & .site-scope .hbn-stage:not(.is-tel) .hbn-win > * { object-position: 0 0 !important; }
+  }
+
+  /* Vergleich am Handy: nur die einzelnen Kästen, kein eckiger Rahmen dahinter */
+  @media (max-width: 860px) { & .site-scope main .vg-tab { display: grid; gap: 12px; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; overflow: visible !important; } & .site-scope main .vg-z { margin: 0 !important; } }
+
+  /* Abstände am Handy: zwischen zwei Abschnitten höchstens rund 72 px (Stefan, 27.12.2026, 15:30: „zu viel Platz auf einmal") */
+  @media (max-width: 860px) { & .site-scope main .sbn { padding-bottom: 0 !important; } & .site-scope main .fk-all { margin-top: 72px !important; } & .site-scope main .un-sek { padding-top: 36px !important; padding-bottom: 36px !important; } & .site-scope .site-foot { margin-top: 32px !important; } }
+
+  /* Handy-Menü: volle Höhe nutzen, Tasten gleich hoch und unten mit demselben Rand wie an den Seiten (Stefan, 27.12.2026, 17:47) */
+  & .site-scope header.site-head .site-menu { max-height: calc(100dvh - var(--kopf-h, 64px) - 12px) !important; padding-bottom: 0 !important; overscroll-behavior: contain; }
+  & .site-scope header.site-head .site-menu .smx .smx-z { min-height: 44px; }
+  & .site-scope header.site-head .site-menu .smx-lang { display: flex; align-items: center; min-height: 44px; margin: 0 0 0 -9px !important; } & .site-scope header.site-head .site-menu .lgs-pop { left: 9px !important; }
+  & .site-scope header.site-head .site-menu .smx-acts { position: sticky; bottom: 0; z-index: 2; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 6px 0 0; padding: 4px 0 12px; background: var(--color-paper); } & .site-scope header.site-head .site-menu .smx-acts::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 14px; background: linear-gradient(0deg, var(--color-paper), transparent); pointer-events: none; }
+  & .site-scope header.site-head .site-menu .smx-acts > a { width: 100%; height: 42px !important; min-height: 0 !important; max-height: none !important; margin: 0 !important; border-radius: 10px !important; font-size: 16px !important; font-weight: 560 !important; }
+
+  /* Beta als ruhiges Schild über der Überschrift, wie „Wunsch-Garantie" auf der Garantie-Seite (Stefan, 28.12.2026, 12:17: das Glas-Schild „sieht noch kacke aus") */
+  & .site-scope main .mf-beta.mf-beta { display: flex; align-items: center; gap: 10px; margin: 0 0 clamp(18px, 3vh, 30px) !important; max-width: none !important; font-size: 16px !important; line-height: 22px !important; font-weight: 560 !important; letter-spacing: -.01em; color: inherit !important; opacity: 1 !important; text-align: left !important; animation: beta-da .7s cubic-bezier(.2, 1, .3, 1) .1s backwards; }
+  & .site-scope main .mf-beta.mf-beta b { display: inline-flex; align-items: center; height: 30px; padding: 0 11px; border-radius: 9px; background: #fff; color: #2b7fdc; font-size: 16px; line-height: 20px; font-weight: 640; letter-spacing: -.02em; }
+  @media (prefers-reduced-motion: reduce) { & .site-scope main .mf-beta.mf-beta { animation: none; } }
+  /* Ganz niedrige Handys (iPhone SE): Tasten nebeneinander und Überschrift kleiner, damit die Stadt Platz hat */
+  @media (max-width: 860px) and (max-height: 700px) { & .site-scope main .mf-beta.mf-beta { margin-bottom: 12px !important; } & .site-scope main .mz-auftakt .mz-tx { bottom: 24px; } & .site-scope .mz-schilder em { height: 23px; padding: 0 7px; border-radius: 8px; font-size: 12px; } & .site-scope main .mz-auftakt .mz-acts { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; } & .site-scope main .mz-auftakt .mz-acts > a { width: 100% !important; min-width: 0; padding: 0 8px !important; } & .site-scope main .mz-auftakt h1 { font-size: 36px !important; } & .site-scope main .mz-auftakt h1 span:last-child { font-size: 20px !important; } }
+  /* Kopfzeile: „Marktplatz" steht mit seinem Beta-Zeichen auf derselben Höhe wie die anderen Punkte */
+  & .site-scope header.site-head a[href="/marktplatz"]:not(.site-btn, .smx-z)::after { margin-top: -4px !important; margin-bottom: -4px !important; }
+
+  /* ══ Gemalte Hintergründe statt Muster (Stefan, 28.12.2026: „keine komischen Linien, immer überall", nach dem Vorbild großer Produktseiten).
+     Schalter und Bilder stehen am Ende dieser Datei. Hier bekommt jeder Kasten sein eigenes Bild, nie zweimal dasselbe nebeneinander. ══ */
+  & .site-scope main :is(.bt-vis, .bt-vertrag, .av2-zettel, .dtn-st, .bt-tarif, .wg, .wg-rahmen .ist-drin, .mu, .px-hero, .px-k, .px-b, .ps-g1, .ps-g2, .ps-g3, .pz-k, .mb-buehne, .mf-tafel, .kt-chat, .kq4-f, .unx-g, .kon-buehne, .bgb, .fk-gi, .lv-start), & .site-scope .mz-l, & .au-root .lm-stage, & .storebar-bild {
+    --voll: var(--nacht-v), var(--bild, var(--m-fluss)) center / cover no-repeat #4b9bf0; --himmel: var(--nacht-h), var(--bild, var(--m-luft)) center / cover no-repeat #e3f0fe; --himmel-tief: var(--nacht-h), var(--bild, var(--m-nebel)) center / cover no-repeat #d2e6fd; }
+  /* hell */
+  & .site-scope main :is(.bt-log, .mu-himmel, .ps-g2, .mb-buehne, .kq4-2 .kq4-f, .bgb.is-app, .kt-m:nth-of-type(even) .kt-chat) { --bild: var(--m-perle); }
+  & .site-scope main :is(.bt-geld, .mu-sand, .ps-g3, .kq4-1 .kq4-f, .pz-k.ist-team, .unx-box:nth-child(2) .unx-g, .bgb.is-app.is-gross) { --bild: var(--m-nebel); }
+  & .site-scope main :is(.bt-preis > .bt-vis, .mu-wiese, .kq4-3 .kq4-f, .unx-box:nth-child(3) .unx-g, .kon-buehne) { --bild: var(--m-feder); }
+  & .site-scope main :is(.mu-nacht, .kq4-4 .kq4-f, .ps-g1, .wg-rahmen .ist-drin, .mf-tafel.ist-frei, .fk-gi) { --bild: var(--m-luft); }
+  & .site-scope main .unx-box:nth-child(4) .unx-g { --bild: var(--m-licht); }
+  /* durchgehend blau, für weiße Schrift */
+  & .site-scope main .wg.wg.wg { --voll: var(--nacht-v), var(--m-sand) center / cover no-repeat #f8f1e1; } &.dark .site-scope main .wg.wg.wg { --voll: var(--nacht-v), var(--m-meer) center / cover no-repeat #234e86; } & .site-scope main :is(.mf-tafel.ist-firma, .pz-k.ist-chef, .dtn-st) { --bild: var(--m-meer); } & .site-scope main :is(.px-hero, .bt-vertrag, .av2-zettel) { --bild: var(--m-strom); } & .site-scope main :is(.bt-tarif, .px-k.ist-team) { --bild: var(--m-tinte); } & .storebar-bild { --bild: var(--m-seide); }
+  & .au-root .lm-stage { --bild: var(--m-duene); }
+  /* die eine rosa Kachel: gemalt statt gestreift */
+  &:not(#z) .site-scope main .bt-um .bt-vis { background: var(--nacht-h), url("/media/gemalt/rose.webp") center / cover no-repeat #fce4ec !important; } &:not(#z) .site-scope main :is(.mu, .bt-um .bt-vis, .bt-ein .mu)::before { display: none !important; }
+  /* Leistungen je Objekt, Daten, Funktionen-Auftakt */
+  &:not(#z) .site-scope main .lv-start { background: var(--nacht-h), var(--m-licht) center / cover no-repeat #e6f2fe !important; }
+  &:not(.dark):not(#z) .site-scope main .sdt-in { background: linear-gradient(90deg, #fff 30%, rgb(255 255 255 / 0) 78%), var(--m-nebel) right center / cover no-repeat #fff !important; }
+  &:not(.dark):not(#z) .site-scope main .fk-hero { background: linear-gradient(180deg, transparent 46%, #f7f7f7 96%), var(--m-feder) center top / cover no-repeat #eaf3fe !important; }
+  /* Schlussbild über dem Foto: ohne Bogen, nur das Blau */
+  &:not(#z) .site-scope main section.bn::after { background: linear-gradient(90deg, rgb(44 122 214 / .96) 0%, rgb(61 143 233 / .86) 34%, rgb(100 172 246 / .3) 58%, transparent 76%) !important; } @media (max-width: 760px) { &:not(#z) .site-scope main section.bn::after { background: linear-gradient(0deg, rgb(44 122 214 / .97) 0%, rgb(61 143 233 / .9) 44%, rgb(100 172 246 / .3) 70%, transparent) !important; } }
+
+  /* Marktplatz: ruhiges Blau hinter der Stadt, heller Tag beim Benachrichtigen, keine Bögen, Striche oder Ringe */
+  & .site-scope .mz-blauwelt { background: var(--nacht-v), radial-gradient(52% 56% at 72% 48%, rgb(214 236 255 / .5) 0%, rgb(160 208 254 / .2) 52%, transparent 100%), linear-gradient(90deg, rgb(52 128 222 / .5), transparent 56%), var(--m-fluss) center / cover no-repeat #4b9bf0; }
+  & .site-scope .mz-l2:not(.mz-vorn) { background: var(--nacht-h), var(--m-feder) center / cover no-repeat #dcecfd; } & .site-scope .mz-muster { display: none; }
+  & .site-scope .mz-ring { background: radial-gradient(closest-side, rgb(255 255 255 / .5), rgb(255 255 255 / .22) 46%, rgb(255 255 255 / 0)); }
+
+  /* Fuß: ein gemalter Horizont von Rand zu Rand, löst sich nach oben in der Seite auf */
+  & .site-scope footer.site-foot { content-visibility: visible; padding-bottom: clamp(200px, 19vw, 320px) !important; }
+  &:not(#z) .site-scope footer.site-foot::before { content: "" !important; display: block !important; position: absolute; inset: auto auto 0 50%; z-index: -1; width: calc(100vw - var(--sbw, 0px)); height: clamp(330px, 30vw, 520px); transform: translateX(-50%); opacity: 1 !important; border-radius: 0; pointer-events: none; background: var(--nacht-v), var(--m-morgen) center / cover no-repeat !important; -webkit-mask-image: linear-gradient(180deg, transparent 4%, rgb(0 0 0 / .1) 28%, rgb(0 0 0 / .5) 52%, #000 82%); mask-image: linear-gradient(180deg, transparent 4%, rgb(0 0 0 / .1) 28%, rgb(0 0 0 / .5) 52%, #000 82%); }
+  @media (max-width: 860px) { & .site-scope footer.site-foot { padding-bottom: 200px !important; } &:not(#z) .site-scope footer.site-foot::before { height: 330px; } }
+
+  /* ── App-Fenster mit Tab-Leiste vor gemaltem Grund ── */
+  & .site-scope .fe { container-type: inline-size; position: relative; display: block; overflow: hidden; border-radius: 14px; background: #f7f7f7; }
+  & .site-scope .fe .fe-l { --e: clamp(3px, .47cqw, 5.2px); position: relative; z-index: 3; display: flex; align-items: center; height: calc(var(--e) * 8); background: #e9eef4; color: #7b8794; }
+  & .site-scope .fe .fe-links { display: flex; align-items: center; gap: calc(var(--e) * 1.35); width: 19.6%; height: 100%; padding: 0 calc(var(--e) * 2.6); background: #fff; } & .site-scope .fe .fe-links i { width: calc(var(--e) * 2.1); height: calc(var(--e) * 2.1); border-radius: 50%; background: #d3dbe4; }
+  & .site-scope .fe .fe-l svg { flex: none; width: calc(var(--e) * 3.6); height: calc(var(--e) * 3.6); } & .site-scope .fe .fe-links svg { margin-left: auto; }
+  & .site-scope .fe .fe-tab { display: flex; align-items: center; gap: calc(var(--e) * 1.5); min-width: 19%; height: 100%; padding: 0 calc(var(--e) * 3); background: #f7f7f7; color: #141414; font-size: calc(var(--e) * 2.75); line-height: 1; font-weight: 560; letter-spacing: -.01em; white-space: nowrap; }
+  & .site-scope .fe .fe-tab img { position: static !important; width: auto !important; height: calc(var(--e) * 3.4) !important; max-width: none !important; margin: 0 !important; border-radius: 0 !important; box-shadow: none !important; opacity: 1 !important; } & .site-scope .fe .fe-tab span { animation: fe-da .4s ease both; } & .site-scope .fe .fe-plus { margin-left: calc(var(--e) * 2.4); }
+  /* Startseite */
+  & .site-scope main .hbn-stage { border-radius: 20px; } & .site-scope main .hbn-fe { box-shadow: 0 50px 110px -34px rgb(8 40 90 / .62), 0 2px 10px rgb(8 40 90 / .12); } & .site-scope main .hbn-stage.is-tel .hbn-fe { display: none; }
+  & .site-scope main .hbn-fe .hbn-win { border-radius: 0 !important; box-shadow: none !important; }
+  & .site-scope main :is(.hbn-stage > .hbn-bg, .rgn-buehne > .mu)::before, & .site-scope main :is(.hbn-stage > .hbn-bg, .rgn-buehne > .mu)::after { display: none !important; }
+  & .site-scope main .hbn-stage > .hbn-bg.mu { background: var(--nacht-v), var(--m-morgen) center / cover no-repeat !important; }
+  /* Reinigung */
+  & .site-scope main .rgn-buehne { padding: clamp(16px, 4.2vw, 60px) clamp(16px, 6vw, 88px); border-radius: 20px; } & .site-scope main .rgn-buehne > .mu { background: var(--nacht-v), var(--m-seide) center / cover no-repeat !important; } & .site-scope main .rgn-buehne .fe { z-index: 1; box-shadow: 0 50px 110px -34px rgb(8 40 90 / .62); }
+  & .site-scope main .rgn-buehne video { aspect-ratio: 16 / 10; object-position: 0 0; border-radius: 0; box-shadow: none; }
+  /* Gebäudereinigung */
+  & .site-scope main .gr-proof .gr-fe { margin: 0 clamp(8px, 1vw, 14px) clamp(8px, 1vw, 14px); padding: clamp(16px, 4.2vw, 60px) clamp(16px, 6vw, 88px) 0; border-radius: 10px; overflow: hidden; background: var(--nacht-v), var(--m-duene) center / cover no-repeat; } & .site-scope main .gr-proof .fe { border-radius: 14px 14px 0 0; box-shadow: 0 50px 110px -34px rgb(8 40 90 / .62); } & .site-scope main .gr-proof .fe picture { border-radius: 0 !important; box-shadow: none !important; }
+  /* Funktionen */
+  & .site-scope main .fk-b.fk-b { --t: #fff; --blau: linear-gradient(100deg, rgb(34 106 200 / .66) 0%, rgb(44 120 214 / .4) 30%, transparent 56%); }
+  & .site-scope main .fk-b.fk-b.fk-0 { background: var(--nacht-v), var(--blau), var(--m-fluss) center / cover no-repeat !important; } & .site-scope main .fk-b.fk-b.fk-1 { background: var(--nacht-v), var(--blau), var(--m-quelle) center / cover no-repeat !important; } & .site-scope main .fk-b.fk-b.fk-2 { background: var(--nacht-v), var(--blau), var(--m-duene) center / cover no-repeat !important; } & .site-scope main .fk-b.fk-b.fk-3 { background: var(--nacht-v), var(--blau), var(--m-fluegel) center / cover no-repeat !important; } & .site-scope main .fk-b.fk-b.fk-4 { background: var(--nacht-v), var(--blau), var(--m-segel) center / cover no-repeat !important; }
+  & .site-scope main .fk-b .fk-bild { position: absolute; padding: 0; overflow: hidden; border-radius: 16px; background: #f7f7f7; box-shadow: 0 60px 120px -40px rgb(8 40 90 / .66); } & .site-scope main .fk-b .fk-bild img { border-radius: 0 !important; } & .site-scope main .fk-b .fk-bild picture { display: block; }
+  @media (max-width: 860px) {
+    & .site-scope main .fk-b.fk-b { --blau: linear-gradient(180deg, rgb(34 106 200 / .66) 0%, rgb(44 120 214 / .4) 32%, transparent 60%); } & .site-scope main .fk-b .fk-bild { padding: 7px; border-radius: 32px; background: rgb(255 255 255 / .55); } & .site-scope main .fk-b .fk-bild .fe-l, & .site-scope main .gr-proof .fe-l { display: none; } & .site-scope main .fk-b .fk-bild picture img { border-radius: 26px !important; }
+    & .site-scope main .hbn-stage:not(.is-tel) .hbn-fe { flex: none; width: 640px; border-radius: 12px; } & .site-scope main .hbn-fe .hbn-win { flex: none !important; }
+    & .site-scope main .rgn-buehne { padding: 28px 0 28px 16px; } & .site-scope main .rgn-buehne .fe { width: 640px; border-radius: 12px; } & .site-scope main .rgn-buehne video { width: 640px; max-width: none; height: 400px; aspect-ratio: auto; }
+  }
+
+  &.dark .site-scope main .mf-tafel.ist-frei, &.dark .site-scope main .mf-tafel.ist-frei :is(h2, h3, p, b, small, li, span):not(a *) { color: #fff !important; }
+  &.dark .site-scope main .av2-gross { background: radial-gradient(60% 70% at 100% 0%, #17345a, transparent 70%), #101317 !important; }
+  /* ── Nello auf der Startseite: kein Text beim Sprechen, die Kugel steckt zu einem Viertel hinter dem Kasten ── */
+  & .site-scope main .av2-kopf { margin-bottom: 40px !important; } & .site-scope main .av2-kopf .ah { left: auto !important; right: 48px !important; bottom: -68px !important; margin: 0 !important; min-height: 0; }
+  @media (max-width: 860px) { & .site-scope main .av2-kopf { margin-bottom: 0 !important; } & .site-scope main .av2-kopf .ah { position: relative !important; left: 0 !important; right: 0 !important; bottom: auto !important; margin: 8px 12px -21px 0 !important; justify-content: flex-start !important; } }
+  /* Menüwörter im Kopf stehen auf den Punkt genau in einer Zeile, egal ob Link, Aufklapper oder mit Beta-Zeichen (Stefan, 28.12.2026, 14:01) */
+  & .site-scope header.site-head .nav-haupt > a, & .site-scope header.site-head .nav-haupt > .nav-dd, & .site-scope header.site-head .nav-haupt > .nav-dd > .nav-dd-k { height: 13px !important; min-height: 0 !important; font-size: 13px !important; line-height: 13px !important; margin-block: 0 !important; padding-block: 0 !important; }
+  & .site-scope header.site-head .nav-haupt > a { display: flex !important; align-items: center; } & .site-scope header.site-head .nav-haupt > a::after { position: relative; top: 0; }
+
+  /* ── Überschriften einen Hauch kräftiger, überall gleich (Stefan, 28.12.2026, 12:17: „+12 font weight, ganz ganz dezent"). Manrope ist variabel. ── */
+  & .site-scope :is(h1, h2), & .site-scope :is(.kt-in, .px-kopf) h3 { font-weight: 512 !important; } & .site-scope h3, & .au-root .au-title, & .au-root .au-title * { font-weight: 572 !important; }
+  /* Rollbalken in der Kamerafahrt ohne eigenen Kasten */
+  &[data-kopf] { scrollbar-color: rgb(255 255 255 / .55) transparent; }
+
+  /* ── Marktplatz-Bühne im Programmfenster: Reiter sind die Ansichten, rechts die gemalte Karte (Stefan, 28.12.2026) ── */
+  & .site-scope main .mb-buehne { padding: clamp(20px, 5vw, 64px) clamp(16px, 5vw, 64px) 52px !important; border: 0 !important; border-radius: 20px; }
+  & .site-scope main .mb-fe { position: relative; z-index: 1; max-width: 1040px; margin: 0 auto; border-radius: 14px; overflow: hidden; background: #f7f7f7; color: #141414; box-shadow: 0 44px 90px -40px rgb(24 78 150 / .5), 0 0 0 1px rgb(20 60 110 / .05); }
+  & .site-scope main .mb-leiste { display: flex; align-items: stretch; height: 44px; background: #e9eef4; } & .site-scope main .mb-punkte { flex: none; display: flex; align-items: center; gap: 7px; width: 208px; padding: 0 16px; background: #fff; } & .site-scope main .mb-punkte i { width: 11px; height: 11px; border-radius: 50%; background: #d3dbe4; }
+  & .site-scope main .mb-reiter { display: flex; min-width: 0; } & .site-scope main .mb-reiter button { height: 100%; min-width: 0; padding: 0 22px; border: 0; border-radius: 0; background: none; box-shadow: none; color: #66717e; font-size: 15px; line-height: 20px; font-weight: 560; letter-spacing: -.01em; white-space: nowrap; cursor: pointer; transition: color .2s ease, background .2s ease; } & .site-scope main .mb-reiter button.is-on { background: #f7f7f7; color: #141414; }
+  @media (hover: hover) { & .site-scope main .mb-reiter button:not(.is-on):hover { color: #141414; } }
+  & .site-scope main .mb-fe .mb-ansicht { display: grid; grid-template-columns: 208px minmax(0, 1fr) minmax(0, 332px); gap: 0; justify-content: stretch; align-items: stretch; }
+  & .site-scope main .mb-fe .mb-ich { align-content: start; padding: 22px 18px; border-radius: 0; background: #fff !important; color: #141414 !important; box-shadow: none; animation: none; } & .site-scope main .mb-fe .mb-ich img { border-radius: 12px; } & .site-scope main .mb-fe .mb-ich img.is-rund { border-radius: 50%; } & .site-scope main .mb-fe .mb-ich b { font-size: 16px; color: #141414 !important; white-space: nowrap; } & .site-scope main .mb-fe .mb-ich small { font-size: 14px; line-height: 20px; color: #66717e !important; }
+  & .site-scope main .mb-fe .mb-chips i { font-size: 13px; line-height: 18px; padding: 4px 9px; border-radius: 7px; background: #eef4fb !important; color: #43607f !important; }
+  & .site-scope main .mb-fe .mb-liste { grid-auto-rows: 1fr; gap: 8px; padding: 16px; } & .site-scope main .mb-fe .mb-liste li { grid-template-columns: 48px minmax(0, 1fr) auto auto; min-height: 72px; padding: 11px 14px 11px 11px; border: 0; border-radius: 12px; background: #fff !important; color: #141414 !important; box-shadow: 0 1px 2px rgb(20 60 110 / .05); }
+  & .site-scope main .mb-fe .mb-liste b { font-size: 16px; line-height: 22px; color: #141414 !important; } & .site-scope main .mb-fe .mb-liste small { font-size: 14px; line-height: 20px; color: #66717e !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } & .site-scope main .mb-fe .mb-liste em { font-size: 16px; color: #141414 !important; font-variant-numeric: tabular-nums; } & .site-scope main .mb-fe .mb-liste u { padding: 8px 13px; border-radius: 9px; font-size: 14px; line-height: 18px; font-weight: 560; }
+  & .site-scope main .mb-karte { position: relative; padding: 16px 16px 16px 0; } & .site-scope main .mb-plan { container-type: size; position: relative; height: 100%; min-height: 292px; border-radius: 12px; overflow: hidden; background: #cfe4fc; } & .site-scope main .mb-welt { position: absolute; left: 50%; top: 50%; width: max(100cqw, 100cqh); aspect-ratio: 1; transform: translate(-50%, -50%); } & .site-scope main .mb-welt > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  & .site-scope main .mb-nadel { position: absolute; display: flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 9px; background: #fff; color: #141414; font-size: 14px; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; box-shadow: 0 10px 22px -10px rgb(14 66 128 / .55); transform: translate(-50%, -100%); animation: mb-nadel .5s cubic-bezier(.2, 1, .3, 1) calc(var(--n) * .09s + .15s) backwards; } & .site-scope main .mb-nadel:first-of-type { background: #4b9bf0; color: #fff; }
+  & .site-scope main .mb-nadel.ist-kopf { width: 44px; height: 44px; padding: 3px; border-radius: 14px; background: #fff; } & .site-scope main .mb-nadel.ist-kopf:first-of-type { background: #4b9bf0; } & .site-scope main .mb-nadel img { width: 100%; height: 100%; border-radius: 11px; object-fit: cover; }
+  & .site-scope main .mb-hinweis { bottom: 17px; font-size: 13px; line-height: 18px; color: #4a6482 !important; } &.dark .site-scope main .mb-hinweis { color: rgb(255 255 255 / .7) !important; }
+  @media (max-width: 1000px) { & .site-scope main .mb-fe .mb-ansicht { grid-template-columns: 180px minmax(0, 1fr); } & .site-scope main .mb-punkte { width: 180px; } & .site-scope main .mb-karte { grid-column: 1 / -1; grid-row: 2; padding: 0 16px 16px; } & .site-scope main .mb-plan { height: 300px; } }
+  @media (max-width: 700px) {
+    & .site-scope main .mb-buehne { padding: 10px 10px 44px !important; } & .site-scope main .mb-punkte { width: auto; gap: 5px; padding: 0 12px; } & .site-scope main .mb-punkte i { width: 9px; height: 9px; } & .site-scope main .mb-reiter { flex: 1; } & .site-scope main .mb-reiter button { flex: 1; padding: 0 8px; }
+    & .site-scope main .mb-fe .mb-ansicht { grid-template-columns: minmax(0, 1fr); } & .site-scope main .mb-fe .mb-ich { grid-template-columns: 48px minmax(0, 1fr) auto; column-gap: 12px; padding: 14px; } & .site-scope main .mb-fe .mb-ich img { width: 48px; height: 48px; } & .site-scope main .mb-fe .mb-ich b { align-self: end; } & .site-scope main .mb-fe .mb-ich small { align-self: start; grid-column: 2; } & .site-scope main .mb-fe .mb-chips { grid-column: 3; grid-row: 1 / span 2; margin: 0; flex-wrap: nowrap; align-self: center; }
+    & .site-scope main .mb-karte { grid-row: 2; padding: 10px 10px 0; } & .site-scope main .mb-plan { height: 210px; min-height: 0; } & .site-scope main .mb-fe .mb-liste { padding: 10px; } & .site-scope main .mb-fe .mb-liste li { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 9px; min-height: 64px; padding: 10px 11px 10px 9px; } & .site-scope main .mb-fe .mb-liste img { width: 40px; height: 40px; } & .site-scope main .mb-fe .mb-liste :is(b, em) { font-size: 15px; } & .site-scope main .mb-fe .mb-liste b { letter-spacing: -.02em; }
+  }
+  /* ══ Feinschliff nach Durchgang jeder Seite (Stefan, 28.12.2026, 14:56: „es darf nirgendwo ein UI-Fehler mehr sein"). Prüfen mit den Skripten aus AGENTS.md. ══ */
+  /* Abstand vor dem Fuß ist auf jeder Seite gleich, egal womit sie endet */
+  & .site-scope :has(+ .site-foot) { padding-bottom: 0 !important; } @media (min-width: 861px) { & .site-scope .site-foot { margin-top: 72px !important; padding-top: 56px !important; } }
+  /* Fragen-Seite: einzelne Karten mit gleichem Innenabstand statt Text am Kastenrand */
+  & .site-scope main .fq-items { gap: 8px; } & .site-scope main .fq-item { border: 0 !important; border-radius: 12px !important; background: #fff !important; overflow: hidden; } & .site-scope main .fq-item > button { min-height: 56px; padding: 14px 16px 14px 20px !important; font-size: 16px !important; font-weight: 560 !important; } & .site-scope main .fq-body p { padding: 0 52px 20px 20px !important; font-size: 16px !important; line-height: 1.5 !important; font-weight: 500 !important; }
+  & .site-scope main .fq-item > button i { background: #eef3f9; color: #141414; } & .site-scope main .fq-item.is-auf > button i { background: var(--haupt, #4b9bf0) !important; color: #fff !important; } & .site-scope main .fq-gruppe { padding: clamp(24px, 3vw, 36px) 0; }
+  &.dark .site-scope main .fq-item { background: rgb(255 255 255 / .06) !important; } &.dark .site-scope main .fq-item > button i { background: rgb(255 255 255 / .12); color: #fff; }
+  /* Nello-Seite: Kasten „Planen, erledigen, buchen" mit Rand rundum, Punkte blau, Sprechblasen wie überall */
+  & .site-scope main .kmh { padding: clamp(28px, 3.4vw, 44px) !important; border-radius: 16px; } & .site-scope main .kmh .kmh-box { background: none; } & .site-scope main .kmh .kmh-tx { padding: 24px 32px 24px 0; } & .site-scope main .kmh .kmh-bild { margin: 0; } & .site-scope main .kmh :is(.kmh-liste, .kmh-tarife) { border-left: 0; background: #f4f8fd; border-radius: 12px; } &.dark .site-scope main .kmh :is(.kmh-liste, .kmh-tarife) { background: rgb(255 255 255 / .05); }
+  & .site-scope main .afm .afm-dots { background: rgb(22 48 84 / .055) !important; } & .site-scope main .afm .afm-dots button { background: rgb(22 48 84 / .2) !important; } & .site-scope main .afm .afm-dots button.is-on { background: var(--haupt, #4b9bf0) !important; }
+  &.dark .site-scope main .afm .afm-dots { background: rgb(255 255 255 / .1) !important; } &.dark .site-scope main .afm .afm-dots button:not(.is-on) { background: rgb(255 255 255 / .34) !important; }
+  & .site-scope main .kq4 + .av { margin-top: 0 !important; padding-top: 24px !important; } & .site-scope main .kq4 + .av > .av-in { padding-top: 0 !important; } & .site-scope main .kq4 + .av .av-logo { margin-top: 22px !important; } @media (max-width: 860px) { & .site-scope main .kq4 + .av { padding-top: 0 !important; } & .site-scope main .kq4 + .av .av-logo { margin-top: 18px !important; } }
+  & .site-scope main .afm .fb-me { border-radius: 16px 16px 4px 16px !important; } & .site-scope main .afm .fb-ai { border-radius: 16px 16px 16px 4px !important; } & .site-scope main .afm .fb-hk { background: var(--haupt, #4b9bf0) !important; color: #fff !important; }
+  @media (max-width: 860px) { & .site-scope main .kmh { padding: 24px 16px 16px !important; } & .site-scope main .kmh .kmh-tabs { width: 100%; } & .site-scope main .kmh .kmh-tabs button { flex: 1 1 auto; padding: 0 8px !important; } & .site-scope main .kmh .kmh-tx { padding: 12px 0 20px; } & .site-scope main .kmh .kmh-bild { min-height: 0; padding: 24px 14px; } }
+  /* Wechsel-Seite: Fortschritt, Balken und Ring in Blau statt Schwarz und Beige */
+  & .site-scope main .uz-steps i { background: rgb(75 155 240 / .18) !important; } & .site-scope main .uz-steps i::after { background: var(--haupt, #4b9bf0) !important; } & .site-scope main .uz-bar i { background: #dfe9f5; } & .site-scope main .uz-bar em { background: #d5e4f5; } & .site-scope main .uz-bar:nth-of-type(2n) em { background: #4b9bf0; }
+  & .site-scope main .uz-ring { background: radial-gradient(circle, rgb(75 155 240 / 0) 56%, rgb(75 155 240 / .28) 70%, rgb(75 155 240 / 0) 71%) !important; } &:not(.dark) .site-scope main .uz-app { box-shadow: 0 40px 80px -44px rgb(24 78 150 / .5), 0 0 0 1px rgb(20 60 110 / .05) !important; border-radius: 16px !important; }
+  &:not(.dark) .site-scope main .wx-live [class*="bg-fill"] { background-color: #eef4fb !important; }
+  /* Schatten im hellen Look sind bläulich und leise, nie schwarz */
+  &:not(.dark) .site-scope header .nav-dd-p { box-shadow: 0 24px 60px -28px rgb(20 60 110 / .34), 0 0 0 1px rgb(20 60 110 / .05) !important; } &:not(.dark) .site-scope main .bt-push { box-shadow: 0 14px 32px -16px rgb(20 60 110 / .4) !important; } &:not(.dark) .site-scope main .kon-mitte { box-shadow: 0 20px 44px -22px rgb(20 74 140 / .6) !important; }
+  & .site-scope main.dn-home .docs-ask { margin-inline: 0 !important; width: auto !important; }
+  /* Fragen überall gleich: Karten statt Linien */
+  & .site-scope main .mp-faq { display: grid; gap: 8px; } & .site-scope main .mp-faq h2 { margin-bottom: 20px !important; } & .site-scope main .mp-faq details { border: 0 !important; border-radius: 12px !important; background: #fff !important; } & .site-scope main .mp-faq summary { min-height: 56px; padding: 14px 16px 14px 20px !important; font-size: 16px !important; font-weight: 560 !important; } & .site-scope main .mp-faq details > p { margin: 0 !important; padding: 0 52px 20px 20px !important; font-size: 16px !important; line-height: 1.5 !important; }
+  & .site-scope main .mp-faq summary::after { background: #eef3f9; } & .site-scope main .mp-faq details[open] summary::after { background: var(--haupt, #4b9bf0) !important; color: #fff !important; } &.dark .site-scope main .mp-faq details { background: rgb(255 255 255 / .06) !important; } &.dark .site-scope main .mp-faq summary::after { background: rgb(255 255 255 / .12); }
+  /* Objektarten: Verlauf über dem Foto in unserem Blau statt Schwarz */
+  & .site-scope main .gr-arts li { background: #2f7fdb; } & .site-scope main .gr-arts li::after { inset: 22% 0 0; background: linear-gradient(to bottom, rgb(38 108 200 / 0), rgb(38 108 200 / .62) 46%, rgb(34 100 190 / .94)); } & .site-scope main .gr-arts li p { color: #fff !important; }
+  /* Beispiel-Schicht: laufend ist blau */
+  & .site-scope main .shift-dot.is-running, & .site-scope main .shift-dot.is-running::after { background-color: var(--haupt, #4b9bf0) !important; }
+}
+@keyframes mb-nadel { from { opacity: 0; transform: translate(-50%, -76%); } }
+@keyframes mz-schwebt { 50% { transform: translateY(-7px); } }
+@keyframes beta-da { from { opacity: 0; transform: translateY(10px); } }
+@keyframes fe-da { from { opacity: 0; transform: translateY(4px); } }
+
+/* Schalter für die gemalten Hintergründe. Die alten Muster-Variablen aus hellblau.css bleiben als leere Flächen stehen, so fallen überall die Linien weg. */
+html:root {
+  --m-morgen: url("/media/gemalt/morgen.webp"); --m-fluss: url("/media/gemalt/fluss.webp"); --m-seide: url("/media/gemalt/seide.webp"); --m-segel: url("/media/gemalt/segel.webp"); --m-quelle: url("/media/gemalt/quelle.webp"); --m-fluegel: url("/media/gemalt/fluegel.webp"); --m-duene: url("/media/gemalt/duene.webp"); --m-muschel: url("/media/gemalt/muschel.webp");
+  --m-sand: url("/media/gemalt/sand.webp"); --m-luft: url("/media/gemalt/luft.webp"); --m-nebel: url("/media/gemalt/nebel.webp"); --m-perle: url("/media/gemalt/perle.webp"); --m-feder: url("/media/gemalt/feder.webp"); --m-licht: url("/media/gemalt/licht.webp"); --m-meer: url("/media/gemalt/meer.webp"); --m-strom: url("/media/gemalt/strom.webp"); --m-tinte: url("/media/gemalt/tinte.webp");
+  --leer: linear-gradient(transparent, transparent); --nacht-v: var(--leer); --nacht-h: var(--leer);
+  --bahn: var(--leer); --bahn-l: var(--leer); --bahn-b: var(--leer); --licht: var(--leer); --licht-b: var(--leer); --kranz: var(--leer); --kranz-b: var(--leer); --welle: var(--leer); --welle-b: var(--leer); --fliese: var(--leer); --fliese-b: var(--leer);
+}
+html.dark:root { --nacht-v: linear-gradient(rgb(4 12 24 / .46), rgb(4 12 24 / .46)); --nacht-h: linear-gradient(rgb(5 15 32 / .64), rgb(5 15 32 / .64)); --m-luft: var(--m-fluss); --m-nebel: var(--m-strom); --m-perle: var(--m-meer); --m-feder: var(--m-tinte); --m-licht: var(--m-morgen); }
+@media (max-width: 860px) { html:root {
+  --m-morgen: url("/media/gemalt/morgen-m.webp"); --m-fluss: url("/media/gemalt/fluss-m.webp"); --m-seide: url("/media/gemalt/seide-m.webp"); --m-segel: url("/media/gemalt/segel-m.webp"); --m-quelle: url("/media/gemalt/quelle-m.webp"); --m-fluegel: url("/media/gemalt/fluegel-m.webp"); --m-duene: url("/media/gemalt/duene-m.webp"); --m-muschel: url("/media/gemalt/muschel-m.webp");
+  --m-sand: url("/media/gemalt/sand-m.webp"); --m-luft: url("/media/gemalt/luft-m.webp"); --m-nebel: url("/media/gemalt/nebel-m.webp"); --m-perle: url("/media/gemalt/perle-m.webp"); --m-feder: url("/media/gemalt/feder-m.webp"); --m-licht: url("/media/gemalt/licht-m.webp"); --m-meer: url("/media/gemalt/meer-m.webp"); --m-strom: url("/media/gemalt/strom-m.webp"); --m-tinte: url("/media/gemalt/tinte-m.webp"); } }

@@ -302,6 +302,7 @@ struct ChatThreadView: View {
         }
         if let t = message.body, !t.isEmpty {
             Button { UIPasteboard.general.string = t } label: { Label(T("Kopieren"), systemImage: "doc.on.doc") }
+            ShareLink(item: t) { Label(T("Senden an"), systemImage: "arrowshape.turn.up.right") }
         }
         if !mine {
             Button(role: .destructive) { reporting = message } label: { Label(T("Nachricht melden"), systemImage: "exclamationmark.bubble") }
@@ -314,7 +315,7 @@ struct ChatThreadView: View {
             if person.isRoom, !mine {
                 HStack(spacing: 8) {
                     Avatar(name: message.fromName ?? "", size: 24, email: message.fromEmail)
-                    Text(message.fromName?.split(separator: " ").first.map(String.init) ?? "").font(.pt(15, .semibold)).foregroundStyle(Palette.soft)
+                    Text(Who.shown(message.fromName?.split(separator: " ").first.map(String.init) ?? "", message.fromEmail)).font(.pt(15, .semibold)).foregroundStyle(Palette.soft)
                 }
             }
             if let quote = message.replyTo, message.removedAt == nil { ChatQuote(quote: quote, mine: mine) { jump(quote.id) } }
@@ -634,8 +635,8 @@ struct AnnouncementsRow: View {
         }
         .foregroundStyle(Palette.ink)
         .padding(18).padding(.trailing, 86).frame(maxWidth: .infinity, minHeight: 88, alignment: .leading)
-        // Das Megafon ganz in der Karte, leicht geneigt: angeschnitten war es nicht zu erkennen (Stefan, 26.12.2026, 23:44).
-        .background { SunkGround(radius: 26).overlay(alignment: .trailing) { SunkIcon(name: "sf:megaphone.fill", size: 62).rotationEffect(.degrees(-12)).padding(.trailing, 24) } }
+        // Oben rechts angeschnitten wie die Zeichen aller anderen Karten (Stefan, 31.12.2026, 00:59; davor 26.12. ganz in der Karte).
+        .background { SunkGround(radius: 26).cutMark(104, radius: 26) { SunkIcon(name: "sf:megaphone.fill", size: 104).rotationEffect(.degrees(-12)) } }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }

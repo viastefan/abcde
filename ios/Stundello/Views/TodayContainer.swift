@@ -59,6 +59,8 @@ struct TodayContainer: View {
     private var stageSite: String? { looseShift ? (state.activeShift?.label ?? "") : (state.activeShift == nil ? opened : nil) }
     private func openedCard(_ own: String) -> some View {
         let live = state.activeShift != nil
+        // Folgt die schmale „gearbeitet"-Zeile, rückt sie an die Taste heran statt mit doppeltem Rand darunter zu hängen (M31).
+        let tight = !live && !todayDone.isEmpty && doneSmall && allDone
         return ShiftCard(shift: state.activeShift, overview: isLead ? overview : [], chosen: live ? nil : own, sites: state.sites, selectedSite: $selectedSite, busy: state.busyShift,
                   onStart: { startAt(own) }, onPause: onPause, onResume: onResume, onEnd: onEnd, onPlace: onPlace, onCalendar: openMonth, progress: progress, onClose: allDone ? { close() } : nil)
             .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
@@ -68,6 +70,7 @@ struct TodayContainer: View {
                 else if let e = state.nextShiftEntries.first(where: { name($0).lowercased() == own.lowercased() }) { onOpen(.entry(e)) }
                 else if entries.isEmpty { onOpen(.idle) }
             }
+            .padding(.bottom, tight ? -12 : 0)
             .transition(.asymmetric(insertion: .offset(y: 180).combined(with: .opacity), removal: .offset(y: 120).combined(with: .opacity)))
     }
     private func startAt(_ site: String) {
@@ -82,21 +85,23 @@ struct TodayContainer: View {
     }
     /// Neben geplanten Schichten oder einem zweiten neuen Objekt genügt eine Zeile.
     private func freshRow(_ s: JobSite) -> some View {
-        let c = siteColors.color(for: s.name)
-        return HStack(spacing: 12) {
-            SitePhotoBadge(name: s.name, size: 40)
+        HStack(spacing: 12) {
+            SitePhotoBadge(name: s.name, size: 44, mark: true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(s.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                // Objektnamen stehen in einer Zeile, lieber etwas kleiner als abgeschnitten.
+                Text(s.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
                 Text(T("Noch keine Schicht")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
             }
             Spacer(minLength: 8)
             Button { Haptics.firm(); startAt(s.name) } label: {
-                Image(systemName: "play.fill").font(.mark(14, .heavy)).foregroundStyle(.white).frame(width: 40, height: 40).background(c, in: Circle())
+                Image(systemName: "play.fill").font(.mark(14, .heavy)).foregroundStyle(Palette.ink).frame(width: 42, height: 42).background(Palette.ink.opacity(0.06), in: Circle())
             }
             .buttonStyle(PressStyle()).disabled(state.busyShift).accessibilityLabel(T("%@ starten", s.name))
         }
-        .padding(.horizontal, 12).padding(.vertical, 11)
-        .background(c.opacity(0.11), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .padding(.horizontal, 16).padding(.vertical, 13)
+        .frame(maxWidth: .infinity)
+        // Wie jeder zweite Container unter der großen Karte: dezentes Grau (Stefan, 31.12.2026, 01:02; davor 00:45 „normal weiß").
+        .background(Palette.ink.opacity(0.045), in: RoundedRectangle(cornerRadius: 30, style: .continuous))
         .transition(.opacity)
     }
 
@@ -187,6 +192,25 @@ struct TodayContainer: View {
         return doneCount == entries.count
     }
 
+    /// Eine Zeile unter den Objekten des Tages: was mit der heutigen Zeit ist.
+    private var standing: AnyView? {
+        let done = todayDone
+        guard !done.isEmpty else { return nil }
+        if let back = done.first(where: { $0.approval?.status == "zurueck" }) {
+            let why = (back.approval?.comment ?? "").trimmingCharacters(in: .whitespaces)
+            return AnyView(Text(why.isEmpty ? T("Die Leitung hat die Zeit zurückgegeben.") : T("Zurückgegeben: %@", why)).font(.pt(15, .medium)).foregroundStyle(Palette.danger)
+                .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 14).padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)
+                .background(Palette.danger.opacity(0.10), in: RoundedRectangle(cornerRadius: 18, style: .continuous)))
+        }
+        let early: String? = done.compactMap { s -> String? in
+            switch s.earlyReason { case "fertig": return T("Fertig"); case "abgebrochen": return T("Abgebrochen"); case "abgeloest": return T("Wurde abgelöst"); case "anderes": return T("Anderes"); default: return nil }
+        }.first
+        let ok = done.allSatisfy { $0.approval?.status == "freigegeben" }
+        let text = [early.map { T("Früher beendet: %@", $0) }, ok ? T("Von der Leitung freigegeben") : T("Wartet auf Freigabe")].compactMap { $0 }.joined(separator: " · ")
+        return AnyView(Text(text).font(.pt(15, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 6).frame(maxWidth: .infinity, alignment: .leading))
+    }
+
     /// Die heute beendeten Schichten, früheste zuerst.
     private var todayDone: [Shift] {
         state.shifts
@@ -241,6 +265,29 @@ struct TodayContainer: View {
         .buttonStyle(PressStyle())
     }
 
+    @AppStorage("heute-abgeschlossen") private var closedDay = ""
+    private static var dayKey: String {
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
+        return f.string(from: Date())
+    }
+
+    /// Abgeschlossener Tag: eine ruhige Zeile mit Bild des Objekts und der Zeit. Ein Tipp öffnet die Karte wieder.
+    private var doneMini: some View {
+        let list = todayDone
+        let total = Int((list.reduce(0) { $0 + $1.netMs() } / 60_000).rounded())
+        let first = doneGroups(list).first?.name ?? ""
+        return Button { Haptics.tap(); withAnimation(.schifta) { closedDay = "" } } label: {
+            HStack(spacing: 12) {
+                if !first.isEmpty { SitePhotoBadge(name: first, size: 40, mark: true) }
+                Text(T("Heute abgeschlossen")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+                Text(short(total)).font(.pt(15, .semibold)).foregroundStyle(Palette.soft).lineLimit(1).fixedSize()
+                RowArrow()
+            }
+            .padding(.horizontal, 16).padding(.vertical, 12).cardGround(24).contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle()).accessibilityHint(T("Zeigt die Karte wieder."))
+    }
+
     private var doneCard: some View {
         let list = todayDone
         let total = Int((list.reduce(0) { $0 + $1.netMs() } / 60_000).rounded())
@@ -259,10 +306,7 @@ struct TodayContainer: View {
                         if !list.isEmpty {
                             // Zahl und Wort sind EIN Satz auf einer Grundlinie, mit normalem Wortabstand (Stefan, 26.12.2026, 11:01).
                             // Die Zahl zählt beim Erscheinen einmal hoch (24.12.2026); mit „Bewegung reduzieren" steht sie sofort da.
-                            (Text(shown >= 60 ? String(format: "%d:%02d", shown / 60, shown % 60) : "\(shown)")
-                                .font(.fixed(40, .heavy)).tracking(-1).foregroundStyle(Palette.ink)
-                             + Text(verbatim: " ").font(.fixed(20, .semibold))
-                             + Text(shown >= 60 ? T("Std. gearbeitet") : T("Min. gearbeitet")).font(.fixed(20, .semibold)).foregroundStyle(Palette.soft))
+                            Text("\(Text(shown >= 60 ? String(format: "%d:%02d", shown / 60, shown % 60) : "\(shown)").font(.fixed(40, .heavy)).tracking(-1).foregroundStyle(Palette.ink))\(Text(verbatim: " ").font(.fixed(20, .semibold)))\(Text(isLead && (state.company?.members?.items.count ?? 0) > 1 ? (shown >= 60 ? T("Std. selbst gearbeitet") : T("Min. selbst gearbeitet")) : (shown >= 60 ? T("Std. gearbeitet") : T("Min. gearbeitet"))).font(.fixed(20, .semibold)).foregroundStyle(Palette.soft))")
                                 .lineLimit(1).minimumScaleFactor(0.8)
                                 .task(id: total) { await countUp(to: total) }
                         }
@@ -276,7 +320,7 @@ struct TodayContainer: View {
                             ForEach(groups) { grp in
                                 // Objektnamen stehen immer in einer Zeile (Regel, Stefan, 26.12.2026, 08:02).
                                 HStack(spacing: 10) {
-                                    SitePhotoBadge(name: grp.name, size: 32)
+                                    SitePhotoBadge(name: grp.name, size: 40, mark: true)
                                     Text(grp.name).font(.pt(15, .semibold)).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
                                     Text(short(grp.minutes)).font(.pt(15, .semibold)).lineLimit(1).fixedSize()
                                 }
@@ -288,6 +332,26 @@ struct TodayContainer: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(PressStyle()).accessibilityHint(T("Stundenzettel"))
+                    // Wie es um die Zeit steht (Stefan, 30.12.2026, 16:18): früher beendet und warum, zurückgegeben mit dem Satz der
+                    // Leitung, freigegeben oder noch offen. Bei der Leitung selbst steht nichts, ihre Zeit braucht keine Freigabe.
+                    if !isLead, let s = standing { s }
+                    // Abschließen: die Karte wird für heute zu einer ruhigen Zeile (Stefan, 30.12.2026, 20:08: „wegklicken oder abschließen, dezenter").
+                    // Daneben das Protokoll der letzten Schicht als PDF (Stefan, 31.12.2026, 02:39: „nach jeder Schicht auch zu downloaden").
+                    HStack(spacing: 8) {
+                        if let last = list.max(by: { ($0.endAt ?? "") < ($1.endAt ?? "") }) {
+                            ProtocolKey(id: last.id, day: String(last.startAt.prefix(10))) { busy in
+                                HStack(spacing: 7) {
+                                    if busy { ProgressView().tint(Palette.ink) } else { Image(systemName: "arrow.down.doc").font(.mark(14, .semibold)) }
+                                    Text(T("Protokoll")).font(.pt(15, .semibold))
+                                }
+                                .foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 44).background(Palette.wellKey, in: Capsule()).contentShape(Capsule())
+                            }
+                        }
+                        Button { Haptics.tap(); withAnimation(.schifta) { closedDay = Self.dayKey } } label: {
+                            Text(T("Abschließen")).font(.pt(15, .semibold)).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 44).background(Palette.wellKey, in: Capsule()).contentShape(Capsule())
+                        }
+                        .buttonStyle(PressStyle()).accessibilityHint(T("Blendet die Karte für heute aus. Ein Tipp holt sie zurück."))
+                    }
                 }
             }
             .padding(.horizontal, 14).padding(.top, 22).padding(.bottom, 14)
@@ -311,7 +375,8 @@ struct TodayContainer: View {
             // wenn es mehr als ein Objekt zur Wahl gibt.
             let counts = countTiles
             let place = placeShown && state.sites.count > 1
-            if counts.isEmpty, placeShown, let onPlace {
+            // Nur die Leitung startet frei noch eine Schicht. Wer nichts mehr geplant hat, sieht die Taste nicht (Stefan, 30.12.2026, 04:13).
+            if counts.isEmpty, placeShown, isLead, let onPlace {
                 // Nichts offen: dann ist die nächste sinnvolle Sache eine weitere Schicht, als ganze Zeile statt allein in der Ecke.
                 Button { Haptics.tap(); onPlace() } label: {
                     HStack(spacing: 8) {
@@ -328,12 +393,13 @@ struct TodayContainer: View {
                         Button { Haptics.tap(); onPlace() } label: {
                             HStack(spacing: 6) {
                                 Image(systemName: "play.fill").font(.mark(12, .bold))
-                                Text(T("Noch eine Schicht")).font(.pt(14, .semibold)).lineLimit(1).fixedSize()
+                                Text(T("Noch eine Schicht")).font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.9)
                             }
-                            // Ohne Fläche, damit nur die offenen Aufgaben auffallen (Stefan, 26.12.2026, 08:30: „nicht färben").
+                            // Beide Tasten der Zeile gleich breit und gleich gebaut (Stefan, 30.12.2026, 15:11).
                             .foregroundStyle(Palette.ink)
-                            .padding(.leading, 10).padding(.trailing, 18).frame(minHeight: 48)
-                            .contentShape(Rectangle())
+                            .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 48)
+                            .background(Palette.fill, in: Capsule())
+                            .contentShape(Capsule())
                         }
                         .buttonStyle(PressStyle())
                     }
@@ -374,14 +440,14 @@ struct TodayContainer: View {
         let n = name(e)
         return Button {
             Haptics.tap()
-            guard !n.isEmpty else { onOpen(.entry(e)); return }
+            guard !e.place(state.sites).isEmpty else { onOpen(.entry(e)); return }
             withAnimation(.spring(response: 0.5, dampingFraction: 0.86)) { selectedSite = n; openNext = true }
         } label: {
             coming(e)
         }
         .buttonStyle(PressStyle())
         .accessibilityElement(children: .ignore).accessibilityAddTraits(.isButton)
-        .accessibilityLabel([T("Als Nächstes"), n, day, time].filter { !$0.isEmpty }.joined(separator: ", "))
+        .accessibilityLabel([T("Als Nächstes"), e.place(state.sites).isEmpty ? T("Ohne Objekt") : n, day, time].filter { !$0.isEmpty }.joined(separator: ", "))
     }
 
     /// Kleine Zahl-Kachel unter dem Ausblick.
@@ -519,14 +585,15 @@ struct TodayContainer: View {
     /// Was als Nächstes kommt (Stefan, 26.12.2026, 12:34 und 13:27: „cleaner"): der Tag als Kachel in der Farbe des Objekts, daneben Objekt und
     /// Uhrzeit. Kein „Danach", kein „Als Nächstes": das Datum sagt es schon. Eine eigene ruhige Fläche trennt es von der Schicht darüber.
     private func coming(_ e: ScheduleEntry) -> some View {
-        let d = Fmt.date(fromDayKey: e.date), n = name(e)
+        let d = Fmt.date(fromDayKey: e.date), n = e.place(state.sites)
+        let job = n.isEmpty ? (e.title ?? "") : ""
         let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()).map { Fmt.dayKey($0) }
         let time = e.timeRange.isEmpty ? "" : T("%@ Uhr", e.timeRange)
         return HStack(spacing: 13) {
             DayTile(date: d ?? Date(), size: 50, ground: Palette.surface)
             VStack(alignment: .leading, spacing: 1) {
-                Text(n.isEmpty ? T("Nächster Einsatz") : n).font(Typo.strong).foregroundStyle(Palette.ink)
-                Text([e.date == tomorrow ? T("Morgen") : "", time].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft).minimumScaleFactor(0.9)
+                Text(n.isEmpty ? T("Ohne Objekt") : n).font(Typo.strong).foregroundStyle(Palette.ink)
+                Text([job, e.date == tomorrow ? T("Morgen") : "", time].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft).minimumScaleFactor(0.9)
             }
             .lineLimit(1)
             Spacer(minLength: 4)
@@ -548,13 +615,32 @@ struct TodayContainer: View {
     @State private var again = false
     private let tick = Timer.publish(every: 10, on: .main, in: .common).autoconnect()
 
+    /// Neue Objekte ohne Schicht stehen als eigene Zeilen UNTER dem großen Container, eng daran (Stefan, 31.12.2026, 00:02).
+    /// Wieder raus (Stefan, 31.12.2026, 02:39: „wieso überhaupt ein Container da, wenn noch keine Schicht darin eingetragen ist?"):
+    /// unter der großen Karte stehen nur geplante Einsätze, die man zur passenden Zeit am passenden Ort beginnen kann.
+    private var freshBelow: [JobSite] { [] }
+
+    /// Der zweite Container steht nie im ersten: weitere Einsätze des Tages kommen unter die große Karte, in dezentem Grau.
+    private var rowsBelow: [ScheduleEntry] {
+        if state.needsFirstSite { return [] }
+        return entries.filter { e in status(e) != .done && !(current?.id == e.id && elsewhere == nil) }
+    }
+    /// Mehr als zehn Minuten vor dem geplanten Beginn lässt sich ein Einsatz nicht starten (Stefan, 31.12.2026, 01:01).
+    private func tooEarly(_ e: ScheduleEntry) -> Bool {
+        guard let d = e.date, let a = ShiftCard.minutes(e.startTime) else { return false }
+        if d > today { return true }
+        guard d == today else { return false }
+        return Calendar.current.startOfDay(for: Date()).addingTimeInterval(Double(a) * 60).timeIntervalSinceNow > 600
+    }
+
     var body: some View {
+        VStack(spacing: 8) {
         VStack(alignment: .leading, spacing: 12) {
             // Tag, Kalender und Ort stehen im Kopf der Karte selbst (Stefan, 26.12.2026, 11:17: „das Heute hier kann raus").
             if let own = stageSite { openedCard(own) }
             // Alles erledigt (Stefan, 23.12.2026): der Kopf sagt es schon, hier steht, was heute gelaufen ist.
             if !todayDone.isEmpty, doneSmall, allDone || looseShift { doneStrip.transition(.opacity) }
-            else if allDone { doneCard.transition(.opacity) }
+            else if allDone { if closedDay == Self.dayKey { doneMini.transition(.opacity) } else { doneCard.transition(.opacity) } }
             // Im Erledigt-Zustand stehen die Schichten schon in der Karte darüber.
             ForEach(allDone || looseShift ? [] : ended) { s in endedRow(s) }
             // Ohne ein einziges Objekt gibt es hier nichts zu starten.
@@ -577,21 +663,20 @@ struct TodayContainer: View {
                         if state.activeShift != nil { onOpen(.active) } else { onOpen(.entry(e)) }
                     }
                     .transition(.asymmetric(insertion: .scale(scale: 0.96).combined(with: .opacity), removal: .opacity))
-                } else if st != .done {
-                    row(e, st)
                 }
+                // Weitere Einsätze stehen nicht im Container, sondern darunter (`rowsBelow`; Stefan, 31.12.2026, 01:02).
             }
             if state.needsFirstSite {
                 FirstSiteCard()
             } else if entries.isEmpty, elsewhere != nil {
-                ForEach(fresh.prefix(3)) { freshRow($0) }
+                // Die Zeilen der neuen Objekte stehen unter dem Container (`freshBelow`).
+                EmptyView()
             } else if entries.isEmpty, let s = fresh.first {
                 freshCard(s)
-                ForEach(fresh.dropFirst().prefix(2)) { freshRow($0) }
             } else if entries.isEmpty, allDone, onPlace != nil, !state.sites.isEmpty {
                 // „Noch eine Schicht starten" steht schon in der Tageskarte.
                 EmptyView()
-            } else if entries.isEmpty && state.activeShift == nil && endedToday && !again {
+            } else if entries.isEmpty && state.activeShift == nil && endedToday && !again && isLead {
                 Button { Haptics.tap(); selectedSite = nil; withAnimation(.schifta) { again = true } } label: {
                     HStack(spacing: 10) {
                         Image(systemName: "play.fill").font(.mark(14, .heavy))
@@ -607,7 +692,6 @@ struct TodayContainer: View {
                     .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
                     .onTapGesture { onOpen(.idle) }
             }
-            if !entries.isEmpty { ForEach(fresh.prefix(3)) { freshRow($0) } }
             // Läuft schon eine Schicht ohne Objekt: gleich eins anlegen.
             if state.sites.isEmpty, state.activeShift != nil, state.lens == .admin {
                 Button { Haptics.tap(); state.noteTarget = .site } label: {
@@ -625,7 +709,9 @@ struct TodayContainer: View {
             // Zeigt eine Ruhe-Karte die Taste schon unter ihrem Start, steht sie hier nicht doppelt.
             // Nach einer fertigen Schicht genügt EINE Taste (Stefan, 26.12.2026): „Noch eine Schicht starten" öffnet die
             // Karte, und dort steht „Woanders starten" direkt unter dem Start. Die Wahl des Objekts bleibt also erreichbar.
-            if let onPlace, placeShown, !(allDone && !todayDone.isEmpty) {
+            // Steht oben die Karte eines neu angelegten Objekts, bleibt diese Taste weg: dort sind schon Planen, Start und Karte,
+            // mehr Tasten überladen den Blick (Stefan, 30.12.2026, 20:47: „zu viel buttons"). Der Ort lässt sich über die drei Punkte ändern.
+            if let onPlace, placeShown, fresh.isEmpty, !(allDone && !todayDone.isEmpty) {
                 Button { Haptics.tap(); onPlace() } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "mappin.and.ellipse").font(.mark(15, .bold))
@@ -646,6 +732,9 @@ struct TodayContainer: View {
         .padding(10)
         .background {
             Color.clear.cardGround(40)
+        }
+        ForEach(rowsBelow) { e in row(e, status(e)) }
+        ForEach(freshBelow) { freshRow($0) }
         }
         .onChange(of: current?.id) { _, _ in if let c = current, state.activeShift == nil { selectedSite = name(c) } }
         .onAppear { if let c = current, state.activeShift == nil, selectedSite == nil { selectedSite = name(c) } }
@@ -706,20 +795,23 @@ struct TodayContainer: View {
 
     /// Kompakte Zeile je Objekt in seiner Farbe; Tipp wählt es (die Play-Karte klappt dort auf).
     private func row(_ e: ScheduleEntry, _ st: Status) -> some View {
-        let n = name(e)
+        let n = name(e), site = e.place(state.sites)
         return HStack(spacing: 8) { Button {
             guard state.activeShift == nil, st != .done else { onOpen(.entry(e)); return }
             Haptics.tap()
             withAnimation(.schifta) { selectedId = e.id; selectedSite = n }
         } label: {
             HStack(spacing: 12) {
-                SitePhotoBadge(name: n, size: 40)
+                Group {
+                    if site.isEmpty { Image(systemName: "mappin.slash").font(.mark(17, .semibold)).foregroundStyle(Palette.soft).frame(width: 40, height: 40) }
+                    else { SitePhotoBadge(name: site, size: 40) }
+                }
                     .overlay(alignment: .bottomTrailing) {
                         if st == .done { Image(systemName: "checkmark.circle.fill").font(.mark(17, .bold)).foregroundStyle(Palette.startGlyph, Palette.live).offset(x: 5, y: 5) }
                     }
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 7) {
-                        Text(n).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                        Text(site.isEmpty ? T("Ohne Objekt") : site).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
                         if st == .open, e.isNow(now) { NowTag() }
                         if isNew(e) { Text(T("Neu")).font(.pt(14, .heavy)).foregroundStyle(Palette.startGlyph).padding(.horizontal, 9).padding(.vertical, 2).background(Palette.calm, in: Capsule()).fixedSize() }
                     }
@@ -727,7 +819,7 @@ struct TodayContainer: View {
                         Text(T("Abgeschlossen · an die Leitung gemeldet")).font(.pt(14, .semibold)).foregroundStyle(Palette.live).lineLimit(1)
                     } else {
                         // Nur die Zeit: eine abgeschnittene Adresse hilft niemandem, sie steht nach dem Antippen in der Karte (26.12.2026).
-                        Text(e.timeRange.isEmpty ? "" : T("%@ Uhr", e.timeRange)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                        Text([site.isEmpty ? (e.title ?? "") : "", e.timeRange.isEmpty ? "" : T("%@ Uhr", e.timeRange)].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
                     }
                 }
                 .layoutPriority(1)
@@ -741,7 +833,7 @@ struct TodayContainer: View {
         }
         .buttonStyle(PressStyle())
         // Startet genau diesen Einsatz, ohne Umweg über die große Karte (Stefan, 15.12.2026).
-        if st != .done && state.activeShift == nil {
+        if st != .done && state.activeShift == nil && !tooEarly(e) {
             Button {
                 Haptics.firm()
                 selectedId = e.id
@@ -755,8 +847,9 @@ struct TodayContainer: View {
             .accessibilityLabel(T("%@ starten", n))
         }
         }
-            .padding(.horizontal, 12).padding(.vertical, 11)
-            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .padding(.horizontal, 16).padding(.vertical, 13)
+            .frame(maxWidth: .infinity)
+            .background(Palette.ink.opacity(0.045), in: RoundedRectangle(cornerRadius: 30, style: .continuous))
             .opacity(st == .done ? 0.8 : 1)
     }
 }

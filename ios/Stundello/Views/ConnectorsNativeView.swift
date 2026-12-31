@@ -137,7 +137,6 @@ struct ConnectorsNativeView: View {
                 step(2, T("Füge sie dort als Konnektor ein."))
                 step(3, T("Melde dich bei Stundello an und erlaube den Zugriff."))
             }
-            .padding(.horizontal, 4)
         }
     }
 
@@ -157,7 +156,8 @@ struct ConnectorsNativeView: View {
             Task { try? await Task.sleep(for: .milliseconds(650)); if let u = URL(string: url) { openURL(u) } }
         } label: {
             VStack(spacing: 10) {
-                Image(brand).resizable().scaledToFit().frame(width: 34, height: 34)
+                // Das schwarze ChatGPT-Zeichen nimmt die Schriftfarbe an, sonst verschwindet es im Dunkeln (Stefan, 28.12.2026, 10:01).
+                Image(brand).renderingMode(brand == "brand-openai" ? .template : .original).resizable().scaledToFit().foregroundStyle(Palette.ink).frame(width: 34, height: 34)
                 Text(title).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
             }
             .frame(maxWidth: .infinity, minHeight: 104).cardGround(24).contentShape(Rectangle())

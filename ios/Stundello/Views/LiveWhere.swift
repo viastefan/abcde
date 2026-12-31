@@ -47,7 +47,7 @@ struct LiveWhereSection: View {
     @ViewBuilder private func row(_ e: Row) -> some View {
         let p = e.livePos
         let away = p != nil && p?.within == false && e.status == "running"
-        let why: String? = p != nil ? nil : (allowed.contains(e.email) && e.liveWhy == "consent" ? "optin" : e.liveWhy)
+        let why: String? = p != nil ? nil : (allowed.contains(e.email) && e.liveWhy == "asked" ? "optin" : e.liveWhy)
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
                 Avatar(name: e.name, size: 40, email: e.email)
@@ -69,9 +69,9 @@ struct LiveWhereSection: View {
             }
             if let why {
                 Text(reason(why)).font(.pt(14, .semibold)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
-                if why == "consent" {
+                if why == "asked" {
                     Button { Haptics.tap(); allow(e.email) } label: {
-                        Text(T("Live-Standort freigeben")).font(.pt(14, .bold)).foregroundStyle(Palette.ink)
+                        Text(T("Bestätigen")).font(.pt(14, .bold)).foregroundStyle(Palette.ink)
                             .padding(.horizontal, 14).frame(minHeight: 36).background(Palette.fill, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
@@ -97,7 +97,8 @@ struct LiveWhereSection: View {
 
     private func reason(_ why: String) -> String {
         switch why {
-        case "consent": return T("Live-Standort ist nicht freigegeben.")
+        case "consent": return T("Kein Live-Standort. Die Person kann in ihrer App darum bitten.")
+        case "asked": return T("Bittet um den Live-Standort für die Schicht.")
         case "optin": return T("Freigegeben. Zustimmung in der App fehlt noch.")
         case "hidden": return T("Die Person zeigt ihren Standort niemandem.")
         default: return T("Seit über 5 Minuten kein Signal.")

@@ -55,7 +55,7 @@ export default function PriceCalculator({ start = 15, compact = false }: { start
         ))}
       </div>
       {!compact && (
-        <Link href={`/register?von=preise`} className="site-btn mt-8 inline-flex h-11 items-center rounded-full px-6 text-[15px] font-semibold">
+        <Link prefetch={false} href={`/register?von=preise`} className="site-btn mt-8 inline-flex h-11 items-center rounded-full px-6 text-[15px] font-semibold">
           {t("site.cta.start")}
         </Link>
       )}

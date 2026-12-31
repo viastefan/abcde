@@ -1,25 +1,17 @@
-import WunschGarantie from "@/components/site/WunschGarantie";
-import TeamBand from "@/components/site/TeamBand";
-import HeroWelt from "@/components/HeroWelt";
-import HeroBuehne from "@/components/site/HeroBuehne";
-import SiteBento from "@/components/site/SiteBento";
-import SiteLive from "@/components/site/SiteLive";
-import SiteNutzen from "@/components/site/SiteNutzen";
-import SiteAven from "@/components/site/SiteAven";
-import SiteBanner from "@/components/site/SiteBanner";
-import SiteDaten from "@/components/site/SiteDaten";
-import SiteVergleich from "@/components/site/SiteVergleich";
-import ScrollFx from "@/components/ScrollFx";
+import NeuHero from "@/components/neu/NeuHero";
+import NeuKarten from "@/components/neu/NeuKarten";
+import NeuNello from "@/components/neu/NeuNello";
+import NeuSchluss from "@/components/neu/NeuSchluss";
+import NeuAppHinweis from "@/components/neu/NeuAppHinweis";
+import NeuKopf from "@/components/neu/NeuKopf";
+import Regie from "@/components/neu/Regie";
+import NeuStreifen from "@/components/neu/NeuStreifen";
+import NeuChat from "@/components/neu/NeuChat";
+import NeuFuss from "@/components/neu/NeuFuss";
 import { BRAND } from "@/lib/brand";
-import HeroStory, { HeroGrow } from "@/components/HeroStory";
-import SiteNav from "@/components/SiteNav";
-import { TARIFE, monatspreis } from "@/lib/tarif";
-import SiteChat from "@/components/SiteChat";
-import AppStoreBar from "@/components/AppStoreBar";
-import { SiteFooter, siteScopeClass } from "@/components/SiteChrome";
 import { SITE_URL } from "@/lib/siteurl";
-
-
+import { TARIFE, monatspreis } from "@/lib/tarif";
+import s from "@/components/neu/neu.module.css";
 
 /**
  * Sichtbarkeits-Prinzip (Bündel 4): Organization + WebSite +
@@ -68,42 +60,20 @@ const jsonLd = {
   ],
 };
 
+/** Startseite (Stefan, 31.12.2026: „ersetze die aktuelle Startseite durch das Artefakt"). Die Abschnitte stehen in components/neu. Die vorige Fassung liegt im Verlauf von Git (Commit 24add77). */
 export default function Home() {
   return (
-    <div className={siteScopeClass}>
-      <main className="w-full">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-
-        {/* Verkaufskette (Website-Umbau 13.12.2026): Hero → Beweis →
-            Vorteile → Wechsel → Preise → Vertrauen → Finale. Ein Gedanke
-            je Abschnitt, höchstens eine Haupttaste, keine Kicker. */}
-        <SiteNav infoBar />
-        <ScrollFx />
-
-        <div className="hero-mit-rauch">
-        <span className="hero-rauch" aria-hidden><i /><i /></span>
-        <HeroGrow>
-          <HeroStory />
-        </HeroGrow>
-        </div>
-        <HeroBuehne />
-        <div className="welt-kasten"><HeroWelt /></div>
-
-
-        <SiteBento />
-        <SiteAven />
-        <div className="wg-start-huelle"><WunschGarantie art="start" /></div>
-        <SiteVergleich />
-        <SiteLive />
-        <SiteDaten />
-        <SiteNutzen />
-        <div className="tb-start"><TeamBand href="/marktplatz" knopf="site.tb.zum" /></div>
-        <SiteBanner />
-
-        <SiteFooter />
-      </main>
-      <SiteChat />
-      <AppStoreBar />
-    </div>
+    <main className={s.seite}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <NeuHero />
+      <NeuStreifen />
+      <NeuKarten />
+      <NeuNello />
+      <NeuSchluss />
+      <NeuKopf />
+      <NeuAppHinweis />
+      <Regie />
+      <div className="site-scope" style={{ display: "contents" }}><NeuFuss /><NeuChat /></div>
+    </main>
   );
 }

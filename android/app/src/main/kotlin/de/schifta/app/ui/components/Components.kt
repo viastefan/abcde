@@ -194,13 +194,19 @@ val LocalPhotos = staticCompositionLocalOf<ChatImages?> { null }
 
 /** Rundes Profilbild, sonst Namens-Zeichen mit Anfangsbuchstaben. */
 @Composable
-fun Avatar(name: String, modifier: Modifier = Modifier, size: Dp = 48.dp, photo: String? = null) {
+fun Avatar(name: String, modifier: Modifier = Modifier, size: Dp = 48.dp, photo: String? = null, email: String? = null) {
     val c = Schifta.colors
     val photos = LocalPhotos.current
     // Das Bild gehört zur Adresse, nicht zur Zeile: rückt jemand anderes nach, darf nie das alte Gesicht stehen bleiben.
     val picture = key(photo) { produceState(photo?.let { photos?.now(it) }, photo) { if (value == null && photo != null) value = photos?.load(photo) }.value }
     picture?.let {
         Image(it.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = modifier.size(size).clip(CircleShape))
+        return
+    }
+    // Ohne eigenes Bild steht die Figur zur Rolle da, frei ohne Kreis (Stefan, 31.12.2026, 02:39). Solange ein Foto noch lädt, nicht.
+    // Nur echte Adressen: eine Gruppe im Chat ist keine Person.
+    if (photo.isNullOrBlank() && !email.isNullOrBlank() && email.contains('@')) {
+        Image(painterResource(Figures.standard(email)), contentDescription = null, contentScale = ContentScale.Fit, modifier = modifier.size(size))
         return
     }
     Box(
@@ -268,7 +274,8 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
         // Klein, grau, nicht fett, überall gleich (Stefan, 26.12.2026, 12:14 und 12:17).
         style = MaterialTheme.typography.bodyLarge.copy(letterSpacing = (-0.012).em, lineHeight = 22.sp),
         color = Schifta.colors.soft,
-        modifier = modifier.padding(start = 4.dp).semantics { heading() },
+        // Steht auf derselben linken Kante wie der Inhalt darunter, nie eingerückt (Stefan, 28.12.2026, 13:33).
+        modifier = modifier.semantics { heading() },
     )
 }
 
@@ -460,7 +467,7 @@ fun SchiftaSheet(
                 .navigationBarsPadding()
                 .padding(start = ScreenPadding, end = ScreenPadding, bottom = 24.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp, bottom = 16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp)) {
                 Text(
                     title.orEmpty(),
                     style = MaterialTheme.typography.headlineSmall,

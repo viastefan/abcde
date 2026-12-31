@@ -18,6 +18,7 @@ struct WageRow: Decodable, Identifiable, Hashable {
     var holidayMinutes: Int?
     var baseAmount: Double?
     var nightAmount: Double?
+    var earlyAmount: Double?
     var sundayAmount: Double?
     var holidayAmount: Double?
     var bonusPct: Double?
@@ -82,8 +83,8 @@ struct EarningsView: View {
                         }
                         NavigationLink { PayrollAdminView() } label: {
                             Label(T("Löhne freigeben und auszahlen"), systemImage: "arrow.right")
-                                .font(.pt(16, .heavy)).foregroundStyle(Palette.keyGlyph)
-                                .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
+                                .font(.pt(16, .heavy)).foregroundStyle(open > 0 ? Palette.ink : Palette.keyGlyph)
+                                .frame(maxWidth: .infinity, minHeight: 48).background(open > 0 ? AnyShapeStyle(Palette.fill) : Palette.key, in: Capsule())
                         }.buttonStyle(PressStyle())
                     }
                 }
@@ -142,6 +143,7 @@ struct EarningsView: View {
         var parts: [(String, Double, Color)] = []
         parts.append((T("Grundlohn"), r.baseAmount ?? 0, Color(light: 0x2F7FD6, dark: 0x4B9BF0)))
         parts.append((T("Nacht"), r.nightAmount ?? 0, Color(light: 0x8CC3FB, dark: 0x9CCBFA)))
+        parts.append((T("Früh"), r.earlyAmount ?? 0, Color(light: 0x5FB0F5, dark: 0x7FBEF7)))
         parts.append((T("Sonntag"), r.sundayAmount ?? 0, Color(hex: 0x7AC3FF)))
         parts.append((T("Feiertag"), r.holidayAmount ?? 0, Color(light: 0xA9D0F9, dark: 0xC9CDD3)))
         parts.append((T("Bonus"), r.bonusAmount ?? 0, Color(hex: 0xE9B90F)))
@@ -287,7 +289,7 @@ struct KeysView: View {
                     GlowHead(icon: "schluessel", tone: PageTone.keys, iconSize: 136) {
                         VStack(alignment: .leading, spacing: 14) {
                             VStack(alignment: .leading, spacing: 1) {
-                                (Text(verbatim: "\(items.count - out)").font(.fixed(40, .heavy)).tracking(-1) + Text(verbatim: " " + T("von %d im Kasten", items.count)).font(.fixed(20, .semibold))).lineLimit(1).minimumScaleFactor(0.8)
+                                Text("\(Text(verbatim: "\(items.count - out)").font(.fixed(40, .heavy)).tracking(-1))\(Text(verbatim: " " + T("von %d im Kasten", items.count)).font(.fixed(20, .semibold)))").lineLimit(1).minimumScaleFactor(0.8)
                                 Text(out == 0 ? T("Alle sind da.") : out == 1 ? T("1 ist gerade unterwegs.") : T("%d sind gerade unterwegs.", out)).font(.pt(15, .medium)).opacity(0.86)
                             }
                             if items.count <= 24 {
@@ -416,10 +418,10 @@ struct KeyAddSheet: View {
                             Button { site = s.name } label: {
                                 HStack(spacing: 8) {
                                     SitePhotoBadge(name: s.name, size: 26)
-                                    Text(s.name).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
+                                    Text(s.name).font(Typo.strong).foregroundStyle(on ? Palette.pickedInk : Palette.ink)
                                 }
                                 .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 6)
-                                .background(on ? Palette.calm : Palette.fill, in: Capsule())
+                                .background(on ? Palette.picked : Palette.fill, in: Capsule())
                             }.buttonStyle(PressStyle())
                         }
                     }
@@ -427,7 +429,7 @@ struct KeyAddSheet: View {
                 .scrollClipDisabled()
                 TextField(T("Bezeichnung, z. B. Haupteingang"), text: $label).fieldStyle()
                 Stepper(value: $count, in: 1...20) { Text(T("%d Stück", count)).font(Typo.strong).foregroundStyle(Palette.ink) }
-                TextField(T("Notiz (optional)"), text: $note, axis: .vertical).lineLimit(1...3).fieldStyle()
+                TextField(T("Notiz (optional)"), text: $note, axis: .vertical).lineLimit(2...8).fieldStyle()
                 Button { save() } label: {
                     Group { if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(T("Anlegen")) } }
                         .font(.pt(19, .heavy)).foregroundStyle(Palette.keyGlyph)

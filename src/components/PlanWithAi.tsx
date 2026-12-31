@@ -298,7 +298,7 @@ function PlanSheet({ open, onClose, status, siteId }: { open: boolean; onClose: 
     `h-10 rounded-full px-4 text-[14.5px] font-bold transition active:scale-[.97] ${on ? "bg-ink text-paper" : "bg-fill text-ink hover:bg-line/70"}`;
 
   return (
-    <Sheet open={open} onClose={onClose} label="Plan mit KI" title="Plan mit KI" size="lg">
+    <Sheet open={open} onClose={onClose} label="Plan mit KI" title="Plan mit KI" size="lg" onBack={draft && step === "preview" ? () => { setDraft(null); setStep("setup"); } : undefined}>
       <div className="flex flex-col gap-5 pb-2">
         {step !== "sent" && (
           <h2 className="pr-12 text-[24px] font-extrabold leading-[1.08] tracking-tight text-ink">{step === "done" ? "Plan steht" : "Plan mit KI erstellen"}</h2>
@@ -359,16 +359,6 @@ function PlanSheet({ open, onClose, status, siteId }: { open: boolean; onClose: 
         {draft && (step === "preview" || step === "busy") && (
           <>
             <div className="flex items-start gap-3">
-              <button
-                type="button"
-                aria-label="Zeitraum ändern"
-                onClick={() => { setDraft(null); setStep("setup"); }}
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-fill transition hover:bg-line/70"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <path d="M15 18l-6-6 6-6" />
-                </svg>
-              </button>
               <div className="min-w-0">
                 <p className="text-[16px] font-bold leading-snug">{draft.from === draft.to ? short(draft.from) : `${short(draft.from)} bis ${short(draft.to)}`}</p>
                 <p className="mt-0.5 text-[15px] font-medium leading-snug text-soft">{draft.summary}</p>

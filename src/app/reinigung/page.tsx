@@ -1,13 +1,10 @@
-import SiteIcon from "@/components/site/SiteIcon";
-import SiteBento from "@/components/site/SiteBento";
-import { SbnKopf, SbnMehr } from "@/components/site/SeitenTeile";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import { CtaBand, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
-import SiteChat from "@/components/SiteChat";
 import { SITE_URL } from "@/lib/siteurl";
-
+import { Buehne, Karten, Kopf, Mehr, Seite, Teil, seite as s } from "@/components/neu/Seite";
+import NeuRechner from "@/components/neu/NeuRechner";
+import Wisch from "@/components/neu/Wisch";
+import type { CSSProperties } from "react";
 
 export const metadata: Metadata = {
   title: `Für Reinigungsbetriebe — ${BRAND.name}`,
@@ -72,67 +69,28 @@ const jsonLd = {
   ],
 };
 
+/** Reinigung im neuen Stil (Stefan, 31.12.2026): die beschlagene Scheibe zum Wischen, fünf Bausteine, das Telefon des Teams, das Büro am Rechner, der Wechsel. */
 export default function ReinigungPage() {
+  /* eslint-disable @next/next/no-img-element */
   return (
-    <div className={siteScopeClass}>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-        <div className="sbn">
-          <SbnKopf h1={<>Geplant. Gestartet. Nachgewiesen.</>} text="Putzpläne, Rundgänge und Zeiten: eine App für deinen ganzen Betrieb, vom ersten Objekt bis zum Stundenzettel.">
-            <Link href="/register?von=reinigung" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Kostenlos starten</Link>
-            <Link href="/ablauf" className="sbn-link">So funktioniert es</Link>
-          </SbnKopf>
-
-          <figure className="rgn-buehne">
-            <i className="mu mu-himmel" aria-hidden />
-            <video autoPlay muted loop playsInline preload="none" poster="/media/serie/desktop/schicht-desktop-neu-poster.jpg?v=8">
-              <source src="/media/serie/desktop/schicht-desktop-neu-m.mp4?v=8" type="video/mp4" media="(max-width: 860px)" />
-              <source src="/media/serie/desktop/schicht-desktop-neu.mp4?v=8" type="video/mp4" />
-            </video>
-          </figure>
-
-          <section className="sbn-sek">
-            <h2>Gebaut für den Reinigungs-Alltag.</h2>
-            <div className="sbn-k3 rgn-k">
-              {blocks.map((b) => (
-                <article key={b.title} className="sbn-karte">
-                  <SiteIcon name={b.ic} size={44} />
-                  <h3>{b.title}</h3>
-                  <p>{b.text}</p>
-                </article>
-              ))}
-              <article className="sbn-karte rgn-breit">
-                <SiteIcon name="geld" size={44} />
-                <h3>Stundenzettel &amp; Lohn-Export</h3>
-                <p>Zeiten stehen automatisch im Stundenzettel. Der Lohn-Export mit Zuschlägen bereitet alles fürs Lohnbüro vor, aufgeschlüsselt und versandfertig.</p>
-              </article>
-            </div>
-          </section>
-
-          <div className="bt-innen"><SiteBento /></div>
-
-          <figure className="rgn-foto">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/photos/team-eingang.webp" alt="Zwei Putzfeen kommen gut gelaunt am Objekt an, eine mit dem Handy in der Hand" width={1344} height={756} loading="lazy" decoding="async" />
-          </figure>
-
-          <section className="sbn-sek sbn-los">
-            <div>
-              <h2>Bisher ein anderes Tool im Einsatz?</h2>
-              <p>Schick uns deinen heutigen Plan. Im Wechsel-Check zeigen wir dir, wie er in Stundello aussieht, und richten die ersten Objekte mit dir ein. Kostenlos.</p>
-            </div>
-            <div className="sbn-acts">
-              <Link href="/wechsel" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">So läuft der Wechsel</Link>
-              <Link href="/vergleich" className="sbn-link">Zum Vergleich</Link>
-            </div>
-          </section>
-          <SbnMehr links={[["/gebaeudereinigung", "Gebäudereinigung"], ["/sicherheit", "Sicherheit und Garantie"], ["/preise", "Preise"]]} />
+    <Seite ld={jsonLd}>
+      <Kopf h1="Geplant. Gestartet." grau="Nachgewiesen." satz="Putzpläne, Rundgänge und Zeiten: eine App für deinen ganzen Betrieb, vom ersten Objekt bis zum Stundenzettel." tasten={[["/register?von=reinigung", "Kostenlos starten"], ["/ablauf", "So funktioniert es"]]}>
+        <Wisch foto="/photos/gross/fenster-reinigung-1.webp" texte={["Fenster fertig", "Kita Sonnenhof, 10:04, Foto dazu"]} />
+      </Kopf>
+      <Teil h="Gebaut für" hell="den Reinigungs-Alltag." grau>
+        <Karten karten={[...blocks.map((b) => ({ z: b.ic, h: b.title, p: b.text })), { z: "geld", h: "Stundenzettel und Lohn-Export", p: "Zeiten stehen automatisch im Stundenzettel. Der Lohn-Export mit Zuschlägen bereitet alles fürs Lohnbüro vor, aufgeschlüsselt und versandfertig." }, { z: "objekte", h: "Gebäudereinigung", p: "Ein ganzer Tag im Betrieb, jede Art von Objekt und die Regeln, die du kennen solltest.", href: "/gebaeudereinigung" }]} />
+      </Teil>
+      <Teil h="Was dein Team sieht." hell="Nicht mehr, als es braucht.">
+        <div className={s.regal} data-weiss>
+          {[["heute", "falte-1", "Heute", "Der nächste Einsatz mit Weg, Uhrzeit und einer großen Taste."], ["plan", "falte-3", "Mein Plan", "Alle eigenen Schichten, auch ohne Rückfrage im Büro."], ["objekte", "falte-2", "Objekte", "Zugang, Bereiche und Besonderheiten je Objekt."], ["team", "falte-4", "Team", "Wer heute da ist und wer vertritt."]].map(([k, b, h, p]) => (
+            <article key={k}><div style={{ "--bild": `url(/media/gemalt/${b}.webp)` } as CSSProperties}><img src={`/media/neu/app/handy-${k}.webp?v=4`} width={780} height={1696} alt="" loading="lazy" decoding="async" /></div><h3>{h}</h3><p>{p}</p></article>
+          ))}
         </div>
-        <CtaBand title="Dein Betrieb. Ohne Zettel." text="Objekt anlegen, Putzplan setzen, Team einladen — der Rest läuft von selbst." />
-        <SiteFooter />
-      </main>
-      <SiteChat />
-    </div>
+      </Teil>
+      <Teil h="Und im Büro" hell="hast du alles im Blick." grau><Buehne bild="orbit" lage="70% 40%" hoch><NeuRechner titel="Die App am Rechner" /></Buehne></Teil>
+      <Teil h="Bisher ein anderes Tool im Einsatz?" hell="Schick uns deinen heutigen Plan." p="Im Wechsel-Check zeigen wir dir, wie er in Stundello aussieht, und richten die ersten Objekte mit dir ein. Kostenlos.">
+        <Mehr links={[["/wechsel", "So läuft der Wechsel"], ["/vergleich", "Zum Vergleich"], ["/sicherheit", "Sicherheit und Garantie"], ["/preise", "Preise"]]} />
+      </Teil>
+    </Seite>
   );
 }

@@ -167,7 +167,7 @@ export default function InstallGuide({
     <Sheet open={open} onClose={onClose} label={`${BRAND.name} als App installieren`}>
       <div className="flex items-center gap-3.5">
         <Image
-          src="/icons/apple-touch-icon.png?v=96"
+          src="/icons/apple-touch-icon.png?v=101"
           alt=""
           width={52}
           height={52}
@@ -197,7 +197,7 @@ export default function InstallGuide({
         >
           Verstanden
         </button>
-        <Link
+        <Link prefetch={false}
           href="/app"
           onClick={onClose}
           className="w-full rounded-full py-2.5 text-center text-sm font-semibold text-soft transition hover:text-ink"

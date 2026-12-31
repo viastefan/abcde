@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
-import SiteChat from "@/components/SiteChat";
-import { siteScopeClass } from "@/components/SiteChrome";
-import { KONTAKT_MAIL } from "@/lib/kontakt";
-import Anfrage from "@/components/site/Anfrage";
 import { getServerT } from "@/lib/i18n/server";
 import { SITE_URL } from "@/lib/siteurl";
-
+import { Karten, Kopf, Mehr, Seite, Teil } from "@/components/neu/Seite";
+import Kontakt from "@/components/neu/Kontakt";
 
 const OG_LOCALE = { de: "de_DE", en: "en_GB", pl: "pl_PL", ru: "ru_RU" } as const;
 
@@ -28,7 +25,6 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "ContactPage",
@@ -40,24 +36,16 @@ const jsonLd = {
   about: { "@id": `${SITE_URL}/#organization` },
 };
 
-/**
- * Kontakt ist seit 26.12.2026 kein Formular mehr, sondern das Fenster „Anfrage": eine Frage nach der anderen auf
- * weißem, fließendem Grund. Die Adresse bleibt für alte Links, E-Mails und Suchmaschinen; hier ist es sofort offen.
- */
+/** Kontakt als richtige Seite im neuen Stil (Stefan, 31.12.2026). Links auf /kontakt öffnen auf der Website weiter das Fenster „Anfrage“; wer die Adresse direkt aufruft, bekommt das Formular hier. */
 export default async function KontaktPage() {
   const { t } = await getServerT();
   return (
-    <div className={siteScopeClass}>
-      <main className="w-full">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-        <div className="mx-auto w-full max-w-6xl px-5 py-24 sm:px-8">
-          <h1>{t("site.kontakt.h1")}</h1>
-          <p className="mt-5 max-w-xl text-soft">{t("site.kontakt.text")}</p>
-          <p className="mt-8"><a href={`mailto:${KONTAKT_MAIL}`}>{KONTAKT_MAIL}</a></p>
-        </div>
-        <Anfrage seite />
-      </main>
-      <SiteChat />
-    </div>
+    <Seite ld={jsonLd}>
+      <Kopf h1={t("site.kontakt.h1")} satz={t("site.kontakt.text")}><Kontakt /></Kopf>
+      <Teil h={t("site.kontakt.faktenH2")} grau>
+        <Karten karten={[["schluessel", "f1"], ["team", "f2"], ["schloss", "f3"]].map(([z, k]) => ({ z, h: t(`site.kontakt.${k}.title`), p: t(`site.kontakt.${k}.text`) }))} />
+        <Mehr links={[["/sicherheit", t("site.kontakt.f3.link")], ["/faq", t("site.nav.faq")], ["/docs", t("site.nav.docs")]]} />
+      </Teil>
+    </Seite>
   );
 }

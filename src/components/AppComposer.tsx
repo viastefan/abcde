@@ -517,6 +517,7 @@ export default function AppComposer({ isAdmin }: { isAdmin: boolean }) {
           </button>
           <span className="kc-field relative min-w-0">
             <textarea
+              data-own-grow=""
               ref={taRef}
               value={text}
               rows={1}

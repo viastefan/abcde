@@ -39,10 +39,12 @@ function cleanKind(value: unknown): AbsenceKind | undefined {
   return value === "urlaub" || value === "krank" || value === "sonstiges" ? value : undefined;
 }
 
-/** Konto einer Person mit ihrem Vertrag (lib/vacation.ts). */
-async function accountOf(all: Absence[], user: StoredUser, company: Company): Promise<Vacation> {
+/** Konto einer Person mit ihrem Vertrag (lib/vacation.ts), ohne `year` für das laufende Jahr. */
+async function accountOf(all: Absence[], user: StoredUser, company: Company, year?: number): Promise<Vacation> {
   const today = berlinDateStr(new Date());
-  return vacationFor({ absences: all, user, companyWorkdays: companyWorkdays(company), region: regionOf(company), terms: await termsFor(company.id, user.email, today).catch(() => null), today });
+  // Für ein kommendes Jahr zählt der Vertrag, der an dessen erstem Tag gilt.
+  const at = year && year > Number(today.slice(0, 4)) ? `${year}-01-01` : today;
+  return vacationFor({ absences: all, user, companyWorkdays: companyWorkdays(company), region: regionOf(company), terms: await termsFor(company.id, user.email, at).catch(() => null), today, year });
 }
 
 async function context() {
@@ -58,16 +60,21 @@ async function context() {
 async function preview(me: StoredUser, company: Company, kind: AbsenceKind, from: string, to: string) {
   const region = regionOf(company);
   const all = await listAbsences(company.id);
-  const account = await accountOf(all, me, company);
   const terms = await termsFor(company.id, me.email, from).catch(() => null);
   const days = vacationDates({ from, to }, ownWorkdays(companyWorkdays(company), terms), region);
-  const inYear = days.filter((d) => d.startsWith(String(account.year))).length;
+  // Jeder Tag geht vom Konto seines Jahres ab: Urlaub im Januar kostet nichts vom alten Jahr.
+  // Reicht der Zeitraum über Silvester, zählt das Jahr, in dem weniger übrig bleibt.
+  const leftIn = async (year: number) => {
+    const account = await accountOf(all, me, company, year);
+    return account.remaining - account.pendingDays - days.filter((d) => d.startsWith(String(year))).length;
+  };
+  const years = [...new Set([from, to].map((d) => Number(d.slice(0, 4))))];
   const mine = me.email.toLowerCase();
   const off = new Set(all.filter((a) => a.status === "genehmigt" && a.userEmail.toLowerCase() !== mine && a.from <= to && a.to >= from).map((a) => a.userEmail.toLowerCase()));
   return {
     days: days.length,
     holidays: eachDate(from, to).map((d) => holidaysOf(Number(d.slice(0, 4)), region).get(d)).filter((n): n is string => Boolean(n)),
-    left: kind === "urlaub" ? account.remaining - account.pendingDays - inYear : undefined,
+    left: kind === "urlaub" ? Math.min(...(await Promise.all(years.map(leftIn)))) : undefined,
     shifts: (await entriesAt(company.id, mine)).filter((e) => e.date >= from && e.date <= to).length,
     othersOff: off.size,
     overlap: all.some((a) => a.userEmail.toLowerCase() === mine && a.status !== "abgelehnt" && a.from <= to && a.to >= from),

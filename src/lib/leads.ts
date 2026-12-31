@@ -11,7 +11,7 @@
  * Abschluss sagt nur zu, dass wir uns melden.
  */
 import { randomUUID } from "crypto";
-import { listJson, putJson } from "./store";
+import { listJson, putJson, updateJson } from "./store";
 import { sanitizeSource } from "./source";
 import type { Source } from "./types";
 
@@ -22,6 +22,7 @@ export const WEBSITE_CHAT_TOPICS = {
   "team-firma": "Team & Firma",
   erstgespraech: "Erstgespräch buchen",
   "wechsel-check": "Wechsel-Check",
+  support: "Hilfe mit der App",
 } as const;
 
 export type WebsiteChatTopic = keyof typeof WEBSITE_CHAT_TOPICS;
@@ -46,7 +47,12 @@ export type WebsiteLead = {
   /** Gesprächs-Buchung (14.12.2026): Wunschtermin (ISO, Europe/Berlin
    *  gewählt), Teamgröße, Anliegen und Firma — alles optional. */
   booking?: { slot?: string; team?: string; needs?: string[]; company?: string; note?: string };
+  /** Sprache der Website beim Absenden. */
+  lang?: string;
   createdAt: string;
+  /** Antwort des Teams aus /anfragen und wann die Anfrage abgehakt wurde. */
+  answer?: { text: string; at: string };
+  doneAt?: string;
 };
 
 const leadPath = (id: string) => `tmax/leads/${id}.json`;
@@ -81,6 +87,7 @@ export async function saveWebsiteLead(input: {
   page: unknown;
   source: unknown;
   booking?: unknown;
+  lang?: string;
 }): Promise<WebsiteLead> {
   const lead: WebsiteLead = {
     id: randomUUID(),
@@ -96,6 +103,7 @@ export async function saveWebsiteLead(input: {
         : "",
     source: sanitizeSource(input.source),
     ...(cleanBooking(input.booking) ? { booking: cleanBooking(input.booking) } : {}),
+    ...(input.lang ? { lang: input.lang } : {}),
     createdAt: new Date().toISOString(),
   };
   await putJson(leadPath(lead.id), lead);
@@ -133,4 +141,13 @@ export function cleanBooking(raw: unknown): WebsiteLead["booking"] | undefined {
 export async function listWebsiteLeads(limit = 200): Promise<WebsiteLead[]> {
   const all = await listJson<WebsiteLead>(LEADS_PREFIX);
   return all.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit);
+}
+
+export async function answerLead(id: string, text: string): Promise<void> {
+  const at = new Date().toISOString();
+  await updateJson<WebsiteLead>(leadPath(id), (cur) => (cur ? { ...cur, answer: { text, at }, doneAt: at } : undefined));
+}
+
+export async function setLeadDone(id: string, done: boolean): Promise<boolean> {
+  return Boolean(await updateJson<WebsiteLead>(leadPath(id), (cur) => (cur ? { ...cur, doneAt: done ? new Date().toISOString() : undefined } : undefined)));
 }

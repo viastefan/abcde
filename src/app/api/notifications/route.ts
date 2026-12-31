@@ -50,8 +50,9 @@ export async function GET(req: Request) {
 
 /** An wen eine Antwort geht: ins Gespräch, an die auslösende Person, sonst an die Person, um die es geht. */
 function replyTarget(n: AppNotification): string | undefined {
+  // Auf Nachrichten von Stundello (team.reply) antwortet man an uns, nicht im Team-Chat (InboxView).
   // Der Marktplatz hat seine eigenen Gespräche, KI-Freigaben und Wünsche haben kein Gegenüber im Team.
-  if (/^(market|ki|wish|game)/.test(n.kind)) return undefined;
+  if (/^(market|ki|wish|game|team)/.test(n.kind)) return undefined;
   const target = n.ref?.type === "chat" ? n.ref.email : n.from || (n.ref && ["shift", "task", "join"].includes(n.ref.type) ? n.ref.email : "");
   return target && target.toLowerCase() !== n.userEmail ? target : undefined;
 }

@@ -18,11 +18,14 @@ final class Reminders: NSObject, ObservableObject {
         var beforeShift = true
         var lead = 10
         var notStarted = true
-        var longBreak = true
-        var forgotten = true
-        var tasks = true
+        // Ab Werk nur das Wichtigste (Stefan, 30.12.2026, 04:23). Wer schon etwas gespeichert hat, behält seine Wahl.
+        var longBreak = false
+        var forgotten = false
+        var tasks = false
         /// Countdown auf dem Sperrbildschirm. Ohne Wert (alte Einstellungen) gilt an.
         var lock: Bool?
+        /// Zehn Minuten vor dem geplanten Ende, mit einem Spruch (Stefan, 28.12.2026). Ohne Wert gilt an.
+        var nearEnd: Bool?
     }
 
     @Published var prefs: Prefs { didSet { if prefs != oldValue { save(); sync(); if prefs.lock != oldValue.lock, let state { LockScreen.sync(state) }; if prefs.on != oldValue.on, let state { Push.shared.sync(state) } } } }
@@ -109,6 +112,26 @@ final class Reminders: NSObject, ObservableObject {
         }
     }
 
+    /// Die Sammlung für „Noch 10 Minuten": kurz, freundlich, ohne Druck.
+    static var sayings: [String] {
+        [
+            T("Gleich geschafft. Noch einmal durchsehen, dann ist Feierabend."),
+            T("Endspurt. Was jetzt glänzt, sieht morgen jemand zuerst."),
+            T("Zehn Minuten noch. Zeit für den letzten Blick in jede Ecke."),
+            T("Fast fertig. Licht aus, Fenster zu, Tür ab?"),
+            T("Gute Arbeit bis hierher. Jetzt nur noch aufräumen."),
+            T("Der letzte Schliff zählt. Dann darfst du stolz gehen."),
+            T("Gleich ist Schluss. Material zurück an seinen Platz?"),
+            T("Noch ein Raum, noch ein Blick, dann ist es gut."),
+            T("Du hast es fast. Denk an den Müll und an den Schlüssel."),
+            T("Kurz vor dem Ende: Fehlt etwas? Dann sag es gleich der Leitung."),
+            T("Feierabend in Sicht. Mach es rund."),
+            T("Zehn Minuten, die den Unterschied machen."),
+            T("Bald geschafft. Ein sauberer Abschluss ist die halbe Miete."),
+            T("Noch kurz durchatmen, dann die letzte Runde."),
+        ]
+    }
+
     private static func moment(_ day: String?, _ clock: String?) -> Date? {
         let d = (day ?? "").split(separator: "-").compactMap { Int($0) }
         let c = (clock ?? "").split(separator: ":").compactMap { Int($0) }
@@ -152,6 +175,22 @@ final class Reminders: NSObject, ObservableObject {
                 let at = since.addingTimeInterval(45 * 60)
                 if at > now {
                     list.append(Item(id: "pause", date: at, title: T("Deine Pause läuft seit 45 Minuten"), body: T("Tippe, um bei %@ weiterzuarbeiten.", name), route: "home"))
+                }
+            }
+            // Zehn Minuten vor dem geplanten Ende: jedes Mal ein anderer Satz aus der Sammlung, je Schicht derselbe.
+            if prefs.nearEnd ?? true, let begin = shift.startDate, !shift.isPaused {
+                let plan = state.schedule.first { e in
+                    guard (e.label ?? e.title ?? "").lowercased() == label.lowercased(), let b = Reminders.moment(e.date, e.startTime) else { return false }
+                    return abs(b.timeIntervalSince(begin)) < 3 * 3_600
+                }
+                if let plan, let b = Reminders.moment(plan.date, plan.startTime), var end = Reminders.moment(plan.date, plan.endTime) {
+                    if end <= b { end = end.addingTimeInterval(86_400) }
+                    let at = end.addingTimeInterval(-600)
+                    if at > now {
+                        let lines = Reminders.sayings
+                        let pick = lines[abs(shift.id.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0xFFFF }) % lines.count]
+                        list.append(Item(id: "bald", date: at, title: T("Noch 10 Minuten bei %@", name), body: pick, route: "home"))
+                    }
                 }
             }
             if prefs.forgotten, let begin = shift.startDate {
@@ -221,6 +260,9 @@ struct ReminderSync: ViewModifier {
             .onChange(of: state.schedule) { _, _ in Reminders.shared.sync(); LockScreen.sync(state) }
             .onChange(of: state.shifts) { _, _ in Reminders.shared.sync(); LockScreen.sync(state) }
             .onChange(of: state.tasks) { _, _ in Reminders.shared.sync() }
+            // Widget: Rolle erst nach dem Laden der Firma bekannt, und die Leitung zeigt, wer gerade da ist.
+            .onChange(of: state.lens) { _, _ in LockScreen.sync(state) }
+            .onChange(of: state.working) { _, _ in LockScreen.sync(state) }
             .onChange(of: state.phase) { _, _ in
                 Reminders.shared.sync()
                 Push.shared.sync(state)
@@ -256,7 +298,7 @@ struct PushSettingsRow: View {
                 VStack(alignment: .leading, spacing: 18) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(T("Benachrichtigungen")).sheetTitle()
-                        Text(T("Du entscheidest, wann sich Stundello meldet.")).font(Typo.body).foregroundStyle(Palette.soft).padding(.leading, 4)
+                        Text(T("Du entscheidest, wann sich Stundello meldet.")).font(Typo.body).foregroundStyle(Palette.soft)
                     }
                     ReminderSettings()
                     PushGroups()
@@ -274,9 +316,10 @@ struct PushSettingsRow: View {
 struct ReminderSettings: View {
     @ObservedObject private var reminders = Reminders.shared
     @Environment(\.openURL) private var openURL
+    @State private var info: ReminderInfo?
 
-    /// Neu 26.12.2026, 11:53: oben der eine Schalter für alles, darunter nach Anlass sortiert. Wie lange vorher, steht als kleine
-    /// Taste direkt in der Zeile, statt als eigene Leiste darunter.
+    /// Neu 26.12.2026, 11:53: oben der eine Schalter für alles, darunter nach Anlass sortiert. Wie lange vorher, hat eine
+    /// eigene Zeile darunter.
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 0) {
@@ -298,53 +341,102 @@ struct ReminderSettings: View {
             .padding(.horizontal, 18).padding(.bottom, reminders.denied ? 6 : 0).cardGround(24)
             // Der Countdown braucht keine Mitteilungen und steht darum für sich.
             VStack(spacing: 0) {
-                row("lock.iphone", T("Countdown im Sperrbildschirm"), Binding(get: { reminders.prefs.lock ?? true }, set: { reminders.prefs.lock = $0 }))
+                row("lock.iphone", T("Countdown"), Binding(get: { reminders.prefs.lock ?? true }, set: { reminders.prefs.lock = $0 }),
+                    T("Die nächste und die laufende Schicht zählen auf dem Sperrbildschirm mit. Dafür braucht es keine Mitteilungen."))
             }
             .padding(.vertical, 4).cardGround(24)
             if reminders.prefs.on {
-                Text(T("Schicht")).sectionHead().padding(.leading, 4).padding(.top, 14)
+                Text(T("Schicht")).sectionHead().padding(.top, 14)
                 VStack(spacing: 0) {
-                    row("bell", T("Bevor sie beginnt"), $reminders.prefs.beforeShift) {
-                        if reminders.prefs.beforeShift {
-                            Menu {
-                                Picker(T("Vor der Schicht"), selection: $reminders.prefs.lead) {
-                                    ForEach([10, 15, 30, 60], id: \.self) { Text(T("%d Min. vorher", $0)).tag($0) }
-                                }
-                            } label: {
-                                HStack(spacing: 5) {
-                                    Text(T("%d Min.", reminders.prefs.lead)).font(.pt(15, .semibold))
-                                    Image(systemName: "chevron.up.chevron.down").font(.mark(10, .bold))
-                                }
-                                .foregroundStyle(Palette.smallKeyGlyph).padding(.horizontal, 12).frame(height: 34).background(Palette.smallKey, in: Capsule())
-                            }
-                            .transition(.opacity)
-                        }
-                    }
-                    row("play.circle", T("Noch nicht gestartet"), $reminders.prefs.notStarted)
-                    row("cup.and.saucer", T("Pause dauert lange"), $reminders.prefs.longBreak)
-                    row("clock", T("Läuft länger als geplant"), $reminders.prefs.forgotten)
+                    row("bell", T("Bevor sie beginnt"), $reminders.prefs.beforeShift, T("Vor jeder Schicht kommt eine Mitteilung mit Uhrzeit und Adresse."))
+                    // Die Minuten-Wahl hat ihre eigene Zeile, so steht alles ganz da.
+                    if reminders.prefs.beforeShift { leadRow.transition(.opacity) }
+                    row("play.circle", T("Noch nicht gestartet"), $reminders.prefs.notStarted, T("Zehn Minuten nach Beginn, wenn die Schicht noch nicht läuft."))
+                    row("cup.and.saucer", T("Lange Pause"), $reminders.prefs.longBreak, T("Wenn deine Pause seit 45 Minuten läuft."))
+                    row("flag.checkered", T("Kurz vor dem Ende"), Binding(get: { reminders.prefs.nearEnd ?? true }, set: { reminders.prefs.nearEnd = $0 }), T("Zehn Minuten vor dem geplanten Ende, mit einem kurzen Satz zum Abschluss."))
+                    row("clock", T("Ende vergessen"), $reminders.prefs.forgotten, T("15 Minuten nach dem geplanten Ende, wenn die Zeit noch zählt. Ohne Plan nach 10 Stunden."))
                 }
                 .padding(.vertical, 4).cardGround(24)
-                Text(T("Aufgaben")).sectionHead().padding(.leading, 4).padding(.top, 14)
-                VStack(spacing: 0) { row("checklist", T("Offene um 17 Uhr"), $reminders.prefs.tasks) }
+                Text(T("Aufgaben")).sectionHead().padding(.top, 14)
+                VStack(spacing: 0) { row("checklist", T("Offene Aufgaben"), $reminders.prefs.tasks, T("Um 17 Uhr, wenn heute noch Aufgaben offen sind.")) }
                     .padding(.vertical, 4).cardGround(24)
             }
         }
         .tint(Palette.switchOn)
         .animation(.schifta, value: reminders.prefs)
         .onChange(of: reminders.prefs) { _, _ in Haptics.select() }
+        .reminderInfo($info)
         .task { await reminders.refreshStatus() }
     }
 
-    private func row(_ symbol: String, _ title: String, _ value: Binding<Bool>) -> some View { row(symbol, title, value) { EmptyView() } }
-    private func row<Extra: View>(_ symbol: String, _ title: String, _ value: Binding<Bool>, @ViewBuilder _ extra: () -> Extra) -> some View {
+    private var leadRow: some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol).font(.mark(17, .medium)).foregroundStyle(value.wrappedValue ? Palette.ink : Palette.faint).frame(width: 26)
-            Text(title).font(.pt(17, .medium)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+            Text(T("Wie früh")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
             Spacer(minLength: 4)
-            extra()
+            Menu {
+                Picker(T("Vor der Schicht"), selection: $reminders.prefs.lead) {
+                    ForEach([10, 15, 30, 60], id: \.self) { Text(T("%d Min. vorher", $0)).tag($0) }
+                }
+            } label: {
+                HStack(spacing: 5) {
+                    Text(T("%d Min. vorher", reminders.prefs.lead)).font(.pt(15, .semibold)).lineLimit(1).fixedSize()
+                    Image(systemName: "chevron.up.chevron.down").font(.mark(10, .bold))
+                }
+                .foregroundStyle(Palette.smallKeyGlyph).padding(.horizontal, 12).frame(height: 34).background(Palette.smallKey, in: Capsule())
+            }
+        }
+        .padding(.leading, 56).padding(.trailing, 18).frame(minHeight: 48)
+    }
+
+    /// Ein Tipp auf die Zeile erklärt sie kurz, der Schalter daneben schaltet.
+    private func row(_ symbol: String, _ title: String, _ value: Binding<Bool>, _ explain: String) -> some View {
+        HStack(spacing: 12) {
+            Button { Haptics.tap(); info = ReminderInfo(title: title, text: explain) } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: symbol).font(.mark(17, .medium)).foregroundStyle(value.wrappedValue ? Palette.ink : Palette.faint).frame(width: 26)
+                    Text(title).font(.pt(17, .medium)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 4)
+                }
+                .frame(minHeight: 54).contentShape(Rectangle())
+            }
+            .buttonStyle(PressStyle()).accessibilityHint(explain)
             Toggle(title, isOn: value).labelsHidden()
         }
-        .padding(.horizontal, 18).frame(minHeight: 54)
+        .padding(.horizontal, 18)
     }
+}
+
+/// Kurze Erklärung zu einer Zeile in den Erinnerungen.
+struct ReminderInfo: Identifiable {
+    var id: String { title }
+    let title: String
+    let text: String
+}
+
+/// Das Erklär-Blatt: genau so hoch wie sein Inhalt, mit Pfeil eine Ebene zurück.
+private struct ReminderInfoSheet: ViewModifier {
+    @Binding var info: ReminderInfo?
+    @State private var height: CGFloat = 200
+
+    func body(content: Content) -> some View {
+        content.sheet(item: $info) { i in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    Button { info = nil } label: { HeadDisc("chevron.left") }
+                        .buttonStyle(PressStyle()).accessibilityLabel(T("Zurück"))
+                    Text(i.title).sheetTitle().fixedSize(horizontal: false, vertical: true)
+                    Text(i.text).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 24)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .sheetGround().presentationDetents([.height(height + Metrics.gripSpace)]).schiftaSheet()
+        }
+    }
+}
+
+extension View {
+    func reminderInfo(_ info: Binding<ReminderInfo?>) -> some View { modifier(ReminderInfoSheet(info: info)) }
 }

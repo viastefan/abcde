@@ -1,3 +1,4 @@
+import { MARKET_ON } from "@/lib/market-switch";
 import FinaleBand from "@/components/FinaleBand";
 import SiteBanner from "@/components/site/SiteBanner";
 import NewsletterForm from "@/components/site/NewsletterForm";
@@ -8,7 +9,6 @@ import Bewertungen from "@/components/site/Bewertungen";
 import StoreBadges from "@/components/StoreBadges";
 import SiteNav from "@/components/SiteNav";
 import { ConsentOpenButton } from "@/components/CookieBanner";
-import Anfrage from "@/components/site/Anfrage";
 import SiteLangSwitch from "@/components/SiteLangSwitch";
 import SiteThemeSwitch from "@/components/SiteThemeSwitch";
 import { getServerT } from "@/lib/i18n/server";
@@ -43,7 +43,7 @@ export const SITE_FOOTER_COLS: { title: string; links: { href: string; label: st
     links: [
       { href: "/funktionen", label: "site.nav.funktionen" },
       { href: "/ki", label: "site.nav.ki" },
-      { href: "/marktplatz", label: "site.nav.marktplatz" },
+      ...(MARKET_ON ? [{ href: "/marktplatz", label: "site.nav.marktplatz" }] : []),
       { href: "/ablauf", label: "site.footer.ablauf" },
       { href: "/konnektoren", label: "site.footer.konnektoren" },
       { href: "/preise", label: "site.nav.preise" },
@@ -104,7 +104,6 @@ export async function SiteFooter() {
   const { t } = await getServerT();
   return (
     <>
-    <Anfrage />
     <footer className="site-foot mx-auto w-full max-w-[1320px] px-3 pb-6 pt-10 text-soft sm:px-5 sm:pb-8 sm:pt-16">
      <div className="site-foot-card">
       <div className="site-foot-grid grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)] lg:gap-20">
@@ -117,7 +116,7 @@ export async function SiteFooter() {
             {t("site.footer.text")}
           </p>
           <NewsletterForm className="mt-8" />
-          <StoreBadges className="site-foot-stores" />
+          <StoreBadges className="site-foot-stores" ganz />
         </div>
         <div className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-4">
           {SITE_FOOTER_COLS.map((col) => (
@@ -126,7 +125,7 @@ export async function SiteFooter() {
               <ul className="mt-5 flex flex-col gap-3">
                 {col.links.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="transition hover:text-ink">
+                    <Link prefetch={false} href={l.href} className="transition hover:text-ink">
                       {t(l.label)}
                     </Link>
                   </li>
@@ -144,8 +143,8 @@ export async function SiteFooter() {
           <SiteThemeSwitch />
         </div>
         <div className="site-foot-legal flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px] font-medium text-faint">
-          <Link href="/impressum" className="transition-colors hover:text-ink">{t("site.footer.imprint")}</Link>
-          <Link href="/datenschutz" className="transition-colors hover:text-ink">{t("site.footer.privacy")}</Link>
+          <Link prefetch={false} href="/impressum" className="transition-colors hover:text-ink">{t("site.footer.imprint")}</Link>
+          <Link prefetch={false} href="/datenschutz" className="transition-colors hover:text-ink">{t("site.footer.privacy")}</Link>
           <ConsentOpenButton className="transition-colors hover:text-ink" />
         </div>
       </div>

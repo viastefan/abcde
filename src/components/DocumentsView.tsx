@@ -215,7 +215,7 @@ export default function DocumentsView() {
                 target="_blank"
                 rel="noreferrer"
                 download={d.fileName}
-                className="rounded-full bg-primary px-4 py-2 text-[14px] font-semibold text-white transition hover:bg-primary/80"
+                className="rounded-full bg-fill px-4 py-2 text-[14px] font-semibold text-ink transition hover:bg-line"
               >
                 Öffnen
               </a>

@@ -39,6 +39,8 @@ struct DueCard: View {
     let due: DueService
     @ObservedObject var model: DueModel
     var later = false
+    /// Blau ist in einer Liste nur die erste Karte.
+    var main = true
     @State private var picking = false
     @State private var day = Date()
     @State private var plan = false
@@ -68,11 +70,11 @@ struct DueCard: View {
                 HStack {
                     DatePicker("", selection: $day, in: ...Date(), displayedComponents: .date).labelsHidden().tint(Palette.switchOn)
                     Spacer()
-                    pill(T("Eintragen"), main: true) { Task { await model.send(due, ["action": "done", "date": Fmt.dayKey(day)]) }; picking = false }
+                    pill(T("Eintragen"), main: main) { Task { await model.send(due, ["action": "done", "date": Fmt.dayKey(day)]) }; picking = false }
                 }
             } else {
                 HStack(spacing: 8) {
-                    pill(T("Einplanen"), main: due.state != "ok") { plan = true }
+                    pill(T("Einplanen"), main: main && due.state != "ok") { plan = true }
                     pill(due.last == nil ? T("Letztes Mal eintragen") : T("War schon"), main: false) { withAnimation(.schifta) { picking = true } }
                     if later { pill(T("Später"), main: false) { Task { await model.send(due, ["action": "later", "days": 7]) } } }
                 }
@@ -87,8 +89,8 @@ struct DueCard: View {
 
     private func pill(_ t: String, main: Bool, _ go: @escaping () -> Void) -> some View {
         Button { Haptics.tap(); go() } label: {
-            Text(t).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92).foregroundStyle(main ? Palette.startGlyph : Palette.ink)
-                .padding(.horizontal, 16).frame(height: 44).background(main ? Palette.calm : Palette.fill, in: Capsule())
+            Text(t).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92).foregroundStyle(main ? Palette.pickedInk : Palette.ink)
+                .padding(.horizontal, 16).frame(height: 44).background(main ? Palette.picked : Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle())
     }
@@ -102,7 +104,7 @@ struct ObjectsWithDue: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 if loaded && model.list.isEmpty { EmptyState(symbol: "calendar.badge.clock", title: T("Noch nichts Wiederkehrendes"), text: T("Gib am Objekt bei der Reinigungsart an, wie oft Fenster oder Grundreinigung dran sind.")) }
-                ForEach(model.list) { DueCard(due: $0, model: model) }
+                ForEach(model.list) { d in DueCard(due: d, model: model, main: d.id == model.list.first { $0.state != "ok" }?.id) }
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 32)
         }
@@ -167,7 +169,7 @@ struct LeadAlerts: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     Text(T("Das ist wieder dran")).sheetTitle()
-                    ForEach(hot) { DueCard(due: $0, model: due, later: true) }
+                    ForEach(hot) { d in DueCard(due: d, model: due, later: true, main: d.id == hot.first?.id) }
                 }
                 .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32)
             }
@@ -180,7 +182,7 @@ struct LeadAlerts: View {
     private func sub(_ e: Event) -> String {
         let open = e.moves.filter { $0.state == "offen" }.count
         let wait = e.moves.contains { $0.state == "vorschlag" }
-        return AbsencesView.range(e.from, e.to) + ", " + (wait ? T("Ersatz steht bereit") : open > 0 && open == e.moves.count ? T("Ersatz im Marktplatz suchen") : open > 0 ? T("%d noch offen", open) : T("alles ist besetzt"))
+        return AbsencesView.range(e.from, e.to) + ", " + (wait ? T("Ersatz steht bereit") : state.marketOn && open > 0 && open == e.moves.count ? T("Als Auftrag vergeben") : open > 0 ? T("%d noch offen", open) : T("alles ist besetzt"))
     }
 
     private func line<I: View>(_ title: String, _ sub: String, warn: Bool, @ViewBuilder _ icon: () -> I) -> some View {

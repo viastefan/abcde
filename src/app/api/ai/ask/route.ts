@@ -18,21 +18,25 @@
  * (Abwesenheit, Doppel-Buchung, Ruhezeit, Verfügbarkeit) VOR dem Speichern
  * und zeigt sie in der Zusammenfassung.
  */
+import { READ_ONLY_TOOLS } from "@/lib/ai-activity";
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { addDays, entryConflicts, loadPeople, planningSettings } from "@/lib/assignment";
 import { platformKey, callAnthropic, TASK_TIER, textOf } from "@/lib/ai/config";
 import { SCHIFTA_MASTER_PROMPT } from "@/lib/ai/master-prompt";
-import { aiPlanFor, type AiPlan } from "@/lib/ai/plan";
-import { dateFromText, parseRules, type PendingAction } from "@/lib/ai/rules";
+import { aiPlanOf, type AiPlan } from "@/lib/ai/plan";
+import { dateFromText, onlyOwnShifts, parseRules, shiftAnswer, shiftQuestion, type AskedShift, type PendingAction } from "@/lib/ai/rules";
+import { reportSource } from "@/lib/shift-check-load";
 import { askIntent, SAY, smallTalk, toRuleText, type Ask } from "@/lib/ai/rule-lang";
 import { LANG_LOCALE, type Lang } from "@/lib/i18n/core";
 import { getServerLang } from "@/lib/i18n/server";
 import { letterOf } from "@/lib/rooms-data";
 import { tasksFor } from "@/lib/task-index";
 import { byPriority, withRooms } from "@/lib/task-rooms";
-import { shiftsAt } from "@/lib/workdata";
+import { entriesAt, shiftsAt } from "@/lib/workdata";
 import { takeAiCall, usedToday } from "@/lib/ai/usage";
+import { clientFacts, clientPrompt, clientRules } from "@/lib/ai/client-ask";
+import { isClientOf } from "@/lib/client-gate";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
 import { decodeText, readTable } from "@/lib/import/files";
@@ -42,13 +46,13 @@ import { contextFromUser, MCP_TOOLS, runTool, type McpContext } from "@/lib/mcp/
 import { recordProtocol } from "@/lib/protocol";
 import { currentUser } from "@/lib/session";
 import { deleteJson, getJson, putJson } from "@/lib/store";
+import { detectSick } from "@/lib/sick-detect";
 import { TARIFE } from "@/lib/tarif";
 import type { Fact } from "@/lib/ai/show";
 import { netMs, taskProgress, taskStage, weekdayOf, type Company, type StoredUser } from "@/lib/types";
 
 type AnthropicMessage = { role: "user" | "assistant"; content: unknown };
 
-const READ_ONLY_TOOLS = new Set(["schifta_team_list", "schifta_schedule_list", "schifta_tasks_list", "schifta_times_list", "schifta_updates"]);
 
 type StoredPending = { id: string; companyId: string; userEmail: string; actions: (PendingAction & { label: string; warnings: string[] })[]; createdAt: string };
 const pendingPath = (companyId: string, id: string) => `tmax/ai-pending/${companyId}/${id}.json`;
@@ -67,12 +71,11 @@ export async function POST(req: Request) {
   if (!company) {
     return NextResponse.json({ error: "Die KI steuert deine Firma — lege zuerst eine an oder tritt einer bei." }, { status: 400 });
   }
-  if ((me.memberRole || "worker") === "client" && company.ownerEmail !== me.email.toLowerCase()) {
-    return NextResponse.json({ error: "Als Auftraggeber siehst du Kontrollen und Berichte — die KI-Steuerung ist dem Team vorbehalten." }, { status: 403 });
-  }
   const body = await req.json().catch(() => ({}));
+  // Auftraggeber: eigener, reiner Lese-Weg ohne Werkzeuge (M23). Sie kommen nie bis zu den Team-Daten und -Aktionen darunter.
+  if (isClientOf(me, company)) return answerClient(me, company, body);
   const ctx = await contextFromUser(me, company);
-  const { plan, meter } = aiPlanFor(me, company);
+  const plan = aiPlanOf(company);
 
   // ── Bestätigungs-Runde: nur gespeicherte Vorschläge derselben Person ──
   if (body.confirm === true) {
@@ -117,8 +120,17 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Live mit Nello sprechen geht ab Plus.", upgrade: "team" }, { status: 402 });
   }
 
+  // Krankheit und Unfall gehen nie an ein Sprachmodell (AGENTS.md). Bisher stand hier keine Prüfung: „Ich bin krank" lief mit Schlüssel
+  // samt Verlauf zum Modell (gefunden 30.12.2026). Eng gefasst, damit „Arztpraxis putzen" weiter normal läuft.
+  if (ownHealth(typed)) {
+    return NextResponse.json({ mode: "regeln", plan: planInfo(plan), reply: "Das bleibt bei dir und deiner Leitung, ich gebe es an kein Sprachmodell weiter. Melde es unter „Abwesenheiten“: Dort trägst du Krankheit oder einen Unfall ein, deine Leitung erfährt es sofort." });
+  }
+  if (Array.isArray(body.history)) body.history = body.history.filter((h: { text?: unknown }) => !(typeof h?.text === "string" && ownHealth(h.text)));
   const before = Array.isArray(body.history) ? body.history[body.history.length - 1] : null;
   const last = before?.role === "assistant" && typeof before.text === "string" ? before.text.slice(0, 300) : undefined;
+  // Fragen zu Schichten beantwortet allein die Schicht-Bestätigung, nie ein Sprachmodell (L4).
+  const shiftReply = !body.files && !body.images ? await aboutShifts(ctx, typed) : null;
+  if (shiftReply) return NextResponse.json({ mode: "daten", plan: planInfo(plan), reply: shiftReply });
   // Kurze, klare Fragen zu den eigenen Daten beantwortet der Server selbst: sofort, genau und ohne eine Frage vom Kontingent zu nehmen.
   const quick = !voice && typed.length <= 70 && !body.files && !body.images ? askIntent(typed) : null;
   if (quick && (quick !== "who" || /arbeit|work|pracuj|работа/i.test(typed))) {
@@ -128,7 +140,7 @@ export async function POST(req: Request) {
   const resolved = await resolveAiKey(me.email);
   if (!resolved) return rulesAnswer(ctx, plan, typed, null, last);
 
-  if (!(await takeAiCall(meter, plan.dailyLimit))) {
+  if (!(await takeAiCall(company.id, plan.dailyLimit))) {
     return NextResponse.json(
       {
         error: plan.next
@@ -211,22 +223,50 @@ export async function POST(req: Request) {
       return NextResponse.json({
         mode: "ki",
         source: resolved.source,
-        reply: reply || "Das werde ich tun — bitte kurz bestätigen:",
+        reply: reply || "So würde ich es machen:",
         actions,
         plan: planInfo(plan),
         pendingId: stored.id,
-        pending: stored.actions.map((a) => ({ label: a.label, warnings: a.warnings })),
+        pending: stored.actions.map((a) => ({ label: a.label, warnings: a.warnings, tool: a.tool })),
       });
     }
     const results: unknown[] = [];
-    for (const use of toolUses) {
-      const result = await runTool(ctx, use.name || "", use.input || {});
-      actions.push(result.summary);
+    // Nur Lesen: alles gleichzeitig, sonst wartet man bei vier Dienstplänen viermal.
+    const looked = await Promise.all(toolUses.map((use) => runTool(ctx, use.name || "", use.input || {})));
+    for (const [i, use] of toolUses.entries()) {
+      const result = looked[i];
+      if (!actions.includes(result.summary)) actions.push(result.summary);
       results.push({ type: "tool_result", tool_use_id: use.id, content: JSON.stringify(result.data), is_error: !result.ok });
     }
     messages.push({ role: "user", content: results });
   }
   return NextResponse.json({ error: "Die KI hat zu viele Schritte gebraucht — bitte einfacher formulieren." }, { status: 502 });
+}
+
+async function answerClient(me: StoredUser, company: Company, body: { text?: unknown; history?: unknown }) {
+  const plan = aiPlanOf(company);
+  const typed = typeof body.text === "string" ? body.text.trim().slice(0, 2000) : "";
+  if (!typed) return NextResponse.json({ error: "Bitte etwas eingeben." }, { status: 400 });
+  if (ownHealth(typed)) return NextResponse.json({ mode: "daten", plan: planInfo(plan), reply: "Das gebe ich an kein Sprachmodell weiter. Schreib es bitte direkt deiner Leitung." });
+  const lang = await getServerLang();
+  const facts = await clientFacts(me, company);
+  const plain = () => NextResponse.json({ mode: "daten", plan: planInfo(plan), reply: clientRules(typed, facts, lang) });
+  const resolved = await resolveAiKey(me.email);
+  if (!resolved || !(await takeAiCall(company.id, plan.dailyLimit))) return plain();
+  const messages: AnthropicMessage[] = [];
+  for (const h of Array.isArray(body.history) ? body.history.slice(-12) : []) {
+    const role = h?.role === "assistant" ? "assistant" : h?.role === "user" ? "user" : null;
+    const content = typeof h?.text === "string" ? h.text.trim().slice(0, 2000) : "";
+    const prev = messages[messages.length - 1];
+    if (!role || !content || ownHealth(content) || (!prev && role !== "user")) continue;
+    if (prev && prev.role === role) prev.content = `${prev.content}\n\n${content}`;
+    else messages.push({ role, content });
+  }
+  if (messages[messages.length - 1]?.role === "user") messages.pop();
+  messages.push({ role: "user", content: typed });
+  const res = await callAnthropic({ key: resolved.key, tier: TASK_TIER.ask, meter: { companyId: company.id, kind: "ask" }, body: { max_tokens: 700, system: clientPrompt(me, company, facts, berlinToday()), messages } });
+  const reply = res.ok ? textOf(res.data) : "";
+  return reply ? NextResponse.json({ mode: "ki", source: resolved.source, reply, actions: [], plan: planInfo(plan) }) : plain();
 }
 
 /**
@@ -346,6 +386,7 @@ async function rulesAnswer(ctx: McpContext, plan: AiPlan, text: string, why: str
     today: berlinToday(),
     me: { name: ctx.user.name, email: ctx.user.email.toLowerCase() },
     people,
+    lead: people.find((p) => p.email === ctx.company.ownerEmail.toLowerCase()) || null,
     sites: (ctx.company.sites || []).map((s) => ({ id: s.id, name: s.name })),
     isAdmin: ctx.isAdmin,
     last,
@@ -365,16 +406,16 @@ async function rulesAnswer(ctx: McpContext, plan: AiPlan, text: string, why: str
     ...base,
     reply: lang === "de" ? prefix + parsed.reply : SAY[lang].doing,
     pendingId: stored.id,
-    pending: stored.actions.map((a) => ({ label: a.label, warnings: a.warnings })),
+    pending: stored.actions.map((a) => ({ label: a.label, warnings: a.warnings, tool: a.tool })),
   });
 }
 
 /* ── Vorschläge speichern + Konflikte VOR dem Speichern ──────────────── */
 
 const TOOL_LABEL_LANG: Partial<Record<Lang, Record<string, string>>> = {
-  en: { schifta_schedule_create: "Add shift", schifta_task_create: "Create task", schifta_site_create: "Add site", schifta_chat_send: "Send message", schifta_rooms_set: "Reorder rooms", schifta_announcement_create: "Send announcement", schifta_plan_propose: "Suggest rota", schifta_note_create: "Save note" },
-  pl: { schifta_schedule_create: "Dodaj zmianę", schifta_task_create: "Utwórz zadanie", schifta_site_create: "Dodaj obiekt", schifta_chat_send: "Wyślij wiadomość", schifta_rooms_set: "Ułóż pomieszczenia", schifta_announcement_create: "Wyślij ogłoszenie", schifta_plan_propose: "Zaproponuj grafik", schifta_note_create: "Zapisz notatkę" },
-  ru: { schifta_rooms_set: "Упорядочить помещения", schifta_schedule_create: "Добавить смену", schifta_task_create: "Создать задачу", schifta_site_create: "Добавить объект", schifta_chat_send: "Отправить сообщение", schifta_announcement_create: "Отправить объявление", schifta_plan_propose: "Предложить график", schifta_note_create: "Сохранить заметку" },
+  en: { schifta_schedule_create: "Add shift", schifta_task_create: "Create task", schifta_site_create: "Add site", schifta_chat_send: "Send message", schifta_rooms_set: "Reorder rooms", schifta_announcement_create: "Send announcement", schifta_plan_propose: "Suggest rota", schifta_note_create: "Save note", schifta_report_create: "Create report", schifta_plan_auto: "Fill the rota", schifta_team_invite: "Invite", schifta_absence_request: "Request absence", schifta_busy_set: "Add busy time", schifta_busy_clear: "Remove busy time", schifta_correction_create: "Add missing hours", schifta_complaint_create: "Report an issue", schifta_material_order: "Order supplies", schifta_form_submit: "Submit form", schifta_schedule_move: "Move shift", schifta_import: "Import data" },
+  pl: { schifta_schedule_create: "Dodaj zmianę", schifta_task_create: "Utwórz zadanie", schifta_site_create: "Dodaj obiekt", schifta_chat_send: "Wyślij wiadomość", schifta_rooms_set: "Ułóż pomieszczenia", schifta_announcement_create: "Wyślij ogłoszenie", schifta_plan_propose: "Zaproponuj grafik", schifta_note_create: "Zapisz notatkę", schifta_report_create: "Utwórz raport", schifta_plan_auto: "Ułóż grafik", schifta_team_invite: "Zaproś", schifta_absence_request: "Zgłoś nieobecność", schifta_busy_set: "Dodaj zajęty czas", schifta_busy_clear: "Usuń zajęty czas", schifta_correction_create: "Uzupełnij godziny", schifta_complaint_create: "Zgłoś problem", schifta_material_order: "Zamów materiały", schifta_form_submit: "Wyślij formularz", schifta_schedule_move: "Przesuń zmianę", schifta_import: "Przejmij dane" },
+  ru: { schifta_rooms_set: "Упорядочить помещения", schifta_schedule_create: "Добавить смену", schifta_task_create: "Создать задачу", schifta_site_create: "Добавить объект", schifta_chat_send: "Отправить сообщение", schifta_announcement_create: "Отправить объявление", schifta_plan_propose: "Предложить график", schifta_note_create: "Сохранить заметку", schifta_report_create: "Создать отчёт", schifta_plan_auto: "Составить график", schifta_team_invite: "Пригласить", schifta_absence_request: "Запросить отсутствие", schifta_busy_set: "Добавить занятое время", schifta_busy_clear: "Убрать занятое время", schifta_correction_create: "Внести часы", schifta_complaint_create: "Сообщить о проблеме", schifta_material_order: "Заказать материалы", schifta_form_submit: "Отправить форму", schifta_schedule_move: "Перенести смену", schifta_import: "Перенести данные" },
 };
 const TOOL_LABEL: Record<string, string> = {
   schifta_schedule_create: "Einsatz anlegen",
@@ -387,6 +428,16 @@ const TOOL_LABEL: Record<string, string> = {
   schifta_plan_propose: "Plan-Vorschläge erstellen",
   schifta_plan_auto: "Plan automatisch einteilen",
   schifta_note_create: "Notiz festhalten",
+  schifta_team_invite: "Einladen",
+  schifta_absence_request: "Abwesenheit beantragen",
+  schifta_busy_set: "Belegte Zeit eintragen",
+  schifta_busy_clear: "Belegte Zeit entfernen",
+  schifta_correction_create: "Arbeitszeit nachtragen",
+  schifta_complaint_create: "Beanstandung melden",
+  schifta_material_order: "Material bestellen",
+  schifta_form_submit: "Formular einreichen",
+  schifta_schedule_move: "Einsatz verschieben",
+  schifta_import: "Daten übernehmen",
 };
 
 async function storePending(ctx: McpContext, list: PendingAction[]): Promise<StoredPending> {
@@ -429,11 +480,39 @@ async function storePending(ctx: McpContext, list: PendingAction[]): Promise<Sto
         for (const c of conflicts) warnings.push(c.message);
       }
     }
-    actions.push({ ...a, label: `${TOOL_LABEL_LANG[lang]?.[a.tool] || TOOL_LABEL[a.tool] || a.tool}: ${bits.join(", ")}`, warnings });
+    actions.push({ ...a, label: [TOOL_LABEL_LANG[lang]?.[a.tool] || TOOL_LABEL[a.tool] || { de: "Ausführen", en: "Run", pl: "Wykonaj", ru: "Выполнить" }[lang], bits.join(", ")].filter(Boolean).join(": "), warnings });
   }
   const stored: StoredPending = { id: randomUUID(), companyId: ctx.company.id, userEmail: ctx.user.email.toLowerCase(), actions, createdAt: new Date().toISOString() };
   await putJson(pendingPath(ctx.company.id, stored.id), stored);
   return stored;
+}
+
+/** Meldet hier jemand die eigene Krankheit oder einen Unfall? */
+const SELF_HURT = /\b(ich|mir|mich|hatte|habe|bin)\b[^.!?]{0,40}\b(unfall|verletzt|verletzung|gestürzt|krankgeschrieben|schwanger|arbeitsunfähig|operiert)\b|\barbeitsunfall\b|\b(i|i'm|i am)\b[^.!?]{0,30}\b(injured|accident|pregnant)\b/i;
+function ownHealth(text: string): boolean {
+  return Boolean(detectSick(text)) || SELF_HURT.test(text);
+}
+
+/** Die Leitung sieht alle Schichten der Firma, alle anderen nur die eigenen. */
+async function aboutShifts(ctx: McpContext, text: string): Promise<string | null> {
+  const team = await teamOf(ctx.company);
+  const me = ctx.user.email.toLowerCase();
+  const q = shiftQuestion(text, berlinToday(), team, me);
+  if (!q) return null;
+  const lang = await getServerLang();
+  if (!ctx.isAdmin && q.email && q.email !== me) return onlyOwnShifts(lang);
+  const who = team.filter((p) => (ctx.isAdmin ? !q.email || p.email === q.email : p.email === me));
+  const report = await reportSource(ctx.company);
+  const day = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date(iso));
+  const found: AskedShift[] = [];
+  for (const p of who) {
+    const all = await shiftsAt(ctx.company.id, p.email);
+    const hit = all.filter((s) => s.status === "done" && !s.importBatchId && !s.correctsShiftId && day(s.startAt) >= q.from && day(s.startAt) <= q.to);
+    if (!hit.length) continue;
+    const entries = await entriesAt(ctx.company.id, p.email);
+    for (const s of hit) found.push({ email: p.email, name: p.name, label: s.label, startAt: s.startAt, endAt: s.endAt, minutes: Math.round(netMs(s) / 60_000), report: report(s, { plan: entries, others: all }), approval: s.approval?.status });
+  }
+  return shiftAnswer(q, found, lang);
 }
 
 async function teamOf(company: Company) {
@@ -501,8 +580,8 @@ export async function GET() {
   const me = await findUser(session.email);
   if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const company = await companyOfUser(me);
-  const { plan, meter } = aiPlanFor(me, company);
-  const used = company ? await usedToday(meter) : 0;
+  const plan = aiPlanOf(company);
+  const used = company ? await usedToday(company.id) : 0;
   const key = await resolveAiKey(me.email);
   // Erst fragen, dann schicken: ohne Einwilligung antworten die festen Regeln.
   const askConsent = !key && !me.aiConsentAt && Boolean(await platformKey());

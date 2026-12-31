@@ -125,9 +125,9 @@ struct WalkNativeView: View {
                                 Button { Haptics.select(); withAnimation(.schifta) { site = s.name; found = false } } label: {
                                     HStack(spacing: 9) {
                                         SitePhotoBadge(name: s.name, size: 34)
-                                        Text(s.name).font(.pt(15, .bold)).foregroundStyle(site == s.name ? Palette.startGlyph : Palette.ink)
+                                        Text(s.name).font(.pt(15, .bold)).foregroundStyle(site == s.name ? Palette.pickedInk : Palette.ink)
                                     }
-                                    .padding(.leading, 7).padding(.trailing, 16).frame(height: 48).background(site == s.name ? Palette.calm : Palette.fill, in: Capsule())
+                                    .padding(.leading, 7).padding(.trailing, 16).frame(height: 48).background(site == s.name ? Palette.picked : Palette.fill, in: Capsule())
                                 }
                                 .buttonStyle(PressStyle())
                             }
@@ -277,7 +277,15 @@ struct WalkLiveView: View {
         .background(Palette.paper.ignoresSafeArea())
         .overlay(alignment: .top) { head }
         .fullScreenCover(isPresented: $camera) {
-            CameraView { i, _ in withAnimation(.schifta) { shot = i } }.ignoresSafeArea()
+            // Live-Scan (Stefan, 30.12.2026, 19:46: „auch beim Rundgang"): Farbe und Gegenstand stehen schon im Bild. Beim Übernehmen
+            // kommt das Foto mit, und ist die Notiz noch leer, steht darin, was erkannt wurde (z. B. „Tuch, Lila").
+            LiveScanView { i, found in
+                guard let i else { return }
+                withAnimation(.schifta) {
+                    shot = i
+                    if note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let c = found { note = [c.thing.map { T($0) }, T(c.name)].compactMap { $0 }.joined(separator: ", ") }
+                }
+            }
         }
         .confirmationDialog(T("Rundgang beenden?"), isPresented: $ask, titleVisibility: .visible) {
             if !walk.entries.isEmpty { Button(T("Beenden und Bericht ansehen")) { finish() } }
@@ -345,7 +353,7 @@ struct WalkLiveView: View {
                     .frame(width: 58, height: 58).background(Palette.fill).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }
                 .buttonStyle(PressStyle()).accessibilityLabel(shot == nil ? T("Foto aufnehmen") : T("Foto ersetzen"))
-                TextField(T("Was siehst du?"), text: $note, axis: .vertical).lineLimit(1...4).focused($typing).font(Typo.body).foregroundStyle(Palette.ink)
+                TextField(T("Was siehst du?"), text: $note, axis: .vertical).lineLimit(2...8).focused($typing).font(Typo.body).foregroundStyle(Palette.ink)
                     .padding(.horizontal, 18).padding(.vertical, 17).background(Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                 if canAdd {
                     Button { add() } label: {
@@ -428,12 +436,12 @@ struct WalkPath: View {
                         let done = seen.contains(r.name.lowercased()), here = now == r.name
                         Button { pick?(r) } label: {
                             HStack(spacing: 7) {
-                                if done { Image(systemName: "checkmark").font(.mark(11, .heavy)).foregroundStyle(here ? Palette.startGlyph : Palette.link).frame(width: 24, height: 24) }
+                                if done { Image(systemName: "checkmark").font(.mark(11, .heavy)).foregroundStyle(here ? Palette.pickedInk : Palette.link).frame(width: 24, height: 24) }
                                 else { PrioTag(index: i, size: 24) }
-                                Text(r.name).font(.pt(15, .medium)).foregroundStyle(here ? Palette.startGlyph : done ? Palette.soft : Palette.ink).lineLimit(1).fixedSize()
+                                Text(r.name).font(.pt(15, .medium)).foregroundStyle(here ? Palette.pickedInk : done ? Palette.soft : Palette.ink).lineLimit(1).fixedSize()
                             }
                             .padding(.leading, 7).padding(.trailing, 13).frame(height: 38)
-                            .background(here ? Palette.calm : Palette.fill, in: Capsule()).contentShape(Capsule())
+                            .background(here ? Palette.picked : Palette.fill, in: Capsule()).contentShape(Capsule())
                         }
                         .buttonStyle(PressStyle()).disabled(pick == nil).id(r.name)
                         .accessibilityLabel(r.name + ", " + T("Priorität %@", RoomPriority.letter(i)) + (done ? ", " + T("angesehen") : ""))
@@ -511,14 +519,14 @@ struct WalkReportSheet: View {
                                     ForEach(people) { p in
                                         Button { Haptics.select(); mail = p.email } label: {
                                             HStack(spacing: 8) { Avatar(name: p.name ?? p.email, size: 32, email: p.email); Text((p.name ?? p.email).components(separatedBy: " ").first ?? "").font(.pt(15, .bold)) }
-                                                .foregroundStyle(mail == p.email ? Palette.startGlyph : Palette.ink).padding(.leading, 6).padding(.trailing, 14).frame(height: 44).background(mail == p.email ? Palette.calm : Palette.fill, in: Capsule())
+                                                .foregroundStyle(mail == p.email ? Palette.pickedInk : Palette.ink).padding(.leading, 6).padding(.trailing, 14).frame(height: 44).background(mail == p.email ? Palette.picked : Palette.fill, in: Capsule())
                                         }
                                         .buttonStyle(PressStyle())
                                     }
                                 }
                             }
                         }
-                        TextField(T("E-Mail"), text: $mail).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().fieldStyle()
+                        TextField(T("E-Mail"), text: $mail).keyboardType(.emailAddress).textContentType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().fieldStyle()
                         PrimaryButton(title: T("Senden"), isLoading: busy) { send() }.disabled(!mail.contains("@")).opacity(mail.contains("@") ? 1 : 0.4)
                         if !sent.isEmpty { Text(sent).font(.pt(15, .semibold)).foregroundStyle(Palette.soft) }
                     }

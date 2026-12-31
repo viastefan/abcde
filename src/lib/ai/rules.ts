@@ -10,12 +10,16 @@
  *   „Mach Plan-Vorschläge für nächste Woche"        → Plan-Vorschläge
  *   „Wer arbeitet heute?"                           → Antwort aus dem Plan
  *
+ * „Gab es gestern Auffälligkeiten?"                  → Schicht-Bestätigung (unten)
+ *
  * Reine Mustererkennung, keine Modellaufrufe.
  */
 import { addDays } from "../assignment";
 import { weekdayOf } from "../types";
 import { draftAnnouncement } from "../ansage-draft";
 import { draftFromText } from "./site-text";
+import { LANG_LOCALE, type Lang } from "../i18n/core";
+import type { ShiftReport } from "../shift-check-report";
 
 export type RulePerson = { name: string; email: string };
 export type RuleSite = { id: string; name: string };
@@ -91,11 +95,53 @@ const after = (text: string) => {
   return i >= 0 ? text.slice(i + 1).trim() : "";
 };
 
+/** Alle Tage, die im Satz stehen, in der Reihenfolge des Satzes („vom 3.2. bis 7.2.", „morgen", „Freitag"). */
+export function datesFromText(text: string, today: string): string[] {
+  const out: string[] = [];
+  const parts = text.split(/\b(?:bis|–|-)\b|\bbis zum\b/i);
+  for (const part of parts.length > 1 ? parts : [text]) {
+    const d = dateFromText(part, today);
+    if (d) out.push(d);
+  }
+  return out;
+}
+
+const UNIT = "flaschen?|packungen?|pakete?|rollen?|kanister|stück|liter|l|kartons?|eimer|dosen?|beutel|paar|x";
+
+/** Material aus einem Satz: Artikel mit Menge, Objekt, eilig. null = der Satz ist keine Bestellung. */
+export function orderFromText(text: string, sites: RuleSite[]): { items: { label: string; qty: string }[]; site: RuleSite | null; urgent: boolean } | null {
+  const t = text.toLowerCase().trim();
+  if (/^(notiz|schaden|mangel|übergabe|frage|ansage|neue aufgabe|aufgabe|schreib|sag|frag)\b/.test(t)) return null;
+  const asks = /\b(bestell\w*|nachbestell\w*|material)\b/.test(t) || /\b(ist|sind) (leer|alle|aus|aufgebraucht)\b/.test(t) || /\b(wir|ich) brauch\w* (neue[ns]?|mehr|noch|dringend)\b/.test(t) || /\bgeht (zur neige|aus)\b/.test(t);
+  if (!asks) return null;
+  const site = findSite(text, sites);
+  const urgent = /\b(dringend|eilt|sofort|schnell|heute noch|asap)\b/.test(t);
+  let rest = after(text) || text;
+  if (site) rest = rest.replace(new RegExp(`\\b(für|in|bei|im|an|am|fürs)?\\s*(das objekt|die|der|das)?\\s*${site.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"), " ");
+  rest = rest
+    .replace(/\b(bitte|mal|uns|mir|wir|ich|nello|kannst du|könntest du|brauchen|brauche|braucht|bestellen|bestelle|bestell|nachbestellen|nachbestelle|material|dringend|eilt|sofort|schnell|heute noch|noch|neue[ns]?|mehr|ist|sind|leer|alle|aufgebraucht|geht zur neige|geht aus|es|das|den|die|der|fehlt|fehlen)\b/gi, " ")
+    .replace(/[.!?:]/g, " ");
+  const items = rest
+    .split(/,|\bund\b|\bsowie\b|\+|;/i)
+    .map((raw) => raw.replace(/\s+/g, " ").trim())
+    .filter((raw) => raw.length > 1)
+    .map((raw) => {
+      const m = new RegExp(`^(\\d+(?:[.,]\\d+)?\\s*(?:${UNIT})?)\\s+(.+)$`, "i").exec(raw);
+      const label = (m ? m[2] : raw).trim();
+      return { label: label[0].toUpperCase() + label.slice(1), qty: m ? m[1].replace(/\s+/g, " ").trim() : "" };
+    })
+    .filter((i) => i.label.length > 1)
+    .slice(0, 12);
+  return { items, site, urgent };
+}
+
 export function parseRules(opts: {
   text: string;
   today: string;
   me: RulePerson;
   people: RulePerson[];
+  /** Inhaberin der Firma: an sie gehen „Frag meinen Arbeitgeber …". */
+  lead?: RulePerson | null;
   sites: RuleSite[];
   isAdmin: boolean;
   /** Nellos letzte Antwort: fragte sie nach Name oder Titel, ist der Text die Antwort darauf. */
@@ -153,7 +199,43 @@ export function parseRules(opts: {
       actions: [{ tool: "schifta_task_create", input: { forEmail: person.email, title, date, ...(site ? { siteName: site.name } : {}) } }],
     };
   }
-  if (opts.isAdmin && /\b(einladen|lade|einladung)\b/.test(t)) return { kind: "none", reply: "Einladen geht auf der Seite „Team“: tippe dort auf „Mitarbeiter einladen“." };
+  // Einladen per Satz: „Lade anna@firma.de ein" (Stefan, 30.12.2026, 22:05: alles per Sprechen auslösen).
+  if (opts.isAdmin && /\b(einladen|lade|einladung|lad)\b/.test(t)) {
+    const mail = /[\w.+-]+@[\w-]+(\.[\w-]+)+/.exec(text)?.[0];
+    if (!mail) return { kind: "none", reply: "Wen soll ich einladen? Nenne die E-Mail-Adresse, zum Beispiel: „Lade anna@beispiel.de ein“." };
+    const site = findSite(text, sites);
+    return {
+      kind: "actions",
+      reply: `Das werde ich tun: ${mail} per E-Mail in deine Firma einladen${site ? `, für ${site.name}` : ""}.`,
+      actions: [{ tool: "schifta_team_invite", input: { email: mail.toLowerCase(), ...(site ? { site: site.name } : {}) } }],
+    };
+  }
+
+  // Material bestellen oder als fehlend melden: „Bestell 3 Flaschen Glasreiniger und Müllsäcke für Praxis Sommer".
+  const order = orderFromText(text, sites);
+  if (order) {
+    if (!order.items.length) return { kind: "none", reply: "Was fehlt? Zum Beispiel: „Bestell 3 Flaschen Glasreiniger für Praxis Sommer“." };
+    if (!opts.isAdmin && !order.site) return { kind: "none", reply: "Für welches Objekt ist das Material?" };
+    const list = order.items.map((i) => (i.qty ? `${i.qty} ${i.label}` : i.label)).join(", ");
+    return {
+      kind: "actions",
+      reply: `Das werde ich tun: Material ${opts.isAdmin ? "bestellen" : "melden"}${order.site ? ` für ${order.site.name}` : ""}: ${list}${order.urgent ? ". Es eilt" : ""}.`,
+      actions: [{ tool: "schifta_material_order", input: { items: order.items, ...(order.site ? { siteName: order.site.name } : {}), ...(order.urgent ? { urgent: true } : {}) } }],
+    };
+  }
+
+  // Urlaub oder frei beantragen: „Ich brauche Urlaub vom 3.2. bis 7.2."
+  if (/\b(urlaub|frei nehmen|freinehmen|frei haben|freien tag|frei bekommen)\b/.test(t) && /\b(ich|mir|mein|brauche|möchte|will|hätte|beantrag\w*|nehme|trag)\b/.test(t)) {
+    const days = datesFromText(text, today);
+    if (!days.length) return { kind: "none", reply: "Von wann bis wann? Zum Beispiel: „Urlaub vom 3.2. bis 7.2.“." };
+    const from = days[0], to = days[1] && days[1] >= from ? days[1] : from;
+    const show = (d: string) => `${d.slice(8, 10)}.${d.slice(5, 7)}.`;
+    return {
+      kind: "actions",
+      reply: `Das werde ich tun: ${/urlaub/.test(t) ? "Urlaub" : "Frei"} ${from === to ? `am ${show(from)}` : `vom ${show(from)} bis ${show(to)}`} beantragen. Die Leitung entscheidet.`,
+      actions: [{ tool: "schifta_absence_request", input: { kind: /urlaub/.test(t) ? "urlaub" : "sonstiges", from, to } }],
+    };
+  }
 
   // Besonderes in der Schicht (Dreck, Kot, Scherben, Schimmel …): wird an die laufende Schicht gehängt, Admin erfährt es sofort.
   const mess = /\b(kot|urin|erbrochen\w*|scherben|blut|spritze|nadel|schimmel|ungeziefer|kakerlake\w*|mäuse|maus|ratte\w*|wasserschaden|überschwemmt|verschmutzt|dreck\w*|schmutz\w*|müll|gestunken|stinkt)\b/;
@@ -210,6 +292,18 @@ export function parseRules(opts: {
     };
   }
 
+  // „Frag meinen Arbeitgeber, ob ich heute zur Schicht muss" (Stefan, 30.12.2026, 03:09): wird eine Nachricht an die Leitung, zum Bestätigen.
+  const boss = /^(?:bitte\s+)?(?:frag|frage|schreib|schreibe|sag|sage)\s+(?:mal\s+)?(?:bitte\s+)?(?:mein(?:e[nmr]?)?|de[nmr]|die|unsere[nmr]?)\s+(arbeitgeber(?:in)?|chef(?:in)?|leitung|inhaber(?:in)?|boss|vorgesetzten?)\b[\s,:]*(.*)$/i.exec(text.trim());
+  if (boss) {
+    const to = opts.lead && opts.lead.email !== opts.me.email.toLowerCase() ? opts.lead : null;
+    if (!to) return { kind: "none", reply: "Du bist selbst die Leitung dieser Firma. Wem soll ich schreiben? Nenne den Vornamen oder „dem Team“." };
+    let ask = boss[2].trim().replace(/[.?!]+$/, "");
+    if (!ask) return { kind: "none", reply: `Was soll ich ${to.name.split(" ")[0]} fragen? Zum Beispiel: „Frag meinen Arbeitgeber, ob ich heute zur Schicht muss“.` };
+    // Aus „ob ich heute zur Schicht muss" wird die Frage in der Ich-Form: „Muss ich heute zur Schicht?"
+    const ob = /^(?:,\s*)?ob\s+ich\s+(.+?)\s+(muss|soll|kann|darf|brauche)$/i.exec(ask);
+    ask = ob ? `${ob[2][0].toUpperCase()}${ob[2].slice(1).toLowerCase()} ich ${ob[1]}?` : `${ask[0].toUpperCase()}${ask.slice(1)}${/^(ob|wann|wo|wie|was|warum|wer|welche)/i.test(ask) ? "?" : ""}`;
+    return { kind: "actions", reply: `Das werde ich tun: ${to.name.split(" ")[0]} im Chat fragen: „${ask}“`, actions: [{ tool: "schifta_chat_send", input: { toEmail: to.email, body: ask } }] };
+  }
   // Nachricht
   if (/^(schreib|schreibe|sag|sage|nachricht|teile)\b/.test(t)) {
     const body = after(text);
@@ -276,4 +370,113 @@ export function parseRules(opts: {
       ? `Das habe ich nicht ganz verstanden. Sag es mir zum Beispiel so:\n\n${where ? `„Plane ${who} morgen 8–12 Uhr, ${where}“` : "„Neues Objekt: Praxis Sommer, Hauptstr. 5, Landshut“"}\n„Neue Aufgabe: Fenster putzen morgen“\n„Wer arbeitet heute?“`
       : `Das habe ich nicht ganz verstanden. Frag mich zum Beispiel:\n\n„Welche Aufgaben sind offen?“${where ? `\n„Notiz an ${where}: Seife fehlt“` : ""}`,
   };
+}
+
+/* ── Schichten: die Leitung fragt, Nello liest die Schicht-Bestätigung vor (Stefan, 30.12.2026, L4) ──────────────
+ * Feste Regel, immer vor jedem Sprachmodell. Quelle ist allein lib/shift-check-report.ts (aus gespeicherten Daten
+ * und Protokoll). Krankmeldungen, Unfälle und Lohn kommen darin nicht vor und werden hier nicht beantwortet. */
+
+export type ShiftQuestion = {
+  kind: "issues" | "log" | "early";
+  from: string;
+  to: string;
+  /** Kein Tag genannt: die letzten sieben Tage. */
+  open: boolean;
+  email?: string;
+};
+
+export type AskedShift = { email: string; name: string; label?: string; startAt: string; endAt?: string; minutes: number; report: ShiftReport; approval?: "freigegeben" | "zurueck" };
+
+const SHIFT_WORD = /schicht|einsatz|einsätze|shift|zmian|смен/;
+const ASK_EARLY = /\bwer\b.{0,40}\bfrüh(er)?\b.{0,30}(beendet|aufgehört|feierabend|gegangen|schluss|fertig)|\bwer\b.{0,20}(hat|ist).{0,20}früh(er)? (beendet|gegangen|fertig)|\bwho\b.{0,30}(finished|left|ended|stopped).{0,20}early|\bkto\b.{0,40}wcześniej|кто.{0,40}раньше/u;
+const ASK_LOG = /(was|alles).{0,30}protokolliert|protokoll.{0,30}(schicht|einsatz)|(schicht|einsatz).{0,30}protokoll|what.{0,30}(logged|recorded)|co.{0,30}(zapisan|zarejestrowan)|что.{0,30}(записано|зафиксировано|в протоколе)/u;
+const ASK_ISSUES = /auffällig|(alles|hat alles).{0,30}(gepasst|geklappt|in ordnung)|(fehler|problem|meldung|beanstandung)\w*.{0,40}(schicht|einsatz)|(schicht|einsatz).{0,40}(fehler|problem|meldung|beanstandung|gepasst|gelaufen|passt)|(anything|something).{0,15}(unusual|wrong)|(issues?|problems?).{0,30}shift|shift.{0,30}(issues?|problems?|fine|go)|nieprawidłow|(problem|uwag)\S*.{0,30}zmian|zmian\S*.{0,30}(problem|uwag|w porządku)|(проблем|замечани|нарушен)\S*.{0,30}смен|смен\S*.{0,30}(проблем|замечани|нарушен|в порядке)/u;
+
+const WEEKDAYS: [RegExp, number][] = [
+  [/montag|monday|poniedział|понедельник/, 0], [/dienstag|tuesday|wtorek|вторник/, 1], [/mittwoch|wednesday|środ[aę]|среду?\b/, 2], [/donnerstag|thursday|czwartek|четверг/, 3],
+  [/freitag|friday|piątek|пятниц/, 4], [/samstag|saturday|sobot|суббот/, 5], [/sonntag|sunday|niedziel|воскресен/, 6],
+];
+
+function pastRange(t: string, today: string): { from: string; to: string; open: boolean } {
+  const one = (d: string) => ({ from: d, to: d, open: false });
+  if (/vorgestern|day before yesterday|przedwczoraj|позавчера/.test(t)) return one(addDays(today, -2));
+  if (/gestern|yesterday|wczoraj|вчера/.test(t)) return one(addDays(today, -1));
+  if (/heute|today|dzisiaj|dziś|сегодня/.test(t)) return one(today);
+  const monday = addDays(today, -weekdayOf(today));
+  if (/letzten? woche|last week|zeszł\S* tygodni|прошл\S* недел/.test(t)) return { from: addDays(monday, -7), to: addDays(monday, -1), open: false };
+  if (/diese[rn]? woche|this week|tym tygodni|этой недел/.test(t)) return { from: monday, to: today, open: false };
+  const dm = /(\d{1,2})\.(\d{1,2})\.(\d{4})?/.exec(t);
+  if (dm) {
+    let d = `${dm[3] || today.slice(0, 4)}-${pad(Number(dm[2]))}-${pad(Number(dm[1]))}`;
+    if (!dm[3] && d > today) d = `${Number(today.slice(0, 4)) - 1}${d.slice(4)}`;
+    return one(d);
+  }
+  const day = WEEKDAYS.find(([re]) => re.test(t));
+  if (day) return one(addDays(today, -((weekdayOf(today) - day[1] + 7) % 7)));
+  return { from: addDays(today, -6), to: today, open: true };
+}
+
+/** Ist das eine Frage zu Schichten? Befehle („Melde …", „Notiz: …") und alles zu Lohn oder Gesundheit sind es nie. */
+export function shiftQuestion(text: string, today: string, people: RulePerson[], me: string): ShiftQuestion | null {
+  const t = text.toLowerCase().trim();
+  if (!t || t.length > 200 || t.includes(":")) return null;
+  if (/^(neue|neues|melde|meldung|besonderes|notiz|notiere|schreib|sag|plane|leg|lege|erstell|frag|mach|ansage)\b/.test(t)) return null;
+  if (/lohn|gehalt|verdient|geld|salary|wage|krank|unfall|sick|accident|startet nicht|nicht starten|ich habe ein problem/.test(t)) return null;
+  const kind = ASK_EARLY.test(t) ? "early" : ASK_LOG.test(t) ? "log" : ASK_ISSUES.test(t) ? "issues" : null;
+  if (!kind) return null;
+  // „Auffällig" allein reicht nicht: es braucht eine Frage oder das Wort Schicht.
+  if (!/\?$/.test(t) && !SHIFT_WORD.test(t) && !/^(was|wer|gab|gibt|war|ist|hat|zeig|what|who|did|any|was|co|kto|czy|что|кто|были?|есть)(\s|$)/.test(t)) return null;
+  const named = people.find((p) => {
+    const first = p.name.split(" ")[0].toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return first.length > 1 && new RegExp(`(^|[^\\p{L}])${first}(s|'s|’s)?(?![\\p{L}])`, "u").test(t);
+  });
+  const own = /\b(mein(er|e|em|en)?|my|moj\S*)\b|(^|\s)мо(ей|я|ю|их)(\s|$)/u.test(t);
+  return { kind, ...pastRange(t, today), ...(named ? { email: named.email.toLowerCase() } : own ? { email: me.toLowerCase() } : {}) };
+}
+
+const TALK: Record<Lang, { none: string; noEarly: string; more: (n: number) => string; fine: (n: number) => string; ok: string; back: string; wait: string; own: string; span: string }> = {
+  de: { none: "Dazu habe ich keine beendete Schicht gefunden.", noEarly: "Niemand hat früher beendet.", more: (n) => `Weitere Schichten: ${n}`, fine: (n) => `Ohne Auffälligkeiten: ${n}`, ok: "Freigegeben", back: "Zurückgeschickt", wait: "Noch nicht freigegeben", own: "Du siehst hier nur deine eigenen Schichten.", span: "Letzte 7 Tage" },
+  en: { none: "I found no finished shift for that.", noEarly: "Nobody ended early.", more: (n) => `More shifts: ${n}`, fine: (n) => `Nothing unusual: ${n}`, ok: "Approved", back: "Sent back", wait: "Not approved yet", own: "You can only see your own shifts here.", span: "Last 7 days" },
+  pl: { none: "Nie znalazłem zakończonej zmiany.", noEarly: "Nikt nie skończył wcześniej.", more: (n) => `Pozostałe zmiany: ${n}`, fine: (n) => `Bez uwag: ${n}`, ok: "Zatwierdzona", back: "Odesłana", wait: "Jeszcze niezatwierdzona", own: "Widzisz tu tylko własne zmiany.", span: "Ostatnie 7 dni" },
+  ru: { none: "Завершённых смен не нашлось.", noEarly: "Никто не закончил раньше.", more: (n) => `Ещё смен: ${n}`, fine: (n) => `Без замечаний: ${n}`, ok: "Подтверждена", back: "Возвращена", wait: "Ещё не подтверждена", own: "Здесь ты видишь только свои смены.", span: "Последние 7 дней" },
+};
+
+/** Der Hinweis für alle ohne Leitung, die nach anderen fragen. */
+export const onlyOwnShifts = (lang: Lang) => TALK[lang].own;
+
+export function shiftAnswer(q: ShiftQuestion, shifts: AskedShift[], lang: Lang): string {
+  const say = TALK[lang];
+  const locale = LANG_LOCALE[lang];
+  const at = (iso: string) => new Date(iso).toLocaleTimeString(locale, { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" });
+  const head = (s: AskedShift) => [
+    s.name.split(" ")[0], s.label, new Date(s.startAt).toLocaleDateString(locale, { timeZone: "Europe/Berlin", weekday: "short", day: "numeric", month: "short" }),
+    `${at(s.startAt)}–${s.endAt ? at(s.endAt) : "…"}`,
+  ].filter(Boolean).join(", ");
+  const list = [...shifts].sort((a, b) => b.startAt.localeCompare(a.startAt));
+  const span = q.open ? `${say.span}.\n` : "";
+  if (!list.length) return span + say.none;
+  const block = (s: AskedShift, lines: string[]) => [head(s), ...lines.map((l) => `• ${l}`)].join("\n");
+
+  if (q.kind === "early") {
+    const early = list.flatMap((s) => {
+      const i = s.report.items.filter((x) => x.level === "finding").findIndex((x) => x.code === "early.end");
+      return i < 0 ? [] : [block(s, [s.report.texts[lang].findings[i]])];
+    });
+    return span + (early.length ? early.join("\n\n") : say.noEarly);
+  }
+  if (q.kind === "log") {
+    const out = list.slice(0, 5).map((s) => {
+      const t = s.report.texts[lang];
+      return block(s, [`${Math.floor(s.minutes / 60)} h ${pad(s.minutes % 60)} min`, ...t.findings, ...t.notes, ...t.facts, s.approval === "freigegeben" ? say.ok : s.approval === "zurueck" ? say.back : say.wait]);
+    });
+    if (list.length > 5) out.push(say.more(list.length - 5));
+    return span + out.join("\n\n");
+  }
+  const look = list.filter((s) => !s.report.ok);
+  const fine = list.filter((s) => s.report.ok);
+  if (!look.length) return span + fine.slice(0, 6).map((s) => block(s, [s.report.texts[lang].title, ...s.report.texts[lang].notes])).join("\n\n") + (fine.length > 6 ? `\n\n${say.fine(fine.length - 6)}` : "");
+  const out = look.slice(0, 6).map((s) => block(s, s.report.texts[lang].findings));
+  if (look.length > 6) out.push(say.more(look.length - 6));
+  if (fine.length) out.push(say.fine(fine.length));
+  return span + out.join("\n\n");
 }

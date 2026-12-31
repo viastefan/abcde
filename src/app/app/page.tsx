@@ -4,6 +4,7 @@ import { currentUser } from "@/lib/session";
 import MobileGate from "@/components/MobileGate";
 import { mobileGate } from "@/lib/mobile-gate";
 import AppShell from "@/components/AppShell";
+import GrowingFields from "@/components/GrowingFields";
 
 type Query = Record<string, string | string[] | undefined>;
 
@@ -27,14 +28,17 @@ export default async function AppPage({ searchParams }: { searchParams: Promise<
   const one = (k: string) => (typeof q[k] === "string" ? (q[k] as string) : undefined);
   const start = one("embed") === "1" ? { section: one("section"), tab: one("tab"), view: one("view"), device: one("device") } : undefined;
   return (
-    <AppShell
-      start={start}
-      userName={user.name}
-      userEmail={user.email}
-      userRole={user.role}
-      userAvatarUrl={me?.avatarUrl}
-      memberRole={me?.memberRole || "worker"}
-      demo={Boolean(user.demo)}
-    />
+    <>
+      <GrowingFields />
+      <AppShell
+        start={start}
+        userName={user.name}
+        userEmail={user.email}
+        userRole={user.role}
+        userAvatarUrl={me?.avatarUrl}
+        memberRole={me?.memberRole || "worker"}
+        demo={Boolean(user.demo)}
+      />
+    </>
   );
 }

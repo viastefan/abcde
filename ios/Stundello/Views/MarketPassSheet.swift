@@ -39,11 +39,11 @@ struct MarketPassSheet: View {
     private static let points: [String] = ["gewerbe", "frei", "abgaben", "haftung", "team", "schifta"]
     private func point(_ k: String) -> String {
         switch k {
-        case "gewerbe": return T("Ich arbeite selbstständig auf eigene Rechnung und mein Gewerbe ist angemeldet.")
+        case "gewerbe": return T("Ich arbeite selbstständig auf eigene Rechnung und mein Gewerbe ist angemeldet, wo nötig auch bei der Handwerkskammer.")
         case "frei": return T("Ich entscheide selbst, welche Aufträge ich annehme und wie ich sie ausführe. Ich arbeite nicht auf Dauer nur für einen einzigen Betrieb.")
         case "abgaben": return T("Um Steuern, Krankenversicherung und Vorsorge kümmere ich mich selbst.")
         case "haftung": return T("Ich bin betrieblich haftpflichtversichert und stehe für meine Arbeit ein.")
-        case "team": return T("Wer mit mir kommt, ist selbst selbstständig oder bei mir angemeldet und bekommt mindestens den Mindestlohn.")
+        case "team": return T("Wer mit mir kommt, ist selbst selbstständig oder bei mir angemeldet und bekommt mindestens den Mindestlohn. Das weise ich auf Verlangen nach.")
         default: return T("Stundello vermittelt nur. Der Vertrag entsteht zwischen dem Betrieb und mir. Meine Angaben stimmen, und Stundello darf sie speichern und melden, wo das Gesetz es verlangt.")
         }
     }
@@ -52,7 +52,7 @@ struct MarketPassSheet: View {
         FootScroll {
             VStack(alignment: .leading, spacing: 10) {
                 Text(pass?.ok == true ? T("Deine Angaben") : T("Einmal freischalten")).sheetTitle()
-                Text(demo ? T("Beispieldaten. Trag hier nichts Echtes ein.") : T("Ansehen kannst du alles. Zum Annehmen brauchen wir einmal diese Angaben.")).font(Typo.body).foregroundStyle(Palette.soft)
+                Text(demo ? T("Beispieldaten. Trag hier nichts Echtes ein.") : pass?.at != nil && pass?.ok != true ? T("Einmal im Jahr kurz prüfen, ob noch alles stimmt.") : T("Ansehen kannst du alles. Zum Annehmen brauchen wir einmal diese Angaben.")).font(Typo.body).foregroundStyle(Palette.soft)
                 person
                 business
                 tax
@@ -122,7 +122,7 @@ struct MarketPassSheet: View {
             TextField(saved(T("Steuer-ID, 11 Ziffern"), pass?.idEnd), text: $taxId).keyboardType(.numberPad).fieldStyle()
         }
         TextField(T("USt-ID, falls vorhanden"), text: $vatId).textInputAutocapitalization(.characters).autocorrectionDisabled().fieldStyle()
-        if country == "DE" { Text(T("Beides steht auf dem Bescheid vom Finanzamt.")).font(Typo.small).foregroundStyle(Palette.soft).padding(.horizontal, 6) }
+        if country == "DE" { Text(T("Beides steht auf dem Bescheid vom Finanzamt.")).font(Typo.small).foregroundStyle(Palette.soft) }
     }
 
     private func saved(_ label: String, _ end: String?) -> String { end.map { label + ", " + T("Gespeichert: %@", $0) } ?? label }
@@ -130,8 +130,8 @@ struct MarketPassSheet: View {
     private func pick(_ key: String, _ title: String, _ value: Binding<String>) -> some View {
         let on = value.wrappedValue == key
         return Button { Haptics.select(); withAnimation(.soft) { value.wrappedValue = key } } label: {
-            Text(title).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
-                .frame(maxWidth: .infinity, minHeight: 48).background(on ? Palette.calm : Palette.fill, in: Capsule())
+            Text(title).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92).foregroundStyle(on ? Palette.pickedInk : Palette.ink)
+                .frame(maxWidth: .infinity, minHeight: 48).background(on ? Palette.picked : Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }
@@ -194,8 +194,8 @@ struct PassTick: View {
     let on: Bool
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
-            Image(systemName: "checkmark").font(.fixed(12, .heavy)).foregroundStyle(on ? Palette.startGlyph : .clear)
-                .frame(width: 26, height: 26).background(on ? Palette.calm : Palette.lift, in: Circle())
+            Image(systemName: "checkmark").font(.fixed(12, .heavy)).foregroundStyle(on ? Palette.pickedInk : .clear)
+                .frame(width: 26, height: 26).background(on ? Palette.picked : Palette.lift, in: Circle())
             Text(text).font(.pt(16, .semibold)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true).padding(.top, 2)
             Spacer(minLength: 0)
         }

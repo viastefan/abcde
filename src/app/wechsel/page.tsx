@@ -1,14 +1,10 @@
-import SiteIcon from "@/components/site/SiteIcon";
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
-import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
-import SiteChat from "@/components/SiteChat";
-import SiteUmzug from "@/components/SiteUmzug";
-import LiveImport from "@/components/site/LiveImport";
-import LiveReveal from "@/components/site/LiveReveal";
 import { getServerT } from "@/lib/i18n/server";
-import WechselCta from "./WechselCta";
 import { SITE_URL } from "@/lib/siteurl";
+import { Karten, Kopf, Seite, Teil, seite as s } from "@/components/neu/Seite";
+import Umzug from "@/components/neu/Umzug";
+import WechselTasten from "./WechselTasten";
 
 const OG_LOCALE = { de: "de_DE", en: "en_GB", pl: "pl_PL", ru: "ru_RU" } as const;
 
@@ -51,84 +47,22 @@ const jsonLd = {
   about: { "@id": `${SITE_URL}/#app` },
 };
 
+/** Wechsel im neuen Stil (Stefan, 31.12.2026): der Umzug als Szene, was mitkommt, drei Schritte, was man vorher wissen sollte. */
 export default async function WechselPage() {
   const { t } = await getServerT();
+  const [h, h2] = t("site.wx.h1").split(/ (?=(?:zu|to|do|на|в) Stundello)/), [c, c2] = t("site.wx.check.h2").split(/(?<=,) /);
   return (
-    <div className={siteScopeClass}>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-
-        <PageHero title={t("site.wx.h1")} text={t("site.wx.lead")}>
-          <WechselCta className="mt-9" />
-        </PageHero>
-
-        {/* Der Umzug als Film: Screenshots hinein, fertige Einträge heraus. */}
-        <SiteUmzug cta={false} />
-
-        {/* Der Wechsel-Check, live: links der Ablauf, rechts der Import mit Beispieldaten. */}
-        <section className="wx-sek">
-          <LiveReveal className="wx-split">
-            <div className="lv-copy">
-              <h2>{t("site.wx.check.h2")}</h2>
-              <p className="mt-5 text-soft">{t("site.wx.check.p1")}</p>
-              <p className="mt-4 text-soft">{t("site.wx.check.p2")}</p>
-            </div>
-            <div className="lv-ui wx-live">
-              <LiveImport />
-            </div>
-          </LiveReveal>
-        </section>
-
-        <section className="wx-sek">
-          <h2 className="max-w-3xl">{t("site.wx.moves.h2")}</h2>
-          <p className="mt-5 max-w-2xl text-soft">{t("site.wx.moves.text")}</p>
-          <div className="wx-cards is-3 mt-12">
-            {MOVES.map((m) => (
-              <article key={m.k} className="wx-card">
-                <SiteIcon name={m.icon} size={44} />
-                <h3>{t(`site.wx.moves.${m.k}.h`)}</h3>
-                <p>{t(`site.wx.moves.${m.k}.p`)}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <figure className="wx-photo">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/photos/team-buero.jpg" alt={t("site.wx.photoAlt")} loading="lazy" />
-        </figure>
-
-        <section className="wx-sek">
-          <h2 className="max-w-3xl">{t("site.wx.steps.h2")}</h2>
-          <ol className="wx-steps mt-12">
-            {[1, 2, 3].map((n) => (
-              <li key={n} className="wx-step">
-                <span className="wx-n">{n}</span>
-                <h3>{t(`site.wx.steps.${n}.h`)}</h3>
-                <p>{t(`site.wx.steps.${n}.p`)}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section className="wx-sek-ende">
-          <h2 className="max-w-3xl">{t("site.wx.honest.h2")}</h2>
-          <div className="wx-cards is-3 mt-12">
-            {[1, 2, 3].map((n) => (
-              <article key={n} className="wx-card">
-                <h3 className="!mt-0">{t(`site.wx.honest.${n}.h`)}</h3>
-                <p>{t(`site.wx.honest.${n}.p`)}</p>
-              </article>
-            ))}
-          </div>
-          <WechselCta className="mt-12" />
-        </section>
-
-        <CtaBand />
-        <SiteFooter />
-      </main>
-      <SiteChat />
-    </div>
+    <Seite ld={jsonLd}>
+      <Kopf h1={h} grau={h2} satz={t("site.wx.lead")} mehr={<WechselTasten />}><Umzug /></Kopf>
+      <Teil h={t("site.wx.moves.h2")} p={t("site.wx.moves.text")} grau><Karten karten={MOVES.map((m) => ({ z: m.icon, h: t(`site.wx.moves.${m.k}.h`), p: t(`site.wx.moves.${m.k}.p`) }))} /></Teil>
+      <Teil h={c} hell={c2 ? t("site.wx.check.h2").slice(c.length + 1) : undefined}>
+        <p className={s.gross}>{t("site.wx.check.p1")} <span>{t("site.wx.check.p2")}</span></p>
+      </Teil>
+      <Teil h={t("site.wx.steps.h2")} grau><Karten karten={[1, 2, 3].map((n) => ({ z: ["chat", "wechsel", "team"][n - 1], h: t(`site.wx.steps.${n}.h`), p: t(`site.wx.steps.${n}.p`) }))} /></Teil>
+      <Teil h={t("site.wx.honest.h2")}>
+        <Karten karten={[1, 2, 3].map((n) => ({ z: ["daten", "formular", "sanduhr"][n - 1], h: t(`site.wx.honest.${n}.h`), p: t(`site.wx.honest.${n}.p`) }))} />
+        <div className={`${s.mitte} ${s.tasten}`}><WechselTasten /></div>
+      </Teil>
+    </Seite>
   );
 }

@@ -59,7 +59,7 @@ struct InboxView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         if unreadCount == 0 { Text(T("Alles gelesen")).font(.pt(26, .heavy)).tracking(-0.7) }
                         else {
-                            (Text(verbatim: "\(unreadCount)").font(.fixed(40, .heavy)).tracking(-1) + Text(verbatim: " " + (unreadCount == 1 ? T("neue Nachricht") : T("neue Nachrichten"))).font(.fixed(20, .semibold)))
+                            Text("\(Text(verbatim: "\(unreadCount)").font(.fixed(40, .heavy)).tracking(-1))\(Text(verbatim: " " + (unreadCount == 1 ? T("neue Nachricht") : T("neue Nachrichten"))).font(.fixed(20, .semibold)))")
                                 .lineLimit(1).minimumScaleFactor(0.8).contentTransition(.numericText(value: Double(unreadCount)))
                         }
                         Text(unreadCount == 0 ? T("Du bist auf dem neuesten Stand.") : weight.isEmpty ? T("Ein Tipp führt direkt dorthin.") : weight).font(.pt(15, .medium)).opacity(0.86)
@@ -157,6 +157,7 @@ struct InboxView: View {
         if k == "inspection" { return "kontrolle" }
         if k.hasPrefix("geo") || k.hasPrefix("location") { return "rundgang" }
         if k == "wage.paid" { return "geld" }
+        if k == "staff.data" || k == "insurance.due" { return "kontrolle" }
         if k == "contract.deadline" || k == "wage.change" || k == "agreement" { return "dokumente" }
         if k == "device.due" { return "geraet" }
         if k == "game.reward" { return "pokal" }

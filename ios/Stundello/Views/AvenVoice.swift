@@ -314,7 +314,8 @@ struct AvenVoiceView: View {
         }
         .padding(.horizontal, Metrics.pagePadding).padding(.bottom, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .pageBackground()
+        // Weißer, fließender Grund, Nello in der Mitte (Stefan, 30.12.2026, 20:09).
+        .background { LiquidWhite(level: talk.phase == .listen || talk.phase == .speak ? talk.level : 0).ignoresSafeArea() }
         .animation(.schifta, value: talk.phase)
         .task { await talk.start(state) }
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
@@ -364,10 +365,34 @@ struct AvenVoiceView: View {
                     Text(T("Nein")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
                 }
                 Button { talk.settle(true) } label: {
-                    Text(T("Ja, machen")).font(Typo.strong).foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
+                    Text(T("Ja")).font(Typo.strong).foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.calm, in: Capsule())
                 }
             }.buttonStyle(PressStyle())
         }
         .padding(18).cardGround(26)
+    }
+}
+
+
+/// Weißer Grund, der langsam fließt: helle blaue Schleier wandern, mit der Stimme etwas kräftiger. Im Dunkeln dasselbe auf Dunkel.
+struct LiquidWhite: View {
+    var level: Double = 0
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var still
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 24, paused: still)) { c in
+            let t = still ? 0 : c.date.timeIntervalSinceReferenceDate
+            let k = Float(0.5 + 0.5 * sin(t * 0.37)), j = Float(0.5 + 0.5 * cos(t * 0.29)), m = Float(0.5 + 0.5 * sin(t * 0.21 + 1.4))
+            let dark = scheme == .dark, f = 1 + min(1, level) * 0.8
+            let base: Color = dark ? Color(hex: 0x101214) : .white
+            let a = base.mix(with: Color(hex: 0x7DC1FC), by: (dark ? 0.16 : 0.20) * f), b = base.mix(with: Color(hex: 0x4B9BF0), by: (dark ? 0.20 : 0.16) * f)
+            let d = base.mix(with: Color(hex: 0xBFD8FF), by: (dark ? 0.08 : 0.30) * f)
+            MeshGradient(width: 3, height: 3, points: [
+                SIMD2<Float>(0, 0), SIMD2<Float>(0.4 + 0.2 * k, 0), SIMD2<Float>(1, 0),
+                SIMD2<Float>(0, 0.4 + 0.2 * j), SIMD2<Float>(0.35 + 0.3 * m, 0.42 + 0.2 * k), SIMD2<Float>(1, 0.45 + 0.2 * m),
+                SIMD2<Float>(0, 1), SIMD2<Float>(0.5 + 0.2 * j, 1), SIMD2<Float>(1, 1),
+            ], colors: [base, a, base, d, base, b, base, a, d])
+        }
+        .accessibilityHidden(true)
     }
 }

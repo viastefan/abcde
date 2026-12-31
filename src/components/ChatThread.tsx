@@ -479,6 +479,7 @@ export default function ChatThread({
             </p>
           )}
           <textarea
+            data-own-grow=""
             hidden={voice.on}
             ref={taRef}
             rows={1}

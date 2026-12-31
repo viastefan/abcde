@@ -136,7 +136,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
   const [slideDir, setSlideDir] = useState(0);
   /** Dieselbe Farbe wie das Zeichen des Objekts, überall. */
   const siteColor = useSiteColors();
-  const [sheet, setSheet] = useState<null | { kind: "day"; date: string } | { kind: "mine"; date: string } | { kind: "move"; member: Member; entry: CalEntry }>(null);
+  const [sheet, setSheet] = useState<null | { kind: "day"; date: string } | { kind: "mine"; date: string } | { kind: "move"; member: Member; entry: CalEntry; /** Aus dem Tages-Fenster geöffnet: dorthin führt der Pfeil zurück. */ from?: string }>(null);
   const [menu, setMenu] = useState<null | MenuAt>(null);
   const [aiText, setAiText] = useState("");
   const [ai, setAi] = useState<null | AiState>(null);
@@ -922,7 +922,8 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
       )}
 
       {isTeam && (
-        <Sheet open={!!sheet} onClose={() => setSheet(null)} label={sheet?.kind === "move" ? tr("cal.moveEntry") : tr("cal.planDay")}>
+        <Sheet open={!!sheet} onClose={() => setSheet(null)} size="lg" /* Vertippt? Der Pfeil führt vom Einsatz zurück in den Tag (Stefan, 30.12.2026, 03:58). */ label={sheet?.kind === "move" ? tr("cal.moveEntry") : tr("cal.planDay")}
+          onBack={sheet?.kind === "move" && sheet.from ? () => setSheet({ kind: "day", date: sheet.from as string }) : undefined}>
           {sheet?.kind === "day" && (
             <DayPlan
               date={sheet.date}
@@ -930,7 +931,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
               absentNames={absences.filter((a) => sheet.date >= a.from && sheet.date <= a.to).map((a) => a.userEmail.toLowerCase())}
               people={peopleForNew}
               me={data.me}
-              onMove={(member, entry) => setSheet({ kind: "move", member, entry })}
+              onMove={(member, entry) => setSheet({ kind: "move", member, entry, from: sheet.date })}
               onDone={() => {
                 setSheet(null);
                 refresh();
@@ -1397,8 +1398,9 @@ function NewEntry({ date, people, me, absent = [], onDone }: { date: string; peo
         seen.add(k);
         list.push({ id: x.id || k, name: x.name.trim() });
       }
-      setSites(list.slice(0, 12));
-      setSite((s) => s || list[0]?.name || "");
+      setSites(list);
+      // Nur ein Objekt: das ist es. Bei mehreren wählt die Leitung selbst (M32, 30.12.2026).
+      setSite((s) => s || (list.length === 1 ? list[0].name : ""));
     });
   }, []);
 
@@ -1428,6 +1430,8 @@ function NewEntry({ date, people, me, absent = [], onDone }: { date: string; peo
   const clashNow = end && start < end ? dayEntries.find((e) => toMin(start) < (e.endTime ? toMin(e.endTime) : toMin(e.startTime) + 60) && toMin(e.startTime) < toMin(end)) : undefined;
 
   async function save() {
+    // Ein Einsatz gehört immer zu einem Objekt. Die Taste bleibt antippbar und sagt, was fehlt.
+    if (sites.length > 0 && !site.trim()) return setError(tr("cal.whichSite"));
     setBusy(true);
     setError("");
     const res = await fetch("/api/admin/assign", {
@@ -1496,7 +1500,7 @@ function NewEntry({ date, people, me, absent = [], onDone }: { date: string; peo
       {sites.length > 0 ? (
         <div className="-mx-1 flex flex-wrap gap-1.5 px-1" role="radiogroup" aria-label={tr("cal.where")}>
           {sites.map((s) => (
-            <button key={s.id} type="button" role="radio" aria-checked={site === s.name} onClick={() => setSite(s.name)} className={`cai-chip ${site === s.name ? "is-on" : ""}`}>
+            <button key={s.id} type="button" role="radio" aria-checked={site === s.name} onClick={() => { setSite(s.name); setError(""); }} className={`cai-chip ${site === s.name ? "is-on" : ""}`}>
               <ObjectIcon name={s.name} size={20} />
               {s.name}
             </button>
@@ -1580,7 +1584,7 @@ function NewEntry({ date, people, me, absent = [], onDone }: { date: string; peo
       )}
 
       {error && <Note tone="err">{error}</Note>}
-      <button className={primaryBtn} disabled={busy || !site.trim() || !who || !day || !start} onClick={() => void save()}>
+      <button className={primaryBtn} disabled={busy || (!site.trim() && sites.length === 0) || !who || !day || !start} onClick={() => void save()}>
         {busy ? tr("cal.assigning") : others ? tr("cal.assignSend", { name: first }) : tr("cal.assign")}
       </button>
     </div>

@@ -1,6 +1,7 @@
 import { findUser } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
 import { incidentPath } from "@/lib/incidents";
+import { getFirm } from "@/lib/staff";
 import { currentUser } from "@/lib/session";
 import { getJson } from "@/lib/store";
 import { INCIDENT_KIND_LABELS, INCIDENT_STATUS_LABELS, type Incident } from "@/lib/types";
@@ -23,6 +24,8 @@ export async function GET(req: Request) {
   if (!me || !company || !i || (me.role !== "lead" && i.userEmail.toLowerCase() !== me.email.toLowerCase())) {
     return new Response("Meldung nicht gefunden.", { status: 404 });
   }
+  // Für die Leitung gleich dabei: bei welcher Berufsgenossenschaft die Firma ist und unter welcher Nummer (27.12.2026).
+  const bg = me.role === "lead" ? (await getFirm(company.id).catch(() => null))?.policies.filter((p) => p.kind === "unfall").map((p) => [p.name, p.number, p.phone].filter(Boolean).join(", ")).join("\n") : "";
   const row = (k: string, v?: string) => (v ? `<tr><th>${esc(k)}</th><td>${esc(v).replace(/\n/g, "<br>")}</td></tr>` : "");
   const html = `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(INCIDENT_KIND_LABELS[i.kind])} – ${esc(i.userName)}</title>
 <style>body{font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;color:#050607;max-width:760px;margin:32px auto;padding:0 20px}h1{font-size:24px;margin:0 0 4px}p.s{color:#66645b;margin:0 0 22px}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid #f3e9db}th{width:210px;color:#66645b;font-weight:600}.ph{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:22px}.ph img{width:100%;border-radius:8px;border:1px solid #f3e9db}small{display:block;margin-top:26px;color:#808182}button{margin-bottom:18px;padding:10px 16px;border-radius:999px;border:0;background:#202122;color:#fff;font:600 14px inherit;cursor:pointer}@media print{button{display:none}body{margin:0}}</style></head><body>
@@ -40,6 +43,7 @@ ${row("Versorgung", CARE[i.care] + (i.careName ? ` – ${i.careName}` : ""))}
 ${row("Arbeitsunfähig", i.unfit ? "ja" : "nein / nicht angegeben")}
 ${row("Zeugen", i.witnesses)}
 ${row("Krankenkasse / Berufsgenossenschaft", i.insurance)}
+${row("Unfallversicherung der Firma", bg)}
 ${row("Stand", INCIDENT_STATUS_LABELS[i.status])}
 ${row("Notiz der Leitung", i.adminNote)}
 </table>

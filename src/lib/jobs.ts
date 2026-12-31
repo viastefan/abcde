@@ -14,10 +14,11 @@
  * als Datensatz abgelegt (tmax/meta/lastjob.json) und im
  * Admin-Systemstatus angezeigt — ohne Geheimnisse, nur Zähler.
  */
-import { syncSeats } from "./billing";
+import { endExpired, syncSeats } from "./billing";
 import { clearLegacyAccessFields, hasLegacyAccessFields } from "./access";
 import { saveUser } from "./auth";
 import { listCompanies } from "./company";
+import { isDemoMail } from "./demo-room";
 import { cleanupMailQueue, processMailQueue } from "./mailqueue";
 import { materializeCompanyPlans } from "./plans";
 import { getJson, listJson, putJson, deleteJson, migrateRecordVersions, storeSelfTest } from "./store";
@@ -76,14 +77,17 @@ export async function runBackgroundJobs(): Promise<JobReport> {
 
   // Plan-Materialisierung für alle Firmen — idempotent (planId-Sets in
   // plans.ts verhindern Duplikate; genehmigte Abwesenheiten blocken).
-  const companies = await guard("companies", () => listCompanies(), []);
+  // Demo-Räume bleiben außen vor (28.12.2026): Sie waren 12 von 13 Firmen und kosteten je Lauf rund 2.500 Zugriffe, 96-mal am Tag.
+  const companies = (await guard("companies", () => listCompanies(), [])).filter((c) => !c.demo);
   for (const company of companies) {
     await guard(`materialize:${company.id}`, () => materializeCompanyPlans(company.id), undefined);
     await guard(`service-due:${company.id}`, async () => (await import("./service-scan")).notifyDue(company), 0);
     await guard(`autoweek:${company.id}`, async () => (await import("./autopilot")).autoWeek(company), false);
     await guard(`ansagen:${company.id}`, async () => (await import("./announcements")).sendDue(company.id), 0);
+    await guard(`versicherung:${company.id}`, async () => (await import("./staff")).policyDue(company), 0);
     if (company.garantie) await guard(`garantie:${company.id}`, async () => (await import("./garantie")).garantieHinweis(company), false);
     if (company.billing?.subscriptionId) await guard(`seats:${company.id}`, () => syncSeats(company.id), undefined);
+    if (company.cancelEffectiveAt) await guard(`tarif-ende:${company.id}`, () => endExpired(company), false);
   }
 
   // Fertige Wünsche (lib/wuensche-live.ts) auf „Live" stellen und die Person benachrichtigen.
@@ -179,7 +183,7 @@ export async function runBackgroundJobs(): Promise<JobReport> {
     const get = (t: string) => parts.find((p) => p.type === t)?.value || "";
     const today = `${get("year")}-${get("month")}-${get("day")}`;
     const nowMin = Number(get("hour")) * 60 + Number(get("minute"));
-    const users = await listJson<StoredUser>(USER_PREFIX);
+    const users = (await listJson<StoredUser>(USER_PREFIX)).filter((u) => !isDemoMail(u.email));
     let sent = 0;
     for (const user of users) {
       const entries = await listEntries(user.email).catch(() => []);

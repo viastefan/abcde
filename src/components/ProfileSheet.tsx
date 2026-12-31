@@ -7,8 +7,10 @@
  * Öffnen: Event „schifta:profile". In den Einstellungen liegt derselbe
  * Inhalt (ProfileContent) direkt auf der Seite.
  */
+import { MARKET_ON } from "@/lib/market-switch";
 import OwnCompany from "./OwnCompany";
 import ProfilKarte, { CameraIcon, useCard } from "./ProfilKarte";
+import { CardLookRow, useCardLook } from "./CardLook";
 import PhoneInput from "./PhoneInput";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
@@ -146,16 +148,18 @@ export function ProfileContent() {
   // Neu laden, sobald sich etwas auf der Karte ändert (vorher zählte nur die Länge der Bildadresse, ein neues Bild gleicher Länge blieb alt).
   const card = useCard("", [...`${me?.avatarUrl || ""}|${me?.name || ""}|${me?.about || ""}`].reduce((n, c) => (n * 31 + c.charCodeAt(0)) | 0, 7));
   const lead = me?.role === "lead";
+  const [look, setLook] = useCardLook(card?.name || me?.name || "");
   const skills = (me?.qualifications || []).join(", ");
   const work = lead || me?.startDate || me?.weeklyHours != null || me?.vacationDays != null || me?.hourlyRate != null || skills;
 
   return (
     <div className={`pf ${me ? "" : "is-loading"}`}>
-      <ProfilKarte card={card} name={me?.name} avatarUrl={me?.avatarUrl}>
+      <ProfilKarte card={card} name={me?.name} avatarUrl={me?.avatarUrl} look={look}>
         <button type="button" onClick={() => picker.current?.click()} disabled={photoBusy}><CameraIcon />{t("av.photo")}</button>
         <button type="button" onClick={() => setStudio(true)} disabled={photoBusy}><FaceIcon />{t("av.open")}</button>
-        <button type="button" onClick={() => { try { sessionStorage.setItem("schifta:market-card", "1"); } catch { /* ignorieren */ } window.dispatchEvent(new Event("schifta:close-settings")); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "market" } })); window.dispatchEvent(new Event("schifta:market-card")); }}>{t("section.market")}</button>
+        {MARKET_ON && <button type="button" onClick={() => { try { sessionStorage.setItem("schifta:market-card", "1"); } catch { /* ignorieren */ } window.dispatchEvent(new Event("schifta:close-settings")); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "market" } })); window.dispatchEvent(new Event("schifta:market-card")); }}>{t("section.market")}</button>}
       </ProfilKarte>
+      <CardLookRow look={look} onChoose={setLook} />
       <input ref={picker} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.currentTarget.value = ""; if (f?.type.startsWith("image/")) setFile(f); }} />
       <section>
         <h3>{t("pk.mine")}</h3>

@@ -1,3 +1,4 @@
+import WidgetKit
 import ActivityKit
 import SwiftUI
 
@@ -13,7 +14,115 @@ enum LockScreen {
             try? await Task.sleep(nanoseconds: 700_000_000)
             guard !Task.isCancelled else { return }
             await apply(state)
+            await glance(state)
         }
+    }
+
+    /// Stand fürs Widget, je nach Konto: Kraft die laufende Schicht oder der nächste Einsatz, Leitung wer im Einsatz ist und was zur
+    /// Freigabe wartet, Auftraggeber der nächste Termin am eigenen Objekt.
+    private static func glance(_ state: AppState) async {
+        // Beim Start ist noch nichts bekannt: den alten Stand stehen lassen.
+        guard state.phase != .launching else { return }
+        var g: ShiftGlance?
+        if state.phase == .signedIn {
+            switch state.lens {
+            case .worker:
+                // Beim Öffnen sind Plan und Schichten einen Moment leer.
+                if state.schedule.isEmpty, state.shifts.isEmpty { try? await Task.sleep(nanoseconds: 4_000_000_000) }
+                guard !Task.isCancelled else { return }
+                g = workerGlance(state)
+            case .admin:
+                guard let lead = await leadGlance(state) else { return }
+                g = lead
+            case .client:
+                guard let client = await clientGlance(state) else { return }
+                g = client
+            }
+        }
+        guard !Task.isCancelled else { return }
+        if ShiftGlance.write(g) { WidgetCenter.shared.reloadAllTimelines() }
+    }
+
+    private static func blank(_ kind: ShiftGlance.Kind, title: String, empty: String) -> ShiftGlance {
+        ShiftGlance(phase: .none, site: "", hours: "", day: "", at: nil, frozen: nil, title: title, start: T("Schicht starten"), empty: empty, kind: kind,
+                    stale: T("App einmal öffnen"))
+    }
+
+    private static func dayName(_ at: Date) -> String {
+        let cal = Calendar.current
+        return cal.isDateInToday(at) ? T("Heute") : cal.isDateInTomorrow(at) ? T("Morgen") : Fmt.dayShort(at)
+    }
+
+    private static func coming(_ kind: ShiftGlance.Kind, title: String, site: String, hours: String, at: Date, until: Date) -> ShiftGlance {
+        var g = blank(kind, title: title, empty: T("Nichts geplant"))
+        g.phase = .soon
+        g.site = site.isEmpty ? T("Schicht") : site
+        g.hours = hours
+        g.day = dayName(at)
+        g.at = at
+        g.today = T("Heute")
+        g.tomorrow = T("Morgen")
+        g.date = Fmt.dayShort(at)
+        g.until = until
+        return g
+    }
+
+    private static func workerGlance(_ state: AppState) -> ShiftGlance {
+        if let shift = state.activeShift {
+            let now = Date(), net = shift.netMs(now: now)
+            var g = blank(.worker, title: shift.isPaused ? T("Pause") : T("Schicht läuft"), empty: T("Nichts geplant"))
+            g.phase = shift.isPaused ? .paused : .running
+            g.site = (shift.label ?? "").isEmpty ? T("Schicht") : (shift.label ?? "")
+            g.at = shift.isPaused ? nil : now.addingTimeInterval(-net / 1000)
+            g.frozen = shift.isPaused ? Fmt.duration(ms: net) : nil
+            return g
+        }
+        guard let (e, at) = next(state) else { return blank(.worker, title: T("Nächste Schicht"), empty: T("Nichts geplant")) }
+        let site = (e.label ?? e.title ?? "").trimmingCharacters(in: .whitespaces)
+        return coming(.worker, title: T("Nächste Schicht"), site: site, hours: e.timeRange, at: at, until: end(e.endTime, after: at))
+    }
+
+    /// Ende des Einsatzes aus „HH:mm"; über Mitternacht zählt der Folgetag.
+    private static func end(_ time: String?, after begin: Date) -> Date {
+        guard let m = ShiftCard.minutes(time) else { return begin.addingTimeInterval(4 * 3600) }
+        let at = Calendar.current.startOfDay(for: begin).addingTimeInterval(Double(m) * 60)
+        return at > begin ? at : at.addingTimeInterval(86_400)
+    }
+
+    private static func leadGlance(_ state: AppState) async -> ShiftGlance? {
+        await state.refreshWorking()
+        struct Times: Decodable { var times: LossyList<ApprovalsView.Row>? }
+        let times: Times? = try? await state.api.get("api/admin/times")
+        guard !Task.isCancelled else { return nil }
+        var g = blank(.lead, title: T("Im Einsatz"), empty: T("Niemand im Einsatz"))
+        let members = state.company?.members?.items ?? []
+        let working = state.working.values.sorted { ($0.since ?? "") < ($1.since ?? "") }
+        g.count = working.count
+        g.faces = working.prefix(3).map { w in
+            let name = members.first { $0.email.lowercased() == w.email.lowercased() }?.displayName ?? w.email
+            return name.split(whereSeparator: { " @.".contains($0) }).prefix(2).compactMap(\.first).map(String.init).joined().uppercased()
+        }
+        let open = (times?.times?.items ?? []).filter { $0.approval == nil && $0.endAt != nil && $0.own != true }.count
+        g.approvals = open == 0 ? nil : open == 1 ? T("1 Freigabe offen") : T("%d Freigaben offen", open)
+        g.stamp = T("Stand %@", Fmt.time(Date()))
+        return g
+    }
+
+    /// Termine an den eigenen Objekten: `GET /api/sites` liefert Auftraggebern `next`, ohne Namen der Kräfte.
+    private static func clientGlance(_ state: AppState) async -> ShiftGlance? {
+        struct Visit: Decodable { var site: String; var date: String; var startTime: String?; var endTime: String? }
+        struct Answer: Decodable { var next: [Visit]? }
+        guard let res: Answer = try? await state.api.get("api/sites"), !Task.isCancelled else { return nil }
+        let now = Date()
+        let visit = (res.next ?? []).compactMap { v -> (Visit, Date, Date)? in
+            guard let day = Fmt.date(fromDayKey: v.date), let m = ShiftCard.minutes(v.startTime) else { return nil }
+            let at = Calendar.current.startOfDay(for: day).addingTimeInterval(Double(m) * 60)
+            let until = end(v.endTime, after: at)
+            return until > now ? (v, at, until) : nil
+        }
+        .min { $0.1 < $1.1 }
+        guard let (v, at, until) = visit else { return blank(.client, title: T("Nächster Termin"), empty: T("Kein Termin geplant")) }
+        return coming(.client, title: T("Nächster Termin"), site: v.site, hours: [v.startTime, v.endTime].compactMap { $0 }.joined(separator: " – "), at: at, until: until)
     }
 
     private static func apply(_ state: AppState) async {
@@ -88,15 +197,27 @@ enum LockScreen {
     // MARK: „Starten" vom Sperrbildschirm
 
     private static var wanted: String?
+    private static var asked: String?
     static func open(_ url: URL, _ state: AppState) {
+        if let s = SignCode(url.absoluteString) { state.sign = s; return }
         guard url.scheme == "stundello", url.host == "schicht" else { return }
         state.selectedTab = 0
+        // Vom Widget: die App fragt „Schicht starten?", gestartet wird erst mit dem Tipp dort.
+        if url.path == "/los" {
+            asked = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "objekt" }?.value ?? ""
+            resume(state)
+            return
+        }
         guard url.path == "/starten" else { return }
         wanted = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "objekt" }?.value ?? ""
         resume(state)
     }
     /// War die App noch nicht so weit, startet die Schicht, sobald Anmeldung und Objekte da sind.
     static func resume(_ state: AppState) {
+        if let site = asked, state.phase == .signedIn, !state.sites.isEmpty {
+            asked = nil
+            if state.activeShift == nil, let known = state.sites.first(where: { $0.name.lowercased() == site.lowercased() }) { state.startHere(known.name) }
+        }
         guard let site = wanted, state.phase == .signedIn, !state.sites.isEmpty else { return }
         wanted = nil
         guard state.activeShift == nil else { return }

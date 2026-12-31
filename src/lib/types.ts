@@ -50,10 +50,16 @@ export type Workplace = {
   weeklyHours?: number;
 };
 
+/** Die wählbaren Farbwelten der Profilkarte (wie `CardLook` in der iPhone-App). */
+export const CARD_LOOKS = ["himmel", "lagune", "flieder", "koralle", "wiese", "abend"] as const;
+export type CardLook = (typeof CARD_LOOKS)[number];
+
 export type StoredUser = {
   id: string;
   /** Session-Epoche (Abmelde-Widerruf): wird beim Abmelden erhöht. */
   sessionEpoch?: number;
+  /** Vom Betreiber gesperrt (lib/betreiber-daten): keine Sitzung, kein Code, keine KI-Verbindung gilt mehr. */
+  blockedAt?: string;
   /** Live-Standort während der Schicht teilen (Opt-in, Standard AUS). */
   liveLocationOptIn?: boolean;
   /** Wer meinen Standort in der Schicht sieht (lib/location-visibility):
@@ -67,10 +73,6 @@ export type StoredUser = {
   /** Optional seit dem passwortlosen Zugang (11.12.2026) — Altbestand behält seinen Hash, neue Konten haben keinen. */
   passwordHash?: string;
   role: UserRole;
-  /** Selbst gebuchtes Plus, gilt nur für diese Person (lib/tarif: tarifFuer). */
-  eigenerTarif?: "team";
-  /** Stripe-Abo zu `eigenerTarif`. */
-  eigenesAbo?: { customerId?: string; subscriptionId?: string; status?: string; endsAt?: string };
   /**
    * Profilbild aus dem Social-Login (Google liefert eine Bild-URL;
    * Apple liefert keins). Wird bei der Anmeldung übernommen und im
@@ -81,8 +83,12 @@ export type StoredUser = {
   avatarMake?: Record<string, string>;
   /** Das aktuelle Bild ist der gestaltete Avatar und kein Foto. */
   avatarDrawn?: boolean;
+  /** Der erste Avatar aus dem Namen wurde schon einmal gesetzt (lib/avatar/byname). Wer sein Bild danach entfernt, bleibt bei Buchstaben. */
+  avatarAuto?: boolean;
   /** Anbieter, über den dieses Konto angelegt/angemeldet wurde (Social Login). */
   oauthProvider?: "google" | "apple";
+  /** Verweis auf die Apple-Anmeldung der iPhone-App (lib/apple-app), zum Widerrufen beim Löschen. */
+  appleKey?: string;
   /**
    * Herkunft bei der Registrierung (siehe Source). Fehlt sie, wird sie
    * beim ersten Einladungs-Beitritt nachgetragen, wenn der Beitritt
@@ -155,6 +161,8 @@ export type StoredUser = {
   emergencyPhone?: string;
   /** Ein Satz über sich, steht auf der Profilkarte (alle in der Firma sehen ihn). */
   about?: string;
+  /** Farbwelt der eigenen Karte (CARD_LOOKS), alle in der Firma sehen sie. */
+  cardLook?: CardLook;
   /** Aus einer Daten-Übernahme angelegt (Charge) — „importiert, noch nicht eingeladen", bis invitedAt gesetzt ist. */
   importBatchId?: string;
   createdAt: string;
@@ -183,6 +191,8 @@ export type JobSite = {
   city?: string;
   lat: number;
   lng: number;
+  /** Punkt von der Leitung am Objekt gesetzt („Hier bin ich"): gilt als genau, auch ohne Straße (lib/startgate). */
+  pinned?: boolean;
   /** Radius in Metern, innerhalb dessen ein Start als „am Einsatzort" gilt. */
   radiusM: number;
   /**
@@ -227,6 +237,10 @@ export type Company = {
   demo?: boolean;
   /** Standort beim Schichtstart für Angestellte verlangen. Fehlt der Wert, gilt die Pflicht (Stefan, 22.12.2026). */
   locationRequired?: boolean;
+  /** „Start erst nach Unterschrift" (J4, lib/anstellung `startSperre`). Fehlt = aus. */
+  startNachUnterschrift?: boolean;
+  /** Wo eine Schicht starten darf: nur am Objekt, bis 1 km (Standard) oder überall (lib/startgate, Stefan 29.12.2026). */
+  startRule?: "objekt" | "km";
   industry?: string;
   /** Teamgröße aus dem Anlege-Ablauf — optional. */
   teamSize?: string;
@@ -267,9 +281,9 @@ export type Company = {
   ultraJemals?: boolean;
   /** Beim ersten Ultra-Wechsel gesicherter Neukunden-Rabatt in Prozent. */
   ultraRabattProzent?: number;
-  /** Stripe-Abo (lib/billing.ts). Fehlt, solange nichts über Stripe gebucht ist. */
   /** Wunsch-Garantie (lib/garantie.ts): freiwillig, einmalig bezahlt, endet von selbst. `belege` sind verbuchte Kassen-Vorgänge. */
   garantie?: { seit: string; bis: string; belege?: string[]; hinweisAm?: string };
+  /** Stripe-Abo (lib/billing.ts). Fehlt, solange nichts über Stripe gebucht ist. */
   billing?: { customerId?: string; subscriptionId?: string; status?: string; seats?: number; interval?: "month" | "year"; endsAt?: string };
   /** Kündigung des Abos (Recht/Lebenszyklus, 11.12.2026): Zeitpunkt der
       Kündigung in der App + Wirksamkeitsdatum (Frist: Monatsende).
@@ -364,6 +378,13 @@ export type PayrollSettings = {
   /** Nacht-Fenster als „HH:MM" (lokale Zeit), darf über Mitternacht laufen. */
   nightFrom: string;
   nightTo: string;
+  /**
+   * Frühschicht-Zuschlag (Stefan, 30.12.2026, 14:19). 0 = aus. Im Früh-Fenster zählt nur dieser Zuschlag,
+   * nicht zusätzlich der Nachtzuschlag: eine Minute wird nie doppelt als Nacht und Früh gerechnet.
+   */
+  earlyPct: number;
+  earlyFrom: string;
+  earlyTo: string;
 };
 
 /** Standard-Zuschläge, solange die Firma nichts anderes eingestellt hat. */
@@ -373,6 +394,9 @@ export const DEFAULT_PAYROLL: PayrollSettings = {
   holidayPct: 100,
   nightFrom: "20:00",
   nightTo: "06:00",
+  earlyPct: 0,
+  earlyFrom: "04:00",
+  earlyTo: "06:00",
 };
 
 /** Wirksame Zuschlags-Regeln einer Firma (mit Standards aufgefüllt). */
@@ -390,6 +414,9 @@ export function companyPayroll(
     holidayPct: pct(p?.holidayPct, DEFAULT_PAYROLL.holidayPct),
     nightFrom: time(p?.nightFrom, DEFAULT_PAYROLL.nightFrom),
     nightTo: time(p?.nightTo, DEFAULT_PAYROLL.nightTo),
+    earlyPct: pct(p?.earlyPct, DEFAULT_PAYROLL.earlyPct),
+    earlyFrom: time(p?.earlyFrom, DEFAULT_PAYROLL.earlyFrom),
+    earlyTo: time(p?.earlyTo, DEFAULT_PAYROLL.earlyTo),
   };
 }
 
@@ -401,6 +428,24 @@ export function companyPayroll(
  * 14 Tage) und lassen sich jederzeit widerrufen; Mehrfachnutzung ist
  * möglich (Team-Link), jeder Beitritt wird in `usedBy` festgehalten.
  */
+/* ── Anstellung beim Einladen (J1, 30.12.2026) ─────────────────────────
+   Lohn- und Vertragsinhalt: nie an ein Sprachmodell. */
+export type AnstellungArt = "minijob" | "teilzeit" | "vollzeit" | "werkstudent" | "selbststaendig";
+export type Anstellung = {
+  art: AnstellungArt;
+  stundenJeWoche?: number;
+  stundenlohn?: number;
+  /** YYYY-MM-DD */
+  beginn?: string;
+  befristet: boolean;
+  befristetBis?: string;
+  /** Unterlagen, die die Leitung verlangt (frei benannt). */
+  unterlagen: string[];
+  vonEmail: string;
+  vonName: string;
+  at: string;
+};
+
 export type CompanyInvite = {
   id: string;
   companyId: string;
@@ -703,6 +748,8 @@ export type Shift = {
   note?: string;
   /** Standort-Markierung, wenn ein Start außerhalb des Orts-Radius lag. */
   geoFlag?: GeoFlag;
+  /** Start weiter weg als erlaubt, mit Grund und Freigabe (lib/startgate). Steht für die Leitung an der Schicht. */
+  farStart?: { distanceM?: number; limitM: number; why: string; note?: string; by: string; byName?: string; self?: boolean };
   /** Session-Story: während der Session festgehaltene Momente, dauerhaft gespeichert. */
   story?: StoryMoment[];
   /** Versand-Status des Session-Berichts (PDF aus der Session-Story) an die Gegenseite. */
@@ -743,6 +790,8 @@ export type Shift = {
   offline?: boolean;
   /** Schicht-Abschluss der Arbeitskraft (Zustand + optionaler Kurztext). */
   closeout?: ShiftCloseout;
+  /** Grund, wenn die Schicht viel früher als geplant endete: fertig | abgebrochen | abgeloest | anderes. */
+  earlyReason?: string;
   /**
    * Korrektur-Vorgang (Sicherheits-Runde): Diese Schicht ersetzt für
    * Lohn und Export die freigegebene Schicht mit dieser ID. Das Original
@@ -959,6 +1008,8 @@ export type CompanyDocument = {
   sizeBytes: number;
   siteId?: string;
   siteName?: string;
+  /** Persönliches Dokument (z. B. abgelegter Arbeitsvertrag): sichtbar nur für diese Person und die Leitung. */
+  ownerEmail?: string;
   visibility: DocumentVisibility;
   uploadedBy: string;
   uploadedByName: string;
@@ -1528,6 +1579,7 @@ export type NotificationKind =
   | "game.reward" // Coins/Prämien-Ereignis (an den Mitarbeiter)
   | "contract.deadline" // Kündigungsfrist am Objekt naht (Objekt-Akte, an den Admin)
   | "plan.wish" // Mitarbeiter wünscht sich Plus für die Firma (an die Leitung)
+  | "team.reply" // Persönliche Antwort von Stefan auf eine Meldung (mit seinem Foto)
   | "wish.status" // Antwort oder neuer Stand zu einem Wunsch an Stundello (an die Person)
   | "plan.release" // Plan für einen Zeitraum verteilt (an die Mitarbeitenden)
   | "plan.response" // Zusage/Änderungswunsch zum Plan (an den Admin)
@@ -1542,6 +1594,9 @@ export type NotificationKind =
   | "market.decision" // Zusage, Absage, Auftrag abgesagt (an Selbstständige)
   | "market.message" // Nachricht zu einem Auftrag
   | "note.damage" // Schaden/Mangel gemeldet (an den Admin) bzw. behoben (an den Melder)
+  | "staff.data" // Lohndaten: bitte ergänzen, oder die Leitung hat etwas eingetragen (an die Person, 27.12.2026)
+  | "insurance.due" // Versicherung der Firma läuft bald ab (an die Leitung)
+  | "team.request" // Neue Anfrage oder Supportmeldung (nur Push ans Stundello-Team, /anfragen)
   | "incident.new" // Unfall/Verletzung gemeldet (an die Leitung, 17.12.2026)
   | "incident.status"; // Leitung hat die Unfallmeldung bearbeitet (an die Person)
 
@@ -1561,7 +1616,7 @@ export type AppNotification = {
   ref?:
     | { type: "shift"; id: string; email: string }
     /** Jemand ist dazugekommen: an die Leitung (mine: false) und an die Person selbst. */
-    | { type: "join"; id: string; email: string; mine?: boolean; company?: string }
+    | { type: "join"; id: string; email: string; mine?: boolean; company?: string; site?: string; by?: string; byName?: string; name?: string }
     | { type: "welcome"; id: string; email: string }
     /** Antrag, den die Leitung direkt aus der Nachricht heraus freigeben kann (iPhone: nach rechts wischen). */
     | { type: "time" | "absence" | "swap"; id: string; email: string }
@@ -2000,6 +2055,11 @@ export type Complaint = {
   companyId: string;
   fromEmail: string;
   fromName: string;
+  /** Über das Raum-Schild gemeldet, ohne Konto (fromEmail ist dann leer). */
+  source?: "schild";
+  kind?: string;
+  /** So oft kam dieselbe Meldung am selben Tag noch einmal. */
+  again?: number;
   /** Von der Leitung gemeldet (sonst aus dem Team). */
   fromLead: boolean;
   siteName?: string;

@@ -298,6 +298,7 @@ struct ShiftMapPreview: View {
     /// Straße und Ort aus den Koordinaten, wenn am Objekt keine Adresse steht.
     @State private var found: String?
     @State private var fullscreen = false
+    @State private var bigPosition: MapCameraPosition = .automatic
     @State private var position: MapCameraPosition = .automatic
     @ObservedObject private var live = LiveShare.shared
     @Environment(\.accessibilityReduceMotion) private var still
@@ -357,19 +358,31 @@ struct ShiftMapPreview: View {
 
     @MapContentBuilder private var marks: some MapContent {
         // Der Name steht schon über der Karte, an der Nadel fehlt er deshalb. Während der Fahrt ist die Nadel in der Luft (`flying`).
-        if let c = coordinate, !aloft { Annotation(site?.name ?? "", coordinate: c, anchor: .bottom) { GlassPin(size: live.on ? 34 : 46) }.annotationTitles(.hidden) }
+        if let c = coordinate, !aloft { Annotation(site?.name ?? "", coordinate: c, anchor: .bottom) { GlassPin() }.annotationTitles(.hidden) }
         if live.on, stage != .rest || coordinate == nil {
             if !aloft, let h = here { Annotation(T("Du"), coordinate: h.coordinate, anchor: .bottom) { me }.annotationTitles(.hidden) }
         } else if !aloft { UserAnnotation() }
     }
     private var me: some View {
-        GlassPin(size: 54, drop: false) { Avatar(name: state.me?.name ?? "", size: 42, email: state.me?.email, live: false) }
+        GlassPin(size: 46, drop: false) { Avatar(name: state.me?.name ?? "", size: 36, email: state.me?.email, live: false) }
             .background(alignment: .bottom) { LiveHalo(size: 34).scaleEffect(y: 0.5).offset(y: 17) }
     }
 
+    /// Große Karte: oben rechts steht nur das X. „Mein Standort" liegt unten rechts in derselben Glas-Taste, auf derselben Linie wie das X
+    /// (Stefan, 30.12.2026, 02:44: die System-Taste saß schief unter dem X).
     private var bigMap: some View {
-        Map(initialPosition: initial, interactionModes: .all) { marks }
-            .mapControls { MapUserLocationButton(); MapCompass(); MapScaleView() }
+        Map(position: $bigPosition, interactionModes: .all) { marks }
+            .mapControls { MapCompass(); MapScaleView() }
+            .onAppear { bigPosition = initial }
+            .safeAreaInset(edge: .bottom, alignment: .trailing, spacing: 0) {
+                Button {
+                    Haptics.tap()
+                    withAnimation(.schifta) { bigPosition = .userLocation(fallback: .automatic) }
+                } label: { HeadDisc("location.fill") }
+                    .buttonStyle(PressStyle())
+                    .accessibilityLabel(T("Mein Standort"))
+                    .padding(.trailing, 16).padding(.bottom, 12)
+            }
     }
 
     private var smallMap: some View {
@@ -405,7 +418,7 @@ struct ShiftMapPreview: View {
 
     /// Die Nadel in der Luft: sie bleibt in der Mitte stehen, die Karte zieht darunter weg. Beim Aufsetzen laufen Wellen über den Boden.
     private var flying: some View {
-        let up = stage != .land, tall = 54 * PinDrop.ratio
+        let up = stage != .land, tall = 46 * PinDrop.ratio
         return ZStack {
             Ellipse().fill(.black.opacity(up ? 0.14 : 0.26)).frame(width: up ? 34 : 18, height: up ? 11 : 6).blur(radius: up ? 5 : 2)
             ForEach(0..<3, id: \.self) { i in
@@ -413,10 +426,10 @@ struct ShiftMapPreview: View {
                     .background { Ellipse().stroke(Palette.calm, lineWidth: 2).scaleEffect(up ? 0.2 : 4.2).opacity(up ? 0.9 : 0) }
                     .animation(up ? nil : .easeOut(duration: 1.1).delay(Double(i) * 0.16), value: up)
             }
-            GlassPin(size: 54, drop: false) {
+            GlassPin(size: 46, drop: false) {
                 ZStack {
-                    PinCore(size: 21).opacity(up ? 1 : 0).scaleEffect(up ? 1 : 0.4)
-                    Avatar(name: state.me?.name ?? "", size: 42, email: state.me?.email, live: false).opacity(up ? 0 : 1).scaleEffect(up ? 0.5 : 1)
+                    PinCore(size: 18).opacity(up ? 1 : 0).scaleEffect(up ? 1 : 0.4)
+                    Avatar(name: state.me?.name ?? "", size: 36, email: state.me?.email, live: false).opacity(up ? 0 : 1).scaleEffect(up ? 0.5 : 1)
                 }
             }
             .rotationEffect(.degrees(stage == .fly ? -7 : 0), anchor: .bottom)
@@ -483,20 +496,21 @@ struct ShiftMapPreview: View {
                 Image(systemName: "location.north.fill").font(.mark(12, .bold))
                 Text(T("Route")).font(.pt(14, .bold)).lineLimit(1).fixedSize()
             }
-            .foregroundStyle(Palette.smallKeyGlyph)
+            .foregroundStyle(Palette.ink)
             .padding(.horizontal, 14).frame(height: 36)
-            .background(Palette.smallKey, in: Capsule())
+            .background(Palette.surface, in: Capsule())
             .padding(.vertical, 4).contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        // Karte und Adresse sind EINE Kachel (Stefan, 31.12.2026, 03:36: die Zeile darunter „sieht komisch aus, auch der Abstand"):
+        // unten in der Kachel ein ruhiger Fuß mit Adresse und Route, statt einer losen Zeile unter der Karte.
+        VStack(alignment: .leading, spacing: 0) {
             smallMap
                 .frame(height: live.on ? 230 : 170)
                 .animation(.spring(response: 0.6, dampingFraction: 0.86), value: live.on)
-                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 // Ein Tipp auf die Karte öffnet sie groß. Während der Fahrt zur eigenen Nadel bleibt sie unberührt.
                 .onTapGesture { Haptics.tap(); fullscreen = true }
                 .allowsHitTesting(!aloft)
@@ -514,7 +528,12 @@ struct ShiftMapPreview: View {
                     if let line {
                         // Adresse und Entfernung untereinander, nichts liegt mehr auf der Karte (26.12.2026, 23:22).
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(line).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).minimumScaleFactor(0.85)
+                            // Passt die Adresse nicht in eine Zeile, stehen Straße und Ort untereinander, statt mit „…" zu enden (28.12.2026).
+                            ViewThatFits(in: .horizontal) {
+                                Text(line).lineLimit(1)
+                                VStack(alignment: .leading, spacing: 1) { ForEach(Array(line.components(separatedBy: ", ").enumerated()), id: \.offset) { Text($0.element).lineLimit(1).minimumScaleFactor(0.8) } }
+                            }
+                            .font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
                             if let dist = distance { Text(dist.text).font(.pt(14, .medium)).foregroundStyle(Palette.soft).transition(.opacity) }
                         }
                         .lineLimit(1)
@@ -530,9 +549,11 @@ struct ShiftMapPreview: View {
                         .buttonStyle(PressStyle())
                     }
                 }
-                .padding(.top, 4)
+                .padding(.leading, 16).padding(.trailing, 9).frame(minHeight: 54)
             }
         }
+        .background(Palette.fill)
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .task(id: site?.id ?? "") { if !live.on { position = initial }; await findPlace() }
         .onReceive(state.location.$here) { now in
             guard !aloft else { return }

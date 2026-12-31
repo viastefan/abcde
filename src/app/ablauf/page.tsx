@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import { CtaBand, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
-import Iphone from "@/components/site/Iphone";
-import { SbnFragen, SbnKopf, faqLd } from "@/components/site/SeitenTeile";
-import SiteChat from "@/components/SiteChat";
 import { SITE_URL } from "@/lib/siteurl";
-
+import { Fragen, Karten, Kopf, Seite, Tasten, Teil, seite as s } from "@/components/neu/Seite";
+import Film from "@/components/neu/Film";
+import { Rechnung, Rundgang, Schicht } from "@/components/neu/Szenen";
+import { faqLd } from "@/components/site/SeitenTeile";
 
 export const metadata: Metadata = {
   title: `So funktioniert es — ${BRAND.name}`,
@@ -62,59 +60,22 @@ const FRAGEN: [string, string][] = [
   ["Brauche ich einen Demo-Termin?", "Nein. Stundello startet kostenlos im Browser, ohne Verkaufsgespräch und ohne Wartezeit."],
 ];
 
+/** So funktioniert es (Stefan, 31.12.2026): drei Schritte als Film, danach der Einstieg und die Fragen. */
 export default function AblaufPage() {
   return (
-    <div className={siteScopeClass}>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, faqLd(FRAGEN)]) }} />
-        <div className="sbn">
-          <SbnKopf h1={<>So funktioniert es.</>} text="Drei Schritte: vom ersten Klick am Einsatzort bis zur Rechnung aus den Stunden.">
-            <Link href="/register?von=ablauf" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Kostenlos starten</Link>
-            <Link href="/demo-start" className="sbn-link">Demo ansehen</Link>
-          </SbnKopf>
-
-          <div className="abl">
-            {steps.map((st, i) => (
-              <article key={st.nr} className={`abl-k abl-${st.nr}`}>
-                <div className="abl-tx">
-                  <span className="abl-nr">0{st.nr}</span>
-                  <h2>{st.title}</h2>
-                  <p>{st.text}</p>
-                </div>
-                <div className="abl-bild" aria-hidden>
-                  <i className={`mu mu-${["himmel", "wiese", "sand"][i]}`} />
-                  {i === 0 && <Iphone src="/media/handy/heute.webp?v=8" />}
-                  {i === 1 && <Iphone src="/media/handy/aufgaben.webp?v=8" />}
-                  {i === 2 && (
-                    <div className="abl-doc">
-                      <b>Stundenzettel</b>
-                      {[["Mo", "06:02–10:04"], ["Di", "06:00–09:58"], ["Mi", "06:01–10:02"]].map(([d, z]) => (<span key={d}><em>{d}</em>{z}</span>))}
-                      <i className="abl-doc-pdf">PDF</i>
-                    </div>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
-
-          <section className="sbn-sek sbn-los">
-            <div>
-              <h2>Loslegen statt Demo buchen.</h2>
-              <p>Kein Verkaufsgespräch, keine Wartezeit: Stundello startet kostenlos im Browser.</p>
-            </div>
-            <div className="sbn-acts">
-              <Link href="/register" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Kostenlos starten</Link>
-              <Link href="/demo-start" className="sbn-link">Demo ansehen</Link>
-            </div>
-          </section>
-
-          <SbnFragen titel="Häufige Fragen zum Ablauf." fragen={FRAGEN} />
-        </div>
-        <CtaBand />
-        <SiteFooter />
-      </main>
-      <SiteChat />
-    </div>
+    <Seite ld={[jsonLd, faqLd(FRAGEN)]}>
+      <Kopf h1="So funktioniert es." grau="Drei Schritte." satz="Vom ersten Klick am Einsatzort bis zur Rechnung aus den Stunden." tasten={[["/register?von=ablauf", "Kostenlos starten"], ["/demo-start", "Demo ansehen"]]}>
+        <Film name="Der Ablauf" teile={steps.map((x, i) => ({ k: x.nr, h: x.title, p: x.text, bild: ["morgen", "licht", "tarif-plus"][i], szene: [<Schicht key="a" />, <Rundgang key="b" />, <Rechnung key="c" />][i] }))} />
+      </Kopf>
+      <Teil h="Loslegen statt Demo buchen." hell="Kein Verkaufsgespräch, keine Wartezeit: Stundello startet kostenlos im Browser." grau>
+        <Karten karten={[
+          { z: "home", h: "Firma anlegen", p: "Kostenlos, direkt im Browser, ohne Termin.", href: "/register?von=ablauf" },
+          { z: "objekte", h: "Erstes Objekt eintragen", p: "Adresse und Bereiche genügen für den ersten Einsatz.", href: "/docs" },
+          { z: "team", h: "Team einladen", p: "Per Link oder Code. Der erste Einsatz läuft noch am selben Tag.", href: "/docs" },
+        ]} />
+        <div className={s.mitte}><Tasten liste={[["/register", "Kostenlos starten"], ["/demo-start", "Demo ansehen"]]} /></div>
+      </Teil>
+      <Fragen h="Häufige Fragen zum Ablauf." fragen={FRAGEN} />
+    </Seite>
   );
 }

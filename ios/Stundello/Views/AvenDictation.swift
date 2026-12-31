@@ -194,6 +194,8 @@ struct AvenTalkBox<Lead: View>: View {
     let go: () -> Void
     /// Hört sofort zu, sobald das Feld aufgeht.
     var startsNow = false
+    /// Steckt schon in einem Kasten (Nellos Rückfrage): kein eigener Grund, keine zweite Kugel.
+    var bare = false
     @ViewBuilder let lead: Lead
     @StateObject private var talk = AvenDictation()
 
@@ -212,13 +214,13 @@ struct AvenTalkBox<Lead: View>: View {
                 }
                 Button { withAnimation(.schifta) { talk.stop() }; go() } label: {
                     Group { if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(button).lineLimit(1).minimumScaleFactor(0.92) } }
-                        .font(Typo.strong).foregroundStyle(empty && !busy ? Palette.soft : Palette.keyGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 48).background(empty && !busy ? AnyShapeStyle(Palette.fill) : Palette.key, in: Capsule())
+                        .font(Typo.strong).foregroundStyle(empty && !busy ? Palette.soft : Palette.startGlyph)
+                        .frame(maxWidth: .infinity, minHeight: 48).background(empty && !busy ? AnyShapeStyle(Palette.ink.opacity(0.07)) : AnyShapeStyle(Palette.calm), in: Capsule())
                 }
                 .buttonStyle(PressStyle()).disabled(busy || empty)
             }
         }
-        .padding(18).cardGround()
+        .padding(bare ? 0 : 18).background { if !bare { Color.clear.cardGround() } }
         .onChange(of: talk.on) { _, now in live = now; UIApplication.shared.isIdleTimerDisabled = now }
         .onChange(of: scene) { _, s in if s != .active { talk.stop() } }
         .onDisappear { talk.stop(); UIApplication.shared.isIdleTimerDisabled = false }
@@ -227,21 +229,26 @@ struct AvenTalkBox<Lead: View>: View {
 
     private var writing: some View {
         HStack(alignment: .top, spacing: 12) {
-            Button { speak() } label: {
-                AvenIris(size: 40, mood: busy ? .thinking : .idle).allowsHitTesting(false).frame(width: 44, height: 44).contentShape(Circle())
+            if !bare {
+                Button { speak() } label: {
+                    AvenIris(size: 40, mood: busy ? .thinking : .idle).allowsHitTesting(false).frame(width: 44, height: 44).contentShape(Circle())
+                }
+                .buttonStyle(PressStyle()).disabled(busy).accessibilityLabel(T("Mit Nello sprechen"))
             }
-            .buttonStyle(PressStyle()).disabled(busy).accessibilityLabel(T("Mit Nello sprechen"))
             // Eigener Beispieltext hinter dem Feld: mit dem von Apple steht der Cursor bei
             // mehrzeiligen Feldern über der Schrift. Deshalb auch nie mehr als eine Zeile Mindesthöhe.
             ZStack(alignment: .topLeading) {
                 if text.isEmpty {
-                    Text(hint).foregroundStyle(Palette.faint)
+                    Text(hint).foregroundStyle(bare ? Palette.soft : Palette.faint)
                         .fixedSize(horizontal: false, vertical: true).allowsHitTesting(false).accessibilityHidden(true)
                 }
                 TextField("", text: $text, axis: .vertical).foregroundStyle(Palette.ink).lineLimit(1...6).focused(focus)
                     .accessibilityLabel(hint)
             }
-            .font(Typo.body).padding(.top, 10)
+            .font(Typo.body).padding(.top, bare ? 0 : 10)
+            .padding(.horizontal, bare ? 16 : 0).padding(.vertical, bare ? 13 : 0)
+            // Auf der Karte kräftiger als der übliche Grund, sonst verschwindet das Feld (Stefan, 30.12.2026, 20:19).
+            .background { if bare { RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Palette.ink.opacity(0.07)) } }
             .contentShape(Rectangle()).onTapGesture { focus.wrappedValue = true }
         }
     }

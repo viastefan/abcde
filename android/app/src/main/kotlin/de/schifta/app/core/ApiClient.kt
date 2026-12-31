@@ -35,7 +35,7 @@ import java.util.concurrent.TimeUnit
  * Fehler der API. `message` ist die echte Meldung des Servers (die API
  * antwortet auf Deutsch); bei `status == 0` gab es keine Verbindung.
  */
-class ApiException(val status: Int, val serverMessage: String?, val needName: Boolean = false) :
+class ApiException(val status: Int, val serverMessage: String?, val needName: Boolean = false, val raw: String? = null) :
     Exception(serverMessage ?: "HTTP $status") {
     val isNetwork: Boolean get() = status == 0
     val isUnauthorized: Boolean get() = status == 401
@@ -86,7 +86,8 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
         val message = obj?.get("error")?.let { runCatching { it.jsonPrimitive.contentOrNull }.getOrNull() }
         val needName = obj?.get("needName")?.let { runCatching { it.jsonPrimitive.booleanOrNull }.getOrNull() } == true
         if (status == 401 && !authCall) onSessionLost?.invoke()
-        return ApiException(status, message, needName)
+        // `raw`: die ganze Absage, wenn der Aufrufer ihre Felder selbst liest (Schichtstart: „zu weit weg").
+        return ApiException(status, message, needName, text.take(2000))
     }
 
     private val slow by lazy { http.newBuilder().readTimeout(100, TimeUnit.SECONDS).build() }
@@ -202,15 +203,50 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
 
     suspend fun shifts(): List<Shift> = call(ShiftsResponse.serializer(), "GET", "api/shifts").shifts
 
-    /** POST /api/shifts { label?, geo? } — die Zeit setzt der Server. */
-    suspend fun startShift(label: String?, geo: GeoPoint?): Shift =
+    /**
+     * POST /api/shifts { label?, geo?, far? } — die Zeit setzt der Server.
+     * `far`: eigener Grund der Leitung für einen Start weit weg vom Objekt (Grund, Notiz).
+     */
+    suspend fun startShift(label: String?, geo: GeoPoint?, far: Pair<String, String?>? = null): Shift =
         call(
             ShiftResponse.serializer(), "POST", "api/shifts",
             buildJsonObject {
                 if (!label.isNullOrBlank()) put("label", label)
                 geo(geo)
+                if (far != null) putJsonObject("far") {
+                    put("why", far.first)
+                    far.second?.takeIf { it.isNotBlank() }?.let { put("note", it) }
+                }
             },
         ).shift ?: throw ApiException(-1, null)
+
+    /** Liest die Felder einer Absage beim Schichtstart (409). */
+    fun startRefusal(e: ApiException): StartRefusal? =
+        e.raw?.let { runCatching { json.decodeFromString(StartRefusal.serializer(), it) }.getOrNull() }
+
+    // ── Start weiter weg als erlaubt (/api/shifts/release, lib/startgate) ──
+
+    /** Die eigene letzte Bitte von heute, falls es eine gibt. */
+    suspend fun releaseMine(): StartRelease? = call(StartReleases.serializer(), "GET", "api/shifts/release").mine
+
+    /** Leitung um eine einmalige Freigabe bitten. */
+    suspend fun askRelease(site: String, why: String, note: String?, geo: GeoPoint?) {
+        raw("POST", "api/shifts/release", buildJsonObject {
+            put("site", site)
+            put("why", why)
+            note?.takeIf { it.isNotBlank() }?.let { put("note", it) }
+            geo(geo)
+        })
+    }
+
+    /** Leitung am Objekt: den Punkt des Objekts auf den eigenen Standort setzen. */
+    suspend fun pinSite(site: String, geo: GeoPoint) {
+        raw("PATCH", "api/shifts/release", buildJsonObject {
+            put("site", site)
+            put("pin", true)
+            geo(geo)
+        })
+    }
 
     /** PATCH /api/shifts { id, action: pause | resume } */
     suspend fun shiftAction(id: String, action: String): Shift =

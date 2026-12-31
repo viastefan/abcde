@@ -1,0 +1,136 @@
+/*
+ * Gemeinsame Regeln für die Website (30.12.2026). Eigenes Präfix, nur unter .site-scope, nie mit App-Klassen geteilt.
+ *
+ * .hero-fluss: Kopf und Bühne der Startseite stehen auf EINEM fließenden Grund: oben das helle Papier, in der Mitte ein
+ * dezenter Hauch Rosa, unten unser Blau (#4B9BF0), darüber feine helle Wellenlinien. Das Fenster der Bühne steht direkt
+ * darauf, ohne eigene Karte dahinter. Dunkel hat eine eigene, ruhige Fassung: fast schwarz, unten ein tiefes Blau, das wieder ausläuft.
+ */
+html:not(.dark) .site-scope main .hero-fluss { padding-bottom: clamp(40px, 6vw, 88px); }
+html:not(.dark) .site-scope main .hero-fluss > .hero-rauch { display: none !important; }
+html.dark .site-scope main .hero-fluss { padding-bottom: clamp(40px, 6vw, 88px); }
+html.dark .site-scope main .hero-fluss > .hero-rauch { display: none !important; }
+html.dark .site-scope main .hero-fluss > .fluss-grund {
+  position: absolute !important; z-index: 0 !important; display: block; pointer-events: none; overflow: hidden;
+  inset: -90px 0 0 !important; height: auto !important; -webkit-mask-image: none !important; mask-image: none !important;
+  background:
+    radial-gradient(44% 18% at 24% 58%, rgb(196 132 180 / .1), transparent 72%),
+    radial-gradient(70% 34% at 50% 80%, rgb(75 155 240 / .26), transparent 74%),
+    linear-gradient(180deg, transparent 38%, rgb(75 155 240 / .09) 72%, transparent 100%) !important;
+}
+html.dark .site-scope main .hero-fluss > .fluss-grund::after { content: ""; position: absolute; inset: 0; background: url("/media/fluss-linien.svg") center bottom / 100% 78% no-repeat; opacity: .12; }
+html.dark .site-scope main .hero-fluss .hbn-stage { background: transparent !important; overflow: visible; }
+html.dark .site-scope main .hero-fluss .hbn-stage > .hbn-bg { display: none !important; }
+html:not(.dark) .site-scope main .hero-fluss > .fluss-grund {
+  position: absolute !important; z-index: 0 !important; display: block; pointer-events: none;
+  inset: -90px 0 0 !important; height: auto !important; -webkit-mask-image: none !important; mask-image: none !important; border-radius: 0 0 36px 36px;
+  background:
+    url("/media/fluss-linien.svg") center bottom / 100% 78% no-repeat,
+    radial-gradient(46% 20% at 22% 47%, rgb(246 205 226 / .55), transparent 72%),
+    radial-gradient(40% 16% at 84% 43%, rgb(248 214 230 / .42), transparent 72%),
+    linear-gradient(180deg, #f7f7f7 0%, #f7f7f7 27%, #f1ebf4 40%, #d5e2fb 53%, #96c2f8 68%, #5fa6f2 84%, #4b9bf0 100%) !important;
+}
+html:not(.dark) .site-scope main .hero-fluss .hbn-stage { background: transparent !important; overflow: visible; }
+html:not(.dark) .site-scope main .hero-fluss .hbn-stage > .hbn-bg { display: none !important; }
+@media (max-width: 720px) {
+  html:not(.dark) .site-scope main .hero-fluss > .fluss-grund { border-radius: 0 0 24px 24px; }
+}
+
+/* Für Ihre Branche: ein großer und drei kleine Kästen, jeder für sich (.sg-br). */
+.site-scope .sg-br { --sg-ink: #141414; --sg-mut: #666; --sg-karte: #fff; --sg-linie: rgb(0 0 0 / .06); width: min(1200px, 92vw); margin: 0 auto; padding: var(--sec) 0; color: var(--sg-ink); }
+html.dark .site-scope .sg-br { --sg-ink: #f5f6f8; --sg-mut: rgb(255 255 255 / .66); --sg-karte: rgb(255 255 255 / .06); --sg-linie: rgb(255 255 255 / .1); }
+.site-scope main .sg-br h2 { margin: 0 0 28px; font-size: clamp(30px, 4vw, 48px); line-height: 1.08; letter-spacing: -.035em; color: var(--sg-ink); text-wrap: balance; }
+.site-scope .sg-br-raster { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: repeat(3, minmax(160px, auto)); gap: 16px; }
+.site-scope .sg-br-kasten { min-width: 0; overflow: hidden; border-radius: 16px; background: var(--sg-karte); border: 1px solid var(--sg-linie); color: var(--sg-ink); }
+.site-scope .sg-br-gross { grid-row: 1 / -1; display: flex; flex-direction: column; }
+.site-scope .sg-br-gross img { display: block; flex: 1 1 0; width: 100%; min-height: 260px; object-fit: cover; }
+.site-scope .sg-br-fuss { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px 22px; }
+.site-scope main .sg-br h3 { margin: 0; font-size: 20px; line-height: 1.25; letter-spacing: -.02em; color: var(--sg-ink); }
+.site-scope main .sg-br p { margin: 4px 0 0; font-size: 15px; line-height: 1.45; color: var(--sg-mut); }
+.site-scope .sg-br-taste { display: inline-flex; flex: none; align-items: center; justify-content: center; height: 46px; padding: 0 24px; border-radius: 999px; font-size: 15px; font-weight: 650; }
+.site-scope .sg-br-klein { display: grid; grid-template-columns: 42% minmax(0, 1fr); align-items: stretch; transition: transform .35s cubic-bezier(.32, .72, 0, 1); }
+.site-scope .sg-br-klein:hover { transform: translateY(-2px); }
+.site-scope .sg-br-klein img { display: block; width: 100%; height: 100%; min-height: 0; aspect-ratio: 4 / 3; object-fit: cover; }
+.site-scope .sg-br-klein > span { display: flex; flex-direction: column; justify-content: center; padding: 18px 20px; }
+@media (max-width: 860px) {
+  .site-scope .sg-br-raster { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 12px; }
+  .site-scope .sg-br-gross { grid-row: auto; }
+  .site-scope .sg-br-gross img { flex: none; min-height: 0; height: auto; aspect-ratio: 3 / 2; }
+  .site-scope .sg-br-fuss { padding: 18px; }
+  .site-scope .sg-br-klein { grid-template-columns: 38% minmax(0, 1fr); }
+  .site-scope .sg-br-klein img { aspect-ratio: 1; }
+  .site-scope .sg-br-klein > span { padding: 14px 16px; }
+  .site-scope main .sg-br h3 { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .site-scope .sg-br-klein { transition: none; } .site-scope .sg-br-klein:hover { transform: none; } }
+
+/* Nello unten rechts, nur am Rechner (.sg-nello). Frei, ohne Kreis und Kasten dahinter. */
+.site-scope .sg-nello { display: none; }
+@media (min-width: 1024px) {
+  .site-scope .sg-nello { display: grid; place-items: center; position: fixed; right: 26px; bottom: 26px; z-index: 55; width: 68px; height: 68px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; outline: none; filter: drop-shadow(0 10px 18px rgb(31 92 168 / .32)); animation: sg-schweben 5.5s ease-in-out infinite alternate; }
+  .site-scope .sg-nello > * { transition: transform .35s cubic-bezier(.32, .72, 0, 1); }
+  .site-scope .sg-nello:hover > *, .site-scope .sg-nello:focus-visible > * { transform: scale(1.09); }
+}
+@keyframes sg-schweben { from { transform: translateY(0); } to { transform: translateY(-9px); } }
+@media (prefers-reduced-motion: reduce) { .site-scope .sg-nello { animation: none !important; } .site-scope .sg-nello > * { transition: none; } }
+
+/* Unternehmen: ein großes Bild, Namen und Rollen im Text daneben (.sg-gr). */
+.site-scope .sg-gr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: center; }
+.site-scope .sg-gr-bild { display: block; width: 100%; height: auto; border-radius: 16px; }
+.site-scope .sg-gr-namen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 24px 0 0; padding: 0; list-style: none; }
+.site-scope .sg-gr-namen li { display: flex; flex-direction: column; font-size: 13px; line-height: 18px; color: var(--sx-mut); }
+.site-scope .sg-gr-namen b { margin-bottom: 2px; font-size: 16px; line-height: 22px; font-weight: 620; color: var(--sx-ink); }
+@media (max-width: 860px) {
+  .site-scope .sg-gr { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}
+
+/* Der Store-Hinweis rückt am Rechner neben die Kugel; solange der Chat offen ist, weicht er. */
+@media (min-width: 1024px) {
+  html:not(#_):not(#__):not(#___) .site-scope:has(.sg-nello) .storebar { right: 112px !important; }
+  html:not(#_):not(#__):not(#___) .site-scope:has(.site-chat__panel) .storebar { display: none !important; }
+}
+/* Handy: das Gerät steht ganz auf dem blauen Grund und läuft nicht über die Kante. */
+@media (max-width: 860px) {
+  html:not(.dark) .site-scope main .hero-fluss, html.dark .site-scope main .hero-fluss { padding-bottom: 92px; }
+}
+
+/* Anmeldung, Code-Kästen (M15): Die Ringe liegen innen und die Reihe ist eingerückt, sonst schneidet der Rand den ersten
+   Kasten ab. Fokus in Tinte, nie blau. */
+html body .au-root.au-root .au-otp { padding: 2px 6px; }
+html body .au-root.au-root .au-otp-box.is-filled { box-shadow: inset 0 0 0 2px rgb(18 19 20 / .14) !important; }
+html body .au-root.au-root .au-otp-box.is-caret { box-shadow: inset 0 0 0 2px #141414 !important; }
+html body .au-root.au-root .au-otp.is-error .au-otp-box { box-shadow: inset 0 0 0 2px var(--au-err) !important; }
+html body .au-root.au-root .au-field input:focus { outline: none !important; box-shadow: inset 0 0 0 2px #141414 !important; }
+html.dark body .au-root.au-root .au-otp-box.is-filled { box-shadow: inset 0 0 0 2px rgb(255 255 255 / .18) !important; }
+html.dark body .au-root.au-root .au-otp-box.is-caret, html.dark body .au-root.au-root .au-field input:focus { box-shadow: inset 0 0 0 2px #f4f5f6 !important; }
+
+/* Gebäudereinigung (Stefan, 30.12.2026, 14:35): Kalender groß und mittig im Hero, dahinter nur ein Verlauf; Objektarten ohne Fotos;
+   Fragen über die ganze Breite; überall derselbe Abstand zwischen den Abschnitten. */
+html:not(#_):not(#__):not(#___) .site-scope main .grh { padding: clamp(120px, 12vw, 176px) 0 0 !important; margin: 0 !important; text-align: center; }
+html:not(#_):not(#__):not(#___) .site-scope main .grh h1 { max-width: 16em !important; margin: 0 auto !important; text-align: center !important; }
+html:not(#_):not(#__):not(#___) .site-scope main .grh-stage { width: 100vw; margin: clamp(40px, 5vw, 72px) 0 0 calc(50% - 50vw) !important; padding: clamp(32px, 5vw, 80px) 20px 0 !important; background: linear-gradient(180deg, rgb(75 155 240 / 0) 0%, rgb(75 155 240 / .16) 45%, rgb(75 155 240 / .30) 100%); display: flex; justify-content: center; overflow: hidden; }
+html.dark:not(#_):not(#__):not(#___) .site-scope main .grh-stage { background: linear-gradient(180deg, rgb(75 155 240 / 0) 0%, rgb(75 155 240 / .12) 45%, rgb(75 155 240 / .24) 100%); }
+html:not(#_):not(#__):not(#___) .site-scope main .grh-plan { display: block; width: min(1120px, 100%); margin: 0 !important; border-radius: 18px 18px 0 0; overflow: hidden; box-shadow: 0 0 0 1px rgb(20 20 20 / .06), 0 40px 90px -40px rgb(20 40 80 / .45); }
+html:not(#_):not(#__):not(#___) .site-scope main .grh-plan img { display: block; width: 100% !important; height: auto !important; margin: 0 !important; border-radius: 0 !important; }
+html:not(#_):not(#__):not(#___) .site-scope main .grh-facts { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: clamp(40px, 5vw, 64px) 0 0 !important; padding: 0 !important; text-align: left; }
+html:not(#_):not(#__):not(#___) .site-scope main .grh-facts li { margin: 0 !important; padding: 24px !important; border-radius: 20px; background: var(--flaeche, #fff); font-size: 17px; line-height: 1.45; color: rgb(18 19 20 / .66); }
+html:not(#_):not(#__):not(#___) .site-scope main .grh-facts li b { display: block; margin-bottom: 6px; font-size: 20px; font-weight: 600; color: #121314; }
+html.dark:not(#_):not(#__):not(#___) .site-scope main .grh-facts li { background: rgb(255 255 255 / .06); color: rgb(244 245 246 / .7); }
+html.dark:not(#_):not(#__):not(#___) .site-scope main .grh-facts li b { color: #f4f5f6; }
+html:not(#_):not(#__):not(#___) .site-scope main .grh-arts ul { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: clamp(28px, 3vw, 44px) 0 0 !important; padding: 0 !important; }
+html:not(#_):not(#__):not(#___) .site-scope main .grh-arts li { margin: 0 !important; padding: 24px !important; border-radius: 20px; background: var(--flaeche, #fff); }
+html:not(#_):not(#__):not(#___) .site-scope main .grh-arts li h3 { margin: 0 0 6px !important; font-size: 20px !important; font-weight: 600 !important; }
+html:not(#_):not(#__):not(#___) .site-scope main .grh-arts li p { margin: 0 !important; font-size: 17px !important; line-height: 1.45 !important; color: rgb(18 19 20 / .66); }
+html.dark:not(#_):not(#__):not(#___) .site-scope main .grh-arts li { background: rgb(255 255 255 / .06); }
+html.dark:not(#_):not(#__):not(#___) .site-scope main .grh-arts li p { color: rgb(244 245 246 / .7); }
+html:not(#_):not(#__):not(#___) .site-scope main .grh-faq { max-width: none !important; width: 100% !important; }
+html:not(#_):not(#__):not(#___) .site-scope main .grh-faq details { max-width: none !important; width: 100% !important; }
+/* Ein Takt für die ganze Seite: jeder Abschnitt hat denselben Abstand nach oben, keiner bringt eigenen mit. */
+html:not(#_):not(#__):not(#___) .site-scope main:has(> .grh) > :is(section, div):not(.grh) { margin-top: clamp(72px, 9vw, 128px) !important; margin-bottom: 0 !important; }
+/* Eigene Luft nur bei Abschnitten ohne Kasten wegnehmen; Kästen (Schild, Auftraggeber) behalten ihren Innenabstand. */
+html:not(#_):not(#__):not(#___) .site-scope main:has(> .grh) > :is(.lv, .gr-day, .gr-blocks, .grh-arts, .gr-law, .gr-faq) { padding-top: 0 !important; padding-bottom: 0 !important; }
+html:not(#_):not(#__):not(#___) .site-scope main:has(> .grh) > :is(section, div):not(.grh) > :is(h2, header):first-child { margin-top: 0 !important; }
+@media (max-width: 760px) {
+  html:not(#_):not(#__):not(#___) .site-scope main .grh { padding-top: 104px !important; }
+  html:not(#_):not(#__):not(#___) .site-scope main .grh-facts, html:not(#_):not(#__):not(#___) .site-scope main .grh-arts ul { grid-template-columns: 1fr; }
+  html:not(#_):not(#__):not(#___) .site-scope main .grh-plan { border-radius: 14px 14px 0 0; }
+}

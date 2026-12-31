@@ -1,19 +1,12 @@
-import SiteIcon from "@/components/site/SiteIcon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BRAND } from "@/lib/brand";
-import { SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
-import SiteChat from "@/components/SiteChat";
-import { ALL_DOC_PAGES, DOC_GROUPS, pageSearchText } from "@/lib/docs";
-import DocsKarten from "@/components/site/DocsKarten";
-import DocsAsk from "@/components/site/DocsAsk";
+import { ALL_DOC_PAGES, DOC_GROUPS, pageSearchText, readMinutes } from "@/lib/docs";
 import DocsSearch from "@/components/site/DocsSearch";
-
-const ICO: Record<string, string> = {
-  start: "home", aven: "nello", umzug: "dokumente", alltag: "aufgaben", planung: "kalender",
-  marktplatz: "objekte", betrieb: "team", technik: "schluessel", hilfe: "glocke",
-};
+import { Kopf, Seite, Teil } from "@/components/neu/Seite";
+import { Beitraege, Zeile } from "@/components/neu/Lesen";
+import { Hilfe } from "@/components/neu/NeuDocs";
 
 export function generateStaticParams() {
   return DOC_GROUPS.map((g) => ({ id: g.id }));
@@ -34,12 +27,7 @@ export async function generateMetadata({
   };
 }
 
-/**
- * Kollektions-Seite wie im Hilfe-Center (Stefan, 21.12.2026): große Icon-Kachel
- * (hell: heller Systemton, dunkel: Navy),
- * daneben Titel und ein Satz Beschreibung, darunter die Artikel als ruhige Zeilen
- * (fetter Titel, grauer Teaser, Chevron) — Abstände statt Linien, keine grauen Flächen.
- */
+/** Eine Kollektion der Hilfe im neuen Stil (31.12.2026): ihre Artikel als Karten, darunter die Support-Anfrage. ⌘K öffnet die Suche. */
 export default async function DocsKollektionPage({
   params,
 }: {
@@ -52,26 +40,11 @@ export default async function DocsKollektionPage({
   const index = ALL_DOC_PAGES.map((x) => ({ slug: x.slug, title: x.title, group: x.group.title, intro: x.intro, text: pageSearchText(x) }));
 
   return (
-    <div className={siteScopeClass}>
-      <SiteHeader />
-      <main className="dn-koll">
-        <nav aria-label="Brotkrumen" className="dh-crumb">
-          <Link href="/docs">Hilfe</Link>
-          <span aria-hidden>›</span>
-          <span aria-current="page">{group.title}</span>
-        </nav>
-        <header className="dn-kopf2">
-          <SiteIcon name={ICO[group.id] ?? "home"} size={56} />
-          <h1>{group.title}</h1>
-          <p>{group.blurb}</p>
-        </header>
-        <DocsKarten seiten={ALL_DOC_PAGES.filter((p) => p.group.id === group.id)} />
-
-        <DocsAsk />
-      </main>
-      <DocsSearch index={index} />
-      <SiteFooter />
-      <SiteChat />
-    </div>
+    <Seite schluss={false}>
+      <Kopf h1={group.title} satz={group.blurb} mehr={<Zeile><Link prefetch={false} href="/docs">Hilfe</Link><span>{group.pages.length === 1 ? "1 Artikel" : `${group.pages.length} Artikel`}</span></Zeile>} />
+      <Teil h="Artikel" grau><Beitraege liste={ALL_DOC_PAGES.filter((p) => p.group.id === group.id).map((p) => ({ href: `/docs/${p.slug}`, h: p.title, p: p.intro, bild: p.bild, unter: `${readMinutes(p)} Min. Lesezeit` }))} /></Teil>
+      <Hilfe />
+      <div className="site-scope" style={{ display: "contents" }}><DocsSearch index={index} /></div>
+    </Seite>
   );
 }

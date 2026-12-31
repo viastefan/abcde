@@ -33,6 +33,12 @@ private struct CalItem: Identifiable {
     let member: CalMember?
 }
 
+/// Eine Karte im Tag: ein Einsatz oder dieselbe Schicht für mehrere.
+private struct CalGroup: Identifiable {
+    let items: [CalItem]
+    var id: String { items[0].id }
+}
+
 private struct AbsencesList: Decodable { var absences: [AbsenceEntry]? }
 
 /// Kalender nativ (Mitarbeit und Leitung): Monat, Woche, Tag. Die Leitung sieht das
@@ -70,7 +76,9 @@ struct CalendarNativeView: View {
         var out: [CalItem] = []
         if isLead {
             for m in members where filter == nil || m.email.lowercased() == filter {
-                for e in m.entries ?? [] { out.append(CalItem(id: m.id + e.id, entry: e, member: m)) }
+                // Der Einsatz gehört der Person, nicht der Leitung: ohne ihre Adresse sucht der Server bei der Leitung
+                // und meldet „Diesen Einsatz gibt es nicht mehr" (Stefan, 30.12.2026, 05:02).
+                for e in m.entries ?? [] { var own = e; if own.userEmail == nil { own.userEmail = m.email }; out.append(CalItem(id: m.id + e.id, entry: own, member: m)) }
             }
         } else {
             for e in state.schedule { out.append(CalItem(id: e.id, entry: e, member: nil)) }
@@ -80,6 +88,26 @@ struct CalendarNativeView: View {
 
     private func items(on key: String) -> [CalItem] {
         items.filter { $0.entry.date == key }.sorted { ($0.entry.startTime ?? "") < ($1.entry.startTime ?? "") }
+    }
+
+    /// Dieselbe Schicht für mehrere (gleicher Tag, gleiches Objekt, gleiche Arbeit, gleiche Zeit) ist EINE Karte mit allen Namen
+    /// (Stefan, 31.12.2026, 02:21: zwei gleiche Karten mit „zu zweit" versteht man nicht).
+    private func cards(on key: String) -> [CalGroup] {
+        var out: [[CalItem]] = []
+        for item in items(on: key) {
+            if let at = out.firstIndex(where: { same($0[0], item) }) { out[at].append(item) } else { out.append([item]) }
+        }
+        return out.map { CalGroup(items: $0) }
+    }
+
+    private func same(_ a: CalItem, _ b: CalItem) -> Bool {
+        guard let m = a.member, let n = b.member, m.id != n.id else { return false }
+        let x = a.entry, y = b.entry
+        if x.request?.status == "offen" || y.request?.status == "offen" { return false }
+        let place = (x.label ?? x.title ?? "").lowercased()
+        if place.isEmpty || place != (y.label ?? y.title ?? "").lowercased() { return false }
+        if x.startTime != y.startTime || x.endTime != y.endTime { return false }
+        return (x.title ?? "") == (y.title ?? "") && (x.note ?? "") == (y.note ?? "") && (x.employerName ?? "") == (y.employerName ?? "")
     }
 
     private func absences(on key: String) -> [AbsenceEntry] {
@@ -126,6 +154,15 @@ struct CalendarNativeView: View {
         }
     }
 
+    /// Beispielsatz mit einem echten Namen und Objekt der Firma.
+    private var planSentence: String? {
+        let me = (state.me?.email ?? "").lowercased()
+        guard let site = state.sites.first?.name else { return nil }
+        let other = members.first { $0.id != me } ?? members.first
+        guard let first = other?.displayName.split(separator: " ").first else { return nil }
+        return T("Plane %@ morgen von 8 bis 12 in %@ ein", String(first), site)
+    }
+
     // MARK: Aufbau
 
     var body: some View {
@@ -141,6 +178,8 @@ struct CalendarNativeView: View {
                     }
                 }
                 .id(mode).transition(.opacity)
+                // Unter dem Plan: ein Satz genügt, Nello plant ein (Stefan, 30.12.2026, 22:05 und 31.12., 00:59: „unter dem Inhalt").
+                if isLead, let say = planSentence { NelloHint(say: say) }
             }
             .animation(.soft, value: mode)
             .padding(.horizontal, Metrics.pagePadding)
@@ -252,7 +291,7 @@ struct CalendarNativeView: View {
 
     private var monthGrid: some View {
         VStack(spacing: 12) {
-            header.padding(.leading, 6).padding(.bottom, 6)
+            header.padding(.bottom, 6)
             HStack(spacing: 0) {
                 ForEach(["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], id: \.self) { d in
                     Text(d).font(.pt(14, .medium)).foregroundStyle(Palette.faint).frame(maxWidth: .infinity)
@@ -302,7 +341,7 @@ struct CalendarNativeView: View {
         // Nur der gewählte Tag trägt eine volle Fläche und der heutige eine zarte; alles andere steht frei.
         .background { if isSel { RoundedRectangle(cornerRadius: 19, style: .continuous).fill(Palette.calm.gradient) } else if away { RoundedRectangle(cornerRadius: 19, style: .continuous).fill(Palette.danger.opacity(0.13)) } else if one != nil { RoundedRectangle(cornerRadius: 19, style: .continuous).fill(Palette.calm.opacity(0.18)) } else if isToday { RoundedRectangle(cornerRadius: 19, style: .continuous).fill(Palette.link.opacity(0.12)) } }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Fmt.dayLong(d) + (holidays[k].map { ", " + $0 } ?? "") + (items(on: k).isEmpty ? (done ? ", " + T("Erledigt") : "") : ", " + (items(on: k).count == 1 ? T("1 Einsatz") : T("%d Einsätze", items(on: k).count))))
+        .accessibilityLabel(Fmt.dayLong(d) + (holidays[k].map { ", " + $0 } ?? "") + (items(on: k).isEmpty ? (done ? ", " + T("Erledigt") : "") : ", " + (cards(on: k).count == 1 ? T("1 Einsatz") : T("%d Einsätze", cards(on: k).count))))
         .accessibilityAddTraits(isSel ? [.isButton, .isSelected] : .isButton)
         .contentShape(Rectangle())
         .onTapGesture { withAnimation(.schifta) { selected = d } }
@@ -408,7 +447,8 @@ struct CalendarNativeView: View {
 
     private func dayPill(_ k: String) -> some View {
         let d = Fmt.date(fromDayKey: k) ?? Date()
-        let isSel = cal.isDate(d, inSameDayAs: selected), today = cal.isDateInToday(d), n = items(on: k).count
+        let isSel = cal.isDate(d, inSameDayAs: selected), today = cal.isDateInToday(d), n = cards(on: k).count
+        // Der gewählte Tag bleibt die volle blaue Fläche: darauf steht alles weiß (Stefan, 30.12.2026, 20:27).
         let ink = isSel ? Palette.startGlyph : today ? Palette.calm : Palette.ink
         return Button { Haptics.select(); withAnimation(.schifta) { selected = d } } label: {
             VStack(spacing: 3) {
@@ -465,9 +505,9 @@ struct CalendarNativeView: View {
                 Text(String(Fmt.dayShort(d).prefix(2))).font(.pt(14, .medium)).opacity(0.85)
                 Text("\(cal.component(.day, from: d))").font(.pt(20, .heavy)).tracking(-0.4)
             }
-            .foregroundStyle(today ? Palette.startGlyph : Palette.ink)
+            .foregroundStyle(today ? Palette.pickedInk : Palette.ink)
             .frame(width: 48, height: 56)
-            .background(today ? Palette.calm : Palette.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(today ? Palette.picked : Palette.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .accessibilityElement(children: .ignore).accessibilityLabel(Fmt.dayLong(d))
             VStack(alignment: .leading, spacing: 8) { dayThings(key(d)) }.frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -503,12 +543,16 @@ struct CalendarNativeView: View {
             .padding(8).padding(.trailing, 8)
             .cardGround(20)
         }
-        ForEach(items(on: k)) { row($0) }
+        ForEach(cards(on: k)) { g in
+            if g.items.count > 1 { together(g.items) } else { row(g.items[0]) }
+        }
     }
 
     /// Ein ganzer Tag: oben in einer Zeile, wie viele Einsätze und Stunden es sind, darunter alles der Reihe nach.
     private var dayPage: some View {
         let k = key(selected), list = items(on: k)
+        let shown = cards(on: k).count
+        let people = Set(list.compactMap { $0.member?.id }).count
         let minutes = list.reduce(0) { sum, i in
             guard let a = ShiftCard.minutes(i.entry.startTime), let b = ShiftCard.minutes(i.entry.endTime) else { return sum }
             return sum + (b > a ? b - a : b - a + 1440)
@@ -516,7 +560,8 @@ struct CalendarNativeView: View {
         return VStack(alignment: .leading, spacing: 10) {
             if !list.isEmpty {
                 HStack(spacing: 6) {
-                    Text(list.count == 1 ? T("1 Einsatz") : T("%d Einsätze", list.count)).foregroundStyle(Palette.ink)
+                    Text(shown == 1 ? T("1 Einsatz") : T("%d Einsätze", shown)).foregroundStyle(Palette.ink)
+                    if shown < list.count, people > 1 { Text("· " + T("%d Personen", people)).foregroundStyle(Palette.soft) }
                     if minutes > 0 { Text("· " + ShiftCard.span(minutes)).foregroundStyle(Palette.soft) }
                 }
                 .font(.pt(17, .semibold)).padding(.horizontal, 4)
@@ -534,7 +579,7 @@ struct CalendarNativeView: View {
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
                 Text(cal.isDateInToday(d) ? T("Heute") + ", " + Fmt.dayShort(d) : Fmt.dayLong(d)).sectionHead().contentTransition(.opacity)
-                if !items(on: k).isEmpty { CountPill(items(on: k).count) }
+                if !items(on: k).isEmpty { CountPill(cards(on: k).count) }
                 Spacer(minLength: 0)
             }
             // An einem freien Feiertag genügt eine Karte: was für ein Tag es ist, und daneben die Taste zum Planen (Stefan, 26.12.2026, 12:37).
@@ -566,17 +611,77 @@ struct CalendarNativeView: View {
         .buttonStyle(PressStyle())
     }
 
+    /// Wer zur selben Zeit im selben Objekt eingeteilt ist: gleicher Tag, gleiches Objekt, die Zeiten überschneiden sich
+    /// (Stefan, 30.12.2026, 21:04: „wenn zwei an einer Schicht arbeiten, dezent kennzeichnen").
+    private func mates(of item: CalItem) -> [CalMember] {
+        guard let me = item.member, let day = item.entry.date else { return [] }
+        let place = (item.entry.label ?? item.entry.title ?? "").lowercased()
+        guard !place.isEmpty, let a = item.entry.startTime, let b = item.entry.endTime else { return [] }
+        return items(on: day).compactMap { other in
+            guard let m = other.member, m.id != me.id, (other.entry.label ?? other.entry.title ?? "").lowercased() == place,
+                  let c = other.entry.startTime, let d = other.entry.endTime, a < d, c < b else { return nil }
+            return m
+        }
+    }
+
+    /// „Volker" oder „Volker, Anna +2".
+    private func with(_ team: [CalMember]) -> String {
+        let all = team.map(\.displayName)
+        let names = team.prefix(2).map { Who.short($0.displayName, $0.email, among: all) }.joined(separator: ", ")
+        return team.count > 2 ? names + " +\(team.count - 2)" : names
+    }
+
+    /// Eine Karte für alle mit derselben Schicht. Jeder Name öffnet den Einsatz dieser Person, ein Tipp daneben den eigenen
+    /// oder den ersten.
+    private func together(_ group: [CalItem]) -> some View {
+        let me = (state.me?.email ?? "").lowercased()
+        let mine = group.first { $0.member?.id == me } ?? group[0]
+        let people = [mine] + group.filter { $0.id != mine.id }
+        return PlanFace(entry: mine.entry) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(people) { one in
+                        if let m = one.member {
+                            Button { Haptics.tap(); detail = .entry(one.entry) } label: {
+                                HStack(spacing: 7) {
+                                    Avatar(name: m.displayName, size: 24, email: m.email)
+                                    Text(Who.shown(m.displayName, m.email)).font(.pt(14, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                                }
+                                .padding(.leading, 4).padding(.trailing, 11).frame(height: 32).background(Palette.fill, in: Capsule())
+                            }
+                            .buttonStyle(PressStyle())
+                        }
+                    }
+                }
+            }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { Haptics.tap(); detail = .entry(mine.entry) }
+    }
+
     private func row(_ item: CalItem) -> some View {
-        Button { detail = .entry(item.entry) } label: {
+        let team = mates(of: item)
+        return Button { detail = .entry(item.entry) } label: {
             // Dieselbe Karte wie in der Liste (Stefan, 26.12.2026, 08:39); hier kommen Person, Firma und offene Anfrage dazu.
             PlanFace(entry: item.entry) {
                 if item.member != nil || item.entry.employerName != nil || item.entry.request?.status == "offen" {
                     HStack(spacing: 8) {
                         if let m = item.member {
                             Avatar(name: m.displayName, size: 24, email: m.email)
-                            Text(m.displayName).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                            Text(Who.shown(m.displayName, m.email)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
                         }
                         if let c = item.entry.employerName { Text(c).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1) }
+                        // Zu zweit oder mehr: die Gesichter der anderen dicht dahinter, dazu ein ruhiges Wort.
+                        if !team.isEmpty {
+                            HStack(spacing: -7) {
+                                ForEach(team.prefix(3)) { m in Avatar(name: m.displayName, size: 24, email: m.email) }
+                            }
+                            .padding(.leading, 2)
+                            // Der Name statt „zu zweit": so steht da, mit wem (Stefan, 31.12.2026, 02:21).
+                            Text(T("mit %@", with(team))).font(.pt(14, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                                .padding(.horizontal, 9).frame(height: 24).background(Palette.picked, in: Capsule())
+                                .accessibilityLabel(T("Gemeinsam mit %@", team.map { Who.shown($0.displayName, $0.email) }.joined(separator: ", ")))
+                        }
                         Spacer(minLength: 0)
                         if item.entry.request?.status == "offen" {
                             Text(item.entry.request?.kind == "absage" ? T("Absage angefragt") : T("Verschieben angefragt")).font(.pt(14, .semibold)).foregroundStyle(Palette.send).lineLimit(1)
@@ -615,7 +720,7 @@ struct PlanHead<Side: View>: View {
     var body: some View {
         HStack(spacing: 8) {
             // „Februar" dunkel, „2027" leise dahinter.
-            (Text(words.0).foregroundStyle(Palette.ink) + Text(words.1).foregroundStyle(Palette.faint)).font(.pt(19, .semibold)).tracking(-0.3)
+            Text("\(Text(words.0).foregroundStyle(Palette.ink))\(Text(words.1).foregroundStyle(Palette.faint))").font(.pt(19, .semibold)).tracking(-0.3)
                 .lineLimit(1).minimumScaleFactor(0.65).contentTransition(.opacity).frame(minHeight: 44).accessibilityAddTraits(.isHeader)
             Spacer(minLength: 4)
             side.layoutPriority(1)
@@ -666,9 +771,13 @@ struct CalendarNewEntrySheet: View {
     @State private var end = Calendar.current.date(bySettingHour: 16, minute: 0, second: 0, of: Date()) ?? Date()
     @State private var busy = false
     @State private var error: String?
+    /// Was der Server zum neuen Einsatz anmerkt: Urlaub, Krankheit oder nicht verfügbar. Eingeplant ist er trotzdem.
+    @State private var hints: [String]
+    private struct Assigned: Decodable { var warnings: [String]? }
 
-    init(date: Date, members: [CalMember], presetSite: String = "", presetWho: String = "", onDone: @escaping () async -> Void) {
+    init(date: Date, members: [CalMember], presetSite: String = "", presetWho: String = "", hints: [String] = [], onDone: @escaping () async -> Void) {
         self.date = date; self.members = members; self.onDone = onDone
+        _hints = State(initialValue: hints)
         _day = State(initialValue: date)
         _site = State(initialValue: presetSite)
         _who = State(initialValue: presetWho)
@@ -676,7 +785,10 @@ struct CalendarNewEntrySheet: View {
 
     private var isLead: Bool { state.lens == .admin }
     private var timeFormat: DateFormatter { let f = DateFormatter(); f.dateFormat = "HH:mm"; return f }
-    private var canSave: Bool { (!isLead || !who.isEmpty) && (!site.isEmpty || !what.trimmingCharacters(in: .whitespaces).isEmpty) }
+    // Ein Einsatz gehört immer zu einem Objekt (Stefan, 30.12.2026, 05:05: „welches Projekt?"). Gibt es Objekte, bleibt die
+    // Taste antippbar und sagt, was fehlt, statt grau zu bleiben.
+    private var needsSite: Bool { !state.sites.isEmpty && site.isEmpty }
+    private var canSave: Bool { (!isLead || !who.isEmpty) && (!state.sites.isEmpty || !what.trimmingCharacters(in: .whitespaces).isEmpty) }
 
     private let presets: [(String, String, String)] = [("Früh", "06:00", "14:00"), ("Tag", "08:00", "16:00"), ("Spät", "14:00", "22:00")]
 
@@ -690,6 +802,7 @@ struct CalendarNewEntrySheet: View {
     }
 
     @State private var open = ""
+    @State private var hearing = false
 
     private var dayStrip: [Date] {
         let c = Calendar.current, today = c.startOfDay(for: Date()), picked = c.startOfDay(for: day)
@@ -702,7 +815,23 @@ struct CalendarNewEntrySheet: View {
     private var missingWhat: Bool { site.isEmpty && what.trimmingCharacters(in: .whitespaces).isEmpty }
 
     var body: some View {
-        FormSheet(title: T("Einsatz planen"), button: T("Einplanen"), ready: canSave, busy: busy, error: error, go: save) {
+        FormSheet(title: T("Einsatz planen"), button: T("Einplanen"), ready: canSave, busy: busy, error: error, quiet: hearing, go: save) {
+            // Sagen statt tippen (Stefan, 30.12.2026, 14:19): „Kerstin morgen von 6 bis 10 in der Praxis" füllt alles darunter.
+            // Was im Blatt schon gewählt ist, fragt Nello nicht noch einmal. Von Hand geht es weiter wie bisher.
+            if isLead {
+                NelloFill(topic: "einsatz", hint: T("Kerstin morgen von 6 bis 10 in der Praxis"), live: $hearing, known: {
+                    var k: [String: Any] = [:]
+                    if let m = members.first(where: { $0.email == who }) { k["who"] = m.name ?? m.email }
+                    if !site.isEmpty { k["siteName"] = site }
+                    return k
+                }) { f in
+                    if let n = f.words("who"), let m = members.first(where: { ($0.name ?? "") == n }) { who = m.email }
+                    if let d = f.words("date").flatMap({ Fmt.date(fromDayKey: $0) }) { day = d }
+                    let s = f.words("startTime") ?? timeFormat.string(from: start), e = f.words("endTime") ?? timeFormat.string(from: end)
+                    apply(s, e)
+                    if let n = f.words("siteName"), state.sites.contains(where: { $0.name == n }) { site = n }
+                }
+            }
             // Alles auf einen Blick statt hinter Zeilen (Stefan, 26.12.2026, 13:32): wer, wann, wo. Die Zeit steht groß in der Farbe des
             // gewählten Objekts, die Angaben sind die Tasten.
             if isLead { part(T("Wer")) { faces } }
@@ -711,6 +840,9 @@ struct CalendarNewEntrySheet: View {
             if !state.sites.isEmpty { part(T("Wo")) { sitePick } }
             FormCard { FormRow(id: "more", symbol: "text.alignleft", title: T("Aufgabe und Notiz"), value: what, missing: missingWhat && state.sites.isEmpty, open: $open) { morePick } }
         }
+        .alert(T("Eingeplant, aber bitte prüfen"), isPresented: Binding(get: { !hints.isEmpty }, set: { if !$0 { hints = [] } })) {
+            Button(T("Verstanden")) { dismiss() }
+        } message: { Text(hints.joined(separator: "\n")) }
         .onAppear { if who.isEmpty { who = members.first(where: { $0.email.lowercased() != state.me?.email.lowercased() })?.email ?? members.first?.email ?? "" } }
     }
 
@@ -721,7 +853,6 @@ struct CalendarNewEntrySheet: View {
                 Spacer(minLength: 8)
                 if !value.isEmpty { Text(value).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).contentTransition(.numericText()) }
             }
-            .padding(.horizontal, 4)
             content()
         }
     }
@@ -745,17 +876,41 @@ struct CalendarNewEntrySheet: View {
                 }
                 clock("end", T("Ende"), end)
             }
+            // Schneller als das Rad (Stefan, 30.12.2026, 14:19): ein Tipp auf eine Zeit zeigt Schritte von 15 Minuten und einer Stunde.
+            if !turning.isEmpty {
+                HStack(spacing: 8) {
+                    ForEach([-60, -15, 15, 60], id: \.self) { step in
+                        Button { Haptics.select(); withAnimation(.schifta) { nudge(step) } } label: {
+                            Text(stepName(step)).font(.fixed(15, .semibold)).foregroundStyle(Palette.ink)
+                                .frame(maxWidth: .infinity, minHeight: 40).background(Palette.wellKey, in: Capsule())
+                        }
+                        .buttonStyle(PressStyle())
+                    }
+                }
+                .transition(.opacity)
+            }
             if !turning.isEmpty {
                 DatePicker("", selection: turning == "start" ? $start : $end, displayedComponents: .hourAndMinute)
                     .datePickerStyle(.wheel).labelsHidden().environment(\.locale, Locale(identifier: "de_DE"))
                     .frame(height: 150).clipped().transition(.opacity)
             }
+            // Die Dauer mit einem Tipp: das Ende rückt, der Beginn bleibt.
+            HStack(spacing: 8) {
+                ForEach([2, 3, 4, 6, 8], id: \.self) { h in
+                    let on = minutes == h * 60
+                    Button { Haptics.select(); withAnimation(.schifta) { end = start.addingTimeInterval(Double(h) * 3600); turning = "" } } label: {
+                        Text(T("%d h", h)).font(.fixed(15, .semibold)).foregroundStyle(on ? Palette.pickedInk : Palette.ink)
+                            .frame(maxWidth: .infinity, minHeight: 40).background(on ? Palette.picked : Palette.wellKey, in: Capsule())
+                    }
+                    .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
             HStack(spacing: 8) {
                 ForEach(presets, id: \.0) { p in
                     let on = isPreset(p)
                     Button { Haptics.select(); withAnimation(.schifta) { apply(p.1, p.2); turning = "" } } label: {
-                        Text(T(p.0)).font(.pt(15, .semibold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
-                            .frame(maxWidth: .infinity, minHeight: 40).background(on ? Palette.calm : Palette.wellKey, in: Capsule())
+                        Text(T(p.0)).font(.pt(15, .semibold)).foregroundStyle(on ? Palette.pickedInk : Palette.ink)
+                            .frame(maxWidth: .infinity, minHeight: 40).background(on ? Palette.picked : Palette.wellKey, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                 }
@@ -764,6 +919,16 @@ struct CalendarNewEntrySheet: View {
         .foregroundStyle(Palette.ink).padding(18)
         .background { SunkGround(tone: site.isEmpty ? nil : SiteIconStore.shared.color(for: site), radius: 28).id(site).transition(.opacity) }
     }
+    /// Die gewählte Zeit um Minuten verschieben. Beim Beginn wandert das Ende mit, damit die Dauer bleibt.
+    private func nudge(_ step: Int) {
+        let by = Double(step) * 60
+        if turning == "start" { start = start.addingTimeInterval(by); end = end.addingTimeInterval(by) } else { end = end.addingTimeInterval(by) }
+    }
+    private func stepName(_ step: Int) -> String {
+        let sign = step < 0 ? "−" : "+"
+        return abs(step) >= 60 ? "\(sign)1 h" : "\(sign)\(abs(step)) min"
+    }
+
     private func clock(_ id: String, _ label: String, _ d: Date) -> some View {
         Button { Haptics.select(); withAnimation(.schifta) { turning = turning == id ? "" : id } } label: {
             Text(timeFormat.string(from: d)).font(.pt(34, .heavy)).tracking(-1).contentTransition(.numericText()).lineLimit(1).fixedSize()
@@ -775,7 +940,7 @@ struct CalendarNewEntrySheet: View {
     private var morePick: some View {
         VStack(spacing: 10) {
             TextField(T("z. B. Grundreinigung"), text: $what).fieldStyle()
-            TextField(T("Notiz"), text: $note, axis: .vertical).lineLimit(1...4).fieldStyle()
+            TextField(T("Notiz"), text: $note, axis: .vertical).lineLimit(2...8).fieldStyle()
             DatePicker(T("Anderer Tag"), selection: $day, displayedComponents: .date).font(Typo.body).foregroundStyle(Palette.ink).padding(.top, 4)
         }
     }
@@ -796,7 +961,7 @@ struct CalendarNewEntrySheet: View {
             .padding(.horizontal, 24)
         }
         .scrollClipDisabled().padding(.horizontal, -24)
-        .sheet(isPresented: $inviting) { InviteSheet().presentationDetents(Metrics.tall).schiftaSheet() }
+        .sheet(isPresented: $inviting) { InviteSheet().schiftaSheet() }
     }
     private var days: some View {
         ScrollViewReader { proxy in
@@ -814,11 +979,11 @@ struct CalendarNewEntrySheet: View {
         let on = Calendar.current.isDate(d, inSameDayAs: day)
         return Button { Haptics.select(); withAnimation(.schifta) { day = d } } label: {
             VStack(spacing: 4) {
-                Text(String(Fmt.dayShort(d).prefix(2))).font(.pt(14, .heavy)).foregroundStyle(on ? Palette.startGlyph.opacity(0.75) : Palette.faint)
-                Text("\(Calendar.current.component(.day, from: d))").font(.pt(21, .heavy)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
+                Text(String(Fmt.dayShort(d).prefix(2))).font(.pt(14, .heavy)).foregroundStyle(on ? Palette.pickedInk.opacity(0.75) : Palette.faint)
+                Text("\(Calendar.current.component(.day, from: d))").font(.pt(21, .heavy)).foregroundStyle(on ? Palette.pickedInk : Palette.ink)
             }
             .frame(width: 58, height: 74)
-            .background(on ? Palette.calm : Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .background(on ? Palette.picked : Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }
@@ -831,23 +996,28 @@ struct CalendarNewEntrySheet: View {
     }
 
     private func save() {
+        if needsSite {
+            if state.sites.count == 1 { site = state.sites[0].name } else { Haptics.notify(.warning); error = T("Für welches Objekt ist der Einsatz?"); return }
+        }
         busy = true; error = nil
         let f = timeFormat
         let title = what.trimmingCharacters(in: .whitespaces).isEmpty ? site : what.trimmingCharacters(in: .whitespaces)
         Task {
             do {
+                var found: [String] = []
                 if isLead {
                     var body: [String: Any] = ["kind": "schedule", "forEmail": who, "title": title, "startTime": f.string(from: start), "endTime": f.string(from: end), "dates": [Fmt.dayKey(day)]]
                     if !site.isEmpty { body["label"] = site }
                     if !note.isEmpty { body["note"] = note }
-                    _ = try await state.api.raw("POST", "api/admin/assign", body: body)
+                    let (data, _) = try await state.api.raw("POST", "api/admin/assign", body: body)
+                    found = (try? JSONDecoder().decode(Assigned.self, from: data))?.warnings ?? []
                 } else {
                     var body: [String: Any] = ["date": Fmt.dayKey(day), "startTime": f.string(from: start), "endTime": f.string(from: end), "title": title]
                     if !site.isEmpty { body["label"] = site }
                     _ = try await state.api.raw("POST", "api/schedule", body: body)
                 }
                 await onDone()
-                dismiss()
+                if found.isEmpty { dismiss() } else { Haptics.tap(); hints = found }
             } catch { self.error = state.handle(error) }
             busy = false
         }

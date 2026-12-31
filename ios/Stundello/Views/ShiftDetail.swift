@@ -24,7 +24,15 @@ struct ShiftDetailSheet: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
     let target: ShiftTarget
-    @State private var confirmEnd = false
+    @State private var ending: Shift?
+    @State private var assigning: ScheduleEntry?
+    /// Eben zugewiesenes Objekt: das Blatt zeigt es sofort.
+    @State private var assigned: String?
+    @State private var askRemove = false
+    /// Höhe des Inhalts: das Blatt eines Einsatzes ist genau so hoch wie nötig.
+    @State private var fit: CGFloat = 560
+    /// Eine Unterseite ist offen, dann gehört ihr die ganze Höhe.
+    @State private var pushed = false
     @StateObject private var info = ShiftInfoModel()
 
     /// Einsatz einer anderen Person: ansehen und entscheiden, aber nicht starten.
@@ -45,7 +53,7 @@ struct ShiftDetailSheet: View {
 
     /// Objektname dieser Schicht.
     private var siteName: String? {
-        if let e = entry { return e.label ?? e.title }
+        if let e = entry { return assigned ?? e.place(state.sites) }
         return active?.label
     }
 
@@ -56,7 +64,7 @@ struct ShiftDetailSheet: View {
     }
 
     private var isLive: Bool {
-        guard let active else { return false }
+        guard let active, !foreign else { return false }
         switch target {
         case .active: return true
         case .idle: return false
@@ -78,13 +86,42 @@ struct ShiftDetailSheet: View {
             .sorted { $0.startAt < $1.startAt }
     }
 
+    /// Tätigkeit des Einsatzes (z. B. „Klos"), wenn sie nicht schon der Objektname ist.
+    private var job: String? {
+        let t = (detailEntry?.title ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return t.isEmpty || t.lowercased() == title.lowercased() ? nil : t
+    }
+
+    /// Was der Server an Aufgaben kennt und die App noch nicht geladen hat.
+    private var serverTasks: [ShiftInfo.Job] {
+        let known = Set(state.tasks.map(\.id))
+        return (info.info?.tasks ?? []).filter { !known.contains($0.id) && !($0.title ?? "").isEmpty }
+    }
+
+    /// Aufgaben zu diesem Einsatz: am selben Objekt, für diese Person oder alle, an dem Tag oder noch offen von früher.
     private var tasksHere: [SchiftaTask] {
-        guard let name = siteName?.lowercased(), !name.isEmpty else { return [] }
-        return state.tasks.filter { ($0.siteName ?? "").lowercased() == name && ($0.date ?? "") <= Fmt.dayKey(Date()) }
+        let name = (siteName ?? "").trimmingCharacters(in: .whitespaces).lowercased()
+        guard !name.isEmpty else { return [] }
+        let day = entry?.date ?? Fmt.dayKey(Date())
+        let mail = (entry?.userEmail ?? state.me?.email ?? "").lowercased()
+        let raw = state.tasks.filter { t in
+            let who = (t.forEmail ?? "").lowercased(), d = t.date ?? ""
+            guard (t.siteName ?? "").trimmingCharacters(in: .whitespaces).lowercased() == name, who.isEmpty || who == mail else { return false }
+            return d == day || (d < day && t.needsWork)
+        }
+        // Wiederkehrendes mit gleichem Titel nur einmal: die neueste.
+        var newest: [String: SchiftaTask] = [:]
+        for t in raw {
+            let k = (t.title ?? "").lowercased()
+            if (newest[k]?.date ?? "") <= (t.date ?? "") { newest[k] = t }
+        }
+        let keep = Set(newest.values.map(\.id))
+        return raw.filter { keep.contains($0.id) }
     }
 
     private var title: String {
         if let name = siteName, !name.isEmpty { return name }
+        if entry != nil { return T("Ohne Objekt") }
         return isLive ? T("Schicht läuft") : T("Heute")
     }
 
@@ -94,15 +131,19 @@ struct ShiftDetailSheet: View {
                 VStack(alignment: .leading, spacing: 18) {
                     // Aufbau (Stefan, 26.12.2026, 10:58: „sieht wirklich alles kacke aus"): oben in einer blauen Karte Objekt, Zeit und Tag,
                     // darunter die eine Taste, dann was man tun kann, der Weg, wer dabei ist und was hier zählt.
-                    header
+                    if let e = entry { entryHeader(e) } else { header }
                     if isLive, let active { liveCard(active) } else if canStart { startCard }
-                    if let e = detailEntry { ShiftActionsBlock(entry: e, live: isLive, model: info) }
+                    if !tasksHere.isEmpty || !serverTasks.isEmpty || (entry != nil && job != nil) { tasksCard }
+                    if let e = detailEntry {
+                        ShiftActionsBlock(entry: e, live: isLive, model: info, hasSite: !(siteName ?? "").isEmpty,
+                                          assign: leads(e) && !state.sites.isEmpty ? { assigning = e } : nil,
+                                          remove: leads(e) && foreign ? { askRemove = true } : nil)
+                    }
                     if site != nil { ShiftMapPreview(site: site, showsDistance: true, onRoute: { if let site { route(site) } }) }
                     if let s = site { toSite(s) }
                     if let i = info.info { ShiftPeopleBlock(info: i) }
-                    if let n = siteName, !n.isEmpty { RoomsSection(site: n, quiet: true); OnSiteSection(site: n, quiet: true) }
+                    if let n = siteName, !n.isEmpty { RoomsSection(site: n, quiet: true, soft: true); OnSiteSection(site: n, quiet: true) }
                     if !foreign, !todayShifts.isEmpty, entry == nil || entry?.date == Fmt.dayKey(Date()) { timesheetCard }
-                    if !tasksHere.isEmpty { tasksCard }
                     if detailEntry == nil { EmployerCard() }
                     if let note = entry?.note, !note.isEmpty {
                         Card(padding: 18) {
@@ -117,6 +158,7 @@ struct ShiftDetailSheet: View {
                 .padding(.horizontal, Metrics.pagePadding)
                 .padding(.top, 6)
                 .padding(.bottom, 40)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fit = $0 }
             }
             .pageBackground()
             .navigationBarTitleDisplayMode(.inline)
@@ -129,16 +171,31 @@ struct ShiftDetailSheet: View {
                     .accessibilityLabel(T("Schließen"))
                 }
             }
+            // Beim Einsatz sitzt das X in der Kopfkarte, sonst stünde darüber ein leerer Kopf (M29).
+            .toolbar(entry != nil ? .hidden : .visible, for: .navigationBar)
             .task(id: detailEntry?.id) { if let e = detailEntry { await info.load(e) } }
             .locationBlockAlert(state)
-            .alert(T("Schicht beenden?"), isPresented: $confirmEnd) {
+            .sheet(item: $ending) { shift in
+                EndShiftSheet(shift: shift, back: true) { reason in
+                    Task { await state.shiftAction("stop", shift: shift, earlyReason: reason); dismiss() }
+                }
+                .environmentObject(state)
+            }
+            .sheet(item: $assigning) { e in
+                AssignSiteSheet(entry: e, back: true) { name in
+                    assigned = name
+                    Task { await info.load(e) }
+                }
+                .environmentObject(state)
+            }
+            .alert(T("Einsatz löschen?"), isPresented: $askRemove) {
                 Button(T("Abbrechen"), role: .cancel) {}
-                Button(T("Beenden"), role: .destructive) { if let a = active { Task { await state.shiftAction("stop", shift: a); dismiss() } } }
+                Button(T("Löschen"), role: .destructive) { if let e = entry { Task { await remove(e) } } }
             } message: {
-                Text(T("Deine Zeit wird gespeichert und an die Leitung gemeldet."))
+                Text(T("%@ bekommt eine Nachricht.", (info.info?.person?.name ?? T("Die Person")).components(separatedBy: " ").first ?? ""))
             }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents(pushed ? [.large] : entry != nil ? [.height(fit + Metrics.gripSpace), .large] : [.medium, .large])
         .schiftaSheet()
     }
 
@@ -148,6 +205,55 @@ struct ShiftDetailSheet: View {
 
     // MARK: Kopf
 
+    /// Leitung und der Einsatz liegt nicht in der Vergangenheit: Objekt zuweisen und löschen.
+    private func leads(_ e: ScheduleEntry) -> Bool { state.lens == .admin && (e.date ?? "") >= Fmt.dayKey(Date()) }
+
+    private func remove(_ e: ScheduleEntry) async {
+        do {
+            _ = try await state.api.raw("POST", "api/admin/assign", body: ["kind": "schedule.delete", "forEmail": e.userEmail ?? "", "entryId": e.id])
+            Haptics.notify(.success)
+            await state.refreshSchedule()
+            state.planTick += 1
+            dismiss()
+        } catch { info.error = state.handle(error) }
+    }
+
+    /// Alles, was die App selbst weiß, steht sofort da, auch wenn der Server den Einsatz nicht kennt (M30):
+    /// Objekt mit Bild, Zeit groß, Person mit Gesicht.
+    private func entryHeader(_ e: ScheduleEntry) -> some View {
+        let mail = e.userEmail ?? state.me?.email ?? ""
+        let member = state.company?.members?.items.first { $0.email.lowercased() == mail.lowercased() }
+        let person = info.info?.person?.name ?? member?.displayName ?? (foreign ? nil : state.me?.name) ?? mail
+        return VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 13) {
+                if let n = siteName, !n.isEmpty { SitePhotoBadge(name: n, size: 64) }
+                Text(title).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
+                Spacer(minLength: 0)
+                Button { Haptics.tap(); dismiss() } label: {
+                    Image(systemName: "xmark").font(.fixed(15, .bold)).foregroundStyle(Palette.ink)
+                        .frame(width: 36, height: 36).background(Palette.wellKey, in: Circle()).frame(width: 44, height: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle()).accessibilityLabel(T("Schließen"))
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(e.timeRange.isEmpty ? T("Ohne Uhrzeit") : e.timeRange)
+                    .font(.pt(34, .heavy)).tracking(-1).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
+                if let day = dayLine {
+                    Text([isLive ? "" : (e.isNow() ? T("Jetzt") : whenLine ?? ""), day].filter { !$0.isEmpty }.joined(separator: ", "))
+                        .font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                }
+            }
+            HStack(spacing: 11) {
+                Avatar(name: person, size: 40, email: mail, url: info.info?.person?.avatarUrl)
+                Text(person).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                Spacer(minLength: 0)
+            }
+        }
+        .padding(20).frame(maxWidth: .infinity, alignment: .leading)
+        .background { SunkGround(tone: (siteName ?? "").isEmpty ? nil : SiteIconStore.shared.color(for: siteName ?? ""), radius: 30) }
+        .accessibilityElement(children: .contain)
+    }
+
     private var header: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 13) {
@@ -155,6 +261,7 @@ struct ShiftDetailSheet: View {
                 VStack(alignment: .leading, spacing: 1) {
                     if !isLive, let when = whenLine { Text(entry?.isNow() == true ? T("Jetzt") : when).font(.pt(14, .semibold)).foregroundStyle(Palette.soft) }
                     Text(title).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
+                    if let job { Text(job).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1) }
                 }
                 Spacer(minLength: 0)
             }
@@ -168,22 +275,9 @@ struct ShiftDetailSheet: View {
                     if let day = dayLine { Text(foreign ? [info.info?.person?.name, day].compactMap { $0 }.joined(separator: ", ") : day).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85) }
                 }
                 Spacer(minLength: 0)
-                // Löschen und Verschieben klein und nur als Zeichen neben der Uhrzeit (Stefan, 26.12.2026, 15:28). Wer dabei ist, steht dann nur weiter unten.
-                if let e = detailEntry, !quick(e).isEmpty {
-                    HStack(spacing: 8) {
-                        ForEach(quick(e)) { a in
-                            let planned = info.info?.planned ?? true
-                            Button { Haptics.tap(); info.error = nil; info.form = a } label: {
-                                Image(systemName: a == .verschieben ? "calendar" : planned ? "calendar.badge.minus" : "trash").font(.fixed(16, .semibold)).foregroundStyle(Palette.ink)
-                                    .frame(width: 38, height: 38).background(Palette.wellKey, in: Circle()).frame(minHeight: 44).contentShape(Rectangle())
-                            }
-                            .buttonStyle(PressStyle()).accessibilityLabel(a.title(planned: planned))
-                        }
-                    }
-                    .transition(.opacity)
-                } else if let crew = info.info?.crew, !crew.isEmpty {
+                if let crew = info.info?.crew, !crew.isEmpty {
                     HStack(spacing: -9) {
-                        ForEach(crew.prefix(3)) { p in Avatar(name: p.name, size: 32, email: p.email, url: p.avatarUrl).overlay(Circle().strokeBorder(Palette.surface, lineWidth: 2)) }
+                        ForEach(crew.prefix(3)) { p in Avatar(name: p.name, size: 32, email: p.email, url: p.avatarUrl) }
                     }
                     .transition(.scale(scale: 0.6).combined(with: .opacity)).accessibilityHidden(true)
                 }
@@ -193,8 +287,6 @@ struct ShiftDetailSheet: View {
         .background { SunkGround(tone: (siteName ?? "").isEmpty ? nil : SiteIconStore.shared.color(for: siteName ?? ""), radius: 30) }
         .accessibilityElement(children: .contain)
     }
-
-    private func quick(_ e: ScheduleEntry) -> [ShiftAction] { info.actions(e, live: isLive).filter { $0 == .absage || $0 == .verschieben } }
 
     /// „Beginnt in 40 Min.", „Heute", „Morgen", „In 3 Tagen", „Vorbei" oder „Erledigt".
     private var whenLine: String? {
@@ -261,7 +353,7 @@ struct ShiftDetailSheet: View {
                             .frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
-                    Button { Haptics.firm(); confirmEnd = true } label: {
+                    Button { Haptics.firm(); ending = state.activeShift } label: {
                         Text(T("Beenden"))
                             .font(Typo.strong).foregroundStyle(Palette.keyGlyph)
                             .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
@@ -270,7 +362,7 @@ struct ShiftDetailSheet: View {
                 }
             }
             if shift.isPaused {
-                Button { Haptics.firm(); confirmEnd = true } label: {
+                Button { Haptics.firm(); ending = state.activeShift } label: {
                     Text(T("Schicht beenden")).font(Typo.strong).foregroundStyle(Palette.ink)
                         .frame(maxWidth: .infinity, minHeight: 46).background(Palette.fill, in: Capsule())
                 }
@@ -293,7 +385,9 @@ struct ShiftDetailSheet: View {
             Button {
                 Haptics.firm()
                 // Die Frage nach Start und Live-Standort stellt „Heute".
-                if let siteName, !siteName.isEmpty { dismiss(); state.startHere(siteName) } else { Task { await state.startShift(label: siteName) } }
+                if let siteName, !siteName.isEmpty { dismiss(); state.startHere(siteName) }
+                else if !state.sites.isEmpty { dismiss(); state.pickSiteAsk = true }
+                else { Task { await state.startShift(label: siteName) } }
             } label: {
                 // Dieselbe Taste wie auf „Heute": Graublau, nicht die Farbe des Objekts (Stefan, 26.12.2026, 06:39).
                 Label(T("Schicht starten"), systemImage: "play.fill")
@@ -310,6 +404,7 @@ struct ShiftDetailSheet: View {
     private func toSite(_ s: JobSite) -> some View {
         NavigationLink {
             ObjectDetailView(row: ObjectRow(id: s.name, name: s.name, address: s.addressLine, imageUrl: SiteIconStore.shared.photos[s.name.lowercased()]))
+                .onAppear { pushed = true }.onDisappear { pushed = false }
         } label: {
             HStack(spacing: 10) {
                 Image("i3d-objekte").resizable().scaledToFit().frame(width: 27, height: 27)
@@ -358,7 +453,7 @@ struct ShiftDetailSheet: View {
                         Text(Fmt.duration(ms: shift.netMs())).font(Typo.body).foregroundStyle(Palette.ink)
                     }
                 }
-                NavigationLink { TimesheetView() } label: {
+                NavigationLink { TimesheetView().onAppear { pushed = true }.onDisappear { pushed = false } } label: {
                     HStack(spacing: 4) {
                         Text(T("Ganzer Stundenzettel"))
                     }
@@ -372,9 +467,19 @@ struct ShiftDetailSheet: View {
     // MARK: Aufgaben am Objekt
 
     private var tasksCard: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            label(T("Aufgaben hier"))
-            ForEach(tasksHere.prefix(6)) { task in TaskRowView(task: task) }
+        VStack(alignment: .leading, spacing: Metrics.headingGap) {
+            SectionTitle(text: T("Aufgaben"))
+            Card(padding: 18) {
+                VStack(alignment: .leading, spacing: 16) {
+                    // Die Tätigkeit des Einsatzes (z. B. „Klos") gehört zu dem, was zu tun ist (L1).
+                    if entry != nil, let job, !tasksHere.contains(where: { ($0.title ?? "").lowercased() == job.lowercased() }), !serverTasks.contains(where: { ($0.title ?? "").lowercased() == job.lowercased() }) {
+                        Text(job).font(Typo.strong).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                    }
+                    ForEach(tasksHere) { task in TaskRowView(task: task, hideSite: true) }
+                    ForEach(serverTasks) { t in Text(t.title ?? "").font(Typo.strong).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
     }
 }

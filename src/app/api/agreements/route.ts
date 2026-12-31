@@ -1,7 +1,8 @@
-import { randomUUID } from "crypto";
+import { createHash, randomUUID } from "crypto";
 import { NextResponse } from "next/server";
-import { addSign, digestOf, hasGaps, listAgreements, paperNote, readAgreement, saveAgreement, signsOf, withoutSignLines, type Agreement, type AgreementSide, type AgreementView } from "@/lib/agreements";
+import { addSign, blanksOf, digestOf, hasGaps, listAgreements, paperNote, readAgreement, saveAgreement, signsOf, withoutSignLines, type Agreement, type AgreementSide, type AgreementView } from "@/lib/agreements";
 import { findUser } from "@/lib/auth";
+import { fileData, fileMeta, isId } from "@/lib/chat-files";
 import { companyMembers, companyOfUser } from "@/lib/company";
 import { notifyUser } from "@/lib/notify";
 import { recordProtocol, type ProtocolKind } from "@/lib/protocol";
@@ -27,7 +28,7 @@ function sideOf(a: Agreement, c: Ctx): AgreementSide | null {
   if (a.person.email === c.me.email.toLowerCase()) return "person";
   return c.lead ? "company" : null;
 }
-const view = async (a: Agreement, mine: AgreementSide): Promise<AgreementView> => ({ ...a, mine, signs: await signsOf(a), gaps: hasGaps(a.text) || undefined, paper: paperNote(a.title, a.text) });
+const view = async (a: Agreement, mine: AgreementSide): Promise<AgreementView> => ({ ...a, mine, signs: await signsOf(a), gaps: hasGaps(a.text) || undefined, blanks: hasGaps(a.text) ? blanksOf(a.text) : undefined, paper: paperNote(a.title, a.text, a.limited) });
 
 /** Alle meine Verträge (Leitung: alle der Firma) und wem ich schicken kann. */
 export async function GET() {
@@ -44,7 +45,11 @@ export async function GET() {
     : [];
   // Für die Apps: Vorlagen mit Firma, der Name kommt beim Wählen dazu ({{person}}).
   const templates = c.lead
-    ? TEMPLATES.map((t) => ({ id: t.id, title: t.title, text: withoutSignLines(fillTemplate(t.body, { ...prefillValues(t, { company: c.company.name }), mitarbeiter: "{{person}}", kunde: "{{person}}" }, t.fields)) }))
+    ? TEMPLATES.map((t) => {
+        const text = withoutSignLines(fillTemplate(t.body, { ...prefillValues(t, { company: c.company.name }), mitarbeiter: "{{person}}", kunde: "{{person}}" }, t.fields));
+        // `blanks` gilt für den Text, in dem {{person}} eine Lücke ist: die App füllt den Namen dort selbst ein.
+        return { id: t.id, title: t.title, text, blanks: blanksOf(text.replaceAll("{{person}}", "________")) };
+      })
     : [];
   return NextResponse.json({ templates, agreements: out, people, lead: c.lead, company: c.company.name });
 }
@@ -65,9 +70,21 @@ export async function POST(req: Request) {
   if (c instanceof Response) return c;
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const title = str(body.title, 140);
-  const text = withoutSignLines(typeof body.text === "string" ? body.text.slice(0, 40_000) : "");
   if (!title) return no("Gib dem Vertrag einen Namen.");
+  let file: Agreement["file"];
+  if (body.fileId !== undefined) {
+    const meta = isId(body.fileId) ? await fileMeta(c.company.id, body.fileId) : null;
+    const data = meta && meta.owner === c.me.email.toLowerCase() && meta.toEmail === "agreement" && meta.type === "application/pdf" ? await fileData(meta) : null;
+    if (!meta || !data) return no("Die Datei kam nicht richtig an.");
+    // Ohne Antwort auf „befristet?" wird nichts zum Unterschreiben verschickt.
+    if (typeof body.limited !== "boolean") return no("Sag erst, ob der Vertrag befristet ist.");
+    file = { id: meta.id, name: meta.name, sha: createHash("sha256").update(data).digest("hex") };
+  }
+  const text = file ? "Der Vertrag liegt als PDF bei." : withoutSignLines(typeof body.text === "string" ? body.text.slice(0, 40_000) : "");
   if (text.length < 20) return no("Der Text ist noch leer.");
+  const siteName = str(body.siteName, 80).toLowerCase();
+  const site = siteName ? (c.company.sites || []).find((s) => s.name.trim().toLowerCase() === siteName) : undefined;
+  if (siteName && !site) return no("Dieses Objekt gibt es nicht.", 404);
   const owner = await findUser(c.company.ownerEmail);
   const boss = { email: c.company.ownerEmail, name: owner?.name || c.company.name };
   let person: Agreement["person"];
@@ -82,6 +99,7 @@ export async function POST(req: Request) {
   const a: Agreement = {
     id: randomUUID(), companyId: c.company.id, companyName: c.company.name, title, text,
     templateId: str(body.templateId, 40) || undefined,
+    siteName: site?.name, file, limited: file && body.limited === true ? true : undefined,
     company: c.lead ? { email: c.me.email.toLowerCase(), name: c.me.name || c.company.name } : boss,
     person, version: 1, from: mine, status: "open",
     steps: [{ at: now, email: c.me.email, name: c.me.name || c.me.email, what: "sent", version: 1, note: str(body.note, 500) || undefined }],
@@ -89,7 +107,7 @@ export async function POST(req: Request) {
   };
   await saveAgreement(a);
   await log(c, a, "agreement.send", `Vertrag geschickt: ${a.title} an ${c.lead ? person.name : a.company.name}`);
-  await tell(c, a, c.lead ? "person" : "company", `${c.me.name || a.companyName} schickt dir einen Vertrag`, `${a.title}. Lies ihn durch und unterschreibe direkt in der App.`);
+  await tell(c, a, c.lead ? "person" : "company", `${c.me.name || a.companyName} schickt dir einen Vertrag`, paperNote(a.title, a.text, a.limited) ? `${a.title}. Er braucht die Unterschrift auf Papier.` : `${a.title}. Lies ihn durch und unterschreibe direkt in der App.`);
   return NextResponse.json({ agreement: await view(a, mine) }, { status: 201 });
 }
 
@@ -101,7 +119,9 @@ export async function PATCH(req: Request) {
   const a = await readAgreement(c.company.id, str(body.id, 40));
   const mine = a ? sideOf(a, c) : null;
   if (!a || !mine) return no("Vertrag nicht gefunden.", 404);
-  if (a.status !== "open") return no("Dieser Vertrag ist schon abgeschlossen.", 409);
+  // Abgelehnt ist nicht Schluss: die Leitung (oder wer geschickt hat) ändert und schickt neu.
+  const again = a.status === "declined" && body.action === "change" && (mine === "company" || a.from === mine);
+  if (a.status !== "open" && !again) return no("Dieser Vertrag ist schon abgeschlossen.", 409);
   if (Number(body.version) !== a.version) return NextResponse.json({ error: "Der Vertrag wurde gerade geändert. Lies die neue Fassung.", agreement: await view(a, mine) }, { status: 409 });
   const other: AgreementSide = mine === "company" ? "person" : "company";
   const name = c.me.name || c.me.email;
@@ -113,6 +133,8 @@ export async function PATCH(req: Request) {
     const image = typeof body.image === "string" ? body.image : "";
     if (!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(image) || image.length < 400 || image.length > 400_000) return no("Unterschreibe bitte im Feld.");
     if (hasGaps(a.text)) return no("Im Text sind noch Lücken. Füllt sie erst aus.", 409);
+    const paper = paperNote(a.title, a.text, a.limited);
+    if (paper) return no(paper, 409);
     if ((await signsOf(a)).some((s) => s.side === mine)) return no("Hier ist schon unterschrieben.", 409);
     const digest = digestOf(a);
     // Erst die Unterschrift ablegen, dann beide neu lesen: so schließt auch
@@ -131,12 +153,14 @@ export async function PATCH(req: Request) {
   } else if (body.action === "change") {
     const text = withoutSignLines(typeof body.text === "string" ? body.text.slice(0, 40_000) : "");
     const note = str(body.note, 500);
+    if (a.file) return no("Scanne den geänderten Vertrag bitte neu.");
     if (text.length < 20) return no("Der Text ist noch leer.");
-    if (text === a.text) return no("Es hat sich noch nichts geändert.");
+    if (text === a.text && !again) return no("Es hat sich noch nichts geändert.");
     a.before = a.text;
     a.text = text;
     a.version += 1;
     a.from = mine;
+    a.status = "open";
     step("changed", note);
     await saveAgreement(a);
     await log(c, a, "agreement.change", `Änderung vorgeschlagen: ${a.title}, Fassung ${a.version}`);

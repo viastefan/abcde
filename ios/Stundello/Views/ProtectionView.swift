@@ -14,7 +14,18 @@ struct ProtectionData: Decodable {
         var byName: String?; var comment: String?; var belowMinimum: Double?
     }
     struct Point: Decodable, Hashable { var code: String; var level: String; var n: Double?; var name: String? }
-    struct Check: Decodable, Hashable { var verdict: String; var points: [Point] }
+    /// `ok` und `texts` kommen seit der Schicht-Bestätigung (30.12.2026) dazu: was der Server zusätzlich gefunden hat
+    /// (Beanstandung, offene Aufgaben, früher beendet), in fertigen Sätzen je Sprache.
+    struct Words: Decodable, Hashable { var findings: [String]?; var sentence: String? }
+    struct Check: Decodable, Hashable {
+        var verdict: String; var points: [Point]; var ok: Bool?; var texts: [String: Words]?
+        /// Sätze der Auffälligkeiten in der Sprache der App, sonst deutsch.
+        var findings: [String] {
+            let lang = String(L10n.shared.localeIdentifier.prefix(2))
+            return (texts?[lang] ?? texts?["de"])?.findings ?? []
+        }
+        var flagged: Bool { ok == false || verdict == "ansehen" || points.contains { $0.level == "hinweis" } }
+    }
     struct Note: Decodable, Hashable { var text: String }
     struct CheckedShift: Decodable, Identifiable, Hashable {
         var id: String; var email: String; var name: String; var startAt: String; var label: String?
@@ -127,6 +138,15 @@ struct ProtectionView: View {
     private var receipts: [ProtectionData.Receipt] { (data?.receipts?.items ?? []).filter { lead || $0.receipt?.ok != true } }
     private var shifts: [ProtectionData.CheckedShift] { data?.shifts?.items ?? [] }
 
+    /// Nur eine blaue Taste auf der Seite: was zuerst eine Antwort braucht.
+    private var mainKey: String {
+        if data?.offer != nil { return "offer" }
+        if !lead, let a = waiting.first { return "aend-" + a.id }
+        if !lead, let r = receipts.first { return "lohn-" + r.month }
+        if !lead, let f = fixes.first { return "korr-" + f.id }
+        return "erklaeren"
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 30) {
@@ -161,8 +181,8 @@ struct ProtectionView: View {
 
     private func pill(_ t: String, filled: Bool, _ go: @escaping () -> Void) -> some View {
         Button(action: go) {
-            Text(t).font(.pt(15, .heavy)).foregroundStyle(filled ? Palette.startGlyph : Palette.ink)
-                .padding(.horizontal, 18).frame(minHeight: 44).background(filled ? Palette.calm : Palette.fill, in: Capsule())
+            Text(t).font(.pt(15, .heavy)).foregroundStyle(filled ? Palette.pickedInk : Palette.ink)
+                .padding(.horizontal, 18).frame(minHeight: 44).background(filled ? Palette.picked : Palette.fill, in: Capsule())
         }.buttonStyle(PressStyle())
     }
 
@@ -188,7 +208,7 @@ struct ProtectionView: View {
                     }
                     Spacer(minLength: 0)
                     if lead { pill(T("Zurückziehen"), filled: false) { post(["action": "withdraw", "id": a.id]) } }
-                    else { pill(T("Ansehen"), filled: true) { answer = a } }
+                    else { pill(T("Ansehen"), filled: mainKey == "aend-" + a.id) { answer = a } }
                 } }
             }
             ForEach(receipts) { receiptCard($0) }
@@ -205,7 +225,7 @@ struct ProtectionView: View {
                     if let t = r.receipt?.text, !t.isEmpty { Text(T("Antwort: %@", t)).font(Typo.small).foregroundStyle(Palette.soft) }
                 }
                 if !lead {
-                    YesNo(yes: r.receipt == nil ? T("Ja, ist da") : T("Jetzt ist er da"), no: r.receipt == nil ? T("Fehlt") : nil, ask: T("Notiz dazu (freiwillig)"), must: false) { ok, text in
+                    YesNo(yes: r.receipt == nil ? T("Ja, ist da") : T("Jetzt ist er da"), no: r.receipt == nil ? T("Fehlt") : nil, ask: T("Notiz dazu (freiwillig)"), must: false, main: mainKey == "lohn-" + r.month) { ok, text in
                         post(["action": "receipt", "month": r.month, "ok": ok, "text": text])
                     }
                 }
@@ -225,7 +245,7 @@ struct ProtectionView: View {
                     if let t = x.answer?.text { Text(T("Antwort: %@", t)).font(.pt(17, .semibold)).foregroundStyle(Palette.ink) }
                 }
                 if !lead {
-                    YesNo(yes: T("Stimmt"), no: T("Stimmt nicht"), ask: T("Was stimmt nicht?"), must: true) { ok, text in
+                    YesNo(yes: T("Stimmt"), no: T("Stimmt nicht"), ask: T("Was stimmt nicht?"), must: true, main: mainKey == "korr-" + x.id) { ok, text in
                         post(["action": "fix", "shiftId": x.id, "ok": ok, "text": text])
                     }
                 }
@@ -333,8 +353,8 @@ struct ProtectionView: View {
                         if let n = s.note { Text(T("Antwort: %@", n.text)).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).padding(.top, 4) }
                     }
                     if !lead && !hints.isEmpty && s.note == nil {
-                        TextField(T("Was war los?"), text: $explain, axis: .vertical).lineLimit(1...3).fieldStyle()
-                        pill(T("Senden"), filled: true) { post(["action": "explain", "shiftId": s.id, "text": explain]) }
+                        TextField(T("Was war los?"), text: $explain, axis: .vertical).lineLimit(2...8).fieldStyle()
+                        pill(T("Senden"), filled: mainKey == "erklaeren") { post(["action": "explain", "shiftId": s.id, "text": explain]) }
                             .disabled(explain.trimmingCharacters(in: .whitespaces).count < 3)
                     }
                 }
@@ -382,28 +402,29 @@ struct YesNo: View {
     let no: String?
     let ask: String
     let must: Bool
+    var main = true
     let go: (Bool, String) -> Void
     @State private var open = false
     @State private var text = ""
 
     private func pill(_ t: String, _ filled: Bool, _ run: @escaping () -> Void) -> some View {
         Button(action: run) {
-            Text(t).font(.pt(15, .heavy)).foregroundStyle(filled ? Palette.startGlyph : Palette.ink)
-                .padding(.horizontal, 18).frame(minHeight: 44).background(filled ? Palette.calm : Palette.fill, in: Capsule())
+            Text(t).font(.pt(15, .heavy)).foregroundStyle(filled ? Palette.pickedInk : Palette.ink)
+                .padding(.horizontal, 18).frame(minHeight: 44).background(filled ? Palette.picked : Palette.fill, in: Capsule())
         }.buttonStyle(PressStyle())
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if open {
-                TextField(ask, text: $text, axis: .vertical).lineLimit(1...3).fieldStyle()
+                TextField(ask, text: $text, axis: .vertical).lineLimit(2...8).fieldStyle()
                 HStack(spacing: 8) {
-                    pill(T("Senden"), true) { go(false, text) }.disabled(must && text.trimmingCharacters(in: .whitespaces).count < 3)
+                    pill(T("Senden"), main) { go(false, text) }.disabled(must && text.trimmingCharacters(in: .whitespaces).count < 3)
                     pill(T("Zurück"), false) { withAnimation(.schifta) { open = false } }
                 }
             } else {
                 HStack(spacing: 8) {
-                    pill(yes, true) { go(true, "") }
+                    pill(yes, main) { go(true, "") }
                     if let no { pill(no, false) { Haptics.select(); withAnimation(.schifta) { open = true } } }
                 }
             }
@@ -448,7 +469,7 @@ struct AmendSheet: View {
                     DatePicker("", selection: $from, displayedComponents: .date).datePickerStyle(.graphical).labelsHidden().tint(Palette.switchOn)
                 }
                 FormRow(id: "why", symbol: "i3d-chat", title: T("Grund"), value: reason, missing: reason.isEmpty, open: $open) {
-                    TextField(T("Zum Beispiel mehr Verantwortung"), text: $reason, axis: .vertical).lineLimit(1...3).fieldStyle()
+                    TextField(T("Zum Beispiel mehr Verantwortung"), text: $reason, axis: .vertical).lineLimit(2...8).fieldStyle()
                 }
             }
         }
@@ -520,7 +541,7 @@ struct AnswerSheet: View {
             if let min = change.belowMinimum {
                 Text(T("Das liegt unter dem gesetzlichen Mindestlohn von %@. Lass dich beraten, bevor du zustimmst.", Money.eur(min))).font(.pt(17, .semibold)).foregroundStyle(Palette.danger)
             }
-            if declining { TextField(T("Warum nicht? (freiwillig)"), text: $why, axis: .vertical).lineLimit(1...3).fieldStyle() }
+            if declining { TextField(T("Warum nicht? (freiwillig)"), text: $why, axis: .vertical).lineLimit(2...8).fieldStyle() }
             else { TextField(T("Zum Zustimmen: %@", name), text: $typed).textContentType(.name).autocorrectionDisabled().fieldStyle() }
             Button { withAnimation(.schifta) { declining.toggle(); error = nil } } label: {
                 Text(declining ? T("Zurück") : T("Ablehnen")).font(Typo.strong).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 44)

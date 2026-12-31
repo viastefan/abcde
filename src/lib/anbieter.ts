@@ -7,6 +7,6 @@ export const PROVIDER = {
   brand: "Forma SI",
   street: "Lindenstraße 15",
   zipCity: "84036 Kumhausen",
-  email: "dirnbergerstefan8@gmail.com",
+  email: "info@stundello.com",
   phone: "0163 7044875",
 } as const;

@@ -51,7 +51,7 @@ Kunden-Berichte erzeugen.
 - \`schifta_chat_send\` — Nachricht an eine Person aus dem Team schicken.
 - \`schifta_rooms_list\`, \`schifta_rooms_set\` — Räume eines Objekts nach Priorität lesen und in einem Satz neu ordnen (nur Leitung, ab Plus).
 - \`schifta_announcement_create\` — Ansage an alle, an Objekte oder Personen, mit Lesebestätigung (nur Leitung).
-- \`schifta_absences_list\` — Abwesenheiten lesen (Urlaub, krank, Sonstiges).
+- \`schifta_absences_list\` — Abwesenheiten lesen (Urlaub oder abwesend, der Grund bleibt in der App).
 - \`schifta_absence_request\` — Urlaub oder Abwesenheit für mich beantragen.
 - \`schifta_correction_create\` — vergessene Arbeitszeit für mich nachtragen.
 - \`schifta_complaint_create\` — Beanstandung melden (etwas ist nicht in Ordnung).

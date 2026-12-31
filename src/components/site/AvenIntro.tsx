@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Iris from "@/components/Iris";
+import Kugel from "@/components/neu/Kugel";
 import BrandLogo, { type BrandId } from "@/components/BrandLogo";
 import { useT } from "@/lib/i18n/client";
 import { splitLead } from "@/lib/splitLead";
@@ -135,7 +135,7 @@ export default function AvenIntro({ titel }: { titel?: string } = {}) {
 
   // Bilder des Films sofort vorladen, damit die Szenen nicht erst weiß sind.
   useEffect(() => {
-    const urls = [...OBJ.map((o) => o.img), "/media/mockups/ki-sagen.webp?v=8", "/media/mockups/ki-pruefen.webp?v=8", "/media/mockups/ki-fertig.webp?v=8"];
+    const urls = [...OBJ.map((o) => o.img), "/media/mockups/ki-sagen.webp?v=11", "/media/mockups/ki-pruefen.webp?v=11", "/media/mockups/ki-fertig.webp?v=11"];
     urls.forEach((u) => { const im = new Image(); im.decoding = "async"; im.src = u; });
   }, []);
 
@@ -205,7 +205,7 @@ export default function AvenIntro({ titel }: { titel?: string } = {}) {
       <div className="av-in">
         <div className={`av-logo av-p${hand}${knall ? " is-knall" : ""}`} style={{ ["--lg" as string]: `${irisGr}px` }} aria-hidden>
           <span className="av-glow" />
-          <span className="av-core"><Iris state={hand >= 5 ? "idle" : hand >= 4 ? "reasoning" : "generating"} size={irisGr} tone="blau" blast={knall} auftakt /></span>
+          <span className="av-core"><Kugel state={hand >= 5 ? "idle" : hand >= 4 ? "reasoning" : "generating"} size={irisGr} tone="blau" blast={knall} auftakt /></span>
         </div>
         <h2 className="av-h">
           <span className={`av-hallo${hand >= 4 ? " is-da" : ""}`}>{titel ? t(titel) : t("site.aven.h1")}</span>
@@ -216,7 +216,7 @@ export default function AvenIntro({ titel }: { titel?: string } = {}) {
         <div className={`afm-stage${szene === 0 || szene === 2 ? " has-ph" : ""}${szene === 1 ? " is-col" : ""}${dir ? (dir > 0 ? " from-r" : " from-l") : ""}`} key={`b${szene}`} onPointerDown={down} onPointerUp={up} onPointerCancel={() => { x0.current = null; }} onWheel={rad} aria-hidden>
           {szene === 0 && (
             <>
-              <span className={`fb-ph${zeige(2) ? " is-on" : ""}`}><img src="/media/mockups/ki-sagen.webp?v=8" alt="" width={300} height={649} draggable={false} /></span>
+              <span className={`fb-ph${zeige(2) ? " is-on" : ""}`}><img src="/media/mockups/ki-sagen.webp?v=11" alt="" width={300} height={649} draggable={false} /></span>
               <div className="fb-chat">
                 <div className="fb-msgs">
                   <div className={`fb fb-me${zeige(2) ? " is-on" : ""}`}>
@@ -261,7 +261,7 @@ export default function AvenIntro({ titel }: { titel?: string } = {}) {
           )}
           {szene === 2 && (
             <>
-              <span className={`fb-ph${zeige(1) ? " is-on" : ""}`}><img src={step >= 3 ? "/media/mockups/ki-fertig.webp?v=8" : "/media/mockups/ki-pruefen.webp?v=8"} alt="" width={300} height={649} draggable={false} /></span>
+              <span className={`fb-ph${zeige(1) ? " is-on" : ""}`}><img src={step >= 3 ? "/media/mockups/ki-fertig.webp?v=11" : "/media/mockups/ki-pruefen.webp?v=11"} alt="" width={300} height={649} draggable={false} /></span>
               <div className="fb-chat">
                 <div className="fb-msgs">
                   <div className={`fb fb-ai fb-wide${zeige(1) ? " is-on" : ""}`}>
@@ -279,7 +279,7 @@ export default function AvenIntro({ titel }: { titel?: string } = {}) {
           {szene === 3 && (
             <div className="fb-orb">
               <div className="fb-orb-cam">
-                <span className="fb-orb-ai"><Iris flow state="generating" size={170} tone="blau" /></span>
+                <span className="fb-orb-ai"><Kugel flow state="generating" size={170} tone="blau" /></span>
                 <div className="fb-orb-ring">
                   {KI.map((k, n) => (
                     <span key={k.id} className="fb-orb-slot" style={{ ["--a" as string]: `${n * 72}deg` }}>

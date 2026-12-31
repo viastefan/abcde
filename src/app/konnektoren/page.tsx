@@ -1,14 +1,10 @@
-import SiteIcon from "@/components/site/SiteIcon";
-import KonLinien from "@/components/site/KonLinien";
-import { SbnKopf, SbnMehr } from "@/components/site/SeitenTeile";
-import SeitenLd from "@/components/site/SeitenLd";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
-import BrandLogo, { BRAND_NAME } from "@/components/BrandLogo";
-import SiteChat from "@/components/SiteChat";
 import { appBaseUrl } from "@/lib/appurl";
+import { Karten, Kopf, Mehr, Seite, Teil, seite as s } from "@/components/neu/Seite";
+import Verbindung from "@/components/neu/Verbindung";
+import Adresse from "@/components/neu/Adresse";
+import SeitenLd from "@/components/site/SeitenLd";
 
 const SITE_URL = appBaseUrl();
 const MCP_URL = `${SITE_URL}/api/mcp`;
@@ -69,98 +65,28 @@ const configSnippet = `{
   }
 }`;
 
+/** Konnektoren im neuen Stil (Stefan, 31.12.2026): eine Szene mit der eigenen KI, drei Schritte samt Adresse zum Kopieren, die acht Werkzeuge, die Regeln. */
 export default function KonnektorenPage() {
   return (
-    <div className={siteScopeClass}>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
-        <SeitenLd pfad="/konnektoren" name="Konnektoren" />
-        <div className="sbn kon">
-          <SbnKopf h1={<>Deine KI. Deine Firma. <span className="mpn-soft">Verbunden.</span></>} text="Stundello spricht MCP, den offenen Standard, mit dem Claude, ChatGPT, Gemini und Muse sicher mit deinen Firmendaten arbeiten. Du verbindest einmal, danach steuerst du Stundello aus deiner KI.">
-            <Link href="/register?von=konnektoren" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Kostenlos starten</Link>
-            <Link href="/ki" className="sbn-link">Mehr zu Nello</Link>
-          </SbnKopf>
-
-          {/* Bühne: die KI-Programme laufen in Stundello zusammen */}
-          <div className="kon-buehne site-keep" aria-hidden>
-            <i className="kon-raster" />
-            <div className="kon-logos">
-              {(["claude", "openai", "meta", "cursor"] as const).map((id) => (
-                <span key={id} className="kon-logo"><BrandLogo id={id} size={30} label={BRAND_NAME[id]} /><b>{BRAND_NAME[id]}</b></span>
-              ))}
-            </div>
-            <span className="kon-linie" />
-            <KonLinien />
-            <span className="kon-mitte">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/favicon-site.svg?v=98" alt="" width={36} height={36} />
-              <b>Stundello</b><small>{MCP_URL}</small>
-            </span>
-          </div>
-
-          <section className="sbn-sek">
-            <h2>Einrichten in drei Schritten.</h2>
-            <div className="sbn-k3">
-              {steps.map((s) => (
-                <article key={s.nr} className="sbn-karte">
-                  <span className="mpn-zahl" aria-hidden>{s.nr}</span>
-                  <h3>{s.title}</h3>
-                  <p>{s.text}</p>
-                </article>
-              ))}
-            </div>
-            <div className="kon-code site-keep">
-              <div className="kon-code-kopf">
-                <b>Deine MCP-Konfiguration</b>
-                <span>Server: {MCP_URL}</span>
-              </div>
-              <pre>{configSnippet}</pre>
-              <p>Für Programme ohne Anmeldung, zum Beispiel Cursor oder Muse: Token in der App unter „KI verbinden“ erzeugen und hier einsetzen.</p>
-            </div>
-          </section>
-
-          <section className="sbn-sek">
-            <h2>Acht Werkzeuge für deine KI.</h2>
-            <p className="kon-p">Kein Vollzugriff, keine Hintertür: Deine KI bekommt genau diese Werkzeuge. Jede Aktion läuft mit deinen Rechten und steht im Protokoll.</p>
-            <div className="sbn-k3 kon-k2">
-              {tools.map((t) => {
-                const [kurz, ...rest] = t.text.split(": ");
-                return (
-                  <article key={t.name} className="sbn-karte">
-                    <code>{t.name}</code>
-                    <h3>{kurz}</h3>
-                    <p>{rest.join(": ")}</p>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
-
-          <section className="sbn-sek">
-            <h2>Deine Regeln. <span className="mpn-soft">Deine Schlüssel.</span></h2>
-            <div className="sbn-k3 kon-zwei">
-              <article className="sbn-karte">
-                <SiteIcon name="schluessel" size={44} />
-                <h3>Eigener KI-Schlüssel (BYOK)</h3>
-                <p>Für den eingebauten Assistenten kannst du in den Einstellungen deinen eigenen Anthropic-Schlüssel hinterlegen. Dann läuft die App-KI über dein Konto. Der Schlüssel wird serverseitig verwahrt und nie im Klartext angezeigt.</p>
-              </article>
-              <article className="sbn-karte">
-                <SiteIcon name="kontrolle" size={44} />
-                <h3>Sicher per Design</h3>
-                <p>Deine KI darf, was du darfst, nicht mehr. Widerruf mit einem Klick in den Einstellungen, ab dann ist die Verbindung getrennt. Jede Werkzeug-Aktion wird protokolliert und ist fälschungssicher verkettet.</p>
-              </article>
-            </div>
-          </section>
-          <SbnMehr links={[["/sicherheit", "Sicherheit und Garantie"], ["/ki", "Nello"], ["/daten", "Wo deine Daten liegen"]]} />
+    <Seite>
+      <SeitenLd pfad="/konnektoren" name="Konnektoren" />
+      <Kopf h1="Deine KI. Deine Firma." grau="Verbunden." satz="Stundello spricht MCP, den offenen Standard, mit dem Claude, ChatGPT, Gemini und Muse sicher mit deinen Firmendaten arbeiten. Du verbindest einmal, danach steuerst du Stundello aus deiner KI." tasten={[["/register?von=konnektoren", "Kostenlos starten"], ["/ki", "Mehr zu Nello"]]}><Verbindung /></Kopf>
+      <Teil h="Einrichten" hell="in drei Schritten." grau>
+        <Karten karten={steps.map((x, i) => ({ z: ["dokumente", "zauber", "freigabe"][i], h: x.title, p: x.text }))} />
+        <Adresse url={MCP_URL} code={configSnippet} />
+      </Teil>
+      <Teil h="Acht Werkzeuge" hell="für deine KI." p="Kein Vollzugriff, keine Hintertür: Deine KI bekommt genau diese Werkzeuge. Jede Aktion läuft mit deinen Rechten und steht im Protokoll.">
+        <div className={s.werkzeuge}>
+          {tools.map((x) => { const [kurz, ...rest] = x.text.split(": "); return <article key={x.name}><h3>{kurz}</h3><p>{rest.join(": ")}</p><code>{x.name}</code></article>; })}
         </div>
-
-        <CtaBand
-          title="Einmal verbinden. Ab dann per Satz steuern."
-          text="Kostenlos starten, Token erstellen, KI verbinden. In wenigen Minuten erledigt."
-        />
-        <SiteFooter />
-      </main>
-      <SiteChat />
-    </div>
+      </Teil>
+      <Teil h="Deine Regeln." hell="Deine Schlüssel." grau>
+        <Karten spalten={2} karten={[
+          { z: "schluessel", h: "Eigener KI-Schlüssel (BYOK)", p: "Für den eingebauten Assistenten kannst du in den Einstellungen deinen eigenen Anthropic-Schlüssel hinterlegen. Dann läuft die App-KI über dein Konto. Der Schlüssel wird serverseitig verwahrt und nie im Klartext angezeigt." },
+          { z: "kontrolle", h: "Sicher per Design", p: "Deine KI darf, was du darfst, nicht mehr. Widerruf mit einem Klick in den Einstellungen, ab dann ist die Verbindung getrennt. Jede Werkzeug-Aktion wird protokolliert und ist fälschungssicher verkettet." },
+        ]} />
+        <Mehr links={[["/sicherheit", "Sicherheit und Garantie"], ["/ki", "Nello"], ["/daten", "Wo deine Daten liegen"]]} />
+      </Teil>
+    </Seite>
   );
 }

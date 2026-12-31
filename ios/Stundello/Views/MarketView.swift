@@ -47,6 +47,7 @@ struct MarketHelper: Decodable, Equatable, Identifiable {
     var years: Int?
     var gear: [String]?
     var langs: [String]?
+    var avatarUrl: String?
     var id: String { key }
 }
 /// Ausfall: Objekt und Zeit stehen schon fest.
@@ -81,6 +82,8 @@ struct MarketBooking: Decodable, Equatable, Identifiable {
     var forLead: MarketRating?
     /// Der Beleg zur Zusage liegt bereit.
     var deal: Bool?
+    /// Einsatztage für denselben Betrieb in 90 Tagen, erst ab dem Hinweis.
+    var bond: Int?
     var id: String { person.email + at }
     var isOn: Bool { status == "angefragt" || status == "bestaetigt" }
 }
@@ -111,6 +114,8 @@ struct MarketGig: Decodable, Equatable, Identifiable {
     var site: String?
     /// Der Betrieb hat mich dafür gefragt.
     var asked: Bool?
+    /// So oft wäre ich mit diesem Auftrag in 90 Tagen bei diesem Betrieb, erst ab dem Hinweis.
+    var bond: Int?
     /// Nur für den Betrieb: wen er gefragt hat.
     var askedKeys: [String]?
     var mine: MarketBooking?
@@ -349,7 +354,7 @@ struct MarketView: View {
             while !Task.isCancelled {
                 await model.load(state)
                 if first { first = false; panel = .profile }
-                try? await Task.sleep(for: .seconds(12))
+                try? await Task.sleep(for: .seconds(45))
             }
         }
         .sheet(item: Binding(get: { openId.map { SheetId(id: $0) } }, set: { openId = $0?.id; if $0 == nil { model.error = nil; model.won = nil } })) { s in
@@ -456,7 +461,7 @@ struct MarketView: View {
             // Niemand in der Nähe ist kein leerer Kasten, sondern der Anfang (Stefan, 26.12.2026, 10:53): die blaue Karte mit dem
             // Stand und darunter in drei Zeilen, wie es weitergeht.
             Button { postNew() } label: {
-                MarketTeaser(lead: true, title: T("Wer kann einspringen?"), text: T("Sag Nello, was fehlt. Wer passt, bekommt sofort Bescheid."), key: T("Nello fragen"))
+                MarketTeaser(lead: true, title: T("Wer übernimmt den Auftrag?"), text: T("Sag Nello, was zu tun ist. Wer passt, bekommt sofort Bescheid."), key: T("Nello fragen"))
             }
             .buttonStyle(PressStyle())
             // Der Weg als eine Linie mit drei Stationen (Stefan, 26.12.2026, 12:18): man sieht, dass eins auf das andere folgt.
@@ -470,14 +475,14 @@ struct MarketView: View {
             .cardGround(26)
         } else {
             VStack(alignment: .leading, spacing: 4) {
-                Text(T("Wer kann einspringen?")).sectionHead()
+                Text(T("Wer übernimmt den Auftrag?")).sectionHead()
                 Text(T("Selbstständige in deiner Nähe. Frag direkt an, sie entscheiden selbst.")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
             }
             .padding(.top, 8)
         }
         let open = (posted ?? []).filter { $0.state == "offen" }
         ForEach(list) { h in
-            HelperCard(person: h, asked: open.contains { $0.askedKeys?.contains(h.key) == true }) {
+            HelperCard(person: h, asked: open.contains { $0.askedKeys?.contains(h.key) == true }, main: h.key == list.first?.key) {
                 model.error = nil; helper = h
                 if open.isEmpty { panel = .post } else { choosing = true }
             }
@@ -504,7 +509,7 @@ struct MarketView: View {
 
     @ViewBuilder private var postList: some View {
         Button { postNew() } label: {
-            MarketTeaser(lead: true, title: T("Heute fehlt jemand?"), text: T("Sag es Nello. Selbstständige in der Nähe sehen den Auftrag sofort."), key: T("Nello fragen"))
+            MarketTeaser(lead: true, title: T("Auftrag zu vergeben?"), text: T("Sag es Nello. Selbstständige in der Nähe sehen den Auftrag sofort."), key: T("Nello fragen"))
         }
         .buttonStyle(PressStyle())
         ForEach(posted ?? []) { g in GigCard(gig: g, fresh: false) { openId = g.id } }
@@ -552,6 +557,7 @@ struct MarketView: View {
 struct HelperCard: View {
     let person: MarketHelper
     var asked = false
+    var main = true
     var go: (() -> Void)? = nil
 
     private var sub: String {
@@ -567,7 +573,7 @@ struct HelperCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 14) {
-                MatchRing(score: person.score, size: go == nil ? 44 : 56)
+                MatchRing(score: person.score, size: go == nil ? 52 : 68, name: person.name, url: person.avatarUrl)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(person.name).font(go == nil ? Typo.strong : .pt(20, .heavy)).foregroundStyle(Palette.ink).lineLimit(1)
                     Text(sub).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
@@ -580,8 +586,8 @@ struct HelperCard: View {
                     WrapRow { ForEach(tags, id: \.self) { t in Text(t).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).padding(.horizontal, 12).frame(minHeight: 34).background(Palette.fill, in: Capsule()) } }
                 }
                 Button { Haptics.tap(); go() } label: {
-                    Text(asked ? T("Angefragt") : T("Anfragen")).font(.pt(17, .heavy)).foregroundStyle(asked ? Palette.ink : Palette.keyGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 48).background(asked ? AnyShapeStyle(Palette.fill) : Palette.key, in: Capsule())
+                    Text(asked ? T("Angefragt") : T("Anfragen")).font(.pt(17, .heavy)).foregroundStyle(asked || !main ? Palette.ink : Palette.keyGlyph)
+                        .frame(maxWidth: .infinity, minHeight: 48).background(asked || !main ? AnyShapeStyle(Palette.fill) : Palette.key, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
             }
@@ -597,6 +603,7 @@ struct MarketCoverBox: View {
     @EnvironmentObject private var state: AppState
     let need: CoverNeed
     let auto: Bool
+    var main = true
     let onDone: () -> Void
     @StateObject private var model = MarketModel()
     @State private var people: [MarketHelper]?
@@ -607,13 +614,13 @@ struct MarketCoverBox: View {
             if let people {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(T("Im Marktplatz")).font(Typo.strong).foregroundStyle(Palette.ink)
-                    Text(people.isEmpty ? T("Auftrag einstellen, wer passt, bekommt Bescheid.") : T("%d in der Nähe könnten einspringen", people.count)).font(Typo.small).foregroundStyle(Palette.soft)
+                    Text(people.isEmpty ? T("Auftrag einstellen, wer passt, bekommt Bescheid.") : T("%d Selbstständige in der Nähe", people.count)).font(Typo.small).foregroundStyle(Palette.soft)
                 }
                 ForEach(people) { HelperCard(person: $0) }
             }
             Button { Haptics.tap(); Task { if people == nil { await find() }; posting = true } } label: {
-                Text((people ?? []).isEmpty ? T("Im Marktplatz suchen") : T("Anfragen")).font(Typo.strong).foregroundStyle(auto ? Palette.startGlyph : Palette.ink)
-                    .frame(maxWidth: .infinity, minHeight: 48).background(auto ? Palette.action : Palette.fill, in: Capsule())
+                Text((people ?? []).isEmpty ? T("Im Marktplatz suchen") : T("Anfragen")).font(Typo.strong).foregroundStyle(auto && main ? Palette.startGlyph : Palette.ink)
+                    .frame(maxWidth: .infinity, minHeight: 48).background(auto && main ? Palette.action : Palette.fill, in: Capsule())
             }
             .buttonStyle(PressStyle())
         }
@@ -641,9 +648,9 @@ struct KindChip: View {
                 if let color { Circle().fill(on ? .white : color).frame(width: 8, height: 8) }
                 Text(title).font(.pt(15, .bold)).lineLimit(1)
             }
-            .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
+            .foregroundStyle(on ? Palette.pickedInk : Palette.ink)
             .padding(.horizontal, 14).frame(minHeight: 38)
-            .background(on ? Palette.calm : Palette.surface, in: Capsule())
+            .background(on ? Palette.picked : Palette.surface, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }

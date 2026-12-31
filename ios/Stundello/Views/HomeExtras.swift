@@ -118,8 +118,12 @@ struct NewsStrip: View {
     @State private var items: [AppNotification] = []
     @State private var hidden: Set<String> = []
     @State private var showAll = false
+    /// Der Stapel ist aufgeklappt.
+    @State private var spread = false
     /// Schichten ohne Auffälligkeit: nur die lassen sich hier mit einem Wisch freigeben.
     @State private var clean: Set<String> = []
+    /// Was an einer beendeten Schicht auffällt, je Schicht der erste Satz der Prüfung.
+    @State private var odd: [String: String] = [:]
     @State private var review = false
     /// Gerade entschieden, aber noch nicht abgeschickt: vier Sekunden lang lässt es sich zurücknehmen.
     private struct Waiting: Equatable { let note: AppNotification; let way: NoteWay }
@@ -182,32 +186,45 @@ struct NewsStrip: View {
         return out
     }
     private func isChat(_ n: AppNotification) -> Bool { n.kind == "chat.message" }
-    /// Höchstens drei Karten, damit „Heute" nicht nach unten rutscht; der Rest liegt als Stapel dahinter.
-    private var visible: [Pack] { Array(packs.prefix(packs.count > 3 ? 2 : 3)) }
+    /// Ab zwei Karten wird gestapelt (Stefan, 30.12.2026, 05:09): vorn die neueste (Dringendes geht vor), der Rest dahinter.
+    private var visible: [Pack] { spread ? packs : Array(packs.prefix(1)) }
+    /// Karten hinter der vordersten. Die Chat-Zeile zählt mit, wenn schon eine Karte davor liegt.
+    private var behind: Int { packs.isEmpty ? 0 : packs.count - 1 + (chatOnly ? 1 : 0) }
     /// Ungelesenes im Chat, zu dem es keinen Hinweis gibt (älter oder schon weggetippt).
-    private var chatOnly: Bool { state.chatUnread > 0 && !items.contains(where: isChat) }
+    private var chatOnly: Bool { state.chatUnread > 0 && state.chatUnread != chatGone && !items.contains(where: isChat) }
+    /// Bei dieser Zahl ungelesener Nachrichten wurde der Streifen weggetippt oder weggewischt. Kommt eine neue dazu, steht er wieder da
+    /// (Stefan, 30.12.2026, 03:02: „auch immer wegklicken oder nach links schieben lassen").
+    @AppStorage("heute-chat-weg") private var chatGone = 0
+    @State private var chatPull: CGFloat = 0
+    private func hideChat() { Haptics.tap(); withAnimation(.schifta) { chatGone = state.chatUnread; chatPull = 0 } }
     private var hasContent: Bool { chatOnly || !packs.isEmpty }
 
     var body: some View {
         VStack(spacing: 8) {
             if let w = waiting { undoBar(w) }
             ForEach(visible) { p in swipeable(p).zIndex(1) }
-            if chatOnly {
+            if chatOnly && (spread || packs.isEmpty) {
                 Button { state.openChat() } label: {
                     row(symbol: "bubble.left.and.bubble.right.fill", tint: Palette.send,
                         title: state.chatUnread == 1 ? T("1 neue Chat-Nachricht") : T("%d neue Chat-Nachrichten", state.chatUnread),
-                        text: nil, urgent: false, dismiss: nil)
+                        text: nil, urgent: false) { hideChat() }
                 }
                 .buttonStyle(PressStyle())
+                .offset(x: chatPull).opacity(1 - min(0.7, Double(-chatPull) / 220))
+                .simultaneousGesture(DragGesture(minimumDistance: 16)
+                    .onChanged { v in if v.translation.width < 0, abs(v.translation.width) > abs(v.translation.height) { chatPull = v.translation.width } }
+                    .onEnded { v in if v.translation.width < -70 { hideChat() } else { withAnimation(.schifta) { chatPull = 0 } } })
+                .transition(.move(edge: .leading).combined(with: .opacity))
             }
-            if packs.count > 3 {
-                stackEdge(packs.count - visible.count)
+            if behind > 0 {
+                if spread { fold } else { stackEdge(behind) }
             }
         }
         .padding(.top, hasContent ? 16 : 0)
         .animation(.spring(response: 0.45, dampingFraction: 0.82), value: packs.map(\.id))
+        .onChange(of: behind) { _, n in if n == 0 { spread = false } }
         .sheet(isPresented: $showAll) { NavigationStack { InboxView(closes: true) } }
-        .sheet(isPresented: $review, onDismiss: { Task { await load() } }) { NavigationStack { ApprovalsView() } }
+        .sheet(isPresented: $review, onDismiss: { Task { await load() } }) { NavigationStack { ApprovalsView(inSheet: true) }.presentationDetents([.fraction(0.66), .large]).presentationDragIndicator(.visible).schiftaSheet() }
         .onDisappear { commit() }
         .task { await load() }
         .onChange(of: state.inboxUnread) { _, _ in Task { await load() } }
@@ -271,12 +288,28 @@ struct NewsStrip: View {
         }
     }
 
-    /// Der Rest liegt als Stapel hinter der letzten Karte, wie Mitteilungen auf dem iPhone. Keine eigene Taste mehr
-    /// (Stefan, 26.12.2026, 20:16: „Alle 6 ansehen stört"); ein Tipp auf die Kante öffnet alle.
+    /// Unter den aufgeklappten Karten: wieder stapeln oder den Eingang öffnen.
+    private var fold: some View {
+        HStack {
+            Button { Haptics.tap(); withAnimation(.schifta) { spread = false } } label: {
+                Text(T("Weniger zeigen")).font(.pt(15, .semibold)).foregroundStyle(Palette.soft).frame(minHeight: 44).contentShape(Rectangle())
+            }
+            Spacer(minLength: 8)
+            Button { Haptics.tap(); showAll = true } label: {
+                Text(T("Eingang")).font(.pt(15, .semibold)).foregroundStyle(Palette.link).frame(minHeight: 44).contentShape(Rectangle())
+            }
+        }
+        .buttonStyle(PressStyle())
+        .padding(.horizontal, 6)
+        .transition(.opacity)
+    }
+
+    /// Der Rest liegt als Stapel hinter der vordersten Karte, wie Mitteilungen auf dem iPhone. Keine eigene Taste mehr
+    /// (Stefan, 26.12.2026, 20:16: „Alle 6 ansehen stört"); ein Tipp auf die Kante klappt alle auf.
     private func stackEdge(_ more: Int) -> some View {
-        Button { Haptics.tap(); showAll = true } label: {
+        Button { Haptics.tap(); withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) { spread = true } } label: {
             ZStack(alignment: .top) {
-                RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.surface.opacity(0.75)).overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Palette.edge, lineWidth: 0.8) }.frame(height: 50).padding(.horizontal, 30).padding(.top, 7)
+                RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.surface.opacity(0.75)).overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Palette.edge, lineWidth: 0.8) }.frame(height: 50).padding(.horizontal, 30).padding(.top, 7).opacity(more > 1 ? 1 : 0)
                 // Weiß mit feiner Kante wie die Karten darüber: grau auf Sand war die Kante nicht zu sehen und die Zahl schwebte.
                 RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.surface)
                     .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Palette.edge, lineWidth: 0.8) }
@@ -288,7 +321,7 @@ struct NewsStrip: View {
         .buttonStyle(PressStyle())
         // Unter die Karte darüber geschoben: 8 Abstand und 24 verdeckt.
         .padding(.top, -32)
-        .accessibilityLabel(T("Alle %d ansehen", packs.count))
+        .accessibilityLabel(T("Alle %d ansehen", more + 1))
         .transition(.opacity)
     }
 
@@ -297,6 +330,11 @@ struct NewsStrip: View {
         return Button { p.all.forEach { dismiss($0) }; state.open(n) } label: {
             if let plan = n.plan { PlanNews(plan: plan, title: n.title ?? "", close: { dismiss(n) }) }
             else if isChat(n) { ChatNews(note: n, count: p.all.count, close: { p.all.forEach { dismiss($0) } }) }
+            // Schicht einer Kraft beendet (Stefan, 30.12.2026, 16:18): mit Gesicht, klar als ihre Schicht, und gleich dabei, ob die Zeit
+            // passt oder warum nicht. Freigeben geht direkt von hier.
+            else if n.kind == "shift.done", n.ref?.type == "time", let id = n.ref?.id {
+                ShiftNews(note: n, fits: clean.contains(id), why: odd[id], approve: { good(p, state.goodWay(n, clean: clean)) }, close: { dismiss(n) })
+            }
             else {
                 let t = tone(n)
                 row(icon: t == .urgent ? nil : InboxView.icon(n.kind), symbol: symbol(t), tint: color(t), title: n.title ?? T("Nachricht"), text: n.body, urgent: t == .urgent) { dismiss(n) }
@@ -341,7 +379,49 @@ struct NewsStrip: View {
         struct Times: Decodable { var times: LossyList<ApprovalsView.Row>? }
         if let r: Times = try? await state.api.get("api/admin/times") {
             clean = Set((r.times?.items ?? []).filter { $0.approval == nil && $0.endAt != nil && $0.own != true && $0.check != nil && $0.hints.isEmpty }.map(\.id))
+            var why: [String: String] = [:]
+            for t in r.times?.items ?? [] where t.approval == nil && t.flagged { why[t.id] = t.check?.findings.first ?? "" }
+            odd = why
         }
+    }
+}
+
+/// Eine Kraft hat ihre Schicht beendet: Gesicht, wer und wie lange, darunter der Stand. Passt die Zeit, steht „Freigeben" da;
+/// fällt etwas auf (z. B. viel früher als geplant), steht der Grund in leichtem Rot und die Taste heißt „Ansehen".
+struct ShiftNews: View {
+    let note: AppNotification
+    let fits: Bool
+    let why: String?
+    let approve: () -> Void
+    let close: () -> Void
+    private var who: String { (note.title ?? "").components(separatedBy: " ").first ?? "" }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .center, spacing: 12) {
+                Avatar(name: who.isEmpty ? T("Team") : who, size: 44, email: note.ref?.email, opens: false, live: false)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(note.title ?? T("Schicht beendet")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
+                    if let b = note.body, !b.isEmpty { Text(b).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading) }
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.trailing, 22)
+            if let why, !why.isEmpty {
+                Text(why).font(.pt(15, .medium)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 14).padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Palette.danger.opacity(0.10), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            }
+            if fits || why != nil {
+                Button { Haptics.tap(); approve() } label: {
+                    Text(fits ? T("Zeit freigeben") : T("Ansehen")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+                        .frame(maxWidth: .infinity, minHeight: 44).background(Palette.fill, in: Capsule()).contentShape(Capsule())
+                }
+                .buttonStyle(PressStyle())
+            }
+        }
+        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+        .cardGround(24)
+        .overlay(alignment: .topTrailing) { NewsClose(action: close) }
     }
 }
 
@@ -478,7 +558,7 @@ private struct NewsFile: View {
     }
 }
 
-private struct NewsClose: View {
+struct NewsClose: View {
     let action: () -> Void
     var body: some View {
         Button(action: action) {
@@ -509,7 +589,7 @@ struct EmployerCard: View {
                 HStack(spacing: 13) {
                     Avatar(name: m.displayName, size: 52, email: m.email, url: m.avatarUrl)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(m.displayName).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink)
+                        Text(Who.shown(m.displayName, m.email)).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink)
                         Text(isMe(m) ? T("Du") : T("Leitung")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
                         if let firm { Text(firm).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
                     }
@@ -639,5 +719,94 @@ struct PlannedDayCard: View {
         }
         .padding(.leading, 10).padding(.trailing, 16).padding(.vertical, 8).contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - Verdienst (`GET /api/timesheet?mine=1`: Stunden mal vereinbarter Stundenlohn, brutto)
+
+/// Netto nur grob (Stefan, 30.12.2026, 03:20). Steuerklasse und Abgaben kennt die App nicht, deshalb steht immer „etwa" dabei.
+/// Gerechnet wird nur hier auf dem Gerät; Lohndaten gehen an kein Sprachmodell.
+enum PayGuess {
+    /// Erst auf true, wenn die Sätze unten von jemand Fachkundigem bestätigt sind.
+    static let confirmed = false
+    /// Ungefährer Netto-Betrag für `amount`, wenn im Monat etwa `monthly` brutto zusammenkommt.
+    static func net(_ amount: Double, monthly: Double) -> Double {
+        // Minijob-Grenze: 603 € (2026), ab 2027 633 €. Darunter fällt meist nur der Rentenanteil von 3,6 % an.
+        let limit: Double = Calendar.current.component(.year, from: Date()) >= 2027 ? 633 : 603
+        let points: [(Double, Double)] = [(limit, 0.036), (1200, 0.13), (2000, 0.21), (3000, 0.28), (4500, 0.33)]
+        var share = points[0].1
+        for (a, b) in zip(points, points.dropFirst()) where monthly > a.0 {
+            share = a.1 + (b.1 - a.1) * min(1, (monthly - a.0) / (b.0 - a.0))
+        }
+        return (amount * (1 - share)).rounded()
+    }
+}
+
+/// „netto etwa 170 €"; ein Tipp erklärt, wie grob das ist.
+struct NetAbout: View {
+    let net: Double
+    @State private var why = false
+    // Die Sätze in PayGuess sind eine Annahme, niemand hat sie bestätigt. Bis dahin zeigt die App kein Netto,
+    // nur das Brutto vom Server: eine falsche Zahl beim Lohn ist schlimmer als keine.
+    var body: some View { if PayGuess.confirmed { shown } }
+    private var shown: some View {
+        Button { Haptics.tap(); why = true } label: {
+            HStack(spacing: 6) {
+                Text(T("netto etwa %@", "\(Int(net))\u{202F}€")).font(.pt(15, .medium))
+                Image(systemName: "info.circle").font(.mark(14, .medium))
+            }
+            .foregroundStyle(Palette.soft).lineLimit(1).frame(minHeight: 32).contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle())
+        .alert(T("Netto nur geschätzt"), isPresented: $why) {
+            Button(T("Verstanden"), role: .cancel) {}
+        } message: {
+            Text(T("Steuerklasse und Abgaben kennt die App nicht. Was ankommt, steht auf deiner Abrechnung."))
+        }
+    }
+}
+
+/// Auf „Heute" nach beendeter Schicht: was sie brutto gebracht hat. Ohne hinterlegten Stundenlohn steht hier nichts.
+struct EarnedTodayCard: View {
+    @EnvironmentObject private var state: AppState
+    @State private var today: Double = 0
+    @State private var month: Double = 0
+
+    private var ended: [Shift] {
+        state.shifts.filter { $0.isDone && ($0.startDate.map { Calendar.current.isDateInToday($0) } ?? false) }
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if state.activeShift == nil, !ended.isEmpty, today > 0 {
+                HStack(alignment: .center, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(T("Heute verdient")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+                        NetAbout(net: PayGuess.net(today, monthly: month))
+                    }
+                    Spacer(minLength: 8)
+                    Text(T("%@ brutto", Fmt.euro(today))).font(.pt(20, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
+                }
+                .padding(.horizontal, 18).padding(.vertical, 12).cardGround(24)
+                .padding(.top, 10)
+                .transition(.opacity)
+            }
+        }
+        // Neu rechnen, sobald eine Schicht beendet ist.
+        .task(id: "\(ended.count)|\(state.activeShift?.id ?? "")") { await load() }
+    }
+
+    private func load() async {
+        guard !ended.isEmpty, state.activeShift == nil else { return }
+        let key = Fmt.dayKey(Date())
+        guard let r: DayRowsResponse = try? await state.api.get("api/timesheet", query: ["from": String(key.prefix(8)) + "01", "to": key, "mine": "1"]) else { return }
+        let done = (r.rows?.items ?? []).filter { $0.status == "done" }
+        let todays = done.filter { r in ended.contains { $0.id == r.id } }.reduce(0) { $0 + ($1.wage ?? 0) }
+        var monthly = done.reduce(0) { $0 + ($1.wage ?? 0) }
+        // Am Monatsanfang ist noch wenig zusammen: dann zählen die letzten Monate als Maß für die Abgaben.
+        if let w: WagesResponse = try? await state.api.get("api/wages", query: ["scope": "mine"]) {
+            monthly = max(monthly, (w.lines?.items ?? []).compactMap(\.amount).max() ?? 0)
+        }
+        withAnimation(.schifta) { today = todays; month = monthly }
     }
 }

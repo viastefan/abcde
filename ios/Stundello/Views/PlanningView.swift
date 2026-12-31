@@ -181,6 +181,7 @@ struct PlanningView: View {
     @State private var week = PlanningView.monday(Date())
     @State private var sheet: Pick?
     @State private var plans = false
+    @State private var cheer = 0
 
     private enum Pick: Identifiable {
         case need, rules
@@ -210,6 +211,20 @@ struct PlanningView: View {
     private var weekSpan: String {
         let end = Calendar.current.date(byAdding: .day, value: 6, to: week) ?? week
         return week.formatted(.dateTime.day().month(.abbreviated)) + " " + T("bis") + " " + end.formatted(.dateTime.day().month(.abbreviated))
+    }
+
+    /// Nur eine blaue Taste: Ausfall zuerst, dann offene Vorschläge, dann der Wochenplan.
+    private var mainKey: String {
+        let today = Fmt.dayKey(Date())
+        if let e = m.live.first(where: { $0.moves.contains { $0.state == "vorschlag" } }) { return "pilot-" + e.id }
+        if state.marketOn {
+            for e in m.live {
+                if let mv = e.moves.first(where: { ($0.entry.date ?? "") >= today && $0.state == "offen" && $0.gigId == nil && $0.entry.startTime != nil && !($0.entry.endTime ?? "").isEmpty }) { return "markt-" + e.id + mv.id }
+            }
+        }
+        guard m.ultra else { return "" }
+        if let row = m.open.first { return "vorschlag-" + row.id }
+        return m.demands.isEmpty ? "ableiten" : "woche"
     }
 
     var body: some View {
@@ -250,7 +265,7 @@ struct PlanningView: View {
             }
             .presentationDetents([.medium, .fraction(0.88)]).schiftaSheet()
         }
-        .alert(T("Dafür brauchst du Ultra"), isPresented: $plans) { Button(T("Verstanden"), role: .cancel) {} } message: { Text(T("Den Tarif änderst du unter Mehr, Einstellungen.")) }
+        .alert(T("Dafür brauchst du Ultra"), isPresented: $plans) { Button(T("Verstanden"), role: .cancel) {} }
     }
 
     private func when(_ day: String, _ a: String, _ b: String?) -> String {
@@ -296,13 +311,17 @@ struct PlanningView: View {
                     .opacity(past ? 0.5 : 1)
                     if !past, mv.state == "markt" || mv.gigId != nil {
                         Text(mv.state == "markt" ? T("Aus dem Marktplatz") : T("Im Marktplatz angefragt")).font(Typo.small).foregroundStyle(Palette.soft).padding(.leading, 58).padding(.top, -12)
-                    } else if !past, mv.state == "offen" || mv.state == "vorschlag", let day = mv.entry.date, let a = mv.entry.startTime, let b = mv.entry.endTime, !b.isEmpty {
+                    } else if state.marketOn, !past, mv.state == "offen" || mv.state == "vorschlag", let day = mv.entry.date, let a = mv.entry.startTime, let b = mv.entry.endTime, !b.isEmpty {
                         // Im Team frei: nur ein Weg daneben. Niemand frei: der Marktplatz sucht gleich mit.
-                        MarketCoverBox(need: CoverNeed(site: mv.entry.place, date: day, start: a, end: b, event: e.id, move: mv.id), auto: mv.state == "offen") { Task { await m.load() } }
+                        MarketCoverBox(need: CoverNeed(site: mv.entry.place, date: day, start: a, end: b, event: e.id, move: mv.id), auto: mv.state == "offen", main: mainKey == "markt-" + e.id + mv.id) { Task { await m.load() } }
                     }
                 }
                 if waiting > 0 {
-                    PrimaryButton(title: waiting == 1 ? T("So einteilen") : T("Alle %d einteilen", waiting), isLoading: m.busy == e.id) { Task { await m.pilot(["action": "confirm", "event": e.id], e.id) } }
+                    if mainKey == "pilot-" + e.id {
+                        PrimaryButton(title: waiting == 1 ? T("So einteilen") : T("Alle %d einteilen", waiting), isLoading: m.busy == e.id) { Task { await m.pilot(["action": "confirm", "event": e.id], e.id) } }
+                    } else {
+                        QuietButton(title: waiting == 1 ? T("So einteilen") : T("Alle %d einteilen", waiting), isLoading: m.busy == e.id) { Task { await m.pilot(["action": "confirm", "event": e.id], e.id) } }
+                    }
                 } else if e.moves.contains(where: { $0.state == "gebucht" && ($0.entry.date ?? "") >= today }) {
                     Button { Haptics.tap(); Task { await m.pilot(["action": "undo", "event": e.id], e.id) } } label: {
                         Text(T("Umplanung zurücknehmen")).font(Typo.strong).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 40)
@@ -324,14 +343,20 @@ struct PlanningView: View {
     }
 
     private var modes: some View {
-        VStack(alignment: .leading, spacing: Metrics.headingGap) {
-            title(T("Wenn jemand ausfällt"))
-            VStack(spacing: 4) {
-                modeRow("aus", "hand.raised.fill", T("Nichts tun"), T("Du planst selbst um."), nil)
-                modeRow("vorschlag", "person.2.fill", T("Ersatz vorschlagen"), T("Nello sucht sofort, du bestätigst."), "team")
+        // Neu gesetzt (Stefan, 31.12.2026, 03:52: „geiler darstellen"): Nello fragt selbst, darunter drei eigene Karten. Die gewählte
+        // trägt den hellen Ton mit dunkler Schrift; vorher stand ihr Zeichen weiß auf Hellblau und war nicht zu sehen.
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .center, spacing: 12) {
+                NelloFigure(size: 84, cheer: cheer)
+                Text(T("Was soll ich tun, wenn jemand ausfällt?")).font(.pt(22, .heavy)).tracking(-0.5).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            VStack(spacing: 8) {
+                modeRow("aus", "hand.raised", T("Nichts tun"), T("Du planst selbst um."), nil)
+                modeRow("vorschlag", "person.2", T("Ersatz vorschlagen"), T("Nello sucht sofort, du bestätigst."), "team")
                 modeRow("auto", "arrow.triangle.2.circlepath", T("Selbst umplanen"), T("Der Plan stellt sich um, alle wissen Bescheid."), "ultra")
             }
-            .padding(6).cardGround(26).environment(\.onCard, true)
             if !m.canSet { Text(T("Das stellt die Inhaberin oder der Inhaber ein.")).font(Typo.small).foregroundStyle(Palette.soft) }
         }
     }
@@ -345,22 +370,30 @@ struct PlanningView: View {
             Haptics.select()
             let before = m.mode
             withAnimation(.schifta) { m.mode = id }
-            Task { await m.set(["sickMode": id], id); if !m.note.isEmpty { withAnimation(.schifta) { m.mode = before } } }
+            Task {
+                await m.set(["sickMode": id], id)
+                if !m.note.isEmpty { withAnimation(.schifta) { m.mode = before } } else { cheer += 1 }
+            }
         } label: {
             HStack(spacing: 14) {
-                Image(systemName: symbol).font(.fixed(18, .bold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
-                    .frame(width: 46, height: 46).background(on ? Palette.startGlyph.opacity(0.16) : Palette.fill, in: Circle())
-                VStack(alignment: .leading, spacing: 1) {
-                    HStack(spacing: 8) { Text(name).font(Typo.strong); if locked, let needs { TarifTag(tarif: needs) } }
-                    Text(sub).font(Typo.small).opacity(0.7).multilineTextAlignment(.leading)
+                Image(systemName: symbol).font(.mark(18, .semibold)).foregroundStyle(Palette.ink)
+                    .frame(width: 46, height: 46).background(on ? Palette.surface : Palette.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(sub).font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 }
-                Spacer(minLength: 0)
-                if on { Image(systemName: "checkmark").font(.fixed(17, .heavy)) }
+                Spacer(minLength: 4)
+                if locked, let needs { TarifTag(tarif: needs) } else {
+                    // Gewählt: voller Punkt. Kein Haken.
+                    Circle().strokeBorder(on ? Palette.calm : Palette.ink.opacity(0.22), lineWidth: on ? 7 : 2).frame(width: 22, height: 22)
+                }
             }
-            .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
-            .padding(.leading, 12).padding(.trailing, 20).padding(.vertical, 12)
-            .background(on ? Palette.calm : .clear, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
+            .padding(.leading, 12).padding(.trailing, 16).padding(.vertical, 12)
+            .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
+            .background {
+                if on { RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Palette.picked) } else { Color.clear.cardGround(24) }
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         }
         .buttonStyle(PressStyle()).disabled(!m.canSet || !m.busy.isEmpty).accessibilityAddTraits(on ? .isSelected : [])
     }
@@ -383,7 +416,11 @@ struct PlanningView: View {
                     }
                     if !m.note.isEmpty { Text(m.note).font(Typo.strong).foregroundStyle(Palette.ink).multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(14).background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous)).transition(.opacity) }
                     VStack(spacing: 8) {
-                        PrimaryButton(title: T("Woche planen"), isLoading: m.busy == "auto") { Task { await m.plan(from: week, book: true) } }
+                        if mainKey == "woche" {
+                            PrimaryButton(title: T("Woche planen"), isLoading: m.busy == "auto") { Task { await m.plan(from: week, book: true) } }
+                        } else {
+                            QuietButton(title: T("Woche planen"), isLoading: m.busy == "auto") { Task { await m.plan(from: week, book: true) } }
+                        }
                         Button { Haptics.tap(); Task { await m.plan(from: week, book: false) } } label: {
                             Group { if m.busy == "vorschlag" { ProgressView() } else { Text(T("Erst Vorschläge zeigen")) } }
                                 .font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 46)
@@ -431,8 +468,8 @@ struct PlanningView: View {
                         Spacer(minLength: 0)
                         if let best {
                             Button { Haptics.firm(); Task { await m.decide(row.run, p, "bestaetigt", email: best.email) } } label: {
-                                Group { if m.busy == p.id { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "checkmark").font(.fixed(18, .heavy)) } }
-                                    .foregroundStyle(Palette.startGlyph).frame(width: 50, height: 50).background(Palette.calm, in: Circle())
+                                Group { if m.busy == p.id { ProgressView().tint(mainKey == "vorschlag-" + row.id ? Palette.pickedInk : Palette.ink) } else { Image(systemName: "checkmark").font(.fixed(18, .heavy)) } }
+                                    .foregroundStyle(mainKey == "vorschlag-" + row.id ? Palette.pickedInk : Palette.ink).frame(width: 50, height: 50).background(mainKey == "vorschlag-" + row.id ? Palette.picked : Palette.fill, in: Circle())
                             }
                             .buttonStyle(PressStyle()).disabled(!m.busy.isEmpty).accessibilityLabel(T("%@ einteilen", firstName(best.name)))
                         }
@@ -453,7 +490,11 @@ struct PlanningView: View {
                 Card {
                     VStack(alignment: .leading, spacing: 16) {
                         Text(T("Sag einmal, welches Objekt an welchen Tagen wie viele Leute braucht. Danach plant sich die Woche fast von selbst.")).font(Typo.body).foregroundStyle(Palette.soft)
-                        PrimaryButton(title: T("Aus Putzplänen übernehmen"), isLoading: m.busy == "ableiten") { Task { await m.derive() } }
+                        if mainKey == "ableiten" {
+                            PrimaryButton(title: T("Aus Putzplänen übernehmen"), isLoading: m.busy == "ableiten") { Task { await m.derive() } }
+                        } else {
+                            QuietButton(title: T("Aus Putzplänen übernehmen"), isLoading: m.busy == "ableiten") { Task { await m.derive() } }
+                        }
                         Button { Haptics.tap(); sheet = .need } label: { Text(T("Selbst anlegen")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 44) }.buttonStyle(PressStyle())
                     }
                 }
@@ -607,8 +648,8 @@ private struct NeedSheet: View {
                         ForEach(state.sites) { s in
                             let on = site == s.name
                             Button { Haptics.select(); site = s.name } label: {
-                                HStack(spacing: 8) { SitePhotoBadge(name: s.name, size: 28); Text(s.name).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink) }
-                                    .padding(.leading, 7).padding(.trailing, 16).frame(height: 46).background(on ? Palette.calm : Palette.fill, in: Capsule())
+                                HStack(spacing: 8) { SitePhotoBadge(name: s.name, size: 28); Text(s.name).font(Typo.strong).foregroundStyle(on ? Palette.pickedInk : Palette.ink) }
+                                    .padding(.leading, 7).padding(.trailing, 16).frame(height: 46).background(on ? Palette.picked : Palette.fill, in: Capsule())
                             }
                             .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                         }
@@ -619,8 +660,8 @@ private struct NeedSheet: View {
                     ForEach(0..<7, id: \.self) { i in
                         let on = days.contains(i)
                         Button { Haptics.select(); if on { days.remove(i) } else { days.insert(i) } } label: {
-                            Text(WeekDots.names[i]).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink).frame(maxWidth: .infinity).frame(height: 48)
-                                .background(on ? Palette.calm : Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                            Text(WeekDots.names[i]).font(Typo.strong).foregroundStyle(on ? Palette.pickedInk : Palette.ink).frame(maxWidth: .infinity).frame(height: 48)
+                                .background(on ? Palette.picked : Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                         }
                         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                     }

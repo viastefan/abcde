@@ -87,6 +87,8 @@ export default function ProjectCreateSheet({
   const [demo, setDemo] = useState(false);
   const [copied, setCopied] = useState("");
   const [bias, setBias] = useState<{ lat: number; lng: number } | null>(null);
+  /** Punkt am Objekt selbst gesetzt („Mein Standort verwenden"): gilt als genau. Eine gewählte Adresse hebt das wieder auf. */
+  const [pinned, setPinned] = useState(false);
 
   // Beim Öffnen vorbefüllen (Bearbeiten) bzw. leeren (Anlegen).
   useEffect(() => {
@@ -160,19 +162,35 @@ export default function ProjectCreateSheet({
       setNote("Kein Standort verfügbar.");
       return;
     }
+    setNote("Ich suche deinen Standort …");
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setLat(pos.coords.latitude.toFixed(6));
-        setLng(pos.coords.longitude.toFixed(6));
-        setNote("Standort übernommen.");
+        const la = pos.coords.latitude.toFixed(6), lo = pos.coords.longitude.toFixed(6);
+        setLat(la);
+        setLng(lo);
+        setPinned(true);
+        setNote("Standort übernommen. Der Punkt liegt genau hier.");
+        // Ein Tipp füllt alles aus (Stefan, 28.12.2026): die Adresse zum Punkt holen wir selbst.
+        void fetch(`/api/places?rev=1&lat=${la}&lng=${lo}`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d: { here?: Addr | null } | null) => {
+            const a = d?.here;
+            if (!a) return;
+            if (a.street) setStreet(a.street);
+            if (a.zip) setZip(a.zip);
+            if (a.city) setCity(a.city);
+            setName((n) => n.trim() || a.name || "");
+          })
+          .catch(() => undefined);
       },
-      () => setNote("Standort nicht freigegeben."),
-      { enableHighAccuracy: true, timeout: 8000 },
+      () => setNote("Standort nicht freigegeben. Erlaube ihn im Browser oder tippe die Adresse."),
+      { enableHighAccuracy: true, timeout: 9000, maximumAge: 0 },
     );
   }
 
-  const complete =
-    name.trim() && street.trim() && zip.trim() && city.trim() && lat.trim() && lng.trim() && (editing || services.length > 0);
+  // Mit gesetztem Punkt („Mein Standort verwenden") reicht der Name: die Adresse ist dann Beigabe, kein Muss.
+  const placed = pinned ? Boolean(lat.trim() && lng.trim()) : Boolean(street.trim() && zip.trim() && city.trim() && lat.trim() && lng.trim());
+  const complete = name.trim() && placed && (editing || services.length > 0);
 
   async function save() {
     if (!complete) return;
@@ -191,6 +209,7 @@ export default function ProjectCreateSheet({
         city: city.trim(),
         lat,
         lng,
+        pinned,
         radiusM: Number(radius) || 200,
       }),
     }).catch(() => null);
@@ -243,13 +262,12 @@ export default function ProjectCreateSheet({
 
   const missing = [
     !name.trim() && "Name",
-    !street.trim() && "Straße",
-    !zip.trim() && "PLZ",
-    !city.trim() && "Ort",
+    !pinned && !street.trim() && "Straße",
+    !pinned && !zip.trim() && "PLZ",
+    !pinned && !city.trim() && "Ort",
     !(lat.trim() && lng.trim()) && "Standort",
     !editing && !services.length && "Reinigungsart",
   ].filter(Boolean) as string[];
-  const located = Boolean(lat.trim() && lng.trim());
   const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   /** Häufige Tippfehler erkennen („gmail.con", „gmial.com") und die korrigierte Adresse vorschlagen. */
   function typoFix(mail: string): string | null {
@@ -358,6 +376,7 @@ export default function ProjectCreateSheet({
             if (a.city) setCity(a.city);
             setLat(String(a.lat));
             setLng(String(a.lng));
+            setPinned(false);
             setNote("");
           }}
         />
@@ -379,6 +398,7 @@ export default function ProjectCreateSheet({
               if (a.city) setCity(a.city);
               setLat(String(a.lat));
               setLng(String(a.lng));
+              setPinned(false);
               setNote("");
             }}
             onPickPlace={(p) => {
@@ -386,6 +406,7 @@ export default function ProjectCreateSheet({
               setCity(p.place);
               setLat(String(p.lat));
               setLng(String(p.lng));
+              setPinned(false);
             }}
           />
           <div className="pcs-row pcs-split">
@@ -409,12 +430,12 @@ export default function ProjectCreateSheet({
           </div>
         </div>
 
-        <button type="button" onClick={useMyLocation} className={`pcs-loc ${located ? "is-set" : ""}`}>
+        <button type="button" onClick={useMyLocation} className={`pcs-loc ${pinned ? "is-set" : ""}`}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            {located ? <path d="m5 12.5 4.5 4.5L19 7.5" /> : (<><path d="M12 21s-7-6.2-7-11.2A7 7 0 0 1 19 9.8C19 14.8 12 21 12 21Z" /><circle cx="12" cy="10" r="2.5" /></>)}
+            {pinned ? <path d="m5 12.5 4.5 4.5L19 7.5" /> : (<><path d="M12 21s-7-6.2-7-11.2A7 7 0 0 1 19 9.8C19 14.8 12 21 12 21Z" /><circle cx="12" cy="10" r="2.5" /></>)}
           </svg>
-          <span className="pcs-loc-t">{located ? "Standort gesetzt" : "Mein Standort verwenden"}</span>
-          {located && <span className="pcs-loc-s">Neu setzen</span>}
+          <span className="pcs-loc-t">{pinned ? "Punkt liegt an deinem Standort" : "Ich stehe am Objekt: alles ausfüllen"}</span>
+          {pinned && <span className="pcs-loc-s">Neu setzen</span>}
         </button>
 
         {!editing && (

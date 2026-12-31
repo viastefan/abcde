@@ -67,9 +67,9 @@ struct TimesheetExportSheet: View {
 
     private func chip(_ t: String, _ on: Bool, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(t).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
+            Text(t).font(Typo.strong).foregroundStyle(on ? Palette.pickedInk : Palette.ink)
                 .padding(.horizontal, 16).padding(.vertical, 10)
-                .background(on ? Palette.calm : Palette.fill, in: Capsule())
+                .background(on ? Palette.picked : Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle())
     }
@@ -179,8 +179,8 @@ struct TimesheetExportSheet: View {
         // 4. Januar 2021 war ein Montag.
         let name = cal.date(from: DateComponents(year: 2021, month: 1, day: 3 + d)).map { Fmt.weekdayShort($0) } ?? ""
         return Button { Haptics.select(); if on { days.remove(d) } else { days.insert(d) } } label: {
-            Text(name).font(.pt(15, .heavy)).foregroundStyle(on ? Palette.startGlyph : Palette.ink).lineLimit(1).minimumScaleFactor(0.92)
-                .frame(maxWidth: .infinity, minHeight: 46).background(on ? Palette.calm : Palette.fill, in: Capsule())
+            Text(name).font(.pt(15, .heavy)).foregroundStyle(on ? Palette.pickedInk : Palette.ink).lineLimit(1).minimumScaleFactor(0.92)
+                .frame(maxWidth: .infinity, minHeight: 46).background(on ? Palette.picked : Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }
@@ -223,9 +223,9 @@ struct FlowChips: View {
             HStack(spacing: 8) {
                 ForEach(Array(items.enumerated()), id: \.offset) { i, item in
                     Button { action(i) } label: {
-                        Text(item.0).font(Typo.strong).foregroundStyle(item.1 ? Palette.startGlyph : Palette.ink)
+                        Text(item.0).font(Typo.strong).foregroundStyle(item.1 ? Palette.pickedInk : Palette.ink)
                             .padding(.horizontal, 16).padding(.vertical, 10)
-                            .background(item.1 ? Palette.calm : Palette.fill, in: Capsule())
+                            .background(item.1 ? Palette.picked : Palette.fill, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
                 }

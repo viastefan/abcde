@@ -11,6 +11,7 @@ struct GigSheet: View {
     @State private var confirm = false
     @State private var asTeam = false
     @State private var sure = false
+    @State private var asking: ApproveAsk?
 
     private var won: Bool { model.won == gig.id }
     private var isLead: Bool { gig.bookings != nil }
@@ -46,6 +47,16 @@ struct GigSheet: View {
         .scrollDismissesKeyboard(.interactively)
         .pageBackground()
         .animation(.spring(response: 0.5, dampingFraction: 0.75), value: won)
+        .approveSheet($asking)
+    }
+
+    /// Vor dem Zusagen: wer, wann und was der Server danach tut (api/market, „decide").
+    private func ask(_ b: MarketBooking) -> ApproveAsk {
+        let first = b.person.name.components(separatedBy: " ").first ?? b.person.name
+        return ApproveAsk(title: T("Auftrag zusagen?"), name: b.person.name, email: b.person.email, line: b.team?.name,
+                          rows: [(T("Wann"), "\(MarketKind.day(gig.date)), \(gig.start)–\(gig.end)"), (T("Preis"), MarketKind.eur(gig.total))],
+                          effects: [T("%@ bekommt eine Nachricht.", first), T("Adresse und Kontakt werden sichtbar."), T("Ein Beleg zur Zusage entsteht.")],
+                          button: T("Zusagen")) { act(["action": "decide", "email": b.person.email, "yes": true]) }
     }
 
     private var head: some View {
@@ -95,7 +106,17 @@ struct GigSheet: View {
         }
     }
 
+    /// Hinweis auf Scheinselbstständigkeit: sperrt nichts, die Grenze setzt der Server (lib/market-rules.ts).
+    private func bondNote(_ days: Int, _ text: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("%d Tage in 90 Tagen beim selben Betrieb", days)).font(Typo.strong).foregroundStyle(Palette.ink)
+            Text(text).font(Typo.body).foregroundStyle(Palette.soft)
+        }
+        .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading).padding(16).cardGround(22)
+    }
+
     @ViewBuilder private var take: some View {
+        if let n = gig.bond { bondNote(n, T("Arbeitest du oft für denselben Betrieb, giltst du schnell als angestellt. Such dir mehrere Auftraggeber.")) }
         if gig.address == nil { Text(T("Die genaue Adresse siehst du nach der Zusage.")).font(Typo.body).foregroundStyle(Palette.soft) }
         if model.data?.me == nil {
             BigButton(title: T("Profil anlegen und annehmen"), busy: false, go: onProfile)
@@ -112,6 +133,7 @@ struct GigSheet: View {
                     Text(T("Kurz bestätigen")).font(Typo.section).foregroundStyle(Palette.ink)
                     PassTick(text: T("Ich nehme diesen Auftrag als selbstständiges Unternehmen an, zu Zeit, Ort und Preis wie angegeben."), on: true)
                     PassTick(text: T("Ich führe ihn eigenverantwortlich aus und stelle dem Betrieb selbst eine Rechnung."), on: true)
+                    PassTick(text: T("Kommen Leute mit, bin nur ich für sie verantwortlich. Ich verleihe niemanden an den Betrieb."), on: true)
                     BigButton(title: gig.mode == "sofort" ? T("Verbindlich annehmen") : T("Verbindlich anfragen"), busy: model.busy) {
                         Haptics.firm()
                         act(["action": "take", "asTeam": asTeam && team != nil, "agree": true])
@@ -143,7 +165,9 @@ struct GigSheet: View {
             return x == y ? (a.match?.score ?? 0) > (b.match?.score ?? 0) : x < y
         }
         if all.isEmpty && gig.isLive { Text(T("Noch hat sich niemand gemeldet. Du bekommst sofort Bescheid.")).font(Typo.body).foregroundStyle(Palette.soft) }
-        ForEach(all) { b in applicant(b) }
+        // Blau ist nur beim ersten offenen Gesuch.
+        let first = gig.isLive ? all.first { $0.status == "angefragt" }?.id : nil
+        ForEach(all) { b in applicant(b, main: b.id == first) }
         if gig.isLive { away(T("Auftrag absagen"), T("Wirklich absagen? Alle bekommen Bescheid.")) { act(["action": "cancel"]) } }
     }
 
@@ -151,7 +175,7 @@ struct GigSheet: View {
         let n = p.jobs ?? 0
         return [n == 1 ? T("1 Auftrag") : T("%d Aufträge", n), p.city ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
     }
-    private func applicant(_ b: MarketBooking) -> some View {
+    private func applicant(_ b: MarketBooking, main: Bool) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 13) {
                 Avatar(name: b.person.name, size: 56, email: b.person.email, url: b.person.avatarUrl)
@@ -171,13 +195,14 @@ struct GigSheet: View {
             }
             if let t = b.team { Text(t.people.map(\.name).joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft) }
             if b.status == "angefragt", let m = b.match { MatchWhy(match: m, plain: true) }
+            if let n = b.bond, gig.isLive { bondNote(n, T("Wer so oft kommt, gilt schnell als angestellt, dann zahlst du Beiträge nach. Mehr als 8 Tage lassen wir nicht zu.")) }
             if b.person.checked == true { Label(T("Gewerbe und Versicherung angegeben"), systemImage: "checkmark.seal.fill").font(.pt(15, .semibold)).foregroundStyle(Palette.good) }
             if b.deal == true { DealLink(gigId: gig.id, email: b.person.email) }
             SkillTags(person: b.person)
             if let a = b.person.about, !a.isEmpty { Text(a).font(Typo.body).foregroundStyle(Palette.ink) }
             if b.status == "angefragt" && gig.isLive {
                 HStack(spacing: 8) {
-                    half(T("Zusagen"), filled: true) { act(["action": "decide", "email": b.person.email, "yes": true]) }
+                    half(T("Zusagen"), filled: main) { asking = ask(b) }
                     half(T("Ablehnen"), filled: false) { act(["action": "decide", "email": b.person.email, "yes": false]) }
                 }
             }
@@ -230,7 +255,7 @@ struct MarketSafety: View {
         }
         .frame(maxWidth: .infinity)
         .confirmationDialog(T("Was stimmt nicht?"), isPresented: $asking, titleVisibility: .visible) {
-            ForEach(ChatSafety.reasons, id: \.self) { r in Button(ChatSafety.reason(r)) { send(["action": "report", "reason": r]) { withAnimation(.schifta) { thanks = true } } } }
+            ForEach(ChatSafety.marketReasons, id: \.self) { r in Button(ChatSafety.reason(r)) { send(["action": "report", "reason": r]) { withAnimation(.schifta) { thanks = true } } } }
             Button(T("Abbrechen"), role: .cancel) {}
         }
         .confirmationDialog(T("%@ blockieren?", name), isPresented: $blocking, titleVisibility: .visible) {
@@ -315,9 +340,9 @@ struct GigTalk: View {
         let mine = m.by == me
         return HStack {
             if mine { Spacer(minLength: 50) }
-            Text(m.text).font(Typo.body).foregroundStyle(mine ? Palette.startGlyph : Palette.ink)
+            Text(m.text).font(Typo.body).foregroundStyle(mine ? Palette.pickedInk : Palette.ink).textMenu(m.text)
                 .padding(.horizontal, 15).padding(.vertical, 11)
-                .background(mine ? Palette.calm : Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                .background(mine ? Palette.picked : Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             if !mine { Spacer(minLength: 50) }
         }
     }
@@ -473,7 +498,7 @@ struct MarketProfileSheet: View {
                         WrapRow(spacing: 8) { ForEach(MarketSkill.langs, id: \.self) { l in PickChip(MarketSkill.lang(l), on: langs.contains(l)) { flip(&langs, l) } } }
                     }
                     FormRow(id: "about", symbol: "text.quote", title: T("Über dich"), value: about, open: $open) {
-                        TextField(T("Ein Satz über dich, z. B. eigenes Auto und Leitern"), text: $about, axis: .vertical).lineLimit(1...4).fieldStyle()
+                        TextField(T("Ein Satz über dich, z. B. eigenes Auto und Leitern"), text: $about, axis: .vertical).lineLimit(2...8).fieldStyle()
                     }
                 }
 
@@ -537,8 +562,8 @@ struct MarketProfileSheet: View {
                     let on = days.contains(d)
                     Button { Haptics.select(); withAnimation(.schifta) { flip(&days, d) } } label: {
                         Text(MarketSkill.day(d)).font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92)
-                            .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
-                            .frame(maxWidth: .infinity, minHeight: 46).background(on ? Palette.calm : Palette.fill, in: Capsule())
+                            .foregroundStyle(on ? Palette.pickedInk : Palette.ink)
+                            .frame(maxWidth: .infinity, minHeight: 46).background(on ? Palette.picked : Palette.fill, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
                 }
@@ -614,8 +639,8 @@ struct MarketProfileSheet: View {
     private func radiusKey(_ r: Int) -> some View {
         let on = radius == r
         return Button { Haptics.select(); radius = r } label: {
-            Text("\(r) km").font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
-                .frame(maxWidth: .infinity, minHeight: 46).background(on ? Palette.calm : Palette.surface, in: Capsule())
+            Text("\(r) km").font(.pt(15, .bold)).lineLimit(1).minimumScaleFactor(0.92).foregroundStyle(on ? Palette.pickedInk : Palette.ink)
+                .frame(maxWidth: .infinity, minHeight: 46).background(on ? Palette.picked : Palette.surface, in: Capsule())
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }

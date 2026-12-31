@@ -6,8 +6,8 @@
 export type RoomKind = "bad" | "wc" | "dusche" | "kueche" | "buero" | "empfang" | "behandlung" | "flur" | "treppe" | "gruppe" | "umkleide" | "geraete" | "lager" | "sonst";
 export type RoomPhoto = { id: string; url: string; at: string; by: string };
 export type RoomDone = { by: string; name: string; at: string; photo?: string };
-export type Room = { id: string; name: string; kind: RoomKind; /** Worauf es gerade ankommt. */ focus?: string; photos: RoomPhoto[]; /** Erledigt je Tag (YYYY-MM-DD). */ done: Record<string, RoomDone> };
-export type RoomSheet = { siteId: string; siteName: string; rooms: Room[]; updatedAt?: string; updatedBy?: string };
+export type Room = { id: string; name: string; kind: RoomKind; /** Worauf es gerade ankommt. */ focus?: string; /** Zettel vom Team für die Nächsten in diesem Raum. */ note?: { text: string; name: string; at: string }; photos: RoomPhoto[]; /** Code des Raum-Schilds (lib/signs.ts), nur für die Leitung. */ sign?: string; /** Erledigt je Tag (YYYY-MM-DD). */ done: Record<string, RoomDone> };
+export type RoomSheet = { siteId: string; siteName: string; rooms: Room[]; /** Raum-Schilder an; show = Kunden sehen den Tag der letzten Reinigung. */ signs?: { show: boolean }; updatedAt?: string; updatedBy?: string };
 
 export const ROOM_KINDS: { id: RoomKind; name: string; re: RegExp }[] = [
   { id: "dusche", name: "Duschen", re: /dusch/i },

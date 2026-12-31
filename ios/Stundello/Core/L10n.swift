@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 
-/// Sprache der App: Deutsch ist die Quelle, dazu Englisch, Polnisch, Russisch.
+/// Sprache der App: Deutsch ist die Quelle, dazu Englisch, Polnisch, Russisch, Arabisch, Albanisch.
 /// Die deutschen Texte sind zugleich die Schlüssel; die Übersetzungen liegen
 /// in `<sprache>.lproj/Localizable.strings`. Fehlt eine Übersetzung, steht der
 /// deutsche Text da. Die Wahl in den Einstellungen gilt sofort, ohne Neustart.
@@ -13,7 +13,13 @@ final class L10n: ObservableObject {
         ("en", "English"),
         ("pl", "Polski"),
         ("ru", "Русский"),
+        // Arabisch und Albanisch (Stefan, 30.12.2026, 17:36), nur in der App.
+        ("ar", "العربية"),
+        ("sq", "Shqip"),
     ]
+
+    /// Arabisch liest von rechts nach links: die ganze App dreht die Leserichtung.
+    var rightToLeft: Bool { code == "ar" }
 
     private static let storageKey = "schifta.sprache"
 
@@ -51,6 +57,9 @@ final class L10n: ObservableObject {
         case "en": return "en_GB"
         case "pl": return "pl_PL"
         case "ru": return "ru_RU"
+        // Mit den gewohnten Ziffern 0–9, damit Uhrzeiten und Beträge überall gleich aussehen.
+        case "ar": return "ar_AE@numbers=latn"
+        case "sq": return "sq_AL"
         default: return "de_DE"
         }
     }

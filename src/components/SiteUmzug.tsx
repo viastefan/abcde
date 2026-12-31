@@ -1,5 +1,6 @@
 "use client";
 
+import Spitze from "@/components/site/Spitze";
 import SiteIcon from "@/components/site/SiteIcon";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
@@ -193,7 +194,7 @@ export default function SiteUmzug({ cta = true, box = false }: { cta?: boolean; 
         const x = d.x0 + dx * e - (dy / len) * off;
         const y = d.y0 + dy * e + (dx / len) * off;
         g.globalAlpha = Math.min(1, k * 7) * Math.min(1, (1 - k) * 5) * 0.9;
-        g.fillStyle = d.warm ? (dark ? "#3991ee" : "#48463f") : dark ? "#fcfbfa" : "#121314";
+        g.fillStyle = d.warm ? (dark ? "#3991ee" : "#8cbef6") : dark ? "#fcfbfa" : "#4b9bf0";
         g.beginPath();
         g.arc(x, y, d.r, 0, 6.2832);
         g.fill();
@@ -312,11 +313,11 @@ export default function SiteUmzug({ cta = true, box = false }: { cta?: boolean; 
 
         {cta && (
           <div className="uz-cta">
-            <Link href="/register?von=umzug" className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[16px] font-bold transition">
+            <Link prefetch={false} href="/register?von=umzug" className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[16px] font-bold transition">
               {t("site.uz.btn")}
             </Link>
-            <Link href="/wechsel" className="site-arrow-link">
-              {t("site.uz.more")} <span aria-hidden>→</span>
+            <Link prefetch={false} href="/wechsel" className="site-arrow-link">
+              {t("site.uz.more")}<Spitze />
             </Link>
           </div>
         )}

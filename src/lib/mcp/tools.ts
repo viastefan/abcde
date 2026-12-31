@@ -9,7 +9,6 @@
  */
 import { randomUUID } from "crypto";
 import { aiPlanOf, tarifForTool } from "../ai/plan";
-import { tarifFuer } from "../tarif";
 import { TARIFE } from "../tarif";
 import { findUser } from "../auth";
 import { viewAs } from "../employers";
@@ -89,7 +88,7 @@ function todayStr(): string {
 /** Kontext aus einem Zugriffs-Token (MCP) aufbauen. */
 export async function contextFromToken(token: ApiToken): Promise<McpContext | null> {
   const account = await findUser(token.userEmail);
-  if (!account) return null;
+  if (!account || account.blockedAt) return null;
   const company = await companyById(token.companyId);
   if (!company) return null;
   const isAdmin = company.ownerEmail === account.email.toLowerCase();
@@ -346,7 +345,7 @@ export const MCP_TOOLS: ToolDef[] = [
       await putJson(schedulePath(target.person.email, entry.id), entry);
       const warnings = conflictWarnings({
         absences: await listAbsences(ctx.company.id),
-        availability: await getAvailability(target.person.email),
+        availability: await getAvailability(ctx.company.id, target.person.email),
         email: target.person.email,
         name: target.person.name,
         date,
@@ -659,7 +658,7 @@ export const MCP_TOOLS: ToolDef[] = [
   },
   {
     name: "schifta_live",
-    description: "Wer arbeitet gerade? Laufende und pausierte Schichten mit Objekt und Beginn. Admins sehen das ganze Team, Arbeitskräfte nur sich selbst. Zeiten werden nur gelesen: Stempeln geht bewusst nur in der App, am Objekt.",
+    description: "Wer arbeitet gerade? Laufende und pausierte Schichten mit Objekt und Beginn. Admins sehen das ganze Team, Arbeitskräfte nur sich selbst. Zeiten werden nur gelesen: starten und beenden geht bewusst nur in der App, am Objekt.",
     inputSchema: { type: "object", properties: {} },
     async run(ctx) {
       const people = ctx.isAdmin ? await team(ctx) : (await team(ctx)).filter((x) => x.email === ctx.user.email.toLowerCase());
@@ -675,7 +674,7 @@ export const MCP_TOOLS: ToolDef[] = [
   },
   {
     name: "schifta_absences_list",
-    description: "Abwesenheiten lesen (Urlaub, krank, Sonstiges) mit Zeitraum und Stand (beantragt, genehmigt, abgelehnt). Admins sehen alle, Arbeitskräfte ihre eigenen.",
+    description: "Abwesenheiten lesen (Urlaub oder abwesend, ohne Grund) mit Zeitraum und Stand (beantragt, genehmigt, abgelehnt). Admins sehen alle, Arbeitskräfte ihre eigenen.",
     inputSchema: {
       type: "object",
       properties: {
@@ -858,7 +857,7 @@ export const MCP_TOOLS: ToolDef[] = [
       else await putJson(schedulePath(toEmail, changed.id), changed);
       const warnings = conflictWarnings({
         absences: await listAbsences(ctx.company.id),
-        availability: await getAvailability(toEmail),
+        availability: await getAvailability(ctx.company.id, toEmail),
         email: toEmail,
         name: target.name,
         date,
@@ -1301,6 +1300,14 @@ MCP_TOOLS.push({
 export const toolByName = (name: string) => MCP_TOOLS.find((t) => t.name === name);
 
 /** Werkzeug ausführen — wirft nie; Fehler kommen als ToolResult zurück. */
+/** Ersetzt Krankheits-Wörter in allem, was ein Werkzeug zurückgibt. „Krankenhaus" (ein Objekt) bleibt stehen. */
+export function withoutHealth(v: unknown): unknown {
+  if (typeof v === "string") return v.replace(/\bkrank[- ]?gemeldet\b/gi, "abwesend gemeldet").replace(/\bKrank(?:meldung|heit|schreibung)(?:en)?\b/g, "Abwesenheit").replace(/\bkrank(?:e[rnms]?)?\b/gi, "abwesend");
+  if (Array.isArray(v)) return v.map(withoutHealth);
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, withoutHealth(x)]));
+  return v;
+}
+
 export async function runTool(
   ctx: McpContext,
   name: string,
@@ -1315,13 +1322,15 @@ export async function runTool(
   if (name === "schifta_report" && !ctx.client) {
     return { ok: false, data: { error: "Nur über eine KI-Verbindung." }, summary: "Bericht nur über eine KI-Verbindung." };
   }
-  if (name !== "schifta_report" && !aiPlanOf({ tarif: tarifFuer(ctx.user, ctx.company) }).tools.includes(name)) {
+  if (name !== "schifta_report" && !aiPlanOf(ctx.company).tools.includes(name)) {
     const need = TARIFE[tarifForTool(name)].name;
     const error = `Das kann die KI ab dem Tarif ${need}.`;
     return { ok: false, data: { error, upgrade: tarifForTool(name) }, summary: error };
   }
   try {
-    return await tool.run(ctx, args || {});
+    const r = await tool.run(ctx, args || {});
+    // Krankheit geht nie an ein Sprachmodell, auch nicht als Wort in einem Hinweis (28.12.2026): Wer krank ist, ist hier nur „abwesend".
+    return { ...r, data: withoutHealth(r.data) as ToolResult["data"] };
   } catch (err) {
     const error = err instanceof Error ? err.message : "Unbekannter Fehler.";
     return { ok: false, data: { error }, summary: `Fehler bei ${name}: ${error}` };

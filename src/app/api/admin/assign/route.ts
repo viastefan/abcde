@@ -7,6 +7,7 @@ import { companyMembers, companyOfOwner , adminCompanyOf } from "@/lib/company";
 import { notifyUser } from "@/lib/notify";
 import { conflictWarnings, getAvailability, listAbsences } from "@/lib/planning";
 import { currentUser } from "@/lib/session";
+import { listSites } from "@/lib/sites";
 import { deleteJson, getJson, putJson } from "@/lib/store";
 import type { Contract, ScheduleEntry } from "@/lib/types";
 
@@ -72,9 +73,18 @@ export async function POST(req: Request) {
     }
     const [allAbsences, availability, targetUser] = await Promise.all([
       listAbsences(company.id),
-      getAvailability(forEmail),
+      getAvailability(company.id, forEmail),
       findUser(forEmail),
     ]);
+    // Ein Einsatz gehört zu einem Objekt (M32). Hat die Firma Objekte, gibt es keinen Einsatz ohne (Stefan, 30.12.2026, 19:26:
+    // „ja" auf die Frage, ob der Server das ablehnen soll). Bei genau einem Objekt setzt der Server es selbst; ohne Objekte
+    // in der Firma bleibt der Einsatz wie bisher frei.
+    let label = cleanText(body.label, 80);
+    if (!label) {
+      const names = [...new Set([...(company.sites || []).map((x) => x.name), ...(await listSites(company.id)).map((x) => x.name)])];
+      if (names.length === 1) label = names[0];
+      else if (names.length > 1) return NextResponse.json({ error: "Für welches Objekt ist der Einsatz? Bitte wähle eines aus." }, { status: 400 });
+    }
     const warnings: string[] = [];
     let created = 0;
     for (const date of dates as string[]) {
@@ -86,7 +96,7 @@ export async function POST(req: Request) {
         startTime,
         endTime,
         title,
-        label: cleanText(body.label, 80),
+        label,
         ...(note ? { note } : {}),
         assignedBy: user.email,
         createdAt: now,

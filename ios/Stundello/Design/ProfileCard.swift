@@ -18,6 +18,13 @@ struct ProfileCardData: Decodable, Equatable {
     var stars: Double?
     /// Gestalteter Avatar: seine Hintergrundfarbe. Dann steht das Gesicht oben frei und liegt nicht unter dem Namen.
     var tone: String?
+    /// Auftraggeber dieser Firma (`role` bleibt für ältere Apps „worker“).
+    var client: Bool?
+    var position: String?
+    /// Objekte: beim Auftraggeber die ihm zugeordneten.
+    var sites: Int?
+    /// Gewählte Farbwelt der Karte (CardLook).
+    var cardLook: String?
 }
 
 /// Profilkarte (Stefan, 17.12.2026): so sieht jedes Profil aus, Mitarbeit wie Leitung: Bild, Name, Rolle, Firma und drei
@@ -33,10 +40,18 @@ struct ProfileCard<Actions: View>: View {
     var avatarUrl: String? = nil
     /// Ändert sich der Wert, lädt die Karte neu (neues Foto, neuer Name).
     var reload: Int = 0
-    var industry: String? = nil
     @ViewBuilder var actions: (ProfileCardData?) -> Actions
 
     @State private var card: ProfileCardData?
+    @AppStorage("karte-farbe") private var ownLook = ""
+
+    @State private var game: GameMe?
+    @State private var counted = false
+    private var mine: Bool { email == nil || email?.lowercased() == state.me?.email.lowercased() }
+    /// Dieselbe Farbwelt wie auf der Karte der Person: ihre Wahl, sonst die aus dem Namen.
+    private var look: CardLook {
+        CardLook(rawValue: mine && !ownLook.isEmpty ? ownLook : card?.cardLook ?? "") ?? CardLook.from(shown)
+    }
 
     private var shown: String { card?.name ?? name }
     private var photo: URL? { absoluteURL(card?.avatarUrl ?? avatarUrl) }
@@ -48,7 +63,8 @@ struct ProfileCard<Actions: View>: View {
 
     private var roleLine: String {
         guard let c = card else { return " " }
-        return (c.role == "worker" ? workerWord(industry) : T("Leitung")) + " · " + c.company
+        let word = roleWord(owner: c.role == "owner", memberRole: c.client == true ? "client" : c.role, position: c.position)
+        return [word, c.company].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     private var since: String {
@@ -58,7 +74,8 @@ struct ProfileCard<Actions: View>: View {
         guard let d = iso.date(from: raw) else { return "–" }
         let f = DateFormatter()
         f.locale = Locale.current
-        f.setLocalizedDateFormatFromTemplate("MMM yyyy")
+        // Nur Zahlen (Stefan, 30.12.2026, 20:06).
+        f.dateFormat = "MM.yyyy"
         return f.string(from: d)
     }
 
@@ -66,7 +83,12 @@ struct ProfileCard<Actions: View>: View {
     /// darunter drei einzelne Kästen und die Tasten. Kein Foto mehr über die ganze Fläche, kein dunkler Verlauf.
     var body: some View {
         VStack(spacing: 0) {
-            face
+            // Die Farbwelt der Karte als Akzent hinter dem Gesicht.
+            SkyLight(strong: true, look: look)
+                .frame(height: 96).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .padding(.bottom, 58)
+                // Kein Ring ums Bild (Regel).
+                .overlay(alignment: .bottom) { face }
             HStack(spacing: 6) {
                 Text(shown).font(.pt(26, .bold)).tracking(-0.7).foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.8)
                 if leads {
@@ -88,12 +110,20 @@ struct ProfileCard<Actions: View>: View {
                 Text(about).font(.pt(16, .medium)).foregroundStyle(Palette.ink).lineLimit(3).padding(.top, 12).padding(.horizontal, 8)
             }
             HStack(spacing: 8) {
-                stat(card.map { "\($0.monthMinutes / 60) h" } ?? "–", T("Dieser Monat"))
-                if let stars = card?.stars { stat("★ " + stars.formatted(.number.precision(.fractionLength(1))), T("Bewertung")) }
-                else { stat(card.map { "\($0.shifts)" } ?? "–", T("Schichten")) }
+                if card?.client == true {
+                    stat(card?.sites.map { "\($0)" } ?? "–", T("Objekte"))
+                } else if !mine, state.lens == .client {
+                    // Auftraggeber sehen keine Arbeitszahlen; Nullen wären falsch.
+                } else {
+                    stat(card.map { "\($0.monthMinutes / 60) h" } ?? "–", T("Dieser Monat"))
+                    if let stars = card?.stars { stat("★ " + stars.formatted(.number.precision(.fractionLength(1))), T("Bewertung")) }
+                    else { stat(card.map { "\($0.shifts)" } ?? "–", T("Schichten")) }
+                }
                 stat(since, T("Dabei seit"))
             }
             .padding(.top, 20)
+            // Punkte und Erfolge der eigenen Karte: die Zahl zählt hoch, die Erfolge leuchten nacheinander auf (Stefan, 30.12.2026, 20:06).
+            if mine, let g = game, g.enabled != false { prizes(g).padding(.top, 8).transition(.opacity) }
             HStack(spacing: 8) { actions(card) }.padding(.top, 10)
         }
         .multilineTextAlignment(.center)
@@ -113,6 +143,34 @@ struct ProfileCard<Actions: View>: View {
         .frame(width: 116, height: 116).clipShape(Circle()).accessibilityHidden(true)
     }
 
+    private func prizes(_ g: GameMe) -> some View {
+        let won = (g.trophies?.items ?? []).filter { $0.unlocked == true }
+        let total = g.lifetime ?? g.balance ?? 0
+        return HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: "\(counted ? total : 0)").font(.fixed(26, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
+                    .contentTransition(.numericText(value: Double(counted ? total : 0))).monospacedDigit()
+                Text(T("Punkte")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+            }
+            Spacer(minLength: 0)
+            HStack(spacing: 6) {
+                ForEach(Array(won.prefix(5).enumerated()), id: \.element.id) { i, t in
+                    Image(systemName: t.glyph.flatMap { UIImage(systemName: $0) == nil ? nil : $0 } ?? "trophy.fill").font(.mark(15, .semibold)).foregroundStyle(Palette.ink)
+                        .frame(width: 38, height: 38).background(Palette.picked, in: Circle())
+                        .scaleEffect(counted ? 1 : 0.4).opacity(counted ? 1 : 0)
+                        .animation(.spring(response: 0.5, dampingFraction: 0.62).delay(0.25 + Double(i) * 0.12), value: counted)
+                }
+            }
+            if won.isEmpty { Text(T("Noch keine Erfolge")).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
+            else if won.count > 5 { Text(verbatim: "+\(won.count - 5)").font(.pt(14, .semibold)).foregroundStyle(Palette.soft) }
+        }
+        .padding(.horizontal, 18).padding(.vertical, 14).frame(maxWidth: .infinity)
+        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .onAppear { withAnimation(.easeOut(duration: 1.1)) { counted = true } }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("%d Punkte", total) + ", " + (won.count == 1 ? T("1 Erfolg") : T("%d Erfolge", won.count)))
+    }
+
     private func stat(_ value: String, _ label: String) -> some View {
         VStack(spacing: 1) {
             Text(value).font(.pt(19, .bold)).tracking(-0.4).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
@@ -129,6 +187,7 @@ struct ProfileCard<Actions: View>: View {
         if let r: Envelope = try? await state.api.get("api/profile/card", query: query), let c = r.card {
             withAnimation(.schifta) { card = c }
         }
+        if mine, state.lens != .client, let g: GameMe = try? await state.api.get("api/game/me", cacheKey: "game") { withAnimation(.schifta) { game = g } }
     }
 }
 
@@ -151,17 +210,44 @@ struct ProfileCardKey: View {
     }
 }
 
+/// Höhe des Blatts beim Tipp auf ein Gesicht: so hoch wie der Inhalt, im Chat ganz.
+@MainActor final class FaceSheetFit {
+    weak var sheet: UISheetPresentationController?
+    private var height: CGFloat = 540
+    private var full = false
+
+    var detent: UISheetPresentationController.Detent {
+        .custom(identifier: .init("gesicht")) { [weak self] context in min(self?.height ?? 540, context.maximumDetentValue) }
+    }
+
+    func measured(_ next: CGFloat) {
+        guard abs(next - height) > 1 else { return }
+        height = next
+        guard !full else { return }
+        sheet?.animateChanges { sheet?.invalidateDetents() }
+    }
+
+    func chat(_ on: Bool) {
+        full = on
+        sheet?.animateChanges { sheet?.detents = on ? [.large()] : [detent] }
+    }
+}
+
 /// Profil einer Kollegin oder eines Kollegen: die Karte, darauf Nachricht und Anruf.
 struct PersonProfileView: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.openURL) private var openURL
     let member: Member
+    /// Nur im Blatt (Tipp aufs Gesicht): ohne Leiste oben, die Höhe folgt dem Inhalt.
+    var fit: FaceSheetFit? = nil
 
     var body: some View {
         ScrollView {
-            ProfileCard(email: member.email, name: member.displayName, avatarUrl: member.avatarUrl, industry: state.company?.company?.industry) { card in
+            ProfileCard(email: member.email, name: member.displayName, avatarUrl: member.avatarUrl) { card in
                 NavigationLink {
                     ChatThreadView(person: ChatPerson(name: member.name, email: member.email, role: member.role))
+                        .onAppear { fit?.chat(true) }
+                        .onDisappear { fit?.chat(false) }
                 } label: { ProfileCardKey(symbol: "bubble.left", title: T("Nachricht")) }
                 .buttonStyle(PressStyle())
                 if let phone = card?.phone, let url = URL(string: "tel:" + phone.filter { $0.isNumber || $0 == "+" }) {
@@ -169,11 +255,16 @@ struct PersonProfileView: View {
                         .buttonStyle(PressStyle()).accessibilityLabel(T("Anrufen"))
                 }
             }
-            .padding(18).padding(.top, 6)
+            .padding(18)
             .cardGround(28).environment(\.onCard, true)
-            .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 30)
+            .padding(.horizontal, Metrics.pagePadding)
+            .padding(.top, fit == nil ? 8 : Metrics.gripSpace)
+            .padding(.bottom, fit == nil ? 30 : 8)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fit?.measured($0) }
         }
+        .scrollBounceBehavior(.basedOnSize)
         .pageBackground()
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(fit == nil ? .automatic : .hidden, for: .navigationBar)
     }
 }

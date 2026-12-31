@@ -33,9 +33,21 @@ struct PlusMenu: View {
     }
 
     var body: some View {
-        if state.lens == .admin, state.selectedTab == 2 {
+        if state.lens == .client {
+            Menu {
+                Button { state.avenDraft = nil; aven = true } label: { avenLabel(T("Mit Nello besprechen")) }
+                if state.leadPerson != nil {
+                    Button { state.writeLead() } label: { Label(T("Nachricht an %@", state.leadFirstName), systemImage: "bubble.left") }
+                }
+            } label: {
+                HeadIcon("plus")
+            }
+            .menuOrder(.fixed)
+            .accessibilityLabel(T("Neu"))
+            .fullScreenCover(isPresented: $aven) { AvenAskSheet().environmentObject(state).preferredColorScheme(state.theme.scheme) }
+        } else if state.lens == .admin, state.selectedTab == 2 {
             siteMenu
-        } else if state.lens != .client {
+        } else {
             // Immer das Menü des Systems, kein eigenes Feld mit Kacheln (Stefan, 16.12.2026 und wieder 26.12.2026, 22:13: „sofort wieder wie davor").
             Menu {
                 Button { state.avenDraft = nil; aven = true } label: { avenLabel(T("Mit Nello besprechen")) }
@@ -152,7 +164,9 @@ struct NewTaskSheet: View {
     }
     private var targets: [String] { isLead ? Array(whoSet) : [""] }
     private var total: Int { titles.count * max(1, targets.count) * days }
-    private var canSave: Bool { !titles.isEmpty && (!isLead || !whoSet.isEmpty) }
+    /// Sobald ein Titel steht, lässt sich „Anlegen" drücken. Fehlt noch die Person, klappt „Für wen" auf, statt dass die Taste
+    /// stumm grau bleibt (Stefan, 30.12.2026, 03:56: „Wieso kann ich hier noch nicht anlegen, ist doch ausgefüllt").
+    private var canSave: Bool { !titles.isEmpty }
 
     @State private var newArea = ""
     @State private var areas: [String] = []
@@ -270,12 +284,12 @@ struct NewTaskSheet: View {
                 TextField(T("Bereich hinzufügen"), text: $newArea).submitLabel(.done).onSubmit(addArea).fieldStyle()
                 if !newArea.trimmingCharacters(in: .whitespaces).isEmpty {
                     Button(action: addArea) {
-                        Image(systemName: "plus").font(.mark(18, .bold)).foregroundStyle(Palette.startGlyph).frame(width: 50, height: 50).background(Palette.calm, in: Circle())
+                        Image(systemName: "plus").font(.mark(18, .bold)).foregroundStyle(Palette.ink).frame(width: 50, height: 50).background(Palette.fill, in: Circle())
                     }
                     .buttonStyle(PressStyle()).accessibilityLabel(T("Bereich hinzufügen"))
                 }
             }
-            TextField(T("Notiz"), text: $note, axis: .vertical).lineLimit(1...5).fieldStyle()
+            TextField(T("Notiz"), text: $note, axis: .vertical).lineLimit(2...8).fieldStyle()
         }
     }
 
@@ -319,6 +333,12 @@ struct NewTaskSheet: View {
 
     private func save() {
         guard canSave, !busy else { return }
+        if isLead, whoSet.isEmpty {
+            Haptics.notify(.warning)
+            error = T("Für wen ist die Aufgabe?")
+            withAnimation(.schifta) { open = "who" }
+            return
+        }
         busy = true
         error = nil
         let n = note.trimmingCharacters(in: .whitespacesAndNewlines)

@@ -43,6 +43,8 @@ export async function GET() {
       holidayMinutes: r.holidayMinutes,
       baseAmount: r.baseAmount ?? null,
       nightAmount: r.nightAmount ?? null,
+      earlyMinutes: r.earlyMinutes ?? 0,
+      earlyAmount: r.earlyAmount ?? null,
       sundayAmount: r.sundayAmount ?? null,
       holidayAmount: r.holidayAmount ?? null,
       bonusPct: pct,

@@ -1,5 +1,6 @@
 "use client";
 
+import Spitze from "@/components/site/Spitze";
 import Link from "next/link";
 import { useState } from "react";
 import TeamKugel from "./TeamKugel";
@@ -60,8 +61,8 @@ export default function SiteMenschen() {
           ))}
         </div>
         <p className="mt-6 text-center" role="tabpanel">
-          <Link href={w.href} className="site-link text-[18px] font-bold">
-            {t(w.cta)} →
+          <Link prefetch={false} href={w.href} className="site-link text-[18px] font-bold">
+            {t(w.cta)}<Spitze />
           </Link>
         </p>
       </div>

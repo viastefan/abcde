@@ -8,9 +8,12 @@
  * von „Heute", wenn jemand ohne Firma arbeitet.
  */
 import { WordLoader } from "@/components/Logo";
+import { everyActive } from "@/lib/active";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
+import ApproveDialog, { type ApproveAsk } from "./ApproveDialog";
 import { ALERT_MIN, gigMinutes, gigPay, GIG_COLOR, GIG_KINDS, RADII, TEAM_MAX, type BookingView, type GigKind, type GigView, type MarketData, type Match, type PersonPublic, type Skills } from "@/lib/market-data";
+import { BOND } from "@/lib/market-rules";
 import Avatar from "./Avatar";
 import MarketMap from "./MarketMap";
 import MarketPass from "./MarketPass";
@@ -111,7 +114,7 @@ function Safety({ g, email, name, call, busy }: { g: GigView; email?: string; na
     return (
       <div className="mk-safe" role="group" aria-label={t("mk.sf.report")}>
         <b>{t("mk.sf.why")}</b>
-        {(["beleidigung", "belaestigung", "bedrohung", "unpassend", "anderes"] as const).map((r) => <button key={r} type="button" disabled={busy} onClick={async () => { if (await call({ action: "report", id: g.id, email, reason: r })) setStep("done"); }}>{t(`cs.r.${r}`)}</button>)}
+        {(["beleidigung", "belaestigung", "bedrohung", "unpassend", "schwarzarbeit", "scheinselbst", "anderes"] as const).map((r) => <button key={r} type="button" disabled={busy} onClick={async () => { if (await call({ action: "report", id: g.id, email, reason: r })) setStep("done"); }}>{t(`cs.r.${r}`)}</button>)}
         <button type="button" className="is-quiet" onClick={() => setStep("")}>{t("fin.cancel")}</button>
       </div>
     );
@@ -129,6 +132,7 @@ function Safety({ g, email, name, call, busy }: { g: GigView; email?: string; na
 /* ── Ein Auftrag im Ganzen ────────────────────────────────────────────── */
 function Detail({ g, data, call, busy, err, won, onProfile, onPass }: { g: GigView; data: MarketData; call: MarketCall; busy: boolean; err: string; won: boolean; onProfile: () => void; onPass: () => void }) {
   const { t, eur, day, kind, long } = useGigText();
+  const [ask, setAsk] = useState<ApproveAsk | null>(null);
   const [asTeam, setAsTeam] = useState(false);
   const [sure, setSure] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -153,6 +157,7 @@ function Detail({ g, data, call, busy, err, won, onProfile, onPass }: { g: GigVi
       {g.match && g.state === "offen" && !b?.status.match(/angefragt|bestaetigt/) && <Why m={g.match} />}
       {g.note && <p className="mk-note">{g.note}</p>}
       {!lead && !b?.status.match(/angefragt|bestaetigt/) && !g.address && <p className="mk-hint">{t("mk.addressLater")}</p>}
+      {!lead && g.bond && g.state === "offen" && <div className="mk-risk" role="status"><b>{t("mk.bond.t", { n: g.bond, d: BOND.days })}</b><p>{t("mk.bond.me")}</p></div>}
       {err && <p className="sd-err" role="alert">{err}</p>}
 
       {!lead && g.state === "offen" && !b?.status.match(/angefragt|bestaetigt/) && (data.me ? (
@@ -161,7 +166,7 @@ function Detail({ g, data, call, busy, err, won, onProfile, onPass }: { g: GigVi
           {!data.pass.ok ? <><button type="button" className="mk-go" onClick={onPass}>{t("mk.ps.need")}</button><p>{t("mk.ps.needSub")}</p></> : confirm ? (
             <div className="mk-confirm" ref={(el) => el?.scrollIntoView({ block: "end", behavior: "smooth" })}>
               <h3>{t("mk.dl.title")}</h3>
-              <ul className="mk-ticks"><li>{t("mk.dl.p1")}</li><li>{t("mk.dl.p2")}</li></ul>
+              <ul className="mk-ticks"><li>{t("mk.dl.p1")}</li><li>{t("mk.dl.p2")}</li><li>{t("mk.dl.p3")}</li></ul>
               <button type="button" className="mk-go" disabled={busy} onClick={() => void call({ action: "take", id: g.id, asTeam: asTeam && ownTeam, agree: true })}>{t(g.mode === "sofort" ? "mk.dl.go" : "mk.dl.goAsk")}</button>
               <button type="button" className="mk-out" onClick={() => setConfirm(false)}>{t("mk.dl.back")}</button>
             </div>
@@ -192,11 +197,12 @@ function Detail({ g, data, call, busy, err, won, onProfile, onPass }: { g: GigVi
               </div>
               {x.team && <p className="mk-hint">{x.team.people.map((p) => p.name).join(", ")}</p>}
               {x.status === "angefragt" && x.match && <Why m={x.match} />}
+              {x.bond && live && <div className="mk-risk" role="status"><b>{t("mk.bond.t", { n: x.bond, d: BOND.days })}</b><p>{t("mk.bond.lead", { n: BOND.stop })}</p></div>}
               {x.person.checked && <p className="mk-checked">{t("mk.ps.badge")}</p>}
               {x.deal && <a className="mk-pdf" href={`/api/market?deal=${g.id}&email=${encodeURIComponent(x.person.email)}`} download>{t("mk.dl.pdf")}</a>}
               <SkillTags p={x.person} />
               {x.person.about && <p className="mk-about">{x.person.about}</p>}
-              {x.status === "angefragt" && live && <div className="mk-yn"><button type="button" className="is-main" disabled={busy} onClick={() => void call({ action: "decide", id: g.id, email: x.person.email, yes: true })}>{t("mk.yes")}</button><button type="button" disabled={busy} onClick={() => void call({ action: "decide", id: g.id, email: x.person.email, yes: false })}>{t("mk.no")}</button></div>}
+              {x.status === "angefragt" && live && <div className="mk-yn"><button type="button" className="is-main" disabled={busy} onClick={() => setAsk({ title: t("ok.gig"), name: x.person.name, email: x.person.email, line: x.team?.name, rows: [[t("ok.when"), `${day(g.date)}, ${g.start}–${g.end}`], [t("ok.price"), eur(gigPay(g))]], effects: [t("ok.told", { name: x.person.name.split(" ")[0] }), t("ok.addr"), t("ok.receipt")], button: t("mk.yes"), run: () => call({ action: "decide", id: g.id, email: x.person.email, yes: true }) })}>{t("mk.yes")}</button><button type="button" disabled={busy} onClick={() => void call({ action: "decide", id: g.id, email: x.person.email, yes: false })}>{t("mk.no")}</button></div>}
               {x.status !== "abgelehnt" && <Talk g={g} b={x} lead me={data.myEmail} call={call} />}
               <Safety g={g} email={x.person.email} name={x.person.name} call={call} busy={busy} />
             </article>
@@ -204,6 +210,7 @@ function Detail({ g, data, call, busy, err, won, onProfile, onPass }: { g: GigVi
           {live && <button type="button" className="mk-out" disabled={busy} onClick={() => (sure ? void call({ action: "cancel", id: g.id }) : setSure(true))}>{t(sure ? "mk.cancelSure" : "mk.cancel")}</button>}
         </div>
       )}
+      <ApproveDialog ask={ask} onClose={() => setAsk(null)} />
     </div>
   );
 }
@@ -230,6 +237,10 @@ export default function MarketView({ home = false }: { home?: boolean }) {
   const [km, setKm] = useState(50);
   /** Auftrag, für den gerade Profil oder Freischaltung ausgefüllt wird: danach geht es dort weiter. */
   const [back, setBack] = useState("");
+  /** Aus welchem Fenster das jetzige aufging: dorthin führt der Pfeil. */
+  const [from, setFrom] = useState<"" | "profile" | "which">("");
+  useEffect(() => { if (!panel) setFrom(""); }, [panel]);
+  const toDetail = () => { setErr(""); setPanel(""); setOpenId(back); setBack(""); };
   const goOn = (d: MarketData) => { if (!d.pass.ok && d.me && back) { setPanel("pass"); return; } setPanel(""); if (back) { setOpenId(back); setBack(""); } };
   const seen = useRef<Set<string> | null>(null);
 
@@ -248,7 +259,7 @@ export default function MarketView({ home = false }: { home?: boolean }) {
   }, [take, km]);
   useEffect(() => {
     void load();
-    const i = window.setInterval(() => void load(), 30_000);
+    const i = everyActive(() => void load(), 30_000);
     const on = () => void load();
     document.addEventListener("visibilitychange", on);
     return () => { window.clearInterval(i); document.removeEventListener("visibilitychange", on); };
@@ -337,15 +348,15 @@ export default function MarketView({ home = false }: { home?: boolean }) {
         </>
       )}
 
-      <Sheet open={Boolean(open)} onClose={() => setOpenId(null)} label={open ? t(`ctr.s.${open.kind}`) : t("section.market")}>{open && <Detail key={open.id} g={open} data={data} call={call} busy={busy} err={err} won={won === open.id} onProfile={() => { setBack(open.id); setOpenId(null); setPanel("profile"); }} onPass={() => { setBack(open.id); setOpenId(null); setPanel("pass"); }} />}</Sheet>
-      <Sheet open={panel === "profile"} onClose={() => { setErr(""); setPanel(""); }} label={t("mk.profile")}>{panel === "profile" && <MarketProfile data={data} call={call} busy={busy} err={err} teamMax={TEAM_MAX} onPass={() => setPanel("pass")} onSaved={goOn} />}</Sheet>
-      <Sheet open={panel === "pass"} onClose={() => { setErr(""); setPanel(""); setBack(""); }} label={t("mk.ps.title")}>{panel === "pass" && <MarketPass data={data} call={call} busy={busy} err={err} onDone={goOn} />}</Sheet>
-      <Sheet open={panel === "post"} onClose={() => { setErr(""); setPanel(""); }} label={t("mk.post")}>{panel === "post" && <MarketPost ask={askFor ? [askFor] : []} call={call} busy={busy} err={err} onDone={() => { setPanel(""); setView("vergeben"); }} />}</Sheet>
+      <Sheet open={Boolean(open)} onClose={() => setOpenId(null)} label={open ? t(`ctr.s.${open.kind}`) : t("section.market")}>{open && <Detail key={open.id} g={open} data={data} call={call} busy={busy} err={err} won={won === open.id} onProfile={() => { setBack(open.id); setFrom(""); setOpenId(null); setPanel("profile"); }} onPass={() => { setBack(open.id); setFrom(""); setOpenId(null); setPanel("pass"); }} />}</Sheet>
+      <Sheet open={panel === "profile"} onClose={() => { setErr(""); setPanel(""); }} label={t("mk.profile")} onBack={back ? toDetail : undefined}>{panel === "profile" && <MarketProfile data={data} call={call} busy={busy} err={err} teamMax={TEAM_MAX} onPass={() => { setFrom("profile"); setPanel("pass"); }} onSaved={goOn} />}</Sheet>
+      <Sheet open={panel === "pass"} onClose={() => { setErr(""); setPanel(""); setBack(""); }} label={t("mk.ps.title")} onBack={from === "profile" ? () => { setErr(""); setFrom(""); setPanel("profile"); } : back ? toDetail : undefined}>{panel === "pass" && <MarketPass data={data} call={call} busy={busy} err={err} onDone={goOn} />}</Sheet>
+      <Sheet open={panel === "post"} onClose={() => { setErr(""); setPanel(""); }} label={t("mk.post")} onBack={from === "which" ? () => { setErr(""); setFrom(""); setPanel("which"); } : undefined}>{panel === "post" && <MarketPost ask={askFor ? [askFor] : []} call={call} busy={busy} err={err} onDone={() => { setPanel(""); setView("vergeben"); }} />}</Sheet>
       <Sheet open={panel === "which"} onClose={() => setPanel("")} label={t("mk.pp.which")}>{panel === "which" && askFor && (
         <div className="mk-form"><h2>{t("mk.pp.which")}</h2>
           <div className="mk-which">
             {(data.posted || []).filter((g) => g.state === "offen").map((g) => <button key={g.id} type="button" disabled={busy || g.askedKeys?.includes(askFor.key)} onClick={async () => { if (await call({ action: "ask", id: g.id, people: [askFor.key] })) { setPanel(""); } }}><b>{g.site || g.city}</b><span>{day(g.date)}, {g.start} {t("absence.until")} {g.end}</span>{g.askedKeys?.includes(askFor.key) && <em>{t("mk.pp.asked")}</em>}</button>)}
-            <button type="button" className="is-new" onClick={() => setPanel("post")}><b>{t("mk.pp.new")}</b></button>
+            <button type="button" className="is-new" onClick={() => { setFrom("which"); setPanel("post"); }}><b>{t("mk.pp.new")}</b></button>
           </div>
           {err && <p className="sd-err" role="alert">{err}</p>}
         </div>)}</Sheet>

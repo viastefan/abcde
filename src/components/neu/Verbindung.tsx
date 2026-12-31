@@ -1,0 +1,44 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import BrandLogo, { BRAND_NAME } from "@/components/BrandLogo";
+import { SFlach } from "@/components/Logo";
+import { prefersReducedMotion, useInView } from "@/components/site/useInView";
+import { Haken, Kopfbild } from "./Szenen";
+import g from "./seite.module.css";
+import s from "./buehnen.module.css";
+
+/** Konnektoren (Stefan, 31.12.2026): links ein Satz in der eigenen KI, dazwischen das Werkzeug, rechts landet das Ergebnis in Stundello. Vier Programme im Wechsel, Namen und Orte sind Beispiele. */
+const FOLGE = [
+  { id: "claude", satz: "Lena morgen von 8 bis 12 in die Praxis Dr. Sommer.", werk: "schifta_schedule_create", ort: "Plan", kopf: "p07", h: "Lena Beispiel", p: "Praxis Dr. Sommer", z: "08–12" },
+  { id: "openai", satz: "Leg für die Kita an: Glastür innen putzen, bis Freitag.", werk: "schifta_task_create", ort: "Aufgaben", kopf: "p20", h: "Glastür innen putzen", p: "Kita Sonnenhof", z: "Fr" },
+  { id: "gemini", satz: "Sag dem Team: Am Montag starten wir eine Stunde später.", werk: "schifta_chat_send", ort: "Chat", kopf: "p04", h: "Am Montag eine Stunde später", p: "An das ganze Team", z: "jetzt" },
+  { id: "meta", satz: "Mach mir den Bericht für das Büro am Stadtpark fertig.", werk: "schifta_report_create", ort: "Berichte", kopf: "p11", h: "Bericht Dezember", p: "Büro am Stadtpark", z: "PDF" },
+] as const;
+
+export default function Verbindung() {
+  const { ref, visible } = useInView<HTMLDivElement>(0.3);
+  const [n, setN] = useState(0), [k, setK] = useState(0);
+  const x = FOLGE[n], worte = x.satz.split(" "), stufe = Math.max(0, k - worte.length); // 1 Werkzeug, 2 angekommen
+  useEffect(() => {
+    if (prefersReducedMotion()) { setK(99); return; }
+    if (!visible) return;
+    const w = setTimeout(() => { if (stufe > 2) { setK(0); setN((v) => (v + 1) % FOLGE.length); } else setK((v) => v + 1); }, k === 0 ? 700 : k < worte.length ? 105 : stufe === 2 ? 3000 : 900);
+    return () => clearTimeout(w);
+  }, [visible, k, n, stufe, worte.length]);
+  return (
+    <div ref={ref} className={`${g.buehne} ${s.verbB}`} style={{ "--bild": "url(/media/gemalt/fluegel.webp)" } as React.CSSProperties} aria-hidden data-stufe={Math.min(2, stufe)}>
+      <div className={`${s.fenster} ${s.ki}`}>
+        <header>{FOLGE.map((f, i) => <span key={f.id} data-an={i === n || undefined}><BrandLogo id={f.id} size={20} /><b>{BRAND_NAME[f.id]}</b></span>)}</header>
+        <p>{worte.map((w, i) => <span key={`${n}${i}`} data-da={i < k || undefined}>{w} </span>)}</p>
+        <footer data-da={stufe > 0 || undefined}><code>{x.werk}</code><em data-da={stufe > 1 || undefined}><Haken /></em></footer>
+      </div>
+      <i className={s.strahl} data-an={stufe > 0 || undefined}><u /></i>
+      <div className={`${s.fenster} ${s.ziel}`}>
+        <header><SFlach /><b>Stundello</b><small>{x.ort}</small></header>
+        <div key={n} className={s.neu} data-da={stufe > 1 || undefined}><Kopfbild n={x.kopf} /><span><b>{x.h}</b><small>{x.p}</small></span><time>{x.z}</time></div>
+        <div className={s.alt}><i /><span><u /><u /></span></div><div className={s.alt}><i /><span><u /><u /></span></div>
+      </div>
+    </div>
+  );
+}

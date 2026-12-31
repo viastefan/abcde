@@ -36,7 +36,7 @@ targets:
           UIImageRespectsSafeAreaInsets: false
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
-        NSCameraUsageDescription: "Stundello braucht die Kamera nur, wenn du einen Moment oder eine Kontrolle mit Foto festhalten möchtest."
+        NSCameraUsageDescription: "Stundello braucht die Kamera nur, wenn du einen Moment oder eine Kontrolle mit Foto festhalten oder ein Raum-Schild scannen möchtest."
         NSPhotoLibraryUsageDescription: "Stundello braucht Zugriff auf deine Fotos nur, wenn du ein Bild zu einem Moment oder einer Kontrolle hinzufügen möchtest."
         NSLocationWhenInUseUsageDescription: "Stundello nutzt deinen Standort, wenn du eine Schicht startest oder beendest oder ihn selbst teilst, und zeigt dir bei „Heute“ die Entfernung zum Objekt. So steht der Einsatzort bei deiner Arbeitszeit. Es gibt keine Ortung im Hintergrund."
         NSMicrophoneUsageDescription: "Stundello nutzt das Mikrofon nur, wenn du mit Nello sprichst oder im Chat eine Sprachnachricht aufnimmst."
@@ -50,9 +50,13 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
-    entitlements:
-      path: Stundello/Stundello.entitlements
     settings:
+      # „Mit Apple anmelden“ braucht das bezahlte Apple-Konto, deshalb nur im Bau für TestFlight und App Store.
+      configs:
+        Debug:
+          CODE_SIGN_ENTITLEMENTS: Stundello/Stundello.entitlements
+        Release:
+          CODE_SIGN_ENTITLEMENTS: Stundello-Store.entitlements
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.stundello.app
         PRODUCT_NAME: Stundello
@@ -69,7 +73,9 @@ targets:
       - path: StundelloWidget
       - path: Gemeinsam
     settings:
+      # Die App-Gruppe in beiden Bauten: ohne sie liest das Widget nie, was die App schreibt, und bleibt leer (M7, 30.12.2026).
       base:
+        CODE_SIGN_ENTITLEMENTS: StundelloWidget-Store.entitlements
         PRODUCT_BUNDLE_IDENTIFIER: de.stundello.app.widget
         PRODUCT_NAME: StundelloWidget
         INFOPLIST_FILE: StundelloWidget-Info.plist

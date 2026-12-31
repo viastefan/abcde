@@ -134,7 +134,7 @@ final class RoomsModel: ObservableObject {
 }
 
 /// Erklärt die Räume nach Priorität, solange der Tarif sie noch nicht enthält: drei Schritte und ein Beispiel.
-/// Gekauft wird hier nichts; den Tarif stellt die Leitung im Web um.
+/// Hier steht nur, dass es zu Plus gehört. Nie sagen, wo man den Tarif wechselt oder kauft (App-Store-Regel 3.1.1, siehe STORE.md).
 struct RoomsHow: View {
     let starter: [String]
     private var sample: [String] {
@@ -146,7 +146,7 @@ struct RoomsHow: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(T("Räume nach Priorität")).sectionHead()
+                    Text(T("Räume nach Priorität")).sheetTitle().fixedSize(horizontal: false, vertical: true)
                     Text(T("Dein Team weiß jeden Tag, wo es anfängt.")).font(Typo.body).foregroundStyle(Palette.soft)
                 }
                 VStack(alignment: .leading, spacing: 18) {
@@ -169,7 +169,7 @@ struct RoomsHow: View {
                         }
                     }
                 }
-                Text(T("Ab Plus dabei. Den Tarif stellst du im Web um: stundello.de, Einstellungen, Tarif."))
+                Text(T("Ab Plus dabei."))
                     .font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -196,6 +196,8 @@ struct RoomsSection: View {
     var quiet = false
     /// Als eigenes Blatt: mit Bild und Namen des Objekts darüber.
     var named = false
+    /// Auf der Seite steht schon eine blaue Haupttaste: hier dann alles grau.
+    var soft = false
     @EnvironmentObject private var state: AppState
     @StateObject private var model = RoomsModel()
     @State private var dragging: RoomItem?
@@ -204,17 +206,19 @@ struct RoomsSection: View {
     @State private var walk = false
     @State private var how = false
     @State private var telling = false
+    @State private var signs = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.headingGap) {
+            // Als Blatt: Titel wie bei jedem Blatt, dunkel und groß; das Objekt steht grau darunter (Stefan, 30.12.2026, 04:28).
             if named {
-                HStack(spacing: 13) {
-                    SitePhotoBadge(name: site, size: 50)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(site).font(.pt(22, .bold)).tracking(-0.5).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
-                        Text(T("Räume nach Priorität")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(T("Räume nach Priorität")).sheetTitle().lineLimit(2).minimumScaleFactor(0.85)
+                    HStack(spacing: 10) {
+                        SitePhotoBadge(name: site, size: 34)
+                        Text(site).font(.pt(17, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+                        Spacer(minLength: 0)
                     }
-                    Spacer(minLength: 0)
                 }
             }
             if model.info != nil, quiet ? !model.rooms.isEmpty && model.info?.tarif != "free" : model.info?.canEdit == true || !model.rooms.isEmpty {
@@ -234,6 +238,9 @@ struct RoomsSection: View {
         }
         .sheet(isPresented: $telling) {
             NelloRooms(model: model).environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet()
+        }
+        .sheet(isPresented: $signs) {
+            RoomSignsSheet(site: site).environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet()
         }
         .sheet(isPresented: $how) {
             RoomsHow(starter: model.info?.starter ?? []).presentationDetents(Metrics.tall).schiftaSheet()
@@ -261,10 +268,10 @@ struct RoomsSection: View {
             VStack(spacing: 8) {
                 Button { Haptics.tap(); telling = true } label: {
                     HStack(spacing: 8) {
-                        if model.busy { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "mic.fill").font(.mark(16, .semibold)) }
+                        if model.busy { ProgressView().tint(soft ? Palette.ink : Palette.startGlyph) } else { Image(systemName: "mic.fill").font(.mark(16, .semibold)) }
                         Text(T("Nello erzählen")).font(.pt(17, .semibold))
                     }
-                    .foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.action, in: Capsule())
+                    .foregroundStyle(soft ? Palette.ink : Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 48).background(soft ? Palette.wellKey : Palette.action, in: Capsule())
                 }
                 .buttonStyle(PressStyle()).disabled(model.busy)
                 Button { Haptics.tap(); walk = true } label: {
@@ -329,7 +336,7 @@ struct RoomsSection: View {
                         }
                         .lineLimit(1).minimumScaleFactor(0.85)
                         Spacer(minLength: 0)
-                        Image(systemName: "mic.fill").font(.mark(15, .bold)).foregroundStyle(Palette.startGlyph).frame(width: 38, height: 38).background(Palette.calm, in: Circle())
+                        Image(systemName: "mic.fill").font(.mark(15, .bold)).foregroundStyle(soft ? Palette.ink : Palette.startGlyph).frame(width: 38, height: 38).background(soft ? Palette.fill : Palette.calm, in: Circle())
                     }
                     .padding(.leading, 14).padding(.trailing, 12).padding(.vertical, 11).cardGround(26).contentShape(Rectangle())
                 }
@@ -343,7 +350,7 @@ struct RoomsSection: View {
                     .accessibilityAction(named: T("Nach unten")) { shift(i, 1) }
             }
             if model.canEdit {
-                Text(T("Lange drücken und schieben ändert die Reihenfolge.")).font(Typo.small).foregroundStyle(Palette.soft).padding(.horizontal, 4)
+                Text(T("Lange drücken und schieben ändert die Reihenfolge.")).font(Typo.small).foregroundStyle(Palette.soft)
                 HStack(spacing: 8) {
                     TextField(T("Raum hinzufügen"), text: $adding).font(Typo.body).foregroundStyle(Palette.ink).submitLabel(.done).onSubmit(add)
                         .padding(.horizontal, 18).frame(height: 48).background(Palette.surface, in: Capsule())
@@ -364,6 +371,19 @@ struct RoomsSection: View {
                     .foregroundStyle(Palette.link).padding(.horizontal, 6).frame(minHeight: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(PressStyle()).disabled(model.busy)
+                Button { Haptics.tap(); signs = true } label: {
+                    HStack(spacing: 14) {
+                        Image("i3d-schild").resizable().scaledToFit().frame(width: 34, height: 34)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(T("Schilder für die Türen")).font(Typo.strong).foregroundStyle(Palette.ink)
+                            Text(T("QR-Code je Raum: Kunden melden, dein Team sieht seine Aufgaben")).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                        }
+                        .multilineTextAlignment(.leading)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 16).padding(.vertical, 14).cardGround(26).contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle())
             }
         }
     }
@@ -394,7 +414,7 @@ struct RoomsSection: View {
                 if let u = absoluteURL(d?.photo ?? r.photos?.last?.url) {
                     AsyncImage(url: u) { $0.image?.resizable().scaledToFill() }.frame(width: 46, height: 46).clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
-                if d != nil { Image(systemName: "checkmark.circle.fill").font(.mark(25, .bold)).foregroundStyle(Color(hex: 0x2F9A5C)).accessibilityLabel(T("Erledigt")) }
+                if d != nil { Image(systemName: "checkmark").font(.mark(19, .bold)).foregroundStyle(Palette.link).accessibilityLabel(T("Erledigt")) }
             }
             .padding(.horizontal, 14).padding(.vertical, 11).frame(minHeight: 64)
             .cardGround(26)
@@ -641,7 +661,7 @@ struct RoomPage: View {
                     }
                     VStack(alignment: .leading, spacing: 14) {
                         if model.canEdit {
-                            TextField(T("Worauf kommt es hier an?"), text: $focusText, axis: .vertical).lineLimit(2...5).font(.pt(17, .medium)).foregroundStyle(Palette.ink)
+                            TextField(T("Worauf kommt es hier an?"), text: $focusText, axis: .vertical).lineLimit(2...8).font(.pt(17, .medium)).foregroundStyle(Palette.ink)
                         } else if let f = r.focus, !f.isEmpty {
                             Text(f).font(.pt(17, .medium)).foregroundStyle(Palette.ink)
                         }
@@ -739,7 +759,7 @@ struct EveningWalk: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                (Text(ideas == nil ? T("Einmal durchgehen.") : T("Das schlägt Nello vor.")).foregroundStyle(Palette.ink) + Text(" ") + Text(ideas == nil ? T("Nello sagt, was morgen zuerst dran ist.") : T("Du kannst es danach noch verschieben.")).foregroundStyle(Palette.soft))
+                Text("\(Text(ideas == nil ? T("Einmal durchgehen.") : T("Das schlägt Nello vor.")).foregroundStyle(Palette.ink)) \(Text(ideas == nil ? T("Nello sagt, was morgen zuerst dran ist.") : T("Du kannst es danach noch verschieben.")).foregroundStyle(Palette.soft))")
                     .font(.pt(28, .heavy)).tracking(-0.7).fixedSize(horizontal: false, vertical: true)
                 if let ideas { proposal(ideas) } else { capture }
                 if let e = model.error { Text(e).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
@@ -861,7 +881,7 @@ struct RoomChips: View {
             if !list.isEmpty {
                 // Eine Zeile so breit wie die Taste darunter (Stefan, 26.12.2026, 20:16): der erste Raum mit Namen, die anderen als
                 // kleine Marken in ihrer Farbe. Keine Überschrift, kein „+4"; ein Tipp öffnet alle Räume.
-                line
+                line.padding(.top, 16)
             }
         }
         .task(id: "\(site)|\(state.livePulse)") { await load() }

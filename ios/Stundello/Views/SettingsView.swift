@@ -25,14 +25,7 @@ struct SettingsView: View {
     @State private var signingOut = false
     @State private var cancelling = false
 
-    private var roleLabel: String {
-        switch state.lens {
-        // Klar, wer man in der Firma ist (Stefan, 26.12.2026): Inhaber, eingeladener Admin, Mitarbeiter oder Auftraggeber.
-        case .admin: return state.company?.isOwner == true ? T("Inhaber") : state.company?.company != nil ? T("Admin") : T("Leitung")
-        case .client: return T("Auftraggeber")
-        case .worker: return workerWord(state.company?.company?.industry)
-        }
-    }
+    private var roleLabel: String { state.myRoleWord }
 
     private var accountLine: String {
         // Nur die Rolle, ohne Firmennamen (Stefan, 17.12.2026, 13:41 Uhr).
@@ -48,7 +41,7 @@ struct SettingsView: View {
                     // Schnellzugriff steht auch hier (Stefan, 22.12.2026: „wo sind die Schnellzugriffe bei Mehr hin?").
                     if state.lens == .worker, state.company?.company?.id != nil {
                         SectionTitle(text: T("Schnellzugriff")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
-                        QuickAccessStrip(isLead: false, asList: true, rowsBelow: true, skip: ["punkte", "abwesenheit"])
+                        QuickAccessStrip(isLead: false, asList: true, rowsBelow: true, skip: ["punkte", "abwesenheit", "plan"])
                     }
                     areasCard
 
@@ -58,6 +51,8 @@ struct SettingsView: View {
 
                     SectionTitle(text: T("Standort")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
                     LocationSettingCard(location: state.location)
+                    PlanBookCard()
+                    PlanCancelCard()
 
                     SectionTitle(text: T("Rechtliches und Hilfe")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
                     legalCard
@@ -222,7 +217,21 @@ struct SettingsView: View {
         if state.lens != .client, !state.isFree, !state.needsWay {
             // „Meine Karte“ ist keine eigene Zeile mehr (Stefan, 19.12.2026): sie steckt im Profil, das sich über die Karte ganz oben öffnet.
             // Wieder als farbige Karte (Stefan, 26.12.2026, 08:58), im Verlauf der App mit warmem Licht.
-            NavigationLink { MarketView() } label: { MarketTeaser(lead: state.lens == .admin) }.buttonStyle(PressStyle())
+            if state.marketOn { NavigationLink { MarketView() } label: { MarketTeaser(lead: state.lens == .admin) }.buttonStyle(PressStyle()) }
+            else if state.marketAllowed {
+                // Ohne Bild und ohne Zeichen, nur ein ruhiger Einstieg: erst ansehen, dann einschalten.
+                Card(rows: true) {
+                    NavigationLink { MarketIntro() } label: {
+                        HStack {
+                            Text(T("Marktplatz ansehen")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
+                            Spacer(minLength: 8)
+                            Image(systemName: "chevron.right").font(.mark(14, .semibold)).foregroundStyle(Palette.faint)
+                        }
+                        .padding(.horizontal, 16).frame(minHeight: 56).contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressStyle())
+                }
+            }
             Card(rows: true) {
                 VStack(spacing: 0) {
                     NavigationLink {
@@ -247,6 +256,12 @@ struct SettingsView: View {
                         EarningsView()
                     } label: {
                         RowLabel(symbol: "eurosign.circle", title: T("Verdienst"), showsChevron: true)
+                            .padding(.horizontal, 12)
+                    }
+                    NavigationLink {
+                        StaffView()
+                    } label: {
+                        RowLabel(symbol: "checkmark.shield", title: T("Versicherung und Lohndaten"), showsChevron: true, image: "i3d-kontrolle")
                             .padding(.horizontal, 12)
                     }
                     NavigationLink {
@@ -297,12 +312,28 @@ struct SettingsView: View {
 
     /// Eine Zeile statt einer ganzen Karte; alles Weitere steht im Fenster (Stefan, 26.12.2026, 12:50).
     private var appearanceRow: some View {
-        Card(rows: true) {
-            Button { Haptics.tap(); showLook = true } label: {
-                RowLabel(symbol: "circle.lefthalf.filled", title: T("Darstellung"), value: state.theme.label + ", " + (L10n.supported.first { $0.code == language.code }?.name ?? ""), showsChevron: true)
-                    .padding(.horizontal, 12)
+        VStack(spacing: 10) {
+            Card(rows: true) {
+                Button { Haptics.tap(); showLook = true } label: {
+                    RowLabel(symbol: "circle.lefthalf.filled", title: T("Darstellung"), value: state.theme.label + ", " + (L10n.supported.first { $0.code == language.code }?.name ?? ""), showsChevron: true)
+                        .padding(.horizontal, 12)
+                }
+                .buttonStyle(PressStyle())
             }
-            .buttonStyle(PressStyle())
+            // Nur wer wirklich leitet: die App einmal so sehen, wie die Kraft sie sieht, und zurück.
+            if state.leads {
+                Card(rows: true) {
+                    Button {
+                        Haptics.tap()
+                        withAnimation(.schifta) { state.staffView.toggle() }
+                        state.selectedTab = 0
+                    } label: {
+                        RowLabel(symbol: "eye", title: state.staffView ? T("Zurück zur Leitung") : T("Sicht der Kraft"), value: state.staffView ? T("Du siehst die App wie eine Kraft") : T("Die App so sehen, wie dein Team sie sieht"))
+                            .padding(.horizontal, 12)
+                    }
+                    .buttonStyle(PressStyle())
+                }
+            }
         }
         .sheet(isPresented: $showLook) { AppearanceSheet().presentationDetents([.fraction(0.72), .large]).schiftaSheet() }
     }
@@ -490,6 +521,51 @@ struct LocationSettingCard: View {
 /// E-Mail, dann `POST /api/privacy` mit `action: "deleteAccount"`, `confirm`.
 /// Wer eine Firma führt, stellt einen Antrag (30 Tage, zurücknehmbar),
 /// alle anderen werden sofort gelöscht und abgemeldet.
+/// Tarif kündigen direkt in der App (Stefan, 30.12.2026, 03:01: „Kündigen in der App muss gehen"). Nur für die Inhaberin einer Firma mit
+/// Plus oder Ultra. Gebucht wird in der App weiterhin nichts, gekündigt über denselben Weg wie im Web (`PATCH api/company/tarif`).
+struct PlanCancelCard: View {
+    @EnvironmentObject private var state: AppState
+    @State private var asking: ApproveAsk?
+    @State private var busy = false
+    private struct Answer: Decodable { var endet: Bool?; var tarif: String? }
+
+    private var plan: String { state.company?.company?.tarif ?? "free" }
+    private var planName: String { plan == "ultra" ? "Ultra" : "Plus" }
+    private var show: Bool { state.company?.isOwner == true && plan != "free" && state.lens == .admin }
+
+    var body: some View {
+        if show {
+            Card(rows: true) {
+                Button { Haptics.tap(); asking = ask } label: {
+                    RowLabel(symbol: "xmark.circle", title: T("%@ kündigen", planName), value: nil, showsChevron: true).padding(.horizontal, 12)
+                }
+                .buttonStyle(PressStyle()).disabled(busy)
+            }
+            .approveSheet($asking)
+        }
+    }
+
+    private var ask: ApproveAsk {
+        ApproveAsk(title: T("%@ kündigen?", planName), name: nil, email: nil,
+                   line: T("Die Kündigung gilt für die ganze Firma."),
+                   rows: [(T("Tarif"), planName), (T("Firma"), state.company?.company?.name ?? "")],
+                   effects: [T("Ein bezahlter Zeitraum läuft noch bis zu seinem Ende, es wird nichts mehr abgebucht."),
+                             T("Danach gilt Free für dich und dein ganzes Team."),
+                             T("Bis dahin kannst du die Kündigung im Web unter Tarif zurücknehmen.")],
+                   button: T("Kündigen")) { Task { await cancel() } }
+    }
+
+    private func cancel() async {
+        busy = true; defer { busy = false }
+        do {
+            let r: Answer = try await state.api.request("PATCH", "api/company/tarif", body: ["tarif": "free"])
+            Haptics.notify(.success)
+            state.notice = r.endet == true ? T("Gekündigt. Dein Tarif läuft bis zum Ende des bezahlten Zeitraums.") : T("Gekündigt. Ab jetzt gilt Free.")
+            await state.refreshCompany()
+        } catch { state.notice = state.handle(error) }
+    }
+}
+
 struct DeleteAccountSheet: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
@@ -532,6 +608,7 @@ struct DeleteAccountSheet: View {
                                 .foregroundStyle(Palette.ink)
                             TextField(T("Deine E-Mail"), text: $confirmText)
                                 .keyboardType(.emailAddress)
+                                .textContentType(.emailAddress)
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
                                 .fieldStyle()

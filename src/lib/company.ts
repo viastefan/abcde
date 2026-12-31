@@ -193,7 +193,8 @@ export async function saveCompanyTarif(
       : {};
   const updated = await updateJson<Company>(companyPath(company.id), (current) => {
     const base = current || company;
-    return { ...base, tarif, tarifSeit, ...extra(base) };
+    // Wer neu bucht, hat nicht mehr gekündigt.
+    return { ...base, tarif, tarifSeit, ...extra(base), ...(tarif === "free" ? {} : { cancelledAt: undefined, cancelEffectiveAt: undefined }) };
   });
   return updated || { ...company, tarif, tarifSeit, ...extra(company) };
 }
@@ -209,7 +210,7 @@ export async function saveCompanyLeaderboard(company: Company, enabled: boolean)
 /** Profil-Felder der Firma speichern (Anlege-Ablauf + Einstellungen, 11.12.2026). */
 export async function saveCompanyProfile(
   company: Company,
-  patch: { name?: string; industry?: string; teamSize?: string; logoUrl?: string; region?: Company["region"]; locationRequired?: boolean; roomNames?: Record<string, string> },
+  patch: { name?: string; industry?: string; teamSize?: string; logoUrl?: string; region?: Company["region"]; locationRequired?: boolean; startRule?: "objekt" | "km"; roomNames?: Record<string, string> },
 ): Promise<Company> {
   const updated = await updateJson<Company>(companyPath(company.id), (current) =>
     current ? { ...current, ...patch } : { ...company, ...patch },

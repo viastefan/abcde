@@ -13,7 +13,15 @@ struct OnboardingView: View {
     private struct Step { let symbol: String; let title: String; let text: String }
 
     private var steps: [Step] {
-        state.lens == .admin
+        // Auftraggeber starten keine Schicht: eigene drei Sätze.
+        if state.lens == .client {
+            return [
+                Step(symbol: "objekte", title: T("Deine Objekte"), text: T("Adresse, Termine und Stand stehen beisammen.")),
+                Step(symbol: "kontrolle", title: T("Kontrollen und Berichte"), text: T("Du siehst, was geprüft und für dich abgelegt ist.")),
+                Step(symbol: "chat", title: T("Direkt schreiben"), text: T("Deine Nachricht geht an die Leitung.")),
+            ]
+        }
+        return state.lens == .admin
         ? [
             Step(symbol: "team", title: T("Dein Team live"), text: T("Du siehst, wer gerade wo arbeitet.")),
             Step(symbol: "kalender", title: T("Planen mit Überblick"), text: T("Einsätze eintragen, Überschneidungen fallen sofort auf.")),

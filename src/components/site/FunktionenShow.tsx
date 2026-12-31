@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import FensterLeiste from "./FensterLeiste";
 import { useEffect, useRef } from "react";
+import { MARKET_ON } from "@/lib/market-switch";
 import { useT } from "@/lib/i18n/client";
 
 /**
@@ -10,7 +12,7 @@ import { useT } from "@/lib/i18n/client";
  * schieben sich beim Scrollen übereinander; das macht der Browser selbst, am Handy läuft es also mit dem Finger.
  * Die Wörter unter der Überschrift springen direkt zur Bühne. Farben je Bühne in seiten.css (--g Grund, --t Schrift).
  */
-const ITEMS = ["plan", "zeiten", "objekte", "kontrolle", "team", "geraete", "wissen", "vertraege", "rechnungen", "markt"] as const;
+const ITEMS = ["plan", "zeiten", "objekte", "kontrolle", "team", "geraete", "wissen", "vertraege", "rechnungen", ...(MARKET_ON ? (["markt"] as const) : [])] as const;
 const FAECHER = ["objekte", "zeiten", "plan", "team", "geraete"] as const;
 
 export default function FunktionenShow() {
@@ -50,14 +52,14 @@ export default function FunktionenShow() {
   return (
     <>
       <section className="fk-hero">
-        <h1>{cut < 0 ? h : <>{h.slice(0, cut)} <span className="fk-wort">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/icons/icon-192.png?v=98" alt="" draggable={false} />{h.slice(cut + 1)}</span></>} <span>{t("site.fs.p")}</span></h1>
+        <h1>{cut < 0 ? h : <>{h.slice(0, cut)} <span className="fk-wort">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/icons/icon-192.png?v=101" alt="" draggable={false} />{h.slice(cut + 1)}</span></>} <span>{t("site.fs.p")}</span></h1>
         <nav className="fk-sprung" aria-label={t("site.nav.funktionen")}>
           {ITEMS.map((x, i) => <button key={x} type="button" onClick={() => springe(i)}>{t(`site.fs.${x}`)}</button>)}
         </nav>
         <div className="fk-faecher" aria-hidden>
           {FAECHER.map((x, i) => (
             // eslint-disable-next-line @next/next/no-img-element
-            <span key={x} style={{ ["--i" as string]: i - 2 }}><img src={`/media/funktionen/${x}-h.jpg?v=8`} alt="" width={780} height={1520} draggable={false} /></span>
+            <span key={x} style={{ ["--i" as string]: i - 2 }}><img src={`/media/funktionen/${x}-h.jpg?v=11`} alt="" width={780} height={1520} draggable={false} /></span>
           ))}
         </div>
       </section>
@@ -68,13 +70,16 @@ export default function FunktionenShow() {
             <div className="fk-tx">
               <h2>{t(`site.fs.${x}`)}</h2>
               <p>{t(`site.fs.${x}.p`)}</p>
-              <Link href="/demo-start?as=free" className="fk-t">{t("site.mp.try")}</Link>
+              <Link prefetch={false} href="/demo-start?as=free" className="fk-t">{t("site.mp.try")}</Link>
             </div>
-            <picture className="fk-bild">
-              <source media="(max-width: 860px)" srcSet={`/media/funktionen/${x}-h.jpg?v=8`} width={780} height={1520} />
+            <div className="fk-bild fe">
+              <FensterLeiste titel={t(`site.fs.${x}`)} />
+              <picture>
+              <source media="(max-width: 860px)" srcSet={`/media/funktionen/${x}-h.jpg?v=11`} width={780} height={1520} />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/media/funktionen/${x}.jpg?v=8`} alt={t(`site.fs.${x}.p`)} width={1600} height={1000} loading={i < 1 ? "eager" : "lazy"} draggable={false} />
+              <img src={`/media/funktionen/${x}.jpg?v=11`} alt={t(`site.fs.${x}.p`)} width={1600} height={1000} loading={i < 1 ? "eager" : "lazy"} draggable={false} />
             </picture>
+            </div>
           </section>
         ))}
       </div>

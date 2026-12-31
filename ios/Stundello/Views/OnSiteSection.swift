@@ -28,7 +28,7 @@ struct OnSiteResponse: Decodable {
     struct Data: Decodable { var services: LossyList<Service>?; var supplies: LossyList<Supply>?; var cloths: [String: String]? }
     struct ServiceOption: Decodable, Identifiable { var id: String; var name: String; var text: String; var icon: String }
     struct Cloth: Decodable, Identifiable { var id: String; var name: String; var hex: String }
-    struct Options: Decodable { var services: LossyList<ServiceOption>?; var rhythms: [String]?; var cloths: LossyList<Cloth>?; var supplies: LossyList<Supply>? }
+    struct Options: Decodable { var services: LossyList<ServiceOption>?; var rhythms: [String]?; var cloths: LossyList<Cloth>?; var moreCloths: LossyList<Cloth>?; var supplies: LossyList<Supply>? }
     var onsite: Data
     var canEdit: Bool?
     var options: Options?
@@ -44,6 +44,14 @@ struct ClothView: View {
         case "gelb": return Color(hex: 0xEFB52A)
         case "blau": return Color(hex: 0x3478E5)
         case "gruen": return Color(hex: 0x35A35F)
+        case "lila": return Color(hex: 0x8E5CE6)
+        case "orange": return Color(hex: 0xF08A24)
+        case "pink": return Color(hex: 0xE25C9B)
+        case "tuerkis": return Color(hex: 0x18A3A3)
+        case "braun": return Color(hex: 0x8A6240)
+        case "grau": return Color(hex: 0x8A929C)
+        case "weiss": return Color(hex: 0xE9EBEE)
+        case "schwarz": return Color(hex: 0x2A2D33)
         default: return Color(hex: 0xB7ACA2)
         }
     }
@@ -93,7 +101,11 @@ struct OnSiteSection: View {
     private var canEdit: Bool { data?.canEdit == true && !quiet }
     private var services: [OnSiteResponse.Service] { data?.onsite.services?.items ?? [] }
     private var supplies: [OnSiteResponse.Supply] { data?.onsite.supplies?.items ?? [] }
-    private var cloths: [OnSiteResponse.Cloth] { data?.options?.cloths?.items ?? [] }
+    /// Die vier festen Farben, dazu jede weitere, für die eine Aufgabe eingetragen ist (Lila, Orange …).
+    private var cloths: [OnSiteResponse.Cloth] {
+        (data?.options?.cloths?.items ?? []) + more.filter { !(data?.onsite.cloths?[$0.id] ?? "").isEmpty }
+    }
+    private var more: [OnSiteResponse.Cloth] { data?.options?.moreCloths?.items ?? [] }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
@@ -147,7 +159,7 @@ struct OnSiteSection: View {
             Group {
                 switch p {
                 case .services: ServiceSheet(options: data?.options, value: services) { await put(["services": $0]) }
-                case .cloths: ClothSheet(cloths: cloths, value: data?.onsite.cloths ?? [:]) { await put(["cloths": $0]) }
+                case .cloths: ClothSheet(cloths: data?.options?.cloths?.items ?? [], more: more, value: data?.onsite.cloths ?? [:]) { await put(["cloths": $0]) }
                 case .supplies: SupplyPickSheet(templates: (data?.options?.supplies?.items ?? []).filter { t in !supplies.contains { $0.name == t.name } }) { new in await put(["supplies": (supplies + [new]).map(\.body)]) }
                 }
             }
@@ -210,7 +222,9 @@ struct OnSiteSection: View {
             }
         }
         .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-        .background { RoundedRectangle(cornerRadius: 26, style: .continuous).fill(Palette.surface).overlay { RoundedRectangle(cornerRadius: 26, style: .continuous).fill(LinearGradient(colors: [tint.opacity(0.14), tint.opacity(0.03)], startPoint: .topLeading, endPoint: .bottomTrailing)) } }
+        // Wie jede andere Karte der Seite: weiß, gleiche Ecke. Die Farbe trägt das Tuch selbst (Stefan, 31.12.2026, 00:03:
+        // „jeder Container gleich").
+        .cardGround(26)
         .accessibilityElement(children: .combine)
     }
     private func supplyTile(_ s: OnSiteResponse.Supply) -> some View {
@@ -411,14 +425,43 @@ private struct ServiceSheet: View {
 
 private struct ClothSheet: View {
     let cloths: [OnSiteResponse.Cloth]
+    /// Weitere Farben zur Wahl (vom Server; ein älterer Server kennt sie nicht, dann fehlt die Reihe).
+    var more: [OnSiteResponse.Cloth] = []
     @State var value: [String: String]
+    @State private var added: [String] = []
     let save: ([String: String]) async -> Bool
+
+    private var shown: [OnSiteResponse.Cloth] { cloths + more.filter { added.contains($0.id) || !(value[$0.id] ?? "").isEmpty } }
+    private var free: [OnSiteResponse.Cloth] { more.filter { c in !shown.contains { $0.id == c.id } } }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text(T("Welche Farbe wofür?")).font(Typo.title).foregroundStyle(Palette.ink)
-                ForEach(cloths) { c in
+                ForEach(shown) { c in
                     HStack(spacing: 14) { ClothView(color: c.id); TextField(c.name, text: Binding(get: { value[c.id] ?? "" }, set: { value[c.id] = $0 })).fieldStyle() }
+                }
+                // Eigene Farben dazu, etwa ein lila Tuch (Stefan, 30.12.2026, 19:46). Ein Tipp fügt die Farbe an, der Text dazu sagt, wofür.
+                if !free.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(T("Weitere Farbe")).sectionHead().padding(.top, 8)
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 14) {
+                                ForEach(free) { c in
+                                    Button { Haptics.select(); withAnimation(.schifta) { added.append(c.id) } } label: {
+                                        VStack(spacing: 8) {
+                                            ClothView(color: c.id, size: 38)
+                                            Text(c.name).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                                        }
+                                        .frame(minWidth: 56, minHeight: 72).contentShape(Rectangle())
+                                    }
+                                    .buttonStyle(PressStyle())
+                                }
+                            }
+                            .padding(.horizontal, 4).padding(.vertical, 6)
+                        }
+                        .scrollClipDisabled()
+                    }
                 }
             }.padding(Metrics.pagePadding).padding(.top, 16)
         }
@@ -432,22 +475,87 @@ private struct SupplyPickSheet: View {
     let save: (OnSiteResponse.Supply) async -> Bool
     @State private var s = OnSiteResponse.Supply(name: "")
     @State private var how = ""
+    // Nello erkennt das Mittel (Stefan, 30.12.2026, 18:28): Foto der Flasche oder der Name, daraus Art, Tuchfarbe, Schritte, Warnung.
+    @EnvironmentObject private var state: AppState
+    @State private var camera = false
+    @State private var reading = false
+    @State private var told: String?
+    @State private var failed: String?
+    private struct Guess: Decodable { struct G: Decodable { var name: String?; var use: String?; var how: [String]?; var ph: String?; var cloth: String?; var caution: String? }; var guess: G? }
+
+    private func take(_ g: Guess.G?) {
+        guard let g else { failed = T("Dazu kenne ich nichts Passendes. Trag es bitte von Hand ein."); return }
+        withAnimation(.schifta) {
+            if let v = g.name, !v.isEmpty { s.name = v }
+            if let v = g.use, !v.isEmpty { s.use = v }
+            if let v = g.how, !v.isEmpty { how = v.joined(separator: "\n") }
+            if let v = g.ph { s.ph = v }
+            if let v = g.cloth { s.cloth = v }
+            if let v = g.caution, !v.isEmpty { s.caution = v }
+            failed = nil
+            told = T("Von Nello vorgeschlagen. Bitte mit der Flasche vergleichen.")
+        }
+        Haptics.notify(.success)
+    }
+    private func ask(_ body: [String: Any]) {
+        guard !reading else { return }
+        reading = true; failed = nil; told = nil
+        Task {
+            do { let r: Guess = try await state.api.request("POST", "api/ai/supply", body: body); take(r.guess) }
+            catch { failed = state.handle(error) }
+            reading = false
+        }
+    }
+    private func read(_ image: UIImage) {
+        let side = max(image.size.width, image.size.height), k = min(1, 1280 / max(1, side))
+        let size = CGSize(width: image.size.width * k, height: image.size.height * k)
+        let small = UIGraphicsImageRenderer(size: size).image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
+        guard let data = small.jpegData(compressionQuality: 0.6) else { return }
+        ask(["image": ["mediaType": "image/jpeg", "data": data.base64EncodedString()]])
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text(T("Neues Putzmittel")).font(Typo.title).foregroundStyle(Palette.ink)
+                Button { Haptics.tap(); camera = true } label: {
+                    HStack(spacing: 12) {
+                        AvenIris(size: 36, mood: reading ? .thinking : .idle).frame(width: 36, height: 36)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(reading ? T("Nello liest das Etikett") : T("Flasche scannen")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                            Text(T("Nello trägt Name, Tuchfarbe und Hinweise ein.")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "camera.fill").font(.mark(15, .bold)).foregroundStyle(Palette.smallKeyGlyph).frame(width: 38, height: 38).background(Palette.smallKey, in: Circle())
+                    }
+                    .padding(.leading, 16).padding(.trailing, 12).padding(.vertical, 11).background(Palette.picked, in: Capsule()).contentShape(Capsule())
+                }
+                .buttonStyle(PressStyle()).disabled(reading)
+                if let failed {
+                    Text(failed).font(Typo.body).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true).padding(14).frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Palette.danger.opacity(0.10), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                } else if let told {
+                    Text(told).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 6)
+                }
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(templates, id: \.name) { t in
                             let on = s.name == t.name
                             Button { Haptics.select(); withAnimation(.schifta) { s = t; s.id = nil; how = (t.how ?? []).joined(separator: "\n") } } label: {
-                                Text(t.name).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink).padding(.horizontal, 16).frame(height: 42).background(on ? Palette.calm : Palette.fill, in: Capsule())
+                                Text(t.name).font(Typo.strong).foregroundStyle(on ? Palette.pickedInk : Palette.ink).padding(.horizontal, 16).frame(height: 42).background(on ? Palette.picked : Palette.fill, in: Capsule())
                             }.buttonStyle(PressStyle())
                         }
                     }
                 }.padding(.horizontal, -Metrics.pagePadding).contentMargins(.horizontal, Metrics.pagePadding, for: .scrollContent)
                 TextField(T("Name"), text: $s.name).fieldStyle()
-                TextField(T("Wofür nimmt man es?"), text: opt(\.use)).fieldStyle()
+                // Name getippt, Rest noch leer: Nello ergänzt aus dem Namen, ohne Foto.
+                if s.name.trimmingCharacters(in: .whitespaces).count >= 3, (s.use ?? "").isEmpty, how.isEmpty {
+                    Button { Haptics.tap(); ask(["text": s.name]) } label: {
+                        Text(T("Nello ergänzt den Rest")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 42).background(Palette.fill, in: Capsule())
+                    }
+                    .buttonStyle(PressStyle()).disabled(reading).transition(.opacity)
+                }
+                TextField(T("Wofür nimmt man es?"), text: opt(\.use), axis: .vertical).lineLimit(2...8).fieldStyle()
                 HStack(spacing: 8) {
                     ForEach(["rot", "gelb", "blau", "gruen"], id: \.self) { c in
                         Button { Haptics.select(); s.cloth = s.cloth == c ? nil : c } label: {
@@ -458,11 +566,19 @@ private struct SupplyPickSheet: View {
                     }
                 }
                 TextField(T("Anleitung, ein Schritt pro Zeile"), text: $how, axis: .vertical).lineLimit(1...9).fieldStyle()
-                TextField(T("Warnung"), text: opt(\.caution), axis: .vertical).fieldStyle()
+                TextField(T("Warnung"), text: opt(\.caution), axis: .vertical).lineLimit(2...8).fieldStyle()
                 TextField(T("Wo steht es?"), text: opt(\.place)).fieldStyle()
             }.padding(Metrics.pagePadding).padding(.top, 16)
         }
         .pageBackground().scrollDismissesKeyboard(.interactively)
+        // Live-Scan statt nur Foto: die Farbe steht schon im Bild; passt sie zu einer Tuchfarbe, ist sie gleich gewählt.
+        .fullScreenCover(isPresented: $camera) {
+            LiveScanView { image, found in
+                camera = false
+                if let c = found?.cloth { s.cloth = c }
+                if let image { read(image) }
+            }
+        }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             SaveBar(enabled: !s.name.trimmingCharacters(in: .whitespaces).isEmpty) {
                 var out = s

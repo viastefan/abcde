@@ -13,7 +13,7 @@ import { TimeInput } from "./TimeField";
 const smallInputCls =
   "rounded-xl bg-fill px-3 py-2 text-[15px] outline-none focus:ring-2 focus:ring-ink/70";
 
-type Settings = { nightPct: number; sundayPct: number; holidayPct: number; nightFrom: string; nightTo: string };
+type Settings = { nightPct: number; sundayPct: number; holidayPct: number; nightFrom: string; nightTo: string; earlyPct: number; earlyFrom: string; earlyTo: string };
 type Profile = {
   email: string;
   name: string;
@@ -141,6 +141,7 @@ export default function PayrollAdmin({ month }: { month: string }) {
               { key: "nightPct", label: "Nacht %" },
               { key: "sundayPct", label: "Sonntag %" },
               { key: "holidayPct", label: "Feiertag %" },
+              { key: "earlyPct", label: "Früh %" },
             ] as const
           ).map((f) => (
             <label key={f.key} className="flex flex-col gap-1 text-[14px] font-medium text-soft">
@@ -168,6 +169,22 @@ export default function PayrollAdmin({ month }: { month: string }) {
             <TimeInput
               value={settings.nightTo}
               onChange={(e) => setSettings((s) => (s ? { ...s, nightTo: e.target.value } : s))}
+              className={`${smallInputCls} bg-paper`}
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-[14px] font-medium text-soft">
+            Früh von
+            <TimeInput
+              value={settings.earlyFrom}
+              onChange={(e) => setSettings((s) => (s ? { ...s, earlyFrom: e.target.value } : s))}
+              className={`${smallInputCls} bg-paper`}
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-[14px] font-medium text-soft">
+            Früh bis
+            <TimeInput
+              value={settings.earlyTo}
+              onChange={(e) => setSettings((s) => (s ? { ...s, earlyTo: e.target.value } : s))}
               className={`${smallInputCls} bg-paper`}
             />
           </label>

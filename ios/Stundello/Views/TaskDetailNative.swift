@@ -339,7 +339,7 @@ struct TaskReviewPanel: View {
                     }
                 }
             }
-            TextField(returning ? T("z. B. Boden im Wartezimmer noch einmal wischen") : T("Rückmeldung, wenn du magst"), text: $text, axis: .vertical).lineLimit(1...5).fieldStyle()
+            TextField(returning ? T("z. B. Boden im Wartezimmer noch einmal wischen") : T("Rückmeldung, wenn du magst"), text: $text, axis: .vertical).lineLimit(2...8).fieldStyle()
             if let error { Text(error).font(.pt(15, .medium)).foregroundStyle(Palette.danger).padding(12).frame(maxWidth: .infinity, alignment: .leading).background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous)) }
             VStack(spacing: 8) {
                 PrimaryButton(title: returning ? T("Zurückgeben") : T("Abnehmen"), isLoading: busy, isEnabled: returning ? !text.trimmingCharacters(in: .whitespaces).isEmpty : stars > 0) { send() }
@@ -493,7 +493,7 @@ struct AreaDetailSheet: View {
                         VStack(alignment: .leading, spacing: 8) {
                             label(T("Hinweis"))
                             if editingHint {
-                                TextField(T("z. B. Hinten rechts besonders gründlich"), text: $hintDraft, axis: .vertical).lineLimit(1...5).fieldStyle()
+                                TextField(T("z. B. Hinten rechts besonders gründlich"), text: $hintDraft, axis: .vertical).lineLimit(2...8).fieldStyle()
                                 Button { Task { await TaskEdit.setHint(state, task: task, areaId: area.id, hint: hintDraft); editingHint = false } } label: {
                                     Text(T("Speichern")).font(Typo.strong).foregroundStyle(Palette.smallKeyGlyph)
                                         .padding(.horizontal, 20).padding(.vertical, 11).background(Palette.smallKey, in: Capsule())

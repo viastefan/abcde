@@ -287,7 +287,7 @@ private fun People(team: List<TeamPlanMember>, photos: Map<String, String?>, who
             val name = m.name.ifBlank { m.email }
             val on = m.email.equals(who, ignoreCase = true)
             Person(name.substringBefore(' '), on, slot, { onPick(if (on) null else m.email) }) {
-                Avatar(name, Modifier.alpha(if (who == null || on) 1f else 0.42f), size = 50.dp, photo = photos[m.email.lowercase()])
+                Avatar(name, Modifier.alpha(if (who == null || on) 1f else 0.42f), size = 50.dp, photo = photos[m.email.lowercase()], email = m.email)
             }
         }
     }

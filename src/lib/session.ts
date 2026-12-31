@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { findUser, readSessionToken, SESSION_COOKIE } from "./auth";
+import { findUser, readSessionToken, rememberDemo, SESSION_COOKIE } from "./auth";
 import { sessionExists, touchDeviceSession } from "./sessions";
 import type { SessionUser } from "./types";
 
@@ -20,7 +20,8 @@ export async function currentUser(): Promise<SessionUser | null> {
     await new Promise((r) => setTimeout(r, 500));
     stored = await findUser(session.email).catch(() => null);
   }
-  if (!stored) return null;
+  if (!stored || stored.blockedAt) return null;
+  if (session.demo) rememberDemo(stored);
   // Beispiel-Konten teilen sich mehrere Besucher: meldet sich einer ab, bleiben die anderen drin.
   if (!session.demo && (stored.sessionEpoch || 0) !== (session.epoch || 0)) return null;
   // Geräte-Sitzung: Trägt das Token eine sid, muss der Datensatz

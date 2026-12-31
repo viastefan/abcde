@@ -6,7 +6,7 @@ import { cleanMake, pngOf } from "@/lib/avatar/make";
 import { companyOfUser } from "@/lib/company";
 import { storePhoto } from "@/lib/photos";
 import { currentUser } from "@/lib/session";
-import type { StoredUser } from "@/lib/types";
+import { CARD_LOOKS, type StoredUser } from "@/lib/types";
 
 /**
  * Profil (Bündel 10, Einstellungen): Name und Foto selbst pflegen,
@@ -50,6 +50,7 @@ function profileOf(me: StoredUser) {
     emergencyName: me.emergencyName || "",
     emergencyPhone: me.emergencyPhone || "",
     about: me.about || "",
+    cardLook: me.cardLook || "",
     startDate: me.startDate || null,
     weeklyHours: me.weeklyHours ?? null,
     vacationDays: me.vacationDays ?? null,
@@ -154,7 +155,14 @@ export async function PATCH(req: Request) {
     me.avatarDrawn = true;
     changed.push("Avatar");
   }
-  if (!changed.length) return NextResponse.json({ me: profileOf(me) });
+  // Kartenfarbe: nur die bekannten Werte; ein bloßer Farbwechsel braucht keinen Eintrag im Protokoll.
+  const look = CARD_LOOKS.find((l) => l === body.cardLook);
+  const newLook = Boolean(look && look !== me.cardLook);
+  if (look) me.cardLook = look;
+  if (!changed.length) {
+    if (newLook) await saveUser(me);
+    return NextResponse.json({ me: profileOf(me) });
+  }
   await saveUser(me);
   await recordAudit({
     actorEmail: me.email,

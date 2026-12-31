@@ -4,6 +4,7 @@ import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { chatPath, convoKey, listCompanyMessages, listConversation, markRoomRead, ROOM, roomKey, roomReads } from "@/lib/chat";
 import { chatContext, partner, roomList } from "@/lib/chat-people";
+import { isClientOf } from "@/lib/client-gate";
 import { ownFiles, previewOf } from "@/lib/chat-files";
 import { createAnnouncement } from "@/lib/announcements";
 import { saveCompanyProfile } from "@/lib/company";
@@ -18,7 +19,7 @@ import type { AppNotification, ChatEffect, ChatMessage } from "@/lib/types";
  * GET ?with=<email>: der Verlauf mit dieser Person.
  */
 export async function GET(req: Request) {
-  const ctx = await chatContext();
+  const ctx = await chatContext({ clients: true });
   if ("error" in ctx) return ctx.error;
   const { me, company, people } = ctx;
   if (!company) return NextResponse.json({ company: null, me: null, conversations: [], messages: [] });
@@ -56,7 +57,8 @@ export async function GET(req: Request) {
     };
   });
   const direct = people
-    .filter((p) => p.email !== myEmail)
+    // Auftraggeber stehen bei der Leitung erst da, wenn es ein Gespräch gibt.
+    .filter((p) => p.email !== myEmail && (!p.client || all.some((m) => m.convoKey === convoKey(myEmail, p.email))))
     .map((p) => {
       const key = convoKey(myEmail, p.email);
       const thread = all.filter((m) => m.convoKey === key);
@@ -92,7 +94,7 @@ async function sickHint(company: { id: string }, email: string, text: string) {
 }
 
 export async function POST(req: Request) {
-  const ctx = await chatContext();
+  const ctx = await chatContext({ clients: true });
   if ("error" in ctx) return ctx.error;
   const { me, company } = ctx;
   if (!company) {
@@ -117,7 +119,7 @@ export async function POST(req: Request) {
     if (me.role !== "lead") {
       return NextResponse.json({ error: "Rundnachrichten schreiben nur Admins." }, { status: 403 });
     }
-    const targets = ctx.people.filter((p) => p.email !== me.email.toLowerCase());
+    const targets = ctx.people.filter((p) => p.email !== me.email.toLowerCase() && !p.client);
     if (!text) return NextResponse.json({ error: "Nachricht ist leer." }, { status: 400 });
     // Die Ansage bleibt stehen, mit Lesebestätigung je Person (lib/announcements.ts).
     const announcement = await createAnnouncement({ companyId: company.id, fromEmail: me.email.toLowerCase(), fromName: me.name, body: text, to: targets.map((p) => p.email) });
@@ -183,7 +185,8 @@ export async function POST(req: Request) {
     files,
     ref: { type: "chat", id: message.id, email: myEmail },
   });
-  return NextResponse.json({ message, sick: await sickHint(company, myEmail, text) }, { status: 201 });
+  // Der Vorschlag zur Krankmeldung ist fürs Team, nicht für Auftraggeber.
+  return NextResponse.json({ message, sick: isClientOf(me, company) ? undefined : await sickHint(company, myEmail, text) }, { status: 201 });
 }
 
 const EFFECTS: ChatEffect[] = ["wumms", "laut", "sanft", "konfetti"];
@@ -214,7 +217,7 @@ async function quoteOf(companyId: string, key: string, id: unknown): Promise<Cha
 
 /** Konversation als gelesen markieren (alle Nachrichten an mich von dieser Person). */
 export async function PATCH(req: Request) {
-  const ctx = await chatContext();
+  const ctx = await chatContext({ clients: true });
   if ("error" in ctx) return ctx.error;
   const { me, company } = ctx;
   if (!company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 400 });

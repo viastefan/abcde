@@ -27,6 +27,13 @@ jobs:
           P=$(ls -d ios/*.xcodeproj | head -1)
           xcodebuild -version
           xcodebuild -project "$P" -scheme Stundello -destination 'generic/platform=iOS Simulator' -configuration Debug -derivedDataPath dd ARCHS=arm64 CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO build 2>&1 | tee build.log | grep -E "error:|BUILD|warning: unre" | sort -u | head -150
+      # Die Fassung für den App Store lässt alles in „#if DEBUG“ weg. Nur bei Start von Hand, das dauert.
+      - name: Fassung für den Store bauen
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          set -o pipefail
+          P=$(ls -d ios/*.xcodeproj | head -1)
+          xcodebuild -project "$P" -scheme Stundello -destination 'generic/platform=iOS Simulator' -configuration Release -derivedDataPath dd-store ARCHS=arm64 CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO build 2>&1 | tee store.log | grep -E "error:|BUILD" | sort -u | head -80
       # Jeder Zustand der Karte auf „Heute" als Bild (ios/Stundello/Views/Szenen.swift), hell, hell bis ans Ende geschoben, dunkel.
       - name: Szenen fotografieren
         run: |
@@ -52,11 +59,13 @@ jobs:
           rm -f bilder/warm.png
           WARTEN=35 bild warm2 -bild heute
           rm -f bilder/warm2.png
-          for b in team objekte plan mehr aufgaben stunden inbox geraete wissen vertraege rechnungen markt fortschritt freigaben live ki1 ki2 ki3 rundgang beanstandung heute; do
-            W=14; case "$b" in ki2|ki3) W=26;; objekte|heute) W=18;; esac
+          for b in heute team objekte plan aufgaben stunden live freigaben ki2 ki3; do
+            W=14; case "$b" in ki2|ki3) W=26;; objekte|heute|plan) W=18;; esac
             WARTEN=$W bild "$b" -bild "$b"
           done
-          for nr in 6; do N=$(printf %02d "$nr"); bild "s$N" -szene "$nr"; done
+          WARTEN=18 bild plan-tag -bild plan -modus 1
+          WARTEN=18 bild plan-woche -bild plan -modus 2
+          for nr in 2 6 10 36 38 45 53 54 58 60 64 67 76 77 78 81; do N=$(printf %02d "$nr"); WARTEN=7 bild "s$N" -szene "$nr" -normal -rein; done
           xcrun simctl launch --terminate-running-process "$ID" "$B" -AppleLanguages "(de)" -AppleLocale de_DE -bild stunden >/dev/null; sleep 14
           ls bilder | wc -l
       - uses: actions/upload-artifact@v4

@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import NelloSeide from "@/components/neu/NelloSeide";
+import s from "./pruefen.module.css";
 
 type Res = { found: boolean; code?: string; at?: string; pages?: number; fileChecked?: boolean; fileMatches?: boolean | null; error?: string };
 
@@ -27,40 +29,31 @@ export default function PruefenForm() {
     setBusy(false);
   }
 
-  const card = { background: "#fff", borderRadius: 24, padding: 22 } as const;
-  const field = { width: "100%", height: 50, borderRadius: 14, border: 0, background: "#f1eee8", padding: "0 16px", fontSize: 17, fontWeight: 600, color: "#121314", boxSizing: "border-box" } as const;
-  const ready = code.replace(/[^0-9a-zA-Z]/g, "").length === 12;
+  const nummer = code.replace(/[^0-9a-zA-Z]/g, ""), ready = nummer.length === 12;
+  const schlecht = Boolean(res && (res.error || !res.found || res.fileMatches === false));
   return (
-    <div style={{ display: "grid", gap: 14 }}>
-      <div style={{ ...card, display: "grid", gap: 12 }}>
-        <label htmlFor="pn" style={{ fontSize: 14, fontWeight: 600, color: "#5f6061" }}>Nummer von der PDF</label>
-        <input id="pn" value={code} onChange={(e) => setCode(e.target.value)} placeholder="ABCD-EFGH-JKLM" autoComplete="off" spellCheck={false} style={field} />
-        <label htmlFor="pf" style={{ fontSize: 14, fontWeight: 600, color: "#5f6061" }}>Datei dazu (freiwillig, bleibt auf deinem Gerät)</label>
-        <input id="pf" type="file" accept="application/pdf" onChange={(e) => setFile(e.target.files?.[0] || null)} style={{ fontSize: 15 }} />
-        <button type="button" onClick={check} disabled={!ready || busy}
-          style={{ height: 46, borderRadius: 999, border: 0, background: ready ? "#4b9bf0" : "#e7e3db", color: ready ? "#fff" : "#5f6061", fontSize: 16, fontWeight: 700, cursor: ready ? "pointer" : "default" }}>
-          {busy ? "Prüfe …" : "Prüfen"}
-        </button>
+    <form className={s.form} onSubmit={(e) => { e.preventDefault(); if (ready && !busy) void check(); }} noValidate>
+      <label className={s.feld}>
+        <input value={code} onChange={(e) => { setCode(e.target.value.toUpperCase()); setRes(null); }} placeholder=" " autoComplete="off" autoCapitalize="characters" autoCorrect="off" spellCheck={false} enterKeyHint="go" maxLength={20} />
+        <span>Nummer von der PDF</span>
+        {busy && <i aria-hidden><NelloSeide size={26} /></i>}
+      </label>
+      <label className={s.datei} data-da={file ? "" : undefined}>
+        <input type="file" accept="application/pdf" onChange={(e) => { setFile(e.target.files?.[0] || null); setRes(null); }} />
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M14 3.5H7.5A2 2 0 0 0 5.5 5.5v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z" /><path d="M14 3.5V8h4.5" /></svg>
+        <span>{file ? file.name : "Datei dazu wählen"}<small>{file ? "Tippen, um eine andere zu wählen" : "Freiwillig, bleibt auf deinem Gerät"}</small></span>
+      </label>
+      <button type="submit" disabled={!ready || busy}>{busy ? "Prüfe …" : "Prüfen"}</button>
+      <div className={s.antwort} role="status" data-an={res ? "" : undefined} data-schlecht={schlecht || undefined}>
+        {res && (
+          <div>
+            <b>{res.error ? res.error : !res.found ? "Diese Nummer kennt Stundello nicht." : res.fileMatches === false ? "Die Nummer ist echt, die Datei wurde aber verändert." : res.fileMatches ? "Echt und unverändert." : "Die Nummer stammt aus Stundello."}</b>
+            {!res.error && !res.found && <p>Bitte prüfe die Eingabe.</p>}
+            {!res.error && res.found && <p>Nr. {res.code}, erzeugt am {res.at ? new Date(res.at).toLocaleString("de-DE", { dateStyle: "long", timeStyle: "short" }) : ""}, {res.pages} {res.pages === 1 ? "Seite" : "Seiten"}</p>}
+            {!res.error && res.found && !res.fileChecked && <p>Wähle die Datei dazu aus, dann siehst du auch, ob sie unverändert ist.</p>}
+          </div>
+        )}
       </div>
-      {res && (
-        <div role="status" style={{ ...card, background: res.error || !res.found || res.fileMatches === false ? "rgba(201,54,54,.10)" : "#fff" }}>
-          {res.error ? (
-            <p style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>{res.error}</p>
-          ) : !res.found ? (
-            <p style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>Diese Nummer kennt Stundello nicht. Bitte prüfe die Eingabe.</p>
-          ) : (
-            <div style={{ display: "grid", gap: 6 }}>
-              <p style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>
-                {res.fileMatches === false ? "Die Nummer ist echt, die Datei wurde aber verändert." : res.fileMatches ? "Echt und unverändert." : "Die Nummer stammt aus Stundello."}
-              </p>
-              <p style={{ margin: 0, fontSize: 15, color: "#5f6061" }}>
-                Nr. {res.code} · erzeugt am {res.at ? new Date(res.at).toLocaleString("de-DE", { dateStyle: "long", timeStyle: "short" }) : ""} · {res.pages} {res.pages === 1 ? "Seite" : "Seiten"}
-              </p>
-              {!res.fileChecked && <p style={{ margin: 0, fontSize: 14, color: "#5f6061" }}>Wähle die Datei dazu aus, dann siehst du auch, ob sie unverändert ist.</p>}
-            </div>
-          )}
-        </div>
-      )}
-    </div>
+    </form>
   );
 }

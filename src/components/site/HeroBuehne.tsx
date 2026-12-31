@@ -10,6 +10,8 @@ const TEL_SOFORT = `if(matchMedia("(max-width: 860px)").matches)document.current
 import { useT } from "@/lib/i18n/client";
 import { useInView } from "./useInView";
 import Iphone from "./Iphone";
+import FensterLeiste from "./FensterLeiste";
+import Gleiter from "@/components/site/Gleiter";
 
 /**
  * Bühne unter dem Hero (Stefan, 21.12.2026): oben Reiter, darunter ein echtes Foto als Fläche und
@@ -19,15 +21,15 @@ import Iphone from "./Iphone";
 const B = "/media/buehne/";
 const TABS = [
   { k: "schicht", video: true },
-  { k: "plan", img: `${B}plan.webp?v=8` },
-  { k: "team", img: `${B}team.webp?v=8` },
-  { k: "objekte", img: `${B}objekte.webp?v=8` },
+  { k: "plan", img: `${B}plan.webp?v=11` },
+  { k: "team", img: `${B}team.webp?v=11` },
+  { k: "objekte", img: `${B}objekte.webp?v=11` },
 ]as const;
 // Handy-Ansicht je Reiter (Stefan, 22.12.2026): am iPhone zeigt die Bühne die App am Handy, per Umschalter beides.
 // Sprecher zum ersten Film (Stefan, 22.12.2026): Ton auf Wunsch, dazu kleine Untertitel ohne Kasten.
 const UT: [number, number, string][] = [[0, 2.6, "site.hb.ut1"], [2.7, 4.95, "site.hb.ut2"], [5, 7.55, "site.hb.ut3"], [7.6, 10.6, "site.hb.ut4"]];
 const H = "/media/handy/";
-const HANDY = [`${H}heute.webp?v=8`, `${H}plan.webp?v=8`, `${H}team.webp?v=8`, `${H}objekte.webp?v=8`];
+const HANDY = [`${H}heute.webp?v=11`, `${H}plan.webp?v=11`, `${H}team.webp?v=11`, `${H}objekte.webp?v=11`];
 
 export default function HeroBuehne() {
   const { t } = useT();
@@ -72,6 +74,7 @@ export default function HeroBuehne() {
   return (
     <section ref={ref} className="hbn" aria-label={t("site.hb.aria")}>
       <div className="hbn-tabs" role="tablist">
+        <Gleiter />
         {TABS.map((x, n) => (
           <button key={x.k} type="button" role="tab" aria-selected={n === i} className={n === i ? "is-on" : ""} onClick={() => { setHand(true); setI(n); }}>
             {t(`site.hb.${x.k}`)}
@@ -80,6 +83,7 @@ export default function HeroBuehne() {
         ))}
       </div>
       <div className="hbn-ger" role="group" aria-label={t("site.hb.geraet")}>
+        <Gleiter />
         <button type="button" className={tel ? "" : "is-on"} aria-pressed={!tel} aria-label={t("site.hb.desktop")} title={t("site.hb.desktop")} onClick={() => setTel(false)}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg>
         </button>
@@ -94,6 +98,8 @@ export default function HeroBuehne() {
         <div className="hbn-tel">
           {HANDY.map((src, n) => <Iphone key={src} src={src} className={n === i ? "is-on" : ""} />)}
         </div>
+        <div className="hbn-fe fe">
+        <FensterLeiste titel={t(`site.hb.${TABS[i].k}`)} />
         <div className="hbn-win">
           <video
             ref={vid}
@@ -101,19 +107,20 @@ export default function HeroBuehne() {
             muted
             playsInline
             preload="metadata"
-            poster={`${B}schicht-poster.webp?v=8`}
+            poster={`${B}schicht-poster.webp?v=11`}
             onEnded={() => { if (!hand) setI(1); else vid.current?.play().catch(() => {}); }}
             aria-label={t("site.hb.schicht")}
           >
-            <source src={`${B}schicht-m.mp4?v=8`} type="video/mp4" media="(max-width: 860px)" />
-            <source src={`${B}schicht.mp4?v=8`} type="video/mp4" />
+            <source src={`${B}schicht-m.mp4?v=11`} type="video/mp4" media="(max-width: 860px)" />
+            <source src={`${B}schicht.mp4?v=11`} type="video/mp4" />
           </video>
           {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
           <audio ref={aud} src={`${B}schicht-ton.mp3?v=2`} preload="none" />
           {TABS.map((x, n) => ("img" in x ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={x.k} className={n === i ? "is-on" : ""} src={x.img} alt={t(`site.hb.${x.k}`)} loading="lazy" draggable={false} />
+            <img key={x.k} className={n === i ? "is-on" : ""} src={x.img} alt={t(`site.hb.${x.k}`)} loading={visible && !tel ? "eager" : "lazy"} draggable={false} />
           ) : null))}
+        </div>
         </div>
         {i === 0 && !tel && (
           <button type="button" className={`hbn-ton ${ton ? "is-on" : ""}`} aria-pressed={ton} aria-label={t(ton ? "site.hb.tonAus" : "site.hb.tonAn")} title={t(ton ? "site.hb.tonAus" : "site.hb.tonAn")} onClick={() => { setHand(true); setTon((x) => !x); }}>

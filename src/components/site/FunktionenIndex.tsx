@@ -21,7 +21,7 @@ export default function FunktionenIndex({ gruppen }: { gruppen: FkGruppe[] }) {
           <div className="fk-gi"><div>
             <p><SiteIcon name={g.icon} size={56} /><span>{g.intro}</span></p>
             <ul>{g.features.map((f) => <li key={f.title}><b>{f.title}</b>{f.text}</li>)}</ul>
-            {g.link ? <Link href={g.link.href} className="fk-link">{g.link.label}<Spitze /></Link> : null}
+            {g.link ? <Link prefetch={false} href={g.link.href} className="fk-link">{g.link.label}<Spitze /></Link> : null}
           </div></div>
         </div>
       ))}

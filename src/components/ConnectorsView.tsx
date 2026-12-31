@@ -172,7 +172,7 @@ export default function ConnectorsView() {
       {/* MCP-Adresse + Token */}
       <section className="rounded-card bg-white p-5 card-soft">
         <h4 className="text-[15px] font-bold tracking-tight">Verbindungen und Tokens</h4>
-        <p className="mt-1 text-[14px] leading-[1.5] text-soft">Ein Token brauchst du nur für Muse, Cursor und andere Programme, die sich nicht selbst anmelden.</p>
+        <p className="mt-1 text-[14px] leading-[1.5] text-soft">Ein Token brauchst du nur für Muse und andere Programme, die sich nicht selbst anmelden.</p>
         {!data.company && (
           <p className="mt-3 text-sm text-soft">Tokens brauchen eine Firma — lege zuerst deine Firma an oder tritt einer bei.</p>
         )}
@@ -268,7 +268,7 @@ export default function ConnectorsView() {
               autoComplete="off"
               aria-label="Eigener Anthropic-API-Schlüssel"
             />
-            <button onClick={() => void saveByok()} disabled={busy || byokKey.trim().length < 20} className="shrink-0 rounded-full bg-primary px-5 text-[14px] font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50">
+            <button onClick={() => void saveByok()} disabled={busy || byokKey.trim().length < 20} className="shrink-0 rounded-full bg-fill px-5 text-[14px] font-semibold text-ink transition hover:bg-line disabled:opacity-50">
               Speichern
             </button>
           </div>

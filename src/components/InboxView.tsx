@@ -1,12 +1,14 @@
 "use client";
 
 import SubFilter from "./SubFilter";
+import { everyActive } from "@/lib/active";
 import NativeConfirm from "./NativeConfirm";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { AppNotification, NotificationBox } from "@/lib/types";
 import { EmptyState, SkeletonRows } from "./UiStates";
 import Sheet from "./Sheet";
 import NoteReply from "./NoteReply";
+import { meldeProblem } from "./ProblemHost";
 import { useT } from "@/lib/i18n/client";
 
 /**
@@ -46,6 +48,8 @@ const KIND_ICON: Record<string, string> = {
   "absence.decision": "sanduhr",
   "material.request": "objekte",
   "material.status": "objekte",
+  "staff.data": "geld",
+  "insurance.due": "vertrag",
   "incident.new": "krank",
   "incident.status": "krank",
   "form.submitted": "dokumente",
@@ -66,6 +70,9 @@ const KIND_ICON: Record<string, string> = {
   "market.message": "chat",
 };
 
+/** Bild zum Hinweis. Schreibt Stefan persönlich, steht dort sein Foto. */
+const bild = (kind: string) => (kind === "team.reply" ? "/brand/mail-stefan.png" : `/icons3d/${KIND_ICON[kind] || "glocke"}.png`);
+
 type ModuleId = "freigaben" | "schichten" | "team" | "system";
 
 const MODULES: { id: ModuleId; title: string; kinds: string[] }[] = [
@@ -83,6 +90,8 @@ const MODULES: { id: ModuleId; title: string; kinds: string[] }[] = [
       "shift.decision",
       "material.request",
       "material.status",
+      "staff.data",
+      "insurance.due",
       "incident.new",
       "incident.status",
       "task.done",
@@ -100,7 +109,7 @@ const MODULES: { id: ModuleId; title: string; kinds: string[] }[] = [
     kinds: ["market.new", "market.booked", "market.decision", "market.message", "assignment", "cover.assigned", "shift.start", "shift.done", "shift.reminder", "plan.release", "plan.response", "geo.flag", "inspection"],
   },
   { id: "team", title: "Team & Chat", kinds: ["chat.message", "chat.report", "invite"] },
-  { id: "system", title: "Berichte & System", kinds: ["report", "room.done", "service.due", "device.due", "game.reward", "contract.deadline", "plan.wish", "wish.status"] },
+  { id: "system", title: "Berichte & System", kinds: ["report", "room.done", "service.due", "device.due", "game.reward", "contract.deadline", "plan.wish", "wish.status", "team.reply"] },
 ];
 
 
@@ -274,7 +283,7 @@ export default function InboxView() {
   useEffect(() => {
     setLoaded(false);
     void load(box);
-    const t = setInterval(() => void load(box), 30_000);
+    const t = everyActive(() => void load(box), 30_000);
     const onChange = () => void load(box);
     window.addEventListener("schifta:inbox-changed", onChange);
     return () => {
@@ -448,6 +457,9 @@ export default function InboxView() {
         </button>
       )}
       {box !== "trash" && n.replyTo && <NoteReply key={n.id} note={n} onSent={() => window.setTimeout(() => void load(box), 1500)} />}
+      {box !== "trash" && n.kind === "team.reply" && (
+        <button type="button" className="sd-main mt-6" onClick={() => { setDetailOpen(false); window.setTimeout(() => meldeProblem({ antwort: true }), 260); }}>{tr("chat.answer")}</button>
+      )}
       {n.kind === "chat.message" && (
         <button type="button" className={n.replyTo ? "nr-open" : "sd-main mt-6"} onClick={() => { setDetailOpen(false); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { tab: "chat" } })); }}>
           {tr(n.replyTo ? "nr.open" : "chat.answer")}
@@ -464,7 +476,7 @@ export default function InboxView() {
       <li key={n.id}>
         <button type="button" onClick={() => (wide ? pick(n) : openDetail(n))} className={`nb-row ${fresh ? "is-new" : ""} ${picked && all.some((x) => x.id === picked.id) ? "is-on" : ""}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <span className="nb-ic"><img src={`/icons3d/${KIND_ICON[n.kind] || "glocke"}.png`} alt="" aria-hidden /></span>
+          <span className="nb-ic"><img src={bild(n.kind)} alt="" aria-hidden /></span>
           <span className="min-w-0 flex-1">
             {n.level && box === "inbox" && <em className={`nb-level ${n.level === "dringend" ? "is-hot" : ""}`}>{tr(`inbox.${n.level}`)}</em>}
             <span className="nb-top"><b>{n.title}</b><time>{whenLabel(n.createdAt).replace(/ Uhr$/, "").replace(/^Heute, /, "")}</time></span>
@@ -485,7 +497,7 @@ export default function InboxView() {
   return (
     <section className="w-full">
       <NativeConfirm open={asking} title={tr("inbox.askAll")} message={tr("inbox.askAllText", { n: unread })} confirmLabel={tr("inbox.allRead")} cancelLabel={tr("common.cancel")} onConfirm={() => void markAllRead()} onCancel={() => setAsking(false)} />
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="inbox-kopf flex items-baseline justify-between gap-3">
         <h2 className="page-title">{tr("tab.inbox")}</h2>
         {box === "inbox" && unread > 0 && (
           <button
@@ -526,7 +538,7 @@ export default function InboxView() {
               {picked ? (
                 <div key={picked.id} className="nb-read">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/icons3d/${KIND_ICON[picked.kind] || "glocke"}.png`} alt="" aria-hidden />
+                  <img src={bild(picked.kind)} alt="" aria-hidden />
                   <h3>{picked.title}</h3>
                   {packFor(picked).length < 2 && <p className="nb-when">{when(picked)}</p>}
                   {body(picked)}
@@ -553,7 +565,7 @@ export default function InboxView() {
         {liveDetail && (
           <div className="pb-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/icons3d/${KIND_ICON[liveDetail.kind] || "glocke"}.png`} alt="" aria-hidden className="h-16 w-16 object-contain" />
+            <img src={bild(liveDetail.kind)} alt="" aria-hidden className="h-16 w-16 object-contain" />
             <h3 className="mt-4 pr-10 text-[26px] font-extrabold leading-tight tracking-tight">{liveDetail.title}</h3>
             {packFor(liveDetail).length < 2 && <p className="mb-5 mt-1.5 text-[15px] font-semibold text-soft">{when(liveDetail)}</p>}
             {body(liveDetail)}

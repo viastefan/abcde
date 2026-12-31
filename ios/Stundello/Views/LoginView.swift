@@ -28,9 +28,36 @@ struct LoginView: View {
     /// Nur wenn der Server Google wirklich eingerichtet hat.
     @State private var hasGoogle = false
     @State private var google = GoogleSignIn()
+    @State private var hasApple = false
 
     private var cleanEmail: String { email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
     private var cleanCode: String { code.filter { $0.isNumber } }
+
+    /// Die zuletzt benutzte Adresse, wenn die getippte ihr fast gleicht (ein oder zwei Zeichen anders). Ein fehlender Buchstabe schickte den
+    /// Code ins Leere: „Ich kriege hier keine Mails mehr" (Stefan, 28.12.2026, 17:38).
+    private var almost: String? {
+        guard step == .email, let last = UserDefaults.standard.string(forKey: "loginMail"), !last.isEmpty,
+              cleanEmail.contains("@"), cleanEmail != last else { return nil }
+        let d = Self.distance(Array(cleanEmail), Array(last))
+        return d >= 1 && d <= 2 ? last : nil
+    }
+
+    /// Wie viele Zeichen man ändern müsste (Levenshtein), für kurze Adressen schnell genug.
+    private static func distance(_ a: [Character], _ b: [Character]) -> Int {
+        if abs(a.count - b.count) > 2 { return 9 }
+        guard !a.isEmpty, !b.isEmpty else { return max(a.count, b.count) }
+        var row = Array(0...b.count)
+        for i in 1...a.count {
+            var prev = row[0]
+            row[0] = i
+            for j in 1...b.count {
+                let keep = row[j]
+                row[j] = min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] == b[j - 1] ? 0 : 1))
+                prev = keep
+            }
+        }
+        return row[b.count]
+    }
 
     private var canSubmit: Bool {
         switch step {
@@ -49,8 +76,7 @@ struct LoginView: View {
                     SunkIcon(name: "logo", size: 54, sweep: loading).id(loading).frame(width: 42, alignment: .leading)
                     .padding(.bottom, 4)
                     if step == .email {
-                        (Text(T("Mit E-Mail anmelden") + ". ").foregroundStyle(Palette.ink)
-                            + Text(T("Wir schicken dir einen Code, ganz ohne Passwort.")).foregroundStyle(Palette.soft))
+                        Text("\(Text(T("Mit E-Mail anmelden") + ". ").foregroundStyle(Palette.ink))\(Text(T("Wir schicken dir einen Code, ganz ohne Passwort.")).foregroundStyle(Palette.soft))")
                             // Genau so groß wie die Begrüßung auf „Heute" (Stefan, 26.12.2026, 12:42).
                             .font(.pt(29, .heavy))
                             .tracking(-0.9)
@@ -69,6 +95,9 @@ struct LoginView: View {
                         }
                     }
 
+                    if step == .email, hasApple {
+                        AppleSignInKey(done: withApple).disabled(loading)
+                    }
                     if step == .email, hasGoogle {
                         Button { withGoogle() } label: {
                             HStack(spacing: 11) {
@@ -78,6 +107,8 @@ struct LoginView: View {
                             .frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
                         }
                         .buttonStyle(PressStyle()).disabled(loading)
+                    }
+                    if step == .email, hasGoogle || hasApple {
                         Text(T("oder mit E-Mail")).font(Typo.small).foregroundStyle(Palette.soft).frame(maxWidth: .infinity)
                     }
                     if step == .email {
@@ -123,6 +154,15 @@ struct LoginView: View {
                         }
                     }
 
+                    if let almost {
+                        Button { Haptics.select(); email = almost } label: {
+                            (Text(T("Meinst du")) + Text(verbatim: " ") + Text(verbatim: almost).foregroundColor(Palette.link) + Text(verbatim: "?"))
+                                .font(.pt(15, .semibold)).foregroundStyle(Palette.soft)
+                                .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .transition(.opacity)
+                    }
                     if let error {
                         Text(error)
                             .font(.pt(15, .semibold))
@@ -179,8 +219,28 @@ struct LoginView: View {
             }
             .task {
                 let p: GoogleSignIn.Providers? = try? await state.api.get("api/auth/providers")
-                withAnimation(.schifta) { hasGoogle = p?.google == true }
-                if !hasGoogle { focus = .email }
+                var apple = AppConfig.isStoreBuild && p?.appleApp == true
+                #if DEBUG
+                if Szenen.aktiv != nil { apple = true }
+                #endif
+                // Im App Store nie Google ohne Apple (Regel 4.8).
+                let googleToo = p?.google == true && (apple || !AppConfig.isStoreBuild)
+                withAnimation(.schifta) { hasApple = apple; hasGoogle = googleToo }
+                if !hasGoogle, !hasApple { focus = .email }
+            }
+        }
+    }
+
+    private func withApple(_ result: Result<AppleSignInKey.Proof, Error>) {
+        guard !loading else { return }
+        error = nil
+        switch result {
+        case .failure(let e): error = e.localizedDescription
+        case .success(let proof):
+            loading = true
+            Task {
+                do { try await state.signInApple(proof) } catch { self.error = error.localizedDescription }
+                loading = false
             }
         }
     }
@@ -211,6 +271,7 @@ struct LoginView: View {
                     focus = .code
                 case .code:
                     try await state.verifyCode(email: cleanEmail, code: cleanCode, name: name)
+                    UserDefaults.standard.set(cleanEmail, forKey: "loginMail")
                 }
             } catch let apiError as APIError {
                 if apiError.reason == "name" {
@@ -246,7 +307,7 @@ struct LoginView: View {
 }
 
 /// Sechs ruhige Felder für den Code, wie auf der Website. Das nächste Feld
-/// ist hervorgehoben, ein falscher Code färbt alle leise rot.
+/// ist neutral hervorgehoben, ein falscher Code färbt alle leise rot.
 private struct CodeBoxes: View {
     let code: String
     let active: Bool
@@ -255,7 +316,7 @@ private struct CodeBoxes: View {
     var body: some View {
         let digits = Array(code)
         HStack(spacing: 8) {
-            // Sechs gleich breite Felder ohne Rahmen; das nächste ist im Blau der App getönt (Stefan, 26.12.2026, 10:45).
+            // Sechs gleich breite Felder ohne Rahmen; das nächste ist etwas dunkler, ohne Farbe (Stefan, 30.12.2026).
             ForEach(0..<6, id: \.self) { i in
                 let next = active && !failed && i == min(digits.count, 5)
                 let filled = i < digits.count
@@ -267,7 +328,7 @@ private struct CodeBoxes: View {
                     .foregroundStyle(failed ? Palette.danger : Palette.ink)
                     .frame(maxWidth: .infinity, minHeight: 62)
                     .background(Palette.lift, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    .overlay { if failed || next { RoundedRectangle(cornerRadius: 20, style: .continuous).fill(failed ? Palette.danger.opacity(0.10) : Palette.calm.opacity(0.18)) } }
+                    .overlay { if failed || next { RoundedRectangle(cornerRadius: 20, style: .continuous).fill(failed ? Palette.danger.opacity(0.10) : Palette.ink.opacity(0.08)) } }
             }
         }
         .animation(.schifta, value: code)

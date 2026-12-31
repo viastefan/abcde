@@ -12,6 +12,10 @@ struct ApprovalsView: View {
         var netMinutes: Int; var breakMinutes: Int?
         var approval: Approval?; var check: ProtectionData.Check?; var note: String?; var own: Bool?
         var hints: [ProtectionData.Point] { (check?.points ?? []).filter { $0.level == "hinweis" } }
+        /// Auffällig nach der neuen Prüfung des Servers, auch ohne alten Hinweis: gehört nicht zu „alle passenden".
+        var flagged: Bool { !hints.isEmpty || check?.flagged == true }
+        /// Sätze, die nur die neue Prüfung kennt.
+        var more: [String] { hints.isEmpty ? (check?.findings ?? []) : [] }
     }
     private struct Listing: Decodable { var times: LossyList<Row>? }
     private struct Ok: Decodable { var decided: Int? }
@@ -23,9 +27,15 @@ struct ApprovalsView: View {
     @State private var failed = false
     @State private var busy = false
     @State private var open: String?
+    @State private var asking: ApproveAsk?
+    @State private var sure: Row?
+    @AppStorage("freigaben-gewischt") private var swiped = false
     @State private var back: Row?
     /// Stapel oder Liste. Der Stapel ist der schnelle Weg, die Liste zeigt alles nach Person.
-    @AppStorage("freigaben-liste") private var asList = false
+    @AppStorage("freigaben-liste-2") private var asList = false
+    /// Als Blatt geöffnet (von „Heute"): mit X oben rechts.
+    var inSheet = false
+    @Environment(\.dismiss) private var dismiss
     /// Gerade freigegeben, aber noch nicht verschickt: so lange lässt es sich zurücknehmen.
     @State private var waiting: [Row] = []
     @State private var sending: Task<Void, Never>?
@@ -44,6 +54,27 @@ struct ApprovalsView: View {
         return order.map { Person(id: $0, name: map[$0]?.first?.userName ?? $0, rows: map[$0] ?? []) }
     }
 
+    /// In der Liste ist nur bei der ersten Person mit passenden Zeiten die Taste blau.
+    private var mainPerson: String? { people.first { p in !p.rows.contains { $0.own == true } && p.rows.contains { $0.hints.isEmpty } }?.id }
+
+    /// Vor „Alle passenden freigeben": wie viele, wie lange und was der Server danach tut (api/admin/times).
+    private func askAll(_ list: [Row], name: String? = nil, email: String? = nil) -> ApproveAsk {
+        let ids = list.map(\.id)
+        let first = name?.components(separatedBy: " ").first ?? ""
+        let told = name == nil ? T("Alle bekommen eine Nachricht.") : T("%@ bekommt eine Nachricht.", first)
+        return ApproveAsk(title: ids.count == 1 ? T("1 Schicht freigeben?") : T("%d Schichten freigeben?", ids.count), name: name, email: email,
+                          rows: [(T("Arbeitszeit"), Money.hours(list.reduce(0) { $0 + $1.netMinutes }))],
+                          effects: [T("Die Zeiten sind dann fest."), T("Sie zählen für den Lohn."), told], button: T("Freigeben")) { decide(ids) }
+    }
+
+    /// Vor „Trotzdem freigeben": dazu, was die Prüfung bemängelt.
+    private func askAnyway(_ r: Row) -> ApproveAsk {
+        ApproveAsk(title: T("Trotzdem freigeben?"), name: r.userName, email: r.userEmail, line: when(r),
+                   rows: [(T("Arbeitszeit"), Money.hours(r.netMinutes))],
+                   effects: [T("Die Zeit ist dann fest."), T("Sie zählt für den Lohn."), T("%@ bekommt eine Nachricht.", r.userName.components(separatedBy: " ").first ?? "")],
+                   warning: r.hints.map { Say.point($0) }.joined(separator: "\n"), button: T("Freigeben")) { decide([r.id]) }
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 30) {
@@ -56,7 +87,8 @@ struct ApprovalsView: View {
                 if asList || stack.isEmpty { ForEach(people) { p in personSection(p) } } else { deck }
                 if !stack.isEmpty {
                     Button { Haptics.select(); withAnimation(.schifta) { asList.toggle() } } label: {
-                        Text(asList ? T("Als Stapel zeigen") : T("Alle als Liste zeigen")).font(Typo.strong).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 44)
+                        // Klein und leise ganz unten: der Stapel ist der normale Weg.
+                        Text(asList ? T("Als Stapel zeigen") : T("Alle als Liste zeigen")).font(.pt(14, .medium)).foregroundStyle(Palette.faint).frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -65,17 +97,36 @@ struct ApprovalsView: View {
         }
         .pageBackground()
         .pageTitle(T("Zeiten freigeben"))
+        .overlay(alignment: .topTrailing) {
+            if inSheet {
+                Button { Haptics.tap(); dismiss() } label: {
+                    Image(systemName: "xmark").font(.mark(15, .semibold)).foregroundStyle(Palette.ink).frame(width: 44, height: 44).background(Palette.fill, in: Circle())
+                }
+                .buttonStyle(PressStyle()).accessibilityLabel(T("Schließen")).padding(.trailing, Metrics.pagePadding).padding(.top, 10)
+            }
+        }
         .refreshable { await load() }
         .task { await load() }
         .onDisappear { flush() }
-        .sheet(item: $back) { r in SendBackSheet(row: r) { Task { await load() } } }
+        // Höhe nach Inhalt (Regel, Stefan, 30.12.2026, 20:04): das kurze Blatt füllt nicht den ganzen Bildschirm.
+        .sheet(item: $back) { r in SendBackSheet(row: r) { Task { await load() } }.presentationDetents([.height(340), .large]).presentationDragIndicator(.visible) }
+        .approveSheet($asking)
     }
 
     /// Karten zum Wischen (Anregung: beui.dev, MIT): nach rechts freigeben, nach links zurückschicken. Dieselben zwei Wege stehen als Tasten darunter.
     private var deck: some View {
-        let fine = stack.filter { $0.hints.isEmpty }
+        let fine = stack.filter { !$0.flagged }
         return VStack(spacing: 18) {
-            SwipeDeck(items: stack, right: T("Freigeben"), left: T("Zurück")) { r in approve(r) } onLeft: { r in back = r } card: { r in face(r) }
+            // Die Wisch-Hinweise stehen nur, bis einmal gewischt wurde (Stefan, 30.12.2026, 20:04).
+            if !swiped { explain.transition(.opacity) }
+            // Jeder Wisch nach rechts fragt mit dem Fenster des Systems nach (Stefan, 30.12.2026, 20:05: „als Safety").
+            SwipeDeck(items: stack, right: T("Freigeben"), left: T("Zurück"), asksRight: true) { r in Haptics.tap(); sure = r } onLeft: { r in withAnimation(.schifta) { swiped = true }; back = r } card: { r in face(r) }
+                .alert(T("Schicht freigeben?"), isPresented: Binding(get: { sure != nil }, set: { if !$0 { sure = nil } }), presenting: sure) { r in
+                    Button(T("Freigeben")) { withAnimation(.schifta) { swiped = true }; approve(r) }
+                    Button(T("Abbrechen"), role: .cancel) {}
+                } message: { r in
+                    Text(r.userName + ", " + Money.hours(r.netMinutes))
+                }
             HStack(spacing: 10) {
                 Button { if let r = stack.first { back = r } } label: {
                     Text(T("Zurückschicken")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
@@ -92,13 +143,40 @@ struct ApprovalsView: View {
                     Button { undo() } label: { Text(T("Rückgängig")).font(.pt(15, .semibold)).foregroundStyle(Palette.link).frame(minHeight: 44).contentShape(Rectangle()) }
                         .buttonStyle(PressStyle()).transition(.opacity)
                 } else if fine.count > 1 {
-                    Button { decide(fine.map(\.id)) } label: { Text(T("Alle %d passenden freigeben", fine.count)).font(.pt(15, .semibold)).foregroundStyle(Palette.link).frame(minHeight: 44).contentShape(Rectangle()) }
+                    Button { asking = askAll(fine) } label: { Text(T("Alle %d passenden freigeben", fine.count)).font(.pt(15, .semibold)).foregroundStyle(Palette.link).frame(minHeight: 44).contentShape(Rectangle()) }
                         .buttonStyle(PressStyle()).disabled(busy)
                 }
             }
-            .padding(.horizontal, 4)
-            if !mine.isEmpty { Text(T("Deine eigenen Zeiten gibt die Inhaberin oder eine andere Leitung frei.")).font(Typo.small).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4) }
+            if !mine.isEmpty { Text(T("Deine eigenen Zeiten gibt die Inhaberin oder eine andere Leitung frei.")).font(Typo.small).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, alignment: .leading) }
         }
+    }
+
+    /// Was hier passiert, in zwei Zeilen (Stefan, 30.12.2026, 02:58: „besser darstellen und besser erklären, das Swipen ist geil").
+    private var explain: some View {
+        // Links und rechts nebeneinander, so wie man wischt (Stefan, 30.12.2026, 20:04).
+        HStack(alignment: .top, spacing: 10) {
+            way("arrow.left", T("Links: zurück")).frame(maxWidth: .infinity, alignment: .leading)
+            way("arrow.right", T("Rechts: freigeben")).frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    private func way(_ symbol: String, _ text: String) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: symbol).font(.mark(13, .bold)).foregroundStyle(Spark.blue)
+                .frame(width: 26, height: 26).background(Spark.blue.opacity(0.12), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            Text(text).font(.pt(15, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true).padding(.top, 3)
+        }
+    }
+    /// Urteil der Prüfung als ruhige Zeile über die ganze Breite: passt (blau) oder bitte ansehen (10 % Rot, normale Schrift;
+    /// Stefan, 30.12.2026, 04:31).
+    private func verdict(_ text: String, fine: Bool) -> some View {
+        let tone = fine ? Spark.blue : Palette.danger
+        return HStack(alignment: .top, spacing: 10) {
+            Image(systemName: fine ? "checkmark" : "eye").font(.mark(13, .semibold)).foregroundStyle(tone).padding(.top, 3)
+            Text(text).font(.pt(15, .medium)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 14).padding(.vertical, 11)
+        .background(tone.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     private func face(_ r: Row) -> some View {
@@ -108,7 +186,7 @@ struct ApprovalsView: View {
                 HStack(spacing: 12) {
                     Avatar(name: r.userName, size: 46, email: r.userEmail, live: false)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(r.userName).font(.pt(17, .semibold)).lineLimit(1)
+                        Text(Who.shown(r.userName, r.userEmail)).font(.pt(17, .semibold)).lineLimit(1)
                         Text(name.isEmpty ? T("Ohne Objekt") : name).font(.pt(15, .medium)).opacity(0.86).lineLimit(1)
                     }
                     Spacer(minLength: 0)
@@ -120,14 +198,15 @@ struct ApprovalsView: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text(when(r)).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
                 DayTrack(from: r.startAt, to: r.endAt, tint: tone)
-                if r.hints.isEmpty, r.note == nil { Text(T("Passt zum Plan")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink) }
-                ForEach(r.hints.prefix(3), id: \.self) { h in Text(Say.point(h)).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(2) }
+                if !r.flagged, r.note == nil { verdict(T("Passt zum Plan"), fine: true) }
+                ForEach(r.more.prefix(3), id: \.self) { m in verdict(m, fine: false) }
+                ForEach(r.hints.prefix(3), id: \.self) { h in verdict(Say.point(h), fine: false) }
                 if let n = r.note { Text(T("Antwort: %@", n)).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(2) }
                 Spacer(minLength: 0)
             }
             .padding(20).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).background(Palette.surface)
         }
-        .frame(height: stack.prefix(3).contains { $0.hints.count + ($0.note == nil ? 0 : 1) > 1 } ? 350 : 278).clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
+        .frame(height: stack.prefix(3).contains { $0.hints.count + ($0.note == nil ? 0 : 1) > 1 } ? 420 : 320).clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
         .overlay { RoundedRectangle(cornerRadius: 32, style: .continuous).strokeBorder(Palette.edge, lineWidth: 0.8) }
     }
 
@@ -161,14 +240,14 @@ struct ApprovalsView: View {
 
     private func personSection(_ p: Person) -> some View {
         let look = p.rows.filter { !$0.hints.isEmpty }
-        let fine = p.rows.filter { $0.hints.isEmpty }
+        let fine = p.rows.filter { !$0.flagged }
         let own = p.rows.contains { $0.own == true }
         let sum = p.rows.reduce(0) { $0 + $1.netMinutes }
         return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
                 Avatar(name: p.name, size: 46, email: p.id)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(p.name).font(Typo.section).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text(Who.shown(p.name, p.id)).font(Typo.section).foregroundStyle(Palette.ink).lineLimit(1)
                     Text((p.rows.count == 1 ? T("1 Schicht offen") : T("%d Schichten offen", p.rows.count)) + ", " + Money.hours(sum)).font(Typo.small).foregroundStyle(Palette.soft)
                 }
                 Spacer(minLength: 0)
@@ -178,7 +257,12 @@ struct ApprovalsView: View {
             } else {
                 ForEach(look) { r in card(r) }
                 if !fine.isEmpty {
-                    BigButton(title: look.isEmpty ? T("Alle %d freigeben", fine.count) : T("%d passende freigeben", fine.count), busy: busy) { decide(fine.map(\.id)) }
+                    let title = look.isEmpty ? T("Alle %d freigeben", fine.count) : T("%d passende freigeben", fine.count)
+                    if p.id == mainPerson {
+                        BigButton(title: title, busy: busy) { asking = askAll(fine, name: p.name, email: p.id) }
+                    } else {
+                        QuietButton(title: title, isLoading: busy) { asking = askAll(fine, name: p.name, email: p.id) }
+                    }
                     Button { withAnimation(.schifta) { open = open == p.id ? nil : p.id } } label: {
                         Text(open == p.id ? T("Weniger zeigen") : T("%d passende zeigen", fine.count)).font(Typo.strong).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 44)
                     }.buttonStyle(PressStyle())
@@ -191,22 +275,31 @@ struct ApprovalsView: View {
     private func card(_ r: Row) -> some View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .top, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(r.label ?? T("Ohne Objekt")).font(Typo.strong).foregroundStyle(Palette.ink)
-                        Text(when(r)).font(Typo.small).foregroundStyle(Palette.soft)
-                        ForEach(r.hints, id: \.self) { h in Text(Say.point(h)).font(.pt(17, .semibold)).foregroundStyle(Palette.ink) }
-                        if let n = r.note { Text(T("Antwort: %@", n)).font(Typo.body).foregroundStyle(Palette.soft) }
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Text(r.label ?? T("Ohne Objekt")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                        Spacer(minLength: 0)
+                        Text(Money.hours(r.netMinutes)).font(Typo.strong).foregroundStyle(Palette.ink).fixedSize()
                     }
-                    Spacer(minLength: 0)
-                    Text(Money.hours(r.netMinutes)).font(Typo.strong).foregroundStyle(Palette.ink)
+                    Text(when(r)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
                 }
-                HStack(spacing: 8) {
-                    pill(r.hints.isEmpty ? T("Freigeben") : T("Trotzdem freigeben")) { decide([r.id]) }
-                    pill(T("Zurückschicken")) { back = r }
-                }.disabled(busy)
+                ForEach(r.hints, id: \.self) { h in verdict(Say.point(h), fine: false) }
+                ForEach(r.more, id: \.self) { m in verdict(m, fine: false) }
+                if let n = r.note { Text(T("Antwort: %@", n)).font(Typo.body).foregroundStyle(Palette.soft) }
+                // Nebeneinander nur, wenn beide Wörter ganz hineinpassen, sonst untereinander: nie „Trotzdem freig…“.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { choices(r, wide: false) }
+                    VStack(spacing: 8) { choices(r, wide: true) }
+                }
+                .disabled(busy)
             }
         }
+    }
+
+    @ViewBuilder
+    private func choices(_ r: Row, wide: Bool) -> some View {
+        pill(r.hints.isEmpty ? T("Freigeben") : T("Trotzdem freigeben"), wide: wide, main: true) { if r.hints.isEmpty { decide([r.id]) } else { asking = askAnyway(r) } }
+        pill(T("Zurückschicken"), wide: wide) { back = r }
     }
 
     private func when(_ r: Row) -> String {
@@ -214,10 +307,11 @@ struct ApprovalsView: View {
         return Say.weekday(r.startAt) + ", " + Fmt.time(iso: r.startAt) + "–" + Fmt.time(iso: r.endAt) + (pause > 0 ? ", " + T("%d min Pause", pause) : "")
     }
 
-    private func pill(_ t: String, _ go: @escaping () -> Void) -> some View {
+    /// `main`: die eine gefärbte Taste der Karte (Freigeben), die andere bleibt grau.
+    private func pill(_ t: String, wide: Bool, main: Bool = false, _ go: @escaping () -> Void) -> some View {
         Button(action: go) {
-            Text(t).font(.pt(15, .heavy)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.92)
-                .padding(.horizontal, 16).frame(minHeight: 44).background(Palette.fill, in: Capsule())
+            Text(t).font(.pt(15, .heavy)).foregroundStyle(main ? Palette.startGlyph : Palette.ink).lineLimit(1).fixedSize()
+                .padding(.horizontal, 16).frame(maxWidth: wide ? .infinity : nil, minHeight: 44).background(main ? Palette.calm : Palette.fill, in: Capsule())
         }.buttonStyle(PressStyle())
     }
 
@@ -261,7 +355,7 @@ private struct SendBackSheet: View {
     var body: some View {
         FormSheet(title: T("Zurückschicken"), button: T("Senden"), ready: why.trimmingCharacters(in: .whitespaces).count >= 3, busy: busy, error: error, go: send) {
             Text(row.userName + ", " + Say.weekday(row.startAt)).font(Typo.body).foregroundStyle(Palette.soft)
-            TextField(T("Was soll geändert werden?"), text: $why, axis: .vertical).lineLimit(2...5).fieldStyle()
+            TextField(T("Was soll geändert werden?"), text: $why, axis: .vertical).lineLimit(2...8).fieldStyle()
         }
     }
 

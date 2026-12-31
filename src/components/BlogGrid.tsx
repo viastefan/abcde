@@ -7,14 +7,14 @@ export const GUIDES = [
   { href: "/feiertage", img: "/photos/team-buero.jpg", tag: "Recht", title: "Feiertage 2027 nach Bundesland und Kanton", date: "Dezember 2026" },
   {
     href: "/funktionen",
-    img: "/screens/kalender.png?v=7",
+    img: "/screens/kalender.png?v=11",
     tag: "Anleitung",
     title: "Planen ohne Zettel: So schreibt sich der Dienstplan selbst",
     date: "Dezember 2026",
   },
   {
     href: "/konnektoren",
-    img: "/screens/chat.png?v=7",
+    img: "/screens/chat.png?v=11",
     tag: "KI & Konnektoren",
     title: "Stundello per MCP in drei Schritten mit deiner KI verbinden",
     date: "Dezember 2026",
@@ -38,7 +38,7 @@ export default function BlogGrid({ limit }: { limit?: number }) {
   return (
     <div className={`blog-grid grid gap-5 sm:grid-cols-2 ${limit ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
       {items.map((g) => (
-        <Link
+        <Link prefetch={false}
           key={g.href}
           href={g.href}
           className="group overflow-hidden rounded-card bg-fill transition duration-300 hover:-translate-y-1 hover:shadow-card"

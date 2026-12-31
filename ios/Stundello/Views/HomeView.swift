@@ -11,10 +11,12 @@ struct HomeView: View {
     /// Steht „2 offene Aufgaben" schon in der Tageskarte, entfällt der Abschnitt darunter.
     @State private var tasksOnTop = false
     @State private var selectedSite: String?
-    @State private var confirmEnd = false
+    @State private var ending: Shift?
     @State private var confirmStart = false
     @State private var startAway: Double?
     @State private var pickSite = false
+    /// Von Hand gewähltes Objekt: es startet heute außer Plan, auch wenn dort erst später ein Einsatz geplant ist.
+    @State private var pickedByHand: String?
     @State private var overview: [OverviewMember] = []
     @State private var serverGreeting = ""
     @State private var greetingStamp = ""
@@ -95,7 +97,7 @@ struct HomeView: View {
                                 onStart: startTapped,
                                 onPause: { act("pause") },
                                 onResume: { act("resume") },
-                                onEnd: { Haptics.firm(); confirmEnd = true },
+                                onEnd: { Haptics.firm(); ending = state.activeShift },
                                 onOpen: { shiftTarget = $0 },
                                 onPlace: { pickSite = true },
                                 onReveal: {
@@ -106,6 +108,7 @@ struct HomeView: View {
                             )
                             .padding(.horizontal, -10)
                             .id("heute")
+                            if !isLead { EarnedTodayCard() }
                         } else {
                             ShiftCard(
                                 shift: state.activeShift,
@@ -117,7 +120,7 @@ struct HomeView: View {
                                 onStart: startTapped,
                                 onPause: { act("pause") },
                                 onResume: { act("resume") },
-                                onEnd: { Haptics.firm(); confirmEnd = true }
+                                onEnd: { Haptics.firm(); ending = state.activeShift }
                             )
                             .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
                             .onTapGesture {
@@ -227,9 +230,10 @@ struct HomeView: View {
                     overview = cached.members?.items ?? []
                 }
                 await loadOverview()
-                // Solange die Seite sichtbar ist: alle 20 Sekunden den Stand holen.
+                // Solange die Seite sichtbar ist: jede Minute den Stand holen. Vorher alle 20 Sekunden drei Anfragen,
+                // 540 je Stunde bei offener App (Stefan, 30.12.2026, Vercel-Kosten). Eigene Aktionen laden sofort nach.
                 while !Task.isCancelled {
-                    try? await Task.sleep(nanoseconds: 20_000_000_000)
+                    try? await Task.sleep(nanoseconds: 60_000_000_000)
                     if Task.isCancelled { break }
                     await state.refreshShifts()
                     await state.refreshTasks()
@@ -247,15 +251,17 @@ struct HomeView: View {
                 }
                 // Auswählen startet nichts: die Karte zeigt das Objekt, los geht es erst mit „Schicht starten".
                 Haptics.select()
+                pickedByHand = name
                 withAnimation(.schifta) { selectedSite = name }
             }
             .presentationDetents([.medium, .large]).schiftaSheet()
         }
-        .alert(T("Schicht beenden?"), isPresented: $confirmEnd) {
-            Button(T("Abbrechen"), role: .cancel) {}
-            Button(T("Beenden"), role: .destructive) { act("stop") }
-        } message: {
-            Text(T("Deine Zeit wird gespeichert und an die Leitung gemeldet."))
+        .sheet(item: $ending) { shift in
+            EndShiftSheet(shift: shift) { reason in
+                Haptics.notify(.success)
+                Task { await state.shiftAction("stop", shift: shift, earlyReason: reason) }
+            }
+            .environmentObject(state)
         }
         // Eine Frage für beides (Stefan, 26.12.2026, 23:42): startet die Schicht und klärt den Live-Standort, jedes Mal neu.
         .alert(T("Live-Standort einschalten?"), isPresented: $confirmStart) {
@@ -271,9 +277,17 @@ struct HomeView: View {
             guard let name else { return }
             state.startAsk = nil
             guard state.activeShift == nil else { return }
+            pickedByHand = name
             selectedSite = name
             // Erst das Blatt darüber schließen lassen, sonst verschluckt das System die Frage.
             Task { try? await Task.sleep(for: .milliseconds(650)); startTapped() }
+        }
+        .onChange(of: state.pickSiteAsk) { _, ask in
+            guard ask else { return }
+            state.pickSiteAsk = false
+            guard state.activeShift == nil else { return }
+            // Erst das Blatt darüber schließen lassen.
+            Task { try? await Task.sleep(for: .milliseconds(650)); pickSite = true }
         }
         .task(id: state.activeShift?.id ?? "") { await LiveShare.shared.follow(state) }
     }
@@ -295,10 +309,8 @@ struct HomeView: View {
         // beieinander (Stefan, 16.12.2026). Der Server schickt nur Sätze, die in eine Zeile passen.
         let count = strong.split(separator: " ").count + 1
         return VStack(alignment: .leading, spacing: -4) {
-            HStack(spacing: 8) {
-                GreetingMark()
-                greetingLine(strong, Palette.ink, 1)
-            }
+            // Ohne Zeichen davor (Stefan, 30.12.2026, 19:17: „das ist cleaner"). Nur bei „Hallo" winkt die Hand wieder (20:22).
+            if strong.hasPrefix(T("Hallo")) { HStack(spacing: 8) { Text("👋"); greetingLine(strong, Palette.ink, 1) } } else { greetingLine(strong, Palette.ink, 1) }
             if !soft.isEmpty { greetingLine(soft, Palette.soft, count) }
         }
         .font(.pt(29, .heavy))
@@ -342,6 +354,16 @@ struct HomeView: View {
         // Ohne Objekt keine Schicht „ins Blaue": erst fragen, wo gearbeitet wird.
         if (selectedSite ?? "").isEmpty && !state.sites.isEmpty {
             pickSite = true
+            return
+        }
+        // Ein geplanter Einsatz startet an seinem Tag (Stefan, 29.12.2026: der Einsatz vom 31. ließ sich am 29. starten).
+        // Wer das Objekt selbst gewählt hat oder „heute außer Plan" sagt, arbeitet heute ohne Plan dort.
+        let wanted = (selectedSite ?? "").lowercased()
+        if !wanted.isEmpty, pickedByHand?.lowercased() != wanted, state.unplannedOK?.lowercased() != wanted,
+           let e = state.nextShiftEntries.first(where: { ($0.label ?? $0.title ?? "").lowercased() == wanted }),
+           let d = e.date, d > Fmt.dayKey(Date()) {
+            Haptics.notify(.warning)
+            state.farStart = FarStart(reason: "not-today", label: selectedSite ?? "", site: selectedSite, date: d)
             return
         }
         // Immer erst kurz nachfragen: ein Tipp zu viel startet sonst die Zeit. Wer weit vom Objekt steht, liest das
@@ -540,6 +562,7 @@ struct ShiftCard: View {
     @Environment(\.openURL) private var openURL
     @State private var showPlaces = false
     @State private var reportingSpecial = false
+    @State private var assigning: ScheduleEntry?
     let busy: Bool
     let onStart: () -> Void
     let onPause: () -> Void
@@ -581,7 +604,7 @@ struct ShiftCard: View {
     /// ausgeklappten Container alles passend smooth modular anpassen"). Kopf, Haupttaste und Karte bleiben dieselben Teile an derselben
     /// Stelle; nur die Uhrzeit wird zur laufenden Zeit und „Schicht starten" rückt zur Seite und wird zu „Beenden".
     var body: some View {
-        let place = shift.map { $0.label ?? "" } ?? (targetName ?? "")
+        let place = shift.map { $0.label ?? "" } ?? (loose == nil ? (targetName ?? "") : "")
         let paused = shift?.isPaused ?? false
         let site = sites.first { $0.name.lowercased() == place.lowercased() }
         VStack(alignment: .leading, spacing: 16) {
@@ -589,10 +612,21 @@ struct ShiftCard: View {
 
             if shift == nil, let fresh { SiteSetupRows(site: fresh, invitations: invitations) }
 
-            keys(paused: paused)
+            if loose != nil, state.lens == .admin, !state.sites.isEmpty {
+                Button { Haptics.tap(); assigning = loose } label: {
+                    Text(T("Objekt zuweisen")).font(Typo.strong).foregroundStyle(Palette.ink)
+                        .frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
+                }
+                .buttonStyle(PressStyle())
+            }
 
-            // Was zuerst dran ist: eine Zeile unter der Taste, ein Tipp öffnet alle Räume nach Priorität.
-            if shift == nil, !place.isEmpty, fresh == nil, !state.isFree { RoomChips(site: place).transition(.opacity) }
+            // Eine Gruppe ohne eigenen Abstand: ohne Räume bleibt unter der Taste keine Lücke (M31).
+            VStack(alignment: .leading, spacing: 0) {
+                keys(paused: paused)
+
+                // Was zuerst dran ist: eine Zeile unter der Taste, ein Tipp öffnet alle Räume nach Priorität.
+                if shift == nil, !place.isEmpty, fresh == nil, !state.isFree { RoomChips(site: place).transition(.opacity) }
+            }
 
             if !place.isEmpty { OnSiteCrew(site: place, overview: overview, own: shift) }
 
@@ -616,6 +650,7 @@ struct ShiftCard: View {
         .padding(inset ? 14 : 20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background { calm(place.isEmpty ? .clear : tint(place), live: shift != nil, paused: paused) }
+        .sheet(item: $assigning) { e in AssignSiteSheet(entry: e).environmentObject(state) }
         .sheet(isPresented: $reportingSpecial) {
             if let shift { SpecialReportSheet(shift: shift).environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet() }
         }
@@ -631,7 +666,7 @@ struct ShiftCard: View {
             if !place.isEmpty { SitePhotoBadge(name: place, size: 54) }
             VStack(alignment: .leading, spacing: 1) {
                 // Objektnamen stehen immer in einer Zeile.
-                Text(!place.isEmpty ? place : shift != nil ? T("Schicht") : T("Keine Schicht geplant"))
+                Text(!place.isEmpty ? place : shift != nil ? T("Schicht") : loose != nil ? T("Ohne Objekt") : T("Keine Schicht geplant"))
                     .font(.pt(22, .bold)).tracking(-0.5)
                     .foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
                 let line = headLine(place)
@@ -653,7 +688,7 @@ struct ShiftCard: View {
     /// Der Tag, um den es geht: heute oder der des nächsten Einsatzes.
     private var day: Date { shift == nil ? upcoming.flatMap { Fmt.date(fromDayKey: $0.date) } ?? Date() : Date() }
     private func headLine(_ place: String, short: Bool = false) -> String {
-        if place.isEmpty { return shift == nil ? T("Starte trotzdem, du wählst das Objekt.") : "" }
+        if place.isEmpty, loose == nil { return shift == nil ? T("Starte trotzdem, du wählst das Objekt.") : "" }
         if fresh != nil { return T("Neu angelegt") }
         let tomorrow = Calendar.current.isDateInTomorrow(day)
         // Die gemachte Pause steht hier, in der Taste ist nur Platz für die laufende Zeit.
@@ -664,7 +699,7 @@ struct ShiftCard: View {
             plan = [e.startTime, e.endTime].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " – ")
             if !short, let a = Self.minutes(e.startTime), let b = Self.minutes(e.endTime), a != b { plan += ", " + Self.brief(b > a ? b - a : b - a + 1440) }
         }
-        return [shift == nil && tomorrow ? T("Morgen") : "", plan, rest, progress ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
+        return [loose?.title ?? "", shift == nil && tomorrow ? T("Morgen") : "", plan, rest, progress ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
     }
     @ViewBuilder private var headMenu: some View {
         if onPlace != nil || onCalendar != nil || (shift == nil && onClose != nil) {
@@ -681,7 +716,28 @@ struct ShiftCard: View {
     /// Die Taste trägt alles (Stefan, 26.12.2026, 22:46: „modularer Live-Button, Zeit und Stand direkt im Button"): vor dem Beginn zählt sie
     /// herunter, während der Schicht zählt die Arbeitszeit darin, in der Pause die Pause. Derselbe Baustein an derselben Stelle, er
     /// wechselt nur Inhalt und Farbe. Blau ist er nur, wenn es losgeht.
-    private func keys(paused: Bool) -> some View {
+    /// Neues Objekt ohne geplante Schicht: zuerst planen, daneben gleich breit „Jetzt starten". Keine große Start-Taste,
+    /// solange nichts geplant ist (Stefan, 30.12.2026, 20:20: „wieso steht da schon Schicht starten?").
+    private var freshKeys: some View {
+        HStack(spacing: 8) {
+            Button { Haptics.tap(); state.noteTarget = .plan } label: {
+                Text(T("Schicht planen")).font(Typo.strong).lineLimit(1).minimumScaleFactor(0.85).foregroundStyle(Palette.startGlyph)
+                    .frame(maxWidth: .infinity, minHeight: 50).background(Palette.calm, in: Capsule())
+            }
+            Button(action: onStart) {
+                Text(T("Jetzt starten")).font(Typo.strong).lineLimit(1).minimumScaleFactor(0.85).foregroundStyle(Palette.ink)
+                    .frame(maxWidth: .infinity, minHeight: 50).background(Palette.fill, in: Capsule())
+            }
+            .disabled(busy)
+        }
+        .buttonStyle(PressStyle())
+    }
+
+    @ViewBuilder private func keys(paused: Bool) -> some View {
+        if shift == nil, fresh != nil, upcoming == nil { freshKeys } else { liveKeys(paused: paused) }
+    }
+
+    private func liveKeys(paused: Bool) -> some View {
         VStack(spacing: 10) {
             HStack(spacing: 8) {
                 if shift != nil, !paused {
@@ -724,6 +780,12 @@ struct ShiftCard: View {
         let same: (ScheduleEntry) -> Bool = { ($0.label ?? $0.title ?? "").lowercased() == own.lowercased() }
         if let planned, same(planned) { return planned }
         return state.nextShiftEntries.first(where: same)
+    }
+    /// Geplanter Einsatz ohne Objekt: die Karte sagt das, statt „Reinigung" wie einen Ort zu zeigen.
+    private var loose: ScheduleEntry? {
+        guard shift == nil, fresh == nil, let e = upcoming, e.place(sites).isEmpty else { return nil }
+        if let own = chosen, sites.contains(where: { $0.name.lowercased() == own.lowercased() }) { return nil }
+        return e
     }
     private var targetName: String? {
         if let own = fresh ?? chosen { return own }
@@ -796,9 +858,9 @@ struct StartGround: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         let blue = Palette.isPlain ? [Color(hex: 0x74B7FA), Color(hex: 0x4B9BF0), Color(hex: 0x3585DE)] : [Palette.action.opacity(0.86), Palette.action, Palette.action]
-        shape.fill(LinearGradient(colors: blue, startPoint: .topTrailing, endPoint: .bottomLeading))
-            .overlay { shape.fill(RadialGradient(colors: [.white.opacity(0.26), .white.opacity(0)], center: UnitPoint(x: 0.82, y: -0.3), startRadius: 0, endRadius: 190)) }
-            .overlay { shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.34), .white.opacity(0)], startPoint: .top, endPoint: .center), lineWidth: 1) }
+        // Eine ruhige, glatte Fläche: kein Verlauf, kein Lichtfleck, keine Kante mehr (Stefan, 30.12.2026, 20:47: „das Blau sieht
+        // auch Kacke aus"; dazu „weniger Farbe, moderner", 16:08).
+        shape.fill(Palette.isPlain ? blue[1] : Palette.action)
     }
 }
 
@@ -824,6 +886,25 @@ struct DayTile: View {
 
 /// Die modulare Taste der Schichtkarte, gebaut wie die graue Zeile „Als Nächstes" (Stefan, 26.12.2026, 22:57): gleiche Form, gleiche Höhe,
 /// links die Kachel mit dem Tag. Läuft die Schicht, wird sie zur runden Taste mit schwingenden Balken und Uhr (22:59: „sieht geil aus").
+/// Ein Licht, das langsam um eine Taste läuft: zeigt „bereit" (blau) oder „läuft" (grün), ohne die Fläche zu färben.
+struct RunLine: View {
+    var tone: Color
+    var radius: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var still
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: still)) { c in
+            let turn = still ? 40 : c.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 5) / 5 * 360
+            let sweep = AngularGradient(stops: [
+                .init(color: tone.opacity(0.10), location: 0), .init(color: tone, location: 0.20), .init(color: tone.opacity(0.10), location: 0.45),
+                .init(color: tone.opacity(0.10), location: 0.55), .init(color: tone.opacity(0.85), location: 0.75), .init(color: tone.opacity(0.10), location: 1),
+            ], center: .center, angle: .degrees(turn))
+            RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(sweep, lineWidth: 2.5)
+                .shadow(color: tone.opacity(0.28), radius: 5)
+        }
+        .allowsHitTesting(false).accessibilityHidden(true)
+    }
+}
+
 struct LiveKey: View {
     static let tall: CGFloat = 66
     let shift: Shift?
@@ -836,6 +917,9 @@ struct LiveKey: View {
         var icon = "play.fill", title = "", sub = "", side = "", spoken = ""
         /// Die Zeile links ist eine laufende Uhr.
         var clock = false, down = false
+        /// Die geplante Schicht ist noch nicht dran: kein Start-Zeichen, die Taste zählt herunter (Stefan, 31.12.2026, 01:01:
+        /// „man kann die Schicht nicht früher starten, als man sie einplant").
+        var locked = false, why = "", ask = ""
         /// Der Einsatz ist zeitlich vorbei: die Uhrzeit wird leise.
         var over = false
     }
@@ -843,15 +927,14 @@ struct LiveKey: View {
     /// Schrift und Zeichen auf den weißen Teilen der blauen Taste.
     static let deep = Color(hex: 0x2C7DD8)
     private var running: Bool { shift != nil && shift?.isPaused == false }
-    private var blue: Bool { !running }
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
             let f = face(ctx.date)
-            Button(action: run) {
+            Button { if f.locked { blocked(f) } else { run() } } label: {
                 HStack(spacing: shift == nil ? 14 : 11) {
                     Group {
-                        if shift == nil { DayTile(date: day, size: 50, ground: blue ? Color.white : Palette.surface, onBlue: true) }
+                        if shift == nil { DayTile(date: day, size: 50, ground: Palette.surface) }
                         else if running { LiveBars(color: Palette.on, height: 18).frame(width: 20) }
                         else { Image(systemName: f.icon).font(.mark(18, .bold)).frame(width: 24) }
                     }
@@ -864,25 +947,42 @@ struct LiveKey: View {
                     Spacer(minLength: 4)
                     if shift == nil {
                         // Das Zeichen steht frei, ohne Kreis dahinter (Stefan, 26.12.2026, 23:22).
-                        Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "play.fill").font(.mark(21, .bold)) } }.frame(width: 34).padding(.trailing, 5)
+                        if !f.locked { Group { if busy { ProgressView().tint(Palette.calm) } else { Image(systemName: "play.fill").font(.mark(21, .bold)).foregroundStyle(Palette.calm) } }.frame(width: 34).padding(.trailing, 5) }
                     } else {
                         // Was der Tipp tut, als Wort in der Taste.
                         Group { if busy { ProgressView().tint(running ? Palette.ink : Self.deep) } else { Text(f.side).font(.pt(15, .semibold)).minimumScaleFactor(1).fixedSize() } }
-                            .foregroundStyle(running ? Palette.ink : Self.deep)
-                            .padding(.horizontal, 14).frame(height: 40).background(running ? Palette.lift : Color.white, in: Capsule()).layoutPriority(1)
+                            .foregroundStyle(Palette.ink)
+                            .padding(.horizontal, 14).frame(height: 40).background(Palette.lift, in: Capsule()).layoutPriority(1)
                     }
                 }
                 .lineLimit(1).minimumScaleFactor(0.75)
-                .foregroundStyle(blue ? Palette.startGlyph : Palette.ink)
+                .foregroundStyle(Palette.ink)
                 .padding(.leading, shift == nil ? 8 : 17).padding(.trailing, shift == nil ? 13 : 11)
                 .frame(maxWidth: .infinity, minHeight: shift == nil ? Self.tall : 60)
-                .background { if blue { StartGround(radius: shift == nil ? 24 : 30) } else { Capsule().fill(Palette.fill) } }
+                // Keine blaue Fläche mehr (Stefan, 31.12.2026, 00:45): ruhiger Grund, und um die Taste läuft ein Licht. Blau, solange
+                // sie bereit ist, grün, wenn die Schicht läuft; in der Pause steht es still.
+                .background {
+                    let r: CGFloat = shift == nil ? 24 : 30
+                    RoundedRectangle(cornerRadius: r, style: .continuous).fill(Palette.fill)
+                        .overlay { if (shift == nil && !f.locked) || running { RunLine(tone: running ? Palette.on : Palette.calm, radius: r) } }
+                }
                 .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             }
             .buttonStyle(PressStyle()).disabled(busy)
             .accessibilityElement(children: .ignore).accessibilityLabel(f.spoken).accessibilityAddTraits(.isButton)
         }
         .animation(.spring(response: 0.5, dampingFraction: 0.86), value: shift?.status)
+        .confirmationDialog(T("Früher starten?"), isPresented: Binding(get: { !early.isEmpty }, set: { if !$0 { early = "" } }), titleVisibility: .visible) {
+            Button(T("Jetzt starten")) { run() }
+            Button(T("Abbrechen"), role: .cancel) {}
+        } message: { Text(early) }
+    }
+
+    @State private var early = ""
+    /// Zu früh getippt: die Kraft liest, ab wann es geht. Die Leitung plant selbst und darf nach einer Rückfrage früher starten.
+    private func blocked(_ f: Face) {
+        Haptics.tap()
+        if AppState.current?.lens == .admin { early = f.ask } else { AppState.current?.notice = f.why }
     }
 
     private func face(_ now: Date) -> Face {
@@ -900,9 +1000,29 @@ struct LiveKey: View {
         f.spoken += ", " + T("%@ Uhr", e.timeRange)
         guard let a = ShiftCard.minutes(e.startTime), let b = ShiftCard.minutes(e.endTime), a != b else { return f }
         let length = b > a ? b - a : b - a + 1440
+        // Ein Einsatz an einem späteren Tag startet heute nicht: die Taste sagt, wann er dran ist (Stefan, 29.12.2026).
+        if let d = e.date, d > Fmt.dayKey(now), let day = Fmt.date(fromDayKey: d) {
+            f.title = T("Startet %@", Fmt.dayShort(day))
+            f.sub = e.timeRange
+            f.spoken = f.title + ", " + T("%@ Uhr", e.timeRange)
+            f.locked = true
+            f.why = T("Die Schicht ist für %@ geplant. Vorher lässt sie sich nicht starten.", Fmt.dayShort(day))
+            f.ask = T("Geplant ist %@, %@ Uhr.", Fmt.dayShort(day), e.timeRange)
+            return f
+        }
         guard e.date == Fmt.dayKey(now) else { return f }
         let left = Calendar.current.startOfDay(for: now).addingTimeInterval(Double(a) * 60).timeIntervalSince(now), past = Int(-left / 60)
-        if left > 0, left <= 12 * 3600 {
+        // Bis zehn Minuten vor dem geplanten Beginn zählt die Taste nur herunter: groß die Zeit, darunter der Beginn.
+        if left > 600 {
+            let from = Calendar.current.startOfDay(for: now).addingTimeInterval(Double(a) * 60)
+            f.title = left <= 24 * 3600 ? ShiftCard.countdown(left) : T("Startet %@", Fmt.time(from))
+            f.clock = left <= 24 * 3600; f.down = true
+            f.sub = T("bis zum Start um %@ Uhr", Fmt.time(from))
+            f.spoken = T("Beginnt in %@", ShiftCard.span(max(1, Int((left / 60).rounded(.up)))))
+            f.locked = true
+            f.why = T("Die Schicht beginnt um %@ Uhr. Starten geht ab %@ Uhr.", Fmt.time(from), Fmt.time(from.addingTimeInterval(-600)))
+            f.ask = T("Geplant ist %@ Uhr.", e.timeRange)
+        } else if left > 0 {
             f.sub = T("Beginnt in %@", ShiftCard.countdown(left)); f.down = true
             f.spoken += ", " + T("Beginnt in %@", ShiftCard.span(max(1, Int((left / 60).rounded(.up)))))
         } else if past >= 1, past < length { f.sub = T("Geplant vor %@", ShiftCard.brief(past)) }
@@ -936,8 +1056,7 @@ struct OnSiteCrew: View {
         }
         for m in overview where m.id != me {
             guard let a = m.active, (a.label ?? "").lowercased() == key || (a.site?.name ?? "").lowercased() == key else { continue }
-            let first = m.displayName.split(separator: " ").first.map(String.init) ?? m.displayName
-            list.append(Person(id: m.id, name: m.displayName, label: first, paused: a.status == "paused"))
+            list.append(Person(id: m.id, name: m.displayName, label: Who.short(m.displayName, m.id, among: overview.map(\.displayName)), paused: a.status == "paused"))
         }
         return list
     }
@@ -949,7 +1068,6 @@ struct OnSiteCrew: View {
                 HStack(spacing: -10) {
                     ForEach(all.prefix(4)) { p in
                         Avatar(name: p.name, size: 38, email: p.id)
-                            .overlay(Circle().strokeBorder(Palette.surface, lineWidth: 2))
                             .opacity(p.paused ? 0.6 : 1)
                             .transition(.scale.combined(with: .opacity))
                     }
@@ -1085,7 +1203,8 @@ struct PlanFace<Extra: View>: View {
     var clash: String? = nil
     @ViewBuilder let extra: Extra
 
-    private var place: String { (entry.label ?? "").trimmingCharacters(in: .whitespaces) }
+    @EnvironmentObject private var state: AppState
+    private var place: String { entry.place(state.sites) }
     private var job: String { (entry.title ?? "").trimmingCharacters(in: .whitespaces) }
 
     /// Bild und Objekt zuerst, die Zeit bündig rechts, der Hinweis als eigene leise Fläche. Kein Farbstrich mehr (Stefan, 26.12.2026, 08:39).
@@ -1093,9 +1212,10 @@ struct PlanFace<Extra: View>: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center, spacing: 12) {
                 if !place.isEmpty { SitePhotoBadge(name: place, size: 52) }
+                else { Image(systemName: "mappin.slash").font(.mark(20, .semibold)).foregroundStyle(Palette.soft).frame(width: 52, height: 52).accessibilityHidden(true) }
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(place.isEmpty ? (job.isEmpty ? T("Einsatz") : job) : place).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(1)
-                    if !place.isEmpty, !job.isEmpty, job != place {
+                    Text(place.isEmpty ? T("Ohne Objekt") : place).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(1)
+                    if !job.isEmpty, job.lowercased() != place.lowercased() {
                         Text(job).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
                     }
                 }

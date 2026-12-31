@@ -29,9 +29,9 @@ android {
         versionName = "1.0.0"
 
         // Server der Web-App. Überschreiben: ./gradlew assembleDebug -PschiftaBaseUrl=https://…
-        val baseUrl = (project.findProperty("schiftaBaseUrl") as String?) ?: "https://www.stundello.de"
+        val baseUrl = (project.findProperty("schiftaBaseUrl") as String?) ?: "https://stundello.com"
         buildConfigField("String", "BASE_URL", "\"$baseUrl\"")
-        buildConfigField("String", "SUPPORT_EMAIL", "\"dirnbergerstefan8@gmail.com\"")
+        buildConfigField("String", "SUPPORT_EMAIL", "\"info@stundello.com\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

@@ -11,6 +11,7 @@ import { getPass, passOk } from "./market-pass";
 import { cardOf, doneOf, type Gig, type Person } from "./market";
 import { sideOf } from "./demo-room";
 import { listJson } from "./store";
+import { findUser } from "./auth";
 import type { ScheduleEntry } from "./types";
 
 const low = (s: string) => s.trim().toLowerCase();
@@ -44,9 +45,10 @@ export async function findPeople(o: { side: string; staff: Set<string>; at: { la
       const kind = n?.kind || "unterhalt";
       const match = matchPerson(c, { kind, date: n?.date || "2026-01-01", start: n?.start || "08:00", end: n?.end || "10:00", pay: n?.pay || { type: "stunde", amount: 22 }, material: n?.material ?? true }, { km, reach: p.radiusKm, done: doneOf(low(p.email), kind, o.gigs) });
       const [first, ...rest] = p.name.trim().split(/\s+/);
+      const face = (await findUser(p.email).catch(() => null))?.avatarUrl;
       const view: PersonPublic = {
         key: personKey(p.email), name: rest.length ? `${first} ${rest[rest.length - 1][0]}.` : first, city: p.city, km, kinds: c.kinds, ...(c.about ? { about: c.about } : {}), ...(c.stars ? { stars: c.stars } : {}), ratings: c.ratings, jobs: c.jobs, score: match.score,
-        ...(c.years !== undefined ? { years: c.years } : {}), ...(c.gear ? { gear: c.gear } : {}), ...(c.langs ? { langs: c.langs } : {}), ...(c.insured ? { insured: true } : {}),
+        ...(c.years !== undefined ? { years: c.years } : {}), ...(c.gear ? { gear: c.gear } : {}), ...(c.langs ? { langs: c.langs } : {}), ...(c.insured ? { insured: true } : {}), ...(face ? { avatarUrl: face } : {}),
       };
       return { view, person: p };
     }),

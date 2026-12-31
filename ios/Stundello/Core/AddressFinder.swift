@@ -42,8 +42,7 @@ final class AddressFinder: ObservableObject {
         try? await Task.sleep(nanoseconds: 300_000_000)
         if Task.isCancelled { return }
         busy = true
-        var both = ""
-        if !typed.isEmpty, title.count >= 3, !typed.contains(where: \.isNumber), !Self.flat(typed).contains(Self.flat(title)) { both = title + " " + typed }
+        let both = !typed.isEmpty && title.count >= 3 && !typed.contains(where: \.isNumber) && !Self.flat(typed).contains(Self.flat(title)) ? title + " " + typed : ""
 
         async let first = Self.apple(main, near: near)
         async let second = both.isEmpty ? [] : Self.apple(both, near: near)

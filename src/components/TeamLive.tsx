@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { everyActive } from "@/lib/active";
 import { useT } from "@/lib/i18n/client";
 import Avatar from "./Avatar";
 import ObjectIcon from "./ObjectIcon";
@@ -121,7 +122,7 @@ export default function TeamLive({
       if (d && Array.isArray(d.team)) setLoaded({ team: d.team, isAdmin: Boolean(d.isAdmin) });
     };
     void load();
-    const t = setInterval(() => void load(), 60_000);
+    const t = everyActive(() => void load(), 60_000, true);
     return () => {
       alive = false;
       clearInterval(t);
@@ -331,7 +332,7 @@ function TeamNow({ people, onPick }: { people: TeamPerson[]; onPick: (p: TeamPer
   );
 }
 
-function PersonDetail({ p, isAdmin }: { p: TeamPerson; isAdmin: boolean }) {
+export function PersonDetail({ p, isAdmin }: { p: TeamPerson; isAdmin: boolean }) {
   const geo = p.live ? p.geo : undefined;
   const route = geo ? `https://www.google.com/maps/dir/?api=1&destination=${geo.lat},${geo.lng}` : "";
   return (

@@ -1,22 +1,4 @@
-import type { Metadata } from "next";
-import SiteNav from "@/components/SiteNav";
-import StartFilm from "@/components/StartFilm";
-import ForceDark from "@/components/ForceDark";
-import StartBelow from "@/components/StartBelow";
-import { SiteFooter, siteScopeClass } from "@/components/SiteChrome";
+import { permanentRedirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Stundello (Start 2, Test)", robots: { index: false, follow: false } };
-
-export default function Start2() {
-  return (
-    <div className={`dark ${siteScopeClass} s2`}>
-      <main className="w-full">
-        <ForceDark />
-        <SiteNav infoBar />
-        <StartFilm />
-        <StartBelow />
-      </main>
-      <SiteFooter />
-    </div>
-  );
-}
+/** Frühere Testfassung der alten Startseite. Die alte Website ist abgelöst (Stefan, 31.12.2026), der Weg führt auf die neue Startseite. */
+export default function Start2() { permanentRedirect("/"); }
