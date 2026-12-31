@@ -49,6 +49,7 @@ import de.schifta.app.R
 import de.schifta.app.core.AusfallItem
 import de.schifta.app.core.CoverPerson
 import de.schifta.app.core.Fmt
+import de.schifta.app.ui.components.OneLine
 import de.schifta.app.ui.MainViewModel
 import de.schifta.app.ui.UiText
 import de.schifta.app.ui.components.Avatar
@@ -177,8 +178,8 @@ private fun MissingCard(items: List<AusfallItem>, open: (AusfallItem) -> Unit) {
                 Avatar(i.name, size = 48.dp, email = i.email)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.au_is_missing, i.first), style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("${i.site}, ${i.startTime}", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.88f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    OneLine(stringResource(R.string.au_is_missing, i.first), MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp), Color.White)
+                    Text("${i.site}, ${i.startTime}", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.88f), maxLines = 2)
                 }
                 Spacer(Modifier.width(8.dp))
                 Column(horizontalAlignment = Alignment.End) {

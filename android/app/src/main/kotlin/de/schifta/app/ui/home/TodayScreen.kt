@@ -69,6 +69,7 @@ import de.schifta.app.core.Fmt
 import de.schifta.app.core.ProfileResponse
 import de.schifta.app.core.ServerClock
 import de.schifta.app.core.Shift
+import de.schifta.app.ui.components.OneLine
 import de.schifta.app.ui.MainViewModel
 import de.schifta.app.ui.admin.TaskRing
 import de.schifta.app.ui.aven.AvenBar
@@ -204,7 +205,7 @@ fun TasksPeek(vm: MainViewModel, isLead: Boolean, onTasks: () -> Unit) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         SiteThumb(site, size = 40.dp)
                         Spacer(Modifier.width(12.dp))
-                        Text(site, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        OneLine(site, MaterialTheme.typography.titleMedium, c.ink)
                     }
                 }
                 list.forEach { t ->

@@ -60,6 +60,7 @@ import de.schifta.app.core.Fmt
 import de.schifta.app.core.ScheduleEntry
 import de.schifta.app.core.ServerClock
 import de.schifta.app.core.Shift
+import de.schifta.app.ui.components.OneLine
 import de.schifta.app.ui.components.PauseGlyph
 import de.schifta.app.ui.components.StopGlyph
 import de.schifta.app.ui.components.StopRed
@@ -190,8 +191,8 @@ fun StartKey(entry: ScheduleEntry?, busy: Boolean, onStart: () -> Unit) {
         DayTile(day, ground = if (c.isDark) Color(0xFF22252A) else Color.White)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, lineHeight = 23.sp), color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"), color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            OneLine(title, MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, lineHeight = 23.sp), c.ink)
+            if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"), color = c.soft, maxLines = 2)
         }
         // Die Kapsel sagt, was der Tipp tut: Start um genau diese Uhrzeit (Stefan, 31.12.2026, 18:20). Der Doppelpunkt atmet im Sekundentakt.
         Row(

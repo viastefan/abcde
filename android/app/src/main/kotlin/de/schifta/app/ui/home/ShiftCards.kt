@@ -1,5 +1,6 @@
 package de.schifta.app.ui.home
 
+import de.schifta.app.ui.components.OneLine
 import de.schifta.app.ui.components.NameLine
 import androidx.compose.runtime.key
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -280,7 +281,7 @@ fun PlanCard(entry: ScheduleEntry, onStart: (() -> Unit)? = null, onOpen: (() ->
             if (day && date != null) DayTile(date, ground = inner) else SiteThumb(entry.place, size = 50.dp)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(entry.place, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                OneLine(entry.place, MaterialTheme.typography.titleMedium, c.ink)
                 val total = minutesBetween(entry.startTime, entry.endTime)
                 val time = listOfNotNull(entry.startTime.takeIf { it.isNotBlank() }, entry.endTime?.takeIf { it.isNotBlank() }).joinToString(" – ")
                 Text(listOfNotNull(time.takeIf { it.isNotBlank() }, total?.let { briefSpan(it) }).joinToString(", "), style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)

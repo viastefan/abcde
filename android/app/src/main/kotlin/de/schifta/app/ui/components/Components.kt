@@ -93,6 +93,8 @@ import de.schifta.app.R
 import de.schifta.app.core.ChatImages
 import de.schifta.app.core.Fmt
 import de.schifta.app.ui.theme.Schifta
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.BasicText
 
 val CardShape = RoundedCornerShape(26.dp)
 val ScreenPadding = 20.dp
@@ -594,4 +596,13 @@ fun CountBadge(count: Int, modifier: Modifier = Modifier) {
     ) {
         Text(if (count > 99) "99+" else "$count", style = MaterialTheme.typography.labelMedium, color = c.buttonFg, maxLines = 1)
     }
+}
+
+/** Namen und Titel, die nie umbrechen und nie abgeschnitten sein dürfen: wird es eng, wird die Schrift kleiner, bis 14. */
+@Composable
+fun OneLine(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
+    BasicText(
+        text, modifier, style = style.copy(color = color), maxLines = 1,
+        autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp),
+    )
 }

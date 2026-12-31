@@ -115,3 +115,8 @@
 - [x] M165 (18:28, Bild laufende Schicht) „Beenden-Knopf immer rot machen, modern, und dort um den Button keinen grünen Rand, um den Container reicht." **Erledigt:** iPhone gebaut, Web und Android gesehen.
   - Gebaut 31.12.: „Beenden" volle rote Fläche mit weißer Schrift (iPhone: Taste auf Heute, Pause, Blatt der Schicht, Rückfrage, Nello; Web-App: Karte, Leiste, Heute). Der grüne Lauf steht nur noch um die Karte. Android folgt.
 - [~] M166 (20:22, Bild einer GitHub-Mail) Mail erklärt. Auf dem Bild stand in der Dynamic Island „2:0…" statt der ganzen Zeit: Breite angepasst (StundelloWidget.swift). Am Gerät ansehen.
+
+## Bilder-Durchgang nach den 20 Testern (31.12., ab 21 Uhr)
+
+- [x] iPhone, alle Seiten hell und 18 dunkle angesehen. Behoben: Fehler ohne Netz sitzen mittig, Hinweis „Deine Wahl ist noch nicht gespeichert“ steht über dem Rad, Beispielsatz im Plan passt in eine Zeile.
+- [x] Android 8 auf kleinem Bildschirm: Nellos Antwort lag unter dem Rand, die Liste rollt jetzt hin. „Kerstin fehlt“ und die Startzeile werden kleiner statt abgeschnitten (`OneLine`).

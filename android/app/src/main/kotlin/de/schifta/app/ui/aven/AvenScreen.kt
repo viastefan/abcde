@@ -216,7 +216,9 @@ fun AvenScreen(vm: MainViewModel, isLead: Boolean, isClient: Boolean, onTasks: (
     val shown = lines.orEmpty()
     val ask = status?.askConsent == true && !later
     val count = shown.size + (if (ask) 1 else 0) + (if (plan != null) 1 else 0) + (if (busy) 1 else 0)
-    LaunchedEffect(count) { if (shown.isNotEmpty() && count > 0) list.animateScrollToItem(count - 1) }
+    // Kommt die Antwort, geht das „denkt nach" im selben Moment weg: die Zahl der Einträge bleibt gleich. Deshalb zählt auch `shown.size`,
+    // sonst blieb die Antwort auf kleinen Geräten unter dem Rand liegen (31.12.2026).
+    LaunchedEffect(count, shown.size) { if (shown.isNotEmpty() && count > 0) list.animateScrollToItem(count - 1) }
     // Nur die letzte Karte ihrer Art lebt: ältere sind Vergangenheit.
     val today = Fmt.dayKey(Fmt.today())
     val lastShift = shown.indexOfLast { it.shift != null }.takeIf { it >= 0 && shown[it].shift?.day == today }
