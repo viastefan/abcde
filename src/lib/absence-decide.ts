@@ -1,3 +1,4 @@
+import { spanDe } from "@/lib/shift-request";
 import { recordAudit } from "./audit";
 import { notifyUser } from "./notify";
 import { absencePath } from "./planning";
@@ -35,7 +36,7 @@ export async function decideAbsence(company: Company, me: StoredUser, absence: A
       companyId: company.id,
       kind: "absence.decision",
       title: decision === "genehmigt" ? "Abwesenheit genehmigt" : "Abwesenheit abgelehnt",
-      body: `${ABSENCE_LABELS[absence.kind]} · ${absence.from} bis ${absence.to} wurde von ${me.name} ${decision}.`,
+      body: `${ABSENCE_LABELS[absence.kind]} · ${spanDe(absence.from, absence.to)} wurde von ${me.name} ${decision}.`,
     });
   }
   return updated;

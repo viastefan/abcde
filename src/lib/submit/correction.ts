@@ -1,3 +1,4 @@
+import { dayDe } from "@/lib/shift-request";
 import { randomUUID } from "crypto";
 import { recordAudit } from "@/lib/audit";
 import { berlinToday, ruleCheck, toCheck } from "@/lib/correction-check";
@@ -143,7 +144,7 @@ export async function submitCorrection(me: StoredUser, company: Company, body: R
           companyId: company.id,
           kind: "correction.decision",
           title: `Nachtrag von ${me.name} freigegeben`,
-          body: `${date}: ${startTime}–${endTime} Uhr${correction.label ? `, ${correction.label}` : ""}. Die KI hat geprüft: ${check.reasons[0] || "passt zum Plan"}`,
+          body: `${dayDe(date)}: ${startTime}–${endTime} Uhr${correction.label ? `, ${correction.label}` : ""}. Die KI hat geprüft: ${check.reasons[0] || "passt zum Plan"}`,
         });
       }
       return { status: 201, data: { correction: { ...decided.correction, check }, outcome: "freigegeben" } };

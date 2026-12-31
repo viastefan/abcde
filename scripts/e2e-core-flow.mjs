@@ -140,7 +140,7 @@ step(
 // Abrechenbar ist erst ab einer Minute Nettozeit (Rechnung ohne Arbeitszeit gibt es nicht).
 await new Promise((r) => setTimeout(r, 61_500));
 const stopRes = await call(emp, "PATCH", "/api/shifts", { id: shiftId, action: "stop", geo: { lat: 48.137, lng: 11.575, accuracy: 20 } });
-const stopData = await stopRes.json().catch(() => ({}));
+let stopData = await stopRes.json().catch(() => ({}));
 step("Schicht stoppen", stopRes.status === 200 && stopData.shift?.status === "done" && Boolean(stopData.shift?.endAt));
 
 /* 5) Planen: eigener Einsatz */
@@ -294,6 +294,17 @@ emp = (joinRes.headers.get("set-cookie") || "").split(";")[0] || emp;
   step("Standort-Pflicht: Leitung schaltet ab", off.status === 200 && w2.locationRequired === false && w2.mustLocate === false);
   const on = await call(adm, "POST", "/api/company", { action: "update", locationRequired: true });
   step("Standort-Pflicht: Leitung schaltet wieder an", on.status === 200 && (await co(emp)).mustLocate === true);
+}
+/* 9b) Was vor dem Beitritt lief, gehört nicht zur Firma (Trennung zwischen Arbeitgebern, 31.12.2026). Ab hier zählt eine Schicht in der Firma. */
+{
+  const seen = async () => (((await (await call(adm, "GET", "/api/admin/times")).json().catch(() => ({}))).times) || []).map((x) => x.id);
+  step("Zeiten vor dem Beitritt sieht die Firma nicht", !(await seen()).includes(stopData.shift?.id));
+  const geo = { lat: 48.137, lng: 11.575, accuracy: 18 };
+  const s = await (await call(emp, "POST", "/api/shifts", { label: "Fitnessstudio", geo })).json().catch(() => ({}));
+  await new Promise((ok) => setTimeout(ok, 61_500));
+  stopData = await (await call(emp, "PATCH", "/api/shifts", { id: s.shift?.id, action: "stop", geo })).json().catch(() => ({}));
+  await call(emp, "POST", "/api/schedule", { date: day(today), startTime: "08:00", endTime: "16:00", title: "Fitnessstudio putzen", label: "Fitnessstudio" });
+  step("Zeit nach dem Beitritt sieht die Firma", (await seen()).includes(stopData.shift?.id));
 }
 const postJoinTasks = await (await call(emp, "GET", "/api/tasks")).json().catch(() => ({}));
 step(
@@ -893,7 +904,8 @@ step("Fahrzeit stoppen", dStopRes.status === 200 && (dStop.shift?.drives || []).
 const retroRes = await call(emp, "PATCH", "/api/shifts", {
   id: driveShift?.id,
   action: "addDrive",
-  startAt: driveShift?.startAt,
+  // Nach der ersten Fahrzeit: dieselbe Zeit zweimal lehnt der Server ab.
+  startAt: (dStop.shift?.drives || [])[0]?.endAt,
   endAt: new Date().toISOString(),
 });
 const retro = await retroRes.json().catch(() => ({}));
@@ -1936,9 +1948,9 @@ step("Lohn: PDF-Übersicht wird erzeugt", payPdfRes.status === 200 && payPdfHead
 /* 50) Bündel 8 — Unterschriebener Arbeitsschein: Mitarbeiter-Unterschrift
    auf der Schicht (Name Pflicht) + Rundgang-Abschluss mit Unterschrift;
    der Admin sieht den Status in der Zeiten-Liste. */
-const empSignBad = await call(emp, "PATCH", "/api/shifts", { id: shiftId, action: "signEmployee", image: PHOTO });
+const empSignBad = await call(emp, "PATCH", "/api/shifts", { id: stopData.shift?.id, action: "signEmployee", image: PHOTO });
 step("Arbeitsschein: Mitarbeiter-Unterschrift ohne Namen wird abgelehnt", empSignBad.status === 400);
-const empSignRes = await call(emp, "PATCH", "/api/shifts", { id: shiftId, action: "signEmployee", name: "E2E Anna", image: PHOTO });
+const empSignRes = await call(emp, "PATCH", "/api/shifts", { id: stopData.shift?.id, action: "signEmployee", name: "E2E Anna", image: PHOTO });
 const empSignData = await empSignRes.json().catch(() => ({}));
 step(
   "Arbeitsschein: Mitarbeiter unterschreibt digital",
@@ -1946,7 +1958,7 @@ step(
 );
 const timesSignRes = await call(adm, "GET", "/api/admin/times");
 const timesSign = await timesSignRes.json().catch(() => ({}));
-const signRow = (timesSign.times || []).find((t) => t.id === shiftId);
+const signRow = (timesSign.times || []).find((t) => t.id === stopData.shift?.id);
 step("Arbeitsschein: Admin sieht „unterschrieben“ in der Zeiten-Liste", Boolean(signRow?.signedEmployee));
 const walkSignRes = await call(emp, "POST", "/api/walkthroughs", { title: "Signatur-Test" });
 const walkSign = (await walkSignRes.json().catch(() => ({}))).walk;
@@ -2862,10 +2874,13 @@ step("Monatsabschluss: Monat lässt sich wieder öffnen", reopenRes.status === 2
   step("Konten: Stand der Firma A lässt sich lesen (Maß für alle Angriffe)", vorher.includes("K75 Geheimaufgabe") && vorher.includes("K75 Geheim Teamnachricht") && vorher.includes(`${U.WA.email}|running`) && vorher.includes("K75 Geheimeinsatz") && vorher.includes("K75 Geheim Ansage") && vorher.includes(offen || "?"));
 
   /* b) Mitarbeiterin ruft Leitungs-Funktionen direkt auf (ein ausgeblendeter Knopf schützt nichts) */
-  const leadGets = ["admin/assignment-runs", "admin/audit", "admin/availability-overview", `admin/calendar?from=${month}-01&to=${month}-28`, "admin/compliance", "admin/corrections", "admin/cover", "admin/demands", "admin/deviations", "admin/expenses", "admin/import", "admin/invitations", "admin/live", "admin/money", "admin/month-lock", "admin/overview", "admin/payroll", "admin/payroll/export", "admin/payroll/settings", "admin/planning-settings", "admin/plans", "admin/protocol", "admin/protocol/feed", "admin/report", "admin/reports", "admin/system", "admin/tax-export", "admin/templates", "admin/terms", `admin/terms?email=${enc(U.OA.email)}`, "admin/times", `admin/times?email=${enc(U.OA.email)}`, `admin/members/${enc(U.OA.email)}/availability`, "company/tarif", "game/admin", "ai/usage", "connectors/activity", "autopilot", "leads", "objects", "sites/fresh", "services", `availability?email=${enc(U.OA.email)}`, `export?format=csv&who=${enc(U.OA.email)}`];
+  const leadGets = ["admin/assignment-runs", "admin/audit", "admin/availability-overview", `admin/calendar?from=${month}-01&to=${month}-28`, "admin/compliance", "admin/corrections", "admin/cover", "admin/demands", "admin/deviations", "admin/expenses", "admin/import", "admin/invitations", "admin/live", "admin/money", "admin/month-lock", "admin/overview", "admin/payroll", "admin/payroll/export", "admin/payroll/settings", "admin/planning-settings", "admin/plans", "admin/protocol", "admin/protocol/feed", "admin/report", "admin/reports", "admin/system", "admin/tax-export", "admin/templates", "admin/terms", `admin/terms?email=${enc(U.OA.email)}`, "admin/times", `admin/times?email=${enc(U.OA.email)}`, `admin/members/${enc(U.OA.email)}/availability`, "company/tarif", "game/admin", "ai/usage", "autopilot", "leads", "objects", "sites/fresh", "services", `availability?email=${enc(U.OA.email)}`, `export?format=csv&who=${enc(U.OA.email)}`];
   for (const who of ["WA", "CA"]) {
     const open = [];
     for (const p of leadGets) { const r = await call(c[who], "GET", `/api/${p}`); if (r.status < 400) open.push(`${r.status} ${p}`); }
+    // KI-Meldungen gibt es für alle, aber nur die der eigenen KI.
+    const act = await (await call(c[who], "GET", "/api/connectors/activity")).json().catch(() => ({}));
+    step(`Rechte: ${who === "WA" ? "Mitarbeiterin" : "Auftraggeber"} sieht nur Meldungen der eigenen KI`, (act.items || []).every((i) => i.actorEmail === U[who].email) && (act.connections || []).every((x) => x.mine));
     step(`Rechte: ${who === "WA" ? "Mitarbeiterin" : "Auftraggeber"} bekommt keinen der ${leadGets.length} Leitungs-Abrufe`, open.length === 0, open.join(", "));
   }
   // Lohn, Verträge, Einladungen: die Mitarbeiterin sieht nur das Eigene.

@@ -1,3 +1,4 @@
+import { spanDe } from "@/lib/shift-request";
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
@@ -143,7 +144,7 @@ export async function PATCH(req: Request) {
         companyId: company.id,
         kind: "assignment",
         title: created === 1 ? "Neuer Einsatz für dich" : `${created} neue Einsätze für dich`,
-        body: `Aus der Vorlage „${template.title}" · ${template.startTime}${template.endTime ? `–${template.endTime}` : ""} Uhr · ${from} bis ${to} — geplant von ${me.name}.`,
+        body: `Aus der Vorlage „${template.title}" · ${template.startTime}${template.endTime ? `–${template.endTime}` : ""} Uhr · ${spanDe(from, to)} — geplant von ${me.name}.`,
       });
     }
     return NextResponse.json({ created, warnings: hintLines(hints), hints }, { status: 201 });

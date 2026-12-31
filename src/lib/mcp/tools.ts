@@ -883,8 +883,8 @@ export const MCP_TOOLS: ToolDef[] = [
         startTime,
         endTime,
       });
-      const was = `${found.entry.date} ${found.entry.startTime} Uhr`;
-      const neu = `${date} ${startTime} Uhr`;
+      const was = `${dayDe(found.entry.date)} ${found.entry.startTime} Uhr`;
+      const neu = `${dayDe(date)} ${startTime} Uhr`;
       for (const who of new Set([found.entry.userEmail.toLowerCase(), toEmail])) {
         if (who === ctx.user.email.toLowerCase()) continue;
         await notifyUser({

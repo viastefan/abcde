@@ -36,7 +36,7 @@ const chef = await person("chef", "Stefan Chef"), lena = await person("lena", "L
 const firma = await post("chef", "/api/company", { action: "create", name: "Glanz GmbH" });
 await post("fremd", "/api/company", { action: "create", name: "Andere GmbH" });
 await post("lena", "/api/company", { action: "join", code: firma.data.company?.inviteCode });
-await post("chef", "/api/company", { action: "site.add", name: "Praxis Dr. Sommer", address: "Marienplatz 1, 80331 München" });
+await post("chef", "/api/sites", { name: "Praxis Dr. Sommer", address: "Marienplatz 1, 80331 München", spot: { lat: 48.1374, lng: 11.5755, street: "Marienplatz 1", zip: "80331", city: "München" } });
 step("Firma mit Leitung und Kraft", Boolean(firma.data.company?.id));
 
 // ── Einladen

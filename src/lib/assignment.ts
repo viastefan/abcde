@@ -614,7 +614,7 @@ export async function decideProposal(opts: {
       kind: "assignment",
       plan: { date: proposal.date, startTime: proposal.startTime, endTime: proposal.endTime, place: proposal.siteName, change: "neu" },
       title: "Neuer Einsatz für dich",
-      body: `${proposal.siteName || "Einsatz"} am ${proposal.date} ab ${proposal.startTime} Uhr — schau in deinen Plan.`,
+      body: `${proposal.siteName || "Einsatz"} am ${new Date(`${proposal.date}T12:00:00`).toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" })} ab ${proposal.startTime} Uhr — schau in deinen Plan.`,
     }).catch(() => undefined);
   }
   proposal.status = opts.decision;

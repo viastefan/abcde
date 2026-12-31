@@ -50,7 +50,8 @@ export async function GET() {
     eligible,
     needs: eligible ? null : { tarif: "team", name: TARIFE.team.name },
     model: Boolean(key),
-    sites: (company?.sites || []).map((s) => ({ id: s.id, name: s.name })),
+    // Auftraggeber und Kräfte planen nicht: ihnen sagt die Antwort auch nicht, welche Objekte die Firma sonst noch hat.
+    sites: (isAdmin ? company?.sites || [] : []).map((s) => ({ id: s.id, name: s.name })),
     withoutPlan: open.map((s) => ({ id: s.id, name: s.name })),
     workdays: company?.workdays?.length ? company.workdays : [0, 1, 2, 3, 4],
   });

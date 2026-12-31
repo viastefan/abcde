@@ -102,7 +102,7 @@ step("Schild zeigt Lena den Raum", Boolean((await call("GET", "/api/signs/" + co
 r = await call("POST", "/api/company", chef, { action: "invite", email: km, role: "client", site: P.name });
 const tok = (r.b.invitePath || r.b.path || "").split("/").pop();
 const kunde = await person("Dr. Sommer", km);
-if (tok) await call("POST", "/api/company", kunde, { action: "accept", token: tok });
+if (tok) await call("POST", `/api/invite/${tok}`, kunde);
 const mine = (await call("GET", "/api/sites", kunde)).b.sites || [];
 step("Auftraggeber sieht nur sein Objekt", mine.length === 1 && mine[0].name === P.name, JSON.stringify(mine.map((x) => x.name)) + " " + r.s);
 step("Auftraggeber liest keine Akte und keine Übergabe", (await call("GET", "/api/objects?id=" + P.id, kunde)).s === 403 && (await call("GET", "/api/handover?site=" + q(P.name), kunde)).s === 403);

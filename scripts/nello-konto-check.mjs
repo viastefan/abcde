@@ -26,7 +26,7 @@ const chef = await person("Stefan Chef", "chef"), lena = await person("Lena Kraf
 const firma = await call("POST", "/api/company", { action: "create", name: "Glanz GmbH" }, chef.cookie);
 await call("POST", "/api/company", { action: "create", name: "Andere GmbH" }, fremd.cookie);
 for (const p of [lena, kunde]) await call("POST", "/api/company", { action: "join", code: firma.company?.inviteCode }, p.cookie);
-for (const name of ["Praxis Dr. Sommer", "Injoy Altötting"]) await call("POST", "/api/company", { action: "site.add", name, postalCode: "84028", city: "Landshut" }, chef.cookie);
+for (const name of ["Praxis Dr. Sommer", "Injoy Altötting"]) await call("POST", "/api/company", { action: "site.add", name, lat: 48.54, lng: 12.15, zip: "84028", city: "Landshut" }, chef.cookie);
 await call("POST", "/api/company", { action: "invite", email: kunde.email, client: true }, chef.cookie);
 const mine = await call("GET", "/api/company", null, chef.cookie);
 const praxis = mine.company?.sites?.find((s) => s.name === "Praxis Dr. Sommer");
@@ -40,7 +40,7 @@ console.log("\nGedächtnis");
 let r = await ask(chef, "Merk dir, dass die Müllabfuhr in der Praxis dienstags kommt");
 step("Merken im Gespräch", r.reply === "Gemerkt." && r.memory?.[0]?.text === "Die Müllabfuhr in der Praxis dienstags kommt", JSON.stringify(r));
 r = await ask(chef, "Merk dir: Lena ist oft krank");
-step("Krankheit wird abgelehnt", /nie/.test(r.reply) && !r.memory, r.reply);
+step("Krankheit wird abgelehnt", /an kein Sprachmodell|nie/.test(r.reply) && !r.memory, r.reply);
 r = await ask(chef, "Merk dir, dass Lena 15 € pro Stunde bekommt");
 step("Lohn wird abgelehnt", /Lohn/.test(r.reply) && !r.memory, r.reply);
 r = await ask(chef, "Merk dir den Alarmcode 4711");
@@ -72,9 +72,9 @@ step("Ohne Anmeldung kein Zugriff", (await call("GET", "/api/ai/memory")).status
 
 console.log("\nObjekt-Karten");
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
-const made = await call("POST", "/api/admin/assign", { forEmail: lena.email, date: today, startTime: "08:00", endTime: "10:00", label: "Praxis Dr. Sommer", title: "Reinigung" }, chef.cookie);
+const made = await call("POST", "/api/admin/assign", { kind: "schedule", forEmail: lena.email, dates: [today], startTime: "08:00", endTime: "10:00", label: "Praxis Dr. Sommer", title: "Reinigung" }, chef.cookie);
 r = await ask(chef, "Welche Objekte haben wir?", { cards: 2 });
-step("Leitung: Karte mit Einsatz von heute", r.show?.kind === "sites" && r.show.items[0].site === "Praxis Dr. Sommer" && r.show.items[0].text === "Lena" && r.show.items[0].value === "08:00–10:00", `${made.status} ${JSON.stringify(r).slice(0, 300)}`);
+step("Leitung: Karte mit Einsatz von heute", r.show?.kind === "sites" && r.show.items[0].site === "Praxis Dr. Sommer" && r.show.items[0].text === "Lena" && r.show.items[0].value === "08:00–10:00", `${made.status} ${made.error} ${JSON.stringify(r).slice(0, 300)}`);
 r = await ask(chef, "Welche Objekte haben wir?");
 step("Ältere App: dieselbe Antwort als Text", !r.show && /Praxis Dr\. Sommer/.test(r.reply), r.reply);
 
@@ -131,7 +131,7 @@ step("Und alle Werkzeuge sind erklärt", [...names].every((t) => told.includes(t
 const old = (c.token || "").replace(/^stundello_/, "schifta_");
 step("Zugänge mit altem Namen gelten weiter", Boolean((await rpc(old, "ping")).result));
 step("Im Tarif Free liest die KI", !(await tool(c.token, "stundello_sites_list")).error);
-const no = await tool(c.token, "stundello_schedule_create", { forEmail: lena.email, date: today, startTime: "12:00", endTime: "13:00", title: "Test" });
+const no = await tool(c.token, "stundello_schedule_create", { forEmail: lena.email, dates: [today], startTime: "12:00", endTime: "13:00", title: "Test" });
 step("Im Tarif Free trägt sie nichts ein", no.error === true && /Plus/.test(no.text), no.text);
 
 console.log("\nKonto löschen");

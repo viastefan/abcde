@@ -57,8 +57,8 @@ const A = (await call(chef, "POST", "company", { action: "create", name: "R18 Gl
 ok("Zwei Firmen angelegt", A?.id && B?.id && A.id !== B.id);
 for (const c of [A, B]) write(`companies/${c.id}.json`, { ...read(`companies/${c.id}.json`), tarif: "ultra" });
 for (const [p, c] of [[lena, A], [tom, A], [kraftB, B]]) await call(p, "POST", "company", { action: "join", code: c.inviteCode });
-for (const name of ["R18 Kundenhaus", "R18 Geheimhaus"]) await call(chef, "POST", "company", { action: "site.add", name, street: name === "R18 Geheimhaus" ? "Geheimgasse 9" : "Offene Str. 1", zip: "84028", city: "Landshut" });
-await call(chefB, "POST", "company", { action: "site.add", name: "R18 Haus B" });
+for (const name of ["R18 Kundenhaus", "R18 Geheimhaus"]) await call(chef, "POST", "company", { action: "site.add", lat: 48.54, lng: 12.15, name, street: name === "R18 Geheimhaus" ? "Geheimgasse 9" : "Offene Str. 1", zip: "84028", city: "Landshut" });
+await call(chefB, "POST", "company", { action: "site.add", lat: 48.54, lng: 12.15, name: "R18 Haus B" });
 const kl = (await call(chef, "POST", "company", { action: "invite", email: kunde.email, client: true })).d;
 if (kl.token) await call(kunde, "POST", `invite/${kl.token}`);
 const sites = (await call(chef, "GET", "company")).d.company?.sites || [], haus = sites.find((s) => s.name === "R18 Kundenhaus"), geheim = sites.find((s) => s.name === "R18 Geheimhaus");
@@ -71,7 +71,7 @@ teil("Prüfkette");
 const chain = async () => (await call(chef, "GET", `admin/protocol?month=${month}`)).d;
 const kette = () => readdirSync(file(`protocol/${A.id}`)).filter((f) => f !== "head.json").sort().map((f) => read(`protocol/${A.id}/${f}`));
 const kinds = (id) => kette().filter((e) => e.refId === id);
-const gestartet = await call(lena, "POST", "shifts", { label: "R18 Kundenhaus" }), shift = gestartet.d.shift;
+const gestartet = await call(lena, "POST", "shifts", { label: "R18 Kundenhaus", geo: { lat: 48.54, lng: 12.15, accuracy: 10 } }), shift = gestartet.d.shift;
 if (!shift) throw new Error(`Schicht startet nicht: ${gestartet.text}`);
 const act = (who, action, more = {}) => call(who, "PATCH", "shifts", { id: shift.id, action, ...more });
 await act(lena, "pause"); await wait(1100); await act(lena, "resume");
@@ -143,7 +143,7 @@ ok("Nach der Freigabe stehen beide Zeiten drin, nichts wartet", r2.d.invoice?.it
 const fix = await call(chef, "POST", "admin/times", { shiftId: shift.id, startAt: at(0), endAt: at(180), breakMinutes: 30, reason: "Eine Stunde zu viel" }), r3 = await rechnung();
 ok("Eine Korrektur ersetzt ihr Original auf der Rechnung", fix.status === 201 && r3.d.invoice?.items.length === 2 && std(r3) === "4.25", `${std(r3)} ${fix.text.slice(0, 120)}`);
 const v2 = (await call(chef, "POST", "contracts", { client: "Niemand", hourlyRate: 30, site: "R18 Geheimhaus" })).d.contract;
-const ts = (await call(tom, "POST", "shifts", { label: "R18 Geheimhaus" })).d.shift; await call(tom, "PATCH", "shifts", { id: ts.id, action: "stop" });
+const ts = (await call(tom, "POST", "shifts", { label: "R18 Geheimhaus", geo: { lat: 48.54, lng: 12.15, accuracy: 10 } })).d.shift; await call(tom, "PATCH", "shifts", { id: ts.id, action: "stop" });
 { const p = `shifts/${enc(tom.email)}/${ts.id}.json`, s = read(p); write(p, { ...s, startAt: at(0), endAt: at(60) }); }
 const r4 = await call(chef, "POST", "invoices", { contractId: v2?.id, from: von, to: today });
 ok("Nur ungeprüfte Zeiten: keine Rechnung, klarer Satz", r4.status === 422 && r4.d.reason === "not-approved" && r4.d.waiting === 1, r4.text);
@@ -168,13 +168,13 @@ ok("Eigener Export der Kraft: mit Prüf-ID und nur eigene Zeiten", /Prüf-ID: [0
 teil("Rechte");
 await call(tom, "PATCH", "profile", { phone: "0163 9998887", street: "Privatweg 77", zip: "80331", city: "München", emergencyName: "Nora Notfall", emergencyPhone: "0163 1112223" });
 await call(chef, "POST", "employment", { email: tom.email, hourlyRate: 47.11, kind: "Teilzeit", mode: "paper" });
-await call(tom, "POST", "incidents", { kind: "unfall", siteName: "R18 Geheimhaus", description: "R18 Unfall vertraulich", severity: "leicht" });
-await call(tom, "POST", "absences", { kind: "krank", from: today, to: today, note: "R18 Krank vertraulich" });
+await call(tom, "POST", "incidents", { kind: "unfall", siteName: "R18 Geheimhaus", description: "R18 Unfall geheimR18", severity: "leicht" });
+await call(tom, "POST", "absences", { kind: "krank", from: today, to: today, note: "R18 Krank geheimR18" });
 await call(chef, "POST", "admin/assign", { kind: "schedule", forEmail: tom.email, dates: [day(new Date(Date.now() + 2 * 86_400_000))], startTime: "08:00", endTime: "10:00", title: "R18 Tomplan", label: "R18 Geheimhaus" });
-await call(tom, "POST", "chat", { toEmail: chef.email, body: "R18 Direkt vertraulich" });
-const doc = (await call(chef, "POST", "agreements", { action: "create", to: tom.email, title: "R18 Abmachung vertraulich", text: "R18 Abmachung vertraulich" })).d;
-const walk = (await call(tom, "POST", "walkthroughs", { title: "R18 Rundgang vertraulich" })).d.walk;
-const tomFoto = await (async () => { const s = (await call(tom, "POST", "shifts", { label: "R18 Geheimhaus" })).d.shift, u = (await call(tom, "PATCH", "shifts", { id: s.id, action: "addStory", photo: PNG })).d.shift.story[0].photoUrl; await call(tom, "PATCH", "shifts", { id: s.id, action: "stop" }); return bildPfad(u); })();
+await call(tom, "POST", "chat", { toEmail: chef.email, body: "R18 Direkt geheimR18" });
+const doc = (await call(chef, "POST", "agreements", { action: "create", to: tom.email, title: "R18 Abmachung geheimR18", text: "R18 Abmachung geheimR18" })).d;
+const walk = (await call(tom, "POST", "walkthroughs", { title: "R18 Rundgang geheimR18" })).d.walk;
+const tomFoto = await (async () => { const s = (await call(tom, "POST", "shifts", { label: "R18 Geheimhaus", geo: { lat: 48.54, lng: 12.15, accuracy: 10 } })).d.shift, u = (await call(tom, "PATCH", "shifts", { id: s.id, action: "addStory", photo: PNG })).d.shift.story[0].photoUrl; await call(tom, "PATCH", "shifts", { id: s.id, action: "stop" }); return bildPfad(u); })();
 
 const routes = [];
 (function go(dir, at) { for (const f of readdirSync(dir, { withFileTypes: true })) if (f.isDirectory()) go(join(dir, f.name), [...at, f.name]); else if (f.name === "route.ts" && /export (async function|const) GET/.test(readFileSync(join(dir, f.name), "utf8"))) routes.push(at.join("/")); })(API, []);
@@ -193,14 +193,14 @@ const suche = async (who, words, paths = alle) => {
   }
   return { hits, broken };
 };
-{ const a = await suche(null, ["R18", "@test.local", "vertraulich"]); ok(`Ohne Anmeldung geben ${alle.length} Abrufe nichts von der Firma heraus`, !a.hits.length, a.hits.join(", ")); }
-const firmaA = ["R18 Glanz", "R18 Kundenhaus", "R18 Geheimhaus", "Geheimgasse", "vertraulich", lena.email, tom.email, chef.email, kunde.email, lena.name, tom.name, kunde.name, A.id, A.inviteCode, "47.11", "47,11"];
+{ const a = await suche(null, ["R18", "@test.local", "geheimR18"]); ok(`Ohne Anmeldung geben ${alle.length} Abrufe nichts von der Firma heraus`, !a.hits.length, a.hits.join(", ")); }
+const firmaA = ["R18 Glanz", "R18 Kundenhaus", "R18 Geheimhaus", "Geheimgasse", "geheimR18", lena.email, tom.email, chef.email, kunde.email, lena.name, tom.name, kunde.name, A.id, A.inviteCode, "47.11", "47,11"];
 for (const [n, p] of [["Leitung der zweiten Firma", chefB], ["Kraft der zweiten Firma", kraftB], ["Konto ohne Firma", solo]]) { const f = await suche(p, firmaA); ok(`${n}: nichts von Firma A in ${alle.length} Abrufen`, !f.hits.length, f.hits.join(", ")); ok(`${n}: kein Abruf stürzt ab`, !f.broken.length, f.broken.join(", ")); }
-{ const k = await suche(kunde, [tom.email, lena.email, tom.name, lena.name, "R18 Geheimhaus", "Geheimgasse", "vertraulich", "47.11", "47,11", "0163 9998887", "Privatweg"]);
+{ const k = await suche(kunde, [tom.email, lena.email, tom.name, lena.name, "R18 Geheimhaus", "Geheimgasse", "geheimR18", "47.11", "47,11", "0163 9998887", "Privatweg"]);
   ok(`Auftraggeber: kein Name, keine Zeit des Teams und kein fremdes Objekt in ${alle.length} Abrufen`, !k.hits.length, k.hits.join(", ")); ok("Auftraggeber: kein Abruf stürzt ab", !k.broken.length, k.broken.join(", ")); }
-{ const w = await suche(lena, ["47.11", "47,11", "Privatweg", "Nora Notfall", "0163 1112223", "R18 Unfall vertraulich", "R18 Krank vertraulich", "R18 Direkt vertraulich", "R18 Abmachung vertraulich", "R18 Rundgang vertraulich"]);
+{ const w = await suche(lena, ["47.11", "47,11", "Privatweg", "Nora Notfall", "0163 1112223", "R18 Unfall geheimR18", "R18 Krank geheimR18", "R18 Direkt geheimR18", "R18 Abmachung geheimR18", "R18 Rundgang geheimR18"]);
   ok(`Kraft: Lohn, Anschrift, Notfall, Unfall, Krankheit, Chat, Vereinbarung und Rundgang der Kollegen bleiben zu (${alle.length} Abrufe)`, !w.hits.length, w.hits.join(", ")); ok("Kraft: kein Abruf stürzt ab", !w.broken.length, w.broken.join(", ")); }
-{ const c = await suche(chef, ["47.11", "47,11", "R18 Unfall vertraulich"]); ok("Gegenprobe: die Leitung findet Lohn und Unfall (die Suche sucht richtig)", c.hits.length >= 2, c.hits.join(", ")); ok("Leitung: kein Abruf stürzt ab", !c.broken.length, c.broken.join(", ")); }
+{ const c = await suche(chef, ["47.11", "47,11", "R18 Unfall geheimR18"]); ok("Gegenprobe: die Leitung findet Lohn und Unfall (die Suche sucht richtig)", c.hits.length >= 2, c.hits.join(", ")); ok("Leitung: kein Abruf stürzt ab", !c.broken.length, c.broken.join(", ")); }
 for (const [n, p, want] of [["Auftraggeber", kunde, 403], ["zweite Firma", chefB, 403], ["ohne Anmeldung", null, 401], ["Leitung", chef, 200]]) { const s = (await call(p, "GET", tomFoto)).status; ok(`Schichtfoto von Tom: ${n} bekommt ${want}`, s === want, s); }
 const stand = () => JSON.stringify([read(`shifts/${enc(tom.email)}/${ts.id}.json`), read(`companies/${A.id}.json`).sites?.length, count(`invoices/${enc(chef.email)}`), read(`walks/${enc(tom.email)}/${walk.id}.json`)]);
 const vor = stand(), versuche = [
@@ -232,7 +232,7 @@ const bild = async (p) => (await call(p, "PATCH", "profile", { avatar: PNG })).d
 const b1 = await bild(lena), b2 = await bild(lena), bilder = (p) => count(`users/${enc(p.email)}/avatar`);
 ok("Neues Profilbild: das alte liegt nicht weiter herum", b1 && b2 && b1 !== b2 && bilder(lena) === 1 && (await call(lena, "GET", bildPfad(b2))).status === 200, bilder(lena));
 await call(lena, "PATCH", "profile", { avatar: null }); ok("Bild entfernt: die Datei ist weg", bilder(lena) === 0, bilder(lena)); await bild(lena);
-const ls = (await call(lena, "POST", "shifts", { label: "R18 Haus B" })).d.shift;
+const ls = (await call(lena, "POST", "shifts", { label: "R18 Haus B", geo: { lat: 48.54, lng: 12.15, accuracy: 10 } })).d.shift;
 ok("Bei laufender Schicht erst beenden (409)", (await call(lena, "POST", "privacy", { action: "deleteAccount", confirm: lena.email })).status === 409);
 await call(lena, "PATCH", "shifts", { id: ls?.id, action: "stop" });
 const morgen = day(new Date(Date.now() + 86_400_000)); await call(chefB, "POST", "admin/assign", { kind: "schedule", forEmail: lena.email, dates: [morgen], startTime: "08:00", endTime: "10:00", title: "Morgen", label: "R18 Haus B" });

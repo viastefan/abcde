@@ -1,6 +1,6 @@
 // Prüft die Einrichtung in der App gegen einen Server mit Datei-Ablage (Stefan, 30.12.2026, M15, A3, E2): anmelden, einladen, beitreten,
 // eigene Firma. Aufruf: BASE=http://localhost:3120 DATA=<Datenordner> node scripts/einladung-app-check.mjs
-import { readdirSync, readFileSync, writeFileSync } from "fs";
+import { mkdirSync, readFileSync, readdirSync, renameSync, rmdirSync, writeFileSync} from "fs";
 import { join } from "path";
 const B = process.env.BASE || "http://localhost:3120", DATA = process.env.DATA || "", run = Date.now().toString(36);
 let bad = 0;
@@ -137,10 +137,10 @@ check(r.s === 429 && r.j.reason === "rate", "sechster Code in einer Stunde: Grun
 const walk9 = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? walk9(join(d, f.name)) : [join(d, f.name)]));
 const mine = walk9(DATA).find((f) => /[\\/]users[\\/]/.test(f) && f.includes(encodeURIComponent(eb)));
 if (mine) {
-  const good = readFileSync(mine, "utf8");
-  writeFileSync(mine, good.slice(0, 40));
+  // Ein Ordner an der Stelle der Datei: vorhanden, aber nicht zu lesen, wie eine Ablage, die gerade nicht antwortet.
+  renameSync(mine, mine + ".weg"); mkdirSync(mine);
   r = await boss.r("GET", "/api/auth/me"); check(r.s === 503, "Konto gerade nicht lesbar: 503 statt „Gast“", r);
-  writeFileSync(mine, good);
+  rmdirSync(mine); renameSync(mine + ".weg", mine);
   r = await boss.r("GET", "/api/auth/me"); check(r.s === 200 && r.j.user, "danach wieder angemeldet", r);
 } else check(false, "Konto-Datei gefunden", mine);
 

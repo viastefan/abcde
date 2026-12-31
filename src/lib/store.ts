@@ -207,8 +207,11 @@ const fileRaw: RawAdapter = {
     try {
       const fs = await import(/* webpackIgnore: true */ "fs/promises");
       return await fs.readFile(full, "utf8");
-    } catch {
-      return null;
+    } catch (e) {
+      // Nicht da ist etwas anderes als „gerade nicht lesbar" (sonst gälte jemand als abgemeldet, A2).
+      const code = (e as { code?: string }).code;
+      if (code === "ENOENT" || code === "ENOTDIR") return null;
+      throw e;
     }
   },
   async putRaw(path, raw) {

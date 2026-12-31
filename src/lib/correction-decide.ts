@@ -6,6 +6,7 @@
  * die Pause eine feste Größe, die Freigabe trägt Schnappschuss und
  * Prüfsumme wie jede andere freigegebene Schicht.
  */
+import { dayDe } from "@/lib/shift-request";
 import { randomUUID } from "crypto";
 import { recordAudit } from "./audit";
 import { notifyUser } from "./notify";
@@ -116,8 +117,8 @@ export async function tellCorrection(company: { id: string }, user: { email: str
       title: decision === "freigegeben" ? "Nachtrag freigegeben" : "Nachtrag abgelehnt",
       body:
         decision === "freigegeben"
-          ? `Deine Zeit vom ${correction.date} (${correction.startTime}–${correction.endTime} Uhr) steht jetzt im Stundenzettel.`
-          : `Dein Nachtrag vom ${correction.date} wurde abgelehnt: „${note}"`,
+          ? `Deine Zeit vom ${dayDe(correction.date)} (${correction.startTime}–${correction.endTime} Uhr) steht jetzt im Stundenzettel.`
+          : `Dein Nachtrag vom ${dayDe(correction.date)} wurde abgelehnt: „${note}"`,
     });
   }
 }
