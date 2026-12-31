@@ -23,7 +23,8 @@ struct PlanChatCards: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            HStack(spacing: 10) { ForEach(shown, id: \.self) { card($0) } }
+            // Nur so hoch wie der Inhalt: im Sprech-Fenster zogen sich die Karten sonst über den ganzen Bildschirm.
+            HStack(spacing: 10) { ForEach(shown, id: \.self) { card($0) } }.fixedSize(horizontal: false, vertical: true)
             SegmentBar(titles: [T("Monatlich"), T("Jährlich")], at: $yearly)
             if let problem {
                 Text(problem).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true)
