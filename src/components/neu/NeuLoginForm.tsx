@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { SFlach } from "@/components/Logo";
+import Logo from "@/components/Logo";
 import { BRAND } from "@/lib/brand";
 import { useT } from "@/lib/i18n/client";
 import { rememberJoin } from "@/lib/joinCode";
@@ -26,7 +26,7 @@ const ZEICHEN = {
 
 /** Logo oben links. Wurde die Seite als eigenes Fenster geöffnet („Kostenlos starten"), schließt es sich. */
 export function NeuLoginMarke() {
-  return <Link prefetch={false} href="/" className={s.marke} aria-label={BRAND.name} onClick={(e) => { if (window.opener) { e.preventDefault(); window.close(); } }}><SFlach /><b>{BRAND.name.toLowerCase()}</b></Link>;
+  return <Link prefetch={false} href="/" className={s.marke} aria-label={BRAND.name} onClick={(e) => { if (window.opener) { e.preventDefault(); window.close(); } }}><Logo size={20} flach /></Link>;
 }
 
 const MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;

@@ -197,3 +197,9 @@
 }
 @media (prefers-reduced-motion: no-preference) { .handy[data-an] img { animation: schirm 15s infinite both; } .handy[data-an] img:nth-child(2) { animation-delay: 5s; } .handy[data-an] img:nth-child(3) { animation-delay: 10s; } }
 @keyframes schirm { 0% { opacity: 1; z-index: 1; } 30% { opacity: 1; } 38%, 94% { opacity: 0; } 100% { opacity: 1; } }
+/* Handy (Stefan, 31.12.2026, nachts): kein Telefon mehr, nur der Bildschirm der App mit seinem Rand: ohne Kamera, ohne Statusleiste. Jede Aufnahme ist um ihren oberen Teil gekürzt (--weg, in Teilen der Bildhöhe). Der Behälter ist niedriger. */
+@media (max-width: 820px) {
+  .traeger, .tafel { height: min(356px, 100svh - 196px - var(--tt)); } .tafel { padding-top: 24px; }
+  .handy { --b: min(64vw, 262px); height: 420px; border-radius: 30px; background: #f7f7f7; box-shadow: 0 0 0 5px #0e0f12, 0 0 0 5.5px #3a3d44, 0 24px 44px -26px rgb(0 0 0 / .3); }
+  .handy img { --weg: 4.2%; clip-path: inset(6% 0 0); inset: 0 0 auto; height: auto; aspect-ratio: 780 / 1696; transform: translateY(calc(var(--weg) * -1)); } .handy img:nth-child(3) { --weg: 10.6%; }
+}

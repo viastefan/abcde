@@ -5,6 +5,13 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., später in der Nacht (Tropfen, Docs, Logo, Handy-Bildschirm; NICHT live)
+
+- **Tropfen** (`src/lib/tropfen.ts`): Farbe zurückgenommen (Bilder leicht entsättigt, Rand kühles Grau statt Blau, Schatten grau), dafür mehr Körper: Licht über die ganze Wölbung (`kugel`), gebogenes Fensterlicht oben links, gebündeltes Licht unten rechts, stärkere Brechung.
+- **Docs-Entwurf** `/neu/docs` neu: Suchfeld reinweiß ohne Rand, häufige Wörter, Kollektionen mit ihren Artikeln, oft gelesen mit Bild, unten **Support-Anfrage** (`/api/leads`, Anliegen `support`; Thema und Suchwort stehen in der Notiz). „Nello fragen" öffnet den Chat über das Ereignis `neu-chat`. Zeichen in der neuen eingelassenen Art. Texte bisher nur deutsch, wie die alten Docs.
+- **Logo der Anmeldung** ist jetzt das Bauteil `Logo` wie im Kopf, gleiche Größe und Lage (vorher war „stundello" dort normaler Text).
+- **Handy-Behälter:** nur noch der Bildschirm der App mit Rand, ohne Kamera und Statusleiste (per CSS abgeschnitten, `--weg` je Bild), Behälter 356 statt 430 px hoch.
+
 ## Stand 31.12., 2 Uhr nachts (Startseite und Anmeldung liegen auf main, sind aber NOCH NICHT live)
 
 - **Live-Stellen wartet auf Stefan:** Vercel hat den Build abgebrochen ("Canceled by Ignored Build Step"). Gibt er die Sperre für diesen einen Build frei: `bash scripts/live.sh --sperre-auf`. sw.js steht schon auf v532.

@@ -38,6 +38,7 @@ export default function NeuChat() {
   const { t, lang } = useT();
   const x = TEXTE[(lang as keyof typeof TEXTE)] ?? TEXTE.de;
   const [offen, setOffen] = useState(false);
+  useEffect(() => { const auf = () => setOffen(true); window.addEventListener("neu-chat", auf); return () => window.removeEventListener("neu-chat", auf); }, []); // andere Stellen der Seite öffnen den Chat (Docs)
   const [blasen, setBlasen] = useState<Blase[]>([]);
   const [denkt, setDenkt] = useState(false);
   const [schritt, setSchritt] = useState<Schritt>("fragen");

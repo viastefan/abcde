@@ -51,7 +51,7 @@ vec3 seide(vec2 m, float ph){
   c = mix(c, vec3(.80, .89, 1.), smoothstep(.32, .7, u));
   float dichte = .16 + .75*exp(-pow((u + .2)/.36, 2.)) + 1.5*exp(-pow((u - .1)/.16, 2.)) + .45*smoothstep(.1, .6, u);
   c = mix(vec3(.90, .955, 1.), c, 1. - exp(-dichte*1.7));
-  c = mix(c, vec3(.93, .965, 1.), .34);
+  c = mix(c, vec3(.94, .965, .99), .58);
   return c*(1. + .013*sin(u*64. + 3.*sin(y*3. + z*.2)) + .011*sin(u*151. + 2.*y));
 }
 // Die Bilderwand: vier Spalten, drei Reihen, endlos wiederholt, jede zweite Spalte um ein halbes Feld versetzt. Zwischen den Bildern steht Seide.
@@ -71,8 +71,8 @@ void main(){
   // Schatten auf dem Grund, nach unten rechts versetzt; mitten darin bündelt der Tropfen das Licht.
   vec4 grund = vec4(0.);
   if (a > -2.) {
-    float b = alle(px - vec2(.45, 1.05)*k, e, z), sch = 1. - smoothstep(-1.5*k, 1.5*k, b), kaust = exp(-pow((b + .75*k)/(.5*k), 2.));
-    kaust *= 1. - flach; float al = mix(.24, .055, flach)*sch*sch*(1. - .6*kaust); grund = vec4(mix(mix(vec3(.16, .30, .62), vec3(.10), flach), vec3(.68, .87, 1.), kaust*.75)*al, al);
+    float b = alle(px - vec2(.5, 1.2)*k, e, z), sch = 1. - smoothstep(-1.7*k, 1.35*k, b), kaust = exp(-pow((b + .75*k)/(.5*k), 2.));
+    kaust *= 1. - flach; float al = mix(.27, .055, flach)*sch*sch*(1. - .62*kaust); grund = vec4(mix(mix(vec3(.22, .29, .42), vec3(.10), flach), vec3(.86, .93, 1.), kaust*.8)*al, al);
   }
   if (a > 2.) { aus = grund; return; }
   const float s = .75;
@@ -86,7 +86,7 @@ void main(){
   for (int i = 0; i < N; i++) { e[i] /= sum; R += e[i]*ort[i].z; }
   float tief = clamp(-a/(R*.34), 0., 1.), rand = 1. - tief; rand *= rand*rand; // 1 am Rand, 0 innen
   // Wölbung: am Rand steil, in der Mitte flach. Daraus kommen Licht und Brechung.
-  float hang = 1. - clamp(-a/(R*.92), 0., 1.); hang = pow(hang, 2.1); vec3 W = normalize(vec3(n*hang, sqrt(max(1. - hang*hang, 0.)) + .04));
+  float hang = 1. - clamp(-a/(R*.92), 0., 1.); float voll = pow(hang, 1.35); hang = pow(hang, 2.1); vec3 W = normalize(vec3(n*hang, sqrt(max(1. - hang*hang, 0.)) + .04)), V = normalize(vec3(n*voll, sqrt(max(1. - voll*voll, 0.)) + .02));
   vec3 farbe = vec3(0.);
   for (int i = 0; i < N; i++) {
     if (e[i] < .004) continue;
@@ -96,26 +96,31 @@ void main(){
       vec2 m = v[i]; m.y -= .08*form[i].w; float l = min(length(m), .985); m *= asin(l)/max(l, .001);
       float gr = bild[i].z/ort[i].z/dpr*(1. + rand*2.5);
       for (int f = 0; f < 3; f++) { // Farben brechen verschieden stark
-        vec2 q = m - n*(rand*(.40 + .04*float(f)) + hang*hang*.10);
+        vec2 q = m - n*(rand*(.44 + .035*float(f)) + hang*hang*.16);
         c[f] = hol(bild[i].xy + q*bild[i].z, gr, st)[f];
       }
       c = mix(st, c, lage[i].w);
     }
     farbe += c*e[i];
   }
-  // Wasser: oben links fällt Licht ein (dort ist der Tropfen innen dunkler), unten rechts tritt es gebündelt aus. Kein weißer Saum.
-  float licht = dot(n, normalize(vec2(-.55, -.83)));
-  farbe *= 1. - vec3(.26, .17, .06)*smoothstep(.0, 1., hang)*smoothstep(-.35, .9, licht);
-  farbe = mix(farbe, vec3(.26, .47, .88), rand*(.20 + .24*smoothstep(-.2, -1., licht)));
-  farbe = mix(farbe, vec3(.72, .86, 1.), rand*.22*smoothstep(.2, 1., licht));
+  // Farbe zurückgenommen (Stefan, 31.12.2026: „dezenter von der Färbung, aber noch mehr 3D"): Bilder etwas entsättigt und heller, der Rand ist kühles Grau statt Blau.
+  farbe = mix(vec3(dot(farbe, vec3(.30, .59, .11))), farbe, .76); farbe = mix(farbe, vec3(.955, .97, .99), .12);
+  // Körper: Licht von oben links über die ganze Wölbung, unten rechts läuft der Tropfen in den Schatten, dazwischen dunkelt der Rand ringsum ab.
+  float licht = dot(n, normalize(vec2(-.55, -.83))), kugel = dot(V, normalize(vec3(-.50, -.72, .62)));
+  farbe *= .84 + .27*smoothstep(-.25, .95, kugel);
+  farbe *= 1. - vec3(.25, .20, .13)*pow(voll, 3.8);
+  farbe = mix(farbe, vec3(.56, .65, .79), rand*(.16 + .22*smoothstep(-.2, -1., licht)));
   // gebündeltes Licht gegenüber der Sonne, innen am Rand entlang
-  float bogen = exp(-pow((tief - .34)/.2, 2.))*pow(max(-licht, 0.), 2.4); farbe += vec3(.42, .52, .58)*bogen;
-  farbe += vec3(.10, .14, .20)*exp(-pow((tief - .13)/.06, 2.))*pow(max(-licht, 0.), 6.);
-  // Spiegelung: weicher Himmel, darin ein scharfer Lichtpunkt und ein kleiner zweiter
+  float bogen = exp(-pow((tief - .30)/.17, 2.))*pow(max(-licht, 0.), 2.2); farbe += vec3(.44, .47, .50)*bogen;
+  farbe += vec3(.20, .22, .25)*exp(-pow((tief - .10)/.05, 2.))*pow(max(-licht, 0.), 5.);
+  // Spiegelungen: ein weiches Fenster oben links, das sich mit der Wölbung biegt, darin ein scharfer Lichtpunkt, daneben ein kleiner zweiter; ringsum der helle Himmel in der steilen Kante.
+  vec2 f0 = V.xy - vec2(-.36, -.50); f0 = vec2(.82*f0.x - .57*f0.y, .57*f0.x + .82*f0.y); f0.y += .55*f0.x*f0.x;
+  float fenster = (1. - smoothstep(.35, 1., length(f0/vec2(.50, .25))))*(.42 + .34*smoothstep(.15, -.2, f0.y));
   vec3 H = normalize(normalize(vec3(-.55, -.80, .34)) + vec3(0., 0., 1.)), H2 = normalize(normalize(vec3(-.84, -.42, .3)) + vec3(0., 0., 1.));
-  float s1 = max(dot(W, H), 0.), glanz = .20*pow(s1, 26.) + .92*smoothstep(.9945, .9985, s1) + .5*smoothstep(.9975, .9992, max(dot(W, H2), 0.));
-  farbe = mix(farbe, vec3(1.), clamp(glanz, 0., 1.));
-  float kante = 1. - smoothstep(0., 2.2, -a/gl); farbe = mix(farbe, vec3(.34, .52, .88), kante*.22);
+  float s1 = max(dot(W, H), 0.), glanz = .16*pow(s1, 22.) + .95*smoothstep(.9945, .9985, s1) + .5*smoothstep(.9975, .9992, max(dot(W, H2), 0.));
+  farbe = mix(farbe, vec3(1.), clamp(glanz + fenster*(1. - glanz), 0., 1.));
+  farbe = mix(farbe, vec3(.93, .96, 1.), .5*exp(-pow((tief - .055)/.045, 2.))*smoothstep(.0, .9, licht));
+  float kante = 1. - smoothstep(0., 2.2, -a/gl); farbe = mix(farbe, vec3(.46, .54, .67), kante*.26);
   farbe = mix(farbe, vec3(1.), flach);
   aus = vec4(min(farbe, 1.)*deck, deck) + grund*(1. - deck);
 }`;
