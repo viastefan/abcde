@@ -357,16 +357,16 @@ struct ShiftDetailSheet: View {
                     .buttonStyle(PressStyle())
                     Button { Haptics.firm(); ending = state.activeShift } label: {
                         Text(T("Beenden"))
-                            .font(Typo.strong).foregroundStyle(Palette.keyGlyph)
-                            .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
+                            .font(Typo.strong).foregroundStyle(Color.white)
+                            .frame(maxWidth: .infinity, minHeight: 48).background(Palette.stop, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
                 }
             }
             if shift.isPaused {
                 Button { Haptics.firm(); ending = state.activeShift } label: {
-                    Text(T("Schicht beenden")).font(Typo.strong).foregroundStyle(Palette.ink)
-                        .frame(maxWidth: .infinity, minHeight: 46).background(Palette.fill, in: Capsule())
+                    Text(T("Schicht beenden")).font(Typo.strong).foregroundStyle(Color.white)
+                        .frame(maxWidth: .infinity, minHeight: 46).background(Palette.stop, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
             }

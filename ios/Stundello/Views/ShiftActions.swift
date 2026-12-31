@@ -379,7 +379,7 @@ struct EndShiftSheet: View {
                     }
                 }
                 VStack(spacing: 10) {
-                    BigButton(title: T("Beenden"), busy: state.busyShift) {
+                    BigButton(title: T("Beenden"), busy: state.busyShift, stops: true) {
                         if early && reason.isEmpty { Haptics.notify(.warning); withAnimation(.schifta) { missing = true }; return }
                         end(early ? reason : nil)
                         dismiss()

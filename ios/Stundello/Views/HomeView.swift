@@ -770,11 +770,11 @@ struct ShiftCard: View {
                         Image(systemName: "stop.fill").font(.mark(13, .bold))
                         Text(T("Schicht beenden")).font(.pt(17, .semibold))
                         Spacer(minLength: 8)
-                        Text(ShiftCard.brief(Int(shift.netMs() / 60_000))).font(.pt(15, .medium)).foregroundStyle(Palette.soft).monospacedDigit()
+                        Text(ShiftCard.brief(Int(shift.netMs() / 60_000))).font(.pt(15, .medium)).opacity(0.8).monospacedDigit()
                     }
-                    .foregroundStyle(Palette.ink).lineLimit(1)
+                    .foregroundStyle(Color.white).lineLimit(1)
                     .padding(.horizontal, 20).frame(maxWidth: .infinity, minHeight: 50)
-                    .background(Palette.fill, in: Capsule())
+                    .background(Palette.stop, in: Capsule())
                 }
                 .buttonStyle(PressStyle()).disabled(busy)
                 .transition(.move(edge: .top).combined(with: .opacity))
@@ -973,9 +973,10 @@ struct LiveKey: View {
                         }
                     } else {
                         // Was der Tipp tut, als Wort in der Taste.
-                        Group { if busy { ProgressView().tint(running ? Palette.ink : Self.deep) } else { Text(f.side).font(.pt(15, .semibold)).minimumScaleFactor(1).fixedSize() } }
-                            .foregroundStyle(Palette.ink)
-                            .padding(.horizontal, 14).frame(height: 40).background(Palette.lift, in: Capsule()).layoutPriority(1)
+                        Group { if busy { ProgressView().tint(running ? Color.white : Self.deep) } else { Text(f.side).font(.pt(15, .semibold)).minimumScaleFactor(1).fixedSize() } }
+                            .foregroundStyle(running ? Color.white : Palette.ink)
+                            // „Beenden" immer rot (Stefan, 31.12.2026, 18:28), „Weiterarbeiten" bleibt ruhig.
+                            .padding(.horizontal, 16).frame(height: 40).background(running ? Palette.stop : Palette.lift, in: Capsule()).layoutPriority(1)
                     }
                 }
                 .lineLimit(1).minimumScaleFactor(0.75)
@@ -983,11 +984,12 @@ struct LiveKey: View {
                 .padding(.leading, shift == nil ? 8 : 17).padding(.trailing, shift == nil ? 13 : 11)
                 .frame(maxWidth: .infinity, minHeight: shift == nil ? Self.tall : 60)
                 // Keine blaue Fläche mehr (Stefan, 31.12.2026, 00:45): ruhiger Grund, und um die Taste läuft ein Licht. Blau, solange
-                // sie bereit ist, grün, wenn die Schicht läuft; in der Pause steht es still.
+                // sie bereit ist. Läuft die Schicht, trägt nur noch die Karte ihren grünen Rand (Stefan, 31.12.2026, 18:28: „um den Button
+                // keinen grünen Rand, um den Container reicht").
                 .background {
                     let r: CGFloat = shift == nil ? 24 : 30
                     RoundedRectangle(cornerRadius: r, style: .continuous).fill(f.late ? TagTone.red.wash : Palette.fill)
-                        .overlay { if (shift == nil && !f.locked) || running { RunLine(tone: running ? Palette.on : f.late ? TagTone.red.ground : Palette.calm, radius: r) } }
+                        .overlay { if shift == nil, !f.locked { RunLine(tone: f.late ? TagTone.red.ground : Palette.calm, radius: r) } }
                 }
                 .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             }

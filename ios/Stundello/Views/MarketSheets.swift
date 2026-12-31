@@ -283,14 +283,16 @@ struct MarketSafety: View {
 struct BigButton: View {
     let title: String
     let busy: Bool
+    /// Schicht beenden: rot mit weißer Schrift.
+    var stops = false
     let go: () -> Void
     @Environment(\.isEnabled) private var isOn
     var body: some View {
         Button(action: go) {
-            Group { if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(title) } }
+            Group { if busy { ProgressView().tint(stops ? Color.white : Palette.keyGlyph) } else { Text(title) } }
                 // Noch nicht bereit: ruhig grau, aber lesbar.
-                .font(.pt(18, .heavy)).foregroundStyle(isOn || busy ? Palette.keyGlyph : Palette.soft)
-                .frame(maxWidth: .infinity, minHeight: 48).background(isOn || busy ? Palette.key : AnyShapeStyle(Palette.fill), in: Capsule())
+                .font(.pt(18, .heavy)).foregroundStyle(isOn || busy ? (stops ? Color.white : Palette.keyGlyph) : Palette.soft)
+                .frame(maxWidth: .infinity, minHeight: 48).background(isOn || busy ? (stops ? AnyShapeStyle(Palette.stop) : Palette.key) : AnyShapeStyle(Palette.fill), in: Capsule())
         }
         .buttonStyle(PressStyle()).disabled(busy)
     }

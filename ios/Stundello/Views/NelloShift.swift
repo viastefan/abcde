@@ -137,7 +137,7 @@ struct NelloShiftCard: View {
             }
             HStack(spacing: 10) {
                 key(rest ? T("Weiter") : T("Pause"), rest ? "play.fill" : "pause.fill", main: wish.kind != .end) { Task { await state.shiftAction(rest ? "resume" : "pause", shift: s) } }
-                key(T("Beenden"), "stop.fill", main: wish.kind == .end) { ending = s }
+                key(T("Beenden"), "stop.fill", main: true, stops: true) { ending = s }
             }
             .disabled(state.busyShift)
         }
@@ -153,10 +153,10 @@ struct NelloShiftCard: View {
         .padding(18).cardGround(24)
     }
 
-    private func key(_ title: String, _ symbol: String, main: Bool, _ go: @escaping () -> Void) -> some View {
+    private func key(_ title: String, _ symbol: String, main: Bool, stops: Bool = false, _ go: @escaping () -> Void) -> some View {
         Button { Haptics.firm(); go() } label: {
-            Label(title, systemImage: symbol).font(.pt(17, .semibold)).foregroundStyle(main ? Palette.pickedInk : Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
-                .frame(maxWidth: .infinity, minHeight: 46).background(main ? Palette.picked : Palette.fill, in: Capsule())
+            Label(title, systemImage: symbol).font(.pt(17, .semibold)).foregroundStyle(stops ? Color.white : main ? Palette.pickedInk : Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
+                .frame(maxWidth: .infinity, minHeight: 46).background(stops ? AnyShapeStyle(Palette.stop) : main ? AnyShapeStyle(Palette.picked) : AnyShapeStyle(Palette.fill), in: Capsule())
         }
         .buttonStyle(PressStyle())
     }
