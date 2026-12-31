@@ -32,17 +32,17 @@ const DIENSTE: [string, string, string][] = [
   ["IONOS", "Unser E-Mail-Postfach", "Schreibst du uns eine Mail, liegt sie dort. Sitz in Deutschland."],
   ["Stripe", "Bezahlung der Tarife", "Kartendaten gehen direkt an Stripe. Stundello sieht sie nicht."],
   ["Google", "Karten, Ortssuche, Anmeldung", "Beim Laden einer Karte erfährt Google deine IP-Adresse. Anmeldung nur, wenn du „Mit Google“ wählst."],
-  ["OpenStreetMap und Photon", "Kartenbilder und Adress-Suche", "Für Karten ohne Google."],
-  ["Apple und Browser-Anbieter", "Push, Anmeldung, Spracheingabe", "Push nur, wenn du ihn einschaltest: gespeichert wird eine Kennung deines Geräts. Anmeldung nur, wenn du „Mit Apple“ wählst. Am iPhone wandelt Apple gesprochene Worte in Text um."],
+  ["OpenStreetMap und Photon", "Kartenbilder und Adress-Suche", "Kartenbilder, wenn Google nicht lädt. Photon bekommt jede Adresse, die die Leitung sucht, und ihren Standort, wenn sie ihn für ein Objekt nutzt."],
+  ["Apple und Browser-Anbieter", "Push, Anmeldung, Spracheingabe", "Push nur, wenn du ihn einschaltest: gespeichert wird eine Kennung deines Geräts. Anmeldung nur, wenn du „Mit Apple“ wählst. Gesprochene Worte wandelt am iPhone Apple in Text um, im Browser dessen Anbieter, auf Android der Sprachdienst deines Geräts."],
 ];
 
 const FRAGEN: [string, string][] = [
   ["Wo speichert Stundello meine Daten?", "Daten und Dateien liegen in Frankfurt am Main: die Daten bei Supabase, Fotos und Dokumente bei Vercel. Supabase sitzt in Singapur und den USA, Vercel in den USA. Beide können von dort zugreifen. Auch andere Dienstleister sitzen in den USA oder können von dort zugreifen. Grundlage dafür sind der Datenschutzrahmen EU-USA oder die Standardvertragsklauseln der EU."],
   ["Welche Daten bekommt die KI?", "Nello fragt, bevor ein Sprachmodell genutzt wird. Erlaubst du es, gehen deine Frage, deine Anhänge und die nötigen Firmendaten über Vercel an Anthropic in den USA. Ohne Erlaubnis antwortet Nello nach festen Regeln auf dem Stundello-Server."],
   ["Kann ich Stundenzettel und Lohnzettel als PDF herunterladen?", "Ja. Stundenzettel, Lohnzettel, Arbeitsvertrag, Lohn-Export, Steuer-Export und Protokolle gibt es als PDF. Jede Person lädt ihre eigenen Unterlagen, die Leitung die ihrer Firma."],
-  ["Wie lösche ich meine Daten?", "In den Einstellungen unter Datenschutz siehst du, was gespeichert ist, lädst deine Daten herunter und löschst dein Konto. Arbeitszeiten für eine Firma bleiben bei der Firma, solange das Gesetz es verlangt. In unserer verschlüsselten Sicherung bleibt Gelöschtes noch etwa 30 Tage."],
+  ["Wie lösche ich meine Daten?", "Im Browser in den Einstellungen unter Datenschutz, in der App unter „Mehr“: Dort lädst du deine Daten herunter und löschst dein Konto. Arbeitest du für eine Firma, bleiben deine Arbeitszeiten bei ihr, solange das Gesetz es verlangt. In unserer verschlüsselten Sicherung bleibt Gelöschtes noch etwa 30 Tage."],
   ["Nutzt Stundello meine Daten für Werbung?", "Nein. Stundello nutzt deine Daten nicht für Werbung und verkauft sie nicht. Werbe-Tracker gibt es nicht."],
-  ["Wer kann im Betrieb was sehen?", "Die Leitung sieht die Daten ihrer Firma. Mitarbeiter sehen ihre eigenen Zeiten und Aufgaben, den Plan und den Team-Chat. Auftraggeber sehen nur ihre Objekte mit Kontrollen und Berichten."],
+  ["Wer kann im Betrieb was sehen?", "Die Leitung sieht die Daten ihrer Firma. Mitarbeiter sehen ihre eigenen Zeiten und Aufgaben, den Plan und den Team-Chat. Auftraggeber sehen nur ihre Objekte mit Kontrollen und die Berichte, die man ihnen schickt. In einem Kunden-Bericht stehen Namen, Einsatzzeiten und der Standort bei Start und Ende."],
 ];
 
 const jsonLd = [
@@ -58,12 +58,12 @@ export default function DatenPage() {
         <Reihen zeilen={DIENSTE} />
       </Teil>
       <Teil h="Deine Rechte," hell="direkt in der App.">
-        <Mosaik steine={[
-          { m: "akte", h: "Einsehen", p: "In den Einstellungen unter Datenschutz siehst du, was über dich gespeichert ist." },
+        <Mosaik lang="de" steine={[
+          { m: "akte", h: "Einsehen", p: "Im Browser siehst du unter Datenschutz, wie viele Schichten, Aufgaben und Hinweise zu dir gespeichert sind." },
           { m: "dateien", h: "Herunterladen", p: "Du lädst deine Daten als Datei herunter, ohne Anfrage und ohne Wartezeit." },
-          { m: "loeschen", h: "Löschen", p: "Du löschst dein Konto selbst. Konto, Profilbild, Hinweise und Push-Kennungen sind sofort weg." },
+          { m: "loeschen", h: "Löschen", p: "Du löschst dein Konto selbst. Konto, Hinweise und Push-Kennungen sind sofort weg. Bei Inhabern dauert es bis zu 30 Tage." },
         ]} />
-        <p className={s.fussnote}>Arbeitszeiten für eine Firma bleiben bei der Firma, solange das Gesetz es verlangt: nach dem Mindestlohngesetz zwei Jahre, für Steuer und Lohn länger.</p>
+        <p className={s.fussnote}>Arbeitest du für eine Firma, bleiben deine Arbeitszeiten bei ihr, solange das Gesetz es verlangt: nach dem Mindestlohngesetz zwei Jahre, für Steuer und Lohn länger.</p>
         <Mehr links={[["/sicherheit", "So bleibt das Protokoll fälschungssicher"], ["/konto-loeschen", "Konto löschen"], ["/datenschutz", "Datenschutzerklärung"]]} />
       </Teil>
       <Fragen h="Häufige Fragen zu deinen Daten." fragen={FRAGEN} grau />

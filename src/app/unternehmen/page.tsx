@@ -40,7 +40,7 @@ const jsonLd = {
 const WEG: [jahr: string, h: string, p: string][] = [
   ["2018", "Entdecken", "Die ersten Websites und Software-Projekte für Betriebe."],
   ["2026", "Gründen", "Aus den Projekten wird Forma SI, gegründet am 1. Oktober 2026 in Bayern."],
-  ["Heute", "Stundello", "Schichtplanung, Zeiten und Kontrolle für Reinigungsfirmen, als Web-App und als App fürs Handy."],
+  ["Heute", "Stundello", "Schichtplanung, Zeiten und Kontrolle für Reinigungsfirmen, im Browser und bald als App für iPhone und Android."],
 ];
 const FAKTEN: [string, string][] = [["Produkt", "Stundello"], ["Anbieter", "Forma SI"], ["Gründer", "Stefan Dirnberger"], ["Erfahrung", "seit 2018 in Web und Software"], ["Sitz", "Bayern"], ["Hosting", "Frankfurt, Deutschland"], ["Für wen", "Reinigungsfirmen und Betriebe mit wechselnden Einsatzorten"]];
 const HALTE: Halt[] = [
@@ -66,7 +66,7 @@ export default function UnternehmenPage() {
           <div>
             <h2>Hallo, wir sind Stundello.</h2>
             <p>Wir kommen aus der Auftragsarbeit für Betriebe und haben gesehen, wie viel Zeit Reinigungsfirmen mit Zetteln, Listen und Rückfragen verlieren. Daraus ist Stundello entstanden.</p>
-            <p>Heute ist Stundello ein Produkt von Forma SI. Entwicklung und Betreuung verantworten Stefan Dirnberger und Ramon Dehner persönlich. Wer anruft oder schreibt, landet direkt bei uns.</p>
+            <p>Heute ist Stundello ein Produkt von Forma SI. Entwicklung und Betreuung verantworten Stefan Dirnberger und Ramon Dehner persönlich. Wer schreibt, landet direkt bei uns.</p>
             <Tasten liste={[["/kontakt", "Direkt schreiben"]]} />
           </div>
           <Ausweise leute={LEUTE} />

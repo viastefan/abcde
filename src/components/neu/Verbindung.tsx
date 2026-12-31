@@ -10,10 +10,10 @@ import s from "./buehnen.module.css";
 
 /** Konnektoren (Stefan, 31.12.2026): links ein Satz in der eigenen KI, dazwischen das Werkzeug, rechts landet das Ergebnis in Stundello. Vier Programme im Wechsel, Namen und Orte sind Beispiele. Beide Fenster stehen auf dem unteren Rand der Bühne. */
 const FOLGE = [
-  { id: "claude", ton: "#d97757", satz: "Lena morgen von 8 bis 12 in die Praxis Dr. Sommer.", werk: "schifta_schedule_create", ort: "Plan", kopf: "p07", h: "Lena Beispiel", p: "Praxis Dr. Sommer", z: "08–12" },
-  { id: "openai", ton: "#141414", satz: "Leg für die Kita an: Glastür innen putzen, bis Freitag.", werk: "schifta_task_create", ort: "Aufgaben", kopf: "p20", h: "Glastür innen putzen", p: "Kita Sonnenhof", z: "Fr" },
-  { id: "gemini", ton: "#7d6bd6", satz: "Sag dem Team: Am Montag starten wir eine Stunde später.", werk: "schifta_chat_send", ort: "Chat", kopf: "p04", h: "Am Montag eine Stunde später", p: "An das ganze Team", z: "jetzt" },
-  { id: "meta", ton: "#0866ff", satz: "Mach mir den Bericht für das Büro am Stadtpark fertig.", werk: "schifta_report_create", ort: "Berichte", kopf: "p11", h: "Bericht Dezember", p: "Büro am Stadtpark", z: "PDF" },
+  { id: "claude", ton: "#d97757", satz: "Lena morgen von 8 bis 12 in die Praxis Dr. Sommer.", werk: "stundello_schedule_create", ort: "Plan", kopf: "p07", h: "Lena Beispiel", p: "Praxis Dr. Sommer", z: "08–12" },
+  { id: "openai", ton: "#141414", satz: "Leg für die Kita an: Glastür innen putzen, bis Freitag.", werk: "stundello_task_create", ort: "Aufgaben", kopf: "p20", h: "Glastür innen putzen", p: "Kita Sonnenhof", z: "Fr" },
+  { id: "gemini", ton: "#7d6bd6", satz: "Sag dem Team: Am Montag starten wir eine Stunde später.", werk: "stundello_announcement_create", ort: "Ansagen", kopf: "p04", h: "Am Montag eine Stunde später", p: "An das ganze Team", z: "jetzt" },
+  { id: "meta", ton: "#0866ff", satz: "Mach mir den Bericht für das Büro am Stadtpark fertig.", werk: "stundello_report_create", ort: "Berichte", kopf: "p11", h: "Bericht Dezember", p: "Büro am Stadtpark", z: "PDF" },
 ] as const;
 
 export default function Verbindung() {

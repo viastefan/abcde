@@ -17,8 +17,8 @@ export const Blatt = ({ children, breit = 24 }: { children: ReactNode; breit?: n
 export { s as szene };
 
 const LEUTE = ["p07", "p04", "p20", "p11"];
-/** Je Person fünf Tage: Uhrzeit oder frei. */
-const WOCHE = [["06–10", "06–10", "", "06–10", "06–10"], ["11–15", "", "11–15", "11–15", ""], ["", "17–20", "17–20", "", "17–20"], ["06–09", "06–09", "06–09", "", "06–09"]];
+/** Je Person fünf Tage: Uhrzeit oder frei. Der Montag passt zu den anderen Bildern des Arbeitstags (Lena um 11:30 noch da, Petra ab 13:00). */
+const WOCHE = [["06–12", "06–10", "", "06–10", "06–10"], ["11–15", "", "11–15", "11–15", ""], ["13–16", "17–20", "17–20", "", "17–20"], ["06–09", "06–09", "06–09", "", "06–09"]];
 
 /** Der Plan der Woche: die Einsätze ziehen sich nacheinander auf. */
 export function Plan() {
@@ -26,7 +26,7 @@ export function Plan() {
   const tag = (d: number) => new Date(Date.UTC(2026, 11, 28 + d)).toLocaleDateString(locale, { weekday: "short", timeZone: "UTC" }).replace(".", "");
   return (
     <Blatt breit={26}>
-      <header><b>{t("site.neu.sz.woche")}</b><small>28. – 1.</small></header>
+      <header><b>{t("site.neu.sz.woche")}</b></header>
       <div className={s.woche}>
         <span />{[0, 1, 2, 3, 4].map((d) => <small key={d} data-heute={d === 0 || undefined}>{tag(d)}</small>)}
         {WOCHE.map((z, p) => [<Kopfbild key={p} n={LEUTE[p]} />, ...z.map((u, d) => <u key={`${p}${d}`} data-voll={u ? p : undefined} style={i(p + d * 1.4)}>{u}</u>)])}
@@ -37,7 +37,7 @@ export function Plan() {
 
 export function Schicht() {
   const { t } = useT();
-  return <div className={s.schicht}><SchichtKarte seit={t("site.neu.app.seit")} beenden={t("site.neu.app.beenden")} ok={t("site.schutz.g.ok")} /></div>;
+  return <div className={s.schicht}><SchichtKarte seit={t("site.neu.app.seit")} beenden={t("site.neu.app.beenden")} ok={t("site.schutz.g.ok")} start="06:02" /></div>;
 }
 
 /** Raum für Raum: das Foto legt sich ab, die Haken zeichnen sich. */

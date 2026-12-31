@@ -23,13 +23,14 @@ export default function NewsletterForm({ className = "", neu = false }: { classN
       setStand("fertig");
     } catch { setStand(""); setHinweis(t("site.chat.failed")); }
   };
+  const feld = { type: "email", value: email, onChange: (e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value), autoComplete: "email", inputMode: "email", maxLength: 254 } as const;
   if (stand === "fertig") return <p className={`${k} ${k}-fertig ${className}`} role="status"><b>{t("site.nl.done")}</b> {t("site.nl.doneText")}</p>;
   return (
     <form className={`${k} ${className}`} onSubmit={senden} noValidate>
       <p className={`${k}-h`}>{t("site.nl.h")}</p>
       <p className={`${k}-p`}>{t("site.nl.p")}</p>
       <div className={`${k}-zeile`}>
-        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("site.nl.ph")} aria-label={t("site.nl.ph")} autoComplete="email" inputMode="email" maxLength={254} />
+        {neu ? <label className="nlf-feld"><input {...feld} placeholder=" " /><span>{t("site.nl.ph")}</span></label> : <input {...feld} placeholder={t("site.nl.ph")} aria-label={t("site.nl.ph")} />}
         <button type="submit" disabled={stand === "sendet"}>{t("site.nl.btn")}</button>
       </div>
       <label className={`${k}-ja`}><input type="checkbox" checked={ja} onChange={(e) => setJa(e.target.checked)} /><span>{t("site.nl.ja")} <Link prefetch={false} href="/datenschutz">{t("site.nl.ds")}</Link></span></label>

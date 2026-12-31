@@ -331,6 +331,8 @@ export default function Verwandlung({ children, aria, app, locale, titel, geraet
       {/* Derselbe hellblaue Himmel wie im Kopf der Unterseiten (Stefan, 30.12.2026); Regeln in styles/web-neu.css und hellblau.css. Liegt hinter Kugel und Text. */}
       <span className="hero-rauch" aria-hidden><i /><i /></span>
       <div ref={klebe} className={s.klebe}>
+      {/* Der Kopf mit der H1 steht im Quelltext zuerst; wo beide liegen, sagen Raster und z-index in neu.module.css. */}
+      <div ref={kopf} className={s.oben}>{children}</div>
       <div ref={buehne} className={s.buehne}>
         <canvas ref={flaeche} className={s.flaeche} aria-hidden />
         <div ref={traeger} className={s.traeger} aria-hidden />
@@ -344,7 +346,6 @@ export default function Verwandlung({ children, aria, app, locale, titel, geraet
           <div ref={handy} className={s.handy} data-neu-telefon role="img" aria-label={aria}>{SCHIRME.map((n) => /* eslint-disable-next-line @next/next/no-img-element */ <img key={n} src={`/media/neu/app/handy-${n}.webp?v=6`} alt="" width={780} height={1696} loading="lazy" draggable={false} />)}</div>
         </div>
       </div>
-      <div ref={kopf} className={s.oben}>{children}</div>
       </div>
     </div>
   );

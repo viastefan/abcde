@@ -18,7 +18,9 @@ import s from "./chat.module.css";
  */
 const GRENZE = 5;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const kontaktOk = (v: string) => EMAIL_RE.test(v.trim()) || v.replace(/\D/g, "").length >= 6;
+/** Telefonnummern wie auf dem Server (lib/leads.ts, classifyContact): auch mit Klammern, Punkt und Schrägstrich. */
+const nummerOk = (v: string) => { const n = v.replace(/\D/g, "").length; return /^[+(\s]*\d[\d\s()./-]{4,}$/.test(v) && n >= 6 && n <= 15; };
+const kontaktOk = (v: string) => EMAIL_RE.test(v.trim()) || nummerOk(v.trim());
 
 const TEXTE = {
   de: { hallo: "Hallo, ich bin Nello.", feld: "Frag Nello", sucht: "Schaut nach", rest: "Noch {n} von 5 Fragen", nichts: "Dazu habe ich keine fertige Antwort. Ich gebe deine Frage gern an den Support weiter.", voll: "Ab hier übernimmt der Support persönlich.", termin: "Erstgespräch buchen", demo: "Demo ansehen", jemand: "Mit jemandem aus dem Team schreiben", an: "Deine Nachricht geht direkt an {name}. Worum geht es?", nachricht: "Nachricht an {name}", schreib: "Schreib {name}.", wann: "Deine Nachricht kommt direkt an. Antwort meist am selben Werktag.", bei: "Deine Nachricht ist bei {name}. Meist antworten wir am selben Werktag.", zurueck: "Zurück zu Nello" },

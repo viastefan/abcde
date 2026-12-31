@@ -20,7 +20,7 @@ export default function Schieber() {
   return (
     <div ref={ref} className={`${g.buehne} ${s.schieber}`} style={{ "--x": `${x}%` } as CSSProperties}>
       <div className={s.bisher} aria-hidden>
-        <div className={s.zettel}><b>Stundenzettel KW 1</b>{[["Mo", "6 – 10"], ["Di", "6 – 10 ?"], ["Mi", "krank"], ["Do", "7 – 11"], ["Fr", "fehlt noch"]].map(([a, b]) => <span key={a}><i>{a}</i>{b}</span>)}</div>
+        <div className={s.zettel}><b>Stundenzettel KW 53</b>{[["Mo", "6 – 10"], ["Di", "6 – 10 ?"], ["Mi", "krank"], ["Do", "7 – 11"], ["Fr", "fehlt noch"]].map(([a, b]) => <span key={a}><i>{a}</i>{b}</span>)}</div>
         <div className={s.gitter}><b>plan_neu_final_2.xlsx</b><div>{["", "Mo", "Di", "Mi", "Lena", "Stadtpark", "Kita", "Kita", "Marco", "Kita", "", "Praxis", "Petra", "Praxis", "??", "frei"].map((v, i) => <span key={i}>{v}</span>)}</div></div>
         <div className={s.gruppe}><span>Wer kann morgen für Petra?</span><span>Ich nicht, sorry</span><span>Welche Praxis war das nochmal?</span></div>
       </div>

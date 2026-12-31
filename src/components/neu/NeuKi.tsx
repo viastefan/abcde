@@ -33,12 +33,12 @@ function useSicht<T extends Element>(schwelle = 0.3) {
   return [ref, da] as const;
 }
 
-/** Mit jedem Satz im Kopf tritt ein anderer Nello auf: weiß, Anzug für Stundenzettel und Lohn, Hut für Urlaub und Pausen, beim Warten auf dein Ja im Wechsel Wagen und Schürze. */
+/** Mit jedem Satz im Kopf tritt ein anderer Nello auf: weiß, Anzug für den Ersatz, Hut für Urlaub und Ruhezeiten, beim Warten auf dein Ja im Wechsel Wagen und Schürze. */
 const AUFTRITT: Wer[] = ["weiss", "anzug", "hut", "wagen", "weiss", "anzug", "hut", "schuerze"];
 
 function Kopf() {
   const { t, lang } = useT();
-  const kann = KANN[lang] ?? KANN.de, saetze = [t("site.aven.h1"), kann[4], kann[2], kann[5]];
+  const kann = KANN[lang] ?? KANN.de, saetze = [t("site.aven.h1"), kann[3], kann[2], kann[4]];
   const [lauf, setLauf] = useState(0), nr = lauf % 4, [weg, setWeg] = useState(false), [los, setLos] = useState(false);
   useEffect(() => { if (!ruhig()) setLos(true); }, []);
   const worte = saetze[nr].split(" "), dauer = worte.length * TEMPO + 200;
@@ -109,7 +109,7 @@ function Freigabe({ tarif }: { tarif: string }) {
   );
 }
 
-const VON = 6 * 60, BIS = 18 * 60 + 30, STRICHE = 51;
+const VON = 6 * 60, BIS = 14 * 60 + 40, STRICHE = 53; // ein Strich je zehn Minuten, die vollen Stunden sind länger
 const minuten = (z: string) => +z.slice(0, 2) * 60 + +z.slice(3);
 
 /** Ein Tag: links läuft ein Lineal mit, die Striche wachsen um die aktuelle Uhrzeit und die Uhr zählt mit dem Scrollen (am Handy liegt es quer unter der Kopfzeile). */
@@ -149,7 +149,7 @@ function Tag() {
     <section className={`${s.teil} ${s.grau}`}>
       <h2>{d.h}</h2>
       <div className={s.tag}>
-        <div ref={lineal} className={s.lineal} aria-hidden><div>{Array.from({ length: STRICHE }, (_, i) => <i key={i} data-voll={i % 4 === 0 || undefined} />)}<b>06:40</b></div></div>
+        <div ref={lineal} className={s.lineal} aria-hidden><div>{Array.from({ length: STRICHE }, (_, i) => <i key={i} data-voll={i % 6 === 0 || undefined} />)}<b>06:40</b></div></div>
         <div ref={liste}>
           {d.momente.map((m, i) => (
             <article key={m.zeit} className={s.moment} data-n={i}>
@@ -168,7 +168,7 @@ function Tag() {
   );
 }
 
-const ANTWORTET: Record<string, [string, string]> = { de: ["Schaut in deinen Plan", "Lena kann ab 6 Uhr"], en: ["Checking your schedule", "Lena is free from 6"], ru: ["Смотрит ваш план", "Лена может с 6"], pl: ["Sprawdza Twój plan", "Lena może od 6"] };
+const ANTWORTET: Record<string, [string, string]> = { de: ["Schaut in deinen Plan", "Lena kann ab 6 Uhr"], en: ["Checking your schedule", "Lena is free from 6"], ru: ["Смотрит твой план", "Лена может с 6"], pl: ["Sprawdza Twój plan", "Lena może od 6"] };
 /** Die gewünschte KI antwortet: Eine nach der anderen wird verbunden, schaut in den Plan und gibt dieselbe Antwort (Stefan, 31.12.2026: „dass die Antwort auch aus der gewünschten Konnektor-KI kommen kann“). */
 function Anbieter() {
   const { lang } = useT(), w = ANTWORTET[lang] ?? ANTWORTET.de;
@@ -188,7 +188,7 @@ function Darf() {
           <Link prefetch={false} href="/konnektoren" className={s.zweite}>{t("site.kq.wl")}</Link>
           <Puzzle />
         </article>
-        <article data-anbieter><Stapel h={t("site.av2.s2.t")} p={t("site.av2.s2.p")} /><div aria-hidden><Anbieter /></div></article>
+        <article data-anbieter><Stapel h={t("site.kq.dt")} p={t("site.kq.dp")} /><div aria-hidden><Anbieter /></div></article>
         <div>{["chat", "freigabe", "schloss", "objekte"].map((z, i) => <article key={z}><Stapel h={t(`site.kq.${i + 1}t`)} p={t(`site.kq.${i + 1}p`)} /></article>)}</div>
       </div>
     </section>

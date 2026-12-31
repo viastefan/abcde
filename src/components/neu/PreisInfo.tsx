@@ -46,7 +46,7 @@ export default function PreisInfo({ start, n: n0, jahr: j0, lang, zu }: { start:
     ? [[fuell(x.bezahlt, { m: JAHR_BEZAHLTE_MONATE }), euro(jahrPreis)], [fuell(x.gratis, { m: gratis }), euro(0)]]
     : rabatt && rabatt.m < 12 ? [[fuell(x.bis, { m: rabatt.m }), euro(klein)], [fuell(x.ab, { m: rabatt.m + 1 }), euro(voll)]] : [[x.jeden, euro(klein)]];
   const einloesen = (e: FormEvent) => { e.preventDefault(); setCode(eingabe.trim().toUpperCase()); };
-  const ziel = istStart && !jahr ? `/gutschein/${START_GUTSCHEIN.code}?tarif=${tarif}` : `/register?von=preise&tarif=${tarif}`, taste = fuell(PREIS_TX.waehle[lang] ?? PREIS_TX.waehle.de, { n: TARIFE[tarif].name });
+  const ziel = istStart && !jahr ? `/gutschein/${START_GUTSCHEIN.code}?tarif=${tarif}` : `/register?von=preise&tarif=${tarif}${jahr ? "&zahlung=jahr" : ""}`, taste = fuell(PREIS_TX.waehle[lang] ?? PREIS_TX.waehle.de, { n: TARIFE[tarif].name });
   const zahlweise = (j: boolean, h: string, p: string, r: string, dazu?: string) => <button type="button" role="radio" aria-checked={jahr === j} onClick={() => setJahr(j)}><Marke /><span><b>{h}</b><small>{p}</small></span><em>{r}{dazu && <small>{dazu}</small>}</em></button>;
 
   return createPortal(

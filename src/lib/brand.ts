@@ -10,7 +10,7 @@ export const BRAND = {
   tagline: "Schichtplanung ohne Zettelwirtschaft.",
   claim: "Zeit + Standort. Einfach erfasst.",
   description:
-    "Schicht starten mit einem Tipp: Zeit und Standort erfasst, Pausen inklusive. Für Reinigung, Handwerk und alle, die unterwegs arbeiten.",
+    "Die App für Reinigungsbetriebe: Schicht starten mit einem Klick, Zeit und Standort erfasst, Pausen inklusive.",
   /** Anzeigename + Adresse im Mail-Absender. stundello.com ist seit
       28.12.2026 bei Resend bestätigt. Lehnt Resend die Adresse ab, geht
       die Mail über die Ersatzadresse raus (lib/mailqueue), damit

@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { Kopf, Seite, Teil } from "@/components/neu/Seite";
 import Wissen, { Erster } from "@/components/neu/Wissen";
 import { StadtListe } from "@/components/site/StadtSeite";
+import { STAEDTE } from "@/lib/staedte";
 import { ARTICLES, leseMinuten } from "@/lib/wissen";
 import SeitenLd from "@/components/site/SeitenLd";
 
 export const metadata: Metadata = {
   title: "Wissen & Anleitungen — Stundello",
-  description: "Anleitungen und Vergleiche rund um Zeiterfassung, Planung und Reinigung, dazu eine Seite für jede große Stadt in Deutschland, Österreich und der Schweiz.",
+  description: `Anleitungen rund um Zeiterfassung, Planung und Reinigung, dazu Seiten für ${STAEDTE.length} Städte in Deutschland, Österreich und der Schweiz.`,
   alternates: { canonical: "/blog" },
 };
 
@@ -18,8 +19,8 @@ export default function BlogPage() {
   return (
     <Seite>
       <SeitenLd pfad="/blog" name="Blog" typ="Blog" />
-      <Kopf h1="Wissen und Anleitungen." satz="Was Inhaber und Disponenten in der Gebäudereinigung wissen sollten: Lohn, Recht, Planung und Qualität. Jeden Tag ein neuer Beitrag, mit Quelle."><Erster a={erster} /></Kopf>
-      <Teil h="Alle Beiträge." hell="Nach Thema." grau><Wissen liste={liste} /></Teil>
+      <Kopf h1="Wissen und Anleitungen." satz="Was Inhaber und Disponenten in der Gebäudereinigung wissen sollten: Lohn, Recht, Planung und Qualität."><Erster a={erster} /></Kopf>
+      <Teil h="Weitere Beiträge." hell="Nach Thema." grau><Wissen liste={liste} /></Teil>
       <Teil h="Stundello in deiner Stadt" id="staedte"><StadtListe /></Teil>
     </Seite>
   );

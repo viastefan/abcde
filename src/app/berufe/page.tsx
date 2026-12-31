@@ -8,7 +8,7 @@ import h from "@/components/neu/haus.module.css";
 export const metadata: Metadata = {
   title: `Berufe — ${BRAND.name}`,
   description:
-    "Stundello ist für jeden Beruf gemacht, der draußen arbeitet — mit Schwerpunkt Reinigung: Putzpläne je Objekt, Rundgänge mit Foto-Bericht, Zeiten ohne Zettel.",
+    "Stundello ist für Teams gemacht, die an wechselnden Orten arbeiten, mit Schwerpunkt Reinigung: Putzpläne je Objekt, Rundgänge mit Foto, Zeiten ohne Zettel.",
   alternates: { canonical: "/berufe" },
   openGraph: {
     type: "website",
@@ -24,10 +24,10 @@ export const metadata: Metadata = {
 const BERUFE: Beruf[] = [
   { k: "reinigung", h: "Reinigung", p: "Objekte, Bereiche und Rundgänge mit Foto. Hier ist Stundello am tiefsten ausgebaut.",
     ort: "Praxis Dr. Sommer", zeit: "06:00 bis 10:00", wer: ["Lena", "Marco"], schritte: ["Empfang", "Behandlungsraum", "Bad und WC"] },
-  { k: "handwerk", h: "Handwerk", p: "Baustellen und Kundentermine planen, Zeiten je Auftrag festhalten.",
+  { k: "handwerk", h: "Handwerk", p: "Baustellen und Kundentermine planen, Zeiten je Einsatzort festhalten.",
     ort: "Umbau Bergstraße 4", zeit: "07:30 bis 16:00", wer: ["Jonas"], schritte: ["Leitungen verlegt", "Dosen gesetzt", "Foto fürs Protokoll"] },
-  { k: "pflege", h: "Pflege", p: "Touren und Schichten im Blick, Zeiten ohne Zettel.",
-    ort: "Tour Nord", zeit: "06:15 bis 13:30", wer: ["Petra", "Anna"], schritte: ["Frühstück", "Spaziergang", "Übergabe notiert"] },
+  { k: "pflege", h: "Pflege", p: "Schichten und Einsätze im Blick, Zeiten ohne Zettel.",
+    ort: "Wohngruppe Nord", zeit: "06:15 bis 13:30", wer: ["Petra", "Anna"], schritte: ["Frühstück", "Spaziergang", "Übergabe notiert"] },
   { k: "bau", h: "Bau", p: "Kolonnen einteilen, Start und Ende am Einsatzort.",
     ort: "Baustelle Südring", zeit: "07:00 bis 16:30", wer: ["Marco", "Amir", "Jonas"], schritte: ["Kolonne vollzählig", "Schalung geprüft", "Beton geliefert"] },
   { k: "garten", h: "Gartenbau", p: "Garten und Landschaft: wechselnde Objekte, feste Teams, klare Wochenpläne.",
@@ -38,8 +38,8 @@ const BERUFE: Beruf[] = [
     ort: "Lindenhof 8 bis 12", zeit: "07:00 bis 12:00", wer: ["Marco"], schritte: ["Heizung geprüft", "Licht im Treppenhaus", "Tonnen draußen"] },
   { k: "sicherheit", h: "Sicherheit", p: "Wer steht wann wo: Einsatzorte und Zeiten im Protokoll.",
     ort: "Messehalle Ost", zeit: "18:00 bis 02:00", wer: ["Jonas", "Kerstin"], schritte: ["Eingang besetzt", "Rundgang mit Foto", "Übergabe notiert"] },
-  { k: "lieferdienste", h: "Lieferdienste", p: "Touren starten mit einem Klick, Stundenzettel am Monatsende.",
-    ort: "Tour Innenstadt", zeit: "09:00 bis 14:00", wer: ["Amir"], schritte: ["Wagen beladen", "Route gestartet", "Rückgabe gebucht"] },
+  { k: "lieferdienste", h: "Lieferdienste", p: "Schicht starten am Handy, Stundenzettel am Monatsende.",
+    ort: "Lager Innenstadt", zeit: "09:00 bis 14:00", wer: ["Amir"], schritte: ["Wagen beladen", "Ware ausgeliefert", "Rückgabe gebucht"] },
   { k: "buero", h: "Praxis", p: "Für Praxen und Büros: Dienstplan und Abwesenheiten für kleine Teams.",
     ort: "Praxis am Markt", zeit: "07:45 bis 17:00", wer: ["Petra", "Kerstin", "Lena"], schritte: ["Empfang besetzt", "Labor besetzt", "Vertretung steht"] },
 ];

@@ -72,7 +72,8 @@ export function classifyContact(raw: unknown): { contact: string; kind: "email" 
     return { contact: value.toLowerCase(), kind: "email" };
   }
   const digits = value.replace(/\D/g, "");
-  if (/^\+?[0-9][0-9\s/-]{4,}$/.test(value) && digits.length >= 6 && digits.length <= 15) {
+  // Klammern und Punkte sind in Nummern üblich: „+49 (0)871 123456“, „0871.123456“. Dieselbe Regel steht in components/neu/Kontakt.tsx.
+  if (/^[+(\s]*\d[\d\s()./-]{4,}$/.test(value) && digits.length >= 6 && digits.length <= 15) {
     return { contact: value, kind: "phone" };
   }
   return null;

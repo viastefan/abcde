@@ -19,7 +19,7 @@ export default function FeiertagePage() {
       <SeitenLd pfad="/feiertage" name="Feiertage" />
       <Kopf h1={`Feiertage ${YEAR}.`} satz="Nach Bundesland und Kanton, so wie Stundello sie im Dienstplan führt." mehr={COUNTRIES.map((c) => <a key={c.id} href={`#${c.id.toLowerCase()}`} className={s.zweite}>{c.name}</a>)} />
       {COUNTRIES.map((c, i) => <Teil key={c.id} id={c.id.toLowerCase()} h={c.name} grau={i % 2 === 0}><Feiertage tage={holidayTable(c.id, YEAR)} orte={STATES[c.id].map(([, n]) => n)} wort={c.stateWord} /></Teil>)}
-      <Teil id="abweichungen" h="Abweichungen vor Ort" p="Einzelne Gemeinden und Bezirke weichen ab, zum Beispiel beim Augsburger Friedensfest, bei Mariä Himmelfahrt in Bayern oder in den Kantonen Aargau, Freiburg und Solothurn." >
+      <Teil id="abweichungen" h="Abweichungen vor Ort" p="Einzelne Gemeinden und Bezirke weichen ab, zum Beispiel beim Augsburger Friedensfest und bei Mariä Himmelfahrt in Bayern. In Aargau, Freiburg und Solothurn gilt je nach Bezirk oder Gemeinde nur ein Teil der Tage.">
         <Mehr links={[["/register?von=feiertage", "Kostenlos starten"], ["/funktionen", "Funktionen ansehen"], ["/stundenzettel", "Stundenzettel Vorlage"]]} />
       </Teil>
     </Seite>

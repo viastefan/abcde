@@ -1,6 +1,7 @@
 import { Fragment, type CSSProperties } from "react";
-import { AppleMark } from "@/components/StoreBadges";
-import { APPSTORE_DA, APPSTORE_URL } from "@/lib/stores";
+import { headers } from "next/headers";
+import { AppleMark, PlayMark } from "@/components/StoreBadges";
+import { APPSTORE_DA, APPSTORE_URL, PLAY_DA, PLAY_URL } from "@/lib/stores";
 import Link from "next/link";
 import BrandLogo, { BRAND_NAME, type BrandId } from "@/components/BrandLogo";
 import HeroDownload from "@/components/HeroDownload";
@@ -22,6 +23,9 @@ const ANSICHTEN = ["site.neu.alle", "site.hb.schicht", "site.hb.plan", "site.hb.
 /* eslint-disable @next/next/no-img-element */
 export default async function NeuHero() {
   const { t, locale } = await getServerT();
+  // Zweite Taste am Handy: der Server kennt das Gerät schon, so steht sofort der richtige Laden da und nichts springt.
+  const android = /android/i.test((await headers()).get("user-agent") ?? "");
+  const laden = android ? { url: PLAY_URL, wort: PLAY_DA ? "site.hero.app.android.store" : "site.stores.bald.play" } : { url: APPSTORE_URL, wort: APPSTORE_DA ? "site.hero.app.ios.store" : "site.stores.bald.apple" };
   const saetze = [1, 6, 2, 3, 4, 5].map((i) => t(`site.neu.s${i}`)), zeilen = saetze.map((x) => x.split("|").length);
   const [vor, nach] = t("site.hero.with").split("{a}"), wer = KI.filter((k) => k in FARBE);
   const app = { ...Object.fromEntries(APP.map((k) => [k, t(`site.neu.app.${k}`)])), plan: t("site.hb.plan"), team: t("site.hb.team"), objekte: t("site.hb.objekte"), start: t("site.szene.schicht.btn"), post: t("tab.inbox"), zeiten: t("hub.times"), bereiche: t("nav.areas"), buero: t("hub.office"), wissen: t("section.learn"), rundgang: t("section.walk"), nachtragen: t("hub.nachtrag"), abwesend: t("nav.absences"), material: t("nav.material"), ki: t("nav.connectAi") };
@@ -33,12 +37,12 @@ export default async function NeuHero() {
           <Satz saetze={saetze} />
           <p>
             {(() => { const m = vor.match(/^(.*?Stundello\S*)(.*)$/); return m ? <>{m[1]}<img className={s.appzeichen} src="/icons/icon-192.png?v=101" alt="" width={20} height={20} />{m[2]}</> : vor; })()}<span className={s.imsatz} aria-hidden><NelloSeide size={34} /></span>{nach}{" "}
-            {wer.map((id, i) => <Fragment key={id}><span className={s.ki} style={{ "--f": FARBE[id] } as CSSProperties}><BrandLogo id={id} size={19} />{BRAND_NAME[id]}{i < wer.length - 1 ? "," : "."}</span>{" "}</Fragment>)}
+            {wer.map((id, i) => <Fragment key={id}><span className={s.ki} style={{ "--f": FARBE[id] } as CSSProperties}><BrandLogo id={id} size={19} />{BRAND_NAME[id]}{i < wer.length - 2 ? "," : i === wer.length - 1 ? "." : ""}</span>{i === wer.length - 2 ? ` ${t("site.hero.oder")}` : null}{" "}</Fragment>)}
           </p>
           <div className={s.tasten} data-neu-tasten>
             <Link prefetch={false} href="/register?von=start" className={s.start}>{t("site.cta.start")}</Link>
             <HeroDownload className={s.zweite} />
-            <Link prefetch={false} href={APPSTORE_DA ? APPSTORE_URL : "/download"} className={`${s.zweite} ${s.laden}`}><AppleMark size={16} />{t(APPSTORE_DA ? "site.hero.app.ios.store" : "site.stores.bald.apple")}</Link>
+            <Link prefetch={false} href={laden.url} className={`${s.zweite} ${s.laden}`}>{android ? <PlayMark size={15} /> : <AppleMark size={16} />}{t(laden.wort)}</Link>
           </div>
         </div>
         <div className={s.kreis}>

@@ -1,5 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
-import { getServerT } from "@/lib/i18n/server";
+import { LANG_LOCALE, translate, type Lang } from "@/lib/i18n/core";
+import { getServerLang } from "@/lib/i18n/server";
+import { SITE_DICT } from "@/lib/i18n/site";
 import { SFlach } from "@/components/Logo";
 import Iphone from "@/components/site/Iphone";
 import Gesichter, { gesicht } from "./Gesichter";
@@ -18,7 +20,7 @@ type W = [de: string, en: string, ru: string, pl: string];
 const WORT = {
   satz: ["Lena morgen 6 bis 10 Uhr", "Lena tomorrow 6 to 10", "Лена завтра с 6 до 10", "Lena jutro od 6 do 10"], export: ["Lohn-Export", "Payroll export", "Экспорт для зарплаты", "Eksport płac"], protokoll: ["Arbeitsprotokoll", "Work log", "Журнал работы", "Dziennik pracy"],
   sicher: ["Verschlüsselt übertragen", "Encrypted in transit", "Передано в зашифрованном виде", "Przesłano w szyfrowaniu"], stadt: ["Frankfurt am Main", "Frankfurt, Germany", "Франкфурт-на-Майне", "Frankfurt nad Menem"],
-  krank: ["Petra fällt heute aus", "Petra is out today", "Петра сегодня не выйдет", "Petra dziś nie przyjdzie"], frei: ["frei ab 06:00", "free from 06:00", "свободна с 06:00", "wolna od 06:00"], nah: ["1,2 km entfernt", "1.2 km away", "1,2 км", "1,2 km stąd"], uebernimmt: ["Übernimmt", "Takes over", "Заменит", "Przejmuje"],
+  krank: ["Petra fällt heute aus", "Petra is out today", "Петра сегодня не выйдет", "Petra dziś nie przyjdzie"], frei: ["frei ab 06:00", "free from 06:00", "свободна с 06:00", "wolna od 06:00"], kennt: ["Kennt das Objekt", "Knows the site", "Знает объект", "Zna obiekt"], uebernimmt: ["Übernimmt", "Takes over", "Заменит", "Przejmuje"],
   mittel: ["Glasreiniger", "Glass cleaner", "Средство для стёкол", "Płyn do szyb"], rest: ["Noch eine Flasche da", "One bottle left", "Осталась одна бутылка", "Została jedna butelka"], bestellen: ["Bestellen", "Order", "Заказать", "Zamów"], bestellt: ["Bestellt, die Leitung weiß Bescheid", "Ordered, management knows", "Заказано, руководство в курсе", "Zamówione, kierownictwo wie"],
   angelegt: ["Angelegt", "Created", "Создано", "Zapisane"], weiss: ["Anna weiß Bescheid", "Anna knows", "Анна в курсе", "Anna już wie"], aufs: ["Mitteilung aufs Handy", "Notification on the phone", "Уведомление на телефон", "Powiadomienie na telefon"],
   bericht: ["Bericht von heute", "Today's report", "Отчёт за сегодня", "Raport z dzisiaj"], dabei: ["ist dabei", "has joined", "в команде", "dołącza"], fenster: ["Bitte heute auch die Fenster.", "Windows too today, please.", "Сегодня, пожалуйста, и окна.", "Dziś proszę też okna."], bewertet: ["Bewertet mit", "Rated", "Оценка", "Ocena"],
@@ -33,14 +35,14 @@ const WOCHE: [string, string[]][] = [["Lena", ["06–10", "06–10", "", "06–1
 const STUNDEN = [7, 8, 6.5, 8, 7.5, 0, 0, 8, 7, 8, 6, 7.5, 0, 0, 8, 8, 7, 6.5, 8, 0, 0, 7, 8, 7.5];
 const TAGE: [number, string[]?][] = [...[21, 22, 23, 24, 25, 26, 27].map((d): [number] => [d]), [28, ["Marco", "Petra"]], [29, ["Marco", "Lena"]], [30, ["Petra", "Lena"]], [31, ["Anna", "Lena"]], [1], [2], [3], [4, ["Lena"]], [5, ["Marco"]], [6], [7, ["Petra"]], [8], [9], [10], [11], [12], [13], [14], [15], [16], [17]];
 const RUHE = [19, 20, 25, 26, 27];
-const RAEUME: [string, string][] = [["kueche-reinigung-1", "09:41"], ["buero-plan", "09:52"], ["sanitaer-detail-1", "10:04"]];
+const RAEUME: [string, string][] = [["/media/neu/app/raum-empfang", "09:41"], ["/media/neu/app/raum-praxis", "09:52"], ["/photos/neu/sanitaer-detail-1", "10:04"]];
 
-export default async function Grafik({ n, frei }: { n: GrafikName; /** steht frei vor einem Foto, unten ausgerichtet und ohne Beschnitt */ frei?: boolean }) {
-  const { t, lang, locale } = await getServerT(), k = Math.max(0, ["de", "en", "ru", "pl"].indexOf(lang)), w = (x: keyof typeof WORT) => WORT[x][k];
+export default async function Grafik({ n, frei, lang: fest, start }: { n: GrafikName; /** steht frei vor einem Foto, unten ausgerichtet und ohne Beschnitt */ frei?: boolean; /** feste Sprache auf rein deutschen Seiten, sonst die des Besuchers */ lang?: Lang; /** Schichtkarte: die Schicht beginnt gerade, um diese Uhrzeit */ start?: string }) {
+  const lang = fest ?? (await getServerLang()), locale = LANG_LOCALE[lang], t = (x: string) => translate(SITE_DICT, lang, x), k = Math.max(0, ["de", "en", "ru", "pl"].indexOf(lang)), w = (x: keyof typeof WORT) => WORT[x][k];
   const tag = (d: number) => new Date(Date.UTC(2026, 11, 28 + d)).toLocaleDateString(locale, { weekday: "short", timeZone: "UTC" }).replace(".", "");
-  const raeume = (fotos: boolean) => RAEUME.map(([b, z], x) => <div key={b} className={s.raumzeile} style={i(x)}>{fotos && <img src={`/photos/neu/${b}.webp`} alt="" loading="lazy" draggable={false} />}<b>{t(`site.neu.sz.raum${x + 1}`)}</b><time>{z}</time><i className={s.haken}><Haken /></i></div>);
+  const raeume = (fotos: boolean) => RAEUME.map(([b, z], x) => <div key={b} className={s.raumzeile} style={i(x)}>{fotos && <img src={`${b}.webp`} alt="" loading="lazy" draggable={false} />}<b>{t(`site.neu.sz.raum${x + 1}`)}</b><time>{z}</time><i className={s.haken}><Haken /></i></div>);
   const bild: Record<GrafikName, () => ReactNode> = {
-    schicht: () => <div className={s.schicht}><SchichtKarte seit={t("site.neu.app.seit")} beenden={t("site.neu.app.beenden")} ok={t("site.schutz.g.ok")} /></div>,
+    schicht: () => <div className={s.schicht}><SchichtKarte seit={t("site.neu.app.seit")} beenden={t("site.neu.app.beenden")} ok={t("site.schutz.g.ok")} start={start} /></div>,
     plan: () => <>
       <div className={s.sagt}><span style={{ "--n": w("satz").length } as CSSProperties}>{w("satz")}</span></div>
       <div className={`${s.blatt} ${s.woche}`}><header><b>{t("site.hb.plan")}</b><small>{t("site.neu.sz.woche")}</small></header>
@@ -73,7 +75,7 @@ export default async function Grafik({ n, frei }: { n: GrafikName; /** steht fre
       </div>
       <div className={s.meldung}><Gesichter wer={["Anna"]} size={30} /><span><b>{w("weiss")}</b><small>{w("aufs")}</small></span></div>
     </>,
-    vertretung: () => <div className={`${s.blatt} ${s.ersatz}`}><header><Gesichter wer={["Petra"]} size={36} /><span><b>{w("krank")}</b><small>Praxis Dr. Sommer · 06–10</small></span></header>{([["Anna", w("frei")], ["Marco", w("nah")]] as const).map(([p, x], y) => <div key={p} data-an={!y || undefined}><Gesichter wer={[p]} size={36} /><span><b>{p}</b><small>{x}</small></span>{!y && <em><Haken />{w("uebernimmt")}</em>}</div>)}</div>,
+    vertretung: () => <div className={`${s.blatt} ${s.ersatz}`}><header><Gesichter wer={["Petra"]} size={36} /><span><b>{w("krank")}</b><small>Praxis Dr. Sommer · 06–10</small></span></header>{([["Anna", w("frei")], ["Marco", w("kennt")]] as const).map(([p, x], y) => <div key={p} data-an={!y || undefined}><Gesichter wer={[p]} size={36} /><span><b>{p}</b><small>{x}</small></span>{!y && <em><Haken />{w("uebernimmt")}</em>}</div>)}</div>,
     material: () => <div className={`${s.blatt} ${s.mittel}`}><header><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M9 9.500h5a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-7.500a2 2 0 0 1 2-2ZM9.500 9.500V6.500h4v3M9.500 6.500V3.500H14l2.500 2.500M7 14h9" /></svg></i><span><b>{w("mittel")}</b><small>{w("rest")}</small></span><p><u>{[1, 2, 3, 4].map((x) => <em key={x}>{x}</em>)}</u></p></header><div><span>{w("bestellen")}</span><span><Haken />{w("bestellt")}</span></div></div>,
     frankfurt: () => <div className={s.bahn}><div><Gesichter wer={["Lena"]} size={54} /><u><i /><i /><i /></u><b className={s.stadtS}><SFlach /></b></div><div className={s.stadt}><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path data-buegel d="M8 11V8a4 4 0 0 1 8 0v3" /><rect x="5" y="11" width="14" height="9.5" rx="3" /></svg></i><span><b>{w("stadt")}</b><small>{w("sicher")}</small></span></div></div>,
   };

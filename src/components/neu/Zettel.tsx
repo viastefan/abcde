@@ -15,7 +15,8 @@ export default function Zettel() {
   const tage = useMemo(() => Array.from({ length: new Date(j, m + 1, 0).getDate() }, (_, i) => { const d = new Date(j, m, i + 1).getDay(); return { n: i + 1, wt: WT[d], we: d === 0 || d === 6 }; }), [j, m]);
   const blaettern = (r: number) => { const d = new Date(j, m + r, 1); if (jahre.includes(d.getFullYear())) { setM(d.getMonth()); setJ(d.getFullYear()); } };
   const csv = () => {
-    const kopf = ["Name", name, "Objekt", ort, "Monat", `${MONATE[m]} ${j}`].join(";");
+    const z = (x: string) => `"${x.replace(/"/g, '""')}"`; // sonst verschiebt ein Semikolon im Namen die Spalten
+    const kopf = ["Name", z(name), "Objekt", z(ort), "Monat", `${MONATE[m]} ${j}`].join(";");
     const zeilen = ["Datum;Wochentag;Beginn;Ende;Pause (Min);Stunden;Bemerkung", ...tage.map((d) => `${zwei(d.n)}.${zwei(m + 1)}.${j};${d.wt};;;;;`), "Summe;;;;;;"];
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["\ufeff" + kopf + "\n\n" + zeilen.join("\n")], { type: "text/csv;charset=utf-8" }));

@@ -55,7 +55,7 @@ export default async function DocSlugPage({
         <Lesen kapitel={kapitel} neben={<><DocsSearchButton className={s.suchen} /><nav className={s.alle} aria-label="Alle Artikel">{DOC_GROUPS.map((g) => <details key={g.id} open={g.id === page.group.id}><summary>{g.title}</summary>{g.pages.map((x) => <Link key={x.slug} prefetch={false} href={`/docs/${x.slug}`} aria-current={x.slug === slug ? "page" : undefined}>{x.title}</Link>)}</details>)}</nav></>}>
           {page.kurz && <section className={s.kurz}><b>Kurz gesagt</b><ul>{page.kurz.map((k) => <li key={k}><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4.5 10.5l3.7 3.7 7.3-8.2" /></svg>{k}</li>)}</ul></section>}
           {page.blocks.map((b, i) => {
-            const schritte = !!b.list && /^so |reihenfolge|schließt du/i.test(b.heading || "");
+            const schritte = !!b.list && /^so (geht|läuft)|reihenfolge|schließt du/i.test(b.heading || "");
             return (
               <section key={i} id={b.heading ? `abschnitt-${i}` : undefined}>
                 {b.heading && <h2>{b.heading}</h2>}

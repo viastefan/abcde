@@ -75,7 +75,8 @@ export default function CookieBanner() {
         <button
           type="button"
           onClick={() => choose(true)}
-          className="flex-auto whitespace-nowrap rounded-full bg-primary px-3 py-2 text-[14px] font-semibold text-white transition hover:bg-primary/85"
+          className="flex-auto whitespace-nowrap rounded-full px-3 py-2 text-[14px] font-semibold text-white transition"
+          style={{ backgroundColor: "#0a74e8" }}
         >
           {t("site.ck.all")}
         </button>
@@ -85,13 +86,6 @@ export default function CookieBanner() {
           className="ck-ruhig flex-auto whitespace-nowrap rounded-full bg-fill px-3 py-2 text-[14px] font-semibold text-ink transition hover:bg-line"
         >
           {t("site.ck.need")}
-        </button>
-        <button
-          type="button"
-          onClick={() => choose(false)}
-          className="ck-ruhig flex-auto whitespace-nowrap rounded-full bg-fill px-3 py-2 text-[14px] font-semibold text-ink transition hover:bg-line"
-        >
-          {t("site.ck.none")}
         </button>
       </div>
     </div>

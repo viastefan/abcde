@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
 import { SITE_URL } from "@/lib/siteurl";
+import { einstieg } from "@/lib/tarif";
 import { Fragen, Kopf, Mehr, Seite, Teil } from "@/components/neu/Seite";
 import Duell from "@/components/neu/Duell";
 import { Szene, type Stein } from "@/components/neu/Motive";
@@ -9,11 +10,11 @@ import { faqLd } from "@/components/site/SeitenTeile";
 
 /**
  * Vergleich (Stefan, 22.12.2026): warum Stundello für die Leitung besser ist als Zettel, Tabelle, Chatgruppe
- * und eine reine Zeiterfassung. Keine Aussagen über einzelne Anbieter, nur über Arbeitsweisen.
+ * und eine reine Zeiterfassung. Keine Aussagen über einzelne Anbieter oder Marken, nur über Arbeitsweisen (§ 6 UWG).
  * Alle Stundello-Aussagen stehen so auch auf /sicherheit, /datenschutz und der Startseite.
  */
-const TITEL = `Vergleich: besser als Zettel, Excel und Chatgruppe — ${BRAND.name}`;
-const BESCHR = "Warum Reinigungsfirmen mit Stundello besser planen als mit Stundenzetteln, Excel und Chatgruppen: Zeiten vom Objekt, sicheres Protokoll, Lohn-Export.";
+const TITEL = `Vergleich: besser als Zettel, Tabelle und Chatgruppe — ${BRAND.name}`;
+const BESCHR = "Warum Reinigungsfirmen mit Stundello besser planen als mit Stundenzetteln, Tabellen und Chatgruppen: Zeiten vom Objekt, sicheres Protokoll, Lohn-Export.";
 
 export const metadata: Metadata = {
   title: TITEL,
@@ -24,23 +25,23 @@ export const metadata: Metadata = {
 
 const ZEILEN: [string, string, string][] = [
   ["Arbeitszeit", "Wird abends aus dem Kopf nachgetragen.", "Startet am Objekt, mit Standort bei Start und Ende."],
-  ["Nachweis", "Ein Stundenzettel lässt sich nachträglich ändern.", "Jeder Eintrag hängt in einer Prüfkette. Jede Änderung bleibt sichtbar."],
-  ["Dienstplan", "Liegt in einer Tabelle. Änderungen laufen über Anrufe und Chatgruppen.", "Ein Satz an Nello, du gibst frei. Das Team sieht den Plan in der App."],
-  ["Ausfall", "Du telefonierst die Liste ab.", "Nello schlägt Ersatz vor und wartet auf dein Ja."],
+  ["Nachweis", "Ein Stundenzettel lässt sich nachträglich ändern.", "Start, Ende und Freigabe hängen in einer Prüfkette. Jede spätere Korrektur bleibt sichtbar."],
+  ["Dienstplan", "Liegt in einer Tabelle. Änderungen laufen über Anrufe und Chatgruppen.", "Ab Plus: ein Satz an Nello, du gibst frei. Das Team sieht den Plan in der App."],
+  ["Ausfall", "Du telefonierst die Liste ab.", "Ab Plus: Nello schlägt Ersatz vor und wartet auf dein Ja."],
   ["Monatsende", "Du suchst Stundenzettel zusammen und tippst sie ab.", "Stundenzettel und Lohn-Export sind vorbereitet, als PDF oder CSV."],
-  ["Kontrolle", "Fotos und Mängel liegen im privaten Chat.", "Rundgänge, Fotos und Berichte stehen beim Objekt."],
-  ["Daten", "Verteilt auf Handys, Ordner und Postfächer.", "An einem Ort, mit Zugriff nach Rollen und Download jederzeit."],
+  ["Kontrolle", "Fotos und Mängel liegen im privaten Chat.", "Kontrollen, Fotos und Berichte stehen beim Objekt."],
+  ["Daten", "Verteilt auf Handys, Ordner und Postfächer.", "In einer App, mit Zugriff nach Rollen und Download jederzeit."],
 ];
 
 /** Szene zu jeder Zeile, in derselben Reihenfolge. */
 const SZENEN: Stein["m"][] = ["schicht", "historie", "plan", "vertretung", "zettel", "rundgang", "dateien"];
 
 const FRAGEN: [string, string][] = [
-  ["Was macht Stundello besser als Stundenzettel auf Papier?", "Die Zeit startet am Objekt, mit Standort bei Start und Ende. Jeder Eintrag hängt in einer Prüfkette, sodass jede nachträgliche Änderung sichtbar bleibt. Am Monatsende sind Stundenzettel und Lohn-Export vorbereitet."],
-  ["Reicht nicht eine Excel-Tabelle für den Dienstplan?", "Eine Tabelle zeigt den Plan, verteilt ihn aber nicht. In Stundello sagst du Nello in einem Satz, was sich ändert, gibst frei, und das Team sieht den Plan in der App."],
-  ["Was unterscheidet Stundello von einer reinen Zeiterfassung?", "Stundello verbindet Zeiterfassung mit Dienstplan, Aufgaben, Rundgängen, Chat und Lohn-Export. Nello plant mit, ändert aber nichts ohne deine Bestätigung."],
-  ["Kann ich meine Daten aus der alten App mitnehmen?", "Ja. Team, Objekte und Pläne lassen sich aus der alten App oder aus Excel einlesen."],
-  ["Was kostet der Einstieg?", "Der Einstieg ist kostenlos und ohne Demo-Termin möglich. Berechnet wird nur, wer im Einsatz arbeitet."],
+  ["Was macht Stundello besser als Stundenzettel auf Papier?", "Die Zeit startet am Objekt, mit Standort bei Start und Ende. Start, Ende und Freigabe hängen in einer Prüfkette, jede spätere Korrektur bleibt sichtbar. Am Monatsende sind Stundenzettel und Lohn-Export vorbereitet."],
+  ["Reicht nicht eine Tabelle für den Dienstplan?", "Ab Plus sagst du Nello in einem Satz, was sich ändert, gibst frei, und das Team sieht den Plan in der App."],
+  ["Was unterscheidet Stundello von einer reinen Zeiterfassung?", "Stundello verbindet Zeiterfassung mit Dienstplan, Aufgaben, Rundgängen, Chat und Lohn-Export."],
+  ["Kann ich meine Daten aus der alten App mitnehmen?", "Ja. Team, Objekte und Pläne liest du aus Screenshots oder einem Export ein."],
+  ["Was kostet der Einstieg?", `Nichts. Free ist kostenlos und läuft nicht ab. Plus gibt es ab ${einstieg("team")} € netto im Monat.`],
 ];
 
 const jsonLd = [
@@ -51,9 +52,9 @@ const jsonLd = [
 export default function VergleichPage() {
   return (
     <Seite ld={jsonLd}>
-      <Kopf h1="Besser als Zettel," grau="Excel und Chatgruppe." satz="Für die Leitung im Reinigungsbetrieb: was im Alltag bisher hakt und wie Stundello es löst." tasten={[["/register?von=vergleich", "Kostenlos starten"], ["/wechsel", "Wechsel zu Stundello"]]}><Schieber /></Kopf>
+      <Kopf h1="Besser als Zettel," grau="Tabelle und Chatgruppe." satz="Für die Leitung im Reinigungsbetrieb: was im Alltag bisher hakt und wie Stundello es löst." tasten={[["/register?von=vergleich", "Kostenlos starten"], ["/wechsel", "Wechsel zu Stundello"]]}><Schieber /></Kopf>
       <Teil h="Sieben Punkte," hell="Punkt für Punkt." grau>
-        <Duell alt="Bisher" neu="Mit Stundello" runden={ZEILEN.map(([h, alt, neu], i) => ({ h, alt, neu, szene: <Szene m={SZENEN[i]} /> }))} />
+        <Duell alt="Bisher" neu="Mit Stundello" runden={ZEILEN.map(([h, alt, neu], i) => ({ h, alt, neu, szene: <Szene m={SZENEN[i]} lang="de" /> }))} />
         <Mehr links={[["/sicherheit", "Sicherheit und Garantie"], ["/daten", "Wo deine Daten liegen"], ["/preise", "Preise"]]} />
       </Teil>
       <Fragen h="Häufige Fragen zum Vergleich." fragen={FRAGEN} />

@@ -54,7 +54,7 @@ export default async function PreisePage() {
       <Teil h={tx("rH")} grau>
         <Karten spalten={2} karten={[
           { z: "team", h: tx("r1h"), p: tx("r1") },
-          { z: "geld", h: tx("r2h", { n: STAFFEL_AB }), p: tx("r2", { n: STAFFEL_AB, a: euro(TEAM_STAFFEL_EUR), b: euro(ULTRA_STAFFEL_EUR) }) },
+          { z: "geld", h: tx("r2h", { n: STAFFEL_AB }), p: tx("r2", { v: STAFFEL_AB - 1, a: euro(TEAM_STAFFEL_EUR), b: euro(ULTRA_STAFFEL_EUR) }) },
           { z: "kalender", h: tx("r3h"), p: tx("r3", { a: euro(einstieg("team")), b: euro(einstieg("ultra")), m: JAHR_BEZAHLTE_MONATE }) },
           { z: "wunsch", h: w.h, p: `${w.p} ${euro(GARANTIE_EUR)} ${w.einmal}.`, href: "/garantie" },
         ]} />

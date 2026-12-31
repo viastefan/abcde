@@ -15,7 +15,7 @@ const reihe = (l: string[]) => (l.length < 2 ? l.join("") : `${l.slice(0, -1).jo
 
 export function stadtMeta(s: Stadt): Metadata {
   const title = `Reinigungs-App für ${s.name}: Zeiterfassung und Dienstplan | Stundello`;
-  const description = `App für Reinigungsfirmen in ${s.name}: Zeiten am Objekt erfassen, Touren planen, Nachweise mit Foto. Mit Feiertagen ${YEAR} und Tipps für ${reihe(s.teile.slice(0, 3))}.`;
+  const description = `App für Reinigungsfirmen in ${s.name}: Zeiten am Objekt erfassen, Einsätze planen, Nachweise mit Foto. Mit Feiertagen ${YEAR} und Tipps für ${reihe(s.teile.slice(0, 3))}.`;
   return { title, description, alternates: { canonical: `/blog/${stadtSlug(s)}` }, openGraph: { title, description, images: [stadtBild(s)], type: "article" } };
 }
 
@@ -35,9 +35,8 @@ export default function StadtSeite({ s }: { s: Stadt }) {
   const url = `${SITE_URL}/blog/${stadtSlug(s)}`;
   const nah = [...STAEDTE.filter((x) => x !== s && x.region.country === s.region.country && x.region.state === s.region.state), ...STAEDTE.filter((x) => x !== s && x.region.country === s.region.country && x.region.state !== s.region.state)].slice(0, 6);
   const fragen = [
-    { q: `Welche App eignet sich für eine Reinigungsfirma in ${s.name}?`, a: `Stundello ist für Reinigungsbetriebe gebaut: Das Team startet die Schicht am Objekt mit einem Klick, hakt Räume ab und hält das Ergebnis mit Foto fest. Die Leitung plant Touren, gibt Zeiten frei und schickt Berichte an Kunden. Die App läuft auf dem iPhone, auf Android und am Computer.` },
+    { q: `Welche App eignet sich für eine Reinigungsfirma in ${s.name}?`, a: `Stundello ist für Reinigungsbetriebe gebaut: Das Team startet die Schicht am Objekt, hakt Räume ab und hält das Ergebnis mit Foto fest. Die Leitung plant Einsätze, gibt Zeiten frei und schickt Berichte an Kunden. Stundello läuft im Browser auf iPhone und Android und als App am Computer.` },
     { q: `Ist Stundello eine Reinigungsfirma in ${s.name}?`, a: `Nein. Stundello ist die Software, mit der Reinigungsfirmen arbeiten.${MARKT_WEBSITE ? " Wer selbst Aufträge annehmen oder vergeben möchte, findet auf dem Marktplatz von Stundello Anfragen nach Ort." : ""}` },
-    { q: `Wie viele Feiertage gibt es ${YEAR} in ${s.name}?`, a: `${YEAR} sind es ${tage.length} gesetzliche Feiertage, davon fallen ${werk} auf Montag bis Freitag. Stundello trägt die Feiertage für ${land} automatisch in den Dienstplan ein.` },
   ];
   const ld = [
     { "@context": "https://schema.org", "@type": "Article", headline: `Reinigungs-App für ${s.name}`, description: s.eigen, image: `${SITE_URL}${stadtBild(s)}`, datePublished: "2026-12-16", mainEntityOfPage: url, author: { "@type": "Organization", name: "Stundello", url: SITE_URL }, about: { "@type": "City", name: s.name } },
@@ -48,7 +47,7 @@ export default function StadtSeite({ s }: { s: Stadt }) {
   const kapitel = [["besonders", `Was ${s.name} besonders macht`], ["objekte", "Was hier gereinigt wird"], ["feiertage", `Feiertage ${YEAR}`], ["pausen", "Pausen und Ruhezeit"], ["hilfe", "Wer vor Ort hilft"], ["fragen", "Häufige Fragen"]].map(([id, h]) => ({ id, h }));
   return (
     <Seite ld={ld}>
-      <Kopf h1={<>Reinigungs‑App für {s.name}.</>} satz={<>Zeiten, Dienstplan und Nachweise an einem Ort. Stundello ist eine App für Reinigungsfirmen in {s.name}. Das Team erfasst seine Zeit direkt am Objekt, die Leitung plant Touren von {s.teile[0]} bis {s.teile[s.teile.length - 1]} und der Kunde bekommt einen Bericht mit Fotos.</>} tasten={[["/demo-start", "Neu testen"], ["/preise", "Preise ansehen"]]}><Bild src={stadtBild(s)} name={s.slug} gross /><p className={l.unterbild}>Reinigung im Objekt, Symbolbild. {land === s.name ? countryName(s.region.country) : land}, Stand 16. Dezember 2026.</p></Kopf>
+      <Kopf h1={<>Reinigungs‑App für {s.name}.</>} satz={<>Zeiten, Dienstplan und Nachweise an einem Ort. Stundello ist eine App für Reinigungsfirmen in {s.name}. Das Team erfasst seine Zeit direkt am Objekt, die Leitung plant Einsätze von {s.teile[0]} bis {s.teile[s.teile.length - 1]} und der Kunde bekommt einen Bericht mit Fotos.</>} tasten={[["/demo-start", "Neu testen"], ["/preise", "Preise ansehen"]]}><Bild src={stadtBild(s)} name={s.slug} gross /><p className={l.unterbild}>Reinigung im Objekt, Symbolbild. {land === s.name ? countryName(s.region.country) : land}, Stand 31. Dezember 2026.</p></Kopf>
       <section className={n.text}>
         <Lesen kapitel={kapitel}>
           <section id="besonders"><h2>Was {s.name} besonders macht</h2><p>{s.eigen}</p><p className={l.rat}><b>Unser Rat:</b> {s.tipp}</p></section>
@@ -58,10 +57,10 @@ export default function StadtSeite({ s }: { s: Stadt }) {
             <p>{tage.length} gesetzliche Feiertage, {werk} davon fallen auf Montag bis Freitag.</p>
             <ul className={l.tage}>{tage.map(([d, n]) => <li key={d + n}><b>{n}</b><span>{day(d)}</span></li>)}</ul>
           </section>
-          <section id="pausen"><h2>Pausen und Ruhezeit</h2><p>In {COUNTRIES.find((x) => x.id === s.region.country)!.id === "CH" ? "der Schweiz" : countryName(s.region.country)} gilt das {regel.law}. Zwischen zwei Schichten liegen mindestens {regel.restHours} Stunden Ruhe. Stundello warnt, bevor ein Plan dagegen verstößt.</p><ul>{pausen.map((p) => <li key={p}>{p}</li>)}</ul></section>
-          <section id="hilfe"><h2>Wer vor Ort hilft</h2><p>{s.kammer ? `Für Fragen zu Anmeldung, Ausbildung und Betrieb ist in ${s.name} die ${s.kammer} zuständig.` : `In der Deutschschweiz gilt für viele Betriebe der Gesamtarbeitsvertrag der Reinigungsbranche. Auskunft in ${s.name} geben die Gemeinde und die Ausgleichskasse.`}</p></section>
+          <section id="pausen"><h2>Pausen und Ruhezeit</h2><p>In {COUNTRIES.find((x) => x.id === s.region.country)!.id === "CH" ? "der Schweiz" : countryName(s.region.country)} gilt das {regel.law}. Zwischen zwei Schichten liegen mindestens {regel.restHours} Stunden Ruhe. Stundello prüft das, wenn du einen Einsatz verschiebst oder mit Nello planst.</p><ul>{pausen.map((p) => <li key={p}>{p}</li>)}</ul></section>
+          <section id="hilfe"><h2>Wer vor Ort hilft</h2><p>{s.kammer ? `Für Fragen zu Anmeldung, Ausbildung und Betrieb ist in ${s.name} die ${s.kammer} zuständig.` : `Fragen zu Anmeldung und Sozialversicherung beantworten in ${s.name} die Gemeinde und die Ausgleichskasse. In der Deutschschweiz gilt für viele Betriebe außerdem der Gesamtarbeitsvertrag der Reinigungsbranche.`}</p></section>
           {fragen.map((f, i) => <section key={f.q} id={i === 0 ? "fragen" : undefined}><h2>{f.q}</h2><p>{f.a}</p></section>)}
-          <p className={l.hinweis}>Stand 16. Dezember 2026. Das ist eine Orientierung und ersetzt keine Rechtsberatung.</p>
+          <p className={l.hinweis}>Stand 31. Dezember 2026. Das ist eine Orientierung und ersetzt keine Rechtsberatung.</p>
         </Lesen>
       </section>
       <Teil h="Auch in diesen Städten" grau><Mehr links={[...nah.map((x) => [`/blog/${stadtSlug(x)}`, x.name] as [string, string]), ["/blog#staedte", "Alle Städte"]]} /></Teil>

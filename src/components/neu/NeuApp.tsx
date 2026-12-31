@@ -143,7 +143,7 @@ export default function NeuApp({ t, locale, form }: { t: AppTexte; locale: strin
       <div className={a.inhalt}>
         {ansicht === "heute" && (
           <div className={a.blatt} key="heute">
-            <h2>{t.gruss} <span>{t.gruss2}</span></h2>
+            <p className={a.titel}>{t.gruss} <span>{t.gruss2}</span></p>
             <p className={a.chips} aria-hidden>{([[t.rundgang], [t.nachtragen], [t.abwesend, "1"], [t.material], [t.aufgaben, "4"]] as [string, string?][]).map(([w, n]) => <span key={w}>{w}{n && <i>{n}</i>}</span>)}</p>
             <div className={a.zwei}>
               <section className={a.karte}>
@@ -202,7 +202,7 @@ export default function NeuApp({ t, locale, form }: { t: AppTexte; locale: strin
 
         {ansicht === "plan" && (
           <div className={a.blatt} key="plan">
-            <h2>{t.plan} <span>{tag(0).toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: "UTC" })} – {tag(6).toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: "UTC" })}</span></h2>
+            <p className={a.titel}>{t.plan} <span>{tag(0).toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: "UTC" })} – {tag(6).toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: "UTC" })}</span></p>
             <section className={`${a.karte} ${a.woche}`}>
               <div className={a.tage}><span />{[0, 1, 2, 3, 4, 5, 6].map((d) => <span key={d} data-heute={d === 0 ? "" : undefined}>{kurz(d)}<b>{tag(d).getUTCDate()}</b></span>)}</div>
               {LEUTE.map(([name], p) => (
@@ -221,7 +221,7 @@ export default function NeuApp({ t, locale, form }: { t: AppTexte; locale: strin
 
         {ansicht === "team" && (
           <div className={a.blatt} key="team">
-            <h2>{t.team} <span>{LEUTE.length}</span></h2>
+            <p className={a.titel}>{t.team} <span>{LEUTE.length}</span></p>
             <div className={a.wahl} role="group">{[t.alle, t.einsatz].map((x, i) => <button type="button" key={x} aria-pressed={einsatz === Boolean(i)} onClick={() => setEinsatz(Boolean(i))}>{x}</button>)}</div>
             <section className={`${a.karte} ${a.leute}`}>
               <div className={a.spalten}><span>{t.person}</span><span>{t.heute}</span><span>{t.status}</span></div>
@@ -234,7 +234,7 @@ export default function NeuApp({ t, locale, form }: { t: AppTexte; locale: strin
 
         {ansicht === "objekte" && (
           <div className={a.blatt} key="objekte">
-            <h2>{t.objekte} <span>{ORTE.length}</span></h2>
+            <p className={a.titel}>{t.objekte} <span>{ORTE.length}</span></p>
             <div className={a.wahl} role="group">{[t.alle, t.praxis, t.buero, t.kita].map((x, i) => <button type="button" key={x} aria-pressed={art === i - 1} onClick={() => setArt(i - 1)}>{x}</button>)}</div>
             <div className={a.orte}>
               {ORTE.map(([name, k], i) => (art >= 0 && art !== i ? null : (

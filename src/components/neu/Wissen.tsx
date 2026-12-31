@@ -12,7 +12,7 @@ export type Karte = { slug: string; title: string; text: string; img: string; ta
 /** Beiträge, in denen es um eine Zahl geht, zeigen genau diese Zahl. Alle anderen zeigen ihr Bild: die App als Telefon oder das Foto. */
 const ZAHL: Record<string, string> = {
   "minijob-grenze-2027": "633 €", "arbeitszeitnachweis-gebaeudereinigung": "7 Tage", "mindestlohn-gebaeudereinigung-2027": "14,60 €",
-  "pausen-und-ruhezeiten": "30 Min.", "reinigungsfirma-gruenden": "10", "vier-farben-system": "4",
+  "pausen-und-ruhezeiten": "30 Min.", "vier-farben-system": "4",
 };
 const FARBEN = ["#e2463c", "#f4bd2f", "#1f7af0", "#2fa866"];
 /** Das Titelblatt steht auf dem unteren Rand der Karte. */

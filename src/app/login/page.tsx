@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import MobileGate from "@/components/MobileGate";
+import NeuTor from "@/components/neu/NeuTor";
 import { mobileGate } from "@/lib/mobile-gate";
 import NeuLogin from "@/components/neu/NeuLogin";
 import { isInviteToken } from "@/lib/invites";
@@ -20,7 +20,7 @@ export default async function LoginPage({
   const { oauth, invite, id, fehler } = await searchParams;
   // Eingeladene kommen immer durch, sonst zuerst zur App.
   const gate = invite || oauth || fehler ? null : await mobileGate({});
-  if (gate) return <MobileGate {...gate} />;
+  if (gate) return <NeuTor {...gate} />;
   return (
     <NeuLogin
       mode="login"

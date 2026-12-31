@@ -24,8 +24,8 @@
 }
 @media (prefers-reduced-motion: reduce) { .nahe > i { animation: none !important; } }
 
-/* Fenster am Rechner und Telefon davor */
-.davor { position: absolute; left: clamp(26px, 5vw, 84px); top: clamp(120px, 15vw, 230px); width: clamp(190px, 19vw, 290px); font-size: 16px; } .davor > span { width: 100%; }
+/* Fenster am Rechner und Telefon davor: Es verdeckt die Wörter der Seitenleiste ganz, „Heute“ bleibt darüber frei. */
+.davor { position: absolute; left: clamp(50px, 6.8vw, 109px); top: clamp(136px, 16.8vw, 262px); width: clamp(190px, 19vw, 290px); font-size: 16px; } .davor > span { width: 100%; }
 .geraete > [role=group] { left: clamp(120px, 15vw, 230px); }
 @media (max-width: 820px) { .davor { left: 18px; top: 150px; width: 178px; } .geraete > [role=group] { left: 74px; } }
 /* Kasten im Kasten (Stefan, 31.12.2026: „bei allen Containern das Margin verringern, die Texte darüber bleiben eingeschoben"): ringsum 6px, die Ecke innen ist um 6px kleiner als außen. */

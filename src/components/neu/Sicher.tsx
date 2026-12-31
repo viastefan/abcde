@@ -1,31 +1,29 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
-import { GARANTIE_PARAGRAPHEN } from "@/components/Garantie";
 import { SFlach } from "@/components/Logo";
 import g from "./seite.module.css";
 import s from "./sicher.module.css";
 
 /** Die Garantie als Urkunde: ein weißes Blatt, vier Klauseln zum Aufklappen (Stefan, 31.12.2026: „weniger Inhalt"), oben rechts das Siegel, das sich zuzieht. */
-export function Urkunde() {
+export function Urkunde({ h, klauseln }: { h: string; klauseln: { nr: string; title: string; text: string }[] }) {
   return (
     <article className={s.urkunde}>
-      <h3>Dein Arbeitsprotokoll ist fälschungssicher.</h3>
-      <div>{GARANTIE_PARAGRAPHEN.map((x) => <details key={x.nr}><summary><h4><span>{x.nr}</span> {x.title}</h4><i aria-hidden /></summary><p>{x.text}</p></details>)}</div>
+      <h3>{h}</h3>
+      <div>{klauseln.map((x) => <details key={x.nr}><summary><h4><span>{x.nr}</span> {x.title}</h4><i aria-hidden /></summary><p>{x.text}</p></details>)}</div>
       <i className={s.siegel} aria-hidden><svg viewBox="0 0 120 120" fill="none"><circle cx="60" cy="60" r="60" /><circle data-lauf pathLength={1} cx="60" cy="60" r="30" transform="rotate(-90 60 60)" /></svg><SFlach /></i>
     </article>
   );
 }
 
 /** „Wo deine Daten liegen", klein auf der Sicherheitsseite: Ort groß, Kreise, die von ihm ausgehen, drei Tatsachen, ein Weg zur ganzen Liste. */
-export function DatenKlein() {
+export type DatenText = { ort: string; hier: string; fakten: [h: string, p: string][]; alle: string };
+export function DatenKlein({ x }: { x: DatenText }) {
   return (
     <div className={s.klein} id="daten">
-      <div className={s.ort}><h2>Frankfurt am Main.</h2><p>Hier liegen deine Daten und Dateien.</p><i aria-hidden><u /><u /><u /></i></div>
+      <div className={s.ort}><h2>{x.ort}</h2><p>{x.hier}</p><i aria-hidden><u /><u /><u /></i></div>
       <div className={s.fakten}>
-        <p><b>Keine Werbung.</b>Wir verkaufen nichts und nutzen deine Daten nicht für Werbung.</p>
-        <p><b>Die KI fragt vorher.</b>Ohne deine Erlaubnis geht nichts an ein Sprachmodell.</p>
-        <p><b>Du nimmst alles mit.</b>Als PDF oder CSV, oder du löschst dein Konto selbst.</p>
-        <Link prefetch={false} href="/daten" className={g.zweite}>Alle Dienstleister ansehen</Link>
+        {x.fakten.map(([h, p]) => <p key={h}><b>{h}</b>{p}</p>)}
+        <Link prefetch={false} href="/daten" className={g.zweite}>{x.alle}</Link>
       </div>
     </div>
   );
