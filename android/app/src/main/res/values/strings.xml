@@ -735,4 +735,5 @@
     <string name="nm_risk">Risiko</string>
     <string name="inbox_red">%1$d ganz wichtig</string>
     <string name="inbox_yellow">%1$d dringend</string>
+    <string name="plan_with">Mit %1$s</string>
 </resources>

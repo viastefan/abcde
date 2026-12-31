@@ -127,6 +127,8 @@ enum Szenen {
             // Monat einer Kraft: allein, zu zweit, zu dritt, volle und halbe Stunden, vergangen und kommend.
             s.planAsMonth = true
             plan = [spaeter(-9, praxis, "08:00", "11:00"), spaeter(-7, buero, "07:30", "10:00"), spaeter(-3, praxis, "14:00", "18:00"), spaeter(0, praxis, "08:00", "11:00"), spaeter(1, kita, "06:00", "09:30"), spaeter(4, praxis, "08:00", "11:00")]
+        case 111: plan = [spaeter(0, praxis, "08:00", "11:00")]
+        case 112: plan = [spaeter(0, praxis, "08:00", "11:00")]; schichten = [laeuft(praxis, seit: 84)]
         case 109: plan = [spaeter(0, praxis, "23:00", "23:59")]
         case 18:
             plan = [heute("a", praxis, -420, -210)]; schichten = [fertig("x", praxis, -420, -210)]

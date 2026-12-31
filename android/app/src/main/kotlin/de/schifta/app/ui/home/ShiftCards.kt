@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.dp
 import de.schifta.app.R
 import de.schifta.app.core.Fmt
 import de.schifta.app.core.JobSite
+import de.schifta.app.core.CrewFace
 import de.schifta.app.core.ScheduleEntry
 import de.schifta.app.core.ServerClock
 import de.schifta.app.core.Shift
@@ -265,7 +266,7 @@ fun ScheduleEntry.span(): String =
 
 /** Ein Einsatz: links Tag oder Bild, Name einzeilig, die Zeit darunter (wie `DayTile`-Zeile auf dem iPhone). [onStart]: startet genau diesen Einsatz, [onOpen]: holt ihn in die große Karte. */
 @Composable
-fun PlanCard(entry: ScheduleEntry, onStart: (() -> Unit)? = null, onOpen: (() -> Unit)? = null, plate: Color = Schifta.colors.card, who: String? = null, photo: String? = null, day: Boolean = false) {
+fun PlanCard(entry: ScheduleEntry, onStart: (() -> Unit)? = null, onOpen: (() -> Unit)? = null, plate: Color = Schifta.colors.card, who: String? = null, photo: String? = null, crew: List<CrewFace> = emptyList(), day: Boolean = false) {
     val c = Schifta.colors
     val inner = if (plate == c.fill) c.card else c.fill
     Column(
@@ -297,6 +298,14 @@ fun PlanCard(entry: ScheduleEntry, onStart: (() -> Unit)? = null, onOpen: (() ->
                 Avatar(who, size = 26.dp, photo = photo)
                 Spacer(Modifier.width(9.dp))
                 Text(who, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        // Mit wem ich dort bin (Stefan, 31.12.2026, 12:06).
+        if (crew.isNotEmpty()) {
+            Row(Modifier.padding(top = 10.dp, start = 6.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) { crew.take(3).forEach { Avatar(it.name.ifBlank { it.email }, size = 26.dp, photo = it.avatarUrl) } }
+                Spacer(Modifier.width(9.dp))
+                Text(stringResource(R.string.plan_with, crew.joinToString(", ") { it.name.ifBlank { it.email }.substringBefore(' ') }), style = MaterialTheme.typography.bodyMedium, color = c.soft)
             }
         }
         entry.note?.takeIf { it.isNotBlank() }?.let {

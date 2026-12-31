@@ -209,9 +209,13 @@ data class ScheduleEntry(
     val note: String? = null,
     val assignedBy: String? = null,
     val createdAt: String? = null,
+    /** Wer am selben Einsatz mitarbeitet; nur auf Nachfrage des Kalenders dabei. */
+    val crew: List<CrewFace> = emptyList(),
 ) {
     val place: String get() = (label?.takeIf { it.isNotBlank() } ?: title).trim()
 }
+
+@Serializable data class CrewFace(val name: String = "", val email: String = "", val avatarUrl: String? = null)
 
 /** GET /api/admin/calendar: Pläne und erledigte Schichten des ganzen Teams (nur Leitung). */
 @Serializable data class TeamPlan(val members: List<TeamPlanMember> = emptyList())

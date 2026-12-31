@@ -326,6 +326,10 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
     /** Höchstens 62 Tage auf einmal. */
     suspend fun teamPlan(from: String, to: String): List<TeamPlanMember> = call(TeamPlan.serializer(), "GET", "api/admin/calendar", query = mapOf("from" to from, "to" to to)).members
 
+    /** Einsatz-Id zu den Kollegen, die mit dabei sind (gleicher Tag, gleiches Objekt). */
+    suspend fun scheduleCrew(): Map<String, List<CrewFace>> =
+        call(ScheduleResponse.serializer(), "GET", "api/schedule", query = mapOf("crew" to "1")).entries.filter { it.crew.isNotEmpty() }.associate { it.id to it.crew }
+
     suspend fun schedule(): List<ScheduleEntry> = call(ScheduleResponse.serializer(), "GET", "api/schedule").entries
 
     /** Der Satz oben auf „Heute", nur auf Deutsch. */

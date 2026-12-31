@@ -153,6 +153,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         return runCatching { api.teamPlan(from, to) }.getOrNull()?.also { kept["$from/$to"] = it }
     }
 
+    /** Wer mit mir zusammen eingeteilt ist; leer, wenn der Abruf scheitert. */
+    suspend fun crews(): Map<String, List<de.schifta.app.core.CrewFace>> = runCatching { api.scheduleCrew() }.getOrDefault(emptyMap())
+
     /** Zuletzt geladener Team-Plan, damit der Plan sofort das ganze Team zeigt. */
     private var keptPlans = java.util.concurrent.ConcurrentHashMap<String, List<de.schifta.app.core.TeamPlanMember>>()
     fun keptTeamPlan(from: String, to: String): List<de.schifta.app.core.TeamPlanMember>? = keptPlans["$from/$to"]

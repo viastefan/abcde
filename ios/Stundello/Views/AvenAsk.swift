@@ -56,6 +56,8 @@ struct AvenAskSheet: View {
         var done: KiEntry? = nil
         /// Der Tarif reicht nicht: ab welchem es geht. Darunter stehen die Karten zum Buchen.
         var plan: String? = nil
+        /// Karte zur eigenen Schicht: starten, Pause, beenden.
+        var shift: ShiftWish? = nil
     }
 
     struct Step: Equatable { let label: String; let warnings: [String]; var tool: String? = nil }
@@ -212,6 +214,7 @@ struct AvenAskSheet: View {
         .onChange(of: messages) { _, m in if sample.isEmpty { History.save(m, state.me?.email) } }
         .onChange(of: picks) { _, p in if !p.isEmpty { Task { await addPhotos(p) } } }
         .notice($state.notice)
+        .locationBlockAlert(state)
         .onDisappear { job?.cancel() }
         .task(id: state.livePulse) { await ki.load(state); backFromKi() }
         .onChange(of: ki.linked) { _, l in if let v = via, !l.contains(v) { via = nil } }
@@ -513,8 +516,11 @@ struct AvenAskSheet: View {
                 if let need = m.plan, sellsHere, m.id == messages.last(where: { $0.plan != nil })?.id, !Self.covers(plan, need) {
                     PlanChatCards(need: need) { got in goOn(after: m, got) }.padding(.top, 6)
                 }
+                if let w = m.shift, w.day == Fmt.dayKey(Date()), m.id == messages.last(where: { $0.shift != nil })?.id {
+                    NelloShiftCard(wish: w) { dismiss() }.padding(.top, 4)
+                }
                 if let steps = m.saw, !steps.isEmpty { NelloLooked(steps: steps) }
-                if !mine, m.done == nil, m.retry == nil, m.plan == nil, m.id == messages.last?.id, !thinking, pending == nil, let q = messages.dropLast().last, q.role == "user" {
+                if !mine, m.done == nil, m.retry == nil, m.plan == nil, m.shift == nil, m.id == messages.last?.id, !thinking, pending == nil, let q = messages.dropLast().last, q.role == "user" {
                     NelloAnswerBar(question: q.text, answer: m.text, again: q.photos == 0 ? { send(q.text) } : nil)
                 }
                 if let q = m.retry {
@@ -534,8 +540,8 @@ struct AvenAskSheet: View {
         .transition(.opacity.combined(with: .move(edge: .bottom)))
     }
 
-    private func say(_ text: String, retry: String? = nil, show: NelloShow? = nil, intro: String? = nil, saw: [String]? = nil, plan: String? = nil) {
-        let m = Msg(role: "assistant", text: text, retry: retry, show: show, intro: intro, saw: saw, plan: plan)
+    private func say(_ text: String, retry: String? = nil, show: NelloShow? = nil, intro: String? = nil, saw: [String]? = nil, plan: String? = nil, shift: ShiftWish? = nil) {
+        let m = Msg(role: "assistant", text: text, retry: retry, show: show, intro: intro, saw: saw, plan: plan, shift: shift)
         fresh = m.id
         withAnimation(.schifta) { messages.append(m) }
         if retry == nil { Haptics.tick(0.6) } else { Haptics.notify(.warning) }
@@ -675,6 +681,13 @@ struct AvenAskSheet: View {
             input = ""
             withAnimation(.schifta) { messages.append(Msg(role: "user", text: text, photos: 0)) }
             confirm(p, ok: ok)
+            return
+        }
+        // Die eigene Schicht: Karte zum Antippen, sofort und ohne Server.
+        if images.isEmpty, state.lens != .client, let w = ShiftWish.read(text, state) {
+            input = ""
+            withAnimation(.schifta) { messages.append(Msg(role: "user", text: text)) }
+            say(w.words(state), shift: w)
             return
         }
         if let b = KiBrand.of(via), images.isEmpty { sendTo(b, text); return }

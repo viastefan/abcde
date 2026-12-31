@@ -734,4 +734,5 @@
     <string name="nm_risk">Risk</string>
     <string name="inbox_red">%1$d critical</string>
     <string name="inbox_yellow">%1$d urgent</string>
+    <string name="plan_with">With %1$s</string>
 </resources>

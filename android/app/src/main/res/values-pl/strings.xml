@@ -750,4 +750,5 @@
     <string name="nm_risk">Ryzyko</string>
     <string name="inbox_red">Pilne: %1$d</string>
     <string name="inbox_yellow">Ważne: %1$d</string>
+    <string name="plan_with">Z: %1$s</string>
 </resources>

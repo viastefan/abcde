@@ -60,9 +60,11 @@ import de.schifta.app.ui.theme.cardGround
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.schifta.app.core.CrewFace
 import de.schifta.app.core.ScheduleEntry
 import de.schifta.app.core.TeamPlanMember
 import de.schifta.app.ui.components.Avatar
@@ -112,6 +114,9 @@ fun PlanScreen(vm: MainViewModel, isLead: Boolean = false, plus: (@Composable ()
         vm.keptTeamPlan(from, to)?.let { team = it }
         vm.teamPlan(from, to)?.let { team = it }
     }
+    // Sicht der Kraft: wer am selben Einsatz mit dabei ist (Stefan, 31.12.2026, 12:06).
+    var crews by remember { mutableStateOf(emptyMap<String, List<CrewFace>>()) }
+    if (!isLead) LaunchedEffect(own) { vm.crews().let { if (it.isNotEmpty()) crews = it } }
     val photos = overview?.members.orEmpty().associate { it.email.lowercase() to it.avatarUrl }
     val shownTeam = if (who == null) team else team.filter { it.email.equals(who, ignoreCase = true) }
 
@@ -123,7 +128,7 @@ fun PlanScreen(vm: MainViewModel, isLead: Boolean = false, plus: (@Composable ()
         val marks = HashMap<String, DayMark>()
         shownTeam.forEach { m -> m.shifts.forEach { s -> if (s.status == "done" && s.date != null) marks[s.date] = DayMark(done = true) } }
         rows.groupBy { it.first.date }.forEach { (key, list) ->
-            marks[key] = if (single) DayMark(time = list.minOf { it.first.startTime }) else DayMark(faces = list.mapNotNull { it.second }.distinctBy { it.email }.take(3).map { it.name.ifBlank { it.email } to photos[it.email.lowercase()] })
+            marks[key] = if (single) list.minBy { it.first.startTime }.first.let { e -> DayMark(time = shortTime(e.startTime, e.endTime), faces = list.flatMap { crews[it.first.id].orEmpty() }.distinctBy { it.email }.map { it.name.ifBlank { it.email } to it.avatarUrl }) } else DayMark(faces = list.mapNotNull { it.second }.distinctBy { it.email }.map { it.name.ifBlank { it.email } to photos[it.email.lowercase()] })
         }
         item(key = "head") {
             Head(Fmt.month(if (look == Look.LIST) today else day, locale), look, onLook = { look = it }, onToday = if (look != Look.LIST && day != today) ({ picked = todayKey }) else null, plus = plus)
@@ -140,7 +145,7 @@ fun PlanScreen(vm: MainViewModel, isLead: Boolean = false, plus: (@Composable ()
                 item(key = "h-$key") { SectionTitle(Fmt.parseDay(key)?.let(heading) ?: key, Modifier.padding(top = 12.dp, bottom = 2.dp)) }
                 items(entries.size, key = { "p-" + key + entries[it].id + "-" + it }) { i ->
                     val m = if (who == null) rows.firstOrNull { it.first === entries[i] }?.second else null
-                    PlanCard(entries[i], who = m?.name, photo = m?.let { photos[it.email.lowercase()] })
+                    PlanCard(entries[i], who = m?.name, photo = m?.let { photos[it.email.lowercase()] }, crew = crews[entries[i].id].orEmpty())
                 }
             }
         } else {
@@ -164,7 +169,7 @@ fun PlanScreen(vm: MainViewModel, isLead: Boolean = false, plus: (@Composable ()
             }
             items(here.size, key = { "d-" + here[it].first.id + "-" + it }) { i ->
                 val m = if (who == null) here[i].second else null
-                PlanCard(here[i].first, who = m?.name, photo = m?.let { photos[it.email.lowercase()] })
+                PlanCard(here[i].first, who = m?.name, photo = m?.let { photos[it.email.lowercase()] }, crew = crews[here[i].first.id].orEmpty())
             }
         }
     }
@@ -232,7 +237,8 @@ private fun Weeks(day: LocalDate, today: LocalDate, marks: Map<String, DayMark>,
         Letters(locale)
         HorizontalPager(state) { p ->
             val start = base.plusWeeks((p - MIDDLE_WEEK).toLong())
-            Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) { for (i in 0L..6L) DayCell(start.plusDays(i), day, today, marks, true, locale, Modifier.weight(1f), onDay) }
+            val high = weekHeight((0L..6L).map { marks[Fmt.dayKey(start.plusDays(it))] })
+            Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) { for (i in 0L..6L) DayCell(start.plusDays(i), day, today, marks, true, locale, Modifier.weight(1f).height(high), onDay) }
         }
     }
 }
@@ -255,7 +261,11 @@ private fun Months(day: LocalDate, today: LocalDate, marks: Map<String, DayMark>
             val m = base.plusMonths((p - MIDDLE_MONTH).toLong())
             val first = monday(m.atDay(1))
             Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
-                for (w in 0L..5L) Row { for (i in 0L..6L) { val d = first.plusDays(w * 7 + i); DayCell(d, day, today, marks, YearMonth.from(d) == m, locale, Modifier.weight(1f), onDay) } }
+                for (w in 0L..5L) {
+                    val week = (0L..6L).map { first.plusDays(w * 7 + it) }
+                    val high = weekHeight(week.map { if (YearMonth.from(it) == m) marks[Fmt.dayKey(it)] else null })
+                    Row { week.forEach { d -> DayCell(d, day, today, marks, YearMonth.from(d) == m, locale, Modifier.weight(1f).height(high), onDay) } }
+                }
             }
         }
     }
@@ -266,6 +276,22 @@ private fun Letters(locale: Locale) = Row(Modifier.fillMaxWidth().padding(horizo
     DayOfWeek.entries.forEach {
         Text(it.getDisplayName(TextStyle.SHORT, locale).trimEnd('.'), style = MaterialTheme.typography.bodySmall, color = Schifta.colors.faint, textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.weight(1f))
     }
+}
+
+/** Jede Woche ist so hoch, wie sie es braucht: mit Kollegen und Uhrzeit hoch, ganz leer niedrig. */
+private fun weekHeight(week: List<DayMark?>): Dp = when {
+    week.any { it?.time != null && it.faces.isNotEmpty() } -> 82.dp
+    week.any { it != null } -> 60.dp
+    else -> 48.dp
+}
+
+/** Die Zeit so kurz, dass sie mit Luft in die Spalte passt: „8–11", sonst nur der Beginn „8:30". */
+private fun shortTime(from: String, to: String?): String {
+    fun parts(t: String?) = t?.split(":")?.mapNotNull { it.toIntOrNull() }?.takeIf { it.size == 2 }
+    val a = parts(from) ?: return from
+    val b = parts(to)
+    fun word(p: List<Int>) = if (p[1] == 0) "${p[0]}" else "${p[0]}:${p[1].toString().padStart(2, '0')}"
+    return if (b != null && a[1] == 0 && b[1] == 0) word(a) + "–" + word(b) else word(a)
 }
 
 /** Das eine Zeichen eines Tages: Uhrzeit für eine Person, Gesichter fürs Team, Haken für Erledigtes. */
@@ -339,7 +365,7 @@ private fun DayCell(d: LocalDate, day: LocalDate, today: LocalDate, marks: Map<S
     val label = listOfNotNull(Fmt.dayLong(d, locale), mark?.time, mark?.faces?.joinToString(", ") { it.first }?.takeIf { it.isNotBlank() }).joinToString(", ")
     val ground = when { on -> c.buttonBg; mark?.time != null -> c.accent.copy(alpha = 0.16f); d == today && inside -> c.accent.copy(alpha = 0.12f); else -> Color.Transparent }
     Column(
-        modifier.height(60.dp).padding(2.dp).clip(RoundedCornerShape(18.dp)).background(ground)
+        modifier.padding(2.dp).clip(RoundedCornerShape(16.dp)).background(ground)
             .clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { onDay(d) }.semantics { contentDescription = label; selected = on },
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
@@ -347,15 +373,20 @@ private fun DayCell(d: LocalDate, day: LocalDate, today: LocalDate, marks: Map<S
             "${d.dayOfMonth}", style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"), maxLines = 1,
             color = when { on -> c.buttonFg; !inside -> c.faint.copy(alpha = 0.45f); d == today -> c.accent; else -> c.ink },
         )
-        Box(Modifier.height(21.dp), contentAlignment = Alignment.Center) {
-            when {
-                mark == null -> Unit
-                mark.time != null -> Text(mark.time, style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum", letterSpacing = (-0.5).sp), color = if (on) c.buttonFg else c.accent, maxLines = 1, softWrap = false)
-                mark.faces.isNotEmpty() -> Row(horizontalArrangement = Arrangement.spacedBy((-7).dp)) {
-                    mark.faces.forEachIndexed { i, f -> Box(Modifier.zIndex((3 - i).toFloat()).clip(CircleShape).background(if (on) c.buttonBg else c.card).padding(1.5.dp)) { Avatar(f.first, size = 19.dp, photo = f.second) } }
-                }
-                mark.done -> Icon(Icons.Filled.Check, contentDescription = null, tint = if (on) c.buttonFg else c.accent, modifier = Modifier.size(16.dp))
-            }
+        if (mark != null && mark.faces.isNotEmpty()) Box(Modifier.height(24.dp), contentAlignment = Alignment.Center) { Faces(mark.faces, if (on) c.buttonBg else c.card, if (on) c.buttonFg else c.ink) }
+        if (mark != null && (mark.time != null || (mark.done && mark.faces.isEmpty()))) Box(Modifier.height(20.dp), contentAlignment = Alignment.Center) {
+            if (mark.time != null) Text(mark.time, style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum", letterSpacing = (-0.5).sp), color = if (on) c.buttonFg else c.soft, maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = 3.dp))
+            else Icon(Icons.Filled.Check, contentDescription = null, tint = if (on) c.buttonFg else c.accent, modifier = Modifier.size(16.dp))
         }
+    }
+}
+
+/** Höchstens zwei runde Zeichen, damit nichts über die Spalte läuft: zwei Gesichter, oder eines und wie viele noch. */
+@Composable
+private fun Faces(faces: List<Pair<String, String?>>, edge: Color, ink: Color) = Row(horizontalArrangement = Arrangement.spacedBy((-7).dp)) {
+    val shown = if (faces.size > 2) 1 else 2
+    faces.take(shown).forEachIndexed { i, f -> Box(Modifier.zIndex((3 - i).toFloat()).clip(CircleShape).background(edge).padding(1.5.dp)) { Avatar(f.first, size = 19.dp, photo = f.second) } }
+    if (faces.size > shown) Box(Modifier.size(22.dp).clip(CircleShape).background(ink.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
+        Text("+${faces.size - shown}", style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp, letterSpacing = (-0.4).sp), color = ink, maxLines = 1)
     }
 }

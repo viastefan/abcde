@@ -6,7 +6,7 @@ import SwiftUI
 
 enum SzenenSeiten {
     static let nummern = 30...120
-    static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71, 74, 75, 101, 102, 106, 109].contains(nr) }
+    static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71, 74, 75, 101, 102, 106, 109, 111, 112].contains(nr) }
 
     @MainActor @ViewBuilder
     static func seite(_ nr: Int, _ state: AppState) -> some View {
@@ -47,6 +47,8 @@ enum SzenenSeiten {
         case 107: AvenAskSheet(sample: [.init(role: "user", text: "Lege eine Aufgabe für Lena an"), .init(role: "assistant", text: "Aufgaben anlegen geht ab Plus. Buch es gleich hier, dann lege ich los.", plan: "team")])
         case 109: AvenAskSheet()
         case 110: AvenVoiceView()
+        case 111: AvenAskSheet(sample: [.init(role: "user", text: "Ich starte jetzt hier in der Praxis"), .init(role: "assistant", text: "Alles bereit. Ein Tipp, und deine Zeit läuft.", shift: ShiftWish(kind: .start, site: "Praxis Dr. Sommer", day: Fmt.dayKey(Date())))])
+        case 112: AvenAskSheet(sample: [.init(role: "user", text: "Ich bin fertig"), .init(role: "assistant", text: "Gut gemacht. Tippe auf Beenden, wenn alles fertig ist.", shift: ShiftWish(kind: .end, site: nil, day: Fmt.dayKey(Date())))])
         case 78: AvenAskSheet(sample: Szenen.schalter("-laden") ? Array(gespraech.suffix(2)) : gespraech)
         case 79: Blatt { InviteSheet().schiftaSheet() }
         case 81: NavigationStack { RatingsNativeView() }

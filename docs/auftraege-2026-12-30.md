@@ -51,6 +51,7 @@ Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen
 
 ## D. Nello
 - [ ] D1 Mit Sprache steuern: Kugel antippen, „ich starte jetzt hier in …", daraus wird ein Chat mit Schicht-Karte, live gestartet, manchmal mit Rückfrage, immer mit Freigabe oder auf „automatisch" gestellt (28.12. 15:45).
+  - 31.12.: iPhone, im Gespräch: „Ich starte jetzt hier in der Praxis", „Pause", „Weiter", „Ich bin fertig" werden zur Schicht-Karte mit laufender Zeit (`Views/NelloShift.swift`, Szenen 111, 112). Starten und beenden tippt immer der Mensch. Offen: dasselbe beim Sprechen mit der Kugel, Android, Web.
 - [ ] D2 Für jedes Konto eigenes Gedächtnis und Verlauf, alle Szenarien üben.
 - [x] D3 Beim ersten Mal fragen „Darf Nello mitdenken?" direkt im Chat, nicht erst in den Einstellungen suchen lassen (29.12. 16:43). → steht im Code: die Karte „Darf Nello mitdenken?" kommt im Gespräch (`AvenConsentCard` in `AvenAsk`).
 - [~] D4 Fragt jemand, ob Claude oder Anthropic dahintersteckt: darauf keine Antwort. Antworten mit Karten und Bildern, Chat groß ausbauen (29.12. 16:44). → 31.12.: Nello nennt keinen Anbieter und kein Modell, sagt aber, dass ein Sprachmodell dahinter arbeitet, und gibt sich nie als Mensch aus. Als Regel ohne Modell (`rules.ts`) und in der Grundanweisung (v1.5.1). Nicht live. Offen: Antworten mit Karten und Bildern.
@@ -77,7 +78,7 @@ Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen
 - [ ] E12 „An deine Leitung": Leitung mit Profil zeigen, bei mehreren auswählen. Vertrag beim Admin besser (29.12. 18:42).
 - [x] E13 Beanstandungen: großer Knopf weg, das Plus reicht. Im Blatt Schreibfeld höher, Text darin kleiner. Knopf stand zuletzt oben (29.12. 18:43, 22:17). → gebaut 31.12. (große Taste weg, Unfall melden als ruhige Taste).
 - [x] E14 Marktplatz in Free immer ausblenden (29.12. 18:44). → 31.12.: Der Marktplatz ist in den Apps ganz aus (Schalter `marketInApp`), also auch in Free.
-- [ ] E15 Monatsplan: Zeiten in den Tagen zu eng (29.12. 18:45).
+- [x] E15 Monatsplan: Zeiten in den Tagen zu eng (29.12. 18:45).
 - [~] E16 Tipp auf einen Tag im Kalender: Termin, Einsatz oder Abwesenheit anlegen (29.12. 22:18). → 31.12.: iPhone: am gewählten Tag ein Plus mit „Einsatz planen" (Leitung) und „Abwesenheit eintragen" (alle), der Tag steht schon drin. Langes Drücken auf einen Tag plant wie bisher. „Termin" als eigene Art gibt es nicht. Ungesehen.
 - [ ] E17 Marktplatz: Putzkraft legt eigenen Stundenlohn fest. Stundenlohn-Logik auch im Konto besser (29.12. 16:45).
 - [~] E18 Kündigen-Knopf in der App. Die 30 % gehen an Apple (29.12. 12:14). → Abgleich 31.12.: iPhone hat „Plus/Ultra kündigen" in Mehr (I7). Offen: Android.

@@ -751,4 +751,5 @@
     <string name="nm_risk">Риск</string>
     <string name="inbox_red">Очень важно: %1$d</string>
     <string name="inbox_yellow">Срочно: %1$d</string>
+    <string name="plan_with">Вместе с: %1$s</string>
 </resources>
