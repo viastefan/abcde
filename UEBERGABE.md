@@ -5,6 +5,12 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., mittags (Leiste mit Uhr und Akku; auf main, NICHT live)
+
+- **Ganz oben blau, beim Scrollen weiß** (Stefan: „weiß, Liquid Glass wie der Header, nicht blau, blau nur oben, damit man den Übergang nicht sieht"). Das ersetzt die alte Regel „nie weiß". Der Kopf ist beim Scrollen am Handy weißes Glas (`#fff` oben, darunter 74 % mit Weichzeichner), die Leiste hat dasselbe Weiß. Menü offen: blau wie dessen Kopf.
+- **Ursache, warum es auf dem iPhone blau blieb** (WebKit-Quellcode, `LocalFrameView::fixedContainerEdges`, `Page::updateFixedContainerEdges`): Safari ab 26 liest die Farbe nur von festen Elementen über 10px Höhe, unser Streifen hatte 9px; und es liest nur neu, wenn ein festes Element dazukommt oder verschwindet, nie bei einem reinen Farbwechsel. Jetzt ist er 14px hoch (gemalt 9px) und wird bei jedem neuen Ton kurz aus- und eingehängt (`Leiste.tsx`).
+- **Offen:** auf Stefans iPhone ansehen, sobald es live ist. Live braucht ein neues Ja.
+
 ## Stand 31.12., vierte Runde (Gutschein, Glas, Haus, Landkarte aus Punkten, Preisfenster; LIVE)
 
 - **Live seit 31.12., vormittags** auf stundello.com (`dpl_4XmF2JQD3LTw2fKoeHECn9g8dWf4`, Commit `cde53bed`, sw v539), dritte und vierte Runde zusammen. Danach auf der echten Seite geprüft: 101 Seiten der Sitemap antworten mit 200, Handy-Menü mit echtem Antippen, Gutschein-Adresse, Umleitung vom Marktplatz, keine Laufzeitfehler. Stefans Freigabe galt für genau diesen einen Build, die Sperre ist wieder zu. Jede weitere Auslieferung braucht ein neues Ja, dann `bash scripts/live.sh --sperre-auf`. Ist das `gh`-Token ungültig, wartet das Skript 15 Minuten umsonst: dann dieselben Schritte von Hand und den Build über Vercel abwarten.
