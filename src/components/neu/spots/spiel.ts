@@ -1,0 +1,31 @@
+import * as A from "./a";
+import * as B from "./b";
+import { grund } from "./grund";
+import { DAUER, stil } from "./takt";
+import { TEXTE } from "./texte";
+import type { Bau } from "./teile";
+import s from "./spots.module.css";
+
+export type SpotName = "nello" | "schicht" | "protokoll" | "lohn" | "standort" | "wechsel" | "handy" | "preise";
+const BAU: Record<SpotName, Bau> = { ...A, ...B };
+
+/** Stellt einen Spot in ein Feld. `setzen(t)` malt den Stand bei t Sekunden, nach 15 beginnt er von vorn. */
+export function aufstellen(wurzel: HTMLElement, name: SpotName, lang: string) {
+  const el = (tag: string, k: string, wo: HTMLElement) => { const d = document.createElement(tag); d.className = k; wo.appendChild(d); return d; };
+  const farbe = el("canvas", s.farbe, wurzel) as HTMLCanvasElement, hinten = el("div", s.hinten, wurzel), raum = el("div", s.raum, wurzel);
+  let kern = el("div", s.kern, raum), hoch: boolean | null = null, szene: ReturnType<Bau> | null = null, letzte = 0;
+  const masse = () => {
+    const b = wurzel.clientWidth, h = wurzel.clientHeight; if (!b || !h) return;
+    const steht = b / h < 1.12;
+    farbe.width = b; farbe.height = h; stil(raum, "--z", (steht ? b / 600 : Math.max(b / 1000, Math.min(h / 650, b / 900))).toFixed(4));
+    if (steht !== hoch) { hoch = steht; kern.remove(); kern = el("div", s.kern, raum); hinten.innerHTML = ""; hinten.style.cssText = ""; szene = BAU[name]({ kern, hinten, x: TEXTE[lang] ?? TEXTE.de, lang, hoch }); }
+    setzen(letzte);
+  };
+  const setzen = (t: number) => {
+    letzte = t; if (!szene) return;
+    const z = ((t % DAUER) + DAUER) % DAUER; szene.setzen(z);
+    if (szene.farben && !grund(farbe, szene.farben, z)) { const [a, b, c] = szene.farben.c; farbe.style.background = `linear-gradient(120deg, ${a}, ${b} 45%, ${c})`; }
+  };
+  masse();
+  return { setzen, masse, weg() { farbe.remove(); hinten.remove(); raum.remove(); } };
+}
