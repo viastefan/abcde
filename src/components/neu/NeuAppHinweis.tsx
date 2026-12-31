@@ -11,7 +11,7 @@ export default async function NeuAppHinweis() {
   const titel = t(APPSTORE_DA ? "site.stores.title" : "site.stores.bald.title");
   const laden = [["apple", APPSTORE_DA, APPSTORE_URL, <AppleMark key="a" size={17} />], ["play", PLAY_DA, PLAY_URL, <PlayMark key="p" size={16} />]] as const;
   return (
-    <aside className={s.app} data-neu-app aria-label={titel}>
+    <aside className={s.app} data-neu-app aria-label={titel} suppressHydrationWarning>
       <span className={s.himmel} aria-hidden><img data-spaeter="/media/neu/app/handy-schicht.webp?v=6" alt="" /></span>
       <img className={s.zeichen} src="/icons/apple-touch-icon.png?v=101" alt="" width={44} height={44} />
       <b>{titel}</b>
