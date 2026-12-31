@@ -51,7 +51,7 @@ const HALTE: Halt[] = [
   { art: "marke", wort: "Stundello", dazu: "Inhabergeführt, Entwicklung und Betreuung aus einer Hand" },
 ];
 const LEUTE = [
-  { vor: "Stefan", nach: "Dirnberger", rolle: "Gründer und Inhaber,", dazu: "Konzeption und Produktentwicklung", bild: "/images/gesicht-stefan.webp" },
+  { vor: "Stefan", nach: "Dirnberger", rolle: "Gründer und Inhaber,", dazu: "Konzeption und Produkt\u00adentwicklung", bild: "/images/gesicht-stefan.webp" },
   { vor: "Ramon", nach: "Dehner", rolle: "Leitung Kundenbetreuung", dazu: "und technischer Support", bild: "/images/gesicht-ramon.webp" },
 ];
 
