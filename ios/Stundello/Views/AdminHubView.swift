@@ -31,8 +31,11 @@ struct AdminHubView: View {
                 Row(icon: "i3d-unfall", title: T("Unfall melden"), destination: AnyView(IncidentsNativeView())),
             ]),
             (T("Team und Zeit"), [
-                Row(icon: "i3d-freigabe", title: T("Zeiten"), destination: AnyView(HubTabs(key: "zeiten", tabs: [
-                    (T("Freigeben"), AnyView(ApprovalsView())), (T("Stunden"), AnyView(TimesheetView()))]))),
+                // Eine Reihe statt zwei (Stefan, 31.12.2026, 03:50: „zweimal Tabs geht nicht"): Team, eigene Zeiten und Protokolle stehen
+                // neben „Freigeben", der Stundenzettel zeigt dann keinen eigenen Umschalter mehr.
+                Row(icon: "i3d-freigabe", title: T("Zeiten"), destination: AnyView(HubTabs(key: "zeiten4", tabs: [
+                    (T("Freigeben"), AnyView(ApprovalsView())), (T("Team"), AnyView(TimesheetView(fixed: .team))),
+                    (T("Meine"), AnyView(TimesheetView(fixed: .mine))), (T("Protokolle"), AnyView(TimesheetView(fixed: .logs)))]))),
                 Row(icon: "i3d-krank", title: T("Abwesenheiten"), destination: AnyView(AbsencesView())),
                 Row(icon: "i3d-geld", title: T("Lohn"), destination: AnyView(HubTabs(key: "lohn", tabs: [
                     (T("Löhne"), AnyView(PayrollAdminView())), (T("Verdienst"), AnyView(EarningsView())),
@@ -102,22 +105,33 @@ struct HubTabs: View {
         tabs[min(at, tabs.count - 1)].1
             .id(at)
             .safeAreaInset(edge: .top, spacing: 0) {
-                // Ein Umschalter in einer Fläche, gleich breite Teile: klar anders als Filter-Marken weiter unten.
-                HStack(spacing: 4) {
-                    ForEach(Array(tabs.enumerated()), id: \.offset) { i, t in
-                        Button { Haptics.select(); withAnimation(.schifta) { at = i }; UserDefaults.standard.set(i, forKey: "hub-" + key) } label: {
-                            Text(t.0).font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.8).foregroundStyle(at == i ? Palette.ink : Palette.soft)
-                                .frame(maxWidth: .infinity, minHeight: 38)
-                                .background { if at == i { Capsule().fill(Palette.surface) } }
-                                .contentShape(Capsule())
-                        }
-                        .buttonStyle(.plain).accessibilityAddTraits(at == i ? .isSelected : [])
-                    }
-                }
-                .padding(4).background(Palette.ink.opacity(0.06), in: Capsule())
-                .padding(.horizontal, Metrics.pagePadding).padding(.vertical, 8)
-                .background(Palette.paper.opacity(0.94))
+                SegmentBar(titles: tabs.map { $0.0 }, at: Binding(get: { at }, set: { i in at = i; UserDefaults.standard.set(i, forKey: "hub-" + key) }))
+                    .padding(.horizontal, Metrics.pagePadding).padding(.vertical, 8)
             }
             .onAppear { at = min(tabs.count - 1, max(0, UserDefaults.standard.integer(forKey: "hub-" + key))) }
+    }
+}
+
+/// Der eine Umschalter der App (Stefan, 31.12.2026, 03:50): niedrig, als Liquid Glass, gleich breite Teile. Nie zwei davon
+/// untereinander; was eine zweite Reihe wäre, kommt als weiterer Teil in diese.
+struct SegmentBar: View {
+    let titles: [String]
+    @Binding var at: Int
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(Array(titles.enumerated()), id: \.offset) { i, title in
+                Button { Haptics.select(); withAnimation(.schifta) { at = i } } label: {
+                    Text(title).font(.pt(14, .semibold)).lineLimit(1).minimumScaleFactor(0.78)
+                        .foregroundStyle(at == i ? Palette.ink : Palette.soft)
+                        .padding(.horizontal, 4).frame(maxWidth: .infinity, minHeight: 30)
+                        .background { if at == i { Capsule().fill(Palette.surface).shadow(color: .black.opacity(0.07), radius: 3, y: 1) } }
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain).accessibilityAddTraits(at == i ? .isSelected : [])
+            }
+        }
+        .padding(3)
+        .modifier(GlassSurface(shape: Capsule()))
     }
 }

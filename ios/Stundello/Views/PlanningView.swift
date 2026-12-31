@@ -181,6 +181,7 @@ struct PlanningView: View {
     @State private var week = PlanningView.monday(Date())
     @State private var sheet: Pick?
     @State private var plans = false
+    @State private var cheer = 0
 
     private enum Pick: Identifiable {
         case need, rules
@@ -342,14 +343,20 @@ struct PlanningView: View {
     }
 
     private var modes: some View {
-        VStack(alignment: .leading, spacing: Metrics.headingGap) {
-            title(T("Wenn jemand ausfällt"))
-            VStack(spacing: 4) {
-                modeRow("aus", "hand.raised.fill", T("Nichts tun"), T("Du planst selbst um."), nil)
-                modeRow("vorschlag", "person.2.fill", T("Ersatz vorschlagen"), T("Nello sucht sofort, du bestätigst."), "team")
+        // Neu gesetzt (Stefan, 31.12.2026, 03:52: „geiler darstellen"): Nello fragt selbst, darunter drei eigene Karten. Die gewählte
+        // trägt den hellen Ton mit dunkler Schrift; vorher stand ihr Zeichen weiß auf Hellblau und war nicht zu sehen.
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .center, spacing: 12) {
+                NelloFigure(size: 84, cheer: cheer)
+                Text(T("Was soll ich tun, wenn jemand ausfällt?")).font(.pt(22, .heavy)).tracking(-0.5).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            VStack(spacing: 8) {
+                modeRow("aus", "hand.raised", T("Nichts tun"), T("Du planst selbst um."), nil)
+                modeRow("vorschlag", "person.2", T("Ersatz vorschlagen"), T("Nello sucht sofort, du bestätigst."), "team")
                 modeRow("auto", "arrow.triangle.2.circlepath", T("Selbst umplanen"), T("Der Plan stellt sich um, alle wissen Bescheid."), "ultra")
             }
-            .padding(6).cardGround(26).environment(\.onCard, true)
             if !m.canSet { Text(T("Das stellt die Inhaberin oder der Inhaber ein.")).font(Typo.small).foregroundStyle(Palette.soft) }
         }
     }
@@ -363,22 +370,30 @@ struct PlanningView: View {
             Haptics.select()
             let before = m.mode
             withAnimation(.schifta) { m.mode = id }
-            Task { await m.set(["sickMode": id], id); if !m.note.isEmpty { withAnimation(.schifta) { m.mode = before } } }
+            Task {
+                await m.set(["sickMode": id], id)
+                if !m.note.isEmpty { withAnimation(.schifta) { m.mode = before } } else { cheer += 1 }
+            }
         } label: {
             HStack(spacing: 14) {
-                Image(systemName: symbol).font(.fixed(18, .bold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
-                    .frame(width: 46, height: 46).background(on ? Palette.startGlyph.opacity(0.16) : Palette.fill, in: Circle())
-                VStack(alignment: .leading, spacing: 1) {
-                    HStack(spacing: 8) { Text(name).font(Typo.strong); if locked, let needs { TarifTag(tarif: needs) } }
-                    Text(sub).font(Typo.small).opacity(0.7).multilineTextAlignment(.leading)
+                Image(systemName: symbol).font(.mark(18, .semibold)).foregroundStyle(Palette.ink)
+                    .frame(width: 46, height: 46).background(on ? Palette.surface : Palette.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(sub).font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 }
-                Spacer(minLength: 0)
-                if on { Image(systemName: "checkmark").font(.fixed(17, .heavy)) }
+                Spacer(minLength: 4)
+                if locked, let needs { TarifTag(tarif: needs) } else {
+                    // Gewählt: voller Punkt. Kein Haken.
+                    Circle().strokeBorder(on ? Palette.calm : Palette.ink.opacity(0.22), lineWidth: on ? 7 : 2).frame(width: 22, height: 22)
+                }
             }
-            .foregroundStyle(on ? Palette.pickedInk : Palette.ink)
-            .padding(.leading, 12).padding(.trailing, 20).padding(.vertical, 12)
-            .background(on ? Palette.picked : .clear, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
+            .padding(.leading, 12).padding(.trailing, 16).padding(.vertical, 12)
+            .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
+            .background {
+                if on { RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Palette.picked) } else { Color.clear.cardGround(24) }
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         }
         .buttonStyle(PressStyle()).disabled(!m.canSet || !m.busy.isEmpty).accessibilityAddTraits(on ? .isSelected : [])
     }

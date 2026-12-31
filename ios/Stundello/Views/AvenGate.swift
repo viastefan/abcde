@@ -144,3 +144,27 @@ struct NelloHint: View {
         .buttonStyle(PressStyle())
     }
 }
+
+/// Ruhige Taste mit Nellos Kugel für Wege, bei denen Nello mithilft: statt einer blauen Taste auf leeren Seiten
+/// (Stefan, 31.12.2026, 03:49: „hier auch Logik mit Nello drin statt blauem Button").
+struct NelloKey: View {
+    let title: String
+    var symbol = "chevron.right"
+    let go: () -> Void
+
+    var body: some View {
+        Button { Haptics.tap(); go() } label: {
+            HStack(spacing: 12) {
+                AvenIris(size: 30, mood: .idle, morphs: false).frame(width: 34, height: 34)
+                Text(title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                Spacer(minLength: 8)
+                Image(systemName: symbol).font(.mark(15, .bold)).foregroundStyle(Palette.ink)
+                    .frame(width: 38, height: 38).background(Palette.ink.opacity(0.06), in: Circle())
+            }
+            .padding(.leading, 14).padding(.trailing, 10).padding(.vertical, 10)
+            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
+        .buttonStyle(PressStyle())
+    }
+}
