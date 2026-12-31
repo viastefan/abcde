@@ -361,6 +361,9 @@ struct InviteSheet: View {
     @State private var error: String?
     @State private var result: InviteAnswer?
     @State private var shared: SharedFile?
+    /// Zweiter Schritt nach dem Einladen: Anstellung festlegen (J1).
+    @State private var offering = false
+    @State private var offered = false
     @FocusState private var focus: Field?
     /// Aus der Objekt-Akte: Die Einladung gilt diesem Objekt, ein Auftraggeber hängt dann gleich daran.
     private let site: String?
@@ -375,6 +378,8 @@ struct InviteSheet: View {
         var mailSent: Bool?
         var invitePath: String?
         var path: String?
+        /// Nur wenn die Person schon ein Konto hat und erst annehmen muss.
+        var token: String?
     }
 
     private var members: [Member] { (state.company?.members?.items ?? []).filter { $0.memberRole != "client" } }
@@ -417,7 +422,7 @@ struct InviteSheet: View {
             .modifier(MiddleWhen(on: sent))
         }
         // Nach dem Senden braucht das Blatt nur noch wenig Platz. Wirkt dort, wo der Aufrufer keine eigene Höhe setzt.
-        .presentationDetents(sent ? [.height(430)] : Metrics.tall)
+        .presentationDetents(sent ? [.height(role == "worker" && !offered ? 484 : 430)] : Metrics.tall)
         .onChange(of: sent) { _, now in InviteLook.shared.sent = now }
         .onDisappear { InviteLook.shared.sent = false }
         .scrollIndicators(.hidden)
@@ -428,6 +433,9 @@ struct InviteSheet: View {
         .animation(.schifta, value: focus)
         .animation(.schifta, value: role)
         .sheet(item: $shared) { ShareSheet(items: [$0.url]).presentationDetents([.medium, .large]) }
+        .sheet(isPresented: $offering) {
+            EmploymentOfferSheet(email: cleanEmail, name: cleanName.isEmpty ? cleanEmail : cleanName, token: result?.token) { withAnimation(.schifta) { offered = true } }
+        }
     }
 
     private var title: String {
@@ -500,8 +508,12 @@ struct InviteSheet: View {
                 } else {
                     main(T("Fertig"), busy: false) { dismiss() }
                 }
+                // Mitarbeit: gleich Art, Lohn und Stunden als Angebot hinterherschicken (Stefan, 30.12.2026, J1).
+                if role == "worker", !offered {
+                    quiet(T("Anstellung festlegen")) { Haptics.tap(); offering = true }
+                }
                 quiet(T("Noch jemanden einladen")) {
-                    withAnimation(.schifta) { self.result = nil; name = ""; email = "" }
+                    withAnimation(.schifta) { self.result = nil; name = ""; email = ""; offered = false }
                 }
             } else {
                 PrimaryButton(title: T("Einladung senden"), isLoading: busy, isEnabled: valid, solid: true) { send() }
