@@ -198,7 +198,7 @@ Reihenfolge: Server und Web lokal mit Prüfskript, dann iPhone, dann Android.
 - [ ] M23 (04:26) Auftraggeber dürfen Nello voll nutzen, mit Konnektoren; Suche fehlt bei ihnen.
 - [~] M24 (04:27) Bei der Leitung ist der Auftraggeber nicht mit dem Objekt verknüpft. Leitung kann jederzeit Kräfte oder Auftraggeber zu einem bestehenden oder neuen Objekt hinzufügen, mit Einladung, und in deren App ist alles fertig eingerichtet. → Abgleich 31.12.: Einladen aus der Objekt-Akte gilt dem Objekt (Kraft oder Auftraggeber), beim Anlegen eines Objekts lassen sich Leute gleich einladen. Offen: am Gerät prüfen, ob der Auftraggeber danach am Objekt steht.
 - [~] M25 (04:28) Blatt „Räume nach Priorität": Kopf ist grau und klein, sieht kaputt aus. → Abgleich 31.12.: am iPhone gebaut (Beleg im Code mit Datum und Uhrzeit des Auftrags), nicht auf einem Gerät gesehen.
-- [ ] M26 (04:29) E-Mails moderner, viel weniger Blau.
+- [x] M26 (04:29) E-Mails moderner, viel weniger Blau. → 31.12.: angesehen in hell und dunkel, Blau trägt nur noch die eine Taste, jetzt in unserem Blau. Gilt nach „live".
 - [~] M27 (04:31) Zeiten freigeben: Hinweise („2,3 km vom Objekt entfernt angefangen") kleiner, nicht fett, über die ganze Breite, markiert. → Abgleich 31.12.: am iPhone gebaut (Beleg im Code mit Datum und Uhrzeit des Auftrags), nicht auf einem Gerät gesehen.
 - [~] M28 (04:31) Profil-Blatt beim Antippen: Inhalt klebt oben, darunter leer; Rolle fehlt. → Abgleich 31.12.: am iPhone gebaut (Beleg im Code mit Datum und Uhrzeit des Auftrags), nicht auf einem Gerät gesehen.
 - [ ] M29 (04:33) Schicht-Blatt im Plan sieht schlecht aus. Viele Blätter: Griff und Größe falsch.
