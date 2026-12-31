@@ -66,7 +66,7 @@ export async function GET() {
     aiConsentAt: user.aiConsentAt || null,
     isCompanyOwner: Boolean(company),
     storage:
-      "Dein Standort wird beim Start und Ende einer Schicht erfasst, oder wenn du ihn selbst teilst. Fotos liegen dort, wo du sie hinzufügst: Rundgänge, Chat, Belege und Objekte.",
+      "Dein Standort wird nur in einzelnen Momenten erfasst: bei Start, Pause und Ende einer Schicht, bei Fotos und Notizen, im Rundgang und wenn du ihn selbst teilst. Fotos liegen dort, wo du sie hinzufügst: Rundgänge, Chat, Belege und Objekte.",
   });
 }
 

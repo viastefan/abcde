@@ -1,0 +1,50 @@
+/* Breite Fenster am Rechner (Stefan, 29.12.2026, 12:12): Einstellungen wie in Claude, links die Liste, rechts der Inhalt.
+   Tarife: drei Karten nebeneinander, Plus in unserem Blau statt grau. Nur die App, nicht die Website. */
+@media (min-width: 1024px) {
+  html:has(.sb-page):not(#k1):not(#k2):not(#k3) {
+    & .sheet-dbody:has(.st-zwei) { padding: 0 !important; overflow: hidden; }
+    & .st-zwei { display: grid; grid-template-columns: 272px minmax(0, 1fr); height: min(720px, 88dvh); }
+    & .st-zwei > nav { overflow-y: auto; padding: 20px 12px 24px; background: var(--color-fill); overscroll-behavior: contain; }
+    & .st-zwei > section { overflow-y: auto; padding: 22px 32px 36px; overscroll-behavior: contain; }
+    & .st-zwei > section > div > div:first-child > h3 { min-height: 32px; padding-right: 44px; font-size: 19px !important; line-height: 32px; font-weight: 640; letter-spacing: -.03em; }
+    & .st-liste > h2 { padding: 0 12px 4px !important; font-size: 19px !important; line-height: 32px !important; font-weight: 640 !important; letter-spacing: -.03em !important; }
+    & .st-liste > div { margin-top: 14px !important; }
+    & .st-liste :is(.card-soft, .rounded-card) { padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+    & .st-liste .st-tarif { margin-top: 10px !important; padding: 12px !important; border-radius: 12px !important; background: var(--color-paper) !important; }
+    & .st-liste .st-tarif :is(h3) { font-size: 15px !important; }
+    & .st-liste .st-tarif :is(p, button) { font-size: 14px !important; margin-top: 2px !important; }
+    & .st-liste .st-tarif > div { margin-top: 6px !important; padding-top: 0 !important; }
+    & .st-liste li > :is(button, a, div) { min-height: 38px; padding: 7px 12px !important; gap: 10px !important; border-radius: 10px; }
+    & .st-liste li > :is(button, a, div) > img { width: 18px !important; height: 18px !important; }
+    & .st-liste li > :is(button, a, div) > span:first-of-type { font-size: 14.5px !important; font-weight: 560; letter-spacing: -.016em; line-height: 1.3; }
+    & .st-liste li > :is(button, a):hover { opacity: 1; background: rgb(18 19 20 / .04); }
+    & .st-liste li > button[aria-current] { background: #ffffff !important; box-shadow: 0 0 0 1px rgb(18 19 20 / .06); }
+    & .st-liste li > button > span[aria-hidden]:last-child:has(> svg:only-child) { display: none; }
+    & .st-liste .st-ki { display: none; }
+    &.dark .st-liste li > :is(button, a):hover { background: rgb(255 255 255 / .05); }
+    &.dark .st-liste li > button[aria-current] { background: #2a2e33 !important; box-shadow: none; }
+  }
+}
+/* Tarife im breiten Fenster */
+html:has(.sb-page):not(#k1):not(#k2) {
+  & .tc2.tc-team, & .tc2.tc-team:is(.is-active) { background: #1f7af0 !important; background-image: none !important; color: #ffffff !important; }
+  &.dark .tc2.tc-team { background: #2f6fd0 !important; }
+  & .tc2.tc-team :is(.tc2-list svg, .tc2-name, .tc2-price, .tc2-cur, .tc2-satz, .tc2-list, .tc-was) { color: #ffffff !important; }
+  & .tc2.tc-team .tc2-satz { opacity: .92; }
+  & .tc2.tc-team .tc-badge { background: rgb(255 255 255 / .2) !important; color: #ffffff !important; }
+  & .tc2.tc-team .tc2-btn { background: #ffffff !important; color: #1b63c6 !important; }
+}
+@media (min-width: 1024px) {
+  html:has(.sb-page):not(#k1):not(#k2):not(#k3) {
+    & .tc2-grid.wide { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    & .tc2-grid.wide .tc2 { display: flex; flex-direction: column; padding: 22px 20px 20px; border-radius: 16px; }
+    & .tc2-grid.wide .tc2-btn { height: 42px; margin-top: 0; font-size: 14.5px; }
+    & .tc2-grid.wide .tc2-list { margin-bottom: 20px; }
+    & .tc2-grid.wide .tc2-btn, & .tc2-grid.wide .tc2 > .tc2-satz:last-child { margin-top: auto !important; }
+    & .st-zwei .tc2-grid.wide .tc2 { padding: 18px 16px 16px; }
+    & .st-zwei .tc2-grid.wide .tc2-price { font-size: 44px !important; }
+    & .st-zwei .tc2-grid.wide .tc2-pricebox { flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+    & .st-zwei .tc2-grid.wide .tc2-cur span { white-space: normal; }
+    & .st-zwei .tc2-grid.wide .tc2-name { font-size: 20px !important; }
+  }
+}
