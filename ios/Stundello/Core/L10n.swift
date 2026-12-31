@@ -90,5 +90,5 @@ func T(_ key: String) -> String {
 
 func T(_ key: String, _ args: CVarArg...) -> String {
     if args.count == 1, args[0] as? Int == 1, let one = einzahl[key] { return L10n.shared.string(one) }
-    String(format: L10n.shared.string(key), locale: Locale(identifier: L10n.shared.localeIdentifier), arguments: args)
+    return String(format: L10n.shared.string(key), locale: Locale(identifier: L10n.shared.localeIdentifier), arguments: args)
 }
