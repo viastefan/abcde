@@ -88,6 +88,11 @@ const task = await run("schifta_task_create", { forEmail: mate, title: "Fenster"
 step("Aufgabe angelegt", !task.error, JSON.stringify(task.data).slice(0, 120));
 const act = await json(await fetch(`${BASE}/api/connectors/activity`, { headers: { Cookie: chef } }));
 step("Meldung in der App, mit Namen der KI", (act.items || []).some((i) => i.client === "Claude"), (act.items || []).map((i) => i.title).join(" | "));
+const proofOf = (act.items || []).find((i) => i.ref?.type === "shift"), todo = (act.items || []).find((i) => i.ref?.type === "task");
+step("Nachweis am Einsatz: Person, Tag, verschickt, Prüfnummer", proofOf?.ref?.name === "Lena Kraft" && proofOf.ref.date === day && proofOf.ref.told === true && proofOf.proof?.no > 0 && proofOf.proof?.sum?.length === 12, JSON.stringify({ ref: proofOf?.ref, proof: proofOf?.proof }).slice(0, 200));
+step("Nachweis an der Aufgabe", todo?.ref?.told === true && todo.proof?.no > proofOf?.proof?.no);
+const inbox = await json(await fetch(`${BASE}/api/notifications?box=inbox&limit=20`, { headers: { Cookie: lena } }));
+step("Lena weiß von der Aufgabe", (inbox.notifications || []).some((x) => x.kind === "task.new"));
 const lenaActs = await fetch(`${BASE}/api/connectors/activity`, { headers: { Cookie: lena } });
 step("Lena sieht nur, was ihre eigene KI getan hat", lenaActs.status === 200 && (await json(lenaActs)).items?.length === 0, String(lenaActs.status));
 const conn = await json(await fetch(`${BASE}/api/connectors`, { headers: { Cookie: chef } }));

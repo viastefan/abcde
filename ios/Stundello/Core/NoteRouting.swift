@@ -49,7 +49,7 @@ extension AppState {
         else if k == "assignment" || k.hasPrefix("plan") || k.hasPrefix("cover") || k.hasPrefix("swap") || k.hasPrefix("shift") { route(.plan) }
         else if k.hasPrefix("absence") { route(.absences) }
         else if k.hasPrefix("time") || k.hasPrefix("correction") || k.hasPrefix("wage") { route(.hours) }
-        else if k == "task.done" || k == "task.review" { if lens == .worker { selectedTab = 1 } else { route(.tasks) } }
+        else if k == "task.new" || k == "task.done" || k == "task.review" { if lens == .worker { selectedTab = 1 } else { route(.tasks) } }
         else if k.hasPrefix("material") { noteTarget = .material }
         else if k == "agreement" { noteTarget = .documents }
         else if k == "staff.data" || k == "insurance.due" { noteTarget = .staff }

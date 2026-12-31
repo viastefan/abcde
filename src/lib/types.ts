@@ -1566,6 +1566,7 @@ export type NotificationKind =
   | "swap.decision" // Tausch freigegeben/abgelehnt (an beide Seiten)
   | "report" // neuer Bericht (Rundgang fertig / Session-Bericht gesendet)
   | "invite" // Einladung erhalten / neues Mitglied beigetreten
+  | "task.new" // neue Aufgabe für dich (an die Person)
   | "task.done" // Aufgabe abgegeben, wartet auf Abnahme (an die Leitung)
   | "task.review" // Aufgabe abgenommen oder zurückgegeben (an die Person)
   | "agreement" // Vertrag zum Unterschreiben, Änderung, fertig unterschrieben

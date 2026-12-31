@@ -23,6 +23,7 @@ import { recordProtocol, shortChecksum } from "../protocol";
 import { createAbsence, dayDe } from "../shift-request";
 import { shiftsPdf } from "../pdf";
 import { getJson, listJson, putJson } from "../store";
+import { tellTask } from "../task-tell";
 import { suggestTaskIcon, TASK_ICON_KEYS } from "../taskicons";
 import { teamMonthStats, validMonth } from "../teamstats";
 import {
@@ -497,9 +498,10 @@ export const MCP_TOOLS: ToolDef[] = [
         createdAt: new Date().toISOString(),
       };
       await putJson(taskPath(task.id), task);
+      const told = await tellTask(task, ctx.user);
       return {
         ok: true,
-        data: { task: { id: task.id, title: task.title, forEmail: task.forEmail, date: task.date, areas: areas.map((a) => a.label) } },
+        data: { task: { id: task.id, title: task.title, forEmail: task.forEmail, date: task.date, areas: areas.map((a) => a.label) }, benachrichtigt: told },
         summary: `Aufgabe erstellt: „${title}" für ${target.person.name} · ${areas.length} ${areas.length === 1 ? "Bereich" : "Bereiche"} (${areas.map((a) => a.label).join(", ")})`,
         targetEmail: target.person.email,
       };
@@ -856,8 +858,9 @@ export const MCP_TOOLS: ToolDef[] = [
       const date = cleanDate(args.date) || found.entry.date;
       const startTime = cleanTime(args.startTime) || found.entry.startTime;
       const endTime = cleanTime(args.endTime) || found.entry.endTime;
-      if (endTime && endTime <= startTime) {
-        const error = "Das Ende muss nach dem Beginn liegen.";
+      // 22 bis 6 Uhr ist eine Nachtschicht und erlaubt; nur gleich geht nicht.
+      if (endTime && endTime === startTime) {
+        const error = "Beginn und Ende sind gleich.";
         return { ok: false, data: { error }, summary: error };
       }
       if (date === found.entry.date && startTime === found.entry.startTime && endTime === found.entry.endTime && toEmail === found.entry.userEmail.toLowerCase()) {
@@ -865,7 +868,7 @@ export const MCP_TOOLS: ToolDef[] = [
         return { ok: false, data: { error }, summary: error };
       }
       const { moveEntry } = await import("../planning");
-      const changed: ScheduleEntry = { ...found.entry, date, startTime, endTime, assignedBy: ctx.user.email.toLowerCase() };
+      const changed: ScheduleEntry = { ...found.entry, date, startTime, endTime, assignedBy: ctx.user.email.toLowerCase(), ...(ctx.client ? { via: ctx.client.key } : {}) };
       let entry = changed;
       if (toEmail !== found.entry.userEmail.toLowerCase()) entry = await moveEntry(changed, toEmail, found.person.name);
       else await putJson(schedulePath(toEmail, changed.id), changed);
@@ -886,13 +889,14 @@ export const MCP_TOOLS: ToolDef[] = [
           userEmail: who,
           companyId: ctx.company.id,
           kind: "assignment",
+          ...(who === toEmail ? { ref: { type: "shift" as const, id: entry.id, email: toEmail } } : {}),
           title: who === toEmail ? "Einsatz für dich geändert" : "Einsatz abgegeben",
           body: who === toEmail ? `„${entry.title}": ${neu}${toEmail !== found.entry.userEmail.toLowerCase() ? ` (vorher ${found.person.name}, ${was})` : ` (vorher ${was})`}` : `„${entry.title}" am ${was} übernimmt ${target.name}.`,
         }).catch(() => undefined);
       }
       return {
         ok: true,
-        data: { entry, vorher: { date: found.entry.date, startTime: found.entry.startTime, endTime: found.entry.endTime, person: found.person.name }, warnings },
+        data: { entry, benachrichtigt: toEmail !== ctx.user.email.toLowerCase(), vorher: { date: found.entry.date, startTime: found.entry.startTime, endTime: found.entry.endTime, person: found.person.name }, warnings },
         summary: `Einsatz verschoben: „${entry.title}" · ${found.person.name}, ${was} → ${target.name}, ${neu}${warnings.length ? ` (Warnung: ${warnings.join(" ")})` : ""}${ctx.viaLabel}`,
         targetEmail: toEmail,
       };

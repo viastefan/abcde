@@ -311,7 +311,7 @@ private fun face(kind: String?): Int {
         k.startsWith("shift") || k.startsWith("time") || k.startsWith("correction") -> R.drawable.i3d_uhr
         k.startsWith("absence") -> R.drawable.i3d_sanduhr
         k.startsWith("material") -> R.drawable.i3d_objekte
-        k == "task.done" || k == "task.review" -> R.drawable.i3d_aufgaben
+        k == "task.new" || k == "task.done" || k == "task.review" -> R.drawable.i3d_aufgaben
         k == "wage.paid" -> R.drawable.i3d_geld
         k.startsWith("contract") || k == "agreement" -> R.drawable.i3d_vertrag
         else -> R.drawable.i3d_glocke

@@ -13,6 +13,7 @@ import { deleteJson, listJson, putFile, putJson, updateJson, getJson } from "@/l
 import { suggestTaskIcon, TASK_ICON_KEYS } from "@/lib/taskicons";
 import { notifyUser } from "@/lib/notify";
 import { photoMissing } from "@/lib/task-photo";
+import { tellTask } from "@/lib/task-tell";
 import { byPriority, syncRooms, withRooms } from "@/lib/task-rooms";
 import { taskProgress, type Company, type AreaNote, type AreaNoteKind, type AreaPhoto, type Task, type TaskArea, type TaskIssue, type TaskReview } from "@/lib/types";
 
@@ -194,6 +195,7 @@ export async function POST(req: Request) {
     task.siteName = site.name;
   }
   await putJson(taskPath(task.id), task);
+  after(() => tellTask(task, { email: user.email, name: user.name }));
   await recordAudit({
     actorEmail: user.email,
     actorName: user.name,
