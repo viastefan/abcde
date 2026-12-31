@@ -332,7 +332,7 @@ struct ProofAddSheet: View {
             guard case .success(let url) = r else { return }
             guard let f = ChatFiles.file(url) else { take(nil); return }
             if f.type == "application/pdf" { take(f) }
-            else if let image = UIImage(data: f.data) { take(DocScanSheet.pdf([image])) }
+            else if let image = UIImage(data: f.data) { take(PdfPick.pdf([image])) }
             else { take(nil) }
         }
         .photosPicker(isPresented: $choosingPhotos, selection: $picks, maxSelectionCount: ProofPack.most, matching: .images)
@@ -398,7 +398,7 @@ struct ProofAddSheet: View {
             if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) { images.append(image) }
         }
         picks = []
-        take(images.isEmpty ? nil : DocScanSheet.pdf(images))
+        take(images.isEmpty ? nil : PdfPick.pdf(images))
     }
 
     private func preview(_ f: ChatDraftFile) {
