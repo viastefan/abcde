@@ -8,7 +8,7 @@ import s from "./abschluss.module.css";
 
 /**
  * Schluss aller Unterseiten (Stefan, 31.12.2026: „generell mit Bild, ganz, das hier ist gut, aber das Pop-up muss geiler werden"; „Probier's einfach." bleibt der Startseite):
- * blauer Verlauf über die volle Breite, genau in der Mitte ein Fenster aus klarem Glas (Foto am 31.12. nachmittags entfernt). Darin kommt das Team gerade an: erst Lena, dann Marco, beide mit bestätigtem Ort, dann zählt die Uhr. Reines CSS.
+ * echtes Landschaftsfoto über die volle Breite, Dolomiten im Abendlicht, genau in der Mitte ein Fenster aus klarem Glas („lieber ein echtes Bild, editorial, Landschaft"). Darin kommt das Team gerade an: erst Lena, dann Marco, beide mit bestätigtem Ort, dann zählt die Uhr. Reines CSS.
  */
 export default async function NeuAbschluss() {
   const { t } = await getServerT();
@@ -16,6 +16,9 @@ export default async function NeuAbschluss() {
   const da: [string, string, string][] = [["Lena", "Praxis Dr. Sommer", "06:02"], ["Marco", "Büro am Stadtpark", "06:05"]];
   return (
     <section className={s.schluss} data-satt aria-labelledby="abschluss">
+      {/* Foto: David Marcu, unsplash.com/photos/CaQ_KITtnVY (Unsplash-Lizenz: gewerblich frei, Nennung nicht nötig) */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <picture><source media="(max-width: 560px)" srcSet="/media/neu/alpen-m.webp?v=1" /><img src="/media/neu/alpen.webp?v=1" alt="" width={2400} height={1450} loading="lazy" decoding="async" /></picture>
       <div className={s.fenster}>
         <div className={s.live} aria-hidden>
           <header><SFlach /><b>Stundello</b><span><u />{t("site.neu.z.live")}</span></header>
