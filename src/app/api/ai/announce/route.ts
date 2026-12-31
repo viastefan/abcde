@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { berlinTime } from "@/lib/announce-send";
-import { draftAnnouncement, HEALTH, type AnnounceDraft } from "@/lib/ansage-draft";
+import { draftAnnouncement, type AnnounceDraft } from "@/lib/ansage-draft";
 import { callAnthropic } from "@/lib/ai/config";
+import { healthTalk } from "@/lib/ai/health";
 import { aiPlanOf } from "@/lib/ai/plan";
 import { takeAiCall } from "@/lib/ai/usage";
 import { chatContext } from "@/lib/chat-people";
@@ -30,10 +31,11 @@ export async function POST(req: Request) {
   if (!d.body) return NextResponse.json({ error: "Das habe ich nicht verstanden. Sag kurz, worum es geht." }, { status: 422 });
 
   let polished = false;
-  const key = HEALTH.test(text) ? null : await resolveAiKey(me.email);
+  const places = (company.sites || []).map((s) => s.name);
+  const key = healthTalk(text, places) ? null : await resolveAiKey(me.email);
   if (key && (await takeAiCall(company.id, aiPlanOf(company).dailyLimit))) {
     const res = await callAnthropic({
-      key: key.key, tier: "standard", timeoutMs: 25_000, meter: { companyId: company.id, kind: "sonst" },
+      key: key.key, tier: "standard", timeoutMs: 25_000, guard: { places }, meter: { companyId: company.id, kind: "sonst" },
       body: {
         max_tokens: 700,
         messages: [{

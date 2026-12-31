@@ -6,6 +6,7 @@
  * Fehler: null (dann zählen allein die Regeln).
  */
 import { callAnthropic, platformKey, textOf } from "./config";
+import { healthTalk } from "./health";
 import { takeAiCall } from "./usage";
 
 export async function judgeCorrectionReason(opts: {
@@ -16,6 +17,8 @@ export async function judgeCorrectionReason(opts: {
   startTime: string;
   endTime: string;
 }): Promise<{ ok: boolean; sentence: string } | null> {
+  // „War beim Arzt" ist ein Grund, aber keiner für ein Sprachmodell: dann zählen allein die Regeln.
+  if (healthTalk(opts.reason)) return null;
   const key = await platformKey();
   if (!key) return null;
   if (!(await takeAiCall(opts.companyId, 400))) return null;
@@ -24,6 +27,7 @@ export async function judgeCorrectionReason(opts: {
     tier: "leicht",
     meter: { companyId: opts.companyId, kind: "nachtrag" },
     timeoutMs: 9000,
+    guard: { places: opts.label ? [opts.label] : [] },
     body: {
       max_tokens: 120,
       system:
