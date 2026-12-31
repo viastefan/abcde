@@ -354,6 +354,20 @@ private struct ProfileContent: View {
     }
     private var hasWork: Bool { leads || saved.startDate != nil || saved.weeklyHours != nil || saved.vacationDays != nil || saved.hourlyRate != nil || !(saved.qualifications ?? []).isEmpty }
 
+    /// Wie weit ein Abschnitt ausgefüllt ist, 0 bis 1.
+    private func fill(_ p: Part) -> CGFloat {
+        func has(_ s: String?) -> Bool { !(s ?? "").trimmingCharacters(in: .whitespaces).isEmpty }
+        let marks: [Bool]
+        switch p {
+        case .me: marks = [has(saved.name ?? state.me?.name), has(saved.about)]
+        case .contact: marks = [has(saved.email ?? state.me?.email), has(saved.phone)]
+        case .address: marks = [has(saved.street), has(saved.zip), has(saved.city)]
+        case .emergency: marks = [has(saved.emergencyName), has(saved.emergencyPhone)]
+        case .work: marks = [saved.startDate != nil, saved.weeklyHours != nil]
+        }
+        return marks.isEmpty ? 0 : CGFloat(marks.filter { $0 }.count) / CGFloat(marks.count)
+    }
+
     /// Eine Zeile, die sich zu ihren Feldern öffnet. Fehlt etwas, sagt sie es.
     private func fold<C: View>(_ p: Part, _ icon: String, _ tone: Color, _ title: String, _ line: String, @ViewBuilder _ content: () -> C) -> some View {
         let on = open == p
@@ -370,13 +384,21 @@ private struct ProfileContent: View {
                         .foregroundStyle(Palette.ink).frame(width: 30, height: 42).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(title).font(Typo.strong).foregroundStyle(Palette.ink)
-                        if !on { Text(line.isEmpty ? T("Noch nichts eingetragen") : line).font(Typo.small).foregroundStyle(line.isEmpty ? Palette.faint : Palette.soft).truncationMode(.tail) }
+                        // Leer steht nichts darunter: wie voll der Abschnitt ist, zeigt der Kreis rechts (Stefan, 31.12.2026, 05:24).
+                        if !on, !line.isEmpty { Text(line).font(Typo.small).foregroundStyle(Palette.soft).truncationMode(.tail) }
                     }
                     .lineLimit(1)
                     Spacer(minLength: 6)
-                    Image(systemName: "chevron.down").font(.mark(12, .bold)).foregroundStyle(Palette.faint).rotationEffect(.degrees(on ? 180 : 0))
+                    // Statt des Pfeils ein kleiner Kreis wie oben: wie weit der Abschnitt ausgefüllt ist.
+                    let share = fill(p)
+                    ZStack {
+                        Circle().stroke(Palette.ink.opacity(0.08), lineWidth: 2.6)
+                        Circle().trim(from: 0, to: share).stroke(Palette.calm, style: StrokeStyle(lineWidth: 2.6, lineCap: .round)).rotationEffect(.degrees(-90))
+                    }
+                    .frame(width: 22, height: 22).animation(.schifta, value: share)
+                    .accessibilityLabel(T("%d Prozent ausgefüllt", Int((share * 100).rounded())))
                 }
-                .padding(.horizontal, 16).padding(.vertical, 10).contentShape(Rectangle())
+                .padding(.horizontal, 16).padding(.vertical, 10).frame(minHeight: 58).contentShape(Rectangle())
             }
             .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
             if on { VStack(alignment: .leading, spacing: 10) { content() }.padding(.horizontal, 14).padding(.top, 4).padding(.bottom, 14).transition(.opacity) }

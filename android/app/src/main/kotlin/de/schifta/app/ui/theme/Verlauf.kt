@@ -21,7 +21,7 @@ private val night = Tones(
     listOf(0f to Color(0xFF050607), 1f to Color(0xFF141518)),
     listOf(
         Glow(0.9f, 0.1f, 0.7f, 0.4f, Color(0xFF2F7FD6), 0.7f),
-        Glow(0.05f, 0.5f, 0.5f, 0.36f, Color(0xFF4B9BF0), 0.35f),
+        Glow(0.05f, 0.5f, 0.5f, 0.36f, Color(0xFF1F7AF0), 0.35f),
     ),
 )
 

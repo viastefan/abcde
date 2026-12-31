@@ -149,7 +149,7 @@ struct DocScanSheet: View {
             Button { preview(f) } label: {
                 HStack(spacing: 14) {
                     if let t = f.thumb { Image(uiImage: t).resizable().scaledToFill().frame(width: 52, height: 68).clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous)) }
-                    else { PdfGlyph(tone: Color(hex: 0x4B9BF0)) }
+                    else { PdfGlyph(tone: Color(hex: 0x1F7AF0)) }
                     Text(T("Ansehen")).font(Typo.strong).foregroundStyle(Palette.ink)
                     Spacer(minLength: 0)
                 }

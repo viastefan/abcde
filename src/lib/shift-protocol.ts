@@ -23,8 +23,8 @@ const M = 56;
 const INK = rgb(0.07, 0.07, 0.07);
 const GREY = rgb(0.45, 0.45, 0.45);
 const BLUE = rgb(0.29, 0.61, 0.94);
-const PALE = rgb(0.94, 0.965, 1);
-const WARN = rgb(0.78, 0.36, 0.1);
+const LINE = rgb(0.72, 0.72, 0.72);
+const FRAME = rgb(0.74, 0.81, 0.92);
 
 export type ProtocolInput = { shift: Shift; report: ShiftReport; person: string; company: string; plan: ScheduleEntry[]; lang?: Lang };
 
@@ -113,39 +113,65 @@ export async function shiftProtocolPdf(input: ProtocolInput): Promise<Buffer> {
   pair("Pausen", breaks.length ? `${breaks.length} · ${formatDuration(breakMsTotal(shift))}` : "Keine");
   pair("Arbeitszeit", formatDuration(netMs(shift)));
 
-  // Was Nello geprüft hat
+  // Was Nello geprüft hat. Ruhig gesetzt (Stefan, 31.12.2026, 05:20: „dezenter, nicht so negativ"): dieselben Tatsachen, aber als
+  // Hinweise in Schriftfarbe mit grauen Punkten statt als orange „Auffälligkeiten".
   head("VON NELLO GEPRÜFT");
-  put(say.title, 15, bold, report.ok ? INK : WARN, 10);
-  if (say.findings.length) bullets(say.findings, WARN);
-  if (say.notes.length) bullets(say.notes, BLUE);
-  if (say.facts.length) bullets(say.facts, GREY);
-  if (!say.findings.length && !say.notes.length && !say.facts.length) bullets(["Plan, Ort und Pausen passen zusammen."], BLUE);
+  const hints = say.findings.length;
+  put(hints ? (hints === 1 ? "1 Hinweis" : `${hints} Hinweise`) : say.title, 13, bold, INK, 9);
+  if (say.findings.length) bullets(say.findings, GREY);
+  if (say.notes.length) bullets(say.notes, GREY);
+  if (say.facts.length) bullets(say.facts, LINE);
+  if (!say.findings.length && !say.notes.length && !say.facts.length) bullets(["Plan, Ort und Pausen passen zusammen."], GREY);
 
-  // Zertifikat
-  const lines = [
-    ...wrapText("Stundello bestätigt: Diese Zeiten wurden zum genannten Zeitpunkt in Stundello erfasst und von Nello nach festen Regeln geprüft: Plan, Ort, Pausen, Material und Aufgaben.", regular, 10.5, W - 2 * M - 96),
-    ...wrapText("Ob diese Datei echt und unverändert ist, zeigt stundello.de/pruefen mit der Nummer unten auf der Seite. Keine amtliche Beglaubigung.", regular, 10.5, W - 2 * M - 96),
-  ];
-  const boxH = Math.max(96, 46 + lines.length * 14.5);
-  room(boxH + 26);
-  y -= 22;
+  // Zertifikat: klein und leise, gesetzt wie eine Urkunde (Stefan, 31.12.2026, 05:20: „echter, wie ein richtiges Zertifikat, aber
+  // dezenter, viel kleiner, mit geprüft"). Feiner Doppelrahmen, kleines Siegel mit „GEPRÜFT", darunter wer wann ausgestellt hat.
+  const made = `${new Date().toLocaleDateString("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric" })}, ${time(Date.now())} Uhr`;
+  const textX = M + 58;
+  const textW = W - 2 * M - 58 - 14;
+  const body = wrapText(
+    `Hiermit wird bestätigt, dass die oben genannten Zeiten am ${day(shift.startAt).replace(/^[^,]+, /, "")} in Stundello erfasst und nach festen Regeln geprüft wurden: Plan, Ort, Pausen, Material und Aufgaben.`,
+    regular, 8.5, textW,
+  );
+  const small = wrapText("Echtheit dieser Datei: stundello.de/pruefen mit der Prüfnummer unten auf der Seite. Keine amtliche Beglaubigung.", regular, 7.5, textW);
+  const boxH = 14 + 9 + 13 + body.length * 11.5 + 3 + small.length * 10 + 8 + 10 + 12;
+  room(boxH + 20);
+  y -= 20;
   const top = y;
-  page.drawRectangle({ x: M, y: top - boxH, width: W - 2 * M, height: boxH, color: PALE });
-  // Prüfzeichen: zwei Ringe mit Punkt, wie die Prüfzeile unten, nur groß. Keine Unterschrift, kein Haken.
-  const cx = M + 40;
+  page.drawRectangle({ x: M, y: top - boxH, width: W - 2 * M, height: boxH, borderColor: FRAME, borderWidth: 0.7 });
+  page.drawRectangle({ x: M + 2.6, y: top - boxH + 2.6, width: W - 2 * M - 5.2, height: boxH - 5.2, borderColor: FRAME, borderWidth: 0.3 });
+  // Siegel: zwei feine Ringe, dazwischen ein Kranz aus kurzen Strichen, in der Mitte das Wort. Kein Haken, keine Unterschrift.
+  const cx = M + 31;
   const cy = top - boxH / 2;
-  page.drawCircle({ x: cx, y: cy, size: 24, borderColor: BLUE, borderWidth: 1.6 });
-  page.drawCircle({ x: cx, y: cy, size: 18.5, borderColor: BLUE, borderWidth: 0.7 });
-  page.drawCircle({ x: cx, y: cy, size: 6, color: BLUE });
-  let ty = top - 18;
-  page.drawText("Zertifikat", { x: M + 80, y: ty - 13, size: 13, font: bold, color: INK });
-  ty -= 13 + 9;
-  for (const l of lines) {
-    page.drawText(l, { x: M + 80, y: ty - 10.5, size: 10.5, font: regular, color: INK });
-    ty -= 14.5;
+  page.drawCircle({ x: cx, y: cy, size: 18, borderColor: BLUE, borderWidth: 0.8 });
+  page.drawCircle({ x: cx, y: cy, size: 13.4, borderColor: BLUE, borderWidth: 0.35 });
+  for (let i = 0; i < 36; i++) {
+    const a = (i / 36) * Math.PI * 2;
+    page.drawLine({ start: { x: cx + Math.cos(a) * 14.4, y: cy + Math.sin(a) * 14.4 }, end: { x: cx + Math.cos(a) * 17, y: cy + Math.sin(a) * 17 }, thickness: 0.35, color: BLUE });
   }
-  y = top - boxH - 12;
-  put(`Erstellt am ${new Date().toLocaleDateString("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric" })} um ${time(Date.now())} Uhr`, 9.5, regular, GREY, 0);
+  const word = "GEPRÜFT";
+  const ww = bold.widthOfTextAtSize(word, 4.6);
+  page.drawText(word, { x: cx - ww / 2, y: cy - 1.7, size: 4.6, font: bold, color: BLUE });
+  page.drawLine({ start: { x: cx - 8, y: cy + 4.4 }, end: { x: cx + 8, y: cy + 4.4 }, thickness: 0.3, color: BLUE });
+  page.drawLine({ start: { x: cx - 8, y: cy - 4.2 }, end: { x: cx + 8, y: cy - 4.2 }, thickness: 0.3, color: BLUE });
+  let ty = top - 14;
+  page.drawText("Z E R T I F I K A T", { x: textX, y: ty - 6.5, size: 6.5, font: bold, color: BLUE });
+  ty -= 6.5 + 5;
+  page.drawText("Geprüfte Zeiterfassung", { x: textX, y: ty - 10.5, size: 10.5, font: bold, color: INK });
+  ty -= 10.5 + 6;
+  for (const l of body) {
+    page.drawText(l, { x: textX, y: ty - 8.5, size: 8.5, font: regular, color: INK });
+    ty -= 11.5;
+  }
+  ty -= 3;
+  for (const l of small) {
+    page.drawText(l, { x: textX, y: ty - 7.5, size: 7.5, font: regular, color: GREY });
+    ty -= 10;
+  }
+  // Ausgestellt: eine feine Linie, darunter wer und wann, wie die Unterschriftszeile einer Urkunde.
+  ty -= 8;
+  page.drawLine({ start: { x: textX, y: ty }, end: { x: textX + 150, y: ty }, thickness: 0.35, color: FRAME });
+  page.drawText(pdfSafe(`Ausgestellt von ${BRAND.name} am ${made}`), { x: textX, y: ty - 9, size: 7, font: regular, color: GREY });
+  y = top - boxH - 10;
 
   return sealPdf(doc, "schichtprotokoll");
 }

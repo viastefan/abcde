@@ -385,7 +385,7 @@ struct LiquidWhite: View {
             let k = Float(0.5 + 0.5 * sin(t * 0.37)), j = Float(0.5 + 0.5 * cos(t * 0.29)), m = Float(0.5 + 0.5 * sin(t * 0.21 + 1.4))
             let dark = scheme == .dark, f = 1 + min(1, level) * 0.8
             let base: Color = dark ? Color(hex: 0x101214) : .white
-            let a = base.mix(with: Color(hex: 0x7DC1FC), by: (dark ? 0.16 : 0.20) * f), b = base.mix(with: Color(hex: 0x4B9BF0), by: (dark ? 0.20 : 0.16) * f)
+            let a = base.mix(with: Color(hex: 0x7DC1FC), by: (dark ? 0.16 : 0.20) * f), b = base.mix(with: Color(hex: 0x1F7AF0), by: (dark ? 0.20 : 0.16) * f)
             let d = base.mix(with: Color(hex: 0xBFD8FF), by: (dark ? 0.08 : 0.30) * f)
             MeshGradient(width: 3, height: 3, points: [
                 SIMD2<Float>(0, 0), SIMD2<Float>(0.4 + 0.2 * k, 0), SIMD2<Float>(1, 0),

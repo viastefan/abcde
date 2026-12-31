@@ -81,7 +81,7 @@ struct IdentityCard: View {
             HStack(alignment: .top, spacing: 16) {
                 Button { Haptics.tap(); onFace() } label: {
                     Avatar(name: name, size: 92, email: state.me?.email, live: false)
-                        .shadow(color: Color(hex: 0x4B9BF0).opacity(0.18), radius: 12, y: 6)
+                        .shadow(color: Color(hex: 0x1F7AF0).opacity(0.18), radius: 12, y: 6)
                 }
                 .buttonStyle(PressStyle()).accessibilityLabel(T("Profilfoto ändern"))
                 Spacer(minLength: 0)
@@ -221,7 +221,7 @@ enum CardLook: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var hues: (UInt32, UInt32, UInt32) {
         switch self {
-        case .himmel: return (0x7DC1FC, 0x4B9BF0, 0xF1DBAE)
+        case .himmel: return (0x7DC1FC, 0x1F7AF0, 0xF1DBAE)
         case .lagune: return (0x6FE0D2, 0x2BB7C4, 0xBFE8A8)
         case .flieder: return (0xC3A8FF, 0x8B6CF2, 0xFFC2DD)
         case .koralle: return (0xFFB199, 0xFF7A6B, 0xFFE0A3)

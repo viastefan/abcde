@@ -126,7 +126,7 @@ private fun Modifier.skyLight(strong: Boolean): Modifier {
     val at by run.animateFloat(0f, 1f, infiniteRepeatable(tween(9_000), RepeatMode.Reverse), label = "licht")
     val f = if (strong) 1f else 0.55f
     val base = if (dark) Color(0xFF15181C) else Color.White
-    val sky = lerp(base, Color(0xFF4B9BF0), (if (dark) 0.42f else 0.52f) * f)
+    val sky = lerp(base, Color(0xFF1F7AF0), (if (dark) 0.42f else 0.52f) * f)
     val soft = lerp(base, Color(0xFF7DC1FC), (if (dark) 0.30f else 0.34f) * f)
     val sand = lerp(base, Color(0xFFF1DBAE), (if (dark) 0.10f else 0.42f) * f)
     return drawBehind {

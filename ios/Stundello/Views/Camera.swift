@@ -3,8 +3,20 @@ import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 
-/// Die Kamera des iPhones für Foto oder kurzes Video. Ohne Kamera (Simulator) die Mediathek.
-struct CameraView: UIViewControllerRepresentable {
+/// Die Kamera des iPhones für Foto oder kurzes Video, mit der Nachfrage davor (`CameraGate`).
+struct CameraView: View {
+    var video = false
+    /// Längste Aufnahme in Sekunden (Chat: 2 Minuten, Defekt-Meldung: 30 Sekunden).
+    var seconds: TimeInterval = 120
+    let done: (UIImage?, URL?) -> Void
+
+    var body: some View {
+        CameraGate(video ? .video : .photo) { CameraPicker(video: video, seconds: seconds, done: done).ignoresSafeArea() }
+    }
+}
+
+/// Die Kamera selbst. Ohne Kamera (Simulator) die Mediathek.
+private struct CameraPicker: UIViewControllerRepresentable {
     var video = false
     /// Längste Aufnahme in Sekunden (Chat: 2 Minuten, Defekt-Meldung: 30 Sekunden).
     var seconds: TimeInterval = 120
@@ -29,8 +41,8 @@ struct CameraView: UIViewControllerRepresentable {
     func updateUIViewController(_ controller: UIImagePickerController, context: Context) {}
 
     final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
-        let parent: CameraView
-        init(_ parent: CameraView) { self.parent = parent }
+        let parent: CameraPicker
+        init(_ parent: CameraPicker) { self.parent = parent }
         func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
             parent.done(info[.originalImage] as? UIImage, info[.mediaURL] as? URL)
             parent.dismiss()

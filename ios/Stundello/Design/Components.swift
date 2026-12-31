@@ -477,9 +477,9 @@ struct Avatar: View {
             if let url = photoURL {
                 // Einmal geladen, steht das Gesicht danach sofort da. Der Lader des Systems gab beim Scrollen oft auf, dann standen in der
                 // Chat-Liste nur Buchstaben, obwohl es ein Foto gibt (Stefan, 26.12.2026, 13:27).
-                SitePicture(url: url, side: size > 110 ? PictureStore.large : PictureStore.face) { fallback }
+                // Fotos rund, frei stehende Figuren ganz und ohne Scheibe dahinter (Stefan, 31.12.2026, 05:15: „mach es freistehend wieder überall").
+                SitePicture(url: url, side: size > 110 ? PictureStore.large : PictureStore.face, face: true) { fallback }
                 .frame(width: size, height: size)
-                .clipShape(Circle())
             } else if let figure {
                 Image(figure).resizable().interpolation(.high).scaledToFit().frame(width: size, height: size)
             } else {

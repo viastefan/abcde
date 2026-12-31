@@ -79,7 +79,7 @@ private val DeepBlue = Color(0xFF2F83DA)
 
 /** Grund der einen blauen Taste: Hellblau, das nach oben heller wird, mit einem ruhigen Licht in der Ecke. Ohne Schatten. */
 fun Modifier.startGround(shape: Shape): Modifier = clip(shape).drawBehind {
-    drawRect(Brush.linearGradient(listOf(Color(0xFF74B7FA), Color(0xFF4B9BF0), Color(0xFF3585DE)), start = Offset(size.width, 0f), end = Offset(0f, size.height)))
+    drawRect(Brush.linearGradient(listOf(Color(0xFF74B7FA), Color(0xFF1F7AF0), Color(0xFF3585DE)), start = Offset(size.width, 0f), end = Offset(0f, size.height)))
     drawRect(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.26f), Color.White.copy(alpha = 0f)), center = Offset(size.width * 0.82f, -size.height * 0.3f), radius = 190.dp.toPx()))
 }
 

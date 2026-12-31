@@ -200,7 +200,10 @@ fun Avatar(name: String, modifier: Modifier = Modifier, size: Dp = 48.dp, photo:
     // Das Bild gehört zur Adresse, nicht zur Zeile: rückt jemand anderes nach, darf nie das alte Gesicht stehen bleiben.
     val picture = key(photo) { produceState(photo?.let { photos?.now(it) }, photo) { if (value == null && photo != null) value = photos?.load(photo) }.value }
     picture?.let {
-        Image(it.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = modifier.size(size).clip(CircleShape))
+        // Eine Figur ohne Grund steht frei und ganz da, nie im Kreis beschnitten (Stefan, 31.12.2026, 05:15). Fotos bleiben rund.
+        val free = remember(it) { it.hasAlpha() && listOf(0 to 0, it.width - 1 to 0, 0 to it.height - 1, it.width - 1 to it.height - 1).all { (x, y) -> (it.getPixel(x, y) ushr 24) < 60 } }
+        if (free) Image(it.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Fit, modifier = modifier.size(size))
+        else Image(it.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = modifier.size(size).clip(CircleShape))
         return
     }
     // Ohne eigenes Bild steht die Figur zur Rolle da, frei ohne Kreis (Stefan, 31.12.2026, 02:39). Solange ein Foto noch lädt, nicht.

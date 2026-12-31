@@ -50,10 +50,10 @@ class SiteLooks(records: List<SiteRecord>) {
 
     private companion object {
         val KINDS = mapOf(
-            "praxis" to 0xFF4B9BF0, "klinik" to 0xFF2F7FD6, "buero" to 0xFF4B9BF0, "fitness" to 0xFF4B9BF0, "schule" to 0xFF5B5BD6,
+            "praxis" to 0xFF1F7AF0, "klinik" to 0xFF2F7FD6, "buero" to 0xFF1F7AF0, "fitness" to 0xFF1F7AF0, "schule" to 0xFF5B5BD6,
             "kita" to 0xFFE25C9B, "hotel" to 0xFF8E5CE6, "gastro" to 0xFFD69A1E, "laden" to 0xFF18A3A3, "lager" to 0xFF5F6F86,
-            "wohnen" to 0xFF2FA36B, "treppenhaus" to 0xFF6B7280, "bank" to 0xFF3C8D5A, "auto" to 0xFF4B9BF0, "werkstatt" to 0xFF4A5568,
-            "kirche" to 0xFF8A7A64, "sonst" to 0xFF4B9BF0,
+            "wohnen" to 0xFF2FA36B, "treppenhaus" to 0xFF6B7280, "bank" to 0xFF3C8D5A, "auto" to 0xFF1F7AF0, "werkstatt" to 0xFF4A5568,
+            "kirche" to 0xFF8A7A64, "sonst" to 0xFF1F7AF0,
         )
         val WORDS = listOf(
             "praxis" to listOf("praxis", "arzt", "dr.", "zahn", "physio", "therap"),

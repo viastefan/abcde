@@ -342,7 +342,7 @@ fun PrioTag(index: Int, size: Dp = 26.dp, name: String? = null) {
         Text("ABCDEF"[i].toString(), style = MaterialTheme.typography.labelMedium, color = if (i == 0) Color.White else Color(0xFF141518), modifier = Modifier.clearAndSetSemantics { })
     }
 }
-private val PRIO = listOf(Color(0xFF4B9BF0), Color(0xFFA9D0F9), Color(0xFFCBE2FB), Color(0xFFE0EDFC), Color(0xFFEAF1F9), Color(0xFFEFF1F4))
+private val PRIO = listOf(Color(0xFF1F7AF0), Color(0xFFA9D0F9), Color(0xFFCBE2FB), Color(0xFFE0EDFC), Color(0xFFEAF1F9), Color(0xFFEFF1F4))
 
 /** Die wichtigsten offenen Räume des Objekts als kleine Marken mit Prioritäts-Buchstaben; ein Tipp öffnet alle (ohne Überschrift, 26.12.2026, 12:48). */
 @Composable

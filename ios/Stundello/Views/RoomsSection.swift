@@ -27,7 +27,7 @@ struct RoomSheetResponse: Decodable {
 enum RoomPriority {
     /// Eine Farbe, abgestuft (Stefan, 26.12.2026, 23:23: „stört mich dieses Rot … schlichte Farben, moderner"): A ist volles Hellblau, danach
     /// wird es immer heller. Der Buchstabe sagt die Reihenfolge, die Kraft der Farbe die Dringlichkeit. Gleich in Web (rooms-data.ts) und Android.
-    static let colors: [UInt32] = [0x4B9BF0, 0xA9D0F9, 0xCBE2FB, 0xE0EDFC, 0xEAF1F9, 0xEFF1F4]
+    static let colors: [UInt32] = [0x1F7AF0, 0xA9D0F9, 0xCBE2FB, 0xE0EDFC, 0xEAF1F9, 0xEFF1F4]
     private static let force: [Double] = [1, 0.46, 0.28, 0.17, 0.11, 0.07]
     /// Weiß steht nur auf dem vollen Hellblau.
     static func glyph(_ i: Int) -> Color { i == 0 ? .white : Palette.ink }

@@ -32,7 +32,7 @@ extension GlassPin where Core == PinCore {
 struct PinCore: View {
     let size: CGFloat
     var body: some View {
-        Circle().fill(LinearGradient(colors: [Color(hex: 0x7DBCFA), Color(hex: 0x4B9BF0)], startPoint: .top, endPoint: .bottom))
+        Circle().fill(LinearGradient(colors: [Color(hex: 0x7DBCFA), Color(hex: 0x1F7AF0)], startPoint: .top, endPoint: .bottom))
             .overlay(Circle().fill(RadialGradient(colors: [.white.opacity(0.55), .white.opacity(0)], center: UnitPoint(x: 0.36, y: 0.24), startRadius: 0, endRadius: size * 0.55)))
             .frame(width: size, height: size)
     }

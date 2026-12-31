@@ -52,11 +52,11 @@ fun Modifier.cardGround(shape: Shape = RoundedCornerShape(26.dp), color: Color =
 enum class Spark(private val light: Color, private val dark: Color) {
     ORANGE(Color(0xFFD9622B), Color(0xFFE08A5E)),
     AMBER(Color(0xFFC58A2B), Color(0xFFD9AE66)),
-    BLUE(Color(0xFF4B9BF0), Color(0xFF7DB9F7)),
+    BLUE(Color(0xFF1F7AF0), Color(0xFF7DB9F7)),
     PINK(Color(0xFFCB3E8B), Color(0xFFDC7FB0)),
     VIOLET(Color(0xFF7A63D1), Color(0xFFA594E3)),
     TEAL(Color(0xFF2C8C99), Color(0xFF6BB8C2)),
-    SLATE(Color(0xFF4B9BF0), Color(0xFF7DB9F7)),
+    SLATE(Color(0xFF1F7AF0), Color(0xFF7DB9F7)),
     ;
 
     val color: Color
@@ -65,15 +65,15 @@ enum class Spark(private val light: Color, private val dark: Color) {
 
 /** Farbton einer Seite, dieselben Werte wie `PageTone` auf dem iPhone. */
 object PageTone {
-    val messages = Color(0xFF4B9BF0)
-    val hours = Color(0xFF4B9BF0)
+    val messages = Color(0xFF1F7AF0)
+    val hours = Color(0xFF1F7AF0)
     val money = Color(0xFF2C8C99)
     val points = Color(0xFFCB3E8B)
     val keys = Color(0xFFC58A2B)
     val contracts = Color(0xFF7A63D1)
     val ideas = Color(0xFFD9622B)
     val live = Color(0xFF2FA36B)
-    val slate = Color(0xFF4B9BF0)
+    val slate = Color(0xFF1F7AF0)
 }
 
 /** „Live" ist überall dasselbe Grün (Stefan, 26.12.2026, 13:15). */
