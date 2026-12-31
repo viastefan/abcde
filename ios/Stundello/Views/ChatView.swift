@@ -634,8 +634,8 @@ struct AnnouncementsRow: View {
         }
         .foregroundStyle(Palette.ink)
         .padding(18).padding(.trailing, 86).frame(maxWidth: .infinity, minHeight: 88, alignment: .leading)
-        // Das Megafon ganz in der Karte, leicht geneigt: angeschnitten war es nicht zu erkennen (Stefan, 26.12.2026, 23:44).
-        .background { SunkGround(radius: 26).overlay(alignment: .trailing) { SunkIcon(name: "sf:megaphone.fill", size: 62).rotationEffect(.degrees(-12)).padding(.trailing, 24) } }
+        // Oben rechts angeschnitten wie die Zeichen aller anderen Karten (Stefan, 31.12.2026, 00:59; davor 26.12. ganz in der Karte).
+        .background { SunkGround(radius: 26).cutMark(104, radius: 26) { SunkIcon(name: "sf:megaphone.fill", size: 104).rotationEffect(.degrees(-12)) } }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }

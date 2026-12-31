@@ -357,7 +357,6 @@ struct MaterialNativeView: View {
     var body: some View {
         AreaShell(title: T("Material"), loaded: loaded, isEmpty: items.isEmpty, failed: failed,
                   icon: "i3d-putzmittel", emptyTitle: T("Alles da?"), emptyText: T("Tippe an, was fehlt."), emptyMore: AnyView(quick), onRefresh: load) {
-            NelloHint(say: state.sites.first.map { T("Bestell 3 Flaschen Glasreiniger für %@", $0.name) } ?? T("Bestell 3 Flaschen Glasreiniger"))
             ForEach(items.filter { !isOld($0) }) { o in order(o) }
             history
             VStack(alignment: .leading, spacing: 14) {
@@ -365,6 +364,8 @@ struct MaterialNativeView: View {
                 quick
             }
             .padding(.top, 26)
+            // Nello steht unter dem Inhalt (Stefan, 31.12.2026, 00:59).
+            NelloHint(say: state.sites.first.map { T("Bestell 3 Flaschen Glasreiniger für %@", $0.name) } ?? T("Bestell 3 Flaschen Glasreiniger")).padding(.top, 14)
         }
         .toolbar { HeadItem(.topBarTrailing) { Button { start = Start(label: nil) } label: { HeadIcon("plus") }.accessibilityLabel(T("Neu")) } }
         .sheet(item: $start) { st in MaterialNewSheet(first: st.label, onDone: { Task { await load() } }).presentationDetents(Metrics.tall).schiftaSheet() }

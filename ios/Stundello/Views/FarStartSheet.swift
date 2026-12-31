@@ -192,7 +192,9 @@ struct FarStartSheet: View {
                         start(far)
                     } else { Task { await ask() } }
                 }
-            case nil: EmptyView()
+            // Auch ohne gewählte Antwort steht eine Taste da (Stefan, 31.12.2026, 01:02: „der Button ist gar nicht da"): misst den
+            // Standort frisch und versucht den Start noch einmal. Bleibt es zu weit, steht das Blatt wieder hier.
+            case nil: QuietButton(title: T("Standort neu prüfen und starten"), isLoading: working) { start(nil) }
             }
         }
     }

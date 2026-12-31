@@ -100,8 +100,8 @@ struct TodayContainer: View {
         }
         .padding(.horizontal, 16).padding(.vertical, 13)
         .frame(maxWidth: .infinity)
-        // Normale weiße Karte, nicht eingelassen (Stefan, 31.12.2026, 00:45).
-        .cardGround(30)
+        // Wie jeder zweite Container unter der großen Karte: dezentes Grau (Stefan, 31.12.2026, 01:02; davor 00:45 „normal weiß").
+        .background(Palette.ink.opacity(0.045), in: RoundedRectangle(cornerRadius: 30, style: .continuous))
         .transition(.opacity)
     }
 
@@ -610,6 +610,19 @@ struct TodayContainer: View {
         return Array(fresh.prefix(3))
     }
 
+    /// Der zweite Container steht nie im ersten: weitere Einsätze des Tages kommen unter die große Karte, in dezentem Grau.
+    private var rowsBelow: [ScheduleEntry] {
+        if state.needsFirstSite { return [] }
+        return entries.filter { e in status(e) != .done && !(current?.id == e.id && elsewhere == nil) }
+    }
+    /// Mehr als zehn Minuten vor dem geplanten Beginn lässt sich ein Einsatz nicht starten (Stefan, 31.12.2026, 01:01).
+    private func tooEarly(_ e: ScheduleEntry) -> Bool {
+        guard let d = e.date, let a = ShiftCard.minutes(e.startTime) else { return false }
+        if d > today { return true }
+        guard d == today else { return false }
+        return Calendar.current.startOfDay(for: Date()).addingTimeInterval(Double(a) * 60).timeIntervalSinceNow > 600
+    }
+
     var body: some View {
         VStack(spacing: 8) {
         VStack(alignment: .leading, spacing: 12) {
@@ -640,9 +653,8 @@ struct TodayContainer: View {
                         if state.activeShift != nil { onOpen(.active) } else { onOpen(.entry(e)) }
                     }
                     .transition(.asymmetric(insertion: .scale(scale: 0.96).combined(with: .opacity), removal: .opacity))
-                } else if st != .done {
-                    row(e, st)
                 }
+                // Weitere Einsätze stehen nicht im Container, sondern darunter (`rowsBelow`; Stefan, 31.12.2026, 01:02).
             }
             if state.needsFirstSite {
                 FirstSiteCard()
@@ -711,6 +723,7 @@ struct TodayContainer: View {
         .background {
             Color.clear.cardGround(40)
         }
+        ForEach(rowsBelow) { e in row(e, status(e)) }
         ForEach(freshBelow) { freshRow($0) }
         }
         .onChange(of: current?.id) { _, _ in if let c = current, state.activeShift == nil { selectedSite = name(c) } }
@@ -810,7 +823,7 @@ struct TodayContainer: View {
         }
         .buttonStyle(PressStyle())
         // Startet genau diesen Einsatz, ohne Umweg über die große Karte (Stefan, 15.12.2026).
-        if st != .done && state.activeShift == nil {
+        if st != .done && state.activeShift == nil && !tooEarly(e) {
             Button {
                 Haptics.firm()
                 selectedId = e.id
@@ -824,8 +837,9 @@ struct TodayContainer: View {
             .accessibilityLabel(T("%@ starten", n))
         }
         }
-            .padding(.horizontal, 12).padding(.vertical, 11)
-            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .padding(.horizontal, 16).padding(.vertical, 13)
+            .frame(maxWidth: .infinity)
+            .background(Palette.ink.opacity(0.045), in: RoundedRectangle(cornerRadius: 30, style: .continuous))
             .opacity(st == .done ? 0.8 : 1)
     }
 }

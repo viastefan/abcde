@@ -86,17 +86,100 @@ struct AvenConsentToggle: View {
 }
 
 
-/// Eigene Seite in „Mehr": der Schalter für das Sprachmodell mit der Erklärung dazu.
+/// Was Nello ohne Nachfrage tun darf: je Tätigkeit ein Schalter, gespeichert auf diesem Gerät. Ohne Eintrag fragt Nello immer.
+enum NelloFree {
+    struct Deed: Identifiable { let id: String; let tools: [String]; let symbol: String; let title: String; let text: String; var leadOnly = false }
+    static var deeds: [Deed] {
+        [
+            Deed(id: "aufgabe", tools: ["schifta_task_create"], symbol: "checklist", title: T("Aufgaben anlegen"), text: T("Für dich oder dein Team, mit Tag und Objekt.")),
+            Deed(id: "notiz", tools: ["schifta_note_create"], symbol: "note.text", title: T("Notizen und Schäden festhalten"), text: T("Am Objekt, mit dem, was du sagst.")),
+            Deed(id: "material", tools: ["schifta_material_order"], symbol: "shippingbox", title: T("Material bestellen"), text: T("Artikel, Menge und Objekt aus einem Satz.")),
+            Deed(id: "urlaub", tools: ["schifta_absence_request"], symbol: "sun.max", title: T("Urlaub beantragen"), text: T("Die Leitung entscheidet weiterhin.")),
+            Deed(id: "nachricht", tools: ["schifta_chat_send"], symbol: "bubble.left", title: T("Nachrichten schreiben"), text: T("An einzelne oder an das Team.")),
+            Deed(id: "einsatz", tools: ["schifta_schedule_create", "schifta_schedule_move"], symbol: "calendar.badge.plus", title: T("Einsätze planen"), text: T("Wer, wann, in welchem Objekt."), leadOnly: true),
+            Deed(id: "ansage", tools: ["schifta_announcement_create"], symbol: "megaphone", title: T("Ansagen an alle"), text: T("Jeder im Team bekommt sie."), leadOnly: true),
+            Deed(id: "objekt", tools: ["schifta_site_create", "schifta_rooms_set"], symbol: "building.2", title: T("Objekte anlegen"), text: T("Name, Adresse und Räume."), leadOnly: true),
+            Deed(id: "einladen", tools: ["schifta_team_invite"], symbol: "person.badge.plus", title: T("Leute einladen"), text: T("Per E-Mail in deine Firma."), leadOnly: true),
+        ]
+    }
+    private static let key = "nello-ohne-nachfrage"
+    static var on: Set<String> {
+        get { Set(UserDefaults.standard.stringArray(forKey: key) ?? []) }
+        set { UserDefaults.standard.set(Array(newValue).sorted(), forKey: key) }
+    }
+    /// Alle Schritte freigegeben und ohne Warnung? Kennt die App das Werkzeug nicht (älterer Server), fragt Nello.
+    static func all(_ steps: [(String?, Bool)]) -> Bool {
+        guard !steps.isEmpty else { return false }
+        let free = Set(deeds.filter { on.contains($0.id) }.flatMap(\.tools))
+        return steps.allSatisfy { tool, clean in clean && tool.map(free.contains) == true }
+    }
+}
+
+/// Eigene Seite in „Mehr" (ausgebaut, Stefan, 31.12.2026, 01:00): oben das Sprachmodell, darunter, was Nello tun darf und ob mit
+/// oder ohne Nachfrage, und was immer bei dir bleibt.
 struct NelloModelPage: View {
+    @EnvironmentObject private var state: AppState
+    @State private var free = NelloFree.on
+
+    private var deeds: [NelloFree.Deed] { NelloFree.deeds.filter { !$0.leadOnly || state.lens == .admin } }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 22) {
+                HStack(spacing: 14) {
+                    AvenIris(size: 54, mood: .idle, morphs: false).frame(width: 60, height: 60)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(T("Das darf Nello")).font(.pt(24, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
+                        Text(T("Nello bereitet vor und fragt, bevor etwas rausgeht. Was ohne Nachfrage laufen darf, bestimmst du.")).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
                 Card(padding: 8) { AvenConsentToggle() }
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(T("Ohne Nachfrage")).sectionHead()
+                    VStack(spacing: 0) {
+                        ForEach(deeds) { d in
+                            Toggle(isOn: Binding(get: { free.contains(d.id) }, set: { on in
+                                Haptics.select()
+                                if on { free.insert(d.id) } else { free.remove(d.id) }
+                                NelloFree.on = free
+                            })) {
+                                HStack(spacing: 14) {
+                                    Image(systemName: d.symbol).font(.mark(18, .regular)).foregroundStyle(Palette.ink).frame(width: 27, height: 27)
+                                    VStack(alignment: .leading, spacing: 1) {
+                                        Text(d.title).font(Typo.row).foregroundStyle(Palette.ink)
+                                        Text(free.contains(d.id) ? T("Nello macht es sofort.") : T("Nello fragt vorher: Ja, Nein oder Anders.")).font(Typo.rowSmall).foregroundStyle(Palette.soft).contentTransition(.opacity)
+                                    }
+                                }
+                            }
+                            .tint(Palette.switchOn).padding(.horizontal, 12).frame(minHeight: 64)
+                        }
+                    }
+                    .padding(.vertical, 4).cardGround(26).environment(\.onCard, true)
+                    Text(T("Steht eine Warnung dabei, etwa eine Überschneidung im Plan, fragt Nello immer. Gilt auf diesem Gerät.")).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                }
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(T("Bleibt immer bei dir")).sectionHead()
+                    VStack(alignment: .leading, spacing: 12) {
+                        never("play.circle", T("Schicht starten und beenden"))
+                        never("cross.case", T("Krankmeldungen und Unfälle"))
+                        never("eurosign.circle", T("Lohn und Lohndaten"))
+                        never("location", T("Live-Standort"))
+                    }
+                    .padding(16).frame(maxWidth: .infinity, alignment: .leading).cardGround(26)
+                }
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 12).padding(.bottom, 40)
         }
         .pageBackground()
         .navigationTitle(T("Nello und Sprachmodell"))
         .headBack()
+    }
+
+    private func never(_ symbol: String, _ title: String) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: symbol).font(.mark(18, .regular)).foregroundStyle(Palette.soft).frame(width: 27, height: 27)
+            Text(title).font(Typo.row).foregroundStyle(Palette.ink)
+            Spacer(minLength: 0)
+        }
     }
 }
