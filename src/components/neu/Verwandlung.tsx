@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import NeuApp, { type AppTexte } from "./NeuApp";
 import { Tropfenbild, type Tropfen } from "@/lib/tropfen";
 import s from "./neu.module.css";
@@ -9,28 +9,28 @@ import s from "./neu.module.css";
  * Der Kopf der Startseite: viele flüssige Tropfen, jeder in eigener Form, jeder eine Kugel, in der mehrere Bilder schweben (Stefan, 31.12.2026). Sieben tragen Bilder, drei Perlen aus Nellos Seide wandern dazwischen und verbinden sie.
  * Sie treiben, laufen ineinander, reißen wieder ab; die Bilder darin ziehen langsam weiter. Gemalt in lib/tropfen.ts, Bilder aus scripts/neu/tropfen-bilder.py.
  * Unter der Maus (Stefan, 31.12.2026: „eintauchen, bewegen, zusammenführen und dann fusionieren"): Die Tropfen kommen ihr entgegen und laufen zu einem großen zusammen, darin stehen mehrere Bilder. Geht die Maus weg, lösen sie sich wieder. Am Handy geschieht das von selbst ab und zu und beim Antippen.
- * Rechner, beim Scrollen (Stefan, 31.12.2026: „smooth, die Umwandlung ohne Bemerken", „alle 2D", „weiß statt grau"): Alle Tropfen werden flach und weiß, fließen in der Mitte zusammen und werden zum weißen Behälter, während der Grund ganz zart grau wird. Kein Sprung, keine Feder, kein Kippen: alles hängt weich am Scrollen und läuft mit Trägheit nach.
+ * Rechner, beim Scrollen (Stefan, 31.12.2026: „smooth, die Umwandlung ohne Bemerken", „alle 2D", „weiß statt grau"): Alle Tropfen werden flach und weiß, fließen in der Mitte zusammen und werden zum weißen Behälter, der sich danach zart in den Farben des Orbits färbt, während der Grund ganz zart grau wird. Kein Sprung, keine Feder, kein Kippen: alles hängt weich am Scrollen und läuft mit Trägheit nach.
  * Im Fenster steht die App selbst (NeuApp.tsx), kein Video und kein Bild. Am Handy stehen im Telefon die echten Bildschirme der iPhone-App (Stefan, 31.12.2026), sie blenden weich ein.
  * Am Handy überlappt nichts (Stefan, 30.12.2026): Die Tropfen stehen oben und scrollen mit hinaus, der Satz mit den Tasten bleibt unter der Kopfzeile stehen, darunter erscheinen Überschrift und Behälter.
  * [data-kugel] gibt den Platz im Kopf vor (die Bilder darin stehen nur ohne WebGL da), .traeger die Fläche des Behälters.
  */
-const BILDER = "/media/neu/tropfen.webp?v=4", KLEIN = "/media/neu/tropfen-m.webp?v=4";
+const BILDER = "/media/neu/tropfen.webp?v=5", KLEIN = "/media/neu/tropfen-m.webp?v=5";
 /** Bildschirme der iPhone-App im Telefon: Aufnahmen aus dem Prüfstand der App (.github/workflows/ios.yml). */
 const SCHIRME = ["heute", "plan", "team"];
 /** Felder in BILDER: vier Spalten, drei Reihen. */
-const HAND = 0, HEUTE = 1, MANN = 2, TEAM = 3, APP = 4, GLAS = 5, HANDPLAN = 6, PLAN = 7, WAGEN = 8, APPTEAM = 9, HOTEL = 10, BUERO = 11;
+const HAND = 0, HEUTE = 1, MANN = 2, TEAM = 3, APP = 4, GLAS = 5, HANDPLAN = 6, PLAN = 7, MITTEL = 8, APPTEAM = 9, ROSA = 10, BUERO = 11;
 /** Mitte eines Feldes auf der Wand; jede zweite Spalte steht ein halbes Feld höher (wie in lib/tropfen.ts). */
 const mitte = (f: number) => [(f % 4) + 0.5, Math.floor(f / 4) + 0.5 - 0.5 * (f % 2)];
 
 /** Ort und Größe in Teilen des halben Platzes: `r` am Rechner, `h` am Handy (dort darf es breiter liegen). Der erste wird zum Behälter. `nach`: Perle, die zwischen zwei Tropfen wandert. */
 type Art = { r: [number, number, number]; h: [number, number, number]; form: [number, number, number, number]; unruhe: number; bilder?: number[]; alle?: number; nach?: [number, number, number] };
 const TROPFEN: Art[] = [
-  { r: [0.58, -0.14, 0.41], h: [0.64, -0.16, 0.42], form: [1.04, 0.97, 0.22, 0.12], unruhe: 0.034, bilder: [HAND, HEUTE, APP, PLAN], alle: 6.4 },
+  { r: [0.58, -0.14, 0.41], h: [0.64, -0.16, 0.42], form: [1.04, 0.97, 0.22, 0.12], unruhe: 0.034, bilder: [HAND, ROSA, TEAM, APP], alle: 6.4 },
   { r: [-0.62, -0.46, 0.37], h: [-0.7, -0.38, 0.41], form: [0.98, 1.06, -0.12, 0.6], unruhe: 0.012, bilder: [MANN, GLAS, HANDPLAN], alle: 7.3 },
-  { r: [-0.18, 0.62, 0.35], h: [-0.14, 0.58, 0.38], form: [1.2, 0.88, -0.2, 0.05], unruhe: 0.03, bilder: [TEAM, HANDPLAN, BUERO], alle: 6.9 },
-  { r: [0.03, -0.85, 0.23], h: [0.0, -0.76, 0.23], form: [1.06, 0.98, 0.2, 0.2], unruhe: 0.024, bilder: [HOTEL, APP, GLAS], alle: 5.8 },
-  { r: [0.74, 0.7, 0.27], h: [0.84, 0.62, 0.28], form: [0.9, 1.1, 0.24, 0.7], unruhe: 0.012, bilder: [WAGEN, APPTEAM, HOTEL], alle: 7.8 },
-  { r: [-0.92, 0.31, 0.24], h: [-0.9, 0.43, 0.25], form: [1.08, 0.94, 0.4, 0.05], unruhe: 0.03, bilder: [BUERO, HEUTE, WAGEN], alle: 6.2 },
+  { r: [-0.18, 0.62, 0.35], h: [-0.14, 0.58, 0.38], form: [1.2, 0.88, -0.2, 0.05], unruhe: 0.03, bilder: [ROSA, HEUTE, HANDPLAN], alle: 6.9 },
+  { r: [0.03, -0.85, 0.23], h: [0.0, -0.76, 0.23], form: [1.06, 0.98, 0.2, 0.2], unruhe: 0.024, bilder: [GLAS, APP, MITTEL], alle: 5.8 },
+  { r: [0.74, 0.7, 0.27], h: [0.84, 0.62, 0.28], form: [0.9, 1.1, 0.24, 0.7], unruhe: 0.012, bilder: [TEAM, MITTEL, PLAN], alle: 7.8 },
+  { r: [-0.92, 0.31, 0.24], h: [-0.9, 0.43, 0.25], form: [1.08, 0.94, 0.4, 0.05], unruhe: 0.03, bilder: [BUERO, HEUTE, ROSA], alle: 6.2 },
   { r: [-0.09, -0.12, 0.2], h: [-0.06, -0.08, 0.2], form: [1.02, 1, 0.1, 0.1], unruhe: 0.02, bilder: [APPTEAM, MANN, PLAN], alle: 6.6 },
   { r: [0, 0, 0.085], h: [0, 0, 0.085], form: [1, 1, 0, 0.2], unruhe: 0, nach: [0, 2, 17] },
   { r: [0, 0, 0.075], h: [0, 0, 0.075], form: [1, 1, 0, 0.2], unruhe: 0, nach: [6, 1, 13] },
@@ -50,7 +50,9 @@ const mix = (a: number, b: number, x: number) => a + (b - a) * x;
 /** Weicher Verlauf von a nach b. */
 const weich = (a: number, b: number, x: number) => { const y = klemm((x - a) / (b - a)); return y * y * y * (y * (y * 6 - 15) + 10); };
 
-export default function Verwandlung({ children, aria, app, locale, titel }: { children: ReactNode; aria: string; app: AppTexte; locale: string; titel: [string, string] }) {
+export default function Verwandlung({ children, aria, app, locale, titel, geraete }: { children: ReactNode; aria: string; app: AppTexte; locale: string; titel: [string, string]; geraete: [string, string] }) {
+  const [ansicht, setAnsicht] = useState<"tisch" | "handy">("tisch");
+  const wahl = useRef<HTMLDivElement>(null);
   const titelRef = useRef<HTMLHeadingElement>(null);
   const weg = useRef<HTMLDivElement>(null);
   const klebe = useRef<HTMLDivElement>(null);
@@ -65,7 +67,7 @@ export default function Verwandlung({ children, aria, app, locale, titel }: { ch
   useEffect(() => {
     const W = weg.current!, S = klebe.current!, B = buehne.current!, cv = flaeche.current!, T = traeger.current!, F = tafel.current!, K = kopf.current!, U = titelRef.current!, A = fenster.current!, H = handy.current!;
     const kugel = W.querySelector<HTMLElement>("[data-kugel]")!;
-    const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)"), schmal = window.matchMedia("(max-width: 820px)");
     let glas = Tropfenbild.auf(cv);
     let aus = false, da = false, sichtbar = true, spielt: boolean | null = null, bild = 0, vorher = 0, zeit = 0, fort = -1, klein = false;
     let eile = 0, letzte = 0; // Geschwindigkeit, mit der das Bild dem Scrollen nachläuft
@@ -87,15 +89,15 @@ export default function Verwandlung({ children, aria, app, locale, titel }: { ch
 
     /** Orte einmal messen, nicht bei jedem Bild. */
     const messen = () => {
-      klein = H.offsetWidth > 0;
+      klein = schmal.matches;
       m.b = klein ? cv.clientWidth : B.clientWidth; m.h = klein ? cv.clientHeight : B.clientHeight;
       const w0 = (klein ? S : W).getBoundingClientRect(), k = kugel.getBoundingClientRect();
       m.r = k.width / 2; m.kx = k.left - w0.left + m.r; m.ky = k.top - w0.top + m.r;
       m.tb = T.offsetWidth; m.th = T.offsetHeight; m.tx = T.offsetLeft + m.tb / 2; m.ty = T.offsetTop + m.th / 2;
       m.fb = klein ? H.offsetWidth : A.offsetWidth; spielt = null;
       m.ecke = parseFloat(getComputedStyle(T).borderTopLeftRadius) || 0;
-      // Höchstens rund 4 Mio. Bildpunkte, damit es auf großen Schirmen flüssig bleibt.
-      const d = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3.2e6 / (m.b * m.h))) * guete;
+      // So scharf wie der Bildschirm, höchstens rund 4 Mio. Bildpunkte, damit es auf großen Schirmen flüssig bleibt.
+      const d = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt(4.2e6 / (m.b * m.h))) * guete;
       const cw = Math.round(m.b * d), ch = Math.round(m.h * d);
       if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
     };
@@ -134,8 +136,8 @@ export default function Verwandlung({ children, aria, app, locale, titel }: { ch
         if (!i && v > 0) { const g = weich(0, 0.42, v); x = mix(x, hx, g); y = mix(y, hy, g); r = kern = mix(r, R * 0.62, g); }
         o.x = x; o.y = y - rest * (y + r * 1.3); o.r = r;
         const rund = i ? 1 - z * 0.7 : (1 - weich(0.05, 0.4, v)) * (1 - z * 0.6), f = a.form, ort = blickort(a, i);
-        stand.push({ x: o.x, y: o.y, r, phase: ph, form: [mix(1, f[0], rund), mix(1, f[1], rund), f[2] * rund + 0.07 * Math.sin(zeit * 0.4 + ph) * rund, f[3] * rund], unruhe: (a.unruhe + 0.03 * Math.sin(Math.PI * z) + Math.min(0.05, Math.abs(o.q) * 0.2)) * (i ? 1 : 1 - weich(0.05, 0.4, v)),
-          sx: sx * (1 + o.q), sy: sy * (1 - o.q), anteil: a.bilder ? 1 : 0, wx: ort[0], wy: ort[1], felder: 0.52 + 0.28 * p[2] + (i ? 0 : 0.6 * z) });
+        stand.push({ x: o.x, y: o.y, r, phase: ph, form: [mix(1, f[0], rund), mix(1, f[1], rund), f[2] * rund + 0.07 * Math.sin(zeit * 0.4 + ph) * rund, f[3] * rund + (i || v > 0 ? 0 : 0.5 * z)], unruhe: (a.unruhe + 0.03 * Math.sin(Math.PI * z) + Math.min(0.05, Math.abs(o.q) * 0.2)) * (i ? 1 : 1 - weich(0.05, 0.4, v)),
+          sx: sx * (1 + o.q), sy: sy * (1 - o.q), anteil: a.bilder ? 1 : 0, wx: ort[0], wy: ort[1], felder: 0.52 + 0.28 * p[2] - (i ? 0 : 0.13 * z) });
       });
       glas!.malen(stand, m.b, m.h, 8 + zeit, R * (klein ? 0.085 : 0.078), [mix(kern, m.tb / 2, auf), mix(kern, m.th / 2, hoch), mix(Math.min(kern, mix(kern, m.th / 2, hoch)), m.ecke, weich(0, 1, auf)), weich(0, 0.35, auf)], weich(0.04, 0.34, v));
     };
@@ -188,10 +190,10 @@ export default function Verwandlung({ children, aria, app, locale, titel }: { ch
       // Steht das Fenster groß da, lässt es sich anklicken und die Vorführung läuft; vorher ist es für Maus und Tastatur nicht da.
       const soll = v > 0.86 && sichtbar;
       if (soll !== spielt) {
-        spielt = soll; A.inert = !soll; A.dispatchEvent(new CustomEvent("neu-an", { detail: soll })); if (!soll) A.dispatchEvent(new CustomEvent("neu-wahl", { detail: 0 }));
+        spielt = soll; const tisch = soll && F.dataset.ansicht !== "handy"; F.toggleAttribute("data-an", soll); A.inert = !tisch; if (wahl.current) wahl.current.inert = !soll; A.dispatchEvent(new CustomEvent("neu-an", { detail: tisch })); if (!soll) A.dispatchEvent(new CustomEvent("neu-wahl", { detail: 0 }));
       }
-      // Der Behälter liegt genau unter der gemalten Fläche: er wird zuerst ganz sichtbar, dann geht die Fläche weg. So flackert nichts.
-      const klar = ruhig.matches ? Number(v >= 1) : weich(0.77, 0.86, v), fertig = klar >= 1;
+      // Der Behälter liegt genau über der gemalten weißen Fläche: seine Farbe zieht erst ein, wenn die Form steht, danach geht die Fläche weg. So flackert nichts.
+      const klar = ruhig.matches ? Number(v >= 1) : weich(0.7, 0.93, v), fertig = klar >= 1;
       T.style.opacity = String(klar); cv.style.opacity = fertig ? "0" : "";
       const to = weich(0.36, 0.74, v); U.style.opacity = String(to); U.style.transform = `translate3d(0,${(1 - to) * 16}px,0)`;
       if (fertig || !da || !glas) return;
@@ -207,8 +209,8 @@ export default function Verwandlung({ children, aria, app, locale, titel }: { ch
       for (let z = dt; z > 0; z -= 1 / 240) { const h = Math.min(z, 1 / 240), w = klein ? 13 : 8.5; eile += ((p - fort) * w * w - 2 * w * eile) * h; fort += eile * h; }
       if (Math.abs(p - fort) < 0.0004 && Math.abs(eile) < 0.002) { fort = p; eile = 0; }
       fort = klemm(fort);
-      // Zähe Bilder (unter rund 40 je Sekunde): zweimal gröber malen, dann reicht es.
-      if (da && jetzt - letzte < 400) { langsam += ((jetzt - letzte > 25 ? 1 : 0) - langsam) * 0.03; if (langsam > 0.7 && guete > 0.5) { guete *= 0.75; langsam = 0; messen(); } }
+      // Erst wenn es wirklich zäh ist (unter rund 21 Bilder je Sekunde), etwas gröber malen. 30 je Sekunde sind kein Zeichen dafür: so taktet das iPhone im Stromsparmodus immer (Stefan, 31.12.2026: „voll unscharf“).
+      if (da && jetzt - letzte < 400) { langsam += ((jetzt - letzte > 47 ? 1 : 0) - langsam) * 0.03; if (langsam > 0.8 && guete > 0.55) { guete *= 0.8; langsam = 0; messen(); } }
       letzte = jetzt;
       leben(dt); zeichnen(fort);
       bild = requestAnimationFrame(lauf);
@@ -223,14 +225,20 @@ export default function Verwandlung({ children, aria, app, locale, titel }: { ch
       bild = requestAnimationFrame(lauf);
     };
     const neu = () => { messen(); zeichnen(Math.max(fort, 0)); };
-    const laden = () => {
+    // Erst die kleine Fassung, damit die Tropfen sofort fallen, danach in Ruhe die große (nicht im Datensparmodus).
+    const laden = (gross = false) => {
       if (!glas) return;
-      const img = new Image();
-      img.onload = () => { if (aus || !glas) return; glas.bilder(img); da = true; if (los > 1e8) los = zeit + 0.15; W.dataset.da = "1"; zeichnen(Math.max(fort, 0)); };
-      img.decoding = "async"; img.src = klein ? KLEIN : BILDER;
+      const img = new Image(); img.src = gross ? BILDER : KLEIN;
+      img.decode().then(() => {
+        if (aus || !glas) return;
+        glas.bilder(img); da = true; if (los > 1e8) los = zeit + 0.15; W.dataset.da = gross ? "2" : "1"; zeichnen(Math.max(fort, 0));
+        if (!gross && !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) setTimeout(() => laden(true), 1200);
+      }, () => {});
     };
 
     messen(); schalten(); laden();
+    const umschalten = () => { spielt = null; zeichnen(Math.max(fort, 0)); };
+    F.addEventListener("neu-ansicht", umschalten);
 
     const groesse = new ResizeObserver(neu);
     groesse.observe(B); groesse.observe(W); groesse.observe(S);
@@ -257,7 +265,7 @@ export default function Verwandlung({ children, aria, app, locale, titel }: { ch
     return () => {
       aus = true;
       cancelAnimationFrame(bild);
-      groesse.disconnect(); blick.disconnect();
+      groesse.disconnect(); blick.disconnect(); F.removeEventListener("neu-ansicht", umschalten);
       window.removeEventListener("pointermove", zeigen);
       window.removeEventListener("pointerdown", tippen);
       window.removeEventListener("scroll", rollen);
@@ -269,16 +277,22 @@ export default function Verwandlung({ children, aria, app, locale, titel }: { ch
     };
   }, []);
 
+  useEffect(() => { tafel.current!.dispatchEvent(new Event("neu-ansicht")); }, [ansicht]);
+
   return (
     <div ref={weg} className={s.weg}>
       {/* Derselbe hellblaue Himmel wie im Kopf der Unterseiten (Stefan, 30.12.2026); Regeln in styles/web-neu.css und hellblau.css. Liegt hinter Kugel und Text. */}
       <span className="hero-rauch" aria-hidden><i /><i /></span>
       <div ref={klebe} className={s.klebe}>
       <div ref={buehne} className={s.buehne}>
-        <div ref={traeger} className={s.traeger} aria-hidden />
         <canvas ref={flaeche} className={s.flaeche} aria-hidden />
+        <div ref={traeger} className={s.traeger} aria-hidden />
         <h2 ref={titelRef} className={s.fenstertitel}>{titel[0]}<br /><span>{titel[1]}</span></h2>
-        <div ref={tafel} className={s.tafel}>
+        <div ref={tafel} className={s.tafel} data-ansicht={ansicht}>
+          {/* Rechner oder Handy: kleiner Umschalter oben rechts im Behälter (Stefan, 31.12.2026). Am Handy selbst steht immer das Telefon. */}
+          <div ref={wahl} className={s.schalter} role="group" aria-label={aria} inert>
+            {(["tisch", "handy"] as const).map((k, i) => <button key={k} type="button" aria-pressed={ansicht === k} aria-label={geraete[i]} title={geraete[i]} onClick={() => setAnsicht(k)}><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={k === "tisch" ? "M4 4h12a1.3 1.3 0 0 1 1.300 1.300v7a1.300 1.300 0 0 1-1.300 1.300H4a1.300 1.300 0 0 1-1.300-1.300v-7A1.300 1.300 0 0 1 4 4zM7.500 16.500h5M10 13.600v2.900" : "M7 2.800h6a1.500 1.500 0 0 1 1.500 1.500v11.400a1.500 1.500 0 0 1-1.500 1.500H7a1.500 1.500 0 0 1-1.500-1.500V4.300A1.500 1.500 0 0 1 7 2.800zM9 14.800h2"} /></svg></button>)}
+          </div>
           <div ref={fenster} className={s.fenster} data-neu-fenster role="group" aria-label={aria} inert><NeuApp t={app} locale={locale} /></div>
           <div ref={handy} className={s.handy} data-neu-telefon role="img" aria-label={aria}>{SCHIRME.map((n) => /* eslint-disable-next-line @next/next/no-img-element */ <img key={n} src={`/media/neu/app/handy-${n}.webp?v=4`} alt="" width={780} height={1696} loading="lazy" draggable={false} />)}</div>
         </div>

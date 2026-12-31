@@ -1,13 +1,13 @@
-"""Bilder für die Tropfen im Kopf der Startseite (src/lib/tropfen.ts): 4 x 3 Felder zu je 640, sichtbar ist rund die Mitte (80 %).
+"""Bilder für die Tropfen im Kopf der Startseite (src/lib/tropfen.ts): 4 x 3 Felder zu je 800, sichtbar ist rund die Mitte (85 %). Immer aus den großen Originalen in public/photos, nie aus den kleinen Fassungen (Stefan, 31.12.2026: „ultra HD").
 Hand mit Handy, App im Telefon, Dashboard, Team (Stefan, 31.12.2026). Aufruf: python3 scripts/neu/tropfen-bilder.py -> public/media/neu/tropfen.webp
 Das Handfoto (public/photos/HAND-CREDIT.md) bekommt hier den echten Bildschirm der iPhone-App perspektivisch in das Display gesetzt."""
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
-S, F, A, G = 640, "public/photos/", "public/media/neu/app/", "public/media/gemalt/"
+S, F, A, G = 800, "public/photos/", "public/media/neu/app/", "public/media/gemalt/"
 DISPLAY = [(473, 303), (821, 172), (1081, 899), (747, 1014)]  # Ecken des Displays im Handfoto: oben links, oben rechts, unten rechts, unten links
 
 def auf(n): return Image.open(n).convert("RGB")
-def feld(im, mx, my, seite): return im.crop([round(v) for v in (mx - seite / 2, my - seite / 2, mx + seite / 2, my + seite / 2)]).resize((S, S), Image.LANCZOS)
+def feld(im, mx, my, seite): return im.crop([round(v) for v in (mx - seite / 2, my - seite / 2, mx + seite / 2, my + seite / 2)]).resize((S, S), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.3, 55, 1))
 def rund(b, h, r):
     m = Image.new("L", (b * 2, h * 2)); ImageDraw.Draw(m).rounded_rectangle((0, 0, b * 2 - 1, h * 2 - 1), r * 2, fill=255); return m.resize((b, h), Image.LANCZOS)
 
@@ -28,23 +28,23 @@ def hand(ansicht, gespiegelt=False):
     lage = app.filter(ImageFilter.GaussianBlur(.6)).transform((im.width * 2, im.height * 2), Image.PERSPECTIVE, k, Image.BICUBIC).resize(im.size, Image.LANCZOS)
     im.paste(lage, (0, 0), lage); return im
 
-def telefon(ansicht, grund, dreh, breit=318):
+def telefon(ansicht, grund, dreh, breit=398):
     g = auf(G + grund); s = min(g.size); im = feld(g, g.width / 2, g.height / 2, s)
     app = auf(A + f"handy-{ansicht}.webp"); h = round(breit * app.height / app.width); app = app.resize((breit, h), Image.LANCZOS)
-    r = 9; hand_ = Image.new("RGBA", (breit + 2 * r, h + 2 * r)); koerper = Image.new("RGB", hand_.size, (15, 15, 18)); hand_.paste(koerper, (0, 0), rund(*hand_.size, 50)); hand_.paste(app, (r, r), rund(breit, h, 42))
-    d = hand_.rotate(dreh, Image.BICUBIC, expand=True); ort = (S // 2 - d.width // 2, S // 2 - d.height // 2 + 105)
-    sch = Image.new("L", (S, S)); sch.paste(d.getchannel("A"), (ort[0] + 8, ort[1] + 26)); im.paste((26, 52, 130), (0, 0), sch.filter(ImageFilter.GaussianBlur(24)).point(lambda v: v * .42)); im.paste(d, ort, d); return im
+    r = 11; hand_ = Image.new("RGBA", (breit + 2 * r, h + 2 * r)); koerper = Image.new("RGB", hand_.size, (15, 15, 18)); hand_.paste(koerper, (0, 0), rund(*hand_.size, 62)); hand_.paste(app, (r, r), rund(breit, h, 52))
+    d = hand_.rotate(dreh, Image.BICUBIC, expand=True); ort = (S // 2 - d.width // 2, S // 2 - d.height // 2 + 131)
+    sch = Image.new("L", (S, S)); sch.paste(d.getchannel("A"), (ort[0] + 8, ort[1] + 26)); im.paste((26, 52, 130), (0, 0), sch.filter(ImageFilter.GaussianBlur(30)).point(lambda v: v * .42)); im.paste(d, ort, d); return im
 
 def foto(n, mx, my, seite):  # Lage und Größe in Teilen der Höhe
     im = auf(F + n); h = im.height; s = seite * h; return feld(im, min(max(mx * im.width, s / 2), im.width - s / 2), min(max(my * h, s / 2), h - s / 2), s)
 
 h1, h2 = hand("heute"), hand("plan", True)
 FELDER = [
-    feld(h1, 790, 590, 1080), feld(auf(A + "heute.webp"), 760, 345, 690), foto("neu/schicht-start-mann.webp", .5, .42, .84), foto("neu/team-eingang.webp", .6, .45, .9),
-    telefon("heute", "falte-1.webp", -9), foto("neu/fenster-reinigung-1.webp", .62, .45, .9), feld(h2, 1600 - 790, 590, 1080), feld(auf(A + "plan.webp"), 760, 330, 660),
-    foto("neu/transporter-handy.webp", .62, .42, .8), telefon("team", "falte-3.webp", 9), foto("neu/hotel-reinigung-1.webp", .5, .5, .95), foto("neu/buero-plan.webp", .5, .5, .95),
+    feld(h1, 790, 590, 1080), feld(auf(A + "heute.webp"), 760, 345, 690), foto("schicht-start-mann.jpg", .5, .42, .84), foto("team-eingang.jpg", .6, .45, .9),
+    telefon("heute", "falte-1.webp", -9), foto("glas-reinigung-1.jpg", .52, .55, .9), feld(h2, 1600 - 790, 590, 1080), feld(auf(A + "plan.webp"), 760, 330, 660),
+    foto("material-1.jpg", .2, .24, .6), telefon("team", "falte-3.webp", 9), foto("sanitaer-detail-1.jpg", .62, .42, .54), foto("neu/buero-plan.webp", .5, .5, .95),
 ]
 W = Image.new("RGB", (S * 4, S * 3))
 for i, f in enumerate(FELDER): W.paste(f, (i % 4 * S, i // 4 * S))
-W.save("public/media/neu/tropfen.webp", quality=80, method=6)
-W.resize((1600, 1200), Image.LANCZOS).save("public/media/neu/tropfen-m.webp", quality=78, method=6)  # fürs Handy: lädt in einem Drittel der Zeit
+W.save("public/media/neu/tropfen.webp", quality=84, method=6)
+W.resize((1600, 1200), Image.LANCZOS).save("public/media/neu/tropfen-m.webp", quality=76, method=6)  # steht sofort da, die große Fassung kommt gleich danach

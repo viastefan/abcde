@@ -4,13 +4,12 @@ import Link from "next/link";
 import BrandLogo, { type BrandId } from "@/components/BrandLogo";
 import { SFlach } from "@/components/Logo";
 import { getServerT } from "@/lib/i18n/server";
-import GlasNadel from "./GlasNadel";
+import SchichtKarte from "./SchichtKarte";
 import NelloSeide from "./NelloSeide";
 import s from "./motion.module.css";
 
 /** Abschnitt 4: drei Karten mit laufenden Szenen. Seit 30.12.2026, abends, sind es echte Teile der neuen Desktop-App in Weiß und Grau (Stefan: „realer", „die Teile von der Desktop-App auf die Seite"), nicht mehr gemalte Grafiken: die Schichtkarte, der Monatsplan, ein Gespräch über den Konnektor. Alles reines CSS (motion.module.css), läuft nur im Bild (Regie setzt data-laeuft) und steht bei reduzierter Bewegung im fertigen Zustand. */
 const Haken = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.500 4.500L19 7.500" /></svg>;
-const Zeiger = ({ className }: { className: string }) => <svg className={className} viewBox="0 0 24 24"><path d="M4 3l7 18 2.5-7.500L21 11z" fill="#141414" stroke="#fff" strokeWidth="1.8" strokeLinejoin="round" /></svg>;
 /** Dezember wie im Plan der iPhone-App: Haken für erledigte Tage, heute in Blau, darunter wer kommt (Kürzel der Beispielnamen). AB trägt Nello ein. */
 const TAGE: [number, string[]?][] = [...[14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27].map((d): [number] => [d]), [28, ["MB", "KB"]], [29, ["MB", "AB"]], [30, ["KB", "AB"]], [31, ["LB", "AB"]]];
 const RUHE = [19, 20, 25, 26, 27];
@@ -22,18 +21,9 @@ export default async function NeuKarten() {
   const { t, locale } = await getServerT();
   const monat = new Date(Date.UTC(2026, 11, 28)).toLocaleDateString(locale, { month: "long", timeZone: "UTC" }).replace(/^./, (c) => c.toUpperCase());
   const tage = [0, 1, 2, 3, 4, 5, 6].map((i) => new Date(Date.UTC(2026, 11, 28 + i)).toLocaleDateString(locale, { weekday: "short", timeZone: "UTC" }).replace(".", ""));
-  const heute = new Date(Date.UTC(2026, 11, 28)).toLocaleDateString(locale, { day: "numeric", month: "long", timeZone: "UTC" });
-  /* eslint-disable @next/next/no-img-element */
   const szene: Record<string, [string, ReactNode]> = {
     k1: ["/funktionen", <>
-      <div className={s.blatt}>
-        <small>{t("site.neu.app.heute")}, {heute}</small>
-        <span className={s.raum}><img src="/media/neu/app/raum-empfang.webp?v=2" alt="" loading="lazy" draggable={false} /><span className={s.ortchip}><GlasNadel />{t("site.schutz.g.ok")}</span></span>
-        <strong>Praxis Dr. Sommer</strong>
-        <p><span className={s.marke}><i />{t("site.neu.app.laeuft")}</span><b className={s.zeit}>00<em>:</em><u /><em>:</em><u /></b><span className={s.pausechip}>{t("site.schutz.g.pause")}<b>0:30</b></span></p>
-        <span className={s.taste}><span>{t("site.szene.schicht.btn")}</span><Haken /></span>
-      </div>
-      <Zeiger className={s.z1} />
+      <SchichtKarte seit={t("site.neu.app.seit")} beenden={t("site.neu.app.beenden")} ok={t("site.schutz.g.ok")} />
     </>],
     k2: ["/ki", <>
       <div className={s.monat}>

@@ -1,6 +1,4 @@
 /* Abschnitt 4 mit laufenden Szenen. Grundzustand ohne Bewegung ist immer das fertige Bild; bewegt wird fast nur Lage und Deckkraft. 1em = ein Fünfundzwanzigstel der Kartenbreite. */
-@property --std { syntax: "<integer>"; inherits: true; initial-value: 4; }
-@property --min { syntax: "<integer>"; inherits: true; initial-value: 26; }
 .karten { --f: cubic-bezier(.2, 1.35, .35, 1); --d: 9s; padding-top: var(--ab); letter-spacing: -.012em; }
 .karten h2 { margin: 0 var(--rand) var(--ab-kopf); text-align: center; font-size: var(--h2); line-height: 1.08; font-weight: 510 !important; letter-spacing: -.05em; color: var(--kopf, #26262b); text-wrap: balance; } .karten h2 span { color: #97979d; }
 .karten > div { width: var(--breit); margin-inline: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 1.7vw, 28px); }
@@ -14,25 +12,8 @@
 .bild { position: relative; aspect-ratio: 1.08; margin: 6px -28px 0; border-radius: 0 0 26px 26px; overflow: hidden; container-type: inline-size; isolation: isolate; background: none; }
 .bild > div { position: absolute; inset: 0; font-size: 4cqw; line-height: 1.3; color: var(--tinte); }
 /* Die drei Szenen sind Ausschnitte der App in Weiß und Grau wie das App-Fenster oben: grauer Grund, weißes Blatt, Schwarz für das Wichtige. Schrift in em (verkleinerte App-Ansicht). */
-.blatt, .chat { box-sizing: border-box; border-radius: 1.5em; background: #fff; box-shadow: 0 0 0 1px rgb(20 20 30 / .04), 0 2.2em 3em -2.2em rgb(20 24 34 / .34); }
+.chat { box-sizing: border-box; border-radius: 1.5em; background: #fff; box-shadow: 0 0 0 1px rgb(20 20 30 / .04), 0 2.2em 3em -2.2em rgb(20 24 34 / .34); }
 .karten u { text-decoration: none; } .karten em, .karten i { font-style: normal; }
-
-/* 1: Schichtkarte. Der Zeiger tippt auf „Schicht starten", der Ort wird bestätigt, die Zeit läuft, eine Pause kommt dazu. */
-.blatt { position: absolute; inset: 2em 2.3em; display: flex; flex-direction: column; padding: 1.15em; }
-.blatt > small { font-size: .84em; font-weight: 500; color: #8b8b93; }
-.raum { position: relative; display: block; flex: 1; min-height: 0; margin-top: .6em; border-radius: 1em; overflow: hidden; background: #e9e9ec; } .raum img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.blatt > strong { margin-top: .7em; font-size: 1.14em; font-weight: 600; letter-spacing: -.02em; }
-.blatt > p { display: flex; align-items: center; gap: .6em; height: 2em; margin: .3em 0 0; font-size: 1em; }
-.marke { display: inline-flex; align-items: center; gap: .42em; height: 1.9em; padding: 0 .7em; border-radius: 99px; background: #141414; color: #fff; font-size: .8em; font-weight: 580; white-space: nowrap; } .marke i { width: .5em; height: .5em; border-radius: 50%; background: #5aa2ff; }
-.zeit { display: flex; counter-reset: std var(--std) min var(--min); font-size: 1.14em; font-weight: 560; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.zeit u:first-of-type::before { content: counter(std, decimal-leading-zero); } .zeit u:last-of-type::before { content: counter(min, decimal-leading-zero); }
-.pausechip { margin-left: auto; display: inline-flex; align-items: center; gap: .45em; height: 1.9em; padding: 0 .7em; border-radius: 99px; background: #f1f1f2; font-size: .8em; font-weight: 580; white-space: nowrap; } .pausechip b { font-weight: 500; color: #8b8b93; font-variant-numeric: tabular-nums; }
-.ortchip { position: absolute; right: .6em; top: .6em; display: flex; align-items: center; gap: .42em; height: 2.3em; padding: 0 .85em 0 .35em; border-radius: 99px; background: rgb(255 255 255 / .95); font-size: .86em; font-weight: 580; white-space: nowrap; box-shadow: 0 .8em 1.6em -.9em rgb(0 0 0 / .55); }
-.ortchip svg { box-sizing: border-box; width: 1.7em; height: 1.7em; padding: .2em .15em .05em; border-radius: 50%; background: #e7efff; }
-.taste { display: grid; place-items: center; height: 2.9em; margin-top: .8em; border-radius: 99px; background: #efeff1; color: var(--tinte); font-size: 1em; font-weight: 580; white-space: nowrap; }
-.taste > * { grid-area: 1 / 1; } .taste > span { opacity: 0; } .taste svg { width: 1.5em; }
-.z1 { position: absolute; z-index: 3; width: 2.3em; opacity: 0; filter: drop-shadow(0 .3em .4em rgb(10 20 60 / .3)); } .z1 { left: 58%; bottom: 2.5em; }
-
 
 /* 3: Konnektor. In der eigenen KI gefragt, Stundello antwortet aus dem Plan. Oben wechselt die KI, die Antwort bleibt dieselbe. */
 .chat { position: absolute; inset: 1.5em 1.6em; display: flex; flex-direction: column; gap: .55em; padding: .9em 1em; overflow: hidden; }
@@ -51,8 +32,6 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .karten:not([data-laeuft]) *, .karten:not([data-laeuft]) *::before, .karten:not([data-laeuft]) *::after { animation-play-state: paused !important; }
-  .z1 { animation: z1 var(--d) infinite; } .taste { animation: druck var(--d) infinite; } .taste > span { animation: vorher var(--d) infinite; } .taste svg { animation: nachher var(--d) infinite; }
-  .ortchip, .marke { animation: chip var(--d) infinite; } .pausechip { animation: pchip var(--d) infinite; } .zeit { animation: zaehlen var(--d) infinite; }
   .ich { animation: auf var(--d) infinite; } .werkzeug { animation: auf2 var(--d) infinite; } .werkzeug > svg:last-child { animation: auf3 var(--d) infinite; } .antwort > p { animation: auf4 var(--d) infinite; } .zeile { animation: auf5 var(--d) infinite; } .antwort > small { animation: auf6 var(--d) infinite; }
   .chat header > i { animation: ki 12s calc(var(--i) * 3s) infinite; }
 }
@@ -63,13 +42,6 @@
 @keyframes auf5 { 0%, 48% { opacity: 0; transform: translateY(.8em) scale(.97); } 55%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
 @keyframes auf6 { 0%, 58% { opacity: 0; } 64%, 95% { opacity: 1; } 98%, 100% { opacity: 0; } }
 @keyframes ki { 0%, 22% { background: #f1f1f2; opacity: 1; } 25%, 97% { background: rgb(241 241 242 / 0); opacity: .38; } 100% { background: #f1f1f2; opacity: 1; } }
-@keyframes z1 { 0% { opacity: 0; transform: translate(7em, 3em); } 5% { opacity: 1; } 13% { transform: none; } 15% { transform: scale(.86); } 17%, 22% { opacity: 1; transform: none; } 27%, 100% { opacity: 0; transform: translate(3em, 3em); } }
-@keyframes druck { 0%, 13% { scale: 1; background: #141414; color: #fff; } 15% { scale: .95; } 18% { scale: 1.02; background: #efeff1; color: #141414; } 21%, 95% { scale: 1; background: #efeff1; color: #141414; } 100% { background: #141414; color: #fff; } }
-@keyframes vorher { 0%, 14% { opacity: 1; } 17%, 96% { opacity: 0; } 100% { opacity: 1; } }
-@keyframes nachher { 0%, 15% { opacity: 0; scale: .3; } 19% { opacity: 1; scale: 1.18; } 22%, 95% { opacity: 1; scale: 1; } 98%, 100% { opacity: 0; } }
-@keyframes chip { 0%, 19% { opacity: 0; transform: translateY(1.2em) scale(.8); } 24% { opacity: 1; transform: translateY(-.15em) scale(1.03); } 27%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
-@keyframes pchip { 0%, 43% { opacity: 0; transform: translateX(-1em) scale(.8); } 48% { opacity: 1; transform: translateX(.15em) scale(1.03); } 51%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
-@keyframes zaehlen { 0%, 20% { --std: 0; --min: 0; animation-timing-function: linear; } 74%, 95% { --std: 4; --min: 26; } 98%, 100% { --std: 0; --min: 0; } }
 @media (max-width: 820px) { .karten > div { grid-template-columns: 1fr; gap: 34px; } .bild { margin-bottom: 16px; } }
 
 /* Feste Größen wie überall (Stefan, 31.12.2026): Titel --t1, Text --t2. Nello überlegt sichtbar, statt des Stundello-Zeichens. */
@@ -86,7 +58,6 @@
 .k1 { --ton: url(/media/gemalt/fluss.webp); } .k2 { --ton: url(/media/gemalt/falte-4.webp); } /* ab und zu Rosa-Beige statt Blau (Stefan, 31.12.2026) */ .k3 { --ton: url(/media/gemalt/falte-3.webp); }
 .karten .bild > div { inset: 17% auto auto 19%; width: 62%; aspect-ratio: 1; font-size: 2.48cqw; }
 .karten .bild *, .karten .bild *::before, .karten .bild *::after { animation: none !important; transition: none !important; }
-.karten .bild :is(.z1, .z2, .z3) { display: none; }
 
 /* Titel im Gewicht der H2, Text dicht darunter (Stefan, 31.12.2026, 10 Uhr). */
 .karten h3 { font-weight: 510 !important; }
@@ -101,13 +72,9 @@
 
 .karten .k1 .bild > div { inset: 50% auto auto 50%; width: 46%; font-size: 1.84cqw; transform: translate(-50%, -50%); }
 
-/* Der Text in den kleinen Ausschnitten richtet sich nach dem Ausschnitt, nicht nach t2 der Seite: sonst ragt die Pausen-Marke aus der Karte. */
-.karten .bild .blatt p { font-size: .84em !important; gap: .5em !important; margin-top: .5em !important; } .karten .bild .blatt :is(.marke, .zeit, .pausechip) { flex: none; }
-
 /* Stand 30.12., 15 Uhr (Stefan): die Ausschnitte wieder größer, links ein echtes Foto; nichts ragt heraus. */
 .karten .k1 .bild > div { width: 60%; font-size: 2.36cqw; } .karten .k2 .bild > div { width: 66%; font-size: 2.6cqw; } .karten .k3 .bild > div { width: 60%; font-size: 2.36cqw; }
 .k1 { --ton: url(/media/gemalt/orbit.webp); }
-.karten .bild .blatt p { flex-wrap: nowrap; min-width: 0; } .karten .bild .blatt { overflow: hidden; }
 
 
 /* ===== Stand 31.12.2026, nachts (Stefan): weißer Abschnitt, darin hellgraue Kästen ohne Rand (im Wechsel mit dem grauen Abschnitt darüber). ===== */
@@ -131,3 +98,7 @@
 }
 @keyframes gesicht { 0%, 12% { opacity: 0; transform: translateY(-.9em) scale(.4); animation-timing-function: cubic-bezier(.2, 1.35, .35, 1); } 20%, 93% { opacity: 1; transform: none; } 97%, 100% { opacity: 0; transform: scale(.7); } }
 @media (max-width: 820px) { .karten.karten > div { gap: 12px; } .karten .bild { margin-bottom: 18px; } .karten.karten a { padding-bottom: 24px; } }
+/* Schichtkarte wie in der iPhone-App (SchichtKarte.tsx). */
+.karten .k1 .bild > div { width: 82%; aspect-ratio: auto; font-size: 2.95cqw; }
+.karten.karten { padding-block: var(--halb); }
+.karten.karten a, .karten.karten a:hover { padding: 6px 6px 26px; } .karten.karten a > h3, .karten.karten a > p { margin-inline: 18px; } .karten.karten .bild { border-radius: 22px; }

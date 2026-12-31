@@ -54,14 +54,18 @@ vec3 seide(vec2 m, float ph){
   c = mix(c, vec3(.94, .965, .99), .58);
   return c*(1. + .013*sin(u*64. + 3.*sin(y*3. + z*.2)) + .011*sin(u*151. + 2.*y));
 }
-// Die Bilderwand: vier Spalten, drei Reihen, endlos wiederholt, jede zweite Spalte um ein halbes Feld versetzt. Zwischen den Bildern steht Seide.
-vec3 hol(vec2 g, float gr, vec3 grund){
-  float sp = floor(g.x); g.y += .5*mod(sp, 2.);
-  vec2 z = floor(g), l = g - z - .5, b = abs(l) - .463 + .1;
-  float rd = length(max(b, 0.)) + min(max(b.x, b.y), 0.) - .1, da = 1. - smoothstep(-gr, gr, rd);
-  if (da <= 0.) return grund*(1. - .16*exp(-rd*26.));
-  vec2 f = vec2(mod(z.x, 4.), mod(z.y, 3.)), n = vec2(4., 3.);
-  return mix(grund, textureGrad(wand, (f + .5 + l*1.04)/n, vec2(gr/n.x, 0.), vec2(0., gr/n.y)).rgb, da);
+// Die Bilderwand: vier Spalten, drei Reihen, endlos wiederholt, jede zweite Spalte um ein halbes Feld versetzt. Keine Fugen: an den Rändern laufen die Bilder weich ineinander wie im Wasser (Stefan, 31.12.2026: „sieht nicht aus wie ein Tropfen Wasser").
+vec3 feldbild(vec2 z, vec2 l, float gr){
+  const vec2 n = vec2(4., 3.); vec2 f = vec2(mod(z.x, 4.), mod(z.y, 3.));
+  return textureGrad(wand, (f + .5 + clamp(l*.86, -.492, .492))/n, vec2(gr*.86/n.x, 0.), vec2(0., gr*.86/n.y)).rgb;
+}
+vec3 hol(vec2 g, float gr){
+  float sp = floor(g.x), y = g.y + .5*mod(sp, 2.);
+  vec2 z = vec2(sp, floor(y)), l = vec2(g.x, y) - z - .5, w = .5*smoothstep(vec2(.41), vec2(.5), abs(l)), q = sign(l);
+  vec3 c = feldbild(z, l, gr);
+  if (w.y > 0.) c = mix(c, feldbild(z + vec2(0., q.y), l - vec2(0., q.y), gr), w.y);
+  if (w.x > 0.) { float s2 = sp + q.x, y2 = g.y + .5*mod(s2, 2.); vec2 z2 = vec2(s2, floor(y2)); c = mix(c, feldbild(z2, vec2(g.x, y2) - z2 - .5, gr), w.x); }
+  return c;
 }
 void main(){
   vec2 px = vec2(gl_FragCoord.x, res.y*dpr - gl_FragCoord.y)/dpr;
@@ -94,17 +98,15 @@ void main(){
     if (lage[i].w > 0.) {
       // auf die Kugel gelegt: in der Mitte groß, zum Rand hin rücken die Nachbarbilder zusammen
       vec2 m = v[i]; m.y -= .08*form[i].w; float l = min(length(m), .985); m *= asin(l)/max(l, .001);
-      float gr = bild[i].z/ort[i].z/dpr*(1. + rand*2.5);
-      for (int f = 0; f < 3; f++) { // Farben brechen verschieden stark
-        vec2 q = m - n*(rand*(.44 + .035*float(f)) + hang*hang*.16);
-        c[f] = hol(bild[i].xy + q*bild[i].z, gr, st)[f];
-      }
-      c = mix(st, c, lage[i].w);
+      float gr = bild[i].z/ort[i].z/dpr*(.72 + rand*2.8);
+      vec2 q = m - n*(rand*.44 + hang*hang*.16); c = hol(bild[i].xy + q*bild[i].z, gr);
+      if (rand > .04) { vec2 f = n*rand*.011*bild[i].z; c.r = hol(bild[i].xy + q*bild[i].z + f, gr).r; c.b = hol(bild[i].xy + q*bild[i].z - f, gr).b; } // ein Hauch Farbe nur ganz außen, kein Regenbogen
+      c = mix(st, c, lage[i].w*mix(.3, 1., smoothstep(.0, .5, tief))); // zum Rand hin wird das Bild zu klarem Wasser
     }
     farbe += c*e[i];
   }
   // Farbe zurückgenommen (Stefan, 31.12.2026: „dezenter von der Färbung, aber noch mehr 3D"): Bilder etwas entsättigt und heller, der Rand ist kühles Grau statt Blau.
-  farbe = mix(vec3(dot(farbe, vec3(.30, .59, .11))), farbe, .76); farbe = mix(farbe, vec3(.955, .97, .99), .12);
+  farbe = mix(vec3(dot(farbe, vec3(.30, .59, .11))), farbe, .86); farbe = mix(farbe, vec3(.955, .97, .99), .06);
   // Körper: Licht von oben links über die ganze Wölbung, unten rechts läuft der Tropfen in den Schatten, dazwischen dunkelt der Rand ringsum ab.
   float licht = dot(n, normalize(vec2(-.55, -.83))), kugel = dot(V, normalize(vec3(-.50, -.72, .62)));
   farbe *= .84 + .27*smoothstep(-.25, .95, kugel);
@@ -131,6 +133,7 @@ export type Tropfen = { x: number; y: number; r: number; phase: number; form: re
 
 export class Tropfenbild {
   private u = {} as Record<(typeof UNI)[number], WebGLUniformLocation | null>;
+  private wand: WebGLTexture | null = null;
   private feld = [0, 1, 2, 3].map(() => new Float32Array(HOECHSTENS * 4));
   private constructor(readonly gl: WebGL2RenderingContext, private cv: HTMLCanvasElement, private pr: WebGLProgram) {
     gl.useProgram(pr);
@@ -151,7 +154,8 @@ export class Tropfenbild {
   }
   bilder(img: HTMLImageElement) {
     const { gl } = this;
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    if (this.wand) gl.deleteTexture(this.wand);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.wand = gl.createTexture());
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);

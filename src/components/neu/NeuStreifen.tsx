@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { getServerT } from "@/lib/i18n/server";
 import { TARIFE, TEAM_PREIS_EUR_PRO_PERSON, ULTRA_PREIS_EUR_PRO_PERSON, euro } from "@/lib/tarif";
-import { SFlach } from "@/components/Logo";
 import SiteIcon from "@/components/site/SiteIcon";
 import Aufklappen from "./Aufklappen";
 import NeuOrt from "./NeuOrt";
@@ -41,7 +40,7 @@ export default async function NeuStreifen() {
     { k: "schicht", titel: t("site.bt.b.t"), text: t("site.bt.b.p"), bild: (
       <>
         <img className={s.foto} src="/photos/neu/schicht-start-transporter.webp" alt="" loading="lazy" draggable={false} />
-        <div className={`${s.karte} ${s.push}`}><SFlach /><span><b>Stundello</b><small>{t("site.schutz.g.start")} · Praxis Dr. Sommer · 06:02</small></span></div>
+        <div className={`${s.karte} ${s.push} ${s.meldung}`}><img src="/icons/icon-192.png?v=101" alt="" width={44} height={44} /><span><b>{t("site.schutz.g.start")}<time>06:02</time></b><small>Marco Beispiel · Praxis Dr. Sommer</small></span></div>
       </>) },
     { k: "protokoll", titel: t("site.schutz.s2t"), text: t("site.schutz.s2p"), bild: (
       <div className={`${s.karte} ${s.log}`}>

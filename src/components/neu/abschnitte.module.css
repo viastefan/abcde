@@ -190,36 +190,31 @@
 .drei.drei article:nth-child(2)::before { content: ""; position: absolute; z-index: -1; inset: -22%; background: linear-gradient(172deg, rgb(20 52 168 / .92) 26%, rgb(26 76 206 / .25) 74%, rgb(120 180 255 / .1)), url(/media/gemalt/orbit.webp) 40% 50% / cover; }
 .drei.drei article:nth-child(2)::after { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--pappe, none); opacity: .55; mix-blend-mode: soft-light; }
 .drei.drei article > .b2 { --T: 18s; display: block; -webkit-mask-image: none; mask-image: none; overflow: visible; }
-.b2 > svg { position: absolute; left: 50%; top: 50%; width: 380px; height: 176px; margin: -88px 0 0 -190px; fill: none; stroke: rgb(255 255 255 / .22); stroke-width: 1; overflow: visible; }
-.b2 > svg ellipse:nth-child(2) { stroke: rgb(255 255 255 / .12); } .b2 > svg ellipse:nth-child(n + 3) { stroke: #fff; stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: .09 .91; opacity: .85; } .b2 > svg ellipse:nth-child(4) { opacity: .5; stroke-dasharray: .05 .95; }
-.b2 > span { position: absolute; left: 50%; top: 50%; rotate: -7deg; } .b2 > span i { position: absolute; left: 0; top: 0; translate: calc(138px * var(--x, 0)) 0; } .b2 > span i:nth-child(1) { --x: -.92; } .b2 > span i:nth-child(2) { --x: .92; } .b2 > span i:nth-child(3) { --x: -.4; } .b2 > span i:nth-child(4) { --x: .4; }
-.b2 em { display: grid; place-items: center; width: 40px; height: 40px; margin: -20px; rotate: 7deg; border-radius: 50%; background: linear-gradient(#fff, #e9f0ff); box-shadow: inset 0 1px 0 #fff, inset 0 -3px 6px rgb(60 100 220 / .16), 0 12px 20px -8px rgb(4 18 80 / .7); } .b2 em img { width: 19px; height: 19px; object-fit: contain; } .b2 em img[src*="chatgpt"] { filter: brightness(0); } .b2 > span i:nth-child(3) em { transform: translateY(-40px) scale(.72); } .b2 > span i:nth-child(4) em { transform: translateY(40px) scale(1.1); }
-.nello .b2.b2 > img { position: absolute; z-index: 2; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px; border-radius: 16px; box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), 0 18px 34px -10px rgb(4 18 80 / .8); }
-.b2 > u { position: absolute; z-index: 1; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px; border-radius: 16px; box-shadow: 0 0 0 1.5px rgb(170 210 255 / .9); opacity: 0; }
+.b2 > svg { position: absolute; z-index: -1; left: 50%; top: 50%; width: 760px; height: 420px; margin: -210px 0 0 -380px; overflow: visible; } /* Die Bahnen sind keine Linien, sondern die Kanten breiter Falten im gemalten Grund: hinter der Kante Schatten, davor Licht. */
+.b2 > span { position: absolute; left: 50%; top: 50%; rotate: -7deg; } .b2 > span i { position: absolute; left: 0; top: 0; translate: calc(118px * var(--x, 0)) 0; } .b2 > span i:nth-child(1) { --x: -.92; } .b2 > span i:nth-child(2) { --x: .92; } .b2 > span i:nth-child(3) { --x: -.4; } .b2 > span i:nth-child(4) { --x: .4; }
+.b2 em { display: grid; place-items: center; width: 34px; height: 34px; margin: -17px; rotate: 7deg; border-radius: 50%; background: linear-gradient(#fff, #e9f0ff); box-shadow: inset 0 1px 0 #fff, inset 0 -3px 6px rgb(60 100 220 / .16), 0 12px 20px -8px rgb(4 18 80 / .7); } .b2 em img { width: 16px; height: 16px; object-fit: contain; } .b2 em img[src*="chatgpt"] { filter: brightness(0); } .b2 > span i:nth-child(3) em { transform: translateY(-34px) scale(.74); } .b2 > span i:nth-child(4) em { transform: translateY(34px) scale(1.08); }
+.nello .b2.b2 > b { position: absolute; z-index: 2; left: 50%; top: 50%; display: grid; place-items: center; width: 50px; height: 50px; margin: -25px; border-radius: 15px; background: linear-gradient(#fff, #e8f0ff); box-shadow: inset 0 1px 0 #fff, inset 0 -3px 7px rgb(60 100 220 / .16), 0 18px 30px -10px rgb(4 18 80 / .75); color: #1f6bea; } .nello .b2 > b svg { width: auto; height: 26px; }
 @media (prefers-reduced-motion: no-preference) {
   .drei.drei article:nth-child(2)::before { animation: ki-seide 26s ease-in-out infinite alternate; }
   .b2 > span i { --ab0: calc(var(--T) * var(--i) / -4); animation: ki-quer calc(var(--T) / 2) cubic-bezier(.37, 0, .63, 1) var(--ab0) infinite alternate, ki-vorn var(--T) step-end calc(var(--ab0) + var(--T) / 4) infinite; }
   .b2 > span i em { animation: ki-tief calc(var(--T) / 2) cubic-bezier(.37, 0, .63, 1) calc(var(--ab0) - var(--T) / 4) infinite alternate; }
-  .b2 > svg ellipse:nth-child(3) { animation: ki-licht 6s linear infinite; } .b2 > svg ellipse:nth-child(4) { animation: ki-licht 9.5s linear infinite reverse; }
-  .b2 > u { animation: ki-puls calc(var(--T) / 4) ease-out infinite; } .nello .b2.b2 > img { animation: ki-atmen calc(var(--T) / 4) ease-in-out infinite; }
+  .nello .b2.b2 > b { animation: ki-atmen calc(var(--T) / 4) ease-in-out infinite; }
 }
 @keyframes ki-seide { to { transform: translate(-6%, 5%) rotate(5deg) scale(1.08); } }
-@keyframes ki-quer { from { translate: -138px 0; } to { translate: 138px 0; } }
-@keyframes ki-tief { from { transform: translateY(-44px) scale(.68); filter: saturate(.7) opacity(.82); } to { transform: translateY(44px) scale(1.16); filter: none; } }
+@keyframes ki-quer { from { translate: -118px 0; } to { translate: 118px 0; } }
+@keyframes ki-tief { from { transform: translateY(-37px) scale(.7); filter: saturate(.7) opacity(.8); } to { transform: translateY(37px) scale(1.12); filter: none; } }
 @keyframes ki-vorn { 0% { z-index: 0; } 25% { z-index: 3; } 75% { z-index: 0; } }
-@keyframes ki-licht { to { stroke-dashoffset: -1; } }
-@keyframes ki-puls { 0% { opacity: 0; transform: none; } 12% { opacity: .9; } 60%, 100% { opacity: 0; transform: scale(2.1); } }
 @keyframes ki-atmen { 0%, 40%, 100% { transform: none; } 8% { transform: scale(1.07); } }
 
-/* Drei Preise als Fächer: Free aus Papier, Plus in Blau, Ultra in Glut. Er geht auf, wenn er ins Bild kommt, unter der Maus weiter. */
+/* Drei Preise als Fächer: Free aus Papier, Plus in Blau, Ultra im Bild des Orbits: Dunkelblau, das in Rosé und Sand ausläuft. Er geht auf, wenn er ins Bild kommt, unter der Maus weiter. */
 .schluss { padding-bottom: 0 !important; overflow-x: clip; }
 .facher { --auf: 1; display: flex; justify-content: center; width: max-content; max-width: 100%; margin: 54px auto 0; padding: 14px 40px 26px; text-decoration: none; color: var(--tinte); perspective: 1200px; }
 .facher > span { position: relative; isolation: isolate; box-sizing: border-box; display: grid; grid-template-rows: 1fr auto auto; justify-items: start; width: 208px; height: 136px; padding: 16px 18px 15px; border-radius: 20px; text-align: left; overflow: hidden; background: var(--pappe, none), linear-gradient(#fff, #f6f7fa); box-shadow: inset 0 1px 0 #fff, 0 0 0 .5px rgb(22 34 66 / .08), 0 18px 34px -20px rgb(22 34 66 / .4); transition: transform .8s cubic-bezier(.2, 1.25, .3, 1), box-shadow .4s; }
 .facher > span:nth-child(1) { transform: translateX(calc(5px * var(--auf))) translateY(calc(9px * var(--auf))) rotate(calc(-7deg * var(--auf))); } .facher > span:nth-child(2) { z-index: 1; transform: translateY(-4px); } .facher > span:nth-child(3) { transform: translateX(calc(-5px * var(--auf))) translateY(calc(9px * var(--auf))) rotate(calc(7deg * var(--auf))); }
 .facher:hover > span:nth-child(1) { transform: translate(-6px, 4px) rotate(-3deg); } .facher:hover > span:nth-child(2) { transform: translateY(-12px); } .facher:hover > span:nth-child(3) { transform: translate(6px, 4px) rotate(3deg); }
 .facher > span::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / .38) 48%, transparent 58%); transform: translateX(-110%); }
-.facher > span[data-k=plus] { color: #fff; background: linear-gradient(120deg, rgb(24 74 200 / .35), rgb(24 74 200 / .05)), url(/media/gemalt/tarif-plus.webp) 40% 50% / 130% auto #2f6fe4; box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 22px 38px -18px rgb(28 80 200 / .7); }
-.facher > span[data-k=ultra] { color: #fff; background: linear-gradient(120deg, rgb(20 10 70 / .5), rgb(20 10 70 / 0) 60%), url(/media/gemalt/tarif-ultra.webp) 60% 50% / 130% auto #3316a8; box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), 0 22px 40px -18px rgb(110 30 200 / .75); }
+.facher > span[data-k=plus] { color: #fff; background: linear-gradient(120deg, rgb(24 74 200 / .35), rgb(24 74 200 / .05)), url(/media/gemalt/tarif-plus.webp) 40% 50% / cover no-repeat #2f6fe4; box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 22px 38px -18px rgb(28 80 200 / .7); }
+.facher > span[data-k=ultra] { color: #fff; background: linear-gradient(118deg, rgb(20 46 150 / .82) 18%, rgb(24 58 176 / .5) 52%, rgb(30 70 200 / 0) 84%), url(/media/gemalt/orbit.webp) 64% 40% / 250% auto no-repeat #2443b4; box-shadow: inset 0 1px 0 rgb(255 255 255 / .26), 0 22px 40px -18px rgb(24 50 160 / .7); }
 .facher b { font-size: 16px; line-height: 1.2; font-weight: 590; letter-spacing: -.03em; } .facher strong { font-size: 32px; line-height: 1.05; font-weight: 520; letter-spacing: -.05em; font-variant-numeric: tabular-nums; } .facher small { margin-top: 3px; font-size: 14px; line-height: 1.25; font-weight: 500; letter-spacing: -.02em; color: var(--t2f); } .facher > span:nth-child(n + 2) small { color: rgb(255 255 255 / .88); }
 .facher:focus-visible { outline: 2px solid var(--tinte); outline-offset: 2px; border-radius: 28px; }
 @media (prefers-reduced-motion: no-preference) {
@@ -233,7 +228,7 @@
 
 /* „Probier's einfach." über die volle Breite (erster und letzter Buchstabe gleich weit angeschnitten: --an), in den Grund geprägt: Silber zu Weiß, oben eine Schattenkante, unten eine Lichtkante. Ein Hauch der Farben (Blau, Flieder, Rosé, Sand) wandert hindurch. Die untere Hälfte liegt im Fuß. */
 .wort { --an: .045; display: block; container-type: inline-size; margin-top: clamp(40px, 6vw, 96px); overflow: hidden; text-align: left; text-decoration: none; user-select: none; -webkit-user-select: none; }
-.wort > span { --f: calc(100cqw / (var(--r) - var(--l) - 2 * var(--an))); display: block; width: max-content; height: calc(var(--f) * .6); margin-left: calc(var(--f) * -1 * (var(--l) + var(--an))); padding: calc(var(--f) * .02) calc(var(--f) * .1) 0 0; font-size: var(--f); line-height: 1.12; font-weight: 500; letter-spacing: -.06em; white-space: nowrap; color: transparent; background: linear-gradient(100deg, transparent 30%, rgb(52 104 220 / .5) 40%, rgb(150 160 236 / .5) 47%, rgb(238 176 200 / .55) 54%, rgb(244 208 172 / .5) 60%, transparent 70%) var(--zug, 120%) 0 / 260% 100% no-repeat, linear-gradient(#a9b3c7, #cfd6e3 26%, #f3f5f9 58%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1px 1px rgb(46 60 108 / .42)); }
+.wort > span { --hoch: .6; --f: calc(100cqw / (var(--r) - var(--l) - 2 * var(--an))); display: block; width: max-content; height: calc(var(--f) * var(--hoch)); margin-left: calc(var(--f) * -1 * (var(--l) + var(--an))); padding: calc(var(--f) * .02) calc(var(--f) * .1) 0 0; font-size: var(--f); line-height: 1.12; font-weight: 500; letter-spacing: -.06em; white-space: nowrap; color: transparent; background: linear-gradient(100deg, transparent 30%, rgb(52 104 220 / .5) 40%, rgb(150 160 236 / .5) 47%, rgb(238 176 200 / .55) 54%, rgb(244 208 172 / .5) 60%, transparent 70%) var(--zug, 120%) 0 / 260% 100% no-repeat, linear-gradient(#a9b3c7, #cfd6e3 26%, #f3f5f9 58%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1px 1px rgb(46 60 108 / .42)); }
 @property --zug { syntax: "<percentage>"; inherits: false; initial-value: 120%; }
 @media (prefers-reduced-motion: no-preference) { .wort > span { animation: wort-zug 11s cubic-bezier(.45, 0, .55, 1) infinite; } }
 @keyframes wort-zug { 0%, 8% { --zug: 130%; } 70%, 100% { --zug: -30%; } }
@@ -243,3 +238,15 @@
 .nello .gross { background: #fff; box-shadow: var(--heben); }
 .nello .plan, .nello .zettel { background: var(--grau); } .nello .plan > div { background: #fff; } .nello .chat { box-shadow: 0 0 0 .5px rgb(0 0 0 / .04), 0 -2px 44px -12px rgb(0 0 0 / .17); }
 .nello .drei.drei article:not(:nth-child(2)) { background: #fff; box-shadow: var(--heben); }
+
+/* ===== Stand 31.12.2026, letzte Runde (Stefan) ===== */
+/* Nello sitzt wieder halb hinter dem ersten Kasten: der Kasten liegt davor, die Taste bleibt in der sichtbaren Hälfte frei. */
+.hoeren.hoeren { --s: 190px; margin: -6px 0 calc(var(--s) * -.4); } .hoeren.hoeren > span { top: 27%; bottom: auto; }
+@media (max-width: 820px) {
+  .hoeren.hoeren { --s: 170px; margin: -2px 0 calc(var(--s) * -.4); } .hoeren.hoeren canvas { width: var(--s) !important; height: var(--s) !important; }
+  .wort > span { --hoch: .74; }
+}
+/* Abstände: überall --halb oben und unten (Regel in neu.module.css). Innere Flächen 6px vom Rand des Kastens. */
+.nello.nello { padding-block: var(--halb); } .schluss.schluss { padding-top: var(--halb); }
+.drei.drei article { padding: 26px 26px 6px; border-radius: 26px; } .drei.drei article > div { margin-inline: -20px; border-radius: 20px; }
+@media (max-width: 820px) { .drei.drei article { padding: 22px 22px 6px; } .drei.drei article > div { margin-inline: -16px; } }

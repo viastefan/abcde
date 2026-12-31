@@ -1,6 +1,6 @@
 /* Neue Startseite, heller Look (Stefan, 30.12.2026). Papier #FDFDFD, Tinte #141414, Akzente aus Nellos Seide: Hellblau, Dunkelblau, Rosa.
    --breit: Breite aller Abschnitte, nutzt den ganzen Schirm. --spitze: der kleine Pfeil hinter Links. */
-.seite { --pappe: url(/media/gemalt/pappe.webp?v=2) 0 0 / 300px; --h2: clamp(27px, 2.8vw, 45px); --t1: 18px; --t2: 16px; --t2f: #7f7f87; --g3: 600; --g2: 590; --gh1: 535; --gh2: 575; --grau: #f5f5f7; --heben: 0 1px 2px rgb(0 0 0 / .035), 0 12px 32px -16px rgb(0 0 0 / .11); --kopf: #26262b; --sand: #f3e9e4; --ab: clamp(84px, 9.5vw, 144px); --ab-kopf: clamp(28px, 3.4vw, 52px); --papier: #fdfdfd; --tinte: #141414; --leise: #63636a; --hell: #7cc4ff; --blau: #2b6fe0; --dunkel: #1d45b8; --zart: #b9d3fb; --taste: #0a74e8; --taste-2: #0862c6;
+.seite { --pappe: url(/media/gemalt/pappe.webp?v=2) 0 0 / 300px; --h2: clamp(27px, 2.8vw, 45px); --t1: 18px; --t2: 16px; --t2f: #7f7f87; --grau: #f5f5f7; --heben: 0 1px 2px rgb(0 0 0 / .035), 0 12px 32px -16px rgb(0 0 0 / .11); --kopf: #26262b; --sand: #f3e9e4; --ab: clamp(84px, 9.5vw, 144px); --halb: calc(var(--ab) / 2); --ab-kopf: clamp(24px, 2.6vw, 40px); --papier: #fdfdfd; --tinte: #141414; --leise: #63636a; --hell: #7cc4ff; --blau: #2b6fe0; --dunkel: #1d45b8; --zart: #b9d3fb; --taste: #0a74e8; --taste-2: #0862c6;
   --rand: clamp(18px, 8vw, 176px); --breit: min(1320px, 100% - 2 * var(--rand)); --spitze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 10'%3E%3Cpath d='M1 1l4 4-4 4' fill='none' stroke='%23000' stroke-width='1.15' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); color: var(--tinte); background: var(--papier); }
 /* Unten im ersten Bildschirm liegt ganz zart dasselbe Wellenbild wie in den Kästen darunter (Stefan, 31.12.2026). */
 .weg::before { content: ""; position: absolute; left: 0; right: 0; top: 44svh; height: 60svh; background: url(/media/gemalt/luft.webp) center / cover no-repeat; opacity: calc(.75 * var(--himmel, 1)); -webkit-mask-image: linear-gradient(transparent, #000 55%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 55%, #000 80%, transparent); pointer-events: none; }
@@ -73,7 +73,7 @@
   .reihe { flex-wrap: wrap; justify-content: center; gap: 18px 32px; }
 }
 @media (max-width: 820px) {
-  .seite { --h2: 21px; --ab: 104px; --ab-kopf: 36px; --t1: 15px; --t2: 15px; }
+  .seite { --h2: 21px; --ab: 104px; --ab-kopf: 28px; --t1: 15px; --t2: 15px; }
   .buehne { --tt: 104px; } .fenstertitel { top: 86px; width: calc(100% - 48px); margin-left: calc(-50% + 24px); } .traeger, .tafel { inset: calc(86px + var(--tt)) 10px 10px; }
   .fenster { display: none; }
   .handy { --b: min(60vw, (100svh - 150px - var(--tt)) * .462); display: block; position: relative; width: var(--b); height: calc(var(--b) / .462); border-radius: calc(var(--b) * .13); overflow: hidden; background: #f1f1f2; container-type: inline-size; pointer-events: auto; box-shadow: 0 0 0 6px #101114, 0 0 0 7px #3a3d44, 0 36px 70px -24px rgb(20 24 34 / .45); }
@@ -168,7 +168,7 @@
 .kugel { position: relative; }
 .kugel > i { --x: 24%; --y: 30%; --d: 49%; position: absolute; left: calc(var(--x) - var(--d) / 2); top: calc(var(--y) - var(--d) / 2); width: var(--d); aspect-ratio: 1; opacity: 0; }
 .kugel > i:nth-child(2) { --x: 78%; --y: 42%; --d: 48%; } .kugel > i:nth-child(3) { --x: 44%; --y: 81%; --d: 47%; }
-.kugel > i::before { content: ""; position: absolute; inset: -12% 0 4%; background: url(/media/neu/tropfen-m.webp?v=4) 0 0 / 400% 300%; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 108' preserveAspectRatio='none'%3E%3Cpath d='M50 0C62 0 100 34 100 62a50 46 0 0 1-100 0C0 34 38 0 50 0z'/%3E%3C/svg%3E") center / 100% 100%; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 108' preserveAspectRatio='none'%3E%3Cpath d='M50 0C62 0 100 34 100 62a50 46 0 0 1-100 0C0 34 38 0 50 0z'/%3E%3C/svg%3E") center / 100% 100%; }
+.kugel > i::before { content: ""; position: absolute; inset: -12% 0 4%; background: url(/media/neu/tropfen-m.webp?v=5) 0 0 / 400% 300%; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 108' preserveAspectRatio='none'%3E%3Cpath d='M50 0C62 0 100 34 100 62a50 46 0 0 1-100 0C0 34 38 0 50 0z'/%3E%3C/svg%3E") center / 100% 100%; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 108' preserveAspectRatio='none'%3E%3Cpath d='M50 0C62 0 100 34 100 62a50 46 0 0 1-100 0C0 34 38 0 50 0z'/%3E%3C/svg%3E") center / 100% 100%; }
 .kugel > i:nth-child(2)::before { background-position: 66.6% 0; } .kugel > i:nth-child(3)::before { background-position: 100% 0; }
 .weg:not([data-da]) .kugel > i { animation: ersatz .8s 2s both; } @keyframes ersatz { to { opacity: 1; } }
 @media (max-width: 820px) { .kugel > i { --x: 16%; --y: 25%; --d: 45%; } .kugel > i:nth-child(2) { --x: 84%; --y: 32%; --d: 44%; } .kugel > i:nth-child(3) { --x: 49%; --y: 68%; --d: 43%; } }
@@ -178,7 +178,7 @@
 .seite.seite.seite h3 { font-weight: var(--g3) !important; } .seite.seite.seite h3 + p { margin-top: 12px !important; font-weight: var(--g2) !important; }
 /* Das App-Fenster ist breiter als hoch (1,75 statt 1,6) und nutzt den Behälter weiter aus. */
 @media (min-width: 821px) { .traeger, .tafel { bottom: 40px; } .fenster { --b: min(1120px, 100vw - 2 * var(--rand) - 96px, (100svh - 206px - var(--tt)) * 1.75); height: calc(var(--b) / 1.75); } }
-@media (min-width: 821px) { .kugel > i::before { background-image: url(/media/neu/tropfen.webp?v=4); } } /* dieselbe Datei wie in Verwandlung.tsx: nur einmal laden */
+@media (min-width: 821px) { .kugel > i::before { background-image: url(/media/neu/tropfen-m.webp?v=5); } } /* dieselbe Datei wie in Verwandlung.tsx: nur einmal laden */
 /* Notbild ohne WebGL: dieselben sechs Tropfen an denselben Orten, mit Licht und Schatten aus dem CSS. */
 .kugel > i { --x: 79%; --y: 43%; --d: 42%; filter: drop-shadow(5px 12px 12px rgb(26 62 160 / .3)); } .kugel > i:nth-child(2) { --x: 19%; --y: 27%; --d: 38%; } .kugel > i:nth-child(3) { --x: 41%; --y: 81%; --d: 36%; } .kugel > i:nth-child(4) { --x: 52%; --y: 8%; --d: 24%; } .kugel > i:nth-child(5) { --x: 87%; --y: 85%; --d: 27%; } .kugel > i:nth-child(6) { --x: 5%; --y: 65%; --d: 24%; }
 .kugel > i:nth-child(4)::before { background-position: 66.6% 100%; } .kugel > i:nth-child(5)::before { background-position: 0 100%; } .kugel > i:nth-child(6)::before { background-position: 100% 100%; }
@@ -202,4 +202,33 @@
   .traeger, .tafel { height: min(356px, 100svh - 196px - var(--tt)); } .tafel { padding-top: 24px; }
   .handy { --b: min(64vw, 262px); height: 420px; border-radius: 30px; background: #f7f7f7; box-shadow: 0 0 0 5px #0e0f12, 0 0 0 5.5px #3a3d44, 0 24px 44px -26px rgb(0 0 0 / .3); }
   .handy img { --weg: 4.2%; clip-path: inset(6% 0 0); inset: 0 0 auto; height: auto; aspect-ratio: 780 / 1696; transform: translateY(calc(var(--weg) * -1)); } .handy img:nth-child(3) { --weg: 10.6%; }
+}
+
+/* ===== Stand 31.12.2026, letzte Runde (Stefan) ===== */
+/* Regel: Zwischen zwei Abschnitten liegt überall genau --ab, auch wo Weiß und Grau aneinanderstoßen. Darum gibt jeder Abschnitt oben und unten die Hälfte (--halb).
+   Regel: Bildflächen in einem Kasten haben oben, links und rechts nur 6px Rand; Titel und Text darunter bleiben eingerückt. */
+/* Der Behälter um die App ist zart gefärbt: Hellblau, Blau, Dunkelblau, Weiß, nie nur weiß. */
+.traeger.traeger { background: var(--pappe, none), linear-gradient(rgb(255 255 255 / .16), rgb(255 255 255 / .16)), var(--farbe); }
+.seite { --farbe: url(/media/gemalt/seide.webp) center / cover no-repeat #7fb2f5; }
+@media (min-width: 821px) {
+  .fenster { --b: min(1120px, 100vw - 2 * var(--rand) - 208px, (100svh - 206px - var(--tt)) * 1.75); box-shadow: 0 30px 60px -28px rgb(10 34 110 / .6), 0 0 0 .5px rgb(12 30 90 / .16); }
+  .fenster, .handy { transition: opacity .5s, transform .8s cubic-bezier(.3, .9, .25, 1), filter .5s; } .tafel > :is(.fenster, .handy) { grid-area: 1 / 1; }
+  .tafel[data-ansicht=handy] .fenster { opacity: 0; transform: scale(.72); filter: blur(10px); }
+  /* Drei Telefone nebeneinander, das mittlere vorn; sie gleiten aus der Mitte auseinander. Wie am Handy ohne Statusleiste. */
+  .handy { --t: min(540px, 100svh - 206px - var(--tt) - 24px); display: block; position: relative; width: calc(var(--t) * .5); height: var(--t); }
+  .handy > img { --x: 0; position: absolute; inset: 0; box-sizing: border-box; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; border: 5px solid #0e0f12; border-radius: calc(var(--t) * .062); background: #f7f7f7; box-shadow: 0 0 0 .5px #43464e, 0 36px 70px -30px rgb(8 24 90 / .75); opacity: 0; transform: scale(.8); transition: opacity .5s, transform .9s cubic-bezier(.3, 1, .3, 1); }
+  .handy > img:nth-child(2) { --x: -1; } .handy > img:nth-child(3) { --x: 1; } .handy > img:nth-child(1) { z-index: 1; }
+  .tafel[data-ansicht=handy] .handy > img { opacity: 1; transform: translateX(calc(var(--x) * 112%)) scale(.88); } .tafel[data-ansicht=handy] .handy > img:nth-child(1) { transform: none; }
+  .tafel:not([data-ansicht=handy]) .handy { pointer-events: none; }
+}
+.schalter { position: absolute; z-index: 3; top: 14px; right: calc(max((100% - 1272px) / 2, var(--rand)) - 10px); display: flex; padding: 3px; border-radius: 99px; background: rgb(255 255 255 / .42); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); box-shadow: inset 0 1px 0 rgb(255 255 255 / .7), inset 0 0 0 .5px rgb(255 255 255 / .5); pointer-events: auto; }
+.schalter button { display: grid; place-items: center; width: 34px; height: 28px; padding: 0; border: 0; border-radius: 99px; background: none; color: rgb(16 34 96 / .72); cursor: pointer; transition: background .25s, color .25s; } .schalter svg { width: 17px; height: 17px; } .schalter button:hover { color: #12246b; }
+.schalter button[aria-pressed=true] { background: #fff; color: #17171a; box-shadow: 0 1px 2px rgb(10 30 100 / .16), 0 5px 12px -7px rgb(10 30 100 / .5); } .schalter button:focus-visible { outline: 2px solid var(--tinte); outline-offset: 2px; }
+@media (max-width: 820px) {
+  .schalter { display: none; }
+  .tafel.tafel { background: var(--pappe, none), linear-gradient(rgb(255 255 255 / .16), rgb(255 255 255 / .16)), var(--farbe); }
+  /* Von den Tasten zur Überschrift ist es genau so weit wie zwischen allen Abschnitten. */
+  .fenstertitel.fenstertitel { margin-top: var(--ab); } .buehne { padding-bottom: var(--halb); }
+  /* Der Platz für den längsten Satz zählt nicht mit: was unter dem Kopf kommt, rückt beim kürzeren Satz nach. */
+  .hero.hero { margin-bottom: var(--hoch); transition: margin-bottom .7s cubic-bezier(.3, .9, .25, 1); }
 }

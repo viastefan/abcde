@@ -112,6 +112,7 @@ export const SITE_DE: Dict = {
   "site.neu.fenster.a": "Dein Büro sieht jeden Einsatz live.",
   "site.neu.fenster.b": "Schichten, Zeiten und Aufgaben in einem Fenster.",
   "site.neu.probier": "Probier’s einfach.",
+  "site.neu.rechner": "Rechner",
   "site.neu.unterwegs": "Unterwegs zum Objekt",
   "site.neu.auto.h": "Nello wartet immer auf dein Ja.",
   "site.neu.auto.h2": "Außer du stellst auf automatisch.",
