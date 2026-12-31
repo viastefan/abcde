@@ -5,7 +5,7 @@ import SwiftUI
 // Mit `-lang` steht die Seite doppelt so lang auf halber Größe da, dann passt auch das untere Ende ins Bild.
 
 enum SzenenSeiten {
-    static let nummern = 30...126
+    static let nummern = 30...132
     static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71, 74, 75, 101, 102, 106, 109, 111, 112, 117, 119, 120, 125, 126, 127, 128].contains(nr) }
 
     @MainActor @ViewBuilder
@@ -62,6 +62,8 @@ enum SzenenSeiten {
         case 129: NavigationStack { IncidentsNativeView() }
         case 130: NavigationStack { DevicesNativeView() }
         case 131: NavigationStack { InboxView() }
+        // 31.12.2026, 23:09: nach dem Beenden, Karte in der Mitte mit Haken.
+        case 132: ZStack { Color.clear.pageBackground(); ShiftEndOverlay(ceremony: EndCeremony(satz: T("Alles erledigt. Jetzt beginnt dein Feierabend."), duration: "4:48", place: "Praxis Dr. Sommer", done: true, wage: 71.28)) }
         case 118, 119: TasksView()
         case 120: PlanView()
         case 111: AvenAskSheet(sample: [.init(role: "user", text: "Ich starte jetzt hier in der Praxis"), .init(role: "assistant", text: "Alles bereit. Ein Tipp, und deine Zeit läuft.", shift: ShiftWish(kind: .start, site: "Praxis Dr. Sommer", day: Fmt.dayKey(Date())))])

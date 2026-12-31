@@ -741,6 +741,7 @@ struct MaterialNewSheet: View {
                 }
                 TextField(T("Notiz"), text: $note, axis: .vertical).lineLimit(2...8).fieldStyle()
             }
+            Text(receiver).font(.pt(14, .medium)).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, alignment: .leading)
         }
         .onAppear {
             if let first, lines.isEmpty { add(first) }
