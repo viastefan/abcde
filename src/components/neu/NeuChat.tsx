@@ -21,10 +21,10 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const kontaktOk = (v: string) => EMAIL_RE.test(v.trim()) || v.replace(/\D/g, "").length >= 6;
 
 const TEXTE = {
-  de: { hallo: "Hallo, ich bin Nello.", feld: "Frag Nello", sucht: "Schaut nach", rest: "Noch {n} von 5 Fragen", nichts: "Dazu habe ich keine fertige Antwort. Ich gebe deine Frage gern an den Support weiter.", voll: "Ab hier übernimmt der Support persönlich.", termin: "Erstgespräch buchen", demo: "Demo ansehen", jemand: "Mit jemandem aus dem Team schreiben", an: "Deine Nachricht geht direkt an {name}. Worum geht es?", nachricht: "Nachricht an {name}", wann: "Antwortet meist am selben Werktag", bei: "Deine Nachricht ist bei {name}. Meist antworten wir am selben Werktag.", zurueck: "Zurück zu Nello" },
-  en: { hallo: "Hi, I'm Nello.", feld: "Ask Nello", sucht: "Looking it up", rest: "{n} of 5 questions left", nichts: "I don't have a ready answer for that. I'm happy to pass your question on to support.", voll: "From here, support takes over in person.", termin: "Book a first call", demo: "View the demo", jemand: "Write to someone on the team", an: "Your message goes straight to {name}. What is it about?", nachricht: "Message to {name}", wann: "Usually replies the same working day", bei: "{name} has your message. We usually reply the same working day.", zurueck: "Back to Nello" },
-  pl: { hallo: "Cześć, jestem Nello.", feld: "Zapytaj Nello", sucht: "Sprawdza", rest: "Zostało {n} z 5 pytań", nichts: "Nie mam na to gotowej odpowiedzi. Chętnie przekażę pytanie do wsparcia.", voll: "Dalej zajmie się tym osobiście wsparcie.", termin: "Umów pierwszą rozmowę", demo: "Zobacz demo", jemand: "Napisz do kogoś z zespołu", an: "Twoją wiadomość dostanie bezpośrednio {name}. O co chodzi?", nachricht: "Wiadomość: {name}", wann: "Zwykle odpowiada tego samego dnia", bei: "Twoja wiadomość dotarła: {name}. Zwykle odpowiadamy tego samego dnia roboczego.", zurueck: "Wróć do Nello" },
-  ru: { hallo: "Привет, я Nello.", feld: "Спроси Nello", sucht: "Смотрит", rest: "Осталось {n} из 5 вопросов", nichts: "У меня нет готового ответа. С радостью передам вопрос в поддержку.", voll: "Дальше лично подключится поддержка.", termin: "Записаться на первый разговор", demo: "Посмотреть демо", jemand: "Написать человеку из команды", an: "Сообщение получит лично {name}. О чём речь?", nachricht: "Сообщение: {name}", wann: "Обычно отвечает в тот же рабочий день", bei: "Сообщение у {name}. Обычно отвечаем в тот же рабочий день.", zurueck: "Вернуться к Nello" },
+  de: { hallo: "Hallo, ich bin Nello.", feld: "Frag Nello", sucht: "Schaut nach", rest: "Noch {n} von 5 Fragen", nichts: "Dazu habe ich keine fertige Antwort. Ich gebe deine Frage gern an den Support weiter.", voll: "Ab hier übernimmt der Support persönlich.", termin: "Erstgespräch buchen", demo: "Demo ansehen", jemand: "Mit jemandem aus dem Team schreiben", an: "Deine Nachricht geht direkt an {name}. Worum geht es?", nachricht: "Nachricht an {name}", schreib: "Schreib {name}.", wann: "Deine Nachricht kommt direkt an. Antwort meist am selben Werktag.", bei: "Deine Nachricht ist bei {name}. Meist antworten wir am selben Werktag.", zurueck: "Zurück zu Nello" },
+  en: { hallo: "Hi, I'm Nello.", feld: "Ask Nello", sucht: "Looking it up", rest: "{n} of 5 questions left", nichts: "I don't have a ready answer for that. I'm happy to pass your question on to support.", voll: "From here, support takes over in person.", termin: "Book a first call", demo: "View the demo", jemand: "Write to someone on the team", an: "Your message goes straight to {name}. What is it about?", nachricht: "Message to {name}", schreib: "Write to {name}.", wann: "Your message arrives directly. A reply usually comes the same working day.", bei: "{name} has your message. We usually reply the same working day.", zurueck: "Back to Nello" },
+  pl: { hallo: "Cześć, jestem Nello.", feld: "Zapytaj Nello", sucht: "Sprawdza", rest: "Zostało {n} z 5 pytań", nichts: "Nie mam na to gotowej odpowiedzi. Chętnie przekażę pytanie do wsparcia.", voll: "Dalej zajmie się tym osobiście wsparcie.", termin: "Umów pierwszą rozmowę", demo: "Zobacz demo", jemand: "Napisz do kogoś z zespołu", an: "Twoją wiadomość dostanie bezpośrednio {name}. O co chodzi?", nachricht: "Wiadomość: {name}", schreib: "Napisz: {name}.", wann: "Twoja wiadomość trafia bezpośrednio. Odpowiedź zwykle tego samego dnia roboczego.", bei: "Twoja wiadomość dotarła: {name}. Zwykle odpowiadamy tego samego dnia roboczego.", zurueck: "Wróć do Nello" },
+  ru: { hallo: "Привет, я Nello.", feld: "Спроси Nello", sucht: "Смотрит", rest: "Осталось {n} из 5 вопросов", nichts: "У меня нет готового ответа. С радостью передам вопрос в поддержку.", voll: "Дальше лично подключится поддержка.", termin: "Записаться на первый разговор", demo: "Посмотреть демо", jemand: "Написать человеку из команды", an: "Сообщение получит лично {name}. О чём речь?", nachricht: "Сообщение: {name}", schreib: "Напишите: {name}.", wann: "Сообщение приходит напрямую. Ответ обычно в тот же рабочий день.", bei: "Сообщение у {name}. Обычно отвечаем в тот же рабочий день.", zurueck: "Вернуться к Nello" },
 } as const;
 
 type Blase = { id: number; von: "nello" | "du"; text: string };
@@ -34,7 +34,7 @@ type Thema = "frage" | "support" | "erstgespraech";
 const Pfeil = () => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" /></svg>;
 
 /** Nellos Antwort kommt Wort für Wort, ruhig und ohne Kasten. Vorlesegeräte bekommen den ganzen Satz auf einmal. */
-const Worte = ({ text }: { text: string }) => <><span className={s.still}>{text}</span><span aria-hidden>{text.replace(/(\d) (?=[€%])/g, "$1\u00a0").split(" ").map((w, i) => <i key={i} style={{ animationDelay: `${i * 34}ms` }}>{w} </i>)}</span></>;
+const Worte = ({ text }: { text: string }) => <><span className={s.still}>{text}</span><span aria-hidden>{text.replace(/(\d) (?=[€%])/g, "$1\u00a0").replace(/\b(e)-(mail)/gi, "$1\u2011$2").split(" ").map((w, i) => <i key={i} style={{ animationDelay: `${i * 34}ms` }}>{w} </i>)}</span></>;
 
 export default function NeuChat() {
   const { t, lang } = useT();
@@ -123,12 +123,13 @@ export default function NeuChat() {
       if (letzte) uhr.current = window.setTimeout(() => zumTeam(undefined, x.voll), 900);
     }, 850);
   };
+  const notieren = (v: string) => { setNotiz(v); dazu("du", v, false); setEntwurf(""); setSchritt("name"); dazu("nello", t("site.chat.askName2"), false); };
   const absenden = async (e: React.FormEvent) => {
     e.preventDefault();
     const v = entwurf.trim();
     if (!v || denkt || schritt === "senden") return;
     if (schritt === "fragen") return frage(v);
-    if (schritt === "notiz") { setNotiz(v); dazu("du", v, false); setEntwurf(""); setSchritt("name"); dazu("nello", t("site.chat.askName2"), false); return; }
+    if (schritt === "notiz") return notieren(v);
     if (schritt === "name") { setName(v.slice(0, 80)); dazu("du", v, false); setEntwurf(""); setSchritt("kontakt"); dazu("nello", t("site.chat.askContact", { name: v.split(" ")[0] }), false); return; }
     if (!kontaktOk(v)) { setHinweis(t("site.chat.badContact")); return; }
     setHinweis(""); dazu("du", v, false); setEntwurf(""); setSchritt("senden");
@@ -144,6 +145,7 @@ export default function NeuChat() {
   // Vorschläge: was noch nicht gefragt wurde, höchstens zwei. Sie stehen im Gespräch links, als hätte Nello sie geschrieben (Stefan, 31.12.2026).
   const gefragt = new Set(blasen.map((b) => b.text)), leer = blasen.length === 0;
   const vorschlaege = faqNeu().filter(([f, a]) => !gefragt.has(f) && !gefragt.has(a)).slice(0, 2).map(([f]) => f);
+  const frisch = wer !== null && schritt === "notiz" && fragen === 0; // eben erst eine Person gewählt: ihr Bild groß genug für ein Gesicht, darunter gleich das Feld
   const ratlos = schritt === "fragen" && !denkt && blasen.at(-1)?.text === x.nichts;
   const platz = schritt === "notiz" && wer ? x.nachricht.replace("{name}", TEAM[wer].vor) : schritt === "name" ? t("site.chat.name") : schritt === "kontakt" || schritt === "senden" ? t("site.chat.contact") : x.feld;
   return (
@@ -153,15 +155,17 @@ export default function NeuChat() {
       {offen && (
         <section ref={karte} className={s.karte} role="dialog" aria-label={wer ? TEAM[wer].vor : "Nello"} data-leer={leer || undefined}>
           <div className={s.kopf}>
-            {wer && <span className={s.wer} key={wer}><Gesicht wer={wer} size={42} punkt={da} /><span><b>{TEAM[wer].vor}</b>{x.wann}</span></span>}
+            {wer && schritt === "notiz" && fragen < GRENZE && <button type="button" className={s.zurueck} onClick={zuNello} aria-label={x.zurueck}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>}
+            {wer && !frisch && <span className={s.wer} key={wer}><Gesicht wer={wer} size={46} punkt={da} /><b>{TEAM[wer].vor}</b></span>}
             {!leer && !wer && <span className={s.ich} data-spricht={antwortet || undefined}><NelloBild size={44} /><span><NelloSeide size={30} rede={blasen.length} dauer={antwortet ? 60_000 : 0} /></span></span>}
             <button type="button" onClick={() => setOffen(false)} aria-label={t("site.chat.close")}><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg></button>
           </div>
           <div className={s.lauf} ref={lauf} aria-live="polite">
             {leer && <div className={s.start}><span className={s.gruss}><NelloFigur hoehe={112} winkt={winkt} /><span data-an={winkt || undefined}><NelloSeide size={52} rede={winkt ? 1 : 0} dauer={winkt ? 2400 : 0} /></span></span><h2>{x.hallo}</h2></div>}
-            {blasen.map((b) => <p key={b.id} className={b.von === "du" ? s.du : s.er}>{b.von === "du" ? b.text : <Worte text={b.text} />}</p>)}
+            {frisch && <div className={`${s.start} ${s.brief}`} key={wer}><Gesicht wer={wer} size={92} punkt={da} /><h2>{x.schreib.replace("{name}", TEAM[wer].vor)}</h2><p>{x.wann}</p></div>}
+            {!frisch && blasen.map((b) => <p key={b.id} className={b.von === "du" ? s.du : s.er}>{b.von === "du" ? b.text : <Worte text={b.text} />}</p>)}
             {denkt && <div className={s.denkt}><NelloDenkt text={x.sucht} /></div>}
-            {schritt === "notiz" && fragen < GRENZE && <div className={s.vor}><button type="button" onClick={zuNello}>{x.zurueck}</button></div>}
+            {frisch && <div className={s.vor}>{["erstgespraech", "wechsel-check", "app-testen"].map((k) => t(`site.kontakt.a.${k}.title`)).map((k) => <button key={k} type="button" onClick={() => notieren(k)}>{k}</button>)}</div>}
             {((schritt === "fragen" && !denkt) || schritt === "fertig") && (
               <div className={s.vor}>
                 {(ratlos || leer) && <button type="button" className={s.mensch} onClick={() => zumTeam()}><Gesicht size={26} punkt={da} />{x.jemand}</button>}
@@ -173,7 +177,7 @@ export default function NeuChat() {
             )}
           </div>
           <div className={s.fuss}>
-            {hinweis ? <small className={s.fehler}>{hinweis}</small> : schritt === "fragen" ? GRENZE - fragen < 2 && <small>{x.rest.replace("{n}", String(GRENZE - fragen))}</small> : schritt !== "fertig" ? <small>{t("site.chat.privacy")}</small> : null}
+            {hinweis ? <small className={s.fehler}>{hinweis}</small> : schritt === "fragen" ? GRENZE - fragen < 2 && <small>{x.rest.replace("{n}", String(GRENZE - fragen))}</small> : schritt === "name" || schritt === "kontakt" ? <small>{t("site.kf.klein")}</small> : null}
             {schritt !== "fertig" && (
               <form onSubmit={absenden}>
                 <input ref={feld} value={entwurf} onChange={(e) => { setEntwurf(e.target.value); setHinweis(""); }} placeholder={platz} aria-label={platz} maxLength={schritt === "notiz" ? 800 : 400} disabled={schritt === "senden"} enterKeyHint="send" autoComplete={schritt === "name" ? "name" : schritt === "kontakt" ? "email" : "off"} />
