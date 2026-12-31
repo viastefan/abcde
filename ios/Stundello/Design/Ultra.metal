@@ -45,9 +45,9 @@ static float3 uTone(float m) {
         seam += exp(-d * d * 160.0) * (1.0 - age) * 0.55;
     }
     // Bahnen und feine Fäden wie Seide, dazu ein Lichtstreif, der darüberläuft.
-    float x = dot(q, float2(0.72, 0.42)), band = 0.5 + 0.5 * sin(x * 17.0 + sin(z) * 2.0), thread = uNoise(float2(x * 70.0, q.y * 2.0 + z)) - 0.5;
+    float x = dot(q, float2(0.72, 0.42)), band = 0.5 + 0.5 * sin(x * 17.0 + sin(z) * 2.0), fibre = uNoise(float2(x * 70.0, q.y * 2.0 + z)) - 0.5;
     float l = dot(p, float2(0.8, -0.35)) - fract(t * 0.13) * 2.8 + 0.8;
-    c *= 0.82 + 0.24 * band + 0.12 * thread;
+    c *= 0.82 + 0.24 * band + 0.12 * fibre;
     c += float3(0.75, 0.86, 1.0) * seam * (0.35 + 0.65 * lx) + float3(0.6, 0.75, 1.0) * exp(-l * l * 22.0) * 0.22;
     // Weißer Text braucht einen dunklen Grund: links wird die Helligkeit gedeckelt, nach rechts darf sie leuchten.
     float3 lin = pow(max(c, 0.0), float3(2.2)), deep = float3(0.018, 0.022, 0.42), w = float3(0.2126, 0.7152, 0.0722);
