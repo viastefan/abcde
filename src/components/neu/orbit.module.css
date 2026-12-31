@@ -1,8 +1,18 @@
-/* Nellos Seide als ganz flaches Tuch, die Zeichen der KI-Dienste kreisen darüber (KiOrbit.tsx). */
-.orbit { position: absolute; inset: -14px 0 0; rotate: -5deg; } .orbit canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; } .orbit canvas[data-da] { opacity: 1; }
+/* Nellos Seide als ganz flaches Tuch, die Zeichen der KI-Dienste kreisen darüber, unten „Antworte mit …" (KiOrbit.tsx). */
+.orbit { position: absolute; inset: 0; --mitte: 45%; } .tuch { position: absolute; inset: 0; rotate: -5deg; transform-origin: 50% var(--mitte); }
+.tuch canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; } .tuch canvas[data-da] { opacity: 1; }
 /* Schatten auf dem Grund: das Tuch schwebt darüber. */
-.orbit > u { position: absolute; left: 50%; top: 50%; width: min(94%, 380px); aspect-ratio: 1 / .42; translate: -50% -26%; border-radius: 50%; background: radial-gradient(closest-side, rgb(4 14 78 / .7), rgb(4 14 78 / .4) 58%, transparent); }
-.orbit:not(:has(canvas[data-da])) > u { translate: -50% -50%; background: linear-gradient(100deg, #d6ecff, #4aa3ff 32%, #1c3fb4 52%, #7fb0ff 74%, #e3f0ff); }
-.orbit > span { position: absolute; left: 50%; top: 50%; opacity: 0; transition: opacity .5s; perspective: 700px; } .orbit[data-da] > span { opacity: 1; }
-.orbit i { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 62px; height: 62px; margin: -31px; border-radius: 21px; background: linear-gradient(160deg, #fff, #eaf1ff); box-shadow: inset 0 1px 0 #fff, inset 0 -6px 10px -6px rgb(40 80 190 / .28), 0 22px 26px -14px rgb(4 14 78 / .62); will-change: transform; }
-.orbit img { width: 30px; height: 30px; rotate: 5deg; object-fit: contain; } .orbit img[src*="chatgpt"] { filter: brightness(0); }
+.tuch > u { position: absolute; left: 50%; top: var(--mitte); width: min(94%, 380px); aspect-ratio: 1 / .42; translate: -50% -26%; border-radius: 50%; background: radial-gradient(closest-side, rgb(4 14 78 / .7), rgb(4 14 78 / .4) 58%, transparent); }
+.tuch:not(:has(canvas[data-da])) > u { translate: -50% -50%; background: linear-gradient(100deg, #d6ecff, #4aa3ff 32%, #1c3fb4 52%, #7fb0ff 74%, #e3f0ff); }
+.tuch > span { position: absolute; left: 50%; top: var(--mitte); opacity: 0; transition: opacity .5s; perspective: 700px; } .orbit[data-da] .tuch > span { opacity: 1; }
+.tuch i { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 62px; height: 62px; margin: -31px; border-radius: 21px; background: linear-gradient(160deg, #fff, #eaf1ff); box-shadow: inset 0 1px 0 #fff, inset 0 -6px 10px -6px rgb(40 80 190 / .28), 0 22px 26px -14px rgb(4 14 78 / .62); will-change: transform; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tuch svg { width: 30px; height: 30px; rotate: 5deg; }
+
+/* Schlichte kleine Taste in einer Zeile, so breit wie der Name darin (Stefan, 31.12.2026: „in eine Zeile, kleiner, Button einfach"). Der Name tippt sich schnell ein, der alte geht nach oben weg. */
+.orbit > .sag { position: absolute; z-index: 2; left: 50%; bottom: 24px; translate: -50% 0; display: flex; align-items: center; max-width: none; margin: 0; height: 36px; padding: 0 16px; border-radius: 99px; background: #fff; white-space: nowrap; text-wrap: nowrap; font-size: 14px; font-weight: 520; letter-spacing: -.014em; line-height: 1; color: #6d6d75; pointer-events: none; }
+.sag b { display: grid; justify-items: start; flex: none; margin-left: .3em; font-weight: 640; color: #17181b; transition: width .3s cubic-bezier(.3, 1.1, .35, 1); } .sag em { grid-area: 1 / 1; display: flex; font-style: normal; }
+.sag em span { opacity: 0; transform: translateY(.8em); } .sag em[data-weg] span { transform: translateY(-.7em); } .sag em[data-an] span { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .sag em[data-weg] span { transition: opacity .12s, transform .16s ease-in; }
+  .sag em[data-an] span { transition: opacity .12s calc(.06s + var(--b) * 28ms), transform .32s calc(.06s + var(--b) * 28ms) cubic-bezier(.2, 1.4, .35, 1); }
+}
