@@ -107,30 +107,7 @@ struct LoginView: View {
                     // Das S liegt wie auf dem ersten Bildschirm im Grund; solange etwas lädt, wandert ein Licht darüber.
                     SunkIcon(name: "logo", size: 54, sweep: loading).id(loading).frame(width: 42, alignment: .leading)
                     .padding(.bottom, 4)
-                    if step == .email {
-                        Text("\(Text(T("Mit E-Mail anmelden") + ". ").foregroundStyle(Palette.ink))\(Text(T("Wir schicken dir einen Code, ganz ohne Passwort.")).foregroundStyle(Palette.soft))")
-                            // Genau so groß wie die Begrüßung auf „Heute" (Stefan, 26.12.2026, 12:42).
-                            .font(.pt(29, .heavy))
-                            .tracking(-0.9)
-                            .fixedSize(horizontal: false, vertical: true)
-                    } else if step == .name {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(T("Wie heißt du?")).font(.pt(29, .heavy)).tracking(-0.9).foregroundStyle(Palette.ink)
-                            Text(T("So sieht dich dein Team.")).font(Typo.body).foregroundStyle(Palette.soft)
-                        }
-                    } else {
-                        // Kurze Überschrift, die Adresse steht klein und ganz in einer Zeile (Stefan, 17.12.2026, 21:45 Uhr).
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text(T("Code eingeben"))
-                                .font(.pt(29, .heavy)).tracking(-0.9).foregroundStyle(Palette.ink)
-                            Text(T("Wir haben dir einen 6-stelligen Code geschickt an"))
-                                .font(Typo.body).foregroundStyle(Palette.soft)
-                                .fixedSize(horizontal: false, vertical: true)
-                            Text(cleanEmail)
-                                .font(Typo.strong).foregroundStyle(Palette.ink)
-                                .lineLimit(1).minimumScaleFactor(0.8)
-                        }
-                    }
+                    title
 
                     // Apple und Google nebeneinander, gleich breit, nur mit Zeichen (Stefan, 31.12.2026, 11:12).
                     if step == .email, hasGoogle || hasApple {
@@ -143,52 +120,7 @@ struct LoginView: View {
                         }
                         Text(T("oder mit E-Mail")).font(Typo.small).foregroundStyle(Palette.soft).frame(maxWidth: .infinity)
                     }
-                    if step == .email {
-                        TextField(T("E-Mail"), text: $email, prompt: Text(T("E-Mail")).foregroundStyle(Palette.soft))
-                            .keyboardType(.emailAddress)
-                            .textContentType(.emailAddress)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                            .submitLabel(.send)
-                            .focused($focus, equals: .email)
-                            .onSubmit { submit() }
-                            .fieldStyle()
-                    } else if step == .name {
-                        // Der eigene Name steht so groß da wie Land und Geburtsdatum in der Einrichtung, ohne Kasten drumherum.
-                        TextField(T("Dein Name"), text: $name, prompt: Text(T("Dein Name")).foregroundStyle(Palette.faint))
-                            .font(.fixed(40, .heavy)).tracking(-1.2).foregroundStyle(Palette.ink)
-                            .lineLimit(1).minimumScaleFactor(0.5)
-                            .textContentType(.name)
-                            .textInputAutocapitalization(.words)
-                            .autocorrectionDisabled()
-                            .submitLabel(.done)
-                            .focused($focus, equals: .name)
-                            .onSubmit { submit() }
-                            .frame(minHeight: 64)
-                    } else {
-                        CodeBoxes(code: cleanCode, active: focus == .code, failed: error != nil)
-                            .overlay {
-                                // Das echte Feld liegt unsichtbar darüber: Tippen, Einsetzen
-                                // und der Code-Vorschlag aus der Mail funktionieren wie gewohnt.
-                                TextField("", text: $code)
-                                    .keyboardType(.numberPad)
-                                    .textContentType(.oneTimeCode)
-                                    .focused($focus, equals: .code)
-                                    .foregroundStyle(.clear)
-                                    .tint(.clear)
-                                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                    .contentShape(Rectangle())
-                                    .accessibilityLabel(T("Code"))
-                            }
-                            .onChange(of: code) { old, new in
-                                let digits = String(new.filter(\.isNumber).prefix(6))
-                                if digits != new { code = digits; return }
-                                if error != nil, !digits.isEmpty { error = nil }
-                                if digits.count > old.count { Haptics.select() }
-                                // Sechs Ziffern: gleich anmelden.
-                                if digits.count == 6 { submit() }
-                            }
-                    }
+                    field
 
                     if let almost {
                         Button { Haptics.select(); email = almost } label: {
@@ -199,16 +131,7 @@ struct LoginView: View {
                         .buttonStyle(.plain)
                         .transition(.opacity)
                     }
-                    if bounced, step == .code {
-                        ErrorBox(text: T("An diese Adresse kommt keine Mail an. Schau, ob sie richtig geschrieben ist."), key: T("Adresse ändern")) { otherMail() }
-                            .transition(.opacity)
-                    } else if let error {
-                        ErrorBox(text: error)
-                    } else if let hint {
-                        Text(hint)
-                            .font(Typo.small)
-                            .foregroundStyle(Palette.soft)
-                    }
+                    message
 
                     PrimaryButton(
                         title: step == .email ? T("Code senden") : step == .name ? T("Weiter") : T("Anmelden"),
@@ -264,6 +187,96 @@ struct LoginView: View {
         }
     }
 
+    @ViewBuilder private var title: some View {
+        if step == .email {
+            Text("\(Text(T("Mit E-Mail anmelden") + ". ").foregroundStyle(Palette.ink))\(Text(T("Wir schicken dir einen Code, ganz ohne Passwort.")).foregroundStyle(Palette.soft))")
+                // Genau so groß wie die Begrüßung auf „Heute" (Stefan, 26.12.2026, 12:42).
+                .font(.pt(29, .heavy))
+                .tracking(-0.9)
+                .fixedSize(horizontal: false, vertical: true)
+        } else if step == .name {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(T("Wie heißt du?")).font(.pt(29, .heavy)).tracking(-0.9).foregroundStyle(Palette.ink)
+                Text(T("So sieht dich dein Team.")).font(Typo.body).foregroundStyle(Palette.soft)
+            }
+        } else {
+            // Kurze Überschrift, die Adresse steht klein und ganz in einer Zeile (Stefan, 17.12.2026, 21:45 Uhr).
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("Code eingeben"))
+                    .font(.pt(29, .heavy)).tracking(-0.9).foregroundStyle(Palette.ink)
+                Text(T("Wir haben dir einen 6-stelligen Code geschickt an"))
+                    .font(Typo.body).foregroundStyle(Palette.soft)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(cleanEmail)
+                    .font(Typo.strong).foregroundStyle(Palette.ink)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+            }
+        }
+    }
+
+    @ViewBuilder private var field: some View {
+        if step == .email {
+            TextField(T("E-Mail"), text: $email, prompt: Text(T("E-Mail")).foregroundStyle(Palette.soft))
+                .keyboardType(.emailAddress)
+                .textContentType(.emailAddress)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.send)
+                .focused($focus, equals: .email)
+                .onSubmit { submit() }
+                .fieldStyle()
+        } else if step == .name {
+            // Der eigene Name steht so groß da wie Land und Geburtsdatum in der Einrichtung, ohne Kasten drumherum.
+            TextField(T("Dein Name"), text: $name, prompt: Text(T("Dein Name")).foregroundStyle(Palette.faint))
+                .font(.fixed(40, .heavy)).tracking(-1.2).foregroundStyle(Palette.ink)
+                .lineLimit(1).minimumScaleFactor(0.5)
+                .textContentType(.name)
+                .textInputAutocapitalization(.words)
+                .autocorrectionDisabled()
+                .submitLabel(.done)
+                .focused($focus, equals: .name)
+                .onSubmit { submit() }
+                .frame(minHeight: 64)
+        } else {
+            CodeBoxes(code: cleanCode, active: focus == .code, failed: error != nil)
+                .overlay {
+                    // Das echte Feld liegt unsichtbar darüber: Tippen, Einsetzen
+                    // und der Code-Vorschlag aus der Mail funktionieren wie gewohnt.
+                    TextField("", text: $code)
+                        .keyboardType(.numberPad)
+                        .textContentType(.oneTimeCode)
+                        .focused($focus, equals: .code)
+                        .foregroundStyle(.clear)
+                        .tint(.clear)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .contentShape(Rectangle())
+                        .accessibilityLabel(T("Code"))
+                }
+                .onChange(of: code) { old, new in
+                    let digits = String(new.filter(\.isNumber).prefix(6))
+                    if digits != new { code = digits; return }
+                    if error != nil, !digits.isEmpty { error = nil }
+                    if digits.count > old.count { Haptics.select() }
+                    // Sechs Ziffern: gleich anmelden.
+                    if digits.count == 6 { submit() }
+                }
+        }
+    }
+
+    /// Höchstens eine Meldung auf einmal: die Mail kam zurück, ein Fehler oder ein Hinweis.
+    @ViewBuilder private var message: some View {
+        if bounced, step == .code {
+            ErrorBox(text: T("An diese Adresse kommt keine Mail an. Schau, ob sie richtig geschrieben ist."), key: T("Adresse ändern")) { otherMail() }
+                .transition(.opacity)
+        } else if let error {
+            ErrorBox(text: error)
+        } else if let hint {
+            Text(hint)
+                .font(Typo.small)
+                .foregroundStyle(Palette.soft)
+        }
+    }
+
     /// Zurück zur Adresse; was schon getippt ist, bleibt zum Verbessern stehen.
     private func otherMail() {
         watch?.cancel()
@@ -302,13 +315,14 @@ struct LoginView: View {
         switch e.reason {
         case "wrong":
             let words = e.localizedDescription.split(separator: " ").map(String.init)
-            let left = words.firstIndex(of: "Noch").flatMap { i in words.indices.contains(i + 1) ? Int(words[i + 1]) : nil }
-            guard let left else { return T("Dieser Code stimmt nicht.") }
+            var tries: Int?
+            if let i = words.firstIndex(of: "Noch"), i + 1 < words.count { tries = Int(words[i + 1]) }
+            guard let left = tries else { return T("Dieser Code stimmt nicht.") }
             return T("Dieser Code stimmt nicht.") + " " + (left == 1 ? T("Noch ein Versuch.") : T("Noch %d Versuche.", left))
         case "expired": return T("Der Code galt fünf Minuten und ist abgelaufen. Hol dir einen neuen.")
         case "none": return T("Dieser Code gilt nicht mehr. Hol dir einen neuen.")
         case "locked": return T("Zu viele Versuche. Warte zehn Minuten, dann geht es mit einem neuen Code weiter.")
-        case "rate": return T("Das waren viele Codes in kurzer Zeit. Der neueste gilt noch, ein weiterer geht in spätestens einer Stunde.")
+        case "rate": return T("Das waren viele Codes in kurzer Zeit. Nimm den neuesten oder versuch es später noch einmal.")
         case "email": return T("Diese Adresse stimmt nicht. Schau noch einmal drüber.")
         case "invite-code": return T("Das ist der Code aus deiner Einladung. Zum Anmelden nimm den Code aus der Mail „Dein Anmelde-Code“.")
         default: return e.localizedDescription

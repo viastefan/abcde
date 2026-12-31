@@ -1,6 +1,6 @@
 // Prüft die Einrichtung in der App gegen einen Server mit Datei-Ablage (Stefan, 30.12.2026, M15, A3, E2): anmelden, einladen, beitreten,
 // eigene Firma. Aufruf: BASE=http://localhost:3120 DATA=<Datenordner> node scripts/einladung-app-check.mjs
-import { readdirSync, readFileSync } from "fs";
+import { readdirSync, readFileSync, writeFileSync } from "fs";
 import { join } from "path";
 const B = process.env.BASE || "http://localhost:3120", DATA = process.env.DATA || "", run = Date.now().toString(36);
 let bad = 0;
@@ -132,6 +132,17 @@ r = await hand.r("GET", "/api/company"); check(r.j.company?.name === "Karls Glan
 // 8 Bremse beim Anfordern
 const e8 = mail("viel"); for (let i = 0; i < 6; i++) r = await new C().r("POST", "/api/auth/code/request", { email: e8 });
 check(r.s === 429 && r.j.reason === "rate", "sechster Code in einer Stunde: Grund rate", r);
+
+// 9 Die Ablage hakt: niemand gilt deshalb als abgemeldet (A2)
+const walk9 = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? walk9(join(d, f.name)) : [join(d, f.name)]));
+const mine = walk9(DATA).find((f) => /[\\/]users[\\/]/.test(f) && f.includes(encodeURIComponent(eb)));
+if (mine) {
+  const good = readFileSync(mine, "utf8");
+  writeFileSync(mine, good.slice(0, 40));
+  r = await boss.r("GET", "/api/auth/me"); check(r.s === 503, "Konto gerade nicht lesbar: 503 statt „Gast“", r);
+  writeFileSync(mine, good);
+  r = await boss.r("GET", "/api/auth/me"); check(r.s === 200 && r.j.user, "danach wieder angemeldet", r);
+} else check(false, "Konto-Datei gefunden", mine);
 
 console.log(bad ? `${bad} Fehler` : "Alles richtig");
 process.exit(bad ? 1 : 0);

@@ -68,6 +68,11 @@ struct OwnCompanySheet: View {
                 Haptics.notify(.success)
                 dismiss()
                 await state.reloadAccount()
+                // Neue Rolle, neue Einführung: nach Land und alten Daten wurde beim Anmelden als Kraft nie gefragt. Erst wenn dieses Blatt zu ist.
+                try? await Task.sleep(for: .milliseconds(700))
+                let mail = Substring((state.me?.email ?? "").lowercased())
+                let seen = (UserDefaults.standard.string(forKey: "schifta.onboarded") ?? "").split(separator: ",").filter { $0 != mail }
+                UserDefaults.standard.set(seen.joined(separator: ","), forKey: "schifta.onboarded")
             } catch { self.error = state.handle(error) }
         }
     }

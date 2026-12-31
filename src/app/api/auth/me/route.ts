@@ -10,7 +10,14 @@ import { currentUser } from "@/lib/session";
  * Profilbild + Konto-Menü. Keine sensiblen Daten, nur Anzeige-Felder.
  */
 export async function GET() {
-  const session = await currentUser().catch(() => null);
+  let session;
+  try {
+    session = await currentUser();
+  } catch {
+    // Die Ablage antwortet gerade nicht. „Gast" wäre hier falsch: die Apps meldeten daraufhin alle ab (A2, Stefan, 29.12.2026, 00:17:
+    // „Manchmal werd ich einfach aus der App geworfen"). Mit 503 bleiben sie angemeldet und fragen später noch einmal.
+    return NextResponse.json({ error: "Gerade nicht erreichbar. Bitte versuch es gleich noch einmal.", reason: "later" }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  }
   if (!session) {
     // Gast ist kein Fehler: 200 mit user null, damit Besucher der
     // Website keinen roten Konsolen-Fehler je Seite erzeugen.

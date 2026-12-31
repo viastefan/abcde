@@ -295,20 +295,26 @@ final class AppState: ObservableObject {
         let trimmed = name.trimmingCharacters(in: .whitespaces)
         if !trimmed.isEmpty { body["name"] = trimmed }
         let _: OKResponse = try await api.request("POST", "api/auth/code/verify", body: body)
-        try await enter(demo: false)
+        try await enterSurely()
     }
 
     /// Anmelden mit Google: Einmal-Code aus dem Browser-Fenster gegen eine Sitzung tauschen.
     func signInGoogle(_ google: GoogleSignIn) async throws {
         let got = try await google.run()
         let _: OKResponse = try await api.request("POST", "api/auth/native", body: ["code": got.code, "verifier": got.verifier])
-        try await enter(demo: false)
+        try await enterSurely()
     }
 
     /// Anmelden mit Apple: Der Server prüft Apples Unterschrift und gibt eine Sitzung.
     func signInApple(_ proof: AppleSignInKey.Proof) async throws {
         let _: OKResponse = try await api.request("POST", "api/auth/native/apple", body: ["idToken": proof.idToken, "code": proof.code, "nonce": proof.nonce, "name": proof.name])
-        try await enter(demo: false)
+        try await enterSurely()
+    }
+
+    /// Die Anmeldung steht, nur der erste Abruf danach kann hängen bleiben: noch einmal, bevor ein Fehler erscheint. Der Code gilt
+    /// ja nur einmal, ein zweiter Tipp auf „Anmelden" würde ihn sonst ablehnen.
+    private func enterSurely() async throws {
+        do { try await enter(demo: false) } catch { try await Task.sleep(nanoseconds: 1_200_000_000); try await enter(demo: false) }
     }
 
     private func enter(demo: Bool) async throws {
