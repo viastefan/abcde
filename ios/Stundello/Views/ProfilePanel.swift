@@ -280,7 +280,7 @@ private struct ProfileContent: View {
         return VStack(alignment: .leading, spacing: 10) {
             // Eine echte Karte statt einer Zeile (Stefan, 26.12.2026, 23:50): umdrehen zeigt den Code zum Archiv.
             IdentityCard(name: who, role: role, company: state.company?.company?.name ?? "", tarif: state.lens == .client ? nil : state.company?.company?.mine) { facing = true }
-            CardLookRow(name: who)
+            // Die Reihe zur Wahl des Hintergrunds ist raus (Stefan, 31.12.2026, 01:09). Die Karte behält ihre Farbwelt.
             // Statt eines Balkens steht da, was als Nächstes fehlt; ein Tipp öffnet genau diese Stelle (Stefan, 26.12.2026, 22:51).
             if loaded, full < 5, let next = missing.first {
                 Button { Haptics.tap(); if let p = next.part { withAnimation(.schifta) { open = p } } else { facing = true } } label: {
