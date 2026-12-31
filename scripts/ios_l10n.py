@@ -5,6 +5,7 @@ Aufruf aus dem Repo:
 Der deutsche Text ist der Schlüssel (so steht er in T("…")). Schon vorhandene Schlüssel bleiben unverändert.
 """
 import os
+import re
 B = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ios", "Stundello") + os.sep
 
 def add(K):
@@ -12,6 +13,8 @@ def add(K):
     for n, l in enumerate(("de", "en", "pl", "ru", "ar", "sq")):
         f = B + f"{l}.lproj/Localizable.strings"
         t = open(f).read().rstrip("\n")
-        a = [f'"{k}" = "{k if n == 0 else (v[n - 1] if n - 1 < len(v) else v[0])}";' for k, v in K.items() if f'"{k}" =' not in t]
+        # Ein nacktes " im Wert macht die ganze Datei unlesbar und der Bau scheitert.
+        e = lambda s: re.sub(r'(?<!\\)"', r'\"', s)
+        a = [f'"{k}" = "{e(k if n == 0 else (v[n - 1] if n - 1 < len(v) else v[0]))}";' for k, v in K.items() if f'"{k}" =' not in t]
         open(f, "w").write(t + "\n" + "".join(x + "\n" for x in a))
         print(l, len(a))
