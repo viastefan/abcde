@@ -8,6 +8,10 @@ enum AppConfig {
     /// true = Seitenmenü mit Hamburger (der frühere Stand, bleibt zum Zurückschalten).
     static let useSidebar = false
 
+    /// Der Marktplatz ist aus der App heraus (Stefan, 31.12.2026, 03:33: „Marktplatz gehört raus, aber speichern").
+    /// Alle Seiten, Texte und der Server bleiben, wie sie sind. Zum Wiedereinschalten diesen einen Wert auf true stellen.
+    static let marketInApp = false
+
     /// Live-Stand der Web-App. Seit 28.12.2026 liegt sie unter stundello.com, www.stundello.de leitet dorthin weiter. Eine Weiterleitung
     /// verliert die Anmeldung (das Cookie gehört zur alten Adresse), darum immer die Adresse, die selbst antwortet.
     static let baseURL = URL(string: "https://stundello.com")!
