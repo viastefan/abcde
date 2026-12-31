@@ -11,17 +11,21 @@ struct FaceAskHost: ViewModifier {
     @State private var next = false
 
     private var key: String { (state.me?.email ?? "").lowercased() }
-    private var missing: Bool { !key.isEmpty && (state.me?.avatarUrl ?? "").isEmpty }
+    /// Auch der erste Avatar aus dem Namen zählt als „noch kein Bild": seit der Server ihn setzt, kam die Frage nie (31.12.2026).
+    private var missing: Bool { !key.isEmpty && state.needsFace }
+    @AppStorage("schifta.onboarded") private var onboarded = ""
+    /// Erst nach der Einführung: über ihr verschluckt das System das Blatt, und die Frage galt trotzdem als gestellt.
+    private var started: Bool { onboarded.split(separator: ",").contains(Substring(key)) }
     /// Nicht mitten in etwas anderem: kein offenes Fenster, keine laufende Schicht, keine Tastatur-Seite.
-    private var free: Bool { state.noteTarget == nil && !state.profileOpen && state.activeShift == nil && !state.hideSearch && !state.needsWay }
+    private var free: Bool { started && state.joinNews == nil && state.noteTarget == nil && !state.profileOpen && state.activeShift == nil && !state.hideSearch && !state.needsWay }
 
     func body(content: Content) -> some View {
         content
-            .task(id: key + (missing ? "|0" : "|1")) {
+            .task(id: key + (missing ? "|0" : "|1") + (started ? "|los" : "")) {
                 #if DEBUG
                 if ProcessInfo.processInfo.arguments.contains("-szene") { return }
                 #endif
-                guard missing, !asked.split(separator: ",").contains(Substring(key)) else { return }
+                guard missing, started, !asked.split(separator: ",").contains(Substring(key)) else { return }
                 try? await Task.sleep(for: .seconds(10))
                 // Gerade beschäftigt: kurz warten statt dazwischenzugehen, höchstens zwei Minuten.
                 for _ in 0..<12 where !free { try? await Task.sleep(for: .seconds(10)) }

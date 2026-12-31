@@ -12,8 +12,9 @@ enum APIError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .server(let message, _, _): return message
-        case .unauthorized(let message): return message ?? T("Bitte melde dich neu an.")
+        // Der Server antwortet deutsch. Steht der Satz in den Übersetzungen, sieht ihn jede Person in ihrer Sprache.
+        case .server(let message, _, _): return T(message)
+        case .unauthorized(let message): return message.map { T($0) } ?? T("Bitte melde dich neu an.")
         case .http(let code): return T("Der Server hat mit %d geantwortet.", code)
         case .transport: return T("Keine Verbindung. Bitte prüfe dein Netz.")
         case .unreadable: return T("Die Antwort des Servers konnte nicht gelesen werden.")

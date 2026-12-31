@@ -64,7 +64,7 @@ struct OwnCompanySheet: View {
         Task {
             defer { busy = false }
             do {
-                _ = try await state.api.raw("POST", "api/company", body: ["action": "create", "name": name.trimmingCharacters(in: .whitespaces), "mode": leave ? "leave" : "keep", "confirm": typed])
+                _ = try await state.api.raw("POST", "api/company", body: ["action": "create", "name": name.trimmingCharacters(in: .whitespaces), "mode": leave ? "leave" : "keep", "confirm": leave ? "LÖSCHEN" : ""])
                 Haptics.notify(.success)
                 dismiss()
                 await state.reloadAccount()

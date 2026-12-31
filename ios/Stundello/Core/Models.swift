@@ -175,6 +175,8 @@ struct MeUser: Decodable, Equatable {
     var avatarUrl: String?
     /// "lead" (führt eine Firma) oder "solo".
     var role: String?
+    /// Der erste Avatar, den der Server aus dem Namen macht. Steht er noch da, hat die Person kein eigenes Bild gewählt.
+    var avatarGuess: String?
 }
 
 struct OKResponse: Decodable {
@@ -596,6 +598,18 @@ struct CompanyResponse: Decodable {
     var freelance: Bool?
     /// Schalter auf dem Server (lib/market-switch.ts). Nur ein klares Nein blendet ihn aus.
     var market: Bool?
+    /// Offene Einladungen an meine Adresse, solange ich in keiner Firma bin.
+    var pendingInvites: LossyList<OpenInvite>?
+}
+
+/// Einladung, die auf mich wartet (`GET api/company`). Annehmen: `POST api/invite/<token>`.
+struct OpenInvite: Decodable, Equatable, Identifiable {
+    var token: String
+    var companyName: String
+    var inviterName: String?
+    /// "worker" | "client" | "admin"
+    var role: String?
+    var id: String { token }
 }
 
 /// Objekt-Datensatz aus `/api/sites` (Adresse, Hinweis).

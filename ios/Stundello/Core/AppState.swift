@@ -142,6 +142,13 @@ final class AppState: ObservableObject {
     var paidPlan: Bool { (company?.company?.mine ?? "free") != "free" }
     var marketOn: Bool { marketAllowed && (freeAccount || (marketChosen && paidPlan)) }
     var isFree: Bool { freeAccount && marketAllowed }
+    /// Noch kein eigenes Bild: gar keins oder nur der erste Avatar, den der Server aus dem Namen gemacht hat.
+    var needsFace: Bool {
+        guard let me else { return false }
+        let now = me.avatarUrl ?? ""
+        return now.isEmpty || now == me.avatarGuess
+    }
+
     /// Ohne Firma und noch keinen Weg gewählt.
     var needsWay: Bool { company != nil && company?.company == nil && !isFree }
 
@@ -198,16 +205,29 @@ final class AppState: ObservableObject {
                 }
                 await refreshAll()
             } else {
-                clearLocal()
-                phase = .signedOut
+                // Eine einzelne leere Antwort meldet niemanden ab (Stefan, 29.12.2026, A2: „einfach aus der App geworfen"): kurz warten
+                // und noch einmal fragen. Erst wenn der Server es bestätigt, geht es zur Anmeldung.
+                try? await Task.sleep(nanoseconds: 1_200_000_000)
+                let again: MeResponse = try await api.get("api/auth/me", cacheKey: "me")
+                if let user = again.user {
+                    me = user
+                    if company == nil { await refreshCompany() }
+                    phase = .signedIn
+                    await refreshAll()
+                } else {
+                    clearLocal()
+                    phase = .signedOut
+                }
             }
+            startFailed = false
         } catch {
-            if phase != .signedIn {
-                notice = error.localizedDescription
-                phase = .signedOut
-            }
+            // Angemeldet, aber gerade kein Netz und kein gemerkter Stand (das iPhone räumt ihn bei wenig Speicher weg): das sagen und
+            // noch einmal versuchen lassen. Vorher stand hier die Anmeldung, als wäre man abgemeldet.
+            if phase != .signedIn { startFailed = true }
         }
     }
+    /// Der Start kam nicht durch, die Anmeldung liegt aber noch auf dem Gerät.
+    @Published var startFailed = false
 
     private func firstCompany(_ needed: Bool) async { if needed { await refreshCompany() } }
 
@@ -219,6 +239,7 @@ final class AppState: ObservableObject {
     }
 
     private func clearLocal() {
+        startFailed = false
         api.clearCookies()
         ResponseCache.clear()
         Push.shared.forget()
@@ -253,9 +274,18 @@ final class AppState: ObservableObject {
         if company?.company != nil { await refreshAll() }
     }
 
-    /// Code anfordern: `POST /api/auth/code/request`.
-    func requestCode(email: String) async throws {
-        let _: OKResponse = try await api.request("POST", "api/auth/code/request", body: ["email": email])
+    /// Code anfordern: `POST /api/auth/code/request`. Zurück kommt die Kennung der Mail für `codeMailState`.
+    func requestCode(email: String) async throws -> String? {
+        struct Sent: Decodable { var ticket: String? }
+        let sent: Sent = try await api.request("POST", "api/auth/code/request", body: ["email": email])
+        return sent.ticket
+    }
+
+    /// Kam die Mail mit dem Code an? „unzustellbar", „angekommen", „unterwegs" oder „unbekannt" (A3).
+    func codeMailState(email: String, ticket: String) async -> String {
+        struct Answer: Decodable { var state: String? }
+        let a: Answer? = try? await api.request("POST", "api/auth/code/status", body: ["email": email, "ticket": ticket])
+        return a?.state ?? "unbekannt"
     }
 
     /// Code prüfen und anmelden: `POST /api/auth/code/verify`.

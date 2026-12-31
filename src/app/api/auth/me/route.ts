@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
+import { avatarUrlOf, makeFromName } from "@/lib/avatar/byname";
 import { currentUser } from "@/lib/session";
 
 /**
@@ -21,6 +22,8 @@ export async function GET() {
       name: stored?.name || session.name || session.email,
       email: session.email,
       avatarUrl: stored?.avatarUrl || null,
+      // Der erste Avatar aus dem Namen (lib/avatar/byname). Ist er noch das Bild, hat die Person keins gewählt: die App fragt dann einmal.
+      avatarGuess: stored?.avatarAuto ? avatarUrlOf(makeFromName(stored.name || "")) : null,
       role: stored?.role || session.role,
     },
   });

@@ -17,7 +17,7 @@ import { recordAudit } from "@/lib/audit";
 import { createSessionToken, findUser, saveUser, sessionCookieHeader } from "@/lib/auth";
 import { companyByInviteCode, companyMembers, findMember, companyOfOwner, companyOfUser, createCompany, joinCompany, saveCompanyProfile, adminCompanyOf, mergeCompany, markRemoved, wasRemoved } from "@/lib/company";
 import { revokeTokensOf } from "@/lib/connectors";
-import { issueInviteCode } from "@/lib/invite-code";
+import { issueInviteCode, joinByMailCode } from "@/lib/invite-code";
 import { createInvite, inviteByToken, listCompanyInvites, markInviteSent, renewInvite, revokeInvite, pendingInvitesFor, revokeOpenInvitesTo } from "@/lib/invites";
 import { mailConfigured } from "@/lib/mailqueue";
 import { sendInviteLinkMail } from "@/lib/mail";
@@ -197,7 +197,7 @@ export async function POST(req: Request) {
       if (now && (await listJson<{ status: string }>(`tmax/shifts/${encodeURIComponent(me.email.toLowerCase())}/`)).some((s) => s.status === "running" || s.status === "paused")) {
         return NextResponse.json({ error: "Deine Schicht läuft noch. Beende sie zuerst." }, { status: 409 });
       }
-      if (now && mode === "leave" && !["LÖSCHEN", "DELETE", "USUŃ", "УДАЛИТЬ"].includes(String(body.confirm || "").trim().toUpperCase())) {
+      if (now && mode === "leave" && !["LÖSCHEN", "DELETE", "USUŃ", "УДАЛИТЬ", "حذف", "FSHI"].includes(String(body.confirm || "").trim().toUpperCase())) {
         return NextResponse.json({ error: "Tippe zur Bestätigung LÖSCHEN ein." }, { status: 400 });
       }
       const next = becomeOwner(me, now?.id || null, mode !== "leave");
@@ -433,9 +433,19 @@ export async function POST(req: Request) {
     if (!(await rateLimitOk(`join:${clientIp(req)}`, 20, 10 * 60 * 1000))) {
       return NextResponse.json({ error: "Zu viele Versuche. Bitte kurz warten." }, { status: 429 });
     }
-    const code = String(body.code || "");
+    const code = String(body.code || "").replace(/[\s-]/g, "");
     const wanted = await companyByInviteCode(code);
     if (!wanted) {
+      // Sechs Ziffern stehen in der Einladungs-Mail, sechs Zeichen im Firmen-Code. In der App tippten Eingeladene die Ziffern hier ein und
+      // bekamen „falsch" (Stefan, 30.12.2026, 04:19, M15). Jetzt gilt der Code auch hier, mit der Rolle aus der Einladung.
+      const personal = /^\d{6}$/.test(code) ? await joinByMailCode(me, code, body.source) : null;
+      if (personal?.ok) {
+        const fresh = await findUser(user.email);
+        const res = NextResponse.json({ company: { id: personal.company.id, name: personal.company.name } });
+        if (fresh && fresh.role !== user.role) res.headers.set("Set-Cookie", sessionCookieHeader(createSessionToken({ id: fresh.id, email: fresh.email, name: fresh.name, role: fresh.role, epoch: fresh.sessionEpoch || 0, demo: user.demo, sid: user.sid })));
+        return res;
+      }
+      if (personal) return NextResponse.json({ error: personal.locked ? "Der Code wurde zu oft eingegeben und gilt nicht mehr. Bitte deine Leitung, die Einladung noch einmal zu senden." : "Der Code stimmt nicht. Bitte prüfe die Ziffern in deiner Einladungs-Mail." }, { status: 404 });
       return NextResponse.json({ error: "Dieser Code gehört zu keiner Firma." }, { status: 404 });
     }
     // Von der Leitung entfernt: der alte Code öffnet die Tür nicht wieder (Konten-Prüfung, 22.12.2026).
