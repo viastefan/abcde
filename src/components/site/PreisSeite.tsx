@@ -18,6 +18,7 @@ import {
   type TarifId,
 } from "@/lib/tarif";
 import { useT } from "@/lib/i18n/client";
+import { PREIS_TX as TX, type PreisSprache } from "@/lib/preis-texte";
 import Gleiter from "@/components/site/Gleiter";
 
 /**
@@ -25,27 +26,7 @@ import Gleiter from "@/components/site/Gleiter";
  * man die Teamgröße zieht. Für jede Person leuchtet ein Feld auf; ab der Staffelgrenze sind die Felder heller, weil sie
  * günstiger sind. Darunter drei Tarife, Garantie und Rechenregeln. Alle Zahlen kommen aus lib/tarif.ts.
  */
-type Lang = "de" | "en" | "pl" | "ru";
-const TX: Record<string, Record<Lang, string>> = {
-  wie: { de: "Wie viele Mitarbeiter arbeiten im Einsatz?", en: "How many employees work on site?", pl: "Ilu pracowników pracuje w terenie?", ru: "Сколько сотрудников работает на объектах?" },
-  pro: { de: "je Mitarbeiter und Monat", en: "per employee and month", pl: "za pracownika miesięcznie", ru: "за сотрудника в месяц" },
-  frei: { de: "kostenlos, für immer", en: "free, forever", pl: "za darmo, na zawsze", ru: "бесплатно, навсегда" },
-  bei: { de: "Bei {n} Mitarbeitern", en: "With {n} employees", pl: "Przy {n} pracownikach", ru: "При {n} сотрудниках" },
-  fest: { de: "Fester Preis bis {n} Mitarbeiter", en: "Flat price up to {n} employees", pl: "Stała cena do {n} pracowników", ru: "Твёрдая цена до {n} сотрудников" },
-  monat: { de: "im Monat", en: "per month", pl: "miesięcznie", ru: "в месяц" },
-  netto: { de: "Alle Preise netto. Einrichtung 0 €.", en: "All prices excl. VAT. Setup €0.", pl: "Wszystkie ceny netto. Wdrożenie 0 €.", ru: "Все цены без НДС. Настройка 0 €." },
-  jahrHin: { de: "jährlich bezahlt", en: "billed yearly", pl: "płatne rocznie", ru: "при оплате за год" },
-  start: { de: "Kostenlos starten", en: "Start for free", pl: "Zacznij za darmo", ru: "Начать бесплатно" },
-  waehle: { de: "{n} wählen", en: "Choose {n}", pl: "Wybierz {n}", ru: "Выбрать {n}" },
-  ultraChip: { de: "KI plant selbst", en: "AI plans itself", pl: "AI planuje sama", ru: "ИИ планирует сам" },
-  rH: { de: "So rechnen wir.", en: "How we count.", pl: "Jak liczymy.", ru: "Как мы считаем." },
-  r1h: { de: "Nur wer im Einsatz arbeitet", en: "Only people working on site", pl: "Tylko osoby w terenie", ru: "Только те, кто на объектах" },
-  r1: { de: "Inhaber, Disposition und eingeladene Kunden zählen nie. Stundello zählt selbst, du meldest nichts.", en: "Owners, dispatch and invited clients never count. Stundello counts by itself, you report nothing.", pl: "Właściciel, dyspozycja i zaproszeni klienci nigdy się nie liczą. Stundello liczy samo.", ru: "Владельцы, диспетчеры и приглашённые клиенты не считаются. Stundello считает само." },
-  r2h: { de: "Günstiger ab dem {n}.", en: "Cheaper from no. {n}", pl: "Taniej od {n}.", ru: "Дешевле с {n}-го" },
-  r2: { de: "Ab dem {n}. Mitarbeiter kostet Plus {a} und Ultra {b} je Mitarbeiter.", en: "From employee no. {n}, Plus costs {a} and Ultra {b} per employee.", pl: "Od {n}. pracownika Plus kosztuje {a}, a Ultra {b} za osobę.", ru: "С {n}-го сотрудника Plus стоит {a}, Ultra {b} за человека." },
-  r3h: { de: "Ein klarer Mindestpreis", en: "One clear minimum", pl: "Jasna cena minimalna", ru: "Понятный минимум" },
-  r3: { de: "Plus ab {a}, Ultra ab {b} im Monat. Jährlich zahlst du {m} statt 12 Monate.", en: "Plus from {a}, Ultra from {b} per month. Yearly you pay {m} instead of 12 months.", pl: "Plus od {a}, Ultra od {b} miesięcznie. Rocznie płacisz za {m} zamiast 12 miesięcy.", ru: "Plus от {a}, Ultra от {b} в месяц. За год платишь {m} месяцев вместо 12." },
-};
+type Lang = PreisSprache;
 
 const IDS: TarifId[] = ["team", "ultra", "free"];
 const SATZ: Record<Lang, string> = {

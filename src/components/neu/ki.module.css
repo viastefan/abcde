@@ -114,3 +114,20 @@
   .film { padding: 10px 10px 16px; border-radius: 22px; } .leinwand { height: 300px; border-radius: 15px; } .reiter { padding: 16px 10px 0; } .hoert canvas { width: 104px !important; height: 104px !important; } .hoert p { font-size: 15px; margin: 0 14px; } .logo { width: 46px; height: 46px; }
 }
 @media (prefers-reduced-motion: reduce) { .kopf h1 i, .satz u, .leinwand > div, .freigabe .stapel, .film .reiter u i { animation: none !important; } .puzzle > span, .planfeld, .leinwand { transition: none; } }
+
+/* ===== Stand 31.12.2026, Unterseiten-Runde (Stefan) ===== */
+/* Anhören: kleiner, zurückhaltend und ganz rechts, nicht mehr mitten unter Nello. Tippen kann man weiter auf Nello selbst. */
+.stimme.stimme button { display: grid; place-items: center; width: 100%; }
+.stimme.stimme button > span { left: auto !important; right: 0; top: auto !important; bottom: 12% !important; width: 28px !important; height: 28px !important; margin: 0 !important; background: rgb(255 255 255 / .55) !important; color: #a3a9b8 !important; box-shadow: none !important; } .stimme.stimme button > span svg { width: 10px; height: 10px; } .stimme.stimme button:hover > span { color: #6d7382 !important; }
+/* Weiß und Grau im Wechsel, Abstand überall gleich, Papier nur auf Farbe, Bildfelder mit 6px Rand. */
+.kopf h1 { font-weight: var(--gh1) !important; } .kopf p { font-weight: var(--g2); color: var(--t2f); }
+.kopf + .teil { margin-top: 0; } .teil.teil, .weit.weit { padding-block: var(--halb); } .weit h2 { margin-bottom: var(--ab-kopf); }
+.ki > .teil:nth-of-type(even) { background: var(--grau); box-shadow: 0 0 0 100vmax var(--grau); clip-path: inset(0 -100vmax); }
+.freigabe.freigabe, .moment.moment, .rollen.rollen article, .darf.darf article, .vier.vier article, .film.film { background: var(--grau); } .ki > .teil:nth-of-type(even) :is(.freigabe, .moment, .rollen article, .darf article, .vier article, .film) { background: #fff; box-shadow: var(--heben); }
+.darf.darf article:first-child { background: linear-gradient(rgb(245 245 247 / 0) 40%, var(--grau) 74%), var(--pappe), url(/media/gemalt/orbit.webp) 70% 0 / 210% auto var(--grau); }
+.freigabe, .moment, .film { padding: 6px; border-radius: 28px; } .film { padding-bottom: 24px; } .planfeld, .moment > .gespraech, .leinwand { border-radius: 22px; } .rollen article { padding: 26px 6px 6px; border-radius: 28px; } .zwei { gap: 6px; } .feld { border-radius: 22px; } .rollen article > .stapel { margin-left: 18px; } .reiter { padding-inline: 18px; }
+.stapel h3 { line-height: 1.4; } .plan .schalter, .ki > .teil:not(:nth-of-type(even)) .schalter { background: #e8e9ee; }
+@media (max-width: 820px) {
+  .stimme.stimme button > span { bottom: 8% !important; }
+  .freigabe, .moment, .film { padding: 6px; border-radius: 24px; } .film { padding-bottom: 18px; } .rollen article { padding: 20px 6px 6px; border-radius: 24px; } .planfeld, .moment > .gespraech, .leinwand, .feld { border-radius: 19px; } .freigabe > div:first-child { padding: 14px 14px 10px; } .moment > .stapel { margin: 0 14px 14px; } .zeit { margin: 12px 14px 0 !important; } .rollen article > .stapel { margin-inline: 14px; } .zwei .stapel { padding-inline: 14px; } .reiter { padding-inline: 14px; }
+}

@@ -1,13 +1,14 @@
-import FunktionenIndex from "@/components/site/FunktionenIndex";
-import SiteIcon from "@/components/site/SiteIcon";
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
+import FunktionenIndex from "@/components/neu/FunktionenIndex";
+import { Buehne, Karten, Kopf, Seite, Teil, seite as s } from "@/components/neu/Seite";
+import Tagesfilm from "@/components/neu/Tagesfilm";
+import SiteSchild from "@/components/site/SiteSchild";
 import { BRAND } from "@/lib/brand";
-import { CtaBand, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
-import FunktionenShow from "@/components/site/FunktionenShow";
-import Iphone from "@/components/site/Iphone";
-import SiteChat from "@/components/SiteChat";
+import { getServerT } from "@/lib/i18n/server";
+import { MARKET_ON } from "@/lib/market-switch";
+import { signQr } from "@/lib/signs-qr";
 import { SITE_URL } from "@/lib/siteurl";
-
 
 export const metadata: Metadata = {
   title: `Funktionen — ${BRAND.name}`,
@@ -30,7 +31,6 @@ type Feature = { title: string; text: string };
 type Group = {
   title: string;
   intro: string;
-  screen?: { img: string; alt: string; title: string; text: string };
   features: Feature[];
   link?: { href: string; label: string };
 };
@@ -40,12 +40,6 @@ const groups: (Group & { icon: string })[] = [
     title: "Start & Zeiten",
     icon: "uhr",
     intro: "Ein Klick am Einsatzort — Zeit und Standort sind erfasst, der Rest läuft von selbst.",
-    screen: {
-      img: "/screens/pause.png?v=11",
-      alt: "Stundello Arbeitsuhr mit laufender Pause",
-      title: "Arbeitsuhr mit Pausen",
-      text: "Ein Klick startet, ein Klick pausiert — die Pause steht als eigene Zeile im Stundenzettel.",
-    },
     features: [
       {
         title: "Start mit Standort",
@@ -69,12 +63,6 @@ const groups: (Group & { icon: string })[] = [
     title: "Pläne & Putzpläne",
     icon: "kalender",
     intro: "Einmal anlegen, was wann wo zu tun ist — die Einsätze entstehen von selbst.",
-    screen: {
-      img: "/screens/kalender.png?v=11",
-      alt: "Stundello Monats-Kalender mit Team-Planung",
-      title: "Putzpläne & Monats-Kalender",
-      text: "Wiederkehrende Pläne je Objekt erzeugen die Einsätze von selbst — der Monat auf einen Blick.",
-    },
     features: [
       {
         title: "Betreiber-Heute",
@@ -145,12 +133,6 @@ const groups: (Group & { icon: string })[] = [
     title: "Team & Chat",
     icon: "team",
     intro: "Firma anlegen, Team einladen, kurze Wege — alles in derselben App.",
-    screen: {
-      img: "/screens/chat.png?v=11",
-      alt: "Stundello Team-Chat",
-      title: "Team-Chat",
-      text: "Kurze Wege im Team — Nachrichten dort, wo auch die Einsätze stehen.",
-    },
     features: [
       {
         title: "Team & Rollen",
@@ -271,71 +253,39 @@ const jsonLd = {
   about: { "@id": `${SITE_URL}/#app` },
 };
 
-export default function FunktionenPage() {
+/** Was im Arbeitstag oben nicht vorkommt, als echte Bildschirme der iPhone-App: Schlüssel in site.fs, Bild, Grund. */
+const REST = [["geraete", "falte-1"], ["wissen", "falte-4"], ["vertraege", "falte-2"], ...(MARKET_ON ? [["markt", "falte-3"]] : [])];
+const SPIEL = [
+  { z: "geld", h: "Coins für echte Leistung", p: "Für jede Schicht, automatisch gezählt." },
+  { z: "pokal", h: "Pokale & Level", p: "Meilensteine, die man sieht." },
+  { z: "wunsch", h: "Prämien von der Firma", p: "Gutschein, Extra-Pause oder Bonus." },
+  { z: "team", h: "Rangliste nur auf Wunsch", p: "Standardmäßig aus." },
+];
+
+/** Funktionen im neuen Stil (Stefan, 31.12.2026): ein Arbeitstag zum Durchscrollen, dann die übrigen Bereiche, der Rechner im Büro, alle Funktionen nach Gruppen, das Türschild. */
+export default async function FunktionenPage() {
+  const { t } = await getServerT();
+  /* eslint-disable @next/next/no-img-element */
   return (
-    <div className={siteScopeClass}>
-      <SiteHeader />
-    <main className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
-      <FunktionenShow />
-
-      <div className="sbn fnx">
-      <section className="sbn-sek" aria-label="Stundello im Büro am Rechner">
-        <h2>Im Büro am Rechner.</h2>
-        <p className="kon-p">Heute, Plan, Team und Objekte in einem Fenster. Am Rechner genauso wie auf dem Handy.</p>
-        <figure className="fnx-film">
-          <video autoPlay muted loop playsInline preload="metadata" poster="/media/buero/buero-desktop-poster.webp?v=11" aria-label="Stundello am Rechner im Büro: Heute, Plan, Team und Objekte">
+    <Seite ld={jsonLd}>
+      <Kopf h1={t("site.fs.h")} grau={t("site.neu.fk.h2")} satz={t("site.neu.fk.p")} tasten={[["/register?von=funktionen", t("site.cta.start")], ["/preise", t("site.nav.preise")]]} />
+      <Tagesfilm />
+      <Teil h={t("site.neu.fk.rest")} hell={t("site.neu.fk.rest2")} grau>
+        <div className={s.regal}>
+          {REST.map(([k, b]) => <article key={k}><div style={{ "--bild": `url(/media/gemalt/${b}.webp)` } as CSSProperties}><img src={`/media/funktionen/${k}-h.jpg?v=11`} alt="" loading="lazy" draggable={false} /></div><h3>{t(`site.fs.${k}`)}</h3><p>{t(`site.fs.${k}.p`)}</p></article>)}
+        </div>
+      </Teil>
+      <Teil h={t("site.neu.fk.buero")} hell={t("site.neu.fk.buero2")}>
+        <Buehne bild="orbit" lage="70% 40%" hoch>
+          <video className={s.film} autoPlay muted loop playsInline preload="none" poster="/media/buero/buero-desktop-poster.webp?v=11" aria-label={t("site.neu.fk.buero")}>
             <source src="/media/buero/buero-desktop-m.mp4?v=11" type="video/mp4" media="(max-width: 860px)" />
             <source src="/media/buero/buero-desktop.mp4?v=11" type="video/mp4" />
           </video>
-        </figure>
-      </section>
-      </div>
-
-      {/* Alles Weitere zum Aufklappen: vollständig, ohne dass man daran vorbeiscrollen muss. */}
-      <section className="fk-all" id="ki-steuerung">
-        <h2>Weitere Funktionen.</h2>
-        <FunktionenIndex gruppen={groups.map(({ title, icon, intro, features, link }) => ({ title, icon, intro, features, link }))} />
-      </section>
-
-      {/* Spiel-System (Gamification) — von der Startseite hierher
-          gezogen (Nr. 117, 12.12.2026); die Info-Leiste der Startseite
-          verlinkt auf diese Sektion. */}
-      <div className="sbn fnx">
-      <section id="spiel" className="sbn-sek scroll-mt-28">
-        <h2>Motivation, die man sieht.</h2>
-        <p className="kon-p">Coins für gute Arbeit, dazu Pokale, Level und echte Prämien.</p>
-        <div className="fnx-spiel">
-          <div className="fnx-spiel-bild">
-            <i className="mu mu-sand" aria-hidden />
-            <Iphone src="/screens/fortschritt.png?v=11" alt="Stundello Fortschritt: Level, Coins, Pokale und Prämien" />
-          </div>
-          <div className="sbn-k3 fnx-k2">
-            {[
-              { ic: "geld", t: "Coins für echte Leistung", d: "Für jede Schicht, automatisch gezählt." },
-              { ic: "pokal", t: "Pokale & Level", d: "Meilensteine, die man sieht." },
-              { ic: "wunsch", t: "Prämien von der Firma", d: "Gutschein, Extra-Pause oder Bonus." },
-              { ic: "team", t: "Rangliste nur auf Wunsch", d: "Standardmäßig aus." },
-            ].map((c) => (
-              <article key={c.t} className="sbn-karte">
-                <SiteIcon name={c.ic} size={44} />
-                <h3>{c.t}</h3>
-                <p>{c.d}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-      </div>
-
-      <CtaBand />
-      <SiteFooter />
-    </main>
-    <SiteChat />
-    </div>
+        </Buehne>
+      </Teil>
+      <Teil h="Alle Funktionen." hell="Zehn Gruppen, je Funktion ein Satz." grau id="ki-steuerung"><FunktionenIndex gruppen={groups} /></Teil>
+      <Teil h="Motivation, die man sieht." hell="Coins für gute Arbeit, dazu Pokale, Level und echte Prämien." id="spiel"><Karten spalten={4} karten={SPIEL} /></Teil>
+      <div className={s.schild}><SiteSchild qr={signQr(`${SITE_URL}/r/muster`)} /></div>
+    </Seite>
   );
 }

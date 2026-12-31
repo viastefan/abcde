@@ -1,0 +1,71 @@
+/** Texte der Preisseite in vier Sprachen (Zahlen kommen aus lib/tarif.ts). */
+export type PreisSprache = "de" | "en" | "pl" | "ru";
+export const PREIS_TX: Record<string, Record<PreisSprache, string>> = {
+  wie: { de: "Wie viele Mitarbeiter arbeiten im Einsatz?", en: "How many employees work on site?", pl: "Ilu pracowników pracuje w terenie?", ru: "Сколько сотрудников работает на объектах?" },
+  pro: { de: "je Mitarbeiter und Monat", en: "per employee and month", pl: "za pracownika miesięcznie", ru: "за сотрудника в месяц" },
+  frei: { de: "kostenlos, für immer", en: "free, forever", pl: "za darmo, na zawsze", ru: "бесплатно, навсегда" },
+  bei: { de: "Bei {n} Mitarbeitern", en: "With {n} employees", pl: "Przy {n} pracownikach", ru: "При {n} сотрудниках" },
+  fest: { de: "Fester Preis bis {n} Mitarbeiter", en: "Flat price up to {n} employees", pl: "Stała cena do {n} pracowników", ru: "Твёрдая цена до {n} сотрудников" },
+  monat: { de: "im Monat", en: "per month", pl: "miesięcznie", ru: "в месяц" },
+  netto: { de: "Alle Preise netto. Einrichtung 0 €.", en: "All prices excl. VAT. Setup €0.", pl: "Wszystkie ceny netto. Wdrożenie 0 €.", ru: "Все цены без НДС. Настройка 0 €." },
+  jahrHin: { de: "jährlich bezahlt", en: "billed yearly", pl: "płatne rocznie", ru: "при оплате за год" },
+  start: { de: "Kostenlos starten", en: "Start for free", pl: "Zacznij za darmo", ru: "Начать бесплатно" },
+  waehle: { de: "{n} wählen", en: "Choose {n}", pl: "Wybierz {n}", ru: "Выбрать {n}" },
+  ultraChip: { de: "KI plant selbst", en: "AI plans itself", pl: "AI planuje sama", ru: "ИИ планирует сам" },
+  rH: { de: "So rechnen wir.", en: "How we count.", pl: "Jak liczymy.", ru: "Как мы считаем." },
+  r1h: { de: "Nur wer im Einsatz arbeitet", en: "Only people working on site", pl: "Tylko osoby w terenie", ru: "Только те, кто на объектах" },
+  r1: { de: "Inhaber, Disposition und eingeladene Kunden zählen nie. Stundello zählt selbst, du meldest nichts.", en: "Owners, dispatch and invited clients never count. Stundello counts by itself, you report nothing.", pl: "Właściciel, dyspozycja i zaproszeni klienci nigdy się nie liczą. Stundello liczy samo.", ru: "Владельцы, диспетчеры и приглашённые клиенты не считаются. Stundello считает само." },
+  r2h: { de: "Günstiger ab dem {n}.", en: "Cheaper from no. {n}", pl: "Taniej od {n}.", ru: "Дешевле с {n}-го" },
+  r2: { de: "Ab dem {n}. Mitarbeiter kostet Plus {a} und Ultra {b} je Mitarbeiter.", en: "From employee no. {n}, Plus costs {a} and Ultra {b} per employee.", pl: "Od {n}. pracownika Plus kosztuje {a}, a Ultra {b} za osobę.", ru: "С {n}-го сотрудника Plus стоит {a}, Ultra {b} за человека." },
+  r3h: { de: "Ein klarer Mindestpreis", en: "One clear minimum", pl: "Jasna cena minimalna", ru: "Понятный минимум" },
+  r3: { de: "Plus ab {a}, Ultra ab {b} im Monat. Jährlich zahlst du {m} statt 12 Monate.", en: "Plus from {a}, Ultra from {b} per month. Yearly you pay {m} instead of 12 months.", pl: "Plus od {a}, Ultra od {b} miesięcznie. Rocznie płacisz za {m} zamiast 12 miesięcy.", ru: "Plus от {a}, Ultra от {b} в месяц. За год платишь {m} месяцев вместо 12." },
+};
+
+/** „Abrechnung und App-Zugang": die Leitung bucht im Web, das Team nutzt die App kostenlos. */
+type Abrechnung = { h: string; p: string; ch: string; cl: string[]; th: string; tl: string[]; rech: string; netto: string; fuer: string; frei: string; fh: string; f: [string, string][] };
+export const ABRECHNUNG_TX: Record<string, Abrechnung> = {
+  de: {
+    h: "Du buchst im Web. Dein Team legt einfach los.", p: "Ein Vertrag für den Betrieb, eine Rechnung im Monat. Die App ist für alle kostenlos.",
+    ch: "Für dich als Leitung", cl: ["Tarif auf stundello.de buchen, ändern und kündigen", "Rechnung auf deine Firma, mit ausgewiesener Mehrwertsteuer", "Kommt jemand dazu oder geht, passt sich der Preis an"],
+    th: "Für dein Team", tl: ["Kostenlos im Browser öffnen, auf iPhone und Android", "Mit Code oder Einladung beitreten, ohne Zahlungsdaten", "Auf den Startbildschirm legen, dann startet es wie eine App"],
+    rech: "Stundello Plus", netto: "netto im Monat", fuer: "Beispiel: 15 Mitarbeiter", frei: "Für alle", fh: "Fragen zur Abrechnung",
+    f: [["Kostet die App etwas?", "Nein. Dein ganzes Team nutzt sie kostenlos, bezahlt wird einmal, vom Betrieb. Stundello läuft im Browser, die Apps für App Store und Google Play folgen."],
+      ["Warum buche ich nicht in der App?", "Weil dein Preis von der Größe deines Teams abhängt und du eine richtige Rechnung bekommst. Beides läuft über dein Konto auf stundello.de."],
+      ["Was passiert, wenn jemand neu dazukommt?", "Der Preis passt sich an und wird anteilig verrechnet. Du musst nichts melden."],
+      ["Zahlen Inhaber und Büro mit?", "Nein. Inhaber, Disposition und eingeladene Kunden zählen nicht."],
+      ["Kann ich ohne Tarif anfangen?", "Ja. Free ist kostenlos und läuft nicht ab. Du brauchst dafür keine Zahlungsdaten."]],
+  },
+  en: {
+    h: "You book on the web. Your team just gets started.", p: "One contract for the business, one invoice a month. The app is free for everyone.",
+    ch: "For you as manager", cl: ["Book, change and cancel your plan on stundello.de", "Invoice to your company, with VAT shown", "When someone joins or leaves, the price adjusts"],
+    th: "For your team", tl: ["Open it for free in the browser, on iPhone and Android", "Join with a code or invitation, no payment details", "Add it to the home screen and it starts like an app"],
+    rech: "Stundello Plus", netto: "per month, excl. VAT", fuer: "Example: 15 employees", frei: "For everyone", fh: "Billing questions",
+    f: [["Does the app cost anything?", "No. Your whole team uses it for free, the business pays once. Stundello runs in the browser, the App Store and Google Play apps will follow."],
+      ["Why don't I book in the app?", "Because your price depends on the size of your team and you get a proper invoice. Both run through your account on stundello.de."],
+      ["What happens when someone joins?", "The price adjusts and is charged pro rata. You do not need to report anything."],
+      ["Do owners and office staff count?", "No. Owners, dispatch and invited clients do not count."],
+      ["Can I start without a plan?", "Yes. Free costs nothing and does not expire. You need no payment details."]],
+  },
+  pl: {
+    h: "Ty zamawiasz w sieci. Zespół po prostu zaczyna.", p: "Jedna umowa dla firmy, jedna faktura w miesiącu. Aplikacja jest darmowa dla wszystkich.",
+    ch: "Dla kierownictwa", cl: ["Zamawiasz, zmieniasz i wypowiadasz plan na stundello.de", "Faktura na firmę, z wykazanym VAT", "Ktoś dochodzi lub odchodzi, cena się dopasowuje"],
+    th: "Dla zespołu", tl: ["Za darmo w przeglądarce, na iPhonie i Androidzie", "Dołączasz kodem lub zaproszeniem, bez danych płatniczych", "Dodaj do ekranu głównego, a uruchomi się jak aplikacja"],
+    rech: "Stundello Plus", netto: "netto miesięcznie", fuer: "Przykład: 15 pracowników", frei: "Dla wszystkich", fh: "Pytania o rozliczenie",
+    f: [["Czy aplikacja coś kosztuje?", "Nie. Cały zespół używa jej za darmo, płaci raz firma. Stundello działa w przeglądarce, aplikacje w App Store i Google Play pojawią się później."],
+      ["Dlaczego nie zamawiam w aplikacji?", "Bo cena zależy od wielkości zespołu, a Ty dostajesz prawdziwą fakturę. Jedno i drugie działa przez konto na stundello.de."],
+      ["Co, gdy ktoś dołącza?", "Cena się dopasowuje i jest rozliczana proporcjonalnie. Nic nie zgłaszasz."],
+      ["Czy właściciel i biuro się liczą?", "Nie. Właściciel, dyspozycja i zaproszeni klienci się nie liczą."],
+      ["Czy mogę zacząć bez planu?", "Tak. Free nic nie kosztuje i nie wygasa. Nie potrzebujesz danych płatniczych."]],
+  },
+  ru: {
+    h: "Ты оформляешь на сайте. Команда просто начинает работать.", p: "Один договор на компанию, один счёт в месяц. Приложение бесплатно для всех.",
+    ch: "Для руководителя", cl: ["Оформить, изменить и отменить тариф на stundello.de", "Счёт на твою компанию, с выделенным НДС", "Кто-то пришёл или ушёл, цена подстраивается"],
+    th: "Для команды", tl: ["Бесплатно в браузере, на iPhone и Android", "Вход по коду или приглашению, без платёжных данных", "Добавь на главный экран, и запускается как приложение"],
+    rech: "Stundello Plus", netto: "в месяц без НДС", fuer: "Пример: 15 сотрудников", frei: "Для всех", fh: "Вопросы об оплате",
+    f: [["Приложение платное?", "Нет. Вся команда пользуется бесплатно, платит один раз компания. Stundello работает в браузере, приложения для App Store и Google Play появятся позже."],
+      ["Почему не оформить в приложении?", "Потому что цена зависит от размера команды, а ты получаешь настоящий счёт. И то и другое идёт через аккаунт на stundello.de."],
+      ["Что, если придёт новый сотрудник?", "Цена подстроится и пересчитается пропорционально. Сообщать ничего не нужно."],
+      ["Владельцы и офис считаются?", "Нет. Владельцы, диспетчеры и приглашённые клиенты не считаются."],
+      ["Можно начать без тарифа?", "Да. Free бесплатный и не заканчивается. Платёжные данные не нужны."]],
+  },
+};

@@ -193,7 +193,7 @@ function Darf() {
         <article>
           <Puzzle />
           <Stapel h={t("site.kq.wt")} p={t("site.kq.wp")} />
-          <Link prefetch={false} href="/neu/konnektoren" className={s.zweite}>{t("site.kq.wl")}</Link>
+          <Link prefetch={false} href="/konnektoren" className={s.zweite}>{t("site.kq.wl")}</Link>
         </article>
         {["chat", "freigabe", "schloss", "objekte"].map((z, i) => <article key={z}><span className={s.zeichen}><SiteIcon name={z} size={26} /></span><Stapel h={t(`site.kq.${i + 1}t`)} p={t(`site.kq.${i + 1}p`)} /></article>)}
       </div>

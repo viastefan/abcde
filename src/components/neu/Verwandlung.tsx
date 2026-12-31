@@ -11,7 +11,7 @@ import s from "./neu.module.css";
  * Unter der Maus (Stefan, 31.12.2026: „eintauchen, bewegen, zusammenführen und dann fusionieren"): Die Tropfen kommen ihr entgegen und laufen zu einem großen zusammen, darin stehen mehrere Bilder. Geht die Maus weg, lösen sie sich wieder. Am Handy geschieht das von selbst ab und zu und beim Antippen.
  * Rechner, beim Scrollen (Stefan, 31.12.2026: „smooth, die Umwandlung ohne Bemerken", „alle 2D", „weiß statt grau"): Alle Tropfen werden flach und weiß, fließen in der Mitte zusammen und werden zum weißen Behälter, der sich danach zart in den Farben des Orbits färbt, während der Grund ganz zart grau wird. Kein Sprung, keine Feder, kein Kippen: alles hängt weich am Scrollen und läuft mit Trägheit nach.
  * Im Fenster steht die App selbst (NeuApp.tsx), kein Video und kein Bild. Am Handy stehen im Telefon die echten Bildschirme der iPhone-App (Stefan, 31.12.2026), sie blenden weich ein.
- * Am Handy überlappt nichts (Stefan, 30.12.2026): Die Tropfen stehen oben und scrollen mit hinaus, der Satz mit den Tasten bleibt unter der Kopfzeile stehen, darunter erscheinen Überschrift und Behälter.
+ * Am Handy überlappt nichts (Stefan, 30.12.2026): Die Tropfen stehen oben und scrollen mit hinaus, Satz, Überschrift und Behälter laufen beim Wischen ganz normal mit.
  * [data-kugel] gibt den Platz im Kopf vor (die Bilder darin stehen nur ohne WebGL da), .traeger die Fläche des Behälters.
  */
 const BILDER = "/media/neu/tropfen.webp?v=5", KLEIN = "/media/neu/tropfen-m.webp?v=5";
@@ -69,7 +69,7 @@ export default function Verwandlung({ children, aria, app, locale, titel, geraet
     const kugel = W.querySelector<HTMLElement>("[data-kugel]")!;
     const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)"), schmal = window.matchMedia("(max-width: 820px)");
     let glas = Tropfenbild.auf(cv);
-    let aus = false, da = false, sichtbar = true, spielt: boolean | null = null, bild = 0, vorher = 0, zeit = 0, fort = -1, klein = false;
+    let aus = false, da = false, sichtbar = true, spielt: boolean | null = null, bild = 0, vorher = 0, zeit = 0, fort = -1, klein = false, offen = false, ton = -1;
     let eile = 0, letzte = 0; // Geschwindigkeit, mit der das Bild dem Scrollen nachläuft
     let drin = 0, selbst = 0; // seit wann die Maus über den Tropfen ist; bis wann sie von selbst zusammenlaufen
     const herz = { x: 0, y: 0, an: false }; // Mitte des gemeinsamen Tropfens, folgt der Maus träge
@@ -102,14 +102,12 @@ export default function Verwandlung({ children, aria, app, locale, titel, geraet
       if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
     };
     const stand = () => {
-      if (klein) { // der Block klebt, sobald Nello oben hinaus ist; auf der Strecke danach öffnet sich der Behälter
-        const strecke = W.offsetHeight - S.offsetHeight, p = klemm((-W.getBoundingClientRect().top + parseFloat(getComputedStyle(S).top)) / Math.max(1, strecke));
-        return ruhig.matches ? 1 : klemm(p / 0.86);
-      }
+      // Handy: nichts klebt, die Seite läuft beim Wischen einfach durch. Kommt die Überschrift ins Bild, blendet der Behälter in einem Zug ein und bleibt da (Stefan, 31.12.2026: „durchscrollen, flüssig, schnell“).
+      if (klein) { if (!offen) offen = ruhig.matches || U.getBoundingClientRect().top < window.innerHeight * 0.94; return offen ? 1 : 0; }
       const strecke = W.offsetHeight - B.offsetHeight;
       const p = strecke > 0 ? klemm(-W.getBoundingClientRect().top / strecke) : 0;
-      // Nach drei Vierteln der Strecke ist das Fenster ganz offen und bleibt den Rest über stehen: mittig unter der Kopfzeile, alle vier Ecken des Behälters sichtbar (Stefan, 30.12.2026, 19 Uhr).
-      return ruhig.matches ? (p < 0.3 ? 0 : 1) : klemm(p / 0.74);
+      // Rechner: kurze Strecke, jeder Wisch bewegt sofort etwas. Kurz vor dem Ende steht das Fenster offen und läuft gleich mit der Seite weiter, kein Stillstand mehr.
+      return ruhig.matches ? (p < 0.3 ? 0 : 1) : klemm(p / 0.94);
     };
 
     /** Alle Tropfen für diesen Augenblick. v: wie weit gescrollt ist (nur Rechner), hx/hy: dort treffen sie sich, auf/hoch: wie weit der erste schon Behälter ist. */
@@ -160,7 +158,8 @@ export default function Verwandlung({ children, aria, app, locale, titel, geraet
       });
     };
     /** Der Grund wird beim Scrollen von Weiß zu ganz hellem Grau (derselbe Ton wie im Abschnitt darunter), der Himmel verblasst. */
-    const grund = (g: number) => {
+    const grund = (roh: number) => {
+      const g = Math.round(roh * 60) / 60; if (g === ton) return; ton = g; // nur malen lassen, wenn sich wirklich etwas ändert
       const c = (a: number, b: number) => Math.round(mix(a, b, g) * 10) / 10;
       W.style.backgroundColor = g > 0 ? `rgb(${c(253, 245)} ${c(253, 245)} ${c(253, 247)})` : ""; W.style.setProperty("--himmel", (1 - g).toFixed(3));
     };
@@ -168,9 +167,9 @@ export default function Verwandlung({ children, aria, app, locale, titel, geraet
     /** Handy: Die Tropfen bleiben oben. Unter dem Satz blenden Überschrift und Behälter weich ein wie Glas, das klar wird: kein Aufziehen, fast unbemerkt (Stefan, 31.12.2026). */
     const zeichnenHandy = (v: number) => {
       const to = weich(0, 0.5, v), x = weich(0.08, 0.8, v);
-      K.style.opacity = cv.style.opacity = T.style.opacity = ""; grund(weich(0.1, 0.9, v));
+      K.style.opacity = cv.style.opacity = T.style.opacity = ""; grund(weich(0.12, 0.7, window.scrollY / Math.max(1, m.h + 260)));
       U.style.opacity = String(to); U.style.transform = `translate3d(0,${(1 - to) * 14}px,0)`;
-      F.style.opacity = String(x); F.style.filter = x < 1 && x > 0 ? `blur(${((1 - x) * 12).toFixed(1)}px)` : ""; F.style.transform = x < 1 ? `translate3d(0,${(1 - x) * 16}px,0) scale(${mix(0.985, 1, x)})` : "";
+      F.style.opacity = String(x); F.style.filter = ""; F.style.transform = x < 1 ? `translate3d(0,${(1 - x) * 16}px,0) scale(${mix(0.985, 1, x)})` : "";
       const soll = v > 0.85 && sichtbar;
       if (soll !== spielt) { spielt = soll; A.inert = true; H.toggleAttribute("data-an", soll); }
       if (!da || !glas || cv.getBoundingClientRect().bottom < 0) return;
@@ -206,7 +205,7 @@ export default function Verwandlung({ children, aria, app, locale, titel, geraet
       vorher = jetzt; zeit += dt;
       // Dem Scrollen mit Trägheit nach: weich los, weich ins Ziel, ohne Überschwingen (gedämpfte Feder in festen kleinen Schritten).
       const p = stand();
-      for (let z = dt; z > 0; z -= 1 / 240) { const h = Math.min(z, 1 / 240), w = klein ? 13 : 8.5; eile += ((p - fort) * w * w - 2 * w * eile) * h; fort += eile * h; }
+      for (let z = dt; z > 0; z -= 1 / 240) { const h = Math.min(z, 1 / 240), w = klein ? 11 : 15; eile += ((p - fort) * w * w - 2 * w * eile) * h; fort += eile * h; }
       if (Math.abs(p - fort) < 0.0004 && Math.abs(eile) < 0.002) { fort = p; eile = 0; }
       fort = klemm(fort);
       // Erst wenn es wirklich zäh ist (unter rund 21 Bilder je Sekunde), etwas gröber malen. 30 je Sekunde sind kein Zeichen dafür: so taktet das iPhone im Stromsparmodus immer (Stefan, 31.12.2026: „voll unscharf“).
