@@ -291,7 +291,7 @@ private fun Pages(vm: MainViewModel, profile: ProfileResponse, demo: Boolean, na
         }
         composable(Routes.AVEN) { AvenScreen(vm, isLead = me.isLead, onClose = close) }
         composable(Routes.CONNECT) { ConnectScreen(vm, onClose = close) }
-        composable(Routes.TIMES) { TimesheetPage(vm, onClose = close) }
+        composable(Routes.TIMES) { TimesheetPage(vm, isLead = me.isLead, onClose = close) }
         composable(Routes.CHAT, arguments = listOf(navArgument("email") { type = NavType.StringType })) { entry ->
             val email = entry.arguments?.getString("email").orEmpty()
             ChatThreadPage(vm, email = email, myEmail = me.email, onClose = close)

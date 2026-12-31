@@ -93,7 +93,7 @@ fun SoftTag(text: String) {
 
 /** Links Name, Marken und Adresse, rechts groß das eigene Bild, darunter der Weg zur eigenen Karte. */
 @Composable
-fun ProfileHero(name: String, photo: String?, role: String, tarif: String?, email: String, company: String?, note: String?, onCard: () -> Unit) {
+fun ProfileHero(name: String, photo: String?, role: String, tarif: String?, email: String, note: String?, onCard: () -> Unit) {
     val c = Schifta.colors
     Row(Modifier.fillMaxWidth().cardGround(CardShape).clickable(role = Role.Button, onClick = onCard).padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
@@ -102,7 +102,6 @@ fun ProfileHero(name: String, photo: String?, role: String, tarif: String?, emai
                 if (tarif != null) TarifTag(tarif)
                 SoftTag(role)
             }
-            if (company != null) Text(company, style = MaterialTheme.typography.bodySmall, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(email, style = MaterialTheme.typography.bodySmall, color = c.soft, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
             if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Box(Modifier.padding(top = 12.dp).clip(CircleShape).background(c.ink.copy(alpha = 0.06f)).heightIn(min = 40.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {

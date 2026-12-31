@@ -244,9 +244,10 @@ fun SoftCard(
 }
 
 @Composable
-fun ScreenTitle(text: String, modifier: Modifier = Modifier) {
-    // Namen brechen nie um: lange Titel werden erst kleiner, dann gekürzt.
-    val base = MaterialTheme.typography.headlineLarge
+fun ScreenTitle(text: String, modifier: Modifier = Modifier, sub: Boolean = false) {
+    // Namen brechen nie um: lange Titel werden erst kleiner, dann gekürzt. Auf Unterseiten ([sub], neben dem Zurück-Pfeil) steht jeder
+    // Titel mit 22, egal wie lang (Stefan, 31.12.2026, 03:51: „das muss immer gleich groß sein").
+    val base = MaterialTheme.typography.headlineLarge.let { if (sub) it.copy(fontSize = 22.sp, lineHeight = 28.sp) else it }
     var size by remember(text) { mutableStateOf(base.fontSize) }
     Text(
         text,
@@ -454,8 +455,9 @@ fun SchiftaSheet(
         dragHandle = {
             Box(
                 Modifier
-                    .padding(top = 10.dp, bottom = 6.dp)
-                    .size(width = 36.dp, height = 4.dp)
+                    // Etwas mehr Luft nach oben, der Griff wie auf dem iPhone 40 mal 5 (Stefan, 30.12.2026, 03:51).
+                    .padding(top = 14.dp, bottom = 10.dp)
+                    .size(width = 40.dp, height = 5.dp)
                     .clip(CircleShape)
                     .background(c.ink.copy(alpha = 0.18f)),
             )
@@ -506,7 +508,7 @@ fun Page(
                 modifier = Modifier.fillMaxWidth().padding(start = if (onClose == null) ScreenPadding else 8.dp, end = ScreenPadding, top = 10.dp, bottom = 10.dp),
             ) {
                 if (onClose != null) RoundKey(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.close), onClose, plate = false)
-                ScreenTitle(title, Modifier.weight(1f))
+                ScreenTitle(title, Modifier.weight(1f), sub = onClose != null)
             }
             val inner = Modifier.fillMaxWidth().weight(1f)
             Column(

@@ -65,15 +65,18 @@ import de.schifta.app.R
 import de.schifta.app.ui.Intents
 import de.schifta.app.ui.MainViewModel
 import de.schifta.app.ui.UiText
+import de.schifta.app.ui.components.FileSheet
 import de.schifta.app.ui.components.LoadingBox
 import de.schifta.app.ui.components.Page
 import de.schifta.app.ui.components.PrimaryButton
 import de.schifta.app.ui.components.QuietButton
 import de.schifta.app.ui.components.ScreenPadding
 import de.schifta.app.ui.components.VSpace
+import de.schifta.app.ui.components.mimeOf
 import de.schifta.app.ui.home.appLocale
 import de.schifta.app.ui.home.rememberLocationGate
 import de.schifta.app.ui.theme.Schifta
+import de.schifta.app.ui.toUiText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -102,6 +105,9 @@ fun WebAreaPage(vm: MainViewModel, title: String, query: String, onClose: () -> 
         var failed by remember { mutableStateOf(false) }
         val files = remember { FilePick() }
         var geoAsk by remember { mutableStateOf<((Boolean) -> Unit)?>(null) }
+        // Geladene PDF oder Tabelle: ansehen oder weitergeben (L8). Bilder gehen gleich auf.
+        var got by remember { mutableStateOf<File?>(null) }
+        got?.let { file -> FileSheet(file) { got = null } }
 
         val picker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             files.finish(result.resultCode == Activity.RESULT_OK, result.data)
@@ -124,6 +130,7 @@ fun WebAreaPage(vm: MainViewModel, title: String, query: String, onClose: () -> 
                     onReady = { ready = true },
                     onFailed = { failed = true },
                     onGone = { run++ },
+                    onFile = { file -> if (mimeOf(file).startsWith("image/")) show(context, vm, file) else got = file },
                     onPick = { callback, params ->
                         files.start(context, callback, params) { intent ->
                             try {
@@ -220,8 +227,10 @@ private fun webIsCurrent(): Boolean {
  * (Auftrag, Profil, Gewerbe …) schließen, erst dann die eigene Zurück-Taste des Bereichs, sonst den Bereich verlassen.
  */
 private const val BACK_JS =
-    "(function(){var d=[].slice.call(document.querySelectorAll('[role=dialog][aria-modal=true]')).filter(function(x){return x.style.pointerEvents!=='none'});" +
-    "var t=d[d.length-1];if(t){var c=t.querySelector('button[aria-label=\"Eine Ebene zurück\"]')||t.querySelector('button.sheet-x')||t.querySelector('button[aria-label=\"Schließen\"]');if(c){c.click();return 1}}" +
+    "(function(){var d=[].slice.call(document.querySelectorAll('[role=dialog][aria-modal=true],[role=alertdialog][aria-modal=true]')).filter(function(x){return x.style.pointerEvents!=='none'});" +
+    "var t=d[d.length-1];if(t){var c=t.querySelector('button[aria-label=\"Eine Ebene zurück\"]')||t.querySelector('button.sheet-x')||t.querySelector('button[aria-label=\"Schließen\"]');if(c){c.click();return 1}" +
+    // Eine Rückfrage ohne X (NativeConfirm) schließt wie am Rechner mit Escape, nie gleich der ganze Bereich.
+    "document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return 1}" +
     "var b=document.querySelector('.embed-back');if(b){b.click();return 1}return 0})()"
 
 /** Sitzung und Sprache mitgeben, dann laden. */
@@ -248,6 +257,7 @@ private fun build(
     onReady: () -> Unit,
     onFailed: () -> Unit,
     onGone: () -> Unit,
+    onFile: (File) -> Unit,
     onPick: (ValueCallback<Array<Uri>>, WebChromeClient.FileChooserParams) -> Boolean,
     onGeo: ((Boolean) -> Unit) -> Unit,
 ): WebView {
@@ -272,7 +282,7 @@ private fun build(
         scope.launch {
             val result = vm.downloadFile(url)
             val file = result.getOrNull()
-            if (file == null) vm.say(UiText.Res(R.string.file_failed)) else show(context, vm, file)
+            if (file == null) vm.say(result.exceptionOrNull()?.toUiText() ?: UiText.Res(R.string.file_failed)) else onFile(file)
         }
     }
 
@@ -288,7 +298,7 @@ private fun build(
                     val file = runCatching {
                         vm.newSharedFile(name).apply { writeBytes(Base64.decode(data.substringAfter(','), Base64.DEFAULT)) }
                     }.getOrNull()
-                    launch(Dispatchers.Main) { if (file == null) vm.say(UiText.Res(R.string.file_failed)) else show(context, vm, file) }
+                    launch(Dispatchers.Main) { if (file == null) vm.say(UiText.Res(R.string.file_failed)) else onFile(file) }
                 }
             }
         },
@@ -397,7 +407,7 @@ private fun build(
 }
 
 private fun show(context: Context, vm: MainViewModel, file: File) {
-    val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension.lowercase()) ?: "application/octet-stream"
+    val mime = mimeOf(file)
     if (!Intents.openFile(context, file, mime) && !Intents.shareFile(context, file, mime, file.name)) vm.say(UiText.Res(R.string.file_failed))
 }
 

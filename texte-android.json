@@ -1,0 +1,296 @@
+{
+ "mehr_settings": {
+  "values": "Einstellungen",
+  "values-en": "Settings",
+  "values-pl": "Ustawienia",
+  "values-ru": "Настройки"
+ },
+ "mehr_help": {
+  "values": "Hilfe und Rechtliches",
+  "values-en": "Help and legal",
+  "values-pl": "Pomoc i informacje prawne",
+  "values-ru": "Помощь и правовая информация"
+ },
+ "mehr_data": {
+  "values": "Deine Daten",
+  "values-en": "Your data",
+  "values-pl": "Twoje dane",
+  "values-ru": "Твои данные"
+ },
+ "mehr_idea": {
+  "values": "Idee oder Problem melden",
+  "values-en": "Report an idea or a problem",
+  "values-pl": "Zgłoś pomysł lub problem",
+  "values-ru": "Сообщить об идее или проблеме"
+ },
+ "mehr_contact": {
+  "values": "Hilfe und Kontakt",
+  "values-en": "Help and contact",
+  "values-pl": "Pomoc i kontakt",
+  "values-ru": "Помощь и контакты"
+ },
+ "mehr_model": {
+  "values": "Nello und Sprachmodell",
+  "values-en": "Nello and language model",
+  "values-pl": "Nello i model językowy",
+  "values-ru": "Nello и языковая модель"
+ },
+ "mehr_icons_line": {
+  "values": "Linien-Zeichen",
+  "values-en": "Line icons",
+  "values-pl": "Ikony liniowe",
+  "values-ru": "Линейные значки"
+ },
+ "mehr_icons_3d": {
+  "values": "3D-Zeichen",
+  "values-en": "3D icons",
+  "values-pl": "Ikony 3D",
+  "values-ru": "3D-значки"
+ },
+ "mehr_out_ask": {
+  "values": "Abmelden?",
+  "values-en": "Sign out?",
+  "values-pl": "Wylogować się?",
+  "values-ru": "Выйти из аккаунта?"
+ },
+ "mehr_stored": {
+  "values": "Über dich gespeichert",
+  "values-en": "Stored about you",
+  "values-pl": "Zapisane o tobie",
+  "values-ru": "Что хранится о тебе"
+ },
+ "mehr_stored_since": {
+  "values": "Konto seit",
+  "values-en": "Account since",
+  "values-pl": "Konto od",
+  "values-ru": "Аккаунт с"
+ },
+ "mehr_stored_shifts": {
+  "values": "Schichten",
+  "values-en": "Shifts",
+  "values-pl": "Zmiany",
+  "values-ru": "Смены"
+ },
+ "mehr_stored_devices": {
+  "values": "Geräte mit Mitteilungen",
+  "values-en": "Devices with notifications",
+  "values-pl": "Urządzenia z powiadomieniami",
+  "values-ru": "Устройства с уведомлениями"
+ },
+ "mehr_stored_place": {
+  "values": "Dein Standort nur in einzelnen Momenten: Start, Pause, Ende, Fotos, Notizen und Rundgang.",
+  "values-en": "Your location only at single moments: start, break, end, photos, notes and walkthrough.",
+  "values-pl": "Twoja lokalizacja tylko w pojedynczych momentach: początek, przerwa, koniec, zdjęcia, notatki i obchód.",
+  "values-ru": "Твоё местоположение только в отдельные моменты: начало, перерыв, конец, фото, заметки и обход."
+ },
+ "mehr_del_owner": {
+  "values": "Du führst eine Firma. Konto und Firma löschen wir innerhalb von 30 Tagen, so lange kannst du es zurücknehmen. Arbeitszeiten bleiben, solange das Gesetz es verlangt.",
+  "values-en": "You run a company. We delete your account and company within 30 days; until then you can take it back. Working times stay as long as the law requires.",
+  "values-pl": "Prowadzisz firmę. Konto i firmę usuniemy w ciągu 30 dni, do tego czasu możesz to cofnąć. Czas pracy pozostaje tak długo, jak wymaga tego prawo.",
+  "values-ru": "Ты ведёшь компанию. Аккаунт и компанию мы удалим в течение 30 дней, до этого запрос можно отозвать. Рабочее время хранится столько, сколько требует закон."
+ },
+ "mehr_del_worker": {
+  "values": "Konto, Profil und Nachrichten sind sofort weg. Arbeitszeiten für eine Firma bleiben dort, das Gesetz verlangt es.",
+  "values-en": "Your account, profile and notices are gone at once. Working times for a company stay there, the law requires it.",
+  "values-pl": "Konto, profil i wiadomości znikają od razu. Czas pracy dla firmy zostaje w firmie, wymaga tego prawo.",
+  "values-ru": "Аккаунт, профиль и уведомления удаляются сразу. Рабочее время для компании остаётся у неё, так требует закон."
+ },
+ "mehr_del_type": {
+  "values": "Zur Bestätigung deine Adresse eintippen: %1$s",
+  "values-en": "Type your address to confirm: %1$s",
+  "values-pl": "Aby potwierdzić, wpisz swój adres: %1$s",
+  "values-ru": "Для подтверждения введи свой адрес: %1$s"
+ },
+ "mehr_del_request": {
+  "values": "Löschung beantragen",
+  "values-en": "Request deletion",
+  "values-pl": "Poproś o usunięcie",
+  "values-ru": "Запросить удаление"
+ },
+ "mehr_del_sure": {
+  "values": "Wirklich löschen?",
+  "values-en": "Really delete?",
+  "values-pl": "Na pewno usunąć?",
+  "values-ru": "Точно удалить?"
+ },
+ "mehr_del_pending": {
+  "values": "Löschung beantragt",
+  "values-en": "Deletion requested",
+  "values-pl": "Usunięcie zgłoszone",
+  "values-ru": "Удаление запрошено"
+ },
+ "mehr_del_until": {
+  "values": "Konto und Firma, bis %1$s",
+  "values-en": "Account and company, by %1$s",
+  "values-pl": "Konto i firma, do %1$s",
+  "values-ru": "Аккаунт и компания, до %1$s"
+ },
+ "mehr_del_done": {
+  "values": "Wir löschen dein Konto und deine Firma bis zum %1$s. Bis dahin läuft alles weiter, und du kannst den Antrag hier unter „Deine Daten“ zurücknehmen.",
+  "values-en": "We delete your account and company by %1$s. Until then everything keeps running, and you can take the request back here under “Your data”.",
+  "values-pl": "Usuniemy twoje konto i firmę do %1$s. Do tego czasu wszystko działa dalej, a wniosek możesz cofnąć tutaj w „Twoje dane”.",
+  "values-ru": "Мы удалим твой аккаунт и компанию до %1$s. До этого всё работает, и запрос можно отозвать здесь, в разделе «Твои данные»."
+ },
+ "mehr_del_undo": {
+  "values": "Antrag zurücknehmen",
+  "values-en": "Take the request back",
+  "values-pl": "Cofnij wniosek",
+  "values-ru": "Отозвать запрос"
+ },
+ "mehr_del_undone": {
+  "values": "Der Antrag ist zurückgenommen.",
+  "values-en": "The request has been taken back.",
+  "values-pl": "Wniosek został cofnięty.",
+  "values-ru": "Запрос отозван."
+ },
+ "mehr_del_demo": {
+  "values": "Das ist die Demo, hier wird nichts gelöscht. In deinem eigenen Konto löschst du es an dieser Stelle.",
+  "values-en": "This is the demo, nothing is deleted here. In your own account you delete it at this point.",
+  "values-pl": "To jest demo, tutaj nic nie zostanie usunięte. We własnym koncie usuniesz je w tym miejscu.",
+  "values-ru": "Это демо, здесь ничего не удаляется. Свой аккаунт ты удаляешь именно здесь."
+ },
+ "mehr_plan": {
+  "values": "Tarif",
+  "values-en": "Plan",
+  "values-pl": "Plan",
+  "values-ru": "Тариф"
+ },
+ "mehr_plan_ends": {
+  "values": "%1$s, gekündigt, läuft bis %2$s",
+  "values-en": "%1$s, cancelled, runs until %2$s",
+  "values-pl": "%1$s, wypowiedziany, działa do %2$s",
+  "values-ru": "%1$s, отменён, действует до %2$s"
+ },
+ "mehr_plan_keep": {
+  "values": "Kündigung zurücknehmen",
+  "values-en": "Take the cancellation back",
+  "values-pl": "Cofnij wypowiedzenie",
+  "values-ru": "Отозвать отмену"
+ },
+ "mehr_plan_kept": {
+  "values": "Zurückgenommen. Dein Tarif läuft weiter.",
+  "values-en": "Taken back. Your plan continues.",
+  "values-pl": "Cofnięto. Twój plan działa dalej.",
+  "values-ru": "Отозвано. Твой тариф продолжает действовать."
+ },
+ "mehr_cancel_all": {
+  "values": "Gilt für die ganze Firma",
+  "values-en": "Applies to the whole company",
+  "values-pl": "Dotyczy całej firmy",
+  "values-ru": "Действует для всей компании"
+ },
+ "mehr_cancel_paid": {
+  "values": "Bezahlte Zeit läuft noch bis zum Ende",
+  "values-en": "Paid time runs to its end",
+  "values-pl": "Opłacony okres trwa do końca",
+  "values-ru": "Оплаченный период идёт до конца"
+ },
+ "mehr_cancel_then": {
+  "values": "Danach gilt Free für dich und dein Team",
+  "values-en": "After that, Free applies to you and your team",
+  "values-pl": "Potem dla ciebie i zespołu obowiązuje Free",
+  "values-ru": "Затем для тебя и команды действует Free"
+ },
+ "mehr_plan_you": {
+  "values": "Du hast %1$s",
+  "values-en": "You have %1$s",
+  "values-pl": "Masz %1$s",
+  "values-ru": "У тебя %1$s"
+ },
+ "mehr_plan_company": {
+  "values": "Läuft über deine Firma. Du zahlst nichts.",
+  "values-en": "Runs through your company. You pay nothing.",
+  "values-pl": "Działa przez twoją firmę. Nic nie płacisz.",
+  "values-ru": "Действует через твою компанию. Ты ничего не платишь."
+ },
+ "mehr_plan_free": {
+  "values": "Deine Firma nutzt Free",
+  "values-en": "Your company uses Free",
+  "values-pl": "Twoja firma korzysta z Free",
+  "values-ru": "Твоя компания использует Free"
+ },
+ "mehr_plan_free_text": {
+  "values": "Bucht deine Leitung Plus, bist du automatisch dabei.",
+  "values-en": "If your manager books Plus, you are included automatically.",
+  "values-pl": "Gdy kierownik wykupi Plus, masz go automatycznie.",
+  "values-ru": "Если руководитель подключит Plus, он автоматически будет и у тебя."
+ },
+ "mehr_what": {
+  "values": "Das steckt in %1$s",
+  "values-en": "What is in %1$s",
+  "values-pl": "Co zawiera %1$s",
+  "values-ru": "Что входит в %1$s"
+ },
+ "mehr_what_plan": {
+  "values": "Dienstplan mit Tausch und Absage",
+  "values-en": "Rota with swaps and cancellations",
+  "values-pl": "Grafik z zamianą i odwołaniem zmian",
+  "values-ru": "График с обменом и отменой смен"
+ },
+ "mehr_what_tasks": {
+  "values": "Aufgaben und Räume nach Priorität",
+  "values-en": "Tasks and rooms by priority",
+  "values-pl": "Zadania i pomieszczenia według priorytetu",
+  "values-ru": "Задачи и помещения по приоритету"
+ },
+ "mehr_what_times": {
+  "values": "Stundenzettel und Verdienst als PDF",
+  "values-en": "Timesheet and earnings as PDF",
+  "values-pl": "Karta pracy i zarobki jako PDF",
+  "values-ru": "Табель и заработок в PDF"
+ },
+ "mehr_what_chat": {
+  "values": "Chat mit Team und Leitung",
+  "values-en": "Chat with team and manager",
+  "values-pl": "Czat z zespołem i kierownikiem",
+  "values-ru": "Чат с командой и руководителем"
+ },
+ "mehr_what_nello": {
+  "values": "Nello plant, füllt aus und antwortet",
+  "values-en": "Nello plans, fills in and answers",
+  "values-pl": "Nello planuje, wypełnia i odpowiada",
+  "values-ru": "Nello планирует, заполняет и отвечает"
+ },
+ "mehr_what_ai": {
+  "values": "Verbindung zu Claude, ChatGPT und anderen",
+  "values-en": "Connection to Claude, ChatGPT and others",
+  "values-pl": "Połączenie z Claude, ChatGPT i innymi",
+  "values-ru": "Связь с Claude, ChatGPT и другими"
+ },
+ "mehr_times": {
+  "values": "Zeiten",
+  "values-en": "Times",
+  "values-pl": "Czasy",
+  "values-ru": "Время"
+ },
+ "mehr_logs": {
+  "values": "Protokolle",
+  "values-en": "Reports",
+  "values-pl": "Protokoły",
+  "values-ru": "Протоколы"
+ },
+ "mehr_log_none": {
+  "values": "Nach deiner ersten Schicht liegt hier das Protokoll.",
+  "values-en": "After your first shift the report is here.",
+  "values-pl": "Po pierwszej zmianie znajdziesz tu protokół.",
+  "values-ru": "После первой смены здесь появится протокол."
+ },
+ "mehr_pdf": {
+  "values": "PDF laden",
+  "values-en": "Get the PDF",
+  "values-pl": "Pobierz PDF",
+  "values-ru": "Загрузить PDF"
+ },
+ "mehr_file_ready": {
+  "values": "Datei ist da",
+  "values-en": "File is ready",
+  "values-pl": "Plik jest gotowy",
+  "values-ru": "Файл готов"
+ },
+ "mehr_file_open": {
+  "values": "Öffnen",
+  "values-en": "Open",
+  "values-pl": "Otwórz",
+  "values-ru": "Открыть"
+ }
+}
