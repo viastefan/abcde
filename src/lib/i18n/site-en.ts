@@ -122,6 +122,7 @@ export const SITE_EN: Dict = {
   "site.neu.fk.rest2": "Real screens from the app.",
   "site.neu.fk.buero": "At the desk.",
   "site.neu.fk.buero2": "Today, plan, team and sites in one window.",
+  "site.neu.rechner.heute": "Today",
   "site.neu.unterwegs": "On the way",
   "site.neu.auto.h": "Nello always waits for your yes.",
   "site.neu.auto.h2": "Unless you switch to automatic.",

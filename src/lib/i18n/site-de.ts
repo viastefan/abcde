@@ -133,6 +133,7 @@ export const SITE_DE: Dict = {
   "site.neu.fk.rest2": "Echte Ansichten aus der App.",
   "site.neu.fk.buero": "Im Büro am Rechner.",
   "site.neu.fk.buero2": "Heute, Plan, Team und Objekte in einem Fenster.",
+  "site.neu.rechner.heute": "Heute",
   "site.neu.unterwegs": "Unterwegs zum Objekt",
   "site.neu.auto.h": "Nello wartet immer auf dein Ja.",
   "site.neu.auto.h2": "Außer du stellst auf automatisch.",

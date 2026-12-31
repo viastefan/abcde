@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import FunktionenIndex from "@/components/neu/FunktionenIndex";
 import { Buehne, Karten, Kopf, Seite, Teil, seite as s } from "@/components/neu/Seite";
 import Tagesfilm from "@/components/neu/Tagesfilm";
+import NeuRechner from "@/components/neu/NeuRechner";
 import SiteSchild from "@/components/site/SiteSchild";
 import { BRAND } from "@/lib/brand";
 import { getServerT } from "@/lib/i18n/server";
@@ -272,15 +273,12 @@ export default async function FunktionenPage() {
       <Tagesfilm />
       <Teil h={t("site.neu.fk.rest")} hell={t("site.neu.fk.rest2")} grau>
         <div className={s.regal}>
-          {REST.map(([k, b]) => <article key={k}><div style={{ "--bild": `url(/media/gemalt/${b}.webp)` } as CSSProperties}><img src={`/media/funktionen/${k}-h.jpg?v=11`} alt="" loading="lazy" draggable={false} /></div><h3>{t(`site.fs.${k}`)}</h3><p>{t(`site.fs.${k}.p`)}</p></article>)}
+          {REST.map(([k, b]) => <article key={k}><div style={{ "--bild": `url(/media/gemalt/${b}.webp)` } as CSSProperties}>{k === "geraete" ? <img data-frei src="/media/neu/geraete/geraete.webp" width={1040} height={1040} alt="" loading="lazy" draggable={false} /> : <img src={`/media/funktionen/${k}-h.jpg?v=11`} alt="" loading="lazy" draggable={false} />}</div><h3>{t(`site.fs.${k}`)}</h3><p>{t(`site.fs.${k}.p`)}</p></article>)}
         </div>
       </Teil>
       <Teil h={t("site.neu.fk.buero")} hell={t("site.neu.fk.buero2")}>
         <Buehne bild="orbit" lage="70% 40%" hoch>
-          <video className={s.film} autoPlay muted loop playsInline preload="none" poster="/media/buero/buero-desktop-poster.webp?v=11" aria-label={t("site.neu.fk.buero")}>
-            <source src="/media/buero/buero-desktop-m.mp4?v=11" type="video/mp4" media="(max-width: 860px)" />
-            <source src="/media/buero/buero-desktop.mp4?v=11" type="video/mp4" />
-          </video>
+          <NeuRechner titel={t("site.neu.fk.buero")} />
         </Buehne>
       </Teil>
       <Teil h="Alle Funktionen." hell="Zehn Gruppen, je Funktion ein Satz." grau id="ki-steuerung"><FunktionenIndex gruppen={groups} /></Teil>

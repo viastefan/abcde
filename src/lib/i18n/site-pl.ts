@@ -122,6 +122,7 @@ export const SITE_PL: Dict = {
   "site.neu.fk.rest2": "Prawdziwe ekrany aplikacji.",
   "site.neu.fk.buero": "W biurze przy komputerze.",
   "site.neu.fk.buero2": "Dziś, plan, zespół i obiekty w jednym oknie.",
+  "site.neu.rechner.heute": "Dziś",
   "site.neu.unterwegs": "W drodze na obiekt",
   "site.neu.auto.h": "Nello zawsze czeka na Twoje tak.",
   "site.neu.auto.h2": "Chyba że włączysz tryb automatyczny.",

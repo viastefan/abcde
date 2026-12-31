@@ -23,3 +23,5 @@
 @media (min-width: 621px) { .blatt, .fuss { padding-inline: max(16px, (100% - 588px) / 2); } }
 @media (min-width: 1180px) { .menue { display: none; } }
 @media (prefers-reduced-motion: reduce) { .menue, .rolle > div { transition: none; } }
+/* Zeichen ruhig grau wie im Funktionsstreifen; in den Unterseiten des Menüs gehört der Platz der Liste. */
+.menue i svg { filter: grayscale(1); opacity: .72; } .menue:has([data-tief]) .nello { display: none; }
