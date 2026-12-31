@@ -6,7 +6,7 @@ import BrandLogo, { BRAND_NAME, type BrandId } from "@/components/BrandLogo";
 import { KANN, TAG } from "@/components/site/KiNeu";
 import { useT } from "@/lib/i18n/client";
 import type { Wer } from "@/lib/nello3d";
-import Gesichter from "./Gesichter";
+import Gesichter, { gesicht } from "./Gesichter";
 import NelloHoeren from "./NelloHoeren";
 import NelloRaum from "./NelloRaum";
 import NelloSeide from "./NelloSeide";
@@ -195,6 +195,23 @@ function Darf() {
   );
 }
 
+/** Was Nello aus dem Satz heraushört, in der Reihenfolge des Satzes (`site.aven.s.q`). Der erste Treffer ist immer die Person. */
+const KERN: Record<string, string[]> = { de: ["Lena", "Freitag", "17–19 Uhr", "Büro am Stadtpark"], en: ["Lena", "Friday", "5–7 pm", "park office"], ru: ["Лену", "пятницу", "17–19", "офисе у парка"], pl: ["Lenę", "piątek", "17–19", "biurze przy parku"] };
+/** „Hört zu": der gesprochene Satz groß im Kasten, Wort für Wort; was Nello verstanden hat, färbt sich blau, Lena bekommt ihr Gesicht. Darunter steigt die Welle groß vom Rand auf und schwingt mit der Stimme (Stefan, 31.12.2026, 21:57: vorher „langweilig"). */
+function Hoert({ rede }: { rede: number }) {
+  const { t, lang } = useT(), teile: [string, boolean][] = [];
+  let rest = t("site.aven.s.q"), i = 0;
+  for (const k of KERN[lang] ?? KERN.de) { const o = rest.indexOf(k); if (o < 0) continue; teile.push([rest.slice(0, o), false], [k, true]); rest = rest.slice(o + k.length); }
+  teile.push([rest, false]);
+  const worte = (x: string) => x.split(/(\s+)/).filter(Boolean).map((w, j) => (/^\s+$/.test(w) ? " " : <i key={j} style={{ "--i": i++ } as CSSProperties}>{w}</i>));
+  return (
+    <div className={s.hoert}>
+      <p>{teile.map(([x, kern], j) => { const inhalt = worte(x); return kern ? <mark key={j} style={{ "--i": i } as CSSProperties}>{j === 1 && <u style={gesicht("Lena")} />}{inhalt}</mark> : <span key={j}>{inhalt}</span>; })}</p>
+      <span className={s.welle}><NelloSeide size={430} ruhe={0.12} pendel={0.55} rede={rede} dauer={2600} /></span>
+    </div>
+  );
+}
+
 const SCHRITT = 5200;
 /** Wer im Film mitspielt. Im ersten Schritt hört nur die Welle zu, ab dem zweiten steht ein Nello auf der Bühne. */
 const BUEHNE: Wer[] = ["schuerze", "schuerze", "weiss", "hut", "wagen"];
@@ -205,7 +222,7 @@ function Ablauf() {
   const [n, setN] = useState(0), [ref, da] = useSicht<HTMLElement>(0.35);
   useEffect(() => { if (!da || ruhig()) return; const id = window.setTimeout(() => setN((x) => (x + 1) % 5), SCHRITT); return () => window.clearTimeout(id); }, [da, n]);
   const szene = [
-    <div key="0" className={s.hoert}><NelloSeide size={132} ruhe={0.3} rede={n} dauer={3800} /><p>{t("site.aven.s.q").split(" ").map((w, i) => <i key={i} style={{ "--i": i } as CSSProperties}>{w} </i>)}</p></div>,
+    <Hoert key="0" rede={n} />,
     <div key="1" className={s.liste}>{[1, 2, 3].map((i) => <span key={i} style={{ "--i": i } as CSSProperties}>{t(`site.aven.s.c${i}`)}<Haken /></span>)}</div>,
     <div key="2" className={s.frage} data-laeuft><b>{t("site.aven.s.pl2")}</b><small>{t("site.aven.s.pl")}</small><em><span>{t("site.aven.s.ok")}</span><Haken /></em><em>{t("site.av2.s3.nein")}</em></div>,
     <div key="3" className={s.verbund}><div className={s.logos}>{KIS.map((k, i) => <span key={k[0]} style={{ "--i": i } as CSSProperties}><Logo ki={k} /></span>)}</div><span className={s.chip}><Haken />{t("site.aven.s.angelegt")}</span></div>,
@@ -216,7 +233,7 @@ function Ablauf() {
       <h2>{t("site.sec.h")} <span>{t("site.sec.lead")}</span></h2>
       <div className={s.film} data-an={da || undefined}>
         <div className={s.reiter}>{[0, 1, 2, 3, 4].map((i) => <button type="button" key={i} aria-pressed={i === n} onClick={() => setN(i)}><u><i key={i === n ? `an${n}` : "aus"} /></u><b>{t(`site.aven.a${i + 1}t`)}</b><span>{t(`site.aven.a${i + 1}p`)}</span></button>)}</div>
-        <div className={s.leinwand} aria-hidden><span className={s.gast} data-weg={!n || undefined}><NelloRaum wer={BUEHNE[n]} danach={BUEHNE[(n + 1) % 5]} winkt={n === 2} satz={n} /></span><div key={n} data-neben={!!n || undefined}>{szene[n]}</div></div>
+        <div className={s.leinwand} aria-hidden><span className={s.gast} data-weg={!n || undefined}><NelloRaum wer={BUEHNE[n]} danach={BUEHNE[(n + 1) % 5]} winkt={n === 2} satz={n} /></span><div key={n} data-neben={!!n || undefined} data-ganz={!n || undefined}>{szene[n]}</div></div>
       </div>
     </section>
   );
