@@ -15,7 +15,7 @@ const KANTEN: Record<string, [number, number]> = { de: [0.07, 6.78], en: [0.305,
 /**
  * Schluss der neuen Startseite: der Satz „für wen", Start und „Agent verbinden", darunter die drei Preise als Kartenfächer (Stefan, 31.12.2026: „den Preis drunter, irgendwie geil gemacht").
  * Ganz unten liegt „Probier's einfach." über die volle Breite, in den Grund geprägt, Weiß zu Silber; die untere Hälfte versinkt im Fuß.
- * Das Türschild steht seit 30.12.2026 (Stefan: "auf Unterseite, nicht auf Startseite") auf /neu/funktionen.
+ * Das Türschild steht seit 30.12.2026 (Stefan: "auf Unterseite, nicht auf Startseite") auf /gebaeudereinigung.
  */
 export default async function NeuSchluss(_: { qr?: SignQr }) {
   const { t, lang } = await getServerT();

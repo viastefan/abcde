@@ -1,8 +1,8 @@
-import SeitenLd from "@/components/site/SeitenLd";
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
-import { PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
-import SiteChat from "@/components/SiteChat";
+import { Kopf, Seite, seite as s } from "@/components/neu/Seite";
+import { anker, Lesen } from "@/components/neu/Lesen";
+import SeitenLd from "@/components/site/SeitenLd";
 
 export const metadata: Metadata = {
   title: `AGB — ${BRAND.name}`,
@@ -99,34 +99,21 @@ const sections: Section[] = [
 
 export default function AgbPage() {
   return (
-    <div className={siteScopeClass}>
-      <SiteHeader />
-    <main className="legal-main mx-auto w-full max-w-3xl px-4 sm:px-6">
-        <SeitenLd pfad="/agb" name="AGB" />
-
-      <PageHero
-        title="AGB"
-        text="Die Bedingungen für die Nutzung von Stundello — kurz und in klaren Worten. Stand: 21. Dezember 2026."
-      />
-
-      <section className="mt-10 w-full sm:mt-14">
-        {sections.map((s) => (
-          <article key={s.title} className="border-t border-divider py-9 first:border-t-0 first:pt-0">
-            <h2 className="text-2xl font-bold tracking-tight">{s.title}</h2>
-            {s.paragraphs.map((p, i) => (
-              <p key={i} className="mt-3 text-[16px] leading-[1.65] text-soft">
-                {p}
-              </p>
-            ))}
-          </article>
-        ))}
+    <Seite schluss={false}>
+      <SeitenLd pfad="/agb" name="AGB" />
+      <Kopf h1="AGB" satz="Die Bedingungen für die Nutzung von Stundello, kurz und in klaren Worten. Stand: 21. Dezember 2026." />
+      <section className={s.text}>
+        <Lesen kapitel={sections.map((x) => ({ id: anker(x.title), h: x.title }))}>
+          {sections.map((x) => (
+            <section key={x.title} id={anker(x.title)}>
+              <h2>{x.title}</h2>
+              {x.paragraphs.map((p) => <p key={p}>{p}</p>)}
+              
+            </section>
+          ))}
+          
+        </Lesen>
       </section>
-
-      <div className="mt-20">
-        <SiteFooter />
-      </div>
-    </main>
-    <SiteChat />
-    </div>
+    </Seite>
   );
 }

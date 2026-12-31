@@ -77,6 +77,11 @@ function Support({ gesucht }: { gesucht: string }) {
   );
 }
 
+/** Die Support-Anfrage allein, für das Ende von Artikeln und Kollektionen. */
+export function Hilfe() {
+  return <section className={`${s.docs} ${s.nur}`}><div className={s.innen}><Support gesucht="" /></div></section>;
+}
+
 export default function NeuDocs({ gruppen }: { gruppen: DocsGruppe[] }) {
   const [q, setQ] = useState("");
   const alle = useMemo(() => gruppen.flatMap((g) => g.seiten.map((p) => ({ ...p, gruppe: g.titel }))), [gruppen]);
@@ -85,7 +90,6 @@ export default function NeuDocs({ gruppen }: { gruppen: DocsGruppe[] }) {
   const oft = OFT.flatMap(([x, bild]) => { const p = alle.find((a) => a.slug === x); return p ? [{ ...p, bild }] : []; });
   return (
     <section className={s.docs}>
-      <span className="hero-rauch" aria-hidden><i /><i /></span>
       <div className={s.kopf}>
         <h1>Wie können wir helfen?</h1>
         <p>{alle.length} Artikel in {gruppen.length} Kollektionen</p>

@@ -1,9 +1,8 @@
 import { MARKET_ON } from "@/lib/market-switch";
-import BlogBild from "@/components/site/BlogBild";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import { SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
+import { Kopf, Mehr, Seite, Teil, seite as n } from "@/components/neu/Seite";
+import { Bild, Lesen, lesen as l } from "@/components/neu/Lesen";
 import { holidaysOf } from "@/lib/holidays";
 import { COUNTRIES, countryName, RULES, stateName } from "@/lib/region";
 import { SITE_URL } from "@/lib/siteurl";
@@ -46,82 +45,40 @@ export default function StadtSeite({ s }: { s: Stadt }) {
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: fragen.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Wissen", item: `${SITE_URL}/blog` }, { "@type": "ListItem", position: 2, name: s.name, item: url }] },
   ];
+  const kapitel = [["besonders", `Was ${s.name} besonders macht`], ["objekte", "Was hier gereinigt wird"], ["feiertage", `Feiertage ${YEAR}`], ["pausen", "Pausen und Ruhezeit"], ["hilfe", "Wer vor Ort hilft"], ["fragen", "Häufige Fragen"]].map(([id, h]) => ({ id, h }));
   return (
-    <div className={siteScopeClass}>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
-        {/* Stadt-Seite im selben Bild wie die Wissen-Beiträge (Stefan, 23.12.2026): Lesespalte, Inhaltsverzeichnis, Foto in festem Rahmen. */}
-        <article className="bga">
-          <header className="bga-kopf">
-            <Link prefetch={false} href="/blog" className="bga-zurueck">
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden><path d="M8.5 3 4.5 7l4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              Wissen
-            </Link>
-            <p className="bga-meta"><span className="bga-tag">{land === s.name ? countryName(s.region.country) : land}</span><span>Stand 16. Dezember 2026</span></p>
-            <h1>Reinigungs‑App für {s.name}.</h1>
-            <p className="bga-lead">Zeiten, Dienstplan und Nachweise an einem Ort. Stundello ist eine App für Reinigungsfirmen in {s.name}. Das Team erfasst seine Zeit direkt am Objekt, die Leitung plant Touren von {s.teile[0]} bis {s.teile[s.teile.length - 1]} und der Kunde bekommt einen Bericht mit Fotos.</p>
-          </header>
-          <BlogBild src={stadtBild(s)} gross />
-          <p className="bga-bildzeile">Reinigung im Objekt, Symbolbild</p>
-          <div className="bga-raster">
-            <nav className="bga-inhalt" aria-label="Auf dieser Seite">
-              <b>Auf dieser Seite</b>
-              <ol>
-                <li><a href="#besonders">Was {s.name} besonders macht</a></li>
-                <li><a href="#objekte">Was hier gereinigt wird</a></li>
-                <li><a href="#feiertage">Feiertage {YEAR}</a></li>
-                <li><a href="#pausen">Pausen und Ruhezeit</a></li>
-                <li><a href="#hilfe">Wer vor Ort hilft</a></li>
-                <li><a href="#fragen">Häufige Fragen</a></li>
-              </ol>
-            </nav>
-            <div className="bga-text">
-              <section><h2 id="besonders">Was {s.name} besonders macht</h2><p>{s.eigen}</p><p className="bga-tipp"><b>Unser Rat:</b> {s.tipp}</p></section>
-              <section><h2 id="objekte">Was hier gereinigt wird</h2><ul>{s.objekte.map((o) => <li key={o}>{o}</li>)}</ul><p>Jedes Objekt bekommt in Stundello Adresse, Räume, Schlüssel und Hinweise. Wer zum ersten Mal hinkommt, weiß sofort, was zu tun ist.</p></section>
-              <section>
-                <h2 id="feiertage">Feiertage {YEAR} in {s.name}</h2>
-                <p>{tage.length} gesetzliche Feiertage, {werk} davon fallen auf Montag bis Freitag.</p>
-                <ul className="bga-tage">{tage.map(([d, n]) => <li key={d + n}><b>{n}</b><span>{day(d)}</span></li>)}</ul>
-              </section>
-              <section><h2 id="pausen">Pausen und Ruhezeit</h2><p>In {COUNTRIES.find((x) => x.id === s.region.country)!.id === "CH" ? "der Schweiz" : countryName(s.region.country)} gilt das {regel.law}. Zwischen zwei Schichten liegen mindestens {regel.restHours} Stunden Ruhe. Stundello warnt, bevor ein Plan dagegen verstößt.</p><ul>{pausen.map((p) => <li key={p}>{p}</li>)}</ul></section>
-              <section><h2 id="hilfe">Wer vor Ort hilft</h2><p>{s.kammer ? `Für Fragen zu Anmeldung, Ausbildung und Betrieb ist in ${s.name} die ${s.kammer} zuständig.` : `In der Deutschschweiz gilt für viele Betriebe der Gesamtarbeitsvertrag der Reinigungsbranche. Auskunft in ${s.name} geben die Gemeinde und die Ausgleichskasse.`}</p></section>
-              {fragen.map((f, i) => <section key={f.q}><h2 id={i === 0 ? "fragen" : undefined}>{f.q}</h2><p>{f.a}</p></section>)}
-              <p className="bga-note">Stand 16. Dezember 2026. Das ist eine Orientierung und ersetzt keine Rechtsberatung.</p>
-            </div>
-          </div>
-          <section className="bga-los">
-            <div>
-              <h2>Stundello ausprobieren</h2>
-              <p>Stundello bündelt Schichten, Zeiten und Team für deinen Reinigungsbetrieb in einer App.</p>
-            </div>
-            <div className="bga-los-acts">
-              <Link prefetch={false} href="/demo-start" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Neu testen</Link>
-              <Link prefetch={false} href="/preise" className="bga-zweit">Preise ansehen</Link>
-            </div>
+    <Seite ld={ld}>
+      <Kopf h1={<>Reinigungs‑App für {s.name}.</>} satz={<>Zeiten, Dienstplan und Nachweise an einem Ort. Stundello ist eine App für Reinigungsfirmen in {s.name}. Das Team erfasst seine Zeit direkt am Objekt, die Leitung plant Touren von {s.teile[0]} bis {s.teile[s.teile.length - 1]} und der Kunde bekommt einen Bericht mit Fotos.</>} tasten={[["/demo-start", "Neu testen"], ["/preise", "Preise ansehen"]]}><Bild src={stadtBild(s)} name={s.slug} gross /><p className={l.unterbild}>Reinigung im Objekt, Symbolbild. {land === s.name ? countryName(s.region.country) : land}, Stand 16. Dezember 2026.</p></Kopf>
+      <section className={n.text}>
+        <Lesen kapitel={kapitel}>
+          <section id="besonders"><h2>Was {s.name} besonders macht</h2><p>{s.eigen}</p><p className={l.rat}><b>Unser Rat:</b> {s.tipp}</p></section>
+          <section id="objekte"><h2>Was hier gereinigt wird</h2><ul>{s.objekte.map((o) => <li key={o}>{o}</li>)}</ul><p>Jedes Objekt bekommt in Stundello Adresse, Räume, Schlüssel und Hinweise. Wer zum ersten Mal hinkommt, weiß sofort, was zu tun ist.</p></section>
+          <section id="feiertage">
+            <h2>Feiertage {YEAR} in {s.name}</h2>
+            <p>{tage.length} gesetzliche Feiertage, {werk} davon fallen auf Montag bis Freitag.</p>
+            <ul className={l.tage}>{tage.map(([d, n]) => <li key={d + n}><b>{n}</b><span>{day(d)}</span></li>)}</ul>
           </section>
-          <section className="bga-mehr">
-            <h2>Auch in diesen Städten</h2>
-            <div className="st-chips">{nah.map((x) => <Link prefetch={false} key={x.slug} href={`/blog/${stadtSlug(x)}`}>{x.name}</Link>)}<Link prefetch={false} href="/blog#staedte">Alle Städte</Link></div>
-          </section>
-        </article>
-        <SiteFooter />
-      </main>
-    </div>
+          <section id="pausen"><h2>Pausen und Ruhezeit</h2><p>In {COUNTRIES.find((x) => x.id === s.region.country)!.id === "CH" ? "der Schweiz" : countryName(s.region.country)} gilt das {regel.law}. Zwischen zwei Schichten liegen mindestens {regel.restHours} Stunden Ruhe. Stundello warnt, bevor ein Plan dagegen verstößt.</p><ul>{pausen.map((p) => <li key={p}>{p}</li>)}</ul></section>
+          <section id="hilfe"><h2>Wer vor Ort hilft</h2><p>{s.kammer ? `Für Fragen zu Anmeldung, Ausbildung und Betrieb ist in ${s.name} die ${s.kammer} zuständig.` : `In der Deutschschweiz gilt für viele Betriebe der Gesamtarbeitsvertrag der Reinigungsbranche. Auskunft in ${s.name} geben die Gemeinde und die Ausgleichskasse.`}</p></section>
+          {fragen.map((f, i) => <section key={f.q} id={i === 0 ? "fragen" : undefined}><h2>{f.q}</h2><p>{f.a}</p></section>)}
+          <p className={l.hinweis}>Stand 16. Dezember 2026. Das ist eine Orientierung und ersetzt keine Rechtsberatung.</p>
+        </Lesen>
+      </section>
+      <Teil h="Auch in diesen Städten" grau><Mehr links={[...nah.map((x) => [`/blog/${stadtSlug(x)}`, x.name] as [string, string]), ["/blog#staedte", "Alle Städte"]]} /></Teil>
+    </Seite>
   );
 }
 
 /** Alle Städte nach Land, auf der Wissens-Seite. */
 export function StadtListe() {
   return (
-    <section id="staedte" className="st-list">
-      <h2>Stundello in deiner Stadt</h2>
+    <div className={l.staedte}>
       {COUNTRIES.map((c) => (
         <div key={c.id}>
           <h3>{c.name}</h3>
-          <div className="st-chips">{STAEDTE.filter((s) => s.region.country === c.id).sort((x, y) => x.name.localeCompare(y.name, "de")).map((s) => <Link prefetch={false} key={s.slug} href={`/blog/${stadtSlug(s)}`}>{s.name}</Link>)}</div>
+          <div>{STAEDTE.filter((s) => s.region.country === c.id).sort((x, y) => x.name.localeCompare(y.name, "de")).map((s) => <Link prefetch={false} key={s.slug} href={`/blog/${stadtSlug(s)}`}>{s.name}</Link>)}</div>
         </div>
       ))}
-    </section>
+    </div>
   );
 }

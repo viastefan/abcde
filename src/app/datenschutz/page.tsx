@@ -1,11 +1,9 @@
-import Spitze from "@/components/site/Spitze";
-import SeitenLd from "@/components/site/SeitenLd";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { PROVIDER } from "@/lib/anbieter";
-import { PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
-import SiteChat from "@/components/SiteChat";
+import { Kopf, Mehr, Seite, seite as s } from "@/components/neu/Seite";
+import { anker, Lesen } from "@/components/neu/Lesen";
+import SeitenLd from "@/components/site/SeitenLd";
 
 export const metadata: Metadata = {
   title: `Datenschutz — ${BRAND.name}`,
@@ -195,55 +193,21 @@ const sections: Section[] = [
 
 export default function DatenschutzPage() {
   return (
-    <div className={siteScopeClass}>
-      <SiteHeader />
-    <main className="legal-main mx-auto w-full max-w-3xl px-4 sm:px-6">
-        <SeitenLd pfad="/datenschutz" name="Datenschutz" />
-
-      <PageHero
-        title="Datenschutz"
-        text="Was Stundello speichert, wo es liegt und wofür es genutzt wird. Stand: 30. Dezember 2026."
-      />
-
-      <section className="mt-10 w-full sm:mt-14">
-        {sections.map((s) => (
-          <article key={s.title} id={s.title.startsWith("Raum-Schild") ? "raum-schild" : undefined} className="scroll-mt-24 py-8 first:pt-0">
-            <h2 className="text-2xl font-bold tracking-tight">{s.title}</h2>
-            {s.paragraphs.map((p, i) => (
-              <p key={i} className="mt-3 text-[16px] leading-[1.65] text-soft">
-                {p}
-              </p>
-            ))}
-            {s.list && (
-              <dl className="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-[11rem_1fr]">
-                {s.list.map(([k, v]) => (
-                  <div key={k} className="sm:contents">
-                    <dt className="text-[16px] font-bold leading-[1.65]">{k}</dt>
-                    <dd className="text-[16px] leading-[1.65] text-soft">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </article>
-        ))}
-        <p className="mt-4 text-[15px] leading-[1.6] text-soft">
-          Mehr zur Prüfsicherheit:{" "}
-          <Link prefetch={false} href="/sicherheit" className="font-semibold text-primary transition hover:text-primary/75">
-            So bleibt dein Nachweis fälschungssicher<Spitze />
-          </Link>
-          <br />
-          Konto loswerden:{" "}
-          <Link prefetch={false} href="/konto-loeschen" className="font-semibold text-primary transition hover:text-primary/75">
-            So löschst du dein Konto<Spitze />
-          </Link>
-        </p>
+    <Seite schluss={false}>
+      <SeitenLd pfad="/datenschutz" name="Datenschutz" />
+      <Kopf h1="Datenschutz" satz="Was Stundello speichert, wo es liegt und wofür es genutzt wird. Stand: 30. Dezember 2026." />
+      <section className={s.text}>
+        <Lesen kapitel={sections.map((x) => ({ id: anker(x.title), h: x.title }))}>
+          {sections.map((x) => (
+            <section key={x.title} id={anker(x.title)}>
+              {x.title.startsWith("Raum-Schild") && <span id="raum-schild" className={s.sprung} />}<h2>{x.title}</h2>
+              {x.paragraphs.map((p) => <p key={p}>{p}</p>)}
+              {x.list && <dl>{x.list.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+            </section>
+          ))}
+          <Mehr links={[["/sicherheit", "So bleibt dein Nachweis fälschungssicher"], ["/konto-loeschen", "So löschst du dein Konto"]]} />
+        </Lesen>
       </section>
-
-      <div className="mt-20">
-        <SiteFooter />
-      </div>
-    </main>
-    <SiteChat />
-    </div>
+    </Seite>
   );
 }

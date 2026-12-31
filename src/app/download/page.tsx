@@ -1,11 +1,15 @@
-import SeitenLd from "@/components/site/SeitenLd";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import InstallButton from "@/components/InstallButton";
 import { APPSTORE_DA, PLAY_DA } from "@/lib/stores";
 import StoreBadges from "@/components/StoreBadges";
-import { PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
+import { Buehne, Karten, Kopf, Mehr, Seite, Teil } from "@/components/neu/Seite";
+import NeuRechner from "@/components/neu/NeuRechner";
+import b from "@/components/neu/buehnen.module.css";
+import l from "@/components/neu/laden.module.css";
+import Iphone from "@/components/site/Iphone";
+import SeitenLd from "@/components/site/SeitenLd";
 
 export const metadata: Metadata = {
   title: `${BRAND.name} laden — Mac, Windows, iPhone, Android`,
@@ -21,74 +25,24 @@ export const metadata: Metadata = {
  * eigene App im Dock, das läuft heute schon.
  */
 const DMG = process.env.NEXT_PUBLIC_DESKTOP_DMG_URL || "";
-const h2 = "dl-h";
-const p = "mt-3 text-[16px] leading-[1.6] text-soft";
 
+/** Download im neuen Stil (31.12.2026). Die Tasten sind die bisherigen: InstallButton installiert Stundello aus dem Browser, die Store-Zeichen zeigen „Bald“, bis die Apps freigegeben sind. */
 export default function DownloadPage() {
   return (
-    <div className={siteScopeClass}>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
-        <SeitenLd pfad="/download" name="App laden" />
-        <PageHero title={`${BRAND.name} laden.`} text="Eine App, überall derselbe Stand: am Rechner und in der Hosentasche." />
-
-        <section className="dl-grid">
-          <div className="dl-karte">
-            <span className="dl-ic" aria-hidden>
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg>
-            </span>
-            <h2 className={h2}>Mac und Windows</h2>
-            {DMG ? (
-              <>
-                <p className={p}>Die Desktop-App für den Mac, signiert und von Apple geprüft. Laden, öffnen, in „Programme“ ziehen.</p>
-                <a
-                  href={DMG}
-                  className="site-btn mt-7 inline-flex h-12 items-center gap-2 rounded-full px-6 text-[16px] font-bold transition"
-                >
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14" />
-                  </svg>
-                  Für Mac laden (.dmg)
-                </a>
-                <p className="mt-4 text-[15px] leading-[1.5] text-soft">
-                  Unter Windows installierst du {BRAND.name} aus Chrome oder Edge:{" "}
-                  <Link prefetch={false} href="/app" className="font-bold text-link underline-offset-4 hover:underline">App öffnen</Link>, dann oben in der Adresszeile auf „Installieren“.
-                </p>
-              </>
-            ) : (
-              <>
-                <p className={p}>
-                  {BRAND.name} läuft als eigene App im Dock und in der Taskleiste, ohne Browser-Leiste. In Chrome und Edge
-                  mit einem Klick, in Safari über „Ablage“, dann „Zum Dock hinzufügen“.
-                </p>
-                <div className="mt-7">
-                  <InstallButton variant="website" className="site-btn inline-flex h-12 items-center !px-6 !py-0 !text-[16px] !font-bold" />
-                </div>
-              </>
-            )}
-          </div>
-
-          <div className="dl-karte">
-            <span className="dl-ic" aria-hidden>
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5" /><path d="M10.5 18.5h3" /></svg>
-            </span>
-            <h2 className={h2}>iPhone und Android</h2>
-            <p className={p}>
-              {APPSTORE_DA && PLAY_DA
-                ? `Hol dir ${BRAND.name} aus dem App Store oder von Google Play. Oder du öffnest`
-                : "Die Apps für App Store und Google Play kommen bald. Bis dahin öffnest du"}{" "}
-              diese Seite auf dem Handy und klickst im Menü auf „App downloaden“: {BRAND.name} liegt dann als App auf dem Home-Bildschirm, mit Mitteilungen.
-            </p>
-            <StoreBadges className="mt-7" />
-          </div>
-        </section>
-
-        <p className="dl-fuss">Ein Konto, überall derselbe Stand: was du am Rechner planst, sieht dein Team sofort auf dem Handy.</p>
-
-        <div className="mt-20">
-          <SiteFooter />
-        </div>
-      </main>
-    </div>
+    <Seite>
+      <SeitenLd pfad="/download" name="App laden" />
+      <Kopf h1={`${BRAND.name} laden.`} grau="Überall derselbe Stand." satz="Eine App am Rechner und in der Hosentasche. Was du am Rechner planst, sieht dein Team sofort auf dem Handy.">
+        <Buehne bild="segel" lage="60% 50%" hoch><div className={b.geraete} style={{ display: "contents" }}><NeuRechner titel="Stundello am Rechner" /></div><div className={b.davor} aria-hidden><Iphone src="/media/neu/app/handy-plan.webp?v=4" /></div></Buehne>
+      </Kopf>
+      <Teil h="Für jedes Gerät." grau>
+        <Karten spalten={2} karten={[
+          { z: "objekte", h: "Mac und Windows", p: DMG ? "Die Desktop-App für den Mac, signiert und von Apple geprüft. Laden, öffnen, in „Programme“ ziehen. Unter Windows installierst du Stundello aus Chrome oder Edge: App öffnen, dann oben in der Adresszeile auf „Installieren“." : `${BRAND.name} läuft als eigene App im Dock und in der Taskleiste, ohne Browser-Leiste. In Chrome und Edge mit einem Klick, in Safari über „Ablage“, dann „Zum Dock hinzufügen“.`,
+            unter: <div className={l.laden}>{DMG ? <><a href={DMG}>Für Mac laden (.dmg)</a><Link prefetch={false} href="/app">App öffnen</Link></> : <InstallButton variant="website" className={l.taste} />}</div> },
+          { z: "geraet", h: "iPhone und Android", p: `${APPSTORE_DA && PLAY_DA ? `Hol dir ${BRAND.name} aus dem App Store oder von Google Play. Oder du öffnest` : "Die Apps für App Store und Google Play kommen bald. Bis dahin öffnest du"} diese Seite auf dem Handy und klickst im Menü auf „App downloaden“: ${BRAND.name} liegt dann als App auf dem Home-Bildschirm, mit Mitteilungen.`,
+            unter: <div className={l.laden}><StoreBadges /></div> },
+        ]} />
+        <Mehr links={[["/ablauf", "So funktioniert es"], ["/preise", "Preise"], ["/docs", "Hilfe"]]} />
+      </Teil>
+    </Seite>
   );
 }
