@@ -689,6 +689,9 @@ struct EmptyState: View {
     let symbol: String
     let title: String
     var text: String? = nil
+    /// Sätze, mit denen Nello die leere Seite füllt: eine schmale Kapsel direkt unter dem Satz, alles ein Block in der Mitte
+    /// (Stefan, 31.12.2026, 16:43: „überall bei diesen leeren Seiten besser einbauen, cleaner").
+    var say: [String] = []
 
     var body: some View {
         // Titel und Satz stehen als EIN Block dicht beieinander, der Satz ruhig (Stefan, 26.12.2026, 11:59, wie die Texte auf „Heute").
@@ -711,6 +714,7 @@ struct EmptyState: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            if !say.isEmpty { NelloHint(say: say).padding(.top, 22).padding(.horizontal, -14) }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 48)

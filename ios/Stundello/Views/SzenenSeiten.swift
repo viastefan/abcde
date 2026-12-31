@@ -6,7 +6,7 @@ import SwiftUI
 
 enum SzenenSeiten {
     static let nummern = 30...120
-    static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71, 74, 75, 101, 102, 106, 109, 111, 112].contains(nr) }
+    static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71, 74, 75, 101, 102, 106, 109, 111, 112, 117, 119, 120].contains(nr) }
 
     @MainActor @ViewBuilder
     static func seite(_ nr: Int, _ state: AppState) -> some View {
@@ -52,6 +52,10 @@ enum SzenenSeiten {
         case 115: RegionPage(choosing: true).pageBackground()
         case 116: Blatt { CountrySheet(title: T("Geburtsland"), country: .constant("Polen")).presentationDetents([.large]).schiftaSheet() }
         case 110: AvenVoiceView()
+        // 31.12.2026, 18:20 und 16:43: Start mit laufender Uhr, leere Seiten mit Nello.
+        case 117: Blatt { StartSheet(site: "Praxis Dr. Sommer") { _ in } }
+        case 118, 119: TasksView()
+        case 120: PlanView()
         case 111: AvenAskSheet(sample: [.init(role: "user", text: "Ich starte jetzt hier in der Praxis"), .init(role: "assistant", text: "Alles bereit. Ein Tipp, und deine Zeit läuft.", shift: ShiftWish(kind: .start, site: "Praxis Dr. Sommer", day: Fmt.dayKey(Date())))])
         case 112: AvenAskSheet(sample: [.init(role: "user", text: "Ich bin fertig"), .init(role: "assistant", text: "Gut gemacht. Tippe auf Beenden, wenn alles fertig ist.", shift: ShiftWish(kind: .end, site: nil, day: Fmt.dayKey(Date())))])
         case 78: AvenAskSheet(sample: Szenen.schalter("-laden") ? Array(gespraech.suffix(2)) : gespraech)

@@ -13,6 +13,8 @@ struct HomeView: View {
     @State private var selectedSite: String?
     @State private var ending: Shift?
     @State private var confirmStart = false
+    /// Die Antwort aus dem Start-Blatt: mit oder ohne Live-Standort.
+    @State private var startWith: Bool?
     @State private var startAway: Double?
     @State private var pickSite = false
     /// Nur ein Objekt: „Ort ändern" öffnet dann dessen Adresse und Punkt statt einer Auswahl mit einem einzigen Eintrag.
@@ -278,15 +280,10 @@ struct HomeView: View {
             }
             .environmentObject(state)
         }
-        // Eine Frage für beides (Stefan, 26.12.2026, 23:42): startet die Schicht und klärt den Live-Standort, jedes Mal neu.
-        .alert(T("Live-Standort einschalten?"), isPresented: $confirmStart) {
-            Button(T("Einschalten und starten")) { beginShift(live: true) }
-            Button(T("Ohne Live-Standort starten")) { beginShift(live: false) }
-            Button(T("Abbrechen"), role: .cancel) {}
-        } message: {
-            Text(((selectedSite ?? "").isEmpty ? T("Deine Zeit läuft ab jetzt.") : T("%@. Deine Zeit läuft ab jetzt.", selectedSite ?? ""))
-                 + (startAway.map { " " + T("Du bist gerade %@ vom Objekt entfernt.", $0 >= 1000 ? String(format: "%.0f km", $0 / 1000) : String(format: "%.0f m", $0)) } ?? "")
-                 + "\n" + T("Geteilt wird nur während der Schicht und nur, solange die App offen ist."))
+        // Eine Frage für beides (Stefan, 26.12.2026, 23:42): startet die Schicht und klärt den Live-Standort, jedes Mal neu. Mit laufender
+        // Uhr (31.12.2026, 18:20). Gestartet wird erst, wenn das Blatt zu ist: sonst verschluckt das System Hinweise wie „nicht am Objekt".
+        .sheet(isPresented: $confirmStart, onDismiss: { if let live = startWith { startWith = nil; beginShift(live: live) } }) {
+            StartSheet(site: selectedSite ?? "", away: startAway) { startWith = $0 }.environmentObject(state)
         }
         .onChange(of: state.startAsk, initial: true) { _, name in
             guard let name else { return }
@@ -947,7 +944,8 @@ struct LiveKey: View {
     private var running: Bool { shift != nil && shift?.isPaused == false }
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { ctx in
+        // Genau auf der vollen Sekunde, damit die Uhr in der Taste stimmt.
+        TimelineView(.periodic(from: Date(timeIntervalSinceReferenceDate: Date().timeIntervalSinceReferenceDate.rounded(.down)), by: 1)) { ctx in
             let f = face(ctx.date)
             Button { if f.locked { blocked(f) } else { run() } } label: {
                 HStack(spacing: shift == nil ? 14 : 11) {
@@ -964,8 +962,15 @@ struct LiveKey: View {
                     }
                     Spacer(minLength: 4)
                     if shift == nil {
-                        // Das Zeichen steht frei, ohne Kreis dahinter (Stefan, 26.12.2026, 23:22).
-                        if !f.locked { Group { if busy { ProgressView().tint(Palette.calm) } else { Image(systemName: "play.fill").font(.mark(21, .bold)).foregroundStyle(f.late ? TagTone.red.ground : Palette.calm) } }.frame(width: 34).padding(.trailing, 5) }
+                        // Wie „Beenden" in der laufenden Schicht: die Kapsel sagt, was der Tipp tut, hier Start um genau diese Uhrzeit
+                        // (Stefan, 31.12.2026, 18:20: „bring in den Button die aktuelle Uhrzeit rein").
+                        if !f.locked {
+                            HStack(spacing: 7) {
+                                if busy { ProgressView().tint(Palette.calm) } else { Image(systemName: "play.fill").font(.mark(14, .bold)).foregroundStyle(f.late ? TagTone.red.ground : Palette.calm) }
+                                KeyClock(now: ctx.date)
+                            }
+                            .padding(.leading, 13).padding(.trailing, 14).frame(height: 42).background(Palette.lift, in: Capsule()).layoutPriority(1)
+                        }
                     } else {
                         // Was der Tipp tut, als Wort in der Taste.
                         Group { if busy { ProgressView().tint(running ? Palette.ink : Self.deep) } else { Text(f.side).font(.pt(15, .semibold)).minimumScaleFactor(1).fixedSize() } }
@@ -987,7 +992,7 @@ struct LiveKey: View {
                 .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             }
             .buttonStyle(PressStyle()).disabled(busy)
-            .accessibilityElement(children: .ignore).accessibilityLabel(f.spoken).accessibilityAddTraits(.isButton)
+            .accessibilityElement(children: .ignore).accessibilityLabel(f.spoken).accessibilityValue(shift == nil && !f.locked ? T("Es ist %@ Uhr", Fmt.time(ctx.date)) : "").accessibilityAddTraits(.isButton)
         }
         .animation(.spring(response: 0.5, dampingFraction: 0.86), value: shift?.status)
         .confirmationDialog(T("Früher starten?"), isPresented: Binding(get: { !early.isEmpty }, set: { if !$0 { early = "" } }), titleVisibility: .visible) {

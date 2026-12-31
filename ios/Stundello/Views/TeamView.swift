@@ -57,7 +57,7 @@ struct TeamView: View {
     private var teamPage: some View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 26) {
-                    if members.isEmpty { EmptyState(symbol: "person.2", title: T("Noch niemand im Team")) }
+                    if members.isEmpty { EmptyState(symbol: "person.2", title: T("Noch niemand im Team"), say: state.lens == .admin ? [T("Lade Anna ins Team ein")] : []) }
                     if !busy.isEmpty { people(T("Arbeitet gerade"), busy, map: state.lens == .admin) }
                     if !rest.isEmpty || state.lens == .admin { people(busy.isEmpty ? (present.count == 1 ? T("1 Person") : T("%d Leute", present.count)) : T("Nicht im Einsatz"), rest, invite: state.lens == .admin) }
                     if state.lens == .admin { invited } else if !pending.isEmpty { people(T("Eingeladen"), pending) }
@@ -289,7 +289,7 @@ struct SitesView: View {
             VStack(alignment: .leading, spacing: 12) {
                 if items.isEmpty {
                     if state.lens == .client { ClientNoSite() }
-                    else { EmptyState(symbol: "building.2", title: T("Noch keine Objekte"), text: (state.lens == .admin ? T("Tippe oben auf das Plus und leg das erste an.") : T("Deine Leitung legt sie an."))) }
+                    else { EmptyState(symbol: "building.2", title: T("Noch keine Objekte"), text: (state.lens == .admin ? T("Tippe oben auf das Plus und leg das erste an.") : T("Deine Leitung legt sie an.")), say: state.lens == .admin ? [T("Leg das Objekt Praxis Sommer an")] : []) }
                 }
                 // Objekte, an denen gerade jemand arbeitet, stehen oben.
                 ForEach(items.enumerated().sorted { a, b in

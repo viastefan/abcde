@@ -749,6 +749,9 @@ struct ChatSendResponse: Decodable {
 // MARK: - Eingang
 
 struct AppNotification: Decodable, Identifiable, Equatable {
+    /// Text für Karte und Liste. „Seit 30 Minuten ohne Start" stimmt nur in dem Moment, in dem der Hinweis kommt: am Abend stand es
+    /// immer noch da (Stefan, 31.12.2026, 18:18). Ältere Hinweise tragen den Satz noch, neue schickt der Server ohne ihn.
+    var shownBody: String? { body?.replacingOccurrences(of: #"\s*Seit \d+ Minuten ohne Start\."#, with: "", options: .regularExpression) }
     var id: String
     var kind: String?
     var title: String?

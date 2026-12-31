@@ -1,25 +1,25 @@
 /**
- * Nellos Kugel: flüssiges Glas mit Licht darin (Stefan, 26.12.2026, 22:25: „nimm statt Aven mit Gitter diese Orb"). Der Aufbau folgt
- * „Voice Orb" aus beUI von Saurabh (MIT-Lizenz, beui.dev); Farbton, Glanz und Tonkurve sind hier selbst geschrieben. Dieselbe Rechnung
- * steht in ios/Stundello/Design/NelloOrb.swift und android ui/components/NelloOrb.kt: Änderungen immer an allen drei Stellen.
+ * Nello als blaue Seide, dieselbe wie auf der Website (Stefan, 31.12.2026, 14:58: „das neue von der Website nehmen, überall in der App"; dort
+ * `src/lib/seide.ts`). Eine Scheibe aus Stoff dreht und faltet sich in einem unsichtbaren Ball: flach zart, von der Seite gesehen satt.
+ * Dieselbe Rechnung steht in ios/Stundello/Design/NelloOrb.swift und android ui/components/NelloOrb.kt: Änderungen immer an allen drei Stellen.
+ * Was Nello tut, sieht man am Stoff: Zuhören schlägt Wellen aus der Mitte, Denken faltet frei, beim Suchen wandert eine Delle, beim Erstellen
+ * läuft eine Falte quer hindurch, beim Sprechen atmet er im Takt der Stimme. Fertig: der Stoff zieht sich zum Haken zusammen.
  *
- * Browser erlauben nur etwa 16 WebGL-Flächen je Seite, Nello steht oft öfter da. Darum zeichnet EINE unsichtbare Fläche alle Kugeln
- * nacheinander, jede kopiert ihr Bild auf ihre eigene kleine Leinwand.
+ * Browser erlauben nur etwa 16 WebGL-Flächen je Seite, Nello steht oft öfter da. Darum zeichnet EINE unsichtbare Fläche alle nacheinander,
+ * jede Stelle kopiert ihr Bild auf ihre eigene kleine Leinwand.
  */
 export type OrbMode = "idle" | "listening" | "thinking" | "searching" | "creating" | "speaking";
-export type Rgb = [number, number, number];
-/** Weißes Glas, ein Hauch Sand, ein Hauch Blau, der Ton des Randes (Stefan, 26.12.2026, 22:54: „weiß, minimal Sand und Blau"). */
-export const ORB_COLORS: Record<"dark" | "light", string[]> = { dark: ["#ffffff", "#f3dcb0", "#7fc0fb", "#4b9bf0"], light: ["#ffffff", "#f6dfb6", "#86c3fc", "#4b9bf0"] };
 
-const FLOW: Record<OrbMode, number> = { idle: 0.55, listening: 0.75, thinking: 0.9, searching: 1.25, creating: 0.65, speaking: 1.2 };
+/** Wie schnell sich der Stoff bewegt. */
+const FLOW: Record<OrbMode, number> = { idle: 1, listening: 1.3, thinking: 2.3, searching: 1.8, creating: 1.4, speaking: 2.7 };
 const MODES: OrbMode[] = ["idle", "listening", "thinking", "searching", "creating", "speaking"];
-/** Sekunden für einmal „erstellen": aufwickeln, halten, zerfließen. */
-const BUILD = 4.6;
+/** Sekunden, die eine Falte beim Erstellen quer über den Stoff braucht. */
+const BUILD = 2.4;
 
-/** Laufende Werte einer Kugel: Zustände gehen weich ineinander über, nichts springt. */
+/** Laufende Werte eines Nello: Zustände gehen weich ineinander über, nichts springt. */
 export class OrbSim {
-  time = 0; clock = 2; flow = 7; rin = 0.3; rout = 0.3; spin = 1; build = 0.3; level = 0.15; kick = 0;
-  /** 0 Kugel, 1 Haken: dasselbe Glas zieht sich zum Haken zusammen (Stefan, 26.12.2026, 23:01), nie ein Kreis drumherum. */
+  clock = 2; flow = 5.2; build = 0; level = 0.05; kick = 0;
+  /** 0 Stoff, 1 Haken: derselbe Stoff zieht sich zum Haken zusammen (Stefan, 26.12.2026, 23:01), nie ein Kreis drumherum. */
   morph = 0;
   get soft() { const x = this.morph; return x * x * x * (x * (x * 6 - 15) + 10); }
   private speed: number;
@@ -29,148 +29,141 @@ export class OrbSim {
   still(mode: OrbMode, done = false) { this.w = MODES.map((m) => Number(m === mode)); this.morph = Number(done); }
   step(dt: number, mode: OrbMode, level?: number, done = false) {
     this.morph = Math.min(1, Math.max(0, this.morph + (done ? dt : -dt) / 0.72));
-    const ease = 1 - Math.exp(-dt * 2.5);
-    this.time += dt; this.clock += dt;
+    const ease = 1 - Math.exp(-dt * 3.2);
+    this.clock += dt;
     this.speed += (FLOW[mode] - this.speed) * ease;
-    if (mode === "creating" && this.w[4] < 0.02) this.build = 0;
     this.w = this.w.map((v, i) => v + (Number(MODES[i] === mode) - v) * ease);
-    this.flow += this.speed * dt;
-    this.build = (this.build + dt / BUILD) % 1;
-    this.spin = (this.spin + 0.8 * dt) % (Math.PI * 2);
-    const ms = this.clock * 1000, wobble = Math.abs(Math.sin(ms / 140) * Math.sin(ms / 53 + 1)), breath = 0.08 * (0.5 + 0.5 * Math.sin(ms / 900));
-    const goal = level || (mode === "speaking" ? 0.2 + 0.8 * wobble : mode === "listening" ? 0.1 + 0.35 * wobble : breath);
-    this.level += (goal - this.level) * (1 - Math.exp(-dt * 11));
+    this.flow += (this.speed + 5 * this.kick) * dt;
+    // Eine angefangene Falte läuft immer zu Ende.
+    if (mode === "creating" || this.build > 0) { this.build += dt / BUILD; if (this.build >= 1) this.build = mode === "creating" ? this.build - 1 : 0; }
+    // Sprechen: gut vier Silben je Sekunde, ungleich betont.
+    const z = this.clock, silbe = Math.pow(Math.abs(Math.sin(z * 13.2)), 1.3) * (0.62 + 0.38 * Math.sin(z * 5.1 + 1.3)) * (Math.sin(z * 2.3) > -0.86 ? 1 : 0.1);
+    const goal = level || (mode === "speaking" ? silbe : mode === "listening" ? 0.25 + 0.25 * Math.sin(z * 3.1) * Math.sin(z * 1.7) : 0.05 + 0.05 * Math.sin(z * 1.1));
+    this.level += (goal - this.level) * (1 - Math.exp(-dt * 18));
     this.kick *= Math.exp(-dt * 4);
-    this.rin = (this.rin + (0.4 + 0.5 * this.level) * dt) % 1;
-    this.rout = (this.rout + (0.4 + 0.8 * this.level) * dt) % 1;
+  }
+  /** Was der Schattierer braucht. `size`: Durchmesser auf dem Bildschirm; klein bleibt der Stoff fast rund, sonst erkennt man ihn nicht. */
+  look(size: number, dark: boolean) {
+    const [, hoert, denkt, sucht, baut, spricht] = this.w, busy = denkt + sucht * 0.5 + baut * 0.4, ruhe = size < 60 ? 1 - 0.5 * Math.min(1, busy) : 0;
+    const seek = sucht / Math.max(0.001, sucht + hoert), z = this.clock;
+    return {
+      t: this.flow, ruhe, wechsel: this.build, morph: this.soft,
+      radius: (1 - 0.13 * spricht - 0.08 * hoert + 0.13 * Math.max(0, this.level) * Math.min(1, spricht + hoert)) * (1 + 0.14 * this.kick),
+      kraft: 1.25 + 0.35 * spricht + 0.25 * Math.max(0, this.level) + (dark ? 0.35 : 0) + (size < 60 ? 0.7 : 0),
+      maus: [0.5 * Math.sin(z * 1.3) * seek, 0.42 * Math.sin(z * 0.9 + 1.2) * seek, Math.min(1, 0.42 * hoert + 1.05 * sucht)] as [number, number, number],
+      nacht: dark ? 1 : 0,
+    };
   }
 }
 
-/** Gleicher Text in GLSL, Metal und AGSL; nur Kopf und Namen der Typen unterscheiden sich. */
-export const ORB_BODY = `
-float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
-float noise(vec3 p) {
-  vec3 i = floor(p); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(mix(hash(i), hash(i + vec3(1.0, 0.0, 0.0)), f.x), mix(hash(i + vec3(0.0, 1.0, 0.0)), hash(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
-             mix(mix(hash(i + vec3(0.0, 0.0, 1.0)), hash(i + vec3(1.0, 0.0, 1.0)), f.x), mix(hash(i + vec3(0.0, 1.0, 1.0)), hash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z);
-}
-float fbm(vec3 p) {
-  float v = 0.0; float a = 0.5;
-  for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.03 + vec3(1.7, 9.2, 3.4); a *= 0.5; }
-  return v;
-}
-`;
-
-const FRAGMENT = `
+const VERT = `#version 300 es
 precision highp float;
-uniform vec3 uC0; uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uC3;
-uniform float uTime; uniform float uFlow; uniform float uClock; uniform float uLevel; uniform float uIn; uniform float uOut; uniform float uSpin; uniform float uBuild; uniform float uPx; uniform float uMorph; uniform float uMilk;
-uniform float uW[6];
-varying vec2 vUv;
-const float TAU = 6.2831853;
-${ORB_BODY}
-void over(inout vec4 o, vec3 c, float a) { a = clamp(a, 0.0, 1.0); o = vec4(o.rgb * (1.0 - a) + c * a, o.a * (1.0 - a) + a); }
-void main() {
-  vec2 p = vUv * 2.0 - 1.0;
-  float r = length(p);
-  float m = uMorph;
-  vec2 ka = p - vec2(-0.56, -0.02); vec2 la = vec2(0.38, -0.4); ka -= la * clamp(dot(ka, la) / dot(la, la), 0.0, 1.0);
-  vec2 kb = p - vec2(-0.18, -0.42); vec2 lb = vec2(0.76, 0.87); kb -= lb * clamp(dot(kb, lb) / dot(lb, lb), 0.0, 1.0);
-  vec2 k = dot(ka, ka) < dot(kb, kb) ? ka : kb;
-  // Die Form lebt ganz leicht, wie ein Tropfen.
-  float rip = (noise(vec3(p / max(r, 0.0001) * 0.8, uFlow * 0.7)) - 0.5) * (0.032 + 0.06 * uLevel);
-  float d = mix(r - 0.98 + rip, length(k) - 0.2, m);
-  float alpha = 1.0 - smoothstep(-5.0 / uPx, 0.0, d);
-  if (alpha <= 0.0) { gl_FragColor = vec4(0.0); return; }
-  float t = clamp(1.0 + d / mix(0.98, 0.2, m), 0.0, 1.0);
-  vec2 g = normalize(mix(p / max(r, 0.0001), k / max(length(k), 0.0001), m) + vec2(0.0001, 0.0));
-  vec3 n = vec3(g * t, sqrt(max(0.0, 1.0 - t * t)));
-  float edge = t * t * t;
-  // Liquid Glass (Stefan, 27.12.2026, 00:02: „die Kugel komplett Liquid Glass"): klar und durchsichtig, der Grund scheint durch. Innen ziehen
-  // hellblaue Schleier und ein Hauch Sand, zum Rand hin gebrochen wie in einer Linse. Dicke zeigt der blaue Saum unten, Glanz die Lichtkante
-  // oben links und unten rechts und eine weiche Sichel.
-  vec4 o = vec4(0.0);
-  over(o, mix(uC0, uC2, 0.16 + 0.2 * edge), uMilk * (0.8 + 0.5 * edge));
-  float w0 = noise(vec3(p * 1.5, uFlow * 0.5)) - 0.5;
-  float w9 = noise(vec3(p * 1.5 + 7.3, uFlow * 0.43)) - 0.5;
-  vec2 q = p * (0.74 + 0.62 * edge) + vec2(w0, w9) * 0.75;
-  float turn = uFlow * 0.9 + uW[2] * uSpin;
-  vec2 a1 = q - vec2(cos(turn), sin(turn)) * 0.66;
-  vec2 a2 = q - vec2(cos(turn * 0.7 + 2.5), sin(turn * 0.7 + 2.5)) * 0.72;
-  vec2 a3 = q - vec2(cos(-turn * 0.55 + 4.4), sin(-turn * 0.55 + 4.4)) * 0.7;
-  float blue = exp(-dot(a1, a1) * 2.6) + 0.72 * exp(-dot(a2, a2) * 3.4);
-  float sand = exp(-dot(a3, a3) * 3.6);
-  vec2 seek = vec2(0.5 * sin(uClock * 1.3), 0.42 * sin(uClock * 0.9 + 1.2));
-  float band = (p.y - mix(-1.2, 1.2, uBuild)) * 1.6;
-  float wave = uW[1] * (0.5 + 0.5 * sin(r * 7.0 + uIn * TAU)) + uW[5] * (0.5 + 0.5 * sin(r * 5.5 - uOut * TAU)) * (0.5 + 0.7 * uLevel)
-             + uW[3] * exp(-dot(p - seek, p - seek) * 5.0) * 1.3 + uW[4] * exp(-band * band * 5.0) * 1.2;
-  over(o, uC2, clamp(blue * (0.62 + 0.3 * uLevel) + wave * 0.5, 0.0, 0.92) * (1.0 - m));
-  // Sand nur dort, wo kein Blau ist: übereinander würde es grünlich grau.
-  over(o, uC1, sand * (0.2 + uMilk) * 0.92 * (1.0 - smoothstep(0.1, 0.62, blue + wave * 0.6)) * (1.0 - m));
-  over(o, vec3(0.30, 0.62, 0.95), 0.9 * m);
-  float low = 0.5 + 0.5 * dot(g, vec2(0.34, -0.94));
-  over(o, uC3, smoothstep(0.5, 0.98, t) * (0.1 + 0.5 * low * low));
-  over(o, vec3(1.0, 0.91, 0.74), smoothstep(0.74, 0.97, t) * pow(max(dot(g, vec2(0.92, 0.38)), 0.0), 4.0) * 0.42 * (1.0 - m));
-  float shine = pow(max(dot(g, vec2(-0.6, 0.8)), 0.0), 1.6) + 0.85 * pow(max(dot(g, vec2(0.62, -0.78)), 0.0), 2.4);
-  float rim = (t - 0.95) * 27.0; float lens = (t - 0.8) * 11.0;
-  over(o, vec3(1.0), exp(-rim * rim) * clamp(0.22 + shine, 0.0, 0.96));
-  over(o, vec3(1.0), exp(-lens * lens) * 0.42 * pow(max(dot(g, vec2(0.62, -0.78)), 0.0), 1.6));
-  // Glanz ohne harten Fleck: eine weiche Sichel innen an der Lichtkante, dahinter ein Schimmer.
-  float moon = (t - 0.79) * 8.5; float up = max(dot(g, vec2(-0.6, 0.8)), 0.0);
-  over(o, vec3(1.0), exp(-moon * moon) * pow(up, 7.0) * 0.86);
-  vec2 s0 = n.xy - vec2(-0.3, 0.42);
-  over(o, vec3(1.0), exp(-dot(s0, s0) * 7.0) * 0.34 * (1.0 - 0.6 * m));
-  gl_FragColor = o * alpha;
+in vec2 a;
+uniform float t, radius, ruhe, wechsel, morph;
+uniform vec3 maus;
+out vec2 m; out float nz;
+vec2 rund(vec2 g){
+  if (abs(g.x) > abs(g.y)) { float w = .785398*g.y/g.x; return g.x*vec2(cos(w), sin(w)); }
+  if (g.y == 0.) return vec2(0.);
+  float w = .785398*g.x/g.y; return g.y*vec2(sin(w), cos(w));
 }
-`;
+vec3 dreheY(vec3 p, float w){ float c = cos(w), s = sin(w); return vec3(c*p.x + s*p.z, p.y, c*p.z - s*p.x); }
+vec3 dreheX(vec3 p, float w){ float c = cos(w), s = sin(w); return vec3(p.x, c*p.y - s*p.z, c*p.z + s*p.y); }
+// Der Haken als Band: entlang der Striche, quer dazu die Breite, die Enden rund.
+vec2 haken(vec2 g){
+  const vec2 A = vec2(-.56, -.02), B = vec2(-.18, -.42), C = vec2(.58, .45); const float dick = .19;
+  float l1 = length(B - A), l2 = length(C - B), w = mix(-dick, l1 + l2 + dick, g.x*.5 + .5);
+  vec2 e = (B - A)/l1, f = (C - B)/l2, mitte = w < l1 ? A + e*w : B + f*(w - l1), r = normalize(mix(e, f, smoothstep(l1 - .12, l1 + .12, w)));
+  float kappe = max(max(-w, w - l1 - l2), 0.)/dick;
+  return mitte + vec2(-r.y, r.x)*g.y*dick*sqrt(max(0., 1. - kappe*kappe));
+}
+vec3 ort3(vec2 g){
+  vec2 s = rund(g);
+  vec3 p = vec3(s, 0.);
+  float frei = 1. - ruhe;
+  float w1 = frei*(.55*sin(t*.31) + .95*sin(t*.47 + 1.)*sin(1.5*s.y + t*.6) + .8*sin(t*.23 + 2.)*s.x);
+  float w2 = frei*(.5*sin(t*.37 + 4.) + .9*sin(t*.29 + .5)*sin(1.7*s.x - t*.5) + .7*sin(t*.41)*s.y);
+  w1 += ruhe*(.2*sin(t*.33) + .34*sin(1.8*s.y + t*.3)*s.x*s.x);
+  w2 += ruhe*(.17*sin(t*.27 + 1.3) + .5*sin(t*.21 + .6)*smoothstep(.35, 1., abs(s.y))*s.y);
+  float lauf = s.x + .16*sin(2.2*s.y + t*.4) - mix(-1.5, 1.5, wechsel);
+  w1 += 1.15*sin(3.14159*wechsel)*exp(-lauf*lauf*9.);
+  vec2 zm = s - maus.xy; float lm = length(zm), gm = maus.z*exp(-lm*lm*3.4), ring = .30*sin(8.5*lm - t*3.4);
+  w1 += gm*(1.1*zm.x + ring*zm.x/(lm + .12)); w2 -= gm*(1.1*zm.y + ring*zm.y/(lm + .12));
+  p = dreheX(dreheY(p, w1), w2);
+  return morph > 0. ? mix(p, vec3(haken(g), 0.), morph) : p;
+}
+void main(){
+  vec3 p = ort3(a);
+  const float e = .012;
+  nz = normalize(cross(ort3(a + vec2(e, 0.)) - ort3(a - vec2(e, 0.)), ort3(a + vec2(0., e)) - ort3(a - vec2(0., e))) + vec3(0., 0., 1e-7)).z;
+  m = rund(a);
+  gl_Position = vec4(p.xy*radius, 0., 1.);
+}`;
 
-const rgb = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as Rgb;
-type Gl = { gl: WebGLRenderingContext; canvas: HTMLCanvasElement; at: Record<string, WebGLUniformLocation | null> };
+const FRAG = `#version 300 es
+precision highp float;
+in vec2 m; in float nz; out vec4 o;
+uniform float t, kraft, morph, nacht;
+void main(){
+  float r = length(m), d = .25*sin(t*.13);
+  // Farbband quer über den Stoff, nur Blau: Hellblau, Blau, Dunkelblau, Eisblau. Es wandert und dreht langsam.
+  float x = dot(m, vec2(cos(d), sin(d))), y = dot(m, vec2(-sin(d), cos(d)));
+  float u = x + .2*sin(1.9*y + t*.27) + .14*sin(t*.19 + 1.);
+  vec3 c = mix(vec3(.36, .74, 1.), vec3(.16, .50, .98), smoothstep(-.24, .04, u));
+  // Auf Schwarz leuchtet derselbe Stoff satter: aus Eisblau wird Himmelblau, sonst wirkte er grau.
+  c = mix(c, mix(vec3(.07, .20, .68), vec3(.10, .27, .86), nacht), smoothstep(-.04, .13, u));
+  c = mix(c, mix(vec3(.45, .62, .98), vec3(.24, .54, 1.), nacht), smoothstep(.15, .36, u));
+  c = mix(c, mix(vec3(.78, .88, 1.), vec3(.50, .78, 1.), nacht), smoothstep(.32, .64, u));
+  c = mix(c, mix(vec3(.12, .48, .94), vec3(.44, .74, 1.), smoothstep(-1., 1., u)), morph*.85);
+  float dichte = .05 + .3*exp(-pow((u + .2)/.36, 2.)) + .42*exp(-pow((u - .12)/.17, 2.)) + .17*smoothstep(.1, .6, u);
+  dichte = (dichte + .2*nacht)*mix(1., .72 + .28*sin(1.4*y - t*.2), .8);
+  float dicke = min(1./max(abs(nz), .1), 7.);
+  float s = 1. - exp(-dichte*kraft*(.55*dicke + .225*dicke*dicke + .25));
+  s = max(s, .2*smoothstep(.985, .998, r)); // haarfeine Lichtkante, damit der Rand auf Weiß steht
+  s = mix(s, 1., morph);
+  o = vec4(c*s, s);
+}`;
+
+const NETZ = 90;
+type Gl = { gl: WebGL2RenderingContext; canvas: HTMLCanvasElement; zahl: number; at: Record<string, WebGLUniformLocation | null> };
 let shared: Gl | null | undefined;
 
 function open(): Gl | null {
-  const canvas = document.createElement("canvas");
-  const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: true });
+  const canvas = document.createElement("canvas"), gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: true });
   if (!gl) return null;
-  const make = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
-  const prog = gl.createProgram()!;
-  gl.attachShader(prog, make(gl.VERTEX_SHADER, "attribute vec2 p; varying vec2 vUv; void main() { vUv = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }"));
-  gl.attachShader(prog, make(gl.FRAGMENT_SHADER, FRAGMENT));
-  gl.linkProgram(prog);
+  const part = (kind: number, text: string) => { const s = gl.createShader(kind)!; gl.shaderSource(s, text); gl.compileShader(s); return s; }, prog = gl.createProgram()!;
+  gl.attachShader(prog, part(gl.VERTEX_SHADER, VERT)); gl.attachShader(prog, part(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
   gl.useProgram(prog);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const loc = gl.getAttribLocation(prog, "p");
-  gl.enableVertexAttribArray(loc);
-  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const p: number[] = [], i: number[] = [], n = NETZ + 1;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) p.push((x / NETZ) * 2 - 1, (y / NETZ) * 2 - 1);
+  for (let y = 0; y < NETZ; y++) for (let x = 0; x < NETZ; x++) { const k = y * n + x; i.push(k, k + 1, k + n, k + 1, k + n + 1, k + n); }
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(p), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(i), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, "a");
+  gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.CULL_FACE);
   const at: Gl["at"] = {};
-  for (const k of ["uC0", "uC1", "uC2", "uC3", "uTime", "uFlow", "uClock", "uLevel", "uIn", "uOut", "uSpin", "uBuild", "uPx", "uMorph", "uMilk", "uW"]) at[k] = gl.getUniformLocation(prog, k);
+  for (const k of ["t", "radius", "ruhe", "wechsel", "morph", "maus", "kraft", "nacht"]) at[k] = gl.getUniformLocation(prog, k);
   // Nimmt das System die Fläche weg (Handy im Hintergrund), beim nächsten Bild eine neue holen.
   canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); shared = undefined; });
-  return { gl, canvas, at };
+  return { gl, canvas, zahl: i.length, at };
 }
 
-/** Eine Kugel auf ihre Leinwand zeichnen. `false`: kein WebGL, dann bleibt der ruhige Verlauf darunter stehen. */
-export function paintOrb(to: CanvasRenderingContext2D, px: number, s: OrbSim, dark: boolean): boolean {
+/** Einen Nello auf seine Leinwand zeichnen (sie ist 1,3-mal so groß wie er). `false`: kein WebGL, dann bleibt der ruhige Verlauf darunter stehen. */
+export function paintOrb(to: CanvasRenderingContext2D, size: number, s: OrbSim, dark: boolean): boolean {
   if (shared === undefined) shared = open();
   if (!shared) return false;
-  const { gl, canvas, at } = shared;
+  const { gl, canvas, zahl, at } = shared, w = to.canvas.width, l = s.look(size, dark);
   // Nur wachsen: Größe ändern kostet mehr, als einen Ausschnitt zu zeichnen.
-  const full = px + 4; // zwei Punkte Luft rundum, damit beim Kopieren nichts von der Nachbarkugel mitkommt
-  if (canvas.width < full || canvas.height < full) canvas.width = canvas.height = full;
-  gl.viewport(2, 2, px, px);
-  gl.enable(gl.SCISSOR_TEST);
-  gl.scissor(0, 0, full, full);
-  gl.clearColor(0, 0, 0, 0);
-  gl.clear(gl.COLOR_BUFFER_BIT);
-  ORB_COLORS[dark ? "dark" : "light"].forEach((c, i) => gl.uniform3fv(at[`uC${i}`], rgb(c)));
-  const set = (k: string, v: number) => gl.uniform1f(at[k], v);
-  set("uTime", s.time); set("uFlow", s.flow); set("uClock", s.clock); set("uLevel", Math.max(0, s.level)); set("uIn", s.rin); set("uOut", s.rout); set("uSpin", s.spin); set("uBuild", s.build); set("uPx", px); set("uMorph", s.soft); set("uMilk", dark ? 0.26 : 0.42);
-  gl.uniform1fv(at.uW, s.w);
-  gl.drawArrays(gl.TRIANGLES, 0, 3);
-  to.clearRect(0, 0, to.canvas.width, to.canvas.height);
-  const k = 1 + 0.08 * Math.max(0, s.level) + 0.16 * s.kick, w = to.canvas.width, d = (w / 1.3) * k;
-  to.drawImage(canvas, 1, canvas.height - px - 3, px + 2, px + 2, (w - d) / 2, (w - d) / 2, d, d);
+  if (canvas.width < w || canvas.height < w) canvas.width = canvas.height = w;
+  gl.viewport(0, 0, w, w);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.uniform1f(at.t, l.t); gl.uniform1f(at.radius, Math.min(1, l.radius / 1.3)); gl.uniform1f(at.ruhe, l.ruhe); gl.uniform1f(at.wechsel, l.wechsel); gl.uniform1f(at.morph, l.morph);
+  gl.uniform1f(at.kraft, l.kraft); gl.uniform1f(at.nacht, l.nacht); gl.uniform3fv(at.maus, l.maus);
+  // Erst was hinten liegt, dann was vorne liegt: so stimmen die Falten.
+  for (const seite of [gl.FRONT, gl.BACK]) { gl.cullFace(seite); gl.drawElements(gl.TRIANGLES, zahl, gl.UNSIGNED_SHORT, 0); }
+  to.clearRect(0, 0, w, w);
+  to.drawImage(canvas, 0, canvas.height - w, w, w, 0, 0, w, w);
   return true;
 }

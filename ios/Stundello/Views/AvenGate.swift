@@ -122,49 +122,65 @@ extension View {
 
 
 /// Auf den Seiten steht, dass es auch per Sprechen oder mit einem Satz geht (Stefan, 30.12.2026, 22:05: „immer angezeigt werden,
-/// dass man das machen soll"). Ein Tipp öffnet Nello, der Beispielsatz steht schon im Feld.
+/// dass man das machen soll"). Eine schmale Kapsel in einer Zeile: Nello, „Sag" und ein Beispiel, das ab und zu wechselt (31.12.2026, 16:43:
+/// „besser einbauen, cleaner"; vorher ein grauer Kasten mit Überschrift, Satz und rundem Mikrofon). Ein Tipp öffnet Nello, das gezeigte
+/// Beispiel steht schon im Feld. Auf leeren Seiten gehört sie direkt unter den Satz (`EmptyState(say:)`).
 struct NelloHint: View {
-    let say: String
+    let say: [String]
+    @State private var at = 0
+    @Environment(\.accessibilityReduceMotion) private var still
+    init(say: String) { self.say = [say] }
+    init(say: [String]) { self.say = say }
+    private var line: String { say.isEmpty ? "" : say[at % say.count] }
+
     var body: some View {
-        Button { Haptics.tap(); AvenGate.shared.suggest(say) } label: {
-            HStack(spacing: 12) {
-                AvenIris(size: 30, mood: .idle, morphs: false).frame(width: 34, height: 34)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(T("Sag es Nello")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                    Text("„" + say + "“").font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 8)
-                Image(systemName: "mic.fill").font(.mark(15, .bold)).foregroundStyle(Palette.ink)
-                    .frame(width: 38, height: 38).background(Palette.ink.opacity(0.06), in: Circle())
+        NelloPill(symbol: "mic.fill", go: { AvenGate.shared.suggest(line) }) {
+            HStack(spacing: 5) {
+                Text(T("Sag")).fontWeight(.semibold).foregroundStyle(Palette.ink)
+                Text(line).foregroundStyle(Palette.soft).id(at)
+                    .transition(.asymmetric(insertion: .offset(y: 12).combined(with: .opacity), removal: .offset(y: -12).combined(with: .opacity)))
             }
-            .padding(.leading, 14).padding(.trailing, 10).padding(.vertical, 10)
-            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
-        .buttonStyle(PressStyle())
+        .accessibilityLabel(T("Sag es Nello") + ": " + line)
+        .task {
+            guard say.count > 1, !still else { return }
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(4))
+                if Task.isCancelled { return }
+                withAnimation(.spring(response: 0.5, dampingFraction: 0.9)) { at += 1 }
+            }
+        }
     }
 }
 
-/// Ruhige Taste mit Nellos Kugel für Wege, bei denen Nello mithilft: statt einer blauen Taste auf leeren Seiten
-/// (Stefan, 31.12.2026, 03:49: „hier auch Logik mit Nello drin statt blauem Button").
+/// Ruhige Taste mit Nello für Wege, bei denen Nello mithilft: statt einer blauen Taste auf leeren Seiten
+/// (Stefan, 31.12.2026, 03:49: „hier auch Logik mit Nello drin statt blauem Button"). Dieselbe Kapsel wie `NelloHint`.
 struct NelloKey: View {
     let title: String
     var symbol = "chevron.right"
     let go: () -> Void
+    var body: some View {
+        NelloPill(symbol: symbol, go: go) { Text(title).fontWeight(.semibold).foregroundStyle(Palette.ink) }
+    }
+}
 
+/// Die gemeinsame Form: so breit wie ihr Inhalt, mittig, eine Zeile.
+private struct NelloPill<Words: View>: View {
+    let symbol: String
+    let go: () -> Void
+    @ViewBuilder let words: () -> Words
     var body: some View {
         Button { Haptics.tap(); go() } label: {
-            HStack(spacing: 12) {
-                AvenIris(size: 30, mood: .idle, morphs: false).frame(width: 34, height: 34)
-                Text(title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
-                Spacer(minLength: 8)
-                Image(systemName: symbol).font(.mark(15, .bold)).foregroundStyle(Palette.ink)
-                    .frame(width: 38, height: 38).background(Palette.ink.opacity(0.06), in: Circle())
+            HStack(spacing: 10) {
+                AvenIris(size: 28, mood: .idle, morphs: false).frame(width: 28, height: 28)
+                words().font(.pt(16, .medium)).tracking(-0.2).lineLimit(1).minimumScaleFactor(0.8)
+                Image(systemName: symbol).font(.mark(14, .bold)).foregroundStyle(Palette.ink)
             }
-            .padding(.leading, 14).padding(.trailing, 10).padding(.vertical, 10)
-            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .padding(.leading, 10).padding(.trailing, 17).frame(minHeight: 46)
+            .background(Palette.fill, in: Capsule())
+            .clipShape(Capsule()).contentShape(Capsule())
         }
         .buttonStyle(PressStyle())
+        .frame(maxWidth: .infinity)
     }
 }

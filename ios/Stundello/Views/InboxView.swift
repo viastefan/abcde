@@ -198,7 +198,7 @@ struct InboxView: View {
                     }
                     .fixedSize()
                 }
-                if let body = item.body, !body.isEmpty {
+                if let body = item.shownBody, !body.isEmpty {
                     Text(body).font(.pt(15, .medium)).foregroundStyle(Palette.soft).multilineTextAlignment(.leading).lineLimit(3)
                 }
                 // Antworten geht direkt von hier, an die Person, um die es geht (Stefan, 26.12.2026, 22:52).

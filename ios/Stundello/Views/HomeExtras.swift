@@ -343,7 +343,7 @@ struct NewsStrip: View {
             }
             else {
                 let t = tone(n)
-                row(icon: t == .urgent ? nil : InboxView.icon(n.kind), symbol: symbol(t), tint: color(t), title: n.title ?? T("Nachricht"), text: n.body, urgent: t == .urgent, mark: NoteMark.of(n)) { dismiss(n) }
+                row(icon: t == .urgent ? nil : InboxView.icon(n.kind), symbol: symbol(t), tint: color(t), title: n.title ?? T("Nachricht"), text: n.shownBody, urgent: t == .urgent, mark: NoteMark.of(n)) { dismiss(n) }
             }
         }
         .buttonStyle(PressStyle())

@@ -4,10 +4,9 @@ import { useEffect, useRef } from "react";
 import { OrbSim, paintOrb, type OrbMode } from "@/lib/orb";
 
 /**
- * Nello: eine Kugel aus flüssigem Glas (Stefan, 26.12.2026, 22:25: „nimm statt Aven mit Gitter für Stundello diese Orb her"). Ersetzt die
- * Punktkugel überall, in der App und auf der Website. Die Rechnung steht in lib/orb.ts, dieselbe auf iPhone und Android (`NelloOrb`).
- * Was Nello tut, sieht man am Licht: Zuhören zieht Ringe nach innen, Denken dreht zwei Arme, Suchen schickt einen Lichtpunkt umher,
- * Erstellen wickelt Linien auf, Sprechen drückt Wellen nach außen.
+ * Nello: blaue Seide, die sich in einem unsichtbaren Ball faltet, dieselbe wie auf der Website (Stefan, 31.12.2026, 14:58). Die Rechnung steht
+ * in lib/orb.ts, dieselbe auf iPhone und Android (`NelloOrb`). Was Nello tut, sieht man am Stoff: Zuhören schlägt Wellen, Denken faltet frei,
+ * beim Suchen wandert eine Delle, beim Erstellen läuft eine Falte hindurch, Sprechen atmet im Takt.
  */
 export type IrisState = "idle" | "calm" | "thinking" | "analyzing" | "reasoning" | "generating" | "speaking" | "listening" | "complete";
 /** Früher der Farbton der Punkte. Die Kugel hat überall dieselben Farben; die Angabe darf stehen bleiben. */
@@ -63,7 +62,7 @@ export default function Iris({
     canvas.width = canvas.height = Math.round(px * 1.3);
     const sim = new OrbSim(MODE[now.current.state]);
     const dark = () => document.documentElement.classList.contains("dark");
-    const draw = () => { if (paintOrb(ctx, px, sim, dark())) wrap.classList.add("is-on"); };
+    const draw = () => { if (paintOrb(ctx, size, sim, dark())) wrap.classList.add("is-on"); };
     const seen = new MutationObserver(draw);
     seen.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     redraw.current = () => { sim.still(MODE[now.current.state], now.current.state === "complete"); draw(); };

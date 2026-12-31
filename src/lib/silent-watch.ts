@@ -108,7 +108,7 @@ export async function silentWatch(date = new Date()): Promise<{ noshow: number; 
         }
         const leads = (await leadsOf(company)).filter((m) => m !== user.email.toLowerCase());
         for (const lead of leads) {
-          await notifyUser({ userEmail: lead, companyId: company.id, kind: "shift.start", title: `${user.name} hat noch nicht begonnen`, body: `${where ? `${where}, ` : ""}geplant ab ${hit.entry.startTime} Uhr. Seit ${hit.lateMin} Minuten ohne Start.`, ref });
+          await notifyUser({ userEmail: lead, companyId: company.id, kind: "shift.start", title: `${user.name} hat noch nicht begonnen`, body: `${where ? `${where}, ` : ""}geplant ab ${hit.entry.startTime} Uhr.`, ref });
         }
         if (leads.length) out.noshow += 1;
       } else {

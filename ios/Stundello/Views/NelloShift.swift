@@ -58,6 +58,7 @@ struct NelloShiftCard: View {
     @EnvironmentObject private var state: AppState
     @State private var chosen: String?
     @State private var asking = false
+    @State private var startWith: Bool?
     @State private var ending: Shift?
     @State private var worked: String?
 
@@ -72,12 +73,8 @@ struct NelloShiftCard: View {
         }
         .animation(.schifta, value: state.activeShift?.id)
         .animation(.schifta, value: chosen)
-        .alert(T("Live-Standort einschalten?"), isPresented: $asking) {
-            Button(T("Einschalten und starten")) { begin(live: true) }
-            Button(T("Ohne Live-Standort starten")) { begin(live: false) }
-            Button(T("Abbrechen"), role: .cancel) {}
-        } message: {
-            Text(T("%@. Deine Zeit läuft ab jetzt.", site ?? "") + "\n" + T("Geteilt wird nur während der Schicht und nur, solange die App offen ist."))
+        .sheet(isPresented: $asking, onDismiss: { if let live = startWith { startWith = nil; begin(live: live) } }) {
+            StartSheet(site: site ?? "") { startWith = $0 }.environmentObject(state)
         }
         .sheet(item: $ending) { s in
             EndShiftSheet(shift: s) { reason in
