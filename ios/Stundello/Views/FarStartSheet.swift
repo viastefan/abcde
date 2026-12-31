@@ -224,7 +224,7 @@ struct FarStartSheet: View {
             .frame(width: 52, height: 52).background(Spark.blue.opacity(0.14), in: RoundedRectangle(cornerRadius: 17, style: .continuous))
         VStack(alignment: .leading, spacing: 4) {
             Text(T("Schalte den Standort ein.")).sheetTitle()
-            Text(T("Die Schicht startet nur am Objekt. Erfasst wird beim Start nur dieser eine Punkt, danach nichts mehr.")).font(Typo.body).foregroundStyle(Palette.soft)
+            Text(T("Die Schicht startet nur am Objekt.")).font(Typo.body).foregroundStyle(Palette.soft)
                 .fixedSize(horizontal: false, vertical: true)
         }
         if state.location.isAllowed {

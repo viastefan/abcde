@@ -209,6 +209,8 @@ struct ShiftApproval: Decodable, Equatable {
     var comment: String?
 }
 
+struct ShiftStampRef: Decodable { var id: String }
+
 struct Shift: Decodable, Identifiable, Equatable {
     var id: String
     /// "running" | "paused" | "done"
@@ -225,6 +227,8 @@ struct Shift: Decodable, Identifiable, Equatable {
     var earlyReason: String?
     var lateEntry: Bool?
     var offline: Bool?
+    /// Tipps mit eigener Kennung, die der Server schon kennt (OfflineStamps.swift).
+    var stamps: LossyList<ShiftStampRef>?
 
     static func == (lhs: Shift, rhs: Shift) -> Bool {
         lhs.id == rhs.id && lhs.status == rhs.status && lhs.startAt == rhs.startAt && lhs.endAt == rhs.endAt
@@ -290,6 +294,13 @@ struct StartRefusal: Decodable {
     var limitM: Double?
     var lead: Bool?
     var date: String?
+
+    static func read(_ data: Data, _ http: HTTPURLResponse) -> StartRefusal? {
+        guard http.statusCode == 409 else { return nil }
+        return try? JSONDecoder().decode(StartRefusal.self, from: data)
+    }
+    /// Zu weit weg oder ohne Standort: ein frischer Punkt kann das ändern.
+    var asksForPoint: Bool { reason == "too-far" || reason == "need-location" }
 }
 
 /// Was `FarStartSheet` zeigt: „too-far", „need-location" oder „not-today".

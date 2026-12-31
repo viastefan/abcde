@@ -733,6 +733,7 @@ struct TodayContainer: View {
         .background {
             Color.clear.cardGround(40)
         }
+        if !state.waiting.isEmpty { WaitingRow().transition(.opacity) }
         ForEach(rowsBelow) { e in row(e, status(e)) }
         ForEach(freshBelow) { freshRow($0) }
         }

@@ -109,7 +109,12 @@ struct NelloShiftCard: View {
     private var ready: some View {
         VStack(alignment: .leading, spacing: 16) {
             head(site ?? "", plan.map { T("Heute geplant, %@", $0.timeRange) } ?? T("Heute nicht geplant"))
-            BigButton(title: T("Schicht starten"), busy: state.busyShift) { Haptics.firm(); asking = true }
+            // Dieselbe Regel wie auf „Heute": eine Kraft startet frühestens zehn Minuten vorher.
+            if let why = state.tooEarly(site) {
+                Text(why).font(.pt(15, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+            } else {
+                BigButton(title: T("Schicht starten"), busy: state.busyShift) { Haptics.firm(); asking = true }
+            }
         }
         .padding(16).cardGround(26).environment(\.onCard, true)
     }

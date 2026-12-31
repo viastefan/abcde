@@ -740,6 +740,8 @@ export type StoryMoment = {
   at: string; // ISO
 };
 
+export type ShiftStamp = { id: string; kind: "start" | "pause" | "resume" | "stop"; at: string; late?: string };
+
 export type Shift = {
   id: string;
   userEmail: string;
@@ -798,6 +800,11 @@ export type Shift = {
    * angezeigt, nie versteckt.
    */
   offline?: boolean;
+  /**
+   * Tipps mit eigener Kennung vom Gerät (lib/shift-offline): derselbe Tipp zählt nie zweimal, auch wenn die
+   * Antwort verloren ging. `late` = Zeitpunkt, zu dem er nachgereicht wurde.
+   */
+  stamps?: ShiftStamp[];
   /** Schicht-Abschluss der Arbeitskraft (Zustand + optionaler Kurztext). */
   closeout?: ShiftCloseout;
   /** Grund, wenn die Schicht viel früher als geplant endete: fertig | abgebrochen | abgeloest | anderes. */

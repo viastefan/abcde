@@ -6,6 +6,8 @@ struct EndCeremony: Equatable, Identifiable {
     var duration: String
     var place: String?
     var done = false
+    /// Ohne Netz beendet: liegt auf dem iPhone und geht raus, sobald es geht.
+    var offline = false
     var seal: ProtocolSeal? = nil
     /// Verdienst dieser Schicht, sobald der Server ihn aus dem vereinbarten Stundenlohn gerechnet hat.
     var wage: Double? = nil
@@ -94,10 +96,10 @@ struct ShiftEndOverlay: View {
 
     private var proof: some View {
         HStack(alignment: .top, spacing: 14) {
-            Image(systemName: "checkmark.shield.fill").font(.mark(26, .semibold)).foregroundStyle(Palette.calm).frame(width: 46)
+            Image(systemName: ceremony.offline ? "iphone" : "checkmark.shield.fill").font(.mark(26, .semibold)).foregroundStyle(Palette.calm).frame(width: 46)
             VStack(alignment: .leading, spacing: 3) {
-                Text(T("Im Protokoll gesichert")).font(.pt(17, .bold)).foregroundStyle(Palette.ink)
-                Text(T("Zeiten, Pausen und Ort sind festgeschrieben. Jede spätere Änderung bleibt sichtbar."))
+                Text(ceremony.offline ? T("Auf dem iPhone gesichert") : T("Im Protokoll gesichert")).font(.pt(17, .bold)).foregroundStyle(Palette.ink)
+                Text(ceremony.offline ? T("Geht raus, sobald du wieder Netz hast.") : T("Zeiten, Pausen und Ort sind festgeschrieben. Jede spätere Änderung bleibt sichtbar."))
                     .font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
                 if let s = ceremony.seal {
                     HStack(spacing: 12) {

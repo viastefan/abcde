@@ -99,6 +99,15 @@ final class AppState: ObservableObject {
     @Published var signFirst = false
     /// „Heute außer Plan hier arbeiten": dieses Objekt darf heute ohne den geplanten Einsatz starten.
     var unplannedOK: String?
+    /// Tipps ohne Netz, die noch zum Server müssen (OfflineStamps.swift). Die Schicht steht trotzdem schon richtig da.
+    @Published private(set) var waiting: [OfflineStamp] = []
+    /// Gerade geht etwas davon raus.
+    @Published private(set) var sending = false
+    /// Gemerkter Start → Schicht auf dem Server, sobald er angekommen ist.
+    private var born: [String: String] = [:]
+    private var retry: Task<Void, Never>?
+    private let net = NetWatch()
+    private var online = true
     /// Gilt die Standort-Pflicht für mich? Die Firma verlangt ihn beim Start von Angestellten (Stefan, 22.12.2026).
     var mustLocate: Bool { !isDemo && (company?.company?.mustLocate ?? false) }
 
@@ -193,6 +202,7 @@ final class AppState: ObservableObject {
             await firm
             if let user = res.user {
                 me = user
+                if waiting.isEmpty { openWaiting() }
                 if phase != .signedIn {
                     phase = .signedIn
                 }
@@ -213,7 +223,8 @@ final class AppState: ObservableObject {
 
     private func loadCached() {
         company = api.cached(CompanyResponse.self, key: "company")
-        shifts = api.cached(ShiftsResponse.self, key: "shifts")?.shifts?.items ?? []
+        openWaiting()
+        shifts = OfflineStamp.merge(api.cached(ShiftsResponse.self, key: "shifts")?.shifts?.items ?? [], waiting)
         tasks = api.cached(TasksResponse.self, key: "tasks")?.tasks?.items ?? []
         schedule = api.cached(ScheduleResponse.self, key: "schedule")?.entries?.items ?? []
     }
@@ -224,6 +235,10 @@ final class AppState: ObservableObject {
         Push.shared.forget()
         setDemo(false)
         me = nil
+        // Was noch wartet, bleibt für dieses Konto auf dem iPhone liegen.
+        retry?.cancel()
+        waiting = []
+        born = [:]
         working = [:]
         PictureStore.clear()
         company = nil
@@ -290,6 +305,7 @@ final class AppState: ObservableObject {
         setDemo(demo)
         me = user
         notice = nil
+        openWaiting()
         await refreshCompany()
         phase = .signedIn
         await refreshAll()
@@ -369,6 +385,8 @@ final class AppState: ObservableObject {
     // MARK: Laden
 
     func refreshAll() async {
+        // Zuerst das, was ohne Netz getippt wurde: sonst zeigt der Server noch den alten Stand.
+        await sendWaiting()
         async let a: Void = refreshCompany()
         async let b: Void = refreshShifts()
         async let c: Void = refreshTasks()
@@ -398,7 +416,7 @@ final class AppState: ObservableObject {
                 let res: ShiftsResponse = try await api.get("api/shifts", cacheKey: "shifts")
                 // Eine Antwort, die vor einem Tipp losging, darf ihn nicht wieder rückgängig machen.
                 guard before == shiftVersion || attempt == 2 else { continue }
-                let fresh = res.shifts?.items ?? []
+                let fresh = OfflineStamp.merge(res.shifts?.items ?? [], waiting)
                 if fresh != shifts { shifts = fresh }
                 return
             }
@@ -466,8 +484,9 @@ final class AppState: ObservableObject {
     /// Schicht starten: `POST /api/shifts` mit Objekt und, falls erlaubt, Standort.
     /// Sagt der Server „zu weit weg" oder „kein Standort", wird einmal frisch gemessen und noch einmal gefragt.
     /// Bleibt es dabei, geht das Blatt `FarStartSheet` auf. `far`: eigener Grund der Leitung.
-    func startShift(label: String?, far: [String: Any]? = nil, fresh: Bool = false) async {
-        guard !busyShift || fresh else { return }
+    /// Ohne Netz läuft die Schicht sofort auf dem iPhone los und wird mit dieser Uhrzeit nachgereicht.
+    func startShift(label: String?, far: [String: Any]? = nil) async {
+        guard !busyShift else { return }
         // Ohne ein einziges Objekt gibt es nichts zu starten.
         if needsFirstSite {
             if lens == .admin { noteTarget = .site } else { notice = T("Deine Leitung legt zuerst ein Objekt an.") }
@@ -485,30 +504,38 @@ final class AppState: ObservableObject {
         }
         busyShift = true
         defer { busyShift = false }
-        // Sofort laufen lassen, der Server bestätigt gleich danach. Beim zweiten Anlauf nicht: da hat er schon einmal Nein gesagt.
-        if !fresh {
-            let temp = Shift(id: "pending-start", status: "running", startAt: ISODate.string(Date()), label: label)
-            Haptics.start()
-            upsert(temp)
+        // Sofort laufen lassen, der Server bestätigt gleich danach.
+        let tapped = Date(), stamp = UUID().uuidString
+        Haptics.start()
+        upsert(Shift(id: "pending-start", status: "running", startAt: ISODate.string(tapped), label: label))
+        let geo = await location.currentPoint()
+        // Wartet noch etwas aus dem letzten Funkloch, geht das zuerst raus. Die Reihenfolge bleibt.
+        if !waiting.isEmpty { await sendWaiting() }
+        if !waiting.isEmpty {
+            startLater(stamp, tapped, label, geo)
+            return
         }
-        let geo = await location.currentPoint(fresh: fresh)
-        var body: [String: Any] = [:]
+        var body: [String: Any] = ["stampId": stamp]
         if let label, !label.isEmpty { body["label"] = label }
         if let geo { body["geo"] = geo }
         if let far { body["far"] = far }
         do {
-            let (data, http) = try await api.raw("POST", "api/shifts", body: body, accept: [409])
-            shiftVersion += 1
-            shifts.removeAll { $0.id == "pending-start" }
+            var (data, http) = try await api.raw("POST", "api/shifts", body: body, timeout: 15, accept: [409])
+            var no = StartRefusal.read(data, http)
+            if no?.asksForPoint == true, location.isAllowed {
+                // Der gemerkte Punkt kann alt sein: einmal frisch messen und noch einmal fragen. Klappt das nicht, gilt die erste Antwort.
+                if let better = await location.currentPoint(fresh: true) { body["geo"] = better }
+                if let again = try? await api.raw("POST", "api/shifts", body: body, timeout: 15, accept: [409]) {
+                    data = again.0
+                    http = again.1
+                    no = StartRefusal.read(data, http)
+                }
+            }
+            dropPending()
             if http.statusCode == 409 {
-                let no = try? JSONDecoder().decode(StartRefusal.self, from: data)
-                if let no, let reason = no.reason, reason == "too-far" || reason == "need-location" {
-                    if !fresh, location.isAllowed {
-                        await startShift(label: label, far: far, fresh: true)
-                        return
-                    }
+                if let no, no.asksForPoint {
                     Haptics.notify(.warning)
-                    farStart = FarStart(reason: reason, label: label ?? "", site: no.site, distanceM: no.distanceM, limitM: no.limitM, lead: no.lead ?? false)
+                    farStart = FarStart(reason: no.reason ?? "", label: label ?? "", site: no.site, distanceM: no.distanceM, limitM: no.limitM, lead: no.lead ?? false)
                     return
                 }
                 if no?.reason == "unterschrift" {
@@ -523,26 +550,114 @@ final class AppState: ObservableObject {
             unplannedOK = nil
             ArrivalNote.cancel()
         } catch {
-            shiftVersion += 1
-            shifts.removeAll { $0.id == "pending-start" }
-            // Kurzer Aussetzer im Netz: einmal leise neu versuchen, bevor ein Fehler-Blatt aufgeht (Stefan, 31.12.2026, 01:02).
-            if case APIError.transport = error, !fresh {
-                try? await Task.sleep(nanoseconds: 900_000_000)
-                await startShift(label: label, far: far, fresh: true)
+            if OfflineStamp.later(error) {
+                startLater(stamp, tapped, label, geo)
                 return
             }
-            // Ohne Netz nicht noch einmal warten: gleich sagen, dass es nicht ging.
-            if case APIError.transport = error { Task { await refreshShifts() } } else { await refreshShifts() }
+            dropPending()
+            await refreshShifts()
             // Läuft schon eine Schicht (doppelt getippt, anderes Gerät): einfach zeigen, nicht meckern.
             if activeShift == nil { trouble(error, T("Schicht starten")) { [weak self] in Task { await self?.startShift(label: label) } } }
         }
     }
 
+    private func dropPending() {
+        shiftVersion += 1
+        shifts.removeAll { $0.id == "pending-start" }
+    }
+
+    // MARK: Ohne Netz
+
+    private func startLater(_ stamp: String, _ at: Date, _ label: String?, _ geo: [String: Any]?) {
+        dropPending()
+        farStart = nil
+        unplannedOK = nil
+        ArrivalNote.cancel()
+        keep(OfflineStamp(id: stamp, kind: "start", at: at, label: label, geo: geo))
+    }
+
+    /// Den gemerkten Stand dieses Kontos aufmachen und auf Netz achten.
+    private func openWaiting() {
+        waiting = OfflineBox.load(me?.email)
+        net.start { [weak self] up in self?.netChanged(up) }
+        if !waiting.isEmpty { retryLater() }
+    }
+
+    private func netChanged(_ up: Bool) {
+        let back = up && !online
+        online = up
+        if back, !waiting.isEmpty { Task { await sendWaiting() } }
+    }
+
+    private func keep(_ stamp: OfflineStamp) {
+        waiting.append(stamp)
+        OfflineBox.save(waiting, for: me?.email)
+        shiftVersion += 1
+        shifts = OfflineStamp.merge(shifts, [stamp])
+        retryLater()
+    }
+
+    /// Nach ein paar Sekunden noch einmal (kurzer Aussetzer), danach höchstens einmal je Minute und nur mit Netz.
+    private func retryLater() {
+        retry?.cancel()
+        retry = Task { [weak self] in
+            var pause: UInt64 = 4
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: pause * 1_000_000_000)
+                guard !Task.isCancelled, let self, !self.waiting.isEmpty else { return }
+                if self.online { await self.sendWaiting() }
+                pause = 60
+            }
+        }
+    }
+
+    /// Alles Gemerkte der Reihe nach zum Server: `POST /api/shifts/offline`. Doppelt schicken schadet nie.
+    func sendWaiting() async {
+        guard !sending, !waiting.isEmpty, phase == .signedIn, let mail = me?.email else { return }
+        sending = true
+        defer { sending = false }
+        let body: [String: Any] = ["sentAt": ISODate.string(Date()), "stamps": waiting.prefix(50).map(\.body)]
+        guard let (data, _) = try? await api.raw("POST", "api/shifts/offline", body: body, timeout: 20),
+              let reply = try? JSONDecoder().decode(OfflineReply.self, from: data), me?.email == mail else { return }
+        let done = reply.results?.items ?? []
+        guard !done.isEmpty else { return }
+        let sent = waiting
+        for r in done { if let id = r.shiftId, sent.contains(where: { $0.id == r.id && $0.kind == "start" }) { born[r.id] = id } }
+        var rest = sent.filter { w in !done.contains { $0.id == w.id } }
+        for i in rest.indices { if let start = rest[i].startId, let id = born[start] { rest[i].shiftId = id; rest[i].startId = nil } }
+        waiting = rest
+        OfflineBox.save(rest, for: mail)
+        // Der Stand vom Server gilt, was noch wartet, liegt weiter darüber. Ein Start, der gerade läuft, bleibt stehen.
+        shiftVersion += 1
+        let pending = shifts.filter { $0.id == "pending-start" }
+        shifts = pending + OfflineStamp.merge(reply.shifts?.items ?? [], rest)
+        ResponseCache.write(data, key: "shifts")
+        if let no = done.first(where: { $0.status == "refused" }) { refused(no, sent.first { $0.id == no.id }) }
+    }
+
+    /// Der Server konnte etwas nicht eintragen: sagen, was, und den Weg zeigen. Nie still verwerfen.
+    private func refused(_ no: OfflineReply.Item, _ stamp: OfflineStamp?) {
+        Haptics.notify(.warning)
+        if stamp?.kind == "start", no.reason == "too-far" || no.reason == "need-location" {
+            farStart = FarStart(reason: no.reason ?? "", label: stamp?.label ?? "", site: no.site, distanceM: no.distanceM, limitM: no.limitM, lead: no.lead ?? false)
+        } else if stamp?.kind == "start", no.reason == "unterschrift" {
+            signFirst = true
+        } else {
+            notice = no.error ?? T("Das ließ sich nicht eintragen. Bitte trag die Zeit nach.")
+        }
+    }
+
+    /// App geht zu, während noch etwas wartet: das System schickt es, sobald es Netz gibt.
+    func handOver() {
+        guard phase == .signedIn, !waiting.isEmpty else { return }
+        OfflineCourier.hand(waiting, baseURL: api.baseURL)
+    }
+
     /// Pause/Weiter sofort anzeigen, bevor der Server antwortet.
-    private func optimistic(_ action: String, _ shift: Shift) -> Shift {
+    private func optimistic(_ action: String, _ shift: Shift, _ at: Date) -> Shift {
         var copy = shift
         var items = copy.breaks?.items ?? []
-        let now = ISODate.string(Date())
+        let now = ISODate.string(at)
         if action == "pause" {
             items.append(Period(id: "pending-break", startAt: now, endAt: nil))
             copy.status = "paused"
@@ -568,6 +683,12 @@ final class AppState: ObservableObject {
         var copy = shift
         copy.label = name
         upsert(copy)
+        // Ohne Netz begonnen: dann ändert sich nur der gemerkte Start.
+        if let i = waiting.firstIndex(where: { $0.kind == "start" && $0.id == shift.localStart }) {
+            waiting[i].label = name
+            OfflineBox.save(waiting, for: me?.email)
+            return
+        }
         do {
             let res: ShiftResponse = try await api.request("PATCH", "api/shifts", body: ["id": shift.id, "action": "edit", "label": name])
             if let updated = res.shift { upsert(updated) }
@@ -593,34 +714,73 @@ final class AppState: ObservableObject {
         guard !busyShift else { return }
         busyShift = true
         defer { busyShift = false }
+        let tapped = Date(), stamp = UUID().uuidString
+        // Ohne Netz begonnen und inzwischen angekommen: ab jetzt gilt die Kennung vom Server.
+        var shift = shift
+        if let start = shift.localStart, let id = born[start] { shift.id = id }
         if action == "stop" {
-            endCeremony = EndCeremony(satz: EndPhrases.next(), duration: Fmt.duration(ms: shift.netMs()), place: shift.label)
+            endCeremony = EndCeremony(satz: EndPhrases.next(), duration: Fmt.duration(ms: shift.netMs(now: tapped)), place: shift.label)
         }
-        if action == "pause" || action == "resume" { upsert(optimistic(action, shift)) }
-        var body: [String: Any] = ["id": shift.id, "action": action]
+        if action == "pause" || action == "resume" { upsert(optimistic(action, shift, tapped)) }
+        let geo = action == "stop" ? await location.currentPoint() : nil
+        // Wartet noch etwas, geht das zuerst raus. Die Reihenfolge bleibt.
+        if !waiting.isEmpty { await sendWaiting() }
+        if let start = shift.localStart, let id = born[start] { shift.id = id }
+        if !waiting.isEmpty {
+            let start = shift.localStart
+            actLater(OfflineStamp(id: stamp, kind: action, at: tapped, geo: geo, shiftId: start == nil ? shift.id : nil, startId: start, earlyReason: earlyReason))
+            return
+        }
+        guard !shift.isLocal else {
+            // Den Start hat der Server gerade abgelehnt: die Meldung dazu steht schon da.
+            if action == "stop" { endCeremony = nil }
+            await refreshShifts()
+            return
+        }
+        let known = shift.id, before = shift
+        var body: [String: Any] = ["id": known, "action": action, "stampId": stamp]
         if let earlyReason { body["earlyReason"] = earlyReason }
-        if action == "stop", let geo = await location.currentPoint() {
-            body["geo"] = geo
-        }
+        if let geo { body["geo"] = geo }
         do {
-            let res: ShiftResponse = try await api.request("PATCH", "api/shifts", body: body)
+            let (data, _) = try await api.raw("PATCH", "api/shifts", body: body, timeout: 15)
+            guard let res = try? JSONDecoder().decode(ShiftResponse.self, from: data) else { throw APIError.unreadable }
             if let updated = res.shift { upsert(updated) }
             if action == "stop" {
                 endCeremony?.seal = res.seal; endCeremony?.done = true
                 // Steht der Stundenlohn fest, rechnet der Server den Verdienst dieser Schicht aus.
                 Task {
-                    let day = Fmt.dayKey(shift.startDate ?? Date())
-                    if let r: DayRowsResponse = try? await api.get("api/timesheet", query: ["day": day, "mine": "1"]), let w = r.rows?.items.first(where: { $0.id == shift.id })?.wage, w > 0 { endCeremony?.wage = w }
+                    let day = Fmt.dayKey(before.startDate ?? Date())
+                    if let r: DayRowsResponse = try? await api.get("api/timesheet", query: ["day": day, "mine": "1"]), let w = r.rows?.items.first(where: { $0.id == known })?.wage, w > 0 { endCeremony?.wage = w }
                 }
             }
         } catch {
+            if OfflineStamp.later(error) {
+                actLater(OfflineStamp(id: stamp, kind: action, at: tapped, geo: geo, shiftId: known, earlyReason: earlyReason))
+                return
+            }
             if action == "stop" { endCeremony = nil }
-            upsert(shift)
-            if case APIError.transport = error { Task { await refreshShifts() } } else { await refreshShifts() }
+            upsert(before)
+            await refreshShifts()
             // Auf einem anderen Gerät schon erledigt: der echte Stand steht jetzt da.
-            guard let now = shifts.first(where: { $0.id == shift.id }), now.isActive, now.status == shift.status else { return }
+            guard let now = shifts.first(where: { $0.id == known }), now.isActive, now.status == before.status else { return }
             trouble(error, action == "stop" ? T("Schicht beenden") : T("Pause")) { [weak self] in Task { await self?.shiftAction(action, shift: now, earlyReason: earlyReason) } }
         }
+    }
+
+    /// Pause, Weiter oder Ende ohne Netz: merken, die Schicht steht trotzdem richtig da.
+    private func actLater(_ stamp: OfflineStamp) {
+        // Die Anzeige trägt die Pause schon. Erst zurück auf den Stand davor, dann einmal sauber eintragen.
+        let target = stamp.target
+        if let i = shifts.firstIndex(where: { $0.id == target }) {
+            if stamp.kind == "pause" {
+                shifts[i].breaks?.items.removeAll { $0.id == "pending-break" }
+                shifts[i].status = "running"
+            } else if stamp.kind == "resume" {
+                shifts[i].status = "paused"
+            }
+        }
+        keep(stamp)
+        if stamp.kind == "stop" { endCeremony?.offline = true; endCeremony?.done = true }
     }
 
     // MARK: Live

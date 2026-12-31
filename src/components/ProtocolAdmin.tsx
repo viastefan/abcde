@@ -51,6 +51,7 @@ const KIND_LABEL: Record<string, string> = {
   "shift.sign": "Kunden-Unterschrift",
   "shift.signEmployee": "Arbeitsschein",
   "shift.edit": "Änderung",
+  "shift.late": "Nachgereicht",
   "shift.delete": "Löschung",
   "time.decide": "Freigabe",
   "mcp.call": "KI-Aktion",
