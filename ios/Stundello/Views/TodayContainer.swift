@@ -336,10 +336,22 @@ struct TodayContainer: View {
                     // Leitung, freigegeben oder noch offen. Bei der Leitung selbst steht nichts, ihre Zeit braucht keine Freigabe.
                     if !isLead, let s = standing { s }
                     // Abschließen: die Karte wird für heute zu einer ruhigen Zeile (Stefan, 30.12.2026, 20:08: „wegklicken oder abschließen, dezenter").
-                    Button { Haptics.tap(); withAnimation(.schifta) { closedDay = Self.dayKey } } label: {
-                        Text(T("Abschließen")).font(.pt(15, .semibold)).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                    // Daneben das Protokoll der letzten Schicht als PDF (Stefan, 31.12.2026, 02:39: „nach jeder Schicht auch zu downloaden").
+                    HStack(spacing: 8) {
+                        if let last = list.max(by: { ($0.endAt ?? "") < ($1.endAt ?? "") }) {
+                            ProtocolKey(id: last.id, day: String(last.startAt.prefix(10))) { busy in
+                                HStack(spacing: 7) {
+                                    if busy { ProgressView().tint(Palette.ink) } else { Image(systemName: "arrow.down.doc").font(.mark(14, .semibold)) }
+                                    Text(T("Protokoll")).font(.pt(15, .semibold))
+                                }
+                                .foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 44).background(Palette.wellKey, in: Capsule()).contentShape(Capsule())
+                            }
+                        }
+                        Button { Haptics.tap(); withAnimation(.schifta) { closedDay = Self.dayKey } } label: {
+                            Text(T("Abschließen")).font(.pt(15, .semibold)).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 44).background(Palette.wellKey, in: Capsule()).contentShape(Capsule())
+                        }
+                        .buttonStyle(PressStyle()).accessibilityHint(T("Blendet die Karte für heute aus. Ein Tipp holt sie zurück."))
                     }
-                    .buttonStyle(PressStyle()).accessibilityHint(T("Blendet die Karte für heute aus. Ein Tipp holt sie zurück."))
                 }
             }
             .padding(.horizontal, 14).padding(.top, 22).padding(.bottom, 14)

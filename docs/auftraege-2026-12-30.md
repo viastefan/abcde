@@ -39,7 +39,7 @@ Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen
 - [ ] B4 „Zeiten freigeben", „Lohn und Zeiten", „Team live" (Karte leer) schöner und passender (29.12. 22:19–22:21). Thema Stunden besser beleuchten (16:51).
 
 ## C. Schicht: Ende, Erinnerung, Nachgespräch (29.12. 00:15–00:17)
-- [ ] C1 10 Minuten vor geplantem Ende erinnern, jedes Mal mit einem passenden Spruch aus einer großen Sammlung.
+- [x] C1 10 Minuten vor geplantem Ende erinnern, jedes Mal mit einem passenden Spruch aus einer großen Sammlung. → gebaut 31.12. (Mitteilung zehn Minuten vor dem Ende, 14 Sätze, eigener Schalter).
 - [ ] C2 Nach der Schicht jederzeit bewerten, mit Notizen und Auffälligkeiten. „Mit Nello besprechen": Nello kennt die Schicht schon und fragt nach.
 - [ ] C3 Früher aufhören als geplant: Nello fragt nach, immer mit fertigen Antworten zum Antippen.
 - [ ] C4 Fertig-Bildschirm ist langweilig. Die Kugel soll eingebettet sein, sich verformen und zum Haken werden. „Protokoll wird gesichert" hängt manchmal oder dauert zu lange.
@@ -48,7 +48,7 @@ Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen
 ## D. Nello
 - [ ] D1 Mit Sprache steuern: Kugel antippen, „ich starte jetzt hier in …", daraus wird ein Chat mit Schicht-Karte, live gestartet, manchmal mit Rückfrage, immer mit Freigabe oder auf „automatisch" gestellt (28.12. 15:45).
 - [ ] D2 Für jedes Konto eigenes Gedächtnis und Verlauf, alle Szenarien üben.
-- [ ] D3 Beim ersten Mal fragen „Darf Nello mitdenken?" direkt im Chat, nicht erst in den Einstellungen suchen lassen (29.12. 16:43).
+- [x] D3 Beim ersten Mal fragen „Darf Nello mitdenken?" direkt im Chat, nicht erst in den Einstellungen suchen lassen (29.12. 16:43). → steht im Code: die Karte „Darf Nello mitdenken?" kommt im Gespräch (`AvenConsentCard` in `AvenAsk`).
 - [ ] D4 Fragt jemand, ob Claude oder Anthropic dahintersteckt: darauf keine Antwort. Antworten mit Karten und Bildern, Chat groß ausbauen (29.12. 16:44).
 - [ ] D5 Putzmittel und Geräte von Nello ausfüllen lassen: schreiben, sprechen oder Foto (29.12. 22:13).
 - [ ] D6 Nello erkennt aus der Eingabe Objekt, Aufgabe, Person und Dringlichkeit und schreibt es klar und verständlich auf. Aufgaben an Mitglieder zuteilen (29.12. 22:17).
@@ -69,9 +69,9 @@ Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen
 - [ ] E8 Im Dunkeln sind die Zeichen nicht schön dunkel eingebettet (29.12. 16:37).
 - [ ] E9 Neu angelegte Objekte: „Neu angelegt" in die Karte, orange markiert, nur kurze Zeit (29.12. 16:46).
 - [ ] E10 Blatt „Das steckt in Ultra" viel besser bauen (29.12. 18:31).
-- [ ] E11 Abwesenheiten: warum 20 Tage Urlaub? Ohne Eintrag „Keine Abwesenheit" zeigen, ausbauen (29.12. 18:41).
+- [x] E11 Abwesenheiten: warum 20 Tage Urlaub? Ohne Eintrag „Keine Abwesenheit" zeigen, ausbauen (29.12. 18:41). → gebaut 31.12. („Keine Abwesenheit eingetragen.").
 - [ ] E12 „An deine Leitung": Leitung mit Profil zeigen, bei mehreren auswählen. Vertrag beim Admin besser (29.12. 18:42).
-- [ ] E13 Beanstandungen: großer Knopf weg, das Plus reicht. Im Blatt Schreibfeld höher, Text darin kleiner. Knopf stand zuletzt oben (29.12. 18:43, 22:17).
+- [x] E13 Beanstandungen: großer Knopf weg, das Plus reicht. Im Blatt Schreibfeld höher, Text darin kleiner. Knopf stand zuletzt oben (29.12. 18:43, 22:17). → gebaut 31.12. (große Taste weg, Unfall melden als ruhige Taste).
 - [ ] E14 Marktplatz in Free immer ausblenden (29.12. 18:44).
 - [ ] E15 Monatsplan: Zeiten in den Tagen zu eng (29.12. 18:45).
 - [ ] E16 Tipp auf einen Tag im Kalender: Termin, Einsatz oder Abwesenheit anlegen (29.12. 22:18).

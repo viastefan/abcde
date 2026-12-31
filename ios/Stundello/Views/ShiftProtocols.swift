@@ -105,17 +105,8 @@ struct ShiftProtocols: View {
         problem = nil
         Task {
             defer { loading = nil }
-            var query = ["id": line.id]
-            if let mail = line.userEmail, mail.lowercased() != (state.me?.email ?? "").lowercased() { query["email"] = mail }
-            do {
-                pdf = try await state.api.download("GET", "api/shifts/protocol", query: query, fallbackName: "schichtprotokoll-\(line.startAt.prefix(10)).pdf")
-            } catch APIError.http(let code) where code == 404 || code == 405 {
-                // Der Server kennt den Weg noch nicht (vor dem nächsten Live-Stand).
-                withAnimation(.schifta) { problem = T("Das Protokoll gibt es mit dem nächsten Stand des Servers.") }
-            } catch {
-                let text = state.handle(error)
-                withAnimation(.schifta) { problem = text.isEmpty ? T("Hat nicht geklappt. Tippe noch einmal.") : text }
-            }
+            let got = await ProtocolFile.load(state, id: line.id, email: line.userEmail, day: String(line.startAt.prefix(10)))
+            if let url = got.url { pdf = url } else { withAnimation(.schifta) { problem = got.problem } }
         }
     }
 
@@ -123,5 +114,51 @@ struct ShiftProtocols: View {
         await state.refreshShifts()
         guard isLead else { return }
         if let r: Times = try? await state.api.get("api/admin/times") { team = r.times?.items ?? [] }
+    }
+}
+
+/// Lädt das Protokoll einer Schicht. Gibt die Datei zurück oder den Satz, warum es nicht ging.
+enum ProtocolFile {
+    @MainActor static func load(_ state: AppState, id: String, email: String?, day: String) async -> (url: URL?, problem: String?) {
+        var query = ["id": id]
+        if let mail = email, mail.lowercased() != (state.me?.email ?? "").lowercased() { query["email"] = mail }
+        do {
+            let url = try await state.api.download("GET", "api/shifts/protocol", query: query, fallbackName: "schichtprotokoll-\(day).pdf")
+            return (url, nil)
+        } catch APIError.http(let code) where code == 404 || code == 405 {
+            // Der Server kennt den Weg noch nicht (vor dem nächsten Live-Stand).
+            return (nil, T("Das Protokoll gibt es mit dem nächsten Stand des Servers."))
+        } catch {
+            let text = state.handle(error)
+            return (nil, text.isEmpty ? T("Hat nicht geklappt. Tippe noch einmal.") : text)
+        }
+    }
+}
+
+/// Eine Taste, die das Protokoll einer Schicht lädt und zeigt (auf „Heute" nach Feierabend und in der Zeile der Schicht).
+/// Das Aussehen bestimmt, wer sie einsetzt; `busy` ist wahr, solange geladen wird.
+struct ProtocolKey<Face: View>: View {
+    @EnvironmentObject private var state: AppState
+    let id: String
+    var email: String? = nil
+    var day: String = ""
+    @ViewBuilder let face: (Bool) -> Face
+    @State private var busy = false
+    @State private var pdf: URL?
+
+    var body: some View {
+        Button {
+            guard !busy else { return }
+            Haptics.tap()
+            busy = true
+            Task {
+                let got = await ProtocolFile.load(state, id: id, email: email, day: day)
+                busy = false
+                if let url = got.url { pdf = url } else if let text = got.problem { state.notice = text }
+            }
+        } label: { face(busy) }
+        .buttonStyle(PressStyle()).disabled(busy)
+        .quickLookPreview($pdf)
+        .accessibilityLabel(T("Protokoll laden"))
     }
 }
