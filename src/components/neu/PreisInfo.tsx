@@ -8,6 +8,7 @@ import { PREIS_INFO } from "@/lib/preis-info-texte";
 import { PREIS_TX, type PreisSprache } from "@/lib/preis-texte";
 import { GARANTIE_EUR, JAHR_BEZAHLTE_MONATE, NEUSTART, STAFFEL_AB, START_GUTSCHEIN, TARIFE, TEAM_STAFFEL_EUR, ULTRA_STAFFEL_EUR, euro, istStartGutschein, monatspreis, neustartOffen } from "@/lib/tarif";
 import { Marke } from "./Preise";
+import SchleierLeiste from "./SchleierLeiste";
 import UltraGrund from "./UltraGrund";
 import Ziffern from "./Ziffern";
 import s from "./preisinfo.module.css";
@@ -51,6 +52,7 @@ export default function PreisInfo({ start, n: n0, jahr: j0, lang, zu }: { start:
 
   return createPortal(
     <dialog ref={ref} className={s.dialog} data-geht={geht || undefined} aria-label={x.auf} onCancel={(e) => { e.preventDefault(); schliessen(); }} onClick={(e) => { if (e.target === e.currentTarget) schliessen(); }}>
+      <SchleierLeiste deckt={0.3} farbe={[14, 20, 44]} bisUnten />
       <div className={s.karte} data-rollt>
         <button type="button" className={s.zu} onClick={schliessen} aria-label={x.zu}><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg></button>
         <div className={s.wahl}>

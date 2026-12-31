@@ -7,6 +7,7 @@ import { useT } from "@/lib/i18n/client";
 import { NelloBild, NelloDenkt, NelloFigur } from "./NelloFigur";
 import Gesicht, { LEUTE, TEAM, useDa, type Wer } from "./Gesicht";
 import NelloSeide from "./NelloSeide";
+import SchleierLeiste from "./SchleierLeiste";
 import { faqNeu, nelloAntwort } from "./nello-wissen";
 import s from "./chat.module.css";
 
@@ -154,6 +155,7 @@ export default function NeuChat() {
     <>
       {!offen && <button type="button" className={s.nello} onClick={() => setOffen(true)} aria-label={t("site.chat.open")} aria-haspopup="dialog"><NelloSeide size={60} /></button>}
       {offen && <button type="button" className={s.schleier} onClick={() => setOffen(false)} aria-hidden tabIndex={-1} />}
+      {offen && window.matchMedia("(max-width: 560px)").matches && <SchleierLeiste />}{/* der Schleier ist nur am Handy da (chat.module.css) */}
       {offen && (
         <section ref={karte} className={s.karte} role="dialog" aria-label={wer ? TEAM[wer].vor : "Nello"} data-leer={leer || undefined}>
           <div className={s.kopf}>
