@@ -70,24 +70,26 @@ struct LoginView: View {
 
     var body: some View {
         NavigationStack {
+            // Kleiner und mittig (Stefan, 31.12.2026, 05:41): eine schmale Spalte in der Mitte des Bildschirms, Titel und Zeichen mittig.
+            GeometryReader { room in
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .center, spacing: 14) {
                     // Das S liegt wie auf dem ersten Bildschirm im Grund; solange etwas lädt, wandert ein Licht darüber.
-                    SunkIcon(name: "logo", size: 54, sweep: loading).id(loading).frame(width: 42, alignment: .leading)
-                    .padding(.bottom, 4)
+                    SunkIcon(name: "logo", size: 46, sweep: loading).id(loading)
+                    .padding(.bottom, 2)
                     if step == .email {
                         Text("\(Text(T("Mit E-Mail anmelden") + ". ").foregroundStyle(Palette.ink))\(Text(T("Wir schicken dir einen Code, ganz ohne Passwort.")).foregroundStyle(Palette.soft))")
-                            // Genau so groß wie die Begrüßung auf „Heute" (Stefan, 26.12.2026, 12:42).
-                            .font(.pt(29, .heavy))
-                            .tracking(-0.9)
+                            .font(.pt(23, .heavy))
+                            .tracking(-0.6)
+                            .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
                         // Kurze Überschrift, die Adresse steht klein und ganz in einer Zeile (Stefan, 17.12.2026, 21:45 Uhr).
-                        VStack(alignment: .leading, spacing: 10) {
+                        VStack(alignment: .center, spacing: 8) {
                             Text(T("Code eingeben"))
-                                .font(.pt(29, .heavy)).tracking(-0.9).foregroundStyle(Palette.ink)
+                                .font(.pt(23, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
                             Text(T("Wir haben dir einen 6-stelligen Code geschickt an"))
-                                .font(Typo.body).foregroundStyle(Palette.soft)
+                                .font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.center)
                                 .fixedSize(horizontal: false, vertical: true)
                             Text(cleanEmail)
                                 .font(Typo.strong).foregroundStyle(Palette.ink)
@@ -158,7 +160,7 @@ struct LoginView: View {
                         Button { Haptics.select(); email = almost } label: {
                             (Text(T("Meinst du")) + Text(verbatim: " ") + Text(verbatim: almost).foregroundColor(Palette.link) + Text(verbatim: "?"))
                                 .font(.pt(15, .semibold)).foregroundStyle(Palette.soft)
-                                .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+                                .frame(maxWidth: .infinity, alignment: .center).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .transition(.opacity)
@@ -166,11 +168,11 @@ struct LoginView: View {
                     if let error {
                         Text(error)
                             .font(.pt(15, .semibold))
-                            .foregroundStyle(Palette.danger)
+                            .foregroundStyle(Palette.danger).multilineTextAlignment(.center)
                     } else if let hint {
                         Text(hint)
                             .font(Typo.small)
-                            .foregroundStyle(Palette.soft)
+                            .foregroundStyle(Palette.soft).multilineTextAlignment(.center)
                     }
 
                     PrimaryButton(
@@ -197,12 +199,14 @@ struct LoginView: View {
                         .disabled(loading)
                     }
 
-                    LegalNote()
-                    .padding(.top, 10)
+                    LegalNote().multilineTextAlignment(.center)
+                    .padding(.top, 8)
                 }
+                .frame(maxWidth: 360)
                 .padding(.horizontal, Metrics.pagePadding)
-                .padding(.top, 12)
-                .padding(.bottom, 32)
+                .padding(.vertical, 20)
+                .frame(maxWidth: .infinity, minHeight: room.size.height, alignment: .center)
+            }
             }
             .scrollDismissesKeyboard(.interactively)
             .scrollContentBackground(.hidden)

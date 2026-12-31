@@ -29,7 +29,8 @@ struct AppleSignInKey: View {
                 done(.success(Proof(idToken: token, code: code, nonce: nonce, name: name)))
             }
         }
-        .signInWithAppleButtonStyle(scheme == .dark ? .white : .black)
+        // Nirgendwo schwarze Tasten: Apples helle Fassung, im Hellen mit feiner Kante (so schreibt Apple es für helle Gründe vor).
+        .signInWithAppleButtonStyle(scheme == .dark ? .white : .whiteOutline)
         .id(scheme)
         .frame(maxWidth: .infinity).frame(height: 48).clipShape(Capsule())
     }
