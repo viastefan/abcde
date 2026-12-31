@@ -734,7 +734,7 @@ struct EmployersSection: View {
                         ToneTile(size: 44, ground: Palette.surface) { Text(String(e.name.prefix(1)).uppercased()).font(.fixed(20, .heavy)) }
                         VStack(alignment: .leading, spacing: 2) {
                             Text(e.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                            Text(role(e)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                            Text(role(e)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                         }
                         Spacer(minLength: 0)
                         if busy == e.id { ProgressView() }

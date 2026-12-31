@@ -247,8 +247,8 @@ struct CalendarNativeView: View {
                     }
                     .buttonStyle(PressStyle()).transition(.opacity.combined(with: .scale(scale: 0.9)))
                 }
-                turn("chevron.left", T("Zurück")) { step(-1) }
-                turn("chevron.right", T("Weiter")) { step(1) }
+                turn("chevron.backward", T("Zurück")) { step(-1) }
+                turn("chevron.forward", T("Weiter")) { step(1) }
             }
         }
     }
@@ -777,7 +777,7 @@ struct CalendarNativeView: View {
                             // (Stefan, 31.12.2026, 11:16: nie „mit", immer „und").
                             let mail = (state.me?.email ?? "").lowercased(), crew = ([m] + team).filter { $0.id == mail } + ([m] + team).filter { $0.id != mail }
                             HStack(spacing: -7) { ForEach(crew.prefix(3)) { p in Avatar(name: p.displayName, size: 24, email: p.email) } }
-                            Text(with(crew)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                            Text(with(crew)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                         }
                         if let c = item.entry.employerName { Text(c).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1) }
                         Spacer(minLength: 0)

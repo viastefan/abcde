@@ -167,7 +167,7 @@ struct TeamView: View {
                                     .overlay { Circle().strokeBorder(Palette.ink.opacity(0.3), style: StrokeStyle(lineWidth: 1.6, dash: [4, 4])) }
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(i.title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                                    Label(i.line, systemImage: i.symbol).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                                    Label(i.line, systemImage: i.symbol).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                                 }
                                 Spacer(minLength: 8)
                             }

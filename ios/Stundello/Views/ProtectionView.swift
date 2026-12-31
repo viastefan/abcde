@@ -526,6 +526,8 @@ struct AmendSheet: View {
                 }
             }
         }
+        // Mit Griff und Rundung wie jedes Fenster: vorher füllte es den Bildschirm, ohne sichtbaren Weg zurück.
+        .presentationDetents(Metrics.tall).schiftaSheet()
     }
 
     private func send() {
@@ -600,6 +602,8 @@ struct AnswerSheet: View {
                 Text(declining ? T("Zurück") : T("Ablehnen")).font(Typo.strong).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 44)
             }.buttonStyle(PressStyle())
         }
+        // Mit Griff und Rundung wie jedes Fenster: vorher füllte es den Bildschirm, ohne sichtbaren Weg zurück.
+        .presentationDetents(Metrics.tall).schiftaSheet()
     }
 
     private func send() {
@@ -638,6 +642,8 @@ struct OfferSheet: View {
             FactRows(rows: rows)
             TextField(T("Zum Unterschreiben: %@", name), text: $typed).textContentType(.name).autocorrectionDisabled().fieldStyle()
         }
+        // Mit Griff und Rundung wie jedes Fenster: vorher füllte es den Bildschirm, ohne sichtbaren Weg zurück.
+        .presentationDetents(Metrics.tall).schiftaSheet()
     }
 
     private func send() {
@@ -658,7 +664,7 @@ struct ProtectionLink: View {
         NavigationLink { ProtectionView() } label: {
             HStack(spacing: 14) {
                 Image("i3d-vertrag").resizable().scaledToFit().frame(width: 30, height: 30)
-                Text(T("Lohn und Zeiten geschützt")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(T("Lohn und Zeiten geschützt")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 18).frame(minHeight: 60)

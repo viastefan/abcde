@@ -95,7 +95,7 @@ struct AnnouncementsView: View {
             HStack(spacing: 14) {
                 Image(systemName: "clock").font(.mark(18, .semibold)).foregroundStyle(Palette.link).frame(width: 44, height: 44).background(Palette.calm.opacity(0.14), in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(a.heading).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text(a.heading).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
                     Text(Fmt.stamp(iso: a.publishAt)).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
                 }
                 Spacer(minLength: 8)
@@ -154,7 +154,7 @@ struct AnnouncementsView: View {
                 AnnounceRing(part: total > 0 ? Double(n) / Double(total) : 0).frame(width: 34, height: 34)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(total == 0 ? T("Noch niemand im Team") : n >= total ? T("Alle haben gelesen") : T("%d von %d haben gelesen", n, total)).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
-                    if let to = a.audience, !to.isEmpty { Text(T("An %@", to.joined(separator: ", "))).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1) }
+                    if let to = a.audience, !to.isEmpty { Text(T("An %@", to.joined(separator: ", "))).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading) }
                 }
                 Spacer(minLength: 6)
                 HStack(spacing: -8) {

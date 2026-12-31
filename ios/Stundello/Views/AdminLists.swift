@@ -456,7 +456,7 @@ struct MaterialNativeView: View {
                 if let site = o.siteName, !site.isEmpty { SitePhotoBadge(name: site, size: 34) }
                 VStack(alignment: .leading, spacing: 1) {
                     Text((o.siteName ?? "").isEmpty ? T("Alle Objekte") : o.siteName ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                    Text([o.userName, dateText(o.createdAt)].compactMap { $0 }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                    Text([o.userName.map { Who.shown($0, o.userEmail) }, dateText(o.createdAt)].compactMap { $0 }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 8)
                 if mine(o) {

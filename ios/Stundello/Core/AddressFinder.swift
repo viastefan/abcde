@@ -167,7 +167,7 @@ struct FoundPlaces: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(p.name.isEmpty ? (p.street.isEmpty ? p.town : p.street) : p.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
                 let sub = p.name.isEmpty ? (p.street.isEmpty ? "" : p.town) : p.line
-                if !sub.isEmpty { Text(sub).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
+                if !sub.isEmpty { Text(sub).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading) }
             }
             Spacer(minLength: 0)
         }

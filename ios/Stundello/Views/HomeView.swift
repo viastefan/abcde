@@ -1123,7 +1123,6 @@ struct OnSiteCrew: View {
                     if all.count > 4 {
                         Text(verbatim: "+\(all.count - 4)").font(.pt(14, .heavy)).foregroundStyle(Palette.ink)
                             .frame(width: 38, height: 38).background(Palette.surface, in: Circle()).environment(\.onCard, true)
-                            .overlay(Circle().strokeBorder(Palette.surface, lineWidth: 2))
                     }
                 }
                 Text(T("Vor Ort: %@", all.map { $0.paused ? T("%@ (Pause)", $0.label) : $0.label }.joined(separator: ", ")))
@@ -1233,6 +1232,7 @@ struct PlanCard: View {
         PlanFace(entry: entry, clash: clash) { EmptyView() }
             .contentShape(Rectangle())
             .onTapGesture { detail = .entry(entry) }
+            .accessibilityElement(children: .combine).accessibilityAddTraits(.isButton)
             .sheet(item: $detail) { ShiftDetailSheet(target: $0) }
     }
 
@@ -1259,7 +1259,7 @@ struct PlanFace<Extra: View>: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(place.isEmpty ? T("Ohne Objekt") : place).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(1)
                     if !job.isEmpty, job.lowercased() != place.lowercased() {
-                        Text(job).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                        Text(job).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -1483,7 +1483,7 @@ struct SitePickSheet: View {
                 SitePhotoBadge(name: h.site.name, size: 48)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(h.site.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                    if let a = h.site.addressLine { Text(a).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
+                    if let a = h.site.addressLine { Text(a).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading) }
                 }
                 Spacer(minLength: 8)
                 if isNow {

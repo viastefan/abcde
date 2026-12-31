@@ -602,7 +602,7 @@ private struct SupplyPickSheet: View {
                             ClothView(color: c, size: 36).frame(maxWidth: .infinity, minHeight: 66)
                                 .background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                                 .overlay { if s.cloth == c { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Palette.ink, lineWidth: 2.5) } }
-                        }.buttonStyle(PressStyle())
+                        }.buttonStyle(PressStyle()).accessibilityLabel(T(["rot": "Rot", "gelb": "Gelb", "blau": "Blau"][c] ?? "Grün")).accessibilityAddTraits(s.cloth == c ? .isSelected : [])
                     }
                 }
                 TextField(T("Anleitung, ein Schritt pro Zeile"), text: $how, axis: .vertical).lineLimit(1...9).fieldStyle()

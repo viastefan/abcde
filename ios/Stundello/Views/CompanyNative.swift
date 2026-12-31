@@ -136,7 +136,7 @@ struct CompanyNativeView: View {
             }
             VStack(alignment: .leading, spacing: 4) {
                 TextField(T("Firmenname"), text: $name).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(PlanGround.ink(plan)).tint(PlanGround.ink(plan)).submitLabel(.done).onSubmit(rename)
-                Text(facts.joined(separator: " · ")).font(.pt(15, .medium)).foregroundStyle(PlanGround.soft(plan)).lineLimit(1)
+                Text(facts.joined(separator: " · ")).font(.pt(15, .medium)).foregroundStyle(PlanGround.soft(plan)).lineLimit(2).multilineTextAlignment(.leading)
                 if changed { small(T("Speichern"), rename).padding(.top, 6) }
             }
             if team.count > 1 {

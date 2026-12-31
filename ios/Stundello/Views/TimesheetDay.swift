@@ -441,7 +441,7 @@ struct DayWagesCard: View {
             Spacer(minLength: 8)
             Text(Fmt.euro(t)).font(.pt(17, .semibold)).tracking(-0.3).foregroundStyle(Palette.ink).contentTransition(.numericText(value: t))
         }
-        .lineLimit(1).padding(.leading, 6).padding(.trailing, 16).padding(.top, 6).padding(.bottom, 4)
+        .lineLimit(1).padding(.horizontal, 16).padding(.top, 6).padding(.bottom, 4)
         .accessibilityElement(children: .combine)
     }
 

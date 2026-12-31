@@ -472,7 +472,7 @@ struct PlanNews: View {
                 }
                 .font(.pt(14, .semibold)).lineLimit(1)
                 Text(plan.place ?? plan.title ?? title).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(1)
-                Text(time).font(.pt(15, .medium)).foregroundStyle(Palette.soft).strikethrough(gone).lineLimit(1)
+                Text(time).font(.pt(15, .medium)).foregroundStyle(Palette.soft).strikethrough(gone).lineLimit(2).multilineTextAlignment(.leading)
             }
             Spacer(minLength: 0)
             if let p = plan.place, !p.isEmpty, !gone { SitePhotoBadge(name: p, size: 44) }

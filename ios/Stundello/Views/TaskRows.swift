@@ -144,7 +144,7 @@ struct TaskSiteGroups<Row: View>: View {
             SitePhotoBadge(name: name, size: 54)
             VStack(alignment: .leading, spacing: 1) {
                 Text(name).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                if let l = site?.addressLine { Text(l).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1) }
+                if let l = site?.addressLine { Text(l).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading) }
             }
             Spacer(minLength: 0)
         }

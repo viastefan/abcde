@@ -221,7 +221,7 @@ struct EarningsView: View {
                     }
                     .frame(height: 6)
                 }
-                Text(subline(r)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                Text(subline(r)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
             }
         }
         .padding(.horizontal, 12).padding(.vertical, 11)

@@ -71,7 +71,7 @@ private struct ComplaintBy: View {
                 Avatar(name: name, size: 24, email: c.fromEmail, opens: false, live: false)
                 Text(Who.shown(name, c.fromEmail)).font(.pt(14, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).layoutPriority(1)
             }
-            Text(more).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+            Text(more).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading).minimumScaleFactor(0.8)
             Spacer(minLength: 0)
         }
     }

@@ -330,7 +330,7 @@ private struct ProfileContent: View {
                         .frame(width: 38, height: 38).animation(.schifta, value: full)
                         VStack(alignment: .leading, spacing: 0) {
                             Text(T("%@ ergänzen", next.name)).font(.pt(16, .semibold)).lineLimit(1).contentTransition(.opacity)
-                            Text(missing.count == 1 ? T("Dann ist dein Profil fertig") : T("Noch %d Angaben fehlen", missing.count)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                            Text(missing.count == 1 ? T("Dann ist dein Profil fertig") : T("Noch %d Angaben fehlen", missing.count)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                         }
                         Spacer(minLength: 0)
                     }

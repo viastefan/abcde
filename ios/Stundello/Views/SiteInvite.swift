@@ -285,7 +285,7 @@ struct SiteSetupRows: View {
                 Image(systemName: symbol).font(.mark(16, .bold)).foregroundStyle(Palette.ink).frame(width: 40, height: 40).background(Palette.ink.opacity(0.07), in: Circle())
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).truncationMode(.middle)
-                    Text(sub).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                    Text(sub).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 6)
             }
