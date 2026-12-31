@@ -145,7 +145,7 @@ struct DevicesNativeView: View {
                   emptyTitle: lead ? T("Das erste Gerät") : T("Noch keine Geräte"),
                   emptyText: lead ? T("Ein Foto reicht. Dein Team sieht dann vor Ort, was da ist und wie man es bedient.") : T("Für deine Objekte ist noch nichts hinterlegt."),
                   // Keine blaue Taste: Nello liest das Gerät aus dem Foto (Stefan, 31.12.2026, 03:49).
-                  emptyMore: lead ? AnyView(NelloKey(title: T("Mit Nello anlegen"), symbol: "camera.fill") { adding = true }.padding(.top, 18)) : AnyView(QuietButton(title: T("Defekt melden")) { Haptics.tap(); reporting = true }.padding(.top, 18)),
+                  emptyKey: lead ? AnyView(NelloKey(title: T("Mit Nello anlegen"), symbol: "camera.fill") { adding = true }) : AnyView(QuietButton(title: T("Defekt melden")) { Haptics.tap(); reporting = true }),
                   onRefresh: load) {
             if names.count > 1 {
                 ScrollView(.horizontal, showsIndicators: false) {

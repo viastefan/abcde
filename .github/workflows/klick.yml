@@ -32,7 +32,15 @@ jobs:
           (cd ios && xcodegen generate --spec klick.yml)
           ID=$(xcrun simctl list devices available | grep -E "iPhone 1[67] \(" | tail -1 | grep -oE "[0-9A-F-]{36}"); echo "ID=$ID" >> "$GITHUB_ENV"
           xcrun simctl boot "$ID" || true; xcrun simctl bootstatus "$ID" -b
-          xcodebuild build-for-testing -project ios/Stundello.xcodeproj -scheme Stundello -destination "id=$ID" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO 2>&1 | tee build.log | grep -E "error:|TEST BUILD|BUILD" | sort -u | head -60
+          # Direkt nach dem Hochfahren kennt Xcode das Gerät manchmal noch nicht: dann noch einmal.
+          for n in 1 2 3; do
+            xcodebuild build-for-testing -project ios/Stundello.xcodeproj -scheme Stundello -destination "id=$ID" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > build.log 2>&1 && GUT=1 || GUT=
+            grep -E "error:|TEST BUILD|BUILD" build.log | sort -u | head -60 || true
+            [ -n "$GUT" ] && exit 0
+            grep -q "Unable to find a device" build.log || exit 1
+            xcrun simctl list devices available | grep -E "iPhone" | head; sleep 45
+          done
+          exit 1
       - name: Klicken
         run: |
           mkdir -p "$KLICK_DIR"

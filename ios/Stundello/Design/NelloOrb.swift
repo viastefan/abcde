@@ -1,17 +1,21 @@
 import MetalKit
 import SwiftUI
 
-/// Nellos Kugel aus flüssigem Glas (Stefan, 26.12.2026, 22:25: „nimm statt Aven mit Gitter diese Orb"). Dieselbe Rechnung wie im Web
-/// (`src/lib/orb.ts`, dort steht auch die Herkunft: „Voice Orb" aus beUI, MIT) und auf Android (`NelloOrb.kt`): Änderungen immer an
-/// allen drei Stellen. Der Schattierer wird beim ersten Mal auf dem Gerät übersetzt, so braucht Xcode kein Metal-Zusatzpaket.
+/// Nello als blaue Seide, dieselbe wie auf der Website (Stefan, 31.12.2026, 14:58: „das neue von der Website nehmen, überall in der App").
+/// Eine Scheibe aus Stoff dreht und faltet sich in einem unsichtbaren Ball: flach zart, von der Seite gesehen satt. Dieselbe Rechnung wie im Web
+/// (`src/lib/orb.ts`) und auf Android (`NelloOrb.kt`): Änderungen immer an allen drei Stellen. Der Schattierer wird beim ersten Mal auf dem
+/// Gerät übersetzt, so braucht Xcode kein Metal-Zusatzpaket.
+/// Zuhören schlägt Wellen aus der Mitte, Denken faltet frei, beim Suchen wandert eine Delle, beim Erstellen läuft eine Falte quer hindurch,
+/// beim Sprechen atmet der Stoff im Takt der Stimme. Fertig: er zieht sich zum Haken zusammen.
 enum OrbMode: Int, CaseIterable { case idle, listening, thinking, searching, creating, speaking
-    var flow: Float { [0.55, 0.75, 0.9, 1.25, 0.65, 1.2][rawValue] }
+    /// Wie schnell sich der Stoff bewegt.
+    var flow: Float { [1, 1.3, 2.3, 1.8, 1.4, 2.7][rawValue] }
 }
 
-/// Laufende Werte einer Kugel: Zustände gehen weich ineinander über, nichts springt.
+/// Laufende Werte eines Nello: Zustände gehen weich ineinander über, nichts springt.
 struct OrbSim {
-    var time: Float = 0, clock: Float = 2, flow: Float = 7, rin: Float = 0.3, rout: Float = 0.3, spin: Float = 1, build: Float = 0.3, level: Float = 0.15, kick: Float = 0
-    /// 0 Kugel, 1 Haken: dasselbe Glas zieht sich zum Haken zusammen (Stefan, 26.12.2026, 23:01), nie ein Kreis drumherum.
+    var clock: Float = 2, flow: Float = 5.2, build: Float = 0, level: Float = 0.05, kick: Float = 0
+    /// 0 Stoff, 1 Haken: derselbe Stoff zieht sich zum Haken zusammen (Stefan, 26.12.2026, 23:01), nie ein Kreis drumherum.
     var morph: Float = 0
     var soft: Float { morph * morph * morph * (morph * (morph * 6 - 15) + 10) }
     var speed: Float
@@ -21,30 +25,71 @@ struct OrbSim {
     mutating func still(_ m: OrbMode, _ done: Bool) { w = OrbMode.allCases.map { $0 == m ? 1 : 0 }; morph = done ? 1 : 0 }
     mutating func step(_ dt: Float, _ m: OrbMode, _ given: Float?, _ done: Bool) {
         morph = min(1, max(0, morph + (done ? dt : -dt) / 0.72))
-        let ease = 1 - exp(-dt * 2.5)
-        time += dt; clock += dt
+        let ease: Float = 1 - exp(-dt * 3.2)
+        clock += dt
         speed += (m.flow - speed) * ease
-        if m == .creating, w[4] < 0.02 { build = 0 }
         for i in 0..<6 { w[i] += ((i == m.rawValue ? 1 : 0) - w[i]) * ease }
-        flow += speed * dt
-        build = (build + dt / 4.6).truncatingRemainder(dividingBy: 1)
-        spin = (spin + 0.8 * dt).truncatingRemainder(dividingBy: .pi * 2)
-        let ms = clock * 1000
-        let wobble = abs(sin(ms / 140) * sin(ms / 53 + 1)), breath = 0.08 * (0.5 + 0.5 * sin(ms / 900))
-        let own: Float = m == .speaking ? 0.2 + 0.8 * wobble : m == .listening ? 0.1 + 0.35 * wobble : breath
-        level += ((given ?? own) - level) * (1 - exp(-dt * 11))
+        flow += (speed + 5 * kick) * dt
+        // Eine angefangene Falte läuft immer zu Ende.
+        if m == .creating || build > 0 {
+            build += dt / 2.4
+            if build >= 1 { build = m == .creating ? build - 1 : 0 }
+        }
+        let goal: Float = given ?? own(m)
+        level += (goal - level) * (1 - exp(-dt * 18))
         kick *= exp(-dt * 4)
-        rin = (rin + (0.4 + 0.5 * level) * dt).truncatingRemainder(dividingBy: 1)
-        rout = (rout + (0.4 + 0.8 * level) * dt).truncatingRemainder(dividingBy: 1)
+    }
+
+    /// Ohne Stimme von außen schwingt der Stoff von selbst: gut vier Silben je Sekunde, ungleich betont.
+    private func own(_ m: OrbMode) -> Float {
+        let z = clock
+        switch m {
+        case .speaking:
+            let beat: Float = pow(abs(sin(z * 13.2)), 1.3)
+            let stress: Float = 0.62 + 0.38 * sin(z * 5.1 + 1.3)
+            let pause: Float = sin(z * 2.3) > -0.86 ? 1 : 0.1
+            return beat * stress * pause
+        case .listening: return 0.25 + 0.25 * sin(z * 3.1) * sin(z * 1.7)
+        default: return 0.05 + 0.05 * sin(z * 1.1)
+        }
+    }
+
+    /// Was der Schattierer braucht. Klein bleibt der Stoff fast rund, sonst erkennt man ihn nicht.
+    func look(size: CGFloat, dark: Bool) -> Silk {
+        let hears = w[1], thinks = w[2], seeks = w[3], builds = w[4], speaks = w[5]
+        let loud = max(0, level), small = size < 60
+        let busy: Float = min(1, thinks + seeks * 0.5 + builds * 0.4)
+        let roam: Float = seeks / max(0.001, seeks + hears)
+        let breath: Float = 0.13 * loud * min(1, speaks + hears)
+        let radius: Float = (1 - 0.13 * speaks - 0.08 * hears + breath) * (1 + 0.14 * kick)
+        var strength: Float = 1.25 + 0.35 * speaks + 0.25 * loud
+        if dark { strength += 0.35 }
+        if small { strength += 0.7 }
+        let x: Float = 0.5 * sin(clock * 1.3) * roam, y: Float = 0.42 * sin(clock * 0.9 + 1.2) * roam
+        let press: Float = min(1, 0.42 * hears + 1.05 * seeks)
+        return Silk(dent: SIMD4(x, y, press, 0), t: flow, calm: small ? 1 - 0.5 * busy : 0, strength: strength, fold: build,
+                    morph: soft, radius: min(1, radius / 1.3), night: dark ? 1 : 0)
     }
 }
 
-/// Einmal übersetzt, von allen Kugeln genutzt.
+/// Die Werte in genau der Reihenfolge, in der der Schattierer sie liest.
+struct Silk {
+    var dent: SIMD4<Float>
+    var t: Float, calm: Float, strength: Float, fold: Float, morph: Float, radius: Float, night: Float
+    var pad: Float = 0
+}
+
+/// Einmal übersetzt, von allen Nellos genutzt.
 final class OrbGpu {
     static let shared = OrbGpu()
+    /// Maschen je Seite: der Stoff ist ein Netz, das auf der Grafikeinheit gefaltet wird.
+    static let mesh = 72
     let device = MTLCreateSystemDefaultDevice()
     private(set) var queue: MTLCommandQueue?
     private(set) var pipe: MTLRenderPipelineState?
+    private(set) var points: MTLBuffer?
+    private(set) var corners: MTLBuffer?
+    private(set) var count = 0
     private var waiting: [() -> Void] = []
     private var asked = false
 
@@ -54,15 +99,23 @@ final class OrbGpu {
         guard !asked, let device else { return }
         asked = true
         queue = device.makeCommandQueue()
+        weave(device)
         device.makeLibrary(source: Self.source, options: nil) { lib, _ in
             guard let lib else { return }
             // Nie hier im Rückruf weiterbauen: Metal wartet dann auf die Warteschlange, in der es gerade selbst läuft, und die App stürzt ab
             // (30.12.2026, Objektseite auf dem iPad).
             DispatchQueue.main.async {
                 let d = MTLRenderPipelineDescriptor()
-                d.vertexFunction = lib.makeFunction(name: "orbVertex")
-                d.fragmentFunction = lib.makeFunction(name: "orbFragment")
-                d.colorAttachments[0].pixelFormat = .bgra8Unorm
+                d.vertexFunction = lib.makeFunction(name: "silkVertex")
+                d.fragmentFunction = lib.makeFunction(name: "silkFragment")
+                d.rasterSampleCount = 4
+                let color = d.colorAttachments[0]!
+                color.pixelFormat = .bgra8Unorm
+                color.isBlendingEnabled = true
+                color.sourceRGBBlendFactor = .one
+                color.sourceAlphaBlendFactor = .one
+                color.destinationRGBBlendFactor = .oneMinusSourceAlpha
+                color.destinationAlphaBlendFactor = .oneMinusSourceAlpha
                 device.makeRenderPipelineState(descriptor: d) { made, _ in
                     DispatchQueue.main.async {
                         self.pipe = made
@@ -74,73 +127,87 @@ final class OrbGpu {
         }
     }
 
+    private func weave(_ device: MTLDevice) {
+        let n = Self.mesh, row = n + 1
+        var at: [SIMD2<Float>] = [], index: [UInt16] = []
+        at.reserveCapacity(row * row)
+        index.reserveCapacity(n * n * 6)
+        for y in 0..<row { for x in 0..<row { at.append(SIMD2(Float(x) / Float(n) * 2 - 1, Float(y) / Float(n) * 2 - 1)) } }
+        for y in 0..<n {
+            for x in 0..<n {
+                let k = y * row + x
+                for c in [k, k + 1, k + row, k + 1, k + row + 1, k + row] { index.append(UInt16(c)) }
+            }
+        }
+        count = index.count
+        points = device.makeBuffer(bytes: at, length: MemoryLayout<SIMD2<Float>>.stride * at.count)
+        corners = device.makeBuffer(bytes: index, length: MemoryLayout<UInt16>.stride * index.count)
+    }
+
     static let source = """
 #include <metal_stdlib>
 using namespace metal;
-struct Orb { float4 c0; float4 c1; float4 c2; float4 c3; float4 w0; float4 w1; float time; float flow; float clock; float level; float rin; float rout; float spin; float build; float px; float morph; float pad1; float pad2; };
-struct V { float4 at [[position]]; float2 uv; };
-constant float TAU = 6.2831853;
-vertex V orbVertex(uint i [[vertex_id]]) {
-  float2 p = float2(i == 1 ? 3.0 : -1.0, i == 2 ? 3.0 : -1.0);
-  V o; o.at = float4(p, 0.0, 1.0); o.uv = p * 0.5 + 0.5; return o;
+struct Silk { float4 dent; float t; float calm; float strength; float fold; float morph; float radius; float night; float pad; };
+struct V { float4 at [[position]]; float2 m; float nz; };
+
+static float2 roundOff(float2 g) {
+  if (abs(g.x) > abs(g.y)) { float w = 0.785398 * g.y / g.x; return g.x * float2(cos(w), sin(w)); }
+  if (g.y == 0.0) { return float2(0.0); }
+  float w = 0.785398 * g.x / g.y; return g.y * float2(sin(w), cos(w));
 }
-static float hash(float3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
-static float noise(float3 p) {
-  float3 i = floor(p); float3 f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(mix(hash(i), hash(i + float3(1.0, 0.0, 0.0)), f.x), mix(hash(i + float3(0.0, 1.0, 0.0)), hash(i + float3(1.0, 1.0, 0.0)), f.x), f.y),
-             mix(mix(hash(i + float3(0.0, 0.0, 1.0)), hash(i + float3(1.0, 0.0, 1.0)), f.x), mix(hash(i + float3(0.0, 1.0, 1.0)), hash(i + float3(1.0, 1.0, 1.0)), f.x), f.y), f.z);
+static float3 turnY(float3 p, float w) { float c = cos(w); float s = sin(w); return float3(c * p.x + s * p.z, p.y, c * p.z - s * p.x); }
+static float3 turnX(float3 p, float w) { float c = cos(w); float s = sin(w); return float3(p.x, c * p.y - s * p.z, c * p.z + s * p.y); }
+// Der Haken als Band: entlang der Striche, quer dazu die Breite, die Enden rund.
+static float2 tick(float2 g) {
+  float2 A = float2(-0.56, -0.02); float2 B = float2(-0.18, -0.42); float2 C = float2(0.58, 0.45); float thick = 0.19;
+  float l1 = length(B - A); float l2 = length(C - B); float w = mix(-thick, l1 + l2 + thick, g.x * 0.5 + 0.5);
+  float2 e = (B - A) / l1; float2 f = (C - B) / l2;
+  float2 mid = w < l1 ? A + e * w : B + f * (w - l1);
+  float2 r = normalize(mix(e, f, smoothstep(l1 - 0.12, l1 + 0.12, w)));
+  float cap = max(max(-w, w - l1 - l2), 0.0) / thick;
+  return mid + float2(-r.y, r.x) * g.y * thick * sqrt(max(0.0, 1.0 - cap * cap));
 }
-static float fbm(float3 p) {
-  float v = 0.0; float a = 0.5;
-  for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.03 + float3(1.7, 9.2, 3.4); a *= 0.5; }
-  return v;
+static float3 cloth(float2 g, constant Silk &u) {
+  float2 s = roundOff(g);
+  float t = u.t; float loose = 1.0 - u.calm;
+  float w1 = loose * (0.55 * sin(t * 0.31) + 0.95 * sin(t * 0.47 + 1.0) * sin(1.5 * s.y + t * 0.6) + 0.8 * sin(t * 0.23 + 2.0) * s.x);
+  float w2 = loose * (0.5 * sin(t * 0.37 + 4.0) + 0.9 * sin(t * 0.29 + 0.5) * sin(1.7 * s.x - t * 0.5) + 0.7 * sin(t * 0.41) * s.y);
+  w1 += u.calm * (0.2 * sin(t * 0.33) + 0.34 * sin(1.8 * s.y + t * 0.3) * s.x * s.x);
+  w2 += u.calm * (0.17 * sin(t * 0.27 + 1.3) + 0.5 * sin(t * 0.21 + 0.6) * smoothstep(0.35, 1.0, abs(s.y)) * s.y);
+  float run = s.x + 0.16 * sin(2.2 * s.y + t * 0.4) - mix(-1.5, 1.5, u.fold);
+  w1 += 1.15 * sin(3.14159 * u.fold) * exp(-run * run * 9.0);
+  float2 z = s - u.dent.xy; float lz = length(z); float gz = u.dent.z * exp(-lz * lz * 3.4); float ring = 0.30 * sin(8.5 * lz - t * 3.4);
+  w1 += gz * (1.1 * z.x + ring * z.x / (lz + 0.12));
+  w2 -= gz * (1.1 * z.y + ring * z.y / (lz + 0.12));
+  float3 p = turnX(turnY(float3(s, 0.0), w1), w2);
+  return u.morph > 0.0 ? mix(p, float3(tick(g), 0.0), u.morph) : p;
 }
-fragment float4 orbFragment(V in [[stage_in]], constant Orb &u [[buffer(0)]]) {
-  float2 p = in.uv * 2.0 - 1.0;
-  float r = length(p);
-  float m = u.morph;
-  float2 ka = p - float2(-0.56, -0.02); float2 la = float2(0.38, -0.4); ka -= la * clamp(dot(ka, la) / dot(la, la), 0.0, 1.0);
-  float2 kb = p - float2(-0.18, -0.42); float2 lb = float2(0.76, 0.87); kb -= lb * clamp(dot(kb, lb) / dot(lb, lb), 0.0, 1.0);
-  float2 k = dot(ka, ka) < dot(kb, kb) ? ka : kb;
-  // Die Form lebt ganz leicht, wie ein Tropfen.
-  float rip = (noise(float3(p / max(r, 0.0001) * 0.8, u.flow * 0.7)) - 0.5) * (0.032 + 0.06 * u.level);
-  float d = mix(r - 0.98 + rip, length(k) - 0.2, m);
-  float alpha = 1.0 - smoothstep(-0.035 - 4.0 / u.px, 0.0, d);
-  if (alpha <= 0.0) { return float4(0.0); }
-  float t = clamp(1.0 + d / mix(1.0, 0.2, m), 0.0, 1.0);
-  float2 g = normalize(mix(p / max(r, 0.0001), k / max(length(k), 0.0001), m) + float2(0.0001, 0.0));
-  float3 n = float3(g * t, sqrt(max(0.0, 1.0 - t * t)));
-  // Neue Kugel (Stefan, 30.12.2026, 17:36, nach seinem Video): keine Glasperle mehr, sondern weiches Licht aus wenigen kräftigen
-  // Farbflächen. Fünf gerade Kanten drehen sich auf eigenen Bahnen umeinander und schneiden Blautöne von fast Weiß bis Tiefblau
-  // wie Fächer; ein dunkelblauer Strich zieht mit (Stefan, 30.12.2026, 18:31: „kein Grün, sondern Blau"). Alles ist weich gezeichnet, der Rand läuft ins Nichts aus.
-  // Beim Haken (m) wird daraus wie bisher die ruhige blaue Form.
-  float w0 = noise(float3(p * 1.2, u.flow * 0.5)) - 0.5;
-  float w9 = noise(float3(p * 1.2 + 7.3, u.flow * 0.43)) - 0.5;
-  float2 q = p + float2(w0, w9) * 0.22;
-  float turn = u.flow * 0.9 + u.w0.z * u.spin;
-  float soft = 0.2 + 0.1 * u.level;
-  float3 col = float3(0.29, 0.61, 0.94);
-  float e1 = dot(q, float2(cos(turn), sin(turn))) - 0.22;
-  col = mix(col, float3(0.62, 0.84, 1.0), smoothstep(-soft, soft, e1));
-  float e2 = dot(q, float2(cos(turn * 0.7 + 2.1), sin(turn * 0.7 + 2.1))) - 0.42;
-  col = mix(col, float3(0.16, 0.36, 0.86), smoothstep(-soft, soft, e2));
-  float e3 = dot(q, float2(cos(-turn * 0.55 + 4.0), sin(-turn * 0.55 + 4.0))) - 0.38;
-  col = mix(col, float3(0.86, 0.94, 1.0), smoothstep(-soft, soft, e3));
-  float e4 = dot(q, float2(cos(turn * 1.2 + 5.2), sin(turn * 1.2 + 5.2))) - 0.5;
-  col = mix(col, float3(0.30, 0.78, 1.0), smoothstep(-soft, soft, e4));
-  float e5 = dot(q, float2(cos(turn * 0.9 + 1.0), sin(turn * 0.9 + 1.0)));
-  col = mix(col, float3(0.08, 0.20, 0.62), exp(-e5 * e5 * 36.0) * 0.72 * clamp(1.0 - r, 0.0, 1.0));
-  // Zuhören, Suchen, Bauen: die bisherigen Wellen heben die Farben nur leicht an.
-  float2 seek = float2(0.5 * sin(u.clock * 1.3), 0.42 * sin(u.clock * 0.9 + 1.2));
-  float band = n.y - mix(-1.5, 1.5, u.build);
-  float wave = u.w0.y * (0.5 + 0.5 * sin(r * 7.0 + u.rin * TAU)) + u.w1.y * (0.5 + 0.5 * sin(r * 5.5 - u.rout * TAU)) * (0.5 + 0.7 * u.level)
-             + u.w0.w * exp(-dot(p - seek, p - seek) * 5.0) * 1.2 + u.w1.x * exp(-band * band * 5.0) * 1.1;
-  col = mix(col, float3(1.0), clamp(wave * 0.22, 0.0, 0.5));
-  col = mix(col, float3(0.36, 0.66, 0.97), m);
-  // Weicher Rand statt Kante: zur Mitte hin voll, nach außen verläuft sie.
-  alpha *= mix(1.0 - smoothstep(0.46, 0.98, r), 1.0, m);
-  col = min(float3(1.0), col + float3(1.0) * pow(max(dot(n, normalize(float3(-0.4, 0.62, 0.68))), 0.0), 3.0) * (0.04 + 0.18 * m));
-  return float4(col * alpha, alpha);
+vertex V silkVertex(uint i [[vertex_id]], const device float2 *points [[buffer(0)]], constant Silk &u [[buffer(1)]]) {
+  float2 a = points[i];
+  float3 p = cloth(a, u);
+  float e = 0.012;
+  float3 n = normalize(cross(cloth(a + float2(e, 0.0), u) - cloth(a - float2(e, 0.0), u), cloth(a + float2(0.0, e), u) - cloth(a - float2(0.0, e), u)) + float3(0.0, 0.0, 1e-7));
+  V o; o.at = float4(p.xy * u.radius, 0.0, 1.0); o.m = roundOff(a); o.nz = n.z; return o;
+}
+fragment float4 silkFragment(V in [[stage_in]], constant Silk &u [[buffer(0)]]) {
+  float t = u.t; float r = length(in.m); float d = 0.25 * sin(t * 0.13);
+  // Farbband quer über den Stoff, nur Blau: Hellblau, Blau, Dunkelblau, Eisblau. Es wandert und dreht langsam.
+  float x = dot(in.m, float2(cos(d), sin(d))); float y = dot(in.m, float2(-sin(d), cos(d)));
+  float b = x + 0.2 * sin(1.9 * y + t * 0.27) + 0.14 * sin(t * 0.19 + 1.0);
+  float3 c = mix(float3(0.36, 0.74, 1.0), float3(0.16, 0.50, 0.98), smoothstep(-0.24, 0.04, b));
+  // Auf Schwarz leuchtet derselbe Stoff satter: aus Eisblau wird Himmelblau, sonst wirkte er grau.
+  c = mix(c, mix(float3(0.07, 0.20, 0.68), float3(0.10, 0.27, 0.86), u.night), smoothstep(-0.04, 0.13, b));
+  c = mix(c, mix(float3(0.45, 0.62, 0.98), float3(0.24, 0.54, 1.0), u.night), smoothstep(0.15, 0.36, b));
+  c = mix(c, mix(float3(0.78, 0.88, 1.0), float3(0.50, 0.78, 1.0), u.night), smoothstep(0.32, 0.64, b));
+  c = mix(c, mix(float3(0.12, 0.48, 0.94), float3(0.44, 0.74, 1.0), smoothstep(-1.0, 1.0, b)), u.morph * 0.85);
+  float b1 = (b + 0.2) / 0.36; float b2 = (b - 0.12) / 0.17;
+  float dense = 0.05 + 0.3 * exp(-b1 * b1) + 0.42 * exp(-b2 * b2) + 0.17 * smoothstep(0.1, 0.6, b);
+  dense = (dense + 0.2 * u.night) * mix(1.0, 0.72 + 0.28 * sin(1.4 * y - t * 0.2), 0.8);
+  float thick = min(1.0 / max(abs(in.nz), 0.1), 7.0);
+  float s = 1.0 - exp(-dense * u.strength * (0.55 * thick + 0.225 * thick * thick + 0.25));
+  s = max(s, 0.2 * smoothstep(0.985, 0.998, r)); // haarfeine Lichtkante, damit der Rand auf Weiß steht
+  s = mix(s, 1.0, u.morph);
+  return float4(c * s, s);
 }
 """
 }
@@ -162,6 +229,7 @@ struct OrbView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> Holder {
         let h = Holder(size: size), v = h.metal, pen = context.coordinator
+        pen.size = size
         pen.mode = mode; pen.dark = dark; pen.still = still; pen.kicks = kicks; pen.done = done
         if still { pen.sim.still(mode, done) }
         v.delegate = pen
@@ -201,9 +269,10 @@ struct OrbView: UIViewRepresentable {
             metal.backgroundColor = .clear
             metal.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
             metal.colorPixelFormat = .bgra8Unorm
+            metal.sampleCount = 4
             metal.autoResizeDrawable = false
             // Klein in voller Schärfe, groß höchstens doppelt: das spart Strom, der Unterschied ist nicht zu sehen.
-            let px: CGFloat = max(48, size * (size > 110 ? 2 : 3))
+            let px: CGFloat = max(62, size * 1.3 * (size > 110 ? 2 : 3))
             metal.drawableSize = CGSize(width: px, height: px)
             metal.preferredFramesPerSecond = size < 60 ? 30 : 60
             metal.isPaused = true
@@ -213,7 +282,8 @@ struct OrbView: UIViewRepresentable {
         required init?(coder: NSCoder) { nil }
         override func layoutSubviews() {
             super.layoutSubviews()
-            metal.bounds = bounds
+            // Etwas Luft rundum: beim Pulsen wächst der Stoff über seinen Platz hinaus.
+            metal.bounds = CGRect(x: 0, y: 0, width: bounds.width * 1.3, height: bounds.height * 1.3)
             metal.center = CGPoint(x: bounds.midX, y: bounds.midY)
         }
         override func didMoveToWindow() { super.didMoveToWindow(); run(wants) }
@@ -228,34 +298,31 @@ struct OrbView: UIViewRepresentable {
     }
 
     final class Pen: NSObject, MTKViewDelegate {
-        var mode: OrbMode, level: Float?, dark = false, still = false, on = false, done = false, kicks = 0
+        var mode: OrbMode, level: Float?, dark = false, still = false, done = false, kicks = 0
+        var size: CGFloat = 60
         var sim: OrbSim
         private var last: CFTimeInterval = 0
         init(_ m: OrbMode) { mode = m; sim = OrbSim(m) }
 
-        private struct Orb {
-            var c0: SIMD4<Float>, c1: SIMD4<Float>, c2: SIMD4<Float>, c3: SIMD4<Float>, w0: SIMD4<Float>, w1: SIMD4<Float>
-            var time: Float, flow: Float, clock: Float, level: Float, rin: Float, rout: Float, spin: Float, build: Float, px: Float, morph: Float, pad1: Float = 0, pad2: Float = 0
-        }
-        private static func rgb(_ h: UInt32) -> SIMD4<Float> { SIMD4(Float((h >> 16) & 255) / 255, Float((h >> 8) & 255) / 255, Float(h & 255) / 255, 1) }
-        private static let night: [SIMD4<Float>] = [0xFBFCFE, 0xF8E8C6, 0xA4D2FD, 0xA4D2FD].map { Pen.rgb($0) }
-        private static let day: [SIMD4<Float>] = [0xFFFFFF, 0xF9EBCD, 0x96CBFD, 0x96CBFD].map { Pen.rgb($0) }
-
         func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
         func draw(in v: MTKView) {
-            guard let pipe = OrbGpu.shared.pipe, let pass = v.currentRenderPassDescriptor, let drawable = v.currentDrawable,
-                  let buffer = OrbGpu.shared.queue?.makeCommandBuffer(), let enc = buffer.makeRenderCommandEncoder(descriptor: pass) else { return }
+            let gpu = OrbGpu.shared
+            guard let pipe = gpu.pipe, let points = gpu.points, let corners = gpu.corners, let pass = v.currentRenderPassDescriptor, let drawable = v.currentDrawable,
+                  let buffer = gpu.queue?.makeCommandBuffer(), let enc = buffer.makeRenderCommandEncoder(descriptor: pass) else { return }
             let now = CACurrentMediaTime()
             if !still { sim.step(Float(min(0.05, last == 0 ? 0.016 : now - last)), mode, level, done) }
             last = now
-            let k = 1 + 0.08 * CGFloat(max(0, sim.level)) + 0.16 * CGFloat(sim.kick)
-            v.transform = still ? .identity : CGAffineTransform(scaleX: k, y: k)
-            let c = dark ? Self.night : Self.day, w = sim.w
-            var u = Orb(c0: c[0], c1: c[1], c2: c[2], c3: c[3], w0: SIMD4(w[0], w[1], w[2], w[3]), w1: SIMD4(w[4], w[5], 0, 0),
-                        time: sim.time, flow: sim.flow, clock: sim.clock, level: max(0, sim.level), rin: sim.rin, rout: sim.rout, spin: sim.spin, build: sim.build, px: Float(v.drawableSize.width), morph: sim.soft)
+            var u = sim.look(size: size, dark: dark)
             enc.setRenderPipelineState(pipe)
-            enc.setFragmentBytes(&u, length: MemoryLayout<Orb>.stride, index: 0)
-            enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+            enc.setFrontFacing(.counterClockwise)
+            enc.setVertexBuffer(points, offset: 0, index: 0)
+            enc.setVertexBytes(&u, length: MemoryLayout<Silk>.stride, index: 1)
+            enc.setFragmentBytes(&u, length: MemoryLayout<Silk>.stride, index: 0)
+            // Erst was hinten liegt, dann was vorne liegt: so stimmen die Falten.
+            for side in [MTLCullMode.front, .back] {
+                enc.setCullMode(side)
+                enc.drawIndexedPrimitives(type: .triangle, indexCount: gpu.count, indexType: .uint16, indexBuffer: corners, indexBufferOffset: 0)
+            }
             enc.endEncoding()
             buffer.present(drawable)
             buffer.commit()

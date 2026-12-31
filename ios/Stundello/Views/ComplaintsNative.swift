@@ -88,7 +88,7 @@ struct ComplaintsNativeView: View {
         AreaShell(title: T("Beanstandungen"), loaded: loaded, isEmpty: items.isEmpty, failed: failed, icon: "i3d-beanstandung",
                   emptyTitle: T("Keine Beanstandung"),
                   emptyText: lead ? T("Halte fest, was nicht in Ordnung ist, und gib es jemandem zum Nachbessern.") : T("Etwas ist nicht in Ordnung? Melde es der Leitung, mit Foto."),
-                  emptyMore: AnyView(NelloKey(title: lead ? T("Mit Nello anlegen") : T("Mit Nello melden"), symbol: "mic.fill") { reporting = true }.padding(.top, 18)), onRefresh: load) {
+                  emptyKey: AnyView(NelloKey(title: lead ? T("Mit Nello anlegen") : T("Mit Nello melden"), symbol: "mic.fill") { reporting = true }), onRefresh: load) {
             // Kein großer blauer Knopf über der Liste: das Plus oben reicht (Stefan, 29.12.2026, 18:43 und 30.12.2026, 21:13).
             SectionTitle(text: lead ? T("Beanstandungen der Firma") : T("Deine Beanstandungen")).padding(.top, 8)
             ForEach(items) { c in

@@ -24,11 +24,16 @@ struct TasksView: View {
         }
     }
 
+    private var examples: [String] { [T("Fenster putzen morgen"), T("Müllbeutel nachfüllen")] }
+
     private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 34) {
-                if toReview.isEmpty && today.isEmpty && overdue.isEmpty && upcoming.isEmpty && stillWaiting.isEmpty {
-                    EmptyState(symbol: "checklist", title: T("Keine Aufgaben"), text: T("Sobald dir jemand eine Aufgabe gibt, steht sie hier."))
+                let none = toReview.isEmpty && today.isEmpty && overdue.isEmpty && upcoming.isEmpty && stillWaiting.isEmpty
+                if none {
+                    // Wer Aufgaben vergibt, liest keinen Satz übers Warten: das Beispiel darunter sagt, wie es geht.
+                    EmptyState(symbol: "checklist", title: T("Keine Aufgaben"), text: state.lens == .admin ? nil : T("Sobald dir jemand eine Aufgabe gibt, steht sie hier."),
+                               say: state.lens == .client ? [] : examples)
                 }
                 group(T("Zum Abnehmen"), toReview, tone: .today)
                 progress
@@ -37,7 +42,7 @@ struct TasksView: View {
                 group(T("Liegen geblieben"), overdue, tone: .overdue)
                 group(T("Demnächst"), upcoming, tone: .upcoming)
                 // Nello steht unter dem Inhalt, nicht darüber (Stefan, 31.12.2026, 00:59: „unter dem Stapel eingliedern").
-                if state.lens != .client { NelloHint(say: T("Neue Aufgabe: Fenster putzen morgen")) }
+                if state.lens != .client, !none { NelloHint(say: examples) }
             }
             .padding(.horizontal, Metrics.pagePadding)
             .padding(.top, 8)

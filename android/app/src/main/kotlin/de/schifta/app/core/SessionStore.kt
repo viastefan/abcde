@@ -4,6 +4,7 @@ import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import de.schifta.app.BuildConfig
 import okhttp3.Cookie
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
@@ -48,9 +49,12 @@ class SessionStore(context: Context, baseUrl: HttpUrl) : CookieJar {
         prefs.edit().clear().apply()
     }
 
+    /** Nur im Testbau gegen den Prüf-Server auf demselben Rechner (http). In der echten App geht die Sitzung nie ohne https hinaus. */
+    private val localTest = BuildConfig.DEBUG && !baseUrl.isHttps
+
     override fun loadForRequest(url: HttpUrl): List<Cookie> {
         val v = value ?: return emptyList()
-        if (url.host != host || !url.isHttps || expiresAt <= System.currentTimeMillis()) return emptyList()
+        if (url.host != host || (!url.isHttps && !localTest) || expiresAt <= System.currentTimeMillis()) return emptyList()
         return listOf(
             Cookie.Builder().name(COOKIE).value(v).domain(host).path("/").httpOnly().secure().expiresAt(expiresAt).build(),
         )

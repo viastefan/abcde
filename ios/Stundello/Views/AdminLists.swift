@@ -15,6 +15,8 @@ struct AreaShell<Content: View>: View {
     var emptyText: String
     /// Unter dem Text der leeren Seite, zum Beispiel ein Knopf.
     var emptyMore: AnyView? = nil
+    /// Eine einzelne Kapsel direkt unter dem Satz, ein Block mit ihm in der Mitte (31.12.2026, 16:43).
+    var emptyKey: AnyView? = nil
     var onRefresh: () async -> Void
     @ViewBuilder var content: () -> Content
 
@@ -38,6 +40,7 @@ struct AreaShell<Content: View>: View {
         VStack(spacing: 0) {
             Spacer(minLength: 24)
             EmptyHead(icon: icon.replacingOccurrences(of: "i3d-", with: ""), title: emptyTitle, text: emptyText)
+            if let emptyKey { emptyKey.padding(.top, 22) }
             Spacer(minLength: 24)
             if let emptyMore { emptyMore }
         }

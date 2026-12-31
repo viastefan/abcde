@@ -229,14 +229,16 @@ private fun WebView.open(vm: MainViewModel, query: String, dark: Boolean, locale
     val cookies = CookieManager.getInstance()
     cookies.setAcceptCookie(true)
     val base = BuildConfig.BASE_URL
-    if (locale in listOf("de", "en", "pl", "ru")) cookies.setCookie(base, "schifta-lang=$locale; Path=/; Max-Age=31536000; Secure; SameSite=Lax")
+    // Der Prüf-Server im Testbau spricht http, dort nimmt der Browser keine sicheren Cookies an.
+    val safe = if (BuildConfig.DEBUG && base.startsWith("http:")) "" else " Secure;"
+    if (locale in listOf("de", "en", "pl", "ru")) cookies.setCookie(base, "schifta-lang=$locale; Path=/; Max-Age=31536000;$safe SameSite=Lax")
     // Ein gescanntes Raum-Schild hat seine eigene Seite, alles andere kommt aus der App im Web.
     val target = if (query.startsWith("schild=")) "$base/r/${query.removePrefix("schild=")}" else "$base/app?embed=1&thema=${if (dark) "dunkel" else "hell"}&$query"
     val session = vm.sessionCookie()
     if (session == null) {
         loadUrl(target)
     } else {
-        cookies.setCookie(base, "$session; Path=/; Secure; HttpOnly; SameSite=Lax") { post { loadUrl(target) } }
+        cookies.setCookie(base, "$session; Path=/;$safe HttpOnly; SameSite=Lax") { post { loadUrl(target) } }
     }
 }
 
