@@ -106,7 +106,7 @@ private fun AvatarFace(make: Make, modifier: Modifier = Modifier, size: Int = 51
 
 /** Das eigene Bild: Foto, eigener Avatar, Avatar aus dem Foto oder nur die Anfangsbuchstaben (Stefan, 26.12.2026, 13:52). */
 @Composable
-fun FaceSheet(vm: MainViewModel, name: String, photo: String?, lead: Boolean = false, onDismiss: () -> Unit) {
+fun FaceSheet(vm: MainViewModel, name: String, photo: String?, lead: Boolean = false, email: String? = null, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var studio by remember { mutableStateOf<Make?>(null) }
@@ -130,11 +130,11 @@ fun FaceSheet(vm: MainViewModel, name: String, photo: String?, lead: Boolean = f
     SchiftaSheet(onDismiss = onDismiss, title = stringResource(R.string.av_yours)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(contentAlignment = Alignment.Center) {
-                Avatar(name, size = 96.dp, photo = photo)
+                Avatar(name, size = 96.dp, photo = photo, email = email, tap = false)
                 if (busy) CircularProgressIndicator(color = Schifta.colors.accent, strokeWidth = 3.dp, modifier = Modifier.size(34.dp))
             }
             Spacer(Modifier.width(16.dp))
-            Text(stringResource(R.string.av_twin_text), style = MaterialTheme.typography.bodyMedium, color = Schifta.colors.soft, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.av_private), style = MaterialTheme.typography.bodyMedium, color = Schifta.colors.soft, modifier = Modifier.weight(1f))
         }
         VSpace(16.dp)
         RowGroup {
@@ -143,7 +143,7 @@ fun FaceSheet(vm: MainViewModel, name: String, photo: String?, lead: Boolean = f
                 scope.launch { studio = vm.avatarMake() ?: randomMake() }
             })
             NavRow(stringResource(R.string.av_photo), { runCatching { pick.launch(images) } })
-            if (!photo.isNullOrBlank()) NavRow(stringResource(R.string.av_letters), {
+            if (!photo.isNullOrBlank()) NavRow(stringResource(R.string.photo_none), {
                 scope.launch {
                     busy = true
                     vm.clearAvatar()
@@ -219,7 +219,17 @@ private fun AvatarStudio(start: Make, onDismiss: () -> Unit, onDone: suspend (Ma
         past = past.takeLast(39) + make
         make = m
     }
-    SchiftaSheet(onDismiss = onDismiss, title = stringResource(R.string.av_make)) {
+    SchiftaSheet(onDismiss = onDismiss, title = stringResource(R.string.av_make), onBack = onDismiss, foot = {
+        PrimaryButton(stringResource(R.string.av_use), {
+            if (!busy) {
+                busy = true
+                scope.launch {
+                    onDone(make)
+                    busy = false
+                }
+            }
+        }, loading = busy)
+    }) {
         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(tone(make["background"]))) {
             AvatarFace(make, Modifier.align(Alignment.Center).size(210.dp))
             Row(Modifier.align(Alignment.BottomEnd).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -247,16 +257,6 @@ private fun AvatarStudio(start: Make, onDismiss: () -> Unit, onDone: suspend (Ma
             } else Tiles(part, title, make) { set(make + (part to it)) }
             VSpace(10.dp)
         }
-        VSpace(10.dp)
-        PrimaryButton(stringResource(R.string.av_use), {
-            if (!busy) {
-                busy = true
-                scope.launch {
-                    onDone(make)
-                    busy = false
-                }
-            }
-        }, loading = busy)
     }
 }
 

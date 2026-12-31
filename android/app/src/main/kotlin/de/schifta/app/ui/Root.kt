@@ -94,7 +94,9 @@ import de.schifta.app.ui.aven.ConnectScreen
 import de.schifta.app.ui.chat.AnnouncementsPage
 import de.schifta.app.ui.chat.ChatListScreen
 import de.schifta.app.ui.chat.ChatThreadPage
+import de.schifta.app.ui.components.LocalProfileDoor
 import de.schifta.app.ui.components.Page
+import de.schifta.app.ui.components.PersonSheet
 import de.schifta.app.ui.components.RowGroup
 import de.schifta.app.ui.components.PrimaryButton
 import de.schifta.app.ui.components.ScreenPadding
@@ -104,6 +106,7 @@ import de.schifta.app.ui.home.SignFirstSheet
 import de.schifta.app.ui.home.TodayScreen
 import de.schifta.app.ui.inbox.InboxScreen
 import de.schifta.app.ui.plan.PlanScreen
+import de.schifta.app.ui.settings.MyCardSheet
 import de.schifta.app.ui.settings.SettingsPage
 import de.schifta.app.ui.tasks.TasksScreen
 import de.schifta.app.ui.theme.Schifta
@@ -237,9 +240,19 @@ private fun SignedIn(vm: MainViewModel, profile: ProfileResponse, demo: Boolean)
     val go: (String) -> Unit = { route -> nav.navigate(route) { launchSingleTop = true } }
 
     val looks by vm.looks.data.collectAsStateWithLifecycle()
-    CompositionLocalProvider(LocalSites provides remember(looks) { SiteLooks(looks.orEmpty()) }) {
+    // Jedes Bild einer Person führt in ihr Profil, das eigene auf die eigene Karte (Stefan, 30.12.2026, 03:16). Auftraggeber sehen kein Team.
+    var person by remember { mutableStateOf<Triple<String, String, String?>?>(null) }
+    var mine by rememberSaveable { mutableStateOf(false) }
+    val door: (String, String, String?) -> Unit = remember(me.email) {
+        { mail, name, photo ->
+            if (mail.equals(me.email, ignoreCase = true)) { mine = true } else { person = Triple(mail, name, photo) }
+        }
+    }
+    CompositionLocalProvider(LocalSites provides remember(looks) { SiteLooks(looks.orEmpty()) }, LocalProfileDoor provides (if (me.isClient) null else door)) {
         Pages(vm, profile, demo, nav, me, close, go)
     }
+    person?.let { (mail, name, photo) -> PersonSheet(vm, mail, name, photo, onChat = { go(Routes.chat(mail)) }) { person = null } }
+    if (mine) MyCardSheet(vm, profile) { mine = false }
     val sign by vm.sign.collectAsStateWithLifecycle()
     androidx.compose.runtime.LaunchedEffect(sign) {
         sign?.let {
@@ -443,7 +456,7 @@ private fun MainTabs(vm: MainViewModel, profile: ProfileResponse, demo: Boolean,
                     Tab.TASKS -> TasksScreen(vm, isLead = me.isLead)
                     Tab.TEAM -> TeamScreen(vm, myEmail = me.email, onChat = onChat, onAnnouncements = { go(Routes.ANNOUNCEMENTS) }, onInvite = { inviting = true }, plus = { plus(Tab.TEAM) })
                     Tab.SITES -> SitesScreen(vm, myEmail = me.email, plus = { plus(Tab.SITES) }, onSite = { id -> go(Routes.site(id)) }, onAll = { onArea(Area.OBJECTS) }, onNew = { go(Routes.new(New.SITE)) })
-                    Tab.PLAN -> PlanScreen(vm, isLead = me.isLead, plus = { plus(Tab.PLAN) })
+                    Tab.PLAN -> PlanScreen(vm, isLead = me.isLead, onPlanning = { onArea(Area.PLANNING) }, plus = { plus(Tab.PLAN) })
                     Tab.CHAT -> ChatListScreen(vm, isLead = me.isLead, onChat = onChat, onAnnouncements = { go(Routes.ANNOUNCEMENTS) })
                     Tab.MORE -> SettingsPage(vm, profile, demo, onClose = null, onTimes = { go(Routes.TIMES) }, onInbox = onInbox, onArea = onArea, onAven = { go(Routes.AVEN) }, onConnect = { go(Routes.CONNECT) })
                 }

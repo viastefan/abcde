@@ -48,7 +48,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -94,10 +93,9 @@ private val CardForm = RoundedCornerShape(30.dp)
  * Code zum Archiv. Ein Tipp auf das QR-Zeichen dreht sie um. Himmelblaues Licht zieht langsam über die Fläche.
  */
 @Composable
-fun IdentityCard(vm: MainViewModel, name: String, role: String, company: String?, tarif: String?, photo: String?, onFace: () -> Unit) {
+fun IdentityCard(vm: MainViewModel, name: String, role: String, company: String?, tarif: String?, photo: String?, email: String, turned: Boolean, onTurned: (Boolean) -> Unit, onFace: () -> Unit) {
     val scope = rememberCoroutineScope()
     var archive by remember { mutableStateOf<ArchiveState?>(null) }
-    var turned by rememberSaveable { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { archive = vm.archive() }
     val act: (String) -> Unit = { action ->
@@ -113,8 +111,8 @@ fun IdentityCard(vm: MainViewModel, name: String, role: String, company: String?
     val angle by animateFloatAsState(if (turned) 180f else 0f, spring(dampingRatio = 0.78f, stiffness = 90f), label = "drehen")
     val far = 14f * LocalDensity.current.density
     Box(Modifier.fillMaxWidth().height(232.dp).graphicsLayer { rotationY = angle; cameraDistance = far }) {
-        if (angle <= 90f) Front(name, role, company, tarif, photo, archive, onFace) { turned = true }
-        else Box(Modifier.fillMaxSize().graphicsLayer { rotationY = 180f }) { Back(archive, busy, tarif == "ultra", act) { turned = false } }
+        if (angle <= 90f) Front(name, role, company, tarif, photo, email, archive, onFace) { onTurned(true) }
+        else Box(Modifier.fillMaxSize().graphicsLayer { rotationY = 180f }) { Back(archive, busy, tarif == "ultra", act) { onTurned(false) } }
     }
 }
 
@@ -138,13 +136,14 @@ private fun Modifier.skyLight(strong: Boolean): Modifier {
 }
 
 @Composable
-private fun Front(name: String, role: String, company: String?, tarif: String?, photo: String?, archive: ArchiveState?, onFace: () -> Unit, onTurn: () -> Unit) {
+private fun Front(name: String, role: String, company: String?, tarif: String?, photo: String?, email: String, archive: ArchiveState?, onFace: () -> Unit, onTurn: () -> Unit) {
     val c = Schifta.colors
     val change = stringResource(R.string.av_change)
     val show = stringResource(R.string.archive_qr)
     Column(Modifier.fillMaxSize().clip(CardForm).skyLight(tarif == "ultra").border(1.dp, if (c.isDark) Color.White.copy(alpha = 0.10f) else c.edge, CardForm).padding(20.dp)) {
         Row(Modifier.fillMaxWidth()) {
-            Box(Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.9f)).clickable(role = Role.Button, onClick = onFace).semantics { contentDescription = change }.padding(3.dp)) { Avatar(name, size = 88.dp, photo = photo) }
+            // Bilder tragen nie einen weißen Rand (Stefan, 30.12.2026, 14:24).
+            Box(Modifier.clip(RoundedCornerShape(28.dp)).clickable(role = Role.Button, onClick = onFace).semantics { contentDescription = change }) { Avatar(name, size = 92.dp, photo = photo, email = email, tap = false) }
             Spacer(Modifier.weight(1f))
             if (tarif != null) TarifTag(tarif)
         }

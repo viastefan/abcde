@@ -268,7 +268,7 @@ fun ScheduleEntry.span(): String =
 
 /** Ein Einsatz: links Tag oder Bild, Name einzeilig, die Zeit darunter (wie `DayTile`-Zeile auf dem iPhone). [onStart]: startet genau diesen Einsatz, [onOpen]: holt ihn in die große Karte. */
 @Composable
-fun PlanCard(entry: ScheduleEntry, onStart: (() -> Unit)? = null, onOpen: (() -> Unit)? = null, plate: Color = Schifta.colors.card, who: String? = null, photo: String? = null, crew: List<CrewFace> = emptyList(), day: Boolean = false) {
+fun PlanCard(entry: ScheduleEntry, onStart: (() -> Unit)? = null, onOpen: (() -> Unit)? = null, plate: Color = Schifta.colors.card, who: String? = null, photo: String? = null, crew: List<CrewFace> = emptyList(), day: Boolean = false, email: String? = null) {
     val c = Schifta.colors
     val inner = if (plate == c.fill) c.card else c.fill
     Column(
@@ -297,7 +297,7 @@ fun PlanCard(entry: ScheduleEntry, onStart: (() -> Unit)? = null, onOpen: (() ->
         }
         if (who != null) {
             Row(Modifier.padding(top = 10.dp, start = 6.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Avatar(who, size = 26.dp, photo = photo)
+                Avatar(who, size = 26.dp, photo = photo, email = email)
                 Spacer(Modifier.width(9.dp))
                 Text(who, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -305,7 +305,7 @@ fun PlanCard(entry: ScheduleEntry, onStart: (() -> Unit)? = null, onOpen: (() ->
         // Mit wem ich dort bin (Stefan, 31.12.2026, 12:06).
         if (crew.isNotEmpty()) {
             Row(Modifier.padding(top = 10.dp, start = 6.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) { crew.take(3).forEach { Avatar(it.name.ifBlank { it.email }, size = 26.dp, photo = it.avatarUrl) } }
+                Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) { crew.take(3).forEach { Avatar(it.name.ifBlank { it.email }, size = 26.dp, photo = it.avatarUrl, email = it.email) } }
                 Spacer(Modifier.width(9.dp))
                 Text(stringResource(R.string.plan_with, crew.joinToString(", ") { it.name.ifBlank { it.email }.substringBefore(' ') }), style = MaterialTheme.typography.bodyMedium, color = c.soft)
             }

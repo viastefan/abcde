@@ -70,7 +70,7 @@ export default function WissenView() {
           <h3>{d.region.stateName}</h3>
           <p>{t("wi.rulesFor", { land: d.region.countryName })}</p>
         </div>
-        {d.canEdit && <button type="button" onClick={() => { setPick({ country: d.region.country, state: d.region.state }); setEdit(true); }}>{t("wi.change")}</button>}
+        {d.canEdit && <button type="button" data-rad="region" onClick={() => { setPick({ country: d.region.country, state: d.region.state }); setEdit(true); }}>{t("wi.change")}</button>}
       </section>
 
       <h3 className="pg-h">{t("wi.courses")}</h3>

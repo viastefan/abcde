@@ -67,7 +67,7 @@ import de.schifta.app.ui.chat.ChatListScreen
 import de.schifta.app.ui.components.Avatar
 import de.schifta.app.ui.components.CardShape
 import de.schifta.app.ui.components.EmptyState
-import de.schifta.app.ui.components.PersonSheet
+import de.schifta.app.ui.components.LocalProfileDoor
 import de.schifta.app.ui.components.PrimaryButton
 import de.schifta.app.ui.components.QuietButton
 import de.schifta.app.ui.components.ResourceList
@@ -102,8 +102,6 @@ fun OverviewScreen(
 ) {
     val c = Schifta.colors
     val myEmail = profile.me?.email.orEmpty()
-    var person by remember { mutableStateOf<Triple<String, String, String?>?>(null) }
-    person?.let { (mail, who, photo) -> PersonSheet(vm, mail, who, photo, onChat = { onChat(mail) }) { person = null } }
     // Standort im Einsatz: steht unter jeder laufenden Person (am Objekt, nicht am Objekt, oder was für Live fehlt).
     var liveRows by remember { mutableStateOf(emptyList<de.schifta.app.core.LiveRow>()) }
     var allowed by remember { mutableStateOf(setOf<String>()) }
@@ -140,7 +138,7 @@ fun OverviewScreen(
                     allowed = allowed + mail
                     liveScope.launch { if (vm.allowLive(mail)) vm.adminLive()?.let { liveRows = it } else allowed = allowed - mail }
                 },
-                onPerson = { m -> person = Triple(m.email, m.name, m.avatarUrl) },
+                onPerson = { m -> onChat(m.email) },
                 onTeam = onTeam,
             )
         }
@@ -224,7 +222,7 @@ private fun TeamToday(
                     Box(Modifier.liveHalo(p.live && !p.paused)) { Avatar(p.name, size = 40.dp, photo = p.photo, email = p.email) }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(p.name, style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(if (p.email.equals(myEmail, ignoreCase = true)) stringResource(R.string.you_word) else p.name, style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         val place = if (p.places.size > 1) stringResource(R.string.places_count, p.places.size) else p.places.firstOrNull()
                         if (place != null) Text(place, style = MaterialTheme.typography.bodySmall, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
@@ -245,6 +243,7 @@ private fun TeamToday(
                             }
                         }
                         p.member?.takeIf { !it.email.equals(myEmail, ignoreCase = true) }?.let { m ->
+                            // Das Bild öffnet das Profil, die Taste gleich das Gespräch.
                             Box(
                                 Modifier.clip(CircleShape).background(c.fill).clickable(role = Role.Button) { onPerson(m) }.heightIn(min = 40.dp).padding(horizontal = 16.dp),
                                 contentAlignment = Alignment.Center,
@@ -288,8 +287,7 @@ fun TeamScreen(vm: MainViewModel, myEmail: String, onChat: (String) -> Unit, onA
     val chats by vm.chats.data.collectAsStateWithLifecycle()
     val news = chats?.totalUnread ?: 0
     var chat by rememberSaveable { mutableStateOf(false) }
-    var person by remember { mutableStateOf<OverviewMember?>(null) }
-    person?.let { m -> PersonSheet(vm, m.email, m.name, m.avatarUrl, onChat = { onChat(m.email) }) { person = null } }
+    val door = LocalProfileDoor.current
     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
         Row(Modifier.fillMaxWidth().padding(start = ScreenPadding, end = ScreenPadding, top = 16.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             ScreenTitle(stringResource(R.string.team_title), Modifier.weight(1f))
@@ -308,7 +306,8 @@ fun TeamScreen(vm: MainViewModel, myEmail: String, onChat: (String) -> Unit, onA
         else ResourceList(vm.overview, title = null, statusBarInset = false, onRefresh = { vm.overview.refresh(); vm.chats.refresh() }) { overview ->
             val busy = overview.members.filter { it.active != null }.sortedWith(compareBy({ if (it.active?.status == "paused") 1 else 0 }, { it.name.lowercase() }))
             val rest = overview.members.filter { it.active == null }.sortedBy { it.name.lowercase() }
-            val open: (OverviewMember) -> (() -> Unit)? = { m -> if (m.email.equals(myEmail, ignoreCase = true)) null else ({ person = m }) }
+            // Ein Tipp öffnet das Profil, auf mich selbst die eigene Karte.
+            val open: (OverviewMember) -> (() -> Unit)? = { m -> door?.let { go -> { go(m.email, m.name.ifBlank { m.email }, m.avatarUrl) } } }
             if (busy.isNotEmpty()) item(key = "busy") {
                 Column(Modifier.padding(top = 14.dp)) {
                     SectionTitle(stringResource(R.string.team_working))
@@ -352,7 +351,7 @@ private fun PersonRow(m: OverviewMember, me: Boolean, onClick: (() -> Unit)?) {
         Box(Modifier.liveHalo(active != null && !paused)) { Avatar(name, size = 48.dp, photo = m.avatarUrl, email = m.email) }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(if (me) stringResource(R.string.you_suffix, name) else name, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(if (me) stringResource(R.string.you_word) else name, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val place = (active?.site?.name ?: active?.label)?.takeIf { it.isNotBlank() }
             val sub = if (active != null) place else if (m.memberRole == "admin" || m.memberRole == "owner" || m.memberRole == "lead") stringResource(R.string.role_lead) else null
             if (sub != null) Text(sub, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
