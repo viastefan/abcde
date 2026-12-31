@@ -208,7 +208,7 @@ struct ProtocolView: View {
                     Spacer(minLength: 4)
                     Text(Fmt.time(iso: e.at)).font(.pt(14, .medium)).monospacedDigit().foregroundStyle(Palette.soft)
                 }
-                Text(e.text).font(.pt(15, .regular)).foregroundStyle(Palette.ink).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
+                Text(e.text).font(.pt(15, .regular)).foregroundStyle(Palette.ink).lineSpacing(2).fixedSize(horizontal: false, vertical: true).textMenu(e.text)
                 if let no = e.no, let seal = e.seal {
                     Text(T("Nr. %d", no) + " · " + String(seal.prefix(6))).font(.pt(14, .medium)).monospaced().foregroundStyle(Palette.faint)
                 }

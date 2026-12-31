@@ -112,7 +112,7 @@ struct CompanyNativeView: View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
                 Text(T("Beitritts-Code")).font(Typo.small).foregroundStyle(Palette.soft)
-                Text(code).font(.pt(30, .heavy)).monospaced().tracking(4).foregroundStyle(Palette.ink).textSelection(.enabled)
+                Text(code).font(.pt(30, .heavy)).monospaced().tracking(4).foregroundStyle(Palette.ink).textMenu(code)
                 HStack(spacing: 8) {
                     small(copied ? T("Kopiert") : T("Kopieren")) {
                         UIPasteboard.general.string = code; Haptics.notify(.success); copied = true

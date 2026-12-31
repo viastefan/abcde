@@ -722,7 +722,7 @@ struct ObjectDetailView: View {
                             Image(systemName: r.0).font(.mark(14, .bold)).foregroundStyle(Palette.live).frame(width: 30, height: 30).background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(r.1).font(.pt(14, .heavy)).foregroundStyle(Palette.faint)
-                                Text(r.2 ?? "").font(Typo.body).foregroundStyle(Palette.ink).textSelection(.enabled)
+                                Text(r.2 ?? "").font(Typo.body).foregroundStyle(Palette.ink).textMenu(r.2 ?? "")
                             }
                             Spacer(minLength: 0)
                         }

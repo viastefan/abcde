@@ -136,7 +136,7 @@ struct InvitationSheet: View {
                 HStack(alignment: .firstTextBaseline, spacing: 16) {
                     Text(r.0).font(Typo.body).foregroundStyle(Palette.soft)
                     Spacer(minLength: 8)
-                    Text(r.1).font(Typo.strong).foregroundStyle(Palette.ink).multilineTextAlignment(.trailing).textSelection(.enabled)
+                    Text(r.1).font(Typo.strong).foregroundStyle(Palette.ink).multilineTextAlignment(.trailing).textMenu(r.1)
                 }
                 .padding(.vertical, 12)
                 .accessibilityElement(children: .combine)
