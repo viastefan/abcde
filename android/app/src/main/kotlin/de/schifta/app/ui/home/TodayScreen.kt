@@ -557,7 +557,7 @@ private fun NoSiteCard(onAddSite: (() -> Unit)?) {
 }
 
 @Composable
-private fun StopSheet(shift: Shift, onDismiss: () -> Unit, onConfirm: (String?, String?) -> Unit) {
+internal fun StopSheet(shift: Shift, onDismiss: () -> Unit, onConfirm: (String?, String?) -> Unit) {
     val c = Schifta.colors
     var condition by rememberSaveable { mutableStateOf<String?>(null) }
     var note by rememberSaveable { mutableStateOf("") }

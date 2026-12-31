@@ -43,8 +43,10 @@ import de.schifta.app.R
 import de.schifta.app.core.NelloItem
 import de.schifta.app.core.NelloShow
 import de.schifta.app.ui.components.Avatar
+import de.schifta.app.ui.components.NameLine
 import de.schifta.app.ui.home.PrioTag
 import de.schifta.app.ui.home.SiteMark
+import de.schifta.app.ui.home.SiteThumb
 import de.schifta.app.ui.home.appLocale
 import de.schifta.app.ui.theme.Schifta
 import de.schifta.app.ui.theme.cardGround
@@ -53,14 +55,17 @@ import de.schifta.app.ui.times.DotDays
 import java.time.LocalDate
 import kotlinx.coroutines.delay
 
-/** Karten in Nellos Antworten, wie im Web (`NelloAnswer.tsx`) und auf dem iPhone (`NelloCards.swift`): Aufgaben, Menschen, eine Schicht oder der Monat. */
+/**
+ * Karten in Nellos Antworten, wie im Web (`NelloAnswer.tsx`) und auf dem iPhone (`NelloCards.swift`): Aufgaben, Menschen, eine Schicht oder
+ * der Monat. [onTasks]: ein Tipp auf eine Aufgabe führt zu den Aufgaben.
+ */
 @Composable
-fun NelloCard(show: NelloShow, photo: (String) -> String?) {
+fun NelloCard(show: NelloShow, photo: (String) -> String?, sites: List<String> = emptyList(), me: String = "", onTasks: (() -> Unit)? = null) {
     val c = Schifta.colors
     Column(Modifier.fillMaxWidth().cardGround(RoundedCornerShape(22.dp)).padding(6.dp)) {
         when (show.kind) {
-            "tasks" -> show.items.forEach { x -> Entry(x.title, x.site, if (x.total > 1) "${x.done}/${x.total}" else "", day = x.day, late = x.late, tail = { x.room?.let { PrioTag(it.index) } }) { SiteMark(x.site.ifBlank { x.title }, 38.dp) } }
-            "people" -> show.items.forEach { x: NelloItem -> Entry(x.name, x.text, x.value) { Avatar(x.name, size = 38.dp, photo = photo(x.email)) } }
+            "tasks" -> show.items.forEach { x -> Entry(x.title, x.site, if (x.total > 1) "${x.done}/${x.total}" else "", day = x.day, late = x.late, onClick = onTasks, tail = { x.room?.let { PrioTag(it.index) } }) { SiteMark(x.site.ifBlank { x.title }, 38.dp) } }
+            "people" -> show.items.forEach { x: NelloItem -> Person(x, sites.firstOrNull { it.equals(x.text, ignoreCase = true) }, x.email.equals(me, ignoreCase = true), photo(x.email)) }
             "shift" -> {
                 Entry(show.site, show.day, "") { SiteMark(show.site, 44.dp) }
                 Text(show.time.replace("–", " – "), style = MaterialTheme.typography.headlineLarge, color = c.ink, modifier = Modifier.padding(start = 10.dp, bottom = 12.dp, top = 4.dp))
@@ -74,12 +79,34 @@ fun NelloCard(show: NelloShow, photo: (String) -> String?) {
 }
 
 @Composable
-private fun Entry(title: String, small: String, value: String, day: String = "", late: Boolean = false, tail: @Composable () -> Unit = {}, lead: @Composable () -> Unit) {
+private fun Person(x: NelloItem, site: String?, self: Boolean, photo: String?) {
     val c = Schifta.colors
-    Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(start = 6.dp, end = 10.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 86.dp).padding(start = 10.dp, end = 12.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        // Steht im Text ein Objekt der Firma, zeigt die Zeile dessen Bild und das Gesicht daran (Stefan, 31.12.2026, 05:22).
+        if (site != null) Box(Modifier.size(70.dp)) {
+            SiteThumb(site, size = 62.dp)
+            Avatar(x.name, Modifier.align(Alignment.BottomEnd), size = 32.dp, photo = photo, email = x.email)
+        } else Avatar(x.name, size = 56.dp, photo = photo, email = x.email)
+        Column(Modifier.weight(1f)) {
+            NameLine(if (self) stringResource(R.string.nello_me) else x.name, MaterialTheme.typography.titleMedium, c.ink)
+            if (site != null) NameLine(site, MaterialTheme.typography.bodyMedium, c.soft)
+            else if (x.text.isNotBlank()) Text(x.text, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (x.value.isNotBlank()) Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(painterResource(R.drawable.ic_clock), contentDescription = null, tint = c.soft, modifier = Modifier.size(15.dp))
+                Text(x.value.replace("–", " – "), style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Entry(title: String, small: String, value: String, day: String = "", late: Boolean = false, onClick: (() -> Unit)? = null, tail: @Composable () -> Unit = {}, lead: @Composable () -> Unit) {
+    val c = Schifta.colors
+    val press = if (onClick == null) Modifier else Modifier.clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button, onClick = onClick)
+    Row(Modifier.fillMaxWidth().then(press).heightIn(min = 54.dp).padding(start = 6.dp, end = 10.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         lead()
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (small.isNotBlank()) Text(small, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 // Nur der Tag wird rot, nie das Objekt.

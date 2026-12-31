@@ -4,16 +4,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.unit.sp
 import de.schifta.app.ui.components.SectionTitle
-import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,6 +32,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import de.schifta.app.ui.UiText
+import de.schifta.app.ui.components.CardShape
+import de.schifta.app.ui.theme.cardGround
 import de.schifta.app.R
 import de.schifta.app.core.AppNotification
 import de.schifta.app.core.Fmt
@@ -44,7 +46,6 @@ import de.schifta.app.ui.components.PrimaryButton
 import de.schifta.app.ui.components.QuietButton
 import de.schifta.app.ui.components.ResourceList
 import de.schifta.app.ui.components.SchiftaSheet
-import de.schifta.app.ui.components.SoftCard
 import de.schifta.app.ui.components.CountBadge
 import de.schifta.app.ui.components.StatusDot
 import de.schifta.app.ui.components.TextKey
@@ -92,9 +93,47 @@ private fun dayWord(iso: String): Int = when (Fmt.localDate(iso)) {
 private fun packs(list: List<AppNotification>): List<List<AppNotification>> =
     list.groupBy { n -> if (n.kind == "chat.message") n.title + "|" + n.createdAt.let { Fmt.localDate(it) } else n.id }.values.toList()
 
-/** Eingang: Hinweise der Firma (GET /api/notifications). Antippen öffnet und markiert als gelesen. */
+/** Wohin eine Nachricht führt. */
+sealed interface NoteGoal {
+    /** Reiter der App: „TODAY", „TEAM", „PLAN" … */
+    data class Tab(val name: String) : NoteGoal
+    data class Chat(val email: String) : NoteGoal
+    data class Web(val area: Area) : NoteGoal
+    data object Chats : NoteGoal
+    data object Tasks : NoteGoal
+    data object Times : NoteGoal
+    data object Connect : NoteGoal
+}
+
+/** Ein Tipp bringt dich genau dorthin, wo es etwas zu tun gibt (wie `NoteRouting.swift`). null: es gibt nichts zu öffnen, dann geht die Nachricht selbst auf. */
+private fun goalOf(n: AppNotification, isLead: Boolean, isClient: Boolean): NoteGoal? {
+    val k = n.kind.orEmpty()
+    // Auftraggeber haben keinen Plan und keine Aufgaben, nur ihre Kontrollen, Bewertungen und Dokumente.
+    if (isClient) return when {
+        k == "inspection" -> NoteGoal.Web(Area.INSPECTIONS)
+        k == "report" || k == "agreement" -> NoteGoal.Web(Area.DOCUMENTS)
+        else -> null
+    }
+    return when {
+        k.startsWith("chat") -> (n.replyTo ?: n.ref?.email)?.takeIf { it.isNotBlank() }?.let { NoteGoal.Chat(it) } ?: NoteGoal.Chats
+        // Jemand fehlt: auf „Heute" steht die rote Karte zum Entscheiden ganz oben.
+        k == "shift.start" && isLead -> NoteGoal.Tab("TODAY")
+        k == "invite" -> NoteGoal.Tab(if (isLead) "TEAM" else "TODAY")
+        k.startsWith("time") -> if (isLead) NoteGoal.Web(Area.APPROVALS) else NoteGoal.Times
+        k.startsWith("correction") -> if (isLead) NoteGoal.Web(Area.APPROVALS) else NoteGoal.Times
+        k == "assignment" || k.startsWith("plan") || k.startsWith("cover") || k.startsWith("swap") || k.startsWith("shift") -> NoteGoal.Tab("PLAN")
+        k in setOf("task.new", "task.done", "task.review") -> NoteGoal.Tasks
+        k.startsWith("ki.") -> NoteGoal.Connect
+        else -> Area.forNotification(n.kind, isLead)?.let { NoteGoal.Web(it) }
+    }
+}
+
+/**
+ * Eingang: Hinweise der Firma (GET /api/notifications). Ein Tipp markiert als gelesen und führt gleich dorthin, worum es geht.
+ * Halten oder „Antworten" öffnet die Nachricht selbst: ganzer Text, antworten, wichtig, archivieren.
+ */
 @Composable
-fun InboxScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false, onArea: (Area) -> Unit) {
+fun InboxScreen(vm: MainViewModel, isLead: Boolean, isClient: Boolean = false, page: Boolean = false, onGo: (NoteGoal) -> Unit) {
     val locale = appLocale()
     val data by vm.inbox.data.collectAsStateWithLifecycle()
     var open by remember { mutableStateOf<List<AppNotification>?>(null) }
@@ -111,7 +150,7 @@ fun InboxScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false, onAre
         if (unread > 0) item(key = "all") { TextKey(stringResource(R.string.mark_all_read), { asking = true }) }
         if (inbox.notifications.isEmpty()) {
             item(key = "empty") {
-                EmptyState(stringResource(R.string.inbox_empty_title), text = stringResource(R.string.inbox_empty_text))
+                Box(Modifier.fillParentMaxHeight(0.92f), contentAlignment = Alignment.Center) { EmptyState(stringResource(R.string.inbox_empty_title), text = stringResource(R.string.inbox_empty_text)) }
             }
         }
         val rows = packs(inbox.notifications)
@@ -120,9 +159,16 @@ fun InboxScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false, onAre
             // „Heute", „Gestern", „Früher" über der ersten Nachricht des Tages.
             val day = dayWord(pack.first().createdAt)
             if (i == 0 || dayWord(rows[i - 1].first().createdAt) != day) SectionTitle(stringResource(day), Modifier.padding(top = if (i == 0) 0.dp else 16.dp, bottom = 12.dp))
-            NotificationRow(pack, locale) {
+            val show = {
                 open = pack
                 vm.markRead(pack)
+            }
+            NotificationRow(pack, locale, onOpen = show) {
+                val goal = goalOf(pack.first(), isLead, isClient)
+                if (goal == null) show() else {
+                    vm.markRead(pack)
+                    onGo(goal)
+                }
             }
         }
     }
@@ -160,11 +206,20 @@ fun InboxScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false, onAre
                 NoteReply(vm, n) { open = null }
                 VSpace(20.dp)
             }
-            Area.forNotification(n.kind, isLead)?.let { area ->
-                PrimaryButton(stringResource(R.string.open_area, stringResource(area.title)), {
+            goalOf(n, isLead, isClient)?.let { goal ->
+                val go = {
                     open = null
-                    onArea(area)
-                })
+                    onGo(goal)
+                }
+                val word = stringResource(
+                    when (goal) {
+                        is NoteGoal.Chat, NoteGoal.Chats -> R.string.nr_open
+                        is NoteGoal.Web -> goal.area.title
+                        else -> R.string.open
+                    },
+                ).let { if (goal is NoteGoal.Web) stringResource(R.string.open_area, it) else it }
+                // Lässt sich hier antworten, ist „Senden" die eine blaue Taste.
+                if (n.replyTo == null) PrimaryButton(word, go) else QuietButton(word, go, Modifier.fillMaxWidth())
                 VSpace(10.dp)
             }
             QuietButton(
@@ -224,11 +279,14 @@ private fun NoteReply(vm: MainViewModel, n: AppNotification, onSent: () -> Unit)
             if (!busy) {
                 busy = true
                 scope.launch {
-                    if (vm.replyToNote(n, text.trim(), effect.ifEmpty { null })) onSent()
+                    if (vm.replyToNote(n, text.trim(), effect.ifEmpty { null })) {
+                        vm.say(UiText.Res(R.string.nr_sent))
+                        onSent()
+                    }
                     busy = false
                 }
             }
-        })
+        }, loading = busy)
     }
 }
 
@@ -236,18 +294,21 @@ private fun NoteReply(vm: MainViewModel, n: AppNotification, onSent: () -> Unit)
 private fun Pill(text: String, on: Boolean, onClick: () -> Unit) {
     val c = Schifta.colors
     Box(
-        Modifier.clip(CircleShape).background(if (on) c.accent else c.fill).selectable(selected = on, role = Role.Button, onClick = onClick).heightIn(min = 44.dp).padding(horizontal = 16.dp),
+        Modifier.clip(CircleShape).background(if (on) c.buttonBg.copy(alpha = 0.16f) else c.fill).selectable(selected = on, role = Role.Button, onClick = onClick).heightIn(min = 44.dp).padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
-    ) { Text(text, style = MaterialTheme.typography.titleSmall, color = if (on) Color.White else c.ink, maxLines = 1) }
+    ) { Text(text, style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1) }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun NotificationRow(pack: List<AppNotification>, locale: Locale, onClick: () -> Unit) {
+private fun NotificationRow(pack: List<AppNotification>, locale: Locale, onOpen: () -> Unit, onClick: () -> Unit) {
     val c = Schifta.colors
     val n = pack.first()
     val fresh = pack.count { it.readAt == null }
     val unread = fresh > 0
-    SoftCard(onClick = onClick, padding = PaddingValues(16.dp)) {
+    Column(
+        Modifier.fillMaxWidth().cardGround(CardShape).combinedClickable(role = Role.Button, onLongClickLabel = stringResource(R.string.nm_more), onLongClick = onOpen, onClick = onClick).padding(16.dp),
+    ) {
         Row(verticalAlignment = Alignment.Top) {
             val icon = face(n.kind)
             // Das Zeichen steht frei, ohne Kachel dahinter (Stefan, 26.12.2026, 23:03).
@@ -268,7 +329,7 @@ private fun NotificationRow(pack: List<AppNotification>, locale: Locale, onClick
                 if (n.body.isNotBlank()) Text(n.body, style = MaterialTheme.typography.bodyMedium, color = c.soft, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 // Antworten geht direkt von hier, an die Person, um die es geht (Stefan, 26.12.2026, 22:52).
                 if (n.replyTo != null) Box(
-                    Modifier.padding(top = 9.dp).clip(CircleShape).background(c.fill).clickable(role = Role.Button, onClick = onClick).heightIn(min = 40.dp).padding(horizontal = 15.dp),
+                    Modifier.padding(top = 9.dp).clip(CircleShape).background(c.fill).clickable(role = Role.Button, onClick = onOpen).heightIn(min = 40.dp).padding(horizontal = 15.dp),
                     contentAlignment = Alignment.Center,
                 ) { Text(stringResource(if (n.repliedAt == null) R.string.nr_answer else R.string.nr_answered), style = MaterialTheme.typography.titleSmall, color = if (n.repliedAt == null) c.ink else c.soft, maxLines = 1) }
             }
