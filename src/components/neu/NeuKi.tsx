@@ -113,7 +113,7 @@ function Tag() {
     let bild = 0, ist = zeiten[0], zuletzt = -1;
     const lauf = () => {
       const F = liste.current!, quer = F.scrollWidth > F.clientWidth + 8; // am Handy liegen die Karten nebeneinander: dann führt das Wischen die Uhr
-      const mitte = quer ? F.scrollLeft + F.clientWidth / 2 - (1 - (2 * F.scrollLeft) / Math.max(1, F.scrollWidth - F.clientWidth)) * (F.clientWidth / 2 - karten[0].offsetWidth / 2 - karten[0].offsetLeft + F.offsetLeft) : window.innerHeight * 0.52, orte = karten.map((k) => { if (quer) return k.offsetLeft - F.offsetLeft + k.offsetWidth / 2; const r = k.getBoundingClientRect(); return r.top + r.height / 2; });
+      const ende = F.scrollWidth - F.clientWidth, mitte = quer ? F.scrollLeft + 2 : window.innerHeight * 0.52, orte = karten.map((k) => { if (quer) return Math.min(k.offsetLeft - karten[0].offsetLeft, ende); const r = k.getBoundingClientRect(); return r.top + r.height / 2; }); // quer: jede Karte rastet an ihrem Platz ein, dort steht genau ihre Uhrzeit
       let ziel = zeiten[0];
       for (let i = 0; i < orte.length; i++) {
         if (i === orte.length - 1 && mitte >= orte[i]) ziel = zeiten[i];
@@ -159,7 +159,7 @@ function Tag() {
   );
 }
 
-const ANTWORTET: Record<string, [string, string]> = { de: ["Schaut in deinen Plan", "Lena kann morgen ab 6 Uhr"], en: ["Checking your schedule", "Lena is free from 6 tomorrow"], ru: ["Смотрит ваш план", "Лена может завтра с 6"], pl: ["Sprawdza Twój plan", "Lena może jutro od 6"] };
+const ANTWORTET: Record<string, [string, string]> = { de: ["Schaut in deinen Plan", "Lena kann ab 6 Uhr"], en: ["Checking your schedule", "Lena is free from 6"], ru: ["Смотрит ваш план", "Лена может с 6"], pl: ["Sprawdza Twój plan", "Lena może od 6"] };
 /** Die gewünschte KI antwortet: Eine nach der anderen wird verbunden, schaut in den Plan und gibt dieselbe Antwort (Stefan, 31.12.2026: „dass die Antwort auch aus der gewünschten Konnektor-KI kommen kann“). */
 function Anbieter() {
   const { lang } = useT(), w = ANTWORTET[lang] ?? ANTWORTET.de;
