@@ -224,5 +224,5 @@ export const STAEDTE: Stadt[] = [
 export const stadtSlug = (s: Stadt) => `reinigungs-app-${s.slug}`;
 export const stadtOf = (slug: string) => STAEDTE.find((s) => stadtSlug(s) === slug) || null;
 
-const FOTOS = ["boden-saugen-1", "fenster-reinigung-1", "studio-putzfee", "reinigungswagen-1", "team-einsatz-2", "glas-reinigung-1", "kueche-reinigung-1", "sanitaer-detail-1", "hotel-reinigung-2", "boden-reinigung-1", "team-einsatz-fenster", "restaurant-reinigung-1"];
+const FOTOS = ["boden-saugen-1", "fenster-reinigung-1", "glas-reinigung-2", "reinigungswagen-1", "team-einsatz-2", "glas-reinigung-1", "kueche-reinigung-1", "sanitaer-detail-1", "hotel-reinigung-2", "boden-reinigung-1", "team-einsatz-fenster", "restaurant-reinigung-1"];
 export const stadtBild = (s: Stadt) => `/photos/${FOTOS[STAEDTE.indexOf(s) % FOTOS.length]}.jpg`;

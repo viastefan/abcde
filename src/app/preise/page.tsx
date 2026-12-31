@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
 import { Fragen, Karten, Kopf, Mehr, Seite, Teil } from "@/components/neu/Seite";
-import Preise from "@/components/neu/Preise";
+import Preise, { Rechnung } from "@/components/neu/Preise";
 import Wunsch from "@/components/neu/Wunsch";
-import { Haken } from "@/components/neu/Szenen";
-import s from "@/components/neu/preise.module.css";
 import { ABRECHNUNG_TX, PREIS_TX } from "@/lib/preis-texte";
 import { GARANTIE_TEXT } from "@/lib/garantie-text";
-import { GARANTIE_EUR, JAHR_BEZAHLTE_MONATE, STAFFEL_AB, TEAM_STAFFEL_EUR, ULTRA_STAFFEL_EUR, einstieg, euro, monatspreis } from "@/lib/tarif";
+import { GARANTIE_EUR, JAHR_BEZAHLTE_MONATE, STAFFEL_AB, TEAM_STAFFEL_EUR, ULTRA_STAFFEL_EUR, einstieg, euro } from "@/lib/tarif";
 import { TEAM_PREIS_EUR_PRO_PERSON as TP, ULTRA_PREIS_EUR_PRO_PERSON as UP } from "@/lib/tarif";
 import { getServerT } from "@/lib/i18n/server";
 import { SITE_URL } from "@/lib/siteurl";
@@ -51,7 +49,7 @@ export default async function PreisePage() {
   const tx = (k: string, v: Record<string, string | number> = {}) => Object.entries(v).reduce((a, [b, c]) => a.split(`{${b}}`).join(String(c)), PREIS_TX[k][lang] ?? PREIS_TX[k].de);
   const titel = t("site.price.h2", { p: TP ?? "" }), punkt = titel.indexOf(". ") + 1;
   return (
-    <Seite ld={jsonLd} ohneFacher>
+    <Seite ld={jsonLd}>
       <Kopf h1={punkt ? titel.slice(0, punkt) : titel} grau={punkt ? titel.slice(punkt + 1) : undefined} satz={t("site.preise.heroText")} />
       <Preise />
       <Teil h={w.h.split(/(?<=\?) /)[0]} hell={w.h.split(/(?<=\?) /)[1]} p={`${w.p} ${euro(GARANTIE_EUR)} ${w.einmal}.`} grau>
@@ -66,10 +64,7 @@ export default async function PreisePage() {
         ]} />
       </Teil>
       <Teil h={x.h} p={x.p} grau id="abrechnung">
-        <div className={s.zwei}>
-          <article><h3>{x.ch}</h3><ul>{x.cl.map((l) => <li key={l}><Haken /><span>{l}</span></li>)}</ul><p className={s.zahl}><span>{x.rech}, {x.fuer}, {x.netto}</span><b>{euro(monatspreis("team", 15))}</b></p></article>
-          <article><h3>{x.th}</h3><ul>{x.tl.map((l) => <li key={l}><Haken /><span>{l}</span></li>)}</ul><p className={s.zahl}><span>{x.frei}</span><b>0 €</b></p></article>
-        </div>
+        <Rechnung x={x} />
       </Teil>
       <Fragen h={x.fh} fragen={x.f} />
     </Seite>

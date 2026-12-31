@@ -3,26 +3,28 @@
 import Link from "next/link";
 import { useMemo, useState, type FormEvent } from "react";
 import { WhatsApp } from "./Zeichen";
+import Iphone from "@/components/site/Iphone";
 import SiteIcon from "@/components/site/SiteIcon";
 import { useT } from "@/lib/i18n/client";
 import { captureSource } from "@/lib/source";
 import { KONTAKT_MAIL, WHATSAPP_NUMMER } from "@/lib/kontakt";
 import NelloSeide from "./NelloSeide";
+import seite from "./seite.module.css";
 import s from "./docs.module.css";
 
 /**
  * Docs-Start im Entwurf /neu (Stefan, 31.12.2026: „wie stundello.com/docs, nur moderner", nachts: „ausbauen"): Frage als Überschrift, ein weißes Suchfeld, das sofort filtert, darunter häufige Wörter;
- * die Kollektionen als weiße Karten auf Grau mit ihren Artikeln zum direkten Anklicken; drei oft gelesene Artikel mit Bild; am Ende die Support-Anfrage. Inhalt und Ziele sind die der bestehenden Docs (lib/docs.ts); die Artikel selbst bleiben die alten Seiten.
+ * die Kollektionen als weiße Karten auf Grau mit ihren Artikeln zum direkten Anklicken; drei oft gelesene Artikel mit dem passenden Bildschirm der App; am Ende die Support-Anfrage. Inhalt und Ziele sind die der bestehenden Docs (lib/docs.ts); die Artikel selbst bleiben die alten Seiten.
  * Die Anfrage geht an dieselbe Stelle wie Chat und Kontaktformular (/api/leads, Anliegen „support").
  */
 export type DocsGruppe = { id: string; titel: string; satz: string; seiten: { slug: string; titel: string; satz: string; /** ganzer Text, klein geschrieben, für die Suche */ text: string }[] };
 const ICO: Record<string, string> = { start: "home", umzug: "dokumente", alltag: "aufgaben", planung: "kalender", marktplatz: "objekte", betrieb: "team", technik: "schluessel", hilfe: "glocke" };
-const OFT: [string, string][] = [["erste-schritte", "falte-1"], ["schicht-starten", "falte-3"], ["plaene-mit-aven", "falte-2"]];
+const OFT: [string, string][] = [["erste-schritte", "heute"], ["schicht-starten", "schicht"], ["plaene-mit-aven", "nello"]];
 const WORTE = ["Schicht", "Standort", "Code", "Stundenzettel", "Excel"];
 const THEMEN = ["Anmeldung", "Schicht und Standort", "Plan und Team", "Rechnung und Tarif", "Etwas anderes"];
 const erreichbar = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || (/^[\d\s+()/-]+$/.test(v) && v.replace(/\D/g, "").length >= 7);
 
-/** Support-Anfrage: links Nello und die schnellen Wege auf dem Dunkelblau des Orbits, rechts das weiße Formular. */
+/** Support-Anfrage: links Nello und die schnellen Wege, rechts das weiße Formular, beides auf einer grauen Karte. */
 function Support({ gesucht }: { gesucht: string }) {
   const { t } = useT();
   const [thema, setThema] = useState(THEMEN[0]);
@@ -115,8 +117,8 @@ export default function NeuDocs({ gruppen }: { gruppen: DocsGruppe[] }) {
               {gruppen.map((g) => (
                 <article key={g.id}>
                   <Link prefetch={false} href={`/docs/kollektion/${g.id}`} className={s.titel}>
-                    <span className={s.bild}>{ICO[g.id] ? <SiteIcon name={ICO[g.id]} size={44} flach /> : <NelloSeide size={36} />}</span>
                     <h3>{g.titel}</h3>
+                    <i className={seite.zeichen} aria-hidden>{ICO[g.id] ? <SiteIcon name={ICO[g.id]} size={30} flach /> : <NelloSeide size={30} />}</i>
                     <p>{g.satz}</p>
                   </Link>
                   <ul>{g.seiten.slice(0, 4).map((p) => <li key={p.slug}><Link prefetch={false} href={`/docs/${p.slug}`}>{p.titel}</Link></li>)}</ul>
@@ -129,9 +131,9 @@ export default function NeuDocs({ gruppen }: { gruppen: DocsGruppe[] }) {
             <div className={s.oft}>
               {oft.map((p) => (
                 <Link key={p.slug} prefetch={false} href={`/docs/${p.slug}`}>
-                  <i style={{ backgroundImage: `url(/media/gemalt/${p.bild}.webp)` }} aria-hidden />
                   <h3>{p.titel}</h3>
                   <p>{p.satz}</p>
+                  <div aria-hidden><Iphone src={`/media/neu/app/handy-${p.bild}.webp?v=5`} /></div>
                 </Link>
               ))}
             </div>

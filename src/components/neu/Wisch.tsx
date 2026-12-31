@@ -16,6 +16,7 @@ export default function Wisch({ foto, texte }: { foto: string; texte: [string, s
   const letzt = useRef<[number, number] | null>(null), start = useRef(false);
   const beschlag = () => {
     const c = cv.current, b = bild.current; if (!c || !b?.naturalWidth) return;
+    if (!c.clientWidth || !c.clientHeight || !b.naturalWidth) return;
     const w = c.width = c.clientWidth, h = c.height = c.clientHeight, x = c.getContext("2d")!, f = Math.max(w / b.naturalWidth, h / b.naturalHeight), px = parseFloat(getComputedStyle(b).objectPosition) / 100 || 0.5, k = document.createElement("canvas");
     k.width = 26; k.height = Math.max(1, Math.round((26 * h) / w));
     k.getContext("2d")!.drawImage(b, (b.naturalWidth - w / f) * px, (b.naturalHeight - h / f) / 2, w / f, h / f, 0, 0, k.width, k.height);

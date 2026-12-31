@@ -1,5 +1,6 @@
 /* Nello als Figur: Körper, Augen und Arme liegen passgenau übereinander (Maße aus dem Bild 908 × 1100). Kein Kasten, kein Rahmen, kein Mund. */
 .figur { position: relative; display: block; width: calc(var(--h) * .8255); height: var(--h); pointer-events: none; }
+.figur:not([data-ganz]) img { opacity: 0; } /* erst alle Teile zusammen (NelloHuelle) */
 .figur img { position: absolute; display: block; max-width: none; height: auto; user-select: none; -webkit-user-drag: none; }
 .koerper { inset: 0; width: 100%; } .links { left: 30.95%; top: 25.82%; width: 7.49%; } .rechts { left: 45.7%; top: 25.73%; width: 7.71%; }
 .arm { left: 82.49%; top: 58.27%; width: 16.74%; transform-origin: 18% 22%; } .hand { left: 74.78%; top: 31.64%; width: 23.79%; transform-origin: 24% 82%; transform: rotate(38deg) scale(.3); opacity: 0; }

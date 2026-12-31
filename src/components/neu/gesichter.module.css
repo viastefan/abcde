@@ -1,0 +1,3 @@
+.reihe { display: inline-flex; flex: none; } .reihe i { box-sizing: border-box; width: var(--g); height: var(--g); border-radius: 50%; background-color: #dfe5ee; background-repeat: no-repeat; box-shadow: 0 0 0 2px var(--kante, #fff); } .reihe i + i { margin-left: calc(var(--g) * -.3); }
+@media (prefers-reduced-motion: no-preference) { .reihe i[data-neu] { animation: gesicht-kommt var(--takt, 12s) infinite both; } }
+@keyframes gesicht-kommt { 0%, 38% { opacity: 0; transform: translate(14px, -16px) scale(.3); animation-timing-function: cubic-bezier(.2, 1.5, .35, 1); } 43%, 96% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { prefersReducedMotion, useInView } from "@/components/site/useInView";
 import g from "./seite.module.css";
-import s from "./buehnen.module.css";
+import s from "./duell.module.css";
 
 /** Vergleich zum Schieben (Stefan, 31.12.2026): links Zettel, Tabelle und Chat, rechts dieselbe Woche in Stundello. Der Griff ist ein echter Regler, also auch mit der Tastatur zu bedienen; senkrecht scrollen geht weiter. */
 export default function Schieber() {
@@ -18,7 +18,7 @@ export default function Schieber() {
     return () => cancelAnimationFrame(b);
   }, [visible]);
   return (
-    <div ref={ref} className={`${g.buehne} ${s.schieber}`} style={{ "--x": `${x}%`, "--bild": "url(/media/gemalt/sand.webp)" } as CSSProperties}>
+    <div ref={ref} className={`${g.buehne} ${s.schieber}`} style={{ "--x": `${x}%` } as CSSProperties}>
       <div className={s.bisher} aria-hidden>
         <div className={s.zettel}><b>Stundenzettel KW 1</b>{[["Mo", "6 – 10"], ["Di", "6 – 10 ?"], ["Mi", "krank"], ["Do", "7 – 11"], ["Fr", "fehlt noch"]].map(([a, b]) => <span key={a}><i>{a}</i>{b}</span>)}</div>
         <div className={s.gitter}><b>plan_neu_final_2.xlsx</b><div>{["", "Mo", "Di", "Mi", "Lena", "Stadtpark", "Kita", "Kita", "Marco", "Kita", "", "Praxis", "Petra", "Praxis", "??", "frei"].map((v, i) => <span key={i}>{v}</span>)}</div></div>

@@ -10,17 +10,17 @@ import { setLang, useT } from "@/lib/i18n/client";
 import s from "./menue.module.css";
 
 export type MenueGruppe = { titel: string; teile: { l: string; p: { href: string; t: string; d?: string; ico: string }[] }[] };
-export type MenueZeile = { href: string; t: string; gruppe?: "f" | "r" };
+export type MenueZeile = { href: string; t: string; gruppe?: "f" | "k" | "r" };
 
 const Pfeil = ({ d }: { d: string }) => <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
 
 /**
  * Das Menü am Handy (Stefan, 31.12.2026: "Das gefällt mir nicht" zum alten): füllt den ganzen Bildschirm statt halb über der Seite zu hängen.
- * Große ruhige Zeilen; Funktionen und Ressourcen schieben ihre Unterseiten von rechts herein. Unten Nello als Weg zur KI, die beiden Tasten und die vier Sprachen direkt zum Tippen, ohne Aufklappfenster.
+ * Große ruhige Zeilen; Funktionen, KI und Ressourcen schieben ihre Unterseiten von rechts herein. Unten Nello als Weg zur KI, die beiden Tasten und die vier Sprachen direkt zum Tippen, ohne Aufklappfenster.
  */
-export default function NeuMenue({ offen, zu, zeilen, gruppen, suche }: { offen: boolean; zu: () => void; zeilen: MenueZeile[]; gruppen: Record<"f" | "r", MenueGruppe>; suche: { href: string; t: string }[] }) {
+export default function NeuMenue({ offen, zu, zeilen, gruppen, suche }: { offen: boolean; zu: () => void; zeilen: MenueZeile[]; gruppen: Record<"f" | "k" | "r", MenueGruppe>; suche: { href: string; t: string }[] }) {
   const { t, lang } = useT(), pfad = usePathname();
-  const [da, setDa] = useState(false), [tief, setTief] = useState<"f" | "r" | null>(null), [zuletzt, setZuletzt] = useState<"f" | "r">("f"), [wort, setWort] = useState("");
+  const [da, setDa] = useState(false), [tief, setTief] = useState<"f" | "k" | "r" | null>(null), [zuletzt, setZuletzt] = useState<"f" | "k" | "r">("f"), [wort, setWort] = useState("");
   useEffect(() => setDa(true), []);
   useEffect(() => { if (offen) return; const id = window.setTimeout(() => { setTief(null); setWort(""); }, 350); return () => window.clearTimeout(id); }, [offen]);
   if (!da) return null;
@@ -54,7 +54,7 @@ export default function NeuMenue({ offen, zu, zeilen, gruppen, suche }: { offen:
           {g.teile.map((x) => (
             <section key={x.l} className={s.teil}>
               <h3>{x.l}</h3>
-              <div>{x.p.map((u) => <Link prefetch={false} key={u.href} href={u.href} {...hin(u.href)}><i><SiteIcon name={u.ico} size={20} /></i><span><b>{u.t}</b>{u.d && <small>{u.d}</small>}</span></Link>)}</div>
+              <div>{x.p.map((u) => <Link prefetch={false} key={u.href} href={u.href} {...hin(u.href)}><i><SiteIcon name={u.ico} size={38} flach /></i><span><b>{u.t}</b>{u.d && <small>{u.d}</small>}</span></Link>)}</div>
             </section>
           ))}
         </div>

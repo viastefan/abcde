@@ -32,7 +32,7 @@ export default function DownloadPage() {
     <Seite>
       <SeitenLd pfad="/download" name="App laden" />
       <Kopf h1={`${BRAND.name} laden.`} grau="Überall derselbe Stand." satz="Eine App am Rechner und in der Hosentasche. Was du am Rechner planst, sieht dein Team sofort auf dem Handy.">
-        <Buehne bild="segel" lage="60% 50%" hoch><div className={b.geraete} style={{ display: "contents" }}><NeuRechner titel="Stundello am Rechner" /></div><div className={b.davor} aria-hidden><Iphone src="/media/neu/app/handy-plan.webp?v=4" /></div></Buehne>
+        <Buehne hoch><div className={b.geraete} style={{ display: "contents" }}><NeuRechner titel="Stundello am Rechner" /></div><div className={b.davor} aria-hidden><Iphone src="/media/neu/app/handy-plan.webp?v=6" /></div></Buehne>
       </Kopf>
       <Teil h="Für jedes Gerät." grau>
         <Karten spalten={2} karten={[

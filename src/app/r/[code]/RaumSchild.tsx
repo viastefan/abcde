@@ -9,6 +9,7 @@ import { S_PATH } from "@/lib/brand-s";
 import { downscale } from "@/lib/photo";
 import type { PublicSign, SignKind } from "@/lib/signs";
 import type { TeamView } from "@/lib/signs-team";
+import Leiste from "@/components/neu/Leiste";
 import Sterne from "./Sterne";
 import s from "./schild.module.css";
 
@@ -26,7 +27,7 @@ const Haken = ({ size = 18, zug = false }: { size?: number; zug?: boolean }) => 
 const Zeichen = () => <svg className={s.grossS} viewBox="0 0 758 1000" aria-hidden><path d={S_PATH} /></svg>;
 
 export function SchildWeg({ title, text }: { title: string; text: string }) {
-  return <main className={s.page}><header className={s.kopf}><Zeichen /><h1 style={{ ["--n" as string]: title.length }}>{title}</h1><p className={s.unter}>{text}</p></header><div className={s.blatt}><p className={s.fuss}><a href="/">Stundello</a></p></div></main>;
+  return <main className={s.page}><Leiste /><header className={s.kopf}><Zeichen /><h1 style={{ ["--n" as string]: title.length }}>{title}</h1><p className={s.unter}>{text}</p></header><div className={s.blatt}><p className={s.fuss}><a href="/">Stundello</a></p></div></main>;
 }
 
 const STUFEN: Stand[] = ["offen", "in_arbeit", "erledigt"];
@@ -110,6 +111,7 @@ export default function RaumSchild({ code, first, texts, locale, probe = false }
 
   return (
     <main className={s.page}>
+      <Leiste />
       <header className={s.kopf}>
         <Zeichen />
         <p className={s.ort}>{d.site}</p>

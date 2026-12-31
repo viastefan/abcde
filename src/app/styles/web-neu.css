@@ -333,3 +333,6 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______
 @keyframes af-auf { from { opacity: 0; transform: translateY(26px); } }
 @keyframes nello-schweben { 50% { transform: translateY(-8px); } }
 @media (prefers-reduced-motion: reduce) { .hero-rauch i, .af-fluss i, .ah-kopf .ah-kugel, .af-voll .af-in { animation: none !important; } }
+
+/* Blog: beim Wechsel des Themas gleiten die Karten an ihren Platz (Wissen.tsx) */
+html:has([data-heft])::view-transition-group(*) { animation-duration: .5s; animation-timing-function: cubic-bezier(.25, 1, .35, 1); }

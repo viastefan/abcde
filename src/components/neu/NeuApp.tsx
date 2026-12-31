@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { gesicht } from "./Gesichter";
 import { SFlach } from "@/components/Logo";
 import a from "./app.module.css";
 
@@ -102,7 +103,7 @@ export default function NeuApp({ t, locale, form }: { t: AppTexte; locale: strin
   const geld = new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }).format(90.78);
   const dran = schicht === "laeuft" || schicht === "pause";
   const bild = (k: string) => k === "praxis" ? "/media/neu/app/raum-empfang.webp?v=2" /* echtes Foto, kein Behandlungsstuhl und keine Zeichnung (Stefan, 30.12.2026) */ : `/media/neu/app/raum-${k}.webp?v=1`;
-  const kopf = (nr: number) => <span className={a.kopf} aria-hidden>{LEUTE[nr][1]}</span>;
+  const kopf = (nr: number) => <span className={a.kopf} style={gesicht(LEUTE[nr][0])} aria-hidden />;
   const marke = (k: "live" | "fertig" | "geplant") => <span className={a.marke} data-k={k}>{k === "live" ? <i /> : null}{t[k === "live" ? "einsatz" : k]}</span>;
   const lage: ("live" | "fertig" | "geplant")[] = ["live", "fertig", schicht === "fertig" ? "fertig" : dran ? "live" : "geplant", "geplant"];
   const zeiten = [`${t.seit} 11:21`, "06:56 – 10:26", "13:00 – 14:00", "13:00 – 15:00"], wo = [1, 2, 0, 0];
@@ -166,7 +167,7 @@ export default function NeuApp({ t, locale, form }: { t: AppTexte; locale: strin
                   <div className={a.stunden} aria-hidden>{["06", "09", "12", "15", "18"].map((h) => <span key={h}>{h}</span>)}</div>
                   {LEUTE.map(([name], i) => (
                     <div className={a.reihe} key={name}>
-                      <span className={a.duo} data-zwei={partner(i) >= 0 || undefined}>{kopf(i)}{partner(i) >= 0 && <i aria-hidden>{LEUTE[partner(i)][1]}</i>}</span>
+                      <span className={a.duo} data-zwei={partner(i) >= 0 || undefined}>{kopf(i)}{partner(i) >= 0 && <i style={gesicht(LEUTE[partner(i)][0])} aria-hidden />}</span>
                       <span className={a.wer}><b>{name}</b><small>{lage[i] === "fertig" ? t.fertig : ORTE[wo[i]][0]}{partner(i) >= 0 && <em> · {t.mit} {vor(partner(i))}</em>}</small></span>
                       <span className={a.bahn}><i data-k={lage[i]} data-team={partner(i) >= 0 || undefined} style={{ left: ["44.6%", "7.8%", "58.3%", "58.3%"][i], width: ["19%", "29.2%", "8.3%", "16.7%"][i] }} /></span>
                       <span className={a.dauer}>{["2 h 17 min", "3 h 30 min", dran || schicht === "fertig" ? uhr(sek).slice(3) : "13:00", "13:00"][i]}</span>

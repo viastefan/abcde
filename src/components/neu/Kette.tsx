@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { prefersReducedMotion, useInView } from "@/components/site/useInView";
 import { Haken } from "./Szenen";
 import g from "./seite.module.css";
-import s from "./buehnen.module.css";
+import s from "./sicher.module.css";
 
 /**
  * Die Prüfkette zum Ausprobieren (Stefan, 31.12.2026): fünf Einträge einer Beispiel-Schicht, jede Prüfsumme wird im Browser wirklich gerechnet (SHA-256 über die Summe davor und den Eintrag).
@@ -32,7 +32,8 @@ export default function Kette() {
   }, [visible, hand, um]);
   const zu = (i: number | null) => { setHand(true); setUm(i); };
   return (
-    <div ref={ref} className={`${g.buehne} ${s.ketteB}`} style={{ "--bild": "url(/media/gemalt/orbit.webp)", "--lage": "62% 40%" } as React.CSSProperties}>
+    <div ref={ref} className={`${g.buehne} ${s.ketteB}`}>
+      <p className={s.wort} data-bruch={um !== null || undefined} aria-hidden><span>Lückenlos.</span><span>Gerissen.</span></p>
       <div className={s.kette}>
         {ZEILEN.map(([z, w], i) => (
           <button key={z} type="button" onClick={() => zu(um === i ? null : i)} data-bruch={(um !== null && i >= um) || undefined} aria-label={`${z} ${w}: Uhrzeit ändern`}>
@@ -42,7 +43,7 @@ export default function Kette() {
           </button>
         ))}
       </div>
-      <p className={s.status} data-bruch={um !== null || undefined} role="status">
+      <p className={s.stand} data-bruch={um !== null || undefined} role="status">
         {um === null ? <><i><Haken /></i>Kette geprüft, lückenlos. <span>Tipp auf einen Eintrag und ändere seine Uhrzeit.</span></> : <><i>!</i>Kette gerissen bei {ZEILEN[um][0]}. <button type="button" onClick={() => zu(null)}>Zurücksetzen</button></>}
       </p>
     </div>

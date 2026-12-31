@@ -18,11 +18,18 @@ export const FUNKTIONEN_SUB = [
   { href: "/funktionen", key: "site.nav.alle", d: "site.dd.alle", ico: "aufgaben", g: 1 },
   { href: "/konnektoren", key: "site.nav.konnektoren", d: "site.dd.konnektoren", ico: "zauber", g: 1 },
   { href: "/sicherheit", key: "site.nav.sicherheit", d: "site.dd.sicherheit", ico: "kontrolle", g: 2 },
-  { href: "/daten", key: "site.nav.daten", d: "site.dd.daten", ico: "schluessel", g: 2 },
   { href: "/vergleich", key: "site.nav.vergleich", d: "site.dd.vergleich", ico: "preise", g: 2 },
   { href: "/wechsel", key: "site.nav.wechsel", d: "site.dd.wechsel", ico: "freigabe", g: 2 },
   { href: "/gebaeudereinigung", key: "site.nav.gebaeudereinigung", d: "site.dd.gebaeude", ico: "objekte", g: 2 },
   { href: "/ablauf", key: "site.dd.ablauf.t", d: "site.dd.ablauf", ico: "uhr", g: 1 },
+] as const;
+
+/** Alles rund um die KI, im Handy-Menü als eigenes Untermenü (Stefan, 31.12.2026). */
+export const KI_SUB = [
+  { href: "/ki", t: "site.neu.ki.nello", d: "site.neu.ki.nello.d", ico: "zauber" },
+  { href: "/konnektoren", t: "site.nav.konnektoren", d: "site.dd.konnektoren", ico: "wechsel" },
+  { href: "/marktplatz", t: "site.nav.marktplatz", d: "site.neu.ki.markt.d", ico: "objekte" },
+  { href: "/docs", t: "site.rs.docs", d: "site.rs.docs.d", ico: "vertrag" },
 ] as const;
 
 /** Ressourcen-Menü (Stefan, 22.12.2026): Bildzeilen, Linkliste, Icon-Liste. */
@@ -34,7 +41,6 @@ export const RES_BILD = [
 export const RES_LINK = [
   { href: "/faq", k: "site.rs.faq" },
   { href: "/vergleich", k: "site.nav.vergleich" },
-  { href: "/daten", k: "site.nav.daten" },
   { href: "/wechsel", k: "site.nav.wechsel" },
   { href: "/berufe", k: "site.rs.berufe" },
 ] as const;

@@ -2,29 +2,31 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import BrandLogo, { BRAND_NAME, type BrandId } from "@/components/BrandLogo";
 import SiteIcon from "@/components/site/SiteIcon";
 import { KANN, TAG } from "@/components/site/KiNeu";
 import { useT } from "@/lib/i18n/client";
 import type { Wer } from "@/lib/nello3d";
-import GlasNadel from "./GlasNadel";
+import Gesichter from "./Gesichter";
 import NelloHoeren from "./NelloHoeren";
 import NelloRaum from "./NelloRaum";
 import NelloSeide from "./NelloSeide";
 import Puzzle from "./Puzzle";
+import seite from "./seite.module.css";
 import s from "./ki.module.css";
 
 /**
  * Nello-Seite im Aussehen der neuen Startseite (Stefan, 30.12.2026): Schriften wie dort (H1, H2, h3 = t1, Text = t2), nie fett, Abstände gleich.
  * Kopf mit sprechendem Nello, dein Ja oder automatisch, ein Tag mit mitlaufender Uhr, Rollen, was Nello darf mit dem Puzzle, der Ablauf in fünf Schritten, Sicherheit.
- * Texte und Beispieldaten sind die der bisherigen Seite (KiNeu, KiRollen, KiKarten, AvenIntro); die alte Seite /ki bleibt, wie sie ist.
+ * Seit 31.12.2026 ruhig (Stefan: „ohne so viel Hintergründe"): eine Fläche je Karte, Text oben links, die Szene darunter ohne eigenen Grund. Farbe trägt nur Nellos Welle im Kopf. `bild`: bewegte Grafiken aus Grafiken.tsx, die Seite reicht sie herein.
  */
 const TEMPO = 150; // Millisekunden je Wort
-const LOGOS = ["claude-glyph.png", "chatgpt.svg", "gemini.svg", "meta.svg"];
+const KIS: [BrandId, string][] = [["claude", "#d97757"], ["openai", "#141414"], ["gemini", "#7d6bd6"], ["meta", "#0866ff"]];
 const Haken = () => <svg className={s.haken} viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path pathLength={1} d="M2.5 6.4l2.3 2.3 4.7-5" /></svg>;
 const Stapel = ({ h, p }: { h: string; p: string }) => <div className={s.stapel}><h3>{h.split(/(\S+-\S+)/).map((x, i) => (i % 2 ? <span key={i}>{x}</span> : x))}</h3><p>{p}</p></div>;
 const ruhig = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-/* eslint-disable @next/next/no-img-element */
-const Logo = ({ n }: { n: string }) => <i className={s.logo}><img src={`/connectors/${n}`} alt="" /></i>;
+const Logo = ({ ki: [id, f] }: { ki: [BrandId, string] }) => <i className={s.logo} style={{ color: f }}><BrandLogo id={id} size={24} /></i>;
+const Zeichen = ({ n }: { n: string }) => <i className={seite.zeichen}><SiteIcon name={n} size={30} flach /></i>;
 
 /** Läuft nur, solange der Abschnitt zu sehen ist. */
 function useSicht<T extends Element>(schwelle = 0.3) {
@@ -59,9 +61,9 @@ function Kopf() {
   );
 }
 
-const PLAN = [["AB", "Büro am Stadtpark", "06–10"], ["MB", "Praxis Dr. Sommer", "11–15"], ["KB", "Kita Sonnenhof", "15–18"], ["", "Büro am Stadtpark", "18–20"]];
+const PLAN = [["Anna", "Büro am Stadtpark", "06–10"], ["Marco", "Praxis Dr. Sommer", "11–15"], ["Kerstin", "Kita Sonnenhof", "15–18"], ["", "Büro am Stadtpark", "18–20"]];
 
-/** Dein Ja oder automatisch: zum Umschalten. Mit Ja wartet jede Zeile auf den Tipp, automatisch füllt sich der Plan von selbst, bis auf den Platz ohne passende Person. */
+/** Dein Ja oder automatisch: zum Umschalten (beide Texte liegen im selben Feld, so springt nichts). Mit Ja wartet jede Zeile auf den Tipp, automatisch füllt sich der Plan von selbst, bis auf den Platz ohne passende Person. */
 function Freigabe({ tarif }: { tarif: string }) {
   const { t } = useT();
   const [auto, setAuto] = useState(false), [ist, setIst] = useState(0), [ref, da] = useSicht<HTMLElement>();
@@ -77,25 +79,23 @@ function Freigabe({ tarif }: { tarif: string }) {
       <h2>{t("site.neu.auto.h")} <span>{t("site.neu.auto.h2")}</span></h2>
       <div className={s.freigabe} data-auto={auto || undefined}>
         <div>
+          <div className={s.saetze}>{[false, true].map((a) => <div key={String(a)} data-da={a === auto || undefined}><Stapel h={t(a ? "site.ki.wk.h" : "site.sec.c1.h")} p={a ? `${t("site.ki.wk.p")} ${t("site.ki.wk.note", { tarif })}` : t("site.neu.auto.jap")} /></div>)}</div>
           <div className={s.schalter} role="group">
             <button type="button" aria-pressed={!auto} onClick={() => wahl(false)}>{t("site.neu.auto.ja")}</button>
             <button type="button" aria-pressed={auto} onClick={() => wahl(true)}>{t("site.ki.wk.btn")}</button>
           </div>
-          <div className={s.stapel} key={String(auto)}><h3>{t(auto ? "site.ki.wk.h" : "site.sec.c1.h")}</h3><p>{auto ? `${t("site.ki.wk.p")} ${t("site.ki.wk.note", { tarif })}` : t("site.neu.auto.jap")}</p></div>
         </div>
-        <div className={s.planfeld}>
-          <div className={s.plan}>
-            <header><NelloSeide size={30} rede={ist + (auto ? 10 : 0)} dauer={700} /><span>{t(auto ? "site.neu.auto.fertig" : "site.av2.bereit")}</span></header>
-            {PLAN.map(([wer, ort, zeit], i) => {
-              const offen = i === 3, fertig = !offen && ist > i;
-              return (
-                <div key={i} data-fertig={fertig || undefined} data-dran={(!auto && !offen && ist === i) || undefined} data-offen={offen || undefined}>
-                  <i>{wer || "+"}</i><span>{offen ? t("site.neu.auto.frei") : ort}</span><time>{zeit}</time>
-                  {!offen && (fertig || auto ? <b><Haken /></b> : <button type="button" tabIndex={ist === i ? 0 : -1} onClick={() => setIst((x) => (x === i ? i + 1 : x))}>{t("site.sec.m1.btn")}</button>)}
-                </div>
-              );
-            })}
-          </div>
+        <div className={s.plan}>
+          <header><NelloSeide size={30} rede={ist + (auto ? 10 : 0)} dauer={700} /><span>{t(auto ? "site.neu.auto.fertig" : "site.av2.bereit")}</span></header>
+          {PLAN.map(([wer, ort, zeit], i) => {
+            const offen = i === 3, fertig = !offen && ist > i;
+            return (
+              <div key={i} data-fertig={fertig || undefined} data-dran={(!auto && !offen && ist === i) || undefined} data-offen={offen || undefined}>
+                {wer ? <Gesichter wer={[wer]} size={34} /> : <i>+</i>}<span>{offen ? t("site.neu.auto.frei") : ort}</span><time>{zeit}</time>
+                {!offen && (fertig || auto ? <b><Haken /></b> : <button type="button" tabIndex={ist === i ? 0 : -1} onClick={() => setIst((x) => (x === i ? i + 1 : x))}>{t("site.sec.m1.btn")}</button>)}
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -137,20 +137,20 @@ function Tag() {
     return () => { cancelAnimationFrame(bild); window.removeEventListener("scroll", an); window.removeEventListener("resize", an); };
   }, [d]);
   return (
-    <section className={s.teil}>
+    <section className={`${s.teil} ${s.grau}`}>
       <h2>{d.h}</h2>
       <div className={s.tag}>
         <div ref={lineal} className={s.lineal} aria-hidden><div>{Array.from({ length: STRICHE }, (_, i) => <i key={i} data-voll={i % 4 === 0 || undefined} />)}<b>06:40</b></div></div>
         <div ref={liste}>
           {d.momente.map((m, i) => (
             <article key={m.zeit} className={s.moment} data-n={i}>
+              <Stapel h={m.h} p={m.p} />
               <p className={s.zeit}><time>{m.zeit}</time> {m.art}</p>
               <div className={s.gespraech} aria-hidden>
                 <p>{m.du}</p>
                 <p><NelloSeide size={24} /><span>{m.aven}</span></p>
                 <small>{m.frei}</small>
               </div>
-              <Stapel h={m.h} p={m.p} />
             </article>
           ))}
         </div>
@@ -159,10 +159,13 @@ function Tag() {
   );
 }
 
-/** Zu jeder Rolle ihr Nello: Büro im Anzug, Team mit Schürze, Kundschaft mit Hut. Er steht hinter den Kästen und schaut darüber. */
+/** Zu jeder Rolle ihr Nello: Büro im Anzug, Team mit Schürze, Kundschaft mit Hut. Er steht hinter den zwei Karten und schaut darüber. */
 const ROLLE: Record<string, Wer> = { b1: "anzug", b2: "schuerze", b3: "hut" };
 
-function Rollen() {
+/** Bewegte Grafiken, die der Server malt (app/ki/page.tsx). */
+export type KiBilder = Record<"plan" | "schicht" | "frage", ReactNode>;
+
+function Rollen({ bild }: { bild: KiBilder }) {
   const { t } = useT();
   const [an, setAn] = useState(0), liste = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -172,21 +175,21 @@ function Rollen() {
     return () => io.disconnect();
   }, []);
   const zu = (n: number) => { const e = liste.current!.children[n]; window.scrollTo({ top: window.scrollY + e.getBoundingClientRect().top - 120, behavior: ruhig() ? "auto" : "smooth" }); };
-  const kachel = (feld: ReactNode, h: string, p: string, ton: string) => <div><div className={s.feld} data-ton={ton} aria-hidden>{feld}</div><Stapel h={h} p={p} /></div>;
+  const kachel = (h: string, p: string, feld: ReactNode) => <div><Stapel h={h} p={p} /><div className={s.feld} aria-hidden>{feld}</div></div>;
   const rollen: [string, ReactNode, ReactNode][] = [
-    ["b1", kachel(<span className={s.satz}><NelloSeide size={26} />{t("site.av2.s1.ex")}<u /></span>, t("site.kr.b1.a.t"), t("site.kr.b1.a.p"), "orbit"),
-      kachel(<div className={s.gespraech}><p>{t("site.bt.a.q")}</p><p><NelloSeide size={24} /><span>{t("site.bt.a.a")}</span></p></div>, t("site.kr.b1.b.t"), t("site.kr.b1.b.p"), "sand")],
-    ["b2", kachel(<><span className={s.ort}><i /><GlasNadel /></span><span className={s.chip}><Haken />{t("site.schutz.g.ok")} · 12 m</span></>, t("site.kr.b2.a.t"), t("site.schutz.s1p"), "karte"),
-      kachel(<div className={s.liste}>{[["06:02", "start"], ["09:30", "pause"], ["14:02", "ende"]].map(([z, k]) => <span key={z}><time>{z}</time>{t(`site.schutz.g.${k}`)}<Haken /></span>)}</div>, t("site.schutz.s2t"), t("site.schutz.s2p"), "orbit2")],
-    ["b3", kachel(<div className={s.frage}><b>{t("site.av2.s3.q")}</b><small>Büro am Stadtpark · 06–10</small><em>{t("site.av2.s3.ja")}</em><em>{t("site.av2.s3.nein")}</em></div>, t("site.av2.s3.t"), t("site.av2.s3.p"), "sand"),
-      kachel(<div className={s.logos}>{LOGOS.map((n) => <Logo key={n} n={n} />)}</div>, t("site.av2.s2.t"), t("site.av2.s2.p"), "orbit")],
+    ["b1", kachel(t("site.kr.b1.a.t"), t("site.kr.b1.a.p"), bild.plan),
+      kachel(t("site.kr.b1.b.t"), t("site.kr.b1.b.p"), <div className={s.blatt}><div className={s.gespraech}><p>{t("site.bt.a.q")}</p><p><NelloSeide size={24} /><span>{t("site.bt.a.a")}</span></p></div>{[[["Lena"], "Lena Beispiel", "Praxis Dr. Sommer", "06:00–08:00"], [["Marco", "Anna"], "Marco, Anna", "Büro am Stadtpark", "08:00–12:00"]].map(([wer, n, ort, zeit]) => <div key={zeit as string} className={s.person}><Gesichter wer={wer as string[]} size={36} /><span><b>{n}</b><small>{ort}</small></span><time>{zeit}</time></div>)}</div>)],
+    ["b2", kachel(t("site.kr.b2.a.t"), t("site.schutz.s1p"), bild.schicht),
+      kachel(t("site.schutz.s2t"), t("site.schutz.s2p"), <div className={s.blatt}><div className={s.person}><Gesichter wer={["Lena"]} size={36} /><span><b>Lena Beispiel</b><small>Praxis Dr. Sommer</small></span></div><div className={s.liste}>{[["06:02", "start"], ["09:30", "pause"], ["14:02", "ende"]].map(([z, k]) => <span key={z}><time>{z}</time>{t(`site.schutz.g.${k}`)}<Haken /></span>)}</div></div>)],
+    ["b3", kachel(t("site.av2.s3.t"), t("site.av2.s3.p"), bild.frage),
+      kachel(t("site.av2.s2.t"), t("site.av2.s2.p"), <div className={s.blatt}>{KIS.map((k, i) => <div key={k[0]} className={s.anbieter} data-an={!i || undefined}><Logo ki={k} /><b>{BRAND_NAME[k[0]]}</b><u><i /></u></div>)}</div>)],
   ];
   return (
     <section className={s.teil}>
       <h2>{t("site.kr.h2")}</h2>
       <div className={s.rollen}>
         <nav aria-label={t("site.kr.h2")}>{rollen.map(([k], n) => <button type="button" key={k} aria-current={n === an ? "true" : undefined} onClick={() => zu(n)}>{t(`site.kr.n${n + 1}`)}</button>)}</nav>
-        <div ref={liste}>{rollen.map(([k, a, b]) => <article key={k}><Stapel h={t(`site.kr.${k}.h`)} p={t(`site.kr.${k}.p`)} /><span className={s.gast} aria-hidden><NelloRaum wer={ROLLE[k]} /></span><div className={s.zwei}>{a}{b}</div></article>)}</div>
+        <div ref={liste}>{rollen.map(([k, a, b]) => <article key={k}><header><Stapel h={t(`site.kr.${k}.h`)} p={t(`site.kr.${k}.p`)} /><span className={s.gast} aria-hidden><NelloRaum wer={ROLLE[k]} /></span></header><div className={s.zwei}>{a}{b}</div></article>)}</div>
       </div>
     </section>
   );
@@ -195,15 +198,15 @@ function Rollen() {
 function Darf() {
   const { t } = useT();
   return (
-    <section className={s.teil}>
+    <section className={`${s.teil} ${s.grau}`}>
       <h2>{t("site.kq.h2")}</h2>
       <div className={s.darf}>
         <article>
-          <Puzzle />
           <Stapel h={t("site.kq.wt")} p={t("site.kq.wp")} />
           <Link prefetch={false} href="/konnektoren" className={s.zweite}>{t("site.kq.wl")}</Link>
+          <Puzzle />
         </article>
-        {["chat", "freigabe", "schloss", "objekte"].map((z, i) => <article key={z}><span className={s.zeichen}><SiteIcon name={z} size={26} /></span><Stapel h={t(`site.kq.${i + 1}t`)} p={t(`site.kq.${i + 1}p`)} /></article>)}
+        {["chat", "freigabe", "schloss", "objekte"].map((z, i) => <article key={z}><Stapel h={t(`site.kq.${i + 1}t`)} p={t(`site.kq.${i + 1}p`)} /><Zeichen n={z} /></article>)}
       </div>
     </section>
   );
@@ -213,7 +216,7 @@ const SCHRITT = 5200;
 /** Wer im Film mitspielt. Im ersten Schritt hört nur die Welle zu, ab dem zweiten steht ein Nello auf der Bühne. */
 const BUEHNE: Wer[] = ["schuerze", "schuerze", "weiss", "hut", "wagen"];
 
-/** Der Ablauf in fünf Schritten: eine gemalte Fläche, die mit jedem Schritt weiterzieht, darauf je eine ruhige Szene. Unten zeigt ein Strich, wie weit der Schritt ist. */
+/** Der Ablauf in fünf Schritten: oben die Schritte mit einem Strich, der zeigt, wie weit es ist, darunter auf derselben Fläche je eine Szene. Nello steht auf dem unteren Rand der Karte. */
 function Ablauf() {
   const { t } = useT();
   const [n, setN] = useState(0), [ref, da] = useSicht<HTMLElement>(0.35);
@@ -222,21 +225,21 @@ function Ablauf() {
     <div key="0" className={s.hoert}><NelloSeide size={132} ruhe={0.3} rede={n} dauer={3800} /><p>{t("site.aven.s.q").split(" ").map((w, i) => <i key={i} style={{ "--i": i } as CSSProperties}>{w} </i>)}</p></div>,
     <div key="1" className={s.liste}>{[1, 2, 3].map((i) => <span key={i} style={{ "--i": i } as CSSProperties}>{t(`site.aven.s.c${i}`)}<Haken /></span>)}</div>,
     <div key="2" className={s.frage} data-laeuft><b>{t("site.aven.s.pl2")}</b><small>{t("site.aven.s.pl")}</small><em><span>{t("site.aven.s.ok")}</span><Haken /></em><em>{t("site.av2.s3.nein")}</em></div>,
-    <div key="3" className={s.verbund}><div className={s.logos}>{LOGOS.map((l, i) => <span key={l} style={{ "--i": i } as CSSProperties}><Logo n={l} /></span>)}</div><span className={s.chip}><Haken />{t("site.aven.s.angelegt")}</span></div>,
+    <div key="3" className={s.verbund}><div className={s.logos}>{KIS.map((k, i) => <span key={k[0]} style={{ "--i": i } as CSSProperties}><Logo ki={k} /></span>)}</div><span className={s.chip}><Haken />{t("site.aven.s.angelegt")}</span></div>,
     <div key="4" className={s.liste}>{["06:02", "10:15", "17:30"].map((z, i) => <span key={z} style={{ "--i": i + 1 } as CSSProperties}><time>{z}</time>{t(`site.sec.m2.r${i + 1}`)}<Haken /></span>)}</div>,
   ];
   return (
-    <section ref={ref} className={`${s.teil} ${s.weit}`}>
+    <section ref={ref} className={s.teil}>
       <h2>{t("site.sec.h")} <span>{t("site.sec.lead")}</span></h2>
-      <div className={s.film} style={{ "--n": n } as CSSProperties} data-an={da || undefined}>
-        <div className={s.leinwand} aria-hidden><span className={s.gast} data-weg={!n || undefined}><NelloRaum wer={BUEHNE[n]} danach={BUEHNE[(n + 1) % 5]} winkt={n === 2} satz={n} /></span><div key={n} data-neben={!!n || undefined}>{szene[n]}</div></div>
+      <div className={s.film} data-an={da || undefined}>
         <div className={s.reiter}>{[0, 1, 2, 3, 4].map((i) => <button type="button" key={i} aria-pressed={i === n} onClick={() => setN(i)}><u><i key={i === n ? `an${n}` : "aus"} /></u><b>{t(`site.aven.a${i + 1}t`)}</b><span>{t(`site.aven.a${i + 1}p`)}</span></button>)}</div>
+        <div className={s.leinwand} aria-hidden><span className={s.gast} data-weg={!n || undefined}><NelloRaum wer={BUEHNE[n]} danach={BUEHNE[(n + 1) % 5]} winkt={n === 2} satz={n} /></span><div key={n} data-neben={!!n || undefined}>{szene[n]}</div></div>
       </div>
-      <div className={s.vier}>{["freigabe", "kontrolle", "team", "wunsch"].map((z, i) => <article key={z}><span className={s.zeichen}><SiteIcon name={z} size={26} /></span><Stapel h={t(`site.sec.c${i + 1}.h`)} p={t(`site.sec.c${i + 1}.p`)} /></article>)}</div>
+      <div className={s.vier}>{["freigabe", "kontrolle", "team", "wunsch"].map((z, i) => <article key={z}><Stapel h={t(`site.sec.c${i + 1}.h`)} p={t(`site.sec.c${i + 1}.p`)} /><Zeichen n={z} /></article>)}</div>
     </section>
   );
 }
 
-export default function NeuKi({ tarif }: { tarif: string }) {
-  return <div className={s.ki}><Kopf /><Freigabe tarif={tarif} /><Tag /><Rollen /><Darf /><Ablauf /></div>;
+export default function NeuKi({ tarif, bild }: { tarif: string; bild: KiBilder }) {
+  return <div className={s.ki}><Kopf /><Freigabe tarif={tarif} /><Tag /><Rollen bild={bild} /><Darf /><Ablauf /></div>;
 }

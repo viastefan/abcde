@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
 import { SITE_URL } from "@/lib/siteurl";
-import { Fragen, Karten, Kopf, Mehr, Seite, Teil, seite as s } from "@/components/neu/Seite";
+import { Fragen, Kopf, Mehr, Seite, Teil } from "@/components/neu/Seite";
+import Duell from "@/components/neu/Duell";
+import Mosaik, { Szene, type Stein } from "@/components/neu/Motive";
 import Schieber from "@/components/neu/Schieber";
 import { faqLd } from "@/components/site/SeitenTeile";
 
@@ -30,14 +32,16 @@ const ZEILEN: [string, string, string][] = [
   ["Daten", "Verteilt auf Handys, Ordner und Postfächer.", "An einem Ort, mit Zugriff nach Rollen und Download jederzeit."],
 ];
 
-const GRUENDE: [string, string, string][] = [
-  ["uhr", "Zeiten, die stimmen", "Die Zeit startet am Objekt. Freigegebene Zeiten lassen sich nicht still ändern, eine Korrektur ist ein eigener Vorgang mit Grund."],
-  ["zauber", "Planen in einem Satz", "Nello legt Schichten an, prüft Konflikte und wartet. Erst deine Freigabe macht einen Plan gültig."],
-  ["geld", "Lohn ohne Abtippen", "Der Lohn-Export entsteht aus freigegebenen Zeiten, mit Zuschlägen, als PDF oder CSV fürs Lohnbüro."],
-  ["kontrolle", "Nachweis für Kunden", "Auftraggeber sehen nur ihre Objekte mit Kontrollen und Berichten."],
-  ["team", "Ein Team, eine App", "Plan, Aufgaben und Chat an einem Ort. Mitarbeiter sehen ihre eigenen Zeiten und Aufgaben."],
-  ["schluessel", "Daten offen gelegt", "Du siehst, wo Daten liegen und wer sie verarbeitet, und lädst alles herunter."],
+const GRUENDE: Stein[] = [
+  { m: "schicht", b: 3, h: "Zeiten, die stimmen", p: "Die Zeit startet am Objekt. Freigegebene Zeiten lassen sich nicht still ändern, eine Korrektur ist ein eigener Vorgang mit Grund." },
+  { m: "plan", b: 3, h: "Planen in einem Satz", p: "Nello legt Schichten an, prüft Konflikte und wartet. Erst deine Freigabe macht einen Plan gültig." },
+  { m: "zettel", h: "Lohn ohne Abtippen", p: "Der Lohn-Export entsteht aus freigegebenen Zeiten, mit Zuschlägen, als PDF oder CSV fürs Lohnbüro." },
+  { m: "kunde", h: "Nachweis für Kunden", p: "Auftraggeber sehen nur ihre Objekte mit Kontrollen und Berichten." },
+  { m: "handy", h: "Ein Team, eine App", p: "Plan, Aufgaben und Chat an einem Ort. Mitarbeiter sehen ihre eigenen Zeiten und Aufgaben." },
+  { m: "dateien", b: 6, quer: true, h: "Daten offen gelegt", p: "Du siehst, wo Daten liegen und wer sie verarbeitet, und lädst alles herunter." },
 ];
+/** Szene zu jeder Zeile, in derselben Reihenfolge. */
+const SZENEN: Stein["m"][] = ["schicht", "historie", "plan", "vertretung", "zettel", "rundgang", "dateien"];
 
 const FRAGEN: [string, string][] = [
   ["Was macht Stundello besser als Stundenzettel auf Papier?", "Die Zeit startet am Objekt, mit Standort bei Start und Ende. Jeder Eintrag hängt in einer Prüfkette, sodass jede nachträgliche Änderung sichtbar bleibt. Am Monatsende sind Stundenzettel und Lohn-Export vorbereitet."],
@@ -56,14 +60,11 @@ export default function VergleichPage() {
   return (
     <Seite ld={jsonLd}>
       <Kopf h1="Besser als Zettel," grau="Excel und Chatgruppe." satz="Für die Leitung im Reinigungsbetrieb: was im Alltag bisher hakt und wie Stundello es löst." tasten={[["/register?von=vergleich", "Kostenlos starten"], ["/wechsel", "Wechsel zu Stundello"]]}><Schieber /></Kopf>
-      <Teil h="Sieben Punkte," hell="Zeile für Zeile." grau>
-        <div className={s.tabelle} role="table" aria-label="Bisher und mit Stundello">
-          <div role="row"><span role="columnheader">Thema</span><span role="columnheader">Bisher</span><span role="columnheader">Mit Stundello</span></div>
-          {ZEILEN.map(([a, b, c]) => <div key={a} role="row"><b role="cell">{a}</b><span role="cell">{b}</span><strong role="cell">{c}</strong></div>)}
-        </div>
+      <Teil h="Sieben Punkte," hell="Punkt für Punkt." grau>
+        <Duell alt="Bisher" neu="Mit Stundello" runden={ZEILEN.map(([h, alt, neu], i) => ({ h, alt, neu, szene: <Szene m={SZENEN[i]} /> }))} />
       </Teil>
       <Teil h="Sechs Gründe" hell="für die Leitung.">
-        <Karten karten={GRUENDE.map(([z, h, p]) => ({ z, h, p }))} />
+        <Mosaik steine={GRUENDE} />
         <Mehr links={[["/sicherheit", "Sicherheit und Garantie"], ["/daten", "Wo deine Daten liegen"], ["/preise", "Preise"]]} />
       </Teil>
       <Fragen h="Häufige Fragen zum Vergleich." fragen={FRAGEN} grau />

@@ -6,7 +6,7 @@ import { SFlach } from "@/components/Logo";
 import { prefersReducedMotion, useInView } from "@/components/site/useInView";
 import { Haken } from "./Szenen";
 import g from "./seite.module.css";
-import s from "./buehnen.module.css";
+import s from "./wechsel.module.css";
 
 /** Umzug (Stefan, 31.12.2026): links die alte Datei, ein Lichtstreifen liest sie Zeile für Zeile, rechts stehen dieselben Einträge in Stundello. Doppelte bleiben zur Entscheidung stehen, genau wie im Import der App. Beispieldaten, kein Upload. */
 type Art = "employees" | "sites" | "schedule";
@@ -30,7 +30,7 @@ export default function Umzug() {
     return () => clearTimeout(w);
   }, [visible, k, art, fertig, hand]);
   return (
-    <div ref={ref} className={`${g.buehne} ${s.umzugB}`} data-hoch style={{ "--bild": "url(/media/gemalt/duene.webp)" } as React.CSSProperties}>
+    <div ref={ref} className={`${g.buehne} ${s.umzugB}`}>
       <div className={s.arten} role="radiogroup" aria-label={t("site.wx.import.label")}>{ARTEN.map((a) => <button key={a} type="button" role="radio" aria-checked={a === art} onClick={() => { setHand(true); setArt(a); setK(0); }}>{t(`site.wx.import.${a}`)}</button>)}</div>
       <div className={s.umzug} aria-hidden>
         <div className={s.datei} key={art}>
@@ -38,12 +38,12 @@ export default function Umzug() {
           <div>{zeilen.map(([a, b], i) => <span key={i} data-weg={i < k || undefined}><u>{i + 1}</u><i>{a}</i><i>{b}</i></span>)}{[6, 7].map((i) => <span key={i}><u>{i}</u><i /><i /></span>)}</div>
           <em style={{ "--k": Math.min(k, zeilen.length) } as React.CSSProperties} data-an={(k > 0 && !fertig) || undefined} />
         </div>
-        <div className={`${s.fenster} ${s.neuL}`}>
+        <div className={s.liste}>
           <header><SFlach /><b>{t(`site.wx.import.${art}`)}</b><small>{Math.min(k, zeilen.length)}/{zeilen.length}</small></header>
           {zeilen.map(([a, b, dup], i) => <div key={`${art}${i}`} data-da={i < k || undefined} data-dup={dup || undefined}><i>{a.slice(0, 1)}</i><span><b>{a}</b><small>{dup ? t("site.wx.import.dup") : b}</small></span><em>{dup ? "?" : <Haken />}</em></div>)}
         </div>
       </div>
-      <p className={s.status} role="status">{fertig ? t(doppelt ? "site.wx.import.doneDup" : "site.wx.import.done", { n: zeilen.length - doppelt, d: doppelt }) : t("site.wx.import.note")}</p>
+      <p className={s.stand} role="status">{fertig ? t(doppelt ? "site.wx.import.doneDup" : "site.wx.import.done", { n: zeilen.length - doppelt, d: doppelt }) : t("site.wx.import.note")}</p>
     </div>
   );
 }

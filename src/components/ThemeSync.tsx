@@ -64,7 +64,8 @@ export default function ThemeSync() {
     if (isSitePath(pathname)) {
       // Nicht entfernen, nur unwirksam machen: React verwaltet das Meta-Tag selbst und stolperte beim
       // Seitenwechsel über das fehlende Element („removeChild of null", 17.12.2026).
-      const strip = () => document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("name", "theme-color-aus"));
+      // Die öffentlichen Seiten führen ihren eigenen Ton nach (neu/Leiste.tsx, Stefan, 31.12.2026: „nie weiß, immer wie der Kopf").
+      const strip = () => document.querySelectorAll('meta[name="theme-color"]:not([data-leiste])').forEach((m) => m.setAttribute("name", "theme-color-aus"));
       strip();
       const mo0 = new MutationObserver(strip);
       mo0.observe(document.head, { childList: true });
@@ -109,6 +110,12 @@ export default function ThemeSync() {
     };
     const sample = () => {
       raf = 0;
+      // Seiten mit eigener Leiste (neu/Leiste.tsx: Anmelden, Konto anlegen, Einladung): genau ihr Ton, nie Weiß (Stefan, 31.12.2026).
+      const eigen = document.querySelector<HTMLElement>("[data-leiste-ton]");
+      if (eigen && getComputedStyle(eigen).display !== "none") {
+        meta!.setAttribute("content", getComputedStyle(eigen).backgroundColor);
+        return;
+      }
       // Anmelde-Schirm: Statusleiste in der Farbe des Videos.
       const authColor = document.documentElement.dataset.authColor;
       if (authColor && document.querySelector(".au-root") && !document.querySelector(".au-root.is-open")) {

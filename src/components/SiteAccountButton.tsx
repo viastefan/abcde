@@ -15,6 +15,9 @@ import { useT } from "@/lib/i18n/client";
  */
 type Me = { name: string; email: string; avatarUrl: string | null; role: string };
 
+/** Die letzte Antwort gilt beim Seitenwechsel sofort weiter: Taste oder Profilbild stehen ohne Lücke da (31.12.2026). */
+let bekannt: Me | null | undefined;
+
 function initials(name: string) {
   return name
     .split(/\s+/)
@@ -36,8 +39,8 @@ export default function SiteAccountButton({
    *  dann nichts. */
   profileOnly?: boolean;
 }) {
-  const [me, setMe] = useState<Me | null>(null);
-  const [loaded, setLoaded] = useState(false);
+  const [me, setMe] = useState<Me | null>(bekannt ?? null);
+  const [loaded, setLoaded] = useState(bekannt !== undefined);
   const [open, setOpen] = useState(false);
   const boxRef = useRef<HTMLSpanElement>(null);
   const { t } = useT();
@@ -48,7 +51,8 @@ export default function SiteAccountButton({
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (alive) {
-          setMe(d?.user || null);
+          bekannt = d?.user || null;
+          setMe(bekannt ?? null);
           setLoaded(true);
         }
       })
@@ -77,14 +81,8 @@ export default function SiteAccountButton({
     };
   }, [open ]);
 
-  // Bis der Status da ist: Platzhalter in Button-Größe, damit nichts springt.
-  if (!loaded) {
-    return profileOnly ? (
-      <span className="h-[30px] w-[30px] shrink-0" aria-hidden />
-    ) : (
-      <span className="h-[30px] w-[118px] shrink-0" aria-hidden />
-    );
-  }
+  // Die Taste „Kostenlos starten" steht sofort da; nur wer angemeldet ist, bekommt stattdessen sein Profilbild.
+  if (!loaded && profileOnly) return <span className="h-[30px] w-[30px] shrink-0" aria-hidden />;
 
   if (!me && profileOnly) return null;
 

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
 import { SITE_URL } from "@/lib/siteurl";
-import { Karten, Kopf, Mehr, Seite, Teil, seite as s } from "@/components/neu/Seite";
+import { Kopf, Mehr, Seite, Teil, seite as s } from "@/components/neu/Seite";
 import Kette from "@/components/neu/Kette";
-import { GARANTIE_PARAGRAPHEN } from "@/components/Garantie";
+import Mosaik, { type Stein } from "@/components/neu/Motive";
+import { DatenKlein, Urkunde } from "@/components/neu/Sicher";
 
 export const metadata: Metadata = {
   title: `Sicherheit & Prüfsicherheit — ${BRAND.name}`,
@@ -40,8 +41,8 @@ const chain = [
   },
 ];
 
-/** Zeichen zu den Schutzmaßnahmen, in der Reihenfolge von `points`. */
-const PUNKT_ZEICHEN = ["vertrag", "uhr", "standort", "schloss", "daten", "team"];
+/** Szene und Breite zu den Schutzmaßnahmen, in der Reihenfolge von `points`. */
+const SZENEN: Pick<Stein, "m" | "b" | "quer">[] = [{ m: "pruefid", b: 3 }, { m: "historie", b: 3 }, { m: "standort", b: 2 }, { m: "sperre", b: 2 }, { m: "dateien", b: 2 }, { m: "rollen", b: 6, quer: true }];
 
 const points = [
   {
@@ -81,19 +82,17 @@ const jsonLd = {
   about: { "@id": `${SITE_URL}/#app` },
 };
 
-/** Sicherheit im neuen Stil (Stefan, 31.12.2026): die Prüfkette zum Ausprobieren, so funktioniert sie, die Garantie im Wortlaut, weitere Schutzmaßnahmen. */
+/** Sicherheit im neuen Stil (Stefan, 31.12.2026): die Prüfkette zum Ausprobieren, die Garantie als Urkunde, die Schutzmaßnahmen als Mosaik, klein dazu, wo die Daten liegen (die ganze Liste steht auf /daten). */
 export default function SicherheitPage() {
   return (
     <Seite ld={jsonLd}>
-      <Kopf h1="Nachweis, der hält." grau="Auch später noch." satz="Ein Stundenzettel lässt sich nachträglich ändern, das Stundello-Protokoll nicht unbemerkt. Jeder Eintrag ist in eine Prüfkette eingehängt, die jede Veränderung verrät." tasten={[["/register?von=sicherheit", "Kostenlos starten"], ["/daten", "Wo deine Daten liegen"]]}><Kette /></Kopf>
-      <Teil h="So funktioniert" hell="die Kette." grau><Karten karten={chain.map((x, i) => ({ z: ["schluessel", "schloss", "kontrolle"][i], h: x.title, p: x.text }))} /></Teil>
-      <Teil h="Unsere Garantie: Dein Arbeitsprotokoll ist fälschungssicher." hell="Jede nachträgliche Änderung bleibt für immer sichtbar." p="Das Schild „Fälschungssicher protokolliert“ steht im Protokoll deiner App und auf jedem Bericht, den deine Kunden bekommen. Vier kurze Klauseln, und nur das, was die Technik wirklich leistet.">
-        <div className={s.tabelle} data-zwei>{GARANTIE_PARAGRAPHEN.map((x) => <div key={x.nr}><b>{x.nr} {x.title}</b><span>{x.text}</span></div>)}</div>
-      </Teil>
-      <Teil h="Weitere Schutzmaßnahmen." grau>
-        <Karten karten={points.map((x, i) => ({ z: PUNKT_ZEICHEN[i], h: x.title, p: x.text }))} />
-        <Mehr links={[["/datenschutz", "Datenschutz im Detail"], ["/funktionen", "Protokoll und Berichte in den Funktionen"]]} />
-      </Teil>
+      <Kopf h1="Nachweis, der hält." grau="Auch später noch." satz="Ein Stundenzettel lässt sich nachträglich ändern, das Stundello-Protokoll nicht unbemerkt. Jeder Eintrag ist in eine Prüfkette eingehängt, die jede Veränderung verrät." tasten={[["/register?von=sicherheit", "Kostenlos starten"], ["#daten", "Wo deine Daten liegen"]]}>
+        <Kette />
+        <div className={s.spalten}>{chain.map((x) => <p key={x.nr}><b>{x.title}</b>{x.text}</p>)}</div>
+      </Kopf>
+      <Teil h="Unsere Garantie." hell="Jede nachträgliche Änderung bleibt für immer sichtbar." p="Das Schild „Fälschungssicher protokolliert“ steht im Protokoll deiner App und auf jedem Bericht, den deine Kunden bekommen. Vier kurze Klauseln, und nur das, was die Technik wirklich leistet." grau><Urkunde /></Teil>
+      <Teil h="Geschützt," hell="wo es im Alltag zählt."><Mosaik steine={points.map((x, i) => ({ ...SZENEN[i], h: x.title, p: x.text }))} /></Teil>
+      <Teil h="Wo deine Daten liegen." grau><DatenKlein /><Mehr links={[["/datenschutz", "Datenschutz im Detail"], ["/garantie", "Wunsch-Garantie"], ["/funktionen", "Alle Funktionen"]]} /></Teil>
     </Seite>
   );
 }

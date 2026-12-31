@@ -9,7 +9,7 @@ import { Haken } from "./Szenen";
 import g from "./seite.module.css";
 import s from "./wunsch.module.css";
 
-/** Die Wunsch-Garantie als Szene (Stefan, 31.12.2026): links tippt jemand einen Satz, darunter läuft der Stand, rechts taucht die fertige Funktion auf einem echten Telefon auf. Drei Beispiele im Wechsel. */
+/** Die Wunsch-Garantie als Szene (Stefan, 31.12.2026): oben links tippt jemand groß einen Satz, darunter läuft der Stand, rechts taucht die fertige Funktion auf einem echten Telefon auf, das unten hinausläuft. Drei Beispiele im Wechsel. */
 export default function Wunsch() {
   const { t, lang } = useT();
   const x = GARANTIE_TEXT[lang] ?? GARANTIE_TEXT.de;
@@ -23,14 +23,14 @@ export default function Wunsch() {
     return () => clearTimeout(w);
   }, [visible, k, n, stufe, worte.length]);
   return (
-    <div ref={ref} className={`${g.buehne} ${s.buehne}`} style={{ "--bild": "url(/media/gemalt/falte-4.webp)" } as React.CSSProperties} aria-hidden data-stufe={Math.min(3, stufe)}>
+    <div ref={ref} className={`${g.buehne} ${s.buehne}`} aria-hidden data-stufe={Math.min(3, stufe)}>
       <div className={s.zettel}>
         <small>{x.feld}</small>
         <p>{worte.map((w, i) => <span key={`${n}-${i}`} data-da={i < k || undefined}>{w} </span>)}</p>
         <ol>{["s1", "s2", "s3"].map((l, i) => <li key={l} data-da={stufe > i || undefined}><i><Haken /></i>{t(`site.wunsch.${l}`)}</li>)}</ol>
       </div>
       <div className={s.telefon}>
-        <Iphone src="/media/neu/app/handy-heute.webp?v=4" />
+        <Iphone src="/media/neu/app/handy-heute.webp?v=6" />
         <div className={s.neu} data-da={stufe > 2 || undefined}><i><Haken /></i><span><b>{t(`site.wunsch.${n + 1}.card`)}</b><small>{t(`site.wunsch.${n + 1}.sub`)}</small></span></div>
       </div>
     </div>

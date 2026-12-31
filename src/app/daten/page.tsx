@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
 import { SITE_URL } from "@/lib/siteurl";
-import { Fragen, Karten, Kopf, Mehr, Seite, Teil, seite as s } from "@/components/neu/Seite";
+import { Fragen, Kopf, Mehr, Seite, Teil, seite as s } from "@/components/neu/Seite";
 import Datenweg from "@/components/neu/Datenweg";
+import Mosaik from "@/components/neu/Motive";
+import Reihen from "@/components/neu/Reihen";
+import { Blaetter } from "@/components/neu/Sicher";
 import { faqLd } from "@/components/site/SeitenTeile";
 
 /**
@@ -62,17 +65,14 @@ export default function DatenPage() {
     <Seite ld={jsonLd}>
       <Kopf h1="Wo deine Daten liegen." grau="Offen gelegt." satz="Speicherort, Dienstleister, was die KI erhält und wie du alles als PDF herunterlädst." tasten={[["/register?von=daten", "Kostenlos starten"], ["/datenschutz", "Datenschutz im Wortlaut"]]}><Datenweg /></Kopf>
       <Teil h="Wer Daten" hell="für uns verarbeitet." p="Jeder Dienstleister hat eine klare Aufgabe. Einige sitzen in den USA oder können von dort zugreifen. Grundlage sind der Datenschutzrahmen EU-USA oder die Standardvertragsklauseln der EU." grau>
-        <div className={s.tabelle} role="table" aria-label="Dienstleister">
-          <div role="row"><span role="columnheader">Anbieter</span><span role="columnheader">Aufgabe</span><span role="columnheader">Was das heißt</span></div>
-          {DIENSTE.map(([a, b, c]) => <div key={a} role="row"><b role="cell">{a}</b><strong role="cell">{b}</strong><span role="cell">{c}</span></div>)}
-        </div>
+        <Reihen zeilen={DIENSTE} />
       </Teil>
-      <Teil h="Alles als PDF." hell="Jederzeit." p="Deine Unterlagen gehören dir. Jede Person lädt ihre eigenen, die Leitung die ihrer Firma."><Karten karten={PDFS.map(([h, p], i) => ({ z: ["uhr", "geld", "vertrag", "rechnung", "formular", "dokumente"][i], h, p }))} /></Teil>
+      <Teil h="Alles als PDF." hell="Jederzeit." p="Deine Unterlagen gehören dir. Jede Person lädt ihre eigenen, die Leitung die ihrer Firma."><Blaetter blaetter={PDFS} /></Teil>
       <Teil h="Deine Rechte," hell="direkt in der App." grau>
-        <Karten karten={[
-          { z: "kontrolle", h: "Einsehen", p: "In den Einstellungen unter Datenschutz siehst du, was über dich gespeichert ist." },
-          { z: "dokumente", h: "Herunterladen", p: "Du lädst deine Daten als Datei herunter, ohne Anfrage und ohne Wartezeit." },
-          { z: "freigabe", h: "Löschen", p: "Du löschst dein Konto selbst. Konto, Profilbild, Hinweise und Push-Kennungen sind sofort weg." },
+        <Mosaik steine={[
+          { m: "akte", h: "Einsehen", p: "In den Einstellungen unter Datenschutz siehst du, was über dich gespeichert ist." },
+          { m: "dateien", h: "Herunterladen", p: "Du lädst deine Daten als Datei herunter, ohne Anfrage und ohne Wartezeit." },
+          { m: "loeschen", h: "Löschen", p: "Du löschst dein Konto selbst. Konto, Profilbild, Hinweise und Push-Kennungen sind sofort weg." },
         ]} />
         <p className={s.fussnote}>Arbeitszeiten für eine Firma bleiben bei der Firma, solange das Gesetz es verlangt: nach dem Mindestlohngesetz zwei Jahre, für Steuer und Lohn länger.</p>
         <Mehr links={[["/sicherheit", "So bleibt das Protokoll fälschungssicher"], ["/konto-loeschen", "Konto löschen"], ["/datenschutz", "Datenschutzerklärung"]]} />
