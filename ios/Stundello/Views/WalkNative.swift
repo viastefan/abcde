@@ -518,7 +518,7 @@ struct WalkReportSheet: View {
                                 HStack(spacing: 8) {
                                     ForEach(people) { p in
                                         Button { Haptics.select(); mail = p.email } label: {
-                                            HStack(spacing: 8) { Avatar(name: p.name ?? p.email, size: 32, email: p.email); Text((p.name ?? p.email).components(separatedBy: " ").first ?? "").font(.pt(15, .bold)) }
+                                            HStack(spacing: 8) { Avatar(name: p.name ?? p.email, size: 32, email: p.email, opens: false); Text((p.name ?? p.email).components(separatedBy: " ").first ?? "").font(.pt(15, .bold)) }
                                                 .foregroundStyle(mail == p.email ? Palette.pickedInk : Palette.ink).padding(.leading, 6).padding(.trailing, 14).frame(height: 44).background(mail == p.email ? Palette.picked : Palette.fill, in: Capsule())
                                         }
                                         .buttonStyle(PressStyle())

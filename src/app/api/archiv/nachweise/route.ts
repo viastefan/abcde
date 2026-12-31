@@ -11,7 +11,7 @@ import { verlangteUnterlagen } from "@/lib/anstellung";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
 import { adminCompanyOf, companyMembers, companyOfUser } from "@/lib/company";
-import { ladeHoch, loescheUpload, nachweiseVon, nachweisPdf } from "@/lib/nachweise";
+import { ladeHoch, listUploads, loescheUpload, nachweiseVon, nachweisPdf } from "@/lib/nachweise";
 import { rateLimitOk } from "@/lib/ratelimit";
 import { currentUser } from "@/lib/session";
 import type { Company, StoredUser } from "@/lib/types";
@@ -50,9 +50,11 @@ export async function GET(req: Request) {
     return new NextResponse(new Uint8Array(pdf.data), { headers: { ...HEAD, "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${pdf.name}"`, "X-Content-Type-Options": "nosniff" } });
   }
   const mail = c.me.email.toLowerCase();
+  // `meins`: selbst abgelegt, also auch selbst zurückzunehmen. Die Apps zeigen „Löschen" nur dort.
+  const meine = new Set((await listUploads(c.person.email)).filter((u) => u.vonEmail === mail).map((u) => `u.${u.id}`));
   return json({
     person: { name: c.person.name, email: c.person.email.toLowerCase() },
-    nachweise: await nachweiseVon(c.person, c.nur),
+    nachweise: (await nachweiseVon(c.person, c.nur)).map((n) => (meine.has(n.id) ? { ...n, meins: true } : n)),
     verlangt: c.company ? await verlangteUnterlagen(c.person, c.company.id) : [],
     darfHochladen: Boolean(c.company) && c.member,
     ich: mail,

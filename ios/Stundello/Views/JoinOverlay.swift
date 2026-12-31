@@ -57,7 +57,7 @@ struct JoinOverlay: View {
         return TimelineView(.animation(minimumInterval: 1 / 60)) { ctx in
             let a = ctx.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3600) * 0.55
             ZStack {
-                disc(Avatar(name: state.me?.name ?? "", size: 62, email: state.me?.email, live: false))
+                disc(Avatar(name: state.me?.name ?? "", size: 62, email: state.me?.email, opens: false, live: false))
                     .offset(x: CGFloat(cos(a)) * 30, y: CGFloat(sin(a)) * 12).zIndex(sin(a) > 0 ? 2 : 1)
                 disc(Avatar(name: otherName, size: 62, email: otherMail, opens: false, live: false))
                     .offset(x: CGFloat(cos(a + .pi)) * 30, y: CGFloat(sin(a + .pi)) * 12).zIndex(sin(a) > 0 ? 1 : 2)

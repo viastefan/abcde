@@ -161,7 +161,7 @@ struct SettingsView: View {
                 }
                 .layoutPriority(1)
                 Spacer(minLength: 0)
-                Avatar(name: who, size: 84, email: mail, ring: false)
+                Avatar(name: who, size: 84, email: mail, opens: false, ring: false)
             }
             .multilineTextAlignment(.leading)
             .padding(20)

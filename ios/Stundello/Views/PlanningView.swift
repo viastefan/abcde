@@ -609,7 +609,7 @@ private struct PeoplePick: View {
                     ForEach(list) { p in
                         Button { Haptics.firm(); onPick(p.email); dismiss() } label: {
                             HStack(spacing: 14) {
-                                Avatar(name: p.name, size: 46, email: p.email)
+                                Avatar(name: p.name, size: 46, email: p.email, opens: false)
                                 VStack(alignment: .leading, spacing: 1) { Text(p.name).font(Typo.strong).foregroundStyle(Palette.ink); if !p.why.isEmpty { Text(p.why).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) } }
                                 Spacer(minLength: 0)
                             }

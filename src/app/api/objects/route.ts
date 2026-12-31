@@ -34,6 +34,7 @@ import {
   type Shift,
   type StoredUser,
   type Task,
+  warDa,
 } from "@/lib/types";
 
 /**
@@ -406,7 +407,7 @@ export async function GET(req: Request) {
   const clientState = !site.clientEmail
     ? "none"
     : client && (client.memberRole || "worker") === "client"
-      ? client.lastLoginAt
+      ? warDa(client)
         ? "active"
         : "invited"
       : "invited";

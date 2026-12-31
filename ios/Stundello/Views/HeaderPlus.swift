@@ -254,7 +254,7 @@ struct NewTaskSheet: View {
             ForEach(people) { p in
                 let on = whoSet.contains(p.email)
                 PickChip(title: p.displayName, on: on, go: { if on { whoSet.remove(p.email) } else { whoSet.insert(p.email) } }) {
-                    Avatar(name: p.displayName, size: 28, email: p.email, url: p.avatarUrl).padding(.leading, -8)
+                    Avatar(name: p.displayName, size: 28, email: p.email, url: p.avatarUrl, opens: false).padding(.leading, -8)
                 }
             }
         }
@@ -413,7 +413,7 @@ struct AvatarButton: View {
     var body: some View {
         HStack(spacing: -8) {
             Button { Haptics.tap(); state.profileOpen = true } label: {
-                Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 44, email: state.me?.email, ring: true, live: false)
+                Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 44, email: state.me?.email, opens: false, ring: true, live: false)
                     // Genau so groß wie das Plus gegenüber (44 pt).
                     .frame(width: 44, height: 44)
                     .fixedSize()

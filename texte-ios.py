@@ -1,0 +1,17 @@
+TEXTE = {
+    'Nachweise': ('Records', 'Dokumenty', 'Документы', 'المستندات', 'Dokumentet'),
+    'Nachweis ablegen': ('Add a record', 'Dodaj dokument', 'Добавить документ', 'إضافة مستند', 'Shto dokument'),
+    'Nachweis löschen?': ('Delete this record?', 'Usunąć ten dokument?', 'Удалить этот документ?', 'حذف هذا المستند؟', 'Të fshihet ky dokument?'),
+    'Noch kein Nachweis': ('No records yet', 'Brak dokumentów', 'Документов пока нет', 'لا توجد مستندات بعد', 'Ende asnjë dokument'),
+    'Fotografiere den Vertrag, dann liegt er an der Karte.': ('Take a photo of the contract and it stays with the card.', 'Zrób zdjęcie umowy, a znajdzie się przy karcie.', 'Сфотографируй договор, и он будет в карточке.', 'صوّر العقد ليبقى محفوظًا مع البطاقة.', 'Fotografo kontratën dhe ajo qëndron te karta.'),
+    'Fehlt noch': ('Still missing', 'Jeszcze brakuje', 'Ещё не хватает', 'ما زال ناقصًا', 'Mungon ende'),
+    '%d fehlen noch': ('%d still missing', 'Brakuje jeszcze: %d', 'Не хватает: %d', 'ما زال ينقص %d', 'Mungojnë ende %d'),
+    '1 liegt an der Karte': ('1 on the card', '1 przy karcie', '1 в карточке', 'مستند واحد مع البطاقة', '1 te karta'),
+    '%d liegen an der Karte': ('%d on the card', 'Przy karcie: %d', 'В карточке: %d', '%d مع البطاقة', '%d te karta'),
+    'Unterlagen': ('Documents', 'Dokumenty', 'Документы', 'الوثائق', 'Dokumente'),
+    'Vertrag': ('Contract', 'Umowa', 'Договор', 'عقد', 'Kontratë'),
+    'Belehrung': ('Safety briefing', 'Szkolenie', 'Инструктаж', 'إرشاد السلامة', 'Udhëzim'),
+    'Arbeitsvertrag': ('Employment contract', 'Umowa o pracę', 'Трудовой договор', 'عقد العمل', 'Kontratë pune'),
+    'Name der Unterlage': ('Document name', 'Nazwa dokumentu', 'Название документа', 'اسم الوثيقة', 'Emri i dokumentit'),
+    'Zu groß. Höchstens 6 Seiten auf einmal.': ('Too large. At most 6 pages at a time.', 'Za duże. Najwyżej 6 stron naraz.', 'Слишком большой файл. Не больше 6 страниц за раз.', 'الملف كبير جدًا. 6 صفحات كحد أقصى في المرة الواحدة.', 'Shumë e madhe. Deri në 6 faqe njëherësh.'),
+}

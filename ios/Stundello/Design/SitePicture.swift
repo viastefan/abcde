@@ -31,13 +31,28 @@ enum PictureStore {
             memory.setObject(img, forKey: key)
             return img
         }
-        guard let (data, answer) = try? await URLSession.shared.data(from: url),
-              (answer as? HTTPURLResponse).map({ $0.statusCode == 200 }) ?? true,
-              let img = shrink(data, side) else { return nil }
+        // Ein eben gespeichertes Bild liefert die Ablage manchmal erst nach ein paar Sekunden aus. Früher blieb es dann bei den
+        // Anfangsbuchstaben, bis man die Seite verließ (A6: „Avatar erstellt, wird nicht angezeigt"). Darum zweimal nachfassen, mehr nicht.
+        var found: UIImage?
+        for wait in [0.0, 1.5, 5.0] {
+            if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+            if Task.isCancelled { return nil }
+            if let (data, answer) = try? await URLSession.shared.data(from: url),
+               (answer as? HTTPURLResponse).map({ $0.statusCode == 200 }) ?? true {
+                found = shrink(data, side)
+                break
+            }
+        }
+        guard let img = found else { return nil }
         memory.setObject(img, forKey: key)
         // Eine frei stehende Figur behält ihren durchsichtigen Grund: als JPEG bekam sie eine weiße Scheibe (Stefan, 31.12.2026, 05:15).
         if let path, let small = isFree(img) ? img.pngData() : img.jpegData(compressionQuality: 0.86) { try? small.write(to: path) }
         return img
+    }
+
+    /// Gerade selbst gespeichert: das Bild liegt schon auf dem Gerät und steht unter seiner neuen Adresse sofort da (A6).
+    static func keep(_ img: UIImage, for url: URL) {
+        for side in [large, face] { memory.setObject(img.thumb(CGFloat(side)), forKey: name(url, side) as NSString) }
     }
 
     private static let freeKnown: NSCache<UIImage, NSNumber> = NSCache()

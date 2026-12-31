@@ -544,7 +544,7 @@ struct InviteSheet: View {
             do {
                 let a: InviteAnswer = try await state.api.request("POST", "api/company", body: ["action": "invite.link", "role": role, "site": site ?? ""])
                 if let p = a.path { open(p) }
-            } catch { self.error = error.localizedDescription }
+            } catch { self.error = state.handle(error) }
         }
     }
 
@@ -557,7 +557,7 @@ struct InviteSheet: View {
                 let a: InviteAnswer
                 if role == "worker" {
                     do {
-                        a = try await state.api.request("POST", "api/admin/members", body: ["name": cleanName, "email": cleanEmail])
+                        a = try await state.api.request("POST", "api/admin/members", body: ["name": cleanName, "email": cleanEmail, "site": site ?? ""])
                     } catch let APIError.server(_, _, status) where status == 409 && !members.contains(where: { $0.email.lowercased() == cleanEmail }) {
                         // Die Person hat schon ein Konto: dann kommt die Firma als weiterer Arbeitgeber dazu.
                         a = try await state.api.request("POST", "api/company", body: ["action": "invite", "email": cleanEmail, "role": "worker", "site": site ?? ""])
@@ -570,7 +570,7 @@ struct InviteSheet: View {
                 await state.refreshCompany()
             } catch {
                 Haptics.notify(.error)
-                self.error = error.localizedDescription
+                self.error = state.handle(error)
             }
         }
     }

@@ -11,7 +11,7 @@ import { findUser } from "@/lib/auth";
 import { adminCompanyOf, companyMembers } from "@/lib/company";
 import { listCompanyInvites } from "@/lib/invites";
 import { currentUser } from "@/lib/session";
-import { inviteStatus, type InviteRole } from "@/lib/types";
+import { inviteStatus, warDa, type InviteRole } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -52,7 +52,7 @@ export async function GET(req: Request) {
   const out = new Map<string, Invitation>();
   const known = new Set(members.map((m) => m.email.toLowerCase()));
   for (const m of members) {
-    if (m.lastLoginAt) continue;
+    if (warDa(m)) continue;
     out.set(m.email.toLowerCase(), {
       email: m.email,
       name: m.name,
@@ -61,6 +61,7 @@ export async function GET(req: Request) {
       createdAt: m.createdAt,
       lastSentAt: m.invitedAt,
       state: "offen",
+      site: m.invitedSite,
       phone: m.phone,
       startDate: m.startDate,
       weeklyHours: m.weeklyHours,

@@ -377,9 +377,13 @@ struct StatusDot: View {
 /// Tipp aufs Gesicht: das Profil der Person als Blatt, über allem, was gerade offen ist.
 private struct FaceTap: ViewModifier {
     let member: Member?
+    /// Das eigene Gesicht: führt ins eigene Profil (I17, Stefan, 30.12.2026, 03:16).
+    var own = false
     let state: AppState
     func body(content: Content) -> some View {
-        if let m = member {
+        if own {
+            content.contentShape(Circle()).onTapGesture { Haptics.tap(); OwnProfile.open(state) }
+        } else if let m = member {
             content.contentShape(Circle()).onTapGesture {
                 Haptics.tap()
                 let fit = FaceSheetFit()
@@ -408,8 +412,9 @@ struct Avatar: View {
     var email: String? = nil
     /// Bild-Adresse direkt (z. B. aus Objekt-Crew), sonst Suche über die E-Mail.
     var url: String? = nil
-    /// Ein Tipp aufs Gesicht öffnet das Profil der Person (Stefan, 30.12.2026, 03:16: „egal wo ich ein Profilbild sehe, kann ich immer
-    /// draufklicken"). Aus nur dort, wo das Gesicht reine Zier ist oder sich bewegt.
+    /// Ein Tipp aufs Gesicht öffnet das Profil der Person, beim eigenen das eigene (Stefan, 30.12.2026, 03:16: „egal wo ich ein Profilbild
+    /// sehe, kann ich immer draufklicken"). Aus nur dort, wo das Gesicht reine Zier ist, sich bewegt oder selbst die Taste einer Auswahl
+    /// ist: sonst öffnet sich das Profil, statt dass die Person gewählt wird.
     var opens: Bool = true
     /// Plus/Ultra: farbiger, ruhig drehender Ring ums Bild (wie im Web).
     var ring: Bool = false
@@ -449,6 +454,11 @@ struct Avatar: View {
     private var known: Member? {
         guard let mail = email?.lowercased(), !mail.isEmpty, mail != state.me?.email.lowercased() else { return nil }
         return state.company?.members?.items.first { $0.email.lowercased() == mail }
+    }
+
+    private var isMine: Bool {
+        guard state.phase == .signedIn, let mail = email?.lowercased(), !mail.isEmpty else { return false }
+        return mail == state.me?.email.lowercased()
     }
 
     /// Ohne eigenes Bild steht eine Figur da, passend zur Rolle (Stefan, 31.12.2026, 02:39). Frei, ohne Kreis darum.
@@ -499,7 +509,7 @@ struct Avatar: View {
         }
         .animation(.schifta, value: isLive)
         .background { if ring && isPaid { ProRing(size: size, ultra: state.company?.company?.mine == "ultra", url: photoURL) } }
-        .modifier(FaceTap(member: opens ? known : nil, state: state))
+        .modifier(FaceTap(member: opens ? known : nil, own: opens && isMine, state: state))
         .accessibilityHidden(true)
     }
 }

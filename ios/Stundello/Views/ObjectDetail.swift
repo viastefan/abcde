@@ -1010,7 +1010,7 @@ struct SitePeopleSheet: View {
                     let there = role == "client" ? client == mail : assigned.contains(mail)
                     Button { pick(mail) } label: {
                         HStack(spacing: 14) {
-                            Avatar(name: m.displayName, size: 46, email: m.email)
+                            Avatar(name: m.displayName, size: 46, email: m.email, opens: false)
                             Text(Who.shown(m.displayName, m.email)).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
                             Spacer(minLength: 0)
                             if there { Image(systemName: "checkmark").font(.mark(16, .heavy)).foregroundStyle(Palette.link) }

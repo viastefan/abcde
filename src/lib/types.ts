@@ -153,6 +153,8 @@ export type StoredUser = {
   aiConsentAt?: string;
   /** Wann die Einladungs-Mail zuletzt rausging (Admin-Anlage). */
   invitedAt?: string;
+  /** Objekt, aus dessen Akte die Leitung eingeladen hat, bis zur ersten Anmeldung. */
+  invitedSite?: string;
   /** Daten-Übernahme: Telefon, Eintritt, Vertragsstunden (Stammdaten). */
   phone?: string;
   startDate?: string;
@@ -171,6 +173,13 @@ export type StoredUser = {
   importBatchId?: string;
   createdAt: string;
 };
+
+/**
+ * War die Person schon einmal selbst da? Wer sich selbst registriert hat, war es immer: nur wer von der Leitung angelegt oder importiert
+ * wurde, wartet auf die erste Anmeldung. Ohne diese Regel standen Registrierte ohne `lastLoginAt` dauerhaft unter „Eingeladen".
+ */
+export const warDa = (u: Pick<StoredUser, "lastLoginAt" | "invitedAt" | "importBatchId">): boolean =>
+  Boolean(u.lastLoginAt) || (!u.invitedAt && !u.importBatchId);
 
 /* ── Firmenbereich ─────────────────────────────────────────────────────── */
 

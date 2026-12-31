@@ -149,13 +149,15 @@ struct FaceChip: View {
     let name: String
     let email: String
     let on: Bool
+    /// Statt des Vornamens, wenn zwei gleich heißen („Stefan D.").
+    var label: String? = nil
     let go: () -> Void
     var body: some View {
         Button { Haptics.select(); withAnimation(.schifta) { go() } } label: {
             HStack(spacing: 8) {
-                // Weißer Rand, damit das Gesicht auch auf der gefüllten Kapsel steht. Oben, unten und links gleich viel Luft.
-                Avatar(name: name, size: 34, email: email)
-                Text(name.split(separator: " ").first.map(String.init) ?? name).font(Typo.strong).foregroundStyle(on ? Palette.pickedInk : Palette.ink).lineLimit(1)
+                // Oben, unten und links gleich viel Luft. Der Tipp wählt, auch auf dem Gesicht: er öffnet hier nie das Profil.
+                Avatar(name: name, size: 34, email: email, opens: false)
+                Text(label ?? name.split(separator: " ").first.map(String.init) ?? name).font(Typo.strong).foregroundStyle(on ? Palette.pickedInk : Palette.ink).lineLimit(1)
             }
             .padding(.leading, 4).padding(.trailing, 16).frame(height: 46)
             .background(on ? Palette.picked : Palette.fill, in: Capsule())

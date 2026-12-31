@@ -288,7 +288,7 @@ struct CalendarNativeView: View {
         ForEach(members) { m in
             let on = filter == m.id
             pick(m.displayName.components(separatedBy: " ").first ?? m.displayName, on: on) { filter = on ? nil : m.id } face: {
-                Avatar(name: m.displayName, size: 50, email: m.email)
+                Avatar(name: m.displayName, size: 50, email: m.email, opens: false)
                     .opacity(filter == nil || on ? 1 : 0.42)
             }
         }
