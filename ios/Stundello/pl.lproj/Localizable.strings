@@ -3206,3 +3206,13 @@
 "Was heißt das?" = "Co to znaczy?";
 "Bei Warnungen fragt Nello trotzdem. Gilt nur auf diesem Gerät." = "Przy ostrzeżeniach Nello i tak pyta. Dotyczy tylko tego urządzenia.";
 "mit %@" = "z: %@";
+"Figuren" = "Postacie";
+"Figur" = "Postać";
+"Reinigung" = "Sprzątanie";
+"Freizeit" = "Czas wolny";
+"Bunt" = "Kolorowe";
+"Protokolle" = "Protokoły";
+"Protokoll laden" = "Pobierz protokół";
+"Nach deiner ersten Schicht liegt hier das Protokoll." = "Po pierwszej zmianie znajdziesz tu protokół.";
+"Das Protokoll gibt es mit dem nächsten Stand des Servers." = "Protokół będzie dostępny po następnej aktualizacji serwera.";
+"Protokoll mit Zertifikat" = "Protokół z certyfikatem";

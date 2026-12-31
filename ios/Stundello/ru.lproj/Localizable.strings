@@ -3206,3 +3206,13 @@
 "Was heißt das?" = "Что это значит?";
 "Bei Warnungen fragt Nello trotzdem. Gilt nur auf diesem Gerät." = "При предупреждениях Nello всё равно спрашивает. Действует только на этом устройстве.";
 "mit %@" = "с %@";
+"Figuren" = "Фигурки";
+"Figur" = "Фигурка";
+"Reinigung" = "Уборка";
+"Freizeit" = "Отдых";
+"Bunt" = "Цветные";
+"Protokolle" = "Протоколы";
+"Protokoll laden" = "Скачать протокол";
+"Nach deiner ersten Schicht liegt hier das Protokoll." = "После первой смены здесь появится протокол.";
+"Das Protokoll gibt es mit dem nächsten Stand des Servers." = "Протокол появится со следующим обновлением сервера.";
+"Protokoll mit Zertifikat" = "Протокол с сертификатом";
