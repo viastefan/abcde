@@ -181,14 +181,15 @@ struct MiniSearch: View {
     private var results: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 4) {
-                // Immer oben, sobald etwas dasteht: dieselbe Eingabe als Frage an Nello, mit einem Tipp.
-                if !q.isEmpty {
-                    Button { Haptics.tap(); askNello() } label: {
+                // Oben stehen sinnvolle Fragen an Nello, passend zu dem, was getippt ist. Nur Buchstaben wie „St" stehen dort nicht
+                // mehr als Frage (Stefan, 31.12.2026, 01:06). Ein ganzer Satz bleibt, wie er ist.
+                ForEach(nelloIdeas, id: \.self) { idea in
+                    Button { Haptics.tap(); ask(idea) } label: {
                         HStack(spacing: 12) {
                             AvenIris(size: 30, mood: .idle, morphs: false).frame(width: 40, height: 40)
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(T("Nello fragen")).font(.pt(16, .semibold)).foregroundStyle(Palette.ink)
-                                Text("„" + query.trimmingCharacters(in: .whitespaces) + "“").font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                                Text(T("Nello fragen")).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
+                                Text(idea).font(.pt(16, .semibold)).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
                             }
                             Spacer(minLength: 0)
                         }
@@ -297,6 +298,28 @@ struct MiniSearch: View {
         talk.stop()
         focused = false
         voice = true
+    }
+
+    /// Fragen an Nello aus dem Getippten: ein ganzer Satz so, wie er dasteht; bei wenigen Buchstaben Vorschläge aus den Treffern
+    /// (Person, Objekt) und aus den häufigsten Fragen. Höchstens drei.
+    private var nelloIdeas: [String] {
+        let typed = query.trimmingCharacters(in: .whitespaces)
+        guard !typed.isEmpty, !isClient else { return typed.isEmpty ? [] : [typed] }
+        if looksLikeAsk { return [typed] }
+        var out: [String] = []
+        if let p = peopleHits.first?.title.components(separatedBy: " ").first, !p.isEmpty { out.append(T("Wann arbeitet %@ als Nächstes?", p)) }
+        if let o = siteHits.first?.title { out.append(T("Was ist offen in %@?", o)) }
+        let common: [(String, String)] = [
+            ("stunden", T("Wie viele Stunden habe ich diesen Monat?")), ("urlaub", T("Wie viele Urlaubstage habe ich noch?")),
+            ("aufgaben", T("Welche Aufgaben sind offen?")), ("plan", T("Was steht diese Woche im Plan?")),
+            ("wer", T("Wer arbeitet heute wo?")), ("heute", T("Wer arbeitet heute wo?")), ("material", T("Was fehlt an Material?")),
+        ]
+        if q.count >= 2 { for (key, ask) in common where key.hasPrefix(q) || q.hasPrefix(key) { if !out.contains(ask) { out.append(ask) } } }
+        return Array(out.prefix(3))
+    }
+    private func ask(_ text: String) {
+        close()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { AvenGate.shared.ask(text) }
     }
 
     /// Ein ganzer Satz oder eine Frage ist für Nello, ein Wort für die Suche.

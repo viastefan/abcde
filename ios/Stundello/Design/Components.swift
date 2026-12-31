@@ -1398,3 +1398,36 @@ struct SwipeStep: ViewModifier {
 extension View {
     func swipeStep(_ step: @escaping (Int) -> Void) -> some View { modifier(SwipeStep(step: step)) }
 }
+
+
+// MARK: - Menü eines Textes
+
+/// Langes Drücken auf einen Text öffnet das Menü des Systems mit Zeichen: Kopieren, Teilen, Text auswählen, bei eigenen Nachrichten
+/// Bearbeiten (Stefan, 31.12.2026, 01:06: „Pop-ups überall nativ machen, die sind noch zu alt"). Ersetzt die schmale Leiste
+/// „Kopieren | Teilen" der reinen Textauswahl.
+struct TextMenu: ViewModifier {
+    let text: String
+    var edit: (() -> Void)? = nil
+    @State private var picking = false
+
+    func body(content: Content) -> some View {
+        content
+            .contextMenu {
+                Button { UIPasteboard.general.string = text; Haptics.notify(.success) } label: { Label(T("Kopieren"), systemImage: "doc.on.doc") }
+                ShareLink(item: text) { Label(T("Senden an"), systemImage: "arrowshape.turn.up.right") }
+                Button { picking = true } label: { Label(T("Text auswählen"), systemImage: "text.cursor") }
+                if let edit { Button(action: edit) { Label(T("Bearbeiten"), systemImage: "pencil") } }
+            }
+            .sheet(isPresented: $picking) {
+                ScrollView {
+                    Text(text).font(.pt(18, .medium)).foregroundStyle(Palette.ink).textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 24)
+                }
+                .presentationDetents([.medium, .large]).schiftaSheet()
+            }
+    }
+}
+
+extension View {
+    func textMenu(_ text: String, edit: (() -> Void)? = nil) -> some View { modifier(TextMenu(text: text, edit: edit)) }
+}

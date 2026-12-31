@@ -117,7 +117,6 @@ struct NelloAnswerText: View {
         }
         .foregroundStyle(Palette.ink).tint(Palette.good)
         .fixedSize(horizontal: false, vertical: true)
-        .textSelection(.enabled)
         .task {
             guard writing else { return }
             let total = blocks.reduce(0) { $0 + $1.count }

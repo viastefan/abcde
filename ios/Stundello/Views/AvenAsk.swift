@@ -479,10 +479,10 @@ struct AvenAskSheet: View {
                     Label(m.photos == 1 ? T("1 Anhang") : T("%d Anhänge", m.photos), systemImage: "paperclip").font(Typo.small)
                 }
                 if !m.text.isEmpty {
-                    if mine { Text(m.text).font(.pt(17, .semibold)).textSelection(.enabled) }
+                    if mine { Text(m.text).font(.pt(17, .semibold)).textMenu(m.text) { input = m.text; focused = true } }
                     else {
                         let words = m.show == nil ? m.text : (m.intro ?? m.text)
-                        if !words.isEmpty { NelloAnswerText(words, live: m.id == fresh) }
+                        if !words.isEmpty { NelloAnswerText(words, live: m.id == fresh).textMenu(words) }
                     }
                 }
                 if let c = m.show { NelloCard(show: c).padding(.top, 2) }
