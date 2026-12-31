@@ -22,7 +22,13 @@ enum AppConfig {
 
     /// Live-Stand der Web-App. Seit 28.12.2026 liegt sie unter stundello.com, www.stundello.de leitet dorthin weiter. Eine Weiterleitung
     /// verliert die Anmeldung (das Cookie gehört zur alten Adresse), darum immer die Adresse, die selbst antwortet.
-    static let baseURL = URL(string: "https://stundello.com")!
+    static let baseURL: URL = {
+        #if DEBUG
+        // Klick-Prüfung (ios/StundelloKlick): die App spricht mit dem Prüf-Server auf demselben Rechner.
+        if let s = ProcessInfo.processInfo.environment["STUNDELLO_SERVER"], let u = URL(string: s) { return u }
+        #endif
+        return URL(string: "https://stundello.com")!
+    }()
 
     /// Hier lief die App früher (bis 16., bis 17. und bis 28.12.2026); `APIClient` nimmt die Anmeldung einmal mit.
     static let oldBaseURLs = ["https://www.stundello.de", "https://www.schifta.de", "https://cleum.vercel.app"].compactMap { URL(string: $0) }

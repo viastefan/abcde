@@ -103,7 +103,7 @@ struct BigWheel<ID: Hashable, Row: View>: View {
                                 .rotationEffect(.degrees(Double(max(-3, min(3, d))) * turn), anchor: .leading)
                                 .offset(x: -far * far * back * 0.32)
                                 .blur(radius: soft ? max(0, far - 0.8) * 1.3 : 0)
-                                .opacity(max(0, 1 - Double(far) * 0.3))
+                                .opacity(max(0, 1 - Double(far) * 0.34))
                         }
                 }
             }
@@ -112,6 +112,8 @@ struct BigWheel<ID: Hashable, Row: View>: View {
         .scrollIndicators(.hidden)
         .modifier(WheelDrive(ids: ids, step: step, axis: .vertical, at: $at, needle: needle))
         .frame(height: high)
+        // Oben und unten läuft es weich aus statt an einer Kante abzuschneiden.
+        .mask { LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.14), .init(color: .black, location: 0.86), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom) }
         .coordinateSpace(.named("rad"))
         .overlay(alignment: .leading) { if arrow { WheelArrow(needle: needle, step: step) } }
         .accessibilityElement(children: .ignore)
@@ -468,7 +470,7 @@ struct RegionWheel: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack { Text(T("Land")).font(.pt(17, .medium)).foregroundStyle(Palette.soft); Spacer(); key(T("Fertig")) { take(turning) } }.frame(minHeight: 48)
             if !turning.isEmpty {
-                BigWheel(ids: lands.map(\.id), at: $turning, rowHeight: 78, height: 262, bow: 12, arrow: true, tap: { id in
+                BigWheel(ids: lands.map(\.id), at: $turning, rowHeight: 70, height: 372, bow: 12, arrow: true, tap: { id in
                     Task { try? await Task.sleep(for: .milliseconds(320)); take(id) }
                 }, say: { id in lands.first { $0.id == id }?.name ?? id }) { id in
                     HStack(spacing: 16) {
