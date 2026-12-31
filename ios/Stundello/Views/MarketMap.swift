@@ -267,6 +267,7 @@ struct SkillTags: View {
     let person: MarketPerson
     private var list: [String] {
         var out: [String] = []
+        if let r = person.rate { out.append(T("%@ je Stunde", MarketKind.eur(r))) }
         if let y = person.years { out.append(MarketSkill.years(y)) }
         out += (person.gear ?? []).map { MarketSkill.name($0) }
         out += (person.langs ?? []).map { MarketSkill.lang($0) }

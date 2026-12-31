@@ -222,6 +222,8 @@ export async function PATCH(req: Request) {
   // Ausleihen und zurückgeben: wer das Gerät mitnimmt, trägt es ein.
   if (action === "loan" || action === "loanReturn") {
     if (me.memberRole === "client") return NextResponse.json({ error: "Das macht das Team." }, { status: 403 });
+    // Zweimal getippt: schon zurück, dann auch keine zweite Nachricht.
+    if (action === "loanReturn" && !existing.loan) return NextResponse.json({ device: withDue(existing) });
     const now = new Date().toISOString();
     let loan: DeviceLoan | undefined;
     if (action === "loan") {

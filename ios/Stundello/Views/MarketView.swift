@@ -26,6 +26,9 @@ struct MarketPerson: Decodable, Equatable {
     var days: [Int]?
     var slots: [String]?
     var minRate: Double?
+    /// Eigener Preis: ob Betriebe ihn sehen (eigenes Profil), und der gezeigte Preis (Sicht der Betriebe).
+    var showRate: Bool?
+    var rate: Double?
     /// Wie viele Hinweise auf passende Aufträge: alle, gut oder top.
     var alert: String?
     var complete: Int?
@@ -47,6 +50,8 @@ struct MarketHelper: Decodable, Equatable, Identifiable {
     var years: Int?
     var gear: [String]?
     var langs: [String]?
+    /// Eigener Preis je Stunde, nur wenn die Person ihn zeigt.
+    var rate: Double?
     var avatarUrl: String?
     var id: String { key }
 }
@@ -567,7 +572,7 @@ struct HelperCard: View {
         return p.filter { !$0.isEmpty }.joined(separator: ", ")
     }
     private var tags: [String] {
-        (person.years.map { [MarketSkill.years($0)] } ?? []) + (person.kinds ?? []).prefix(3).map { MarketKind.name($0) } + (person.langs ?? []).prefix(3).map { MarketSkill.lang($0) }
+        (person.rate.map { [T("%@ je Stunde", MarketKind.eur($0))] } ?? []) + (person.years.map { [MarketSkill.years($0)] } ?? []) + (person.kinds ?? []).prefix(3).map { MarketKind.name($0) } + (person.langs ?? []).prefix(3).map { MarketSkill.lang($0) }
     }
 
     var body: some View {

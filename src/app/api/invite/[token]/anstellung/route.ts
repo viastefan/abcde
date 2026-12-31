@@ -1,10 +1,12 @@
 /**
  * Anstellung an einer Einladung (J1, lib/anstellung). Lohn- und Vertragsinhalt, nie an ein Sprachmodell.
  *   GET  die eingeladene Adresse oder die Leitung der Firma
- *   POST { art, stundenJeWoche, stundenlohn, beginn, befristet, befristetBis, unterlagen[] }  nur die Leitung, vor dem Annehmen
+ *   POST { art, stundenJeWoche, stundenlohn, beginn, befristet, befristetBis, unterlagen[], vertrag? }  nur die Leitung, vor dem Annehmen
+ *        vertrag: { title, text, templateId?, siteName? } oder { title, fileId, limited }; geht nach dem Annehmen an die Person (J2)
  */
 import { NextResponse } from "next/server";
-import { cleanAnstellung, inviteAnstellung, saveInviteAnstellung } from "@/lib/anstellung";
+import { readDraft } from "@/lib/agreement-send";
+import { cleanAnstellung, inviteAnstellung, saveInviteAnstellung, saveInviteVertrag } from "@/lib/anstellung";
 import { findUser } from "@/lib/auth";
 import { adminCompanyOf } from "@/lib/company";
 import { inviteByToken } from "@/lib/invites";
@@ -40,10 +42,20 @@ export async function POST(req: Request, ctx: { params: Promise<{ token: string 
   if (invite.role !== "worker") return json({ error: "Angaben zur Anstellung gibt es nur für Mitarbeitende." }, 400);
   if (inviteStatus(invite) !== "ok") return json({ error: "Diese Einladung gilt nicht mehr." }, 410);
   if (invite.usedBy.length) return json({ error: "Die Einladung ist schon angenommen. Ändern geht jetzt nur über den Vertrag." }, 409);
-  const clean = cleanAnstellung(await req.json().catch(() => ({})), me);
+  const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  const clean = cleanAnstellung(body, me);
   if (!clean.ok) return json({ error: clean.error }, 400);
+  let draft = null;
+  if (body.vertrag && typeof body.vertrag === "object") {
+    const company = await adminCompanyOf(me);
+    // Befristet heißt beim Vertrag dasselbe wie bei der Anstellung: nur zum Ausdrucken.
+    const read = await readDraft(company!, me.email, { ...(body.vertrag as Record<string, unknown>), limited: clean.value.befristet });
+    if (!read.ok) return json({ error: read.error }, read.status);
+    draft = read.draft;
+  }
+  await saveInviteVertrag(invite.token, draft);
   await saveInviteAnstellung(invite.token, clean.value);
   // Ohne Lohn: Protokoll-Texte werden an vielen Stellen angezeigt.
   await recordProtocol(invite.companyId, { kind: "employment.offer", actorEmail: me.email, actorName: me.name, summary: `Angaben zur Anstellung an die Einladung für ${invite.invitedEmail} gehängt`, refType: "employment", refId: invite.invitedEmail }).catch(() => undefined);
-  return json({ ok: true, anstellung: clean.value });
+  return json({ ok: true, anstellung: clean.value, vertrag: Boolean(draft) });
 }

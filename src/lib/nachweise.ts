@@ -11,7 +11,8 @@
 import { randomUUID } from "crypto";
 import { PDFDocument } from "pdf-lib";
 import { textDocPdf } from "@/app/api/templates/doc-pdf";
-import { digestOf, listAgreements, readAgreement, signsOf } from "./agreements";
+import { agreementPdf, agreementScan } from "./agreement-pdf";
+import { listAgreements, paperNote, readAgreement } from "./agreements";
 import { listAmendments } from "./amendments";
 import { isLocked, effectiveApproved } from "./approval";
 import { findUser } from "./auth";
@@ -23,7 +24,7 @@ import { sealPdf } from "./pdf-proof";
 import { open, seal } from "./secretbox";
 import { deleteJson, getJson, listJson, localFilePath, putJson, readBlobFile } from "./store";
 import type { CompanyDocument, CompanyInvite, Shift, StoredUser } from "./types";
-import { getEmployment, employmentActive } from "./wages";
+import { getEmployment, employmentActive, employmentSign } from "./wages";
 import { shiftsAt } from "./workdata";
 
 export type NachweisArt = "vertrag" | "papiervertrag" | "stundenzettel" | "bestaetigung" | "belehrung" | "unterlage";
@@ -60,7 +61,9 @@ export const listUploads = (email: string) => listJson<Upload>(uploadDir(email))
 export async function hatPapierOderUnterschrift(companyId: string, email: string): Promise<boolean> {
   const mail = email.toLowerCase();
   if ((await listAgreements(companyId)).some((a) => a.status === "signed" && a.person.email === mail && a.person.role === "worker" && ARBEIT.test(a.title))) return true;
-  return (await listUploads(mail)).some((u) => u.companyId === companyId && u.art === "papiervertrag" && u.vonEmail !== mail);
+  if ((await listUploads(mail)).some((u) => u.companyId === companyId && u.art === "papiervertrag" && u.vonEmail !== mail)) return true;
+  // Von der Leitung unter „Dokumente" abgelegt (Papier fotografiert): zählt genauso, selbst Hochgeladenes nie.
+  return (await listDocuments(companyId)).some((d) => (d.ownerEmail || "").toLowerCase() === mail && d.uploadedBy.toLowerCase() !== mail && ARBEIT.test(d.title));
 }
 
 const invitesUsedBy = async (email: string) =>
@@ -89,7 +92,8 @@ export async function nachweiseVon(person: StoredUser, nur?: string): Promise<Na
     if (!company) continue;
     for (const { invite, at } of invites.filter((i) => i.invite.companyId === cid)) add({ id: `j.${cid}.${invite.id}`, art: "bestaetigung", titel: "Einladung angenommen", datum: at, von: invite.createdByName });
     for (const a of await listAgreements(cid)) {
-      if (a.status !== "signed" || a.person.email !== mail) continue;
+      // Auf Papier unterschrieben: der Beleg ist das abgelegte Foto, nicht der leere Vordruck.
+      if (a.status !== "signed" || a.person.email !== mail || paperNote(a.title, a.text, a.limited)) continue;
       add({ id: `a.${cid}.${a.id}`, art: BELEHRUNG.test(a.title) ? "belehrung" : "vertrag", titel: a.title, datum: a.updatedAt, von: firma });
     }
     // Was die Person selbst (oder die Leitung für sie) als persönliches Dokument abgelegt hat, etwa das Foto des
@@ -156,6 +160,8 @@ export async function nachweisPdf(person: StoredUser, id: string, nur?: string):
   if (type === "e") {
     const e = await getEmployment(n.companyId, mail);
     if (!e) return null;
+    // Nach einer Vertragsänderung stehen hier neue Bedingungen: die alte Unterschrift gehört nicht darunter.
+    const sign = e.changedFrom ? undefined : await employmentSign(e);
     return {
       data: await doc({
         rows: [
@@ -166,6 +172,8 @@ export async function nachweisPdf(person: StoredUser, id: string, nur?: string):
           ...(e.startDate ? [{ left: "Beginn", right: de(e.startDate) }] : []),
           ...(e.signedAt ? [{ left: "Unterschrieben", right: `${e.signedName}, ${de(e.signedAt)}` }] : [{ left: "Eingetragen", right: `${e.byName}, ${de(e.at)}` }]),
         ],
+        // Mit dem Finger unterschrieben (J3): das Bild steht im PDF, daneben die Firma, die das Angebot geschickt hat.
+        ...(sign ? { signatures: [{ label: n.firma, name: e.byName, at: e.at }, { label: person.name, name: e.signedName, at: e.signedAt, image: sign }] } : {}),
         footnote: `Prüfsumme ${e.termsDigest.slice(0, 24)}.`,
       }),
       name,
@@ -185,18 +193,8 @@ export async function nachweisPdf(person: StoredUser, id: string, nur?: string):
   }
   const a = await readAgreement(n.companyId, ref);
   if (!a) return null;
-  const signs = await signsOf(a);
-  return {
-    data: await doc({
-      text: a.text,
-      signatures: (["company", "person"] as const).map((side) => {
-        const s = signs.find((x) => x.side === side);
-        return { label: side === "company" ? a.companyName : a.person.name, name: s?.name, at: s?.at, image: s?.image };
-      }),
-      footnote: `In Stundello unterschrieben. Fassung ${a.version}, Prüfsumme ${digestOf(a).slice(0, 24)}.`,
-    }),
-    name,
-  };
+  // Mit dem eigenen PDF der Firma davor: sonst stünde hier nur das Blatt mit den Unterschriften.
+  return { data: await agreementPdf(a, await agreementScan(a)), name };
 }
 
 /* ── Fotos und PDFs von Papier ────────────────────────────────────────── */

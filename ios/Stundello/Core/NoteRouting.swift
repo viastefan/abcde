@@ -6,6 +6,10 @@ enum NoteTarget: Identifiable {
     case site, siteAven, importSites, connectors, task, invite, approvals, plan, material, contracts, protection, forms, incidents, devices, inspections, documents, autopilot, objects, staff, complaints, walks, ratings, rewards, ideas
     case shift(ShiftTarget)
     case agreement(String)
+    /// „Bevor es losgeht": was die Person noch unterschreiben soll (J3).
+    case before
+    /// Die unterschriebenen Verträge einer Person, für die Leitung.
+    case signed(String)
     /// Eine beendete Schicht mit Prüfung und Protokoll: Schicht und Person.
     case worked(String, String?)
     /// Alles, was nicht angetreten wurde.
@@ -15,8 +19,8 @@ enum NoteTarget: Identifiable {
     case chat(ChatPerson)
     case announcements
     /// Setzt seine Höhe selbst nach dem Inhalt.
-    var fits: Bool { switch self { case .worked, .missing: return true; default: return false } }
-    var id: String { if case .shift(let s) = self { return "shift-\(s.id)" }; if case .agreement(let a) = self { return "agreement-\(a)" }; if case .worked(let w, _) = self { return "worked-\(w)" }; if case .missing(let m) = self { return "missing-\(m.email)-\(m.id)" }; if case .chat(let p) = self { return "chat-\(p.id)" }; return "\(self)" }
+    var fits: Bool { switch self { case .worked, .missing, .before, .signed: return true; default: return false } }
+    var id: String { if case .shift(let s) = self { return "shift-\(s.id)" }; if case .agreement(let a) = self { return "agreement-\(a)" }; if case .signed(let m) = self { return "signed-\(m)" }; if case .worked(let w, _) = self { return "worked-\(w)" }; if case .missing(let m) = self { return "missing-\(m.email)-\(m.id)" }; if case .chat(let p) = self { return "chat-\(p.id)" }; return "\(self)" }
 }
 
 extension AppState {
@@ -32,6 +36,7 @@ extension AppState {
             if lens == .admin, k == "shift.start", let hit = AusfallStore.shared.items.first(where: { $0.id == n.ref?.id }) { noteTarget = .missing(hit); return }
             if let id = n.ref?.id { openShift(id, n.ref?.email); return }
         case "agreement": if let id = n.ref?.id { noteTarget = .agreement(id) } else { noteTarget = .documents }; return
+        case "employment": if lens == .admin, let mail = n.ref?.email { noteTarget = .signed(mail) } else { noteTarget = .before }; return
         case "time": if let id = n.ref?.id { noteTarget = .worked(id, n.ref?.email) } else { route(.hours) }; return
         case "autopilot": noteTarget = .autopilot; return
         case "rooms", "service": noteTarget = .objects; return
@@ -148,6 +153,8 @@ struct NoteSheets: ViewModifier {
                         .onDisappear { SiteFit.shared.planSite = "" }
                 case .shift(let s): ShiftDetailSheet(target: s)
                 case .agreement(let id): AgreementSheet(id: id)
+                case .before: BeforeStartSheet()
+                case .signed(let mail): SignedPapersSheet(email: mail)
                 case .worked(let id, let mail): ShiftProofSheet(id: id, email: mail)
                 case .missing(let i): AusfallSheet(item: i)
                 case .missed: AusfallList()

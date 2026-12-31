@@ -111,6 +111,8 @@ struct HomeView: View {
                     // Fest oben, nicht verschiebbar: was auf eine Antwort wartet und wer fehlt.
                     // Möchte die eigene KI etwas eintragen, wartet es gleich hier.
                     if state.lens != .client { KiWishes(onlyWaiting: true).gapAfter(16) }
+                    // Offene Unterschriften unter Anstellung und Vertrag (J3).
+                    if state.lens == .worker { BeforeStartCard().gapAfter(16) }
                     // Wer fehlt (rot) oder sich abgemeldet hat (gelb), steht vor allem anderen (Stefan, 31.12.2026, 10:48).
                     if isLead { AusfallToday(overview: overview).gapAfter(16) }
 

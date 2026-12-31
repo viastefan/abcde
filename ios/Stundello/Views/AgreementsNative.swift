@@ -161,7 +161,7 @@ struct AgreementsList: View {
         case "signed": return T("Unterschrieben")
         case "declined": return T("Abgelehnt")
         case "withdrawn": return T("Zurückgezogen")
-        default: return a.myTurn ? T("Du bist dran") : T("Wartet auf %@", a.other)
+        default: return a.paper != nil ? T("Auf Papier unterschreiben") : a.myTurn ? T("Du bist dran") : T("Wartet auf %@", a.other)
         }
     }
 }
@@ -216,7 +216,10 @@ struct AgreementSheet: View {
         }
         .sheet(isPresented: $filing) {
             if let a = item {
-                DocScanSheet(lead: a.mine == "company", people: [AgreementsResponse.Person(email: a.person.email, name: a.person.name)], to: a.person.email, title: a.title, site: a.siteName ?? "", onlyFile: true, back: true) { _ in }
+                // Das Foto des unterschriebenen Papiers schließt einen Papier-Vertrag ab; das vermerkt nur die Leitung.
+                DocScanSheet(lead: a.mine == "company", people: [AgreementsResponse.Person(email: a.person.email, name: a.person.name)], to: a.person.email, title: a.title, site: a.siteName ?? "", onlyFile: true, back: true) { _ in
+                    if a.paper != nil, a.status == "open", a.mine == "company" { patch(a, ["action": "paper"], "paper") }
+                }
                     .presentationDetents(Metrics.tall).schiftaSheet()
             }
         }
@@ -238,7 +241,10 @@ struct AgreementSheet: View {
             refused(a, s)
         }
         if a.status == "open" {
-            if a.paper != nil { hint(T("Braucht die Unterschrift auf Papier. Ausdrucken und von Hand unterschreiben.")) }
+            if a.paper != nil {
+                hint(T("Braucht die Unterschrift auf Papier. Ausdrucken und von Hand unterschreiben."))
+                if a.mine == "company" { QuietButton(title: T("Unterschrieben, Foto ablegen"), isLoading: busy == "paper") { Haptics.tap(); filing = true } }
+            }
             if a.version > 1, let s = a.steps?.last(where: { $0.what == "changed" }) {
                 hint(T("%@ hat etwas geändert.", s.name) + " " + ((s.note ?? "").isEmpty ? T("Neues ist blau markiert.") : s.note!), tint: Color(hex: 0x1F7AF0).opacity(0.14))
             }
@@ -407,7 +413,7 @@ struct AgreementSheet: View {
             if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).frame(maxWidth: .infinity, alignment: .leading) }
             if editing {
                 BigButton(title: a.status == "declined" ? T("Neu schicken") : T("Änderung schicken"), busy: busy == "change") { patch(a, ["action": "change", "text": Blanks.fill(draft, a.blanks, values), "note": why], "change") }
-                    .disabled(a.status != "declined" && draft.trimmingCharacters(in: .whitespacesAndNewlines) == a.text.trimmingCharacters(in: .whitespacesAndNewlines))
+                    .disabled(a.status != "declined" && Blanks.fill(draft, a.blanks, values).trimmingCharacters(in: .whitespacesAndNewlines) == a.text.trimmingCharacters(in: .whitespacesAndNewlines))
             } else if signing {
                 BigButton(title: T("Fertig"), busy: busy == "sign") { patch(a, ["action": "sign", "image": SignaturePadView.png(strokes)], "sign") }
                     .disabled(SignaturePadView.length(strokes) < 40)

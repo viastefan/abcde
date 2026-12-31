@@ -24,9 +24,9 @@ export type Gear = (typeof GEAR)[number];
 export type Slot = (typeof SLOTS)[number];
 export type Lang = (typeof LANGS)[number];
 /** Was alle sehen, die eine Person beurteilen. Versichert ist die eigene Angabe, nicht geprüft. */
-export type Skills = { years?: number; gear?: Gear[]; langs?: Lang[]; insured?: boolean };
+export type Skills = { years?: number; gear?: Gear[]; langs?: Lang[]; insured?: boolean; /** Eigener Preis je Stunde, nur wenn die Person ihn zeigt. */ rate?: number };
 /** Was nur die Person selbst sieht und der Match-Score nutzt. Tage: 0 = Montag. */
-export type Wishes = { days?: number[]; slots?: Slot[]; minRate?: number; /** Wie viele Hinweise: alle, nur gute oder nur beste Treffer. */ alert?: Alert };
+export type Wishes = { days?: number[]; slots?: Slot[]; minRate?: number; /** Betriebe sehen diesen Preis, bevor sie anfragen (E17). */ showRate?: boolean; /** Wie viele Hinweise: alle, nur gute oder nur beste Treffer. */ alert?: Alert };
 
 /** Ein Grund im Match-Score: Punkte von höchstens `max`, `note` ist der Textschlüssel mk.mt.<note>. */
 export type MatchPart = { key: "work" | "near" | "time" | "pay" | "gear" | "stars" | "kept"; got: number; max: number; note: string; n?: number };

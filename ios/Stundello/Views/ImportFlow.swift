@@ -111,6 +111,8 @@ final class ImportModel: ObservableObject {
     @Published var status = ""
     @Published var error: String?
     @Published var note: String?
+    /// Das Prüfen kam nicht durch: dann „Noch einmal" statt „0 Einträge übernehmen".
+    @Published var checkFailed = false
     private var fields: [ImportKind: [Field]] = [:]
     private var job: Task<Void, Never>?
     private var missed = 0
@@ -315,12 +317,13 @@ final class ImportModel: ObservableObject {
         guard missing.isEmpty else { checks = []; return }
         do {
             let r: CheckReply = try await post(["action": "check", "kind": d.kind.rawValue, "mapping": d.mapping, "rows": d.rows])
-            withAnimation(.schifta) { checks = r.checks }
-        } catch { self.error = error.localizedDescription }
+            withAnimation(.schifta) { checks = r.checks; checkFailed = false }
+        } catch { self.error = error.localizedDescription; checkFailed = true }
     }
 
-    private func recheck() {
-        busy = true
+    /// Prüfen noch einmal anstoßen, zum Beispiel wenn das Netz weg war.
+    func recheck() {
+        busy = true; error = nil
         Task { await check(); busy = false }
     }
 
@@ -420,9 +423,9 @@ final class ImportModel: ObservableObject {
         guard let d = draft, ready > 0, consent, !busy else { return }
         busy = true; error = nil
         Task {
+            var batch: String?
+            var counts = Counts()
             do {
-                var batch: String?
-                var counts = Counts()
                 let size = 250
                 var offset = 0
                 while offset < d.rows.count {
@@ -443,8 +446,12 @@ final class ImportModel: ObservableObject {
                 busy = false
                 next()
             } catch {
+                // Ein Teil ist schon drin: er lässt sich rückgängig machen, und die Prüfung zeigt, was noch fehlt.
+                if let batch, !finished.contains(where: { $0.id == batch }) { finished.append(Finished(id: batch, kind: d.kind, counts: counts)) }
+                let text = error.localizedDescription
+                if batch != nil { await check() }
                 busy = false
-                self.error = error.localizedDescription
+                self.error = text
                 Haptics.notify(.error)
             }
         }
@@ -456,6 +463,13 @@ final class ImportModel: ObservableObject {
         checks = []; error = nil; note = nil; updateExisting = false
         guard !drafts.isEmpty else { withAnimation(.schifta) { stage = finished.isEmpty ? .ways : .done }; return }
         recheck()
+    }
+
+    /// Eine Ebene zurück: die gelesenen Listen verfallen, Übernommenes bleibt.
+    func back() {
+        job?.cancel()
+        drafts = []; checks = []; error = nil; note = nil; updateExisting = false; checkFailed = false
+        withAnimation(.schifta) { stage = .ways }
     }
 
     func undo(_ f: Finished, _ state: AppState) {
@@ -515,14 +529,15 @@ struct ImportFlow: View {
                 .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 40)
             }
             .scrollDismissesKeyboard(.interactively)
+            .safeAreaInset(edge: .bottom, spacing: 0) { foot }
             .pageBackground()
             .toolbar {
-                if model.stage == .ways && start == nil {
+                if model.stage == .review || (model.stage == .ways && start == nil) {
                     HeadItem(.topBarLeading, shift: -10) {
-                        Button { withAnimation(.schifta) { model.error = nil; model.stage = .source } } label: {
+                        Button { Haptics.tap(); if model.stage == .review { model.back() } else { withAnimation(.schifta) { model.error = nil; model.stage = .source } } } label: {
                             HeadIcon("chevron.left")
                         }
-                        .accessibilityLabel(T("Zurück"))
+                        .accessibilityLabel(T("Zurück")).disabled(model.busy)
                     }
                 }
                 HeadItem(.topBarTrailing) {
@@ -560,6 +575,27 @@ struct ImportFlow: View {
         .animation(.schifta, value: hearing)
         .animation(.schifta, value: telling)
         .interactiveDismissDisabled(model.busy)
+    }
+
+    /// Die eine Haupttaste bleibt unten angeheftet, auch bei langen Listen (Stefan, 26.12.2026, 17:12).
+    @ViewBuilder private var foot: some View {
+        if model.stage == .review, model.draft != nil, model.missing.isEmpty, !model.checkFailed {
+            footBar {
+                Toggle(isOn: $model.consent) { Text(T("Ich darf diese Daten übertragen")).font(Typo.strong).foregroundStyle(Palette.ink) }.tint(Palette.switchOn)
+                PrimaryButton(title: model.ready == 1 ? T("1 Eintrag übernehmen") : T("%d Einträge übernehmen", model.ready), isLoading: model.busy,
+                              isEnabled: model.ready > 0 && model.consent && !model.busy) { model.run(state) }
+            }
+        } else if model.stage == .done {
+            footBar { PrimaryButton(title: T("Fertig")) { dismiss() } }
+        }
+    }
+    private func footBar<C: View>(@ViewBuilder _ keys: () -> C) -> some View {
+        VStack(spacing: 12) { keys() }
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 18).padding(.bottom, 8)
+            .background {
+                LinearGradient(stops: [.init(color: Palette.paper.opacity(0), location: 0), .init(color: Palette.paper.opacity(0.96), location: 0.2)], startPoint: .top, endPoint: .bottom)
+                    .ignoresSafeArea(edges: .bottom).allowsHitTesting(false)
+            }
     }
 
     private func tell() {
@@ -653,7 +689,9 @@ struct ImportFlow: View {
                     }
                     .buttonStyle(PressStyle())
                 }
-                if model.missing.isEmpty {
+                if model.checkFailed {
+                    QuietButton(title: T("Noch einmal"), isLoading: model.busy) { Haptics.tap(); model.recheck() }
+                } else if model.missing.isEmpty {
                     if !model.strangers.isEmpty { strangerCard }
                     rowList(d)
                     finish(d)
@@ -795,9 +833,6 @@ struct ImportFlow: View {
             if model.known > 0 {
                 Toggle(isOn: $model.updateExisting) { Text(T("%d gibt es schon, aktualisieren", model.known)).font(Typo.strong).foregroundStyle(Palette.ink) }
             }
-            Toggle(isOn: $model.consent) { Text(T("Ich darf diese Daten übertragen")).font(Typo.strong).foregroundStyle(Palette.ink) }
-            PrimaryButton(title: model.ready == 1 ? T("1 Eintrag übernehmen") : T("%d Einträge übernehmen", model.ready), isLoading: model.busy,
-                          isEnabled: model.ready > 0 && model.consent && !model.busy) { model.run(state) }
             Button { model.next() } label: {
                 Text(T("Diese Liste auslassen")).font(Typo.strong).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 44)
             }
@@ -832,7 +867,6 @@ struct ImportFlow: View {
                 }
                 .padding(16).cardGround(26)
             }
-            PrimaryButton(title: T("Fertig")) { dismiss() }
             Button { withAnimation(.schifta) { model.error = nil; model.consent = false; model.stage = .ways } } label: {
                 Text(T("Noch etwas übernehmen")).font(Typo.strong).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 44)
             }
@@ -877,7 +911,6 @@ private struct ImportRowEditor: View {
                                 .fieldStyle()
                         }
                     }
-                    PrimaryButton(title: T("Speichern")) { save(values); dismiss() }.padding(.top, 6)
                     Button { remove(); dismiss() } label: {
                         Text(T("Zeile weglassen")).font(Typo.strong).foregroundStyle(Palette.danger).frame(maxWidth: .infinity, minHeight: 44)
                     }
@@ -886,6 +919,14 @@ private struct ImportRowEditor: View {
                 .padding(.horizontal, Metrics.pagePadding).padding(.vertical, 16)
             }
             .scrollDismissesKeyboard(.interactively)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                PrimaryButton(title: T("Speichern")) { save(values); dismiss() }
+                    .padding(.horizontal, Metrics.pagePadding).padding(.top, 14).padding(.bottom, 8)
+                    .background {
+                        LinearGradient(stops: [.init(color: Palette.paper.opacity(0), location: 0), .init(color: Palette.paper.opacity(0.96), location: 0.24)], startPoint: .top, endPoint: .bottom)
+                            .ignoresSafeArea(edges: .bottom).allowsHitTesting(false)
+                    }
+            }
             .pageBackground()
             .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
             .toolbar {
