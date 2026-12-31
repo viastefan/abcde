@@ -180,7 +180,7 @@ struct LearnNativeView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(n == all.count ? T("Alle Kurse geschafft") : n == 0 ? T("Fang mit einem Kurs an") : T("%d von %d Kursen geschafft", n, all.count))
                         .font(.pt(19, .bold)).tracking(-0.3).foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.85)
-                    if let next { Text(T("Weiter mit: %@", next.title)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
+                    if let next { Text(T("Weiter mit: %@", next.title)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).fixedSize(horizontal: false, vertical: true) }
                 }
                 .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)

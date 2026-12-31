@@ -400,7 +400,8 @@ struct DayWagesCard: View {
                 HStack(spacing: 12) {
                     Avatar(name: p.name, size: 40, email: p.id).background { if p.live { LiveHalo(size: 40) } }
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(p.name).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+                        // Wo man selbst steht, heißt es „Ich" (Regel).
+                        Text(Who.shown(p.name, p.id)).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
                         if !p.place.isEmpty { Text(p.place).font(.pt(14, .medium)).foregroundStyle(Palette.soft).contentTransition(.opacity) }
                     }
                     .lineLimit(1)
@@ -409,7 +410,7 @@ struct DayWagesCard: View {
                 }
                 .padding(.leading, 10).padding(.trailing, 16).padding(.vertical, 8).contentShape(Rectangle())
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel([p.name, p.live ? T("Arbeitet gerade") : "", p.place, Fmt.duration(ms: Double(p.minutes) * 60_000)].filter { !$0.isEmpty }.joined(separator: ", "))
+                .accessibilityLabel([Who.shown(p.name, p.id), p.live ? T("Arbeitet gerade") : "", p.place, Fmt.duration(ms: Double(p.minutes) * 60_000)].filter { !$0.isEmpty }.joined(separator: ", "))
             }
             .buttonStyle(PressStyle()).accessibilityAddTraits(.isButton)
             if on { ForEach(p.rows) { row($0, inner: true) }.padding(.leading, 50).padding(.trailing, 4).transition(.opacity) }
@@ -429,7 +430,8 @@ struct DayWagesCard: View {
 
     /// Wer heute noch nicht dabei war: links die Namen auf derselben Kante wie die Gesichter darüber, rechts ihre Bilder.
     private var others: some View {
-        let names = rest.map { $0.displayName.split(separator: " ").first.map(String.init) ?? $0.displayName }
+        let all = rest.map(\.displayName)
+        let names = rest.map { Who.short($0.displayName, $0.email, among: all) }
         let line = names.count > 3 ? names.prefix(2).joined(separator: ", ") + " " + T("und %d weitere", names.count - 2) : names.joined(separator: ", ")
         return HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 1) {
