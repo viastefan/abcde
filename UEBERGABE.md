@@ -5,9 +5,9 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
-## Stand 31.12., vierte Runde (Gutschein, Glas, Haus, Landkarte aus Punkten, Preisfenster; auf main, NICHT live)
+## Stand 31.12., vierte Runde (Gutschein, Glas, Haus, Landkarte aus Punkten, Preisfenster; LIVE)
 
-- **WICHTIG, live kaputt:** Das Handy-Menü auf stundello.com (v536) bleibt unbedienbar, bis neu ausgeliefert wird. Auf main ist es behoben und mit echtem Antippen geprüft. Ausliefern erst nach einem neuen Ja von Stefan: `bash scripts/live.sh --sperre-auf`.
+- **Live seit 31.12., vormittags** auf stundello.com (`dpl_4XmF2JQD3LTw2fKoeHECn9g8dWf4`, Commit `cde53bed`, sw v539), dritte und vierte Runde zusammen. Danach auf der echten Seite geprüft: 101 Seiten der Sitemap antworten mit 200, Handy-Menü mit echtem Antippen, Gutschein-Adresse, Umleitung vom Marktplatz, keine Laufzeitfehler. Stefans Freigabe galt für genau diesen einen Build, die Sperre ist wieder zu. Jede weitere Auslieferung braucht ein neues Ja, dann `bash scripts/live.sh --sperre-auf`. Ist das `gh`-Token ungültig, wartet das Skript 15 Minuten umsonst: dann dieselben Schritte von Hand und den Build über Vercel abwarten.
 - **Start-Gutschein GLASKLAR, 10 % auf die ersten 3 Monate** (Stefan: „dann auch wirklich im System festhalten"). Einzige Stelle für Prozent, Monate und Code: `START_GUTSCHEIN` in `src/lib/tarif.ts`; kein Enddatum. Weg: `/reinigung` freiwischen (QR-Code) oder Fenster „So zahlst du" auf `/preise` → `/gutschein/GLASKLAR` (Cookie, 90 Tage) → beim Anmelden ans Konto (`StoredUser.gutschein`) → beim Anlegen an die Firma (`Company.gutschein`) → an der Kasse zieht Stripe ihn von selbst ab, danach steht `eingeloest`. Nur neue Firmen, Plus und Ultra, monatlich. Gutschein und Code legt `src/lib/billing.ts` bei der ersten Kasse selbst in Stripe an (`stundello-start-10-3`). Für Ultra gilt bis 31.01.2027 statt dessen der höhere NEUSTART-Rabatt. Prüfung ohne Netz: `npx tsx scripts/abrechnung-check.ts`. Mit echtem Stripe noch nicht durchgespielt.
 - **`/reinigung`:** beschlagene Scheibe aus WebGL (`src/lib/scheibe.ts`, `Wisch.tsx`), dahinter der QR-Code. Darunter `Morgen.tsx`: ein Haus von 5 bis 8 Uhr, das Team macht Raum für Raum fertig. (`Haus.tsx` ist ein anderes Bauteil und gehört zu `/gebaeudereinigung`.)
 - **`/preise`:** „Monatlich kündbar" auf Plus und Ultra, Fenster `PreisInfo.tsx` (Texte `src/lib/preis-info-texte.ts`, vier Sprachen). Es rechnet wie `abzug()` in billing.ts; ändert sich dort etwas, hier mitziehen. Große weiße Karten mit runden Ecken, die selbst rollen, brauchen in Chrome eine Spur Durchsicht (`rgb(255 255 255 / .996)`), sonst werden die Ecken schwarz.
@@ -15,11 +15,10 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - **Antworten aus der eigenen KI:** `KiWahl.tsx` und `NelloKasten.tsx` zeigen, dass die Antwort aus Claude, ChatGPT, Gemini oder Cursor kommen kann; ebenso die Liste auf `/ki` und die dritte Karte der Startseite.
 - **Marktplatz ist von der Website genommen, der Code bleibt** (`AUF_WEBSITE` in `src/lib/market-switch.ts`, zurückholen mit `true`). `/marktplatz` leitet auf `/funktionen` um. Die App ist davon nicht betroffen.
 - **Startseite:** Übergang Kugel zu Fenster ruhiger; die hellblauen Bänder enden genau an der grauen Kante.
-- **Offen:** live stellen (Stefans Ja); Probekauf mit Stripe; Schlüssel für Google und Apple in Vercel; Polnisch und Russisch gegenlesen (neu: Preisfenster und Gutschein); echtes iPhone.
+- **Offen:** Probekauf mit Stripe; Schlüssel für Google und Apple in Vercel; Polnisch und Russisch gegenlesen (neu: Preisfenster und Gutschein); echtes iPhone.
 
-## Stand 31.12., dritte Runde (ruhiger, ohne gemalte Hintergründe; auf main, NICHT live)
+## Stand 31.12., dritte Runde (ruhiger, ohne gemalte Hintergründe; LIVE seit der vierten Runde)
 
-- **WICHTIG, live kaputt:** Auf stundello.com (v536) lässt sich das Handy-Menü nicht bedienen: Eine unsichtbare Ebene liegt darüber, jedes Tippen schließt es. Hier behoben, live erst mit der nächsten Auslieferung. Die braucht ein neues Ja von Stefan, dann `bash scripts/live.sh --sperre-auf`.
 - **Neue Grundregel (Stefan: „ohne so viel Hintergründe ruhiger, besser"):** Eine Karte ist EINE Fläche, hellgrau auf Weiß oder weiß auf Grau. Kein gefärbtes Feld darin. Überschrift und Satz stehen oben links (Innenabstand 26px, Handy 22px), die Grafik darunter, unten angeschnitten. Kleine Karten in der Grafik sind weiß mit `--ruht`; auf weißen Karten werden Zettel hellgrau (`--z` in motive.module.css). Je Seite höchstens ein gemalter oder blauer Moment.
 - **Keine 3D-Icons.** Statt Zeichen zeigen die Karten kleine laufende App-Szenen: `Grafiken.tsx` (`<Grafik n="schicht" />` …) und `Motive.tsx`; `Szene` wählt selbst. Zeichen, wo es sie noch gibt: blau in weißer eingelassener Kachel, unter dem Text.
 - **Leiste mit Uhr und Akku am Handy ist nie weiß,** immer im Ton des Kopfs: `Leiste.tsx` (Kopf, `NeuRahmen`, `/r/…`), Farbe `--leiste` in kopf.module.css. iPhone ab iOS 26 liest den schmalen festen Streifen, ältere und Android lesen `theme-color`; ThemeSync.tsx lässt `[data-leiste]` stehen. Auf einem echten iPhone noch nicht geprüft.
@@ -32,7 +31,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - **Akku-Sauger auf `/funktionen`** ist von Stefan gewünscht und bleibt (`scripts/neu/sauger.py`).
 - **Wunsch für die iPhone-App (nicht gebaut, gehört in die App-Sitzung):** Bei der Zeit weniger drumherum; Stunde und Minute direkt am nativen Rad wählen, schnell.
 - **Geprüft (sw v538, Produktions-Build):** 33 Seiten am Handy und Rechner ohne Fehler und ohne Überlauf, 243 Links, 879 Knöpfe, alle Formulare bis kurz vor dem Absenden, Menü, Auf- und Zuklappen, Englisch/Polnisch/Russisch auf den Hauptseiten. Große Zahlen immer Stärke 430; die allgemeine Regel `h3 + p` macht sie sonst fett (siehe `.rechnung.rechnung.rechnung .betrag`).
-- **Offen:** live stellen (Stefans Ja); Schlüssel für Google und Apple in Vercel; Prüfung auf einem echten iPhone. Unter `src/components/site` liegen 38 alte Bausteine, die keine Seite mehr nutzt; vor dem Löschen Stefan fragen.
+- **Offen:** Schlüssel für Google und Apple in Vercel; Prüfung auf einem echten iPhone. Unter `src/components/site` liegen 38 alte Bausteine, die keine Seite mehr nutzt; vor dem Löschen Stefan fragen.
 
 ## Stand 31.12., nachmittags (Website ist LIVE; zweite Runde liegt auf main, noch nicht live)
 
