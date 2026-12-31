@@ -210,7 +210,7 @@ struct TaskDetailView: View {
             }
             Text(task.title ?? T("Aufgabe")).sheetTitle()
             if let site = task.siteName, !site.isEmpty { siteCard(site) }
-            if let note = task.note, !note.isEmpty { Text(note).font(Typo.body).foregroundStyle(Palette.soft) }
+            if let note = task.note, !note.isEmpty { Text(note).font(Typo.body).foregroundStyle(Palette.soft).textMenu(note) }
             if task.needsPhoto == true {
                 HStack(spacing: 10) {
                     Image(systemName: task.photoMissing ? "camera" : "checkmark").font(.mark(17, .semibold)).foregroundStyle(Palette.calm).contentTransition(.symbolEffect(.replace))
@@ -500,7 +500,7 @@ struct AreaDetailSheet: View {
                                 }
                                 .buttonStyle(PressStyle())
                             } else if let hint = area.hint, !hint.isEmpty {
-                                Text(hint).font(Typo.body).foregroundStyle(Palette.ink)
+                                Text(hint).font(Typo.body).foregroundStyle(Palette.ink).textMenu(hint)
                                 if isLead { Button(T("Ändern")) { hintDraft = hint; editingHint = true }.font(Typo.strong).foregroundStyle(Palette.soft) }
                             } else if isLead {
                                 Button { hintDraft = ""; editingHint = true } label: {

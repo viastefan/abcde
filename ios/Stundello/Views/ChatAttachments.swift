@@ -92,6 +92,18 @@ enum ChatFiles {
         throw APIError.unreadable
     }
 
+    /// Anhang einmal laden, danach liegt er im temporären Ordner: für Vorschau, Teilen und Kopieren.
+    @MainActor
+    static func local(_ f: ChatFileInfo, api: APIClient) async throws -> URL {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("chat-" + f.id, isDirectory: true)
+        let to = dir.appendingPathComponent(f.name.replacingOccurrences(of: "/", with: "-"))
+        if FileManager.default.fileExists(atPath: to.path) { return to }
+        let (data, _) = try await api.raw("GET", "api/chat/file", query: ["id": f.id], timeout: 120)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try data.write(to: to, options: .atomic)
+        return to
+    }
+
     private static let shots = NSCache<NSString, UIImage>()
     @MainActor
     static func picture(_ id: String, api: APIClient) async -> UIImage? {
@@ -122,6 +134,9 @@ struct ChatFileInfo: Decodable, Equatable, Hashable, Identifiable {
     }
     var sizeLine: String? { size.map { ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file) } }
 }
+
+/// Für `.sheet(item:)`: geladene Anhänge zum Weitergeben.
+struct SharedFiles: Identifiable { let id = UUID(); let urls: [URL] }
 
 struct ChatPlace: Decodable, Equatable { var lat: Double; var lng: Double }
 
@@ -315,6 +330,7 @@ struct ChatDraftTray: View {
                         Button { withAnimation(.schifta) { files.removeAll { $0.id == f.id } } } label: {
                             Image(systemName: "xmark").font(.mark(10, .heavy)).foregroundStyle(.white)
                                 .frame(width: 24, height: 24).background(.black.opacity(0.6), in: Circle()).padding(4)
+                                .frame(width: 40, height: 40, alignment: .topTrailing).contentShape(Rectangle())
                         }
                         .accessibilityLabel(T("Entfernen"))
                     }
@@ -369,17 +385,9 @@ struct ChatFileList: View {
     private func open(_ f: ChatFileInfo) {
         guard loading == nil else { return }
         Haptics.tap()
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("chat-" + f.id, isDirectory: true)
-        let to = dir.appendingPathComponent(f.name.replacingOccurrences(of: "/", with: "-"))
-        if FileManager.default.fileExists(atPath: to.path) { look = to; return }
         loading = f.id
         Task {
-            do {
-                let (data, _) = try await state.api.raw("GET", "api/chat/file", query: ["id": f.id], timeout: 120)
-                try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-                try data.write(to: to)
-                look = to
-            } catch { state.notice = state.handle(error) }
+            do { look = try await ChatFiles.local(f, api: state.api) } catch { state.notice = state.handle(error) }
             loading = nil
         }
     }
@@ -390,19 +398,36 @@ private struct ChatPicture: View {
     let file: ChatFileInfo
     let busy: Bool
     @State private var image: UIImage?
+    /// Das Bild kam nicht: ruhig sagen statt ewig drehen. Ein Tipp öffnet es und holt dabei auch die Vorschau nach.
+    @State private var missing = false
     var body: some View {
         Group {
             if let image {
                 let ratio = max(0.6, min(1.8, image.size.width / max(1, image.size.height)))
                 let w: CGFloat = min(250, 300 * ratio)
                 Image(uiImage: image).resizable().scaledToFill().frame(width: w, height: w / ratio)
+            } else if missing, !busy {
+                VStack(spacing: 8) {
+                    Image(systemName: "photo").font(.mark(26, .semibold)).foregroundStyle(Palette.faint)
+                    Text(T("Noch einmal laden")).font(.pt(15, .semibold)).foregroundStyle(Palette.soft)
+                }
+                .frame(width: 220, height: 165).background(Palette.fill)
             } else {
                 ProgressView().frame(width: 220, height: 165).background(Palette.fill)
             }
         }
-        .overlay { if busy { ProgressView().tint(.white) } }
+        .overlay { if busy, image != nil { ProgressView().tint(.white) } }
         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .task(id: file.id) { image = await ChatFiles.picture(file.id, api: state.api) }
+        .task(id: file.id) { await load() }
+        .onChange(of: busy) { _, now in if !now, image == nil { Task { await load() } } }
+    }
+
+    private func load() async {
+        guard image == nil else { return }
+        missing = false
+        image = await ChatFiles.picture(file.id, api: state.api)
+        // Weggescrollt heißt nicht gescheitert.
+        missing = image == nil && !Task.isCancelled
     }
 }
 

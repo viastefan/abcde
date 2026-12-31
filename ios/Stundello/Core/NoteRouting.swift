@@ -11,9 +11,12 @@ enum NoteTarget: Identifiable {
     /// Alles, was nicht angetreten wurde.
     case missed
     case missing(AusfallItem)
+    /// Genau dieses Gespräch, nicht die Liste.
+    case chat(ChatPerson)
+    case announcements
     /// Setzt seine Höhe selbst nach dem Inhalt.
     var fits: Bool { switch self { case .worked, .missing: return true; default: return false } }
-    var id: String { if case .shift(let s) = self { return "shift-\(s.id)" }; if case .agreement(let a) = self { return "agreement-\(a)" }; if case .worked(let w, _) = self { return "worked-\(w)" }; if case .missing(let m) = self { return "missing-\(m.email)-\(m.id)" }; return "\(self)" }
+    var id: String { if case .shift(let s) = self { return "shift-\(s.id)" }; if case .agreement(let a) = self { return "agreement-\(a)" }; if case .worked(let w, _) = self { return "worked-\(w)" }; if case .missing(let m) = self { return "missing-\(m.email)-\(m.id)" }; if case .chat(let p) = self { return "chat-\(p.id)" }; return "\(self)" }
 }
 
 extension AppState {
@@ -32,6 +35,7 @@ extension AppState {
         case "time": if let id = n.ref?.id { noteTarget = .worked(id, n.ref?.email) } else { route(.hours) }; return
         case "autopilot": noteTarget = .autopilot; return
         case "rooms", "service": noteTarget = .objects; return
+        case "announcement": noteTarget = .announcements; return
         default: break
         }
         // Ohne Verweis (Stand vor dem 31.12.2026): über den Namen im Titel zur fehlenden Person.
@@ -43,7 +47,9 @@ extension AppState {
             // Auftraggeber: genau mit der Person, die geschrieben hat (Leitung oder Admin).
             if lens == .client, let mail = n.ref?.email?.lowercased(), mail.contains("@") {
                 leadChat = ChatPerson(name: company?.members?.items.first { $0.email.lowercased() == mail }?.name ?? (mail == leadPerson?.email ? leadPerson?.name : nil), email: mail, role: "lead")
-            } else { openChat() }
+            } else if let mail = n.ref?.email, let who = talkPartner(mail, title: n.title) { noteTarget = .chat(who) }
+            else if k == "chat.message", n.ref == nil, isAnnouncement(n.title ?? "") { noteTarget = .announcements }
+            else { openChat() }
         }
         else if k == "invite" { if lens == .admin { UserDefaults.standard.set(0, forKey: "schifta.team.mode"); selectedTab = 1 } else { selectedTab = 0 } }
         else if k == "assignment" || k.hasPrefix("plan") || k.hasPrefix("cover") || k.hasPrefix("swap") || k.hasPrefix("shift") { route(.plan) }
@@ -64,6 +70,23 @@ extension AppState {
         else if k.hasPrefix("market") { selectedTab = 0 }
         else { route(.inbox) }
     }
+
+    /// Gespräch zu einer Adresse: aus der gemerkten Chat-Liste (mit Namen und Bild der Gruppe), sonst aus dem Team.
+    func talkPartner(_ mail: String, title: String? = nil) -> ChatPerson? {
+        let key = mail.lowercased()
+        guard key != me?.email.lowercased() else { return nil }
+        if let hit = api.cached(ChatOverview.self, key: "chat")?.conversations?.items.first(where: { $0.person.id == key }) { return hit.person }
+        if key.hasPrefix("room:") {
+            // „Omar in Praxis Dr. Sommer": hinter dem „in" steht die Gruppe.
+            let name = title.flatMap { t in t.range(of: " in ").map { String(t[$0.upperBound...]) } }
+            return ChatPerson(name: name ?? company?.company?.name, email: mail, role: "room")
+        }
+        guard let m = company?.members?.items.first(where: { $0.email.lowercased() == key }) else { return nil }
+        return ChatPerson(name: m.displayName, email: m.email, role: m.role)
+    }
+
+    /// Älterer Server-Stand ohne Verweis: Gespräche heißen „Nachricht von …" oder „Frage zur Schicht von …", alles andere ist eine Ansage.
+    private func isAnnouncement(_ title: String) -> Bool { !["Nachricht von ", "Frage zur Schicht"].contains { title.hasPrefix($0) } }
 
     /// Nach der Anmeldung: gleich das Fenster für den nächsten fehlenden Schritt.
     private func nextSetupStep() {
@@ -118,12 +141,19 @@ struct NoteSheets: ViewModifier {
                 case .autopilot: NavigationStack { PlanningView() }
                 case .objects: NavigationStack { ObjectsWithDue() }
                 case .staff: NavigationStack { StaffView() }
+                case .chat(let p): NavigationStack { ChatThreadView(person: p).toolbar { closeKey } }
+                case .announcements: NavigationStack { AnnouncementsView().toolbar { closeKey } }
                 }
             }
             .environmentObject(state)
             .modifier(OwnHeight(on: t.fits))
             .schiftaSheet()
         }
+    }
+
+    /// Oben rechts der Weg zurück, wie im Gespräch mit der Leitung.
+    private var closeKey: some ToolbarContent {
+        HeadItem(.topBarTrailing) { Button { Haptics.tap(); state.noteTarget = nil } label: { HeadIcon("xmark") }.accessibilityLabel(T("Schließen")) }
     }
 
     /// Blätter, die ihre Höhe selbst nach dem Inhalt setzen, bekommen keine feste dazu.

@@ -410,7 +410,7 @@ struct DeviceDetailView: View {
                         SitePicture(url: u) { Palette.fill }.frame(width: 72, height: 72).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                     }
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(x.text).font(Typo.strong).foregroundStyle(x.doneAt == nil ? Palette.ink : Palette.soft)
+                        Text(x.text).font(Typo.strong).foregroundStyle(x.doneAt == nil ? Palette.ink : Palette.soft).textMenu(x.text)
                         Text([x.byName ?? "", Loan.day(x.at)].filter { !$0.isEmpty }.joined(separator: ", ") + (x.doneAt == nil ? "" : ", " + T("repariert am %@", Loan.day(x.doneAt)))).font(Typo.small).foregroundStyle(Palette.soft)
                     }
                 }

@@ -103,7 +103,7 @@ export async function askLead(opts: { me: StoredUser; company: Company; entry: S
   const key = convoKey(from, to);
   const message: ChatMessage = { id: randomUUID(), companyId: company.id, convoKey: key, fromEmail: from, fromName: me.name, toEmail: to, body, createdAt: new Date().toISOString() };
   await putJson(chatPath(company.id, key, message.id), message);
-  await notifyUser({ userEmail: to, companyId: company.id, kind: "chat.message", title: `Frage zur Schicht von ${me.name}`, body: body.slice(0, 200) });
+  await notifyUser({ userEmail: to, companyId: company.id, kind: "chat.message", title: `Frage zur Schicht von ${me.name}`, body: body.slice(0, 200), ref: { type: "chat", id: message.id, email: from } });
 }
 
 /** Einsatz lesen, samt Besitzer; null, wenn es ihn nicht gibt. */

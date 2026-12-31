@@ -149,7 +149,7 @@ struct RoomSignSheet: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text((r.again ?? 0) > 0 ? T("%d Mal gemeldet", (r.again ?? 0) + 1) : T("Gerade gemeldet")).font(Typo.small).foregroundStyle(Palette.danger)
-                Text(r.text).font(Typo.strong).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                Text(r.text).font(Typo.strong).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).textMenu(r.text)
             }
             Spacer(minLength: 0)
             Button { solve(r) } label: {

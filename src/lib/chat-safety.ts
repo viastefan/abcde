@@ -142,6 +142,10 @@ export async function decideReport(cid: string, members: string[], lead: { email
       return { ...rest, body: "", removedAt: at };
     });
     for (const f of files) await dropFile(cid, f).catch(() => undefined);
+    // Auch in den Antworten darauf stand der Wortlaut noch als Zitat.
+    for (const m of await listConversation(cid, r.convoKey)) {
+      if (m.replyTo?.id === r.messageId) await updateJson<ChatMessage>(chatPath(cid, r.convoKey, m.id), (cur) => (cur?.replyTo ? { ...cur, replyTo: { ...cur.replyTo, text: "Nachricht entfernt" } } : undefined)).catch(() => undefined);
+    }
     // Der Wortlaut steht sonst noch in den Mitteilungen der anderen.
     const short = r.text.slice(0, 140);
     await Promise.all(members.map(async (email) => {

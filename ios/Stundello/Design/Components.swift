@@ -1421,27 +1421,77 @@ struct TextMenu: ViewModifier {
     var edit: (() -> Void)? = nil
     @State private var picking = false
 
+    /// Eine leere Angabe („Nicht ausgefüllt") hat nichts zu kopieren: dann öffnet sich auch kein Menü.
+    private var empty: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
     func body(content: Content) -> some View {
         content
+            // Der angehobene Text liegt auf einer weich gerundeten Fläche, wie jede Karte der App.
+            .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 14, style: .continuous))
             .contextMenu {
-                Button { UIPasteboard.general.string = text; Haptics.notify(.success) } label: { Label(T("Kopieren"), systemImage: "doc.on.doc") }
-                ShareLink(item: text) { Label(T("Senden an"), systemImage: "arrowshape.turn.up.right") }
-                Button { picking = true } label: { Label(T("Text auswählen"), systemImage: "text.cursor") }
-                if let edit { Button(action: edit) { Label(T("Bearbeiten"), systemImage: "pencil") } }
+                if !empty {
+                    Button { UIPasteboard.general.string = text; Haptics.notify(.success) } label: { Label(T("Kopieren"), systemImage: "doc.on.doc") }
+                    ShareLink(item: text) { Label(T("Senden an"), systemImage: "arrowshape.turn.up.right") }
+                    Button { picking = true } label: { Label(T("Text auswählen"), systemImage: "text.cursor") }
+                    if let edit { Button(action: edit) { Label(T("Bearbeiten"), systemImage: "pencil") } }
+                }
             }
             .sheet(isPresented: $picking) { TextPickSheet(text: text) }
     }
 }
 
-/// Ein Text zum Markieren, groß und ruhig, im Blatt („Text auswählen" im Menü).
+/// Text mit den Griffen des Systems: ein Wort, ein Satz oder alles lässt sich markieren. Ein SwiftUI-`Text` mit `textSelection`
+/// kopiert auf dem iPhone immer nur den ganzen Text und zeigt wieder die alte schmale Leiste; darum hier das Textfeld des Systems.
+struct SelectableText: UIViewRepresentable {
+    let text: String
+    static let inset = UIEdgeInsets(top: 6, left: 24, bottom: 28, right: 24)
+
+    /// Dieselbe Schrift wie der Fließtext der App (17), sie folgt der Textgröße des Geräts.
+    @MainActor static var look: [NSAttributedString.Key: Any] {
+        let line = NSMutableParagraphStyle()
+        line.lineSpacing = 3
+        let size = min(UIFontMetrics.default.scaledValue(for: 17), 27)
+        return [.font: UIFont.systemFont(ofSize: size, weight: Font.titleWeight(.medium)), .foregroundColor: UIColor(Palette.ink), .paragraphStyle: line]
+    }
+
+    func makeUIView(context: Context) -> UITextView {
+        let v = UITextView()
+        v.isEditable = false
+        v.isSelectable = true
+        v.alwaysBounceVertical = false
+        v.showsVerticalScrollIndicator = false
+        v.backgroundColor = .clear
+        v.tintColor = UIColor(Palette.calm)
+        v.textContainerInset = SelectableText.inset
+        v.textContainer.lineFragmentPadding = 0
+        v.attributedText = NSAttributedString(string: text, attributes: SelectableText.look)
+        return v
+    }
+
+    func updateUIView(_ v: UITextView, context: Context) {
+        // Nur bei neuem Text setzen, sonst wäre die Markierung nach jedem Neuzeichnen weg.
+        if v.text != text { v.attributedText = NSAttributedString(string: text, attributes: SelectableText.look) }
+    }
+}
+
+/// Ein Text zum Markieren, ruhig im Blatt („Text auswählen" im Menü). So hoch wie der Text, lange Texte scrollen.
 struct TextPickSheet: View {
     let text: String
+    @State private var width: CGFloat = 0
+
+    private var height: CGFloat {
+        let side = SelectableText.inset.left + SelectableText.inset.right
+        guard width > side else { return 220 }
+        let box = (text as NSString).boundingRect(with: CGSize(width: width - side, height: .greatestFiniteMagnitude),
+                                                  options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: SelectableText.look, context: nil)
+        return ceil(box.height) + SelectableText.inset.top + SelectableText.inset.bottom + Metrics.gripSpace + 12
+    }
+
     var body: some View {
-        ScrollView {
-            Text(text).font(.pt(18, .medium)).foregroundStyle(Palette.ink).textSelection(.enabled)
-                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 24)
-        }
-        .presentationDetents([.medium, .large]).schiftaSheet()
+        SelectableText(text: text)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .presentationDetents(height > 620 ? [.fraction(0.72), .large] : [.height(max(150, height))]).schiftaSheet()
     }
 }
 

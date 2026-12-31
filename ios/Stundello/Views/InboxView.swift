@@ -38,6 +38,10 @@ struct InboxView: View {
     @EnvironmentObject private var state: AppState
     @State private var items: [AppNotification] = []
     @State private var loaded = false
+    /// Laden ging schief und es gibt nichts Gemerktes: dann nie „Alles gelesen" behaupten.
+    @State private var failed = false
+    /// Archiv statt Eingang: Archiviertes ist hier wieder da und lässt sich zurückholen.
+    @State private var shelf = false
     @State private var asking = false
     @State private var replying: AppNotification?
     /// In einem eigenen Fenster geöffnet: dann steht oben links der Weg zurück (Stefan, 26.12.2026, 17:13).
@@ -49,11 +53,15 @@ struct InboxView: View {
     var body: some View {
         List {
             if loaded && items.isEmpty {
-                EmptyState(symbol: "tray", title: T("Alles gelesen"), text: T("Neue Hinweise zu Schichten, Aufgaben und Nachrichten stehen hier."))
+                Group {
+                    if failed { LoadFailed { loaded = false; Task { await load() } }.midScreen() }
+                    else if shelf { EmptyState(symbol: "archivebox", title: T("Archiv ist leer")) }
+                    else { EmptyState(symbol: "tray", title: T("Alles gelesen"), text: T("Neue Hinweise zu Schichten, Aufgaben und Nachrichten stehen hier.")) }
+                }
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
             }
-            if !items.isEmpty {
+            if !items.isEmpty, !shelf {
                 // Zahl und Wort in einer Zeile, das Zeichen groß im Verlauf der Seite (Stefan, 26.12.2026, 12:50 und 13:14).
                 GlowHead(icon: "chat", tone: unreadCount == 0 ? PageTone.slate : PageTone.messages, iconSize: 118) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -82,41 +90,40 @@ struct InboxView: View {
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets(top: 6, leading: Metrics.pagePadding, bottom: 6, trailing: Metrics.pagePadding))
                     .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                        if pack.first.replyTo != nil { Button { replying = pack.first } label: { Label(T("Antworten"), systemImage: "arrowshape.turn.up.left.fill") }.tint(Palette.calm) }
+                        if shelf { Button { change("unarchive", pack.all) } label: { Label(T("Zurück in den Eingang"), systemImage: "tray.and.arrow.down.fill") }.tint(Palette.calm) }
+                        else if pack.first.replyTo != nil { Button { replying = pack.first } label: { Label(T("Antworten"), systemImage: "arrowshape.turn.up.left.fill") }.tint(Palette.calm) }
                         else {
                             Button {
                                 if pack.fresh > 0 { change("read", pack.all) }
-                                state.open(pack.first)
-                                if closes { dismiss() }
+                                go(pack.first)
                             } label: { Label(T("Ansehen"), systemImage: "arrow.right") }
                             .tint(Palette.calm)
                         }
                     }
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                        Button {
-                            change("archive", pack.all)
-                        } label: {
-                            Label(T("Archivieren"), systemImage: "archivebox.fill")
+                        if !shelf {
+                            Button {
+                                change("archive", pack.all)
+                            } label: {
+                                Label(T("Archivieren"), systemImage: "archivebox.fill")
+                            }
+                            .tint(Palette.soft)
                         }
-                        .tint(Palette.primary)
                     }
             }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .pageBackground()
-        .pageTitle(T("Nachrichten"))
+        .pageTitle(shelf ? T("Archiv") : T("Nachrichten"))
         .toolbar {
             if closes {
                 HeadItem(.topBarLeading, shift: -10) {
                     Button { Haptics.tap(); dismiss() } label: { HeadIcon("chevron.left") }.accessibilityLabel(T("Zurück"))
                 }
             }
-            if unreadCount > 0 {
-                HeadItem(.topBarTrailing) {
-                    Button { Haptics.tap(); asking = true } label: { HeadIcon("envelope.open.fill") }
-                        .accessibilityLabel(T("Alle gelesen"))
-                }
+            HeadItem(.topBarTrailing) {
+                boxMenu
             }
         }
         .alert(T("Alles als gelesen markieren?"), isPresented: $asking) {
@@ -131,6 +138,20 @@ struct InboxView: View {
             }
             .environmentObject(state).presentationDetents([.medium, .large]).schiftaSheet()
         }
+    }
+
+    /// Ein Menü statt einer einzelnen Taste: so steht auch der Weg zum Archivierten da.
+    private var boxMenu: some View {
+        Menu {
+            if shelf {
+                Button { flip(false) } label: { Label(T("Zurück zu den Nachrichten"), systemImage: "tray") }
+            } else {
+                if unreadCount > 0 { Button { asking = true } label: { Label(T("Alle gelesen"), systemImage: "envelope.open") } }
+                if items.contains(where: { !$0.isUnread }) { Button { archiveRead() } label: { Label(T("Gelesene archivieren"), systemImage: "archivebox") } }
+                Button { flip(true) } label: { Label(T("Archiv"), systemImage: "tray.full") }
+            }
+        } label: { HeadIcon("ellipsis") }
+        .menuOrder(.fixed).accessibilityLabel(T("Mehr"))
     }
 
     /// „1 ganz wichtig" in Rot, „2 dringend" in Gelb, solange davon etwas ungelesen ist.
@@ -213,33 +234,38 @@ struct InboxView: View {
         }
         .padding(16).frame(maxWidth: .infinity, alignment: .leading)
         .cardGround(26)
-        .contextMenu {
-            if item.replyTo != nil { Button { replying = item } label: { Label(T("Antworten"), systemImage: "arrowshape.turn.up.left") } }
-            if fresh > 0 {
-                Button {
-                    change("read", pack.all)
-                } label: {
-                    Label(T("Als gelesen markieren"), systemImage: "checkmark")
-                }
-            }
-            Button { change(item.level == nil ? "important" : "normal", pack.all) } label: {
-                Label(item.level == nil ? T("Als wichtig markieren") : T("Markierung entfernen"), systemImage: item.level == nil ? "exclamationmark" : "minus")
-            }
-            Button {
-                change("archive", pack.all)
-            } label: {
-                Label(T("Archivieren"), systemImage: "archivebox")
-            }
-        }
+        .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .contextMenu { menu(pack) }
 
         // Antippen heißt gelesen und führt dorthin, wo es weitergeht (NoteRouting.swift).
         Button {
             if fresh > 0 { change("read", pack.all) }
-            state.open(item)
+            go(item)
         } label: {
             card
         }
         .buttonStyle(PressStyle())
+    }
+
+    /// Langes Drücken: das Menü des Systems mit allem, was mit der Nachricht geht. Im Archiv nur Kopieren und Zurückholen.
+    @ViewBuilder
+    private func menu(_ pack: InboxPack) -> some View {
+        let item = pack.first
+        if item.replyTo != nil { Button { replying = item } label: { Label(T("Antworten"), systemImage: "arrowshape.turn.up.left") } }
+        Button {
+            UIPasteboard.general.string = [item.title ?? "", item.body ?? ""].filter { !$0.isEmpty }.joined(separator: "\n")
+            Haptics.notify(.success)
+        } label: { Label(T("Kopieren"), systemImage: "doc.on.doc") }
+        if shelf {
+            Button { change("unarchive", pack.all) } label: { Label(T("Zurück in den Eingang"), systemImage: "tray.and.arrow.down") }
+        } else {
+            if pack.fresh > 0 { Button { change("read", pack.all) } label: { Label(T("Als gelesen markieren"), systemImage: "checkmark") } }
+            else { Button { change("unread", [item]) } label: { Label(T("Als ungelesen markieren"), systemImage: "envelope.badge") } }
+            Button { change(item.level == nil ? "important" : "normal", pack.all) } label: {
+                Label(item.level == nil ? T("Als wichtig markieren") : T("Markierung entfernen"), systemImage: item.level == nil ? "exclamationmark" : "minus")
+            }
+            Button { change("archive", pack.all) } label: { Label(T("Archivieren"), systemImage: "archivebox") }
+        }
     }
 
     /// Heute und gestern steht der Tag schon darüber: dann genügt die Uhrzeit.
@@ -248,28 +274,63 @@ struct InboxView: View {
         return Calendar.current.isDateInToday(d) || Calendar.current.isDateInYesterday(d) ? Fmt.time(d) : Fmt.dayShort(d)
     }
 
+    /// Zum Ziel der Nachricht. Im eigenen Fenster geht erst dieses zu: solange es offen ist, kann das System kein zweites zeigen,
+    /// der Tipp blieb dort bisher ohne Wirkung.
+    private func go(_ item: AppNotification) {
+        guard closes else { state.open(item); return }
+        dismiss()
+        let state = state
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { state.open(item) }
+    }
+
+    /// Zwischen Eingang und Archiv wechseln.
+    private func flip(_ to: Bool) {
+        Haptics.tap()
+        withAnimation(.schifta) { shelf = to; items = []; loaded = false }
+        Task { await load() }
+    }
+
     private func load() async {
-        if !loaded, let cached = state.api.cached(NotificationsResponse.self, key: "inbox") {
+        let archive = shelf
+        if !archive, !loaded, let cached = state.api.cached(NotificationsResponse.self, key: "inbox") {
             items = cached.notifications?.items ?? []
         }
         do {
-            let res: NotificationsResponse = try await state.api.get("api/notifications", query: ["box": "inbox", "limit": "200"], cacheKey: "inbox")
+            let res: NotificationsResponse = try await state.api.get("api/notifications", query: ["box": archive ? "archive" : "inbox", "limit": "200"], cacheKey: archive ? nil : "inbox")
+            // Inzwischen auf die andere Ablage gewechselt: deren Antwort gilt.
+            guard archive == shelf else { return }
             let fresh = res.notifications?.items ?? []
             if fresh != items { items = fresh }
             state.inboxUnread = res.unread ?? 0
+            failed = false
         } catch {
-            if items.isEmpty { state.notice = state.handle(error) } else { state.handle(error) }
+            if error is CancellationError { return }
+            state.handle(error)
+            failed = items.isEmpty
         }
         loaded = true
+    }
+
+    private func archiveRead() {
+        Haptics.tap()
+        withAnimation(.schifta) { items.removeAll { !$0.isUnread } }
+        Task {
+            do {
+                let res: NotificationsResponse = try await state.api.request("PATCH", "api/notifications", body: ["action": "archiveRead"])
+                state.inboxUnread = res.unread ?? state.inboxUnread
+            } catch { state.notice = state.handle(error); await load() }
+        }
     }
 
     private func change(_ action: String, _ list: [AppNotification]) {
         let ids = Set(list.map(\.id))
         // Sofort zeigen, dann den Server fragen; bei Fehler frisch laden.
-        if action == "archive" {
+        if action == "archive" || action == "unarchive" {
             withAnimation(.schifta) { items.removeAll { ids.contains($0.id) } }
         } else if action == "important" || action == "normal" {
             withAnimation(.schifta) { for i in items.indices where ids.contains(items[i].id) { items[i].level = action == "important" ? "wichtig" : nil } }
+        } else if action == "unread" {
+            withAnimation(.schifta) { for i in items.indices where ids.contains(items[i].id) { items[i].readAt = nil } }
         } else {
             for i in items.indices where ids.contains(items[i].id) && items[i].readAt == nil { items[i].readAt = "gelesen" }
         }

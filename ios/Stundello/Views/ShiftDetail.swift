@@ -151,7 +151,7 @@ struct ShiftDetailSheet: View {
                         Card(padding: 18) {
                             VStack(alignment: .leading, spacing: 6) {
                                 label(T("Notiz"))
-                                Text(note).font(Typo.body).foregroundStyle(Palette.ink)
+                                Text(note).font(Typo.body).foregroundStyle(Palette.ink).textMenu(note)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }

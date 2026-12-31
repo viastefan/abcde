@@ -466,7 +466,7 @@ struct WalkEntryCard: View {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: g.symbol).font(.mark(14, .heavy)).foregroundStyle(.white).frame(width: 34, height: 34).background(Color(hex: g.hex), in: Circle()).accessibilityLabel(g.title)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(entry.note).font(Typo.strong).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                    Text(entry.note).font(Typo.strong).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).textMenu(entry.note)
                     Text([entry.room, T("%@ Uhr", Fmt.time(iso: entry.at))].compactMap { $0 }.joined(separator: " · ")).font(Typo.small).foregroundStyle(Palette.soft)
                 }
                 Spacer(minLength: 0)

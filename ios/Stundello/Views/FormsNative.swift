@@ -47,6 +47,8 @@ struct FormsNativeView: View {
     @State private var filter = ""
     @State private var shown: FormsResponse.Submission?
     @State private var busy = false
+    /// Vorlage, nach deren Löschen gerade gefragt wird.
+    @State private var dropping: FormTemplateItem?
     private struct Ok: Decodable {}
 
     private var lead: Bool { res?.me?.role == "lead" }
@@ -56,7 +58,7 @@ struct FormsNativeView: View {
     private var sent: [FormsResponse.Submission] { (res?.submissions?.items ?? []).filter { filter.isEmpty || $0.templateId == filter } }
 
     var body: some View {
-        AreaShell(title: T("Formulare"), loaded: loaded, isEmpty: templates.isEmpty && fresh.isEmpty && sent.isEmpty, failed: failed, icon: "i3d-formular",
+        AreaShell(title: T("Formulare"), loaded: loaded, isEmpty: (lead ? templates : active).isEmpty && fresh.isEmpty && received.isEmpty, failed: failed, icon: "i3d-formular",
                   emptyTitle: T("Noch keine Formulare"), emptyText: T("Sobald die Leitung eins anlegt, füllst du es hier aus."), onRefresh: load) {
             if !active.isEmpty {
                 SectionTitle(text: T("Ausfüllen"))
@@ -85,11 +87,13 @@ struct FormsNativeView: View {
                                 }
                             }
                             .tint(Palette.switchOn).padding(.horizontal, 12).frame(minHeight: 62).disabled(busy)
+                            .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .contextMenu { Button(role: .destructive) { dropping = t } label: { Label(T("Vorlage löschen"), systemImage: "trash") } }
                         }
                     }
                 }
             }
-            if loaded, !templates.isEmpty || !sent.isEmpty { inbox }
+            if loaded, !templates.isEmpty || !received.isEmpty { inbox }
         }
         .toolbar {
             if lead {
@@ -98,6 +102,10 @@ struct FormsNativeView: View {
                 }
             }
         }
+        .confirmationDialog(T("„%@“ löschen?", dropping?.name ?? ""), isPresented: Binding(get: { dropping != nil }, set: { if !$0 { dropping = nil } }), titleVisibility: .visible, presenting: dropping) { t in
+            Button(T("Löschen"), role: .destructive) { if filter == t.id { filter = "" }; post("PATCH", ["action": "delete", "id": t.id]) }
+            Button(T("Abbrechen"), role: .cancel) {}
+        } message: { _ in Text(T("Was damit eingereicht wurde, bleibt stehen.")) }
         .sheet(item: $shown) { s in SubmissionSheet(item: s, fields: templates.first { $0.id == s.templateId }?.fields ?? [], lead: lead).schiftaSheet() }
         .sheet(item: $fill, onDismiss: { Task { await load() } }) { t in FormFillSheet(template: t).presentationDetents(Metrics.tall).schiftaSheet() }
         .sheet(isPresented: $building, onDismiss: { Task { await load() } }) { FormBuildSheet().presentationDetents(Metrics.tall).schiftaSheet() }
@@ -165,7 +173,7 @@ struct FormsNativeView: View {
             }
             .padding(20).frame(maxWidth: .infinity, alignment: .leading).cardGround(26)
         }
-        ForEach(days, id: \.0) { day in
+        ForEach(Array(days.enumerated()), id: \.offset) { _, day in
             VStack(alignment: .leading, spacing: 0) {
                 Text(day.0).font(.pt(14, .semibold)).foregroundStyle(Palette.soft).padding(.horizontal, 10).padding(.top, 8).padding(.bottom, 2)
                 ForEach(day.1) { s in
@@ -264,7 +272,9 @@ struct FormFillSheet: View {
     @State private var hearing = false
     @State private var busy = false
     @State private var error: String?
+    @State private var sent = false
     private struct Ok: Decodable {}
+    private struct Kept { var values: [String: String]; var checks: Set<String>; var site: String }
 
     /// Hat die Vorlage selbst ein Feld „Objekt", reicht dieses eine.
     private var siteField: FormTemplateItem.Field? { template.fields.first { $0.type == "text" && $0.label.lowercased() == "objekt" } }
@@ -335,6 +345,9 @@ struct FormFillSheet: View {
                 }
             }
         }
+        // Aus Versehen weggewischt: beim nächsten Öffnen steht alles wieder da.
+        .onAppear { if let k = Unsent.take("formular-" + template.id, as: Kept.self) { values = k.values; checks = k.checks; site = k.site } }
+        .onDisappear { Unsent.keep("formular-" + template.id, sent || (values.values.allSatisfy(\.isEmpty) && checks.isEmpty) ? nil : Kept(values: values, checks: checks, site: site)) }
     }
 
     /// Felder in der Reihenfolge der Vorlage; Schalter, die aufeinander folgen, bilden eine Gruppe.
@@ -369,7 +382,7 @@ struct FormFillSheet: View {
         let body = b
         Task {
             defer { busy = false }
-            do { let _: Ok = try await state.api.request("POST", "api/forms", body: body); Haptics.notify(.success); dismiss(); state.notice = T("Formular eingereicht.") }
+            do { let _: Ok = try await state.api.request("POST", "api/forms", body: body); Haptics.notify(.success); sent = true; dismiss(); state.notice = T("Formular eingereicht.") }
             catch { self.error = state.handle(error); Haptics.notify(.error) }
         }
     }

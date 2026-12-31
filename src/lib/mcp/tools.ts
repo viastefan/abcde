@@ -577,6 +577,7 @@ export const MCP_TOOLS: ToolDef[] = [
         kind: "chat.message",
         title: `Nachricht von ${ctx.user.name}`,
         body: text.length > 140 ? `${text.slice(0, 140)}…` : text,
+        ref: { type: "chat", id: message.id, email: myEmail },
       });
       return {
         ok: true,

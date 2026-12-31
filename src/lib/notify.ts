@@ -14,7 +14,7 @@ import { after } from "next/server";
 import { randomUUID } from "crypto";
 import { BRAND } from "./brand";
 import { mailLayout, sendMail } from "./mail";
-import { listJson, putJson } from "./store";
+import { listJson, putJson, updateJson } from "./store";
 import type { AppNotification, NotificationBox, NotificationKind } from "./types";
 
 const enc = (email: string) => encodeURIComponent(email.toLowerCase());
@@ -46,6 +46,17 @@ export async function listNotifications(
     .filter((n) => box === "all" || boxOf(n) === box)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .slice(0, o.limit ?? 500);
+}
+
+/**
+ * Wer das Gespräch oder die Ansage selbst gelesen hat, bekommt den Hinweis dazu nicht noch einmal als neu gezeigt.
+ * Der Hinweis bleibt im Eingang, nur ohne Punkt. `match` prüft den Verweis der Nachricht.
+ */
+export async function settleNotices(email: string, match: (ref: NonNullable<AppNotification["ref"]>) => boolean): Promise<number> {
+  const open = (await listNotifications(email, { box: "inbox", limit: 300 })).filter((n) => !n.readAt && n.kind === "chat.message" && n.ref && match(n.ref));
+  const now = new Date().toISOString();
+  await Promise.all(open.map((n) => updateJson<AppNotification>(notificationPath(email, n.id), (cur) => (cur && !cur.readAt ? { ...cur, readAt: now } : undefined)).catch(() => undefined)));
+  return open.length;
 }
 
 /** Zahlen je Ablage; „ungelesen" zählt nur der Eingang. */

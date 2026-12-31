@@ -107,8 +107,10 @@ struct NoteReplySheet: View {
     @FocusState private var focus: Bool
 
     private var room: Bool { to.hasPrefix("room:") }
+    /// Aus einem Gespräch. Ansagen haben dieselbe Art, ihr Titel ist aber kein Name: dort steht die Person, die sie geschrieben hat.
+    private var talk: Bool { note.kind == "chat.message" && (note.ref?.type == "chat" || (note.title ?? "").hasPrefix("Nachricht von ")) }
     private var name: String {
-        if note.kind == "chat.message" { return ChatTitle(note, state).line }
+        if talk { return ChatTitle(note, state).line }
         return (state.company?.members?.items ?? []).first { $0.email.lowercased() == to.lowercased() }?.displayName ?? T("Leitung")
     }
     private var quick: [String] {
@@ -132,7 +134,7 @@ struct NoteReplySheet: View {
                     }
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    if note.kind != "chat.message" { Text(note.title ?? "").font(.pt(15, .semibold)).foregroundStyle(Palette.ink) }
+                    if !talk { Text(note.title ?? "").font(.pt(15, .semibold)).foregroundStyle(Palette.ink) }
                     if let b = note.body, !b.isEmpty { Text(b).font(.pt(15, .medium)).foregroundStyle(Palette.soft) }
                 }
                 .lineLimit(2).padding(.horizontal, 16).padding(.vertical, 13).frame(maxWidth: .infinity, alignment: .leading).cardGround(20)
@@ -168,6 +170,8 @@ struct NoteReplySheet: View {
         }
         .padding(.horizontal, 20).padding(.top, 30).padding(.bottom, 12)
         .sheetGround()
+        // Der Server nimmt 2000 Zeichen: das Feld endet dort, statt dass still etwas fehlt.
+        .onChange(of: text) { _, t in if t.utf16.count > 2000 { text = String(t.prefix(2000)) } }
         .onAppear { focus = true }
     }
 
@@ -175,7 +179,7 @@ struct NoteReplySheet: View {
         guard ready else { return }
         busy = true; error = nil; Haptics.sent()
         var body: [String: Any] = ["toEmail": to, "body": text.trimmingCharacters(in: .whitespacesAndNewlines), "noteId": note.id]
-        if note.kind == "chat.message", let id = note.ref?.id { body["replyTo"] = id }
+        if talk, let id = note.ref?.id { body["replyTo"] = id }
         if let effect { body["effect"] = effect.rawValue }
         let out = body
         Task {
