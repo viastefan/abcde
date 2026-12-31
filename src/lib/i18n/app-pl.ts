@@ -460,6 +460,7 @@ export const APP_PL: Dict = {
   "rm.by": "{name}, {time}",
   "nf.title": "Opowiedz Nello",
   "nf.sub": "Pola wypełnią się same.",
+  "nf.tell": "Opowiedz mi, a pola wypełnią się same.",
   "nf.done": "Wszystko wypełnione",
   "nf.doneSub": "Rzuć okiem. Coś jeszcze? Po prostu powiedz.",
   "nf.skip": "Nie wiem",

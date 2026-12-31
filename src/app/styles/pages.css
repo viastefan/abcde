@@ -199,15 +199,11 @@
 
 /* ── Bereiche (15.12.2026): Kopfkarte, Rundgang, Material, Formulare, Geräte ── */
 .pg-h{margin-top:36px;font-size:22px;font-weight: var(--w-700);letter-spacing:-.02em}
-.phero{position:relative;display:flex;align-items:center;gap:20px;padding:24px 26px;border-radius:28px;background:radial-gradient(120% 160% at 100% 0,color-mix(in srgb,var(--tone) 13%,transparent),transparent 62%),var(--pg-card);box-shadow:var(--pg-shadow)}
-.phero h3{font-size:24px;font-weight: var(--w-700);letter-spacing:-.02em;line-height:1.15}
-.phero p{margin-top:6px;max-width:46ch;font-size:16px;font-weight: var(--w-500);line-height:1.4;color:var(--color-soft)}
-.phero-dots{flex:none;display:block;width:112px;height:112px}
+.pkopf{padding:6px 4px 14px}.pkopf h3{font-size:24px;font-weight:var(--w-700);letter-spacing:-.03em;line-height:1.15}.pkopf p{margin-top:5px;max-width:46ch;font-size:16px;font-weight:var(--w-500);line-height:1.4;color:var(--color-soft)}
 .phero-do{margin-top:16px;display:flex;gap:8px}
 .phero-do button,.wk-go{height:46px;padding:0 22px;border-radius:999px;background:var(--color-ink);color:var(--color-paper);font-size:16px;font-weight: var(--w-600);transition:transform .2s,opacity .2s}
 .phero-do button:active,.wk-go:active{transform:scale(.97)}
 .wk-go{width:100%;margin-top:18px}.wk-go:disabled{opacity:.4}
-@media (max-width:700px){.phero{padding:20px;gap:12px}.phero-dots{width:80px;height:80px}.phero-dots canvas{zoom:.74}.phero h3{font-size:21px}}
 
 /* Rundgang: links das Haus, rechts die Arbeit */
 .wk{display:grid;gap:16px}
@@ -1355,26 +1351,27 @@ html:not(.icons-3d) .fo-sheet em { right: -9px; bottom: -8px; width: 28px; heigh
 
 /* Unfall melden (Stefan, 25.12.2026: „sieht scheiße aus"): ruhiges Formular. Beschriftung über jedem Feld, schlanke weiße
    Felder mit Haarlinie, leichte Auswahl-Kapseln, gewählt im hellen Mint. Keine dicken Überschriften, keine dunklen Flächen. */
-html .unf.unf .mt2-cart { max-width: 720px; padding: 26px; border-radius: 24px; box-shadow: none; border: 1px solid rgb(0 0 0 / .07); }
+html .unf.unf .mt2-cart { max-width: 720px; padding: 26px; border-radius: 24px; box-shadow: none; }
 html:not(.dark) .unf.unf .mt2-cart { background: #fff; }
-html.dark .unf.unf .mt2-cart { border-color: rgb(255 255 255 / .1); }
 html .unf.unf h3 { margin: 22px 0 8px; font-size: 14px; line-height: 1.3; font-weight: 600; letter-spacing: 0; color: var(--color-soft); }
 html .unf.unf .nb-chips { gap: 8px; margin-top: 0; }
 html .unf.unf .mt2-sites { margin-top: 12px; }
-html .unf.unf .nb-chips button { height: 38px; padding: 0 14px; font-size: 15px; font-weight: 500; color: var(--color-ink); background: transparent; border: 1px solid rgb(0 0 0 / .13); box-shadow: none; }
-html.dark .unf.unf .nb-chips button { border-color: rgb(255 255 255 / .16); }
-html .unf.unf .nb-chips button[aria-pressed="true"] { background: var(--haupt, #4b9bf0); border-color: var(--haupt, #4b9bf0); color: #fff; font-weight: 600; }
+html .unf.unf .nb-chips button { height: 38px; padding: 0 14px; font-size: 15px; font-weight: 500; color: var(--color-ink); background: color-mix(in srgb, var(--color-ink) 5%, transparent); border: 0; box-shadow: none; }
+html .unf.unf .nb-chips button[aria-pressed="true"] { background: color-mix(in srgb, var(--haupt, #4b9bf0) 17%, var(--color-paper, #fff)); font-weight: 600; }
 html .unf.unf .unf-f { display: block; margin-top: 16px; }
 html .unf.unf .unf-f > span { display: block; margin-bottom: 6px; font-size: 14px; line-height: 1.3; font-weight: 600; color: var(--color-soft); }
-html .unf.unf .unf-f :is(input, textarea) { margin-top: 0; padding: 12px 14px; border-radius: 14px; font-size: 16px; font-weight: 400; color: var(--color-ink); background: #fff !important; border: 1px solid rgb(0 0 0 / .14) !important; outline: none; transition: border-color .15s, box-shadow .15s; }
-html.dark .unf.unf .unf-f :is(input, textarea) { background: rgb(255 255 255 / .04) !important; border-color: rgb(255 255 255 / .16) !important; }
+html .unf.unf .unf-f :is(input, textarea) { margin-top: 0; padding: 12px 14px; border-radius: 18px; font-size: 17px; font-weight: 500; color: var(--color-ink); background: #f2f2f3 !important; border: 0 !important; outline: none; transition: background-color .18s, box-shadow .18s; }
+html.dark .unf.unf .unf-f :is(input, textarea) { background: rgb(255 255 255 / .07) !important; }
 html .unf.unf .unf-f :is(input, textarea)::placeholder { font-weight: 400; color: var(--color-faint); }
-html .unf.unf .unf-f :is(input, textarea):focus { border-color: #4698ef !important; box-shadow: 0 0 0 3px rgb(70 152 239 / .16) !important; }
-html .unf.unf .unf-send { height: 52px; font-size: 16px; font-weight: 600; color: #121314; background: var(--haupt, #4b9bf0); }
+html:not(#_):not(#__):not(#___) .unf.unf .unf-f :is(input, textarea):focus { background: #fff !important; box-shadow: 0 7px 22px rgb(0 0 0 / .13) !important; }
+html.dark:not(#_):not(#__):not(#___) .unf.unf .unf-f :is(input, textarea):focus { background: #2c3036 !important; box-shadow: 0 7px 22px rgb(0 0 0 / .4) !important; }
+html .unf.unf .unf-send { height: 52px; font-size: 16px; font-weight: 600; color: #fff; background: var(--haupt, #4b9bf0); }
 
 /* ===== 26.12.2026, 10:13: Nello füllt jede Eingabe aus (NelloFill.tsx), wie auf dem iPhone. Eine ruhige Zeile, aufgeklappt ein Feld. */
 .nf-start{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px 11px 14px;border-radius:26px;background:#f2f2f2;color:#141414;text-align:left;margin:14px 0 18px;transition:transform .15s}
 .nf-start:active{transform:scale(.985)}
+/* Die große Frage der Seite frei neben Nello, ohne Kasten (31.12.2026, 23:07). */
+html .nf-start.is-frei{gap:16px;margin:2px 0 20px;padding:0;border-radius:0;background:none}.nf-start.is-frei .nf-mark{width:52px;height:52px}.nf-start.is-frei .nf-txt b{font-size:24px;font-weight:700;letter-spacing:-.035em;line-height:1.1;white-space:normal}.nf-start.is-frei .nf-txt span{margin-top:4px}.nf-start.is-frei .nf-mic{width:46px;height:46px}
 .nf-mark{display:grid;place-items:center;width:36px;height:36px;flex:none;color:#2f83da}
 .nf-mark i{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#e1eefc,#9dc8f7 46%,var(--haupt, #4b9bf0) 78%,#308cee)}
 .nf-txt{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -1399,7 +1396,7 @@ html .nf-box textarea{width:100%;resize:none;border:0;outline:0;box-shadow:none;
 .nf-err{font-size:15px;font-weight:500;color:#b3261e;background:rgba(179,38,30,.1);border-radius:16px;padding:10px 14px}
 .dark .nf-start,.dark .nf-box{background:#1c1f23;color:#eff6fe}
 .dark .nf-ask p{color:#eff6fe}.dark .nf-box textarea{color:#eff6fe;background:#131518}
-.dark .nf-txt span,.dark .nf-ask button,.dark .nf-row span{color:#77b6f8}
+.dark .nf-txt span{color:var(--color-soft)}.dark .nf-ask button,.dark .nf-row span{color:#77b6f8}
 .dark .nf-mic{background:rgba(255,255,255,.1);color:#eff6fe}.dark .nf-mic.is-on{background:var(--haupt, #4b9bf0);color:#fff}
 .dark .nf-chips button{background:#303133!important;color:#eff6fe!important}
 .dark .nf-go:disabled{background:rgba(255,255,255,.08);color:#77b6f8}

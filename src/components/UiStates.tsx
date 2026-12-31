@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Iris from "./Iris";
 import { WordLoader } from "./Logo";
+import WayWheel from "./WayWheel";
 
 /** Ein Weg von einer leeren Stelle aus: was man hier tun kann und was der Klick öffnet. */
 export interface EmptyWay { label: string; go: () => void; /** Nur zeigen, wenn die Person Nello fragen kann (AppShell setzt die Klasse). */ nello?: boolean }
@@ -10,7 +11,7 @@ export interface EmptyWay { label: string; go: () => void; /** Nur zeigen, wenn 
 /**
  * Leere Stellen in der ganzen App: nur Nello und Text, kein Zeichen, kein Kasten (Stefan, 31.12.2026, 22:55: „alle Icons raus … nur Orbit und Text
  * daneben, und bei Klick gelangt man in die Ansicht dafür"). Gibt es etwas zu tun, steht das groß da und darüber klein, was fehlt; mehrere Wege
- * stehen untereinander. Sonst Titel und ein kurzer Satz. Vorbild: NelloEmpty.swift.
+ * drehen sich als Rad um Nello (WayWheel). Sonst Titel und ein kurzer Satz. Vorbild: NelloEmpty.swift.
  */
 export function EmptyState({
   title,
@@ -32,8 +33,9 @@ export function EmptyState({
   const [asks, setAsks] = useState(false);
   useEffect(() => { const id = window.setTimeout(() => setAsks(document.documentElement.classList.contains("kann-nello")), 0); return () => window.clearTimeout(id); }, []);
   const list = (ways ?? (actionLabel && onAction ? [{ label: actionLabel, go: onAction }] : [])).filter((w: EmptyWay) => !w.nello || asks);
+  if (list.length > 1 && !compact) return <WayWheel title={title} ways={list} />;
   return (
-    <div className={`ne ${compact ? "is-klein" : ""} ${list.length > 1 ? "is-viele" : ""}`} role="status">
+    <div className={`ne ${compact ? "is-klein" : ""}`} role="status">
       <Iris size={compact ? 42 : 62} />
       <div>
         {list.length ? <small>{title}</small> : <><b>{title}</b>{sub && <p>{sub}</p>}</>}

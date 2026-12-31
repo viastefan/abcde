@@ -20,8 +20,11 @@ const Mic = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" /></svg>
 );
 
-export default function NelloFill({ topic, example, known, form, onFields }: {
+export default function NelloFill({ topic, title, sub, example, known, form, onFields }: {
   topic: "unfall" | "nachtrag" | "abwesenheit" | "beanstandung" | "material" | "formular";
+  /** Die große Frage der Seite: steht frei neben Nello und ersetzt den Seitenkopf. */
+  title?: string;
+  sub?: string;
   /** Beispielsatz im leeren Feld. */
   example: string;
   /** Was im Formular schon gewählt ist und nicht noch einmal gefragt werden soll. */
@@ -74,9 +77,9 @@ export default function NelloFill({ topic, example, known, form, onFields }: {
   if (step === "zu" || step === "fertig") {
     const done = step === "fertig";
     return (
-      <button type="button" className="nf-start" disabled={busy} onClick={() => { setProblem(""); if (form && !done) void send(""); else { setAsk(null); setStep("sagen"); window.setTimeout(() => box.current?.focus({ preventScroll: true }), 60); } }}>
-        <span className={`nf-mark ${done ? "is-done" : ""}`} aria-hidden>{done ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg> : <Iris size={34} tone="farben" />}</span>
-        <span className="nf-txt"><b>{t(done ? "nf.done" : "nf.title")}</b><span>{t(done ? "nf.doneSub" : "nf.sub")}</span></span>
+      <button type="button" className={`nf-start ${title ? "is-frei" : ""}`} disabled={busy} onClick={() => { setProblem(""); if (form && !done) void send(""); else { setAsk(null); setStep("sagen"); window.setTimeout(() => box.current?.focus({ preventScroll: true }), 60); } }}>
+        <span className={`nf-mark ${done ? "is-done" : ""}`} aria-hidden>{done ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg> : <Iris size={title ? 52 : 34} tone="farben" />}</span>
+        <span className="nf-txt"><b>{done ? t("nf.done") : title || t("nf.title")}</b><span>{done ? t("nf.doneSub") : sub || t(title ? "nf.tell" : "nf.sub")}</span></span>
         <span className="nf-mic"><Mic /></span>
       </button>
     );

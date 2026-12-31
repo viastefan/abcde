@@ -1053,7 +1053,7 @@ export default function HomeView({
                 window.localStorage.setItem(`schifta:site-banner:${siteFilter}`, "hide");
               } catch { /* ignore */ }
             }}
-            className="map-ctrl absolute left-2.5 top-2.5 z-20"
+            className={`map-ctrl absolute z-20 ${!activeSiteRecord.lat ? "bottom-0.5 right-1.5 scale-75" : "left-2.5 top-2.5"}`}
           >
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden>
               <path d="M6 6l12 12M18 6L6 18" />

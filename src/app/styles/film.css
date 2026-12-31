@@ -353,8 +353,8 @@ html:not(#_):not(#__):not(#___):not(#____):not(#_____) {
 
 /* ── Kopfkarten schlicht weiß mit feiner Kante, ohne Schatten und ohne Ton (Stefan, 26.12.2026, 22:12). ── */
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) {
-  & :is(.prf-seal, .mk-hero, .phero, .gm-hero) { color: var(--color-ink) !important; border-radius: 28px; background: #fff !important; box-shadow: 0 0 0 1px rgb(0 0 0 / .045) !important; }
-  &.dark :is(.prf-seal, .mk-hero, .phero, .gm-hero) { background: #131518 !important; box-shadow: none !important; }
+  & :is(.prf-seal, .mk-hero, .gm-hero) { color: var(--color-ink) !important; border-radius: 28px; background: #fff !important; box-shadow: 0 0 0 1px rgb(0 0 0 / .045) !important; }
+  &.dark :is(.prf-seal, .mk-hero, .gm-hero) { background: #131518 !important; box-shadow: none !important; }
   & :is(.prf-seal, .mk-hero) h3 { color: var(--color-ink) !important; font-size: 24px; letter-spacing: -.025em; }
   & :is(.prf-seal, .mk-hero) p { color: var(--color-soft) !important; }
   & .prf-shield { background: none; color: var(--color-ink); } & .prf-seal.is-bad .prf-shield { background: none; color: var(--color-danger); }

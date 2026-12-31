@@ -171,17 +171,11 @@ export default function IncidentsView() {
 
   return (
     <section>
-      <PageHero
-        icon="krank"
-        tone="#4b9bf0"
-        title="Verletzt oder fast passiert?"
-        text={isLead && newCount > 0 ? `${newCount} ${newCount === 1 ? "neue Meldung wartet" : "neue Meldungen warten"} auf dich.` : "Melde es mit Fotos. Die Leitung sieht es sofort."}
-      />
+      {isLead && newCount > 0 && <PageHero title={`${newCount} ${newCount === 1 ? "neue Meldung wartet" : "neue Meldungen warten"} auf dich.`} />}
       {/* Ruhiger und klarer (Stefan, 25.12.2026: „sieht scheiße aus"): jedes Feld mit eigener Beschriftung, leichte Auswahl-Kapseln, schlanke Felder. Stile: `.unf` in pages.css. */}
       <div className="mt2 unf">
         <div className="mt2-cart">
-          <p className="text-[15px] font-semibold text-soft">Bei einem Notfall zuerst die 112 rufen. Danach meldest du es hier.</p>
-          <NelloFill topic="unfall" example="Um 8 in der Praxis auf der nassen Treppe ausgerutscht, Handgelenk verstaucht, Kerstin war dabei" known={site ? { siteName: site } : undefined}
+          <NelloFill topic="unfall" title="Was ist passiert?" sub="Bei einem Notfall zuerst die 112 rufen." example="Um 8 in der Praxis auf der nassen Treppe ausgerutscht, Handgelenk verstaucht, Kerstin war dabei" known={site ? { siteName: site } : undefined}
             onFields={(f) => {
               if (str(f, "kind")) setKind(str(f, "kind") as IncidentKind);
               const at = Date.parse(str(f, "occurredAt"));
@@ -211,7 +205,7 @@ export default function IncidentsView() {
             </div>
           )}
           <label className="unf-f"><span>Wo genau</span><input value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Treppe, Raum, Straße …" className="mat-row mt-3 w-full rounded-2xl px-4 py-3.5 text-[17px] font-semibold outline-none placeholder:font-medium placeholder:text-faint" /></label>
-          <label className="unf-f"><span>Was ist passiert</span><textarea value={what} onChange={(e) => setWhat(e.target.value)} rows={4} placeholder="Kurz in deinen Worten" className="mat-row mt-3 w-full rounded-2xl px-4 py-3.5 text-[17px] font-semibold outline-none placeholder:font-medium placeholder:text-faint" /></label>
+          <label className="unf-f"><span>Hergang</span><textarea value={what} onChange={(e) => setWhat(e.target.value)} rows={4} placeholder="Kurz in deinen Worten" className="mat-row mt-3 w-full rounded-2xl px-4 py-3.5 text-[17px] font-semibold outline-none placeholder:font-medium placeholder:text-faint" /></label>
           {kind !== "beinahe" && (
             <>
               <label className="unf-f"><span>Verletzung</span><input value={injury} onChange={(e) => setInjury(e.target.value)} placeholder="z. B. Handgelenk verstaucht" className="mat-row mt-3 w-full rounded-2xl px-4 py-3.5 text-[17px] font-semibold outline-none placeholder:font-medium placeholder:text-faint" /></label>

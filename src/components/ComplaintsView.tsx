@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
 import { COMPLAINT_STATUS, type Complaint, type ComplaintStatus } from "@/lib/types";
-import PageHero from "./PageHero";
 import { EmptyState } from "./UiStates";
 import NelloFill, { str } from "./NelloFill";
 
@@ -131,12 +130,10 @@ export default function ComplaintsView() {
 
   return (
     <section>
-      <PageHero icon="beanstandung" tone="#4b9bf0" title={t("bst.introTitle")} text={openCount > 0 ? t(openCount === 1 ? "bst.openOne" : "bst.openMany", { n: openCount }) : t(lead ? "bst.introLead" : "bst.intro")} />
       <div className="mt2">
         <div className="mt2-cart">
-          <NelloFill topic="beanstandung" example={t("nf.exComplaint")} known={site ? { siteName: site } : undefined}
+          <NelloFill topic="beanstandung" title={t("bst.introTitle")} sub={openCount > 0 ? t(openCount === 1 ? "bst.openOne" : "bst.openMany", { n: openCount }) : undefined} example={t("nf.exComplaint")} known={site ? { siteName: site } : undefined}
             onFields={(f) => { if (str(f, "text")) setText(str(f, "text")); if (sites.includes(str(f, "siteName"))) setSite(str(f, "siteName")); if (str(f, "room")) setRoom(str(f, "room")); }} />
-          <h3>{t("bst.what")}</h3>
           {sites.length > 0 && (
             <div className="nb-chips mt2-sites" role="group" aria-label={t("bst.site")}>
               {sites.map((s) => <button key={s} type="button" aria-pressed={site === s} onClick={() => setSite(site === s ? "" : s)}>{s}</button>)}

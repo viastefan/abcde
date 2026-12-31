@@ -64,7 +64,7 @@ html .kv .kv-go.kv-go{height:46px;padding:0 22px;border-radius:99px;background:v
     & .oc2-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))!important}
 
     /* Ein Radius für alle Karten. */
-    & .sb-page :is(.dc,.ivk,.card-soft,.rounded-card,.tb2-card,.rm-now>button,.obj-card,.task-card,.mt2-cart,.phero){border-radius:16px!important}
+    & .sb-page :is(.dc,.ivk,.card-soft,.rounded-card,.tb2-card,.rm-now>button,.obj-card,.task-card,.mt2-cart){border-radius:16px!important}
     & .sb-page .dc-card{border-radius:12px!important}
     & .sb-page :is(h2,h3).home-h,& .sb-page .hd :is(h2,h3):not(.dc *):not(.obj-card *):not([class*="card"] *){font-size:18px!important;font-weight:600!important;letter-spacing:-.025em!important;line-height:1.3!important}
     & .qk-n{background:var(--haupt,#4b9bf0)!important;color:#fff!important}

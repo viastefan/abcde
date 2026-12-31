@@ -13,7 +13,7 @@ import {
 import { contractHint, contractStatus, earliestEnd, monthlyValue, portfolio } from "@/lib/contracts";
 import type { SavedDoc } from "@/lib/templates";
 import ObjectIcon from "./ObjectIcon";
-import PageHero from "./PageHero";
+import { EmptyState } from "./UiStates";
 import Sheet from "./Sheet";
 import { DateInput } from "./TimeField";
 import Agreements from "./Agreements";
@@ -249,10 +249,7 @@ export default function ContractsView() {
   return (
     <section className="ctr">
       {loaded && contracts.length === 0 ? (
-        <PageHero icon="vertrag" title={t("ctr.empty")} text={t("ctr.emptySub")}>
-          <button type="button" onClick={add}>{t("ctr.new")}</button>
-          <button type="button" className="is-quiet" onClick={() => setTemplates({ doc: null })}>{t("ctr.template")}</button>
-        </PageHero>
+        <EmptyState title={t("ctr.empty")} ways={[{ label: t("ctr.new"), go: add }, { label: t("ctr.template"), go: () => setTemplates({ doc: null }) }]} />
       ) : loaded && (
         <>
           <header className="ctr-top">

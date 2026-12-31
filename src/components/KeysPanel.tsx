@@ -89,7 +89,7 @@ export default function KeysPanel({ site }: { site?: string }) {
 
   return (
     <div>
-      <PageHero icon="schluessel" title={keys.length === 1 ? "1 Schlüssel" : `${keys.length} Schlüssel`} text={keys.length === 0 ? "Wer hat welchen Schlüssel? Hier siehst du es." : out === 0 ? "Alle hängen im Büro." : `${out} ${out === 1 ? "ist" : "sind"} ausgegeben.`} />
+      {keys.length === 0 ? <EmptyState title="Noch keine Schlüssel" sub="Hier siehst du, wer welchen hat." /> : <PageHero title={keys.length === 1 ? "1 Schlüssel" : `${keys.length} Schlüssel`} text={out === 0 ? "Alle hängen im Büro." : `${out} ${out === 1 ? "ist" : "sind"} ausgegeben.`} />}
       {[...bySite.entries()].map(([name, list]) => (
         <section key={name} className="ky-board">
           {!site && <h3><ObjectIcon name={name} size={34} plain />{name}</h3>}

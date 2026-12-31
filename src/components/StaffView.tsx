@@ -67,7 +67,7 @@ export default function StaffView() {
 
   if (!lead) return (
     <section className="vl">
-      <PageHero icon="geld" title={t("vl.mine")} text={data.demo ? t("vl.demo") : data.me?.missing.length && data.me.at ? gap(data.me.missing, data.me.at) : data.me?.at && !data.me.missing.length ? t("vl.done") : t("vl.mineText")} />
+      <PageHero title={t("vl.mine")} text={data.demo ? t("vl.demo") : data.me?.missing.length && data.me.at ? gap(data.me.missing, data.me.at) : data.me?.at && !data.me.missing.length ? t("vl.done") : t("vl.mineText")} />
       <div className="mt2-cart">{mine}</div>
     </section>
   );
@@ -79,7 +79,7 @@ export default function StaffView() {
   };
   return (
     <section className="vl">
-      <PageHero icon="geld" title={!people.length ? t("vl.noTeam") : ready === people.length ? t("vl.done") : t("vl.count", { n: ready, m: people.length })} text={t(data.demo ? "vl.demo" : "vl.leadText")}>
+      <PageHero title={!people.length ? t("vl.noTeam") : ready === people.length ? t("vl.done") : t("vl.count", { n: ready, m: people.length })} text={t(data.demo ? "vl.demo" : "vl.leadText")}>
         {people.length > 0 && <>
           {ready < people.length && <button type="button" disabled={busy} onClick={async () => { if (await call({ action: "remind" })) setNote(t("vl.reminded")); }}>{t("vl.remind")}</button>}
           <a className="vl-soft" href="/api/staff/export" download>{t("vl.export")}</a>

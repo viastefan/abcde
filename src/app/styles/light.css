@@ -35,7 +35,7 @@ html:not(.dark):root :is(.card-soft, .rounded-card):not(.site-scope *):not(.auth
 html:not(.dark):root .card-soft:not(.site-scope *):not(.auth-stage *):not([class*="bg-"]):not([class*="tile-"]):not(#_) { background-color: #fdfdfc; }
 
 /* In einer Karte: Zeilen und Tasten werden weiß, Schienen einen Ton dunkler. */
-html:not(.dark):root :is(.dc, .pf section, .wo-card, .task-group, .task-card, .shift-list, .hob-empty, .inbox-row.inbox-unread, .obj-card, .tp-card, .cal2-card, .contract-sum, .gm-tile, .rounded-panel, .card-soft, .rounded-card, .tc.tc, .tv-card, .ws-hero, .ws-days ul, .pu-hero, .pu-group, .phero, .wk-stage, .wk-side, .mt2-shelf, .mt2-cart, .ab-acc, .ab-new, .ab-list, .fo, .dv, .wi-land, .wi-days, .wi-card, .ap-set, .ap-event, .ap-old, .mom-card, .dw:not(.is-home), .dw.is-home > ul, .tsb-card, .ko-stage, .ctr-side):not(.site-scope *) > * {
+html:not(.dark):root :is(.dc, .pf section, .wo-card, .task-group, .task-card, .shift-list, .hob-empty, .inbox-row.inbox-unread, .obj-card, .tp-card, .cal2-card, .contract-sum, .gm-tile, .rounded-panel, .card-soft, .rounded-card, .tc.tc, .tv-card, .ws-hero, .ws-days ul, .pu-hero, .pu-group, .wk-stage, .wk-side, .mt2-shelf, .mt2-cart, .ab-acc, .ab-new, .ab-list, .fo, .dv, .wi-land, .wi-days, .wi-card, .ap-set, .ap-event, .ap-old, .mom-card, .dw:not(.is-home), .dw.is-home > ul, .tsb-card, .ko-stage, .ctr-side):not(.site-scope *) > * {
   --color-fill: #fbf9f7;
   --lift: #ffffff;
   --page-field: #ffffff;

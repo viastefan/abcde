@@ -10,7 +10,7 @@ import { useEffect, useState } from "react";
 import { useT } from "@/lib/i18n/client";
 import type { Contract, Invoice } from "@/lib/types";
 import ObjectIcon from "./ObjectIcon";
-import PageHero from "./PageHero";
+import { EmptyState } from "./UiStates";
 import Sheet from "./Sheet";
 import { DateInput } from "./TimeField";
 
@@ -140,9 +140,7 @@ export default function InvoicesView() {
   return (
     <section className="ctr inv">
       {rows.length === 0 && !making ? (
-        <PageHero icon="rechnung" title={t(contracts.length ? "inv.first" : "inv.noContract")} text={t(contracts.length ? "inv.firstSub" : "inv.noContractSub")}>
-          <button type="button" onClick={contracts.length ? make : go}>{t(contracts.length ? "inv.new" : "ctr.new")}</button>
-        </PageHero>
+        <EmptyState title={t(contracts.length ? "inv.first" : "inv.noContract")} ways={[{ label: t(contracts.length ? "inv.new" : "ctr.new"), go: contracts.length ? make : go }]} />
       ) : (
         <>
           <header className="ctr-top">

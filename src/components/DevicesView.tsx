@@ -13,7 +13,6 @@ import DeviceArt from "./DeviceArt";
 import ObjectIcon from "./ObjectIcon";
 import { VIDEO_MAX, VIDEO_TOO_BIG, uploadVideo } from "@/lib/video-upload";
 import PageAction from "./PageAction";
-import PageHero from "./PageHero";
 import Sheet from "./Sheet";
 import { EmptyState, ErrorNote, SkeletonRows } from "./UiStates";
 import { useDetailLevel } from "@/lib/detail-nav";
@@ -81,9 +80,7 @@ export default function DevicesView() {
       {detail ? (
         <Detail d={detail} lead={lead} sites={sites} onEdit={() => edit(detail)} onChange={load} onGone={() => { setOpenId(null); void load(); }} />
       ) : rows && rows.length === 0 ? (
-        <PageHero icon="wischmop" title={lead ? "Das erste Gerät" : "Noch keine Geräte"} text={lead ? "Ein Foto reicht. Dein Team sieht dann vor Ort, was da ist und wie man es bedient." : "Für deine Objekte ist noch nichts hinterlegt."}>
-          {lead ? <button type="button" onClick={() => edit()}>Gerät anlegen</button> : <button type="button" onClick={() => setQuick(true)}>Defekt melden</button>}
-        </PageHero>
+        <div className="leer-mitte"><EmptyState title="Noch keine Geräte" ways={[lead ? { label: "Gerät anlegen", go: () => edit() } : { label: "Defekt melden", go: () => setQuick(true) }]} /></div>
       ) : (
         rows && (
           <>

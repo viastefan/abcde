@@ -93,7 +93,10 @@ export default function DayCard({
   fresh: added,
   freshMap,
   onStartSite,
+  after,
 }: {
+  /** Der nächste eigene Einsatz nach heute: steht grau unter dem Container. Tasten kommen dort nie hin (Stefan, 31.12.2026, 23:10). */
+  after?: ScheduleEntry;
   /** Neu angelegte Objekte ohne Schicht (nur Leitung). */
   fresh: FreshData;
   freshMap: ReactNode;
@@ -179,7 +182,9 @@ export default function DayCard({
   const extra = shift ? [] : added.sites.filter((s) => s !== big && s.name.toLowerCase() !== objectName.toLowerCase()).slice(0, 3);
   const day = new Date().toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
 
+  const coming = after && new Date(`${after.date}T12:00:00`);
   return (
+    <>
     <section className="dc" ref={box} aria-label={t("common.today")}>
       <header className="dc-head">
         <div className="min-w-0">
@@ -195,7 +200,7 @@ export default function DayCard({
       {fresh.map((s) => (
         <button key={s.id} type="button" className="dc-ended" style={{ ["--obj" as string]: colorOf(s.name) }} onClick={() => onOpen(null)}>
           <i aria-hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="m5.5 12.6 4.3 4.3 8.7-9.4" /></svg></i>
-          <span><b>{s.name || t("shift.shift")}</b>{t("day.rowDone")}</span>
+          <span><b>{s.name || t("shift.shift")}</b>{t("day.rowDone")}<em className="dc-zeit">, {hm(s.startAt)} {t("absence.until")} {hm(s.endAt)}</em></span>
           <time>{hm(s.startAt)} {t("absence.until")} {hm(s.endAt)}</time>
         </button>
       ))}
@@ -208,8 +213,6 @@ export default function DayCard({
           <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden><path d="m5 12.8 4.6 4.6L19 7" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
           <span><b>{t("day.allDone")}</b>{t("day.allDoneSub")}</span>
         </button>
-          {/* Frei noch eine Schicht starten nur die Leitung (M11, 30.12.2026). */}
-          {onPlace && isAdmin && <button type="button" className="dc-move is-plain" onClick={onPlace}>{t("wo.more")}</button>}
         </>
       ) : big ? (
         <div className="dc-card is-idle" style={{ ["--obj" as string]: colorOf(big.name) }}>
@@ -357,5 +360,13 @@ export default function DayCard({
         </ul>
       )}
     </section>
+    {after && coming && (
+      <button type="button" className="dc-after press" onClick={() => onOpen(after)}>
+        <i>{coming.toLocaleDateString(locale, { weekday: "short" }).replace(".", "")}<b>{coming.getDate()}</b></i>
+        <span><b>{nameOf(after) || t("dw.noSite")}</b>{range(after)}</span>
+      </button>
+    )}
+    </>
   );
 }
+

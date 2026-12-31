@@ -24,7 +24,8 @@ function plannedMinutes(shift: Shift, plan: ScheduleEntry[]): number | null {
 
 /**
  * „Schicht beenden" als Fenster in der Mitte (Stefan, 31.12.2026, 22:16). Objekt, Zeit groß, wie viel vom Geplanten das ist, zwei gleich breite
- * Tasten. Endet die Schicht viel früher als geplant (weniger als die Hälfte), fragt es kurz nach dem Grund; er geht als `earlyReason` mit.
+ * Tasten. Endet die Schicht viel früher als geplant (weniger als die Hälfte), bietet es vier Gründe an (freiwillig, „Beenden" beendet immer
+ * beim ersten Tipp); der gewählte geht als `earlyReason` mit.
  * iPhone: EndShiftPopup in Views/ShiftActions.swift, Android: StopDialog in TodayScreen.kt.
  */
 export default function EndClock({ shift, plan, open, onEnd, onClose }: { shift: Shift | null; plan: ScheduleEntry[]; open: boolean; onEnd: (early?: string) => void; onClose: () => void }) {
@@ -37,7 +38,7 @@ function Window({ shift, plan, onEnd, onClose }: { shift: Shift; plan: ScheduleE
   // Beim Öffnen festgehalten, damit die Frage nicht mitten im Lesen verschwindet.
   const [ms] = useState(() => netMs(shift, serverNow()));
   const planned = useMemo(() => plannedMinutes(shift, plan), [shift, plan]);
-  const [why, setWhy] = useState(""), [missing, setMissing] = useState(false);
+  const [why, setWhy] = useState("");
   const early = planned !== null && ms / 60000 < planned / 2, site = (shift.label || "").trim();
   useEscape(true, onClose);
   useEffect(() => {
@@ -59,9 +60,8 @@ function Window({ shift, plan, onEnd, onClose }: { shift: Shift; plan: ScheduleE
         </>}
         {early && (
           <div className="ec-why" role="group" aria-label={t("endw.missing")}>
-            {missing && <p role="alert">{t("endw.missing")}</p>}
             {WHY.map(([id, key]) => (
-              <button key={id} type="button" aria-pressed={why === id} onClick={() => { setWhy(id); setMissing(false); }}>
+              <button key={id} type="button" aria-pressed={why === id} onClick={() => setWhy(why === id ? "" : id)}>
                 {why === id && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m4.5 12.8 4.9 4.9L19.5 7" /></svg>}
                 {t(key)}
               </button>
@@ -70,7 +70,7 @@ function Window({ shift, plan, onEnd, onClose }: { shift: Shift; plan: ScheduleE
         )}
         <div className="nf-keys">
           <button type="button" onClick={onClose}>{t("common.cancel")}</button>
-          <button type="button" className="is-stop" onClick={() => { if (early && !why) { setMissing(true); return; } onEnd(early ? why : undefined); }}>{t("shift.end")}</button>
+          <button type="button" className="is-stop" onClick={() => onEnd((early && why) || undefined)}>{t("shift.end")}</button>
         </div>
       </div>
     </div>,

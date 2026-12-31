@@ -338,19 +338,8 @@
 .se h2 span { display: inline-block; white-space: nowrap; }
 .se h2 span + span { margin-left: .24em; }
 .se h2 i { display: inline-block; font-style: normal; animation: se-ch .6s cubic-bezier(.32,.72,0,1) both; animation-delay: calc(1.9s + var(--n) * 28ms); }
-.se-line, .se-fact, .se-proof, .se-in > button { animation: se-up .6s cubic-bezier(.32,.72,0,1) both; }
-.se-line { margin-top: 10px; font-size: 19px; font-weight: var(--w-640); line-height: 1.35; color: var(--color-soft); animation-delay: 2.5s; text-wrap: balance; }
-.se-fact { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 26px; padding: 14px 20px 14px 14px; border-radius: 26px; text-align: left; background: color-mix(in srgb, var(--color-ink) 5%, transparent); animation-delay: 2.65s; }
-.se-fact p { font-size: 15px; font-weight: var(--w-620); color: var(--color-soft); }
-.se-fact b { display: block; font-size: 18px; line-height: 1.2; font-weight: var(--w-760); letter-spacing: -.02em; color: var(--color-ink); }
-.se-fact strong { flex: none; font-size: 22px; font-weight: var(--w-800); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.se-proof { display: flex; gap: 14px; width: 100%; margin-top: 10px; padding: 18px 20px 18px 14px; border-radius: 26px; text-align: left; background: color-mix(in srgb, var(--color-ink) 5%, transparent); animation-delay: 2.8s; }
-.se-proof > span { flex: none; display: grid; place-items: center; width: 46px; height: 46px; color: var(--color-ink); }
-.se-proof > span svg { width: 36px; height: 36px; }
-.se-proof b { font-size: 17px; font-weight: var(--w-760); letter-spacing: -.02em; }
-.se-proof p { margin-top: 2px; font-size: 15px; font-weight: var(--w-600); line-height: 1.4; color: var(--color-soft); }
-.se-proof dl { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; font-size: 14px; font-weight: var(--w-680); color: var(--color-soft); }
-.se-proof code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13.5px; font-weight: var(--w-600); color: var(--color-ink); }
+.se-in > .se-line, .se-in > button { animation: se-up .6s cubic-bezier(.32,.72,0,1) both; }
+.se-in > .se-line { margin-top: 10px; font-size: 19px; font-weight: var(--w-640); line-height: 1.35; color: var(--color-soft); animation-delay: 2.5s; text-wrap: balance; }
 .se-in > button { width: 100%; height: 58px; margin-top: 22px; border-radius: 99px; font-size: 18px; font-weight: var(--w-780); color: var(--color-paper); background: var(--color-ink); animation-delay: 2.95s; }
 @keyframes se-bg { from { opacity: 0; } }
 @keyframes se-up { from { opacity: 0; transform: translateY(14px); } }
@@ -429,7 +418,7 @@
 .pdf-sheet.is-mini { width: 28px; height: 35px; border-radius: 6px 10px 6px 6px; }
 .pdf-sheet.is-mini::before { width: 10px; height: 10px; }
 .pdf-sheet.is-mini::after { font-size: 8px; bottom: 5px; }
-.se-fact b, .se-where b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.se-where b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ── Mit Nello sprechen ── */
 .vo { position: fixed; inset: 0; z-index: 95; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px 24px calc(24px + env(safe-area-inset-bottom)); text-align: center; background: color-mix(in srgb, var(--color-paper) 80%, transparent); -webkit-backdrop-filter: blur(38px) saturate(1.3); backdrop-filter: blur(38px) saturate(1.3); animation: se-bg .35s ease both; }
@@ -464,8 +453,8 @@ html:not(.dark) .dc-ended { background: color-mix(in srgb, var(--obj) 11%, #fff)
 .dc-ended time { flex: none; font-size: 15.5px; font-weight: var(--w-690); font-variant-numeric: tabular-nums; }
 @keyframes dc-fold { from { min-height: 320px; border-radius: 34px; background: var(--obj); } }
 @media (prefers-reduced-motion: reduce) { .dc-ended { animation: none; } }
-.dc-ended + * { margin-top: 8px; }
-@media (max-width: 640px) { .dc-ended b { white-space: normal; line-height: 1.15; } .dc-ended { border-radius: 34px; } }
+.dc-ended + * { margin-top: 8px; } .dc-zeit { font-style: normal; } @media (min-width: 641px) { .dc-zeit { display: none; } }
+@media (max-width: 640px) { .dc-ended { border-radius: 34px; } .dc-ended time { display: none; } }
 
 /* ── Tarif-Karte im Profilmenü (PlanCard.tsx): Farbe des Tarifs, ohne Rahmen ── */
 .plan-card { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; width: calc(100% - 8px); margin: 4px 4px 8px; padding: 18px 18px 17px; border-radius: 20px; text-align: left; transition: transform .35s cubic-bezier(.32,.72,0,1); }
@@ -849,7 +838,10 @@ html .prob textarea { width: 100%; min-height: 120px; padding: 16px 18px; border
 .ec-time { margin-top: 20px; font-size: 44px; font-weight: 800; letter-spacing: -.045em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .ec-bar { width: 168px; height: 6px; margin: 12px auto 0; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, var(--color-ink) 9%, transparent); } .ec-bar i { display: block; height: 100%; border-radius: 99px; background: #1e9e55; }
 .ec .sc-sub { margin-top: 10px; }
-.ec-why { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px; } .ec-why p { grid-column: 1 / -1; font-size: 15px; font-weight: 600; color: var(--color-danger); }
+/* Nach dem Beenden: dieselbe Karte mit gezeichnetem Haken. */
+.se.sc-back { background: rgb(0 0 0 / .34); -webkit-backdrop-filter: none; backdrop-filter: none; transition: opacity .3s; } .se-check { display: block; margin: 8px auto 0; color: #1e9e55; } .se-check path { stroke-dasharray: 1; animation: se-zug .5s .16s cubic-bezier(.4, 0, .2, 1) both; } @keyframes se-zug { from { stroke-dashoffset: 1; } }
+.ec .se-line { margin-top: 10px; font-size: 15.5px; font-weight: 500; line-height: 1.4; color: var(--color-soft); text-wrap: balance; } .ec .se-line.is-klein { margin-top: 3px; font-size: 14px; } .nf-keys.is-eine { grid-template-columns: 1fr; }
+.ec-why { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px; }
 .ec-why button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 6px 8px; border-radius: 16px; background: color-mix(in srgb, var(--color-ink) 7%, transparent); color: var(--color-ink); font-size: 15px; font-weight: 600; line-height: 1.15; transition: background .2s, transform .15s; }
 .ec-why button[aria-pressed="true"] { background: color-mix(in srgb, var(--color-ink) 17%, transparent); } .ec-why button:active { transform: scale(.97); } .ec-why svg { flex: none; }
 .ec-why + .nf-keys { margin-top: 14px; }
@@ -889,6 +881,13 @@ html:not(#s1):not(#s2):not(#s3) :is(.dc-card .dc-btns button.is-stop, .shift-pil
 .ne > div { min-width: 0; display: grid; justify-items: start; text-align: left; }
 .ne b { font-size: 23px; font-weight: 800; letter-spacing: -.035em; line-height: 1.18; text-wrap: balance; } .ne p { max-width: 300px; margin-top: 4px; font-size: 16px; font-weight: 500; line-height: 1.35; color: var(--color-soft); } .ne small { font-size: 16px; font-weight: 500; color: var(--color-soft); }
 .ne button { min-height: 42px; margin-left: -8px; padding: 0 8px; border-radius: 14px; font-size: 22px; font-weight: 800; letter-spacing: -.035em; text-align: left; color: var(--color-soft); transition: color .2s, transform .15s; } .ne button:first-of-type { font-size: 29px; letter-spacing: -.045em; line-height: 1.15; color: var(--color-ink); } .ne button:hover { color: var(--color-ink); transform: translateX(3px); }
-.ne.is-viele { align-items: flex-start; } .ne.is-viele > .nello-orb { margin-top: 12px; }
+.ne-rad { display: grid; justify-items: center; gap: 16px; padding: 16px 0; } .ne-rad > small { font-size: 15px; font-weight: 500; color: var(--color-soft); }
+.ne-mitte { position: relative; max-width: 100%; } .ne-breit { display: grid; height: 0; overflow: hidden; padding-left: 82px; visibility: hidden; } .ne-breit b, .ne-rolle button { font-size: 30px; font-weight: 800; letter-spacing: -.045em; line-height: 1.1; white-space: nowrap; }
+.ne-rolle { position: absolute; inset: 0 -40px 0 0; overflow-x: hidden; overflow-y: scroll; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent); } .ne-rolle::-webkit-scrollbar { display: none; }
+.ne-rolle li { height: 60px; display: flex; align-items: center; padding-left: 82px; scroll-snap-align: center; transform-origin: 82px 50%; opacity: 0; } .ne-rolle button { padding: 10px 0; color: var(--color-ink); text-align: left; } .ne-rolle button:focus-visible { outline: none; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.ne-kugel { position: absolute; left: 0; top: 50%; margin-top: -31px; cursor: pointer; }
 .ne.is-klein { gap: 12px; padding: 16px 8px; } .ne.is-klein b { font-size: 17px; letter-spacing: -.02em; } .ne.is-klein small, .ne.is-klein p { font-size: 15px; } .ne.is-klein button:first-of-type { min-height: 34px; font-size: 21px; }
+/* Der nächste Einsatz grau unter dem Container (Stefan, 31.12.2026, 23:10). */
+.dc-after { display: flex; align-items: center; gap: 13px; width: 100%; margin-top: 8px; padding: 12px 16px 12px 13px; border-radius: 28px; background: color-mix(in srgb, var(--color-ink) 4.5%, transparent); text-align: left; } .dc-after > i { flex: none; display: grid; place-content: center; width: 50px; height: 50px; border-radius: 17px; background: var(--color-paper, #fff); font-style: normal; text-align: center; font-size: 14px; font-weight: 500; line-height: 1.1; color: var(--color-soft); } .dc-after > i b { display: block; font-size: 20px; font-weight: 700; letter-spacing: -.02em; color: var(--color-ink); }
+.dc-after > span { min-width: 0; font-size: 15px; font-weight: 500; color: var(--color-soft); } .dc-after > span b { display: block; font-size: 17px; font-weight: 650; letter-spacing: -.015em; color: var(--color-ink); white-space: nowrap; }
 .leer-mitte { display: grid; place-items: center; min-height: min(56vh, 520px); }

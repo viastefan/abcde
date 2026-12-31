@@ -1397,6 +1397,7 @@ export default function Clock({
         <StartReleases />
         {/* Heute (Stefan, 15.12.2026): gleiche Karte wie in der App, siehe DayCard. */}
         <DayCard
+          after={planEntries.filter((x) => x.date > dayKeyNow).sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime))[0]}
           loaded={planLoaded}
           firstSite={isAdminUser && sitesLoaded && sites.length === 0}
           shift={active || null}

@@ -1,17 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import SuccessSeal from "./SuccessSeal";
-import ObjectIcon from "./ObjectIcon";
 import { useT } from "@/lib/i18n/client";
 
 /**
- * Schichtende (neu Stefan, 15.12.2026, gleich wie in der App): nur Glas über
- * allem, kein Kasten. Die Iris kreist kurz und wird zum Haken aus Punkten,
- * darunter „Schicht beendet" Buchstabe für Buchstabe, der Satz, dann Objekt und
- * Zeit und der echte Protokoll-Eintrag mit Nummer und Prüfsumme. Ausgelöst per
- * „schifta:schichtende" (detail: { satz, offline?, dur?, where?, seal? }).
- * Tipp oder „Feierabend" schließt, sonst nach 9 Sekunden.
+ * Schichtende: dieselbe Karte in der Mitte wie „Schicht beenden", nur mit Haken (Stefan, 31.12.2026, 23:09: „hat alles Nello und sieht Kacke aus").
+ * Kein Nello, keine dunkle oder blaue Taste, kein ganzer Bildschirm. Ausgelöst per „schifta:schichtende" (detail: { satz, offline?, dur?, where?,
+ * seal? }). Tipp oder „Feierabend" schließt, sonst nach 9 Sekunden. Vorbild: ShiftEndOverlay.swift.
  */
 type End = { satz: string; offline?: boolean; dur?: string; where?: string; seal?: { no: number; checksum: string } };
 export default function ShiftEndOverlay() {
@@ -64,45 +59,19 @@ export default function ShiftEndOverlay() {
       setData(null);
     }, 350);
   };
-  const title = t("se.title");
   return (
-    <div className={`se ${fading ? "is-out" : ""}`} role="status" aria-live="polite" onClick={close}>
-      <div className="se-in">
-        <SuccessSeal size={132} />
-        <h2 aria-label={title}>
-          {title.split(" ").map((w, i) => (
-            <span key={i} aria-hidden>
-              {[...w].map((c, k) => (
-                <i key={k} style={{ ["--n" as string]: i * 7 + k }}>{c}</i>
-              ))}
-            </span>
-          ))}
-        </h2>
-        <p className="se-line">{data.satz}</p>
-        {early > 0 && <p className="se-early">{t("se.early", { n: early })}</p>}
-        {data.dur && (
-          <div className="se-fact">
-            {data.where && <ObjectIcon name={data.where} size={46} />}
-            <p className="min-w-0 flex-1"><b>{data.where || t("shift.shift")}</b>{t("se.worked")}</p>
-            <strong>{data.dur}</strong>
-          </div>
-        )}
-        <div className="se-proof">
-          <span aria-hidden>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2.6 4.6 5.4v6.1c0 4.7 3.1 8.3 7.4 9.9 4.3-1.6 7.4-5.2 7.4-9.9V5.4L12 2.6Z" fill="currentColor" /><path d="m8.4 12.1 2.6 2.6 4.8-5.1" stroke="var(--color-paper)" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </span>
-          <div className="min-w-0 flex-1">
-            <b>{data.offline ? t("se.saving") : t("se.sealed")}</b>
-            <p>{data.offline ? t("shiftEnd.securingSub") : t("se.sealedSub")}</p>
-            {data.seal && (
-              <dl>
-                <dt>{t("se.no", { n: data.seal.no })}</dt>
-                <dd>{t("se.sum")} <code>{data.seal.checksum.toUpperCase().match(/.{1,4}/g)?.join(" ")}</code></dd>
-              </dl>
-            )}
-          </div>
-        </div>
-        <button type="button" onClick={close}>{t("se.done")}</button>
+    <div className={`sc-back se ${fading ? "is-out" : ""}`} role="status" aria-live="polite" onClick={close}>
+      <div className="sc ec">
+        <svg className="se-check" width="60" height="46" viewBox="0 0 60 46" fill="none" aria-hidden><path d="M5 24.5 22 41 55 5" stroke="currentColor" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" pathLength={1} /></svg>
+        <header>
+          <b>{t("se.title")}</b>
+          {data.where && <span>{data.where}</span>}
+        </header>
+        {data.dur && <p className="ec-time">{data.dur}</p>}
+        <p className="se-line">{data.offline ? t("shiftEnd.securingSub") : data.satz}</p>
+        {early > 0 && <p className="se-line">{t("se.early", { n: early })}</p>}
+        {data.seal && <p className="se-line is-klein" title={`${t("se.sum")} ${data.seal.checksum.toUpperCase()}`}>{t("se.sealed")}, {t("se.no", { n: data.seal.no })}</p>}
+        <div className="nf-keys is-eine"><button type="button" onClick={close}>{t("se.done")}</button></div>
       </div>
     </div>
   );
