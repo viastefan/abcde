@@ -5,8 +5,9 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
-## Stand 31.12., 2 Uhr nachts (Startseite und Anmeldung gehen live)
+## Stand 31.12., 2 Uhr nachts (Startseite und Anmeldung liegen auf main, sind aber NOCH NICHT live)
 
+- **Live-Stellen wartet auf Stefan:** Vercel hat den Build abgebrochen ("Canceled by Ignored Build Step"). Gibt er die Sperre für diesen einen Build frei: `bash scripts/live.sh --sperre-auf`. sw.js steht schon auf v532.
 - **Kopf:** sieben Tropfen mit Bildern, drei Perlen. Jeder Tropfen ist eine Kugel mit mehreren Bildern darin (endlose Bilderwand im Shader `src/lib/tropfen.ts`, Bilder aus `tropfen-bilder.py`). Unter der Maus laufen alle zu einem großen Tropfen zusammen, am Handy ab und zu von selbst und beim Antippen.
 - **Scrollen am Rechner:** eine einzige weiche Bewegung (`zeichnen` in Verwandlung.tsx): Tropfen werden flach und weiß, fließen zusammen, werden zum weißen Behälter. Der Grund wird dabei hellgrau. Kein Aufspringen, kein 3D, kein Kippen. Am Handy blendet der Behälter wie klar werdendes Glas ein, er zieht sich nicht mehr auf.
 - **Regel von Stefan (wie bei Apple):** Abschnitte wechseln sich ab, grauer Grund `--grau` mit reinweißen Kästen ohne Rand (`--heben` ist der Schatten), dann weißer Grund mit grauen Kästen. **Papier (`--pappe`) nur auf gefärbten Flächen**, nie auf Weiß oder Grau. Das ersetzt die Papier-Regel darunter.
