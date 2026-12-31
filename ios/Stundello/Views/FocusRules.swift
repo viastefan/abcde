@@ -48,15 +48,18 @@ struct FocusSection: View {
         Group {
             if known, edits || !today.isEmpty {
                 VStack(alignment: .leading, spacing: Metrics.headingGap) {
-                    SectionTitle(text: edits ? T("Fokus") : isToday ? T("Heute im Fokus") : T("Im Fokus"))
+                    HStack {
+                        Text(edits ? T("Fokus") : isToday ? T("Heute im Fokus") : T("Im Fokus")).sectionHead()
+                        Spacer(minLength: 8)
+                        if edits, !rules.isEmpty { SectionKey(title: T("Neu"), symbol: "plus") { add() } }
+                    }
                     VStack(spacing: 8) {
                         if edits {
                             ForEach(rules) { r in
                                 Button { Haptics.tap(); editing = r } label: { row(r, days: true) }.buttonStyle(PressStyle())
                             }
-                            QuietButton(title: rules.isEmpty ? T("Fokus festlegen") : T("Noch einen Fokus"), systemImage: "plus") {
-                                Haptics.tap()
-                                editing = FocusRule(id: "", site: site, days: [], what: "", who: nil, whoName: nil)
+                            if rules.isEmpty {
+                                Button { Haptics.tap(); add() } label: { SiteLine(symbol: "scope", title: T("Fokus festlegen")).cardGround(26).environment(\.onCard, true) }.buttonStyle(PressStyle())
                             }
                         } else {
                             ForEach(today) { r in row(r, days: false) }
@@ -71,19 +74,20 @@ struct FocusSection: View {
         }
     }
 
+    private func add() { editing = FocusRule(id: "", site: site, days: [], what: "", who: nil, whoName: nil) }
+
     private func row(_ r: FocusRule, days: Bool) -> some View {
         HStack(spacing: 14) {
             Image(systemName: "scope").font(.mark(18, .regular)).foregroundStyle(Palette.ink).frame(width: 27, height: 27)
             VStack(alignment: .leading, spacing: 2) {
                 Text(r.what).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
                 let who = r.who == nil ? T("Alle") : Who.shown(r.whoName ?? r.who ?? "", r.who)
-                Text(days ? r.dayLine + " · " + who : who).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                Text(days ? r.dayLine + ", " + who : who).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
             }
             Spacer(minLength: 0)
-            if days { Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint) }
         }
         .padding(.horizontal, 16).frame(minHeight: 62)
-        .cardGround(22).environment(\.onCard, true).contentShape(Rectangle())
+        .cardGround(26).environment(\.onCard, true).contentShape(Rectangle())
     }
 
     private func load() async {

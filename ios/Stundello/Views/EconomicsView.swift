@@ -113,7 +113,7 @@ struct EconomicsSheet: View {
                 switch p {
                 case .price: PriceSheet(siteId: siteId, contract: detail.file?.contract, reload: reload)
                 case .labor: LaborSheet(detail: detail)
-                case .wish: WishSheet(e: e, hours: detail.numbers?.hours ?? 0, shifts: detail.numbers?.shifts ?? 0)
+                case .wish: WishSheet(e: e, hours: detail.numbers?.hours ?? 0, shifts: e.visits ?? detail.numbers?.shifts ?? 0)
                 }
             }
             .presentationDetents(p == .labor ? [.medium, .large] : [.fraction(0.66), .large]).schiftaSheet()
@@ -205,7 +205,9 @@ private struct PriceSheet: View {
     private var number: Double? {
         let t = amount.trimmingCharacters(in: .whitespaces)
         // „1.250,50" und „1250.50" meinen dasselbe.
-        let plain = t.contains(",") ? t.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".") : t
+        // Ein Punkt vor genau drei Ziffern trennt Tausender: „1.250" sind 1250 €, nicht 1,25 €.
+        let thousands = t.range(of: #"^\d{1,3}(\.\d{3})+$"#, options: .regularExpression) != nil
+        let plain = t.contains(",") || thousands ? t.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".") : t
         return Double(plain).flatMap { $0 >= 0 ? $0 : nil }
     }
 

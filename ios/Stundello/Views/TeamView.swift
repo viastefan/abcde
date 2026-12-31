@@ -311,8 +311,8 @@ struct SitesView: View {
         .task { await load() }
         .navigationDestination(item: $selected) { ObjectDetailView(row: $0) }
         .onChange(of: state.sites.count) { _, _ in Task { await load() } }
-        .sheet(isPresented: $creating) { SiteEditorSheet(onDone: { Task { await load() } }).presentationDetents(Metrics.tall).schiftaSheet() }
-        .sheet(item: $editing) { rec in SiteEditorSheet(existing: rec, onDone: { Task { await load() } }).presentationDetents(Metrics.tall).schiftaSheet() }
+        .sheet(isPresented: $creating) { SiteEditorSheet(onDone: { Task { await load() } }).modifier(SiteFitDetents()).schiftaSheet() }
+        .sheet(item: $editing) { rec in SiteEditorSheet(existing: rec, onDone: { Task { await load() } }).modifier(SiteFitDetents()).schiftaSheet() }
     }
 
     private func row(for item: Item) -> ObjectRow {

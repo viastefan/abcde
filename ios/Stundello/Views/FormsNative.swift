@@ -38,6 +38,8 @@ private enum FieldKind {
 }
 
 struct FormsNativeView: View {
+    /// Vom Objekt aus geöffnet: eingereicht nur, was dort ausgefüllt wurde.
+    var only: String? = nil
     @EnvironmentObject private var state: AppState
     @State private var res: FormsResponse?
     @State private var loaded = false
@@ -53,7 +55,9 @@ struct FormsNativeView: View {
     private var templates: [FormTemplateItem] { res?.templates?.items ?? [] }
     private var active: [FormTemplateItem] { templates.filter { $0.active != false } }
     private var fresh: [FormsResponse.Builtin] { lead ? (res?.builtins?.items ?? []).filter { $0.adopted != true } : [] }
-    private var sent: [FormsResponse.Submission] { (res?.submissions?.items ?? []).filter { filter.isEmpty || $0.templateId == filter } }
+    private var sent: [FormsResponse.Submission] { (res?.submissions?.items ?? []).filter { s in
+        (filter.isEmpty || s.templateId == filter) && (only == nil || (s.site ?? "").caseInsensitiveCompare(only ?? "") == .orderedSame)
+    } }
 
     var body: some View {
         AreaShell(title: T("Formulare"), loaded: loaded, isEmpty: templates.isEmpty && fresh.isEmpty && sent.isEmpty, failed: failed, icon: "i3d-formular",

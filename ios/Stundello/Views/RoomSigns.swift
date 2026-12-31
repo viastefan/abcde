@@ -86,6 +86,8 @@ struct RoomSignSheet: View {
                 }
             } else if gone {
                 QuietButton(title: T("Schließen")) { dismiss() }
+            } else if info == nil, error != nil {
+                QuietButton(title: T("Noch einmal")) { error = nil; Task { await load() } }
             }
         }
         .task { await load() }
@@ -409,6 +411,8 @@ struct RoomSignsSheet: View {
                 } else {
                     BigButton(title: T("Schilder anlegen"), busy: busy == "on") { act("on") }
                 }
+            } else if error != nil {
+                QuietButton(title: T("Noch einmal")) { error = nil; Task { await load() } }
             }
         }
         .task { await load() }

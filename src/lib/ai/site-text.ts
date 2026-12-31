@@ -90,3 +90,45 @@ export function draftFromText(raw: string): SiteDraft {
     services: services.filter((s) => SERVICES.some((x) => x.id === s)).slice(0, 4),
   };
 }
+
+/** Krankheit, Unfall und Lohn aus einem Dokument gehen nie an ein Sprachmodell; dann lesen nur die festen Regeln. */
+export const PRIVATE_DOC = /arbeitsvertrag|anstellungsvertrag|minijob|stundenlohn|bruttolohn|nettolohn|gehalt|lohnabrechnung|arbeitsunfähig|krankmeldung|krankenkasse|unfallanzeige|sozialversicherung/i;
+
+/** Dasselbe für den getippten Satz. „Klinik", „Arztpraxis" und „Krankenhaus" sind Objekte und kein Gesundheitsthema. */
+export const PRIVATE_TEXT = /krank(?!enh)|unfall|verletz|schwanger|arbeitsunfähig|stundenlohn/i;
+
+const SITE_LABEL = /^\s*(?:reinigungsobjekt|objekt(?:anschrift|adresse|name|bezeichnung)?|einsatzort|leistungsort|ausführungsort|liegenschaft|anschrift des objekts)\b\s*[:.–-]?\s*(.*)$/i;
+const CUSTOMER_LABEL = /^\s*(?:auftraggeber(?:in)?|kundin|kunde|besteller)\b\s*[:.–-]?\s*(.*)$/i;
+const ZIP_LINE = /\b(\d{4,5}\s+\p{Lu}[\p{L}.\-/ ]{1,40})/u;
+
+/**
+ * Objekt aus dem Text einer Datei (Vertrag, Angebot, Leistungsverzeichnis; Stefan, 28.12.2026, 23:36: „Nello liest Angaben aus PDFs").
+ * Gelesen wird nur, was unter „Objekt", „Einsatzort" oder „Auftraggeber" steht. Ohne so eine Stelle bleibt es leer, statt die Anschrift
+ * der eigenen Firma zu nehmen.
+ */
+export function draftFromDocument(raw: string): SiteDraft | null {
+  const lines = raw.split(/\r?\n/).map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+  const read = (label: RegExp): SiteDraft | null => {
+    for (let i = 0; i < lines.length; i++) {
+      const m = label.exec(lines[i]);
+      if (!m) continue;
+      const near = [m[1], ...lines.slice(i + 1, i + 5)].map((l) => l.trim()).filter(Boolean);
+      const parts: string[] = [];
+      for (const line of near) {
+        // Die nächste Überschrift gehört nicht mehr dazu.
+        if (line !== m[1] && /^\s*(?:§|\d+\.\s|[\p{L} ]{3,30}:)/u.test(line) && !SITE_LABEL.test(line)) break;
+        parts.push(...(SITE_LABEL.exec(line)?.[1] || line).split(/[,;]/).map((p) => p.trim()).filter(Boolean));
+      }
+      const street = parts.find((p) => STREET.test(p));
+      const zip = parts.map((p) => ZIP_LINE.exec(p)?.[1]?.trim()).find(Boolean);
+      const name = parts.find((p) => p !== street && !ZIP_LINE.test(p) && /\p{L}{3}/u.test(p) && p.length <= 60 && !/^(?:der|die|das|ist|sind|wird|und|gemäß|nach|laut)\b/i.test(p));
+      if (!street && !zip) continue;
+      const address = [street, zip].filter(Boolean).join(", ");
+      return { name: (name || street || zip || "").slice(0, 80), address: address.slice(0, 200), note: "", services: [] };
+    }
+    return null;
+  };
+  const hit = read(SITE_LABEL) || read(CUSTOMER_LABEL);
+  if (!hit) return null;
+  return { ...hit, services: HINTS.filter(([re]) => re.test(raw)).map(([, id]) => id).filter((id, i, all) => SERVICES.some((s) => s.id === id) && all.indexOf(id) === i).slice(0, 4) };
+}

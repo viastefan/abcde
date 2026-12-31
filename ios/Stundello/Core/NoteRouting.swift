@@ -75,7 +75,8 @@ extension AppState {
         else { noteTarget = .plan }
     }
 
-    private func openShift(_ id: String, _ email: String?) {
+    /// Einsatz über Kennung und Person öffnen, auch den einer anderen Person (Leitung).
+    func openShift(_ id: String, _ email: String?) {
         Task {
             var q = ["id": id]
             if let email { q["email"] = email }
@@ -101,7 +102,9 @@ struct NoteSheets: ViewModifier {
                 case .connectors: NavigationStack { ConnectorsNativeView() }
                 case .task: NewTaskSheet()
                 case .invite: InviteSheet()
-                case .plan: CalendarNewEntrySheet(date: Date(), members: people) { await state.refreshSchedule(); state.planTick += 1 }
+                case .plan:
+                    CalendarNewEntrySheet(date: Date(), members: people, presetSite: SiteFit.shared.planSite) { await state.refreshSchedule(); state.planTick += 1 }
+                        .onDisappear { SiteFit.shared.planSite = "" }
                 case .shift(let s): ShiftDetailSheet(target: s)
                 case .agreement(let id): AgreementSheet(id: id)
                 case .worked(let id, let mail): ShiftProofSheet(id: id, email: mail)
@@ -129,7 +132,7 @@ struct NoteSheets: ViewModifier {
     /// Blätter, die ihre Höhe selbst nach dem Inhalt setzen, bekommen keine feste dazu.
     private struct OwnHeight: ViewModifier {
         let on: Bool
-        func body(content: Content) -> some View { if on { content } else { content.presentationDetents(Metrics.tall) } }
+        func body(content: Content) -> some View { if on { content } else { content.modifier(SiteFitDetents()) } }
     }
 
     private var people: [CalMember] {

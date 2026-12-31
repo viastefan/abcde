@@ -71,7 +71,7 @@ struct PlusMenu: View {
                     default: EmptyView()
                     }
                 }
-                .presentationDetents(Metrics.tall).schiftaSheet()
+                .modifier(SiteFitDetents()).schiftaSheet()
             }
         }
     }

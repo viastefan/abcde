@@ -10,11 +10,17 @@ struct FoundPlace: Identifiable, Equatable, Sendable {
     var city: String
     var lat: Double
     var lng: Double
+    /// Die Leitung steht gerade dort: der Punkt gilt als genau, auch ohne Straße, und bleibt, wenn man die Adresse danach ändert.
+    var here = false
 
     var town: String { [zip, city].filter { !$0.isEmpty }.joined(separator: " ") }
     var line: String { [street, town].filter { !$0.isEmpty }.joined(separator: ", ") }
     var id: String { name + "|" + line }
-    var spot: [String: Any] { ["lat": lat, "lng": lng, "street": street, "zip": zip, "city": city] }
+    var spot: [String: Any] {
+        var s: [String: Any] = ["lat": lat, "lng": lng, "street": street, "zip": zip, "city": city]
+        if here { s["here"] = true }
+        return s
+    }
 }
 
 /// Adresssuche (Stefan, 16.12.2026: „Ultra starke Suche"): Apple Karten kennt Firmen und Adressen
@@ -76,6 +82,21 @@ final class AddressFinder: ObservableObject {
         return found + towns
     }
 
+    /// Firmen gleich neben dem Punkt, die nächste zuerst: „Ich stehe am Objekt" schlägt damit auch den Namen vor.
+    nonisolated static func names(at c: CLLocationCoordinate2D) async -> [String] {
+        let r = MKLocalPointsOfInterestRequest(center: c, radius: 90)
+        guard let found = try? await MKLocalSearch(request: r).start() else { return [] }
+        let me = CLLocation(latitude: c.latitude, longitude: c.longitude)
+        let near = found.mapItems.compactMap { item -> (name: String, far: Double)? in
+            guard let n = item.name, !n.isEmpty else { return nil }
+            let p = item.placemark.coordinate
+            return (name: n, far: me.distance(from: CLLocation(latitude: p.latitude, longitude: p.longitude)))
+        }
+        var out: [String] = []
+        for n in near.sorted(by: { $0.far < $1.far }) where !out.contains(n.name) && out.count < 4 { out.append(n.name) }
+        return out
+    }
+
     private nonisolated static func apple(_ q: String, near: CLLocationCoordinate2D?) async -> [FoundPlace] {
         let r = MKLocalSearch.Request()
         r.naturalLanguageQuery = q
@@ -124,7 +145,6 @@ struct FoundPlaces: View {
                 ForEach(finder.hits) { p in
                     Button { Haptics.select(); pick(p) } label: { row(p) }
                         .buttonStyle(PressStyle())
-                    if p.id != finder.hits.last?.id { Rectangle().fill(Palette.ink.opacity(0.06)).frame(height: 1).padding(.leading, 72) }
                 }
             }
             .padding(.vertical, 8)

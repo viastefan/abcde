@@ -891,6 +891,8 @@ struct InspectionRow: Decodable, Identifiable, Equatable {
 struct InspectionsResponse: Decodable { var inspections: LossyList<InspectionRow>? }
 
 struct InspectionsNativeView: View {
+    /// Vom Objekt aus geöffnet: nur, was dort steht.
+    var only: String? = nil
     @EnvironmentObject private var state: AppState
     @State private var items: [InspectionRow] = []
     @State private var loaded = false
@@ -927,7 +929,7 @@ struct InspectionsNativeView: View {
         .task { await load() }
     }
     private func load() async {
-        do { let r: InspectionsResponse = try await state.api.get("api/inspections"); items = r.inspections?.items ?? []; failed = false } catch { failed = !(error is CancellationError); state.handle(error) }
+        do { let r: InspectionsResponse = try await state.api.get("api/inspections"); items = (r.inspections?.items ?? []).filter { i in only == nil || (i.site ?? "").caseInsensitiveCompare(only ?? "") == .orderedSame }; failed = false } catch { failed = !(error is CancellationError); state.handle(error) }
         loaded = true
     }
 }
