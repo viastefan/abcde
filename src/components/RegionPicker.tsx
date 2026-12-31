@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { COUNTRIES, STATES, type Region } from "@/lib/region";
+import { choicesOf, COUNTRIES, type Region } from "@/lib/region";
 
 /** Fahne als Form, damit sie auf jedem Gerät gleich aussieht. */
 export function Flag({ c }: { c: Region["country"] }) {
@@ -50,7 +50,7 @@ export default function RegionPicker({ value, onChange }: { value: Region | null
         <>
           <p className="rg-l">{COUNTRIES.find((x) => x.id === c)!.stateWord}</p>
           <div className="rg-states" role="radiogroup" aria-label={COUNTRIES.find((x) => x.id === c)!.stateWord}>
-            {STATES[c].map(([id, name]) => (
+            {choicesOf(c).map(([id, name]) => (
               <button key={id} type="button" role="radio" aria-checked={value?.country === c && value.state === id} onClick={() => onChange({ country: c, state: id })}>{name}</button>
             ))}
           </div>

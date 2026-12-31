@@ -19,6 +19,18 @@ export const STATES: Record<Country, [string, string][]> = {
   CH: [["AG", "Aargau"], ["AI", "Appenzell Innerrhoden"], ["AR", "Appenzell Ausserrhoden"], ["BE", "Bern"], ["BL", "Basel-Landschaft"], ["BS", "Basel-Stadt"], ["FR", "Freiburg"], ["GE", "Genf"], ["GL", "Glarus"], ["GR", "Graubünden"], ["JU", "Jura"], ["LU", "Luzern"], ["NE", "Neuenburg"], ["NW", "Nidwalden"], ["OW", "Obwalden"], ["SG", "St. Gallen"], ["SH", "Schaffhausen"], ["SO", "Solothurn"], ["SZ", "Schwyz"], ["TG", "Thurgau"], ["TI", "Tessin"], ["UR", "Uri"], ["VD", "Waadt"], ["VS", "Wallis"], ["ZG", "Zug"], ["ZH", "Zürich"]],
 };
 
+/**
+ * Orte, in denen andere Feiertage gelten als im übrigen Land (Prüfung 31.12.2026, 19.2 und 19.3). Mariä Himmelfahrt ist in Bayern nur in Gemeinden
+ * mit überwiegend katholischer Bevölkerung frei, in Nürnberg, Fürth, Erlangen oder Bayreuth zum Beispiel nicht. Augsburg hat zusätzlich das
+ * Friedensfest am 8. August (Art. 1 BayFTG). Eigene Liste, damit die Website weiter von 16 Bundesländern spricht.
+ */
+const LOCAL: Partial<Record<Country, [string, string][]>> = { DE: [["BY-N", "Bayern ohne 15. August"], ["BY-A", "Bayern, Stadt Augsburg"]] };
+
+/** Alles, was man wählen kann: die Länder, dahinter ihre Ausnahmen. */
+export const choicesOf = (c: Country): [string, string][] => STATES[c].flatMap(([id, name]) => [[id, name] as [string, string], ...(LOCAL[c] || []).filter(([x]) => x.startsWith(`${id}-`))]);
+/** „BY-A" gehört zu „BY". */
+export const baseState = (state: string): string => state.split("-")[0];
+
 /** Stand vor der Auswahl: so rechnete Stundello bisher. */
 export const DEFAULT_REGION: Region = { country: "DE", state: "BY" };
 
@@ -27,10 +39,10 @@ export function cleanRegion(v: unknown): Region | null {
   const country = r?.country as Country;
   if (country !== "DE" && country !== "AT" && country !== "CH") return null;
   const state = String(r?.state || "").toUpperCase();
-  return STATES[country].some(([id]) => id === state) ? { country, state } : null;
+  return choicesOf(country).some(([id]) => id === state) ? { country, state } : null;
 }
 
-export const stateName = (r: Region) => STATES[r.country].find(([id]) => id === r.state)?.[1] || "";
+export const stateName = (r: Region) => choicesOf(r.country).find(([id]) => id === r.state)?.[1] || "";
 export const countryName = (c: Country) => COUNTRIES.find((x) => x.id === c)!.name;
 
 /** Arbeitszeit-Regeln für Hinweise in der App. Stand 15.12.2026. */

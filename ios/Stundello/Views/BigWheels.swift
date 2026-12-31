@@ -551,7 +551,7 @@ private struct StateDial: View {
                     LazyHStack(alignment: .top, spacing: 0) {
                         ForEach(states) { s in
                             VStack(spacing: 8) {
-                                Group { if let c = LandTones.of(country + "-" + s.id) { LandDisc(stripes: c) } else { Palette.fill } }
+                                Group { if let c = LandTones.of(country + "-" + (s.id.split(separator: "-").first.map(String.init) ?? s.id)) { LandDisc(stripes: c) } else { Palette.fill } }
                                     .frame(width: disc, height: disc).clipShape(Circle())
                                     .overlay { Circle().strokeBorder(.black.opacity(0.08), lineWidth: 1) }
                                 // In der Mitte steht der Name schon groß oben: dort blendet er aus.

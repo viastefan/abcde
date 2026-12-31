@@ -3,7 +3,7 @@
  * Ohne Server-Importe, damit Kalender (Client) und Lohn (Server) dieselbe
  * Quelle nutzen.
  */
-import { activeRegion, type Country, type Region } from "./region";
+import { activeRegion, baseState, type Country, type Region } from "./region";
 
 function easterSunday(year: number): { m: number; d: number } {
   // Gaußsche Osterformel (Computus).
@@ -45,7 +45,7 @@ const DAYS: Record<Country, Rule[]> = {
   DE: [
     ["01-01", "Neujahr"], ["01-06", "Heilige Drei Könige", "BW BY ST"], ["03-08", "Internationaler Frauentag", "BE MV"],
     [-2, "Karfreitag"], [0, "Ostersonntag", "BB"], [1, "Ostermontag"], ["05-01", "Tag der Arbeit"], [39, "Christi Himmelfahrt"], [49, "Pfingstsonntag", "BB"], [50, "Pfingstmontag"],
-    [60, "Fronleichnam", "BW BY HE NW RP SL"], ["08-15", "Mariä Himmelfahrt", "BY SL"], ["09-20", "Weltkindertag", "TH"], ["10-03", "Tag der Deutschen Einheit"],
+    [60, "Fronleichnam", "BW BY HE NW RP SL"], ["08-08", "Augsburger Friedensfest", "BY-A"], ["08-15", "Mariä Himmelfahrt", "BY BY-A SL"], ["09-20", "Weltkindertag", "TH"], ["10-03", "Tag der Deutschen Einheit"],
     ["10-31", "Reformationstag", "BB HB HH MV NI SN ST SH TH"], ["11-01", "Allerheiligen", "BW BY NW RP SL"], ["bettag", "Buß- und Bettag", "SN"],
     ["12-25", "1. Weihnachtstag"], ["12-26", "2. Weihnachtstag"],
   ],
@@ -90,9 +90,11 @@ export function holidaysOf(year: number, region: Region): Map<string, string> {
   const e = `${year}-${String(easter.m).padStart(2, "0")}-${String(easter.d).padStart(2, "0")}`;
   const list: [string, string][] = [];
   for (const [when, name, states, nurMontag] of DAYS[region.country]) {
-    if (states && !states.split(" ").includes(region.state)) continue;
+    // Steht der Ort selbst in der Liste oder gehört er zu einem Land darin. „BY-N" ist Bayern ohne Mariä Himmelfahrt.
+    if (states && !states.split(" ").some((s) => s === region.state || s === baseState(region.state))) continue;
+    if (region.state === "BY-N" && when === "08-15") continue;
     const date = typeof when === "number" ? addDaysStr(e, when) : BEWEGLICH[when]?.(year, e) ?? `${year}-${when}`;
-    if (nurMontag?.split(" ").includes(region.state) && wochentag(date) !== 1) continue;
+    if (nurMontag?.split(" ").includes(baseState(region.state)) && wochentag(date) !== 1) continue;
     list.push([date, name]);
   }
   const map = new Map(list.sort((a, b) => a[0].localeCompare(b[0])));

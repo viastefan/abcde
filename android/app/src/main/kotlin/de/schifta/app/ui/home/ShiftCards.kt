@@ -334,7 +334,7 @@ fun ShiftCard(shift: Shift, showDay: String? = null) {
         }
         Column(Modifier.weight(1f)) {
             Text(name ?: stringResource(R.string.my_shift), style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(listOfNotNull(showDay, stringResource(R.string.time_range, Fmt.time(shift.startAt), Fmt.time(shift.endAt))).joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = c.soft)
+            Text(if (showDay != null) showDay + ", " + Fmt.time(shift.startAt) + " – " + Fmt.time(shift.endAt) else stringResource(R.string.time_range, Fmt.time(shift.startAt), Fmt.time(shift.endAt)), style = MaterialTheme.typography.bodyMedium, color = c.soft)
         }
         Text(Fmt.duration(shift.netMs()), style = MaterialTheme.typography.titleSmall, color = c.ink, modifier = Modifier.padding(start = 12.dp))
     }

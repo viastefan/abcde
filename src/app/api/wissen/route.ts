@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { adminCompanyOf, companyOfUser } from "@/lib/company";
 import { berlinDateStr } from "@/lib/planist";
-import { COUNTRIES, stateName, STATES } from "@/lib/region";
+import { choicesOf, COUNTRIES, stateName } from "@/lib/region";
 import { regionOf } from "@/lib/region-server";
 import { currentUser } from "@/lib/session";
 import { getJson, updateJson } from "@/lib/store";
@@ -27,7 +27,7 @@ export async function GET(req: Request) {
     region: { ...region, countryName: landName(region.country, lang, COUNTRIES.find((c) => c.id === region.country)!.name), stateName: stateName(region) },
     chosen: Boolean(company?.region),
     canEdit: Boolean(me && company && (await adminCompanyOf(me))?.id === company.id),
-    countries: COUNTRIES.map((c) => ({ ...c, states: STATES[c.id].map(([id, name]) => ({ id, name })) })),
+    countries: COUNTRIES.map((c) => ({ ...c, states: choicesOf(c.id).map(([id, name]) => ({ id, name })) })),
     stand: lang === "de" ? WISSEN_STAND : new Date(`${WISSEN_STAND_ISO}T12:00:00Z`).toLocaleDateString(LANG_LOCALE[lang], { day: "numeric", month: "long", year: "numeric" }),
     holidays: nextHolidays(region, berlinDateStr(new Date()), 5),
     rules: wissenIn(lang, RULE_CARDS[region.country]),
