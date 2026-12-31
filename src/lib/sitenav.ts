@@ -24,12 +24,11 @@ export const FUNKTIONEN_SUB = [
   { href: "/ablauf", key: "site.dd.ablauf.t", d: "site.dd.ablauf", ico: "uhr", g: 1 },
 ] as const;
 
-/** Alles rund um die KI, im Handy-Menü als eigenes Untermenü (Stefan, 31.12.2026). */
+/** Alles rund um die KI, im Handy-Menü als eigenes Untermenü (Stefan, 31.12.2026). „Docs & Hilfe" steht nur unter Ressourcen (Stefan, 31.12.2026). */
 export const KI_SUB = [
   { href: "/ki", t: "site.neu.ki.nello", d: "site.neu.ki.nello.d", ico: "zauber" },
   { href: "/konnektoren", t: "site.nav.konnektoren", d: "site.dd.konnektoren", ico: "wechsel" },
   ...(MARKT_WEBSITE ? ([{ href: "/marktplatz", t: "site.nav.marktplatz", d: "site.neu.ki.markt.d", ico: "objekte" }] as const) : []),
-  { href: "/docs", t: "site.rs.docs", d: "site.rs.docs.d", ico: "vertrag" },
 ] as const;
 
 /** Ressourcen-Menü (Stefan, 22.12.2026): Bildzeilen, Linkliste, Icon-Liste. */

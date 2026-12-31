@@ -9,6 +9,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 - **Ganz oben blau, beim Scrollen weiß** (Stefan: „weiß, Liquid Glass wie der Header, nicht blau, blau nur oben, damit man den Übergang nicht sieht"). Das ersetzt die alte Regel „nie weiß". Der Kopf ist beim Scrollen am Handy weißes Glas (`#fff` oben, darunter 74 % mit Weichzeichner), die Leiste hat dasselbe Weiß. Menü offen: blau wie dessen Kopf.
 - **Ursache, warum es auf dem iPhone blau blieb** (WebKit-Quellcode, `LocalFrameView::fixedContainerEdges`, `Page::updateFixedContainerEdges`): Safari ab 26 liest die Farbe nur von festen Elementen über 10px Höhe, unser Streifen hatte 9px; und es liest nur neu, wenn ein festes Element dazukommt oder verschwindet, nie bei einem reinen Farbwechsel. Jetzt ist er 14px hoch (gemalt 9px) und wird bei jedem neuen Ton kurz aus- und eingehängt (`Leiste.tsx`).
+- **„Docs & Hilfe" steht nur noch unter Ressourcen** (Stefan): aus dem KI-Untermenü am Handy heraus (`KI_SUB`), im Fuß von „Hilfe" zu „Ressourcen" (`NeuFuss.tsx`).
 - **Offen:** auf Stefans iPhone ansehen, sobald es live ist. Live braucht ein neues Ja.
 
 ## Stand 31.12., vierte Runde (Gutschein, Glas, Haus, Landkarte aus Punkten, Preisfenster; LIVE)

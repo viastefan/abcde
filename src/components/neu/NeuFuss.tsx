@@ -17,6 +17,8 @@ import s from "./fuss.module.css";
 export default async function NeuFuss() {
   const { t } = await getServerT();
   const [produkt, branchen, hilfe, recht] = SITE_FOOTER_COLS;
+  // „Docs & Hilfe" gehört zu den Ressourcen, wie im Menü (Stefan, 31.12.2026).
+  const docs = hilfe.links.filter((l) => l.href === "/docs");
   type Spalte = { title: string; links: readonly { href: string; label: string }[] };
   const spalte = (c: Spalte) => (
     <nav key={c.title} aria-label={t(c.title)}>
@@ -33,9 +35,9 @@ export default async function NeuFuss() {
         <div className={s.karte}>
           <div className={s.mitte}>
             {spalte({ title: produkt.title, links: produkt.links.slice(0, halb) })}
-            {spalte({ title: "site.rs.t", links: produkt.links.slice(halb) })}
+            {spalte({ title: "site.rs.t", links: [...docs, ...produkt.links.slice(halb)] })}
             {spalte(branchen)}
-            {spalte(hilfe)}
+            {spalte({ title: hilfe.title, links: hilfe.links.filter((l) => l.href !== "/docs") })}
             {spalte(recht)}
           </div>
           <div className={s.unten}>
