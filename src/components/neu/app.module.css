@@ -13,7 +13,7 @@
 .seite nav :is(button, .stumm), .kiZeile { display: flex; align-items: center; gap: .7em; height: 2.4em; padding: 0 .7em; border-radius: .75em; font-size: .98em; font-weight: 520; color: #33384a; white-space: nowrap; transition: background .2s, color .2s; } .seite nav svg, .kiZeile svg { flex: none; width: 1.3em; height: 1.3em; }
 .seite nav button:hover { background: rgb(255 255 255 / .5); } .seite nav button[aria-current] { background: rgb(255 255 255 / .94); color: #0a62c9; }
 .kiZeile { margin: auto 0 .5em; }
-.ich { display: flex; align-items: center; gap: .6em; padding: .5em; border-radius: .9em; background: rgb(255 255 255 / .62); min-width: 0; } .ich > span:last-child { display: grid; min-width: 0; } .ich b, .ich small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .app.app :is(.ich, .wer) small { text-wrap: nowrap; } .ich small { font-size: .78em; letter-spacing: -.026em; }
+.ich { display: flex; align-items: center; gap: .6em; padding: .5em; border-radius: .9em; background: rgb(255 255 255 / .62); min-width: 0; } .ich > span:last-child { display: grid; min-width: 0; } .ich b, .ich small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .app.app :is(.ich, .wer) small { text-wrap: nowrap; } .ich small { font-size: .74em; letter-spacing: -.034em; }
 .kopf { flex: none; display: block; width: 2em; height: 2em; border-radius: 50%; background-color: #dfe5ee; }
 
 /* Inhalt: weißes Blatt mit runden Ecken, Rand oben, rechts und unten. Jede Ansicht füllt es ganz aus. */
