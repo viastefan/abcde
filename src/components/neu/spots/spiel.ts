@@ -1,7 +1,7 @@
 import * as A from "./a";
 import * as B from "./b";
-import { grund } from "./grund";
-import { DAUER, stil } from "./takt";
+import { grund } from "@/lib/korn";
+import { DAUER, HELL, stil } from "./takt";
 import { TEXTE } from "./texte";
 import type { Bau } from "./teile";
 import s from "./spots.module.css";
@@ -11,6 +11,7 @@ const BAU: Record<SpotName, Bau> = { ...A, ...B };
 
 /** Stellt einen Spot in ein Feld. `setzen(t)` malt den Stand bei t Sekunden, nach 15 beginnt er von vorn. */
 export function aufstellen(wurzel: HTMLElement, name: SpotName, lang: string) {
+  wurzel.toggleAttribute("data-hell", HELL.includes(name));
   const el = (tag: string, k: string, wo: HTMLElement) => { const d = document.createElement(tag); d.className = k; wo.appendChild(d); return d; };
   const farbe = el("canvas", s.farbe, wurzel) as HTMLCanvasElement, hinten = el("div", s.hinten, wurzel), raum = el("div", s.raum, wurzel);
   let kern = el("div", s.kern, raum), hoch: boolean | null = null, szene: ReturnType<Bau> | null = null, letzte = 0;

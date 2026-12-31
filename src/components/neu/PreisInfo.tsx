@@ -9,7 +9,7 @@ import { PREIS_TX, type PreisSprache } from "@/lib/preis-texte";
 import { GARANTIE_EUR, JAHR_BEZAHLTE_MONATE, NEUSTART, STAFFEL_AB, START_GUTSCHEIN, TARIFE, TEAM_STAFFEL_EUR, ULTRA_STAFFEL_EUR, euro, istStartGutschein, monatspreis, neustartOffen } from "@/lib/tarif";
 import { Marke } from "./Preise";
 import SchleierLeiste from "./SchleierLeiste";
-import UltraGrund from "./UltraGrund";
+import Korn from "./Korn";
 import Ziffern from "./Ziffern";
 import s from "./preisinfo.module.css";
 
@@ -77,7 +77,7 @@ export default function PreisInfo({ start, n: n0, jahr: j0, lang, zu }: { start:
           <div className={s.hinweis} role="status">{satz ? <p key={satz} data-gut={rabatt ? "" : undefined}>{satz}</p> : !jahr && <button type="button" onClick={() => { setEingabe(START_GUTSCHEIN.code); setCode(START_GUTSCHEIN.code); }}><b>{START_GUTSCHEIN.code}</b>{fuell(x.vorschlag, { p: START_GUTSCHEIN.prozent, m: START_GUTSCHEIN.monate })}</button>}</div>
         </div>
         <div className={s.preis} data-tarif={tarif}>
-          {tarif === "ultra" && <UltraGrund />}
+          {tarif === "ultra" && <Korn art="tief" />}
           <h3>Stundello {TARIFE[tarif].name}</h3>
           <p className={s.zahl} aria-live="polite"><Ziffern wert={euro(jahr ? jahrPreis : klein)} /></p>
           <p className={s.unter}>{jahr ? x.jahr : x.monat}, {x.netto}{(rabatt || jahr) && <>. {jahr ? fuell(x.je, { a: euro(rund(jahrPreis / 12)) }) : fuell(x.dauer, { a: euro(voll) })}</>}</p>
