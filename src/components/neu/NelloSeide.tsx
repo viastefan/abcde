@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { nahe } from "@/lib/nahe";
 import { Seide } from "@/lib/seide";
 import s from "./neu.module.css";
 
@@ -55,14 +56,13 @@ export default function NelloSeide({ size = 72, ruhe = 0, rede, dauer = 0 }: { s
     const c = cv.current!, ctx = c.getContext("2d");
     if (!ctx) return;
     c.width = c.height = Math.min(MAX, Math.round(size * Math.min(window.devicePixelRatio || 1, size > 140 && size < 290 ? 3 : 2)));
-    const x: Stelle = { c, ctx, size, ruhe, t: 5.2, laut: 0, form: 0, da: true, ab: 0, bis: 0 };
+    const x: Stelle = { c, ctx, size, ruhe, t: 5.2, laut: 0, form: 0, da: false, ab: 0, bis: 0 };
     stelle.current = x; stellen.add(x);
     ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    malen(x);
-    const blick = new IntersectionObserver(([e]) => { x.da = e.isIntersecting; });
-    blick.observe(c);
+    // Gemalt wird erst, wenn die Stelle in die Nähe kommt: beim Laden gehört die Zeit dem Kopfbereich.
+    const weg = nahe(c, (da) => { x.da = da; if (da && !c.dataset.da) malen(x); }, "160px");
     if (!uhr && !ruhig) { vorher = performance.now(); uhr = requestAnimationFrame(lauf); }
-    return () => { blick.disconnect(); stellen.delete(x); stelle.current = null; if (!stellen.size) { cancelAnimationFrame(uhr); uhr = 0; } };
+    return () => { weg(); stellen.delete(x); stelle.current = null; if (!stellen.size) { cancelAnimationFrame(uhr); uhr = 0; } };
   }, [size, ruhe]);
   useEffect(() => { const x = stelle.current; if (!x || rede === undefined) return; const n = performance.now(); if (dauer > 0) { x.ab = n; x.bis = n + dauer; } else x.bis = Math.min(x.bis, n + 260); }, [rede, dauer]);
   return <canvas ref={cv} className={s.nello} style={{ width: size, height: size }} data-gross={size > 90 || undefined} aria-hidden />;

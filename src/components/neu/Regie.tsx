@@ -20,10 +20,11 @@ export default function Regie() {
     };
     const lage = () => {
       const y = window.scrollY, h = window.innerHeight, breit = window.innerWidth > 820;
-      kopf.toggleAttribute("data-oben", y < 24);
+      // Abstand des Kopfs zum Seitenanfang statt scrollY: Chrome, Google-App und Bing am iPhone haben oben eine eigene Leiste und melden scrollY dort nicht immer ab null.
+      kopf.toggleAttribute("data-oben", kopf.getBoundingClientRect().top - document.documentElement.getBoundingClientRect().top < 16);
       karte?.toggleAttribute("data-an", bereit && !zu && (breit ? y < h * 0.12 && platz() : y > h * 2.3 && y < h * 4));
     };
-    const los = () => { window.clearTimeout(start); start = window.setTimeout(() => { bereit = true; lage(); }, 1400); };
+    const los = () => { window.clearTimeout(start); start = window.setTimeout(() => { bereit = true; const bild = karte?.querySelector<HTMLImageElement>("img[data-spaeter]"); if (bild && !zu && !bild.src) bild.src = bild.dataset.spaeter!; lage(); }, 1400); }; // das Bild im Hinweis lädt erst, wenn er dran ist
     if (readConsent()) los();
     window.addEventListener(CONSENT_CHANGED_EVENT, los, o);
     window.addEventListener("scroll", lage, { passive: true, signal: ab.signal });

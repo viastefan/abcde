@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import NeuHero from "@/components/neu/NeuHero";
 import NeuKarten from "@/components/neu/NeuKarten";
 import NeuNello from "@/components/neu/NeuNello";
@@ -65,15 +66,15 @@ export default function Home() {
   return (
     <main className={s.seite}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      {/* Jeder Abschnitt wird für sich zum Leben erweckt (Suspense), der Kopfbereich zuerst: so fallen die Tropfen sofort und nicht erst, wenn die ganze Seite bereit ist. */}
       <NeuHero />
-      <NeuStreifen />
-      <NeuKarten />
-      <NeuNello />
-      <NeuSchluss />
+      <Suspense><NeuStreifen /></Suspense>
+      <Suspense><NeuKarten /></Suspense>
+      <Suspense><NeuNello /></Suspense>
+      <Suspense><NeuSchluss /></Suspense>
       <NeuKopf start />
-      <NeuAppHinweis />
-      <Regie />
-      <div className="site-scope" style={{ display: "contents" }}><NeuFuss /><NeuChat /></div>
+      <Suspense><NeuAppHinweis /><Regie /></Suspense>
+      <Suspense><div className="site-scope" style={{ display: "contents" }}><NeuFuss /><NeuChat /></div></Suspense>
     </main>
   );
 }

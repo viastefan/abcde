@@ -31,7 +31,7 @@
   "name": "stundello",
   "private": true,
   "scripts": {
-    "build": "next build",
+    "build": "node scripts/stil-check.mjs && next build",
     "dev": "next dev",
     "start": "next start"
   },

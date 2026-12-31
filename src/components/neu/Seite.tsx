@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import SiteIcon from "@/components/site/SiteIcon";
 import NeuChat from "./NeuChat";
@@ -19,10 +19,10 @@ export function Seite({ ld, schluss = true, children }: { ld?: unknown; schluss?
     <main className={`${n.seite} ${s.seite}`}>
       {ld ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} /> : null}
       {children}
-      {schluss && <NeuAbschluss />}
+      <Suspense>{schluss && <NeuAbschluss />}</Suspense>
       <NeuKopf />
       <Regie />
-      <div className="site-scope" style={{ display: "contents" }}><NeuFuss /><NeuChat /></div>
+      <Suspense><div className="site-scope" style={{ display: "contents" }}><NeuFuss /><NeuChat /></div></Suspense>
     </main>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import "@/app/website.css"; // die Seite „nicht gefunden" hat kein eigenes Layout
 import Link from "next/link";
 import { useT } from "@/lib/i18n/client";
 import { NelloFigur } from "./NelloFigur";

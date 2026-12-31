@@ -61,17 +61,22 @@ function Kopf() {
 
 const PLAN = [["Anna", "Büro am Stadtpark", "06–10"], ["Marco", "Praxis Dr. Sommer", "11–15"], ["Kerstin", "Kita Sonnenhof", "15–18"], ["", "Büro am Stadtpark", "18–20"]];
 
-/** Dein Ja oder automatisch: zum Umschalten (beide Texte liegen im selben Feld, so springt nichts). Mit Ja wartet jede Zeile auf den Tipp, automatisch füllt sich der Plan von selbst, bis auf den Platz ohne passende Person. */
+/** Die ganze Woche für „Automatisch": vier Zeiten, fünf Tage. Niemand steht doppelt, zwischen zwei Schichten liegen mindestens elf Stunden; der leere Platz ist der ohne passende Person. */
+const WOCHE: [string, string[]][] = [["06–10", ["Anna", "Anna", "Lena", "Anna", "Lena"]], ["11–15", ["Marco", "Marco", "Marco", "Petra", "Marco"]], ["15–18", ["Kerstin", "Lena", "Kerstin", "Kerstin", "Petra"]], ["18–20", ["Petra", "Marco", "Petra", "", "Kerstin"]]];
+const VOLL = 20;
+
+/** Dein Ja oder automatisch: zum Umschalten (Texte und Pläne liegen je im selben Feld, so springt nichts). Mit Ja wartet jede Zeile auf den Tipp, automatisch füllt sich die ganze Woche von selbst, bis auf den Platz ohne passende Person (Stefan, 31.12.2026: „das noch besser"). */
 function Freigabe({ tarif }: { tarif: string }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const [auto, setAuto] = useState(false), [ist, setIst] = useState(0), [ref, da] = useSicht<HTMLElement>();
   useEffect(() => {
     if (!da) return;
-    if (ruhig()) { setIst(3); return; }
-    const id = window.setTimeout(() => setIst((x) => (x < 3 ? x + 1 : 0)), ist === 3 ? 4200 : auto ? 520 : 2400);
+    if (ruhig()) { setIst(auto ? VOLL : 3); return; }
+    if (auto && ist === VOLL) return; // die volle Woche bleibt stehen
+    const id = window.setTimeout(() => setIst((x) => (auto || x < 3 ? x + 1 : 0)), auto ? (ist ? 70 : 420) : ist === 3 ? 4200 : 2400);
     return () => window.clearTimeout(id);
   }, [da, auto, ist]);
-  const wahl = (a: boolean) => { setAuto(a); setIst(0); };
+  const wahl = (a: boolean) => { setAuto(a); setIst(0); }, tag = (d: number) => new Date(Date.UTC(2026, 11, 28 + d)).toLocaleDateString(lang, { weekday: "short", timeZone: "UTC" }).replace(".", ""), voll = (d: number, z: number) => auto && ist > d * 4 + z;
   return (
     <section ref={ref} className={s.teil}>
       <h2>{t("site.neu.auto.h")} <span>{t("site.neu.auto.h2")}</span></h2>
@@ -84,16 +89,20 @@ function Freigabe({ tarif }: { tarif: string }) {
           </div>
         </div>
         <div className={s.plan}>
-          <header><NelloSeide size={30} rede={ist + (auto ? 10 : 0)} dauer={700} /><span>{t(auto ? "site.neu.auto.fertig" : "site.av2.bereit")}</span></header>
-          {PLAN.map(([wer, ort, zeit], i) => {
-            const offen = i === 3, fertig = !offen && ist > i;
+          <header><NelloSeide size={30} rede={auto ? 10 + +(ist > 0) : ist} dauer={auto ? 1400 : 700} /><span>{t(auto ? "site.neu.auto.fertig" : "site.av2.bereit")}</span>{auto && <em aria-hidden>{WOCHE.reduce((n, [, w], z) => n + w.filter((wer, d) => wer && voll(d, z)).length, 0)}<small>/{VOLL}</small></em>}</header>
+          <div className={s.vorschlag} data-da={!auto || undefined} aria-hidden={auto || undefined}>{PLAN.map(([wer, ort, zeit], i) => {
+            const offen = i === 3, fertig = !auto && !offen && ist > i;
             return (
               <div key={i} data-fertig={fertig || undefined} data-dran={(!auto && !offen && ist === i) || undefined} data-offen={offen || undefined}>
                 {wer ? <Gesichter wer={[wer]} size={34} /> : <i>+</i>}<span>{offen ? t("site.neu.auto.frei") : ort}</span><time>{zeit}</time>
-                {!offen && (fertig || auto ? <b><Haken /></b> : <button type="button" tabIndex={ist === i ? 0 : -1} onClick={() => setIst((x) => (x === i ? i + 1 : x))}>{t("site.sec.m1.btn")}</button>)}
+                {!offen && (fertig ? <b><Haken /></b> : <button type="button" tabIndex={!auto && ist === i ? 0 : -1} onClick={() => setIst((x) => (x === i ? i + 1 : x))}>{t("site.sec.m1.btn")}</button>)}
               </div>
             );
-          })}
+          })}</div>
+          <div className={s.woche} data-da={auto || undefined} aria-hidden={!auto || undefined}>
+            <i />{[0, 1, 2, 3, 4].map((d) => <small key={d}>{tag(d)}</small>)}
+            {WOCHE.map(([zeit, wer], z) => [<time key={zeit}>{zeit}</time>, ...wer.map((w, d) => <u key={d} data-wer={w || undefined} data-voll={voll(d, z) || undefined}>{w ? <><Gesichter wer={[w]} size={26} /><b>{w}</b></> : <i>+</i>}</u>)])}
+          </div>
         </div>
       </div>
     </section>

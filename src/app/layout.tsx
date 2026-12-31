@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Manrope } from "next/font/google";
 import localFont from "next/font/local";
-import "./globals.css";
+import Zonen from "@/components/Zonen";
 import ThemeSync from "@/components/ThemeSync";
 import OfflineBar from "@/components/OfflineBar";
 import PwaRegister from "@/components/PwaRegister";
@@ -129,6 +129,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script dangerouslySetInnerHTML={{ __html: `try{if(sessionStorage.getItem("schifta-infobar")==="x")document.documentElement.classList.add("bar-zu")}catch(e){}` }} />
       </head>
       <body>
+        <Zonen />
         <ThemeSync />
         {children}
         <OfflineBar />

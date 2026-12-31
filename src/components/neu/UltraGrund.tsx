@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { nahe } from "@/lib/nahe";
 import s from "./ultra.module.css";
 
 /**
@@ -75,11 +76,11 @@ export default function UltraGrund() {
   const cv = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = cv.current!, ctx = c.getContext("2d"); if (!ctx) return;
-    const x: Stelle = { c, ctx, da: true }, ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches; stellen.add(x);
-    const mass = () => { const d = Math.min(window.devicePixelRatio || 1, 2), b = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d); if (b && h && (b !== c.width || h !== c.height)) { c.width = b; c.height = h; malen(ruhig ? 16 : performance.now() / 1000 + 14); } };
+    const x: Stelle = { c, ctx, da: false }, ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches; stellen.add(x);
+    const mass = () => { const d = Math.min(window.devicePixelRatio || 1, 2), b = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d); if (b && h && (b !== c.width || h !== c.height)) { c.width = b; c.height = h; if (x.da) malen(ruhig ? 16 : performance.now() / 1000 + 14); } };
     mass();
     const groesse = new ResizeObserver(mass); groesse.observe(c);
-    const blick = new IntersectionObserver(([e]) => { x.da = e.isIntersecting; if (x.da && ruhig) malen(16); }, { rootMargin: "80px" }); blick.observe(c);
+    const weg = nahe(c, (da) => { x.da = da; if (da && (ruhig || !c.dataset.da)) malen(ruhig ? 16 : performance.now() / 1000 + 14); }, "240px"); // erst rechnen, wenn die Karte in die Nähe kommt
     if (!uhr && !ruhig) uhr = requestAnimationFrame(lauf);
     // Finger oder Maus: die nächste Farbe bricht genau dort auf.
     const karte = c.parentElement!, tippen = (e: PointerEvent) => {
@@ -88,7 +89,7 @@ export default function UltraGrund() {
       tipp.x = ((e.clientX - k.left - k.width / 2) / m + B / 2) / H; tipp.y = 1 - ((e.clientY - k.top - k.height / 2) / m + H / 2) / H; tipp.t = jetzt; tipp.farbe += 1;
     };
     karte.addEventListener("pointerenter", tippen); karte.addEventListener("pointerdown", tippen);
-    return () => { karte.removeEventListener("pointerenter", tippen); karte.removeEventListener("pointerdown", tippen); groesse.disconnect(); blick.disconnect(); stellen.delete(x); if (!stellen.size) { cancelAnimationFrame(uhr); uhr = 0; } };
+    return () => { karte.removeEventListener("pointerenter", tippen); karte.removeEventListener("pointerdown", tippen); groesse.disconnect(); weg(); stellen.delete(x); if (!stellen.size) { cancelAnimationFrame(uhr); uhr = 0; } };
   }, []);
   return <canvas ref={cv} className={s.grund} aria-hidden />;
 }
