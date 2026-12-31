@@ -2,7 +2,9 @@ package de.schifta.app.ui.components
 
 import androidx.compose.ui.text.TextStyle
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.focusable
 import android.os.Build
 import androidx.compose.runtime.key
@@ -64,6 +66,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -385,32 +388,10 @@ fun RowGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
     )
 }
 
+/** Leerer Ort: nur Nello, was fehlt und was man tun kann. Kein Zeichen, kein Kasten (Stefan, 31.12.2026, 22:55). */
 @Composable
-fun EmptyState(title: String, modifier: Modifier = Modifier, text: String? = null, @DrawableRes icon: Int = R.drawable.i3d_glocke, say: List<String> = emptyList()) {
-    val c = Schifta.colors
-    Column(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 72.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        // Der Text steht dicht unter dem Titel.
-        verticalArrangement = Arrangement.spacedBy(3.dp),
-    ) {
-        // Wo es eine 3D-Figur gibt, steht sie da, sonst das Zeichen.
-        val figure = when (icon) {
-            R.drawable.i3d_objekte -> R.drawable.figur_haus
-            R.drawable.i3d_schluessel -> R.drawable.figur_schluessel
-            R.drawable.i3d_kalender -> R.drawable.figur_kalender
-            R.drawable.i3d_aufgaben -> R.drawable.figur_aufgaben
-            R.drawable.i3d_chat, R.drawable.i3d_glocke -> R.drawable.figur_chat
-            else -> null
-        }
-        if (figure != null) Image(painterResource(figure), contentDescription = null, modifier = Modifier.size(150.dp)) else de.schifta.app.ui.theme.SunkIcon(icon, 128.dp)
-        VSpace(18.dp)
-        Text(title, style = MaterialTheme.typography.headlineMedium, color = c.ink, textAlign = TextAlign.Center)
-        if (text != null) {
-            Text(text, style = MaterialTheme.typography.bodyLarge, color = c.soft, textAlign = TextAlign.Center)
-        }
-        if (say.isNotEmpty()) NelloHint(say, Modifier.padding(top = 19.dp))
-    }
+fun EmptyState(title: String, modifier: Modifier = Modifier, text: String? = null, ways: List<NelloWay> = emptyList()) {
+    NelloEmpty(title, modifier.padding(horizontal = 12.dp, vertical = 72.dp), text, ways)
 }
 
 @Composable
@@ -437,10 +418,17 @@ fun SchiftaField(
     secret: Boolean = false,
 ) {
     val c = Schifta.colors
+    val touch = remember { MutableInteractionSource() }
+    val writing by touch.collectIsFocusedAsState()
+    // Beim Schreiben hebt sich das Feld hell mit einem weichen Schatten ab, nie mit einem blauen Rahmen (Stefan, 31.12.2026, 22:50).
+    val lift by animateDpAsState(if (writing) 9.dp else 0.dp, label = "feld")
+    val shape = RoundedCornerShape(20.dp)
+    val bright = if (c.isDark) Color(0xFF2C3036) else Color.White
     TextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier.fillMaxWidth(),
+        interactionSource = touch,
+        modifier = modifier.fillMaxWidth().shadow(lift, shape, clip = false, ambientColor = Color.Black.copy(alpha = 0.35f), spotColor = Color.Black.copy(alpha = 0.35f)),
         enabled = enabled,
         placeholder = { Text(label, style = MaterialTheme.typography.bodyLarge, color = c.faint) },
         textStyle = MaterialTheme.typography.bodyLarge,
@@ -451,9 +439,9 @@ fun SchiftaField(
         visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
-        shape = RoundedCornerShape(22.dp),
+        shape = shape,
         colors = TextFieldDefaults.colors(
-            focusedContainerColor = c.fill,
+            focusedContainerColor = bright,
             unfocusedContainerColor = c.fill,
             disabledContainerColor = c.fill,
             focusedIndicatorColor = Color.Transparent,

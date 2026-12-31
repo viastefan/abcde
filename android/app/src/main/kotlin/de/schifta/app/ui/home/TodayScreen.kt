@@ -262,15 +262,11 @@ fun TodayScreen(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> U
         ) {
             HomeHeader(vm, profile, onSettings, onInbox, plus = plus)
             VSpace(18.dp)
-            var dayDone by rememberSaveable { mutableStateOf(false) }
-            ShiftSection(vm, onSpecial = { onArea(Area.SPECIAL) }, onRooms = { onArea(Area.OBJECTS) }, onTasks = onTasks, onPlan = onPlan, onDayDone = { dayDone = it })
+            ShiftSection(vm, onSpecial = { onArea(Area.SPECIAL) }, onRooms = { onArea(Area.OBJECTS) }, onPlan = onPlan)
             AvenBar(onAven, Modifier.padding(top = 10.dp))
             VSpace(28.dp)
-            // Ist alles erledigt, steht die Zahl der offenen Aufgaben schon in der Tageskarte.
-            if (!dayDone) {
-                TasksPeek(vm, isLead = false, onTasks)
-                VSpace(28.dp)
-            }
+            TasksPeek(vm, isLead = false, onTasks)
+            VSpace(28.dp)
             QuickAccess(listOf(Area.ABSENCES, Area.MATERIALS, Area.FORMS, Area.INCIDENTS, Area.COMPLAINTS, Area.DOCUMENTS, Area.OBJECTS, Area.EARNINGS, Area.KEYS, Area.PROGRESS), onArea)
         }
     }
@@ -282,7 +278,7 @@ fun TodayScreen(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> U
  * genutzt („Meine Schicht").
  */
 @Composable
-fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: (() -> Unit)? = null, onRooms: (() -> Unit)? = null, onTasks: () -> Unit = {}, onPlan: (() -> Unit)? = null, onDayDone: (Boolean) -> Unit = {}) {
+fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: (() -> Unit)? = null, onRooms: (() -> Unit)? = null, onPlan: (() -> Unit)? = null) {
     val c = Schifta.colors
     val shifts by vm.shifts.data.collectAsStateWithLifecycle()
     val company by vm.company.data.collectAsStateWithLifecycle()
@@ -339,9 +335,6 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
     // Alles für heute ist erledigt und nichts läuft mehr: dann steht die Zusammenfassung des Tages da.
     val allDone = active == null && planToday.isNotEmpty() && openToday.isEmpty() && picked == null
     val ready = shifts != null && company != null
-    LaunchedEffect(allDone, ready) { if (ready) onDayDone(allDone) }
-    val tasks by vm.tasks.data.collectAsStateWithLifecycle()
-    val openTasks = tasks.orEmpty().count { it.date <= Fmt.dayKey(today) && it.completedAt == null && !it.isComplete }
     // Räume des gezeigten Objekts nach Priorität, für „Zuerst dran" in der Karte.
     val roomsOf by produceState<de.schifta.app.core.RoomsTodaySite?>(null, chosen) { value = chosen?.let { vm.roomsToday(it) } }
     // Entfernung zum gewählten Objekt: ein Blick je Öffnen der App, nur mit erteilter Erlaubnis (es wird nie gefragt),
@@ -407,7 +400,7 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
     } else {
         SoftCard(Modifier.animateContentSize(), padding = PaddingValues(if (allDone || active != null) 0.dp else 9.dp)) {
             when {
-                allDone -> DayDoneCard(doneToday, openTasks, onTasks, onPlace = if (siteNames.isNotEmpty()) ({ pick = true }) else null)
+                allDone -> DayDoneCard(doneToday)
                 active != null -> ActiveCard(
                     shift = active,
                     busy = busy,
@@ -452,6 +445,11 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
                     day = true,
                 )
             }
+        }
+        // Der nächste Einsatz nach heute steht grau unter dem Container: Tag, Objekt, Uhrzeit (Stefan, 31.12.2026, 23:10). Tasten kommen dort nie hin.
+        schedule.orEmpty().filter { it.date > Fmt.dayKey(today) }.minByOrNull { it.date + it.startTime }?.let { e ->
+            VSpace(8.dp)
+            PlanCard(e, plate = c.ink.copy(alpha = 0.045f), day = true)
         }
     }
 
@@ -585,7 +583,7 @@ private fun dayMinutes(hm: String?): Int? = hm?.split(":")?.mapNotNull { it.toIn
 
 /**
  * „Schicht beenden": Zeit, Zustand und Notiz (beides freiwillig). Endet die Schicht viel früher als geplant (weniger als die Hälfte), fragt
- * das Fenster in der Mitte wie auf dem iPhone kurz nach dem Grund, er geht als `earlyReason` mit.
+ * das Fenster in der Mitte wie auf dem iPhone kurz nach dem Grund (freiwillig), er geht als `earlyReason` mit.
  */
 @Composable
 internal fun StopDialog(shift: Shift, planned: Int?, onDismiss: () -> Unit, onConfirm: (String?, String?, String?) -> Unit) {
@@ -593,13 +591,13 @@ internal fun StopDialog(shift: Shift, planned: Int?, onDismiss: () -> Unit, onCo
     var condition by rememberSaveable { mutableStateOf<String?>(null) }
     var note by rememberSaveable { mutableStateOf("") }
     var reason by rememberSaveable { mutableStateOf<String?>(null) }
-    var missing by rememberSaveable { mutableStateOf(false) }
     // Beim Öffnen festgehalten, damit die Frage nicht mitten im Lesen verschwindet.
     val worked = rememberSaveable { shift.netMs() }
     val early = planned != null && worked / 60_000.0 < planned / 2.0
     CenterDialog(
         onDismiss = onDismiss, action = stringResource(R.string.end_now), tone = StopRed,
-        onAction = { if (early && reason == null) missing = true else onConfirm(condition, note.trim().ifBlank { null }, reason.takeIf { early }) },
+        // Der Grund ist freiwillig: „Jetzt beenden" beendet immer beim ersten Tipp (Stefan, 31.12.2026, 23:09).
+        onAction = { onConfirm(condition, note.trim().ifBlank { null }, reason.takeIf { early }) },
     ) {
         DialogHead(shift.label.orEmpty().trim(), stringResource(if (early) R.string.end_early_title else R.string.end_shift_title), shift.label.orEmpty().trim())
         Text(
@@ -615,11 +613,10 @@ internal fun StopDialog(shift: Shift, planned: Int?, onDismiss: () -> Unit, onCo
         }
         if (early) {
             VSpace(18.dp)
-            if (missing) Text(stringResource(R.string.end_why_missing), style = MaterialTheme.typography.titleSmall, color = c.danger, modifier = Modifier.padding(bottom = 8.dp))
             DialogChoice(
                 listOf("fertig" to stringResource(R.string.end_why_done), "abgebrochen" to stringResource(R.string.end_why_stopped), "abgeloest" to stringResource(R.string.end_why_relieved), "anderes" to stringResource(R.string.end_why_other)),
                 reason, columns = 2,
-            ) { reason = it; missing = false }
+            ) { reason = if (reason == it) null else it }
         }
         VSpace(18.dp)
         // Werte wie im Web (`CONDITIONS`): leicht · normal · stark. Die Angabe ist freiwillig.

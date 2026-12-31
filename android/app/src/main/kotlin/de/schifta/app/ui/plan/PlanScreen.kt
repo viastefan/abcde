@@ -51,6 +51,8 @@ import androidx.compose.ui.unit.dp
 import de.schifta.app.R
 import de.schifta.app.core.Fmt
 import de.schifta.app.ui.MainViewModel
+import de.schifta.app.ui.components.LocalNello
+import de.schifta.app.ui.components.NelloWay
 import de.schifta.app.ui.components.EmptyState
 import de.schifta.app.ui.components.ResourceList
 import de.schifta.app.ui.components.SectionTitle
@@ -152,7 +154,9 @@ fun PlanScreen(vm: MainViewModel, isLead: Boolean = false, onPlanning: (() -> Un
             val upcoming = all.filter { it.date >= todayKey }.sortedWith(compareBy({ it.date }, { it.startTime }))
             if (upcoming.isEmpty()) {
                 item(key = "empty") {
-                    EmptyState(stringResource(R.string.plan_empty_title), text = stringResource(R.string.plan_empty_text), icon = R.drawable.i3d_kalender, say = listOf(stringResource(R.string.say_plan)))
+                    val nello = LocalNello.current
+                    val ask = stringResource(R.string.say_plan)
+                    EmptyState(stringResource(R.string.plan_empty_title), text = stringResource(R.string.plan_empty_text), ways = listOfNotNull(nello?.let { open -> NelloWay(ask) { open(ask) } }))
                 }
             }
             upcoming.groupBy { it.date }.forEach { (key, entries) ->

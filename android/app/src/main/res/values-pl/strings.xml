@@ -272,7 +272,7 @@
     <string name="reply_to">Odpowiedź do: %1$s</string>
     <string name="reply_self">Odpowiedź sobie</string>
     <string name="reply_cancel">Anuluj odpowiedź</string>
-    <string name="you">Ty</string>
+    <string name="you">Ja</string>
     <string name="voice_record">Nagraj wiadomość głosową</string>
     <string name="voice_message">Wiadomość głosowa</string>
     <string name="voice_on">Nagrywanie</string>
@@ -660,7 +660,7 @@
     <string name="far_t_go">Możesz zacząć.</string>
     <string name="far_t_wait">Kierownik to sprawdza.</string>
     <string name="far_ask">Co się dzieje?</string>
-    <string name="far_you">Ty</string>
+    <string name="far_you">Ja</string>
     <string name="far_lead">Twój kierownik</string>
     <string name="far_change">Zmień</string>
     <string name="far_a_way">Jestem jeszcze w drodze</string>
@@ -1087,4 +1087,7 @@
     <string name="say_site">Dodaj obiekt Gabinet Sommer</string>
     <string name="land_by_n">Na przykład Norymberga, Fürth, Erlangen</string>
     <string name="land_by_a">Ze Świętem Pokoju 8 sierpnia</string>
+    <string name="way_task">Dodaj zadanie</string>
+    <string name="way_stock">Zgłoś materiał</string>
+    <string name="way_nello">Utwórz z Nello</string>
 </resources>

@@ -272,7 +272,7 @@
     <string name="reply_to">Ответ для: %1$s</string>
     <string name="reply_self">Ответ себе</string>
     <string name="reply_cancel">Отменить ответ</string>
-    <string name="you">Ты</string>
+    <string name="you">Я</string>
     <string name="voice_record">Записать голосовое сообщение</string>
     <string name="voice_message">Голосовое сообщение</string>
     <string name="voice_on">Идёт запись</string>
@@ -661,7 +661,7 @@
     <string name="far_t_go">Можно начинать.</string>
     <string name="far_t_wait">Руководитель смотрит.</string>
     <string name="far_ask">Что случилось?</string>
-    <string name="far_you">Ты</string>
+    <string name="far_you">Я</string>
     <string name="far_lead">Твой руководитель</string>
     <string name="far_change">Изменить</string>
     <string name="far_a_way">Я ещё в пути</string>
@@ -1088,4 +1088,7 @@
     <string name="say_site">Добавь объект «Клиника Зоммер»</string>
     <string name="land_by_n">Например, Нюрнберг, Фюрт, Эрланген</string>
     <string name="land_by_a">С Праздником мира 8 августа</string>
+    <string name="way_task">Создать задачу</string>
+    <string name="way_stock">Сообщить о материалах</string>
+    <string name="way_nello">Создать с Nello</string>
 </resources>

@@ -147,7 +147,6 @@ fun ChatListScreen(vm: MainViewModel, isLead: Boolean, onChat: (String) -> Unit,
                     EmptyState(
                         stringResource(R.string.chat_empty_title),
                         text = stringResource(if (overview.company == null) R.string.chat_no_company else R.string.chat_empty_text),
-                        icon = R.drawable.i3d_chat,
                     )
                 }
             }
@@ -393,7 +392,7 @@ fun ChatThreadPage(vm: MainViewModel, email: String, myEmail: String, onClose: (
             when {
                 current == null && failed -> EmptyState(stringResource(R.string.error_generic))
                 current == null -> LoadingBox()
-                messages.isEmpty() -> EmptyState(stringResource(R.string.chat_start_title), text = if (room) null else stringResource(R.string.chat_start_text), icon = R.drawable.i3d_chat)
+                messages.isEmpty() -> EmptyState(stringResource(R.string.chat_start_title), text = if (room) null else stringResource(R.string.chat_start_text))
                 else -> LazyColumn(
                     state = listState,
                     reverseLayout = true,
@@ -671,7 +670,6 @@ fun AnnouncementsPage(vm: MainViewModel, onClose: () -> Unit) {
                         EmptyState(
                             stringResource(if (ann.lead) R.string.ann_empty_title else R.string.ann_empty),
                             text = if (ann.lead) stringResource(R.string.ann_empty_lead) else null,
-                            icon = R.drawable.i3d_chat,
                         )
                     }
                 }

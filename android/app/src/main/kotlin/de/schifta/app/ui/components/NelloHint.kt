@@ -44,7 +44,7 @@ val LocalNello = staticCompositionLocalOf<((String) -> Unit)?> { null }
 
 /**
  * Eine schmale Kapsel in einer Zeile: Nello, „Sag" und ein Beispiel, das ab und zu wechselt (Stefan, 31.12.2026, 16:43: „überall bei diesen
- * leeren Seiten besser einbauen, cleaner"). Auf leeren Seiten steht sie direkt unter dem Satz (`EmptyState(say = …)`). Vorbild iPhone, AvenGate.swift.
+ * leeren Seiten besser einbauen, cleaner"). Leere Seiten haben stattdessen `NelloEmpty`. Vorbild iPhone, AvenGate.swift.
  */
 @Composable
 fun NelloHint(say: List<String>, modifier: Modifier = Modifier) {
