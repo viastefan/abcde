@@ -211,6 +211,18 @@ step("Ohne Wahl geht es an den Inhaber", r.status === 201 && r.data.agreement.co
 r = await post("lena", "/api/agreements", { title: "Mein Wunsch", text: "Ich möchte künftig zwanzig Stunden arbeiten.", to: zoe });
 step("An eine Kollegin geht es nicht", r.status === 400, r.data.error);
 
+// ── Zweiter Arbeitgeber (Profil, „Arbeitgeber")
+const andere = (await get("fremd", "/api/company")).data.company.inviteCode;
+r = await post("zoe", "/api/company", { action: "join", code: "FALSCH1" });
+step("Falscher Firmen-Code: Satz statt Stille", r.status === 404 && r.data.error, r.data.error);
+r = await post("zoe", "/api/company", { action: "join", code: andere });
+step("Zweiter Firma beitreten", r.status === 200, r.data.error || "");
+r = await get("zoe", "/api/employers");
+step("Beide Firmen stehen im Profil", r.data.employers?.length === 2, r.data.employers?.map((e) => `${e.name}:${e.role}:${e.active}`).join(" "));
+const erste = r.data.employers?.find((e) => !e.active);
+r = await post("zoe", "/api/employers", { id: erste?.id });
+step("Wechseln", r.status === 200 && r.data.employers.find((e) => e.active)?.id === erste?.id);
+
 // ── Zugang beenden
 r = await post("chef", "/api/company", { action: "member.impact", email: lena });
 step("Vorschau vor dem Ende", r.status === 200 && r.data.impact.entries === 0, JSON.stringify(r.data));
