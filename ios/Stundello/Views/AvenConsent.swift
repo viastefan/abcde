@@ -202,8 +202,8 @@ struct NelloModelPage: View {
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 4).padding(.bottom, 40)
         }
         .pageBackground()
-        .navigationTitle(T("Nello und Sprachmodell"))
-        .headBack()
+        // Derselbe Titel wie auf jeder Unterseite (Stefan, 31.12.2026, 03:51), nicht der kleine mittige des Systems.
+        .pageTitle(T("Nello und Sprachmodell"))
     }
 
     private func never(_ symbol: String, _ title: String) -> some View {
