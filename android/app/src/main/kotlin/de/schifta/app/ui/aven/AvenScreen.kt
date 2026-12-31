@@ -158,6 +158,8 @@ fun AvenScreen(vm: MainViewModel, isLead: Boolean, isClient: Boolean, onTasks: (
     val faces = remember(team) { team?.members.orEmpty().associate { it.email.lowercase() to it.avatarUrl } }
     val sites = remember(team) { team?.company?.sites.orEmpty().map { it.name }.filter { it.isNotBlank() } }
     val tarif = team?.company?.tarif ?: status?.plan?.tarif
+    val offered by vm.avenDraft.collectAsStateWithLifecycle()
+    LaunchedEffect(offered) { offered?.let { draft = it; vm.suggest(null) } }
     LaunchedEffect(Unit) {
         vm.openAven()
         if (team == null) vm.company.refresh()

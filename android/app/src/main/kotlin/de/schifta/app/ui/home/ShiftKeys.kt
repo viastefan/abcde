@@ -35,11 +35,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -59,6 +62,7 @@ import de.schifta.app.core.ServerClock
 import de.schifta.app.core.Shift
 import de.schifta.app.ui.components.PauseGlyph
 import de.schifta.app.ui.components.StopGlyph
+import de.schifta.app.ui.components.StopRed
 import de.schifta.app.ui.components.isCalm
 import de.schifta.app.ui.theme.LiveGreen
 import de.schifta.app.ui.theme.Schifta
@@ -78,6 +82,29 @@ private val DeepBlue = Color(0xFF1F7AF0)
 /** Grund der einen blauen Taste: eine ruhige, glatte Fläche, kein Verlauf und kein Lichtfleck (Stefan, 30.12.2026, 20:47: „das Blau sieht auch Kacke aus"). */
 @Composable
 fun Modifier.startGround(shape: Shape): Modifier = clip(shape).background(Schifta.colors.buttonBg)
+
+/** Ein Licht, das langsam um die Starttaste läuft: „bereit" (wie `RunLine` auf dem iPhone). Läuft die Schicht, trägt nur die Karte einen Rand. */
+@Composable
+private fun Modifier.runLine(tone: Color, radius: Dp): Modifier {
+    val calm = isCalm()
+    val run = rememberInfiniteTransition(label = "licht")
+    val turn by run.animateFloat(0f, 1f, infiniteRepeatable(tween(5_000, easing = LinearEasing)), label = "lauf")
+    return drawWithContent {
+        drawContent()
+        val shift = if (calm) 0.1f else turn
+        // Zwei helle Stellen gegenüber, dazwischen fast nichts.
+        val colors = List(25) { i ->
+            val at = (((i / 24f) - shift) % 1f + 1f) % 1f
+            val glow = maxOf(1f - kotlin.math.abs(at - 0.2f) / 0.25f, 0.85f * (1f - kotlin.math.abs(at - 0.75f) / 0.22f), 0f)
+            tone.copy(alpha = 0.1f + 0.9f * glow)
+        }
+        val wide = 2.5.dp.toPx()
+        drawRoundRect(
+            Brush.sweepGradient(colors, center), topLeft = Offset(wide / 2, wide / 2), size = Size(size.width - wide, size.height - wide),
+            cornerRadius = CornerRadius(radius.toPx() - wide / 2), style = Stroke(wide),
+        )
+    }
+}
 
 /** Datums-Kachel: klein der Wochentag, darunter groß der Tag. In der Schichtkarte und in „Als Nächstes" dieselbe. */
 @Composable
@@ -117,12 +144,13 @@ fun briefSpan(minutes: Int): String =
 
 /** Uhr, die jede Sekunde weitergeht. */
 @Composable
-private fun tick(key: Any?): Long {
+internal fun tick(key: Any?): Long {
     var now by remember { mutableLongStateOf(ServerClock.now()) }
     LaunchedEffect(key) {
         while (true) {
             now = ServerClock.now()
-            delay(1000)
+            // Genau auf die volle Sekunde: die Uhr in der Taste soll stimmen.
+            delay(1000 - now % 1000)
         }
     }
     return now
@@ -131,7 +159,10 @@ private fun tick(key: Any?): Long {
 /** Vor der Schicht: links der Tag, daneben „Schicht starten", darunter leise, was gerade zählt. */
 @Composable
 fun StartKey(entry: ScheduleEntry?, busy: Boolean, onStart: () -> Unit) {
+    val c = Schifta.colors
     val now = tick(entry?.id)
+    val at = java.time.Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault())
+    val clock = hourMinute(at.hour, at.minute)
     val day = entry?.let { Fmt.parseDay(it.date) } ?: Fmt.today()
     val title = stringResource(R.string.start_shift)
     val begin = remember(entry?.id, entry?.date, entry?.startTime) {
@@ -146,24 +177,36 @@ fun StartKey(entry: ScheduleEntry?, busy: Boolean, onStart: () -> Unit) {
         else -> ""
     }
     Row(
-        Modifier.fillMaxWidth().startGround(RoundedCornerShape(24.dp)).clickable(enabled = !busy, role = Role.Button, onClick = onStart)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.fill).runLine(c.buttonBg, 24.dp).clickable(enabled = !busy, role = Role.Button, onClick = onStart)
             .clearAndSetSemantics {
                 contentDescription = title
-                if (sub.isNotEmpty()) stateDescription = sub
+                stateDescription = if (sub.isEmpty()) clock else "$clock, $sub"
                 role = Role.Button
                 onClick(title) { onStart(); true }
             }
-            .heightIn(min = 66.dp).padding(start = 8.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+            .heightIn(min = 66.dp).padding(8.dp).padding(end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        DayTile(day, ground = Color.White, onBlue = true)
+        DayTile(day, ground = if (c.isDark) Color(0xFF22252A) else Color.White)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, lineHeight = 23.sp), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"), color = Color.White.copy(alpha = 0.9f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, lineHeight = 23.sp), color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"), color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        if (busy) CircularProgressIndicator(Modifier.size(24.dp), color = Color.White, strokeWidth = 2.5.dp)
-        else Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(32.dp))
+        // Die Kapsel sagt, was der Tipp tut: Start um genau diese Uhrzeit (Stefan, 31.12.2026, 18:20). Der Doppelpunkt atmet im Sekundentakt.
+        Row(
+            Modifier.clip(CircleShape).background(if (c.isDark) Color(0xFF22252A) else Color.White).heightIn(min = 42.dp).padding(start = 9.dp, end = 14.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            if (busy) CircularProgressIndicator(Modifier.padding(horizontal = 2.dp).size(18.dp), color = c.buttonBg, strokeWidth = 2.dp)
+            else Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = c.buttonBg, modifier = Modifier.size(22.dp))
+            val digits = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum")
+            Row {
+                Text(two(at.hour), style = digits, color = c.ink, maxLines = 1)
+                Text(":", style = digits, color = c.ink.copy(alpha = if (at.second % 2 == 0) 1f else 0.4f), maxLines = 1)
+                Text(two(at.minute), style = digits, color = c.ink, maxLines = 1)
+            }
+        }
     }
 }
 
@@ -200,7 +243,7 @@ fun RunningKeys(shift: Shift, busy: Boolean, onPause: () -> Unit, onResume: () -
                 LiveBars(LiveGreen)
                 Spacer(Modifier.width(11.dp))
                 KeyClock(Fmt.clock(shift.netMs(now)), since, c.ink, Modifier.weight(1f))
-                KeyCap(stop, if (c.isDark) Color(0xFF22252A) else Color.White, c.ink, busy)
+                KeyCap(stop, StopRed, Color.White, busy)
             }
         }
     } else {
@@ -227,13 +270,13 @@ fun RunningKeys(shift: Shift, busy: Boolean, onPause: () -> Unit, onResume: () -
             }
             // Klar getrennt: oben geht es weiter, hier ist Schluss.
             Row(
-                Modifier.fillMaxWidth().clip(CircleShape).background(c.fill).clickable(enabled = !busy, role = Role.Button, onClick = onStop).heightIn(min = 50.dp).padding(horizontal = 20.dp),
+                Modifier.fillMaxWidth().clip(CircleShape).background(StopRed).clickable(enabled = !busy, role = Role.Button, onClick = onStop).heightIn(min = 50.dp).padding(horizontal = 20.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                StopGlyph(c.ink, size = 15.dp)
+                StopGlyph(Color.White, size = 15.dp)
                 Spacer(Modifier.width(10.dp))
-                Text(stop, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 1, modifier = Modifier.weight(1f))
-                Text(briefSpan((shift.netMs(now) / 60_000L).toInt()), style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), color = c.soft, maxLines = 1)
+                Text(stop, style = MaterialTheme.typography.titleMedium, color = Color.White, maxLines = 1, modifier = Modifier.weight(1f))
+                Text(briefSpan((shift.netMs(now) / 60_000L).toInt()), style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), color = Color.White.copy(alpha = 0.85f), maxLines = 1)
             }
         }
     }

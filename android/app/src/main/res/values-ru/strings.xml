@@ -1081,4 +1081,12 @@
         <item quantity="many">Осталось вопросов: %d</item>
         <item quantity="other">Осталось вопросов: %d</item>
     </plurals>
+    <string name="start_now">Начать сейчас</string>
+    <string name="start_runs">Твоё время идёт с этого момента.</string>
+    <string name="nello_say_word">Скажи</string>
+    <string name="nello_ask_word">Спроси</string>
+    <string name="say_task_1">Завтра помыть окна</string>
+    <string name="say_task_2">Пополнить мешки для мусора</string>
+    <string name="say_plan">Когда я снова работаю?</string>
+    <string name="say_site">Добавь объект «Праксис Зоммер»</string>
 </resources>

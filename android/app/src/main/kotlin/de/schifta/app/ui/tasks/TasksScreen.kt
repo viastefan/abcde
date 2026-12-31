@@ -94,7 +94,7 @@ fun TasksScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false) {
 
         if (today.isEmpty() && earlier.isEmpty() && upcoming.isEmpty()) {
             item(key = "empty") {
-                EmptyState(stringResource(R.string.tasks_empty_title), text = stringResource(R.string.tasks_empty_text), icon = R.drawable.i3d_aufgaben)
+                EmptyState(stringResource(R.string.tasks_empty_title), text = if (isLead) null else stringResource(R.string.tasks_empty_text), icon = R.drawable.i3d_aufgaben, say = listOf(stringResource(R.string.say_task_1), stringResource(R.string.say_task_2)))
             }
         }
         if (today.isNotEmpty()) {

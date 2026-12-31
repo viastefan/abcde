@@ -94,6 +94,7 @@ import de.schifta.app.ui.aven.ConnectScreen
 import de.schifta.app.ui.chat.AnnouncementsPage
 import de.schifta.app.ui.chat.ChatListScreen
 import de.schifta.app.ui.chat.ChatThreadPage
+import de.schifta.app.ui.components.LocalNello
 import de.schifta.app.ui.components.LocalProfileDoor
 import de.schifta.app.ui.components.Page
 import de.schifta.app.ui.components.PersonSheet
@@ -249,7 +250,8 @@ private fun SignedIn(vm: MainViewModel, profile: ProfileResponse, demo: Boolean)
             if (mail.equals(me.email, ignoreCase = true)) { mine = true } else { person = Triple(mail, name, photo) }
         }
     }
-    CompositionLocalProvider(LocalSites provides remember(looks) { SiteLooks(looks.orEmpty()) }, LocalProfileDoor provides (if (me.isClient) null else door)) {
+    val say: (String) -> Unit = remember(nav) { { text -> vm.suggest(text); nav.navigate(Routes.AVEN) { launchSingleTop = true } } }
+    CompositionLocalProvider(LocalSites provides remember(looks) { SiteLooks(looks.orEmpty()) }, LocalProfileDoor provides (if (me.isClient) null else door), LocalNello provides (if (me.isClient) null else say)) {
         Pages(vm, profile, demo, nav, me, close, go)
     }
     person?.let { (mail, name, photo) -> PersonSheet(vm, mail, name, photo, onChat = { go(Routes.chat(mail)) }) { person = null } }

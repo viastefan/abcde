@@ -1063,4 +1063,12 @@
         <item quantity="one">%d Frage frei</item>
         <item quantity="other">%d Fragen frei</item>
     </plurals>
+    <string name="start_now">Jetzt starten</string>
+    <string name="start_runs">Deine Zeit läuft ab jetzt.</string>
+    <string name="nello_say_word">Sag</string>
+    <string name="nello_ask_word">Frag</string>
+    <string name="say_task_1">Fenster putzen morgen</string>
+    <string name="say_task_2">Müllbeutel nachfüllen</string>
+    <string name="say_plan">Wann arbeite ich wieder?</string>
+    <string name="say_site">Leg das Objekt Praxis Sommer an</string>
 </resources>

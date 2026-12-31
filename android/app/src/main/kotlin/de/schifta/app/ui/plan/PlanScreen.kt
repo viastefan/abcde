@@ -152,7 +152,7 @@ fun PlanScreen(vm: MainViewModel, isLead: Boolean = false, onPlanning: (() -> Un
             val upcoming = all.filter { it.date >= todayKey }.sortedWith(compareBy({ it.date }, { it.startTime }))
             if (upcoming.isEmpty()) {
                 item(key = "empty") {
-                    EmptyState(stringResource(R.string.plan_empty_title), text = stringResource(R.string.plan_empty_text), icon = R.drawable.i3d_kalender)
+                    EmptyState(stringResource(R.string.plan_empty_title), text = stringResource(R.string.plan_empty_text), icon = R.drawable.i3d_kalender, say = listOf(stringResource(R.string.say_plan)))
                 }
             }
             upcoming.groupBy { it.date }.forEach { (key, entries) ->

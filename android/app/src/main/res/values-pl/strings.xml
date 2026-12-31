@@ -1080,4 +1080,12 @@
         <item quantity="many">Zostały pytania: %d</item>
         <item quantity="other">Zostały pytania: %d</item>
     </plurals>
+    <string name="start_now">Zacznij teraz</string>
+    <string name="start_runs">Twój czas liczy się od teraz.</string>
+    <string name="nello_say_word">Powiedz</string>
+    <string name="nello_ask_word">Zapytaj</string>
+    <string name="say_task_1">Jutro umyj okna</string>
+    <string name="say_task_2">Uzupełnij worki na śmieci</string>
+    <string name="say_plan">Kiedy znów pracuję?</string>
+    <string name="say_site">Dodaj obiekt Gabinet Sommer</string>
 </resources>

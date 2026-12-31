@@ -106,18 +106,16 @@ fun NelloShiftCard(vm: MainViewModel, wish: ShiftWish) {
         }
     }
 
-    if (asking && site != null) AlertDialog(
-        onDismissRequest = { asking = false }, containerColor = Schifta.colors.card,
-        title = { Text(stringResource(R.string.start_confirm_title), color = Schifta.colors.ink) },
-        text = { Text(stringResource(R.string.start_confirm_message, site), color = Schifta.colors.soft) },
-        confirmButton = {
-            TextKey(stringResource(R.string.start_confirm_go), {
-                asking = false
-                gate.runForStart(required = company?.company?.mustLocate == true, blocked = { blocked = true }) { withLocation -> vm.startShift(site, withLocation) }
-            }, color = Schifta.colors.accent)
-        },
-        dismissButton = { TextKey(stringResource(R.string.cancel), { asking = false }) },
-    )
+    if (asking && site != null) {
+        val plan = today.firstOrNull { it.place.equals(site, ignoreCase = true) }
+        de.schifta.app.ui.home.StartSheet(
+            site = site, planned = plan?.let { e -> listOfNotNull(e.startTime, e.endTime?.takeIf { it.isNotBlank() }).joinToString(" – ") }, away = null,
+            onDismiss = { asking = false },
+        ) {
+            asking = false
+            gate.runForStart(required = company?.company?.mustLocate == true, blocked = { blocked = true }) { withLocation -> vm.startShift(site, withLocation) }
+        }
+    }
     // Standort-Pflicht der Firma nicht erfüllt: Hinweis mit Weg in die Einstellungen der App, wie auf „Heute".
     if (blocked) {
         val context = LocalContext.current
@@ -189,21 +187,21 @@ private fun Running(s: Shift, busy: Boolean, endFirst: Boolean, onPause: () -> U
             Key(stringResource(if (s.isPaused) R.string.resume else R.string.pause), !endFirst, busy, Modifier.weight(1f), onPause) {
                 if (s.isPaused) Icon(painterResource(R.drawable.ic_go), contentDescription = null, tint = c.ink, modifier = Modifier.size(18.dp)) else PauseGlyph(c.ink, size = 16.dp)
             }
-            Key(stringResource(R.string.end_shift), endFirst, busy, Modifier.weight(1f), onStop) { StopGlyph(c.ink, size = 14.dp) }
+            Key(stringResource(R.string.end_shift), true, busy, Modifier.weight(1f), onStop, stops = true) { StopGlyph(Color.White, size = 14.dp) }
         }
     }
 }
 
 /** Zwei gleich breite, ruhige Tasten; die naheliegende ist leise getönt. */
 @Composable
-private fun Key(text: String, main: Boolean, busy: Boolean, modifier: Modifier, onClick: () -> Unit, mark: @Composable () -> Unit) {
+private fun Key(text: String, main: Boolean, busy: Boolean, modifier: Modifier, onClick: () -> Unit, stops: Boolean = false, mark: @Composable () -> Unit) {
     val c = Schifta.colors
     Row(
-        modifier.clip(CircleShape).background(if (main) c.buttonBg.copy(alpha = 0.16f) else c.fill).clickable(enabled = !busy, role = Role.Button, onClick = onClick).heightIn(min = 46.dp).padding(horizontal = 14.dp),
+        modifier.clip(CircleShape).background(if (stops) de.schifta.app.ui.components.StopRed else if (main) c.buttonBg.copy(alpha = 0.16f) else c.fill).clickable(enabled = !busy, role = Role.Button, onClick = onClick).heightIn(min = 46.dp).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp, Alignment.CenterHorizontally),
     ) {
         if (busy && main) CircularProgressIndicator(Modifier.size(18.dp), color = c.ink, strokeWidth = 2.dp) else mark()
-        Text(text, style = MaterialTheme.typography.titleMedium, color = c.ink, maxLines = 1)
+        Text(text, style = MaterialTheme.typography.titleMedium, color = if (stops) Color.White else c.ink, maxLines = 1)
     }
 }
 

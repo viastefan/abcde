@@ -346,6 +346,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** „Anderes Objekt wählen" im Blatt „Nicht am Objekt": „Heute" öffnet dann die Auswahl. */
     val siteAsk: StateFlow<Boolean> = _siteAsk.asStateFlow()
     fun askSite(on: Boolean) { _siteAsk.value = on }
+    private val _avenDraft = MutableStateFlow<String?>(null)
+    /** Beispielsatz von einer Seite: er steht im Feld bereit, geschickt wird erst mit dem Tipp des Nutzers. */
+    val avenDraft: StateFlow<String?> = _avenDraft.asStateFlow()
+    fun suggest(text: String?) { _avenDraft.value = text }
+
     private val _tabWanted = MutableStateFlow<String?>(null)
     /** Reiter, der aufgehen soll, etwa aus einer Nachricht. */
     val tabWanted: StateFlow<String?> = _tabWanted.asStateFlow()
@@ -694,9 +699,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // ── Start, Pause, Ende, auch ohne Netz (ShiftQueue.kt) ──────────────
-
-    /** Adresse des angemeldeten Kontos, sonst leer. */
-    val myEmail: String get() = (_session.value as? SessionState.SignedIn)?.profile?.me?.email.orEmpty()
 
     val leads: Boolean get() = (_session.value as? SessionState.SignedIn)?.profile?.me?.isLead == true
 

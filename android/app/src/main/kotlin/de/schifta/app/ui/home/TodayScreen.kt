@@ -516,25 +516,19 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
     }
 
     askStart?.let { site ->
-        AlertDialog(
-            onDismissRequest = { askStart = null },
-            title = { Text(stringResource(R.string.start_confirm_title)) },
-            text = {
-                // Wer weit weg steht, liest es schon in der Frage.
-                val far = distanceM?.takeIf { it > 300 && chosenSite?.name?.trim().equals(site.trim(), ignoreCase = true) }
-                Text(stringResource(R.string.start_confirm_message, site) + (far?.let { " " + stringResource(R.string.start_away, farText(it)) } ?: ""))
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    askStart = null
-                    gate.runForStart(
-                        required = company?.company?.mustLocate == true,
-                        blocked = { locationBlocked = true },
-                    ) { withLocation -> vm.startShift(site, withLocation) }
-                }) { Text(stringResource(R.string.start_confirm_go)) }
-            },
-            dismissButton = { TextButton(onClick = { askStart = null }) { Text(stringResource(R.string.cancel)) } },
-        )
+        // Wer weit weg steht, liest es schon in der Frage.
+        val far = distanceM?.takeIf { it > 300 && chosenSite?.name?.trim().equals(site.trim(), ignoreCase = true) }
+        val plan = schedule.orEmpty().firstOrNull { it.date == Fmt.dayKey(Fmt.today()) && it.place.trim().equals(site.trim(), ignoreCase = true) }
+        StartSheet(
+            site = site, planned = plan?.let { e -> listOfNotNull(e.startTime, e.endTime?.takeIf { it.isNotBlank() }).joinToString(" – ") }, away = far?.let { farText(it) },
+            onDismiss = { askStart = null },
+        ) {
+            askStart = null
+            gate.runForStart(
+                required = company?.company?.mustLocate == true,
+                blocked = { locationBlocked = true },
+            ) { withLocation -> vm.startShift(site, withLocation) }
+        }
     }
 
     if (stopSheet && active != null) {
@@ -642,6 +636,6 @@ internal fun StopSheet(shift: Shift, planned: Int?, onDismiss: () -> Unit, onCon
         PrimaryButton(stringResource(R.string.end_now), {
             if (early && reason == null) missing = true
             else onConfirm(condition, note.trim().ifBlank { null }, reason.takeIf { early })
-        })
+        }, stops = true)
     }
 }

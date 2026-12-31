@@ -106,6 +106,8 @@ fun PrimaryButton(
     enabled: Boolean = true,
     loading: Boolean = false,
     danger: Boolean = false,
+    /** Schicht beenden: immer dasselbe volle Rot mit weißer Schrift (Stefan, 31.12.2026, 18:28). */
+    stops: Boolean = false,
 ) {
     val c = Schifta.colors
     Button(
@@ -114,8 +116,8 @@ fun PrimaryButton(
         modifier = modifier.fillMaxWidth().heightIn(min = 50.dp),
         shape = CircleShape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = if (danger) c.danger else c.buttonBg,
-            contentColor = if (danger) c.paper else c.buttonFg,
+            containerColor = if (stops) StopRed else if (danger) c.danger else c.buttonBg,
+            contentColor = if (stops) Color.White else if (danger) c.paper else c.buttonFg,
             disabledContainerColor = c.fill,
             disabledContentColor = c.faint,
         ),
@@ -129,6 +131,9 @@ fun PrimaryButton(
         }
     }
 }
+
+/** „Beenden", auf Hell wie auf Schwarz. */
+val StopRed = Color(0xFFE0342A)
 
 /** Ruhige zweite Taste: Fläche statt Rahmen. */
 @Composable
@@ -379,7 +384,7 @@ fun RowGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
 }
 
 @Composable
-fun EmptyState(title: String, modifier: Modifier = Modifier, text: String? = null, @DrawableRes icon: Int = R.drawable.i3d_glocke) {
+fun EmptyState(title: String, modifier: Modifier = Modifier, text: String? = null, @DrawableRes icon: Int = R.drawable.i3d_glocke, say: List<String> = emptyList()) {
     val c = Schifta.colors
     Column(
         modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 72.dp),
@@ -402,6 +407,7 @@ fun EmptyState(title: String, modifier: Modifier = Modifier, text: String? = nul
         if (text != null) {
             Text(text, style = MaterialTheme.typography.bodyLarge, color = c.soft, textAlign = TextAlign.Center)
         }
+        if (say.isNotEmpty()) NelloHint(say, Modifier.padding(top = 19.dp))
     }
 }
 

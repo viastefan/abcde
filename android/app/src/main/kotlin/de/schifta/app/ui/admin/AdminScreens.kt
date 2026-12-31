@@ -376,7 +376,7 @@ fun SitesScreen(vm: MainViewModel, myEmail: String, plus: @Composable () -> Unit
         val sites = data.company?.sites.orEmpty().filter { it.name.isNotBlank() }.sortedBy { it.name.lowercase() }
         if (sites.isEmpty()) {
             item(key = "empty") {
-                EmptyState(stringResource(R.string.no_site_yet), icon = R.drawable.i3d_objekte)
+                EmptyState(stringResource(R.string.no_site_yet), icon = R.drawable.i3d_objekte, say = listOf(stringResource(R.string.say_site)))
                 PrimaryButton(stringResource(R.string.add_site), onNew)
             }
         }

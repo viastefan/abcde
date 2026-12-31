@@ -1062,4 +1062,12 @@
         <item quantity="one">%d question left</item>
         <item quantity="other">%d questions left</item>
     </plurals>
+    <string name="start_now">Start now</string>
+    <string name="start_runs">Your time starts now.</string>
+    <string name="nello_say_word">Say</string>
+    <string name="nello_ask_word">Ask</string>
+    <string name="say_task_1">Clean the windows tomorrow</string>
+    <string name="say_task_2">Refill bin bags</string>
+    <string name="say_plan">When do I work next?</string>
+    <string name="say_site">Add the site Sommer Practice</string>
 </resources>
