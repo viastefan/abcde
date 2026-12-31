@@ -15,6 +15,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - **`/reinigung` ist halb so lang** (Stefan: „zu viel Inhalt"): Scheibe, drei Karten, vier App-Bilder. Das Haus (`Morgen.tsx`), Büro und Wechsel sind dort raus.
 - **Schichtkarte und Monat** (`grafik.module.css`): Schichtkarte steht ganz im Bild mit gleichem Abstand; ein einzelnes Gesicht steht mittig unter dem Tag.
 - **`/kontakt`:** Felder im Satz haben rechts wieder Luft (Safari ließ den Innenabstand der Messzeile weg), Anliegen am Handy in einer Zeile zum Schieben, neuer Abschnitt „So geht es weiter." mit drei Szenen (`nachher.module.css`).
+- **Falle:** `@property` gilt weltweit, auch aus einer CSS-Datei eines anderen Bausteins. `--auf` war als Zahl angemeldet und machte im Formular den Abstand ungültig (nur im fertigen Build zu sehen). Angemeldete Namen immer eindeutig wählen.
 - **Schluss-Box am Handy** (`abschluss.module.css`): weißes Glas, kleiner, senkrecht mittig, das Foto füllt die ganze Fläche.
 - **Handy-Menü:** Suchfeld 36px, ganz rund, weißes Glas.
 - **Tropfen auf der Startseite** (`Verwandlung.tsx`): Reihum wächst einer groß, kleine Tropfen lösen sich und gehen in ihm auf, die anderen weichen aus. Nie zwei gleiche Fotos.
