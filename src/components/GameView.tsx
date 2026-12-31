@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "./UiStates";
 import { useCallback, useEffect, useState } from "react";
 
 import { WordLoader } from "./Logo";
@@ -101,6 +102,7 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
   const [thanked, setThanked] = useState<Record<string, boolean>>({});
   const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
   const [busy, setBusy] = useState("");
+  const [failed, setFailed] = useState(false);
   const [rTitle, setRTitle] = useState("");
   const [rCost, setRCost] = useState("");
   const [declineId, setDeclineId] = useState<string | null>(null);
@@ -116,6 +118,7 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
       fetch("/api/game/team", { cache: "no-store" }).catch(() => null),
     ]);
     if (meRes?.ok) setMe((await meRes.json()) as MeState);
+    setFailed(!meRes?.ok);
     if (teamRes?.ok) setMates(((await teamRes.json()) as { team: Mate[] }).team || []);
     if (isAdmin) {
       const aRes = await fetch("/api/game/admin", { cache: "no-store" }).catch(() => null);
@@ -146,7 +149,8 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
     return false;
   }
 
-  if (!me) return <WordLoader className="py-16" text="Dein Fortschritt lädt …" />;
+  if (!me && failed) return <EmptyState icon="pokal" title="Dein Fortschritt ist gerade nicht da." sub="Prüf dein Netz und versuch es noch einmal." actionLabel="Noch einmal" onAction={() => { setFailed(false); void load(); }} />;
+  if (!me) return <WordLoader again={() => void load()} className="py-16" text="Dein Fortschritt lädt …" />;
 
   const open = admin?.redemptions.filter((r) => r.status === "angefragt") || [];
   const active = admin?.redemptions.filter((r) => r.status === "aktiv") || [];

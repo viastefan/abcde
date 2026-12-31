@@ -117,7 +117,7 @@ export default function CompanySetupSheet({
   return (
     <Sheet open={open} onClose={close} label={mode === "create" ? "Firma anlegen" : "Einladung nutzen"} onBack={mode === "create" && step > 0 && !done && !fusing ? () => setStep(step - 1) : undefined}>
       {fusing && !done ? (
-        <WordLoader size={30} className="py-20" text={`${name.trim() || "Deine Firma"} wird angelegt`} />
+        <WordLoader geduld size={30} className="py-20" text={`${name.trim() || "Deine Firma"} wird angelegt`} />
       ) : done ? (
         <div className="py-6 text-center">
           <SuccessSeal size={64} />

@@ -138,7 +138,7 @@ export default function ProtocolFeed() {
         </section>
       ))}
       <div ref={end} />
-      {next && <WordLoader />}
+      {next && <WordLoader geduld />}
     </div>
   );
 }

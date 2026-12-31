@@ -120,3 +120,8 @@
 
 - [x] iPhone, alle Seiten hell und 18 dunkle angesehen. Behoben: Fehler ohne Netz sitzen mittig, Hinweis „Deine Wahl ist noch nicht gespeichert“ steht über dem Rad, Beispielsatz im Plan passt in eine Zeile.
 - [x] Android 8 auf kleinem Bildschirm: Nellos Antwort lag unter dem Rand, die Liste rollt jetzt hin. „Kerstin fehlt“ und die Startzeile werden kleiner statt abgeschnitten (`OneLine`).
+- [x] Eingebettete Seiten: Kam nichts an, stand dort „Lege dein erstes Objekt an“ oder „Keine Dokumente“, oder der Ladekreis lief für immer. Jetzt steht mittig „Das hat nicht geklappt“ mit „Noch einmal“ (`NetzWache.tsx`, `netzwache.ts`), jeder Ladekreis hat nach 15 Sekunden einen Ausweg (`Loader.tsx`). Wirkt in den Apps erst, wenn die Website live geht.
+
+## 21:35 (Bild: stundello.com am iPhone, Nello-Abschnitt)
+
+- [ ] **M167** „Die Container sind mir jetzt doch überall zu breit mach die ein wenig kleiner schmaler wieder“

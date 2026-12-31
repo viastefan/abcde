@@ -5548,6 +5548,9 @@ html.has-accent.dark .bg-live.text-white, html.has-accent.dark .bg-live .text-wh
 .ld-ring { flex: none; color: var(--color-ink); animation: ld-dreh .8s linear infinite; }
 .ld.is-inline .ld-ring { color: currentColor; }
 .ld-word { display: inline-flex; align-items: baseline; font-size: 15.5px; font-weight: var(--w-650); letter-spacing: -.01em; background: linear-gradient(100deg, var(--color-soft) 35%, var(--color-ink) 50%, var(--color-soft) 65%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: ld-licht 1.9s linear infinite; }
+.ld.is-lang { flex-direction: column; gap: 14px; animation: none; }
+.ld.is-lang p { font-size: 15.5px; font-weight: var(--w-650); }
+.ld.is-lang button { border-radius: 999px; padding: 10px 20px; background: var(--color-fill); color: var(--color-ink); font-size: 15px; font-weight: 600; }
 .ld-word i { display: inline-flex; gap: 3px; margin-left: 4px; }
 .ld-word i b { width: 3.5px; height: 3.5px; border-radius: 50%; background: var(--color-soft); animation: ld-punkt 1.2s ease-in-out infinite; }
 .ld-word i b:nth-child(2) { animation-delay: .16s; } .ld-word i b:nth-child(3) { animation-delay: .32s; }

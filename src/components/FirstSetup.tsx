@@ -464,7 +464,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
             <>
               <LeadHeading strong="Mit deiner KI einrichten." soft="Kopiere diesen Text in Claude, ChatGPT, Cursor oder Codex. Der Zugang steht nur hier einmal vollständig." />
               <div className="fs-prompt">
-                {aiPrompt ? <pre>{aiPrompt}</pre> : <div className="grid place-items-center py-10"><WordLoader /></div>}
+                {aiPrompt ? <pre>{aiPrompt}</pre> : <div className="grid place-items-center py-10"><WordLoader geduld /></div>}
                 <button
                   type="button"
                   disabled={!aiPrompt}
@@ -529,7 +529,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
 
           {step === "done" && (
             <div className="fs-done">
-              <WordLoader size={30} />
+              <WordLoader geduld size={30} />
             </div>
           )}
           <button type="submit" hidden aria-hidden tabIndex={-1} />

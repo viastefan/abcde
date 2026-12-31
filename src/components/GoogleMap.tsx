@@ -238,7 +238,7 @@ function MapView({
       )}
       {mode === "pruefen" && (
         <div className="absolute inset-0 grid place-items-center">
-          <WordLoader size={26} text="Karte lädt …" />
+          <WordLoader geduld size={26} text="Karte lädt …" />
         </div>
       )}
     </div>

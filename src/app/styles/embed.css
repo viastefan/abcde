@@ -16,3 +16,11 @@ html.embed:not(#e0):not(#e1):not(#e2):not(#e3):not(#e4):not(#e5):not(#e6):not(#e
 /* Objektnamen in einer Zeile. */
 .ctr-list b { white-space: nowrap; }
 @media (max-width: 640px) { .ctr-list b { font-size: 16px; } .ctr-list button { gap: 12px; } .ctr-val { max-width: none; } }
+
+/* Nichts kam an (NetzWache.tsx): deckt die Seite, mittig, wie `LoadFailed` in der App. */
+.netz-weg { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; background: var(--color-paper); color: var(--color-ink); }
+.netz-weg svg { color: var(--color-faint, var(--color-soft)); }
+.netz-weg h2 { margin-top: 18px; font-size: 24px; font-weight: 750; letter-spacing: -.02em; line-height: 1.2; }
+.netz-weg p { margin-top: 8px; font-size: 16px; color: var(--color-soft); }
+.netz-weg button { margin-top: 22px; border-radius: 999px; padding: 12px 28px; background: #1F7AF0; color: #fff; font-size: 16px; font-weight: 650; }
+.dark .netz-weg button { background: #3D8BF2; }

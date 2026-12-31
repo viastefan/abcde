@@ -55,6 +55,6 @@ export function LogoLoader({ size = 48, once = false, className = "" }: { size?:
 }
 
 /** Ladeanzeige in einer Fläche: überall derselbe Kreis mit Wort (Loader.tsx). Das Logo lädt nie. */
-export function WordLoader({ text, size = 20, inline = false, className = "" }: { text?: string; size?: number; inline?: boolean; className?: string }) {
-  return <Loader text={text} size={Math.max(18, Math.min(26, Math.round(size * 1.1)))} inline={inline} className={`${inline ? "" : "py-6"} ${className}`} />;
+export function WordLoader({ text, size = 20, inline = false, geduld = false, again, className = "" }: { text?: string; size?: number; inline?: boolean; geduld?: boolean; again?: () => void; className?: string }) {
+  return <Loader text={text} size={Math.max(18, Math.min(26, Math.round(size * 1.1)))} inline={inline} geduld={geduld} again={again} className={`${inline ? "" : "py-6"} ${className}`} />;
 }
