@@ -34,9 +34,12 @@ export type ReportCode =
   | "start.ok" | "start.far" | "start.released" | "start.unknown" | "end.ok" | "end.far" | "end.unknown" | "loc.fake" | "away"
   | "plan.none" | "plan.time" | "early.start" | "late.start" | "early.end" | "late.end"
   | "pause" | "pause.none" | "pause.missing" | "overlap" | "long" | "jump" | "offline" | "lateEntry"
+  | "fixed" | "confirmed"
   | "complaint" | "damage" | "special" | "note" | "material" | "tasks.all" | "tasks.open" | "story";
 /** finding = bitte ansehen · note = gut zu wissen · fact = nur fürs Protokoll. */
 export type ReportItem = { code: ReportCode; level: "finding" | "note" | "fact"; n?: number; m?: number; text?: string; extra?: string };
+/** Eine Zeile der Bestätigung für das Schicht-Blatt: worum es geht, wie es steht, der Satz. */
+export type ReportLine = { area: "ort" | "zeit" | "pause" | "aufgaben" | "meldung"; level: ReportItem["level"]; text: string };
 export type ReportText = { title: string; findings: string[]; notes: string[]; facts: string[]; sentence: string };
 /** Erweitert die bisherige Prüfung: `verdict` und `points` bleiben für die Apps, wie sie waren. */
 export type ShiftReport = ShiftCheck & { ok: boolean; items: ReportItem[]; texts: Record<Lang, ReportText> };
@@ -127,6 +130,9 @@ function collect(s: ReportShift, ctx: ReportContext): ReportItem[] {
     else if (p.code === "zeit.lang") add("long", "finding", { n: p.n });
     else if (p.code === "zeit.sprung") add("jump", "finding", { n: p.n });
   }
+  // Von der Leitung zurückgeschickt und von der Person geändert oder bestätigt (lib/time-fix.ts): sieht sich immer ein Mensch an.
+  const fix = s.timeFixes?.[s.timeFixes.length - 1];
+  if (fix && s.approval?.status !== "zurueck") add(fix.changed ? "fixed" : "confirmed", "finding", { text: `${clock(fix.startAt)}–${clock(fix.endAt)}`, ...(fix.breakMinutes ? { n: fix.breakMinutes } : {}) });
   if (s.offline) add("offline", "note");
   if (s.lateEntry) add("lateEntry", "note");
 
@@ -170,7 +176,7 @@ const SAY: Record<Lang, Record<ReportCode, Say>> = {
     "start.ok": () => "Am Objekt angefangen", "start.far": (i, f) => `Start ${f(i.n!)} vom Objekt entfernt`, "start.released": (i, f) => `Start ${f(i.n!)} entfernt, freigegeben${i.extra ? ` von ${i.extra}` : ""}`, "start.unknown": () => "Standort beim Start nicht geprüft",
     "end.ok": () => "Am Objekt beendet", "end.far": (i, f) => `Ende ${f(i.n!)} vom Objekt entfernt`, "end.unknown": () => "Standort beim Ende nicht geprüft", "loc.fake": () => "Künstlicher Standort gemeldet", away: (i, f) => `Nicht am Objekt um ${i.text}, ${f(i.n!)}`,
     "plan.none": () => "Kein Einsatz im Plan", "plan.time": (i) => `Geplant ${i.text}${i.extra ? `–${i.extra}` : ""} Uhr`, "early.start": (i) => `${i.n} min früher angefangen`, "late.start": (i) => `${i.n} min später angefangen`, "early.end": (i) => `${i.n ? `${i.n} min früher beendet` : "Früher beendet"}${i.text ? `. Grund: ${i.text}` : ""}`, "late.end": (i) => `${i.n} min länger als geplant`,
-    pause: (i) => `${i.n} min Pause`, "pause.none": () => "Keine Pause", "pause.missing": (i) => `Weniger als ${i.n} min Pause`, overlap: () => "Überschneidet sich mit einer anderen Schicht", long: () => "Mehr als 10 Stunden Arbeit", jump: (i) => `${i.n} km in zu kurzer Zeit`, offline: () => "Ohne Netz erfasst", lateEntry: () => "Nachgetragen",
+    pause: (i) => `${i.n} min Pause`, "pause.none": () => "Keine Pause", "pause.missing": (i) => `Weniger als ${i.n} min Pause`, overlap: () => "Überschneidet sich mit einer anderen Schicht", long: () => "Mehr als 10 Stunden Arbeit", jump: (i) => `${i.n} km in zu kurzer Zeit`, offline: () => "Ohne Netz erfasst", lateEntry: () => "Nachgetragen", fixed: (i) => `Zeit korrigiert, vorher ${i.text}${i.n ? ` mit ${i.n} min Pause` : ""}`, confirmed: () => "Nach Rückfrage bestätigt",
     complaint: (i) => `Beanstandung${i.text ? ` (${i.text})` : ""}${tail(i.extra)}`, damage: (i) => `Schaden gemeldet${tail(i.text)}`, special: (i) => `Besonderes gemeldet${tail(i.text)}`, note: (i) => `Notiz${tail(i.text)}`, material: (i) => `Material gemeldet${tail(i.text)}`,
     "tasks.all": (i) => `Aufgaben ${i.n} von ${i.m} erledigt`, "tasks.open": (i) => `Aufgaben ${i.n} von ${i.m} erledigt`, story: (i) => `Momente festgehalten: ${i.n}`,
   },
@@ -178,7 +184,7 @@ const SAY: Record<Lang, Record<ReportCode, Say>> = {
     "start.ok": () => "Started on site", "start.far": (i, f) => `Started ${f(i.n!)} away from the site`, "start.released": (i, f) => `Started ${f(i.n!)} away, approved${i.extra ? ` by ${i.extra}` : ""}`, "start.unknown": () => "Start location not checked",
     "end.ok": () => "Ended on site", "end.far": (i, f) => `Ended ${f(i.n!)} away from the site`, "end.unknown": () => "End location not checked", "loc.fake": () => "Simulated location reported", away: (i, f) => `Off site at ${i.text}, ${f(i.n!)}`,
     "plan.none": () => "Not in the plan", "plan.time": (i) => `Planned ${i.text}${i.extra ? `–${i.extra}` : ""}`, "early.start": (i) => `Started ${i.n} min early`, "late.start": (i) => `Started ${i.n} min late`, "early.end": (i) => `${i.n ? `Ended ${i.n} min early` : "Ended early"}${i.text ? `. Reason: ${i.text}` : ""}`, "late.end": (i) => `${i.n} min longer than planned`,
-    pause: (i) => `${i.n} min break`, "pause.none": () => "No break", "pause.missing": (i) => `Less than ${i.n} min break`, overlap: () => "Overlaps another shift", long: () => "More than 10 hours of work", jump: (i) => `${i.n} km in too little time`, offline: () => "Recorded offline", lateEntry: () => "Added afterwards",
+    pause: (i) => `${i.n} min break`, "pause.none": () => "No break", "pause.missing": (i) => `Less than ${i.n} min break`, overlap: () => "Overlaps another shift", long: () => "More than 10 hours of work", jump: (i) => `${i.n} km in too little time`, offline: () => "Recorded offline", lateEntry: () => "Added afterwards", fixed: (i) => `Time corrected, was ${i.text}${i.n ? ` with ${i.n} min break` : ""}`, confirmed: () => "Confirmed after a query",
     complaint: (i) => `Complaint${i.text ? ` (${i.text})` : ""}${tail(i.extra)}`, damage: (i) => `Damage reported${tail(i.text)}`, special: (i) => `Incident on site reported${tail(i.text)}`, note: (i) => `Note${tail(i.text)}`, material: (i) => `Supplies reported${tail(i.text)}`,
     "tasks.all": (i) => `Tasks done: ${i.n} of ${i.m}`, "tasks.open": (i) => `Tasks done: ${i.n} of ${i.m}`, story: (i) => `Moments recorded: ${i.n}`,
   },
@@ -186,7 +192,7 @@ const SAY: Record<Lang, Record<ReportCode, Say>> = {
     "start.ok": () => "Start na obiekcie", "start.far": (i, f) => `Start ${f(i.n!)} od obiektu`, "start.released": (i, f) => `Start ${f(i.n!)} od obiektu, za zgodą${i.extra ? `: ${i.extra}` : ""}`, "start.unknown": () => "Lokalizacja na starcie niesprawdzona",
     "end.ok": () => "Koniec na obiekcie", "end.far": (i, f) => `Koniec ${f(i.n!)} od obiektu`, "end.unknown": () => "Lokalizacja na koniec niesprawdzona", "loc.fake": () => "Zgłoszono sztuczną lokalizację", away: (i, f) => `Poza obiektem o ${i.text}, ${f(i.n!)}`,
     "plan.none": () => "Brak zmiany w planie", "plan.time": (i) => `Plan ${i.text}${i.extra ? `–${i.extra}` : ""}`, "early.start": (i) => `Start ${i.n} min za wcześnie`, "late.start": (i) => `Start ${i.n} min później`, "early.end": (i) => `${i.n ? `Koniec ${i.n} min wcześniej` : "Wcześniejszy koniec"}${i.text ? `. Powód: ${i.text}` : ""}`, "late.end": (i) => `${i.n} min dłużej niż w planie`,
-    pause: (i) => `${i.n} min przerwy`, "pause.none": () => "Bez przerwy", "pause.missing": (i) => `Mniej niż ${i.n} min przerwy`, overlap: () => "Nakłada się z inną zmianą", long: () => "Ponad 10 godzin pracy", jump: (i) => `${i.n} km w zbyt krótkim czasie`, offline: () => "Zapisane bez sieci", lateEntry: () => "Dopisane później",
+    pause: (i) => `${i.n} min przerwy`, "pause.none": () => "Bez przerwy", "pause.missing": (i) => `Mniej niż ${i.n} min przerwy`, overlap: () => "Nakłada się z inną zmianą", long: () => "Ponad 10 godzin pracy", jump: (i) => `${i.n} km w zbyt krótkim czasie`, offline: () => "Zapisane bez sieci", lateEntry: () => "Dopisane później", fixed: (i) => `Czas poprawiony, wcześniej ${i.text}${i.n ? ` z przerwą ${i.n} min` : ""}`, confirmed: () => "Potwierdzone po pytaniu",
     complaint: (i) => `Reklamacja${i.text ? ` (${i.text})` : ""}${tail(i.extra)}`, damage: (i) => `Zgłoszona szkoda${tail(i.text)}`, special: (i) => `Zgłoszenie z obiektu${tail(i.text)}`, note: (i) => `Notatka${tail(i.text)}`, material: (i) => `Zgłoszony materiał${tail(i.text)}`,
     "tasks.all": (i) => `Zadania: ${i.n} z ${i.m}`, "tasks.open": (i) => `Zadania: ${i.n} z ${i.m}`, story: (i) => `Zapisane momenty: ${i.n}`,
   },
@@ -194,7 +200,7 @@ const SAY: Record<Lang, Record<ReportCode, Say>> = {
     "start.ok": () => "Начало на объекте", "start.far": (i, f) => `Начало в ${f(i.n!)} от объекта`, "start.released": (i, f) => `Начало в ${f(i.n!)} от объекта, разрешено${i.extra ? `: ${i.extra}` : ""}`, "start.unknown": () => "Место начала не проверено",
     "end.ok": () => "Конец на объекте", "end.far": (i, f) => `Конец в ${f(i.n!)} от объекта`, "end.unknown": () => "Место окончания не проверено", "loc.fake": () => "Устройство сообщает поддельную геопозицию", away: (i, f) => `Вне объекта в ${i.text}, ${f(i.n!)}`,
     "plan.none": () => "Нет смены в плане", "plan.time": (i) => `По плану ${i.text}${i.extra ? `–${i.extra}` : ""}`, "early.start": (i) => `Начало на ${i.n} мин раньше`, "late.start": (i) => `Начало на ${i.n} мин позже`, "early.end": (i) => `${i.n ? `Конец на ${i.n} мин раньше` : "Закончено раньше"}${i.text ? `. Причина: ${i.text}` : ""}`, "late.end": (i) => `На ${i.n} мин дольше плана`,
-    pause: (i) => `Перерыв ${i.n} мин`, "pause.none": () => "Без перерыва", "pause.missing": (i) => `Перерыв меньше ${i.n} мин`, overlap: () => "Пересекается с другой сменой", long: () => "Больше 10 часов работы", jump: (i) => `${i.n} км за слишком короткое время`, offline: () => "Записано без сети", lateEntry: () => "Добавлено позже",
+    pause: (i) => `Перерыв ${i.n} мин`, "pause.none": () => "Без перерыва", "pause.missing": (i) => `Перерыв меньше ${i.n} мин`, overlap: () => "Пересекается с другой сменой", long: () => "Больше 10 часов работы", jump: (i) => `${i.n} км за слишком короткое время`, offline: () => "Записано без сети", lateEntry: () => "Добавлено позже", fixed: (i) => `Время исправлено, было ${i.text}${i.n ? `, перерыв ${i.n} мин` : ""}`, confirmed: () => "Подтверждено после уточнения",
     complaint: (i) => `Рекламация${i.text ? ` (${i.text})` : ""}${tail(i.extra)}`, damage: (i) => `Сообщено о повреждении${tail(i.text)}`, special: (i) => `Сообщение с объекта${tail(i.text)}`, note: (i) => `Заметка${tail(i.text)}`, material: (i) => `Заявка на материал${tail(i.text)}`,
     "tasks.all": (i) => `Задачи: ${i.n} из ${i.m}`, "tasks.open": (i) => `Задачи: ${i.n} из ${i.m}`, story: (i) => `Отмечено моментов: ${i.n}`,
   },
@@ -230,3 +236,21 @@ export function buildShiftReport(shift: ReportShift, ctx: ReportContext): ShiftR
 
 /** Arbeitszeit in Minuten, für Antworten über die Schicht. */
 export const reportMinutes = (s: Shift) => Math.round(netMs(s) / 60_000);
+
+const AREA: Partial<Record<ReportCode, ReportLine["area"]>> = {
+  "start.ok": "ort", "start.far": "ort", "start.released": "ort", "start.unknown": "ort", "end.ok": "ort", "end.far": "ort", "end.unknown": "ort", "loc.fake": "ort", away: "ort", jump: "ort",
+  pause: "pause", "pause.none": "pause", "pause.missing": "pause", "tasks.all": "aufgaben", "tasks.open": "aufgaben",
+  complaint: "meldung", damage: "meldung", special: "meldung", note: "meldung", material: "meldung", story: "meldung",
+};
+const RANK: Record<ReportItem["level"], number> = { finding: 0, fact: 1, note: 2 };
+
+/** Dieselben Sätze wie in `texts`, aber einzeln und mit Thema: Auffälliges zuerst. Nur für das Blatt einer Schicht, nicht für Listen. */
+export function reportLines(report: ShiftReport): Record<Lang, ReportLine[]> {
+  const out = {} as Record<Lang, ReportLine[]>;
+  for (const lang of Object.keys(SAY) as Lang[]) {
+    out[lang] = report.items
+      .map((i) => ({ area: AREA[i.code] || ("zeit" as const), level: i.level, text: SAY[lang][i.code](i.code === "early.end" && i.text && REASONS[i.text] ? { ...i, text: REASONS[i.text][lang] } : i, (m) => far(m, lang)) }))
+      .sort((a, b) => RANK[a.level] - RANK[b.level]);
+  }
+  return out;
+}

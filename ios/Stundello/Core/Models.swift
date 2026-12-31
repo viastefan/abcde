@@ -229,6 +229,8 @@ struct Shift: Decodable, Identifiable, Equatable {
     static func == (lhs: Shift, rhs: Shift) -> Bool {
         lhs.id == rhs.id && lhs.status == rhs.status && lhs.startAt == rhs.startAt && lhs.endAt == rhs.endAt
             && (lhs.breaks?.items ?? []) == (rhs.breaks?.items ?? []) && lhs.label == rhs.label
+            // Auch der Stand der Freigabe zählt: sonst blieb „Freigegeben" oder „Zurückgegeben" aus, bis sich etwas anderes änderte.
+            && lhs.approval == rhs.approval && lhs.breakMinutesFixed == rhs.breakMinutesFixed && lhs.note == rhs.note
     }
 
     var isRunning: Bool { status == "running" }

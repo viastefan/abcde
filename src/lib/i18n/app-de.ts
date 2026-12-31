@@ -2559,6 +2559,7 @@ export const APP_DE: Dict = {
   "tarif.paid": "{name} läuft, für dein ganzes Team.",
   "pr.ok": "Lückenlos geprüft",
   "pr.bad": "Hier stimmt etwas nicht",
+  "pr.from": "Ab Eintrag Nr. {n}, {d}",
   "pr.count": "{n} Einträge",
   "pr.since": "seit {d}",
   "pr.why": "Jeder Eintrag trägt eine Nummer und hängt am Eintrag davor. Ändert jemand etwas nachträglich, fällt es hier auf.",
