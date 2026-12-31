@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import de.schifta.app.R
-import de.schifta.app.ui.home.SiteMark
+import de.schifta.app.ui.home.SiteThumb
 import de.schifta.app.ui.theme.LocalSchifta
 import de.schifta.app.ui.theme.Schifta
 import de.schifta.app.ui.theme.onSheet
@@ -89,7 +89,7 @@ private fun DialogKey(text: String, ground: Color, ink: Color, onClick: () -> Un
 @Composable
 fun DialogHead(site: String, title: String, line: String) {
     val c = Schifta.colors
-    if (site.isNotBlank()) SiteMark(site, size = 64.dp)
+    if (site.isNotBlank()) SiteThumb(site, size = 76.dp)
     Text(title, style = MaterialTheme.typography.titleLarge, color = c.ink, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 14.dp).semantics { heading() })
     if (line.isNotBlank()) Text(line, style = MaterialTheme.typography.bodyLarge, color = c.soft, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 2.dp))
 }

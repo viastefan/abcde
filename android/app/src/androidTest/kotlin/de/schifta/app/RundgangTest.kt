@@ -264,6 +264,9 @@ class RundgangTest {
         find(s(R.string.pause), 15_000)
     }
 
+    /** Steht die Karte „Für heute fertig" da? */
+    private fun finished(): Boolean = look(s(R.string.hours_worked)) != null || look(s(R.string.minutes_worked)) != null
+
     @Test
     fun mitarbeiter() {
         demo(R.string.demo_as_worker)
@@ -283,7 +286,8 @@ class RundgangTest {
         while (System.currentTimeMillis() < siteWaitEnd &&
             find(s(R.string.start_shift), 2_000) == null &&
             find(s(R.string.choose_site), 2_000) == null &&
-            find(s(R.string.end_shift), 2_000) == null
+            find(s(R.string.end_shift), 2_000) == null &&
+            !finished()
         ) {
             bar(R.string.tab_plan)
             bar(R.string.tab_today)
@@ -299,7 +303,7 @@ class RundgangTest {
             val keys = listOf(R.string.start_shift, R.string.end_shift, R.string.choose_site, R.string.start_elsewhere).map { s(it) }
             val until = System.currentTimeMillis() + 75_000
             while (System.currentTimeMillis() < until) {
-                if (keys.any { look(it) != null }) break
+                if (finished() || keys.any { look(it) != null }) break
                 val x = device.displayWidth / 2
                 device.swipe(x, device.displayHeight * 7 / 10, x, device.displayHeight * 4 / 10, 25)
                 Thread.sleep(700)
@@ -315,8 +319,16 @@ class RundgangTest {
             if (reach(s(R.string.end_shift), 0.8) != null) finish()
             top()
         }
+        // Für heute fertig: da steht keine Taste mehr (Stefan, 31.12.2026, 23:10). Gestartet wird dann wie vom Sperrbildschirm.
+        val fromLock = finished()
+        if (fromLock) {
+            photo("ma-tagesende")
+            context.startActivity(android.content.Intent(context, MainActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra(de.schifta.app.core.Countdown.START, "Büro am Stadtpark"))
+            Thread.sleep(1_500)
+        }
         // Ohne Plan und ohne letztes Objekt fragt die App zuerst, wo gearbeitet wird.
-        if (find(s(R.string.start_shift), 8_000) == null && reach(s(R.string.start_shift), 0.8) == null) {
+        else if (find(s(R.string.start_shift), 8_000) == null && reach(s(R.string.start_shift), 0.8) == null) {
             top()
             (reach(s(R.string.choose_site), 0.8) ?: run { top(); reach(s(R.string.start_elsewhere), 0.8) } ?: need(s(R.string.choose_site))).click()
             Thread.sleep(1_200)
@@ -325,7 +337,7 @@ class RundgangTest {
             Thread.sleep(1_000)
             top()
         }
-        (reach(s(R.string.start_shift), 0.8) ?: need(s(R.string.start_shift))).click()
+        if (!fromLock) (reach(s(R.string.start_shift), 0.8) ?: need(s(R.string.start_shift))).click()
         // Neu: Bestätigungs-Pop-up „Schicht starten?"
         need(s(R.string.start_now), 8_000).click()
         if (find(s(R.string.location_title), 8_000) != null) {

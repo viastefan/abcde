@@ -148,6 +148,7 @@ enum Szenen {
         guard method == "GET" || path == "api/ai/fill" || (path == "api/rooms" && nr >= 30) else { return nil }
         if nr >= 30, method == "POST", path == "api/rooms" { return try? JSONSerialization.data(withJSONObject: SzenenSeiten.raumwunsch) }
         // Leere Seiten nur mit Nello (31.12.2026, 22:55).
+        if (118...119).contains(nr), path == "api/tasks" { return try? JSONSerialization.data(withJSONObject: ["tasks": []] as [String: Any]) }
         if nr == 129, path == "api/incidents" { return try? JSONSerialization.data(withJSONObject: ["me": ["role": "lead"], "incidents": []] as [String: Any]) }
         if nr == 130, path == "api/devices" { return try? JSONSerialization.data(withJSONObject: ["me": ["role": "lead"], "devices": []] as [String: Any]) }
         if nr == 131, path == "api/inbox" || path == "api/notifications" { return try? JSONSerialization.data(withJSONObject: ["items": [], "notifications": []] as [String: Any]) }

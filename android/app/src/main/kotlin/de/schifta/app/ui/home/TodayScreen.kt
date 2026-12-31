@@ -333,7 +333,8 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
     val chosen = picked?.takeIf { it in siteNames } ?: next?.place ?: vm.settings.lastLabel?.takeIf { it in siteNames } ?: siteNames.singleOrNull()
     var pick by rememberSaveable { mutableStateOf(false) }
     // Alles für heute ist erledigt und nichts läuft mehr: dann steht die Zusammenfassung des Tages da.
-    val allDone = active == null && planToday.isNotEmpty() && openToday.isEmpty() && picked == null
+    // Auch ohne Plan: wer heute gearbeitet hat, bekommt keine Taste für noch eine Schicht (Stefan, 31.12.2026, 23:10; wie TodayContainer.swift).
+    val allDone = active == null && openToday.isEmpty() && picked == null && (planToday.isNotEmpty() || doneToday.isNotEmpty())
     val ready = shifts != null && company != null
     // Räume des gezeigten Objekts nach Priorität, für „Zuerst dran" in der Karte.
     val roomsOf by produceState<de.schifta.app.core.RoomsTodaySite?>(null, chosen) { value = chosen?.let { vm.roomsToday(it) } }
