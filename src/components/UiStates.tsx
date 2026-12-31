@@ -1,6 +1,7 @@
 "use client";
 
 import { WordLoader } from "./Logo";
+import NelloHint from "./NelloHint";
 
 /**
  * Gemeinsame Zustände der ganzen App (Bündel 5 · UI-Ausbau):
@@ -15,7 +16,10 @@ export function EmptyState({
   actionLabel,
   onAction,
   icon = "aufgaben",
+  say,
 }: {
+  /** Beispielsätze für Nello, darunter als schmale Kapsel. */
+  say?: string[];
   /** Zeichen des Satzes („chat", „schluessel" …). */
   icon?: string;
   /** Kurzer, positiver Satz — was hier stehen wird / dass alles gut ist. */
@@ -41,6 +45,7 @@ export function EmptyState({
           {sub}
         </p>
       )}
+      {say && <NelloHint say={say} />}
       {actionLabel && onAction && (
         <button
           onClick={onAction}

@@ -81,10 +81,10 @@ const ACTIONS: Action[] = [
   { label: "Meine nächste Schicht", prompt: "Wann ist meine nächste Schicht?", icon: "sanduhr", tone: "coral", min: "free", worker: true },
 ];
 
-export default function AiControl({ isAdmin, initial, dock = false }: { isAdmin: boolean; /** Feste Spalte am Desktop (AvenDock). */ dock?: boolean; /** Satz aus dem Eingabefeld unten — wird gleich gefragt. */ initial?: string }) {
+export default function AiControl({ isAdmin, initial, draft, dock = false }: { /** Satz, der im Feld bereitsteht. */ draft?: string; isAdmin: boolean; /** Feste Spalte am Desktop (AvenDock). */ dock?: boolean; /** Satz aus dem Eingabefeld unten — wird gleich gefragt. */ initial?: string }) {
   const [plan, setPlan] = useState<PlanInfo | null>(null);
   const [model, setModel] = useState<boolean | null>(null);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(draft || "");
   const [busy, setBusy] = useState(false);
   const { t, lang } = useT();
   const [log, setLog] = useState<Msg[]>([]);

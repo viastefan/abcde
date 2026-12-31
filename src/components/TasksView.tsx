@@ -477,7 +477,7 @@ export default function TasksView({
       <section className="mt-6">
         {heading && <h3 className="text-section font-bold tracking-tight">{tr("section.tasks")}</h3>}
         {top}
-        <EmptyState title={tr("tasks.emptyTitle")} sub={tr("tasks.emptySub")} />
+        <div className="leer-mitte"><EmptyState title={tr("tasks.emptyTitle")} sub={tr("tasks.emptySub")} say={[tr("say.task1"), tr("say.task2")]} /></div>
       </section>
     );
   }

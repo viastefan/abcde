@@ -33,6 +33,8 @@ export default function CreateMenuSheet({ place = "home" }: { /** Bereich, in de
   const [hub, setHub] = useState(false);
   const [pageAct, setPageAct] = useState<PageActionDef | null>(null);
   const [question, setQuestion] = useState("");
+  /** Der Satz steht nur im Feld, geschickt wird er erst mit dem Tipp. */
+  const [draft, setDraft] = useState(false);
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const off = () => setOpen(false);
@@ -80,8 +82,9 @@ export default function CreateMenuSheet({ place = "home" }: { /** Bereich, in de
         window.dispatchEvent(new CustomEvent<CreateKind>(CREATE_EVENT, { detail: d.slice(7) as CreateKind }));
         return;
       }
-      // „Nello fragen" aus dem Problem-Pop-up: der Satz wird gleich gestellt.
-      if (typeof d === "string" && d.startsWith("ask:")) {
+      // „Nello fragen" aus dem Problem-Pop-up: der Satz wird gleich gestellt. „say:" steht nur im Feld bereit (NelloHint).
+      if (typeof d === "string" && /^(ask|say):/.test(d)) {
+        setDraft(d.startsWith("say:"));
         setHub(false);
         setQuestion(d.slice(4));
         setFromHub(false);
@@ -90,6 +93,7 @@ export default function CreateMenuSheet({ place = "home" }: { /** Bereich, in de
         return;
       }
       setQuestion("");
+      setDraft(false);
       setFromHub(false);
       if (d === "ki" || d === "note" || d === "message") {
         setView(d);
@@ -159,6 +163,7 @@ export default function CreateMenuSheet({ place = "home" }: { /** Bereich, in de
       onPick={pick}
       onAsk={(q) => {
         setQuestion(q);
+        setDraft(false);
         show("ki");
       }}
     />
@@ -171,7 +176,7 @@ export default function CreateMenuSheet({ place = "home" }: { /** Bereich, in de
     >
       <div className="pb-1">
         {view === "ki" ? (
-          <AiControl isAdmin={isAdmin} initial={question || undefined} />
+          <AiControl key={draft ? `say:${question}` : "ki"} isAdmin={isAdmin} initial={draft ? undefined : question || undefined} draft={draft ? question : undefined} />
         ) : view === "note" ? (
           <>
             {head(tr("plus.note"))}
