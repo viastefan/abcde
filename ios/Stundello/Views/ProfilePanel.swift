@@ -508,7 +508,7 @@ private struct ProfileContent: View {
         box {
             VStack(alignment: .leading, spacing: 1) {
                 Text(label).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
-                Text(value).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).textSelection(.enabled)
+                Text(value).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).textMenu(value)
             }
         }
     }

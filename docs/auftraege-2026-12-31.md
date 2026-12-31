@@ -34,3 +34,4 @@
 - [x] 03:10 Protokoll auch direkt nach der Schicht (M116): auf „Heute" steht in der Erledigt-Karte neben „Abschließen" die Taste „Protokoll" (letzte Schicht des Tages), und in der aufgeklappten Zeile jeder Schicht im Stundenzettel „Protokoll mit Zertifikat". Lädt erst nach „live".
 - M117: eine gemeinsame Glas-Kapsel für mehrere Zeichen gibt es nicht zu bauen, oben rechts steht in der App überall nur eine Taste.
 - Alte Liste (30.12.): C1, E11, E13, D3 abgehakt. 129 Zeilen sind dort noch offen, darunter viele zur Website und zum Rechner; der Abgleich Zeile für Zeile steht weiter aus.
+- [x] 03:30 M106 weiter: das native Text-Menü (Kopieren, Senden an, Text auswählen) steht jetzt auch an Profil-Angaben, Zugangsdaten und Notizen am Objekt, Firmencode, Einladung, Beanstandung, Marktplatz-Nachrichten und im Schicht-Verlauf; die alte schmale Leiste ist dort weg. Offen: Token und Prompt bei den Konnektoren.

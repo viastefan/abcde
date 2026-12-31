@@ -246,7 +246,7 @@ struct ComplaintDetailSheet: View {
         FormSheet(title: ComplaintText.place(c), button: T("Speichern"), ready: canSet && !busy, busy: busy, error: error, go: save) {
             Text([Fmt.stamp(iso: c.createdAt), T("von %@", c.fromName ?? ""), c.assigneeName.map { T("für %@", $0) } ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
                 .font(Typo.body).foregroundStyle(Palette.soft)
-            Text(c.text).font(Typo.body).foregroundStyle(Palette.ink)
+            Text(c.text).font(Typo.body).foregroundStyle(Palette.ink).textMenu(c.text)
             if let photos = full?.photos, !photos.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 8) { ForEach(Array(photos.enumerated()), id: \.offset) { _, p in IncidentPhoto(dataURL: p, size: 120) } } }
             } else if (item.photoCount ?? 0) > 0, full == nil { ProgressView() }

@@ -340,7 +340,7 @@ struct GigTalk: View {
         let mine = m.by == me
         return HStack {
             if mine { Spacer(minLength: 50) }
-            Text(m.text).font(Typo.body).foregroundStyle(mine ? Palette.pickedInk : Palette.ink)
+            Text(m.text).font(Typo.body).foregroundStyle(mine ? Palette.pickedInk : Palette.ink).textMenu(m.text)
                 .padding(.horizontal, 15).padding(.vertical, 11)
                 .background(mine ? Palette.picked : Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             if !mine { Spacer(minLength: 50) }
