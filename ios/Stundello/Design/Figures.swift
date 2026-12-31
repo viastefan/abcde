@@ -62,22 +62,9 @@ enum Figures {
     }
 }
 
-/// Grund der eigenen Karte (Stefan, 31.12.2026, 02:39): dezentes weißes Liquid, darin die Figur weiß und plastisch eingelassen.
+/// Grund der eigenen Karte (Stefan, 31.12.2026, 02:39): dezentes weißes Liquid. Die große eingelassene Figur ist wieder heraus
+/// (Stefan, 31.12.2026, 05:15: „das große Maskottchen aus der Karte entfernen"); `figure` bleibt für die Aufrufer stehen.
 struct FigureGround: View {
     let figure: String
-    @Environment(\.colorScheme) private var scheme
-    var body: some View {
-        ZStack(alignment: .trailing) {
-            LiquidWhite()
-            Image(figure).resizable().interpolation(.high).scaledToFit()
-                .saturation(0)
-                .brightness(scheme == .dark ? -0.08 : 0.24)
-                .contrast(0.78)
-                .opacity(scheme == .dark ? 0.2 : 0.46)
-                .frame(width: 236, height: 236)
-                .rotationEffect(.degrees(-7))
-                .offset(x: 52, y: 22)
-                .accessibilityHidden(true)
-        }
-    }
+    var body: some View { LiquidWhite() }
 }

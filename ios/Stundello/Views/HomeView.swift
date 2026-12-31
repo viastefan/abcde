@@ -15,6 +15,19 @@ struct HomeView: View {
     @State private var confirmStart = false
     @State private var startAway: Double?
     @State private var pickSite = false
+    /// Nur ein Objekt: „Ort ändern" öffnet dann dessen Adresse und Punkt statt einer Auswahl mit einem einzigen Eintrag.
+    @State private var fixSite: SiteRecord?
+
+    /// „Ort ändern" (Stefan, 31.12.2026, 05:16: „geht nicht"): Mit nur einem Objekt gab es nichts zu wählen. Die Leitung kommt jetzt zur
+    /// Adresse und zum Punkt dieses Objekts, alle anderen bekommen einen Satz dazu.
+    private func placeTapped() {
+        if state.sites.count <= 1, state.activeShift == nil {
+            if state.lens == .admin, let only = state.sites.first { fixSite = SiteRecord(name: only.name, address: only.address) }
+            else { state.notice = T("Es gibt nur dieses eine Objekt.") }
+            return
+        }
+        pickSite = true
+    }
     /// Von Hand gewähltes Objekt: es startet heute außer Plan, auch wenn dort erst später ein Einsatz geplant ist.
     @State private var pickedByHand: String?
     @State private var overview: [OverviewMember] = []
@@ -99,7 +112,7 @@ struct HomeView: View {
                                 onResume: { act("resume") },
                                 onEnd: { Haptics.firm(); ending = state.activeShift },
                                 onOpen: { shiftTarget = $0 },
-                                onPlace: { pickSite = true },
+                                onPlace: placeTapped,
                                 onReveal: {
                                     // Die geöffnete Schicht steht ganz oben im Bild (Stefan, 26.12.2026, 10:14).
                                     DispatchQueue.main.async { withAnimation(.spring(response: 0.5, dampingFraction: 0.88)) { reader.scrollTo("heute", anchor: .top) } }
@@ -236,6 +249,9 @@ struct HomeView: View {
             }
         }
         .sheet(item: $shiftTarget) { target in ShiftDetailSheet(target: target) }
+        .sheet(item: $fixSite) { rec in
+            SiteEditorSheet(existing: rec, onDone: { Task { await state.refreshCompany() } }).presentationDetents(Metrics.tall).schiftaSheet()
+        }
         .sheet(isPresented: $pickSite) {
             SitePickSheet(changing: state.activeShift != nil, current: state.activeShift?.label) { name in
                 pickSite = false

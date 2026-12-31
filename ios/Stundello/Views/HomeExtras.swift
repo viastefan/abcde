@@ -647,26 +647,51 @@ struct PlannedDayCard: View {
     @State private var detail: ShiftTarget?
     @State private var all = false
 
+    private struct Face: Hashable { let name: String; let email: String }
     private struct Item: Identifiable {
         let id: String, site: String, sub: String, start: String, end: String
         var entry: ScheduleEntry?
+        var who: [Face] = []
     }
+    /// Gleiches Objekt zur gleichen Zeit ist ein Einsatz mit mehreren Leuten, nicht zwei Zeilen untereinander
+    /// (Stefan, 31.12.2026, 05:15: zweimal „Injoy 08:00 bis 16:00", einmal „Du", einmal „Volker": „Geht das besser").
     private var items: [Item] {
         let me = (state.me?.email ?? "").lowercased()
         let others = team.filter { $0.id != me }
         let mates = others.flatMap { m in
             (m.todayPlan?.items ?? []).enumerated().map { i, p in
-                Item(id: "\(m.id)#\(i)", site: name(p.label, p.title), sub: m.displayName.split(separator: " ").first.map(String.init) ?? m.displayName, start: p.startTime ?? "", end: p.endTime ?? "")
+                Item(id: "\(m.id)#\(i)", site: name(p.label, p.title), sub: "", start: p.startTime ?? "", end: p.endTime ?? "", who: [Face(name: m.displayName, email: m.id)])
             }
         }
         let mine = own.map { e -> Item in
             let site = name(e.label, e.title), job = (e.title ?? "").trimmingCharacters(in: .whitespaces)
-            // Erst wer und was, der Hinweis der Leitung darunter in einer eigenen Zeile.
-            let first = [mates.isEmpty && job != site && !job.isEmpty ? "" : T("Du"), job == site ? "" : job].filter { !$0.isEmpty }.joined(separator: ", ")
+            // Was zu tun ist und der Hinweis der Leitung stehen unter den Leuten.
             let hint = (e.note ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-            return Item(id: e.id, site: site, sub: [first, hint].filter { !$0.isEmpty }.joined(separator: "\n"), start: e.startTime ?? "", end: e.endTime ?? "", entry: e)
+            return Item(id: e.id, site: site, sub: [job == site ? "" : job, hint].filter { !$0.isEmpty }.joined(separator: "\n"), start: e.startTime ?? "", end: e.endTime ?? "", entry: e,
+                        who: [Face(name: state.me?.name ?? "", email: me)])
         }
-        return (mine + mates).sorted { ($0.start, $0.site) < ($1.start, $1.site) }
+        var out: [Item] = []
+        for item in (mine + mates).sorted(by: { ($0.start, $0.site) < ($1.start, $1.site) }) {
+            if let at = out.firstIndex(where: { $0.site.lowercased() == item.site.lowercased() && $0.start == item.start && $0.end == item.end }) {
+                for f in item.who where !out[at].who.contains(f) { out[at].who.append(f) }
+                if out[at].entry == nil, let e = item.entry { out[at].entry = e }
+                if out[at].sub.isEmpty { out[at] = Item(id: out[at].id, site: out[at].site, sub: item.sub, start: out[at].start, end: out[at].end, entry: out[at].entry, who: out[at].who) }
+            } else {
+                out.append(item)
+            }
+        }
+        return out
+    }
+    /// „Ich und Volker", „Ich, Volker +2".
+    private func names(_ who: [Face]) -> String {
+        let all = who.map(\.name)
+        let short = who.map { Who.short($0.name, $0.email, among: all) }
+        switch short.count {
+        case 0: return ""
+        case 1: return short[0]
+        case 2: return short[0] + " " + T("und") + " " + short[1]
+        default: return short[0] + ", " + short[1] + " +\(short.count - 2)"
+        }
     }
     private func name(_ label: String?, _ title: String?) -> String {
         let l = (label ?? "").trimmingCharacters(in: .whitespaces), t = (title ?? "").trimmingCharacters(in: .whitespaces)
@@ -705,9 +730,18 @@ struct PlannedDayCard: View {
     private func row(_ i: Item, _ gone: Bool) -> some View {
         HStack(alignment: .center, spacing: 12) {
             SitePhotoBadge(name: i.site, size: 40)
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(i.site).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                Text(i.sub).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(4).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                // Wer dabei ist: die Gesichter dicht nebeneinander, dahinter die Namen.
+                HStack(spacing: 7) {
+                    HStack(spacing: -7) {
+                        ForEach(i.who.prefix(3), id: \.self) { f in Avatar(name: f.name, size: 22, email: f.email, opens: false, live: false) }
+                    }
+                    Text(names(i.who)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                }
+                if !i.sub.isEmpty {
+                    Text(i.sub).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(3).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .trailing, spacing: 1) {

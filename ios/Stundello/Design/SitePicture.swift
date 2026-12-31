@@ -17,7 +17,7 @@ enum PictureStore {
     static func now(_ url: URL, side: Int = large) -> UIImage? { memory.object(forKey: name(url, side) as NSString) }
 
     private static func file(_ url: URL, _ side: Int) -> URL? {
-        guard let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?.appendingPathComponent("objektbilder-2", isDirectory: true) else { return nil }
+        guard let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?.appendingPathComponent("objektbilder-3", isDirectory: true) else { return nil }
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let key = SHA256.hash(data: Data(name(url, side).utf8)).map { String(format: "%02x", $0) }.joined()
         return dir.appendingPathComponent(key + ".jpg")
@@ -35,14 +35,34 @@ enum PictureStore {
               (answer as? HTTPURLResponse).map({ $0.statusCode == 200 }) ?? true,
               let img = shrink(data, side) else { return nil }
         memory.setObject(img, forKey: key)
-        if let path, let small = img.jpegData(compressionQuality: 0.86) { try? small.write(to: path) }
+        // Eine frei stehende Figur behält ihren durchsichtigen Grund: als JPEG bekam sie eine weiße Scheibe (Stefan, 31.12.2026, 05:15).
+        if let path, let small = isFree(img) ? img.pngData() : img.jpegData(compressionQuality: 0.86) { try? small.write(to: path) }
         return img
+    }
+
+    private static let freeKnown: NSCache<UIImage, NSNumber> = NSCache()
+
+    /// Steht das Motiv frei, also mit durchsichtigen Ecken? Dann wird es nie in einen Kreis geschnitten und bekommt keinen Grund.
+    static func isFree(_ img: UIImage) -> Bool {
+        if let hit = freeKnown.object(forKey: img) { return hit.boolValue }
+        var free = false
+        if let cg = img.cgImage, ![CGImageAlphaInfo.none, .noneSkipFirst, .noneSkipLast].contains(cg.alphaInfo) {
+            let n = 8
+            var px = [UInt8](repeating: 0, count: n * n * 4)
+            if let c = CGContext(data: &px, width: n, height: n, bitsPerComponent: 8, bytesPerRow: n * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) {
+                c.draw(cg, in: CGRect(x: 0, y: 0, width: n, height: n))
+                let corners = [0, n - 1, n * (n - 1), n * n - 1]
+                free = corners.allSatisfy { px[$0 * 4 + 3] < 60 }
+            }
+        }
+        freeKnown.setObject(NSNumber(value: free), forKey: img)
+        return free
     }
 
     /// Beim Abmelden: Bilder einer Firma bleiben nicht auf dem Gerät.
     static func clear() {
         memory.removeAllObjects()
-        if let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?.appendingPathComponent("objektbilder-2") { try? FileManager.default.removeItem(at: dir) }
+        if let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?.appendingPathComponent("objektbilder-3") { try? FileManager.default.removeItem(at: dir) }
     }
 
     private static func shrink(_ data: Data, _ side: Int) -> UIImage? {
@@ -57,6 +77,8 @@ enum PictureStore {
 struct SitePicture<Fallback: View>: View {
     let url: URL
     var side = PictureStore.large
+    /// Ein Gesicht: rund geschnitten. Steht das Motiv aber frei (eine Figur ohne Grund), bleibt es ganz und ungeschnitten.
+    var face = false
     @ViewBuilder let fallback: Fallback
     @State private var image: UIImage?
     /// Zu welcher Adresse das geladene Bild gehört: nie das Bild eines anderen Objekts zeigen (26.12.2026).
@@ -65,7 +87,13 @@ struct SitePicture<Fallback: View>: View {
     var body: some View {
         ZStack {
             if let img = PictureStore.now(url, side: side) ?? (shownURL == url ? image : nil) {
-                Image(uiImage: img).resizable().scaledToFill()
+                if face, PictureStore.isFree(img) {
+                    Image(uiImage: img).resizable().interpolation(.high).scaledToFit()
+                } else if face {
+                    GeometryReader { g in Image(uiImage: img).resizable().scaledToFill().frame(width: g.size.width, height: g.size.height).clipShape(Circle()) }
+                } else {
+                    Image(uiImage: img).resizable().scaledToFill()
+                }
             } else {
                 // Nie eine graue Fläche: bis das Bild da ist (oder wenn es keins gibt), stehen Verlauf oder Anfangsbuchstaben.
                 fallback
