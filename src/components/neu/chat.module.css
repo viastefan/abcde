@@ -50,3 +50,7 @@
 .karte .vor { align-self: stretch; justify-content: flex-start; gap: 5px; } .karte .vor :is(a, button) { height: 28px; padding: 0 10px; border-radius: 10px; background: #f0f0f3; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; font-weight: 500; color: #2c2c31; } .karte .vor :is(a, button):hover { background: #e7e7eb; }
 .fuss > small { color: var(--leise); } .karte .start h2 { font-weight: 575 !important; }
 @media (max-width: 560px) { .karte.karte { background: rgb(255 255 255 / .86); } }
+
+/* Ein Mensch aus dem Team: oben klein und rund statt Nello, unten als Vorschlag mit wechselnden Gesichtern. */
+.wer { justify-self: start; display: flex; align-items: center; gap: 11px; padding: 2px 36px 4px 4px; animation: rein .5s cubic-bezier(.2, .9, .3, 1) both; } .wer > span:last-child { font-size: 14px; line-height: 1.25; letter-spacing: -.02em; color: var(--leise); } .wer b { display: block; font-size: 16px; font-weight: 600; letter-spacing: -.034em; color: #26262b; }
+.karte .vor button.mensch { height: 38px; gap: 9px; padding: 0 14px 0 6px; border-radius: 99px; }

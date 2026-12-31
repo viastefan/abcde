@@ -277,6 +277,11 @@ export default async function FunktionenPage() {
         </div>
       </Teil>
       <Teil h={t("site.neu.fk.buero")} hell={t("site.neu.fk.buero2")}>
+        {/* Das Video der alten Seite bleibt (Stefan, 31.12.2026), darunter das Fenster zum Ansehen. */}
+        <video className={s.video} autoPlay muted loop playsInline preload="metadata" width={1600} height={900} poster="/media/buero/buero-desktop-poster.webp?v=11" aria-label="Stundello am Rechner im Büro: Heute, Plan, Team und Objekte">
+          <source src="/media/buero/buero-desktop-m.mp4?v=11" type="video/mp4" media="(max-width: 860px)" />
+          <source src="/media/buero/buero-desktop.mp4?v=11" type="video/mp4" />
+        </video>
         <Buehne bild="orbit" lage="70% 40%" hoch>
           <NeuRechner titel={t("site.neu.fk.buero")} />
         </Buehne>

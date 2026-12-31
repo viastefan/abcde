@@ -1,8 +1,10 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
 import DachMap from "@/components/DachMap";
 import { SITE_URL } from "@/lib/siteurl";
-import { Buehne, Karten, Kopf, Seite, Teil, seite as s } from "@/components/neu/Seite";
+import Ausweise from "@/components/neu/Ausweise";
+import { Buehne, Karten, Kopf, Seite, Tasten, Teil, seite as s } from "@/components/neu/Seite";
 
 /**
  * Unternehmen (Stefan, 17.12.2026): wer Stundello baut, wie wir arbeiten, woher wir kommen.
@@ -41,10 +43,10 @@ const GRUND = [
   { z: "schluessel", h: "Daten in Deutschland", p: "Gehostet in Frankfurt, verarbeitet nach DSGVO. Löschen geht jederzeit." },
   { z: "zauber", h: "Kostenlos anfangen", p: "Der Einstieg ist kostenlos und ohne Demo-Termin möglich. Berechnet wird nur, wer im Einsatz arbeitet." },
 ];
-const WEG: [string, string, string][] = [
-  ["2018", "Entdecken", "Die ersten Websites und Software-Projekte für Betriebe."],
-  ["2026", "Gründen", "Aus den Projekten wird Forma SI, gegründet am 1. Oktober 2026 in Bayern."],
-  ["Heute", "Stundello", "Schichtplanung, Zeiten und Kontrolle für Reinigungsfirmen, als Web-App und als App fürs Handy."],
+const WEG: [jahr: string, bild: string, h: string, p: string][] = [
+  ["2018", "falte-1", "Entdecken", "Die ersten Websites und Software-Projekte für Betriebe."],
+  ["2026", "rose", "Gründen", "Aus den Projekten wird Forma SI, gegründet am 1. Oktober 2026 in Bayern."],
+  ["Heute", "orbit", "Stundello", "Schichtplanung, Zeiten und Kontrolle für Reinigungsfirmen, als Web-App und als App fürs Handy."],
 ];
 const ABLAUF = [
   { z: "home", h: "Starten", p: "Konto anlegen und das erste Objekt eintragen." },
@@ -54,31 +56,32 @@ const ABLAUF = [
 ];
 const FAKTEN: [string, string][] = [["Produkt", "Stundello"], ["Anbieter", "Forma SI"], ["Gründer", "Stefan Dirnberger"], ["Erfahrung", "seit 2018 in Web und Software"], ["Sitz", "Bayern"], ["Für wen", "Reinigungsfirmen und Betriebe mit wechselnden Einsatzorten"], ["Hosting", "Frankfurt, Deutschland"]];
 const BAND: [string, string][] = [["Bayern", "Sitz und Team"], ["Seit 2018", "Web und Software"], ["Frankfurt am Main", "Daten in Deutschland"], ["Inhabergeführt", "Entwicklung und Betreuung"]];
-const TEAM: [string, string, string][] = [["Stefan Dirnberger", "Gründer und Inhaber", "Konzeption und Produktentwicklung"], ["Ramon Dehner", "Leitung Kundenbetreuung", "und technischer Support"]];
+const LEUTE = [
+  { vor: "Stefan", nach: "Dirnberger", rolle: "Gründer und Inhaber,", dazu: "Konzeption und Produktentwicklung", bild: "/images/stefan-480w.webp", lage: "50% 18%" },
+  { vor: "Ramon", nach: "Dehner", rolle: "Leitung Kundenbetreuung", dazu: "und technischer Support", bild: "/images/team-hardware-480w.webp", lage: "50% 20%" },
+];
 
 export default function UnternehmenPage() {
   return (
     <Seite ld={jsonLd}>
       <Kopf h1="Das Unternehmen hinter Stundello." grau="Aus Bayern." satz="Stundello ist die Software für Schichtplanung, Zeiterfassung und Kontrolle in der Gebäudereinigung. Entwickelt und betreut von einem festen Team in Bayern, mit einem persönlichen Ansprechpartner für deinen Betrieb." tasten={[["/kontakt", "Mit uns sprechen"], ["#team", "Das Team"]]}>
         <Buehne bild="perle"><div className={`site-scope ${s.dach}`}><DachMap /></div></Buehne>
-        <div className={s.zahlen}>{BAND.map(([a, b]) => <p key={a}><b>{a}</b><span>{b}</span></p>)}</div>
+        <div className={s.zahlen} data-paare>{BAND.map(([a, b]) => <p key={a}><b>{a}</b><span>{b}</span></p>)}</div>
       </Kopf>
       <Teil h="Wie wir arbeiten." hell="Vier Grundsätze." grau><Karten spalten={4} karten={GRUND} /></Teil>
       <Teil id="team">
         <div className={s.team}>
-          {/* Gibt es ein gemeinsames Foto, nur das Bild tauschen. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/gruender.webp" alt="Stefan Dirnberger und Ramon Dehner" width={960} height={560} loading="lazy" />
           <div>
             <h2>Hallo, wir sind Stundello.</h2>
             <p>Wir kommen aus der Auftragsarbeit für Betriebe und haben gesehen, wie viel Zeit Reinigungsfirmen mit Zetteln, Listen und Rückfragen verlieren. Daraus ist Stundello entstanden.</p>
             <p>Heute ist Stundello ein Produkt von Forma SI. Entwicklung und Betreuung verantworten Stefan Dirnberger und Ramon Dehner persönlich. Wer anruft oder schreibt, landet direkt bei uns.</p>
-            <ul>{TEAM.map(([n, a, b]) => <li key={n}><b>{n}</b><span>{a}</span><span>{b}</span></li>)}</ul>
+            <Tasten liste={[["/kontakt", "Direkt schreiben"]]} />
           </div>
+          <Ausweise leute={LEUTE} />
         </div>
       </Teil>
-      <Teil h="Unsere Reise bisher." hell="Vom ersten Kundenprojekt bis zur eigenen Software." grau><ol className={s.reise}>{WEG.map(([j, h, p]) => <li key={j}><b>{j}</b><h3>{h}</h3><p>{p}</p></li>)}</ol></Teil>
-      <Teil h="Das Unternehmen" hell="im Überblick."><div className={s.tabelle} data-zwei>{FAKTEN.map(([a, b]) => <div key={a}><b>{a}</b><span>{b}</span></div>)}</div></Teil>
+      <Teil h="Unsere Reise bisher." hell="Vom ersten Kundenprojekt bis zur eigenen Software." grau><ol className={s.reise}>{WEG.map(([j, bild, h, p]) => <li key={j}><b style={{ "--bild": `url(/media/gemalt/${bild}.webp)` } as CSSProperties}>{j}</b><h3>{h}</h3><p>{p}</p></li>)}</ol></Teil>
+      <Teil h="Das Unternehmen" hell="im Überblick."><div className={s.tabelle} data-zwei data-halb>{FAKTEN.map(([a, b]) => <div key={a}><b>{a}</b><span>{b}</span></div>)}</div></Teil>
       <Teil h="So läuft es ab." hell="Vom Start bis zum Alltag." grau><Karten spalten={4} karten={ABLAUF} /></Teil>
     </Seite>
   );

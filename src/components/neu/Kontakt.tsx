@@ -5,6 +5,7 @@ import SiteIcon from "@/components/site/SiteIcon";
 import { captureSource } from "@/lib/source";
 import { KONTAKT_MAIL, WHATSAPP_NUMMER } from "@/lib/kontakt";
 import { useT } from "@/lib/i18n/client";
+import Gesicht, { LEUTE, TEAM, useDa } from "./Gesicht";
 import d from "./docs.module.css";
 import s from "./kontakt.module.css";
 
@@ -12,9 +13,9 @@ const THEMEN = ["erstgespraech", "wechsel-check", "app-testen", "frage", "suppor
 type Thema = (typeof THEMEN)[number];
 const erreichbar = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || (/^[\d\s+()/-]+$/.test(v) && v.replace(/\D/g, "").length >= 7);
 
-/** Kontakt (Stefan, 31.12.2026): links die beiden Menschen und die schnellen Wege, rechts das Formular. Die Anfrage geht wie bisher an /api/leads. `?thema=` wählt das Anliegen vor. */
+/** Kontakt (Stefan, 31.12.2026): links die beiden Menschen, klein und jeder für sich (ein Klick öffnet den Chat mit genau dieser Person), dazu die schnellen Wege, rechts das Formular. Die Anfrage geht wie bisher an /api/leads. `?thema=` wählt das Anliegen vor. */
 export default function Kontakt() {
-  const { t, lang } = useT();
+  const { t, lang } = useT(), da = useDa();
   const [thema, setThema] = useState<Thema>("erstgespraech");
   const [wert, setWert] = useState({ text: "", name: "", kontakt: "", firma: "" });
   const [stand, setStand] = useState<"" | "sendet" | "fertig">(""), [hinweis, setHinweis] = useState("");
@@ -32,15 +33,20 @@ export default function Kontakt() {
     if (r?.ok) setStand("fertig"); else { setStand(""); setHinweis(t("site.chat.failed")); }
   };
   const name = (x: Thema) => t(x === "support" ? "site.kf.support" : `site.kontakt.a.${x}.title`);
-  /* eslint-disable @next/next/no-img-element */
   return (
     <div className={`${d.docs} ${s.kontakt}`}>
       <div className={s.menschen}>
-        <img src="/images/gruender.webp" alt="Stefan Dirnberger und Ramon Dehner" width={960} height={560} />
+        <div className={s.zwei}>
+          {LEUTE.map((w) => (
+            <button key={w} type="button" onClick={() => window.dispatchEvent(new CustomEvent("neu-chat", { detail: { wer: w } }))}>
+              <Gesicht wer={w} size={62} punkt={da} />
+              <span><b>{TEAM[w].vor} {TEAM[w].nach}</b>{t(`site.kf.r.${w}`)}</span>
+              <em>{t("site.kf.schreiben")}</em>
+            </button>
+          ))}
+        </div>
         <div>
-          <p>{t("site.kontakt.f2.text")}</p>
           <div className={d.wege}>
-            <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("schifta:open-chat", { detail: {} }))}><SiteIcon name="chat" size={34} flach />{t("site.kontakt.chatBtn")}</button>
             <a href={`https://wa.me/${WHATSAPP_NUMMER}`} target="_blank" rel="noopener noreferrer"><SiteIcon name="geraet" size={34} flach />WhatsApp</a>
             <a href={`mailto:${KONTAKT_MAIL}`}><SiteIcon name="formular" size={34} flach />{KONTAKT_MAIL}</a>
           </div>
