@@ -5,6 +5,17 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., nachmittags (sechste Runde: alles geprüft, schneller, Kopf ohne Kante; auf main, NICHT live)
+
+- **Prüfung mit 20 Prüfern:** jede Seite einzeln gegen den Code, 284 Befunde. Alles, was die Website betrifft, ist behoben (Aussagen, vier Sprachen, Anzeige, Technik). Was in der App offen ist und welche Sätze in AGB, Datenschutz und Garantie geändert wurden, steht in `docs/pruefung-2026-12-31.md`. **Stefan soll die Rechtstexte gegenlesen.**
+- **So heißt es überall gleich:** Standort nur in einzelnen Momenten (Start, Pause, Ende, Fotos, Notizen, Rundgang), keine Ortung im Hintergrund. Jede spätere Korrektur bleibt sichtbar (nie „für immer", nie „geht nicht"). Nello antwortet in jedem Tarif, plant ab Plus, teilt in Ultra auf Wunsch selbst ein. Konnektoren: lesen in jedem Tarif, schreiben ab Plus. Preise immer mit „netto" und Mindestpreis. Gezählt wird jeder Mitarbeiter mit Zugang.
+- **Eigene Gestaltung für die Website:** `src/app/website.css` ist globals.css, beim Bauen auf das gekürzt, was die Website braucht (`scripts/website-css.cjs`, 74 statt 357 KB). Jeder Ordner in `src/app` hat ein `layout.tsx` mit seiner Gestaltung: App-Ordner `../globals.css`, Website `../website.css`. **Neuer Ordner = neues layout.tsx**, sonst bricht das Bauen mit Hinweis ab (`scripts/stil-check.mjs`). App-Ordner stehen dort unter `APP` und in `src/components/Zonen.tsx`. Die Startseite liegt in `src/app/(start)/page.tsx`.
+- **Kopfbereich zuerst:** Abschnitte der Startseite stehen in `<Suspense>`, Szenen rechnen erst in der Nähe (`src/lib/nahe.ts`). Bilder mit `?v=` werden für immer gemerkt, andere einen Tag (`next.config.mjs`): **geändertes Bild = neue Nummer**.
+- **Kopf:** nie eine Fläche an der Kopfzeile selbst. Das weiße Glas ist eine eigene Schicht (`.glas`), die unten weich ausläuft. „Ganz oben" misst Regie.tsx am Abstand zum Seitenanfang, nicht an scrollY (Chrome, Google-App und Bing am iPhone).
+- **KI-Seite:** „Automatisch" füllt eine ganze Woche (`WOCHE` in NeuKi.tsx). Kasten bleibt beim Umschalten gleich hoch.
+- Vor Anmelden und Registrieren am Handy: `NeuTor.tsx` statt MobileGate. Cookie-Hinweis hat zwei Tasten.
+- Geprüft: Chrome, echter Firefox 162 und der Safari-Kern (WebKit), 41 Seiten Element für Element alt gegen neu verglichen.
+
 ## Stand 31.12., mittags (fünfte Runde: Leiste, Gutschein, Reinigung, Kontakt, Tropfen; auf main, NICHT live)
 
 - **Kasten im Kasten (Regel, Stefan 31.12. mittags):** jeder innere Kasten hat ringsum nur **6px** zum äußeren, auch unten, Ecke innen 6px kleiner als außen (Handy 26/20, Rechner 28/22). Texte darüber bleiben eingerückt (26px, Handy 22px). Ausnahmen: Sprechblasen, Geräte, Eingabefelder, Nachbau der App-Schichtkarte. Unten keine halb abgeschnittenen Zeilen.

@@ -68,12 +68,13 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {/* Jeder Abschnitt wird für sich zum Leben erweckt (Suspense), der Kopfbereich zuerst: so fallen die Tropfen sofort und nicht erst, wenn die ganze Seite bereit ist. */}
       <NeuHero />
+      <Regie />
       <Suspense><NeuStreifen /></Suspense>
       <Suspense><NeuKarten /></Suspense>
       <Suspense><NeuNello /></Suspense>
       <Suspense><NeuSchluss /></Suspense>
       <NeuKopf start />
-      <Suspense><NeuAppHinweis /><Regie /></Suspense>
+      <Suspense><NeuAppHinweis /></Suspense>
       <Suspense><div className="site-scope" style={{ display: "contents" }}><NeuFuss /><NeuChat /></div></Suspense>
     </main>
   );
