@@ -54,14 +54,15 @@ object Intents {
      * Vor der Kamera fragt die App selbst und sagt, was mit dem Foto geschieht (Stefan, 31.12.2026, 05:24: „Kamera muss davor fragen,
      * Datenschutz streng beachten"). Erst nach „Kamera öffnen" läuft [open]. Die Antwort gilt auf diesem Gerät weiter.
      */
-    fun askCamera(context: Context, open: () -> Unit) {
+    fun askCamera(context: Context, denied: () -> Unit = {}, open: () -> Unit) {
         val prefs = context.getSharedPreferences("privat", Context.MODE_PRIVATE)
         val activity = activityOf(context)
         if (prefs.getBoolean("kamera-foto", false) || activity == null || activity.isFinishing) return open()
         AlertDialog.Builder(activity)
             .setTitle(R.string.camera_ask_title)
             .setMessage(R.string.camera_ask_text)
-            .setNegativeButton(R.string.cancel, null)
+            .setNegativeButton(R.string.cancel) { _, _ -> denied() }
+            .setOnCancelListener { denied() }
             .setPositiveButton(R.string.camera_ask_go) { _, _ ->
                 prefs.edit().putBoolean("kamera-foto", true).apply()
                 open()

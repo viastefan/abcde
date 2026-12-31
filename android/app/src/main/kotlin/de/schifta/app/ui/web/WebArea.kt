@@ -420,7 +420,11 @@ private class FilePick {
         val images = types.isEmpty() || types.any { it == "*/*" || it.startsWith("image/") }
 
         val camera = if (images) cameraIntent(context) else null
-        if (params.isCaptureEnabled && camera != null && launch(camera)) return true
+        // Will die Seite direkt die Kamera, fragt die App zuerst (Datenschutz, 31.12.2026). Bei „Abbrechen" bekommt die Seite ihre Antwort.
+        if (params.isCaptureEnabled && camera != null) {
+            de.schifta.app.ui.Intents.askCamera(context, denied = { cancel() }) { if (!launch(camera)) cancel() }
+            return true
+        }
 
         val pick = Intent(Intent.ACTION_GET_CONTENT)
             .addCategory(Intent.CATEGORY_OPENABLE)

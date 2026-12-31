@@ -72,7 +72,7 @@
 
 ## Nach „weiter machen" (10:15)
 - Zu M138, Anmelden am iPhone: schmale Spalte in der Mitte (höchstens 360 breit), Zeichen 46, Titel 23, alles mittig; die Apple-Taste ist hell mit feinem Rand, im Dunkeln weiß (Regel: keine schwarzen Tasten). Bild: Szene 46.
-- Zu M136, Android: Vor der Kamera fragt die App jetzt auch dort („Kamera öffnen?", zwei Sätze, „Kamera öffnen" / „Abbrechen"), bei Objektbild und bei „Aufgabe mit Foto erledigen". Die Antwort bleibt auf dem Gerät. Offen: der Weg über die eingebettete Web-Ansicht (Datei-Auswahl mit Kamera) fragt noch nicht selbst.
+- Zu M136, Android: Vor der Kamera fragt die App jetzt auch dort („Kamera öffnen?", zwei Sätze, „Kamera öffnen" / „Abbrechen"), bei Objektbild und bei „Aufgabe mit Foto erledigen". Die Antwort bleibt auf dem Gerät. Auch wenn eine eingebettete Seite direkt die Kamera verlangt, fragt die App zuerst.
 - Aus den Bildern gesehen und gleich behoben: In „Wissen" war „Weiter mit: Sicher mit R…" abgeschnitten, der Satz bricht jetzt um. In „Team heute" stand der eigene Name, jetzt „Ich"; bei „Noch nicht im Einsatz" bekommen gleiche Vornamen den Buchstaben des Nachnamens.
 - Gesehen in hell und dunkel (zweiter Lauf): 93 Wissen, 54 Heute geplant (gleiche Zeit zusammengelegt), 36 Stundenzettel im neuen Blau, 67 Mehr, 30 Heute, 86 Firma mit der Regel „Start erst nach Unterschrift", 42 Profil mit Kreis statt Pfeil.
 - Live: Die Stände von 03:52 und 10:16 hat eine andere Sitzung veröffentlicht, nicht diese. Nach meinem Hochladen um 10:20 hat Vercel nichts gebaut (geprüft: letzter Bau ist cde53bed).
