@@ -3389,3 +3389,12 @@
 "Was heißt das?" = "ماذا يعني ذلك؟";
 "Bei Warnungen fragt Nello trotzdem. Gilt nur auf diesem Gerät." = "عند وجود تحذير يسأل Nello على أي حال. يسري على هذا الجهاز فقط.";
 "mit %@" = "مع %@";
+"Figuren" = "شخصيات";
+"Figur" = "شخصية";
+"Reinigung" = "تنظيف";
+"Freizeit" = "وقت الفراغ";
+"Bunt" = "ملوّنة";
+"Protokolle" = "السجلات";
+"Protokoll laden" = "تنزيل السجل";
+"Nach deiner ersten Schicht liegt hier das Protokoll." = "بعد أول وردية ستجد السجل هنا.";
+"Das Protokoll gibt es mit dem nächsten Stand des Servers." = "السجل متاح مع التحديث القادم للخادم.";

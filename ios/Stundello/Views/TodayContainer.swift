@@ -604,11 +604,9 @@ struct TodayContainer: View {
     private let tick = Timer.publish(every: 10, on: .main, in: .common).autoconnect()
 
     /// Neue Objekte ohne Schicht stehen als eigene Zeilen UNTER dem großen Container, eng daran (Stefan, 31.12.2026, 00:02).
-    private var freshBelow: [JobSite] {
-        if state.needsFirstSite { return [] }
-        if entries.isEmpty { return elsewhere != nil ? Array(fresh.prefix(3)) : Array(fresh.dropFirst().prefix(2)) }
-        return Array(fresh.prefix(3))
-    }
+    /// Wieder raus (Stefan, 31.12.2026, 02:39: „wieso überhaupt ein Container da, wenn noch keine Schicht darin eingetragen ist?"):
+    /// unter der großen Karte stehen nur geplante Einsätze, die man zur passenden Zeit am passenden Ort beginnen kann.
+    private var freshBelow: [JobSite] { [] }
 
     /// Der zweite Container steht nie im ersten: weitere Einsätze des Tages kommen unter die große Karte, in dezentem Grau.
     private var rowsBelow: [ScheduleEntry] {

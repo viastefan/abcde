@@ -265,11 +265,19 @@ struct HeadIcon: View {
         Image(systemName: name).font(.fixed(17, .bold)).foregroundStyle(Palette.ink)
             .frame(width: 44, height: 44)
             .background {
-                Circle().fill(.ultraThinMaterial).overlay(Circle().fill(Palette.surface.opacity(0.72)))
+                // Beim Scrollen echtes Liquid Glass statt der matten Scheibe (Stefan, 31.12.2026, 02:40: „mehr liquid, wie bei Meta").
+                glass
                     .opacity(head.scrolled ? 1 : 0)
                     .animation(.easeOut(duration: 0.28), value: head.scrolled)
             }
             .contentShape(Circle())
+    }
+    @ViewBuilder private var glass: some View {
+        if #available(iOS 26.0, *) {
+            Color.clear.frame(width: 44, height: 44).glassEffect(.regular, in: .circle)
+        } else {
+            Circle().fill(.ultraThinMaterial).overlay(Circle().fill(Palette.surface.opacity(0.72)))
+        }
     }
 }
 
@@ -443,6 +451,15 @@ struct Avatar: View {
         return state.company?.members?.items.first { $0.email.lowercased() == mail }
     }
 
+    /// Ohne eigenes Bild steht eine Figur da, passend zur Rolle (Stefan, 31.12.2026, 02:39). Frei, ohne Kreis darum.
+    private var figure: String? {
+        guard showPhoto, let mail = email?.lowercased(), !mail.isEmpty else { return nil }
+        let member = state.company?.members?.items.first { $0.email.lowercased() == mail }
+        let mine = mail == state.me?.email.lowercased()
+        let lead = member.map { $0.memberRole == "admin" } ?? (mine && state.me?.role == "lead")
+        return Figures.standard(mail, lead: lead)
+    }
+
     private var fallback: some View {
         // Kleine Kreise zeigen einen Buchstaben, zwei liefen über den Rand.
         Text(size < 34 ? String(initials.prefix(1)) : initials)
@@ -462,6 +479,8 @@ struct Avatar: View {
                 SitePicture(url: url, side: size > 110 ? PictureStore.large : PictureStore.face) { fallback }
                 .frame(width: size, height: size)
                 .clipShape(Circle())
+            } else if let figure {
+                Image(figure).resizable().interpolation(.high).scaledToFit().frame(width: size, height: size)
             } else {
                 fallback
             }

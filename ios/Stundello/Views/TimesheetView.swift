@@ -15,8 +15,14 @@ struct TimesheetView: View {
     /// Die Schichten des gezeigten Monats mit Stundenlohn und Betrag (`GET /api/timesheet`).
     @State private var priced: [DayRow] = []
     @State private var pricedMonth: Date?
-    /// Die Leitung sieht zuerst ihr Team, daneben die eigenen Zeiten.
-    @State private var mine = false
+    /// Die Leitung sieht zuerst ihr Team, daneben die eigenen Zeiten. Dazu für alle: die Protokolle je Schicht
+    /// (Stefan, 31.12.2026, 02:39: „unter Filter Protokolle").
+    private enum Part: Hashable { case team, mine, logs }
+    @State private var part: Part = .team
+    private var mine: Bool { part != .team }
+    private var shownPart: Binding<Part> {
+        Binding(get: { state.lens == .admin || part == .logs ? part : .mine }, set: { part = $0 })
+    }
 
     private static func startOfMonth(_ date: Date) -> Date {
         let calendar = Calendar.current
@@ -62,10 +68,15 @@ struct TimesheetView: View {
             // Komplett neu (Stefan, 26.12.2026, 12:51: „übersichtlich machen"): vorher standen Tag, Monat, Summe, zwei Tasten und alle Schichten
             // übereinander. Jetzt wählt die Leitung oben Team oder die eigenen Zeiten; der Monat blättert im Kopf und zeigt jeden Tag als Balken.
             VStack(alignment: .leading, spacing: 20) {
-                if state.lens == .admin {
-                    Picker("", selection: $mine) { Text(T("Team")).tag(false); Text(T("Meine Zeiten")).tag(true) }.pickerStyle(.segmented)
+                Picker("", selection: shownPart) {
+                    if state.lens == .admin { Text(T("Team")).tag(Part.team) }
+                    Text(state.lens == .admin ? T("Meine Zeiten") : T("Zeiten")).tag(Part.mine)
+                    Text(T("Protokolle")).tag(Part.logs)
                 }
-                if state.lens == .admin, !mine {
+                .pickerStyle(.segmented)
+                if part == .logs {
+                    ShiftProtocols()
+                } else if state.lens == .admin, !mine {
                     DayWagesCard()
                 } else {
                     monthHead
@@ -73,7 +84,8 @@ struct TimesheetView: View {
                     if !visibleWages.isEmpty { pay }
                 }
                 // Der Stundenzettel selbst steckt schon in der Taste oben.
-                if state.lens == .admin, !mine { PdfTiles(kinds: ["times", "plan", "history", "all"]).padding(.top, 14) }
+                if part == .logs { EmptyView() }
+                else if state.lens == .admin, !mine { PdfTiles(kinds: ["times", "plan", "history", "all"]).padding(.top, 14) }
                 else { PdfTiles(kinds: state.lens == .admin ? ["plan", "history", "all"] : ["plan", "history", "pay", "all"], title: T("Weitere PDFs")).padding(.top, 14) }
             }
             .padding(.horizontal, Metrics.pagePadding)

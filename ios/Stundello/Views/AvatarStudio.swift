@@ -72,6 +72,8 @@ struct FaceSheet: View {
     @State private var busy = false
     @State private var error: String?
     private struct Studio: Identifiable { let id = UUID(); let make: AvatarMake }
+    @State private var group = ""
+    private var isLead: Bool { state.me?.role == "lead" }
     private var hasPicture: Bool { !(state.me?.avatarUrl ?? "").isEmpty }
 
     var body: some View {
@@ -83,13 +85,15 @@ struct FaceSheet: View {
                         .overlay { if busy { Circle().fill(.black.opacity(0.4)); ProgressView().tint(.white) } }
                     VStack(alignment: .leading, spacing: 8) {
                         key(T("Foto wählen"), "photo.on.rectangle") { picking = .photo; choosing = true }
-                        if hasPicture { key(T("Nur Anfangsbuchstaben"), "textformat") { Task { await save(["avatar": NSNull()]) } } }
+                        // Ohne eigenes Bild steht die Figur zur Rolle da.
+                        if hasPicture { key(T("Bild entfernen"), "arrow.uturn.backward") { Figures.chosen = nil; Task { await save(["avatar": NSNull()]) } } }
                     }
                 }
                 VStack(spacing: 10) {
                     way("zauber", PageTone.ai, T("Avatar aus deinem Foto"), T("Haare, Haut und Kleidung werden erkannt. Das Foto bleibt auf deinem Handy.")) { picking = .twin; choosing = true }
                     way("einstellungen", PageTone.points, T("Selbst gestalten"), T("Frisur, Brille, Arbeitskleidung und mehr")) { Task { studio = Studio(make: await mine()) } }
                 }
+                figures
                 VStack(alignment: .leading, spacing: 12) {
                     HStack {
                         Text(T("Vorschläge")).sectionHead()
@@ -121,6 +125,41 @@ struct FaceSheet: View {
         .sheet(item: $studio) { s in
             AvatarStudio(make: s.make) { m in await save(["avatarMake": m]) }.presentationDetents(Metrics.tall).schiftaSheet()
         }
+    }
+
+    /// Figuren als Profilbild (Stefan, 31.12.2026, 02:39): Gruppen in einer Reihe, darunter die Figuren frei ohne Kachel.
+    private var figures: some View {
+        let groups = Figures.groups(lead: isLead)
+        let shown = groups.first { $0.id == group } ?? groups[0]
+        return VStack(alignment: .leading, spacing: 12) {
+            Text(T("Figuren")).sectionHead()
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(groups) { g in
+                        let on = g.id == shown.id
+                        Button { Haptics.select(); withAnimation(.schifta) { group = g.id } } label: {
+                            Text(g.title).font(.pt(15, .semibold)).foregroundStyle(on ? Palette.pickedInk : Palette.ink)
+                                .padding(.horizontal, 15).frame(height: 38).background(on ? Palette.picked : Palette.fill, in: Capsule())
+                        }
+                        .buttonStyle(PressStyle())
+                    }
+                }
+            }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 4), spacing: 12) {
+                ForEach(shown.names, id: \.self) { name in
+                    Button { Haptics.tap(); Task { await take(figure: name) } } label: {
+                        Image(name).resizable().interpolation(.high).scaledToFit().aspectRatio(1, contentMode: .fit)
+                    }
+                    .buttonStyle(PressStyle()).disabled(busy).accessibilityLabel(T("Figur"))
+                }
+            }
+        }
+    }
+
+    private func take(figure name: String) async {
+        guard let url = Figures.picture(name) else { return }
+        Figures.chosen = name
+        await save(["avatar": url])
     }
 
     private func key(_ title: String, _ symbol: String, _ go: @escaping () -> Void) -> some View {

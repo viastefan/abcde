@@ -3398,3 +3398,12 @@
 "Was heißt das?" = "What does that mean?";
 "Bei Warnungen fragt Nello trotzdem. Gilt nur auf diesem Gerät." = "If there is a warning, Nello still asks. Applies to this device only.";
 "mit %@" = "with %@";
+"Figuren" = "Characters";
+"Figur" = "Character";
+"Reinigung" = "Cleaning";
+"Freizeit" = "Leisure";
+"Bunt" = "Colourful";
+"Protokolle" = "Records";
+"Protokoll laden" = "Download record";
+"Nach deiner ersten Schicht liegt hier das Protokoll." = "After your first shift, the record is here.";
+"Das Protokoll gibt es mit dem nächsten Stand des Servers." = "The record arrives with the next server release.";

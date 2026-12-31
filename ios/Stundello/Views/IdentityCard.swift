@@ -27,6 +27,11 @@ struct IdentityCard: View {
     /// Ohne eigene Wahl bekommt jede Person ihre Farbwelt aus dem Namen: so sieht nicht jede Karte gleich aus.
     private var look: CardLook { CardLook(rawValue: lookName) ?? CardLook.from(name) }
     private var ultra: Bool { tarif == "ultra" }
+    /// Die Figur im Grund der Karte: die selbst gewählte, sonst die zur Rolle passende (Stefan, 31.12.2026, 02:39).
+    private var figure: String {
+        if let own = Figures.chosen, UIImage(named: own) != nil { return own }
+        return Figures.standard(state.me?.email ?? name, lead: state.me?.role == "lead")
+    }
 
     var body: some View {
         ZStack {
@@ -101,7 +106,7 @@ struct IdentityCard: View {
             }
         }
         .padding(20).frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background { SkyLight(strong: ultra || look != .himmel, look: look) }
+        .background { FigureGround(figure: figure) }
         .clipShape(Self.shape).overlay { edge }
     }
 
@@ -151,7 +156,7 @@ struct IdentityCard: View {
             .frame(maxWidth: .infinity, maxHeight: 158, alignment: .topLeading)
         }
         .padding(20).frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background { SkyLight(strong: ultra || look != .himmel, look: look) }
+        .background { FigureGround(figure: figure) }
         .clipShape(Self.shape).overlay { edge }
         .overlay(alignment: .topTrailing) {
             Button { flip() } label: { Image(systemName: "arrow.uturn.backward").font(.mark(15, .semibold)).foregroundStyle(Palette.ink).frame(width: 44, height: 44).contentShape(Rectangle()) }
