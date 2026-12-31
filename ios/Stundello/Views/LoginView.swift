@@ -98,7 +98,7 @@ struct LoginView: View {
                     }
 
                     if step == .email, hasApple {
-                        AppleSignInKey(done: withApple).disabled(loading)
+                        AppleSignInKey(done: withApple).disabled(loading).padding(.top, 6)
                     }
                     if step == .email, hasGoogle {
                         Button { withGoogle() } label: {
@@ -199,7 +199,7 @@ struct LoginView: View {
                         .disabled(loading)
                     }
 
-                    LegalNote().multilineTextAlignment(.center)
+                    LegalNote(centered: true)
                     .padding(.top, 8)
                 }
                 .frame(maxWidth: 360)

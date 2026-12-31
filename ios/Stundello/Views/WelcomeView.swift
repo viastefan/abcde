@@ -121,11 +121,14 @@ struct LegalNote: View {
         return a
     }
 
+    /// Auf der mittigen Anmeldeseite steht auch dieser Satz mittig (31.12.2026).
+    var centered = false
+
     var body: some View {
         Text(text).font(.pt(14, .regular)).lineSpacing(3).foregroundStyle(Palette.faint).tint(Palette.ink)
-            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: 318, alignment: .leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .multilineTextAlignment(centered ? .center : .leading).fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: 318, alignment: centered ? .center : .leading)
+            .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
     }
 }
 

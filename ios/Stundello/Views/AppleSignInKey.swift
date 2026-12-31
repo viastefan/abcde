@@ -29,10 +29,11 @@ struct AppleSignInKey: View {
                 done(.success(Proof(idToken: token, code: code, nonce: nonce, name: name)))
             }
         }
-        // Nirgendwo schwarze Tasten: Apples helle Fassung, im Hellen mit feiner Kante (so schreibt Apple es für helle Gründe vor).
-        .signInWithAppleButtonStyle(scheme == .dark ? .white : .whiteOutline)
-        .id(scheme)
+        // Nirgendwo schwarze Tasten und keine Linien um Flächen: Apples weiße Fassung, im Hellen hebt ein weicher Schatten sie vom Grund ab.
+        // (Die Fassung mit Kante zeigte in der Kapsel oben und unten schwarze Striche, Prüfstand 46.)
+        .signInWithAppleButtonStyle(.white)
         .frame(maxWidth: .infinity).frame(height: 48).clipShape(Capsule())
+        .shadow(color: .black.opacity(scheme == .dark ? 0 : 0.07), radius: 10, x: 0, y: 3)
     }
 
     private static var failed: APIError { .unauthorized(message: T("Die Anmeldung mit Apple hat nicht geklappt. Nimm kurz den Code per E-Mail.")) }
