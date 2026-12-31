@@ -12,15 +12,16 @@
 /* Handy (Stefan, 30.12.2026, 18:09): genau die Kopfzeile der Unterseiten, also Logo mit Schriftzug, Code und die runde Menü-Taste. Keine eigene Start-Taste mehr, das Menü fährt aus wie dort. */
 /* Beim Scrollen bleibt der Kopf weiß, als flüssiges Glas (Stefan, 30.12.2026). */
 .kopf:not([data-oben]) :global(header.site-head:not(:has(.site-menu.is-open))) { background: rgb(255 255 255 / .68) !important; -webkit-backdrop-filter: saturate(1.8) blur(22px) !important; backdrop-filter: saturate(1.8) blur(22px) !important; border-bottom-color: transparent !important; box-shadow: none !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), inset 0 -1px 0 rgb(255 255 255 / .5), 0 14px 30px -26px rgb(20 40 100 / .4); }
-/* Leiste mit Uhr und Akku am Handy (Leiste.tsx): --leiste ist der Ton des Kopfs, oben auf der Startseite der Himmel, sonst ein Hauch davon. Der Verlauf dahinter führt ihn ohne Kante in die Seite. */
+/* Leiste mit Uhr und Akku am Handy (Leiste.tsx): --leiste ist der Ton des Kopfs. Ganz oben blau (Startseite: der Himmel), beim Scrollen weiß wie das Glas des Kopfs (Stefan, 31.12.2026: „blau nur oben"). Der Verlauf dahinter führt ihn ohne Kante in die Seite.
+   Safari liest die Farbe nur von festen Elementen über 10px Höhe (WebKit, LocalFrameView::fixedContainerEdges). Darum ist der Streifen 14px hoch, gemalt sind davon 9px, damit er das Logo nicht berührt. */
 .leiste, .verlauf { display: none; }
 @media (max-width: 820px), (hover: none) {
-  .kopf { --leiste: #ebf3fd; } .kopf[data-oben] { --leiste: #dfecfd; } .kopf[data-start][data-oben] { --leiste: #c3defb; } .kopf.kopf.kopf:has([aria-expanded="true"]) { --leiste: #dfecfd; }
+  .kopf { --leiste: #fff; } .kopf[data-oben] { --leiste: #dfecfd; } .kopf[data-start][data-oben] { --leiste: #c3defb; } .kopf.kopf.kopf:has([aria-expanded="true"]) { --leiste: #dfecfd; }
   .leiste, .verlauf { position: fixed; inset: 0 0 auto; display: block; pointer-events: none; }
-  .leiste { z-index: 61; height: 9px; background-color: var(--leiste); } .verlauf { z-index: -1; height: 60px; background: linear-gradient(var(--leiste) 9px, transparent); }
+  .leiste { z-index: 61; box-sizing: border-box; height: 14px; padding-bottom: 5px; background-color: var(--leiste); background-clip: content-box; } .verlauf { z-index: -1; height: 60px; background: linear-gradient(var(--leiste) 9px, transparent); }
   .kopf[data-oben]:not([data-start]) .verlauf { display: none; } .kopf[data-start][data-oben] .verlauf { height: 74px; } /* oben auf Unterseiten liegt der Verlauf im Seitengrund (neu.module.css), nie über dem Text */
-  :global(html:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)) .kopf:not([data-oben]) :global(header.site-head:not(:has([aria-expanded="true"]))) { background: linear-gradient(#ebf3fd 9px, rgb(235 243 253 / .86)) !important; box-shadow: 0 14px 30px -26px rgb(20 40 100 / .4) !important; }
-  :global(html:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)) .kopf :global(header.site-head:has([aria-expanded="true"])) { background: none !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } .kopf:has([aria-expanded="true"]) .verlauf.verlauf { display: none; }
+  :global(html:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)) .kopf:not([data-oben]) :global(header.site-head:not(:has([aria-expanded="true"]))) { background: linear-gradient(#fff 9px, rgb(255 255 255 / .74)) !important; box-shadow: 0 14px 30px -26px rgb(20 40 100 / .4) !important; }
+  :global(html:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_)) .kopf :global(header.site-head:has([aria-expanded="true"])) { background: none !important; border-color: transparent !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } .kopf:has([aria-expanded="true"]) .verlauf.verlauf { display: none; }
 }
 
 /* App-Hinweis */

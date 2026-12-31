@@ -37,14 +37,22 @@ const jsonLd = {
   about: { "@id": `${SITE_URL}/#organization` },
 };
 
+/** Was nach der Anfrage passiert (Stefan, 31.12.2026: „andere Sachen verbessern, auch attraktiver machen"). Überschrift, grauer Teil, dann je Karte Titel und Satz. */
+const NACHHER: Record<string, string[]> = {
+  de: ["So geht es weiter.", "Meist noch am selben Werktag.", "Wir lesen selbst", "Deine Anfrage landet direkt bei Stefan und Ramon, ohne Callcenter.", "Zwanzig Minuten am Bildschirm", "Wir zeigen dir Stundello an deinem Alltag und beantworten jede Frage.", "Deine ersten Objekte stehen", "Beim Wechsel-Check legen wir sie gemeinsam mit dir an. Kostenlos."],
+  en: ["What happens next.", "Usually the same working day.", "We read it ourselves", "Your request goes straight to Stefan and Ramon, no call centre.", "Twenty minutes on screen", "We show you Stundello using your own day and answer every question.", "Your first sites are set up", "In the switch check we create them together with you. Free of charge."],
+  ru: ["Что дальше.", "Обычно в тот же рабочий день.", "Читаем сами", "Ваш запрос попадает прямо к Штефану и Рамону, без колл-центра.", "Двадцать минут на экране", "Покажем Stundello на примере вашего дня и ответим на все вопросы.", "Первые объекты готовы", "При проверке перехода мы создадим их вместе с вами. Бесплатно."],
+  pl: ["Co dalej.", "Zwykle jeszcze tego samego dnia roboczego.", "Czytamy sami", "Twoje zapytanie trafia prosto do Stefana i Ramona, bez call center.", "Dwadzieścia minut na ekranie", "Pokazujemy Stundello na przykładzie Twojego dnia i odpowiadamy na każde pytanie.", "Pierwsze obiekty gotowe", "Podczas sprawdzenia zmiany zakładamy je razem z Tobą. Bezpłatnie."],
+};
+
 /** Kontakt als richtige Seite im neuen Stil (Stefan, 31.12.2026). Links auf /kontakt öffnen auf der Website weiter das Fenster „Anfrage“; wer die Adresse direkt aufruft, bekommt das Formular hier. */
 export default async function KontaktPage() {
-  const { t } = await getServerT();
+  const { t, lang } = await getServerT(), w = NACHHER[lang] ?? NACHHER.de;
   return (
     <Seite ld={jsonLd}>
       <Kopf h1={t("site.kontakt.h1")} satz={t("site.kontakt.text")}><Kontakt /></Kopf>
-      <Teil h={t("site.kontakt.faktenH2")} grau>
-        <Mosaik steine={(["frankfurt", "zwei", "pruefid"] as Stein["m"][]).map((m, i) => ({ m, h: t(`site.kontakt.f${i + 1}.title`), p: t(`site.kontakt.f${i + 1}.text`) }))} />
+      <Teil h={w[0]} hell={w[1]} grau>
+        <Mosaik steine={(["eingang", "termin", "startklar"] as Stein["m"][]).map((m, i) => ({ m, h: w[2 + i * 2], p: w[3 + i * 2] }))} />
         <Mehr links={[["/sicherheit", t("site.kontakt.f3.link")], ["/faq", t("site.nav.faq")], ["/docs", t("site.nav.docs")]]} />
       </Teil>
     </Seite>
