@@ -4,9 +4,10 @@ import { recordAudit } from "@/lib/audit";
 import { createSessionToken, findUser, saveUser, sessionCookieHeader } from "@/lib/auth";
 import { cleanMake, pngOf } from "@/lib/avatar/make";
 import { companyOfUser } from "@/lib/company";
-import { storePhoto } from "@/lib/photos";
+import { dropAvatars, storePhoto } from "@/lib/photos";
 import { NAME_FIX_MIN, nameOpensAt } from "@/lib/name-wait";
 import { currentUser } from "@/lib/session";
+import { updateJson } from "@/lib/store";
 import { CARD_LOOKS, type StoredUser } from "@/lib/types";
 
 /**
@@ -176,6 +177,11 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ me: profileOf(me) });
   }
   await saveUser(me);
+  // Das alte Bild liegt nicht weiter herum (31.12.2026). Erst nach dem Speichern: scheitert es, steht das alte noch da.
+  if (body.avatar !== undefined || body.avatarMake) {
+    await dropAvatars(me.email, me.avatarUrl).catch((e) => console.error("[profil] altes Bild", e));
+    await updateJson<{ avatarUrl?: string }>(`tmax/market/people/${encodeURIComponent(me.email.toLowerCase())}.json`, (p) => (p ? { ...p, avatarUrl: me.avatarUrl } : undefined)).catch(() => undefined);
+  }
   await recordAudit({
     actorEmail: me.email,
     actorName: me.name,

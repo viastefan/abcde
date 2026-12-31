@@ -2,9 +2,12 @@ import { shiftsAt } from "@/lib/workdata";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { mergePdfs } from "../templates/doc-pdf";
-import { companyMembers, companyOfUser } from "@/lib/company";
+import { adminCompanyOf, companyMembers } from "@/lib/company";
+import { shiftTimeDigest } from "@/lib/approval";
+import { withFormer } from "@/lib/former";
 import { shiftsPdf } from "@/lib/pdf";
 import { berlinDateStr } from "@/lib/planist";
+import { PRUEF_NOTICE, protocolScopeForUser, recordDigest, recordProtocol, shortChecksum } from "@/lib/protocol";
 import { currentUser } from "@/lib/session";
 import { listJson } from "@/lib/store";
 import { breakMsTotal, driveMsTotal, formatDuration, netMs, type Shift } from "@/lib/types";
@@ -55,20 +58,23 @@ export async function GET(req: Request) {
   // Leitung: ?who=all (ganzes Team, nur CSV) oder ?who=<E-Mail> (eine Person, CSV/PDF).
   // Nur Personen der eigenen Firma — die Verknüpfung zwischen Admin und Mitarbeit bleibt dicht.
   const who = (params.get("who") || "").trim().toLowerCase();
-  let teamCompany = "";
+  let teamCompany = "", chainCompany = "";
   let people: { email: string; name: string }[] = [{ email: user.email.toLowerCase(), name: user.name || user.email }];
   if (who) {
     if (user.role !== "lead") return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
     const me = await findUser(user.email);
-    const company = me ? await companyOfUser(me) : null;
+    const company = me ? await adminCompanyOf(me) : null;
     if (!me || !company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
     teamCompany = company.id;
     const members = await companyMembers(company.id);
+    chainCompany = company.id;
     const team = [{ email: me.email.toLowerCase(), name: me.name || me.email }, ...members.map((m) => ({ email: m.email.toLowerCase(), name: m.name || m.email }))];
+    // Zeiten von Ehemaligen muss die Firma weiter vorlegen können (lib/former): bei „alle" sind sie dabei, einzeln über ihre Adresse.
+    const everyone = await withFormer(company.id, team);
     if (who === "all") {
-      people = team;
+      people = everyone;
     } else {
-      const one = team.find((p) => p.email === who);
+      const one = everyone.find((p) => p.email === who);
       if (!one) return NextResponse.json({ error: "Person gehört nicht zur Firma." }, { status: 403 });
       people = [one];
     }
@@ -88,6 +94,15 @@ export async function GET(req: Request) {
   shifts.sort((a, b) => a.startAt.localeCompare(b.startAt));
   const multi = people.length > 1;
   if (params.get("count") === "1") return NextResponse.json({ count: shifts.length, ms: shifts.reduce((a, s) => a + netMs(s), 0) });
+
+  // Jede Ausgabe steht in der Prüfkette (31.12.2026); ihr Abdruck sagt, welche Schichten in welchem Stand darin waren.
+  const me = await findUser(user.email);
+  const scope = chainCompany || (me ? await protocolScopeForUser(me) : `solo:${user.email.toLowerCase()}`);
+  const entry = await recordProtocol(scope, {
+    kind: "export.times", actorEmail: user.email, actorName: user.name, refType: "export", refId: `${from}/${to}`,
+    summary: `Zeiten ${from} bis ${to} als ${format.toUpperCase()} geladen · ${multi ? `${new Set(shifts.map((s) => mailOf.get(s.id))).size} Personen` : people[0].name} · ${shifts.length} ${shifts.length === 1 ? "Schicht" : "Schichten"}`,
+    digest: recordDigest(shifts.map((s) => ({ id: s.id, sum: shiftTimeDigest(s) }))),
+  }).catch(() => null);
 
   if (format === "pdf") {
     // Ganzes Team: je Person ein eigener Zettel, alle in einer Datei.
@@ -138,6 +153,8 @@ export async function GET(req: Request) {
         .join(";"),
     );
   }
+  // Der Prüfvermerk steht unter der Tabelle: Wer die Datei einliest, findet die Spaltennamen weiter in der ersten Zeile.
+  rows.push("", csvCell(`Prüfvermerk: ${PRUEF_NOTICE}${entry ? ` Prüf-ID: ${shortChecksum(entry.checksum)}` : ""}`));
   const csv = "﻿" + rows.join("\r\n"); // BOM, damit Excel Umlaute richtig zeigt
   return new NextResponse(csv, {
     headers: {

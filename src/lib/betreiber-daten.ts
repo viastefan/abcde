@@ -6,6 +6,7 @@ import { authSecretStatus, findUser, patchUser } from "./auth";
 import { listeAnfragen } from "./anfragen";
 import { isDemoMail } from "./demo-room";
 import { listCompanies } from "./company";
+import { daysLeft, listDeletions } from "./konto-loeschen";
 import { lastJobReport } from "./jobs";
 import { mailConfigured, resendMail, type MailJob } from "./mailqueue";
 import type { NewsletterAbo } from "./newsletter";
@@ -21,6 +22,7 @@ export type FirmaZeile = { id: string; name: string; inhaber: string; seit?: str
 export type MailZeile = { id: string; an: string; betreff: string; stand: "pending" | "sent" | "failed"; at: string; fehler?: string; versuche: number; nochmal: boolean };
 export type Uebersicht = {
   me: string; ab: number; konten: KontoZeile[]; firmen: FirmaZeile[]; mails: MailZeile[]; newsletter: { bestaetigt: number; offen: number };
+  loeschen: { email: string; name: string; firma: string; beantragt: string; frist: string; tage: number }[];
   tage: number[]; anfragen: number; technik: { ok: boolean; name: string; satz: string }[];
 };
 
@@ -50,8 +52,8 @@ async function echteKonten() {
 }
 
 export async function uebersicht(me: string, ab: number): Promise<Uebersicht> {
-  const [{ leute, firmen, konten }, mails, abos, anfragen, job] = await Promise.all([
-    echteKonten(), listJson<MailJob>("tmax/mailqueue/"), listJson<NewsletterAbo>("tmax/newsletter/"), listeAnfragen(), lastJobReport().catch(() => null),
+  const [{ leute, firmen, konten }, mails, abos, anfragen, job, antraege] = await Promise.all([
+    echteKonten(), listJson<MailJob>("tmax/mailqueue/"), listJson<NewsletterAbo>("tmax/newsletter/"), listeAnfragen(), lastJobReport().catch(() => null), listDeletions(),
   ]);
   const zahl = new Map<string, number>();
   for (const u of leute) for (const id of new Set([u.companyId, ...(u.memberships || []).map((m) => m.companyId)])) if (id) zahl.set(id, (zahl.get(id) || 0) + 1);
@@ -60,6 +62,7 @@ export async function uebersicht(me: string, ab: number): Promise<Uebersicht> {
   const speicher = storeStatus(), geheim = authSecretStatus(), jobAlt = !job || Date.now() - Date.parse(job.at) > 26 * 3600_000;
   return {
     me, ab, konten, tage,
+    loeschen: antraege.filter((r) => real(r.email)).map((r) => ({ email: r.email, name: r.name, firma: r.companyName, beantragt: r.requestedAt, frist: r.dueBy, tage: daysLeft(r) })),
     firmen: firmen.map((c) => ({
       id: c.id, name: c.name, inhaber: c.ownerEmail, seit: c.createdAt, tarif: TARIFE[tarifIdOf(c)].name, objekte: c.sites?.length || 0, branche: c.industry,
       leute: (zahl.get(c.id) || 0) + (leute.some((u) => u.email.toLowerCase() === c.ownerEmail.toLowerCase() && u.companyId !== c.id) ? 1 : 0),

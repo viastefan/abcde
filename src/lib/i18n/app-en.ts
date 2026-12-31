@@ -622,6 +622,7 @@ export const APP_EN: Dict = {
   "ctr.withDraft": "with contract draft",
   "inv.new": "Create invoice",
   "inv.make": "Create invoice",
+  "inv.waiting": "Not approved yet, so not included: {n}",
   "inv.first": "Your first invoice",
   "inv.firstSub": "Pick contract and month, Stundello works out the rest from recorded times.",
   "inv.noContract": "Contract first, then the invoice",

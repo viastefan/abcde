@@ -107,6 +107,9 @@ export type StoredUser = {
   memberships?: Workplace[];
   /** Erster Arbeitgeber: ihm gehören alte Einsätze und Zeiten ohne companyId. */
   homeCompanyId?: string;
+  /** Von wann bis wann Zeiten ohne companyId zum ersten Arbeitgeber gehören. Davor und danach hat die Person für sich gearbeitet. */
+  homeSince?: string;
+  homeUntil?: string;
   /** Seit wann der gewählte Arbeitsplatz gilt. */
   workplaceSince?: string;
   /** Nur im Speicher: Konto aus Sicht dieser Firma gelesen (wird nie gespeichert). */
@@ -738,9 +741,15 @@ export type StoryMoment = {
   /** Standort zum Zeitpunkt des Moments — nur wenn das Gerät ihn freigegeben hat. */
   geo?: GeoPoint;
   at: string; // ISO
+  /** Prüfsumme des Fotos im Moment der Aufnahme: ein später getauschtes Bild fällt auf. */
+  photoSha?: string;
 };
 
+/** Eine spätere Änderung an Ort oder Notiz: der alte Wert bleibt lesbar. */
+export type ShiftFieldEdit = { at: string; by: string; field: "label" | "note"; from: string; to: string };
+
 export type Shift = {
+  edits?: ShiftFieldEdit[];
   id: string;
   userEmail: string;
   /** Arbeitgeber dieser Schicht; fehlt = erster Arbeitgeber der Person. */

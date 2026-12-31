@@ -5,6 +5,7 @@ import { taxIdOk } from "./market-pass";
 import { txt } from "./market";
 import { notifyUser } from "./notify";
 import { berlinDateStr } from "./planist";
+import { recordDigest, recordProtocol, shortChecksum } from "./protocol";
 import { DEFAULT_REGION, type Country } from "./region";
 import { open, seal } from "./secretbox";
 import { deleteJson, getJson, listJson, updateJson } from "./store";
@@ -203,7 +204,10 @@ export async function staffCsv(company: Company, me: StoredUser): Promise<string
     return [m.name, x.birth ? day(`${x.birth}T12:00:00Z`) : "", x.street, x.zip, x.city, x.social, ...(de ? [x.birthName, x.birthPlace, x.birthCountry, x.healthName ? HEALTH[x.healthKind] : "", x.healthName, OTHER[x.other] || "", x.taxId] : []), x.iban, e?.kind || "", e?.hoursPerWeek ? String(e.hoursPerWeek).replace(".", ",") : "", e?.startDate ? day(`${e.startDate}T12:00:00Z`) : "", ...(de ? [day(f?.sofort?.at), day(f?.idNote?.at), firm.betriebsnummer] : []), staffMissing(x, country).map((k) => LABEL[k]).join(", ")];
   }));
   await recordAudit({ actorEmail: me.email, actorName: me.name, targetEmail: me.email, companyId: company.id, action: "staff.export", summary: `Lohndaten von ${team.length} Personen als Tabelle geladen.` });
-  return "\ufeff" + [head, ...rows].map((r) => r.map(cell).join(";")).join("\r\n") + "\r\n";
+  // Prüf-ID wie bei jedem anderen Export (31.12.2026). In der Kette stehen nur die Zahl der Personen und ein Abdruck, nie ein Wert daraus.
+  const entry = await recordProtocol(company.id, { kind: "export.staff", actorEmail: me.email, actorName: me.name, summary: `Lohndaten von ${team.length} ${team.length === 1 ? "Person" : "Personen"} als Tabelle geladen`, refType: "export", refId: "personal", digest: recordDigest(rows) }).catch(() => null);
+  const note = `Prüfvermerk: Diese Tabelle kommt aus Stundello, die Ausgabe steht im Protokoll der Firma.${entry ? ` Prüf-ID: ${shortChecksum(entry.checksum)}` : ""}`;
+  return "\ufeff" + [head, ...rows, [], [note]].map((r) => r.map(cell).join(";")).join("\r\n") + "\r\n";
 }
 
 /** Für den Export der eigenen Daten. */

@@ -622,6 +622,7 @@ export const APP_DE: Dict = {
   "ctr.withDraft": "mit Vertragsentwurf",
   "inv.new": "Rechnung erstellen",
   "inv.make": "Rechnung erstellen",
+  "inv.waiting": "Noch nicht freigegeben und darum nicht dabei: {n}",
   "inv.first": "Deine erste Rechnung",
   "inv.firstSub": "Vertrag und Monat wählen, den Rest rechnet Stundello aus den erfassten Zeiten.",
   "inv.noContract": "Erst der Vertrag, dann die Rechnung",

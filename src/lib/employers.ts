@@ -45,14 +45,30 @@ export function stashActive(u: StoredUser, activeId: string | null, own: boolean
   return {
     ...u,
     homeCompanyId: u.homeCompanyId || activeId,
+    ...(!u.homeCompanyId && !own && homeSinceOf(u) ? { homeSince: homeSinceOf(u) } : {}),
     memberships: [...rest, { ...pickFields(u), companyId: activeId, own: own || undefined, joinedAt: u.workplaceSince || u.startDate || new Date().toISOString() }].slice(-MAX_EMPLOYERS),
   };
 }
 
+/** Beginn der ersten Stelle: bei einer einzigen Stelle ihr Eintritt, danach festgehalten. */
+export const homeSinceOf = (u: Pick<StoredUser, "homeCompanyId" | "homeSince" | "companyId" | "workplaceSince">): string | undefined =>
+  u.homeSince || (u.companyId && !u.homeCompanyId ? u.workplaceSince : undefined);
+
+/**
+ * Stelle endet (Austritt, entfernt). War es die erste, bleibt festgehalten, wem die alten Zeiten gehören: Bis 31.12.2026 stand
+ * danach nirgends mehr, bei welcher Firma sie entstanden sind, und die nächste Firma sah alle Einsätze und Zeiten der vorigen.
+ */
+export function endWorkplace(u: StoredUser, companyId: string): StoredUser {
+  const since = homeSinceOf(u), first = !u.homeCompanyId || u.homeCompanyId === companyId;
+  return { ...u, homeCompanyId: u.homeCompanyId || companyId, ...(since ? { homeSince: since } : {}), ...(first ? { homeUntil: new Date().toISOString() } : {}), companyId: undefined };
+}
+
 /** Neuer Arbeitsplatz wird der gewählte; eine alte Mitgliedschaft dort entfällt. */
 export function enterWorkplace(u: StoredUser, companyId: string): StoredUser {
-  const fresh = applyFields(u, null);
-  return { ...fresh, companyId, workplaceSince: new Date().toISOString(), memberships: (u.memberships || []).filter((m) => m.companyId !== companyId) };
+  const { homeUntil, ...fresh } = applyFields(u, null);
+  // Zurück bei der ersten Firma: ihre alten Zeiten gehören wieder zur laufenden Stelle.
+  const until = homeUntil && companyId !== u.homeCompanyId ? { homeUntil } : {};
+  return { ...fresh, ...until, companyId, workplaceSince: new Date().toISOString(), memberships: (u.memberships || []).filter((m) => m.companyId !== companyId) };
 }
 
 /** Anderen Arbeitsplatz wählen. null = dort gibt es keine Mitgliedschaft. */
@@ -76,7 +92,7 @@ export function switchEmployer(u: StoredUser, activeId: string | null, activeOwn
  * Alte Zeiten bleiben in beiden Fällen bei der alten Firma (homeCompanyId).
  */
 export function becomeOwner(u: StoredUser, activeId: string | null, keep: boolean): StoredUser {
-  const base = activeId ? (keep ? stashActive(u, activeId, false) : { ...u, homeCompanyId: u.homeCompanyId || activeId, memberships: (u.memberships || []).filter((m) => m.companyId !== activeId) }) : u;
+  const base = activeId ? (keep ? stashActive(u, activeId, false) : { ...endWorkplace(u, activeId), memberships: (u.memberships || []).filter((m) => m.companyId !== activeId) }) : u;
   return { ...applyFields(base, null), role: "lead", companyId: undefined, freelance: undefined, workplaceSince: new Date().toISOString() };
 }
 
@@ -93,7 +109,7 @@ export function mergeView(stored: StoredUser, view: StoredUser): StoredUser {
   const at = view.asCompany!;
   const next: Record<string, unknown> = { ...view };
   delete next.asCompany;
-  for (const k of [...WORKPLACE_FIELDS, "companyId", "memberships", "homeCompanyId", "workplaceSince"] as const) {
+  for (const k of [...WORKPLACE_FIELDS, "companyId", "memberships", "homeCompanyId", "homeSince", "homeUntil", "workplaceSince"] as const) {
     if (stored[k] === undefined) delete next[k];
     else next[k] = stored[k];
   }
@@ -109,21 +125,42 @@ export function fillActive(u: StoredUser): StoredUser {
   return switchEmployer(u, null, false, u.memberships[0].companyId) || u;
 }
 
-/** Nur die Daten, die zu dieser Firma gehören. */
-export function scopeTo<T extends { companyId?: string }>(companyId: string, person: Pick<StoredUser, "homeCompanyId">, items: T[]): T[] {
-  const home = person.homeCompanyId;
-  if (!home) return items;
-  return items.filter((i) => (i.companyId || home) === companyId);
+type Dated = { companyId?: string; createdAt?: string };
+type HomeOf = Pick<StoredUser, "homeCompanyId" | "homeSince" | "homeUntil">;
+/** Für sich gearbeitet, vor der ersten oder nach dem Ende dieser Stelle: gehört keiner Firma. */
+const isSolo = (person: HomeOf, i: Dated) =>
+  !i.companyId && Boolean(i.createdAt) && ((person.homeSince ? i.createdAt! < person.homeSince : false) || (person.homeUntil ? i.createdAt! > person.homeUntil : false));
+
+/**
+ * Nur die Daten, die zu dieser Firma gehören. Was den Vermerk einer anderen Firma trägt, kommt nie durch, auch wenn die Person
+ * dort nicht mehr arbeitet (31.12.2026: vorher galt ohne `homeCompanyId` alles als Eigentum der jetzigen Firma).
+ */
+export function scopeTo<T extends Dated>(companyId: string, person: HomeOf, items: T[]): T[] {
+  return items.filter((i) => (i.companyId ? i.companyId === companyId : (person.homeCompanyId || companyId) === companyId && !isSolo(person, i)));
+}
+
+/** Zu welcher Firma gehört ein Datensatz? null = die Person hat für sich gearbeitet. */
+export const firmOf = (person: HomeOf & Pick<StoredUser, "companyId">, i: Dated): string | null =>
+  i.companyId || (isSolo(person, i) ? null : person.homeCompanyId || person.companyId || null);
+
+/** Was die Person selbst sieht: diese Firma, frühere Firmen und eigene Zeiten. Nur die Zeiten eines ANDEREN jetzigen Arbeitgebers stehen dort. */
+export function ownView<T extends Dated>(companyId: string, me: StoredUser, items: T[]): T[] {
+  const others = new Set((me.memberships || []).map((m) => m.companyId).filter((id) => id !== companyId));
+  const person = { homeCompanyId: me.homeCompanyId, homeSince: homeSinceOf(me), homeUntil: me.homeUntil, companyId };
+  return items.filter((i) => !others.has(firmOf(person, i) || ""));
 }
 
 /* Erster Arbeitgeber je Konto, gemerkt beim Lesen (findUser, companyMembers):
    So braucht die Firmen-Sicht keinen zusätzlichen Abruf je Person. */
-const homes = new Map<string, string | null>();
+const homes = new Map<string, HomeOf>();
 export function rememberHome(u: StoredUser | null): void {
   if (!u?.email) return;
   if (homes.size > 5000) homes.clear();
-  homes.set(u.email.toLowerCase(), u.homeCompanyId || null);
+  homes.set(u.email.toLowerCase(), homeInfo(u));
 }
+export const homeInfo = (u: StoredUser): HomeOf => ({ homeCompanyId: u.homeCompanyId, homeSince: homeSinceOf(u), homeUntil: u.homeUntil });
+export const homeInfoOf = (email: string): HomeOf | undefined => homes.get(email.toLowerCase());
 export function homeOf(email: string): string | null | undefined {
-  return homes.get(email.toLowerCase());
+  const h = homes.get(email.toLowerCase());
+  return h ? h.homeCompanyId || null : undefined;
 }

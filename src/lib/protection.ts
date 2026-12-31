@@ -44,7 +44,8 @@ export async function logShiftCheck(user: { email: string; name: string }, shift
     if (!company) return;
     const [others, plan] = await Promise.all([shiftsAt(company.id, user.email), entriesAt(company.id, user.email)]);
     const found = checkShift(shift, { sites: company.sites, plan, others }).points.filter((p) => p.level === "hinweis");
-    await logShiftEvent(user, shift, "shift.check", found.length ? `Automatisch geprüft: ${found.map(checkSentence).join(", ")}` : "Automatisch geprüft: Ort und Zeit passen");
+    // Der Abdruck gehört zum Stand von jetzt: der Abschluss kann inzwischen dazugekommen sein.
+    await logShiftEvent(user, others.find((s) => s.id === shift.id) || shift, "shift.check", found.length ? `Automatisch geprüft: ${found.map(checkSentence).join(", ")}` : "Automatisch geprüft: Ort und Zeit passen");
   } catch {
     /* Die Prüfung ist Zusatz. */
   }

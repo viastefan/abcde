@@ -19,7 +19,7 @@
 import { createHash } from "crypto";
 import { findUser } from "./auth";
 import { companyOfUser } from "./company";
-import { listJson, putJson, updateJson } from "./store";
+import { getJson, listJson, putJson, updateJson } from "./store";
 import type { Shift, StoredUser } from "./types";
 
 export type ProtocolKind =
@@ -29,6 +29,12 @@ export type ProtocolKind =
   | "shift.signEmployee"
   | "shift.edit"
   | "shift.delete"
+  // Alles, was eine Schicht sonst noch verändert (31.12.2026, vorher ohne Eintrag in der Kette)
+  | "shift.pause"
+  | "shift.resume"
+  | "shift.drive"
+  | "shift.note" // Foto oder Notiz festgehalten bzw. entfernt
+  | "shift.closeout"
   | "time.decide"
   | "mcp.call"
   | "mcp.wartet" // eigene KI möchte etwas eintragen, wartet auf Freigabe
@@ -37,6 +43,8 @@ export type ProtocolKind =
   | "report.create"
   | "export.tax"
   | "export.payroll"
+  | "export.times"
+  | "export.staff"
   | "expense.create"
   | "expense.update"
   | "expense.delete"
@@ -152,11 +160,15 @@ export async function protocolScopeForUser(user: StoredUser): Promise<string> {
   return company ? company.id : `solo:${user.email.toLowerCase()}`;
 }
 
+/** Kopf der Kette. `last` trägt den jüngsten Eintrag ganz: bricht der Server zwischen Kopf und Datei ab, geht nichts verloren. */
+type Head = { seq: number; checksum: string; last?: ProtocolEntry };
+
 /**
- * Eintrag an die Kette hängen. Die Kopf-Zeile (head) wird transaktional
- * über updateJson fortgeschrieben; die Eintrags-Datei trägt dieselbe
- * laufende Nummer — ein Wiederholungsversuch schreibt denselben
- * Eintrag erneut, statt die Kette zu zerreißen.
+ * Eintrag an die Kette hängen. Erst gewinnt der Kopf (updateJson, einer nach
+ * dem anderen), DANN wird die Datei geschrieben. Bis 31.12.2026 war es
+ * andersherum: Schrieben zwei Server-Instanzen gleichzeitig, lag unter der
+ * Nummer am Ende der Eintrag des Verlierers und die Kette galt als
+ * unterbrochen, obwohl niemand etwas verändert hatte.
  */
 export async function recordProtocol(
   scopeId: string,
@@ -172,7 +184,8 @@ export async function recordProtocol(
 ): Promise<ProtocolEntry> {
   const at = new Date().toISOString();
   let entry: ProtocolEntry | null = null;
-  await updateJson<{ seq: number; checksum: string }>(headPath(scopeId), async (cur) => {
+  let before: ProtocolEntry | undefined;
+  await updateJson<Head>(headPath(scopeId), (cur) => {
     const seq = (cur?.seq || 0) + 1;
     const prev = cur?.checksum || genesis(scopeId);
     const core: Omit<ProtocolEntry, "checksum"> = {
@@ -191,19 +204,26 @@ export async function recordProtocol(
     };
     const checksum = sha256(`${prev}|${coreString(core)}`);
     entry = { ...core, checksum };
-    await putJson(entryPath(scopeId, seq), entry);
-    return { seq, checksum };
+    before = cur?.last;
+    return { seq, checksum, last: entry };
   });
   if (!entry) throw new Error("Protokoll-Eintrag konnte nicht geschrieben werden.");
-  return entry;
+  const made: ProtocolEntry = entry;
+  await putJson(entryPath(scopeId, made.seq), made);
+  // Der Vorgänger wurde beim Schreiben unterbrochen? Dann holt ihn der nächste Eintrag aus dem Kopf nach.
+  if (before && !(await getJson(entryPath(scopeId, before.seq)))) await putJson(entryPath(scopeId, before.seq), before);
+  return made;
 }
 
 /** Echte Einträge — die Kopf-Datei (head.json) trägt seq/checksum, ist aber kein Eintrag. */
 function onlyEntries(all: ProtocolEntry[]): ProtocolEntry[] {
-  return all.filter(
+  const list = all.filter(
     (e) => typeof e.seq === "number" && typeof e.prev === "string" && typeof e.kind === "string",
   );
+  const last = headOf(all)?.last;
+  return last && !list.some((e) => e.seq === last.seq) ? [...list, last] : list;
 }
+const headOf = (all: unknown[]) => (all as (Partial<ProtocolEntry> & Partial<Head>)[]).find((e) => typeof e.seq === "number" && typeof e.checksum === "string" && !e.kind) as Head | undefined;
 
 export async function listProtocol(scopeId: string, limit = 100): Promise<ProtocolEntry[]> {
   const all = await listJson<ProtocolEntry>(scopePrefix(scopeId));
@@ -223,6 +243,14 @@ export type ProtocolVerification = {
 
 /** Die ganze Kette nachrechnen — Bruchstelle wird konkret benannt. */
 export async function verifyProtocol(scopeId: string): Promise<ProtocolVerification> {
+  const first = await verifyOnce(scopeId);
+  if (first.valid) return first;
+  // Wird gerade geschrieben, kann ein Eintrag einen Augenblick fehlen: erst der zweite Blick zählt.
+  await new Promise((r) => setTimeout(r, 300));
+  return verifyOnce(scopeId);
+}
+
+async function verifyOnce(scopeId: string): Promise<ProtocolVerification> {
   const all = await listJson<ProtocolEntry>(scopePrefix(scopeId));
   const entries = onlyEntries(all).sort((a, b) => a.seq - b.seq);
   let prev = genesis(scopeId);
@@ -246,6 +274,11 @@ export async function verifyProtocol(scopeId: string): Promise<ProtocolVerificat
       };
     }
     prev = e.checksum;
+  }
+  // Fehlt etwas am ENDE, stimmt jeder übrige Anschluss: das sieht nur der Vergleich mit dem Kopf.
+  const head = headOf(all), top = entries[entries.length - 1]?.seq || 0;
+  if (head && head.seq > top) {
+    return { valid: false, count: entries.length, since: entries[0]?.at || null, brokenSeq: top + 1, reason: "Am Ende der Kette fehlen Einträge, sie wurden entfernt." };
   }
   return { valid: true, count: entries.length, since: entries[0]?.at || null };
 }
@@ -283,3 +316,15 @@ export async function logShiftEvent(
 
 /** Was die Person zum Nachprüfen sieht: laufende Nummer und kurze Prüfsumme. */
 export const sealOf = (e: ProtocolEntry | null) => (e ? { seal: { no: e.seq, checksum: shortChecksum(e.checksum), at: e.at } } : {});
+
+export type ShiftChain = "ok" | "abweichung" | "ohne-eintrag";
+/**
+ * Passt die Schicht noch zu ihrem jüngsten Eintrag in der Kette? Jeder Weg, der eine Schicht ändert, schreibt ihren Abdruck mit.
+ * „abweichung" heißt: danach hat jemand am Datensatz etwas geändert, ohne dass es in der Kette steht. Schichten von vor dem
+ * 31.12.2026 können abweichen, weil Fahrzeit, Abschluss und Freigabe eines Nachtrags damals noch nicht mitgeschrieben wurden.
+ */
+export function shiftChain(entries: ProtocolEntry[], shift: Shift): ShiftChain {
+  let last: ProtocolEntry | undefined;
+  for (const e of entries) if (e.refType === "shift" && e.refId === shift.id && e.digest && (!last || e.seq > last.seq)) last = e;
+  return !last ? "ohne-eintrag" : last.digest === recordDigest(shift) ? "ok" : "abweichung";
+}
