@@ -857,3 +857,13 @@ html .prob textarea { width: 100%; min-height: 120px; padding: 16px 18px; border
 /* „Beenden" ist immer rot mit weißer Schrift (Stefan, 31.12.2026, 18:28), hell wie dunkel, in jeder Ansicht. */
 html:not(#s1):not(#s2):not(#s3) :is(.dc-card .dc-btns button.is-stop, .shift-pill.is-stop, .shift-dock .shift-ico.is-stop, .hv-stop) { background: #e0342a !important; background-image: none !important; color: #fff !important; box-shadow: none !important; }
 html:not(#s1):not(#s2):not(#s3) :is(.dc-card .dc-btns button.is-stop, .shift-pill.is-stop, .shift-dock .shift-ico.is-stop, .hv-stop):hover { background: #c92c23 !important; }
+
+/* Objektseite, während eine Schicht läuft: ruhige Fläche statt Starttaste. */
+.obj-runs { display: inline-flex; align-items: center; gap: 11px; min-height: 48px; margin-top: 16px; padding: 0 22px 0 18px; border-radius: 99px; font-size: 17px; font-weight: var(--w-650); color: var(--color-ink); background: color-mix(in srgb, var(--color-live) 14%, transparent); }
+.obj-runs .dc-bars { color: var(--color-live); }
+
+/* Am Handy zeigt die Karte nur die Balken, das Wort bleibt für die Vorlesehilfe: der Name des Objekts steht so immer ganz da. */
+@media (max-width: 699px) {
+  .dc-top .dc-pill { font-size: 0 !important; gap: 0; padding: 0 !important; width: 42px; height: 42px; min-width: 42px; justify-content: center; border-radius: 99px; }
+  .dc-top .dc-obj { gap: 12px; }
+}

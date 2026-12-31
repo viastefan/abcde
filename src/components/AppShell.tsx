@@ -1,5 +1,6 @@
 "use client";
 
+import { noteRunning } from "@/lib/running";
 import { isValidElement, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { everyActive } from "@/lib/active";
 import { useRouter } from "next/navigation";
@@ -1881,6 +1882,8 @@ export default function AppShell({
       window.removeEventListener("touchend", end);
     };
   }, []);
+
+  useEffect(() => noteRunning(shifts), [shifts]);
 
   // Aufgaben-Detail → „Schicht hier starten“ (Stefan, 13.12.2026): Objekt
   // merken, in die Schicht-Ansicht wechseln; Clock liest es beim Öffnen.
