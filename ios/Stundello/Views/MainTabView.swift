@@ -139,6 +139,7 @@ struct MainTabView: View {
         .overlay { if !state.isFree, !state.needsWay { AvenPullHost() } }
         .modifier(ClientSheets())
         .overlay { ProfilePanel() }
+        .modifier(FaceAskHost())
         .locationBlockAlert(state, far: true)
         .onChange(of: state.selectedTab) { _, _ in Haptics.select() }
     }

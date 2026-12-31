@@ -6,7 +6,7 @@ import SwiftUI
 
 enum SzenenSeiten {
     static let nummern = 30...120
-    static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71, 74, 75].contains(nr) }
+    static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71, 74, 75, 101, 102].contains(nr) }
 
     @MainActor @ViewBuilder
     static func seite(_ nr: Int, _ state: AppState) -> some View {
@@ -95,6 +95,12 @@ enum SzenenSeiten {
         // KI verbunden: was sie heute eingetragen hat, Nachweis, Nello mit Wahl der KI.
         case 99: ScrollView { VStack(alignment: .leading, spacing: 26) { KiToday(); BrandCircles(size: 46); KiTiles { _ in } }.padding(20) }.pageBackground()
         case 100: Blatt { KiNachweis() }
+        // „Mehr" und Objekt für Mitarbeitende, Mittel und Tücher, Formulare, Frage nach dem Bild.
+        case 101: SettingsView()
+        case 102: NavigationStack { ObjectDetailView(row: row) }
+        case 103: NavigationStack { ScrollView { OnSiteSection(site: "Praxis Dr. Sommer").padding(20) }.pageBackground() }
+        case 104: NavigationStack { FormsNativeView() }
+        case 105: Blatt { FaceAskSheet {}.schiftaSheet() }
         case 92:
             // Der kunstvolle Code groß auf Weiß: so lässt er sich aus dem Bild heraus prüfen.
             VStack(spacing: 24) {
@@ -212,6 +218,21 @@ enum SzenenSeiten {
     nonisolated static func antwort(_ path: String, _ query: [String: String]) -> Any? {
         switch path {
         case "api/company/tarif": return ["tarif": "free", "mitarbeiter": 6, "buchbar": true, "preise": ["free": 0, "team": 288, "ultra": 699]] as [String: Any]
+        case "api/onsite":
+            let farben: [[String: String]] = [["id": "rot", "name": "Rot", "hex": "#d9413a"], ["id": "gelb", "name": "Gelb", "hex": "#efb52a"], ["id": "blau", "name": "Blau", "hex": "#3478e5"], ["id": "gruen", "name": "Grün", "hex": "#35a35f"]]
+            let mittel: [[String: Any]] = [["id": "m1", "name": "Sanitärreiniger", "use": "Waschbecken, Dusche, Armaturen gegen Kalk", "how": ["Aufsprühen"], "ph": "sauer", "cloth": "gelb"] as [String: Any],
+                                           ["id": "m2", "name": "Allzweckreiniger", "use": "Tische, Türen, abwaschbare Flächen", "how": ["Feucht wischen"], "ph": "neutral", "cloth": "blau"] as [String: Any],
+                                           ["id": "m3", "name": "Flächendesinfektion", "use": "Griffe, Liegen, Arbeitsflächen nach Hygieneplan", "how": ["Erst reinigen"], "cloth": "gruen"] as [String: Any]]
+            let onsite: [String: Any] = ["services": [["id": "unterhalt", "rhythm": "Täglich"]], "supplies": mittel, "cloths": ["rot": "Toilette und Urinal", "gelb": "Waschbecken, Fliesen, Armaturen", "blau": "Tische, Türen, Oberflächen", "gruen": "Küche, in Praxen Patientenbereich"]]
+            let wahl: [String: Any] = ["services": [["id": "unterhalt", "name": "Unterhaltsreinigung", "text": "Regelmäßig sauber halten", "icon": "wischmop"]], "rhythms": ["Täglich"], "cloths": farben, "moreCloths": [["id": "lila", "name": "Lila", "hex": "#8e5ce6"]], "supplies": mittel]
+            return ["onsite": onsite, "canEdit": true, "options": wahl] as [String: Any]
+        case "api/forms":
+            let felder: [[String: Any]] = [["id": "a", "label": "Was fehlt?", "type": "textarea", "required": true] as [String: Any], ["id": "b", "label": "Eilig", "type": "checkbox"] as [String: Any]]
+            let vorlagen: [[String: Any]] = [["id": "v1", "name": "Material-Checkliste", "description": "Was vor Ort fehlt", "fields": felder, "active": true] as [String: Any], ["id": "v2", "name": "Übergabe", "description": "Schlüssel und Hinweise", "fields": felder, "active": true] as [String: Any]]
+            let da: [[String: Any]] = [["id": "s1", "templateId": "v1", "templateName": "Material-Checkliste", "byName": "Anna Berger", "site": "Praxis Dr. Sommer", "values": ["a": "Glasreiniger, zwei Flaschen", "b": "Ja"], "createdAt": iso(-40)] as [String: Any],
+                                       ["id": "s2", "templateId": "v2", "templateName": "Übergabe", "byName": "Marco Weiß", "site": "Kita Sonnenhof", "values": ["a": "Schlüssel liegt im Tresor", "b": ""], "createdAt": iso(-95)] as [String: Any],
+                                       ["id": "s3", "templateId": "v1", "templateName": "Material-Checkliste", "byName": "Lena Hofer", "site": "Büro am Stadtpark", "values": ["a": "Müllbeutel", "b": ""], "createdAt": iso(-1500)] as [String: Any]]
+            return ["me": ["role": "lead"], "templates": vorlagen, "submissions": da] as [String: Any]
         case "api/ausfall":
             if query["ersatz"] != nil {
                 return ["people": [["email": "anna@beispiel.de", "name": "Anna Berger", "reasons": ["Kennt das Objekt", "Heute frei"]] as [String: Any]]] as [String: Any]
@@ -302,6 +323,11 @@ enum SzenenSeiten {
                                 ["name": "Anna Berger", "email": "anna@beispiel.de", "active": ["status": "paused", "startAt": iso(-200), "breakStartedAt": iso(-9), "label": "Büro am Stadtpark"]] as [String: Any],
                                 ["name": "Marco Weiß", "email": "marco@beispiel.de", "todayPlan": [["label": "Kita Sonnenhof", "startTime": "14:00", "endTime": "16:30"]]] as [String: Any]]]
         case "api/objects":
+            if query["mine"] != nil {
+                let chef: [String: Any] = ["company": "Glanzwerk Landshut", "name": "Stefan Huber", "email": "stefan@beispiel.de"]
+                return ["mine": ["site": "Praxis Dr. Sommer", "address": "Altstadt 12, 84028 Landshut", "employer": chef, "shifts": 9, "hours": 21.5, "hoursMonth": 21.5, "hourlyRate": 15.0, "earned": 322.5, "earnedMonth": 322.5, "lastAt": iso(-1440),
+                                 "next": [["date": tag(0), "startTime": "14:00", "endTime": "17:00"], ["date": tag(1), "startTime": "08:00", "endTime": "12:00"]]] as [String: Any]]
+            }
             if query["id"] != nil {
                 return ["object": ["site": ["name": "Praxis Dr. Sommer", "address": "Altstadt 12, 84028 Landshut", "lat": 48.5369, "lng": 12.1522],
                                    "people": [["email": "lena@beispiel.de", "name": "Lena Hofer", "hourlyRate": 15.0, "assigned": true], ["email": "anna@beispiel.de", "name": "Anna Berger", "assigned": true]],
@@ -329,14 +355,14 @@ enum SzenenSeiten {
                               ["id": "r3", "icon": "kalender", "title": "Ruhezeit", "value": "11 Stunden", "text": "Zwischen zwei Schichten liegen mindestens elf Stunden.", "source": "ArbZG § 5", "url": "https://www.gesetze-im-internet.de/arbzg/__5.html"],
                               ["id": "r4", "icon": "geld", "title": "Mindestlohn", "value": "Gesetzlich geregelt", "text": "Beispieltext.", "source": "MiLoG", "url": "https://www.gesetze-im-internet.de/milog/"]]
             let gesetze: [[String: String]] = [["title": "Arbeitszeitgesetz", "text": "Pausen, Ruhezeiten, Höchstzeiten", "url": "https://www.gesetze-im-internet.de/arbzg/"]]
-            let kurse: [[String: Any]] = [["id": "k1", "title": "Vier-Farben-System", "text": "Welches Tuch wohin", "icon": "putzmittel", "tone": "blue", "lessons": [["title": "Rot", "points": ["WC"]], ["title": "Gelb", "points": ["Waschbecken"]]], "quiz": [[String: Any]]()] as [String: Any],
-                                ["id": "k2", "title": "Sicher mit Reinigern", "text": "Dosieren und mischen", "icon": "wischmop", "tone": "teal", "lessons": [["title": "Dosieren", "points": ["Kappe"]]], "quiz": [[String: Any]]()] as [String: Any],
-                                ["id": "k3", "title": "Schlüssel und Zugang", "text": "Was tun, wenn", "icon": "schluessel", "tone": "pink", "lessons": [["title": "Verlust", "points": ["Melden"]], ["title": "Alarm", "points": ["Ruhe"]], ["title": "Abschließen", "points": ["Prüfen"]]], "quiz": [[String: Any]]()] as [String: Any]]
+            let kurse: [[String: Any]] = [["id": "grundlagen", "title": "Vier-Farben-System", "text": "Welches Tuch wohin", "icon": "putzmittel", "tone": "blue", "lessons": [["title": "Rot", "points": ["WC"]], ["title": "Gelb", "points": ["Waschbecken"]]], "quiz": [[String: Any]]()] as [String: Any],
+                                ["id": "chemie", "title": "Sicher mit Reinigern", "text": "Dosieren und mischen", "icon": "wischmop", "tone": "teal", "lessons": [["title": "Dosieren", "points": ["Kappe"]]], "quiz": [[String: Any]]()] as [String: Any],
+                                ["id": "maschinen", "title": "Schlüssel und Zugang", "text": "Was tun, wenn", "icon": "schluessel", "tone": "pink", "lessons": [["title": "Verlust", "points": ["Melden"]], ["title": "Alarm", "points": ["Ruhe"]], ["title": "Abschließen", "points": ["Prüfen"]]], "quiz": [[String: Any]]()] as [String: Any]]
             var alles: [String: Any] = ["countries": laender, "holidays": feiertage, "rules": regeln, "laws": gesetze, "courses": kurse]
             alles["region"] = ["country": "DE", "state": "BY", "countryName": "Deutschland", "stateName": "Bayern"]
             alles["canEdit"] = true
             alles["stand"] = "Dezember 2026"
-            alles["done"] = ["k1"]
+            alles["done"] = ["grundlagen"]
             alles["articles"] = [[String: Any]]()
             return alles
         case "api/connectors": return ["mcpUrl": "https://stundello.com/api/mcp", "aiMode": "regeln", "masterPrompt": "Du arbeitest mit Stundello.", "tokens": [["id": "1", "label": "Claude", "active": true]]] as [String: Any]

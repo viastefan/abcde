@@ -243,9 +243,8 @@ struct ChatThreadView: View {
         .navigationTitle(named ?? person.displayName)
         .headBack()
         .modifier(RoomNaming(room: person, on: $naming, text: $newName) { named = $0 })
-        .onAppear { state.hideSearch = true }
+        .modifier(HidesBar())
         .onDisappear {
-            state.hideSearch = false
             // Wer geht, nimmt nichts mehr auf und hört nichts mehr.
             _ = voice.stop(keep: false)
             VoicePlayer.shared.stop()

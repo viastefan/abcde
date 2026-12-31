@@ -83,6 +83,8 @@ export type StoredUser = {
   avatarMake?: Record<string, string>;
   /** Das aktuelle Bild ist der gestaltete Avatar und kein Foto. */
   avatarDrawn?: boolean;
+  /** Letzte Änderung des eigenen Namens (ISO), siehe lib/name-wait.ts. */
+  nameChangedAt?: string;
   /** Der erste Avatar aus dem Namen wurde schon einmal gesetzt (lib/avatar/byname). Wer sein Bild danach entfernt, bleibt bei Buchstaben. */
   avatarAuto?: boolean;
   /** Anbieter, über den dieses Konto angelegt/angemeldet wurde (Social Login). */

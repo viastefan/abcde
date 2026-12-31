@@ -20,6 +20,8 @@ struct SetupDock: View {
 
     private var steps: [Step] {
         var out: [Step] = []
+        // Das eigene Bild zuerst, für alle Rollen (Stefan, 31.12.2026, 11:19).
+        if state.me != nil, (state.me?.avatarUrl ?? "").isEmpty { out.append(Step(id: "bild", symbol: "person.crop.circle", title: T("Zeig dein Gesicht"), text: T("Mit einem Bild erkennt dich dein Team sofort."), run: { state.profileOpen = true })) }
         if state.lens == .admin {
             let mine = key
             let team = (state.company?.members?.items ?? []).contains { $0.email.lowercased() != mine }
@@ -28,7 +30,6 @@ struct SetupDock: View {
             if linked == false { out.append(Step(id: "ki", symbol: "point.3.connected.trianglepath.dotted", title: T("Verbinde deine KI"), text: T("Claude, ChatGPT oder Gemini planen dann direkt mit deinen echten Daten."), run: { state.noteTarget = .connectors })) }
         } else {
             if state.location.isUndecided, !state.sites.isEmpty { out.append(Step(id: "ort", symbol: "location", title: T("Standort beim Starten"), text: T("So steht der Einsatzort bei deiner Zeit. Nur beim Start und am Ende, nie dazwischen."), run: { Task { await state.location.requestAuthorization() } })) }
-            if state.me != nil, (state.me?.avatarUrl ?? "").isEmpty { out.append(Step(id: "bild", symbol: "person.crop.circle", title: T("Zeig dein Gesicht"), text: T("Mit einem Bild erkennt dich dein Team sofort."), run: { state.profileOpen = true })) }
         }
         if !reminders.prefs.on, !reminders.denied { out.append(Step(id: "klingel", symbol: "bell", title: T("Lass dich erinnern"), text: T("Zehn Minuten vor jeder Schicht, mit Ort und Uhrzeit."), run: { Task { await reminders.setOn(true) } })) }
         return out.filter { !gone.contains(key + "|" + $0.id) }

@@ -127,6 +127,8 @@ struct ProfilePanel: View {
 
 struct ProfileData: Decodable, Equatable {
     var name: String?
+    /// Solange der Name fest ist: ab wann er wieder änderbar ist (alle zwei Wochen, Stefan, 31.12.2026, 11:14).
+    var nameOpensAt: String?
     var email: String?
     var avatarUrl: String?
     var phone: String?
@@ -413,7 +415,13 @@ private struct ProfileContent: View {
     }
 
     @ViewBuilder private var aboutFields: some View {
-        row(.name, T("Name"), T("Dein Name"), .default, .name)
+        if let d = ISODate.parse(saved.nameOpensAt), d > Date() {
+            fixed(T("Name"), saved.name ?? "")
+            Text(T("Ab %@ kannst du deinen Namen wieder ändern.", Fmt.dayShort(d))).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+        } else {
+            row(.name, T("Name"), T("Dein Name"), .default, .name)
+            if focus == .name { Text(T("Danach erst wieder in zwei Wochen änderbar.")).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true).transition(.opacity) }
+        }
         box {
             VStack(alignment: .leading, spacing: 2) {
                 Text(T("Über dich")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
@@ -499,6 +507,13 @@ private struct ProfileContent: View {
                             .keyboardType(keys).textContentType(content).autocorrectionDisabled()
                             .submitLabel(.done).focused($focus, equals: field).onSubmit { focus = nil }
                             .frame(minHeight: 28)
+                        // Alles auf einmal löschen, statt Buchstabe für Buchstabe.
+                        if focus == field, !(text[field] ?? "").isEmpty {
+                            Button { Haptics.tap(); text[field] = ""; if error?.0 == field { error = nil } } label: {
+                                Image(systemName: "xmark").font(.mark(13, .bold)).foregroundStyle(Palette.soft).frame(width: 36, height: 28).contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain).accessibilityLabel(T("Löschen"))
+                        }
                         mark(field)
                     }
                 }
@@ -600,7 +615,8 @@ private struct ProfileContent: View {
     private func save(_ f: Field) {
         let now = (text[f] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         guard loaded, now != value(f) else { return }
-        if f == .name, now.isEmpty { text[.name] = value(.name); return }
+        // Leer bleibt leer, statt den alten Namen still zurückzuholen: so sieht man, dass noch einer fehlt.
+        if f == .name, now.isEmpty { withAnimation { error = (.name, T("Ohne Namen geht es nicht. Trag bitte deinen Namen ein.")) }; Haptics.notify(.warning); return }
         var body: [String: Any] = [key(f): now]
         if f == .hours {
             if now.isEmpty { body = ["weeklyHours": NSNull()] }

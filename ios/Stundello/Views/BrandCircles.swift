@@ -24,7 +24,7 @@ struct BrandCircles: View {
                 circle(i) {
                     Circle().fill(Self.plate)
                         .overlay { KiLogo(key: id, size: size * 0.5, on: store.linked.contains(id)) }
-                        .overlay(alignment: .bottomTrailing) { if store.linked.contains(id) { LiveDot(size: size * 0.24).padding(2).background(ground, in: Circle()) } }
+                        .overlay(alignment: .bottomTrailing) { if store.linked.contains(id) { KiDot(size: size * 0.24).padding(2).background(ground, in: Circle()) } }
                 }
             }
             circle(Self.brands.count) {

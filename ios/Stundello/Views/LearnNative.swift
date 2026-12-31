@@ -37,6 +37,7 @@ struct LearnNativeView: View {
     @State private var rule: LearnResponse.Rule?
     @State private var course: LearnResponse.Course?
     @State private var picking = false
+    @State private var all = false
 
     var body: some View {
         AreaShell(title: T("Wissen"), loaded: loaded, isEmpty: data == nil, failed: failed, icon: "i3d-wunsch", emptyTitle: T("Gerade nichts da"), emptyText: "", onRefresh: load) {
@@ -44,74 +45,104 @@ struct LearnNativeView: View {
         }
         .sheet(item: $rule) { r in ruleSheet(r).presentationDetents([.medium, .large]).schiftaSheet() }
         .sheet(isPresented: $picking, onDismiss: { Task { await load() } }) { if let d = data { RegionSheet(data: d).presentationDetents(Metrics.tall).schiftaSheet() } }
+        .sheet(isPresented: $all) { if let d = data { CourseList(courses: d.courses?.items ?? [], done: Set(d.done ?? [])) { c in all = false; DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { course = c } }.presentationDetents(Metrics.tall).schiftaSheet() } }
         .fullScreenCover(item: $course) { c in
             CourseRunView(course: c, again: data?.done?.contains(c.id) == true) { done in data?.done = done }.environmentObject(state)
         }
         .task { await load() }
     }
 
-    /// Neu gesetzt (Stefan, 31.12.2026, 05:10: „Wissen viel besser darstellen, ausarbeiten"): oben, wie weit man ist und womit es
-    /// weitergeht; Kurse und Feiertage zum Durchschieben; Regeln als Kacheln statt als lange Liste; Region klein beim Titel.
+    /// Aufbau wie „Discover" in der Developer-App von Apple (Stefan, 31.12.2026, 11:08: „Lass so wie hier die Wissens-Seite aussehen"):
+    /// eine große Bildkarte mit dem nächsten Kurs, darunter Reihen mit fetter Überschrift und breiten Bildern zum Durchschieben.
     @ViewBuilder private func content(_ d: LearnResponse) -> some View {
         let courses = d.courses?.items ?? []
         let done = Set(d.done ?? [])
         if !courses.isEmpty {
-            progress(courses, done)
-            SectionTitle(text: T("Kurse")).padding(.top, 18)
-            strip { ForEach(courses) { c in courseTile(c, done.contains(c.id)) } }
+            hero(courses, done)
+            head(T("Kurse")) { all = true }
+            strip { ForEach(courses) { c in Button { Haptics.tap(); course = c } label: { CourseTile(course: c, done: done.contains(c.id)).frame(width: 268) }.buttonStyle(PressStyle()) } }
         }
-        let rules = d.rules?.items ?? []
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(T("Regeln für %@", d.region.countryName)).sectionHead()
-            Spacer(minLength: 0)
-            if d.canEdit == true {
-                Button { Haptics.tap(); picking = true } label: {
-                    HStack(spacing: 5) {
-                        Text(d.region.stateName).lineLimit(1)
-                        Image(systemName: "chevron.down").font(.mark(10, .bold))
+        let articles = d.articles?.items ?? []
+        if !articles.isEmpty {
+            head(T("Beiträge"))
+            strip {
+                ForEach(articles) { a in
+                    if let u = absoluteURL("/blog/" + a.slug) {
+                        Link(destination: u) {
+                            VStack(alignment: .leading, spacing: 0) {
+                                Color.clear.frame(width: 268, height: 151).overlay { if let img = absoluteURL(a.img) { SitePicture(url: img) { Palette.fill } } }.clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                                under(a.title, a.text)
+                            }
+                            .frame(width: 268, alignment: .leading)
+                        }
                     }
-                    .font(.pt(14, .semibold)).foregroundStyle(Palette.ink).padding(.horizontal, 12).frame(minHeight: 32).background(Palette.fill, in: Capsule())
-                    .frame(minHeight: 44).contentShape(Rectangle())
                 }
-                .buttonStyle(PressStyle()).accessibilityLabel(T("Region ändern"))
-            } else {
-                Text(d.region.stateName).font(.pt(14, .semibold)).foregroundStyle(Palette.soft).lineLimit(1)
             }
         }
-        .padding(.top, 18)
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10, alignment: .top), GridItem(.flexible(), spacing: 10, alignment: .top)], spacing: 10) {
-            ForEach(rules) { r in
-                Button { Haptics.tap(); rule = r } label: {
-                    VStack(alignment: .leading, spacing: 0) {
-                        learnIcon(r.icon, 34)
-                        Spacer(minLength: 12)
-                        Text(r.value).font(.pt(17, .bold)).foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.8)
-                        Text(r.title).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).padding(.top, 1)
+        let rules = d.rules?.items ?? []
+        if !rules.isEmpty {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(T("Regeln für %@", d.region.countryName)).font(.pt(22, .bold)).tracking(-0.5).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85).accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+                if d.canEdit == true {
+                    Button { Haptics.tap(); picking = true } label: {
+                        HStack(spacing: 5) {
+                            Text(d.region.stateName).lineLimit(1)
+                            Image(systemName: "chevron.down").font(.mark(10, .bold))
+                        }
+                        .font(.pt(14, .semibold)).foregroundStyle(Palette.ink).padding(.horizontal, 12).frame(minHeight: 32).background(Palette.fill, in: Capsule())
+                        .frame(minHeight: 44).contentShape(Rectangle())
                     }
-                    .multilineTextAlignment(.leading)
-                    .padding(14).frame(maxWidth: .infinity, minHeight: 126, alignment: .leading).cardGround(22).contentShape(Rectangle())
+                    .buttonStyle(PressStyle()).accessibilityLabel(T("Region ändern"))
+                } else {
+                    Text(d.region.stateName).font(.pt(14, .semibold)).foregroundStyle(Palette.soft).lineLimit(1)
                 }
-                .buttonStyle(PressStyle())
+            }
+            .padding(.top, 26)
+            // Je drei untereinander, zum Weiterschieben, wie die Listen im App Store.
+            strip {
+                LazyHGrid(rows: Array(repeating: GridItem(.fixed(76), spacing: 10), count: min(3, rules.count)), spacing: 10) {
+                    ForEach(rules) { r in
+                        Button { Haptics.tap(); rule = r } label: {
+                            HStack(spacing: 14) {
+                                learnIcon(r.icon, 40)
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(r.value).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink)
+                                    Text(r.title).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+                                }
+                                .lineLimit(1).minimumScaleFactor(0.8)
+                                Spacer(minLength: 0)
+                            }
+                            .padding(.horizontal, 14).frame(width: 300, height: 76).cardGround(22).contentShape(Rectangle())
+                        }
+                        .buttonStyle(PressStyle())
+                    }
+                }
             }
         }
         let holidays = d.holidays?.items ?? []
         if !holidays.isEmpty {
-            SectionTitle(text: T("Nächste Feiertage")).padding(.top, 18)
+            head(T("Nächste Feiertage"))
             strip {
                 ForEach(holidays, id: \.date) { h in
                     let day = Fmt.date(fromDayKey: h.date)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(day.map { Fmt.dayShort($0) } ?? h.date).font(.pt(14, .semibold)).foregroundStyle(Palette.soft).lineLimit(1)
-                        Spacer(minLength: 8)
-                        Text(h.name).font(.pt(16, .bold)).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
+                    HStack(spacing: 14) {
+                        VStack(spacing: -2) {
+                            Text(day.map { String(Calendar.current.component(.day, from: $0)) } ?? "").font(.fixed(24, .bold)).foregroundStyle(Palette.ink)
+                            Text(day.map { $0.formatted(.dateTime.month(.abbreviated).locale(Locale(identifier: L10n.shared.localeIdentifier))) } ?? "").font(.fixed(14, .semibold)).foregroundStyle(Palette.soft)
+                        }
+                        .frame(width: 44)
+                        Text(h.name).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
+                        Spacer(minLength: 0)
                     }
-                    .padding(14).frame(width: 152, height: 96, alignment: .leading).cardGround(22)
+                    .padding(.horizontal, 14).frame(width: 220, height: 76).cardGround(22)
+                    .accessibilityElement(children: .combine)
                 }
             }
         }
         let laws = d.laws?.items ?? []
         if !laws.isEmpty {
-            SectionTitle(text: T("Gesetze zum Nachlesen")).padding(.top, 18)
+            head(T("Gesetze zum Nachlesen"))
             Card(padding: 8) {
                 VStack(spacing: 0) {
                     ForEach(laws, id: \.url) { l in
@@ -131,28 +162,6 @@ struct LearnNativeView: View {
                 }
             }
         }
-        let articles = d.articles?.items ?? []
-        if !articles.isEmpty {
-            SectionTitle(text: T("Beiträge")).padding(.top, 18)
-            strip {
-                ForEach(articles) { a in
-                    if let u = absoluteURL("/blog/" + a.slug) {
-                        Link(destination: u) {
-                            VStack(alignment: .leading, spacing: 0) {
-                                Color.clear.frame(height: 132).overlay { if let img = absoluteURL(a.img) { SitePicture(url: img) { Palette.fill } } }.clipped()
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text(a.title).font(.pt(16, .bold)).foregroundStyle(Palette.ink).lineLimit(2)
-                                    Text(a.text).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2)
-                                }
-                                .multilineTextAlignment(.leading).padding(14).frame(maxWidth: .infinity, minHeight: 92, alignment: .topLeading)
-                            }
-                            .frame(width: 248)
-                            .background(Palette.surface).clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                        }
-                    }
-                }
-            }
-        }
         Text(T("Stand %@. Das ist eine Orientierung und ersetzt keine Rechtsberatung.", d.stand ?? "")).font(Typo.small).foregroundStyle(Palette.soft).padding(.top, 8)
     }
 
@@ -165,46 +174,51 @@ struct LearnNativeView: View {
         .padding(.horizontal, -Metrics.pagePadding)
     }
 
-    /// Kopf: ein Kreis mit dem Stand und der nächste Kurs, ein Tipp startet ihn.
-    private func progress(_ all: [LearnResponse.Course], _ done: Set<String>) -> some View {
-        let n = all.filter { done.contains($0.id) }.count
-        let next = all.first { !done.contains($0.id) }
-        return Button { if let next { Haptics.tap(); course = next } } label: {
-            HStack(spacing: 16) {
-                ZStack {
-                    Circle().stroke(Palette.ink.opacity(0.08), lineWidth: 6)
-                    Circle().trim(from: 0, to: CGFloat(n) / CGFloat(max(1, all.count))).stroke(Palette.calm, style: StrokeStyle(lineWidth: 6, lineCap: .round)).rotationEffect(.degrees(-90))
-                    Text(verbatim: "\(n)/\(all.count)").font(.fixed(16, .bold)).monospacedDigit().foregroundStyle(Palette.ink)
-                }
-                .frame(width: 64, height: 64)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(n == all.count ? T("Alle Kurse geschafft") : n == 0 ? T("Fang mit einem Kurs an") : T("%d von %d Kursen geschafft", n, all.count))
-                        .font(.pt(19, .bold)).tracking(-0.3).foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.85)
-                    if let next { Text(T("Weiter mit: %@", next.title)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).fixedSize(horizontal: false, vertical: true) }
-                }
-                .multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
-                if next != nil {
-                    Image(systemName: "arrow.right").font(.mark(15, .bold)).foregroundStyle(Palette.ink)
-                        .frame(width: 40, height: 40).background(Palette.fill, in: Circle())
-                }
+    /// Fette Überschrift; mit Ziel steht ein Pfeil daneben, wie bei Apple.
+    private func head(_ title: String, go: (() -> Void)? = nil) -> some View {
+        Button { Haptics.tap(); go?() } label: {
+            HStack(spacing: 5) {
+                Text(title).font(.pt(22, .bold)).tracking(-0.5).foregroundStyle(Palette.ink)
+                if go != nil { Image(systemName: "chevron.right").font(.mark(15, .bold)).foregroundStyle(Palette.faint) }
             }
-            .padding(18).frame(maxWidth: .infinity, alignment: .leading).cardGround(26).environment(\.onCard, true).contentShape(Rectangle())
+            .frame(minHeight: 36).contentShape(Rectangle())
         }
-        .buttonStyle(PressStyle()).disabled(next == nil)
+        .buttonStyle(PressStyle()).disabled(go == nil).padding(.top, 22).accessibilityAddTraits(.isHeader)
     }
 
-    private func courseTile(_ c: LearnResponse.Course, _ done: Bool) -> some View {
-        Button { Haptics.tap(); course = c } label: {
-            VStack(alignment: .leading, spacing: 0) {
-                learnIcon(c.icon, 58)
-                Spacer(minLength: 10)
-                Text(c.title).font(.pt(16, .bold)).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
-                Text(done ? T("Geschafft") : T("%d Lektionen", c.lessons.count)).font(.pt(14, .semibold)).foregroundStyle(done ? Palette.good : Palette.soft).padding(.top, 3)
-            }
-            .padding(16).frame(width: 158, height: 188, alignment: .leading).cardGround(26).contentShape(Rectangle())
+    private func under(_ title: String, _ text: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink)
+            Text(text).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+        }
+        .lineLimit(2).multilineTextAlignment(.leading).padding(.top, 10).padding(.trailing, 6).frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Die große Bildkarte: der nächste Kurs, unten auf weichem Glas der Titel. Ist alles geschafft, zeigt sie den letzten.
+    private func hero(_ all: [LearnResponse.Course], _ done: Set<String>) -> some View {
+        let n = all.filter { done.contains($0.id) }.count
+        let c = all.first { !done.contains($0.id) } ?? all[all.count - 1]
+        return Button { Haptics.tap(); course = c } label: {
+            Color.clear.frame(height: 372)
+                .overlay { CoursePicture(course: c) }
+                .overlay(alignment: .bottom) {
+                    // Das Bild läuft nach unten weich ins Glas, ohne Kante.
+                    Rectangle().fill(.ultraThinMaterial).environment(\.colorScheme, .dark).frame(height: 190)
+                        .overlay { LinearGradient(colors: [.black.opacity(0), .black.opacity(0.42)], startPoint: .top, endPoint: .bottom) }
+                        .mask { LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.5), .init(color: .black, location: 1)], startPoint: .top, endPoint: .bottom) }
+                }
+                .overlay(alignment: .bottomLeading) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(n == all.count ? T("Alle Kurse geschafft") : n == 0 ? T("Fang mit einem Kurs an") : T("%d von %d Kursen geschafft", n, all.count)).font(.pt(14, .semibold)).opacity(0.86)
+                        Text(c.title).font(.pt(28, .bold)).tracking(-0.7).lineLimit(2).minimumScaleFactor(0.85)
+                        Text(c.text).font(.pt(17, .medium)).opacity(0.9).lineLimit(2)
+                    }
+                    .multilineTextAlignment(.leading).foregroundStyle(.white).padding(22)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous)).contentShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
         }
         .buttonStyle(PressStyle())
+        .accessibilityElement(children: .combine)
     }
 
     private func ruleSheet(_ r: LearnResponse.Rule) -> some View {
@@ -227,6 +241,65 @@ struct LearnNativeView: View {
             state.handle(error)
         }
         loaded = true
+    }
+}
+
+/// Das Bild eines Kurses liegt in der App, damit nichts nachlädt. Neue Kurse ohne Bild bekommen ihr Zeichen groß auf Blau.
+private struct CoursePicture: View {
+    let course: LearnResponse.Course
+    var body: some View {
+        if UIImage(named: "kurs-" + course.id) != nil {
+            Image("kurs-" + course.id).resizable().scaledToFill().accessibilityHidden(true)
+        } else {
+            ZStack {
+                LinearGradient(colors: [Color(light: 0xCFE2FB, dark: 0x16324F), Color(light: 0x8FBDF7, dark: 0x1D4C86)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                learnIcon(course.icon, 92)
+            }
+        }
+    }
+}
+
+/// Breites Bild mit kleinem Schild, darunter Titel und Satz.
+private struct CourseTile: View {
+    let course: LearnResponse.Course
+    let done: Bool
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Color.clear.aspectRatio(16 / 9, contentMode: .fit)
+                .overlay { CoursePicture(course: course) }
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .overlay(alignment: .bottomTrailing) {
+                    HStack(spacing: 5) {
+                        if done { Image(systemName: "checkmark").font(.mark(11, .bold)) }
+                        Text(done ? T("Geschafft") : T("%d Lektionen", course.lessons.count))
+                    }
+                    .font(.pt(14, .semibold)).foregroundStyle(.white).padding(.horizontal, 10).frame(height: 26)
+                    .background(.ultraThinMaterial, in: Capsule()).environment(\.colorScheme, .dark).padding(10)
+                }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(course.title).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink)
+                Text(course.text).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+            }
+            .lineLimit(2).multilineTextAlignment(.leading).padding(.top, 10).padding(.trailing, 6)
+        }
+        .frame(maxWidth: .infinity, alignment: .topLeading).contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct CourseList: View {
+    let courses: [LearnResponse.Course]
+    let done: Set<String>
+    let open: (LearnResponse.Course) -> Void
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 26) {
+                Text(T("Kurse")).sheetTitle()
+                ForEach(courses) { c in Button { Haptics.tap(); open(c) } label: { CourseTile(course: c, done: done.contains(c.id)) }.buttonStyle(PressStyle()) }
+            }
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 26).padding(.bottom, 32)
+        }
+        .sheetGround()
     }
 }
 
@@ -288,7 +361,8 @@ private struct CourseRunView: View {
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 12)
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    learnIcon(end ? "pokal" : course.icon, 84)
+                    if end || question != nil { learnIcon(end ? "pokal" : course.icon, 84) }
+                    else if at == 0 { Color.clear.frame(height: 190).overlay { CoursePicture(course: course) }.clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous)) }
                     if let l = lesson {
                         Text(course.title).font(Typo.strong).foregroundStyle(Palette.soft)
                         Text(l.title).sheetTitle()

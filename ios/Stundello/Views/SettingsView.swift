@@ -89,6 +89,9 @@ struct SettingsView: View {
                 .padding(.horizontal, Metrics.pagePadding)
                 .padding(.top, 8)
                 .padding(.bottom, 32)
+                // Nie breiter als der Bildschirm: war eine einzige Zeile zu lang, schob sie vorher die ganze Seite über beide Ränder,
+                // und der Abstand links und rechts war kleiner als auf „Heute" (Stefan, 31.12.2026, 11:22).
+                .containerRelativeFrame(.horizontal, alignment: .leading)
             }
             .avenPullAtEnd(state.lens != .client)
             .pageBackground()
@@ -148,7 +151,7 @@ struct SettingsView: View {
                     if seen {
                         HStack(spacing: 7) {
                             Image(systemName: "person.text.rectangle").font(.mark(14, .semibold))
-                            Text(T("Meine Karte ansehen")).font(.pt(15, .semibold)).lineLimit(1).fixedSize()
+                            Text(T("Meine Karte ansehen")).font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.8)
                         }
                         .foregroundStyle(Palette.ink)
                         .padding(.horizontal, 14).frame(height: 38)
@@ -158,7 +161,7 @@ struct SettingsView: View {
                 }
                 .layoutPriority(1)
                 Spacer(minLength: 0)
-                Avatar(name: who, size: 92, email: mail, ring: false)
+                Avatar(name: who, size: 84, email: mail, ring: false)
             }
             .multilineTextAlignment(.leading)
             .padding(20)
@@ -290,12 +293,7 @@ struct SettingsView: View {
                                 .padding(.horizontal, 12)
                         }
                     } else {
-                        NavigationLink {
-                            SitesView(embedded: true)
-                        } label: {
-                            RowLabel(symbol: "building.2.fill", title: T("Objekte"), showsChevron: true)
-                                .padding(.horizontal, 12)
-                        }
+                        // Objekte stehen auf „Heute" und in der Leiste, hier nicht noch einmal (Stefan, 31.12.2026, 11:23).
                         // Auch Mitarbeitende tragen über ihre eigene KI ein: mit ihren Rechten, nur für sich (26.12.2026, 10:13).
                         NavigationLink {
                             ConnectorsNativeView()

@@ -74,7 +74,10 @@ final class AppState: ObservableObject {
     @Published var inboxLatest: AppNotification?
     @Published var chatUnread: Int = 0
     /// Seiten mit eigenem Eingabefeld unten (Chat-Gespräch): die Such-Kapsel bleibt weg, sonst liegt sie über dem Feld.
-    @Published var hideSearch = false
+    /// Seiten mit eigenem Eingabefeld unten (Chat, Aushänge) blenden Suche und Leiste aus. Jede meldet sich selbst an und ab; mit einem
+    /// einfachen Schalter blieb die Suche beim Wechsel zwischen zwei solchen Seiten manchmal weg (Stefan, 31.12.2026, 11:16).
+    @Published var barHiders: Set<UUID> = []
+    var hideSearch: Bool { !barHiders.isEmpty }
     @Published var isDemo: Bool
     @Published var theme: AppTheme
     /// Marktplatz eingeschaltet (auf diesem Gerät). Wirkt nur zusammen mit einem bezahlten Tarif.
@@ -699,5 +702,14 @@ final class AppState: ObservableObject {
             if let index = tasks.firstIndex(where: { $0.id == taskId }) { tasks[index] = before }
             notice = handle(error)
         }
+    }
+}
+
+/// Solange diese Seite zu sehen ist, sind Suche und Leiste weg.
+struct HidesBar: ViewModifier {
+    @EnvironmentObject private var state: AppState
+    @State private var id = UUID()
+    func body(content: Content) -> some View {
+        content.onAppear { state.barHiders.insert(id) }.onDisappear { state.barHiders.remove(id) }
     }
 }

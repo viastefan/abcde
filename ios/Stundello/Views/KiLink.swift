@@ -206,7 +206,7 @@ struct KiTiles: View {
                     KiLogo(key: b.key, size: 32, on: on)
                         .scaleEffect(store.fresh == b.key ? 1.22 : 1).animation(.spring(response: 0.42, dampingFraction: 0.5), value: store.fresh)
                     Spacer(minLength: 0)
-                    if on { LiveDot() }
+                    if on { KiDot() }
                 }
                 Spacer(minLength: 12)
                 Text(b.name).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink)
@@ -227,7 +227,7 @@ struct KiTiles: View {
 }
 
 /// Grüner Punkt mit ruhigem Atem.
-struct LiveDot: View {
+struct KiDot: View {
     @Environment(\.accessibilityReduceMotion) private var calm
     @State private var big = false
     var size: CGFloat = 9

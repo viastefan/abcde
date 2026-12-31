@@ -588,7 +588,7 @@ struct ObjectDetailView: View {
         let mineNext = mine?.next ?? []
         if isAdmin ? !adminEntries.isEmpty : !mineNext.isEmpty {
             section(isAdmin ? T("Nächste Einsätze") : T("Meine nächsten Einsätze"), trailing: isAdmin ? (T("Planen"), { sheet = .plan }) : nil, all: isAdmin ? nil : { Haptics.tap(); dismiss(); state.selectedTab = 2 }) {
-                VStack(spacing: 0) {
+                VStack(spacing: 8) {
                     if isAdmin {
                         ForEach(Array(adminEntries.prefix(8).enumerated()), id: \.element.key) { i, e in
                             entryRow(date: e.date, from: e.startTime, to: e.endTime, who: person(e.userEmail))
@@ -602,8 +602,8 @@ struct ObjectDetailView: View {
                         }
                     }
                 }
-                .padding(.vertical, 4)
-                .cardGround(26).environment(\.onCard, true)
+                .padding(8)
+                .cardGround(28).environment(\.onCard, true)
             }
         }
     }
@@ -612,17 +612,11 @@ struct ObjectDetailView: View {
     /// Ein Tipp öffnet den Einsatz mit allen Einzelheiten.
     private func entryRow(date: String, from: String?, to: String?, who: ObjectDetailResponse.Person?) -> some View {
         let d = Fmt.date(fromDayKey: date)
-        let today = date == Fmt.dayKey(Date())
         let entry = state.schedule.first { $0.date == date && ($0.startTime ?? "") == (from ?? "") && ($0.label ?? $0.title ?? "").lowercased() == row.name.lowercased() }
         return Button { if let entry { Haptics.tap(); state.noteTarget = .shift(.entry(entry)) } } label: {
             HStack(spacing: 14) {
-                VStack(spacing: -1) {
-                    Text(d.map { $0.formatted(.dateTime.weekday(.abbreviated)) } ?? "").font(.pt(14, .semibold)).opacity(0.85)
-                    Text(d.map { $0.formatted(.dateTime.day()) } ?? "").font(.pt(20, .heavy)).tracking(-0.4)
-                }
-                .foregroundStyle(today ? Palette.pickedInk : Palette.ink)
-                .frame(width: 52, height: 54)
-                .background(today ? Palette.picked : Palette.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                // Der Tag liegt weiß auf der grauen Zeile, auch heute, wie in der Schichtkarte (Stefan, 31.12.2026, 11:24: „warum ist das blau?").
+                DayTile(date: d ?? Date(), size: 52, ground: Palette.surface)
                 VStack(alignment: .leading, spacing: 1) {
                     Text([from, to].compactMap { $0 }.joined(separator: "–")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
                     Text([who?.display, moment(date, from, to)].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
@@ -631,7 +625,7 @@ struct ObjectDetailView: View {
                 if let w = who { Avatar(name: w.display, size: 34, email: w.email, url: w.avatarUrl) }
                 else if let l = length(from, to) { Text(l).font(.pt(15, .semibold)).foregroundStyle(Palette.soft) }
             }
-            .padding(.horizontal, 12).padding(.vertical, 8).contentShape(Rectangle())
+            .padding(8).padding(.trailing, 8).background(Palette.fill, in: RoundedRectangle(cornerRadius: 24, style: .continuous)).contentShape(Rectangle())
         }
         .buttonStyle(PressStyle()).disabled(entry == nil)
     }
@@ -770,19 +764,19 @@ struct ObjectDetailView: View {
                 // Monat, sobald er sich vom Ganzen unterscheidet. Ein Tipp öffnet den ganzen Verdienst.
                 NavigationLink { EarningsView() } label: {
                     VStack(alignment: .leading, spacing: 18) {
-                        HStack(alignment: .top) {
+                        // Zahl groß, daneben die letzten 14 Tage an diesem Objekt als Säulen, darunter ein Satz statt loser Zahlen
+                        // (Stefan, 31.12.2026, 11:24: „den noch viel geiler machen").
+                        HStack(alignment: .bottom, spacing: 16) {
                             VStack(alignment: .leading, spacing: 0) {
-                                Text(m.earned == nil ? T("Hier gearbeitet") : T("Hier verdient")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
-                                Text(m.earned.map { Money.eur($0) } ?? worked(m.hours)).font(.pt(38, .heavy)).tracking(-1.2).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
+                                Text(m.earned == nil ? T("Hier gearbeitet") : T("Hier verdient")).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                                Text(m.earned.map { Money.eur($0) } ?? worked(m.hours)).font(.pt(38, .heavy)).tracking(-1.2).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
                                     .contentTransition(.numericText())
                             }
+                            .layoutPriority(1)
                             Spacer(minLength: 0)
+                            WorkBars(days: workDays)
                         }
-                        HStack(alignment: .top, spacing: 8) {
-                            if m.earned != nil { mineFact(worked(m.hours), T("Gearbeitet")) }
-                            mineFact("\(m.shifts ?? 0)", (m.shifts ?? 0) == 1 ? T("Einsatz") : T("Einsätze"))
-                            if let r = m.hourlyRate, r > 0 { mineFact(Money.eur(r), T("pro Stunde")) }
-                        }
+                        Text(workLine(m)).font(.pt(15, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
                         if let em = m.earnedMonth, let all = m.earned, all - em > 0.005 {
                             VStack(alignment: .leading, spacing: 8) {
                                 HStack {
@@ -813,12 +807,23 @@ struct ObjectDetailView: View {
         }
     }
 
-    private func mineFact(_ v: String, _ l: String) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(v).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
-            Text(l).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+    /// Minuten je Tag an diesem Objekt, die letzten 14 Tage, heute rechts.
+    private var workDays: [Double] {
+        let cal = Calendar.current, today = cal.startOfDay(for: Date()), name = row.name.lowercased()
+        var out = Array(repeating: 0.0, count: 14)
+        for s in state.shifts where (s.label ?? "").lowercased() == name {
+            guard let d = s.startDate, let back = cal.dateComponents([.day], from: cal.startOfDay(for: d), to: today).day, (0..<14).contains(back) else { continue }
+            out[13 - back] += s.netMs() / 60_000
         }
-        .lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+        return out
+    }
+    private func workLine(_ m: MineObject) -> String {
+        let n = m.shifts ?? 0
+        var parts = ["\(n) " + (n == 1 ? T("Einsatz") : T("Einsätze"))]
+        if m.earned != nil { parts.append(worked(m.hours)) }
+        if let r = m.hourlyRate, r > 0 { parts.append(Money.eur(r) + " " + T("pro Stunde")) }
+        if let d = ISODate.parse(m.lastAt) { parts.append(T("zuletzt %@", Calendar.current.isDateInToday(d) ? T("heute") : Fmt.dayShort(d))) }
+        return parts.joined(separator: ", ")
     }
 
     /// Der Mensch zuerst, wie auf „Heute": Bild, Name, Firma ganz ausgeschrieben, darunter schreiben, anrufen, mailen.
@@ -1041,5 +1046,26 @@ struct SitePeopleSheet: View {
                 dismiss()
             } catch { self.error = state.handle(error) }
         }
+    }
+}
+
+/// Kleine Säulen der letzten Tage. Ein Tag ohne Arbeit ist ein Punkt, heute ist kräftig blau.
+struct WorkBars: View {
+    let days: [Double]
+    var height: CGFloat = 52
+    @Environment(\.accessibilityReduceMotion) private var calm
+    @State private var up = false
+    var body: some View {
+        let top = max(days.max() ?? 0, 1)
+        HStack(alignment: .bottom, spacing: 4) {
+            ForEach(Array(days.enumerated()), id: \.offset) { i, v in
+                Capsule().fill(v > 0 ? (i == days.count - 1 ? Palette.calm : Palette.calm.opacity(0.42)) : Palette.ink.opacity(0.10))
+                    .frame(width: 5, height: v > 0 ? max(10, height * CGFloat(v / top) * (up || calm ? 1 : 0.1)) : 5)
+                    .animation(.spring(response: 0.6, dampingFraction: 0.76).delay(Double(i) * 0.02), value: up)
+            }
+        }
+        .frame(height: height, alignment: .bottom)
+        .onAppear { up = true }
+        .accessibilityHidden(true)
     }
 }
