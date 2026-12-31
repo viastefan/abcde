@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
-import SiteChat from "@/components/SiteChat";
-import FaqListe from "@/components/site/FaqListe";
+import FragenListe from "@/components/neu/FragenListe";
+import { Kopf, Seite } from "@/components/neu/Seite";
 import { GARANTIE_EUR, STAFFEL_AB, einstieg, euro, monatspreis, proKopf } from "@/lib/tarif";
 import { SITE_URL } from "@/lib/siteurl";
 
@@ -145,37 +143,12 @@ const faqJsonLd = {
   })),
 };
 
+/** Fragen im neuen Stil (Stefan, 31.12.2026): Suche, Themen, Antworten zum Aufklappen. */
 export default function FaqPage() {
   return (
-    <div className={siteScopeClass}>
-      <SiteHeader />
-    <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
-      />
-
-      <PageHero
-        title="Fragen, kurz beantwortet."
-        text="Echte Fragen aus dem Produkt — Installation, Kosten, Prüfsicherheit, Lohnbüro und der Wechsel von einem anderen Tool."
-      />
-
-      <FaqListe groups={groups} />
-
-      <section className="mt-16 sm:mt-20">
-        <p className="max-w-xl text-soft">
-          Deine Frage fehlt?{" "}
-          <Link prefetch={false} href="/kontakt" className="font-bold text-ink transition hover:opacity-70">
-            Schreib uns
-          </Link>
-          , Stefan und Ramon antworten persönlich.
-        </p>
-      </section>
-
-      <CtaBand />
-      <SiteFooter />
-    </main>
-    <SiteChat />
-    </div>
+    <Seite ld={faqJsonLd}>
+      <Kopf h1="Fragen," grau="kurz beantwortet." satz="Echte Fragen aus dem Produkt: Installation, Kosten, Prüfsicherheit, Lohnbüro und der Wechsel von einem anderen Tool. Deine fehlt? Stefan und Ramon antworten persönlich." tasten={[["/kontakt", "Schreib uns"]]} />
+      <FragenListe groups={groups} />
+    </Seite>
   );
 }

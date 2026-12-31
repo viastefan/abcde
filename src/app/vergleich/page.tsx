@@ -1,11 +1,9 @@
-import SiteIcon from "@/components/site/SiteIcon";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import { CtaBand, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
-import SiteChat from "@/components/SiteChat";
-import { SbnFragen, SbnKopf, SbnMehr, SbnRahmen, faqLd } from "@/components/site/SeitenTeile";
 import { SITE_URL } from "@/lib/siteurl";
+import { Fragen, Karten, Kopf, Mehr, Seite, Teil, seite as s } from "@/components/neu/Seite";
+import Schieber from "@/components/neu/Schieber";
+import { faqLd } from "@/components/site/SeitenTeile";
 
 /**
  * Vergleich (Stefan, 22.12.2026): warum Stundello für die Leitung besser ist als Zettel, Tabelle, Chatgruppe
@@ -56,44 +54,19 @@ const jsonLd = [
 
 export default function VergleichPage() {
   return (
-    <div className={siteScopeClass}>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-        <div className="sbn">
-          <SbnKopf h1={<>Besser als Zettel, Excel und Chatgruppe.</>} text="Für die Leitung im Reinigungsbetrieb: was im Alltag bisher hakt und wie Stundello es löst.">
-            <Link prefetch={false} href="/register?von=vergleich" className="site-btn inline-flex h-12 items-center px-5 text-[15px] font-semibold">Kostenlos starten</Link>
-            <Link prefetch={false} href="/wechsel" className="sbn-link">Wechsel zu Stundello</Link>
-          </SbnKopf>
-
-          <SbnRahmen>
-            <div className="vgs-tab" role="table" aria-label="Bisher und mit Stundello">
-              <div className="vgs-tr vgs-th" role="row"><span role="columnheader">Thema</span><span role="columnheader">Bisher</span><span role="columnheader"><i className="vg-s" aria-hidden />Mit Stundello</span></div>
-              {ZEILEN.map(([a, b, c]) => (
-                <div key={a} className="vgs-tr" role="row"><b role="cell">{a}</b><span role="cell" data-l="Bisher">{b}</span><span role="cell" data-l="Mit Stundello">{c}</span></div>
-              ))}
-            </div>
-          </SbnRahmen>
-
-          <section className="sbn-sek">
-            <h2>Sechs Gründe für die Leitung.</h2>
-            <div className="sbn-k3">
-              {GRUENDE.map(([ic, t, p]) => (
-                <article key={t} className="sbn-karte">
-                  <SiteIcon name={ic} size={44} />
-                  <h3>{t}</h3><p>{p}</p>
-                </article>
-              ))}
-            </div>
-            <SbnMehr links={[["/sicherheit", "Sicherheit und Garantie"], ["/daten", "Wo deine Daten liegen"], ["/preise", "Preise"]]} />
-          </section>
-
-          <SbnFragen titel="Häufige Fragen zum Vergleich." fragen={FRAGEN} />
+    <Seite ld={jsonLd}>
+      <Kopf h1="Besser als Zettel," grau="Excel und Chatgruppe." satz="Für die Leitung im Reinigungsbetrieb: was im Alltag bisher hakt und wie Stundello es löst." tasten={[["/register?von=vergleich", "Kostenlos starten"], ["/wechsel", "Wechsel zu Stundello"]]}><Schieber /></Kopf>
+      <Teil h="Sieben Punkte," hell="Zeile für Zeile." grau>
+        <div className={s.tabelle} role="table" aria-label="Bisher und mit Stundello">
+          <div role="row"><span role="columnheader">Thema</span><span role="columnheader">Bisher</span><span role="columnheader">Mit Stundello</span></div>
+          {ZEILEN.map(([a, b, c]) => <div key={a} role="row"><b role="cell">{a}</b><span role="cell">{b}</span><strong role="cell">{c}</strong></div>)}
         </div>
-        <CtaBand />
-        <SiteFooter />
-      </main>
-      <SiteChat />
-    </div>
+      </Teil>
+      <Teil h="Sechs Gründe" hell="für die Leitung.">
+        <Karten karten={GRUENDE.map(([z, h, p]) => ({ z, h, p }))} />
+        <Mehr links={[["/sicherheit", "Sicherheit und Garantie"], ["/daten", "Wo deine Daten liegen"], ["/preise", "Preise"]]} />
+      </Teil>
+      <Fragen h="Häufige Fragen zum Vergleich." fragen={FRAGEN} grau />
+    </Seite>
   );
 }

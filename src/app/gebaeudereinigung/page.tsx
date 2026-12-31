@@ -1,17 +1,15 @@
-import SiteSchild from "@/components/site/SiteSchild";
 import { signQr } from "@/lib/signs-qr";
-import SiteIcon from "@/components/site/SiteIcon";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import { CtaBand, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
-import SiteChat from "@/components/SiteChat";
-import FensterLeiste from "@/components/site/FensterLeiste";
-import LiveReveal from "@/components/site/LiveReveal";
-import LiveChecklist from "@/components/site/LiveChecklist";
-import LiveShift from "@/components/site/LiveShift";
 import { getServerT } from "@/lib/i18n/server";
 import { SITE_URL } from "@/lib/siteurl";
+import { Buehne, Fragen, Karten, Kopf, Mehr, Seite, Teil, seite as s } from "@/components/neu/Seite";
+import Film from "@/components/neu/Film";
+import NeuRechner from "@/components/neu/NeuRechner";
+import { Objekte, Plan, Rechnung, Rundgang, Schicht, TeamLive } from "@/components/neu/Szenen";
+import b from "@/components/neu/buehnen.module.css";
+import Iphone from "@/components/site/Iphone";
+import SiteSchild from "@/components/site/SiteSchild";
 
 const OG_LOCALE = { de: "de_DE", en: "en_GB", pl: "pl_PL", ru: "ru_RU" } as const;
 
@@ -53,14 +51,7 @@ const DAY = [
   { k: 6, at: "16:30", icon: "rechnung" },
 ];
 
-const ARTS = [
-  { k: 1, img: "boden-reinigung-1", pos: "32% 50%" },
-  { k: 2, img: "fenster-reinigung-1", pos: "78% 40%" },
-  { k: 3, img: "praxis-raum-1", pos: "45% 50%" },
-  { k: 4, img: "schule-raum-1", pos: "50% 62%" },
-  { k: 5, img: "hotel-reinigung-1", pos: "50% 40%" },
-  { k: 6, img: "kueche-reinigung-1", pos: "50% 50%" },
-];
+const ARTS = [{ k: 1, icon: "wischmop" }, { k: 2, icon: "putzmittel" }, { k: 3, icon: "krank" }, { k: 4, icon: "objekte" }, { k: 5, icon: "schluessel" }, { k: 6, icon: "foto" }];
 
 /** Pflichten in Deutschland, geprüft am 15.12.2026. Neue Zahlen nur mit Quelle eintragen. */
 const LAW = [
@@ -93,131 +84,30 @@ const jsonLd = {
   ],
 };
 
+const SZENE = [<TeamLive key="1" />, <Schicht key="2" />, <Objekte key="3" />, <Rundgang key="4" />, <Plan key="5" />, <Rechnung key="6" />];
+const LICHT = ["fluss", "rose", "luft", "licht", "sand", "tarif-plus"];
+
+/** Gebäudereinigung im neuen Stil (Stefan, 31.12.2026): Büro und Telefon zusammen, ein Dienstag als Film, Bausteine, Türschild, Objektarten, Auftraggeber, Regeln, Fragen. */
 export default async function GebaeudereinigungPage() {
   const { t } = await getServerT();
+  const titel = t("site.gr.h1"), komma = titel.indexOf(",") + 1;
   return (
-    <div className={siteScopeClass}>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-
-        {/* Hero (Stefan, 30.12.2026, 14:35): der Kalender groß und mittig, dahinter nur ein ruhiger Verlauf, kein Foto. */}
-        <section className="grh site-keep">
-          <h1>{t("site.gr.h1")}</h1>
-          <div className="grh-stage">
-            <picture className="grh-plan">
-              <source media="(max-width: 760px)" srcSet="/media/funktionen/plan-h.jpg?v=11" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/media/funktionen/plan.jpg?v=11" alt={t("site.fs.plan.p")} fetchPriority="high" />
-            </picture>
-          </div>
-          <ul className="grh-facts">
-            {[1, 2, 3].map((n) => <li key={n}><b>{t(`site.gr.f${n}.b`)}</b>{t(`site.gr.f${n}.t`)}</li>)}
-          </ul>
-        </section>
-
-        <section className="lv wx-hero-stage">
-          <LiveReveal side="left">
-            <div className="lv-stage">
-              <figure className="lv-photo">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/photos/schicht-start-mann.webp" alt={t("site.gr.photo1")} style={{ objectPosition: "44% 20%" }} />
-              </figure>
-              <div className="lv-ui"><LiveShift /></div>
-            </div>
-            <div className="lv-copy">
-              <h3>{t("site.gr.live1.h")}</h3>
-              <p className="mt-3 text-soft">{t("site.gr.live1.p")}</p>
-            </div>
-          </LiveReveal>
-        </section>
-
-        {/* Ein Tag im Betrieb: sechs echte Abläufe aus der App, in der Reihenfolge des Tages. */}
-        <section className="gr-day site-keep">
-          <header><h2>{t("site.gr.d.h")}</h2><p>{t("site.gr.d.p")}</p></header>
-          <ol>
-            {DAY.map((d) => (
-              <li key={d.k}>
-                <time>{d.at}</time>
-                <SiteIcon name={d.icon} size={40} />
-                <div><h3>{t(`site.gr.d${d.k}.h`)}</h3><p>{t(`site.gr.d${d.k}.p`)}</p></div>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section className="gr-blocks py-20 sm:py-32">
-          <h2 className="max-w-3xl">{t("site.gr.blocks.h2")}</h2>
-          <div className="wx-cards is-3 mt-12">
-            {BLOCKS.map((b) => (
-              <article key={b.k} className="wx-card">
-                <SiteIcon name={b.icon} size={44} />
-                <h3>{t(`site.gr.b${b.k}.h`)}</h3>
-                <p>{t(`site.gr.b${b.k}.p`)}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="lv pb-20 sm:pb-32">
-          <LiveReveal side="right">
-            <div className="lv-stage">
-              <figure className="lv-photo">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/photos/glas-reinigung-1.jpg" alt={t("site.gr.photo2")} loading="lazy" />
-              </figure>
-              <div className="lv-ui"><LiveChecklist /></div>
-            </div>
-            <div className="lv-copy">
-              <h3>{t("site.gr.live2.h")}</h3>
-              <p className="mt-3 text-soft">{t("site.gr.live2.p")}</p>
-            </div>
-          </LiveReveal>
-        </section>
-
-        <SiteSchild qr={signQr("https://www.stundello.de/r/muster")} />
-
-        {/* Ohne Fotos (Stefan, 30.12.2026, 14:35: die Bilder mit blauem Schleier sahen schlecht aus). Der Inhalt bleibt, als ruhige Kästen. */}
-        <section className="grh-arts site-keep">
-          <h2>{t("site.gr.a.h")}</h2>
-          <ul>
-            {ARTS.map((x) => <li key={x.k}><h3>{t(`site.gr.a${x.k}.h`)}</h3><p>{t(`site.gr.a${x.k}.p`)}</p></li>)}
-          </ul>
-        </section>
-
-        <section className="gr-proof site-keep">
-          <div><h2>{t("site.gr.q.h")}</h2><p>{t("site.gr.q.p")}</p></div>
-          <div className="gr-fe"><div className="fe"><FensterLeiste titel={t("site.fs.kontrolle")} /><picture>
-            <source media="(max-width: 760px)" srcSet="/media/funktionen/kontrolle-h.jpg?v=11" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/media/funktionen/kontrolle.jpg?v=11" alt={t("site.fs.kontrolle.p")} loading="lazy" />
-          </picture></div></div>
-        </section>
-
-        <section className="gr-law site-keep">
-          <header><h2>{t("site.gr.l.h")}</h2><p>{t("site.gr.l.p")}</p></header>
-          <ul>
-            {LAW.map((l) => (
-              <li key={l.k}>
-                <b>{t(`site.gr.l${l.k}.b`)}</b><h3>{t(`site.gr.l${l.k}.h`)}</h3><p>{t(`site.gr.l${l.k}.p`)}</p>
-                <a href={l.url} target="_blank" rel="noreferrer">{l.src}</a>
-              </li>
-            ))}
-          </ul>
-          <p className="gr-note">{t("site.gr.l.note")}</p>
-        </section>
-
-        <section className="mp-faq gr-faq grh-faq site-keep">
-          <h2>{t("site.gr.faq.h")}</h2>
-          {[1, 2, 3, 4, 5].map((n) => (
-            <details key={n}><summary>{t(`site.gr.q${n}.q`)}</summary><p>{t(`site.gr.q${n}.a`)}</p></details>
-          ))}
-        </section>
-
-        <CtaBand />
-        <SiteFooter />
-      </main>
-      <SiteChat />
-    </div>
+    <Seite ld={jsonLd}>
+      <Kopf h1={komma ? titel.slice(0, komma) : titel} grau={komma ? titel.slice(komma + 1) : undefined} satz={t("site.gr.lead")} tasten={[["/register?von=gebaeudereinigung", t("site.cta.start")], ["/wechsel", t("site.gr.switchLink")]]}>
+        <Buehne bild="fluss" lage="50% 60%" hoch><div className={b.geraete} style={{ display: "contents" }}><NeuRechner titel={t("site.gr.metaTitle")} /></div><div className={b.davor} aria-hidden><Iphone src="/media/neu/app/handy-heute.webp?v=4" /></div></Buehne>
+        <div className={s.zahlen}>{[1, 2, 3].map((n) => <p key={n}><b>{t(`site.gr.f${n}.b`)}</b><span>{t(`site.gr.f${n}.t`)}</span></p>)}</div>
+      </Kopf>
+      <Teil h={t("site.gr.d.h")} p={t("site.gr.d.p")} grau>
+        <Film name={t("site.gr.d.h")} teile={DAY.map((d, i) => ({ k: d.at, h: `${d.at} ${t(`site.gr.d${d.k}.h`)}`, p: t(`site.gr.d${d.k}.p`), bild: LICHT[i], szene: SZENE[i] }))} />
+      </Teil>
+      <Teil h={t("site.gr.blocks.h2")}><Karten karten={BLOCKS.map((x) => ({ z: x.icon, h: t(`site.gr.b${x.k}.h`), p: t(`site.gr.b${x.k}.p`) }))} /></Teil>
+      <div className={s.schild}><SiteSchild qr={signQr("https://www.stundello.de/r/muster")} /></div>
+      <Teil h={t("site.gr.a.h")} grau><Karten karten={ARTS.map((x) => ({ z: x.icon, h: t(`site.gr.a${x.k}.h`), p: t(`site.gr.a${x.k}.p`) }))} /></Teil>
+      <Teil h={t("site.gr.l.h")} p={t("site.gr.l.p")}>
+        <div className={s.regeln}>{LAW.map((l) => <article key={l.k}><b>{t(`site.gr.l${l.k}.b`)}</b><h3>{t(`site.gr.l${l.k}.h`)}</h3><p>{t(`site.gr.l${l.k}.p`)}</p><a href={l.url} target="_blank" rel="noreferrer">{l.src}</a></article>)}</div>
+        <p className={s.fussnote}>{t("site.gr.l.note")}</p>
+      </Teil>
+      <Fragen h={t("site.gr.faq.h")} fragen={[1, 2, 3, 4, 5].map((n) => [t(`site.gr.q${n}.q`), t(`site.gr.q${n}.a`)])} grau><Mehr links={[["/preise", t("site.nav.preise")], ["/reinigung", t("site.nav.reinigung")]]} /></Fragen>
+    </Seite>
   );
 }

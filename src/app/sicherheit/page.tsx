@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
-import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
-import SiteChat from "@/components/SiteChat";
-import { GarantieParagraphen, Marker } from "@/components/Garantie";
-import SicherKette from "@/components/site/SicherKette";
-import SiteIcon from "@/components/site/SiteIcon";
-import { SbnMehr } from "@/components/site/SeitenTeile";
 import { SITE_URL } from "@/lib/siteurl";
-
+import { Karten, Kopf, Mehr, Seite, Teil, seite as s } from "@/components/neu/Seite";
+import Kette from "@/components/neu/Kette";
+import { GARANTIE_PARAGRAPHEN } from "@/components/Garantie";
 
 export const metadata: Metadata = {
   title: `Sicherheit & Prüfsicherheit — ${BRAND.name}`,
@@ -85,74 +81,19 @@ const jsonLd = {
   about: { "@id": `${SITE_URL}/#app` },
 };
 
+/** Sicherheit im neuen Stil (Stefan, 31.12.2026): die Prüfkette zum Ausprobieren, so funktioniert sie, die Garantie im Wortlaut, weitere Schutzmaßnahmen. */
 export default function SicherheitPage() {
   return (
-    <div className={siteScopeClass}>
-      <SiteHeader />
-    <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
-      <PageHero
-        title={
-          <>
-            Nachweis, der hält. <span className="text-faint">Auch später noch.</span>
-          </>
-        }
-        text="Ein Stundenzettel lässt sich nachträglich ändern — das Stundello-Protokoll nicht unbemerkt. Jeder Eintrag ist in eine Prüfkette eingehängt, die jede Veränderung verrät."
-      />
-
-      <SicherKette schritte={chain} />
-
-      {/* Sicherheit (Stefan, 23.12.2026): ohne Trennlinien. Die Garantie steht in einer ruhigen Karte mit Zeichen,
-          Klauseln und Schutzmaßnahmen sind Karten wie auf /vergleich und /daten (`sbn`). */}
-      <div className="sbn skh">
-        <section className="skh-garantie">
-          <SiteIcon name="kontrolle" size={52} />
-          <div>
-            <p className="skh-satz">
-              Unsere Garantie: Dein Arbeitsprotokoll ist fälschungssicher —{" "}
-              <Marker>jede nachträgliche Änderung bleibt für immer sichtbar.</Marker>
-            </p>
-            <p className="skh-sub">
-              Das Schild „Fälschungssicher protokolliert“ steht im Protokoll deiner App und auf jedem
-              Bericht, den deine Kunden bekommen.
-            </p>
-          </div>
-        </section>
-
-        {/* Garantie im Wortlaut — die Paragraphen (§ 1–§ 4) */}
-        <section className="sbn-sek">
-          <h2>Die Garantie im Wortlaut.</h2>
-          <p className="sbn-lead">Vier kurze Klauseln — und nur das, was die Technik wirklich leistet.</p>
-          <GarantieParagraphen />
-        </section>
-
-        {/* Die Punkte */}
-        <section className="sbn-sek">
-          <h2>Weitere Schutzmaßnahmen.</h2>
-          <div className="sbn-k3">
-            {points.map((p, i) => (
-              <article key={p.title} className="sbn-karte">
-                <SiteIcon name={PUNKT_ZEICHEN[i] ?? "kontrolle"} size={44} />
-                <h3>{p.title}</h3>
-                <p>{p.text}</p>
-              </article>
-            ))}
-          </div>
-          <SbnMehr links={[["/datenschutz", "Datenschutz im Detail"], ["/funktionen", "Protokoll & Berichte in den Funktionen"]]} />
-        </section>
-      </div>
-
-      <CtaBand
-        title="Dein Nachweis. Unverrückbar."
-        text="Kostenlos starten — dein erstes fälschungssicheres Protokoll entsteht mit der ersten Schicht."
-      />
-      <SiteFooter />
-    </main>
-    <SiteChat />
-    </div>
+    <Seite ld={jsonLd}>
+      <Kopf h1="Nachweis, der hält." grau="Auch später noch." satz="Ein Stundenzettel lässt sich nachträglich ändern, das Stundello-Protokoll nicht unbemerkt. Jeder Eintrag ist in eine Prüfkette eingehängt, die jede Veränderung verrät." tasten={[["/register?von=sicherheit", "Kostenlos starten"], ["/daten", "Wo deine Daten liegen"]]}><Kette /></Kopf>
+      <Teil h="So funktioniert" hell="die Kette." grau><Karten karten={chain.map((x, i) => ({ z: ["schluessel", "schloss", "kontrolle"][i], h: x.title, p: x.text }))} /></Teil>
+      <Teil h="Unsere Garantie: Dein Arbeitsprotokoll ist fälschungssicher." hell="Jede nachträgliche Änderung bleibt für immer sichtbar." p="Das Schild „Fälschungssicher protokolliert“ steht im Protokoll deiner App und auf jedem Bericht, den deine Kunden bekommen. Vier kurze Klauseln, und nur das, was die Technik wirklich leistet.">
+        <div className={s.tabelle} data-zwei>{GARANTIE_PARAGRAPHEN.map((x) => <div key={x.nr}><b>{x.nr} {x.title}</b><span>{x.text}</span></div>)}</div>
+      </Teil>
+      <Teil h="Weitere Schutzmaßnahmen." grau>
+        <Karten karten={points.map((x, i) => ({ z: PUNKT_ZEICHEN[i], h: x.title, p: x.text }))} />
+        <Mehr links={[["/datenschutz", "Datenschutz im Detail"], ["/funktionen", "Protokoll und Berichte in den Funktionen"]]} />
+      </Teil>
+    </Seite>
   );
 }
