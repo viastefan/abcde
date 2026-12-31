@@ -705,4 +705,11 @@
     <string name="plan_cancelled_end">Отменено. Тариф действует до конца оплаченного периода.</string>
     <string name="plan_cancelled_now">Отменено. Теперь действует Free.</string>
     <string name="av_figures">Фигурки</string>
+    <string name="widget_name">Смена</string>
+    <string name="widget_text">Показывает текущую смену или следующую работу.</string>
+    <string name="widget_free">Ничего не запланировано</string>
+    <string name="widget_open">Открыть</string>
+    <string name="widget_today">Сегодня, %1$s</string>
+    <string name="widget_day">%1$s, %2$s</string>
+    <string name="widget_since">с %1$s</string>
 </resources>

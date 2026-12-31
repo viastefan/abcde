@@ -689,4 +689,11 @@
     <string name="plan_cancelled_end">Gekündigt. Dein Tarif läuft bis zum Ende des bezahlten Zeitraums.</string>
     <string name="plan_cancelled_now">Gekündigt. Ab jetzt gilt Free.</string>
     <string name="av_figures">Figuren</string>
+    <string name="widget_name">Schicht</string>
+    <string name="widget_text">Zeigt die laufende Schicht oder den nächsten Einsatz.</string>
+    <string name="widget_free">Nichts geplant</string>
+    <string name="widget_open">Öffnen</string>
+    <string name="widget_today">Heute, %1$s</string>
+    <string name="widget_day">%1$s, %2$s</string>
+    <string name="widget_since">seit %1$s</string>
 </resources>

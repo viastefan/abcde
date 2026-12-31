@@ -704,4 +704,11 @@
     <string name="plan_cancelled_end">Wypowiedziano. Plan działa do końca opłaconego okresu.</string>
     <string name="plan_cancelled_now">Wypowiedziano. Od teraz obowiązuje Free.</string>
     <string name="av_figures">Figurki</string>
+    <string name="widget_name">Zmiana</string>
+    <string name="widget_text">Pokazuje trwającą zmianę lub następne zlecenie.</string>
+    <string name="widget_free">Nic nie zaplanowano</string>
+    <string name="widget_open">Otwórz</string>
+    <string name="widget_today">Dziś, %1$s</string>
+    <string name="widget_day">%1$s, %2$s</string>
+    <string name="widget_since">od %1$s</string>
 </resources>

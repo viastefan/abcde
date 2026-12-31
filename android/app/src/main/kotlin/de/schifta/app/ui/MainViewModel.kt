@@ -50,6 +50,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import de.schifta.app.core.Countdown
+import de.schifta.app.core.ShiftWidget
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.delay
@@ -286,6 +287,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 // Kurz sammeln: beim Öffnen kommen mehrere Antworten nacheinander.
                 delay(700)
                 Countdown.sync(container, on, a, b)
+                // Das Widget zeigt denselben Stand, auch wenn der Countdown aus ist.
+                val who = _session.value
+                ShiftWidget.save(container, who is SessionState.SignedIn && who.profile.me?.isClient != true, a, b)
             }
         }
     }
