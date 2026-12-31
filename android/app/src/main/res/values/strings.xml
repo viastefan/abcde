@@ -214,9 +214,6 @@
     <string name="tab_inbox">Nachrichten</string>
     <string name="hello_name">Hallo, %1$s</string>
     <string name="where_today">Wo arbeitest du?</string>
-    <string name="start_confirm_title">Schicht starten?</string>
-    <string name="start_confirm_message">%1$s. Deine Zeit läuft ab jetzt.</string>
-    <string name="start_confirm_go">Starten</string>
     <string name="start_shift">Schicht starten</string>
     <string name="running_since">Läuft seit %1$s Uhr</string>
     <string name="paused_since">Pause seit %1$s Uhr</string>
@@ -577,7 +574,6 @@
     <string name="without_site">Ohne Objekt</string>
     <string name="team_working">Arbeitet gerade</string>
     <string name="team_off">Nicht im Einsatz</string>
-    <string name="you_suffix">%1$s (du)</string>
     <string name="is_here">%1$s ist da</string>
     <string name="n_here">%1$d sind da</string>
     <string name="nobody_yet">Noch niemand da</string>

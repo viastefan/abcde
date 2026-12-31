@@ -213,9 +213,6 @@
     <string name="tab_inbox">Wiadomości</string>
     <string name="hello_name">Cześć, %1$s</string>
     <string name="where_today">Gdzie pracujesz?</string>
-    <string name="start_confirm_title">Zacząć zmianę?</string>
-    <string name="start_confirm_message">%1$s. Twój czas liczy się od teraz.</string>
-    <string name="start_confirm_go">Zacznij</string>
     <string name="start_shift">Zacznij zmianę</string>
     <string name="running_since">Trwa od %1$s</string>
     <string name="paused_since">Przerwa od %1$s</string>
@@ -588,7 +585,6 @@
     <string name="without_site">Bez obiektu</string>
     <string name="team_working">Teraz pracują</string>
     <string name="team_off">Nie pracują</string>
-    <string name="you_suffix">%1$s (ty)</string>
     <string name="is_here">%1$s jest na miejscu</string>
     <string name="n_here">Na miejscu: %1$d</string>
     <string name="nobody_yet">Jeszcze nikogo nie ma</string>

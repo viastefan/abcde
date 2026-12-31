@@ -555,7 +555,7 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
 
     /** GET /api/rooms?today=1&only=<Objekt>: die Räume dieses Objekts nach Priorität (für die Schicht-Karte). */
     suspend fun roomsToday(site: String): RoomsToday =
-        call(RoomsToday.serializer(), "GET", "api/rooms?today=1&only=" + java.net.URLEncoder.encode(site, "UTF-8").replace("+", "%20"))
+        call(RoomsToday.serializer(), "GET", "api/rooms", query = mapOf("today" to "1", "only" to site))
 
     /** GET /api/admin/live: wer läuft gerade und wo, gemessen am Objekt (nur Leitung). */
     suspend fun adminLive(): AdminLive = call(AdminLive.serializer(), "GET", "api/admin/live")

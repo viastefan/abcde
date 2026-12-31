@@ -17,6 +17,8 @@ final class KlickTest: XCTestCase {
     private var taps = 0
     private var done: Set<String> = []
     private var screens: Set<String> = []
+    private var walked: Set<String> = []
+    private var tabs: [String] = []
     private var found: [String] = []
 
     /// Nie antippen: beendet die Prüfung oder verlässt das Gerät.
@@ -32,8 +34,8 @@ final class KlickTest: XCTestCase {
     func testLeitung() { run("leitung", "Als Leitung", ["Heute", "Team", "Objekte", "Plan", "Mehr"]) }
     func testMitarbeit() { run("mitarbeit", "Als Putzfee", ["Heute", "Aufgaben", "Plan", "Chat", "Mehr"]) }
 
-    private func run(_ name: String, _ door: String, _ tabs: [String]) {
-        role = name
+    private func run(_ name: String, _ door: String, _ all: [String]) {
+        role = name; tabs = all
         let minutes = Double(ProcessInfo.processInfo.environment["KLICK_MINUTEN"] ?? "20") ?? 20
         launch()
         guard enter(door) else { note("ABBRUCH", "Die Demo ließ sich nicht öffnen", []); shot("abbruch"); save(); XCTFail("Demo öffnet nicht"); return }
@@ -105,42 +107,55 @@ final class KlickTest: XCTestCase {
     // MARK: Gehen
 
     private func walk(_ path: [String], _ depth: Int) {
-        guard var here = page() else { return }
-        let start = here.sign
+        guard let first = page() else { return }
+        let start = first.sign
         if screens.insert(String(start.prefix(160))).inserted { shot(path.joined(separator: " › ")) }
-        check(here, path)
-        for _ in 0..<(depth == 0 ? 7 : 4) {
-            for k in here.keys {
-                if Date() > stop { return }
-                let id = path.joined(separator: "/") + "/" + k.label.filter { !$0.isNumber }
-                guard !never.contains(where: { k.label.contains($0) }), !back.contains(k.label), done.insert(id).inserted else { continue }
-                // Die Leiste unten gehört zu allen Seiten: dort tippt nur `tab`.
-                if depth == 0, k.frame.midY > room.height * 0.9 { continue }
-                tap(k); taps += 1
-                Thread.sleep(forTimeInterval: 0.9); alerts()
-                let way = path + [k.label]
-                guard alive(way) else { _ = tab(path[0]); return }
+        check(first, path)
+        var scrolls = 0
+        while Date() < stop {
+            guard let here = page() else { return }
+            // Immer frisch lesen: nach einem Weg hin und zurück liegen die Tasten woanders. Die Leiste unten tippt nur `tab`.
+            let low = bar(here)
+            guard let k = here.keys.first(where: { k in
+                !never.contains { k.label.contains($0) } && !back.contains(k.label) && !(low && k.frame.midY > room.height * 0.88) && !done.contains(id(path, k))
+            }) else {
+                if scrolls >= (depth == 0 ? 7 : 4) { return }
+                scrolls += 1
+                let before = here.keys.map(\.label)
+                scroll()
+                guard alive(path), let next = page(), next.keys.map(\.label) != before else { return }
+                continue
+            }
+            done.insert(id(path, k)); tap(k); taps += 1
+            Thread.sleep(forTimeInterval: 0.9); alerts()
+            let way = path + [k.label]
+            if alive(way) {
                 guard let now = page() else { continue }
                 check(now, way)
                 if same(now.sign, start) { continue }
-                if depth < 3 { walk(way, depth + 1) } else if screens.insert(String(now.sign.prefix(160))).inserted { shot(way.joined(separator: " › ")) }
-                guard returnHome(start, path) else { return }
+                // Dieselbe Seite über einen anderen Weg: einmal ansehen genügt.
+                if depth < 3, walked.insert(String(now.sign.prefix(160))).inserted { walk(way, depth + 1) } else if screens.insert(String(now.sign.prefix(160))).inserted { shot(way.joined(separator: " › ")) }
             }
-            guard Date() < stop else { return }
-            // Weiter unten steht vielleicht mehr.
-            let before = here.keys.map(\.label)
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72)).press(forDuration: 0.02, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.28)))
-            Thread.sleep(forTimeInterval: 0.7)
-            guard alive(path), let next = page(), next.keys.map(\.label) != before else { return }
-            here = next
+            guard returnHome(start, path) else { return }
         }
     }
 
-    /// Zurück zu dem Bildschirm, von dem der Tipp kam.
+    private func id(_ path: [String], _ k: Key) -> String { path.joined(separator: "/") + "/" + k.label.filter { !$0.isNumber } }
+
+    private func scroll() {
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72)).press(forDuration: 0.02, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.28)))
+        Thread.sleep(forTimeInterval: 0.7)
+    }
+
+    /// Die Leiste unten ist zu sehen: Hauptseite oder Unterseite, von hier kommt man überall hin.
+    private func bar(_ p: Page) -> Bool { p.keys.filter { k in k.frame.midY > room.height * 0.85 && tabs.contains { k.label.hasPrefix($0) } }.count >= 3 }
+
+    /// Zurück dorthin, woher der Tipp kam. Ohne die Leiste unten muss eine Taste oder ein Wisch aus der Seite führen, sonst ist es eine Sackgasse.
     private func returnHome(_ sign: String, _ path: [String]) -> Bool {
-        for turn in 0..<5 {
-            guard alive(path), let p = page() else { return false }
+        for turn in 0..<6 {
+            guard alive(path), let p = page() else { return reopen(path) }
             if same(p.sign, sign) { return true }
+            if bar(p) { return reopen(path) }
             if let k = p.keys.filter({ back.contains($0.label) }).min(by: { $0.frame.minY < $1.frame.minY }) { tap(k) }
             else if turn % 2 == 0 {
                 app.coordinate(withNormalizedOffset: CGVector(dx: 0.004, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5)))
@@ -149,11 +164,22 @@ final class KlickTest: XCTestCase {
             }
             Thread.sleep(forTimeInterval: 0.8); alerts()
         }
-        if let p = page(), same(p.sign, sign) { return true }
+        if let p = page(), bar(p) { return reopen(path) }
         note("KEIN WEG ZURÜCK", page()?.words.prefix(4).joined(separator: ", ") ?? "", path); shot("kein-zurueck")
         app.terminate(); launch(); Thread.sleep(forTimeInterval: 4)
-        _ = tab(path[0])
-        return false
+        return reopen(path)
+    }
+
+    /// Den Weg noch einmal gehen.
+    private func reopen(_ path: [String]) -> Bool {
+        guard tab(path[0]) else { return false }
+        for label in path.dropFirst() {
+            var k = page()?.keys.first { $0.label == label }
+            for _ in 0..<4 where k == nil { scroll(); k = page()?.keys.first { $0.label == label } }
+            guard let k else { return false }
+            tap(k); Thread.sleep(forTimeInterval: 1.1); alerts()
+        }
+        return true
     }
 
     private func tab(_ name: String) -> Bool {
@@ -195,7 +221,7 @@ final class KlickTest: XCTestCase {
             let text = String(w.prefix(140))
             if done.insert("fehler/" + (path.last ?? "") + text).inserted { note("FEHLER", text, path); shot("fehler") }
         }
-        if p.words.isEmpty && p.keys.count < 2, done.insert("leer/" + path.joined()).inserted { note("LEER", "Der Bildschirm zeigt nichts", path); shot("leer") }
+        if p.words.isEmpty && p.keys.isEmpty, done.insert("leer/" + path.joined()).inserted { note("LEER", "Der Bildschirm zeigt nichts", path); shot("leer") }
     }
     private func note(_ kind: String, _ text: String, _ path: [String]) { found.append("\(kind) | \(path.joined(separator: " › ")) | \(text) | Bild \(role)-\(String(format: "%03d", shots))"); save() }
     private func shot(_ name: String) {
