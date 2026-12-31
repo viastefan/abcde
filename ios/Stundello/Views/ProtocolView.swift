@@ -74,9 +74,7 @@ struct ProtocolView: View {
                 sealCard
                 searchField
                 filters
-                if !loaded { SkeletonCards(count: 3, height: 110) }
-                else if failed && items.isEmpty { EmptyState(symbol: "wifi.slash", title: T("Das hat nicht geklappt"), text: T("Zieh nach unten, um es noch einmal zu versuchen.")) }
-                else if items.isEmpty { EmptyState(symbol: "checkmark.shield", title: T("Hier steht noch nichts"), text: T("Sobald etwas passiert, erscheint es hier.")) }
+                nothing
                 ForEach(days) { day($0) }
                 if next != nil { ProgressView().frame(maxWidth: .infinity, minHeight: 60).onAppear { Task { await loadMore() } } }
             }
@@ -88,17 +86,28 @@ struct ProtocolView: View {
         .toolbar {
             if !items.isEmpty {
                 HeadItem(.topBarTrailing) {
-                    Button { Haptics.tap(); if let u = ProtocolPaper.make(items: items, firm: state.company?.company?.name ?? "", ok: chain?.valid != false) { sharing = ShareFile(url: u) } } label: { HeadIcon("square.and.arrow.up") }
-                        .accessibilityLabel(T("Als PDF teilen"))
+                    Button(action: share) { HeadIcon("square.and.arrow.up") }.accessibilityLabel(T("Als PDF teilen"))
                 }
             }
         }
         .sheet(item: $sharing) { ShareSheet(items: [$0.url]).presentationDetents([.medium, .large]) }
         .refreshable { await load() }
-        .task(id: area + "|" + person + "|" + word + "|" + (from ?? "")) {
+        .task(id: [area, person, word, from ?? ""]) {
             if !word.isEmpty { try? await Task.sleep(nanoseconds: 300_000_000) }
             if !Task.isCancelled { await load() }
         }
+    }
+
+    @ViewBuilder private var nothing: some View {
+        if !loaded { SkeletonCards(count: 3, height: 110) }
+        else if failed && items.isEmpty { EmptyState(symbol: "wifi.slash", title: T("Das hat nicht geklappt"), text: T("Zieh nach unten, um es noch einmal zu versuchen.")) }
+        else if items.isEmpty { EmptyState(symbol: "checkmark.shield", title: T("Hier steht noch nichts"), text: T("Sobald etwas passiert, erscheint es hier.")) }
+    }
+
+    private func share() {
+        Haptics.tap()
+        let firm = state.company?.company?.name ?? ""
+        if let u = ProtocolPaper.make(items: items, firm: firm, ok: chain?.valid != false) { sharing = ShareFile(url: u) }
     }
 
     // MARK: Siegel
@@ -136,7 +145,8 @@ struct ProtocolView: View {
         return VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 if let no = chain?.brokenSeq {
-                    Text(T("Ab Eintrag Nr. %d", no) + (chain?.brokenAt.map { ", " + Say.stamp($0) } ?? "")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                    let at: String = chain?.brokenAt.map { ", " + Say.stamp($0) } ?? ""
+                    Text(T("Ab Eintrag Nr. %d", no) + at).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
                 }
                 Text(why).font(Typo.small).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
             }
