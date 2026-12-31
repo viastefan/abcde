@@ -170,6 +170,8 @@ export type StoredUser = {
   about?: string;
   /** Farbwelt der eigenen Karte (CARD_LOOKS), alle in der Firma sehen sie. */
   cardLook?: CardLook;
+  /** Eigene Ordnung von „Heute" (lib/home-layout), je Sicht. */
+  home?: import("./home-layout").HomeLayouts;
   /** Aus einer Daten-Übernahme angelegt (Charge) — „importiert, noch nicht eingeladen", bis invitedAt gesetzt ist. */
   importBatchId?: string;
   createdAt: string;

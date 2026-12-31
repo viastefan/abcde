@@ -84,7 +84,7 @@ export async function deleteAccount(me: StoredUser): Promise<Deleted> {
   await dropArchiv(mail).catch(() => undefined);
   for (const d of await listIosDevices(mail)) await removeIosDevice(mail, d.token);
   for (const prefix of ["push", "notes", "chat-parts"]) await wipe(`tmax/${prefix}/${at}/`);
-  for (const p of [`nello/${at}`, `market/people/${at}`, `byok/${at}`, `availability/${at}`, `learn/${at}`, `livepos/${at}`, `otp/${at}`]) await deleteJson(`tmax/${p}.json`).catch(() => undefined);
+  for (const p of [`nello-memory/${at}`, `market/people/${at}`, `byok/${at}`, `availability/${at}`, `learn/${at}`, `livepos/${at}`, `otp/${at}`]) await deleteJson(`tmax/${p}.json`).catch(() => undefined);
   for (const p of passPaths(mail)) await deleteJson(p).catch(() => undefined);
   for (const id of firms) await deleteJson(`tmax/availability/${id}/${at}.json`).catch(() => undefined);
   await dropAvatars(mail);

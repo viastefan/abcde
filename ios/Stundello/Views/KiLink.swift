@@ -349,7 +349,6 @@ struct KiToday: View {
                     }
                 }
                 .padding(6).cardGround(Metrics.cardRadius)
-                .padding(.bottom, 16)
             }
         }
         .animation(.schifta, value: list)

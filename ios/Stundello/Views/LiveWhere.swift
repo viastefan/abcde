@@ -3,39 +3,91 @@ import SwiftUI
 // MARK: - Standort im Einsatz (`GET /api/admin/live`, Web: LiveWhere.tsx)
 // Stefan, 22.12.2026: Die Leitung sieht je laufender Schicht, ob die Person am Objekt ist. Wer daheim startet oder
 // das Objekt verlässt, fällt hier auf. Live gibt es nur mit der Vereinbarung von beiden Seiten: die Leitung gibt
-// frei, die Person stimmt in ihrer App zu. Fehlt etwas, steht hier, was. Steht nur da, wenn gerade jemand arbeitet.
+// frei, die Person stimmt in ihrer App zu. Fehlt etwas, steht hier, was.
+// 31.12.2026: kein eigener Abschnitt mehr. Vorher standen dieselben Leute zweimal untereinander, einmal hier und einmal unter
+// „Im Einsatz". Jetzt trägt die Karte der Person ihren Standort selbst.
 
-struct LiveWhereSection: View {
-    private struct R: Decodable { var live: LossyList<Row>? }
-    private struct Site: Decodable, Hashable { var name: String?; var distanceM: Double?; var within: Bool? }
-    private struct Pos: Decodable, Hashable { var at: String?; var distanceM: Double?; var within: Bool?; var awaySince: String? }
-    private struct Row: Decodable, Identifiable, Hashable {
+@MainActor
+final class LiveWhereModel: ObservableObject {
+    struct Site: Decodable, Equatable { var name: String?; var distanceM: Double?; var within: Bool? }
+    struct Pos: Decodable, Equatable { var at: String?; var distanceM: Double?; var within: Bool?; var awaySince: String? }
+    struct Row: Decodable, Equatable {
         var email: String
-        var name: String
         var status: String
-        var startAt: String?
-        var label: String?
         var site: Site?
         var livePos: Pos?
         var liveWhy: String?
-        var id: String { email }
     }
+    private struct R: Decodable { var live: LossyList<Row>? }
     private struct Ok: Decodable {}
-    @EnvironmentObject private var state: AppState
-    @State private var rows: [Row] = []
-    @State private var allowed: Set<String> = []
-    /// Abstand der Abschnitte im Elternstapel: steht hier nichts, darf auch keine Lücke bleiben.
-    var gap: CGFloat = 26
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: Metrics.headingGap) {
-            if !rows.isEmpty {
-                SectionTitle(text: T("Standort im Einsatz"))
-                VStack(spacing: 10) { ForEach(rows) { row($0) } }
+    @Published private(set) var rows: [String: Row] = [:]
+    /// Eben bestätigt: gilt sofort, der Server zieht nach.
+    @Published private(set) var allowed: Set<String> = []
+
+    func row(_ email: String) -> Row? { rows[email.lowercased()] }
+
+    func load(_ state: AppState) async {
+        guard let r: R = try? await state.api.get("api/admin/live") else { return }
+        var next: [String: Row] = [:]
+        for x in r.live?.items ?? [] { next[x.email.lowercased()] = x }
+        if next != rows { withAnimation(.schifta) { rows = next } }
+    }
+    func clear() { if !rows.isEmpty { rows = [:] } }
+
+    func allow(_ email: String, _ state: AppState) {
+        guard !allowed.contains(email) else { return }
+        withAnimation(.schifta) { _ = allowed.insert(email) }
+        Task {
+            do {
+                let _: Ok = try await state.api.request("POST", "api/location-consent", body: ["action": "decide", "approve": true, "email": email])
+                Haptics.notify(.success)
+            } catch {
+                withAnimation(.schifta) { _ = allowed.remove(email) }
+                state.notice = state.handle(error)
             }
         }
-        .padding(.top, rows.isEmpty ? -gap : 0)
-        .task(id: state.livePulse) { await load() }
+    }
+}
+
+/// Der Standort einer laufenden Schicht, unten in der Karte der Person: „Am Objekt", „Nicht am Objekt" mit Entfernung, oder warum es
+/// keinen Live-Standort gibt.
+struct LiveWhereLine: View {
+    @EnvironmentObject private var state: AppState
+    @ObservedObject var model: LiveWhereModel
+    let email: String
+
+    var body: some View {
+        if let e = model.row(email) { content(e) }
+    }
+
+    @ViewBuilder private func content(_ e: LiveWhereModel.Row) -> some View {
+        let p = e.livePos
+        let away = p != nil && p?.within == false && e.status == "running"
+        let why: String? = p != nil ? nil : (model.allowed.contains(e.email) && e.liveWhy == "asked" ? "optin" : e.liveWhy)
+        let farStart = p == nil && e.site?.within == false
+        if away || farStart || p != nil || why != nil {
+            VStack(alignment: .leading, spacing: 10) {
+                if away {
+                    note(T("Nicht am Objekt"), T("%@ entfernt", far(p?.distanceM)) + (p?.awaySince != nil ? ", " + T("seit %@ Uhr", Fmt.time(iso: p?.awaySince)) : ""))
+                } else if farStart {
+                    note(T("Start nicht am Objekt"), T("%@ entfernt", far(e.site?.distanceM)))
+                } else if p != nil {
+                    StateTag(text: p?.within == true ? T("Am Objekt") : T("Live an"), tone: .green)
+                }
+                if let why {
+                    Text(reason(why)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                    if why == "asked" {
+                        Button { Haptics.tap(); model.allow(e.email, state) } label: {
+                            Text(T("Bestätigen")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+                                .frame(maxWidth: .infinity, minHeight: 44).background(Palette.fill, in: Capsule()).contentShape(Capsule())
+                        }
+                        .buttonStyle(PressStyle())
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 
     private func far(_ m: Double?) -> String {
@@ -44,50 +96,11 @@ struct LiveWhereSection: View {
         return "\(Int(v.rounded())) m"
     }
 
-    @ViewBuilder private func row(_ e: Row) -> some View {
-        let p = e.livePos
-        let away = p != nil && p?.within == false && e.status == "running"
-        let why: String? = p != nil ? nil : (allowed.contains(e.email) && e.liveWhy == "asked" ? "optin" : e.liveWhy)
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
-                Avatar(name: e.name, size: 40, email: e.email)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(e.name).font(.pt(16, .bold)).foregroundStyle(Palette.ink).lineLimit(1)
-                    Text([e.site?.name ?? e.label ?? "", e.status == "paused" ? T("in Pause") : T("seit %@ Uhr", Fmt.time(iso: e.startAt))].filter { !$0.isEmpty }.joined(separator: " · "))
-                        .font(.pt(14, .semibold)).foregroundStyle(Palette.soft).lineLimit(1)
-                }
-                Spacer(minLength: 6)
-                if p != nil, !away {
-                    Text(p?.within == true ? T("Am Objekt") : T("Live an")).font(.pt(13, .heavy)).foregroundStyle(Palette.link).lineLimit(1).fixedSize()
-                        .padding(.horizontal, 11).padding(.vertical, 5).background(Palette.link.opacity(0.10), in: Capsule())
-                }
-            }
-            if away {
-                note(T("Nicht am Objekt"), T("%@ entfernt", far(p?.distanceM)) + (p?.awaySince != nil ? ", " + T("seit %@ Uhr", Fmt.time(iso: p?.awaySince)) : ""))
-            } else if p == nil, let s = e.site, s.within == false {
-                note(T("Start nicht am Objekt"), T("%@ entfernt", far(s.distanceM)))
-            }
-            if let why {
-                Text(reason(why)).font(.pt(14, .semibold)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
-                if why == "asked" {
-                    Button { Haptics.tap(); allow(e.email) } label: {
-                        Text(T("Bestätigen")).font(.pt(14, .bold)).foregroundStyle(Palette.ink)
-                            .padding(.horizontal, 14).frame(minHeight: 36).background(Palette.fill, in: Capsule())
-                    }
-                    .buttonStyle(PressStyle())
-                }
-            }
-        }
-        .padding(.horizontal, 16).padding(.vertical, 14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardGround(22)
-    }
-
-    /// Hinweis in 10 % Rot, wie alle Fehlermeldungen.
+    /// Hinweis in leichtem Rot, wie alle Fehlermeldungen.
     private func note(_ title: String, _ text: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(title).font(.pt(14, .bold))
-            Text(text).font(.pt(14, .semibold)).opacity(0.9)
+            Text(title).font(.pt(15, .semibold))
+            Text(text).font(.pt(14, .medium)).opacity(0.9)
         }
         .foregroundStyle(Palette.danger)
         .padding(.horizontal, 14).padding(.vertical, 9)
@@ -103,18 +116,5 @@ struct LiveWhereSection: View {
         case "hidden": return T("Die Person zeigt ihren Standort niemandem.")
         default: return T("Seit über 5 Minuten kein Signal.")
         }
-    }
-
-    private func allow(_ email: String) {
-        allowed.insert(email)
-        Task {
-            do { let _: Ok = try await state.api.request("POST", "api/location-consent", body: ["action": "decide", "approve": true, "email": email]) }
-            catch { allowed.remove(email); state.handle(error) }
-        }
-    }
-
-    private func load() async {
-        guard let r: R = try? await state.api.get("api/admin/live") else { return }
-        withAnimation(.schifta) { rows = r.live?.items ?? [] }
     }
 }

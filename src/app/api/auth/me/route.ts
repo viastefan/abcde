@@ -22,6 +22,8 @@ export async function GET() {
       email: session.email,
       avatarUrl: stored?.avatarUrl || null,
       role: stored?.role || session.role,
+      // Eigene Ordnung von „Heute" gleich mitgeben: spart den Apps eine Anfrage beim Öffnen.
+      home: stored?.home || null,
     },
   });
 }

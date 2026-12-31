@@ -631,7 +631,7 @@ struct EmployerCard: View {
         if let name = state.company?.company?.name, !name.isEmpty {
             // Überschrift wie bei „Objekte", darunter eine flache Karte: Firma, dann wer erreichbar ist (Stefan, 26.12.2026, 08:30).
             VStack(alignment: .leading, spacing: Metrics.headingGap) {
-                Text(state.lens == .admin ? T("Leitung") : T("Arbeitgeber")).sectionHead()
+                Text(state.lens == .admin ? T("Leitung") : T("Arbeitgeber")).sectionHead().homeHead(.firma)
                 VStack(alignment: .leading, spacing: 16) {
                     if leads.isEmpty { Text(name).font(.pt(20, .semibold)).foregroundStyle(Palette.ink).lineLimit(1) }
                     ForEach(leads) { m in person(m, m.id == leads.first?.id ? name : nil) }
