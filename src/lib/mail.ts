@@ -157,6 +157,8 @@ async function requestIsDemo(): Promise<boolean> {
 }
 
 export async function sendMail(opts: {
+  /** Eigene Kennung in der Warteschlange, um später nach dem Verbleib zu fragen (`mailState`). */
+  id?: string;
   to: string;
   subject: string;
   html: string;
@@ -188,8 +190,8 @@ export async function sendMail(opts: {
  * Der Code steht groß und klar in der Mail, 5 Minuten gültig.
  * Absender wie immer aus lib/brand (über sendMail).
  */
-export async function sendLoginCodeMail(email: string, code: string): Promise<void> {
-  await sendMail({ allowInDemo: true, to: email, ...loginCodeMail(code) });
+export async function sendLoginCodeMail(email: string, code: string, id?: string): Promise<void> {
+  await sendMail({ allowInDemo: true, to: email, ...(id ? { id } : {}), ...loginCodeMail(code) });
 }
 
 export function loginCodeMail(code: string): { subject: string; html: string } {

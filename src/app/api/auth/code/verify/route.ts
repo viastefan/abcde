@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { findUser, saveUser } from "@/lib/auth";
 import { gemerkterGutschein } from "@/lib/gutschein";
 import { companyById } from "@/lib/company";
+import { dropInviteCode, openInviteByCode } from "@/lib/invite-code";
 import { acceptInvite } from "@/lib/invites";
 import { announceJoin, announceWelcome } from "@/lib/join-news";
 import { KONTAKT_MAIL } from "@/lib/kontakt";
@@ -37,7 +38,15 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Zu viele Versuche. Bitte warte ein paar Minuten und fordere dann einen neuen Code an.", reason: "locked" }, { status: 429 });
   }
   const existing = await findUser(email);
-  const check = await verifyLoginCode(email, code, { keep: !existing && !name });
+  let check = await verifyLoginCode(email, code, { keep: !existing && !name });
+  // Neu hier und den Code aus der Einladungs-Mail statt den aus der Anmelde-Mail getippt (M15, 31.12.2026): er beweist dasselbe Postfach,
+  // also gilt er, und die Einladung wird gleich mit angenommen. Ein bestehendes Konto meldet er nie an (lib/invite-code).
+  let inviteToken = body.inviteToken ? String(body.inviteToken) : "";
+  if (!check.ok && (check.reason === "wrong" || check.reason === "none")) {
+    const hit = await openInviteByCode(email, code).catch(() => null);
+    if (hit?.ok && !existing) { check = { ok: true }; inviteToken = hit.token; }
+    else if (hit?.ok) return NextResponse.json({ error: "Das ist der Code aus deiner Einladung. Zum Anmelden nimm den Code aus der Mail „Dein Anmelde-Code“.", reason: "invite-code" }, { status: 401 });
+  }
   if (!check.ok) {
     if (check.reason === "wrong") await Promise.all([rateLimitHit(`otp-verify:${email}`, 10 * 60_000), rateLimitHit(`otp-verify-ip:${ip}`, 10 * 60_000)]);
     const message =
@@ -79,16 +88,17 @@ export async function POST(req: Request) {
 
   // Einladung im selben Schritt annehmen (Rolle/Mitgliedschaft setzt
   // acceptInvite; danach den frischen Stand für die Sitzung lesen).
-  if (body.inviteToken) {
-    const result = await acceptInvite(user, String(body.inviteToken), body.source).catch(() => null);
+  if (inviteToken) {
+    const result = await acceptInvite(user, inviteToken, body.source).catch(() => null);
     if (result) {
+      if (result.ok && user.email === email) await dropInviteCode(inviteToken);
       const fresh = await findUser(email);
       if (fresh) user = fresh;
     }
   }
 
   // Vom Admin angelegt und zum ersten Mal da: zählt als angenommene Einladung.
-  if (existing && !existing.lastLoginAt && existing.invitedAt && existing.companyId && !body.inviteToken) {
+  if (existing && !existing.lastLoginAt && existing.invitedAt && existing.companyId && !inviteToken) {
     const company = await companyById(existing.companyId);
     if (company) await announceJoin(company, user, { site: existing.invitedSite });
   }

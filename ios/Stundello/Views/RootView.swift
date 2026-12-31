@@ -19,7 +19,7 @@ struct RootView: View {
         Group {
             switch state.phase {
             case .launching:
-                Color(hex: LaunchView.systemDark ? 0x050607 : 0xF7F7F7).ignoresSafeArea()
+                if state.startFailed { StartFailed() } else { Color(hex: LaunchView.systemDark ? 0x050607 : 0xF7F7F7).ignoresSafeArea() }
             case .signedOut:
                 WelcomeView()
             case .signedIn:
@@ -29,7 +29,9 @@ struct RootView: View {
                     // Käufe aus dem App Store: Verlängerung oder Kauf auf einem anderen Gerät kommt so von selbst an.
                     .task(id: state.company?.isOwner == true) { if state.company?.isOwner == true { PlanShop.shared.watch(state) } }
                     .transition(.opacity)
-                    .fullScreenCover(isPresented: Binding(get: { !seenOnboarding }, set: { _ in })) {
+                    // Erst wählt man seinen Weg (Betrieb, angestellt), dann kommt die passende Einführung. Vorher sah, wer einen Betrieb
+                    // gründet, die Seiten für Mitarbeitende und wurde nie nach Land und alten Daten gefragt (31.12.2026).
+                    .fullScreenCover(isPresented: Binding(get: { !seenOnboarding && state.company != nil && !state.needsWay }, set: { _ in })) {
                         OnboardingView { markOnboarded() }
                             .environmentObject(state)
                             .preferredColorScheme(state.theme.scheme)
@@ -41,7 +43,7 @@ struct RootView: View {
         .overlay { if let n = state.joinNews, state.phase == .signedIn, seenOnboarding { JoinOverlay(item: n).id(n.id).transition(.opacity).zIndex(9) } }
         .id("\(language.code)-\(accent)")
         .overlay {
-            if !waved { LaunchView(ready: state.phase != .launching) { waved = true }.zIndex(20) }
+            if !waved { LaunchView(ready: state.phase != .launching || state.startFailed) { waved = true }.zIndex(20) }
         }
         .animation(.easeOut(duration: 0.25), value: waved)
         .environment(\.locale, Locale(identifier: language.localeIdentifier))
@@ -59,10 +61,37 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active, state.phase == .signedIn {
                 Task { await state.refreshAll() }
+            } else if newPhase == .active, state.startFailed {
+                Task { await state.bootstrap() }
             }
             // Wartet noch etwas auf Netz, schickt das System es selbst, auch bei geschlossener App.
             if newPhase == .background { state.handOver() }
         }
+    }
+}
+
+/// Angemeldet, aber der erste Abruf kam nicht durch und es liegt kein Stand auf dem Gerät. Hier geht es weiter, sobald das Netz da ist.
+private struct StartFailed: View {
+    @EnvironmentObject private var state: AppState
+    @State private var busy = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Spacer(minLength: 0)
+            LoadFailed { again() }.opacity(busy ? 0.45 : 1)
+            Spacer(minLength: 0)
+            QuietButton(title: T("Abmelden")) { Task { await state.signOut() } }
+        }
+        .disabled(busy)
+        .padding(.horizontal, Metrics.pagePadding).padding(.bottom, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .pageBackground()
+    }
+
+    private func again() {
+        guard !busy else { return }
+        busy = true
+        Task { await state.bootstrap(); busy = false }
     }
 }
 

@@ -19,36 +19,47 @@ struct RegionPage: View {
     /// Erst nach dem Laden zählt eine Änderung als Wahl.
     @State private var live = false
     @State private var saving: Task<Void, Never>?
+    @State private var trouble: String?
     /// Nur für den Prüfstand: mit der Wahl des Landes beginnen.
     var choosing = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 26) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(T("Wo arbeitet ihr?")).font(.pt(29, .heavy)).tracking(-0.9).foregroundStyle(Palette.ink)
-                    Text(T("Danach richten sich Feiertage, Pausen und Regeln.")).font(.pt(19, .medium)).tracking(-0.2).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
-                }
+                SetupHead(strong: T("Wo arbeitet ihr?"), soft: T("Danach richten sich Feiertage, Pausen und Regeln."))
                 if !lands.isEmpty, !country.isEmpty { RegionWheel(lands: lands, country: $country, region: $region, choosing: choosing).transition(.opacity) }
+                // Ohne Netz stand hier nur die Überschrift, und eine Wahl, die nicht ankam, fiel niemandem auf (31.12.2026).
+                if let trouble { ErrorBox(text: trouble, key: T("Noch einmal")) { again() }.transition(.opacity) }
             }
-            .padding(Metrics.pagePadding).padding(.top, 24)
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 28).padding(.bottom, 20)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .task {
-            guard lands.isEmpty else { return }
-            async let lists: Lists? = try? await state.api.get("api/wissen")
-            async let now: Now? = try? await state.api.get("api/region")
-            let (l, n) = await (lists, now)
-            let p = n?.chosen == true ? n?.region : (n?.suggestion ?? n?.region)
-            withAnimation(.schifta) {
-                country = p?.country ?? "DE"; region = p?.state ?? ""
-                lands = (l?.countries ?? []).map { c in RegionLand(id: c.id, name: c.name, word: c.stateWord, states: c.states.map { .init(id: $0.id, name: $0.name) }) }
-            }
-            if n?.chosen != true, !region.isEmpty { save(after: 0) }
-            live = true
-        }
+        .task { await load() }
         .onChange(of: country + "-" + region) { _, _ in if live { save(after: 0.9) } }
         .onDisappear { saving = nil }
+    }
+
+    private func again() {
+        trouble = nil
+        if lands.isEmpty { Task { await load() } } else { save(after: 0) }
+    }
+
+    private func load() async {
+        guard lands.isEmpty else { return }
+        async let lists: Lists? = try? await state.api.get("api/wissen")
+        async let now: Now? = try? await state.api.get("api/region")
+        let (l, n) = await (lists, now)
+        guard let known = l, n != nil else {
+            if !Task.isCancelled { withAnimation(.schifta) { trouble = T("Keine Verbindung. Bitte prüfe dein Netz.") } }
+            return
+        }
+        let p = n?.chosen == true ? n?.region : (n?.suggestion ?? n?.region)
+        withAnimation(.schifta) {
+            country = p?.country ?? "DE"; region = p?.state ?? ""
+            lands = (known.countries ?? []).map { c in RegionLand(id: c.id, name: c.name, word: c.stateWord, states: c.states.map { .init(id: $0.id, name: $0.name) }) }
+        }
+        if n?.chosen != true, !region.isEmpty { save(after: 0) }
+        live = true
     }
 
     /// Das Rad läuft über viele Länder: gespeichert wird erst, wenn es kurz steht.
@@ -59,7 +70,11 @@ struct RegionPage: View {
         saving = Task {
             if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
             guard !Task.isCancelled else { return }
-            let _: Saved? = try? await state.api.request("PATCH", "api/region", body: ["country": c, "state": r])
+            do {
+                let _: Saved = try await state.api.request("PATCH", "api/region", body: ["country": c, "state": r])
+                if trouble != nil { withAnimation(.schifta) { trouble = nil } }
+            } catch is CancellationError {
+            } catch { withAnimation(.schifta) { trouble = T("Deine Wahl ist noch nicht gespeichert.") } }
         }
     }
 }

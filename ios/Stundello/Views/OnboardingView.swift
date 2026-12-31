@@ -78,66 +78,106 @@ struct OnboardingView: View {
         }
     }
 
+    /// Hell, dunkel oder wie das iPhone: groß zum Drehen, die App färbt sich gleich mit (Stefan, 28.12.2026, 17:16, E2: „große Schrift, Räder").
     private var themePage: some View {
-        VStack(spacing: 0) {
-            Spacer(minLength: 8)
-            SunkIcon(name: "logo", size: 118, sweep: true, active: page == 0)
-            headline(T("Hell oder dunkel?"), T("Du kannst es jederzeit ändern.")).padding(.top, 34)
-            HStack(spacing: 10) {
-                ForEach([AppTheme.light, .dark, .system], id: \.self) { t in ThemeTile(theme: t, on: state.theme == t) { state.setTheme(t) } }
+        GeometryReader { room in
+        VStack(alignment: .leading, spacing: 0) {
+            SunkIcon(name: "logo", size: 54, sweep: true, active: page == 0).frame(width: 42, alignment: .leading)
+            headline(T("Hell oder dunkel?"), T("Du kannst es jederzeit ändern.")).padding(.top, 20)
+            Spacer(minLength: 0)
+            BigWheel(ids: [AppTheme.light, .dark, .system], at: Binding(get: { state.theme }, set: { state.setTheme($0) }), rowHeight: 78, height: min(312, max(156, room.size.height - 210)), bow: 12, arrow: true,
+                     say: { $0.label }) { t in
+                HStack(spacing: 16) {
+                    ThemeDisc(theme: t, size: 52)
+                    Text(t.label).font(.fixed(42, .heavy)).tracking(-1.4).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
+                }
             }
-            .padding(.horizontal, Metrics.pagePadding).padding(.top, 34)
-            Spacer(minLength: 10)
+            .padding(.leading, -6).accessibilityLabel(T("Hell oder dunkel?"))
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, Metrics.pagePadding).padding(.top, 28)
         }
     }
 
     private func stepPage(_ step: Step, active: Bool) -> some View {
-        VStack(spacing: 38) {
-            Spacer()
+        VStack(alignment: .leading, spacing: 34) {
+            Spacer(minLength: 0)
             // Zeichen grau in den Grund eingelassen, ein Licht wandert darüber; bei der KI bewegen sich die Punkte von Nello
             // (Stefan, 26.12.2026, 12:46: „Icons oben 3D eingebettet, grau, animiert. Punkte animieren").
-            if step.symbol == "nello" { AvenIris(size: 132, mood: active ? .speaking : .idle, morphs: true).frame(width: 150, height: 150) }
-            else { SunkIcon(name: step.symbol, size: 150, sweep: true, active: active) }
+            if step.symbol == "nello" { AvenIris(size: 118, mood: active ? .speaking : .idle, morphs: true).frame(width: 132, height: 132) }
+            else { SunkIcon(name: step.symbol, size: 132, sweep: true, active: active) }
             headline(step.title, step.text)
-            Spacer()
+            Spacer(minLength: 0)
         }
+        .padding(.horizontal, Metrics.pagePadding)
     }
 
-    /// Zwei Zeilen, zwei Stufen: groß in Tinte, worum es geht, darunter im Grau der App der Satz dazu. So bricht nichts mehr mitten
-    /// im Gedanken um.
-    private func headline(_ strong: String, _ soft: String) -> some View {
-        VStack(spacing: 6) {
-            Text(strong).font(.pt(29, .heavy)).tracking(-0.9).foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.85)
-            Text(soft).font(.pt(19, .medium)).tracking(-0.2).foregroundStyle(Palette.soft)
-        }
-        .multilineTextAlignment(.center)
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.horizontal, 32)
-        .accessibilityElement(children: .combine)
-    }
+    /// Zwei Stufen, überall gleich in der Einrichtung: groß in Tinte, worum es geht, darunter im Grau der App der Satz dazu.
+    private func headline(_ strong: String, _ soft: String) -> some View { SetupHead(strong: strong, soft: soft) }
 
     private var importPage: some View {
-        VStack(spacing: 0) {
-            Spacer(minLength: 8)
-            SunkIcon(name: "dokumente", size: 112, sweep: true, active: page == 2)
-            headline(T("Schon eine andere App?"), T("Wir nehmen deine Daten einfach mit.")).padding(.top, 26)
-            ImportSourceGrid { importFrom = $0 }.padding(.horizontal, Metrics.pagePadding).padding(.top, 26)
-            Spacer(minLength: 8)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                SunkIcon(name: "dokumente", size: 72, sweep: true, active: page == 2)
+                headline(T("Schon eine andere App?"), T("Wir nehmen deine Daten einfach mit."))
+                ImportSourceGrid { importFrom = $0 }
+            }
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 28).padding(.bottom, 24)
         }
+        .scrollIndicators(.hidden).scrollBounceBehavior(.basedOnSize)
+        .mask { fade }
     }
 
     /// Erinnerungen gleich am Anfang einstellen.
     private var reminderPage: some View {
         ScrollView {
-            VStack(spacing: 24) {
-                SunkIcon(name: "glocke", size: 104, sweep: true, active: page == last)
+            VStack(alignment: .leading, spacing: 24) {
+                SunkIcon(name: "glocke", size: 72, sweep: true, active: page == last)
                 headline(T("Erinnerungen"), T("Nur, wenn es wirklich zählt."))
-                ReminderSettings().padding(.horizontal, Metrics.pagePadding)
+                ReminderSettings()
             }
-            .padding(.top, 48).padding(.bottom, 36)
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 28).padding(.bottom, 36)
         }
         .scrollIndicators(.hidden)
-        // Unten weich auslaufen, dann sieht man, dass es weitergeht.
-        .mask { LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.93), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom) }
+        .mask { fade }
+    }
+
+    /// Unten weich auslaufen, dann sieht man, dass es weitergeht.
+    private var fade: some View {
+        LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.93), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom)
+    }
+}
+
+/// Überschrift der Einrichtung in großer Schrift, für Anfang, Land, Übernehmen und Erinnerungen.
+struct SetupHead: View {
+    let strong: String
+    let soft: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(strong).font(.fixed(38, .heavy)).tracking(-1.3).foregroundStyle(Palette.ink).lineLimit(3).minimumScaleFactor(0.7)
+            Text(soft).font(.pt(20, .medium)).tracking(-0.2).foregroundStyle(Palette.soft)
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Hell, dunkel oder halb und halb, rund wie die Landesfarben.
+private struct ThemeDisc: View {
+    let theme: AppTheme
+    let size: CGFloat
+
+    var body: some View {
+        let light = Color(hex: 0xFFFFFF), dark = Color(hex: 0x17191D)
+        HStack(spacing: 0) {
+            theme == .dark ? dark : light
+            theme == .light ? light : dark
+        }
+        .frame(width: size, height: size).clipShape(Circle())
+        .overlay { Circle().strokeBorder(Color(light: 0xD9DBDF, dark: 0x4A4F57), lineWidth: 1) }
+        .accessibilityHidden(true)
     }
 }
