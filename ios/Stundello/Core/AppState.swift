@@ -131,7 +131,8 @@ final class AppState: ObservableObject {
     /// Der Marktplatz ist erst einmal draußen (Stefan, 30.12.2026, 14:12): es bleibt eine Zeile „Marktplatz ansehen" mit
     /// Einführung. Eingeschaltet wird er dort, und nur mit einem bezahlten Tarif. Erst dann steht er überall in der App.
     /// Wer ohne Firma auf eigene Rechnung arbeitet, hat ihn wie bisher: für diese Konten ist er die Startseite.
-    var marketAllowed: Bool { company?.market != false }
+    /// 31.12.2026, 03:33: ganz heraus, auch die Zeile (`AppConfig.marketInApp`). Der Code bleibt.
+    var marketAllowed: Bool { AppConfig.marketInApp && company?.market != false }
     private var freeAccount: Bool { company != nil && company?.company == nil && company?.freelance == true }
     var paidPlan: Bool { (company?.company?.mine ?? "free") != "free" }
     var marketOn: Bool { marketAllowed && (freeAccount || (marketChosen && paidPlan)) }

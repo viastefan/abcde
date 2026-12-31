@@ -53,9 +53,15 @@ enum class Area(
     COMPANY("company", R.string.area_company, R.drawable.i3d_einstellungen, "tab=admin&view=firma", null),
     ;
 
-    fun query(isLead: Boolean): String? = if (this == MARKET && !marketOn) null else if (isLead) lead else worker
+    fun query(isLead: Boolean): String? = if (this == MARKET && (!MARKET_IN_APP || !marketOn)) null else if (isLead) lead else worker
 
     companion object {
+        /**
+         * Der Marktplatz ist aus der App heraus (Stefan, 31.12.2026, 03:33: „Marktplatz gehört raus, aber speichern").
+         * Seiten, Texte und Server bleiben, wie sie sind. Zum Wiedereinschalten diesen einen Wert auf true stellen.
+         */
+        const val MARKET_IN_APP = false
+
         /** Vom Server (CompanyResponse.market), gesetzt beim Laden der Firma in MainViewModel. */
         var marketOn by mutableStateOf(true)
 
