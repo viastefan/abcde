@@ -73,3 +73,5 @@
 .motiv:has(.weg) .weg > i { opacity: 0; }
 @media (max-width: 1020px) { .stein.stein, .stein[data-b="4"] { grid-column: span 3; } .stein[data-b="6"] { grid-column: span 6; } .fenster.fenster { height: 250px; } }
 @media (max-width: 820px) { .mosaik { gap: 10px; } .stein.stein.stein { grid-column: span 6; flex-direction: column; border-radius: 26px; } .stein.stein .text { flex: none; padding: 22px; } .stein .text p { margin-top: 4px; } .stein.stein .fenster { flex: none; height: 232px; margin-top: auto; } .stein.stein .fenster:has([data-m=schicht]) { height: 264px; } }
+/* Kasten im Kasten (Stefan, 31.12.2026: „bei allen Containern das Margin verringern, die Texte darüber bleiben eingeschoben"): ringsum 6px, die Ecke innen ist um 6px kleiner als außen. */
+.motiv .zeilen { align-self: end; width: calc(100% - 12px); margin-bottom: 6px; } .motiv .rollen { width: calc(100% - 12px); } .motiv .akte { align-self: start; display: flex; flex-direction: column; justify-content: space-evenly; width: calc(100% - 12px); height: calc(100% - 6px); padding: 14px 18px; border-radius: 22px; } @media (max-width: 820px) { .motiv .akte { border-radius: 20px; } }

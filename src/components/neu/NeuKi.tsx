@@ -77,7 +77,7 @@ function Freigabe({ tarif }: { tarif: string }) {
       <h2>{t("site.neu.auto.h")} <span>{t("site.neu.auto.h2")}</span></h2>
       <div className={s.freigabe} data-auto={auto || undefined}>
         <div>
-          <div className={s.saetze}>{[false, true].map((a) => <div key={String(a)} data-da={a === auto || undefined}><Stapel h={t(a ? "site.ki.wk.h" : "site.sec.c1.h")} p={a ? `${t("site.ki.wk.p")} ${t("site.ki.wk.note", { tarif })}` : t("site.neu.auto.jap")} /></div>)}</div>
+          <div className={s.saetze}>{[false, true].map((a) => <div key={String(a)} data-da={a === auto || undefined}><Stapel h={t(a ? "site.ki.wk.h" : "site.sec.c1.h")} p={a ? `${t("site.ki.wk.p").split(". ")[0]}. ${t("site.ki.wk.note", { tarif })}` : t("site.neu.auto.jap")} /></div>)}</div>
           <div className={s.schalter} role="group">
             <button type="button" aria-pressed={!auto} onClick={() => wahl(false)}>{t("site.neu.auto.ja")}</button>
             <button type="button" aria-pressed={auto} onClick={() => wahl(true)}>{t("site.ki.wk.btn")}</button>

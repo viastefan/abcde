@@ -14,6 +14,6 @@
 @media (max-width: 820px) {
   .raum { height: clamp(500px, 78svh, 640px); padding: 18px 18px 16px; border-radius: 26px; clip-path: inset(0 round 26px); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; }
   .links { display: block; } .uhr { font-size: clamp(64px, 20vw, 92px); } .texte { margin-top: 12px; } .texte > div { align-self: start; } .texte p { margin-top: 8px; }
-  .szenen { font-size: clamp(11px, min(3.45vw, 1.75svh), 14.5px); } .leiste { gap: 5px; } .leiste button { padding-top: 6px; } .leiste i { margin-bottom: 0; } .leiste span { display: none; }
+  .szenen { font-size: clamp(11px, min(3.45vw, 1.75svh), 14.5px); } .raum.raum { padding: 18px 6px 16px; } .links { padding-inline: 14px; } .leiste { margin-inline: 14px; } /* Karten nur 6px vom Rand, Text bleibt eingerückt */ .szenen > div > [style*="width"], .szenen > div > :has(> div > header) { width: 100% !important; } .leiste { gap: 5px; } .leiste button { padding-top: 6px; } .leiste i { margin-bottom: 0; } .leiste span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .raum .leiste [aria-current] u { transform: none; } .raum *, .raum { transition: none !important; animation: none !important; } }

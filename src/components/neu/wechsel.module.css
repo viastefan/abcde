@@ -12,6 +12,6 @@
 .zwanzig.zwanzig { height: auto; justify-items: start; gap: clamp(34px, 4vw, 64px); padding: 26px; } .zwanzig > div { margin: 0 0 -.02em -.045em; font-size: clamp(96px, 21vw, 372px); line-height: .92; font-weight: 430; letter-spacing: -.075em; color: var(--kopf); }
 .zwanzig.zwanzig p { max-width: 40em; margin: 0; font-size: var(--t1); line-height: 1.4; font-weight: var(--g2); letter-spacing: -.03em; color: var(--kopf); text-wrap: pretty; } .zwanzig p span { color: var(--t2f); }
 @media (max-width: 820px) {
-  .umzugB.umzugB { height: 640px; font-size: 12.8px; gap: 16px; } .umzug { grid-template-columns: minmax(0, 1fr); justify-items: center; width: 100%; } .datei { width: 78%; box-sizing: border-box; margin: 0 0 -11.5em; } .liste { width: calc(100% - 36px); min-height: 23em; } .stand.stand { min-height: 2.8em; padding: 0 22px; } .arten button { padding: 0 12px; }
+  .umzugB.umzugB { height: 640px; font-size: 12.8px; gap: 16px; } .umzug { grid-template-columns: minmax(0, 1fr); justify-items: center; width: 100%; } .datei { width: 78%; box-sizing: border-box; margin: 0 0 -11.5em; } .liste { width: calc(100% - 12px); border-radius: 20px; min-height: 23em; } .stand.stand { min-height: 2.8em; padding: 0 22px; } .arten button { padding: 0 12px; }
   .zwanzig.zwanzig { gap: 40px; padding: 22px; } .zwanzig > div { font-size: 31.5vw; }
 }

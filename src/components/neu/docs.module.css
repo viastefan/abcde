@@ -36,7 +36,7 @@
 .oft div { height: clamp(290px, 25vw, 380px); margin-top: auto; padding-top: 28px; } .oft div > :global(.iph18) { width: 100%; box-shadow: 0 0 0 .5px rgb(20 40 100 / .1), var(--ruht) !important; }
 
 /* Support-Anfrage: eine graue Karte, darauf das weiße Formular. Felder ohne Rand, der Platzhalter wandert klein nach oben. */
-.support { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: 12px; margin-top: clamp(56px, 6vw, 92px); padding: 12px; border-radius: 28px; background: var(--grau); }
+.support { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: 12px; margin-top: clamp(56px, 6vw, 92px); padding: 6px; border-radius: 28px; background: var(--grau); }
 .frage { display: flex; flex-direction: column; padding: 14px; }
 .nello { display: block; width: 92px; height: 92px; margin: 0 0 auto -8px; }
 .support .frage h2 { margin: 40px 0 0; font-size: var(--h2); line-height: 1.12; } .frage p { max-width: 24em; margin: 12px 0 0; font-size: var(--t2); line-height: 1.4; font-weight: var(--g2); letter-spacing: -.02em; color: var(--leise); }
@@ -65,7 +65,7 @@
   .docs { padding-top: 104px; } .kopf { text-align: left; padding-bottom: 44px; } .worte { justify-content: flex-start; } .suche { height: 52px; margin-top: 22px; padding: 0 18px; }
   .docs .innen.innen h2 { margin-inline: 0 !important; } .docs .innen .support h2 { max-width: none; }
   .karten, .oft { grid-template-columns: minmax(0, 1fr); gap: 10px; } .titel p, .oft p { margin-top: 4px; } .karten article { padding: 22px 22px 12px; border-radius: 26px; } .karten ul { margin-top: 16px; } .oft a { padding: 22px 22px 0; border-radius: 26px; clip-path: inset(0 round 26px); } .oft div { height: 300px; padding-top: 22px; }
-  .zeilen em { display: none; } .zeilen a { padding: 16px 22px; } .support { padding: 8px; border-radius: 26px; } .frage { padding: 14px 14px 18px; } .form { min-height: 0; padding: 20px 16px 18px; }
+  .zeilen em { display: none; } .zeilen a { padding: 16px 22px; } .support { padding: 6px; border-radius: 26px; } .frage { padding: 14px 14px 18px; } .form { min-height: 0; padding: 20px 16px 18px; }
 }
 @media (max-width: 480px) { .zwei { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .docs * { animation: none !important; transition: none !important; } }
