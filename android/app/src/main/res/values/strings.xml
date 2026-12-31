@@ -777,6 +777,7 @@
     <string name="sign_title">Erst unterschreiben</string>
     <string name="sign_text">Deine Firma startet Schichten erst mit unterschriebenem Vertrag. Das dauert eine Minute.</string>
     <string name="sign_open">Vertrag öffnen</string>
+    <string name="end_planned_of">von %1$s geplant</string>
     <string name="end_early_title">Schon fertig?</string>
     <string name="end_early_ask">Geplant waren %1$s. Warum früher?</string>
     <string name="end_why_done">Fertig</string>

@@ -1,17 +1,16 @@
 package de.schifta.app.ui.home
 
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -22,7 +21,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Notifications
@@ -56,6 +54,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -69,15 +68,18 @@ import de.schifta.app.core.Fmt
 import de.schifta.app.core.ProfileResponse
 import de.schifta.app.core.ServerClock
 import de.schifta.app.core.Shift
-import de.schifta.app.ui.components.OneLine
 import de.schifta.app.ui.MainViewModel
 import de.schifta.app.ui.admin.TaskRing
 import de.schifta.app.ui.aven.AvenBar
 import de.schifta.app.ui.components.Avatar
 import de.schifta.app.ui.components.CardShape
+import de.schifta.app.ui.components.CenterDialog
 import de.schifta.app.ui.components.CountBadge
+import de.schifta.app.ui.components.DialogChoice
+import de.schifta.app.ui.components.DialogHead
+import de.schifta.app.ui.components.GoGreen
 import de.schifta.app.ui.components.LoadingBox
-import de.schifta.app.ui.components.Pill
+import de.schifta.app.ui.components.OneLine
 import de.schifta.app.ui.components.PrimaryButton
 import de.schifta.app.ui.components.QuietButton
 import de.schifta.app.ui.components.RoundKey
@@ -88,6 +90,7 @@ import de.schifta.app.ui.components.ScreenPadding
 import de.schifta.app.ui.components.SectionTitle
 import de.schifta.app.ui.components.SoftCard
 import de.schifta.app.ui.components.StatusDot
+import de.schifta.app.ui.components.StopRed
 import de.schifta.app.ui.components.Tile
 import de.schifta.app.ui.components.VSpace
 import de.schifta.app.ui.theme.Schifta
@@ -520,7 +523,7 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
         // Wer weit weg steht, liest es schon in der Frage.
         val far = distanceM?.takeIf { it > 300 && chosenSite?.name?.trim().equals(site.trim(), ignoreCase = true) }
         val plan = schedule.orEmpty().firstOrNull { it.date == Fmt.dayKey(Fmt.today()) && it.place.trim().equals(site.trim(), ignoreCase = true) }
-        StartSheet(
+        StartDialog(
             site = site, planned = plan?.let { e -> listOfNotNull(e.startTime, e.endTime?.takeIf { it.isNotBlank() }).joinToString(" – ") }, away = far?.let { farText(it) },
             onDismiss = { askStart = null },
         ) {
@@ -533,7 +536,7 @@ fun ShiftSection(vm: MainViewModel, onAddSite: (() -> Unit)? = null, onSpecial: 
     }
 
     if (stopSheet && active != null) {
-        StopSheet(
+        StopDialog(
             shift = active,
             onDismiss = { stopSheet = false },
             planned = plannedMinutes(active, schedule.orEmpty()),
@@ -582,11 +585,10 @@ private fun dayMinutes(hm: String?): Int? = hm?.split(":")?.mapNotNull { it.toIn
 
 /**
  * „Schicht beenden": Zeit, Zustand und Notiz (beides freiwillig). Endet die Schicht viel früher als geplant (weniger als die Hälfte), fragt
- * das Blatt wie auf dem iPhone kurz nach dem Grund, er geht als `earlyReason` mit.
+ * das Fenster in der Mitte wie auf dem iPhone kurz nach dem Grund, er geht als `earlyReason` mit.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun StopSheet(shift: Shift, planned: Int?, onDismiss: () -> Unit, onConfirm: (String?, String?, String?) -> Unit) {
+internal fun StopDialog(shift: Shift, planned: Int?, onDismiss: () -> Unit, onConfirm: (String?, String?, String?) -> Unit) {
     val c = Schifta.colors
     var condition by rememberSaveable { mutableStateOf<String?>(null) }
     var note by rememberSaveable { mutableStateOf("") }
@@ -595,48 +597,39 @@ internal fun StopSheet(shift: Shift, planned: Int?, onDismiss: () -> Unit, onCon
     // Beim Öffnen festgehalten, damit die Frage nicht mitten im Lesen verschwindet.
     val worked = rememberSaveable { shift.netMs() }
     val early = planned != null && worked / 60_000.0 < planned / 2.0
-    SchiftaSheet(onDismiss = onDismiss, title = stringResource(if (early) R.string.end_early_title else R.string.end_shift_title)) {
+    CenterDialog(
+        onDismiss = onDismiss, action = stringResource(R.string.end_now), tone = StopRed,
+        onAction = { if (early && reason == null) missing = true else onConfirm(condition, note.trim().ifBlank { null }, reason.takeIf { early }) },
+    ) {
+        DialogHead(shift.label.orEmpty().trim(), stringResource(if (early) R.string.end_early_title else R.string.end_shift_title), shift.label.orEmpty().trim())
         Text(
-            stringResource(R.string.worked_so_far, Fmt.duration(worked)),
-            style = MaterialTheme.typography.bodyLarge,
-            color = c.soft,
+            Fmt.duration(worked), color = c.ink, maxLines = 1, modifier = Modifier.padding(top = 12.dp),
+            style = MaterialTheme.typography.displayMedium.copy(fontSize = 42.sp, lineHeight = 48.sp, letterSpacing = (-1.4).sp, fontWeight = FontWeight.ExtraBold, fontFeatureSettings = "tnum"),
         )
-        if (early && planned != null) {
+        if (planned != null && planned > 0) {
+            // Wie viel vom Geplanten geschafft ist, auf einen Blick.
+            Box(Modifier.padding(top = 8.dp).size(168.dp, 6.dp).clip(CircleShape).background(c.fill)) {
+                Box(Modifier.fillMaxHeight().fillMaxWidth((worked / 60_000f / planned).coerceIn(0.04f, 1f)).clip(CircleShape).background(GoGreen))
+            }
+            Text(stringResource(R.string.end_planned_of, briefSpan(planned)), style = MaterialTheme.typography.bodyMedium, color = c.soft, modifier = Modifier.padding(top = 8.dp))
+        }
+        if (early) {
             VSpace(18.dp)
-            Text(stringResource(R.string.end_early_ask, briefSpan(planned).removeSuffix(".")), style = MaterialTheme.typography.titleMedium, color = c.ink)
-            VSpace(10.dp)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("fertig" to R.string.end_why_done, "abgebrochen" to R.string.end_why_stopped, "abgeloest" to R.string.end_why_relieved, "anderes" to R.string.end_why_other).forEach { (value, text) ->
-                    Pill(stringResource(text), selected = reason == value, onClick = { reason = value; missing = false })
-                }
-            }
-            if (missing) {
-                VSpace(10.dp)
-                Text(
-                    stringResource(R.string.end_why_missing), style = MaterialTheme.typography.bodyMedium, color = c.danger,
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.danger.copy(alpha = 0.1f)).padding(14.dp),
-                )
-            }
+            if (missing) Text(stringResource(R.string.end_why_missing), style = MaterialTheme.typography.titleSmall, color = c.danger, modifier = Modifier.padding(bottom = 8.dp))
+            DialogChoice(
+                listOf("fertig" to stringResource(R.string.end_why_done), "abgebrochen" to stringResource(R.string.end_why_stopped), "abgeloest" to stringResource(R.string.end_why_relieved), "anderes" to stringResource(R.string.end_why_other)),
+                reason, columns = 2,
+            ) { reason = it; missing = false }
         }
-        VSpace(20.dp)
-        Text(stringResource(R.string.condition_question), style = MaterialTheme.typography.titleMedium, color = c.ink)
+        VSpace(18.dp)
+        // Werte wie im Web (`CONDITIONS`): leicht · normal · stark. Die Angabe ist freiwillig.
+        Text(stringResource(R.string.condition_question), style = MaterialTheme.typography.titleSmall, color = c.soft)
+        VSpace(8.dp)
+        DialogChoice(
+            listOf("leicht" to stringResource(R.string.condition_light), "normal" to stringResource(R.string.condition_normal), "stark" to stringResource(R.string.condition_heavy)),
+            condition, columns = 1,
+        ) { condition = if (condition == it) null else it }
         VSpace(10.dp)
-        // Werte wie im Web (`CONDITIONS`): leicht · normal · stark. Die Angabe ist freiwillig. Nichts läuft über den Rand hinaus.
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(
-                "leicht" to R.string.condition_light,
-                "normal" to R.string.condition_normal,
-                "stark" to R.string.condition_heavy,
-            ).forEach { (value, text) ->
-                Pill(stringResource(text), selected = condition == value, onClick = { condition = if (condition == value) null else value })
-            }
-        }
-        VSpace(16.dp)
         SchiftaField(note, { note = it.take(300) }, stringResource(R.string.note_optional), singleLine = false)
-        VSpace(24.dp)
-        PrimaryButton(stringResource(R.string.end_now), {
-            if (early && reason == null) missing = true
-            else onConfirm(condition, note.trim().ifBlank { null }, reason.takeIf { early })
-        }, stops = true)
     }
 }

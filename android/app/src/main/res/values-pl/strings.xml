@@ -792,6 +792,7 @@
     <string name="sign_title">Najpierw podpisz</string>
     <string name="sign_text">Twoja firma rozpoczyna zmiany dopiero po podpisaniu umowy. To zajmie minutę.</string>
     <string name="sign_open">Otwórz umowę</string>
+    <string name="end_planned_of">z %1$s planowanych</string>
     <string name="end_early_title">Już gotowe?</string>
     <string name="end_early_ask">Zaplanowano %1$s. Dlaczego wcześniej?</string>
     <string name="end_why_done">Gotowe</string>

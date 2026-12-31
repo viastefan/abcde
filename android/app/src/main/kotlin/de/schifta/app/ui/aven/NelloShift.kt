@@ -49,7 +49,7 @@ import de.schifta.app.ui.components.PrimaryButton
 import de.schifta.app.ui.components.StopGlyph
 import de.schifta.app.ui.components.TextKey
 import de.schifta.app.ui.home.SiteThumb
-import de.schifta.app.ui.home.StopSheet
+import de.schifta.app.ui.home.StopDialog
 import de.schifta.app.ui.home.briefSpan
 import de.schifta.app.ui.home.rememberLocationGate
 import de.schifta.app.ui.theme.LiveGreen
@@ -108,7 +108,7 @@ fun NelloShiftCard(vm: MainViewModel, wish: ShiftWish) {
 
     if (asking && site != null) {
         val plan = today.firstOrNull { it.place.equals(site, ignoreCase = true) }
-        de.schifta.app.ui.home.StartSheet(
+        de.schifta.app.ui.home.StartDialog(
             site = site, planned = plan?.let { e -> listOfNotNull(e.startTime, e.endTime?.takeIf { it.isNotBlank() }).joinToString(" – ") }, away = null,
             onDismiss = { asking = false },
         ) {
@@ -132,7 +132,7 @@ fun NelloShiftCard(vm: MainViewModel, wish: ShiftWish) {
             dismissButton = { TextKey(stringResource(R.string.cancel), { blocked = false }) },
         )
     }
-    if (stopping && active != null) StopSheet(
+    if (stopping && active != null) StopDialog(
         shift = active, planned = null, onDismiss = { stopping = false },
         onConfirm = { condition, note, early ->
             stopping = false
