@@ -12,7 +12,7 @@ uniform vec4 dreh;            // Drehung, Verdrehung oben gegen unten, Nicken, N
 uniform vec3 fort;            // seitlich, hoch, Stauchen
 uniform vec4 gelenk;          // Schulter x y z in Bildpunkten, Winkel
 uniform vec4 schub;           // Ort der Schulter gegen das Bild verschoben; w: die Hand rollt um ihre Längsachse, hängend zeigt der Daumen zum Körper
-out vec2 uv, bild; out vec3 N, N0;
+out vec2 uv, bild; out vec3 N, N0; out float tiefe;
 vec3 dreheY(vec3 v, float w){ float c = cos(w), s = sin(w); return vec3(c*v.x + s*v.z, v.y, c*v.z - s*v.x); }
 vec3 dreheX(vec3 v, float w){ float c = cos(w), s = sin(w); return vec3(v.x, c*v.y - s*v.z, c*v.z + s*v.y); }
 vec3 dreheZ(vec3 v, float w){ float c = cos(w), s = sin(w); return vec3(c*v.x - s*v.y, s*v.x + c*v.y, v.z); }
@@ -30,14 +30,14 @@ void main(){
   q = dreheY(q, w); a = dreheY(a, w);
   q.y += .5; q = dreheX(dreheZ(q, dreh.w*(.45 + .75*hoch)), dreh.z); q.y -= .5; a = dreheX(dreheZ(a, dreh.w*(.45 + .75*hoch)), dreh.z);
   q.xy += fort.xy;
-  N = a; uv = u; bild = p.xy;
+  N = a; uv = u; bild = p.xy; tiefe = abs(p.z);
   float fern = 4.6/(4.6 - q.z);
   gl_Position = vec4(q.xy*fern/halb, -q.z*.5, 1.);
 }`;
 
 const FRAG = `#version 300 es
 precision highp float;
-in vec2 uv, bild; in vec3 N, N0;
+in vec2 uv, bild; in vec3 N, N0; in float tiefe;
 uniform sampler2D stoff;
 uniform vec2 mass; uniform float arm; uniform vec4 blick; // Blickrichtung x y, Lid 0 bis 1, Augen: 0 keine, 1 gezeichnet, 2 im Bild
 uniform vec4 augen, lid; // beide Augen im Bild (Mitten), halbe Größe, Neigung
@@ -51,8 +51,20 @@ void main(){
     float w = (1. - smoothstep(lid.x + 2., lid.x + 8., abs(d.x)))*(1. - smoothstep(lid.y + 3., lid.y + 10., abs(d.y)))*smoothstep(zu - 1., zu + 1.5, abs(d.y));
     if (w > 0.) c = mix(c, mix(textureLod(stoff, (m + z*vec2(d.x, -r - (d.y + r)*.12))/mass, 1.5), textureLod(stoff, (m + z*vec2(d.x, r + (r - d.y)*.12))/mass, 1.5), smoothstep(-r, r, d.y)), w);
   }
+  vec3 n = normalize(N), o = normalize(vec3(N0.xy, abs(N0.z)));
+  // Die Seitenwand hat kein eigenes Bild: dort zog sich die Randfarbe zu Streifen (Stefan, 31.12.2026, 21:42). Dreht sie sich nach vorn, läuft der Stoff mit der Tiefe nach innen weiter.
+  float wand = arm > .5 ? 0. : smoothstep(.04, .34, n.z - o.z)*(1. - smoothstep(.45, .85, o.z));
+  if (wand > 0.) {
+    vec2 weg = -N0.xy*vec2(1., -1.)/max(length(N0.xy), .001); vec4 c2 = vec4(0.); vec2 gx = (dFdx(bild) + dFdx(tiefe)*weg)/mass, gy = (dFdy(bild) + dFdy(tiefe)*weg)/mass, ort = uv;
+    for (int i = 0; i < 3; i++) if (c2.a < .9) { ort = uv + weg*(16. + 26.*float(i) + tiefe*1.05); c2 = textureGrad(stoff, ort/mass, gx, gy); }
+    if (blick.w > 1.5) for (int i = 0; i < 2; i++) { // die Augen gehören nach vorn, nie ein zweites Mal auf die Seite
+      vec2 d = abs(ort - (i == 0 ? augen.xy : augen.zw)); float w = (1. - smoothstep(lid.x + 8., lid.x + 34., d.x))*(1. - smoothstep(lid.y + 8., lid.y + 34., d.y));
+      if (w > 0.) c2 = mix(c2, textureGrad(stoff, (ort - vec2(0., lid.y*2. + 46.))/mass, gx, gy), w);
+    }
+    if (c2.a > .5) c = mix(c, c2, wand);
+  }
   vec3 farbe = c.rgb/max(c.a, .02);
-  vec3 n = normalize(N), o = normalize(vec3(N0.xy, abs(N0.z))), L = normalize(vec3(-.42, .72, .55));
+  vec3 L = normalize(vec3(-.42, .72, .55));
   if (arm > .5) { // der Arm dreht sich weit: das Licht aus dem Bild herausrechnen und neu setzen, die Faser bleibt
     vec4 w = textureLod(stoff, uv/mass, 4.6); vec3 faser = farbe/(w.rgb/max(w.a, .02));
     float hell = smoothstep(-.75, .8, n.y*.85 - n.x*.18 + n.z*.12);
