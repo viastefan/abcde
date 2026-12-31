@@ -42,13 +42,9 @@ const chain = [
 ];
 
 /** Szene und Breite zu den Schutzmaßnahmen, in der Reihenfolge von `points`. */
-const SZENEN: Pick<Stein, "m" | "b" | "quer">[] = [{ m: "pruefid", b: 3 }, { m: "historie", b: 3 }, { m: "standort", b: 2 }, { m: "sperre", b: 2 }, { m: "dateien", b: 2 }, { m: "rollen", b: 6, quer: true }];
+const SZENEN: Pick<Stein, "m" | "b" | "quer">[] = [{ m: "historie" }, { m: "standort" }, { m: "rollen" }];
 
 const points = [
-  {
-    title: "Prüf-ID auf jedem Export",
-    text: "Jeder Lohn- und Steuer-Export trägt seine Prüf-ID und steht selbst im Protokoll — so lässt er sich jederzeit zuordnen.",
-  },
   {
     title: "Änderungs-Historie offen",
     text: "Wer was wann geändert hat, steht im Protokoll — für Admins einsehbar, nicht löschbar.",
@@ -56,14 +52,6 @@ const points = [
   {
     title: "Standort nur bei Start und Ende",
     text: "Der Ort wird beim Anfangen und Beenden erfasst, als Nachweis. Live-Standort gibt es nur, wenn eine Kraft ihn für ihre Schicht selbst freigibt — und nur, solange ihre Schicht läuft.",
-  },
-  {
-    title: "Freigaben sind gesperrt",
-    text: "Freigegebene Zeiten lassen sich nicht still ändern. Eine Korrektur ist ein eigener Vorgang mit Grund — der alte Stand bleibt sichtbar.",
-  },
-  {
-    title: "Deine Daten gehören dir",
-    text: "In den Einstellungen siehst du, was gespeichert ist, lädst alles als Datei herunter oder löschst dein Konto.",
   },
   {
     title: "Zugriff nach Rollen",
@@ -90,7 +78,7 @@ export default function SicherheitPage() {
         <Kette />
         <div className={s.spalten}>{chain.map((x) => <p key={x.nr}><b>{x.title}</b>{x.text}</p>)}</div>
       </Kopf>
-      <Teil h="Unsere Garantie." hell="Jede nachträgliche Änderung bleibt für immer sichtbar." p="Das Schild „Fälschungssicher protokolliert“ steht im Protokoll deiner App und auf jedem Bericht, den deine Kunden bekommen. Vier kurze Klauseln, und nur das, was die Technik wirklich leistet." grau><Urkunde /></Teil>
+      <Teil h="Unsere Garantie." hell="Jede nachträgliche Änderung bleibt für immer sichtbar." grau><Urkunde /></Teil>
       <Teil h="Geschützt," hell="wo es im Alltag zählt."><Mosaik steine={points.map((x, i) => ({ ...SZENEN[i], h: x.title, p: x.text }))} /></Teil>
       <Teil h="Wo deine Daten liegen." grau><DatenKlein /><Mehr links={[["/datenschutz", "Datenschutz im Detail"], ["/garantie", "Wunsch-Garantie"], ["/funktionen", "Alle Funktionen"]]} /></Teil>
     </Seite>

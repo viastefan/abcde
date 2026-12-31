@@ -20,6 +20,8 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - **Handy-Menü:** Suchfeld 36px, ganz rund, weißes Glas.
 - **Tropfen auf der Startseite** (`Verwandlung.tsx`): Reihum wächst einer groß, kleine Tropfen lösen sich und gehen in ihm auf, die anderen weichen aus. Nie zwei gleiche Fotos.
 - **Nello-Kasten:** alle Spalten ringsum rund, unten derselbe Abstand wie an den Seiten.
+- **Unterseiten gekürzt** (Stefan: „mit den Unterseiten weitermachen, teilweise weniger Inhalt"). Grundsatz: Dieselbe Karte steht nur noch auf einer Seite. KI ohne Rollen und Sicherheitskarten, „Ein Tag" am Handy zum Wischen; Sicherheit mit drei statt sechs Karten, Klauseln zum Aufklappen; Unternehmen ohne Grundsätze und Ablauf, Fakten zweispaltig; Vergleich ohne „Sechs Gründe"; Wechsel und Gebäudereinigung mit kompakten Karten; Garantie, Daten, Ablauf, Funktionen und Preise ohne doppelte Abschnitte. Das Video auf `/funktionen` bleibt.
+- **Karten mit Zeichen** liegen am Handy flach: Text links, Zeichen rechts (`seite.module.css`, `.karte:has(> .zeichen)`). Preise zeigen am Handy vier Punkte je Tarif, der Rest kommt mit „Alles ansehen".
 - **Safari hier prüfen:** `apt-get install gir1.2-webkit2-4.1 python3-gi python3-gi-cairo xvfb`, dann mit `python3.12` und WebKit2 eine Seite laden, messen und fotografieren. Damit war der Formularfehler genau nachzustellen.
 - **Offen:** auf Stefans iPhone ansehen, sobald es live ist. Live braucht ein neues Ja.
 

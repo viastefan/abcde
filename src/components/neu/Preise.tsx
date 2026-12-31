@@ -26,10 +26,11 @@ const FOLGE: TarifId[] = ["free", "team", "ultra"];
 /** Haken als Marke: runde Fläche, der Strich zeichnet sich beim Hineinscrollen. */
 export const Marke = () => <i data-marke aria-hidden><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path pathLength={1} d="M2.8 6.3l2.2 2.2 4.3-4.7" /></svg></i>;
 
+const ALLES: Record<PreisSprache, string> = { de: "Alles ansehen", en: "See everything", ru: "Показать всё", pl: "Zobacz wszystko" };
 export default function Preise() {
   const { t, lang } = useT();
   const tx = (k: string, v: Record<string, string | number> = {}) => Object.entries(v).reduce((a, [b, c]) => a.split(`{${b}}`).join(String(c)), PREIS_TX[k]?.[lang as PreisSprache] ?? PREIS_TX[k].de);
-  const [n, setN] = useState(15), [jahr, setJahr] = useState(false), [info, setInfo] = useState<"team" | "ultra" | null>(null);
+  const [n, setN] = useState(15), [jahr, setJahr] = useState(false), [info, setInfo] = useState<"team" | "ultra" | null>(null), [offen, setOffen] = useState<string[]>([]);
   const ix = PREIS_INFO[lang as PreisSprache] ?? PREIS_INFO.de;
   // Deutsch direkt aus lib/tarif.ts (dort gepflegt), andere Sprachen aus dem Wörterbuch.
   const merkmale = (id: TarifId) => {
@@ -65,7 +66,8 @@ export default function Preise() {
                   {id !== "free" && <button type="button" onClick={() => setInfo(id)} aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden><circle cx="12" cy="12" r="9" /><path d="M12 11.2v5M12 7.7v.1" /></svg>{ix.auf}</button>}
                 </div>
               </div>
-              <ul>{merkmale(id).map((m, i) => <li key={m} style={{ "--i": i } as CSSProperties}><Marke /><span>{m}</span></li>)}</ul>
+              {/* Am Handy zuerst vier Punkte, der Rest auf Tippen (Stefan, 31.12.2026: „weniger Inhalt") */}
+              <ul data-offen={offen.includes(id) || undefined}>{merkmale(id).map((m, i) => <li key={m} style={{ "--i": i } as CSSProperties}><Marke /><span>{m}</span></li>)}{merkmale(id).length > 4 && !offen.includes(id) && <li className={s.alles}><button type="button" onClick={() => setOffen((x) => [...x, id])}>{ALLES[lang as PreisSprache] ?? ALLES.de}</button></li>}</ul>
             </article>
           ))}
         </div>
