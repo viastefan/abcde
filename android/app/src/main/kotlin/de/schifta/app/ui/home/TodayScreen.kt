@@ -124,7 +124,7 @@ fun HomeHeader(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> Un
                             true
                         }
                     },
-            ) { Avatar(name, photo = profile.me?.avatarUrl) }
+            ) { Avatar(name, photo = profile.me?.avatarUrl, email = profile.me?.email) }
             Spacer(Modifier.weight(1f))
             if (plus == null) Box {
                 RoundKey(Icons.Filled.Notifications, stringResource(R.string.tab_inbox), onInbox, plate = false)

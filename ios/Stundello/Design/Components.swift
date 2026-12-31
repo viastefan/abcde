@@ -453,7 +453,8 @@ struct Avatar: View {
 
     /// Ohne eigenes Bild steht eine Figur da, passend zur Rolle (Stefan, 31.12.2026, 02:39). Frei, ohne Kreis darum.
     private var figure: String? {
-        guard showPhoto, let mail = email?.lowercased(), !mail.isEmpty else { return nil }
+        // Nur echte Adressen: eine Gruppe im Chat ist keine Person.
+        guard showPhoto, let mail = email?.lowercased(), mail.contains("@") else { return nil }
         let member = state.company?.members?.items.first { $0.email.lowercased() == mail }
         let mine = mail == state.me?.email.lowercased()
         let lead = member.map { $0.memberRole == "admin" } ?? (mine && state.me?.role == "lead")

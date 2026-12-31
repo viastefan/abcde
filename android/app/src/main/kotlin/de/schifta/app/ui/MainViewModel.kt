@@ -300,7 +300,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun createResources() {
         shifts = Resource(viewModelScope, cache, "shifts", ListSerializer(Shift.serializer())) { api.shifts() }
-        company = Resource(viewModelScope, cache, "company", CompanyResponse.serializer()) { api.company().also { Area.marketOn = it.market } }
+        company = Resource(viewModelScope, cache, "company", CompanyResponse.serializer()) { api.company().also { c -> Area.marketOn = c.market; de.schifta.app.ui.components.Figures.leads = c.members.filter { it.memberRole == "admin" }.map { it.email.lowercase() }.toSet() } }
         looks = Resource(viewModelScope, cache, "looks", ListSerializer(SiteRecord.serializer())) { api.sites() }
         schedule = Resource(viewModelScope, cache, "schedule", ListSerializer(ScheduleEntry.serializer())) { api.schedule() }
         tasks = Resource(viewModelScope, cache, "tasks", ListSerializer(Task.serializer())) { api.tasks() }
