@@ -9,6 +9,7 @@ import { getSite } from "@/lib/sites";
 import { getJson } from "@/lib/store";
 import { taskProgress, type Shift } from "@/lib/types";
 import { belongsTo, entriesAt, shiftsAt } from "@/lib/workdata";
+import { loadPerson, planHints, planningSettings } from "@/lib/assignment";
 
 const berlinDay = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date(iso));
 const same = (a?: string, b?: string) => (a || "").trim().toLowerCase() === (b || "").trim().toLowerCase();
@@ -88,6 +89,12 @@ export async function GET(req: Request) {
     shift = mine.find((s) => berlinDay(s.startAt) === date && same(s.label, place)) || null;
   }
 
+  // Wunsch nach einer neuen Zeit: was dagegen spricht, sieht die Leitung, bevor sie zustimmt.
+  const wish = foreign && lead && entry?.request?.status === "offen" && entry.request.kind === "verschieben" ? entry.request : null;
+  const wishHints = wish && entry
+    ? planHints(await loadPerson(lead!.id, person), [{ date: wish.date || entry.date, startTime: wish.startTime || entry.startTime, endTime: wish.endTime || entry.endTime }], planningSettings(lead), entry.id)
+    : [];
+
   const h = file?.hints;
   return NextResponse.json({
     entry,
@@ -116,5 +123,6 @@ export async function GET(req: Request) {
     absence: absence ? { id: absence.id, kind: absence.kind, status: absence.status, from: absence.from, to: absence.to } : null,
     planned: entry ? plannedByLead(entry) : false,
     canDecide: foreign && entry?.request?.status === "offen",
+    wishHints,
   });
 }

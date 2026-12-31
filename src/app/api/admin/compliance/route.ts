@@ -3,6 +3,7 @@ import { findUser } from "@/lib/auth";
 import { planningSettings } from "@/lib/assignment";
 import { companyMembers, companyOfOwner , adminCompanyOf } from "@/lib/company";
 import { currentUser } from "@/lib/session";
+import { RULES } from "@/lib/region";
 import { evaluateMonth } from "@/lib/terms";
 import type { StoredUser } from "@/lib/types";
 
@@ -62,6 +63,7 @@ export async function GET(req: Request) {
   return NextResponse.json({
     month,
     restHours: settings.restHours,
+    dayMax: RULES[settings.country || "DE"].dayMax,
     people: results.filter(Boolean),
   });
 }
