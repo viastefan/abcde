@@ -23,6 +23,7 @@ struct SiteBriefingCard: View {
     private struct Note: Decodable, Identifiable {
         var id: String
         var authorName: String
+        var authorEmail: String?
         var text: String
         var at: String
     }
@@ -77,10 +78,10 @@ struct SiteBriefingCard: View {
                                     } label: {
                                         Text(copied ? T("Kopiert") : T("Kopieren"))
                                             .font(.pt(15, .bold))
-                                            .foregroundStyle(Palette.startGlyph)
+                                            .foregroundStyle(Palette.smallKeyGlyph)
                                             .padding(.horizontal, 16)
                                             .frame(height: 40)
-                                            .background(Palette.startKey, in: Capsule())
+                                            .background(Palette.smallKey, in: Capsule())
                                     }
                                     .buttonStyle(PressStyle())
                                 }
@@ -106,10 +107,10 @@ struct SiteBriefingCard: View {
                         } else {
                             ForEach(notes.prefix(5)) { note in
                                 HStack(alignment: .top, spacing: 10) {
-                                    Avatar(name: note.authorName, size: 34)
+                                    Avatar(name: note.authorName, size: 34, email: note.authorEmail)
                                     VStack(alignment: .leading, spacing: 1) {
                                         HStack(spacing: 8) {
-                                            Text(note.authorName.split(separator: " ").first.map(String.init) ?? note.authorName)
+                                            Text(Who.short(note.authorName, note.authorEmail, among: []))
                                                 .font(.pt(15, .bold)).foregroundStyle(Palette.ink)
                                             Text(whenText(note.at)).font(Typo.small).foregroundStyle(Palette.soft)
                                         }
@@ -163,9 +164,10 @@ struct SiteBriefingCard: View {
         let date = f.date(from: iso) ?? ISO8601DateFormatter().date(from: iso)
         guard let date else { return "" }
         let out = DateFormatter()
-        out.locale = Locale(identifier: "de_DE")
-        out.dateFormat = Calendar.current.isDateInToday(date) ? "'heute,' HH:mm" : "d. MMM, HH:mm"
-        return out.string(from: date)
+        out.locale = Locale(identifier: L10n.shared.localeIdentifier)
+        let today = Calendar.current.isDateInToday(date)
+        out.dateFormat = today ? "HH:mm" : "d. MMM, HH:mm"
+        return (today ? T("Heute") + ", " : "") + out.string(from: date)
     }
 
     private func load() async {

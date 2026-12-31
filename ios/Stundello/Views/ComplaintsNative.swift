@@ -78,6 +78,8 @@ private struct ComplaintBy: View {
 }
 
 struct ComplaintsNativeView: View {
+    /// Vom Objekt aus geöffnet: nur, was dort steht.
+    var only: String? = nil
     @EnvironmentObject private var state: AppState
     @State private var res: ComplaintsResponse?
     @State private var loaded = false
@@ -86,7 +88,11 @@ struct ComplaintsNativeView: View {
     @State private var shown: ComplaintItem?
 
     private var lead: Bool { res?.me?.lead == true }
-    private var items: [ComplaintItem] { res?.complaints?.items ?? [] }
+    private var items: [ComplaintItem] {
+        let all = res?.complaints?.items ?? []
+        guard let only else { return all }
+        return all.filter { ($0.siteName ?? "").caseInsensitiveCompare(only) == .orderedSame }
+    }
 
     var body: some View {
         AreaShell(title: T("Beanstandungen"), loaded: loaded, isEmpty: items.isEmpty, failed: failed, icon: "i3d-beanstandung",

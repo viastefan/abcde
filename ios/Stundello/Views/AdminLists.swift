@@ -901,6 +901,8 @@ struct InspectionsResponse: Decodable {
 }
 
 struct InspectionsNativeView: View {
+    /// Vom Objekt aus geöffnet: nur, was dort steht.
+    var only: String? = nil
     @EnvironmentObject private var state: AppState
     @State private var res: InspectionsResponse?
     @State private var loaded = false
@@ -908,7 +910,7 @@ struct InspectionsNativeView: View {
     @State private var adding = false
     @State private var viewer: AreaPhoto?
 
-    private var items: [InspectionRow] { res?.inspections?.items ?? [] }
+    private var items: [InspectionRow] { (res?.inspections?.items ?? []).filter { i in only == nil || (i.site ?? "").caseInsensitiveCompare(only ?? "") == .orderedSame } }
     private var sites: [InspectionsResponse.Site] { res?.sites?.items ?? [] }
 
     var body: some View {

@@ -263,6 +263,8 @@ struct KeyItem: Decodable, Identifiable, Hashable {
 /// Schlüssel (Stefan, 15.12.2026): nach Objekt gruppiert, wer ihn hat, und für die
 /// Leitung direkt anlegen, ausgeben und zurücknehmen (`POST api/keys`).
 struct KeysView: View {
+    /// Vom Objekt aus geöffnet: nur, was dort steht.
+    var only: String? = nil
     @EnvironmentObject private var state: AppState
     @State private var items: [KeyItem] = []
     @State private var loaded = false
@@ -397,7 +399,7 @@ struct KeysView: View {
     private func load() async {
         do {
             let r: KeysResponse = try await state.api.get("api/keys")
-            withAnimation(.schifta) { items = r.keys ?? [] }
+            withAnimation(.schifta) { items = (r.keys ?? []).filter { k in only == nil || k.siteName.caseInsensitiveCompare(only ?? "") == .orderedSame } }
         } catch { state.notice = state.handle(error) }
         loaded = true
     }

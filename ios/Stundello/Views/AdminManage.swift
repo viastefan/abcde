@@ -42,11 +42,21 @@ struct SiteEditorSheet: View {
     @State private var looking = false
     @State private var busy = false
     @State private var error: String?
+    /// Schon beim Server: ein zweiter Versuch nach einem Fehler ist dann kein doppelter Name.
+    @State private var stored = false
+    /// Firmen neben dem eigenen Standort, als Vorschlag für den Namen.
+    @State private var nearby: [String] = []
+    /// Gleicher Name hieße: das vorhandene Objekt überschreiben.
+    private var taken: Bool {
+        guard existing == nil, !stored else { return false }
+        let n = name.trimmingCharacters(in: .whitespaces)
+        return state.sites.contains { $0.name.caseInsensitiveCompare(n) == .orderedSame }
+    }
 
     /// Neues Objekt: ohne Reinigungsart geht es nicht weiter (Stefan, 15.12.2026).
     @State private var services: [OnSiteResponse.Service] = []
     @State private var options: OnSiteResponse.Options?
-    private var ready: Bool { !name.trimmingCharacters(in: .whitespaces).isEmpty && (existing != nil || !services.isEmpty || options == nil) }
+    private var ready: Bool { !name.trimmingCharacters(in: .whitespaces).isEmpty && !taken && (existing != nil || !services.isEmpty || options == nil) }
 
     private struct Ignore: Decodable {}
     @State private var open = ""
@@ -90,7 +100,7 @@ struct SiteEditorSheet: View {
             .onChange(of: address) { _, now in
                 // Die Eingabetaste schließt die Tastatur, statt eine Zeile anzufangen.
                 if now.contains("\n") { address = now.replacingOccurrences(of: "\n", with: ""); addressFocus = false }
-                if let f = found, f.line != address { found = nil }
+                if let f = found, !f.here, f.line != address { found = nil }
             }
             .task(id: "\(addressFocus)|\(address)") {
                 guard addressFocus, found == nil else { finder.clear(); return }
@@ -101,7 +111,7 @@ struct SiteEditorSheet: View {
     private func take(_ p: FoundPlace) {
         withAnimation(.schifta) {
             found = p
-            address = p.line
+            if !p.line.isEmpty { address = p.line }
             if existing == nil, name.trimmingCharacters(in: .whitespaces).isEmpty, !p.name.isEmpty { name = p.name }
             finder.clear()
         }
@@ -109,6 +119,33 @@ struct SiteEditorSheet: View {
     }
 
     @State private var standing = false
+
+    /// „Welches davon?": die Firmen am eigenen Standort, ein Tipp setzt den Namen.
+    private var nearbyNames: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(nearby, id: \.self) { n in
+                    Button { Haptics.select(); withAnimation(.schifta) { name = n; nearby = [] } } label: {
+                        Text(n).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                            .padding(.horizontal, 15).frame(height: 40).background(Palette.picked, in: Capsule()).contentShape(Capsule())
+                    }
+                    .buttonStyle(PressStyle())
+                }
+            }
+        }
+        .scrollClipDisabled().transition(.opacity)
+    }
+
+    private var takenNote: some View {
+        Text(T("Ein Objekt mit diesem Namen gibt es schon. Ändere oben den Namen.")).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading).padding(16)
+            .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous)).transition(.opacity)
+    }
+    /// Ohne Straße sähe man sonst nicht, dass der Punkt gesetzt ist.
+    private var pinNote: some View {
+        Label(T("Punkt sitzt genau hier"), systemImage: "location.fill").font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+            .frame(maxWidth: .infinity, alignment: .leading).transition(.opacity)
+    }
 
     private var hereKey: some View {
         Button { Haptics.tap(); Task { await standHere() } } label: {
@@ -135,7 +172,11 @@ struct SiteEditorSheet: View {
         error = nil
         let place = try? await CLGeocoder().reverseGeocodeLocation(CLLocation(latitude: lat, longitude: lng)).first
         let street = [place?.thoroughfare, place?.subThoroughfare].compactMap { $0 }.joined(separator: " ")
-        take(FoundPlace(name: "", street: street, zip: place?.postalCode ?? "", city: place?.locality ?? "", lat: lat, lng: lng))
+        take(FoundPlace(name: "", street: street, zip: place?.postalCode ?? "", city: place?.locality ?? "", lat: lat, lng: lng, here: true))
+        Haptics.notify(.success)
+        guard existing == nil, name.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        let names = await AddressFinder.names(at: CLLocationCoordinate2D(latitude: lat, longitude: lng))
+        withAnimation(.schifta) { nearby = names }
     }
 
     private var form: some View {
@@ -162,11 +203,14 @@ struct SiteEditorSheet: View {
                     .buttonStyle(PressStyle()).accessibilityLabel(T("Zeichen und Farbe")).animation(.schifta, value: kindNow.id)
                     TextField(T("Name"), text: $name, prompt: Text(T("Name")).foregroundStyle(Palette.faint))
                         .font(.pt(24, .bold)).tracking(-0.4).foregroundStyle(Palette.ink)
-                        .disabled(existing != nil).opacity(existing != nil ? 0.6 : 1)
+                        .disabled(existing != nil || stored).opacity(existing != nil || stored ? 0.6 : 1)
                 }
                 .padding(.horizontal, 18).padding(.vertical, 14)
                 .cardGround().environment(\.onCard, true)
+                if taken { takenNote }
+                if !addressFocus, !nearby.isEmpty, name.trimmingCharacters(in: .whitespaces).isEmpty { nearbyNames }
                 addressField
+                if !addressFocus, found?.here == true { pinNote }
                 // Ein Tipp füllt Punkt und Adresse, wenn man gerade dort steht (Stefan, 28.12.2026, 23:36).
                 if addressFocus, found == nil { hereKey }
                 if addressFocus { FoundPlaces(finder: finder, pick: take) }
@@ -301,7 +345,8 @@ struct SiteEditorSheet: View {
             var body: [String: Any] = ["name": name.trimmingCharacters(in: .whitespaces)]
             if !address.trimmingCharacters(in: .whitespaces).isEmpty { body["address"] = address.trimmingCharacters(in: .whitespaces) }
             if let found { body["spot"] = found.spot }
-            if !note.trimmingCharacters(in: .whitespaces).isEmpty { body["note"] = note.trimmingCharacters(in: .whitespaces) }
+            // Beim Bearbeiten geht auch ein leerer Hinweis mit, sonst ließe er sich nie löschen.
+            if existing != nil || !note.trimmingCharacters(in: .whitespaces).isEmpty { body["note"] = note.trimmingCharacters(in: .whitespaces) }
             switch cover {
             case .own(let ui): if let url = PhotoEncoder.dataURL(from: ui, maxSide: 1600, quality: 0.78) { body["imageDataUrl"] = url }
             case .off: body["image"] = "none"
@@ -317,8 +362,9 @@ struct SiteEditorSheet: View {
             body["color"] = SiteIconStore.hexString(chosenColor)
             do {
                 let _: Ignore = try await state.api.request("POST", "api/sites", body: body)
+                stored = true
                 if existing == nil, !services.isEmpty {
-                    let _: Ignore? = try? await state.api.request("PUT", "api/onsite", body: ["site": name.trimmingCharacters(in: .whitespaces), "services": ServicePick.payload(services)])
+                    let _: Ignore = try await state.api.request("PUT", "api/onsite", body: ["site": name.trimmingCharacters(in: .whitespaces), "services": ServicePick.payload(services)])
                 }
                 if known { SiteIconStore.shared.set(name.trimmingCharacters(in: .whitespaces), chosen) }
                 SiteIconStore.shared.setColor(name.trimmingCharacters(in: .whitespaces), chosenColor)

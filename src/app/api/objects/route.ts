@@ -21,6 +21,10 @@ import { listAbsences, listEntries } from "@/lib/planning";
 import { companyTasks, listPlans, todayStr } from "@/lib/plans";
 import { listReports } from "@/lib/reports";
 import { listSites, shownImage, stockFor } from "@/lib/sites";
+import { entryAt, worksAt } from "@/lib/site-crew";
+import { listComplaints } from "@/lib/complaints";
+import { listFormSubmissions } from "@/lib/forms";
+import { listKeys } from "@/lib/keys";
 import { currentUser } from "@/lib/session";
 import { listJson } from "@/lib/store";
 import {
@@ -270,7 +274,8 @@ export async function GET(req: Request) {
           }),
           areas: areas.length,
           openTasks: slice.openTasks.length,
-          team: slice.assignees.length,
+          // Dieselben Leute wie auf den Gesichtern: fest eingeteilt oder in den letzten 30 Tagen hier.
+          team: new Set([...slice.assignees, ...crewMails]).size,
           crew: shared.people
             .filter((p) => crewMails.has(norm(p.email)) || slice.assignees.includes(norm(p.email)))
             .slice(0, 8)
@@ -315,21 +320,24 @@ export async function GET(req: Request) {
     return NextResponse.json({ objects: list });
   }
 
-  const site = sites.find((s) => s.id === id);
+  // Aus einer Aufgabe oder Schicht heraus kennt die App nur den Namen.
+  const site = sites.find((s) => s.id === id) || sites.find((s) => norm(s.name) === norm(id));
   if (!site) return NextResponse.json({ error: "Objekt nicht gefunden." }, { status: 404 });
   const file = await loadObjectFile(company, site);
   const slice = siteSlice(site, shared, today);
   const deadline = nextDeadline(file?.contract, today);
   const horizon = addDays(today, 14);
 
-  // Kommende Einsätze am Objekt (aus den Plänen materialisiert).
+  // Kommende Einsätze am Objekt: aus den Putzplänen und einzeln geplant (31.12.2026: vorher fehlten die einzelnen,
+  // nach „Einsatz planen" stand auf der Objekt-Seite nichts).
   const planIds = new Set(slice.plans.map((p) => p.id));
-  const assigneeEmails = [...new Set(slice.plans.map((p) => norm(p.assigneeEmail)))];
+  const workers = shared.people.filter((p) => (p.memberRole || "worker") !== "client");
   const entries = (
-    await Promise.all(assigneeEmails.map((e) => entriesAt(company.id, e).then((list) => list.map((x) => ({ ...x, userEmail: e })))))
+    await Promise.all(workers.map((p) => entriesAt(company.id, p.email).catch(() => []).then((list) => list.map((x) => ({ ...x, userEmail: norm(p.email) })))))
   )
     .flat()
-    .filter((e) => e.planId && planIds.has(e.planId) && e.date >= today && e.date <= horizon)
+    .filter((e) => (e.planId && planIds.has(e.planId)) || entryAt(e, site))
+    .filter((e) => e.date >= today && e.date <= horizon)
     .sort((a, b) => `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`))
     .slice(0, 20);
 
@@ -398,9 +406,15 @@ export async function GET(req: Request) {
     visits,
   };
 
-  const [documents, reports] = await Promise.all([
+  // Wer hierher gehört: fest eingeteilt, mit einem Einsatz in den nächsten zwei Wochen oder in den letzten 30 Tagen da.
+  const hereMails = new Set([...slice.assignees, ...entries.map((e) => e.userEmail), ...perPerson.keys()]);
+
+  const [documents, reports, complaints, forms, keys] = await Promise.all([
     listDocuments(company.id).then((d) => d.filter((x) => x.siteId === site.id || norm(x.siteName) === norm(site.name))),
     listReports(company.id).then((r) => r.filter((x) => x.siteId === site.id)).catch(() => []),
+    listComplaints(company.id).then((l) => l.filter((x) => norm(x.siteName) === norm(site.name))).catch(() => []),
+    listFormSubmissions(company.id).then((l) => l.filter((x) => norm(x.site) === norm(site.name))).catch(() => []),
+    listKeys(company.id).then((l) => l.filter((x) => norm(x.siteName) === norm(site.name))).catch(() => []),
   ]);
 
   const client = shared.people.find((p) => norm(p.email) === norm(site.clientEmail));
@@ -419,7 +433,7 @@ export async function GET(req: Request) {
       name: p.name,
       avatarUrl: p.avatarUrl,
       hourlyRate: rateOn(p.payroll) ?? null,
-      assigned: slice.assignees.includes(norm(p.email)),
+      assigned: hereMails.has(norm(p.email)),
       ...(norm(p.email) === norm(company.ownerEmail) ? { owner: true } : {}),
     }));
 
@@ -451,6 +465,14 @@ export async function GET(req: Request) {
         .map((t) => ({ ...t, progress: taskProgress(t) })),
       inspections: slice.inspections.slice(0, 20).map((i) => ({ ...i, photo: i.photo ? true : undefined })),
       reports: reports.slice(0, 10),
+      // Alles, was sonst an diesem Objekt abgelegt ist (Stefan, 30.12.2026, 04:01: „alles, was zum Objekt gehört, am Objekt"):
+      // nur Anzahl und letzter Tag, die Einträge selbst stehen in ihrem Bereich.
+      filed: {
+        inspections: { count: slice.inspections.length, at: slice.inspections[0]?.at || null },
+        complaints: { count: complaints.length, open: complaints.filter((c) => c.status !== "erledigt").length, at: complaints.map((c) => c.createdAt).sort().pop() || null },
+        forms: { count: forms.length, at: forms[0]?.createdAt || null },
+        keys: { count: keys.length },
+      },
       documents: documents.map((d) => ({
         id: d.id,
         title: d.title,
@@ -532,14 +554,7 @@ async function workerHints(siteName: string) {
   if (!company) return NextResponse.json({ hints: null });
   const site = (company.sites || []).find((s) => norm(s.name) === norm(siteName));
   if (!site) return NextResponse.json({ hints: null });
-  const email = norm(me.email);
-  let assigned = me.role === "lead";
-  if (!assigned) {
-    const [plans, tasks] = await Promise.all([listPlans(company.id), companyTasks(company.id)]);
-    assigned =
-      plans.some((p) => (p.siteId === site.id || norm(p.siteName) === norm(site.name)) && norm(p.assigneeEmail) === email) ||
-      tasks.some((t) => norm(t.siteName) === norm(site.name) && norm(t.forEmail) === email);
-  }
+  const assigned = await worksAt(me, company, site);
   if (!assigned) return NextResponse.json({ hints: null });
   const file = await loadObjectFile(company, site);
   const h = file?.hints;

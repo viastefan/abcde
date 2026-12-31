@@ -25,6 +25,8 @@ struct SiteChoice: View {
                 .fieldStyle()
             }
             .buttonStyle(.plain)
+            // Nur ein Objekt: es steht schon da, damit nichts ohne Objekt abgelegt wird (Stefan, 30.12.2026, 04:01).
+            .onAppear { if site.isEmpty, state.sites.count == 1 { site = state.sites[0].name } }
         }
     }
 }
@@ -248,81 +250,6 @@ struct DocScanSheet: View {
                 dismiss()
             } catch { self.error = state.handle(error) }
             busy = ""
-        }
-    }
-}
-
-// MARK: - Dokumente am Objekt
-
-/// Verträge und Dateien, die zu diesem Objekt gehören. Was man sehen darf, entscheidet der Server.
-struct SiteDocsSection: View {
-    @EnvironmentObject private var state: AppState
-    let site: String
-    @State private var docs: [DocRow] = []
-    @State private var signs: [AgreementItem] = []
-    @State private var openId: String?
-    @State private var file: URL?
-    private struct Pick: Identifiable { var id: String }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if !docs.isEmpty || !signs.isEmpty {
-                Text(T("Dokumente")).sectionHead().padding(.bottom, 2)
-                ForEach(signs) { a in
-                    row("signature", a.title, red: a.status == "declined", state: status(a)) { openId = a.id }
-                }
-                ForEach(docs) { d in
-                    let name = d.fileName ?? d.title ?? ""
-                    row(SiteFiles.symbol(name), d.title ?? name, red: false, state: nil) { open(d, name) }
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .quickLookPreview($file)
-        .sheet(item: Binding(get: { openId.map { Pick(id: $0) } }, set: { openId = $0?.id }), onDismiss: { Task { await load() } }) { p in
-            AgreementSheet(id: p.id).presentationDetents([.large]).schiftaSheet()
-        }
-        .task(id: site) { await load() }
-    }
-
-    private func status(_ a: AgreementItem) -> String {
-        switch a.status {
-        case "signed": return T("Unterschrieben")
-        case "declined": return T("Abgelehnt")
-        case "withdrawn": return T("Zurückgezogen")
-        default: return a.myTurn ? T("Du bist dran") : T("Offen")
-        }
-    }
-
-    private func row(_ symbol: String, _ title: String, red: Bool, state text: String?, _ go: @escaping () -> Void) -> some View {
-        Button { Haptics.tap(); go() } label: {
-            HStack(spacing: 12) {
-                Image(systemName: symbol).foregroundStyle(Palette.ink).frame(width: 24)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
-                    if let text { Text(text).font(Typo.small).foregroundStyle(red ? Palette.danger : Palette.soft) }
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "arrow.up.right").font(.mark(12, .bold)).foregroundStyle(Palette.faint)
-            }
-            .padding(14).cardGround(22).environment(\.onCard, true)
-        }
-        .buttonStyle(PressStyle())
-    }
-
-    private func open(_ d: DocRow, _ name: String) {
-        Task {
-            do { file = try await SiteFiles.open(d.id, name: name, api: state.api) } catch { state.notice = state.handle(error) }
-        }
-    }
-
-    private func load() async {
-        let key = site.lowercased()
-        if let r: DocsResponse = try? await state.api.get("api/documents") {
-            withAnimation(.schifta) { docs = (r.documents?.items ?? []).filter { ($0.siteName ?? "").lowercased() == key } }
-        }
-        if let r: AgreementsResponse = try? await state.api.get("api/agreements") {
-            withAnimation(.schifta) { signs = (r.agreements?.items ?? []).filter { ($0.siteName ?? "").lowercased() == key } }
         }
     }
 }

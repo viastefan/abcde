@@ -593,6 +593,8 @@ struct AgreementNewSheet: View {
     let templates: [AgreementsResponse.Template]
     let lead: Bool
     var company: String? = nil
+    /// Vom Objekt aus geschrieben: der Vertrag liegt danach dort.
+    var preset = ""
     let done: (String) -> Void
     @State private var to = ""
     @State private var site = ""
@@ -635,6 +637,7 @@ struct AgreementNewSheet: View {
             TextField(T("Text des Vertrags"), text: $text, axis: .vertical).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(8...400)
                 .padding(20).cardGround(26)
         }
+        .onAppear { if site.isEmpty, !preset.isEmpty { site = preset } }
         .onChange(of: to) { _, _ in if lead { prefill(replace: true) } }
         .onChange(of: site) { _, _ in prefill(replace: true) }
     }

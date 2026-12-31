@@ -178,9 +178,7 @@ struct OnSiteSection: View {
                 Text(title).sectionHead()
                 Spacer(minLength: 8)
                 if canEdit, let action, let target {
-                    Button { Haptics.tap(); panel = target } label: {
-                        Text(action).font(.pt(15, .bold)).foregroundStyle(Palette.ink).padding(.horizontal, 14).frame(minHeight: 36).background(Palette.fill, in: Capsule())
-                    }.buttonStyle(PressStyle())
+                    SectionKey(title: action) { panel = target }
                 }
             }
             content()
@@ -224,16 +222,13 @@ struct OnSiteSection: View {
                 Text(T("Putzmittel und Tücher")).sectionHead()
                 Spacer(minLength: 8)
                 if canEdit {
-                    Button { Haptics.tap(); found = nil; panel = .supplies } label: {
-                        Image(systemName: "plus").font(.mark(15, .bold)).foregroundStyle(Palette.ink).frame(width: 36, height: 36).background(Palette.fill, in: Circle()).frame(width: 44, height: 44).contentShape(Rectangle())
-                    }
-                    .buttonStyle(PressStyle()).accessibilityLabel(T("Hinzufügen"))
+                    SectionKey(title: T("Neu"), symbol: "plus") { found = nil; panel = .supplies }
                 }
             }
             if canEdit {
                 Button { Haptics.tap(); camera = true } label: {
-                    HStack(spacing: 12) {
-                        Image(systemName: "camera.fill").font(.mark(17, .semibold)).foregroundStyle(Palette.ink).frame(width: 26)
+                    HStack(spacing: 14) {
+                        Image(systemName: "camera").font(.mark(17, .regular)).foregroundStyle(Palette.ink).frame(width: 26)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(T("Mit Foto erfassen")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
                             Text(T("Flasche oder Tuch ins Bild halten")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
@@ -241,7 +236,7 @@ struct OnSiteSection: View {
                         .lineLimit(1).minimumScaleFactor(0.85)
                         Spacer(minLength: 0)
                     }
-                    .padding(.horizontal, 18).frame(maxWidth: .infinity, minHeight: 64).background(Palette.picked, in: RoundedRectangle(cornerRadius: 24, style: .continuous)).contentShape(Rectangle())
+                    .padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: 62).cardGround(26).contentShape(Rectangle())
                 }
                 .buttonStyle(PressStyle())
             }

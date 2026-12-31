@@ -200,7 +200,7 @@ struct HomeView: View {
         .sheet(isPresented: $board.editing) { HomeEditSheet().environmentObject(state).schiftaSheet() }
         .sheet(item: $shiftTarget) { target in ShiftDetailSheet(target: target) }
         .sheet(item: $fixSite) { rec in
-            SiteEditorSheet(existing: rec, onDone: { Task { await state.refreshCompany() } }).presentationDetents(Metrics.tall).schiftaSheet()
+            SiteEditorSheet(existing: rec, onDone: { Task { await state.refreshCompany() } }).modifier(SiteFitDetents()).schiftaSheet()
         }
         .sheet(isPresented: $pickSite) {
             SitePickSheet(changing: state.activeShift != nil, current: state.activeShift?.label) { name in
