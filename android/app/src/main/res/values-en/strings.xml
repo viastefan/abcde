@@ -620,7 +620,7 @@
     <string name="under_way">Under way</string>
     <string name="over_word">over</string>
     <string name="until_time">to %1$s</string>
-    <string name="you_word">You</string>
+    <string name="you_word">Me</string>
     <plurals name="shifts_word">
         <item quantity="one">shift</item>
         <item quantity="other">shifts</item>
@@ -700,4 +700,5 @@
     <string name="camera_ask_title">Open the camera?</string>
     <string name="camera_ask_text">For a photo of what you are reporting or sending. It is only stored once you send it. Please do not photograph people without their consent.</string>
     <string name="camera_ask_go">Open camera</string>
+    <string name="two_names">%1$s and %2$s</string>
 </resources>

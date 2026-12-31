@@ -635,7 +635,7 @@
     <string name="under_way">Идёт сейчас</string>
     <string name="over_word">прошло</string>
     <string name="until_time">до %1$s</string>
-    <string name="you_word">Вы</string>
+    <string name="you_word">Я</string>
     <plurals name="shifts_word" tools:ignore="ImpliedQuantity">
         <item quantity="one">смена</item>
         <item quantity="few">смены</item>
@@ -717,4 +717,5 @@
     <string name="camera_ask_title">Открыть камеру?</string>
     <string name="camera_ask_text">Для фото того, о чём вы сообщаете или что отправляете. Сохраняется только после отправки. Не фотографируйте людей без их согласия.</string>
     <string name="camera_ask_go">Открыть камеру</string>
+    <string name="two_names">%1$s и %2$s</string>
 </resources>

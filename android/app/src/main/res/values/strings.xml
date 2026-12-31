@@ -621,7 +621,7 @@
     <string name="under_way">Läuft gerade</string>
     <string name="over_word">vorbei</string>
     <string name="until_time">bis %1$s</string>
-    <string name="you_word">Du</string>
+    <string name="you_word">Ich</string>
     <plurals name="shifts_word">
         <item quantity="one">Einsatz</item>
         <item quantity="other">Einsätze</item>
@@ -701,4 +701,5 @@
     <string name="camera_ask_title">Kamera öffnen?</string>
     <string name="camera_ask_text">Für ein Foto zu dem, was du gerade meldest oder schickst. Gespeichert wird es erst, wenn du es abschickst. Bitte keine Personen ohne ihre Zustimmung fotografieren.</string>
     <string name="camera_ask_go">Kamera öffnen</string>
+    <string name="two_names">%1$s und %2$s</string>
 </resources>

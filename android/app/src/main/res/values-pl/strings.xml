@@ -634,7 +634,7 @@
     <string name="under_way">W toku</string>
     <string name="over_word">minęło</string>
     <string name="until_time">do %1$s</string>
-    <string name="you_word">Ty</string>
+    <string name="you_word">Ja</string>
     <plurals name="shifts_word">
         <item quantity="one">zmiana</item>
         <item quantity="few">zmiany</item>
@@ -716,4 +716,5 @@
     <string name="camera_ask_title">Otworzyć aparat?</string>
     <string name="camera_ask_text">Do zdjęcia tego, co właśnie zgłaszasz lub wysyłasz. Zapisuje się dopiero po wysłaniu. Nie fotografuj osób bez ich zgody.</string>
     <string name="camera_ask_go">Otwórz aparat</string>
+    <string name="two_names">%1$s i %2$s</string>
 </resources>

@@ -92,6 +92,16 @@ fun PlannedDayCard(members: List<OverviewMember>, myEmail: String, onPlan: () ->
             Planned(site, who, p.title.trim().takeIf { it != site }.orEmpty(), p.startTime, p.endTime.orEmpty())
         }
     }.sortedWith(compareBy({ it.start }, { it.site }))
+        // Gleiches Objekt zur gleichen Zeit ist eine Zeile mit allen Namen (Stefan, 31.12.2026, 05:15: „Geht das besser").
+        .groupBy { Triple(it.site, it.start, it.end) }.map { (_, same) ->
+            val names = same.map { it.who }.distinct().sortedBy { it != you }
+            val who = when {
+                names.size == 2 -> stringResource(R.string.two_names, names[0], names[1])
+                names.size > 2 -> names.take(2).joinToString(", ") + " +" + (names.size - 2)
+                else -> names.firstOrNull().orEmpty()
+            }
+            same.first().copy(who = who, job = same.map { it.job }.filter { it.isNotEmpty() }.distinct().singleOrNull().orEmpty())
+        }
     if (items.isEmpty()) return
     var now by remember { mutableStateOf(clock()) }
     LaunchedEffect(Unit) { while (true) { delay(30_000); now = clock() } }
