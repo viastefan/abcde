@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { SFlach } from "@/components/Logo";
-import { Papier } from "@/lib/papier";
+import { KORN, grund as korn } from "@/lib/korn";
 import { Scheibe, TROPFEN } from "@/lib/scheibe";
 import type { SignQr } from "@/lib/signs-qr";
 import { Haken } from "./Szenen";
@@ -17,14 +17,14 @@ const Ziffer = ({ z, i }: { z: number; i: number }) => <i className={s.ziffer} s
 
 /**
  * Reinigung (Stefan, 31.12.2026): Die Scheibe ist beschlagen. Wer sie mit Maus oder Finger freiwischt, findet den Gutschein mit QR-Code dahinter; er ist echt (lib/tarif.ts, START_GUTSCHEIN).
- * Der Gutschein liegt auf farbigen Papierbahnen, die live übereinanderziehen (lib/papier.ts). Beim Aufdecken schießt eine Welle Farbe hindurch, die Zahl läuft einmal durch, die Karte hebt sich.
+ * Der Gutschein liegt auf dem körnigen Blau der Website (lib/korn.ts), das langsam zieht. Beim Aufdecken schießt es einmal los, die Zahl läuft einmal durch, die Karte hebt sich.
  * Wischen am Handy (Stefan, 31.12.2026: „klappt nicht, geht nur tippen"): Safari brach die Zeiger-Ereignisse ab, sobald sich die Seite bewegen konnte. Darum eigene Berührungs-Ereignisse: Wer quer oder schräg beginnt, wischt frei in alle Richtungen und die Seite hält still; wer klar senkrecht streicht, scrollt wie immer, und auch das zieht eine Bahn. Beim Scrollen wird nie etwas aufgehalten.
  * Zuerst zieht das Tuch von selbst eine Bahn über den Gutschein und wartet dann. Wischt niemand (weiter), macht es nach ein paar Sekunden fertig.
  * Foto und Karte stehen als echtes HTML darunter, das Glas darüber ist durchsichtig, wo gewischt wurde. Ohne WebGL oder mit wenig Bewegung ist die Karte gleich da.
  */
 export default function Wisch({ foto, texte, gutschein: k }: { foto: string; texte: [string, string]; gutschein: Gutschein }) {
   const feld = useRef<HTMLDivElement>(null), cv = useRef<HTMLCanvasElement>(null), bild = useRef<HTMLImageElement>(null), karte = useRef<HTMLDivElement>(null), grund = useRef<HTMLCanvasElement>(null);
-  const [stand, setStand] = useState<"" | "zu" | "frei" | "weg">(""), [tipp, setTipp] = useState(false), fertigRuf = useRef<() => void>(() => {}), wo = useRef<[number, number, number]>([0, 0, 0]);
+  const [stand, setStand] = useState<"" | "zu" | "frei" | "weg">(""), [tipp, setTipp] = useState(false), fertigRuf = useRef<() => void>(() => {});
 
   useEffect(() => {
     const F = feld.current!, C = cv.current!, B = bild.current!, K = karte.current!;
@@ -39,7 +39,7 @@ export default function Wisch({ foto, texte, gutschein: k }: { foto: string; tex
       const r = breite(), [ax, ay] = letzt ?? [x, y], l = Math.hypot(x - ax, y - ay), n = Math.max(1, Math.ceil(l / (r * 0.16)));
       for (let i = 1; i <= n; i++) setzen(ax + ((x - ax) * i) / n, ay + ((y - ay) * i) / n, r);
       if (l > 3 && Math.random() < l / 190) perle(x + (Math.random() - 0.5) * r, y + r * 0.72);
-      letzt = [x, y]; mitte = [x, y]; const k = K.getBoundingClientRect(), f = F.getBoundingClientRect(); wo.current = [x - (k.left - f.left), y - (k.top - f.top), 1];
+      letzt = [x, y]; mitte = [x, y];
     };
     /** Das Bild hinter dem Glas: Foto wie im CSS (object-fit: cover) und die Karte, wie sie steht. */
     const dahinter = () => {
@@ -108,24 +108,19 @@ export default function Wisch({ foto, texte, gutschein: k }: { foto: string; tex
     return () => { aus = true; cancelAnimationFrame(lauf); clearTimeout(mass); io.disconnect(); ro.disconnect(); ab(); F.removeEventListener("pointerdown", bewegt); F.removeEventListener("pointermove", bewegt); F.removeEventListener("pointerleave", raus); F.removeEventListener("touchstart", an); F.removeEventListener("touchend", hoch); F.removeEventListener("touchcancel", hoch); document.removeEventListener("visibilitychange", wecken); C.removeEventListener("webglcontextlost", verloren); glas?.weg(); glas = null; };
   }, []);
 
-  // Die Papierbahnen: ruhig, solange das Glas davor ist; beim Aufdecken einmal schnell, dann wieder ruhig.
+  // Der Grund: ruhig, solange das Glas davor ist; beim Aufdecken einmal schnell, dann wieder ruhig. Ohne WebGL bleibt der Verlauf aus dem CSS.
   const los = useRef(0);
   useEffect(() => { if ((stand === "frei" || stand === "weg") && !los.current) los.current = performance.now(); }, [stand]);
   useEffect(() => {
-    const G = grund.current!, K = karte.current!, p = Papier.auf(G), ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches; if (!p) return;
-    let lauf = 0, vorher = 0, zeit = 4, fluss = 0, kraft = 0, x = 0, y = 0, da = true, letztes = 0, d = 1, frei = 1, schrift: [number, number, number, number] = [0, 0, 0, 0];
-    const bild = (farbe: number) => p.malen(zeit, fluss, farbe, d, [x, y, kraft], schrift, frei);
-    const messen = () => { d = Math.min(2, window.devicePixelRatio || 1); const b = G.clientWidth, h = G.clientHeight; if (!b || !h) return; G.width = Math.round(b * d); G.height = Math.round(h * d); const k = G.getBoundingClientRect(), t = K.querySelector("[data-schrift]")!.getBoundingClientRect(); schrift = [(t.left - k.left) / k.width, (t.top - k.top) / k.height, (t.right - k.left) / k.width, (t.bottom - k.top) / k.height]; const a = K.querySelector("[data-grund]")!.getBoundingClientRect(); frei = a.top - k.top < 20 ? (a.left - k.left) / k.width : 1; bild(0); };
+    const G = grund.current!, ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches; let lauf = 0, letztes = 0, zeit = 3;
+    const messen = () => { const b = G.clientWidth, h = G.clientHeight; if (!b || !h) return; const d = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(1.1e6 / (b * h))); G.width = Math.round(b * d); G.height = Math.round(h * d); korn(G, KORN.blau, zeit % 15); };
     const schritt = (z: number) => {
-      lauf = requestAnimationFrame(schritt); const seit = los.current ? (z - los.current) / 1000 : -1, wach = seit >= 0 && seit < 2.6; if (!wach && z - letztes < 30) return; // sonst reichen 30 Bilder je Sekunde
-      const dt = Math.min(0.06, (z - vorher) / 1000); vorher = letztes = z; zeit += dt; const eile = seit < 0 ? 0 : Math.exp(-seit * 1.9) * Math.min(1, seit * 5); fluss += dt * (0.16 + 5.2 * eile);
-      const [wx, wy, wk] = wo.current; x += (wx - x) * (1 - Math.exp(-dt * 9)); y += (wy - y) * (1 - Math.exp(-dt * 9)); kraft += (wk - kraft) * (1 - Math.exp(-dt * 4)); if (wk) wo.current = [wx, wy, Math.max(0, wk - dt * 0.9)];
-      bild(seit >= 0 && seit < 2.4 ? 0.62 * Math.sin((Math.PI * seit) / 2.4) ** 2 : 0);
+      lauf = requestAnimationFrame(schritt); const seit = los.current ? (z - los.current) / 1000 : -1; if (!(seit >= 0 && seit < 2.6) && z - letztes < 40) return;
+      zeit += Math.min(0.1, (z - letztes) / 1000) * (1 + (seit < 0 ? 0 : 9 * Math.exp(-seit * 1.9) * Math.min(1, seit * 5))); letztes = z; korn(G, KORN.blau, zeit % 15);
     };
-    messen(); const ro = new ResizeObserver(messen); ro.observe(G); document.fonts.ready.then(messen);
-    const io = new IntersectionObserver(([e]) => { da = e.isIntersecting; cancelAnimationFrame(lauf); if (da && !ruhig) { vorher = performance.now(); lauf = requestAnimationFrame(schritt); } }); io.observe(G);
-    const fuehlt = (e: PointerEvent) => { const k = G.getBoundingClientRect(); wo.current = [e.clientX - k.left, e.clientY - k.top, 1]; }; K.addEventListener("pointermove", fuehlt, { passive: true }); K.addEventListener("pointerdown", fuehlt, { passive: true });
-    return () => { cancelAnimationFrame(lauf); ro.disconnect(); io.disconnect(); K.removeEventListener("pointermove", fuehlt); K.removeEventListener("pointerdown", fuehlt); p.weg(); };
+    const ro = new ResizeObserver(messen); ro.observe(G); messen();
+    const io = new IntersectionObserver(([e]) => { cancelAnimationFrame(lauf); if (e.isIntersecting && !ruhig) { letztes = performance.now(); lauf = requestAnimationFrame(schritt); } }); io.observe(G);
+    return () => { cancelAnimationFrame(lauf); ro.disconnect(); io.disconnect(); };
   }, []);
 
   /* eslint-disable @next/next/no-img-element */

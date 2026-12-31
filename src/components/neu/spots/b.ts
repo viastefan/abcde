@@ -1,3 +1,4 @@
+import { KORN } from "@/lib/korn";
 import { TEAM_MINDEST_EUR, TEAM_PREIS_EUR_PRO_PERSON, ULTRA_MINDEST_EUR, ULTRA_PREIS_EUR_PRO_PERSON } from "@/lib/tarif";
 import { aus, bahn, da, ein, feder, gerade, klemm, passt, setz, stil, teil, text, weich } from "./takt";
 import { bau, haken, klein, kopf, roh, rolle, schirm, telefon, wort, zeichen, type Bau } from "./teile";
@@ -14,12 +15,12 @@ export const standort: Bau = ({ kern, x, hoch }) => {
   const e = bau(kern, {
     karte: `<div class="${s.karte3}"><svg viewBox="0 0 1290 1050" fill="none" style="position:absolute;inset:0;width:100%;height:100%"><path d="${WEG}" stroke="#fff" stroke-width="22" stroke-linecap="round" data-weg0 pathLength="1" stroke-dasharray="1"/><path d="${WEG}" stroke="#1f7af0" stroke-width="13" stroke-linecap="round" data-weg pathLength="1" stroke-dasharray="1"/></svg><div class="${s.punkt}" data-punkt style="position:absolute;left:-17px;top:-17px"></div><div class="${s.ring}" data-ring style="position:absolute;left:495px;top:320px"></div></div>`,
     stift: `<div class="${s.stift}"><i></i></div>`, push: `<div class="${s.push}" style="width:${hoch ? 540 : 590}px"><span data-ok style="flex:none">${haken(66)}</span><span><b>${roh(x.ort)}<time data-m></time></b><small data-satz></small></span></div>`,
-    nebel: `<div style="width:2400px;height:2000px;background:linear-gradient(160deg,#0fb6b0,#0a86c9 60%,#0a4fa8)"></div>`, m1: wort(x.start, W), m2: wort(x.pause, W), m3: wort(x.ende, W), d1: wort(x.dazwischen, W * (hoch ? 0.72 : 0.58)), d2: wort(x.nichts, W * (hoch ? 0.72 : 0.58), "rgb(255 255 255 / .62)"),
+    nebel: `<div style="width:2400px;height:2000px;background:linear-gradient(160deg,#3ea4fa,#1f7af0 60%,#0b47b0)"></div>`, m1: wort(x.start, W), m2: wort(x.pause, W), m3: wort(x.ende, W), d1: wort(x.dazwischen, W * (hoch ? 0.72 : 0.58)), d2: wort(x.nichts, W * (hoch ? 0.72 : 0.58), "rgb(255 255 255 / .62)"),
     blitz: `<div class="${s.ring}" style="background:none;box-shadow:inset 0 0 0 4px #fff"></div>`,
   });
   const q = <T extends Element>(k: string) => e.karte.querySelector<T>(k)!, weg = q<SVGPathElement>("[data-weg]"), weg0 = q<SVGPathElement>("[data-weg0]"), punkt = q<HTMLElement>("[data-punkt]"), ring = q<HTMLElement>("[data-ring]"), ok = e.push.querySelector<HTMLElement>("[data-ok]")!, meter = e.push.querySelector<HTMLElement>("[data-m]")!, satz = e.push.querySelector<HTMLElement>("[data-satz]")!, lang = weg.getTotalLength() || 1;
   return {
-    farben: { c: ["#0fb6b0", "#12c9b6", "#0a5fb4", "#9df0d4"], r: 0.7, k: 2.1, s: 1.9, korn: 0.6 },
+    farben: { c: ["#1f8df2", "#3ea4fa", "#0b47b0", "#86c6ff"], r: 0.7, k: 2.1, s: 1.9, korn: 0.6 },
     setzen(t) {
       const an = teil(t, 0, 1.6), p = teil(t, 0.7, 4.3, weich), nah = teil(t, 4.0, 5.6, weich), fort = teil(t, 8.2, 9.0, ein), zurueck = teil(t, 14.3, 15, weich);
       const P = weg.getPointAtLength(lang * p), Z = weg.getPointAtLength(lang); // die Kamera folgt dem Punkt
@@ -44,16 +45,16 @@ export const standort: Bau = ({ kern, x, hoch }) => {
 
 /** Wechsel: Dateien fliegen in die App, heraus kommt der fertige Betrieb. */
 export const wechsel: Bau = ({ kern, x, hoch }) => {
-  const y0 = hoch ? -64 : -44, W = hoch ? 112 : 158, D: [string, string, number, number, number][] = [["XLSX", "#16a765", -340, -120, -14], ["PDF", "#ef4136", 330, -160, 12], ["JPG", "#8a5cf6", -230, 130, 9], ["CSV", "#1f7af0", 250, 110, -10], ["DOCX", "#2b63d9", -20, -166, 4], ["PNG", "#f2790f", 40, 176, -6]];
+  const y0 = hoch ? -64 : -44, W = hoch ? 112 : 158, D: [string, string, number, number, number][] = [["XLSX", "#1f7af0", -340, -120, -14], ["PDF", "#1f7af0", 330, -160, 12], ["JPG", "#1f7af0", -230, 130, 9], ["CSV", "#1f7af0", 250, 110, -10], ["DOCX", "#1f7af0", -20, -166, 4], ["PNG", "#1f7af0", 40, 176, -6]];
   const K = [["raum-buero", -284, -150], ["raum-praxis", 0, -175], ["raum-empfang", 284, -150], ["raum-kita", -284, 60]] as const, L = [["Lena", 0, 30], ["Marco", 118, 30], ["Petra", 236, 30], ["Kerstin", 354, 30]] as const;
   const e = bau(kern, {
     ...Object.fromEntries(D.map(([n, f], i) => [`d${i}`, `<div class="${s.datei}" style="--d:${f}"><em>${n}</em></div>`])),
-    app: zeichen, stoss: `<div class="${s.ring}" style="background:none;box-shadow:inset 0 0 0 5px rgb(255 255 255 / .9)"></div>`,
+    app: zeichen, stoss: `<div class="${s.ring}" style="background:none;box-shadow:inset 0 0 0 5px rgb(255 255 255 / .95)"></div>`,
     ...Object.fromEntries(K.map(([n], i) => [`k${i}`, `<div class="${s.kachel}" style="background-image:url(/media/neu/app/${n}.webp?v=6)"></div>`])), ...Object.fromEntries(L.map(([n], i) => [`l${i}`, `<div style="border-radius:50%;box-shadow:0 0 0 6px #fff,0 30px 50px -20px rgb(80 10 60 / .7)">${kopf(n, 104)}</div>`])),
     fenster: `<div class="${s.fenster}"><img src="/media/neu/app/plan.webp?v=6" alt=""></div>`, tel: telefon(["plan"]), w1: wort(x.team, W), w2: wort(x.objekte, W), w3: wort(x.plan, W), w4: wort(x.da, W),
   } as Record<string, string>);
   return {
-    farben: { c: ["#ff3f8e", "#ff5d4d", "#7a2ff5", "#ff9d52"], r: 2.1, k: 2.3, s: 5.1, korn: 0.64 },
+    farben: KORN.rosa,
     setzen(t) {
       const m = hoch ? 0.66 : 1;
       D.forEach(([, , dx, dy, rz], i) => {
@@ -96,14 +97,14 @@ export const handy: Bau = ({ kern, hinten, x, hoch }) => {
 const PLUS = TEAM_PREIS_EUR_PRO_PERSON ?? 0, ULTRA = ULTRA_PREIS_EUR_PRO_PERSON ?? 0;
 /** Preise: drei Zahlen, drei Karten. Netto und Mindestpreis stehen immer dabei. */
 export const preise: Bau = ({ kern, x, lang, hoch }) => {
-  const y0 = hoch ? -64 : -44, G = hoch ? 230 : 330, nach = lang === "en" ? "" : " €", vor = lang === "en" ? "€" : "", K: [string, string, string, string][] = [["Free", "0", x.immer, "linear-gradient(160deg,#5d6b8f,#2a3350)"], ["Plus", String(PLUS), x.ab.replace("{p}", String(TEAM_MINDEST_EUR)), "linear-gradient(160deg,#3f97ff,#1257d8)"], ["Ultra", String(ULTRA), x.ab.replace("{p}", String(ULTRA_MINDEST_EUR)), "linear-gradient(150deg,#ff9a5c,#f0468c 42%,#5a2bd8)"]];
+  const y0 = hoch ? -64 : -44, G = hoch ? 230 : 330, nach = lang === "en" ? "" : " €", vor = lang === "en" ? "€" : "", K: [string, string, string, string][] = [["Free", "0", x.immer, "linear-gradient(160deg,#fff,#dde8fb);color:#17181b"], ["Plus", String(PLUS), x.ab.replace("{p}", String(TEAM_MINDEST_EUR)), "linear-gradient(160deg,#3f97ff,#1257d8)"], ["Ultra", String(ULTRA), x.ab.replace("{p}", String(ULTRA_MINDEST_EUR)), "linear-gradient(155deg,#2546c4,#070f3d 88%)"]];
   const e = bau(kern, {
-    zahl: `<span class="${s.zahl}" style="font-size:${G}px;color:#fff"></span>`, n0: klein("Free", "#fff"), n1: klein("Plus", "#fff"), n2: klein("Ultra", "#fff"), u0: klein(x.immer, "rgb(255 255 255 / .86)"), u1: klein(x.je, "rgb(255 255 255 / .86)"),
+    zahl: `<span class="${s.zahl}" style="font-size:${G}px;color:var(--schrift)"></span>`, n0: klein("Free", "#fff"), n1: klein("Plus", "#fff"), n2: klein("Ultra", "#fff"), u0: klein(x.immer, "rgb(255 255 255 / .86)"), u1: klein(x.je, "rgb(255 255 255 / .86)"),
     ...Object.fromEntries(K.map(([n, p, u, f], i) => [`k${i}`, `<div class="${s.preis}" style="background:${f}"><b>${n}</b><span><strong>${vor}${p}${nach}</strong><small>${roh(i ? x.je : u)}</small>${i ? `<small>${roh(u)}</small>` : ""}</span></div>`])), w1: wort(x.kuendbar, hoch ? 58 : 108), w2: wort(x.mit, hoch ? 84 : 140), w3: wort(x.einrichtung, hoch ? 72 : 128),
   } as Record<string, string>);
   const z = e.zahl.firstElementChild as HTMLElement;
   return {
-    farben: { c: ["#2a0f8f", "#d92b8a", "#0b0636", "#ff8f4d"], r: 0.2, k: 2.4, s: 4.2, korn: 0.66 },
+    farben: { c: ["#0f35b8", "#1f7af0", "#061247", "#5aa0ff"], r: 0.2, k: 2.4, s: 4.2, korn: 0.66 },
     setzen(t) {
       const a = teil(t, 0.1, 0.9), o = teil(t, 5.45, 6.0, ein);
       rolle(z, bahn(t, [[1.75, 0], [2.55, PLUS, weich], [3.6, PLUS], [4.35, ULTRA, weich]]), `${vor}##${nach}`);

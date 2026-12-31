@@ -1,4 +1,4 @@
-/* Aufklappende Streifen (NeuStreifen.tsx). Das offene Feld gehört ganz seinem Spot (Spot.tsx), die anderen zeigen ihren unscharf und abgedunkelt, der Name steht hochkant unten (Stefan, 31.12.2026, 22 Uhr, Vorlage „Made in Raylight").
+/* Aufklappende Streifen (NeuStreifen.tsx). Das offene Feld gehört ganz seinem Spot (Spot.tsx), die anderen sind weiß, der Name steht hochkant unten (Stefan, 31.12.2026, Vorlage „Made in Raylight", nachts: „nicht gefärbt, eher weiß").
    --w: Breite des offenen Feldes; Film und Text behalten sie immer, dadurch bricht beim Auf- und Zuklappen nichts um. */
 .block { --n: 8; --zu: 58px; --luft: 10px; position: relative; background: var(--grau); padding-block: var(--halb); letter-spacing: -.012em; }
 /* Überschrift in einem Satz: „App" im blauen Verlauf, davor das echte Zeichen der App, links und rechts gleich viel Luft. */
@@ -7,36 +7,37 @@
 .block h2 .app { white-space: nowrap; font-weight: inherit; } .block h2 img { display: inline-block; width: .92em; height: .92em; margin: 0 .17em 0 .07em; vertical-align: -.13em; border-radius: 24%; box-shadow: 0 .06em .16em -.03em rgb(20 60 160 / .4); }
 
 .reihe { width: var(--breit); height: clamp(480px, 39vw, 580px); margin-inline: auto; display: flex; gap: var(--luft); container-type: inline-size; }
-.feld { --w: calc(100cqw - (var(--n) - 1) * (var(--zu) + var(--luft))); position: relative; flex: 0 0 var(--zu); min-width: 0; border-radius: 29px; overflow: hidden; isolation: isolate; background: #16204d; transform: translateZ(0); transition: flex-basis .85s cubic-bezier(.3, .95, .22, 1); }
-.feld:has(input:checked) { flex-basis: var(--w); }
+.feld { --w: calc(100cqw - (var(--n) - 1) * (var(--zu) + var(--luft))); position: relative; flex: 0 0 var(--zu); min-width: 0; border-radius: 29px; overflow: hidden; isolation: isolate; background: #fff; --schrift: #fff; transform: translateZ(0); transition: flex-basis .85s cubic-bezier(.3, .95, .22, 1); }
+.feld:has(input:checked) { flex-basis: var(--w); } .feld[data-hell] { --schrift: #26262b; }
 .feld input { position: absolute; opacity: 0; pointer-events: none; }
 .feld:has(input:focus-visible) { outline: 2px solid var(--tinte); outline-offset: 3px; }
 
-/* Der Film steht mittig in voller Breite, der Streifen ist nur ein Ausschnitt davon. Darüber liegt unscharf sein Standbild, bis er läuft. */
-.film { position: absolute; top: 0; bottom: 0; left: 50%; width: var(--w); translate: -50% 0; }
-.film > i { position: absolute; z-index: 2; inset: 0; background: center / cover no-repeat; transition: opacity .6s .1s; } .film:has([data-da]) > i { opacity: 0; } .feld:not(:has(input:checked)) .film > i { opacity: 1; transition: opacity .4s; }
+/* Der Film steht mittig in voller Breite und blendet erst mit dem Aufklappen ein. Darüber liegt unscharf sein Standbild, bis er läuft. */
+.film { position: absolute; top: 0; bottom: 0; left: 50%; width: var(--w); translate: -50% 0; opacity: 0; transition: opacity .4s .12s; } .feld:has(input:checked) .film { opacity: 1; transition: opacity .55s; }
+.film > i { position: absolute; z-index: 2; inset: 0; background: center / cover no-repeat; transition: opacity .6s .1s; } .film:has([data-da]) > i { opacity: 0; }
 .film::after { content: ""; position: absolute; z-index: 3; inset: 0; background: linear-gradient(rgb(6 10 34 / .24), transparent 20%, transparent 54%, rgb(6 10 34 / .3) 76%, rgb(6 10 34 / .66)); }
+.feld[data-hell] .film::after { background: linear-gradient(rgb(255 255 255 / .3), transparent 20%, transparent 56%, rgb(255 255 255 / .34) 78%, rgb(255 255 255 / .72)); }
 
-.feld label { position: absolute; inset: 0; z-index: 4; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 24px; font-size: 16px; font-weight: 560; letter-spacing: -.026em; color: #fff; background: rgb(8 12 40 / .16); transition: opacity .3s .35s, background .25s; -webkit-tap-highlight-color: transparent; }
-.feld label > span { writing-mode: vertical-rl; transform: rotate(180deg); } .feld:not(:has(input:checked)) label:hover { background: transparent; } .feld:has(input:checked) label { opacity: 0; pointer-events: none; transition: opacity .15s; }
+.feld label { position: absolute; inset: 0; z-index: 4; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 24px; font-size: 16px; font-weight: 560; letter-spacing: -.026em; color: #3c3c43; transition: opacity .3s .35s, color .2s, background .25s; -webkit-tap-highlight-color: transparent; }
+.feld label > span { writing-mode: vertical-rl; transform: rotate(180deg); } .feld:not(:has(input:checked)) label:hover { background: #f3f7fe; color: var(--taste); } .feld:has(input:checked) label { opacity: 0; pointer-events: none; transition: opacity .15s; }
 
-.text { position: absolute; z-index: 5; inset: 0 auto 0 0; box-sizing: border-box; width: var(--w); padding: 26px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; color: #fff; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s, visibility 0s .15s; }
+.text { position: absolute; z-index: 5; inset: 0 auto 0 0; box-sizing: border-box; width: var(--w); padding: 26px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; color: var(--schrift); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s, visibility 0s .15s; }
 .feld:has(input:checked) .text { opacity: 1; visibility: visible; transition: opacity .5s .3s, visibility 0s; }
 .text small { position: absolute; left: 26px; top: 24px; font-size: 16px; line-height: 1.3; font-weight: 540; letter-spacing: -.026em; }
-.block .text h3 { margin: 0; font-size: clamp(28px, 2.7vw, 42px); line-height: 1.08; font-weight: 535 !important; letter-spacing: -.048em; color: #fff; text-wrap: balance; }
+.block .text h3 { margin: 0; font-size: clamp(28px, 2.7vw, 42px); line-height: 1.08; font-weight: 535 !important; letter-spacing: -.048em; color: var(--schrift); text-wrap: balance; }
 .text p { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* nur für Vorleseprogramme */
-.text a { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: rgb(255 255 255 / .2); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); box-shadow: inset 0 1px .5px rgb(255 255 255 / .45); color: #fff; transition: background .2s; } .text a svg { width: 21px; height: 21px; }
-.text a::after { content: ""; position: absolute; inset: 0; pointer-events: auto; } .feld:has(a:hover) .text a { background: rgb(255 255 255 / .36); } .text a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.text a { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: rgb(255 255 255 / .2); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); box-shadow: inset 0 1px .5px rgb(255 255 255 / .45); color: var(--schrift); transition: background .2s; } .feld[data-hell] .text a { background: rgb(255 255 255 / .5); } .text a svg { width: 21px; height: 21px; }
+.text a::after { content: ""; position: absolute; inset: 0; pointer-events: auto; } .feld:has(a:hover) .text a { background: rgb(255 255 255 / .36); } .feld[data-hell]:has(a:hover) .text a { background: rgb(255 255 255 / .74); } .text a:focus-visible { outline: 2px solid var(--schrift); outline-offset: 3px; }
 
 /* Untereinander (Handy, schmales Fenster): jedes Feld ist ein eigenes Kästchen. Die Kopfzeile steht fest, darunter klappt der Film auf; alles liegt schon an seinem Platz, nur die Höhe wandert (lib/falten.ts). */
 @media (max-width: 1100px) {
   .block { --zu: 60px; --luft: 7px; --offen: min(128cqw, 560px); }
   .reihe { flex-direction: column; height: auto; }
   .feld.feld { --w: 100cqw; flex: none; height: var(--zu); border-radius: 26px; contain: layout paint; transition: none; } .feld.feld:has(input:checked) { flex: none; height: var(--offen); }
-  .film { inset: 0 0 auto; width: 100%; height: var(--offen); translate: none; } .film > i { transition: opacity .4s; } .feld:not(:has(input:checked)) .film > i { background-position: 50% 0; background-size: 100% auto; }
-  .film::after { background: linear-gradient(rgb(6 10 34 / .34), transparent 24%, transparent 58%, rgb(6 10 34 / .3) 78%, rgb(6 10 34 / .66)); }
-  .feld.feld.feld label { inset: 0 0 auto; height: var(--zu); box-sizing: border-box; align-items: center; justify-content: space-between; padding: 0 16px 0 22px; font-size: 17px; opacity: 1; pointer-events: auto; background: none; transition: none; } .feld label > span { writing-mode: initial; transform: none; }
-  .feld label::after { content: ""; width: 28px; height: 28px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.6l3 3 3-3' fill='none' stroke='%23fff' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px no-repeat; transition: rotate .42s cubic-bezier(.32, .72, 0, 1); } .feld:has(input:checked) label::after { rotate: 180deg; }
+  .film { inset: 0 0 auto; width: 100%; height: var(--offen); translate: none; transition: opacity .26s .24s; } .feld:has(input:checked) .film { transition: opacity .35s; }
+  .feld:not([data-hell]) .film::after { background: linear-gradient(rgb(6 10 34 / .34), transparent 24%, transparent 58%, rgb(6 10 34 / .3) 78%, rgb(6 10 34 / .66)); }
+  .feld.feld.feld label { inset: 0 0 auto; height: var(--zu); box-sizing: border-box; align-items: center; justify-content: space-between; padding: 0 16px 0 22px; font-size: 17px; opacity: 1; pointer-events: auto; background: none; transition: color .3s; } .feld:has(input:checked) label { color: var(--schrift); } .feld label > span { writing-mode: initial; transform: none; }
+  .feld label::after { content: ""; width: 28px; height: 28px; --pfeil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.6l3 3 3-3' fill='none' stroke='%23000' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px no-repeat; background: currentColor; -webkit-mask: var(--pfeil); mask: var(--pfeil); transition: rotate .42s cubic-bezier(.32, .72, 0, 1); } .feld:has(input:checked) label::after { rotate: 180deg; }
   .feld.feld .text { inset: 0 0 auto; width: auto; height: var(--offen); padding: 22px; opacity: 1; visibility: hidden; transition: visibility 0s .5s; } .feld.feld:has(input:checked) .text { visibility: visible; transition: none; } .text small { display: none; } .text a::after { top: var(--zu); }
   .block .text h3 { font-size: clamp(27px, 7.4vw, 36px); max-width: 9.5em; }
 }

@@ -3,6 +3,8 @@
  * wie es bei t Sekunden aussieht. Dadurch läuft derselbe Spot live auf der Website, lässt sich anhalten und Bild für Bild als Video ausgeben.
  */
 export type Kurve = (x: number) => number;
+/** Spots auf hellem Grund (Sand, Rosa): dort ist die Schrift dunkel. Alle anderen laufen auf Blau mit weißer Schrift. */
+export const HELL = ["lohn", "wechsel"];
 export const DAUER = 15;
 export const klemm = (x: number) => Math.min(1, Math.max(0, x));
 export const gerade: Kurve = (x) => x;

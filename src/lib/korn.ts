@@ -1,8 +1,20 @@
 /**
- * Farbgrund der Spots: große, weiche Farbflächen mit grobem Korn in den Übergängen (Stefans Vorlage vom 31.12.2026, 22 Uhr). Alle Spots teilen sich eine Grafikfläche; gerechnet wird nur, was gerade offen ist.
- * Die Bewegung ist nach 15 Sekunden genau wieder am Anfang. Ohne WebGL steht ein einfacher Verlauf aus denselben Farben.
+ * Der Farbgrund der ganzen Website: große, weiche Farbflächen mit Korn in den Übergängen (Stefans Vorlage vom 31.12.2026, 22 Uhr; um 23:43: „statt den Wellen diesen Effekt, immer ab jetzt überall"). Er ersetzt alle gemalten Wellen und Bahnen.
+ * Alle Stellen einer Seite teilen sich eine Grafikfläche; gerechnet wird nur, was gerade zu sehen ist. Die Bewegung ist nach 15 Sekunden genau wieder am Anfang.
+ * Lebendig: Korn.tsx und die Spots (components/neu/spots). Als Bild: /media/neu/korn, gerendert aus KORN mit scripts/neu/korn.cjs.
  */
 export type Farben = { c: [string, string, string, string]; /** Richtung, Dichte, Lage */ r?: number; k?: number; s?: number; korn?: number };
+
+/** Die Paletten. Je Fläche genau eine Farbe, von hell bis dunkel: meistens Blau, dazu Sand und Rosa („nicht so viel Farben"). `himmel`, `leiste` und `zart` sind für dunkle Schrift. */
+export const KORN = {
+  blau: { c: ["#00a6ff", "#0c8bff", "#0a1f8f", "#6ea8ea"], r: 0.35, k: 2.1, s: 0.4, korn: 0.62 },
+  tief: { c: ["#1a3fd0", "#2f62f0", "#071040", "#7fa6ff"], r: 1.1, k: 2.2, s: 2.2, korn: 0.66 },
+  himmel: { c: ["#cfe3fd", "#e8f2ff", "#a5ccfa", "#fbfdff"], r: 1.2, k: 2.4, s: 1.4, korn: 0.62 },
+  leiste: { c: ["#d3e4fd", "#eaf2ff", "#8fbdf8", "#f6faff"], r: 1.4, k: 2.2, s: 0.9, korn: 0.6 },
+  zart: { c: ["#c8defc", "#e2eefe", "#93c0f8", "#f3f8ff"], r: 0.5, k: 2.2, s: 2.6, korn: 0.6 },
+  sand: { c: ["#f4e4ca", "#ecd2a9", "#d8ae78", "#fdf7ec"], r: 0.9, k: 2.3, s: 3.6, korn: 0.6 },
+  rosa: { c: ["#f6d6dc", "#efbcc7", "#dc8fa2", "#fdeff1"], r: 2.1, k: 2.3, s: 5.1, korn: 0.6 },
+} satisfies Record<string, Farben>;
 const FRAG = `#version 300 es
 precision highp float; uniform vec2 g; uniform float t, r, k, s, korn; uniform vec3 c[4]; out vec4 o;
 float h(vec2 p, float z){ uvec3 v = uvec3(uint(p.x), uint(p.y), uint(z)); v = v*1664525u + 1013904223u; v.x += v.y*v.z; v.y += v.z*v.x; v.z += v.x*v.y; v ^= v >> 16u; v.x += v.y*v.z; return float(v.x >> 8u)/16777215.; }

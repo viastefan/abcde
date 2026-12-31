@@ -1,3 +1,4 @@
+import { KORN } from "@/lib/korn";
 import { aus, bahn, da, ein, feder, gerade, klemm, passt, setz, stil, teil, text, weich } from "./takt";
 import { S, bau, haken, klein, kopf, roh, rolle, schirm, telefon, wort, type Bau } from "./teile";
 import s from "./spots.module.css";
@@ -16,7 +17,7 @@ export const nello: Bau = ({ kern, x, hoch }) => {
   const q = (k: string) => e.huelle.querySelector<HTMLElement>(k)!, H = q("[data-h]"), tipp = q("[data-tipp]"), strich = q("[data-strich]"), los = q("[data-los]"), denkt = q("[data-denkt]"), r = [...e.huelle.querySelectorAll<HTMLElement>("[data-r]")], ok = q("[data-ok]");
   const augen = [...e.figur.querySelectorAll<HTMLElement>("[data-auge]")], hand = e.figur.querySelector<HTMLElement>("[data-hand]")!, arm = e.figur.querySelector<HTMLElement>("[data-arm]")!;
   return {
-    farben: { c: ["#00a6ff", "#0c8bff", "#0a1f8f", "#6ea8ea"], r: 0.35, k: 2.1, s: 0.4, korn: 0.62 },
+    farben: KORN.blau,
     setzen(t) {
       const an = teil(t, 0.15, 1.25), auf = teil(t, 3.45, 4.35, weich), h = 116 + 340 * auf, weg = teil(t, 6.95, 7.5, ein);
       setz(e.huelle, { y: y0 + (1 - an) * 130, rx: (1 - an) * 34, s: m * (0.84 + 0.16 * an) * (1 + 0.05 * teil(t, 1.2, 6.6, gerade) + 0.5 * weg), o: teil(t, 0.15, 0.6) * (1 - teil(t, 7.25, 7.5)) });
@@ -48,16 +49,16 @@ export const nello: Bau = ({ kern, x, hoch }) => {
 
 /** Schicht: Handy, ein Tipp, die Uhr läuft. */
 export const schicht: Bau = ({ kern, hinten, x, hoch }) => {
-  hinten.innerHTML = `<img src="/photos/neu/schicht-start-mann.webp" alt="" style="object-position:${hoch ? "60%" : "50%"} 40%"><i style="position:absolute;inset:0;background:linear-gradient(200deg,rgb(255 140 60 / .16),rgb(10 18 50 / .5))"></i>`;
+  hinten.innerHTML = `<img src="/photos/neu/schicht-start-mann.webp" alt="" style="object-position:${hoch ? "60%" : "50%"} 40%"><i style="position:absolute;inset:0;background:linear-gradient(200deg,rgb(60 130 255 / .12),rgb(10 18 50 / .5))"></i>`;
   const foto = hinten.firstElementChild as HTMLElement, y0 = hoch ? -60 : -40, G = hoch ? 178 : 250;
   const e = bau(kern, {
     tel: telefon(["heute", "schicht"]), welle: `<div class="${s.kreis}" style="width:200px;height:200px;box-shadow:inset 0 0 0 5px #fff"></div>`, tipp: `<div class="${s.tipp}"></div>`,
     push: `<div class="${s.push}"><img src="/icons/icon-192.png?v=101" alt=""><span><b>${roh(x.gestartet)}<time>06:02</time></b><small>Praxis Dr. Sommer</small></span></div>`,
-    uhr: `<span class="${s.zahl}" style="font-size:${G}px;color:#fff"></span>`, wort: wort(x.laeuft, hoch ? 128 : 176), balken: `<div style="display:flex;align-items:center;gap:12px;height:120px">${"<i data-b style='width:14px;height:100%;border-radius:9px;background:#fff'></i>".repeat(5)}</div>`,
+    uhr: `<span class="${s.zahl}" style="font-size:${G}px;color:var(--schrift)"></span>`, wort: wort(x.laeuft, hoch ? 128 : 176), balken: `<div style="display:flex;align-items:center;gap:12px;height:120px">${"<i data-b style='width:14px;height:100%;border-radius:9px;background:#fff'></i>".repeat(5)}</div>`,
   });
   const zahl = e.uhr.firstElementChild as HTMLElement, b = [...e.balken.querySelectorAll<HTMLElement>("[data-b]")];
   return {
-    farben: { c: ["#1fbf6b", "#3ddc84", "#0b5a4a", "#c9f29b"], r: 2.5, k: 2.0, s: 1.1, korn: 0.6 },
+    farben: { c: ["#2585f7", "#4b9dff", "#0b3aa6", "#8cc3ff"], r: 2.5, k: 2.0, s: 1.1, korn: 0.6 },
     setzen(t) {
       const zu = teil(t, 6.0, 6.7, weich), auf = teil(t, 14.35, 15, weich), bild = t < 10 ? 1 - zu : auf;
       stil(hinten, "opacity", bild.toFixed(3)); stil(foto, "transform", `scale(${(1.06 + 0.09 * Math.min(1, t / 6.7) + (t > 10 ? -0.09 : 0) + 0.3 * zu * (t < 10 ? 1 : 0)).toFixed(4)})`); stil(foto, "filter", `blur(${bahn(t, [[0, 0], [1.9, 0], [2.7, 9], [4.1, 9], [5, 0]]).toFixed(1)}px)`);
@@ -86,12 +87,12 @@ export const protokoll: Bau = ({ kern, x, hoch }) => {
   const e = bau(kern, {
     band: `<div style="display:grid;gap:18px;transform-style:preserve-3d">${zeiten.map(([z, n], i) => `<div class="${s.zeile}" data-z><span data-ok>${haken(40)}</span><time>${z}</time><span>${roh(n)}</span><code>${HASH[i]}</code></div>`).join("")}</div>`,
     blatt: `<div class="${s.blatt}"><h4>${roh(x.proto)}</h4>${([[x.start, "06:02"], [x.pause, "09:30"], [x.ende, "14:02"]] as const).map(([a, b]) => `<p data-p><span>${roh(a)}</span><b>${b}</b></p>`).join("")}<p data-p style="font-size:34px;border-top:3px solid #17181b;margin-top:26px;padding-top:22px;letter-spacing:-.05em"><b>7 h 30 min</b></p></div>`,
-    schloss: `<div class="${s.schloss}"><svg viewBox="0 0 100 100" fill="none"><path data-buegel d="M30 46V30a20 20 0 0 1 40 0v16" stroke="#fff" stroke-width="9" stroke-linecap="round"/><rect x="16" y="44" width="68" height="50" rx="15" fill="#fff"/><circle cx="50" cy="66" r="6.5" fill="#4a35d6"/><path d="M50 68v10" stroke="#4a35d6" stroke-width="6" stroke-linecap="round"/></svg></div>`,
+    schloss: `<div class="${s.schloss}"><svg viewBox="0 0 100 100" fill="none"><path data-buegel d="M30 46V30a20 20 0 0 1 40 0v16" stroke="#fff" stroke-width="9" stroke-linecap="round"/><rect x="16" y="44" width="68" height="50" rx="15" fill="#fff"/><circle cx="50" cy="66" r="6.5" fill="#1a3fd0"/><path d="M50 68v10" stroke="#4a35d6" stroke-width="6" stroke-linecap="round"/></svg></div>`,
     hash: `<span class="${s.kleintext}" data-hash style="font:520 ${hoch ? 26 : 30}px ui-monospace,Menlo,monospace;color:rgb(255 255 255 / .85);letter-spacing:.01em"></span>`, titel: klein(x.pruef), w1: wort(x.stimmt, W), w2: wort(x.alles, W),
   });
   const z = [...e.band.querySelectorAll<HTMLElement>("[data-z]")], p = [...e.blatt.querySelectorAll<HTMLElement>("[data-p]")], buegel = e.schloss.querySelector<SVGElement>("[data-buegel]")!, hash = e.hash.firstElementChild as HTMLElement;
   return {
-    farben: { c: ["#3a22c9", "#5b3df5", "#0b0733", "#a98bff"], r: 1.1, k: 2.2, s: 2.2, korn: 0.66 },
+    farben: KORN.tief,
     setzen(t) {
       const an = teil(t, 0.05, 1.3), eng = teil(t, 4.9, 5.75, weich), hoehe = 104;
       setz(e.band, { x: (hoch ? 10 : 30) * (1 - eng), y: y0 + bahn(t, [[0, 330], [5.1, -300, gerade], [5.8, 0, weich]]), z: -120 + 40 * an, rx: 50 * (1 - eng), ry: 8 * (1 - eng), rz: -24 * (1 - eng), s: (hoch ? 0.92 : 1.12) * (1 - 0.5 * eng), o: teil(t, 0.05, 0.5) * (1 - teil(t, 5.45, 5.8)) });
@@ -118,14 +119,14 @@ export const protokoll: Bau = ({ kern, x, hoch }) => {
 export const lohn: Bau = ({ kern, x, lang, hoch }) => {
   const y0 = hoch ? -66 : -44, G = hoch ? 150 : 208, punkt = lang === "en", nach = lang === "en" ? "" : " €", vor = lang === "en" ? "€" : "";
   const e = bau(kern, {
-    lohn: `<span class="${s.zahl}" style="font-size:${G}px;color:#fff"></span>`, l1: klein(x.lohn, "rgb(255 255 255 / .95)"), l2: klein(x.vertrag, "rgb(255 255 255 / .85)"),
+    lohn: `<span class="${s.zahl}" style="font-size:${G}px;color:var(--schrift)"></span>`, l1: klein(x.lohn), l2: klein(x.vertrag),
     saeulen: `<div class="${s.saeulen}">${[5, 6, 7.5, 6, 8, 7, 4, 6.5, 8, 7.5, 6, 7, 5.5, 8, 6.5, 7, 7.5, 6].map((h) => `<i data-s style="height:${h * 34}px"></i>`).join("")}</div>`,
-    std: `<span class="${s.zahl}" style="font-size:${G * (hoch ? 0.62 : 0.53)}px;color:#fff"></span>`, l3: klein(x.std, "rgb(255 255 255 / .95)"), mal: wort("×", G * 0.5), summe: `<span class="${s.zahl}" style="font-size:${hoch ? 112 : 164}px;color:#fff"></span>`,
+    std: `<span class="${s.zahl}" style="font-size:${G * (hoch ? 0.62 : 0.53)}px;color:var(--schrift)"></span>`, l3: klein(x.std), mal: wort("×", G * 0.5), summe: `<span class="${s.zahl}" style="font-size:${hoch ? 112 : 164}px;color:var(--schrift)"></span>`,
     tel: telefon(["zettel"]), push: `<div class="${s.push}" style="width:400px">${haken(60)}<span><b>${roh(x.frei)}</b><small>Lena Beispiel</small></span></div>`,
   });
   const Z = (k: "lohn" | "std" | "summe") => e[k].firstElementChild as HTMLElement, st = [...e.saeulen.querySelectorAll<HTMLElement>("[data-s]")], k = punkt ? "." : ",", tsd = punkt ? "," : lang === "de" ? "." : " ";
   return {
-    farben: { c: ["#ff7a59", "#ff4f8b", "#5a5cff", "#ffc58a"], r: 0.9, k: 2.3, s: 3.6, korn: 0.6 },
+    farben: KORN.sand,
     setzen(t) {
       const a = teil(t, 0.1, 1.0), eng = teil(t, 3.2, 4.2, weich), eins = teil(t, 6.5, 7.15, ein), lx = hoch ? 0 : -236, ly = hoch ? -170 : 0;
       rolle(Z("lohn"), 1800 * teil(t, 0.3, 2.1, aus), `${vor}##${k}##${nach}`);

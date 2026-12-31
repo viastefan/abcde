@@ -10,7 +10,7 @@ import { PREIS_INFO } from "@/lib/preis-info-texte";
 import { PREIS_TX, type PreisSprache } from "@/lib/preis-texte";
 import { JAHR_BEZAHLTE_MONATE, STAFFEL_AB, TARIFE, einstieg, euro, jahresProMonat, monatspreis, proKopf, type TarifId } from "@/lib/tarif";
 import { gesicht } from "./Gesichter";
-import UltraGrund from "./UltraGrund";
+import Korn from "./Korn";
 import Ziffern from "./Ziffern";
 import g from "./seite.module.css";
 import s from "./preise.module.css";
@@ -56,7 +56,7 @@ export default function Preise() {
         <div className={s.karten}>
           {FOLGE.map((id) => (
             <article key={id} data-tarif={id}>
-              {id === "ultra" && <UltraGrund />}
+              {id === "ultra" && <Korn art="tief" />}
               <div className={s.feld}>
                 <h3>{TARIFE[id].name}</h3>
                 <p className={s.satz}>{lang === "de" ? TARIFE[id].claim : t(`site.tarif.${id}.claim`)}</p>
@@ -84,7 +84,7 @@ export default function Preise() {
               <input type="range" min={1} max={MAX} value={n} onChange={(e) => setN(Number(e.target.value))} style={{ "--p": `${((n - 1) / (MAX - 1)) * 100}%` } as CSSProperties} aria-label={tx("wie")} />
               <small data-an={n >= STAFFEL_AB || undefined}>{tx("r2h", { n: STAFFEL_AB })}</small>
             </label>
-            {(["team", "ultra"] as const).map((id) => <p key={id} className={s.summe} data-tarif={id}>{id === "ultra" && <UltraGrund />}<span>{TARIFE[id].name}</span><b><Ziffern wert={euro(summe(id))} /></b><small>{[tx("monat"), jahr && tx("jahrHin"), n <= bisFest(id) && tx("fest", { n: bisFest(id) })].filter(Boolean).join(", ")}</small></p>)}
+            {(["team", "ultra"] as const).map((id) => <p key={id} className={s.summe} data-tarif={id}>{id === "ultra" && <Korn art="tief" />}<span>{TARIFE[id].name}</span><b><Ziffern wert={euro(summe(id))} /></b><small>{[tx("monat"), jahr && tx("jahrHin"), n <= bisFest(id) && tx("fest", { n: bisFest(id) })].filter(Boolean).join(", ")}</small></p>)}
           </div>
           <div className={s.leute} aria-hidden>
             {Array.from({ length: MAX }, (_, i) => (
