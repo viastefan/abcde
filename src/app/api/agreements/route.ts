@@ -1,8 +1,7 @@
-import { createHash, randomUUID } from "crypto";
 import { NextResponse } from "next/server";
+import { readDraft, sendAgreement } from "@/lib/agreement-send";
 import { addSign, blanksOf, digestOf, hasGaps, listAgreements, paperNote, readAgreement, saveAgreement, signsOf, withoutSignLines, type Agreement, type AgreementSide, type AgreementView } from "@/lib/agreements";
 import { findUser } from "@/lib/auth";
-import { fileData, fileMeta, isId } from "@/lib/chat-files";
 import { companyMembers, companyOfUser } from "@/lib/company";
 import { notifyUser } from "@/lib/notify";
 import { recordProtocol, type ProtocolKind } from "@/lib/protocol";
@@ -69,45 +68,22 @@ export async function POST(req: Request) {
   const c = await context();
   if (c instanceof Response) return c;
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
-  const title = str(body.title, 140);
-  if (!title) return no("Gib dem Vertrag einen Namen.");
-  let file: Agreement["file"];
-  if (body.fileId !== undefined) {
-    const meta = isId(body.fileId) ? await fileMeta(c.company.id, body.fileId) : null;
-    const data = meta && meta.owner === c.me.email.toLowerCase() && meta.toEmail === "agreement" && meta.type === "application/pdf" ? await fileData(meta) : null;
-    if (!meta || !data) return no("Die Datei kam nicht richtig an.");
-    // Ohne Antwort auf „befristet?" wird nichts zum Unterschreiben verschickt.
-    if (typeof body.limited !== "boolean") return no("Sag erst, ob der Vertrag befristet ist.");
-    file = { id: meta.id, name: meta.name, sha: createHash("sha256").update(data).digest("hex") };
-  }
-  const text = file ? "Der Vertrag liegt als PDF bei." : withoutSignLines(typeof body.text === "string" ? body.text.slice(0, 40_000) : "");
-  if (text.length < 20) return no("Der Text ist noch leer.");
-  const siteName = str(body.siteName, 80).toLowerCase();
-  const site = siteName ? (c.company.sites || []).find((s) => s.name.trim().toLowerCase() === siteName) : undefined;
-  if (siteName && !site) return no("Dieses Objekt gibt es nicht.", 404);
+  const read = await readDraft(c.company, c.me.email, body);
+  if (!read.ok) return no(read.error, read.status);
   const owner = await findUser(c.company.ownerEmail);
-  const boss = { email: c.company.ownerEmail, name: owner?.name || c.company.name };
+  const me = { email: c.me.email.toLowerCase(), name: c.me.name || c.me.email };
   let person: Agreement["person"];
   if (c.lead) {
     const to = str(body.to, 200).toLowerCase();
     const m = (await companyMembers(c.company.id)).find((x) => x.email.toLowerCase() === to);
-    if (!m || to === c.me.email.toLowerCase()) return no("Wähle, wer den Vertrag bekommt.");
+    if (!m || to === me.email) return no("Wähle, wer den Vertrag bekommt.");
     person = { email: to, name: m.name || m.email, role: m.memberRole === "client" ? "client" : "worker" };
-  } else person = { email: c.me.email.toLowerCase(), name: c.me.name || c.me.email, role: c.me.memberRole === "client" ? "client" : "worker" };
-  const now = new Date().toISOString();
+  } else person = { ...me, role: c.me.memberRole === "client" ? "client" : "worker" };
   const mine: AgreementSide = c.lead ? "company" : "person";
-  const a: Agreement = {
-    id: randomUUID(), companyId: c.company.id, companyName: c.company.name, title, text,
-    templateId: str(body.templateId, 40) || undefined,
-    siteName: site?.name, file, limited: file && body.limited === true ? true : undefined,
-    company: c.lead ? { email: c.me.email.toLowerCase(), name: c.me.name || c.company.name } : boss,
-    person, version: 1, from: mine, status: "open",
-    steps: [{ at: now, email: c.me.email, name: c.me.name || c.me.email, what: "sent", version: 1, note: str(body.note, 500) || undefined }],
-    createdAt: now, updatedAt: now,
-  };
-  await saveAgreement(a);
-  await log(c, a, "agreement.send", `Vertrag geschickt: ${a.title} an ${c.lead ? person.name : a.company.name}`);
-  await tell(c, a, c.lead ? "person" : "company", `${c.me.name || a.companyName} schickt dir einen Vertrag`, paperNote(a.title, a.text, a.limited) ? `${a.title}. Er braucht die Unterschrift auf Papier.` : `${a.title}. Lies ihn durch und unterschreibe direkt in der App.`);
+  const a = await sendAgreement({
+    company: c.company, from: mine, sender: me, person, draft: read.draft, note: str(body.note, 500),
+    boss: c.lead ? { email: me.email, name: c.me.name || c.company.name } : { email: c.company.ownerEmail, name: owner?.name || c.company.name },
+  });
   return NextResponse.json({ agreement: await view(a, mine) }, { status: 201 });
 }
 

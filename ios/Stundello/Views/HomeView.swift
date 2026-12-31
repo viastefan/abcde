@@ -102,6 +102,8 @@ struct HomeView: View {
                     // Im selben Stapel wie „Heute": ohne wartenden Eintrag bleibt kein leerer Abstand.
                     VStack(alignment: .leading, spacing: 0) {
                         if state.lens != .client { KiWishes(onlyWaiting: true) }
+                        // Offene Unterschriften unter Anstellung und Vertrag (J3).
+                        if state.lens == .worker { BeforeStartCard() }
                         // Wer fehlt (rot) oder sich abgemeldet hat (gelb), steht vor allem anderen (Stefan, 31.12.2026, 10:48).
                         if isLead { AusfallToday(overview: overview) }
                         if state.lens != .client {

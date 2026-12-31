@@ -29,99 +29,29 @@ struct SiteChoice: View {
     }
 }
 
-/// Scannen, PDF oder Fotos wählen, daraus ein PDF. Dann zum Unterschreiben schicken oder nur ablegen.
-struct DocScanSheet: View {
-    @EnvironmentObject private var state: AppState
-    @Environment(\.dismiss) private var dismiss
-    let lead: Bool
-    let people: [AgreementsResponse.Person]
-    var onlyFile = false
-    /// Aus einem anderen Blatt geöffnet: Pfeil zurück.
-    var back = false
-    /// Kennung des verschickten Vertrags, beim bloßen Ablegen nil.
-    let done: (String?) -> Void
-
-    @State private var to: String
-    @State private var title: String
-    @State private var site: String
-    @State private var file: ChatDraftFile?
-    /// Befristet? Ohne Antwort wird nichts zum Unterschreiben geschickt.
-    @State private var limited: Bool?
+/// Ein PDF aus Kamera, Datei oder Fotos. Ist eins gewählt: ansehen oder neu. Gleich beim Einscannen und beim Vertrag zur Einladung.
+struct PdfPick: View {
+    @Binding var file: ChatDraftFile?
+    @Binding var error: String?
     @State private var camera = false
     @State private var choosingFile = false
     @State private var choosingPhotos = false
     @State private var picks: [PhotosPickerItem] = []
     @State private var look: URL?
-    @State private var busy = ""
-    @State private var error: String?
-    private struct Sent: Decodable { var agreement: AgreementItem }
-
-    init(lead: Bool, people: [AgreementsResponse.Person], to: String = "", title: String = "", site: String = "", onlyFile: Bool = false, back: Bool = false, done: @escaping (String?) -> Void) {
-        self.lead = lead
-        self.people = people
-        self.onlyFile = onlyFile
-        self.back = back
-        self.done = done
-        _to = State(initialValue: to)
-        _title = State(initialValue: title)
-        _site = State(initialValue: site)
-    }
-
-    private var named: Bool { !title.trimmingCharacters(in: .whitespaces).isEmpty }
-    private var canSend: Bool { file != nil && named && limited != nil && (!lead || !to.isEmpty) && busy.isEmpty }
 
     var body: some View {
-        FootScroll {
-            VStack(alignment: .leading, spacing: 18) {
-                if back {
-                    Button { Haptics.tap(); dismiss() } label: { HeadDisc("chevron.left") }
-                        .buttonStyle(.plain).accessibilityLabel(T("Zurück"))
-                }
-                Text(onlyFile ? T("Dokument ablegen") : T("Dokument einscannen")).sheetTitle()
-                if let file { chosen(file) } else { sources }
-                if file != nil {
-                    TextField(T("Name des Dokuments"), text: $title).fieldStyle()
-                    if lead { WrapRow(spacing: 8) { ForEach(people) { p in PickChip(p.name, on: to == p.email) { to = to == p.email ? "" : p.email } } } }
-                    SiteChoice(site: $site)
-                    if !onlyFile {
-                        Text(T("Befristet?")).font(Typo.strong).foregroundStyle(Palette.ink)
-                        HStack(spacing: 8) {
-                            PickChip(T("Nein"), on: limited == false) { limited = false }
-                            PickChip(T("Ja"), on: limited == true) { limited = true }
-                        }
-                        if limited == true { Text(T("Braucht die Unterschrift auf Papier. Ausdrucken und von Hand unterschreiben.")).font(Typo.body).foregroundStyle(Palette.soft) }
-                    }
-                }
-                if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
+        Group { if let file { chosen(file) } else { sources } }
+            .quickLookPreview($look)
+            .fullScreenCover(isPresented: $camera) { DocumentScanner { take($0) }.ignoresSafeArea() }
+            .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.pdf, .image]) { r in
+                guard case .success(let url) = r else { return }
+                guard let f = ChatFiles.file(url) else { take(nil); return }
+                if f.type == "application/pdf" { take(f) }
+                else if let image = UIImage(data: f.data) { take(Self.pdf([image])) }
+                else { take(nil) }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Metrics.pagePadding).padding(.top, Metrics.gripSpace + 12).padding(.bottom, 20)
-        } foot: {
-            if file != nil {
-                if onlyFile {
-                    BigButton(title: T("Ablegen"), busy: busy == "file") { keep() }.disabled(!named || !busy.isEmpty)
-                } else {
-                    BigButton(title: T("Zum Unterschreiben schicken"), busy: busy == "send") { send() }.disabled(!canSend)
-                    Button { keep() } label: {
-                        Group { if busy == "file" { ProgressView() } else { Text(T("Nur ablegen")) } }
-                            .font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
-                    }
-                    .buttonStyle(PressStyle()).disabled(!named || !busy.isEmpty)
-                }
-            }
-        }
-        .sheetGround()
-        .interactiveDismissDisabled(!busy.isEmpty)
-        .quickLookPreview($look)
-        .fullScreenCover(isPresented: $camera) { DocumentScanner { take($0) }.ignoresSafeArea() }
-        .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.pdf, .image]) { r in
-            guard case .success(let url) = r, let f = ChatFiles.file(url) else { return }
-            if f.type == "application/pdf" { take(f) }
-            else if let image = UIImage(data: f.data) { take(Self.pdf([image])) }
-            else { take(nil) }
-        }
-        .photosPicker(isPresented: $choosingPhotos, selection: $picks, maxSelectionCount: 10, matching: .images)
-        .onChange(of: picks) { _, p in if !p.isEmpty { Task { await photos(p) } } }
+            .photosPicker(isPresented: $choosingPhotos, selection: $picks, maxSelectionCount: 10, matching: .images)
+            .onChange(of: picks) { _, p in if !p.isEmpty { Task { await photos(p) } } }
     }
 
     private var sources: some View {
@@ -199,6 +129,88 @@ struct DocScanSheet: View {
         let to = FileManager.default.temporaryDirectory.appendingPathComponent(f.name.replacingOccurrences(of: "/", with: "-"))
         try? f.data.write(to: to)
         look = to
+    }
+}
+
+/// Scannen, PDF oder Fotos wählen, daraus ein PDF. Dann zum Unterschreiben schicken oder nur ablegen.
+/// Zum Unterschreiben schickt nur die Leitung Dateien; alle anderen legen ihr Papier ab (so prüft es auch der Server).
+struct DocScanSheet: View {
+    @EnvironmentObject private var state: AppState
+    @Environment(\.dismiss) private var dismiss
+    let lead: Bool
+    let people: [AgreementsResponse.Person]
+    var onlyFile = false
+    /// Aus einem anderen Blatt geöffnet: Pfeil zurück.
+    var back = false
+    /// Kennung des verschickten Vertrags, beim bloßen Ablegen nil.
+    let done: (String?) -> Void
+
+    @State private var to: String
+    @State private var title: String
+    @State private var site: String
+    @State private var file: ChatDraftFile?
+    /// Befristet? Ohne Antwort wird nichts zum Unterschreiben geschickt.
+    @State private var limited: Bool?
+    @State private var busy = ""
+    @State private var error: String?
+    private struct Sent: Decodable { var agreement: AgreementItem }
+
+    init(lead: Bool, people: [AgreementsResponse.Person], to: String = "", title: String = "", site: String = "", onlyFile: Bool = false, back: Bool = false, done: @escaping (String?) -> Void) {
+        self.lead = lead
+        self.people = people
+        self.onlyFile = onlyFile || !lead
+        self.back = back
+        self.done = done
+        _to = State(initialValue: to)
+        _title = State(initialValue: title)
+        _site = State(initialValue: site)
+    }
+
+    private var named: Bool { !title.trimmingCharacters(in: .whitespaces).isEmpty }
+    private var canSend: Bool { file != nil && named && limited != nil && (!lead || !to.isEmpty) && busy.isEmpty }
+
+    var body: some View {
+        FootScroll {
+            VStack(alignment: .leading, spacing: 18) {
+                if back {
+                    Button { Haptics.tap(); dismiss() } label: { HeadDisc("chevron.left") }
+                        .buttonStyle(.plain).accessibilityLabel(T("Zurück"))
+                }
+                Text(onlyFile ? T("Dokument ablegen") : T("Dokument einscannen")).sheetTitle()
+                PdfPick(file: $file, error: $error)
+                if file != nil {
+                    TextField(T("Name des Dokuments"), text: $title).fieldStyle()
+                    if lead { WrapRow(spacing: 8) { ForEach(people) { p in PickChip(p.name, on: to == p.email) { to = to == p.email ? "" : p.email } } } }
+                    SiteChoice(site: $site)
+                    if !onlyFile {
+                        Text(T("Befristet?")).font(Typo.strong).foregroundStyle(Palette.ink)
+                        HStack(spacing: 8) {
+                            PickChip(T("Nein"), on: limited == false) { limited = false }
+                            PickChip(T("Ja"), on: limited == true) { limited = true }
+                        }
+                        if limited == true { Text(T("Braucht die Unterschrift auf Papier. Ausdrucken und von Hand unterschreiben.")).font(Typo.body).foregroundStyle(Palette.soft) }
+                    }
+                }
+                if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, Metrics.gripSpace + 12).padding(.bottom, 20)
+        } foot: {
+            if file != nil {
+                if onlyFile {
+                    BigButton(title: T("Ablegen"), busy: busy == "file") { keep() }.disabled(!named || !busy.isEmpty)
+                } else {
+                    BigButton(title: T("Zum Unterschreiben schicken"), busy: busy == "send") { send() }.disabled(!canSend)
+                    Button { keep() } label: {
+                        Group { if busy == "file" { ProgressView() } else { Text(T("Nur ablegen")) } }
+                            .font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
+                    }
+                    .buttonStyle(PressStyle()).disabled(!named || !busy.isEmpty)
+                }
+            }
+        }
+        .sheetGround()
+        .interactiveDismissDisabled(!busy.isEmpty)
     }
 
     /// Der Dateiname kommt aus dem Namen des Dokuments.

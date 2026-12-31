@@ -23,7 +23,7 @@ import { sealPdf } from "./pdf-proof";
 import { open, seal } from "./secretbox";
 import { deleteJson, getJson, listJson, localFilePath, putJson, readBlobFile } from "./store";
 import type { CompanyDocument, CompanyInvite, Shift, StoredUser } from "./types";
-import { getEmployment, employmentActive } from "./wages";
+import { getEmployment, employmentActive, employmentSign } from "./wages";
 import { shiftsAt } from "./workdata";
 
 export type NachweisArt = "vertrag" | "papiervertrag" | "stundenzettel" | "bestaetigung" | "belehrung" | "unterlage";
@@ -156,6 +156,8 @@ export async function nachweisPdf(person: StoredUser, id: string, nur?: string):
   if (type === "e") {
     const e = await getEmployment(n.companyId, mail);
     if (!e) return null;
+    // Nach einer Vertragsänderung stehen hier neue Bedingungen: die alte Unterschrift gehört nicht darunter.
+    const sign = e.changedFrom ? undefined : await employmentSign(e);
     return {
       data: await doc({
         rows: [
@@ -166,6 +168,8 @@ export async function nachweisPdf(person: StoredUser, id: string, nur?: string):
           ...(e.startDate ? [{ left: "Beginn", right: de(e.startDate) }] : []),
           ...(e.signedAt ? [{ left: "Unterschrieben", right: `${e.signedName}, ${de(e.signedAt)}` }] : [{ left: "Eingetragen", right: `${e.byName}, ${de(e.at)}` }]),
         ],
+        // Mit dem Finger unterschrieben (J3): das Bild steht im PDF, daneben die Firma, die das Angebot geschickt hat.
+        ...(sign ? { signatures: [{ label: n.firma, name: e.byName, at: e.at }, { label: person.name, name: e.signedName, at: e.signedAt, image: sign }] } : {}),
         footnote: `Prüfsumme ${e.termsDigest.slice(0, 24)}.`,
       }),
       name,

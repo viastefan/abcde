@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { anstellungVon, companyInvitesAll, hatUnterschrieben } from "@/lib/anstellung";
+import { listAgreements, paperNote, hasGaps, signsOf } from "@/lib/agreements";
+import { anstellungVon, companyInvitesAll, hatUnterschrieben, meldeAngebot } from "@/lib/anstellung";
 import { findUser } from "@/lib/auth";
 import { adminCompanyOf, companyMembers, companyOfUser, mergeCompany } from "@/lib/company";
 import { notifyUser } from "@/lib/notify";
@@ -23,8 +24,11 @@ export async function GET() {
   if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const admin = await adminCompanyOf(me);
   if (admin) {
-    const members = await companyMembers(admin.id);
-    const [list, invites] = await Promise.all([listEmployments(admin.id), companyInvitesAll()]);
+    const [members, invites] = await Promise.all([companyMembers(admin.id), companyInvitesAll()]);
+    // Erst die Angaben: beim ersten Lesen nach dem Annehmen entsteht daraus das Angebot, das die Liste gleich zeigt.
+    const angaben = new Map<string, Awaited<ReturnType<typeof anstellungVon>>>();
+    for (const m of members) angaben.set(m.email, await anstellungVon(admin.id, m.email, invites));
+    const list = await listEmployments(admin.id);
     return NextResponse.json({
       role: "lead",
       startNachUnterschrift: Boolean(admin.startNachUnterschrift),
@@ -32,7 +36,7 @@ export async function GET() {
         email: m.email,
         name: m.name,
         employment: list.find((e) => e.email === m.email.toLowerCase()) || null,
-        anstellung: await anstellungVon(admin.id, m.email, invites),
+        anstellung: angaben.get(m.email) || null,
         // Für den Schalter „Start erst nach Unterschrift": wen er gerade sperren würde.
         ohneUnterschrift: m.memberRole !== "admin" && m.memberRole !== "client" && m.email.toLowerCase() !== admin.ownerEmail && !(await hatUnterschrieben(admin.id, m.email)),
       }))),
@@ -40,10 +44,21 @@ export async function GET() {
   }
   const company = await companyOfUser(me);
   if (!company) return NextResponse.json({ role: "member", employment: null });
+  const mail = me.email.toLowerCase();
+  const anstellung = await anstellungVon(company.id, mail);
+  // „Bevor es losgeht" (J3): was diese Person noch lesen und unterschreiben soll.
+  const vertraege = [];
+  for (const a of (await listAgreements(company.id)).filter((x) => x.status === "open" && x.person.email === mail).sort((x, y) => x.createdAt.localeCompare(y.createdAt))) {
+    vertraege.push({ id: a.id, title: a.title, papier: Boolean(paperNote(a.title, a.text, a.limited)), luecken: hasGaps(a.text), unterschrieben: (await signsOf(a)).some((s) => s.side === "person") });
+  }
   return NextResponse.json({
     role: "member",
-    employment: await getEmployment(company.id, me.email),
-    anstellung: await anstellungVon(company.id, me.email),
+    name: me.name,
+    employment: await getEmployment(company.id, mail),
+    anstellung,
+    vertraege,
+    // Gilt schon ein unterschriebener oder eingetragener Vertrag?
+    fertig: await hatUnterschrieben(company.id, mail),
     startNachUnterschrift: Boolean(company.startNachUnterschrift),
     companyName: company.name,
   });
@@ -60,7 +75,7 @@ export async function POST(req: Request) {
     if (body.action === "sign") {
       const company = await companyOfUser(me);
       if (!company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 400 });
-      const e = await signEmployment(company, me, String(body.name || ""));
+      const e = await signEmployment(company, me, String(body.name || ""), body.image);
       await recordProtocol(company.id, {
         kind: "employment.sign",
         actorEmail: me.email,
@@ -70,7 +85,7 @@ export async function POST(req: Request) {
         refId: e.email,
         digest: e.termsDigest,
       });
-      await notifyUser({ userEmail: e.byEmail, companyId: company.id, kind: "invite", title: `${e.signedName} hat unterschrieben`, body: `Arbeitsvertrag: ${euro(e.hourlyRate)} je Stunde, ${e.kind}. Ab jetzt rechnet der Lohn mit diesem Satz.` }).catch(() => undefined);
+      await notifyUser({ userEmail: e.byEmail, companyId: company.id, kind: "invite", ref: { type: "employment", id: e.email, email: e.email }, title: `${e.signedName} hat unterschrieben`, body: `Arbeitsvertrag: ${euro(e.hourlyRate)} je Stunde, ${e.kind}. Ab jetzt rechnet der Lohn mit diesem Satz.` }).catch(() => undefined);
       return NextResponse.json({ ok: true, employment: e });
     }
 
@@ -101,23 +116,12 @@ export async function POST(req: Request) {
       note: typeof body.note === "string" ? body.note : undefined,
       mode,
     });
-    await recordProtocol(company.id, {
-      kind: mode === "manuell" ? "employment.manual" : "employment.offer",
-      actorEmail: me.email,
-      actorName: me.name,
-      summary:
-        mode === "manuell"
-          ? `Arbeitsvertrag für ${email} von Hand eingetragen: ${euro(e.hourlyRate)} je Stunde, ${e.kind}`
-          : `Arbeitsvertrag an ${email} zum Unterschreiben gesendet: ${euro(e.hourlyRate)} je Stunde, ${e.kind}`,
-      refType: "employment",
-      refId: email,
-      digest: e.termsDigest,
-    });
-    if (mode !== "manuell") {
-      await notifyUser({ userEmail: email, companyId: company.id, kind: "invite", title: "Dein Arbeitsvertrag wartet", body: `${euro(e.hourlyRate)} je Stunde, ${e.kind}. Lesen und unterschreiben unter Einstellungen, Einkünfte.`, mail: true }).catch(() => undefined);
-    }
-    if (mode === "manuell" && email !== me.email.toLowerCase()) {
+    if (mode === "manuell") {
+      await recordProtocol(company.id, { kind: "employment.manual", actorEmail: me.email, actorName: me.name, summary: `Arbeitsvertrag für ${email} von Hand eingetragen: ${euro(e.hourlyRate)} je Stunde, ${e.kind}`, refType: "employment", refId: email, digest: e.termsDigest });
       await notifyUser({ userEmail: email, companyId: company.id, kind: "wage.change", title: "Dein Vertrag steht in der App", body: `${me.name} hat deinen Papiervertrag eingetragen. Vergleich ihn unter Verdienst. Stimmt etwas nicht, sag es deiner Leitung.` }).catch(() => undefined);
+    } else {
+      // `quiet`: der Vertrag zum Lesen kommt gleich hinterher (J2), dann reicht eine Mail.
+      await meldeAngebot(e, body.quiet !== true);
     }
     return NextResponse.json({ ok: true, employment: e });
   } catch (err) {

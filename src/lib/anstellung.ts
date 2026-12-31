@@ -4,19 +4,31 @@
  * Die Angaben hängen an der Einladung (eigener Datensatz je Link, damit ein Beitritt sie nicht überschreibt) und nach dem
  * Annehmen an der Mitgliedschaft (je Firma und Person). Sie sind eine Ankündigung, kein Vertrag: Der Lohn rechnet weiter
  * nur mit einem unterschriebenen oder eingetragenen Vertrag (lib/wages). Nie an ein Sprachmodell.
+ * Nach dem Annehmen wird aus den Angaben ein Angebot zum Unterschreiben, und ein mitgeschickter Vertrag geht an die Person
+ * (J2, J3: `losschicken`). Befristetes bleibt Papier: dafür gibt es kein Angebot zum Tippen, nur den Vertrag zum Ausdrucken.
  *
  * `anstellungVon` übernimmt auch nachträglich: Egal auf welchem Weg die Einladung angenommen wurde (Link, Code, App,
  * Google, Apple), beim ersten Lesen wandert die Angabe an die Mitgliedschaft.
  */
+import { createHash } from "crypto";
+import { sendAgreement, type AgreementDraft } from "./agreement-send";
+import { listAgreements, readAgreement, signsOf } from "./agreements";
+import { findUser } from "./auth";
+import { companyById } from "./company";
 import { viewAs } from "./employers";
+import { notifyUser } from "./notify";
 import { hatPapierOderUnterschrift, nachweiseVon } from "./nachweise";
+import { recordProtocol } from "./protocol";
 import { getJson, listJson, putJson } from "./store";
 import type { Anstellung, AnstellungArt, Company, CompanyInvite, StoredUser } from "./types";
-import { employmentActive, getEmployment } from "./wages";
+import { employmentActive, getEmployment, saveEmployment, type Employment } from "./wages";
 
 export const ANSTELLUNG_ARTEN: AnstellungArt[] = ["minijob", "teilzeit", "vollzeit", "werkstudent", "selbststaendig"];
 
+const ART_NAME: Record<AnstellungArt, string> = { minijob: "Minijob", teilzeit: "Teilzeit", vollzeit: "Vollzeit", werkstudent: "Werkstudent", selbststaendig: "Selbstständig" };
+
 const invitePath = (token: string) => `tmax/anstellung/einladung/${token}.json`;
+const vertragPath = (token: string) => `tmax/anstellung/vertrag/${token}.json`;
 const memberPath = (cid: string, email: string) => `tmax/anstellung/${cid}/${encodeURIComponent(email.toLowerCase())}.json`;
 
 const zahl = (v: unknown) => (v === undefined || v === null || v === "" ? undefined : Number(String(v).replace(",", ".")));
@@ -52,6 +64,39 @@ export function cleanAnstellung(input: unknown, by: { email: string; name: strin
 export const inviteAnstellung = (token: string) => getJson<Anstellung>(invitePath(token));
 export const saveInviteAnstellung = (token: string, a: Anstellung) => putJson(invitePath(token), a);
 
+/** Der Vertrag, der mit der Einladung mitgeht (J2). Er geht erst raus, wenn die Person angenommen hat; null nimmt ihn wieder heraus. */
+export const inviteVertrag = async (token: string) => (await getJson<{ draft: AgreementDraft | null }>(vertragPath(token)))?.draft || null;
+export const saveInviteVertrag = (token: string, draft: AgreementDraft | null) => putJson(vertragPath(token), { draft });
+
+const euro = (v: number) => v.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+
+/** Bescheid an die Person, dass ein Angebot wartet; der Tipp öffnet „Bevor es losgeht". */
+export async function meldeAngebot(e: Employment, mail: boolean) {
+  await recordProtocol(e.companyId, { kind: "employment.offer", actorEmail: e.byEmail, actorName: e.byName, summary: `Arbeitsvertrag an ${e.email} zum Unterschreiben gesendet: ${euro(e.hourlyRate)} je Stunde, ${e.kind}`, refType: "employment", refId: e.email, digest: e.termsDigest });
+  await notifyUser({ userEmail: e.email, companyId: e.companyId, kind: "invite", title: "Dein Arbeitsvertrag wartet", body: `${euro(e.hourlyRate)} je Stunde, ${e.kind}. Lesen und unterschreiben unter Einstellungen, Einkünfte.`, mail, from: e.byEmail, ref: { type: "employment", id: e.email, email: e.email } }).catch(() => undefined);
+}
+
+/** Gleiche Einladung, gleiche Kennung: zwei gleichzeitige Aufrufe legen den Vertrag nie doppelt an. */
+const vertragId = (token: string) => {
+  const h = createHash("sha256").update(`vertrag:${token}`).digest("hex");
+  return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20, 32)].join("-");
+};
+
+async function losschicken(companyId: string, mail: string, token: string, a: Anstellung) {
+  const [company, account, boss] = await Promise.all([companyById(companyId), findUser(mail), findUser(a.vonEmail)]);
+  const person = account && viewAs(account, companyId);
+  if (!company || !person || (person.memberRole || "worker") !== "worker") return;
+  const von = { email: a.vonEmail, name: a.vonName || company.name };
+  const draft = await inviteVertrag(token);
+  if (a.stundenlohn && !a.befristet && a.art !== "selbststaendig" && boss && !employmentActive(await getEmployment(companyId, mail))) {
+    const e = await saveEmployment(company, boss, { email: mail, hourlyRate: a.stundenlohn, kind: ART_NAME[a.art], hoursPerWeek: a.stundenJeWoche, startDate: a.beginn, mode: "angebot" });
+    // Kommt der Vertrag gleich hinterher, reicht dessen Mail.
+    await meldeAngebot(e, !draft);
+  }
+  const id = vertragId(token);
+  if (draft && !(await readAgreement(companyId, id))) await sendAgreement({ id, company, from: "company", sender: von, boss: von, person: { email: mail, name: account.name || mail, role: "worker" }, draft });
+}
+
 export const companyInvitesAll = () => listJson<CompanyInvite>("tmax/invites/");
 
 /** Die Angaben der Mitgliedschaft. `invites` mitgeben, wenn mehrere Personen am Stück gelesen werden. */
@@ -69,6 +114,7 @@ export async function anstellungVon(companyId: string, email: string, invites?: 
       const a = await inviteAnstellung(x.token);
       if (!a) continue;
       await putJson(memberPath(companyId, mail), { ...a, angenommenAt: x.at });
+      await losschicken(companyId, mail, x.token, a).catch((e) => console.error("[anstellung] Vertrag nach dem Annehmen nicht verschickt", e));
       return a;
     }
   }
@@ -102,5 +148,9 @@ export async function startSperre(company: Company | null, me: StoredUser | null
   const role = (viewAs(me, company.id) || me).memberRole;
   if (company.ownerEmail === mail || role === "admin" || role === "client") return null;
   if (await hatUnterschrieben(company.id, mail)) return null;
+  // Hat die Person schon unterschrieben, liegt es an der Leitung: dann nicht noch einmal nach ihrer Unterschrift fragen.
+  for (const a of await listAgreements(company.id)) {
+    if (a.status === "open" && a.person.email === mail && (await signsOf(a)).some((s) => s.side === "person")) return { error: "Du hast unterschrieben. Es fehlt noch die Unterschrift deiner Leitung.", reason: "unterschrift" };
+  }
   return { error: "Vor der ersten Schicht fehlt noch deine Unterschrift unter dem Arbeitsvertrag.", reason: "unterschrift" };
 }

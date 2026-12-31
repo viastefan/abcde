@@ -62,8 +62,9 @@ struct GigSheet: View {
     private var head: some View {
         VStack(alignment: .leading, spacing: 2) {
             if won {
-                Image(systemName: "checkmark").font(.fixed(38, .heavy)).foregroundStyle(.white)
-                    .frame(width: 84, height: 84).background(Palette.good, in: Circle()).padding(.bottom, 12)
+                // Nur der Haken, nie im Kreis (Stefan, 17.12.2026).
+                Image(systemName: "checkmark").font(.fixed(54, .heavy)).foregroundStyle(Palette.good)
+                    .padding(.vertical, 12)
                     .transition(.scale(scale: 0.2).combined(with: .opacity))
                 Text(T("Du hast den Auftrag")).font(.pt(30, .heavy)).tracking(-1).foregroundStyle(Palette.ink)
             } else {
@@ -454,7 +455,10 @@ struct MarketProfileSheet: View {
     @State private var langs: Set<String> = []
     @State private var insured = false
     @State private var years: Int?
-    @State private var rate: Int?
+    /// Eigener Preis je Stunde (E17): in halben Euro, nie unter dem Mindestpreis des Marktplatzes. Leer heißt: jeder Preis ist recht.
+    @State private var rate: Double?
+    @State private var showRate = true
+    private static let least = 15.0
     @State private var alertLevel = "gut"
 
     private var me: MarketPerson? { model.data?.me }
@@ -473,6 +477,7 @@ struct MarketProfileSheet: View {
                             HStack(spacing: 6) { ForEach([10, 25, 50, 100], id: \.self) { r in radiusKey(r) } }
                         }
                     }
+                    FormRow(id: "rate", symbol: "eurosign", title: T("Dein Preis je Stunde"), value: rate.map { MarketKind.eur($0) } ?? T("Offen"), open: $open) { ratePick }
                     FormRow(id: "work", symbol: "briefcase.fill", title: T("Arbeit"), value: kinds.isEmpty ? T("Alle") : MarketKind.all.filter { kinds.contains($0) }.map { MarketKind.name($0) }.joined(separator: ", "), open: $open) {
                         WrapRow(spacing: 8) { ForEach(MarketKind.all, id: \.self) { k in
                             PickChip(title: MarketKind.name(k), on: kinds.contains(k), go: { flip(&kinds, k) }) { Circle().fill(MarketKind.color(k)).frame(width: 11, height: 11) }
@@ -541,7 +546,8 @@ struct MarketProfileSheet: View {
         days = Set(me.days ?? []); slots = Set(me.slots ?? []); gear = Set(me.gear ?? []); langs = Set(me.langs ?? [])
         insured = me.insured ?? false
         years = me.years
-        rate = me.minRate.map { Int($0.rounded()) }
+        rate = me.minRate.map { max(Self.least, $0) }
+        showRate = me.showRate ?? false
         alertLevel = me.alert ?? "gut"
     }
     static func alertName(_ a: String) -> String { a == "alle" ? T("Alle im Umkreis") : a == "top" ? T("Nur die besten") : T("Gute Treffer") }
@@ -553,7 +559,7 @@ struct MarketProfileSheet: View {
         return (d + t).isEmpty ? T("Immer") : (d + t).joined(separator: ", ")
     }
     private var expText: String {
-        [years.map { MarketSkill.years($0) }, rate.map { "\($0) €/h" }].compactMap { $0 }.joined(separator: ", ")
+        years.map { MarketSkill.years($0) } ?? ""
     }
     private var timePick: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -571,10 +577,24 @@ struct MarketProfileSheet: View {
             WrapRow(spacing: 8) { ForEach(MarketSkill.slots, id: \.self) { s in PickChip(MarketSkill.slot(s), on: slots.contains(s)) { flip(&slots, s) } } }
         }
     }
+    private var ratePick: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 6) {
+                round("minus", T("Weniger")) { rate = (rate ?? 0) > Self.least ? max(Self.least, (rate ?? 0) - 0.5) : nil }
+                Text(rate.map { MarketKind.eur($0) } ?? T("Offen")).font(.pt(28, .heavy)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity).contentTransition(.numericText())
+                round("plus", T("Mehr")) { rate = rate.map { min(200, $0 + 0.5) } ?? 22 }
+            }
+            Text(rate == nil ? T("Dann zeigen wir dir Aufträge zu jedem Preis.") : T("Aufträge darunter schlagen wir dir seltener vor.")).font(Typo.small).foregroundStyle(Palette.soft)
+                .fixedSize(horizontal: false, vertical: true)
+            if rate != nil {
+                Toggle(isOn: $showRate) { Text(T("Betriebe sehen ihn")).font(Typo.body).foregroundStyle(Palette.ink) }.tint(Palette.switchOn)
+            }
+        }
+    }
     private var expPick: some View {
         VStack(spacing: 12) {
             stepper(T("Erfahrung"), nil, years.map { MarketSkill.years($0) } ?? "–") { years = (years ?? 0) > 0 ? (years ?? 0) - 1 : nil } up: { years = min(60, (years ?? 0) + 1) }
-            stepper(T("Wunsch je Stunde"), T("Das siehst nur du."), rate.map { "\($0) €" } ?? "–") { rate = (rate ?? 0) > 15 ? (rate ?? 0) - 1 : nil } up: { rate = rate.map { min(200, $0 + 1) } ?? 22 }
         }
     }
     private func stepper(_ title: String, _ sub: String?, _ value: String, down: @escaping () -> Void, up: @escaping () -> Void) -> some View {
@@ -615,6 +635,7 @@ struct MarketProfileSheet: View {
         // Leer heißt: Angabe wieder entfernen.
         body["years"] = years.map { "\($0)" } ?? ""
         body["minRate"] = rate.map { "\($0)" } ?? ""
+        body["showRate"] = rate != nil && showRate
         Task { if await model.call(state, body) { dismiss(); onSaved() } }
     }
     private func section(_ t: String) -> some View { Text(t).sectionHead().padding(.top, 14) }

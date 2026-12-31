@@ -1643,6 +1643,8 @@ export type AppNotification = {
     | { type: "rooms"; id: string; email: string }
     /** Vertrag zum Lesen und Unterschreiben. */
     | { type: "agreement"; id: string; email: string }
+    /** Anstellung: an die Person das Angebot, an die Leitung die Unterschrift dieser Person. */
+    | { type: "employment"; id: string; email: string }
     /** Aufgabe: abgegeben, abgenommen oder zurückgegeben. */
     | { type: "task"; id: string; email: string }
     /** Gespräch, aus dem die Nachricht kommt. */

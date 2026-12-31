@@ -111,11 +111,16 @@ struct JoinOverlay: View {
     }
 
     private func close() {
-        let id = item.id
+        let id = item.id, welcome = mine
         withAnimation(.schifta) { state.joinNews = nil }
         Task {
             _ = try? await state.api.raw("PATCH", "api/notifications", body: ["action": "read", "ids": [id]])
             await state.refreshBadges()
+            // Frisch dabei: gleich zeigen, was noch zu unterschreiben ist (J3).
+            if welcome {
+                await StartPapersStore.shared.load(state, force: true)
+                if (StartPapersStore.shared.data?.open ?? 0) > 0, state.noteTarget == nil { state.noteTarget = .before }
+            }
         }
     }
 }
