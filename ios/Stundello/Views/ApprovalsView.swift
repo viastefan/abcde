@@ -180,8 +180,7 @@ struct ApprovalsView: View {
                     Button(T("Freigeben")) { withAnimation(.schifta) { swiped = true }; approve(r) }
                     Button(T("Abbrechen"), role: .cancel) {}
                 } message: { r in
-                    // Fällt etwas auf, steht es auch in der Nachfrage.
-                    Text(([r.userName + ", " + Money.hours(r.netMinutes)] + r.says.prefix(2)).joined(separator: "\n"))
+                    Text(sureText(r))
                 }
             HStack(spacing: 10) {
                 Button { if let r = stack.first { back = r } } label: {
@@ -206,6 +205,13 @@ struct ApprovalsView: View {
             }
             if !mine.isEmpty { Text(T("Deine eigenen Zeiten gibt die Inhaberin oder eine andere Leitung frei.")).font(Typo.small).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, alignment: .leading) }
         }
+    }
+
+    /// Fällt etwas auf, steht es auch in der Nachfrage des Systems.
+    private func sureText(_ r: Row) -> String {
+        var lines: [String] = [r.userName + ", " + Money.hours(r.netMinutes)]
+        lines.append(contentsOf: r.says.prefix(2))
+        return lines.joined(separator: "\n")
     }
 
     /// Was hier passiert, in zwei Zeilen (Stefan, 30.12.2026, 02:58: „besser darstellen und besser erklären, das Swipen ist geil").
@@ -269,7 +275,7 @@ struct ApprovalsView: View {
                 Text(dayLine(r)).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
             }
             CheckMarks(check: r.check)
-            if says.isEmpty { verdict(r.fine, fine: true) }
+            if says.isEmpty { verdict(r.fine, fine: !r.flagged) }
             ForEach(Array(says.prefix(2).enumerated()), id: \.offset) { i, m in verdict(i == 1 && extra > 0 ? m + " (+\(extra))" : m, fine: false) }
             if let n = r.note { Text("„" + n + "“").font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(2) }
             Spacer(minLength: 0)

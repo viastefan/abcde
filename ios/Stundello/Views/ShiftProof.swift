@@ -158,18 +158,20 @@ struct ShiftProofSheet: View {
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
         .background(tone.ground, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
 
-        if let b = r.breakMinutes, b > 0 { line("cup.and.saucer.fill", T("Pause"), ShiftCard.brief(b)) }
-        if released, let by = r.approval?.byName { line("checkmark", T("Freigegeben von"), by) }
-        if returned, let c = r.approval?.comment, !c.isEmpty { block([c], .yellow) }
-        if let n = r.note, !n.isEmpty { Text("„" + n + "“").font(Typo.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4) }
-        // Nur sagen, was wirklich geprüft wurde: ohne Prüfung steht hier nichts.
-        if let c = r.check { checked(c, ProtectionData.Check.pick(r.lines) ?? []) }
+        // Das Feld steht gleich unter der Karte: so sieht man es auch, wenn darunter viel geprüft wurde.
         if mode == .back {
             TextField(T("Was soll geändert werden?"), text: $why, axis: .vertical).lineLimit(2...8).fieldStyle().transition(.opacity)
         }
         if mode == .ask {
             TextField(T("Frage an %@", (r.userName ?? "").components(separatedBy: " ").first ?? ""), text: $question, axis: .vertical).lineLimit(2...8).fieldStyle().transition(.opacity)
         }
+        // Steht die Pause schon bei den geprüften Zeilen, hier nicht noch einmal.
+        if r.lines == nil, let b = r.breakMinutes, b > 0 { line("cup.and.saucer.fill", T("Pause"), ShiftCard.brief(b)) }
+        if released, let by = r.approval?.byName { line("checkmark", T("Freigegeben von"), by) }
+        if returned, let c = r.approval?.comment, !c.isEmpty { block([c], .yellow) }
+        if let n = r.note, !n.isEmpty { Text("„" + n + "“").font(Typo.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4) }
+        // Nur sagen, was wirklich geprüft wurde: ohne Prüfung steht hier nichts.
+        if let c = r.check { checked(c, ProtectionData.Check.pick(r.lines) ?? []) }
         if r.endAt != nil {
             ProtocolKey(id: r.id, email: r.userEmail, day: String(r.startAt.prefix(10))) { loading in
                 HStack(spacing: 14) {
@@ -196,7 +198,7 @@ struct ShiftProofSheet: View {
             if list.isEmpty {
                 ForEach(findings, id: \.self) { detail($0, "finding") }
             } else {
-                ForEach(Array(list.prefix(10).enumerated()), id: \.offset) { _, l in detail(l.text, l.level ?? "fact") }
+                ForEach(Array(list.prefix(14).enumerated()), id: \.offset) { _, l in detail(l.text, l.level ?? "fact") }
             }
         }
         .padding(16).frame(maxWidth: .infinity, alignment: .leading).background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
