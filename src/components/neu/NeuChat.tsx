@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { captureSource } from "@/lib/source";
 import { useT } from "@/lib/i18n/client";
+import { NelloBild, NelloFigur, NelloSpricht } from "./NelloFigur";
 import NelloSeide from "./NelloSeide";
 import { faqNeu, nelloAntwort } from "./nello-wissen";
 import s from "./chat.module.css";
@@ -79,6 +80,18 @@ export default function NeuChat() {
     return () => { window.clearTimeout(spaeter); v.removeEventListener("resize", mass); v.removeEventListener("scroll", mass); el.removeEventListener("focusin", gleich); el.removeEventListener("focusout", gleich); };
   }, [offen]);
   useEffect(() => () => window.clearTimeout(uhr.current), []);
+  // Nello antwortet: solange seine Worte erscheinen, steht oben neben ihm die blaue Welle. Beim Öffnen winkt er einmal.
+  const [antwortet, setAntwortet] = useState(false), [winkt, setWinkt] = useState(false), letzte = blasen.at(-1);
+  useEffect(() => {
+    if (!letzte || letzte.von !== "nello") { setAntwortet(false); return; }
+    setAntwortet(true); const id = window.setTimeout(() => setAntwortet(false), letzte.text.split(" ").length * 34 + 700);
+    return () => window.clearTimeout(id);
+  }, [letzte]);
+  useEffect(() => {
+    if (!offen) return;
+    let id = window.setTimeout(() => { setWinkt(true); id = window.setTimeout(() => setWinkt(false), 2600); }, 450);
+    return () => { window.clearTimeout(id); setWinkt(false); };
+  }, [offen]);
 
   const zumSupport = (th: Thema, satz?: string) => {
     setThema(th); setSchritt("name"); setHinweis(""); setEntwurf("");
@@ -122,13 +135,13 @@ export default function NeuChat() {
       {offen && (
         <section ref={karte} className={s.karte} role="dialog" aria-label="Nello" data-leer={leer || undefined}>
           <div className={s.kopf}>
-            {!leer && <NelloSeide size={40} />}
+            {!leer && <span className={s.ich} data-spricht={antwortet || undefined}><NelloBild size={44} /><span><NelloSeide size={30} rede={blasen.length} dauer={antwortet ? 60_000 : 0} /></span></span>}
             <button type="button" onClick={() => setOffen(false)} aria-label={t("site.chat.close")}><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg></button>
           </div>
           <div className={s.lauf} ref={lauf} aria-live="polite">
-            {leer && <div className={s.start}><NelloSeide size={104} /><h2>{x.hallo}</h2></div>}
+            {leer && <div className={s.start}><span className={s.gruss}><NelloFigur hoehe={112} winkt={winkt} /><span data-an={winkt || undefined}><NelloSeide size={52} rede={winkt ? 1 : 0} dauer={winkt ? 2400 : 0} /></span></span><h2>{x.hallo}</h2></div>}
             {blasen.map((b) => <p key={b.id} className={b.von === "du" ? s.du : s.er}>{b.von === "du" ? b.text : <Worte text={b.text} />}</p>)}
-            {denkt && <div className={s.denkt} aria-label="…"><NelloSeide size={24} /><i /><i /><i /></div>}
+            {denkt && <div className={s.denkt} aria-label="…"><NelloSpricht size={30} rede={blasen.length} dauer={60_000} /></div>}
             {((schritt === "fragen" && !denkt) || schritt === "fertig") && (
               <div className={s.vor}>
                 {ratlos && <button type="button" onClick={() => zumSupport("frage")}>{x.support}</button>}

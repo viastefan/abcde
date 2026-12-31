@@ -5,6 +5,7 @@ import { TARIFE, TEAM_PREIS_EUR_PRO_PERSON, ULTRA_PREIS_EUR_PRO_PERSON, euro } f
 import SiteIcon from "@/components/site/SiteIcon";
 import Aufklappen from "./Aufklappen";
 import NeuOrt from "./NeuOrt";
+import { NelloBild } from "./NelloFigur";
 import NelloSeide from "./NelloSeide";
 import s from "./streifen.module.css";
 
@@ -31,7 +32,7 @@ export default async function NeuStreifen() {
   const felder: { k: string; titel: string; text: string; bild: ReactNode; link?: [string, string] }[] = [
     { k: "nello", titel: t("site.bt.a.t"), text: t("site.bt.a.p"), link: ["/ki", t("site.bt.a.link")], bild: (
       <div className={`${s.karte} ${s.chat}`}>
-        <header><NelloSeide size={32} /><b>Nello</b></header>
+        <header><NelloBild size={34} /><b>Nello</b><span className={s.stimme}><NelloSeide size={24} /></span></header>
         <p className={s.du}>{t("site.bt.a.q")}</p>
         <div className={s.antwort}><span className={s.tippt}><i /><i /><i /></span><p className={s.er}>{t("site.bt.a.a")}</p></div>
         <small className={s.quelle}>{t("site.av2.ok")}</small>

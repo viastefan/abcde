@@ -50,7 +50,7 @@
 /* Nello als kleines Gespräch: die Frage wird getippt, abgeschickt, Nello überlegt und antwortet aus dem Plan (Stefan, 30.12.2026, 23 Uhr: "als Motion Design, mittig, kleiner"). */
 .chat { box-sizing: border-box; width: 100%; padding: 1.25em; border-radius: 1.5em; display: grid; gap: .75em; }
 .chat p { margin: 0; line-height: 1.4; } .chat header { justify-content: flex-start; gap: .55em; font-size: 1.02em; }
-.chat header canvas { flex: none; }
+.chat header :is(canvas, img) { flex: none; } .stimme { display: flex; margin-left: -.2em; }
 .du { justify-self: end; max-width: 86%; padding: .7em 1em; border-radius: 1.15em 1.15em .35em 1.15em; background: var(--blau); color: #fff; }
 .antwort { display: grid; justify-items: start; } .antwort > * { grid-area: 1 / 1; }
 .er { max-width: 90%; padding: .7em 1em; border-radius: 1.15em 1.15em 1.15em .35em; background: #f3f4f7; color: #26262a; }
@@ -63,13 +63,14 @@
   .feld:has(input:checked) .eingabe b { animation: tippen 10s infinite linear; } .feld:has(input:checked) .eingabe i { animation: senden 10s infinite; }
   .feld:has(input:checked) .du { animation: blase 10s infinite; } .feld:has(input:checked) .tippt { animation: denkt 10s infinite; } .feld:has(input:checked) .tippt i { animation: punkt 1s infinite; }
   .tippt i:nth-child(2) { animation-delay: .15s !important; } .tippt i:nth-child(3) { animation-delay: .3s !important; }
-  .feld:has(input:checked) .er { animation: sagt 10s infinite; } .feld:has(input:checked) .quelle { animation: beleg 10s infinite; }
+  .stimme { opacity: 0; } .feld:has(input:checked) .stimme { animation: stimme 10s infinite; } .feld:has(input:checked) .er { animation: sagt 10s infinite; } .feld:has(input:checked) .quelle { animation: beleg 10s infinite; }
 }
 @keyframes tippen { 0%, 4% { max-width: 0; opacity: 1; } 27%, 30% { max-width: 100%; opacity: 1; } 31%, 100% { max-width: 100%; opacity: 0; } }
 @keyframes senden { 0%, 28%, 34%, 100% { transform: none; } 30.5% { transform: scale(.8); } }
 @keyframes blase { 0%, 31% { opacity: 0; transform: translateY(1.4em) scale(.96); } 37%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
 @keyframes denkt { 0%, 39% { opacity: 0; } 42%, 54% { opacity: 1; } 57%, 100% { opacity: 0; } }
 @keyframes punkt { 0%, 60%, 100% { transform: none; opacity: .5; } 30% { transform: translateY(-.25em); opacity: 1; } }
+@keyframes stimme { 0%, 38% { opacity: 0; transform: scale(.5); } 42%, 78% { opacity: 1; transform: none; } 82%, 100% { opacity: 0; transform: scale(.5); } }
 @keyframes sagt { 0%, 56% { opacity: 0; transform: translateY(.7em); } 62%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
 @keyframes beleg { 0%, 66% { opacity: 0; } 71%, 95% { opacity: 1; } 100% { opacity: 0; } }
 .foto { position: absolute; left: 45%; top: 14px; width: calc(55% - 14px); height: calc(100% - 28px); object-fit: cover; object-position: 50% 30%; border-radius: 14px; }
