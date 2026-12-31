@@ -130,16 +130,18 @@
 
 ## 21:55 (Bild: Website, Karte „Geräte“ mit 3D-Akku-Sauger)
 
-- [ ] **M170** „So auch Geräte in der app darstellen dann mit Bild Scan erkennt das auch automatisch“
+- [x] **M170** „So auch Geräte in der app darstellen dann mit Bild Scan erkennt das auch automatisch“ → Geräte stehen als 3D-Bild in der Liste, beim Anlegen erkennt der Bild-Scan Art und Namen. iPhone, Android, Web.
 
 ## 22:16 (Bild: iPhone, Fenster „Schon fertig?“ beim Beenden)
 
-- [ ] **M171** „Das hier nativ je nach Gerät mittig darstellen richtig so sieht Scheiße altmodisch aus keneblauen buttons mehr“
+- [x] **M171** „Das hier nativ je nach Gerät mittig darstellen richtig so sieht Scheiße altmodisch aus keneblauen buttons mehr“ → Starten und Beenden als Karte in der Mitte, keine blauen Tasten. iPhone, Android, Web.
 
-- [ ] **M172 22:50** (Bild: Blatt „Nachtragen" am iPhone, untere Hälfte umkreist) „Das besser muss aussehen alles hier sieht Kacke aus allg solche eingabefelder besser machen modnerer"
-- [ ] **M173 22:55** (Bild: „Unfall melden" leer am iPhone, geprägtes Zeichen, Text und Zeile „Mit Nello melden" umkreist) „Hier nello direkt irgendwie unter das Icon einbauen oder alle icons raus mal und testen wie es nurmit nello aussieht sowas wie Aufgabe anlegen mittig dann vertikal irgendwie aber ohne Container nur Orbit und Text daneben undbei Klick dann gelangt man in Ansicht dafür nach Ma Plan und Ansicht wie das aussieht"
-- [ ] **M174 23:03** „Mach dann das scroll bewegen das ist geil die Auswahl aber immer mittig und auch eine curve nach außen bei der Auswahl und verblassend nach oben unten"
-- [ ] **M175 23:04** (Bild: Entwurf, Variante C mit geprägtem Koffer rot durchgestrichen) „Das sieht Kacke aus lasss das eingebettet raus den Screen überall nur noch nello nehmen"
-- [ ] **M176 23:07** (Bild: Entwurf mit A, B, C, „Nach dem Tipp") „Aber die anderen sind gut mach die rein Bau das aus mit Logik überall"
-- [ ] **M177 23:09** „Schicht beenden geht immernoch nicht und hat alles nello und sieht Kacke aus"
-- [ ] **M178 23:10** (Bild: Heute, Karte „4:48 Std. gearbeitet", Taste „Noch eine Schicht" umkreist) „Niemals ein Button hier unten noch einfügen. Dann macht noch eine Schicht kein Sinn weil erstens keins Einsatz geplant ist für mich zweitens sowieso um die Uhrzeit heute wahrscheinlich keine Schicht mehr läuft. Wenn ja dann ist sie unter dem Container wie die anderen mit Datum grauer Container Objekt nahmen Uhrzeit"
+- [x] **M172 22:50** (Bild: Blatt „Nachtragen" am iPhone, untere Hälfte umkreist) „Das besser muss aussehen alles hier sieht Kacke aus allg solche eingabefelder besser machen modnerer" → Jede Angabe eine eigene Kachel, Felder ohne Linien, beim Schreiben heben sie sich hell ab. iPhone, Android, Web.
+- [x] **M173 22:55** (Bild: „Unfall melden" leer am iPhone, geprägtes Zeichen, Text und Zeile „Mit Nello melden" umkreist) „Hier nello direkt irgendwie unter das Icon einbauen oder alle icons raus mal und testen wie es nurmit nello aussieht sowas wie Aufgabe anlegen mittig dann vertikal irgendwie aber ohne Container nur Orbit und Text daneben undbei Klick dann gelangt man in Ansicht dafür nach Ma Plan und Ansicht wie das aussieht" → Leere Seiten: nur Nello mit Text daneben, mittig, ohne Container; Tipp öffnet die passende Ansicht. Entwurf gezeigt, dann gebaut (M176).
+- [x] **M174 23:03** „Mach dann das scroll bewegen das ist geil die Auswahl aber immer mittig und auch eine curve nach außen bei der Auswahl und verblassend nach oben unten" → Ab zwei Wegen als Rad um Nello: Auswahl immer in der Mitte, Bogen nach außen, oben und unten blass. iPhone, Android, Web.
+- [x] **M175 23:04** (Bild: Entwurf, Variante C mit geprägtem Koffer rot durchgestrichen) „Das sieht Kacke aus lasss das eingebettet raus den Screen überall nur noch nello nehmen" → Geprägte Zeichen überall raus, im Web auch die Icons in den Seitenköpfen.
+- [x] **M176 23:07** (Bild: Entwurf mit A, B, C, „Nach dem Tipp") „Aber die anderen sind gut mach die rein Bau das aus mit Logik überall" → Varianten A, B und „Nach dem Tipp" in allen Bereichen mit Wegen verbunden.
+- [x] **M177 23:09** „Schicht beenden geht immernoch nicht und hat alles nello und sieht Kacke aus" → Der Grund ist keine Pflicht mehr, „Beenden" beendet beim ersten Tipp. Danach eine ruhige Karte mit gezeichnetem Haken, ohne Nello.
+- [x] **M178 23:10** (Bild: Heute, Karte „4:48 Std. gearbeitet", Taste „Noch eine Schicht" umkreist) „Niemals ein Button hier unten noch einfügen. Dann macht noch eine Schicht kein Sinn weil erstens keins Einsatz geplant ist für mich zweitens sowieso um die Uhrzeit heute wahrscheinlich keine Schicht mehr läuft. Wenn ja dann ist sie unter dem Container wie die anderen mit Datum grauer Container Objekt nahmen Uhrzeit" → Keine Taste mehr unter der fertigen Karte. Der nächste Einsatz steht grau darunter: Datum, Objekt, Uhrzeit. iPhone, Android, Web.
+
+Stand 23:55: alles gebaut und auf `main`, Web-Teile nicht live. Am iPhone sichtbar nach ▶ in Xcode.
