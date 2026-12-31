@@ -169,13 +169,14 @@ struct CalendarNativeView: View {
         }
     }
 
-    /// Beispielsatz mit einem echten Namen und Objekt der Firma.
+    /// Beispielsatz mit einem echten Namen der Firma.
     private var planSentence: String? {
         let me = (state.me?.email ?? "").lowercased()
-        guard let site = state.sites.first?.name else { return nil }
+        guard !state.sites.isEmpty else { return nil }
         let other = members.first { $0.id != me } ?? members.first
         guard let first = other?.displayName.split(separator: " ").first else { return nil }
-        return T("Plane %@ morgen von 8 bis 12 in %@ ein", String(first), site)
+        // Kurz genug für eine Zeile: nach dem Objekt fragt Nello.
+        return T("Plane %@ morgen von 8 bis 12", String(first))
     }
 
     // MARK: Aufbau

@@ -250,7 +250,7 @@ struct DeviceDetailView: View {
             VStack(alignment: .leading, spacing: 28) {
                 if let d = device { content(d) }
                 else if missing { EmptyState(symbol: "wrench.and.screwdriver", title: T("Dieses Gerät gibt es nicht mehr.")) }
-                else if failed { LoadFailed { Task { await load() } }.padding(.top, 80) }
+                else if failed { LoadFailed { Task { await load() } }.midScreen() }
                 else { SkeletonCards(count: 3, height: 130) }
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 60)

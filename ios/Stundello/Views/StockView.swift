@@ -19,7 +19,7 @@ struct StockView: View {
                     EmptyState(symbol: "building.2", title: T("Noch keine Objekte"), text: T("Sobald es ein Objekt gibt, steht hier, was dort vorhanden ist."))
                 }
                 if failed && stock.isEmpty && !names.isEmpty {
-                    LoadFailed { failed = false; Task { await load() } }.padding(.top, 60)
+                    LoadFailed { failed = false; Task { await load() } }.midScreen()
                 } else {
                     ForEach(names, id: \.self) { name in card(name) }
                 }

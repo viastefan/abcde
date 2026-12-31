@@ -196,7 +196,7 @@ struct AgreementSheet: View {
                 if let a = item {
                     if editing { edit(a) } else if signing { pad(a) } else if declining { refuse(a) } else { read(a) }
                 }
-                else if failed { LoadFailed { Task { await load() } }.padding(.top, 80) }
+                else if failed { LoadFailed { Task { await load() } }.midScreen() }
                 else { SkeletonCards(count: 3, height: 140) }
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, Metrics.gripSpace + 12).padding(.bottom, 30)

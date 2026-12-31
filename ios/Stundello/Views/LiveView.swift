@@ -60,7 +60,7 @@ struct LiveView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: 26) {
                 if !alone, loaded || !members.isEmpty, !(failed && members.isEmpty) { LiveHero(members: working, total: all.count, next: later.first, worked: all.reduce(0) { $0 + $1.workedToday() }, names: all.map(\.displayName)) }
-                if failed && members.isEmpty { LoadFailed { Task { await load() } } }
+                if failed && members.isEmpty { LoadFailed { Task { await load() } }.midScreen() }
                 if !onMap.isEmpty { LiveMap(people: onMap, geos: geos) { mapPerson = $0 } }
                 if alone {
                     EmptyState(symbol: "person.2", title: T("Noch niemand im Team"), text: T("Sobald Menschen deiner Firma beitreten, siehst du hier, wer gerade arbeitet."))

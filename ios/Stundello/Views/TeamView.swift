@@ -61,7 +61,7 @@ struct TeamView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 26) {
                     // Solange nichts geladen ist, wird nichts behauptet.
-                    if state.company == nil, failed { LoadFailed { failed = false; Task { await reload() } }.padding(.top, 80) }
+                    if state.company == nil, failed { LoadFailed { failed = false; Task { await reload() } }.midScreen() }
                     else if state.company == nil { SkeletonCards(count: 2, height: 160) }
                     else if members.isEmpty { EmptyState(symbol: "person.2", title: T("Noch niemand im Team"), say: state.lens == .admin ? [T("Lade Anna ins Team ein")] : []) }
                     if !busy.isEmpty { people(T("Arbeitet gerade"), busy, map: state.lens == .admin) }

@@ -42,7 +42,7 @@ struct AnnouncementsView: View {
                         ForEach(over) { card($0).opacity(0.7) }
                     }
                 } else if failed {
-                    LoadFailed { Task { await load() } }.padding(.top, 80)
+                    LoadFailed { Task { await load() } }.midScreen()
                 } else {
                     // Beim Laden nie eine leere Seite: dieselben ruhigen Platzhalter wie in der Chat-Liste.
                     SkeletonCards(count: 3, height: 120)

@@ -27,9 +27,10 @@ struct RegionPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 26) {
                 SetupHead(strong: T("Wo arbeitet ihr?"), soft: T("Danach richten sich Feiertage, Pausen und Regeln."))
-                if !lands.isEmpty, !country.isEmpty { RegionWheel(lands: lands, country: $country, region: $region, choosing: choosing).transition(.opacity) }
                 // Ohne Netz stand hier nur die Überschrift, und eine Wahl, die nicht ankam, fiel niemandem auf (31.12.2026).
+                // Über dem Rad: darunter verschwand der Hinweis in der Einrichtung hinter „Weiter".
                 if let trouble { ErrorBox(text: trouble, key: T("Noch einmal")) { again() }.transition(.opacity) }
+                if !lands.isEmpty, !country.isEmpty { RegionWheel(lands: lands, country: $country, region: $region, choosing: choosing).transition(.opacity) }
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 28).padding(.bottom, 20)
         }

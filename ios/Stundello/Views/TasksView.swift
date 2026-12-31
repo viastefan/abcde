@@ -39,7 +39,7 @@ struct TasksView: View {
                 let none = toReview.isEmpty && today.isEmpty && overdue.isEmpty && upcoming.isEmpty && stillWaiting.isEmpty
                 if none {
                     // Ging das Laden schief, steht das da, nie „Keine Aufgaben".
-                    if state.tasksFailed, state.tasks.isEmpty { LoadFailed { Task { await state.refreshTasks() } }.padding(.top, 60) }
+                    if state.tasksFailed, state.tasks.isEmpty { LoadFailed { Task { await state.refreshTasks() } }.midScreen() }
                     else {
                         // Wer Aufgaben vergibt, liest keinen Satz übers Warten: das Beispiel darunter sagt, wie es geht.
                         EmptyState(symbol: "checklist", title: T("Keine Aufgaben"), text: state.lens == .admin ? nil : T("Sobald dir jemand eine Aufgabe gibt, steht sie hier."),
