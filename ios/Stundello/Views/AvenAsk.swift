@@ -27,6 +27,12 @@ struct AvenAskSheet: View {
     /// Eintritt: die große Iris federt beim Ankommen einmal auf.
     @State private var peak = false
     @State private var talkOpen = false
+    /// Gewählte eigene KI (Stefan, 31.12.2026, 10:54: „der Konnektor, mit dem man chatten kann"); nil = Nello.
+    @State private var via: String?
+    @State private var sentAt: Date?
+    @State private var proof: KiEntry?
+    @ObservedObject private var ki = KiStore.shared
+    @Environment(\.openURL) private var openURL
     @FocusState private var focused: Bool
 
     /// Fertiges Gespräch für den Prüfstand, wird nie gespeichert.
@@ -45,6 +51,9 @@ struct AvenAskSheet: View {
         var intro: String? = nil
         /// Wo Nello nachgesehen hat (nur gelesen).
         var saw: [String]? = nil
+        /// Ging über die eigene KI: ihr Kürzel. Und was sie in Stundello eingetragen hat.
+        var via: String? = nil
+        var done: KiEntry? = nil
     }
 
     struct Step: Equatable { let label: String; let warnings: [String]; var tool: String? = nil }
@@ -200,6 +209,9 @@ struct AvenAskSheet: View {
         .onChange(of: picks) { _, p in if !p.isEmpty { Task { await addPhotos(p) } } }
         .notice($state.notice)
         .onDisappear { job?.cancel() }
+        .task(id: state.livePulse) { await ki.load(state); backFromKi() }
+        .onChange(of: ki.linked) { _, l in if let v = via, !l.contains(v) { via = nil } }
+        .sheet(item: $proof) { KiProofSheet(entry: $0).environmentObject(state).schiftaSheet() }
         .photosPicker(isPresented: $choosingPhotos, selection: $picks, maxSelectionCount: max(1, Self.most - images.count), matching: .images)
         .fileImporter(isPresented: $choosingFile, allowedContentTypes: Self.fileTypes, allowsMultipleSelection: true) { result in
             switch result {
@@ -404,6 +416,7 @@ struct AvenAskSheet: View {
                 Text(left == 0 ? T("Für heute sind alle Fragen aufgebraucht.") : T("Heute noch %d Fragen frei", left))
                     .font(Typo.small).foregroundStyle(Palette.soft).padding(.horizontal, 8)
             }
+            if state.lens != .client, focused || via != nil || messages.isEmpty { KiSwitch(via: $via) }
             VStack(alignment: .leading, spacing: 10) {
                 if !images.isEmpty {
                     if isLead {
@@ -443,7 +456,7 @@ struct AvenAskSheet: View {
                     .disabled(images.count >= Self.most || thinking)
                     .accessibilityLabel(T("Foto oder Datei anhängen"))
                     }
-                    TextField(T("Frag Nello …"), text: $input, axis: .vertical).lineLimit(1...5).focused($focused)
+                    TextField(KiBrand.of(via).map { T("Frag %@ …", $0.name) } ?? T("Frag Nello …"), text: $input, axis: .vertical).lineLimit(1...5).focused($focused)
                         .font(.pt(18, .medium)).frame(minHeight: 42).padding(.leading, state.lens == .client ? 12 : 0)
                     Button { if thinking { stop() } else if canSend { send(input) } else if state.lens == .client { focused = true } else { focused = false; talkOpen = true } } label: {
                         Image(systemName: thinking ? "stop.fill" : canSend || state.lens == .client ? "arrow.up" : "waveform")
@@ -475,6 +488,12 @@ struct AvenAskSheet: View {
         return HStack {
             if mine { Spacer(minLength: 40) }
             VStack(alignment: .leading, spacing: 10) {
+                if let e = m.done {
+                    Button { Haptics.tap(); proof = e } label: { KiRow(entry: e).padding(6).cardGround(22) }.buttonStyle(PressStyle())
+                }
+                if let v = m.via, let b = KiBrand.of(v) {
+                    HStack(spacing: 6) { Image(b.image).renderingMode(.template).resizable().scaledToFit().frame(width: 14, height: 14); Text(T("An %@", b.name)).font(.pt(14, .semibold)) }.opacity(0.85)
+                }
                 if m.photos > 0 {
                     Label(m.photos == 1 ? T("1 Anhang") : T("%d Anhänge", m.photos), systemImage: "paperclip").font(Typo.small)
                 }
@@ -487,7 +506,7 @@ struct AvenAskSheet: View {
                 }
                 if let c = m.show { NelloCard(show: c).padding(.top, 2) }
                 if let steps = m.saw, !steps.isEmpty { NelloLooked(steps: steps) }
-                if !mine, m.retry == nil, m.id == messages.last?.id, !thinking, pending == nil, let q = messages.dropLast().last, q.role == "user" {
+                if !mine, m.done == nil, m.retry == nil, m.id == messages.last?.id, !thinking, pending == nil, let q = messages.dropLast().last, q.role == "user" {
                     NelloAnswerBar(question: q.text, answer: m.text, again: q.photos == 0 ? { send(q.text) } : nil)
                 }
                 if let q = m.retry {
@@ -627,6 +646,7 @@ struct AvenAskSheet: View {
             confirm(p, ok: ok)
             return
         }
+        if let b = KiBrand.of(via), images.isEmpty { sendTo(b, text); return }
         if text.isEmpty { text = T("Was steht darin?") }
         let history = messages.filter { $0.retry == nil && !$0.text.isEmpty }.suffix(12).map { ["role": $0.role, "text": $0.text] }
         var body: [String: Any] = ["text": text, "history": history]
@@ -680,6 +700,26 @@ struct AvenAskSheet: View {
                 if let local { say(local) } else { say(state.handle(error), retry: text) }
             }
         }
+    }
+
+    /// Der Satz geht an die eigene KI. Was sie über den Konnektor einträgt, kommt beim Zurückkehren hierher zurück.
+    private func sendTo(_ b: KiBrand, _ text: String) {
+        withAnimation(.schifta) { messages.append(Msg(role: "user", text: text, via: b.key)) }
+        input = ""; sentAt = Date(); focused = false
+        Haptics.firm()
+        let ask = T("Mit Stundello: %@", text)
+        if !b.takesText { UIPasteboard.general.string = ask; state.notice = T("Kopiert. In %@ einfügen.", b.name) }
+        Task { try? await Task.sleep(for: .milliseconds(b.takesText ? 350 : 900)); if let u = b.open(with: ask) { openURL(u) } }
+    }
+
+    private func backFromKi() {
+        guard let since = sentAt else { return }
+        let known = Set(messages.compactMap { $0.done?.id })
+        let new = ki.entries.filter { ($0.at ?? .distantPast) > since && !known.contains($0.id) }.sorted { ($0.at ?? .distantPast) < ($1.at ?? .distantPast) }
+        guard !new.isEmpty else { return }
+        for e in new { withAnimation(.schifta) { messages.append(Msg(role: "assistant", text: "", done: e)) } }
+        Haptics.notify(.success)
+        Task { await state.refreshAll() }
     }
 
     private func confirm(_ p: Pending, ok: Bool) {

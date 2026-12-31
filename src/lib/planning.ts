@@ -98,7 +98,7 @@ export function conflictWarnings(opts: {
 /** Einsatz auf einen anderen Mitarbeiter übertragen (Datei wandert mit). */
 export async function moveEntry(entry: ScheduleEntry, toEmail: string, coverFrom?: string): Promise<ScheduleEntry> {
   // coverFrom: Name der Person, für die eingesprungen wird (Belohnung beim Schichtende).
-  const moved: ScheduleEntry = { ...entry, userEmail: toEmail.toLowerCase(), swapOffer: undefined, ...(coverFrom ? { coverFrom } : {}) };
+  const moved: ScheduleEntry = { ...entry, userEmail: toEmail.toLowerCase(), swapOffer: undefined, ...(coverFrom ? { coverFrom, coverAt: new Date().toISOString() } : {}) };
   await deleteJson(schedulePath(entry.userEmail, entry.id));
   await putJson(schedulePath(toEmail, moved.id), moved);
   return moved;

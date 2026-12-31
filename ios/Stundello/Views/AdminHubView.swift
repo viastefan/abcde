@@ -128,6 +128,8 @@ struct SegmentBar: View {
         NativeSegments(titles: titles, at: $at)
             .frame(height: Self.height)
             .frame(maxWidth: .infinity)
+            // Hauchzarter kühler Grund statt des grauen von iOS (im Bild vom 31.12.2026 war er noch deutlich grau).
+            .background(Color(light: 0xE9EDF4, dark: 0x1D2025), in: Capsule())
     }
 }
 
@@ -137,12 +139,20 @@ private struct NativeSegments: UIViewRepresentable {
 
     func makeCoordinator() -> Hand { Hand(self) }
 
+    /// Nach jedem Umbruch blendet iOS seinen Grund neu ein, deshalb wird er dort wieder weggenommen.
+    final class Bare: UISegmentedControl {
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            for v in subviews where type(of: v) == UIImageView.self { v.alpha = 0 }
+        }
+    }
+
     func makeUIView(context: Context) -> UISegmentedControl {
-        let c = UISegmentedControl(items: titles)
+        let c = Bare(items: titles)
         c.selectedSegmentIndex = min(max(at, 0), max(0, titles.count - 1))
         // Weiß im Hellen, helles Grau auf dunklem Grund im Dunkeln. Der Grund darunter bleibt hauchzart.
         c.selectedSegmentTintColor = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.30, alpha: 1) : .white }
-        c.backgroundColor = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.08) : UIColor(white: 0, alpha: 0.05) }
+        c.backgroundColor = .clear
         let font = UIFont.systemFont(ofSize: 14, weight: .semibold)
         c.setTitleTextAttributes([.font: font, .foregroundColor: UIColor(Palette.soft)], for: .normal)
         c.setTitleTextAttributes([.font: font, .foregroundColor: UIColor(Palette.ink)], for: .selected)
@@ -172,6 +182,8 @@ private struct NativeSegments: UIViewRepresentable {
 
     /// Lange Wörter (Polnisch, Russisch) werden kleiner statt abgeschnitten.
     private func shrink(_ c: UISegmentedControl, _ i: Int) {
+        // Der graue Grund von iOS sind schlichte Bilder hinter den Teilen; Schrift und Glas-Scheibe liegen in eigenen Klassen.
+        for v in c.subviews where type(of: v) == UIImageView.self { v.alpha = 0 }
         for v in c.subviews { for l in v.subviews { if let l = l as? UILabel { l.adjustsFontSizeToFitWidth = true; l.minimumScaleFactor = 0.78 } } }
     }
 

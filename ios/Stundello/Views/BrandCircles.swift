@@ -8,25 +8,23 @@ struct BrandCircles: View {
     var size: CGFloat = 54
     /// Farbe der Karte darunter, trennt die Kreise voneinander.
     var ground: Color = Palette.surface
+    /// Verbundene KIs sind farbig, alle anderen blass (Stefan, 31.12.2026, 10:54).
+    @ObservedObject private var store = KiStore.shared
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var shown = false
 
     /// Gleich große Kreise, die sich wie Profilbilder überlappen, jeder mit einem Rand in der Farbe der Karte (Stefan, 26.12.2026, 11:08
     /// „aneinander gereiht" und 12:13 „alle anreihen").
     private static let plate = Color(light: 0xF0F0F0, dark: 0x22252A)
-    private static let brands = ["claude", "openai", "gemini", "meta", "cursor"]
-    /// Diese Logos sind schwarz und nehmen deshalb die Schriftfarbe an.
-    private static let black: Set<String> = ["openai", "cursor"]
+    private static let brands = ["claude", "chatgpt", "gemini", "muse", "cursor"]
 
     var body: some View {
         HStack(spacing: -size * 0.24) {
             ForEach(Array(Self.brands.enumerated()), id: \.offset) { i, id in
                 circle(i) {
                     Circle().fill(Self.plate)
-                        .overlay {
-                            Image("brand-\(id)").renderingMode(Self.black.contains(id) ? .template : .original).resizable().scaledToFit()
-                                .foregroundStyle(Palette.ink).frame(width: size * 0.5, height: size * 0.5)
-                        }
+                        .overlay { KiLogo(key: id, size: size * 0.5, on: store.linked.contains(id)) }
+                        .overlay(alignment: .bottomTrailing) { if store.linked.contains(id) { LiveDot(size: size * 0.24).padding(2).background(ground, in: Circle()) } }
                 }
             }
             circle(Self.brands.count) {

@@ -24,18 +24,9 @@ struct ConnectorsNativeView: View {
         let masterPromptVersion: String?
     }
     private struct Created: Decodable { let token: String?; let error: String? }
-    private struct Activity: Decodable, Identifiable {
-        let id: String
-        let client: String?
-        let title: String
-        let text: String?
-        let status: String?
-        let updatedAt: String?
-    }
-    private struct ActivityResponse: Decodable { let items: [Activity]? }
 
     @State private var data: Data?
-    @State private var activity: [Activity] = []
+    @State private var proof: KiEntry?
     @State private var newLabel = ""
     @State private var freshToken: String?
     @State private var byokKey = ""
@@ -45,6 +36,10 @@ struct ConnectorsNativeView: View {
     @State private var busy = false
     @State private var revoking: TokenInfo?
     @State private var dropKey = false
+    @ObservedObject private var ki = KiStore.shared
+    @State private var waiting: Task<Void, Never>?
+    /// Planen, Aufgaben und Nachrichten über die KI gibt es ab Plus (lib/ai/plan.ts). Das steht hier, bevor jemand es dort vergeblich versucht.
+    private var readsOnly: Bool { state.lens == .admin && (state.company?.company?.tarif ?? "free") == "free" }
 
     private var aiModeText: String {
         switch data?.aiMode {
@@ -70,8 +65,10 @@ struct ConnectorsNativeView: View {
         }
         .pageBackground()
         .headBack()
-        .task { await load() }
+        .task(id: state.livePulse) { await load() }
         .refreshable { await load() }
+        .animation(.schifta, value: ki.linked)
+        .onDisappear { waiting?.cancel() }
         .sheet(item: $open) { f in
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
@@ -113,11 +110,7 @@ struct ConnectorsNativeView: View {
                 Text(T("Danach plant, trägt ein und antwortet sie mit euren echten Daten.")).font(.pt(17, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
             }
             VStack(spacing: 10) {
-                HStack(spacing: 10) {
-                    client("Claude", "brand-claude", "https://claude.ai/settings/connectors")
-                    client("ChatGPT", "brand-openai", "https://chatgpt.com/#settings/Connectors")
-                    client("Gemini", "brand-gemini", "https://gemini.google.com/")
-                }
+                KiTiles { connect($0) }
                 Button { if let u = data?.mcpUrl { Haptics.notify(.success); copy(u, key: "url") } } label: {
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 1) {
@@ -132,11 +125,18 @@ struct ConnectorsNativeView: View {
                 }
                 .buttonStyle(PressStyle()).disabled(data?.mcpUrl == nil)
             }
-            VStack(alignment: .leading, spacing: 14) {
+            if readsOnly {
+                VStack(alignment: .leading, spacing: 8) {
+                    StateTag(text: T("Im Tarif Free nur lesen"), tone: .yellow)
+                    Text(T("Deine KI beantwortet Fragen zu Team, Plan und Aufgaben. Eintragen und planen kann sie ab Plus.")).font(.pt(15, .medium)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(16).frame(maxWidth: .infinity, alignment: .leading).background(TagTone.yellow.wash, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            }
+            if ki.linked.isEmpty { VStack(alignment: .leading, spacing: 14) {
                 step(1, T("Tippe oben auf deine KI. Die Adresse ist dann schon kopiert."))
                 step(2, T("Füge sie dort als Konnektor ein."))
                 step(3, T("Melde dich bei Stundello an und erlaube den Zugriff."))
-            }
+            } }
         }
     }
 
@@ -148,21 +148,16 @@ struct ConnectorsNativeView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func client(_ title: String, _ brand: String, _ url: String) -> some View {
-        Button {
-            Haptics.notify(.success)
-            if let u = data?.mcpUrl { copy(u, key: "url"); state.notice = T("Adresse kopiert") }
-            // Einen Moment warten, damit man sieht, dass kopiert wurde.
-            Task { try? await Task.sleep(for: .milliseconds(650)); if let u = URL(string: url) { openURL(u) } }
-        } label: {
-            VStack(spacing: 10) {
-                // Das schwarze ChatGPT-Zeichen nimmt die Schriftfarbe an, sonst verschwindet es im Dunkeln (Stefan, 28.12.2026, 10:01).
-                Image(brand).renderingMode(brand == "brand-openai" ? .template : .original).resizable().scaledToFit().foregroundStyle(Palette.ink).frame(width: 34, height: 34)
-                Text(title).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
-            }
-            .frame(maxWidth: .infinity, minHeight: 104).cardGround(24).contentShape(Rectangle())
-        }
-        .buttonStyle(PressStyle()).accessibilityLabel(title + ", " + T("Öffnen"))
+    /// Adresse kopieren, die richtige Seite öffnen, und beim Zurückkommen ist das Zeichen farbig.
+    private func connect(_ b: KiBrand) {
+        let on = ki.linked.contains(b.key)
+        if on { Haptics.tap(); if let u = URL(string: b.chat) { openURL(u) }; return }
+        Haptics.notify(.success)
+        if let u = data?.mcpUrl { copy(u, key: "url"); state.notice = T("Adresse kopiert") }
+        waiting?.cancel()
+        waiting = Task { await ki.watch(b.key, state) }
+        // Einen Moment warten, damit man sieht, dass kopiert wurde.
+        Task { try? await Task.sleep(for: .milliseconds(650)); if let u = URL(string: b.setup) { openURL(u) } }
     }
 
     // MARK: Bei Bedarf
@@ -183,7 +178,7 @@ struct ConnectorsNativeView: View {
                 SunkTile(title: T("Eigener Schlüssel"), icon: "einstellungen", tone: Spark.blue, sub: aiModeText) { open = .key }
             }
             UnevenPair(wide: 1, height: 112) {
-                SunkTile(title: T("Zuletzt gemacht"), icon: "uhr", tone: Spark.pink, sub: activity.first?.title ?? T("Noch keine Meldungen.")) { open = .done }
+                SunkTile(title: T("Zuletzt gemacht"), icon: "uhr", tone: Spark.pink, sub: ki.entries.first.map { $0.did + ": " + $0.line } ?? T("Noch keine Meldungen.")) { open = .done }
             }
         }
     }
@@ -315,30 +310,18 @@ struct ConnectorsNativeView: View {
     }
 
     private var activityBody: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            if activity.isEmpty {
-                Text(T("Noch keine Meldungen.")).font(Typo.body).foregroundStyle(Palette.soft)
-            }
-            ForEach(activity.prefix(15)) { item in
-                HStack(alignment: .top, spacing: 12) {
-                    Circle().fill(item.status == "fehler" ? Palette.danger : (item.status == "laeuft" ? Palette.sun : Palette.live))
-                        .frame(width: 10, height: 10).padding(.top, 7)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(item.title).font(Typo.strong).foregroundStyle(Palette.ink)
-                        if let text = item.text, !text.isEmpty { Text(text).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(3) }
-                        Text([item.client, item.updatedAt.map { Fmt.stamp(iso: $0) }].compactMap { $0 }.joined(separator: " · "))
-                            .font(Typo.small).foregroundStyle(Palette.faint)
-                    }
-                }
-            }
+        VStack(alignment: .leading, spacing: 4) {
+            if ki.entries.isEmpty { Text(T("Noch keine Meldungen.")).font(Typo.body).foregroundStyle(Palette.soft) }
+            ForEach(ki.entries.prefix(30)) { e in Button { Haptics.tap(); proof = e } label: { KiRow(entry: e, day: true) }.buttonStyle(PressStyle()) }
         }
+        .sheet(item: $proof) { KiProofSheet(entry: $0).environmentObject(state).schiftaSheet() }
     }
 
     // MARK: Laden und Aktionen
 
     private func load() async {
         if let res: Data = try? await state.api.get("api/connectors") { data = res }
-        if let res: ActivityResponse = try? await state.api.get("api/connectors/activity") { activity = res.items ?? [] }
+        await ki.load(state)
     }
 
     private func post(_ body: [String: Any]) async -> Created? {

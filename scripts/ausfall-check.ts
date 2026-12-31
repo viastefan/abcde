@@ -35,6 +35,8 @@ check(run("12:00", { rec: { decision: "unentschuldigt" }, shifts: [{ startAt: is
 check(run("09:00", { d: "2027-01-01" })?.state === "fehlt", "am nächsten Tag immer noch rot");
 check(started(entry({ startTime: "22:00", endTime: "06:00" }), [{ startAt: iso("22:05") }], at("23:00")), "Nachtschicht über Mitternacht");
 check(run("22:30", { e: entry({ startTime: "22:00", endTime: "06:00" }) })?.lateMin === 30, "Nachtschicht: 30 Minuten zu spät");
+check(run("10:47", { e: entry({ coverAt: iso("10:40") }) }) === null && run("11:15", { e: entry({ coverAt: iso("10:40") }) })?.state === "wartet" && run("11:31", { e: entry({ coverAt: iso("10:40") }) })?.state === "fehlt", "spät eingesprungen: erst der Weg, dann läuft die Zeit");
+check(run("08:21", { e: entry({ coverAt: iso("06:00") }) })?.state === "fehlt", "früh eingesprungen: es zählt der Beginn");
 const rec = { id: "e2", companyId: "c", email: "v", name: "V", date: day, startTime: "06:00", site: "Praxis" };
 check(fromRecord({ ...rec, art: "absage", status: "genehmigt" }).state === "angesagt" && fromRecord({ ...rec, art: "ohne", decision: "ersatz", toName: "Anna" }).state === "fehlt", "Beleg ohne Einsatz: Absage gelb, Ersatz nach Fehlen rot");
 const sorted = sortAusfall([run("10:47", { abs: [absence({})] })!, run("10:47", { rec: { decision: "unentschuldigt" } })!, run("10:47")!]);

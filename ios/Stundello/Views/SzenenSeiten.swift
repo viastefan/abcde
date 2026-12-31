@@ -92,6 +92,9 @@ enum SzenenSeiten {
             ForEach(["free", "team", "ultra"], id: \.self) { t in IdentityCard(name: "Lena Hofer", role: T("Leitung"), company: "Glanzwerk Landshut", tarif: t) {} }
             HStack(spacing: 8) { ForEach(["free", "team", "ultra"], id: \.self) { TarifTag(tarif: $0) } }
         }.padding(20) }.pageBackground()
+        // KI verbunden: was sie heute eingetragen hat, Nachweis, Nello mit Wahl der KI.
+        case 99: ScrollView { VStack(alignment: .leading, spacing: 26) { KiToday(); BrandCircles(size: 46); KiTiles { _ in } }.padding(20) }.pageBackground()
+        case 100: Blatt { KiNachweis() }
         case 92:
             // Der kunstvolle Code groß auf Weiß: so lässt er sich aus dem Bild heraus prüfen.
             VStack(spacing: 24) {
@@ -129,6 +132,12 @@ enum SzenenSeiten {
         @ViewBuilder let inhalt: () -> C
         @State private var offen = false
         var body: some View { WelcomeView().sheet(isPresented: $offen) { inhalt() }.onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { offen = true } } }
+    }
+
+    private struct KiNachweis: View {
+        @EnvironmentObject private var state: AppState
+        @ObservedObject private var ki = KiStore.shared
+        var body: some View { Group { if let e = ki.entries.first { KiProofSheet(entry: e) } else { Color.clear } }.task { await ki.load(state) }.schiftaSheet() }
     }
 
     /// Rot (jemand fehlt) oder gelb (jemand hat abgesagt), erst wenn die Beispieldaten da sind.
@@ -330,8 +339,13 @@ enum SzenenSeiten {
             alles["done"] = ["k1"]
             alles["articles"] = [[String: Any]]()
             return alles
-        case "api/connectors": return ["mcpUrl": "https://www.stundello.de/api/mcp", "aiMode": "regeln", "masterPrompt": "Du arbeitest mit Stundello.", "tokens": [["id": "1", "label": "Claude", "active": true]]] as [String: Any]
-        case "api/connectors/activity": return ["items": [["id": "1", "title": "Einsatz für Montag geplant", "status": "fertig", "client": "Claude", "updatedAt": iso(-60)]]]
+        case "api/connectors": return ["mcpUrl": "https://stundello.com/api/mcp", "aiMode": "regeln", "masterPrompt": "Du arbeitest mit Stundello.", "tokens": [["id": "1", "label": "Claude", "active": true]]] as [String: Any]
+        case "api/connectors/activity":
+            let plan: [String: Any] = ["id": "1", "kind": "aktion", "clientKey": "claude", "client": "Claude", "tool": "schifta_schedule_create", "title": "Einsatz angelegt", "status": "abgeschlossen", "createdAt": iso(-14), "updatedAt": iso(-14), "proof": ["no": 218, "sum": "9f3ac1b7e204"],
+                                       "ref": ["type": "shift", "id": "10", "email": "anna@beispiel.de", "name": "Anna Berger", "date": tag(1), "startTime": "08:00", "endTime": "12:00", "place": "Praxis Dr. Sommer", "told": true] as [String: Any]]
+            let aufgabe: [String: Any] = ["id": "2", "kind": "aktion", "clientKey": "chatgpt", "client": "ChatGPT", "tool": "schifta_task_create", "title": "Aufgabe angelegt", "status": "abgeschlossen", "createdAt": iso(-52), "updatedAt": iso(-52),
+                                          "ref": ["type": "task", "id": "t9", "email": "lena@beispiel.de", "name": "Lena Hofer", "date": tag(0), "place": "Fenster im Wartezimmer"] as [String: Any]]
+            return ["items": [plan, aufgabe], "connections": [["id": "1", "label": "Claude", "client": "Claude", "key": "claude", "mine": true, "lastUsedAt": iso(-14)] as [String: Any], ["id": "2", "label": "ChatGPT", "client": "ChatGPT", "key": "chatgpt", "mine": true, "lastUsedAt": iso(-52)] as [String: Any]]] as [String: Any]
         case "api/connectors/wishes": return ["wishes": [], "own": "sofort", "company": "sofort", "lead": true] as [String: Any]
         case "api/chat":
             return ["conversations": [["person": ["name": "Anna Berger", "email": "anna@beispiel.de"], "unread": 2, "lastMessage": ["body": "Bin gleich fertig, Schlüssel liegt im Kasten.", "createdAt": iso(-12), "fromEmail": "anna@beispiel.de"]] as [String: Any],

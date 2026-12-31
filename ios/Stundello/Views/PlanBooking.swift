@@ -149,7 +149,8 @@ struct PlanBookSheet: View {
             .padding(18).frame(maxWidth: .infinity, alignment: .leading)
             .background { PlanGround(tarif: id) }
             .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-            .opacity(on ? 1 : 0.62).scaleEffect(on ? 1 : 0.965)
+            // Beide behalten ihre volle Farbe: verblasst war Weiß auf Ultra nicht mehr zu lesen.
+            .scaleEffect(on ? 1 : 0.965)
             .shadow(color: Palette.startKey.opacity(on ? 0.22 : 0), radius: 16, y: 8)
             .contentShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         }
