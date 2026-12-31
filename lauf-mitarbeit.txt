@@ -1,0 +1,8 @@
+
+de.schifta.app.KlickTest:.
+
+Time: 1,129.311
+
+OK (1 test)
+
+

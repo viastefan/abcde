@@ -1,0 +1,149 @@
+Rolle mitarbeit: 140 Tasten angetippt, 62 Bildschirme, 5 Auffälligkeiten
+
+FEHLT |  | Reiter Heute nicht gefunden | Bild mitarbeit-000
+VERLÄSST DIE APP | Plan › Dezember 2026, Ansicht, Dezember 2026 › Liste, Ausgewählt › Büro am Stadtpark, 21:00 – 23:00, 2 Std., Büroreinigung, Konferenzraum zuerst, dort ist um 18 Uhr ein Termin › Route | com.google.android.apps.maps | Bild mitarbeit-016
+VERLÄSST DIE APP | Plan › Dezember 2026, Ansicht, Dezember 2026 › Liste, Ausgewählt › Praxis Dr. Sommer, 06:00 – 09:30, 3:30 Std., Unterhaltsreinigung, Schlüssel liegt beim Empfang › Route | com.google.android.apps.maps | Bild mitarbeit-020
+VERLÄSST DIE APP | Plan › Dezember 2026, Ansicht, Dezember 2026 › Liste, Ausgewählt › Kita Sonnenhof, 14:00 – 16:00, 2 Std., Treppenhaus, Mit Lena › Route | com.google.android.apps.maps | Bild mitarbeit-022
+VERLÄSST DIE APP | Plan › Praxis Dr. Sommer, 06:00 – 09:30, 3:30 Std., Unterhaltsreinigung, Schlüssel liegt beim Empfang › Route | com.google.android.apps.maps | Bild mitarbeit-024
+
+Angetippt:
+Aufgaben/Alles abhaken und abgeben
+Aufgaben/Alles abhaken und abgeben/Abgeben
+Aufgaben/Alles abhaken und abgeben/Abgeben/Abgabe zurückholen
+Aufgaben/Alles abhaken und abgeben/Abgeben/Abgabe zurückholen/Abgabe zurückholen
+Aufgaben/Alles abhaken und abgeben/Abgeben/Behandlungsraum 
+Aufgaben/Alles abhaken und abgeben/Abgeben/Behandlungsräume wischen + desinfizieren, Praxis Dr. Sommer, Wartet auf Abnahme, Zuklappen
+Aufgaben/Alles abhaken und abgeben/Abgeben/Behandlungsräume wischen + desinfizieren, Praxis Dr. Sommer, Wartet auf Abnahme, Zuklappen/Behandlungsräume wischen + desinfizieren, Praxis Dr. Sommer, Wartet auf Abnahme, Aufklappen
+Aufgaben/Behandlungsraum 
+Aufgaben/Behandlungsraum , Priorität A, Behandlungsraum 
+Aufgaben/Behandlungsräume wischen + desinfizieren, Praxis Dr. Sommer,  von  erledigt, Aufklappen
+Aufgaben/Behandlungsräume wischen + desinfizieren, Praxis Dr. Sommer,  von  erledigt, Priorität A, Behandlungsraum , Aufklappe
+Aufgaben/Behandlungsräume wischen + desinfizieren, Praxis Dr. Sommer,  von  erledigt, Priorität A, Behandlungsraum , Zuklappen
+Aufgaben/Behandlungsräume wischen + desinfizieren, Praxis Dr. Sommer,  von  erledigt, Zuklappen
+Aufgaben/Behandlungsräume wischen + desinfizieren, Praxis Dr. Sommer, 0 von 2 erledigt, Priorität A, Behandlungsraum 1, Zuklappen/Behandlungsräume wischen + desinfizieren, Praxis Dr. Sommer,  von  erledigt, Priorität A, Behandlungsraum , Aufklappe
+Aufgaben/Behandlungsräume wischen + desinfizieren, Praxis Dr. Sommer, 0 von 2 erledigt, Priorität A, Behandlungsraum 1, Zuklappen/Behandlungsräume wischen + desinfizieren, Praxis Dr. Sommer, 0 von 2 erledigt, Priorität A, Behandlungsraum 1, Aufklappe/Behandlungsräume wischen + desinfizieren, Praxis Dr. Sommer,  von  erledigt, Priorität A, Behandlungsraum , Zuklappen
+Aufgaben/Behandlungsräume wischen + desinfizieren, Praxis Dr. Sommer, 0 von 2 erledigt, Priorität A, Behandlungsraum 1, Zuklappen/Wartezimmer + Empfang reinigen, Praxis Dr. Sommer,  von  erledigt, Priorität C, Empfang, Zuklappen
+Aufgaben/Behandlungsräume wischen + desinfizieren, Praxis Dr. Sommer, 0 von 2 erledigt, Priorität A, Behandlungsraum 1, Zuklappen/Wartezimmer + Empfang reinigen, Praxis Dr. Sommer, 1 von 3 erledigt, Priorität C, Empfang, Zuklappen/Behandlungsräume wischen + desinfizieren, Praxis Dr. Sommer,  von  erledigt, Priorität A, Behandlungsraum , Aufklappe
+Aufgaben/Behandlungsräume wischen + desinfizieren, Praxis Dr. Sommer, 2 von 2 erledigt, Aufklappen/Behandlungsraum 
+Aufgaben/Behandlungsräume wischen + desinfizieren, Praxis Dr. Sommer, 2 von 2 erledigt, Aufklappen/Behandlungsräume wischen + desinfizieren, Praxis Dr. Sommer,  von  erledigt, Aufklappen
+Aufgaben/Behandlungsräume wischen + desinfizieren, Praxis Dr. Sommer, 2 von 2 erledigt, Aufklappen/Behandlungsräume wischen + desinfizieren, Praxis Dr. Sommer,  von  erledigt, Zuklappen
+Aufgaben/Wartezimmer + Empfang reinigen, Praxis Dr. Sommer,  von  erledigt, Priorität C, Empfang, Aufklappen
+Aufgaben/Wartezimmer + Empfang reinigen, Praxis Dr. Sommer,  von  erledigt, Priorität C, Empfang, Zuklappen
+Chat/Büro am Stadtpark, Noch keine Nachricht
+Chat/Büro am Stadtpark, Noch keine Nachricht/Anhängen
+Chat/Büro am Stadtpark, Noch keine Nachricht/Nachricht
+Chat/Büro am Stadtpark, Noch keine Nachricht/Sprachnachricht aufnehmen
+Chat/Büro am Stadtpark, Noch keine Nachricht/Sprachnachricht aufnehmen/Aufnahme verwerfen
+Chat/Büro am Stadtpark, Noch keine Nachricht/Sprachnachricht aufnehmen/Senden
+Chat/Büro am Stadtpark, Noch keine Nachricht/Sprachnachricht aufnehmen/Senden/Anhängen
+Chat/Büro am Stadtpark, Noch keine Nachricht/Sprachnachricht aufnehmen/Senden/Nachricht
+Chat/Büro am Stadtpark, Noch keine Nachricht/Sprachnachricht aufnehmen/Senden/Sprachnachricht aufnehmen
+Chat/Büro am Stadtpark, Noch keine Nachricht/Sprachnachricht aufnehmen/Senden/Sprachnachricht, :
+Chat/Büro am Stadtpark, 🎤 Sprachnachricht, :
+Chat/Demo Reinigung GmbH, Noch keine Nachricht
+Chat/Demo Reinigung GmbH, Noch keine Nachricht/Anhängen
+Chat/Demo Reinigung GmbH, Noch keine Nachricht/Einverstanden
+Chat/Demo Reinigung GmbH, Noch keine Nachricht/Einverstanden/Anhängen
+Chat/Demo Reinigung GmbH, Noch keine Nachricht/Einverstanden/Anhängen/Tabelle schließen
+Chat/Demo Reinigung GmbH, Noch keine Nachricht/Einverstanden/Nachricht
+Chat/Demo Reinigung GmbH, Noch keine Nachricht/Einverstanden/Sprachnachricht aufnehmen
+Chat/Demo Reinigung GmbH, Noch keine Nachricht/Einverstanden/Sprachnachricht aufnehmen/Aufnahme verwerfen
+Chat/Demo Reinigung GmbH, Noch keine Nachricht/Nachricht
+Chat/Demo Reinigung GmbH, Noch keine Nachricht/Sprachnachricht aufnehmen
+Chat/Kita Sonnenhof, Noch keine Nachricht
+Chat/Kita Sonnenhof, Noch keine Nachricht/Anhängen
+Chat/Kita Sonnenhof, Noch keine Nachricht/Nachricht
+Chat/Kita Sonnenhof, Noch keine Nachricht/Sprachnachricht aufnehmen
+Chat/Kita Sonnenhof, Noch keine Nachricht/Sprachnachricht aufnehmen/Aufnahme verwerfen
+Chat/Praxis Dr. Sommer, Noch keine Nachricht
+Chat/Praxis Dr. Sommer, Noch keine Nachricht/Anhängen
+Chat/Praxis Dr. Sommer, Noch keine Nachricht/Nachricht
+Chat/Praxis Dr. Sommer, Noch keine Nachricht/Sprachnachricht aufnehmen
+Chat/Praxis Dr. Sommer, Noch keine Nachricht/Sprachnachricht aufnehmen/Aufnahme verwerfen
+Chat/Praxis Dr. Sommer, Noch keine Nachricht/Sprachnachricht aufnehmen/Senden
+Chat/Praxis Dr. Sommer, Noch keine Nachricht/Sprachnachricht aufnehmen/Senden/Anhängen
+Chat/Praxis Dr. Sommer, 🎤 Sprachnachricht, 19:13/Anhängen
+Chat/Praxis Dr. Sommer, 🎤 Sprachnachricht, 19:13/Nachricht
+Chat/Praxis Dr. Sommer, 🎤 Sprachnachricht, 19:13/Sprachnachricht aufnehmen
+Chat/Praxis Dr. Sommer, 🎤 Sprachnachricht, 19:13/Sprachnachricht aufnehmen/Aufnahme verwerfen
+Chat/Praxis Dr. Sommer, 🎤 Sprachnachricht, 19:13/Sprachnachricht aufnehmen/Senden
+Chat/Praxis Dr. Sommer, 🎤 Sprachnachricht, 19:13/Sprachnachricht aufnehmen/Senden/Anhängen
+Chat/Praxis Dr. Sommer, 🎤 Sprachnachricht, 19:13/Sprachnachricht aufnehmen/Senden/Nachricht
+Chat/Praxis Dr. Sommer, 🎤 Sprachnachricht, 19:13/Sprachnachricht aufnehmen/Senden/Sprachnachricht aufnehmen
+Chat/Praxis Dr. Sommer, 🎤 Sprachnachricht, 19:13/Sprachnachricht aufnehmen/Senden/Sprachnachricht, :
+Chat/Praxis Dr. Sommer, 🎤 Sprachnachricht, 19:13/Sprachnachricht aufnehmen/Sprachnachricht, :
+Chat/Praxis Dr. Sommer, 🎤 Sprachnachricht, 19:13/Sprachnachricht, :
+Chat/Praxis Dr. Sommer, 🎤 Sprachnachricht, :
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen/Tabelle schließen
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen/Tabelle schließen/Abwesenheit
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen/Tabelle schließen/Abwesenheit/Menü öffnen
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen/Tabelle schließen/Du hast Ultra, Läuft über deine Firma. Du zahlst nichts.
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen/Tabelle schließen/Du hast Ultra, Läuft über deine Firma. Du zahlst nichts./Tabelle schließen
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen/Tabelle schließen/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen/Tabelle schließen/Nachrichten
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen/Tabelle schließen/Objekte
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen/Tabelle schließen/Objekte/Büro am Stadtpark Am Stadtpark ,  Landshut Heute, : Nächster Einsatz : h Im Monat
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen/Tabelle schließen/Objekte/Büro am Stadtpark Am Stadtpark ,  Landshut Heute, : Nächster Einsatz : h Im Monat, Praxis Dr. Sommer Altsta
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen/Tabelle schließen/Objekte/Kita Sonnenhof Sonnenstraße ,  Ergolding Morgen, : Nächster Einsatz : h Im Monat
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen/Tabelle schließen/Objekte/Menü öffnen
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen/Tabelle schließen/Objekte/Praxis Dr. Sommer Altstadt ,  Landshut Morgen, : Nächster Einsatz : h Im Monat
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen/Tabelle schließen/Punkte und Belohnungen
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen/Tabelle schließen/Schlüssel
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen/Tabelle schließen/Stundenzettel
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen/Tabelle schließen/Stundenzettel/Kita Sonnenhof, Fr., . Dez., : – : Uhr,  h  min
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen/Tabelle schließen/Stundenzettel/Kita Sonnenhof, Mi., . Dez., : – : Uhr,  h  min
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen/Tabelle schließen/Stundenzettel/Kita Sonnenhof, Mo., . Dez., : – : Uhr,  h  min
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen/Tabelle schließen/Stundenzettel/Monat davor
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen/Tabelle schließen/Stundenzettel/PDF laden
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen/Tabelle schließen/Stundenzettel/Praxis Dr. Sommer, Di., . Dez., : – : Uhr,  h  min
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen/Tabelle schließen/Stundenzettel/Praxis Dr. Sommer, Do., . Dez., : – : Uhr,  h  min
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen/Tabelle schließen/Stundenzettel/Praxis Dr. Sommer, Mi., . Dez., : – : Uhr,  h  min
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen/Tabelle schließen/Stundenzettel/Praxis Dr. Sommer, Mo., . Dez., : – : Uhr,  h  min
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen/Tabelle schließen/Stundenzettel/Protokoll mit Zertifikat
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen/Tabelle schließen/Stundenzettel/Protokolle
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen/Tabelle schließen/Verdienst
+Mehr/Kerstin Beispiel, Ultra, Mitarbeit, demo-kerstin.c@beispiel.de, Demo mit Beispieldaten, Meine Karte ansehen/Tabelle schließen/Versicherung und Lohndaten
+Mehr/Standort bei Schichten, Aus
+Mehr/Standort bei Schichten, Aus/Tabelle schließen
+Mehr/Standort bei Schichten, Aus/Tabelle schließen/Standort bei Schichten, Aus
+Plan/Dezember , Ansicht, Dezember 
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Büro am Stadtpark, 21:00 – 23:00, 2 Std., Büroreinigung, Konferenzraum zuerst, dort ist um 18 Uhr ein Termin/Absagen
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Büro am Stadtpark, 21:00 – 23:00, 2 Std., Büroreinigung, Konferenzraum zuerst, dort ist um 18 Uhr ein Termin/Krank melden
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Büro am Stadtpark, 21:00 – 23:00, 2 Std., Büroreinigung, Konferenzraum zuerst, dort ist um 18 Uhr ein Termin/Nachfragen
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Büro am Stadtpark, 21:00 – 23:00, 2 Std., Büroreinigung, Konferenzraum zuerst, dort ist um 18 Uhr ein Termin/Route
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Büro am Stadtpark, 21:00 – 23:00, 2 Std., Büroreinigung, Konferenzraum zuerst, dort ist um 18 Uhr ein Termin/Tabelle schließen
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Büro am Stadtpark, 21:00 – 23:00, 2 Std., Büroreinigung, Konferenzraum zuerst, dort ist um 18 Uhr ein Termin/Verschieben
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Büro am Stadtpark, : – :,  Std., Büroreinigung, Konferenzraum zuerst, dort ist um  Uhr ein Termin
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Dezember , Ansicht, Dezember 
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Kita Sonnenhof, 14:00 – 16:00, 2 Std., Treppenhaus, Mit Lena/Absagen
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Kita Sonnenhof, 14:00 – 16:00, 2 Std., Treppenhaus, Mit Lena/Krank melden
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Kita Sonnenhof, 14:00 – 16:00, 2 Std., Treppenhaus, Mit Lena/Nachfragen
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Kita Sonnenhof, 14:00 – 16:00, 2 Std., Treppenhaus, Mit Lena/Route
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Kita Sonnenhof, 14:00 – 16:00, 2 Std., Treppenhaus, Mit Lena/Tabelle schließen
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Kita Sonnenhof, 14:00 – 16:00, 2 Std., Treppenhaus, Mit Lena/Verschieben
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Kita Sonnenhof, : – :,  Std., Treppenhaus, Mit Lena
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Neu
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Neu/Abwesenheit
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Neu/Büro am Stadtpark, : – :,  Std., Büroreinigung, Konferenzraum zuerst, dort ist um  Uhr ein Termin
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Neu/Dezember , Ansicht, Dezember 
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Neu/Mit Nello besprechen
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Neu/Neu
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Neu/Praxis Dr. Sommer, : – :, : Std., Unterhaltsreinigung, Schlüssel liegt beim Empfang
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Praxis Dr. Sommer, 06:00 – 09:30, 3:30 Std., Unterhaltsreinigung, Schlüssel liegt beim Empfang/Absagen
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Praxis Dr. Sommer, 06:00 – 09:30, 3:30 Std., Unterhaltsreinigung, Schlüssel liegt beim Empfang/Krank melden
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Praxis Dr. Sommer, 06:00 – 09:30, 3:30 Std., Unterhaltsreinigung, Schlüssel liegt beim Empfang/Nachfragen
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Praxis Dr. Sommer, 06:00 – 09:30, 3:30 Std., Unterhaltsreinigung, Schlüssel liegt beim Empfang/Route
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Praxis Dr. Sommer, 06:00 – 09:30, 3:30 Std., Unterhaltsreinigung, Schlüssel liegt beim Empfang/Tabelle schließen
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Praxis Dr. Sommer, 06:00 – 09:30, 3:30 Std., Unterhaltsreinigung, Schlüssel liegt beim Empfang/Verschieben
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Praxis Dr. Sommer, : – :, : Std., Unterhaltsreinigung, Schlüssel liegt beim Empfang
+Plan/Dezember 2026, Ansicht, Dezember 2026/Liste, Ausgewählt/Schlüssel liegt beim Empfang
+Plan/Kita Sonnenhof, : – :,  Std., Treppenhaus, Mit Lena
+Plan/Praxis Dr. Sommer, 06:00 – 09:30, 3:30 Std., Unterhaltsreinigung, Schlüssel liegt beim Empfang/Nachfragen
+Plan/Praxis Dr. Sommer, 06:00 – 09:30, 3:30 Std., Unterhaltsreinigung, Schlüssel liegt beim Empfang/Nachfragen/Tabelle schließen
+Plan/Praxis Dr. Sommer, 06:00 – 09:30, 3:30 Std., Unterhaltsreinigung, Schlüssel liegt beim Empfang/Route
+Plan/Praxis Dr. Sommer, 06:00 – 09:30, 3:30 Std., Unterhaltsreinigung, Schlüssel liegt beim Empfang/Tabelle schließen
+Plan/Praxis Dr. Sommer, 06:00 – 09:30, 3:30 Std., Unterhaltsreinigung, Schlüssel liegt beim Empfang/Tabelle schließen/Kita Sonnenhof, : – :,  Std., Treppenhaus, Mit Lena
+Plan/Praxis Dr. Sommer, 06:00 – 09:30, 3:30 Std., Unterhaltsreinigung, Schlüssel liegt beim Empfang/Tabelle schließen/Praxis Dr. Sommer, : – :, : Std., Unterhaltsreinigung, Schlüssel liegt beim Empfang
+Plan/Praxis Dr. Sommer, : – :, : Std., Unterhaltsreinigung, Schlüssel liegt beim Empfang
