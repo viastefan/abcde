@@ -72,7 +72,12 @@ struct RatingsNativeView: View {
 
     private var items: [RatingItem] { (res?.items?.items ?? []).filter { site.isEmpty || $0.site == site } }
 
+    /// Auftraggeber bewerten hier ihr Objekt, die Leitung liest die Stimmen.
     var body: some View {
+        if state.lens == .client { ClientRatingView() } else { overview }
+    }
+
+    private var overview: some View {
         AreaShell(title: T("Bewertungen"), loaded: loaded, isEmpty: (res?.items?.items ?? []).isEmpty, failed: failed, icon: "i3d-bewertung",
                   emptyTitle: T("Noch keine Bewertungen"),
                   emptyText: T("Häng ein Raum-Schild auf. Wer es scannt, gibt mit einem Tipp Sterne, ganz ohne Konto."), onRefresh: load) {
@@ -83,6 +88,8 @@ struct RatingsNativeView: View {
                 ForEach(res.sites ?? []) { s in siteCard(s) }
                 SectionTitle(text: T("Das sagen die Leute")).padding(.top, 10)
                 ForEach(items.prefix(more)) { i in card(i) }
+                // Zu alt für die Liste: das Objekt zählt noch im Schnitt, die einzelnen Stimmen kommen nicht mehr mit.
+                if items.isEmpty { Text(T("Keine einzelnen Stimmen zu diesem Objekt.")).font(.pt(15, .medium)).foregroundStyle(Palette.soft) }
                 if items.count > more { QuietButton(title: T("Mehr zeigen")) { more += 24 } }
             }
         }
@@ -204,5 +211,151 @@ struct RatingsNativeView: View {
             state.handle(error)
         }
         loaded = true
+    }
+}
+
+// MARK: - Auftraggeber: das eigene Objekt bewerten
+
+private struct ClientRatings: Decodable {
+    struct Item: Decodable, Identifiable { var id: String; var site: String; var stars: Int; var tags: [String]?; var text: String?; var at: String; var today: Bool? }
+    var sites: [String]?
+    var items: LossyList<Item>?
+}
+
+/// Wie im Browser (`RatingsView.tsx`): Sterne, ein paar Worte zum Antippen, auf Wunsch ein Satz. Einmal am Tag je Objekt, danach ändert
+/// man dieselbe Bewertung. Am iPhone ging das bis zum 31.12.2026 gar nicht.
+struct ClientRatingView: View {
+    @EnvironmentObject private var state: AppState
+    @State private var res: ClientRatings?
+    @State private var loaded = false
+    @State private var failed = false
+    @State private var site = ""
+    @State private var stars = 0
+    @State private var tags: Set<String> = []
+    @State private var text = ""
+    @State private var busy = false
+    @State private var sent = false
+    @State private var error: String?
+    private struct Ok: Decodable {}
+
+    private static let good = ["frisch", "glanz", "ordentlich", "voll"]
+    private static let weak = ["geruch", "staub", "muell", "vergessen"]
+    private var sites: [String] { res?.sites ?? [] }
+    private var items: [ClientRatings.Item] { res?.items?.items ?? [] }
+
+    var body: some View {
+        AreaShell(title: T("Bewerten"), loaded: loaded, isEmpty: sites.isEmpty, failed: failed, icon: "i3d-bewertung",
+                  emptyTitle: T("Noch kein Objekt zugeteilt"), emptyText: T("Sobald dir eines zugeordnet ist, kannst du es hier bewerten."), onRefresh: load) {
+            form
+            if !items.isEmpty {
+                SectionTitle(text: T("Deine Bewertungen")).padding(.top, 10)
+                ForEach(items) { i in past(i) }
+            }
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .task { await load() }
+        .onChange(of: site) { _, _ in fill() }
+    }
+
+    private var form: some View {
+        Card(padding: 20) {
+            VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("Wie zufrieden bist du?")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                    if sites.count == 1 { Text(site).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.75) }
+                }
+                if sites.count > 1 {
+                    WrapRow(spacing: 8) { ForEach(sites, id: \.self) { s in PickChip(s, on: site == s) { site = s } } }
+                }
+                pick
+                if stars > 0 {
+                    WrapRow(spacing: 8) {
+                        ForEach(stars >= 4 ? Self.good : Self.weak, id: \.self) { t in
+                            PickChip(RatingText.tag(t), on: tags.contains(t)) { sent = false; if tags.contains(t) { tags.remove(t) } else { tags.insert(t) } }
+                        }
+                    }
+                    TextField(T("Ein Satz dazu? Muss nicht sein"), text: $text, axis: .vertical).lineLimit(2...8).fieldStyle()
+                        .onChange(of: text) { _, _ in sent = false }
+                }
+                if let error {
+                    Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(14)
+                        .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                }
+                if sent { Text(T("Danke, ist angekommen.")).font(.pt(15, .semibold)).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 48) }
+                else { PrimaryButton(title: T("Bewertung senden"), isLoading: busy, isEnabled: stars > 0) { send() } }
+            }
+        }
+    }
+
+    private var pick: some View {
+        HStack(spacing: 6) {
+            ForEach(1...5, id: \.self) { i in
+                Button { choose(i) } label: {
+                    Image(systemName: "star.fill").font(.mark(32, .bold)).foregroundStyle(i <= stars ? Palette.calm : Palette.fill)
+                        .scaleEffect(i == stars ? 1.1 : 1).frame(maxWidth: .infinity, minHeight: 50).contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle()).accessibilityLabel(T("%d von 5 Sternen", i)).accessibilityAddTraits(i == stars ? .isSelected : [])
+            }
+        }
+    }
+
+    private func choose(_ i: Int) {
+        Haptics.select()
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.55)) {
+            // Die Worte wechseln zwischen Lob und Hinweis, die alten passen dann nicht mehr.
+            if (i >= 4) != (stars >= 4) { tags = [] }
+            stars = i; sent = false; error = nil
+        }
+    }
+
+    private func past(_ i: ClientRatings.Item) -> some View {
+        let words = (i.tags ?? []).map(RatingText.tag).filter { !$0.isEmpty }
+        return Card(padding: 18) {
+            HStack { StarRow(value: Double(i.stars)); Spacer(minLength: 8); Text(Fmt.stamp(iso: i.at)).font(Typo.small).foregroundStyle(Palette.soft) }
+            if let t = i.text, !t.isEmpty { Text(t).font(Typo.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 10) }
+            if !words.isEmpty { Text(words.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.ink).padding(.top, 8) }
+            if sites.count > 1 { Text(i.site).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).padding(.top, 8) }
+        }
+    }
+
+    /// Heute schon bewertet: dieselbe Bewertung wieder aufschlagen.
+    private func fill() {
+        let now = items.first { $0.site == site && $0.today == true }
+        stars = now?.stars ?? 0
+        tags = Set(now?.tags ?? [])
+        text = now?.text ?? ""
+        sent = false; error = nil
+    }
+
+    private func load() async {
+        do {
+            let r: ClientRatings = try await state.api.get("api/ratings", cacheKey: "ratings-mine")
+            let first = res == nil
+            withAnimation(.schifta) { res = r }
+            if site.isEmpty { site = r.sites?.first ?? "" }
+            if first { fill() }
+            failed = false
+        } catch {
+            if res == nil, let old = state.api.cached(ClientRatings.self, key: "ratings-mine") { res = old; if site.isEmpty { site = old.sites?.first ?? "" } }
+            failed = res == nil && !(error is CancellationError)
+            state.handle(error)
+        }
+        loaded = true
+    }
+
+    private func send() {
+        guard stars > 0, !site.isEmpty, !busy else { return }
+        busy = true; error = nil
+        let body: [String: Any] = ["site": site, "stars": stars, "tags": Array(tags), "text": text.trimmingCharacters(in: .whitespacesAndNewlines)]
+        Task {
+            do {
+                let _: Ok = try await state.api.request("POST", "api/ratings", body: body)
+                Haptics.notify(.success)
+                await load()
+                withAnimation(.schifta) { sent = true }
+            } catch { self.error = state.handle(error); Haptics.notify(.error) }
+            busy = false
+        }
     }
 }

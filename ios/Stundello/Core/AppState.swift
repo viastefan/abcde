@@ -53,6 +53,8 @@ final class AppState: ObservableObject {
     @Published var homeRoute: HomeRoute?
     /// Ziel einer angetippten Nachricht (NoteRouting.swift).
     @Published var noteTarget: NoteTarget?
+    /// Bericht eines Rundgangs, den eine Mitteilung öffnen soll (Kennung).
+    @Published var walkWanted: String?
     /// Im Kalender gewählter Tag; das Plus oben plant genau dafür.
     @Published var planDay: Date?
     /// Zählt hoch, wenn über das Plus geplant wurde, damit der Kalender neu lädt.
@@ -431,7 +433,9 @@ final class AppState: ObservableObject {
             let res: TasksResponse = try await api.get("api/tasks", cacheKey: "tasks")
             let fresh = res.tasks?.items ?? []
             if fresh != tasks { tasks = fresh }
+            if tasksFailed { tasksFailed = false }
         } catch {
+            if !(error is CancellationError), !tasksFailed { tasksFailed = true }
             handle(error)
         }
     }
@@ -682,6 +686,8 @@ final class AppState: ObservableObject {
     /// Leiste unten: beim Runterscrollen schmal (nur Zeichen), beim Hochscrollen sofort wieder mit Text.
     @Published var endCeremony: EndCeremony?
     @Published var taskCeremony: TaskCeremony?
+    /// Die Aufgaben ließen sich zuletzt nicht laden: die leere Seite sagt das, statt „Keine Aufgaben" zu behaupten.
+    @Published var tasksFailed = false
     /// Angenommene Einladung, die noch niemand gesehen hat (JoinOverlay).
     @Published var joinNews: AppNotification?
 

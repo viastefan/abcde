@@ -52,6 +52,7 @@ export async function submitComplaint(me: StoredUser, company: Company, body: Re
       kind: "report",
       title: assignee ? `Beanstandung für dich${where ? `: ${where}` : ""}` : `Beanstandung von ${me.name}${where ? `: ${where}` : ""}`,
       body: text.slice(0, 200),
+      ref: { type: "complaint", id: complaint.id, email: me.email.toLowerCase() },
     }).catch(() => undefined);
   }
   return { status: 201, data: { complaint: lean(complaint) } };

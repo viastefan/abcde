@@ -36,6 +36,11 @@ struct PlusMenu: View {
         if state.lens == .client {
             Menu {
                 Button { state.avenDraft = nil; aven = true } label: { avenLabel(T("Mit Nello besprechen")) }
+                // Was Auftraggeber im Browser schon konnten: kontrollieren und bewerten.
+                if !state.sites.isEmpty {
+                    Button { state.noteTarget = .inspections } label: { Label(T("Kontrollen"), systemImage: "checkmark.seal") }
+                    Button { state.noteTarget = .ratings } label: { Label(T("Bewerten"), systemImage: "star") }
+                }
                 if state.leadPerson != nil {
                     Button { state.writeLead() } label: { Label(T("Nachricht an %@", state.leadFirstName), systemImage: "bubble.left") }
                 }
@@ -141,6 +146,8 @@ struct NewTaskSheet: View {
     @State private var note = ""
     /// Abgeben geht nur mit Foto (Stefan, 26.12.2026, 22:48).
     @State private var needsPhoto = false
+    /// Zuerst erledigen. Nello setzt es, wenn im Satz „dringend" oder „wichtig" steht.
+    @State private var high = false
     @State private var busy = false
     @State private var error: String?
     // Mit Aven: Satz sprechen oder schreiben, Aven füllt die Felder darunter aus.
@@ -223,6 +230,13 @@ struct NewTaskSheet: View {
                         }
                     }
                     .tint(Palette.switchOn).padding(.horizontal, 22).frame(minHeight: 62)
+                    Toggle(isOn: $high) {
+                        HStack(spacing: 12) {
+                            Image(systemName: "flag").font(.mark(18, .semibold)).foregroundStyle(Palette.ink).frame(width: 28)
+                            Text(T("Wichtig")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                        }
+                    }
+                    .tint(Palette.switchOn).padding(.horizontal, 22).frame(minHeight: 62)
                 }
             }
             }
@@ -294,7 +308,7 @@ struct NewTaskSheet: View {
     }
 
     private struct TaskDraft: Decodable {
-        struct D: Decodable { var titles: [String]?; var day: String?; var days: Int?; var site: String?; var who: [String]? }
+        struct D: Decodable { var titles: [String]?; var day: String?; var days: Int?; var site: String?; var who: [String]?; var urgent: Bool? }
         var draft: D?
     }
 
@@ -319,6 +333,7 @@ struct NewTaskSheet: View {
                     case "heute": date = Date()
                     default: break }
                     if let n = d.days, [5, 7].contains(n) { days = n }
+                    if isLead, d.urgent == true { high = true }
                     if let sName = d.site, !sName.isEmpty, state.sites.contains(where: { $0.name == sName }) { site = sName }
                     if isLead, let w = d.who, !w.isEmpty {
                         let mails = people.filter { p in w.contains { $0.lowercased() == p.displayName.lowercased() } }.map(\.email)
@@ -347,6 +362,7 @@ struct NewTaskSheet: View {
         let people = targets
         let dayCount = days
         let proof = needsPhoto && isLead
+        let first = high && isLead
         Task {
             var made = 0
             do {
@@ -363,6 +379,7 @@ struct NewTaskSheet: View {
                             if !site.isEmpty { body["siteName"] = site }
                             if !n.isEmpty { body["note"] = n }
                             if proof { body["needsPhoto"] = true }
+                            if first { body["priority"] = "hoch" }
                             _ = try await state.api.raw("POST", "api/tasks", body: body)
                             made += 1
                         }

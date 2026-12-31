@@ -506,6 +506,7 @@ async function patchTask(req: Request): Promise<NextResponse> {
         kind: "report",
         title: `Problem bei ${task.siteName || task.title}`,
         body: `${issue.by}: ${area ? `${area.label}, ` : ""}${text}`,
+        ref: { type: "task", id: task.id, email: task.forEmail },
         mail: true,
       }).catch(() => undefined);
     }
@@ -588,6 +589,7 @@ async function patchTask(req: Request): Promise<NextResponse> {
         kind: "report",
         title: `${by.split(" ")[0]} hat „${target.text}" erledigt${url ? ", mit Foto" : ""}`,
         body: rnote || (task.siteName || task.title),
+        ref: { type: "task", id: task.id, email: task.forEmail },
       }).catch(() => undefined);
     }
     await recordAudit({
@@ -707,6 +709,7 @@ async function patchTask(req: Request): Promise<NextResponse> {
         kind: "report",
         title: `${word}: ${area0.label}, ${task.siteName || task.title}`,
         body: `${me.by}: ${text}`,
+        ref: { type: "task", id: task.id, email: task.forEmail },
         mail: kind === "schaden",
       }).catch(() => undefined);
     }
@@ -749,6 +752,7 @@ async function patchTask(req: Request): Promise<NextResponse> {
         kind: "report",
         title: `Wieder offen: ${target.text}`,
         body: reason,
+        ref: { type: "task", id: task.id, email: task.forEmail },
       }).catch(() => undefined);
     }
     return NextResponse.json({ task });

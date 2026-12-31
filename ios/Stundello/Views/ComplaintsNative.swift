@@ -1,5 +1,4 @@
 import SwiftUI
-import PhotosUI
 
 // MARK: - Beanstandungen (`GET/POST/PATCH /api/complaints`, Web: ComplaintsView.tsx)
 // Stefan, 22.12.2026: Etwas ist an einem Objekt nicht in Ordnung. Die Leitung meldet es und gibt es jemandem zum
@@ -58,9 +57,14 @@ private struct ComplaintTag: View {
 private struct ComplaintBy: View {
     let c: ComplaintItem
     var photos = true
+    /// „für mich" oder „für Anna", leer solange niemand zuständig ist.
+    private var target: String {
+        guard let name = c.assigneeName, !name.isEmpty else { return "" }
+        return Who.shown(name, c.assigneeEmail) == name ? T("für %@", name) : T("für mich")
+    }
     var body: some View {
         let name = c.fromName ?? ""
-        let more = [Fmt.stamp(iso: c.createdAt), c.assigneeName.map { T("für %@", $0) } ?? "",
+        let more = [Fmt.stamp(iso: c.createdAt), target,
                     photos && (c.photoCount ?? 0) > 0 ? T("%d Fotos", c.photoCount ?? 0) : ""].filter { !$0.isEmpty }.joined(separator: " · ")
         HStack(spacing: 8) {
             if !name.isEmpty {
@@ -150,7 +154,7 @@ struct ComplaintReportSheet: View {
     @State private var what = ""
     @State private var who = ""
     @State private var photos: [String] = []
-    @State private var pick: [PhotosPickerItem] = []
+    @State private var guessed = false
     @State private var hearing = false
     @State private var busy = false
     @State private var error: String?
@@ -195,16 +199,21 @@ struct ComplaintReportSheet: View {
                             }.padding(.top, 8).padding(.trailing, 8)
                         }
                         if photos.count < 3 {
-                            PhotosPicker(selection: $pick, maxSelectionCount: 3 - photos.count, matching: .images) {
+                            PhotoMenu(most: 3 - photos.count, take: { add($0) }) {
                                 Image(systemName: "camera.fill").font(.mark(20, .bold)).foregroundStyle(Palette.ink)
                                     .frame(width: 84, height: 84).background(Palette.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                            }.accessibilityLabel(T("Foto hinzufügen"))
+                            }
                         }
                     }
                 }
             }
         }
-        .onChange(of: pick) { _, items in if !items.isEmpty { Task { await add(items) } } }
+        .onAppear {
+            // Wer gerade irgendwo arbeitet, meldet fast immer dieses Objekt.
+            guard !guessed, site.isEmpty else { return }
+            guessed = true
+            if let here = state.activeShift?.label, sites.contains(here) { site = here } else if sites.count == 1 { site = sites[0] }
+        }
     }
 
     private func block<C: View>(_ title: String, @ViewBuilder _ c: () -> C) -> some View {
@@ -214,13 +223,11 @@ struct ComplaintReportSheet: View {
         }
     }
 
-    private func add(_ items: [PhotosPickerItem]) async {
-        for item in items {
-            guard photos.count < 3, let data = try? await item.loadTransferable(type: Data.self),
-                  let url = PhotoEncoder.dataURL(from: data, maxSide: 1400, quality: 0.75) else { continue }
-            photos.append(url)
+    private func add(_ images: [UIImage]) {
+        for image in images where photos.count < 3 {
+            guard let url = PhotoEncoder.dataURL(from: image, maxSide: 1400, quality: 0.75) else { error = T("Das Foto ließ sich nicht speichern."); continue }
+            withAnimation(.schifta) { photos.append(url) }
         }
-        pick = []
     }
 
     private func send() {
@@ -260,12 +267,17 @@ struct ComplaintDetailSheet: View {
     @State private var who = ""
     @State private var busy = false
     @State private var error: String?
+    /// Das Nachladen der Fotos ging schief: sagen und anbieten, statt den Ladekreis ewig drehen zu lassen.
+    @State private var missed = false
+    @State private var viewer: AreaPhoto?
 
     private var c: ComplaintItem { full ?? item }
     private var canSet: Bool { lead || mine }
 
     var body: some View {
-        FormSheet(title: ComplaintText.place(c), button: T("Speichern"), ready: canSet && !busy, busy: busy, error: error, go: save) {
+        // Ohne Recht, den Stand zu setzen, steht auch keine Taste da (vorher eine graue, die nie ging).
+        FormSheet(title: (c.siteName ?? "").isEmpty ? T("Ohne Objekt") : c.siteName ?? "", button: T("Speichern"), ready: canSet && !busy, busy: busy, error: error, quiet: !canSet, go: save) {
+            if let room = c.room, !room.isEmpty { Text(room).font(.pt(17, .semibold)).foregroundStyle(Palette.soft).padding(.top, -16) }
             // Wer und wann mit Gesicht, der Satz in einer ruhigen Fläche (Stefan, 31.12.2026, 03:39).
             HStack(spacing: 10) {
                 ComplaintBy(c: c, photos: false)
@@ -277,8 +289,17 @@ struct ComplaintDetailSheet: View {
                 .padding(16).background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .textMenu(c.text)
             if let photos = full?.photos, !photos.isEmpty {
-                ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 8) { ForEach(Array(photos.enumerated()), id: \.offset) { _, p in IncidentPhoto(dataURL: p, size: 120) } } }
-            } else if (item.photoCount ?? 0) > 0, full == nil { ProgressView() }
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(Array(photos.enumerated()), id: \.offset) { n, p in
+                            Button { viewer = AreaPhoto(id: "\(n)", url: p) } label: { IncidentPhoto(dataURL: p, size: 120) }
+                                .buttonStyle(PressStyle()).accessibilityLabel(T("Foto ansehen"))
+                        }
+                    }
+                }
+            } else if (item.photoCount ?? 0) > 0, full == nil {
+                if missed { QuietButton(title: T("Fotos noch einmal laden")) { Task { await fetch() } } } else { ProgressView() }
+            }
             if canSet {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(T("Stand")).font(.pt(15, .semibold)).foregroundStyle(Palette.soft)
@@ -321,9 +342,23 @@ struct ComplaintDetailSheet: View {
         }
         .task {
             status = item.status; note = item.note ?? ""; who = (item.assigneeEmail ?? "").lowercased()
-            if let r: One = try? await state.api.get("api/complaints", query: ["id": item.id]), let f = r.complaint {
-                full = f; status = f.status; note = f.note ?? ""; who = (f.assigneeEmail ?? "").lowercased()
-            }
+            await fetch()
+        }
+        .fullScreenCover(item: $viewer) { PhotoViewer(photo: $0) }
+    }
+
+    /// Die ganze Beanstandung mit Fotos. Was inzwischen schon eingetippt wurde, bleibt stehen.
+    private func fetch() async {
+        missed = false
+        do {
+            let r: One = try await state.api.get("api/complaints", query: ["id": item.id])
+            guard let f = r.complaint else { missed = true; return }
+            let untouched = status == item.status && note == (item.note ?? "") && who == (item.assigneeEmail ?? "").lowercased()
+            withAnimation(.schifta) { full = f }
+            if untouched { status = f.status; note = f.note ?? ""; who = (f.assigneeEmail ?? "").lowercased() }
+        } catch {
+            if !(error is CancellationError) { missed = true }
+            state.handle(error)
         }
     }
 

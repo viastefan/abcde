@@ -884,6 +884,7 @@ struct InspectionRow: Decodable, Identifiable, Equatable {
     struct Area: Decodable, Equatable { var label: String?; var done: Bool?; var condition: String? }
     var id: String
     var byName: String?
+    var byEmail: String?
     var byRole: String?
     var site: String?
     var at: String?
@@ -891,46 +892,90 @@ struct InspectionRow: Decodable, Identifiable, Equatable {
     var note: String?
     var photo: String?
 }
-struct InspectionsResponse: Decodable { var inspections: LossyList<InspectionRow>? }
+struct InspectionsResponse: Decodable {
+    struct Site: Decodable, Identifiable, Equatable { var id: String; var name: String }
+    var inspections: LossyList<InspectionRow>?
+    var sites: LossyList<Site>?
+    var isOwner: Bool?
+    var isClient: Bool?
+}
 
 struct InspectionsNativeView: View {
     @EnvironmentObject private var state: AppState
-    @State private var items: [InspectionRow] = []
+    @State private var res: InspectionsResponse?
     @State private var loaded = false
     @State private var failed = false
+    @State private var adding = false
+    @State private var viewer: AreaPhoto?
+
+    private var items: [InspectionRow] { res?.inspections?.items ?? [] }
+    private var sites: [InspectionsResponse.Site] { res?.sites?.items ?? [] }
 
     var body: some View {
         AreaShell(title: T("Kontrollen"), loaded: loaded, isEmpty: items.isEmpty, failed: failed, icon: "i3d-kontrolle", emptyTitle: T("Noch keine Kontrollen"), emptyText: T("Kontrollen von Leitung und Auftraggebern stehen hier."), onRefresh: load) {
-            ForEach(items) { i in
-                let areas = i.areas ?? []
-                let done = areas.filter { $0.done == true }.count
-                Card {
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(i.site ?? "").font(Typo.strong).foregroundStyle(Palette.ink)
-                                Text([i.byName, i.byRole == "client" ? T("Auftraggeber") : nil, dateText(i.at)].compactMap { $0 }.joined(separator: " · ")).font(Typo.small).foregroundStyle(Palette.soft)
-                            }
-                            Spacer(minLength: 8)
-                            pill("\(done)/\(areas.count)", done == areas.count && !areas.isEmpty ? Palette.live : Palette.faint)
-                        }
-                        ForEach(Array(areas.enumerated()), id: \.offset) { _, a in
-                            HStack(spacing: 10) {
-                                Image(systemName: a.done == true ? "checkmark.circle.fill" : "circle").foregroundStyle(a.done == true ? Palette.live : Palette.faint)
-                                Text(a.label ?? "").font(Typo.body).foregroundStyle(a.done == true ? Palette.ink : Palette.soft)
-                                Spacer(minLength: 0)
-                                if let c = a.condition, !c.isEmpty { Text(c).font(.pt(15, .bold)).foregroundStyle(Palette.soft) }
-                            }
-                        }
-                        if let n = i.note, !n.isEmpty { Text(n).font(Typo.small).foregroundStyle(Palette.soft) }
-                    }
+            ForEach(items) { i in card(i) }
+        }
+        .toolbar {
+            // Eintragen ging am iPhone gar nicht, nur im Browser (31.12.2026).
+            if !sites.isEmpty {
+                HeadItem(.topBarTrailing) {
+                    Button { Haptics.tap(); adding = true } label: { HeadIcon("plus") }.accessibilityLabel(T("Kontrolle eintragen"))
                 }
             }
         }
+        .sheet(isPresented: $adding, onDismiss: { Task { await load() } }) {
+            InspectionNewSheet(sites: sites.map(\.name), lead: res?.isOwner == true).presentationDetents(Metrics.tall).schiftaSheet()
+        }
+        .fullScreenCover(item: $viewer) { PhotoViewer(photo: $0) }
         .task { await load() }
     }
+
+    private func card(_ i: InspectionRow) -> some View {
+        let areas = i.areas ?? []
+        let done = areas.filter { $0.done == true }.count
+        let who = [Who.short(i.byName ?? "", i.byEmail, among: []), i.byRole == "client" ? T("Auftraggeber") : "", dateText(i.at) ?? ""].filter { !$0.isEmpty }
+        return Card {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 12) {
+                    SitePhotoBadge(name: i.site ?? "", size: 40, mark: true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(i.site ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.75)
+                        Text(who.joined(separator: " · ")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                    }
+                    Spacer(minLength: 8)
+                    pill("\(done)/\(areas.count)", done == areas.count && !areas.isEmpty ? Palette.live : Palette.faint)
+                }
+                ForEach(Array(areas.enumerated()), id: \.offset) { _, a in line(a) }
+                if let n = i.note, !n.isEmpty { Text(n).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true) }
+                if let p = i.photo, !p.isEmpty {
+                    Button { viewer = AreaPhoto(id: i.id, url: p) } label: { IncidentPhoto(dataURL: p, size: 120) }
+                        .buttonStyle(PressStyle()).accessibilityLabel(T("Foto ansehen"))
+                }
+            }
+        }
+    }
+
+    private func line(_ a: InspectionRow.Area) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: a.done == true ? "checkmark.circle.fill" : "circle").foregroundStyle(a.done == true ? Palette.live : Palette.faint)
+            Text(a.label ?? "").font(Typo.body).foregroundStyle(a.done == true ? Palette.ink : Palette.soft)
+            Spacer(minLength: 0)
+            // Vom Server kommt das Kürzel („stark"); vorher stand es so auf dem Schirm.
+            if let c = a.condition, !c.isEmpty { Text(InspectionLevel.title(c)).font(.pt(14, .semibold)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8) }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
     private func load() async {
-        do { let r: InspectionsResponse = try await state.api.get("api/inspections"); items = r.inspections?.items ?? []; failed = false } catch { failed = !(error is CancellationError); state.handle(error) }
+        do {
+            let r: InspectionsResponse = try await state.api.get("api/inspections", cacheKey: "inspections")
+            withAnimation(.schifta) { res = r }
+            failed = false
+        } catch {
+            if res == nil { res = state.api.cached(InspectionsResponse.self, key: "inspections") }
+            failed = res == nil && !(error is CancellationError)
+            state.handle(error)
+        }
         loaded = true
     }
 }
