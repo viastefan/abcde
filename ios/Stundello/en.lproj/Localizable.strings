@@ -3646,3 +3646,16 @@
 "Heute nicht geplant" = "Not planned today";
 "Hier ist deine Schicht. Tippe auf Pause." = "Here is your shift. Tap Pause.";
 "Schön. Tippe auf Weiter, dann zählt die Zeit wieder." = "Great. Tap Resume and your time counts again.";
+"%d Jahre alt" = "%d years old";
+"1 Jahr alt" = "1 year old";
+"Bundesland" = "State";
+"Dieses Land steht nicht in der Liste." = "This country is not in the list.";
+"Hauptort %@" = "Capital %@";
+"Hauptstadt %@" = "Capital %@";
+"Jahr" = "Year";
+"Kanton" = "Canton";
+"Land" = "Country";
+"Land suchen" = "Search country";
+"Liegt in der Zukunft" = "That is in the future";
+"Stadt und Land in einem" = "City and state in one";
+"„%@“ so eintragen" = "Enter “%@” as is";

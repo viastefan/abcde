@@ -3454,3 +3454,16 @@
 "Heute nicht geplant" = "Dziś nie w planie";
 "Hier ist deine Schicht. Tippe auf Pause." = "Oto twoja zmiana. Dotknij Pauza.";
 "Schön. Tippe auf Weiter, dann zählt die Zeit wieder." = "Świetnie. Dotknij Dalej, a czas znów będzie liczony.";
+"%d Jahre alt" = "Wiek: %d";
+"1 Jahr alt" = "Wiek: 1 rok";
+"Bundesland" = "Kraj związkowy";
+"Dieses Land steht nicht in der Liste." = "Tego kraju nie ma na liście.";
+"Hauptort %@" = "Stolica: %@";
+"Hauptstadt %@" = "Stolica: %@";
+"Jahr" = "Rok";
+"Kanton" = "Kanton";
+"Land" = "Kraj";
+"Land suchen" = "Szukaj kraju";
+"Liegt in der Zukunft" = "To data w przyszłości";
+"Stadt und Land in einem" = "Miasto i kraj w jednym";
+"„%@“ so eintragen" = "Wpisz „%@”";

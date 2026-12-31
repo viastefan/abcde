@@ -66,6 +66,7 @@ Regel seit 29.12., 16:04: **nichts mehr über Vercel live stellen**, lokal bauen
 ## E. iPhone (und Android gleich)
 - [ ] E1 Zeichen in Karten (Pokal bei Punkte): oben rechts leicht herausragen lassen, nicht so in der Karte stehen (28.12. 15:35).
 - [ ] E2 Konto neu anlegen wie im Instagram-Beispiel „Simply sliders" (große Schrift, Räder zum Drehen) mit unserer Logik (28.12. 17:16, instagram.com/p/DhIx9P6FAUU).
+  - 31.12., 13:33 noch einmal gefragt (Geburtsdatum, Land wählen). Gebaut am iPhone: `Views/BigWheels.swift` (Szenen 113 bis 116). Geburtsdatum in Personalangaben und Marktplatz-Nachweis, Geburtsland (alle Länder, mit Suche), Land und Bundesland in der Einrichtung und unter Wissen. Statt Fotos stehen die Landesfarben. Offen: Android, Web, Rest der Einrichtung in großer Schrift.
 - [ ] E3 Alles anpinnbar und verschiebbar bei „Heute", eigenes UI bauen können (28.12. 17:37).
 - [~] E4 Code-Feld: keine grüne oder blaue Füllung, höchstens zart umrandet (28.12. 17:38, 29.12. 18:47). → Abgleich 31.12.: iPhone-Anmeldung: sechs Felder ohne Rahmen und ohne Farbe, das nächste nur leicht dunkler (seit 30.12.). Offen: andere Code-Felder, Android, Web.
 - [ ] E5 „Wie arbeitest du?": Inhalt etwas höher. 3D-Bilder zu blau und nicht neuartig genug (28.12. 17:40).

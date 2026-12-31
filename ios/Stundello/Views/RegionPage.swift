@@ -13,67 +13,54 @@ struct RegionPage: View {
     private struct Now: Decodable { var region: Pick?; var suggestion: Pick?; var chosen: Bool? }
     private struct Saved: Decodable {}
 
-    @State private var countries: [Country] = []
-    @State private var pick: Pick?
-
-    private var country: Country? { countries.first { $0.id == pick?.country } }
+    @State private var lands: [RegionLand] = []
+    @State private var country = ""
+    @State private var region = ""
+    /// Erst nach dem Laden zählt eine Änderung als Wahl.
+    @State private var live = false
+    @State private var saving: Task<Void, Never>?
+    /// Nur für den Prüfstand: mit der Wahl des Landes beginnen.
+    var choosing = false
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 26) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(T("Wo arbeitet ihr?")).font(.pt(29, .heavy)).tracking(-0.9).foregroundStyle(Palette.ink)
                     Text(T("Danach richten sich Feiertage, Pausen und Regeln.")).font(.pt(19, .medium)).tracking(-0.2).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
                 }
-                HStack(spacing: 10) {
-                    ForEach(countries) { c in
-                        let on = c.id == pick?.country
-                        Button { Haptics.select(); withAnimation(.schifta) { if !on { pick = Pick(country: c.id, state: "") } } } label: {
-                            VStack(spacing: 12) {
-                                FlagView(country: c.id)
-                                Text(c.name).font(.pt(15, .semibold)).foregroundStyle(on ? Palette.ink : Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
-                            }
-                            .frame(maxWidth: .infinity).padding(.vertical, 18).padding(.horizontal, 4)
-                            .cardGround(26)
-                            .overlay { if on { RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(Palette.calm, lineWidth: 2.5) } }
-                        }
-                        .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
-                    }
-                }
-                if let country {
-                    Text(country.stateWord).font(Typo.section).foregroundStyle(Palette.ink)
-                    // Jeder Name so breit, wie er ist: „Mecklenburg-Vorpommern" steht ganz da.
-                    WrapRow(spacing: 8) {
-                        ForEach(country.states) { s in
-                            let on = s.id == pick?.state
-                            Button { choose(Pick(country: country.id, state: s.id)) } label: {
-                                Text(s.name).font(.pt(16, .semibold)).lineLimit(1).fixedSize()
-                                    .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
-                                    .padding(.horizontal, 16).frame(minHeight: 44)
-                                    .background { if on { Capsule().fill(Palette.calm) } else { Capsule().fill(Palette.surface).overlay { Capsule().strokeBorder(Palette.edge, lineWidth: 0.8) } } }
-                                    .contentShape(Capsule())
-                            }
-                            .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
-                        }
-                    }
-                }
+                if !lands.isEmpty, !country.isEmpty { RegionWheel(lands: lands, country: $country, region: $region, choosing: choosing).transition(.opacity) }
             }
             .padding(Metrics.pagePadding).padding(.top, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
         .task {
-            if let l: Lists = try? await state.api.get("api/wissen") { countries = l.countries ?? [] }
-            if let n: Now = try? await state.api.get("api/region"), pick == nil {
-                withAnimation(.schifta) { pick = n.chosen == true ? n.region : (n.suggestion ?? n.region) }
-                if n.chosen != true, let p = pick { save(p) }
+            guard lands.isEmpty else { return }
+            async let lists: Lists? = try? await state.api.get("api/wissen")
+            async let now: Now? = try? await state.api.get("api/region")
+            let (l, n) = await (lists, now)
+            let p = n?.chosen == true ? n?.region : (n?.suggestion ?? n?.region)
+            withAnimation(.schifta) {
+                country = p?.country ?? "DE"; region = p?.state ?? ""
+                lands = (l?.countries ?? []).map { c in RegionLand(id: c.id, name: c.name, word: c.stateWord, states: c.states.map { .init(id: $0.id, name: $0.name) }) }
             }
+            if n?.chosen != true, !region.isEmpty { save(after: 0) }
+            live = true
         }
+        .onChange(of: country + "-" + region) { _, _ in if live { save(after: 0.9) } }
+        .onDisappear { saving = nil }
     }
 
-    private func choose(_ p: Pick) { Haptics.select(); withAnimation(.schifta) { pick = p }; save(p) }
-    private func save(_ p: Pick) {
-        guard !p.state.isEmpty else { return }
-        Task { let _: Saved? = try? await state.api.request("PATCH", "api/region", body: ["country": p.country, "state": p.state]) }
+    /// Das Rad läuft über viele Länder: gespeichert wird erst, wenn es kurz steht.
+    private func save(after wait: Double) {
+        let c = country, r = region
+        guard !c.isEmpty, !r.isEmpty else { return }
+        saving?.cancel()
+        saving = Task {
+            if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+            guard !Task.isCancelled else { return }
+            let _: Saved? = try? await state.api.request("PATCH", "api/region", body: ["country": c, "state": r])
+        }
     }
 }
 

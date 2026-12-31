@@ -12,8 +12,8 @@ struct MarketPassSheet: View {
     let onSaved: () -> Void
 
     @State private var name = ""
-    @State private var birth = Calendar.current.date(byAdding: .year, value: -30, to: Date()) ?? Date()
-    @State private var birthSet = false
+    /// „1990-05-12" oder leer.
+    @State private var birth = ""
     @State private var street = ""
     @State private var zip = ""
     @State private var city = ""
@@ -82,9 +82,7 @@ struct MarketPassSheet: View {
     @ViewBuilder private var person: some View {
         head(T("Wer du bist"))
         TextField(T("Vor- und Nachname"), text: $name).textContentType(.name).fieldStyle()
-        DatePicker(T("Geburtsdatum"), selection: Binding(get: { birth }, set: { birth = $0; birthSet = true }), in: ...Date(), displayedComponents: .date)
-            .font(Typo.body).foregroundStyle(birthSet ? Palette.ink : Palette.soft)
-            .padding(.horizontal, 20).frame(minHeight: 60).cardGround(22)
+        BirthField(day: $birth, card: true)
         TextField(T("Straße und Hausnummer"), text: $street).textContentType(.fullStreetAddress).fieldStyle()
         HStack(spacing: 8) {
             TextField(T("PLZ"), text: $zip).textContentType(.postalCode).keyboardType(.numberPad).fieldStyle().frame(width: 112)
@@ -141,7 +139,7 @@ struct MarketPassSheet: View {
         filled = true
         let p = pass
         name = p?.name ?? model.data?.myName ?? ""
-        if let b = p?.birth, let d = Fmt.date(fromDayKey: b) { birth = d; birthSet = true }
+        if let b = p?.birth, Fmt.date(fromDayKey: b) != nil { birth = b }
         street = p?.street ?? ""
         zip = p?.zip ?? model.data?.me?.zip ?? ""
         city = p?.city ?? model.data?.me?.city ?? ""
@@ -152,7 +150,7 @@ struct MarketPassSheet: View {
         vatId = p?.vatId ?? ""
         if p?.ok == true { agreed = Set(Self.points) }
         if demo, p?.at == nil {
-            birthSet = true; street = "Altstadt 10"; insurer = "Beispiel Versicherung"; taxNumber = "123/456/78901"; taxId = "86095742719"
+            birth = "1990-05-12"; street = "Altstadt 10"; insurer = "Beispiel Versicherung"; taxNumber = "123/456/78901"; taxId = "86095742719"
             if zip.isEmpty { zip = "84028" }
             if city.isEmpty { city = "Landshut" }
         }
@@ -182,7 +180,7 @@ struct MarketPassSheet: View {
         problem = nil
         var body: [String: Any] = ["action": "pass", "name": name, "street": street, "zip": zip, "city": city, "country": country, "form": form,
                                    "firm": firm, "insurer": insurer, "taxNumber": taxNumber, "taxId": taxId, "vatId": vatId, "agreed": Array(agreed)]
-        body["birth"] = birthSet ? Fmt.dayKey(birth) : ""
+        body["birth"] = birth
         if let docUrl { body["docUrl"] = docUrl; body["docName"] = docName }
         Task { if await model.call(state, body) { Haptics.notify(.success); dismiss(); onSaved() } }
     }
