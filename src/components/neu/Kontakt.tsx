@@ -57,6 +57,8 @@ export default function Kontakt() {
     const f = wahl.current, u = tropfen.current;
     if (!f || !u) return;
     const setzen = () => { const b = f.querySelector<HTMLElement>("[aria-pressed=true]"); if (b) Object.assign(u.style, { width: `${b.offsetWidth}px`, height: `${b.offsetHeight}px`, transform: `translate(${b.offsetLeft}px, ${b.offsetTop}px)`, opacity: "1" }); };
+    // am Handy stehen die Anliegen in einer Zeile: das gewählte rückt in die Mitte
+    const b = f.querySelector<HTMLElement>("[aria-pressed=true]"); if (b && f.scrollWidth > f.clientWidth) f.scrollTo({ left: b.offsetLeft - (f.clientWidth - b.offsetWidth) / 2, behavior: "smooth" });
     setzen(); const o = new ResizeObserver(setzen); o.observe(f); return () => o.disconnect();
   }, [thema, lang, stand]);
   const name = (x: Thema) => t(x === "support" ? "site.kf.support" : `site.kontakt.a.${x}.title`), fertig = stand === "fertig";

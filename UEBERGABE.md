@@ -5,11 +5,21 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
-## Stand 31.12., mittags (Leiste mit Uhr und Akku; auf main, NICHT live)
+## Stand 31.12., mittags (fünfte Runde: Leiste, Gutschein, Reinigung, Kontakt, Tropfen; auf main, NICHT live)
 
 - **Ganz oben blau, beim Scrollen weiß** (Stefan: „weiß, Liquid Glass wie der Header, nicht blau, blau nur oben, damit man den Übergang nicht sieht"). Das ersetzt die alte Regel „nie weiß". Der Kopf ist beim Scrollen am Handy weißes Glas (`#fff` oben, darunter 74 % mit Weichzeichner), die Leiste hat dasselbe Weiß. Menü offen: blau wie dessen Kopf.
 - **Ursache, warum es auf dem iPhone blau blieb** (WebKit-Quellcode, `LocalFrameView::fixedContainerEdges`, `Page::updateFixedContainerEdges`): Safari ab 26 liest die Farbe nur von festen Elementen über 10px Höhe, unser Streifen hatte 9px; und es liest nur neu, wenn ein festes Element dazukommt oder verschwindet, nie bei einem reinen Farbwechsel. Jetzt ist er 14px hoch (gemalt 9px) und wird bei jedem neuen Ton kurz aus- und eingehängt (`Leiste.tsx`).
 - **„Docs & Hilfe" steht nur noch unter Ressourcen** (Stefan): aus dem KI-Untermenü am Handy heraus (`KI_SUB`), im Fuß von „Hilfe" zu „Ressourcen" (`NeuFuss.tsx`).
+- **Wischen auf `/reinigung` geht jetzt mit dem Finger** (`Wisch.tsx`): eigene Berührungs-Ereignisse statt nur Zeiger-Ereignisse, denn Safari bricht die ab, sobald die Seite scrollen könnte. Quer oder schräg wischt und hält die Seite still, klar senkrecht scrollt wie immer. Das Glas ist durchsichtig, wo gewischt wurde (`scheibe.ts`), man sieht die echte Karte, keine Kopie.
+- **Gutschein neu:** farbige Papierbahnen in WebGL (`src/lib/papier.ts`), unter der weißen Schrift bleiben sie automatisch dunkel genug. Beim Aufdecken schießt eine Welle Farbe hindurch und die Zahl läuft einmal durch.
+- **`/reinigung` ist halb so lang** (Stefan: „zu viel Inhalt"): Scheibe, drei Karten, vier App-Bilder. Das Haus (`Morgen.tsx`), Büro und Wechsel sind dort raus.
+- **Schichtkarte und Monat** (`grafik.module.css`): Schichtkarte steht ganz im Bild mit gleichem Abstand; ein einzelnes Gesicht steht mittig unter dem Tag.
+- **`/kontakt`:** Felder im Satz haben rechts wieder Luft (Safari ließ den Innenabstand der Messzeile weg), Anliegen am Handy in einer Zeile zum Schieben, neuer Abschnitt „So geht es weiter." mit drei Szenen (`nachher.module.css`).
+- **Schluss-Box am Handy** (`abschluss.module.css`): weißes Glas, kleiner, senkrecht mittig, das Foto füllt die ganze Fläche.
+- **Handy-Menü:** Suchfeld 36px, ganz rund, weißes Glas.
+- **Tropfen auf der Startseite** (`Verwandlung.tsx`): Reihum wächst einer groß, kleine Tropfen lösen sich und gehen in ihm auf, die anderen weichen aus. Nie zwei gleiche Fotos.
+- **Nello-Kasten:** alle Spalten ringsum rund, unten derselbe Abstand wie an den Seiten.
+- **Safari hier prüfen:** `apt-get install gir1.2-webkit2-4.1 python3-gi python3-gi-cairo xvfb`, dann mit `python3.12` und WebKit2 eine Seite laden, messen und fotografieren. Damit war der Formularfehler genau nachzustellen.
 - **Offen:** auf Stefans iPhone ansehen, sobald es live ist. Live braucht ein neues Ja.
 
 ## Stand 31.12., vierte Runde (Gutschein, Glas, Haus, Landkarte aus Punkten, Preisfenster; LIVE)

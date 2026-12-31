@@ -8,7 +8,9 @@ import { gesicht } from "./Gesichter";
 import g from "./seite.module.css";
 import Gesicht from "./Gesicht";
 import { LEUTE, TEAM } from "@/lib/menschen";
+import { SFlach } from "@/components/Logo";
 import s from "./motive.module.css";
+import k3 from "./nachher.module.css";
 
 /**
  * Kleine lebendige Szenen statt Symbol-Karten (Stefan, 31.12.2026: „alles viel geiler"). Jede zeigt genau das, wovon der Text darunter spricht: eine Sperre, die zugeht, eine Zeile, deren alter Stand stehen bleibt, ein Satz, aus dem ein Einsatz wird.
@@ -22,10 +24,11 @@ const WORT = {
   satz: ["Lena morgen 6 bis 10 Uhr", "Lena tomorrow 6 to 10", "Лена завтра с 6 до 10", "Lena jutro od 6 do 10"], faellt: ["Petra fällt heute aus", "Petra is out today", "Петры сегодня не будет", "Petry dziś nie ma"], springt: ["Lena übernimmt", "Lena takes over", "Лена подменит", "Lena przejmuje"], dein: ["Dein Ja genügt", "Your yes is enough", "Достаточно вашего «да»", "Wystarczy Twoje „tak”"],
   bad: ["Bad", "Bathroom", "Ванная", "Łazienka"], kueche: ["Küche", "Kitchen", "Кухня", "Kuchnia"], flur: ["Flur", "Hallway", "Коридор", "Korytarz"], empfang: ["Empfang", "Reception", "Ресепшен", "Recepcja"], sauber: ["Sauber", "Clean", "Чисто", "Czysto"],
   doppelt: ["Doppelt", "Duplicate", "Дубль", "Duplikat"], zurueck: ["Import zurückgenommen", "Import undone", "Импорт отменён", "Import cofnięty"], lohn: ["Lohn", "Pay", "Зарплата", "Płaca"], gespeichert: ["Gespeichert", "Stored", "Сохранено", "Zapisane"], willkommen: ["ist dabei", "has joined", "в команде", "dołącza"],
+  anfrage: ["Neue Anfrage", "New request", "Новый запрос", "Nowe zapytanie"], vonDir: ["Von dir, gerade eben", "From you, just now", "От вас, только что", "Od Ciebie, przed chwilą"], hallo: ["Hallo! Wann passt es dir?", "Hello! When suits you?", "Здравствуйте! Когда вам удобно?", "Cześć! Kiedy Ci pasuje?"], startklar: ["Startklar", "Ready to go", "Всё готово", "Gotowe"],
   nachricht: ["Bitte heute auch die Fenster im Flur.", "Please do the hallway windows today too.", "Сегодня, пожалуйста, и окна в коридоре.", "Dziś proszę też okna na korytarzu."],
 } satisfies Record<string, W>;
 type Wort = keyof typeof WORT;
-export type MotivName = "standort" | "pruefid" | "historie" | "sperre" | "rollen" | "laden" | "glieder" | "satz" | "team" | "sprachen" | "objekte" | "spalten" | "rueckweg" | "code" | "akte" | "loeschen" | "gespraech" | "zwei";
+export type MotivName = "standort" | "pruefid" | "historie" | "sperre" | "rollen" | "laden" | "glieder" | "satz" | "team" | "sprachen" | "objekte" | "spalten" | "rueckweg" | "code" | "akte" | "loeschen" | "gespraech" | "zwei" | "eingang" | "termin" | "startklar";
 
 const Strich = () => <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path pathLength={1} d="M2.8 6.3l2.2 2.2 4.3-4.7" /></svg>;
 const Schloss = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path data-buegel d="M8 11V8a4 4 0 0 1 8 0v3" /><rect x="5" y="11" width="14" height="9.5" rx="3" /></svg>;
@@ -52,6 +55,10 @@ export async function Motiv({ n }: { n: MotivName }) {
     akte: () => <div className={s.akte}><p data-kopf><Gesichter wer={["Lena"]} size={34} /><b>Lena Beispiel</b></p>{["uhr", "ort", "bild"].map((x, y) => <p key={x} style={i(y)}><i /><u /><em>{w("gespeichert")}</em></p>)}</div>,
     loeschen: () => <div className={s.weg}>{Array.from({ length: 40 }, (_, x) => <i key={x} style={{ "--i": x, "--a": (x * 137.5) % 360 } as CSSProperties} />)}<Gesichter wer={["Lena"]} size={92} /></div>,
     zwei: () => <div className={s.zwei}>{LEUTE.map((x) => <span key={x}><Gesicht wer={x} size={72} /><b>{TEAM[x].vor}</b></span>)}</div>,
+    // Nach der Anfrage (Kontaktseite; Stefan, 31.12.2026: „andere Sachen verbessern, auch attraktiver"): sie kommt bei beiden an, das Gespräch am Bildschirm, die ersten Objekte stehen.
+    eingang: () => <div className={k3.eingang}><p className={k3.meldung}><i><SFlach /></i><span><b>{w("anfrage")}</b><small>{w("vonDir")}</small></span></p><div>{LEUTE.map((x, y) => <span key={x} style={i(y)}><Gesicht wer={x} size={64} /></span>)}<em>{w("hallo")}</em></div></div>,
+    termin: () => <div className={k3.termin}><img src="/media/neu/app/heute.webp?v=4" alt="" width={1600} height={1000} loading="lazy" draggable={false} /><p>{LEUTE.map((x) => <Gesicht key={x} wer={x} size={38} />)}<u><i /><i /><i /><i /><i /></u><b>20:00</b></p></div>,
+    startklar: () => <div className={k3.startklar}>{([["praxis", "Praxis Dr. Sommer"], ["buero", "Büro am Stadtpark"], ["kita", "Kita Sonnenhof"]] as const).map(([b, x], y) => <p key={b} style={i(y)}><img src={`/media/neu/app/raum-${b}.webp`} alt="" loading="lazy" draggable={false} /><b>{x}</b><i><Strich /></i></p>)}</div>,
     gespraech: () => <div className={s.gespraech}><p>{w("satz")}</p><p data-b><u /><u /><u /></p></div>,
   };
   return <div className={s.motiv} data-m={n}>{teile[n]()}</div>;
