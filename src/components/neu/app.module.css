@@ -149,3 +149,9 @@
 /* Grund der App nur in Weiß, Hellblau und unten dem Blau des Kopfs, kein Rosé, kein Beige (Stefan, 31.12.2026, abends). Schnellwege mit Abstand zu den Karten. */
 .app[data-form=fenster], .app:not([data-form=handy]) { background: linear-gradient(90deg, rgb(255 255 255 / .16), rgb(255 255 255 / .1)), url(/media/gemalt/orbit-hoch.webp?v=3) 0 50% / 52cqw 100% repeat-x #eaf4ff; }
 .app .blatt .chips { margin: 0 0 1.4em; }
+
+/* Leiste und Grund weiß, das S in Blau; der Inhalt liegt auf ganz hellem Grau, die Karten darin weiß (Stefan, 31.12.2026). */
+.app.app:not([data-form=handy]) { background: #fff; } .app.app:not([data-form=handy]) .inhalt { background: #f5f5f7; box-shadow: none; }
+.app:not([data-form=handy]) .firma svg { color: #0a74e8; } .app.app:not([data-form=handy]) .ampel i { background: #e3e3e7; }
+.app.app:not([data-form=handy]) .suche { background: #f3f3f5; } .app.app:not([data-form=handy]) :is(.seite nav button, .seite nav .stumm, .kiZeile) { color: #55555d; }
+.app.app:not([data-form=handy]) .seite nav button:hover { background: #f6f6f8; } .app.app:not([data-form=handy]) .seite nav button[aria-current] { background: #eff5fe; color: #0a62c9; } .app.app:not([data-form=handy]) .ich { background: #f5f5f7; }

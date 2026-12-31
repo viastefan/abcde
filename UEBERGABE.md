@@ -5,6 +5,19 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., 2 Uhr nachts (Startseite und Anmeldung gehen live)
+
+- **Kopf:** sieben Tropfen mit Bildern, drei Perlen. Jeder Tropfen ist eine Kugel mit mehreren Bildern darin (endlose Bilderwand im Shader `src/lib/tropfen.ts`, Bilder aus `tropfen-bilder.py`). Unter der Maus laufen alle zu einem großen Tropfen zusammen, am Handy ab und zu von selbst und beim Antippen.
+- **Scrollen am Rechner:** eine einzige weiche Bewegung (`zeichnen` in Verwandlung.tsx): Tropfen werden flach und weiß, fließen zusammen, werden zum weißen Behälter. Der Grund wird dabei hellgrau. Kein Aufspringen, kein 3D, kein Kippen. Am Handy blendet der Behälter wie klar werdendes Glas ein, er zieht sich nicht mehr auf.
+- **Regel von Stefan (wie bei Apple):** Abschnitte wechseln sich ab, grauer Grund `--grau` mit reinweißen Kästen ohne Rand (`--heben` ist der Schatten), dann weißer Grund mit grauen Kästen. **Papier (`--pappe`) nur auf gefärbten Flächen**, nie auf Weiß oder Grau. Das ersetzt die Papier-Regel darunter.
+- **Schriftstärken** (neu.module.css): H1 `--gh1` 535, H2 `--gh2` 575, h3 `--g3` 600, alle Texte t1/t2 `--g2` 590.
+- **Telefon-Bilder sind echte Aufnahmen der iPhone-App** (`handy-heute`, `handy-plan`, `handy-team`): Zweig `pruefstand-iphone` (06-hell, 54-hell) und `website-bilder-ablage` (plan.png). Ändert sich die App, dort neu holen, auf 780 px Breite bringen, `tropfen-bilder.py` laufen lassen, `?v=` erhöhen.
+- Kalender in „Die Woche plant sich im Gespräch" wie der Monatsplan der App; Überschrift der Streifen in einem Satz mit App-Zeichen und „App" in Blau; Sprache und Ansicht im Fuß als eigenes Glasmenü (NeuWahl.tsx); Chat wieder weißes Glas, Eingabe grau, Vorschläge links im Gespräch; App-Fenster mit weißer Leiste und blauem S; Login-Bild oben dunkler, Sätze wechseln.
+- Der Schluss mit dem Preis-Fächer („Das sieht Mega aus") bleibt genau so.
+- **Falle im Produktions-Build:** `[a.x, a.y] = f()` macht der Verkleinerer kaputt, die ganze Seite startet dann nicht. Vor jedem Ausliefern den Build wirklich öffnen.
+- Ladezeit: das gemeinsame CSS von App und Website (rund 355 KB gepackt) bremst das erste Bild am stärksten. Offen: App- und Website-CSS trennen.
+- Offen: Menü führt noch auf die alten Unterseiten; echter Mail-Code nicht durchgespielt; auf einem echten iPhone nicht geprüft; Fotokarte ist bis zur Cookie-Zustimmung unsere eigene Zeichnung.
+
 ## Stand 31.12., 1 Uhr nachts (Zweig neue-startseite, nichts live)
 
 - **`/` ist jetzt die neue Startseite, `/login` und `/register` die neue Anmeldung** (Stefan: „ersetzte die aktuelle Startseite durch das Artefakt und Login Seiten"). `/neu` leitet auf `/`, `/neu/login` auf `/login`. Die übrigen neuen Unterseiten bleiben Entwürfe unter `/neu/...`; das Menü führt noch auf die alten. Alte Startseite: Commit `24add77`, ihre Bauteile und AuthForm.tsx liegen ungenutzt noch da. Am Handy steht vor der Anmeldung weiter MobileGate („Bald im App Store").

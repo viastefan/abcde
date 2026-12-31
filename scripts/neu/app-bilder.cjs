@@ -1,10 +1,11 @@
 // Erzeugt die Bilder auf Nellos Seide aus der App von /neu (NeuApp.tsx):
-// Rechner public/media/neu/app/{heute,plan,team,objekte}.webp (1600 × 1000), Handy public/media/neu/app/handy-{…}.webp (780 × 1688).
+// Rechner public/media/neu/app/{heute,plan,team,objekte}.webp (1600 × 1000).
+// Die Handybilder handy-{heute,plan,team}.webp (780 × 1696) sind echte Aufnahmen der iPhone-App und entstehen nicht hier: Zweig pruefstand-iphone (06-hell, 54-hell) und website-bilder-ablage (plan.png).
 // Braucht den laufenden Entwicklungsserver: node scripts/neu/app-bilder.cjs [http://localhost:3000]. Danach die Bilderwand neu bauen: node scripts/neu/wand.cjs
 const { chromium } = require("playwright"), sharp = require("sharp"), path = require("path");
 (async () => {
   const b = await chromium.launch();
-  await Promise.all([[1400, 900, "[data-neu-fenster]", "", 1600, 1000], [390, 844, "[data-neu-telefon]", "handy-", 780, 1688]].map(async ([breit, hoch, ziel, vor, w, h]) => {
+  await Promise.all([[1400, 900, "[data-neu-fenster]", "", 1600, 1000]].map(async ([breit, hoch, ziel, vor, w, h]) => {
     // Bewegung aus: die App steht sofort groß da, die Vorführung läuft nicht.
     const c = await b.newContext({ viewport: { width: breit, height: hoch }, deviceScaleFactor: breit < 500 ? 3 : 2, reducedMotion: "reduce", locale: "de-DE" });
     const p = await c.newPage();

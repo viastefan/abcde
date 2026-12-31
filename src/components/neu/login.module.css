@@ -70,3 +70,9 @@
 }
 @keyframes meldung { 0% { opacity: 0; transform: translateX(0); } 30% { opacity: 1; transform: translateX(-6px); } 55% { transform: translateX(5px); } 78% { transform: translateX(-2px); } 100% { opacity: 1; transform: none; } }
 @keyframes meldung-ruck { from { transform: rotate(-70deg) scale(.4); } } @keyframes meldung-strich { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } } @keyframes meldung-punkt { from { opacity: 0; } }
+
+/* Bild rechts (Stefan, 31.12.2026): die Sätze wechseln sich ab, oben ist es dunkler, damit die weiße Schrift gut steht. */
+.rechts { isolation: isolate; } .rechts::before { content: ""; position: absolute; z-index: -1; inset: 0 0 38%; background: linear-gradient(rgb(6 24 92 / .78), rgb(8 34 120 / .46) 48%, transparent); }
+.rechts .saetze { display: grid; font-weight: 520; text-shadow: none; } .saetze span { grid-area: 1 / 1; opacity: 0; } .saetze span:first-child { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) { .rechts .saetze span { opacity: 0; animation: satz 25s calc(var(--i) * 5s) infinite both; } }
+@keyframes satz { 0% { opacity: 0; transform: translateY(.35em); filter: blur(6px); } 3.5%, 18.5% { opacity: 1; transform: none; filter: none; } 21.5%, 100% { opacity: 0; transform: translateY(-.3em); filter: blur(6px); } }

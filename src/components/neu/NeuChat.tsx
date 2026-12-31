@@ -109,7 +109,7 @@ export default function NeuChat() {
     } catch { dazu("nello", t("site.chat.failed"), false); setSchritt("kontakt"); }
   };
 
-  // Vorschläge: was noch nicht gefragt wurde, höchstens zwei. Sie stehen immer direkt über dem Feld.
+  // Vorschläge: was noch nicht gefragt wurde, höchstens zwei. Sie stehen im Gespräch links, als hätte Nello sie geschrieben (Stefan, 31.12.2026).
   const gefragt = new Set(blasen.map((b) => b.text)), leer = blasen.length === 0;
   const vorschlaege = faqNeu().filter(([f, a]) => !gefragt.has(f) && !gefragt.has(a)).slice(0, 2).map(([f]) => f);
   const ratlos = schritt === "fragen" && !denkt && blasen.at(-1)?.text === x.nichts;
@@ -120,7 +120,6 @@ export default function NeuChat() {
       {offen && <button type="button" className={s.schleier} onClick={() => setOffen(false)} aria-hidden tabIndex={-1} />}
       {offen && (
         <section ref={karte} className={s.karte} role="dialog" aria-label="Nello" data-leer={leer || undefined}>
-          <span className={s.seide} aria-hidden />
           <div className={s.kopf}>
             {!leer && <NelloSeide size={40} />}
             <button type="button" onClick={() => setOffen(false)} aria-label={t("site.chat.close")}><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg></button>
@@ -129,8 +128,6 @@ export default function NeuChat() {
             {leer && <div className={s.start}><NelloSeide size={104} /><h2>{x.hallo}</h2></div>}
             {blasen.map((b) => <p key={b.id} className={b.von === "du" ? s.du : s.er}>{b.von === "du" ? b.text : <Worte text={b.text} />}</p>)}
             {denkt && <div className={s.denkt} aria-label="…"><NelloSeide size={24} /><i /><i /><i /></div>}
-          </div>
-          <div className={s.fuss}>
             {((schritt === "fragen" && !denkt) || schritt === "fertig") && (
               <div className={s.vor}>
                 {ratlos && <button type="button" onClick={() => zumSupport("frage")}>{x.support}</button>}
@@ -140,6 +137,8 @@ export default function NeuChat() {
                 {leer && <button type="button" onClick={() => zumSupport("erstgespraech")}>{x.termin}</button>}
               </div>
             )}
+          </div>
+          <div className={s.fuss}>
             {hinweis ? <small className={s.fehler}>{hinweis}</small> : schritt === "fragen" ? GRENZE - fragen < 2 && <small>{x.rest.replace("{n}", String(GRENZE - fragen))}</small> : schritt !== "fertig" ? <small>{t("site.chat.privacy")}</small> : null}
             {schritt !== "fertig" && (
               <form onSubmit={absenden}>

@@ -1,6 +1,6 @@
 """Bilder für die Tropfen im Kopf der Startseite (src/lib/tropfen.ts): 4 x 3 Felder zu je 640, sichtbar ist rund die Mitte (80 %).
 Hand mit Handy, App im Telefon, Dashboard, Team (Stefan, 31.12.2026). Aufruf: python3 scripts/neu/tropfen-bilder.py -> public/media/neu/tropfen.webp
-Das Handfoto (public/photos/HAND-CREDIT.md) bekommt hier die heutige App perspektivisch in das Display gesetzt."""
+Das Handfoto (public/photos/HAND-CREDIT.md) bekommt hier den echten Bildschirm der iPhone-App perspektivisch in das Display gesetzt."""
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 S, F, A, G = 640, "public/photos/", "public/media/neu/app/", "public/media/gemalt/"
@@ -19,7 +19,7 @@ def hand(ansicht, gespiegelt=False):
     im.paste((17, 17, 20), (0, 0), maske)
     if gespiegelt:
         im = im.transpose(Image.FLIP_LEFT_RIGHT); w = im.width; e = [(w - px, py) for px, py in DISPLAY]; ecken = [e[1], e[0], e[3], e[2]]
-    app = auf(A + f"handy-{ansicht}.webp"); b, h = app.size; app.putalpha(rund(b, h, 96))
+    app = auf(A + f"handy-{ansicht}.webp"); b, h = app.size; app.putalpha(rund(b, h, 112))
     # viermal so fein rechnen, dann verkleinern: saubere Kanten
     q = [(px * 2, py * 2) for px, py in ecken]; M, r = [], []
     for (u, v), (px, py) in zip([(0, 0), (b, 0), (b, h), (0, h)], q):

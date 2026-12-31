@@ -238,3 +238,9 @@
 @media (prefers-reduced-motion: no-preference) { .wort > span { animation: wort-zug 11s cubic-bezier(.45, 0, .55, 1) infinite; } }
 @keyframes wort-zug { 0%, 8% { --zug: 130%; } 70%, 100% { --zug: -30%; } }
 @media (max-width: 820px) { .wort { --ueber: 7px; } } /* am Handy ist die Schrift klein: 20px würden das P abschneiden */
+
+/* ===== Stand 31.12.2026, nachts (Stefan: „wie bei Apple"): der Abschnitt hellgrau, die Kästen darin reines Weiß ohne Rand und ohne Papier. Papier nur dort, wo Farbe ist. ===== */
+.nello.nello { padding-bottom: var(--ab); background: var(--grau); }
+.nello .gross { background: #fff; box-shadow: var(--heben); }
+.nello .plan, .nello .zettel { background: var(--grau); } .nello .plan > div { background: #fff; } .nello .chat { box-shadow: 0 0 0 .5px rgb(0 0 0 / .04), 0 -2px 44px -12px rgb(0 0 0 / .17); }
+.nello .drei.drei article:not(:nth-child(2)) { background: #fff; box-shadow: var(--heben); }

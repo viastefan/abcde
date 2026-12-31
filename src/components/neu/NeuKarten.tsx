@@ -1,5 +1,5 @@
 import SiteIcon from "@/components/site/SiteIcon";
-import { Fragment, type CSSProperties, type ReactNode } from "react";
+import { type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import BrandLogo, { type BrandId } from "@/components/BrandLogo";
 import { SFlach } from "@/components/Logo";
@@ -8,18 +8,20 @@ import GlasNadel from "./GlasNadel";
 import NelloSeide from "./NelloSeide";
 import s from "./motion.module.css";
 
-/** Abschnitt 4: drei Karten mit laufenden Szenen. Seit 30.12.2026, abends, sind es echte Teile der neuen Desktop-App in Weiß und Grau (Stefan: „realer", „die Teile von der Desktop-App auf die Seite"), nicht mehr gemalte Grafiken: die Schichtkarte, der Wochenplan, ein Gespräch über den Konnektor. Alles reines CSS (motion.module.css), läuft nur im Bild (Regie setzt data-laeuft) und steht bei reduzierter Bewegung im fertigen Zustand. */
-const Haken = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500" /></svg>;
-const Zeiger = ({ className }: { className: string }) => <svg className={className} viewBox="0 0 24 24"><path d="M4 3l7 18 2.500-7.500L21 11z" fill="#141414" stroke="#fff" strokeWidth="1.8" strokeLinejoin="round" /></svg>;
-/** Der Plan wie im App-Fenster oben: Kürzel der Beispielnamen, je Tag die Zeit oder leer. Annas Zeile füllt Nello. */
-const PLAN: [string, (string | 0)[]][] = [["MB", ["11–15", "11–15", "11–15", "11–15", "11–15"]], ["KB", ["07–10", 0, "07–10", 0, "07–10"]], ["AB", [0, 0, 0, 0, 0]], ["LB", ["15–17", "15–17", "15–17", "15–17", 0]]];
+/** Abschnitt 4: drei Karten mit laufenden Szenen. Seit 30.12.2026, abends, sind es echte Teile der neuen Desktop-App in Weiß und Grau (Stefan: „realer", „die Teile von der Desktop-App auf die Seite"), nicht mehr gemalte Grafiken: die Schichtkarte, der Monatsplan, ein Gespräch über den Konnektor. Alles reines CSS (motion.module.css), läuft nur im Bild (Regie setzt data-laeuft) und steht bei reduzierter Bewegung im fertigen Zustand. */
+const Haken = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.500 4.500L19 7.500" /></svg>;
+const Zeiger = ({ className }: { className: string }) => <svg className={className} viewBox="0 0 24 24"><path d="M4 3l7 18 2.5-7.500L21 11z" fill="#141414" stroke="#fff" strokeWidth="1.8" strokeLinejoin="round" /></svg>;
+/** Dezember wie im Plan der iPhone-App: Haken für erledigte Tage, heute in Blau, darunter wer kommt (Kürzel der Beispielnamen). AB trägt Nello ein. */
+const TAGE: [number, string[]?][] = [...[14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27].map((d): [number] => [d]), [28, ["MB", "KB"]], [29, ["MB", "AB"]], [30, ["KB", "AB"]], [31, ["LB", "AB"]]];
+const RUHE = [19, 20, 25, 26, 27];
 const KI: [BrandId, string][] = [["claude", "#d97757"], ["openai", "#141414"], ["gemini", "#7d6bd6"], ["cursor", "#141414"]];
 
 const ZEICHEN = ["uhr", "kalender", "zauber"];
 
 export default async function NeuKarten() {
   const { t, locale } = await getServerT();
-  const tage = [0, 1, 2, 3, 4].map((i) => new Date(Date.UTC(2026, 11, 28 + i)).toLocaleDateString(locale, { weekday: "short", timeZone: "UTC" }).replace(".", ""));
+  const monat = new Date(Date.UTC(2026, 11, 28)).toLocaleDateString(locale, { month: "long", timeZone: "UTC" }).replace(/^./, (c) => c.toUpperCase());
+  const tage = [0, 1, 2, 3, 4, 5, 6].map((i) => new Date(Date.UTC(2026, 11, 28 + i)).toLocaleDateString(locale, { weekday: "short", timeZone: "UTC" }).replace(".", ""));
   const heute = new Date(Date.UTC(2026, 11, 28)).toLocaleDateString(locale, { day: "numeric", month: "long", timeZone: "UTC" });
   /* eslint-disable @next/next/no-img-element */
   const szene: Record<string, [string, ReactNode]> = {
@@ -34,18 +36,13 @@ export default async function NeuKarten() {
       <Zeiger className={s.z1} />
     </>],
     k2: ["/ki", <>
-      <div className={s.woche}>
-        <header><span />{tage.map((d, i) => <span key={d} data-heute={i === 0 || undefined}>{d}<b>{[28, 29, 30, 31, 1][i]}</b></span>)}</header>
+      <div className={s.monat}>
+        <header><b>{monat}</b><em>2026</em>{["M7.5 2.5 4 6l3.5 3.5", "M4.5 2.5 8 6 4.5 9.5"].map((d) => <i key={d}><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg></i>)}</header>
         <div>
-          {PLAN.map(([wer, zeiten], z) => <Fragment key={wer}>
-            <u style={{ gridArea: `${z + 1} / 1` }}>{wer}</u>
-            {zeiten.map((zeit, i) => <i key={i} data-f={zeit ? "da" : "leer"} style={{ gridArea: `${z + 1} / ${i + 2}`, "--n": z * 2 + i } as CSSProperties}>{zeit || "+"}</i>)}
-          </Fragment>)}
-          <i data-f="neu" style={{ gridArea: "3 / 3" }}>06–10</i>
+          {tage.map((d) => <small key={d}>{d}</small>)}
+          {TAGE.map(([d, wer], i) => <u key={d} data-heute={d === 28 || undefined} data-frei={d === 25 || d === 26 || undefined}>{d}{wer ? <span>{wer.map((k) => <b key={k} data-neu={k === "AB" || undefined} style={{ "--i": i } as CSSProperties}>{k}</b>)}</span> : d < 28 && !RUHE.includes(d) ? <Haken /> : null}</u>)}
         </div>
       </div>
-      <span className={s.satz}><NelloSeide size={36} /><em>{t("site.av2.s1.ex")}</em><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M6 11l6-6 6 6" /></svg></i></span>
-      <Zeiger className={s.z2} />
     </>],
     k3: ["/konnektoren", <>
       <div className={s.chat}>

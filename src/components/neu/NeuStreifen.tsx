@@ -17,12 +17,13 @@ import s from "./streifen.module.css";
 const Haken = () => <svg viewBox="0 0 12 12" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6.4l2.3 2.3 4.7-5" /></svg>;
 const Schloss = () => <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="9.5" rx="2.5" /><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></svg>;
 /* eslint-disable @next/next/no-img-element */
-const Handy = ({ n }: { n: string }) => <img src={`/media/neu/app/handy-${n}.webp?v=3`} alt="" loading="lazy" draggable={false} />;
+const Handy = ({ n }: { n: string }) => <img src={`/media/neu/app/handy-${n}.webp?v=4`} alt="" loading="lazy" draggable={false} />;
 
 const ZEICHEN: Record<string, string> = { nello: "zauber", schicht: "uhr", protokoll: "aufgaben", lohn: "schluessel", standort: "objekte", wechsel: "freigabe", handy: "team", preise: "preise" };
 
 export default async function NeuStreifen() {
   const { t } = await getServerT();
+  const [satz, wort] = t("site.neu.st.h2").split("|"), rest = satz.split(" "), vor = rest.pop(); // das letzte Wort bleibt mit dem Zeichen und „App" in einer Zeile
   const preise: [string, number | null, string][] = [
     [TARIFE.free.name, 0, t("site.bt.g.immer")],
     [TARIFE.team.name, TEAM_PREIS_EUR_PRO_PERSON, t("site.bt.g.per")],
@@ -64,7 +65,7 @@ export default async function NeuStreifen() {
   ];
   return (
     <section className={s.block} aria-labelledby="neu-streifen">
-      <h2 id="neu-streifen">{t("site.neu.st.h2a")}<br /><span>{t("site.neu.st.h2b")}</span></h2>
+      <h2 id="neu-streifen">{rest.join(" ")} <b className={s.app}>{vor} <img src="/icons/icon-192.png?v=101" alt="" width={36} height={36} /><span>{wort}</span></b></h2>
       <Aufklappen className={s.reihe}>
         {felder.map((f, i) => (
           <article key={f.k} className={`${s.feld} ${s[f.k]}`} data-feld>

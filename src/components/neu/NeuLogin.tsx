@@ -1,7 +1,11 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { getServerT } from "@/lib/i18n/server";
 import NeuLoginForm, { NeuLoginMarke, type LoginAngaben } from "./NeuLoginForm";
 import s from "./login.module.css";
+
+/** Die Sätze im Bild rechts wechseln sich ab (Stefan, 31.12.2026). */
+const SAETZE = ["auth.startSub", "site.neu.fenster.a", "site.neu.k2.t", "site.neu.k1.t", "site.neu.k3.t"] as const;
 
 /**
  * Anmelden und Konto anlegen (Stefan, 30. und 31.12.2026), seit 31.12.2026 auf /login und /register: links nur das Nötige, rechts ein ruhiges Feld mit Seide und der App.
@@ -21,8 +25,8 @@ export default async function NeuLogin(angaben: LoginAngaben) {
         <p className={s.fein}>{fein}</p>
       </div>
       <div className={s.rechts} aria-hidden>
-        <p>{t("auth.startSub")}</p>
-        <div className={s.schirm}><img src="/media/neu/app/heute.webp?v=3" alt="" width={1600} height={1000} /></div>
+        <p className={s.saetze}>{SAETZE.map((k, i) => <span key={k} style={{ "--i": i } as CSSProperties}>{t(k)}</span>)}</p>
+        <div className={s.schirm}><img src="/media/neu/app/heute.webp?v=4" alt="" width={1600} height={1000} /></div>
       </div>
     </div>
   );

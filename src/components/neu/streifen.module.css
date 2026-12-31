@@ -238,3 +238,16 @@
 .preise .karte:nth-child(n+2) small { color: rgb(255 255 255 / .9); }
 /* Zwischen h3 und Text überall 12px (--g3, --g2: Gewichte, neu.module.css). */
 .text.text p { margin-top: 12px; font-weight: var(--g2); }
+
+/* ===== Stand 31.12.2026, nachts (Stefan: „mach das wie bei Apple") ===== */
+/* Der ganze Abschnitt ist hellgrau, alle Felder darin reines Weiß: kein Rand, kein Papier, nur ein leiser weicher Schatten. */
+.block { background: var(--grau); padding-bottom: var(--ab); }
+.feld.feld, .feld.feld:not(:has(input:checked)) { --grund: #fff; box-shadow: var(--heben); } .feld.feld:not(:has(input:checked)):hover { --grund: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 18px 38px -16px rgb(0 0 0 / .17); }
+.feld { transition: flex-basis .75s cubic-bezier(.3, .9, .25, 1), box-shadow .3s; }
+.feld.feld label > :global(.si) { background: #f2f2f4 !important; box-shadow: inset 0 1.5px 3px rgb(0 0 0 / .1), 0 1px 0 #fff !important; }
+.text.text a { background: var(--grau); }
+/* Überschrift in einem Satz: „App" im blauen Verlauf, davor das echte Zeichen der App, links und rechts gleich viel Luft. */
+.block.block h2 { text-wrap: balance; }
+.block.block h2 span { display: inline; color: transparent; background: linear-gradient(100deg, #63b1ff, #1f7af0 45%, #1b46c4); -webkit-background-clip: text; background-clip: text; padding: 0 .06em .1em 0; }
+.block h2 .app { white-space: nowrap; font-weight: inherit; } .block h2 img { display: inline-block; width: .92em; height: .92em; margin: 0 .17em 0 .07em; vertical-align: -.13em; border-radius: 24%; box-shadow: 0 .06em .16em -.03em rgb(20 60 160 / .4); }
+.handys img { aspect-ratio: 780 / 1696; }
