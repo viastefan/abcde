@@ -28,7 +28,8 @@ const roomsPath = (companyId: string, siteId: string) => `tmax/rooms/${companyId
 const SIGNS = "23456789ABCDEFGHJKMNPQRSTVWXYZ";
 const random = (n: number) => Array.from({ length: n }, () => SIGNS[randomInt(SIGNS.length)]).join("");
 export const cleanSign = (v: unknown) => String(v ?? "").toUpperCase().replace(/[^0-9A-Z]/g, "").slice(0, 20);
-export const signUrl = (code: string) => `https://www.stundello.de/r/${code}`;
+/** Steht gedruckt an der Tür: die Adresse, die selbst antwortet (seit 28.12.2026), ohne Umweg über stundello.de. Alte Schilder laufen über die Weiterleitung weiter. */
+export const signUrl = (code: string) => `https://stundello.com/r/${code}`;
 
 /** Schilder für alle Räume eines Objekts: fehlende bekommen einen Code, vorhandene bleiben gültig. */
 export async function signsOn(companyId: string, site: { id: string; name: string }): Promise<RoomSheet | null> {

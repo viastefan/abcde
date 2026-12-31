@@ -2632,7 +2632,7 @@ export default function AppShell({
             („KI fragen") und im Kalender („Wer arbeitet wann wo?"). */}
 
         {/* Profil-Einstellungen als schwebendes Bottom-Sheet (Festag-Muster). */}
-        <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} label={t("nav.settings")} tone="paper" onBack={settingsBack ?? undefined}>
+        <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} label={t("nav.settings")} tone="paper" size="xl" onBack={settingsBack ?? undefined}>
           <SettingsView userName={liveUserName} userEmail={userEmail} onLogout={logout} onSheetBack={onSettingsBack} />
         </Sheet>
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { useEscape } from "@/lib/escape";
 
 /**
  * Bestätigungs-Dialog im NATIVEN Stil der jeweiligen Plattform
@@ -64,14 +65,7 @@ export default function NativeConfirm({
     if (open) setPlatform(detectPlatform());
   }, [open ]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onCancel();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open, onCancel]);
+  useEscape(open, onCancel);
 
   if (!open || typeof document === "undefined") return null;
 

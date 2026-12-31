@@ -243,6 +243,7 @@ function GroupRow({
   danger,
   first,
   control,
+  on,
 }: {
   icon: string;
   title: string;
@@ -252,6 +253,8 @@ function GroupRow({
   first?: boolean;
   /** Statt Chevron ein eigenes Steuerelement rechts (z. B. Schalter). */
   control?: React.ReactNode;
+  /** Zwei Spalten am Rechner: dieser Punkt steht gerade rechts. */
+  on?: boolean;
 }) {
   const inner = (
     <>
@@ -296,7 +299,7 @@ function GroupRow({
   }
   return (
     <li>
-      <button type="button" onClick={onClick} className={cls}>
+      <button type="button" onClick={onClick} className={cls} aria-current={on ? "page" : undefined}>
         {inner}
       </button>
     </li>
@@ -355,6 +358,19 @@ async function loadTarifStand(): Promise<TarifStand | null> {
   };
 }
 
+/** Platz für Liste und Inhalt nebeneinander? */
+function useZweiSpalten() {
+  const [on, setOn] = useState(() => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches);
+  useEffect(() => {
+    const q = window.matchMedia("(min-width: 1024px)");
+    const set = () => setOn(q.matches);
+    set();
+    q.addEventListener("change", set);
+    return () => q.removeEventListener("change", set);
+  }, []);
+  return on;
+}
+
 export default function SettingsView({
   userName,
   userEmail,
@@ -377,6 +393,7 @@ export default function SettingsView({
 }) {
   const { t, lang, locale } = useT();
   const [panel, setPanel] = useState<Panel>("main");
+  const wide = useZweiSpalten() && layout === "sheet";
   const [isAdmin, setIsAdmin] = useState(false);
   // Panel-Wunsch von aussen (Willkommens-Sheet „Verbinden", Stefan,
   // 12.12.2026, 11:57 Uhr): Die Shell legt ihn in die sessionStorage,
@@ -415,9 +432,9 @@ export default function SettingsView({
   }, [panel]);
   useEffect(() => {
     if (layout !== "sheet" || !onSheetBack) return;
-    onSheetBack(panel !== "main" ? () => setPanel("main") : null);
+    onSheetBack(panel !== "main" && !wide ? () => setPanel("main") : null);
     return () => onSheetBack(null);
-  }, [panel, layout, onSheetBack]);
+  }, [panel, layout, onSheetBack, wide]);
   // Erscheinungsbild (Hell/Dunkel/System) — gespeichert pro Gerät,
   // gilt sofort appweit (lib/theme.ts).
   const [themeMode, setThemeModeState] = useState<ThemeMode>("system");
@@ -651,371 +668,377 @@ export default function SettingsView({
     setCacheState("done");
   }
 
-  if (panel === "profil") {
-    return (
-      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.profil")} />
-        <div className="mt-6"><ProfileContent /></div>
-      </div>
-    );
-  }
-
-  if (panel === "verfuegbarkeit") {
-    return (
-      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.verfuegbarkeit")} />
-        <div className="mt-6">
-          <AvailabilityView />
+  /** Der Inhalt eines Punkts, ohne die Hauptliste. */
+  const show = (panel: Panel) => {
+    if (panel === "profil") {
+      return (
+        <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
+          <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.profil")} />
+          <div className="mt-6"><ProfileContent /></div>
         </div>
-      </div>
-    );
-  }
+      );
+    }
 
-  if (panel === "datenschutz") {
-    return (
-      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.datenschutz")} />
-        <ul className="mt-6 flex flex-col gap-2.5 rounded-card bg-white p-5 text-[15px] leading-[1.5] text-soft card-soft">
-          {["st.priv1", "st.priv2", "st.priv3", "st.priv4", "st.priv5", "st.priv6", "st.priv7"].map((k) => (
-            <li key={k}>• {t(k)}</li>
-          ))}
-        </ul>
-        {privacy && (
-          <section className="mt-6 rounded-card bg-white p-5 card-soft">
-            <h4 className="text-[15px] font-bold tracking-tight">{t("st.storedAboutYou")}</h4>
-            <dl className="mt-3 flex flex-col gap-1.5 text-[15px] tabular-nums">
-              <div className="flex justify-between"><dt className="text-soft">{t("st.shifts")}</dt><dd className="font-semibold">{privacy.counts.shifts}</dd></div>
-              <div className="flex justify-between"><dt className="text-soft">{t("section.tasks")}</dt><dd className="font-semibold">{privacy.counts.tasks}</dd></div>
-              <div className="flex justify-between"><dt className="text-soft">{t("st.notifications")}</dt><dd className="font-semibold">{privacy.counts.notifications}</dd></div>
-              <div className="flex justify-between"><dt className="text-soft">{t("st.pushDevices")}</dt><dd className="font-semibold">{privacy.counts.pushDevices ?? 0}</dd></div>
-            </dl>
-          </section>
-        )}
-        {privacy && (
-          <section className="mt-6 rounded-card bg-white p-5 card-soft">
-            <div className="flex items-center justify-between gap-4">
-              <h4 className="text-[15px] font-bold tracking-tight">{t("ai.ok.row")}</h4>
-              <Toggle
-                on={Boolean(privacy.aiConsentAt)}
-                label={t("ai.ok.row")}
-                onClick={() => {
-                  const yes = !privacy.aiConsentAt;
-                  void saveAiConsent(yes).then((ok) => ok && setPrivacy((p) => (p ? { ...p, aiConsentAt: yes ? new Date().toISOString() : null } : p)));
-                }}
-              />
-            </div>
-            <p className="mt-2 text-[15px] leading-[1.5] text-soft">{t("ai.ok.text")}</p>
-          </section>
-        )}
-        <a href="/datenschutz" target="_blank" rel="noreferrer" className="mt-6 flex h-12 items-center justify-center rounded-full bg-fill text-base font-semibold transition hover:bg-line">
-          {t("st.readPolicy")}
-        </a>
-        <button
-          onClick={() => void savePdf("/api/export/pdf?kind=all").then((ok) => { if (!ok) setError(t("pdf.failed")); })}
-          className="mt-3 w-full rounded-full bg-ink py-3.5 text-base font-semibold text-paper transition active:scale-[0.99]"
-        >
-          {t("st.allPdf")}
-        </button>
-        <button
-          onClick={() => void exportData()}
-          className="mt-6 w-full rounded-full bg-fill py-3.5 text-base font-semibold transition hover:bg-line"
-        >
-          {t("st.downloadData")}
-        </button>
-        <section className="mt-8 rounded-card bg-danger/5 p-5 card-soft">
-          <h4 className="text-[15px] font-bold tracking-tight text-danger">{t("st.deleteAccount")}</h4>
-          {privacy?.deletionDueBy ? (
-            <>
-              <p className="mt-2 text-[15px] leading-[1.5] text-soft">
-                {t("st.deletePending").replace("{date}", new Date(privacy.deletionDueBy).toLocaleDateString("de-DE"))}
-              </p>
-              <button
-                onClick={() => void cancelDeletion()}
-                disabled={busy}
-                className="mt-4 w-full rounded-full bg-fill py-3 text-base font-semibold text-ink transition disabled:opacity-40"
-              >
-                {t("st.deleteCancel")}
-              </button>
-            </>
-          ) : (
-            <>
-              <p className="mt-2 text-[15px] leading-[1.5] text-soft">
-                {privacy?.isCompanyOwner ? t("st.ownerDeleteInfo") : t("st.enterEmail")}
-              </p>
-              <input
-                value={deleteConfirm}
-                onChange={(e) => setDeleteConfirm(e.target.value)}
-                placeholder={userEmail}
-                autoCapitalize="none"
-                className={`${inputCls} mt-3`}
-                aria-label={t("st.emailConfirm")}
-              />
-              {error && <ErrorNote>{error}</ErrorNote>}
-              <button
-                onClick={() => void deleteAccount()}
-                disabled={busy || deleteConfirm.trim().toLowerCase() !== userEmail.toLowerCase()}
-                className="mt-4 w-full rounded-full bg-danger py-3 text-base font-semibold text-white transition disabled:opacity-40"
-              >
-                {privacy?.isCompanyOwner ? t("st.ownerDeleteBtn") : t("st.deleteForever")}
-              </button>
-            </>
-          )}
-        </section>
-      </div>
-    );
-  }
-
-  if (panel === "standort") {
-    return (
-      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.standort")} />
-        {/* Team-Paket (13.12.2026): eigene Wahl zuerst — Live an/aus und
-            wer es sehen darf; darunter die Freigabe durch den Admin. */}
-        <LocationVisibilityPanel />
-        <LocationConsentPanel userEmail={userEmail} />
-      </div>
-    );
-  }
-
-  if (panel === "benachrichtigungen") {
-    return (
-      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.benachrichtigungen")} />
-        <div className="mt-6">
-          <PushPanel isAdmin={isAdmin} />
-        </div>
-      </div>
-    );
-  }
-
-  if (panel === "konnektoren") {
-    return (
-      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.connectAi")} />
-        <div className="mt-6">
-          <ConnectorsView />
-        </div>
-      </div>
-    );
-  }
-
-  if (panel === "lizenzen") {
-    return (
-      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.licenses")} />
-        <ul className="mt-6 flex flex-col rounded-card bg-white px-5 py-1 card-soft">
-          {LICENSES.map((l, i) => (
-            <li key={l.name} className={`flex items-baseline gap-3 py-3.5 ${i > 0 ? "" : ""}`}>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15px] font-semibold tracking-tight">{l.name}</span>
-                {l.author && <span className="block truncate text-[14px] text-faint">{l.author}</span>}
-              </span>
-              <span className="shrink-0 text-[14px] tabular-nums text-faint">{l.version}</span>
-              <span className="shrink-0 rounded-full bg-fill px-2.5 py-1 text-[14px] font-semibold text-soft">{l.license}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-4 text-[14px] text-faint">{t("st.frameworkNote")}</p>
-        <p className="mt-2 text-[14px] text-faint">{t("st.aiNote")} <a href="/datenschutz" target="_blank" rel="noreferrer" className="underline underline-offset-4">{t("ai.ok.more")}</a></p>
-      </div>
-    );
-  }
-
-  if (panel === "tarif") {
-    return (
-      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("nav.plans")} />
-        <TarifPanel />
-        <LifecyclePanel userEmail={userEmail} onLogout={onLogout} />
-      </div>
-    );
-  }
-
-  if (panel === "erscheinungsbild") {
-    const options: { id: ThemeMode; label: string; hint: string }[] = [
-      { id: "hell", label: t("settings.themeLight"), hint: t("settings.themeLightHint") },
-      { id: "dunkel", label: t("settings.themeDark"), hint: t("settings.themeDarkHint") },
-      { id: "system", label: t("settings.themeSystem"), hint: t("settings.themeSystemHint") },
-    ];
-    return (
-      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.erscheinungsbild")} />
-        <div className="mt-6">
-          <ChoiceTiles
-            options={options.map((o) => ({ id: o.id, label: o.label, visual: <ThemePreview mode={o.id} /> }))}
-            value={themeMode}
-            activeLabel={t("settings.active")}
-            onChange={(id) => {
-              setThemeMode(id);
-              setThemeModeState(id);
-            }}
-          />
-        </div>
-        <p key={themeMode} className="mt-5 animate-rise text-center text-[15px] font-medium text-soft">
-          {options.find((o) => o.id === themeMode)?.hint}
-        </p>
-        <AccentPicker />
-        {/* Zeichen-Stil: Linie (Standard) oder die 3D-Zeichen, pro Gerät. */}
-        <section className="mt-8" aria-label={t("settings.icons")}>
-          <h3 className="text-[17px] font-bold tracking-tight">{t("settings.icons")}</h3>
-          <div className="mt-3 grid grid-cols-2 gap-2.5">
-            {(["linie", "3d"] as IconStyle[]).map((v) => (
-              <button
-                key={v}
-                type="button"
-                aria-pressed={iconStyle === v}
-                onClick={() => { setIconStyle(v); setIconStyleState(v); }}
-                className={`flex flex-col items-center gap-2.5 rounded-[22px] px-4 py-5 text-[15.5px] font-bold transition ${iconStyle === v ? "bg-ink text-paper" : "bg-fill text-ink"}`}
-              >
-                <span className="flex items-center gap-3" aria-hidden>
-                  {["home", "kalender", "team"].map((n) => (
-                    // „./" im Pfad: so greift der Hell/Dunkel- und Stil-Tausch aus zeichen.css hier nicht, die Vorschau zeigt genau ihren Stil.
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img key={n} className="keep-icon" src={`/icons3d/${v === "3d" ? "glas/" : "./"}${(iconStyle === v) !== isDarkNow ? "dunkel/" : ""}${n}.png`} alt="" width={30} height={30} />
-                  ))}
-                </span>
-                {t(v === "3d" ? "settings.icons3d" : "settings.iconsLine")}
-              </button>
-            ))}
+    if (panel === "verfuegbarkeit") {
+      return (
+        <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
+          <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.verfuegbarkeit")} />
+          <div className="mt-6">
+            <AvailabilityView />
           </div>
-        </section>
-        <p className="mt-6 text-sm font-medium text-soft">
-          {t("settings.themeNote")}
-        </p>
-      </div>
-    );
-  }
+        </div>
+      );
+    }
 
-  if (panel === "loehne") {
-    return (
-      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={tarifStand?.isOwner ? t("st.wages") : t("st.earnings")} />
-        <WagesPanel className="mt-6" />
-      </div>
-    );
-  }
+    if (panel === "datenschutz") {
+      return (
+        <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
+          <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.datenschutz")} />
+          <ul className="mt-6 flex flex-col gap-2.5 rounded-card bg-white p-5 text-[15px] leading-[1.5] text-soft card-soft">
+            {["st.priv1", "st.priv2", "st.priv3", "st.priv4", "st.priv5", "st.priv6", "st.priv7"].map((k) => (
+              <li key={k}>• {t(k)}</li>
+            ))}
+          </ul>
+          {privacy && (
+            <section className="mt-6 rounded-card bg-white p-5 card-soft">
+              <h4 className="text-[15px] font-bold tracking-tight">{t("st.storedAboutYou")}</h4>
+              <dl className="mt-3 flex flex-col gap-1.5 text-[15px] tabular-nums">
+                <div className="flex justify-between"><dt className="text-soft">{t("st.shifts")}</dt><dd className="font-semibold">{privacy.counts.shifts}</dd></div>
+                <div className="flex justify-between"><dt className="text-soft">{t("section.tasks")}</dt><dd className="font-semibold">{privacy.counts.tasks}</dd></div>
+                <div className="flex justify-between"><dt className="text-soft">{t("st.notifications")}</dt><dd className="font-semibold">{privacy.counts.notifications}</dd></div>
+                <div className="flex justify-between"><dt className="text-soft">{t("st.pushDevices")}</dt><dd className="font-semibold">{privacy.counts.pushDevices ?? 0}</dd></div>
+              </dl>
+            </section>
+          )}
+          {privacy && (
+            <section className="mt-6 rounded-card bg-white p-5 card-soft">
+              <div className="flex items-center justify-between gap-4">
+                <h4 className="text-[15px] font-bold tracking-tight">{t("ai.ok.row")}</h4>
+                <Toggle
+                  on={Boolean(privacy.aiConsentAt)}
+                  label={t("ai.ok.row")}
+                  onClick={() => {
+                    const yes = !privacy.aiConsentAt;
+                    void saveAiConsent(yes).then((ok) => ok && setPrivacy((p) => (p ? { ...p, aiConsentAt: yes ? new Date().toISOString() : null } : p)));
+                  }}
+                />
+              </div>
+              <p className="mt-2 text-[15px] leading-[1.5] text-soft">{t("ai.ok.text")}</p>
+            </section>
+          )}
+          <a href="/datenschutz" target="_blank" rel="noreferrer" className="mt-6 flex h-12 items-center justify-center rounded-full bg-fill text-base font-semibold transition hover:bg-line">
+            {t("st.readPolicy")}
+          </a>
+          <button
+            onClick={() => void savePdf("/api/export/pdf?kind=all").then((ok) => { if (!ok) setError(t("pdf.failed")); })}
+            className="mt-3 w-full rounded-full bg-ink py-3.5 text-base font-semibold text-paper transition active:scale-[0.99]"
+          >
+            {t("st.allPdf")}
+          </button>
+          <button
+            onClick={() => void exportData()}
+            className="mt-6 w-full rounded-full bg-fill py-3.5 text-base font-semibold transition hover:bg-line"
+          >
+            {t("st.downloadData")}
+          </button>
+          <section className="mt-8 rounded-card bg-danger/5 p-5 card-soft">
+            <h4 className="text-[15px] font-bold tracking-tight text-danger">{t("st.deleteAccount")}</h4>
+            {privacy?.deletionDueBy ? (
+              <>
+                <p className="mt-2 text-[15px] leading-[1.5] text-soft">
+                  {t("st.deletePending").replace("{date}", new Date(privacy.deletionDueBy).toLocaleDateString("de-DE"))}
+                </p>
+                <button
+                  onClick={() => void cancelDeletion()}
+                  disabled={busy}
+                  className="mt-4 w-full rounded-full bg-fill py-3 text-base font-semibold text-ink transition disabled:opacity-40"
+                >
+                  {t("st.deleteCancel")}
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="mt-2 text-[15px] leading-[1.5] text-soft">
+                  {privacy?.isCompanyOwner ? t("st.ownerDeleteInfo") : t("st.enterEmail")}
+                </p>
+                <input
+                  value={deleteConfirm}
+                  onChange={(e) => setDeleteConfirm(e.target.value)}
+                  placeholder={userEmail}
+                  autoCapitalize="none"
+                  className={`${inputCls} mt-3`}
+                  aria-label={t("st.emailConfirm")}
+                />
+                {error && <ErrorNote>{error}</ErrorNote>}
+                <button
+                  onClick={() => void deleteAccount()}
+                  disabled={busy || deleteConfirm.trim().toLowerCase() !== userEmail.toLowerCase()}
+                  className="mt-4 w-full rounded-full bg-danger py-3 text-base font-semibold text-white transition disabled:opacity-40"
+                >
+                  {privacy?.isCompanyOwner ? t("st.ownerDeleteBtn") : t("st.deleteForever")}
+                </button>
+              </>
+            )}
+          </section>
+        </div>
+      );
+    }
 
-  if (panel === "adminwechsel") {
-    return (
-      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.transferAdmin")} />
-        <AdminTransferPanel className="mt-6" />
-      </div>
-    );
-  }
+    if (panel === "standort") {
+      return (
+        <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
+          <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.standort")} />
+          {/* Team-Paket (13.12.2026): eigene Wahl zuerst — Live an/aus und
+              wer es sehen darf; darunter die Freigabe durch den Admin. */}
+          <LocationVisibilityPanel />
+          <LocationConsentPanel userEmail={userEmail} />
+        </div>
+      );
+    }
 
-  if (panel === "kinutzung") {
-    return (
-      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.aiUsage")} />
-        <AiUsagePanel className="mt-6" />
-      </div>
-    );
-  }
+    if (panel === "benachrichtigungen") {
+      return (
+        <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
+          <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.benachrichtigungen")} />
+          <div className="mt-6">
+            <PushPanel isAdmin={isAdmin} />
+          </div>
+        </div>
+      );
+    }
 
-  if (panel === "downloads") {
-    return (
-      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.downloads")} />
-        <AccountDownloads className="mt-6" />
-      </div>
-    );
-  }
+    if (panel === "konnektoren") {
+      return (
+        <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
+          <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.connectAi")} />
+          <div className="mt-6">
+            <ConnectorsView />
+          </div>
+        </div>
+      );
+    }
 
-  if (panel === "geraete") {
-    return (
-      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.geraete")} />
-        <p className="mt-4 text-[14.5px] leading-snug text-soft">
-          {t("st.devicesHint")}
-        </p>
-        <ul className="mt-5 flex flex-col gap-2.5">
-          {(deviceSessions || []).map((s2) => (
-            <li key={s2.sid} className="flex items-center gap-3 rounded-card bg-white p-4 card-soft">
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-2 text-[15.5px] font-bold tracking-tight">
-                  {s2.device}
-                  {s2.current && (
-                    <span className="rounded-full px-2 py-0.5 text-[14px] font-bold tg tg-blue">
-                      {t("st.thisDevice")}
-                    </span>
-                  )}
+    if (panel === "lizenzen") {
+      return (
+        <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
+          <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.licenses")} />
+          <ul className="mt-6 flex flex-col rounded-card bg-white px-5 py-1 card-soft">
+            {LICENSES.map((l, i) => (
+              <li key={l.name} className={`flex items-baseline gap-3 py-3.5 ${i > 0 ? "" : ""}`}>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[15px] font-semibold tracking-tight">{l.name}</span>
+                  {l.author && <span className="block truncate text-[14px] text-faint">{l.author}</span>}
                 </span>
-                <span className="mt-0.5 block text-[14px] font-medium text-soft">
-                  {t("st.lastActive", {
-                    when: `${new Date(s2.lastSeenAt).toLocaleDateString(locale, { day: "numeric", month: "short" })}, ${t("time.clock", { time: new Date(s2.lastSeenAt).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false }) })}`,
-                  })}
+                <span className="shrink-0 text-[14px] tabular-nums text-faint">{l.version}</span>
+                <span className="shrink-0 rounded-full bg-fill px-2.5 py-1 text-[14px] font-semibold text-soft">{l.license}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 text-[14px] text-faint">{t("st.frameworkNote")}</p>
+          <p className="mt-2 text-[14px] text-faint">{t("st.aiNote")} <a href="/datenschutz" target="_blank" rel="noreferrer" className="underline underline-offset-4">{t("ai.ok.more")}</a></p>
+        </div>
+      );
+    }
+
+    if (panel === "tarif") {
+      return (
+        <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
+          <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("nav.plans")} />
+          <TarifPanel />
+          <LifecyclePanel userEmail={userEmail} onLogout={onLogout} />
+        </div>
+      );
+    }
+
+    if (panel === "erscheinungsbild") {
+      const options: { id: ThemeMode; label: string; hint: string }[] = [
+        { id: "hell", label: t("settings.themeLight"), hint: t("settings.themeLightHint") },
+        { id: "dunkel", label: t("settings.themeDark"), hint: t("settings.themeDarkHint") },
+        { id: "system", label: t("settings.themeSystem"), hint: t("settings.themeSystemHint") },
+      ];
+      return (
+        <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
+          <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.erscheinungsbild")} />
+          <div className="mt-6">
+            <ChoiceTiles
+              options={options.map((o) => ({ id: o.id, label: o.label, visual: <ThemePreview mode={o.id} /> }))}
+              value={themeMode}
+              activeLabel={t("settings.active")}
+              onChange={(id) => {
+                setThemeMode(id);
+                setThemeModeState(id);
+              }}
+            />
+          </div>
+          <p key={themeMode} className="mt-5 animate-rise text-center text-[15px] font-medium text-soft">
+            {options.find((o) => o.id === themeMode)?.hint}
+          </p>
+          <AccentPicker />
+          {/* Zeichen-Stil: Linie (Standard) oder die 3D-Zeichen, pro Gerät. */}
+          <section className="mt-8" aria-label={t("settings.icons")}>
+            <h3 className="text-[17px] font-bold tracking-tight">{t("settings.icons")}</h3>
+            <div className="mt-3 grid grid-cols-2 gap-2.5">
+              {(["linie", "3d"] as IconStyle[]).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={iconStyle === v}
+                  onClick={() => { setIconStyle(v); setIconStyleState(v); }}
+                  className={`flex flex-col items-center gap-2.5 rounded-[22px] px-4 py-5 text-[15.5px] font-bold transition ${iconStyle === v ? "bg-ink text-paper" : "bg-fill text-ink"}`}
+                >
+                  <span className="flex items-center gap-3" aria-hidden>
+                    {["home", "kalender", "team"].map((n) => (
+                      // „./" im Pfad: so greift der Hell/Dunkel- und Stil-Tausch aus zeichen.css hier nicht, die Vorschau zeigt genau ihren Stil.
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img key={n} className="keep-icon" src={`/icons3d/${v === "3d" ? "glas/" : "./"}${(iconStyle === v) !== isDarkNow ? "dunkel/" : ""}${n}.png`} alt="" width={30} height={30} />
+                    ))}
+                  </span>
+                  {t(v === "3d" ? "settings.icons3d" : "settings.iconsLine")}
+                </button>
+              ))}
+            </div>
+          </section>
+          <p className="mt-6 text-sm font-medium text-soft">
+            {t("settings.themeNote")}
+          </p>
+        </div>
+      );
+    }
+
+    if (panel === "loehne") {
+      return (
+        <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
+          <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={tarifStand?.isOwner ? t("st.wages") : t("st.earnings")} />
+          <WagesPanel className="mt-6" />
+        </div>
+      );
+    }
+
+    if (panel === "adminwechsel") {
+      return (
+        <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
+          <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.transferAdmin")} />
+          <AdminTransferPanel className="mt-6" />
+        </div>
+      );
+    }
+
+    if (panel === "kinutzung") {
+      return (
+        <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
+          <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.aiUsage")} />
+          <AiUsagePanel className="mt-6" />
+        </div>
+      );
+    }
+
+    if (panel === "downloads") {
+      return (
+        <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
+          <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.downloads")} />
+          <AccountDownloads className="mt-6" />
+        </div>
+      );
+    }
+
+    if (panel === "geraete") {
+      return (
+        <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
+          <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.geraete")} />
+          <p className="mt-4 text-[14.5px] leading-snug text-soft">
+            {t("st.devicesHint")}
+          </p>
+          <ul className="mt-5 flex flex-col gap-2.5">
+            {(deviceSessions || []).map((s2) => (
+              <li key={s2.sid} className="flex items-center gap-3 rounded-card bg-white p-4 card-soft">
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-2 text-[15.5px] font-bold tracking-tight">
+                    {s2.device}
+                    {s2.current && (
+                      <span className="rounded-full px-2 py-0.5 text-[14px] font-bold tg tg-blue">
+                        {t("st.thisDevice")}
+                      </span>
+                    )}
+                  </span>
+                  <span className="mt-0.5 block text-[14px] font-medium text-soft">
+                    {t("st.lastActive", {
+                      when: `${new Date(s2.lastSeenAt).toLocaleDateString(locale, { day: "numeric", month: "short" })}, ${t("time.clock", { time: new Date(s2.lastSeenAt).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false }) })}`,
+                    })}
+                  </span>
                 </span>
-              </span>
-              {!s2.current && (
+                {!s2.current && (
+                  <button
+                    type="button"
+                    onClick={() => void revokeSession(s2.sid)}
+                    className="shrink-0 rounded-full bg-fill px-4 py-2 text-[14px] font-semibold text-danger transition hover:bg-danger/10"
+                  >
+                    {t("st.signOut")}
+                  </button>
+                )}
+              </li>
+            ))}
+            {deviceSessions === null && <li><WordLoader size={24} inline /></li>}
+            {deviceSessions !== null && deviceSessions.length === 0 && (
+              <li className="text-sm text-soft">{t("st.noSessions")}</li>
+            )}
+          </ul>
+          <AccountDownloads only={["security"]} className="mt-5" />
+          {deviceSessions && deviceSessions.length > 1 && (
+            <button
+              type="button"
+              onClick={() => void revokeOthers()}
+              className="mt-5 w-full rounded-full bg-fill py-3 text-[14.5px] font-semibold text-danger transition hover:bg-danger/10"
+            >
+              {t("st.signOutOthers")}
+            </button>
+          )}
+        </div>
+      );
+    }
+
+    if (panel === "sprache") {
+      return (
+        <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
+          <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.sprache")} />
+          <ul className="mt-6 flex flex-col rounded-card bg-white px-5 py-1 card-soft">
+            {LANGS.map((l) => (
+              <li key={l}>
                 <button
                   type="button"
-                  onClick={() => void revokeSession(s2.sid)}
-                  className="shrink-0 rounded-full bg-fill px-4 py-2 text-[14px] font-semibold text-danger transition hover:bg-danger/10"
+                  onClick={() => setLang(l, false)}
+                  className="flex w-full items-center gap-4 py-3.5 text-left"
+                  aria-pressed={lang === l}
+                  lang={l}
                 >
-                  {t("st.signOut")}
-                </button>
-              )}
-            </li>
-          ))}
-          {deviceSessions === null && <li><WordLoader size={24} inline /></li>}
-          {deviceSessions !== null && deviceSessions.length === 0 && (
-            <li className="text-sm text-soft">{t("st.noSessions")}</li>
-          )}
-        </ul>
-        <AccountDownloads only={["security"]} className="mt-5" />
-        {deviceSessions && deviceSessions.length > 1 && (
-          <button
-            type="button"
-            onClick={() => void revokeOthers()}
-            className="mt-5 w-full rounded-full bg-fill py-3 text-[14.5px] font-semibold text-danger transition hover:bg-danger/10"
-          >
-            {t("st.signOutOthers")}
-          </button>
-        )}
-      </div>
-    );
-  }
-
-  if (panel === "sprache") {
-    return (
-      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.sprache")} />
-        <ul className="mt-6 flex flex-col rounded-card bg-white px-5 py-1 card-soft">
-          {LANGS.map((l) => (
-            <li key={l}>
-              <button
-                type="button"
-                onClick={() => setLang(l, false)}
-                className="flex w-full items-center gap-4 py-3.5 text-left"
-                aria-pressed={lang === l}
-                lang={l}
-              >
-                <LangFlag lang={l} size={36} />
-                <span className="flex-1">
-                  <span className="block text-[16px] font-semibold tracking-tight">{LANG_NAMES[l]}</span>
-                  <span className="block text-[14px] font-medium text-soft">{LANG_SAMPLE[l]}</span>
-                </span>
-                {lang === l && (
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white" aria-label={t("settings.active")}>
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                      <path d="M4 12.5l5 5L20 6.5" />
-                    </svg>
+                  <LangFlag lang={l} size={36} />
+                  <span className="flex-1">
+                    <span className="block text-[16px] font-semibold tracking-tight">{LANG_NAMES[l]}</span>
+                    <span className="block text-[14px] font-medium text-soft">{LANG_SAMPLE[l]}</span>
                   </span>
-                )}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-2 text-sm font-medium text-soft">{t("settings.langHint")}</p>
-      </div>
-    );
-  }
+                  {lang === l && (
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white" aria-label={t("settings.active")}>
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                        <path d="M4 12.5l5 5L20 6.5" />
+                      </svg>
+                    </span>
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-sm font-medium text-soft">{t("settings.langHint")}</p>
+        </div>
+      );
+    }
+    return null;
+  };
+  const inside = show(wide && panel === "main" ? "profil" : panel);
+  if (inside && !wide) return inside;
 
   const page = layout === "page";
   const tarif = tarifStand ? TARIFE[tarifStand.tarif] : null;
-  return (
-    <div ref={rootRef} className={page ? "st-page w-full pb-10" : "relative pb-10"}>
+  const list = (
+    <div ref={rootRef} className={page ? "st-page w-full pb-10" : wide ? "st-liste" : "relative pb-10"}>
       {/* Grosser fetter Titel (nur Sheet — in der Seiten-Ansicht trägt
           die Shell-Kopfzeile den Titel bereits). */}
       {!page && <h2 className="pt-7 text-title font-bold">{t("nav.settings")}</h2>}
@@ -1023,7 +1046,7 @@ export default function SettingsView({
       {/* TARIF-KARTE (Muse-Vorlage: die grosse Karte unter dem Titel
           ist der Plan-Block — hier der echte aktuelle Tarif mit
           Status und dem Verwalten-Link in Primär). */}
-      <section className={`${page ? "st-plan" : "mt-6"} rounded-card bg-white p-5 card-soft`}>
+      <section className={`${page ? "st-plan" : "st-tarif mt-6"} rounded-card bg-white p-5 card-soft`}>
         <h3 className="text-[21px] font-bold leading-tight tracking-tight">
           {tarif ? `Stundello ${tarif.name}` : t("settings.yourPlan")}
         </h3>
@@ -1054,43 +1077,43 @@ export default function SettingsView({
       {/* GRUPPE 1 — Konto & Verbindung (Muse-Vorlage, Karte 1). */}
       <div className="mt-5">
         <GroupCard>
-          <GroupRow icon="profil" title={t("settings.profil")} first onClick={() => setPanel("profil")} />
-          <GroupRow icon="calendar" title={t("settings.verfuegbarkeit")} onClick={() => setPanel("verfuegbarkeit")} />
+          <GroupRow icon="profil" title={t("settings.profil")} first on={wide && (panel === "profil" || panel === "main")} onClick={() => setPanel("profil")} />
+          <GroupRow icon="calendar" title={t("settings.verfuegbarkeit")} on={wide && (panel === "verfuegbarkeit")} onClick={() => setPanel("verfuegbarkeit")} />
           {tarifStand?.companyName && (
-            <GroupRow icon="loehne" title={tarifStand.isOwner ? t("settings.wages") : t("settings.earnings")} onClick={() => setPanel("loehne")} />
+            <GroupRow icon="loehne" title={tarifStand.isOwner ? t("settings.wages") : t("settings.earnings")} on={wide && (panel === "loehne")} onClick={() => setPanel("loehne")} />
           )}
           {MARKET_ON && <GroupRow icon="profil" title={t("pk.mine")} onClick={() => { try { sessionStorage.setItem("schifta:market-card", "1"); } catch { /* ohne Speicher öffnet sich nur der Marktplatz */ } window.dispatchEvent(new Event("schifta:close-settings")); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "market" } })); window.dispatchEvent(new Event("schifta:market-card")); }} />}
           {MARKET_ON && <GroupRow icon="loehne" title={t("section.market")} onClick={() => { window.dispatchEvent(new Event("schifta:close-settings")); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "market" } })); }} />}
-          <GroupRow icon="plug" title={t("settings.konnektoren")} onClick={() => setPanel("konnektoren")} control={<span className="st-ki" aria-hidden>{(["claude", "openai", "meta", "cursor"] as const).map((b) => <i key={b}><BrandLogo id={b} size={17} /></i>)}<i className="is-plus">+</i></span>} />
+          <GroupRow icon="plug" title={t("settings.konnektoren")} on={wide && (panel === "konnektoren")} onClick={() => setPanel("konnektoren")} control={<span className="st-ki" aria-hidden>{(["claude", "openai", "meta", "cursor"] as const).map((b) => <i key={b}><BrandLogo id={b} size={17} /></i>)}<i className="is-plus">+</i></span>} />
           {tarifStand?.isOwner && (
-            <GroupRow icon="kinutzung" title={t("settings.aiUsage")} onClick={() => setPanel("kinutzung")} />
+            <GroupRow icon="kinutzung" title={t("settings.aiUsage")} on={wide && (panel === "kinutzung")} onClick={() => setPanel("kinutzung")} />
           )}
           {tarifStand?.isOwner && (
             <GroupRow icon="importieren" title={t("settings.importData")} onClick={() => setImportOpen(true)} />
           )}
           {tarifStand?.isOwner && (
-            <GroupRow icon="profil" title={t("settings.transferAdmin")} onClick={() => setPanel("adminwechsel")} />
+            <GroupRow icon="profil" title={t("settings.transferAdmin")} on={wide && (panel === "adminwechsel")} onClick={() => setPanel("adminwechsel")} />
           )}
-          <GroupRow icon="geraete" title={t("settings.geraete")} onClick={() => setPanel("geraete")} />
-          <GroupRow icon="downloads" title={t("settings.downloads")} onClick={() => setPanel("downloads")} />
-          <GroupRow icon="shield" title={t("settings.datenschutz")} onClick={() => setPanel("datenschutz")} />
-          <GroupRow icon="pin" title={t("settings.location")} onClick={() => setPanel("standort")} />
+          <GroupRow icon="geraete" title={t("settings.geraete")} on={wide && (panel === "geraete")} onClick={() => setPanel("geraete")} />
+          <GroupRow icon="downloads" title={t("settings.downloads")} on={wide && (panel === "downloads")} onClick={() => setPanel("downloads")} />
+          <GroupRow icon="shield" title={t("settings.datenschutz")} on={wide && (panel === "datenschutz")} onClick={() => setPanel("datenschutz")} />
+          <GroupRow icon="pin" title={t("settings.location")} on={wide && (panel === "standort")} onClick={() => setPanel("standort")} />
         </GroupCard>
       </div>
 
       {/* GRUPPE 2 — App (Muse-Vorlage, Karte 2). */}
       <div className="mt-5">
         <GroupCard>
-          <GroupRow icon="bell" title={t("settings.benachrichtigungen")} first onClick={() => setPanel("benachrichtigungen")} />
-          <GroupRow icon="brush" title={t("settings.erscheinungsbild")} onClick={() => setPanel("erscheinungsbild")} />
+          <GroupRow icon="bell" title={t("settings.benachrichtigungen")} first on={wide && (panel === "benachrichtigungen")} onClick={() => setPanel("benachrichtigungen")} />
+          <GroupRow icon="brush" title={t("settings.erscheinungsbild")} on={wide && (panel === "erscheinungsbild")} onClick={() => setPanel("erscheinungsbild")} />
           {tarifStand?.isOwner && (
             <>
               <GroupRow icon="kinutzung" title={t("settings.homeKis")} control={<HomeCardSwitch id="kis" label={t("settings.homeKis")} />} />
               <GroupRow icon="profil" title={t("settings.homeFirstSteps")} control={<HomeCardSwitch id="firstSteps" label={t("settings.homeFirstSteps")} />} />
             </>
           )}
-          <GroupRow icon="globe" title={t("settings.sprache")} onClick={() => setPanel("sprache")} control={<span className="flex shrink-0 items-center gap-1.5 text-[14px] font-semibold text-soft">{LANG_NAMES[lang]}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="text-faint"><path d="M9 5l7 7-7 7" /></svg></span>} />
-          <GroupRow icon="file" title={t("settings.licenses")} onClick={() => setPanel("lizenzen")} />
+          <GroupRow icon="globe" title={t("settings.sprache")} on={wide && (panel === "sprache")} onClick={() => setPanel("sprache")} control={<span className="flex shrink-0 items-center gap-1.5 text-[14px] font-semibold text-soft">{LANG_NAMES[lang]}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="text-faint"><path d="M9 5l7 7-7 7" /></svg></span>} />
+          <GroupRow icon="file" title={t("settings.licenses")} on={wide && (panel === "lizenzen")} onClick={() => setPanel("lizenzen")} />
           {/* Hilfe geht mit einem Tipp an uns: dasselbe Fenster wie beim Schütteln (ProblemHost). */}
           <GroupRow icon="hilfe" title={t("settings.help")} onClick={() => meldeProblem()} />
           {/* Docs-Zugang: die Stundello-Docs auf der Website. */}
@@ -1138,6 +1161,14 @@ export default function SettingsView({
           Gruppen-Karten — kein Eingabefeld am unteren Rand. */}
     </div>
   );
+  if (!wide) return list;
+  // Am Rechner wie in Claude (Stefan, 29.12.2026): links die Liste, rechts der Inhalt. Nichts klappt auf, nichts springt.
+  return (
+    <div className="st-zwei">
+      <nav aria-label={t("nav.settings")}>{list}</nav>
+      <section key={panel}>{inside}</section>
+    </div>
+  );
 }
 
 /**
@@ -1148,7 +1179,7 @@ export default function SettingsView({
 function TarifPanel() {
   return (
     <div className="mt-5">
-      <TarifCards />
+      <TarifCards wide />
     </div>
   );
 }

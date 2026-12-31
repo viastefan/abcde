@@ -17,7 +17,7 @@ type Stand = { tarif: TarifId; isOwner: boolean; ultraJemals?: boolean; ultraRab
 
 const STUFE: Record<TarifId, number> = { free: 0, team: 1, ultra: 2 };
 
-export default function TarifCards({ active = true, bezahlt = false }: { active?: boolean; bezahlt?: boolean }) {
+export default function TarifCards({ active = true, bezahlt = false, wide = false }: { active?: boolean; bezahlt?: boolean; /** Breites Fenster: die drei Karten nebeneinander. */ wide?: boolean }) {
   const { t, locale } = useT();
   const [stand, setStand] = useState<Stand | null>(null);
   const [ohneFirma, setOhneFirma] = useState(false);
@@ -149,7 +149,7 @@ export default function TarifCards({ active = true, bezahlt = false }: { active?
         </label>
       )}
       {/* Über die Firma schon dabei: keine Preise zum Vergleichen, es gibt nichts zu kaufen. */}
-      <div className="tc2-grid" hidden={mitglied && aktuell !== "free"}>
+      <div className={`tc2-grid${wide ? " wide" : ""}`} hidden={mitglied && aktuell !== "free"}>
         {(Object.keys(TARIFE) as TarifId[]).map((id) => {
           const aktiv = aktuell === id;
           const upgrade = STUFE[id] > STUFE[aktuell];

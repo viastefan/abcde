@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useEscape } from "@/lib/escape";
 
 /**
  * Sheet der App (neu gebaut 13.12.2026, nach dem Festag-Muster):
@@ -41,6 +42,9 @@ const BTN = 44;
    Rand (20 px), Inhalt beginnt knapp darunter. */
 const HEAD = EDGE + BTN + 8; // 72
 
+/** So viele Fenster sind gerade offen (die Sperre fürs Scrollen fällt erst mit dem letzten). */
+let sheets = 0;
+
 /** Liegt dieses Fenster in einem anderen? Dann führt von selbst ein Pfeil eine Ebene zurück (30.12.2026). */
 const InSheet = createContext(false);
 
@@ -72,8 +76,8 @@ export default function Sheet({
   /** Titel im Vollbild-Kopf; ohne Angabe das Label. */
   title?: string;
   children: ReactNode;
-  /** „lg" = grosses Sheet am Desktop. */
-  size?: "lg";
+  /** „lg" = grosses Sheet am Desktop. „xl" = breites Fenster mit Liste links und Inhalt rechts (oder drei Karten nebeneinander). */
+  size?: "lg" | "xl";
   /** „paper" = deckender App-Grund (Einstellungen). */
   tone?: "glass" | "paper";
   /** Eine Ebene zurück im Sheet: runder Pfeil-Knopf oben links (nie Text). */
@@ -122,6 +126,8 @@ export default function Sheet({
   useLayoutEffect(() => {
     const root = deskBody.current;
     if (!root) return;
+    // Fenster mit zwei Spalten setzen ihre Überschriften selbst.
+    if (root.querySelector(".st-zwei")) { root.style.paddingTop = ""; return; }
     root.querySelectorAll(".sheet-title-up").forEach((n) => n.classList.remove("sheet-title-up"));
     const top = root.getBoundingClientRect().top;
     let found: HTMLElement | null = null;
@@ -143,11 +149,10 @@ export default function Sheet({
   });
 
   const vh = () => (typeof window === "undefined" ? 800 : window.innerHeight);
-  // Flacker-Fix (14.12.2026): onClose kommt oft als neue Funktion pro
-  // Render (z. B. jede Sekunde aus der Uhr). Hing der Öffnen-Effekt daran,
-  // fuhr das Sheet bei jedem Render raus und wieder rein.
-  const closeRef = useRef(onClose);
-  closeRef.current = onClose;
+  // Flacker-Fix (14.12.2026): onClose kommt oft als neue Funktion pro Render (z. B. jede Sekunde aus der Uhr). Der
+  // Öffnen-Effekt darf nicht daran hängen, sonst fährt das Sheet bei jedem Render raus und wieder rein. useEscape hält sie frisch.
+  // Escape schließt nur das oberste Fenster, darunter bleibt alles stehen.
+  useEscape(open, onClose);
 
   // Schließen gleitet zu Ende (13.12.2026): das Sheet bleibt gemountet,
   // bis seine Bewegung angekommen ist, und zeigt dabei den letzten
@@ -176,15 +181,13 @@ export default function Sheet({
     setDragging(false);
     setShown(false);
     const r = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeRef.current();
-    };
-    document.addEventListener("keydown", onKey);
+    sheets += 1;
     document.documentElement.style.overflow = "hidden";
     return () => {
       cancelAnimationFrame(r);
-      document.removeEventListener("keydown", onKey);
-      document.documentElement.style.overflow = "";
+      // Liegt darunter noch ein Fenster, bleibt die Seite dahinter fest.
+      sheets -= 1;
+      if (sheets === 0) document.documentElement.style.overflow = "";
       if (settle.current) window.clearTimeout(settle.current);
     };
   }, [open]);
@@ -371,7 +374,7 @@ export default function Sheet({
           style={{ opacity: shown ? 1 : 0, transition: "opacity 300ms ease" }}
         />
         <div
-          className={`relative flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-[20px] shadow-pop ${surface} ${size === "lg" ? "max-w-[680px]" : "max-w-[520px]"}`}
+          className={`relative flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-[20px] shadow-pop ${surface} ${size === "xl" ? "max-w-[960px]" : size === "lg" ? "max-w-[680px]" : "max-w-[520px]"}`}
           style={{
             transform: shown ? "none" : "translateY(16px) scale(.98)",
             opacity: shown ? 1 : 0,
