@@ -687,4 +687,5 @@
     <string name="plan_cancel_go">Cancel plan</string>
     <string name="plan_cancelled_end">Cancelled. Your plan runs until the end of the paid period.</string>
     <string name="plan_cancelled_now">Cancelled. Free applies from now on.</string>
+    <string name="av_figures">Figures</string>
 </resources>

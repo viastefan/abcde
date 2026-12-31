@@ -22,6 +22,9 @@ object Figures {
         R.drawable.fig_b35, R.drawable.fig_b36, R.drawable.fig_b37, R.drawable.fig_b38, R.drawable.fig_b39,
     )
 
+    /** Zur Auswahl im eigenen Bild: die Leitung sieht die Figuren im Anzug zuerst, alle anderen die aus der Reinigung. */
+    fun choice(lead: Boolean): List<Int> = if (lead) office + clean else clean + office
+
     /** Adressen der Leitung (klein geschrieben), gesetzt beim Laden der Firma in MainViewModel. */
     var leads by mutableStateOf(emptySet<String>())
 

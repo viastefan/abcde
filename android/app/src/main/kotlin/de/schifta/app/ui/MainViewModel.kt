@@ -207,6 +207,25 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
         return face { api.saveFace(photo = "data:image/jpeg;base64," + android.util.Base64.encodeToString(jpeg, android.util.Base64.NO_WRAP)) }
     }
+    /** Eine Figur als eigenes Bild (Stefan, 31.12.2026, 02:39): frei, ohne Grund dahinter, wie am iPhone 512 Punkte mit etwas Rand. */
+    suspend fun setAvatarFigure(res: Int): Boolean {
+        val png = withContext(Dispatchers.Default) {
+            runCatching {
+                val src = android.graphics.BitmapFactory.decodeResource(getApplication<android.app.Application>().resources, res) ?: return@runCatching null
+                val side = 512
+                val inner = (side * 0.9f).toInt()
+                val out = android.graphics.Bitmap.createBitmap(side, side, android.graphics.Bitmap.Config.ARGB_8888)
+                val at = (side - inner) / 2
+                android.graphics.Canvas(out).drawBitmap(src, null, android.graphics.Rect(at, at, at + inner, at + inner), android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+                java.io.ByteArrayOutputStream().also { out.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+            }.getOrNull()
+        }
+        if (png == null) {
+            say(UiText.Res(R.string.file_failed))
+            return false
+        }
+        return face { api.saveFace(photo = "data:image/png;base64," + android.util.Base64.encodeToString(png, android.util.Base64.NO_WRAP)) }
+    }
     suspend fun saveAvatar(make: Map<String, String>): Boolean = face { api.saveFace(make = make) }
     suspend fun clearAvatar(): Boolean = face { api.saveFace() }
     suspend fun avatarMake(): Map<String, String>? = runCatching { api.avatarMake() }.getOrNull()

@@ -703,4 +703,5 @@
     <string name="plan_cancel_go">Wypowiedz</string>
     <string name="plan_cancelled_end">Wypowiedziano. Plan działa do końca opłaconego okresu.</string>
     <string name="plan_cancelled_now">Wypowiedziano. Od teraz obowiązuje Free.</string>
+    <string name="av_figures">Figurki</string>
 </resources>

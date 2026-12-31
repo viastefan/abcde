@@ -151,7 +151,7 @@ fun SettingsPage(
         if (cardSheet) {
             var preview by rememberSaveable { mutableStateOf(false) }
             var facing by remember { mutableStateOf(false) }
-            if (facing) de.schifta.app.ui.avatar.FaceSheet(vm, me.name, me.avatarUrl, onDismiss = { facing = false })
+            if (facing) de.schifta.app.ui.avatar.FaceSheet(vm, me.name, me.avatarUrl, lead = me.isLead, onDismiss = { facing = false })
             SchiftaSheet(onDismiss = { cardSheet = false }, title = stringResource(R.string.pk_mine)) {
                 IdentityCard(vm, me.name.ifBlank { me.email }, role, house, tarif, me.avatarUrl) { facing = true }
                 VSpace(12.dp)

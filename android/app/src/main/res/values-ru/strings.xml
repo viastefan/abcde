@@ -704,4 +704,5 @@
     <string name="plan_cancel_go">Отменить</string>
     <string name="plan_cancelled_end">Отменено. Тариф действует до конца оплаченного периода.</string>
     <string name="plan_cancelled_now">Отменено. Теперь действует Free.</string>
+    <string name="av_figures">Фигурки</string>
 </resources>

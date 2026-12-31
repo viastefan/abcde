@@ -1440,15 +1440,24 @@ struct TextMenu: ViewModifier {
                 Button { picking = true } label: { Label(T("Text auswählen"), systemImage: "text.cursor") }
                 if let edit { Button(action: edit) { Label(T("Bearbeiten"), systemImage: "pencil") } }
             }
-            .sheet(isPresented: $picking) {
-                ScrollView {
-                    Text(text).font(.pt(18, .medium)).foregroundStyle(Palette.ink).textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 24)
-                }
-                .presentationDetents([.medium, .large]).schiftaSheet()
-            }
+            .sheet(isPresented: $picking) { TextPickSheet(text: text) }
     }
 }
+
+/// Ein Text zum Markieren, groß und ruhig, im Blatt („Text auswählen" im Menü).
+struct TextPickSheet: View {
+    let text: String
+    var body: some View {
+        ScrollView {
+            Text(text).font(.pt(18, .medium)).foregroundStyle(Palette.ink).textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 24)
+        }
+        .presentationDetents([.medium, .large]).schiftaSheet()
+    }
+}
+
+/// Für `.sheet(item:)`: der Text, der gerade markiert werden soll.
+struct PickedText: Identifiable { let id = UUID(); let text: String }
 
 extension View {
     func textMenu(_ text: String, edit: (() -> Void)? = nil) -> some View { modifier(TextMenu(text: text, edit: edit)) }
