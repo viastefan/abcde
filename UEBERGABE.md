@@ -19,6 +19,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - **Preise, Leitung und Team:** eine Karte, zwei große Beträge, die Gesichter zählen mit. Gekürzte Texte in `src/lib/preis-texte.ts`; Polnisch und Russisch bitte einmal gegenlesen lassen.
 - **Akku-Sauger auf `/funktionen`** ist von Stefan gewünscht und bleibt (`scripts/neu/sauger.py`).
 - **Wunsch für die iPhone-App (nicht gebaut, gehört in die App-Sitzung):** Bei der Zeit weniger drumherum; Stunde und Minute direkt am nativen Rad wählen, schnell.
+- **Geprüft (sw v538, Produktions-Build):** 33 Seiten am Handy und Rechner ohne Fehler und ohne Überlauf, 243 Links, 879 Knöpfe, alle Formulare bis kurz vor dem Absenden, Menü, Auf- und Zuklappen, Englisch/Polnisch/Russisch auf den Hauptseiten. Große Zahlen immer Stärke 430; die allgemeine Regel `h3 + p` macht sie sonst fett (siehe `.rechnung.rechnung.rechnung .betrag`).
 - **Offen:** live stellen (Stefans Ja); Schlüssel für Google und Apple in Vercel; Prüfung auf einem echten iPhone. Unter `src/components/site` liegen 38 alte Bausteine, die keine Seite mehr nutzt; vor dem Löschen Stefan fragen.
 
 ## Stand 31.12., nachmittags (Website ist LIVE; zweite Runde liegt auf main, noch nicht live)
