@@ -41,7 +41,15 @@ enum AppTheme: String, CaseIterable {
 @MainActor
 final class AppState: ObservableObject {
     @Published var phase: AppPhase = .launching
-    @Published var me: MeUser?
+    @Published var me: MeUser? { didSet { keepSavedFace() } }
+    /// Eben selbst gespeichertes Profilbild. Antwortet der Server noch zwei Minuten lang mit dem alten Stand, bleibt trotzdem das neue
+    /// stehen (A6, Stefan, 29.12.2026, 22:24: „Avatar erstellt, wird nicht angezeigt").
+    var savedFace: (mail: String, url: String?, at: Date)?
+    private func keepSavedFace() {
+        guard let s = savedFace, Date().timeIntervalSince(s.at) < 120, var m = me, m.email == s.mail, m.avatarUrl != s.url else { return }
+        m.avatarUrl = s.url
+        me = m
+    }
     @Published var company: CompanyResponse?
     /// Seitenmenü (15.12.2026): offen/zu, gewählter Tab und Ziel, das das Dashboard öffnen soll.
     @Published var menuOpen = false
@@ -236,6 +244,7 @@ final class AppState: ObservableObject {
         ResponseCache.clear()
         Push.shared.forget()
         setDemo(false)
+        savedFace = nil
         me = nil
         // Was noch wartet, bleibt für dieses Konto auf dem iPhone liegen.
         retry?.cancel()

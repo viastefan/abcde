@@ -54,6 +54,7 @@ export async function POST(req: Request) {
     role: "lead",
     source: sanitizeSource(source),
     createdAt: new Date().toISOString(),
+    lastLoginAt: new Date().toISOString(),
   };
   await saveUser(user);
   void sendWelcomeMail(user.name, user.email);

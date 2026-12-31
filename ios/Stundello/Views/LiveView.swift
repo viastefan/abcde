@@ -282,7 +282,7 @@ private struct LiveMap: View {
                 if let g = geos[p.id] {
                     Annotation("", coordinate: CLLocationCoordinate2D(latitude: g.lat, longitude: g.lng)) {
                         Button { Haptics.tap(); open(p) } label: {
-                            Avatar(name: p.displayName, size: 48, email: p.email, live: false)
+                            Avatar(name: p.displayName, size: 48, email: p.email, opens: false, live: false)
                                 .background { if p.active?.status != "paused" { LiveHalo(size: 48) } }
                                 .shadow(color: .black.opacity(0.18), radius: 6, y: 2)
                         }

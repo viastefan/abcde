@@ -573,6 +573,19 @@ extension AppState {
         case .worker: return roleWord(memberRole: company?.myMemberRole)
         }
     }
+
+    /// Darf ich den Zugang dieser Person beenden? Den Inhaber entfernt niemand, andere Admins nur der Inhaber, sich selbst keiner
+    /// (Regel am Server). Sonst stünde da eine Taste, die nie geht.
+    func mayEnd(_ m: Member) -> Bool {
+        let mail = m.email.lowercased()
+        guard lens == .admin, mail != me?.email.lowercased(), mail != company?.company?.ownerEmail?.lowercased() else { return false }
+        return company?.isOwner == true || !(m.memberRole == "admin" || m.role == "lead")
+    }
+
+    /// Wer die geplanten Einsätze einer Person übernehmen kann.
+    func heirs(of m: Member) -> [(email: String, name: String)] {
+        (company?.members?.items ?? []).filter { $0.memberRole != "client" && $0.accessState != "ausstehend" && $0.id != m.id }.map { (email: $0.email, name: $0.displayName) }
+    }
 }
 
 struct CompanyInfo: Decodable, Equatable {

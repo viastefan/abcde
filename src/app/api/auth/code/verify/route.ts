@@ -90,7 +90,7 @@ export async function POST(req: Request) {
   // Vom Admin angelegt und zum ersten Mal da: zählt als angenommene Einladung.
   if (existing && !existing.lastLoginAt && existing.invitedAt && existing.companyId && !body.inviteToken) {
     const company = await companyById(existing.companyId);
-    if (company) await announceJoin(company, user);
+    if (company) await announceJoin(company, user, { site: existing.invitedSite });
   }
   if (created && !user.companyId) await announceWelcome(user);
 

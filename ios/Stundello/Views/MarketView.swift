@@ -400,7 +400,7 @@ struct MarketView: View {
             Spacer(minLength: 0)
             if posted == nil {
                 Button { model.error = nil; back = nil; panel = .profile } label: {
-                    Avatar(name: d.myName ?? d.me?.name ?? "", size: 44, email: d.myEmail)
+                    Avatar(name: d.myName ?? d.me?.name ?? "", size: 44, email: d.myEmail, opens: false)
                 }
                 .buttonStyle(PressStyle()).accessibilityLabel(T("Dein Profil"))
             }

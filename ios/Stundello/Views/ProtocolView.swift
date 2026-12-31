@@ -189,7 +189,7 @@ struct ProtocolView: View {
                             let on = person == p.email
                             Button { Haptics.select(); withAnimation(.schifta) { person = on ? "" : p.email } } label: {
                                 VStack(spacing: 5) {
-                                    Avatar(name: p.name, size: 50, email: p.email).padding(3)
+                                    Avatar(name: p.name, size: 50, email: p.email, opens: false).padding(3)
                                         .overlay { Circle().strokeBorder(on ? Palette.live : .clear, lineWidth: 2.5) }
                                     Text(p.name.components(separatedBy: " ").first ?? p.name).font(.pt(14, .bold)).foregroundStyle(on ? Palette.ink : Palette.soft).lineLimit(1)
                                 }

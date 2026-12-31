@@ -2,6 +2,7 @@ import { timingSafeEqual } from "crypto";
 import { cookies, headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { appLoginCode } from "@/lib/app-login";
+import { patchUser } from "@/lib/auth";
 import { createDeviceSession } from "@/lib/sessions";
 import { acceptInvite, isInviteToken } from "@/lib/invites";
 import {
@@ -81,6 +82,8 @@ async function signIn(origin: string, profile: OAuthProfile, from = "login") {
     }
   }
 
+  // Wie bei Code und App: ab jetzt gilt die Person als angemeldet, sonst blieb sie im Team unter „Eingeladen".
+  await patchUser(user.email, (u) => ({ ...u, lastLoginAt: new Date().toISOString() }));
   const { cookie } = await createDeviceSession(user, (await headers()).get("user-agent"));
   const res = NextResponse.redirect(new URL(target, origin));
   res.headers.append("Set-Cookie", cookie);

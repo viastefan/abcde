@@ -97,7 +97,7 @@ struct InvitationSheet: View {
 
     private var head: some View {
         HStack(spacing: 16) {
-            Avatar(name: invitation.title, size: 64, email: invitation.email)
+            Avatar(name: invitation.title, size: 64, email: invitation.email, opens: false)
             VStack(alignment: .leading, spacing: 4) {
                 Text(invitation.title).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.7)
                 Label(note ?? (invitation.expired ? T("Einladung abgelaufen") : invitation.mailSent == false ? T("Mail nicht verschickt") : T("Wartet auf die erste Anmeldung")),
@@ -112,6 +112,7 @@ struct InvitationSheet: View {
         var out: [(String, String)] = [(T("Rolle"), invitation.roleName)]
         if invitation.title != invitation.email { out.append((T("E-Mail"), invitation.email)) }
         if let v = invitation.via { out.append((T("Worüber"), v == "link" ? T("E-Mail mit Einladungslink") : T("E-Mail, Anmeldung mit Code"))) }
+        if let s = invitation.site, !s.isEmpty { out.append((T("Objekt"), s)) }
         if let by = invitation.by, !by.isEmpty { out.append((T("Eingeladen von"), by)) }
         let first = full(invitation.createdAt)
         if !first.isEmpty { out.append((T("Eingeladen am"), first)) }
@@ -191,9 +192,14 @@ struct InvitationSheet: View {
     }
 
     private func load() async {
-        if let r: InvitationResponse = try? await state.api.get("api/admin/invitations", query: ["email": invitation.email]), let i = r.invitation {
-            withAnimation(.schifta) { invitation = i }
-        }
+        do {
+            let r: InvitationResponse = try await state.api.get("api/admin/invitations", query: ["email": invitation.email])
+            if let i = r.invitation { withAnimation(.schifta) { invitation = i } }
+        } catch let APIError.server(message, _, 404) {
+            // Inzwischen angenommen oder zurückgezogen: sagen, statt eine Einladung zu zeigen, die es nicht mehr gibt.
+            withAnimation(.schifta) { error = message }
+            await changed()
+        } catch {}
     }
 
     private func resend() {
@@ -214,7 +220,7 @@ struct InvitationSheet: View {
                 await changed()
             } catch {
                 Haptics.notify(.error)
-                self.error = error.localizedDescription
+                self.error = state.handle(error)
             }
         }
     }
@@ -233,7 +239,7 @@ struct InvitationSheet: View {
                 dismiss()
             } catch {
                 Haptics.notify(.error)
-                self.error = error.localizedDescription
+                self.error = state.handle(error)
             }
         }
     }

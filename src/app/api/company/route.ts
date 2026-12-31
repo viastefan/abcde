@@ -28,7 +28,7 @@ import { healDemoMember } from "@/lib/demo";
 import { currentUser } from "@/lib/session";
 import { endMemberPlan, endSite, memberImpact, siteImpact, type EndPlan } from "@/lib/offboard";
 import { listJson, putJson } from "@/lib/store";
-import { inviteStatus, DEFAULT_SITE_RADIUS_M, type Company, type JobSite } from "@/lib/types";
+import { inviteStatus, warDa, DEFAULT_SITE_RADIUS_M, type Company, type JobSite } from "@/lib/types";
 
 const companyPath = (id: string) => `tmax/companies/${id}.json`;
 
@@ -159,11 +159,11 @@ export async function GET() {
         avatarUrl: m.avatarUrl,
         // Woher jemand kam (Verweis, Kampagne), geht nur die Leitung etwas an.
         ...(leads ? { source: m.source } : {}),
-        // Zugangs-Stand sieht nur der Inhaber: „ausstehend", bis sich
-        // die Person zum ersten Mal per E-Mail-Code angemeldet hat.
-        ...(isOwner
+        // Zugangs-Stand sieht nur, wer die Firma führt: „ausstehend", bis sich die Person zum ersten Mal per E-Mail-Code
+        // angemeldet hat. Auch weitere Admins, sonst standen dort Eingeladene als fertige Mitglieder (31.12.2026).
+        ...(leads
           ? {
-              accessState: m.lastLoginAt ? ("aktiv" as const) : ("ausstehend" as const),
+              accessState: warDa(m) ? ("aktiv" as const) : ("ausstehend" as const),
             }
           : {}),
       })),

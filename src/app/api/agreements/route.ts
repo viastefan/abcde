@@ -64,7 +64,7 @@ async function log(c: Ctx, a: Agreement, kind: ProtocolKind, summary: string) {
   await recordProtocol(a.companyId, { kind, actorEmail: c.me.email, actorName: c.me.name, summary, refType: "agreement", refId: a.id, digest: digestOf(a) });
 }
 
-/** Neu schicken: die Leitung an jede Person, alle anderen an die Leitung. */
+/** Neu schicken: die Leitung an jede Person, alle anderen an die Leitung (`to`: an wen dort, sonst die Inhaberin). */
 export async function POST(req: Request) {
   const c = await context();
   if (c instanceof Response) return c;
@@ -86,14 +86,23 @@ export async function POST(req: Request) {
   const site = siteName ? (c.company.sites || []).find((s) => s.name.trim().toLowerCase() === siteName) : undefined;
   if (siteName && !site) return no("Dieses Objekt gibt es nicht.", 404);
   const owner = await findUser(c.company.ownerEmail);
-  const boss = { email: c.company.ownerEmail, name: owner?.name || c.company.name };
+  let boss = { email: c.company.ownerEmail, name: owner?.name || c.company.name };
   let person: Agreement["person"];
   if (c.lead) {
     const to = str(body.to, 200).toLowerCase();
     const m = (await companyMembers(c.company.id)).find((x) => x.email.toLowerCase() === to);
     if (!m || to === c.me.email.toLowerCase()) return no("Wähle, wer den Vertrag bekommt.");
     person = { email: to, name: m.name || m.email, role: m.memberRole === "client" ? "client" : "worker" };
-  } else person = { email: c.me.email.toLowerCase(), name: c.me.name || c.me.email, role: c.me.memberRole === "client" ? "client" : "worker" };
+  } else {
+    person = { email: c.me.email.toLowerCase(), name: c.me.name || c.me.email, role: c.me.memberRole === "client" ? "client" : "worker" };
+    // Mehrere in der Leitung: die Person wählt, an wen es geht (E12, Stefan, 29.12.2026). Ohne Wahl an die Inhaberin.
+    const to = str(body.to, 200).toLowerCase();
+    if (to && to !== boss.email.toLowerCase()) {
+      const lead = c.me.memberRole === "client" ? undefined : (await companyMembers(c.company.id)).find((x) => x.email.toLowerCase() === to && x.memberRole === "admin");
+      if (!lead) return no("Diese Person gehört nicht zur Leitung.");
+      boss = { email: to, name: lead.name || lead.email };
+    }
+  }
   const now = new Date().toISOString();
   const mine: AgreementSide = c.lead ? "company" : "person";
   const a: Agreement = {

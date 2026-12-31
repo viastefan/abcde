@@ -81,7 +81,8 @@ struct DocScanSheet: View {
                 if let file { chosen(file) } else { sources }
                 if file != nil {
                     TextField(T("Name des Dokuments"), text: $title).fieldStyle()
-                    if lead { WrapRow(spacing: 8) { ForEach(people) { p in PickChip(p.name, on: to == p.email) { to = to == p.email ? "" : p.email } } } }
+                    if lead { WrapRow(spacing: 8) { ForEach(people) { p in FaceChip(name: p.name, email: p.email, on: to == p.email, label: Who.short(p.name, p.email, among: people.map(\.name))) { to = to == p.email ? "" : p.email } } } }
+                    else if !onlyFile { LeadPick(to: $to) }
                     SiteChoice(site: $site)
                     if !onlyFile {
                         Text(T("Befristet?")).font(Typo.strong).foregroundStyle(Palette.ink)
@@ -239,7 +240,7 @@ struct DocScanSheet: View {
                     return
                 }
                 var body: [String: Any] = ["title": title, "fileId": fileId, "limited": limited]
-                if lead { body["to"] = to }
+                body["to"] = lead ? to : LeadPick.valid(to, state)
                 if !site.isEmpty { body["siteName"] = site }
                 let r: Sent = try await state.api.request("POST", "api/agreements", body: body)
                 Haptics.notify(.success)

@@ -62,7 +62,7 @@ enum SzenenSeiten {
         case 79: Blatt { InviteSheet().schiftaSheet() }
         case 81: NavigationStack { RatingsNativeView() }
         case 55: Blatt { FaceSheet().presentationDetents(Metrics.tall).schiftaSheet() }
-        case 56: Blatt { AvatarStudio(make: AvatarLists.start) { _ in }.presentationDetents(Metrics.tall).schiftaSheet() }
+        case 56: Blatt { AvatarStudio(make: AvatarLists.start) { _ in nil }.presentationDetents(Metrics.tall).schiftaSheet() }
         case 57: Abgleich()
         case 58: NavigationStack { ApprovalsView() }
         case 62, 63: Blatt { Raumblatt(nello: nr == 62).presentationDetents(Metrics.tall).schiftaSheet() }

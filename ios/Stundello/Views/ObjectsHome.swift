@@ -364,7 +364,7 @@ struct ShiftMapPreview: View {
         } else if !aloft { UserAnnotation() }
     }
     private var me: some View {
-        GlassPin(size: 46, drop: false) { Avatar(name: state.me?.name ?? "", size: 36, email: state.me?.email, live: false) }
+        GlassPin(size: 46, drop: false) { Avatar(name: state.me?.name ?? "", size: 36, email: state.me?.email, opens: false, live: false) }
             .background(alignment: .bottom) { LiveHalo(size: 34).scaleEffect(y: 0.5).offset(y: 17) }
     }
 
@@ -429,7 +429,7 @@ struct ShiftMapPreview: View {
             GlassPin(size: 46, drop: false) {
                 ZStack {
                     PinCore(size: 18).opacity(up ? 1 : 0).scaleEffect(up ? 1 : 0.4)
-                    Avatar(name: state.me?.name ?? "", size: 36, email: state.me?.email, live: false).opacity(up ? 0 : 1).scaleEffect(up ? 0.5 : 1)
+                    Avatar(name: state.me?.name ?? "", size: 36, email: state.me?.email, opens: false, live: false).opacity(up ? 0 : 1).scaleEffect(up ? 0.5 : 1)
                 }
             }
             .rotationEffect(.degrees(stage == .fly ? -7 : 0), anchor: .bottom)

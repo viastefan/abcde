@@ -740,9 +740,10 @@ struct EmployersSection: View {
                         if busy == e.id { ProgressView() }
                         else if list.count > 1 {
                             Text(e.active == true ? T("Gewählt") : T("Wechseln")).font(.pt(15, .bold))
-                                .foregroundStyle(e.active == true ? Palette.live : Palette.startGlyph)
+                                // Grau: bei drei Firmen standen sonst zwei blaue Tasten untereinander.
+                                .foregroundStyle(e.active == true ? Palette.live : Palette.ink)
                                 .padding(.horizontal, e.active == true ? 4 : 14).padding(.vertical, 8)
-                                .background(e.active == true ? Color.clear : Palette.calm, in: Capsule())
+                                .background(e.active == true ? AnyShapeStyle(Color.clear) : Palette.smallKey, in: Capsule())
                         }
                     }
                     .padding(12)
@@ -761,6 +762,10 @@ struct EmployersSection: View {
                     }
                     .buttonStyle(PressStyle()).disabled(code.trimmingCharacters(in: .whitespaces).isEmpty || busy != nil)
                 }
+                Button { Haptics.tap(); withAnimation(.schifta) { joining = false; code = ""; error = nil } } label: {
+                    Text(T("Abbrechen")).font(Typo.strong).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle()).disabled(busy != nil)
             } else {
                 Button { withAnimation(.schifta) { joining = true } } label: {
                     Text(list.isEmpty ? T("Firma beitreten") : T("Arbeitgeber hinzufügen")).font(Typo.strong).foregroundStyle(Palette.ink)
@@ -787,14 +792,14 @@ struct EmployersSection: View {
     }
 
     private func role(_ e: EmployerOption) -> String {
-        switch e.role {
-        case "owner", "admin": return T("Leitung")
-        case "client": return T("Auftraggeber")
-        default: return [T("Teammitglied"), e.contactName].compactMap { $0 }.joined(separator: ", ")
-        }
+        // Dieselben Wörter wie überall (M22): Inhaber, Leitung, Auftraggeber, Reinigungskraft.
+        let word = roleWord(owner: e.role == "owner", memberRole: e.role)
+        return e.role == "worker" ? [word, e.contactName].compactMap { $0 }.joined(separator: ", ") : word
     }
 
     private func load() async {
+        // Erst der letzte Stand: ohne Netz stand hier „Firma beitreten", als gäbe es keine.
+        if list.isEmpty, let c = state.api.cached(Reply.self, key: "employers") { list = c.employers ?? [] }
         if let r: Reply = try? await state.api.get("api/employers", cacheKey: "employers") { withAnimation(.schifta) { list = r.employers ?? [] } }
     }
 
