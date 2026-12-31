@@ -25,7 +25,7 @@ export type NewAnnouncement = Pick<Announcement, "companyId" | "fromEmail" | "fr
 const short = (s: string) => (s.length > 140 ? `${s.slice(0, 140)}…` : s);
 async function tell(a: Announcement, to: string[], reminder = false) {
   const title = reminder ? `Erinnerung: ${a.title || `Ansage von ${a.fromName}`}` : a.title || (a.important ? `Wichtig: Ansage von ${a.fromName}` : `Team-Nachricht von ${a.fromName}`);
-  await Promise.all(to.map((userEmail) => notifyUser({ userEmail, companyId: a.companyId, kind: "chat.message", title, body: short(a.body) }).catch(() => undefined)));
+  await Promise.all(to.map((userEmail) => notifyUser({ userEmail, companyId: a.companyId, kind: "chat.message", title, body: short(a.body), ref: { type: "announcement", id: a.id, email: a.fromEmail } }).catch(() => undefined)));
 }
 
 /** Legt eine Ansage an. Ohne Termin geht sie sofort raus, sonst zur gewünschten Zeit (`sendDue`). */

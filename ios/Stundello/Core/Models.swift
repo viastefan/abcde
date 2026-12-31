@@ -719,6 +719,9 @@ struct AnnItem: Decodable, Identifiable, Equatable {
     /// Überschrift, sonst die ersten Worte.
     var heading: String { (title?.isEmpty == false ? title : nil) ?? String((body ?? "").prefix(80)) }
 
+    /// Überschrift und Text, zum Kopieren und Weitergeben.
+    var fullText: String { [title ?? "", body ?? ""].filter { !$0.isEmpty }.joined(separator: "\n") }
+
     /// Wartet auf meine Bestätigung.
     var isNew: Bool { needsMe == true && readAt == nil }
 }
@@ -744,7 +747,11 @@ struct ChatThreadResponse: Decodable {
 
 struct ChatSendResponse: Decodable {
     var message: ChatMessage?
+    /// „Ich bin krank" erkannt (feste Regeln am Server, kein Sprachmodell): nur ein Vorschlag an die Person selbst.
+    var sick: ChatSick?
 }
+
+struct ChatSick: Decodable, Equatable { var from: String; var to: String }
 
 // MARK: - Eingang
 

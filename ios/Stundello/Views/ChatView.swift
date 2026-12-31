@@ -8,6 +8,8 @@ struct ChatListView: View {
     @EnvironmentObject private var state: AppState
     @State private var conversations: [ChatConversation] = []
     @State private var loaded = false
+    /// Laden ging schief und es gibt nichts Gemerktes: dann nie so tun, als wäre niemand da.
+    @State private var failed = false
     @ObservedObject private var safety = ChatSafety.shared
     @State private var askBlock: ChatPerson?
     /// Ansagen der Leitung: erste Zeile der Liste, kein eigener Reiter.
@@ -41,7 +43,9 @@ struct ChatListView: View {
     private var list: some View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    if loaded && conversations.isEmpty {
+                    if loaded && failed && conversations.isEmpty {
+                        LoadFailed { loaded = false; failed = false; Task { await load() } }.midScreen()
+                    } else if loaded && conversations.isEmpty {
                         EmptyState(
                             symbol: "bubble.left.and.bubble.right",
                             title: T("Noch niemand zum Schreiben"),
@@ -66,7 +70,11 @@ struct ChatListView: View {
                             ConversationCard(convo: convo, myEmail: state.me?.email.lowercased() ?? "")
                         }
                         .buttonStyle(PressStyle())
+                        .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 26, style: .continuous))
                         .contextMenu {
+                            if (convo.unread ?? 0) > 0 {
+                                Button { markRead(convo) } label: { Label(T("Als gelesen markieren"), systemImage: "checkmark") }
+                            }
                             if !convo.person.isRoom {
                                 Button(role: .destructive) { askBlock = convo.person } label: { Label(T("Person blockieren"), systemImage: "hand.raised") }
                             }
@@ -119,10 +127,24 @@ struct ChatListView: View {
             let fresh = res.conversations?.items ?? []
             if fresh != conversations { conversations = fresh }
             state.chatUnread = fresh.reduce(0) { $0 + ($1.unread ?? 0) }
+            failed = false
         } catch {
-            if conversations.isEmpty { state.notice = state.handle(error) } else { state.handle(error) }
+            // Seite verlassen, bevor die Antwort da war: beim nächsten Öffnen von vorn.
+            if error is CancellationError { return }
+            state.handle(error)
+            failed = conversations.isEmpty
         }
         loaded = true
+    }
+
+    /// Aus dem Menü: gelesen, ohne das Gespräch zu öffnen.
+    private func markRead(_ convo: ChatConversation) {
+        withAnimation(.schifta) { for i in conversations.indices where conversations[i].id == convo.id { conversations[i].unread = 0 } }
+        state.chatUnread = conversations.reduce(0) { $0 + ($1.unread ?? 0) }
+        Task {
+            do { _ = try await state.api.raw("PATCH", "api/chat", body: ["action": "read", "with": convo.person.email]) }
+            catch { state.notice = state.handle(error); await load() }
+        }
     }
 }
 
@@ -135,7 +157,7 @@ struct ConversationCard: View {
             if convo.person.isRoom { return convo.person.site == nil ? T("Alle im Team") : T("%d Personen", convo.person.members?.count ?? 0) }
             return T("Noch keine Nachricht")
         }
-        if last.fromEmail?.lowercased() == myEmail { return T("Du: %@", body) }
+        if last.fromEmail?.lowercased() == myEmail { return T("Ich: %@", body) }
         if convo.person.isRoom, let n = last.fromName?.split(separator: " ").first { return "\(n): \(body)" }
         return body
     }
@@ -185,7 +207,17 @@ struct ChatThreadView: View {
 
     @State private var messages: [ChatMessage] = []
     @State private var loaded = false
+    @State private var failed = false
     @State private var draft = ""
+    /// Text, der gerade rausgeht: steht schon als blasse Blase da, das Feld ist frei für den nächsten Satz.
+    @State private var going: String?
+    /// „Ich bin krank" geschrieben: der Vorschlag, es richtig zu melden.
+    @State private var sick: ChatSick?
+    @State private var sickBusy = false
+    /// Wer in der Gruppe mitliest.
+    @State private var reading = false
+    /// Anhänge einer Nachricht für das Teilen-Fenster.
+    @State private var share: SharedFiles?
     @State private var sending = false
     @State private var files: [ChatDraftFile] = []
     /// Fortschritt beim Hochladen, 0 bis 1.
@@ -212,14 +244,20 @@ struct ChatThreadView: View {
 
     private var myEmail: String { state.me?.email.lowercased() ?? "" }
     private var cacheKey: String { "chat-" + person.id }
-    private var canSend: Bool { !trimmedDraft.isEmpty || !files.isEmpty }
+    private var hasDraft: Bool { !trimmedDraft.isEmpty || !files.isEmpty }
+    /// So viel nimmt der Server; mehr schnitt er bisher still ab.
+    private static let most = 2000
+    private var tooLong: Int { max(0, trimmedDraft.utf16.count - ChatThreadView.most) }
+    private var canSend: Bool { hasDraft && tooLong == 0 }
     private var trimmedDraft: String { draft.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(spacing: 10) {
-                    if loaded && messages.isEmpty && !blocked && safety.rules {
+                    if failed && messages.isEmpty {
+                        LoadFailed { Task { await load() } }.midScreen()
+                    } else if loaded && messages.isEmpty && going == nil && !blocked && safety.rules {
                         intro
                     }
                     ForEach(messages) { message in
@@ -227,6 +265,7 @@ struct ChatThreadView: View {
                             .modifier(EffectPlay(id: message.id, effect: message.effect.flatMap(ChatEffect.init), mine: message.fromEmail?.lowercased() == myEmail) { party = Date() })
                             .id(message.id)
                     }
+                    if let going { goingBubble(going).id("unterwegs") }
                 }
                 .padding(.horizontal, Metrics.pagePadding)
                 .padding(.vertical, 12)
@@ -236,12 +275,15 @@ struct ChatThreadView: View {
                 guard let last else { return }
                 withAnimation(.schifta) { proxy.scrollTo(last, anchor: .bottom) }
             }
+            .onChange(of: going) { _, now in
+                if now != nil { withAnimation(.schifta) { proxy.scrollTo("unterwegs", anchor: .bottom) } }
+            }
         }
         .pageBackground()
         .overlay { if let party { ConfettiRain(start: party).ignoresSafeArea().task(id: party) { try? await Task.sleep(for: .seconds(4)); self.party = nil } } }
         .safeAreaInset(edge: .bottom) { foot }
-        .navigationTitle(named ?? person.displayName)
-        .headBack()
+        .navigationTitle("")
+        .modifier(PageTitleModifier(title: "", fold: AnyView(head)))
         .modifier(RoomNaming(room: person, on: $naming, text: $newName) { named = $0 })
         .modifier(HidesBar())
         .onDisappear {
@@ -270,6 +312,8 @@ struct ChatThreadView: View {
         }
         .blockDialog($askBlock)
         .sheet(item: $picked) { TextPickSheet(text: $0.text) }
+        .sheet(isPresented: $reading) { RoomReaders(people: person.members ?? []) }
+        .sheet(item: $share) { ShareSheet(items: $0.urls).presentationDetents([.medium, .large]) }
         .sheet(item: $reporting, onDismiss: { Task { await load() } }) { m in
             ChatReportSheet(message: m, with: person.email, name: m.fromName ?? person.displayName).presentationDetents(Metrics.tall).schiftaSheet()
         }
@@ -287,6 +331,20 @@ struct ChatThreadView: View {
         }
     }
 
+    /// Gesicht und Name neben dem Pfeil, in derselben Größe wie jeder Titel. In Gruppen zeigt ein Tipp, wer mitliest.
+    private var head: some View {
+        Button { Haptics.tap(); reading = true } label: {
+            HStack(spacing: 9) {
+                ChatFace(person: person, size: 32).frame(width: 32, height: 32)
+                Text(named ?? person.displayName).font(.pt(22, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .frame(width: 236, alignment: .leading).contentShape(Rectangle()).headHalo()
+        }
+        .buttonStyle(.plain).accessibilityAddTraits(.isHeader)
+        .allowsHitTesting(!(person.members ?? []).isEmpty)
+        .accessibilityHint(person.isRoom ? T("Zeigt, wer mitliest") : "")
+    }
+
     private var blocked: Bool { !person.isRoom && safety.isBlocked(person.email) }
 
     /// Unten steht das Feld, vor der ersten Nachricht die Chat-Regeln, bei Blockierten der Weg zurück.
@@ -302,14 +360,63 @@ struct ChatThreadView: View {
             Button { startReply(message) } label: { Label(T("Antworten"), systemImage: "arrowshape.turn.up.left") }
         }
         if let t = message.body, !t.isEmpty {
-            Button { UIPasteboard.general.string = t } label: { Label(T("Kopieren"), systemImage: "doc.on.doc") }
+            Button { UIPasteboard.general.string = t; Haptics.notify(.success) } label: { Label(T("Kopieren"), systemImage: "doc.on.doc") }
             ShareLink(item: t) { Label(T("Senden an"), systemImage: "arrowshape.turn.up.right") }
             // Wie im Nello-Gespräch (Stefan, 31.12.2026, 01:06).
             Button { picked = PickedText(text: t) } label: { Label(T("Text auswählen"), systemImage: "text.cursor") }
+        } else if let list = message.files?.items, !list.isEmpty {
+            // Fotos und Dateien wie Text: kopieren (ein Bild) und weitergeben.
+            if list.count == 1, list[0].isImage {
+                Button { copyPicture(list[0]) } label: { Label(T("Kopieren"), systemImage: "doc.on.doc") }
+            }
+            Button { shareFiles(list) } label: { Label(T("Senden an"), systemImage: "arrowshape.turn.up.right") }
         }
         if !mine {
             Button(role: .destructive) { reporting = message } label: { Label(T("Nachricht melden"), systemImage: "exclamationmark.bubble") }
         }
+    }
+
+    private func copyPicture(_ f: ChatFileInfo) {
+        Task {
+            do {
+                let url = try await ChatFiles.local(f, api: state.api)
+                guard let data = try? Data(contentsOf: url), let image = UIImage(data: data) else { state.notice = T("Die Datei konnte nicht gelesen werden."); return }
+                UIPasteboard.general.image = image
+                Haptics.notify(.success)
+            } catch { state.notice = state.handle(error) }
+        }
+    }
+
+    /// Erst laden, dann öffnet sich das Teilen-Fenster des Systems.
+    private func shareFiles(_ list: [ChatFileInfo]) {
+        Task {
+            do {
+                var urls: [URL] = []
+                for f in list { urls.append(try await ChatFiles.local(f, api: state.api)) }
+                share = SharedFiles(urls: urls)
+            } catch { state.notice = state.handle(error) }
+        }
+    }
+
+    /// Die eigene Nachricht, solange sie unterwegs ist.
+    private func goingBubble(_ text: String) -> some View {
+        VStack(alignment: .trailing, spacing: 4) {
+            Text(text).font(Typo.body).foregroundStyle(Palette.ink)
+                .padding(.horizontal, 16).padding(.vertical, 11)
+                .background(Palette.fieldSoft, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            Text(T("Wird gesendet")).font(Typo.small).foregroundStyle(Palette.faint)
+        }
+        .opacity(0.7)
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.leading, 44)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Direktgespräch: unter der letzten eigenen Nachricht steht, ob sie gelesen ist.
+    private func stampLine(_ message: ChatMessage, mine: Bool) -> String {
+        let at = Fmt.stamp(iso: message.createdAt)
+        guard mine, !person.isRoom, message.readAt != nil, message.id == messages.last(where: { $0.fromEmail?.lowercased() == myEmail })?.id else { return at }
+        return at + " · " + T("Gelesen")
     }
 
     private func bubble(_ message: ChatMessage, jump: @escaping (String) -> Void) -> some View {
@@ -321,9 +428,12 @@ struct ChatThreadView: View {
                     Text(Who.shown(message.fromName?.split(separator: " ").first.map(String.init) ?? "", message.fromEmail)).font(.pt(15, .semibold)).foregroundStyle(Palette.soft)
                 }
             }
-            if let quote = message.replyTo, message.removedAt == nil { ChatQuote(quote: quote, mine: mine) { jump(quote.id) } }
-            if let list = message.files?.items, !list.isEmpty { ChatFileList(files: list, mine: mine).contextMenu { menu(message, mine: mine) } }
-            if let place = message.place { ChatPlaceCard(place: place, name: message.fromName ?? T("Standort")).contextMenu { menu(message, mine: mine) } }
+            if let quote = message.replyTo, message.removedAt == nil {
+                // Steht das Original nicht (mehr) im Verlauf, ist das Zitat nur Text und keine tote Taste.
+                ChatQuote(quote: quote, mine: mine) { jump(quote.id) }.allowsHitTesting(messages.contains { $0.id == quote.id })
+            }
+            if let list = message.files?.items, !list.isEmpty { ChatFileList(files: list, mine: mine).contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 26, style: .continuous)).contextMenu { menu(message, mine: mine) } }
+            if let place = message.place { ChatPlaceCard(place: place, name: message.fromName ?? T("Standort")).contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 26, style: .continuous)).contextMenu { menu(message, mine: mine) } }
             if message.removedAt != nil { Text(T("Nachricht entfernt")).font(Typo.body).foregroundStyle(Palette.faint).padding(.horizontal, 16).padding(.vertical, 11).background(Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous)) }
             if let text = message.body, !text.isEmpty { Text(text)
                 .font(Typo.body)
@@ -331,9 +441,10 @@ struct ChatThreadView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 11)
                 .background(mine ? Palette.fieldSoft : Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 26, style: .continuous))
                 .contextMenu { menu(message, mine: mine) }
             }
-            Text(Fmt.stamp(iso: message.createdAt))
+            Text(stampLine(message, mine: mine))
                 .font(Typo.small)
                 .foregroundStyle(Palette.faint)
         }
@@ -374,6 +485,15 @@ struct ChatThreadView: View {
         return f.isAudio ? T("Sprachnachricht") : f.name
     }
 
+    /// Erste Sätze zum Antippen, passend zu dem, der schreibt: Auftraggeber fragen anderes als eine Kraft oder die Leitung.
+    private var starters: [String] {
+        switch state.lens {
+        case .client: return [T("Guten Tag!"), T("Bitte ruf mich an."), T("Wann kommt ihr das nächste Mal?")]
+        case .admin: return person.isRoom ? [T("Hallo 👋"), T("Danke für eure Arbeit!")] : [T("Hallo 👋"), T("Kannst du mich anrufen?"), T("Bist du schon da?"), T("Danke für deine Arbeit!")]
+        default: return person.isRoom ? [T("Hallo 👋"), T("Bin gleich da."), T("Ich brauche Material.")] : [T("Hallo 👋"), T("Bin gleich da."), T("Ich brauche Material."), T("Kannst du mich anrufen?"), T("Wann ist meine nächste Schicht?")]
+        }
+    }
+
     /// Leerer Verlauf: Person mit Foto und ein paar Sätze zum Antippen.
     private var intro: some View {
         VStack(spacing: 14) {
@@ -383,16 +503,16 @@ struct ChatThreadView: View {
             Text(person.isRoom ? T("Hier lesen alle mit, die bei %@ mitwirken.", person.displayName) : T("Schreib die erste Nachricht"))
                 .font(Typo.body).foregroundStyle(Palette.soft).multilineTextAlignment(.center)
             VStack(spacing: 10) {
-                ForEach([T("Hallo 👋"), T("Bin gleich da."), T("Ich brauche Material."), T("Kannst du mich anrufen?"), T("Wann ist meine nächste Schicht?")], id: \.self) { phrase in
+                ForEach(starters, id: \.self) { phrase in
                     Button {
-                        draft = phrase
-                        send()
+                        guard !sending else { return }
+                        Haptics.sent()
+                        post(text: phrase, files: [], place: nil)
                     } label: {
                         Text(phrase)
                             .font(Typo.strong).foregroundStyle(Palette.ink)
                             .padding(.horizontal, 18).padding(.vertical, 12)
-                            .background(Palette.surface, in: Capsule()).environment(\.onCard, true)
-                            .overlay(Capsule().stroke(Palette.fill, lineWidth: 1.5))
+                            .background(Palette.fill, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -405,6 +525,11 @@ struct ChatThreadView: View {
     /// Plus links im Feld (Apple-Menü), Text, rechts Senden oder das Mikrofon. Antwort und Anhänge liegen darüber.
     private var composer: some View {
         VStack(alignment: .leading, spacing: 10) {
+            if let sick { sickCard(sick).transition(.move(edge: .bottom).combined(with: .opacity)) }
+            if tooLong > 0 {
+                Text(T("%d Zeichen zu viel", tooLong)).font(Typo.small).foregroundStyle(Palette.danger)
+                    .padding(.horizontal, 16).padding(.vertical, 9).background(Palette.danger.opacity(0.1), in: Capsule())
+            }
             if let reply {
                 ChatReplyBar(name: replyName(reply), text: quoteText(reply)) { withAnimation(.schifta) { self.reply = nil } }
             }
@@ -440,8 +565,8 @@ struct ChatThreadView: View {
                         .padding(.horizontal, 6)
                         .padding(.vertical, 9)
                 }
-                if canSend || voice.on || sending {
-                    SendKey(busy: sending, ready: true, progress: files.isEmpty ? nil : progress) { e in if voice.on { sendVoice() } else { send(e) } }
+                if hasDraft || voice.on || sending {
+                    SendKey(busy: sending, ready: voice.on || canSend, progress: files.isEmpty ? nil : progress) { e in if voice.on { sendVoice() } else { send(e) } }
                         .transition(.scale(scale: 0.5).combined(with: .opacity))
                 } else {
                     // Nichts im Feld: statt Senden steht das Mikrofon da.
@@ -467,9 +592,48 @@ struct ChatThreadView: View {
                 .frame(height: 96).frame(maxHeight: .infinity, alignment: .bottom)
                 .ignoresSafeArea(edges: .bottom).allowsHitTesting(false)
         }
-        .animation(.schifta, value: canSend)
+        .animation(.schifta, value: hasDraft)
+        .animation(.schifta, value: sick)
         .animation(.schifta, value: voice.on)
         .animation(.schifta, value: sending)
+    }
+
+    /// Wer schreibt, dass er krank ist, meldet es mit einem Tipp richtig. Sonst passiert nichts, und niemand sonst sieht den Vorschlag.
+    private func sickCard(_ s: ChatSick) -> some View {
+        let days = [s.from, s.to].compactMap { Fmt.date(fromDayKey: $0) }.map { Calendar.current.isDateInToday($0) ? T("Heute") : Fmt.dayShort($0) }
+        return HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(T("Krank melden?")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
+                Text(s.from == s.to ? days.first ?? "" : days.joined(separator: " – ")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+            }
+            .lineLimit(1).minimumScaleFactor(0.85)
+            Spacer(minLength: 4)
+            Button { reportSick(s) } label: {
+                Group { if sickBusy { ProgressView().tint(Palette.ink) } else { Text(T("Melden")).font(.pt(15, .semibold)) } }
+                    .foregroundStyle(Palette.smallKeyGlyph).padding(.horizontal, 18).frame(minHeight: 40).background(Palette.smallKey, in: Capsule()).contentShape(Capsule())
+            }
+            .buttonStyle(PressStyle()).disabled(sickBusy)
+            Button { Haptics.tap(); sick = nil } label: {
+                Image(systemName: "xmark").font(.mark(12, .heavy)).foregroundStyle(Palette.soft).frame(width: 40, height: 40).contentShape(Circle())
+            }
+            .buttonStyle(PressStyle()).accessibilityLabel(T("Schließen"))
+        }
+        .padding(.leading, 18).padding(.trailing, 8).padding(.vertical, 10)
+        .cardGround(26)
+    }
+
+    private func reportSick(_ s: ChatSick) {
+        guard !sickBusy else { return }
+        sickBusy = true
+        Task {
+            do {
+                _ = try await state.api.raw("POST", "api/absences", body: ["kind": "krank", "from": s.from, "to": s.to])
+                Haptics.notify(.success)
+                sick = nil
+                state.notice = T("Krank gemeldet. Gute Besserung.")
+            } catch { state.notice = state.handle(error) }
+            sickBusy = false
+        }
     }
 
     private func record() {
@@ -489,6 +653,7 @@ struct ChatThreadView: View {
             let fresh = res.messages?.items ?? []
             if fresh != messages { messages = fresh }
             loaded = true
+            failed = false
             let newest = fresh.last
             let hasUnread = person.isRoom
                 ? newest != nil && newest?.id != readUpTo && newest?.fromEmail?.lowercased() != myEmail
@@ -499,12 +664,13 @@ struct ChatThreadView: View {
                 await state.refreshBadges()
             }
         } catch {
-            if !loaded {
-                loaded = true
-                state.notice = state.handle(error)
-            } else {
-                state.handle(error)
-            }
+            if error is CancellationError { return }
+            let why = state.handle(error)
+            // Der Server hat geantwortet (zum Beispiel: nicht mehr im Team): dann seinen Satz zeigen, einmal.
+            if !loaded, (error as? APIError)?.httpStatus != nil { state.notice = why }
+            loaded = true
+            // Nichts da und nichts gemerkt: ehrlich sagen, statt „Schreib die erste Nachricht" zu zeigen. Alle 8 Sekunden wird neu versucht.
+            failed = messages.isEmpty
         }
     }
 
@@ -519,10 +685,17 @@ struct ChatThreadView: View {
         guard !sending else {
             // Gerade geht etwas raus: die Aufnahme wartet als Anhang im Feld, nichts geht verloren.
             if spoken { files.append(contentsOf: list) }
+            // Der Standort wartet, bis die Nachricht davor raus ist.
+            else if let place { Task { while sending { try? await Task.sleep(for: .milliseconds(200)) }; post(text: text, files: list, place: place) } }
             return
         }
         sending = true
         progress = 0
+        // Das Feld ist sofort frei: was man währenddessen weiterschreibt, geht nicht mehr verloren.
+        if !text.isEmpty {
+            going = text
+            if trimmedDraft == text { draft = "" }
+        }
         Task {
             do {
                 var ids: [String] = []
@@ -539,19 +712,20 @@ struct ChatThreadView: View {
                 let quoted = place == nil ? reply?.id : nil
                 if let quoted { body["replyTo"] = quoted }
                 let res: ChatSendResponse = try await state.api.request("POST", "api/chat", body: body)
+                going = nil
                 if let message = res.message, !messages.contains(where: { $0.id == message.id }) {
                     messages.append(message)
                 }
+                if let hint = res.sick { sick = hint }
                 Haptics.tap()
                 if quoted != nil, reply?.id == quoted { withAnimation(.schifta) { reply = nil } }
                 list.forEach { voiceSecs[$0.id] = nil }
-                if spoken {
-                    // Nur die Aufnahme ist raus; was sonst im Feld steht, bleibt.
-                } else if place == nil {
-                    draft = ""
-                    files = []
-                }
+                // Nur was raus ist, verschwindet; was sonst im Feld steht, bleibt.
+                files.removeAll { list.contains($0) }
             } catch {
+                // Der Text kommt zurück ins Feld, vor das, was inzwischen dazugekommen ist.
+                going = nil
+                if !text.isEmpty { draft = trimmedDraft.isEmpty ? text : text + "\n" + draft }
                 // Eine Aufnahme geht nicht verloren: sie wartet als Anhang und lässt sich noch einmal senden.
                 if spoken { list.forEach { f in if !files.contains(f) { files.append(f) } } }
                 state.notice = state.handle(error)
@@ -591,6 +765,34 @@ struct ChatFace: View {
         } else {
             TeamSwarm(people: person.members ?? [], size: size)
         }
+    }
+}
+
+/// Wer in einer Gruppe mitliest: ein Mensch je Zeile. So hoch wie die Liste.
+private struct RoomReaders: View {
+    let people: [ChatMate]
+    @State private var height: CGFloat = 300
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(T("Wer liest mit?")).sheetTitle()
+                VStack(spacing: 0) {
+                    ForEach(people, id: \.self) { p in
+                        HStack(spacing: 13) {
+                            Avatar(name: p.name ?? "", size: 44, email: p.email)
+                            Text(Who.shown(p.name ?? p.email, p.email)).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.horizontal, 14).frame(minHeight: 60)
+                    }
+                }
+                .padding(.vertical, 6).background(Palette.fill, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            }
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, Metrics.gripSpace).padding(.bottom, 24)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .sheetGround().presentationDetents([.height(min(640, height + 24))]).schiftaSheet()
     }
 }
 

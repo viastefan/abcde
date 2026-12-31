@@ -1645,6 +1645,8 @@ export type AppNotification = {
     | { type: "agreement"; id: string; email: string }
     /** Aufgabe: abgegeben, abgenommen oder zurückgegeben. */
     | { type: "task"; id: string; email: string }
+    /** Ansage der Leitung: öffnet die Ansagen, `email` ist, wer sie geschrieben hat. */
+    | { type: "announcement"; id: string; email: string }
     /** Gespräch, aus dem die Nachricht kommt. */
     | { type: "chat"; id: string; email: string };
   /** Der Einsatz, um den es geht: „Heute" zeigt daraus Tag, Zeit und Objekt groß an. */

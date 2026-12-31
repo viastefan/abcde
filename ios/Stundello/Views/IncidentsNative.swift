@@ -9,6 +9,7 @@ struct IncidentItem: Decodable, Identifiable, Hashable {
     var id: String
     var kind: String
     var userName: String?
+    var userEmail: String?
     var occurredAt: String
     var siteName: String?
     var place: String?
@@ -41,6 +42,7 @@ private enum Incident {
     static func status(_ s: String) -> String {
         switch s { case "pruefung": return T("In Prüfung"); case "versicherung": return T("Bei Versicherung gemeldet"); case "abgeschlossen": return T("Abgeschlossen"); default: return T("Neu") }
     }
+    static func tone(_ s: String) -> TagTone { s == "neu" ? .yellow : s == "abgeschlossen" ? .green : .blue }
     static func severity(_ s: String?) -> String {
         switch s { case "mittel": return T("Mittel"); case "schwer": return T("Schwer"); default: return T("Leicht") }
     }
@@ -74,13 +76,13 @@ struct IncidentsNativeView: View {
                     Card(padding: 18) {
                         HStack(alignment: .top, spacing: 12) {
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(Incident.kind(i.kind) + (lead ? " · " + (i.userName ?? "") : "")).font(Typo.strong).foregroundStyle(Palette.ink)
-                                Text([Fmt.stamp(iso: i.occurredAt), i.siteName ?? "", (i.photoCount ?? 0) > 0 ? T("%d Fotos", i.photoCount ?? 0) : ""].filter { !$0.isEmpty }.joined(separator: ", "))
+                                Text(Incident.kind(i.kind) + (lead ? " · " + Who.shown(i.userName ?? "", i.userEmail) : "")).font(Typo.strong).foregroundStyle(Palette.ink)
+                                Text([Fmt.stamp(iso: i.occurredAt), i.siteName ?? "", i.photoCount == 1 ? T("1 Foto") : (i.photoCount ?? 0) > 1 ? T("%d Fotos", i.photoCount ?? 0) : ""].filter { !$0.isEmpty }.joined(separator: ", "))
                                     .font(Typo.small).foregroundStyle(Palette.soft)
                             }.multilineTextAlignment(.leading)
                             Spacer(minLength: 8)
-                            Text(Incident.status(i.status)).font(.pt(13, .heavy)).foregroundStyle(Palette.ink)
-                                .padding(.horizontal, 10).padding(.vertical, 5).background(Palette.fill, in: Capsule())
+                            // Neu ist gelb, fertig grün, dazwischen blau: dieselben Schilder wie in den Nachrichten.
+                            StateTag(text: Incident.status(i.status), tone: Incident.tone(i.status))
                         }
                     }
                 }.buttonStyle(PressStyle())
@@ -129,7 +131,15 @@ struct IncidentReportSheet: View {
     @State private var hearing = false
     @State private var busy = false
     @State private var error: String?
+    @State private var sent = false
+    @State private var camera = false
+    @State private var library = false
     private struct Ok: Decodable {}
+    /// Angefangenes überlebt ein weggewischtes Blatt, nur im Arbeitsspeicher.
+    private struct Kept {
+        var kind, site, place, what, injury, severity, care, careName, witnesses, insurance: String
+        var when: Date; var unfit: Bool; var photos: [String]
+    }
 
     private var ready: Bool { !what.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     private var injured: Bool { kind != "beinahe" }
@@ -180,10 +190,15 @@ struct IncidentReportSheet: View {
                             }.padding(.top, 8).padding(.trailing, 8)
                         }
                         if photos.count < 4 {
-                            PhotosPicker(selection: $pick, maxSelectionCount: 4 - photos.count, matching: .images) {
+                            // Direkt nach dem Unfall zählt die Kamera; die Mediathek steht daneben.
+                            Menu {
+                                Button { camera = true } label: { Label(T("Foto aufnehmen"), systemImage: "camera") }
+                                Button { library = true } label: { Label(T("Foto wählen"), systemImage: "photo.on.rectangle") }
+                            } label: {
                                 Image(systemName: "camera.fill").font(.mark(20, .bold)).foregroundStyle(Palette.ink)
-                                    .frame(width: 84, height: 84).background(Palette.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                            }.accessibilityLabel(T("Foto hinzufügen"))
+                                    .frame(width: 84, height: 84).background(Palette.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous)).contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain).menuOrder(.fixed).accessibilityLabel(T("Foto hinzufügen"))
                         }
                     }
                 }
@@ -191,6 +206,25 @@ struct IncidentReportSheet: View {
             }
         }
         .onChange(of: pick) { _, items in if !items.isEmpty { Task { await add(items) } } }
+        .photosPicker(isPresented: $library, selection: $pick, maxSelectionCount: max(1, 4 - photos.count), matching: .images)
+        .fullScreenCover(isPresented: $camera) {
+            CameraView { image, _ in
+                guard let image, photos.count < 4 else { return }
+                if let url = PhotoEncoder.dataURL(from: image, maxSide: 1400, quality: 0.75) { photos.append(url) } else { error = T("Das Foto ließ sich nicht speichern.") }
+            }
+            .ignoresSafeArea()
+        }
+        .onAppear(perform: recall)
+        .onDisappear {
+            Unsent.keep("unfall", sent || (what.isEmpty && injury.isEmpty && place.isEmpty && photos.isEmpty) ? nil
+                        : Kept(kind: kind, site: site, place: place, what: what, injury: injury, severity: severity, care: care, careName: careName, witnesses: witnesses, insurance: insurance, when: when, unfit: unfit, photos: photos))
+        }
+    }
+
+    private func recall() {
+        guard let k = Unsent.take("unfall", as: Kept.self) else { return }
+        kind = k.kind; site = k.site; place = k.place; what = k.what; injury = k.injury; severity = k.severity; care = k.care; careName = k.careName
+        witnesses = k.witnesses; insurance = k.insurance; when = k.when; unfit = k.unfit; photos = k.photos
     }
 
     private func block<C: View>(_ title: String, @ViewBuilder _ c: () -> C) -> some View {
@@ -202,8 +236,10 @@ struct IncidentReportSheet: View {
 
     private func add(_ items: [PhotosPickerItem]) async {
         for item in items {
-            guard photos.count < 4, let data = try? await item.loadTransferable(type: Data.self),
-                  let url = PhotoEncoder.dataURL(from: data, maxSide: 1400, quality: 0.75) else { continue }
+            guard photos.count < 4 else { break }
+            // Ein Bild, das sich nicht lesen lässt, fehlt nicht still.
+            guard let data = try? await item.loadTransferable(type: Data.self),
+                  let url = PhotoEncoder.dataURL(from: data, maxSide: 1400, quality: 0.75) else { error = T("Das Foto ließ sich nicht speichern."); continue }
             photos.append(url)
         }
         pick = []
@@ -222,7 +258,7 @@ struct IncidentReportSheet: View {
         let body = b
         Task {
             defer { busy = false }
-            do { let _: Ok = try await state.api.request("POST", "api/incidents", body: body); Haptics.notify(.success); dismiss(); state.notice = T("Gemeldet. Die Leitung hat einen Hinweis bekommen.") }
+            do { let _: Ok = try await state.api.request("POST", "api/incidents", body: body); Haptics.notify(.success); sent = true; dismiss(); state.notice = T("Gemeldet. Die Leitung hat einen Hinweis bekommen.") }
             catch { self.error = state.handle(error); Haptics.notify(.error) }
         }
     }
@@ -231,13 +267,46 @@ struct IncidentReportSheet: View {
 struct IncidentPhoto: View {
     let dataURL: String
     var size: CGFloat = 96
+    static func image(_ dataURL: String) -> UIImage? {
+        guard let comma = dataURL.firstIndex(of: ","), let d = Data(base64Encoded: String(dataURL[dataURL.index(after: comma)...])) else { return nil }
+        return UIImage(data: d)
+    }
     var body: some View {
         Group {
-            if let comma = dataURL.firstIndex(of: ","), let d = Data(base64Encoded: String(dataURL[dataURL.index(after: comma)...])), let img = UIImage(data: d) {
+            if let img = IncidentPhoto.image(dataURL) {
                 Image(uiImage: img).resizable().scaledToFill()
             } else { Palette.fill }
         }
         .frame(width: size, height: size).clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+}
+
+/// Fotos groß ansehen: blättern, X schließt. Nur aus dem Arbeitsspeicher, nichts landet auf der Platte.
+struct IncidentShot: Identifiable { let id = UUID(); let all: [String]; let at: Int }
+
+struct IncidentViewer: View {
+    let shot: IncidentShot
+    @State private var page: Int
+    @Environment(\.dismiss) private var dismiss
+    init(shot: IncidentShot) { self.shot = shot; _page = State(initialValue: shot.at) }
+    var body: some View {
+        ZStack(alignment: .topTrailing) {
+            Color.black.ignoresSafeArea()
+            TabView(selection: $page) {
+                ForEach(Array(shot.all.enumerated()), id: \.offset) { n, p in
+                    Group {
+                        if let img = IncidentPhoto.image(p) { Image(uiImage: img).resizable().scaledToFit() } else { Image(systemName: "photo").font(.mark(40, .regular)).foregroundStyle(.white.opacity(0.5)) }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity).tag(n)
+                }
+            }
+            .tabViewStyle(.page(indexDisplayMode: shot.all.count > 1 ? .always : .never))
+            Button { dismiss() } label: {
+                Image(systemName: "xmark").font(.mark(16, .bold)).foregroundStyle(.white)
+                    .frame(width: 42, height: 42).background(.white.opacity(0.2), in: Circle())
+            }
+            .padding(20).accessibilityLabel(T("Schließen"))
+        }
     }
 }
 
@@ -255,13 +324,18 @@ struct IncidentDetailSheet: View {
     @State private var note = ""
     @State private var busy = false
     @State private var error: String?
+    /// Die Fotos kamen nicht: sagen und noch einmal anbieten, statt ewig zu drehen.
+    @State private var missing = false
+    @State private var zoom: IncidentShot?
 
     private var i: IncidentItem { full ?? item }
 
     var body: some View {
-        FormSheet(title: Incident.kind(i.kind), button: T("Speichern"), ready: lead && !busy, busy: busy, error: error, go: save) {
-            Text([Fmt.stamp(iso: i.occurredAt), i.siteName ?? "", lead ? (i.userName ?? "") : ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.body).foregroundStyle(Palette.soft)
-            Text(i.description).font(Typo.body).foregroundStyle(Palette.ink)
+        FormSheet(title: Incident.kind(i.kind), button: T("Speichern"), ready: lead && !busy, busy: busy, error: error, quiet: !lead, go: save) {
+            Text([Fmt.stamp(iso: i.occurredAt), i.siteName ?? "", lead ? Who.shown(i.userName ?? "", i.userEmail) : ""].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.body).foregroundStyle(Palette.soft)
+            Text(i.description).font(Typo.body).foregroundStyle(Palette.ink).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(16).background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .textMenu(i.description)
             VStack(alignment: .leading, spacing: 10) {
                 row(T("Ort"), i.place)
                 row(T("Verletzung"), i.injury)
@@ -275,8 +349,13 @@ struct IncidentDetailSheet: View {
                 if !lead { row(T("Notiz der Leitung"), i.adminNote) }
             }
             if let photos = full?.photos, !photos.isEmpty {
-                ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 8) { ForEach(Array(photos.enumerated()), id: \.offset) { _, p in IncidentPhoto(dataURL: p, size: 120) } } }
-            } else if (item.photoCount ?? 0) > 0, full == nil { ProgressView() }
+                ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 8) { ForEach(Array(photos.enumerated()), id: \.offset) { n, p in
+                    Button { Haptics.tap(); zoom = IncidentShot(all: photos, at: n) } label: { IncidentPhoto(dataURL: p, size: 120) }
+                        .buttonStyle(PressStyle()).accessibilityLabel(T("Foto %d", n + 1))
+                } } }
+            } else if (item.photoCount ?? 0) > 0, full == nil {
+                if missing { QuietButton(title: T("Fotos noch einmal laden")) { Task { await load() } } } else { ProgressView() }
+            }
             if lead {
                 Text(T("Stand")).font(Typo.strong).foregroundStyle(Palette.ink)
                 WrapRow(spacing: 8) { ForEach(Incident.statuses, id: \.self) { s in PickChip(Incident.status(s), on: status == s) { status = s } } }
@@ -287,7 +366,23 @@ struct IncidentDetailSheet: View {
         }
         .task {
             status = item.status; note = item.adminNote ?? ""
-            if let r: One = try? await state.api.get("api/incidents", query: ["id": item.id]), let f = r.incident { full = f; status = f.status; note = f.adminNote ?? "" }
+            await load()
+        }
+        .fullScreenCover(item: $zoom) { IncidentViewer(shot: $0) }
+    }
+
+    private func load() async {
+        missing = false
+        do {
+            let r: One = try await state.api.get("api/incidents", query: ["id": item.id])
+            guard let f = r.incident else { missing = true; return }
+            // Schon Getipptes bleibt stehen, wenn die Antwort erst danach kommt.
+            if status == item.status { status = f.status }
+            if note == item.adminNote ?? "" { note = f.adminNote ?? "" }
+            full = f
+        } catch {
+            state.handle(error)
+            missing = !(error is CancellationError)
         }
     }
 
@@ -295,7 +390,7 @@ struct IncidentDetailSheet: View {
         if let v, !v.isEmpty {
             VStack(alignment: .leading, spacing: 1) {
                 Text(k).font(Typo.small).foregroundStyle(Palette.soft)
-                Text(v).font(Typo.body).foregroundStyle(Palette.ink)
+                Text(v).font(Typo.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).textMenu(v)
             }
         }
     }

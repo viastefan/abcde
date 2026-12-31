@@ -4,6 +4,7 @@ import { publishAnnouncement } from "@/lib/announce-send";
 import { recordAudit } from "@/lib/audit";
 import { chatContext, roomList } from "@/lib/chat-people";
 import { isId } from "@/lib/chat-files";
+import { settleNotices } from "@/lib/notify";
 
 /**
  * Ansagen der Leitung mit Lesebestätigung.
@@ -96,5 +97,8 @@ export async function POST(req: Request) {
 
   if (!a.to.includes(mine) || isPlanned(a)) return bad("Diese Ansage gibt es nicht.", 404);
   const choice = a.options && Number.isInteger(b.choice) && Number(b.choice) >= 0 && Number(b.choice) < a.options.length ? Number(b.choice) : undefined;
-  return NextResponse.json({ ok: true, readAt: await confirmRead(company.id, a.id, mine, choice) });
+  const readAt = await confirmRead(company.id, a.id, mine, choice);
+  // Bestätigt: der Hinweis dazu steht nicht länger als neu da.
+  await settleNotices(mine, (ref) => ref.type === "announcement" && ref.id === a.id).catch(() => 0);
+  return NextResponse.json({ ok: true, readAt });
 }

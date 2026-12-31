@@ -110,16 +110,14 @@ struct AnnouncementsView: View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 8) {
-                    if a.important == true {
-                        Label(T("Wichtig"), systemImage: "exclamationmark").labelStyle(.titleOnly).font(.pt(14, .semibold)).foregroundStyle(Palette.startGlyph)
-                            .padding(.horizontal, 10).frame(height: 26).background(Palette.calm, in: Capsule())
-                    }
-                    Text([a.mine == true ? T("Du") : (a.fromName ?? ""), Fmt.stamp(iso: a.createdAt)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                    // Dasselbe gelbe Schild wie in den Nachrichten; Blau bleibt der einen Taste.
+                    if a.important == true { StateTag(text: T("Wichtig"), tone: .yellow) }
+                    Text([a.mine == true ? T("Ich") : (a.fromName ?? ""), Fmt.stamp(iso: a.createdAt)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
                     Spacer(minLength: 0)
                     if a.isNew { StatusDot(color: Palette.calm, size: 10).accessibilityLabel(T("Noch offen")) }
                 }
                 if let t = a.title, !t.isEmpty { Text(t).font(Typo.section).tracking(-0.3).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true) }
-                Text(a.body ?? "").font(.pt(17, .medium)).foregroundStyle(Palette.ink).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
+                Text(a.body ?? "").font(.pt(17, .medium)).foregroundStyle(Palette.ink).lineSpacing(2).fixedSize(horizontal: false, vertical: true).textMenu(a.fullText)
                 if let u = a.until, a.over != true, let d = Fmt.date(fromDayKey: u) { Text(T("Gültig bis %@", Fmt.dayShort(d))).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
             }
             if let o = a.options, !o.isEmpty { AnnounceVotes(item: a, options: o, busy: busy == a.id, canVote: a.needsMe == true, lead: lead) { confirm(a, $0) } }
@@ -160,7 +158,7 @@ struct AnnouncementsView: View {
                 }
                 Spacer(minLength: 6)
                 HStack(spacing: -8) {
-                    ForEach((a.open ?? []).prefix(3), id: \.self) { p in Avatar(name: p.name ?? "", size: 26, email: p.email).overlay(Circle().strokeBorder(Palette.fill, lineWidth: 2)) }
+                    ForEach((a.open ?? []).prefix(3), id: \.self) { p in Avatar(name: p.name ?? "", size: 26, email: p.email) }
                 }
                 .accessibilityHidden(true)
                 RowArrow()
@@ -208,9 +206,12 @@ struct AnnounceRing: View {
     let part: Double
     var body: some View {
         ZStack {
-            Circle().stroke(Palette.ink.opacity(0.1), lineWidth: 4)
-            Circle().trim(from: 0, to: min(1, max(0, part))).stroke(Palette.calm, style: StrokeStyle(lineWidth: 4, lineCap: .round)).rotationEffect(.degrees(-90))
-            if part >= 1 { Image(systemName: "checkmark").font(.mark(12, .heavy)).foregroundStyle(Palette.link) }
+            // Alle haben gelesen: der Haken steht frei, nie in einem Kreis.
+            if part >= 1 { Image(systemName: "checkmark").font(.mark(18, .heavy)).foregroundStyle(Palette.calm).transition(.opacity) }
+            else {
+                Circle().stroke(Palette.ink.opacity(0.1), lineWidth: 4)
+                Circle().trim(from: 0, to: min(1, max(0, part))).stroke(Palette.calm, style: StrokeStyle(lineWidth: 4, lineCap: .round)).rotationEffect(.degrees(-90))
+            }
         }
         .padding(2).animation(.spring(response: 0.7, dampingFraction: 0.85), value: part).accessibilityHidden(true)
     }
@@ -232,7 +233,7 @@ struct AnnounceVotes: View {
                 let mine = item.myChoice == i, n = votes.filter { $0 == i }.count
                 Button { pick(i) } label: {
                     HStack(spacing: 10) {
-                        if canVote { Image(systemName: mine ? "checkmark.circle.fill" : "circle").font(.mark(20, .semibold)).foregroundStyle(mine ? Palette.calm : Palette.faint) }
+                        if canVote { Image(systemName: mine ? "largecircle.fill.circle" : "circle").font(.mark(20, .semibold)).foregroundStyle(mine ? Palette.calm : Palette.faint) }
                         Text(o).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
                         Spacer(minLength: 8)
                         if lead { Text("\(n)").font(.pt(15, .semibold)).foregroundStyle(Palette.soft).contentTransition(.numericText()) }
@@ -272,11 +273,13 @@ struct AnnounceDetail: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(item.heading).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink).lineLimit(3)
+                    if let t = item.title, !t.isEmpty { Text(t).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true) }
+                    else { Text(T("Ansage")).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink) }
                     Text(item.publishAt.map { T("Geht raus: %@", Fmt.stamp(iso: $0)) } ?? Fmt.stamp(iso: item.createdAt)).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
                 }
+                // Der ganze Text, auch bei gesendeten: vorher stand hier nur der abgeschnittene Anfang.
+                Text(item.body ?? "").font(.pt(17, .medium)).foregroundStyle(Palette.ink).lineSpacing(2).fixedSize(horizontal: false, vertical: true).textMenu(item.fullText)
                 if item.publishAt != nil {
-                    Text(item.body ?? "").font(.pt(17, .medium)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                     key(T("Jetzt senden"), main: true) { act("jetzt") }
                 } else {
                     if item.remind == true { key(T("Offene erinnern"), main: true) { act("erinnern") } }
@@ -390,6 +393,20 @@ struct AnnounceSheet: View {
                 FormRow(id: "when", symbol: "clock.fill", title: T("Wann"), value: later ? Fmt.dayShort(when) + ", " + Fmt.time(when) : T("Sofort"), open: $open) { timing }
             }
         }
+        // Der Server nimmt 80 und 2000 Zeichen und schnitt den Rest bisher still ab: hier endet das Feld, bevor etwas fehlt.
+        .onChange(of: title) { _, t in if t.utf16.count > 80 { title = String(t.prefix(80)) } }
+        .onChange(of: text) { _, t in if t.utf16.count > 2000 { text = String(t.prefix(2000)) } }
+        .onAppear(perform: recall)
+        .onDisappear { Unsent.keep("ansage", out || (trim(title).isEmpty && trim(text).isEmpty) ? nil : Kept(title: title, text: text, to: to, sites: pickedSites, people: pickedPeople, important: important, options: options)) }
+    }
+
+    /// Angefangenes überlebt ein weggewischtes Blatt.
+    private struct Kept { var title: String; var text: String; var to: To; var sites: Set<String>; var people: Set<String>; var important: Bool; var options: [String] }
+    @State private var out = false
+    private func recall() {
+        guard let k = Unsent.take("ansage", as: Kept.self) else { return }
+        title = k.title; text = k.text; to = k.to; important = k.important; options = k.options
+        pickedSites = k.sites.intersection(sites.map(\.name)); pickedPeople = k.people.intersection(people.map(\.email))
     }
 
     /// Die Ansage, wie sie beim Team ankommt: Absender, „Wichtig", Überschrift, Text und die Antworten zum Antippen.
@@ -397,11 +414,11 @@ struct AnnounceSheet: View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 10) {
                 Avatar(name: state.me?.name ?? "", size: 38, email: state.me?.email)
-                Text(state.me?.name ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(T("Ich")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
                 Spacer(minLength: 6)
                 Button { Haptics.select(); withAnimation(.schifta) { important.toggle() } } label: {
-                    Text(T("Wichtig")).font(.pt(15, .semibold)).foregroundStyle(important ? .white : Palette.soft)
-                        .padding(.horizontal, 14).frame(height: 36).background(important ? AnyShapeStyle(PageTone.ideas) : AnyShapeStyle(Palette.fill), in: Capsule())
+                    Text(T("Wichtig")).font(.pt(15, .semibold)).foregroundStyle(important ? TagTone.yellow.ink : Palette.soft)
+                        .padding(.horizontal, 14).frame(height: 36).background(important ? TagTone.yellow.fill : Palette.fill, in: Capsule())
                         .frame(height: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(PressStyle()).accessibilityAddTraits(important ? .isSelected : []).accessibilityHint(T("Steht oben und erinnert nach einem Tag einmal von selbst."))
@@ -445,12 +462,12 @@ struct AnnounceSheet: View {
         let on = to == me
         return Button { Haptics.select(); withAnimation(.schifta) { to = me } } label: {
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(.pt(17, .semibold)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
-                Text(sub).font(.pt(14, .medium)).foregroundStyle(on ? Palette.startGlyph.opacity(0.82) : Palette.soft).contentTransition(.numericText())
+                Text(title).font(.pt(17, .semibold)).foregroundStyle(on ? Palette.pickedInk : Palette.ink)
+                Text(sub).font(.pt(14, .medium)).foregroundStyle(Palette.soft).contentTransition(.numericText())
             }
             .lineLimit(1).minimumScaleFactor(0.85)
             .padding(.horizontal, 14).frame(maxWidth: .infinity, minHeight: 62, alignment: .leading)
-            .background(on ? Palette.calm : Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(on ? Palette.picked : Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
         .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }
@@ -514,12 +531,13 @@ struct AnnounceSheet: View {
         if !answers.isEmpty { body["options"] = answers }
         if later { body["publishAt"] = ISO8601DateFormatter().string(from: when) }
         if limited { body["until"] = Fmt.dayKey(until) }
-        let out = body
+        let payload = body
         Task {
             defer { busy = false }
             do {
-                _ = try await state.api.raw("POST", "api/chat/ansagen", body: out)
+                _ = try await state.api.raw("POST", "api/chat/ansagen", body: payload)
                 Haptics.notify(.success)
+                self.out = true
                 await sent()
                 dismiss()
             } catch { self.error = state.handle(error); Haptics.notify(.error) }

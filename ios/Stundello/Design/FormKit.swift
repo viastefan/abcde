@@ -186,3 +186,22 @@ struct PickChip<Lead: View>: View {
 extension PickChip where Lead == EmptyView {
     init(_ title: String, on: Bool, go: @escaping () -> Void) { self.init(title: title, on: on, go: go) { EmptyView() } }
 }
+
+// MARK: - Angefangenes behalten
+
+/// Blätter mit vielen Feldern: wischt man eines aus Versehen weg, steht beim nächsten Öffnen alles wieder da (eine Stunde lang).
+/// Nur im Arbeitsspeicher und je Konto, nie auf der Platte: Unfall und Formulare sind persönlich.
+@MainActor
+enum Unsent {
+    private static var box: [String: (at: Date, value: Any)] = [:]
+    private static func key(_ what: String) -> String { (AppState.current?.me?.email.lowercased() ?? "") + "|" + what }
+
+    static func keep<T>(_ what: String, _ value: T?) {
+        if let value { box[key(what)] = (at: Date(), value: value) } else { box[key(what)] = nil }
+    }
+
+    static func take<T>(_ what: String, as type: T.Type) -> T? {
+        guard let hit = box[key(what)], Date().timeIntervalSince(hit.at) < 3600 else { return nil }
+        return hit.value as? T
+    }
+}

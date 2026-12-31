@@ -9,7 +9,7 @@ import { ownFiles, previewOf } from "@/lib/chat-files";
 import { createAnnouncement } from "@/lib/announcements";
 import { saveCompanyProfile } from "@/lib/company";
 import { chatSettings, talkStop } from "@/lib/chat-safety";
-import { notificationPath, notifyUser } from "@/lib/notify";
+import { notificationPath, notifyUser, settleNotices } from "@/lib/notify";
 import { getJson, putJson, updateJson } from "@/lib/store";
 import type { AppNotification, ChatEffect, ChatMessage } from "@/lib/types";
 
@@ -237,6 +237,8 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
   }
   const withWhom = String(body.with || "");
+  // Im Gespräch gelesen heißt auch in den Nachrichten gelesen: vorher blieb derselbe Satz dort und auf „Heute" als neu stehen.
+  await settleNotices(me.email, (ref) => ref.type === "chat" && ref.email.toLowerCase() === withWhom.toLowerCase()).catch(() => 0);
   if (withWhom.startsWith(ROOM)) {
     await markRoomRead(company.id, me.email, withWhom);
     return NextResponse.json({ ok: true, marked: 0 });
