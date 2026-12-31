@@ -26,7 +26,7 @@ struct ShiftLiveActivity: Widget {
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) { Mark(height: 30).padding(.leading, 6).padding(.top, 4) }
                 DynamicIslandExpandedRegion(.trailing) {
-                    Clock(state: ctx.state, late: ctx.isStale).font(.system(size: 26, weight: .semibold)).monospacedDigit().multilineTextAlignment(.trailing).frame(maxWidth: 110, alignment: .trailing).padding(.trailing, 4)
+                    Clock(state: ctx.state, late: ctx.isStale).font(.system(size: 26, weight: .semibold)).monospacedDigit().multilineTextAlignment(.trailing).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: 116, alignment: .trailing).padding(.trailing, 4)
                 }
                 DynamicIslandExpandedRegion(.center) {
                     VStack(alignment: .leading, spacing: 0) {
@@ -41,7 +41,9 @@ struct ShiftLiveActivity: Widget {
             } compactLeading: {
                 Mark(height: 20)
             } compactTrailing: {
-                Clock(state: ctx.state, late: ctx.isStale).monospacedDigit().font(.system(size: 14, weight: .semibold)).frame(maxWidth: 48).multilineTextAlignment(.trailing)
+                // Ab einer Stunde steht „2:00:12" da: mit 48 Punkten Breite wurde daraus „2:0…" (Bild von Stefan, 31.12.2026, 20:22).
+                Clock(state: ctx.state, late: ctx.isStale).monospacedDigit().font(.system(size: 14, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                    .frame(width: ctx.state.phase == .running ? 57 : ctx.state.phase == .soon ? 44 : nil, alignment: .trailing).multilineTextAlignment(.trailing)
             } minimal: {
                 Mark(height: 18)
             }
