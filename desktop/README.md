@@ -1,41 +1,47 @@
-# Stundello für den Mac (.dmg)
+# Stundello für Mac und Windows
 
-Ein eigenes Fenster auf die Stundello-App (Electron), als signierte und von
-Apple beglaubigte `.dmg`. Ohne Signatur und Beglaubigung blockiert macOS
-die App beim Öffnen, deshalb wird die Datei nur so veröffentlicht.
+Ein eigenes Fenster auf die Stundello-App (Electron). Die App selbst kommt von stundello.com und ist darum immer aktuell. Neu bauen musst du nur, wenn sich dieser Rahmen ändert (`main.js`, `offline.html`).
 
-## Was du einmal brauchst
+**Was der Rahmen kann:** eigene Anmeldung, die bleibt; Mitteilungen vom System mit Klick zu den Nachrichten; Zahl der ungelesenen am Symbol (Mac) oder blauer Punkt (Windows); deutsches Menü mit Kürzeln (Heute 1, Nachrichten 2, Plan 3, Zeiten 4, Objekte 5, Aufgaben 6, Team 7, jeweils mit Cmd oder Strg); Fenster merkt sich Größe und Ort; Drucken; Rechtschreibung; eine ruhige Seite ohne Netz, die von selbst weitergeht; Links `stundello://einladung/…`. Fremde Seiten öffnen im Browser, nur die Kasse von Stripe bleibt im Fenster.
 
-1. Im Apple-Developer-Konto ein Zertifikat **Developer ID Application**
-   anlegen und als `.p12` mit Passwort exportieren (Schlüsselbund).
-2. Ein **app-spezifisches Passwort** für deine Apple-ID (appleid.apple.com).
-3. Deine **Team-ID** (developer.apple.com, Mitgliedschaft).
+**Grenzen:** Mitteilungen kommen, solange die App geöffnet ist (am Mac auch bei geschlossenem Fenster). Anmelden mit Google lässt Google in solchen Fenstern nicht zu, dort bleibt der Code per E-Mail.
 
-## Auf dem Mac bauen
+## Ausprobieren
 
 ```bash
 cd desktop
 npm install
-export CSC_LINK=/pfad/zum/zertifikat.p12
-export CSC_KEY_PASSWORD='…'
-export APPLE_ID='deine@apple-id'
-export APPLE_APP_SPECIFIC_PASSWORD='…'
-export APPLE_TEAM_ID='XXXXXXXXXX'
-npm run dist          # ergibt dist/Stundello-1.0.0-universal.dmg
+npm start
 ```
 
-`npm start` öffnet die App ohne Bauen zum Ausprobieren.
+Gegen einen anderen Server: `STUNDELLO_URL=http://localhost:3000 npm start`
+
+## Was du für die Freigabe einmal brauchst
+
+**Mac:** Ohne Signatur und Beglaubigung blockiert macOS die App.
+1. Im Apple-Developer-Konto ein Zertifikat **Developer ID Application** anlegen und als `.p12` mit Passwort exportieren.
+2. Ein **app-spezifisches Passwort** für deine Apple-ID (appleid.apple.com).
+3. Deine **Team-ID** (developer.apple.com, Mitgliedschaft).
+
+**Windows:** Ohne Zertifikat zeigt Windows beim ersten Öffnen eine Warnung („Der Computer wurde durch Windows geschützt“). Mit einem Code-Signing-Zertifikat verschwindet sie.
+
+## Bauen
+
+```bash
+# auf dem Mac
+export CSC_LINK=/pfad/zum/zertifikat.p12 CSC_KEY_PASSWORD='…' APPLE_ID='…' APPLE_APP_SPECIFIC_PASSWORD='…' APPLE_TEAM_ID='…'
+npm run mac          # dist/Stundello-1.1.0-Mac.dmg
+```
+
+```bash
+# auf Windows (unter Linux braucht der Installer zusätzlich wine)
+npm run win          # dist/Stundello-1.1.0-Windows.exe
+```
 
 ## Automatisch bauen (GitHub)
 
-`desktop/release-workflow.yml` nach `.github/workflows/desktop.yml` legen
-und die fünf Werte oben als Repository-Secrets eintragen (`CSC_LINK` als
-Base64 der `.p12`). Ein Tag `desktop-v1.0.0` baut die `.dmg` und hängt
-sie an ein Release.
+`desktop/release-workflow.yml` nach `.github/workflows/desktop.yml` legen und die Werte oben als Repository-Secrets eintragen (`CSC_LINK` als Base64 der `.p12`, für Windows `WIN_CSC_LINK` und `WIN_CSC_KEY_PASSWORD`). Ein Tag `desktop-v1.1.0` baut beide und hängt sie an ein Release.
 
 ## Auf der Website freischalten
 
-Die Adresse der fertigen `.dmg` in Vercel als
-`NEXT_PUBLIC_DESKTOP_DMG_URL` eintragen. Dann zeigt `/download` die Taste
-„Für Mac laden (.dmg)“. Bis dahin installiert die Seite Stundello aus dem
-Browser als App im Dock.
+Die Adressen der fertigen Dateien in Vercel als `NEXT_PUBLIC_DESKTOP_DMG_URL` und `NEXT_PUBLIC_DESKTOP_EXE_URL` eintragen. Dann zeigt `/download` „Für Mac laden“ und „Für Windows laden“. Bis dahin installiert die Seite Stundello aus dem Browser als App.

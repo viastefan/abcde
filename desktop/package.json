@@ -1,35 +1,46 @@
 {
   "name": "stundello-desktop",
   "productName": "Stundello",
-  "version": "1.0.0",
-  "description": "Stundello für den Mac",
+  "version": "1.1.0",
+  "description": "Stundello für Mac und Windows",
   "author": "Stundello",
   "private": true,
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --mac dmg --universal"
+    "mac": "electron-builder --mac",
+    "win": "electron-builder --win"
   },
   "devDependencies": {
-    "electron": "^33.2.0",
-    "electron-builder": "^25.1.8"
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0"
   },
   "build": {
     "appId": "de.stundello.desktop",
     "productName": "Stundello",
     "files": ["main.js", "offline.html"],
+    "protocols": [{ "name": "Stundello", "schemes": ["stundello"] }],
+    "electronLanguages": ["de", "en", "pl", "ru"],
     "mac": {
       "category": "public.app-category.business",
       "target": [{ "target": "dmg", "arch": ["universal"] }],
+      "artifactName": "Stundello-${version}-Mac.${ext}",
       "hardenedRuntime": true,
       "gatekeeperAssess": false,
       "entitlements": "build/entitlements.mac.plist",
       "entitlementsInherit": "build/entitlements.mac.plist",
       "notarize": true,
       "extendInfo": {
-        "NSLocationUsageDescription": "Stundello erfasst deinen Standort nur beim Start und Ende einer Schicht."
+        "NSLocationUsageDescription": "Stundello prüft beim Start und am Ende einer Schicht, ob du am Objekt bist. Im Hintergrund wird nichts geortet.",
+        "NSCameraUsageDescription": "Für Fotos von Räumen, Belegen und Schäden.",
+        "NSMicrophoneUsageDescription": "Damit du mit Nello sprechen kannst."
       }
     },
-    "dmg": { "title": "Stundello" }
+    "dmg": { "title": "Stundello" },
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64", "arm64"] }],
+      "artifactName": "Stundello-${version}-Windows.${ext}"
+    },
+    "nsis": { "oneClick": true, "perMachine": false, "language": "1031", "installerLanguages": ["de_DE"], "shortcutName": "Stundello" }
   }
 }

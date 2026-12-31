@@ -1,10 +1,16 @@
-name: Desktop-App (Mac)
+name: Desktop-App (Mac und Windows)
 on:
   push:
     tags: ["desktop-v*"]
 jobs:
-  dmg:
-    runs-on: macos-latest
+  bauen:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, befehl: mac, datei: "desktop/dist/*.dmg" }
+          - { os: windows-latest, befehl: win, datei: "desktop/dist/*.exe" }
+    runs-on: ${{ matrix.os }}
     permissions:
       contents: write
     defaults:
@@ -16,13 +22,15 @@ jobs:
         with:
           node-version: 22
       - run: npm install
-      - run: npm run dist
+      - run: npm run ${{ matrix.befehl }}
         env:
-          CSC_LINK: ${{ secrets.CSC_LINK }}
-          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          CSC_LINK: ${{ matrix.befehl == 'mac' && secrets.CSC_LINK || '' }}
+          CSC_KEY_PASSWORD: ${{ matrix.befehl == 'mac' && secrets.CSC_KEY_PASSWORD || '' }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
       - uses: softprops/action-gh-release@v2
         with:
-          files: desktop/dist/*.dmg
+          files: ${{ matrix.datei }}

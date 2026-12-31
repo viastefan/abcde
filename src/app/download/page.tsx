@@ -20,13 +20,13 @@ export const metadata: Metadata = {
 };
 
 /**
- * Download-Seite (13.12.2026). Die Mac-App (.dmg) wird außerhalb gebaut,
- * signiert und von Apple beglaubigt (Ordner desktop/); liegt ihre
- * Adresse in NEXT_PUBLIC_DESKTOP_DMG_URL, ist sie hier die Haupttaste.
+ * Download-Seite (13.12.2026). Die Desktop-App für Mac und Windows wird außerhalb
+ * gebaut und signiert (Ordner desktop/); liegen ihre Adressen in
+ * NEXT_PUBLIC_DESKTOP_DMG_URL und NEXT_PUBLIC_DESKTOP_EXE_URL, stehen sie hier als Tasten.
  * Bis dahin installiert die Taste Stundello direkt aus dem Browser als
  * eigene App im Dock, das läuft heute schon.
  */
-const DMG = process.env.NEXT_PUBLIC_DESKTOP_DMG_URL || "";
+const DMG = process.env.NEXT_PUBLIC_DESKTOP_DMG_URL || "", EXE = process.env.NEXT_PUBLIC_DESKTOP_EXE_URL || "";
 
 /** Download im neuen Stil (31.12.2026). Die Tasten sind die bisherigen: InstallButton installiert Stundello aus dem Browser und steht immer in der Karte des eigenen Geräts, die Store-Zeichen zeigen „Bald“, bis die Apps freigegeben sind. */
 export default function DownloadPage() {
@@ -38,8 +38,8 @@ export default function DownloadPage() {
       </Kopf>
       <Teil h="Für jedes Gerät." grau>
         <Karten spalten={2} karten={[
-          { h: "Mac und Windows", p: DMG ? "Die Desktop-App für den Mac, signiert und von Apple geprüft. Laden, öffnen, in „Programme“ ziehen. Unter Windows installierst du Stundello aus Chrome oder Edge: App öffnen, dann oben in der Adresszeile auf „Installieren“." : `${BRAND.name} läuft als eigene App im Dock und in der Taskleiste, ohne Browser-Leiste. In Chrome und Edge mit einem Klick, in Safari über „Ablage“, dann „Zum Dock hinzufügen“.`,
-            unter: <div className={l.laden}>{DMG ? <><a href={DMG} className={s.start}>Für Mac laden (.dmg)</a><Link prefetch={false} href="/app" className={s.zweite}>App öffnen</Link></> : <InstallButton variant="website" nur="rechner" className={s.start} />}</div> },
+          { h: "Mac und Windows", p: DMG || EXE ? `Eigenes Fenster, Mitteilungen und Tastenkürzel. Laden, öffnen, anmelden.${DMG && EXE ? "" : ` Für ${DMG ? "Windows" : "den Mac"} installierst du ${BRAND.name} bis dahin aus dem Browser.`}` : `${BRAND.name} läuft als eigene App im Dock und in der Taskleiste, ohne Browser-Leiste. In Chrome und Edge mit einem Klick, in Safari über „Ablage“, dann „Zum Dock hinzufügen“.`,
+            unter: <div className={l.laden}>{DMG || EXE ? <>{DMG && <a href={DMG} className={s.start}>Für Mac laden</a>}{EXE && <a href={EXE} className={s.start}>Für Windows laden</a>}<Link prefetch={false} href="/app" className={s.zweite}>Im Browser öffnen</Link></> : <InstallButton variant="website" nur="rechner" className={s.start} />}</div> },
           { h: "iPhone und Android", p: `${APPSTORE_DA && PLAY_DA ? `Hol dir ${BRAND.name} aus dem App Store oder von Google Play. Oder du öffnest` : "Die Apps für App Store und Google Play kommen bald. Bis dahin öffnest du"} diese Seite auf dem Handy und klickst auf „App installieren“: ${BRAND.name} liegt dann als App auf dem Home-Bildschirm, mit Mitteilungen.`,
             unter: <div className={l.laden}><InstallButton variant="website" nur="handy" className={s.start} /><StoreBadges /></div> },
         ]} />

@@ -5,6 +5,13 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., 14:30 Uhr: Desktop-App für Mac und Windows (auf main, noch nicht freigegeben)
+
+- Ordner `desktop/`, Version 1.1.0, neu geschrieben: Mitteilungen vom System (fragt alle 75 Sekunden `/api/notifications`, Web-Push geht in Electron nicht), Zahl am Symbol, deutsches Menü mit Kürzeln (nutzt das Ereignis `schifta:go`), gemerktes Fenster, Offline-Seite im neuen Aussehen, Stripe-Kasse im Fenster, alles andere Fremde im Browser, `stundello://`-Links. Am Mac rückt die Seitenleiste für die drei Fensterknöpfe (`MAC_STIL` in main.js, hängt an `aside.sticky`, `login_links`, `data-neu-kopf`: ändert sich das in der Web-App, dort nachziehen).
+- Web-App erkennt sie an `Stundello-Desktop/` im Namen des Browsers (`istDesktopApp` in `lib/install.ts`).
+- Hier unter Linux gestartet und durchgeklickt, Windows-Programm gebaut. **Nicht getestet:** echter Mac, echtes Windows, Signatur. Dafür fehlen Stefans Zertifikate (README im Ordner).
+- `/download` zeigt „Für Mac laden" und „Für Windows laden", sobald `NEXT_PUBLIC_DESKTOP_DMG_URL` und `NEXT_PUBLIC_DESKTOP_EXE_URL` in Vercel stehen.
+
 ## Stand 31.12., nachmittags (sechste Runde: alles geprüft, schneller, Kopf ohne Kante; auf main, NICHT live)
 
 - **Prüfung mit 20 Prüfern:** jede Seite einzeln gegen den Code, 284 Befunde. Alles, was die Website betrifft, ist behoben (Aussagen, vier Sprachen, Anzeige, Technik). Was in der App offen ist und welche Sätze in AGB, Datenschutz und Garantie geändert wurden, steht in `docs/pruefung-2026-12-31.md`. **Stefan soll die Rechtstexte gegenlesen.**

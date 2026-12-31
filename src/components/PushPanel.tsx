@@ -14,6 +14,7 @@ import { useCallback, useEffect, useState } from "react";
 import { pushEinschalten } from "@/lib/push-client";
 import type { NotificationKind } from "@/lib/types";
 import { TimeInput } from "./TimeField";
+import { istDesktopApp } from "@/lib/install";
 
 type Prefs = {
   enabled: boolean;
@@ -131,7 +132,7 @@ export default function PushPanel({ isAdmin = false }: { isAdmin?: boolean }) {
       setDevices(d.devices || 0);
       if (d.prefs) setPrefs(d.prefs);
     }
-    if (typeof Notification === "undefined" || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+    if (istDesktopApp() || typeof Notification === "undefined" || !("serviceWorker" in navigator) || !("PushManager" in window)) {
       setPermission("unsupported");
     } else {
       setPermission(Notification.permission);
@@ -215,7 +216,7 @@ export default function PushPanel({ isAdmin = false }: { isAdmin?: boolean }) {
     configured === false
       ? "Push ist auf dem Server noch nicht eingerichtet. Bis dahin steht alles in den Nachrichten."
       : permission === "unsupported"
-        ? "Dieser Browser kann kein Push. Am iPhone geht es in der App oder über „Zum Home-Bildschirm“."
+        ? istDesktopApp() ? "In der Desktop-App kommen Mitteilungen von selbst, solange sie geöffnet ist." : "Dieser Browser kann kein Push. Am iPhone geht es in der App oder über „Zum Home-Bildschirm“."
         : permission === "denied"
           ? "Im Browser gesperrt. Erlaube Stundello dort Mitteilungen, dann geht es hier weiter."
           : active
