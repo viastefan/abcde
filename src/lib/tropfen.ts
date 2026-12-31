@@ -19,8 +19,6 @@ uniform vec4 ort[N];    // x, y, Radius, Phase
 uniform vec4 form[N];   // Breite, Höhe, Drehung, Spitze nach oben
 uniform vec4 lage[N];   // Unruhe des Rands, Streckung x, Streckung y, Anteil Bild (0: Seide)
 uniform vec4 bild[N];   // Ort auf der Bilderwand (in Feldern), Felder je Radius, Handschuh erlaubt
-uniform float flach;    // 0: Wasser mit Bildern, 1: flache weiße Fläche
-uniform vec4 kasten;    // der erste Tropfen wird zum Behälter: halbe Breite, halbe Höhe, Ecke, wie weit
 uniform sampler2D wand;
 
 float einer(int i, vec2 px, out vec2 v){
@@ -33,7 +31,6 @@ float einer(int i, vec2 px, out vec2 v){
   float l = length(q), w = atan(q.y, q.x);
   float d = l - 1. - lage[i].x*(sin(2.*w + ph + t*.55) + .7*sin(3.*w - ph*1.7 + t*.38) + .3*sin(5.*w + ph + t*.7))*smoothstep(.1, .9, l);
   d *= ort[i].z*min(form[i].x*lage[i].y, form[i].y*lage[i].z);
-  if (i == 0 && kasten.w > 0.) { vec2 b = abs(px - ort[0].xy) - kasten.xy + kasten.z; d = mix(d, length(max(b, 0.)) + min(max(b.x, b.y), 0.) - kasten.z, kasten.w); }
   return d;
 }
 float alle(vec2 px, out float d[N], out vec2 v[N]){
@@ -78,14 +75,13 @@ void main(){
   vec4 grund = vec4(0.);
   if (a > -2.) {
     float b = alle(px - vec2(.5, 1.2)*k, e, z), sch = 1. - smoothstep(-1.7*k, 1.35*k, b), kaust = exp(-pow((b + .75*k)/(.5*k), 2.));
-    kaust *= 1. - flach; float al = mix(.27, .055, flach)*sch*sch*(1. - .62*kaust); grund = vec4(mix(mix(vec3(.22, .29, .42), vec3(.10), flach), vec3(.86, .93, 1.), kaust*.8)*al, al);
+    float al = .27*sch*sch*(1. - .62*kaust); grund = vec4(mix(vec3(.22, .29, .42), vec3(.86, .93, 1.), kaust*.8)*al, al);
   }
   if (a > 2.) { aus = grund; return; }
   const float s = .75;
   vec2 g = vec2(alle(px + vec2(s, 0.), e, z), alle(px + vec2(0., s), e, z)) - a; float gl = max(length(g)/s, .25); vec2 n = g/max(length(g), 1e-5);
   float deck = clamp(.5 - a/gl*dpr, 0., 1.);
   if (deck <= 0.) { aus = grund; return; }
-  if (flach > .998) { aus = vec4(deck) + grund*(1. - deck); return; }
   // Wer an dieser Stelle zählt; im Hals zwischen zwei Tropfen gehen die Bilder weich ineinander über.
   float sum = 0., R = 0., ks = k*.42;
   for (int i = 0; i < N; i++) { e[i] = exp(-(d[i] - a)/ks); sum += e[i]; }
@@ -125,11 +121,10 @@ void main(){
   farbe = mix(farbe, vec3(1.), clamp(glanz + fenster*(1. - glanz), 0., 1.));
   farbe = mix(farbe, vec3(.93, .96, 1.), .5*exp(-pow((tief - .055)/.045, 2.))*smoothstep(.0, .9, licht));
   float kante = 1. - smoothstep(0., 2.2, -a/gl); farbe = mix(farbe, vec3(.46, .54, .67), kante*.26);
-  farbe = mix(farbe, vec3(1.), flach);
   aus = vec4(min(farbe, 1.)*deck, deck) + grund*(1. - deck);
 }`;
 
-const UNI = ["res", "dpr", "t", "k", "ort", "form", "lage", "bild", "kasten", "wand", "flach"] as const;
+const UNI = ["res", "dpr", "t", "k", "ort", "form", "lage", "bild", "wand"] as const;
 /** Ein Tropfen: Mitte und Radius in CSS-Pixeln, `form` Breite/Höhe/Drehung/Spitze, `anteil` 1 Bilder bis 0 Seide, `wx`/`wy` Ort auf der Bilderwand, `felder` wie viele Bilder auf einen Radius kommen. */
 export type Tropfen = { x: number; y: number; r: number; phase: number; form: readonly [number, number, number, number]; unruhe: number; sx: number; sy: number; anteil: number; wx: number; wy: number; felder: number; handschuh?: boolean };
 
@@ -162,16 +157,16 @@ export class Tropfenbild {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   }
-  /** Der erste Tropfen kann sich zum Behälter öffnen (`kasten`). Gerechnet wird nur im Rechteck um die Tropfen. */
-  malen(tr: Tropfen[], breite: number, hoehe: number, t: number, k: number, kasten: [number, number, number, number], flach = 0) {
+  /** Gerechnet wird nur im Rechteck um die Tropfen. */
+  malen(tr: Tropfen[], breite: number, hoehe: number, t: number, k: number) {
     const { gl, u, cv, feld: [ort, form, lage, bild] } = this, dpr = cv.width / breite;
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     ort.fill(0);
     tr.slice(0, HOECHSTENS).forEach((o, i) => {
       if (o.r < 0.5) return;
       ort.set([o.x, o.y, o.r, o.phase], i * 4); form.set(o.form, i * 4); lage.set([o.unruhe, o.sx, o.sy, o.anteil], i * 4); bild.set([o.wx, o.wy, o.felder, o.handschuh ? 1 : 0], i * 4);
-      const w = o.r * (1.3 + 0.5 * o.form[3]) * Math.max(o.form[0], o.form[1]) + k * 2.6, b = i ? 0 : kasten[3];
-      const bx = Math.max(w * o.sx, b && kasten[0] + k), by = Math.max(w * o.sy, b && kasten[1] + k);
+      const w = o.r * (1.3 + 0.5 * o.form[3]) * Math.max(o.form[0], o.form[1]) + k * 2.6;
+      const bx = w * o.sx, by = w * o.sy;
       x0 = Math.min(x0, o.x - bx); x1 = Math.max(x1, o.x + bx); y0 = Math.min(y0, o.y - by); y1 = Math.max(y1, o.y + by);
     });
     gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
@@ -180,7 +175,7 @@ export class Tropfenbild {
     gl.enable(gl.SCISSOR_TEST); gl.scissor(x0, cv.height - y1, x1 - x0, y1 - y0);
     gl.useProgram(this.pr);
     gl.uniform2f(u.res, breite, cv.height / dpr); gl.uniform1f(u.dpr, dpr); gl.uniform1f(u.t, t); gl.uniform1f(u.k, k);
-    gl.uniform4fv(u.ort, ort); gl.uniform4fv(u.form, form); gl.uniform4fv(u.lage, lage); gl.uniform4fv(u.bild, bild); gl.uniform4fv(u.kasten, kasten); gl.uniform1i(u.wand, 0); gl.uniform1f(u.flach, flach);
+    gl.uniform4fv(u.ort, ort); gl.uniform4fv(u.form, form); gl.uniform4fv(u.lage, lage); gl.uniform4fv(u.bild, bild); gl.uniform1i(u.wand, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   weg() { this.gl.deleteProgram(this.pr); }

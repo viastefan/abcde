@@ -52,7 +52,7 @@ export const schicht: Bau = ({ kern, hinten, x, hoch }) => {
   const foto = hinten.firstElementChild as HTMLElement, y0 = hoch ? -60 : -40, G = hoch ? 178 : 250;
   const e = bau(kern, {
     tel: telefon(["heute", "schicht"]), welle: `<div class="${s.kreis}" style="width:200px;height:200px;box-shadow:inset 0 0 0 5px #fff"></div>`, tipp: `<div class="${s.tipp}"></div>`,
-    push: `<div class="${s.push}"><img src="/icons/icon-192.png?v=101" alt=""><span><b>${roh(x.gestartet)}<time>06:02</time></b><small>Marco · Praxis Dr. Sommer</small></span></div>`,
+    push: `<div class="${s.push}"><img src="/icons/icon-192.png?v=101" alt=""><span><b>${roh(x.gestartet)}<time>06:02</time></b><small>Praxis Dr. Sommer</small></span></div>`,
     uhr: `<span class="${s.zahl}" style="font-size:${G}px;color:#fff"></span>`, wort: wort(x.laeuft, hoch ? 128 : 176), balken: `<div style="display:flex;align-items:center;gap:12px;height:120px">${"<i data-b style='width:14px;height:100%;border-radius:9px;background:#fff'></i>".repeat(5)}</div>`,
   });
   const zahl = e.uhr.firstElementChild as HTMLElement, b = [...e.balken.querySelectorAll<HTMLElement>("[data-b]")];

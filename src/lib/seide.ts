@@ -2,7 +2,7 @@
  * Nello als Seide (Stefan, 30.12.2026, Aufnahme 14:58; Probe auf /neu): eine durchsichtige Scheibe in Hellblau, Dunkelblau und Rosa (im Kopf der Seite fast farblos und in die Fläche geprägt wie das S in der App), die sich
  * in einem unsichtbaren Ball dreht und faltet. Jeder Punkt wird nur gedreht, nie verschoben: der Rand liegt immer auf dem Kreis.
  * Flach ist die Farbe zart, von der Seite gesehen wird sie satt, wie bei echtem Stoff.
- * Dieselbe Rechnung zeichnet den kleinen Nello (NelloSeide) und den großen im Kopf mit den App-Ansichten (Verwandlung).
+ * Dieselbe Rechnung zeichnet den kleinen Nello (NelloSeide) und den großen im Kopf mit den App-Ansichten (TropfenKopf).
  */
 const NETZ = 110;
 
