@@ -1066,4 +1066,6 @@
     <string name="say_task_2">Refill bin bags</string>
     <string name="say_plan">When do I work next?</string>
     <string name="say_site">Add the site Sommer Practice</string>
+    <string name="land_by_n">For example Nuremberg, Fürth, Erlangen</string>
+    <string name="land_by_a">With the Peace Festival on 8 August</string>
 </resources>

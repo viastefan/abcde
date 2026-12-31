@@ -410,7 +410,7 @@ enum LandTones {
     /// Ein Buchstabe je Streifen, doppelt heißt doppelt so breit.
     private static let map: [String: String] = [
         "DE": "srg", "AT": "rwr",
-        "DE-BW": "sg", "DE-BY": "wh", "DE-BE": "rwwwr", "DE-BB": "rw", "DE-HB": "rwrwrwrw", "DE-HH": "wr", "DE-HE": "rw", "DE-MV": "bbbbwwwgwwwrrrr", "DE-NI": "srg", "DE-NW": "nwr",
+        "DE-BW": "sg", "DE-BY": "wh", "DE-BY-N": "wh", "DE-BY-A": "wh", "DE-BE": "rwwwr", "DE-BB": "rw", "DE-HB": "rwrwrwrw", "DE-HH": "wr", "DE-HE": "rw", "DE-MV": "bbbbwwwgwwwrrrr", "DE-NI": "srg", "DE-NW": "nwr",
         "DE-RP": "srg", "DE-SL": "srg", "DE-SN": "wn", "DE-ST": "gs", "DE-SH": "bwr", "DE-TH": "wr",
         "AT-1": "rg", "AT-2": "grw", "AT-3": "bg", "AT-4": "wr", "AT-5": "rw", "AT-6": "wn", "AT-7": "wr", "AT-8": "rw", "AT-9": "rw",
         "CH-AG": "sb", "CH-AI": "ws", "CH-AR": "ws", "CH-BE": "rs", "CH-BL": "wr", "CH-BS": "ws", "CH-FR": "sw", "CH-GE": "gr", "CH-GL": "rsw", "CH-GR": "awb", "CH-JU": "wr", "CH-LU": "bw",
@@ -435,6 +435,8 @@ enum LandTones {
     @MainActor static func line(_ country: String, _ state: String, _ name: String) -> String {
         let key = country + "-" + state
         if ["DE-BE", "DE-HB", "DE-HH", "AT-9"].contains(key) { return T("Stadt und Land in einem") }
+        if key == "DE-BY-N" { return T("Zum Beispiel Nürnberg, Fürth, Erlangen") }
+        if key == "DE-BY-A" { return T("Mit dem Friedensfest am 8. August") }
         guard let c = capitals[key] else { return "" }
         return country == "CH" ? T("Hauptort %@", c) : T("Hauptstadt %@", c)
     }
@@ -551,7 +553,7 @@ private struct StateDial: View {
                     LazyHStack(alignment: .top, spacing: 0) {
                         ForEach(states) { s in
                             VStack(spacing: 8) {
-                                Group { if let c = LandTones.of(country + "-" + (s.id.split(separator: "-").first.map(String.init) ?? s.id)) { LandDisc(stripes: c) } else { Palette.fill } }
+                                Group { if let c = LandTones.of(country + "-" + s.id) { LandDisc(stripes: c) } else { Palette.fill } }
                                     .frame(width: disc, height: disc).clipShape(Circle())
                                     .overlay { Circle().strokeBorder(.black.opacity(0.08), lineWidth: 1) }
                                 // In der Mitte steht der Name schon groß oben: dort blendet er aus.

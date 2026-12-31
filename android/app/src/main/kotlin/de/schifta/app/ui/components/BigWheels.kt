@@ -450,7 +450,7 @@ private object LandTones {
     /** Ein Buchstabe je Streifen, doppelt heißt doppelt so breit. */
     private val map = mapOf(
         "DE" to "srg", "AT" to "rwr",
-        "DE-BW" to "sg", "DE-BY" to "wh", "DE-BE" to "rwwwr", "DE-BB" to "rw", "DE-HB" to "rwrwrwrw", "DE-HH" to "wr", "DE-HE" to "rw", "DE-MV" to "bbbbwwwgwwwrrrr", "DE-NI" to "srg", "DE-NW" to "nwr",
+        "DE-BW" to "sg", "DE-BY" to "wh", "DE-BY-N" to "wh", "DE-BY-A" to "wh", "DE-BE" to "rwwwr", "DE-BB" to "rw", "DE-HB" to "rwrwrwrw", "DE-HH" to "wr", "DE-HE" to "rw", "DE-MV" to "bbbbwwwgwwwrrrr", "DE-NI" to "srg", "DE-NW" to "nwr",
         "DE-RP" to "srg", "DE-SL" to "srg", "DE-SN" to "wn", "DE-ST" to "gs", "DE-SH" to "bwr", "DE-TH" to "wr",
         "AT-1" to "rg", "AT-2" to "grw", "AT-3" to "bg", "AT-4" to "wr", "AT-5" to "rw", "AT-6" to "wn", "AT-7" to "wr", "AT-8" to "rw", "AT-9" to "rw",
         "CH-AG" to "sb", "CH-AI" to "ws", "CH-AR" to "ws", "CH-BE" to "rs", "CH-BL" to "wr", "CH-BS" to "ws", "CH-FR" to "sw", "CH-GE" to "gr", "CH-GL" to "rsw", "CH-GR" to "awb", "CH-JU" to "wr", "CH-LU" to "bw",
@@ -479,6 +479,8 @@ private object LandTones {
     fun line(country: String, state: String): String {
         val key = "$country-$state"
         if (key in setOf("DE-BE", "DE-HB", "DE-HH", "AT-9")) return stringResource(R.string.wheel_city_state)
+        if (key == "DE-BY-N") return stringResource(R.string.land_by_n)
+        if (key == "DE-BY-A") return stringResource(R.string.land_by_a)
         val city = capitals[key] ?: return " "
         return stringResource(if (country == "CH") R.string.wheel_main_town else R.string.wheel_capital, city)
     }

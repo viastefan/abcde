@@ -1085,4 +1085,6 @@
     <string name="say_task_2">Пополнить мешки для мусора</string>
     <string name="say_plan">Когда я снова работаю?</string>
     <string name="say_site">Добавь объект «Клиника Зоммер»</string>
+    <string name="land_by_n">Например, Нюрнберг, Фюрт, Эрланген</string>
+    <string name="land_by_a">С Праздником мира 8 августа</string>
 </resources>

@@ -1067,4 +1067,6 @@
     <string name="say_task_2">Müllbeutel nachfüllen</string>
     <string name="say_plan">Wann arbeite ich wieder?</string>
     <string name="say_site">Leg das Objekt Praxis Sommer an</string>
+    <string name="land_by_n">Zum Beispiel Nürnberg, Fürth, Erlangen</string>
+    <string name="land_by_a">Mit dem Friedensfest am 8. August</string>
 </resources>
