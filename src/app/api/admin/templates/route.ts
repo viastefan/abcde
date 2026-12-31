@@ -4,10 +4,8 @@ import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
 import { companyMembers, companyOfUser } from "@/lib/company";
 import { notifyUser } from "@/lib/notify";
+import { hintLines, loadPerson, planHints, planningSettings } from "@/lib/assignment";
 import {
-  conflictWarnings,
-  getAvailability,
-  listAbsences,
   listTemplates,
   schedulePath,
   templatePath,
@@ -113,8 +111,8 @@ export async function PATCH(req: Request) {
     if (dates.length > 60) {
       return NextResponse.json({ error: "Bitte höchstens 60 Einsätze pro Anwendung planen." }, { status: 400 });
     }
-    const [absences, availability] = await Promise.all([listAbsences(company.id), getAvailability(company.id, forEmail)]);
-    const warnings: string[] = [];
+    if (target.memberRole === "client") return NextResponse.json({ error: "Das ist ein Auftraggeber. Einplanen kannst du nur dein Team." }, { status: 400 });
+    const hints = planHints(await loadPerson(company.id, target), dates.map((date) => ({ date, startTime: template.startTime, endTime: template.endTime })), planningSettings(company));
     let created = 0;
     for (const date of dates) {
       const entry: ScheduleEntry = {
@@ -131,17 +129,6 @@ export async function PATCH(req: Request) {
       };
       await putJson(schedulePath(forEmail, entry.id), entry);
       created += 1;
-      warnings.push(
-        ...conflictWarnings({
-          absences,
-          availability,
-          email: forEmail,
-          name: target.name,
-          date,
-          startTime: template.startTime,
-          endTime: template.endTime,
-        }),
-      );
     }
     await recordAudit({
       actorEmail: me.email,
@@ -159,7 +146,7 @@ export async function PATCH(req: Request) {
         body: `Aus der Vorlage „${template.title}" · ${template.startTime}${template.endTime ? `–${template.endTime}` : ""} Uhr · ${from} bis ${to} — geplant von ${me.name}.`,
       });
     }
-    return NextResponse.json({ created, warnings: [...new Set(warnings)] }, { status: 201 });
+    return NextResponse.json({ created, warnings: hintLines(hints), hints }, { status: 201 });
   }
 
   return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });

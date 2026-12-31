@@ -6,6 +6,7 @@ import { companyMembers, companyOfUser } from "@/lib/company";
 import { notifyUser } from "@/lib/notify";
 import { moveEntry, schedulePath } from "@/lib/planning";
 import { currentUser } from "@/lib/session";
+import { dayDe } from "@/lib/shift-request";
 import { getJson } from "@/lib/store";
 import type { ScheduleEntry } from "@/lib/types";
 
@@ -30,8 +31,9 @@ export async function POST(req: Request) {
   if (!entryId || !fromEmail || !toEmail || fromEmail === toEmail) {
     return NextResponse.json({ error: "Einsatz, bisherige und neue Person werden gebraucht." }, { status: 400 });
   }
-  const members = await companyMembers(company.id);
-  const people = [me, ...members];
+  // Nur das Team, dazu die Inhaberin (für eingeladene Admins). Auftraggeber übernehmen keine Einsätze.
+  const owner = await findUser(company.ownerEmail);
+  const people = [me, ...(owner ? [owner] : []), ...(await companyMembers(company.id)).filter((m) => m.memberRole !== "client")];
   const from = people.find((p) => p.email.toLowerCase() === fromEmail);
   const to = people.find((p) => p.email.toLowerCase() === toEmail);
   if (!from || !to) return NextResponse.json({ error: "Beide Personen müssen zur Firma gehören." }, { status: 403 });
@@ -53,7 +55,7 @@ export async function POST(req: Request) {
     companyId: company.id,
     kind: "assignment",
     title: "Vertretung für dich",
-    body: `„${entry.title}" am ${entry.date} · ${entry.startTime}${entry.endTime ? `–${entry.endTime}` : ""} Uhr — du übernimmst für ${from.name} (übertragen von ${me.name}).`,
+    body: `„${entry.title}" am ${dayDe(entry.date)} · ${entry.startTime}${entry.endTime ? `–${entry.endTime}` : ""} Uhr — du übernimmst für ${from.name} (übertragen von ${me.name}).`,
   });
   if (fromEmail !== me.email.toLowerCase()) {
     await notifyUser({
@@ -61,7 +63,7 @@ export async function POST(req: Request) {
       companyId: company.id,
       kind: "assignment",
       title: "Einsatz übertragen",
-      body: `„${entry.title}" am ${entry.date} übernimmt jetzt ${to.name} für dich (übertragen von ${me.name}).`,
+      body: `„${entry.title}" am ${dayDe(entry.date)} übernimmt jetzt ${to.name} für dich (übertragen von ${me.name}).`,
     });
   }
   return NextResponse.json({ entry: moved });
