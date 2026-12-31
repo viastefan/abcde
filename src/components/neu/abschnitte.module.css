@@ -233,7 +233,7 @@
 @keyframes wort-zug { 0%, 8% { --zug: 130%; } 70%, 100% { --zug: -30%; } }
 
 /* ===== Stand 31.12.2026, nachts (Stefan: „wie bei Apple"): der Abschnitt hellgrau, die Kästen darin reines Weiß ohne Rand und ohne Papier. Papier nur dort, wo Farbe ist. ===== */
-.nello.nello { padding-bottom: var(--ab); background: var(--grau); }
+.nello.nello { padding-bottom: var(--ab); background: linear-gradient(#fff, var(--grau) 260px); } /* fließt aus dem Weiß darüber, keine Kante (Stefan, 31.12.2026) */
 .nello .gross { background: #fff; box-shadow: var(--heben); }
 .nello .plan, .nello .zettel { background: var(--grau); } .nello .plan > div { background: #fff; } .nello .chat { box-shadow: 0 0 0 .5px rgb(0 0 0 / .04), 0 -2px 44px -12px rgb(0 0 0 / .17); }
 .nello .drei.drei article:not(:nth-child(2)) { background: #fff; box-shadow: var(--heben); }

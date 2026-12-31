@@ -5,8 +5,10 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import SiteIcon from "@/components/site/SiteIcon";
 import { KANN, TAG } from "@/components/site/KiNeu";
 import { useT } from "@/lib/i18n/client";
+import type { Wer } from "@/lib/nello3d";
 import GlasNadel from "./GlasNadel";
 import NelloHoeren from "./NelloHoeren";
+import NelloRaum from "./NelloRaum";
 import NelloSeide from "./NelloSeide";
 import Puzzle from "./Puzzle";
 import s from "./ki.module.css";
@@ -31,17 +33,20 @@ function useSicht<T extends Element>(schwelle = 0.3) {
   return [ref, da] as const;
 }
 
+/** Mit jedem Satz im Kopf tritt ein anderer Nello auf: weiß, Anzug für Stundenzettel und Lohn, Hut für Urlaub und Pausen, beim Warten auf dein Ja im Wechsel Wagen und Schürze. */
+const AUFTRITT: Wer[] = ["weiss", "anzug", "hut", "wagen", "weiss", "anzug", "hut", "schuerze"];
+
 function Kopf() {
   const { t, lang } = useT();
   const kann = KANN[lang] ?? KANN.de, saetze = [t("site.aven.h1"), kann[4], kann[2], kann[5]];
-  const [nr, setNr] = useState(0), [weg, setWeg] = useState(false), [los, setLos] = useState(false);
+  const [lauf, setLauf] = useState(0), nr = lauf % 4, [weg, setWeg] = useState(false), [los, setLos] = useState(false);
   useEffect(() => { if (!ruhig()) setLos(true); }, []);
   const worte = saetze[nr].split(" "), dauer = worte.length * TEMPO + 200;
   useEffect(() => {
     if (!los) return;
-    const a = window.setTimeout(() => setWeg(true), dauer + 1500), b = window.setTimeout(() => { setNr((x) => (x + 1) % 4); setWeg(false); }, dauer + 1800);
+    const a = window.setTimeout(() => setWeg(true), dauer + 1500), b = window.setTimeout(() => { setLauf((x) => (x + 1) % 8); setWeg(false); }, dauer + 1800);
     return () => { window.clearTimeout(a); window.clearTimeout(b); };
-  }, [nr, los, dauer]);
+  }, [lauf, los, dauer]);
   return (
     <section className={s.kopf}>
       <div>
@@ -49,7 +54,7 @@ function Kopf() {
         <p>{t("site.av2.sub")}</p>
         <Link prefetch={false} href="/register?von=ki" className={s.start}>{t("site.cta.start")}</Link>
       </div>
-      <div className={s.stimme}><NelloHoeren frei satz={los ? nr : undefined} dauer={dauer} /></div>
+      <div className={s.stimme}><NelloHoeren frei satz={los ? lauf : undefined} dauer={dauer} wer={AUFTRITT[lauf]} danach={AUFTRITT[(lauf + 1) % 8]} /></div>
     </section>
   );
 }
@@ -154,6 +159,9 @@ function Tag() {
   );
 }
 
+/** Zu jeder Rolle ihr Nello: Büro im Anzug, Team mit Schürze, Kundschaft mit Hut. Er steht hinter den Kästen und schaut darüber. */
+const ROLLE: Record<string, Wer> = { b1: "anzug", b2: "schuerze", b3: "hut" };
+
 function Rollen() {
   const { t } = useT();
   const [an, setAn] = useState(0), liste = useRef<HTMLDivElement>(null);
@@ -178,7 +186,7 @@ function Rollen() {
       <h2>{t("site.kr.h2")}</h2>
       <div className={s.rollen}>
         <nav aria-label={t("site.kr.h2")}>{rollen.map(([k], n) => <button type="button" key={k} aria-current={n === an ? "true" : undefined} onClick={() => zu(n)}>{t(`site.kr.n${n + 1}`)}</button>)}</nav>
-        <div ref={liste}>{rollen.map(([k, a, b]) => <article key={k}><Stapel h={t(`site.kr.${k}.h`)} p={t(`site.kr.${k}.p`)} /><div className={s.zwei}>{a}{b}</div></article>)}</div>
+        <div ref={liste}>{rollen.map(([k, a, b]) => <article key={k}><Stapel h={t(`site.kr.${k}.h`)} p={t(`site.kr.${k}.p`)} /><span className={s.gast} aria-hidden><NelloRaum wer={ROLLE[k]} /></span><div className={s.zwei}>{a}{b}</div></article>)}</div>
       </div>
     </section>
   );
@@ -202,6 +210,8 @@ function Darf() {
 }
 
 const SCHRITT = 5200;
+/** Wer im Film mitspielt. Im ersten Schritt hört nur die Welle zu, ab dem zweiten steht ein Nello auf der Bühne. */
+const BUEHNE: Wer[] = ["schuerze", "schuerze", "weiss", "hut", "wagen"];
 
 /** Der Ablauf in fünf Schritten: eine gemalte Fläche, die mit jedem Schritt weiterzieht, darauf je eine ruhige Szene. Unten zeigt ein Strich, wie weit der Schritt ist. */
 function Ablauf() {
@@ -219,7 +229,7 @@ function Ablauf() {
     <section ref={ref} className={`${s.teil} ${s.weit}`}>
       <h2>{t("site.sec.h")} <span>{t("site.sec.lead")}</span></h2>
       <div className={s.film} style={{ "--n": n } as CSSProperties} data-an={da || undefined}>
-        <div className={s.leinwand} aria-hidden><div key={n}>{szene[n]}</div></div>
+        <div className={s.leinwand} aria-hidden><span className={s.gast} data-weg={!n || undefined}><NelloRaum wer={BUEHNE[n]} danach={BUEHNE[(n + 1) % 5]} winkt={n === 2} satz={n} /></span><div key={n} data-neben={!!n || undefined}>{szene[n]}</div></div>
         <div className={s.reiter}>{[0, 1, 2, 3, 4].map((i) => <button type="button" key={i} aria-pressed={i === n} onClick={() => setN(i)}><u><i key={i === n ? `an${n}` : "aus"} /></u><b>{t(`site.aven.a${i + 1}t`)}</b><span>{t(`site.aven.a${i + 1}p`)}</span></button>)}</div>
       </div>
       <div className={s.vier}>{["freigabe", "kontrolle", "team", "wunsch"].map((z, i) => <article key={z}><span className={s.zeichen}><SiteIcon name={z} size={26} /></span><Stapel h={t(`site.sec.c${i + 1}.h`)} p={t(`site.sec.c${i + 1}.p`)} /></article>)}</div>

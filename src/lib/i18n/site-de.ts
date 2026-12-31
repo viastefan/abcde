@@ -114,6 +114,7 @@ export const SITE_DE: Dict = {
   "site.neu.probier": "Probier’s einfach.",
   "site.neu.rechner": "Rechner",
   "site.neu.schaut": "Schaut in den Plan",
+  "site.neu.menue.ki": "Die KI in Stundello",
   "site.neu.sz.woche": "Diese Woche",
   "site.neu.sz.foto": "Foto dazu",
   "site.neu.sz.raum1": "Empfang",

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
+import type { Wer } from "@/lib/nello3d";
 import { NelloFigur } from "./NelloFigur";
 import NelloSeide from "./NelloSeide";
 import s from "./nello.module.css";
@@ -12,7 +13,7 @@ const GRUSS = 2600;
  * Nello über dem ersten Kasten, rechts von ihm die blaue Welle halb hinter dem Kasten. Auf der KI-Seite steht er frei, die Welle groß dahinter.
  * Kommt er ins Bild, winkt er einmal. Ein Tipp auf ihn spielt seine Begrüßung; solange er redet, steigt die Welle auf und atmet im Takt.
  */
-export default function NelloHoeren({ frei, satz, dauer = 0 }: { /** ganze Figur mit kleiner Taste statt hinter dem Kasten */ frei?: boolean; /** wechselt mit jedem Satz daneben, Nello spricht dann `dauer` Millisekunden mit */ satz?: number; dauer?: number }) {
+export default function NelloHoeren({ frei, satz, dauer = 0, wer, danach }: { /** Kostüm und das nächste danach (KI-Seite) */ wer?: Wer; danach?: Wer; /** ganze Figur mit kleiner Taste statt hinter dem Kasten */ frei?: boolean; /** wechselt mit jedem Satz daneben, Nello spricht dann `dauer` Millisekunden mit */ satz?: number; dauer?: number }) {
   const { t } = useT();
   const ton = useRef<HTMLAudioElement>(null), platz = useRef<HTMLButtonElement>(null);
   const [an, setAn] = useState(false), [rede, setRede] = useState<number>(), [gruesst, setGruesst] = useState(false), [redet, setRedet] = useState(false);
@@ -47,7 +48,7 @@ export default function NelloHoeren({ frei, satz, dauer = 0 }: { /** ganze Figur
       {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
       <audio ref={ton} src="/media/aven/nello-hallo.mp3" preload="none" />
       <span className={s.welle} aria-hidden><NelloSeide size={frei ? 600 : 200} rede={(rede ?? 0) * 1000 + (satz ?? 0) * 2 + (gruesst ? 1 : 0)} dauer={an ? 60_000 : gruesst ? GRUSS : redet ? dauer : 0} /></span>
-      <NelloFigur winkt={gruesst} />
+      <NelloFigur winkt={gruesst} raum={{ redet: an || redet, satz, wandert: frei, wer, danach }} />
       {frei && <span className={s.taste} aria-hidden><svg viewBox="0 0 14 14" fill="currentColor">{an ? <><rect x="2.5" y="2" width="3.2" height="10" rx="1" /><rect x="8.3" y="2" width="3.2" height="10" rx="1" /></> : <path d="M4 2.2v9.6a.6.6 0 0 0 .92.5l7.3-4.8a.6.6 0 0 0 0-1L4.92 1.7A.6.6 0 0 0 4 2.2z" />}</svg></span>}
     </button>
   );

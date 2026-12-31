@@ -103,6 +103,7 @@ export const SITE_PL: Dict = {
   "site.neu.probier": "Po prostu spróbuj.",
   "site.neu.rechner": "Komputer",
   "site.neu.schaut": "Zagląda do grafiku",
+  "site.neu.menue.ki": "AI w Stundello",
   "site.neu.sz.woche": "Ten tydzień",
   "site.neu.sz.foto": "Zdjęcie dodane",
   "site.neu.sz.raum1": "Recepcja",

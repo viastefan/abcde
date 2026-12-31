@@ -23,6 +23,7 @@ import { FUNKTIONEN_SUB, RES_BILD, RES_ICON, RES_LINK, SITE_NAV } from "@/lib/si
 import { useT } from "@/lib/i18n/client";
 import { navKey } from "@/lib/i18n/core";
 import SiteLangSwitch from "@/components/SiteLangSwitch";
+import NeuMenue from "@/components/neu/NeuMenue";
 import { WHATSAPP_NUMMER } from "@/components/KontaktActions";
 
 /**
@@ -288,6 +289,22 @@ export default function SiteNav({ infoBar = false, neu = false }: { infoBar?: bo
             smoothes Auf-/Zu-Verhalten, SUCHE im Menü, ruhige
             Typografie, KEINE Linien. Bleibt montiert, damit das
             Schließen weich ausblenden kann. */}
+        {neu ? (
+          <NeuMenue
+            offen={open}
+            zu={() => setOpen(false)}
+            zeilen={[...SITE_NAV.filter((n) => (n.href as string) !== "/ki").map((n) => ({ href: n.href as string, t: (n.href as string) === "/faq" ? t("site.rs.t") : t(navKey(n.href)), gruppe: ({ "/funktionen": "f", "/faq": "r" } as Record<string, "f" | "r">)[n.href] })), { href: "/kontakt", t: t("site.nav.kontakt") }]}
+            gruppen={{
+              f: { titel: t(navKey("/funktionen")), teile: [1, 2].map((g) => ({ l: t(`site.dd.g${g}`), p: FUNKTIONEN_SUB.filter((u) => u.g === g).map((u) => ({ href: u.href, t: t(u.key), d: t(u.d), ico: u.ico })) })) },
+              r: { titel: t("site.rs.t"), teile: [
+                { l: t("site.rs.g1"), p: RES_BILD.map((u) => ({ href: u.href, t: t(u.k), d: t(u.d), ico: RES_ZEICHEN[u.href] ?? "dokumente" })) },
+                { l: t("site.rs.g2"), p: RES_LINK.map((u) => ({ href: u.href, t: t(u.k), ico: RES_ZEICHEN[u.href] ?? "dokumente" })) },
+                { l: t("site.rs.g3"), p: RES_ICON.filter((u) => u.href !== "/kontakt").map((u) => ({ href: u.href, t: t(u.k), d: u.d ? t(u.d) : undefined, ico: u.ico })) },
+              ] },
+            }}
+            suche={[...MENU_SEARCH.map((n) => ({ href: n.href, t: t(navKey(n.href)) })), ...FUNKTIONEN_SUB.map((u) => ({ href: u.href, t: t(u.key) })), ...RES_BILD.map((u) => ({ href: u.href, t: t(u.k) })), ...RES_LINK.map((u) => ({ href: u.href, t: t(u.k) }))]}
+          />
+        ) : (<>
         {open && <button type="button" tabIndex={-1} aria-hidden className="sm-shade" onClick={() => setOpen(false)} />}
         <div
           className={`site-menu absolute inset-x-0 top-full max-h-[calc(100dvh-40px)] overflow-y-auto bg-paper px-4 pb-7 pt-3 shadow-2xl transition-all duration-300 ease-out sm:px-6 lg:px-10 ${
@@ -353,6 +370,7 @@ export default function SiteNav({ infoBar = false, neu = false }: { infoBar?: bo
             <Link prefetch={false} href="/register?von=menue" className="site-btn smx-b1">{t("site.cta.start")}</Link>
           </div>
         </div>
+        </>)}
       </header>
       {/* Verdunkelung hinter dem Menü — bewusst AUSSERHALB des
           Headers (sein backdrop-blur würde fixed sonst verbiegen). */}
