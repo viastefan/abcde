@@ -73,7 +73,7 @@ struct HomeObjectsSection: View {
 
     private func header(count: Int) -> some View {
         HStack {
-            Text(T("Objekte")).sectionHead()
+            Text(T("Objekte")).sectionHead().homeHead(.objekte)
             CountPill(count)
             Spacer()
         }

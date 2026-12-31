@@ -175,6 +175,8 @@ struct MeUser: Decodable, Equatable {
     var avatarUrl: String?
     /// "lead" (führt eine Firma) oder "solo".
     var role: String?
+    /// Eigene Ordnung von „Heute" (Views/HomeBoard.swift).
+    var home: HomeLayouts? = nil
 }
 
 struct OKResponse: Decodable {
@@ -804,7 +806,7 @@ struct OverviewPlan: Decodable, Equatable {
 }
 
 /// Heute schon gearbeitet: daran sieht die App, ob jemand angetreten ist.
-struct OverviewShift: Decodable, Equatable { var startAt: String?; var endAt: String?; var label: String? }
+struct OverviewShift: Decodable, Equatable { var startAt: String?; var endAt: String?; var label: String?; var breakMinutes: Double? }
 
 struct OverviewOpenTask: Decodable, Equatable {
     var id: String?
@@ -823,6 +825,7 @@ struct OverviewMember: Decodable, Identifiable, Equatable {
     static func == (lhs: OverviewMember, rhs: OverviewMember) -> Bool {
         lhs.email == rhs.email && lhs.name == rhs.name && lhs.active == rhs.active
             && (lhs.todayPlan?.items ?? []) == (rhs.todayPlan?.items ?? [])
+            && (lhs.todayShifts?.items ?? []) == (rhs.todayShifts?.items ?? [])
             && (lhs.openTasks?.items ?? []) == (rhs.openTasks?.items ?? [])
     }
 

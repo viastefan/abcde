@@ -327,7 +327,7 @@ struct DayWagesCard: View {
                     // Im Stundenzettel ohne eigene Überschrift, der Titel steht schon oben.
                     if home || (data?.total ?? 0) > 0 { HStack(alignment: .firstTextBaseline) {
                         // Die Überschrift selbst führt ins Team; wer gerade arbeitet, sieht man am grünen Schein (Stefan, 26.12.2026, 23:38).
-                        if home { NavigationLink { LiveView(embedded: true) } label: { Text(T("Team heute")).sectionHead().frame(minHeight: 44).contentShape(Rectangle()).padding(.vertical, -11) }.buttonStyle(PressStyle()) }
+                        if home { NavigationLink { LiveView(embedded: true) } label: { Text(T("Team heute")).sectionHead().frame(minHeight: 44).contentShape(Rectangle()).padding(.vertical, -11) }.buttonStyle(PressStyle()).homeHead(.team) }
                         Spacer()
                         if !home, let t = data?.total, t > 0 { Text(Fmt.euro(t)).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).contentTransition(.numericText(value: t)) }
                     } }
@@ -344,8 +344,6 @@ struct DayWagesCard: View {
                 }
             }
         }
-        // Ohne Inhalt auch kein Abstand auf „Heute".
-        .padding(.top, home && visible ? Metrics.sectionGap : 0)
         // Fängt jemand an oder hört auf, ist die Karte gleich auf dem neuen Stand.
         .task(id: Fmt.dayKey(day) + live.map(\.id).sorted().joined()) { await load() }
     }

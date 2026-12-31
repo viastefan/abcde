@@ -4,6 +4,7 @@ import { recordAudit } from "@/lib/audit";
 import { createSessionToken, findUser, saveUser, sessionCookieHeader } from "@/lib/auth";
 import { cleanMake, pngOf } from "@/lib/avatar/make";
 import { companyOfUser } from "@/lib/company";
+import { mergeHome } from "@/lib/home-layout";
 import { storePhoto } from "@/lib/photos";
 import { NAME_FIX_MIN, nameOpensAt } from "@/lib/name-wait";
 import { currentUser } from "@/lib/session";
@@ -54,6 +55,7 @@ function profileOf(me: StoredUser) {
     emergencyPhone: me.emergencyPhone || "",
     about: me.about || "",
     cardLook: me.cardLook || "",
+    home: me.home || null,
     startDate: me.startDate || null,
     weeklyHours: me.weeklyHours ?? null,
     vacationDays: me.vacationDays ?? null,
@@ -171,8 +173,11 @@ export async function PATCH(req: Request) {
   const look = CARD_LOOKS.find((l) => l === body.cardLook);
   const newLook = Boolean(look && look !== me.cardLook);
   if (look) me.cardLook = look;
+  // Ordnung von „Heute": nur Kürzel, ebenfalls ohne Eintrag im Protokoll.
+  const home = mergeHome(me.home, body.home);
+  if (home) me.home = home;
   if (!changed.length) {
-    if (newLook) await saveUser(me);
+    if (newLook || home) await saveUser(me);
     return NextResponse.json({ me: profileOf(me) });
   }
   await saveUser(me);

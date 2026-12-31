@@ -37,6 +37,13 @@ struct HomeView: View {
     /// Projekt-Filter wie im Web (Stefan, 14.12.2026): leer = alle Projekte.
     @AppStorage("schifta.activeSite") private var activeSite: String = ""
     @State private var route: HomeRoute?
+    /// Eigene Reihenfolge der Abschnitte (E3).
+    @ObservedObject private var board = HomeBoard.shared
+    /// Neues Konto, andere Sicht oder ein neuerer Stand vom Server: dann gilt eine andere Ordnung.
+    private var boardKey: String {
+        let home = state.me?.home
+        return [state.me?.email ?? "", isLead ? "leitung" : "kraft", home?.leitung?.at ?? "", home?.kraft?.at ?? ""].joined(separator: "|")
+    }
     @State private var shiftTarget: ShiftTarget?
 
     private func inSite(_ name: String?) -> Bool {
@@ -91,95 +98,28 @@ struct HomeView: View {
         NavigationStack {
             ScrollView {
                 ScrollViewReader { reader in
-                VStack(alignment: .leading, spacing: Metrics.sectionGap) {
+                // Ein Abschnitt ohne Inhalt nimmt keinen Platz und keinen Abstand, egal in welcher Reihenfolge (GapStack).
+                GapStack() {
                     VStack(alignment: .leading, spacing: 0) {
                         greeting.padding(.top, 9)
                         NewsStrip()
                     }
-                    .padding(.bottom, -16)
+                    .gapAfter(24)
 
+                    // Fest oben, nicht verschiebbar: was auf eine Antwort wartet und wer fehlt.
                     // Möchte die eigene KI etwas eintragen, wartet es gleich hier.
-                    // Im selben Stapel wie „Heute": ohne wartenden Eintrag bleibt kein leerer Abstand.
-                    VStack(alignment: .leading, spacing: 0) {
-                        if state.lens != .client { KiWishes(onlyWaiting: true) }
-                        // Wer fehlt (rot) oder sich abgemeldet hat (gelb), steht vor allem anderen (Stefan, 31.12.2026, 10:48).
-                        if isLead { AusfallToday(overview: overview) }
-                        if state.lens != .client {
-                            TodayContainer(
-                                isLead: isLead,
-                                overview: overview,
-                                selectedSite: $selectedSite,
-                                onStart: startTapped,
-                                onPause: { act("pause") },
-                                onResume: { act("resume") },
-                                onEnd: { Haptics.firm(); ending = state.activeShift },
-                                onOpen: { shiftTarget = $0 },
-                                onPlace: placeTapped,
-                                onReveal: {
-                                    // Die geöffnete Schicht steht ganz oben im Bild (Stefan, 26.12.2026, 10:14).
-                                    DispatchQueue.main.async { withAnimation(.spring(response: 0.5, dampingFraction: 0.88)) { reader.scrollTo("heute", anchor: .top) } }
-                                },
-                                tasksOnTop: $tasksOnTop
-                            )
-                            .padding(.horizontal, -10)
-                            .id("heute")
-                            if !isLead { EarnedTodayCard() }
-                        } else {
-                            ShiftCard(
-                                shift: state.activeShift,
-                                next: isLead ? nil : state.nextShiftEntries.first,
-                                more: 0,
-                                sites: state.sites,
-                                selectedSite: $selectedSite,
-                                busy: state.busyShift,
-                                onStart: startTapped,
-                                onPause: { act("pause") },
-                                onResume: { act("resume") },
-                                onEnd: { Haptics.firm(); ending = state.activeShift }
-                            )
-                            .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
-                            .onTapGesture {
-                                if state.activeShift != nil { shiftTarget = .active }
-                                else if let e = state.nextShiftEntries.first { shiftTarget = .entry(e) }
-                                else { shiftTarget = .idle }
-                            }
-                        }
+                    if state.lens != .client { KiWishes(onlyWaiting: true).gapAfter(16) }
+                    // Wer fehlt (rot) oder sich abgemeldet hat (gelb), steht vor allem anderen (Stefan, 31.12.2026, 10:48).
+                    if isLead { AusfallToday(overview: overview).gapAfter(16) }
 
-                        // Was die eigene KI heute eingetragen hat, mit Nachweis (Stefan, 31.12.2026, 10:54).
-                        if state.lens != .client { KiToday() }
-
-                        // Fällt jemand aus oder ist etwas wieder dran, steht das gleich unter „Heute".
-                        if isLead { LeadAlerts() }
-
-                        // Reihenfolge (Stefan, 15.12.2026): Heute, Aufgaben, Schnellzugriff, Team.
-                        // Bringt seinen Abstand selbst mit: ohne Aufgaben bleibt hier keine Lücke.
-                        TasksCard(due: dueTasks, open: openTasks, isLead: isLead, site: selectedSite ?? state.sites.first?.name, shown: selectedSite, onTop: tasksOnTop)
+                    if state.lens == .client {
+                        clientPage
+                    } else {
+                        // Eigene Reihenfolge (E3): anpinnen, verschieben, ausblenden, gemerkt je Konto (HomeBoard.swift).
+                        let parts = board.shown(must: state.activeShift != nil || state.needsFirstSite)
+                        ForEach(parts) { p in part(p, reader) }
+                        if !state.sites.isEmpty { HomeEditKey() }
                     }
-
-                    if state.lens != .client {
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(T("Schnellzugriff")).sectionHead()
-                            QuickAccessStrip(isLead: isLead, asList: true).padding(.top, Metrics.headingGap)
-                            if isLead { DayWagesCard(home: true, team: overview) }
-                        }
-                    }
-                    HomeObjectsSection()
-
-                    if !isLead, let briefSite = briefingSite {
-                        SiteBriefingCard(site: briefSite)
-                    }
-
-                    if !isLead { EmployerCard() }
-
-                    if isLead, !todayPlan.isEmpty || overview.contains(where: { !($0.todayPlan?.items ?? []).isEmpty }) {
-                        VStack(alignment: .leading, spacing: Metrics.headingGap) {
-                            Text(T("Heute geplant")).sectionHead()
-                            PlannedDayCard(own: todayPlan, team: overview)
-                        }
-                    }
-
-                    // Punkte ganz am Ende (Stefan, 26.12.2026, 08:32).
-                    if !isLead && !state.sites.isEmpty { PointsChip() }
                 }
                 .padding(.horizontal, Metrics.pagePadding)
                 .padding(.top, 6)
@@ -203,7 +143,8 @@ struct HomeView: View {
             .overlay(alignment: .bottom) { if state.lens != .client, !state.isFree { SetupDock().padding(.bottom, 112) } }
             .refreshable {
                 await state.refreshAll()
-                await loadOverview()
+                // Alles auf der Seite holt sich seinen Stand neu, auch Meldungen, Ausfälle und die Einträge der eigenen KI.
+                state.livePulse += 1
             }
             .toolbar {
                 MenuToolbar()
@@ -253,6 +194,8 @@ struct HomeView: View {
                 }
             }
         }
+        .onChange(of: boardKey, initial: true) { _, _ in board.use(state) }
+        .sheet(isPresented: $board.editing) { HomeEditSheet().environmentObject(state).schiftaSheet() }
         .sheet(item: $shiftTarget) { target in ShiftDetailSheet(target: target) }
         .sheet(item: $fixSite) { rec in
             SiteEditorSheet(existing: rec, onDone: { Task { await state.refreshCompany() } }).presentationDetents(Metrics.tall).schiftaSheet()
@@ -305,6 +248,78 @@ struct HomeView: View {
             Task { try? await Task.sleep(for: .milliseconds(650)); pickSite = true }
         }
         .task(id: state.activeShift?.id ?? "") { await LiveShare.shared.follow(state) }
+    }
+
+    /// Ein Abschnitt von „Heute".
+    @ViewBuilder private func part(_ p: HomePart, _ reader: ScrollViewProxy) -> some View {
+        switch p {
+        case .schicht:
+            VStack(alignment: .leading, spacing: 0) {
+                TodayContainer(
+                    isLead: isLead,
+                    overview: overview,
+                    selectedSite: $selectedSite,
+                    onStart: startTapped,
+                    onPause: { act("pause") },
+                    onResume: { act("resume") },
+                    onEnd: { Haptics.firm(); ending = state.activeShift },
+                    onOpen: { shiftTarget = $0 },
+                    onPlace: placeTapped,
+                    onReveal: {
+                        // Die geöffnete Schicht steht ganz oben im Bild (Stefan, 26.12.2026, 10:14).
+                        DispatchQueue.main.async { withAnimation(.spring(response: 0.5, dampingFraction: 0.88)) { reader.scrollTo("heute", anchor: .top) } }
+                    },
+                    tasksOnTop: $tasksOnTop
+                )
+                .padding(.horizontal, -10)
+                .id("heute")
+                if !isLead { EarnedTodayCard() }
+            }
+        // Was die eigene KI heute eingetragen hat, mit Nachweis (Stefan, 31.12.2026, 10:54).
+        case .ki: KiToday().gapBefore(16)
+        case .aufgaben: TasksCard(due: dueTasks, open: openTasks, isLead: isLead, site: selectedSite ?? state.sites.first?.name, shown: selectedSite, onTop: tasksOnTop)
+        case .schnell:
+            VStack(alignment: .leading, spacing: Metrics.headingGap) {
+                Text(T("Schnellzugriff")).sectionHead().homeHead(.schnell)
+                QuickAccessStrip(isLead: isLead, asList: true)
+            }
+        case .team: DayWagesCard(home: true, team: overview)
+        case .objekte: HomeObjectsSection()
+        case .vorort: if let briefSite = briefingSite { SiteBriefingCard(site: briefSite) }
+        case .firma: EmployerCard()
+        case .geplant:
+            if !todayPlan.isEmpty || overview.contains(where: { !($0.todayPlan?.items ?? []).isEmpty }) {
+                VStack(alignment: .leading, spacing: Metrics.headingGap) {
+                    Text(T("Heute geplant")).sectionHead().homeHead(.geplant)
+                    PlannedDayCard(own: todayPlan, team: overview)
+                }
+            }
+        case .punkte: if !state.sites.isEmpty { PointsChip() }
+        // Fällt jemand aus oder ist etwas wieder dran, steht das gleich unter dem ersten Abschnitt.
+        case .hinweise: LeadAlerts().gapBefore(16)
+        }
+    }
+
+    /// Auftraggeber haben sonst ihre eigene Startseite (ClientHome); hier steht nur die schlichte Fassung.
+    private var clientPage: some View {
+        ShiftCard(
+            shift: state.activeShift,
+            next: state.nextShiftEntries.first,
+            more: 0,
+            sites: state.sites,
+            selectedSite: $selectedSite,
+            busy: state.busyShift,
+            onStart: startTapped,
+            onPause: { act("pause") },
+            onResume: { act("resume") },
+            onEnd: { Haptics.firm(); ending = state.activeShift }
+        )
+        .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+        .onTapGesture {
+            if state.activeShift != nil { shiftTarget = .active }
+            else if let e = state.nextShiftEntries.first { shiftTarget = .entry(e) }
+            else { shiftTarget = .idle }
+        }
     }
 
     /// „👋 Hallo Kerstin. 3 offen, du packst das." — fett + grau im selben Satz.
@@ -512,6 +527,7 @@ struct TasksCard: View {
                     }
                     .buttonStyle(PressStyle())
                     .accessibilityHint(T("Alle Aufgaben"))
+                    .homeHead(.aufgaben)
                     if open.isEmpty && !due.isEmpty {
                         Text(due.contains { $0.stage == .waiting } ? T("Alles abgegeben, die Leitung nimmt ab.") : T("Alles erledigt.")).font(Typo.body).foregroundStyle(Palette.soft)
                     }
@@ -527,8 +543,6 @@ struct TasksCard: View {
         .task(id: "\(roomsAt ?? "")|\(roomsHide ?? "")|\(state.activeShift?.id ?? "")|\(state.livePulse)") { await now.load(state.api, at: roomsAt, hide: roomsHide) }
         .sheet(item: $opened, onDismiss: { Task { await now.load(state.api, at: roomsAt, hide: roomsHide) } }) { RoomsSheet(site: $0.site) }
         .animation(.spring(response: 0.5, dampingFraction: 0.8), value: due.map { $0.stage })
-        // Ohne Inhalt auch kein Abstand.
-        .padding(.top, visible ? Metrics.sectionGap : 0)
     }
 }
 
@@ -1072,7 +1086,7 @@ struct OnSiteCrew: View {
         var list: [Person] = []
         if let own, let me {
             let name = overview.first { $0.id == me }?.displayName ?? state.firstName
-            list.append(Person(id: me, name: name, label: T("Du"), paused: own.isPaused))
+            list.append(Person(id: me, name: name, label: T("Ich"), paused: own.isPaused))
         }
         for m in overview where m.id != me {
             guard let a = m.active, (a.label ?? "").lowercased() == key || (a.site?.name ?? "").lowercased() == key else { continue }

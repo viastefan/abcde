@@ -225,6 +225,13 @@ struct AusfallToday: View {
         VStack(spacing: 10) {
             if !red.isEmpty { MissingCard(items: red) { shown = $0 } }
             ForEach(yellow.prefix(3)) { i in SaidCard(item: i) { shown = i } }
+            // Mehr als drei: der Rest steht in der Liste, statt still zu fehlen.
+            if yellow.count > 3 {
+                Button { Haptics.tap(); all = true } label: {
+                    Text(T("und %d weitere", yellow.count - 3)).font(.pt(15, .semibold)).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle())
+            }
             if !older.isEmpty {
                 Button { Haptics.tap(); all = true } label: {
                     HStack(spacing: 10) {
@@ -237,7 +244,6 @@ struct AusfallToday: View {
                 .buttonStyle(PressStyle())
             }
         }
-        .padding(.bottom, red.isEmpty && yellow.isEmpty && older.isEmpty ? 0 : 16)
         .animation(.schifta, value: store.items)
         .sheet(item: $shown) { i in AusfallSheet(item: i).environmentObject(state).schiftaSheet() }
         .sheet(isPresented: $all) { AusfallList().environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet() }
