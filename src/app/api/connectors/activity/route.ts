@@ -18,7 +18,7 @@ export async function GET(req: Request) {
   const me = await findUser(session.email);
   if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const company = await companyOfUser(me);
-  if (!company || me.memberRole === "client") return NextResponse.json({ error: "Du gehörst noch zu keiner Firma." }, { status: 403 });
+  if (!company) return NextResponse.json({ error: "Du gehörst noch zu keiner Firma." }, { status: 403 });
   const lead = leadsCompany(me, company), mine = me.email.toLowerCase();
   const since = new URL(req.url).searchParams.get("since") || "";
   const [all, tokens] = await Promise.all([listActivity(company.id, lead ? 60 : 200), listApiTokens(company.id)]);

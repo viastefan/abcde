@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { findUser } from "@/lib/auth";
+import { isClientOf } from "@/lib/client-gate";
 import { companyOfUser } from "@/lib/company";
 import { checkRequest, knownHost } from "@/lib/mcp/oauth";
 import { currentUser } from "@/lib/session";
@@ -23,10 +24,9 @@ export default async function VerbindenPage({ searchParams }: { searchParams: Pr
   const me = session && !session.demo ? await findUser(session.email) : null;
   if (!me) return <GoLogin />;
   const company = await companyOfUser(me);
-  if (me.memberRole === "client") return <ConnectConsent problem="Mit einem Kunden-Zugang lässt sich keine KI verbinden." />;
   // Neu angemeldet und noch ohne Firma: direkt hier anlegen, dann weiter zum Erlauben.
   if (!company) return <NeueFirma known={knownHost(r.redirectUri)} />;
   const u = new URL(r.redirectUri);
   const known = knownHost(r.redirectUri);
-  return <ConnectConsent params={params} name={known || r.client.name} known={known} target={u.protocol === "https:" ? u.hostname : u.protocol === "http:" ? "diesem Rechner" : `der App ${u.protocol.replace(":", "")}`} company={company.name} person={me.email} />;
+  return <ConnectConsent params={params} name={known || r.client.name} known={known} target={u.protocol === "https:" ? u.hostname : u.protocol === "http:" ? "diesem Rechner" : `der App ${u.protocol.replace(":", "")}`} company={company.name} person={me.email} kunde={isClientOf(me, company)} />;
 }

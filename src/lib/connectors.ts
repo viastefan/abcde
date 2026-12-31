@@ -75,7 +75,7 @@ export async function createApiToken(
     ...extra,
   };
   await putJson(tokenPath(id), record);
-  return { token: `schifta_${id}_${secret}`, record };
+  return { token: `stundello_${id}_${secret}`, record };
 }
 
 /** Zugang erneuern: neues Geheimnis am selben Datensatz, das alte gilt sofort nicht mehr. */
@@ -90,14 +90,14 @@ export async function rotateOauthToken(id: string, next: (t: ApiToken) => Pick<A
     ok = true;
     return { ...t, ...change, hash: sha256(secret) };
   });
-  return ok ? `schifta_${id}_${secret}` : null;
+  return ok ? `stundello_${id}_${secret}` : null;
 }
 
 /** Token aus dem Authorization-Header auflösen (zeitkonstanter Vergleich). */
 export async function resolveApiToken(full: unknown): Promise<ApiToken | null> {
   if (typeof full !== "string") return null;
   const parts = full.split("_");
-  if (parts.length !== 3 || parts[0] !== "schifta" || !/^[0-9a-f]{16}$/.test(parts[1])) return null;
+  if (parts.length !== 3 || !["stundello", "schifta"].includes(parts[0]) || !/^[0-9a-f]{16}$/.test(parts[1])) return null;
   const record = await getJson<ApiToken>(tokenPath(parts[1]));
   if (!record || record.revokedAt || (record.expiresAt && Date.parse(record.expiresAt) < Date.now())) return null;
   const given = Buffer.from(sha256(parts[2]), "hex");

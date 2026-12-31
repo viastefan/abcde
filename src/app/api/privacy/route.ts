@@ -8,6 +8,7 @@ import { recordAudit } from "@/lib/audit";
 import { clearCookieHeader, findUser } from "@/lib/auth";
 import { companyOfOwner } from "@/lib/company";
 import { revokeTokensOf } from "@/lib/connectors";
+import { listMemos, memoryPath } from "@/lib/nello-memory";
 import { currentUser } from "@/lib/session";
 import { deleteJson, getJson, listJson, listPaths, putJson } from "@/lib/store";
 import { saveUser, patchUser } from "@/lib/auth";
@@ -126,6 +127,7 @@ export async function POST(req: Request) {
       marketProfile: market,
       marketPass: await getPass(me.email),
       staffData: await ownStaff(me),
+      nelloMemory: (await listMemos(me.email)).map((m) => ({ text: m.text, at: m.at })),
       pushDevices: devices.map((d) => ({ type: "iPhone", createdAt: d.createdAt })),
     };
     return new NextResponse(JSON.stringify(payload, null, 2), {
@@ -208,7 +210,7 @@ export async function POST(req: Request) {
     // eigener KI-Schlüssel, Verfügbarkeit und Sitzungen.
     for (const d of await listIosDevices(me.email)) await removeIosDevice(me.email, d.token);
     for (const prefix of [`tmax/push/${enc(me.email)}/`, `tmax/sessions/${enc(me.email)}/`]) for (const path of await listPaths(prefix)) await deleteJson(path).catch(() => undefined);
-    for (const path of [marketPath(me.email), ...passPaths(me.email), `tmax/byok/${enc(me.email)}.json`, `tmax/availability/${enc(me.email)}.json`]) await deleteJson(path).catch(() => undefined);
+    for (const path of [marketPath(me.email), ...passPaths(me.email), `tmax/byok/${enc(me.email)}.json`, memoryPath(me.email), `tmax/availability/${enc(me.email)}.json`]) await deleteJson(path).catch(() => undefined);
     // Keine verwaisten Rechte: KI-Zugänge (MCP) enden mit dem Konto.
     await revokeTokensOf(me.email).catch(() => 0);
     // Apple verlangt, dass „Mit Apple anmelden“ mit dem Konto endet.

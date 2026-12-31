@@ -43,12 +43,14 @@ import { decodeText, readTable } from "@/lib/import/files";
 import { companyMembers, companyOfUser } from "@/lib/company";
 import { resolveAiKey } from "@/lib/connectors";
 import { contextFromUser, MCP_TOOLS, runTool, type McpContext } from "@/lib/mcp/tools";
+import { memoryAnswer, memoryPrompt, recallMemo, refusedMemo } from "@/lib/nello-memory";
 import { recordProtocol } from "@/lib/protocol";
 import { currentUser } from "@/lib/session";
 import { deleteJson, getJson, putJson } from "@/lib/store";
 import { detectSick } from "@/lib/sick-detect";
 import { TARIFE } from "@/lib/tarif";
 import type { Fact } from "@/lib/ai/show";
+import { clientCard, sitesAnswer } from "@/lib/ai/site-show";
 import { netMs, taskProgress, taskStage, weekdayOf, type Company, type StoredUser } from "@/lib/types";
 
 type AnthropicMessage = { role: "user" | "assistant"; content: unknown };
@@ -125,7 +127,10 @@ export async function POST(req: Request) {
   if (ownHealth(typed)) {
     return NextResponse.json({ mode: "regeln", plan: planInfo(plan), reply: "Das bleibt bei dir und deiner Leitung, ich gebe es an kein Sprachmodell weiter. Melde es unter „Abwesenheiten“: Dort trägst du Krankheit oder einen Unfall ein, deine Leitung erfährt es sofort." });
   }
-  if (Array.isArray(body.history)) body.history = body.history.filter((h: { text?: unknown }) => !(typeof h?.text === "string" && ownHealth(h.text)));
+  if (Array.isArray(body.history)) body.history = body.history.filter((h: { text?: unknown }) => !(typeof h?.text === "string" && (ownHealth(h.text) || refusedMemo(h.text))));
+  // „Merk dir …", „Was hast du dir gemerkt?", „Vergiss …": bleibt ganz auf unserem Server (lib/nello-memory).
+  const memo = await memoryAnswer(me.email, company.id, typed, await getServerLang());
+  if (memo) return NextResponse.json({ mode: "daten", plan: planInfo(plan), ...memo });
   const before = Array.isArray(body.history) ? body.history[body.history.length - 1] : null;
   const last = before?.role === "assistant" && typeof before.text === "string" ? before.text.slice(0, 300) : undefined;
   // Fragen zu Schichten beantwortet allein die Schicht-Bestätigung, nie ein Sprachmodell (L4).
@@ -137,6 +142,8 @@ export async function POST(req: Request) {
     const known = await factAnswer(ctx, quick, await getServerLang(), typed).catch(() => null);
     if (known) return NextResponse.json({ mode: "daten", plan: planInfo(plan), ...known });
   }
+  const places = !voice && !body.files && !body.images ? await sitesAnswer(ctx, typed, await getServerLang(), Number(body.cards) >= 2).catch(() => null) : null;
+  if (places) return NextResponse.json({ mode: "daten", plan: planInfo(plan), ...places });
   const resolved = await resolveAiKey(me.email);
   if (!resolved) return rulesAnswer(ctx, plan, typed, null, last);
 
@@ -168,7 +175,7 @@ export async function POST(req: Request) {
   // Modells: Folgefragen kosten dort nur noch einen Bruchteil.
   const system = [
     { type: "text", text: `${SCHIFTA_MASTER_PROMPT}\n\n${planPrompt(plan)}`, cache_control: { type: "ephemeral" } },
-    { type: "text", text: `${await contextPrompt(ctx)}${voice ? `\n${VOICE_PROMPT}` : ""}` },
+    { type: "text", text: [await contextPrompt(ctx), await memoryPrompt(me.email, company.id), voice ? VOICE_PROMPT : ""].filter(Boolean).join("\n") },
   ];
   // Gespräche brauchen Tempo: Plus spricht mit dem schnellen Modell, Ultra mit dem großen.
   const tier = voice && plan.tarif !== "ultra" ? "leicht" : TASK_TIER.ask;
@@ -254,14 +261,18 @@ export async function POST(req: Request) {
   return NextResponse.json({ error: "Die KI hat zu viele Schritte gebraucht — bitte einfacher formulieren." }, { status: 502 });
 }
 
-async function answerClient(me: StoredUser, company: Company, body: { text?: unknown; history?: unknown }) {
+async function answerClient(me: StoredUser, company: Company, body: { text?: unknown; history?: unknown; cards?: unknown }) {
   const plan = aiPlanOf(company);
   const typed = typeof body.text === "string" ? body.text.trim().slice(0, 2000) : "";
   if (!typed) return NextResponse.json({ error: "Bitte etwas eingeben." }, { status: 400 });
   if (ownHealth(typed)) return NextResponse.json({ mode: "daten", plan: planInfo(plan), reply: "Das gebe ich an kein Sprachmodell weiter. Schreib es bitte direkt deiner Leitung." });
   const lang = await getServerLang();
+  const memo = await memoryAnswer(me.email, company.id, typed, lang);
+  if (memo) return NextResponse.json({ mode: "daten", plan: planInfo(plan), ...memo });
   const facts = await clientFacts(me, company);
   const plain = () => NextResponse.json({ mode: "daten", plan: planInfo(plan), reply: clientRules(typed, facts, lang) });
+  const card = Number(body.cards) >= 2 && typed.length <= 70 ? clientCard(typed, facts, lang) : null;
+  if (card) return NextResponse.json({ mode: "daten", plan: planInfo(plan), ...card });
   const resolved = await resolveAiKey(me.email);
   if (!resolved || !(await takeAiCall(company.id, plan.dailyLimit))) return plain();
   const messages: AnthropicMessage[] = [];
@@ -269,13 +280,13 @@ async function answerClient(me: StoredUser, company: Company, body: { text?: unk
     const role = h?.role === "assistant" ? "assistant" : h?.role === "user" ? "user" : null;
     const content = typeof h?.text === "string" ? h.text.trim().slice(0, 2000) : "";
     const prev = messages[messages.length - 1];
-    if (!role || !content || ownHealth(content) || (!prev && role !== "user")) continue;
+    if (!role || !content || ownHealth(content) || refusedMemo(content) || (!prev && role !== "user")) continue;
     if (prev && prev.role === role) prev.content = `${prev.content}\n\n${content}`;
     else messages.push({ role, content });
   }
   if (messages[messages.length - 1]?.role === "user") messages.pop();
   messages.push({ role: "user", content: typed });
-  const res = await callAnthropic({ key: resolved.key, tier: TASK_TIER.ask, meter: { companyId: company.id, kind: "ask" }, body: { max_tokens: 700, system: clientPrompt(me, company, facts, berlinToday()), messages } });
+  const res = await callAnthropic({ key: resolved.key, tier: TASK_TIER.ask, meter: { companyId: company.id, kind: "ask" }, body: { max_tokens: 700, system: [clientPrompt(me, company, facts, berlinToday()), await memoryPrompt(me.email, company.id)].filter(Boolean).join("\n"), messages } });
   const reply = res.ok ? textOf(res.data) : "";
   return reply ? NextResponse.json({ mode: "ki", source: resolved.source, reply, actions: [], plan: planInfo(plan) }) : plain();
 }
@@ -404,6 +415,8 @@ async function rulesAnswer(ctx: McpContext, plan: AiPlan, text: string, why: str
   });
   // Ersatz finden, Urlaub oder Nachtrag entscheiden kann nur Nello ab Plus: dann die Karten statt „nicht verstanden".
   if (parsed.kind === "none" && plan.tarif === "free" && ctx.isAdmin && /\b(ersatz|vertretung|einspring|genehmig|freigeb|cover|replacement|approve|zastęp|zatwierd)|замен|одобр/i.test(text)) return NextResponse.json({ ...base, ...(await planWall(plan, { tarif: "team" }, true)) });
+  const memo = parsed.kind === "none" ? await recallMemo(ctx.user.email, ctx.company.id, text) : null;
+  if (memo) return NextResponse.json({ ...base, reply: memo });
   if (parsed.kind === "none") return NextResponse.json({ ...base, reply: lang === "de" ? prefix + parsed.reply : SAY[lang].lost.join("\n\n") });
   if (parsed.kind === "read") return NextResponse.json({ ...base, ...((await factAnswer(ctx, parsed.question, lang, text)) || { reply: SAY[lang].taskFailed }) });
   const allowed = parsed.actions.filter((a) => plan.tools.includes(a.tool));

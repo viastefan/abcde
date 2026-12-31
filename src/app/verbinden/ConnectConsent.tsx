@@ -53,7 +53,7 @@ export function NeueFirma({ known }: { known?: string | null }) {
 }
 
 /** Die Frage „Darf diese KI an deine Daten?". Aussehen seit 31.12.2026 wie die Anmeldung; was erlaubt wird und wohin die Daten gehen, steht unverändert da. */
-export default function ConnectConsent(p: { problem?: string; params?: Record<string, string>; name?: string; known?: string | null; target?: string; company?: string; person?: string }) {
+export default function ConnectConsent(p: { problem?: string; params?: Record<string, string>; name?: string; known?: string | null; target?: string; company?: string; person?: string; kunde?: boolean }) {
   const [busy, setBusy] = useState<"ja" | "nein" | null>(null), [error, setError] = useState("");
   async function answer(allow: boolean) {
     setBusy(allow ? "ja" : "nein"); setError("");
@@ -75,8 +75,14 @@ export default function ConnectConsent(p: { problem?: string; params?: Record<st
         <Paar known={p.known} />
         <h1>{p.known || "Fremde KI"} mit Stundello verbinden? <span>{p.company}, angemeldet als {p.person}</span></h1>
         <ul className={s.punkte}>
-          <li>Liest Pläne, Aufgaben, Team und Zeiten, die auch du siehst.</li>
-          <li>Plant Schichten, legt Objekte und Aufgaben an, lädt Mitarbeiter ein und schreibt Nachrichten in deinem Namen.</li>
+          {p.kunde ? (
+            <li>Liest deine Objekte, Termine, Kontrollen und Dokumente. Ändern kann sie nichts.</li>
+          ) : (
+            <>
+              <li>Liest Pläne, Aufgaben, Team und Zeiten, die auch du siehst.</li>
+              <li>Plant Schichten, legt Objekte und Aufgaben an, lädt Mitarbeiter ein und schreibt Nachrichten in deinem Namen.</li>
+            </>
+          )}
           <li>Jede Aktion steht im Protokoll. Trennen kannst du jederzeit unter „KI verbinden“.</li>
         </ul>
         <p className={s.ziel} data-warnt={p.known ? undefined : ""}>
