@@ -6,6 +6,7 @@ import Logo from "@/components/Logo";
 import { BRAND } from "@/lib/brand";
 import { useT } from "@/lib/i18n/client";
 import { rememberJoin } from "@/lib/joinCode";
+import { START_GUTSCHEIN } from "@/lib/tarif";
 import { captureSourceWithCta, sourceQueryString } from "@/lib/source";
 import { Meldung, Pin } from "./NeuFelder";
 import s from "./login.module.css";
@@ -16,7 +17,7 @@ import s from "./login.module.css";
  * Einladungs-Code (?code=, ?rolle=team), Herkunft, Hinweise nach Google, Apple und dem Anmelde-Link, zuletzt benutzter Weg.
  * Neue Adresse: der Name wird nach dem Code gefragt, dann entsteht das Konto. Ohne JavaScript geht die Adresse an /login.
  */
-export type LoginAngaben = { mode: "login" | "register"; oauth: { google: boolean; apple: boolean }; oauthNotice?: string | null; inviteToken?: string; initialIdentifier?: string };
+export type LoginAngaben = { mode: "login" | "register"; oauth: { google: boolean; apple: boolean }; oauthNotice?: string | null; inviteToken?: string; initialIdentifier?: string; gutschein?: boolean };
 type Weg = "google" | "apple" | "email";
 const LETZTER = "schifta:last-login";
 const merken = (w: Weg) => { try { localStorage.setItem(LETZTER, w); } catch { /* ohne Speicher kein Hinweis */ } };
@@ -39,7 +40,7 @@ const senden = async (weg: string, body: object): Promise<Antwort | null> => {
   return d && { ...d, ok: r.ok, status: r.status };
 };
 
-export default function NeuLoginForm({ mode, oauth, oauthNotice, inviteToken, initialIdentifier }: LoginAngaben) {
+export default function NeuLoginForm({ mode, oauth, oauthNotice, inviteToken, initialIdentifier, gutschein }: LoginAngaben) {
   const { t } = useT();
   const [mail, setMail] = useState(initialIdentifier || ""), [schritt, setSchritt] = useState<"mail" | "code" | "name">("mail"), [code, setCode] = useState(""), [name, setName] = useState("");
   const [fehler, setFehler] = useState(""), [laeuft, setLaeuft] = useState(false), [warte, setWarte] = useState(0);
@@ -100,6 +101,7 @@ export default function NeuLoginForm({ mode, oauth, oauthNotice, inviteToken, in
     <form className={s.form} action="/login" method="get" onSubmit={absenden} noValidate>
       <h1>{t(!neu ? "auth.tWelcomeBack" : inviteToken ? "auth.tCreateAccount" : "auth.tCreateCompany")} <span>{t("auth.tNoPassword")} {t("auth.tCodeOnly")}</span></h1>
       {oauthNotice && <p className={s.hinweis}>{oauthNotice}</p>}
+      {gutschein && <p className={s.hinweis}><b>{t("auth.gutschein", { n: START_GUTSCHEIN.prozent, m: START_GUTSCHEIN.monate })}</b> {t("auth.gutscheinSatz")}</p>}
       {inviteToken && <p className={s.hinweis}>{einladung ? <><b>{einladung.companyName}</b> {einladung.inviterName ? t("auth.invitesYouBy", { role: rolle, name: einladung.inviterName }) : t("auth.invitesYou", { role: rolle })}</> : t("auth.inviteActive")}</p>}
       {(oauth.google || oauth.apple) && (
         <>

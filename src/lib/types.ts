@@ -95,6 +95,8 @@ export type StoredUser = {
    * eine Herkunft mitbringt.
    */
   source?: Source;
+  /** Start-Gutschein, mit dem dieses Konto kam (lib/gutschein.ts). Geht beim Anlegen der Firma auf sie über, auch wenn das in der App passiert. */
+  gutschein?: { code: string; seit: string };
   /** Hat ein Marktplatz-Profil und braucht keine Firma (lib/market.ts). */
   freelance?: boolean;
   /** Firma, der dieser Nutzer beigetreten ist (Beitritt per Einladungs-Code). */
@@ -281,6 +283,8 @@ export type Company = {
   ultraJemals?: boolean;
   /** Beim ersten Ultra-Wechsel gesicherter Neukunden-Rabatt in Prozent. */
   ultraRabattProzent?: number;
+  /** Start-Gutschein (lib/tarif.ts, START_GUTSCHEIN): gemerkt, bis er mit dem ersten Abo eingelöst ist. */
+  gutschein?: { code: string; seit: string; eingeloest?: string };
   /** Wunsch-Garantie (lib/garantie.ts): freiwillig, einmalig bezahlt, endet von selbst. `belege` sind verbuchte Kassen-Vorgänge. */
   garantie?: { seit: string; bis: string; belege?: string[]; hinweisAm?: string };
   /** Stripe-Abo (lib/billing.ts). Fehlt, solange nichts über Stripe gebucht ist. */

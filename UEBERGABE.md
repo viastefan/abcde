@@ -5,6 +5,18 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 31.12., vierte Runde (Gutschein, Glas, Haus, Landkarte aus Punkten, Preisfenster; auf main, NICHT live)
+
+- **WICHTIG, live kaputt:** Das Handy-Menü auf stundello.com (v536) bleibt unbedienbar, bis neu ausgeliefert wird. Auf main ist es behoben und mit echtem Antippen geprüft. Ausliefern erst nach einem neuen Ja von Stefan: `bash scripts/live.sh --sperre-auf`.
+- **Start-Gutschein GLASKLAR, 10 % auf die ersten 3 Monate** (Stefan: „dann auch wirklich im System festhalten"). Einzige Stelle für Prozent, Monate und Code: `START_GUTSCHEIN` in `src/lib/tarif.ts`; kein Enddatum. Weg: `/reinigung` freiwischen (QR-Code) oder Fenster „So zahlst du" auf `/preise` → `/gutschein/GLASKLAR` (Cookie, 90 Tage) → beim Anmelden ans Konto (`StoredUser.gutschein`) → beim Anlegen an die Firma (`Company.gutschein`) → an der Kasse zieht Stripe ihn von selbst ab, danach steht `eingeloest`. Nur neue Firmen, Plus und Ultra, monatlich. Gutschein und Code legt `src/lib/billing.ts` bei der ersten Kasse selbst in Stripe an (`stundello-start-10-3`). Für Ultra gilt bis 31.01.2027 statt dessen der höhere NEUSTART-Rabatt. Prüfung ohne Netz: `npx tsx scripts/abrechnung-check.ts`. Mit echtem Stripe noch nicht durchgespielt.
+- **`/reinigung`:** beschlagene Scheibe aus WebGL (`src/lib/scheibe.ts`, `Wisch.tsx`), dahinter der QR-Code. Darunter `Morgen.tsx`: ein Haus von 5 bis 8 Uhr, das Team macht Raum für Raum fertig. (`Haus.tsx` ist ein anderes Bauteil und gehört zu `/gebaeudereinigung`.)
+- **`/preise`:** „Monatlich kündbar" auf Plus und Ultra, Fenster `PreisInfo.tsx` (Texte `src/lib/preis-info-texte.ts`, vier Sprachen). Es rechnet wie `abzug()` in billing.ts; ändert sich dort etwas, hier mitziehen. Große weiße Karten mit runden Ecken, die selbst rollen, brauchen in Chrome eine Spur Durchsicht (`rgb(255 255 255 / .996)`), sonst werden die Ecken schwarz.
+- **`/unternehmen`:** Landschaft aus Punkten (`src/lib/landschaft.ts`, `Heimat.tsx`): Bayern, DACH-Raum, Frankfurt, 2018, das S.
+- **Antworten aus der eigenen KI:** `KiWahl.tsx` und `NelloKasten.tsx` zeigen, dass die Antwort aus Claude, ChatGPT, Gemini oder Cursor kommen kann; ebenso die Liste auf `/ki` und die dritte Karte der Startseite.
+- **Marktplatz ist von der Website genommen, der Code bleibt** (`AUF_WEBSITE` in `src/lib/market-switch.ts`, zurückholen mit `true`). `/marktplatz` leitet auf `/funktionen` um. Die App ist davon nicht betroffen.
+- **Startseite:** Übergang Kugel zu Fenster ruhiger; die hellblauen Bänder enden genau an der grauen Kante.
+- **Offen:** live stellen (Stefans Ja); Probekauf mit Stripe; Schlüssel für Google und Apple in Vercel; Polnisch und Russisch gegenlesen (neu: Preisfenster und Gutschein); echtes iPhone.
+
 ## Stand 31.12., dritte Runde (ruhiger, ohne gemalte Hintergründe; auf main, NICHT live)
 
 - **WICHTIG, live kaputt:** Auf stundello.com (v536) lässt sich das Handy-Menü nicht bedienen: Eine unsichtbare Ebene liegt darüber, jedes Tippen schließt es. Hier behoben, live erst mit der nächsten Auslieferung. Die braucht ein neues Ja von Stefan, dann `bash scripts/live.sh --sperre-auf`.

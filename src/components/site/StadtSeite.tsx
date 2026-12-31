@@ -1,4 +1,4 @@
-import { MARKET_ON } from "@/lib/market-switch";
+import { MARKT_WEBSITE } from "@/lib/market-switch";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Kopf, Mehr, Seite, Teil, seite as n } from "@/components/neu/Seite";
@@ -36,7 +36,7 @@ export default function StadtSeite({ s }: { s: Stadt }) {
   const nah = [...STAEDTE.filter((x) => x !== s && x.region.country === s.region.country && x.region.state === s.region.state), ...STAEDTE.filter((x) => x !== s && x.region.country === s.region.country && x.region.state !== s.region.state)].slice(0, 6);
   const fragen = [
     { q: `Welche App eignet sich für eine Reinigungsfirma in ${s.name}?`, a: `Stundello ist für Reinigungsbetriebe gebaut: Das Team startet die Schicht am Objekt mit einem Klick, hakt Räume ab und hält das Ergebnis mit Foto fest. Die Leitung plant Touren, gibt Zeiten frei und schickt Berichte an Kunden. Die App läuft auf dem iPhone, auf Android und am Computer.` },
-    { q: `Ist Stundello eine Reinigungsfirma in ${s.name}?`, a: `Nein. Stundello ist die Software, mit der Reinigungsfirmen arbeiten.${MARKET_ON ? " Wer selbst Aufträge annehmen oder vergeben möchte, findet auf dem Marktplatz von Stundello Anfragen nach Ort." : ""}` },
+    { q: `Ist Stundello eine Reinigungsfirma in ${s.name}?`, a: `Nein. Stundello ist die Software, mit der Reinigungsfirmen arbeiten.${MARKT_WEBSITE ? " Wer selbst Aufträge annehmen oder vergeben möchte, findet auf dem Marktplatz von Stundello Anfragen nach Ort." : ""}` },
     { q: `Wie viele Feiertage gibt es ${YEAR} in ${s.name}?`, a: `${YEAR} sind es ${tage.length} gesetzliche Feiertage, davon fallen ${werk} auf Montag bis Freitag. Stundello trägt die Feiertage für ${land} automatisch in den Dienstplan ein.` },
   ];
   const ld = [

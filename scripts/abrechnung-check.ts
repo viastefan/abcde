@@ -60,6 +60,12 @@ async function main() {
   let subs: any[] = [];
   const s = b.stripe() as any;
   s.prices.list = async () => ({ data: [{ id: "price_1" }] });
+  const lager: Record<string, any> = {}, codes: Record<string, any> = {};
+  s.products.retrieve = async (id: string) => ({ id });
+  s.coupons.retrieve = async (id: string) => { if (!lager[id]) throw new Error("fehlt"); return lager[id]; };
+  s.coupons.create = async (p: any) => (lager[p.id] = p);
+  s.promotionCodes.list = async ({ code }: any) => ({ data: codes[code] ? [codes[code]] : [] });
+  s.promotionCodes.create = async (p: any) => (codes[p.code] = { ...p, active: true });
   s.customers.create = async () => ({ id: "cus_1" });
   s.checkout.sessions.create = async (p: any) => (calls.sessions.push(p), { url: "https://kasse.test" });
   s.subscriptions.list = async () => ({ data: subs });
@@ -156,6 +162,43 @@ async function main() {
   assert.equal(await b.endExpired(await firma("f3", { tarif: "team", cancelEffectiveAt: "2026-01-31", billing: { subscriptionId: "sub_3", status: "active" } })), false, "laufendes Abo beendet Stripe selbst");
   await saveCompanyTarif(await firma("f4", { cancelledAt: "2026-01-01", cancelEffectiveAt: "2026-01-31" }), "team");
   assert.equal(await b.endExpired(await read("f4")), false, "frei gebucht nach alter Kündigung bleibt");
+  // Start-Gutschein: 10 % auf die ersten drei Monate, einmal je Firma, nur monatlich
+  const { START_GUTSCHEIN, NEUSTART, neustartOffen, startRabattFuer } = await import("../src/lib/tarif");
+  subs = [];
+  const START = "stundello-start-10-3", kasseFuer = async (id: string, tarif: "team" | "ultra", interval: "month" | "year") => { await b.bookPlan(await read(id), tarif, interval, "chefin@test.local", "https://app.test"); return calls.sessions.at(-1); };
+  const gutschein = { code: START_GUTSCHEIN.code, seit: new Date().toISOString() };
+  await firma("g1", { gutschein });
+  assert.deepEqual((await kasseFuer("g1", "team", "month")).discounts, [{ coupon: START }], "gemerkt: von selbst abgezogen");
+  assert.equal(lager[START].duration, "repeating"); assert.equal(lager[START].duration_in_months, 3); assert.equal(lager[START].percent_off, 10);
+  assert.deepEqual(lager[START].applies_to.products, ["schifta_team", "schifta_ultra"], "die Garantie bleibt voll");
+  assert.equal(codes.GLASKLAR.restrictions.first_time_transaction, true);
+  const jahr = await kasseFuer("g1", "team", "year");
+  assert.equal(jahr.discounts ?? jahr.allow_promotion_codes, undefined, "jährlich ohne Gutschein und ohne Code-Feld");
+  if (neustartOffen()) assert.deepEqual((await kasseFuer("g1", "ultra", "month")).discounts, [{ coupon: `schifta-neustart-${NEUSTART.prozent}` }], "Ultra: der höhere Neustarter-Rabatt gewinnt");
+  await firma("g2");
+  const offen = await kasseFuer("g2", "team", "month");
+  assert.equal(offen.allow_promotion_codes, true, "ohne gemerkten Gutschein steht das Code-Feld da"); assert.equal(offen.discounts, undefined);
+  // Bezahlt: eingelöst, ein zweites Mal gibt es ihn nicht
+  subs = [{ ...sub("sub_g1", "g1", "team"), discounts: [{ source: { coupon: lager[START] } }] }];
+  await b.applySubscription(subs[0]);
+  assert.ok((await read("g1")).gutschein?.eingeloest);
+  assert.equal(startRabattFuer(await read("g1")), 0);
+  // Wechsel auf jährlich nimmt ihn vom Abo, Wechsel auf Ultra macht aus 10 % für drei Monate keinen Dauer-Rabatt
+  await b.bookPlan(await read("g1"), "team", "year", "chefin@test.local", "https://app.test");
+  assert.equal(calls.updates.at(-1).discounts, "");
+  await b.bookPlan(await read("g1"), "ultra", "month", "chefin@test.local", "https://app.test");
+  assert.equal("discounts" in calls.updates.at(-1), false);
+  assert.equal((await read("g1")).ultraRabattProzent, undefined);
+  // An der Kasse eingetippt: steht danach genauso an der Firma
+  subs = [{ ...sub("sub_g2", "g2", "team"), discounts: [{ source: { coupon: lager[START] } }] }];
+  await b.applySubscription(subs[0]);
+  assert.ok((await read("g2")).gutschein?.eingeloest);
+  // Der Neustarter-Rabatt bleibt weiter dauerhaft
+  await firma("g3");
+  subs = [{ ...sub("sub_g3", "g3", "ultra"), discounts: [{ source: { coupon: { id: "schifta-neustart-15", percent_off: 15, duration: "forever" } } }] }];
+  await b.applySubscription(subs[0]);
+  assert.equal((await read("g3")).ultraRabattProzent, 15);
+  assert.equal((await read("g3")).gutschein, undefined);
   console.log("abrechnung-check: ok");
 }
 void main().catch((e) => { console.error(e); process.exit(1); });

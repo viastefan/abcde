@@ -1,6 +1,7 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { findUser, saveUser } from "@/lib/auth";
+import { gemerkterGutschein } from "@/lib/gutschein";
 import { companyById } from "@/lib/company";
 import { acceptInvite } from "@/lib/invites";
 import { announceJoin, announceWelcome } from "@/lib/join-news";
@@ -94,7 +95,8 @@ export async function POST(req: Request) {
   if (created && !user.companyId) await announceWelcome(user);
 
   // Zugangs-Stand pflegen: erste Anmeldung macht das Konto „aktiv".
-  user = { ...user, lastLoginAt: new Date().toISOString() };
+  const gutschein = await gemerkterGutschein(user);
+  user = { ...user, ...(gutschein ? { gutschein } : {}), lastLoginAt: new Date().toISOString() };
   await saveUser(user);
 
   const { cookie } = await createDeviceSession(user, req.headers.get("user-agent"));

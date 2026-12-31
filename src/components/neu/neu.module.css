@@ -6,7 +6,7 @@
 .weg::before { content: ""; position: absolute; left: 0; right: 0; top: 44svh; height: 60svh; background: url(/media/gemalt/luft.webp) center / cover no-repeat; opacity: calc(.75 * var(--himmel, 1)); -webkit-mask-image: linear-gradient(transparent, #000 55%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 55%, #000 80%, transparent); pointer-events: none; }
 .weg { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--papier); color: var(--tinte); }
 :global(html):has(.weg), :global(body):has(.weg) { background: #fdfdfd !important; }
-.weg::after { content: ""; grid-area: 2 / 1; height: 78vh; } /* Strecke der Verwandlung. Bühne und Kopf liegen im selben Rasterfeld übereinander, so wandert die Bühne am Ende mit nach oben. */
+.weg::after { content: ""; grid-area: 2 / 1; height: 104vh; } /* Strecke der Verwandlung. Bühne und Kopf liegen im selben Rasterfeld übereinander, so wandert die Bühne am Ende mit nach oben. */
 
 /* Bühne: klebt über die ganze Strecke, liegt hinter dem Kopf */
 .buehne { position: sticky; top: 0; z-index: 0; height: 100vh; height: 100svh; grid-area: 1 / 1 / 3 / 2; align-self: start; overflow: hidden; pointer-events: none; }

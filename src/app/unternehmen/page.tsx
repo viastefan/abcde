@@ -3,7 +3,7 @@ import { BRAND } from "@/lib/brand";
 import { SITE_URL } from "@/lib/siteurl";
 import Ausweise from "@/components/neu/Ausweise";
 import { Kopf, Seite, Tasten, Teil, seite as s } from "@/components/neu/Seite";
-import Heimat from "@/components/neu/Heimat";
+import Heimat, { type Halt } from "@/components/neu/Heimat";
 import h from "@/components/neu/heimat.module.css";
 import Mosaik, { type Stein } from "@/components/neu/Motive";
 import Reihen from "@/components/neu/Reihen";
@@ -57,7 +57,13 @@ const ABLAUF: [string, string, string][] = [
   ["Bleiben", "", "Wir entwickeln weiter. Updates sind in jedem Tarif enthalten."],
 ];
 const FAKTEN: [string, string][] = [["Produkt", "Stundello"], ["Anbieter", "Forma SI"], ["Gründer", "Stefan Dirnberger"], ["Erfahrung", "seit 2018 in Web und Software"], ["Sitz", "Bayern"], ["Für wen", "Reinigungsfirmen und Betriebe mit wechselnden Einsatzorten"], ["Hosting", "Frankfurt, Deutschland"]];
-const BAND: [string, string, "bayern" | "frankfurt"][] = [["Bayern", "Sitz und Team", "bayern"], ["Seit 2018", "Web und Software", "bayern"], ["Frankfurt", "Daten in Deutschland", "frankfurt"], ["Inhabergeführt", "Entwicklung und Betreuung", "bayern"]];
+const HALTE: Halt[] = [
+  { art: "bayern", wort: "Bayern", dazu: "Sitz und Team" },
+  { art: "dach", wort: "DACH-Raum", dazu: "Deutschland, Österreich und die Schweiz sind unser Einzugsgebiet" },
+  { art: "frankfurt", wort: "Frankfurt", dazu: "Hier liegen deine Daten" },
+  { art: "zahl", wort: "2018", dazu: "Seitdem bauen wir Websites und Software" },
+  { art: "marke", wort: "Stundello", dazu: "Inhabergeführt, Entwicklung und Betreuung aus einer Hand" },
+];
 const LEUTE = [
   { vor: "Stefan", nach: "Dirnberger", rolle: "Gründer und Inhaber,", dazu: "Konzeption und Produktentwicklung", bild: "/images/gesicht-stefan.webp" },
   { vor: "Ramon", nach: "Dehner", rolle: "Leitung Kundenbetreuung", dazu: "und technischer Support", bild: "/images/gesicht-ramon.webp" },
@@ -67,7 +73,7 @@ export default function UnternehmenPage() {
   return (
     <Seite ld={jsonLd}>
       <Kopf h1="Das Unternehmen hinter Stundello." grau="Aus Bayern." satz="Stundello ist die Software für Schichtplanung, Zeiterfassung und Kontrolle in der Gebäudereinigung. Entwickelt und betreut von einem festen Team in Bayern, mit einem persönlichen Ansprechpartner für deinen Betrieb." tasten={[["/kontakt", "Mit uns sprechen"], ["#team", "Das Team"]]}>
-        <Heimat worte={BAND} />
+        <Heimat halte={HALTE} />
       </Kopf>
       <Teil h="Wie wir arbeiten." hell="Vier Grundsätze." grau><Mosaik steine={GRUND} /></Teil>
       <Teil id="team">

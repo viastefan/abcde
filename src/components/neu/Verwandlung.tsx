@@ -50,6 +50,10 @@ const klemm = (x: number) => Math.max(0, Math.min(1, x));
 const mix = (a: number, b: number, x: number) => a + (b - a) * x;
 /** Weicher Verlauf von a nach b. */
 const weich = (a: number, b: number, x: number) => { const y = klemm((x - a) / (b - a)); return y * y * y * (y * (y * 6 - 15) + 10); };
+/** Flachere Kurve für die Verwandlung: in der Mitte nie viel schneller als an den Enden (Stefan, 31.12.2026: „ein bisschen zu schnell und hektisch, smoother curve“). */
+const sanft = (a: number, b: number, x: number) => 0.5 - 0.5 * Math.cos(Math.PI * klemm((x - a) / (b - a)));
+/** Höchstens so viel der Verwandlung je Sekunde, auch wenn jemand kräftig scrollt. */
+const TEMPO = 0.92;
 
 export default function Verwandlung({ children, aria, app, locale, titel, geraete }: { children: ReactNode; aria: string; app: AppTexte; locale: string; titel: [string, string]; geraete: [string, string] }) {
   preload(KLEIN, { as: "image", fetchPriority: "high" }); // schon mit dem HTML, damit die Bilder im Fallen klar werden
@@ -74,11 +78,12 @@ export default function Verwandlung({ children, aria, app, locale, titel, geraet
     let aus = false, da = false, sichtbar = true, spielt: boolean | null = null, bild = 0, vorher = 0, zeit = 0, fort = -1, klein = false, offen = false, ton = -1;
     let eile = 0, letzte = 0; // Geschwindigkeit, mit der das Bild dem Scrollen nachläuft
     let drin = 0, selbst = 0; // seit wann die Maus über den Tropfen ist; bis wann sie von selbst zusammenlaufen
+    const mitte0 = { x: 0, y: 0, r: 1 }; // Mitte und Radius des ersten Tropfens in der Verwandlung
     const herz = { x: 0, y: 0, an: false }; // Mitte des gemeinsamen Tropfens, folgt der Maus träge
     let guete = 1, langsam = 0; // wird das Bild zäh, malt die Fläche gröber
     let los = 0.05, seit = 0; // wann sie zu fallen beginnen (sofort, noch als blaues Wasser); seit wann die Bilder da sind, sie werden darin klar
     const maus = { x: -1e4, y: -1e4 };
-    const m = { b: 1, h: 1, kx: 0, ky: 0, r: 200, tx: 0, ty: 0, tb: 1, th: 1, fb: 1, ecke: 28 };
+    const m = { b: 1, h: 1, kx: 0, ky: 0, r: 200, tx: 0, ty: 0, tb: 1, th: 1, fb: 1, ecke: 28, fx: 0, fy: 0, fw: 1, fh: 1 };
     /** Je Tropfen: welches Bild in der Mitte steht und wann die Wand weiterzieht, wie weit er im gemeinsamen Tropfen ist (z, vz), dazu Ausweichen und Schwingen mit Trägheit. */
     const tr = TROPFEN.map((_, i) => ({ nr: 0, w: 0, wann: 3 + i * 1.5, ax: 0, ay: 0, vx: 0, vy: 0, q: 0, vq: 0, z: 0, vz: 0, x: 0, y: 0, r: 0 }));
     /** Wo der Tropfen auf der Bilderwand steht: gleitet auf kürzestem Weg vom einen Bild zum nächsten und treibt immer ein wenig. */
@@ -96,7 +101,7 @@ export default function Verwandlung({ children, aria, app, locale, titel, geraet
       const w0 = (klein ? S : W).getBoundingClientRect(), k = kugel.getBoundingClientRect();
       m.r = k.width / 2; m.kx = k.left - w0.left + m.r; m.ky = k.top - w0.top + m.r;
       m.tb = T.offsetWidth; m.th = T.offsetHeight; m.tx = T.offsetLeft + m.tb / 2; m.ty = T.offsetTop + m.th / 2;
-      m.fb = klein ? H.offsetWidth : A.offsetWidth; spielt = null;
+      m.fb = klein ? H.offsetWidth : A.offsetWidth; spielt = null; m.fx = F.offsetLeft; m.fy = F.offsetTop; m.fw = F.offsetWidth; m.fh = F.offsetHeight;
       m.ecke = parseFloat(getComputedStyle(T).borderTopLeftRadius) || 0;
       // So scharf wie der Bildschirm, höchstens rund 4 Mio. Bildpunkte, damit es auf großen Schirmen flüssig bleibt.
       const d = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt(4.2e6 / (m.b * m.h))) * guete;
@@ -109,7 +114,7 @@ export default function Verwandlung({ children, aria, app, locale, titel, geraet
       const strecke = W.offsetHeight - B.offsetHeight;
       const p = strecke > 0 ? klemm(-W.getBoundingClientRect().top / strecke) : 0;
       // Rechner: kurze Strecke, jeder Wisch bewegt sofort etwas. Kurz vor dem Ende steht das Fenster offen und läuft gleich mit der Seite weiter, kein Stillstand mehr.
-      return ruhig.matches ? (p < 0.3 ? 0 : 1) : klemm(p / 0.94);
+      return ruhig.matches ? (p < 0.3 ? 0 : 1) : klemm(p / 0.96);
     };
 
     /** Alle Tropfen für diesen Augenblick. v: wie weit gescrollt ist (nur Rechner), hx/hy: dort treffen sie sich, auf/hoch: wie weit der erste schon Behälter ist. */
@@ -135,14 +140,14 @@ export default function Verwandlung({ children, aria, app, locale, titel, geraet
           const zu = i ? weich(0.12, 1, z) : z; // erst klein werden, dann hinüberziehen: so bleibt der Umriss immer ein Tropfen und wird nie zur Wolke
           x = mix(x, herz.x, zu) + bogen; y = mix(y, herz.y + (i ? R * 0.1 : 0), zu) - bogen * 0.6; r = mix(r, i ? R * 0.09 : R * (klein ? 0.72 : 0.7), i ? weich(0, 0.5, z) : z);
         }
-        if (i && v > 0) { const g = weich(0.008 * i, 0.32 + 0.01 * i, v), bogen = Math.sin(Math.PI * g) * R * (i % 2 ? -0.2 : 0.2); x = mix(x, hx, g) + bogen; y = mix(y, hy, g) - bogen * 0.4; r = mix(r, R * 0.2, g); }
-        if (!i && v > 0) { const g = weich(0, 0.42, v); x = mix(x, hx, g); y = mix(y, hy, g); r = kern = mix(r, R * 0.62, g); }
+        if (i && v > 0) { const g = sanft(0.006 * i, 0.4 + 0.012 * i, v), bogen = Math.sin(Math.PI * g) * R * (i % 2 ? -0.07 : 0.07); x = mix(x, hx, g) + bogen; y = mix(y, hy, g) - bogen * 0.4; r = mix(r, R * 0.2, g); }
+        if (!i && v > 0) { const g = sanft(0, 0.36, v); x = mix(x, hx, g); y = mix(y, hy, g); r = kern = mix(r, R * 0.62, g); mitte0.x = x; mitte0.y = y; mitte0.r = kern; }
         o.x = x; o.y = y - rest * (y + r * 1.3); o.r = r;
-        const rund = i ? 1 - z * 0.7 : (1 - weich(0.05, 0.4, v)) * (1 - z * 0.6), f = a.form, ort = blickort(a, i);
-        stand.push({ x: o.x, y: o.y, r, phase: ph, form: [mix(1, f[0], rund), mix(1, f[1], rund), f[2] * rund + 0.07 * Math.sin(zeit * 0.4 + ph) * rund, f[3] * (i ? 1 : 1 - weich(0.05, 0.4, v)) * (i ? 1 : 1 - 0.12 * z)], unruhe: (a.unruhe + 0.012 * Math.sin(Math.PI * z) + Math.min(0.05, Math.abs(o.q) * 0.2)) * (i ? 1 : 1 - weich(0.05, 0.4, v)),
+        const rund = i ? 1 - z * 0.7 : (1 - sanft(0.02, 0.3, v)) * (1 - z * 0.6), f = a.form, ort = blickort(a, i);
+        stand.push({ x: o.x, y: o.y, r, phase: ph, form: [mix(1, f[0], rund), mix(1, f[1], rund), f[2] * rund + 0.07 * Math.sin(zeit * 0.4 + ph) * rund, f[3] * (i ? 1 : 1 - sanft(0.02, 0.3, v)) * (i ? 1 : 1 - 0.12 * z)], unruhe: (a.unruhe + 0.012 * Math.sin(Math.PI * z) + Math.min(0.05, Math.abs(o.q) * 0.2)) * (i ? 1 : 1 - sanft(0, 0.28, v)),
           sx: sx * (1 + o.q), sy: sy * (1 - o.q), anteil: a.bilder ? klar : 0, wx: ort[0], wy: ort[1], felder: 0.52 + 0.28 * p[2] - (i ? 0 : 0.13 * z), handschuh: a.bilder?.includes(ROSA) });
       });
-      glas!.malen(stand, m.b, m.h, 8 + zeit, R * (klein ? 0.078 : 0.07), [mix(kern, m.tb / 2, auf), mix(kern, m.th / 2, hoch), mix(Math.min(kern, mix(kern, m.th / 2, hoch)), m.ecke, weich(0, 1, auf)), weich(0, 0.35, auf)], weich(0.04, 0.34, v));
+      glas!.malen(stand, m.b, m.h, 8 + zeit, R * (klein ? 0.078 : 0.07), [mix(kern, m.tb / 2, auf), mix(kern, m.th / 2, hoch), mix(Math.min(kern, mix(kern, m.th / 2, hoch)), m.ecke, sanft(0, 1, auf)), sanft(0, 0.24, auf)], sanft(0.1, 0.46, v));
     };
     /** Bilder ziehen weiter, der Maus entgegen, zusammenlaufen, nachschwingen. */
     const leben = (dt: number) => {
@@ -184,25 +189,30 @@ export default function Verwandlung({ children, aria, app, locale, titel, geraet
     const zeichnen = (v: number) => {
       if (klein) { zeichnenHandy(v); return; }
       F.style.filter = "";
-      // Eine einzige weiche Bewegung: zusammenfließen, flach werden, sich öffnen. Die Höhe folgt der Breite einen Hauch später.
-      const auf = weich(0.16, 0.7, v), hoch = weich(0.2, 0.76, v), a = TROPFEN[0].r, g = weich(0, 0.52, v);
+      // Eine einzige ruhige Bewegung, wie wenn am iPhone eine App aufgeht: Die Tropfen fließen zusammen, der große wächst zum Behälter und das Fenster wächst darin mit. Nichts zieht der Reihe nach ein, alles läuft auf derselben Kurve.
+      const auf = sanft(0.12, 0.9, v), hoch = sanft(0.16, 0.95, v), a = TROPFEN[0].r, g = sanft(0, 0.8, v);
       const x = mix(m.kx + a[0] * m.r * 0.4, m.tx, g), y = mix(m.ky, m.ty, g);
-      K.style.opacity = String(1 - weich(0.02, 0.24, v)); // der Text ist weg, bevor die Tropfen hinter ihn wandern
-      grund(weich(0.02, 0.42, v));
-      const vorn = weich(0.44, 0.86, v); // das Fenster liegt schon da und wird nur klar
-      F.style.opacity = String(vorn); F.style.transform = vorn < 1 ? `translate3d(0,${(1 - vorn) * 18}px,0) scale(${mix(0.982, 1, vorn)})` : "";
+      K.style.opacity = String(1 - sanft(0.01, 0.22, v)); // der Text ist weg, bevor die Tropfen hinter ihn wandern
+      grund(sanft(0, 0.6, v));
       // Steht das Fenster groß da, lässt es sich anklicken und die Vorführung läuft; vorher ist es für Maus und Tastatur nicht da.
-      const soll = v > 0.86 && sichtbar;
+      const soll = v > 0.9 && sichtbar;
       if (soll !== spielt) {
         spielt = soll; const tisch = soll && F.dataset.ansicht !== "handy"; F.toggleAttribute("data-an", soll); A.inert = !tisch; if (wahl.current) wahl.current.inert = !soll; A.dispatchEvent(new CustomEvent("neu-an", { detail: tisch })); if (!soll) A.dispatchEvent(new CustomEvent("neu-wahl", { detail: 0 }));
       }
-      // Der Behälter liegt genau über der gemalten weißen Fläche: seine Farbe zieht erst ein, wenn die Form steht, danach geht die Fläche weg. So flackert nichts.
-      const klar = ruhig.matches ? Number(v >= 1) : weich(0.7, 0.93, v), fertig = klar >= 1;
-      T.style.opacity = String(klar); cv.style.opacity = fertig ? "0" : "";
-      const to = weich(0.36, 0.74, v); U.style.opacity = String(to); U.style.transform = `translate3d(0,${(1 - to) * 16}px,0)`;
-      if (fertig || !glas) return;
-      if (v > 0.03) los = Math.min(los, zeit - 9); // wer schon scrollt, wartet nicht auf den Fall
-      malen(v, x, y, auf, hoch);
+      const to = sanft(0.5, 0.96, v); U.style.opacity = String(to); U.style.transform = `translate3d(0,${(1 - to) * 22}px,0)`;
+      const fertig = ruhig.matches || !glas ? v >= 1 || !glas : v >= 1;
+      if (!fertig && glas) { if (v > 0.03) los = Math.min(los, zeit - 9); malen(v, x, y, auf, hoch); } // wer schon scrollt, wartet nicht auf den Fall
+      // Behälter und Fenster liegen genau in der gemalten Form: gleiche Mitte, gleiche Größe, gleiche Ecken.
+      const klar = ruhig.matches ? Number(v >= 1) : sanft(0.2, 0.44, v), hell = ruhig.matches ? klar : sanft(0.27, 0.56, v);
+      T.style.opacity = String(klar); F.style.opacity = String(hell); cv.style.opacity = fertig ? "0" : "";
+      if (fertig || !glas || ruhig.matches) { T.style.clipPath = F.style.clipPath = F.style.transform = ""; return; }
+      const r = mitte0.r, hb = mix(r, m.tb / 2, auf), hh = mix(r, m.th / 2, hoch), e = mix(Math.min(r, hh), m.ecke, sanft(0, 1, auf)), s = mix(0.72, 1, auf), cx = m.fx + m.fw / 2, cy = m.fy + m.fh / 2, dx = mitte0.x - m.tx, dy = mitte0.y - m.ty;
+      const form = (l: number, o: number, b: number, h: number, k: number) => `inset(${((mitte0.y - hh - o) / k).toFixed(2)}px ${((l + b - mitte0.x - hb) / k).toFixed(2)}px ${((o + h - mitte0.y - hh) / k).toFixed(2)}px ${((mitte0.x - hb - l) / k).toFixed(2)}px round ${(e / k).toFixed(2)}px)`;
+      T.style.clipPath = form(m.tx - m.tb / 2, m.ty - m.th / 2, m.tb, m.th, 1);
+      // Das Fenster wächst um seine Mitte und wandert mit der Form; der Ausschnitt wird deshalb in sein eigenes Maß umgerechnet.
+      const l = cx + dx - (m.fw / 2) * s, o = cy + dy - (m.fh / 2) * s;
+      F.style.transform = `translate3d(${dx.toFixed(2)}px,${dy.toFixed(2)}px,0) scale(${s.toFixed(4)})`;
+      F.style.clipPath = hell > 0 ? form(l, o, m.fw * s, m.fh * s, s) : "";
     };
 
     const lauf = (jetzt: number) => {
@@ -210,7 +220,7 @@ export default function Verwandlung({ children, aria, app, locale, titel, geraet
       vorher = jetzt; zeit += dt;
       // Dem Scrollen mit Trägheit nach: weich los, weich ins Ziel, ohne Überschwingen (gedämpfte Feder in festen kleinen Schritten).
       const p = stand();
-      for (let z = dt; z > 0; z -= 1 / 240) { const h = Math.min(z, 1 / 240), w = klein ? 11 : 15; eile += ((p - fort) * w * w - 2 * w * eile) * h; fort += eile * h; }
+      for (let z = dt; z > 0; z -= 1 / 240) { const h = Math.min(z, 1 / 240), w = klein ? 8 : 8.5; eile = Math.max(-TEMPO, Math.min(TEMPO, eile + ((p - fort) * w * w - 2 * w * eile) * h)); fort += eile * h; }
       if (Math.abs(p - fort) < 0.0004 && Math.abs(eile) < 0.002) { fort = p; eile = 0; }
       fort = klemm(fort);
       // Erst wenn es wirklich zäh ist (unter rund 21 Bilder je Sekunde), etwas gröber malen. 30 je Sekunde sind kein Zeichen dafür: so taktet das iPhone im Stromsparmodus immer (Stefan, 31.12.2026: „voll unscharf“).

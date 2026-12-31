@@ -77,6 +77,17 @@ export function neustartFuer(
   if (!neustartOffen(now) || company?.tarif === "ultra" || company?.ultraJemals || company?.ultraRabattProzent) return 0;
   return NEUSTART.prozent;
 }
+/**
+ * Start-Gutschein (Stefan, 31.12.2026): 10 % auf die ersten 3 Monate, freigewischt auf /reinigung (QR-Code) und als Code an der Kasse.
+ * Für Plus und Ultra bei monatlicher Zahlung, einmal je Firma und nur beim ersten Abo. Jährlich gelten statt dessen die 2 Monate gratis.
+ * Weg: /gutschein/GLASKLAR merkt ihn sich im Browser, beim Anlegen der Firma steht er an der Firma (`company.gutschein`), an der Kasse zieht Stripe ihn von selbst ab (lib/billing.ts).
+ */
+export const START_GUTSCHEIN = { code: "GLASKLAR", prozent: 10, monate: 3 } as const;
+export const istStartGutschein = (code: unknown): boolean => typeof code === "string" && code.trim().toUpperCase() === START_GUTSCHEIN.code;
+/** Prozent, die dieser Firma beim ersten monatlichen Abo zustehen. */
+export function startRabattFuer(company: { gutschein?: { code: string; eingeloest?: string }; billing?: { subscriptionId?: string } } | null | undefined): number {
+  return istStartGutschein(company?.gutschein?.code) && !company?.gutschein?.eingeloest && !company?.billing?.subscriptionId ? START_GUTSCHEIN.prozent : 0;
+}
 export type TarifId = "free" | "team" | "ultra";
 
 export interface TarifDef {

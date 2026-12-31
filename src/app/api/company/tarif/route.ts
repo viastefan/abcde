@@ -8,7 +8,8 @@ import { adminCompanyOf, companyMembers, companyOfOwner, saveCompanyTarif } from
 import type { StoredUser } from "@/lib/types";
 import { currentUser } from "@/lib/session";
 import { garantieAktiv, garantieStarten } from "@/lib/garantie";
-import { abrechenbareMitarbeiter, GARANTIE_EUR, GARANTIE_MONATE, monatspreis, TARIFE, tarifIdOf, type TarifId } from "@/lib/tarif";
+import { gutscheinAnFirma } from "@/lib/gutschein";
+import { abrechenbareMitarbeiter, GARANTIE_EUR, GARANTIE_MONATE, monatspreis, START_GUTSCHEIN, startRabattFuer, TARIFE, tarifIdOf, type TarifId } from "@/lib/tarif";
 
 /**
  * Tarif-Wechsel (nur Inhaber): Free ↔ Team ↔ Ultra. Er gilt für die ganze
@@ -46,6 +47,8 @@ export async function GET() {
     buchbar: billingOn() || Boolean(user.demo) || tarifFrei(user.email),
     abo: company.billing?.subscriptionId ? { status: company.billing.status, interval: company.billing.interval, endsAt: company.billing.endsAt } : null,
     garantie: { aktiv: garantieAktiv(company), bis: company.garantie?.bis ?? null, preis: GARANTIE_EUR, monate: GARANTIE_MONATE },
+    // Gemerkter Start-Gutschein: gilt für das erste Abo bei monatlicher Zahlung.
+    gutschein: startRabattFuer(user.demo ? company : await gutscheinAnFirma(company, me)) ? { ...START_GUTSCHEIN } : null,
     preise: {
       free: 0,
       team: monatspreis("team", mitarbeiter),
@@ -85,7 +88,7 @@ export async function PATCH(req: Request) {
           return NextResponse.json({ ok: true, tarif: vorher, endet: true });
         }
       } else {
-        const r = await bookPlan(company, ziel, body.interval === "year" ? "year" : "month", me!.email, appBaseUrl(), body.garantie === true);
+        const r = await bookPlan(await gutscheinAnFirma(company, me), ziel, body.interval === "year" ? "year" : "month", me!.email, appBaseUrl(), body.garantie === true);
         if (r.url) return NextResponse.json({ ok: true, url: r.url });
         return NextResponse.json({ ok: true, tarif: ziel });
       }

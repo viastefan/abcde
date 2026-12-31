@@ -1,5 +1,6 @@
 import { randomUUID } from "crypto";
 import { findUser, saveUser } from "@/lib/auth";
+import { gemerkterGutschein } from "@/lib/gutschein";
 import type { OAuthProvider } from "@/lib/oauth";
 import type { Source, StoredUser } from "@/lib/types";
 
@@ -8,6 +9,7 @@ export async function oauthUser(profile: { email: string; name: string; avatarUr
   const cleanEmail = profile.email.trim().toLowerCase();
   const cleanName = profile.name.trim().slice(0, 80);
   let user = await findUser(cleanEmail);
+  const gutschein = await gemerkterGutschein(user);
   if (!user) {
     user = {
       id: randomUUID(),
@@ -23,6 +25,7 @@ export async function oauthUser(profile: { email: string; name: string; avatarUr
       oauthProvider: profile.provider,
       // Herkunft des ersten Besuchs (Lead-Messung), falls mitgekommen.
       source: profile.source,
+      ...(gutschein ? { gutschein } : {}),
       createdAt: new Date().toISOString(),
     } satisfies StoredUser;
     await saveUser(user);
@@ -46,6 +49,10 @@ export async function oauthUser(profile: { email: string; name: string; avatarUr
     // Herkunft nachtragen, solange am Konto noch keine steht.
     if (profile.source && !user.source) {
       user.source = profile.source;
+      changed = true;
+    }
+    if (gutschein && !user.gutschein) {
+      user.gutschein = gutschein;
       changed = true;
     }
     if (changed) await saveUser(user);

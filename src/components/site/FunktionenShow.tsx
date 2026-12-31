@@ -3,7 +3,7 @@
 import Link from "next/link";
 import FensterLeiste from "./FensterLeiste";
 import { useEffect, useRef } from "react";
-import { MARKET_ON } from "@/lib/market-switch";
+import { MARKT_WEBSITE } from "@/lib/market-switch";
 import { useT } from "@/lib/i18n/client";
 
 /**
@@ -12,7 +12,7 @@ import { useT } from "@/lib/i18n/client";
  * schieben sich beim Scrollen übereinander; das macht der Browser selbst, am Handy läuft es also mit dem Finger.
  * Die Wörter unter der Überschrift springen direkt zur Bühne. Farben je Bühne in seiten.css (--g Grund, --t Schrift).
  */
-const ITEMS = ["plan", "zeiten", "objekte", "kontrolle", "team", "geraete", "wissen", "vertraege", "rechnungen", ...(MARKET_ON ? (["markt"] as const) : [])] as const;
+const ITEMS = ["plan", "zeiten", "objekte", "kontrolle", "team", "geraete", "wissen", "vertraege", "rechnungen", ...(MARKT_WEBSITE ? (["markt"] as const) : [])] as const;
 const FAECHER = ["objekte", "zeiten", "plan", "team", "geraete"] as const;
 
 export default function FunktionenShow() {

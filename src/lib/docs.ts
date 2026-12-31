@@ -4,7 +4,7 @@
  * navigation links, Weiter/Zurück unten. Kurze, ehrliche Texte —
  * nur, was die App wirklich kann.
  */
-import { MARKET_ON } from "./market-switch";
+import { MARKT_WEBSITE } from "./market-switch";
 import { DOCS_MEHR } from "./docs-mehr";
 
 export interface DocBlock {
@@ -536,7 +536,7 @@ const GROUPS: DocGroup[] = [
 ];
 
 /** Solange der Marktplatz aus ist, gibt es seine Anleitung nicht. */
-export const DOC_GROUPS = GROUPS.filter((g) => MARKET_ON || g.id !== "marktplatz");
+export const DOC_GROUPS = GROUPS.filter((g) => MARKT_WEBSITE || g.id !== "marktplatz");
 
 export const ALL_DOC_PAGES: (DocPage & { group: DocGroup })[] = DOC_GROUPS.flatMap(
   (group) => group.pages.map((p) => {

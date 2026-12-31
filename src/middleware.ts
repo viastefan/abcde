@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { MARKT_WEBSITE } from "@/lib/market-switch";
 import { createTokenEdge, parseTokenEdge, SESSION_TTL_SECONDS } from "@/lib/token-edge";
 
 /**
@@ -29,6 +30,8 @@ const COOKIE = "tmax_session";
 export async function middleware(req: NextRequest) {
   const res = NextResponse.next();
   const path = req.nextUrl.pathname;
+  // Marktplatz ist von der Website genommen (lib/market-switch.ts): echte Umleitung, bevor die Ladehülle erscheint.
+  if (path === "/marktplatz" && !MARKT_WEBSITE) return NextResponse.redirect(new URL("/funktionen", req.url));
 
   const token = req.cookies.get(COOKIE)?.value;
   const data = token ? await parseTokenEdge(token) : null;
@@ -79,6 +82,7 @@ export const config = {
     "/verbinden",
     "/",
     "/funktionen",
+    "/marktplatz",
     "/reinigung",
     "/vergleich",
     "/preise",

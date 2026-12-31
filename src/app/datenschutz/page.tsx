@@ -163,7 +163,7 @@ const sections: Section[] = [
   {
     title: "Cookies und Statistik",
     paragraphs: [
-      "Für deine Anmeldung setzt Stundello ein notwendiges Cookie. Ein zweites merkt sich deine Sprache, ein drittes gilt nur kurz, während du dich mit Google oder Apple anmeldest. Einstellungen wie helles oder dunkles Design, deine Antwort im Cookie-Banner und Einträge ohne Netz liegen auf deinem Gerät. Werbe-Tracker gibt es nicht.",
+      "Für deine Anmeldung setzt Stundello ein notwendiges Cookie. Ein zweites merkt sich deine Sprache, ein drittes gilt nur kurz, während du dich mit Google oder Apple anmeldest. Sicherst du dir einen Gutschein, merkt sich ein weiteres den Code für 90 Tage, damit wir ihn beim Buchen abziehen können. Einstellungen wie helles oder dunkles Design, deine Antwort im Cookie-Banner und Einträge ohne Netz liegen auf deinem Gerät. Werbe-Tracker gibt es nicht.",
       "Nur wenn du im Banner zustimmst, zählen wir anonym und ohne Cookies, wie die Website genutzt wird (Vercel Web Analytics). Du änderst das in der Fußzeile unter Cookie-Einstellungen.",
     ],
   },

@@ -1,3 +1,4 @@
+import { gemerkterGutschein } from "@/lib/gutschein";
 import { MARKET_ON } from "@/lib/market-switch";
 import { sitePrecise, startRuleOf } from "@/lib/startgate";
 import { healSites } from "@/lib/sitelink";
@@ -201,7 +202,7 @@ export async function POST(req: Request) {
       }
       const next = becomeOwner(me, now?.id || null, mode !== "leave");
       await saveUser(next);
-      const own = await createCompany(next, name);
+      const own = await createCompany(next, name, { gutschein: await gemerkterGutschein(next) });
       if (now && mode === "leave") {
         await recordAudit({ actorEmail: user.email, actorName: user.name, targetEmail: now.ownerEmail, action: "company.leave", summary: `${user.name} ist aus der Firma „${now.name}" ausgetreten. Die Zeiten bleiben dokumentiert.` });
         await notifyUser({ userEmail: now.ownerEmail, companyId: now.id, kind: "invite", title: "Mitglied ausgetreten", body: `${user.name} hat „${now.name}" verlassen. Alle Zeiten der Person bleiben im Protokoll erhalten.` });
@@ -212,7 +213,7 @@ export async function POST(req: Request) {
       return res;
     }
     const existed = await companyOfOwner(me.email);
-    let company = await createCompany(me, name);
+    let company = await createCompany(me, name, user.demo ? {} : { gutschein: await gemerkterGutschein(me) });
     // Anlege-Ablauf (Typeform-Sheet): Branche + Teamgröße gleich mit ablegen.
     const industry = cleanText(body.industry, 40);
     const teamSize = cleanText(body.teamSize, 20);

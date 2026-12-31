@@ -23,7 +23,7 @@ export default function TarifCards({ active = true, bezahlt = false }: { active?
   const [ohneFirma, setOhneFirma] = useState(false);
   const [busy, setBusy] = useState<TarifId | null>(null);
   const [note, setNote] = useState("");
-  const [bill, setBill] = useState<{ on: boolean; buchbar: boolean; team: number; abo: { endsAt?: string; interval?: string } | null } | null>(null);
+  const [bill, setBill] = useState<{ on: boolean; buchbar: boolean; team: number; abo: { endsAt?: string; interval?: string } | null; gutschein: { prozent: number; monate: number } | null } | null>(null);
   const [year, setYear] = useState(false);
   // Wunsch-Garantie: freiwillig, deshalb nie vorausgewählt.
   const [garantie, setGarantie] = useState(false);
@@ -45,7 +45,7 @@ export default function TarifCards({ active = true, bezahlt = false }: { active?
       });
     }
     const a = await fetch("/api/company/tarif", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    if (a) { setBill({ on: Boolean(a.abrechnung), buchbar: Boolean(a.buchbar), team: Number(a.mitarbeiter) || 0, abo: a.abo }); setGarBis(a.garantie?.aktiv ? a.garantie.bis : null); }
+    if (a) { setBill({ on: Boolean(a.abrechnung), buchbar: Boolean(a.buchbar), team: Number(a.mitarbeiter) || 0, abo: a.abo, gutschein: a.gutschein || null }); setGarBis(a.garantie?.aktiv ? a.garantie.bis : null); }
   }, []);
 
   useEffect(() => {
@@ -194,6 +194,7 @@ export default function TarifCards({ active = true, bezahlt = false }: { active?
                   <span>{t("tarif.neustart", { date: new Date(`${NEUSTART.bis}T12:00:00`).toLocaleDateString(locale, { day: "numeric", month: "long" }) })}</span>
                 </p>
               )}
+              {id !== "free" && !neustart && !fest && !year && bill?.gutschein && <p className="tc2-satz relative">{t("tarif.gutschein", { n: bill.gutschein.prozent, m: bill.gutschein.monate })}</p>}
               {id !== "free" && aktuell === "free" && <p className="tc2-satz relative">{t("tarif.setup")}</p>}
               <ul className="tc2-list relative">
                 {TARIFE[id].features.slice(0, 4).map((p, fi) => (

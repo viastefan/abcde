@@ -8,7 +8,7 @@ import Iphone from "@/components/site/Iphone";
 import SiteSchild from "@/components/site/SiteSchild";
 import { BRAND } from "@/lib/brand";
 import { getServerT } from "@/lib/i18n/server";
-import { MARKET_ON } from "@/lib/market-switch";
+import { MARKT_WEBSITE } from "@/lib/market-switch";
 import { signQr } from "@/lib/signs-qr";
 import { SITE_URL } from "@/lib/siteurl";
 
@@ -257,7 +257,7 @@ const jsonLd = {
 
 /** Was im Arbeitstag oben nicht vorkommt: der Akku-Sauger, dann echte Bildschirme der iPhone-App (31.12.2026) mit Überschrift und Satz. */
 const REGAL: [bild: string, h: string, p: string][] = [["", "site.fs.geraete", "site.fs.geraete.p"], ["aufgaben", "site.vid.4.tab", "site.vid.4.t"], ["freigaben", "site.nz.zeit.h", "site.film.4.text"], ["stunden", "site.vid.3.tab", "site.vid.3.t"]];
-const REST = ["wissen", "vertraege", ...(MARKET_ON ? ["markt"] : [])];
+const REST = ["wissen", "vertraege", ...(MARKT_WEBSITE ? ["markt"] : [])];
 const SPIEL = [
   { z: "geld", h: "Coins für echte Leistung", p: "Für jede Schicht, automatisch gezählt." },
   { z: "pokal", h: "Pokale & Level", p: "Meilensteine, die man sieht." },

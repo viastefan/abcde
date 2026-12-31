@@ -1,4 +1,4 @@
-import { MARKET_ON } from "./market-switch";
+import { MARKT_WEBSITE } from "./market-switch";
 
 /** Haupt-Navigation der Website — eigenes Modul ohne Abhängigkeiten,
  *  damit SiteChrome und SiteNav sie beide nutzen können, ohne sich
@@ -6,7 +6,7 @@ import { MARKET_ON } from "./market-switch";
 export const SITE_NAV = [
   { href: "/funktionen", label: "Funktionen" },
   { href: "/ki", label: "KI" },
-  ...(MARKET_ON ? ([{ href: "/marktplatz", label: "Marktplatz" }] as const) : []),
+  ...(MARKT_WEBSITE ? ([{ href: "/marktplatz", label: "Marktplatz" }] as const) : []),
   { href: "/reinigung", label: "Reinigung" },
   { href: "/preise", label: "Preise" },
   { href: "/faq", label: "Fragen" },
@@ -28,7 +28,7 @@ export const FUNKTIONEN_SUB = [
 export const KI_SUB = [
   { href: "/ki", t: "site.neu.ki.nello", d: "site.neu.ki.nello.d", ico: "zauber" },
   { href: "/konnektoren", t: "site.nav.konnektoren", d: "site.dd.konnektoren", ico: "wechsel" },
-  { href: "/marktplatz", t: "site.nav.marktplatz", d: "site.neu.ki.markt.d", ico: "objekte" },
+  ...(MARKT_WEBSITE ? ([{ href: "/marktplatz", t: "site.nav.marktplatz", d: "site.neu.ki.markt.d", ico: "objekte" }] as const) : []),
   { href: "/docs", t: "site.rs.docs", d: "site.rs.docs.d", ico: "vertrag" },
 ] as const;
 

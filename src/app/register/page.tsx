@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import MobileGate from "@/components/MobileGate";
+import { gemerkterGutschein } from "@/lib/gutschein";
 import { mobileGate } from "@/lib/mobile-gate";
 import NeuLogin from "@/components/neu/NeuLogin";
 import { isInviteToken } from "@/lib/invites";
@@ -18,7 +19,9 @@ export default async function RegisterPage({
   searchParams: Promise<{ oauth?: string; invite?: string }>;
 }) {
   const { oauth, invite } = await searchParams;
-  const gate = invite || oauth ? null : await mobileGate({});
+  const gutschein = !invite && Boolean(await gemerkterGutschein());
+  // Mit Gutschein geht es am Handy im Browser weiter: Er soll am Konto stehen, bevor die App dran ist.
+  const gate = invite || oauth || gutschein ? null : await mobileGate({});
   if (gate) return <MobileGate {...gate} />;
   return (
     <NeuLogin
@@ -26,6 +29,7 @@ export default async function RegisterPage({
       oauth={{ google: oauthEnabled("google"), apple: oauthEnabled("apple") }}
       oauthNotice={oauthNoticeFor(oauth)}
       inviteToken={isInviteToken(invite) ? invite : undefined}
+      gutschein={gutschein}
     />
   );
 }

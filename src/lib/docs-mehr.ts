@@ -3,7 +3,7 @@
  * Je Artikel ein Bild, die Antworten in Kurzform, weitere Abschnitte und Fragen dazu. docs.ts hängt alles an den
  * Artikel an, damit Suche, Markdown und Lesezeit es mitzählen. Nur, was die App wirklich kann.
  */
-import { MARKET_ON } from "./market-switch";
+import { MARKT_WEBSITE } from "./market-switch";
 
 export interface DocMehr {
   /** App-Ansicht (/screens/… oder /media/funktionen/…-h.jpg) oder Foto. */
@@ -173,7 +173,7 @@ export const DOCS_MEHR: Record<string, DocMehr> = {
     kurz: ["Plant aus Bedarf und Verfügbarkeiten.", "Mit „Nur Vorschläge“ behältst du die Freigabe.", "Bleibt etwas offen, siehst du es."],
     blocks: [
       { heading: "Das braucht ein guter Plan", list: ["Objekte mit festen Zeiten oder Bedarf, zum Beispiel montags bis freitags 6 bis 8 Uhr.", "Gepflegte Verfügbarkeiten im Team.", "Eingetragene Urlaube und Abwesenheiten."] },
-      { heading: "Wenn niemand passt", text: "Dann bleibt der Platz offen und ist im Plan markiert. Stundello bucht niemanden, der nicht kann. Du entscheidest, ob du selbst jemanden fragst" + (MARKET_ON ? " oder einen Auftrag im Marktplatz einstellst." : ".") },
+      { heading: "Wenn niemand passt", text: "Dann bleibt der Platz offen und ist im Plan markiert. Stundello bucht niemanden, der nicht kann. Du entscheidest, ob du selbst jemanden fragst" + (MARKT_WEBSITE ? " oder einen Auftrag im Marktplatz einstellst." : ".") },
     ],
     fragen: [
       { q: "Kann ich erst mit einer Woche testen?", a: "Ja. Erstell zuerst nur Vorschläge für eine Woche und sieh dir an, wie Stundello plant." },
@@ -183,14 +183,14 @@ export const DOCS_MEHR: Record<string, DocMehr> = {
   "ausfall-ersatz": {
     bild: "/photos/schicht-start-polo.webp",
     bildText: "Der Ersatz bekommt den Einsatz direkt aufs Handy.",
-    kurz: ["Krank melden geht direkt in der Schicht.", "Ersatz kommt aus dem eigenen Team.", MARKET_ON ? "Findet sich niemand, kannst du die Reinigung als Auftrag vergeben." : "Findet sich niemand, siehst du den offenen Einsatz sofort."],
+    kurz: ["Krank melden geht direkt in der Schicht.", "Ersatz kommt aus dem eigenen Team.", MARKT_WEBSITE ? "Findet sich niemand, kannst du die Reinigung als Auftrag vergeben." : "Findet sich niemand, siehst du den offenen Einsatz sofort."],
     blocks: [
       { heading: "Nach welchen Kriterien gesucht wird", list: ["Hat die Person an dem Tag Zeit und keinen anderen Einsatz?", "Passen die Kenntnisse der Person zum Objekt?", "Passt der Einsatz zum Pensum der Person?"] },
       { heading: "Was der Ersatz bekommt", text: "Ort, Zeit, Aufgaben und die Hinweise zum Objekt, zum Beispiel, wo der Schlüssel liegt. Es ist also kein Anruf mehr nötig, um den Einsatz zu erklären." },
     ],
     fragen: [
       { q: "Muss ich dem Ersatz vorher zustimmen?", a: "Das stellst du ein. Mit „Vorschlagen“ wartet Stundello auf dein Ja, mit „Automatisch“ wird direkt eingeteilt. Automatisch gehört zu Ultra." },
-      { q: "Und wenn niemand aus dem Team kann?", a: "Dann bleibt der Einsatz offen und du siehst ihn sofort." + (MARKET_ON ? " Du kannst die Reinigung dann auch als einzelnen Auftrag im Marktplatz vergeben." : "") },
+      { q: "Und wenn niemand aus dem Team kann?", a: "Dann bleibt der Einsatz offen und du siehst ihn sofort." + (MARKT_WEBSITE ? " Du kannst die Reinigung dann auch als einzelnen Auftrag im Marktplatz vergeben." : "") },
     ],
   },
   "marktplatz-auftraege": {

@@ -33,7 +33,7 @@ export default async function NeuKarten() {
     </>],
     k3: ["/konnektoren", <>
       <div className={s.gespraech}>
-        <header>{KI.map(([id, f], i) => <i key={id} data-an={!i || undefined} style={{ "--f": f } as CSSProperties}><BrandLogo id={id} size={20} /></i>)}<span><SFlach />Stundello<u /></span></header>
+        <header>{KI.map(([id, f], i) => <i key={id} data-an={!i || undefined} style={{ "--f": f, "--n": i } as CSSProperties}><BrandLogo id={id} size={20} /></i>)}<span><SFlach />Stundello<u /></span></header>
         <p>{t("site.bt.a.q")}</p>
         <div className={s.karteAntwort}>
           <span><SFlach /><b>Stundello</b><small>{t("site.hb.plan")}</small><Haken /></span>

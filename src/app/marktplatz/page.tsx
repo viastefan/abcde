@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
-import { MARKET_ON } from "@/lib/market-switch";
+import { MARKT_WEBSITE } from "@/lib/market-switch";
 import { redirect } from "next/navigation";
 import { getServerT } from "@/lib/i18n/server";
 import { Fragen, Kopf, Mehr, Seite, Teil, seite as s } from "@/components/neu/Seite";
@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * Marktplatz im neuen Stil (Stefan, 31.12.2026): die vier Schritte als Film (keine klebende Kamerafahrt mehr, das Scrollen bleibt frei), eine Ansicht zum Anklicken, beide Seiten nebeneinander, Team, Fragen.
  */
 export default async function MarktplatzPage() {
-  if (!MARKET_ON) redirect("/funktionen");
+  if (!MARKT_WEBSITE) redirect("/funktionen");
   const { t } = await getServerT();
   const fragen = [1, 2, 3, 4, 5].map((n) => [t(`site.mp.q${n}`), t(`site.mp.a${n}`)] as [string, string]);
   /* eslint-disable @next/next/no-img-element */

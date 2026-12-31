@@ -1,10 +1,12 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import Gleiter from "@/components/site/Gleiter";
 import { prefersReducedMotion, useInView } from "@/components/site/useInView";
 import { useT } from "@/lib/i18n/client";
+import { PREIS_INFO } from "@/lib/preis-info-texte";
 import { PREIS_TX, type PreisSprache } from "@/lib/preis-texte";
 import { JAHR_BEZAHLTE_MONATE, STAFFEL_AB, TARIFE, einstieg, euro, jahresProMonat, monatspreis, proKopf, type TarifId } from "@/lib/tarif";
 import { gesicht } from "./Gesichter";
@@ -16,6 +18,8 @@ import s from "./preise.module.css";
 /**
  * Preise im neuen Stil (Stefan, 31.12.2026): drei Karten, die ganz in ihrer Farbe stehen (Free hell, Plus flach blau ohne Verlauf, Ultra mit lebendigem Grund), darin ein eigenes Feld mit den Merkmalen; die Ziffern rollen beim Wechsel. Darunter der Rechner auf ruhigem Grau: oben Zahl, Regler und Summen, darunter die Leute. Alle Zahlen aus lib/tarif.ts.
  */
+/** Das Fenster lädt erst beim Öffnen. */
+const PreisInfo = dynamic(() => import("./PreisInfo"), { ssr: false });
 const MAX = 120;
 const FOLGE: TarifId[] = ["free", "team", "ultra"];
 
@@ -25,7 +29,8 @@ export const Marke = () => <i data-marke aria-hidden><svg viewBox="0 0 12 12" fi
 export default function Preise() {
   const { t, lang } = useT();
   const tx = (k: string, v: Record<string, string | number> = {}) => Object.entries(v).reduce((a, [b, c]) => a.split(`{${b}}`).join(String(c)), PREIS_TX[k]?.[lang as PreisSprache] ?? PREIS_TX[k].de);
-  const [n, setN] = useState(15), [jahr, setJahr] = useState(false);
+  const [n, setN] = useState(15), [jahr, setJahr] = useState(false), [info, setInfo] = useState<"team" | "ultra" | null>(null);
+  const ix = PREIS_INFO[lang as PreisSprache] ?? PREIS_INFO.de;
   // Deutsch direkt aus lib/tarif.ts (dort gepflegt), andere Sprachen aus dem Wörterbuch.
   const merkmale = (id: TarifId) => {
     if (lang === "de") return TARIFE[id].features;
@@ -54,14 +59,18 @@ export default function Preise() {
               <div className={s.feld}>
                 <h3>{TARIFE[id].name}</h3>
                 <p className={s.satz}>{lang === "de" ? TARIFE[id].claim : t(`site.tarif.${id}.claim`)}</p>
-                <p className={s.preis}><Ziffern wert={id === "free" ? "0 €" : euro(kopf(id))} /><span>{id === "free" ? tx("frei") : `${tx("pro")}${jahr ? `, ${tx("jahrHin")}` : ""}`}</span></p>
+                <p className={s.preis}><Ziffern wert={id === "free" ? "0 €" : euro(kopf(id))} /><span>{id === "free" ? tx("frei") : `${tx("pro")}${jahr ? `, ${tx("jahrHin")}` : ""}`}</span>{id !== "free" && <span key={String(jahr)} className={s.kuendbar}><Marke />{jahr ? ix.jahrKuendbar : ix.monatlichKuendbar}</span>}</p>
+                <div className={s.tasten}>
                 <Link prefetch={false} href={id === "free" ? "/register?von=preise" : `/register?von=preise&tarif=${id}`}>{id === "free" ? tx("start") : tx("waehle", { n: TARIFE[id].name })}</Link>
+                  {id !== "free" && <button type="button" onClick={() => setInfo(id)} aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden><circle cx="12" cy="12" r="9" /><path d="M12 11.2v5M12 7.7v.1" /></svg>{ix.auf}</button>}
+                </div>
               </div>
               <ul>{merkmale(id).map((m, i) => <li key={m} style={{ "--i": i } as CSSProperties}><Marke /><span>{m}</span></li>)}</ul>
             </article>
           ))}
         </div>
         <p className={s.netto}>{tx("netto")}</p>
+        {info && <PreisInfo start={info} n={n} jahr={jahr} lang={lang as PreisSprache} zu={() => setInfo(null)} />}
       </section>
 
       <section className={g.teil}>

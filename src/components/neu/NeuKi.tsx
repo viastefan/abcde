@@ -159,6 +159,15 @@ function Tag() {
   );
 }
 
+const ANTWORTET: Record<string, [string, string]> = { de: ["Schaut in deinen Plan", "Lena kann morgen ab 6 Uhr"], en: ["Checking your schedule", "Lena is free from 6 tomorrow"], ru: ["Смотрит ваш план", "Лена может завтра с 6"], pl: ["Sprawdza Twój plan", "Lena może jutro od 6"] };
+/** Die gewünschte KI antwortet: Eine nach der anderen wird verbunden, schaut in den Plan und gibt dieselbe Antwort (Stefan, 31.12.2026: „dass die Antwort auch aus der gewünschten Konnektor-KI kommen kann“). */
+function Anbieter() {
+  const { lang } = useT(), w = ANTWORTET[lang] ?? ANTWORTET.de;
+  const [z, setZ] = useState(1), [ref, da] = useSicht<HTMLDivElement>(0.4), n = Math.floor(z / 2) % KIS.length;
+  useEffect(() => { if (!da || ruhig()) return; const id = window.setTimeout(() => setZ((x) => x + 1), z % 2 ? 2600 : 1500); return () => window.clearTimeout(id); }, [da, z]);
+  return <div ref={ref} className={s.blatt}>{KIS.map((k, i) => <div key={k[0]} className={s.anbieter} data-an={i === n || undefined}><Logo ki={k} /><span><b>{BRAND_NAME[k[0]]}</b><small>{i === n && <em key={z}>{w[z % 2]}</em>}</small></span><u><i /></u></div>)}</div>;
+}
+
 /** Zu jeder Rolle ihr Nello: Büro im Anzug, Team mit Schürze, Kundschaft mit Hut. Er steht hinter den zwei Karten und schaut darüber. */
 const ROLLE: Record<string, Wer> = { b1: "anzug", b2: "schuerze", b3: "hut" };
 
@@ -182,7 +191,7 @@ function Rollen({ bild }: { bild: KiBilder }) {
     ["b2", kachel(t("site.kr.b2.a.t"), t("site.schutz.s1p"), bild.schicht),
       kachel(t("site.schutz.s2t"), t("site.schutz.s2p"), <div className={s.blatt}><div className={s.person}><Gesichter wer={["Lena"]} size={36} /><span><b>Lena Beispiel</b><small>Praxis Dr. Sommer</small></span></div><div className={s.liste}>{[["06:02", "start"], ["09:30", "pause"], ["14:02", "ende"]].map(([z, k]) => <span key={z}><time>{z}</time>{t(`site.schutz.g.${k}`)}<Haken /></span>)}</div></div>)],
     ["b3", kachel(t("site.av2.s3.t"), t("site.av2.s3.p"), bild.frage),
-      kachel(t("site.av2.s2.t"), t("site.av2.s2.p"), <div className={s.blatt}>{KIS.map((k, i) => <div key={k[0]} className={s.anbieter} data-an={!i || undefined}><Logo ki={k} /><b>{BRAND_NAME[k[0]]}</b><u><i /></u></div>)}</div>)],
+      kachel(t("site.av2.s2.t"), t("site.av2.s2.p"), <Anbieter />)],
   ];
   return (
     <section className={s.teil}>
