@@ -55,8 +55,9 @@ void main(){
   // Die Seitenwand hat kein eigenes Bild: dort zog sich die Randfarbe zu Streifen (Stefan, 31.12.2026, 21:42). Dreht sie sich nach vorn, läuft der Stoff mit der Tiefe nach innen weiter.
   float wand = arm > .5 ? 0. : smoothstep(.04, .34, n.z - o.z)*(1. - smoothstep(.45, .85, o.z));
   if (wand > 0.) {
-    vec2 weg = -N0.xy*vec2(1., -1.)/max(length(N0.xy), .001); vec4 c2 = vec4(0.); vec2 gx = (dFdx(bild) + dFdx(tiefe)*weg)/mass, gy = (dFdy(bild) + dFdy(tiefe)*weg)/mass, ort = uv;
-    for (int i = 0; i < 3; i++) if (c2.a < .9) { ort = uv + weg*(16. + 26.*float(i) + tiefe*1.05); c2 = textureGrad(stoff, ort/mass, gx, gy); }
+    vec2 weg = -N0.xy*vec2(1., -1.)/max(length(N0.xy), .001); vec4 c2 = vec4(0.); float hinein = 78.*(1. - exp(-tiefe/62.)); // höchstens 78 Punkte weit, sonst holt die Seite Kragen und Tasche von vorn
+    vec2 gx = (dFdx(bild) + dFdx(hinein)*weg)/mass, gy = (dFdy(bild) + dFdy(hinein)*weg)/mass, ort = uv;
+    for (int i = 0; i < 3; i++) if (c2.a < .9) { ort = uv + weg*(14. + 26.*float(i) + hinein); c2 = textureGrad(stoff, ort/mass, gx, gy); }
     if (blick.w > 1.5) for (int i = 0; i < 2; i++) { // die Augen gehören nach vorn, nie ein zweites Mal auf die Seite
       vec2 d = abs(ort - (i == 0 ? augen.xy : augen.zw)); float w = (1. - smoothstep(lid.x + 8., lid.x + 34., d.x))*(1. - smoothstep(lid.y + 8., lid.y + 34., d.y));
       if (w > 0.) c2 = mix(c2, textureGrad(stoff, (ort - vec2(0., lid.y*2. + 46.))/mass, gx, gy), w);
