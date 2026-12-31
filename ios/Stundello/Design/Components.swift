@@ -1136,33 +1136,18 @@ struct PageTitleText: View {
     }
 }
 
-/// Welcher Tarif gerade läuft. Ultra trägt Himmelblau: ein weicher Verlauf, über den in Ruhe ein Lichtstreif zieht (Stefan, 26.12.2026,
-/// 23:50: „die Tags geiler, Gradient himmelblau bei Ultra"). Plus steht schlicht in hellem Blau, Free in Grau.
+/// Welcher Tarif gerade läuft, in seiner Farbe (PlanGround): Free grau, Plus in unserem Blau, Ultra lebendig wie auf der Website
+/// (Stefan, 31.12.2026, 10:56). Auf einer Karte in derselben Farbe steht es auf durchsichtigem Weiß.
 struct TarifTag: View {
     let tarif: String?
-    @Environment(\.accessibilityReduceMotion) private var still
+    var onCard = false
     static func word(_ tarif: String?) -> String { tarif == "ultra" ? "Ultra" : tarif == "team" ? "Plus" : "Free" }
     var body: some View {
-        let ultra = tarif == "ultra", plus = tarif == "team"
+        let paid = PlanGround.paid(tarif)
         Text(Self.word(tarif)).font(.pt(14, .semibold)).tracking(-0.1).lineLimit(1).fixedSize()
-            .foregroundStyle(ultra ? Color.white : plus ? Palette.good : Palette.soft)
-            .shadow(color: ultra ? Color(hex: 0x2F83DA).opacity(0.35) : .clear, radius: 2, y: 0.5)
+            .foregroundStyle(paid ? Color.white : Palette.soft)
             .padding(.horizontal, 12).frame(height: 28)
-            .background {
-                if ultra {
-                    TimelineView(.animation(minimumInterval: 1 / 30, paused: still)) { c in
-                        let t = c.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 4.2) / 4.2
-                        GeometryReader { g in
-                            LinearGradient(colors: [Color(hex: 0x8FD0FF), Color(hex: 0x55A5F5), Color(hex: 0x74BCFD)], startPoint: .topLeading, endPoint: .bottomTrailing)
-                                .overlay(alignment: .leading) {
-                                    LinearGradient(colors: [.white.opacity(0), .white.opacity(0.55), .white.opacity(0)], startPoint: .leading, endPoint: .trailing)
-                                        .frame(width: g.size.width * 0.5).rotationEffect(.degrees(16)).offset(x: still ? -g.size.width : g.size.width * CGFloat(t * 3.2 - 0.8))
-                                }
-                        }
-                    }
-                    .clipShape(Capsule()).overlay { Capsule().strokeBorder(LinearGradient(colors: [.white.opacity(0.85), .white.opacity(0.1)], startPoint: .top, endPoint: .bottom), lineWidth: 1) }
-                } else { Capsule().fill(plus ? Palette.calm.opacity(0.16) : Palette.ink.opacity(0.06)) }
-            }
+            .background { if paid, onCard { Capsule().fill(.white.opacity(0.22)) } else if paid { PlanGround(tarif: tarif).clipShape(Capsule()) } else { Capsule().fill(onCard ? Palette.surface.opacity(0.8) : Palette.ink.opacity(0.06)) } }
             .accessibilityLabel(T("Tarif") + " " + Self.word(tarif))
     }
 }

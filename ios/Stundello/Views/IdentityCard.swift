@@ -6,7 +6,7 @@ import SwiftUI
 struct ArchiveState: Decodable, Equatable { var number: String; var on: Bool; var code: String?; var url: String?; var lastAt: String?; var opens: Int? }
 
 /// Die eigene Karte wie ein echter Ausweis: vorn Bild, Name, Firma, Tarif und Kontonummer, hinten QR und Code. Ein Tipp dreht sie um.
-/// Himmelblaues Licht zieht langsam über die Fläche, bei Ultra kräftiger.
+/// Sie trägt die Farbe des Tarifs: Free grau, Plus blau, Ultra lebendig (Stefan, 31.12.2026, 11:15: „je nach Tarif färben").
 struct IdentityCard: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.accessibilityReduceMotion) private var still
@@ -23,15 +23,11 @@ struct IdentityCard: View {
     @State private var pull = CGSize.zero
 
     private static let shape = RoundedRectangle(cornerRadius: 30, style: .continuous)
-    @AppStorage("karte-farbe") private var lookName = ""
-    /// Ohne eigene Wahl bekommt jede Person ihre Farbwelt aus dem Namen: so sieht nicht jede Karte gleich aus.
-    private var look: CardLook { CardLook(rawValue: lookName) ?? CardLook.from(name) }
-    private var ultra: Bool { tarif == "ultra" }
-    /// Die Figur im Grund der Karte: die selbst gewählte, sonst die zur Rolle passende (Stefan, 31.12.2026, 02:39).
-    private var figure: String {
-        if let own = Figures.chosen, UIImage(named: own) != nil { return own }
-        return Figures.standard(state.me?.email ?? name, lead: state.me?.role == "lead")
-    }
+    /// Schrift und Tasten auf der Farbe des Tarifs.
+    private var ink: Color { PlanGround.ink(tarif) }
+    private var soft: Color { PlanGround.soft(tarif) }
+    private var paid: Bool { PlanGround.paid(tarif) }
+    private var keyGround: Color { paid ? .white.opacity(0.22) : Color(light: 0xFFFFFF, dark: 0x3A3F47).opacity(0.7) }
 
     var body: some View {
         ZStack {
@@ -85,28 +81,28 @@ struct IdentityCard: View {
                 }
                 .buttonStyle(PressStyle()).accessibilityLabel(T("Profilfoto ändern"))
                 Spacer(minLength: 0)
-                if let tarif { TarifTag(tarif: tarif) }
+                if let tarif { TarifTag(tarif: tarif, onCard: true) }
             }
             Spacer(minLength: 10)
             HStack(alignment: .bottom, spacing: 12) {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(name).font(.pt(25, .bold)).tracking(-0.8).foregroundStyle(Palette.ink).minimumScaleFactor(0.65)
-                    Text([role, company].filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(15, .medium)).foregroundStyle(Palette.soft).minimumScaleFactor(0.8)
-                    Text(archive?.number ?? "000 000 000").font(.system(size: 15, weight: .semibold, design: .monospaced)).foregroundStyle(Palette.ink.opacity(0.62))
+                    Text(name).font(.pt(25, .bold)).tracking(-0.8).foregroundStyle(ink).minimumScaleFactor(0.65)
+                    Text([role, company].filter { !$0.isEmpty }.joined(separator: ", ")).font(.pt(15, .medium)).foregroundStyle(soft).minimumScaleFactor(0.8)
+                    Text(archive?.number ?? "000 000 000").font(.system(size: 15, weight: .semibold, design: .monospaced)).foregroundStyle(ink.opacity(0.75))
                         .redacted(reason: archive == nil ? .placeholder : []).padding(.top, 7).accessibilityLabel(T("Kontonummer") + " " + (archive?.number ?? ""))
                 }
                 .lineLimit(1)
                 Spacer(minLength: 0)
                 // Die Mini-Taste zum Archiv: ein Tipp dreht die Karte um.
                 Button { flip() } label: {
-                    Image(systemName: "qrcode").font(.mark(24, .medium)).foregroundStyle(Palette.ink)
-                        .frame(width: 50, height: 50).background(Color(light: 0xFFFFFF, dark: 0x3A3F47).opacity(0.6), in: RoundedRectangle(cornerRadius: 17, style: .continuous)).contentShape(Rectangle())
+                    Image(systemName: "qrcode").font(.mark(24, .medium)).foregroundStyle(ink)
+                        .frame(width: 50, height: 50).background(keyGround, in: RoundedRectangle(cornerRadius: 17, style: .continuous)).contentShape(Rectangle())
                 }
                 .buttonStyle(PressStyle()).accessibilityLabel(T("Archiv-Code zeigen"))
             }
         }
         .padding(20).frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background { FigureGround(figure: figure) }
+        .background { PlanGround(tarif: tarif) }
         .clipShape(Self.shape).overlay { edge }
     }
 
@@ -127,10 +123,10 @@ struct IdentityCard: View {
             .frame(width: 146, height: 146)
             .accessibilityElement(children: .ignore).accessibilityLabel(archive?.on == true ? T("QR-Code zum Archiv") : T("Archiv ist aus"))
             VStack(alignment: .leading, spacing: 0) {
-                Text(T("Archiv")).font(.pt(20, .bold)).tracking(-0.5).foregroundStyle(Palette.ink)
+                Text(T("Archiv")).font(.pt(20, .bold)).tracking(-0.5).foregroundStyle(ink)
                 if let a = archive, a.on, let code = a.code {
-                    Text(a.number).font(.system(size: 15, weight: .semibold, design: .monospaced)).foregroundStyle(Palette.ink).padding(.top, 5)
-                    Text(code.count > 10 ? String(code.prefix(9)) + "\n" + String(code.dropFirst(10)) : code).font(.system(size: 15, weight: .semibold, design: .monospaced)).foregroundStyle(Palette.soft).lineLimit(2).padding(.top, 2)
+                    Text(a.number).font(.system(size: 15, weight: .semibold, design: .monospaced)).foregroundStyle(ink).padding(.top, 5)
+                    Text(code.count > 10 ? String(code.prefix(9)) + "\n" + String(code.dropFirst(10)) : code).font(.system(size: 15, weight: .semibold, design: .monospaced)).foregroundStyle(soft).lineLimit(2).padding(.top, 2)
                         .contextMenu { Button { UIPasteboard.general.string = code; Haptics.notify(.success) } label: { Label(T("Kopieren"), systemImage: "doc.on.doc") } }
                     Spacer(minLength: 8)
                     HStack(spacing: 8) {
@@ -147,11 +143,11 @@ struct IdentityCard: View {
                         } label: { face("ellipsis") }.accessibilityLabel(T("Mehr"))
                     }
                 } else {
-                    Text(T("Stundenzettel und Unterlagen als PDF laden, ganz ohne Anmeldung.")).font(.pt(15, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true).padding(.top, 4)
+                    Text(T("Stundenzettel und Unterlagen als PDF laden, ganz ohne Anmeldung.")).font(.pt(15, .medium)).foregroundStyle(soft).fixedSize(horizontal: false, vertical: true).padding(.top, 4)
                     Spacer(minLength: 8)
                     Button { act("on") } label: {
-                        Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Text(T("Einschalten")).font(.pt(15, .semibold)) } }
-                            .foregroundStyle(Palette.startGlyph).padding(.horizontal, 18).frame(height: 40).background(Palette.calm, in: Capsule())
+                        Group { if busy { ProgressView().tint(paid ? Color(hex: 0x1557B0) : Palette.startGlyph) } else { Text(T("Einschalten")).font(.pt(15, .semibold)) } }
+                            .foregroundStyle(paid ? Color(hex: 0x1557B0) : Palette.startGlyph).padding(.horizontal, 18).frame(height: 40).background(paid ? Color.white : Palette.calm, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).disabled(archive == nil || busy)
                 }
@@ -159,18 +155,18 @@ struct IdentityCard: View {
             .frame(maxWidth: .infinity, maxHeight: 158, alignment: .topLeading)
         }
         .padding(20).frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background { FigureGround(figure: figure) }
+        .background { PlanGround(tarif: tarif) }
         .clipShape(Self.shape).overlay { edge }
         .overlay(alignment: .topTrailing) {
-            Button { flip() } label: { Image(systemName: "arrow.uturn.backward").font(.mark(15, .semibold)).foregroundStyle(Palette.ink).frame(width: 44, height: 44).contentShape(Rectangle()) }
+            Button { flip() } label: { Image(systemName: "arrow.uturn.backward").font(.mark(15, .semibold)).foregroundStyle(ink).frame(width: 44, height: 44).contentShape(Rectangle()) }
                 .buttonStyle(PressStyle()).padding(6).accessibilityLabel(T("Karte umdrehen"))
         }
     }
 
-    private var edge: some View { Self.shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.95), Palette.ink.opacity(0.05)], startPoint: .top, endPoint: .bottom), lineWidth: 1) }
+    private var edge: some View { Self.shape.strokeBorder(LinearGradient(colors: [.white.opacity(paid ? 0.28 : 0.95), Palette.ink.opacity(paid ? 0 : 0.05)], startPoint: .top, endPoint: .bottom), lineWidth: 1) }
 
     private func face(_ symbol: String) -> some View {
-        Image(systemName: symbol).font(.mark(15, .semibold)).foregroundStyle(Palette.ink).frame(width: 40, height: 40).background(Color(light: 0xFFFFFF, dark: 0x3A3F47).opacity(0.6), in: Circle()).contentShape(Circle()).contentTransition(.symbolEffect(.replace))
+        Image(systemName: symbol).font(.mark(15, .semibold)).foregroundStyle(ink).frame(width: 40, height: 40).background(keyGround, in: Circle()).contentShape(Circle()).contentTransition(.symbolEffect(.replace))
     }
     private func small(_ symbol: String, _ title: String, _ run: @escaping () -> Void) -> some View {
         Button { Haptics.tap(); run() } label: { face(symbol) }.buttonStyle(PressStyle()).accessibilityLabel(title)

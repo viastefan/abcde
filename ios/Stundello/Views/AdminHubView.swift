@@ -116,80 +116,68 @@ struct HubTabs: View {
 
 /// Der eine Umschalter der App (Stefan, 31.12.2026, 03:50): niedrig, als Liquid Glass, gleich breite Teile. Nie zwei davon
 /// untereinander; was eine zweite Reihe wäre, kommt als weiterer Teil in diese.
-/// Die gewählte Scheibe ist selbst Glas und lässt sich schieben (Stefan, 31.12.2026, 05:20: „nur Liquid Glass und Schieben geil mit
-/// Effekt"): sie folgt dem Finger, wird dabei etwas größer und federt beim Loslassen auf den nächsten Teil.
+/// Seit 31.12.2026, 11:18 ist es der echte Umschalter von iOS, derselbe wie bei WhatsApp („konnte man ziehen, wurde geil animiert, ein
+/// bisschen größer; jetzt sind sie grau, das darf nirgendwo grau sein"): weiße Scheibe, die beim Schieben zu Liquid Glass wird, sich
+/// abhebt und größer wird. Nachgebaut sah Glas auf Glas grau aus.
 struct SegmentBar: View {
     let titles: [String]
     @Binding var at: Int
-    /// Wo der Finger gerade liegt, solange er schiebt.
-    @GestureState private var hold: CGFloat?
-    /// Der Teil unter dem Finger, für den Klick beim Überfahren.
-    @State private var under: Int?
-    @Environment(\.accessibilityReduceMotion) private var calm
-
-    private static let inset: CGFloat = 3
-    private static let height: CGFloat = 36
+    static let height: CGFloat = 32
 
     var body: some View {
-        GeometryReader { g in
-            let n = max(1, titles.count)
-            let w = max(1, (g.size.width - Self.inset * 2) / CGFloat(n))
-            let rest = Self.inset + CGFloat(min(max(at, 0), n - 1)) * w
-            let x = hold.map { min(max($0 - w / 2, Self.inset), g.size.width - Self.inset - w) } ?? rest
-            ZStack(alignment: .leading) {
-                SegmentThumb()
-                    .frame(width: w, height: Self.height - Self.inset * 2)
-                    .scaleEffect(x: hold == nil || calm ? 1 : 1.06, y: hold == nil || calm ? 1 : 1.1)
-                    .offset(x: x)
-                    .animation(calm ? nil : hold == nil ? .spring(response: 0.36, dampingFraction: 0.66) : .interactiveSpring(response: 0.16, dampingFraction: 0.82), value: x)
-                    .animation(calm ? nil : .spring(response: 0.3, dampingFraction: 0.6), value: hold == nil)
-                HStack(spacing: 0) {
-                    ForEach(Array(titles.enumerated()), id: \.offset) { i, title in
-                        Text(title).font(.pt(14, .semibold)).lineLimit(1).minimumScaleFactor(0.78)
-                            .foregroundStyle((under ?? at) == i ? Palette.ink : Palette.soft)
-                            .padding(.horizontal, 4).frame(width: w, height: Self.height)
-                            .accessibilityAddTraits(at == i ? [.isButton, .isSelected] : .isButton)
-                            .accessibilityAction { at = i }
-                    }
-                }
-                .padding(.horizontal, Self.inset)
-                .animation(.easeOut(duration: 0.15), value: under)
-            }
-            .contentShape(Capsule())
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .updating($hold) { v, s, _ in s = v.location.x }
-                    .onChanged { v in
-                        let i = part(v.location.x, w, n)
-                        if i != under { if under != nil { Haptics.select() }; under = i }
-                    }
-                    .onEnded { v in
-                        let i = part(v.location.x, w, n)
-                        under = nil
-                        if i != at { Haptics.select() }
-                        withAnimation(calm ? nil : .spring(response: 0.36, dampingFraction: 0.66)) { at = i }
-                    }
-            )
-        }
-        .frame(height: Self.height)
-        .modifier(GlassSurface(shape: Capsule()))
-        .shadow(color: .black.opacity(0.05), radius: 8, y: 3)
+        NativeSegments(titles: titles, at: $at)
+            .frame(height: Self.height)
+            .frame(maxWidth: .infinity)
     }
-
-    private func part(_ x: CGFloat, _ w: CGFloat, _ n: Int) -> Int { min(max(Int((x - Self.inset) / w), 0), n - 1) }
 }
 
-/// Die Scheibe hinter dem gewählten Teil: Liquid Glass, das auf den Finger antwortet. Vor iOS 26 helles Material mit feiner Kante.
-private struct SegmentThumb: View {
-    var body: some View {
-        if #available(iOS 26.0, *) {
-            Color.clear.glassEffect(.regular.interactive(), in: .capsule)
-                .shadow(color: .black.opacity(0.08), radius: 4, y: 1)
+private struct NativeSegments: UIViewRepresentable {
+    let titles: [String]
+    @Binding var at: Int
+
+    func makeCoordinator() -> Hand { Hand(self) }
+
+    func makeUIView(context: Context) -> UISegmentedControl {
+        let c = UISegmentedControl(items: titles)
+        c.selectedSegmentIndex = min(max(at, 0), max(0, titles.count - 1))
+        // Weiß im Hellen, helles Grau auf dunklem Grund im Dunkeln. Der Grund darunter bleibt hauchzart.
+        c.selectedSegmentTintColor = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.30, alpha: 1) : .white }
+        c.backgroundColor = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.08) : UIColor(white: 0, alpha: 0.05) }
+        let font = UIFont.systemFont(ofSize: 14, weight: .semibold)
+        c.setTitleTextAttributes([.font: font, .foregroundColor: UIColor(Palette.soft)], for: .normal)
+        c.setTitleTextAttributes([.font: font, .foregroundColor: UIColor(Palette.ink)], for: .selected)
+        c.apportionsSegmentWidthsByContent = false
+        c.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        c.addTarget(context.coordinator, action: #selector(Hand.changed(_:)), for: .valueChanged)
+        for i in titles.indices { shrink(c, i) }
+        return c
+    }
+
+    func updateUIView(_ c: UISegmentedControl, context: Context) {
+        context.coordinator.parent = self
+        if c.numberOfSegments != titles.count {
+            c.removeAllSegments()
+            for (i, t) in titles.enumerated() { c.insertSegment(withTitle: t, at: i, animated: false) }
         } else {
-            Capsule().fill(.regularMaterial)
-                .overlay { Capsule().fill(Palette.surface.opacity(0.7)) }
-                .overlay { Capsule().strokeBorder(Palette.glassEdge, lineWidth: 1) }
-                .shadow(color: .black.opacity(0.08), radius: 4, y: 1)
+            for (i, t) in titles.enumerated() where c.titleForSegment(at: i) != t { c.setTitle(t, forSegmentAt: i) }
         }
+        for i in titles.indices { shrink(c, i) }
+        let want = min(max(at, 0), max(0, titles.count - 1))
+        if c.selectedSegmentIndex != want { c.selectedSegmentIndex = want }
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UISegmentedControl, context: Context) -> CGSize? {
+        CGSize(width: proposal.width ?? 320, height: SegmentBar.height)
+    }
+
+    /// Lange Wörter (Polnisch, Russisch) werden kleiner statt abgeschnitten.
+    private func shrink(_ c: UISegmentedControl, _ i: Int) {
+        for v in c.subviews { for l in v.subviews { if let l = l as? UILabel { l.adjustsFontSizeToFitWidth = true; l.minimumScaleFactor = 0.78 } } }
+    }
+
+    final class Hand: NSObject {
+        var parent: NativeSegments
+        init(_ p: NativeSegments) { parent = p }
+        @MainActor @objc func changed(_ c: UISegmentedControl) { Haptics.select(); parent.at = c.selectedSegmentIndex }
     }
 }
