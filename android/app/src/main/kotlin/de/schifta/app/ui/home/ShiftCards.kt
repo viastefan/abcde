@@ -119,7 +119,7 @@ private fun CardKey(text: String, tint: Color, onClick: () -> Unit, modifier: Mo
 
 /** Bild vom Objekt, ein Tipp auf „Route" öffnet die Karten-App. Ohne Bild bleibt nur die Route. */
 @Composable
-private fun SitePlace(name: String, site: JobSite?, distanceM: Double? = null) {
+internal fun SitePlace(name: String, site: JobSite?, distanceM: Double? = null, picture: Boolean = true) {
     // Entfernung zum Objekt („Route · 850 m" oder „Am Objekt"): nur auf dem Gerät gerechnet, nie gesendet.
     val there = distanceM != null && distanceM <= (site?.radiusM ?: 150.0) + 50
     val far = distanceM?.let { m ->
@@ -130,9 +130,9 @@ private fun SitePlace(name: String, site: JobSite?, distanceM: Double? = null) {
     val photos = LocalPhotos.current
     val address = LocalSites.current.photo(name)
     // Das Bild gehört zur Adresse, nicht zur Zeile: rückt jemand anderes nach, darf nie das alte Gesicht stehen bleiben.
-    val picture = key(address) { produceState(address?.let { photos?.now(it) }, address) { value = address?.let { photos?.load(it) } }.value }
+    val loaded = key(address) { produceState(address?.let { photos?.now(it) }, address) { value = address?.let { photos?.load(it) } }.value }
     val goal = site?.address?.takeIf { it.isNotBlank() } ?: site?.takeIf { it.lat != null && it.lng != null }?.let { "${it.lat},${it.lng}" }
-    val shot = picture
+    val shot = loaded.takeIf { picture }
     if (shot != null) {
         Image(
             shot.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop,
@@ -143,7 +143,7 @@ private fun SitePlace(name: String, site: JobSite?, distanceM: Double? = null) {
     val line = site?.address?.takeIf { it.isNotBlank() }
     val c = Schifta.colors
     if (line != null || goal != null) {
-        Row(Modifier.padding(top = 12.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(top = if (picture) 12.dp else 0.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 if (line != null) Text(line, style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val where = if (there) stringResource(R.string.lw_here) else far?.let { stringResource(R.string.meters_away, it) }
@@ -205,7 +205,7 @@ private fun HeadMenu(onPlace: (() -> Unit)?, onPlan: (() -> Unit)?, onClose: (()
 
 /** Die nächste Schicht: Kopf, blaue Taste mit dem Tag, der erste Raum, darunter Bild, Adresse und Route. */
 @Composable
-fun NextShiftCard(name: String, entry: ScheduleEntry?, site: JobSite?, busy: Boolean, rooms: de.schifta.app.core.RoomsTodaySite? = null, onRooms: (() -> Unit)? = null, distanceM: Double? = null, onPlace: (() -> Unit)? = null, onPlan: (() -> Unit)? = null, onClose: (() -> Unit)? = null, onStart: () -> Unit) {
+fun NextShiftCard(name: String, entry: ScheduleEntry?, site: JobSite?, busy: Boolean, rooms: de.schifta.app.core.RoomsTodaySite? = null, onRooms: (() -> Unit)? = null, distanceM: Double? = null, onPlace: (() -> Unit)? = null, onPlan: (() -> Unit)? = null, onClose: (() -> Unit)? = null, late: (@Composable () -> Unit)? = null, onStart: () -> Unit) {
     ColorCard {
         val total = entry?.let { minutesBetween(it.startTime, it.endTime) }
         val line = entry?.let { e ->
@@ -218,6 +218,8 @@ fun NextShiftCard(name: String, entry: ScheduleEntry?, site: JobSite?, busy: Boo
         CardHead(name, line ?: stringResource(R.string.ready), onPlace, onPlan, onClose)
         Spacer(Modifier.size(16.dp))
         StartKey(entry, busy, onStart)
+        // Schon zu spät: hier sagt die Person mit einem Tipp Bescheid.
+        late?.invoke()
         rooms?.let { RoomChips(it, onRooms) }
         SitePlace(name, site, distanceM)
     }

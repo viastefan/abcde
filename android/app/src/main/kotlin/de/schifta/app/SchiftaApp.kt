@@ -5,8 +5,10 @@ import de.schifta.app.core.ApiClient
 import de.schifta.app.core.Cache
 import de.schifta.app.core.ChatImages
 import de.schifta.app.core.LocationProvider
+import de.schifta.app.core.ProfileResponse
 import de.schifta.app.core.SessionStore
 import de.schifta.app.core.Settings
+import de.schifta.app.core.ShiftQueue
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import java.io.File
 import kotlin.concurrent.thread
@@ -25,6 +27,9 @@ class SchiftaApp : Application() {
         private set
     lateinit var images: ChatImages
         private set
+    /** Start, Pause und Ende, die noch zum Server müssen. */
+    lateinit var queue: ShiftQueue
+        private set
 
     override fun onCreate() {
         super.onCreate()
@@ -36,6 +41,7 @@ class SchiftaApp : Application() {
         cache = Cache(this)
         location = LocationProvider(this)
         images = ChatImages(this, api)
+        queue = ShiftQueue(this, api) { if (session.hasSession) cache.read("profile", ProfileResponse.serializer())?.me?.email else null }
         // Geteilte und geöffnete Dateien nach einem Tag wegräumen.
         thread(name = "aufraeumen", priority = Thread.MIN_PRIORITY) {
             val old = System.currentTimeMillis() - 24 * 60 * 60 * 1000L

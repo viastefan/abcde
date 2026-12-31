@@ -1,7 +1,6 @@
 package de.schifta.app.ui.home
 
 import android.content.Intent
-import android.net.Uri
 import android.provider.Settings
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -23,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -39,12 +39,18 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import de.schifta.app.R
 import de.schifta.app.core.FarStart
+import de.schifta.app.ui.Intents
 import de.schifta.app.ui.MainViewModel
 import de.schifta.app.ui.UiText
 import de.schifta.app.ui.components.PrimaryButton
+import de.schifta.app.ui.components.QuietButton
 import de.schifta.app.ui.components.SchiftaSheet
 import de.schifta.app.ui.components.TextKey
 import de.schifta.app.ui.components.VSpace
@@ -94,24 +100,36 @@ fun FarStartSheet(vm: MainViewModel, info: FarStart, onPickSite: () -> Unit) {
     // Liegt von vorhin schon eine Bitte bei der Leitung, steht ihr Stand gleich da.
     LaunchedEffect(info) { if (info.reason == "too-far" && !info.lead) look() }
     // Solange die Bitte offen ist, alle 8 Sekunden nachsehen.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(stage) {
-        while (stage == Stage.ASKED) {
-            delay(8000)
-            look()
+        // Nur bei offener App: liegt sie im Hintergrund, meldet sich die Antwort als Mitteilung.
+        if (stage == Stage.ASKED) lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (stage == Stage.ASKED) {
+                delay(8000)
+                look()
+            }
         }
     }
+    val company by vm.company.data.collectAsStateWithLifecycle()
+    val target = company?.company?.sites.orEmpty().firstOrNull { it.name.trim().equals(info.place.trim(), ignoreCase = true) }
     fun start(far: Pair<String, String?>? = null) = vm.startShift(info.label.ifBlank { null }, withLocation = true, far = far)
 
     if (info.reason == "need-location") {
         SchiftaSheet(onDismiss = vm::closeFarStart, title = stringResource(R.string.far_loc_title)) {
-            Text(stringResource(R.string.far_loc_sub), style = MaterialTheme.typography.bodyLarge, color = c.soft)
+            // Nach der Rückkehr aus den Einstellungen neu lesen, ob es jetzt geht.
+            var tick by remember { mutableIntStateOf(0) }
+            LifecycleResumeEffect(Unit) {
+                tick++
+                onPauseOrDispose { }
+            }
+            val allowed = remember(tick) { vm.location.hasPermission() }
+            val running = remember(tick) { vm.location.isOn() }
+            Text(stringResource(if (allowed && !running) R.string.loc_phone_dark else R.string.loc_need_sub), style = MaterialTheme.typography.bodyLarge, color = c.soft)
             VSpace(20.dp)
-            if (vm.location.hasPermission()) {
-                PrimaryButton(stringResource(R.string.far_again), onClick = { start() }, loading = working)
-            } else {
-                PrimaryButton(stringResource(R.string.far_open_settings), onClick = {
-                    context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                })
+            when {
+                !allowed -> PrimaryButton(stringResource(R.string.far_open_settings), onClick = { Intents.openAppSettings(context) })
+                !running -> PrimaryButton(stringResource(R.string.far_open_settings), onClick = { runCatching { context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) } })
+                else -> PrimaryButton(stringResource(R.string.far_again), onClick = { start() }, loading = working)
             }
         }
         return
@@ -145,7 +163,12 @@ fun FarStartSheet(vm: MainViewModel, info: FarStart, onPickSite: () -> Unit) {
             Text(info.place, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         }
         VSpace(14.dp)
-        if (why == null) {
+        if (why == null && !settled) {
+            // Wo das Objekt liegt und wie man hinkommt, solange noch keine Antwort gewählt ist.
+            if (target != null) {
+                SitePlace(info.place, target, picture = false)
+                VSpace(14.dp)
+            }
             Text(stringResource(R.string.far_ask), style = MaterialTheme.typography.bodyLarge, color = c.soft)
             VSpace(12.dp)
         }
@@ -181,7 +204,7 @@ fun FarStartSheet(vm: MainViewModel, info: FarStart, onPickSite: () -> Unit) {
                 BasicTextField(
                     value = note, onValueChange = { note = it.take(200) },
                     textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.ink), cursorBrush = SolidColor(c.buttonBg),
-                    maxLines = 3, modifier = Modifier.fillMaxWidth(),
+                    minLines = 2, maxLines = 8, modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
@@ -238,6 +261,18 @@ fun FarStartSheet(vm: MainViewModel, info: FarStart, onPickSite: () -> Unit) {
                     }
                 }
             })
+            // Auch ohne gewählte Antwort steht eine Taste da (Stefan, 31.12.2026, 01:02): misst frisch und versucht den Start noch einmal.
+            else -> QuietButton(stringResource(R.string.far_retry), onClick = { start() }, modifier = Modifier.fillMaxWidth(), enabled = !working)
         }
+    }
+}
+
+/** „Start erst nach Unterschrift" (Schalter der Firma): ein Satz und der Weg zum Vertrag, wie `SignFirstSheet` auf dem iPhone. */
+@Composable
+fun SignFirstSheet(onOpen: () -> Unit, onDismiss: () -> Unit) {
+    SchiftaSheet(onDismiss = onDismiss, title = stringResource(R.string.sign_title)) {
+        Text(stringResource(R.string.sign_text), style = MaterialTheme.typography.bodyLarge, color = Schifta.colors.soft)
+        VSpace(20.dp)
+        PrimaryButton(stringResource(R.string.sign_open), onClick = { onDismiss(); onOpen() })
     }
 }

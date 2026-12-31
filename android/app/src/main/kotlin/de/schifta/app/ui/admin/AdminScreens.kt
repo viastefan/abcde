@@ -46,7 +46,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import de.schifta.app.R
 import de.schifta.app.core.DayRow
 import de.schifta.app.core.DayRows
@@ -105,10 +108,14 @@ fun OverviewScreen(
     var liveRows by remember { mutableStateOf(emptyList<de.schifta.app.core.LiveRow>()) }
     var allowed by remember { mutableStateOf(setOf<String>()) }
     val liveScope = rememberCoroutineScope()
+    // Nur solange die App offen ist: im Hintergrund fragte sie sonst jede Minute weiter (Kosten, 30.12.2026).
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(Unit) {
-        while (true) {
-            liveRows = vm.adminLive()
-            delay(60_000)
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                vm.adminLive()?.let { liveRows = it }
+                delay(60_000)
+            }
         }
     }
     var dayDone by rememberSaveable { mutableStateOf(false) }
@@ -118,7 +125,7 @@ fun OverviewScreen(
         }
         // Reihenfolge wie auf dem iPhone: Heute, Aufgaben, Schnellzugriff, wer gerade arbeitet.
         // Wer fehlt oder abgesagt hat, steht vor allem anderen (Stefan, 31.12.2026, 10:48).
-        item(key = "ausfall") { AusfallSection(vm) }
+        item(key = "ausfall") { AusfallSection(vm, onChat) }
         item(key = "shift") { Column { ShiftSection(vm, onAddSite = { onArea(Area.OBJECTS) }, onSpecial = { onArea(Area.SPECIAL) }, onTasks = onTasks, onPlan = onPlan, onDayDone = { dayDone = it }); AvenBar(onAven, Modifier.padding(top = 10.dp)) } }
         if (!dayDone) item(key = "tasks") { Column(Modifier.padding(top = 22.dp)) { TasksPeek(vm, isLead = true, onTasks) } }
         item(key = "quick") {
@@ -131,7 +138,7 @@ fun OverviewScreen(
                 vm, overview.members, liveRows, allowed, myEmail,
                 onAllow = { mail ->
                     allowed = allowed + mail
-                    liveScope.launch { if (!vm.allowLive(mail)) allowed = allowed - mail }
+                    liveScope.launch { if (vm.allowLive(mail)) vm.adminLive()?.let { liveRows = it } else allowed = allowed - mail }
                 },
                 onPerson = { m -> person = Triple(m.email, m.name, m.avatarUrl) },
                 onTeam = onTeam,
@@ -166,10 +173,13 @@ private fun TeamToday(
     val c = Schifta.colors
     val running = members.filter { it.active != null }
     val key = running.map { it.email + it.active?.status }.sorted().joinToString()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     val data by produceState<DayRows?>(null, key) {
-        while (true) {
-            vm.dayRows()?.let { value = it }
-            delay(60_000)
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                vm.dayRows()?.let { value = it }
+                delay(60_000)
+            }
         }
     }
     var now by remember { mutableLongStateOf(ServerClock.now()) }
@@ -383,9 +393,8 @@ fun SitesScreen(vm: MainViewModel, myEmail: String, plus: @Composable () -> Unit
 
 
 /**
- * Standort im Einsatz (wie Web und iPhone, 23.12.2026): am Objekt, nicht am Objekt (10 % Rot) oder der Grund,
- * warum es keinen Live-Standort gibt, mit „Live-Standort freigeben". Live gibt es nur, wenn die Leitung freigibt
- * und die Person in ihrer App zustimmt.
+ * Standort im Einsatz (wie Web und iPhone): am Objekt, nicht am Objekt (10 % Rot) oder der Grund, warum es keinen Live-Standort gibt.
+ * Niemand schaltet ihn für andere an (Stefan, 30.12.2026, 14:21): die Person bittet selbst darum, die Leitung bestätigt nur ("asked").
  */
 @Composable
 private fun LiveWhereNote(row: de.schifta.app.core.LiveRow, allowed: Boolean, onAllow: () -> Unit) {
@@ -395,7 +404,7 @@ private fun LiveWhereNote(row: de.schifta.app.core.LiveRow, allowed: Boolean, on
     val away = p != null && p.within == false && row.status == "running"
     val startAway = p == null && row.site?.within == false
     val here = p?.within == true
-    val why = if (p != null) null else if (allowed && row.liveWhy == "consent") "optin" else row.liveWhy
+    val why = if (p != null) null else if (allowed && row.liveWhy == "asked") "optin" else row.liveWhy
     if (!away && !startAway && !here && why == null) return
     Column(Modifier.padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = 4.dp)) {
         when {
@@ -410,7 +419,8 @@ private fun LiveWhereNote(row: de.schifta.app.core.LiveRow, allowed: Boolean, on
             Text(
                 stringResource(
                     when (why) {
-                        "consent" -> R.string.lw_why_consent
+                        "consent" -> R.string.lw_no_ask
+                        "asked" -> R.string.lw_asked
                         "optin" -> R.string.lw_why_optin
                         "hidden" -> R.string.lw_why_hidden
                         else -> R.string.lw_why_stale
@@ -418,12 +428,12 @@ private fun LiveWhereNote(row: de.schifta.app.core.LiveRow, allowed: Boolean, on
                 ),
                 style = MaterialTheme.typography.bodyMedium, color = c.soft, modifier = Modifier.padding(start = 10.dp, end = 10.dp, top = 4.dp),
             )
-            if (why == "consent") {
+            if (why == "asked") {
                 Row(
                     Modifier.padding(start = 10.dp, top = 8.dp).clip(CircleShape).background(c.fill).clickable(role = Role.Button, onClick = onAllow).heightIn(min = 40.dp).padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(stringResource(R.string.lw_allow), style = MaterialTheme.typography.labelLarge, color = c.ink)
+                    Text(stringResource(R.string.lw_confirm), style = MaterialTheme.typography.labelLarge, color = c.ink)
                 }
             }
         }

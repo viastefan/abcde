@@ -100,6 +100,7 @@ import de.schifta.app.ui.components.PrimaryButton
 import de.schifta.app.ui.components.ScreenPadding
 import de.schifta.app.ui.home.FarStartSheet
 import de.schifta.app.ui.home.HomeHeader
+import de.schifta.app.ui.home.SignFirstSheet
 import de.schifta.app.ui.home.TodayScreen
 import de.schifta.app.ui.inbox.InboxScreen
 import de.schifta.app.ui.plan.PlanScreen
@@ -246,10 +247,18 @@ private fun SignedIn(vm: MainViewModel, profile: ProfileResponse, demo: Boolean)
             vm.signShown()
         }
     }
+    // Kommt der Start von außen, liegt vielleicht noch eine Seite über „Heute".
+    val start by vm.startWanted.collectAsStateWithLifecycle()
+    androidx.compose.runtime.LaunchedEffect(start) { if (start != null && nav.currentDestination != null) nav.popBackStack(Routes.MAIN, inclusive = false) }
     ShakeForHelp(vm::openProblem)
     // Nicht am Objekt: das Blatt fragt, was los ist (lib/startgate).
     val farStart by vm.farStart.collectAsStateWithLifecycle()
-    farStart?.let { info -> FarStartSheet(vm, info, onPickSite = { go(Routes.MAIN) }) }
+    farStart?.let { info -> FarStartSheet(vm, info, onPickSite = {
+        nav.popBackStack(Routes.MAIN, inclusive = false)
+        vm.askSite(true)
+    }) }
+    val signFirst by vm.signFirst.collectAsStateWithLifecycle()
+    if (signFirst) SignFirstSheet(onOpen = { go(Routes.area(Area.EARNINGS)) }, onDismiss = vm::signFirstShown)
     val problem by vm.problem.collectAsStateWithLifecycle()
     problem?.let { p ->
         ProblemSheet(vm, p, onNello = { q ->
@@ -352,6 +361,10 @@ private fun MainTabs(vm: MainViewModel, profile: ProfileResponse, demo: Boolean,
     var name by rememberSaveable { mutableStateOf(Tab.TODAY.name) }
     val tab = tabs.firstOrNull { it.name == name } ?: Tab.TODAY
     val show: (Tab) -> Unit = { name = it.name }
+    // „Schicht starten" vom Sperrbildschirm oder Widget und „Anderes Objekt wählen": die Frage steht auf „Heute".
+    val wanted by vm.startWanted.collectAsStateWithLifecycle()
+    val asking by vm.siteAsk.collectAsStateWithLifecycle()
+    androidx.compose.runtime.LaunchedEffect(wanted, asking) { if (wanted != null || asking) show(Tab.TODAY) }
     BackHandler(enabled = tab != Tab.TODAY) { show(Tab.TODAY) }
     val chats by vm.chats.data.collectAsStateWithLifecycle()
     val inbox by vm.inbox.data.collectAsStateWithLifecycle()

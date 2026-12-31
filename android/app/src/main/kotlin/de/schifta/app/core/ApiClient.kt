@@ -28,6 +28,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import java.io.IOException
 import java.net.URLDecoder
+import java.time.Instant
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
@@ -39,6 +40,8 @@ class ApiException(val status: Int, val serverMessage: String?, val needName: Bo
     Exception(serverMessage ?: "HTTP $status") {
     val isNetwork: Boolean get() = status == 0
     val isUnauthorized: Boolean get() = status == 401
+    /** Kam nicht an, oder der Server konnte gerade nicht: merken und später noch einmal, kein Nein. */
+    val later: Boolean get() = status <= 0 || status == 401 || status == 408 || status == 429 || status >= 500
 }
 
 /**
@@ -175,9 +178,22 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
     /** GET /api/profile — wer bin ich, in welcher Firma. */
     suspend fun profile(): ProfileResponse = call(ProfileResponse.serializer(), "GET", "api/profile")
 
-    /** Leitung: Standort beim Schichtstart für Angestellte verlangen oder nicht (POST /api/company, action update). */
-    suspend fun setLocationRequired(on: Boolean) {
-        raw("POST", "api/company", buildJsonObject { put("action", "update"); put("locationRequired", on) }, emptyMap())
+    /** Wer meinen Ort sieht, dazu für die Leitung Vorgabe und Wahl des Teams (GET /api/location-visibility). */
+    suspend fun locationWho(): LocationWho = call(LocationWho.serializer(), "GET", "api/location-visibility")
+
+    /** Eigene Wahl ("team" | "admin" | "none"), mit [preset] die Vorgabe der Firma für alle ohne eigene Wahl. */
+    suspend fun setLocationViewers(value: String, preset: Boolean = false) {
+        raw("POST", "api/location-visibility", buildJsonObject { put(if (preset) "companyDefault" else "visibility", value) })
+    }
+
+    /** Leitung: wo eine Schicht starten darf ("objekt" | "km" | "frei"). */
+    suspend fun setStartRule(rule: String) {
+        raw("POST", "api/company", buildJsonObject { put("action", "update"); put("startRule", rule) })
+    }
+
+    /** Leitung: Umkreis, der als „am Objekt" zählt. */
+    suspend fun setSiteRadius(site: String, meters: Int) {
+        raw("POST", "api/company", buildJsonObject { put("action", "site.radius"); put("site", site); put("radiusM", meters) })
     }
 
     /** Tarif der Firma kündigen (PATCH /api/company/tarif). true: ein bezahlter Zeitraum läuft noch bis zu seinem Ende. */
@@ -210,12 +226,14 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
     /**
      * POST /api/shifts { label?, geo?, far? } — die Zeit setzt der Server.
      * `far`: eigener Grund der Leitung für einen Start weit weg vom Objekt (Grund, Notiz).
+     * `stampId`: Kennung dieses Tipps. Geht die Antwort verloren, erkennt der Server ihn beim Nachreichen wieder (ShiftQueue).
      */
-    suspend fun startShift(label: String?, geo: GeoPoint?, far: Pair<String, String?>? = null): Shift =
+    suspend fun startShift(label: String?, geo: GeoPoint?, far: Pair<String, String?>? = null, stampId: String? = null): Shift =
         call(
             ShiftResponse.serializer(), "POST", "api/shifts",
             buildJsonObject {
                 if (!label.isNullOrBlank()) put("label", label)
+                stampId?.let { put("stampId", it) }
                 geo(geo)
                 if (far != null) putJsonObject("far") {
                     put("why", far.first)
@@ -253,31 +271,116 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
     }
 
     /** PATCH /api/shifts { id, action: pause | resume } */
-    suspend fun shiftAction(id: String, action: String): Shift =
+    suspend fun shiftAction(id: String, action: String, stampId: String? = null): Shift =
         call(
             ShiftResponse.serializer(), "PATCH", "api/shifts",
             buildJsonObject {
                 put("id", id)
                 put("action", action)
+                stampId?.let { put("stampId", it) }
             },
         ).shift ?: throw ApiException(-1, null)
 
-    /** PATCH /api/shifts { id, action: "stop", geo?, closeout?: { condition, note? } } */
-    suspend fun stopShift(id: String, geo: GeoPoint?, condition: String?, note: String?): Shift =
+    /** PATCH /api/shifts { id, action: "stop", geo?, earlyReason?, note? | closeout?: { condition, note? } } */
+    suspend fun stopShift(id: String, geo: GeoPoint?, condition: String?, note: String?, early: String? = null, stampId: String? = null): Shift =
         call(
             ShiftResponse.serializer(), "PATCH", "api/shifts",
             buildJsonObject {
                 put("id", id)
                 put("action", "stop")
+                stampId?.let { put("stampId", it) }
                 geo(geo)
-                if (condition != null) {
-                    putJsonObject("closeout") {
-                        put("condition", condition)
-                        if (!note.isNullOrBlank()) put("note", note)
+                closing(condition, note, early)
+            },
+        ).shift ?: throw ApiException(-1, null)
+
+    /** Abschluss einer Schicht. Eine Notiz ohne Zustand steht an der Schicht selbst, der Abschluss verlangt am Server einen Zustand. */
+    private fun JsonObjectBuilder.closing(condition: String?, note: String?, early: String?) {
+        if (early != null) put("earlyReason", early)
+        val text = note?.trim()?.takeIf { it.isNotEmpty() }
+        if (condition != null) putJsonObject("closeout") {
+            put("condition", condition)
+            if (text != null) put("note", text)
+        } else if (text != null) put("note", text)
+    }
+
+    /** Zustand und Notiz einer schon beendeten eigenen Schicht nachtragen. */
+    suspend fun closeShift(id: String, condition: String?, note: String?) {
+        raw("PATCH", "api/shifts", buildJsonObject {
+            put("id", id)
+            put("action", if (condition != null) "closeout" else "edit")
+            closing(condition, note, null)
+        })
+    }
+
+    /** POST /api/shifts/offline: alles, was ohne Netz getippt wurde, in einer Anfrage und in Reihenfolge. Doppelt schicken schadet nie. */
+    suspend fun sendStamps(stamps: List<Stamp>): StampReply =
+        call(
+            StampReply.serializer(), "POST", "api/shifts/offline",
+            buildJsonObject {
+                put("sentAt", Instant.ofEpochMilli(System.currentTimeMillis()).toString())
+                putJsonArray("stamps") {
+                    stamps.forEach { s ->
+                        add(buildJsonObject {
+                            put("id", s.id)
+                            put("kind", s.kind)
+                            put("at", s.at)
+                            if (s.kind == "start" && !s.label.isNullOrBlank()) put("label", s.label)
+                            s.shiftId?.let { put("shiftId", it) }
+                            s.startId?.let { put("startId", it) }
+                            geo(s.geo)
+                            if (s.kind == "stop") closing(s.condition, s.note, s.earlyReason)
+                        })
                     }
                 }
             },
-        ).shift ?: throw ApiException(-1, null)
+        )
+
+    /**
+     * Dasselbe über den bisherigen Weg, solange ein Server den neuen noch nicht kennt: jeder Tipp einzeln, mit der gemerkten Uhrzeit
+     * (`offlineCapture`, `clientAt`, höchstens 48 Stunden alt). Bricht das Netz mittendrin ab, bleibt der Rest liegen.
+     */
+    suspend fun sendStampsOneByOne(stamps: List<Stamp>): StampReply {
+        val gap = ServerClock.now() - System.currentTimeMillis()
+        val known = mutableMapOf<String, String>()
+        val done = mutableListOf<StampResult>()
+        for (s in stamps) {
+            val at = Fmt.millis(s.at)?.let { Instant.ofEpochMilli(it + gap).toString() } ?: s.at
+            try {
+                if (s.kind == "start") {
+                    val shift = call(ShiftResponse.serializer(), "POST", "api/shifts", buildJsonObject {
+                        if (!s.label.isNullOrBlank()) put("label", s.label)
+                        geo(s.geo)
+                        put("offlineCapture", true)
+                        put("clientAt", at)
+                    }).shift ?: throw ApiException(-1, null)
+                    known[s.id] = shift.id
+                    done += StampResult(s.id, "ok", shift.id)
+                } else {
+                    val id = s.shiftId ?: s.startId?.let { known[it] } ?: shifts().firstOrNull { it.isActive }?.id
+                    if (id != null) raw("PATCH", "api/shifts", buildJsonObject {
+                        put("id", id)
+                        put("action", s.kind)
+                        geo(s.geo)
+                        put("offlineCapture", true)
+                        put("clientAt", at)
+                        if (s.kind == "stop") closing(s.condition, s.note, s.earlyReason)
+                    })
+                    done += StampResult(s.id, "ok", id)
+                }
+            } catch (e: ApiException) {
+                if (e.later) {
+                    if (done.isEmpty()) throw e
+                    break
+                }
+                // Läuft schon eine Schicht oder passt der Stand schon: die Antwort von vorhin war nur verloren gegangen.
+                val running = if (s.kind == "start" && e.status == 409 && startRefusal(e)?.reason == null) runCatching { shifts() }.getOrNull()?.firstOrNull { it.isActive } else null
+                if (running != null) known[s.id] = running.id
+                done += if (running != null || e.status == 400) StampResult(s.id, "already", running?.id) else StampResult(s.id, "refused", error = e.serverMessage)
+            }
+        }
+        return StampReply(done, runCatching { shifts() }.getOrNull())
+    }
 
     // ── Aufgaben (/api/tasks) ───────────────────────────────────────────
 
@@ -437,7 +540,7 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
     /** GET /api/admin/live: wer läuft gerade und wo, gemessen am Objekt (nur Leitung). */
     suspend fun adminLive(): AdminLive = call(AdminLive.serializer(), "GET", "api/admin/live")
 
-    /** Die Leitung gibt den Live-Standort für eine Person frei; die Person stimmt in ihrer App selbst zu. */
+    /** Die Leitung bestätigt eine Bitte um den Live-Standort. Ohne Bitte der Person lehnt der Server ab (409). */
     suspend fun allowLive(email: String) {
         raw("POST", "api/location-consent", buildJsonObject { put("action", "decide"); put("approve", true); put("email", email) })
     }
@@ -487,6 +590,15 @@ class ApiClient(baseUrl: String, private val session: SessionStore) {
             put("decision", decision)
             comesAt?.let { put("comesAt", it) }
             to?.let { put("to", it) }
+        })
+    }
+
+    /** Den eigenen Einsatz absagen. Geplant hat ihn die Leitung, also entscheidet sie (POST /api/schedule/request). */
+    suspend fun cancelEntry(id: String, note: String?) {
+        raw("POST", "api/schedule/request", buildJsonObject {
+            put("id", id)
+            put("kind", "absage")
+            note?.takeIf { it.isNotBlank() }?.let { put("note", it) }
         })
     }
 

@@ -1,0 +1,470 @@
+{
+ "loc_title": {
+  "values": "Standort bei Schichten",
+  "values-en": "Location for shifts",
+  "values-pl": "Lokalizacja przy zmianach",
+  "values-ru": "Геопозиция на сменах"
+ },
+ "loc_sub": {
+  "values": "Beim Start, beim Ende und wenn du etwas Besonderes meldest. Nie im Hintergrund.",
+  "values-en": "At the start, at the end and when you report something. Never in the background.",
+  "values-pl": "Na początku, na końcu i gdy coś zgłaszasz. Nigdy w tle.",
+  "values-ru": "В начале, в конце и когда ты о чём-то сообщаешь. Никогда в фоне."
+ },
+ "loc_firm": {
+  "values": "Für die ganze Firma",
+  "values-en": "For the whole company",
+  "values-pl": "Dla całej firmy",
+  "values-ru": "Для всей фирмы"
+ },
+ "loc_who": {
+  "values": "Wer sieht dich",
+  "values-en": "Who sees you",
+  "values-pl": "Kto Cię widzi",
+  "values-ru": "Кто тебя видит"
+ },
+ "loc_who_team": {
+  "values": "Alle sehen dein Objekt.",
+  "values-en": "Everyone sees your site.",
+  "values-pl": "Wszyscy widzą Twój obiekt.",
+  "values-ru": "Все видят твой объект."
+ },
+ "loc_who_lead": {
+  "values": "Das Team sieht nur: im Einsatz.",
+  "values-en": "The team only sees: on shift.",
+  "values-pl": "Zespół widzi tylko: w pracy.",
+  "values-ru": "Команда видит только: на смене."
+ },
+ "loc_who_none": {
+  "values": "Nur im Protokoll der Schicht.",
+  "values-en": "Only in the shift log.",
+  "values-pl": "Tylko w protokole zmiany.",
+  "values-ru": "Только в протоколе смены."
+ },
+ "loc_nobody": {
+  "values": "Niemand",
+  "values-en": "Nobody",
+  "values-pl": "Nikt",
+  "values-ru": "Никто"
+ },
+ "loc_start": {
+  "values": "Start erlaubt",
+  "values-en": "Start allowed",
+  "values-pl": "Start dozwolony",
+  "values-ru": "Старт разрешён"
+ },
+ "loc_start_site": {
+  "values": "Am Objekt",
+  "values-en": "At the site",
+  "values-pl": "Na obiekcie",
+  "values-ru": "На объекте"
+ },
+ "loc_start_km": {
+  "values": "Bis 1 km",
+  "values-en": "Up to 1 km",
+  "values-pl": "Do 1 km",
+  "values-ru": "До 1 км"
+ },
+ "loc_start_all": {
+  "values": "Überall",
+  "values-en": "Anywhere",
+  "values-pl": "Wszędzie",
+  "values-ru": "Везде"
+ },
+ "loc_start_site_text": {
+  "values": "Start nur am Objekt.",
+  "values-en": "Start only at the site.",
+  "values-pl": "Start tylko na obiekcie.",
+  "values-ru": "Старт только на объекте."
+ },
+ "loc_start_km_text": {
+  "values": "Start bis 1 km ums Objekt.",
+  "values-en": "Start within 1 km of the site.",
+  "values-pl": "Start do 1 km od obiektu.",
+  "values-ru": "Старт до 1 км от объекта."
+ },
+ "loc_start_all_text": {
+  "values": "Start überall, weit weg wird markiert.",
+  "values-en": "Start anywhere, far away gets flagged.",
+  "values-pl": "Start wszędzie, daleko zostaje oznaczone.",
+  "values-ru": "Старт где угодно, далеко помечается."
+ },
+ "loc_preset": {
+  "values": "Vorgabe fürs Team",
+  "values-en": "Default for the team",
+  "values-pl": "Ustawienie dla zespołu",
+  "values-ru": "Настройка для команды"
+ },
+ "loc_preset_text": {
+  "values": "Bis jemand selbst wählt.",
+  "values-en": "Until someone chooses.",
+  "values-pl": "Dopóki ktoś nie wybierze.",
+  "values-ru": "Пока кто-то не выберет."
+ },
+ "loc_team": {
+  "values": "Was das Team gewählt hat",
+  "values-en": "What the team chose",
+  "values-pl": "Co wybrał zespół",
+  "values-ru": "Что выбрала команда"
+ },
+ "loc_radius": {
+  "values": "Umkreis je Objekt",
+  "values-en": "Radius per site",
+  "values-pl": "Promień dla obiektu",
+  "values-ru": "Радиус для объекта"
+ },
+ "loc_radius_text": {
+  "values": "Innerhalb zählt als am Objekt.",
+  "values-en": "Inside counts as at the site.",
+  "values-pl": "W środku liczy się jako na obiekcie.",
+  "values-ru": "Внутри считается на объекте."
+ },
+ "loc_meters": {
+  "values": "%1$d m",
+  "values-en": "%1$d m",
+  "values-pl": "%1$d m",
+  "values-ru": "%1$d м"
+ },
+ "loc_phone_on": {
+  "values": "Auf diesem Handy erlaubt",
+  "values-en": "Allowed on this phone",
+  "values-pl": "Na tym telefonie włączona",
+  "values-ru": "На этом телефоне разрешено"
+ },
+ "loc_phone_off": {
+  "values": "Auf diesem Handy aus",
+  "values-en": "Off on this phone",
+  "values-pl": "Na tym telefonie wyłączona",
+  "values-ru": "На этом телефоне выключено"
+ },
+ "loc_phone_open": {
+  "values": "Noch nicht gefragt",
+  "values-en": "Not asked yet",
+  "values-pl": "Jeszcze nie zapytano",
+  "values-ru": "Ещё не спрашивали"
+ },
+ "loc_phone_on_text": {
+  "values": "Nur bei offener App.",
+  "values-en": "Only while the app is open.",
+  "values-pl": "Tylko przy otwartej aplikacji.",
+  "values-ru": "Только при открытом приложении."
+ },
+ "loc_phone_needed": {
+  "values": "Zum Starten nötig.",
+  "values-en": "Needed to start.",
+  "values-pl": "Potrzebne do startu.",
+  "values-ru": "Нужно для старта."
+ },
+ "loc_phone_free": {
+  "values": "Geht auch ohne.",
+  "values-en": "Works without it too.",
+  "values-pl": "Działa też bez.",
+  "values-ru": "Работает и без."
+ },
+ "loc_phone_dark": {
+  "values": "Der Standort ist am Handy ausgeschaltet.",
+  "values-en": "Location is turned off on the phone.",
+  "values-pl": "Lokalizacja w telefonie jest wyłączona.",
+  "values-ru": "Геопозиция на телефоне выключена."
+ },
+ "loc_change": {
+  "values": "Ändern",
+  "values-en": "Change",
+  "values-pl": "Zmień",
+  "values-ru": "Изменить"
+ },
+ "loc_allow": {
+  "values": "Erlauben",
+  "values-en": "Allow",
+  "values-pl": "Zezwól",
+  "values-ru": "Разрешить"
+ },
+ "loc_not_now": {
+  "values": "Nicht jetzt",
+  "values-en": "Not now",
+  "values-pl": "Nie teraz",
+  "values-ru": "Не сейчас"
+ },
+ "loc_need_sub": {
+  "values": "Die Schicht startet nur am Objekt.",
+  "values-en": "The shift only starts at the site.",
+  "values-pl": "Zmiana zaczyna się tylko na obiekcie.",
+  "values-ru": "Смена начинается только на объекте."
+ },
+ "loc_ask_what": {
+  "values": "Stundello hält fest, wo du bist, wenn du eine Schicht startest, beendest oder etwas Besonderes meldest. Das siehst du und die Leitung deiner Firma.",
+  "values-en": "Stundello records where you are when you start or end a shift or report something. You and your company’s management can see it.",
+  "values-pl": "Stundello zapisuje, gdzie jesteś, gdy zaczynasz lub kończysz zmianę albo coś zgłaszasz. Widzisz to Ty i kierownictwo Twojej firmy.",
+  "values-ru": "Stundello сохраняет, где ты, когда ты начинаешь или завершаешь смену либо о чём-то сообщаешь. Это видишь ты и руководство твоей фирмы."
+ },
+ "loc_ask_never": {
+  "values": "Nie im Hintergrund, kein Bewegungsverlauf, keine Werbung.",
+  "values-en": "Never in the background, no movement history, no ads.",
+  "values-pl": "Nigdy w tle, bez historii ruchu, bez reklam.",
+  "values-ru": "Никогда в фоне, без истории перемещений, без рекламы."
+ },
+ "loc_ask_free": {
+  "values": "Ohne Standort geht es auch. Ändern kannst du das unter Mehr.",
+  "values-en": "It works without location too. You can change this under More.",
+  "values-pl": "Bez lokalizacji też działa. Zmienisz to w zakładce Więcej.",
+  "values-ru": "Можно и без геопозиции. Изменить это можно в разделе «Ещё»."
+ },
+ "loc_ask_needed": {
+  "values": "Deine Firma verlangt ihn zum Starten.",
+  "values-en": "Your company requires it to start.",
+  "values-pl": "Twoja firma wymaga jej do startu.",
+  "values-ru": "Твоя фирма требует её для старта."
+ },
+ "loc_block_text": {
+  "values": "Ohne Standort startet keine Schicht. Deine Firma verlangt ihn beim Start.",
+  "values-en": "No shift starts without location. Your company requires it at the start.",
+  "values-pl": "Bez lokalizacji zmiana się nie zacznie. Twoja firma wymaga jej na starcie.",
+  "values-ru": "Без геопозиции смена не начнётся. Твоя фирма требует её при старте."
+ },
+ "lw_no_ask": {
+  "values": "Kein Live-Standort. Nur die Person selbst kann darum bitten.",
+  "values-en": "No live location. Only the person can ask for it.",
+  "values-pl": "Brak lokalizacji na żywo. Może o nią poprosić tylko ta osoba.",
+  "values-ru": "Нет геопозиции в реальном времени. Попросить о ней может только сам человек."
+ },
+ "lw_asked": {
+  "values": "Bittet um den Live-Standort für die Schicht.",
+  "values-en": "Asks for live location during the shift.",
+  "values-pl": "Prosi o lokalizację na żywo na czas zmiany.",
+  "values-ru": "Просит включить геопозицию на время смены."
+ },
+ "lw_confirm": {
+  "values": "Bestätigen",
+  "values-en": "Confirm",
+  "values-pl": "Potwierdź",
+  "values-ru": "Подтвердить"
+ },
+ "far_retry": {
+  "values": "Standort neu prüfen und starten",
+  "values-en": "Check location again and start",
+  "values-pl": "Sprawdź lokalizację ponownie i zacznij",
+  "values-ru": "Проверить место ещё раз и начать"
+ },
+ "start_away": {
+  "values": "Du bist gerade %1$s vom Objekt entfernt.",
+  "values-en": "You are currently %1$s away from the site.",
+  "values-pl": "Jesteś teraz %1$s od obiektu.",
+  "values-ru": "Сейчас ты в %1$s от объекта."
+ },
+ "sign_title": {
+  "values": "Erst unterschreiben",
+  "values-en": "Sign first",
+  "values-pl": "Najpierw podpisz",
+  "values-ru": "Сначала подпиши"
+ },
+ "sign_text": {
+  "values": "Deine Firma startet Schichten erst mit unterschriebenem Vertrag. Das dauert eine Minute.",
+  "values-en": "Your company only starts shifts once the contract is signed. It takes a minute.",
+  "values-pl": "Twoja firma rozpoczyna zmiany dopiero po podpisaniu umowy. To zajmie minutę.",
+  "values-ru": "Твоя фирма начинает смены только после подписания договора. Это займёт минуту."
+ },
+ "sign_open": {
+  "values": "Vertrag öffnen",
+  "values-en": "Open contract",
+  "values-pl": "Otwórz umowę",
+  "values-ru": "Открыть договор"
+ },
+ "end_early_title": {
+  "values": "Schon fertig?",
+  "values-en": "Done already?",
+  "values-pl": "Już gotowe?",
+  "values-ru": "Уже всё?"
+ },
+ "end_early_ask": {
+  "values": "Geplant waren %1$s. Warum früher?",
+  "values-en": "%1$s were planned. Why earlier?",
+  "values-pl": "Zaplanowano %1$s. Dlaczego wcześniej?",
+  "values-ru": "Было запланировано %1$s. Почему раньше?"
+ },
+ "end_why_done": {
+  "values": "Fertig",
+  "values-en": "Done",
+  "values-pl": "Gotowe",
+  "values-ru": "Готово"
+ },
+ "end_why_stopped": {
+  "values": "Abgebrochen",
+  "values-en": "Stopped early",
+  "values-pl": "Przerwane",
+  "values-ru": "Прервано"
+ },
+ "end_why_relieved": {
+  "values": "Wurde abgelöst",
+  "values-en": "Someone took over",
+  "values-pl": "Ktoś mnie zmienił",
+  "values-ru": "Меня сменили"
+ },
+ "end_why_other": {
+  "values": "Anderes",
+  "values-en": "Something else",
+  "values-pl": "Inne",
+  "values-ru": "Другое"
+ },
+ "end_why_missing": {
+  "values": "Wähle kurz den Grund.",
+  "values-en": "Please pick a reason.",
+  "values-pl": "Wybierz powód.",
+  "values-ru": "Выбери причину."
+ },
+ "offline_kept": {
+  "values": "Ohne Netz gemerkt. Geht von selbst raus, sobald du wieder Netz hast.",
+  "values-en": "Saved without a connection. It will be sent as soon as you are back online.",
+  "values-pl": "Zapisano bez sieci. Wyśle się samo, gdy wróci połączenie.",
+  "values-ru": "Сохранено без сети. Отправится само, когда появится связь."
+ },
+ "offline_place": {
+  "values": "Schicht ohne Netz",
+  "values-en": "Shift without a connection",
+  "values-pl": "Zmiana bez sieci",
+  "values-ru": "Смена без сети"
+ },
+ "au_silent": {
+  "values": "Ohne Absage",
+  "values-en": "Without notice",
+  "values-pl": "Bez zgłoszenia",
+  "values-ru": "Без предупреждения"
+ },
+ "au_comes": {
+  "values": "Kommt um %1$s",
+  "values-en": "Coming at %1$s",
+  "values-pl": "Będzie o %1$s",
+  "values-ru": "Придёт в %1$s"
+ },
+ "au_covers": {
+  "values": "%1$s springt ein",
+  "values-en": "%1$s is covering",
+  "values-pl": "Zastępuje: %1$s",
+  "values-ru": "%1$s подменяет"
+ },
+ "au_older_one": {
+  "values": "Eine frühere Schicht ist noch offen",
+  "values-en": "An earlier shift is still open",
+  "values-pl": "Wcześniejsza zmiana czeka na decyzję",
+  "values-ru": "Одна прошлая смена ещё не решена"
+ },
+ "au_older": {
+  "values": "Frühere Schichten sind noch offen",
+  "values-en": "Earlier shifts are still open",
+  "values-pl": "Wcześniejsze zmiany czekają na decyzję",
+  "values-ru": "Прошлые смены ещё не решены"
+ },
+ "au_gone": {
+  "values": "Seit %1$s nicht da",
+  "values-en": "Missing for %1$s",
+  "values-pl": "Nieobecność od %1$s",
+  "values-ru": "Отсутствует уже %1$s"
+ },
+ "au_write": {
+  "values": "Schreiben",
+  "values-en": "Message",
+  "values-pl": "Napisz",
+  "values-ru": "Написать"
+ },
+ "au_by": {
+  "values": "Entschieden von %1$s",
+  "values-en": "Decided by %1$s",
+  "values-pl": "Decyzja: %1$s",
+  "values-ru": "Решение: %1$s"
+ },
+ "au_assign": {
+  "values": "%1$s einteilen",
+  "values-en": "Assign %1$s",
+  "values-pl": "Przydziel: %1$s",
+  "values-ru": "Назначить: %1$s"
+ },
+ "au_assign_none": {
+  "values": "Wähle, wer einspringt",
+  "values-en": "Choose who covers",
+  "values-pl": "Wybierz zastępstwo",
+  "values-ru": "Выбери, кто подменит"
+ },
+ "au_when": {
+  "values": "Wähle die Uhrzeit",
+  "values-en": "Choose the time",
+  "values-pl": "Wybierz godzinę",
+  "values-ru": "Выбери время"
+ },
+ "au_excuse_do": {
+  "values": "Entschuldigen",
+  "values-en": "Excuse",
+  "values-pl": "Usprawiedliw",
+  "values-ru": "Признать уважительным"
+ },
+ "au_keep": {
+  "values": "So festhalten",
+  "values-en": "Record it",
+  "values-pl": "Zapisz tak",
+  "values-ru": "Зафиксировать"
+ },
+ "au_i_later": {
+  "values": "Komme später",
+  "values-en": "Coming later",
+  "values-pl": "Będę później",
+  "values-ru": "Приду позже"
+ },
+ "au_i_cannot": {
+  "values": "Kann nicht kommen",
+  "values-en": "Can’t come",
+  "values-pl": "Nie mogę przyjść",
+  "values-ru": "Не смогу прийти"
+ },
+ "au_when_there": {
+  "values": "Ab wann bist du da?",
+  "values-en": "When will you be there?",
+  "values-pl": "Od kiedy będziesz?",
+  "values-ru": "Когда ты будешь на месте?"
+ },
+ "au_tell_at": {
+  "values": "Um %1$s Bescheid geben",
+  "values-en": "Say I’ll be there at %1$s",
+  "values-pl": "Powiadom, że będę o %1$s",
+  "values-ru": "Сообщить, что буду в %1$s"
+ },
+ "au_cannot_text": {
+  "values": "Deine Leitung bekommt sofort Bescheid und entscheidet.",
+  "values-en": "Your manager is told right away and decides.",
+  "values-pl": "Kierownik od razu dostanie wiadomość i zdecyduje.",
+  "values-ru": "Руководитель сразу узнает и решит."
+ },
+ "au_cannot_note": {
+  "values": "Kurz, warum (freiwillig)",
+  "values-en": "Briefly, why (optional)",
+  "values-pl": "Krótko, dlaczego (opcjonalnie)",
+  "values-ru": "Коротко, почему (по желанию)"
+ },
+ "au_cannot_send": {
+  "values": "Absagen",
+  "values-en": "Cancel the shift",
+  "values-pl": "Odwołaj",
+  "values-ru": "Отменить смену"
+ },
+ "au_told": {
+  "values": "Deine Leitung weiß Bescheid.",
+  "values-en": "Your manager has been told.",
+  "values-pl": "Kierownik już wie.",
+  "values-ru": "Руководитель уже знает."
+ },
+ "widget_next": {
+  "values": "Nächste Schicht",
+  "values-en": "Next shift",
+  "values-pl": "Następna zmiana",
+  "values-ru": "Следующая смена"
+ },
+ "widget_state": {
+  "values": "Stand %1$s",
+  "values-en": "As of %1$s",
+  "values-pl": "Stan z %1$s",
+  "values-ru": "На %1$s"
+ },
+ "widget_team": {
+  "values": "%1$d im Einsatz",
+  "values-en": "%1$d on shift",
+  "values-pl": "%1$d w pracy",
+  "values-ru": "%1$d на смене"
+ }
+}
