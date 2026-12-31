@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { callAnthropic } from "@/lib/ai/config";
 import { aiPlanOf } from "@/lib/ai/plan";
+import { healthTalk } from "@/lib/ai/health";
 import { takeAiCall } from "@/lib/ai/usage";
 import { findUser } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
@@ -61,12 +62,15 @@ export async function POST(req: Request) {
 
   const rules = byRules(text, sites, people);
   let draft: Draft | null = null;
-  const key = await resolveAiKey(me.email);
+  // Krankheit und Unfall liest nie ein Sprachmodell: dann gelten die festen Regeln.
+  const places = [...sites, ...(company?.sites || []).map((s) => s.name)];
+  const key = healthTalk(text, places) ? null : await resolveAiKey(me.email);
   if (company && key && (await takeAiCall(company.id, aiPlanOf(company).dailyLimit))) {
     const res = await callAnthropic({
       key: key.key,
       tier: "standard",
       timeoutMs: 25_000,
+      guard: { places },
       meter: { companyId: company.id, kind: "sonst" },
       body: {
         max_tokens: 500,

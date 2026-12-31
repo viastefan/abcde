@@ -30,7 +30,7 @@ export async function readJob(opts: { key: string; companyId: string; text: stri
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(opts.now || new Date());
   const weekday = new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", weekday: "long" }).format(opts.now || new Date());
   const res = await callAnthropic({
-    key: opts.key, tier: "leicht", meter: { companyId: opts.companyId, kind: "sonst" }, timeoutMs: 9000,
+    key: opts.key, tier: "leicht", meter: { companyId: opts.companyId, kind: "sonst" }, timeoutMs: 9000, guard: { places: opts.sites },
     body: {
       max_tokens: 400, system: JOB_MASTER_PROMPT,
       messages: [{ role: "user", content: `HEUTE: ${weekday}, ${today}\nOBJEKTE: ${JSON.stringify(opts.sites.slice(0, 60))}\nBEKANNT: ${JSON.stringify(opts.have)}\nTEXT: ${JSON.stringify(opts.text.slice(0, 1500))}` }],

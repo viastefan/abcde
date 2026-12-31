@@ -36,7 +36,7 @@ Kunden-Berichte erzeugen.
 - `stundello_tasks_list` — Aufgaben lesen.
 - `stundello_task_create` — Aufgabe anlegen (Person, Titel, Datum, Bereiche als Checkliste).
 - `stundello_chat_send` — Nachricht an eine Person aus dem Team schicken.
-- `stundello_absences_list` — Abwesenheiten lesen (Urlaub, krank, Sonstiges).
+- `stundello_absences_list` — Abwesenheiten lesen (Urlaub oder abwesend, ohne Grund).
 - `stundello_absence_request` — Urlaub oder Abwesenheit für mich beantragen.
 - `stundello_correction_create` — vergessene Arbeitszeit für mich nachtragen.
 - `stundello_complaint_create` — Beanstandung melden (etwas ist nicht in Ordnung).

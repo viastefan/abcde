@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { callAnthropic } from "@/lib/ai/config";
 import { aiPlanOf } from "@/lib/ai/plan";
 import { draftFromText, splitNote, type SiteDraft } from "@/lib/ai/site-text";
+import { healthTalk } from "@/lib/ai/health";
 import { takeAiCall } from "@/lib/ai/usage";
 import { findUser } from "@/lib/auth";
 import { adminCompanyOf } from "@/lib/company";
@@ -31,13 +32,16 @@ export async function POST(req: Request) {
   if (!text && !photo) return NextResponse.json({ error: "Schreib kurz, um welches Objekt es geht." }, { status: 400 });
 
   const rules = text ? draftFromText(text) : null;
-  const key = await resolveAiKey(me.email);
+  // Krankheit und Unfall liest nie ein Sprachmodell. „Neues Objekt: Krankenhaus Landshut" ist ein Ort und geht durch.
+  const places = (company.sites || []).map((s) => s.name);
+  const key = healthTalk(text, places) ? null : await resolveAiKey(me.email);
   let draft: SiteDraft | null = null;
   if (key && (await takeAiCall(company.id, aiPlanOf(company).dailyLimit))) {
     const res = await callAnthropic({
       key: key.key,
       tier: "standard",
       timeoutMs: 30_000,
+      guard: { places },
       meter: { companyId: company.id, kind: "sonst" },
       body: {
         max_tokens: 500,

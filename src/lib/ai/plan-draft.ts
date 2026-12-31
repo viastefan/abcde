@@ -336,6 +336,7 @@ async function refineWithModel(draft: PlanDraft, key: string) {
     tier: TASK_TIER.planDraft,
     meter: { companyId: draft.companyId, kind: "plan" },
     timeoutMs: 40_000,
+    guard: { places: [...new Set(draft.slots.map((s) => s.siteName))] },
     body: {
       max_tokens: 2400,
       system:

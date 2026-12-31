@@ -5,6 +5,7 @@
  */
 import { ALL_DOC_PAGES } from "../docs";
 import { callAnthropic, platformKey, textOf } from "./config";
+import { aboutPerson } from "./health";
 import { takeAiCall } from "./usage";
 
 export type WishUrteil = "passt" | "gibt_es" | "frage" | "pruefen";
@@ -32,7 +33,9 @@ ${ALL_DOC_PAGES.map((p) => `${p.slug}: ${p.title}`).join("\n")}
 
 Antworte NUR mit JSON: {"titel": höchstens 5 Wörter, "satz": ein klarer Satz auf Deutsch, was gebaut werden soll, "bereich": eines von Plan, Zeiten, Aufgaben, Team, Kunden, Berichte, Rechnungen, Chat, Sonstiges, "urteil": "passt"|"gibt_es"|"frage"|"pruefen", "antwort": Text, "hilfe": Kennung oder ""}`;
 
-export async function shapeWish(companyId: string, text: string): Promise<WishShape | null> {
+export async function shapeWish(companyId: string, text: string, people: string[] = []): Promise<WishShape | null> {
+  // „Krankmeldungen mit Foto" ist ein Wunsch, „Lena ist krank" nicht: den liest nur ein Mensch.
+  if (aboutPerson(text, people)) return null;
   const key = await platformKey();
   if (!key) return null;
   if (!(await takeAiCall(companyId, 400))) return null;
@@ -41,6 +44,7 @@ export async function shapeWish(companyId: string, text: string): Promise<WishSh
     tier: "standard",
     meter: { companyId, kind: "wunsch" },
     timeoutMs: 20_000,
+    guard: { general: people },
     body: { max_tokens: 420, system: SYSTEM(), messages: [{ role: "user", content: `<wunsch>${text.slice(0, 2400).replace(/<\/?wunsch>/gi, "")}</wunsch>` }] },
   });
   if (!res.ok) return null;
