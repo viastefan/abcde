@@ -63,7 +63,7 @@ struct IncidentsNativeView: View {
     var body: some View {
         AreaShell(title: T("Unfall melden"), loaded: loaded, isEmpty: items.isEmpty, failed: failed, icon: "i3d-unfall",
                   emptyTitle: T("Noch keine Meldung"), emptyText: T("Verletzt oder fast passiert? Melde es mit Fotos. Die Leitung sieht es sofort."),
-                  emptyMore: AnyView(BigButton(title: T("Unfall melden"), busy: false) { reporting = true }.padding(.top, 18)), onRefresh: load) {
+                  emptyMore: AnyView(QuietButton(title: T("Unfall melden")) { Haptics.tap(); reporting = true }.padding(.top, 18)), onRefresh: load) {
             // Ruhige Taste statt der blauen: Melden bleibt mit einem Tipp erreichbar, das Plus oben tut dasselbe (Stefan, 30.12.2026, 21:13).
             QuietButton(title: T("Unfall melden")) { Haptics.tap(); reporting = true }
             Text(T("Bei einem Notfall zuerst die 112 rufen. Danach meldest du es hier.")).font(Typo.small).foregroundStyle(Palette.soft).padding(.vertical, 4)

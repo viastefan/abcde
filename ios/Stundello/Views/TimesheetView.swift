@@ -17,11 +17,14 @@ struct TimesheetView: View {
     @State private var pricedMonth: Date?
     /// Die Leitung sieht zuerst ihr Team, daneben die eigenen Zeiten. Dazu für alle: die Protokolle je Schicht
     /// (Stefan, 31.12.2026, 02:39: „unter Filter Protokolle").
-    private enum Part: Hashable { case team, mine, logs }
-    @State private var part: Part = .team
+    enum Part: Hashable { case team, mine, logs }
+    /// In der Verwaltung gibt der Umschalter darüber den Teil vor; dann steht hier keiner (nie zwei Reihen).
+    var fixed: Part? = nil
+    @State private var chosen: Part = .team
+    private var part: Part { fixed ?? chosen }
     private var mine: Bool { part != .team }
     private var shownPart: Binding<Part> {
-        Binding(get: { state.lens == .admin || part == .logs ? part : .mine }, set: { part = $0 })
+        Binding(get: { state.lens == .admin || part == .logs ? part : .mine }, set: { chosen = $0 })
     }
 
     private static func startOfMonth(_ date: Date) -> Date {
@@ -68,12 +71,11 @@ struct TimesheetView: View {
             // Komplett neu (Stefan, 26.12.2026, 12:51: „übersichtlich machen"): vorher standen Tag, Monat, Summe, zwei Tasten und alle Schichten
             // übereinander. Jetzt wählt die Leitung oben Team oder die eigenen Zeiten; der Monat blättert im Kopf und zeigt jeden Tag als Balken.
             VStack(alignment: .leading, spacing: 20) {
-                Picker("", selection: shownPart) {
-                    if state.lens == .admin { Text(T("Team")).tag(Part.team) }
-                    Text(state.lens == .admin ? T("Meine Zeiten") : T("Zeiten")).tag(Part.mine)
-                    Text(T("Protokolle")).tag(Part.logs)
+                if fixed == nil {
+                    let parts: [Part] = state.lens == .admin ? [.team, .mine, .logs] : [.mine, .logs]
+                    let names = parts.map { $0 == .team ? T("Team") : $0 == .logs ? T("Protokolle") : (state.lens == .admin ? T("Meine Zeiten") : T("Zeiten")) }
+                    SegmentBar(titles: names, at: Binding(get: { parts.firstIndex(of: shownPart.wrappedValue) ?? 0 }, set: { chosen = parts[min($0, parts.count - 1)] }))
                 }
-                .pickerStyle(.segmented)
                 if part == .logs {
                     ShiftProtocols()
                 } else if state.lens == .admin, !mine {

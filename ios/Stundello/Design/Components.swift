@@ -1123,8 +1123,10 @@ struct PageTitleText: View {
     var small = false
     var body: some View {
         Text(text)
-            // Überall groß, auch im Fenster und neben dem Zurück-Pfeil; nur sehr lange Titel kleiner (Stefan, 16.12.2026).
-            .font(.pt(text.count <= 15 ? 27 : 22, .heavy))
+            // Auf Unterseiten (neben dem Zurück-Pfeil) immer dieselbe Größe, egal wie lang der Titel ist: vorher stand „Kontrollen" mit
+            // 27 und „Zeiten freigeben" mit 22 da (Stefan, 31.12.2026, 03:51: „verheerender Fehler, muss immer gleich groß sein").
+            // Maß ist „Zeiten freigeben". Die Reiter-Seiten ganz oben behalten ihren großen Titel.
+            .font(.pt(small ? 22 : (text.count <= 15 ? 27 : 22), .heavy))
             .tracking(-0.8)
             .foregroundStyle(Palette.ink)
             .lineLimit(1)

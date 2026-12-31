@@ -144,7 +144,8 @@ struct DevicesNativeView: View {
         AreaShell(title: T("Geräte"), loaded: loaded, isEmpty: all.isEmpty, failed: failed, icon: "i3d-wischmop",
                   emptyTitle: lead ? T("Das erste Gerät") : T("Noch keine Geräte"),
                   emptyText: lead ? T("Ein Foto reicht. Dein Team sieht dann vor Ort, was da ist und wie man es bedient.") : T("Für deine Objekte ist noch nichts hinterlegt."),
-                  emptyMore: lead ? AnyView(BigButton(title: T("Gerät anlegen"), busy: false) { adding = true }) : AnyView(BigButton(title: T("Defekt melden"), busy: false) { reporting = true }),
+                  // Keine blaue Taste: Nello liest das Gerät aus dem Foto (Stefan, 31.12.2026, 03:49).
+                  emptyMore: lead ? AnyView(NelloKey(title: T("Mit Nello anlegen"), symbol: "camera.fill") { adding = true }.padding(.top, 18)) : AnyView(QuietButton(title: T("Defekt melden")) { Haptics.tap(); reporting = true }.padding(.top, 18)),
                   onRefresh: load) {
             if names.count > 1 {
                 ScrollView(.horizontal, showsIndicators: false) {
