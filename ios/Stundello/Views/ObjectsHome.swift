@@ -496,20 +496,21 @@ struct ShiftMapPreview: View {
                 Image(systemName: "location.north.fill").font(.mark(12, .bold))
                 Text(T("Route")).font(.pt(14, .bold)).lineLimit(1).fixedSize()
             }
-            .foregroundStyle(Palette.smallKeyGlyph)
+            .foregroundStyle(Palette.ink)
             .padding(.horizontal, 14).frame(height: 36)
-            .background(Palette.smallKey, in: Capsule())
+            .background(Palette.surface, in: Capsule())
             .padding(.vertical, 4).contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        // Karte und Adresse sind EINE Kachel (Stefan, 31.12.2026, 03:36: die Zeile darunter „sieht komisch aus, auch der Abstand"):
+        // unten in der Kachel ein ruhiger Fuß mit Adresse und Route, statt einer losen Zeile unter der Karte.
+        VStack(alignment: .leading, spacing: 0) {
             smallMap
                 .frame(height: live.on ? 230 : 170)
                 .animation(.spring(response: 0.6, dampingFraction: 0.86), value: live.on)
-                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 // Ein Tipp auf die Karte öffnet sie groß. Während der Fahrt zur eigenen Nadel bleibt sie unberührt.
                 .onTapGesture { Haptics.tap(); fullscreen = true }
                 .allowsHitTesting(!aloft)
@@ -548,9 +549,11 @@ struct ShiftMapPreview: View {
                         .buttonStyle(PressStyle())
                     }
                 }
-                .padding(.top, 4)
+                .padding(.leading, 16).padding(.trailing, 9).frame(minHeight: 54)
             }
         }
+        .background(Palette.fill)
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .task(id: site?.id ?? "") { if !live.on { position = initial }; await findPlace() }
         .onReceive(state.location.$here) { now in
             guard !aloft else { return }

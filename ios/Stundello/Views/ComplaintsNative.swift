@@ -8,6 +8,7 @@ import PhotosUI
 struct ComplaintItem: Decodable, Identifiable, Hashable {
     var id: String
     var fromName: String?
+    var fromEmail: String?
     var siteName: String?
     var room: String?
     var text: String
@@ -53,6 +54,25 @@ private struct ComplaintTag: View {
     }
 }
 
+/// Wer es gemeldet hat: Gesicht, „Ich" oder der Name, dahinter wann, für wen und wie viele Fotos. Eine Zeile.
+private struct ComplaintBy: View {
+    let c: ComplaintItem
+    var photos = true
+    var body: some View {
+        let name = c.fromName ?? ""
+        let more = [Fmt.stamp(iso: c.createdAt), c.assigneeName.map { T("für %@", $0) } ?? "",
+                    photos && (c.photoCount ?? 0) > 0 ? T("%d Fotos", c.photoCount ?? 0) : ""].filter { !$0.isEmpty }.joined(separator: " · ")
+        HStack(spacing: 8) {
+            if !name.isEmpty {
+                Avatar(name: name, size: 24, email: c.fromEmail, opens: false, live: false)
+                Text(Who.shown(name, c.fromEmail)).font(.pt(14, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).layoutPriority(1)
+            }
+            Text(more).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+            Spacer(minLength: 0)
+        }
+    }
+}
+
 struct ComplaintsNativeView: View {
     @EnvironmentObject private var state: AppState
     @State private var res: ComplaintsResponse?
@@ -73,17 +93,19 @@ struct ComplaintsNativeView: View {
             SectionTitle(text: lead ? T("Beanstandungen der Firma") : T("Deine Beanstandungen")).padding(.top, 8)
             ForEach(items) { c in
                 Button { Haptics.tap(); shown = c } label: {
-                    Card(padding: 18) {
-                        HStack(alignment: .top, spacing: 12) {
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(ComplaintText.place(c)).font(Typo.strong).foregroundStyle(Palette.ink)
-                                Text(c.text).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(2)
-                                Text([Fmt.stamp(iso: c.createdAt), T("von %@", c.fromName ?? ""), c.assigneeName.map { T("für %@", $0) } ?? "",
-                                      (c.photoCount ?? 0) > 0 ? T("%d Fotos", c.photoCount ?? 0) : ""].filter { !$0.isEmpty }.joined(separator: ", "))
-                                    .font(Typo.small).foregroundStyle(Palette.soft)
-                            }.multilineTextAlignment(.leading)
-                            Spacer(minLength: 8)
-                            ComplaintTag(status: c.status)
+                    // Neu gesetzt (Stefan, 31.12.2026, 03:39: „besser darstellen"): oben Objekt mit Bild und Stand, darunter der Satz über
+                    // die ganze Breite, unten wer und wann. Vorher drückte die Marke rechts den Text in eine schmale Spalte.
+                    Card(padding: 16) {
+                        VStack(alignment: .leading, spacing: 12) {
+                            HStack(spacing: 12) {
+                                if let site = c.siteName, !site.isEmpty { SitePhotoBadge(name: site, size: 40, mark: true) }
+                                Text(ComplaintText.place(c)).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.75)
+                                Spacer(minLength: 8)
+                                ComplaintTag(status: c.status)
+                            }
+                            Text(c.text).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(3).multilineTextAlignment(.leading)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            ComplaintBy(c: c)
                         }
                     }
                 }.buttonStyle(PressStyle())
@@ -244,23 +266,49 @@ struct ComplaintDetailSheet: View {
 
     var body: some View {
         FormSheet(title: ComplaintText.place(c), button: T("Speichern"), ready: canSet && !busy, busy: busy, error: error, go: save) {
-            Text([Fmt.stamp(iso: c.createdAt), T("von %@", c.fromName ?? ""), c.assigneeName.map { T("für %@", $0) } ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
-                .font(Typo.body).foregroundStyle(Palette.soft)
-            Text(c.text).font(Typo.body).foregroundStyle(Palette.ink).textMenu(c.text)
+            // Wer und wann mit Gesicht, der Satz in einer ruhigen Fläche (Stefan, 31.12.2026, 03:39).
+            HStack(spacing: 10) {
+                ComplaintBy(c: c, photos: false)
+                if !canSet { ComplaintTag(status: c.status) }
+            }
+            .padding(.top, -10)
+            Text(c.text).font(.pt(17, .medium)).foregroundStyle(Palette.ink).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(16).background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .textMenu(c.text)
             if let photos = full?.photos, !photos.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 8) { ForEach(Array(photos.enumerated()), id: \.offset) { _, p in IncidentPhoto(dataURL: p, size: 120) } } }
             } else if (item.photoCount ?? 0) > 0, full == nil { ProgressView() }
             if canSet {
-                Text(T("Stand")).font(Typo.strong).foregroundStyle(Palette.ink)
-                WrapRow(spacing: 8) { ForEach(ComplaintText.statuses.filter { lead || $0 != "offen" }, id: \.self) { s in PickChip(ComplaintText.status(s), on: status == s) { status = s } } }
-                TextField(T("Rückmeldung schreiben"), text: $note, axis: .vertical).lineLimit(2...8).fieldStyle()
-                if lead, !people.isEmpty {
-                    Text(T("Wer bessert nach?")).font(Typo.strong).foregroundStyle(Palette.ink)
-                    WrapRow(spacing: 8) {
-                        PickChip(T("Noch offen"), on: who.isEmpty) { who = "" }
-                        ForEach(people) { p in PickChip(p.name, on: who == p.email.lowercased()) { who = p.email.lowercased() } }
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(T("Stand")).font(.pt(15, .semibold)).foregroundStyle(Palette.soft)
+                    // Alle gleich breit in einer Reihe.
+                    HStack(spacing: 8) {
+                        ForEach(ComplaintText.statuses.filter { lead || $0 != "offen" }, id: \.self) { s in
+                            Button { Haptics.select(); withAnimation(.schifta) { status = s } } label: {
+                                Text(ComplaintText.status(s)).font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                                    .foregroundStyle(status == s ? Palette.pickedInk : Palette.ink)
+                                    .frame(maxWidth: .infinity, minHeight: 42)
+                                    .background(status == s ? Palette.picked : Palette.fill, in: Capsule())
+                            }
+                            .buttonStyle(PressStyle()).accessibilityAddTraits(status == s ? .isSelected : [])
+                        }
                     }
                 }
+                if lead, !people.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(T("Wer bessert nach?")).font(.pt(15, .semibold)).foregroundStyle(Palette.soft)
+                        WrapRow(spacing: 8) {
+                            PickChip(T("Noch offen"), on: who.isEmpty) { who = "" }
+                            ForEach(people) { p in
+                                PickChip(title: p.name, on: who == p.email.lowercased(), go: { who = p.email.lowercased() }) {
+                                    Avatar(name: p.name, size: 24, email: p.email, opens: false, live: false).padding(.leading, -8)
+                                }
+                            }
+                        }
+                    }
+                }
+                TextField(T("Rückmeldung schreiben"), text: $note, axis: .vertical).lineLimit(2...8).fieldStyle()
             } else {
                 HStack(spacing: 10) { Text(T("Stand")).font(Typo.strong).foregroundStyle(Palette.ink); ComplaintTag(status: c.status) }
                 if let n = c.note, !n.isEmpty {
