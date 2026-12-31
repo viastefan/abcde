@@ -231,6 +231,8 @@ struct SzenenBuehne: View {
 struct SzenenListe: View {
     @EnvironmentObject private var state: AppState
     @State private var offen: Szenen.Szene?
+    /// Zählt hoch: das Beispiel baut sich ganz neu auf.
+    @State private var lauf = 0
     private struct Gruppe { let name: String; let ids: [Int]; let ton: Color }
     private static let gruppen: [Gruppe] = [
         Gruppe(name: "Vor der Schicht", ids: [1, 2, 3, 4, 5, 14], ton: Spark.blue),
@@ -253,13 +255,13 @@ struct SzenenListe: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 // Was das hier ist, steht zuerst da (Stefan, 26.12.2026, 11:53: „Was ist das?").
-                Text(verbatim: "Hier siehst du „Heute“ in jeder Lage, ohne darauf zu warten: vor der Schicht, mittendrin, nach Feierabend. Alles mit Beispieldaten, nichts wird gespeichert. Diese Seite gibt es nur in deiner Testfassung, nicht im App Store.")
+                Text(verbatim: "So sieht „Heute“ in jeder Lage aus. Das ist die Lena aus dem Beispiel, nicht dein Konto. Nur in der Testfassung.")
                     .font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true).padding(.bottom, 6)
                 ForEach(Self.gruppen, id: \.name) { g in
                     Text(verbatim: g.name).sectionHead().padding(.top, 14)
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 10, alignment: .top), GridItem(.flexible(), spacing: 10, alignment: .top)], spacing: 10) {
                         ForEach(Szenen.alle.filter { g.ids.contains($0.id) }) { s in
-                            Button { Haptics.tap(); Szenen.aktiv = s.id; offen = s } label: {
+                            Button { Haptics.tap(); lauf += 1; Szenen.aktiv = s.id; offen = s } label: {
                                 VStack(alignment: .leading, spacing: 0) {
                                     Image(systemName: Self.zeichen[s.id] ?? "sun.max").font(.mark(20, .regular)).foregroundStyle(g.ton).frame(height: 24)
                                     Spacer(minLength: 12)
@@ -275,26 +277,40 @@ struct SzenenListe: View {
             .padding(Metrics.pagePadding)
         }
         .pageBackground().pageTitle("Zustände")
-        .fullScreenCover(item: $offen, onDismiss: { Szenen.aktiv = nil; Task { await SiteIconStore.shared.load(state, force: true) } }) { s in
-            SzenenBuehne(nr: s.id)
+        .fullScreenCover(item: $offen, onDismiss: {
+            Szenen.aktiv = nil; Szenen.wahl = nil
+            // Das Beispiel hat sich als laufender Zustand der App eingetragen. Blieb das so, fehlten danach überall die echten Bilder und
+            // Namen (A7, Stefan, 28.12.2026: „plötzlich anderes Konto, anderer Name").
+            AppState.current = state
+            Task { await SiteIconStore.shared.load(state, force: true); await state.refreshAll() }
+        }) { s in
+            SzenenBuehne(nr: s.id).id(lauf)
                 .overlay(alignment: .bottom) {
                     // Klar als Beispiel erkennbar und mit einem Wort zu schließen (Stefan, 28.12.2026, 23:39: „plötzlich anderes Konto,
                     // anderer Name, nichts mehr klickbar"). Vorher stand hier nur Nummer und Titel.
-                    VStack(spacing: 8) {
-                        Text(verbatim: "Beispiel \(s.id): \(s.titel)").font(.pt(14, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                            .padding(.horizontal, 14).frame(height: 32).background(.ultraThinMaterial, in: Capsule())
-                        Button { Haptics.tap(); offen = nil } label: {
-                            HStack(spacing: 8) {
-                                Image(systemName: "xmark").font(.mark(13, .bold))
-                                Text(verbatim: "Beispiel schließen").font(.pt(15, .bold)).lineLimit(1)
-                            }
-                            .foregroundStyle(Palette.startGlyph).padding(.horizontal, 20).frame(height: 44).background(Palette.calm, in: Capsule())
+                    // Seit 31.12.2026 steht auch da, wann es so aussieht, und „Zurücksetzen" stellt das Beispiel auf Anfang.
+                    VStack(alignment: .leading, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(verbatim: "Beispiel: " + s.titel).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+                            Text(verbatim: s.wann).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
                         }
-                        .buttonStyle(PressStyle())
+                        .fixedSize(horizontal: false, vertical: true)
+                        HStack(spacing: 8) {
+                            taste("Zurücksetzen", voll: false) { Szenen.aktiv = s.id; lauf += 1 }
+                            taste("Schließen", voll: true) { offen = nil }
+                        }
                     }
-                    .padding(.bottom, 12)
+                    .padding(16).glassCard(28).padding(.horizontal, 14).padding(.bottom, 8)
                 }
         }
+    }
+
+    private func taste(_ wort: String, voll: Bool, _ tun: @escaping () -> Void) -> some View {
+        Button { Haptics.tap(); tun() } label: {
+            Text(verbatim: wort).font(.pt(15, .semibold)).foregroundStyle(voll ? Palette.startGlyph : Palette.ink).lineLimit(1)
+                .frame(maxWidth: .infinity, minHeight: 42).background(voll ? AnyShapeStyle(Palette.calm) : AnyShapeStyle(Palette.fill), in: Capsule())
+        }
+        .buttonStyle(PressStyle())
     }
 }
 #endif

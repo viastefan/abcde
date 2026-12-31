@@ -49,10 +49,12 @@ struct SettingsView: View {
                     appearanceRow
                     PushSettingsRow()
 
-                    SectionTitle(text: T("Standort")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
-                    LocationSettingCard(location: state.location)
-                    PlanBookCard()
-                    PlanCancelCard()
+                    // Auftraggeber haben keine Schichten, also auch keinen Standort dabei.
+                    if state.lens != .client {
+                        SectionTitle(text: T("Standort")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
+                        LocationSettingCard(location: state.location)
+                    }
+                    if state.company?.isOwner == true, state.lens == .admin { PlanSection() }
 
                     SectionTitle(text: T("Rechtliches und Hilfe")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
                     legalCard
@@ -115,7 +117,7 @@ struct SettingsView: View {
         }
         .sheet(isPresented: $showDelete, onDismiss: { Task { await loadPrivacy() } }) {
             DeleteAccountSheet(isCompanyOwner: privacy?.isCompanyOwner ?? (state.company?.isOwner ?? false))
-                .schiftaSheet()
+                .presentationDetents(Metrics.tall).schiftaSheet()
         }
         .confirmationDialog(T("Abmelden?"), isPresented: $confirmSignOut, titleVisibility: .visible) {
             Button(T("Abmelden"), role: .destructive) {
@@ -333,7 +335,7 @@ struct SettingsView: View {
                 }
             }
         }
-        .sheet(isPresented: $showLook) { AppearanceSheet().presentationDetents([.fraction(0.72), .large]).schiftaSheet() }
+        .sheet(isPresented: $showLook) { AppearanceSheet().schiftaSheet() }
     }
 
     private var legalCard: some View {
@@ -376,6 +378,11 @@ struct SettingsView: View {
                 // Schalter und Erklärung stehen auf einer eigenen Seite (Stefan, 26.12.2026, 06:46: „Text raus, Untermenü").
                 NavigationLink { NelloModelPage() } label: {
                     RowLabel(symbol: "checkmark.shield", title: T("Nello und Sprachmodell"), showsChevron: true).padding(.horizontal, 12)
+                }
+                .buttonStyle(PressStyle())
+                // Was über mich gespeichert ist, gab es nur im Browser (Prüfung 31.12.2026, 7.11).
+                NavigationLink { MyDataPage() } label: {
+                    RowLabel(symbol: "list.bullet.rectangle", title: T("Gespeicherte Daten"), showsChevron: true).padding(.horizontal, 12)
                 }
                 .buttonStyle(PressStyle())
                 AllPdfButton(row: true)
@@ -426,8 +433,9 @@ struct SettingsView: View {
 
     /// `GET /api/privacy`: Stand eines Lösch-Antrags, und ob ich eine Firma führe.
     private func loadPrivacy() async {
-        guard !state.isDemo else { return }
-        if let res: PrivacyOverview = try? await state.api.get("api/privacy") {
+        // Einen Löschantrag gibt es nur bei der Inhaberin; alle anderen fragen gar nicht erst.
+        guard !state.isDemo, state.company?.isOwner == true else { return }
+        if let res: PrivacyOverview = try? await state.api.get("api/privacy", query: ["kurz": "1"]) {
             privacy = res
         }
     }
@@ -487,9 +495,15 @@ struct LocationSettingCard: View {
     @EnvironmentObject private var state: AppState
     @State private var required = true
 
+    /// Scheitert das Speichern, springt der Schalter zurück und es steht da, warum. Vorher blieb er still auf dem falschen Stand.
     private func save(_ on: Bool) async {
-        _ = try? await state.api.raw("POST", "api/company", body: ["action": "update", "locationRequired": on])
-        await state.refreshCompany()
+        do {
+            _ = try await state.api.raw("POST", "api/company", body: ["action": "update", "locationRequired": on])
+            await state.refreshCompany()
+        } catch {
+            required = !on
+            state.notice = state.handle(error)
+        }
     }
 
     private var value: String {
@@ -515,10 +529,21 @@ struct LocationSettingCard: View {
     }
 }
 
-/// Konto löschen, in der App: Erklärung, Bestätigung mit der eigenen
-/// E-Mail, dann `POST /api/privacy` mit `action: "deleteAccount"`, `confirm`.
-/// Wer eine Firma führt, stellt einen Antrag (30 Tage, zurücknehmbar),
-/// alle anderen werden sofort gelöscht und abgemeldet.
+/// Tarif steht unter seiner eigenen Überschrift; vorher hingen Buchen und Kündigen unter „Standort" (31.12.2026).
+struct PlanSection: View {
+    @EnvironmentObject private var state: AppState
+    @ObservedObject private var shop = PlanShop.shared
+    private var paid: Bool { (state.company?.company?.tarif ?? "free") != "free" }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Metrics.headingGap) {
+            if shop.sells || paid { SectionTitle(text: T("Tarif")).padding(.top, Metrics.sectionGap - Metrics.headingGap) }
+            PlanBookCard()
+            PlanCancelCard()
+        }
+    }
+}
+
 /// Tarif kündigen direkt in der App (Stefan, 30.12.2026, 03:01: „Kündigen in der App muss gehen"). Nur für die Inhaberin einer Firma mit
 /// Plus oder Ultra. Gebucht wird in der App weiterhin nichts, gekündigt über denselben Weg wie im Web (`PATCH api/company/tarif`).
 struct PlanCancelCard: View {
@@ -564,6 +589,10 @@ struct PlanCancelCard: View {
     }
 }
 
+/// Konto löschen, in der App: Erklärung, Bestätigung mit der eigenen
+/// E-Mail, dann `POST /api/privacy` mit `action: "deleteAccount"`, `confirm`.
+/// Wer eine Firma führt, stellt einen Antrag (30 Tage, zurücknehmbar),
+/// alle anderen werden sofort gelöscht und abgemeldet.
 struct DeleteAccountSheet: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
@@ -582,21 +611,16 @@ struct DeleteAccountSheet: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
+            // Die Taste steht fest unten, auch wenn der Text kurz ist (Regel vom 26.12.2026).
+            FootScroll {
                 VStack(alignment: .leading, spacing: 18) {
                     if let pendingUntil {
-                        Text(T("Die Löschung ist beantragt"))
-                            .font(Typo.largeTitle)
-                            .foregroundStyle(Palette.ink)
+                        Text(T("Die Löschung ist beantragt")).sheetTitle()
                         Text(T("Wir löschen dein Konto und deine Firma bis zum %@. Bis dahin kannst du den Antrag unter „Deine Daten“ zurücknehmen.", pendingUntil))
                             .font(Typo.row)
                             .foregroundStyle(Palette.soft)
-                        PrimaryButton(title: T("Fertig")) { dismiss() }
-                            .padding(.top, 8)
                     } else {
-                        Text(T("Konto löschen"))
-                            .font(Typo.largeTitle)
-                            .foregroundStyle(Palette.ink)
+                        Text(T("Konto löschen")).sheetTitle()
                         Text(explanation)
                             .font(Typo.row)
                             .foregroundStyle(Palette.soft)
@@ -612,32 +636,17 @@ struct DeleteAccountSheet: View {
                                 .fieldStyle()
                         }
                         if let error {
-                            Text(error)
-                                .font(.pt(16, .semibold))
-                                .foregroundStyle(Palette.danger)
+                            Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, alignment: .leading).padding(16).background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                         }
-                        Button {
-                            askFinal = true
-                        } label: {
-                            HStack(spacing: 10) {
-                                if working { ProgressView().tint(.white) }
-                                Text(state.isDemo ? T("Demo beenden") : T("Konto endgültig löschen"))
-                                    .font(Typo.rowStrong)
-                            }
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 24)
-                            .padding(.vertical, 16)
-                            .frame(maxWidth: .infinity, minHeight: 54)
-                            .background(Color(light: 0xC62020, dark: 0xB3261E).opacity(state.isDemo || matches ? 1 : 0.35), in: Capsule())
-                        }
-                        .buttonStyle(PressStyle())
-                        .disabled(working || !(state.isDemo || matches))
-                        .padding(.top, 4)
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, Metrics.pagePadding)
                 .padding(.top, 12)
                 .padding(.bottom, 32)
+            } foot: {
+                if pendingUntil != nil { PrimaryButton(title: T("Fertig"), solid: true) { dismiss() } } else { deleteKey }
             }
             .scrollDismissesKeyboard(.interactively)
             .pageBackground()
@@ -660,6 +669,19 @@ struct DeleteAccountSheet: View {
             Button(state.isDemo ? T("Demo beenden") : T("Konto endgültig löschen"), role: .destructive) { run() }
             Button(T("Abbrechen"), role: .cancel) {}
         }
+    }
+
+    private var deleteKey: some View {
+        let ready = state.isDemo || matches
+        return Button { askFinal = true } label: {
+            HStack(spacing: 10) {
+                if working { ProgressView().tint(.white) }
+                Text(state.isDemo ? T("Demo beenden") : T("Konto endgültig löschen")).font(Typo.strong)
+            }
+            .foregroundStyle(ready ? .white : Palette.soft).frame(maxWidth: .infinity, minHeight: 48)
+            .background(ready ? Color(light: 0xC62020, dark: 0xB3261E) : Palette.fill, in: Capsule())
+        }
+        .buttonStyle(PressStyle()).disabled(working || !ready)
     }
 
     private var explanation: String {

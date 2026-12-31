@@ -46,14 +46,38 @@ async function ownData(email: string) {
   return { user, shifts, tasks: tasks.filter((t) => t.forEmail.toLowerCase() === lower), notifications };
 }
 
+/** Zähler für die Seite „Gespeicherte Daten“ in den Apps (7.11). Nur mit `?all=1`: „Mehr“ fragt oft und braucht sie nicht. */
+async function moreCounts(user: StoredUser) {
+  const lower = user.email.toLowerCase(), cid = user.companyId;
+  const mine = async <T,>(prefix: string, who: (x: T) => string | undefined) => (cid ? (await listJson<T>(`${prefix}${cid}/`).catch(() => [] as T[])).filter((x) => who(x)?.toLowerCase() === lower).length : 0);
+  const [schedule, absences, orders, forms, chat, staff] = await Promise.all([
+    listPaths(`tmax/schedule/${enc(lower)}/`).then((l) => l.length).catch(() => 0),
+    mine<Absence>("tmax/absences/", (a) => a.userEmail),
+    mine<MaterialOrder>("tmax/materials/", (o) => o.userEmail),
+    mine<FormSubmission>("tmax/forms/submissions/", (f) => f.byEmail),
+    mine<ChatMessage>("tmax/chat/", (m) => m.fromEmail),
+    ownStaff(user).catch(() => null),
+  ]);
+  return { schedule, absences, orders, forms, chat, staff: Boolean(staff) };
+}
+
 /** Übersicht: Was ist über mich gespeichert? (nur Zähler + Konto). */
-export async function GET() {
+export async function GET(req: Request) {
   const session = await currentUser();
   if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
+  const ask = new URL(req.url).searchParams;
+  // „Mehr“ in den Apps braucht nur Löschantrag und Einwilligung. Die Zähler lesen alle Schichten und Aufgaben und kosten jedes Mal.
+  if (ask.get("kurz") === "1") {
+    const [me, firm] = await Promise.all([findUser(session.email), companyOfOwner(session.email)]);
+    if (!me) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
+    const open = firm ? await getJson<DeletionRequest>(deletionPath(session.email)).catch(() => null) : null;
+    return NextResponse.json({ deletionDueBy: open?.dueBy, aiConsentAt: me.aiConsentAt || null, isCompanyOwner: Boolean(firm) });
+  }
   const [{ user, shifts, tasks, notifications }, ios, web, market] = await Promise.all([ownData(session.email), listIosDevices(session.email), listSubscriptions(session.email), getJson<Person>(marketPath(session.email))]);
   if (!user) return NextResponse.json({ error: "Dein Konto wurde nicht gefunden. Bitte melde dich neu an." }, { status: 404 });
   const company = await companyOfOwner(session.email);
   const deletion = company ? await getJson<DeletionRequest>(deletionPath(session.email)).catch(() => null) : null;
+  const more = ask.get("all") === "1" ? await moreCounts(user) : undefined;
   return NextResponse.json({
     deletionDueBy: deletion?.dueBy,
     account: { name: user.name, email: user.email, createdAt: user.createdAt },
@@ -63,6 +87,7 @@ export async function GET() {
       notifications: notifications.length,
       pushDevices: ios.length + web.length,
     },
+    more,
     marketProfile: Boolean(market),
     aiConsentAt: user.aiConsentAt || null,
     isCompanyOwner: Boolean(company),

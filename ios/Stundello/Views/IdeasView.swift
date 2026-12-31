@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 private struct WishItem: Decodable, Identifiable, Equatable {
     var id: String
@@ -7,11 +8,16 @@ private struct WishItem: Decodable, Identifiable, Equatable {
     /// Satz vom Team oder von der KI: Rückfrage, Hinweis oder Grund.
     var antwort: String?
     var createdAt: String?
+    /// „frage": wir haben eine Rückfrage und warten auf die Antwort.
+    var schritt: String?
+    /// Seite in der Hilfe, die das schon beantwortet.
+    var hilfe: String?
 }
 private struct WishList: Decodable { var wishes: [WishItem]? }
 
-/// Ideen, Anregungen und Fragen an den Support. Geht über `POST /api/wishes` direkt ans Team;
-/// die KI formt daraus einen klaren Auftrag, hier steht jederzeit, wo es gerade steht.
+/// Ideen, Anregungen und Fragen an den Support. Eine Idee geht über `POST /api/wishes` ans Team, die KI formt daraus einen klaren
+/// Auftrag. Wer Hilfe braucht, schreibt über `POST /api/problems`: das liest immer ein Mensch, nie ein Sprachmodell, es geht auch ohne
+/// Firma und ohne Netz (dann wartet es auf dem Gerät). Hier steht jederzeit, wo es gerade steht.
 struct IdeasView: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.openURL) private var openURL
@@ -21,8 +27,11 @@ struct IdeasView: View {
     @State private var text = ""
     @State private var items: [WishItem] = []
     @State private var busy = false
-    @State private var sent = false
+    @State private var sent: String?
     @State private var error: String?
+    /// Antwort auf eine Rückfrage, je Nachricht.
+    @State private var reply: [String: String] = [:]
+    @State private var replying: String?
 
     private func statusText(_ s: String?) -> String {
         switch s {
@@ -46,17 +55,15 @@ struct IdeasView: View {
                     .padding(.trailing, 76)
                 }
                 VStack(alignment: .leading, spacing: 14) {
-                    HStack(spacing: 8) {
-                        chip(T("Idee"), .idea)
-                        chip(T("Support"), .support)
-                    }
+                    // Der eine Umschalter der App, wie überall (vorher eigene Kapseln, eine davon orange).
+                    SegmentBar(titles: [T("Idee"), T("Support")], at: Binding(get: { kind.rawValue }, set: { i in withAnimation(.schifta) { kind = Kind(rawValue: i) ?? .idea; error = nil } }))
                     TextField(kind == .idea ? T("Ich wünsche mir …") : T("Ich brauche Hilfe bei …"), text: $text, axis: .vertical)
                         .lineLimit(4...12).font(.pt(19, .medium)).foregroundStyle(Palette.ink)
                         .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
                     if let error { Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger) }
                     HStack(spacing: 10) {
-                        if sent {
-                            HStack(spacing: 7) { Image(systemName: "checkmark").font(.mark(14, .heavy)); Text(T("Danke, ist angekommen.")).font(.pt(15, .semibold)) }
+                        if let sent {
+                            HStack(spacing: 7) { Image(systemName: "checkmark").font(.mark(14, .heavy)); Text(sent).font(.pt(15, .semibold)).fixedSize(horizontal: false, vertical: true) }
                                 .foregroundStyle(Palette.link).transition(.opacity)
                         }
                         Spacer(minLength: 0)
@@ -93,6 +100,10 @@ struct IdeasView: View {
                             VStack(alignment: .leading, spacing: 12) {
                                 Text(w.text).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(4).textMenu(w.text).frame(maxWidth: .infinity, alignment: .leading)
                                 if let a = w.antwort, !a.isEmpty { Text(a).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true).textMenu(a) }
+                                if let h = w.hilfe, !h.isEmpty, let u = absoluteURL("/docs/" + h) {
+                                    Link(T("In der Hilfe lesen"), destination: u).font(.pt(15, .semibold)).foregroundStyle(Palette.link).frame(minHeight: 32)
+                                }
+                                if w.schritt == "frage", w.status == "eingegangen" { question(w) }
                                 if w.status == "abgelehnt" { Text(statusText(w.status)).font(.pt(14, .semibold)).foregroundStyle(Palette.soft) }
                                 else { stages(w.status) }
                             }
@@ -112,20 +123,26 @@ struct IdeasView: View {
 
     private var ready: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).count >= 6 }
 
-    private func chip(_ t: String, _ k: Kind) -> some View {
-        let on = kind == k
-        return Button { Haptics.select(); withAnimation(.schifta) { kind = k } } label: {
-            Text(t).font(.pt(15, .semibold)).foregroundStyle(on ? Palette.startGlyph : Palette.soft).padding(.horizontal, 16).frame(height: 36)
-                .background(on ? AnyShapeStyle((k == .idea ? PageTone.ideas : PageTone.messages).gradient) : AnyShapeStyle(Palette.fill), in: Capsule())
+    /// Wir haben zurückgefragt: gleich hier antworten. Vorher stand die Frage da und es gab kein Feld dafür.
+    private func question(_ w: WishItem) -> some View {
+        let said = (reply[w.id] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return VStack(alignment: .trailing, spacing: 10) {
+            TextField(T("Deine Antwort"), text: Binding(get: { reply[w.id] ?? "" }, set: { reply[w.id] = $0 }), axis: .vertical).lineLimit(2...8).fieldStyle()
+            if !said.isEmpty {
+                Button { answer(w, said) } label: {
+                    Group { if replying == w.id { ProgressView().tint(Palette.ink) } else { Text(T("Antworten")) } }
+                        .font(.pt(15, .semibold)).foregroundStyle(said.count >= 6 ? Palette.ink : Palette.faint).padding(.horizontal, 18).frame(minWidth: 104).frame(height: 40).background(Palette.fill, in: Capsule())
+                }
+                .buttonStyle(PressStyle()).disabled(replying != nil || said.count < 6)
+            }
         }
-        .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
     }
 
     /// Drei Schritte statt eines Wortes: eingegangen, in Arbeit, live.
     private func stages(_ s: String?) -> some View {
         let at = s == "live" ? 3 : s == "in_arbeit" ? 2 : 1
         return HStack(spacing: 10) {
-            HStack(spacing: 4) { ForEach(1...3, id: \.self) { i in Capsule().fill(i <= at ? AnyShapeStyle((at == 3 ? Palette.on : PageTone.ideas).gradient) : AnyShapeStyle(Palette.ink.opacity(0.09))).frame(height: 5) } }.frame(maxWidth: 132)
+            HStack(spacing: 4) { ForEach(1...3, id: \.self) { i in Capsule().fill(i <= at ? AnyShapeStyle(at == 3 ? Palette.on : Palette.calm) : AnyShapeStyle(Palette.ink.opacity(0.09))).frame(height: 5) } }.frame(maxWidth: 132)
             Text(statusText(s)).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
             Spacer(minLength: 0)
         }
@@ -137,15 +154,38 @@ struct IdeasView: View {
     }
 
     private func send() {
-        busy = true; error = nil; sent = false
-        let body = (kind == .support ? "Support-Anfrage: " : "") + text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !busy else { return }
+        busy = true; error = nil; sent = nil
+        let words = text.trimmingCharacters(in: .whitespacesAndNewlines), help = kind == .support
+        let body: [String: String] = help ? ["text": words, "where": "Hilfe und Kontakt", "app": "iPhone \(AppConfig.versionLabel)", "device": "\(UIDevice.current.model), iOS \(UIDevice.current.systemVersion)"] : ["text": words]
         Task {
             do {
-                _ = try await state.api.raw("POST", "api/wishes", body: ["text": body])
-                withAnimation(.schifta) { text = ""; sent = true }
+                _ = try await state.api.raw("POST", help ? "api/problems" : "api/wishes", body: body)
+                Haptics.notify(.success)
+                withAnimation(.schifta) { text = ""; sent = T("Danke, ist angekommen.") }
                 await load()
-            } catch { self.error = state.handle(error) }
+            } catch {
+                if help, case APIError.transport = error {
+                    // Ohne Netz geht die Frage nicht verloren, sie wartet auf dem Gerät (ProblemSheet.swift).
+                    ProblemBox.keep(body, for: state.me?.email)
+                    withAnimation(.schifta) { text = ""; sent = T("Geht raus, sobald du wieder Netz hast.") }
+                } else { self.error = state.handle(error) }
+            }
             busy = false
+        }
+    }
+
+    private func answer(_ w: WishItem, _ words: String) {
+        guard replying == nil else { return }
+        replying = w.id; error = nil
+        Task {
+            defer { replying = nil }
+            do {
+                _ = try await state.api.raw("POST", "api/wishes", body: ["id": w.id, "text": words])
+                Haptics.notify(.success)
+                reply[w.id] = nil
+                await load()
+            } catch { state.notice = state.handle(error) }
         }
     }
 }

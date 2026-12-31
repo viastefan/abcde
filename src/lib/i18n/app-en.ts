@@ -2676,7 +2676,7 @@ export const APP_EN: Dict = {
   "tarif.free.f1": "Tasks, rounds & reports",
   "tarif.free.f2": "Timesheets & team chat",
   "tarif.free.f3": "Coins, trophies & milestones",
-  "tarif.team.f0": "Everything in Free — without limits",
+  "tarif.team.f0": "Everything in Free",
   "tarif.team.f1": "AI included: create jobs, tasks and messages in one sentence",
   "tarif.team.f2": "Send wishes straight from the app, with an answer from the AI",
   "tarif.team.f3": "Availability & job planning",

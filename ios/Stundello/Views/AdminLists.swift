@@ -814,6 +814,8 @@ struct DocsResponse: Decodable { var documents: LossyList<DocRow>? }
 struct DocumentsNativeView: View {
     @EnvironmentObject private var state: AppState
     @State private var file: URL?
+    /// Wird gerade geladen: große Dateien brauchen einen Moment, vorher sah man davon nichts und tippte zweimal.
+    @State private var opening: String?
     @State private var items: [DocRow] = []
     @State private var signs: AgreementsResponse?
     @State private var signId: String?
@@ -827,17 +829,17 @@ struct DocumentsNativeView: View {
                 Button { open(d) } label: {
                     Card(padding: 16) {
                         HStack(spacing: 14) {
-                            Image(systemName: SiteFiles.symbol(d.fileName ?? "")).font(.mark(20, .bold)).foregroundStyle(.white).frame(width: 46, height: 46)
-                                .background(Palette.calm, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                            Image(systemName: SiteFiles.symbol(d.fileName ?? "")).font(.mark(20, .medium)).foregroundStyle(Palette.ink).frame(width: 46, height: 46)
+                                .background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(d.title ?? d.fileName ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
                                 Text([owner(d), d.siteName, d.sizeBytes.map { ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file) }, dateText(d.createdAt)].compactMap { $0 }.joined(separator: " · ")).font(Typo.small).foregroundStyle(Palette.soft)
                             }
                             Spacer(minLength: 0)
-                            Image(systemName: "arrow.up.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
+                            if opening == d.id { ProgressView().tint(Palette.ink) }
                         }
                     }
-                }.buttonStyle(PressStyle())
+                }.buttonStyle(PressStyle()).disabled(opening != nil)
             }
         }
         .quickLookPreview($file)
@@ -850,7 +852,10 @@ struct DocumentsNativeView: View {
         return state.company?.members?.items.first { $0.id == mail }?.displayName
     }
     private func open(_ d: DocRow) {
+        guard opening == nil else { return }
+        opening = d.id; Haptics.tap()
         Task {
+            defer { opening = nil }
             do { file = try await SiteFiles.open(d.id, name: d.fileName ?? d.title ?? "", api: state.api) } catch { state.notice = state.handle(error) }
         }
     }

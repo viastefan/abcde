@@ -2676,7 +2676,7 @@ export const APP_DE: Dict = {
   "tarif.free.f1": "Aufgaben, Rundgänge & Berichte",
   "tarif.free.f2": "Stundenzettel & Team-Chat",
   "tarif.free.f3": "Coins, Pokale & Meilensteine",
-  "tarif.team.f0": "Alles aus Free — ohne Begrenzung",
+  "tarif.team.f0": "Alles aus Free",
   "tarif.team.f1": "KI inklusive: Einsätze, Aufgaben und Nachrichten in einem Satz anlegen",
   "tarif.team.f2": "Wünsche direkt in der App einreichen, mit Antwort der KI",
   "tarif.team.f3": "Verfügbarkeiten & Einsatz-Planung",
