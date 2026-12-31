@@ -56,3 +56,16 @@
 - 06:40–07:20: Android-Widget „Schicht" gebaut (Bau und Lint grün). Alle Server-Prüfungen in `scripts/` einmal durchlaufen lassen: alle grün bis auf eine in `nello-form-check.ts` (Marktplatz-Auftrag, Antwort „nichts" auf die Frage nach dem Ergebnis; die Prüfung erwartet noch die alte Regel, der Code verlangt inzwischen eine echte Beschreibung). Nichts geändert, der Marktplatz ist in den Apps aus.
 - 08:10: M106 Rest: Konnektoren (Prompt mit dem Menü des Systems, Token nur „Kopieren") und der Code auf der Ausweis-Karte; damit steht die alte schmale Leiste „Kopieren | Teilen" an keiner Stelle der iPhone-App mehr.
 - 08:30: Android: im Stundenzettel öffnet ein Tipp die Schicht, darunter „Protokoll mit Zertifikat" (PDF vom Server; kennt der Server den Weg noch nicht, sagt die App das). Lokaler Bau des Servers scheitert hier nur an den Google-Schriften (von hier nicht erreichbar), die Typen sind sauber.
+
+## Aufträge 05:09 bis 05:41 (kamen gesammelt um 08:50 an)
+- [ ] M128 (05:09, Bild „Ausfall und Planung") „Das sieht noch Kacke aus": die Karte mit „Nichts tun / Ersatz vorschlagen / Selbst umplanen".
+- [ ] M129 (05:10) „Wissen viel besser darstellen, ausarbeiten."
+- [ ] M130 (05:15, Bild Heute, Profilbild oben links) „Hier fehlt die Hand und auf einmal hat das Icon, wenn es das Nello-Maskottchen ist, einen weißen Container? Was soll das? Mach es freistehend wieder überall. Dann auch das große Maskottchen aus der Karte entfernen."
+- [ ] M131 (05:15, Bild Karte „Heute geplant": 2 Einsätze, zweimal Injoy 08:00 bis 16:00, „Du, Reinigung" und „Volker") „Geht das besser."
+- [ ] M132 (05:16) „Ort ändern geht nicht."
+- [ ] M133 (05:20, Bild Stundenzettel, Umschalter Team / Meine Zeiten / Protokolle) „Wieso ist das hier oben wieder kein Liquid Glass Tab wie davor besprochen. Nur Liquid Glass, und Schieben geil mit Effekt möglich machen wie davor mal, auch hier und überall dann."
+- [ ] M134 (05:20, Bild Schichtprotokoll-PDF) „Zertifikat viel besser, echter schreiben wie ein richtiges Zertifikat, aber dezenter, auch kleiner, viel kleiner, mit ‚geprüft'. Dann oben (Auffälligkeiten) auch dezenter, nicht so negativ."
+- [ ] M135 (05:22, Bild Nello-Gespräch „Wer arbeitet heute wo?") „Solche Sachen im Chat mit größeren Containern anzeigen, mit Bild, alles drin, besser. Allgemein mehr Visuals in die Ausgabe. Nello soll aus jedem Projekt weiterlernen, das Projekt jedes Einzelnen perfekt kennen und an den Eingaben wachsen."
+- [ ] M136 (05:24) „Raum scannen: Die Kamera muss davor fragen. Unbedingt Datenschutz streng beachten, überall bei so etwas."
+- [ ] M137 (05:24, Bild „Dein Profil") „Mach hier das ‚Noch nichts eingetragen' weg und statt dem Pfeil, wie oben, aber kleiner, so einen Kreis, wie weit es ausgefüllt ist."
+- [ ] M138 (05:41) „Merke: stundello.com hat jetzt ein neues Orbit-Blau, das überall in der App einbauen. Allgemein neue Design-Regel: minimal. Wenn du etwas siehst, bau selber alles optimal und einheitlich. Auch den Login-Screen am Handy besser machen, kleiner, mittig (wo nur die App möglich ist). In der App schauen, wo etwas cleaner gehört: weniger Inhalt ist meist besser, aber trotzdem verpackt, clean, minimalistisch, einfach."
