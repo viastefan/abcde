@@ -59,7 +59,7 @@ enum Palette {
     /// Der Grund der Seiten auch in einem Fenster, für die Anmeldung.
     static let page = Color(light: 0xF7F7F7, lightSheet: 0xF7F7F7, dark: 0x050607, darkSheet: 0x121417)
     /// Helles Mint des Neustart-Schilds (erst Limette, die war zu giftig), die zweite Akzentfarbe der Website (`--akz2`, Stefan 25.12.2026). Sparsam: Schilder wie „Ultra", sonst nirgends.
-    static let lime = Color(hex: 0x4B9BF0)
+    static let lime = Color(hex: 0x1F7AF0)
     /// Schrift auf Limette.
     static let limeInk = Color(hex: 0xFFFFFF)
     /// Karten und Blasen.
@@ -85,7 +85,7 @@ enum Palette {
     static let tabMark = Color(light: 0x83888F, dark: 0x8E939B)
     /// Gewählt, gezählt, erledigt, Fortschritt: festes Hellblau mit weißer Schrift, nie das dunkle Grau (Stefan, 26.12.2026, 23:02).
     /// Auch die Haupttasten: das alte Dunkelblau gibt es nicht mehr (23:06: „keine blauen solche Buttons mehr").
-    static var calm: Color { plain ? Color(light: 0x4B9BF0, dark: 0x4B93E2) : Accent.now.live }
+    static var calm: Color { plain ? Color(light: 0x1F7AF0, dark: 0x3D8BF2) : Accent.now.live }
     /// Gewählte Kapsel, gewählter Tag, gewähltes Gesicht: nur noch eine leise Tönung mit dunkler Schrift statt der vollen Farbfläche
     /// (Stefan, 30.12.2026, 16:08: „in App Farben blau weniger machen … weniger Farbe"). Die volle Farbe bleibt der einen Haupttaste,
     /// Zählern und Erledigt-Marken.
@@ -105,7 +105,7 @@ enum Palette {
     static var sendGlyph: Color { Color(light: 0xFFFFFF, dark: 0xFFFFFF) }
     /// Haupttasten als weiße Kapsel wie „Demo ansehen" auf dem ersten Bildschirm (Stefan, 26.12.2026, 06:26:
     /// „Buttons eher weiß machen"): hell weiß, nur eine hauchfeine Kante statt eines weichen Schattens (26.12.2026, 08:01), dunkel die angehobene Fläche. Die Schrift
-    /// darauf ist die Schriftfarbe. Das Hellblau #4B9BF0 bleibt für Zeichen, Kreise, Schalter und die Senden-Taste.
+    /// darauf ist die Schriftfarbe. Das Hellblau #1F7AF0 bleibt für Zeichen, Kreise, Schalter und die Senden-Taste.
     /// 26.12.2026, 08:41 (Stefan: „alles vereinheitlichen, Buttons"): eine Haupttaste in der ganzen App, gefüllt im Hellblau mit
     /// weißer Schrift. Weiß war auf weißen Karten und Blättern nicht zu sehen.
     static var key: AnyShapeStyle { AnyShapeStyle(action) }
@@ -134,7 +134,7 @@ enum Palette {
     /// Löschen und Fehler.
     static let danger = Color(light: 0xC62020, dark: 0xF28B82)
     /// Start-Taste: hell Stundello-Blau (nie schwarz), dunkel hell.
-    static let startKey = Color(hex: 0x4B9BF0)
+    static let startKey = Color(hex: 0x1F7AF0)
     static let startGlyph = Color(hex: 0xFFFFFF)
 }
 
@@ -151,8 +151,8 @@ extension Palette {
 /// Sonst nirgends: die übrigen Zeichen bleiben in Tinte.
 enum Spark {
     static let orange = Color(light: 0xD9622B, dark: 0xE08A5E), amber = Color(light: 0xC58A2B, dark: 0xD9AE66)
-    static let blue = Color(light: 0x4B9BF0, dark: 0x7DB9F7), pink = Color(light: 0xCB3E8B, dark: 0xDC7FB0)
-    static let violet = Color(light: 0x7A63D1, dark: 0xA594E3), teal = Color(light: 0x2C8C99, dark: 0x6BB8C2), slate = Color(light: 0x4B9BF0, dark: 0x7DB9F7)
+    static let blue = Color(light: 0x1F7AF0, dark: 0x7DB9F7), pink = Color(light: 0xCB3E8B, dark: 0xDC7FB0)
+    static let violet = Color(light: 0x7A63D1, dark: 0xA594E3), teal = Color(light: 0x2C8C99, dark: 0x6BB8C2), slate = Color(light: 0x1F7AF0, dark: 0x7DB9F7)
 }
 
 extension View {

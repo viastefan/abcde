@@ -38,9 +38,7 @@ struct NelloCard: View {
                 .buttonStyle(PressStyle())
             }
         case "people":
-            rows { x in
-                line(title: x.name ?? "", small: x.text ?? "", late: false, value: x.value ?? "") { Avatar(name: x.name ?? "", size: 38, email: x.email) } tail: { EmptyView() }
-            }
+            rows { x in person(x) }
         case "shift":
             VStack(alignment: .leading, spacing: 10) {
                 line(title: show.site ?? "", small: show.day ?? "", late: false, value: "") { SiteBadge(name: show.site ?? "", size: 44) } tail: { EmptyView() }
@@ -52,6 +50,39 @@ struct NelloCard: View {
                 DotDays(month: start, hours: Dictionary((show.days ?? [:]).compactMap { k, v in Int(k.suffix(2)).map { ($0, v) } }, uniquingKeysWith: +)).padding(12)
             }
         }
+    }
+
+    /// Eine Person, groß und mit Bild (Stefan, 31.12.2026, 05:22: „größere Container, mit Bild, alles drin"): ist der Text ein Objekt
+    /// der Firma, steht dessen Bild da und das Gesicht daran; Zeit oder Wert stehen in einer eigenen Zeile, nichts wird abgeschnitten.
+    private func person(_ x: NelloShow.Item) -> some View {
+        let name = x.name ?? "", text = x.text ?? "", value = x.value ?? ""
+        let site = state.sites.first { $0.name.lowercased() == text.lowercased() }?.name
+        return HStack(alignment: .center, spacing: 14) {
+            if let site {
+                SitePhotoBadge(name: site, size: 62)
+                    .overlay(alignment: .bottomTrailing) {
+                        Avatar(name: name, size: 30, email: x.email, live: false)
+                            .padding(2).background(Palette.surface, in: Circle()).offset(x: 8, y: 8)
+                    }
+                    .padding(.trailing, 6).padding(.bottom, 6)
+            } else {
+                Avatar(name: name, size: 56, email: x.email, live: false)
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                Text(Who.shown(name, x.email)).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
+                if !text.isEmpty { Text(text).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(2).fixedSize(horizontal: false, vertical: true) }
+                if !value.isEmpty {
+                    HStack(spacing: 6) {
+                        Image(systemName: "clock").font(.mark(12, .semibold)).foregroundStyle(Palette.soft)
+                        Text(verbatim: value.replacingOccurrences(of: "–", with: " – ")).font(.pt(15, .semibold)).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1)
+                    }
+                    .padding(.top, 1)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.leading, 10).padding(.trailing, 12).padding(.vertical, 12).frame(minHeight: 86).contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 
     private func rows<R: View>(@ViewBuilder _ row: @escaping (NelloShow.Item) -> R) -> some View {

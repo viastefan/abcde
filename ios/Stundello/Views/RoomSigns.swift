@@ -526,7 +526,7 @@ struct SignQR: View {
         .aspectRatio(1, contentMode: .fit)
         .overlay {
             GeometryReader { g in
-                Image("StundelloS").renderingMode(.template).resizable().scaledToFit().foregroundStyle(Color(hex: 0x4B9BF0))
+                Image("StundelloS").renderingMode(.template).resizable().scaledToFit().foregroundStyle(Color(hex: 0x1F7AF0))
                     .frame(height: g.size.height * 0.145).position(x: g.size.width / 2, y: g.size.height / 2)
             }
         }

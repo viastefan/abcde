@@ -148,7 +148,7 @@ struct AgreementsList: View {
             ForEach([24, 30, 20], id: \.self) { w in Capsule().fill(Color(hex: 0xD5DCEB)).frame(width: CGFloat(w), height: 3) }
             Spacer(minLength: 0)
             HStack(spacing: 5) {
-                ForEach(["company", "person"], id: \.self) { s in Capsule().fill(a.sign(s) == nil ? Color(hex: 0xC4CDDD) : Color(hex: 0x4B9BF0)).frame(height: 3) }
+                ForEach(["company", "person"], id: \.self) { s in Capsule().fill(a.sign(s) == nil ? Color(hex: 0xC4CDDD) : Color(hex: 0x1F7AF0)).frame(height: 3) }
             }
         }
         .padding(.horizontal, 8).padding(.vertical, 11).frame(width: 46, height: 58)
@@ -240,7 +240,7 @@ struct AgreementSheet: View {
         if a.status == "open" {
             if a.paper != nil { hint(T("Braucht die Unterschrift auf Papier. Ausdrucken und von Hand unterschreiben.")) }
             if a.version > 1, let s = a.steps?.last(where: { $0.what == "changed" }) {
-                hint(T("%@ hat etwas geändert.", s.name) + " " + ((s.note ?? "").isEmpty ? T("Neues ist blau markiert.") : s.note!), tint: Color(hex: 0x4B9BF0).opacity(0.14))
+                hint(T("%@ hat etwas geändert.", s.name) + " " + ((s.note ?? "").isEmpty ? T("Neues ist blau markiert.") : s.note!), tint: Color(hex: 0x1F7AF0).opacity(0.14))
             }
             if a.gaps == true { BlankFields(text: a.text, labels: a.blanks, values: $values) }
         }
@@ -248,7 +248,7 @@ struct AgreementSheet: View {
             Button { original(a) } label: {
                 Card(padding: 16) {
                     HStack(spacing: 14) {
-                        PdfGlyph(tone: Color(hex: 0x4B9BF0)).overlay { if busy == "original" { ProgressView() } }
+                        PdfGlyph(tone: Color(hex: 0x1F7AF0)).overlay { if busy == "original" { ProgressView() } }
                         Text(T("Vertrag lesen")).font(Typo.strong).foregroundStyle(Palette.ink)
                         Spacer(minLength: 0)
                         Image(systemName: "arrow.up.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
@@ -350,7 +350,7 @@ struct AgreementSheet: View {
                     Text(line).font(.pt(15, head ? .bold : .regular)).foregroundStyle(ink).lineSpacing(3)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.vertical, 1).padding(.horizontal, 6)
-                        .background(fresh ? Color(hex: 0x4B9BF0).opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                        .background(fresh ? Color(hex: 0x1F7AF0).opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                         .padding(.horizontal, -6)
                 }
             }
@@ -681,7 +681,7 @@ struct SignaturePadView: View {
         Canvas { g, _ in
             for s in strokes { g.stroke(Path(Self.line(s)), with: .color(Color(hex: 0x0B1A45)), style: StrokeStyle(lineWidth: 2.8, lineCap: .round, lineJoin: .round)) }
         }
-        .background(Color(hex: 0x4B9BF0).opacity(0.08), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(Color(hex: 0x1F7AF0).opacity(0.08), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .contentShape(Rectangle())
         .highPriorityGesture(
             DragGesture(minimumDistance: 0, coordinateSpace: .local)

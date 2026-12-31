@@ -764,7 +764,7 @@ struct HolidaySign: View {
     var body: some View {
         Image(systemName: Self.symbol(name)).font(.mark(size * 0.46, .semibold)).foregroundStyle(.white)
             .frame(width: size, height: size)
-            .background(LinearGradient(colors: [Color(hex: 0x8CC3FB), Color(hex: 0x4B9BF0)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: size * 0.3, style: .continuous))
+            .background(LinearGradient(colors: [Color(hex: 0x8CC3FB), Color(hex: 0x1F7AF0)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: size * 0.3, style: .continuous))
             .accessibilityHidden(true)
     }
 }

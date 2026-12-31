@@ -58,7 +58,7 @@ fun SchiftaColors.onSheet(): SchiftaColors =
 
 // Dieselben Farben wie auf dem iPhone (Theme.swift, 26.12.2026, 12:33): neutraler heller Grund, weiße Karten mit Haarlinie,
 // fast schwarze Schrift, festes Hellblau für Tasten, Zahlen und Auswahl, ein Hauch Sand in den Figuren (23:04). Dunkel ist neutral, fast schwarz (23:09).
-private val LinkBlue = Color(0xFF4B9BF0)
+private val LinkBlue = Color(0xFF1F7AF0)
 private val LinkBlueLight = Color(0xFF7DB9F7)
 
 val LightSchifta = SchiftaColors(
@@ -93,9 +93,9 @@ val DarkSchifta = SchiftaColors(
     live = LinkBlueLight,
     pause = Color(0xFF8B8F96),
     danger = Color(0xFFF28B82),
-    buttonBg = Color(0xFF4B93E2),
+    buttonBg = Color(0xFF3D8BF2),
     buttonFg = Color(0xFFFFFFFF),
-    startBg = Color(0xFF4B93E2),
+    startBg = Color(0xFF3D8BF2),
     startFg = Color(0xFFFFFFFF),
     isDark = true,
 )

@@ -87,7 +87,7 @@ private struct StartKey: View {
                 Text(attributes.words.start).font(.system(size: 16, weight: .semibold))
             }
             .foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 42)
-            .background(Color(0x4B9BF0), in: Capsule())
+            .background(Color(0x1F7AF0), in: Capsule())
         }
     }
 }
@@ -171,7 +171,7 @@ private struct GlanceView: View {
     @Environment(\.widgetFamily) private var family
     let entry: GlanceEntry
     private var g: ShiftGlance? { entry.glance }
-    private let blue = Color(0x4B9BF0)
+    private let blue = Color(0x1F7AF0)
 
     private var kind: ShiftGlance.Kind { g?.kind ?? .worker }
     /// Der Einsatz ist vorbei, die App war seitdem nicht offen.

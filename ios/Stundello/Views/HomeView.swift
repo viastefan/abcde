@@ -867,7 +867,7 @@ struct StartGround: View {
     var radius: CGFloat = 24
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        let blue = Palette.isPlain ? [Color(hex: 0x74B7FA), Color(hex: 0x4B9BF0), Color(hex: 0x3585DE)] : [Palette.action.opacity(0.86), Palette.action, Palette.action]
+        let blue = Palette.isPlain ? [Color(hex: 0x74B7FA), Color(hex: 0x1F7AF0), Color(hex: 0x3585DE)] : [Palette.action.opacity(0.86), Palette.action, Palette.action]
         // Eine ruhige, glatte Fläche: kein Verlauf, kein Lichtfleck, keine Kante mehr (Stefan, 30.12.2026, 20:47: „das Blau sieht
         // auch Kacke aus"; dazu „weniger Farbe, moderner", 16:08).
         shape.fill(Palette.isPlain ? blue[1] : Palette.action)

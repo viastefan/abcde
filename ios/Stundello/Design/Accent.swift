@@ -30,7 +30,7 @@ enum Accent {
         var gradient: LinearGradient {
             if top == 0x4F7CC0 {
                 return LinearGradient(stops: [.init(color: Color(hex: 0x2F7FD6), location: 0), .init(color: Color(hex: 0x3E8DE4), location: 0.5),
-                                              .init(color: Color(hex: 0x4B9BF0), location: 0.82), .init(color: Color(hex: 0x7AC3FF), location: 1.15)],
+                                              .init(color: Color(hex: 0x1F7AF0), location: 0.82), .init(color: Color(hex: 0x7AC3FF), location: 1.15)],
                                       startPoint: .topLeading, endPoint: .bottomTrailing)
             }
             return LinearGradient(colors: [Color(hex: top), Color(hex: bottom)], startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -53,7 +53,7 @@ enum Accent {
     static func tones(_ c: UInt32) -> Tones {
         if c == linkBlue {
             // Standard (Stefan, 16.12.2026: „weg vom Orange"): Tasten in Navy, Markenblau für alles, was läuft (17.12.2026).
-            return Tones(light: 0x4B9BF0, dark: 0x7DB9F7, top: 0x74B7FA, bottom: 0x4B9BF0, tintLight: 0xFAFAFA, tintDark: 0x0D0F11, bubbleLight: 0xE6F1FD, bubbleDark: 0x23303D)
+            return Tones(light: 0x1F7AF0, dark: 0x7DB9F7, top: 0x74B7FA, bottom: 0x1F7AF0, tintLight: 0xFAFAFA, tintDark: 0x0D0F11, bubbleLight: 0xE6F1FD, bubbleDark: 0x23303D)
         }
         let p = rgb(c)
         if (p.max() ?? 0) - (p.min() ?? 0) < 0.09 {

@@ -675,3 +675,13 @@ Jedes Feld, in das man frei schreibt (Notiz, Meldung, „was fehlt", Nachricht, 
 - **Gewählter Zustand:** Kapseln und Gesichter leise getönt (`Palette.picked`, dunkle Schrift). Volle blaue Fläche (`Palette.calm`) nur mit weißer Schrift und weißer Marke. Nie dunkle Schrift oder schwarze Marke auf Blau (Fehler vom 30.12.2026, 20:27).
 
 - Leere Zustände (ein Zeichen, ein Satz) stehen immer senkrecht mittig im sichtbaren Bereich, wenn sonst nichts dort steht; überall gleich (iPhone: `.midScreen()`, steckt in `EmptyState` und `EmptyHead`). Nie oben kleben lassen.
+
+## Regeln vom 31.12.2026, früh
+- **Blau der Marke:** #1F7AF0 (im Dunkeln #3D8BF2), wie auf stundello.com. Das alte Hellblau #4B9BF0 kommt nicht mehr vor.
+- **Figuren stehen frei:** Eine Figur als Profilbild steht nie in einem Kreis und nie auf einer Scheibe. Keine große Figur als Grund einer Karte.
+- **Kamera fragt vorher:** Jede Kamera öffnet sich erst nach der eigenen Seite „Kamera öffnen?" (`CameraGate`), die sagt, was mit dem Bild geschieht. Neue Kamera-Wege gehen immer durch `CameraView`, `LiveScanView`, `DocumentScanner`, `SignScanner` oder `RoomScanFlow`.
+- **Umschalter:** immer `SegmentBar` (Liquid Glass, schiebbar), nie ein eigener.
+- **Gleiches zusammenfassen:** Gleiches Objekt zur gleichen Zeit ist eine Zeile mit mehreren Gesichtern, nie zwei Zeilen.
+- **Leere Angaben:** kein „Noch nichts eingetragen"; ein kleiner Kreis zeigt den Füllstand.
+- **Minimal:** weniger Inhalt ist meist besser, aber sauber verpackt.
+- **Prüfstand:** Neue oder geänderte Seiten bekommen eine Nummer in `Views/SzenenSeiten.swift` und stehen in `ios/pruefstand.txt`; die Bilder liegen danach im Zweig `pruefstand-iphone`. Erst ansehen, dann als fertig melden.
