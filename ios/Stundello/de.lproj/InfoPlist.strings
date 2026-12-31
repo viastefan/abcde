@@ -3,3 +3,4 @@
 "NSCameraUsageDescription" = "Für Fotos, die du selbst aufnimmst: Rundgang, Geräte, Putzmittel und Belege. Und um Raum-Schilder zu scannen. Auch für den Arztschein bei einer Krankmeldung.";
 "NSMicrophoneUsageDescription" = "Stundello nutzt das Mikrofon nur, wenn du mit Nello sprichst oder im Chat eine Sprachnachricht aufnimmst.";
 "NSSpeechRecognitionUsageDescription" = "Damit Nello versteht, was du sagst, wandelt Apple deine Worte in Text um.";
+"NSPhotoLibraryAddUsageDescription" = "Stundello legt ein Bild nur dann in deinen Fotos ab, wenn du „Bild sichern“ antippst.";
