@@ -233,6 +233,12 @@ struct AbsencesView: View {
                         }
                     }
                 }
+                // Ohne eigenen Eintrag steht das da, statt einer leeren Stelle (Stefan, 29.12.2026, 18:41).
+                if loaded, mine.isEmpty {
+                    SectionTitle(text: T("Deine Anträge")).padding(.top, 10)
+                    Text(T("Keine Abwesenheit eingetragen.")).font(Typo.body).foregroundStyle(Palette.soft)
+                        .padding(18).frame(maxWidth: .infinity, alignment: .leading).cardGround(22)
+                }
                 if !mine.isEmpty {
                     SectionTitle(text: T("Deine Anträge")).padding(.top, 10)
                     VStack(spacing: 10) {

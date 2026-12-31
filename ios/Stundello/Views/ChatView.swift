@@ -302,6 +302,7 @@ struct ChatThreadView: View {
         }
         if let t = message.body, !t.isEmpty {
             Button { UIPasteboard.general.string = t } label: { Label(T("Kopieren"), systemImage: "doc.on.doc") }
+            ShareLink(item: t) { Label(T("Senden an"), systemImage: "arrowshape.turn.up.right") }
         }
         if !mine {
             Button(role: .destructive) { reporting = message } label: { Label(T("Nachricht melden"), systemImage: "exclamationmark.bubble") }

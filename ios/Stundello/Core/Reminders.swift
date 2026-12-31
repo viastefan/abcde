@@ -24,6 +24,8 @@ final class Reminders: NSObject, ObservableObject {
         var tasks = false
         /// Countdown auf dem Sperrbildschirm. Ohne Wert (alte Einstellungen) gilt an.
         var lock: Bool?
+        /// Zehn Minuten vor dem geplanten Ende, mit einem Spruch (Stefan, 28.12.2026). Ohne Wert gilt an.
+        var nearEnd: Bool?
     }
 
     @Published var prefs: Prefs { didSet { if prefs != oldValue { save(); sync(); if prefs.lock != oldValue.lock, let state { LockScreen.sync(state) }; if prefs.on != oldValue.on, let state { Push.shared.sync(state) } } } }
@@ -110,6 +112,26 @@ final class Reminders: NSObject, ObservableObject {
         }
     }
 
+    /// Die Sammlung für „Noch 10 Minuten": kurz, freundlich, ohne Druck.
+    static var sayings: [String] {
+        [
+            T("Gleich geschafft. Noch einmal durchsehen, dann ist Feierabend."),
+            T("Endspurt. Was jetzt glänzt, sieht morgen jemand zuerst."),
+            T("Zehn Minuten noch. Zeit für den letzten Blick in jede Ecke."),
+            T("Fast fertig. Licht aus, Fenster zu, Tür ab?"),
+            T("Gute Arbeit bis hierher. Jetzt nur noch aufräumen."),
+            T("Der letzte Schliff zählt. Dann darfst du stolz gehen."),
+            T("Gleich ist Schluss. Material zurück an seinen Platz?"),
+            T("Noch ein Raum, noch ein Blick, dann ist es gut."),
+            T("Du hast es fast. Denk an den Müll und an den Schlüssel."),
+            T("Kurz vor dem Ende: Fehlt etwas? Dann sag es gleich der Leitung."),
+            T("Feierabend in Sicht. Mach es rund."),
+            T("Zehn Minuten, die den Unterschied machen."),
+            T("Bald geschafft. Ein sauberer Abschluss ist die halbe Miete."),
+            T("Noch kurz durchatmen, dann die letzte Runde."),
+        ]
+    }
+
     private static func moment(_ day: String?, _ clock: String?) -> Date? {
         let d = (day ?? "").split(separator: "-").compactMap { Int($0) }
         let c = (clock ?? "").split(separator: ":").compactMap { Int($0) }
@@ -153,6 +175,22 @@ final class Reminders: NSObject, ObservableObject {
                 let at = since.addingTimeInterval(45 * 60)
                 if at > now {
                     list.append(Item(id: "pause", date: at, title: T("Deine Pause läuft seit 45 Minuten"), body: T("Tippe, um bei %@ weiterzuarbeiten.", name), route: "home"))
+                }
+            }
+            // Zehn Minuten vor dem geplanten Ende: jedes Mal ein anderer Satz aus der Sammlung, je Schicht derselbe.
+            if prefs.nearEnd ?? true, let begin = shift.startDate, !shift.isPaused {
+                let plan = state.schedule.first { e in
+                    guard (e.label ?? e.title ?? "").lowercased() == label.lowercased(), let b = Reminders.moment(e.date, e.startTime) else { return false }
+                    return abs(b.timeIntervalSince(begin)) < 3 * 3_600
+                }
+                if let plan, let b = Reminders.moment(plan.date, plan.startTime), var end = Reminders.moment(plan.date, plan.endTime) {
+                    if end <= b { end = end.addingTimeInterval(86_400) }
+                    let at = end.addingTimeInterval(-600)
+                    if at > now {
+                        let lines = Reminders.sayings
+                        let pick = lines[abs(shift.id.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0xFFFF }) % lines.count]
+                        list.append(Item(id: "bald", date: at, title: T("Noch 10 Minuten bei %@", name), body: pick, route: "home"))
+                    }
                 }
             }
             if prefs.forgotten, let begin = shift.startDate {
@@ -315,6 +353,7 @@ struct ReminderSettings: View {
                     if reminders.prefs.beforeShift { leadRow.transition(.opacity) }
                     row("play.circle", T("Noch nicht gestartet"), $reminders.prefs.notStarted, T("Zehn Minuten nach Beginn, wenn die Schicht noch nicht läuft."))
                     row("cup.and.saucer", T("Lange Pause"), $reminders.prefs.longBreak, T("Wenn deine Pause seit 45 Minuten läuft."))
+                    row("flag.checkered", T("Kurz vor dem Ende"), Binding(get: { reminders.prefs.nearEnd ?? true }, set: { reminders.prefs.nearEnd = $0 }), T("Zehn Minuten vor dem geplanten Ende, mit einem kurzen Satz zum Abschluss."))
                     row("clock", T("Ende vergessen"), $reminders.prefs.forgotten, T("15 Minuten nach dem geplanten Ende, wenn die Zeit noch zählt. Ohne Plan nach 10 Stunden."))
                 }
                 .padding(.vertical, 4).cardGround(24)

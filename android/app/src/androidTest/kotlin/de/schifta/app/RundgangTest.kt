@@ -170,7 +170,9 @@ class RundgangTest {
         }
         Area.entries.filter { it != Area.SPECIAL && it.query(isLead) != null }.forEach { area ->
             // Über der Leiste suchen: dort heißt ein Reiter genauso. Steht der Bereich weiter oben, noch einmal von vorn.
-            val row = reach(s(area.title), 0.78) ?: run { top(); reach(s(area.title), 0.78) }
+            // Der Marktplatz steht bei Mitarbeitenden als ruhige Zeile „Marktplatz ansehen" oben in „Mehr" (30.12.2026).
+            val title = if (area == Area.MARKET && !isLead) s(R.string.market_look) else s(area.title)
+            val row = reach(title, 0.78) ?: run { top(); reach(title, 0.78) }
             if (row == null) {
                 problems += "$prefix: ${area.key} nicht in der Liste"
                 return@forEach
