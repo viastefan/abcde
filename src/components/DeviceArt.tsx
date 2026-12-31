@@ -1,7 +1,8 @@
-import { deviceArt } from "@/lib/device-guides";
+import { deviceArt, deviceKnown } from "@/lib/device-guides";
 
-/** Zeichnung je Geräteart, solange kein Foto da ist. */
-export default function DeviceArt({ kind }: { kind: string }) {
+/** 3D-Bild der Geräteart. Kennen wir die Art nicht, das Foto, sonst der Eimer. */
+export default function DeviceArt({ kind, name, photo }: { kind?: string; name?: string; photo?: string }) {
+  const foto = !deviceKnown(kind, name) && photo;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={`/geraete/${deviceArt(kind)}.svg?v=2`} alt="" aria-hidden className="dv-art" />;
+  return <img src={foto || `/geraete/3d/${deviceArt(kind, name)}.webp`} alt="" aria-hidden className={foto ? "dv-foto" : "dv-art"} />;
 }

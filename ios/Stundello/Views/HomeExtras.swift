@@ -362,7 +362,7 @@ struct NewsStrip: View {
                 if let mark { StateTag(text: mark.text, tone: mark.tone).padding(.bottom, 2) }
                 Text(title).font(.pt(15, .semibold)).foregroundStyle(urgent && mark == nil ? tint : Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
                 if let text, !text.isEmpty {
-                    Text(text).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
+                    Text(text).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(5).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 }
             }
             Spacer(minLength: 0)

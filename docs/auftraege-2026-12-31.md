@@ -127,3 +127,11 @@
 - [x] **M167** „Die Container sind mir jetzt doch überall zu breit mach die ein wenig kleiner schmaler wieder“ → am Handy 18 statt 10 Punkte Rand auf allen Seiten der Website, zentral in `neu.module.css` (`--saum`). Noch nicht live.
 - [x] **M168** 21:42 „Ja“ mit Bild der KI-Seite: Nellos Seite verschmierte beim Drehen zu Streifen. Der Stoff läuft jetzt um die Kante weiter (`nello3d.ts`), aus jedem Winkel geprüft. „Ja“ nicht als Freigabe zum Live-Stellen gewertet.
 - [x] **M169** 21:45 (Bild: Unternehmen, 2018/2026 eingekreist) „Das sieht komisch aus“: Zahlen klebten abgeschnitten am unteren Rand. Jetzt unten derselbe Abstand wie oben und links, auch im Blog („633 €“, „7 Tage“) und beim Newsletter (1, 2, 3).
+
+## 21:55 (Bild: Website, Karte „Geräte“ mit 3D-Akku-Sauger)
+
+- [ ] **M170** „So auch Geräte in der app darstellen dann mit Bild Scan erkennt das auch automatisch“
+
+## 22:16 (Bild: iPhone, Fenster „Schon fertig?“ beim Beenden)
+
+- [ ] **M171** „Das hier nativ je nach Gerät mittig darstellen richtig so sieht Scheiße altmodisch aus keneblauen buttons mehr“

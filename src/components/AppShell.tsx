@@ -1,6 +1,7 @@
 "use client";
 
 import NetzWache from "./NetzWache";
+import EmbedPlus from "./EmbedPlus";
 import { noteRunning } from "@/lib/running";
 import { isValidElement, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { everyActive } from "@/lib/active";
@@ -2171,6 +2172,7 @@ export default function AppShell({
         <ShiftEndOverlay />
         <ProblemHost embed={embed} />
         {embed && <NetzWache />}
+        {embed && <EmbedPlus />}
         {!embed && <Onboarding isAdmin={false} userEmail={userEmail} />}
         <DesktopSidebar
           collapsed={sbCollapsed}
@@ -2308,6 +2310,7 @@ export default function AppShell({
       <ShiftEndOverlay />
         <ProblemHost embed={embed} />
         {embed && <NetzWache />}
+        {embed && <EmbedPlus />}
       <ShiftDetailHost />
       <AvenVoice />
       {!embed && <JoinOverlay />}

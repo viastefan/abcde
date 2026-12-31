@@ -180,8 +180,8 @@ struct ShiftDetailSheet: View {
             .toolbar(entry != nil ? .hidden : .visible, for: .navigationBar)
             .task(id: detailEntry?.id) { if let e = detailEntry { await info.load(e) } }
             .locationBlockAlert(state)
-            .sheet(item: $ending) { shift in
-                EndShiftSheet(shift: shift, back: true) { reason in
+            .centerPopup(item: $ending) { shift in
+                EndShiftPopup(shift: shift) { reason in
                     Task { await state.shiftAction("stop", shift: shift, earlyReason: reason); dismiss() }
                 }
                 .environmentObject(state)

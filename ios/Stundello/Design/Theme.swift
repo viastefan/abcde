@@ -135,6 +135,10 @@ enum Palette {
     static let danger = Color(light: 0xC62020, dark: 0xF28B82)
     /// „Beenden" ist immer rot, volle Fläche mit weißer Schrift (Stefan, 31.12.2026, 18:28). Nur für das Ende einer Schicht.
     static let stop = Color(light: 0xE0342A, dark: 0xD23B30)
+    /// Schicht starten im Fenster in der Mitte: grün wie Start und Anruf auf dem iPhone, Gegenstück zum roten Beenden.
+    static let go = Color(light: 0x1E9E55, dark: 0x23A45B)
+    /// Karte in der Mitte und die ruhige Taste darauf.
+    static let popup = Color(light: 0xFFFFFF, dark: 0x1C1F23), popupKey = Color(light: 0xEDEEF0, dark: 0x2C3036)
     /// Start-Taste: hell Stundello-Blau (nie schwarz), dunkel hell.
     static let startKey = Color(hex: 0x1F7AF0)
     static let startGlyph = Color(hex: 0xFFFFFF)

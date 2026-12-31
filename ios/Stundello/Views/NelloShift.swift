@@ -73,11 +73,11 @@ struct NelloShiftCard: View {
         }
         .animation(.schifta, value: state.activeShift?.id)
         .animation(.schifta, value: chosen)
-        .sheet(isPresented: $asking, onDismiss: { if let live = startWith { startWith = nil; begin(live: live) } }) {
-            StartSheet(site: site ?? "") { startWith = $0 }.environmentObject(state)
+        .centerPopup(isPresented: $asking, onDismiss: { if let live = startWith { startWith = nil; begin(live: live) } }) {
+            StartPopup(site: site ?? "") { startWith = $0 }.environmentObject(state)
         }
-        .sheet(item: $ending) { s in
-            EndShiftSheet(shift: s) { reason in
+        .centerPopup(item: $ending) { s in
+            EndShiftPopup(shift: s) { reason in
                 Haptics.notify(.success)
                 worked = Fmt.duration(ms: s.netMs())
                 Task { await state.shiftAction("stop", shift: s, earlyReason: reason) }
