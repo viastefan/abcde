@@ -102,7 +102,11 @@ import androidx.compose.foundation.text.BasicText
 val CardShape = RoundedCornerShape(26.dp)
 val ScreenPadding = 20.dp
 
-/** Die eine Haupttaste eines Bildschirms: voll rund, Graublau mit weißer Schrift, nie hoch. */
+/** Haupttasten sind ein ruhiges, kräftigeres Grau mit Schrift in Tinte, nie blau und nie schwarz (Stefan, 01.01.2027, 14:08), wie auf dem iPhone. */
+@Composable
+fun mainKey(): Color = if (Schifta.colors.isDark) Color(0xFF33383F) else Color(0xFFE2E4E8)
+
+/** Die eine Haupttaste eines Bildschirms: voll rund, nie hoch. */
 @Composable
 fun PrimaryButton(
     text: String,
@@ -121,8 +125,8 @@ fun PrimaryButton(
         modifier = modifier.fillMaxWidth().heightIn(min = 50.dp),
         shape = CircleShape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = if (stops) StopRed else if (danger) c.danger else c.buttonBg,
-            contentColor = if (stops) Color.White else if (danger) c.paper else c.buttonFg,
+            containerColor = if (stops) StopRed else if (danger) c.danger else mainKey(),
+            contentColor = if (stops) Color.White else if (danger) c.paper else c.ink,
             disabledContainerColor = c.fill,
             disabledContentColor = c.faint,
         ),

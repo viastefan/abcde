@@ -5,6 +5,15 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 01.01.2027, 15 Uhr
+
+- **KI mit vollem Zugriff** (`src/lib/mcp/mehr.ts`, `kunde-tun.ts`, `titel.ts`, `src/lib/acting.ts`): 71 Werkzeuge. Jedes ruft den Weg auf, den auch die App nimmt (`actAs`), also gleiche Rechte und Mitteilungen. Bewusst nicht dabei: Schicht starten und beenden, Krankheit, Unfall, Lohn, Personen entfernen, Rollen, Objekte löschen. Eingeladene Leitungen haben über den Konnektor jetzt dieselben Rechte wie in der App. Prüfung: `scripts/ki-vollzugriff-check.mjs` (Server mit `WETTER_BASE=http://localhost:3199`).
+- **Wetter** für Nello: `src/lib/wetter.ts`, MET Norway, ohne Schlüssel. Gegen den echten Dienst noch nicht geprüft (aus der Cloud gesperrt).
+- **Früher starten**: `api/shifts/release` mit `why: "frueher"`; Nello prüft Plan und Ruhezeit mit den festen Regeln, fragt nach fünf Minuten einmal nach (nur solange das Fenster offen ist). iPhone: `EarlyStart.swift`. Android und Web haben das Fenster noch nicht.
+- **iPhone**: Haupttasten grau statt blau (`Palette.action`), „Schicht starten" ab zwölf Stunden vorher blau, Sprechen mit Markierungen (`SpokenMarks.swift`), Nello mit Gefühlen (`NelloFigure.swift`), `closeable` = X rechts, Punkte links. Schrift überall 0,6 kleiner (`Font.pt`).
+- **Haus**: `scripts/neu/haus-modern.py`, Bild `haus-modern`.
+- Alles wirkt auf dem Server erst nach „live".
+
 ## Stand 31.12., 23:55 Uhr: App (auf main, NICHT live)
 
 - **Leere Seiten:** nur noch Nello mit Text daneben, mittig, ohne Kasten und ohne Icon. Ein Weg: groß neben der Kugel. Ab zwei Wegen ein Rad (`NelloEmpty.swift`, `NelloEmpty.kt`, `WayWheel.tsx`). Neue leere Seite = `EmptyState` mit `ways`, nie ein Zeichen.

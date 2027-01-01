@@ -41,7 +41,8 @@ import de.schifta.app.ui.theme.painterResource
 @Composable
 fun Tile(@DrawableRes icon: Int, title: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(modifier.cardGround(RoundedCornerShape(22.dp)).clickable(role = Role.Button, onClick = onClick).heightIn(min = 96.dp)) {
-        SunkMark(icon, 74.dp, Modifier.align(Alignment.TopEnd))
+        // Klein und ganz oben rechts, nie angeschnitten (Stefan, 01.01.2027, 14:24).
+        Icon(painterResource(icon), contentDescription = null, tint = Schifta.colors.ink, modifier = Modifier.align(Alignment.TopEnd).padding(top = 13.dp, end = 13.dp).size(22.dp))
         Text(
             // Nie abgeschnitten: lange Wörter trennen an der richtigen Stelle, zwei Wörter stehen untereinander.
             title.replace("Beanstandungen", "Beanstan-\ndungen"), style = MaterialTheme.typography.titleSmall.copy(lineHeight = 18.sp), color = Schifta.colors.ink, maxLines = 2, overflow = TextOverflow.Ellipsis,

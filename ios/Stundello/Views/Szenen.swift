@@ -52,7 +52,7 @@ enum Szenen {
 
     private static let praxis = "Praxis Dr. Sommer", buero = "Büro am Stadtpark", kita = "Kita Sonnenhof", hotel = "Hotel Lindenhof"
     private static func json<T: Decodable>(_ any: Any) -> T { try! JSONDecoder().decode(T.self, from: JSONSerialization.data(withJSONObject: any)) }
-    private static func iso(_ minuten: Int) -> String { ISO8601DateFormatter().string(from: Date().addingTimeInterval(Double(minuten) * 60)) }
+    nonisolated private static func iso(_ minuten: Int) -> String { ISO8601DateFormatter().string(from: Date().addingTimeInterval(Double(minuten) * 60)) }
     private static func hm(_ minuten: Int) -> String {
         let f = DateFormatter(); f.locale = Locale(identifier: "de_DE"); f.dateFormat = "HH:mm"
         let t = Date().addingTimeInterval(Double(minuten) * 60).timeIntervalSinceReferenceDate

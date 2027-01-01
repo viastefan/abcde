@@ -95,11 +95,11 @@ private fun ColorCard(content: @Composable ColumnScope.() -> Unit) {
 private fun CardKey(text: String, tint: Color, onClick: () -> Unit, modifier: Modifier = Modifier, filled: Boolean = true, enabled: Boolean = true, loading: Boolean = false, leading: @Composable (RowScope.(Color) -> Unit)? = null) {
     // Haupttaste in Tinte, Nebentaste als ruhige graue Fläche; die Objektfarbe färbt keine Tasten mehr.
     val c = Schifta.colors
-    val fg = if (filled) c.buttonFg else c.ink
+    val fg = c.ink
     Row(
         modifier
             .clip(CircleShape)
-            .background(if (filled) c.buttonBg else c.ink.copy(alpha = 0.06f))
+            .background(if (filled) de.schifta.app.ui.components.mainKey() else c.ink.copy(alpha = 0.06f))
             .clickable(enabled = enabled && !loading, role = Role.Button, onClick = onClick)
             .heightIn(min = 50.dp)
             .padding(horizontal = 12.dp, vertical = 10.dp),

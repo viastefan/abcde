@@ -227,7 +227,7 @@ private fun PhoneCard(vm: MainViewModel, needed: Boolean) {
         }
         Spacer(Modifier.width(12.dp))
         Box(
-            Modifier.clip(CircleShape).background(if (on) c.ink.copy(alpha = 0.07f) else c.buttonBg).clickable(role = Role.Button) {
+            Modifier.clip(CircleShape).background(if (on) c.ink.copy(alpha = 0.07f) else de.schifta.app.ui.components.mainKey()).clickable(role = Role.Button) {
                 if (on) {
                     // Ausschalten geht nur in den Einstellungen des Handys.
                     Intents.openAppSettings(context)
@@ -242,7 +242,7 @@ private fun PhoneCard(vm: MainViewModel, needed: Boolean) {
                 }
             }.heightIn(min = 40.dp).padding(horizontal = 16.dp),
             contentAlignment = Alignment.Center,
-        ) { Text(stringResource(if (on) R.string.loc_change else R.string.loc_allow), style = MaterialTheme.typography.titleSmall, color = if (on) c.ink else c.buttonFg, maxLines = 1) }
+        ) { Text(stringResource(if (on) R.string.loc_change else R.string.loc_allow), style = MaterialTheme.typography.titleSmall, color = c.ink, maxLines = 1) }
     }
 }
 
