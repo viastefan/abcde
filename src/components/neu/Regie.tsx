@@ -35,6 +35,15 @@ export default function Regie() {
     // Die Szenen in Abschnitt 4 laufen nur, solange man sie sieht.
     const motion = document.querySelector<HTMLElement>("[data-motion]"), io = new IntersectionObserver(([e]) => motion?.toggleAttribute("data-laeuft", e.isIntersecting));
     if (motion) io.observe(motion); // auf den Unterseiten gibt es die Szenen nicht
+    // Kleine Szenen ruhen außerhalb des Bildes (content-visibility). Beim ersten Ankommen starten sie mitten in ihrer Runde, dann ist die Karte nie leer (Stefan, 01.01.2027).
+    const schon = new WeakSet<Element>();
+    document.addEventListener("contentvisibilityautostatechange", (e) => {
+      const x = e.target as HTMLElement;
+      if ((e as Event & { skipped: boolean }).skipped || !x.matches?.("[data-voll]") || schon.has(x)) return;
+      schon.add(x);
+      const L = x.getAnimations({ subtree: true }), runde = Math.max(0, ...L.map((a) => Number(a.effect?.getTiming().duration) || 0));
+      for (const a of L) a.currentTime = runde * 0.5;
+    }, { capture: true, signal: ab.signal });
     lage();
     return () => { ab.abort(); io.disconnect(); window.clearTimeout(start); };
   }, []);
