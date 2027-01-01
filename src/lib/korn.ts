@@ -14,8 +14,10 @@ export const KORN = {
   leiste: { c: ["#d3e4fd", "#eaf2ff", "#8fbdf8", "#f6faff"], r: 1.4, k: 2.2, s: 0.9, korn: 0.6 },
   zart: { c: ["#c8defc", "#e2eefe", "#93c0f8", "#f3f8ff"], r: 0.5, k: 2.2, s: 2.6, korn: 0.6 },
   sand: { c: ["#f7ead4", "#f2dfbf", "#e6c898", "#fef9f0"], r: 0.9, k: 2.3, s: 3.6, korn: 0.64, um: [12.8, 1.9] },
-  rosa: { c: ["#f9dde2", "#f3c3cd", "#df8fa3", "#fdeef0"], r: 3.6, k: 2.1, s: 1.6, korn: 0.62, um: [5.4, 1.9] },
+  rosa: { c: ["#f8dfea", "#f0c6da", "#d593ba", "#fdf0f6"], r: 3.6, k: 2.1, s: 1.6, korn: 0.62, um: [5.4, 1.9] },
 } satisfies Record<string, Farben>;
+/** Das tiefe Blau aus der Falte von Nellos Tuch, in anderer Lage. */
+export const tief = (r: number, s: number, mitte: number, weit: number): Farben => ({ ...KORN.tief, r, s, um: [mitte, weit] });
 /** Dasselbe Blau in anderer Lage, damit nebeneinander nicht zweimal dasselbe Bild steht. */
 export const blau = (r: number, s: number, mitte: number, weit: number): Farben => ({ ...KORN.blau, r, s, um: [mitte, weit] });
 const FRAG = `#version 300 es

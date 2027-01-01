@@ -61,7 +61,7 @@ export default function NelloRaum({ winkt, redet, satz, wandert, wer = "weiss", 
         g: gelenke(ist, t, dreh.v, rede),
       }, ist);
       // Kommt der Stoff am Gerät nicht an, steht er schwarz da (iPhone, 01.01.2027): dann bleibt das Bild darunter stehen. Nachsehen beim ersten Bild, bei jedem Kostüm und danach jede Sekunde.
-      if (ist && jetzt - geprueft > 1000) { geprueft = jetzt; if (!n.hell()) { delete c.dataset.da; n = null; return; } }
+      if (ist && jetzt - geprueft > 1000) { geprueft = jetzt; if (!n.hell(ist)) { delete c.dataset.da; n = null; return; } }
       if (ist && !c.dataset.da) c.dataset.da = "1";
       uhr = requestAnimationFrame(lauf);
     };
