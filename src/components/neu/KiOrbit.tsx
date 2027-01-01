@@ -134,7 +134,7 @@ export default function KiOrbit() {
       h.dataset.da = "1";
     };
     const lauf = (jetzt: number) => { uhr = requestAnimationFrame(lauf); 
-      const d = Math.min((jetzt - vorher) / 1000, 0.05); seit += Math.min(jetzt - vorher, 250); vorher = jetzt; t += d; stoss += d;
+      const d = Math.max(0, Math.min((jetzt - vorher) / 1000, 0.05)); seit += Math.max(0, Math.min(jetzt - vorher, 250)); vorher = jetzt; t += d; stoss += d;
       if (document.hidden) return;
       if (seit > TAKT) weiter(ziel + 1);
       // Feder: schnell herum, ein Hauch darüber hinaus, dann ruhig. In kleinen Schritten, damit sie auch bei wenig Bildern gleich aussieht.

@@ -35,7 +35,7 @@ function malen(x: Stelle) {
 
 const lauf = (jetzt: number) => {
   uhr = requestAnimationFrame(lauf);
-  const dt = Math.min((jetzt - vorher) / 1000, 0.05); vorher = jetzt;
+  const dt = Math.max(0, Math.min((jetzt - vorher) / 1000, 0.05)); vorher = jetzt;
   if (document.hidden) return;
   for (const x of stellen) {
     if (!x.da) continue;
