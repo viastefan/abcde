@@ -1,1 +1,24 @@
-{"images": [{"filename": "wohnen.png", "idiom": "universal", "scale": "3x"}, {"filename": "wohnen-nacht.png", "idiom": "universal", "scale": "3x", "appearances": [{"appearance": "luminosity", "value": "dark"}]}], "info": {"author": "xcode", "version": 1}}
+{
+  "images": [
+    {
+      "idiom": "universal",
+      "filename": "wohnen.png",
+      "scale": "3x"
+    },
+    {
+      "idiom": "universal",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "filename": "wohnen-nacht.png",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

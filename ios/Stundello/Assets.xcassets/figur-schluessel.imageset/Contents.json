@@ -1,20 +1,20 @@
 {
   "images": [
     {
-      "filename": "schluessel.png",
       "idiom": "universal",
+      "filename": "schluessel.png",
       "scale": "3x"
     },
     {
-      "filename": "schluessel-nacht.png",
       "idiom": "universal",
-      "scale": "3x",
       "appearances": [
         {
           "appearance": "luminosity",
           "value": "dark"
         }
-      ]
+      ],
+      "filename": "schluessel-nacht.png",
+      "scale": "3x"
     }
   ],
   "info": {
