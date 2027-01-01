@@ -4,6 +4,7 @@ import type { Lang } from "@/lib/i18n/core";
 import { getServerLang } from "@/lib/i18n/server";
 import Grafik, { GRAFIKEN, type GrafikName } from "./Grafiken";
 import Gesichter from "./Gesichter";
+import SiteIcon from "@/components/site/SiteIcon";
 import Ziffern from "./Ziffern";
 import { gesicht } from "./Gesichter";
 import g from "./seite.module.css";
@@ -26,6 +27,7 @@ const WORT = {
   bad: ["Bad", "Bathroom", "Ванная", "Łazienka"], kueche: ["Küche", "Kitchen", "Кухня", "Kuchnia"], flur: ["Flur", "Hallway", "Коридор", "Korytarz"], empfang: ["Empfang", "Reception", "Ресепшен", "Recepcja"], sauber: ["Sauber", "Clean", "Чисто", "Czysto"],
   doppelt: ["Doppelt", "Duplicate", "Дубль", "Duplikat"], zurueck: ["Import zurückgenommen", "Import undone", "Импорт отменён", "Import cofnięty"], lohn: ["Lohn", "Pay", "Зарплата", "Płaca"], gespeichert: ["Gespeichert", "Stored", "Сохранено", "Zapisane"], willkommen: ["ist dabei", "has joined", "в команде", "dołącza"],
   anfrage: ["Neue Anfrage", "New request", "Новый запрос", "Nowe zapytanie"], vonDir: ["Von dir, gerade eben", "From you, just now", "От вас, только что", "Od Ciebie, przed chwilą"], hallo: ["Hallo! Wann passt es dir?", "Hello! When suits you?", "Здравствуйте! Когда вам удобно?", "Cześć! Kiedy Ci pasuje?"], startklar: ["Startklar", "Ready to go", "Всё готово", "Gotowe"],
+  schichten: ["Schichten", "Shifts", "Смены", "Zmiany"], aufgaben: ["Aufgaben", "Tasks", "Задачи", "Zadania"], hinweise: ["Hinweise", "Notices", "Уведомления", "Powiadomienia"], konto: ["Konto", "Account", "Аккаунт", "Konto"], push: ["Push-Kennung", "Push ID", "Push-идентификатор", "Identyfikator push"], geloescht: ["Gelöscht", "Deleted", "Удалено", "Usunięto"],
   taste: ["Schicht starten", "Start shift", "Начать смену", "Rozpocznij zmianę"],
 } satisfies Record<string, W>;
 type Wort = keyof typeof WORT;
@@ -53,8 +55,8 @@ export async function Motiv({ n, lang: fest }: { n: MotivName; /** feste Sprache
     spalten: () => <div className={s.spalten}><p>{["Vorname", "Tel_1", "Std/Wo"].map((x) => <i key={x}>{x}</i>)}</p><svg viewBox="0 0 100 100" preserveAspectRatio="none" fill="none"><path pathLength={1} style={i(0)} d="M0 17C50 17 50 50 100 50" /><path pathLength={1} style={i(1)} d="M0 50C50 50 50 83 100 83" /><path pathLength={1} style={i(2)} d="M0 83C50 83 50 17 100 17" /></svg><p data-neu>{["30 h", "Ana", "+49 170"].map((x) => <i key={x}>{x}</i>)}</p></div>,
     rueckweg: () => <div className={s.rueckweg}>{[0, 1, 2].map((x) => <p key={x} style={i(x)}><i /><u /></p>)}<b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" /></svg>{w("zurueck")}</b></div>,
     code: () => <div className={s.code}>{[..."482917"].map((x, y) => <i key={y} style={i(y)}><b>{x}</b></i>)}</div>,
-    akte: () => <div className={s.akte}><p data-kopf><Gesichter wer={["Lena"]} size={34} /><b>Lena Beispiel</b></p>{["uhr", "ort", "bild"].map((x, y) => <p key={x} style={i(y)}><i /><u /><em>{w("gespeichert")}</em></p>)}</div>,
-    loeschen: () => <div className={s.weg}>{Array.from({ length: 40 }, (_, x) => <i key={x} style={{ "--i": x, "--a": (x * 137.5) % 360 } as CSSProperties} />)}<Gesichter wer={["Lena"]} size={92} /></div>,
+    akte: () => <div className={s.akte}><p data-kopf><Gesichter wer={["Lena"]} size={34} /><b>Lena Beispiel</b></p>{([["uhr", "schichten", 128], ["aufgaben", "aufgaben", 46], ["glocke", "hinweise", 12]] as const).map(([z, x, n], y) => <p key={x} style={i(y)}><SiteIcon name={z} size={38} flach className={s.zeichen} /><b>{w(x)}</b><em>{n}</em></p>)}</div>,
+    loeschen: () => <div className={`${s.akte} ${s.weg}`}><p data-kopf><Gesichter wer={["Lena"]} size={34} /><b>Lena Beispiel</b></p>{([["rolle-frei", "konto"], ["glocke", "hinweise"], ["geraet", "push"]] as const).map(([z, x], y) => <p key={x} style={i(y)}><SiteIcon name={z} size={38} flach className={s.zeichen} /><b>{w(x)}</b><em><Strich />{w("geloescht")}</em></p>)}</div>,
     zwei: () => <div className={s.zwei}>{LEUTE.map((x) => <span key={x}><Gesicht wer={x} size={72} /><b>{TEAM[x].vor}</b></span>)}</div>,
     // Nach der Anfrage (Kontaktseite; Stefan, 31.12.2026: „andere Sachen verbessern, auch attraktiver"): sie kommt bei beiden an, das Gespräch am Bildschirm, die ersten Objekte stehen.
     eingang: () => <div className={k3.eingang}><p className={k3.meldung}><i><SFlach /></i><span><b>{w("anfrage")}</b><small>{w("vonDir")}</small></span></p><div>{LEUTE.map((x, y) => <span key={x} style={i(y)}><Gesicht wer={x} size={64} /></span>)}<em>{w("hallo")}</em></div></div>,
@@ -62,7 +64,7 @@ export async function Motiv({ n, lang: fest }: { n: MotivName; /** feste Sprache
     startklar: () => <div className={k3.startklar}>{([["praxis", "Praxis Dr. Sommer"], ["buero", "Büro am Stadtpark"], ["kita", "Kita Sonnenhof"]] as const).map(([b, x], y) => <p key={b} style={i(y)}><img src={`/media/neu/app/raum-${b}.webp`} alt="" loading="lazy" draggable={false} /><b>{x}</b><i><Strich /></i></p>)}</div>,
     gespraech: () => <div className={s.gespraech}><p>{w("satz")}</p><p data-b><u /><u /><u /></p></div>,
   };
-  return <div className={s.motiv} data-m={n}>{teile[n]()}</div>;
+  return <div className={s.motiv} data-m={n} data-voll>{teile[n]()}</div>;
 }
 
 /** Eine Szene nach Namen: Teile der App (Grafiken.tsx) oder kleine Motive. */

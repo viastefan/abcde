@@ -4,7 +4,7 @@ import { SITE_URL } from "@/lib/siteurl";
 import { Fragen, Kopf, Mehr, Seite, Teil, seite as s } from "@/components/neu/Seite";
 import Datenweg from "@/components/neu/Datenweg";
 import Mosaik from "@/components/neu/Motive";
-import Reihen from "@/components/neu/Reihen";
+import Dienste, { type Gruppe } from "@/components/neu/Dienste";
 import { faqLd } from "@/components/site/SeitenTeile";
 
 /**
@@ -23,17 +23,25 @@ export const metadata: Metadata = {
   openGraph: { type: "website", url: "/daten", locale: "de_DE", siteName: BRAND.name, title: TITEL, description: BESCHR, images: [{ url: "/og-stundello.png?v=5", width: 1200, height: 630, alt: BRAND.name }] },
 };
 
-const DIENSTE: [string, string, string][] = [
-  ["Supabase", "Datenbank", "Konten, Zeiten, Pläne und Nachrichten liegen in Frankfurt am Main. Sitz in Singapur und den USA."],
-  ["Vercel", "Hosting und Dateien", "Fotos und Dokumente liegen in Frankfurt am Main. Vercel leitet Anfragen an das Sprachmodell weiter und zählt mit deiner Zustimmung anonym die Website-Nutzung."],
-  ["Anthropic", "Sprachmodell für Nello", "Nur mit deiner Erlaubnis. Sitz in den USA."],
-  ["ElevenLabs", "Nellos Stimme", "Nur beim Vorlesen und nur, wenn Nellos eigene Stimme eingerichtet ist. Übertragen wird der vorgelesene Text. Sitz in den USA."],
-  ["Resend", "E-Mail-Versand", "Anmelde-Codes, Einladungen, Berichte, deine Anfragen an uns und, mit Einwilligung, der Newsletter."],
-  ["IONOS", "Unser E-Mail-Postfach", "Schreibst du uns eine Mail, liegt sie dort. Sitz in Deutschland."],
-  ["Stripe", "Bezahlung der Tarife", "Kartendaten gehen direkt an Stripe. Stundello sieht sie nicht."],
-  ["Google", "Karten, Ortssuche, Anmeldung", "Beim Laden einer Karte erfährt Google deine IP-Adresse. Anmeldung nur, wenn du „Mit Google“ wählst."],
-  ["OpenStreetMap und Photon", "Kartenbilder und Adress-Suche", "Kartenbilder, wenn Google nicht lädt. Photon bekommt jede Adresse, die die Leitung sucht, und ihren Standort, wenn sie ihn für ein Objekt nutzt."],
-  ["Apple und Browser-Anbieter", "Push, Anmeldung, Spracheingabe", "Push nur, wenn du ihn einschaltest: gespeichert wird eine Kennung deines Geräts. Anmeldung nur, wenn du „Mit Apple“ wählst. Gesprochene Worte wandelt am iPhone Apple in Text um, im Browser dessen Anbieter, auf Android der Sprachdienst deines Geräts."],
+const DIENSTE: Gruppe[] = [
+  { h: "Speichern", p: "Deine Daten und Dateien liegen in Frankfurt am Main.", dienste: [
+    { zeichen: "daten", name: "Supabase", aufgabe: "Datenbank", text: "Konten, Zeiten, Pläne und Nachrichten liegen in Frankfurt am Main.", sitz: "Singapur und USA" },
+    { zeichen: "foto", name: "Vercel", aufgabe: "Hosting und Dateien", text: "Fotos und Dokumente liegen in Frankfurt am Main. Vercel leitet Anfragen an das Sprachmodell weiter und zählt mit deiner Zustimmung anonym die Website-Nutzung.", sitz: "USA" },
+  ] },
+  { h: "Nello", p: "Ein Sprachmodell arbeitet nur mit deiner Erlaubnis.", dienste: [
+    { zeichen: "chat", name: "Anthropic", aufgabe: "Sprachmodell für Nello", text: "Nur mit deiner Erlaubnis. Dann gehen deine Frage, deine Anhänge und die nötigen Firmendaten dorthin.", sitz: "USA" },
+    { zeichen: "stimme", name: "ElevenLabs", aufgabe: "Nellos Stimme", text: "Nur beim Vorlesen und nur, wenn Nellos eigene Stimme eingerichtet ist. Übertragen wird der vorgelesene Text.", sitz: "USA" },
+  ] },
+  { h: "E-Mail und Bezahlung", p: "Kartendaten gehen direkt an Stripe, Stundello sieht sie nicht.", dienste: [
+    { zeichen: "brief", name: "Resend", aufgabe: "E-Mail-Versand", text: "Anmelde-Codes, Einladungen, Berichte, deine Anfragen an uns und, mit Einwilligung, der Newsletter.", sitz: "USA" },
+    { zeichen: "postfach", name: "IONOS", aufgabe: "Unser E-Mail-Postfach", text: "Schreibst du uns eine Mail, liegt sie dort.", sitz: "Deutschland" },
+    { zeichen: "bezahlkarte", name: "Stripe", aufgabe: "Bezahlung der Tarife", text: "Stripe bekommt Firmenname, E-Mail-Adresse, Tarif und Rechnungsanschrift. Kartendaten gehen direkt an Stripe.", sitz: "Irland und USA" },
+  ] },
+  { h: "Karten und Geräte", p: "Anmeldung und Mitteilungen nur, wenn du sie wählst.", dienste: [
+    { zeichen: "standort", name: "Google", aufgabe: "Karten, Ortssuche, Anmeldung", text: "Beim Laden einer Karte erfährt Google deine IP-Adresse. Anmeldung nur, wenn du „Mit Google“ wählst.", sitz: "Irland und USA" },
+    { zeichen: "karte", name: "OpenStreetMap und Photon", aufgabe: "Kartenbilder und Adress-Suche", text: "Kartenbilder, wenn Google nicht lädt. Photon bekommt jede Adresse, die die Leitung sucht, und ihren Standort, wenn sie ihn für ein Objekt nutzt." },
+    { zeichen: "geraet", name: "Apple und Browser-Anbieter", aufgabe: "Push, Anmeldung, Spracheingabe", text: "Push nur, wenn du ihn einschaltest: gespeichert wird eine Kennung deines Geräts. Anmeldung nur, wenn du „Mit Apple“ wählst. Gesprochene Worte wandelt am iPhone Apple in Text um, im Browser dessen Anbieter, auf Android der Sprachdienst deines Geräts.", sitz: "Apple: Irland und USA" },
+  ] },
 ];
 
 const FRAGEN: [string, string][] = [
@@ -55,7 +63,7 @@ export default function DatenPage() {
     <Seite ld={jsonLd}>
       <Kopf h1="Wo deine Daten liegen." grau="Offen gelegt." satz="Speicherort, Dienstleister, was die KI erhält und wie du alles als PDF herunterlädst." tasten={[["/register?von=daten", "Kostenlos starten"], ["/datenschutz", "Datenschutz im Wortlaut"]]}><Datenweg /></Kopf>
       <Teil h="Wer Daten" hell="für uns verarbeitet." p="Jeder Dienstleister hat eine klare Aufgabe. Einige sitzen in den USA oder können von dort zugreifen. Grundlage sind der Datenschutzrahmen EU-USA oder die Standardvertragsklauseln der EU." grau>
-        <Reihen zeilen={DIENSTE} />
+        <Dienste gruppen={DIENSTE} />
       </Teil>
       <Teil h="Deine Rechte," hell="direkt in der App.">
         <Mosaik lang="de" steine={[

@@ -65,7 +65,7 @@
 @media (max-width: 1020px) { .karten, .karten[data-n="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 820px) {
   .kopf { padding-top: 104px; } .titel { grid-template-columns: minmax(0, 1fr); gap: 14px; } .titel h1 { font-size: clamp(33px, 9.6vw, 50px); line-height: 1.05; margin: 0; } .titel h1 span { display: block; }
-  .titel p { max-width: 24em; } .tasten { margin-top: 18px; }
+  .titel p { max-width: 24em; } .tasten { margin-top: 18px; } .titel .tasten:has(> .start) { display: grid; margin-top: 20px; } .titel .tasten:has(> .start) > * { height: 38px; } /* wie auf der Startseite: untereinander, volle Breite (Stefan, 01.01.2027) */
   .buehne, .buehne[data-hoch] { height: 460px; margin-top: 32px; border-radius: 26px; font-size: clamp(12.5px, 3.7vw, 15px); } .buehne[data-hoch] { height: 540px; } .buehne:where(:has(form)) { height: auto; min-height: 340px; padding-block: 24px; }
   .karten, .karten[data-n] { grid-template-columns: minmax(0, 1fr); gap: 10px; } .karte { gap: 30px; padding: 22px; border-radius: 26px; } .karte[data-breit] { grid-column: auto; } .karte[data-bild] { padding: 0; gap: 0; } .karte[data-bild] > div:first-child { padding: 22px; }
   /* Karten mit Zeichen liegen flach: Text links, Zeichen rechts daneben (Stefan, 31.12.2026: „weniger Inhalt") */
