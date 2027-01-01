@@ -5,19 +5,23 @@
  */
 export type Farben = { c: [string, string, string, string]; /** Richtung, Dichte, Lage */ r?: number; k?: number; s?: number; korn?: number; /** Der Verlauf pendelt um diesen Augenblick (0 bis 15) und höchstens so weit davon weg. So bleibt das tiefe Blau mit dem starken Korn immer im Bild (Stefan, 31.12.2026: „der geile neue"). */ um?: [number, number] };
 
-/** Die Paletten. Je Fläche genau eine Farbe, von hell bis dunkel: meistens Blau, dazu Sand und Rosa („nicht so viel Farben"). `himmel`, `leiste` und `zart` sind für dunkle Schrift. */
+/** Die Paletten. Je Fläche genau eine Farbe, von hell bis dunkel: meistens Blau. `orbit`, `rosa`, `himmel`, `leiste` und `zart` sind für dunkle Schrift. */
 export const KORN = {
   blau: { c: ["#00a6ff", "#0c8bff", "#0a1f8f", "#6ea8ea"], r: 0.35, k: 2.1, s: 0.4, korn: 0.62, um: [0.7, 1.3] },
-  kasten: { c: ["#00a6ff", "#0c8bff", "#0a1f8f", "#6ea8ea"], r: 5.2, k: 2.1, s: 2.4, korn: 0.62, um: [11.6, 1.2] },
-  tief: { c: ["#1a3fd0", "#2f62f0", "#071040", "#7fa6ff"], r: 1.1, k: 2.2, s: 2.2, korn: 0.66, um: [5.4, 2.6] },
+  kasten: { c: ["#58b2ff", "#2f86f9", "#2450cf", "#7cb0ff"], r: 5.2, k: 2.1, s: 2.4, korn: 0.62, um: [11.6, 1.2] },
+  tief: { c: ["#3485f3", "#2776ec", "#2046c2", "#4c8af3"], r: 1.1, k: 2.2, s: 2.2, korn: 0.64, um: [5.4, 2.6] },
+  /** Nellos Tuch: Eisblau, Himmelblau und die blaue Falte, für dunkle Schrift (Stefan, 01.01.2027: „das von dem Orbit hernehmen"). */
+  orbit: { c: ["#bfe0ff", "#86c0ff", "#4478f2", "#f0f7ff"], r: 1.2, k: 2.0, s: 1.4, korn: 0.6, um: [5.4, 1.9] },
   himmel: { c: ["#cfe3fd", "#e8f2ff", "#a5ccfa", "#fbfdff"], r: 1.2, k: 2.4, s: 1.4, korn: 0.62 },
   leiste: { c: ["#d3e4fd", "#eaf2ff", "#8fbdf8", "#f6faff"], r: 1.4, k: 2.2, s: 0.9, korn: 0.6 },
   zart: { c: ["#c8defc", "#e2eefe", "#93c0f8", "#f3f8ff"], r: 0.5, k: 2.2, s: 2.6, korn: 0.6 },
-  sand: { c: ["#f7ead4", "#f2dfbf", "#e6c898", "#fef9f0"], r: 0.9, k: 2.3, s: 3.6, korn: 0.64, um: [12.8, 1.9] },
-  rosa: { c: ["#f8dfea", "#f0c6da", "#d593ba", "#fdf0f6"], r: 3.6, k: 2.1, s: 1.6, korn: 0.62, um: [5.4, 1.9] },
+  /** Dasselbe Tuch mit einem Hauch Rosa. */
+  rosa: { c: ["#e3e9fd", "#cfdcfd", "#94aff6", "#fbeaf3"], r: 3.6, k: 2.0, s: 1.6, korn: 0.6, um: [5.4, 1.9] },
 } satisfies Record<string, Farben>;
-/** Das tiefe Blau aus der Falte von Nellos Tuch, in anderer Lage. */
+/** Das mittlere Blau aus Nellos Tuch, in anderer Lage, für weiße Schrift. */
 export const tief = (r: number, s: number, mitte: number, weit: number): Farben => ({ ...KORN.tief, r, s, um: [mitte, weit] });
+/** Das helle Tuch in anderer Lage. */
+export const orbit = (r: number, s: number, mitte: number, weit: number): Farben => ({ ...KORN.orbit, r, s, um: [mitte, weit] });
 /** Dasselbe Blau in anderer Lage, damit nebeneinander nicht zweimal dasselbe Bild steht. */
 export const blau = (r: number, s: number, mitte: number, weit: number): Farben => ({ ...KORN.blau, r, s, um: [mitte, weit] });
 const FRAG = `#version 300 es
