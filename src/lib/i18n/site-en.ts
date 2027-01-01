@@ -149,7 +149,7 @@ export const SITE_EN: Dict = {
   "site.neu.ansicht": "Appearance",
   "site.neu.code": "Code from the email",
   "site.neu.fuer.a": "Stundello is made for businesses that clean.",
-  "site.neu.fuer.b": "Your team starts the shift on the phone, you see plan, hours and location in one place. Shifts become the timesheet, and Nello prepares what you only need to confirm.",
+  "site.neu.fuer.b": "Plan, hours and timesheets in one place, and Nello thinks along.",
   "site.hero.line1": "Working hours for cleaning companies",
   "site.hero.line2": "better orchestrated",
   "site.hero.text": "Plan jobs, start shifts on site, every inspection documented. With AI built in.",

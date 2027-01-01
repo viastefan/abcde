@@ -160,7 +160,7 @@ export const SITE_DE: Dict = {
   "site.neu.ansicht": "Ansicht",
   "site.neu.code": "Code aus der E-Mail",
   "site.neu.fuer.a": "Stundello ist für Betriebe gemacht, die reinigen.",
-  "site.neu.fuer.b": "Dein Team startet die Schicht am Handy, du siehst Plan, Zeiten und Standort an einem Ort. Aus den Schichten wird der Stundenzettel, und Nello bereitet vor, was du nur noch bestätigst.",
+  "site.neu.fuer.b": "Plan, Zeiten und Stundenzettel an einem Ort, und Nello denkt mit.",
   "site.hero.line1": "Arbeitszeit für Reinigungsfirmen",
   "site.hero.line2": "besser orchestriert",
   "site.hero.text": "Einsätze planen, Schicht am Objekt starten, jede Kontrolle belegt. Die KI ist dabei.",

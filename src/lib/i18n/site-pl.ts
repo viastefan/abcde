@@ -149,7 +149,7 @@ export const SITE_PL: Dict = {
   "site.neu.ansicht": "Wygląd",
   "site.neu.code": "Kod z e-maila",
   "site.neu.fuer.a": "Stundello powstało dla firm, które sprzątają.",
-  "site.neu.fuer.b": "Zespół zaczyna zmianę w telefonie, a Ty widzisz plan, godziny i lokalizację w jednym miejscu. Ze zmian powstaje karta godzin, a Nello przygotowuje to, co tylko potwierdzasz.",
+  "site.neu.fuer.b": "Plan, godziny i karty godzin w jednym miejscu, a Nello myśli razem z Tobą.",
   "site.hero.line1": "Czas pracy firm sprzątających",
   "site.hero.line2": "lepiej zorganizowany",
   "site.hero.text": "Planuj zlecenia, rozpoczynaj zmiany na obiekcie, każda kontrola udokumentowana. Ze wsparciem AI.",
