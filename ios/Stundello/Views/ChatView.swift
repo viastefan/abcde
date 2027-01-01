@@ -779,7 +779,7 @@ private struct HeadFaces: View {
                         .padding(2).background(Palette.surface, in: Circle()).zIndex(Double(4 - i))
                 }
                 if mates.count > shown {
-                    Text(verbatim: "+\(mates.count - shown)").font(.fixed(13, .bold)).foregroundStyle(Palette.ink)
+                    Text(verbatim: "+\(mates.count - shown)").font(.fixed(13, .bold)).foregroundStyle(Palette.ink).offset(x: 4)
                         .frame(width: 32, height: 32).background(Color(light: 0xE9EBEE, dark: 0x2C3036), in: Circle()).padding(2).background(Palette.surface, in: Circle())
                 }
             }

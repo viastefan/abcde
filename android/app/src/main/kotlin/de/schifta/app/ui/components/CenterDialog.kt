@@ -59,6 +59,12 @@ val GoGreen = Color(0xFF1E9E55)
 fun CenterDialog(onDismiss: () -> Unit, action: String, tone: Color, onAction: () -> Unit, busy: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val c = Schifta.colors.onSheet()
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        // Bis Android 10 weiß ein Fenster nichts von der Tastatur, sie läge auf kleinen Handys über der Taste unten: dort macht das System Platz.
+        if (android.os.Build.VERSION.SDK_INT < 30) {
+            val window = (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
+            @Suppress("DEPRECATION")
+            androidx.compose.runtime.SideEffect { window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE) }
+        }
         CompositionLocalProvider(LocalSchifta provides c) {
             Surface(shape = RoundedCornerShape(30.dp), color = c.paper, contentColor = c.ink, modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp).imePadding().widthIn(max = 380.dp).fillMaxWidth()) {
                 Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
