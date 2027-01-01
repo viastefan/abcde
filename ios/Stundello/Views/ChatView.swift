@@ -329,10 +329,11 @@ struct ChatThreadView: View {
     /// Im Blatt steht rechts das X, dann gehören die drei Punkte nach links, nie daneben (Stefan, 01.01.2027, 14:01).
     private var headRow: some View {
         HStack(spacing: 4) {
-            if closeable, !blocked, !person.isRoom || state.lens == .admin { dots }
+            if hasDots { dots }
             head
         }
     }
+    private var hasDots: Bool { closeable && !blocked && (!person.isRoom || state.lens == .admin) }
     private var dots: some View {
         Menu {
             if person.isRoom { Button { newName = named ?? person.displayName; naming = true } label: { Label(T("Gruppe benennen"), systemImage: "pencil") } }
@@ -346,9 +347,9 @@ struct ChatThreadView: View {
         Button { Haptics.tap(); reading = true } label: {
             HStack(spacing: 9) {
                 HeadFaces(person: person, me: myEmail)
-                Text(named ?? person.displayName).font(.pt(22, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
+                Text(named ?? person.displayName).font(.pt(22, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
             }
-            .frame(width: closeable ? 214 : 236, alignment: .leading).contentShape(Rectangle()).headHalo()
+            .frame(width: closeable && !hasDots ? 268 : 232, alignment: .leading).contentShape(Rectangle()).headHalo()
         }
         .buttonStyle(.plain).accessibilityAddTraits(.isHeader)
         .allowsHitTesting(!(person.members ?? []).isEmpty)
@@ -768,15 +769,17 @@ private struct HeadFaces: View {
     let person: ChatPerson
     let me: String
     private var mates: [ChatMate] { (person.members ?? []).filter { $0.email.lowercased() != me } }
+    /// Der Name hat Vorrang: ab vier Mitlesenden zwei Gesichter und die Zahl, sonst alle.
+    private var shown: Int { mates.count > 3 ? 2 : 3 }
     var body: some View {
         if person.isRoom, mates.count > 1 {
-            HStack(spacing: -11) {
-                ForEach(Array(mates.prefix(3).enumerated()), id: \.offset) { i, m in
+            HStack(spacing: -14) {
+                ForEach(Array(mates.prefix(shown).enumerated()), id: \.offset) { i, m in
                     Avatar(name: m.name ?? m.email, size: 32, email: m.email, opens: false, live: false)
-                        .padding(2).background(Palette.surface, in: Circle()).zIndex(Double(3 - i))
+                        .padding(2).background(Palette.surface, in: Circle()).zIndex(Double(4 - i))
                 }
-                if mates.count > 3 {
-                    Text(verbatim: "+\(mates.count - 3)").font(.fixed(13, .bold)).foregroundStyle(Palette.ink)
+                if mates.count > shown {
+                    Text(verbatim: "+\(mates.count - shown)").font(.fixed(13, .bold)).foregroundStyle(Palette.ink)
                         .frame(width: 32, height: 32).background(Color(light: 0xE9EBEE, dark: 0x2C3036), in: Circle()).padding(2).background(Palette.surface, in: Circle())
                 }
             }

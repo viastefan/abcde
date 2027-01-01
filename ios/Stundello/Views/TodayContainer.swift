@@ -464,6 +464,11 @@ struct TodayContainer: View {
     /// Der nächste Einsatz nach heute steht unter dem Container wie die weiteren von heute: Tag, Objekt, Uhrzeit (Stefan, 31.12.2026, 23:10).
     private var nextBelow: ScheduleEntry? {
         guard !state.needsFirstSite, let e = after else { return nil }
+        // Ohne Einsatz heute zeigt die Karte oben schon den nächsten: darunter steht der danach, nie derselbe zweimal.
+        if state.activeShift == nil, entries.isEmpty, stageSite == nil, elsewhere == nil, fresh.isEmpty, !allDone,
+           selectedSite == nil || selectedSite?.lowercased() == name(e).lowercased(), state.nextShiftEntries.first?.id == e.id {
+            return state.nextShiftEntries.dropFirst().first { ($0.date ?? "") > today }
+        }
         // Oben schon geöffnet: dann nicht zweimal.
         return state.activeShift == nil && opened?.lowercased() == name(e).lowercased() ? nil : e
     }

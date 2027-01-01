@@ -1091,14 +1091,14 @@ struct LiveKey: View {
         let length = b > a ? b - a : b - a + 1440
         guard let from = e.startsAt, e.date ?? "" >= Fmt.dayKey(now) else { return f }
         let left = from.timeIntervalSince(now), past = Int(-left / 60)
-        // Bis zehn Minuten vor dem geplanten Beginn zählt die Taste herunter: groß die Zeit, darunter Tag und Beginn. Hat die Leitung den
+        // Bis zehn Minuten vor dem geplanten Beginn zählt die Taste herunter. Hat die Leitung den
         // früheren Start freigegeben, ist sie schon jetzt offen.
         if left > 600, asked?.status == "frei" {
             f.sub = T("Freigegeben, geplant %@ Uhr", Fmt.time(from))
         } else if left > 600 {
-            f.title = left <= 24 * 3600 ? ShiftCard.countdown(left) : T("Startet %@", Fmt.dayShort(from))
-            f.clock = left <= 24 * 3600; f.down = true
-            f.sub = Calendar.current.isDateInToday(from) ? T("bis heute, %@ Uhr", Fmt.time(from)) : T("bis %@, %@ Uhr", Fmt.dayShort(from), Fmt.time(from))
+            // Was die Taste ist, steht groß, darunter läuft die Zeit; Tag und Uhrzeit stehen in der Kachel und oben beim Objekt.
+            f.title = left <= 24 * 3600 ? T("Schicht starten") : T("Startet %@", Fmt.dayShort(from))
+            f.sub = left <= 24 * 3600 ? T("Beginnt in %@", ShiftCard.countdown(left)) : T("%@ Uhr", Fmt.time(from)); f.down = true
             f.side = asked?.status == "offen" ? T("Angefragt") : T("Früher")
             f.spoken = T("Beginnt in %@", ShiftCard.span(max(1, Int((left / 60).rounded(.up))))) + ", " + T("Früher starten")
             f.locked = true
