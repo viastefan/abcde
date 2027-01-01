@@ -1,4 +1,4 @@
-import { KORN, blau, tief } from "@/lib/korn";
+import { KORN, orbit, tief } from "@/lib/korn";
 import { TEAM_MINDEST_EUR, TEAM_PREIS_EUR_PRO_PERSON, ULTRA_MINDEST_EUR, ULTRA_PREIS_EUR_PRO_PERSON } from "@/lib/tarif";
 import { aus, bahn, da, ein, feder, gerade, klemm, passt, setz, stil, teil, text, weich } from "./takt";
 import { bau, haken, klein, kopf, roh, rolle, schirm, telefon, wort, zeichen, type Bau } from "./teile";
@@ -15,7 +15,7 @@ export const standort: Bau = ({ kern, x, hoch }) => {
   const e = bau(kern, {
     karte: `<div class="${s.karte3}"><svg viewBox="0 0 1290 1050" fill="none" style="position:absolute;inset:0;width:100%;height:100%"><path d="${WEG}" stroke="#fff" stroke-width="22" stroke-linecap="round" data-weg0 pathLength="1" stroke-dasharray="1"/><path d="${WEG}" stroke="#1f7af0" stroke-width="13" stroke-linecap="round" data-weg pathLength="1" stroke-dasharray="1"/></svg><div class="${s.punkt}" data-punkt style="position:absolute;left:-17px;top:-17px"></div><div class="${s.ring}" data-ring style="position:absolute;left:495px;top:320px"></div></div>`,
     stift: `<div class="${s.stift}"><i></i></div>`, push: `<div class="${s.push}" style="width:${hoch ? 540 : 590}px"><span data-ok style="flex:none">${haken(66)}</span><span><b>${roh(x.ort)}<time data-m></time></b><small data-satz></small></span></div>`,
-    nebel: `<div style="width:2400px;height:2000px;background:linear-gradient(160deg,#0c9bff,#0a6cf0 55%,#0a1f8f)"></div>`, m1: wort(x.start, W), m2: wort(x.pause, W), m3: wort(x.ende, W), d1: wort(x.dazwischen, W * (hoch ? 0.72 : 0.58)), d2: wort(x.nichts, W * (hoch ? 0.72 : 0.58), "rgb(255 255 255 / .62)"),
+    nebel: `<div style="width:2400px;height:2000px;background:linear-gradient(160deg,#4fa2fc,#2f80f5 55%,#2450cf)"></div>`, m1: wort(x.start, W), m2: wort(x.pause, W), m3: wort(x.ende, W), d1: wort(x.dazwischen, W * (hoch ? 0.72 : 0.58)), d2: wort(x.nichts, W * (hoch ? 0.72 : 0.58), "rgb(255 255 255 / .62)"),
     blitz: `<div class="${s.ring}" style="background:none;box-shadow:inset 0 0 0 4px #fff"></div>`,
   });
   const q = <T extends Element>(k: string) => e.karte.querySelector<T>(k)!, weg = q<SVGPathElement>("[data-weg]"), weg0 = q<SVGPathElement>("[data-weg0]"), punkt = q<HTMLElement>("[data-punkt]"), ring = q<HTMLElement>("[data-ring]"), ok = e.push.querySelector<HTMLElement>("[data-ok]")!, meter = e.push.querySelector<HTMLElement>("[data-m]")!, satz = e.push.querySelector<HTMLElement>("[data-satz]")!, lang = weg.getTotalLength() || 1;
@@ -50,7 +50,7 @@ export const wechsel: Bau = ({ kern, x, hoch }) => {
   const e = bau(kern, {
     ...Object.fromEntries(D.map(([n, f], i) => [`d${i}`, `<div class="${s.datei}" style="--d:${f}"><em>${n}</em></div>`])),
     app: zeichen, stoss: `<div class="${s.ring}" style="background:none;box-shadow:inset 0 0 0 5px rgb(255 255 255 / .95)"></div>`,
-    ...Object.fromEntries(K.map(([n], i) => [`k${i}`, `<div class="${s.kachel}" style="background-image:url(/media/neu/app/${n}.webp?v=6)"></div>`])), ...Object.fromEntries(L.map(([n], i) => [`l${i}`, `<div style="border-radius:50%;box-shadow:0 0 0 6px #fff,0 30px 50px -20px rgb(80 10 60 / .7)">${kopf(n, 104)}</div>`])),
+    ...Object.fromEntries(K.map(([n], i) => [`k${i}`, `<div class="${s.kachel}" style="background-image:url(/media/neu/app/${n}.webp?v=6)"></div>`])), ...Object.fromEntries(L.map(([n], i) => [`l${i}`, `<div style="border-radius:50%;box-shadow:0 0 0 6px #fff,0 30px 50px -20px rgb(30 70 190 / .55)">${kopf(n, 104)}</div>`])),
     fenster: `<div class="${s.fenster}"><img src="/media/neu/app/plan.webp?v=6" alt=""></div>`, tel: telefon(["plan"]), w1: wort(x.team, W), w2: wort(x.objekte, W), w3: wort(x.plan, W), w4: wort(x.da, W),
   } as Record<string, string>);
   return {
@@ -79,7 +79,7 @@ export const handy: Bau = ({ kern, x, hoch }) => {
   const y0 = hoch ? -64 : -44, W = hoch ? 108 : 150, L = ["plan", "heute", "team"];
   const e = bau(kern, { ...Object.fromEntries(L.map((n, i) => [`t${i}`, telefon([n])])), gross: telefon(["heute", "objekte", "zettel", "live"]), w1: wort(x.plan, W), w2: wort(x.zeiten, W), w3: wort(x.chat, W), w4: wort(x.tasche, hoch ? 60 : 108), app: zeichen } as Record<string, string>);
   return {
-    farben: blau(1.3, 0.4, 0.2, 1.5),
+    farben: orbit(1.3, 0.4, 0.2, 1.5),
     setzen(t) {
       const an = teil(t, 0.1, 1.7), kreis = bahn(t, [[0, -0.9], [5.4, 2.55, gerade]]), ab = teil(t, 4.7, 5.5, ein), R = hoch ? 230 : 330;
       L.forEach((_, i) => { const w = kreis + (i * Math.PI * 2) / 3, vorn = Math.cos(w); setz(e[`t${i}`], { x: Math.sin(w) * R * (0.4 + 0.6 * an), y: y0 + 58 + (1 - an) * (380 + i * 90) + ab * 700 + 8 * Math.sin(t * 1.4 + i), z: vorn * R - R - 80, rx: 5, ry: Math.sin(w) * -34 + Math.sin(t * 0.7) * 5, rz: Math.sin(w) * -5, s: hoch ? 0.92 : 0.96, o: t < 5.6 ? 1 : 0, b: 0 }); stil(e[`t${i}`], "z-index", String(10 + Math.round(vorn * 5))); schirm(e[`t${i}`], 0, (t * 0.24 + i * 0.3) % 1); });
