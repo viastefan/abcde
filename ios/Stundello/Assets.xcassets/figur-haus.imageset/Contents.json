@@ -1,20 +1,20 @@
 {
   "images": [
     {
-      "filename": "haus.png",
       "idiom": "universal",
+      "filename": "haus.png",
       "scale": "3x"
     },
     {
-      "filename": "haus-nacht.png",
       "idiom": "universal",
-      "scale": "3x",
       "appearances": [
         {
           "appearance": "luminosity",
           "value": "dark"
         }
-      ]
+      ],
+      "filename": "haus-nacht.png",
+      "scale": "3x"
     }
   ],
   "info": {

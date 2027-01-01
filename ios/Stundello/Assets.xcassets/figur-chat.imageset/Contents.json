@@ -1,20 +1,20 @@
 {
   "images": [
     {
-      "filename": "chat.png",
       "idiom": "universal",
+      "filename": "chat.png",
       "scale": "3x"
     },
     {
-      "filename": "chat-nacht.png",
       "idiom": "universal",
-      "scale": "3x",
       "appearances": [
         {
           "appearance": "luminosity",
           "value": "dark"
         }
-      ]
+      ],
+      "filename": "chat-nacht.png",
+      "scale": "3x"
     }
   ],
   "info": {

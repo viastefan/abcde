@@ -881,7 +881,7 @@ struct HouseScene: UIViewRepresentable {
         let node = SCNNode()
         let night = scheme == .dark
         func tone(_ light: UInt32, _ dark: UInt32) -> SCNMaterial { let m = material(UIColor(hex: night ? dark : light)); m.roughness.contents = 0.62; return m }
-        let tones = [tone(0xE6E8EC, 0x343A42), tone(0x9CCBFA, 0x3273C2), tone(0xF0E0BF, 0x8C7550)]
+        let tones = [tone(0xF1F1F2, 0x3E3F42), tone(0x3A3B3E, 0xC9CBD0), tone(0x8B8C90, 0x77797E)]
         for (i, part) in Self.parts.enumerated() where i < tones.count {
             let g = SCNGeometry(sources: [SCNGeometrySource(vertices: part.spots), SCNGeometrySource(normals: part.normals)],
                                 elements: [SCNGeometryElement(indices: Array(0..<Int32(part.spots.count)), primitiveType: .triangles)])

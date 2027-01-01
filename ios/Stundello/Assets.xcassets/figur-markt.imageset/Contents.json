@@ -1,20 +1,20 @@
 {
   "images": [
     {
-      "filename": "markt.png",
       "idiom": "universal",
+      "filename": "markt.png",
       "scale": "3x"
     },
     {
-      "filename": "markt-nacht.png",
       "idiom": "universal",
-      "scale": "3x",
       "appearances": [
         {
           "appearance": "luminosity",
           "value": "dark"
         }
-      ]
+      ],
+      "filename": "markt-nacht.png",
+      "scale": "3x"
     }
   ],
   "info": {
