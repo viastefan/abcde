@@ -1,4 +1,4 @@
-import { KORN } from "@/lib/korn";
+import { KORN, blau } from "@/lib/korn";
 import { TEAM_MINDEST_EUR, TEAM_PREIS_EUR_PRO_PERSON, ULTRA_MINDEST_EUR, ULTRA_PREIS_EUR_PRO_PERSON } from "@/lib/tarif";
 import { aus, bahn, da, ein, feder, gerade, klemm, passt, setz, stil, teil, text, weich } from "./takt";
 import { bau, haken, klein, kopf, roh, rolle, schirm, telefon, wort, zeichen, type Bau } from "./teile";
@@ -15,12 +15,12 @@ export const standort: Bau = ({ kern, x, hoch }) => {
   const e = bau(kern, {
     karte: `<div class="${s.karte3}"><svg viewBox="0 0 1290 1050" fill="none" style="position:absolute;inset:0;width:100%;height:100%"><path d="${WEG}" stroke="#fff" stroke-width="22" stroke-linecap="round" data-weg0 pathLength="1" stroke-dasharray="1"/><path d="${WEG}" stroke="#1f7af0" stroke-width="13" stroke-linecap="round" data-weg pathLength="1" stroke-dasharray="1"/></svg><div class="${s.punkt}" data-punkt style="position:absolute;left:-17px;top:-17px"></div><div class="${s.ring}" data-ring style="position:absolute;left:495px;top:320px"></div></div>`,
     stift: `<div class="${s.stift}"><i></i></div>`, push: `<div class="${s.push}" style="width:${hoch ? 540 : 590}px"><span data-ok style="flex:none">${haken(66)}</span><span><b>${roh(x.ort)}<time data-m></time></b><small data-satz></small></span></div>`,
-    nebel: `<div style="width:2400px;height:2000px;background:linear-gradient(160deg,#3ea4fa,#1f7af0 60%,#0b47b0)"></div>`, m1: wort(x.start, W), m2: wort(x.pause, W), m3: wort(x.ende, W), d1: wort(x.dazwischen, W * (hoch ? 0.72 : 0.58)), d2: wort(x.nichts, W * (hoch ? 0.72 : 0.58), "rgb(255 255 255 / .62)"),
+    nebel: `<div style="width:2400px;height:2000px;background:linear-gradient(160deg,#0c9bff,#0a6cf0 55%,#0a1f8f)"></div>`, m1: wort(x.start, W), m2: wort(x.pause, W), m3: wort(x.ende, W), d1: wort(x.dazwischen, W * (hoch ? 0.72 : 0.58)), d2: wort(x.nichts, W * (hoch ? 0.72 : 0.58), "rgb(255 255 255 / .62)"),
     blitz: `<div class="${s.ring}" style="background:none;box-shadow:inset 0 0 0 4px #fff"></div>`,
   });
   const q = <T extends Element>(k: string) => e.karte.querySelector<T>(k)!, weg = q<SVGPathElement>("[data-weg]"), weg0 = q<SVGPathElement>("[data-weg0]"), punkt = q<HTMLElement>("[data-punkt]"), ring = q<HTMLElement>("[data-ring]"), ok = e.push.querySelector<HTMLElement>("[data-ok]")!, meter = e.push.querySelector<HTMLElement>("[data-m]")!, satz = e.push.querySelector<HTMLElement>("[data-satz]")!, lang = weg.getTotalLength() || 1;
   return {
-    farben: { c: ["#1f8df2", "#3ea4fa", "#0b47b0", "#86c6ff"], r: 0.7, k: 2.1, s: 1.9, korn: 0.6 },
+    farben: blau(0.9, 3.4, 11, 1.8),
     setzen(t) {
       const an = teil(t, 0, 1.6), p = teil(t, 0.7, 4.3, weich), nah = teil(t, 4.0, 5.6, weich), fort = teil(t, 8.2, 9.0, ein), zurueck = teil(t, 14.3, 15, weich);
       const P = weg.getPointAtLength(lang * p), Z = weg.getPointAtLength(lang); // die Kamera folgt dem Punkt
@@ -104,7 +104,7 @@ export const preise: Bau = ({ kern, x, lang, hoch }) => {
   } as Record<string, string>);
   const z = e.zahl.firstElementChild as HTMLElement;
   return {
-    farben: { c: ["#0f35b8", "#1f7af0", "#061247", "#5aa0ff"], r: 0.2, k: 2.4, s: 4.2, korn: 0.66 },
+    farben: blau(1.3, 0.4, 0.2, 1.5),
     setzen(t) {
       const a = teil(t, 0.1, 0.9), o = teil(t, 5.45, 6.0, ein);
       rolle(z, bahn(t, [[1.75, 0], [2.55, PLUS, weich], [3.6, PLUS], [4.35, ULTRA, weich]]), `${vor}##${nach}`);

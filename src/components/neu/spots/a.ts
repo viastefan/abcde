@@ -1,18 +1,18 @@
-import { KORN } from "@/lib/korn";
+import { KORN, blau } from "@/lib/korn";
 import { aus, bahn, da, ein, feder, gerade, klemm, passt, setz, stil, teil, text, weich } from "./takt";
 import { S, bau, haken, klein, kopf, roh, rolle, schirm, telefon, wort, type Bau } from "./teile";
 import s from "./spots.module.css";
 
 const NELLO = `<div class="${s.nello}"><img src="/media/nello/hand.webp" alt="" data-hand style="left:74.78%;top:31.64%;width:23.79%;transform-origin:24% 82%"><img src="/media/nello/koerper.webp" alt="" style="left:0;top:0;width:100%"><img src="/media/nello/arm.webp" alt="" data-arm style="left:82.49%;top:58.27%;width:16.74%"><img src="/media/nello/auge-l.webp" alt="" data-auge style="left:30.95%;top:25.82%;width:7.49%"><img src="/media/nello/auge-r.webp" alt="" data-auge style="left:45.7%;top:25.73%;width:7.71%"></div>`;
 
-/** Nello: eine Frage, drei Leute, eine Antwort. */
+/** Nello: eine Frage, drei Leute, eine Antwort. Der Grund bleibt die ganze Zeit derselbe, nichts deckt ihn zu (Stefan, 31.12.2026). */
 export const nello: Bau = ({ kern, x, hoch }) => {
   const m = hoch ? 0.838 : 1, y0 = hoch ? -70 : -44, W = hoch ? 118 : 164, PL = hoch ? 536 : 840;
   const e = bau(kern, {
     huelle: `<div class="${s.huelle}" data-h style="overflow:hidden"><div style="padding:12px"><div class="${s.eingabe}">${S}<path d="M12 5v14M5 12h14"/></svg><span><em data-tipp style="font-style:normal"></em><u data-strich></u></span><i data-los>${S}<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></i></div></div><div style="padding:14px 34px 16px"><span class="${s.denkt}" data-denkt>${roh(x.schaut)}</span></div><div style="display:grid;gap:10px;padding:0 12px 14px">${([["Marco", x.nein1], ["Anna", x.nein2], ["Lena", x.ja]] as const).map(([n, g], i) => `<div class="${s.reihe}" data-r${i === 2 ? " data-ja" : ""}>${kopf(n, 58)}<b>${n}</b><small>${roh(g)}</small>${i === 2 ? `<span data-ok>${haken(42)}</span>` : ""}</div>`).join("")}</div></div>`,
-    kreis: `<div class="${s.kreis}" style="background:#f4f7fd"></div>`,
-    w1: wort(x.lena, W, "#17181b"), w2: wort(x.zeit, W * 0.82, "#17181b"), w3: wort(x.erledigt, W * 0.82, "#17181b"), hk: haken(hoch ? 104 : 128),
-    blau: `<div class="${s.kreis}" style="background:linear-gradient(160deg,#3f97ff,#1257d8)"></div>`, figur: NELLO,
+    kreis: `<div class="${s.ring}" style="background:none;box-shadow:inset 0 0 0 4px #fff"></div>`,
+    w1: wort(x.lena, W), w2: wort(x.zeit, W * 0.82), w3: wort(x.erledigt, W * 0.82), hk: haken(hoch ? 104 : 128).replace('style="', 'style="background:#fff;color:#1f7af0;'),
+    welle: `<div class="${s.ring}" style="background:none;box-shadow:inset 0 0 0 4px #fff"></div>`, figur: NELLO,
   });
   const q = (k: string) => e.huelle.querySelector<HTMLElement>(k)!, H = q("[data-h]"), tipp = q("[data-tipp]"), strich = q("[data-strich]"), los = q("[data-los]"), denkt = q("[data-denkt]"), r = [...e.huelle.querySelectorAll<HTMLElement>("[data-r]")], ok = q("[data-ok]");
   const augen = [...e.figur.querySelectorAll<HTMLElement>("[data-auge]")], hand = e.figur.querySelector<HTMLElement>("[data-hand]")!, arm = e.figur.querySelector<HTMLElement>("[data-arm]")!;
@@ -31,14 +31,14 @@ export const nello: Bau = ({ kern, x, hoch }) => {
         if (i === 2) stil(z, "box-shadow", `inset 0 0 0 ${(3 * hebt).toFixed(1)}px #1f7af0, 0 26px 44px -22px rgb(10 60 180 / ${(0.6 * hebt).toFixed(2)})`);
       });
       stil(ok, "transform", `scale(${teil(t, 6.05, 6.6, feder).toFixed(3)})`); stil(ok, "display", t > 6.02 ? "block" : "none");
-      // Aus Lenas Gesicht wächst Weiß über das ganze Feld
-      const k = teil(t, 7.0, 7.75, ein); setz(e.kreis, { x: -276 * m * (1 - k), y: y0 + 176 * m * (1 - k), s: 0.05 + 17 * k, o: t > 7 && t < 12.4 ? 1 : 0 });
+      // Von Lenas Gesicht läuft ein Ring über das ganze Feld
+      const k = teil(t, 7.0, 8.0); setz(e.kreis, { x: -276 * m * (1 - k), y: y0 + 176 * m * (1 - k), s: 0.2 + 4.2 * k, o: t > 7 ? 0.8 * (1 - teil(t, 7.3, 7.95)) : 0 });
       const w = (el: HTMLElement, a: number, b: number, dx = 0) => { const i = teil(t, a, a + 0.6), o = teil(t, b, b + 0.4, ein); setz(el, { x: dx, y: y0 + 10 + (1 - i) * 90 - o * 90, o: teil(t, a, a + 0.3) * (1 - teil(t, b + 0.1, b + 0.4)), b: (1 - i) * 14 + o * 14, s: passt(el, PL) * (0.94 + 0.06 * i + 0.03 * teil(t, a, b, gerade)) }); };
       w(e.w1, 7.65, 8.75); w(e.w2, 9.0, 10.15);
       const f = teil(t, 10.4, 11.0), halb = e.w3.offsetWidth / 2, dx = hoch ? 0 : (halb + 78) * f, gross = teil(t, 11.75, 12.45, ein);
       setz(e.w3, { x: hoch ? 0 : 78, y: y0 + 10 + (hoch ? 84 : 0) + (1 - f) * 80, o: teil(t, 10.4, 10.7) * (1 - teil(t, 11.75, 12.05)), b: (1 - f) * 14 });
-      setz(e.hk, { x: hoch ? 0 : -dx + 78 - 24, y: y0 + 10 - (hoch ? 60 : 0), s: teil(t, 10.55, 11.15, feder) * (1 + 0.1 * Math.sin(klemm((t - 11.2) / 0.4) * Math.PI)), rz: (1 - teil(t, 10.55, 11.15)) * -80, o: t > 10.55 && t < 12.5 ? 1 : 0 });
-      setz(e.blau, { x: (hoch ? 0 : -dx + 54) * (1 - gross), y: y0 * (1 - gross), s: 1.2 + 16 * gross, o: t > 11.75 ? 1 - teil(t, 14.3, 14.85, weich) : 0 });
+      setz(e.hk, { x: hoch ? 0 : -dx + 78 - 24, y: y0 + 10 - (hoch ? 60 : 0), s: teil(t, 10.55, 11.15, feder) * (1 + 0.1 * Math.sin(klemm((t - 11.2) / 0.4) * Math.PI)) * (1 + 0.7 * gross), rz: (1 - teil(t, 10.55, 11.15)) * -80, o: t > 10.55 ? 1 - teil(t, 11.75, 12.1) : 0, b: gross * 12 });
+      const wv = teil(t, 11.75, 12.8); setz(e.welle, { x: (hoch ? 0 : -dx + 54) * (1 - wv), y: y0 * (1 - wv), s: 0.4 + 4 * wv, o: t > 11.75 ? 0.8 * (1 - teil(t, 12.05, 12.75)) : 0 });
       const n = teil(t, 12.25, 13.25, feder), ab = teil(t, 14.2, 14.8, ein), wink = klemm((t - 12.9) / 0.4) * (1 - klemm((t - 14) / 0.3));
       setz(e.figur, { x: hoch ? 0 : 40, y: (hoch ? 90 : 96) + (1 - n) * 560 + ab * 560, rz: (1 - n) * 9 + Math.sin(t * 2.4) * 1.4, s: hoch ? 1.02 : 1.08, o: t > 12.2 ? 1 : 0 });
       stil(hand, "transform", `rotate(${(38 - 38 * wink + Math.sin(t * 13) * 13 * wink).toFixed(1)}deg) scale(${(0.3 + 0.7 * wink).toFixed(3)})`); stil(hand, "opacity", wink > 0.05 ? "1" : "0"); stil(arm, "opacity", wink > 0.05 ? "0" : "1");
@@ -58,7 +58,7 @@ export const schicht: Bau = ({ kern, hinten, x, hoch }) => {
   });
   const zahl = e.uhr.firstElementChild as HTMLElement, b = [...e.balken.querySelectorAll<HTMLElement>("[data-b]")];
   return {
-    farben: { c: ["#2585f7", "#4b9dff", "#0b3aa6", "#8cc3ff"], r: 2.5, k: 2.0, s: 1.1, korn: 0.6 },
+    farben: blau(3.6, 1.6, 5.4, 1.9),
     setzen(t) {
       const zu = teil(t, 6.0, 6.7, weich), auf = teil(t, 14.35, 15, weich), bild = t < 10 ? 1 - zu : auf;
       stil(hinten, "opacity", bild.toFixed(3)); stil(foto, "transform", `scale(${(1.06 + 0.09 * Math.min(1, t / 6.7) + (t > 10 ? -0.09 : 0) + 0.3 * zu * (t < 10 ? 1 : 0)).toFixed(4)})`); stil(foto, "filter", `blur(${bahn(t, [[0, 0], [1.9, 0], [2.7, 9], [4.1, 9], [5, 0]]).toFixed(1)}px)`);
@@ -92,7 +92,7 @@ export const protokoll: Bau = ({ kern, x, hoch }) => {
   });
   const z = [...e.band.querySelectorAll<HTMLElement>("[data-z]")], p = [...e.blatt.querySelectorAll<HTMLElement>("[data-p]")], buegel = e.schloss.querySelector<SVGElement>("[data-buegel]")!, hash = e.hash.firstElementChild as HTMLElement;
   return {
-    farben: KORN.tief,
+    farben: blau(2.4, 0.4, 1.2, 1.7),
     setzen(t) {
       const an = teil(t, 0.05, 1.3), eng = teil(t, 4.9, 5.75, weich), hoehe = 104;
       setz(e.band, { x: (hoch ? 10 : 30) * (1 - eng), y: y0 + bahn(t, [[0, 330], [5.1, -300, gerade], [5.8, 0, weich]]), z: -120 + 40 * an, rx: 50 * (1 - eng), ry: 8 * (1 - eng), rz: -24 * (1 - eng), s: (hoch ? 0.92 : 1.12) * (1 - 0.5 * eng), o: teil(t, 0.05, 0.5) * (1 - teil(t, 5.45, 5.8)) });
