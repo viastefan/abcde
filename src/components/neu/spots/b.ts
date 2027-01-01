@@ -1,4 +1,4 @@
-import { KORN, blau } from "@/lib/korn";
+import { KORN, blau, tief } from "@/lib/korn";
 import { TEAM_MINDEST_EUR, TEAM_PREIS_EUR_PRO_PERSON, ULTRA_MINDEST_EUR, ULTRA_PREIS_EUR_PRO_PERSON } from "@/lib/tarif";
 import { aus, bahn, da, ein, feder, gerade, klemm, passt, setz, stil, teil, text, weich } from "./takt";
 import { bau, haken, klein, kopf, roh, rolle, schirm, telefon, wort, zeichen, type Bau } from "./teile";
@@ -20,7 +20,7 @@ export const standort: Bau = ({ kern, x, hoch }) => {
   });
   const q = <T extends Element>(k: string) => e.karte.querySelector<T>(k)!, weg = q<SVGPathElement>("[data-weg]"), weg0 = q<SVGPathElement>("[data-weg0]"), punkt = q<HTMLElement>("[data-punkt]"), ring = q<HTMLElement>("[data-ring]"), ok = e.push.querySelector<HTMLElement>("[data-ok]")!, meter = e.push.querySelector<HTMLElement>("[data-m]")!, satz = e.push.querySelector<HTMLElement>("[data-satz]")!, lang = weg.getTotalLength() || 1;
   return {
-    farben: blau(0.9, 3.4, 11, 1.8),
+    farben: tief(1.1, 2.2, 5.4, 2.2),
     setzen(t) {
       const an = teil(t, 0, 1.6), p = teil(t, 0.7, 4.3, weich), nah = teil(t, 4.0, 5.6, weich), fort = teil(t, 8.2, 9.0, ein), zurueck = teil(t, 14.3, 15, weich);
       const P = weg.getPointAtLength(lang * p), Z = weg.getPointAtLength(lang); // die Kamera folgt dem Punkt
@@ -31,7 +31,7 @@ export const standort: Bau = ({ kern, x, hoch }) => {
       stil(punkt, "transform", `translate(${P.x.toFixed(1)}px,${P.y.toFixed(1)}px)`); const r = teil(t, 4.75, 5.6, feder); stil(ring, "transform", `scale(${(r * (0.86 + 0.06 * Math.sin(t * 4))).toFixed(3)})`); stil(ring, "opacity", r.toFixed(2));
       const st = teil(t, 4.25, 4.95, feder); setz(e.stift, { x: 0, y: y0 + 40 - 66 - (1 - st) * 420, z: 60, s: 1.1 + 0.2 * nah, o: t > 4.2 ? 1 - teil(t, 8.4, 8.8) : 0 });
       const c = teil(t, 1.0, 1.9, feder), da2 = t > 5.0; text(satz, da2 ? x.bestaetigt : x.weg); text(meter, `${Math.round(430 - 422 * p)} m`); stil(ok, "transform", `scale(${teil(t, 5.0, 5.55, feder).toFixed(3)})`); stil(ok, "margin-left", `${(-84 * (1 - teil(t, 4.95, 5.4))).toFixed(1)}px`);
-      setz(e.push, { x: 0, y: y0 - (hoch ? 236 : 170) - (1 - c) * 110 - fort * 200, z: 120, s: (hoch ? 0.94 : 0.9) * (0.86 + 0.14 * c), rx: (1 - c) * -34, o: teil(t, 1.0, 1.3) * (1 - teil(t, 8.2, 8.5)) });
+      setz(e.push, { x: 0, y: y0 - (hoch ? 146 : 150) - (1 - c) * 110 - fort * 200, z: 120, s: (hoch ? 0.94 : 0.9) * (0.86 + 0.14 * c), rx: (1 - c) * -34, o: teil(t, 1.0, 1.3) * (1 - teil(t, 8.2, 8.5)) });
       setz(e.nebel, { o: teil(t, 8.45, 8.95, weich) * (1 - teil(t, 9.0, 9.05)) });
       // Drei Momente, dazwischen nichts
       worte(e.m1, t, 9.0, 9.75, y0, hoch ? 536 : 840); worte(e.m2, t, 10.0, 10.75, y0, hoch ? 536 : 840); worte(e.m3, t, 11.0, 11.75, y0, hoch ? 536 : 840);
@@ -74,15 +74,13 @@ export const wechsel: Bau = ({ kern, x, hoch }) => {
   };
 };
 
-/** Handy: drei Ansichten im Himmel, dann blättert eine durch die App. */
-export const handy: Bau = ({ kern, hinten, x, hoch }) => {
-  hinten.innerHTML = `<img src="/media/neu/spot-himmel.webp?v=1" alt="">`;
-  const himmel = hinten.firstElementChild as HTMLElement, y0 = hoch ? -64 : -44, W = hoch ? 108 : 150, L = ["plan", "heute", "team"];
+/** Handy: drei Ansichten auf Blau, dann blättert eine durch die App. */
+export const handy: Bau = ({ kern, x, hoch }) => {
+  const y0 = hoch ? -64 : -44, W = hoch ? 108 : 150, L = ["plan", "heute", "team"];
   const e = bau(kern, { ...Object.fromEntries(L.map((n, i) => [`t${i}`, telefon([n])])), gross: telefon(["heute", "objekte", "zettel", "live"]), w1: wort(x.plan, W), w2: wort(x.zeiten, W), w3: wort(x.chat, W), w4: wort(x.tasche, hoch ? 60 : 108), app: zeichen } as Record<string, string>);
   return {
-    farben: null,
+    farben: blau(1.3, 0.4, 0.2, 1.5),
     setzen(t) {
-      stil(himmel, "transform", `scale(1.16) translate(${(3.2 * Math.sin((t / 15) * 2 * Math.PI)).toFixed(3)}%, ${(1.6 * Math.cos((t / 15) * 2 * Math.PI)).toFixed(3)}%)`);
       const an = teil(t, 0.1, 1.7), kreis = bahn(t, [[0, -0.9], [5.4, 2.55, gerade]]), ab = teil(t, 4.7, 5.5, ein), R = hoch ? 230 : 330;
       L.forEach((_, i) => { const w = kreis + (i * Math.PI * 2) / 3, vorn = Math.cos(w); setz(e[`t${i}`], { x: Math.sin(w) * R * (0.4 + 0.6 * an), y: y0 + 58 + (1 - an) * (380 + i * 90) + ab * 700 + 8 * Math.sin(t * 1.4 + i), z: vorn * R - R - 80, rx: 5, ry: Math.sin(w) * -34 + Math.sin(t * 0.7) * 5, rz: Math.sin(w) * -5, s: hoch ? 0.92 : 0.96, o: t < 5.6 ? 1 : 0, b: 0 }); stil(e[`t${i}`], "z-index", String(10 + Math.round(vorn * 5))); schirm(e[`t${i}`], 0, (t * 0.24 + i * 0.3) % 1); });
       const g = teil(t, 5.0, 6.3), geht = teil(t, 10.55, 11.2, ein), d = teil(t, 5.0, 11.2, gerade);
@@ -104,7 +102,7 @@ export const preise: Bau = ({ kern, x, lang, hoch }) => {
   } as Record<string, string>);
   const z = e.zahl.firstElementChild as HTMLElement;
   return {
-    farben: blau(1.3, 0.4, 0.2, 1.5),
+    farben: tief(2.6, 3.1, 6.2, 2),
     setzen(t) {
       const a = teil(t, 0.1, 0.9), o = teil(t, 5.45, 6.0, ein);
       rolle(z, bahn(t, [[1.75, 0], [2.55, PLUS, weich], [3.6, PLUS], [4.35, ULTRA, weich]]), `${vor}##${nach}`);

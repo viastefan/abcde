@@ -65,6 +65,7 @@ void main(){
     if (c2.a > .5) c = mix(c, c2, wand);
   }
   vec3 farbe = c.rgb/max(c.a, .02);
+  vec3 mittel = textureLod(stoff, vec2(.5), 12.).rgb; farbe = mix(vec3(.925, .945, .972), farbe, step(.02, max(mittel.r, max(mittel.g, mittel.b)))); // Ist schon der Mittelwert des ganzen Stoffs schwarz, ist er am Gerät verloren: dann weißer Plüsch, niemals Schwarz (Stefan, 01.01.2027)
   vec3 L = normalize(vec3(-.42, .72, .55));
   if (arm > .5) { // der Arm dreht sich weit: das Licht aus dem Bild herausrechnen und neu setzen, die Faser bleibt
     vec4 w = textureLod(stoff, uv/mass, 4.6); vec3 faser = farbe/(w.rgb/max(w.a, .02));
@@ -144,18 +145,18 @@ export async function nello3d(c: HTMLCanvasElement, halb: [number, number]) {
   /** Plüsch im gelesenen Ausschnitt? Gefragt ist nur Blau über 70: das hat auch der marmorierte Nello, ein schwarzer samt Augen nie. */
   const plueschig = (x: number, y: number, b: number, h: number) => { const q = new Uint8Array(b * h * 4); gl.readPixels(x, y, b, h, gl.RGBA, gl.UNSIGNED_BYTE, q); for (let i = 0; i < q.length; i += 4) if (q[i + 2] > 70) return true; return false; };
   /** Liest eine verkleinerte Stufe des gebundenen Stoffs zurück: prüft Bild und Stufen in einem. */
-  const angekommen = (t: WebGLTexture, b: HTMLImageElement) => {
-    const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 3);
-    const ja = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE && plueschig(0, 0, b.naturalWidth >> 3, b.naturalHeight >> 3);
+  const angekommen = (t: WebGLTexture, b: number, h: number, stufe = 3) => {
+    const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, stufe);
+    const ja = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE && plueschig(0, 0, b >> stufe, h >> stufe);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); return ja;
   };
   const alsStoff = (b: HTMLImageElement) => {
     const t = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, b); gl.generateMipmap(gl.TEXTURE_2D);
     // Am iPhone kam der große Stoff einmal leer an, Nello stand schwarz da (Stefan, 01.01.2027). Darum nachsehen; ist er leer, die Bildpunkte selbst lesen und übergeben.
-    if (!angekommen(t, b)) {
+    if (!angekommen(t, b.naturalWidth, b.naturalHeight)) {
       const z = document.createElement("canvas"); z.width = b.naturalWidth; z.height = b.naturalHeight; const x = z.getContext("2d", { willReadFrequently: true })!; x.drawImage(b, 0, 0);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, z.width, z.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(x.getImageData(0, 0, z.width, z.height).data.buffer)); gl.generateMipmap(gl.TEXTURE_2D); z.width = z.height = 0;
-      if (!angekommen(t, b)) { gl.deleteTexture(t); throw new Error("Stoff leer"); }
+      if (!angekommen(t, b.naturalWidth, b.naturalHeight)) { gl.deleteTexture(t); throw new Error("Stoff leer"); }
     }
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     return { t, b: b.naturalWidth, h: b.naturalHeight };
@@ -183,8 +184,8 @@ export async function nello3d(c: HTMLCanvasElement, halb: [number, number]) {
   const NULL4 = [0, 0, 0, 0];
   return {
     gl, laden, hat: (w: Wer) => fertig.has(w),
-    /** Gleich nach dem Malen fragen: Ist Nello wirklich zu sehen, mit hellem Plüsch? Gelesen wird nur der Kopf: die Hand hat einen eigenen Stoff und wäre auch dann hell, wenn der Körper schwarz ist. */
-    hell: () => [0.56, 0.62, 0.68].some((y) => plueschig(Math.round(c.width * 0.22), Math.round(c.height * y), Math.round(c.width * 0.4), 2)),
+    /** Sind die Stoffe noch da? Gleich nach dem Malen auch fragen: Ist Nello wirklich zu sehen, mit hellem Plüsch? Gelesen wird nur der Kopf: die Hand hat einen eigenen Stoff und wäre auch dann hell, wenn der Körper schwarz ist. */
+    hell: (wer: Wer) => (fertig.get(wer)?.stoffe ?? []).every((s) => angekommen(s.t, s.b, s.h, 5)) && [0.56, 0.62, 0.68].some((y) => plueschig(Math.round(c.width * 0.22), Math.round(c.height * y), Math.round(c.width * 0.4), 2)),
     malen(h: Haltung, wer: Wer = "weiss") {
       const f = fertig.get(wer); if (!f) return;
       gl.viewport(0, 0, c.width, c.height); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);

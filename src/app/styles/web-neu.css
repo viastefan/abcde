@@ -2,7 +2,7 @@
    innen ein Ton dunkler. Dieselben Werte wie ios/Stundello/Theme.swift und app-farben.css.
    Steht als letzte in globals.css. Hier gehört hin, was die ganze Website betrifft. */
 /* Schriftstärken der neuen Website, eine Stelle für alle Seiten, auch /login und /register (Regel von Stefan, 31.12.2026: die Überschrift der Anmeldung folgt immer den Überschriften der Website). H1, H2, h3, Text. */
-:root { --gh1: 480; --gh2: 500; --g3: 580; --g2: 525; }
+:root { --gh1: 480; --gh2: 500; --g3: 610; --g2: 550; }
 html:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) {
   /* ── Farben ── */
   &:not(.dark):not(.company) .site-scope {

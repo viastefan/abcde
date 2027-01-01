@@ -1,4 +1,4 @@
-import { KORN, blau } from "@/lib/korn";
+import { KORN, blau, tief } from "@/lib/korn";
 import { aus, bahn, da, ein, feder, gerade, klemm, passt, setz, stil, teil, text, weich } from "./takt";
 import { S, bau, haken, klein, kopf, roh, rolle, schirm, telefon, wort, type Bau } from "./teile";
 import s from "./spots.module.css";
@@ -70,9 +70,8 @@ export const nello: Bau = ({ kern, x, hoch }) => {
 };
 
 /** Schicht: Handy, ein Tipp, die Uhr läuft. */
-export const schicht: Bau = ({ kern, hinten, x, hoch }) => {
-  hinten.innerHTML = `<img src="/photos/neu/schicht-start-mann.webp" alt="" style="object-position:${hoch ? "60%" : "50%"} 40%"><i style="position:absolute;inset:0;background:linear-gradient(200deg,rgb(60 130 255 / .12),rgb(10 18 50 / .5))"></i>`;
-  const foto = hinten.firstElementChild as HTMLElement, y0 = hoch ? -60 : -40, G = hoch ? 178 : 250;
+export const schicht: Bau = ({ kern, x, hoch }) => {
+  const y0 = hoch ? -60 : -40, G = hoch ? 178 : 250;
   const e = bau(kern, {
     tel: telefon(["heute", "schicht"]), welle: `<div class="${s.kreis}" style="width:200px;height:200px;box-shadow:inset 0 0 0 5px #fff"></div>`, tipp: `<div class="${s.tipp}"></div>`,
     push: `<div class="${s.push}"><img src="/icons/icon-192.png?v=101" alt=""><span><b>${roh(x.gestartet)}<time>06:02</time></b><small>Praxis Dr. Sommer</small></span></div>`,
@@ -80,17 +79,15 @@ export const schicht: Bau = ({ kern, hinten, x, hoch }) => {
   });
   const zahl = e.uhr.firstElementChild as HTMLElement, b = [...e.balken.querySelectorAll<HTMLElement>("[data-b]")];
   return {
-    farben: blau(3.6, 1.6, 5.4, 1.9),
+    farben: tief(3.4, 1.9, 5.4, 1.9),
     setzen(t) {
-      const zu = teil(t, 6.0, 6.7, weich), auf = teil(t, 14.35, 15, weich), bild = t < 10 ? 1 - zu : auf;
-      stil(hinten, "opacity", bild.toFixed(3)); stil(foto, "transform", `scale(${(1.06 + 0.09 * Math.min(1, t / 6.7) + (t > 10 ? -0.09 : 0) + 0.3 * zu * (t < 10 ? 1 : 0)).toFixed(4)})`); stil(foto, "filter", `blur(${bahn(t, [[0, 0], [1.9, 0], [2.7, 9], [4.1, 9], [5, 0]]).toFixed(1)}px)`);
       const X = hoch ? 0 : 205, an = teil(t, 0.1, 1.5), nah = bahn(t, [[1.9, 0], [2.85, 1, weich], [4.15, 1], [5.05, 0, weich]]), zweit = teil(t, 4.15, 5.1, weich), geht = teil(t, 5.85, 6.55, ein), Z = hoch ? 1.62 : 1.95, wieder = teil(t, 11.5, 12.7), raus = teil(t, 14.2, 14.85, ein);
       if (t < 8) setz(e.tel, { x: (X * (1 - zweit) - (hoch ? 0 : 215) * zweit) * (1 - nah) + (1 - an) * 330, y: (y0 + 46 + (hoch ? 70 : 0)) * (1 - nah) - 23 * Z * nah + (1 - an) * 420 + geht * 760, /* geht nach unten: links steht der Name */ rx: (10 + (1 - an) * 26) * (1 - nah), ry: ((-24 + 48 * zweit) - (1 - an) * 40) * (1 - nah) + geht * 30, rz: ((5 - 9 * zweit) + (1 - an) * 14) * (1 - nah), s: (hoch ? 0.94 : 0.98) * (1 - nah) + Z * nah });
       else setz(e.tel, { x: hoch ? 0 : 10, y: (hoch ? 60 : 88) + (1 - wieder) * 640 + raus * 700, rx: 14 - 10 * wieder, ry: -30 + 44 * teil(t, 11.5, 14.6, gerade), rz: 5 - 8 * teil(t, 11.5, 14.6, gerade), s: hoch ? 1.02 : 1.14, o: t > 11.4 ? 1 : 0 });
       schirm(e.tel, t > 8 ? 1 : teil(t, 3.55, 4.15, weich), bahn(t, [[0, 0], [1.9, 1, gerade], [4, 0], [6.4, 1, gerade], [11.5, 0], [14.6, 1, gerade]]));
       setz(e.tipp, { x: 60, y: 8 + (1 - teil(t, 2.75, 3.15)) * 120, s: bahn(t, [[2.7, 1], [3.2, 1], [3.36, 0.72], [3.6, 1]]), o: da(t, 2.75, 3.05, 3.5, 3.75) });
       setz(e.welle, { x: 60, y: 8, s: 0.2 + 2.2 * teil(t, 3.36, 4.0), o: t > 3.36 ? 1 - teil(t, 3.4, 4.0) : 0 });
-      const p = teil(t, 4.75, 5.55, feder); setz(e.push, { x: hoch ? 0 : 128, y: (hoch ? -245 : -120) - (1 - p) * 60, z: 90, s: (hoch ? 0.94 : 0.92) * (0.8 + 0.2 * p) - 0.1 * geht, rx: (1 - p) * -30, o: teil(t, 4.75, 5.0) * (1 - teil(t, 5.95, 6.25)), b: geht * 8 });
+      const p = teil(t, 4.75, 5.55, feder); setz(e.push, { x: hoch ? 0 : 128, y: (hoch ? -196 : -120) - (1 - p) * 60, z: 90, s: (hoch ? 0.94 : 0.92) * (0.8 + 0.2 * p) - 0.1 * geht, rx: (1 - p) * -30, o: teil(t, 4.75, 5.0) * (1 - teil(t, 5.95, 6.25)), b: geht * 8 });
       const u = teil(t, 6.55, 7.25), uw = teil(t, 9.75, 10.2, ein);
       rolle(zahl, bahn(t, [[6.7, 558], [7.35, 558], [7.75, 559, weich], [8.05, 559], [8.55, 600, weich], [8.7, 600], [9.05, 602, weich]]), "##:##");
       setz(e.uhr, { y: y0 + (1 - u) * 120 - uw * 110, rx: (1 - u) * -50, s: 0.86 + 0.14 * u + 0.07 * teil(t, 7, 9.8, gerade), o: teil(t, 6.55, 6.9) * (1 - teil(t, 9.85, 10.2)), b: (1 - u) * 12 + uw * 16 });
@@ -148,7 +145,7 @@ export const lohn: Bau = ({ kern, x, lang, hoch }) => {
   });
   const Z = (k: "lohn" | "std" | "summe") => e[k].firstElementChild as HTMLElement, st = [...e.saeulen.querySelectorAll<HTMLElement>("[data-s]")], k = punkt ? "." : ",", tsd = punkt ? "," : lang === "de" ? "." : " ";
   return {
-    farben: KORN.sand,
+    farben: KORN.rosa,
     setzen(t) {
       const a = teil(t, 0.1, 1.0), eng = teil(t, 3.2, 4.2, weich), eins = teil(t, 6.5, 7.15, ein), lx = hoch ? 0 : -236, ly = hoch ? -170 : 0;
       rolle(Z("lohn"), 1800 * teil(t, 0.3, 2.1, aus), `${vor}##${k}##${nach}`);
