@@ -120,15 +120,17 @@ struct SunkTile: View {
     let tone: Color
     /// Eine zweite Zeile, wenn es etwas zu melden gibt.
     var sub: String? = nil
+    /// Drei nebeneinander: kleinere Schrift, damit jedes Wort ganz dasteht.
+    var small = false
     let run: () -> Void
     var body: some View {
         Button { Haptics.tap(); run() } label: {
             VStack(alignment: .leading, spacing: 0) {
-                Text(title).font(.pt(17, .semibold)).tracking(-0.3).foregroundStyle(Palette.ink)
+                Text(title).font(.pt(small ? 15 : 17, .semibold)).tracking(-0.3).foregroundStyle(Palette.ink)
                 if let sub { Text(sub).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
             }
-            .lineLimit(1).minimumScaleFactor(0.85)
-                .padding(.horizontal, 15).padding(.bottom, 13)
+            .lineLimit(1).minimumScaleFactor(small ? 0.75 : 0.85)
+                .padding(.horizontal, small ? 12 : 15).padding(.bottom, 13)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
                 .overlay(alignment: .topTrailing) { GlowIcon(name: icon, tone: tone, size: 34).padding(.top, 8).padding(.trailing, 8).accessibilityHidden(true) }
                 .cardGround(24)

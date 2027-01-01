@@ -100,7 +100,7 @@ struct QuickAccessStrip: View {
     }
 
     private func tile(_ e: (String, String, String)) -> some View {
-        SunkTile(title: e.2, icon: String(e.1.dropFirst(4)), tone: Self.tones[e.0] ?? Spark.slate) { open(e.0) }
+        SunkTile(title: e.2, icon: String(e.1.dropFirst(4)), tone: Self.tones[e.0] ?? Spark.slate, small: true) { open(e.0) }
     }
 
     @ViewBuilder

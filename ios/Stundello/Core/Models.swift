@@ -980,8 +980,8 @@ extension String {
         let nb = "\u{00A0}"
         var s = replacingOccurrences(of: #"„([^"“”]*)["”]"#, with: "„$1“", options: .regularExpression)
             .replacingOccurrences(of: " — ", with: ", ")
-        s = s.replacingOccurrences(of: #"(?<![\p{L}\d])(zu|bei|in|im|an|am|um|ab|von|vor|mit|für|der|die|das|den|dem|dein|deine|du|ich|und|als|Dr\.) (?=\S)"#, with: "$1" + nb, options: .regularExpression)
+        s = s.replacingOccurrences(of: #"(?<![\p{L}\d])(zu|bei|in|im|an|am|um|ab|von|vor|mit|für|der|die|das|den|dem|dein|deine|du|ich|als|Dr\.) (?=\S)"#, with: "$1" + nb, options: .regularExpression)
         s = s.replacingOccurrences(of: #"(\d) (?=(?:Uhr|Std|Min|km|m|€|Tage|von)(?!\p{L}))"#, with: "$1" + nb, options: .regularExpression)
-        return s.replacingOccurrences(of: #" (?=\S{1,9}$)"#, with: nb, options: .regularExpression)
+        return s.replacingOccurrences(of: #" (?=\S{1,6}$)"#, with: nb, options: .regularExpression)
     }
 }

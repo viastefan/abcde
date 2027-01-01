@@ -5,8 +5,8 @@ import SwiftUI
 // Mit `-lang` steht die Seite doppelt so lang auf halber Größe da, dann passt auch das untere Ende ins Bild.
 
 enum SzenenSeiten {
-    static let nummern = 30...141
-    static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71, 74, 75, 101, 102, 106, 109, 111, 112, 117, 119, 120, 125, 126, 127, 128, 134, 135, 136, 137, 139].contains(nr) }
+    static let nummern = 30...144
+    static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71, 74, 75, 101, 102, 106, 109, 111, 112, 117, 119, 120, 125, 126, 127, 128, 134, 135, 136, 137, 139, 142, 143, 144].contains(nr) }
 
     private static var bald: ScheduleEntry { ScheduleEntry(id: "e", date: Fmt.dayKey(Date()), startTime: "17:00", endTime: "19:00", title: "Reinigung", label: "Praxis Dr. Sommer") }
 
@@ -60,6 +60,9 @@ enum SzenenSeiten {
         case 138: NavigationStack { ScrollView { StartAsks().padding(20) }.pageBackground().onAppear { EarlyStore.shared.show([EarlyAsk(id: "1", userName: "Lena Hofer", userEmail: "lena@beispiel.de", site: "Praxis Dr. Sommer", why: "frueher", plan: .init(entryId: "e", date: Fmt.dayKey(Date()), startTime: "17:00"), check: .init(ok: true, text: "Plan und Ruhezeit passen."))]) } }
         case 139: NavigationStack { ScrollView { ClientNoSite().padding(.horizontal, 20) }.pageTitle(T("Objekte")).pageBackground() }
         case 140: NavigationStack { ScrollView { VStack(spacing: 40) { NelloFigure(size: 148, off: true); HStack { NelloFace(look: .happy); NelloFace(look: .wink); NelloFace(look: .wow); NelloFace(look: .sad) } }.padding(30) }.pageBackground() }
+        case 142: NavigationStack { InboxView() }
+        case 143, 144: Blatt { NavigationStack { ChatThreadView(person: nr == 143 ? ChatPerson(name: "Stefan Huber", email: "leitung@beispiel.de", role: "lead") : ChatPerson(name: "Praxis Dr. Sommer", email: "room:1", role: "room", members: [ChatMate(name: "Anna Berger", email: "anna@beispiel.de"), ChatMate(name: "Stefan Huber", email: "leitung@beispiel.de"), ChatMate(name: "Marco Rossi", email: "marco@beispiel.de"), ChatMate(name: "Omar", email: "omar@beispiel.de"), ChatMate(name: "Lena Hofer", email: "lena@beispiel.de")]))
+            .toolbar { HeadItem(.topBarTrailing) { Button {} label: { HeadIcon("xmark") } } } }.environment(\.closeable, true).presentationDetents(Metrics.tall).schiftaSheet() }
         case 141: NavigationStack { ScrollView { QuickAccessStrip(isLead: true, asList: true).padding(20) }.pageBackground() }
         // 31.12.2026, 18:20 und 16:43: Start mit laufender Uhr, leere Seiten mit Nello.
         case 117: Mitte { StartPopup(site: "Praxis Dr. Sommer", away: 1700) { _ in } }

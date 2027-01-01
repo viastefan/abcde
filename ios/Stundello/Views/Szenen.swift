@@ -152,6 +152,13 @@ enum Szenen {
         if nr == 129, path == "api/incidents" { return try? JSONSerialization.data(withJSONObject: ["me": ["role": "lead"], "incidents": []] as [String: Any]) }
         if nr == 130, path == "api/devices" { return try? JSONSerialization.data(withJSONObject: ["me": ["role": "lead"], "devices": []] as [String: Any]) }
         if nr == 131, path == "api/inbox" || path == "api/notifications" { return try? JSONSerialization.data(withJSONObject: ["items": [], "notifications": []] as [String: Any]) }
+        if nr == 142, path == "api/notifications" {
+            return try? JSONSerialization.data(withJSONObject: ["notifications": [
+                ["id": "1", "kind": "invite", "title": "Einladung zu „Sauber & Co\"", "body": "Stefan lädt dich als Auftraggeber ein — du siehst deine Objekte und kannst Kontrollen eintragen. Öffne einfach den Einladungs-Link in deiner E-Mail.", "createdAt": iso(-40), "replyTo": "leitung@beispiel.de"],
+                ["id": "2", "kind": "invite", "title": "Einladung zu „Glanzwerk Landshut\"", "body": "Stefan lädt dich ein.", "createdAt": iso(-60 * 40), "readAt": iso(-60)],
+                ["id": "3", "kind": "assignment", "title": "Neuer Einsatz am Montag in der Praxis Dr. Sommer", "body": "Morgen von 08:00 bis 11:00 Uhr. Der Schlüssel liegt im Tresor am Empfang.", "createdAt": iso(-60 * 50), "readAt": iso(-60)],
+            ] as [[String: Any]]] as [String: Any])
+        }
         if nr == 110, path == "api/ai/ask" { return try? JSONSerialization.data(withJSONObject: ["plan": ["tarif": "free", "name": "Free"], "model": true] as [String: Any]) }
         if nr >= 30, let a = SzenenSeiten.antwort(path, query) { return try? JSONSerialization.data(withJSONObject: a) }
         let any: Any

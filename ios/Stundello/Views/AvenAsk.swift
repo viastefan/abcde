@@ -189,7 +189,7 @@ struct AvenAskSheet: View {
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .top, spacing: 0) { topBar.opacity(stage >= 2 ? 1 : 0) }
-            .safeAreaInset(edge: .bottom, spacing: 0) { composer.opacity(stage >= 2 ? 1 : 0).offset(y: stage >= 2 ? 0 : 60) }
+            .safeAreaInset(edge: .bottom, spacing: 0) { composer.background { LinearGradient(stops: [.init(color: Palette.paper.opacity(0), location: 0), .init(color: Palette.paper.opacity(0.94), location: 0.28), .init(color: Palette.paper, location: 1)], startPoint: .top, endPoint: .bottom).padding(.top, -18).ignoresSafeArea(edges: .bottom).allowsHitTesting(false) }.opacity(stage >= 2 ? 1 : 0).offset(y: stage >= 2 ? 0 : 60) }
             .onChange(of: messages.count) { _, _ in toEnd(proxy) }
             .onChange(of: thinking) { _, _ in toEnd(proxy) }
             .onChange(of: pending) { _, _ in toEnd(proxy) }
@@ -271,6 +271,8 @@ struct AvenAskSheet: View {
 
     private func toEnd(_ proxy: ScrollViewProxy) {
         DispatchQueue.main.async { withAnimation(.schifta) { proxy.scrollTo("end", anchor: .bottom) } }
+        // Die Vorschläge unten kommen erst nach der Antwort dazu: danach noch einmal ganz nach unten, damit sie nichts verdecken.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { withAnimation(.schifta) { proxy.scrollTo("end", anchor: .bottom) } }
     }
 
     /// Nur zwei Glas-Tasten, kein Titel: die Iris steht im Gespräch. Der Verlauf läuft darunter weich aus.
@@ -291,10 +293,8 @@ struct AvenAskSheet: View {
         }
     }
 
-    /// Ohne Kreis und Schatten: hinter dem Kopf läuft der Inhalt ohnehin weich aus.
-    private func roundIcon(_ name: String) -> some View {
-        Image(systemName: name).font(.fixed(17, .bold)).foregroundStyle(Palette.ink).frame(width: 44, height: 44).contentShape(Circle())
-    }
+    /// Auf einer Glasscheibe: lange Antworten laufen darunter durch und bleiben vom Zeichen getrennt (Stefan, 01.01.2027, 13:42, Bild).
+    private func roundIcon(_ name: String) -> some View { HeadDisc(name) }
 
     /// Die Kugel mit ihrem Licht, eine Frage, vier Kacheln (Stefan, 28.12.2026, 13:21: „noch moderner"). Dieselbe Ordnung wie im Web.
     private var welcome: some View {

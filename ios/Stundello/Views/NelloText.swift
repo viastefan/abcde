@@ -36,7 +36,8 @@ enum NelloText {
         var open = false
         var i = 0
         while i < lines.count {
-            let l = lines[i], bare = l.trimmingCharacters(in: .whitespaces)
+            // Zitat-Zeichen „>" des Modells nie roh zeigen (01.01.2027).
+            let l = lines[i].replacingOccurrences(of: #"^\s*(?:>\s?)+"#, with: "", options: .regularExpression), bare = l.trimmingCharacters(in: .whitespaces)
             i += 1
             if bare.isEmpty || bare.hasPrefix("```") || find("^([-*_])\\1{2,}$", bare) != nil { open = false; continue }
             if bare.hasPrefix("|"), bare.hasSuffix("|"), bare.count > 1, i < lines.count, lines[i].contains("-"), find("^\\s*\\|?[\\s:|-]+\\|?\\s*$", lines[i]) != nil {
