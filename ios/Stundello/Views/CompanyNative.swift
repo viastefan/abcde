@@ -103,7 +103,7 @@ struct CompanyNativeView: View {
             AvatarEditorSheet(image: l.image) { out in
                 guard let url = PhotoEncoder.dataURL(from: out, maxSide: 480, quality: 0.82) else { return }
                 post(["action": "update", "logoUrl": url])
-            }.presentationDetents(Metrics.tall).schiftaSheet()
+            }.fittedSheet()
         }
         .sheet(item: $shared) { ShareSheet(items: [$0.url]).presentationDetents([.medium, .large]) }
         .approveSheet($asking)

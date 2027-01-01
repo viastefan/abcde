@@ -172,10 +172,10 @@ struct DevicesNativeView: View {
             }
         }
         .sheet(isPresented: $adding, onDismiss: { Task { await load() } }) {
-            DeviceFormSheet(existing: nil, res: res).presentationDetents(Metrics.tall).schiftaSheet()
+            DeviceFormSheet(existing: nil, res: res).fittedSheet()
         }
         .sheet(isPresented: $reporting, onDismiss: { Task { await load() } }) {
-            DeviceDefectSheet(device: nil, site: site).presentationDetents(Metrics.tall).schiftaSheet()
+            DeviceDefectSheet(device: nil, site: site).fittedSheet()
         }
         .task { await load() }
     }
@@ -283,7 +283,7 @@ struct DeviceDetailView: View {
                     case .edit: DeviceFormSheet(existing: d, res: res)
                     }
                 }
-            }.presentationDetents(Metrics.tall).schiftaSheet()
+            }.fittedSheet()
         }
         .refreshable { await load() }
         .task { await load() }

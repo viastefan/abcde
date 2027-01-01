@@ -318,7 +318,7 @@ struct ChatThreadView: View {
         .sheet(isPresented: $reading) { RoomReaders(people: person.members ?? []) }
         .sheet(item: $share) { ShareSheet(items: $0.urls).presentationDetents([.medium, .large]) }
         .sheet(item: $reporting, onDismiss: { Task { await load() } }) { m in
-            ChatReportSheet(message: m, with: person.email, name: m.fromName ?? person.displayName).presentationDetents(Metrics.tall).schiftaSheet()
+            ChatReportSheet(message: m, with: person.email, name: m.fromName ?? person.displayName).fittedSheet()
         }
         .onChange(of: state.livePulse) { _, _ in Task { await load() } }
         .task {

@@ -110,8 +110,8 @@ struct FormsNativeView: View {
             Button(T("Abbrechen"), role: .cancel) {}
         } message: { _ in Text(T("Was damit eingereicht wurde, bleibt stehen.")) }
         .sheet(item: $shown) { s in SubmissionSheet(item: s, fields: templates.first { $0.id == s.templateId }?.fields ?? [], lead: lead).schiftaSheet() }
-        .sheet(item: $fill, onDismiss: { Task { await load() } }) { t in FormFillSheet(template: t).presentationDetents(Metrics.tall).schiftaSheet() }
-        .sheet(isPresented: $building, onDismiss: { Task { await load() } }) { FormBuildSheet().presentationDetents(Metrics.tall).schiftaSheet() }
+        .sheet(item: $fill, onDismiss: { Task { await load() } }) { t in FormFillSheet(template: t).fittedSheet() }
+        .sheet(isPresented: $building, onDismiss: { Task { await load() } }) { FormBuildSheet().fittedSheet() }
         .task { await load() }
     }
 

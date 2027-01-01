@@ -194,9 +194,9 @@
     <string name="legal_note">Входя, вы принимаете наши [условия](agb). Как мы обращаемся с данными, описано в [политике конфиденциальности](datenschutz), а кто за этим стоит, в [выходных данных](impressum). Stundello — продукт Forma SI.</string>
     <string name="imprint">Выходные данные</string>
     <string name="login_title">Вход</string>
-    <string name="login_text">Введи адрес эл. почты. Мы пришлём код из 6 цифр, пароль не нужен.</string>
+    <string name="login_text">Совсем без пароля.</string>
     <string name="send_code">Отправить код</string>
-    <string name="code_sent">Код отправлен на %1$s. Он действует 10 минут.</string>
+    <string name="code_sent">Отправлен на %1$s</string>
     <string name="code_label">Код из 6 цифр</string>
     <string name="your_name">Твоё имя</string>
     <string name="need_name">Для этого адреса ещё нет аккаунта. Укажи имя, и мы пришлём новый код.</string>
@@ -1091,4 +1091,7 @@
     <string name="way_task">Создать задачу</string>
     <string name="way_stock">Сообщить о материалах</string>
     <string name="way_nello">Создать с Nello</string>
+    <string name="apple_button">Войти через Apple</string>
+    <string name="google_soon">Вход через Google пока не включён. Возьми код из письма.</string>
+    <string name="apple_soon">Вход через Apple пока не включён. Возьми код из письма.</string>
 </resources>

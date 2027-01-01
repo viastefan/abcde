@@ -2,13 +2,14 @@ import AuthenticationServices
 import CryptoKit
 import SwiftUI
 
-/// Anmelden mit Google über das sichere Browser-Fenster des Systems. Zurück kommt
+/// Anmelden mit Google (im Testbau auch Apple) über das sichere Browser-Fenster des Systems. Zurück kommt
 /// ein Einmal-Code, den nur diese App einlösen kann (Schlüssel bleibt hier).
 @MainActor
 final class GoogleSignIn: NSObject, ASWebAuthenticationPresentationContextProviding {
     private var session: ASWebAuthenticationSession?
 
-    struct Providers: Decodable { var google: Bool?; var appleApp: Bool? }
+    /// `apple` ist der Weg über den Browser, `appleApp` das Blatt des Systems.
+    struct Providers: Decodable { var google: Bool?; var apple: Bool?; var appleApp: Bool? }
     struct Cancelled: Error {}
 
     func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
@@ -17,12 +18,12 @@ final class GoogleSignIn: NSObject, ASWebAuthenticationPresentationContextProvid
     }
 
     /// Liefert Code und Schlüssel für `POST /api/auth/native`.
-    func run() async throws -> (code: String, verifier: String) {
+    func run(_ provider: String = "google") async throws -> (code: String, verifier: String) {
         var bytes = [UInt8](repeating: 0, count: 32)
         _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
         let verifier = Self.base64url(Data(bytes))
         let challenge = Self.base64url(Data(SHA256.hash(data: Data(verifier.utf8))))
-        var parts = URLComponents(url: AppConfig.baseURL.appendingPathComponent("api/auth/oauth/google"), resolvingAgainstBaseURL: false)
+        var parts = URLComponents(url: AppConfig.baseURL.appendingPathComponent("api/auth/oauth/" + provider), resolvingAgainstBaseURL: false)
         parts?.queryItems = [URLQueryItem(name: "from", value: "app"), URLQueryItem(name: "ch", value: challenge)]
         guard let url = parts?.url else { throw Cancelled() }
         let back: URL = try await withCheckedThrowingContinuation { done in
@@ -36,7 +37,7 @@ final class GoogleSignIn: NSObject, ASWebAuthenticationPresentationContextProvid
         }
         let items = URLComponents(url: back, resolvingAgainstBaseURL: false)?.queryItems ?? []
         guard let code = items.first(where: { $0.name == "code" })?.value else {
-            throw APIError.unauthorized(message: T("Die Anmeldung mit Google hat nicht geklappt. Nimm kurz den Code per E-Mail."))
+            throw APIError.unauthorized(message: T(provider == "apple" ? "Die Anmeldung mit Apple hat nicht geklappt. Nimm kurz den Code per E-Mail." : "Die Anmeldung mit Google hat nicht geklappt. Nimm kurz den Code per E-Mail."))
         }
         return (code, verifier)
     }

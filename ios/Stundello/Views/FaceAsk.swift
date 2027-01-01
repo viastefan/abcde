@@ -36,7 +36,7 @@ struct FaceAskHost: ViewModifier {
             .sheet(isPresented: $asking, onDismiss: { if next { next = false; choosing = true } }) {
                 FaceAskSheet { next = true; asking = false }.environmentObject(state).schiftaSheet()
             }
-            .sheet(isPresented: $choosing) { FaceSheet().environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet() }
+            .sheet(isPresented: $choosing) { FaceSheet().environmentObject(state).fittedSheet() }
     }
 }
 
@@ -59,9 +59,9 @@ struct FaceAskSheet: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         } foot: {
             PrimaryButton(title: T("Bild wählen"), solid: true) { Haptics.tap(); choose() }
-            QuietButton(title: T("Später")) { dismiss() }
+            LaterKey { dismiss() }.padding(.top, -10)
         }
         .sheetGround()
-        .presentationDetents([.height(min(780, height + 170))])
+        .presentationDetents([.height(min(780, height + 180))])
     }
 }

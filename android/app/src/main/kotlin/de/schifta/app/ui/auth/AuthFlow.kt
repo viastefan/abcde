@@ -24,10 +24,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -208,8 +210,11 @@ private fun LoginPage(vm: MainViewModel, onClose: () -> Unit) {
         is UiText.Res -> context.getString(t.id)
     }
 
-    var google by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { google = vm.googleAvailable() }
+    var ready by remember { mutableStateOf(de.schifta.app.core.ProvidersResponse()) }
+    LaunchedEffect(Unit) { ready = vm.providers() }
+    // Im Testbau stehen beide Tasten immer da, im Store nur, was wirklich anmeldet.
+    val google = ready.google || de.schifta.app.BuildConfig.DEBUG
+    val apple = ready.apple || de.schifta.app.BuildConfig.DEBUG
     val googleError by vm.googleError.collectAsState()
 
     val cleanEmail = email.trim().lowercase()
@@ -265,8 +270,20 @@ private fun LoginPage(vm: MainViewModel, onClose: () -> Unit) {
 
     Page(stringResource(R.string.login_title), onClose = onClose, modifier = Modifier.imePadding()) {
         if (!codeSent) {
-            Text(stringResource(R.string.login_text), style = MaterialTheme.typography.bodyLarge, color = c.soft)
+            Text(stringResource(R.string.login_text), style = MaterialTheme.typography.headlineSmall, color = c.soft)
             VSpace(20.dp)
+            // Google links, Apple rechts daneben, flach und nur mit Zeichen (Stefan, 01.01.2027, 12:05).
+            if (google || apple) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (google) ProviderKey(R.drawable.brand_google, stringResource(R.string.google_button), !busy, Modifier.weight(1f)) {
+                        if (ready.google) GoogleLogin.start(context) else error = context.getString(R.string.google_soon)
+                    }
+                    if (apple) ProviderKey(R.drawable.brand_apple, stringResource(R.string.apple_button), !busy, Modifier.weight(1f), tinted = true) {
+                        if (ready.apple) GoogleLogin.start(context, "apple") else error = context.getString(R.string.apple_soon)
+                    }
+                }
+                VSpace(10.dp)
+            }
             SchiftaField(
                 value = email,
                 onValueChange = { email = it.take(254); error = null },
@@ -296,10 +313,6 @@ private fun LoginPage(vm: MainViewModel, onClose: () -> Unit) {
             }
             VSpace(20.dp)
             PrimaryButton(stringResource(R.string.send_code), sendCode, enabled = emailOk && (!needName || name.isNotBlank()), loading = busy)
-            if (google) {
-                VSpace(12.dp)
-                QuietButton(stringResource(R.string.google_button), { GoogleLogin.start(context) }, Modifier.fillMaxWidth().heightIn(min = 50.dp), enabled = !busy)
-            }
         } else {
             Text(info ?: stringResource(R.string.code_sent, cleanEmail), style = MaterialTheme.typography.bodyLarge, color = c.soft)
             VSpace(20.dp)
@@ -333,6 +346,17 @@ private fun LoginPage(vm: MainViewModel, onClose: () -> Unit) {
         }
         VSpace(20.dp)
         LegalNote()
+    }
+}
+
+/** Flache Taste nur mit dem Zeichen des Anbieters. */
+@Composable
+private fun ProviderKey(mark: Int, label: String, enabled: Boolean, modifier: Modifier, tinted: Boolean = false, go: () -> Unit) {
+    val c = Schifta.colors
+    androidx.compose.material3.Surface(onClick = go, enabled = enabled, modifier = modifier.height(40.dp), shape = androidx.compose.foundation.shape.CircleShape, color = c.fill) {
+        androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
+            androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(mark), label, Modifier.size(19.dp), tint = if (tinted) c.ink else androidx.compose.ui.graphics.Color.Unspecified)
+        }
     }
 }
 

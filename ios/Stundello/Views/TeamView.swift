@@ -80,12 +80,12 @@ struct TeamView: View {
             .sheet(item: $ending) { m in
                 EndSheet(what: .member(email: m.email, name: m.displayName), heirs: state.heirs(of: m)) { await reload() }
                     .environmentObject(state)
-                    .presentationDetents(Metrics.tall).schiftaSheet()
+                    .fittedSheet()
             }
             .sheet(item: $opened) { i in
                 InvitationSheet(invitation: i) { await reload() }
                     .environmentObject(state)
-                    .presentationDetents(Metrics.tall).schiftaSheet()
+                    .fittedSheet()
             }
             .sheet(isPresented: $showInvite) { InviteSheet().schiftaSheet() }
     }

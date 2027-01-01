@@ -259,7 +259,7 @@ struct AbsencesView: View {
         .task { await load() }
         .sheet(item: $newKind) { k in
             NewAbsenceSheet(initialKind: k.rawValue, sickFrom: sickFrom) { await load() }
-                .presentationDetents(Metrics.tall).schiftaSheet()
+                .fittedSheet()
         }
         .sheet(item: $person) { p in
             VacationEditSheet(person: p) { await load() }

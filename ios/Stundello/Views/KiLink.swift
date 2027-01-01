@@ -354,7 +354,7 @@ struct KiToday: View {
         .animation(.schifta, value: list)
         .task(id: state.livePulse) { await store.load(state) }
         .sheet(item: $shown) { KiProofSheet(entry: $0).environmentObject(state).schiftaSheet() }
-        .sheet(isPresented: $all) { KiHistory().environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet() }
+        .sheet(isPresented: $all) { KiHistory().environmentObject(state).fittedSheet() }
     }
 }
 

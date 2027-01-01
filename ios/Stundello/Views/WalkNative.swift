@@ -110,7 +110,7 @@ struct WalkNativeView: View {
             }
         }
         .sheet(item: $report, onDismiss: { Task { await load() } }) { w in
-            WalkReportSheet(walk: w).presentationDetents(Metrics.tall).schiftaSheet()
+            WalkReportSheet(walk: w).fittedSheet()
         }
         .confirmationDialog(T("Rundgang beenden?"), isPresented: $askEnd, titleVisibility: .visible) {
             if let r = running { Button(T("Beenden und Bericht ansehen")) { end(r) } }

@@ -222,10 +222,10 @@ struct CalendarNativeView: View {
         .refreshable { await load(); await state.refreshSchedule() }
         .sheet(isPresented: $showNew, onDismiss: { quickPlanning = false }) {
             CalendarNewEntrySheet(date: selected, members: members.isEmpty ? [] : members) { await load(); await state.refreshSchedule() }
-                .presentationDetents(Metrics.tall).schiftaSheet()
+                .fittedSheet()
         }
         .sheet(isPresented: $awayNew) {
-            NewAbsenceSheet(day: selected) { await load() }.presentationDetents(Metrics.tall).schiftaSheet()
+            NewAbsenceSheet(day: selected) { await load() }.fittedSheet()
         }
         .sheet(item: $detail) { ShiftDetailSheet(target: $0) }
         .sheet(item: $decide, onDismiss: { Task { await load() } }) { AusfallSheet(item: $0).environmentObject(state).schiftaSheet() }

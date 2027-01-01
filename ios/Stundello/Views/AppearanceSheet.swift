@@ -61,7 +61,7 @@ struct AppearanceSheet: View {
             Button(T("Zurücksetzen")) { ViewReset.run(); Haptics.notify(.success); withAnimation(.schifta) { cleared = true } }
             Button(T("Abbrechen"), role: .cancel) {}
         } message: { Text(T("Umschalter, Filter und ausgeblendete Karten stehen wieder wie am Anfang. Deine Daten bleiben.")) }
-        .sheet(isPresented: $showAccent) { AccentSheet().presentationDetents(Metrics.tall).schiftaSheet() }
+        .sheet(isPresented: $showAccent) { AccentSheet().fittedSheet() }
     }
 
     private func row<C: View>(_ title: String, @ViewBuilder _ value: () -> C) -> some View {

@@ -3921,3 +3921,8 @@
 "Ich frage, du antwortest." = "Я спрашиваю, ты отвечаешь.";
 "Schicht wird beendet" = "Завершаем смену";
 "%@ brutto verdient" = "%@ заработано брутто";
+"Ganz ohne Passwort." = "Совсем без пароля.";
+"Gesendet an" = "Отправлен на";
+"Google ist noch nicht freigeschaltet. Nimm kurz den Code per E-Mail." = "Вход через Google пока не включён. Возьми код из письма.";
+"Apple ist noch nicht freigeschaltet. Nimm kurz den Code per E-Mail." = "Вход через Apple пока не включён. Возьми код из письма.";
+"Dein Objekt kommt noch." = "Твой объект ещё появится.";

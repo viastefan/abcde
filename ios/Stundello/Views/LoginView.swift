@@ -26,14 +26,21 @@ struct LoginView: View {
     @State private var error: String?
     @State private var hint: String?
     @FocusState private var focus: Field?
-    /// Nur wenn der Server Google wirklich eingerichtet hat.
-    @State private var hasGoogle = false
+    /// Was der Server eingerichtet hat. Im App Store stehen nur Tasten da, die wirklich anmelden; im Testbau immer beide, und wer tippt, bevor die
+    /// Schlüssel da sind, liest das in einem Satz.
+    @State private var ready = GoogleSignIn.Providers()
+    @State private var hasGoogle = !AppConfig.isStoreBuild
     @State private var google = GoogleSignIn()
-    @State private var hasApple = false
+    @State private var hasApple = !AppConfig.isStoreBuild
     /// Kennung der Mail mit dem Code und die Nachfrage, ob sie ankam (A3).
     @State private var ticket: String?
     @State private var watch: Task<Void, Never>?
     @State private var bounced = false
+
+    /// Für den Prüfstand: gleich auf der Code-Seite.
+    init(sample: String? = nil) {
+        if let sample { _step = State(initialValue: .code); _email = State(initialValue: sample) }
+    }
 
     private var cleanEmail: String { email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
     private var cleanCode: String { code.filter { $0.isNumber } }
@@ -109,16 +116,24 @@ struct LoginView: View {
                     .padding(.bottom, 4)
                     title
 
-                    // Apple und Google nebeneinander, gleich breit, nur mit Zeichen (Stefan, 31.12.2026, 11:12).
+                    // Google links, Apple rechts daneben, ganz flach und nur mit Zeichen, direkt über dem E-Mail-Feld (Stefan, 01.01.2027, 12:05).
                     if step == .email, hasGoogle || hasApple {
-                        HStack(spacing: 10) {
-                            if hasApple { AppleSignInKey(done: withApple).disabled(loading) }
+                        HStack(spacing: 8) {
                             if hasGoogle {
-                                Button { withGoogle() } label: { ProviderFace { Image("brand-google").resizable().frame(width: 24, height: 24) } }
-                                    .buttonStyle(PressStyle()).disabled(loading).accessibilityLabel(T("Mit Google anmelden"))
+                                Button { Haptics.tap(); viaWeb("google") } label: { ProviderFace { Image("brand-google").resizable().frame(width: 19, height: 19) } }
+                                    .buttonStyle(PressStyle()).accessibilityLabel(T("Mit Google anmelden"))
+                            }
+                            if hasApple {
+                                // Im Store das Blatt des Systems, im Testbau der Weg über den Browser: dort fehlt die Berechtigung von Apple.
+                                if AppConfig.isStoreBuild { AppleSignInKey(done: withApple) }
+                                else {
+                                    Button { Haptics.tap(); viaWeb("apple") } label: { ProviderFace { AppleMark() } }
+                                        .buttonStyle(PressStyle()).accessibilityLabel(T("Mit Apple anmelden"))
+                                }
                             }
                         }
-                        Text(T("oder mit E-Mail")).font(Typo.small).foregroundStyle(Palette.soft).frame(maxWidth: .infinity)
+                        .disabled(loading)
+                        .padding(.bottom, -8)
                     }
                     field
 
@@ -173,14 +188,11 @@ struct LoginView: View {
                 }
             }
             .task {
-                let p: GoogleSignIn.Providers? = try? await state.api.get("api/auth/providers")
-                var apple = AppConfig.isStoreBuild && p?.appleApp == true
-                #if DEBUG
-                if Szenen.aktiv != nil { apple = true }
-                #endif
-                // Im App Store nie Google ohne Apple (Regel 4.8).
-                let googleToo = p?.google == true && (apple || !AppConfig.isStoreBuild)
-                withAnimation(.schifta) { hasApple = apple; hasGoogle = googleToo }
+                if let p: GoogleSignIn.Providers = try? await state.api.get("api/auth/providers") { ready = p }
+                if AppConfig.isStoreBuild {
+                    // Im App Store nie Google ohne Apple (Regel 4.8).
+                    withAnimation(.schifta) { hasApple = ready.appleApp == true; hasGoogle = hasApple && ready.google == true }
+                }
                 if !hasGoogle, !hasApple { focus = .email }
             }
             .onDisappear { watch?.cancel() }
@@ -189,27 +201,24 @@ struct LoginView: View {
 
     @ViewBuilder private var title: some View {
         if step == .email {
-            Text("\(Text(T("Mit E-Mail anmelden") + ". ").foregroundStyle(Palette.ink))\(Text(T("Wir schicken dir einen Code, ganz ohne Passwort.")).foregroundStyle(Palette.soft))")
-                // Genau so groß wie die Begrüßung auf „Heute" (Stefan, 26.12.2026, 12:42).
-                .font(.pt(29, .heavy))
-                .tracking(-0.9)
-                .fixedSize(horizontal: false, vertical: true)
+            // Zwei Zeilen, links, so groß wie die Begrüßung auf „Heute" (Stefan, 26.12.2026, 12:42 und 01.01.2027, 12:07: „nur 2 Zeilen").
+            VStack(alignment: .leading, spacing: 1) {
+                Text(T("Anmelden")).foregroundStyle(Palette.ink)
+                Text(T("Ganz ohne Passwort.")).foregroundStyle(Palette.soft)
+            }
+            .font(.pt(29, .heavy)).tracking(-0.9).lineLimit(1).minimumScaleFactor(0.7)
         } else if step == .name {
             VStack(alignment: .leading, spacing: 6) {
                 Text(T("Wie heißt du?")).font(.pt(29, .heavy)).tracking(-0.9).foregroundStyle(Palette.ink)
                 Text(T("So sieht dich dein Team.")).font(Typo.body).foregroundStyle(Palette.soft)
             }
         } else {
-            // Kurze Überschrift, die Adresse steht klein und ganz in einer Zeile (Stefan, 17.12.2026, 21:45 Uhr).
-            VStack(alignment: .leading, spacing: 10) {
+            // Zwei Zeilen: was zu tun ist und wohin der Code ging (Stefan, 01.01.2027, 12:07).
+            VStack(alignment: .leading, spacing: 4) {
                 Text(T("Code eingeben"))
                     .font(.pt(29, .heavy)).tracking(-0.9).foregroundStyle(Palette.ink)
-                Text(T("Wir haben dir einen 6-stelligen Code geschickt an"))
-                    .font(Typo.body).foregroundStyle(Palette.soft)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(cleanEmail)
-                    .font(Typo.strong).foregroundStyle(Palette.ink)
-                    .lineLimit(1).minimumScaleFactor(0.8)
+                Text("\(Text(T("Gesendet an")).foregroundStyle(Palette.soft)) \(Text(verbatim: cleanEmail).foregroundStyle(Palette.ink))")
+                    .font(Typo.strong).lineLimit(1).minimumScaleFactor(0.7)
             }
         }
     }
@@ -343,12 +352,18 @@ struct LoginView: View {
         }
     }
 
-    private func withGoogle() {
+    /// Google und Apple über das sichere Browser-Fenster des Systems.
+    private func viaWeb(_ provider: String) {
         guard !loading else { return }
-        loading = true
         error = nil
+        guard provider == "google" ? ready.google == true : ready.apple == true else {
+            Haptics.notify(.warning)
+            withAnimation(.schifta) { error = T(provider == "google" ? "Google ist noch nicht freigeschaltet. Nimm kurz den Code per E-Mail." : "Apple ist noch nicht freigeschaltet. Nimm kurz den Code per E-Mail.") }
+            return
+        }
+        loading = true
         Task {
-            do { try await state.signInGoogle(google) }
+            do { try await state.signInWeb(google, provider: provider) }
             catch is GoogleSignIn.Cancelled {}
             catch { self.error = error.localizedDescription }
             loading = false

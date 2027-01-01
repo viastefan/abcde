@@ -195,9 +195,9 @@
     <string name="legal_note">Mit der Anmeldung gelten unsere [AGB](agb). Wie wir mit deinen Daten umgehen, steht im [Datenschutz](datenschutz), wer dahintersteht, im [Impressum](impressum). Stundello ist ein Produkt von Forma SI.</string>
     <string name="imprint">Impressum</string>
     <string name="login_title">Anmelden</string>
-    <string name="login_text">Gib deine E-Mail-Adresse ein. Wir schicken dir einen Code mit 6 Ziffern, ein Passwort brauchst du nicht.</string>
+    <string name="login_text">Ganz ohne Passwort.</string>
     <string name="send_code">Code senden</string>
-    <string name="code_sent">Der Code ist unterwegs an %1$s. Er gilt 10 Minuten.</string>
+    <string name="code_sent">Gesendet an %1$s</string>
     <string name="code_label">Code mit 6 Ziffern</string>
     <string name="your_name">Dein Name</string>
     <string name="need_name">Zu dieser Adresse gibt es noch kein Konto. Gib deinen Namen an, dann schicken wir dir einen neuen Code.</string>
@@ -1073,4 +1073,7 @@
     <string name="way_task">Aufgabe anlegen</string>
     <string name="way_stock">Material melden</string>
     <string name="way_nello">Mit Nello anlegen</string>
+    <string name="apple_button">Mit Apple anmelden</string>
+    <string name="google_soon">Google ist noch nicht freigeschaltet. Nimm kurz den Code per E-Mail.</string>
+    <string name="apple_soon">Apple ist noch nicht freigeschaltet. Nimm kurz den Code per E-Mail.</string>
 </resources>

@@ -234,7 +234,7 @@ struct SiteEditorSheet: View {
             struct R: Decodable { var options: OnSiteResponse.Options? }
             if existing == nil, let r: R = try? await state.api.get("api/onsite", query: ["options": "1"]) { withAnimation(.schifta) { options = r.options } }
         }
-        .sheet(isPresented: $looking) { SiteLookSheet(symbol: kindNow.symbol, icon: shownIcon, color: shownColor).presentationDetents(Metrics.tall).schiftaSheet() }
+        .sheet(isPresented: $looking) { SiteLookSheet(symbol: kindNow.symbol, icon: shownIcon, color: shownColor).fittedSheet() }
         .sheet(isPresented: $importing, onDismiss: { if !state.sites.isEmpty { onDone() } }) { ImportFlow().environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet() }
         .onAppear {
             // Neue Objekte starten in Graphit, nicht mehr orange (Stefan, 16.12.2026), auch wenn sich die Branche ändert.

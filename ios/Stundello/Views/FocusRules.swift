@@ -160,7 +160,7 @@ struct FocusEditSheet: View {
                 .buttonStyle(PressStyle()).disabled(busy)
             }
         }
-        .presentationDetents(Metrics.tall).schiftaSheet()
+        .fittedSheet()
         .onAppear {
             what = rule.what
             days = Set(rule.days)

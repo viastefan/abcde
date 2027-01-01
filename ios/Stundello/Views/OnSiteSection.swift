@@ -168,7 +168,7 @@ struct OnSiteSection: View {
                                     saveCloth: { id, text in var v = data?.onsite.cloths ?? [:]; v[id] = text; return await put(["cloths": v]) }) { new in await put(["supplies": (supplies + [new]).map(\.body)]) }
                 }
             }
-            .presentationDetents(Metrics.tall).schiftaSheet()
+            .fittedSheet()
         }
     }
 

@@ -328,9 +328,9 @@ final class AppState: ObservableObject {
         try await enterSurely()
     }
 
-    /// Anmelden mit Google: Einmal-Code aus dem Browser-Fenster gegen eine Sitzung tauschen.
-    func signInGoogle(_ google: GoogleSignIn) async throws {
-        let got = try await google.run()
+    /// Anmelden mit Google oder Apple: Einmal-Code aus dem Browser-Fenster gegen eine Sitzung tauschen.
+    func signInWeb(_ web: GoogleSignIn, provider: String) async throws {
+        let got = try await web.run(provider)
         let _: OKResponse = try await api.request("POST", "api/auth/native", body: ["code": got.code, "verifier": got.verifier])
         try await enterSurely()
     }

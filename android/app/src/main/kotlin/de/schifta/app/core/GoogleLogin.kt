@@ -27,13 +27,13 @@ object GoogleLogin {
 
     private fun b64(bytes: ByteArray) = Base64.encodeToString(bytes, Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
 
-    /** Öffnet die Google-Anmeldung im Browser. */
-    fun start(context: Context): Boolean {
+    /** Öffnet die Anmeldung von Google oder Apple im Browser. */
+    fun start(context: Context, provider: String = "google"): Boolean {
         val bytes = ByteArray(32).also { SecureRandom().nextBytes(it) }
         val verifier = b64(bytes)
         val challenge = b64(MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray()))
         context.getSharedPreferences("google_login", Context.MODE_PRIVATE).edit().putString("v", verifier).apply()
-        val url = Uri.parse(BuildConfig.BASE_URL + "/api/auth/oauth/google").buildUpon()
+        val url = Uri.parse(BuildConfig.BASE_URL + "/api/auth/oauth/$provider").buildUpon()
             .appendQueryParameter("from", "app")
             .appendQueryParameter("ch", challenge)
             .build()

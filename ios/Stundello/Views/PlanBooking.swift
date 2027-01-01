@@ -28,7 +28,7 @@ struct PlanBookCard: View {
                 .buttonStyle(PressStyle())
             }
             .sheet(isPresented: $open, onDismiss: { Task { await state.refreshCompany() } }) {
-                PlanBookSheet().presentationDetents(Metrics.tall).schiftaSheet()
+                PlanBookSheet().fittedSheet()
             }
         } }
         .task { await shop.prepare(state) }

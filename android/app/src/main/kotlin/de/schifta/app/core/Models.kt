@@ -631,7 +631,7 @@ data class DayRow(
 
 // ── Hüllen ──────────────────────────────────────────────────────────────
 
-@Serializable data class ProvidersResponse(val google: Boolean = false)
+@Serializable data class ProvidersResponse(val google: Boolean = false, val apple: Boolean = false)
 @Serializable data class InviteAnswer(val mailSent: Boolean? = null, val invitePath: String? = null, val path: String? = null)
 @Serializable data class OkResponse(val ok: Boolean? = null, val created: Boolean? = null, val message: String? = null)
 

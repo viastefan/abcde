@@ -60,11 +60,24 @@ struct ClientNoSite: View {
 
 struct ClientMessageKey: View {
     @EnvironmentObject private var state: AppState
+    var body: some View { LeadRow { state.writeLead() } }
+}
 
+/// Der direkte Weg zur Leitung: ihr Gesicht, was passiert und ein Pfeil, als ruhige graue Kachel statt blauer Taste (Stefan, 01.01.2027, 12:08).
+struct LeadRow: View {
+    @EnvironmentObject private var state: AppState
+    let go: () -> Void
     var body: some View {
-        Button { state.writeLead() } label: {
-            Text(T("Nachricht an %@", state.leadFirstName)).font(.pt(18, .bold)).foregroundStyle(Palette.keyGlyph).lineLimit(1).minimumScaleFactor(0.8)
-                .padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
+        Button { Haptics.tap(); go() } label: {
+            HStack(spacing: 13) {
+                Avatar(name: state.leadPerson?.name ?? "", size: 46, email: state.leadPerson?.email, opens: false, live: false)
+                Text(T("Nachricht an %@", state.leadFirstName)).font(.pt(18, .semibold)).tracking(-0.3).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.75)
+                Spacer(minLength: 0)
+                Image(systemName: "arrow.up").font(.pt(17, .bold)).foregroundStyle(Palette.ink)
+                    .frame(width: 42, height: 42).background(Palette.lift, in: Circle())
+            }
+            .padding(.leading, 10).padding(.trailing, 12).frame(maxWidth: .infinity, minHeight: 66)
+            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 33, style: .continuous))
         }
         .buttonStyle(PressStyle())
     }
@@ -82,10 +95,12 @@ struct ClientWelcome: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
-                Text(T("Du bist bei %@ dabei", state.firmName)).sheetTitle().fixedSize(horizontal: false, vertical: true).padding(.bottom, 12)
-                if state.sites.isEmpty {
-                    EmptyState(title: T("%@ hat dir noch kein Objekt zugeteilt", state.firmName))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("Du bist bei %@ dabei", state.firmName)).foregroundStyle(Palette.ink)
+                    if state.sites.isEmpty { Text(T("Dein Objekt kommt noch.")).foregroundStyle(Palette.soft) }
                 }
+                .font(.pt(27, .heavy)).tracking(-0.8).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                .padding(.trailing, 20).padding(.bottom, state.sites.isEmpty ? 4 : 12)
                 ForEach(Array(state.sites.enumerated()), id: \.element.name) { i, site in
                     HStack(spacing: 14) {
                         SitePhotoBadge(name: site.name, size: 52)
@@ -99,21 +114,14 @@ struct ClientWelcome: View {
                     .opacity(i < shown || calm ? 1 : 0).offset(y: i < shown || calm ? 0 : 22).scaleEffect(i < shown || calm ? 1 : 0.94)
                 }
             }
-            .padding(.horizontal, Metrics.pagePadding).padding(.top, 32).padding(.bottom, 16)
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 20).padding(.bottom, 12)
         }
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 2) {
                 if state.sites.isEmpty && state.leadPerson != nil {
-                    Button { dismiss(); write() } label: {
-                        Text(T("Nachricht an %@", state.leadFirstName)).font(.pt(18, .bold)).foregroundStyle(Palette.keyGlyph).lineLimit(1).minimumScaleFactor(0.8)
-                            .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
-                    }
-                    .buttonStyle(PressStyle())
-                    Button { dismiss() } label: {
-                        Text(T("Später")).font(.pt(17, .bold)).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 50).contentShape(Rectangle())
-                    }
-                    .buttonStyle(PressStyle())
+                    LeadRow { dismiss(); write() }
+                    LaterKey { dismiss() }
                 } else {
                     BigButton(title: T("Los geht's"), busy: false) { dismiss() }
                 }
@@ -155,7 +163,7 @@ struct ClientSheets: ViewModifier {
             .sheet(isPresented: $welcome, onDismiss: {
                 if writeAfter { writeAfter = false; state.writeLead() }
             }) {
-                ClientWelcome { writeAfter = true }.environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet()
+                ClientWelcome { writeAfter = true }.environmentObject(state).fittedSheet()
             }
             .sheet(item: $state.leadChat) { person in
                 NavigationStack {

@@ -61,7 +61,7 @@ struct AnnouncementsView: View {
         }
         .sheet(isPresented: $writing) {
             AnnounceSheet(sites: data?.sites ?? [], people: data?.people ?? []) { await load() }
-                .environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet()
+                .environmentObject(state).fittedSheet()
         }
         .sheet(item: $detail) { a in
             AnnounceDetail(item: a) { await load() }.environmentObject(state).presentationDetents([.medium, .large]).schiftaSheet()

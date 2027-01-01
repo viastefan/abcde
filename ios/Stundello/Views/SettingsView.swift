@@ -100,7 +100,7 @@ struct SettingsView: View {
             .pageTitle(T("Mehr"))
             .toolbar { MenuToolbar(); PlusToolbar(place: .more) }
             .task { await loadPrivacy() }
-            .sheet(isPresented: $showAvatarPicker) { FaceSheet().presentationDetents(Metrics.tall).schiftaSheet() }
+            .sheet(isPresented: $showAvatarPicker) { FaceSheet().fittedSheet() }
             .sheet(isPresented: $showEditAccount) { EditAccountSheet().presentationDetents([.medium, .large]).schiftaSheet() }
             .onChange(of: state.pickAvatarRequest) { _, on in if on { showAvatarPicker = true; state.pickAvatarRequest = false } }
             .onChange(of: state.editAccountRequest) { _, on in if on { showEditAccount = true; state.editAccountRequest = false } }

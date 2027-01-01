@@ -365,7 +365,7 @@ struct MarketView: View {
         .sheet(item: Binding(get: { openId.map { SheetId(id: $0) } }, set: { openId = $0?.id; if $0 == nil { model.error = nil; model.won = nil } })) { s in
             if let g = gig(s.id) {
                 GigSheet(gig: g, model: model, onProfile: { back = s.id; move { panel = .profile } }, onPass: { back = s.id; move { panel = .pass } })
-                    .presentationDetents(Metrics.tall).schiftaSheet()
+                    .fittedSheet()
             } else { Color.clear.onAppear { openId = nil } }
         }
         .confirmationDialog(T("Für welchen Auftrag?"), isPresented: $choosing, titleVisibility: .visible, presenting: helper) { h in
@@ -383,7 +383,7 @@ struct MarketView: View {
                 case .post: MarketPostSheet(model: model, ask: helper.map { [$0] } ?? []) { tab = .post }
                 }
             }
-            .presentationDetents(Metrics.tall).schiftaSheet()
+            .fittedSheet()
         }
     }
     private struct SheetId: Identifiable { var id: String }
@@ -631,7 +631,7 @@ struct MarketCoverBox: View {
         }
         .task(id: need.id) { if auto { await find() } }
         .sheet(isPresented: $posting) {
-            MarketPostSheet(model: model, ask: people ?? [], cover: need, onDone: onDone).environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet()
+            MarketPostSheet(model: model, ask: people ?? [], cover: need, onDone: onDone).environmentObject(state).fittedSheet()
         }
     }
 

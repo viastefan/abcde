@@ -279,7 +279,7 @@ struct PersonProfileView: View {
         .toolbar(fit == nil ? .automatic : .hidden, for: .navigationBar)
         .sheet(isPresented: $ending, onDismiss: { if ended { dismiss() } }) {
             EndSheet(what: .member(email: member.email, name: member.displayName), heirs: state.heirs(of: member)) { ended = true }
-                .environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet()
+                .environmentObject(state).fittedSheet()
         }
     }
 }

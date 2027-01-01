@@ -126,7 +126,7 @@ struct NelloSiteSheet: View {
         }
         .sheet(isPresented: $looking) {
             SiteLookSheet(symbol: kind.symbol, icon: Binding(get: { kind.id }, set: { icon = $0 }), color: Binding(get: { color == 0 ? kind.color : color }, set: { color = $0 }))
-                .presentationDetents(Metrics.tall).schiftaSheet()
+                .fittedSheet()
         }
     }
 

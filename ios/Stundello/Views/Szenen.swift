@@ -97,7 +97,7 @@ enum Szenen {
         s.me = json(["name": "Lena Hofer", "email": leitung ? "leitung@beispiel.de" : "lena@beispiel.de", "role": leitung ? "lead" : "solo"])
         var orte = objekte
         if nr == 16 { orte.append(["name": hotel, "street": "Seligenthaler Straße 60", "zip": "84034", "city": "Landshut", "lat": 48.5450, "lng": 12.1450, "addedAt": iso(-5)]) }
-        if nr == 17 { orte = [] }
+        if nr == 17 || nr == 134 { orte = [] }
         s.company = json(["company": ["id": "beispiel", "name": "Glanzwerk Landshut", "ownerEmail": "leitung@beispiel.de", "tarif": [82, 107, 110].contains(nr) ? "free" : "ultra", "industry": "Reinigung", "sites": orte],
                           "isOwner": leitung, "myMemberRole": leitung ? "admin" : "worker",
                           "members": [["name": "Lena Hofer", "email": "lena@beispiel.de", "memberRole": "worker"], ["name": "Anna Berger", "email": "anna@beispiel.de", "memberRole": "worker"], ["name": "Stefan Huber", "email": "leitung@beispiel.de", "memberRole": "admin"]]])
@@ -201,8 +201,8 @@ struct SzenenBuehne: View {
             switch nr {
             case 19: if let e { ShiftDetailSheet(target: .entry(e)) }
             case 20: if let e { ShiftRequestForm(action: .frage, entry: e, planned: true, model: info).task { await info.load(e) }.presentationDetents([.medium, .large]).schiftaSheet() }
-            case 21: CorrectionSheet().presentationDetents(Metrics.tall).schiftaSheet()
-            default: IncidentReportSheet().presentationDetents(Metrics.tall).schiftaSheet()
+            case 21: CorrectionSheet().fittedSheet()
+            default: IncidentReportSheet().fittedSheet()
             }
         }
         .environmentObject(state).environmentObject(L10n.shared)

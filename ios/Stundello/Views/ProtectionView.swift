@@ -527,7 +527,7 @@ struct AmendSheet: View {
             }
         }
         // Mit Griff und Rundung wie jedes Fenster: vorher füllte es den Bildschirm, ohne sichtbaren Weg zurück.
-        .presentationDetents(Metrics.tall).schiftaSheet()
+        .fittedSheet()
     }
 
     private func send() {
@@ -603,7 +603,7 @@ struct AnswerSheet: View {
             }.buttonStyle(PressStyle())
         }
         // Mit Griff und Rundung wie jedes Fenster: vorher füllte es den Bildschirm, ohne sichtbaren Weg zurück.
-        .presentationDetents(Metrics.tall).schiftaSheet()
+        .fittedSheet()
     }
 
     private func send() {
@@ -643,7 +643,7 @@ struct OfferSheet: View {
             TextField(T("Zum Unterschreiben: %@", name), text: $typed).textContentType(.name).autocorrectionDisabled().fieldStyle()
         }
         // Mit Griff und Rundung wie jedes Fenster: vorher füllte es den Bildschirm, ohne sichtbaren Weg zurück.
-        .presentationDetents(Metrics.tall).schiftaSheet()
+        .fittedSheet()
     }
 
     private func send() {

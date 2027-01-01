@@ -234,19 +234,19 @@ struct RoomsSection: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .task(id: site) { await model.load(site) }
         .sheet(item: $picked) { r in
-            RoomPage(id: r.id, model: model).presentationDetents(Metrics.tall).schiftaSheet()
+            RoomPage(id: r.id, model: model).fittedSheet()
         }
         .sheet(isPresented: $walk) {
-            EveningWalk(model: model).presentationDetents(Metrics.tall).schiftaSheet()
+            EveningWalk(model: model).fittedSheet()
         }
         .sheet(isPresented: $telling) {
             NelloRooms(model: model).environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet()
         }
         .sheet(isPresented: $signs) {
-            RoomSignsSheet(site: site).environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet()
+            RoomSignsSheet(site: site).environmentObject(state).fittedSheet()
         }
         .sheet(isPresented: $how) {
-            RoomsHow(starter: model.info?.starter ?? []).presentationDetents(Metrics.tall).schiftaSheet()
+            RoomsHow(starter: model.info?.starter ?? []).fittedSheet()
         }
     }
 
@@ -977,6 +977,6 @@ struct RoomsSheet: View {
         ScrollView {
             RoomsSection(site: site, named: true).padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32)
         }
-        .sheetGround().presentationDetents(Metrics.tall).schiftaSheet()
+        .sheetGround().fittedSheet()
     }
 }

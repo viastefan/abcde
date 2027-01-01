@@ -59,7 +59,7 @@ struct RewardsLead: View {
         }
         .task { await load() }
         .approveSheet($asking)
-        .sheet(item: $editing) { e in RewardEditSheet(reward: e.reward) { await reload() }.presentationDetents(Metrics.tall).schiftaSheet() }
+        .sheet(item: $editing) { e in RewardEditSheet(reward: e.reward) { await reload() }.fittedSheet() }
     }
 
     /// Eine Anfrage: wer, was, wie viele Punkte. Nur die oberste trägt die blaue Taste.

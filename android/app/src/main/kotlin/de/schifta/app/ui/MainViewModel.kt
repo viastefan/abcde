@@ -499,8 +499,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** „Demo ansehen": Beispieldaten, als Mitarbeiter oder als Leitung. */
     suspend fun demoLogin(asWorker: Boolean): UiText? = signIn(demo = true) { api.demoLogin(asWorker) }
 
-    /** Ist „Mit Google anmelden" eingerichtet? Nur dann zeigt die App die Taste. */
-    suspend fun googleAvailable(): Boolean = runCatching { api.providers().google }.getOrDefault(false)
+    /** Welche Anbieter der Server eingerichtet hat. */
+    suspend fun providers(): de.schifta.app.core.ProvidersResponse = runCatching { api.providers() }.getOrDefault(de.schifta.app.core.ProvidersResponse())
 
     private val _googleError = MutableStateFlow<UiText?>(null)
     val googleError: StateFlow<UiText?> = _googleError

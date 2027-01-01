@@ -48,7 +48,7 @@ struct SignSheets: ViewModifier {
     @EnvironmentObject private var state: AppState
     func body(content: Content) -> some View {
         content.sheet(item: $state.sign) { s in
-            RoomSignSheet(code: s.id).environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet()
+            RoomSignSheet(code: s.id).environmentObject(state).fittedSheet()
         }
     }
 }
@@ -93,7 +93,7 @@ struct RoomSignSheet: View {
         .task { await load() }
         .sheet(isPresented: $reporting) {
             ComplaintReportSheet(lead: info?.team?.lead == true, people: [], sites: [info?.site ?? ""], site: info?.site ?? "", room: info?.room ?? "")
-                .environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet()
+                .environmentObject(state).fittedSheet()
         }
     }
 

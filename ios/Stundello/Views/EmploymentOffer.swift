@@ -144,7 +144,7 @@ struct EmploymentOfferSheet: View {
             dates
             contract
         }
-        .presentationDetents(Metrics.tall).schiftaSheet()
+        .fittedSheet()
         .interactiveDismissDisabled(busy)
         .task { await loadTemplates() }
         .sheet(isPresented: $reading) { if let d = draft { ContractPreview(title: d.title, text: Blanks.fill(d.text, d.rest, own)).presentationDetents([.large]).schiftaSheet() } }

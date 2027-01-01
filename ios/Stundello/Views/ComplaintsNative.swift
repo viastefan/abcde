@@ -126,11 +126,11 @@ struct ComplaintsNativeView: View {
             }
         }
         .sheet(isPresented: $reporting, onDismiss: { Task { await load() } }) {
-            ComplaintReportSheet(lead: lead, people: res?.people ?? [], sites: res?.sites ?? state.sites.map(\.name)).presentationDetents(Metrics.tall).schiftaSheet()
+            ComplaintReportSheet(lead: lead, people: res?.people ?? [], sites: res?.sites ?? state.sites.map(\.name)).fittedSheet()
         }
         .sheet(item: $shown, onDismiss: { Task { await load() } }) { c in
             ComplaintDetailSheet(item: c, lead: lead, mine: (c.assigneeEmail ?? "-").lowercased() == (res?.me?.email ?? "").lowercased(), people: res?.people ?? [])
-                .presentationDetents(Metrics.tall).schiftaSheet()
+                .fittedSheet()
         }
         .task { await load() }
     }

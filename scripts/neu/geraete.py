@@ -7,6 +7,7 @@ from mathutils import Matrix, Vector
 
 ordner = sys.argv[1]; proben = int(sys.argv[2]) if len(sys.argv) > 2 else 48; kante = int(sys.argv[3]) if len(sys.argv) > 3 else 640; nur = sys.argv[4:]
 PI = math.pi
+GRUND = (.80, .88, 1, 1)  # Farbe der Umgebung
 W = None  # Wurzel des Modells, alles hängt daran
 S = {}    # Stoffe
 
@@ -227,7 +228,7 @@ def bild(name):
     W.scale = (k, k, k); mitte = q.to_matrix() @ ((lo + hi) / 2 * k); W.location = Vector((0, .15, .5)) - mitte
     Z = (0, .15, .5)
     flaeche((-1.6, -1.2, 1.7), Z, (1.1, 1.9), 27, (1, .98, .96)); flaeche((1.7, .3, 1.0), Z, (.35, 1.9), 24, (.62, .80, 1)); flaeche((.4, -2.2, .5), Z, (1.6, 1.0), 8, (.92, .96, 1)); flaeche((0, .6, 2.3), Z, (1.2, .8), 11, (1, 1, 1))
-    w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.80, .88, 1, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .42
+    w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = GRUND; w.node_tree.nodes["Background"].inputs[1].default_value = .42
     kam = bpy.data.cameras.new("k"); kam.type = "ORTHO"; kam.ortho_scale = 1.06; ko = bpy.data.objects.new("k", kam); sc.collection.objects.link(ko); ko.location = Vector(Z) - blick * 3.5; ko.rotation_euler = q.to_euler(); sc.camera = ko
     r = sc.render; r.engine = "CYCLES"; sc.cycles.samples = proben; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 8; sc.cycles.film_transparent_glass = True
     r.film_transparent = True; r.resolution_x = r.resolution_y = kante; r.image_settings.file_format = "PNG"; r.image_settings.color_mode = "RGBA"; sc.view_settings.view_transform = "Standard"; r.filepath = f"{ordner}/{name}.png"

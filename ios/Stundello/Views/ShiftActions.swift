@@ -778,7 +778,7 @@ struct EmployersSection: View {
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
         .cardGround().environment(\.onCard, true)
-        .sheet(isPresented: $founding) { OwnCompanySheet().environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet() }
+        .sheet(isPresented: $founding) { OwnCompanySheet().environmentObject(state).fittedSheet() }
         .task { await load() }
     }
 

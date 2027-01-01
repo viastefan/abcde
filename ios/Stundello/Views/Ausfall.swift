@@ -246,7 +246,7 @@ struct AusfallToday: View {
         }
         .animation(.schifta, value: store.items)
         .sheet(item: $shown) { i in AusfallSheet(item: i).environmentObject(state).schiftaSheet() }
-        .sheet(isPresented: $all) { AusfallList().environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet() }
+        .sheet(isPresented: $all) { AusfallList().environmentObject(state).fittedSheet() }
     }
 }
 
@@ -611,7 +611,7 @@ struct LateKeys: View {
             .padding(.top, 10).transition(.opacity)
             .sheet(isPresented: $later) { LaterSheet(item: i).environmentObject(state).schiftaSheet() }
             .sheet(isPresented: $cancel, onDismiss: { Task { await store.load(state) } }) {
-                ShiftRequestForm(action: .absage, entry: entry, planned: true, model: model).environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet().task { await model.load(entry) }
+                ShiftRequestForm(action: .absage, entry: entry, planned: true, model: model).environmentObject(state).fittedSheet().task { await model.load(entry) }
             }
         }
     }

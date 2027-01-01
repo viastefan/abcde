@@ -194,9 +194,9 @@
     <string name="legal_note">Logując się, akceptujesz nasz [regulamin](agb). Jak traktujemy twoje dane, opisuje [polityka prywatności](datenschutz), a kto za tym stoi, [dane firmy](impressum). Stundello to produkt Forma SI.</string>
     <string name="imprint">Dane firmy</string>
     <string name="login_title">Logowanie</string>
-    <string name="login_text">Wpisz swój adres e-mail. Wyślemy ci 6-cyfrowy kod, hasło nie jest potrzebne.</string>
+    <string name="login_text">Całkiem bez hasła.</string>
     <string name="send_code">Wyślij kod</string>
-    <string name="code_sent">Kod jest w drodze na %1$s. Jest ważny 10 minut.</string>
+    <string name="code_sent">Wysłano na %1$s</string>
     <string name="code_label">6-cyfrowy kod</string>
     <string name="your_name">Twoje imię i nazwisko</string>
     <string name="need_name">Dla tego adresu nie ma jeszcze konta. Podaj imię i nazwisko, a wyślemy nowy kod.</string>
@@ -1090,4 +1090,7 @@
     <string name="way_task">Dodaj zadanie</string>
     <string name="way_stock">Zgłoś materiał</string>
     <string name="way_nello">Utwórz z Nello</string>
+    <string name="apple_button">Zaloguj się przez Apple</string>
+    <string name="google_soon">Google nie jest jeszcze włączone. Użyj kodu z e-maila.</string>
+    <string name="apple_soon">Apple nie jest jeszcze włączone. Użyj kodu z e-maila.</string>
 </resources>

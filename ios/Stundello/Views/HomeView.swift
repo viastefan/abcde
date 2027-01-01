@@ -682,7 +682,7 @@ struct ShiftCard: View {
         .background { calm(place.isEmpty ? .clear : tint(place), live: shift != nil, paused: paused) }
         .sheet(item: $assigning) { e in AssignSiteSheet(entry: e).environmentObject(state) }
         .sheet(isPresented: $reportingSpecial) {
-            if let shift { SpecialReportSheet(shift: shift).environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet() }
+            if let shift { SpecialReportSheet(shift: shift).environmentObject(state).fittedSheet() }
         }
         .animation(.spring(response: 0.6, dampingFraction: 0.88), value: shift?.id)
         .animation(.schifta, value: shift?.status)

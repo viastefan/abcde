@@ -94,8 +94,8 @@ struct IncidentsNativeView: View {
                 Button { Haptics.tap(); reporting = Report(id: "unfall") } label: { HeadIcon("plus") }.accessibilityLabel(T("Unfall melden"))
             }
         }
-        .sheet(item: $reporting, onDismiss: { Task { await load() } }) { r in IncidentReportSheet(start: r.id).presentationDetents(Metrics.tall).schiftaSheet() }
-        .sheet(item: $shown, onDismiss: { Task { await load() } }) { i in IncidentDetailSheet(item: i, lead: lead).presentationDetents(Metrics.tall).schiftaSheet() }
+        .sheet(item: $reporting, onDismiss: { Task { await load() } }) { r in IncidentReportSheet(start: r.id).fittedSheet() }
+        .sheet(item: $shown, onDismiss: { Task { await load() } }) { i in IncidentDetailSheet(item: i, lead: lead).fittedSheet() }
         .task { await load() }
     }
 

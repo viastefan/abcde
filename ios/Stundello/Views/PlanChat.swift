@@ -152,7 +152,7 @@ struct PlanDoor: View {
         Group {
             if Self.allowed(state) {
                 QuietButton(title: T("Tarif ansehen")) { Haptics.tap(); open = true }
-                    .sheet(isPresented: $open, onDismiss: { Task { await state.refreshCompany() } }) { PlanBookSheet().presentationDetents(Metrics.tall).schiftaSheet() }
+                    .sheet(isPresented: $open, onDismiss: { Task { await state.refreshCompany() } }) { PlanBookSheet().fittedSheet() }
             }
         }
         .task { await shop.prepare(state) }

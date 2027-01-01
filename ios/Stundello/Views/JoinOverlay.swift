@@ -35,8 +35,7 @@ struct JoinOverlay: View {
                         .frame(maxWidth: .infinity, minHeight: 48).background(Palette.key, in: Capsule())
                 }.buttonStyle(PressStyle())
                 if !mine {
-                    Button { close() } label: { Text(T("Später")).font(.pt(17, .bold)).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 50) }
-                        .buttonStyle(PressStyle())
+                    LaterKey { close() }
                 }
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.bottom, 12)

@@ -44,8 +44,8 @@ struct LearnNativeView: View {
             if let d = data { content(d) }
         }
         .sheet(item: $rule) { r in ruleSheet(r).presentationDetents([.medium, .large]).schiftaSheet() }
-        .sheet(isPresented: $picking, onDismiss: { Task { await load() } }) { if let d = data { RegionSheet(data: d).presentationDetents(Metrics.tall).schiftaSheet() } }
-        .sheet(isPresented: $all) { if let d = data { CourseList(courses: d.courses?.items ?? [], done: Set(d.done ?? [])) { c in all = false; DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { course = c } }.presentationDetents(Metrics.tall).schiftaSheet() } }
+        .sheet(isPresented: $picking, onDismiss: { Task { await load() } }) { if let d = data { RegionSheet(data: d).fittedSheet() } }
+        .sheet(isPresented: $all) { if let d = data { CourseList(courses: d.courses?.items ?? [], done: Set(d.done ?? [])) { c in all = false; DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { course = c } }.fittedSheet() } }
         .fullScreenCover(item: $course) { c in
             CourseRunView(course: c, again: data?.done?.contains(c.id) == true) { done in data?.done = done }.environmentObject(state)
         }

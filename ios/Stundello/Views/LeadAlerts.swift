@@ -86,7 +86,7 @@ struct DueCard: View {
         .padding(18)
         .background(due.state == "ueberfaellig" ? Palette.tintCopper : Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
         .sheet(isPresented: $plan, onDismiss: { Task { await model.load() } }) {
-            NewTaskSheet(presetSite: due.siteName, presetTitle: due.name).presentationDetents(Metrics.tall).schiftaSheet()
+            NewTaskSheet(presetSite: due.siteName, presetTitle: due.name).fittedSheet()
         }
     }
 

@@ -145,12 +145,12 @@ struct StaffView: View {
         .pageBackground()
         .pageTitle(T("Versicherung und Lohndaten"))
         .task { await model.load(state); number = data?.firm?.betriebsnummer ?? "" }
-        .sheet(item: $open) { p in StaffPersonSheet(model: model, person: p, country: data?.country ?? "DE", number: data?.firm?.betriebsnummer ?? "", demo: data?.demo == true).presentationDetents(Metrics.tall).schiftaSheet() }
+        .sheet(item: $open) { p in StaffPersonSheet(model: model, person: p, country: data?.country ?? "DE", number: data?.firm?.betriebsnummer ?? "", demo: data?.demo == true).fittedSheet() }
         .sheet(isPresented: $own) {
             StaffFields(model: model, title: T("Deine Lohndaten"), form: data?.me?.form ?? StaffForm(), ends: data?.me?.ends, idNoteAt: data?.me?.idNoteAt, country: data?.country ?? "DE", demo: data?.demo == true, own: true) { await model.call(state, $0.send())?.me?.missing }
-                .presentationDetents(Metrics.tall).schiftaSheet()
+                .fittedSheet()
         }
-        .sheet(item: $policy) { StaffPolicySheet(model: model, draft: $0).presentationDetents(Metrics.tall).schiftaSheet() }
+        .sheet(item: $policy) { StaffPolicySheet(model: model, draft: $0).fittedSheet() }
         .confirmationDialog(T("Angaben löschen?"), isPresented: Binding(get: { drop != nil }, set: { if !$0 { drop = nil } }), titleVisibility: .visible) {
             if let g = drop { Button(T("Löschen"), role: .destructive) { Task { await model.call(state, ["action": "drop", "email": g.email]) } } }
             Button(T("Abbrechen"), role: .cancel) {}

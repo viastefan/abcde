@@ -233,11 +233,11 @@ struct SiteDocsSection: View {
         }
         .sheet(isPresented: $writing, onDismiss: { Task { await load() } }) {
             AgreementNewSheet(people: people, templates: res?.templates?.items ?? [], lead: res?.lead == true, company: res?.company, preset: site) { id in after(id) }
-                .presentationDetents(Metrics.tall).schiftaSheet()
+                .fittedSheet()
         }
         .sheet(isPresented: $scanning, onDismiss: { Task { await load() } }) {
             DocScanSheet(lead: res?.lead == true, people: people, site: site) { id in if let id { after(id) } }
-                .presentationDetents(Metrics.tall).schiftaSheet()
+                .fittedSheet()
         }
         .alert(T("Dokument löschen?"), isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } })) {
             Button(T("Löschen"), role: .destructive) { if let d = removing { remove(d) } }

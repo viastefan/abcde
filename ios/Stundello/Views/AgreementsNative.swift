@@ -211,7 +211,7 @@ struct AgreementSheet: View {
         .sheet(isPresented: $rescan, onDismiss: { Task { await load() } }) {
             if let a = item {
                 DocScanSheet(lead: a.mine == "company", people: [AgreementsResponse.Person(email: a.person.email, name: a.person.name)], to: a.person.email, title: a.title, site: a.siteName ?? "", back: true) { sent in if sent != nil { dismiss() } }
-                    .presentationDetents(Metrics.tall).schiftaSheet()
+                    .fittedSheet()
             }
         }
         .sheet(isPresented: $filing) {
@@ -220,7 +220,7 @@ struct AgreementSheet: View {
                 DocScanSheet(lead: a.mine == "company", people: [AgreementsResponse.Person(email: a.person.email, name: a.person.name)], to: a.person.email, title: a.title, site: a.siteName ?? "", onlyFile: true, back: true) { _ in
                     if a.paper != nil, a.status == "open", a.mine == "company" { patch(a, ["action": "paper"], "paper") }
                 }
-                    .presentationDetents(Metrics.tall).schiftaSheet()
+                    .fittedSheet()
             }
         }
         .task { await load() }
@@ -824,11 +824,11 @@ struct AgreementsHost: ViewModifier {
             }
             .sheet(isPresented: $writing, onDismiss: { Task { await load() } }) {
                 AgreementNewSheet(people: res?.people?.items ?? [], templates: res?.templates?.items ?? [], lead: res?.lead == true, company: res?.company) { id in open(id) }
-                    .presentationDetents(Metrics.tall).schiftaSheet()
+                    .fittedSheet()
             }
             .sheet(isPresented: $scanning, onDismiss: { Task { await load(); await filed() } }) {
                 DocScanSheet(lead: res?.lead == true, people: res?.people?.items ?? []) { id in if let id { open(id) } }
-                    .presentationDetents(Metrics.tall).schiftaSheet()
+                    .fittedSheet()
             }
             .task { await load() }
     }

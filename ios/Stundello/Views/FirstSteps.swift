@@ -100,7 +100,7 @@ struct QuickAccessStrip: View {
         }
         .navigationDestination(item: $target) { key in destination(key) }
         .fullScreenCover(isPresented: $scanning) { SignScanner().environmentObject(state) }
-        .sheet(isPresented: $correcting) { CorrectionSheet().presentationDetents(Metrics.tall).schiftaSheet() }
+        .sheet(isPresented: $correcting) { CorrectionSheet().fittedSheet() }
     }
 
     private func tile(_ e: (String, String, String)) -> some View {

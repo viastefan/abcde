@@ -272,7 +272,7 @@ private struct ProfileContent: View {
             if let old, old != new { save(old) }
         }
         // Foto, Avatar oder Anfangsbuchstaben (Stefan, 26.12.2026, 13:52).
-        .sheet(isPresented: $facing, onDismiss: { cardTick += 1 }) { FaceSheet().presentationDetents(Metrics.tall).schiftaSheet() }
+        .sheet(isPresented: $facing, onDismiss: { cardTick += 1 }) { FaceSheet().fittedSheet() }
         .task { await load() }
         .onDisappear { if let f = focus { save(f) } }
         .sheet(item: $place) { p in

@@ -372,7 +372,7 @@ struct MaterialNativeView: View {
             if let o = taking { Button(T("Zurückziehen"), role: .destructive) { cancel(o) } }
             Button(T("Abbrechen"), role: .cancel) {}
         }
-        .sheet(item: $start) { st in MaterialNewSheet(first: st.label, onDone: { Task { await load() } }).presentationDetents(Metrics.tall).schiftaSheet() }
+        .sheet(item: $start) { st in MaterialNewSheet(first: st.label, onDone: { Task { await load() } }).fittedSheet() }
         .task { await load() }
     }
 
@@ -968,7 +968,7 @@ struct InspectionsNativeView: View {
             }
         }
         .sheet(isPresented: $adding, onDismiss: { Task { await load() } }) {
-            InspectionNewSheet(sites: sites.map(\.name), lead: res?.isOwner == true).presentationDetents(Metrics.tall).schiftaSheet()
+            InspectionNewSheet(sites: sites.map(\.name), lead: res?.isOwner == true).fittedSheet()
         }
         .fullScreenCover(item: $viewer) { PhotoViewer(photo: $0) }
         .task { await load() }

@@ -371,7 +371,7 @@ struct ObjectDetailView: View {
         }
         .sheet(isPresented: $looking, onDismiss: saveLook) {
             SiteLookSheet(symbol: looks.kind(for: row.name).symbol, icon: lookIcon, color: lookColor)
-                .presentationDetents(Metrics.tall).schiftaSheet()
+                .fittedSheet()
         }
         .quickLookPreview($file)
         .task { await load() }
@@ -709,7 +709,7 @@ struct ObjectDetailView: View {
             .environment(\.onCard, true)
         }
         .sheet(item: Binding(get: { openTask.map { IdBox(id: $0) } }, set: { openTask = $0?.id })) { box in
-            NavigationStack { TaskDetailView(taskId: box.id) }.environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet()
+            NavigationStack { TaskDetailView(taskId: box.id) }.environmentObject(state).fittedSheet()
         }
     }
 

@@ -2,16 +2,20 @@ import AuthenticationServices
 import CryptoKit
 import SwiftUI
 
-/// Eine Taste nur mit dem Zeichen des Anbieters. Apple und Google sehen gleich aus und sind gleich breit.
+/// Eine flache Taste nur mit dem Zeichen des Anbieters. Apple und Google sehen gleich aus und sind gleich breit; antippbar ist sie etwas höher.
 struct ProviderFace<C: View>: View {
     @Environment(\.colorScheme) private var scheme
     @ViewBuilder let mark: () -> C
     var body: some View {
-        mark().frame(maxWidth: .infinity, minHeight: 52)
+        mark().frame(maxWidth: .infinity).frame(height: 40)
             .background(scheme == .dark ? Palette.fill : Color.white, in: Capsule())
             .shadow(color: .black.opacity(scheme == .dark ? 0 : 0.06), radius: 10, x: 0, y: 3)
-            .contentShape(Capsule())
+            .padding(.vertical, 3).contentShape(Rectangle()).padding(.vertical, -3)
     }
+}
+
+struct AppleMark: View {
+    var body: some View { Image(systemName: "apple.logo").font(.fixed(19, .medium)).foregroundStyle(Palette.ink).offset(y: -1) }
 }
 
 /// „Mit Apple anmelden“ (28.12.2026): Wer Google anbietet, muss das laut App-Store-Regel 4.8 gleichwertig dazustellen.
@@ -24,7 +28,7 @@ struct AppleSignInKey: View {
 
     var body: some View {
         Button { go() } label: {
-            ProviderFace { Image(systemName: "apple.logo").font(.fixed(24, .medium)).foregroundStyle(Palette.ink).offset(y: -1) }
+            ProviderFace { AppleMark() }
         }
         .buttonStyle(PressStyle()).disabled(busy)
         .accessibilityLabel(T("Mit Apple anmelden"))

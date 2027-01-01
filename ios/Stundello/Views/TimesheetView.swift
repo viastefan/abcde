@@ -101,7 +101,7 @@ struct TimesheetView: View {
         .quickLookPreview($pdfURL)
         .sheet(item: $sharing) { ShareSheet(items: [$0.url]).presentationDetents([.medium, .large]) }
         .sheet(isPresented: $showExport) {
-            TimesheetExportSheet(team: state.lens == .admin && !mine).presentationDetents(Metrics.tall).schiftaSheet()
+            TimesheetExportSheet(team: state.lens == .admin && !mine).fittedSheet()
         }
         .refreshable {
             await state.refreshShifts()

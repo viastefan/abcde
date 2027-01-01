@@ -5,7 +5,7 @@ import SwiftUI
 // Mit `-lang` steht die Seite doppelt so lang auf halber Größe da, dann passt auch das untere Ende ins Bild.
 
 enum SzenenSeiten {
-    static let nummern = 30...132
+    static let nummern = 30...134
     static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71, 74, 75, 101, 102, 106, 109, 111, 112, 117, 119, 120, 125, 126, 127, 128].contains(nr) }
 
     @MainActor @ViewBuilder
@@ -30,17 +30,17 @@ enum SzenenSeiten {
         case 45: NavigationStack { ContractsNativeView() }
         case 46: Blatt { LoginView().schiftaSheet(veil: 0.46) }
         case 47, 48, 49, 50: OnboardingView(startPage: nr == 47 ? 0 : nr == 48 ? 1 : nr == 49 ? 3 : 5) {}
-        case 52: Blatt { AnnounceSheet(sites: [.init(name: "Praxis Dr. Sommer", count: 2), .init(name: "Büro am Stadtpark", count: 1)], people: personen.map { .init(name: $0.0, email: $0.1) }) {}.presentationDetents(Metrics.tall).schiftaSheet() }
-        case 53: Blatt { CalendarNewEntrySheet(date: Date().addingTimeInterval(62 * 86_400), members: kalender, presetSite: "Praxis Dr. Sommer") {}.presentationDetents(Metrics.tall).schiftaSheet() }
-        case 80: Blatt { CalendarNewEntrySheet(date: Date().addingTimeInterval(86_400), members: kalender, presetSite: "Praxis Dr. Sommer", hints: ["Lena Hofer ist am \(tag(1)) als nicht verfügbar eingetragen."]) {}.presentationDetents(Metrics.tall).schiftaSheet() }
+        case 52: Blatt { AnnounceSheet(sites: [.init(name: "Praxis Dr. Sommer", count: 2), .init(name: "Büro am Stadtpark", count: 1)], people: personen.map { .init(name: $0.0, email: $0.1) }) {}.fittedSheet() }
+        case 53: Blatt { CalendarNewEntrySheet(date: Date().addingTimeInterval(62 * 86_400), members: kalender, presetSite: "Praxis Dr. Sommer") {}.fittedSheet() }
+        case 80: Blatt { CalendarNewEntrySheet(date: Date().addingTimeInterval(86_400), members: kalender, presetSite: "Praxis Dr. Sommer", hints: ["Lena Hofer ist am \(tag(1)) als nicht verfügbar eingetragen."]) {}.fittedSheet() }
         case 54: NavigationStack { ScrollView { VStack(alignment: .leading, spacing: 34) {
             DayWagesCard(home: true, team: uebersicht)
             VStack(alignment: .leading, spacing: Metrics.headingGap) { Text(T("Heute geplant")).sectionHead(); PlannedDayCard(own: eigenerTag, team: uebersicht) }
         }.padding(20) }.pageBackground() }
         case 72: NavigationStack { MarketView() }
         case 73, 74: NavigationStack { StaffView() }
-        case 75: Blatt { RoomSignSheet(code: "BEISPIEL22").presentationDetents(Metrics.tall).schiftaSheet() }
-        case 76: Blatt { RoomSignsSheet(site: "Praxis Dr. Sommer").presentationDetents(Metrics.tall).schiftaSheet() }
+        case 75: Blatt { RoomSignSheet(code: "BEISPIEL22").fittedSheet() }
+        case 76: Blatt { RoomSignsSheet(site: "Praxis Dr. Sommer").fittedSheet() }
         case 77, 108: AvenAskSheet().task { await AusfallStore.shared.load(state) }
         // 31.12.2026, ab 12:04: Monat einer Kraft mit Kollegen, Tarife im Chat, was Nello gerade sieht.
         case 106: PlanView()
@@ -58,11 +58,14 @@ enum SzenenSeiten {
         case 125, 126: Mitte { EndShiftPopup(shift: beendet(nr == 125 ? 62 : 171)) { _ in } }
         // 31.12.2026, 22:50: Formulare mit einzelnen Kacheln, Von und Bis groß.
         case 127: Blatt { CorrectionSheet(startOpen: "from").presentationDetents([.large]).schiftaSheet() }
-        case 128: Blatt { TimeFixSheet(shift: beendet(240), startOpen: "pause").presentationDetents(Metrics.tall).schiftaSheet() }
+        case 128: Blatt { TimeFixSheet(shift: beendet(240), startOpen: "pause").fittedSheet() }
         case 129: NavigationStack { IncidentsNativeView() }
         case 130: NavigationStack { DevicesNativeView() }
         case 131: NavigationStack { InboxView() }
         // 31.12.2026, 23:09: nach dem Beenden, Karte in der Mitte mit Haken.
+        // 01.01.2027: Code eingeben und die Begrüßung für Auftraggeber.
+        case 133: Blatt { LoginView(sample: "dirnbergerstefan8@gmail.com").schiftaSheet(veil: 0.46) }
+        case 134: Blatt { ClientWelcome {}.fittedSheet() }
         case 132: ZStack { Color.clear.pageBackground(); ShiftEndOverlay(ceremony: EndCeremony(satz: T("Alles erledigt. Jetzt beginnt dein Feierabend."), duration: "4:48", place: "Praxis Dr. Sommer", done: true, wage: 71.28)) }
         case 118, 119: TasksView()
         case 120: PlanView()
@@ -71,18 +74,18 @@ enum SzenenSeiten {
         case 78: AvenAskSheet(sample: Szenen.schalter("-laden") ? Array(gespraech.suffix(2)) : gespraech)
         case 79: Blatt { InviteSheet().schiftaSheet() }
         case 81: NavigationStack { RatingsNativeView() }
-        case 55: Blatt { FaceSheet().presentationDetents(Metrics.tall).schiftaSheet() }
+        case 55: Blatt { FaceSheet().fittedSheet() }
         case 56: Blatt { AvatarStudio(make: AvatarLists.start) { _ in nil }.presentationDetents(Metrics.tall).schiftaSheet() }
         case 57: Abgleich()
         case 58: NavigationStack { ApprovalsView() }
-        case 62, 63: Blatt { Raumblatt(nello: nr == 62).presentationDetents(Metrics.tall).schiftaSheet() }
+        case 62, 63: Blatt { Raumblatt(nello: nr == 62).fittedSheet() }
         case 64: SitesView()
         case 65, 66:
             Blatt { ProblemSheet(problem: nr == 65 ? Problem(error: T("Keine Verbindung. Bitte prüfe dein Netz."), retry: {}) : Problem()) { _ in }
                 .sheetGround().presentationDetents([.fraction(nr == 65 ? 0.72 : 0.62)]).schiftaSheet() }
         case 68:
             Blatt { ScrollView { HintCard(rows: [(T("Zugang"), "Schlüssel im Tresor am Empfang, Hintereingang nutzen."), (T("Material"), "Desinfektionsmittel im Abstellraum links."), (T("Wichtig"), "Alarm vor dem Öffnen ausschalten.")]).padding(20).padding(.top, 20) }
-                .sheetGround().presentationDetents(Metrics.tall).schiftaSheet() }
+                .sheetGround().fittedSheet() }
         case 69: Blatt { ProfileCard(name: "Lena Hofer") { _ in ProfileCardKey(symbol: "bubble.left", title: T("Nachricht")); ProfileCardKey(symbol: "phone") }
                 .padding(20).padding(.top, 14).sheetGround().presentationDetents([.height(580)]).schiftaSheet() }
         case 70: NavigationStack { ScrollView { VStack(alignment: .leading, spacing: 34) {
@@ -130,7 +133,7 @@ enum SzenenSeiten {
         // 31.12.2026, 21:55: Geräte als 3D-Bild, eines im Ganzen, ein neues, das Foto wird gelesen.
         case 121: NavigationStack { DevicesNativeView() }
         case 122: NavigationStack { DeviceDetailView(id: "g2") }
-        case 123: Blatt { DeviceFormSheet(existing: nil, res: nil).presentationDetents(Metrics.tall).schiftaSheet() }
+        case 123: Blatt { DeviceFormSheet(existing: nil, res: nil).fittedSheet() }
         case 124: NavigationStack { ScrollView { VStack(spacing: 16) {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) { ForEach(DeviceLook.kinds, id: \.self) { k in VStack(spacing: 4) { DeviceArt(kind: k).frame(height: 84); Text(T(k)).font(Typo.small).lineLimit(1).minimumScaleFactor(0.6) }.padding(8).cardGround(22) } }
             DeviceScanCard(image: .constant(UIImage(named: "geraet3d-leiter")), kind: "Leiter", name: "", reading: true)
