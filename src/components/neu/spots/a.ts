@@ -5,10 +5,31 @@ import s from "./spots.module.css";
 
 const NELLO = `<div class="${s.nello}"><img src="/media/nello/hand.webp" alt="" data-hand style="left:74.78%;top:31.64%;width:23.79%;transform-origin:24% 82%"><img src="/media/nello/koerper.webp" alt="" style="left:0;top:0;width:100%"><img src="/media/nello/arm.webp" alt="" data-arm style="left:82.49%;top:58.27%;width:16.74%"><img src="/media/nello/auge-l.webp" alt="" data-auge style="left:30.95%;top:25.82%;width:7.49%"><img src="/media/nello/auge-r.webp" alt="" data-auge style="left:45.7%;top:25.73%;width:7.71%"></div>`;
 
+/** Am Handy schreibt sich die Frage groß und weiß direkt auf den Grund, dann rückt sie nach oben und die drei Leute kommen als breite Zeilen (Stefan, 01.01.2027: die kleine Schrift im Feld war dort nicht zu lesen). */
+const nelloHoch = (kern: HTMLElement, x: Parameters<Bau>[0]["x"]) => {
+  const e = bau(kern, {
+    frage: `<div class="${s.sagt}"><em data-tipp></em><u data-strich></u><em data-rest></em></div>`,
+    reihen: `<div class="${s.reihenH}">${([["Marco", x.nein1], ["Anna", x.nein2], ["Lena", x.ja]] as const).map(([n, g], i) => `<div class="${s.reihe}" data-r${i === 2 ? " data-ja" : ""}>${kopf(n, 72)}<b>${n}</b><small>${roh(g)}</small>${i === 2 ? `<span data-ok>${haken(46)}</span>` : ""}</div>`).join("")}</div>`,
+  });
+  const q = (w: HTMLElement, k: string) => w.querySelector<HTMLElement>(k)!, tipp = q(e.frage, "[data-tipp]"), rest = q(e.frage, "[data-rest]"), strich = q(e.frage, "[data-strich]"), r = [...e.reihen.querySelectorAll<HTMLElement>("[data-r]")], ok = q(e.reihen, "[data-ok]");
+  return (t: number) => {
+    const n = Math.round(x.frage.length * teil(t, 0.55, 2.9, gerade)), hoch = teil(t, 3.35, 4.25, weich), weg = teil(t, 6.95, 7.5, ein), h = e.frage.offsetHeight, s2 = 1 - 0.42 * hoch;
+    text(tipp, x.frage.slice(0, n)); text(rest, x.frage.slice(n)); stil(strich, "opacity", t > 3.3 ? "0" : t > 0.5 && t < 2.95 ? "1" : Math.floor(t * 2.4) % 2 ? "0" : "1");
+    setz(e.frage, { x: 8 - 270 * (1 - s2), y: -20 * (1 - hoch) + hoch * (-286 + (h * s2) / 2), s: s2, o: teil(t, 0.1, 0.5) * (1 - weg) });
+    setz(e.reihen, { y: 10, s: 1 + 0.3 * weg, o: t > 4 ? 1 - teil(t, 7.25, 7.5) : 0 });
+    r.forEach((z, i) => {
+      const w = teil(t, 4.15 + i * 0.22, 4.95 + i * 0.22), matt = i < 2 ? teil(t, 5.55 + i * 0.16, 5.95 + i * 0.16, weich) : 0, hebt = i === 2 ? teil(t, 5.95, 6.5, feder) : 0;
+      stil(z, "opacity", (w * (1 - 0.5 * matt)).toFixed(3)); stil(z, "transform", `translateY(${((1 - w) * 70).toFixed(1)}px) scale(${(1 - 0.03 * matt).toFixed(4)})`);
+      if (i === 2) stil(z, "box-shadow", `0 30px 50px -24px rgb(3 14 80 / ${(0.7 * hebt).toFixed(2)})`);
+    });
+    stil(ok, "transform", `scale(${teil(t, 6.05, 6.6, feder).toFixed(3)})`); stil(ok, "display", t > 6.02 ? "block" : "none");
+  };
+};
+
 /** Nello: eine Frage, drei Leute, eine Antwort. Der Grund bleibt die ganze Zeit derselbe, nichts deckt ihn zu (Stefan, 31.12.2026). */
 export const nello: Bau = ({ kern, x, hoch }) => {
   const m = hoch ? 0.838 : 1, y0 = hoch ? -70 : -44, W = hoch ? 118 : 164, PL = hoch ? 536 : 840;
-  const e = bau(kern, {
+  const am = hoch ? nelloHoch(kern, x) : null, e = bau(kern, {
     huelle: `<div class="${s.huelle}" data-h style="overflow:hidden"><div style="padding:12px"><div class="${s.eingabe}">${S}<path d="M12 5v14M5 12h14"/></svg><span><em data-tipp style="font-style:normal"></em><u data-strich></u></span><i data-los>${S}<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></i></div></div><div style="padding:14px 34px 16px"><span class="${s.denkt}" data-denkt>${roh(x.schaut)}</span></div><div style="display:grid;gap:10px;padding:0 12px 14px">${([["Marco", x.nein1], ["Anna", x.nein2], ["Lena", x.ja]] as const).map(([n, g], i) => `<div class="${s.reihe}" data-r${i === 2 ? " data-ja" : ""}>${kopf(n, 58)}<b>${n}</b><small>${roh(g)}</small>${i === 2 ? `<span data-ok>${haken(42)}</span>` : ""}</div>`).join("")}</div></div>`,
     kreis: `<div class="${s.ring}" style="background:none;box-shadow:inset 0 0 0 4px #fff"></div>`,
     w1: wort(x.lena, W), w2: wort(x.zeit, W * 0.82), w3: wort(x.erledigt, W * 0.82), hk: haken(hoch ? 104 : 128).replace('style="', 'style="background:#fff;color:#1f7af0;'),
@@ -19,8 +40,9 @@ export const nello: Bau = ({ kern, x, hoch }) => {
   return {
     farben: KORN.blau,
     setzen(t) {
+      am?.(t);
       const an = teil(t, 0.15, 1.25), auf = teil(t, 3.45, 4.35, weich), h = 116 + 340 * auf, weg = teil(t, 6.95, 7.5, ein);
-      setz(e.huelle, { y: y0 + (1 - an) * 130, rx: (1 - an) * 34, s: m * (0.84 + 0.16 * an) * (1 + 0.05 * teil(t, 1.2, 6.6, gerade) + 0.5 * weg), o: teil(t, 0.15, 0.6) * (1 - teil(t, 7.25, 7.5)) });
+      setz(e.huelle, { y: y0 + (1 - an) * 130, rx: (1 - an) * 34, s: m * (0.84 + 0.16 * an) * (1 + 0.05 * teil(t, 1.2, 6.6, gerade) + 0.5 * weg), o: am ? 0 : teil(t, 0.15, 0.6) * (1 - teil(t, 7.25, 7.5)) });
       stil(H, "height", `${h.toFixed(1)}px`);
       text(tipp, x.frage.slice(0, Math.round(x.frage.length * teil(t, 1.05, 3.0, gerade)))); stil(strich, "opacity", t > 3.3 ? "0" : t > 1 && t < 3.05 ? "1" : Math.floor(t * 2.4) % 2 ? "0" : "1");
       stil(los, "transform", `scale(${bahn(t, [[0, 0.7], [2.9, 0.7], [3.15, 1, feder], [3.3, 0.8], [3.7, 1, feder]]).toFixed(3)})`); stil(los, "opacity", (0.35 + 0.65 * teil(t, 2.8, 3.1)).toFixed(2));
@@ -32,7 +54,7 @@ export const nello: Bau = ({ kern, x, hoch }) => {
       });
       stil(ok, "transform", `scale(${teil(t, 6.05, 6.6, feder).toFixed(3)})`); stil(ok, "display", t > 6.02 ? "block" : "none");
       // Von Lenas Gesicht läuft ein Ring über das ganze Feld
-      const k = teil(t, 7.0, 8.0); setz(e.kreis, { x: -276 * m * (1 - k), y: y0 + 176 * m * (1 - k), s: 0.2 + 4.2 * k, o: t > 7 ? 0.8 * (1 - teil(t, 7.3, 7.95)) : 0 });
+      const k = teil(t, 7.0, 8.0); setz(e.kreis, { x: (am ? -214 : -276 * m) * (1 - k), y: am ? 112 * (1 - k) : y0 + 176 * m * (1 - k), s: 0.2 + 4.2 * k, o: t > 7 ? 0.8 * (1 - teil(t, 7.3, 7.95)) : 0 });
       const w = (el: HTMLElement, a: number, b: number, dx = 0) => { const i = teil(t, a, a + 0.6), o = teil(t, b, b + 0.4, ein); setz(el, { x: dx, y: y0 + 10 + (1 - i) * 90 - o * 90, o: teil(t, a, a + 0.3) * (1 - teil(t, b + 0.1, b + 0.4)), b: (1 - i) * 14 + o * 14, s: passt(el, PL) * (0.94 + 0.06 * i + 0.03 * teil(t, a, b, gerade)) }); };
       w(e.w1, 7.65, 8.75); w(e.w2, 9.0, 10.15);
       const f = teil(t, 10.4, 11.0), halb = e.w3.offsetWidth / 2, dx = hoch ? 0 : (halb + 78) * f, gross = teil(t, 11.75, 12.45, ein);
