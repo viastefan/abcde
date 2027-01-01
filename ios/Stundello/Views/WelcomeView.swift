@@ -60,7 +60,7 @@ struct WelcomeView: View {
         .task { await perform() }
         .sheet(isPresented: $showLogin) {
             LoginView()
-                .schiftaSheet(veil: 0.46)
+                .fittedSheet(veil: 0.46)
         }
         .confirmationDialog(T("Demo ansehen"), isPresented: $showDemoChoice, titleVisibility: .visible) {
             Button(T("Als Leitung")) { startDemo(asWorker: false) }

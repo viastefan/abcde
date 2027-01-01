@@ -28,7 +28,7 @@ enum SzenenSeiten {
         case 43: NavigationStack { ConnectorsNativeView() }
         case 44: ChatListView()
         case 45: NavigationStack { ContractsNativeView() }
-        case 46: Blatt { LoginView().schiftaSheet(veil: 0.46) }
+        case 46: Blatt { LoginView().fittedSheet(veil: 0.46) }
         case 47, 48, 49, 50: OnboardingView(startPage: nr == 47 ? 0 : nr == 48 ? 1 : nr == 49 ? 3 : 5) {}
         case 52: Blatt { AnnounceSheet(sites: [.init(name: "Praxis Dr. Sommer", count: 2), .init(name: "Büro am Stadtpark", count: 1)], people: personen.map { .init(name: $0.0, email: $0.1) }) {}.fittedSheet() }
         case 53: Blatt { CalendarNewEntrySheet(date: Date().addingTimeInterval(62 * 86_400), members: kalender, presetSite: "Praxis Dr. Sommer") {}.fittedSheet() }
@@ -64,7 +64,7 @@ enum SzenenSeiten {
         case 131: NavigationStack { InboxView() }
         // 31.12.2026, 23:09: nach dem Beenden, Karte in der Mitte mit Haken.
         // 01.01.2027: Code eingeben und die Begrüßung für Auftraggeber.
-        case 133: Blatt { LoginView(sample: "dirnbergerstefan8@gmail.com").schiftaSheet(veil: 0.46) }
+        case 133: Blatt { LoginView(sample: "dirnbergerstefan8@gmail.com").fittedSheet(veil: 0.46) }
         case 134: Blatt { ClientWelcome {}.fittedSheet() }
         case 132: ZStack { Color.clear.pageBackground(); ShiftEndOverlay(ceremony: EndCeremony(satz: T("Alles erledigt. Jetzt beginnt dein Feierabend."), duration: "4:48", place: "Praxis Dr. Sommer", done: true, wage: 71.28)) }
         case 118, 119: TasksView()
