@@ -22,17 +22,24 @@ private struct SheetFit: ViewModifier {
         content
             .onScrollGeometryChange(for: Room.self) { g in
                 Room(content: g.contentSize.height.rounded(), insets: (g.contentInsets.top + g.contentInsets.bottom).rounded(), box: g.bounds.height.rounded())
-            } action: { _, new in room = new; fit() }
-            .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded() } action: { outer = $0; fit() }
+            } action: { _, new in room = new }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded() } action: { outer = $0 }
+            // Erst wenn beide Maße stehen: im selben Zug gelesen wären es noch die alten.
+            .onChange(of: room, initial: true) { _, _ in fit() }
+            .onChange(of: outer) { _, _ in fit() }
+            .onChange(of: typing) { _, on in if !on { fit() } }
+            #if DEBUG
+            .overlay(alignment: .topLeading) { if Szenen.aktiv != nil { Text(verbatim: "i\(Int(room.content)) r\(Int(room.insets)) b\(Int(room.box)) a\(Int(outer)) h\(Int(height ?? 0))").font(.system(size: 11)).foregroundStyle(.red).padding(.leading, 30).padding(.top, 20) } }
+            #endif
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in typing = true }
-            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidHideNotification)) { _ in typing = false; fit() }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidHideNotification)) { _ in typing = false }
             .presentationDetents(height.map { $0 < limit - 8 ? [.height($0)] : Metrics.tall } ?? Metrics.tall)
     }
 
     private func fit() {
         guard !typing, outer > 0, room.box > 0, room.content > 0 else { return }
         // Was neben der Liste steht (Griff, Kopf), bleibt gleich; nur die Liste bekommt genau ihre Höhe.
-        let wanted = min(limit, max(200, room.content + room.insets + outer - room.box))
+        let wanted = min(limit, max(200, room.content + outer - room.box + (outer - room.box + 45 > room.insets && room.insets > 60 ? 0 : room.insets)))
         guard abs(wanted - (height ?? limit)) > 3 else { return }
         height = wanted
     }

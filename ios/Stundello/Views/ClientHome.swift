@@ -114,6 +114,7 @@ struct ClientWelcome: View {
                     .opacity(i < shown || calm ? 1 : 0).offset(y: i < shown || calm ? 0 : 22).scaleEffect(i < shown || calm ? 1 : 0.94)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 20).padding(.bottom, 12)
         }
         .scrollBounceBehavior(.basedOnSize)
