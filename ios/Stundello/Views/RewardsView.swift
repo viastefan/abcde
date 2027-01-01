@@ -255,8 +255,8 @@ struct RewardsView: View {
                 .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 if can {
                     Button { Haptics.tap(); asking = ask(r, have: have) } label: {
-                        Group { if busyId == r.id { ProgressView().tint(main ? Palette.startGlyph : Palette.ink) } else { Text(T("Einlösen")) } }
-                            .font(.pt(15, .semibold)).foregroundStyle(main ? Palette.startGlyph : Palette.ink).padding(.horizontal, 18).frame(minWidth: 96).frame(height: 38)
+                        Group { if busyId == r.id { ProgressView().tint(main ? Palette.keyGlyph : Palette.ink) } else { Text(T("Einlösen")) } }
+                            .font(.pt(15, .semibold)).foregroundStyle(main ? Palette.keyGlyph : Palette.ink).padding(.horizontal, 18).frame(minWidth: 96).frame(height: 38)
                             .background(main ? Palette.key : AnyShapeStyle(Palette.fill), in: Capsule())
                     }
                     .buttonStyle(PressStyle()).disabled(busyId != nil)

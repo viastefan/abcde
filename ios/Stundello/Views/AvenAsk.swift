@@ -310,7 +310,7 @@ struct AvenAskSheet: View {
                             Image(systemName: "waveform").font(.mark(16, .bold))
                             Text(T("Mit Nello sprechen")).font(Typo.strong)
                         }
-                        .foregroundStyle(Palette.startGlyph).padding(.horizontal, 24).frame(minHeight: 48).background(Palette.calm, in: Capsule())
+                        .foregroundStyle(Palette.keyGlyph).padding(.horizontal, 24).frame(minHeight: 48).background(Palette.action, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).padding(.top, 14)
                     Text(T("Sag es in einem Satz. Ich frage nach, bevor etwas rausgeht.")).font(Typo.small).foregroundStyle(Palette.soft).padding(.top, 6)
@@ -405,8 +405,8 @@ struct AvenAskSheet: View {
                 }.buttonStyle(PressStyle()).accessibilityHint(T("Sag oder schreib, was anders sein soll."))
                 Button { confirm(p, ok: true) } label: {
                     Text(p.steps.contains { !$0.warnings.isEmpty } ? T("Ja, trotzdem") : T("Ja"))
-                        .font(Typo.strong).lineLimit(1).minimumScaleFactor(0.85).foregroundStyle(Palette.startGlyph)
-                        .frame(maxWidth: .infinity, minHeight: 48).background(Palette.calm, in: Capsule())
+                        .font(Typo.strong).lineLimit(1).minimumScaleFactor(0.85).foregroundStyle(Palette.keyGlyph)
+                        .frame(maxWidth: .infinity, minHeight: 48).background(Palette.action, in: Capsule())
                 }.buttonStyle(PressStyle())
             }
         }

@@ -307,6 +307,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: `Du bist ${farText(gate.distanceM || 0)} von „${site.name}" entfernt. Die Schicht startet nur am Objekt.`, reason: "too-far", ...base }, { status: 409 });
     }
   }
+  // Hat die Leitung einen früheren Start freigegeben, ist die Bitte damit eingelöst (api/shifts/release).
+  if (company && shift.label) { const soon = await freeRelease(company.id, user.email, shift.label, true).catch(() => null); if (soon) await useRelease(soon).catch(() => false); }
   const flag = evaluateGeoFlag({ sites: company?.sites, label: shift.label, geo: shift.startGeo, at: "start" });
   if (flag) shift.geoFlag = flag;
   await putJson(shiftPath(user.email, shift.id), shift);

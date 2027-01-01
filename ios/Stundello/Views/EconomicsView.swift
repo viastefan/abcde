@@ -144,7 +144,7 @@ struct EconomicsSheet: View {
                     Text(Money.eur(labor)).font(.fixed(40, .heavy)).tracking(-1).lineLimit(1).minimumScaleFactor(0.7)
                 }
                 Button { Haptics.tap(); part = .price } label: {
-                    Text(T("Preis eintragen")).font(.pt(15, .semibold)).foregroundStyle(Palette.startGlyph).padding(.horizontal, 18).frame(height: 42).background(Palette.calm, in: Capsule())
+                    Text(T("Preis eintragen")).font(.pt(15, .semibold)).foregroundStyle(Palette.keyGlyph).padding(.horizontal, 18).frame(height: 42).background(Palette.action, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
             }

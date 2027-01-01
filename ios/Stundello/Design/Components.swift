@@ -172,13 +172,13 @@ struct PrimaryButton: View {
     private var label: some View {
         HStack(spacing: 10) {
             if isLoading {
-                ProgressView().tint(filled ? Palette.startGlyph : Palette.keyGlyph)
+                ProgressView().tint(Palette.keyGlyph)
             }
             Text(title)
                 .font(Typo.strong)
                 .multilineTextAlignment(.center)
         }
-        .foregroundStyle(filled ? Palette.startGlyph : Palette.keyGlyph)
+        .foregroundStyle(Palette.keyGlyph)
         .frame(maxWidth: .infinity, minHeight: 30)
     }
 
@@ -285,6 +285,12 @@ struct HeadIcon: View {
 }
 
 /// Taste im Kopf ohne den festen Glas-Kreis des Systems; den Grund zeichnet `HeadIcon` selbst.
+private struct CloseableKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    /// Im Blatt mit X oben rechts: Menüs (drei Punkte) stehen dann links, nie neben dem X (Stefan, 01.01.2027, 14:01).
+    var closeable: Bool { get { self[CloseableKey.self] } set { self[CloseableKey.self] = newValue } }
+}
+
 struct HeadItem<Content: View>: ToolbarContent {
     let place: ToolbarItemPlacement
     /// Ohne den Systemkreis rückt die Leiste die Taste 10 pt nach innen; so steht sie wieder auf der Kante der Seite.

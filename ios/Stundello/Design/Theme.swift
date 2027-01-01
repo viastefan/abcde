@@ -98,7 +98,9 @@ enum Palette {
     /// Eingeschaltete Schalter: im Dunkeln etwas grauer, sonst verschwindet der weiße Knopf.
     static var switchOn: Color { plain ? calm : live }
     /// Haupttasten: Hellblau der Website mit weißer Schrift (26.12.2026). Wer selbst eine Farbe wählt, bekommt sie auch auf den Tasten.
-    static var action: Color { plain ? calm : live }
+    /// 01.01.2027, 14:08 (Stefan: „so nirgendwo diese blauen Buttons"): die Haupttaste ist ein ruhiges, kräftigeres Grau mit Schrift in Tinte.
+    /// Blau bleibt für Zähler, Haken, Schalter und Senden; Starten ist grün, Beenden rot.
+    static var action: Color { plain ? Color(light: 0xE2E4E8, lightSheet: 0xE2E4E8, dark: 0x33383F, darkSheet: 0x3B4148) : live }
     /// Senden-Taste in Eingabefeldern (Stefan, 26.12.2026: „Absende-Button ganz einfärben, wenn etwas eingegeben"):
     /// leer bleibt sie still, mit Text wird sie voll in der kräftigen Farbe der App gefüllt.
     static var send: Color { plain ? calm : live }
@@ -109,7 +111,7 @@ enum Palette {
     /// 26.12.2026, 08:41 (Stefan: „alles vereinheitlichen, Buttons"): eine Haupttaste in der ganzen App, gefüllt im Hellblau mit
     /// weißer Schrift. Weiß war auf weißen Karten und Blättern nicht zu sehen.
     static var key: AnyShapeStyle { AnyShapeStyle(action) }
-    static var keyGlyph: Color { startGlyph }
+    static var keyGlyph: Color { plain ? ink : startGlyph }
     /// Kleine Taste neben Text in einer Karte (Stefan, 26.12.2026, 08:45: „immer grau dezent wie bei Claude"): leise
     /// graue Kapsel mit Schrift in Tinte. Gefüllt ist nur die eine große Haupttaste.
     static var smallKey: AnyShapeStyle { AnyShapeStyle(ink.opacity(0.06)) }
@@ -212,7 +214,8 @@ extension Font {
     }
     static func pt(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
         let step = even(size)
-        return Font(UIFont.systemFont(ofSize: grown(step, step >= 26 ? 1.3 : 1.6), weight: tone(step, weight)))
+        // Überall 0,6 kleiner, damit Überschriften ruhiger stehen (Stefan, 01.01.2027, 14:16); die kleinste Stufe bleibt bei 14.
+        return Font(UIFont.systemFont(ofSize: grown(max(14, step - 0.6), step >= 26 ? 1.3 : 1.6), weight: tone(step, weight)))
     }
     /// Eine Schriftskala für die ganze App (Stefan, 26.12.2026, 08:09: „riesiges Problem mit der Font-Vereinheitlichung").
     /// Vorher gab es 27 Größen und 51 Mischungen. Jetzt landet jede Angabe auf einer dieser Stufen:

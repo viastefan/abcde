@@ -188,7 +188,7 @@ struct ApprovalsView: View {
                 }
                 // Was auffällt, geht nie mit einem Tipp durch: erst das Blatt mit dem, was die Prüfung bemerkt hat.
                 Button { if let r = stack.first { if r.flagged { asking = askAnyway(r) } else { approve(r) } } } label: {
-                    Text(T("Freigeben")).font(Typo.strong).foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.action, in: Capsule())
+                    Text(T("Freigeben")).font(Typo.strong).foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.action, in: Capsule())
                 }
             }
             .buttonStyle(PressStyle()).disabled(busy)
@@ -452,8 +452,8 @@ struct ApprovalsView: View {
     /// `main`: die eine gefärbte Taste der Karte (Freigeben), die andere bleibt grau.
     private func pill(_ t: String, wide: Bool, main: Bool = false, _ go: @escaping () -> Void) -> some View {
         Button(action: go) {
-            Text(t).font(.pt(15, .heavy)).foregroundStyle(main ? Palette.startGlyph : Palette.ink).lineLimit(1).fixedSize()
-                .padding(.horizontal, 16).frame(maxWidth: wide ? .infinity : nil, minHeight: 44).background(main ? Palette.calm : Palette.fill, in: Capsule())
+            Text(t).font(.pt(15, .heavy)).foregroundStyle(main ? Palette.keyGlyph : Palette.ink).lineLimit(1).fixedSize()
+                .padding(.horizontal, 16).frame(maxWidth: wide ? .infinity : nil, minHeight: 44).background(main ? Palette.action : Palette.fill, in: Capsule())
         }.buttonStyle(PressStyle())
     }
 

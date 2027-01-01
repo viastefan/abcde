@@ -146,10 +146,10 @@ struct TimesheetView: View {
                 Button { showExport = true } label: { Label(T("Zeitraum selbst wählen"), systemImage: "calendar") }
             } label: {
                 HStack(spacing: 8) {
-                    if loadingPDF { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "arrow.down.doc").font(.mark(15, .semibold)) }
+                    if loadingPDF { ProgressView().tint(Palette.keyGlyph) } else { Image(systemName: "arrow.down.doc").font(.mark(15, .semibold)) }
                     Text(T("PDF laden")).font(.pt(17, .semibold))
                 }
-                .foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.calm, in: Capsule())
+                .foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.action, in: Capsule())
             }
             .disabled(loadingPDF)
         }

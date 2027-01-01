@@ -549,7 +549,8 @@ struct ShiftMapPreview: View {
                         .buttonStyle(PressStyle())
                     }
                 }
-                .padding(.leading, 16).padding(.trailing, 9).frame(minHeight: 54)
+                // Auch mit drei Zeilen klebt nichts am Rand (Stefan, 01.01.2027, 14:16).
+                .padding(.leading, 16).padding(.trailing, 9).padding(.vertical, 12).frame(minHeight: 54)
             }
         }
         .background(Palette.fill)

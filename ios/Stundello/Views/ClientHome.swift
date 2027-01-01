@@ -49,12 +49,18 @@ struct ClientNoSite: View {
     @EnvironmentObject private var state: AppState
 
     var body: some View {
+        // Das Haus groß, ein Satz, der sagt, wer es einträgt, und der ruhige Weg zur Leitung (Stefan, 01.01.2027, 14:00 und 14:08).
         VStack(spacing: 0) {
-            EmptyState(title: state.firmName.isEmpty ? T("Noch kein Objekt zugeteilt") : T("%@ hat dir noch kein Objekt zugeteilt", state.firmName))
-            if state.leadPerson != nil {
-                ClientMessageKey()
+            Image("haus-modern").resizable().scaledToFit().frame(width: 250, height: 250).accessibilityHidden(true)
+            VStack(spacing: 6) {
+                Text(T("Dein Objekt kommt noch")).font(.pt(25, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
+                Text(T("%@ trägt es ein, dann siehst du hier Termine, Kontrollen und Berichte.", state.leadPerson == nil ? T("Die Leitung") : state.leadFirstName))
+                    .font(Typo.body).foregroundStyle(Palette.soft).frame(maxWidth: 300)
             }
+            .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            if state.leadPerson != nil { ClientMessageKey().padding(.top, 28) }
         }
+        .frame(maxWidth: .infinity).midScreen()
     }
 }
 
@@ -175,6 +181,7 @@ struct ClientSheets: ViewModifier {
                             }
                         }
                 }
+                .environment(\.closeable, true)
                 .environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet()
             }
             .task(id: due) {

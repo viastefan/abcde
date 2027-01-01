@@ -13,6 +13,8 @@ final class VoiceTalk: NSObject, ObservableObject {
 
     @Published var phase: Phase = .think
     @Published var heard = ""
+    /// Der zuletzt gesagte Satz: bleibt stehen, damit man die markierten Angaben noch antippen und ändern kann.
+    @Published var spoken = ""
     @Published var said = ""
     @Published var level: Double = 0
     @Published var steps: [Step] = []
@@ -156,11 +158,32 @@ final class VoiceTalk: NSObject, ObservableObject {
             return
         }
         empty = 0
+        spoken = text
         phase = .think
         hush()
         Haptics.tap()
         Task { await answer(text) }
     }
+
+    /// Eine Angabe wurde von Hand geändert: der alte Vorschlag fällt weg, Nello bekommt den neuen Satz.
+    func revise(_ text: String) {
+        guard alive, !text.isEmpty else { return }
+        hush()
+        heard = ""; spoken = text; said = ""
+        phase = .think
+        if let id = pendingId {
+            pendingId = nil
+            withAnimation(.schifta) { steps = [] }
+            Task { _ = await post(["cancel": true, "pendingId": id]) }
+        }
+        Task { await answer(text) }
+    }
+    /// Solange jemand eine Angabe auswählt, hört und spricht niemand dazwischen.
+    func hold() { if phase == .listen || phase == .speak { hush(); phase = .pause } }
+
+    #if DEBUG
+    func show(_ text: String, step: Step?) { alive = true; spoken = text; said = T("So würde ich es planen."); steps = step.map { [$0] } ?? []; phase = .pause }
+    #endif
 
     func settle(_ ok: Bool) {
         guard let id = pendingId else { return }
@@ -273,84 +296,109 @@ extension VoiceTalk: AVSpeechSynthesizerDelegate {
     }
 }
 
-/// Gesprächs-Bild: nur Glas, die Iris und der Satz, der gerade gilt.
+/// Gesprächs-Bild (Stefan, 01.01.2027, 13:52, nach dem Bild der KI-Seite): leere Fläche, groß der gesagte Satz mit markierten Angaben,
+/// unten die Welle. Ein Tipp auf eine Angabe ändert sie, ein Tipp auf die Welle unterbricht oder hört weiter zu.
 struct AvenVoiceView: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @StateObject private var talk = VoiceTalk()
+    /// Nur für den Prüfstand: ein fertiger Satz.
+    var sample: String? = nil
+    @State private var picked: SpokenMark?
+    @State private var editing: Edit?
+    private struct Edit: Identifiable { let id = UUID(); let text: String }
 
     private var status: String {
         switch talk.phase {
         case .listen: return T("Ich höre zu")
         case .think: return T("Einen Moment")
-        case .speak: return T("Tippe zum Unterbrechen")
-        case .pause: return T("Pausiert, tippe zum Weiterreden")
+        case .speak: return T("Nello spricht")
+        case .pause: return T("Pausiert")
         case .locked, .error: return ""
         }
     }
-    private var line: String {
-        switch talk.phase {
-        case .listen: return talk.heard.isEmpty ? T("Sag einfach, was du brauchst.") : talk.heard
-        case .think: return talk.heard
-        default: return talk.said
-        }
-    }
+    /// Was gerade gesagt wird, sonst der letzte Satz.
+    private var sentence: String { talk.heard.isEmpty ? talk.spoken : talk.heard }
+    private var people: [(name: String, email: String)] { (state.company?.members?.items ?? []).filter { $0.memberRole != "client" }.map { ($0.displayName, $0.email) } }
+    private var marks: [SpokenMark] { SpokenRead.marks(sentence, people: people, sites: state.sites.map(\.name)) }
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             HStack {
+                Text(status).font(.pt(17, .semibold)).foregroundStyle(Palette.soft).contentTransition(.opacity)
                 Spacer()
-                Button { dismiss() } label: {
-                    HeadDisc("xmark")
-                }.buttonStyle(PressStyle()).accessibilityLabel(T("Schließen"))
+                Button { dismiss() } label: { HeadDisc("xmark") }.buttonStyle(PressStyle()).accessibilityLabel(T("Schließen"))
             }
             .padding(.top, 14)
-            Spacer(minLength: 0)
-            Button { talk.tap() } label: {
-                // Immer freistehend, nie in einem Kreis (Stefan, 26.12.2026, 22:54).
-                AvenIris(size: talk.phase == .locked ? 110 : 190, mood: talk.phase == .think ? .thinking : talk.phase == .speak ? .speaking : talk.phase == .listen ? .listening : .idle, level: talk.phase == .speak || talk.phase == .listen ? talk.level : nil)
-                    .allowsHitTesting(false)
-                    .scaleEffect(1 + 0.12 * talk.level)
-                    .animation(.easeOut(duration: 0.12), value: talk.level)
-                .frame(width: talk.phase == .locked ? 150 : 280, height: talk.phase == .locked ? 150 : 280).contentShape(Circle())
+            if talk.phase == .locked {
+                Spacer(minLength: 0)
+                AvenIris(size: 110, mood: .idle).allowsHitTesting(false).frame(maxWidth: .infinity)
+                locked
+                Spacer(minLength: 0)
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 18) {
+                        if sentence.isEmpty {
+                            Text(talk.phase == .error ? talk.said : T("Sag einfach, was du brauchst.")).font(.fixed(32, .semibold)).tracking(-1).foregroundStyle(Palette.faint).fixedSize(horizontal: false, vertical: true)
+                        } else {
+                            SpokenSentence(text: sentence, marks: marks, pick: { m in talk.hold(); picked = m }, edit: { talk.hold(); editing = Edit(text: sentence) })
+                            if !talk.said.isEmpty, talk.phase != .think, talk.heard.isEmpty {
+                                Text(talk.said).font(.pt(18, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true).transition(.opacity)
+                            }
+                        }
+                        if talk.phase == .error {
+                            Button { if let u = URL(string: UIApplication.openSettingsURLString) { openURL(u) } } label: {
+                                Text(T("iPhone-Einstellungen öffnen")).font(Typo.strong).foregroundStyle(Palette.keyGlyph)
+                                    .padding(.horizontal, 24).frame(minHeight: 48).background(Palette.key, in: Capsule())
+                            }.buttonStyle(PressStyle())
+                        }
+                    }
+                    .padding(.top, 26).padding(.bottom, 20).frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .scrollBounceBehavior(.basedOnSize)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(status)
-            if talk.phase == .locked { locked } else { words }
-            Spacer(minLength: 0)
             if let w = talk.wish, talk.phase != .locked { NelloShiftCard(wish: w) { dismiss() }.id(w.kind.rawValue + (w.site ?? "")).transition(.move(edge: .bottom).combined(with: .opacity)) }
             if !talk.steps.isEmpty { pending.transition(.move(edge: .bottom).combined(with: .opacity)) }
-            Text(T("Stundello speichert keine Aufnahme.")).font(Typo.small).foregroundStyle(Palette.faint).padding(.top, 14)
+            if talk.phase != .locked {
+                Text(T("Stundello speichert keine Aufnahme.")).font(Typo.small).foregroundStyle(Palette.faint).frame(maxWidth: .infinity).padding(.top, 12)
+                Button { talk.tap() } label: {
+                    NelloWave(level: talk.phase == .listen || talk.phase == .speak ? talk.level : 0, busy: talk.phase == .think)
+                        .frame(height: 190)
+                        .overlay {
+                            if talk.phase == .pause {
+                                Label(T("Weiterreden"), systemImage: "mic.fill").font(Typo.strong).foregroundStyle(Color(hex: 0x141414))
+                                    .padding(.horizontal, 20).frame(height: 46).background(.white, in: Capsule()).padding(.top, 50).transition(.scale(scale: 0.8).combined(with: .opacity))
+                            }
+                        }
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain).padding(.horizontal, -Metrics.pagePadding)
+                .accessibilityLabel(talk.phase == .pause ? T("Weiterreden") : talk.phase == .speak ? T("Tippe zum Unterbrechen") : status)
+            }
         }
-        .padding(.horizontal, Metrics.pagePadding).padding(.bottom, 12)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        // Weißer, fließender Grund, Nello in der Mitte (Stefan, 30.12.2026, 20:09).
-        .background { LiquidWhite(level: talk.phase == .listen || talk.phase == .speak ? talk.level : 0).ignoresSafeArea() }
+        .padding(.horizontal, Metrics.pagePadding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .ignoresSafeArea(edges: .bottom)
+        .background { Palette.page.ignoresSafeArea() }
         .animation(.schifta, value: talk.phase)
-        .task { await talk.start(state) }
+        .sheet(item: $picked) { m in MarkPickSheet(mark: m, people: people) { swap(m, $0) }.environmentObject(state) }
+        .sheet(item: $editing) { e in SpokenEditSheet(text: e.text) { talk.revise($0) } }
+        .task {
+            #if DEBUG
+            if let sample { talk.show(sample, step: .init(label: T("Einsatz anlegen") + ": Lena Hofer, 08.01., 17:00–19:00 Uhr", warnings: [])); return }
+            #endif
+            await talk.start(state)
+        }
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
         .onDisappear { talk.end(); UIApplication.shared.isIdleTimerDisabled = false }
     }
 
-    private var words: some View {
-        VStack(spacing: 10) {
-            Text(status).font(.pt(16, .bold)).foregroundStyle(Palette.soft).contentTransition(.opacity)
-            ScrollView {
-                Text(line).font(.pt(25, .heavy)).tracking(-0.6)
-                    .foregroundStyle(talk.phase == .listen || talk.phase == .think ? Palette.soft : Palette.ink)
-                    .multilineTextAlignment(.center).frame(maxWidth: .infinity)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            .frame(maxHeight: 190)
-            if talk.phase == .error {
-                Button { if let u = URL(string: UIApplication.openSettingsURLString) { openURL(u) } } label: {
-                    Text(T("iPhone-Einstellungen öffnen")).font(.pt(17, .heavy)).foregroundStyle(Palette.keyGlyph)
-                        .padding(.horizontal, 24).frame(minHeight: 48).background(Palette.key, in: Capsule())
-                }.buttonStyle(PressStyle())
-            }
-        }
-        .padding(.top, 18)
+    private func swap(_ m: SpokenMark, _ new: String) {
+        var s = sentence
+        guard m.range.upperBound <= s.endIndex, String(s[m.range]) == m.text else { return }
+        s.replaceSubrange(m.range, with: new)
+        talk.revise(s)
     }
 
     private var locked: some View {
@@ -378,7 +426,7 @@ struct AvenVoiceView: View {
                     Text(T("Nein")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
                 }
                 Button { talk.settle(true) } label: {
-                    Text(T("Ja")).font(Typo.strong).foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.calm, in: Capsule())
+                    Text(T("Ja")).font(Typo.strong).foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.action, in: Capsule())
                 }
             }.buttonStyle(PressStyle())
         }

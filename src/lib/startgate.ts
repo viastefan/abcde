@@ -82,9 +82,11 @@ export const FAR_REASONS = [
   { id: "woanders", label: "Ich arbeite heute woanders" },
   { id: "objekt", label: "Falsches Objekt gewählt" },
 ] as const;
-export type FarReason = (typeof FAR_REASONS)[number]["id"];
+/** Vor der geplanten Zeit anfangen (Stefan, 01.01.2027, 14:24): dieselbe einmalige Freigabe, nur mit anderem Grund. Gilt nie für einen Start weit weg. */
+export const EARLY_ASK = "frueher";
+export type FarReason = (typeof FAR_REASONS)[number]["id"] | typeof EARLY_ASK;
 export const isFarReason = (v: unknown): v is FarReason => FAR_REASONS.some((r) => r.id === v);
-export const farReasonLabel = (id: string) => FAR_REASONS.find((r) => r.id === id)?.label || "Anderer Grund";
+export const farReasonLabel = (id: string) => id === EARLY_ASK ? "Möchte früher anfangen" : FAR_REASONS.find((r) => r.id === id)?.label || "Anderer Grund";
 
 export type StartRelease = {
   id: string;
@@ -102,6 +104,10 @@ export type StartRelease = {
   byName?: string;
   decidedAt?: string;
   usedAt?: string;
+  /** Nur bei „früher": der geplante Einsatz, was Nello dazu geprüft hat und ob schon einmal nachgefragt wurde. */
+  plan?: { entryId: string; date: string; startTime: string; endTime?: string };
+  check?: { ok: boolean; text: string };
+  remindedAt?: string;
 };
 
 /** Eine Freigabe gilt bis zum Ende des Tages, höchstens 12 Stunden, und genau einmal. */
@@ -121,7 +127,7 @@ export async function listReleases(companyId: string): Promise<StartRelease[]> {
 
 export async function askRelease(r: Omit<StartRelease, "at" | "status">): Promise<StartRelease> {
   // Eine offene Bitte je Person und Objekt: wer zweimal tippt, fragt nicht zweimal.
-  const open = (await listReleases(r.companyId)).find((x) => x.status === "offen" && low(x.userEmail) === low(r.userEmail) && low(x.site) === low(r.site) && fresh(x));
+  const open = (await listReleases(r.companyId)).find((x) => x.status === "offen" && low(x.userEmail) === low(r.userEmail) && low(x.site) === low(r.site) && (x.why === EARLY_ASK) === (r.why === EARLY_ASK) && fresh(x));
   const rec: StartRelease = { ...(open || {}), ...r, id: open?.id || r.id, at: new Date().toISOString(), status: "offen" };
   await putJson(path(r.companyId, rec.id), rec);
   return rec;
@@ -140,8 +146,8 @@ export async function decideRelease(companyId: string, id: string, ok: boolean, 
 export const getRelease = (companyId: string, id: string) => getJson<StartRelease>(path(companyId, id));
 
 /** Gültige, unverbrauchte Freigabe für diese Person an diesem Objekt. */
-export async function freeRelease(companyId: string, email: string, site: string): Promise<StartRelease | null> {
-  return (await listReleases(companyId)).find((r) => r.status === "frei" && !r.usedAt && low(r.userEmail) === low(email) && low(r.site) === low(site) && fresh(r)) || null;
+export async function freeRelease(companyId: string, email: string, site: string, early = false): Promise<StartRelease | null> {
+  return (await listReleases(companyId)).find((r) => r.status === "frei" && (r.why === EARLY_ASK) === early && !r.usedAt && low(r.userEmail) === low(email) && low(r.site) === low(site) && fresh(r)) || null;
 }
 
 export async function useRelease(r: StartRelease): Promise<boolean> {
@@ -152,4 +158,17 @@ export async function useRelease(r: StartRelease): Promise<boolean> {
     return { ...cur, usedAt: new Date().toISOString() };
   });
   return mine;
+}
+
+/** So lange wartet eine Bitte um einen früheren Start, bevor Nello die Leitung ein zweites Mal fragt. */
+export const REMIND_AFTER_MS = 5 * 60_000;
+/** Einmal nachfragen, nie öfter. Gibt die Bitte zurück, wenn jetzt nachgefragt werden soll. */
+export async function takeReminder(companyId: string, id: string): Promise<StartRelease | null> {
+  let due = false;
+  const rec = await updateJson<StartRelease>(path(companyId, id), (cur) => {
+    if (!cur || cur.status !== "offen" || cur.remindedAt || Date.now() - Date.parse(cur.at) < REMIND_AFTER_MS) return undefined;
+    due = true;
+    return { ...cur, remindedAt: new Date().toISOString() };
+  });
+  return due ? rec : null;
 }

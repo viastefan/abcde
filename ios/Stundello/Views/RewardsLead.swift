@@ -125,7 +125,7 @@ struct RewardsLead: View {
 
     private func key(_ t: String, main: Bool, _ go: @escaping () -> Void) -> some View {
         Button { Haptics.tap(); go() } label: {
-            Text(t).font(.pt(15, .semibold)).foregroundStyle(main ? Palette.startGlyph : Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
+            Text(t).font(.pt(15, .semibold)).foregroundStyle(main ? Palette.keyGlyph : Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
                 .frame(maxWidth: .infinity, minHeight: 44).background(main ? Palette.key : AnyShapeStyle(Palette.fill), in: Capsule())
         }
         .buttonStyle(PressStyle()).disabled(busy)

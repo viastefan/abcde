@@ -7,12 +7,17 @@ import { notifyUser } from "@/lib/notify";
 import { recordProtocol } from "@/lib/protocol";
 import { rateLimitOk } from "@/lib/ratelimit";
 import { currentUser } from "@/lib/session";
-import { askRelease, cleanPoint, decideRelease, farReasonLabel, farText, getRelease, isFarReason, listReleases, sitePrecise } from "@/lib/startgate";
+import { entryConflicts, loadPerson, planningSettings } from "@/lib/assignment";
+import { dayDe } from "@/lib/shift-request";
+import { entriesAt } from "@/lib/workdata";
+import { askRelease, EARLY_ASK, takeReminder, type StartRelease, cleanPoint, decideRelease, farReasonLabel, farText, getRelease, isFarReason, listReleases, sitePrecise } from "@/lib/startgate";
 
 /**
  * Start weiter weg als erlaubt (lib/startgate).
  *  GET    Leitung: offene Bitten der Firma. Alle: die eigene letzte Bitte von heute.
  *  POST   Angestellte bitten um eine einmalige Freigabe { site, why, note?, geo }.
+ *         Früher als geplant anfangen: { why: "frueher", entryId, note? }; Nello prüft Plan und Ruhezeit und schreibt das dazu.
+ *         Keine Antwort nach fünf Minuten: { again: id }, Nello fragt die Leitung genau einmal nach.
  *  PATCH  Leitung entscheidet { id, ok } und kann mit { pin: true } den Punkt des Objekts dorthin setzen, wo die Person steht.
  *         Leitung am Objekt selbst: { site, pin: true, geo } setzt den Punkt auf den eigenen Standort.
  */
@@ -34,7 +39,7 @@ export async function GET() {
   const all = await listReleases(w.company.id);
   const today = Date.now() - 12 * 3600_000;
   const mine = all.find((r) => low(r.userEmail) === low(w.me.email) && Date.parse(r.at) > today) || null;
-  const view = (r: (typeof all)[number]) => ({ id: r.id, userName: r.userName, userEmail: r.userEmail, site: r.site, why: r.why, whyText: farReasonLabel(r.why), note: r.note, distanceM: r.distanceM, at: r.at, status: r.status, byName: r.byName, usedAt: r.usedAt, canPin: r.why === "punkt" && Boolean(r.geo) });
+  const view = (r: (typeof all)[number]) => ({ id: r.id, userName: r.userName, userEmail: r.userEmail, site: r.site, why: r.why, whyText: farReasonLabel(r.why), note: r.note, distanceM: r.distanceM, plan: r.plan, check: r.check, remindedAt: r.remindedAt, at: r.at, status: r.status, byName: r.byName, usedAt: r.usedAt, canPin: r.why === "punkt" && Boolean(r.geo) });
   return NextResponse.json({ open: w.lead ? all.filter((r) => r.status === "offen" && Date.parse(r.at) > today).map(view) : [], mine: mine ? view(mine) : null });
 }
 
@@ -44,6 +49,14 @@ export async function POST(req: Request) {
   if (!w.company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 404 });
   if (!(await rateLimitOk(`startfrei:${low(w.me.email)}`, 8, 3600_000))) return NextResponse.json({ error: "Das war oft genug. Ruf deine Leitung kurz an." }, { status: 429 });
   const body = await req.json().catch(() => ({}));
+  if (typeof body.again === "string") {
+    const mine = await getRelease(w.company.id, body.again);
+    if (!mine || low(mine.userEmail) !== low(w.me.email)) return NextResponse.json({ error: "Diese Bitte gibt es nicht mehr." }, { status: 404 });
+    const rec = await takeReminder(w.company.id, mine.id);
+    if (rec) await tellLeads(w.company, rec, true);
+    return NextResponse.json({ asked: Boolean(rec) });
+  }
+  if (body.why === EARLY_ASK) return early(w.company, w.me, body);
   const site = matchSite(w.company.sites, String(body.site || ""));
   if (!site) return NextResponse.json({ error: "Objekt nicht gefunden." }, { status: 404 });
   if (!isFarReason(body.why) || body.why === "unterwegs" || body.why === "objekt") return NextResponse.json({ error: "Wähle einen Grund." }, { status: 400 });
@@ -72,6 +85,46 @@ export async function POST(req: Request) {
     }).catch(() => undefined);
   }
   return NextResponse.json({ release: { id: rec.id, status: rec.status, at: rec.at } }, { status: 201 });
+}
+
+/** Push an alle, die entscheiden dürfen. `again`: Nello fragt ein zweites Mal. */
+async function tellLeads(company: { id: string; ownerEmail: string }, rec: StartRelease, again = false) {
+  const first = rec.userName.split(" ")[0], p = rec.plan;
+  const admins = (await companyMembers(company.id).catch(() => [])).filter((m) => m.memberRole === "admin").map((m) => low(m.email));
+  for (const to of new Set([low(company.ownerEmail), ...admins])) {
+    if (to === low(rec.userEmail)) continue;
+    await notifyUser({
+      userEmail: to,
+      companyId: company.id,
+      kind: "location.request",
+      title: again ? `${first} wartet noch auf deine Antwort` : `${first} möchte früher anfangen`,
+      body: `${rec.site}, geplant ${p ? `${dayDe(p.date)}, ${p.startTime} Uhr` : ""}. ${rec.note ? `„${rec.note}“ ` : ""}${rec.check ? `Nello: ${rec.check.text}` : ""}`.trim(),
+    }).catch(() => undefined);
+  }
+}
+
+/** „Jetzt schon starten?" vor der geplanten Zeit: eigener Einsatz, höchstens zwölf Stunden vorher. */
+async function early(company: NonNullable<Awaited<ReturnType<typeof companyOfUser>>>, me: NonNullable<Awaited<ReturnType<typeof findUser>>>, body: { entryId?: unknown; note?: unknown }) {
+  const entry = (await entriesAt(company.id, me.email)).find((e) => e.id === body.entryId);
+  if (!entry) return NextResponse.json({ error: "Diesen Einsatz gibt es nicht mehr." }, { status: 404 });
+  const now = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+  const today = `${now.year}-${now.month}-${now.day}`, clock = `${now.hour}:${now.minute}`;
+  const left = (Date.parse(`${entry.date}T${entry.startTime}:00Z`) - Date.parse(`${today}T${clock}:00Z`)) / 60_000;
+  if (left <= 0) return NextResponse.json({ error: "Die Schicht ist schon dran. Du kannst einfach starten." }, { status: 400 });
+  if (left > 12 * 60) return NextResponse.json({ error: "So früh geht es noch nicht. Frag ab zwölf Stunden vorher." }, { status: 400 });
+  // Nello prüft mit den festen Regeln des Plans, nicht mit einem Sprachmodell: gleiche Länge, nur ab jetzt.
+  const long = entry.endTime ? (Date.parse(`2027-01-01T${entry.endTime}:00Z`) - Date.parse(`2027-01-01T${entry.startTime}:00Z`) + 86400_000) % 86400_000 : 0;
+  const end = long ? new Date(Date.parse(`${today}T${clock}:00Z`) + long).toISOString().slice(11, 16) : undefined;
+  const person = await loadPerson(company.id, me).catch(() => null);
+  const hits = person ? entryConflicts({ ...person, entries: person.entries.filter((e) => e.id !== entry.id) }, { date: today, startTime: clock, endTime: end }, planningSettings(company)) : [];
+  const check = hits.length ? { ok: false, text: hits[0].message } : { ok: true, text: "Plan und Ruhezeit passen." };
+  const rec = await askRelease({
+    id: randomUUID(), companyId: company.id, userEmail: low(me.email), userName: me.name || me.email, site: entry.label || entry.title, why: EARLY_ASK,
+    note: typeof body.note === "string" ? body.note.trim().slice(0, 200) || undefined : undefined,
+    plan: { entryId: entry.id, date: entry.date, startTime: entry.startTime, endTime: entry.endTime }, check,
+  });
+  await tellLeads(company, rec);
+  return NextResponse.json({ release: { id: rec.id, status: rec.status, at: rec.at, check } }, { status: 201 });
 }
 
 export async function PATCH(req: Request) {
@@ -106,9 +159,9 @@ export async function PATCH(req: Request) {
     userEmail: rec.userEmail,
     companyId: company.id,
     kind: "location.decision",
-    title: rec.status === "frei" ? "Du kannst starten" : "Start bitte erst am Objekt",
-    body: rec.status === "frei" ? `${rec.byName || "Deine Leitung"} hat den Start für „${rec.site}" freigegeben. Tippe auf „Schicht starten".` : `${rec.byName || "Deine Leitung"} möchte, dass du „${rec.site}" erst vor Ort startest.`,
+    title: rec.status === "frei" ? "Du kannst starten" : rec.why === EARLY_ASK ? "Bitte erst zur geplanten Zeit" : "Start bitte erst am Objekt",
+    body: rec.status !== "frei" && rec.why === EARLY_ASK ? `${rec.byName || "Deine Leitung"} möchte, dass du „${rec.site}“ wie geplant um ${rec.plan?.startTime || "?"} Uhr anfängst.` : rec.status === "frei" ? `${rec.byName || "Deine Leitung"} hat den Start für „${rec.site}" freigegeben. Tippe auf „Schicht starten".` : `${rec.byName || "Deine Leitung"} möchte, dass du „${rec.site}" erst vor Ort startest.`,
   }).catch(() => undefined);
-  await recordProtocol(company.id, { kind: "log", actorEmail: w.me.email, actorName: w.me.name, summary: `Start nicht am Objekt ${rec.status === "frei" ? "freigegeben" : "abgelehnt"} · ${rec.userName} · ${rec.site} · ${farReasonLabel(rec.why)}` }).catch(() => undefined);
+  await recordProtocol(company.id, { kind: "log", actorEmail: w.me.email, actorName: w.me.name, summary: `${rec.why === EARLY_ASK ? "Früherer Start" : "Start nicht am Objekt"} ${rec.status === "frei" ? "freigegeben" : "abgelehnt"} · ${rec.userName} · ${rec.site} · ${farReasonLabel(rec.why)}` }).catch(() => undefined);
   return NextResponse.json({ release: { id: rec.id, status: rec.status } });
 }

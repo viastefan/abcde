@@ -169,7 +169,7 @@ struct LiveScanView: View {
                             Spacer(minLength: 0)
                         }
                         Button { Haptics.notify(.success); var c = model.color; c?.thing = model.thing; done(model.snapshot(), c); dismiss() } label: {
-                            Text(T("Übernehmen")).font(.pt(17, .semibold)).foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 50).background(Palette.calm, in: Capsule())
+                            Text(T("Übernehmen")).font(.pt(17, .semibold)).foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 50).background(Palette.action, in: Capsule())
                         }
                         .buttonStyle(PressStyle())
                     }

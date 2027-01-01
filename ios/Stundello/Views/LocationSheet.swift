@@ -120,8 +120,8 @@ struct LocationSheet: View {
                 }
                 .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
-                Text(on ? T("Ändern") : location.isUndecided ? T("Erlauben") : T("Öffnen")).font(.pt(15, .semibold)).foregroundStyle(on ? Palette.ink : Palette.startGlyph).fixedSize()
-                    .padding(.horizontal, 16).frame(height: 38).background(on ? Palette.fill : Palette.calm, in: Capsule())
+                Text(on ? T("Ändern") : location.isUndecided ? T("Erlauben") : T("Öffnen")).font(.pt(15, .semibold)).foregroundStyle(on ? Palette.ink : Palette.keyGlyph).fixedSize()
+                    .padding(.horizontal, 16).frame(height: 38).background(on ? Palette.fill : Palette.action, in: Capsule())
             }
             .padding(.leading, 18).padding(.trailing, 14).padding(.vertical, 16).cardGround(24).contentShape(Rectangle())
         }

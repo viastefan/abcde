@@ -313,8 +313,8 @@ struct SzenenListe: View {
 
     private func taste(_ wort: String, voll: Bool, _ tun: @escaping () -> Void) -> some View {
         Button { Haptics.tap(); tun() } label: {
-            Text(verbatim: wort).font(.pt(15, .semibold)).foregroundStyle(voll ? Palette.startGlyph : Palette.ink).lineLimit(1)
-                .frame(maxWidth: .infinity, minHeight: 42).background(voll ? AnyShapeStyle(Palette.calm) : AnyShapeStyle(Palette.fill), in: Capsule())
+            Text(verbatim: wort).font(.pt(15, .semibold)).foregroundStyle(voll ? Palette.keyGlyph : Palette.ink).lineLimit(1)
+                .frame(maxWidth: .infinity, minHeight: 42).background(voll ? AnyShapeStyle(Palette.action) : AnyShapeStyle(Palette.fill), in: Capsule())
         }
         .buttonStyle(PressStyle())
     }

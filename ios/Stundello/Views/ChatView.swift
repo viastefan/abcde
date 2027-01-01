@@ -239,6 +239,7 @@ struct ChatThreadView: View {
     /// Dauer je aufgenommener Sprachnachricht, solange sie noch nicht gesendet ist.
     @State private var voiceSecs: [UUID: Int] = [:]
     @FocusState private var composerFocused: Bool
+    @Environment(\.closeable) private var closeable
 
     private var myEmail: String { state.me?.email.lowercased() ?? "" }
     private var cacheKey: String { "chat-" + person.id }
@@ -286,7 +287,7 @@ struct ChatThreadView: View {
     var body: some View {
         thread
         .navigationTitle("")
-        .modifier(PageTitleModifier(title: "", fold: AnyView(head)))
+        .modifier(PageTitleModifier(title: "", fold: AnyView(headRow)))
         .modifier(RoomNaming(room: person, on: $naming, text: $newName) { named = $0 })
         .modifier(HidesBar())
         .onDisappear {
@@ -297,21 +298,12 @@ struct ChatThreadView: View {
         // Fünf Minuten sind voll: die Aufnahme geht von selbst raus.
         .onChange(of: voice.full) { _, full in if full { sendVoice() } }
         .toolbar {
-            if person.isRoom, state.lens == .admin {
+            if person.isRoom, state.lens == .admin, !closeable {
                 HeadItem(.topBarTrailing) {
                     Button { Haptics.tap(); newName = named ?? person.displayName; naming = true } label: { HeadIcon("pencil") }.accessibilityLabel(T("Gruppe benennen"))
                 }
             }
-            if !person.isRoom, !blocked {
-                HeadItem(.topBarTrailing) {
-                    Menu {
-                        Button(role: .destructive) { askBlock = person } label: { Label(T("Person blockieren"), systemImage: "hand.raised") }
-                    } label: {
-                        HeadIcon("ellipsis")
-                    }
-                    .accessibilityLabel(T("Mehr"))
-                }
-            }
+            if !person.isRoom, !blocked, !closeable { HeadItem(.topBarTrailing) { dots } }
         }
         .blockDialog($askBlock)
         .sheet(item: $picked) { TextPickSheet(text: $0.text) }
@@ -334,14 +326,29 @@ struct ChatThreadView: View {
         }
     }
 
+    /// Im Blatt steht rechts das X, dann gehören die drei Punkte nach links, nie daneben (Stefan, 01.01.2027, 14:01).
+    private var headRow: some View {
+        HStack(spacing: 4) {
+            if closeable, !blocked, !person.isRoom || state.lens == .admin { dots }
+            head
+        }
+    }
+    private var dots: some View {
+        Menu {
+            if person.isRoom { Button { newName = named ?? person.displayName; naming = true } label: { Label(T("Gruppe benennen"), systemImage: "pencil") } }
+            else { Button(role: .destructive) { askBlock = person } label: { Label(T("Person blockieren"), systemImage: "hand.raised") } }
+        } label: { HeadIcon("ellipsis") }
+        .buttonStyle(.plain).accessibilityLabel(T("Mehr"))
+    }
+
     /// Gesicht und Name neben dem Pfeil, in derselben Größe wie jeder Titel. In Gruppen zeigt ein Tipp, wer mitliest.
     private var head: some View {
         Button { Haptics.tap(); reading = true } label: {
             HStack(spacing: 9) {
-                ChatFace(person: person, size: 32).frame(width: 32, height: 32)
+                HeadFaces(person: person, me: myEmail)
                 Text(named ?? person.displayName).font(.pt(22, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
             }
-            .frame(width: 236, alignment: .leading).contentShape(Rectangle()).headHalo()
+            .frame(width: closeable ? 214 : 236, alignment: .leading).contentShape(Rectangle()).headHalo()
         }
         .buttonStyle(.plain).accessibilityAddTraits(.isHeader)
         .allowsHitTesting(!(person.members ?? []).isEmpty)
@@ -756,6 +763,29 @@ private struct BlockDialog: ViewModifier {
 }
 
 /// Gesicht eines Gesprächs: Person, Objekt oder das Team als kleine Gruppe.
+/// Wer mitschreibt, oben neben dem Namen: eine Person als runder Kreis, in Gruppen mehrere übereinander (Stefan, 01.01.2027, 14:01: „ganz wichtig").
+private struct HeadFaces: View {
+    let person: ChatPerson
+    let me: String
+    private var mates: [ChatMate] { (person.members ?? []).filter { $0.email.lowercased() != me } }
+    var body: some View {
+        if person.isRoom, mates.count > 1 {
+            HStack(spacing: -11) {
+                ForEach(Array(mates.prefix(3).enumerated()), id: \.offset) { i, m in
+                    Avatar(name: m.name ?? m.email, size: 32, email: m.email, opens: false, live: false)
+                        .padding(2).background(Palette.surface, in: Circle()).zIndex(Double(3 - i))
+                }
+                if mates.count > 3 {
+                    Text(verbatim: "+\(mates.count - 3)").font(.fixed(13, .bold)).foregroundStyle(Palette.ink)
+                        .frame(width: 32, height: 32).background(Color(light: 0xE9EBEE, dark: 0x2C3036), in: Circle()).padding(2).background(Palette.surface, in: Circle())
+                }
+            }
+            .fixedSize()
+        } else if person.isRoom { ChatFace(person: person, size: 36).frame(width: 36, height: 36) }
+        else { Avatar(name: person.displayName, size: 36, email: person.email, opens: false).frame(width: 36, height: 36) }
+    }
+}
+
 struct ChatFace: View {
     let person: ChatPerson
     var size: CGFloat = 48

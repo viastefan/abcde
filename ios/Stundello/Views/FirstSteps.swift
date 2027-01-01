@@ -64,13 +64,9 @@ struct QuickAccessStrip: View {
                     VStack(spacing: 0) {
                         // Versetzte Kacheln (Stefan, 26.12.2026, 12:40: „noch neuartiger"): mal ist die linke breiter, mal die rechte. Das Zeichen
                         // liegt groß in seiner Farbe eingelassen oben rechts und läuft über den Rand, das Wort steht unten links.
-                        VStack(spacing: 10) {
-                            ForEach(Array(stride(from: 0, to: rows.count, by: 2)), id: \.self) { i in
-                                UnevenPair(wide: 0.5) {
-                                    tile(rows[i])
-                                    if i + 1 < rows.count { tile(rows[i + 1]) }
-                                }
-                            }
+                        // Drei gleich große Kacheln je Reihe, alle auf einen Blick (Stefan, 01.01.2027, 14:24: „diese ganzen Container … besser machen").
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
+                            ForEach(rows, id: \.0) { tile($0).frame(height: 84) }
                         }
                         // Alle stehen sofort da, ohne „Alle anzeigen" (07:53).
                     }

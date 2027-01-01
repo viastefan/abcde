@@ -141,9 +141,9 @@ struct ProblemSheet: View {
 
     private func key(_ title: String, main: Bool = false, _ go: @escaping () -> Void) -> some View {
         Button { Haptics.tap(); go() } label: {
-            Group { if main, busy { ProgressView().tint(Palette.startGlyph) } else { Text(title) } }
+            Group { if main, busy { ProgressView().tint(Palette.keyGlyph) } else { Text(title) } }
                 .font(.pt(17, .semibold)).lineLimit(1).minimumScaleFactor(0.85)
-                .foregroundStyle(main ? Palette.startGlyph : Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(main ? Palette.action : Palette.surface, in: Capsule())
+                .foregroundStyle(main ? Palette.keyGlyph : Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(main ? Palette.action : Palette.surface, in: Capsule())
         }
         .buttonStyle(PressStyle())
     }

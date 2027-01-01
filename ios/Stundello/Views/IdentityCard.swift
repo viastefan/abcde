@@ -157,8 +157,8 @@ struct IdentityCard: View {
                     Text(T("Stundenzettel und Unterlagen als PDF laden, ganz ohne Anmeldung.")).font(.pt(15, .medium)).foregroundStyle(soft).fixedSize(horizontal: false, vertical: true).padding(.top, 4)
                     Spacer(minLength: 8)
                     Button { act("on") } label: {
-                        Group { if busy { ProgressView().tint(paid ? Color(hex: 0x1557B0) : Palette.startGlyph) } else { Text(T("Einschalten")).font(.pt(15, .semibold)) } }
-                            .foregroundStyle(paid ? Color(hex: 0x1557B0) : Palette.startGlyph).padding(.horizontal, 18).frame(height: 40).background(paid ? Color.white : Palette.calm, in: Capsule())
+                        Group { if busy { ProgressView().tint(paid ? Color(hex: 0x1557B0) : Palette.keyGlyph) } else { Text(T("Einschalten")).font(.pt(15, .semibold)) } }
+                            .foregroundStyle(paid ? Color(hex: 0x1557B0) : Palette.keyGlyph).padding(.horizontal, 18).frame(height: 40).background(paid ? Color.white : Palette.action, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).disabled(archive == nil || busy)
                 }

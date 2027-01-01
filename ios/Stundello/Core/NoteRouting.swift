@@ -62,6 +62,7 @@ extension AppState {
             else if k == "chat.message", n.ref == nil, isAnnouncement(n.title ?? "") { noteTarget = .announcements }
             else { openChat() }
         }
+        else if k == "location.request" || k == "location.decision" { selectedTab = 0; livePulse += 1 }
         else if k == "invite" { if lens == .admin { UserDefaults.standard.set(0, forKey: "schifta.team.mode"); selectedTab = 1 } else { selectedTab = 0 } }
         else if k == "assignment" || k.hasPrefix("plan") || k.hasPrefix("cover") || k.hasPrefix("swap") || k.hasPrefix("shift") { route(.plan) }
         else if k.hasPrefix("absence") { route(.absences) }
@@ -169,7 +170,7 @@ struct NoteSheets: ViewModifier {
                 case .autopilot: NavigationStack { PlanningView() }
                 case .objects: NavigationStack { ObjectsWithDue() }
                 case .staff: NavigationStack { StaffView() }
-                case .chat(let p): NavigationStack { ChatThreadView(person: p).toolbar { closeKey } }
+                case .chat(let p): NavigationStack { ChatThreadView(person: p).toolbar { closeKey } }.environment(\.closeable, true)
                 case .announcements: NavigationStack { AnnouncementsView().toolbar { closeKey } }
                 case .complaints: NavigationStack { ComplaintsNativeView() }
                 case .walks: NavigationStack { WalkNativeView() }
